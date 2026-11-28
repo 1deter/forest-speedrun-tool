@@ -159,34 +159,23 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-11-28 (v0.24.403, live connection):** released the live
-  connection (site relay T-0488, plugin T-0490, MCP remote mode T-0491),
-  T-0457 (one-time send question) and T-0486 (shapes keep a zone's
-  place). Zone editor T-0492 **held back** (checker revise, 6 faults in
-  its review; `PracticeModule.ZoneEditorShown = false` hides the button,
-  the module stays registered; author keeps R turn / Backspace undo):
-  next a forest-dev fix + re-check, then flip it on. **Next:** the author
-  adds the local `forest` MCP entry (`~/.dotnet/dotnet` + the built dll,
-  `FOREST_SITE_ADMIN_TOKEN`) and restarts; `qa_read new_only`; the live
-  test with sxczurass (he updates to .403, Practice tab button, code ->
-  `live_connect`; uploads off; prove call / destroy on `ForestOverlay_*`
-  and `BepInEx_Manager` are refused; evidence on T-0490 / T-0491), then
-  T-0487, T-0489, T-0493, T-0494. Mac: .NET 8 + 10 in ~/.dotnet (not on
-  PATH; `dotnet` exit 137: re-copy the host); no VPS key here.
-- **v0.24.404 (T-0495, author: "Release now"):** Practice -> Share
-  uploads the runner's own spot (saved runs, Open on the website, a line
-  saying why it is not on the site); "Submit to community" removed
-  (author makes community spots from Export). sxczurass's spot
-  s-f2b06927450b was never on the site (token refused, author reset it).
-  Released **before** its forest-ux review and any in-game try: both next,
-  in his live session (he updates to .404, not .403).
-
-- **v0.24.405 (T-0496)** looser live guard + `notice`; **v0.24.406**
-  T-0494 (golds from unfinished practice attempts kept) and T-0498
-  (compact send-question dialog; forest-ux in game next). **T-0497**
-  (restart hold until first input) checker accept but **off main** on
-  `worktree-agent-a47ac57f564bc82a8` until proved in game (Rewired reads
-  under LockView). Live test with sxczurass not done (code expired).
+- **2026-11-28 evening (v0.24.407):** first live test with sxczurass
+  (code A7SNBM, on .406). Proved over live: the guard refuses call / get /
+  set / destroy on `BepInEx_Manager`, the runner's folders are refused,
+  List / Dictionary paths and `notice` work (evidence T-0490 / T-0491 /
+  T-0496; T-0495 Share row seen, his spot now on the site). His practice
+  timer broke when he added a checkpoint mid-run (T-0501), fixed. Released
+  T-0497 (restart hold, author: ship it), T-0500 (live setup commands
+  `newspot` / `addcp` / `setend` / `delspot` / `golds` / `uploads [on|off|
+  restore]` / `asked` / `tab`, help lists them), T-0501. **His uploads
+  are OFF** (we turned them off; they were on): next live session starts
+  with `uploads on` or he ticks Runs -> Upload. **Next live** (he updates
+  to .407, new code): T-0500 / T-0501 / T-0497 in game (Rewired under
+  LockView first), T-0494 golds on an easy `newspot`, T-0498 via `asked
+  off` / `asked restore` + Review T-0498 / T-0495, his hitch log (~200 ms
+  GC frames, PlayerClothing NRE after restores), T-0493 / T-0487. Parked:
+  T-0499 (two-way talk + steps panel, author's design). Zone editor T-0492
+  still held (checker revise).
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

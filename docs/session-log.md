@@ -2,6 +2,37 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-11-28 (v0.24.407 handoff)
+
+- **2026-11-28 (v0.24.403, live connection):** released the live
+  connection (site relay T-0488, plugin T-0490, MCP remote mode T-0491),
+  T-0457 (one-time send question) and T-0486 (shapes keep a zone's
+  place). Zone editor T-0492 **held back** (checker revise, 6 faults in
+  its review; `PracticeModule.ZoneEditorShown = false` hides the button,
+  the module stays registered; author keeps R turn / Backspace undo):
+  next a forest-dev fix + re-check, then flip it on. **Next:** the author
+  adds the local `forest` MCP entry (`~/.dotnet/dotnet` + the built dll,
+  `FOREST_SITE_ADMIN_TOKEN`) and restarts; `qa_read new_only`; the live
+  test with sxczurass (he updates to .403, Practice tab button, code ->
+  `live_connect`; uploads off; prove call / destroy on `ForestOverlay_*`
+  and `BepInEx_Manager` are refused; evidence on T-0490 / T-0491), then
+  T-0487, T-0489, T-0493, T-0494. Mac: .NET 8 + 10 in ~/.dotnet (not on
+  PATH; `dotnet` exit 137: re-copy the host); no VPS key here.
+- **v0.24.404 (T-0495, author: "Release now"):** Practice -> Share
+  uploads the runner's own spot (saved runs, Open on the website, a line
+  saying why it is not on the site); "Submit to community" removed
+  (author makes community spots from Export). sxczurass's spot
+  s-f2b06927450b was never on the site (token refused, author reset it).
+  Released **before** its forest-ux review and any in-game try: both next,
+  in his live session (he updates to .404, not .403).
+
+- **v0.24.405 (T-0496)** looser live guard + `notice`; **v0.24.406**
+  T-0494 (golds from unfinished practice attempts kept) and T-0498
+  (compact send-question dialog; forest-ux in game next). **T-0497**
+  (restart hold until first input) checker accept but **off main** on
+  `worktree-agent-a47ac57f564bc82a8` until proved in game (Rewired reads
+  under LockView). Live test with sxczurass not done (code expired).
+
 ## Moved out 2026-11-28 (v0.24.403 handoff)
 
 - **2026-11-24 (T-0485, runner report):** addison5150 (Discord) lost
