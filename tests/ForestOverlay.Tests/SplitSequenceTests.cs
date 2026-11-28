@@ -104,6 +104,83 @@ namespace ForestOverlay.Tests
             Assert.Equal(SplitEvent.Split, At(s, Far, items));
         }
 
+        // T-0501: the spot's checkpoint list is edited while the run goes.
+        [Fact]
+        public void CheckpointAddedMidRunWithNoneBeforeDoesNotThrow()
+        {
+            SplitSequence s = new SplitSequence();
+            List<Trigger> list = new List<Trigger>();
+            s.Begin(list, Zone(100f, 2f));
+            At(s, Far);
+
+            list.Add(Zone(50f, 2f));
+
+            Assert.False(s.OnlyEndLeft);
+            Assert.Equal(50f, s.Current.Position.x);
+            Assert.Equal(SplitEvent.None, At(s, Far));
+            Assert.Equal(SplitEvent.Split, At(s, new Vector3(50f, 0f, 0f)));
+            Assert.True(s.OnlyEndLeft);
+            At(s, Far);
+            Assert.Equal(SplitEvent.Finished, At(s, new Vector3(100f, 0f, 0f)));
+        }
+
+        [Fact]
+        public void CheckpointAddedMidRunThenSkipDoesNotThrow()
+        {
+            SplitSequence s = new SplitSequence();
+            List<Trigger> list = new List<Trigger>();
+            s.Begin(list, Zone(100f, 2f));
+
+            list.Add(Zone(50f, 2f));
+            s.SkipCheckpoint();
+
+            Assert.Equal(1, s.Next);
+            Assert.True(s.OnlyEndLeft);
+            Assert.Equal(SplitEvent.None, At(s, Far));
+        }
+
+        [Fact]
+        public void CheckpointRemovedWithNextPastCountDoesNotThrow()
+        {
+            SplitSequence s = new SplitSequence();
+            List<Trigger> list = new List<Trigger> { Zone(50f, 2f), Zone(60f, 2f) };
+            s.Begin(list, Zone(100f, 2f));
+            At(s, Far);
+            Assert.Equal(SplitEvent.Split, At(s, new Vector3(50f, 0f, 0f)));
+            At(s, Far);
+            Assert.Equal(SplitEvent.Split, At(s, new Vector3(60f, 0f, 0f)));
+            Assert.Equal(2, s.Next);
+
+            list.RemoveAt(1);
+
+            Assert.True(s.OnlyEndLeft);
+            Assert.Equal(1, s.Next);
+            Assert.Equal(100f, s.Current.Position.x);
+            Assert.Equal(SplitEvent.None, At(s, Far));
+            s.SkipCheckpoint();
+            At(s, Far);
+            Assert.Equal(SplitEvent.Finished, At(s, new Vector3(100f, 0f, 0f)));
+        }
+
+        [Fact]
+        public void CheckpointRemovedWithNextPastCountThenSkipOrCurrentDoesNotThrow()
+        {
+            SplitSequence s = new SplitSequence();
+            List<Trigger> list = new List<Trigger> { Zone(50f, 2f), Zone(60f, 2f) };
+            Trigger end = Zone(100f, 2f);
+            s.Begin(list, end);
+            At(s, Far);
+            At(s, new Vector3(50f, 0f, 0f));
+            At(s, Far);
+            At(s, new Vector3(60f, 0f, 0f));
+
+            list.Clear();
+
+            Assert.Equal(100f, s.Current.Position.x);
+            s.SkipCheckpoint();
+            Assert.Equal(0, s.Next);
+        }
+
         [Fact]
         public void LoopRouteDoesNotFinishAtTheStart()
         {

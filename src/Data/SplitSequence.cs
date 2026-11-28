@@ -56,10 +56,35 @@ namespace ForestOverlay.Data
 
         public int Count { get { return _checkpoints != null ? _checkpoints.Count : 0; } }
 
-        public bool OnlyEndLeft { get { return Next >= Count; } }
+        public bool OnlyEndLeft { get { Sync(); return Next >= Count; } }
 
         /// The trigger the runner is heading for now.
         public Trigger Current { get { return OnlyEndLeft ? _end : _checkpoints[Next]; } }
+
+        // The list is the spot's live one: a checkpoint can be added or
+        // removed while the run is going (T-0501: Add checkpoint here after
+        // walking out of a timed spot threw IndexOutOfRange and disabled the
+        // practice module). Every entry point syncs first, so the arrays
+        // never fall behind the list and Next never passes Count. The run
+        // follows the new list (nothing restarts); the target is re-armed as
+        // after a split, so it fires at once if it already holds.
+        private void Sync()
+        {
+            if (_checkpoints == null) return;
+            int n = _checkpoints.Count;
+            if (_states.Length == n) { if (Next > n) Next = n; return; }
+
+            TriggerState[] grown = new TriggerState[n];
+            for (int i = 0; i < n; i++)
+            {
+                if (i < _states.Length) grown[i] = _states[i];
+                else TriggerEvaluator.Reset(ref grown[i]);
+            }
+            _states = grown;
+            if (Next > n) Next = n;
+            if (Next >= n) MakeCurrent(_end, ref _endState, false);
+            else MakeCurrent(_checkpoints[Next], ref _states[Next], false);
+        }
 
         /// Call when the clock starts.
         public void Begin(IList<Trigger> checkpoints, Trigger end)
@@ -112,6 +137,7 @@ namespace ForestOverlay.Data
         public SplitEvent Evaluate(Vector3 position, IItemCounts items, string firedEvent, IItemCounts baseline)
         {
             if (_checkpoints == null) return SplitEvent.None;
+            Sync();
 
             if (!OnlyEndLeft)
             {
