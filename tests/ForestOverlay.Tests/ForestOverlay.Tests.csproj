@@ -156,6 +156,7 @@
     <Compile Include="../../src/Data/ProfileUnits.cs" Link="Linked/ProfileUnits.cs" />
     <Compile Include="../../src/Data/HudProfile.cs" Link="Linked/HudProfile.cs" />
     <Compile Include="../../src/Data/HudSnap.cs" Link="Linked/HudSnap.cs" />
+    <Compile Include="../../src/Data/WindowRects.cs" Link="Linked/WindowRects.cs" />
     <Compile Include="../../src/Data/HudTrend.cs" Link="Linked/HudTrend.cs" />
     <Compile Include="../../src/Data/TextMemo.cs" Link="Linked/TextMemo.cs" />
     <Compile Include="../../src/Data/FolderStamp.cs" Link="Linked/FolderStamp.cs" />

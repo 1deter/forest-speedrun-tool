@@ -44,8 +44,6 @@ namespace ForestOverlay.Modules
 
         // HUD customiser: while editing, the window is a narrow widget list
         // at the right; the normal rectangle comes back on Done.
-        private bool _wasEditing;
-        private Rect _normalRect;
         private static readonly GUIContent EditHudText = new GUIContent("Edit HUD");
         private static readonly GUIContent EditHudTip = new GUIContent(
             "Show / hide each HUD value, add your own text around it, drag it out of the column to place it anywhere.");
@@ -125,26 +123,45 @@ namespace ForestOverlay.Modules
 
             HudWidgets hudw = Host.Hud.Widgets;
             bool editing = hudw != null && hudw.Editing;
-            if (editing != _wasEditing)
+
+            // Three looks, each with its own rect (WindowRects): editing the
+            // HUD, the one-time question (a small centred dialog), the normal
+            // window. Editing wins over the question.
+            if (!_uploadLooked) { _upload = Host.Find<RunUploadModule>(); _uploadLooked = true; }
+            bool asking = _upload != null && _upload.NeedsAnswer;
+            WindowMode want = WindowRects.Pick(editing, asking);
+            WinRect cur = new WinRect(_windowRect.x, _windowRect.y, _windowRect.width, _windowRect.height), next;
+            if (_rects.Switch(want, cur, out next)) _windowRect = new Rect(next.X, next.Y, next.W, next.H);
+            _asking = want == WindowMode.Ask;
+            if (want == WindowMode.Edit && _rects.NeedsPlacing)
             {
-                _wasEditing = editing;
-                if (editing)
-                {
-                    _normalRect = _windowRect;
-                    float ew = Mathf.Min(430f, sw - 40f);
-                    // Just right of the HUD column (its values are dragged out
-                    // of it, T-0018), so still on the left: the splits panel
-                    // sits against the right edge by default and must stay in
-                    // sight to be dragged (T-0257). The column is in the HUD's
-                    // own scaled screen: through screen pixels into ours.
-                    HudSettings hs = Host.Hud.Settings;
-                    UiScale ui = hs.Scale();
-                    float hudRight = (Mathf.Max(0f, ui.PosX(hs.X)) + HudLines.Width(hs.TextSize, ui.VW)) * ui.F;
-                    float ex = hudRight / _f + 16f;
-                    if (ex + ew > sw - 16f) ex = 16f;
-                    _windowRect = new Rect(ex, 60f, ew, Mathf.Min(560f, sh - 100f));
-                }
-                else _windowRect = _normalRect;
+                _rects.Placed();
+                float ew = Mathf.Min(430f, sw - 40f);
+                // Just right of the HUD column (its values are dragged out
+                // of it, T-0018), so still on the left: the splits panel
+                // sits against the right edge by default and must stay in
+                // sight to be dragged (T-0257). The column is in the HUD's
+                // own scaled screen: through screen pixels into ours.
+                HudSettings hs = Host.Hud.Settings;
+                UiScale ui = hs.Scale();
+                float hudRight = (Mathf.Max(0f, ui.PosX(hs.X)) + HudLines.Width(hs.TextSize, ui.VW)) * ui.F;
+                float ex = hudRight / _f + 16f;
+                if (ex + ew > sw - 16f) ex = 16f;
+                _windowRect = new Rect(ex, 60f, ew, Mathf.Min(560f, sh - 100f));
+            }
+            // The question is sized to its text: placed on entry, again when
+            // the screen or its scale changes, keeping where it was dragged.
+            if (_asking && (_rects.NeedsPlacing || _askF != _f || _askSw != sw || _askSh != sh))
+            {
+                float qw = Mathf.Min(QuestionWidth, sw - 40f);
+                float qh;
+                WinPx.K = _f;
+                try { qh = QuestionHeight(qw); }
+                finally { WinPx.K = 1f; }
+                if (_rects.NeedsPlacing) _windowRect = new Rect((sw - qw) * 0.5f, Mathf.Max(0f, (sh - qh) * 0.4f), qw, qh);
+                else { WinRect z = WindowRects.Resized(new WinRect(_windowRect.x, _windowRect.y, _windowRect.width, _windowRect.height), qw, qh); _windowRect = new Rect(z.X, z.Y, z.W, z.H); }
+                _rects.Placed();
+                _askF = _f; _askSw = sw; _askSh = sh;
             }
 
             if (_contentsFn == null) _contentsFn = DrawContentsWatched;
@@ -210,8 +227,6 @@ namespace ForestOverlay.Modules
             if (!open && Host != null && Host.Hud.Widgets != null && Host.Hud.Widgets.Editing)
             {
                 Host.Hud.Widgets.StopEditing();
-                _wasEditing = false;
-                _windowRect = _normalRect;
             }
         }
 
@@ -256,7 +271,7 @@ namespace ForestOverlay.Modules
             // The one-time question (T-0457): nothing goes to the website
             // until it is answered; the tabs come once it is.
             if (!_uploadLooked) { _upload = Host.Find<RunUploadModule>(); _uploadLooked = true; }
-            if (_upload != null && _upload.NeedsAnswer)
+            if (_asking && _upload != null && _upload.NeedsAnswer)
             {
                 DrawSendQuestion();
                 WinPx.DragWindow(new Rect(0, 0, _windowRect.width, 22));
@@ -301,18 +316,33 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent SendQuestion = new GUIContent(
             "Send your timed runs and run attempts to forest.deter.cloud? Other people can see your runner name, " +
             "times and route. You can change this in the Runs tab.");
+        private static readonly GUIContent SendTitle = new GUIContent("Send runs to the website?");
         private static readonly GUIContent SendYes = new GUIContent("Yes, send them");
         private static readonly GUIContent SendNo = new GUIContent("No");
         private RunUploadModule _upload;
         private bool _uploadLooked;
 
+        private const float QuestionWidth = 440f;
+        private const float QuestionButtons = 30f;
+        private bool _asking;
+        private float _askF, _askSw, _askSh;
+        private readonly WindowRects _rects = new WindowRects();
+
+        // Title, the question, a row of buttons; the text sets the height.
+        private float QuestionHeight(float width)
+        {
+            return 34f + 24f + UiText.Height(width - Pad * 4f, SendQuestion, UiText.Plain) + 6f + QuestionButtons + Pad * 2f;
+        }
+
         private void DrawSendQuestion()
         {
-            float w = _windowRect.width - Pad * 2f;
-            float y = 34f;
-            y += UiText.Draw(Pad, y, w, SendQuestion) + 10f;
-            if (WinPx.Button(new Rect(Pad, y, 140f, 24f), SendYes)) _upload.Answer(true);
-            if (WinPx.Button(new Rect(Pad, y + 30f, 140f, 24f), SendNo)) _upload.Answer(false);
+            float x = Pad * 2f, w = _windowRect.width - x * 2f;
+            WinPx.Label(new Rect(x, 30f, w, 22f), SendTitle, UiKit.Title);
+            float y = 58f;
+            y += UiText.Draw(x, y, w, SendQuestion) + 6f;
+            float bw = (w - Pad) * 0.5f;
+            if (UiKit.PrimaryButton(new Rect(x, y, bw, QuestionButtons - 4f), SendYes)) _upload.Answer(true);
+            if (WinPx.Button(new Rect(x + bw + Pad, y, bw, QuestionButtons - 4f), SendNo)) _upload.Answer(false);
         }
 
         private void DrawTabStrip(List<OverlayModule> tabs)
