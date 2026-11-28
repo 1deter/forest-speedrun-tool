@@ -323,5 +323,39 @@ namespace ForestOverlay.Data
             }
             return changed;
         }
+
+        /// Lowers `st`'s best segments with the segments an unfinished
+        /// attempt of `route` (an empty route = any) completed before it was
+        /// dropped, as LiveSplit keeps the best segments of reset attempts.
+        /// Row k's segment counts once checkpoint k was reached; the final
+        /// row never does. A tie is not a new gold. The PB, last and average
+        /// are finished runs' and untouched. Returns the golds taken.
+        public static int ApplyUnfinished(SplitStats st, IList<UnfinishedAttempt> attempts, string route)
+        {
+            if (st == null || attempts == null) return 0;
+            int changed = 0;
+            for (int a = 0; a < attempts.Count; a++)
+            {
+                UnfinishedAttempt u = attempts[a];
+                if (u == null || u.Splits == null) continue;
+                if ((u.Route ?? "").Length > 0 && u.Route != (route ?? "")) continue;
+                for (int k = 0; k < u.Splits.Length && k < st.Rows - 1; k++)
+                {
+                    float seg = u.Splits[k] - (k == 0 ? 0f : u.Splits[k - 1]);
+                    if (float.IsNaN(seg) || seg <= 0f) continue;
+                    float best = st.BestSegments[k];
+                    if (!float.IsNaN(best) && seg >= best) continue;
+                    st.BestSegments[k] = seg;
+                    st.BestSegmentSetUtc[k] = u.StartedUtc;
+                    changed++;
+                }
+            }
+            if (changed > 0)
+            {
+                st.BestSegmentSplits = SplitStats.Cumulative(st.BestSegments);
+                st.SumOfBest = st.BestSegmentSplits[st.Rows - 1];
+            }
+            return changed;
+        }
     }
 }
