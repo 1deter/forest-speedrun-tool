@@ -834,6 +834,45 @@ namespace ForestOverlay.Modules
             KeepFailedSamples();
         }
 
+        // --- the bridge's practice setup (T-0500) ------------------------------
+
+        /// Before the bridge changes a spot's triggers: its running attempt
+        /// is aborted (recorded as unfinished, as the Abort button does), so
+        /// nothing in flight meets a changed route. Re-arming follows by the
+        /// segment's revision. True when an attempt was running.
+        public bool BridgeAbortRunning(Segment s)
+        {
+            if (s == null || _segment == null || !ReferenceEquals(_segment, s)) return false;
+            if (_recorder.State != RunRecorder.RunState.Running) return false;
+            AbortRun();
+            return true;
+        }
+
+        /// The spot's records, read from its saved runs (own runs on its
+        /// current route, as arming loads them), as text lines.
+        public List<string> BridgeGolds(Segment s)
+        {
+            if (!s.IsTimed) return BridgeSetup.GoldsText(s, null, 0, 0);
+            string route = s.RouteFingerprint();
+            string own = RunnerIdNow();
+            List<Attempt> mine = new List<Attempt>();
+            List<Attempt> all = _store.LoadAll(s.Id);
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (all[i].Route.Length > 0 && all[i].Route != route) continue;
+                if (AttemptOwners.IsOwn(all[i].RunnerId, own)) mine.Add(all[i]);
+            }
+            SplitStats st = SplitStats.Build(mine, s.Checkpoints.Count);
+            List<PracticeSegment> segs = _store.LoadPracticeSegments(s.Id);
+            if (segs.Count > 0) PracticeGolds.Apply(st, segs, route);
+            PracticeGolds.ApplyUnfinished(st, _store.LoadUnfinished(s.Id), route);
+            int started = Mathf.Max(_store.Started(s.Id), mine.Count);
+            return BridgeSetup.GoldsText(s, st, started, mine.Count);
+        }
+
+        /// The spot's saved runs folder removed; the files that went, -1 on a failure.
+        public int BridgeDeleteSaved(string id) { return _store.DeleteFolder(id); }
+
         private void AbortRun()
         {
             _autoRestartAt = 0f;

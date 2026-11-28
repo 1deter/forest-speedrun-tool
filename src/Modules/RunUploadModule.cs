@@ -485,6 +485,73 @@ namespace ForestOverlay.Modules
                             (yes ? "finished runs and run attempts are sent to the website." : "nothing is sent to the website."));
         }
 
+        // --- the bridge's switches (T-0500) --------------------------------------
+
+        private readonly SwitchMemory _bridgeUploads = new SwitchMemory();
+        private readonly SwitchMemory _bridgeAsked = new SwitchMemory();
+
+        /// "runs on, attempts off": the two website sends. Bridge `uploads`.
+        public string BridgeUploadsText() { return BridgeSetup.UploadsText(_enabled.Value, _attemptsOn.Value); }
+
+        /// Sets both sends (the one-time question is left as it is). The
+        /// first change of the session keeps the runner's values for
+        /// `uploads restore`. Answers "<before> -> <after>".
+        public string BridgeSetUploads(bool on)
+        {
+            _bridgeUploads.Remember(_enabled.Value, _attemptsOn.Value);
+            return ApplyUploads(on, on, "set");
+        }
+
+        /// Puts back the values the session's first `uploads on|off` replaced.
+        public string BridgeRestoreUploads()
+        {
+            bool[] was;
+            if (!_bridgeUploads.TryTake(out was)) return "nothing to restore (no uploads on|off in this game session)";
+            return ApplyUploads(was[0], was[1], "restored");
+        }
+
+        private string ApplyUploads(bool runs, bool attempts, string how)
+        {
+            string before = BridgeUploadsText();
+            _enabled.Value = runs;
+            _attemptsOn.Value = attempts;
+            _tokenBad = false;
+            _nextTry = 0f;
+            _nextAttemptTry = 0f;
+            _nextText = 0f;
+            if (runs) _state = "on";
+            string answer = before + " -> " + BridgeUploadsText();
+            Ctx.Log.LogInfo("Upload: bridge " + how + " website uploads: " + answer + ".");
+            return answer;
+        }
+
+        /// The one-time send question's value, "on" = answered. Bridge `asked`.
+        public bool BridgeAsked { get { return _asked.Value; } }
+
+        /// Sets AskedToSend (off shows the T-0498 dialog again); the first
+        /// change of the session is kept for `asked restore`. Answers the old value.
+        public string BridgeSetAsked(bool asked)
+        {
+            _bridgeAsked.Remember(_asked.Value);
+            return ApplyAsked(asked, "set");
+        }
+
+        public string BridgeRestoreAsked()
+        {
+            bool[] was;
+            if (!_bridgeAsked.TryTake(out was)) return "nothing to restore (no asked on|off in this game session)";
+            return ApplyAsked(was[0], "restored");
+        }
+
+        private string ApplyAsked(bool asked, string how)
+        {
+            bool before = _asked.Value;
+            _asked.Value = asked;
+            string answer = BridgeSetup.SwitchAnswer("asked", before, asked);
+            Ctx.Log.LogInfo("Upload: bridge " + how + " the one-time send question: " + answer + ".");
+            return answer;
+        }
+
         /// A switch ticked by hand answers the question too.
         private void MarkAsked()
         {

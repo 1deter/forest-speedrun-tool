@@ -225,6 +225,31 @@ with consent, and the runner can stop it at any time.
   overlay's object stays shut and a live session can still talk to the runner
   (a plugin older than this answers *unknown command 'notice'*: the notice
   tool needs the release that carries T-0496).
+- **Practice setup without the runner's clicks (T-0500).** Bridge commands
+  of their own like `notice` (the guard stays shut; each changing one logs
+  one `Bridge setup:` / `Upload:` line, marks practice and is refused in run
+  mode; send them with the MCP `run` tool). `newspot [name]` (timed test
+  spot at the feet, selected + current -> `s-1a2b3c4d5e6f`), `addcp` /
+  `setend` (on the selected spot: a checkpoint / the end where the player
+  stands; its running attempt is aborted first -> `'s-...' now has 1
+  checkpoint(s)`), `delspot <id>` (only a spot this bridge made in this game
+  session; file and saved runs go -> `deleted 's-...' (spot file rewritten, 2
+  saved-run file(s) removed)`), `golds` (selected spot: PB, sum of best,
+  attempts, a gold per split), `uploads [on|off|restore]` (both website
+  sends, named apart: `uploads: runs on, attempts off -> runs off, attempts
+  off`; `restore` puts back exactly what the session's **first** on|off
+  replaced - kept until restored, so a second `uploads off` cannot lose the
+  runner's choice; `nothing to restore (...)` when none), `asked
+  [on|off|restore]` (Site.AskedToSend; `asked on -> off` shows the send
+  dialog again; `restore` puts back the value before the session changed it,
+  same pattern). **Always `uploads restore` and `asked restore` at the end
+  of a live test.** `newspot` remembers the runner's selected and current
+  spot; `delspot` of that spot puts them back (when they still exist).
+  `tab <name|close>` (F2
+  window; the MCP `open_tab` goes through a call on the overlay's object,
+  which the guard refuses over live - use `tab`). `addcp` / `setend` change
+  any non-community timed spot that is selected, a runner's own too (the
+  route changes, old runs stay on disk, off the new route).
 - **`log [n] [filter]`** (any bridge): the last n (40, <= 500) lines of
   BepInEx's `LogOutput.log` containing the filter (a substring, any case) -
   the MCP's log tool cannot read a remote disk.

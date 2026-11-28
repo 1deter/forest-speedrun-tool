@@ -76,6 +76,20 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void PracticeSetupPaths_StayShutOverLive()
+        {
+            // T-0500: the setup commands are the bridge's own; the guard
+            // still refuses every path into BepInEx_Manager's modules.
+            foreach (string type in new[] { "BridgeModule", "PracticeModule", "RunUploadModule", "PracticeRunModule", "MainWindowModule" })
+            {
+                Assert.False(LiveGuard.AllowsReceiver("ForestOverlay", "ForestOverlay.Modules." + type));
+                Assert.False(LiveGuard.AllowsType("ForestOverlay", "ForestOverlay.Modules." + type));
+            }
+            Assert.False(LiveGuard.AllowsMember("ForestOverlay", "ForestOverlay.Modules.PracticeModule", "BridgeNewSpot"));
+            Assert.False(LiveGuard.AllowsMember("ForestOverlay", "ForestOverlay.Modules.RunUploadModule", "BridgeSetUploads"));
+        }
+
+        [Fact]
         public void AllowedMemberOnAnOverlayObject_Refused()
         {
             // Behaviour.enabled is UnityEngine's, but the receiver is the overlay's.
