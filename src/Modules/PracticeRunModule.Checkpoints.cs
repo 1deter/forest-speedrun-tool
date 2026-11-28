@@ -138,11 +138,13 @@ namespace ForestOverlay.Modules
             _cpDirty = true;
         }
 
-        /// Golds from checkpoint practice, merged into freshly built stats.
+        /// Golds from checkpoint practice and unfinished attempts, merged into freshly built stats.
         private void ApplyPracticeGolds(SplitStats st)
         {
-            if (st == null || _practiceSegs.Count == 0) return;
-            PracticeGolds.Apply(st, _practiceSegs, _armedRoute);
+            if (st == null) return;
+            if (_practiceSegs.Count > 0) PracticeGolds.Apply(st, _practiceSegs, _armedRoute);
+            // Segments of attempts reset before the end count too (LiveSplit).
+            PracticeGolds.ApplyUnfinished(st, _unfinished, _armedRoute);
         }
 
         // --- restart from a checkpoint -----------------------------------------

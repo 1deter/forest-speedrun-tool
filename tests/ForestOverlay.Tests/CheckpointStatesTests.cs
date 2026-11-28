@@ -312,6 +312,47 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void GoldInAnUnfinishedAttemptIsKeptAfterARestart()
+        {
+            // Finished run: segments 10 / 15 / 20, sum of best 45.
+            List<Attempt> runs = new List<Attempt> { Run(45f, 10f, 25f) };
+            UnfinishedAttempt u = new UnfinishedAttempt();
+            u.Route = "r";
+            u.Splits = new float[] { 8f, 20f };   // 8 gold, 12 gold, then reset
+            u.StartedUtc = new DateTime(2026, 10, 5, 9, 0, 0, DateTimeKind.Utc);
+            List<UnfinishedAttempt> unf = new List<UnfinishedAttempt> { u };
+
+            SplitStats st = SplitStats.Build(runs, 2);
+            Assert.Equal(2, PracticeGolds.ApplyUnfinished(st, unf, "r"));
+            Assert.Equal(8f, st.BestSegments[0], 3);
+            Assert.Equal(12f, st.BestSegments[1], 3);
+            Assert.Equal(40f, st.SumOfBest, 3);
+            Assert.Equal(u.StartedUtc, st.BestSegmentSetUtc[0]);
+            Assert.Equal(45f, st.Pb, 3);   // the PB stays a finished run's
+
+            // Next restart: the same times are no gold again.
+            SplitStats again = SplitStats.Build(runs, 2);
+            PracticeGolds.ApplyUnfinished(again, unf, "r");
+            Assert.Equal(40f, again.SumOfBest, 3);
+            Assert.Equal(0, PracticeGolds.ApplyUnfinished(again, unf, "r"));
+            // Another route is ignored.
+            SplitStats other = SplitStats.Build(runs, 2);
+            Assert.Equal(0, PracticeGolds.ApplyUnfinished(other, unf, "old"));
+            Assert.Equal(45f, other.SumOfBest, 3);
+        }
+
+        [Fact]
+        public void UnfinishedAttemptWithMoreSplitsThanTheRouteHasIsSkipped()
+        {
+            SplitStats st = SplitStats.Build(new List<Attempt> { Run(45f, 10f, 25f) }, 2);
+            UnfinishedAttempt u = new UnfinishedAttempt();
+            u.Route = "";   // an old line: no route
+            u.Splits = new float[] { 1f, 2f, 3f };   // three checkpoints; this route has two
+            Assert.Equal(0, PracticeGolds.ApplyUnfinished(st, new List<UnfinishedAttempt> { u }, "r"));
+            Assert.Equal(45f, st.SumOfBest, 3);
+        }
+
+        [Fact]
         public void PracticeSegmentsGiveGoldsWithNoFullRunYet()
         {
             SplitStats st = SplitStats.Build(new List<Attempt>(), 1);

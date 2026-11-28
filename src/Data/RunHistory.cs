@@ -15,7 +15,9 @@ namespace ForestOverlay.Data
     // (started.txt, v0.24.196); since v0.24.204 it also leaves one line in
     // runs/<id>/unfinished.txt: when it started, its route, how long it
     // ran and the splits it reached. Those are LiveSplit's "resets": PB
-    // chance needs where they stopped, total playtime how long they ran.
+    // chance needs where they stopped, total playtime how long they ran,
+    // and the segments they completed count as golds
+    // (PracticeGolds.ApplyUnfinished, T-0494).
     //
     // Pure: linked into the tests.
     // ------------------------------------------------------------------
