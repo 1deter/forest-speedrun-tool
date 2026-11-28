@@ -5,6 +5,12 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.407 - 2026-11-28
+
+- Fixed: changing a spot's checkpoints while its practice run is timing no longer breaks practice until the game restarts. That attempt is stopped and the spot re-armed.
+- Practice: after a restart (F7 or from a checkpoint) the clock and you wait for your first move, so a run never loses time to the restart. A small line on screen says so while it waits.
+- Developer tools: in a live session deter can now set up a test spot, switch website uploads and open tabs for you, so you don't have to click through each step.
+
 ## v0.24.406 - 2026-11-28
 
 - Practice: a best segment set in an attempt you restart or abandon now counts toward your sum of best, as in LiveSplit. The same time no longer shows as a gold again after a restart.
