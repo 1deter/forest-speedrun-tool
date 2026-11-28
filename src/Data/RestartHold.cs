@@ -30,6 +30,13 @@ namespace ForestOverlay.Data
                    cause == "keep loaded restart" || cause == "auto-restart";
         }
 
+        /// Seconds of a cursor on screen with no window or pause menu of
+        /// ours or the game's open, after which the hold gives up: the
+        /// reader cannot see input then (Cursor.visible stays true under
+        /// the lock), and a hold nobody can release would trap the runner.
+        public const float BlindLimit = 2f;
+
+        private float _blind;
         private bool _waiting;
         private bool _releasedThisFrame;
 
@@ -44,6 +51,7 @@ namespace ForestOverlay.Data
         public bool Begin(bool readerAvailable)
         {
             _releasedThisFrame = false;
+            _blind = 0f;
             if (!readerAvailable) { _waiting = false; LastEnd = EndReason.NoReader; return false; }
             _waiting = true;
             LastEnd = EndReason.None;
@@ -53,12 +61,21 @@ namespace ForestOverlay.Data
         /// Once a frame. Returns true on the frame the hold ends.
         public bool Update(bool inputNow, bool died, bool left, bool readerAvailable)
         {
+            return Update(inputNow, died, left, readerAvailable, false, 0f);
+        }
+
+        /// `blind`: the reader cannot see input right now although nothing
+        /// explains it (a cursor on screen, no window, no pause menu). More
+        /// than BlindLimit seconds of that in a row ends the hold as NoReader.
+        public bool Update(bool inputNow, bool died, bool left, bool readerAvailable, bool blind, float dt)
+        {
             _releasedThisFrame = false;
             if (!_waiting) return false;
+            _blind = blind ? _blind + dt : 0f;
             EndReason why = EndReason.None;
             if (left) why = EndReason.Left;
             else if (died) why = EndReason.Died;
-            else if (!readerAvailable) why = EndReason.NoReader;
+            else if (!readerAvailable || _blind > BlindLimit) why = EndReason.NoReader;
             else if (inputNow) why = EndReason.Input;
             if (why == EndReason.None) return false;
             End(why);

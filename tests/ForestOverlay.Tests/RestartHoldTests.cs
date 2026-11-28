@@ -62,6 +62,19 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void BlindReader_EndsAfterTwoSeconds_ButNotWhileSeeing()
+        {
+            RestartHold h = new RestartHold();
+            h.Begin(true);
+            for (int i = 0; i < 100; i++) Assert.False(h.Update(false, false, false, true, true, 0.016f));   // 1.6 s
+            Assert.False(h.Update(false, false, false, true, false, 0.016f));                                 // sees again: resets
+            for (int i = 0; i < 100; i++) Assert.False(h.Update(false, false, false, true, true, 0.016f));
+            for (int i = 0; i < 30; i++) h.Update(false, false, false, true, true, 0.016f);
+            Assert.False(h.Holding);
+            Assert.Equal(RestartHold.EndReason.NoReader, h.LastEnd);
+        }
+
+        [Fact]
         public void OnlyRestartCausesHold()
         {
             Assert.True(RestartHold.IsRestartCause("F7 restart"));

@@ -427,6 +427,7 @@ namespace ForestOverlay.Modules
             // in the start zone after teleporting in.
             TriggerEvaluator.Reset(ref _startState);
             _restartHold.Cancel();   // a new arming is a new attempt (T-0497)
+            Ctx.Notice.Clear(HoldLine);
 
             RecordUnfinished("re-armed");   // before its splits are cleared
             _resumedFrom = -1;   // a full run unless ResumeFrom says otherwise

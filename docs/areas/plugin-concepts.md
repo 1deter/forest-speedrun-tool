@@ -36,6 +36,16 @@ concept before changing its feature. Where the code lives:
   Restart.`): a timed segment starts in two clicks, select + Restart.
   Go, a death's restart and the auto-restart never turn it on; a run
   spot's Restart is run mode's to time (`Data/RunTiming`).
+- **A restart holds the clock and the player until the first input**
+  (author, 2026-11-28, T-0497; `Data/RestartHold`, `PracticeRunModule.RestartHold.cs`).
+  After a restart to the start or from a checkpoint (not a Go, not run
+  mode) the player is locked (`HoldsPlayerKeepInput`: the lock, but the
+  game's input stays on so the reader works) and the clock gets dt 0,
+  also on the input frame, so it resumes at exactly the restored time
+  (or 0). Released by `WorldEvents.AnyInputNow` (the first-input list);
+  ended by a death, leaving the segment, no reader, or 2 s of a cursor
+  with no window / pause menu. A toast says why you are held. Log:
+  `Run '<id>': held after the restart` / `hold ended (<reason>)`.
 - **A finish shows the results panel** (`Data/RunResults`), auto-restart
   or not; it closes when the next run's clock starts. A run resumed from
   a checkpoint gets one too: only the rows it ran, golds among them, "from

@@ -22,6 +22,7 @@ namespace ForestOverlay.Modules
         private readonly RestartHold _restartHold = new RestartHold();
         private int _holdDeaths;
         private string _holdId = "";
+        private const string HoldLine = "Waiting for your first move";
 
         public override bool HoldsPlayerKeepInput { get { return _restartHold.Holding; } }
 
@@ -40,6 +41,7 @@ namespace ForestOverlay.Modules
             _holdId = _segment.Id;
             _status = "restarted - the clock and you wait for your first move";
             Ctx.Log.LogInfo("Run '" + _holdId + "': held after the restart (" + why + ") until your first input.");
+            Ctx.Notice.Pin(HoldLine);
         }
 
         private void TickRestartHold()
@@ -51,7 +53,12 @@ namespace ForestOverlay.Modules
             bool died = DeathHooks.Deaths != _holdDeaths;
             bool ready = InputReaderReady;
             bool input = !left && !died && ready && Ctx.WorldEvents.AnyInputNow();
-            if (!_restartHold.Update(input, died, left, ready)) return;
+            // A cursor with no window and no pause menu to explain it: the
+            // reader is blind (failsafe, ends the hold after BlindLimit).
+            bool blind = ready && Cursor.visible && !Host.AnyPanelOpen() && !MenuClose.PauseMenuOpen();
+            bool ended = _restartHold.Update(input, died, left, ready, blind, Time.unscaledDeltaTime);
+            if (!ended) { if (!Ctx.Notice.Active) Ctx.Notice.Pin(HoldLine); return; }
+            Ctx.Notice.Clear(HoldLine);
             Ctx.Log.LogInfo("Run '" + _holdId + "': hold ended (" + _restartHold.LastEnd + ").");
             if (_restartHold.LastEnd == RestartHold.EndReason.Input && _segment != null)
                 _status = _recorder.State == RunRecorder.RunState.Running ? "running" : "armed: " + _segment.Name;
