@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-257 prefixes from 918 log calls.
+257 prefixes from 919 log calls.
 
 ## `ActionReaders`
 
@@ -1650,6 +1650,7 @@ Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.Splits.cs, Practi
 - info `Run '<_segment.Id>': autosplit on <why> at <..>.`
 - info `Run '<_segment.Id>': checkpoint <_splits.Count> split by hand at <..>.`
 - info `Run '<_segment.Id>': checkpoint <_splits.Count>/<_segment.Checkpoints.Count> at <..>.`
+- info `Run '<_segment.Id>': checkpoints edited mid-run - attempt stopped, spot re-armed.`
 - info `Run '<_segment.Id>': end reached with checkpoint <..> (<..>) outstanding<..>.`
 - info `Run '<done.AnchorLabel>': finished in <..> - <done.Splits.Length> split time(s) saved, runner '<done.RunnerName>' (<done.RunnerId>); load-removed <..> (<..>).`
 - info `Run '<done.AnchorLabel>': finished in <..> by a TAS replay (not saved).`

@@ -459,6 +459,15 @@ namespace ForestOverlay.Data
         ///
         /// FNV-1a over the trigger text: deterministic across runs and
         /// machines, unlike string.GetHashCode.
+        /// The checkpoints alone (count, order, geometry): what a running
+        /// attempt compares to notice its list was edited (T-0501).
+        public string CheckpointsKey()
+        {
+            System.Text.StringBuilder sb = new System.Text.StringBuilder();
+            for (int i = 0; i < Checkpoints.Count; i++) sb.Append(TriggerParser.Write(Checkpoints[i])).Append('|');
+            return sb.ToString();
+        }
+
         public string RouteFingerprint()
         {
             uint hash = 2166136261;
