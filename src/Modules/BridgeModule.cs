@@ -681,8 +681,8 @@ namespace ForestOverlay.Modules
             "addcp | setend   - on the selected spot: a checkpoint / the end zone where the player stands (a running attempt of it is aborted first)",
             "delspot <id>   - delete a spot this bridge made in this game session (file and saved runs too); any other spot is refused",
             "golds   - the selected spot's PB, sum of best, attempts and the gold of every split as text",
-            "uploads [on|off]   - website uploads (finished runs and run attempts): read, or set; the answer names the value before",
-            "asked [on|off]   - the one-time send question (Site.AskedToSend): read, or set (off shows the dialog again)",
+            "uploads [on|off|restore]   - website uploads: read, set both sends, or put back what the first on|off of this session replaced; the answer names both switches before -> after",
+            "asked [on|off|restore]   - the one-time send question (Site.AskedToSend): read, set (off shows the dialog again; answers the old value), or restore the value before the session changed it",
             "tab <name|close>   - open the F2 window on a tab (Practice, Runs, ...), or close the window",
             "shot [name]   - a screenshot into the bridge folder (a live session uploads it)",
             "log [n] [filter]   - the last n (40, at most 500) lines of BepInEx's LogOutput.log, only those containing filter",
@@ -877,15 +877,14 @@ namespace ForestOverlay.Modules
         {
             RunUploadModule u = Host.Find<RunUploadModule>();
             if (u == null) return "no upload module";
-            bool before = u.BridgeUploadsOn;
-            if (a.Count == 0) { o.Add("uploads " + BridgeSetup.Word(before)); return null; }
-            bool on;
-            if (!BridgeSetup.TryParseSwitch(a[0], out on)) return "uploads [on|off]";
+            if (a.Count == 0) { o.Add("uploads: " + u.BridgeUploadsText()); return null; }
+            bool restore = string.Equals(a[0], "restore", StringComparison.OrdinalIgnoreCase);
+            bool on = false;
+            if (!restore && !BridgeSetup.TryParseSwitch(a[0], out on)) return "uploads [on|off|restore]";
             string why;
             if (SetupRefused("the bridge's uploads switch", out why)) return why;
-            Mark("uploads " + BridgeSetup.Word(on));
-            u.BridgeSetUploads(on);
-            o.Add(BridgeSetup.SwitchAnswer("uploads", before, on));
+            Mark(restore ? "uploads restore" : "uploads " + BridgeSetup.Word(on));
+            o.Add("uploads: " + (restore ? u.BridgeRestoreUploads() : u.BridgeSetUploads(on)));
             return null;
         }
 
@@ -893,15 +892,14 @@ namespace ForestOverlay.Modules
         {
             RunUploadModule u = Host.Find<RunUploadModule>();
             if (u == null) return "no upload module";
-            bool before = u.BridgeAsked;
-            if (a.Count == 0) { o.Add("asked " + BridgeSetup.Word(before)); return null; }
-            bool on;
-            if (!BridgeSetup.TryParseSwitch(a[0], out on)) return "asked [on|off]  (off shows the send question again)";
+            if (a.Count == 0) { o.Add("asked " + BridgeSetup.Word(u.BridgeAsked)); return null; }
+            bool restore = string.Equals(a[0], "restore", StringComparison.OrdinalIgnoreCase);
+            bool on = false;
+            if (!restore && !BridgeSetup.TryParseSwitch(a[0], out on)) return "asked [on|off|restore]  (off shows the send question again)";
             string why;
             if (SetupRefused("the bridge's send-question switch", out why)) return why;
-            Mark("send question " + BridgeSetup.Word(on));
-            u.BridgeSetAsked(on);
-            o.Add(BridgeSetup.SwitchAnswer("asked", before, on));
+            Mark(restore ? "send question restore" : "send question " + BridgeSetup.Word(on));
+            o.Add(restore ? u.BridgeRestoreAsked() : u.BridgeSetAsked(on));
             return null;
         }
 

@@ -99,5 +99,63 @@ namespace ForestOverlay.Data
         }
 
         public static string Word(bool on) { return on ? "on" : "off"; }
+
+        /// "runs on, attempts off": the two website sends, named apart.
+        public static string UploadsText(bool runs, bool attempts)
+        {
+            return "runs " + Word(runs) + ", attempts " + Word(attempts);
+        }
+    }
+
+    /// What a bridge command replaced, so `... restore` puts back the
+    /// runner's own value. The first change of a game session is kept until
+    /// a restore: a second `uploads off` must not forget what the runner chose.
+    public sealed class SwitchMemory
+    {
+        private bool[] _before;
+
+        public bool Held { get { return _before != null; } }
+
+        /// Keeps the values a change is about to replace (only when none are held).
+        public void Remember(params bool[] before)
+        {
+            if (_before == null) _before = (bool[])before.Clone();
+        }
+
+        /// The kept values, forgotten with it; false when none are held.
+        public bool TryTake(out bool[] before)
+        {
+            before = _before;
+            _before = null;
+            return before != null;
+        }
+    }
+
+    /// The spots the bridge made in this game session, and which spot the
+    /// runner had selected and current before each: `delspot` only deletes
+    /// these and puts the runner's selection back.
+    public sealed class BridgeSpots
+    {
+        private readonly Dictionary<string, string[]> _made = new Dictionary<string, string[]>();
+
+        public bool IsMade(string id) { return id != null && _made.ContainsKey(id); }
+
+        /// `selectedId` / `currentId`: the spots selected / current when it was made (null = none).
+        public void Made(string id, string selectedId, string currentId)
+        {
+            _made[id] = new string[] { selectedId, currentId };
+        }
+
+        /// Forgets the spot; false when the bridge did not make it.
+        public bool Take(string id, out string selectedId, out string currentId)
+        {
+            selectedId = currentId = null;
+            string[] was;
+            if (id == null || !_made.TryGetValue(id, out was)) return false;
+            selectedId = was[0];
+            currentId = was[1];
+            _made.Remove(id);
+            return true;
+        }
     }
 }

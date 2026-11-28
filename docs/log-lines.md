@@ -2340,8 +2340,8 @@ Written by PracticeModule.cs, RunUploadModule.cs; info / warning.
 - warning `Upload: <name> not sent: <..>; retry in <..> s.`
 - warning `Upload: <name> refused - <why> (moved to uploads/refused).`
 - info `Upload: <texts.Count> saved run(s) of '<seg.Id>' queued in <files> file(s).`
-- info `Upload: bridge set the one-time send question to <..> (was <..>).`
-- info `Upload: bridge set website uploads <..> (were <..>).`
+- info `Upload: bridge <how> the one-time send question: <answer>.`
+- info `Upload: bridge <how> website uploads: <answer>.`
 - warning `Upload: cannot read <..>: <ex.Message>`
 - warning `Upload: could not queue a run of '<segment.Id>': <ex.Message>`
 - info `Upload: one-time question answered - <..>`

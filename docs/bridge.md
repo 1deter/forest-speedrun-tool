@@ -235,9 +235,17 @@ with consent, and the runner can stop it at any time.
   checkpoint(s)`), `delspot <id>` (only a spot this bridge made in this game
   session; file and saved runs go -> `deleted 's-...' (spot file rewritten, 2
   saved-run file(s) removed)`), `golds` (selected spot: PB, sum of best,
-  attempts, a gold per split), `uploads [on|off]` (both website sends; ->
-  `uploads on -> off`), `asked [on|off]` (Site.AskedToSend; off shows the
-  send dialog again; put it back after the test), `tab <name|close>` (F2
+  attempts, a gold per split), `uploads [on|off|restore]` (both website
+  sends, named apart: `uploads: runs on, attempts off -> runs off, attempts
+  off`; `restore` puts back exactly what the session's **first** on|off
+  replaced - kept until restored, so a second `uploads off` cannot lose the
+  runner's choice; `nothing to restore (...)` when none), `asked
+  [on|off|restore]` (Site.AskedToSend; `asked on -> off` shows the send
+  dialog again; `restore` puts back the value before the session changed it,
+  same pattern). **Always `uploads restore` and `asked restore` at the end
+  of a live test.** `newspot` remembers the runner's selected and current
+  spot; `delspot` of that spot puts them back (when they still exist).
+  `tab <name|close>` (F2
   window; the MCP `open_tab` goes through a call on the overlay's object,
   which the guard refuses over live - use `tab`). `addcp` / `setend` change
   any non-community timed spot that is selected, a runner's own too (the

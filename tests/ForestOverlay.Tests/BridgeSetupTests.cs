@@ -59,6 +59,45 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void UploadsText_NamesBothSwitches()
+        {
+            Assert.Equal("runs on, attempts off", BridgeSetup.UploadsText(true, false));
+        }
+
+        [Fact]
+        public void SwitchMemory_KeepsTheFirstValuesUntilRestored()
+        {
+            SwitchMemory m = new SwitchMemory();
+            bool[] was;
+            Assert.False(m.Held);
+            Assert.False(m.TryTake(out was));
+            m.Remember(true, false);      // the runner's choice
+            m.Remember(false, false);     // a second 'uploads off' must not overwrite it
+            Assert.True(m.Held);
+            Assert.True(m.TryTake(out was));
+            Assert.Equal(new[] { true, false }, was);
+            Assert.False(m.Held);
+            Assert.False(m.TryTake(out was));
+        }
+
+        [Fact]
+        public void BridgeSpots_OnlyMadeSpotsCanGo_AndRememberTheSelection()
+        {
+            BridgeSpots b = new BridgeSpots();
+            string sel, cur;
+            Assert.False(b.IsMade("s-own"));
+            Assert.False(b.Take("s-own", out sel, out cur));
+            b.Made("s-new", "s-own", null);
+            Assert.True(b.IsMade("s-new"));
+            Assert.False(b.IsMade(null));
+            Assert.True(b.Take("s-new", out sel, out cur));
+            Assert.Equal("s-own", sel);
+            Assert.Null(cur);
+            Assert.False(b.IsMade("s-new"));
+            Assert.False(b.Take("s-new", out sel, out cur));
+        }
+
+        [Fact]
         public void GoldsText_ListsPbSumAttemptsAndGolds()
         {
             Segment s = new Segment();

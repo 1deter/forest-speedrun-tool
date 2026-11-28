@@ -879,7 +879,7 @@ namespace ForestOverlay.Modules
 
         // Ids of the spots the bridge made in this game session: the only
         // ones `delspot` may delete.
-        private readonly HashSet<string> _bridgeMade = new HashSet<string>();
+        private readonly BridgeSpots _bridgeMade = new BridgeSpots();
 
         /// A timed test spot where the player stands: spawn here, start
         /// zone at the feet, end at the feet until set; selected and current.
@@ -894,7 +894,7 @@ namespace ForestOverlay.Modules
             s.Start = ZoneHere();
             s.End = ZoneHere();
             _library.Add(s);
-            _bridgeMade.Add(s.Id);
+            _bridgeMade.Made(s.Id, _selected != null ? _selected.Id : null, _current != null ? _current.Id : null);
             _importing = false;
             Select(s);
             _current = s;
@@ -948,12 +948,18 @@ namespace ForestOverlay.Modules
         {
             gone = _library.ById(id);
             if (gone == null) return "no practice entry '" + id + "' (spots lists them)";
-            if (!_bridgeMade.Contains(gone.Id)) return "'" + gone.Id + "' was not made by the bridge in this game session - refused";
+            if (!_bridgeMade.IsMade(gone.Id)) return "'" + gone.Id + "' was not made by the bridge in this game session - refused";
             Segment keep = _selected;
             _selected = gone;
             Delete();
             _selected = ReferenceEquals(keep, gone) ? null : keep;
-            _bridgeMade.Remove(gone.Id);
+            // The runner's own selection and current spot come back (when they still exist).
+            string wasSelected, wasCurrent;
+            _bridgeMade.Take(gone.Id, out wasSelected, out wasCurrent);
+            Segment sel = _selected == null && wasSelected != null ? _library.ById(wasSelected) : null;
+            Segment cur = _current == null && wasCurrent != null ? _library.ById(wasCurrent) : null;
+            if (sel != null) Select(sel);
+            if (cur != null) _current = cur;
             Ctx.Log.LogInfo("Bridge setup: deleted the bridge's spot '" + gone.Id + "'.");
             return null;
         }
