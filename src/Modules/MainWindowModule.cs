@@ -125,11 +125,31 @@ namespace ForestOverlay.Modules
 
             HudWidgets hudw = Host.Hud.Widgets;
             bool editing = hudw != null && hudw.Editing;
+
+            // The one-time question is a small centred dialog, not the whole
+            // window; the normal rect comes back once it is answered.
+            if (!_uploadLooked) { _upload = Host.Find<RunUploadModule>(); _uploadLooked = true; }
+            bool asking = !editing && _upload != null && _upload.NeedsAnswer;
+            if (asking != _asking)
+            {
+                _asking = asking;
+                if (asking)
+                {
+                    _beforeQuestion = _windowRect;
+                    float qw = Mathf.Min(QuestionWidth, sw - 40f);
+                    WinPx.K = _f;
+                    float qh = QuestionHeight(qw);
+                    WinPx.K = 1f;
+                    _windowRect = new Rect((sw - qw) * 0.5f, Mathf.Max(0f, (sh - qh) * 0.4f), qw, qh);
+                }
+                else _windowRect = _beforeQuestion;
+            }
             if (editing != _wasEditing)
             {
                 _wasEditing = editing;
                 if (editing)
                 {
+                    if (_asking) { _asking = false; _windowRect = _beforeQuestion; }
                     _normalRect = _windowRect;
                     float ew = Mathf.Min(430f, sw - 40f);
                     // Just right of the HUD column (its values are dragged out
@@ -256,7 +276,7 @@ namespace ForestOverlay.Modules
             // The one-time question (T-0457): nothing goes to the website
             // until it is answered; the tabs come once it is.
             if (!_uploadLooked) { _upload = Host.Find<RunUploadModule>(); _uploadLooked = true; }
-            if (_upload != null && _upload.NeedsAnswer)
+            if (_asking && _upload != null && _upload.NeedsAnswer)
             {
                 DrawSendQuestion();
                 WinPx.DragWindow(new Rect(0, 0, _windowRect.width, 22));
@@ -301,18 +321,32 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent SendQuestion = new GUIContent(
             "Send your timed runs and run attempts to forest.deter.cloud? Other people can see your runner name, " +
             "times and route. You can change this in the Runs tab.");
+        private static readonly GUIContent SendTitle = new GUIContent("Send runs to the website?");
         private static readonly GUIContent SendYes = new GUIContent("Yes, send them");
         private static readonly GUIContent SendNo = new GUIContent("No");
         private RunUploadModule _upload;
         private bool _uploadLooked;
 
+        private const float QuestionWidth = 440f;
+        private const float QuestionButtons = 30f;
+        private bool _asking;
+        private Rect _beforeQuestion;
+
+        // Title, the question, a row of buttons; the text sets the height.
+        private float QuestionHeight(float width)
+        {
+            return 34f + 24f + UiText.Height(width - Pad * 4f, SendQuestion, UiText.Plain) + 6f + QuestionButtons + Pad * 2f;
+        }
+
         private void DrawSendQuestion()
         {
-            float w = _windowRect.width - Pad * 2f;
-            float y = 34f;
-            y += UiText.Draw(Pad, y, w, SendQuestion) + 10f;
-            if (WinPx.Button(new Rect(Pad, y, 140f, 24f), SendYes)) _upload.Answer(true);
-            if (WinPx.Button(new Rect(Pad, y + 30f, 140f, 24f), SendNo)) _upload.Answer(false);
+            float x = Pad * 2f, w = _windowRect.width - x * 2f;
+            WinPx.Label(new Rect(x, 30f, w, 22f), SendTitle, UiKit.Title);
+            float y = 58f;
+            y += UiText.Draw(x, y, w, SendQuestion) + 6f;
+            float bw = (w - Pad) * 0.5f;
+            if (UiKit.PrimaryButton(new Rect(x, y, bw, QuestionButtons - 4f), SendYes)) _upload.Answer(true);
+            if (WinPx.Button(new Rect(x + bw + Pad, y, bw, QuestionButtons - 4f), SendNo)) _upload.Answer(false);
         }
 
         private void DrawTabStrip(List<OverlayModule> tabs)
