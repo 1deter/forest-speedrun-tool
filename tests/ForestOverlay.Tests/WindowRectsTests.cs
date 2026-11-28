@@ -1,0 +1,86 @@
+using ForestOverlay.Data;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    public class WindowRectsTests
+    {
+        private static readonly WinRect Normal = new WinRect(100f, 70f, 760f, 620f);
+        private static readonly WinRect Dialog = new WinRect(300f, 200f, 440f, 150f);
+        private static readonly WinRect EditR = new WinRect(16f, 60f, 430f, 560f);
+
+        // Walks the way DrawPanel does: switch, then place what has no rect yet.
+        private static WinRect Step(WindowRects w, WinRect cur, bool editing, bool asking, WinRect place)
+        {
+            WinRect next;
+            if (w.Switch(WindowRects.Pick(editing, asking), cur, out next)) cur = next;
+            if (w.NeedsPlacing) { cur = place; w.Placed(); }
+            return cur;
+        }
+
+        [Fact]
+        public void EditingWinsOverTheQuestion()
+        {
+            Assert.Equal(WindowMode.Edit, WindowRects.Pick(true, true));
+            Assert.Equal(WindowMode.Ask, WindowRects.Pick(false, true));
+            Assert.Equal(WindowMode.Normal, WindowRects.Pick(false, false));
+        }
+
+        [Fact]
+        public void AskThenAnswerGivesTheNormalWindowBack()
+        {
+            WindowRects w = new WindowRects();
+            WinRect r = Step(w, Normal, false, true, Dialog);
+            Assert.Equal(Dialog.W, r.W);
+            r = Step(w, r, false, false, default(WinRect));
+            Assert.Equal(Normal, r);
+        }
+
+        [Fact]
+        public void AskEditEndEditAnswer()
+        {
+            WindowRects w = new WindowRects();
+            WinRect r = Step(w, Normal, false, true, Dialog);
+            r.X = 350f;                                   // dragged
+            r = Step(w, r, true, true, EditR);
+            Assert.Equal(EditR, r);
+            r = Step(w, r, false, true, Dialog);          // edit ends, still unanswered
+            Assert.Equal(350f, r.X);
+            Assert.Equal(Dialog.W, r.W);
+            r = Step(w, r, false, false, default(WinRect));
+            Assert.Equal(Normal, r);
+        }
+
+        [Fact]
+        public void EditQuestionAppearsEndEditAnswer()
+        {
+            WindowRects w = new WindowRects();
+            WinRect r = Step(w, Normal, true, false, EditR);
+            Assert.Equal(EditR, r);
+            r = Step(w, r, true, true, EditR);            // the question turns up mid-edit
+            Assert.Equal(EditR, r);
+            r = Step(w, r, false, true, Dialog);          // edit ends: the dialog, centred
+            Assert.Equal(Dialog, r);
+            r = Step(w, r, false, false, default(WinRect));
+            Assert.Equal(Normal, r);                      // not the 430-wide edit rect
+        }
+
+        [Fact]
+        public void EditRectIsPlacedAgainEachTime()
+        {
+            WindowRects w = new WindowRects();
+            WinRect r = Step(w, Normal, true, false, EditR);
+            r = Step(w, r, false, false, default(WinRect));
+            WinRect moved = new WinRect(500f, 60f, 430f, 560f);
+            r = Step(w, r, true, false, moved);
+            Assert.Equal(moved, r);
+        }
+
+        [Fact]
+        public void ResolutionChangeResizesButKeepsThePlace()
+        {
+            WinRect r = WindowRects.Resized(new WinRect(350f, 210f, 440f, 150f), 300f, 220f);
+            Assert.Equal(new WinRect(350f, 210f, 300f, 220f), r);
+        }
+    }
+}

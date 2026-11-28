@@ -44,8 +44,6 @@ namespace ForestOverlay.Modules
 
         // HUD customiser: while editing, the window is a narrow widget list
         // at the right; the normal rectangle comes back on Done.
-        private bool _wasEditing;
-        private Rect _normalRect;
         private static readonly GUIContent EditHudText = new GUIContent("Edit HUD");
         private static readonly GUIContent EditHudTip = new GUIContent(
             "Show / hide each HUD value, add your own text around it, drag it out of the column to place it anywhere.");
@@ -126,50 +124,44 @@ namespace ForestOverlay.Modules
             HudWidgets hudw = Host.Hud.Widgets;
             bool editing = hudw != null && hudw.Editing;
 
-            // The one-time question is a small centred dialog, not the whole
-            // window; the normal rect comes back once it is answered.
+            // Three looks, each with its own rect (WindowRects): editing the
+            // HUD, the one-time question (a small centred dialog), the normal
+            // window. Editing wins over the question.
             if (!_uploadLooked) { _upload = Host.Find<RunUploadModule>(); _uploadLooked = true; }
-            bool asking = !editing && _upload != null && _upload.NeedsAnswer;
-            bool entering = asking && !_asking;
-            if (asking != _asking)
+            bool asking = _upload != null && _upload.NeedsAnswer;
+            WindowMode want = WindowRects.Pick(editing, asking);
+            WinRect cur = new WinRect(_windowRect.x, _windowRect.y, _windowRect.width, _windowRect.height), next;
+            if (_rects.Switch(want, cur, out next)) _windowRect = new Rect(next.X, next.Y, next.W, next.H);
+            _asking = want == WindowMode.Ask;
+            if (want == WindowMode.Edit && _rects.NeedsPlacing)
             {
-                _asking = asking;
-                if (asking) _beforeQuestion = _windowRect;
-                else _windowRect = _beforeQuestion;
+                _rects.Placed();
+                float ew = Mathf.Min(430f, sw - 40f);
+                // Just right of the HUD column (its values are dragged out
+                // of it, T-0018), so still on the left: the splits panel
+                // sits against the right edge by default and must stay in
+                // sight to be dragged (T-0257). The column is in the HUD's
+                // own scaled screen: through screen pixels into ours.
+                HudSettings hs = Host.Hud.Settings;
+                UiScale ui = hs.Scale();
+                float hudRight = (Mathf.Max(0f, ui.PosX(hs.X)) + HudLines.Width(hs.TextSize, ui.VW)) * ui.F;
+                float ex = hudRight / _f + 16f;
+                if (ex + ew > sw - 16f) ex = 16f;
+                _windowRect = new Rect(ex, 60f, ew, Mathf.Min(560f, sh - 100f));
             }
-            // Sized to its text: again when the screen or its scale changes,
-            // keeping where the player dragged it.
-            if (asking && (entering || _askF != _f || _askSw != sw || _askSh != sh))
+            // The question is sized to its text: placed on entry, again when
+            // the screen or its scale changes, keeping where it was dragged.
+            if (_asking && (_rects.NeedsPlacing || _askF != _f || _askSw != sw || _askSh != sh))
             {
                 float qw = Mathf.Min(QuestionWidth, sw - 40f);
                 float qh;
                 WinPx.K = _f;
                 try { qh = QuestionHeight(qw); }
                 finally { WinPx.K = 1f; }
-                if (entering) _windowRect = new Rect((sw - qw) * 0.5f, Mathf.Max(0f, (sh - qh) * 0.4f), qw, qh);
-                else _windowRect = new Rect(_windowRect.x, _windowRect.y, qw, qh);
+                if (_rects.NeedsPlacing) _windowRect = new Rect((sw - qw) * 0.5f, Mathf.Max(0f, (sh - qh) * 0.4f), qw, qh);
+                else { WinRect z = WindowRects.Resized(new WinRect(_windowRect.x, _windowRect.y, _windowRect.width, _windowRect.height), qw, qh); _windowRect = new Rect(z.X, z.Y, z.W, z.H); }
+                _rects.Placed();
                 _askF = _f; _askSw = sw; _askSh = sh;
-            }
-            if (editing != _wasEditing)
-            {
-                _wasEditing = editing;
-                if (editing)
-                {
-                    _normalRect = _windowRect;
-                    float ew = Mathf.Min(430f, sw - 40f);
-                    // Just right of the HUD column (its values are dragged out
-                    // of it, T-0018), so still on the left: the splits panel
-                    // sits against the right edge by default and must stay in
-                    // sight to be dragged (T-0257). The column is in the HUD's
-                    // own scaled screen: through screen pixels into ours.
-                    HudSettings hs = Host.Hud.Settings;
-                    UiScale ui = hs.Scale();
-                    float hudRight = (Mathf.Max(0f, ui.PosX(hs.X)) + HudLines.Width(hs.TextSize, ui.VW)) * ui.F;
-                    float ex = hudRight / _f + 16f;
-                    if (ex + ew > sw - 16f) ex = 16f;
-                    _windowRect = new Rect(ex, 60f, ew, Mathf.Min(560f, sh - 100f));
-                }
-                else _windowRect = _normalRect;
             }
 
             if (_contentsFn == null) _contentsFn = DrawContentsWatched;
@@ -235,8 +227,6 @@ namespace ForestOverlay.Modules
             if (!open && Host != null && Host.Hud.Widgets != null && Host.Hud.Widgets.Editing)
             {
                 Host.Hud.Widgets.StopEditing();
-                _wasEditing = false;
-                _windowRect = _normalRect;
             }
         }
 
@@ -336,7 +326,7 @@ namespace ForestOverlay.Modules
         private const float QuestionButtons = 30f;
         private bool _asking;
         private float _askF, _askSw, _askSh;
-        private Rect _beforeQuestion;
+        private readonly WindowRects _rects = new WindowRects();
 
         // Title, the question, a row of buttons; the text sets the height.
         private float QuestionHeight(float width)
