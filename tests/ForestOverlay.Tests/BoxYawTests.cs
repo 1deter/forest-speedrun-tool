@@ -29,6 +29,32 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void CheckpointsKeyChangesOnAddRemoveReorderButNotOnTheEnd()
+        {
+            Segment a = new Segment();
+            a.Id = "s-1";
+            a.Start = Parse("zone 0 0 0 5");
+            a.End = Parse("zone 0 0 0 5");
+            string none = a.CheckpointsKey();
+
+            a.Checkpoints.Add(Parse("zone 10 0 0 3"));
+            string one = a.CheckpointsKey();
+            Assert.NotEqual(none, one);
+
+            a.Checkpoints.Add(Parse("zone 20 0 0 3"));
+            string two = a.CheckpointsKey();
+            a.Checkpoints.Reverse();
+            Assert.NotEqual(two, a.CheckpointsKey());
+
+            a.Checkpoints.RemoveAt(1);
+            a.Checkpoints.RemoveAt(0);
+            Assert.Equal(none, a.CheckpointsKey());
+
+            a.End = Parse("zone 5 0 0 3");
+            Assert.Equal(none, a.CheckpointsKey());
+        }
+
+        [Fact]
         public void AnUnturnedBoxKeepsTheRouteFingerprint()
         {
             Segment a = new Segment();

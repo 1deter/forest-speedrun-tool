@@ -448,6 +448,15 @@ namespace ForestOverlay.Data
         /// perfectly good place to teleport to, just not a run.
         public bool IsTimed { get { return Start.IsSet && End.IsSet; } }
 
+        /// The checkpoints alone (count, order, geometry): what a running
+        /// attempt compares to notice its list was edited (T-0501).
+        public string CheckpointsKey()
+        {
+            System.Text.StringBuilder sb = new System.Text.StringBuilder();
+            for (int i = 0; i < Checkpoints.Count; i++) sb.Append(TriggerParser.Write(Checkpoints[i])).Append('|');
+            return sb.ToString();
+        }
+
         /// Identifies the ROUTE, as opposed to the entry.
         ///
         /// Attempts are keyed on the segment id so they can be compared

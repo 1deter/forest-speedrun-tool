@@ -59,6 +59,7 @@ namespace ForestOverlay.Modules
         private Segment _segment;
         private string _loadedSegmentId;
         private int _armedRevision;
+        private string _armedCheckpoints = "";
 
         // The level a run was armed in (build index: an int, no string per
         // tick). Quitting to the title screen kept the run's clock going and
@@ -442,6 +443,7 @@ namespace ForestOverlay.Modules
             _baseline.Capture(_live, _referencedItemIds);
 
             _armedRevision = _segment.Revision;
+            _armedCheckpoints = _segment.CheckpointsKey();
             _armedScene = SceneManager.GetActiveScene().buildIndex;
             _armedRoute = _segment.RouteFingerprint();
 
@@ -551,7 +553,22 @@ namespace ForestOverlay.Modules
             // The segment can be edited while armed. Re-arm against the
             // new geometry rather than keeping a run pointed at a zone
             // that has moved.
+            // A running attempt whose checkpoints changed (added, removed,
+            // reordered, moved) cannot be timed against the old layout, and
+            // its splits would not match the new rows (T-0501): it is
+            // stopped as an unfinished one (a gold it set is kept, T-0494)
+            // and the spot re-armed. Other edits wait for the run to end.
             if (_segment.Revision != _armedRevision &&
+                _recorder.State == RunRecorder.RunState.Running &&
+                _segment.CheckpointsKey() != _armedCheckpoints)
+            {
+                Ctx.Log.LogInfo("Run '" + _segment.Id + "': checkpoints edited mid-run - attempt stopped, spot re-armed.");
+                RecordUnfinished("checkpoints edited");   // under the old route, before the reload
+                LoadAttemptsFor(_segment);
+                ArmRun("checkpoints edited");
+                _status = "checkpoints changed - the attempt was stopped; restart to time it again";
+            }
+            else if (_segment.Revision != _armedRevision &&
                 _recorder.State != RunRecorder.RunState.Running)
             {
                 LoadAttemptsFor(_segment);
