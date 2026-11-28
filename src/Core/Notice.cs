@@ -24,6 +24,16 @@ namespace ForestOverlay.Core
             _until = _start + seconds;
         }
 
+        /// A toast that stays until Clear (the restart hold's line): it
+        /// slides in once and is shown again by nobody.
+        public void Pin(string text) { Show(text, 100000f); }
+
+        /// Takes a pinned toast down, if it is still this one.
+        public void Clear(string text)
+        {
+            if (_content.text == text) { _content.text = ""; _until = 0f; }
+        }
+
         public bool Active { get { return _content.text.Length > 0 && Time.unscaledTime < _until; } }
         /// Seconds since Show, and how long it shows (the toast's slide and bar).
         public float Elapsed { get { return Time.unscaledTime - _start; } }

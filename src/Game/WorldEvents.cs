@@ -397,17 +397,26 @@ namespace ForestOverlay.Game
             _hasLastPos = true;
         }
 
-        // The first input after a pause: what the rules call taking control.
-        // A cursor on screen (a menu, the overlay window) means the input is
-        // not the game's - and the overlay's clicks must not start a run.
-        // Horizontal / Vertical also go through Input.GetAxis, which the
-        // bridge's injected input reaches (Rewired by id does not).
-        private void PollInput()
+        /// The first-input reader is bound (Rewired actions, GetAxis): what
+        /// the restart hold (T-0497) needs to be able to end.
+        public bool InputReaderReady
         {
-            if (_getAxis == null || _button == null || _actions == null) return;
-            float now = Time.unscaledTime;
-            if (_jumped || Cursor.visible) { _inputFired = true; _idleSince = -1f; return; }
+            get { return Live && _getAxis != null && _button != null && _actions != null; }
+        }
 
+        /// A gameplay input is held this frame - the same list as the
+        /// first-input event. False with a cursor on screen (a menu, the
+        /// overlay window). Read raw, so it works while the player is held
+        /// by the restart hold (no Menu key map then, ModuleHost).
+        public bool AnyInputNow()
+        {
+            if (!InputReaderReady || Cursor.visible) return false;
+            try { return ReadActive(); }
+            catch (Exception) { return false; }
+        }
+
+        private bool ReadActive()
+        {
             if (_axis == null) _axis = (Func<string, float>)Delegate.CreateDelegate(typeof(Func<string, float>), _getAxis);
             object p = _rewiredPlayer.GetValue(null);
             if (p != null && !ReferenceEquals(p, _heldFor))
@@ -420,6 +429,21 @@ namespace ForestOverlay.Game
             if (p != null && _held != null && _startActions != null)
                 for (int i = 0; i < _startActions.Length && !active; i++) active = _held(_startActions[i]);
             if (!active) active = Mathf.Abs(_axis("Horizontal")) > 0.1f || Mathf.Abs(_axis("Vertical")) > 0.1f;
+            return active;
+        }
+
+        // The first input after a pause: what the rules call taking control.
+        // A cursor on screen (a menu, the overlay window) means the input is
+        // not the game's - and the overlay's clicks must not start a run.
+        // Horizontal / Vertical also go through Input.GetAxis, which the
+        // bridge's injected input reaches (Rewired by id does not).
+        private void PollInput()
+        {
+            if (_getAxis == null || _button == null || _actions == null) return;
+            float now = Time.unscaledTime;
+            if (_jumped || Cursor.visible) { _inputFired = true; _idleSince = -1f; return; }
+
+            bool active = ReadActive();
             if (!active)
             {
                 if (_idleSince < 0f) _idleSince = now;

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-259 prefixes from 929 log calls.
+259 prefixes from 932 log calls.
 
 ## `ActionReaders`
 
@@ -1653,7 +1653,7 @@ Written by PracticeRunModule.Results.cs; info.
 ## `Run`
 
 Meaning: A spot run's life: armed, splits and checkpoints, finished (time, best), aborted or disarmed and why.
-Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.Splits.cs, PracticeRunModule.cs; info / warning.
+Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, PracticeRunModule.Splits.cs, PracticeRunModule.cs; info / warning.
 
 - info `Run '<_segment.Id>': aborted - restarting from checkpoint <..>.`
 - info `Run '<_segment.Id>': resumed from checkpoint <..>/<_segment.Checkpoints.Count> at <..> - practice: not saved as a run, its live segments can be golds.`
@@ -1661,6 +1661,9 @@ Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.Splits.cs, Practi
 - warning `Run '<seg.Id>': checkpoint <..> not restored - <err>.`
 - info `Run '<seg.Id>': checkpoint <..> state not captured - <error>.`
 - info `Run '<seg.Id>': restoring checkpoint <..>/<seg.Checkpoints.Count>'s state (captured <..> UTC, clock <..>).`
+- info `Run '<_holdId>': held after the restart (<why>) until your first input.`
+- info `Run '<_holdId>': hold ended (<_restartHold.LastEnd>).`
+- info `Run '<_segment.Id>': not held after the restart (<why>) - the first-input reader is not available.`
 - info `Run '<cur.AnchorLabel>': unfinished after <..> (<why>, <u.Splits.Length> split(s) reached) - kept for PB chance and playtime.`
 - info `Run '<_segment.Id>': <..> - left the level, <where> (not saved).`
 - info `Run '<_segment.Id>': <..> - run mode ended, practice mode (F9) is off.`

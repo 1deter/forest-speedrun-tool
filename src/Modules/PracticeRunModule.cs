@@ -394,6 +394,8 @@ namespace ForestOverlay.Modules
             LoadAttemptsFor(s);
             ArmRun(cause);
             _failedFromOtherSegment = false;
+            // Every restart holds; a Go (a plain teleport) does not.
+            if (RestartHold.IsRestartCause(cause)) BeginRestartHold("start");
         }
 
         // Run mode ended under a run it timed: back to the runner's own F9
@@ -425,6 +427,8 @@ namespace ForestOverlay.Modules
             // stops the start trigger going off while you are still standing
             // in the start zone after teleporting in.
             TriggerEvaluator.Reset(ref _startState);
+            _restartHold.Cancel();   // a new arming is a new attempt (T-0497)
+            Ctx.Notice.Clear(HoldLine);
 
             RecordUnfinished("re-armed");   // before its splits are cleared
             _resumedFrom = -1;   // a full run unless ResumeFrom says otherwise
@@ -526,6 +530,7 @@ namespace ForestOverlay.Modules
                 }
             }
 
+            TickRestartHold();
             TickReplayRecording();
             TickTake();
 
@@ -613,6 +618,7 @@ namespace ForestOverlay.Modules
             // The first frame after a checkpoint resume holds the restore.
             float dt = _resumeSkipDt ? 0f : Time.unscaledDeltaTime;
             _resumeSkipDt = false;
+            dt = _restartHold.ClockDt(dt);   // the clock stands until the first input (T-0497)
             // Load-removed time: the game's load state this frame (Game/GameLoading).
             _recorder.LoadingNow = GameLoading.Now;
             _recorder.Tick(pos, Ctx.Player.HorizontalSpeed, dt, null);

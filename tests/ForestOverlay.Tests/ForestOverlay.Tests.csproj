@@ -41,6 +41,7 @@
     <Compile Include="../../src/Data/ZoneBuilder.cs" Link="Linked/ZoneBuilder.cs" />
     <Compile Include="../../src/Data/TrailClip.cs" Link="Linked/TrailClip.cs" />
     <Compile Include="../../src/Data/CometPath.cs" Link="Linked/CometPath.cs" />
+    <Compile Include="../../src/Data/RestartHold.cs" Link="Linked/RestartHold.cs" />
     <Compile Include="../../src/Data/RunRecorder.cs" Link="Linked/RunRecorder.cs" />
     <Compile Include="../../src/Data/AnimTrack.cs" Link="Linked/AnimTrack.cs" />
     <Compile Include="../../src/Data/InputTracks.cs" Link="Linked/InputTracks.cs" />

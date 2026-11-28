@@ -172,6 +172,19 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
 
 ## Plugin
 
+- **A practice restart holds the clock and the player until the first
+  input** (author, 2026-11-28, T-0497): after ANY practice restart of a
+  timed segment - to the start and from a checkpoint - the run clock stands
+  and the player is held in place until the runner's first gameplay input,
+  so segmented runs get accurate times. The input list is the first-input
+  event's (T-0282: any Rewired action but camera look and Esc, plus the
+  Horizontal / Vertical axes). On by default, no setting. While held a
+  toast says "Waiting for your first move" and the status line says
+  "restarted - the clock and you wait for your first move". Never in run
+  mode; a Go does not hold. The hold always ends: a death, leaving the
+  segment, no input reader, or a cursor on screen for over 2 s with no
+  window or pause menu open (the reader would be blind).
+
 - **Zone editor mode** (author, 2026-11-28, T-0492): timed segments' zones
   are made in an editor mode of their own, opened from the Practice tab
   (like Momentum Mod's zone editor), instead of ticking positions in the
