@@ -64,10 +64,10 @@ namespace ForestOverlay.Data
         // The list is the spot's live one: a checkpoint can be added or
         // removed while the run is going (T-0501: Add checkpoint here after
         // walking out of a timed spot threw IndexOutOfRange and disabled the
-        // practice module). Every entry point syncs first, so the arrays
-        // never fall behind the list and Next never passes Count. The run
-        // follows the new list (nothing restarts); the target is re-armed as
-        // after a split, so it fires at once if it already holds.
+        // practice module). PracticeRunModule re-arms a run whose checkpoints
+        // change, so this is only a guard against a throw: every entry point
+        // syncs first, so the arrays never fall behind the list and Next
+        // never passes Count.
         private void Sync()
         {
             if (_checkpoints == null) return;
