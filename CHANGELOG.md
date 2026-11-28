@@ -5,6 +5,11 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.406 - 2026-11-28
+
+- Practice: a best segment set in an attempt you restart or abandon now counts toward your sum of best, as in LiveSplit. The same time no longer shows as a gold again after a restart.
+- The first-start question about sending runs to the website is now a small centred dialog instead of a huge empty window.
+
 ## v0.24.405 - 2026-11-28
 
 - Live sessions: the developer can now show you on-screen messages while looking at your game.
