@@ -181,6 +181,13 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   Released **before** its forest-ux review and any in-game try: both next,
   in his live session (he updates to .404, not .403).
 
+- **v0.24.405 (T-0496)** looser live guard + `notice`; **v0.24.406**
+  T-0494 (golds from unfinished practice attempts kept) and T-0498
+  (compact send-question dialog; forest-ux in game next). **T-0497**
+  (restart hold until first input) checker accept but **off main** on
+  `worktree-agent-a47ac57f564bc82a8` until proved in game (Rewired reads
+  under LockView). Live test with sxczurass not done (code expired).
+
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the
   redesign (T-0025) released in v0.24.288, its in-game QA next; bot
