@@ -342,6 +342,17 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void UnfinishedAttemptWithMoreSplitsThanTheRouteHasIsSkipped()
+        {
+            SplitStats st = SplitStats.Build(new List<Attempt> { Run(45f, 10f, 25f) }, 2);
+            UnfinishedAttempt u = new UnfinishedAttempt();
+            u.Route = "";   // an old line: no route
+            u.Splits = new float[] { 1f, 2f, 3f };   // three checkpoints; this route has two
+            Assert.Equal(0, PracticeGolds.ApplyUnfinished(st, new List<UnfinishedAttempt> { u }, "r"));
+            Assert.Equal(45f, st.SumOfBest, 3);
+        }
+
+        [Fact]
         public void PracticeSegmentsGiveGoldsWithNoFullRunYet()
         {
             SplitStats st = SplitStats.Build(new List<Attempt>(), 1);

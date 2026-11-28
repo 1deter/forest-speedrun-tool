@@ -339,7 +339,10 @@ namespace ForestOverlay.Data
                 UnfinishedAttempt u = attempts[a];
                 if (u == null || u.Splits == null) continue;
                 if ((u.Route ?? "").Length > 0 && u.Route != (route ?? "")) continue;
-                for (int k = 0; k < u.Splits.Length && k < st.Rows - 1; k++)
+                // More splits than this route has checkpoints: recorded under
+                // another route (an old line with no route) - wrong rows.
+                if (u.Splits.Length > st.Rows - 1) continue;
+                for (int k = 0; k < u.Splits.Length; k++)
                 {
                     float seg = u.Splits[k] - (k == 0 ? 0f : u.Splits[k - 1]);
                     if (float.IsNaN(seg) || seg <= 0f) continue;
