@@ -130,26 +130,31 @@ namespace ForestOverlay.Modules
             // window; the normal rect comes back once it is answered.
             if (!_uploadLooked) { _upload = Host.Find<RunUploadModule>(); _uploadLooked = true; }
             bool asking = !editing && _upload != null && _upload.NeedsAnswer;
+            bool entering = asking && !_asking;
             if (asking != _asking)
             {
                 _asking = asking;
-                if (asking)
-                {
-                    _beforeQuestion = _windowRect;
-                    float qw = Mathf.Min(QuestionWidth, sw - 40f);
-                    WinPx.K = _f;
-                    float qh = QuestionHeight(qw);
-                    WinPx.K = 1f;
-                    _windowRect = new Rect((sw - qw) * 0.5f, Mathf.Max(0f, (sh - qh) * 0.4f), qw, qh);
-                }
+                if (asking) _beforeQuestion = _windowRect;
                 else _windowRect = _beforeQuestion;
+            }
+            // Sized to its text: again when the screen or its scale changes,
+            // keeping where the player dragged it.
+            if (asking && (entering || _askF != _f || _askSw != sw || _askSh != sh))
+            {
+                float qw = Mathf.Min(QuestionWidth, sw - 40f);
+                float qh;
+                WinPx.K = _f;
+                try { qh = QuestionHeight(qw); }
+                finally { WinPx.K = 1f; }
+                if (entering) _windowRect = new Rect((sw - qw) * 0.5f, Mathf.Max(0f, (sh - qh) * 0.4f), qw, qh);
+                else _windowRect = new Rect(_windowRect.x, _windowRect.y, qw, qh);
+                _askF = _f; _askSw = sw; _askSh = sh;
             }
             if (editing != _wasEditing)
             {
                 _wasEditing = editing;
                 if (editing)
                 {
-                    if (_asking) { _asking = false; _windowRect = _beforeQuestion; }
                     _normalRect = _windowRect;
                     float ew = Mathf.Min(430f, sw - 40f);
                     // Just right of the HUD column (its values are dragged out
@@ -330,6 +335,7 @@ namespace ForestOverlay.Modules
         private const float QuestionWidth = 440f;
         private const float QuestionButtons = 30f;
         private bool _asking;
+        private float _askF, _askSw, _askSh;
         private Rect _beforeQuestion;
 
         // Title, the question, a row of buttons; the text sets the height.
