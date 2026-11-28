@@ -65,6 +65,12 @@ namespace ForestOverlay.Core
         /// panel is open" setting: that is about windows, this is not.
         public virtual bool HoldsPlayer { get { return false; } }
 
+        /// The player is held in place (the lock) but the game's input is
+        /// left alone: a module that waits for the runner's own first input
+        /// (the restart hold, T-0497) reads the game's keys, which the Menu
+        /// key map the host sets for HoldsPlayer would switch off.
+        public virtual bool HoldsPlayerKeepInput { get { return false; } }
+
         /// The mouse is free for this module's on-screen controls with no
         /// window open (the replay bar, T-0369). Only counts while the
         /// module is live; the pointer is the window's, as with a panel.

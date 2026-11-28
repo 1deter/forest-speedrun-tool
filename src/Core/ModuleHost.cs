@@ -345,9 +345,13 @@ namespace ForestOverlay.Core
             // Only while a player exists: at the title screen there is no
             // one to hold, and the menu owns the input states itself.
             bool panel = AnyPanelOpen();
-            bool hold = _ctx.Player.Found &&
-                        ((panel && LockPlayerWhilePanelOpen && AnyPanelWantsPlayerLock()) ||
-                         AnyModuleHoldsPlayer());
+            bool panelHold = panel && LockPlayerWhilePanelOpen && AnyPanelWantsPlayerLock();
+            bool moduleHold = AnyModuleHoldsPlayer();
+            bool keepHold = AnyModuleHoldsPlayerKeepInput();
+            bool hold = _ctx.Player.Found && (panelHold || moduleHold || keepHold);
+            // A hold that only waits for the runner's input must not
+            // switch the game's key map off (its reader would see nothing).
+            bool blockInput = hold && (panel || panelHold || moduleHold);
 
             // Player lock FIRST, cursor second. The game's LockView /
             // UnLockView also call Input.LockMouse/UnLockMouse, so if the
@@ -374,7 +378,7 @@ namespace ForestOverlay.Core
 
             // Clicks and keys go to the overlay, not the game - otherwise a
             // click on a button swings whatever the player is holding.
-            if (hold) _input.Hold();
+            if (blockInput) _input.Hold();
             else _input.Release();
 
             RefreshHudIfDue();
@@ -385,6 +389,13 @@ namespace ForestOverlay.Core
         {
             for (int i = 0; i < _modules.Count; i++)
                 if (IsLive(_modules[i]) && _modules[i].HoldsPlayer) return true;
+            return false;
+        }
+
+        private bool AnyModuleHoldsPlayerKeepInput()
+        {
+            for (int i = 0; i < _modules.Count; i++)
+                if (IsLive(_modules[i]) && _modules[i].HoldsPlayerKeepInput) return true;
             return false;
         }
 
