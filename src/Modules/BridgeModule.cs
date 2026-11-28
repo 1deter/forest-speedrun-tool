@@ -593,6 +593,11 @@ namespace ForestOverlay.Modules
                     return InputCommand(cmd, a, o, out waits);
                 case "mark": return MarkCommand(a, o);
                 case "notice": return NoticeCommand(a, o);
+                case "newspot": case "addcp": case "setend": case "delspot": case "golds":
+                    return SpotSetup(cmd, a, o);
+                case "uploads": return UploadsCommand(a, o);
+                case "asked": return AskedCommand(a, o);
+                case "tab": return TabCommand(a, o);
                 case "shot":
                 {
                     // Written at the end of the frame by Unity; the wait
@@ -672,6 +677,13 @@ namespace ForestOverlay.Modules
             "mark <target> | mark x y z | mark clear   - a magenta beacon on it for the player to find (max 16)",
             "anim | anim watch <seconds> | anim reset   - the player's animator: layers, states (tags), clips, parameters; watch: every change, in the background; reset: what a restart does to an action",
             "notice [seconds] <text>   - text on the game screen for the player (1-30 s, 8 by default)",
+            "newspot [name]   - a timed test spot where the player stands (start and end zones at the feet), selected and current; answers its id (practice, refused in run mode)",
+            "addcp | setend   - on the selected spot: a checkpoint / the end zone where the player stands (a running attempt of it is aborted first)",
+            "delspot <id>   - delete a spot this bridge made in this game session (file and saved runs too); any other spot is refused",
+            "golds   - the selected spot's PB, sum of best, attempts and the gold of every split as text",
+            "uploads [on|off]   - website uploads (finished runs and run attempts): read, or set; the answer names the value before",
+            "asked [on|off]   - the one-time send question (Site.AskedToSend): read, or set (off shows the dialog again)",
+            "tab <name|close>   - open the F2 window on a tab (Practice, Runs, ...), or close the window",
             "shot [name]   - a screenshot into the bridge folder (a live session uploads it)",
             "log [n] [filter]   - the last n (40, at most 500) lines of BepInEx's LogOutput.log, only those containing filter",
             "press <action> [frames]   - the game's own input (Jump, Run, Crouch, Take, Fire1, Esc, ...): down next frame, held N frames (1), waits until released",
@@ -793,6 +805,129 @@ namespace ForestOverlay.Modules
             if (!BridgeCommand.TryParseNotice(a, out seconds, out text)) return "notice [seconds] <text>";
             Ctx.Notice.Show(text, seconds);
             o.Add("notice shown for " + seconds.ToString("0.#", CultureInfo.InvariantCulture) + " s");
+            return null;
+        }
+
+        // --- practice setup (T-0500) -------------------------------------------
+        // Commands of the bridge's own: a live session may use them while the
+        // guard still refuses every path into the overlay's object. Each
+        // changing one is refused in run mode and marks practice.
+
+        private bool SetupRefused(string what, out string text)
+        {
+            text = null;
+            if (!Ctx.Run.Refuse("bridge", what)) return false;
+            text = Ctx.Run.RefusedText(what);
+            return true;
+        }
+
+        private string SpotSetup(string cmd, List<string> a, List<string> o)
+        {
+            PracticeModule p = Host.Find<PracticeModule>();
+            if (p == null) return "no practice module";
+            PracticeRunModule runs = Host.Find<PracticeRunModule>();
+            string why;
+
+            if (cmd == "golds")
+            {
+                Segment sel = p.SelectedSegment;
+                if (sel == null) return "no spot selected (select <id> or newspot)";
+                if (runs == null) return "no runs module";
+                o.AddRange(runs.BridgeGolds(sel));
+                return null;
+            }
+
+            if (SetupRefused("the bridge's " + cmd, out why)) return why;
+
+            if (cmd == "newspot")
+            {
+                string id;
+                string err = p.BridgeNewSpot(BridgeSetup.SpotName(a), out id);
+                if (id == null) return err;
+                Mark("new spot");
+                o.Add(id);
+                if (err != null) o.Add(err);
+                return null;
+            }
+
+            if (cmd == "delspot")
+            {
+                if (a.Count < 1) return "delspot <spot id>";
+                Segment gone;
+                string err = p.BridgeDelete(a[0], out gone);
+                if (err != null) return err;
+                Mark("delete spot");
+                int files = runs != null ? runs.BridgeDeleteSaved(gone.Id) : 0;
+                Ctx.Log.LogInfo("Bridge setup: removed " + files + " saved run file(s) of '" + gone.Id + "'.");
+                o.Add("deleted '" + gone.Id + "' (spot file rewritten, " +
+                      (files < 0 ? "saved runs could not be removed - see the log" : files + " saved-run file(s) removed") + ")");
+                return null;
+            }
+
+            // addcp / setend: the selected spot's triggers change.
+            Segment s = p.BridgeEditable(out why);
+            if (s == null) return why;
+            if (runs != null && runs.BridgeAbortRunning(s)) o.Add("a running attempt of '" + s.Id + "' was aborted first");
+            Mark(cmd == "addcp" ? "checkpoint here" : "end here");
+            o.Add(cmd == "addcp" ? p.BridgeAddCheckpoint(s) : p.BridgeSetEnd(s));
+            return null;
+        }
+
+        private string UploadsCommand(List<string> a, List<string> o)
+        {
+            RunUploadModule u = Host.Find<RunUploadModule>();
+            if (u == null) return "no upload module";
+            bool before = u.BridgeUploadsOn;
+            if (a.Count == 0) { o.Add("uploads " + BridgeSetup.Word(before)); return null; }
+            bool on;
+            if (!BridgeSetup.TryParseSwitch(a[0], out on)) return "uploads [on|off]";
+            string why;
+            if (SetupRefused("the bridge's uploads switch", out why)) return why;
+            Mark("uploads " + BridgeSetup.Word(on));
+            u.BridgeSetUploads(on);
+            o.Add(BridgeSetup.SwitchAnswer("uploads", before, on));
+            return null;
+        }
+
+        private string AskedCommand(List<string> a, List<string> o)
+        {
+            RunUploadModule u = Host.Find<RunUploadModule>();
+            if (u == null) return "no upload module";
+            bool before = u.BridgeAsked;
+            if (a.Count == 0) { o.Add("asked " + BridgeSetup.Word(before)); return null; }
+            bool on;
+            if (!BridgeSetup.TryParseSwitch(a[0], out on)) return "asked [on|off]  (off shows the send question again)";
+            string why;
+            if (SetupRefused("the bridge's send-question switch", out why)) return why;
+            Mark("send question " + BridgeSetup.Word(on));
+            u.BridgeSetAsked(on);
+            o.Add(BridgeSetup.SwitchAnswer("asked", before, on));
+            return null;
+        }
+
+        private string TabCommand(List<string> a, List<string> o)
+        {
+            MainWindowModule main = Host.Find<MainWindowModule>();
+            if (main == null) return "no main window";
+            if (a.Count < 1) return "tab <name|close>";
+            string want = string.Join(" ", a.ToArray());
+            if (string.Equals(want, "close", StringComparison.OrdinalIgnoreCase))
+            {
+                bool was = main.PanelOpen;
+                Host.CloseAllPanels();
+                Ctx.Log.LogInfo("Bridge setup: closed the window.");
+                o.Add(was ? "window closed" : "window was not open");
+                return null;
+            }
+            List<OverlayModule> tabs = Host.Tabs();
+            List<string> ids = new List<string>(), titles = new List<string>();
+            for (int i = 0; i < tabs.Count; i++) { ids.Add(tabs[i].Id); titles.Add(tabs[i].TabTitle); }
+            int at = BridgeSetup.MatchName(ids, titles, want);
+            if (at < 0)
+                return "no single tab '" + want + "'. Tabs: " + string.Join(", ", titles.ToArray()) + "; or close";
+            main.OpenAt(tabs[at]);
+            Ctx.Log.LogInfo("Bridge setup: opened the " + tabs[at].TabTitle + " tab.");
+            o.Add("opened the " + tabs[at].TabTitle + " tab");
             return null;
         }
 

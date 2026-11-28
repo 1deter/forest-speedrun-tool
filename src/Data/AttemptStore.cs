@@ -38,6 +38,26 @@ namespace ForestOverlay.Data
             return Path.Combine(_root, Sanitise(anchorLabel));
         }
 
+        /// A spot's whole folder: its saved runs, started count, practice
+        /// segments and unfinished attempts (the bridge's delspot, T-0500).
+        /// Returns how many files went; -1 when it could not (logged).
+        public int DeleteFolder(string anchorLabel)
+        {
+            try
+            {
+                string dir = FolderFor(anchorLabel);
+                if (!Directory.Exists(dir)) return 0;
+                int n = Directory.GetFiles(dir, "*", SearchOption.AllDirectories).Length;
+                Directory.Delete(dir, true);
+                return n;
+            }
+            catch (Exception ex)
+            {
+                _log.LogWarning("Could not delete the saved runs of " + anchorLabel + ": " + ex.Message);
+                return -1;
+            }
+        }
+
         public bool Save(Attempt attempt)
         {
             if (attempt == null || attempt.Samples.Count == 0) return false;

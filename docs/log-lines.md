@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-257 prefixes from 918 log calls.
+259 prefixes from 928 log calls.
 
 ## `ActionReaders`
 
@@ -182,6 +182,19 @@ Written by BridgeModule.cs; info.
 - info `Bridge: off.<..>`
 - info `Bridge: on, <..>`
 
+## `Bridge setup`
+
+Meaning: A practice-setup bridge command acted (T-0500): a test spot made, a checkpoint / end set where the player stands, a bridge-made spot and its saved runs deleted, the F2 window opened on a tab or closed.
+Written by BridgeModule.cs, PracticeModule.cs; info.
+
+- info `Bridge setup: closed the window.`
+- info `Bridge setup: opened the <..> tab.`
+- info `Bridge setup: removed <files> saved run file(s) of '<gone.Id>'.`
+- info `Bridge setup: checkpoint <s.Checkpoints.Count> added to '<s.Id>' where the player stands.`
+- info `Bridge setup: deleted the bridge's spot '<gone.Id>'.`
+- info `Bridge setup: end of '<s.Id>' set where the player stands.`
+- info `Bridge setup: new timed spot '<s.Id>' '<s.Name>' at <..>,<..>,<..>.`
+
 ## `Cave mouths`
 
 Meaning: The cave-entrance tracker and black-out bindings found by reflection (startup).
@@ -307,6 +320,13 @@ Meaning: A recording's file could not be removed (Runs tab, Recordings, Remove):
 Written by AttemptStore.cs; warning.
 
 - warning `Could not delete <..>: <ex.Message>`
+
+## `Could not delete the saved runs of`
+
+Meaning: The bridge's delspot could not remove a spot's saved-runs folder (the spot itself is gone).
+Written by AttemptStore.cs; warning.
+
+- warning `Could not delete the saved runs of <anchorLabel>: <ex.Message>`
 
 ## `Could not keep the checkpoint practice segment`
 
@@ -2320,6 +2340,8 @@ Written by PracticeModule.cs, RunUploadModule.cs; info / warning.
 - warning `Upload: <name> not sent: <..>; retry in <..> s.`
 - warning `Upload: <name> refused - <why> (moved to uploads/refused).`
 - info `Upload: <texts.Count> saved run(s) of '<seg.Id>' queued in <files> file(s).`
+- info `Upload: bridge set the one-time send question to <..> (was <..>).`
+- info `Upload: bridge set website uploads <..> (were <..>).`
 - warning `Upload: cannot read <..>: <ex.Message>`
 - warning `Upload: could not queue a run of '<segment.Id>': <ex.Message>`
 - info `Upload: one-time question answered - <..>`

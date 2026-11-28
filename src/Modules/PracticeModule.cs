@@ -872,6 +872,92 @@ namespace ForestOverlay.Modules
             return null;
         }
 
+        // --- the bridge's practice setup (T-0500) ------------------------------
+        // Commands of the bridge's own, so a live session may use them while
+        // the guard still refuses the overlay's object. Run mode is refused
+        // and practice marked by BridgeModule before these run.
+
+        // Ids of the spots the bridge made in this game session: the only
+        // ones `delspot` may delete.
+        private readonly HashSet<string> _bridgeMade = new HashSet<string>();
+
+        /// A timed test spot where the player stands: spawn here, start
+        /// zone at the feet, end at the feet until set; selected and current.
+        /// Null (and the id in `id`), or why not.
+        public string BridgeNewSpot(string name, out string id)
+        {
+            id = null;
+            if (!Ctx.Player.Found) return "no player - load a game first";
+            if (name.Length == 0) name = "bridge spot " + DateTime.Now.ToString("HH:mm:ss");
+            Segment s = NewFromHere(name);
+            if (s == null) return "no player ref";
+            s.Start = ZoneHere();
+            s.End = ZoneHere();
+            _library.Add(s);
+            _bridgeMade.Add(s.Id);
+            _importing = false;
+            Select(s);
+            _current = s;
+            RebuildVisible();
+            string result = WriteFile(s.SourceFile) ? null : "the spot was made but writing its file failed - see the log";
+            id = s.Id;
+            Ctx.Log.LogInfo("Bridge setup: new timed spot '" + s.Id + "' '" + s.Name + "' at " +
+                            s.SpawnPosition.x.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "," +
+                            s.SpawnPosition.y.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "," +
+                            s.SpawnPosition.z.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + ".");
+            return result;
+        }
+
+        /// The selected spot, when the bridge may change its triggers; else
+        /// the reason in `error`.
+        public Segment BridgeEditable(out string error)
+        {
+            error = null;
+            Segment s = _selected;
+            if (s == null) { error = "no spot selected (select <id> or newspot)"; return null; }
+            if (SegmentLibrary.IsCommunity(s)) { error = "'" + s.Id + "' is a community spot (read-only)"; return null; }
+            if (!s.IsTimed) { error = "'" + s.Id + "' is not a timed spot"; return null; }
+            if (!Ctx.Player.Found) { error = "no player - load a game first"; return null; }
+            return s;
+        }
+
+        /// A checkpoint where the player stands, appended to the selected
+        /// spot. The caller aborted its running attempt first. Answer text, or null.
+        public string BridgeAddCheckpoint(Segment s)
+        {
+            s.Checkpoints.Add(ZoneHere());
+            Touch(s);
+            FlushAutosave();
+            Ctx.Log.LogInfo("Bridge setup: checkpoint " + s.Checkpoints.Count + " added to '" + s.Id + "' where the player stands.");
+            return "'" + s.Id + "' now has " + s.Checkpoints.Count + " checkpoint(s)";
+        }
+
+        /// The end zone moved to where the player stands.
+        public string BridgeSetEnd(Segment s)
+        {
+            s.End = ZoneHere();
+            Touch(s);
+            FlushAutosave();
+            Ctx.Log.LogInfo("Bridge setup: end of '" + s.Id + "' set where the player stands.");
+            return "end of '" + s.Id + "' set here";
+        }
+
+        /// Deletes a spot this bridge made in this game session, as Practice's
+        /// Delete does (the list, the file, the armed run). Null, or why not.
+        public string BridgeDelete(string id, out Segment gone)
+        {
+            gone = _library.ById(id);
+            if (gone == null) return "no practice entry '" + id + "' (spots lists them)";
+            if (!_bridgeMade.Contains(gone.Id)) return "'" + gone.Id + "' was not made by the bridge in this game session - refused";
+            Segment keep = _selected;
+            _selected = gone;
+            Delete();
+            _selected = ReferenceEquals(keep, gone) ? null : keep;
+            _bridgeMade.Remove(gone.Id);
+            Ctx.Log.LogInfo("Bridge setup: deleted the bridge's spot '" + gone.Id + "'.");
+            return null;
+        }
+
         // Set where run mode refuses a Go / Restart, so the bridge can answer it.
         private string _refusedByRun;
 

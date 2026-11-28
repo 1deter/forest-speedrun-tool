@@ -485,6 +485,40 @@ namespace ForestOverlay.Modules
                             (yes ? "finished runs and run attempts are sent to the website." : "nothing is sent to the website."));
         }
 
+        // --- the bridge's switches (T-0500) --------------------------------------
+
+        /// Both website sends (finished runs, run mode attempts) as one
+        /// value: on only when both are. Bridge `uploads`.
+        public bool BridgeUploadsOn { get { return _enabled.Value && _attemptsOn.Value; } }
+
+        /// Sets both sends; the one-time question is left as it is (a test
+        /// should not answer it). Returns the value before.
+        public bool BridgeSetUploads(bool on)
+        {
+            bool before = BridgeUploadsOn;
+            _enabled.Value = on;
+            _attemptsOn.Value = on;
+            _tokenBad = false;
+            _nextTry = 0f;
+            _nextAttemptTry = 0f;
+            _nextText = 0f;
+            if (on) _state = "on";
+            Ctx.Log.LogInfo("Upload: bridge set website uploads " + (on ? "on" : "off") + " (were " + (before ? "on" : "off") + ").");
+            return before;
+        }
+
+        /// Whether the one-time send question counts as answered.
+        public bool BridgeAsked { get { return _asked.Value; } }
+
+        /// Sets AskedToSend (false shows the T-0498 dialog again). Returns the value before.
+        public bool BridgeSetAsked(bool asked)
+        {
+            bool before = _asked.Value;
+            _asked.Value = asked;
+            Ctx.Log.LogInfo("Upload: bridge set the one-time send question to " + (asked ? "answered" : "not answered") + " (was " + (before ? "answered" : "not answered") + ").");
+            return before;
+        }
+
         /// A switch ticked by hand answers the question too.
         private void MarkAsked()
         {
