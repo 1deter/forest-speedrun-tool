@@ -97,10 +97,14 @@ namespace ForestOverlay.Data
         }
 
         /// The frame's delta time for the run clock: 0 while held and on
-        /// the frame the hold ended.
+        /// the frame the hold ended. The release frame is consumed here, not
+        /// in Update: the module stops calling Update once the hold is over,
+        /// so a flag only Update cleared stood the clock for good (T-0502).
         public float ClockDt(float dt)
         {
-            return _waiting || _releasedThisFrame ? 0f : dt;
+            if (_waiting) return 0f;
+            if (_releasedThisFrame) { _releasedThisFrame = false; return 0f; }
+            return dt;
         }
     }
 }

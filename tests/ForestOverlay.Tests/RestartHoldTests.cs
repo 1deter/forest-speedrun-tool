@@ -31,6 +31,20 @@ namespace ForestOverlay.Tests
             Assert.Equal(0.016f, h.ClockDt(0.016f));    // from the next frame on
         }
 
+        // T-0502: the module calls Update only while Holding, so after the
+        // release nothing but ClockDt runs - the clock must count anyway.
+        [Fact]
+        public void ClockCountsAfterRelease_WithoutFurtherUpdates()
+        {
+            RestartHold h = new RestartHold();
+            Assert.True(h.Begin(true));
+            Assert.Equal(0f, h.ClockDt(0.016f));                 // held
+            Assert.True(h.Update(true, false, false, true));     // the input
+            Assert.Equal(0f, h.ClockDt(0.016f));                 // the input frame
+            for (int i = 0; i < 5; i++)
+                Assert.Equal(0.016f, h.ClockDt(0.016f));         // every frame after
+        }
+
         [Fact]
         public void DeathOrLeavingEndsIt()
         {
