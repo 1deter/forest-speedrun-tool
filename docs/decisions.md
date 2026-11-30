@@ -130,6 +130,17 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   review); `maxTurns` caps at about 2-3x the longest measured run.
   The per-agent list: docs/areas/workflow.md *Subagents*.
 
+- **Faster loop rounds: all three speed-ups** (author, 2026-11-30, "All
+  three", from the main session's measurement: CI ~1.5 min, pre-push 1-2
+  min, rounds 15-40 min, 82 of 294 first reviews were revise - docs,
+  verify evidence and missing tests make up most of the faults):
+  (1) a maker self-check before the checker (`tasks.py precheck`, run by
+  the `built` gate) - the checker still reviews every behaviour change
+  (rule 10); (2) the pre-push steps that share no build output run side
+  by side; (3) a second loop lane: two workers each with WIP = 1 (L7 holds
+  per worker), the second in its own worktree, releases still one at a
+  time and one game, so the game and the release are taken in turn.
+
 - **The QA to-do list holds only what testers still have to do**
   (author, 2026-10-07, T-0007): rendered from the task file (`tasks.py
   qa-todo`: `needs: tester` tasks with a `qa` line), no Done / Later /
