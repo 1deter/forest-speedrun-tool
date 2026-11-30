@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-259 prefixes from 933 log calls.
+259 prefixes from 934 log calls.
 
 ## `ActionReaders`
 
@@ -1378,6 +1378,7 @@ Written by CameraTrim.cs, EndgameLoader.cs, PerfPatches.cs, WreckNav.cs; info / 
 - info `Performance: endgame load in play outside a cutscene (a crossing of the load trigger, not the vault door) - the game's own load, no background load, no hold.`
 - info `Performance: endgame loaded in the background for the restore - <took><gaveUp>.`
 - info `Performance: endgame loaded in the background in play - <took>, <_cutsceneFrames> of the frames in a cutscene, <held><gaveUp>.`
+- warning `Performance: <missing> not found - a scene load still in flight at a restore is not covered by 'RestoreSkipStreamingSweep' (game updated?).`
 - info `Performance: asset clean-up merged into the one running<..>.`
 - info `Performance: building removal - <n> earlier removal area(s) dropped from the game's list (already recalculated); this one covers its own place.`
 - info `Performance: building removals - <_navWaveRemovals> at once recalculated in <_navWaveBatches> places instead of one area of <..> x <..> m.`

@@ -34,6 +34,7 @@
   <!-- Logic under test, compiled from the real source. -->
   <ItemGroup>
     <Compile Include="../../src/Data/MeasurePlan.cs" Link="Linked/MeasurePlan.cs" />
+    <Compile Include="../../src/Data/SweepWindow.cs" Link="Linked/SweepWindow.cs" />
     <Compile Include="../../src/Data/TextOutline.cs" Link="Linked/TextOutline.cs" />
     <Compile Include="../../src/Data/ItemWords.cs" Link="Linked/ItemWords.cs" />
     <Compile Include="../../src/Data/FontNames.cs" Link="Linked/FontNames.cs" />

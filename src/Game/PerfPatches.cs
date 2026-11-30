@@ -144,6 +144,13 @@ namespace ForestOverlay.Game
     //    the scenes take back. The restore cancels the invokes its own
     //    unload queued (SavestateBridge.ForceUnloadStreaming); one already
     //    queued by the game (entering a cave) is left alone.
+    //    T-0504: a scene whose load is still in flight when the restore
+    //    force-unloads has nothing to unload (Unload() acts only once
+    //    _loadedSceneRoot is set), so nothing is queued to cancel; when the
+    //    load lands, the scheduler's CheckInCave (_forcedUnload still true)
+    //    unloads it and queues the sweep. So the restore also holds a window
+    //    (Data/SweepWindow) in which a DelayedCleanUp of anything not already
+    //    sweeping is refused by a prefix on both loaders' DelayedCleanUp.
     // 20. The re-created plane wreck's navmesh updates (T-0278): the new
     //    wreck's nav cut and the old one's removal each recalculated the
     //    same box with the same cutter in it (~180 ms + ~7.7 MB each) -
@@ -176,6 +183,9 @@ namespace ForestOverlay.Game
         public static bool RestoreRemoveWreckCutters;
         /// Fix 19, read by the savestate restore (T-0279).
         public static bool RestoreSkipStreamingSweep;
+        /// Fix 19's window (T-0504): sweeps refused while a restore / lean
+        /// capture holds the streaming unloaded. Opened by SavestateBridge.
+        public static readonly ForestOverlay.Data.SweepWindow SweepWindow = new ForestOverlay.Data.SweepWindow();
         /// Fix 21, read by a checkpoint state's capture (T-0072).
         public static bool CheckpointCaptureLean;
         /// Fix 22, read by a checkpoint state's capture (T-0072).
@@ -343,7 +353,7 @@ namespace ForestOverlay.Game
                 "unload made the game walk every loaded asset to free unused ones - the restore's longest frame (~0.3-0.5 s) - " +
                 "freeing memory the scenes take back a moment later. Skip that walk for the restore's own unload; the game's " +
                 "clean-ups on entering a cave are unchanged.",
-                delegate { RestoreSkipStreamingSweep = true; return ""; }, delegate { RestoreSkipStreamingSweep = false; });
+                ApplyStreamingSweep, RemoveStreamingSweep);
             Add(config, "CheckpointCaptureLean", "Checkpoint states: capture without the save's memory clean-up",
                 "Capture at checkpoints took each state through the game's save text, which first walks every loaded asset to " +
                 "free unused ones (a ~0.35 s frame) and runs two or three full garbage collections (~0.08 s each), and its " +
@@ -630,6 +640,47 @@ namespace ForestOverlay.Game
             if (__result == null || ReferenceEquals(__result, _unloadRunning)) return;
             _unloadRunning = __result;
             _unloadSceneSince = false;
+        }
+
+        // ------------------------------------------------------------------
+        // 19. The restore's own asset sweep (T-0279, T-0504)
+        private readonly List<MethodInfo> _sweepMethods = new List<MethodInfo>();
+
+        private string ApplyStreamingSweep()
+        {
+            RestoreSkipStreamingSweep = true;
+            string missing = "";
+            string[] types = { "GreebleZonesManager", "TheForest.World.SceneUnloadInCave" };
+            for (int i = 0; i < types.Length; i++)
+            {
+                Type t = GameType(types[i]);
+                MethodInfo m = t == null ? null : t.GetMethod("DelayedCleanUp", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, Type.EmptyTypes, null);
+                if (m == null) { missing += (missing.Length > 0 ? ", " : "") + types[i] + ".DelayedCleanUp"; continue; }
+                _harmony.Patch(m, new HarmonyMethod(typeof(PerfPatches).GetMethod("SweepPrefix", BindingFlags.Static | BindingFlags.NonPublic)));
+                _sweepMethods.Add(m);
+            }
+            // The cancel path in the restore still works without the prefixes,
+            // so the fix stays on (and removable); say what is not covered.
+            if (missing.Length > 0)
+                _log.LogWarning("Performance: " + missing + " not found - a scene load still in flight at a restore is not covered by 'RestoreSkipStreamingSweep' (game updated?).");
+            return "";
+        }
+
+        private void RemoveStreamingSweep()
+        {
+            RestoreSkipStreamingSweep = false;
+            for (int i = 0; i < _sweepMethods.Count; i++) _harmony.Unpatch(_sweepMethods[i], HarmonyPatchType.Prefix, _harmony.Id);
+            _sweepMethods.Clear();
+            SweepWindow.Close();
+        }
+
+        private static bool SweepPrefix(MonoBehaviour __instance)
+        {
+            try
+            {
+                return !SweepWindow.Blocks(__instance.GetInstanceID(), Time.realtimeSinceStartup);
+            }
+            catch (Exception) { return true; }
         }
 
         // ------------------------------------------------------------------

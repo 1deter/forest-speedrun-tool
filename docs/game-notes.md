@@ -3575,6 +3575,12 @@ greeble scene's reload. Off the main thread ~9 MB (not attributed).
   (live: 984 ms / hitch 412 ms by `SceneUnloadInCave`, 427 ms / hitch
   526 ms by `GreebleZonesManager`), and the scene loads and unloads once
   for nothing. With the loads settled, 16 of 16 restores skipped it.
+  The fix (T-0504, PerfPatches 19): the restore opens a window
+  (`Data/SweepWindow`) at the forced unload, with the ids already
+  sweeping (a cave's own, left to run); a prefix on both loaders'
+  `DelayedCleanUp` refuses any other while it is open (at most 10 s), and
+  the release cancels what queued in it. The done line's
+  `(its asset clean-up skipped, N)` counts cancelled + refused.
 **The game profiler's hooks stay after it is switched off**: the methods
 it hooked keep running Harmony's copy, whose `foreach` enumerators box
 (`List.Enumerator<CullingGrid.Cell>` 390/s, three `Dictionary.Enumerator`s

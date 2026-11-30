@@ -2205,15 +2205,31 @@ namespace ForestOverlay.Game
             try
             {
                 object greeble = _greebleManager != null ? _greebleManager.GetValue(null) : null;
+                Array loaders = _sceneLoaders != null ? _sceneLoaders.GetValue(null) as Array : null;
+
+                // T-0504: a load still in flight at the forced unload queues its
+                // sweep later, when it lands - hold a window in which a sweep of
+                // anything not already sweeping is refused (PerfPatches 19).
+                // The release (unload false) cancels what the window let queue.
+                ForestOverlay.Data.SweepWindow window = PerfPatches.SweepWindow;
+                bool release = !unload && window.IsOpen;
+                if (unload && skipSweep)
+                {
+                    List<int> pre = new List<int>();
+                    AddIfSweeping(greeble, pre);
+                    if (loaders != null)
+                        for (int i = 0; i < loaders.Length; i++) AddIfSweeping(loaders.GetValue(i), pre);
+                    window.Open(pre, Time.realtimeSinceStartup);
+                }
+
                 if (greeble != null)
                 {
                     bool queued = skipSweep && SweepQueued(greeble);
                     _greebleForcedUnload.Invoke(greeble, new object[] { unload });
                     if (checkInCave && _greebleCheckInCave != null) _greebleCheckInCave.Invoke(greeble, null);
-                    if (skipSweep && !queued) CancelSweep(greeble);
+                    if ((skipSweep && !queued) || (release && !WasPreQueued(greeble, window))) CancelSweep(greeble);
                 }
 
-                Array loaders = _sceneLoaders != null ? _sceneLoaders.GetValue(null) as Array : null;
                 if (loaders != null)
                 {
                     for (int i = 0; i < loaders.Length; i++)
@@ -2224,13 +2240,19 @@ namespace ForestOverlay.Game
                         bool queued = skipSweep && SweepQueued(l);
                         _caveForcedUnload.Invoke(l, new object[] { unload });
                         if (checkInCave && _caveCheckInCave != null) _caveCheckInCave.Invoke(l, null);
-                        if (skipSweep && !queued) CancelSweep(l);
+                        if ((skipSweep && !queued) || (release && !WasPreQueued(l, window))) CancelSweep(l);
                     }
+                }
+                if (release)
+                {
+                    _sweepsSkipped += window.Blocked;
+                    window.Close();
                 }
                 return true;
             }
             catch (Exception ex)
             {
+                if (unload || PerfPatches.SweepWindow.IsOpen) PerfPatches.SweepWindow.Close();
                 _log.LogWarning("Savestate: ForcedUnload(" + unload + ") failed: " + (ex.InnerException ?? ex).Message);
                 return false;
             }
@@ -2239,6 +2261,18 @@ namespace ForestOverlay.Game
         /// The asset sweeps the last ForceUnloadStreaming cancelled.
         private int _sweepsSkipped;
         private const string SweepInvoke = "DelayedCleanUp";   // GreebleZonesManager / SceneUnloadInCave (IL)
+
+        private static void AddIfSweeping(object o, List<int> ids)
+        {
+            MonoBehaviour mb = o as MonoBehaviour;
+            if (mb != null && mb.IsInvoking(SweepInvoke)) ids.Add(mb.GetInstanceID());
+        }
+
+        private static bool WasPreQueued(object o, ForestOverlay.Data.SweepWindow window)
+        {
+            MonoBehaviour mb = o as MonoBehaviour;
+            return mb != null && window.WasPreQueued(mb.GetInstanceID());
+        }
 
         private static bool SweepQueued(object o)
         {
