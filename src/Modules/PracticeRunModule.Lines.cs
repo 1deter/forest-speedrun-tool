@@ -401,6 +401,8 @@ namespace ForestOverlay.Modules
             y += 24f;
 
             sp = MarkSettings;
+            Segment cur = _practice != null ? _practice.CurrentSegment : null;
+            bool untimed = cur != null && !cur.IsTimed;
             if (sp.Labels)
             {
                 RefreshMarkChannels(sp);
@@ -425,7 +427,10 @@ namespace ForestOverlay.Modules
                 y += 24f;
 
                 // Items: folded, a run can hold dozens; none held says so (T-0408).
-                if (_markItems.Count == 0) y += UiText.DrawDim(x0, y, right - x0, TipMarkItemsNone) + 2f;
+                // A plain spot's comparison run is another spot's: no Items
+                // fold, no "held no items" line (T-0505, T-0401's rule).
+                if (untimed) { /* nothing drawn */ }
+                else if (_markItems.Count == 0) y += UiText.DrawDim(x0, y, right - x0, TipMarkItemsNone) + 2f;
                 else
                 {
                     // A chevron header like every other fold, not a tick box (T-0404).
@@ -477,8 +482,6 @@ namespace ForestOverlay.Modules
 
             // Why nothing (or less) shows, in words.
             int splits = _reference != null && _reference.Splits != null ? _reference.Splits.Length : 0;
-            Segment cur = _practice != null ? _practice.CurrentSegment : null;
-            bool untimed = cur != null && !cur.IsTimed;
             if (!ReferenceEquals(_markStatusFor, _reference) || _markStatusVer != _markSpecVer || _markStatusCount != _markCount ||
                 _markStatusUntimed != untimed)
             {
