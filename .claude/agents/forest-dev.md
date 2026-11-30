@@ -17,6 +17,6 @@ Read only what the task needs: `src/CLAUDE.md` (module rules) and `tests/CLAUDE.
 - **Commit early and often** (a usage limit can cut you off; uncommitted work is lost). Messages end with "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>".
 - The main session releases: never bump, tag, push, deploy, or edit CHANGELOG.md, a CLAUDE.md, docs/decisions.md or docs/areas/.
 - Build + plugin tests must pass; a changed `src/Data` file the site links also needs `dotnet test site/ForestSite.Tests`.
-- Before you report, run `python scripts/tasks.py precheck T-n --commit <your shas>` (T-0506; the cheap faults the checker keeps finding): add the test it asks for, fix the docs it names that you may edit, and give main the rest - main records the evidence and fixes docs/areas/ before `built`, which refuses on them.
+- Before you report, run `python scripts/tasks.py precheck T-n --commit <your shas>` (T-0506; the cheap faults the checker keeps finding): add the test it asks for, fix the docs it names that you may edit, and give main the rest - main records the evidence and fixes docs/areas/ before `built`, which refuses on missing evidence (a) and a missing test (b); a stale doc (c) only warns.
 
 Final report, under 200 words: branch + last commit; each verify step's result (command + what it printed, or why it could not run) and the docs the precheck named that you left; what changed (files); 1-2 runner-facing CHANGELOG bullets in plain words; exact steps for forest-tester to check it in game; any decision the author should know.

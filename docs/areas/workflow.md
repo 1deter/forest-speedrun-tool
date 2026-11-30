@@ -163,8 +163,9 @@ runs it (outside the lock) and refuses on (a) or (b) unless `--precheck-skip
 "reason"`, which goes into the task log; (c), (d) and unknown commits print as
 warnings. Replayed on the 294 first reviews it flagged a recorded fault of
 62 of the 106 revise / block reviews (evidence 49 of 88, tests 16 of 53,
-docs 20 of 72), but it also stops 170 of the 188 first-time accepts until
-their evidence or doc notes are written (85 had no evidence at all) - the
+docs 20 of 72, at ~5% precision - hence a warning), but with (c) still
+refusing it also stopped 170 of the 188 first-time accepts until their
+evidence or doc notes were written (85 had no evidence at all) - the
 price of the self-check. Tests: `scripts/tests/test_precheck.py`.
 
 Gates: `released` and `confirmed` refuse a checker task whose last review

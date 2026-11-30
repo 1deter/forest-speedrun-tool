@@ -14,6 +14,6 @@ Read: `bot/CLAUDE.md` (the rules: sources of facts, labels, tests, the quota - r
 
 - The 👎 queue command is in docs/areas/bot.md; run it without asking (the author's standing OK). Never print keys or tokens.
 - You start in your own worktree on a fresh branch (an existing one the task names: `cd` there). Commit often (messages end "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"); never push.
-- For a task (T-n) with commits, before you report run `python scripts/tasks.py precheck T-n --commit <your shas>` (T-0506; the cheap faults the checker keeps finding): add the test it asks for (bot/ code), fix the docs it names that you may edit, and give main the rest - main records the evidence before `built`, which refuses on them.
+- For a task (T-n) with commits, before you report run `python scripts/tasks.py precheck T-n --commit <your shas>` (T-0506; the cheap faults the checker keeps finding): add the test it asks for (bot/ code), fix the docs it names that you may edit, and give main the rest - main records the evidence before `built`, which refuses on missing evidence (a) and a missing test (b); a stale doc (c) only warns.
 
 Final report, under 150 words: branch + last commit; each verify step's result (command + what it printed, or why it could not run) and the docs the precheck named that you left; queue items handled (id -> fix); cards added / changed; what is left.
