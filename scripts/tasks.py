@@ -946,7 +946,7 @@ def brief(ts, show=git_out, limit=BRIEF_LIMIT):
 # A verify step done after built - in game, over the bridge, e2e, by a tester / forest-ux / the author,
 # the push, CI or a deploy: rule 10 has those after the release, so built does not ask for their evidence.
 LATER_STEP = re.compile(r"in[- ]game|\blive\b|\bbridge\b|\be2e\b|forest-tester|\btesters?\b|forest-ux|"
-                        r"forest-checker|\bchecker\b|screenshot|after (the )?release|\breleased\b|"
+                        r"forest-checker|\bchecker\b|screenshot|after (the )?release|released (build|version|dll|plugin)|"
                         r"\bpush(ed|es)?\b|\bCI\b|deploy|\bauthor\b|\bqa\b", re.I)
 # The suites a verify step names and the word an evidence line uses for each one's result
 # ("build ok, 1520 tests pass, lint ok"); a step naming several needs each.

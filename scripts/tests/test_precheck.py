@@ -57,6 +57,7 @@ class Steps(unittest.TestCase):
                   "Bridge: F7 restore of a timed spot", "Allocations before / after on the released version"):
             self.assertTrue(T.LATER_STEP.search(s), s)
         self.assertFalse(T.LATER_STEP.search("dotnet test tests/ForestOverlay.Tests/ForestOverlay.Tests.csproj"))
+        self.assertFalse(T.LATER_STEP.search("python scripts/tasks.py precheck T-0459 (a released task)"))
 
 
 class Findings(unittest.TestCase):
