@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-259 prefixes from 933 log calls.
+259 prefixes from 936 log calls.
 
 ## `ActionReaders`
 
@@ -641,8 +641,11 @@ Written by ExtraBindingMaps.cs, GameControlsModule.cs; info / warning.
 - warning `Game controls: <why>`
 - warning `Game controls: only <n> of <of> of the game's map calls found - the game's Controls menu may list or save the extra bindings.`
 - info `Game controls: added <text> [<b.Token>] (<where>).`
+- warning `Game controls: dropped saved '<..>' - the game has <..> on <game>.`
+- info `Game controls: refused <text> [<b.Token>] - <other.Token> already on it.`
+- info `Game controls: refused <text> [<b.Token>] - the game has it on <game>.`
 - info `Game controls: removed <text> [<b.Token>].`
-- warning `Game controls: skipped '<..>' in [Game controls] Bindings - not Action=Input with a key, Mouse0..Mouse6, WheelUp or WheelDown.`
+- warning `Game controls: skipped '<..>' in [Game controls] Bindings - not Action=Input with a key, Mouse0..Mouse6, WheelUp or WheelDown, or its input is already on another extra binding.`
 
 ## `Game event`
 
