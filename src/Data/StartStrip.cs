@@ -7,7 +7,9 @@ namespace ForestOverlay.Data
     // Restart) - a runner's Restart on one turns practice mode on
     // (author, 2026-10-10; decisions.md *Plugin: One journey, one place*).
     // Only what helps is said (author, 2026-10-10, T-0272: no clutter): a
-    // plain spot shows its name alone; a greyed or refused Restart says why.
+    // plain spot shows its name alone, plus "Restart: teleport only" when it
+    // has no start state (author, 2026-11-30); a greyed or refused Restart
+    // says why.
     // ------------------------------------------------------------------
     public static class StartStrip
     {
@@ -31,7 +33,7 @@ namespace ForestOverlay.Data
             bool runSpot = !string.IsNullOrEmpty(runCategory) && hasStartState;
             if (runSpot) return quoted + ": Restart starts a run (" + runCategory + ", Full load).";
             if (restartLocked) return quoted + ": run mode locks Restart.";
-            if (!timed) return quoted;
+            if (!timed) return hasStartState ? quoted : quoted + " - Restart: teleport only.";
             return practiceOn
                 ? quoted + ": idle - Restart to arm."
                 : quoted + ": idle - Restart turns practice mode on and arms it.";

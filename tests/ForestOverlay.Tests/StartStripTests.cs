@@ -34,6 +34,7 @@ namespace ForestOverlay.Tests
         public void PlainSpotShowsItsNameAlone()
         {
             Assert.Equal("'a'", StartStrip.Text("a", true, false, "", true, true, Idle, false, false));
+            Assert.Equal("'a' - Restart: teleport only.", StartStrip.Text("a", true, false, "", false, true, Idle, false, false));
         }
 
         [Fact]
