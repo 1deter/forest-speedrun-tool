@@ -507,3 +507,10 @@ Confirmed 2026-10-19 (game, bridge, main build 45d7d4e7, version still v0.24.365
 - Send question (T-0457, v0.24.408): fresh install shows 'Send runs to the website?' on opening the Runs tab, SendRuns / attempts / AskedToSend all False, uploads state 'off' - bridge 2026-11-30
 - Practice new spot triggers (T-0486 part, v0.24.408): newspot start and end are Shape Box, Extents 3, facing the player (shape-button keep-place not checked) - bridge 2026-11-30
 - No frame spike from W presses (T-0301 part, v0.24.408): 8 axis Vertical presses, FrameTimer Spikes 0 frames over 25 ms at default HUD scale (scale 6 not tried) - bridge 2026-11-30
+- Live-session guard (T-0496, v0.24.408): get ...ActiveStateName.Length = 12, notice shows - bridge 2026-11-30
+- Quick load keeps body temperature (T-0269, v0.24.408): restore line 'body temperature 38 -> 37 (as a load)', coldSwitch / coldFloatBlend back to false / 0 - bridge 2026-11-30
+- Unity errors in the session log (T-0276, v0.24.408): Debug.LogError probe -> one 'Unity: [Error]' line in LogOutput + logs/unity.log; 8 identical calls -> 1 line - bridge 2026-11-30
+- Config / startup (T-0305, T-0326, T-0485, v0.24.408): log 'CheckpointCaptureSpread': on; 'Network: check at startup on, refresh automatically on'; cfg CaveSurfaceHide = false, no CaveSurfaceOff (Cave 6 OOB not walked) - bridge 2026-11-30
+- Restart hold (T-0497, v0.24.408): after F7 mouse look does not release the hold, real W does ('hold ended (Input)'); checkpoint restart / Esc / F2 / death not checked - bridge 2026-11-30
+- Settings keys grouped (T-0263 keys part, T-0261 status line shown), send-question dialog compact in the UI style (T-0498, 1920x1200 yellow only) - bridge 2026-11-30 (shots mcp-180629-226, mcp-180643-339)
+- Wreck navmesh skip on Quick load (T-0278, v0.24.408): 'plane wreck - the restore's new wreck / old wreck's removal skipped its navmesh update' every restore at (356,66,1055); one structure graph update per restore still queued; NodeHash not compared - bridge 2026-11-30
