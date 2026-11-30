@@ -500,3 +500,10 @@ Confirmed 2026-10-19 (game, bridge, main build 45d7d4e7, version still v0.24.365
 - Run mode red team recheck (T-0414, v0.24.399): timeScale 2 for 2 s then back to 1 gives only 'the game's speed was changed (time scale 2)', no clock flag; a clean ~3.5 min attempt (inventory, pause, Full-load Restart) shows only 'the test bridge is on', no 'other code loaded' line; a second DLL loaded mid-attempt (Assembly.LoadFile, count 51 to 52) lands in OtherCode + the flag within 4 s - bridge 2026-10-21
 
 - Run mode red team F7 (T-0414, v0.24.401): one Assembly.Load(bytes) of the already-loaded RedTeamProbe mid-attempt lands as 'RedTeamProbe (loaded from memory)' in the flag + OtherCode within 5 s with a 'Run mode: other code loaded during the attempt' log line; a clean ~3 min attempt (inventory, Esc, Restart) has no 'other code' line and no new flag - bridge 2026-10-21
+
+- Practice clock after a restart hold (T-0502, v0.24.408): F7 restart, real W via sendinput releases the hold ('hold ended (Input)'), clock counts 1.52 then 3.53 s, 'checkpoint 1/1 at 00:03.030' / '00:04.013' non-zero; checkpoint restart not checked (no captured state) - bridge 2026-11-30
+- Practice golds kept across an unfinished attempt (T-0494, v0.24.408): split 1 at 3.030, restart, golds still 3.030 and a 4.013 second attempt is not a gold - bridge 2026-11-30
+- Bridge setup commands (T-0500, v0.24.408): newspot, addcp, setend, golds, uploads, asked, tab, delspot make, time and remove a test spot with no click (live-session guard not tried) - bridge 2026-11-30
+- Send question (T-0457, v0.24.408): fresh install shows 'Send runs to the website?' on opening the Runs tab, SendRuns / attempts / AskedToSend all False, uploads state 'off' - bridge 2026-11-30
+- Practice new spot triggers (T-0486 part, v0.24.408): newspot start and end are Shape Box, Extents 3, facing the player (shape-button keep-place not checked) - bridge 2026-11-30
+- No frame spike from W presses (T-0301 part, v0.24.408): 8 axis Vertical presses, FrameTimer Spikes 0 frames over 25 ms at default HUD scale (scale 6 not tried) - bridge 2026-11-30
