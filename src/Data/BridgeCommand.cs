@@ -53,6 +53,8 @@ namespace ForestOverlay.Data
         {
             public string Name;
             public int Index;   // -1: none
+            public string Key;  // name[key]: pick the list item whose Id is key (null: none)
+            public bool Indexed { get { return Index >= 0 || Key != null; } }
         }
 
         /// "a.b[2].c" -> a, b[2], c. False with the reason for a malformed
@@ -69,6 +71,7 @@ namespace ForestOverlay.Data
                 string p = parts[i];
                 Step s;
                 s.Index = -1;
+                s.Key = null;
 
                 int open = p.IndexOf('[');
                 if (open >= 0)
@@ -76,12 +79,13 @@ namespace ForestOverlay.Data
                     if (!p.EndsWith("]")) { error = "'" + p + "': missing ]"; return false; }
                     string idx = p.Substring(open + 1, p.Length - open - 2);
                     int n;
-                    if (!int.TryParse(idx, NumberStyles.Integer, CultureInfo.InvariantCulture, out n) || n < 0)
+                    if (IsKey(idx)) s.Key = idx;
+                    else if (!int.TryParse(idx, NumberStyles.Integer, CultureInfo.InvariantCulture, out n) || n < 0)
                     {
-                        error = "'" + p + "': index must be a number from 0";
+                        error = "'" + p + "': index must be a number from 0 or a module id (letters, numbers, _)";
                         return false;
                     }
-                    s.Index = n;
+                    else s.Index = n;
                     p = p.Substring(0, open);
                 }
 
@@ -89,6 +93,21 @@ namespace ForestOverlay.Data
                 s.Name = p;
                 into.Add(s);
             }
+            return true;
+        }
+
+        /// The answer for an unknown id: "no item with Id 'x'; ids: a, b, c".
+        public static string NoItemWithId(string key, IEnumerable<string> ids)
+        {
+            return "no item with Id '" + key + "'; ids: " + string.Join(", ", new List<string>(ids).ToArray());
+        }
+
+        /// A bracket key: starts with a letter, then letters, numbers, _ (a module Id).
+        private static bool IsKey(string s)
+        {
+            if (string.IsNullOrEmpty(s) || !char.IsLetter(s[0])) return false;
+            for (int i = 1; i < s.Length; i++)
+                if (!char.IsLetterOrDigit(s[i]) && s[i] != '_') return false;
             return true;
         }
 
