@@ -257,7 +257,7 @@ namespace ForestOverlay.Modules
                         return DeathAction.Revive;
                     case DeathOutcome.ReloadSave:
                         // In place starts from in game too (death skipped).
-                        return _skipMenuCfg.Value || _inPlaceCfg.Value ? DeathAction.QuickLoadInGame : DeathAction.QuickLoad;
+                        return DeathPlan.StartsInGame(Ctx.Run.Active, _skipMenuCfg.Value, _inPlaceCfg.Value) ? DeathAction.QuickLoadInGame : DeathAction.QuickLoad;
                     default:
                         return DeathAction.Normal;
                 }
@@ -441,7 +441,7 @@ namespace ForestOverlay.Modules
         /// Skip the title screen off, through the menu. `note`: why not in place.
         private void LoadWithLoad(string note)
         {
-            if (!_skipMenuCfg.Value)
+            if (!DeathPlan.SkipMenu(Ctx.Run.Active, _skipMenuCfg.Value))
             {
                 Ctx.Log.LogInfo("Quick-load: loading slot " + _quickLoadSlot + " via the title screen" + note + ".");
                 if (DeathHooks.GameOverNow()) StartMenuLoad("reloading slot " + _quickLoadSlot + "...");
