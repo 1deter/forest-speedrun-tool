@@ -143,6 +143,29 @@ n/a) and records `tasks.py review`:
 - **block** - the fix needs the author (intent, design, wording, scope):
   the task is parked with the checker's question.
 
+**The precheck** (T-0506; decisions.md *Faster loop rounds*): before the
+checker, the maker runs `tasks.py precheck T-n [--commit <sha> ...]`, a
+cheap self-check of the task's commits that lists, each with WHY / FIX:
+(a) a verify step with no evidence line - suites by their word (build,
+test, lint, a script's subcommand), free text by two of its words; steps
+done after built (in game, bridge, e2e, a tester / forest-ux / the
+checker, push, CI, deploy, the released build) are only noted;
+(b) changed C# under src/ site/ bot/ and no changed test file (src/Game
+counts only for the files the test project links); (c) a doc
+(docs/, a CLAUDE.md) naming a changed file by path or class name that the
+diff did not touch - records and plans (gotchas, decisions, harness, ux,
+quality, the audit / redesign plans, generated views) are left out, and an
+evidence line naming the doc (`"docs checked: docs/areas/plugin.md still
+true"`) answers it; (d) scope files left alone or touched outside the
+scope (a warning). Exit 0 when (a)-(c) are clean. `set --status built`
+runs it (outside the lock) and refuses on (a)-(c) unless `--precheck-skip
+"reason"`, which goes into the task log; (d) and unknown commits print as
+warnings. Replayed on the 294 first reviews it flagged a recorded fault of
+62 of the 106 revise / block reviews (evidence 49 of 88, tests 16 of 53,
+docs 20 of 72), but it also stops 170 of the 188 first-time accepts until
+their evidence or doc notes are written (85 had no evidence at all) - the
+price of the self-check. Tests: `scripts/tests/test_precheck.py`.
+
 Gates: `released` and `confirmed` refuse a checker task whose last review
 is not an accept covering all its commits; the Stop hook names a checker
 task with unpushed commits and no accept. The agent list loads at session

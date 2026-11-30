@@ -22,6 +22,10 @@ point (docs/harness.md 7a, 9c). Every write also re-renders docs/tasks.md.
     python scripts/tasks.py review T-0001 --verdict accept|revise|block --by forest-checker
            --scores correctness=2,verification=2,scope=2,restart=n/a,legible=2,handoff=1
            [--faults "file:line - what is wrong" ...]
+    python scripts/tasks.py precheck T-0001 [--commit SHA ...]   # the maker's self-check before the checker
+           # (T-0506): (a) verify steps with no evidence, (b) C# with no test, (c) docs naming a changed
+           # file the diff left alone, (d) scope vs diff (warning); `set --status built` refuses on (a)-(c)
+           # unless --precheck-skip "reason"
     python scripts/tasks.py note T-0001 "multi-session notes line"
     python scripts/tasks.py set T-0001 --hold "v1 group 4"   # not now: next skips it (--hold none clears)
     python scripts/tasks.py set T-0001 --hold "until 2026-10-22"  # a date gate: in the pool from that day (T-0016)
@@ -933,6 +937,281 @@ def brief(ts, show=git_out, limit=BRIEF_LIMIT):
     return "\n".join(out)
 
 
+# ---------------------------------------------------------------- precheck (T-0506)
+
+# The maker's self-check before the checker (decisions.md *Faster loop rounds*: 82 of 294 first reviews
+# were revise, most for a verify step with no evidence, changed code with no test, or a doc that still
+# describes the old code). It finds only those cheap faults; forest-checker still reviews every behaviour
+# change (rule 10). The built gate refuses on (a)-(c); (d) is a warning.
+# A verify step done after built - in game, over the bridge, e2e, by a tester / forest-ux / the author,
+# the push, CI or a deploy: rule 10 has those after the release, so built does not ask for their evidence.
+LATER_STEP = re.compile(r"in[- ]game|\blive\b|\bbridge\b|\be2e\b|forest-tester|\btesters?\b|forest-ux|"
+                        r"forest-checker|\bchecker\b|screenshot|after (the )?release|\breleased\b|"
+                        r"\bpush(ed|es)?\b|\bCI\b|deploy|\bauthor\b|\bqa\b", re.I)
+# The suites a verify step names and the word an evidence line uses for each one's result
+# ("build ok, 1520 tests pass, lint ok"); a step naming several needs each.
+STEP_SUITES = [(re.compile(r"dotnet test|unit ?tests?\b|unittest|scripts/tests|\btests? pass|\+ ?tests?\b"), "test"),
+               (re.compile(r"dotnet build|\bbuild\b"), "build"),
+               (re.compile(r"\blint(\.py)?\b"), "lint")]
+# Words of a free-text verify step that say nothing about which step an evidence line is for.
+STEP_NOISE = set("""python scripts dotnet release with that this from when then each every does still after
+before into over only also which their there have than they them what where pass passes passed runs
+should must step steps shows show same both none their your""".split())
+# Docs a change does not make stale (checked on the 294 first reviews, T-0506): records of the past or
+# generated (tasks, session log, log lines, confirmations, gotcha stories, decisions, QA lists, bot
+# reviews, investigations, backlog), and plans / reviews / grades that name files in passing (harness,
+# ux rules, the redesign and run-audit plans, the security audit, quality's path rows - lint.py holds
+# those). They named a changed file on most tasks and held 4 of the checker's 72 doc faults.
+DOCS_SKIP = ("docs/tasks.md", "docs/session-log.md", "docs/log-lines.md", "docs/confirmed.md",
+             "docs/gotchas.md", "docs/decisions.md", "docs/bot-reviews/", "docs/tests/",
+             "docs/investigations.md", "docs/backlog.md", "docs/harness.md", "docs/ux.md",
+             "docs/ui-redesign.md", "docs/run-audit-and-replays.md", "docs/security-audit",
+             "docs/quality.md")
+# What a scope line names: a file with one of these extensions, or a path with a slash.
+SCOPE_EXT = ("cs", "py", "md", "json", "js", "html", "css", "ps1", "yml", "yaml", "txt", "csproj", "sh",
+             "toml", "jsonl", "ts", "cfg", "xml", "sln")
+# Changed files that belong to every task (bookkeeping, generated): never outside the scope.
+SCOPE_FREE = BRIEF_SKIP + ("CHANGELOG.md", "docs/log-lines.md")
+# Plugin code the tests can compile: the files the test project links (tests/CLAUDE.md: only pure
+# files); the rest of src/Game reflects into the game and no test reaches it (hard rule 1).
+TEST_PROJECT = os.path.join("tests", "ForestOverlay.Tests", "ForestOverlay.Tests.csproj")
+
+
+def step_words(step):
+    """(words, every): the words evidence must hold for this verify step. A step naming suites
+    (build, tests, lint) or a script (its subcommand, else its name): each of those words, anywhere
+    in the evidence (every=True). Free text: its long words, two of them in one evidence line."""
+    s = step.lower()
+    words = [w for rx, w in STEP_SUITES if rx.search(s)]
+    m = re.match(r"\W*python\s+scripts/([\w-]+)\.py\s*([a-z][\w-]*)?", s)
+    if m and m.group(1) != "lint":
+        words.append(m.group(2) if m.group(2) and len(m.group(2)) > 2 else m.group(1))
+    if words:
+        return words, True
+    for w in re.findall(r"[a-z0-9]+", s):
+        if len(w) > 4 and w.endswith("s"):
+            w = w[:-1]
+        if len(w) >= 4 and w not in STEP_NOISE and w + "s" not in STEP_NOISE and w not in words:
+            words.append(w)
+    return words, False
+
+
+def step_covered(step, texts):
+    """The maker recorded the step's result, or why it did not run ('lint: not run, ...' counts:
+    the checker then knows)."""
+    words, every = step_words(step)
+    texts = [x.lower() for x in texts]
+    if not words:
+        return bool(texts)
+    if every:
+        return all(any(w in x for x in texts) for w in words)
+    need = min(2, len(words))
+    return any(sum(1 for w in words if w in x) >= need for x in texts)
+
+
+def linked_in_tests(root=None):
+    """src/ paths the plugin test project compiles (its <Compile Include="../../src/..."/>)."""
+    try:
+        with open(os.path.join(root or ROOT, TEST_PROJECT), encoding="utf-8-sig") as f:
+            text = f.read()
+    except OSError:
+        return set()
+    return set(m.replace("\\", "/") for m in re.findall(r'Include="\.\./\.\./(src/[^"]+)"', text))
+
+
+def is_test_path(p):
+    parts = p.split("/")
+    return (any(x == "tests" or x.endswith(".Tests") for x in parts[:-1]) or parts[-1].endswith("Tests.cs")
+            or parts[-1].startswith("test_"))
+
+
+def doc_names(path):
+    """How a doc names a changed file: its path, a .cs file's class name (two capitals at least, so
+    'Plugin' or 'Splits' do not hit every doc), another file's name with its extension (tasks.py)."""
+    base = path.rsplit("/", 1)[-1]
+    names = [path]
+    if base.endswith(".cs"):
+        cls = base.split(".")[0]
+        if len(cls) >= 6 and len(re.findall(r"[A-Z]", cls)) >= 2:
+            names.append(cls)
+    elif "." in base:
+        names.append(base)
+    return names
+
+
+def git_grep(rev, names):
+    """[(doc, line, text)] for docs/ and CLAUDE.md lines naming any of names at rev (None: the files)."""
+    if not names:
+        return []
+    args = ["grep", "-n", "-I", "-F", "-w"]
+    for n in names:
+        args += ["-e", n]
+    args += [rev] if rev else []
+    args += ["--", "docs/", ":(glob)**/CLAUDE.md"]
+    try:
+        r = subprocess.run(["git"] + args, cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=30, stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    out = []
+    for ln in r.stdout.splitlines():
+        if rev and ln.startswith(rev + ":"):
+            ln = ln[len(rev) + 1:]
+        path, _, rest = ln.partition(":")
+        num, _, text = rest.partition(":")
+        if num.isdigit():
+            out.append((path, int(num), text))
+    return out
+
+
+def scope_tokens(scope):
+    """The paths a scope line names: (token, is_file). 'tests' alone stands for every test file."""
+    toks = []
+    for tok in re.findall(r"[\w.*/-]+", scope or ""):
+        tok = tok.rstrip(".,;:")
+        ext = tok.rsplit(".", 1)[-1] if "." in tok.rsplit("/", 1)[-1] else ""
+        if ext in SCOPE_EXT or ("/" in tok and len(tok) > 2):
+            toks.append((tok, ext in SCOPE_EXT and "*" not in tok))
+    return toks
+
+
+def in_scope(f, tok):
+    import fnmatch
+    base = f.rsplit("/", 1)[-1]
+    t = tok.rstrip("/")
+    if "*" in t:
+        return fnmatch.fnmatch(f, t + "*") or fnmatch.fnmatch(base, t.rsplit("/", 1)[-1])
+    if "/" not in t:
+        return base == t or base.split(".")[0] == t.split(".")[0] and t.endswith((".cs", ".py"))
+    if f == t or f.startswith(t + "/") or f.endswith("/" + t):
+        return True
+    stem = t[:-3] if t.endswith(".cs") else t
+    return f.startswith(stem + ".") or ("." not in t.rsplit("/", 1)[-1] and f.startswith(t))
+
+
+def precheck(t, files_of=None, grep=None, linked=None):
+    """The cheap faults of t's commits, [{kind, refuse, what, items, why, fix}] - (a) a verify step with
+    no evidence, (b) C# code with no test, (c) a doc naming a changed file the diff left alone, (d) the
+    scope against the diff (warning), plus '?' for commits git cannot show here and 'later' for the
+    steps done after built (information)."""
+    files_of = files_of or commit_files
+    grep = grep or git_grep
+    linked = linked_in_tests() if linked is None else linked
+    tid = t["id"]
+    # Evidence only: a task's notes hold its plan, whose words would count every step as run.
+    texts = [e.get("what") or "" for e in t.get("evidence") or []]
+    out = []
+    later = [v for v in t.get("verify") or [] if LATER_STEP.search(v)]
+    due = [v for v in t.get("verify") or [] if v not in later]
+    missing = [v for v in due if not step_covered(v, texts)]
+    if missing:
+        out.append(dict(kind="a", refuse=True, what="verify step(s) with no evidence", items=missing,
+                        why="the checker re-runs each step; no recorded result was a fault in 88 of the 106 "
+                            "first reviews that said revise or block (T-0506's count)",
+                        fix="run each and record what it printed: `tasks.py evidence %s \"<step>: <result>\" "
+                            "--by <maker>`; a step that cannot run yet gets the reason the same way" % tid))
+    files, unknown = [], []
+    for c in t.get("commits") or []:
+        got = files_of(c)
+        if got is None:
+            unknown.append(c)
+        else:
+            files += [f for f in got if f not in files and f not in BRIEF_SKIP]
+    if unknown:
+        out.append(dict(kind="?", refuse=False, what="commit(s) git cannot show here: (b)-(d) skip them",
+                        items=unknown, why="precheck reads each commit's files from git",
+                        fix="`git fetch` or check the sha (`git show --stat <sha>`)"))
+    code = [f for f in files if f.endswith(".cs") and f.startswith(("src/", "site/", "bot/"))
+            and not is_test_path(f) and (not f.startswith("src/Game/") or f in linked)]
+    if code and not any(is_test_path(f) for f in files):
+        out.append(dict(kind="b", refuse=True, what="C# code changed and no test file", items=code,
+                        why="a change no test holds was a fault in 53 of 106 revise / block first reviews, "
+                            "and the regression nobody sees (T-0502: a release flag no test covered)",
+                        fix="add or change a test for the changed logic (move a decision into a pure "
+                            "helper in src/Data to test it); a change no test can hold (a log line, a "
+                            "comment, drawing only): --precheck-skip \"why\" at built"))
+    touched = set(files)
+    names = {}
+    for f in files:
+        if f.endswith(".md") or is_test_path(f) or f in SCOPE_FREE:
+            continue
+        for n in doc_names(f):
+            names.setdefault(n, f)
+    rev = (t.get("commits") or [None])[-1] if not unknown else None
+    hits = {}
+    for doc, num, text in grep(rev, sorted(names)):
+        if doc in touched or doc.startswith(DOCS_SKIP):
+            continue
+        said = [n for n in names if re.search(r"(?<![\w.])%s(?![\w])" % re.escape(n), text)
+                or ("/" in n and n in text)]
+        if not said:
+            continue
+        base = doc.rsplit("/", 1)[-1]
+        if any(doc in x or (base != "CLAUDE.md" and base in x) for x in texts):
+            continue  # the maker said it is still true
+        hits.setdefault(doc, []).append((num, said[0]))
+    if hits:
+        items = ["%s: %s" % (d, ", ".join("l.%d %s" % h for h in hs[:4]) + (" ..." if len(hs) > 4 else ""))
+                 for d, hs in sorted(hits.items())]
+        out.append(dict(kind="c", refuse=True, what="doc(s) naming a changed file that the diff did not touch",
+                        items=items,
+                        why="one home per fact (rule 11): a doc still describing the old code was a fault "
+                            "in 52 of 106 revise / block first reviews",
+                        fix="read each line; update what the change made false, or note it is still true: "
+                            "`tasks.py evidence %s \"docs checked: <doc> still true\" --by <maker>`" % tid))
+    toks = scope_tokens(t.get("scope"))
+    if toks and files:
+        tests_ok = bool(re.search(r"\btests?\b", t.get("scope") or ""))
+        outside = [f for f in files if f not in SCOPE_FREE and not any(in_scope(f, k) for k, _ in toks)
+                   and not (tests_ok and is_test_path(f))]
+        untouched = [k for k, is_file in toks if is_file and not any(in_scope(f, k) for f in files)]
+        items = ["outside the scope: " + f for f in outside] + ["in the scope, not touched: " + k for k in untouched]
+        if items:
+            out.append(dict(kind="d", refuse=False, what="the scope and the diff differ", items=items,
+                            why="the checker scores scope: a file outside it needs a reason, a file in it "
+                                "left alone may be a step forgotten",
+                            fix="widen the scope (`tasks.py set %s --scope ...`) or say why in your report"
+                                % tid))
+    if later:
+        out.append(dict(kind="later", refuse=False, what="verify step(s) done after built (rule 10)",
+                        items=later, why="in game / bridge / push steps are confirmed after the release",
+                        fix="nothing now; record them with `tasks.py evidence` when run"))
+    return out
+
+
+def precheck_text(t, findings):
+    head = "precheck %s (commits %s)" % (t["id"], " ".join(c[:8] for c in t.get("commits") or []) or "none")
+    if not [f for f in findings if f["refuse"]]:
+        head += ": clean"
+    out = [head]
+    for f in findings:
+        tag = {"a": "(a)", "b": "(b)", "c": "(c)", "d": "(d) warning", "?": "warning", "later": "note"}[f["kind"]]
+        out.append("%s %s" % (tag, f["what"]))
+        out += ["    - " + i for i in f["items"]]
+        if f["kind"] != "later":
+            out += ["    WHY: " + f["why"], "    FIX: " + f["fix"]]
+    return "\n".join(out)
+
+
+def precheck_for(tasks, tid, commits=()):
+    """precheck of the task with extra commits added (the --commit of the same command)."""
+    t = dict(find(tasks, tid))
+    t["commits"] = list(t.get("commits") or []) + [c for c in commits or () if c not in (t.get("commits") or [])]
+    return t, precheck(t)
+
+
+def built_gate(t, findings, skip=None):
+    """Refuses built on a precheck finding (a)-(c) unless skip gives the reason."""
+    bad = [f for f in findings if f["refuse"]]
+    if bad and not (skip or "").strip():
+        raise TaskError("%s fails the precheck: %s\n%s" % (t["id"], "; ".join(
+            "(%s) %s" % (f["kind"], f["what"]) for f in bad), precheck_text(t, findings)),
+                        "the checker revised 82 of 294 first reviews, most for these cheap faults; the maker "
+                        "fixes them before the checker is spawned (decisions.md *Faster loop rounds*)",
+                        "fix each as its FIX says and run `tasks.py precheck %s`; a finding that is wrong "
+                        "for this task: --precheck-skip \"reason\" (it goes into the task log)" % t["id"])
+
+
 def parse_scores(text):
     scores = {}
     for part in (text or "").split(","):
@@ -998,8 +1277,21 @@ def cmd_set(tasks, a):
         t["question"] = None
         if t["needs"] == "author-decision":
             t["needs"] = "none"
+    skip = getattr(a, "precheck_skip", None)
+    gated = a.status == "built" and t["status"] != "built" and t.get("commits")
+    if gated:
+        findings = getattr(a, "precheck", None)
+        if findings is None:
+            findings = precheck_for(tasks, t["id"])[1]
+        built_gate(t, findings, skip)
     if a.status:
         transition(tasks, t, a.status, by=a.by, note=a.notes)
+    if gated:
+        if (skip or "").strip():
+            t["log"][-1]["precheck_skip"] = skip.strip()
+        warn = [f for f in findings if f["kind"] in ("d", "?")]
+        if warn:
+            print(precheck_text(t, warn).split("\n", 1)[1], file=sys.stderr)
     if a.status == "built" or (a.commit and t["status"] == "built"):
         warning = unreleasable_warning(t)
         if warning:
@@ -1137,6 +1429,8 @@ def main(argv=None):
     sp.add_argument("--release")
     sp.add_argument("--layer", choices=LAYERS)
     sp.add_argument("--by")
+    sp.add_argument("--precheck-skip", metavar="REASON",
+                    help="--status built despite precheck findings (a)-(c); the reason goes into the task log")
     common(sp, setting=True)
     sp = sub.add_parser("evidence")
     sp.add_argument("id")
@@ -1149,6 +1443,9 @@ def main(argv=None):
     sp.add_argument("text")
     sp = sub.add_parser("brief")
     sp.add_argument("ids", nargs="+", metavar="id")
+    sp = sub.add_parser("precheck")
+    sp.add_argument("id")
+    sp.add_argument("--commit", nargs="+", help="commits not on the task yet (before `set --status built`)")
     sp = sub.add_parser("review")
     sp.add_argument("id")
     sp.add_argument("--verdict", choices=VERDICTS, required=True)
@@ -1170,8 +1467,13 @@ def main(argv=None):
             stream.reconfigure(encoding="utf-8", errors="replace")
 
     try:
-        if a.cmd in ("list", "next", "show", "brief", "stats", "check", "qa-todo"):
+        if a.cmd in ("list", "next", "show", "brief", "stats", "check", "qa-todo", "precheck"):
             return run(a)
+        if a.cmd == "set" and a.status == "built":
+            # the built gate's precheck reads git: outside the lock (slow git calls stay out of it)
+            tasks = load()
+            if find(tasks, a.id)["status"] != "built":
+                a.precheck = precheck_for(tasks, a.id, a.commit)[1]
         with locked():  # every other command ends in save(): load -> change -> save is one step
             return run(a)
     except TaskError as e:
@@ -1198,6 +1500,13 @@ def run(a):
             print(json.dumps(find(tasks, a.id), ensure_ascii=False, indent=1))
         elif a.cmd == "brief":
             print(brief([find(tasks, i) for i in a.ids]))
+        elif a.cmd == "precheck":
+            t, findings = precheck_for(tasks, a.id, a.commit)
+            if not t.get("commits"):
+                raise TaskError("%s has no commits" % t["id"], "precheck reads the task's diff from its commits",
+                                "`tasks.py precheck %s --commit <sha> ...` (or set them first)" % t["id"])
+            print(precheck_text(t, findings))
+            return 1 if any(f["refuse"] for f in findings) else 0
         elif a.cmd == "stats":
             for d in (a.since, a.until):
                 if d and not re.match(r"^\d{4}-\d{2}-\d{2}$", d):

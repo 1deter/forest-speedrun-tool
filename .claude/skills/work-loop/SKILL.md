@@ -38,7 +38,12 @@ again. Never move a task by your own say-so - the gates in `tasks.py` and
      its branch first (the plan is in it), then spawn forest-dev with
      `T-n: build from tasks/notes/T-n.md (on main)`. Merge
      its branch (`merge-keepboth.py` for add/add), then
-     `tasks.py set T-n --status built --commit <sha> --by main`.
+     `tasks.py precheck T-n --commit <sha>` (T-0506): record the maker's
+     verify results (`tasks.py evidence`, one per step), fix or note the
+     docs it names, get the test it asks for from the maker; then
+     `tasks.py set T-n --status built --commit <sha> --by main` - it runs
+     the precheck and refuses on (a)-(c) (`--precheck-skip "reason"` for a
+     finding that is wrong for the task).
    - **check** - forest-checker with only `Check T-n`. revise: the faults
      go back to the maker (SendMessage to the same agent when it is still
      there); after the 2nd revise the next one parks the task by itself.
