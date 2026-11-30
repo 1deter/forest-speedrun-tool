@@ -1341,8 +1341,7 @@ namespace ForestOverlay.Modules
             y += 28f;
 
             // The zone editor (T-0492): the zones drawn in the world.
-            // Held back from runners until the checker's T-0492 faults are fixed
-            // (author, 2026-11-28: "Hold it, ship now"); flip ZoneEditorShown to show it.
+            // ZoneEditorShown hides the button if the editor must be held back again.
             if (ZoneEditorShown && s.IsTimed)
             {
                 if (_zoneEditor == null) _zoneEditor = Host.Find<ZoneEditorModule>();
