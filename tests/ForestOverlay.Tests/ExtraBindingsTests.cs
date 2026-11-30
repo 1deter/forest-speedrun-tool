@@ -51,6 +51,22 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void Clashing_OnePoleAndTheOtherOfOneAxisClash()
+        {
+            List<ExtraBinding> list = P("Vertical=K");
+            Assert.Null(ExtraBindings.Clashing(list, ExtraBindings.Make("Vertical", false, "K", KeyName)));
+            Assert.NotNull(ExtraBindings.Clashing(list, ExtraBindings.Make("Vertical", true, "K", KeyName)));
+        }
+
+        [Fact]
+        public void SameSlot_NeedsSameActionAndSide()
+        {
+            Assert.True(ExtraBindings.SameSlot("Jump", false, "jump", false));
+            Assert.False(ExtraBindings.SameSlot("Vertical", false, "Vertical", true));
+            Assert.False(ExtraBindings.SameSlot("Jump", false, "Run", false));
+        }
+
+        [Fact]
         public void MouseButtons_AreElements3To9()
         {
             for (int i = 0; i <= 6; i++)
@@ -102,8 +118,8 @@ namespace ForestOverlay.Tests
         [Fact]
         public void Duplicates_AreDropped_SidesAreDifferent()
         {
-            List<ExtraBinding> list = P("Jump=J, jump=J, Jump+=j, Jump-=J, Jump=K");
-            Assert.Equal("Jump=J, Jump-=J, Jump=K", ExtraBindings.Format(list));
+            List<ExtraBinding> list = P("Jump=J, jump=J, Jump+=j, Jump-=Space, Jump=K");
+            Assert.Equal("Jump=J, Jump-=Space, Jump=K", ExtraBindings.Format(list));
             Assert.False(ExtraBindings.AddUnique(list, ExtraBindings.Make("Jump", false, "J", KeyName)));
             Assert.True(ExtraBindings.AddUnique(list, ExtraBindings.Make("Jump", false, "WheelUp", KeyName)));
             Assert.Equal(4, list.Count);

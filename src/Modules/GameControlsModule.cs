@@ -258,14 +258,14 @@ namespace ForestOverlay.Modules
             ExtraBinding other = ExtraBindings.Clashing(_list, b);
             if (other != null)
             {
-                _status.text = "Not added: " + ExtraBindings.InputLabel(input) + " already sends " + ActionText(other) + " (your extra binding). Remove that one first.";
+                _status.text = ExtraBindings.InputLabel(input) + " is already your extra key for " + ActionText(other) + ".";
                 Ctx.Log.LogInfo("Game controls: refused " + text + " [" + b.Token + "] - " + other.Token + " already on it.");
                 return;
             }
             string game = ExtraBindingMaps.GameUses(b, true);
             if (game.Length > 0)
             {
-                _status.text = "Not added: " + ExtraBindings.InputLabel(input) + " is already " + game + " in the game's controls.";
+                _status.text = ExtraBindings.InputLabel(input) + " is already used for " + game + ".";
                 Ctx.Log.LogInfo("Game controls: refused " + text + " [" + b.Token + "] - the game has it on " + game + ".");
                 return;
             }
@@ -306,11 +306,15 @@ namespace ForestOverlay.Modules
         {
             if (_pruned || _list.Count == 0 || !ExtraBindingMaps.Ready) return;
             if (ExtraBindingMaps.Where(_list[0]) == null) return;   // not attached yet
+            // Read every entry first: a failed read prunes nothing and is retried.
+            string[] uses = new string[_list.Count];
+            for (int i = 0; i < _list.Count; i++)
+                if (!ExtraBindingMaps.TryGameUses(_list[i], true, out uses[i])) return;
             _pruned = true;
             bool changed = false;
             for (int i = _list.Count - 1; i >= 0; i--)
             {
-                string game = ExtraBindingMaps.GameUses(_list[i], true);
+                string game = uses[i];
                 if (game.Length == 0) continue;
                 Ctx.Log.LogWarning("Game controls: dropped saved '" + _list[i].Token + "' - the game has " + ExtraBindings.InputLabel(_list[i].Input) + " on " + game + ".");
                 _list.RemoveAt(i);
