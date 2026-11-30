@@ -35,7 +35,7 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 | Practice | C | A | C | A | B | T-0046, T-0432, T-0492 | 2026-11-30 |
 | Run mode | B | A | A | A | B | T-0243 | 2026-11-30 |
 | Information tabs | B | B | A | A | B | | 2026-11-30 |
-| Plugin core and UI | B | B | B | A | B | T-0024, T-0302, T-0482 | 2026-11-30 |
+| Plugin core and UI | B | B | B | A | B | T-0302, T-0482 | 2026-11-30 |
 | Performance and loads | B | B | B | A | B | T-0048, T-0458 | 2026-11-30 |
 | TAS and trajectory | B | B | B | A | B | T-0088 | 2026-11-30 |
 | Dev tools | B | B | B | B | B | T-0472 | 2026-11-30 |
@@ -185,7 +185,9 @@ builder, notice, settings, the reflection helpers.
 - Stability **A**.
 - Gaps **B**: the redesign merged and released in v0.24.288 (T-0025
   confirmed); crisp text at 2560x1440 released in v0.24.289 (T-0333,
-  waits on a non-maker check); the cursor re-check (T-0024, released);
+  waits on a non-maker check); the cursor re-check (T-0024) confirmed in game 2026-11-30, with the
+  settings / Edit HUD / inventory fixes (T-0020, T-0023, T-0259..T-0264,
+  T-0289, T-0303, T-0317, T-0398); grades unchanged;
   forest-ux's P3 follow-ups (T-0320..T-0325, T-0335, T-0342). The
   2026-10-14 cleanup's unused members are gone (T-0347..T-0349 in
   v0.24.368..370; T-0346 was stale). Input overlay polish T-0442..T-0446 confirmed
