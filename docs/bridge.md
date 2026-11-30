@@ -225,6 +225,15 @@ with consent, and the runner can stop it at any time.
   overlay's object stays shut and a live session can still talk to the runner
   (a plugin older than this answers *unknown command 'notice'*: the notice
   tool needs the release that carries T-0496).
+- **Steps and replies (T-0499; author's design 2026-11-30).** `steps
+  <step> | <step> ...` (a step may end `~ Done,Can't,Help`: its answer
+  buttons) pins a numbered list under the banner, the current step
+  highlighted, with a short free-text box and **Send**; `step <n>` moves
+  the current step, `stepsoff` takes the panel away (a session's end does
+  too). Only a button named Done advances. The runner's answers come back
+  as output lines `reply step <n> "<step>": <button>` / `reply step <n>:
+  <text>` (the same relay, so the site is unchanged; send them with the
+  MCP `run` tool, no typed tool). `Data/LiveSteps` (tested).
 - **Practice setup without the runner's clicks (T-0500).** Bridge commands
   of their own like `notice` (the guard stays shut; each changing one logs
   one `Bridge setup:` / `Upload:` line, marks practice and is refused in run
