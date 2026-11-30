@@ -1213,3 +1213,17 @@ onto expanding more features".
 ### Deferred runner feedback
 
 Runner QoL / UX requests waiting until *Next up* is done (author: finish the list first, unless critical): [`docs/backlog.md`](backlog.md) - deaths clarity, runs / run lines, checkpoint savestates, status overlay, settings that persist, debug views, maks's list, and a *final exhaustive feature testing* section (checks to run before a wide release). New unscheduled requests go there.
+
+- **2026-11-30 (v0.24.412, loop R-0035, chain C-0005 run 1):** no
+  release; both rounds blocked by the checker on author calls, each kept
+  on a branch and reverted on main so no release ships it. **T-0462**
+  (Refactor 07, refuse an extra binding on another action's input;
+  `pending/T-0462`): the refusal wording, and whether two poles of one
+  axis on one key are allowed; also fix `_pruned` set before the game's
+  maps are read. **T-0499** (live steps panel + replies;
+  `pending/T-0499`, tests and BridgeMcp pass, not tried in game): the
+  wording (Send, the notices, the live.done / live.reply descriptions)
+  and how a runner reaches Done / the reply box by default. The refactor
+  queue waits on T-0462 (T-0463.. are blocked by it), so the chain has
+  nothing to run until the author answers. The game still runs .412.
+  The R-0034 entry is in docs/session-log.md.

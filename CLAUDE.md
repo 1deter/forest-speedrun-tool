@@ -169,19 +169,14 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   Follow-up **T-0509** (sweep window try/finally, a status for a missing
   hook). Lane 2's pool is empty. The game runs .414.
 
-- **2026-11-30 (v0.24.412, loop R-0035, chain C-0005 run 1):** no
-  release; both rounds blocked by the checker on author calls, each kept
-  on a branch and reverted on main so no release ships it. **T-0462**
-  (Refactor 07, refuse an extra binding on another action's input;
-  `pending/T-0462`): the refusal wording, and whether two poles of one
-  axis on one key are allowed; also fix `_pruned` set before the game's
-  maps are read. **T-0499** (live steps panel + replies;
-  `pending/T-0499`, tests and BridgeMcp pass, not tried in game): the
-  wording (Send, the notices, the live.done / live.reply descriptions)
-  and how a runner reaches Done / the reply box by default. The refactor
-  queue waits on T-0462 (T-0463.. are blocked by it), so the chain has
-  nothing to run until the author answers. The game still runs .412.
-  The R-0034 entry is in docs/session-log.md.
+- **2026-11-30 (v0.24.415, main):** **T-0492** zone editor (checker faults
+  fixed, shown again) and **T-0272** (strip: 'Restart: teleport only')
+  released; smoke passed; not tried in game yet (the author tries the
+  editor). Author's beginner-first UX direction filed: decisions.md *A
+  tool that grows with the runner*, T-0510..T-0519 (held after the
+  refactor; T-0482 asks about modular panels). The refactor still waits
+  on T-0462's wording; T-0499 too. The R-0035 entry is in
+  docs/session-log.md.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the
