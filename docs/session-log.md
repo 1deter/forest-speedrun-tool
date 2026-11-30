@@ -2,6 +2,26 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-11-30 (v0.24.408 handoff)
+
+- **2026-11-28 evening (v0.24.407):** first live test with sxczurass
+  (code A7SNBM, on .406). Proved over live: the guard refuses call / get /
+  set / destroy on `BepInEx_Manager`, the runner's folders are refused,
+  List / Dictionary paths and `notice` work (evidence T-0490 / T-0491 /
+  T-0496; T-0495 Share row seen, his spot now on the site). His practice
+  timer broke when he added a checkpoint mid-run (T-0501), fixed. Released
+  T-0497 (restart hold, author: ship it), T-0500 (live setup commands
+  `newspot` / `addcp` / `setend` / `delspot` / `golds` / `uploads [on|off|
+  restore]` / `asked` / `tab`, help lists them), T-0501. **His uploads
+  are OFF** (we turned them off; they were on): next live session starts
+  with `uploads on` or he ticks Runs -> Upload. **Next live** (he updates
+  to .407, new code): T-0500 / T-0501 / T-0497 in game (Rewired under
+  LockView first), T-0494 golds on an easy `newspot`, T-0498 via `asked
+  off` / `asked restore` + Review T-0498 / T-0495, his hitch log (~200 ms
+  GC frames, PlayerClothing NRE after restores), T-0493 / T-0487. Parked:
+  T-0499 (two-way talk + steps panel, author's design). Zone editor T-0492
+  still held (checker revise).
+
 ## Moved out 2026-11-28 (v0.24.407 handoff)
 
 - **2026-11-28 (v0.24.403, live connection):** released the live

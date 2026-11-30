@@ -159,23 +159,21 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-11-28 evening (v0.24.407):** first live test with sxczurass
-  (code A7SNBM, on .406). Proved over live: the guard refuses call / get /
-  set / destroy on `BepInEx_Manager`, the runner's folders are refused,
-  List / Dictionary paths and `notice` work (evidence T-0490 / T-0491 /
-  T-0496; T-0495 Share row seen, his spot now on the site). His practice
-  timer broke when he added a checkpoint mid-run (T-0501), fixed. Released
-  T-0497 (restart hold, author: ship it), T-0500 (live setup commands
-  `newspot` / `addcp` / `setend` / `delspot` / `golds` / `uploads [on|off|
-  restore]` / `asked` / `tab`, help lists them), T-0501. **His uploads
-  are OFF** (we turned them off; they were on): next live session starts
-  with `uploads on` or he ticks Runs -> Upload. **Next live** (he updates
-  to .407, new code): T-0500 / T-0501 / T-0497 in game (Rewired under
-  LockView first), T-0494 golds on an easy `newspot`, T-0498 via `asked
-  off` / `asked restore` + Review T-0498 / T-0495, his hitch log (~200 ms
-  GC frames, PlayerClothing NRE after restores), T-0493 / T-0487. Parked:
-  T-0499 (two-way talk + steps panel, author's design). Zone editor T-0492
-  still held (checker revise).
+- **2026-11-30 (v0.24.408):** sxczurass reported the practice timer stuck
+  on 0 (his .407 log: every split and run 00:00.000 after the restart
+  hold). Cause: `RestartHold`'s release flag was only cleared by `Update`,
+  which the module stops calling once the hold ends (T-0497's unit test
+  hid it). Fixed in T-0502 (`ClockDt` consumes the flag), checker accept,
+  released in .408; **not yet seen in game** (F7 restart then move, a
+  checkpoint restart, non-zero 'checkpoint N/M at' lines). Releasing the
+  hold needs real OS input (`scripts/sendinput.py`), the bridge's `press`
+  does not reach Rewired. Zone editor T-0492 set to blocked (was still
+  in-progress; resume with `tasks.py start`). The author is setting up a
+  Windows test VM on Proxmox (iGPU via GVT-g, game runs on low) to drive
+  over an SSH session from the Mac: OpenSSH + repo there next; SSH cannot
+  reach the desktop, so `game` / `sendinput.py` need a scheduled task in
+  the logged-in session. The previous entry (first live test, the next
+  live list, his uploads OFF) is in docs/session-log.md.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the
