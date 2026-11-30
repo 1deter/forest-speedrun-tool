@@ -57,6 +57,10 @@ namespace ForestOverlay.Modules
 
         public bool Active { get { return _active; } }
 
+        /// The segment being edited, null when the editor is closed (the
+        /// Practice tab draws all its zones meanwhile).
+        public Segment EditedSegment { get { return _active ? _segment : null; } }
+
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
@@ -120,7 +124,8 @@ namespace ForestOverlay.Modules
             if (!_active) return;
             // The camera torn down under us (a scene load), the segment
             // deleted, or the player gone: nothing left to edit.
-            if (!_cam.Active) { _active = false; _draw.Show = false; Ctx.Log.LogInfo("Zone editor: off (the camera changed)."); return; }
+            if (!_cam.Active) { Leave("the camera changed"); return; }
+            if (Ctx.Run.Refuse("zone editor", "the zone editor")) { Leave("run mode turned on"); return; }
             if (!Ctx.Player.Found || _practice == null || !_practice.Holds(_segment)) { Leave("the segment or the player went away"); return; }
 
             bool input = !Host.AnyPanelOpen();
@@ -251,6 +256,17 @@ namespace ForestOverlay.Modules
             _draw.GridYaw = _gridYaw;
             _draw.Kind = _target == -1 ? 0 : _target == _segment.Checkpoints.Count + 1 ? 2 : 1;
             _draw.HasBox = false;
+            int cps = _segment.Checkpoints.Count;
+            // a new checkpoint (_target == cps) has no zone yet
+            Trigger picked = _target == -1 ? _segment.Start : _target == cps + 1 ? _segment.End : _target < cps ? _segment.Checkpoints[_target] : _segment.Start;
+            _draw.HasTarget = _target != cps && picked.Kind == TriggerKind.Zone;
+            if (_draw.HasTarget)
+            {
+                _draw.TargetIsBox = picked.Shape == ZoneShape.Box;
+                _draw.TargetCentre = picked.Position;
+                _draw.TargetExtents = picked.Extents;
+                _draw.TargetYaw = picked.Yaw;
+            }
             if (_clicks == 1 && _hit) SetBox(ZoneBuilder.Footprint(_a, _point, _gridYaw));
             else if (_clicks == 2)
             {
@@ -325,7 +341,9 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed class ZoneEditorDraw : MonoBehaviour
     {
-        public bool Show, HasPoint, HasBox;
+        public bool Show, HasPoint, HasBox, HasTarget, TargetIsBox;
+        public Vector3 TargetCentre, TargetExtents;
+        public float TargetYaw;
         public Vector3 Point, BoxCentre, BoxExtents;
         public float Grid, GridYaw, BoxYaw;
         public int Kind;   // 0 start, 1 checkpoint, 2 end
@@ -336,6 +354,12 @@ namespace ForestOverlay.Modules
         };
         private static readonly Color GridColour = new Color(1f, 1f, 1f, 0.35f);
         private Material _material;
+
+        private void OnDestroy()
+        {
+            try { if (_material != null) Object.Destroy(_material); }
+            catch (System.Exception ex) { Lifecycle.Fail("ZoneEditorDraw.OnDestroy", ex); }
+        }
 
         private void OnRenderObject()
         {
@@ -370,6 +394,14 @@ namespace ForestOverlay.Modules
                     }
                     GL.Color(Colours[Mathf.Clamp(Kind, 0, 2)]);
                     Line(Point, Point + Vector3.up * 2f);
+                }
+
+                if (HasTarget)
+                {
+                    // The zone Tab / Delete act on, in white.
+                    GL.Color(Color.white);
+                    if (TargetIsBox) WireBox(TargetCentre, TargetExtents, TargetYaw);
+                    else Line(TargetCentre, TargetCentre + Vector3.up * 4f);
                 }
 
                 if (HasBox)
