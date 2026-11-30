@@ -87,6 +87,23 @@ namespace ForestOverlay.Data
         /// The log so far (folded lines only).
         public string Text { get { return _text.ToString(); } }
 
+        /// The whole log as it is uploaded: the chain lines, the marker, the report.
+        public static string WithReport(string chainText, string report)
+        {
+            return chainText + ReportMarker + "\n" + (report ?? "");
+        }
+
+        /// Characters in Text so far (a reader's cursor into it).
+        public int TextLength { get { return _text.Length; } }
+
+        /// The part of the log from a cursor on (what an appender has not written yet).
+        public string TextFrom(int start)
+        {
+            if (start < 0) start = 0;
+            if (start >= _text.Length) return "";
+            return _text.ToString(start, _text.Length - start);
+        }
+
         // --- writing -------------------------------------------------------
 
         public void Header(string attemptId, string runnerId, string runnerName, string plugin, string category,
@@ -512,6 +529,50 @@ namespace ForestOverlay.Data
         {
             long v;
             return s == "-" || long.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out v);
+        }
+    }
+
+    /// A log file grown by appended lines on a stream kept open, so an
+    /// attempt does not rewrite its whole log every few seconds. A log cut
+    /// off anywhere (a crash) still reads: AttemptChain.Read takes lines
+    /// without an end and without the report.
+    public sealed class AppendLog : IDisposable
+    {
+        private System.IO.FileStream _fs;
+        private int _written;
+
+        public AppendLog(string path)
+        {
+            FilePath = path;
+        }
+
+        public string FilePath { get; private set; }
+
+        /// Writes what the chain has added since the last call.
+        public void Sync(AttemptChain chain)
+        {
+            string add = chain.TextFrom(_written);
+            if (add.Length == 0) return;
+            Append(add);
+            _written += add.Length;
+        }
+
+        /// Appends text as it is (UTF-8, no BOM) and flushes it to the file.
+        public void Append(string text)
+        {
+            if (_fs == null)
+            {
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(FilePath));
+                _fs = new System.IO.FileStream(FilePath, System.IO.FileMode.Create, System.IO.FileAccess.Write, System.IO.FileShare.ReadWrite);
+            }
+            byte[] b = new UTF8Encoding(false).GetBytes(text);
+            _fs.Write(b, 0, b.Length);
+            _fs.Flush();
+        }
+
+        public void Dispose()
+        {
+            if (_fs != null) { try { _fs.Dispose(); } catch (Exception) { } _fs = null; }
         }
     }
 }

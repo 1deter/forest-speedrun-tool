@@ -96,20 +96,33 @@ namespace ForestOverlay.Modules
 
         private string _openDir;
 
-        /// The log so far, rewritten every few seconds while the attempt runs.
-        public void WriteOpenAttempt(string attemptId, string text)
+        private const string ReportExt = ".report";   // <id>.attempt.report: the report in progress
+        private AppendLog _openLog;
+
+        /// The log so far: the lines added since the last call are appended
+        /// to the open file (a stream kept open, not a rewrite).
+        public void AppendOpenAttempt(string attemptId, AttemptChain chain, string report)
         {
             try
             {
+                string path = Path.Combine(_openDir, attemptId + AttemptExt);
                 Directory.CreateDirectory(_openDir);
-                File.WriteAllText(Path.Combine(_openDir, attemptId + AttemptExt), text, new UTF8Encoding(false));
+                File.WriteAllText(path + ReportExt, report ?? "", new UTF8Encoding(false));   // small, overwritten
+                if (_openLog == null || _openLog.FilePath != path)
+                {
+                    if (_openLog != null) _openLog.Dispose();
+                    _openLog = new AppendLog(path);
+                }
+                _openLog.Sync(chain);
             }
             catch (Exception ex) { Ctx.Log.LogWarning("Attempts: could not write the open log of " + attemptId + ": " + ex.Message); }
         }
 
         public void ClearOpenAttempt(string attemptId)
         {
+            if (_openLog != null) { _openLog.Dispose(); _openLog = null; }
             TryDelete(Path.Combine(_openDir, attemptId + AttemptExt));
+            TryDelete(Path.Combine(_openDir, attemptId + AttemptExt + ReportExt));
         }
 
         // An attempt the game never ended (a crash, a killed process): its
@@ -123,8 +136,10 @@ namespace ForestOverlay.Modules
                 for (int i = 0; i < files.Length; i++)
                 {
                     string id = Path.GetFileNameWithoutExtension(files[i]);
-                    if (AttemptsOn) QueueAttemptLog(id, File.ReadAllText(files[i]));
+                    string report = File.Exists(files[i] + ReportExt) ? File.ReadAllText(files[i] + ReportExt) : "";
+                    if (AttemptsOn) QueueAttemptLog(id, AttemptChain.WithReport(File.ReadAllText(files[i]), report));
                     TryDelete(files[i]);
+                    TryDelete(files[i] + ReportExt);
                     Ctx.Log.LogInfo("Attempts: " + id + " never ended (the game closed during it) - its log is " +
                                     (AttemptsOn ? "queued as it is." : "not sent (sending attempts is off; run-reports keeps it)."));
                 }

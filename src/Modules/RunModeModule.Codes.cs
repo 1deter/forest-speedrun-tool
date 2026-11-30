@@ -227,8 +227,8 @@ namespace ForestOverlay.Modules
             _chain.End(_clock.ElapsedMilliseconds, reason, timer);
             _clock.Stop();
 
-            string text = FullLog();
-            WriteLocal(text);
+            string text = FullLog();   // what goes to the site: unchanged
+            WriteLocalEnd();
             if (_upload != null)
             {
                 _upload.ClearOpenAttempt(_attemptId);
@@ -242,21 +242,50 @@ namespace ForestOverlay.Modules
 
         private string FullLog()
         {
-            return _chain.Text + AttemptChain.ReportMarker + "\n" + (_report != null ? _report.Format() : "");
+            return AttemptChain.WithReport(_chain.Text, _report != null ? _report.Format() : "");
         }
 
+        // The open log grows by appended lines (the report is its own file,
+        // WriteReport); a log cut off without an end line still reads.
         private void SaveOpen()
         {
-            string text = FullLog();
-            WriteLocal(text);
-            if (_upload != null && _upload.AttemptsOn) _upload.WriteOpenAttempt(_attemptId, text);
+            WriteLocalSoFar();
+            if (_upload != null && _upload.AttemptsOn)
+                _upload.AppendOpenAttempt(_attemptId, _chain, _report != null ? _report.Format() : "");
         }
 
-        private void WriteLocal(string text)
+        private AppendLog _localLog;
+
+        private bool LocalLog()
         {
-            if (_reportPath == null) return;
-            try { File.WriteAllText(Path.ChangeExtension(_reportPath, ".log"), text, new System.Text.UTF8Encoding(false)); }
+            if (_reportPath == null) return false;
+            string path = Path.ChangeExtension(_reportPath, ".log");
+            if (_localLog != null && _localLog.FilePath == path) return true;
+            if (_localLog != null) _localLog.Dispose();
+            _localLog = new AppendLog(path);
+            return true;
+        }
+
+        private void WriteLocalSoFar()
+        {
+            if (!LocalLog()) return;
+            try { _localLog.Sync(_chain); }
             catch (Exception ex) { Ctx.Log.LogWarning("Run mode: attempt log not written: " + ex.Message); }
+        }
+
+        // The end: the last lines, then the report after its marker (the
+        // same file text as ever), and the stream is closed.
+        private void WriteLocalEnd()
+        {
+            if (!LocalLog()) return;
+            try
+            {
+                _localLog.Sync(_chain);
+                _localLog.Append(AttemptChain.ReportMarker + "\n" + (_report != null ? _report.Format() : ""));
+            }
+            catch (Exception ex) { Ctx.Log.LogWarning("Run mode: attempt log not written: " + ex.Message); }
+            _localLog.Dispose();
+            _localLog = null;
         }
 
         public override void Shutdown()

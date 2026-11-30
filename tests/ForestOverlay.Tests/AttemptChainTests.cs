@@ -25,6 +25,59 @@ namespace ForestOverlay.Tests
             return c;
         }
 
+        private static string ReadShared(string path)
+        {
+            using (System.IO.FileStream fs = new System.IO.FileStream(path, System.IO.FileMode.Open, System.IO.FileAccess.Read, System.IO.FileShare.ReadWrite))
+            using (System.IO.StreamReader sr = new System.IO.StreamReader(fs))
+                return sr.ReadToEnd();
+        }
+
+        [Fact]
+        public void AppendedLogEqualsTextAndATruncatedOneStillReads()
+        {
+            string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "appendlog-" + Guid.NewGuid().ToString("N"));
+            string path = System.IO.Path.Combine(dir, "a.log");
+            try
+            {
+                AttemptChain c = new AttemptChain();
+                c.Header("a-0123456789abcdef", "r-00000000000000aa", "Runner", "0.24.216", "Any%", "s-0123456789ab", "abc123",
+                         "seed0001", new DateTime(2026, 10, 2, 12, 0, 0, DateTimeKind.Utc));
+                using (AppendLog log = new AppendLog(path))
+                {
+                    c.Step(1000, -1, true, 1f, 2f, 3f);
+                    log.Sync(c);
+                    c.Step(2000, 500, true, 1f, 2f, 3f);
+                    log.Sync(c);
+                    log.Sync(c);   // nothing new: nothing written
+                    // Cut off here, no end line: still reads (crash recovery).
+                    string cut = ReadShared(path);
+                    AttemptChain.Replay r = AttemptChain.Read(cut);
+                    Assert.Null(r.Error);
+                    Assert.False(r.Ended);
+                    Assert.Equal(2, r.Steps.Count);
+                    c.End(2100, "finished", 1600);
+                    log.Sync(c);
+                }
+                Assert.Equal(c.Text, ReadShared(path));
+            }
+            finally { try { System.IO.Directory.Delete(dir, true); } catch (Exception) { } }
+        }
+
+        [Fact]
+        public void RecoveredLogIsTheChainPlusMarkerPlusSavedReport()
+        {
+            AttemptChain c = new AttemptChain();
+            c.Header("a-0123456789abcdef", "r-00000000000000aa", "Runner", "0.24.216", "Any%", "s-0123456789ab", "abc123",
+                     "seed0001", new DateTime(2026, 10, 2, 12, 0, 0, DateTimeKind.Utc));
+            c.Step(1000, -1, true, 1f, 2f, 3f);
+            Assert.Equal(c.Text + "[report]\nreport line\n", AttemptChain.WithReport(c.Text, "report line\n"));
+            Assert.Equal(c.Text + "[report]\n", AttemptChain.WithReport(c.Text, null));   // no report file: marker + empty
+            AttemptChain.Replay r = AttemptChain.Read(AttemptChain.WithReport(c.Text, "report line\n"));
+            Assert.Null(r.Error);
+            Assert.False(r.Ended);
+            Assert.Equal("report line", r.Report);
+        }
+
         [Fact]
         public void ReplayRecomputesEveryCode()
         {
