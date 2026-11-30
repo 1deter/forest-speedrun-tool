@@ -131,7 +131,7 @@ namespace ForestOverlay.Modules
             _runs = Host.Find<PracticeRunModule>();
             if (_practice != null)
             {
-                // After the run module's handlers (it is registered first):
+                // After the run module's handlers (it is initialised first):
                 // a placement has armed the run by the time Placed runs.
                 _practice.OnPlacedAtSpot += Placed;
                 _practice.OnRestartStarting += RestartStarting;

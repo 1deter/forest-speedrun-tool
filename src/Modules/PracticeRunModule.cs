@@ -148,9 +148,9 @@ namespace ForestOverlay.Modules
             _practice = Host.Find<PracticeModule>();
             if (_practice != null)
             {
-                _practice.OnPlacedAtSpot = OnPlacedAtSpot;
-                _practice.OnRestartStarting = OnRestartStarting;
-                _practice.OnSpotDeleted = OnSpotDeleted;
+                _practice.OnPlacedAtSpot += OnPlacedAtSpot;
+                _practice.OnRestartStarting += OnRestartStarting;
+                _practice.OnSpotDeleted += OnSpotDeleted;
             }
             else ctx.Log.LogWarning("PracticeRunModule: no PracticeModule found.");
 
