@@ -5,6 +5,11 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.411 - 2026-11-30
+
+- The overlay no longer times each of its parts every frame unless you ask it to, which trims a little work from every frame.
+- To find a slow part, tick the new Measure modules switch in Developer > Benchmarks; the performance log then names the slow ones as before.
+
 ## v0.24.410 - 2026-11-30
 
 - Run attempts no longer rewrite their whole log every 30 seconds while you play; new lines are added to the end instead, which avoids a growing hitch late in long runs.
