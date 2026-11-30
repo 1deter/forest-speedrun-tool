@@ -222,6 +222,18 @@ namespace ForestOverlay.BridgeMcp
                        P("seconds", "number", "How long (default 8).")),
                 Notice);
 
+            Add("replies",
+                "Live session: the runner's answers to the steps panel (`reply step ...` lines) since the last call. " +
+                "Every other tool call also shows them first.",
+                Schema(),
+                a => async ct =>
+                {
+                    BridgeReply r = await Send(new string[0], ct);
+                    string text = r.Text(false);
+                    return ToolResult.Text(r.Replies.Length == 0 && r.Problem == null ? "no replies from the runner yet" : text,
+                                           r.Problem != null);
+                });
+
             Add("open_tab",
                 "Opens the ForestOverlay window on a tab by name (Practice, Map, Runs, Deaths, Views, " +
                 "Inventory, 100%, Settings, QA, Updates, Developer...), opens the type explorer (`explorer`), or closes the window " +
