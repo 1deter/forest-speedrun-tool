@@ -33,24 +33,6 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void SameInputOnAnotherAction_IsDroppedOnParse()
-        {
-            List<string> skipped = new List<string>();
-            List<ExtraBinding> list = P("Jump=K, Crouch=K, Vertical-=K, Vertical-=K, Run=J", skipped);
-            Assert.Equal("Jump=K, Run=J", ExtraBindings.Format(list));
-            Assert.Equal(3, skipped.Count);
-        }
-
-        [Fact]
-        public void Clashing_FindsOtherActionOnly()
-        {
-            List<ExtraBinding> list = P("Jump=K");
-            Assert.Null(ExtraBindings.Clashing(list, ExtraBindings.Make("Jump", false, "K", KeyName)));
-            Assert.NotNull(ExtraBindings.Clashing(list, ExtraBindings.Make("Crouch", false, "K", KeyName)));
-            Assert.Null(ExtraBindings.Clashing(list, ExtraBindings.Make("Crouch", false, "J", KeyName)));
-        }
-
-        [Fact]
         public void MouseButtons_AreElements3To9()
         {
             for (int i = 0; i <= 6; i++)

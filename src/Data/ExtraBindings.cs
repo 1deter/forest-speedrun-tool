@@ -128,11 +128,6 @@ namespace ForestOverlay.Data
                     if (skipped != null) skipped.Add(entry);
                     continue;
                 }
-                if (Clashing(list, b) != null)
-                {
-                    if (skipped != null) skipped.Add(entry);
-                    continue;
-                }
                 AddUnique(list, b);
             }
             return list;
@@ -149,20 +144,6 @@ namespace ForestOverlay.Data
                 s += list[i].Token;
             }
             return s;
-        }
-
-        /// The binding in `list` that has `b`'s input for a different action
-        /// (the two sides of one axis may share an input), or null: one input never
-        /// sends two extra inputs (T-0462).
-        public static ExtraBinding Clashing(IList<ExtraBinding> list, ExtraBinding b)
-        {
-            if (list == null || b == null) return null;
-            for (int i = 0; i < list.Count; i++)
-            {
-                ExtraBinding o = list[i];
-                if (string.Equals(o.Input, b.Input, StringComparison.Ordinal) && !string.Equals(o.Action, b.Action, StringComparison.OrdinalIgnoreCase)) return o;
-            }
-            return null;
         }
 
         /// Adds `b` unless the list has the same binding; false when it was there.
