@@ -1149,10 +1149,7 @@ namespace ForestOverlay.Modules
             if (Time.unscaledTime >= _stripNextCheck)
             {
                 _stripNextCheck = Time.unscaledTime + 0.5f;
-                // Any start state (T-0272): a plain spot without one says
-                // "teleport only"; StartStrip.Text makes it a run spot only
-                // with a category, which is passed only with run mode present.
-                bool has = s != null && _savestates != null && _savestates.HasStartState(s);
+                bool has = s != null && _savestates != null && _runMode != null && s.RunCategory.Length > 0 && _savestates.HasStartState(s);
                 if (has != _stripHasState) { _stripHasState = has; changed = true; }
             }
 
@@ -1173,7 +1170,7 @@ namespace ForestOverlay.Modules
             _stripTimed = s != null && s.IsTimed;
             _stripPractice = practice;
             _stripState = state;
-            _stripText.text = StartStrip.Text(_stripName, _stripSpawn, _stripTimed, _runMode != null ? _stripRunCategory : "", _stripHasState, practice, state,
+            _stripText.text = StartStrip.Text(_stripName, _stripSpawn, _stripTimed, _stripRunCategory, _stripHasState, practice, state,
                                               _stripBusy, _stripLocked);
         }
 

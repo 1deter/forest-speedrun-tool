@@ -31,13 +31,10 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void PlainSpotShowsItsNameAndTeleportOnlyWithoutAStartState()
+        public void PlainSpotShowsItsNameAlone()
         {
-            // With a start state (any spot's, not only a run spot's): its name alone.
             Assert.Equal("'a'", StartStrip.Text("a", true, false, "", true, true, Idle, false, false));
             Assert.Equal("'a' - Restart: teleport only.", StartStrip.Text("a", true, false, "", false, true, Idle, false, false));
-            // A category without run mode (the caller passes ""): still a plain spot.
-            Assert.Equal("'a'", StartStrip.Text("a", true, false, "", true, false, Idle, false, false));
         }
 
         [Fact]

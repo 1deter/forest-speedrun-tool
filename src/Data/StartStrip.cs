@@ -15,9 +15,7 @@ namespace ForestOverlay.Data
     {
         /// What the strip says for the selected spot. `name` null = nothing
         /// selected. `runCategory` non-empty with a start state = a run spot
-        /// (its Restart starts a run mode run; the caller passes "" without
-        /// run mode). `hasStartState`: the spot has any start state - without
-        /// one a plain spot's Restart only teleports. `state` is the run's state
+        /// (its Restart starts a run mode run). `state` is the run's state
         /// for this spot (Idle when the armed run is another spot's).
         /// `busy`: a savestate action is running (Restart greyed);
         /// `restartLocked`: run mode locks Restart (all but a run spot's).
