@@ -241,7 +241,7 @@ namespace ForestOverlay.Core
         }
 
         // ------------------------------------------------------------------
-        // Rough heap growth per module, always on: the Perf line's "most:"
+        // Rough heap growth per module, while Diagnostics.MeasureModules is on (or the allocation tracker counts): the Perf line's "most:"
         // names who makes the overlay's garbage without the tracker. The
         // heap counter moves in blocks, so a module is charged when its
         // allocation takes a new one - right on average over 30 s, not
@@ -324,7 +324,8 @@ namespace ForestOverlay.Core
             _hotkeys.Dispatch();
 
             double tickTotal = 0.0;
-            bool measure = _measure;
+            bool reports = MeasurePlan.Reports(_measure);
+            bool measure = MeasurePlan.PerModule(_measure, ForestOverlay.Game.AllocationTracker.Counting);
             long loopStart = 0;
             if (!measure)
             {
@@ -358,7 +359,7 @@ namespace ForestOverlay.Core
                 double ms = (System.Diagnostics.Stopwatch.GetTimestamp() - start) * 1000.0 /
                             System.Diagnostics.Stopwatch.Frequency;
                 tickTotal += ms;
-                if (ms >= SlowTickMs) ReportSlowTick(m, ms, GcCount() != gc0);
+                if (reports && ms >= SlowTickMs) ReportSlowTick(m, ms, GcCount() != gc0);
             }
 
             if (!measure)
@@ -505,7 +506,7 @@ namespace ForestOverlay.Core
             // The title, first in the column as in the pre-overhaul box (T-0018).
             _hud.Source = HudLines.PluginModule;
             _hud.Pair(HudLines.TitleLabel, _hud.Compact ? TitleCompact : TitleFull);
-            bool measure = _measure;
+            bool measure = MeasurePlan.PerModule(_measure, ForestOverlay.Game.AllocationTracker.Counting);
             if (!measure) StallWatch.At(StallWatch.Hook.Hud, -1);   // hook-level only
             for (int i = 0; i < _modules.Count; i++)
             {
@@ -525,7 +526,7 @@ namespace ForestOverlay.Core
         // ------------------------------------------------------------------
         public void DrawScreens()
         {
-            bool measure = _measure;
+            bool measure = MeasurePlan.PerModule(_measure, ForestOverlay.Game.AllocationTracker.Counting);
             if (!measure) StallWatch.At(StallWatch.Hook.DrawScreen, -1);   // hook-level only
             for (int i = 0; i < _modules.Count; i++)
             {
@@ -541,7 +542,7 @@ namespace ForestOverlay.Core
 
         public void DrawScreensAlways()
         {
-            bool measure = _measure;
+            bool measure = MeasurePlan.PerModule(_measure, ForestOverlay.Game.AllocationTracker.Counting);
             if (!measure) StallWatch.At(StallWatch.Hook.DrawScreenAlways, -1);   // hook-level only
             for (int i = 0; i < _modules.Count; i++)
             {
@@ -591,12 +592,13 @@ namespace ForestOverlay.Core
             GUISkin previous = UiKit.Begin();
             try
             {
+                bool measure = MeasurePlan.PerModule(_measure, ForestOverlay.Game.AllocationTracker.Counting);
                 for (int i = 0; i < _modules.Count; i++)
                 {
                     OverlayModule m = _modules[i];
                     if (!m.HasPanel || !m.PanelOpen || !IsLive(m)) continue;
-                    long heap0 = Heap();
-                    try { m.DrawPanel(BaseWindowId + i); CountHeap(i, heap0); }
+                    long heap0 = measure ? Heap() : -1;
+                    try { m.DrawPanel(BaseWindowId + i); if (measure) CountHeap(i, heap0); }
                     catch (Exception ex)
                     {
                         m.PanelOpen = false;
