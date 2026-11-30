@@ -87,7 +87,7 @@ concept before changing its feature. Where the code lives:
   (place and facing stay, **Here** moves it) - a trigger that was item /
   event / manual takes the player's place (author, 2026-11-28, T-0486).
   **The zone editor** (T-0492, `Modules/ZoneEditorModule`, geometry in
-  `Data/ZoneBuilder`, tested): *Edit zones in the world* on a timed
+  `Data/ZoneBuilder`, tested; its bottom-right key legend in `Data/ZoneEditorLegend`, T-0521): *Edit zones in the world* on a timed
   segment flies the view free (the body held), and a box is three clicks
   on what the crosshair hits - two ground corners, then the height on the
   upright plane through the footprint facing the camera. G cycles the grid
