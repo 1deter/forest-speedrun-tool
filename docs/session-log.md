@@ -2,6 +2,24 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-11-30 (v0.24.412 handoff)
+
+- **2026-11-30 (v0.24.408):** sxczurass reported the practice timer stuck
+  on 0 (his .407 log: every split and run 00:00.000 after the restart
+  hold). Cause: `RestartHold`'s release flag was only cleared by `Update`,
+  which the module stops calling once the hold ends (T-0497's unit test
+  hid it). Fixed in T-0502 (`ClockDt` consumes the flag), checker accept,
+  released in .408; **not yet seen in game** (F7 restart then move, a
+  checkpoint restart, non-zero 'checkpoint N/M at' lines). Releasing the
+  hold needs real OS input (`scripts/sendinput.py`), the bridge's `press`
+  does not reach Rewired. Zone editor T-0492 set to blocked (was still
+  in-progress; resume with `tasks.py start`). The author is setting up a
+  Windows test VM on Proxmox (iGPU via GVT-g, game runs on low) to drive
+  over an SSH session from the Mac: OpenSSH + repo there next; SSH cannot
+  reach the desktop, so `game` / `sendinput.py` need a scheduled task in
+  the logged-in session. The previous entry (first live test, the next
+  live list, his uploads OFF) is in docs/session-log.md.
+
 ## Moved out 2026-11-30 (v0.24.408 handoff)
 
 - **2026-11-28 evening (v0.24.407):** first live test with sxczurass

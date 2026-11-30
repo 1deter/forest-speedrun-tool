@@ -1242,3 +1242,13 @@ The full story behind each lesson; the one-line index is split by area (`docs/ar
     readers that must see the patched answer (a fresh DMD), and test a
     getter patch with a caller the game already ran, never only by
     reflection.
+
+123. **Dev tooling talks to the installed plugin, which is one release
+    behind.** (2026-11-30, R-0034, T-0461.) The bridge learned
+    `_modules[<Id>]` in v0.24.412, and BridgeMcp / e2e.py switched to it in
+    the same commit. But `update_game` and the e2e start-up read modules
+    (`_modules[update]`, `_modules[upload]`) BEFORE installing the new
+    release, from a v0.24.411 game whose parser accepts only numbers, so
+    the post-release smoke could not even start. A change to the bridge's
+    syntax must keep the tooling working against the previous plugin
+    (fall back, or install before any read) until that plugin is gone.

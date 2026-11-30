@@ -390,3 +390,4 @@ One line each, numbered as in [`docs/gotchas.md`](../gotchas.md) (full story, ve
 118. **Prove a merge with `merge-base --is-ancestor` before built / bump** - a piped merge hid a refusal and v0.24.318 shipped without its fix. [judgement]
 120. **A screenshot that never appears: read the System log for a GPU driver fault before retrying** - hypothesis until confirmed live (T-0382: nvlddmkm 153 at the failed shot, trigger open); stop driving and close the game if it shows one; `status` and a timed-out `screenshot` print a `GPU DRIVER FAULT` line for it. [check: GpuFaultTests]
 121. **`tasks.py set --notes` replaces the notes** - pass the old text plus the new line, or `tasks.py note T-n`. [judgement]
+123. **Dev tooling reads the installed plugin, one release behind** - a bridge-syntax change keeps BridgeMcp / e2e working against the previous plugin (fall back, or install before any module read). [check: T-0461]

@@ -159,21 +159,20 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-11-30 (v0.24.408):** sxczurass reported the practice timer stuck
-  on 0 (his .407 log: every split and run 00:00.000 after the restart
-  hold). Cause: `RestartHold`'s release flag was only cleared by `Update`,
-  which the module stops calling once the hold ends (T-0497's unit test
-  hid it). Fixed in T-0502 (`ClockDt` consumes the flag), checker accept,
-  released in .408; **not yet seen in game** (F7 restart then move, a
-  checkpoint restart, non-zero 'checkpoint N/M at' lines). Releasing the
-  hold needs real OS input (`scripts/sendinput.py`), the bridge's `press`
-  does not reach Rewired. Zone editor T-0492 set to blocked (was still
-  in-progress; resume with `tasks.py start`). The author is setting up a
-  Windows test VM on Proxmox (iGPU via GVT-g, game runs on low) to drive
-  over an SSH session from the Mac: OpenSSH + repo there next; SSH cannot
-  reach the desktop, so `game` / `sendinput.py` need a scheduled task in
-  the logged-in session. The previous entry (first live test, the next
-  live list, his uploads OFF) is in docs/session-log.md.
+- **2026-11-30 (v0.24.412, loop R-0034, chain C-0004 run 1):** released
+  T-0458 GameFixesModule (.409, confirmed), T-0459 append-only attempt log
+  (.410, smoke ok; in-game attempt check waits - needs the site admin
+  token or someone at the game, steps in its notes), T-0460 MeasureModules
+  switch (.411, confirmed), T-0461 bridge `_modules[<Id>]` (.412). **The
+  .412 smoke failed to start**: the rebuilt BridgeMcp / e2e send
+  `_modules[update]` / `[upload]` to the installed .411, whose parser takes
+  only numbers, so the tooling cannot install a release over an older game
+  (tests/e2e/reports/20261130-v0.24.412.smoke-fail.md). T-0461 parked;
+  chain C-0004 stopped. Next: fix the tooling (fall back to index
+  discovery when the Id form is refused), then the .412 smoke. The game
+  still runs .411. Machine: the .NET 10 SDK is now installed (push hook's
+  site tests); keep the game window at (0,0) after a relaunch (author).
+  The v0.24.408 entry is in docs/session-log.md.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the
