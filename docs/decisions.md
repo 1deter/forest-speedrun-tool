@@ -796,6 +796,11 @@ Addendum has the reasoning). The work is tasks T-0456..T-0483, titled
   death reload is a reset in practice). Run mode uses the menu path until
   T-0464 proves the in-game path equal. The capture / boss wake-up toggles
   and the revive are practice tools.
+- **A setting run mode ignores is not shown in run mode** (author,
+  2026-11-30, on T-0463's "Skip the title screen" toggle): hide it, no
+  note. Run-mode wording and UI questions wait until run mode is built
+  out as its own part of the tool; T-0464 is what would let the skip
+  help runners.
 - **Extra game bindings are allowed in runs** as long as one input does
   not drive several actions (T-0462); no report line.
 - **Official boards list green only**; amber by a moderator's hand.
