@@ -25,7 +25,6 @@ namespace ForestOverlay.Modules
         public override string Id { get { return "gamefixes"; } }
         public override string DisplayName { get { return "Game fixes"; } }
 
-        private readonly LoadWatcher _loads = new LoadWatcher();
         private LeakedThreads _threads;
         private ConfigEntry<bool> _threadsFix;
         private StaleSubscribers _subscribers;
@@ -71,11 +70,16 @@ namespace ForestOverlay.Modules
             _perf = new PerfPatches(ctx.Log, ctx.Config, OverlayPlugin.PluginGuid);
         }
 
+        /// Called by SavestateModule's load watcher the moment a load finishes,
+        /// before its census, so the census sees the result (the module stays
+        /// registered last; the fix and its switch live here).
+        public void PruneAfterLoad()
+        {
+            if (_subscribers != null) _subscribers.Prune();
+        }
+
         public override void Tick()
         {
-            // After every load, whoever started it.
-            if (_loads.Tick()) _subscribers.Prune();
-
             // The experimental performance switches change the game: say
             // which are on (the HUD's ON NOW line).
             _perf.SuspendExperimental(Ctx.Run.Locks("perf"));
