@@ -10,6 +10,16 @@ learn without flooding a new runner. Less on screen and fewer clicks is
 faster to learn. The author's rules are the floor; the researched
 guidance below fills in what they do not cover.
 
+**Functional, aesthetic minimalism** (author, 2026-11-30, a standing goal
+for every surface, not one task): only what the runner needs is on
+screen, it looks clean, and **every action the runner takes gets
+feedback**, so there is no room for error or confusion. Controls are
+mouse-first and intuitive where the mouse fits (scroll to turn, right
+click to undo), and a mode's keys are a compact key list (a key cap plus
+one or two words, bottom-right; Arc Raiders' HUD is the author's
+example), never a block of text. See *K* below and decisions.md *A tool
+that grows with the runner*.
+
 Where the other facts live (one home each):
 - The author's UI rules: `docs/decisions.md` *Plugin* (*Easy to learn,
   little at once*, naming) and memory `ui-design-preferences`; the
@@ -147,6 +157,18 @@ no sideways scroll), plus:
 34. Does every page answer "where am I and how do I get back"? [Nielsen
     1, 3]
 35. Do loading and empty states say what is coming / why it is empty?
+
+### K. Modes and in-world controls (editors, replay, freecam)
+
+42. Is the mode's help a compact key list (key cap + one or two words),
+    out of the way (bottom-right), naming every key the mode uses -
+    not notices or a paragraph? [author, 2026-11-30]
+43. Does the mouse do what a runner expects (scroll to turn / step,
+    right click to undo or cancel the last click) before any key?
+    [author, 2026-11-30]
+44. Does every action in the mode show its result at once (the status
+    line, the thing in the world), and does leaving the mode put
+    everything back (no preview left behind)? [author, 2026-11-30]
 
 ### I. The bot's Discord messages
 

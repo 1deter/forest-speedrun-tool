@@ -169,15 +169,16 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   Follow-up **T-0509** (sweep window try/finally, a status for a missing
   hook). Lane 2's pool is empty. The game runs .414.
 
-- **2026-11-30 (v0.24.416, main):** **T-0521** (zone editor: the NRE
-  on leaving that disabled it, grid left behind; a bottom-right key
-  legend) and **T-0462** (Refactor 07, extra binding refused on a used
-  input or the other pole) released after T-0492 / T-0272 in .415;
-  smoke passed both times; none tried in game yet. The refactor queue
-  is open again (T-0463 next). New: T-0520 anonymous uploads, T-0522
-  HUD text at low resolutions. Author's UX direction: decisions.md *A
-  tool that grows with the runner* (T-0510..T-0519, held after the
-  refactor).
+- **2026-11-30 (v0.24.416, main):** released T-0492 + T-0272 (.415),
+  T-0521 + T-0462 (.416); smoke passed, **none confirmed in game - do
+  that first** (bridge-test: the zone editor enter / leave / re-enter
+  and its key list, the strip's 'teleport only', a refused extra
+  binding). Next: **T-0523** (zone editor: scroll turns, right click
+  undoes, Q / E / Shift in the key list), then the refactor (T-0463
+  on). Standing goal: functional, aesthetic minimalism with feedback
+  on every action (ux.md *The goal* + *K*; decisions.md *A tool that
+  grows with the runner*, T-0510..T-0524). New: T-0520 anonymous
+  uploads, T-0522 HUD text at low resolutions.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

@@ -864,3 +864,14 @@ T-0510..T-0515; the open questions are parked on them.
   search (T-0512). Free wall placement is practice-file only (T-0515).
   Open: modular per-feature panels (Minecraft-client style) vs the one
   pause-menu-style window (T-0482's question).
+- **The goal is functional, aesthetic minimalism** (author, 2026-11-30):
+  applied throughout the project, not per task - every new or reworked
+  surface is checked against it (docs/ux.md *The goal* and *K*). Feedback
+  on everything the runner does. Mouse-first controls in modes (zone
+  editor: scroll turns, right click undoes - replaces 2026-11-28's R /
+  Backspace as the primary keys, T-0523); a mode's keys are a compact
+  bottom-right key list naming every key (T-0521). The replay UI is next
+  in line for the same pass (T-0524), then every cluttered surface (T-0309).
+- **Claude tests in the author's game** (author, 2026-11-30): after a
+  release, prove the change in game over the bridge (bridge-test skill /
+  forest-tester) rather than leaving the first in-game check to the author.
