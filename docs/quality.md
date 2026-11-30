@@ -36,7 +36,7 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 | Run mode | B | A | A | A | B | T-0243 | 2026-11-30 |
 | Information tabs | B | B | A | A | B | | 2026-11-30 |
 | Plugin core and UI | B | B | B | A | B | T-0302, T-0482 | 2026-11-30 |
-| Performance and loads | B | B | B | A | B | T-0048, T-0458 | 2026-11-30 |
+| Performance and loads | B | B | B | A | B | T-0048 | 2026-11-30 |
 | TAS and trajectory | B | B | B | A | B | T-0088 | 2026-11-30 |
 | Dev tools | B | B | B | B | B | T-0472 | 2026-11-30 |
 | Bridge, e2e and QA | B | A | B | B | A | T-0394, T-0491 | 2026-11-30 |
@@ -226,6 +226,7 @@ Paths: `src/Modules/GameFixesModule.cs` `src/Core/{PerfMonitor,StallWatch}.cs` `
   check (T-0048); raw FPS (T-0030 done: no safe camera cut; T-0199 done: no safe main-camera
   draw cut, the in-cave surface parked for the author; T-0031, T-0032).
 - Re-graded 2026-11-30 (weekly cleanup): Since 2026-10-19 only the cave-6 surface fix (T-0485, released, not confirmed); `PerfPatches.cs` 1,169 lines; the move of the leak fixes to an always-on module is planned (T-0458). Grades unchanged.
+- Re-graded 2026-11-30 (loop R-0034): T-0458 moved the leak fixes and PerfPatches into the always-on `GameFixesModule` (v0.24.409; smoke passed, fix and prune lines confirmed in game by forest-tester). Grades unchanged (`PerfPatches.cs` still over 1,000 lines).
 
 ### TAS and trajectory
 
