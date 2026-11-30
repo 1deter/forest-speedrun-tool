@@ -158,8 +158,11 @@ in real time: the gap between the two attempts shows as a missing or late
 checkpoint (amber) or a mismatch (red).
 
 **Plugin**: `Modules/RunModeModule.Codes` (the chain: a step a second from
-a `Stopwatch`, a checkpoint a minute once online, the log rewritten every
-30 s to `run-reports/attempt-<time>.log` and `uploads/attempts/open/`,
+a `Stopwatch`, a checkpoint a minute once online, the log's new lines
+appended every 30 s to `run-reports/attempt-<time>.log` and
+`uploads/attempts/open/` on a stream kept open (T-0459; the report in
+progress beside it as `<id>.attempt.report`, so a crash recovery still
+sends chain + `[report]` + report),
 ended on every attempt end incl. a finished timed run and the game
 closing; the code box, `[RunMode] CodeX / CodeY / CodeSize`, drawn by
 `DrawScreenAlways` - shown with F5's overlay hidden too),
