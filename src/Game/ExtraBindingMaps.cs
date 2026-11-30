@@ -182,6 +182,13 @@ namespace ForestOverlay.Game
         /// Menu left out. Allocates: call it when something changed.
         public static string GameUses(ExtraBinding b)
         {
+            return GameUses(b, false);
+        }
+
+        /// The same, for the refusal: `otherOnly` leaves out the binding's own
+        /// action (and side), so only a different action counts.
+        public static string GameUses(ExtraBinding b, bool otherOnly)
+        {
             if (!_setup || b == null) return "";
             try
             {
@@ -201,6 +208,7 @@ namespace ForestOverlay.Game
                         ActionInfo a;
                         if (!_byId.TryGetValue((int)_elActionId.GetValue(el, null), out a)) continue;
                         bool neg = a.Axis && _elPole.GetValue(el, null).ToString() == "Negative";
+                        if (otherOnly && string.Equals(a.Name, b.Action, StringComparison.OrdinalIgnoreCase)) continue;
                         string n = a.LabelFor(neg);
                         if (!names.Contains(n)) names.Add(n);
                     }
