@@ -90,7 +90,24 @@ namespace ForestOverlay.Data
         /// The whole log as it is uploaded: the chain lines, the marker, the report.
         public static string WithReport(string chainText, string report)
         {
-            return chainText + ReportMarker + "\n" + (report ?? "");
+            return chainText + ReportTail(report);
+        }
+
+        /// What follows the chain lines in the whole log: the marker, then the report.
+        public static string ReportTail(string report)
+        {
+            return ReportMarker + "\n" + (report ?? "");
+        }
+
+        /// An open log left by a game that closed mid-attempt, as it is sent.
+        /// A file from before the report got its own file already holds the
+        /// marker and the report: sent as it is, never a second marker.
+        public static string Recovered(string openText, string savedReport)
+        {
+            if (openText.StartsWith(ReportMarker + "\n") || openText.Contains("\n" + ReportMarker + "\n")
+                || openText.EndsWith("\n" + ReportMarker))
+                return openText;
+            return WithReport(openText, savedReport);
         }
 
         /// Characters in Text so far (a reader's cursor into it).
@@ -535,44 +552,82 @@ namespace ForestOverlay.Data
     /// A log file grown by appended lines on a stream kept open, so an
     /// attempt does not rewrite its whole log every few seconds. A log cut
     /// off anywhere (a crash) still reads: AttemptChain.Read takes lines
-    /// without an end and without the report.
+    /// without an end and without the report. A failed write closes the
+    /// stream; the next Sync rewrites the file whole from the chain once
+    /// (never the same lines twice), then goes on appending.
     public sealed class AppendLog : IDisposable
     {
-        private System.IO.FileStream _fs;
+        private readonly Func<string, System.IO.Stream> _open;
+        private System.IO.Stream _fs;
         private int _written;
+        private bool _broken;
 
-        public AppendLog(string path)
+        public AppendLog(string path) : this(path, OpenFile) { }
+
+        /// `open` makes the stream (it must create / truncate the file).
+        public AppendLog(string path, Func<string, System.IO.Stream> open)
         {
             FilePath = path;
+            _open = open;
         }
 
         public string FilePath { get; private set; }
 
+        private static System.IO.Stream OpenFile(string path)
+        {
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
+            return new System.IO.FileStream(path, System.IO.FileMode.Create, System.IO.FileAccess.Write, System.IO.FileShare.ReadWrite);
+        }
+
         /// Writes what the chain has added since the last call.
         public void Sync(AttemptChain chain)
         {
-            string add = chain.TextFrom(_written);
-            if (add.Length == 0) return;
-            Append(add);
-            _written += add.Length;
+            int from = _written;
+            if (_broken) { Close(); from = 0; }   // the file may hold a partial write: start it again
+            string add = chain.TextFrom(from);
+            if (add.Length == 0 && !_broken) return;
+            Write(add);
+            _written = from + add.Length;
+            _broken = false;
         }
 
-        /// Appends text as it is (UTF-8, no BOM) and flushes it to the file.
-        public void Append(string text)
+        /// The end: the last lines, then the marker and the report (the same
+        /// text as AttemptChain.WithReport), and the stream is closed.
+        public void Finish(AttemptChain chain, string report)
         {
-            if (_fs == null)
+            try
             {
-                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(FilePath));
-                _fs = new System.IO.FileStream(FilePath, System.IO.FileMode.Create, System.IO.FileAccess.Write, System.IO.FileShare.ReadWrite);
+                Sync(chain);
+                Write(AttemptChain.ReportTail(report));
             }
-            byte[] b = new UTF8Encoding(false).GetBytes(text);
-            _fs.Write(b, 0, b.Length);
-            _fs.Flush();
+            finally { Close(); }
+        }
+
+        private void Write(string text)
+        {
+            try
+            {
+                if (_fs == null) _fs = _open(FilePath);
+                byte[] b = new UTF8Encoding(false).GetBytes(text);
+                _fs.Write(b, 0, b.Length);
+                _fs.Flush();
+            }
+            catch (Exception)
+            {
+                _broken = true;
+                Close();
+                throw;
+            }
+        }
+
+        private void Close()
+        {
+            if (_fs != null) { try { _fs.Dispose(); } catch (Exception) { } _fs = null; }
         }
 
         public void Dispose()
         {
-            if (_fs != null) { try { _fs.Dispose(); } catch (Exception) { } _fs = null; }
+            Close();
         }
     }
 }

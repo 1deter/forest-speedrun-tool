@@ -1,4 +1,5 @@
 using System;
+using System.Text;
 using ForestOverlay.Data;
 using Xunit;
 
@@ -61,6 +62,77 @@ namespace ForestOverlay.Tests
                 Assert.Equal(c.Text, ReadShared(path));
             }
             finally { try { System.IO.Directory.Delete(dir, true); } catch (Exception) { } }
+        }
+
+        private static AttemptChain Open()
+        {
+            AttemptChain c = new AttemptChain();
+            c.Header("a-0123456789abcdef", "r-00000000000000aa", "Runner", "0.24.216", "Any%", "s-0123456789ab", "abc123",
+                     "seed0001", new DateTime(2026, 10, 2, 12, 0, 0, DateTimeKind.Utc));
+            c.Step(1000, -1, true, 1f, 2f, 3f);
+            return c;
+        }
+
+        [Fact]
+        public void FinishWritesExactlyTheUploadedText()
+        {
+            string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "appendlog-" + Guid.NewGuid().ToString("N") + ".log");
+            try
+            {
+                AttemptChain c = Open();
+                AppendLog log = new AppendLog(path);
+                log.Sync(c);
+                c.Step(2000, 500, true, 1f, 2f, 3f);
+                c.End(2100, "finished", 1600);
+                log.Finish(c, "report line\n");
+                Assert.Equal(AttemptChain.WithReport(c.Text, "report line\n"), ReadShared(path));
+            }
+            finally { try { System.IO.File.Delete(path); } catch (Exception) { } }
+        }
+
+        private sealed class FailOnce : System.IO.MemoryStream
+        {
+            public bool Fail;
+            public override void Write(byte[] buffer, int offset, int count)
+            {
+                if (Fail) { Fail = false; base.Write(buffer, offset, count / 2); throw new System.IO.IOException("disk"); }
+                base.Write(buffer, offset, count);
+            }
+        }
+
+        [Fact]
+        public void AFailedWriteIsRewrittenWholeNotAppendedTwice()
+        {
+            System.Collections.Generic.List<FailOnce> streams = new System.Collections.Generic.List<FailOnce>();
+            AppendLog log = new AppendLog("x.log", delegate(string p) { FailOnce s = new FailOnce(); streams.Add(s); return s; });
+            AttemptChain c = Open();
+            log.Sync(c);
+            c.Step(2000, 500, true, 1f, 2f, 3f);
+            streams[0].Fail = true;
+            Assert.Throws<System.IO.IOException>(delegate { log.Sync(c); });
+            c.Step(3000, 900, true, 1f, 2f, 3f);
+            log.Sync(c);   // a fresh stream, the whole text once
+            Assert.Equal(2, streams.Count);
+            Assert.Equal(c.Text, Encoding.UTF8.GetString(streams[1].ToArray()));
+            c.Step(4000, 1200, true, 1f, 2f, 3f);
+            log.Sync(c);   // then appending goes on
+            Assert.Equal(2, streams.Count);
+            Assert.Equal(c.Text, Encoding.UTF8.GetString(streams[1].ToArray()));
+        }
+
+        [Fact]
+        public void RecoveryBuildsTheUploadedTextForEveryFileFormat()
+        {
+            AttemptChain c = Open();
+            // new format: chain lines in the open file, the report in its own file
+            Assert.Equal(c.Text + "[report]\nrep\n", AttemptChain.Recovered(c.Text, "rep\n"));
+            // new format, no report file
+            Assert.Equal(c.Text + "[report]\n", AttemptChain.Recovered(c.Text, ""));
+            // v0.24.409 and earlier: marker and report already in the file, sent as it is
+            string old = c.Text + "[report]\nold rep\n";
+            Assert.Equal(old, AttemptChain.Recovered(old, ""));
+            Assert.Equal(old, AttemptChain.Recovered(old, "other"));
+            Assert.Equal(c.Text + "[report]", AttemptChain.Recovered(c.Text + "[report]", ""));
         }
 
         [Fact]

@@ -227,13 +227,17 @@ namespace ForestOverlay.Modules
             _chain.End(_clock.ElapsedMilliseconds, reason, timer);
             _clock.Stop();
 
-            string text = FullLog();   // what goes to the site: unchanged
-            WriteLocalEnd();
-            if (_upload != null)
+            try
             {
-                _upload.ClearOpenAttempt(_attemptId);
-                if (_upload.AttemptsOn) _upload.QueueAttemptLog(_attemptId, text);
+                string text = FullLog();   // what goes to the site: unchanged
+                WriteLocalEnd();
+                if (_upload != null)
+                {
+                    _upload.ClearOpenAttempt(_attemptId);
+                    if (_upload.AttemptsOn) _upload.QueueAttemptLog(_attemptId, text);
+                }
             }
+            finally { CloseLogStreams(); }
             Ctx.Log.LogInfo("Run mode: " + _attemptId + " ended (" + reason + ") after " + _chain.Steps + " step(s), " +
                             (_online ? "online" : "offline") + "; last code " + _chain.Code + ".");
             _endedOutcome = Outcome();
@@ -278,23 +282,30 @@ namespace ForestOverlay.Modules
         private void WriteLocalEnd()
         {
             if (!LocalLog()) return;
-            try
-            {
-                _localLog.Sync(_chain);
-                _localLog.Append(AttemptChain.ReportMarker + "\n" + (_report != null ? _report.Format() : ""));
-            }
+            try { _localLog.Finish(_chain, _report != null ? _report.Format() : ""); }
             catch (Exception ex) { Ctx.Log.LogWarning("Run mode: attempt log not written: " + ex.Message); }
             _localLog.Dispose();
             _localLog = null;
+        }
+
+        // Both open streams (this module's .log, the upload module's open file).
+        private void CloseLogStreams()
+        {
+            if (_localLog != null) { _localLog.Dispose(); _localLog = null; }
+            if (_upload != null) _upload.CloseOpenLog();
         }
 
         public override void Shutdown()
         {
             MoveWatch.Uninstall();
             AuditWatch.Uninstall();
-            if (!_attemptOpen) return;
-            try { EndAttempt("the game closed", "game closed"); }
-            catch (Exception ex) { Ctx.Log.LogWarning("Run mode: attempt not closed on shutdown: " + ex.Message); }
+            try
+            {
+                if (!_attemptOpen) return;
+                try { EndAttempt("the game closed", "game closed"); }
+                catch (Exception ex) { Ctx.Log.LogWarning("Run mode: attempt not closed on shutdown: " + ex.Message); }
+            }
+            finally { CloseLogStreams(); }   // also for a module disabled after a throw: the host still calls this
         }
 
         // --- the code on screen ------------------------------------------------------

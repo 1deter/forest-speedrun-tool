@@ -118,9 +118,14 @@ namespace ForestOverlay.Modules
             catch (Exception ex) { Ctx.Log.LogWarning("Attempts: could not write the open log of " + attemptId + ": " + ex.Message); }
         }
 
-        public void ClearOpenAttempt(string attemptId)
+        public void CloseOpenLog()
         {
             if (_openLog != null) { _openLog.Dispose(); _openLog = null; }
+        }
+
+        public void ClearOpenAttempt(string attemptId)
+        {
+            CloseOpenLog();
             TryDelete(Path.Combine(_openDir, attemptId + AttemptExt));
             TryDelete(Path.Combine(_openDir, attemptId + AttemptExt + ReportExt));
         }
@@ -137,7 +142,7 @@ namespace ForestOverlay.Modules
                 {
                     string id = Path.GetFileNameWithoutExtension(files[i]);
                     string report = File.Exists(files[i] + ReportExt) ? File.ReadAllText(files[i] + ReportExt) : "";
-                    if (AttemptsOn) QueueAttemptLog(id, AttemptChain.WithReport(File.ReadAllText(files[i]), report));
+                    if (AttemptsOn) QueueAttemptLog(id, AttemptChain.Recovered(File.ReadAllText(files[i]), report));
                     TryDelete(files[i]);
                     TryDelete(files[i] + ReportExt);
                     Ctx.Log.LogInfo("Attempts: " + id + " never ended (the game closed during it) - its log is " +
