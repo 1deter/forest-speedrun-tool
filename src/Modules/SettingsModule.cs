@@ -71,6 +71,7 @@ namespace ForestOverlay.Modules
         private float _pageH = 900f;   // measured on the last pass
         private DebugViewModule _views;
         private SavestateModule _savestates;
+        private GameFixesModule _fixes;
         private static readonly GUIContent TextKeys = new GUIContent("Keys");
         private static readonly GUIContent TipKeys = new GUIContent(
             "Click a key to rebind it (Esc cancels, Backspace unbinds); def puts the default back.");
@@ -250,6 +251,7 @@ namespace ForestOverlay.Modules
             _tabH = area.height;
             if (_views == null) _views = Host.Find<DebugViewModule>();
             if (_savestates == null) _savestates = Host.Find<SavestateModule>();
+            if (_fixes == null) _fixes = Host.Find<GameFixesModule>();
             DrawContents();
         }
 
@@ -331,7 +333,11 @@ namespace ForestOverlay.Modules
                 y = _views.DrawPerformance(y, w) + 6f;
 
             if (_savestates != null && UiKit.Section(0f, ref y, w, "settings.loads", TextLoads, null, TipLoads, false))
-                y = _savestates.DrawOptions(12f, y, w - 24f) + 6f;
+            {
+                y = _savestates.DrawOptions(12f, y, w - 24f);
+                if (_fixes != null) y = _fixes.DrawOptions(12f, y, w - 24f);
+                y += 6f;
+            }
 
             if (UiKit.Section(0f, ref y, w, "settings.network", TextNetwork, null, TipNetwork, false))
                 y = DrawNetwork(y, w);

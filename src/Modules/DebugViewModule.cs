@@ -96,8 +96,16 @@ namespace ForestOverlay.Modules
         private GameProfiler _profiler;
         private ConfigEntry<string> _profilerExtraCfg;
         private ConfigEntry<bool> _allocAtStartupCfg;
-        private PerfPatches _perf;
-        private string[] _perfNames;   // the HUD's ON NOW names, built once
+        private GameFixesModule _fixes;
+        // The performance switches live in GameFixesModule (T-0458).
+        private PerfPatches _perf
+        {
+            get
+            {
+                if (_fixes == null && Host != null) _fixes = Host.Find<GameFixesModule>();
+                return _fixes != null ? _fixes.Perf : null;
+            }
+        }
         private LoadTiming _loadTiming;
         private const float AllocInterval = 30f;
         private float _allocWindowStart;
@@ -187,7 +195,6 @@ namespace ForestOverlay.Modules
                 "misses plain objects from code the game already ran.");
             if (_allocAtStartupCfg.Value) AllocationTracker.Install(Ctx.Log, true);
 
-            _perf = new PerfPatches(Ctx.Log, Ctx.Config, OverlayPlugin.PluginGuid);
             _loadTiming = new LoadTiming(Ctx.Log, OverlayPlugin.PluginGuid);
             _loadTiming.Install();
         }
@@ -247,20 +254,6 @@ namespace ForestOverlay.Modules
 
         public override void Tick()
         {
-            // The experimental performance switches change the game: say
-            // which are on (the HUD's ON NOW line).
-            if (_perf != null)
-            {
-                _perf.SuspendExperimental(Ctx.Run.Locks("perf"));
-                if (_perfNames == null)
-                {
-                    _perfNames = new string[_perf.Count];
-                    for (int i = 0; i < _perfNames.Length; i++) _perfNames[i] = _perf.FlagName(i);
-                }
-                for (int i = 0; i < _perf.Count && i < _perfNames.Length; i++)
-                    if (_perf.IsExperimental(i)) Ctx.Practice.SetOn(_perfNames[i], _perf.IsOn(i) && !_perf.ExperimentalSuspended);
-            }
-
             // Freecam ends itself when the game tears its camera down (a
             // level load); stop holding the player when it does.
             if (_freeCamOn && !_freeCam.Active)
@@ -303,7 +296,6 @@ namespace ForestOverlay.Modules
 
             _profiler.Tick();
             _loadTiming.Tick();
-            _perf.Tick(Ctx.Player, Ctx.Events);
             if (AllocationTracker.Counting && Time.unscaledTime - _allocWindowStart >= AllocInterval)
             {
                 LogAllocations();
@@ -691,7 +683,6 @@ namespace ForestOverlay.Modules
             if (_wireframe != null) _wireframe.Enabled = false;
             if (_host != null) Object.Destroy(_host);
             if (_profiler != null) _profiler.Uninstall();
-            if (_perf != null) _perf.Shutdown();
             if (_loadTiming != null) _loadTiming.Uninstall();
         }
     }
