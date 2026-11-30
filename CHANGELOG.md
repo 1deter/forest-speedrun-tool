@@ -5,6 +5,11 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.410 - 2026-11-30
+
+- Run attempts no longer rewrite their whole log every 30 seconds while you play; new lines are added to the end instead, which avoids a growing hitch late in long runs.
+- A log cut off by a crash still uploads as before, with its report.
+
 ## v0.24.409 - 2026-11-30
 
 - Behind the scenes: the load memory fixes and the performance patches now run from one always-on part of the overlay. Nothing changes in what you see or in your settings.
