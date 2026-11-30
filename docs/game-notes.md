@@ -3564,6 +3564,17 @@ greeble scene's reload. Off the main thread ~9 MB (not attributed).
   459-488 ms -> none, restore 0.83 -> 0.48 s, the two scenes back each
   time, native memory flat over 10 more (940.8 -> 940.1 MB); a cave's
   own sweeps still run.
+  **The cancel misses a load in flight** (T-0504, IL + bridge
+  2026-11-30): `Unload()` acts only when `_loadedSceneRoot` (greebles:
+  `_proxy`) is set, and `LoadRoutine` sets it only when its
+  `LoadLevelAdditiveAsync` finishes; `CheckInCave` runs on every
+  `WorkScheduler` pass (`RegisterGlobal` in `Awake`). A forced unload
+  while a load is in flight (`_loader` set, e.g. ~0.4-0.6 s after leaving
+  a cave) queues nothing; the load then finishes, the scheduler sees
+  `_forcedUnload` still true and calls `Unload()` - an uncancelled sweep
+  (live: 984 ms / hitch 412 ms by `SceneUnloadInCave`, 427 ms / hitch
+  526 ms by `GreebleZonesManager`), and the scene loads and unloads once
+  for nothing. With the loads settled, 16 of 16 restores skipped it.
 **The game profiler's hooks stay after it is switched off**: the methods
 it hooked keep running Harmony's copy, whose `foreach` enumerators box
 (`List.Enumerator<CullingGrid.Cell>` 390/s, three `Dictionary.Enumerator`s
