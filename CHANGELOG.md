@@ -5,6 +5,12 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.416 - 2026-11-30
+
+- Zone editor: leaving it no longer leaves the grid behind, and Edit zones works again straight after.
+- Zone editor: a small key list in the bottom-right corner replaces the block of text at the top.
+- Game controls: an extra key already used for another action, or for the other direction of the same movement, is refused with a one-line reason.
+
 ## v0.24.415 - 2026-11-30
 
 - Timed segments: Edit zones in the Practice tab opens the zone editor - make a zone box with three clicks in the world (two corners, then the height), with grid snapping.
