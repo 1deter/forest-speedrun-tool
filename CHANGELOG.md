@@ -5,6 +5,11 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.415 - 2026-11-30
+
+- Timed segments: Edit zones in the Practice tab opens the zone editor - make a zone box with three clicks in the world (two corners, then the height), with grid snapping.
+- Practice tab: a spot with no start state now says that Restart only teleports there.
+
 ## v0.24.414 - 2026-11-30
 
 - Run options > Checkpoints: an untimed spot no longer shows the previous spot's Items list under 'This spot is not timed'.
