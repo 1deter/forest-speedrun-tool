@@ -831,3 +831,25 @@ replaces the window's tabs until it is answered (not a banner). Keys
 `Site.SendRuns` / `Site.SendRunAttempts` (off) and `Site.AskedToSend`;
 the old `UploadRuns` / `SendAttempts` are dropped, not carried over; a
 switch ticked by hand in the Runs tab counts as an answer.
+
+## A tool that grows with the runner (author, 2026-11-30)
+
+From a talk with a new runner (who uses savestates and the collision view
+and nothing else, and found the Practice tab too much to learn). Tasks
+T-0510..T-0515; the open questions are parked on them.
+
+- **Bare-bones by default.** A new runner sees a minimal tool; features
+  are switched on as they want them (a one-time feature setup, changeable
+  later) and a Basic / Advanced split hides the rest. Missing out on a
+  feature is accepted: a runner who wants more goes looking.
+- **Click a button and it works.** Coordinates, raw numbers and sliders
+  are not for the average runner: they go behind Advanced or are replaced
+  by a direct action (zones: one Edit zones button into the zone editor,
+  T-0492, instead of the Practice tab's zone controls).
+- **No < > arrows to pick from a list**: a dropdown with a type-to-filter
+  box (a search alone needs the runner to know what exists).
+- **Every action shows what it did**, short, where it was clicked - no
+  paragraphs on the page (the Paint case: a refusal toast that vanished,
+  then a click with no visible result).
+- **Practice mode may be redundant** once the practice tools are their
+  own file (T-0474) - an open question (T-0514).

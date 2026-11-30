@@ -103,6 +103,10 @@ A "no" is a finding. The source is in brackets.
 23. Fewer, clearer choices: does any single view offer more than ~7
     peer choices without grouping? [Hick's law; Miller as a rough
     guide, not a limit] A list built from data the tool records (channels, names) can run to 80+: count it on a real recorded run, not on the test data (T-0388: 82 toggles, ~528 px).
+23a. Is a list picked with < > arrow buttons? Every such list is a
+    finding: a dropdown with a type-to-filter box instead. Are
+    coordinates, raw numbers or sliders in a runner's first view? [author,
+    2026-11-30]
 
 ### F. Readable and reachable
 
