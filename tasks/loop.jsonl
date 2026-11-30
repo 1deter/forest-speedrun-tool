@@ -418,3 +418,4 @@
 {"at": "2026-11-30T17:59:28", "event": "stop", "run": "R-0033", "reason": "stale run closed 2026-11-30 to begin the refactor chain"}
 {"at": "2026-11-30T17:59:29", "event": "chain-begin", "chain": "C-0004", "target": {"ids": ["T-0458", "T-0459", "T-0460", "T-0461", "T-0462", "T-0463", "T-0465", "T-0466", "T-0467", "T-0469", "T-0470", "T-0471", "T-0472", "T-0473", "T-0474", "T-0475", "T-0476", "T-0477", "T-0478", "T-0479", "T-0480", "T-0499"]}, "bridge": false, "by": "main", "pool": 2}
 {"at": "2026-11-30T17:59:33", "event": "chain-dispatch", "chain": "C-0004", "kind": "cleanup"}
+{"at": "2026-11-30T18:05:03", "event": "chain-dispatch", "chain": "C-0004", "kind": "run"}
