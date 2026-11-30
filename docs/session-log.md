@@ -2,6 +2,23 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-11-30 (R-0035 handoff)
+
+- **2026-11-30 (v0.24.412, loop R-0034, chain C-0004 run 1):** released
+  T-0458 GameFixesModule (.409, confirmed), T-0459 append-only attempt log
+  (.410, smoke ok; in-game attempt check waits - needs the site admin
+  token or someone at the game, steps in its notes), T-0460 MeasureModules
+  switch (.411, confirmed), T-0461 bridge `_modules[<Id>]` (.412). **The
+  .412 smoke failed to start**: the rebuilt BridgeMcp / e2e send
+  `_modules[update]` / `[upload]` to the installed .411, whose parser takes
+  only numbers, so the tooling cannot install a release over an older game
+  (tests/e2e/reports/20261130-v0.24.412.smoke-fail.md). T-0461 parked;
+  chain C-0004 stopped. Next: fix the tooling (fall back to index
+  discovery when the Id form is refused), then the .412 smoke. The game
+  still runs .411. Machine: the .NET 10 SDK is now installed (push hook's
+  site tests); keep the game window at (0,0) after a relaunch (author).
+  The v0.24.408 entry is in docs/session-log.md.
+
 ## Moved out 2026-11-30 (v0.24.412 handoff)
 
 - **2026-11-30 (v0.24.408):** sxczurass reported the practice timer stuck

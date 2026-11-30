@@ -159,20 +159,19 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-11-30 (v0.24.412, loop R-0034, chain C-0004 run 1):** released
-  T-0458 GameFixesModule (.409, confirmed), T-0459 append-only attempt log
-  (.410, smoke ok; in-game attempt check waits - needs the site admin
-  token or someone at the game, steps in its notes), T-0460 MeasureModules
-  switch (.411, confirmed), T-0461 bridge `_modules[<Id>]` (.412). **The
-  .412 smoke failed to start**: the rebuilt BridgeMcp / e2e send
-  `_modules[update]` / `[upload]` to the installed .411, whose parser takes
-  only numbers, so the tooling cannot install a release over an older game
-  (tests/e2e/reports/20261130-v0.24.412.smoke-fail.md). T-0461 parked;
-  chain C-0004 stopped. Next: fix the tooling (fall back to index
-  discovery when the Id form is refused), then the .412 smoke. The game
-  still runs .411. Machine: the .NET 10 SDK is now installed (push hook's
-  site tests); keep the game window at (0,0) after a relaunch (author).
-  The v0.24.408 entry is in docs/session-log.md.
+- **2026-11-30 (v0.24.412, loop R-0035, chain C-0005 run 1):** no
+  release; both rounds blocked by the checker on author calls, each kept
+  on a branch and reverted on main so no release ships it. **T-0462**
+  (Refactor 07, refuse an extra binding on another action's input;
+  `pending/T-0462`): the refusal wording, and whether two poles of one
+  axis on one key are allowed; also fix `_pruned` set before the game's
+  maps are read. **T-0499** (live steps panel + replies;
+  `pending/T-0499`, tests and BridgeMcp pass, not tried in game): the
+  wording (Send, the notices, the live.done / live.reply descriptions)
+  and how a runner reaches Done / the reply box by default. The refactor
+  queue waits on T-0462 (T-0463.. are blocked by it), so the chain has
+  nothing to run until the author answers. The game still runs .412.
+  The R-0034 entry is in docs/session-log.md.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the
