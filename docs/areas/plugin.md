@@ -162,7 +162,8 @@ line among the game's own bottom-left messages.
 - **Performance reports**: another runner's slowdown with ghost lines /
   recording (not reproducible here, 4080 Super / 7800X3D), maks's
   background performance - read their `Perf (30 s):` / `Slow tick:` lines
-  before changing anything. Author's own: overlay tick <= 0.02 ms, GC 0-1
+  before changing anything (`Slow tick:` and the Perf line's `most:` need
+  Diagnostics.MeasureModules on since v0.24.411, T-0460 - ask them to tick it in Developer > Benchmarks). Author's own: overlay tick <= 0.02 ms, GC 0-1
   per 30 s; one-off `Slow tick:` lines for `collectibles` / `inventory`
   (15-100 ms) while the player binds during a load, and `deaths` /
   `savestates` (~100-490 ms) while a load starts, are the load itself -
