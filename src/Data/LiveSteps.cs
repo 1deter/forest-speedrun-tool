@@ -63,14 +63,9 @@ namespace ForestOverlay.Data
                 string item = items[i].Trim();
                 if (item.Length == 0) continue;
                 Step s = new Step();
-                int tilde = item.LastIndexOf('~');
                 s.Buttons = DefaultButtons;
-                if (tilde >= 0)
-                {
-                    string[] b = ParseButtons(item.Substring(tilde + 1));
-                    if (b.Length > 0) s.Buttons = b;
-                    item = item.Substring(0, tilde).Trim();
-                }
+                string[] b = TrailingButtons(item, out item);
+                if (b != null) s.Buttons = b;
                 if (item.Length == 0) continue;
                 s.Text = Cut(item, MaxStepText);
                 parsed.Add(s);
@@ -83,15 +78,26 @@ namespace ForestOverlay.Data
             return true;
         }
 
-        private static string[] ParseButtons(string text)
+        /// The ` ~ a,b` button list at the very end of an item, with `rest` the
+        /// text before it; null (rest = the whole item) when the item does not
+        /// end in one. A `~` inside the text ("Press ~ to open the console") is
+        /// text: the list must be 1-4 labels of at most two short words each.
+        public static string[] TrailingButtons(string item, out string rest)
         {
+            rest = item;
+            int tilde = item.LastIndexOf(" ~ ", StringComparison.Ordinal);
+            if (tilde <= 0) return null;
+            string[] parts = item.Substring(tilde + 3).Split(',');
             List<string> r = new List<string>();
-            string[] parts = text.Split(',');
-            for (int i = 0; i < parts.Length && r.Count < MaxButtons; i++)
+            for (int i = 0; i < parts.Length; i++)
             {
                 string p = parts[i].Trim();
-                if (p.Length > 0) r.Add(Cut(p, MaxButtonText));
+                if (p.Length == 0) continue;
+                if (p.Length > MaxButtonText || p.Split(' ').Length > 2) return null;
+                r.Add(p);
             }
+            if (r.Count == 0 || r.Count > MaxButtons) return null;
+            rest = item.Substring(0, tilde).Trim();
             return r.ToArray();
         }
 

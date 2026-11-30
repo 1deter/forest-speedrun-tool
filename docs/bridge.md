@@ -232,8 +232,17 @@ with consent, and the runner can stop it at any time.
   the current step, `stepsoff` takes the panel away (a session's end does
   too). Only a button named Done advances. The runner's answers come back
   as output lines `reply step <n> "<step>": <button>` / `reply step <n>:
-  <text>` (the same relay, so the site is unchanged; send them with the
-  MCP `run` tool, no typed tool). `Data/LiveSteps` (tested).
+  <text>` (the same relay, so the site is unchanged; send the commands
+  with the MCP `run` tool). A `~` is the button list only as the item's
+  last ` ~ a,b` (1-4 labels, two short words each); elsewhere it is text.
+  The MCP keeps the replies that arrive between calls (`RemoteBridge`
+  holds the `reply` lines of the output it skips) and shows them first in
+  the next tool's text; the `replies` tool reads them alone. **Runner
+  side:** the panel is clickable when the game frees the cursor, like the
+  banner. Two unbound keys (`[Hotkeys]`): `live.done` answers the current
+  step Done; `live.reply` enters reply mode (the player is held, the
+  mouse freed, the game's keys blocked even with LockPlayerWhilePanelOpen
+  off; Enter sends, Esc cancels). `Data/LiveSteps` (tested).
 - **Practice setup without the runner's clicks (T-0500).** Bridge commands
   of their own like `notice` (the guard stays shut; each changing one logs
   one `Bridge setup:` / `Upload:` line, marks practice and is refused in run

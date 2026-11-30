@@ -111,6 +111,39 @@ namespace ForestOverlay.Modules
         public override void RegisterHotkeys(HotkeyMap map)
         {
             map.Add("live.stop", KeyCode.None, "Stop the live session with deter", StopKey);
+            map.Add("live.done", KeyCode.None, "Answer the current live step with its first button (Done)", DoneKey);
+            map.Add("live.reply", KeyCode.None, "Type a reply to deter (frees the mouse, holds you still; Enter sends, Esc cancels)", ReplyKey);
+        }
+
+        // The steps panel is not clickable while the game holds the cursor
+        // (the banner's precedent), so it has two unbound keys: Done, and a
+        // reply mode that holds the player and frees the mouse - which also
+        // blocks the game's keys, so typing never walks or acts (T-0499).
+        private bool _replyMode, _focusReply;
+        private const string ReplyControl = "LiveReply";
+
+        public override bool HoldsPlayer { get { return _replyMode && _phase == Phase.Open && Steps.Active; } }
+        public override bool WantsMouse { get { return HoldsPlayer; } }
+
+        private void DoneKey()
+        {
+            if (_phase != Phase.Open || !Steps.Active) { Ctx.Notice.Show("No live steps panel is open.", 3f); return; }
+            Answer(Steps[Steps.Current].Buttons[0]);
+        }
+
+        private void ReplyKey()
+        {
+            if (_phase != Phase.Open || !Steps.Active) { Ctx.Notice.Show("No live steps panel is open.", 3f); return; }
+            if (_replyMode) { LeaveReply(); return; }
+            _replyMode = true;
+            _focusReply = true;
+        }
+
+        private void LeaveReply()
+        {
+            _replyMode = false;
+            _focusReply = false;
+            GUIUtility.keyboardControl = 0;
         }
 
         private void StopKey()
@@ -208,6 +241,7 @@ namespace ForestOverlay.Modules
             _code = _secret = null;
             _unsent = _sending = null;
             Steps.Clear();
+            _replyMode = _focusReply = false;
             if (was == Phase.Open && tellSite && secret != null)
                 Ctx.Runner.StartCoroutine(WebRequest.Send("POST", LiveLink.CloseUrl(BaseUrl), null, null, secret, RequestTimeout, _onClose));
             Ctx.Log.LogInfo("Live: session ended (" + why + "), " + _commands + " command(s) run.");
@@ -245,6 +279,7 @@ namespace ForestOverlay.Modules
         {
             if (_phase != Phase.Open) return;
             float now = Time.unscaledTime;
+            if (_replyMode && !Steps.Active) _replyMode = false;
 
             if (Ctx.Run.Active) { Stop("run mode started"); return; }
             if (LiveLink.IdleOver(now, _lastCommand, _idleSeconds) && !_bridge.RemoteBusy)
@@ -518,9 +553,19 @@ namespace ForestOverlay.Modules
             }
             y += rowH;
 
-            // An optional typed reply (needs the cursor free, like the buttons).
+            // An optional typed reply: the live.reply key frees the mouse and
+            // holds the player; Enter sends, Esc cancels. Clicks work whenever
+            // the game frees the cursor, like the banner's Stop.
             float sendW = 56f;
+            Event e = Event.current;
+            if (_replyMode && e.type == EventType.KeyDown)
+            {
+                if (e.keyCode == KeyCode.Escape) { LeaveReply(); e.Use(); }
+                else if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) { SendReply(); e.Use(); }
+            }
+            GUI.SetNextControlName(ReplyControl);
             _replyText = WinPx.TextField(new Rect(box.x + StepsPad, y, inner - sendW - 6f, rowH - 2f), _replyText, LiveSteps.MaxReply);
+            if (_focusReply && e.type == EventType.Repaint) { _focusReply = false; GUI.FocusControl(ReplyControl); }
             if (WinPx.Button(new Rect(box.xMax - StepsPad - sendW, y, sendW, rowH - 2f), TextSend)) SendReply();
         }
 
@@ -540,6 +585,7 @@ namespace ForestOverlay.Modules
             if (line == null || _bridge == null) return;
             _bridge.RemoteSay(line);
             _replyText = "";
+            LeaveReply();
             _lastCommand = Time.unscaledTime;
             Ctx.Log.LogInfo("Live: runner sent a typed reply (" + line.Length + " chars).");
         }

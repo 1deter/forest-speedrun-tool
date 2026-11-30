@@ -247,6 +247,19 @@ namespace ForestOverlay.BridgeMcp
             return offsets;
         }
 
+        /// The runner's steps-panel answers in some bridge output: the lines
+        /// starting `reply` (T-0499), each ending in a newline.
+        public static string ReplyLines(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return "";
+            StringBuilder sb = new StringBuilder();
+            string[] lines = text.Replace("\r", "").Split('\n');
+            for (int i = 0; i < lines.Length; i++)
+                if (lines[i].StartsWith("reply step ", StringComparison.Ordinal) || lines[i].StartsWith("reply: ", StringComparison.Ordinal))
+                    sb.Append(lines[i]).Append('\n');
+            return sb.ToString();
+        }
+
         /// The version in the newest "== bridge on, ForestOverlay vX, ..."
         /// banner of out.txt text, or null.
         public static string BannerVersion(string text)

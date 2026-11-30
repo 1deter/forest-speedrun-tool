@@ -1,3 +1,4 @@
+using ForestOverlay.BridgeMcp;
 using ForestOverlay.Data;
 using Xunit;
 
@@ -25,9 +26,33 @@ namespace ForestOverlay.Tests
         {
             LiveSteps s = new LiveSteps();
             string why;
-            Assert.True(s.Set("Pick one ~ Yes, No ,,Maybe,A,B", out why));
+            Assert.True(s.Set("Pick one ~ Yes, No ,,Not sure", out why));
             Assert.Equal("Pick one", s[0].Text);
-            Assert.Equal(new[] { "Yes", "No", "Maybe", "A" }, s[0].Buttons);
+            Assert.Equal(new[] { "Yes", "No", "Not sure" }, s[0].Buttons);
+        }
+
+        [Theory]
+        [InlineData("Press ~ to open the console")]
+        [InlineData("Press ~")]
+        [InlineData("Press ~ then say what you see")]
+        [InlineData("Pick ~ A,B,C,D,E")]
+        public void ATildeInTheTextIsTextNotAButtonList(string item)
+        {
+            LiveSteps s = new LiveSteps();
+            string why;
+            Assert.True(s.Set(item + " | next", out why));
+            Assert.Equal(item, s[0].Text);
+            Assert.Equal(new[] { "Done", "Can't", "Help" }, s[0].Buttons);
+        }
+
+        [Fact]
+        public void OnlyTheTrailingListIsCut()
+        {
+            LiveSteps s = new LiveSteps();
+            string why;
+            Assert.True(s.Set("Press ~ and look ~ Done,Can't", out why));
+            Assert.Equal("Press ~ and look", s[0].Text);
+            Assert.Equal(new[] { "Done", "Can't" }, s[0].Buttons);
         }
 
         [Fact]
@@ -36,7 +61,7 @@ namespace ForestOverlay.Tests
             LiveSteps s = new LiveSteps();
             string why;
             s.Set("one", out why);
-            Assert.False(s.Set(" | ~ Yes | ", out why));
+            Assert.False(s.Set(" |  | ", out why));
             Assert.NotNull(why);
             Assert.Equal(1, s.Count);
         }
@@ -77,6 +102,14 @@ namespace ForestOverlay.Tests
             s.Set("a | b", out why);
             s.SetCurrent(2);
             Assert.Equal("reply step 2: x y", s.Reply("x\ny"));
+        }
+
+        [Fact]
+        public void TheMcpKeepsOnlyReplyLines()
+        {
+            string raw = "ok\nreply step 1 \"a\": Done\r\n> #3 status\nreply: the left box\nreplyish\nreply step 2: x\n";
+            Assert.Equal("reply step 1 \"a\": Done\nreply: the left box\nreply step 2: x\n", BridgeText.ReplyLines(raw));
+            Assert.Equal("", BridgeText.ReplyLines(null));
         }
 
         [Fact]
