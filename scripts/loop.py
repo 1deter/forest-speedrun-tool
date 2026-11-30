@@ -53,6 +53,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tasks as T  # noqa: E402
@@ -127,22 +128,53 @@ def load(path=LOOP):
         return parse(f.read())
 
 
-def append(new, path=LOOP):
+def append(new, path=LOOP, lock=True):
+    """lock=False: the caller already holds the loop state's lock (a picking command, T-0508)."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    if not lock:
+        return _write(new, path)
     with T.locked(path):  # one write, so lines of two processes never interleave
-        with open(path, "a", encoding="utf-8", newline="\n") as f:
-            for e in new:
-                f.write(json.dumps(e, ensure_ascii=False) + "\n")
+        _write(new, path)
 
 
-def runs(events):
+def _write(new, path):
+    with open(path, "a", encoding="utf-8", newline="\n") as f:
+        for e in new:
+            f.write(json.dumps(e, ensure_ascii=False) + "\n")
+
+
+def lane_of(e):
+    """The lane a begin / chain-begin event belongs to; lines written before T-0508 are lane 1."""
+    return e.get("lane", 1)
+
+
+def lane_worker(lane):
+    """The lane's worker id for tasks.py --by (WIP = 1 per worker): lane 1 is main, as before T-0508."""
+    return "main" if lane == 1 else "lane-%d" % lane
+
+
+def lane_text(text, lane):
+    """A command line as lane `lane` must type it: lane 1's text unchanged; another lane's worker in
+    --by and --lane N on every loop.py command."""
+    if lane == 1:
+        return text
+    text = text.replace("--by main", "--by " + lane_worker(lane))
+    text = re.sub(r"loop\.py chain (begin|next|status|stop)\b(?! --lane)", r"loop.py chain \1 --lane %d" % lane,
+                  text)
+    return re.sub(r"loop\.py (begin|next|peek|end|intervene|stop|report|smoke-fail)\b(?! --lane)",
+                  r"loop.py \1 --lane %d" % lane, text)
+
+
+def runs(events, lane=None):
     """Replays the events: a list of runs, oldest first, each
-    {id, begin, rounds: [{task, round, start, end, park}], interventions, stop}."""
+    {id, begin, rounds: [{task, round, start, end, park}], interventions, stop}; lane: only that lane's."""
     out = []
     by_id = {}
     for e in events:
         kind = e.get("event")
         if kind == "begin":
+            if lane is not None and lane_of(e) != lane:
+                continue
             r = {"id": e["run"], "begin": e, "rounds": [], "interventions": [], "stop": None, "smoke": []}
             out.append(r)
             by_id[e["run"]] = r
@@ -163,8 +195,8 @@ def runs(events):
     return out
 
 
-def open_run(events):
-    rs = runs(events)
+def open_run(events, lane=1):
+    rs = runs(events, lane)
     return rs[-1] if rs and rs[-1]["stop"] is None else None
 
 
@@ -265,12 +297,287 @@ def unattended_skip(tasks, target):
     return {t["id"] for t in tasks if not in_target(t, target) or needs_bump(t)}
 
 
-def pick(run, tasks):
+def pick(run, tasks, events=()):
     b = run["begin"]
+    lane = lane_of(b)
     skip = {r["task"] for r in run["rounds"]}
     if b.get("unattended"):
         skip |= unattended_skip(tasks, b.get("target"))
-    return T.pick_next(tasks, bridge=b.get("bridge", False), by="main", skip=skip)
+    skip |= lane_skip(events, tasks, lane)
+    return T.pick_next(tasks, bridge=b.get("bridge", False), by=lane_worker(lane), skip=skip)
+
+
+# ---------------------------------------------------------------- lanes (T-0508)
+
+LANES = (1, 2)  # a second lane next to the first (decisions.md *Faster loop rounds* 3)
+
+
+def other_open(events, tasks, lane):
+    """The other lanes' open tasks: {id: (lane, task)} - each open run's open round, plus every task in
+    progress under another lane's worker."""
+    out = {}
+    for r in runs(events):
+        other = lane_of(r["begin"])
+        rnd = open_round(r)
+        if other != lane and r["stop"] is None and rnd:
+            t = T.find(tasks, rnd["task"])
+            out[t["id"]] = (other, t)
+    workers = {lane_worker(n): n for n in LANES if n != lane}
+    for t in tasks:
+        if t["status"] == "in-progress" and t.get("owner") in workers:
+            out.setdefault(t["id"], (workers[t["owner"]], t))
+    return out
+
+
+def scope_overlap(a, b):
+    """The files / folders two scope lines share (tasks.scope_tokens; a folder covers what is under it)."""
+    out = []
+    for ta, _ in T.scope_tokens(a or ""):
+        for tb, _ in T.scope_tokens(b or ""):
+            x, y = ta.rstrip("/"), tb.rstrip("/")
+            if x == y or T.in_scope(x, y) or T.in_scope(y, x):
+                out.append(x if len(x) >= len(y) else y)
+    return sorted(set(out))
+
+
+def lane_conflict(t, others):
+    """Why lane 2 may not take t next to lane 1's open tasks (a blocked_by link either way, or a scope
+    file both name), or None."""
+    for oid, (olane, o) in sorted(others.items()):
+        if oid == t["id"]:
+            continue
+        if oid in (t.get("blocked_by") or []) or t["id"] in (o.get("blocked_by") or []):
+            return "%s is linked to lane %d's %s (blocked_by)" % (t["id"], olane, oid)
+        shared = scope_overlap(t.get("scope"), o.get("scope"))
+        if shared:
+            return "%s's scope overlaps lane %d's %s (%s)" % (t["id"], olane, oid, ", ".join(shared))
+    return None
+
+
+def lane_skip(events, tasks, lane):
+    """What a lane passes over: another lane's open tasks (both lanes); lane 2 also every task linked to
+    lane 1's open ones or naming one of their scope files. With one lane this is empty."""
+    others = other_open(events, tasks, lane)
+    skip = set(others)
+    if lane != 1 and others:
+        skip |= {t["id"] for t in tasks if t["status"] == "todo" and lane_conflict(t, others)}
+    return skip
+
+
+def git_common_dir(root=None):
+    """The git dir every worktree of the repo shares (`git rev-parse --git-common-dir`), or None."""
+    try:
+        out = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                             cwd=root or T.ROOT, capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if out.returncode != 0 or not out.stdout.strip():
+        return None
+    return os.path.normpath(out.stdout.strip())
+
+
+def shared_root(root=None):
+    """The main checkout every worktree shares (the parent of the git common dir), or None."""
+    d = git_common_dir(root)
+    return os.path.dirname(d) if d else None
+
+
+def same_path(a, b):
+    return os.path.normcase(os.path.normpath(a)) == os.path.normcase(os.path.normpath(b))
+
+
+# ---------------------------------------------------------------- shared locks (T-0508)
+
+# Locks in the git common dir, so every worktree sees the same one: one plugin release at a time
+# (bump.py takes it, the release skill frees it after the smoke) and one game driver at a time (e2e.py
+# takes it for its run; forest-tester / bridge-test with `loop.py lock take game`). A lock file holds
+# {holder, since, pid}; its mtime is the heartbeat (a holder's take again refreshes it). It is stale - a
+# dead holder's - when its pid is gone, or when nobody refreshed it for LOCK_MAX seconds.
+LOCK_NAMES = ("release", "game")
+LOCK_MAX = {"release": 3 * 3600, "game": 2 * 3600}
+LOCK_POLL = 2.0
+
+
+def lock_dir():
+    d = os.environ.get("FOREST_LOCK_DIR")  # tests and dry runs; never the real one
+    if d:
+        return d
+    common = git_common_dir()
+    if not common:
+        raise LoopError("no git common dir", "the shared locks live in it so every worktree sees them",
+                        "run from inside the repo (a checkout or one of its worktrees)")
+    return os.path.join(common, "forest-locks")
+
+
+def lock_path(name):
+    if name not in LOCK_NAMES:
+        raise LoopError("unknown lock %r" % name, "the shared locks are " + ", ".join(LOCK_NAMES), "one of those")
+    return os.path.join(lock_dir(), name + ".lock")
+
+
+def lock_info(name):
+    """The lock's holder record (with "age" in seconds since its heartbeat), or None when free."""
+    path = lock_path(name)
+    try:
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        age = time_now() - os.path.getmtime(path)
+    except OSError:
+        return None
+    try:
+        info = json.loads(text)
+    except ValueError:
+        info = {}
+    if not isinstance(info, dict):
+        info = {}
+    info.setdefault("holder", "?")
+    info.setdefault("since", "?")
+    info["age"] = age
+    info["text"] = text
+    return info
+
+
+def time_now():
+    return time.time()
+
+
+def pid_alive(pid):
+    """Whether process `pid` runs (never os.kill(pid, 0) on Windows: that terminates it)."""
+    if not pid:
+        return True
+    if os.name == "nt":
+        import ctypes
+        k = ctypes.windll.kernel32
+        h = k.OpenProcess(0x1000, False, int(pid))  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            return ctypes.GetLastError() == 5  # access denied: it exists
+        try:
+            code = ctypes.c_ulong()
+            if not k.GetExitCodeProcess(h, ctypes.byref(code)):
+                return True
+            return code.value == 259  # STILL_ACTIVE
+        finally:
+            k.CloseHandle(h)
+    try:
+        os.kill(int(pid), 0)
+    except ProcessLookupError:
+        return False
+    except OSError:
+        return True
+    return True
+
+
+def lock_stale(name, info):
+    """Why the lock belongs to a dead holder, or None."""
+    if info.get("pid") and not pid_alive(info["pid"]):
+        return "its process %s is gone" % info["pid"]
+    if info["age"] > LOCK_MAX[name]:
+        return "nobody refreshed it for %d min" % (info["age"] // 60)
+    return None
+
+
+def holder_text(name, info):
+    return "the %s lock is held by %s since %s" % (name, info["holder"], info["since"])
+
+
+def _take_over_dead(path, text):
+    """Remove a dead holder's lock - only if it still holds `text` (tasks._take_over_stale's rename
+    trick: a lock another waiter has just made is put back, never deleted)."""
+    mine = "%s.stale.%d.%s" % (path, os.getpid(), os.urandom(4).hex())
+    try:
+        os.rename(path, mine)
+    except OSError:
+        return
+    try:
+        with open(mine, encoding="utf-8") as f:
+            if f.read() != text:
+                try:
+                    os.link(mine, path)
+                except OSError:
+                    pass
+    except OSError:
+        pass
+    finally:
+        try:
+            os.remove(mine)
+        except OSError:
+            pass
+
+
+def take_lock(name, holder, wait=0.0, pid=None, say=print, sleep=None):
+    """Takes the shared lock `name` for `holder`; returns True when this call took it, False when the
+    holder already had it (refreshed). A lock held by someone else is waited on for `wait` seconds -
+    the waiter is told who holds it - then refused (LoopError naming holder and since). A dead
+    holder's lock (lock_stale) is taken over."""
+    sleep = sleep or time.sleep
+    if not (holder or "").strip():
+        raise LoopError("no holder", "a waiter is told who holds the lock", "--by <lane or agent name>")
+    path = lock_path(name)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    deadline = time_now() + max(0.0, wait)
+    told = False
+    while True:
+        record = {"holder": holder, "since": now(), "pid": pid}
+        try:
+            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            try:
+                os.write(fd, json.dumps(record).encode("utf-8"))
+            finally:
+                os.close(fd)
+            return True
+        except FileExistsError:
+            pass
+        info = lock_info(name)
+        if info is None:
+            continue  # freed between the two calls
+        if info["holder"] == holder:
+            try:
+                os.utime(path, None)  # the heartbeat
+            except OSError:
+                pass
+            return False
+        dead = lock_stale(name, info)
+        if dead:
+            say("taking over the %s lock: %s (%s)" % (name, holder_text(name, info), dead))
+            _take_over_dead(path, info["text"])
+            continue
+        if time_now() >= deadline:
+            raise LoopError(holder_text(name, info),
+                            "one %s at a time (T-0508); its holder frees it when done" %
+                            ("plugin release" if name == "release" else "game driver"),
+                            "wait for it (`loop.py lock take %s --by %s --wait 1800`), or ask %s; a dead "
+                            "holder's lock is taken over by itself after %d min without a refresh"
+                            % (name, holder, info["holder"], LOCK_MAX[name] // 60))
+        if not told:
+            say("waiting: %s" % holder_text(name, info))
+            told = True
+        sleep(min(LOCK_POLL, max(0.05, deadline - time_now())))
+
+
+def release_lock(name, holder, force=False):
+    """Frees the lock; returns its record, or None when it was free. Someone else's lock is refused
+    unless force."""
+    info = lock_info(name)
+    if info is None:
+        return None
+    if info["holder"] != holder and not force:
+        raise LoopError(holder_text(name, info), "only its holder frees a lock",
+                        "--by %s, or --force when that holder is gone" % info["holder"])
+    _take_over_dead(lock_path(name), info["text"])
+    return info
+
+
+def lock_status():
+    lines = []
+    for name in LOCK_NAMES:
+        info = lock_info(name)
+        if info is None:
+            lines.append("%s: free" % name)
+        else:
+            dead = lock_stale(name, info)
+            lines.append("%s: held by %s since %s%s" % (name, info["holder"], info["since"],
+                                                        " - stale (%s)" % dead if dead else ""))
+    return "\n".join(lines)
 
 
 PLUGIN_PATHS = T.PLUGIN_PATHS
@@ -381,8 +688,12 @@ def action(t, rnd):
 # ---------------------------------------------------------------- commands
 
 def cmd_begin(events, tasks, max_rounds=MAX_ROUNDS, bridge=False, by="main", max_context=MAX_CONTEXT,
-              unattended=False, chain=None):
-    run = open_run(events)
+              unattended=False, chain=None, lane=1):
+    if lane not in LANES:
+        raise LoopError("lane %s" % lane, "there are %d lanes (T-0508)" % len(LANES), "--lane 1 or --lane 2")
+    if lane != 1:
+        by = lane_worker(lane)  # the lane's worker id: WIP = 1 per worker
+    run = open_run(events, lane)
     if run:
         raise LoopError("run %s is still open" % run["id"], "one loop run at a time",
                         "`loop.py next` continues it, `loop.py stop --reason \"...\"` ends it")
@@ -391,7 +702,7 @@ def cmd_begin(events, tasks, max_rounds=MAX_ROUNDS, bridge=False, by="main", max
         raise LoopError("no new run in this session", why, "the handoff, then a new session (/clear) runs `loop.py begin`")
     ch = None
     if chain or unattended:
-        ch = open_chain(events)
+        ch = open_chain(events, lane)
         if not (chain and unattended):
             raise LoopError("--unattended and --chain go together", "an unattended run is one run of a chain "
                             "(its target, its stop conditions, its report)",
@@ -404,34 +715,53 @@ def cmd_begin(events, tasks, max_rounds=MAX_ROUNDS, bridge=False, by="main", max
     new = [{"at": now(), "event": "begin", "run": rid, "max_rounds": max_rounds, "bridge": bridge, "by": by}]
     if max_context != MAX_CONTEXT:
         new[0]["max_context"] = max_context
+    if lane != 1:
+        new[0]["lane"] = lane
     if ch:
         new[0].update({"unattended": True, "chain": ch["id"], "target": ch["begin"].get("target")})
     parked = [t for t in tasks if t.get("question") and t["status"] not in T.DONE]
     lines = ["run %s begun: at most %d rounds, pool needs none%s, context limit %dk"
              % (rid, max_rounds, " + bridge" if bridge else "", max_context // 1000)]
+    if lane != 1:
+        lines += lane_lines(events, tasks, lane)
     if ch:
         lines.append("unattended, chain %s (%s): ask nothing - an open choice is parked (`tasks.py set T-n "
                      "--question ... --needs author-decision`) and the round ends; %d parked question(s) wait "
                      "for the author; unset tiers run as normal; tasks main would work at a higher effort "
                      "are skipped" % (ch["id"], target_text(ch["begin"].get("target")), len(parked)))
         lines.append("next: `python scripts/loop.py next`")
-        return new, "\n".join(lines), 0
+        return new, lane_text("\n".join(lines), lane), 0
     if parked:
         lines.append("parked questions - ask the author now (`tasks.py set T-n --answer \"...\"`):")
         lines += ["  %s %s\n    Q: %s" % (t["id"], t["title"], t["question"]) for t in parked]
     else:
         lines.append("no parked questions")
-    lines += tier_lines(tasks, max_rounds, bridge)
+    lines += tier_lines(tasks, max_rounds, bridge, lane_worker(lane), lane_skip(events, tasks, lane))
     lines.append("next: `python scripts/loop.py next`")
-    return new, "\n".join(lines), 0
+    return new, lane_text("\n".join(lines), lane), 0
 
 
-def forecast(tasks, max_rounds, bridge):
+def lane_lines(events, tasks, lane):
+    """begin's lines for a lane past the first (T-0508): its worker, the shared state, what it avoids."""
+    others = other_open(events, tasks, lane)
+    lines = ["lane %d, worker %s (WIP = 1: `tasks.py start T-n --by %s`); the task file and loop state are "
+             "the shared checkout's - from a worktree run `python %s` and `python %s`"
+             % (lane, lane_worker(lane), lane_worker(lane), os.path.join(T.ROOT, "scripts", "tasks.py"),
+                os.path.join(T.ROOT, "scripts", "loop.py"))]
+    if others:
+        lines.append("the other lane's open tasks (passed over, with every task linked to them or sharing a "
+                     "scope file): " + ", ".join("%s (lane %d)" % (i, o[0]) for i, o in sorted(others.items())))
+    lines.append("releases and the game are taken in turn: `loop.py lock take release|game --by %s --wait 1800`"
+                 " (bump.py and e2e.py take them too)" % lane_worker(lane))
+    return lines
+
+
+def forecast(tasks, max_rounds, bridge, by="main", skip=()):
     """The tasks the run would take, in order, if each round finishes its task (a forecast: a park or
     a new task changes it)."""
-    out, skip = [], set()
+    out, skip = [], set(skip)
     for _ in range(max_rounds):
-        t = T.pick_next(tasks, bridge=bridge, by="main", skip=skip)
+        t = T.pick_next(tasks, bridge=bridge, by=by, skip=skip)
         if t is None:
             break
         out.append(t)
@@ -439,10 +769,10 @@ def forecast(tasks, max_rounds, bridge):
     return out
 
 
-def tier_lines(tasks, max_rounds, bridge):
+def tier_lines(tasks, max_rounds, bridge, by="main", skip=()):
     """begin's list of the run's likely tasks with their routes: open tiers and session bumps are
     settled now, before the author steps away, never mid-run (author 2026-10-11, T-0313)."""
-    ahead = forecast(tasks, max_rounds, bridge)
+    ahead = forecast(tasks, max_rounds, bridge, by, skip)
     if not ahead:
         return []
     lines = ["the run's likely tasks and their routes:"]
@@ -460,9 +790,23 @@ def tier_lines(tasks, max_rounds, bridge):
     return lines
 
 
-def cmd_next(events, tasks):
+def cmd_next(events, tasks, lane=1):
     """Returns (new events, text, exit code); peek is the same call with the events dropped."""
-    run = open_run(events)
+    new, text, code = _next(events, tasks, lane)
+    return new, lane_text(text, lane), code
+
+
+def give_back(t, why, lane):
+    """A lane past the first holds a task that now clashes with the other lane's (T-0508)."""
+    tid = t["id"]
+    back = ("`tasks.py set %s --status todo --by %s`, then " % (tid, lane_worker(lane))
+            if t["status"] == "in-progress" else "")
+    return ("give it back - %s: %s`tasks.py note %s \"lane %d gave it back: %s\"`, then `loop.py end --summary "
+            "\"...\"` (no progress; the other lane or a later round takes it)" % (why, back, tid, lane, why))
+
+
+def _next(events, tasks, lane):
+    run = open_run(events, lane)
     if not run:
         raise LoopError("no open run", "a round belongs to a run (its limits and its report)",
                         "`python scripts/loop.py begin`")
@@ -487,10 +831,12 @@ def cmd_next(events, tasks):
                        % (rnd["round"], t["id"], park["why"]))
             rnd["park"], rnd["end"] = park, end
         else:
+            clash = (lane_conflict(t, other_open(events, tasks, lane))
+                     if lane != 1 and t["status"] in ("todo", "in-progress") else None)
             return [], "round %d: %s %s [%s]\nnext: %s" % (rnd["round"], t["id"], t["title"], t["status"],
-                                                          action(t, rnd)), 0
+                                                          give_back(t, clash, lane) if clash else action(t, rnd)), 0
     why = stop_reason(run, tasks)
-    t = None if why else pick(run, tasks)
+    t = None if why else pick(run, tasks, events)
     if not why and t is None:
         why = "nothing left in the pool (`tasks.py next`%s)" % (" --bridge" if run["begin"].get("bridge") else "")
     if why:
@@ -511,8 +857,8 @@ def cmd_next(events, tasks):
     return new, "\n".join(out), 0
 
 
-def cmd_end(events, tasks, summary, tid=None):
-    run = open_run(events)
+def cmd_end(events, tasks, summary, tid=None, lane=1):
+    run = open_run(events, lane)
     rnd = open_round(run)
     if not rnd:
         raise LoopError("no open round", "end closes the round `loop.py next` opened", "`loop.py next`")
@@ -546,8 +892,8 @@ def cmd_end(events, tasks, summary, tid=None):
         rnd["round"], t["id"], t["status"], "progress" if e["progress"] else "no progress"), 0
 
 
-def cmd_intervene(events, what):
-    run = open_run(events)
+def cmd_intervene(events, what, lane=1):
+    run = open_run(events, lane)
     if not run:
         raise LoopError("no open run", "an intervention is counted against a run", "`loop.py begin`")
     if not (what or "").strip():
@@ -558,8 +904,8 @@ def cmd_intervene(events, what):
     return [e], "intervention logged on %s%s" % (run["id"], " round %d" % rnd["round"] if rnd else ""), 0
 
 
-def cmd_stop(events, reason):
-    run = open_run(events)
+def cmd_stop(events, reason, lane=1):
+    run = open_run(events, lane)
     if not run:
         raise LoopError("no open run", "nothing to stop", "`loop.py report` shows the last one")
     rnd = open_round(run)
@@ -573,8 +919,8 @@ def cmd_stop(events, reason):
     return [e], "run %s stopped: %s" % (run["id"], reason.strip()), 0
 
 
-def report(events, rid=None):
-    rs = runs(events)
+def report(events, rid=None, lane=None):
+    rs = runs(events, None if rid else lane)
     if rid:
         rs = [r for r in rs if r["id"] == rid]
     if not rs:
@@ -694,8 +1040,8 @@ def chains(events):
     return out
 
 
-def open_chain(events):
-    cs = chains(events)
+def open_chain(events, lane=1):
+    cs = [c for c in chains(events) if lane_of(c["begin"]) == lane]
     return cs[-1] if cs and cs[-1]["stop"] is None else None
 
 
@@ -711,10 +1057,11 @@ def target_text(target):
     return "area " + target["area"]
 
 
-def pool(tasks, bridge, target):
-    """The tasks an unattended run of this chain could still take (main's own in-progress one first)."""
-    skip = unattended_skip(tasks, target)
-    out = [t for t in tasks if t["status"] == "in-progress" and t.get("owner") == "main" and t["id"] not in skip]
+def pool(tasks, bridge, target, by="main", skip=()):
+    """The tasks an unattended run of this chain could still take (its worker's own in-progress one first);
+    skip: what its lane passes over (lane_skip)."""
+    skip = unattended_skip(tasks, target) | set(skip)
+    out = [t for t in tasks if t["status"] == "in-progress" and t.get("owner") == by and t["id"] not in skip]
     skip |= {t["id"] for t in out}
     while True:
         t = T.pick_next(tasks, bridge=bridge, skip=skip)
@@ -724,7 +1071,14 @@ def pool(tasks, bridge, target):
         skip.add(t["id"])
 
 
-def progress_text(tasks, ch):
+def chain_pool(events, tasks, ch):
+    """pool() for the chain's lane: its worker, and what the lane passes over (T-0508)."""
+    b = ch["begin"]
+    lane = lane_of(b)
+    return pool(tasks, b.get("bridge", False), b.get("target"), lane_worker(lane), lane_skip(events, tasks, lane))
+
+
+def progress_text(tasks, ch, events=()):
     b = ch["begin"]
     target = b.get("target")
     if target and target.get("ids"):
@@ -733,7 +1087,7 @@ def progress_text(tasks, ch):
         left = [t["id"] for t in ts if not progressed(t)]
         return "target: %d of %d moved forward%s%s" % (len(done), len(ts), " (%s)" % ", ".join(done) if done else "",
                                                        "; left: " + ", ".join(left) if left else "")
-    n = len(pool(tasks, b.get("bridge", False), target))
+    n = len(chain_pool(events, tasks, ch))
     return "%s: %d task(s) left in the pool (%d when the chain began)" % (target_text(target), n, b.get("pool", 0))
 
 
@@ -760,12 +1114,21 @@ def chain_stop_reason(events, tasks, ch):
     return None
 
 
-def cmd_chain_begin(events, tasks, ids=None, area=None, bridge=False, by="main"):
-    ch = open_chain(events)
+def cmd_chain_begin(events, tasks, ids=None, area=None, bridge=False, by="main", lane=1):
+    new, text, code = _chain_begin(events, tasks, ids, area, bridge, by, lane)
+    return new, lane_text(text, lane), code
+
+
+def _chain_begin(events, tasks, ids, area, bridge, by, lane):
+    if lane not in LANES:
+        raise LoopError("lane %s" % lane, "there are %d lanes (T-0508)" % len(LANES), "--lane 1 or --lane 2")
+    if lane != 1:
+        by = lane_worker(lane)
+    ch = open_chain(events, lane)
     if ch:
         raise LoopError("chain %s is still open" % ch["id"], "one chain at a time",
                         "`loop.py chain next` continues it, `loop.py chain stop --reason \"...\"` ends it")
-    run = open_run(events)
+    run = open_run(events, lane)
     if run:
         raise LoopError("run %s is open" % run["id"], "a chain starts between runs",
                         "finish it (`loop.py next`) or `loop.py stop --reason \"...\"`")
@@ -780,10 +1143,16 @@ def cmd_chain_begin(events, tasks, ids=None, area=None, bridge=False, by="main")
         target = {"area": area}
     cid = "C-%04d" % (len(chains(events)) + 1)
     e = {"at": now(), "event": "chain-begin", "chain": cid, "target": target, "bridge": bridge, "by": by,
-         "pool": len(pool(tasks, bridge, target))}
+         "pool": len(pool(tasks, bridge, target, lane_worker(lane), lane_skip(events, tasks, lane)))}
+    if lane != 1:
+        e["lane"] = lane
     lines = ["chain %s begun: %s, pool needs none%s, %d task(s) in it" % (cid, target_text(target),
                                                                         " + bridge" if bridge else "", e["pool"])]
-    lines += ["  " + d[1] for d in dues(tasks)]
+    if lane != 1:
+        lines.append("lane %d, worker %s: its runs pass over lane 1's open tasks and every task linked to them "
+                     "or sharing a scope file; the due jobs stay with lane 1's chain" % (lane, lane_worker(lane)))
+    else:
+        lines += ["  " + d[1] for d in dues(tasks)]
     lines.append("next: `python scripts/loop.py chain next`")
     return [e], "\n".join(lines), 0
 
@@ -797,12 +1166,17 @@ def dispatch_stale(at, current=None):
     return (c - t).total_seconds() > DISPATCH_STALE_MIN * 60
 
 
-def cmd_chain_next(events, tasks, again=False):
-    ch = open_chain(events)
+def cmd_chain_next(events, tasks, again=False, lane=1):
+    new, text, code = _chain_next(events, tasks, again, lane)
+    return new, lane_text(text, lane), code
+
+
+def _chain_next(events, tasks, again, lane):
+    ch = open_chain(events, lane)
     if not ch:
         raise LoopError("no open chain", "chain next drives an open chain", "`loop.py chain begin`")
     cid = ch["id"]
-    run = open_run(events)
+    run = open_run(events, lane)
     if run:
         if run["begin"].get("chain") != cid:
             raise LoopError("run %s is open outside chain %s" % (run["id"], cid), "the chain runs one run at a time",
@@ -820,30 +1194,30 @@ def cmd_chain_next(events, tasks, again=False):
     why = chain_stop_reason(events, tasks, ch)
     if not why:
         done = {d["kind"] for d in ch["dispatches"]}
-        for name, line, due, brief in dues(tasks):
+        for name, line, due, brief in (dues(tasks) if lane == 1 else []):  # due jobs: lane 1's chain only
             if due and brief and name not in done:
                 e = {"at": now(), "event": "chain-dispatch", "chain": cid, "kind": name}
                 return [e], "due: %s\n%s" % (line, DRIVER.format(title="Weekly cleanup (chain %s)" % cid,
                                                                   brief=brief.format(cid=cid))), 0
         target = ch["begin"].get("target")
-        if not pool(tasks, ch["begin"].get("bridge", False), target):
+        if not chain_pool(events, tasks, ch):
             ids = (target or {}).get("ids")
             all_done = ids and all(progressed(T.find(tasks, i)) for i in ids)
             why = ("the target is done" if all_done else "nothing left it can take alone - the rest waits on the "
-                   "game, a tester or the author") + " (%s)" % progress_text(tasks, ch)
+                   "game, a tester or the author") + " (%s)" % progress_text(tasks, ch, events)
     if why:
         e = {"at": now(), "event": "chain-stop", "chain": cid, "reason": why}
         return [e], "STOP chain %s: %s\nsummary: %s" % (cid, why, chain_file(cid)), EXIT_STOP
     e = {"at": now(), "event": "chain-dispatch", "chain": cid, "kind": "run"}
-    return [e], "run %d of chain %s (%s)\n%s" % (len(rs) + 1, cid, progress_text(tasks, ch), DRIVER.format(
+    return [e], "run %d of chain %s (%s)\n%s" % (len(rs) + 1, cid, progress_text(tasks, ch, events), DRIVER.format(
         title="Loop run %d (chain %s)" % (len(rs) + 1, cid), brief=RUN_BRIEF.format(cid=cid))), 0
 
 
-def cmd_chain_stop(events, reason):
-    ch = open_chain(events)
+def cmd_chain_stop(events, reason, lane=1):
+    ch = open_chain(events, lane)
     if not ch:
         raise LoopError("no open chain", "nothing to stop", "`loop.py chain status` shows the last one")
-    run = open_run(events)
+    run = open_run(events, lane)
     if run and run["begin"].get("chain") == ch["id"]:
         raise LoopError("run %s of the chain is open" % run["id"], "a chain ends between runs",
                         "`loop.py stop --reason \"...\"` first")
@@ -853,8 +1227,10 @@ def cmd_chain_stop(events, reason):
     return [e], "chain %s stopped: %s\nsummary: %s" % (ch["id"], reason.strip(), chain_file(ch["id"])), 0
 
 
-def chain_status(events, tasks, cid=None):
+def chain_status(events, tasks, cid=None, lane=None):
     cs = chains(events)
+    if lane is not None:
+        cs = [c for c in cs if lane_of(c["begin"]) == lane]
     if cid:
         cs = [c for c in cs if c["id"] == cid]
     if not cs:
@@ -866,7 +1242,7 @@ def chain_status(events, tasks, cid=None):
         passed, parked, "" if ch["stop"] else " - open")]
     if ch["stop"]:
         lines.append("stopped %s: %s" % (ch["stop"]["at"], ch["stop"]["reason"]))
-    lines.append(progress_text(tasks, ch))
+    lines.append(progress_text(tasks, ch, events))
     lines.append("due:")
     lines += ["  " + d[1] for d in dues(tasks)]
     return "\n".join(lines)
@@ -904,12 +1280,12 @@ def chain_line(events):
         ch["id"], ch["stop"]["at"][:16], counts, ch["stop"]["reason"], chain_file(ch["id"]))
 
 
-def cmd_smoke_fail(events, tasks, tid, report_path):
+def cmd_smoke_fail(events, tasks, tid, report_path, lane=1):
     """A failed post-release smoke: the task is parked for the author and its chain stops (no rollback,
     author 2026-10-15). The task file change is made by run()."""
     t = T.find(tasks, T.normalise_id(tid))
-    run = open_run(events)
-    ch = open_chain(events)
+    run = open_run(events, lane)
+    ch = open_chain(events, lane)
     e = {"at": now(), "event": "smoke-fail", "run": run["id"] if run else None, "task": t["id"],
          "chain": (run["begin"].get("chain") if run else None) or (ch["id"] if ch else None),
          "report": report_path, "release": t.get("release"),
@@ -923,7 +1299,13 @@ def cmd_smoke_fail(events, tasks, tid, report_path):
 def main(argv=None, loop_path=None, tasks_path=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
-    sp = sub.add_parser("begin")
+
+    def lane(sp, default=1):
+        sp.add_argument("--lane", type=int, choices=LANES, default=default,
+                        help="the loop lane (T-0508): 1 = main's, as before; 2 = the second worker")
+        return sp
+
+    sp = lane(sub.add_parser("begin"))
     sp.add_argument("--bridge", action="store_true")
     sp.add_argument("--max-rounds", type=int, default=MAX_ROUNDS)
     sp.add_argument("--max-context", type=int, default=MAX_CONTEXT,
@@ -931,110 +1313,153 @@ def main(argv=None, loop_path=None, tasks_path=None):
     sp.add_argument("--by", default="main")
     sp.add_argument("--unattended", action="store_true", help="a chain's run: nothing asked (T-0016)")
     sp.add_argument("--chain", help="the open chain this run belongs to (with --unattended)")
-    sub.add_parser("next")
-    sub.add_parser("peek")
-    sp = sub.add_parser("end")
+    lane(sub.add_parser("next"))
+    lane(sub.add_parser("peek"))
+    sp = lane(sub.add_parser("end"))
     sp.add_argument("id", nargs="?")
     sp.add_argument("--summary", required=True)
-    sp = sub.add_parser("intervene")
+    sp = lane(sub.add_parser("intervene"))
     sp.add_argument("what")
-    sp = sub.add_parser("stop")
+    sp = lane(sub.add_parser("stop"))
     sp.add_argument("--reason", required=True)
-    sp = sub.add_parser("report")
+    sp = lane(sub.add_parser("report"), None)
     sp.add_argument("run", nargs="?")
-    sp = sub.add_parser("smoke-fail")
+    sp = lane(sub.add_parser("smoke-fail"))
     sp.add_argument("id")
     sp.add_argument("--report", required=True, help="the e2e report's path")
     sp = sub.add_parser("chain")
     csub = sp.add_subparsers(dest="chain_cmd", required=True)
-    cp = csub.add_parser("begin")
+    cp = lane(csub.add_parser("begin"))
     cp.add_argument("--target", help="task ids, comma-separated")
     cp.add_argument("--area")
     cp.add_argument("--bridge", action="store_true")
     cp.add_argument("--by", default="main")
-    cp = csub.add_parser("next")
+    cp = lane(csub.add_parser("next"))
     cp.add_argument("--again", action="store_true", help="start a run session again (the last one never began)")
-    cp = csub.add_parser("status")
+    cp = lane(csub.add_parser("status"), None)
     cp.add_argument("chain", nargs="?")
-    cp = csub.add_parser("stop")
+    cp = lane(csub.add_parser("stop"))
     cp.add_argument("--reason", required=True)
+    sp = sub.add_parser("lock", help="the shared release / game locks (T-0508)")
+    ksub = sp.add_subparsers(dest="lock_cmd", required=True)
+    kp = ksub.add_parser("take")
+    kp.add_argument("name", choices=LOCK_NAMES)
+    kp.add_argument("--by", required=True, help="the holder: a lane's worker (main, lane-2) or an agent")
+    kp.add_argument("--wait", type=float, default=0.0, help="seconds to wait for its holder")
+    kp = ksub.add_parser("release")
+    kp.add_argument("name", choices=LOCK_NAMES)
+    kp.add_argument("--by", required=True)
+    kp.add_argument("--force", action="store_true", help="free a gone holder's lock")
+    ksub.add_parser("status")
     a = p.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
-    loop_path = loop_path or LOOP
     try:
-        if a.cmd in ("report", "peek"):
-            return run(a, loop_path, tasks_path)
-        return run(a, loop_path, tasks_path)  # git calls run unlocked; only a park takes the lock
+        if a.cmd == "lock":
+            return lock_cmd(a)
+        lane_no = getattr(a, "lane", None) or 1
+        if lane_no != 1 and loop_path is None:
+            shared = shared_root()
+            if shared and not same_path(shared, T.ROOT):
+                raise LoopError("lane %d run from %s" % (lane_no, T.ROOT),
+                                "every lane reads and writes the shared checkout's task file and loop state",
+                                "python \"%s\" ... --lane %d" % (os.path.join(shared, "scripts", "loop.py"), lane_no))
+        return run(a, loop_path or LOOP, tasks_path)  # git calls run unlocked; only a park takes the lock
     except T.TaskError as e:
-        print(e, file=sys.stderr)
+        print(lane_text(str(e), getattr(a, "lane", None) or 1), file=sys.stderr)
         return 1
 
 
+def lock_cmd(a):
+    if a.lock_cmd == "status":
+        print(lock_status())
+        return 0
+    if a.lock_cmd == "take":
+        took = take_lock(a.name, a.by, wait=a.wait)
+        print("the %s lock is %s by %s - free it with `loop.py lock release %s --by %s`"
+              % (a.name, "taken" if took else "still held", a.by, a.name, a.by))
+        return 0
+    info = release_lock(a.name, a.by, a.force)
+    print("the %s lock is free%s" % (a.name, "" if info else " (it was not held)"))
+    return 0
+
+
 def run(a, loop_path, tasks_path):
+    lane = getattr(a, "lane", None) or 1
     try:
         events = load(loop_path)
         tasks = T.load(tasks_path or T.TASKS)
         if a.cmd == "report":
-            print(report(events, a.run))
+            print(lane_text(report(events, a.run, a.lane), lane))
             return 0
         if a.cmd == "chain" and a.chain_cmd == "status":
-            print(chain_status(events, tasks, a.chain))
+            print(lane_text(chain_status(events, tasks, a.chain, a.lane), lane))
             return 0
-        if a.cmd == "begin":
-            if a.max_rounds < 1:
-                raise LoopError("--max-rounds %d" % a.max_rounds, "a run takes at least one round",
-                                "--max-rounds %d (the default)" % MAX_ROUNDS)
-            new, text, code = cmd_begin(events, tasks, a.max_rounds, a.bridge, a.by, a.max_context,
-                                        a.unattended, a.chain)
-        elif a.cmd in ("next", "peek"):
-            new, text, code = cmd_next(events, tasks)
-            if a.cmd == "peek":
-                new = []
-        elif a.cmd == "end":
-            new, text, code = cmd_end(events, tasks, a.summary, a.id)
-        elif a.cmd == "intervene":
-            new, text, code = cmd_intervene(events, a.what)
-        elif a.cmd == "smoke-fail":
-            new, text, code = cmd_smoke_fail(events, tasks, a.id, a.report)
-        elif a.cmd == "chain":
-            if a.chain_cmd == "begin":
-                new, text, code = cmd_chain_begin(events, tasks, a.target, a.area, a.bridge, a.by)
-            elif a.chain_cmd == "next":
-                new, text, code = cmd_chain_next(events, tasks, a.again)
-            else:
-                new, text, code = cmd_chain_stop(events, a.reason)
-        else:
-            new, text, code = cmd_stop(events, a.reason)
-        if new and any(e["event"] == "park" for e in new):
-            park = [e for e in new if e["event"] == "park"][0]
-            with T.locked(tasks_path or T.TASKS):  # load -> save of the task file is one step
-                tasks = T.load(tasks_path or T.TASKS)  # fresh: another writer may have saved meanwhile
-                t = T.find(tasks, park["task"])
-                t["question"] = park["question"]
-                t["needs"] = "author-decision"
-                T.transition(tasks, t, "blocked", by="loop")
-                t["updated"] = T.today()
-                T.save(tasks, tasks_path or T.TASKS, None if tasks_path else T.VIEW)
-        if new and any(e["event"] == "smoke-fail" for e in new):
-            fail = [e for e in new if e["event"] == "smoke-fail"][0]
-            with T.locked(tasks_path or T.TASKS):
-                tasks = T.load(tasks_path or T.TASKS)
-                t = T.find(tasks, fail["task"])
-                t["question"] = fail["question"]  # status stays (released): no rollback, the author decides
-                t["needs"] = "author-decision"
-                t["updated"] = T.today()
-                T.save(tasks, tasks_path or T.TASKS, None if tasks_path else T.VIEW)
-        append(new, loop_path)
-        stopped = [e for e in new if e["event"] == "chain-stop"]
-        if stopped:
-            write_chain_file(events + new, tasks, stopped[0]["chain"])
-        print(text)
-        return code
+        # A command that picks (a run id, a round's task, a chain id) holds the loop state's lock from its
+        # load to its append, so two lanes never take the same task or id (T-0508).
+        picks = a.cmd in ("begin", "next") or (a.cmd == "chain" and a.chain_cmd in ("begin", "next"))
+        if not picks:
+            return command(a, lane, events, tasks, loop_path, tasks_path)
+        with T.locked(loop_path):
+            events = load(loop_path)  # fresh: the other lane may have appended meanwhile
+            return command(a, lane, events, tasks, loop_path, tasks_path, locked=True)
     except T.TaskError as e:
-        print(e, file=sys.stderr)
+        print(lane_text(str(e), lane), file=sys.stderr)
         return 1
+
+
+def command(a, lane, events, tasks, loop_path, tasks_path, locked=False):
+    if a.cmd == "begin":
+        if a.max_rounds < 1:
+            raise LoopError("--max-rounds %d" % a.max_rounds, "a run takes at least one round",
+                            "--max-rounds %d (the default)" % MAX_ROUNDS)
+        new, text, code = cmd_begin(events, tasks, a.max_rounds, a.bridge, a.by, a.max_context,
+                                    a.unattended, a.chain, lane)
+    elif a.cmd in ("next", "peek"):
+        new, text, code = cmd_next(events, tasks, lane)
+        if a.cmd == "peek":
+            new = []
+    elif a.cmd == "end":
+        new, text, code = cmd_end(events, tasks, a.summary, a.id, lane)
+    elif a.cmd == "intervene":
+        new, text, code = cmd_intervene(events, a.what, lane)
+    elif a.cmd == "smoke-fail":
+        new, text, code = cmd_smoke_fail(events, tasks, a.id, a.report, lane)
+    elif a.cmd == "chain":
+        if a.chain_cmd == "begin":
+            new, text, code = cmd_chain_begin(events, tasks, a.target, a.area, a.bridge, a.by, lane)
+        elif a.chain_cmd == "next":
+            new, text, code = cmd_chain_next(events, tasks, a.again, lane)
+        else:
+            new, text, code = cmd_chain_stop(events, a.reason, lane)
+    else:
+        new, text, code = cmd_stop(events, a.reason, lane)
+    if new and any(e["event"] == "park" for e in new):
+        park = [e for e in new if e["event"] == "park"][0]
+        with T.locked(tasks_path or T.TASKS):  # load -> save of the task file is one step
+            tasks = T.load(tasks_path or T.TASKS)  # fresh: another writer may have saved meanwhile
+            t = T.find(tasks, park["task"])
+            t["question"] = park["question"]
+            t["needs"] = "author-decision"
+            T.transition(tasks, t, "blocked", by="loop")
+            t["updated"] = T.today()
+            T.save(tasks, tasks_path or T.TASKS, None if tasks_path else T.VIEW)
+    if new and any(e["event"] == "smoke-fail" for e in new):
+        fail = [e for e in new if e["event"] == "smoke-fail"][0]
+        with T.locked(tasks_path or T.TASKS):
+            tasks = T.load(tasks_path or T.TASKS)
+            t = T.find(tasks, fail["task"])
+            t["question"] = fail["question"]  # status stays (released): no rollback, the author decides
+            t["needs"] = "author-decision"
+            t["updated"] = T.today()
+            T.save(tasks, tasks_path or T.TASKS, None if tasks_path else T.VIEW)
+    append(new, loop_path, lock=not locked)
+    stopped = [e for e in new if e["event"] == "chain-stop"]
+    if stopped:
+        write_chain_file(events + new, tasks, stopped[0]["chain"])
+    print(lane_text(text, lane))
+    return code
 
 
 if __name__ == "__main__":

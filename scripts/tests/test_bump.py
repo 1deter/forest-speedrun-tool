@@ -36,7 +36,8 @@ class Bump(unittest.TestCase):
         for name, text in FILES.items():
             with open(os.path.join(self.dir, name), "w", encoding="utf-8", newline="") as f:
                 f.write(text)
-        self.saved = (B.ROOT, T.TASKS, T.VIEW, T.release_plan, sys.argv)
+        self.saved = (B.ROOT, T.TASKS, T.VIEW, T.release_plan, sys.argv, os.environ.get("FOREST_LOCK_DIR"))
+        os.environ["FOREST_LOCK_DIR"] = os.path.join(self.dir, "locks")  # never the repo's own release lock
         B.ROOT = self.dir
         T.TASKS = os.path.join(self.dir, "tasks.jsonl")
         T.VIEW = os.path.join(self.dir, "tasks.md")
@@ -45,7 +46,11 @@ class Bump(unittest.TestCase):
         sys.argv = ["bump.py", "0.24.2", "New thing."]
 
     def tearDown(self):
-        B.ROOT, T.TASKS, T.VIEW, T.release_plan, sys.argv = self.saved
+        B.ROOT, T.TASKS, T.VIEW, T.release_plan, sys.argv, lock_dir = self.saved
+        if lock_dir is None:
+            os.environ.pop("FOREST_LOCK_DIR", None)
+        else:
+            os.environ["FOREST_LOCK_DIR"] = lock_dir
         shutil.rmtree(self.dir)
 
     def write_tasks(self, ts):
@@ -87,6 +92,30 @@ class Bump(unittest.TestCase):
         self.assertEqual({n: self.read(n) for n in FILES}, before)
         self.assertEqual(self.read("tasks.jsonl"), tasks_before)
         self.assertFalse(os.path.exists(T.VIEW))
+
+    def test_takes_the_release_lock_and_keeps_it(self):
+        """T-0508: one release at a time - the lock outlives bump.py; the release skill frees it."""
+        import loop as L
+        self.write_tasks([task("T-0001", reviews=[{"verdict": "accept", "commits": ["aaa"]}])])
+        sys.argv = ["bump.py", "--by", "lane-2", "0.24.2", "New thing."]
+        B.main()
+        self.assertEqual(L.lock_info("release")["holder"], "lane-2")
+        self.assertIn(b"## v0.24.2", self.read("CHANGELOG.md"))
+
+    def test_refuses_while_another_holds_the_release_lock_and_touches_nothing(self):
+        import loop as L
+        self.write_tasks([task("T-0001", reviews=[{"verdict": "accept", "commits": ["aaa"]}])])
+        L.take_lock("release", "main")
+        before = {n: self.read(n) for n in FILES}
+        sys.argv = ["bump.py", "--by", "lane-2", "0.24.2", "New thing."]
+        with self.assertRaises(SystemExit) as e:
+            B.main()
+        self.assertIn("held by main since", str(e.exception.code))
+        self.assertEqual({n: self.read(n) for n in FILES}, before)
+        self.assertEqual(T.load(T.TASKS)[0]["status"], "built")
+        sys.argv = ["bump.py", "0.24.2", "New thing."]  # no --by: main, the holder - goes ahead
+        B.main()
+        self.assertEqual(T.load(T.TASKS)[0]["status"], "released")
 
 
 if __name__ == "__main__":

@@ -7,6 +7,12 @@
     python scripts/e2e.py --smoke --update --release v0.24.N   # from the release skill
     python scripts/e2e.py --list           # what there is
     python scripts/e2e.py --evidence       # record each passed journey's tasks (tasks.py evidence --by e2e)
+    python scripts/e2e.py --by lane-2 --wait 1800   # the game lock's holder; wait for another driver
+
+One game driver at a time (T-0508): the suite takes the shared game lock (`loop.py lock`, in the git
+common dir) for its run and frees it at the end; a lock its --by already holds (`loop.py lock take game
+--by lane-2`) is used, not freed. Held by someone else: it waits --wait seconds, then exits 2 naming
+the holder.
 
 Each journey is a file in tests/e2e/ (NAME, SMOKE, TASKS, run(t)). The game is
 driven through the forest MCP server's own code: `forest-bridge-mcp --call
@@ -658,6 +664,8 @@ def main(argv=None):
     ap.add_argument("--release", help="add the result as a note on the tasks released in this version")
     ap.add_argument("--evidence", action="store_true", help="record passed journeys' TASKS (--by e2e)")
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--by", default="e2e", help="the game lock's holder (T-0508): the lane's worker, e.g. main")
+    ap.add_argument("--wait", type=float, default=0.0, help="seconds to wait while another driver holds the game")
     a = ap.parse_args(argv)
 
     journeys = load_journeys()
@@ -673,7 +681,27 @@ def main(argv=None):
     if not journeys:
         print("e2e: no journey matches")
         return 2
+    L = shared_locks()
+    try:
+        took = L.take_lock("game", a.by, wait=a.wait, pid=os.getpid(), say=lambda m: print("e2e: " + m, flush=True))
+    except L.LoopError as e:
+        print("e2e: cannot start - %s" % str(e).replace("\n", " / "))
+        return 2
+    try:
+        return suite(a, journeys)
+    finally:
+        if took:
+            L.release_lock("game", a.by)
 
+
+def shared_locks():
+    """scripts/loop.py's shared locks (T-0508)."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import loop
+    return loop
+
+
+def suite(a, journeys):
     game, log = Game(), Log()
     started = datetime.datetime.now()
     results, hygiene, attempts = [], None, []

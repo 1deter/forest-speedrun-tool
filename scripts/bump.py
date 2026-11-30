@@ -3,6 +3,12 @@ the CHANGELOG.md section, keeping each file's BOM and line endings.
 
     python scripts/bump.py 0.24.248 "First bullet." "Second bullet."
     python scripts/bump.py 0.24.248 -f notes.md      # bullets from a file ("- ..." lines)
+    python scripts/bump.py --by lane-2 0.24.248 "..."  # the release lock's holder (default main)
+
+One plugin release at a time (T-0508): before it edits anything it takes the shared release lock
+(`loop.py lock`, in the git common dir) for --by and keeps it - the release skill frees it after the
+post-release smoke (`loop.py lock release release --by <who>`). Held by someone else: it refuses,
+naming the holder and since when.
 
 It also marks the release's tasks: built plugin tasks whose commits are all in
 HEAD become `released` in tasks/tasks.jsonl (docs/harness.md 6c) - and it refuses,
@@ -33,14 +39,36 @@ def rw(path, fn):
     open(path, "wb").write((b"\xef\xbb\xbf" if bom else b"") + out.encode("utf-8"))
 
 
+def holder(argv):
+    """(--by's value or "main", argv without it)."""
+    if "--by" in argv:
+        i = argv.index("--by")
+        if i + 1 >= len(argv):
+            sys.exit("--by needs a name (the lane's worker: main, lane-2)")
+        return argv[i + 1], argv[:i] + argv[i + 2:]
+    return "main", list(argv)
+
+
+def take_release_lock(by):
+    import loop as L
+    try:
+        took = L.take_lock("release", by)
+    except L.LoopError as e:
+        sys.exit(str(e))
+    if took:
+        print("the release lock is taken by %s - free it after the post-release smoke: "
+              "`python scripts/loop.py lock release release --by %s`" % (by, by))
+
+
 def main():
-    if len(sys.argv) < 3 or not re.fullmatch(r"\d+\.\d+\.\d+", sys.argv[1]):
+    by, argv = holder(sys.argv)
+    if len(argv) < 3 or not re.fullmatch(r"\d+\.\d+\.\d+", argv[1]):
         sys.exit(__doc__)
-    new = sys.argv[1]
-    if sys.argv[2] == "-f":
-        bullets = open(sys.argv[3], encoding="utf-8").read().strip()
+    new = argv[1]
+    if argv[2] == "-f":
+        bullets = open(argv[3], encoding="utf-8").read().strip()
     else:
-        bullets = "\n".join("- " + b.strip().lstrip("- ") for b in sys.argv[2:])
+        bullets = "\n".join("- " + b.strip().lstrip("- ") for b in argv[2:])
     if not bullets:
         sys.exit("no changelog bullets")
 
@@ -82,6 +110,7 @@ def main():
         T.release_plan(T.load(T.TASKS), new, in_head, tag_of, files_of)
     except T.TaskError as e:
         sys.exit(str(e))
+    take_release_lock(by)  # one release at a time; before any file is edited
 
     with T.locked(T.TASKS):  # load -> save of the task file is one step
         all_tasks = T.load(T.TASKS)
