@@ -5,6 +5,10 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.409 - 2026-11-30
+
+- Behind the scenes: the load memory fixes and the performance patches now run from one always-on part of the overlay. Nothing changes in what you see or in your settings.
+
 ## v0.24.408 - 2026-11-30
 
 - Practice timer fixed: since v0.24.407 it stayed at 0 after every restart (to the start or from a checkpoint), and splits showed 0 too. It now counts from your first move again.
