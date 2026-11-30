@@ -75,27 +75,6 @@ namespace ForestOverlay.Modules
 
         public bool IsOpen { get { return _phase == Phase.Open; } }
 
-        /// The steps panel deter sends (T-0499; Data/LiveSteps, set by the
-        /// bridge's `steps` / `step` / `stepsoff`).
-        public readonly LiveSteps Steps = new LiveSteps();
-
-        private int _stepsDrawn = -1;       // the Steps.Version the cached text is for
-        private float _stepsW = -1f;        // ... and the width
-        private GUIContent[] _stepText = new GUIContent[LiveSteps.MaxSteps];
-        private float[] _stepH = new float[LiveSteps.MaxSteps];
-        private GUIContent[] _buttonText = new GUIContent[LiveSteps.MaxButtons];
-        private GUIStyle _stepStyle;
-        private string _replyText = "";
-        private static readonly GUIContent TextSend = new GUIContent("Send");
-
-        /// Called by the bridge after a new list arrived.
-        public void StepsChanged()
-        {
-            _stepsDrawn = -1;
-            _replyText = "";
-            Ctx.Log.LogInfo("Live: deter sent a steps panel, " + Steps.Count + " step(s).");
-        }
-
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
@@ -111,39 +90,6 @@ namespace ForestOverlay.Modules
         public override void RegisterHotkeys(HotkeyMap map)
         {
             map.Add("live.stop", KeyCode.None, "Stop the live session with deter", StopKey);
-            map.Add("live.done", KeyCode.None, "Answer the current live step with its first button (Done)", DoneKey);
-            map.Add("live.reply", KeyCode.None, "Type a reply to deter (frees the mouse, holds you still; Enter sends, Esc cancels)", ReplyKey);
-        }
-
-        // The steps panel is not clickable while the game holds the cursor
-        // (the banner's precedent), so it has two unbound keys: Done, and a
-        // reply mode that holds the player and frees the mouse - which also
-        // blocks the game's keys, so typing never walks or acts (T-0499).
-        private bool _replyMode, _focusReply;
-        private const string ReplyControl = "LiveReply";
-
-        public override bool HoldsPlayer { get { return _replyMode && _phase == Phase.Open && Steps.Active; } }
-        public override bool WantsMouse { get { return HoldsPlayer; } }
-
-        private void DoneKey()
-        {
-            if (_phase != Phase.Open || !Steps.Active) { Ctx.Notice.Show("No live steps panel is open.", 3f); return; }
-            Answer(Steps[Steps.Current].Buttons[0]);
-        }
-
-        private void ReplyKey()
-        {
-            if (_phase != Phase.Open || !Steps.Active) { Ctx.Notice.Show("No live steps panel is open.", 3f); return; }
-            if (_replyMode) { LeaveReply(); return; }
-            _replyMode = true;
-            _focusReply = true;
-        }
-
-        private void LeaveReply()
-        {
-            _replyMode = false;
-            _focusReply = false;
-            GUIUtility.keyboardControl = 0;
         }
 
         private void StopKey()
@@ -216,7 +162,6 @@ namespace ForestOverlay.Modules
             _retries = 0;
             _unsent = _sending = null;
             _inFlight = _outFlight = _fileFlight = false;
-            Steps.Clear();
             Ctx.Practice.Mark("live session");
             _bridge.RemoteActive = true;
             Ctx.Log.LogInfo("Live: session open, code " + _code + ", ends after " + (_idleSeconds / 60) + " min with no command.");
@@ -240,8 +185,6 @@ namespace ForestOverlay.Modules
             if (_bridge != null) _bridge.RemoteActive = false;
             _code = _secret = null;
             _unsent = _sending = null;
-            Steps.Clear();
-            _replyMode = _focusReply = false;
             if (was == Phase.Open && tellSite && secret != null)
                 Ctx.Runner.StartCoroutine(WebRequest.Send("POST", LiveLink.CloseUrl(BaseUrl), null, null, secret, RequestTimeout, _onClose));
             Ctx.Log.LogInfo("Live: session ended (" + why + "), " + _commands + " command(s) run.");
@@ -279,7 +222,6 @@ namespace ForestOverlay.Modules
         {
             if (_phase != Phase.Open) return;
             float now = Time.unscaledTime;
-            if (_replyMode && !Steps.Active) _replyMode = false;
 
             if (Ctx.Run.Active) { Stop("run mode started"); return; }
             if (LiveLink.IdleOver(now, _lastCommand, _idleSeconds) && !_bridge.RemoteBusy)
@@ -480,114 +422,8 @@ namespace ForestOverlay.Modules
         {
             if (_phase != Phase.Open) return;
             Matrix4x4 outer = Host.Hud.Settings.BeginScaled();
-            try { DrawBanner(); if (Steps.Active) DrawSteps(); }
+            try { DrawBanner(); }
             finally { GUI.matrix = outer; }
-        }
-
-        private const float StepsW = 400f, StepsPad = 8f;
-        private static readonly Color StepNow = new Color(1f, 0.9f, 0.4f);
-        private static readonly Color StepDone = new Color(0.6f, 0.9f, 0.6f);
-        private static readonly Color StepLater = new Color(0.8f, 0.8f, 0.8f);
-
-        // The steps panel, pinned under the banner: a numbered list, the
-        // current step highlighted, its answer buttons and a reply field.
-        // The text is rebuilt when the list, the current step or the width
-        // changes, never per frame.
-        private void DrawSteps()
-        {
-            if (_stepStyle == null)
-            {
-                _stepStyle = UiKit.Style(GUI.skin.label);
-                _stepStyle.alignment = TextAnchor.UpperLeft;
-                _stepStyle.wordWrap = true;
-            }
-            UiScale ui = Host.Hud.Settings.Scale();
-            float w = Mathf.Min(StepsW, ui.VW - 16f);
-            float inner = w - StepsPad * 2f;
-            if (_stepsDrawn != Steps.Version || _stepsW != w)
-            {
-                _stepsDrawn = Steps.Version;
-                _stepsW = w;
-                for (int i = 0; i < Steps.Count; i++)
-                {
-                    LiveSteps.Step st = Steps[i];
-                    string t = (i + 1) + ". " + st.Text + (st.Answer != null ? "  (" + st.Answer + ")" : "");
-                    if (_stepText[i] == null) _stepText[i] = new GUIContent(t); else _stepText[i].text = t;
-                    _stepH[i] = CrispText.CalcHeight(_stepStyle, _stepText[i], inner) + 2f;
-                }
-                LiveSteps.Step cur = Steps[Steps.Current];
-                for (int b = 0; b < LiveSteps.MaxButtons; b++)
-                {
-                    string label = b < cur.Buttons.Length ? cur.Buttons[b] : null;
-                    if (label == null) { _buttonText[b] = null; continue; }
-                    if (_buttonText[b] == null) _buttonText[b] = new GUIContent(label); else _buttonText[b].text = label;
-                }
-            }
-
-            float listH = 0f;
-            for (int i = 0; i < Steps.Count; i++) listH += _stepH[i];
-            const float rowH = 26f;
-            float h = StepsPad + listH + 4f + rowH + rowH + StepsPad;
-            Rect box = new Rect(Mathf.Max(0f, (ui.VW - w) * 0.5f), 38f, w, h);
-            WinPx.Box(box, GUIContent.none, UiKit.WidgetCard);
-            WinPx.Box(box, GUIContent.none, UiKit.Outline);
-
-            float y = box.y + StepsPad;
-            for (int i = 0; i < Steps.Count; i++)
-            {
-                LiveSteps.Step st = Steps[i];
-                _stepStyle.normal.textColor = i == Steps.Current ? StepNow : (st.Answer != null ? StepDone : StepLater);
-                CrispText.Label(new Rect(box.x + StepsPad, y, inner, _stepH[i]), _stepText[i], _stepStyle);
-                y += _stepH[i];
-            }
-            y += 4f;
-
-            // The current step's answers.
-            float bx = box.x + StepsPad;
-            for (int b = 0; b < LiveSteps.MaxButtons; b++)
-            {
-                if (_buttonText[b] == null) continue;
-                float bw = Mathf.Max(60f, CrispText.CalcSize(_stepStyle, _buttonText[b]).x + 16f);
-                if (WinPx.Button(new Rect(bx, y, bw, rowH - 2f), _buttonText[b])) Answer(Steps[Steps.Current].Buttons[b]);
-                bx += bw + 6f;
-            }
-            y += rowH;
-
-            // An optional typed reply: the live.reply key frees the mouse and
-            // holds the player; Enter sends, Esc cancels. Clicks work whenever
-            // the game frees the cursor, like the banner's Stop.
-            float sendW = 56f;
-            Event e = Event.current;
-            if (_replyMode && e.type == EventType.KeyDown)
-            {
-                if (e.keyCode == KeyCode.Escape) { LeaveReply(); e.Use(); }
-                else if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) { SendReply(); e.Use(); }
-            }
-            GUI.SetNextControlName(ReplyControl);
-            _replyText = WinPx.TextField(new Rect(box.x + StepsPad, y, inner - sendW - 6f, rowH - 2f), _replyText, LiveSteps.MaxReply);
-            if (_focusReply && e.type == EventType.Repaint) { _focusReply = false; GUI.FocusControl(ReplyControl); }
-            if (WinPx.Button(new Rect(box.xMax - StepsPad - sendW, y, sendW, rowH - 2f), TextSend)) SendReply();
-        }
-
-        private void Answer(string button)
-        {
-            int n = Steps.Current + 1;
-            string line = Steps.Answer(button);
-            if (line == null || _bridge == null) return;
-            _bridge.RemoteSay(line);
-            _lastCommand = Time.unscaledTime;
-            Ctx.Log.LogInfo("Live: runner answered step " + n + " with " + button + ".");
-        }
-
-        private void SendReply()
-        {
-            string line = Steps.Reply(_replyText);
-            if (line == null || _bridge == null) return;
-            _bridge.RemoteSay(line);
-            _replyText = "";
-            LeaveReply();
-            _lastCommand = Time.unscaledTime;
-            Ctx.Log.LogInfo("Live: runner sent a typed reply (" + line.Length + " chars).");
         }
 
         private void DrawBanner()

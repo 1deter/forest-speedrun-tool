@@ -159,7 +159,6 @@ namespace ForestOverlay.BridgeMcp
         private readonly TimeSpan _poll, _backoff;
         private long _offset;
         private string _banner;
-        private readonly StringBuilder _replies = new StringBuilder();   // runner answers read between calls
 
         /// The site said X-Live-State: closed (the runner ended it, or it expired).
         public bool Closed { get; private set; }
@@ -215,10 +214,8 @@ namespace ForestOverlay.BridgeMcp
 
             // Output nobody waited for (an earlier batch that timed out,
             // `anim watch`) is not this batch's reply.
-            // The runner's steps-panel answers are kept for this call's reply.
-            var (staleBytes, stale) = await ReadOut(ct);
+            var (_, stale) = await ReadOut(ct);
             if (stale != null) { reply.Problem = stale; return reply; }
-            _replies.Append(BridgeText.ReplyLines(Encoding.UTF8.GetString(staleBytes)));
             if (Closed)
             {
                 reply.Problem = ClosedText();
@@ -318,8 +315,6 @@ namespace ForestOverlay.BridgeMcp
             if (Trimmed) text = "(the site dropped older output - the start of this reply may be missing)\n" + text;
             Remember(text);
             reply.Raw = text;
-            reply.Replies = _replies.ToString();
-            _replies.Clear();
             reply.Transcript = BridgeText.Parse(text, marker);
             return reply;
         }

@@ -27,16 +27,12 @@ namespace ForestOverlay.BridgeMcp
         /// Why the call fell short; null when Complete.
         public string Problem;
         public string Raw = "";
-        /// The runner's steps-panel answers that arrived between calls (live
-        /// sessions): not part of this batch's transcript, shown before it.
-        public string Replies = "";
         public BridgeText.Transcript Transcript = new BridgeText.Transcript();
 
         /// The transcript as the model should read it.
         public string Text(bool withHeaders)
         {
             StringBuilder sb = new StringBuilder();
-            if (Replies.Length > 0) sb.Append("Runner replies since the last call:\n").Append(Replies);
             foreach (object item in Transcript.Items)
             {
                 BridgeText.Block b = item as BridgeText.Block;
