@@ -13,11 +13,13 @@ LONG = ("A long message to see how this line wraps: the quick brown fox jumps ov
 def run(t):
     g = t.game
     n = int(g.get(e2e.PLUGIN, e2e.HOST + ".Count"))
+    ids = [b.lines[0] and e2e.parse_value(b.lines[0]) for b in
+           g.run(*["get %s %s._modules[%d].Id" % (e2e.PLUGIN, e2e.HOST, i) for i in range(n)])]
     tabs = []
-    for i in range(n):
-        base = "%s._modules[%d]" % (e2e.HOST, i)
+    for mid in ids:
+        base = g.mod(mid)
         if g.get(e2e.PLUGIN, base + ".HasTab") == "True":
-            tabs.append((g.get(e2e.PLUGIN, base + ".Id"), base))
+            tabs.append((mid, base))
     t.check(len(tabs) >= 5, "%d tabs found" % len(tabs), ", ".join(i for i, _ in tabs))
 
     checker = g.mod("update") + "._checker.Message"

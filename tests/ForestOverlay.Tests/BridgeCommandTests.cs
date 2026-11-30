@@ -55,11 +55,29 @@ namespace ForestOverlay.Tests
             Assert.Equal("name", steps[2].Name);
         }
 
+        [Fact]
+        public void UnknownIdListsTheValidOnes()
+        {
+            Assert.Equal("no item with Id 'nope'; ids: mainwindow, update, upload",
+                BridgeCommand.NoItemWithId("nope", new[] { "mainwindow", "update", "upload" }));
+        }
+
+        [Fact]
+        public void PathWithAnIdKey()
+        {
+            List<BridgeCommand.Step> steps = new List<BridgeCommand.Step>();
+            string err;
+            Assert.True(BridgeCommand.TryParsePath("OverlayPlugin._host._modules[upload]._url.Value", steps, out err));
+            Assert.Equal("upload", steps[2].Key);
+            Assert.True(steps[2].Indexed);
+            Assert.False(steps[1].Indexed);
+        }
+
         [Theory]
         [InlineData("")]
         [InlineData("a..b")]
         [InlineData("a[1")]
-        [InlineData("a[x]")]
+        [InlineData("a[x y]")]
         [InlineData("a[-1]")]
         [InlineData("[0]")]
         public void BadPathsAreRefused(string path)

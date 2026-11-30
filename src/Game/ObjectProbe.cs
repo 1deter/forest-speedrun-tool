@@ -675,7 +675,7 @@ namespace ForestOverlay.Game
             List<BridgeCommand.Step> steps = new List<BridgeCommand.Step>();
             string err;
             if (!BridgeCommand.TryParsePath(path, steps, out err)) return err;
-            if (steps[steps.Count - 1].Index >= 0) return "set cannot write a list element (" + path + ")";
+            if (steps[steps.Count - 1].Indexed) return "set cannot write a list element (" + path + ")";
 
             // Keep every owner on the way, so a struct changed on the way
             // down (a Vector3 inside a field) is written back up.
@@ -700,9 +700,9 @@ namespace ForestOverlay.Game
                 object next;
                 err = Read(m, cur, out next);
                 if (err != null) return err;
-                if (steps[i].Index >= 0)
+                if (steps[i].Indexed)
                 {
-                    err = Index(next, steps[i].Index, out next);
+                    err = Index(next, steps[i], out next);
                     if (err != null) return err;
                     if (next != null && next.GetType().IsValueType) return "set cannot write through a list of structs";
                 }
@@ -852,7 +852,8 @@ namespace ForestOverlay.Game
             {
                 if (i > 0) sb.Append('.');
                 sb.Append(steps[i].Name);
-                if (steps[i].Index >= 0) sb.Append('[').Append(steps[i].Index).Append(']');
+                if (steps[i].Key != null) sb.Append('[').Append(steps[i].Key).Append(']');
+                else if (steps[i].Index >= 0) sb.Append('[').Append(steps[i].Index).Append(']');
             }
             return sb.ToString();
         }
@@ -881,9 +882,9 @@ namespace ForestOverlay.Game
                 if (!MemberAllowed(m)) return Refused(m.DeclaringType.FullName + "." + m.Name);
                 err = Read(m, cur, out cur);
                 if (err != null) return err;
-                if (steps[i].Index >= 0)
+                if (steps[i].Indexed)
                 {
-                    err = Index(cur, steps[i].Index, out cur);
+                    err = Index(cur, steps[i], out cur);
                     if (err != null) return JoinSteps(steps, i + 1) + ": " + err;
                 }
             }
@@ -1000,6 +1001,31 @@ namespace ForestOverlay.Game
                 return null;
             }
             catch (Exception ex) { return m.Name + " threw " + Inner(ex).GetType().Name + ": " + BridgeCommand.OneLine(Inner(ex).Message, 200); }
+        }
+
+        private static string Index(object list, BridgeCommand.Step step, out object item)
+        {
+            if (step.Key == null) return Index(list, step.Index, out item);
+            item = null;
+            if (list == null) return "null";
+            IEnumerable all = list as IEnumerable;
+            if (all == null || list is string) return list.GetType().Name + " is not a list";
+            foreach (object o in all)
+            {
+                if (o == null) continue;
+                PropertyInfo id = o.GetType().GetProperty("Id", BindingFlags.Public | BindingFlags.Instance);
+                if (id == null || id.PropertyType != typeof(string)) return o.GetType().Name + " has no string Id to look up '" + step.Key + "' by";
+                if (string.Equals((string)id.GetValue(o, null), step.Key, StringComparison.OrdinalIgnoreCase)) { item = o; return null; }
+            }
+            // The error path only: list the ids that do exist.
+            List<string> ids = new List<string>();
+            foreach (object o in all)
+            {
+                if (o == null) continue;
+                PropertyInfo p = o.GetType().GetProperty("Id", BindingFlags.Public | BindingFlags.Instance);
+                if (p != null && p.PropertyType == typeof(string)) ids.Add((string)p.GetValue(o, null));
+            }
+            return BridgeCommand.NoItemWithId(step.Key, ids);
         }
 
         private static string Index(object list, int index, out object item)
