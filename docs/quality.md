@@ -226,7 +226,8 @@ Paths: `src/Modules/GameFixesModule.cs` `src/Core/{PerfMonitor,StallWatch}.cs` `
   check (T-0048); raw FPS (T-0030 done: no safe camera cut; T-0199 done: no safe main-camera
   draw cut, the in-cave surface parked for the author; T-0031, T-0032).
 - Re-graded 2026-11-30 (weekly cleanup): Since 2026-10-19 only the cave-6 surface fix (T-0485, released, not confirmed); `PerfPatches.cs` 1,169 lines; the move of the leak fixes to an always-on module is planned (T-0458). Grades unchanged.
-- Re-graded 2026-11-30 (loop R-0034): T-0458 moved the leak fixes and PerfPatches into the always-on `GameFixesModule` (v0.24.409; smoke passed, fix and prune lines confirmed in game by forest-tester). Grades unchanged (`PerfPatches.cs` still over 1,000 lines).
+- Re-graded 2026-11-30 (loop R-0034): T-0458 moved the leak fixes and PerfPatches into the always-on `GameFixesModule` (v0.24.409; smoke passed, fix and prune lines confirmed in game by forest-tester)
+- Re-graded 2026-11-30 (lane 2 loop R-0036): T-0504 (v0.24.413) closed the restore's asset-sweep race with `Data/SweepWindow` (tested) - confirmed in game (no sweep on warm loads or the 0.38 / 0.6 s race, A/B with the switch off, cave entry still sweeps); follow-up T-0509. Grades unchanged.. Grades unchanged (`PerfPatches.cs` still over 1,000 lines).
 
 ### TAS and trajectory
 

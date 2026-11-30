@@ -159,6 +159,16 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
+- **2026-11-30 (v0.24.414, lane 2 loop R-0036, chain C-0006 run 1):**
+  **T-0504** (v0.24.413; a Quick load just after leaving a cave set off
+  the game's asset sweep - a streaming-load race, `Data/SweepWindow`) and
+  **T-0505** (v0.24.414; no Items fold on an untimed spot's Checkpoints
+  options) released and confirmed in game. **T-0272** parked: its
+  checker block is fixed on `pending/T-0272` (reverted on main); the
+  author decides whether its scope may take PracticeModule's strip input.
+  Follow-up **T-0509** (sweep window try/finally, a status for a missing
+  hook). Lane 2's pool is empty. The game runs .414.
+
 - **2026-11-30 (v0.24.412, loop R-0035, chain C-0005 run 1):** no
   release; both rounds blocked by the checker on author calls, each kept
   on a branch and reverted on main so no release ships it. **T-0462**
