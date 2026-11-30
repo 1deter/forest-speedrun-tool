@@ -53,7 +53,13 @@ namespace ForestOverlay.Modules
         private bool _hit;
         private Vector3 _point;
         private bool _helpDirty = true;
-        private readonly GUIContent _help = new GUIContent("");
+        private readonly GUIContent _status = new GUIContent("");
+        private readonly GUIContent _clickLabel = new GUIContent("");
+        private readonly GUIContent _refusedLabel = new GUIContent("");
+        private float _refusedUntil;
+        private GUIStyle _capStyle, _rowStyle;
+        private static GUIContent[] _caps, _acts;
+        private static float[] _capW;
 
         public bool Active { get { return _active; } }
 
@@ -104,10 +110,14 @@ namespace ForestOverlay.Modules
             if (!_active) return;
             _active = false;
             _clicks = 0;
-            _cam.End();
-            _draw.Show = false;
+            _refusedUntil = 0f;
+            if (_cam != null) _cam.End();
+            if (_draw != null)
+            {
+                _draw.Show = false;
+                _draw.HasPoint = _draw.HasBox = _draw.HasTarget = false;
+            }
             Ctx.Log.LogInfo("Zone editor: off (" + why + ").");
-            Ctx.Notice.Show("Zone editor closed - the zones are saved with the segment.", 3f);
             _segment = null;
         }
 
@@ -132,6 +142,7 @@ namespace ForestOverlay.Modules
             _cam.InputEnabled = input;
             Aim();
             if (input) Keys();
+            if (!_active) return;   // Keys can leave (Enter, Esc): nothing left to preview
             Preview();
         }
 
@@ -182,7 +193,7 @@ namespace ForestOverlay.Modules
         {
             if (_clicks < 2 && !_hit)
             {
-                Ctx.Notice.Show("Aim at the ground - nothing under the crosshair.", 2f);
+                Refuse("Aim at the ground.");
                 return;
             }
             if (_clicks == 0) { _a = _point; _clicks = 1; _helpDirty = true; return; }
@@ -191,7 +202,7 @@ namespace ForestOverlay.Modules
             float top;
             if (!TopNow(out top))
             {
-                Ctx.Notice.Show("Look at the box from the side to set its height.", 2f);
+                Refuse("Look at the box from the side.");
                 return;
             }
             Trigger box = ZoneBuilder.Finish(_a, _b, top, _gridYaw);
@@ -199,7 +210,6 @@ namespace ForestOverlay.Modules
             _clicks = 0;
             _helpDirty = true;
             Ctx.Log.LogInfo("Zone editor: " + what + " of '" + _segment.Name + "' is now " + box.Describe() + ".");
-            Ctx.Notice.Show(Capital(what) + " placed.", 2f);
         }
 
         private bool TopNow(out float top)
@@ -235,20 +245,26 @@ namespace ForestOverlay.Modules
             int n = _segment.Checkpoints.Count;
             if (_target < 0 || _target >= n)
             {
-                Ctx.Notice.Show("Only a checkpoint can be removed - a timed segment keeps its start and end.", 3f);
+                Refuse("Only a checkpoint can be deleted.");
                 return;
             }
             _segment.RemoveCheckpoint(_target);
             _practice.EditedByZoneEditor(_segment);
             Ctx.Log.LogInfo("Zone editor: removed checkpoint " + (_target + 1) + " of '" + _segment.Name + "'.");
-            Ctx.Notice.Show("Checkpoint " + (_target + 1) + " removed.", 2f);
             if (_target > 0) _target--;
             _clicks = 0;
             _helpDirty = true;
         }
 
+        private void Refuse(string text)
+        {
+            _refusedLabel.text = text;
+            _refusedUntil = Time.realtimeSinceStartup + 2.5f;
+        }
+
         private void Preview()
         {
+            if (!_active || _segment == null || _draw == null) return;
             _draw.Show = true;
             _draw.HasPoint = _hit && _clicks < 2;
             _draw.Point = _point;
@@ -287,41 +303,77 @@ namespace ForestOverlay.Modules
 
         public override void DrawScreenAlways()
         {
-            if (!_active || Host.AnyPanelOpen()) return;
-            if (_helpDirty) { _help.text = HelpText(); _helpDirty = false; }
+            if (!_active || _segment == null || Host.AnyPanelOpen()) return;
+            if (_helpDirty)
+            {
+                _status.text = ZoneEditorLegend.Status(_target, _segment.Checkpoints.Count, ZoneBuilder.GridSizes[_grid], _gridYaw);
+                _clickLabel.text = ZoneEditorLegend.ClickAction(_clicks);
+                _helpDirty = false;
+            }
+            if (_capStyle == null) BuildStyles();
 
-            float w = Mathf.Min(760f, Screen.width - 40f);
-            float x = (Screen.width - w) * 0.5f;
-            float h = UiText.Height(w - 16f, _help, UiText.Plain) + 12f;
+            const float rowH = 26f, gap = 10f, pad = 8f, labelW = 130f;
+            int rows = ZoneEditorLegend.Keys.Length;
+            bool refused = Time.realtimeSinceStartup < _refusedUntil;
+            float capW = _capW[rows];
+            float panelW = pad * 2f + capW + gap + labelW;
+            float panelH = pad * 2f + rowH * (rows + 1) + (refused ? rowH : 0f);
+            float px = Screen.width - panelW - 20f, py = Screen.height - panelH - 20f;
+
             Color old = GUI.color;
-            GUI.color = new Color(0f, 0f, 0f, 0.6f);
-            WinPx.DrawTexture(new Rect(x, 14f, w, h), Texture2D.whiteTexture);
+            GUI.color = new Color(0f, 0f, 0f, 0.65f);
+            WinPx.DrawTexture(new Rect(px, py, panelW, panelH), Texture2D.whiteTexture);
             GUI.color = old;
-            UiText.Draw(x + 8f, 20f, w - 16f, _help, UiText.Plain);
+
+            float y = py + pad, x = px + pad;
+            if (refused)
+            {
+                GUI.color = new Color(1f, 0.55f, 0.45f, 1f);
+                WinPx.Label(new Rect(x, y, panelW - pad * 2f, rowH), _refusedLabel, _rowStyle);
+                GUI.color = old;
+                y += rowH;
+            }
+            WinPx.Label(new Rect(x, y, panelW - pad * 2f, rowH), _status, _rowStyle);
+            y += rowH;
+            for (int i = 0; i < rows; i++)
+            {
+                float w = _capW[i];
+                GUI.color = new Color(1f, 1f, 1f, 0.9f);
+                WinPx.DrawTexture(new Rect(x, y + 1f, w, rowH - 4f), Texture2D.whiteTexture);
+                GUI.color = new Color(0.1f, 0.1f, 0.1f, 1f);
+                WinPx.DrawTexture(new Rect(x + 1f, y + 2f, w - 2f, rowH - 6f), Texture2D.whiteTexture);
+                GUI.color = old;
+                WinPx.Label(new Rect(x, y + 1f, w, rowH - 4f), _caps[i], _capStyle);
+                WinPx.Label(new Rect(x + capW + gap, y, labelW, rowH - 2f), i == 0 ? _clickLabel : _acts[i], _rowStyle);
+                y += rowH;
+            }
 
             if (Event.current.type == EventType.Repaint) Crosshair();
         }
 
-        private string HelpText()
+        private void BuildStyles()
         {
-            string step = _clicks == 0 ? "click the first corner" : _clicks == 1 ? "click the opposite corner" : "look up or down, click to set the height";
-            float g = ZoneBuilder.GridSizes[_grid];
-            return "Zone editor - " + _segment.Name + ": " + TargetName() + ", " + step + ".\n" +
-                   "Tab / Shift+Tab: start, checkpoints, end  |  G grid: " + (g <= 0f ? "off" : g.ToString("0.#") + " m") +
-                   "  |  R / Shift+R turn grid (" + _gridYaw.ToString("0") + " deg)  |  Backspace undo a click  |  " +
-                   "Delete remove checkpoint  |  WASD QE fly, Shift fast  |  Enter or Esc: done";
+            _capStyle = UiKit.Style(UiText.Plain);
+            _capStyle.wordWrap = false;
+            _capStyle.alignment = TextAnchor.MiddleCenter;
+            _capStyle.normal.textColor = Color.white;
+            _rowStyle = UiKit.Style(UiText.Plain);
+            _rowStyle.wordWrap = false;
+            _rowStyle.alignment = TextAnchor.MiddleLeft;
+            _rowStyle.normal.textColor = Color.white;
+            if (_caps != null) return;
+            int n = ZoneEditorLegend.Keys.Length;
+            _caps = new GUIContent[n];
+            _acts = new GUIContent[n];
+            _capW = new float[n + 1];
+            for (int i = 0; i < n; i++)
+            {
+                _caps[i] = new GUIContent(ZoneEditorLegend.Keys[i]);
+                _acts[i] = new GUIContent(ZoneEditorLegend.Actions[i]);
+                _capW[i] = Mathf.Max(34f, _capStyle.CalcSize(_caps[i]).x + 14f);
+                if (_capW[i] > _capW[n]) _capW[n] = _capW[i];
+            }
         }
-
-        private string TargetName()
-        {
-            int n = _segment.Checkpoints.Count;
-            if (_target == -1) return "the start";
-            if (_target == n + 1) return "the end";
-            if (_target == n) return "a new checkpoint (" + (n + 1) + ")";
-            return "checkpoint " + (_target + 1);
-        }
-
-        private static string Capital(string s) { return s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s.Substring(1); }
 
         private static void Crosshair()
         {

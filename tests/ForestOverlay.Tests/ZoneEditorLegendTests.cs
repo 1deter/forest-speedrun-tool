@@ -1,0 +1,44 @@
+using ForestOverlay.Data;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    // The zone editor's legend words (T-0521).
+    public class ZoneEditorLegendTests
+    {
+        [Fact]
+        public void EveryKeyHasAnActionExceptTheClickRow()
+        {
+            Assert.Equal(ZoneEditorLegend.Keys.Length, ZoneEditorLegend.Actions.Length);
+            for (int i = 1; i < ZoneEditorLegend.Keys.Length; i++)
+            {
+                Assert.False(string.IsNullOrEmpty(ZoneEditorLegend.Keys[i]));
+                Assert.False(string.IsNullOrEmpty(ZoneEditorLegend.Actions[i]));
+            }
+        }
+
+        [Fact]
+        public void TheClickRowFollowsTheStep()
+        {
+            Assert.Equal("Place corner", ZoneEditorLegend.ClickAction(0));
+            Assert.Equal("Opposite corner", ZoneEditorLegend.ClickAction(1));
+            Assert.Equal("Set height", ZoneEditorLegend.ClickAction(2));
+        }
+
+        [Fact]
+        public void TargetsAreNamedForTheirSlot()
+        {
+            Assert.Equal("Start", ZoneEditorLegend.TargetName(-1, 2));
+            Assert.Equal("Checkpoint 1", ZoneEditorLegend.TargetName(0, 2));
+            Assert.Equal("New checkpoint 3", ZoneEditorLegend.TargetName(2, 2));
+            Assert.Equal("End", ZoneEditorLegend.TargetName(3, 2));
+        }
+
+        [Fact]
+        public void StatusShowsTargetGridAndTurn()
+        {
+            Assert.Equal("Start  |  Grid 0.5 m  |  Turn 15 deg", ZoneEditorLegend.Status(-1, 0, 0.5f, 15f));
+            Assert.Equal("End  |  Grid off  |  Turn 0 deg", ZoneEditorLegend.Status(1, 0, 0f, 0f));
+        }
+    }
+}
