@@ -5,6 +5,10 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.408 - 2026-11-30
+
+- Practice timer fixed: since v0.24.407 it stayed at 0 after every restart (to the start or from a checkpoint), and splits showed 0 too. It now counts from your first move again.
+
 ## v0.24.407 - 2026-11-28
 
 - Fixed: changing a spot's checkpoints while its practice run is timing no longer breaks practice until the game restarts. That attempt is stopped and the spot re-armed.
