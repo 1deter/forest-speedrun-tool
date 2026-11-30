@@ -8,14 +8,22 @@ what is pushed - and runs the workflow steps the push triggers (the same command
 .github/workflows: every build.yml step always, site.yml / bot.yml by their `paths:`).
 A failure stops the push with WHAT / WHY / FIX.
 
+The steps run side by side in lanes (T-0507, decisions.md *Faster loop rounds*): a dotnet step
+writes the obj/ and bin/ of its project and of every project it references, so two dotnet steps
+whose project sets meet share a lane and run in order; the rest - and the Python steps, which
+only read the tree - each get a lane of their own. Each step's output is buffered and printed in
+the STEPS order, whatever finishes first.
+
     python scripts/prepush.py < <hook stdin>        # what the hook does
-    python scripts/prepush.py --plan <path> ...     # which steps those paths run
+    python scripts/prepush.py --plan <path> ...     # which steps those paths run, and in which lanes
 """
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -51,6 +59,58 @@ def plan(paths):
             if prefixes is None or any(p.startswith(prefixes) for p in paths)]
 
 
+def projects(cmd, cwd):
+    """The project folders a dotnet step builds (its project and every ProjectReference, followed
+    down); each one's obj/ and bin/ is written by the step. Empty for a non-dotnet step."""
+    if not cmd or cmd[0] != "dotnet" or len(cmd) < 3:
+        return set()
+    seen, todo = set(), [os.path.normpath(os.path.join(cwd, cmd[2]))]
+    while todo:
+        path = todo.pop()
+        if os.path.isdir(path):
+            found = sorted(f for f in os.listdir(path) if f.endswith(".csproj"))
+            if not found:
+                continue
+            path = os.path.join(path, found[0])
+        folder = os.path.dirname(path)
+        key = os.path.relpath(folder, cwd).replace("\\", "/")
+        if key in seen or not os.path.isfile(path):
+            continue
+        seen.add(key)
+        with open(path, encoding="utf-8-sig", errors="replace") as f:
+            text = f.read()
+        for ref in re.findall(r'<ProjectReference\s+Include="([^"]+)"', text):
+            todo.append(os.path.normpath(os.path.join(folder, ref.replace("\\", "/"))))
+    return seen or {ANY}   # a project we cannot read: assume it meets every other dotnet step
+
+
+ANY = "*"
+
+
+def _meets(a, b):
+    return bool(a & b) or bool(a and b and (ANY in a or ANY in b))
+
+
+def lanes(steps, cwd=ROOT):
+    """The steps split into lanes that may run side by side: steps whose project sets meet (they
+    would write the same obj/ folder) share a lane, in the steps' order. Lanes come in the order
+    of their first step."""
+    groups = []   # [(project set, [step, ...])]
+    for step in steps:
+        own = projects(step[1], cwd)
+        meet = [g for g in groups if _meets(g[0], own)]
+        merged = (set(own), [])
+        for g in meet:
+            merged[0].update(g[0])
+            merged[1].extend(g[1])
+            groups.remove(g)
+        merged[1].append(step)
+        groups.append(merged)
+    order = {step[0]: i for i, step in enumerate(steps)}
+    out = [sorted(g[1], key=lambda s: order[s[0]]) for g in groups]
+    return sorted(out, key=lambda lane: order[lane[0][0]])
+
+
 def main_updates(lines):
     """(local sha, remote sha) for each push line that updates refs/heads/main."""
     out = []
@@ -77,6 +137,65 @@ def changed(local, remote):
     return out.splitlines() if code == 0 else None
 
 
+def run_step(cmd, cwd, env):
+    """(ok, log) of one step, its stdout and stderr buffered."""
+    try:
+        r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", stdin=subprocess.DEVNULL, timeout=STEP_TIMEOUT, env=env)
+        return r.returncode == 0, (r.stdout or "") + (r.stderr or "")
+    except subprocess.TimeoutExpired:
+        return False, "timed out after %d s" % STEP_TIMEOUT
+    except OSError as e:
+        return False, "could not start %s: %s" % (cmd[0], e)
+
+
+def run_lanes(steps, cwd, env, sha, runner=run_step, out=None):
+    """Run the lanes side by side, each lane's steps in order. After a failure no new step starts
+    (the running ones finish). Every step's line is printed in the steps' order; each failure then
+    gets its log tail and WHAT / WHY / FIX. Returns 1 on any failure."""
+    out = out or sys.stderr
+    t_all = time.time()
+    plan_lanes = lanes(steps, cwd)
+    results, done, failed = {}, {s[0]: threading.Event() for s in steps}, threading.Event()
+
+    def lane_worker(lane):
+        for name, cmd in lane:
+            if failed.is_set():
+                results[name] = (None, "", 0.0)
+            else:
+                t0 = time.time()
+                try:
+                    ok, log = runner(cmd, cwd, env)
+                except Exception as e:   # a runner bug must not hang the push
+                    ok, log = False, "%s: %s" % (type(e).__name__, e)
+                results[name] = (ok, log, time.time() - t0)
+                if not ok:
+                    failed.set()
+            done[name].set()
+
+    threads = [threading.Thread(target=lane_worker, args=(lane,), daemon=True) for lane in plan_lanes]
+    for t in threads:
+        t.start()
+    for name, _ in steps:   # stream the lines in a stable order as they become known
+        done[name].wait()
+        ok, _, secs = results[name]
+        state = "skipped (an earlier step failed)" if ok is None else "ok" if ok else "FAILED"
+        print("pre-push: %-13s %s (%.0f s)" % (name, state, secs), file=out)
+        out.flush()
+    for t in threads:
+        t.join()
+    bad = [(n, c) for n, c in steps if results[n][0] is False]
+    for name, cmd in bad:
+        tail = "\n".join(results[name][1].strip().splitlines()[-40:])
+        print("\n--- %s ---\n%s" % (name, tail), file=out)
+        print("\nERROR: %s fails on %s\n  WHY: CI runs the same step on main and mails the author when "
+              "it fails (author 2026-10-18)\n  FIX: fix it, commit, push again (`%s` from the repo root)"
+              % (name, sha[:8], " ".join(cmd[1:] if cmd[0] == PY else cmd)), file=out)
+    print("pre-push: %d steps in %d lanes, %.0f s wall%s" % (len(steps), len(plan_lanes), time.time() - t_all,
+                                                              ", %d FAILED" % len(bad) if bad else ""), file=out)
+    return 1 if bad else 0
+
+
 def run_steps(sha, steps):
     tmp = tempfile.mkdtemp(prefix="forest-prepush-")
     wt = os.path.join(tmp, "wt")
@@ -88,24 +207,7 @@ def run_steps(sha, steps):
     env.pop("ForestManagedPath", None)   # CI builds against the stub UnityEngine, so does this
     env.pop("FOREST_MANAGED_PATH", None)
     try:
-        for name, cmd in steps:
-            t0 = time.time()
-            try:
-                r = subprocess.run(cmd, cwd=wt, capture_output=True, text=True, encoding="utf-8",
-                                   errors="replace", stdin=subprocess.DEVNULL, timeout=STEP_TIMEOUT, env=env)
-                ok, log = r.returncode == 0, (r.stdout + r.stderr)
-            except subprocess.TimeoutExpired:
-                ok, log = False, "timed out after %d s" % STEP_TIMEOUT
-            print("pre-push: %-13s %s (%.0f s)" % (name, "ok" if ok else "FAILED", time.time() - t0),
-                  file=sys.stderr)
-            if not ok:
-                tail = "\n".join(log.strip().splitlines()[-40:])
-                print(tail, file=sys.stderr)
-                print("\nERROR: %s fails on %s\n  WHY: CI runs the same step on main and mails the author when "
-                      "it fails (author 2026-10-18)\n  FIX: fix it, commit, push again (`%s` from the repo root)"
-                      % (name, sha[:8], " ".join(cmd[1:] if cmd[0] == PY else cmd)), file=sys.stderr)
-                return 1
-        return 0
+        return run_lanes(steps, wt, env, sha)
     finally:
         git("worktree", "remove", "--force", wt)
         shutil.rmtree(tmp, ignore_errors=True)
@@ -114,8 +216,9 @@ def run_steps(sha, steps):
 
 def main(argv):
     if argv[:1] == ["--plan"]:
-        for name, cmd in plan(argv[1:]):
-            print("%-13s %s" % (name, " ".join(cmd)))
+        for i, lane in enumerate(lanes(plan(argv[1:])), 1):
+            for name, cmd in lane:
+                print("lane %d  %-13s %s" % (i, name, " ".join(cmd)))
         return 0
     status = 0
     for local, remote in main_updates(sys.stdin.read().splitlines()):

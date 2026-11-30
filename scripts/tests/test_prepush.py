@@ -3,9 +3,13 @@ runs the workflow steps a push triggers, tasks.py check --staged stages the rend
 
     python scripts/tests/test_prepush.py
 """
+import io
 import os
 import re
+import shutil
 import sys
+import tempfile
+import time
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -74,6 +78,120 @@ class Plan(unittest.TestCase):
                     continue   # the workflow file itself / the browser smoke, not a dotnet suite
                 self.assertIn(step, names([prefix + ("x" if prefix.endswith("/") else "")]),
                               "%s path %s does not run %s" % (workflow, prefix, step))
+
+
+def csproj(root, rel, refs=()):
+    path = os.path.join(root, rel)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write('<Project Sdk="Microsoft.NET.Sdk">\n  <ItemGroup>\n%s  </ItemGroup>\n</Project>\n'
+                % "".join('    <ProjectReference Include="%s" />\n' % r for r in refs))
+
+
+class Lanes(unittest.TestCase):
+    """T-0507: steps whose dotnet projects meet (the same obj/ folder) share a lane, in order."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        csproj(self.dir, "App.csproj", ["lib/Lib.csproj"])
+        csproj(self.dir, "lib/Lib.csproj")
+        csproj(self.dir, "tests/App.Tests/App.Tests.csproj", ["..\\..\\lib\\Lib.csproj"])
+        csproj(self.dir, "web/Web/Web.csproj")
+        csproj(self.dir, "web/Web.Tests/Web.Tests.csproj", ["../Web/Web.csproj"])
+        csproj(self.dir, "other/Other.csproj")
+
+    def tearDown(self):
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def names(self, steps):
+        return [[n for n, _ in lane] for lane in P.lanes(steps, self.dir)]
+
+    def test_references_are_followed(self):
+        self.assertEqual(P.projects(["dotnet", "build", "App.csproj"], self.dir), {".", "lib"})
+        self.assertEqual(P.projects(["dotnet", "test", "web/Web.Tests"], self.dir), {"web/Web.Tests", "web/Web"})
+        self.assertEqual(P.projects([P.PY, "scripts/lint.py"], self.dir), set())
+
+    def test_a_shared_reference_keeps_order_and_the_rest_run_side_by_side(self):
+        steps = [("lint", [P.PY, "lint.py"]),
+                 ("app", ["dotnet", "build", "App.csproj"]),
+                 ("web", ["dotnet", "test", "web/Web.Tests"]),
+                 ("app tests", ["dotnet", "test", "tests/App.Tests/App.Tests.csproj"]),
+                 ("other", ["dotnet", "test", "other"]),
+                 ("unit", [P.PY, "-m", "unittest"])]
+        self.assertEqual(self.names(steps), [["lint"], ["app", "app tests"], ["web"], ["other"], ["unit"]])
+
+    def test_a_step_joining_two_lanes_merges_them_in_step_order(self):
+        csproj(self.dir, "both/Both.csproj", ["../lib/Lib.csproj", "../web/Web/Web.csproj"])
+        steps = [("web", ["dotnet", "test", "web/Web.Tests"]),
+                 ("app", ["dotnet", "build", "App.csproj"]),
+                 ("both", ["dotnet", "build", "both/Both.csproj"])]
+        self.assertEqual(self.names(steps), [["web", "app", "both"]])
+
+    def test_an_unreadable_project_shares_a_lane_with_every_dotnet_step(self):
+        steps = [("app", ["dotnet", "build", "App.csproj"]),
+                 ("lint", [P.PY, "lint.py"]),
+                 ("gone", ["dotnet", "test", "missing/Missing.csproj"]),
+                 ("other", ["dotnet", "test", "other"])]
+        self.assertEqual(self.names(steps), [["app", "gone", "other"], ["lint"]])
+
+    def test_the_real_steps_write_no_obj_folder_twice_at_once(self):
+        all_steps = [(n, c) for n, _, c in P.STEPS]
+        lanes = P.lanes(all_steps)
+        self.assertEqual(sorted(n for lane in lanes for n, _ in lane), sorted(n for n, _ in all_steps))
+        for i, a in enumerate(lanes):
+            for b in lanes[i + 1:]:
+                pa = set().union(*(P.projects(c, P.ROOT) for _, c in a))
+                pb = set().union(*(P.projects(c, P.ROOT) for _, c in b))
+                self.assertFalse(P._meets(pa, pb), (a, b))
+        self.assertIn("site/ForestSite", P.projects(dict(all_steps)["site tests"], P.ROOT))
+        self.assertIn("patcher", P.projects(dict(all_steps)["plugin build"], P.ROOT))
+
+
+class RunLanes(unittest.TestCase):
+    def run_fake(self, steps, fail=(), delays=None):
+        out, ran = io.StringIO(), []
+
+        def runner(cmd, cwd, env):
+            time.sleep((delays or {}).get(cmd[0], 0))
+            ran.append(cmd[0])
+            return cmd[0] not in fail, "log of %s\nlast line of %s" % (cmd[0], cmd[0])
+        code = P.run_lanes(steps, tempfile.gettempdir(), {}, "c" * 40, runner=runner, out=out)
+        return code, out.getvalue(), ran
+
+    def test_lines_print_in_step_order_whatever_finishes_first(self):
+        steps = [("slow", ["slow"]), ("fast", ["fast"])]
+        code, text, ran = self.run_fake(steps, delays={"slow": 0.3})
+        self.assertEqual(code, 0)
+        self.assertEqual(ran, ["fast", "slow"])
+        self.assertLess(text.index("pre-push: slow"), text.index("pre-push: fast"))
+        self.assertIn("2 steps in 2 lanes", text)
+
+    def test_a_failure_names_itself_with_its_log_and_blocks(self):
+        steps = [("good", ["good"]), ("bad", ["bad"])]
+        code, text, _ = self.run_fake(steps, fail={"bad"})
+        self.assertEqual(code, 1)
+        self.assertIn("pre-push: bad           FAILED", text)
+        self.assertIn("last line of bad", text)
+        self.assertIn("ERROR: bad fails on cccccccc", text)
+        self.assertIn("FIX: fix it, commit, push again (`bad` from the repo root)", text)
+        self.assertNotIn("ERROR: good", text)
+        self.assertIn("1 FAILED", text)
+
+    def test_after_a_failure_no_new_step_starts_in_its_lane(self):
+        csproj_dir = tempfile.mkdtemp()
+        try:
+            csproj(csproj_dir, "A.csproj")
+            steps = [("build", ["dotnet", "build", "A.csproj"]), ("test", ["dotnet", "test", "A.csproj"])]
+            out, ran = io.StringIO(), []
+
+            def runner(cmd, cwd, env):
+                ran.append(cmd[1])
+                return cmd[1] != "build", "boom"
+            self.assertEqual(P.run_lanes(steps, csproj_dir, {}, "c" * 40, runner=runner, out=out), 1)
+            self.assertEqual(ran, ["build"])
+            self.assertIn("pre-push: test          skipped", out.getvalue())
+        finally:
+            shutil.rmtree(csproj_dir, ignore_errors=True)
 
 
 class MainUpdates(unittest.TestCase):
