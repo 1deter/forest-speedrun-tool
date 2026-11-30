@@ -525,7 +525,14 @@ namespace ForestOverlay.Modules
             // The run's segment while one is going, else the selection.
             bool running = _runPreviewSegment != null;
             Segment s = running ? _runPreviewSegment : _selected;
-            if (_zoneMode == ZoneMode.Off || s == null || !s.IsTimed)
+
+            // The zone editor shows the whole segment it edits, hidden
+            // checkpoints too, whatever the Zones setting or the tab says.
+            if (_zoneEditor == null) _zoneEditor = Host.Find<ZoneEditorModule>();
+            Segment edited = _zoneEditor != null ? _zoneEditor.EditedSegment : null;
+            bool editing = edited != null;
+            if (editing) { s = edited; running = false; }
+            if ((_zoneMode == ZoneMode.Off && !editing) || s == null || !s.IsTimed)
             {
                 _preview.Show = false;
                 _preview.Count = 0;
@@ -539,7 +546,7 @@ namespace ForestOverlay.Modules
                 _preview.Zones = new PreviewZone[needed + 8];
 
             // Hidden checkpoints show only where they are edited.
-            int slots = ZoneDisplay.Pick(_zoneMode, cps, running ? _runPreviewNext : -1, s.CheckpointHidden, TabShowing, _zoneSlots);
+            int slots = ZoneDisplay.Pick(editing ? ZoneMode.All : _zoneMode, cps, running ? _runPreviewNext : -1, s.CheckpointHidden, TabShowing || editing, _zoneSlots);
 
             int n = 0;
             for (int k = 0; k < slots; k++)
@@ -2405,7 +2412,7 @@ namespace ForestOverlay.Modules
             return slug.Length == 0 ? "unnamed" : slug;
         }
 
-        private static readonly bool ZoneEditorShown = false;   // T-0492 held back (see the "Edit zones in the world" button)
+        private static readonly bool ZoneEditorShown = true;   // T-0492 (the "Edit zones in the world" button)
         private ZoneEditorModule _zoneEditor;
         private readonly GUIContent _zoneEditorNote = new GUIContent("");
 

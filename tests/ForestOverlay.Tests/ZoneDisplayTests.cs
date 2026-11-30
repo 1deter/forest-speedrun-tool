@@ -73,6 +73,13 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheZoneEditorsViewShowsEveryZoneHiddenOnesToo()
+        {
+            // The editor asks for All with showHidden, whatever the setting.
+            Assert.Equal(new[] { S, 0, 1, 2 }, Pick(ZoneMode.All, 2, -1, new[] { false, true }, true));
+        }
+
+        [Fact]
         public void KindsFollowTheSlot()
         {
             Assert.Equal(0, ZoneDisplay.KindOf(S, 2));
