@@ -5,6 +5,10 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.412 - 2026-11-30
+
+- Behind the scenes: the developer test bridge now finds the overlay's parts by name rather than by position, so adding a feature no longer breaks the test scripts. Nothing changes in game.
+
 ## v0.24.411 - 2026-11-30
 
 - The overlay no longer times each of its parts every frame unless you ask it to, which trims a little work from every frame.
