@@ -5,6 +5,10 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.413 - 2026-11-30
+
+- A Quick load made just after leaving a cave no longer sets off the game's memory clean-up (a 0.4-0.5 s hitch).
+
 ## v0.24.412 - 2026-11-30
 
 - Behind the scenes: the developer test bridge now finds the overlay's parts by name rather than by position, so adding a feature no longer breaks the test scripts. Nothing changes in game.
