@@ -9,6 +9,12 @@ refuses otherwise, so it never types into another window.
   python scripts/sendinput.py move  <delay_s> <steps> <dx> <dy> <interval_s>
   python scripts/sendinput.py wheel <delay_s> <steps> <delta> <interval_s>   (120 = one notch up)
   python scripts/sendinput.py key   <delay_s> <scancode hex> <hold_s> [repeats] [gap_s]   (W = 11)
+  python scripts/sendinput.py click <delay_s> <x> <y> [left|right] [hold_s]
+  python scripts/sendinput.py hover <delay_s> <x> <y>
+
+click / hover: x, y are pixels of the game's own frame (the bridge's `shot`
+image, origin top-left), mapped through the window's client area, so the
+overlay's IMGUI buttons can be pressed for real (2026-11-30).
 
 Run it in the background, then sample over the bridge while it sends."""
 import ctypes
@@ -40,6 +46,12 @@ class INPUT(ctypes.Structure):
 
 
 MOUSEEVENTF_MOVE, MOUSEEVENTF_WHEEL = 0x0001, 0x0800
+MOUSE_DOWN_UP = {"left": (0x0002, 0x0004), "right": (0x0008, 0x0010)}
+
+try:   # physical pixels, so client coordinates match the game's frame
+    ctypes.WinDLL("user32").SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
+except (AttributeError, OSError):
+    pass
 KEYEVENTF_KEYUP, KEYEVENTF_SCANCODE = 0x0002, 0x0008
 
 
@@ -121,8 +133,22 @@ def key(scan, up):
     return user32.SendInput(1, ctypes.byref(i), ctypes.sizeof(INPUT))
 
 
+def point_at(x, y):
+    """Put the cursor on frame pixel (x, y) of the game window's client area."""
+    hwnd = _game_window()
+    rc = wintypes.RECT()
+    user32.GetClientRect(hwnd, ctypes.byref(rc))
+    pt = wintypes.POINT(0, 0)
+    user32.ClientToScreen(hwnd, ctypes.byref(pt))
+    if not (0 <= x < rc.right and 0 <= y < rc.bottom):
+        print("sendinput: (%d, %d) is outside the %dx%d client area" % (x, y, rc.right, rc.bottom))
+        return False
+    user32.SetCursorPos(pt.x + x, pt.y + y)
+    return True
+
+
 def main(argv):
-    if len(argv) < 2 or argv[0] not in ("move", "wheel", "key"):
+    if len(argv) < 2 or argv[0] not in ("move", "wheel", "key", "click", "hover"):
         print(__doc__)
         return 2
     mode, a = argv[0], argv[1:]
@@ -143,6 +169,15 @@ def main(argv):
         for _ in range(steps):
             sent += mouse(0, 0, d, MOUSEEVENTF_WHEEL)
             time.sleep(iv)
+    elif mode in ("click", "hover"):
+        if not point_at(int(a[1]), int(a[2])):
+            return 1
+        time.sleep(0.1)   # IMGUI sees the hover a frame before the press
+        if mode == "click":
+            down, up = MOUSE_DOWN_UP[a[3] if len(a) > 3 else "left"]
+            sent += mouse(0, 0, 0, down)
+            time.sleep(float(a[4]) if len(a) > 4 else 0.05)
+            sent += mouse(0, 0, 0, up)
     else:
         scan, hold = int(a[1], 16), float(a[2])
         reps = int(a[3]) if len(a) > 3 else 1
