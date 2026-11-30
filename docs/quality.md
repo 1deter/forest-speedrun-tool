@@ -30,24 +30,24 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 
 | Area | Grade | Verification | Legibility | Stability | Gaps | Tasks | Reviewed |
 |---|---|---|---|---|---|---|---|
-| Savestates | C | A | C | A | C | T-0046, T-0058, T-0424, T-0426, T-0429, T-0450 | 2026-10-21 |
-| Timed runs | B | A | B | A | B | | 2026-10-21 |
-| Practice | C | A | C | A | B | T-0046, T-0432 | 2026-10-19 |
-| Run mode | B | A | A | A | B | T-0243 | 2026-10-21 |
-| Information tabs | B | B | A | A | B | | 2026-10-15 |
-| Plugin core and UI | B | B | A | A | B | T-0024, T-0302 | 2026-10-21 |
-| Performance and loads | B | B | B | A | B | T-0048 | 2026-10-19 |
-| TAS and trajectory | B | B | B | A | B | T-0088 | 2026-10-14 |
-| Dev tools | B | B | B | B | B | | 2026-10-16 |
-| Bridge, e2e and QA | B | A | B | B | A | T-0394 | 2026-10-18 |
-| Release and updater | A | A | A | A | A | | 2026-10-14 |
-| Site app | B | A | A | A | B | T-0285, T-0304 | 2026-10-14 |
+| Savestates | C | A | C | A | C | T-0046, T-0058, T-0424, T-0426, T-0429, T-0450, T-0487, T-0493 | 2026-11-30 |
+| Timed runs | C | B | B | A | C | T-0489, T-0502 | 2026-11-30 |
+| Practice | C | A | C | A | B | T-0046, T-0432, T-0492 | 2026-11-30 |
+| Run mode | B | A | A | A | B | T-0243 | 2026-11-30 |
+| Information tabs | B | B | A | A | B | | 2026-11-30 |
+| Plugin core and UI | B | B | B | A | B | T-0024, T-0302, T-0482 | 2026-11-30 |
+| Performance and loads | B | B | B | A | B | T-0048, T-0458 | 2026-11-30 |
+| TAS and trajectory | B | B | B | A | B | T-0088 | 2026-11-30 |
+| Dev tools | B | B | B | B | B | T-0472 | 2026-11-30 |
+| Bridge, e2e and QA | B | A | B | B | A | T-0394, T-0491 | 2026-11-30 |
+| Release and updater | A | A | A | A | A | | 2026-11-30 |
+| Site app | B | A | B | A | B | T-0285, T-0304, T-0456, T-0488 | 2026-11-30 |
 | Site maps and 3D world | C | C | B | C | B | T-0061, T-0062, T-0191 | 2026-10-08 |
-| Bot | B | A | A | A | B | T-0207, T-0209 | 2026-10-08 |
-| Knowledge | C | B | A | B | C | T-0158, T-0163, T-0168 | 2026-10-14 |
-| Harness | B | A | B | A | B | T-0016, T-0311 | 2026-10-19 |
+| Bot | B | A | A | A | B | T-0207, T-0209 | 2026-11-30 |
+| Knowledge | C | B | A | B | C | T-0158, T-0163, T-0168 | 2026-11-30 |
+| Harness | B | A | B | A | B | T-0016, T-0311, T-0480 | 2026-11-30 |
 
-Lowest first: Savestates, Practice, Site maps and 3D world, Knowledge (C).
+Lowest first: Savestates, Timed runs, Practice, Site maps and 3D world, Knowledge (C).
 
 ## Areas
 
@@ -88,6 +88,7 @@ Paths: `src/Modules/SavestateModule.cs` `src/Game/SavestateBridge.cs` `src/Game/
   molotovs removed since T-0416 (v0.24.354). Live animals kept
   since T-0415 (v0.24.351). A Quick load right after a Full load of the
   same capture removes the re-made copies (T-0450).
+- Re-graded 2026-11-30 (weekly cleanup): `SavestateModule.cs` now 2,786 and `SavestateBridge.cs` 2,416 lines, `PickupKeeper.cs` 1,186 and `EnemyKeeper.cs` 1,025; since 2026-10-21 only T-0494's golds touched it. New open bugs: the held axe stays lowered after restoring a capture taken mid-blueprint (T-0487, P1) and a checkpoint restart loses a pulled-out blueprint (T-0493, P2). Grades unchanged (C).
 
 ### Timed runs
 
@@ -95,13 +96,13 @@ Paths: `src/Modules/PracticeRunModule*.cs` `src/Modules/{RunUploadModule,TimerMo
 
 Segments, checkpoints, splits, ghosts, run lines, replays, results,
 LiveSplit, uploads.
-- Verification **A**: RunCompare (29), LssFile (20), SplitTable,
+- Verification **B** (was A, 2026-11-30): RunCompare (29), LssFile (20), SplitTable,
   Trigger, RunHistory and more; the e2e `timed` journey; results panel,
   ghosts, replay camera, load-removed time confirmed (v0.24.241-249).
 - Legibility **B**: `PracticeRunModule.cs` 1,402 lines, the rest split
   into eight partials under 810; plugin.md and plugin-concepts.md cover it.
 - Stability **A**.
-- Gaps **B**: (another segment's Go clears the red line since v0.24.257,
+- Gaps **C** (was B, 2026-11-30: T-0489, T-0502): (another segment's Go clears the red line since v0.24.257,
   T-0049); a deleted attempt leaves the list (T-0144, confirmed in game
   v0.24.262; the light site answer since v0.24.285, T-0266, confirmed in game); cave mouths log their cave
   and rope-grab is ropes only (T-0242, confirmed v0.24.262); replay
@@ -109,6 +110,7 @@ LiveSplit, uploads.
   2026-10-04).
   The autosplitter Var Viewer values are all HUD values, dockable
   (Passengers found, Loads: T-0366, confirmed v0.24.352).
+- Re-graded 2026-11-30 (weekly cleanup): Verification A -> B and Gaps B -> C: v0.24.407 shipped the practice clock stuck at 0 after every restart (the restart hold's flag never cleared; T-0497's unit test hid it, the e2e `timed` journey did not catch it); the fix (T-0502, v0.24.408) is not yet seen in game, and L1's start never firing after a restart (T-0489, P2) is open. `PracticeRunModule.cs` 1,610 and `.Splits.cs` 1,329 lines. Since 2026-10-21: T-0457 (uploads off until the runner says yes), T-0494, T-0495, T-0497, T-0500, T-0501 - all released, none confirmed yet. Back to B once T-0502 is seen in game and T-0489 is settled.
 
 ### Practice
 
@@ -129,6 +131,7 @@ sharing and community packs, the gameplay mods ("ON NOW").
   +2.2 ms a frame while painting - accepted by the author 2026-10-15);
   the death default (T-0316). Released, not yet confirmed: paint (T-0219), Keep
   loaded (T-0212), the Import view (T-0254, T-0307).
+- Re-graded 2026-11-30 (weekly cleanup): `PracticeModule.cs` now 3,495 lines (+231). Since 2026-10-19: shape buttons keep the trigger's place (T-0486), own-spot Share (T-0495), the checkpoint-while-timing throw fixed (T-0501), live-session setup commands (T-0500) - released, not confirmed; the zone editor mode (T-0492) is blocked. Grades unchanged (C).
 
 ### Run mode
 
@@ -148,6 +151,7 @@ Paths: `src/Modules/RunModeModule*.cs` `src/Modules/RunUploadModule.Attempts.cs`
   movement tech (T-0243, P2 - detection not built yet, research first,
   not a broken path); the ModAPI / external-mod flags released in
   v0.24.288 (T-0295, T-0308), not yet confirmed.
+- Re-graded 2026-11-30 (weekly cleanup): Since 2026-10-21 only T-0457 (attempt sending off until the runner says yes) touched it; T-0243 is still the open P2 research. Grades unchanged.
 
 ### Information tabs
 
@@ -165,6 +169,7 @@ the Map tab.
   tab's slate look (T-0332) released in v0.24.302, not yet confirmed by a
   non-maker; the relief's coast reads faint at map scale. The Map key (T-0255) and the
   Inventory filter (T-0289) released in v0.24.288, not yet confirmed.
+- Re-graded 2026-11-30 (weekly cleanup): Since 2026-10-15: Map tab category colours (T-0364), ASL var viewer (T-0366), checkpoint label names (T-0407) confirmed; the map's 180-degree turn is done (T-0341 confirmed); the held-marks read (T-0398) and the Checkpoints status line (T-0401) released, not confirmed. Grades unchanged.
 
 ### Plugin core and UI
 
@@ -175,7 +180,7 @@ builder, notice, settings, the reflection helpers.
 - Verification **B**: PageGrouping, TextMemo tests; `lint.py` label20 and
   alloc; the e2e `tabs` journey's shots are for eyes; the look is the
   author's (author-eyes).
-- Legibility **A**: plugin.md *UI* and *Where things live*, src/CLAUDE.md;
+- Legibility **B** (was A, 2026-11-30: `InputOverlayModule.cs` 1,314): plugin.md *UI* and *Where things live*, src/CLAUDE.md;
   `ModuleHost.cs` 557 lines.
 - Stability **A**.
 - Gaps **B**: the redesign merged and released in v0.24.288 (T-0025
@@ -186,6 +191,7 @@ builder, notice, settings, the reflection helpers.
   v0.24.368..370; T-0346 was stale). Input overlay polish T-0442..T-0446 confirmed
   in game (v0.24.378..379, 2026-10-21), T-0447 and T-0357 (key
   labels 15 pt) in v0.24.380..381; grades unchanged.
+- Re-graded 2026-11-30 (weekly cleanup): Legibility A -> B: `InputOverlayModule.cs` is 1,314 lines (over 1,000). Since 2026-10-21: the one-time send question dialog (T-0498), the restart hold (T-0497, T-0502), the live connection's guard (T-0490) - released, not confirmed; the simpler HUD and window are planned (T-0482).
 
 ### Performance and loads
 
@@ -217,6 +223,7 @@ Paths: `src/Core/{PerfMonitor,StallWatch}.cs` `src/Game/{AllocationTracker,Camer
   pool and our drawings view; heap flat over 4 Full loads); the census hitch
   check (T-0048); raw FPS (T-0030 done: no safe camera cut; T-0199 done: no safe main-camera
   draw cut, the in-cave surface parked for the author; T-0031, T-0032).
+- Re-graded 2026-11-30 (weekly cleanup): Since 2026-10-19 only the cave-6 surface fix (T-0485, released, not confirmed); `PerfPatches.cs` 1,169 lines; the move of the leak fixes to an always-on module is planned (T-0458). Grades unchanged.
 
 ### TAS and trajectory
 
@@ -230,6 +237,7 @@ Paths: `src/Modules/TasModule.cs` `src/Game/{TasInput,TrajectoryView}.cs` `src/D
 - Gaps **B**: the preview is off where a jump clips an edge (T-0088); TAS
   is exploratory (T-0038); its key sits away from its switch (T-0322).
   Unchanged since 2026-10-08 but for the checkbox look (T-0021).
+- Re-graded 2026-11-30 (weekly cleanup): Since 2026-10-14 only the text crispness (T-0360) and the input overlay's raw-key source (T-0361) touched its files. Grades unchanged.
 
 ### Dev tools
 
@@ -247,6 +255,7 @@ exports, the offline IL scanner.
   dumps are proved only by use.
 - Gaps **A**. Since 2026-10-09: the Developer tab gathers the dev
   features (T-0226), the stall watch names a hang (T-0284, released); since 2026-10-16 mesh colliders draw as wireframes, confirmed in game v0.24.315 (T-0367).
+- Re-graded 2026-11-30 (weekly cleanup): Since 2026-10-16: `DebugDraw.cs` 1,200 lines (run-line labels T-0384, the multi-line run lines T-0374, collision view T-0390, all confirmed); the Dev-only build is planned (T-0472). Grades unchanged.
 
 ### Bridge, e2e and QA
 
@@ -263,6 +272,7 @@ Paths: `src/Modules/{BridgeModule,LiveLinkModule,QaModule}.cs` `src/Game/{InputI
   v0.24.289; Unity's errors and crash folders now land in the session
   log (T-0276).
 - Gaps **A**.
+- Re-graded 2026-11-30 (weekly cleanup): Since 2026-10-18: the live connection (plugin T-0490, guard T-0496, setup commands T-0500 released; BridgeMcp remote mode T-0491 built), e2e hygiene and sendinput fixes (T-0448, T-0449 confirmed). `Tools.cs` 1,259, `ObjectProbe.cs` 1,177, `BridgeModule.cs` 1,107 lines. The bridge's `press` does not reach Rewired - releasing a hold needs `scripts/sendinput.py`. Grades unchanged.
 
 ### Release and updater
 
@@ -277,6 +287,7 @@ Paths: `src/Core/{UpdateChecker,UpdaterInstaller,WebRequest}.cs` `src/Game/ModAp
 - Gaps **A**: the old-install problems are documented for runners
   (release.md *Known issues*), nothing open (2026-10-14: the changes
   since are release bumps, v0.24.270..289).
+- Re-graded 2026-11-30 (weekly cleanup): Since 2026-10-14: release bumps v0.24.289..408 (`CHANGELOG.md` 2,696 lines, a log, not code); no updater bug open; the stable channel and SHA check are planned (T-0475). Grades unchanged.
 
 ### Site app
 
@@ -285,12 +296,13 @@ Paths: `site/CLAUDE.md` `site/nuget.config` `site/ForestSite/*` `site/ForestSite
 Spots, runs, attempts, categories, admin, the API, the PB webhook.
 - Verification **A**: 99 tests (Api, Attempt, Category); the browser smoke
   in CI before every deploy; deploy-watch's live check.
-- Legibility **A**: docs/areas/site.md -> website.md sections; files
-  under 1,000 lines (`Attempts.cs` 983, `admin.js` 896).
+- Legibility **B** (was A, 2026-11-30: `Attempts.cs` 1,037): docs/areas/site.md -> website.md sections; files
+  under 1,000 lines then (`Attempts.cs` 983, `admin.js` 896).
 - Stability **A**.
 - Gaps **B** (was A): the Discord PB post fixes are built and wait on
   their check (T-0285..T-0288, P3-P4); the security audit's fixes are in
   (T-0084, built) and its open questions are filed as T-0304.
+- Re-graded 2026-11-30 (weekly cleanup): Legibility A -> B: `Attempts.cs` is 1,037 lines (over 1,000) and docs/website.md 1,220. Since 2026-10-14: the run bundle cap (T-0399), green-only official boards (T-0456, built), the live relay (T-0488, built), own-spot Share (T-0495); amber approval waits (T-0484). Grade unchanged (B).
 
 ### Site maps and 3D world
 
@@ -325,6 +337,7 @@ Paths: `bot/` `.github/workflows/bot.yml` `docs/knowledge-bot.md` `docs/areas/bo
   regressions (fall-how, categories-bombs-normal, T-0207) and three
   weak answers (T-0209) are open. A model timeout rests the model like a
   503 (T-0156, confirmed live).
+- Re-graded 2026-11-30 (weekly cleanup): Since 2026-10-08 only the pre-commit CI check (T-0427) touched it; the bot is paused (author, 2026-10-10). Grades unchanged.
 
 ### Knowledge
 
@@ -347,6 +360,7 @@ exports the bot reads.
   held (bot paused, author 2026-10-10); since 2026-10-07 the changes here
   are game-notes entries from plugin research (now 4,332 lines, a
   reference read by section).
+- Re-graded 2026-11-30 (weekly cleanup): Since 2026-10-14 the changes are game-notes entries from plugin research (docs/game-notes.md now 5,401 lines, a reference read by section); the bot is paused, T-0158 / T-0163 still wait on their check. Grades unchanged (C).
 
 ### Harness
 
@@ -370,6 +384,7 @@ The task file, the loop, lints, hooks, skills, agents, session start, cleanup.
   / build split (T-0311) waits on its third researcher run (tail 27% from
   46% so far); the framework benchmark is held until 1-2 reviews after
   them (T-0334).
+- Re-graded 2026-11-30 (weekly cleanup): Since 2026-10-19: `scripts/tasks.py` 1,242, `lint.py` 1,065, `loop.py` 1,041 lines; loop chains run (C-0004); BridgeMcp's remote mode (T-0491) built; CI's build / release split planned (T-0480). Grades unchanged.
 
 ## Cleanup log
 
@@ -381,6 +396,7 @@ re-graded. `session-start.py` says it is due 7 days after the last row.
 
 | Date | Findings | Filed | Ignored | Re-graded |
 |---|---|---|---|---|
+| 2026-11-30 | doc-path 9 (all false positives), cs-unused 4 (3 bridge-called), quality 15 | T-0503 | 11 lines added | Savestates, Timed runs (B -> C), Practice, Run mode, Information tabs, Plugin core and UI, Performance and loads, TAS and trajectory, Dev tools, Bridge e2e and QA, Release and updater, Site app, Bot, Knowledge, Harness |
 | 2026-10-14 | doc-path 6 (all false positives), cs-unused 6, quality 13 | T-0346..T-0350 | 6 lines added | Savestates, Practice, Run mode, Information tabs, Plugin core and UI, Performance and loads (C -> B), TAS and trajectory, Dev tools, Bridge e2e and QA, Release and updater, Site app (A -> B), Knowledge, Harness |
 | 2026-10-07 | doc-path 7, cs-unused 16, py-unused 1 (first run, T-0014) | T-0170..T-0183 | 3 lines added | Harness (changed by T-0014) |
 

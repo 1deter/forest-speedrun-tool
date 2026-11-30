@@ -12,3 +12,14 @@ doc-path	docs/areas/workflow.md	tasks/notes/T-n.md	a pattern (T-n = the task id)
 doc-path	docs/areas/workflow.md	tasks/tasks.jsonl.lock	the runtime lock tasks.py makes while it writes (T-0197); exists only then
 doc-path	docs/session-log.md	.claude/worktrees/agent-a9faea5bc9e1d1cb4	a past handoff naming a worktree since cleaned up; the log is history
 cs-unused	src/Game/ElevatorRides.cs	Noted	read over the bridge (its doc comment says so)
+doc-path	REVIEW.md	site/Categories.cs	shorthand for site/ForestSite/Categories.cs in a dated static review (2026-11-17, c9cb3ed); the file is a snapshot, not maintained
+doc-path	REVIEW.md	site/PbWebhook.cs	shorthand for site/ForestSite/PbWebhook.cs in a dated static review (2026-11-17, c9cb3ed); the file is a snapshot, not maintained
+doc-path	docs/areas/workflow.md	.claude/worktrees/	agents' worktree folder, made at runtime and gitignored
+doc-path	docs/website.md	site/aerial-out/	a build / export output the doc describes, gitignored (site/aerial-out/, site/world-*/, bin/)
+doc-path	docs/website.md	site/world-out	a build / export output the doc describes, gitignored (site/aerial-out/, site/world-*/, bin/)
+doc-path	docs/website.md	site/world-out/	a build / export output the doc describes, gitignored (site/aerial-out/, site/world-*/, bin/)
+doc-path	docs/website.md	site/ForestSite/bin/Debug/net10.0/data/world	a build / export output the doc describes, gitignored (site/aerial-out/, site/world-*/, bin/)
+doc-path	docs/website.md	site/world-v3	a build / export output the doc describes, gitignored (site/aerial-out/, site/world-*/, bin/)
+cs-unused	tools/RedTeamProbe/Probe.cs	PatchAs	called by name over the bridge in the T-0414 red team (tasks/notes/T-0414.md)
+cs-unused	tools/RedTeamProbe/Probe.cs	UnpatchAs	called by name over the bridge in the T-0414 red team (tasks/notes/T-0414.md)
+cs-unused	tools/RedTeamProbe/Probe.cs	LoadManaged	called by name over the bridge in the T-0414 red team (tasks/notes/T-0414.md)
