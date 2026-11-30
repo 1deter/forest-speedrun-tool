@@ -18,6 +18,11 @@ repeating becomes a journey in `tests/e2e/`.
 
 ## Steps
 
+0. **Take the game** (one driver at a time, T-0508): `python
+   scripts/loop.py lock take game --by <you> --wait 1800` - held by
+   someone else, it says who and since when; free it at step 7 (`loop.py
+   lock release game --by <you>`). docs/areas/workflow.md *Shared locks*.
+
 1. **The game**: `status` (running? bridge on? version?). Not the
    release under test: `update_game` (one GitHub API call - never loop
    it). Not running: `game launch`. Both are fine any time (game data is
@@ -53,7 +58,8 @@ repeating becomes a journey in `tests/e2e/`.
 7. **Clean up**: god mode / infinite energy back as found, test spots
    removed (`[segment]` blocks + their `.fosave` / `runs/<id>/`, then
    `Reload`), uploads back on, the save slot restored, the main window
-   left as found (`_modules[mainwindow].PanelOpen`).
+   left as found (`_modules[mainwindow].PanelOpen`), then the game lock
+   freed (step 0).
 
 8. **Record**: `python scripts/tasks.py evidence T-n "<what proves it:
    log line / shot / version>" --by <name>`; a confirmed feature gets a

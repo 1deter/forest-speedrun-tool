@@ -11,10 +11,15 @@ Facts behind each step (the updater, the 404 window, rollback):
 
 ## Steps
 
-1. **Sync first** (side-by-side sessions bump the same number):
+1. **Take the release lock, then sync** (one release at a time, T-0508;
+   side-by-side sessions bump the same number):
    ```bash
-   git fetch && git log --oneline HEAD..origin/main
+   python scripts/loop.py lock take release --by main --wait 1800 && git fetch && git log --oneline HEAD..origin/main
    ```
+   `--by` is your lane's worker (`main`, `lane-2`; pass the same to
+   `bump.py --by`). Held by another lane, it says who and since when and
+   waits; `bump.py` takes it too and refuses while another holds it. The
+   lock stays yours until step 5 frees it.
    Anything listed: merge it (`python scripts/merge-keepboth.py <files>`
    for add/add conflicts), rebuild, retest. Then take the next number:
    `git tag -l "v*" --sort=-v:refname | head -1` + 1.
@@ -58,8 +63,12 @@ Facts behind each step (the updater, the 404 window, rollback):
    log has no exception, F7 on a spot with a start state; the result goes
    onto the release's tasks as a note:
    ```bash
-   python scripts/e2e.py --smoke --update --release v0.24.N
+   python scripts/e2e.py --smoke --update --release v0.24.N --by main; python scripts/loop.py lock release release --by main
    ```
+   (`--by` as in step 1: the smoke takes the game lock for its run - a
+   driver holding the game makes it exit 2 naming them; `--wait 1800`
+   queues behind it.) The release lock is freed once the smoke has run,
+   pass or fail (`;`, not `&&`).
    A FAIL is the next task, before anything new (the report in
    `tests/e2e/reports/` says which check). In an unattended chain run
    (T-0016): `python scripts/loop.py smoke-fail T-n --report <report>`

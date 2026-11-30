@@ -29,6 +29,17 @@ and starts one fresh session per action - a due job (the weekly cleanup) or one 
     python scripts/loop.py chain status           # read-only: progress to the target, the days to each due item
     python scripts/loop.py chain stop --reason "..."
 
+A second lane (T-0508; decisions.md *Faster loop rounds* 3): every command above takes `--lane 2`
+(default 1 = main's lane, as before). A lane has its own worker for tasks.py `--by` (lane 1 `main`,
+lane 2 `lane-2`; WIP = 1 per worker) and its own runs and chains; lane 2 passes over lane 1's open
+tasks and every task linked to them (blocked_by, either way) or naming one of their scope files, and
+gives back a task whose scope clashes once its contract writes it. Releases and the game are taken in
+turn through shared locks in the git common dir (bump.py takes `release`, e2e.py `game`):
+
+    python scripts/loop.py lock take release|game --by NAME [--wait SECONDS]   # tells a waiter who holds it
+    python scripts/loop.py lock release release|game --by NAME [--force]
+    python scripts/loop.py lock status
+
 Stop conditions (author, 2026-10-07): max rounds done (5), nothing left in the
 pool (`tasks.py next`: needs none, + bridge with --bridge), no progress for 3
 rounds in a row; and the orchestrator's own context past 250k (author,

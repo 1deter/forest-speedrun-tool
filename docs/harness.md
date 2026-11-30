@@ -616,6 +616,13 @@ state) and reports rounds, passes, failures and human interventions.
   **Built** (T-0016, decision 9): `loop.py chain` - the author starts it
   from a conversation (no clock), which drives one fresh session per run
   or due job; docs/areas/workflow.md *The unattended chain*.
+  **A second lane, built** (T-0508; decisions.md *Faster loop rounds*
+  3): `loop.py --lane 2` runs a second worker (`lane-2`, WIP = 1 each)
+  next to the first, on tasks with no `blocked_by` link or scope file
+  shared with lane 1's open ones; releases and the game are taken in
+  turn through shared locks in the git common dir (`loop.py lock`; the
+  game lock is the one Stage C below needs). docs/areas/workflow.md
+  *The second lane* and *Shared locks*.
 - **Stage C, graph** - only if it scores at least three of L14's five
   criteria when we get there. A dispatcher fans independent tasks out to
   the role agents (`forest-dev` / `-site` / `-knowledge` in worktrees, at

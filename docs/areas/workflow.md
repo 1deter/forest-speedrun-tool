@@ -234,6 +234,51 @@ hold lets the task into the pool by itself on that day). At STOP the
 summary goes to `~/Desktop/forest-chain-C-n.md` and session-start shows
 the last chain.
 
+**The second lane** (T-0508; decisions.md *Faster loop rounds* 3): two
+workers each with WIP = 1. Every `loop.py` command takes `--lane 2`
+(default 1, which runs exactly as before; skill `work-loop` *A second
+lane*):
+- **Worker**: lane 1 is `main`, lane 2 `lane-2` - the `--by` of its
+  `tasks.py start / set`, so WIP = 1 holds per worker (`start_gate`).
+- **Records**: its own runs and chains in `tasks/loop.jsonl` (`"lane": 2`
+  on the begin / chain-begin line; a line without one is lane 1, so old
+  lines read as before). Run and chain ids stay one sequence; the
+  commands that pick (`begin`, `next`, `chain begin / next`) hold
+  `loop.jsonl.lock` from load to append, so two lanes never take one task.
+- **Picks**: both lanes pass over the other lane's open tasks (its open
+  round's task, any task in progress under its worker). Lane 2 also
+  passes over every todo task linked to one of them by `blocked_by`
+  (either way) or naming one of their scope files (`tasks.scope_tokens`;
+  a folder covers what is under it). A task with no scope yet passes, so
+  once its contract writes one, `next --lane 2` checks again and says to
+  give it back on a clash (`--status todo`, a note, `end`: no progress).
+- **One state**: the task file and loop state are the main checkout's -
+  a lane-2 command run from another checkout's copy of `loop.py` is
+  refused with the path to use. The due jobs (weekly cleanup) stay with
+  lane 1's chain. The context guard reads the repo's newest main
+  transcript, which may be the other lane's.
+
+**Shared locks** (T-0508): one plugin release and one game driver at a
+time, across lanes, sessions and worktrees. The lock files live in the
+git common dir (`git rev-parse --git-common-dir`/forest-locks/, so every
+worktree sees the same one) and hold `{holder, since, pid}`:
+- `release` - `bump.py [--by main|lane-2]` takes it before editing
+  anything and keeps it; the release skill takes it before its sync and
+  frees it after the post-release smoke.
+- `game` - `e2e.py [--by NAME] [--wait S]` takes it for its run (with its
+  pid) and frees it after; a lock its `--by` already holds is used, not
+  freed. forest-tester and skill `bridge-test` take it by hand.
+- By hand: `python scripts/loop.py lock take release|game --by NAME
+  [--wait S]`, `lock release NAME --by NAME [--force]`, `lock status`.
+  A waiter is told `the <name> lock is held by <holder> since <time>`,
+  and refused with the same line when `--wait` runs out. A take by the
+  holder again refreshes it.
+- A dead holder's lock is taken over: its pid is gone, or nobody
+  refreshed it for 3 h (release) / 2 h (game). The takeover renames the
+  file first and puts back one that changed meanwhile (the task file
+  lock's trick, *The lock* above). `FOREST_LOCK_DIR` moves them (tests,
+  dry runs).
+
 **Awaiting an in-game check:** tasks with `needs: bridge` / `author-eyes`
 (`tasks.py list --open --needs bridge`). Confirmed features, by version
 and by whom: [`docs/confirmed.md`](../confirmed.md) (check it before

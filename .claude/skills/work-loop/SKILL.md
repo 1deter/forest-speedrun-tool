@@ -81,9 +81,27 @@ C-n`: steps 2-4 above with nobody there. Never ask: an open choice is
 parked and the round ends; a failed post-release smoke is `loop.py
 smoke-fail T-n --report <path>`, then end the round and `loop.py stop`.
 
+## A second lane (T-0508)
+
+Only when the author asks for two lanes: a second session runs lane 2
+next to lane 1 (the rules: docs/areas/workflow.md *The second lane*).
+- **Begin**: `python scripts/loop.py begin --lane 2` (unattended: `chain
+  begin --lane 2`, then `chain next --lane 2`), then steps 2-4 above with
+  `--lane 2` on every `loop.py` command and `--by lane-2` on every
+  `tasks.py` one - the text `loop.py` prints already carries both.
+- **Picks**: never lane 1's open tasks, nor a task linked to them
+  (`blocked_by`) or naming one of their scope files; when a contract's
+  scope clashes after the pick, `next --lane 2` says to give it back.
+- **One task file**: run the main checkout's `scripts/loop.py` and
+  `scripts/tasks.py` (a lane-2 command from another checkout's copy is
+  refused with the path to use).
+- **In turn**: a release takes the `release` lock (skill `release`), a
+  game driver the `game` lock (`e2e.py --by lane-2`, forest-tester takes
+  its own); `python scripts/loop.py lock status` names the holders.
+
 ## Boundaries
 
-- One task per round, WIP = 1 (`--by main`); the round's work goes to a
+- One task per round, WIP = 1 per worker (`--by main`; lane 2 `--by lane-2`); the round's work goes to a
   subagent so this session's context grows by summaries, not by work
   (author, 2026-10-07). At most 2-3 agents at once; one drives the game.
 - To end a run early: finish or park the open round, then
