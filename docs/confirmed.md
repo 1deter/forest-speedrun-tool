@@ -527,3 +527,6 @@ Confirmed 2026-10-19 (game, bridge, main build 45d7d4e7, version still v0.24.365
 - Quick load asset sweep (T-0504, v0.24.413): with RestoreSkipStreamingSweep on, 6 Quick loads incl. 2 restores 0.38 / 0.6 s after leaving a cave (the old race) log no DelayedCleanUp sweep and skip 2; switch off brings the 360-380 ms sweep + hitch back; cave entry's own sweep still runs - bridge 2026-11-30
 - T-0505: an untimed spot's Run options > Checkpoints draws no Items fold (v0.24.414, bridge 2026-11-30)
 - T-0505 control: timed spot keeps its Items line, untimed drops it on switch (v0.24.414, bridge 2026-11-30)
+- Zone editor (T-0492, T-0521, v0.24.415/416): enter from Practice tab's Edit zones, three clicks made a snapped box (log 'the start ... is now box (823, 96, 293)'), Enter leaves with grid hidden (_draw.Show False), re-entry is a real editor (clicks counted, 'Set height' legend bottom-right, no top-left text) - bridge 2026-11-30
+- Start strip (T-0272, v0.24.415): untimed spot without a start state reads "Restart: teleport only." - bridge 2026-11-30 (busy / run-mode lock texts only unit-tested, StartStripTests)
+- Game controls (T-0462, v0.24.416): Left bound to W refused, on-screen 'W is already used for Up.' and log 'Game controls: refused Left = W ... the game has it on Up.' - bridge 2026-11-30
