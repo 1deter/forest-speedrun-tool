@@ -128,6 +128,11 @@ namespace ForestOverlay.Data
                     if (skipped != null) skipped.Add(entry);
                     continue;
                 }
+                if (Clashing(list, b) != null)
+                {
+                    if (skipped != null) skipped.Add(entry);
+                    continue;
+                }
                 AddUnique(list, b);
             }
             return list;
@@ -144,6 +149,28 @@ namespace ForestOverlay.Data
                 s += list[i].Token;
             }
             return s;
+        }
+
+        /// True when two bindings are the same action on the same side (the
+        /// poles of one axis are different slots): the only pair that may
+        /// share an input (T-0462).
+        public static bool SameSlot(string actionA, bool negativeA, string actionB, bool negativeB)
+        {
+            return negativeA == negativeB && string.Equals(actionA, actionB, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// The binding in `list` that has `b`'s input for a different action
+        /// or the other pole of the same axis, or null: one input never
+        /// drives two things (T-0462).
+        public static ExtraBinding Clashing(IList<ExtraBinding> list, ExtraBinding b)
+        {
+            if (list == null || b == null) return null;
+            for (int i = 0; i < list.Count; i++)
+            {
+                ExtraBinding o = list[i];
+                if (string.Equals(o.Input, b.Input, StringComparison.Ordinal) && !SameSlot(o.Action, o.Negative, b.Action, b.Negative)) return o;
+            }
+            return null;
         }
 
         /// Adds `b` unless the list has the same binding; false when it was there.

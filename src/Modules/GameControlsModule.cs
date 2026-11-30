@@ -49,7 +49,7 @@ namespace ForestOverlay.Modules
         private readonly List<Row> _rows = new List<Row>();
         private bool _rowsDirty = true;
         private int _rowsVersion = -1;
-        private bool _writing;
+        private bool _writing, _pruned;
 
         // Add: pick an action, then capture its input.
         private readonly List<Pick> _picks = new List<Pick>();
@@ -99,9 +99,10 @@ namespace ForestOverlay.Modules
         private void Load()
         {
             List<string> skipped = new List<string>();
+            _pruned = false;
             _list = ExtraBindings.Parse(_cfg.Value, KeyName, skipped);
             for (int i = 0; i < skipped.Count; i++)
-                Ctx.Log.LogWarning("Game controls: skipped '" + skipped[i] + "' in [Game controls] Bindings - not Action=Input with a key, Mouse0..Mouse6, WheelUp or WheelDown.");
+                Ctx.Log.LogWarning("Game controls: skipped '" + skipped[i] + "' in [Game controls] Bindings - not Action=Input with a key, Mouse0..Mouse6, WheelUp or WheelDown, or its input is already on another extra binding.");
             ExtraBindingMaps.SetBindings(_list, true, Ctx.Log, OverlayPlugin.PluginGuid);
             _rowsDirty = true;
         }
@@ -139,6 +140,7 @@ namespace ForestOverlay.Modules
         public override void Tick()
         {
             ExtraBindingMaps.Tick(Ctx.Log, OverlayPlugin.PluginGuid);
+            if (!_pruned && Time.frameCount % 30 == 0) PruneAgainstGame();
 
             bool shown = Time.frameCount - _drawnFrame <= 2;
             if (_armed != null)
@@ -251,7 +253,23 @@ namespace ForestOverlay.Modules
             ExtraBinding b = ExtraBindings.Make(p.A.Name, p.Negative, input, KeyName);
             string text = p.A.LabelFor(p.Negative) + " = " + ExtraBindings.InputLabel(input);
             if (b == null) { _status.text = input + " cannot be bound."; return; }
-            if (!ExtraBindings.AddUnique(_list, b)) { _status.text = text + " is there already."; return; }
+            for (int i = 0; i < _list.Count; i++)
+                if (_list[i].Same(b)) { _status.text = text + " is there already."; return; }
+            ExtraBinding other = ExtraBindings.Clashing(_list, b);
+            if (other != null)
+            {
+                _status.text = ExtraBindings.InputLabel(input) + " is already your extra key for " + ActionText(other) + ".";
+                Ctx.Log.LogInfo("Game controls: refused " + text + " [" + b.Token + "] - " + other.Token + " already on it.");
+                return;
+            }
+            string game = ExtraBindingMaps.GameUses(b, true);
+            if (game.Length > 0)
+            {
+                _status.text = ExtraBindings.InputLabel(input) + " is already used for " + game + ".";
+                Ctx.Log.LogInfo("Game controls: refused " + text + " [" + b.Token + "] - the game has it on " + game + ".");
+                return;
+            }
+            ExtraBindings.AddUnique(_list, b);
             Save();
             ExtraBindingMaps.SetBindings(_list, false, Ctx.Log, OverlayPlugin.PluginGuid);
             string where = ExtraBindingMaps.Where(b) ?? "applied when the game's controls are ready";
@@ -275,6 +293,38 @@ namespace ForestOverlay.Modules
         }
 
         // --- texts, built when they change --------------------------------------------------------
+
+        private static string ActionText(ExtraBinding b)
+        {
+            ExtraBindingMaps.ActionInfo a = ExtraBindingMaps.Find(b.Action);
+            return a != null ? a.LabelFor(b.Negative) : b.Action + (b.Negative ? " -" : "");
+        }
+
+        /// Once the game's maps are read: drops a saved binding whose input
+        /// the game has on a different action. One log line each.
+        private void PruneAgainstGame()
+        {
+            if (_pruned || _list.Count == 0 || !ExtraBindingMaps.Ready) return;
+            if (ExtraBindingMaps.Where(_list[0]) == null) return;   // not attached yet
+            // Read every entry first: a failed read prunes nothing and is retried.
+            string[] uses = new string[_list.Count];
+            for (int i = 0; i < _list.Count; i++)
+                if (!ExtraBindingMaps.TryGameUses(_list[i], true, out uses[i])) return;
+            _pruned = true;
+            bool changed = false;
+            for (int i = _list.Count - 1; i >= 0; i--)
+            {
+                string game = uses[i];
+                if (game.Length == 0) continue;
+                Ctx.Log.LogWarning("Game controls: dropped saved '" + _list[i].Token + "' - the game has " + ExtraBindings.InputLabel(_list[i].Input) + " on " + game + ".");
+                _list.RemoveAt(i);
+                changed = true;
+            }
+            if (!changed) return;
+            Save();
+            ExtraBindingMaps.SetBindings(_list, false, Ctx.Log, OverlayPlugin.PluginGuid);
+            _rowsDirty = true;
+        }
 
         private string ClashNote(ExtraBinding b, KeyCode key)
         {

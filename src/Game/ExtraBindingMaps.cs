@@ -182,11 +182,27 @@ namespace ForestOverlay.Game
         /// Menu left out. Allocates: call it when something changed.
         public static string GameUses(ExtraBinding b)
         {
-            if (!_setup || b == null) return "";
+            return GameUses(b, false);
+        }
+
+        /// The same, for the refusal: `otherOnly` leaves out the binding's own
+        /// action (and side), so only a different action counts.
+        public static string GameUses(ExtraBinding b, bool otherOnly)
+        {
+            string names;
+            return TryGameUses(b, otherOnly, out names) ? names : "";
+        }
+
+        /// The same, false when the maps could not be read (no player yet, an
+        /// error): "" then means unknown, not free.
+        public static bool TryGameUses(ExtraBinding b, bool otherOnly, out string result)
+        {
+            result = "";
+            if (!_setup || b == null) return false;
             try
             {
                 object player = PlayerNow();
-                if (player == null) return "";
+                if (player == null) return false;
                 List<string> names = new List<string>();
                 foreach (object map in Maps(player, b.IsMouse ? _mouseType : _keyboardType))
                 {
@@ -201,13 +217,15 @@ namespace ForestOverlay.Game
                         ActionInfo a;
                         if (!_byId.TryGetValue((int)_elActionId.GetValue(el, null), out a)) continue;
                         bool neg = a.Axis && _elPole.GetValue(el, null).ToString() == "Negative";
+                        if (otherOnly && ExtraBindings.SameSlot(a.Name, neg, b.Action, b.Negative)) continue;
                         string n = a.LabelFor(neg);
                         if (!names.Contains(n)) names.Add(n);
                     }
                 }
-                return string.Join(", ", names.ToArray());
+                result = string.Join(", ", names.ToArray());
+                return true;
             }
-            catch (Exception) { return ""; }
+            catch (Exception) { return false; }
         }
 
         // --- setup -----------------------------------------------------------------------------
