@@ -254,7 +254,10 @@ lane*):
   give it back on a clash (`--status todo`, a note, `end`: no progress).
 - **One state**: the task file and loop state are the main checkout's -
   a lane-2 command run from another checkout's copy of `loop.py` is
-  refused with the path to use. The due jobs (weekly cleanup) stay with
+  refused with the path to use. So lane 2's driving session runs in the
+  main checkout like lane 1's; "its own worktree" is where its makers
+  build (as every maker does), merged into main by the driver
+  (decisions.md *Faster loop rounds*). The due jobs (weekly cleanup) stay with
   lane 1's chain. The context guard reads the repo's newest main
   transcript, which may be the other lane's.
 

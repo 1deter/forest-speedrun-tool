@@ -140,6 +140,9 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   by side; (3) a second loop lane: two workers each with WIP = 1 (L7 holds
   per worker), the second in its own worktree, releases still one at a
   time and one game, so the game and the release are taken in turn.
+  Where lane 2 runs (author, 2026-11-30, "just do what's best", T-0508):
+  its driving session in the main checkout, which holds the task file and
+  the release; its makers in their own worktrees, as every maker's.
 
 - **The QA to-do list holds only what testers still have to do**
   (author, 2026-10-07, T-0007): rendered from the task file (`tasks.py
