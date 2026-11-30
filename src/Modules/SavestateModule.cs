@@ -104,6 +104,7 @@ namespace ForestOverlay.Modules
         // it, is seen here, and a memory census runs shortly after.
         private readonly LoadWatcher _loads = new LoadWatcher();
         private MemoryCensus _census;
+        private GameFixesModule _fixes;
         private ConfigEntry<bool> _censusOnLoad;
         private float _censusDue;
         private string _censusLabel = "";
@@ -267,6 +268,8 @@ namespace ForestOverlay.Modules
             if (_loads.Tick())
             {
                 // Before the census, so its heap line shows the result.
+                if (_fixes == null) _fixes = Host.Find<GameFixesModule>();
+                if (_fixes != null) _fixes.PruneAfterLoad();
                 _nature.ForgetWorld();
                 FireKeeper.Prune();
                 _keeper.PruneDestroyed();

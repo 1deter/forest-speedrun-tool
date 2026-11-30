@@ -497,6 +497,7 @@ namespace ForestOverlay.Modules
         // or the experimental ones with what each changes under it.
         private float DrawPerf(float y, float w, bool experimental)
         {
+            if (_perf == null) return y;
             for (int i = 0; i < _perf.Count; i++)
             {
                 if (_perf.IsExperimental(i) != experimental) continue;
