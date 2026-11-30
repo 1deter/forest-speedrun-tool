@@ -62,6 +62,34 @@ namespace ForestOverlay.Tests
                 BridgeCommand.NoItemWithId("nope", new[] { "mainwindow", "update", "upload" }));
         }
 
+        private class WithProp { public string Id { get { return "Alpha"; } } }
+        private class WithField { public string Id = "beta"; }
+        private class WithPrivate { private string Id { get { return "gamma"; } } }
+        private class NoId { }
+
+        [Fact]
+        public void FindByIdReadsPropertiesFieldsAndPrivateMembers()
+        {
+            object[] items = { new WithProp(), new WithField(), new WithPrivate() };
+            object hit;
+            Assert.Null(BridgeCommand.FindById(items, "alpha", out hit));
+            Assert.IsType<WithProp>(hit);
+            Assert.Null(BridgeCommand.FindById(items, "beta", out hit));
+            Assert.IsType<WithField>(hit);
+            Assert.Null(BridgeCommand.FindById(items, "gamma", out hit));
+            Assert.IsType<WithPrivate>(hit);
+        }
+
+        [Fact]
+        public void FindByIdMissListsIdsAndNoIdSaysSo()
+        {
+            object hit;
+            string err = BridgeCommand.FindById(new object[] { new WithProp(), new WithField() }, "nope", out hit);
+            Assert.Null(hit);
+            Assert.Equal("no item with Id 'nope'; ids: Alpha, beta", err);
+            Assert.Contains("no string Id", BridgeCommand.FindById(new object[] { new NoId() }, "x", out hit));
+        }
+
         [Fact]
         public void PathWithAnIdKey()
         {

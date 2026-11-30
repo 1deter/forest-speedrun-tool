@@ -17,8 +17,7 @@ namespace ForestOverlay.Modules
     //     [Performance] switches, drawn in Settings and the Developer tab.
     //
     // They lived in SavestateModule and DebugViewModule, so turning a view
-    // or a restore feature off meant losing a fix. Registered last, so the
-    // bridge's module indexes stay.
+    // or a restore feature off meant losing a fix.
     // ------------------------------------------------------------------
     public sealed class GameFixesModule : OverlayModule
     {
@@ -71,8 +70,8 @@ namespace ForestOverlay.Modules
         }
 
         /// Called by SavestateModule's load watcher the moment a load finishes,
-        /// before its census, so the census sees the result (the module stays
-        /// registered last; the fix and its switch live here).
+        /// before its census, so the census sees the result (the fix and its
+        /// switch live here).
         public void PruneAfterLoad()
         {
             if (_subscribers != null) _subscribers.Prune();

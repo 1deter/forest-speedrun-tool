@@ -663,7 +663,7 @@ namespace ForestOverlay.Modules
         private static readonly string[] HelpLines =
         {
             "targets: #<handle> (from any listing) | player | camera | static:<Type> | a GameObject name or path",
-            "paths: Component.field.sub[2].x - on a GameObject the first step is a component (GameObject = itself, Comp[1] = the 2nd)",
+            "paths: Component.field.sub[2].x - on a GameObject the first step is a component (GameObject = itself, Comp[1] = the 2nd); name[n] or name[<id>] picks a list item (a module by Id: OverlayPlugin._host._modules[upload])",
             "help | echo <text> | status | player",
             "wait <s> | waitidle [timeout]  - hold the queue (the game keeps running)",
             "find <name part|*> [radius] [all] [max=N]  - GameObjects, nearest first; all = inactive too",

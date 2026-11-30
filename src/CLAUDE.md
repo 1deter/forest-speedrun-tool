@@ -14,8 +14,9 @@ Modules never reach for globals or each other — shared services arrive via
 `ModuleContext`; `Host.Find<T>()` covers the rare genuine collaboration.
 Every module is individually try/caught at every hook: one that throws is
 disabled and logged, the rest keep running. The bridge reaches a module by its Id
-(`OverlayPlugin._host._modules[upload]`, T-0461), so the order in
-`BuildModules()` is free.
+(`OverlayPlugin._host._modules[upload]`, T-0461), not its position; the
+order in `BuildModules()` is the order of every hook, so a module that
+needs another's state set first is registered after it.
 
 ## Rules for modules
 

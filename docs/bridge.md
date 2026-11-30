@@ -37,7 +37,7 @@ scripts/bridge.sh -f commands.txt
 listing; the instance id), `player`, `camera`, `static:<Type>`, or a
 GameObject name/path. Paths: on a GameObject the first step is a
 component (`GameObject` = itself, `Comp[1]` = the second), then fields /
-properties, `[n]` indexes lists. `find` / `type` (radius, `all` =
+properties, `[n]` indexes lists and `[<id>]` picks the item whose `Id` is that (`_modules[upload]`; an unknown id lists the valid ones). `find` / `type` (radius, `all` =
 inactive too, `max=N`, nearest first), `roots`, `types`, `members`
 (live `ilscan type`), `inspect`, `fields`, `get`, `set` / `call` /
 `destroy` (mark practice; an `IEnumerator` method is started as a
@@ -363,11 +363,15 @@ Instance.TimeOfDay`; `set ... TimeOfDay <deg>` moves the clock.
 
 **The plugin**: target `BepInEx_Manager` (`#-88` usually);
 `OverlayPlugin._host._modules[<id>]`, a module by its Id (T-0461; a
-number still works but moves when a module is added): `mainwindow`,
-`update`, `settings`, `inventory`, `explorer`, `debugview`, `practice`,
-`savestates`, `practicerun`, `deaths`, `qa`, `bridge`, `community`,
-`upload` (`_url.Value`, `_token.Value`, `EnqueueSaved`, `_state`),
-`runmode` (`EndRunMode`, `_report`). `ObjectProbe` matches the Id ignoring case; an unknown one answers `no item with Id '<x>'; ids: ...`.
+number still works but moves when a module is added). Every Id:
+`bridge`, `collectibles`, `community`, `deaths`, `debugview`,
+`developer`, `dumps`, `explorer`, `gamecontrols`, `gamefixes`, `inputs`,
+`inventory`, `livelink`, `mainwindow`, `map`, `paint`, `practice`,
+`practicerun`, `qa`, `runinfo`, `runmode`, `savestates`, `settings`,
+`tas`, `timer`, `update`, `upload` (`_url.Value`, `_token.Value`,
+`EnqueueSaved`, `_state`), `zoneeditor`; `runmode` has `EndRunMode` and
+`_report`. The match ignores case; an unknown Id answers
+`no item with Id '<x>'; ids: ...`.
 **Run mode starts on a run spot's Restart** (a spot with `run =
 <category>` and a start state - always a Full load; a new game has not
 started one since v0.24.213, docs/run-mode.md *What starts a run*):

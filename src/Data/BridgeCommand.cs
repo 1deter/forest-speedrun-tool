@@ -102,6 +102,49 @@ namespace ForestOverlay.Data
             return "no item with Id '" + key + "'; ids: " + string.Join(", ", new List<string>(ids).ToArray());
         }
 
+        /// name[id]: the item whose Id (a public or private string property or
+        /// field) is key, ignoring case. Null on a hit; else the reason, with the
+        /// ids that do exist (built on this error path only).
+        public static string FindById(System.Collections.IEnumerable items, string key, out object item)
+        {
+            item = null;
+            foreach (object o in items)
+            {
+                if (o == null) continue;
+                string id;
+                if (!TryReadId(o, out id)) return o.GetType().Name + " has no string Id to look up '" + key + "' by";
+                if (string.Equals(id, key, StringComparison.OrdinalIgnoreCase)) { item = o; return null; }
+            }
+            List<string> ids = new List<string>();
+            foreach (object o in items)
+            {
+                string id;
+                if (o != null && TryReadId(o, out id)) ids.Add(id);
+            }
+            return NoItemWithId(key, ids);
+        }
+
+        private static bool TryReadId(object o, out string id)
+        {
+            const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Public |
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            id = null;
+            Type t = o.GetType();
+            System.Reflection.PropertyInfo p = t.GetProperty("Id", all);
+            if (p != null && p.PropertyType == typeof(string) && p.GetIndexParameters().Length == 0)
+            {
+                id = (string)p.GetValue(o, null);
+                return true;
+            }
+            System.Reflection.FieldInfo f = t.GetField("Id", all);
+            if (f != null && f.FieldType == typeof(string))
+            {
+                id = (string)f.GetValue(o);
+                return true;
+            }
+            return false;
+        }
+
         /// A bracket key: starts with a letter, then letters, numbers, _ (a module Id).
         private static bool IsKey(string s)
         {

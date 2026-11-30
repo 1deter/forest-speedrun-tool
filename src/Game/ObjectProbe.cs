@@ -1010,22 +1010,7 @@ namespace ForestOverlay.Game
             if (list == null) return "null";
             IEnumerable all = list as IEnumerable;
             if (all == null || list is string) return list.GetType().Name + " is not a list";
-            foreach (object o in all)
-            {
-                if (o == null) continue;
-                PropertyInfo id = o.GetType().GetProperty("Id", BindingFlags.Public | BindingFlags.Instance);
-                if (id == null || id.PropertyType != typeof(string)) return o.GetType().Name + " has no string Id to look up '" + step.Key + "' by";
-                if (string.Equals((string)id.GetValue(o, null), step.Key, StringComparison.OrdinalIgnoreCase)) { item = o; return null; }
-            }
-            // The error path only: list the ids that do exist.
-            List<string> ids = new List<string>();
-            foreach (object o in all)
-            {
-                if (o == null) continue;
-                PropertyInfo p = o.GetType().GetProperty("Id", BindingFlags.Public | BindingFlags.Instance);
-                if (p != null && p.PropertyType == typeof(string)) ids.Add((string)p.GetValue(o, null));
-            }
-            return BridgeCommand.NoItemWithId(step.Key, ids);
+            return BridgeCommand.FindById(all, step.Key, out item);
         }
 
         private static string Index(object list, int index, out object item)
