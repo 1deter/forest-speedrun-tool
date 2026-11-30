@@ -526,3 +526,4 @@ Confirmed 2026-10-19 (game, bridge, main build 45d7d4e7, version still v0.24.365
 - Map / Developer / cursor (T-0332, T-0255 look, T-0226 look, T-0024, v0.24.408): slate map with legend, Runner spot, short hint, no comparison line / cave toggle; Developer tab holds the tools in folds; closing F2 from Settings gives Cursor Locked / not visible - bridge 2026-11-30
 - Quick load asset sweep (T-0504, v0.24.413): with RestoreSkipStreamingSweep on, 6 Quick loads incl. 2 restores 0.38 / 0.6 s after leaving a cave (the old race) log no DelayedCleanUp sweep and skip 2; switch off brings the 360-380 ms sweep + hitch back; cave entry's own sweep still runs - bridge 2026-11-30
 - T-0505: an untimed spot's Run options > Checkpoints draws no Items fold (v0.24.414, bridge 2026-11-30)
+- T-0505 control: timed spot keeps its Items line, untimed drops it on switch (v0.24.414, bridge 2026-11-30)
