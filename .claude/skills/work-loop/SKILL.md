@@ -42,7 +42,7 @@ again. Never move a task by your own say-so - the gates in `tasks.py` and
      verify results (`tasks.py evidence`, one per step), fix or note the
      docs it names, get the test it asks for from the maker; then
      `tasks.py set T-n --status built --commit <sha> --by main` - it runs
-     the precheck and refuses on (a)-(c) (`--precheck-skip "reason"` for a
+     the precheck and refuses on (a) or (b) (`--precheck-skip "reason"` for a
      finding that is wrong for the task).
    - **check** - forest-checker with only `Check T-n`. revise: the faults
      go back to the maker (SendMessage to the same agent when it is still

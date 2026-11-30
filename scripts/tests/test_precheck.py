@@ -105,7 +105,7 @@ class Findings(unittest.TestCase):
                                  "tests/ForestOverlay.Tests/STests.cs"], docs=docs)
         self.assertEqual(got["c"]["items"], ["CLAUDE.md: l.12 src/Modules/SavestateModule.cs",
                                              "docs/areas/plugin.md: l.57 SavestateModule"])
-        self.assertTrue(got["c"]["refuse"])
+        self.assertFalse(got["c"]["refuse"])  # a warning only (author, 2026-11-30)
 
     def test_c_a_doc_the_maker_said_is_still_true_passes(self):
         docs = [("docs/areas/plugin.md", 57, "SavestateModule fixes")]
@@ -163,6 +163,8 @@ def args(**kw):
 
 FAIL = [dict(kind="a", refuse=True, what="verify step(s) with no evidence", items=["dotnet build"],
              why="w", fix="f")]
+STALE = [dict(kind="c", refuse=False, what="doc(s) naming a changed file that the diff did not touch",
+              items=["CLAUDE.md: l.12 x"], why="w", fix="f")]
 WARN = [dict(kind="d", refuse=False, what="the scope and the diff differ", items=["outside the scope: x"],
              why="w", fix="f")]
 
@@ -191,6 +193,12 @@ class BuiltGate(unittest.TestCase):
     def test_warnings_do_not_refuse(self):
         ts = [task()]
         T.cmd_set(ts, args(precheck=WARN))
+        self.assertEqual(ts[0]["status"], "built")
+        self.assertNotIn("precheck_skip", ts[0]["log"][-1])
+
+    def test_stale_docs_only_warn(self):
+        ts = [task()]
+        T.cmd_set(ts, args(precheck=STALE))
         self.assertEqual(ts[0]["status"], "built")
         self.assertNotIn("precheck_skip", ts[0]["log"][-1])
 

@@ -156,10 +156,11 @@ counts only for the files the test project links); (c) a doc
 diff did not touch - records and plans (gotchas, decisions, harness, ux,
 quality, the audit / redesign plans, generated views) are left out, and an
 evidence line naming the doc (`"docs checked: docs/areas/plugin.md still
-true"`) answers it; (d) scope files left alone or touched outside the
-scope (a warning). Exit 0 when (a)-(c) are clean. `set --status built`
-runs it (outside the lock) and refuses on (a)-(c) unless `--precheck-skip
-"reason"`, which goes into the task log; (d) and unknown commits print as
+true"`) answers it - a warning only (author, 2026-11-30: ~5% precision
+on the replay); (d) scope files left alone or touched outside the
+scope (a warning). Exit 0 when (a) and (b) are clean. `set --status built`
+runs it (outside the lock) and refuses on (a) or (b) unless `--precheck-skip
+"reason"`, which goes into the task log; (c), (d) and unknown commits print as
 warnings. Replayed on the 294 first reviews it flagged a recorded fault of
 62 of the 106 revise / block reviews (evidence 49 of 88, tests 16 of 53,
 docs 20 of 72), but it also stops 170 of the 188 first-time accepts until

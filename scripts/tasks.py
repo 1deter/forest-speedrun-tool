@@ -24,7 +24,7 @@ point (docs/harness.md 7a, 9c). Every write also re-renders docs/tasks.md.
            [--faults "file:line - what is wrong" ...]
     python scripts/tasks.py precheck T-0001 [--commit SHA ...]   # the maker's self-check before the checker
            # (T-0506): (a) verify steps with no evidence, (b) C# with no test, (c) docs naming a changed
-           # file the diff left alone, (d) scope vs diff (warning); `set --status built` refuses on (a)-(c)
+           # file the diff left alone (warning), (d) scope vs diff (warning); `set --status built` refuses on (a)-(b)
            # unless --precheck-skip "reason"
     python scripts/tasks.py note T-0001 "multi-session notes line"
     python scripts/tasks.py set T-0001 --hold "v1 group 4"   # not now: next skips it (--hold none clears)
@@ -942,7 +942,8 @@ def brief(ts, show=git_out, limit=BRIEF_LIMIT):
 # The maker's self-check before the checker (decisions.md *Faster loop rounds*: 82 of 294 first reviews
 # were revise, most for a verify step with no evidence, changed code with no test, or a doc that still
 # describes the old code). It finds only those cheap faults; forest-checker still reviews every behaviour
-# change (rule 10). The built gate refuses on (a)-(c); (d) is a warning.
+# change (rule 10). The built gate refuses on (a) and (b); (c) and (d) are warnings (author, 2026-11-30:
+# (c) replayed at ~5% precision).
 # A verify step done after built - in game, over the bridge, e2e, by a tester / forest-ux / the author,
 # the push, CI or a deploy: rule 10 has those after the release, so built does not ask for their evidence.
 LATER_STEP = re.compile(r"in[- ]game|\blive\b|\bbridge\b|\be2e\b|forest-tester|\btesters?\b|forest-ux|"
@@ -1153,7 +1154,7 @@ def precheck(t, files_of=None, grep=None, linked=None):
     if hits:
         items = ["%s: %s" % (d, ", ".join("l.%d %s" % h for h in hs[:4]) + (" ..." if len(hs) > 4 else ""))
                  for d, hs in sorted(hits.items())]
-        out.append(dict(kind="c", refuse=True, what="doc(s) naming a changed file that the diff did not touch",
+        out.append(dict(kind="c", refuse=False, what="doc(s) naming a changed file that the diff did not touch",
                         items=items,
                         why="one home per fact (rule 11): a doc still describing the old code was a fault "
                             "in 52 of 106 revise / block first reviews",
@@ -1185,7 +1186,7 @@ def precheck_text(t, findings):
         head += ": clean"
     out = [head]
     for f in findings:
-        tag = {"a": "(a)", "b": "(b)", "c": "(c)", "d": "(d) warning", "?": "warning", "later": "note"}[f["kind"]]
+        tag = {"a": "(a)", "b": "(b)", "c": "(c) warning", "d": "(d) warning", "?": "warning", "later": "note"}[f["kind"]]
         out.append("%s %s" % (tag, f["what"]))
         out += ["    - " + i for i in f["items"]]
         if f["kind"] != "later":
@@ -1201,7 +1202,7 @@ def precheck_for(tasks, tid, commits=()):
 
 
 def built_gate(t, findings, skip=None):
-    """Refuses built on a precheck finding (a)-(c) unless skip gives the reason."""
+    """Refuses built on a precheck finding (a) or (b) unless skip gives the reason."""
     bad = [f for f in findings if f["refuse"]]
     if bad and not (skip or "").strip():
         raise TaskError("%s fails the precheck: %s\n%s" % (t["id"], "; ".join(
@@ -1289,7 +1290,7 @@ def cmd_set(tasks, a):
     if gated:
         if (skip or "").strip():
             t["log"][-1]["precheck_skip"] = skip.strip()
-        warn = [f for f in findings if f["kind"] in ("d", "?")]
+        warn = [f for f in findings if f["kind"] in ("c", "d", "?")]
         if warn:
             print(precheck_text(t, warn).split("\n", 1)[1], file=sys.stderr)
     if a.status == "built" or (a.commit and t["status"] == "built"):
@@ -1430,7 +1431,7 @@ def main(argv=None):
     sp.add_argument("--layer", choices=LAYERS)
     sp.add_argument("--by")
     sp.add_argument("--precheck-skip", metavar="REASON",
-                    help="--status built despite precheck findings (a)-(c); the reason goes into the task log")
+                    help="--status built despite precheck findings (a) or (b); the reason goes into the task log")
     common(sp, setting=True)
     sp = sub.add_parser("evidence")
     sp.add_argument("id")
