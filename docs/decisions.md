@@ -851,5 +851,16 @@ T-0510..T-0515; the open questions are parked on them.
 - **Every action shows what it did**, short, where it was clicked - no
   paragraphs on the page (the Paint case: a refusal toast that vanished,
   then a click with no visible result).
-- **Practice mode may be redundant** once the practice tools are their
-  own file (T-0474) - an open question (T-0514).
+- **Practice mode goes** once the practice tools are their own file
+  (T-0474): everything in that file is practice or fun (T-0514).
+- **Answers (author, 2026-11-30):** the beginner default is spots with
+  savestates only; Basic / Advanced is both global and per tab (runners
+  take on one feature at a time); the setup is one-time with an easy out
+  ("I already know what I'm doing" gives full access); a disabled feature
+  loses its hotkeys and HUD pieces; usage-based feature suggestions are an
+  experiment behind an on/off switch, never nagging (T-0510). A click on a
+  spot loads it - opening the menu is guard enough (T-0511); hotkeys get a
+  hold-to-reset guard deep into an attempt (T-0516). Pickers use fuzzy
+  search (T-0512). Free wall placement is practice-file only (T-0515).
+  Open: modular per-feature panels (Minecraft-client style) vs the one
+  pause-menu-style window (T-0482's question).
