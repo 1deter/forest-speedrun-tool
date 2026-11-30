@@ -39,6 +39,15 @@ namespace ForestOverlay.Core
         // is logged by name, at most once per interval per module, so a
         // "the game hitches every second" report comes with a culprit.
         private const double SlowTickMs = 5.0;
+        private bool _measure;   // Diagnostics.MeasureModules, cached
+        private readonly BepInEx.Configuration.ConfigEntry<bool> _measureCfg;
+
+        /// Per-module timing and heap counting (Developer tab toggle).
+        public bool MeasureModules
+        {
+            get { return _measure; }
+            set { _measureCfg.Value = value; _measure = value; }
+        }
         private const float SlowReportInterval = 10f;
         private readonly Dictionary<OverlayModule, float> _nextSlowReport = new Dictionary<OverlayModule, float>();
 
@@ -70,6 +79,10 @@ namespace ForestOverlay.Core
         public ModuleHost(ModuleContext ctx)
         {
             _ctx = ctx;
+            _measureCfg = ctx.Config.Bind("Diagnostics", "MeasureModules", false,
+                "Time and count the heap per module in every hook (the Perf line's 'most:' and the Slow tick lines). Off by default; takes effect at once.");
+            _measure = _measureCfg.Value;
+            _measureCfg.SettingChanged += delegate { _measure = _measureCfg.Value; };
             _cursor = new CursorController(ctx.Log);
             _input = new GameInput(ctx.Log);
             _perf = new PerfMonitor(ctx.Log);
@@ -311,10 +324,24 @@ namespace ForestOverlay.Core
             _hotkeys.Dispatch();
 
             double tickTotal = 0.0;
+            bool measure = _measure;
+            long loopStart = 0;
+            if (!measure)
+            {
+                loopStart = System.Diagnostics.Stopwatch.GetTimestamp();
+                StallWatch.At(StallWatch.Hook.ModuleTick, -1);   // hook-level only
+            }
             for (int i = 0; i < _modules.Count; i++)
             {
                 OverlayModule m = _modules[i];
                 if (!IsLive(m)) continue;
+
+                if (!measure)
+                {
+                    try { m.Tick(); }
+                    catch (Exception ex) { Disable(m, "Tick", ex); }
+                    continue;
+                }
 
                 int gc0 = GcCount();
                 long start = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -334,6 +361,13 @@ namespace ForestOverlay.Core
                 if (ms >= SlowTickMs) ReportSlowTick(m, ms, GcCount() != gc0);
             }
 
+            if (!measure)
+            {
+                // One timestamp pair around the whole loop (the Perf line's tick total).
+                tickTotal = (System.Diagnostics.Stopwatch.GetTimestamp() - loopStart) * 1000.0 /
+                            System.Diagnostics.Stopwatch.Frequency;
+                StallWatch.At(StallWatch.Hook.Update, -1);
+            }
             _perf.Frame(tickTotal, _ctx.Player.Found);
             _hud.Widgets.FlushProfile();
 
@@ -471,16 +505,18 @@ namespace ForestOverlay.Core
             // The title, first in the column as in the pre-overhaul box (T-0018).
             _hud.Source = HudLines.PluginModule;
             _hud.Pair(HudLines.TitleLabel, _hud.Compact ? TitleCompact : TitleFull);
+            bool measure = _measure;
+            if (!measure) StallWatch.At(StallWatch.Hook.Hud, -1);   // hook-level only
             for (int i = 0; i < _modules.Count; i++)
             {
                 OverlayModule m = _modules[i];
                 if (!IsLive(m)) continue;
                 _hud.Source = m.Id;
-                long heap0 = Heap();
-                StallWatch.At(StallWatch.Hook.Hud, i);
+                long heap0 = measure ? Heap() : -1;
+                if (measure) StallWatch.At(StallWatch.Hook.Hud, i);
                 try { m.ContributeHud(_hud); }
                 catch (Exception ex) { Disable(m, "ContributeHud", ex); }
-                CountHeap(i, heap0);
+                if (measure) CountHeap(i, heap0);
             }
             _hud.Source = null;
             StallWatch.At(StallWatch.Hook.Update, -1);
@@ -489,29 +525,33 @@ namespace ForestOverlay.Core
         // ------------------------------------------------------------------
         public void DrawScreens()
         {
+            bool measure = _measure;
+            if (!measure) StallWatch.At(StallWatch.Hook.DrawScreen, -1);   // hook-level only
             for (int i = 0; i < _modules.Count; i++)
             {
                 OverlayModule m = _modules[i];
                 if (!IsLive(m) || !_drawsScreen[i]) continue;
-                long heap0 = Heap();
-                StallWatch.At(StallWatch.Hook.DrawScreen, i);
+                long heap0 = measure ? Heap() : -1;
+                if (measure) StallWatch.At(StallWatch.Hook.DrawScreen, i);
                 try { m.DrawScreen(); }
                 catch (Exception ex) { Disable(m, "DrawScreen", ex); }
-                CountHeap(i, heap0);
+                if (measure) CountHeap(i, heap0);
             }
         }
 
         public void DrawScreensAlways()
         {
+            bool measure = _measure;
+            if (!measure) StallWatch.At(StallWatch.Hook.DrawScreenAlways, -1);   // hook-level only
             for (int i = 0; i < _modules.Count; i++)
             {
                 OverlayModule m = _modules[i];
                 if (!IsLive(m) || !_drawsAlways[i]) continue;
-                long heap0 = Heap();
-                StallWatch.At(StallWatch.Hook.DrawScreenAlways, i);
+                long heap0 = measure ? Heap() : -1;
+                if (measure) StallWatch.At(StallWatch.Hook.DrawScreenAlways, i);
                 try { m.DrawScreenAlways(); }
                 catch (Exception ex) { Disable(m, "DrawScreenAlways", ex); }
-                CountHeap(i, heap0);
+                if (measure) CountHeap(i, heap0);
             }
         }
 

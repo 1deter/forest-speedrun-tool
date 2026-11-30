@@ -639,6 +639,11 @@ namespace ForestOverlay.Modules
             y += Row;
             y += UiText.Draw(12, y, w - 24, AllocationTracker.Status);
             y += UiText.Draw(12, y, w - 24, _allocReport) + 8f;
+
+            bool measure = UiKit.Toggle(new Rect(12, y, w - 24, 22), Host.MeasureModules,
+                                      " Measure each module (the Perf line's 'most:', Slow tick lines; a little extra work per frame)");
+            if (measure != Host.MeasureModules) Host.MeasureModules = measure;
+            y += Row;
             return y;
         }
 
