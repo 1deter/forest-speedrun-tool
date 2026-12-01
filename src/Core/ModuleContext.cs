@@ -17,6 +17,10 @@ namespace ForestOverlay.Core
         public PlayerRef Player;
         public PracticeState Practice;
 
+        /// The run timer, set by the module that times (the Runs module).
+        /// Null until then and in tests.
+        public IRunTimer Timer;
+
         /// Run mode: on during an attempt from a new game. Practice entry
         /// points ask Run.Refuse(...) first.
         public RunMode Run;

@@ -24,7 +24,7 @@ namespace ForestOverlay.Modules
     // A segment with no triggers is just a teleport; this module ignores
     // it rather than inventing a run around it.
     // ------------------------------------------------------------------
-    public sealed partial class PracticeRunModule : OverlayModule
+    public sealed partial class PracticeRunModule : OverlayModule, IRunTimer
     {
         public override ModuleKind Kind { get { return ModuleKind.Practice; } }
 
@@ -176,8 +176,8 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Load-removed time: the game's load state from " + GameLoading.Resolve() + ".");
             if (_runMode != null)
             {
-                _runMode.TimerMs = TimerMsNow;
-                _runMode.TimedLoadMs = TimedLoadMsNow;
+                Ctx.Timer = this;
+                _runMode.AttachTimer(this);
             }
             if (_upload != null)
             {
@@ -218,6 +218,14 @@ namespace ForestOverlay.Modules
 
         private RunUploadModule _upload;
         private RunModeModule _runMode;
+
+        // IRunTimer: run mode's view of the timer (T-0466).
+        private System.Action<int, float> _splitReached;
+        private System.Func<Segment, float, RunModeOutcome> _finished;
+        long IRunTimer.TimerMs() { return TimerMsNow(); }
+        long IRunTimer.TimedLoadMs() { return TimedLoadMsNow(); }
+        System.Action<int, float> IRunTimer.SplitReached { get { return _splitReached; } set { _splitReached = value; } }
+        System.Func<Segment, float, RunModeOutcome> IRunTimer.Finished { get { return _finished; } set { _finished = value; } }
         private TasModule _tas;
 
         /// Runs finished since launch (Modules/TasModule stops a recording
@@ -809,7 +817,7 @@ namespace ForestOverlay.Modules
             if (_upload != null && _segment != null)
                 _upload.Enqueue(_segment, AttemptFormat.Write(done), done.RunnerId, done.RunnerName);
             FinishSplits(done);
-            RunModeOutcome outcome = _runMode != null ? _runMode.TimerFinished(_segment, done.Duration) : null;
+            RunModeOutcome outcome = _finished != null ? _finished(_segment, done.Duration) : null;
             ShowResults(done, outcome, -1);
 
             Attempt best = RunCompare.Best(_attempts);

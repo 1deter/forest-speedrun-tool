@@ -44,12 +44,20 @@ namespace ForestOverlay.Modules
         private bool _online;
         private bool _offline;                 // the start code will not come
 
-        /// The running timer in ms, -1 when none (set by the Runs module).
-        public Func<long> TimerMs;
+        /// The run timer (Core/IRunTimer), given by the Runs module: the
+        /// timer in ms (-1 when none) and the load ms it ever counted (a
+        /// `load` line's timer ms is its growth over the load).
+        private IRunTimer _timer;
 
-        /// Every ms of load the timer ever counted (the Runs module's
-        /// LoadClock.Ever): a `load` line's timer ms is its growth over the load.
-        public Func<long> TimedLoadMs;
+        public void AttachTimer(IRunTimer timer)
+        {
+            _timer = timer;
+            timer.SplitReached = TimerSplit;
+            timer.Finished = TimerFinished;
+        }
+
+        private long TimerMs() { return _timer != null ? _timer.TimerMs() : -1; }
+        private long TimedLoadMs() { return _timer != null ? _timer.TimedLoadMs() : 0; }
 
         // The game's loads in real time: a `load` line each (Data/LoadTimes).
         private readonly LoadSpan _loadSpan = new LoadSpan();
@@ -90,7 +98,7 @@ namespace ForestOverlay.Modules
             _finalTimerMs = -1;
             _loadSpan.Reset();
             _loadsLogged = 0;
-            _loadTimedBefore = TimedLoadMs != null ? TimedLoadMs() : 0;
+            _loadTimedBefore = TimedLoadMs();
             _clock.Reset();
             _clock.Start();
             _nextStepMs = 0;
@@ -154,12 +162,12 @@ namespace ForestOverlay.Modules
         {
             LoadSpanInfo span;
             if (_loadSpan.Update(GameLoading.Now, ms, out span)) WriteLoad(span);
-            if (!_loadSpan.InLoad && TimedLoadMs != null) _loadTimedBefore = TimedLoadMs();
+            if (!_loadSpan.InLoad) _loadTimedBefore = TimedLoadMs();
         }
 
         private void WriteLoad(LoadSpanInfo span)
         {
-            long timed = TimedLoadMs != null ? Math.Max(0L, TimedLoadMs() - _loadTimedBefore) : 0;
+            long timed = Math.Max(0L, TimedLoadMs() - _loadTimedBefore);
             long end = Math.Max(span.EndMs, _chain.LastMs);   // the chain's times never go back
             _chain.Load(end, span.LengthMs, timed);
             _loadsLogged++;
@@ -171,7 +179,7 @@ namespace ForestOverlay.Modules
         {
             bool hasPos = Ctx.Player.Found && !PlayerRef.AtTitleScreen;
             Vector3 p = hasPos ? Ctx.Player.Transform.position : Vector3.zero;
-            long timer = TimerMs != null ? TimerMs() : -1;
+            long timer = TimerMs();
             _codeText.text = _chain.Step(ms, timer, hasPos, p.x, p.y, p.z);
             _lastStepN = _chain.Steps;
             _lastStepHead = _chain.Head;
@@ -180,7 +188,7 @@ namespace ForestOverlay.Modules
             if (_nextStepMs <= ms) _nextStepMs = ms + StepMs;
         }
 
-        public void TimerSplit(int row, float seconds)
+        private void TimerSplit(int row, float seconds)
         {
             if (_chain == null || _chain.Ended || !_attemptOpen) return;
             _chain.Split(_clock.ElapsedMilliseconds, row, (long)Math.Round(seconds * 1000.0));
@@ -189,7 +197,7 @@ namespace ForestOverlay.Modules
         /// The timed run finished during the attempt: the attempt ends with
         /// it. Returns what the results panel shows of it (null = no attempt
         /// was open).
-        public RunModeOutcome TimerFinished(Segment segment, float seconds)
+        private RunModeOutcome TimerFinished(Segment segment, float seconds)
         {
             if (!_attemptOpen || _chain == null) return null;
             _finalTimerMs = (long)Math.Round(seconds * 1000.0);
@@ -223,7 +231,7 @@ namespace ForestOverlay.Modules
             LoadSpanInfo cut;
             if (_loadSpan.Finish(ms, out cut)) WriteLoad(cut);   // ended during a load: up to now
             StepNow(ms);   // the last position, and a code for the end
-            long timer = _finalTimerMs >= 0 ? _finalTimerMs : (TimerMs != null ? TimerMs() : -1);
+            long timer = _finalTimerMs >= 0 ? _finalTimerMs : (TimerMs());
             _chain.End(_clock.ElapsedMilliseconds, reason, timer);
             _clock.Stop();
 
