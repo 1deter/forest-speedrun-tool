@@ -585,6 +585,26 @@ namespace ForestOverlay.Game
         /// are taken alone (Result.Bytes) and their text built on a worker.
         public IEnumerator Capture(bool light, Action<Result> done)
         {
+            return WithSweepRelease(CaptureBody(light, done));
+        }
+
+        /// T-0509: a capture or restore that throws between opening the sweep
+        /// window and releasing it must not leave it open (a cave's own sweep
+        /// would be refused for up to 10 s).
+        private static IEnumerator WithSweepRelease(IEnumerator body)
+        {
+            try
+            {
+                while (body.MoveNext()) yield return body.Current;
+            }
+            finally
+            {
+                if (PerfPatches.SweepWindow.IsOpen) PerfPatches.SweepWindow.Close();
+            }
+        }
+
+        private IEnumerator CaptureBody(bool light, Action<Result> done)
+        {
             Result r = new Result();
 
             if (!Resolve()) { r.Message = "LevelSerializer.SerializeLevel not found"; done(r); yield break; }
@@ -716,6 +736,11 @@ namespace ForestOverlay.Game
         /// game's MemorySafeSaveMode for a slot save. `keepRoot` (the
         /// player) is never deleted from.
         public IEnumerator RestoreInPlace(string data, bool unloadStreaming, Transform keepRoot, Action<Result> done)
+        {
+            return WithSweepRelease(RestoreInPlaceBody(data, unloadStreaming, keepRoot, done));
+        }
+
+        private IEnumerator RestoreInPlaceBody(string data, bool unloadStreaming, Transform keepRoot, Action<Result> done)
         {
             Result r = new Result();
 
