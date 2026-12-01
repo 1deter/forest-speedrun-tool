@@ -29,6 +29,12 @@ it first. **A hand deploy into the author's install is fine** (author,
 tested): a branch build goes in with `scripts/deploy.ps1`, and the next
 release the updater installs replaces it.
 
+## First install
+
+`irm https://forest.deter.cloud/install.ps1 | iex` (T-0529; the script lives
+in the site, docs/website.md *The installer*): BepInEx 5.4 + the latest DLL in
+one step. The README leads with it.
+
 ## How updates work
 
 **The plugin DLL is the whole install.** It carries the shipped data files

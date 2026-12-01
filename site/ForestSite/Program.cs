@@ -151,6 +151,8 @@ app.UseRateLimiter();
 // The map's terrain height grid (scripts/terrain-bake.py) is raw uint16s.
 var contentTypes = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
 contentTypes.Mappings[".u16"] = "application/octet-stream";
+// The one-command installer (`irm https://forest.deter.cloud/install.ps1 | iex`).
+contentTypes.Mappings[".ps1"] = "text/plain; charset=utf-8";
 app.UseStaticFiles(new StaticFileOptions
 {
     ContentTypeProvider = contentTypes,

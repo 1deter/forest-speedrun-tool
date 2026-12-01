@@ -894,3 +894,20 @@ T-0510..T-0515; the open questions are parked on them.
 - **Claude tests in the author's game** (author, 2026-11-30): after a
   release, prove the change in game over the bridge (bridge-test skill /
   forest-tester) rather than leaving the first in-game check to the author.
+
+## One-command install (author, 2026-12-01)
+
+Runners skip "install BepInEx and run the game once" (mostly those who
+never used a mod loader), so the install becomes one command. Task T-0529.
+
+- **A one-liner from the site**: `irm https://forest.deter.cloud/install.ps1 | iex`
+  pasted into PowerShell; the script is served by the site, so it ships
+  with a site push, not a plugin release. No .bat.
+- **BepInEx pinned to a tested 5.4.x** (5.4.23.5 x64, SHA-256 checked) by
+  its `github.com/.../releases/download/` URL - no GitHub API (rule 4).
+  Later: pick the newest 5.4.x through the API for future proofing.
+- **One step, no launch**: BepInEx, `BepInEx\plugins\`, the latest
+  `ForestOverlay.dll` (the `releases/latest/download/` URL); the runner
+  starts the game as usual.
+- **The whole README trimmed** (author: "too verbose"): the one-liner
+  first, everything shorter.

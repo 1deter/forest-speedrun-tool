@@ -961,6 +961,17 @@ site ends every session (the game then gets 403 and stops).
   (a new open closes the old). Rate limits `live` 600/min, `liveopen`
   20/hour per address. Tests: `site/ForestSite.Tests/LiveTests.cs`.
 
+## The installer (2026-12-01, T-0529)
+
+`wwwroot/install.ps1`, served as text/plain (`Program.cs` maps `.ps1`):
+`irm https://forest.deter.cloud/install.ps1 | iex`. Finds the game (Steam
+registry + `libraryfolders.vdf`, or `$env:FOREST_DIR`, or asks), refuses while
+that copy of the game runs, keeps any BepInEx 5.x, else installs the pinned
+5.4.23.5 x64 zip after a SHA-256 check, then the latest `ForestOverlay.dll`
+(`releases/latest/download/`, never the GitHub API) into `BepInEx\plugins`;
+other `ForestOverlay*.dll` there become `.old`. A BepInEx bump changes the
+version, the URL and the hash together. Decisions: decisions.md *One-command install*.
+
 ## Next
 
 **Open items here are tasks since 2026-10-07** (`python scripts/tasks.py list --open --area site`); this section keeps the detail.
