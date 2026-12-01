@@ -159,6 +159,18 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
+- **2026-12-01 (v0.24.426, loop R-0038, main):** three rounds released
+  and confirmed in game (checker accept, smoke PASS, forest-tester each):
+  **T-0509** (.424, a failed restore / capture closes the sweep window;
+  fix 19's status names a missing DelayedCleanUp hook), **T-0528** (.425,
+  run-category feature 'perf' gone; old stored lines still load),
+  **T-0503** (.426, `XMain` names the comparison line's aim slot).
+  **T-0476** (site log checks) built on `pending/T-0476`, NOT merged -
+  parked with three author calls (its limits, eventless game teleports,
+  amber wording; `tasks.py show T-0476`). forest-site did not load as a
+  subagent this session (file present; forest-dev stood in) - check it.
+  Pool empty after this run. Harness review still due.
+
 - **2026-12-01 (v0.24.423, main):** **T-0499** live steps panel released
   and confirmed in game (.423, checker accept, forest-tester): `steps a | b ~ Done,Can't,Help` pins numbered
   steps under the live banner; holding `live.click` (Left Alt) frees the
@@ -167,17 +179,6 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   with real Alt / clicks / typing (no Alt-menu steal, no swing, no key
   leak); smoke PASS. T-0480 can be confirmed (.423's tag got
   its DLL). One Slot 1 load hung (not responding, killed; relaunch fine).
-
-- **2026-12-01 (v0.24.422, main):** **T-0529** one-command install live:
-  `irm https://forest.deter.cloud/install.ps1 | iex` (site `wwwroot/install.ps1`,
-  BepInEx 5.4.23.5 pinned + hash, then the latest DLL; fresh install proved
-  in game); README trimmed for runners, dev parts in `docs/development.md`.
-  **T-0526** (.422) results panel is Core `RunResultsModule`; smoke +
-  timed + runmode passed. Author: keep the stopwatch (T-0525 wontfix);
-  T-0499 wording approved and its default-keys question answered
-  (hold Left Alt to click);
-  no how-tos in the README. Open for the author: the run-file results
-  hint says "Restart..." with no Restart button there. Harness review due.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

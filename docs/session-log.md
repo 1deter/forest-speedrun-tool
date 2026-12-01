@@ -2,6 +2,19 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-01 (v0.24.426 handoff)
+
+- **2026-12-01 (v0.24.422, main):** **T-0529** one-command install live:
+  `irm https://forest.deter.cloud/install.ps1 | iex` (site `wwwroot/install.ps1`,
+  BepInEx 5.4.23.5 pinned + hash, then the latest DLL; fresh install proved
+  in game); README trimmed for runners, dev parts in `docs/development.md`.
+  **T-0526** (.422) results panel is Core `RunResultsModule`; smoke +
+  timed + runmode passed. Author: keep the stopwatch (T-0525 wontfix);
+  T-0499 wording approved and its default-keys question answered
+  (hold Left Alt to click);
+  no how-tos in the README. Open for the author: the run-file results
+  hint says "Restart..." with no Restart button there. Harness review due.
+
 ## Moved out 2026-12-01 (v0.24.423 handoff)
 
 - **2026-12-01 (v0.24.421, loop R-0037, main):** four refactor steps
