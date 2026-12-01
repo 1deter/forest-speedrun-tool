@@ -32,7 +32,9 @@ the Unity shim: [`tests/CLAUDE.md`](../../tests/CLAUDE.md).
 
 Every module declares a `Kind` (Core / Practice / Dev, decisions.md
 *Module kinds*); `lint.py`'s `kind` rule lists Core -> Practice/Dev
-lookups, baselined as the refactor's work list (T-0465).
+lookups, baselined as the refactor's work list (T-0465). Run mode reads the run
+timer only through `Core/IRunTimer` (`Ctx.Timer`, provided by
+PracticeRunModule until T-0467's RunTimerModule; T-0466).
 
 | Feature | Files |
 |---|---|
