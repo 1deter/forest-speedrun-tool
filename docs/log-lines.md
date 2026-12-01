@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-259 prefixes from 937 log calls.
+260 prefixes from 938 log calls.
 
 ## `ActionReaders`
 
@@ -988,7 +988,7 @@ Written by LiveLinkModule.cs; info.
 Meaning: A LiveSplit .lss file linked to a spot: read, rows matched, PB; or the folder could not be listed.
 Written by PracticeRunModule.LiveSplit.cs; info / warning.
 
-- info `LiveSplit: '<_lssLink.File>' on '<_segment.Id>': <..>/<rows> rows matched<..>, <..> time, PB <..>.`
+- info `LiveSplit: '<_lssLink.File>' on '<_timer.Segment.Id>': <..>/<rows> rows matched<..>, <..> time, PB <..>.`
 - warning `LiveSplit: could not list <LssDir> - <ex.Message>`
 - info `LiveSplit: read '<_lssLink.File>' (<_lssRun.GameName> <_lssRun.CategoryName>, <_lssRun.Segments.Count> splits, <_lssRun.Attempts.Count> attempts).`
 
@@ -1024,16 +1024,16 @@ Written by LoadTiming.cs; info.
 ## `Load-removed time`
 
 Meaning: Where a timed run reads the game's load state from (load-removed timing).
-Written by PracticeRunModule.cs; info.
+Written by RunTimerModule.cs; info.
 
 - info `Load-removed time: the game's load state from <..>.`
 
 ## `Loaded`
 
 Meaning: A spot's stored attempts loaded for comparison: how many, how many by other runners.
-Written by PracticeRunModule.cs; info.
+Written by RunTimerModule.cs; info.
 
-- info `Loaded <_attempts.Count> attempt(s) for <s.Id><..>`
+- info `Loaded <Attempts.Count> attempt(s) for <s.Id><..>`
 
 ## `Location load failed`
 
@@ -1657,32 +1657,32 @@ Written by PracticeRunModule.Results.cs; info.
 ## `Run`
 
 Meaning: A spot run's life: armed, splits and checkpoints, finished (time, best), aborted or disarmed and why.
-Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, PracticeRunModule.Splits.cs, PracticeRunModule.cs; info / warning.
+Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, PracticeRunModule.cs, RunTimerModule.Splits.cs, RunTimerModule.cs; info / warning.
 
-- info `Run '<_segment.Id>': aborted - restarting from checkpoint <..>.`
-- info `Run '<_segment.Id>': resumed from checkpoint <..>/<_segment.Checkpoints.Count> at <..> - practice: not saved as a run, its live segments can be golds.`
+- info `Run '<_timer.Segment.Id>': aborted - restarting from checkpoint <..>.`
+- info `Run '<_timer.Segment.Id>': resumed from checkpoint <..>/<_timer.Segment.Checkpoints.Count> at <..> - practice: not saved as a run, its live segments can be golds.`
 - info `Run '<done.AnchorLabel>': finished from checkpoint <..> at <..> - practice, not saved as a run.`
 - warning `Run '<seg.Id>': checkpoint <..> not restored - <err>.`
 - info `Run '<seg.Id>': checkpoint <..> state not captured - <error>.`
 - info `Run '<seg.Id>': restoring checkpoint <..>/<seg.Checkpoints.Count>'s state (captured <..> UTC, clock <..>).`
 - info `Run '<_holdId>': held after the restart (<why>) until your first input.`
 - info `Run '<_holdId>': hold ended (<_restartHold.LastEnd>).`
-- info `Run '<_segment.Id>': not held after the restart (<why>) - the first-input reader is not available.`
+- info `Run '<_timer.Segment.Id>': not held after the restart (<why>) - the first-input reader is not available.`
+- info `Run '<_timer.Segment.Id>': auto-restart<..>.`
+- info `Run '<s.Id>': practice mode turned on by Restart.`
 - info `Run '<cur.AnchorLabel>': unfinished after <..> (<why>, <u.Splits.Length> split(s) reached) - kept for PB chance and playtime.`
-- info `Run '<_segment.Id>': <..> - left the level, <where> (not saved).`
-- info `Run '<_segment.Id>': <..> - run mode ended, practice mode (F9) is off.`
-- info `Run '<_segment.Id>': aborted - restarting the spot.`
-- info `Run '<_segment.Id>': armed after <cause> (start: <..>).`
-- info `Run '<_segment.Id>': auto-restart<..>.`
-- info `Run '<_segment.Id>': autosplit on <why> at <..>.`
-- info `Run '<_segment.Id>': checkpoint <_run.Splits.Count> split by hand at <..>.`
-- info `Run '<_segment.Id>': checkpoint <_run.Splits.Count>/<_segment.Checkpoints.Count> at <..>.`
-- info `Run '<_segment.Id>': checkpoints edited mid-run - attempt stopped, spot re-armed.`
-- info `Run '<_segment.Id>': end reached with checkpoint <..> (<..>) outstanding<..>.`
+- info `Run '<Segment.Id>': <..> - left the level, <where> (not saved).`
+- info `Run '<Segment.Id>': <..> - run mode ended, practice mode (F9) is off.`
+- info `Run '<Segment.Id>': aborted - restarting the spot.`
+- info `Run '<Segment.Id>': armed after <cause> (start: <..>).`
+- info `Run '<Segment.Id>': autosplit on <why> at <..>.`
+- info `Run '<Segment.Id>': checkpoint <Run.Splits.Count> split by hand at <..>.`
+- info `Run '<Segment.Id>': checkpoint <Run.Splits.Count>/<Segment.Checkpoints.Count> at <..>.`
+- info `Run '<Segment.Id>': checkpoints edited mid-run - attempt stopped, spot re-armed.`
+- info `Run '<Segment.Id>': end reached with checkpoint <..> (<..>) outstanding<..>.`
 - info `Run '<done.AnchorLabel>': finished in <..> - <done.Splits.Length> split time(s) saved, runner '<done.RunnerName>' (<done.RunnerId>); load-removed <..> (<..>).`
 - info `Run '<done.AnchorLabel>': finished in <..> by a TAS replay (not saved).`
 - info `Run '<gone.Id>': <..> - the spot was deleted.`
-- info `Run '<s.Id>': practice mode turned on by Restart.`
 - info `Run '<s.Id>': timed by run mode (practice mode is off).`
 
 ## `Run audit`
@@ -1768,6 +1768,13 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - warning `Run mode: the player's run / swim speed fields were not found - that watch is off.`
 - warning `Run mode: the run spot's category '<s.RunCategory>' is not one of the site's <_categories.Count> - the defaults apply (everything locked).`
 - warning `Run mode: the run's spot '<s.Name>' did not load - no attempt: <error>`
+
+## `Run timer`
+
+Meaning: A practice listener of the timer of record threw and is skipped from now on (T-0467); the timer itself keeps running.
+Written by IRunTimerListener.cs; warning.
+
+- warning `Run timer: the practice listener failed in <what> (skipped from now on): <e>`
 
 ## `Savestate`
 
@@ -2081,7 +2088,7 @@ Written by FrameTimer.cs; info.
 ## `Splits panel`
 
 Meaning: The runner picked where the run timer shows in Edit HUD (T-0336): inside the splits panel, or on its own as the HUD's Run timer value (placed under the panel).
-Written by PracticeRunModule.Splits.cs; info.
+Written by RunTimerModule.Splits.cs; info.
 
 - info `Splits panel: run timer in the panel.`
 - info `Splits panel: run timer on its own (the HUD's Run timer value).`
@@ -2089,14 +2096,14 @@ Written by PracticeRunModule.Splits.cs; info.
 ## `Splits panel moved to`
 
 Meaning: The runner dragged the splits panel in Edit HUD; its new position.
-Written by PracticeRunModule.Splits.cs; info.
+Written by RunTimerModule.Splits.cs; info.
 
 - info `Splits panel moved to (<..>, <..>).`
 
 ## `Splits panel resized to`
 
 Meaning: The runner dragged the splits panel's edge or corner in Edit HUD mode; its new width and most rows shown.
-Written by PracticeRunModule.Splits.cs; info.
+Written by RunTimerModule.Splits.cs; info.
 
 - info `Splits panel resized to <..> px, <_liveRows> rows.`
 

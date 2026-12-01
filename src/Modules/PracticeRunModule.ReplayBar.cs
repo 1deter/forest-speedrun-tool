@@ -55,7 +55,7 @@ namespace ForestOverlay.Modules
             if (!BarShowing) { _barScrub = false; return; }
             Event e = Event.current;
             if (e == null) return;
-            EnsureSplitStyles();
+            _timer.Styles.Ensure();
             UiScale ui = HudUi;
 
             float w = Mathf.Min(ui.VW - 16f, BarMaxW);
@@ -67,8 +67,8 @@ namespace ForestOverlay.Modules
             if (e.type == EventType.Repaint)
             {
                 Color before = GUI.color;
-                GUI.color = new Color(before.r, before.g, before.b, Mathf.Clamp(Opacity, 0.6f, 1f));
-                WinPx.Box(new Rect(x, y, w, _barH), GUIContent.none, _panelStyle);
+                GUI.color = new Color(before.r, before.g, before.b, Mathf.Clamp(_timer.Opacity, 0.6f, 1f));
+                WinPx.Box(new Rect(x, y, w, _barH), GUIContent.none, _timer.Styles.Panel);
                 GUI.color = before;
             }
 
@@ -176,7 +176,7 @@ namespace ForestOverlay.Modules
             }
 
             // Checkpoints the watched run reached (its end is the timeline's end); a recording has none.
-            float[] cps = _watchTake ? null : ReplayBar.TickTimes(src.Splits, SplitRows);
+            float[] cps = _watchTake ? null : ReplayBar.TickTimes(src.Splits, _timer.SplitRows);
             if (cps != null)
             {
                 GUI.color = BarCheckpoint;

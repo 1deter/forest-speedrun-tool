@@ -58,20 +58,20 @@ namespace ForestOverlay.Modules
         /// decimals or the ahead-only stretch changes).
         private void UpdateLineMarks()
         {
-            if (!ReferenceEquals(_markSource, _reference))
+            if (!ReferenceEquals(_markSource, _timer.ReferenceAttempt))
             {
-                _markSource = _reference;
+                _markSource = _timer.ReferenceAttempt;
                 _markCount = 0;
                 _markDecimals = -1;
-                if (_reference != null)
+                if (_timer.ReferenceAttempt != null)
                 {
-                    _markCount = CheckpointMarks.Times(_reference.Splits, _reference.Duration, _markT);
+                    _markCount = CheckpointMarks.Times(_timer.ReferenceAttempt.Splits, _timer.ReferenceAttempt.Duration, _markT);
                     int hint = 0;
                     for (int i = 0; i < _markCount; i++)
                     {
                         Vector3 p;
                         // Not found = no place on the line: never shown.
-                        if (!RunCompare.PositionAt(_reference.Samples, _reference.Duration, _markT[i], ref hint, out p))
+                        if (!RunCompare.PositionAt(_timer.ReferenceAttempt.Samples, _timer.ReferenceAttempt.Duration, _markT[i], ref hint, out p))
                         {
                             _markT[i] = float.NaN;
                             hint = 0;
@@ -91,15 +91,15 @@ namespace ForestOverlay.Modules
                 _markDecimals = -1;   // the choice moved: every text is rebuilt below
             }
 
-            bool running = _run.Recorder.State == RunRecorder.RunState.Running;
+            bool running = _timer.Run.Recorder.State == RunRecorder.RunState.Running;
             bool windowed = !_camOn && _showLines && _lineAheadOn.Value;
-            float from = running ? _run.Recorder.Elapsed : 0f;
-            int td = _timeDecimals.Value, dd = _deltaDecimals.Value;
+            float from = running ? _timer.Run.Recorder.Elapsed : 0f;
+            int td = _timer.TimeDecimals.Value, dd = _timer.DeltaDecimals.Value;
             bool decimalsMoved = td * 10 + dd != _markDecimals;
             _markDecimals = td * 10 + dd;
 
             // Ahead-only: the last checkpoint you passed stays until the next.
-            int lastPassed = windowed && !_camOn ? CheckpointMarks.LastPassed(_markCount, _times) : -1;
+            int lastPassed = windowed && !_camOn ? CheckpointMarks.LastPassed(_markCount, _timer.Times) : -1;
             for (int i = 0; i < _markCount; i++)
             {
                 // Off: no dots either (and so no labels).
@@ -110,15 +110,15 @@ namespace ForestOverlay.Modules
                 // Your delta, once your run is past this split (not while
                 // the replay camera plays: nobody is running then).
                 float delta = float.NaN, seg = float.NaN;
-                int row = CheckpointMarks.Row(i, _markCount, _times.Length);
-                if (!_camOn && row >= 0 && !float.IsNaN(_times[row]))
+                int row = CheckpointMarks.Row(i, _markCount, _timer.Times.Length);
+                if (!_camOn && row >= 0 && !float.IsNaN(_timer.Times[row]))
                 {
-                    delta = _times[row] - _markT[i];
+                    delta = _timer.Times[row] - _markT[i];
                     // This stretch's delta, for the panel's gaining / losing
                     // shade (the first stretch is the delta itself).
-                    int prev = i > 0 ? CheckpointMarks.Row(i - 1, _markCount, _times.Length) : -1;
-                    if (prev >= 0 && !float.IsNaN(_times[prev]))
-                        seg = (_times[row] - _times[prev]) - (_markT[i] - _markT[i - 1]);
+                    int prev = i > 0 ? CheckpointMarks.Row(i - 1, _markCount, _timer.Times.Length) : -1;
+                    if (prev >= 0 && !float.IsNaN(_timer.Times[prev]))
+                        seg = (_timer.Times[row] - _timer.Times[prev]) - (_markT[i] - _markT[i - 1]);
                 }
 
                 bool same = Same(delta, _markDelta[i]) && Same(seg, _markSeg[i]);
@@ -126,7 +126,7 @@ namespace ForestOverlay.Modules
                 _markDelta[i] = delta;
                 _markSeg[i] = seg;
                 // The chosen fields (Data/MarkLabels); "" = that piece is not drawn.
-                _markText[i].text = MarkLabels.LabelText(spec, _reference, _markT, i, td);
+                _markText[i].text = MarkLabels.LabelText(spec, _timer.ReferenceAttempt, _markT, i, td);
                 _markDText[i].text = MarkLabels.DeltaText(spec, delta, dd);
                 // The panel's own rule for a delta's colour.
                 _markColour[i] = SplitTable.ColourOf(delta, seg, float.NaN, float.NaN);
@@ -238,7 +238,7 @@ namespace ForestOverlay.Modules
                 if (tw > 0f) DrawMarkPiece(x0, _markTop[s], tw, _markH[s], _markText[m], Color.white, a);
                 if (dw > 0f)
                 {
-                    Color c = SplitPalette[(int)_markColour[m]];
+                    Color c = SplitStyles.Palette[(int)_markColour[m]];
                     // The text is bottom-anchored and its rows step by the font's
                     // line height, not LineHeight: put the delta's bottom on row 1's
                     // (wrap drew it 1-2 px high, T-0406 in game).

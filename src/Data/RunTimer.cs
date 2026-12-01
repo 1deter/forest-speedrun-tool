@@ -60,6 +60,11 @@ namespace ForestOverlay.Data
 
     public enum ManualStep { None, Started, Split, Finish }
 
+    /// What the splits, the delta, the ghost and the lines compare against.
+    /// The first four are the runner's own attempts; Runner and LiveSplit are
+    /// another runner's times and a LiveSplit file's (the practice file).
+    public enum Reference { Best, Last, Average, BestSegments, Runner, LiveSplit }
+
     public sealed class RunTimer
     {
         public readonly RunRecorder Recorder = new RunRecorder();

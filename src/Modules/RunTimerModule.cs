@@ -1,0 +1,826 @@
+using System.Collections.Generic;
+using ForestOverlay.Core;
+using ForestOverlay.Data;
+using ForestOverlay.Game;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace ForestOverlay.Modules
+{
+    // ------------------------------------------------------------------
+    // The timer of record (T-0467; decisions.md *Refactor and race build*).
+    //
+    // A timed spot ARMS a run; the clock starts when the spot's start
+    // trigger is crossed (usually walking out of the start zone), checkpoints
+    // split, the end finishes, and the attempt is saved and compared with the
+    // runner's others on that spot. The state machine is Data/RunTimer
+    // (tested); this module is what a runner sees of it: the attempts on
+    // file, the splits panel (RunTimerModule.Splits), the HUD's Run / Delta /
+    // LRT / Next / Last values, the F12 and abort keys, the upload and run
+    // mode's hooks (IRunTimer).
+    //
+    // It belongs to the run file: it never names a practice type. What the
+    // practice file adds (run lines, replay, checkpoint states, results,
+    // the restart hold, other runners' times, TAS) is a listener it sets
+    // (Core/IRunTimerListener); practice mode (F9) is the listener's answer.
+    //
+    // Attempts are keyed on the SEGMENT ID, not on a position or a name,
+    // because that is what makes two people's runs of the same route
+    // comparable. A segment with no triggers is just a teleport; this module
+    // ignores it rather than inventing a run around it.
+    // ------------------------------------------------------------------
+    public sealed partial class RunTimerModule : OverlayModule, IRunTimer, ITimerSink
+    {
+        public override ModuleKind Kind { get { return ModuleKind.Core; } }
+        public override string Id { get { return "runtimer"; } }
+        public override string DisplayName { get { return "Run timer"; } }
+
+        // The practice file's part, behind a try / catch (never null).
+        private IRunTimerListener _l = new SafeRunTimerListener(null, null);
+
+        /// Set by PracticeRunModule when it starts.
+        public void SetListener(IRunTimerListener listener)
+        {
+            _l = new SafeRunTimerListener(listener, Ctx.Log);
+        }
+
+        /// The state machine: the clock, the start, the checkpoints, the end.
+        public readonly RunTimer Run = new RunTimer();
+
+        // Who armed the run: F9, or a run spot's run start in run mode, which
+        // times it whatever F9 says (Data/RunTiming).
+        public ArmSource ArmSource { get; private set; }
+
+        /// The timer works: F9 on, or a run mode run while run mode is on.
+        /// Gates the triggers, the HUD's Run line, splits and results - not
+        /// what else F9 does (run lines, auto-restart, the practice revive).
+        public bool Timing { get { return RunTiming.TimingOn(_l.PracticeOn, ArmSource, Ctx.Run.Active); } }
+
+        // Inventory counts, recorded as changes (the website's state panel).
+        private ItemCounter _items;
+        public readonly List<Attempt> Attempts = new List<Attempt>();
+        public AttemptStore Store { get; private set; }
+        public LiveItemCounts Live { get; private set; }
+
+        // --- the segment being run ----------------------------------------
+        public Segment Segment { get; private set; }
+        public string LoadedSegmentId { get; private set; }
+        private int _armedRevision;
+        private string _armedCheckpoints = "";
+
+        // The level a run was armed in (build index: an int, no string per
+        // tick). Quitting to the title screen kept the run's clock going and
+        // its line drawn there (author, v0.24.7); a load restore reloads the
+        // same level, so its index does not change.
+        public int ArmedScene { get; private set; }
+        public string ArmedRoute { get; private set; }
+        private int _otherRouteCount;
+        public int OtherRouteCount { get { return _otherRouteCount; } }
+        // Set around ArmRun when a Go switched segments: the dropped attempt
+        // was another segment's, not this one's failure.
+        private bool _failedFromOtherSegment;
+
+        // --- comparison ----------------------------------------------------
+        public Attempt ReferenceAttempt { get; set; }
+        public Reference ReferenceKind { get; set; }
+        public int DeltaHint { get; set; }
+        private float _delta;
+        public bool HasDelta { get; set; }
+
+        /// What the timer last said about itself (the Runs tab shows it).
+        public string Status { get; set; }
+
+        // Runs started on this segment, finished or not (AttemptStore
+        // started.txt); never fewer than the finished ones on file.
+        public int Started { get; private set; }
+
+        /// Runs finished since launch (a TAS recording stops on the next
+        /// one) and the last one's time.
+        public int FinishedRuns { get; private set; }
+        public float LastFinishSeconds { get; private set; }
+
+        private RunUploadModule _upload;
+        private RunModeModule _runMode;
+
+        // IRunTimer: run mode's view of the timer (T-0466).
+        private System.Action<int, float> _splitReached;
+        private System.Func<Segment, float, RunModeOutcome> _finished;
+        long IRunTimer.TimerMs() { return TimerMsNow(); }
+        long IRunTimer.TimedLoadMs() { return TimedLoadMsNow(); }
+        System.Action<int, float> IRunTimer.SplitReached { get { return _splitReached; } set { _splitReached = value; } }
+        System.Func<Segment, float, RunModeOutcome> IRunTimer.Finished { get { return _finished; } set { _finished = value; } }
+
+        public RunTimerModule()
+        {
+            ArmedScene = -1;
+            ArmedRoute = "";
+            Status = "";
+            ReferenceKind = Reference.Best;
+        }
+
+        // ------------------------------------------------------------------
+        public override void Initialise(ModuleContext ctx)
+        {
+            base.Initialise(ctx);
+            _l = new SafeRunTimerListener(null, ctx.Log);
+
+            Store = new AttemptStore(ctx.Log, ctx.ConfigDirectory);
+            Live = new LiveItemCounts(ctx.Inventory);
+
+            // Pulled only when a state sample is due (5 Hz), not read every
+            // frame and thrown away.
+            Run.Recorder.StateSource = ReadState;
+            _items = new ItemCounter(ctx.Log, ctx.Inventory);
+            ItemCounter.Install(ctx.Log, OverlayPlugin.PluginGuid);
+            Run.Recorder.ItemSource = _items.Fill;
+
+            // Finished runs to the website (Modules/RunUploadModule).
+            _upload = Host.Find<RunUploadModule>();
+            _runMode = Host.Find<RunModeModule>();
+            // Load-removed time reads the game's load state (gotcha 16: say what it found).
+            Ctx.Log.LogInfo("Load-removed time: the game's load state from " + GameLoading.Resolve() + ".");
+            Ctx.Timer = this;   // run mode reads it from the context (T-0466)
+            if (_upload != null)
+            {
+                _upload.CurrentSegment = SegmentForUpload;
+                _upload.SavedRunTexts = SavedRunsForUpload;
+                _upload.RunnerIdNow = RunnerIdNow;
+                _upload.RunnerNameNow = RunnerNameNow;
+            }
+
+            InitSplits(ctx);
+        }
+
+        public override void Shutdown()
+        {
+            ItemCounter.Uninstall();
+        }
+
+        private float[] ReadState()
+        {
+            return Ctx.PlayerState.Read();
+        }
+
+        public override void RegisterHotkeys(HotkeyMap map)
+        {
+            map.Add("run.manualSplit", KeyCode.F12, "Manual split / finish", ManualAdvance);
+            map.Add("run.abort", KeyCode.LeftBracket, "Abort practice run", AbortRun);
+            map.Add("run.cycleComparison", KeyCode.None, "Splits: next comparison", CycleComparison);
+        }
+
+        /// The running timer in ms, -1 when none (run mode's chain).
+        private long TimerMsNow()
+        {
+            return Run.Recorder.State == RunRecorder.RunState.Running ? (long)System.Math.Round(Run.Recorder.Elapsed * 1000.0) : -1;
+        }
+
+        /// Every ms of load the timer has counted, ever (run mode's `load`
+        /// lines take the difference over one load).
+        private long TimedLoadMsNow()
+        {
+            return (long)System.Math.Round(Run.Recorder.LoadClock.Ever * 1000.0);
+        }
+
+        /// A timed segment is armed or running (TAS "Record timed runs").
+        public bool TimedRunArmed
+        {
+            get { return Timing && Segment != null && Run.Recorder.State != RunRecorder.RunState.Idle; }
+        }
+
+        /// The run's state for this spot, Idle when the armed run is
+        /// another spot's or nothing times it (the start strip).
+        public RunRecorder.RunState StateFor(Segment s)
+        {
+            if (s == null || !ReferenceEquals(s, Segment) || !Timing) return RunRecorder.RunState.Idle;
+            return Run.Recorder.State;
+        }
+
+        /// The spot the runner is on: the armed segment, else `FallbackSpot`
+        /// (the practice file's current spot; practice mode off arms nothing).
+        public System.Func<Segment> FallbackSpot;
+
+        private Segment SegmentForUpload()
+        {
+            if (Segment != null) return Segment;
+            return FallbackSpot != null ? FallbackSpot() : null;
+        }
+
+        /// The runner's own saved runs only - an imported .foseg's runs are
+        /// other runners' and theirs to upload.
+        private List<string> SavedRunsForUpload()
+        {
+            Segment s = SegmentForUpload();
+            if (s == null) return null;
+            List<string> texts = Store.RunTexts(s.Id);
+            if (texts == null) return null;
+            string own = RunnerIdNow();
+            List<string> mine = new List<string>(texts.Count);
+            string name = RunnerNameNow();
+            for (int i = 0; i < texts.Count; i++)
+                if (AttemptOwners.IsOwn(AttemptOwners.RunnerIdOf(texts[i]), own))
+                    mine.Add(AttemptFormat.WithRunner(texts[i], own, name));   // an old one: name it, as an export does
+            return mine;
+        }
+
+        public Vector3 PlayerPosition()
+        {
+            return Ctx.Player.Found ? Ctx.Player.Transform.position : Vector3.zero;
+        }
+
+        // --- arming and dropping ------------------------------------------------
+
+        /// The player was placed at a spot (the practice file decided who
+        /// times it: `source`). False when nothing is armed (a plain spot).
+        public bool PlaceAtSpot(Segment s, ArmSource source, string cause)
+        {
+            // Before Segment / the splits move on to the new entry.
+            RecordUnfinished("placed at a spot");
+
+            if (s == null || !s.IsTimed)
+            {
+                ArmSource = _l.PracticeOn ? ArmSource.Practice : ArmSource.None;
+                // A plain spot is a teleport, not a run.
+                Segment = null;
+                Run.Abort();
+                _l.Dropped(DropKind.PlainSpot);
+                Status = s == null
+                    ? "no entry selected"
+                    : "'" + s.Name + "' is a spot, not a timed segment";
+                return false;
+            }
+
+            Segment = s;
+            ArmSource = source;
+            if (source == ArmSource.RunMode && !_l.PracticeOn)
+                Ctx.Log.LogInfo("Run '" + s.Id + "': timed by run mode (practice mode is off).");
+            // Another segment's still-running attempt is not this one's failure.
+            _failedFromOtherSegment = Run.Recorder.State == RunRecorder.RunState.Running &&
+                                      !(s.Id == LoadedSegmentId && s.RouteFingerprint() == ArmedRoute);
+            LoadAttemptsFor(s);
+            ArmRun(cause);
+            _failedFromOtherSegment = false;
+            return true;
+        }
+
+        /// A fresh attempt on the current segment.
+        public void ArmRun(string cause)
+        {
+            _l.Arming();   // a new arming is a new attempt (the restart hold goes)
+
+            RecordUnfinished("re-armed");   // before its splits are cleared
+            DeltaHint = 0;
+            HasDelta = false;
+
+            _armedRevision = Segment.Revision;
+            _armedCheckpoints = Segment.CheckpointsKey();
+            ArmedScene = SceneManager.GetActiveScene().buildIndex;
+            ArmedRoute = Segment.RouteFingerprint();
+
+            Ctx.PlayerState.Resolve();   // T-0397: names must exist before the copy
+            Run.Recorder.StateChannels = Ctx.PlayerState.Channels;
+            Run.Recorder.ChannelSource = delegate { return Ctx.PlayerState.Channels; };
+            if (!_failedFromOtherSegment) _l.Dropping(DropKind.Rearm);   // a Go / restart without a start state re-arms mid-run
+            // The timer primes the start trigger on its first look (standing
+            // in the start zone after teleporting in does not start the run),
+            // captures the item baseline and the events seen so far.
+            Run.Arm(Segment, ArmedRoute, Segment.HasSpawn ? Segment.SpawnPosition : PlayerPosition(),
+                    Live, Ctx.Events.Count, this);
+
+            _l.Armed(cause);
+            SelectReference();
+            ArmSplits();
+            // Said where a Runs tab Restart was clicked (T-0270): this line
+            // replaces the "turned on" one before anyone reads it.
+            Status = _l.TakeArmedPrefix() + "armed: " + Segment.Name;
+            Ctx.Log.LogInfo("Run '" + Segment.Id + "': armed after " + cause + " (start: " + Segment.Start.Describe() + ").");
+        }
+
+        // Run mode ended under a run it timed: back to the runner's own F9
+        // state - with F9 off the timer stops, as F9 off would stop it.
+        private void RunModeEnded()
+        {
+            if (RunTiming.DropOnRunModeEnd(_l.PracticeOn, ArmSource))
+            {
+                if (Segment != null)
+                    Ctx.Log.LogInfo("Run '" + Segment.Id + "': " +
+                                    (Run.Recorder.State == RunRecorder.RunState.Running ? "aborted" : "disarmed") +
+                                    " - run mode ended, practice mode (F9) is off.");
+                _l.Dropping(DropKind.RunModeEnded);
+                RecordUnfinished("run mode ended");
+                Run.Abort();
+                HasDelta = false;
+                Segment = null;
+                _l.Dropped(DropKind.RunModeEnded);
+                Status = "run mode ended - practice mode (F9) is off";
+            }
+            ArmSource = _l.PracticeOn ? ArmSource.Practice : ArmSource.None;
+        }
+
+        /// F9 went off under a run the practice file timed.
+        public void PracticeSwitchedOff()
+        {
+            RecordUnfinished("practice mode off");
+            Run.Abort();
+            HasDelta = false;
+            ArmSource = ArmSource.None;
+            _l.Dropped(DropKind.PracticeOff);
+            Status = "practice mode off";
+        }
+
+        /// The runner's abort ([): kept as an unfinished attempt, the spot
+        /// armed again.
+        public void AbortRun()
+        {
+            _l.Dropping(DropKind.Abort);
+            RecordUnfinished("aborted");
+            Run.Abort();
+            HasDelta = false;
+            _l.Dropped(DropKind.Abort);
+            Status = "aborted";
+
+            if (Segment != null) ArmRun("abort");
+        }
+
+        /// Practice deleted a spot: if it is the armed one, the run, the
+        /// splits, the lines and the "armed" HUD line go with it.
+        public void SpotDeleted(Segment gone)
+        {
+            if (gone == null || Segment == null || !ReferenceEquals(Segment, gone)) return;
+            Ctx.Log.LogInfo("Run '" + gone.Id + "': " + (Run.Recorder.State == RunRecorder.RunState.Running ? "aborted" : "disarmed") +
+                            " - the spot was deleted.");
+            _l.Dropping(DropKind.SpotDeleted);
+            Run.Abort();
+            HasDelta = false;
+            Segment = null;
+            if (ArmSource == ArmSource.RunMode) ArmSource = _l.PracticeOn ? ArmSource.Practice : ArmSource.None;
+            _l.Dropped(DropKind.SpotDeleted);
+            _splitsDirty = true;
+            _l.AttemptsChanged();
+            Status = "the spot was deleted";
+        }
+
+        /// A restart voids the run at once; PlaceAtSpot arms it again once
+        /// the spot is ready.
+        public void Restarting()
+        {
+            _l.Dropping(DropKind.Restart);
+            if (Run.Recorder.State == RunRecorder.RunState.Running && Segment != null)
+                Ctx.Log.LogInfo("Run '" + Segment.Id + "': aborted - restarting the spot.");
+            RecordUnfinished("restart");
+            Run.Abort();
+            HasDelta = false;
+            _l.Dropped(DropKind.Restart);
+            _splitsDirty = true;
+        }
+
+        // Left the level (title screen): the run is not finished and not
+        // saved, and nothing of it is drawn. Going back to the spot (F7,
+        // Go) arms it again.
+        // Recorded as an abort ([): an unfinished attempt (PB chance,
+        // playtime), its line kept as the failed one - and said on screen,
+        // since the runner did not ask for it (runner request: "runs
+        // continue at the main menu").
+        private void LeaveLevel()
+        {
+            bool running = Run.Recorder.State == RunRecorder.RunState.Running;
+            string where = PlayerRef.AtTitleScreen ? "the game went back to the title screen" : "the level unloaded";
+            Ctx.Log.LogInfo("Run '" + Segment.Id + "': " + (running ? "aborted" : "disarmed") +
+                            " - left the level, " + where + " (not saved).");
+            _l.Dropping(DropKind.LeftLevel);
+            RecordUnfinished("left the level");
+            Run.Abort();
+            HasDelta = false;
+            Segment = null;
+            // A run mode run's timing went with it; the next run start arms again.
+            if (ArmSource == ArmSource.RunMode) ArmSource = _l.PracticeOn ? ArmSource.Practice : ArmSource.None;
+            _l.Dropped(DropKind.LeftLevel);
+            Status = (running ? "run aborted - " + where : "left the level") + " - go to the spot again to run it";
+            if (running) Ctx.Notice.Show("Run aborted: " + where + ". Kept as an unfinished attempt.", 6f);
+        }
+
+        // ------------------------------------------------------------------
+        public override void Tick()
+        {
+            RefreshSplits();
+
+            if (Segment != null && SceneManager.GetActiveScene().buildIndex != ArmedScene) LeaveLevel();
+            if (ArmSource == ArmSource.RunMode && !Ctx.Run.Active) RunModeEnded();
+
+            // The replay camera plays the comparison back: no triggers are
+            // read meanwhile (the player is held; no run arms or starts).
+            if (_l.SuspendTriggers) { Run.SyncEvents(Ctx.Events.Count); return; }
+
+            // Events that arrive while nothing is armed are not ours to
+            // act on later.
+            if (!Timing) { Run.SyncEvents(Ctx.Events.Count); return; }
+
+            if (!Ctx.Player.Found || Segment == null) { Run.SyncEvents(Ctx.Events.Count); return; }
+
+            // The segment can be edited while armed. Re-arm against the
+            // new geometry rather than keeping a run pointed at a zone
+            // that has moved.
+            // A running attempt whose checkpoints changed (added, removed,
+            // reordered, moved) cannot be timed against the old layout, and
+            // its splits would not match the new rows (T-0501): it is
+            // stopped as an unfinished one (a gold it set is kept, T-0494)
+            // and the spot re-armed. Other edits wait for the run to end.
+            if (Segment.Revision != _armedRevision &&
+                Run.Recorder.State == RunRecorder.RunState.Running &&
+                Segment.CheckpointsKey() != _armedCheckpoints)
+            {
+                Ctx.Log.LogInfo("Run '" + Segment.Id + "': checkpoints edited mid-run - attempt stopped, spot re-armed.");
+                RecordUnfinished("checkpoints edited");   // under the old route, before the reload
+                LoadAttemptsFor(Segment);
+                ArmRun("checkpoints edited");
+                Status = "checkpoints changed - the attempt was stopped; restart to time it again";
+            }
+            else if (Segment.Revision != _armedRevision &&
+                Run.Recorder.State != RunRecorder.RunState.Running)
+            {
+                LoadAttemptsFor(Segment);
+                ArmRun("segment edit");
+                Status = "segment edited - re-armed";
+            }
+
+            Vector3 pos = Ctx.Player.Transform.position;
+
+            // Item triggers read the live inventory, so it has to be fresh.
+            RefreshTriggerInventory();
+
+            Ctx.PlayerState.Resolve();
+
+            // The triggers, then the clock (Data/RunTimer.Frame); what a start,
+            // a split or the end does comes back through the ITimerSink members
+            // below. Load-removed time reads the game's load state this frame.
+            Run.Frame(pos, Ctx.Player.HorizontalSpeed, Time.unscaledDeltaTime, GameLoading.Now, Live,
+                      Ctx.Events, Time.frameCount, this);
+
+            if (Run.Recorder.State == RunRecorder.RunState.Running && ReferenceAttempt != null)
+            {
+                int hint = DeltaHint;
+                HasDelta = RunCompare.Delta(ReferenceAttempt.Samples, pos, Run.Recorder.Elapsed,
+                                            ref hint, out _delta);
+                DeltaHint = hint;
+            }
+            else HasDelta = false;
+        }
+
+        // Refresh() rebuilds and sorts the stack list - garbage every call, and
+        // this ran every frame of a run with an item trigger (or an item
+        // autosplit). With the item hooks in (Game/ItemCounter) it runs when an
+        // item amount was written, or the inventory object is another one, and
+        // on a quarter-second clock besides for a write the hooks missed.
+        // Without the hooks it is every frame as before.
+        private const float InventoryRefreshEvery = 0.25f;
+        private int _invVersion = -1, _invGeneration = -1;
+        private float _invAt = -10f;
+
+        private void RefreshTriggerInventory()
+        {
+            if (Run.ReferencedItemIds.Count == 0) return;
+            Ctx.Inventory.Resolve();
+            float now = Time.unscaledTime;
+            if (ItemCounter.Watching && ItemCounter.Version == _invVersion && Ctx.Inventory.Generation == _invGeneration &&
+                now >= _invAt && now - _invAt < InventoryRefreshEvery)
+                return;
+            _invVersion = ItemCounter.Version;
+            _invGeneration = Ctx.Inventory.Generation;
+            _invAt = now;
+            Ctx.Inventory.Refresh();
+        }
+
+        // --- ITimerSink: what the timer found, as a runner sees it --------------
+
+        void ITimerSink.RefreshInventory()
+        {
+            Ctx.Inventory.Resolve();
+            Ctx.Inventory.Refresh();
+        }
+
+        void ITimerSink.EventSeen(int index, Vector3 position)
+        {
+            _l.EventSeen(index, position);
+        }
+
+        void ITimerSink.Started()
+        {
+            ClockStarted();
+            Status = "running";
+        }
+
+        void ITimerSink.Split(int row, float t)
+        {
+            RecordSplit(row, t);
+            Status = "split " + Run.Splits.Count + "/" + Segment.Checkpoints.Count +
+                     "  " + Format(t);
+            Ctx.Log.LogInfo("Run '" + Segment.Id + "': checkpoint " + Run.Splits.Count + "/" +
+                            Segment.Checkpoints.Count + " at " + Format(t) + ".");
+            _l.Split(row);   // a gold from practice, a checkpoint state
+        }
+
+        void ITimerSink.EndBlocked(int next, Trigger outstanding)
+        {
+            // Said, not silently ignored: a run that will not
+            // finish looks exactly like a broken end trigger.
+            Status = "end reached, but checkpoint " + (next + 1) + "/" + Segment.Checkpoints.Count +
+                     " (" + outstanding.Describe() + ") was not - the run goes on. F12 skips it.";
+            Ctx.Log.LogInfo("Run '" + Segment.Id + "': end reached with checkpoint " + (next + 1) +
+                            " (" + outstanding.Describe() + ") outstanding" + ItemReading(outstanding) + ".");
+        }
+
+        void ITimerSink.Finished()
+        {
+            FinishRun();
+        }
+
+        void ITimerSink.AutoSplit(string why)
+        {
+            Ctx.Log.LogInfo("Run '" + Segment.Id + "': autosplit on " + why + " at " + Format(Run.Recorder.Elapsed) + ".");
+        }
+
+        /// The clock stands until the first input after a restart (T-0497).
+        float ITimerSink.ClockDt(float dt)
+        {
+            return _l.ClockDt(dt);
+        }
+
+        /// The run just started (by its trigger or F12): the started count,
+        /// the replay's watch, the splits table's fresh rows.
+        private void ClockStarted()
+        {
+            if (Segment != null && !_l.NotRunnersRun)
+            {
+                Started = Mathf.Max(Started, Attempts.Count) + 1;
+                Store.SetStarted(Segment.Id, Started);
+            }
+            _l.Started();
+            ResetSplits();   // the last run's times stay up until now
+        }
+
+        // What an item trigger reads now - the log line a "checkpoint never
+        // fired" report needs.
+        private string ItemReading(Trigger t)
+        {
+            if (t.Kind != TriggerKind.Item) return "";
+            return "; holding " + Live.AmountOf(t.ItemId) + ", " + Run.Baseline.AmountOf(t.ItemId) + " at the start";
+        }
+
+        /// Manual split, or finish when all checkpoints are done. Lets a
+        /// segment be driven by hand while its triggers are still being
+        /// worked out.
+        public void ManualAdvance()
+        {
+            RunRecorder.RunState state = Run.Recorder.State;
+            if (state == RunRecorder.RunState.Armed && !Ctx.Player.Found) return;
+            if (state == RunRecorder.RunState.Idle) { Status = "no run armed"; return; }
+
+            switch (Run.Advance(Ctx.Player.Found ? Ctx.Player.Transform.position : Vector3.zero, Live))
+            {
+                case ManualStep.Started:
+                    ClockStarted();
+                    Status = "running (manual start)";
+                    break;
+
+                case ManualStep.Split:
+                    RecordSplit(Run.Splits.Count - 1, Run.Recorder.Elapsed);
+                    Status = "split " + Run.Splits.Count + " (manual)";
+                    Ctx.Log.LogInfo("Run '" + Segment.Id + "': checkpoint " + Run.Splits.Count + " split by hand at " +
+                                    Format(Run.Recorder.Elapsed) + ".");
+                    break;
+
+                case ManualStep.Finish:
+                    FinishRun();
+                    break;
+            }
+        }
+
+        private void FinishRun()
+        {
+            Attempt done = Run.Finish();
+            if (done == null) { Status = "no run in progress"; return; }
+            _l.RunFinishing(done);
+            FinishedRuns++;
+            LastFinishSeconds = done.Duration;
+            // Played by a TAS replay: shown and logged, never saved.
+            if (_l.NotRunnersRun)
+            {
+                _l.TasFinished(done);
+                Status = "finished " + Format(done.Duration) + " (TAS replay - not saved)";
+                Ctx.Log.LogInfo("Run '" + done.AnchorLabel + "': finished in " + Format(done.Duration) + " by a TAS replay (not saved).");
+                return;
+            }
+            // From a checkpoint state: practice, never a saved run.
+            if (Run.ResumedFrom >= 0) { _l.ResumedFinished(done); return; }
+
+            StampAttempt(done);
+            Attempts.Add(done);
+            PlayedFinished += done.Duration;
+            Store.Save(done);
+            if (_upload != null && Segment != null)
+                _upload.Enqueue(Segment, AttemptFormat.Write(done), done.RunnerId, done.RunnerName);
+            FinishSplits(done);
+            RunModeOutcome outcome = _finished != null ? _finished(Segment, done.Duration) : null;
+            _l.ResultsFor(done, outcome);
+
+            Attempt best = RunCompare.Best(Attempts);
+            bool isPb = ReferenceEquals(best, done);
+
+            Status = "finished " + Format(done.Duration) + (isPb ? "   NEW BEST" : "");
+            SelectReference();
+            Ctx.Log.LogInfo("Run '" + done.AnchorLabel + "': finished in " + Format(done.Duration) + (isPb ? " (best)" : "") +
+                            " - " + done.Splits.Length + " split time(s) saved, runner '" + done.RunnerName + "' (" + done.RunnerId + ")" +
+                            "; load-removed " + Format(LoadClock.LrtOf(done)) + " (" + LoadClock.Describe(done.Loads, done.LoadTime) + ").");
+            _l.RunFinished(done, isPb);
+        }
+
+        public void LoadAttemptsFor(Segment s)
+        {
+            string route = s.RouteFingerprint();
+            if (s.Id == LoadedSegmentId && route == ArmedRoute) return;
+
+            LoadedSegmentId = s.Id;
+            Attempts.Clear();
+            _otherRouteCount = 0;
+
+            // Attempts are keyed on the segment id so they can be
+            // compared between players - but moving a start zone changes
+            // what the times mean while leaving the id alone. Times from
+            // a different route are kept on disk and left out of the
+            // comparison rather than silently racing the new one.
+            List<Attempt> all = Store.LoadAll(s.Id);
+            // Other runners' attempts (an imported .foseg) compare, never
+            // count (Data/AttemptOwners, v0.24.190).
+            string own = RunnerIdNow();
+            List<Attempt> others = new List<Attempt>();
+
+            for (int i = 0; i < all.Count; i++)
+            {
+                // An empty route means the attempt predates route
+                // tracking; treat it as belonging to the current one
+                // rather than throwing away someone's history.
+                if (all[i].Route.Length > 0 && all[i].Route != route)
+                {
+                    _otherRouteCount++;
+                    continue;
+                }
+
+                if (AttemptOwners.IsOwn(all[i].RunnerId, own)) Attempts.Add(all[i]);
+                else others.Add(all[i]);
+            }
+            // The practice file clears another segment's lines and failure,
+            // takes the other runners' times as comparisons, and loads its
+            // checkpoint practice.
+            int otherRunners = _l.AttemptsLoaded(s, others);
+            _l.AttemptsChanged();
+            Started = Mathf.Max(Store.Started(s.Id), Attempts.Count);
+            LoadPlaytime(s.Id, all, own);
+
+            Ctx.Log.LogInfo("Loaded " + Attempts.Count + " attempt(s) for " + s.Id +
+                            (others.Count > 0 ? ", " + others.Count + " by other runners (" + otherRunners + " runner(s), comparisons only)" : "") +
+                            (_otherRouteCount > 0 ? " (" + _otherRouteCount + " from another route)" : ""));
+        }
+
+        /// The comparison's attempt for the delta, the ghost and the lines.
+        public void SelectReference()
+        {
+            _l.AttemptsChanged();
+            switch (ReferenceKind)
+            {
+                case Reference.Best:
+                case Reference.BestSegments:   // no single attempt: race the PB's line
+                    ReferenceAttempt = RunCompare.Best(Attempts);
+                    break;
+                case Reference.Last:
+                    ReferenceAttempt = Attempts.Count > 0 ? Attempts[Attempts.Count - 1] : null;
+                    break;
+                case Reference.Average:
+                    ReferenceAttempt = NearestToAverage();
+                    break;
+                case Reference.Runner:   // another runner's PB from the website
+                    ReferenceAttempt = _l.ExternalReference(Reference.Runner);
+                    break;
+                case Reference.LiveSplit:   // times only: race your own PB's line
+                    ReferenceAttempt = RunCompare.Best(Attempts);
+                    break;
+            }
+        }
+
+        private Attempt NearestToAverage()
+        {
+            float avg = RunCompare.AverageDuration(Attempts);
+            if (avg <= 0f) return null;
+
+            Attempt best = null;
+            float bestGap = float.MaxValue;
+
+            for (int i = 0; i < Attempts.Count; i++)
+            {
+                if (!Attempts[i].Completed) continue;
+                float gap = Mathf.Abs(Attempts[i].Duration - avg);
+                if (gap >= bestGap) continue;
+                bestGap = gap;
+                best = Attempts[i];
+            }
+            return best;
+        }
+
+        /// "23 attempts (9 finished)", or "9 attempts" when every one finished.
+        public string AttemptsText()
+        {
+            int started = Mathf.Max(Started, Attempts.Count);
+            return started + " attempts" + (started > Attempts.Count ? " (" + Attempts.Count + " finished)" : "");
+        }
+
+        public static string Format(float seconds)
+        {
+            int m = (int)(seconds / 60f);
+            float s = seconds - m * 60f;
+            return m.ToString("00") + ":" + s.ToString("00.000");
+        }
+
+        // --- the HUD's Run / Delta / LRT / Next / Last values ------------------------
+
+        public override void ContributeHud(HudBuilder hud)
+        {
+            if (!Timing) return;
+
+            if (Segment == null)
+            {
+                hud.Pair("Run", "no timed segment selected");   // why there is no timer (no splits panel either)
+                return;
+            }
+
+            // One number, one value, nothing appended (author, 2026-10-14,
+            // T-0336): the clock is the Run timer - here only when it is not
+            // in the splits panel - and the delta its own value.
+            bool running = Run.Recorder.State == RunRecorder.RunState.Running;
+            if (!TimerInPanel) hud.Pair("Run", HudClock(running));
+            if (running)
+            {
+                if (HasDelta && hud.Shows(DeltaLabel)) hud.Pair(DeltaLabel, ClockText.Signed(_delta));
+                // Built only when shown (off by default): a string a refresh.
+                if (hud.Shows(LrtLabel)) hud.Pair(LrtLabel, ClockText.Clock(Run.Recorder.Lrt));
+
+                if (Run.Sequence.OnlyEndLeft) hud.Pair("Next", "finish");
+                else
+                {
+                    int next = Run.Sequence.Next, of = Segment.Checkpoints.Count;
+                    if (next != _hudNextAt || of != _hudNextOf || _hudNext == null)
+                    {
+                        _hudNextAt = next;
+                        _hudNextOf = of;
+                        _hudNext = "checkpoint " + (next + 1) + "/" + of;
+                    }
+                    hud.Pair("Next", _hudNext);
+                }
+            }
+            else if (Attempts.Count > 0 && hud.Shows(LrtLabel)) hud.Pair(LrtLabel, HudLastLrt());
+            // The previous time stays in view while the next one runs
+            // (runners: the HUD showed only the current one).
+            if (Attempts.Count > 0) hud.Pair("Last", HudLast());
+        }
+
+        // The HUD's Delta and load-removed time values (Data/HudLines).
+        private const string DeltaLabel = "Delta", LrtLabel = "LRT";
+        private string _hudLrtLast, _hudClock;
+        private Attempt _hudLrtLastFor;
+        private float _hudClockFor = float.NaN;
+
+        /// The Run timer value: the panel timer's text (LiveSplit's look, the
+        /// splits' time decimals) - running, a string a refresh as before;
+        /// between runs kept until it moves.
+        private string HudClock(bool running)
+        {
+            float t = TimerSeconds(running);
+            if (!running && _hudClock != null && t == _hudClockFor) return _hudClock;
+            _hudClockFor = t;
+            _hudClock = new string(_timerChars, 0, TimerText.Write(_timerChars, t, TimeDecimals.Value));
+            return _hudClock;
+        }
+
+        // The last attempt's, kept until another attempt is the last.
+        private string HudLastLrt()
+        {
+            Attempt a = Attempts[Attempts.Count - 1];
+            if (_hudLrtLast == null || !ReferenceEquals(a, _hudLrtLastFor))
+            {
+                _hudLrtLastFor = a;
+                _hudLrtLast = ClockText.Clock(LoadClock.LrtOf(a));
+            }
+            return _hudLrtLast;
+        }
+
+        // The HUD's texts that only change with the run's state, kept until
+        // they do (the HUD refreshes ten times a second).
+        private string _hudNext, _hudLast;
+        private int _hudNextAt = -1, _hudNextOf = -1;
+        private float _hudLastFor = float.NaN;
+
+        private string HudLast()
+        {
+            float d = Attempts[Attempts.Count - 1].Duration;
+            if (_hudLast == null || d != _hudLastFor) { _hudLastFor = d; _hudLast = Format(d); }
+            return _hudLast;
+        }
+    }
+}

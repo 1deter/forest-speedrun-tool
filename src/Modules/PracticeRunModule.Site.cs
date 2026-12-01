@@ -13,7 +13,7 @@ namespace ForestOverlay.Modules
     // once and becomes the reference - table, delta, ghost and lines race
     // it as they race your own PB.
     //
-    // Kept apart (author, 2026-09-27): their runs never join _attempts, so
+    // Kept apart (author, 2026-09-27): their runs never join _timer.Attempts, so
     // your PB, golds and sum of best stay your own. Only the same route
     // compares - the board is asked for by route fingerprint.
     // ------------------------------------------------------------------
@@ -55,7 +55,7 @@ namespace ForestOverlay.Modules
         private void RunsTabOpened()
         {
             if (_runMode != null) _runMode.RunsTabOpened();
-            if (_run.Recorder.State == RunRecorder.RunState.Running || !Ctx.Network.Refresh.Value) return;
+            if (_timer.Run.Recorder.State == RunRecorder.RunState.Running || !Ctx.Network.Refresh.Value) return;
             if (_boardFailed) FetchBoard();
             else MaybeFetchBoard();
         }
@@ -65,8 +65,8 @@ namespace ForestOverlay.Modules
         /// (new PBs by others).
         private void MaybeFetchBoard()
         {
-            if (_segment == null) return;
-            string key = _segment.Id + "|" + _armedRoute;
+            if (_timer.Segment == null) return;
+            string key = _timer.Segment.Id + "|" + _timer.ArmedRoute;
             if (key != _boardKey) ClearBoard(key);
             else if (Time.unscaledTime < _boardFetchedAt + BoardMaxAge) return;
             // Automatic refresh off (Settings > Network, T-0326): the Runs
@@ -81,12 +81,12 @@ namespace ForestOverlay.Modules
 
         private void FetchBoard()
         {
-            if (_segment == null || _boardFetching == _boardKey) return;
+            if (_timer.Segment == null || _boardFetching == _boardKey) return;
             if (string.IsNullOrEmpty(SiteUrl)) { _boardState = "Other runners: no website address set."; return; }
             _boardFetching = _boardKey;
             _boardFetchedAt = Time.unscaledTime;
             if (_others.Count == 0) _boardState = "Other runners: asking the website...";
-            Ctx.Runner.StartCoroutine(FetchBoardRoutine(_boardKey, SiteBoard.Url(SiteUrl, _segment.Id, _armedRoute), SplitRows));
+            Ctx.Runner.StartCoroutine(FetchBoardRoutine(_boardKey, SiteBoard.Url(SiteUrl, _timer.Segment.Id, _timer.ArmedRoute), _timer.SplitRows));
         }
 
         private IEnumerator FetchBoardRoutine(string key, string url, int rows)
@@ -111,7 +111,7 @@ namespace ForestOverlay.Modules
 
             _boardFailed = false;
             _siteOthers.Clear();
-            _siteOthers.AddRange(SiteBoard.Others(board, RunnerIdNow(), rows));
+            _siteOthers.AddRange(SiteBoard.Others(board, _timer.RunnerIdNow(), rows));
             Ctx.Log.LogInfo("Site board '" + key + "': " + board.Count + " runner(s), " + _siteOthers.Count + " to compare with.");
             _boardState = _siteOthers.Count == 0
                 ? (board.Count == 0 ? "Other runners: no runs of this version of the spot on the website yet."
@@ -138,10 +138,10 @@ namespace ForestOverlay.Modules
             _runnerPick = -1;
             for (int i = 0; i < _others.Count; i++)
                 if (_others[i].RunnerId == _runnerPickId) _runnerPick = i;
-            if (_referenceKind == Reference.Runner && _runnerPick < 0) _referenceKind = Reference.Best;
+            if (_timer.ReferenceKind == Reference.Runner && _runnerPick < 0) _timer.ReferenceKind = Reference.Best;
             RefreshRunnerPickText();
-            SelectReference();
-            _splitsDirty = true;
+            _timer.SelectReference();
+            _timer.MarkSplitsDirty();
             _xOthersDirty = true;
             _xDirty = true;
         }
@@ -197,7 +197,7 @@ namespace ForestOverlay.Modules
             _runnerRuns[e.RunId] = a;
             Ctx.Log.LogInfo("Site run " + e.RunId + " (" + e.Name + ", " + Format(a.Duration) + "): " + a.Samples.Count +
                             " samples - the reference for '" + key + "'.");
-            if (ReferenceEquals(PickedRunner, e) && _referenceKind == Reference.Runner) SelectReference();
+            if (ReferenceEquals(PickedRunner, e) && _timer.ReferenceKind == Reference.Runner) _timer.SelectReference();
         }
 
         private void PickRunner(int index)
@@ -205,10 +205,10 @@ namespace ForestOverlay.Modules
             if (_others.Count == 0) return;
             _runnerPick = (index % _others.Count + _others.Count) % _others.Count;
             _runnerPickId = _others[_runnerPick].RunnerId;
-            _referenceKind = Reference.Runner;
+            _timer.ReferenceKind = Reference.Runner;
             RefreshRunnerPickText();
-            SelectReference();
-            _splitsDirty = true;
+            _timer.SelectReference();
+            _timer.MarkSplitsDirty();
         }
 
         private void RefreshRunnerPickText()
@@ -223,20 +223,20 @@ namespace ForestOverlay.Modules
         /// The Runs tab's row under "Compare to"; returns the new y.
         private float DrawRunnersSection(float y, float w)
         {
-            if (_segment == null) return y;
+            if (_timer.Segment == null) return y;
             if (!ReferenceEquals(_boardText.text, _boardState)) _boardText.text = _boardState;
 
             if (_others.Count > 0)
             {
-                bool on = UiKit.Toggle(new Rect(0, y, 130, 20), _referenceKind == Reference.Runner, " another runner");
-                if (on && _referenceKind != Reference.Runner) PickRunner(_runnerPick < 0 ? 0 : _runnerPick);
+                bool on = UiKit.Toggle(new Rect(0, y, 130, 20), _timer.ReferenceKind == Reference.Runner, " another runner");
+                if (on && _timer.ReferenceKind != Reference.Runner) PickRunner(_runnerPick < 0 ? 0 : _runnerPick);
                 if (WinPx.Button(new Rect(134, y, 24, 20), "<")) PickRunner(_runnerPick < 0 ? _others.Count - 1 : _runnerPick - 1);
                 if (WinPx.Button(new Rect(162, y, 24, 20), ">")) PickRunner(_runnerPick < 0 ? 0 : _runnerPick + 1);
                 WinPx.Label(new Rect(192, y, Mathf.Max(40f, w - 282f), 20), _runnerPickText);
                 y += 24f;
             }
             // Never during a run: its comparison must not change under it.
-            if (!Ctx.Network.Refresh.Value && _run.Recorder.State != RunRecorder.RunState.Running)
+            if (!Ctx.Network.Refresh.Value && _timer.Run.Recorder.State != RunRecorder.RunState.Running)
             {
                 GUI.enabled = _boardFetching != _boardKey;
                 Rect checkR = new Rect(0, y, 90, 20);

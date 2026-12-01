@@ -107,9 +107,9 @@ namespace ForestOverlay.Modules
             _replayCam = _lineHost.AddComponent<FreeCamBehaviour>();
             _replayCam.Owner = "the replay camera";
             _replayCam.InputEnabled = false;
-            _run.Recorder.LookSource = ReadLook;
+            _timer.Run.Recorder.LookSource = ReadLook;
             _animReader = new AnimReader(ctx.Inventory);
-            _run.Recorder.AnimSource = ReadAnim;
+            _timer.Run.Recorder.AnimSource = ReadAnim;
         }
 
         /// The arms' animator state read while a run records (the `ak|` /
@@ -160,10 +160,10 @@ namespace ForestOverlay.Modules
             else
             {
                 if (!Enabled) { SetCamStatus("Practice mode is off - turn it on (F9) and Go to a timed segment with a finished run."); return; }
-                if (_segment == null) { SetCamStatus("No timed segment - Go to one in the Practice tab first."); return; }
-                if (_reference == null || _reference.Samples.Count < 2) { SetCamStatus("No comparison run to watch - finish a run of this segment first (or pick another Compare to)."); return; }
+                if (_timer.Segment == null) { SetCamStatus("No timed segment - Go to one in the Practice tab first."); return; }
+                if (_timer.ReferenceAttempt == null || _timer.ReferenceAttempt.Samples.Count < 2) { SetCamStatus("No comparison run to watch - finish a run of this segment first (or pick another Compare to)."); return; }
             }
-            if (_run.Recorder.State == RunRecorder.RunState.Running) { SetCamStatus("A run is going - finish or abort it first."); return; }
+            if (_timer.Run.Recorder.State == RunRecorder.RunState.Running) { SetCamStatus("A run is going - finish or abort it first."); return; }
             if (!Ctx.Player.Found) { SetCamStatus("No player yet."); return; }
             Camera cam = Camera.main;
             if (cam == null) { SetCamStatus("No main camera."); return; }
@@ -187,11 +187,11 @@ namespace ForestOverlay.Modules
             _ghostYaw = ReplayCamera.HeadingAt(src, 0f, 0f);
             _camSnap = true;
             _nextCameraText = 0f;
-            _splitsDirty = true;
+            _timer.MarkSplitsDirty();
             Ctx.Practice.Mark("replay camera");
             StartReplayKeys(src);   // the input overlay plays the run's keys
             SetCamStatus("");
-            Ctx.Log.LogInfo("Replay camera: on - " + (take ? "the recording" : "'" + _segment.Id + "' comparison run") + " of " + _clock.Duration.ToString("0.00") + " s, " +
+            Ctx.Log.LogInfo("Replay camera: on - " + (take ? "the recording" : "'" + _timer.Segment.Id + "' comparison run") + " of " + _clock.Duration.ToString("0.00") + " s, " +
                             src.Looks.Count + " look sample(s), " + src.Samples.Count + " position(s), view " +
                             ReplayCamera.Label(_camView) + ". " + _replayCam.LastReport + ".");
             if (Host == null || !Host.AnyPanelOpen())
@@ -213,7 +213,7 @@ namespace ForestOverlay.Modules
             _camSource = null;
             if (_lines != null) _lines.PathCount = 0;
             _camHud = "";
-            _splitsDirty = true;   // the panel and the timer go back to the live run
+            _timer.MarkSplitsDirty();   // the panel and the timer go back to the live run
             SetCamStatus("Replay camera off (" + why + ").");
             Ctx.Log.LogInfo("Replay camera: off - " + why + ", at " + _clock.T.ToString("0.00") + " s.");
         }
@@ -250,8 +250,8 @@ namespace ForestOverlay.Modules
             if (!_replayCam.Active) { EndReplayCamera("the camera changed (a load)"); return; }
             if (!_watchTake && !Enabled) { EndReplayCamera("practice mode off"); return; }
             if (Ctx.Run.Active && Ctx.Run.Locks("replaycam")) { EndReplayCamera("run mode"); return; }
-            if (_run.Recorder.State == RunRecorder.RunState.Running) { EndReplayCamera("a run started"); return; }
-            if (!Ctx.Player.Found || (!_watchTake && _segment == null)) { EndReplayCamera("no player / segment"); return; }
+            if (_timer.Run.Recorder.State == RunRecorder.RunState.Running) { EndReplayCamera("a run started"); return; }
+            if (!Ctx.Player.Found || (!_watchTake && _timer.Segment == null)) { EndReplayCamera("no player / segment"); return; }
             Attempt src = Watched;
             if (src == null || src.Samples.Count < 2) { EndReplayCamera(_watchTake ? "no recording" : "no comparison run"); return; }
             if (!ReferenceEquals(_camSource, src))
@@ -447,7 +447,7 @@ namespace ForestOverlay.Modules
         // --- the ghost's figure (UpdateLines) --------------------------------------------
 
         /// The Map tab (Modules/MapModule): the segment being timed - reads only.
-        public Segment TimedSegment { get { return _segment; } }
+        public Segment TimedSegment { get { return _timer.Segment; } }
 
         /// The ghost at `t` into RunLineBehaviour: position always, the
         /// figure's lines when the look is Figure. Hidden in first person

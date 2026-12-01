@@ -19,7 +19,7 @@ namespace ForestOverlay.Modules
     // comparison's too - names it and the time it was at that spot.
     //
     // Kept apart like the other runners' runs (Site.cs): extras are drawn
-    // only; they never join _attempts, the table or the ghost. The choice
+    // only; they never join _timer.Attempts, the table or the ghost. The choice
     // is one config string (Data/ExtraPicks: pb, last, best, runner:<id>).
     // A run that is already drawn (the comparison itself, or an earlier
     // extra) is drawn once and the options say so.
@@ -103,12 +103,12 @@ namespace ForestOverlay.Modules
 
         private Attempt ExtraBestSegments(Attempt pb)
         {
-            int n = _attempts.Count;
-            Attempt last = n > 0 ? _attempts[n - 1] : null;
-            if (n != _xBestCount || !ReferenceEquals(last, _xBestLast) || _xBestSeg != _loadedSegmentId)
+            int n = _timer.Attempts.Count;
+            Attempt last = n > 0 ? _timer.Attempts[n - 1] : null;
+            if (n != _xBestCount || !ReferenceEquals(last, _xBestLast) || _xBestSeg != _timer.LoadedSegmentId)
             {
-                _xBestCount = n; _xBestLast = last; _xBestSeg = _loadedSegmentId;
-                _xBest = pb == null || pb.Splits == null ? null : BestSegmentsRun.Build(_attempts, pb.Splits.Length);
+                _xBestCount = n; _xBestLast = last; _xBestSeg = _timer.LoadedSegmentId;
+                _xBest = pb == null || pb.Splits == null ? null : BestSegmentsRun.Build(_timer.Attempts, pb.Splits.Length);
             }
             return _xBest;
         }
@@ -124,7 +124,7 @@ namespace ForestOverlay.Modules
             _xDirty = false;
             if (!string.Equals(_xBoardKey, _boardKey)) { _xBoardKey = _boardKey; _xFailed.Clear(); _xFetching.Clear(); }
 
-            Attempt pb = _xPicks.Count > 0 ? RunCompare.Best(_attempts) : null;
+            Attempt pb = _xPicks.Count > 0 ? RunCompare.Best(_timer.Attempts) : null;
             int sig = 0;
             for (int i = 0; i < XN; i++)
             {
@@ -134,7 +134,7 @@ namespace ForestOverlay.Modules
                 string name = "";
                 int state = XOk;
                 if (tok == ExtraPicks.Pb) { run = pb; name = "Personal best"; }
-                else if (tok == ExtraPicks.Last) { run = _attempts.Count > 0 ? _attempts[_attempts.Count - 1] : null; name = "Last run"; }
+                else if (tok == ExtraPicks.Last) { run = _timer.Attempts.Count > 0 ? _timer.Attempts[_timer.Attempts.Count - 1] : null; name = "Last run"; }
                 else if (tok == ExtraPicks.Best) { run = ExtraBestSegments(pb); name = "Best segments"; }
                 else if (tok.StartsWith(ExtraPicks.RunnerPrefix))
                 {
@@ -162,7 +162,7 @@ namespace ForestOverlay.Modules
                 if (state == XOk && run == null) state = XNone;
                 if (state == XOk)
                 {
-                    bool dup = ReferenceEquals(run, _reference);
+                    bool dup = ReferenceEquals(run, _timer.ReferenceAttempt);
                     for (int j = 0; j < i && !dup; j++) if (ReferenceEquals(_xRun[j], run)) dup = true;
                     if (dup) { state = XDup; run = null; }
                 }
@@ -358,7 +358,7 @@ namespace ForestOverlay.Modules
             if (key != _xPickKey)
             {
                 _xPickKey = key;
-                _xPickText.text = (pk < XN ? _xName[pk] : ComparisonName()) + "  " + Format(_xAimT[pk]);
+                _xPickText.text = (pk < XN ? _xName[pk] : _timer.ComparisonName()) + "  " + Format(_xAimT[pk]);
                 _xPickW = -1f;
             }
             if (_xPickW < 0f) _xPickW = _xStyle.CalcSize(_xPickText).x;

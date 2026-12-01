@@ -1,0 +1,163 @@
+using System;
+using System.Collections.Generic;
+using BepInEx.Logging;
+using ForestOverlay.Data;
+using UnityEngine;
+
+namespace ForestOverlay.Core
+{
+    // ------------------------------------------------------------------
+    // What the practice file adds to the timer of record (T-0467).
+    //
+    // RunTimerModule (Core) times a run and shows its splits; it never names
+    // a practice type (decisions.md *Two files*). Everything practice does
+    // around a run - run lines, replay and the camera, checkpoint states,
+    // the results panel, the restart hold, the comparisons from another
+    // runner or a LiveSplit file, a TAS replay - is a listener the practice
+    // module sets. With none set (the run file alone) every answer is the
+    // plain one: practice mode off, nothing to clear, no results panel.
+    //
+    // Every call goes through SafeRunTimerListener: a listener that throws
+    // is logged once and skipped, never able to disable the timer of record.
+    // ------------------------------------------------------------------
+
+    /// Why an attempt is being dropped (RunTimerModule.Drop*).
+    public enum DropKind
+    {
+        Rearm,          // a new arming over a running attempt
+        PracticeOff,    // F9 off
+        Abort,          // the abort key
+        SpotDeleted,
+        Restart,
+        LeftLevel,
+        RunModeEnded,
+        PlainSpot       // placed at a spot that is not timed
+    }
+
+    public interface IRunTimerListener
+    {
+        // --- questions ---------------------------------------------------------
+
+        /// F9: practice mode is on.
+        bool PracticeOn { get; }
+        /// The run being played is a TAS replay's: shown, never the runner's.
+        bool NotRunnersRun { get; }
+        /// The replay camera plays the comparison: no triggers are read.
+        bool SuspendTriggers { get; }
+        /// A comparison run is being watched (replay camera / bar) and its clock.
+        bool WatchingComparison { get; }
+        float WatchClock { get; }
+        /// The results panel is up (the splits panel steps aside).
+        bool ResultsShowing { get; }
+        /// The Runs tab is on screen.
+        bool TabShowing { get; }
+        /// The clock's dt this frame (a restart hold stands it).
+        float ClockDt(float dt);
+        /// Said once by the arming that follows a Restart that turned
+        /// practice mode on ("practice mode turned on - "), else "".
+        string TakeArmedPrefix();
+
+        // --- the comparisons from another runner / a LiveSplit file -----------
+
+        Attempt ExternalReference(Reference kind);
+        /// The comparison's split times, null = use the personal best's.
+        float[] ExternalSplits(Reference kind);
+        /// The comparison's name, null = "Personal best".
+        string ExternalName(Reference kind);
+        /// Picks the next external comparison after `current`; false = none,
+        /// the timer goes on to its own four.
+        bool NextExternal(Reference current);
+
+        // --- events ----------------------------------------------------------------
+
+        /// About to arm: cancel the restart hold and its notice.
+        void Arming();
+        /// Armed: the board fetch, the linked file.
+        void Armed(string cause);
+        /// An attempt is about to be dropped (its line is kept, the
+        /// auto-restart stopped); then it was (lines / preview cleared).
+        void Dropping(DropKind why);
+        void Dropped(DropKind why);
+        /// A segment's attempts were loaded; the others' are comparisons
+        /// only. Returns how many other runners there were.
+        int AttemptsLoaded(Segment s, List<Attempt> others);
+        /// The attempts or the reference changed (the Runs tab's list).
+        void AttemptsChanged();
+        /// A new event, before the occurrence gate (a replay records it).
+        void EventSeen(int at, Vector3 position);
+        /// The clock started (the replay watch begins).
+        void Started();
+        /// A checkpoint fired by its trigger (a gold, a checkpoint state).
+        void Split(int row);
+        /// The stats for a run are built (practice's golds join them).
+        void StatsBuilt(SplitStats stats);
+        /// A new run or segment: the results panel closes.
+        void ResultsClose();
+
+        // --- the end --------------------------------------------------------------------
+
+        void RunFinishing(Attempt done);
+        void TasFinished(Attempt done);
+        void ResumedFinished(Attempt done);
+        void ResultsFor(Attempt done, RunModeOutcome outcome);
+        void RunFinished(Attempt done, bool isPb);
+    }
+
+    /// The listener behind a try / catch: one warning per failing member,
+    /// then it is skipped for good (the timer of record outlives any
+    /// practice feature). Null inside = nothing practice is there.
+    public sealed class SafeRunTimerListener : IRunTimerListener
+    {
+        private readonly IRunTimerListener _l;
+        private readonly ManualLogSource _log;
+        private readonly HashSet<string> _warned = new HashSet<string>();
+
+        public SafeRunTimerListener(IRunTimerListener inner, ManualLogSource log)
+        {
+            _l = inner;
+            _log = log;
+        }
+
+        private void Fail(string what, Exception e)
+        {
+            if (_warned.Add(what))
+                _log.LogWarning("Run timer: the practice listener failed in " + what + " (skipped from now on): " + e);
+        }
+
+        private bool Off(string what) { return _l == null || _warned.Contains(what); }
+
+        public bool PracticeOn { get { if (Off("PracticeOn")) return false; try { return _l.PracticeOn; } catch (Exception e) { Fail("PracticeOn", e); return false; } } }
+        public bool NotRunnersRun { get { if (Off("NotRunnersRun")) return false; try { return _l.NotRunnersRun; } catch (Exception e) { Fail("NotRunnersRun", e); return false; } } }
+        public bool SuspendTriggers { get { if (Off("SuspendTriggers")) return false; try { return _l.SuspendTriggers; } catch (Exception e) { Fail("SuspendTriggers", e); return false; } } }
+        public bool WatchingComparison { get { if (Off("WatchingComparison")) return false; try { return _l.WatchingComparison; } catch (Exception e) { Fail("WatchingComparison", e); return false; } } }
+        public float WatchClock { get { if (Off("WatchClock")) return 0f; try { return _l.WatchClock; } catch (Exception e) { Fail("WatchClock", e); return 0f; } } }
+        public bool ResultsShowing { get { if (Off("ResultsShowing")) return false; try { return _l.ResultsShowing; } catch (Exception e) { Fail("ResultsShowing", e); return false; } } }
+        public bool TabShowing { get { if (Off("TabShowing")) return false; try { return _l.TabShowing; } catch (Exception e) { Fail("TabShowing", e); return false; } } }
+
+        public float ClockDt(float dt) { if (Off("ClockDt")) return dt; try { return _l.ClockDt(dt); } catch (Exception e) { Fail("ClockDt", e); return dt; } }
+        public string TakeArmedPrefix() { if (Off("TakeArmedPrefix")) return ""; try { return _l.TakeArmedPrefix(); } catch (Exception e) { Fail("TakeArmedPrefix", e); return ""; } }
+
+        public Attempt ExternalReference(Reference kind) { if (Off("ExternalReference")) return null; try { return _l.ExternalReference(kind); } catch (Exception e) { Fail("ExternalReference", e); return null; } }
+        public float[] ExternalSplits(Reference kind) { if (Off("ExternalSplits")) return null; try { return _l.ExternalSplits(kind); } catch (Exception e) { Fail("ExternalSplits", e); return null; } }
+        public string ExternalName(Reference kind) { if (Off("ExternalName")) return null; try { return _l.ExternalName(kind); } catch (Exception e) { Fail("ExternalName", e); return null; } }
+        public bool NextExternal(Reference current) { if (Off("NextExternal")) return false; try { return _l.NextExternal(current); } catch (Exception e) { Fail("NextExternal", e); return false; } }
+
+        public void Arming() { if (Off("Arming")) return; try { _l.Arming(); } catch (Exception e) { Fail("Arming", e); } }
+        public void Armed(string cause) { if (Off("Armed")) return; try { _l.Armed(cause); } catch (Exception e) { Fail("Armed", e); } }
+        public void Dropping(DropKind why) { if (Off("Dropping")) return; try { _l.Dropping(why); } catch (Exception e) { Fail("Dropping", e); } }
+        public void Dropped(DropKind why) { if (Off("Dropped")) return; try { _l.Dropped(why); } catch (Exception e) { Fail("Dropped", e); } }
+        public int AttemptsLoaded(Segment s, List<Attempt> others) { if (Off("AttemptsLoaded")) return 0; try { return _l.AttemptsLoaded(s, others); } catch (Exception e) { Fail("AttemptsLoaded", e); return 0; } }
+        public void AttemptsChanged() { if (Off("AttemptsChanged")) return; try { _l.AttemptsChanged(); } catch (Exception e) { Fail("AttemptsChanged", e); } }
+        public void EventSeen(int at, Vector3 position) { if (Off("EventSeen")) return; try { _l.EventSeen(at, position); } catch (Exception e) { Fail("EventSeen", e); } }
+        public void Started() { if (Off("Started")) return; try { _l.Started(); } catch (Exception e) { Fail("Started", e); } }
+        public void Split(int row) { if (Off("Split")) return; try { _l.Split(row); } catch (Exception e) { Fail("Split", e); } }
+        public void StatsBuilt(SplitStats stats) { if (Off("StatsBuilt")) return; try { _l.StatsBuilt(stats); } catch (Exception e) { Fail("StatsBuilt", e); } }
+        public void ResultsClose() { if (Off("ResultsClose")) return; try { _l.ResultsClose(); } catch (Exception e) { Fail("ResultsClose", e); } }
+
+        public void RunFinishing(Attempt done) { if (Off("RunFinishing")) return; try { _l.RunFinishing(done); } catch (Exception e) { Fail("RunFinishing", e); } }
+        public void TasFinished(Attempt done) { if (Off("TasFinished")) return; try { _l.TasFinished(done); } catch (Exception e) { Fail("TasFinished", e); } }
+        public void ResumedFinished(Attempt done) { if (Off("ResumedFinished")) return; try { _l.ResumedFinished(done); } catch (Exception e) { Fail("ResumedFinished", e); } }
+        public void ResultsFor(Attempt done, RunModeOutcome outcome) { if (Off("ResultsFor")) return; try { _l.ResultsFor(done, outcome); } catch (Exception e) { Fail("ResultsFor", e); } }
+        public void RunFinished(Attempt done, bool isPb) { if (Off("RunFinished")) return; try { _l.RunFinished(done, isPb); } catch (Exception e) { Fail("RunFinished", e); } }
+    }
+}

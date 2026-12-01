@@ -24,11 +24,10 @@ namespace ForestOverlay.Modules
     // A segment with no triggers is just a teleport; this module ignores
     // it rather than inventing a run around it.
     // ------------------------------------------------------------------
-    public sealed partial class PracticeRunModule : OverlayModule, IRunTimer, ITimerSink
+    public sealed partial class PracticeRunModule : OverlayModule, IRunTimerListener
     {
         public override ModuleKind Kind { get { return ModuleKind.Practice; } }
 
-        public enum Reference { Best, Last, Average, BestSegments, Runner, LiveSplit }
 
         public override string Id { get { return "practicerun"; } }
         public override string DisplayName { get { return "Practice runs"; } }
@@ -40,50 +39,11 @@ namespace ForestOverlay.Modules
         /// or not one was wanted.
         public bool Enabled;
 
-        /// Who armed the run: F9, or a run spot's run start in run mode,
-        /// which times it whatever F9 says (Data/RunTiming).
-        private ArmSource _armSource = ArmSource.None;
-
-        /// The timer works: F9 on, or a run mode run while run mode is on.
-        /// Gates the triggers, the HUD's Run line, splits and results - not
-        /// what else F9 does (run lines, auto-restart, the practice revive).
-        private bool Timing { get { return RunTiming.TimingOn(Enabled, _armSource, Ctx.Run.Active); } }
-
-        // The timer of record's state machine (Data/RunTimer): the clock, the
-        // start, the checkpoints in order, the end, the autosplits. This
-        // module turns what it finds into what a runner sees.
-        private readonly RunTimer _run = new RunTimer();
-
-        // Inventory counts, recorded as changes (the website's state panel).
-        private ItemCounter _items;
-        private readonly List<Attempt> _attempts = new List<Attempt>();
-        private AttemptStore _store;
+        // The timer of record (RunTimerModule, Core, registered before this
+        // module): the clock, the attempts, the splits panel. This module is
+        // its listener - everything practice does around a run.
+        private RunTimerModule _timer;
         private PracticeModule _practice;
-
-        // --- the segment being run ----------------------------------------
-        private Segment _segment;
-        private string _loadedSegmentId;
-        private int _armedRevision;
-        private string _armedCheckpoints = "";
-
-        // The level a run was armed in (build index: an int, no string per
-        // tick). Quitting to the title screen kept the run's clock going and
-        // its line drawn there (author, v0.24.7); a load restore reloads the
-        // same level, so its index does not change.
-        private int _armedScene = -1;
-        private string _armedRoute = "";
-        private int _otherRouteCount;
-
-        private LiveItemCounts _live;
-
-        // --- comparison ----------------------------------------------------
-        private Attempt _reference;
-        private Reference _referenceKind = Reference.Best;
-        private int _deltaHint;
-        private float _delta;
-        private bool _hasDelta;
-
-        private string _status = "";
 
         // Auto-restart (runner maks, author 2026-09-23: one global setting,
         // off until ticked; it acts for load-mode start states too). The
@@ -100,10 +60,6 @@ namespace ForestOverlay.Modules
 
         // A line for the tab saying the game-event hooks are alive and
         // what fired last.
-        // Runs started on this segment, finished or not (AttemptStore
-        // started.txt); never fewer than the finished ones on file.
-        private int _started;
-
         private int _eventLineBuiltFor = -1;
         private string _eventLine = "";
         private float _tabW;
@@ -125,7 +81,6 @@ namespace ForestOverlay.Modules
         // see where it went wrong (maks, sxczurass; v0.24.200).
         private readonly LineBuffer _failedLine = new LineBuffer();
         private readonly LineBuffer _doneLine = new LineBuffer();   // the just-finished run's own line (T-0410)
-        private bool _failedFromOtherSegment;   // set around ArmRun when the Go switched segments
         private int _ghostHint;
 
         // ------------------------------------------------------------------
@@ -133,15 +88,17 @@ namespace ForestOverlay.Modules
         {
             base.Initialise(ctx);
 
-            _store = new AttemptStore(ctx.Log, ctx.ConfigDirectory);
-            _live = new LiveItemCounts(ctx.Inventory);
+            _timer = Host.Find<RunTimerModule>();
+            if (_timer == null) throw new System.InvalidOperationException("no RunTimerModule (registered before this module)");
+            _timer.SetListener(this);
+            _timer.FallbackSpot = delegate { return _practice != null ? _practice.CurrentSegment : null; };
 
             _practice = Host.Find<PracticeModule>();
             if (_practice != null)
             {
                 _practice.OnPlacedAtSpot += OnPlacedAtSpot;
-                _practice.OnRestartStarting += OnRestartStarting;
-                _practice.OnSpotDeleted += OnSpotDeleted;
+                _practice.OnRestartStarting += _timer.Restarting;
+                _practice.OnSpotDeleted += _timer.SpotDeleted;
             }
             else ctx.Log.LogWarning("PracticeRunModule: no PracticeModule found.");
 
@@ -150,27 +107,10 @@ namespace ForestOverlay.Modules
             Object.DontDestroyOnLoad(_lineHost);
             _lines = _lineHost.AddComponent<RunLineBehaviour>();
 
-            // Pulled only when a state sample is due (5 Hz), not read every
-            // frame and thrown away.
-            _run.Recorder.StateSource = ReadState;
-            _items = new ItemCounter(ctx.Log, ctx.Inventory);
-            ItemCounter.Install(ctx.Log, OverlayPlugin.PluginGuid);
-            _run.Recorder.ItemSource = _items.Fill;
-
             // Finished runs to the website (Modules/RunUploadModule).
             _upload = Host.Find<RunUploadModule>();
             _runMode = Host.Find<RunModeModule>();
             _tas = Host.Find<TasModule>();
-            // Load-removed time reads the game's load state (gotcha 16: say what it found).
-            Ctx.Log.LogInfo("Load-removed time: the game's load state from " + GameLoading.Resolve() + ".");
-            Ctx.Timer = this;   // run mode reads it from the context (T-0466)
-            if (_upload != null)
-            {
-                _upload.CurrentSegment = SegmentForUpload;
-                _upload.SavedRunTexts = SavedRunsForUpload;
-                _upload.RunnerIdNow = RunnerIdNow;
-                _upload.RunnerNameNow = RunnerNameNow;
-            }
 
             _autoRestart = ctx.Config.Bind("Runs", "AutoRestartAtEnd", false,
                 "Restart the spot (as F7 does, start state included) as soon as a timed run finishes. " +
@@ -182,17 +122,16 @@ namespace ForestOverlay.Modules
             _compareCfg = ctx.Config.Bind("Runs", "CompareTo", "Best",
                 "The comparison picked in the Runs tab: Best, Last, Average or BestSegments.");
             Enabled = _practiceModeCfg.Value;
-            if (Enabled) _status = "on - go to a timed segment in Practice";
+            if (Enabled) _timer.Status = "on - go to a timed segment in Practice";
             _showLines = _showLinesCfg.Value;
             try
             {
                 Reference saved = (Reference)System.Enum.Parse(typeof(Reference), _compareCfg.Value, true);
                 if (saved == Reference.Best || saved == Reference.Last || saved == Reference.Average || saved == Reference.BestSegments)
-                    _referenceKind = saved;
+                    _timer.ReferenceKind = saved;
             }
             catch (System.Exception) { }
 
-            InitSplits(ctx);
             InitLineOptions(ctx);
             InitResults(ctx);
             InitCheckpoints(ctx);
@@ -204,66 +143,17 @@ namespace ForestOverlay.Modules
         private RunUploadModule _upload;
         private RunModeModule _runMode;
 
-        // IRunTimer: run mode's view of the timer (T-0466).
-        private System.Action<int, float> _splitReached;
-        private System.Func<Segment, float, RunModeOutcome> _finished;
-        long IRunTimer.TimerMs() { return TimerMsNow(); }
-        long IRunTimer.TimedLoadMs() { return TimedLoadMsNow(); }
-        System.Action<int, float> IRunTimer.SplitReached { get { return _splitReached; } set { _splitReached = value; } }
-        System.Func<Segment, float, RunModeOutcome> IRunTimer.Finished { get { return _finished; } set { _finished = value; } }
         private TasModule _tas;
 
-        /// Runs finished since launch (Modules/TasModule stops a recording
-        /// on the next one) and the last one's time.
-        public int FinishedRuns { get; private set; }
-        public float LastFinishSeconds { get; private set; }
-
-        /// A timed segment is armed or running (TAS "Record timed runs").
-        public bool TimedRunArmed
-        {
-            get { return Timing && _segment != null && _run.Recorder.State != RunRecorder.RunState.Idle; }
-        }
+        // What the other practice modules ask of the timer (they find this
+        // module, as they always did).
+        public int FinishedRuns { get { return _timer.FinishedRuns; } }
+        public float LastFinishSeconds { get { return _timer.LastFinishSeconds; } }
+        public bool TimedRunArmed { get { return _timer.TimedRunArmed; } }
+        public RunRecorder.RunState StateFor(Segment s) { return _timer.StateFor(s); }
 
         // A run a TAS replay plays: never the runner's attempt.
         private bool TasRun { get { return _tas != null && _tas.Replaying; } }
-
-        /// The running timer in ms, -1 when none (run mode's chain).
-        private long TimerMsNow()
-        {
-            return _run.Recorder.State == RunRecorder.RunState.Running ? (long)System.Math.Round(_run.Recorder.Elapsed * 1000.0) : -1;
-        }
-
-        /// Every ms of load the timer has counted, ever (run mode's `load`
-        /// lines take the difference over one load).
-        private long TimedLoadMsNow()
-        {
-            return (long)System.Math.Round(_run.Recorder.LoadClock.Ever * 1000.0);
-        }
-
-        /// The spot the runner is on: the armed segment, else the Practice
-        /// tab's current spot (practice mode off arms nothing).
-        private Segment SegmentForUpload()
-        {
-            if (_segment != null) return _segment;
-            return _practice != null ? _practice.CurrentSegment : null;
-        }
-
-        /// The runner's own saved runs only - an imported .foseg's runs are
-        /// other runners' and theirs to upload.
-        private List<string> SavedRunsForUpload()
-        {
-            Segment s = SegmentForUpload();
-            if (s == null) return null;
-            List<string> texts = _store.RunTexts(s.Id);
-            if (texts == null) return null;
-            string own = RunnerIdNow();
-            List<string> mine = new List<string>(texts.Count);
-            string name = RunnerNameNow();
-            for (int i = 0; i < texts.Count; i++)
-                if (AttemptOwners.IsOwn(AttemptOwners.RunnerIdOf(texts[i]), own))
-                    mine.Add(AttemptFormat.WithRunner(texts[i], own, name));   // an old one: name it, as an export does
-            return mine;
-        }
 
         private float[] ReadState()
         {
@@ -273,9 +163,6 @@ namespace ForestOverlay.Modules
         public override void RegisterHotkeys(HotkeyMap map)
         {
             map.Add("run.toggleMode", KeyCode.F9, "Practice mode on / off", ToggleMode);
-            map.Add("run.manualSplit", KeyCode.F12, "Manual split / finish", ManualAdvance);
-            map.Add("run.abort", KeyCode.LeftBracket, "Abort practice run", AbortRun);
-            map.Add("run.cycleComparison", KeyCode.None, "Splits: next comparison", CycleComparison);
             map.Add("run.closeResults", KeyCode.None, "Close the results panel", CloseResultsKey);
             map.Add("run.restartCheckpoint", KeyCode.None, "Restart from checkpoint (the last one used, else the latest)", RestartFromCheckpointKey);
             map.Add("tab.runs", KeyCode.None, "Open Runs tab", OpenMyTab);
@@ -288,7 +175,6 @@ namespace ForestOverlay.Modules
             if (_camOn) EndReplayCamera("shutdown");
             ShutdownRecorder();
             if (_lineHost != null) Object.Destroy(_lineHost);
-            ItemCounter.Uninstall();
             ShutdownReplay();
         }
 
@@ -301,26 +187,20 @@ namespace ForestOverlay.Modules
 
             // A run mode run keeps its timer either way: F9 off would abort
             // the run, F9 on re-arm it mid-run.
-            if (!RunTiming.ToggleTouchesRun(_armSource, Ctx.Run.Active))
+            if (!RunTiming.ToggleTouchesRun(_timer.ArmSource, Ctx.Run.Active))
             {
-                _status = Enabled ? "practice mode on - this run is timed by run mode"
+                _timer.Status = Enabled ? "practice mode on - this run is timed by run mode"
                                   : "practice mode off - run mode still times this run";
                 return;
             }
 
             if (!Enabled)
             {
-                RecordUnfinished("practice mode off");
-                _run.Recorder.Abort();
-                _hasDelta = false;
-                _armSource = ArmSource.None;
-                ClearLines();
-                ClearRunPreview();
-                _status = "practice mode off";
+                _timer.PracticeSwitchedOff();
                 return;
             }
 
-            _status = "on - go to a timed segment in Practice";
+            _timer.Status = "on - go to a timed segment in Practice";
             OnPlacedAtSpot();
         }
 
@@ -337,7 +217,7 @@ namespace ForestOverlay.Modules
             if (Enabled) return;
             Enabled = true;
             if (_practiceModeCfg != null && !_practiceModeCfg.Value) _practiceModeCfg.Value = true;
-            _status = "practice mode turned on by Restart - '" + s.Name + "' is timed";
+            _timer.Status = "practice mode turned on by Restart - '" + s.Name + "' is timed";
             _turnedOnByRestart = true;
             Ctx.Log.LogInfo("Run '" + s.Id + "': practice mode turned on by Restart.");
         }
@@ -345,15 +225,9 @@ namespace ForestOverlay.Modules
         // Set by TurnOnForRestart, said and cleared by the arming that follows.
         private bool _turnedOnByRestart;
 
-        /// The run's state for this spot, Idle when the armed run is
-        /// another spot's or nothing times it (the start strip).
-        public RunRecorder.RunState StateFor(Segment s)
-        {
-            if (s == null || !ReferenceEquals(s, _segment) || !Timing) return RunRecorder.RunState.Idle;
-            return _run.Recorder.State;
-        }
-
-        /// Called when the player is placed at the current entry.
+        /// Called when the player is placed at the current entry: who times
+        /// it is decided here (F9, or a run spot's run start in run mode); the
+        /// timer arms it.
         private void OnPlacedAtSpot()
         {
             if (_practice == null) return;
@@ -362,100 +236,9 @@ namespace ForestOverlay.Modules
             ArmSource source = RunTiming.Source(Enabled, _practice.PlacingRunStart);
             if (source == ArmSource.None) return;
 
-            // Before _segment / _run.Splits move on to the new entry.
-            RecordUnfinished("placed at a spot");
-            Segment s = _practice.CurrentSegment;
-
-            if (s == null || !s.IsTimed)
-            {
-                _armSource = Enabled ? ArmSource.Practice : ArmSource.None;
-                // A plain spot is a teleport, not a run.
-                _segment = null;
-                _run.Recorder.Abort();
-                ClearRunPreview();
-                _status = s == null
-                    ? "no entry selected"
-                    : "'" + s.Name + "' is a spot, not a timed segment";
-                return;
-            }
-
-            _segment = s;
-            _armSource = source;
-            if (source == ArmSource.RunMode && !Enabled)
-                Ctx.Log.LogInfo("Run '" + s.Id + "': timed by run mode (practice mode is off).");
-            // Another segment's still-running attempt is not this one's failure.
-            _failedFromOtherSegment = _run.Recorder.State == RunRecorder.RunState.Running &&
-                                      !(s.Id == _loadedSegmentId && s.RouteFingerprint() == _armedRoute);
-            LoadAttemptsFor(s);
-            ArmRun(cause);
-            _failedFromOtherSegment = false;
+            if (!_timer.PlaceAtSpot(_practice.CurrentSegment, source, cause)) return;
             // Every restart holds; a Go (a plain teleport) does not.
             if (RestartHold.IsRestartCause(cause)) BeginRestartHold("start");
-        }
-
-        // Run mode ended under a run it timed: back to the runner's own F9
-        // state - with F9 off the timer stops, as F9 off would stop it.
-        private void RunModeEnded()
-        {
-            if (RunTiming.DropOnRunModeEnd(Enabled, _armSource))
-            {
-                if (_segment != null)
-                    Ctx.Log.LogInfo("Run '" + _segment.Id + "': " +
-                                    (_run.Recorder.State == RunRecorder.RunState.Running ? "aborted" : "disarmed") +
-                                    " - run mode ended, practice mode (F9) is off.");
-                _autoRestartAt = 0f;
-                KeepFailed();
-                RecordUnfinished("run mode ended");
-                _run.Recorder.Abort();
-                _hasDelta = false;
-                _segment = null;
-                ClearLines();
-                ClearRunPreview();
-                _status = "run mode ended - practice mode (F9) is off";
-            }
-            _armSource = Enabled ? ArmSource.Practice : ArmSource.None;
-        }
-
-        private void ArmRun(string cause)
-        {
-            _restartHold.Cancel();   // a new arming is a new attempt (T-0497)
-            Ctx.Notice.Clear(HoldLine);
-
-            RecordUnfinished("re-armed");   // before its splits are cleared
-            _deltaHint = 0;
-            _hasDelta = false;
-
-            _armedRevision = _segment.Revision;
-            _armedCheckpoints = _segment.CheckpointsKey();
-            _armedScene = SceneManager.GetActiveScene().buildIndex;
-            _armedRoute = _segment.RouteFingerprint();
-
-            Ctx.PlayerState.Resolve();   // T-0397: names must exist before the copy
-            _run.Recorder.StateChannels = Ctx.PlayerState.Channels;
-            _run.Recorder.ChannelSource = delegate { return Ctx.PlayerState.Channels; };
-            if (!_failedFromOtherSegment) KeepFailed();   // a Go / restart without a start state re-arms mid-run
-            // The timer primes the start trigger on its first look (standing
-            // in the start zone after teleporting in does not start the run),
-            // captures the item baseline and the events seen so far.
-            _run.Arm(_segment, _armedRoute, _segment.HasSpawn ? _segment.SpawnPosition : PlayerPosition(),
-                     _live, Ctx.Events.Count, this);
-
-            MaybeFetchBoard();
-            _lssDirty = true;   // re-read the linked file if it changed
-            SelectReference();
-            ArmSplits();
-            // Said where a Runs tab Restart was clicked (T-0270): this line
-            // replaces the "turned on" one before anyone reads it.
-            _status = (_turnedOnByRestart ? "practice mode turned on - " : "") + "armed: " + _segment.Name;
-            _turnedOnByRestart = false;
-            Ctx.Log.LogInfo("Run '" + _segment.Id + "': armed after " + cause + " (start: " + _segment.Start.Describe() + ").");
-        }
-
-        /// "23 attempts (9 finished)", or "9 attempts" when every one finished.
-        private string AttemptsText()
-        {
-            int started = Mathf.Max(_started, _attempts.Count);
-            return started + " attempts" + (started > _attempts.Count ? " (" + _attempts.Count + " finished)" : "");
         }
 
         private Vector3 PlayerPosition()
@@ -464,13 +247,15 @@ namespace ForestOverlay.Modules
         }
 
         // ------------------------------------------------------------------
+        // The timer's own Tick ran first (it is registered before this module):
+        // the triggers, the clock, the delta. This is what practice does in
+        // the same frame.
         public override void Tick()
         {
             BuildEventLine();
             FlushLineOptions();
             RefreshTabText();
             RefreshLss();
-            RefreshSplits();
             RefreshResults();
             RefreshCheckpointText();
 
@@ -481,11 +266,11 @@ namespace ForestOverlay.Modules
                 _autoRestartCheckpoint = -1;
                 // Only if nothing changed meanwhile: still on, still this
                 // segment, no new run started by hand.
-                if (Enabled && _segment != null && _practice != null &&
-                    ReferenceEquals(_practice.CurrentSegment, _segment) &&
-                    _run.Recorder.State != RunRecorder.RunState.Running)
+                if (Enabled && _timer.Segment != null && _practice != null &&
+                    ReferenceEquals(_practice.CurrentSegment, _timer.Segment) &&
+                    _timer.Run.Recorder.State != RunRecorder.RunState.Running)
                 {
-                    Ctx.Log.LogInfo("Run '" + _segment.Id + "': auto-restart" + (checkpoint >= 0 ? " from checkpoint " + (checkpoint + 1) : "") + ".");
+                    Ctx.Log.LogInfo("Run '" + _timer.Segment.Id + "': auto-restart" + (checkpoint >= 0 ? " from checkpoint " + (checkpoint + 1) : "") + ".");
                     if (checkpoint >= 0) RestartFromCheckpoint(checkpoint);
                     else _practice.ReturnToSpot("auto-restart");
                 }
@@ -495,176 +280,25 @@ namespace ForestOverlay.Modules
             TickReplayRecording();
             TickTake();
 
-            if (_segment != null && SceneManager.GetActiveScene().buildIndex != _armedScene) LeaveLevel();
-            if (_armSource == ArmSource.RunMode && !Ctx.Run.Active) RunModeEnded();
-
             // The replay camera plays the comparison back: no triggers are
             // read meanwhile (the player is held; no run arms or starts).
             if (_camOn)
             {
                 TickReplayCamera();
-                if (_camOn) { _run.SyncEvents(Ctx.Events.Count); return; }
+                if (_camOn) return;
             }
 
-            // Events that arrive while nothing is armed are not ours to
-            // act on later.
-            if (!Timing) { ClearLines(); _run.SyncEvents(Ctx.Events.Count); return; }
+            if (!_timer.Timing) { ClearLines(); return; }
 
             // No segment = a plain spot: the last segment's lines went with
             // it (runner report, v0.22.6: they stayed until practice mode was
             // toggled).
-            if (_segment == null) ClearLines();
-            if (!Ctx.Player.Found || _segment == null) { _run.SyncEvents(Ctx.Events.Count); return; }
-
-            // The segment can be edited while armed. Re-arm against the
-            // new geometry rather than keeping a run pointed at a zone
-            // that has moved.
-            // A running attempt whose checkpoints changed (added, removed,
-            // reordered, moved) cannot be timed against the old layout, and
-            // its splits would not match the new rows (T-0501): it is
-            // stopped as an unfinished one (a gold it set is kept, T-0494)
-            // and the spot re-armed. Other edits wait for the run to end.
-            if (_segment.Revision != _armedRevision &&
-                _run.Recorder.State == RunRecorder.RunState.Running &&
-                _segment.CheckpointsKey() != _armedCheckpoints)
-            {
-                Ctx.Log.LogInfo("Run '" + _segment.Id + "': checkpoints edited mid-run - attempt stopped, spot re-armed.");
-                RecordUnfinished("checkpoints edited");   // under the old route, before the reload
-                LoadAttemptsFor(_segment);
-                ArmRun("checkpoints edited");
-                _status = "checkpoints changed - the attempt was stopped; restart to time it again";
-            }
-            else if (_segment.Revision != _armedRevision &&
-                _run.Recorder.State != RunRecorder.RunState.Running)
-            {
-                LoadAttemptsFor(_segment);
-                ArmRun("segment edit");
-                _status = "segment edited - re-armed";
-            }
-
-            Vector3 pos = Ctx.Player.Transform.position;
-
-            // Item triggers read the live inventory, so it has to be fresh.
-            RefreshTriggerInventory();
-
-            Ctx.PlayerState.Resolve();
-
-            // The triggers, then the clock (Data/RunTimer.Frame); what a start,
-            // a split or the end does comes back through the ITimerSink members
-            // below. Load-removed time reads the game's load state this frame.
-            _run.Frame(pos, Ctx.Player.HorizontalSpeed, Time.unscaledDeltaTime, GameLoading.Now, _live,
-                       Ctx.Events, Time.frameCount, this);
-
-            if (_run.Recorder.State == RunRecorder.RunState.Running && _reference != null)
-            {
-                _hasDelta = RunCompare.Delta(_reference.Samples, pos, _run.Recorder.Elapsed,
-                                             ref _deltaHint, out _delta);
-            }
-            else _hasDelta = false;
+            if (_timer.Segment == null) ClearLines();
+            if (!Ctx.Player.Found || _timer.Segment == null) return;
 
             UpdateLines();
             UpdateReplay();
             UpdateRunPreview();
-        }
-
-        // Refresh() rebuilds and sorts the stack list - garbage every call, and
-        // this ran every frame of a run with an item trigger (or an item
-        // autosplit). With the item hooks in (Game/ItemCounter) it runs when an
-        // item amount was written, or the inventory object is another one, and
-        // on a quarter-second clock besides for a write the hooks missed.
-        // Without the hooks it is every frame as before.
-        private const float InventoryRefreshEvery = 0.25f;
-        private int _invVersion = -1, _invGeneration = -1;
-        private float _invAt = -10f;
-
-        private void RefreshTriggerInventory()
-        {
-            if (_run.ReferencedItemIds.Count == 0) return;
-            Ctx.Inventory.Resolve();
-            float now = Time.unscaledTime;
-            if (ItemCounter.Watching && ItemCounter.Version == _invVersion && Ctx.Inventory.Generation == _invGeneration &&
-                now >= _invAt && now - _invAt < InventoryRefreshEvery)
-                return;
-            _invVersion = ItemCounter.Version;
-            _invGeneration = Ctx.Inventory.Generation;
-            _invAt = now;
-            Ctx.Inventory.Refresh();
-        }
-
-        // --- ITimerSink: what the timer found, as a runner sees it --------------
-
-        void ITimerSink.RefreshInventory()
-        {
-            Ctx.Inventory.Resolve();
-            Ctx.Inventory.Refresh();
-        }
-
-        void ITimerSink.EventSeen(int index, Vector3 position)
-        {
-            RecordReplayEvent(index, position);
-        }
-
-        void ITimerSink.Started()
-        {
-            ClockStarted();
-            _status = "running";
-        }
-
-        void ITimerSink.Split(int row, float t)
-        {
-            RecordSplit(row, t);
-            _status = "split " + _run.Splits.Count + "/" + _segment.Checkpoints.Count +
-                      "  " + Format(t);
-            Ctx.Log.LogInfo("Run '" + _segment.Id + "': checkpoint " + _run.Splits.Count + "/" +
-                            _segment.Checkpoints.Count + " at " + Format(t) + ".");
-            OnCheckpointSplit(row);   // a gold from practice, a checkpoint state
-        }
-
-        void ITimerSink.EndBlocked(int next, Trigger outstanding)
-        {
-            // Said, not silently ignored: a run that will not
-            // finish looks exactly like a broken end trigger.
-            _status = "end reached, but checkpoint " + (next + 1) + "/" + _segment.Checkpoints.Count +
-                      " (" + outstanding.Describe() + ") was not - the run goes on. F12 skips it.";
-            Ctx.Log.LogInfo("Run '" + _segment.Id + "': end reached with checkpoint " + (next + 1) +
-                            " (" + outstanding.Describe() + ") outstanding" + ItemReading(outstanding) + ".");
-        }
-
-        void ITimerSink.Finished()
-        {
-            FinishRun();
-        }
-
-        void ITimerSink.AutoSplit(string why)
-        {
-            Ctx.Log.LogInfo("Run '" + _segment.Id + "': autosplit on " + why + " at " + Format(_run.Recorder.Elapsed) + ".");
-        }
-
-        /// The clock stands until the first input after a restart (T-0497).
-        float ITimerSink.ClockDt(float dt)
-        {
-            return _restartHold.ClockDt(dt);
-        }
-
-        /// The run just started (by its trigger or F12): the started count,
-        /// the replay's watch, the splits table's fresh rows.
-        private void ClockStarted()
-        {
-            if (_segment != null && !TasRun)
-            {
-                _started = Mathf.Max(_started, _attempts.Count) + 1;
-                _store.SetStarted(_segment.Id, _started);
-            }
-            ReplayRunStarted();
-            ResetSplits();   // the last run's times stay up until now
-        }
-
-        // What an item trigger reads now - the log line a "checkpoint never
-        // fired" report needs.
-        private string ItemReading(Trigger t)
-        {
-            if (t.Kind != TriggerKind.Item) return "";
-            return "; holding " + _live.AmountOf(t.ItemId) + ", " + _run.Baseline.AmountOf(t.ItemId) + " at the start";
         }
 
         private void BuildEventLine()
@@ -683,93 +317,14 @@ namespace ForestOverlay.Modules
                              ? " - " + GameEvents.LastDoor : "");
         }
 
-        /// Manual split, or finish when all checkpoints are done. Lets a
-        /// segment be driven by hand while its triggers are still being
-        /// worked out.
-        private void ManualAdvance()
-        {
-            RunRecorder.RunState state = _run.Recorder.State;
-            if (state == RunRecorder.RunState.Armed && !Ctx.Player.Found) return;
-            if (state == RunRecorder.RunState.Idle) { _status = "no run armed"; return; }
-
-            switch (_run.Advance(Ctx.Player.Found ? Ctx.Player.Transform.position : Vector3.zero, _live))
-            {
-                case ManualStep.Started:
-                    ClockStarted();
-                    _status = "running (manual start)";
-                    break;
-
-                case ManualStep.Split:
-                    RecordSplit(_run.Splits.Count - 1, _run.Recorder.Elapsed);
-                    _status = "split " + _run.Splits.Count + " (manual)";
-                    Ctx.Log.LogInfo("Run '" + _segment.Id + "': checkpoint " + _run.Splits.Count + " split by hand at " +
-                                    Format(_run.Recorder.Elapsed) + ".");
-                    break;
-
-                case ManualStep.Finish:
-                    FinishRun();
-                    break;
-            }
-        }
-
-        private void FinishRun()
-        {
-            Attempt done = _run.Finish();
-            if (done == null) { _status = "no run in progress"; return; }
-            _doneLine.Clear();
-            if (done.Samples.Count >= 2) _doneLine.Sync(done.Samples);
-            _autoRestartCheckpoint = -1;
-            FinishedRuns++;
-            LastFinishSeconds = done.Duration;
-            // Played by a TAS replay: shown and logged, never saved.
-            if (TasRun)
-            {
-                _tas.ReplayRunFinished(done.Duration);
-                _status = "finished " + Format(done.Duration) + " (TAS replay - not saved)";
-                ClearRunPreview();
-                Ctx.Log.LogInfo("Run '" + done.AnchorLabel + "': finished in " + Format(done.Duration) + " by a TAS replay (not saved).");
-                return;
-            }
-            // From a checkpoint state: practice, never a saved run.
-            if (Resumed) { FinishResumedRun(done); return; }
-
-            StampAttempt(done);
-            _attempts.Add(done);
-            _playedFinished += done.Duration;
-            _store.Save(done);
-            if (_upload != null && _segment != null)
-                _upload.Enqueue(_segment, AttemptFormat.Write(done), done.RunnerId, done.RunnerName);
-            FinishSplits(done);
-            RunModeOutcome outcome = _finished != null ? _finished(_segment, done.Duration) : null;
-            ShowResults(done, outcome, -1);
-
-            Attempt best = RunCompare.Best(_attempts);
-            bool isPb = ReferenceEquals(best, done);
-
-            _status = "finished " + Format(done.Duration) + (isPb ? "   NEW BEST" : "");
-            SelectReference();
-            ClearRunPreview();
-            Ctx.Log.LogInfo("Run '" + done.AnchorLabel + "': finished in " + Format(done.Duration) + (isPb ? " (best)" : "") +
-                            " - " + done.Splits.Length + " split time(s) saved, runner '" + done.RunnerName + "' (" + done.RunnerId + ")" +
-                            "; load-removed " + Format(LoadClock.LrtOf(done)) + " (" + LoadClock.Describe(done.Loads, done.LoadTime) + ").");
-
-            if (_autoRestart.Value && _segment != null)
-            {
-                // The results panel shows the time (T-0036); the toast only
-                // when the panel is off.
-                if (!_resultsOpen) Ctx.Notice.Show(Format(done.Duration) + (isPb ? "   NEW BEST" : ""), 1.2f);
-                _autoRestartAt = Time.unscaledTime + AutoRestartDelay;
-            }
-        }
-
         /// A running attempt about to be dropped: its line stays as the
         /// failed one (Runs -> Run lines -> Keep the last unfinished run's line).
         private void KeepFailed()
         {
-            if (_run.Recorder.State != RunRecorder.RunState.Running || _run.Recorder.Current == null) return;
-            if (_run.Recorder.Current.Samples.Count < 2) return;
+            if (_timer.Run.Recorder.State != RunRecorder.RunState.Running || _timer.Run.Recorder.Current == null) return;
+            if (_timer.Run.Recorder.Current.Samples.Count < 2) return;
             _failedLine.Clear();
-            _failedLine.Sync(_run.Recorder.Current.Samples);
+            _failedLine.Sync(_timer.Run.Recorder.Current.Samples);
             KeepFailedSamples();
         }
 
@@ -781,8 +336,8 @@ namespace ForestOverlay.Modules
         /// segment's revision. True when an attempt was running.
         public bool BridgeAbortRunning(Segment s)
         {
-            if (s == null || _segment == null || !ReferenceEquals(_segment, s)) return false;
-            if (_run.Recorder.State != RunRecorder.RunState.Running) return false;
+            if (s == null || _timer.Segment == null || !ReferenceEquals(_timer.Segment, s)) return false;
+            if (_timer.Run.Recorder.State != RunRecorder.RunState.Running) return false;
             AbortRun();
             return true;
         }
@@ -793,194 +348,24 @@ namespace ForestOverlay.Modules
         {
             if (!s.IsTimed) return BridgeSetup.GoldsText(s, null, 0, 0);
             string route = s.RouteFingerprint();
-            string own = RunnerIdNow();
+            string own = _timer.RunnerIdNow();
             List<Attempt> mine = new List<Attempt>();
-            List<Attempt> all = _store.LoadAll(s.Id);
+            List<Attempt> all = _timer.Store.LoadAll(s.Id);
             for (int i = 0; i < all.Count; i++)
             {
                 if (all[i].Route.Length > 0 && all[i].Route != route) continue;
                 if (AttemptOwners.IsOwn(all[i].RunnerId, own)) mine.Add(all[i]);
             }
             SplitStats st = SplitStats.Build(mine, s.Checkpoints.Count);
-            List<PracticeSegment> segs = _store.LoadPracticeSegments(s.Id);
+            List<PracticeSegment> segs = _timer.Store.LoadPracticeSegments(s.Id);
             if (segs.Count > 0) PracticeGolds.Apply(st, segs, route);
-            PracticeGolds.ApplyUnfinished(st, _store.LoadUnfinished(s.Id), route);
-            int started = Mathf.Max(_store.Started(s.Id), mine.Count);
+            PracticeGolds.ApplyUnfinished(st, _timer.Store.LoadUnfinished(s.Id), route);
+            int started = Mathf.Max(_timer.Store.Started(s.Id), mine.Count);
             return BridgeSetup.GoldsText(s, st, started, mine.Count);
         }
 
         /// The spot's saved runs folder removed; the files that went, -1 on a failure.
-        public int BridgeDeleteSaved(string id) { return _store.DeleteFolder(id); }
-
-        private void AbortRun()
-        {
-            _autoRestartAt = 0f;
-            KeepFailed();
-            RecordUnfinished("aborted");
-            _run.Recorder.Abort();
-            _hasDelta = false;
-            ClearRunPreview();
-            _status = "aborted";
-
-            if (_segment != null) ArmRun("abort");
-        }
-
-        // Practice deleted a spot: if it is the armed one, the run, the
-        // splits, the lines and the "armed" HUD line go with it.
-        private void OnSpotDeleted(Segment gone)
-        {
-            if (gone == null || _segment == null || !ReferenceEquals(_segment, gone)) return;
-            Ctx.Log.LogInfo("Run '" + gone.Id + "': " + (_run.Recorder.State == RunRecorder.RunState.Running ? "aborted" : "disarmed") +
-                            " - the spot was deleted.");
-            _autoRestartAt = 0f;
-            _run.Recorder.Abort();
-            _hasDelta = false;
-            _segment = null;
-            if (_armSource == ArmSource.RunMode) _armSource = Enabled ? ArmSource.Practice : ArmSource.None;
-            ClearLines();
-            ClearRunPreview();
-            _splitsDirty = true;
-            _rowsDirty = true;
-            _status = "the spot was deleted";
-        }
-
-        // Left the level (title screen): the run is not finished and not
-        // saved, and nothing of it is drawn. Going back to the spot (F7,
-        // Go) arms it again.
-        // A restart voids the run at once; OnPlacedAtSpot arms it again
-        // once the spot is ready.
-        private void OnRestartStarting()
-        {
-            _autoRestartAt = 0f;
-            if (_run.Recorder.State == RunRecorder.RunState.Running && _segment != null)
-                Ctx.Log.LogInfo("Run '" + _segment.Id + "': aborted - restarting the spot.");
-            KeepFailed();
-            RecordUnfinished("restart");
-            _run.Recorder.Abort();
-            _hasDelta = false;
-            ClearRunPreview();
-            _splitsDirty = true;
-        }
-
-        // Recorded as an abort ([): an unfinished attempt (PB chance,
-        // playtime), its line kept as the failed one - and said on screen,
-        // since the runner did not ask for it (runner request: "runs
-        // continue at the main menu").
-        private void LeaveLevel()
-        {
-            bool running = _run.Recorder.State == RunRecorder.RunState.Running;
-            string where = PlayerRef.AtTitleScreen ? "the game went back to the title screen" : "the level unloaded";
-            Ctx.Log.LogInfo("Run '" + _segment.Id + "': " + (running ? "aborted" : "disarmed") +
-                            " - left the level, " + where + " (not saved).");
-            _autoRestartAt = 0f;
-            KeepFailed();
-            RecordUnfinished("left the level");
-            _run.Recorder.Abort();
-            _hasDelta = false;
-            _segment = null;
-            // A run mode run's timing went with it; the next run start arms again.
-            if (_armSource == ArmSource.RunMode) _armSource = Enabled ? ArmSource.Practice : ArmSource.None;
-            ClearLines();
-            ClearRunPreview();
-            _status = (running ? "run aborted - " + where : "left the level") + " - go to the spot again to run it";
-            if (running) Ctx.Notice.Show("Run aborted: " + where + ". Kept as an unfinished attempt.", 6f);
-        }
-
-        private void LoadAttemptsFor(Segment s)
-        {
-            string route = s.RouteFingerprint();
-            if (s.Id == _loadedSegmentId && route == _armedRoute) return;
-
-            _loadedSegmentId = s.Id;
-            _attempts.Clear();
-            _failedLine.Clear();   // another segment's failure is not this one's
-            _failedSamples.Clear();
-            _doneLine.Clear();
-            _rowsDirty = true;
-            // Cleared here, not left to UpdateLines: a segment with no
-            // attempts has no reference either, and null == null never
-            // told UpdateLines the old segment's line had to go.
-            _lineSource = null;
-            _referenceLine.Clear();
-            _otherRouteCount = 0;
-
-            // Attempts are keyed on the segment id so they can be
-            // compared between players - but moving a start zone changes
-            // what the times mean while leaving the id alone. Times from
-            // a different route are kept on disk and left out of the
-            // comparison rather than silently racing the new one.
-            List<Attempt> all = _store.LoadAll(s.Id);
-            // Other runners' attempts (an imported .foseg) compare, never
-            // count (Data/AttemptOwners, v0.24.190).
-            string own = RunnerIdNow();
-            List<Attempt> others = new List<Attempt>();
-
-            for (int i = 0; i < all.Count; i++)
-            {
-                // An empty route means the attempt predates route
-                // tracking; treat it as belonging to the current one
-                // rather than throwing away someone’s history.
-                if (all[i].Route.Length > 0 && all[i].Route != route)
-                {
-                    _otherRouteCount++;
-                    continue;
-                }
-
-                if (AttemptOwners.IsOwn(all[i].RunnerId, own)) _attempts.Add(all[i]);
-                else others.Add(all[i]);
-            }
-            SetLocalOthers(others, s.Checkpoints.Count);
-            LoadPracticeSegments(s.Id);
-            _started = Mathf.Max(_store.Started(s.Id), _attempts.Count);
-            LoadPlaytime(s.Id, all, own);
-
-            Ctx.Log.LogInfo("Loaded " + _attempts.Count + " attempt(s) for " + s.Id +
-                            (others.Count > 0 ? ", " + others.Count + " by other runners (" + _localOthers.Count + " runner(s), comparisons only)" : "") +
-                            (_otherRouteCount > 0 ? " (" + _otherRouteCount + " from another route)" : ""));
-        }
-
-        private void SelectReference()
-        {
-            _rowsDirty = true;
-            switch (_referenceKind)
-            {
-                case Reference.Best:
-                case Reference.BestSegments:   // no single attempt: race the PB's line
-                    _reference = RunCompare.Best(_attempts);
-                    break;
-                case Reference.Last:
-                    _reference = _attempts.Count > 0 ? _attempts[_attempts.Count - 1] : null;
-                    break;
-                case Reference.Average:
-                    _reference = NearestToAverage();
-                    break;
-                case Reference.Runner:   // another runner's PB from the website
-                    _reference = RunnerReference();
-                    break;
-                case Reference.LiveSplit:   // times only: race your own PB's line
-                    _reference = RunCompare.Best(_attempts);
-                    break;
-            }
-        }
-
-        private Attempt NearestToAverage()
-        {
-            float avg = RunCompare.AverageDuration(_attempts);
-            if (avg <= 0f) return null;
-
-            Attempt best = null;
-            float bestGap = float.MaxValue;
-
-            for (int i = 0; i < _attempts.Count; i++)
-            {
-                if (!_attempts[i].Completed) continue;
-                float gap = Mathf.Abs(_attempts[i].Duration - avg);
-                if (gap >= bestGap) continue;
-                bestGap = gap;
-                best = _attempts[i];
-            }
-            return best;
-        }
+        public int BridgeDeleteSaved(string id) { return _timer.Store.DeleteFolder(id); }
 
         // ------------------------------------------------------------------
         // While running the Practice module draws the run's zones per its
@@ -991,13 +376,13 @@ namespace ForestOverlay.Modules
         {
             if (_practice == null) return;
 
-            if (_run.Recorder.State != RunRecorder.RunState.Running || _segment == null)
+            if (_timer.Run.Recorder.State != RunRecorder.RunState.Running || _timer.Segment == null)
             {
                 ClearRunPreview();
                 return;
             }
 
-            _practice.SetRunPreview(_segment, _run.Sequence.Next);
+            _practice.SetRunPreview(_timer.Segment, _timer.Run.Sequence.Next);
         }
 
         private void ClearRunPreview()
@@ -1017,13 +402,13 @@ namespace ForestOverlay.Modules
             // lines and the comparison's during a run the run lines', the
             // ghost its switch, and while the replay camera plays the
             // comparison line and ghost the replay's (always shown there).
-            bool running = _run.Recorder.State == RunRecorder.RunState.Running;
+            bool running = _timer.Run.Recorder.State == RunRecorder.RunState.Running;
             bool ghostOn = _camOn || (_ghostCfg.Value && running);
             if (running && _doneLine.Count > 0) _doneLine.Clear();   // before the Show return: a run started with lines hidden
             // A recording being watched (T-0344) is drawn wherever it was made,
             // practice mode or not: its line is the one the camera follows.
             _lines.Show = _watchTake || ((_showLines || ghostOn) && Enabled &&
-                          (_practice == null || ReferenceEquals(_practice.SelectedSegment, _segment)));
+                          (_practice == null || ReferenceEquals(_practice.SelectedSegment, _timer.Segment)));
             if (!_lines.Show) return;
 
             Attempt lineRef = Watched;
@@ -1058,7 +443,7 @@ namespace ForestOverlay.Modules
                 // 2026-09-26): from where its ghost is now, or its start.
                 // The replay camera shows the whole line (its trajectory
                 // view frames the stretch it is on).
-                float from = running ? _run.Recorder.Elapsed : 0f;
+                float from = running ? _timer.Run.Recorder.Elapsed : 0f;
                 int s, e;
                 _referenceLine.Window(from, from + LineAhead, out s, out e);
                 _lines.ReferenceStart = s;
@@ -1067,7 +452,7 @@ namespace ForestOverlay.Modules
 
             // Your own line is hidden while a run is going unless the setting is on (T-0393);
             // once the run ends its line stays until the next start, if kept (T-0410).
-            Attempt current = ForestOverlay.Data.RunLineRules.ShowOwn(_showLines, _ownLineLiveCfg.Value, _camOn, running) ? _run.Recorder.Current : null;
+            Attempt current = ForestOverlay.Data.RunLineRules.ShowOwn(_showLines, _ownLineLiveCfg.Value, _camOn, running) ? _timer.Run.Recorder.Current : null;
             if (current == null) _currentLine.Clear();
             else _currentLine.Sync(current.Samples);
             _lines.CurrentLine = _currentLine.Points;
@@ -1086,12 +471,12 @@ namespace ForestOverlay.Modules
 
             _lines.HasGhost = false;
             if (lineRef != null && _camOn) SetGhost(_clock.T, Vector3.zero, true);
-            else if (_reference != null && ghostOn)
+            else if (_timer.ReferenceAttempt != null && ghostOn)
             {
                 Vector3 ghost;
-                if (RunCompare.PositionAt(_reference.Samples, _reference.Duration, _run.Recorder.Elapsed,
+                if (RunCompare.PositionAt(_timer.ReferenceAttempt.Samples, _timer.ReferenceAttempt.Duration, _timer.Run.Recorder.Elapsed,
                                           ref _ghostHint, out ghost))
-                    SetGhost(_run.Recorder.Elapsed, ghost, false);
+                    SetGhost(_timer.Run.Recorder.Elapsed, ghost, false);
             }
         }
 
@@ -1119,85 +504,6 @@ namespace ForestOverlay.Modules
         {
             if (_camOn && _camHud.Length > 0) hud.Pair("Replay", _camHud);
             if (_take.State == RunRecorder.RunState.Running) hud.Pair("Recording", TakeClock());
-            if (!Timing) return;
-
-            if (_segment == null)
-            {
-                hud.Pair("Run", "no timed segment selected");   // why there is no timer (no splits panel either)
-                return;
-            }
-
-            // One number, one value, nothing appended (author, 2026-10-14,
-            // T-0336): the clock is the Run timer - here only when it is not
-            // in the splits panel - and the delta its own value.
-            bool running = _run.Recorder.State == RunRecorder.RunState.Running;
-            if (!TimerInPanel) hud.Pair("Run", HudClock(running));
-            if (running)
-            {
-                if (_hasDelta && hud.Shows(DeltaLabel)) hud.Pair(DeltaLabel, ClockText.Signed(_delta));
-                // Built only when shown (off by default): a string a refresh.
-                if (hud.Shows(LrtLabel)) hud.Pair(LrtLabel, ClockText.Clock(_run.Recorder.Lrt));
-
-                if (_run.Sequence.OnlyEndLeft) hud.Pair("Next", "finish");
-                else
-                {
-                    int next = _run.Sequence.Next, of = _segment.Checkpoints.Count;
-                    if (next != _hudNextAt || of != _hudNextOf || _hudNext == null)
-                    {
-                        _hudNextAt = next;
-                        _hudNextOf = of;
-                        _hudNext = "checkpoint " + (next + 1) + "/" + of;
-                    }
-                    hud.Pair("Next", _hudNext);
-                }
-            }
-            else if (_attempts.Count > 0 && hud.Shows(LrtLabel)) hud.Pair(LrtLabel, HudLastLrt());
-            // The previous time stays in view while the next one runs
-            // (runners: the HUD showed only the current one).
-            if (_attempts.Count > 0) hud.Pair("Last", HudLast());
-        }
-
-        // The HUD's Delta and load-removed time values (Data/HudLines).
-        private const string DeltaLabel = "Delta", LrtLabel = "LRT";
-        private string _hudLrtLast, _hudClock;
-        private Attempt _hudLrtLastFor;
-        private float _hudClockFor = float.NaN;
-
-        /// The Run timer value: the panel timer's text (LiveSplit's look, the
-        /// splits' time decimals) - running, a string a refresh as before;
-        /// between runs kept until it moves.
-        private string HudClock(bool running)
-        {
-            float t = TimerSeconds(running);
-            if (!running && _hudClock != null && t == _hudClockFor) return _hudClock;
-            _hudClockFor = t;
-            _hudClock = new string(_timerChars, 0, TimerText.Write(_timerChars, t, _timeDecimals.Value));
-            return _hudClock;
-        }
-
-        // The last attempt's, kept until another attempt is the last.
-        private string HudLastLrt()
-        {
-            Attempt a = _attempts[_attempts.Count - 1];
-            if (_hudLrtLast == null || !ReferenceEquals(a, _hudLrtLastFor))
-            {
-                _hudLrtLastFor = a;
-                _hudLrtLast = ClockText.Clock(LoadClock.LrtOf(a));
-            }
-            return _hudLrtLast;
-        }
-
-        // The HUD's texts that only change with the run's state, kept until
-        // they do (the HUD refreshes ten times a second).
-        private string _hudNext, _hudLast;
-        private int _hudNextAt = -1, _hudNextOf = -1;
-        private float _hudLastFor = float.NaN;
-
-        private string HudLast()
-        {
-            float d = _attempts[_attempts.Count - 1].Duration;
-            if (_hudLast == null || d != _hudLastFor) { _hudLastFor = d; _hudLast = Format(d); }
-            return _hudLast;
         }
 
         // ------------------------------------------------------------------
@@ -1225,25 +531,25 @@ namespace ForestOverlay.Modules
             if (UiKit.PrimaryButton(restartR, TextRestart)) Restart();
             UiKit.Hint(restartR, TipRestart);
             Rect splitR = new Rect(116, 30, 120, 26);
-            if (WinPx.Button(splitR, "Split / finish")) ManualAdvance();
+            if (WinPx.Button(splitR, "Split / finish")) _timer.ManualAdvance();
             UiKit.Hint(splitR, TipSplit);
             Rect abortR = new Rect(242, 30, 80, 26);
             if (WinPx.Button(abortR, "Abort")) AbortRun();
             UiKit.Hint(abortR, TipAbort);
 
             WinPx.Label(new Rect(0, 62, 80, 20), "Compare to");
-            Reference kind = _referenceKind;
+            Reference kind = _timer.ReferenceKind;
             if (UiKit.Toggle(new Rect(84, 62, 60, 20), kind == Reference.Best, " best")) kind = Reference.Best;
             if (UiKit.Toggle(new Rect(148, 62, 60, 20), kind == Reference.Last, " last")) kind = Reference.Last;
             if (UiKit.Toggle(new Rect(212, 62, 80, 20), kind == Reference.Average, " average")) kind = Reference.Average;
             if (UiKit.Toggle(new Rect(296, 62, 120, 20), kind == Reference.BestSegments, " best segments")) kind = Reference.BestSegments;
             UiKit.Hint(new Rect(0, 62, 420, 20), TipCompare);
-            if (kind != _referenceKind)
+            if (kind != _timer.ReferenceKind)
             {
-                _referenceKind = kind;
+                _timer.ReferenceKind = kind;
                 _compareCfg.Value = kind.ToString();   // one write per click
-                SelectReference();
-                _splitsDirty = true;
+                _timer.SelectReference();
+                _timer.MarkSplitsDirty();
             }
 
             // Flowing, each line as tall as its text (UiText) - these
@@ -1270,16 +576,16 @@ namespace ForestOverlay.Modules
             {
                 y += UiText.Draw(0, y, cw, _whenSetText);
                 // As tall as its rows (no dead space, the page wheel works over it); long lists scroll inside.
-                float room = Mathf.Min(320f, Mathf.Max(24f, _attempts.Count * 20f + 4f));
+                float room = Mathf.Min(320f, Mathf.Max(24f, _timer.Attempts.Count * 20f + 4f));
                 DrawAttemptList(new Rect(0, y, cw, room));
                 y += room + 4f;
             }
 
-            if (_segment != null && _cpCapture != null &&
+            if (_timer.Segment != null && _cpCapture != null &&
                 UiKit.Section(0f, ref y, cw, "runs.checkpoints", TextCheckpoints, _cpCapture.Value ? SummaryOn : SummaryOff, TipCheckpoints, false))
                 y = DrawCheckpointSection(y, cw);
 
-            if (_segment != null &&
+            if (_timer.Segment != null &&
                 UiKit.Section(0f, ref y, cw, "runs.sources", TextSources, null, TipSources, false))
             {
                 y = DrawRunnersSection(y, cw);
@@ -1319,9 +625,9 @@ namespace ForestOverlay.Modules
             if (uploadOpen)
             {
                 y = _upload.DrawSection(y, cw);
-                y = DrawRunnerName(y, cw);
+                y = _timer.DrawRunnerName(y, cw);
             }
-            if (!uploadOpen) _runnerEdit = null;   // re-read the Steam name and the setting on the next open
+            if (!uploadOpen) _timer.ResetRunnerEdit();   // re-read the Steam name and the setting on the next open
 
             _pageH = y + 4f;
             WinPx.EndScrollView();
@@ -1379,49 +685,49 @@ namespace ForestOverlay.Modules
             _runsTabWasShowing = showing;
             if (_upload != null && showing) _upload.RefreshText();
             // At once: it answers a click.
-            if (!ReferenceEquals(_statusText.text, _status)) _statusText.text = _status;
+            if (!ReferenceEquals(_statusText.text, _timer.Status)) _statusText.text = _timer.Status;
             if (!showing) { _nextTabText = 0f; return; }
             if (Time.unscaledTime < _nextTabText) return;
             _nextTabText = Time.unscaledTime + TabTextInterval;
 
-            _segmentText.text = _segment != null ? "Segment: " + _segment.Name
+            _segmentText.text = _timer.Segment != null ? "Segment: " + _timer.Segment.Name
                                                  : "Pick a timed segment in the Practice tab";
             _diagnoseText.text = Diagnose();
             _eventText.text = _eventLine;
             RefreshReplayText();
             // "today" / "yesterday" move on at midnight.
-            if (_attempts.Count > 0 && System.DateTime.Now.Date != _rowsDay) _rowsDirty = true;
+            if (_timer.Attempts.Count > 0 && System.DateTime.Now.Date != _rowsDay) _rowsDirty = true;
 
         }
 
         private void RebuildAttemptRows()
         {
             _rowsDirty = false;
-            Attempt best = RunCompare.Best(_attempts);
+            Attempt best = RunCompare.Best(_timer.Attempts);
             System.DateTime now = System.DateTime.Now;
             _rowsDay = now.Date;
 
-            for (int i = 0; i < _attempts.Count; i++)
+            for (int i = 0; i < _timer.Attempts.Count; i++)
             {
-                Attempt a = _attempts[i];
+                Attempt a = _timer.Attempts[i];
                 string when = RunDates.WhenUtc(a.RecordedUtc, now);
                 string row = "#" + (i + 1) + "   " + Format(a.Duration) +
                              (when.Length > 0 ? "   " + when : "") +
                              "   max " + a.TopSpeed.ToString("F1") + " u/s" +
                              (ReferenceEquals(a, best) ? "   BEST" : "") +
-                             (ReferenceEquals(a, _reference) ? "   [ref]" : "");
+                             (ReferenceEquals(a, _timer.ReferenceAttempt) ? "   [ref]" : "");
                 if (i < _attemptRows.Count) _attemptRows[i].text = row;
                 else _attemptRows.Add(new GUIContent(row));
             }
 
-            if (_attempts.Count == 0)
-                _emptyListText.text = _otherRouteCount > 0
-                    ? "No attempts on this route yet. " + _otherRouteCount +
+            if (_timer.Attempts.Count == 0)
+                _emptyListText.text = _timer.OtherRouteCount > 0
+                    ? "No attempts on this route yet. " + _timer.OtherRouteCount +
                       " saved time(s) belong to an earlier version of it."
                     : "No attempts yet for this segment.";
             else
-                _emptyListText.text = _otherRouteCount > 0
-                    ? _otherRouteCount + " older time(s) hidden - recorded before this route changed"
+                _emptyListText.text = _timer.OtherRouteCount > 0
+                    ? _timer.OtherRouteCount + " older time(s) hidden - recorded before this route changed"
                     : "";
 
             _whenSetText.text = WhenSetText(now);
@@ -1432,9 +738,9 @@ namespace ForestOverlay.Modules
         /// finished attempt.
         private string WhenSetText(System.DateTime now)
         {
-            if (_segment == null || _segment.Id != _loadedSegmentId || _attempts.Count == 0) return "";
-            int cps = _segment.Checkpoints.Count;
-            SplitStats st = SplitStats.Build(_attempts, cps);
+            if (_timer.Segment == null || _timer.Segment.Id != _timer.LoadedSegmentId || _timer.Attempts.Count == 0) return "";
+            int cps = _timer.Segment.Checkpoints.Count;
+            SplitStats st = SplitStats.Build(_timer.Attempts, cps);
             ApplyPracticeGolds(st);
             if (st.Completed == 0) return "";
 
@@ -1453,7 +759,7 @@ namespace ForestOverlay.Modules
                     if (float.IsNaN(st.BestSegments[r])) continue;
                     sb.Append(any ? "; " : "  Golds: ");
                     any = true;
-                    sb.Append(_segment.SplitName(r)).Append(' ').Append(SplitTable.Time(st.BestSegments[r], 3));
+                    sb.Append(_timer.Segment.SplitName(r)).Append(' ').Append(SplitTable.Time(st.BestSegments[r], 3));
                     string w = RunDates.WhenUtc(st.BestSegmentSetUtc[r], now);
                     if (w.Length > 0) sb.Append(" (").Append(w).Append(')');
                 }
@@ -1467,56 +773,56 @@ namespace ForestOverlay.Modules
         /// debug, so the state is on screen.
         private string Diagnose()
         {
-            if (!Timing) return "practice mode is off";
+            if (!_timer.Timing) return "practice mode is off";
             if (!Ctx.Player.Found) return "player not found";
-            if (_segment == null) return "no timed segment - Go to one in the Practice tab";
+            if (_timer.Segment == null) return "no timed segment - Go to one in the Practice tab";
 
-            if (_run.Recorder.State == RunRecorder.RunState.Armed)
+            if (_timer.Run.Recorder.State == RunRecorder.RunState.Armed)
             {
-                if (_segment.Start.Kind == TriggerKind.Event)
-                    return "armed - waiting for game event '" + _segment.Start.EventName + "'";
+                if (_timer.Segment.Start.Kind == TriggerKind.Event)
+                    return "armed - waiting for game event '" + _timer.Segment.Start.EventName + "'";
 
                 Vector3 p = Ctx.Player.Transform.position;
-                bool inside = TriggerEvaluator.IsSatisfied(_segment.Start, p, _live, null, _run.Baseline);
+                bool inside = TriggerEvaluator.IsSatisfied(_timer.Segment.Start, p, _timer.Live, null, _timer.Run.Baseline);
 
-                return "armed - start is " + _segment.Start.Describe() +
+                return "armed - start is " + _timer.Segment.Start.Describe() +
                        (inside ? ", you are INSIDE it (leave to start)"
                                : ", you are outside it (enter to start)");
             }
 
-            if (_run.Recorder.State == RunRecorder.RunState.Running)
-                return _run.Sequence.OnlyEndLeft
-                    ? "running - end is " + _segment.End.Describe()
-                    : "running - next is checkpoint " + (_run.Sequence.Next + 1) + "/" + _segment.Checkpoints.Count +
-                      ", " + _run.Sequence.Current.Describe() + " (the end waits for it)";
+            if (_timer.Run.Recorder.State == RunRecorder.RunState.Running)
+                return _timer.Run.Sequence.OnlyEndLeft
+                    ? "running - end is " + _timer.Segment.End.Describe()
+                    : "running - next is checkpoint " + (_timer.Run.Sequence.Next + 1) + "/" + _timer.Segment.Checkpoints.Count +
+                      ", " + _timer.Run.Sequence.Current.Describe() + " (the end waits for it)";
 
             return "idle - Restart to arm";
         }
 
         private void Restart()
         {
-            if (_practice == null) { _status = "no practice module"; return; }
+            if (_practice == null) { _timer.Status = "no practice module"; return; }
             _practice.RestartTarget();   // as F7: the selected spot (T-0256)
         }
 
         private void ClearTimes()
         {
-            _attempts.Clear();
+            _timer.Attempts.Clear();
             _rowsDirty = true;
-            SelectReference();
-            ResetSplits();
+            _timer.SelectReference();
+            _timer.ResetSplits();
             ClearLines();
-            _status = "times cleared from view (files kept)";
+            _timer.Status = "times cleared from view (files kept)";
         }
 
         private void DrawAttemptList(Rect listRect)
         {
             const float rowH = 20f;
 
-            Rect content = new Rect(0, 0, listRect.width - 20f, _attempts.Count * rowH + 4f);
+            Rect content = new Rect(0, 0, listRect.width - 20f, _timer.Attempts.Count * rowH + 4f);
             _scroll = WinPx.BeginScrollView(listRect, _scroll, content);
 
-            int rows = Mathf.Min(_attempts.Count, _attemptRows.Count);
+            int rows = Mathf.Min(_timer.Attempts.Count, _attemptRows.Count);
             for (int i = 0; i < rows; i++)
             {
                 float y = i * rowH;
@@ -1526,18 +832,11 @@ namespace ForestOverlay.Modules
 
             WinPx.EndScrollView();
 
-            if (_attempts.Count == 0)
+            if (_timer.Attempts.Count == 0)
                 UiText.Draw(listRect.x + 4, listRect.y + 4, listRect.width - 8, _emptyListText);
             else if (_emptyListText.text.Length > 0)
                 UiText.Draw(listRect.x + 4, listRect.yMax - 20f, listRect.width - 8, _emptyListText);
         }
 
-        // ------------------------------------------------------------------
-        public static string Format(float seconds)
-        {
-            int m = (int)(seconds / 60f);
-            float s = seconds - m * 60f;
-            return m.ToString("00") + ":" + s.ToString("00.000");
-        }
     }
 }

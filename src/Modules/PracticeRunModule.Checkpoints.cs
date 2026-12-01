@@ -66,28 +66,28 @@ namespace ForestOverlay.Modules
                 "Each capture is a short hitch in that run. Never in run mode.");
         }
 
-        private bool Resumed { get { return _run.ResumedFrom >= 0; } }
+        private bool Resumed { get { return _timer.Run.ResumedFrom >= 0; } }
 
         // --- capture -----------------------------------------------------------
 
         /// A checkpoint fired by its trigger (not F12) during a running run.
         private void OnCheckpointSplit(int row)
         {
-            if (_segment == null) return;
+            if (_timer.Segment == null) return;
             RecordPracticeSegment(row);
 
             if (_cpCapture == null || !_cpCapture.Value || _savestates == null) return;
             if (Ctx.Run.Active) return;   // never in run mode (it locks savestates anyway)
 
-            Segment seg = _segment;
+            Segment seg = _timer.Segment;
             int index = row;
-            float askedElapsed = _run.Recorder.Elapsed;
+            float askedElapsed = _timer.Run.Recorder.Elapsed;
             float askedAt = Time.realtimeSinceStartup;
-            float[] splits = _run.Splits.ToArray();
-            string route = _armedRoute;
-            List<KeyValuePair<int, int>> baseline = new List<KeyValuePair<int, int>>(_run.ReferencedItemIds.Count);
-            for (int i = 0; i < _run.ReferencedItemIds.Count; i++)
-                baseline.Add(new KeyValuePair<int, int>(_run.ReferencedItemIds[i], _run.Baseline.AmountOf(_run.ReferencedItemIds[i])));
+            float[] splits = _timer.Run.Splits.ToArray();
+            string route = _timer.ArmedRoute;
+            List<KeyValuePair<int, int>> baseline = new List<KeyValuePair<int, int>>(_timer.Run.ReferencedItemIds.Count);
+            for (int i = 0; i < _timer.Run.ReferencedItemIds.Count; i++)
+                baseline.Add(new KeyValuePair<int, int>(_timer.Run.ReferencedItemIds[i], _timer.Run.Baseline.AmountOf(_timer.Run.ReferencedItemIds[i])));
 
             _savestates.CaptureCheckpointState(seg, index, delegate(SavestateBridge.Result r)
             {
@@ -114,21 +114,21 @@ namespace ForestOverlay.Modules
         /// A segment run live after a resume: a gold candidate.
         private void RecordPracticeSegment(int row)
         {
-            if (!Resumed || _segment == null) return;
-            float seconds = PracticeGolds.LiveSegment(_times, _run.ResumedFrom, row);
+            if (!Resumed || _timer.Segment == null) return;
+            float seconds = PracticeGolds.LiveSegment(_timer.Times, _timer.Run.ResumedFrom, row);
             if (float.IsNaN(seconds)) return;
             PracticeSegment p = new PracticeSegment();
-            p.Route = _armedRoute;
+            p.Route = _timer.ArmedRoute;
             p.Utc = System.DateTime.UtcNow;
             p.Row = row;
             p.Seconds = seconds;
             _practiceSegs.Add(p);
-            _store.AddPracticeSegment(_segment.Id, p);
+            _timer.Store.AddPracticeSegment(_timer.Segment.Id, p);
         }
 
         private void LoadPracticeSegments(string id)
         {
-            _practiceSegs = _store.LoadPracticeSegments(id);
+            _practiceSegs = _timer.Store.LoadPracticeSegments(id);
             _cpDirty = true;
         }
 
@@ -136,9 +136,9 @@ namespace ForestOverlay.Modules
         private void ApplyPracticeGolds(SplitStats st)
         {
             if (st == null) return;
-            if (_practiceSegs.Count > 0) PracticeGolds.Apply(st, _practiceSegs, _armedRoute);
+            if (_practiceSegs.Count > 0) PracticeGolds.Apply(st, _practiceSegs, _timer.ArmedRoute);
             // Segments of attempts reset before the end count too (LiveSplit).
-            PracticeGolds.ApplyUnfinished(st, _unfinished, _armedRoute);
+            PracticeGolds.ApplyUnfinished(st, _timer.Unfinished, _timer.ArmedRoute);
         }
 
         // --- restart from a checkpoint -----------------------------------------
@@ -149,7 +149,7 @@ namespace ForestOverlay.Modules
             int pick = CheckpointFiles.PickForHotkey(_cpUsable, _cpLast);
             if (pick < 0)
             {
-                Ctx.Notice.Show(_segment == null ? "Restart from checkpoint: go to a timed segment first."
+                Ctx.Notice.Show(_timer.Segment == null ? "Restart from checkpoint: go to a timed segment first."
                                                  : "Restart from checkpoint: no checkpoint state yet - tick Capture at checkpoints in the Runs tab and run it.", 6f);
                 return;
             }
@@ -166,27 +166,27 @@ namespace ForestOverlay.Modules
         {
             if (Ctx.Run.Refuse("savestates", "restart from checkpoint")) { CheckpointMessage(Ctx.Run.RefusedText("Restart from checkpoint")); return; }
             if (!Enabled) { CheckpointMessage("Practice mode is off - turn it on (F9) to restart from a checkpoint."); return; }
-            if (_segment == null) { CheckpointMessage("Go to a timed segment first."); return; }
+            if (_timer.Segment == null) { CheckpointMessage("Go to a timed segment first."); return; }
             if (_savestates == null) { CheckpointMessage("No savestate module."); return; }
             if (_cpRestoring || _savestates.Busy) { CheckpointMessage("A savestate action is still running."); return; }
 
             string error;
-            CheckpointState st = _savestates.ReadCheckpointState(_segment, index, out error);
-            string why = st == null ? error : st.Check(_segment.RouteFingerprint(), _segment.Checkpoints.Count);
+            CheckpointState st = _savestates.ReadCheckpointState(_timer.Segment, index, out error);
+            string why = st == null ? error : st.Check(_timer.Segment.RouteFingerprint(), _timer.Segment.Checkpoints.Count);
             if (why != null) { CheckpointMessage("Checkpoint " + (index + 1) + ": " + why + "."); _cpDirty = true; return; }
 
             // The run in progress ends here, as a restart's does.
             _autoRestartAt = 0f;
-            if (_run.Recorder.State == RunRecorder.RunState.Running)
-                Ctx.Log.LogInfo("Run '" + _segment.Id + "': aborted - restarting from checkpoint " + (index + 1) + ".");
+            if (_timer.Run.Recorder.State == RunRecorder.RunState.Running)
+                Ctx.Log.LogInfo("Run '" + _timer.Segment.Id + "': aborted - restarting from checkpoint " + (index + 1) + ".");
             KeepFailed();
-            RecordUnfinished("restart from checkpoint");
-            _run.Recorder.Abort();
-            _hasDelta = false;
+            _timer.RecordUnfinished("restart from checkpoint");
+            _timer.Run.Recorder.Abort();
+            _timer.HasDelta = false;
             ClearRunPreview();
-            _splitsDirty = true;
+            _timer.MarkSplitsDirty();
 
-            Segment seg = _segment;
+            Segment seg = _timer.Segment;
             _cpRestoring = true;
             _cpLast = index;
             _cpStatus.text = "Restoring checkpoint " + (index + 1) + "...";
@@ -195,12 +195,12 @@ namespace ForestOverlay.Modules
             _savestates.RestoreCheckpointState(seg, index, delegate(string err)
             {
                 _cpRestoring = false;
-                if (!ReferenceEquals(_segment, seg) || !Enabled) return;
+                if (!ReferenceEquals(_timer.Segment, seg) || !Enabled) return;
                 if (err != null)
                 {
                     Ctx.Log.LogWarning("Run '" + seg.Id + "': checkpoint " + (index + 1) + " not restored - " + err + ".");
                     CheckpointMessage("Checkpoint " + (index + 1) + " not restored: " + err + ".");
-                    ArmRun("checkpoint restore failed");
+                    _timer.ArmRun("checkpoint restore failed");
                     return;
                 }
                 ResumeFrom(st);
@@ -209,24 +209,24 @@ namespace ForestOverlay.Modules
 
         private void ResumeFrom(CheckpointState st)
         {
-            ArmRun("checkpoint restore");   // a fresh attempt on this segment and route
+            _timer.ArmRun("checkpoint restore");   // a fresh attempt on this segment and route
 
             // The timer takes the captured clock, splits, baseline and sequence
             // (Data/RunTimer.Resume).
-            _run.Resume(st.Index, st.ResumeAt, st.Splits, st.Baseline, PlayerPosition(), _live);
+            _timer.Run.Resume(st.Index, st.ResumeAt, st.Splits, st.Baseline, PlayerPosition(), _timer.Live);
             ReplayRunStarted();
-            ResetSplits();
-            for (int i = 0; i < st.Splits.Length && i < _times.Length; i++) { _times[i] = st.Splits[i]; _loadsAt[i] = 0f; }
+            _timer.ResetSplits();
+            for (int i = 0; i < st.Splits.Length && i < _timer.Times.Length; i++) { _timer.Times[i] = st.Splits[i]; _timer.LoadsAt[i] = 0f; }
             // The delta's search starts where the comparison was at this time.
-            _deltaHint = 0;
-            if (_reference != null)
-                while (_deltaHint + 1 < _reference.Samples.Count && _reference.Samples[_deltaHint + 1].T <= st.ResumeAt) _deltaHint++;
+            _timer.DeltaHint = 0;
+            if (_timer.ReferenceAttempt != null)
+                while (_timer.DeltaHint + 1 < _timer.ReferenceAttempt.Samples.Count && _timer.ReferenceAttempt.Samples[_timer.DeltaHint + 1].T <= st.ResumeAt) _timer.DeltaHint++;
             _ghostHint = 0;
 
             BeginRestartHold("checkpoint " + (st.Index + 1));
-            if (!_restartHold.Holding) _status = "running from checkpoint " + (st.Index + 1) + "/" + _segment.Checkpoints.Count + " at " + Format(st.ResumeAt);
+            if (!_restartHold.Holding) _timer.Status = "running from checkpoint " + (st.Index + 1) + "/" + _timer.Segment.Checkpoints.Count + " at " + Format(st.ResumeAt);
             _cpStatus.text = "Running from checkpoint " + (st.Index + 1) + " (clock " + Format(st.ResumeAt) + ") - practice, never a PB.";
-            Ctx.Log.LogInfo("Run '" + _segment.Id + "': resumed from checkpoint " + (st.Index + 1) + "/" + _segment.Checkpoints.Count +
+            Ctx.Log.LogInfo("Run '" + _timer.Segment.Id + "': resumed from checkpoint " + (st.Index + 1) + "/" + _timer.Segment.Checkpoints.Count +
                             " at " + Format(st.ResumeAt) + " - practice: not saved as a run, its live segments can be golds.");
         }
 
@@ -234,17 +234,17 @@ namespace ForestOverlay.Modules
         /// itself is not kept.
         private void FinishResumedRun(Attempt done)
         {
-            FinishSplits(done);
-            RecordPracticeSegment(_times.Length - 1);
-            int from = _run.ResumedFrom;
-            ShowResults(done, null, from);   // `_stats` are still from before it
-            _run.ClearResumed();
-            _status = "finished from checkpoint " + (from + 1) + ": " + Format(done.Duration) + " (practice - not a PB)";
-            SelectReference();
+            _timer.FinishSplits(done);
+            RecordPracticeSegment(_timer.Times.Length - 1);
+            int from = _timer.Run.ResumedFrom;
+            ShowResults(done, null, from);   // `_timer.Stats` are still from before it
+            _timer.Run.ClearResumed();
+            _timer.Status = "finished from checkpoint " + (from + 1) + ": " + Format(done.Duration) + " (practice - not a PB)";
+            _timer.SelectReference();
             ClearRunPreview();
             Ctx.Log.LogInfo("Run '" + done.AnchorLabel + "': finished from checkpoint " + (from + 1) + " at " + Format(done.Duration) +
                             " - practice, not saved as a run.");
-            if (_autoRestart.Value && _segment != null)
+            if (_autoRestart.Value && _timer.Segment != null)
             {
                 if (!_resultsOpen) Ctx.Notice.Show(Format(done.Duration) + "   (from checkpoint " + (from + 1) + ")", 1.2f);
                 _autoRestartAt = Time.unscaledTime + AutoRestartDelay;
@@ -267,10 +267,10 @@ namespace ForestOverlay.Modules
             _cpNextRefresh = Time.unscaledTime + 5f;   // "today" / files captured by another run
             _cpUsable.Clear();
 
-            Segment s = _segment;
+            Segment s = _timer.Segment;
             int cps = s != null ? s.Checkpoints.Count : 0;
             _cpRows = cps;
-            string key = s != null ? s.Id + "|" + _armedRoute : "";
+            string key = s != null ? s.Id + "|" + _timer.ArmedRoute : "";
             if (key != _cpBuiltFor) { _cpBuiltFor = key; _cpStatus.text = ""; }
 
             if (s == null) { _cpHeader.text = ""; return; }
@@ -307,7 +307,7 @@ namespace ForestOverlay.Modules
         /// Below the run mode section; returns the new y.
         private float DrawCheckpointSection(float y, float w)
         {
-            if (_segment == null || _cpCapture == null) return y;
+            if (_timer.Segment == null || _cpCapture == null) return y;
             // No checkpoints, nothing to capture: one line says why.
             if (_cpRows == 0) return y + UiText.Draw(0, y, w, _cpHeader) + 4f;
 
@@ -332,7 +332,7 @@ namespace ForestOverlay.Modules
             {
                 if (WinPx.Button(new Rect(0, y, 200, 22), "Delete checkpoint states"))
                 {
-                    int n = _savestates != null ? _savestates.DeleteCheckpointStates(_segment) : 0;
+                    int n = _savestates != null ? _savestates.DeleteCheckpointStates(_timer.Segment) : 0;
                     _cpStatus.text = n + " checkpoint state file(s) deleted.";
                     _cpLast = -1;
                     _cpDirty = true;

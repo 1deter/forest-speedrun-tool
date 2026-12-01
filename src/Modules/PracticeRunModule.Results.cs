@@ -96,7 +96,7 @@ namespace ForestOverlay.Modules
             profiles.RegisterProfileEntry(_resWidth, null, ProfileUnit.Size);
             // Its own choice (T-0253); it followed the splits' LRT column
             // before, so it starts from that.
-            _resLoadAlways = c.Bind("Splits", "ResultsLoadTimeAlways", _cols[(int)Col.Lrt].Value,
+            _resLoadAlways = c.Bind("Splits", "ResultsLoadTimeAlways", _timer.LrtColumnOn,
                 "Results panel: show the load-removed time after a run with no loads too (a run with loads always shows it).");
             profiles.RegisterProfileEntry(_resLoadAlways, null);
             // Its own precision (T-0337, author 2026-10-14): 3 by default, as
@@ -123,34 +123,34 @@ namespace ForestOverlay.Modules
         }
 
         // Not while the replay camera plays: the panel shows the watched run then.
-        private bool ResultsShowing { get { return _resultsOpen && !_camOn && Timing && _segment != null && _result != null; } }
+        private bool ResultsShowing { get { return _resultsOpen && !_camOn && _timer.Timing && _timer.Segment != null && _result != null; } }
 
         // --- built once, at the finish -------------------------------------------
 
         /// After FinishRun has saved the attempt and filled the last split:
-        /// `_stats` are still the ones from before this run. `resumedFrom`:
+        /// `_timer.Stats` are still the ones from before this run. `resumedFrom`:
         /// the checkpoint a practice run was resumed from (-1 = a whole run).
         private void ShowResults(Attempt done, RunModeOutcome outcome, int resumedFrom)
         {
-            if (_resultsCfg == null || !_resultsCfg.Value || _segment == null || _stats == null) return;
-            int rows = SplitRows;
-            if (rows == 0 || _times.Length != rows || _stats.Rows != rows) return;
+            if (_resultsCfg == null || !_resultsCfg.Value || _timer.Segment == null || _timer.Stats == null) return;
+            int rows = _timer.SplitRows;
+            if (rows == 0 || _timer.Times.Length != rows || _timer.Stats.Rows != rows) return;
 
             string[] names = new string[rows];
-            for (int r = 0; r < rows; r++) names[r] = _segment.SplitName(r);
-            float[] compare = ComparisonSplits();
-            bool compareIsPb = ReferenceEquals(compare, _stats.PbSplits);
+            for (int r = 0; r < rows; r++) names[r] = _timer.Segment.SplitName(r);
+            float[] compare = _timer.ComparisonSplits();
+            bool compareIsPb = ReferenceEquals(compare, _timer.Stats.PbSplits);
             // One precision for the whole panel (author, 2026-10-05: an 11.331 PB
             // "by 0.03 (was 11.37)" read wrong): its own setting (T-0337).
             int p = Mathf.Clamp(_resDecimals.Value, 0, 3);
             _resShownDecimals = p;
             bool practice = resumedFrom >= 0;
             _result = practice
-                ? RunResults.BuildPractice(_stats, compare, compareIsPb, ComparisonName(), _times, names, resumedFrom, p, p)
-                : RunResults.Build(_stats, compare, compareIsPb, ComparisonName(), _times, names, p, p);
+                ? RunResults.BuildPractice(_timer.Stats, compare, compareIsPb, _timer.ComparisonName(), _timer.Times, names, resumedFrom, p, p)
+                : RunResults.Build(_timer.Stats, compare, compareIsPb, _timer.ComparisonName(), _timer.Times, names, p, p);
             _resOutcome = outcome;
 
-            _resTitle.text = _segment.Name + (practice ? "  -  results from checkpoint " + (resumedFrom + 1) : "  -  results");
+            _resTitle.text = _timer.Segment.Name + (practice ? "  -  results from checkpoint " + (resumedFrom + 1) : "  -  results");
             _resHeadline.text = _result.Headline + (_result.NewPb ? "   NEW PB" : _result.Tied ? "   TIED PB" : "");
             _resVerdict.text = _result.Verdict;
             _resCompare.text = _result.CompareLine;
@@ -187,13 +187,12 @@ namespace ForestOverlay.Modules
             // PB chance for the NEXT run (this one's is decided): this run in
             // the history, its time the PB if it beat it - a practice run
             // never is.
-            BuildHistory(rows);
-            float pb = practice ? _stats.Pb : float.IsNaN(_stats.Pb) ? done.Duration : Mathf.Min(_stats.Pb, done.Duration);
+            float pb = practice ? _timer.Stats.Pb : float.IsNaN(_timer.Stats.Pb) ? done.Duration : Mathf.Min(_timer.Stats.Pb, done.Duration);
             _resLineValues[0].text = _result.BestPossible;
-            _resLineValues[1].text = PbChance.Compute(_history, SplitStats.Filled(rows), pb, _pbRandom);
-            _resLineValues[2].text = AttemptsText();
-            _resLineValues[3].text = Playtime.Format(Playtime.Total(null, _unfinished, _playedFinished));
-            _pbChanceDirty = true;   // the splits panel rebuilds its own
+            _resLineValues[1].text = _timer.PbChanceText(rows, pb);
+            _resLineValues[2].text = _timer.AttemptsText();
+            _resLineValues[3].text = _timer.PlaytimeText();
+            _timer.MarkPbChanceDirty();   // the splits panel rebuilds its own
 
             _resLink = "";
             _resUploadVersion = -1;
@@ -255,7 +254,7 @@ namespace ForestOverlay.Modules
         private float ResultsBody(float x, float y, float w, bool draw, bool overWindow)
         {
             float y0 = y;
-            if (draw) CrispText.Label(new Rect(x, y, w, ResRowH), _resTitle, _titleStyle);
+            if (draw) CrispText.Label(new Rect(x, y, w, ResRowH), _resTitle, _timer.Styles.Title);
             y += ResRowH + 2f;
             if (draw) CrispText.Label(new Rect(x, y, w, 34f), _resHeadline, _result.NewPb ? _resHeadGold : _resHeadStyle);
             y += 36f;
@@ -273,12 +272,12 @@ namespace ForestOverlay.Modules
             float nameW = Mathf.Max(60f, w - 3f * colW - saveW);
             if (draw)
             {
-                CrispText.Label(new Rect(x, y, nameW, ResRowH), ResColTitles[0], _titleStyle);
+                CrispText.Label(new Rect(x, y, nameW, ResRowH), ResColTitles[0], _timer.Styles.Title);
                 float cx = x + nameW;
                 for (int c = 1; c < ResCols; c++)
                 {
                     float cw = c == 4 ? saveW : colW;
-                    CrispText.Label(new Rect(cx, y, cw, ResRowH), ResColTitles[c], _cellStyle);
+                    CrispText.Label(new Rect(cx, y, cw, ResRowH), ResColTitles[c], _timer.Styles.Cell);
                     cx += cw;
                 }
             }
@@ -290,16 +289,16 @@ namespace ForestOverlay.Modules
                 int r = _resRows > _resRowCap && k == visible - 1 ? _resRows - 1 : k;
                 if (draw)
                 {
-                    CrispText.Label(new Rect(x, y, nameW, ResRowH), _resCells[r * ResCols], _resGold[r] ? GoldName : _nameStyle);
+                    CrispText.Label(new Rect(x, y, nameW, ResRowH), _resCells[r * ResCols], _resGold[r] ? GoldName : _timer.Styles.Name);
                     float cx = x + nameW;
                     for (int c = 1; c < ResCols; c++)
                     {
                         float cw = c == 4 ? saveW : colW;
-                        GUIStyle st = _cellStyle;
-                        if (c == 2) st = _colourStyles[(int)_resDeltaColour[r]];
-                        else if (c == 3 && _resGold[r]) st = _colourStyles[(int)SplitColour.Gold];
+                        GUIStyle st = _timer.Styles.Cell;
+                        if (c == 2) st = _timer.Styles.Colour[(int)_resDeltaColour[r]];
+                        else if (c == 3 && _resGold[r]) st = _timer.Styles.Colour[(int)SplitColour.Gold];
                         else if (c == 4 && _resSavedLost[r] != 0)
-                            st = _colourStyles[_resSavedLost[r] < 0 ? (int)SplitColour.AheadGaining : (int)SplitColour.BehindLosing];
+                            st = _timer.Styles.Colour[_resSavedLost[r] < 0 ? (int)SplitColour.AheadGaining : (int)SplitColour.BehindLosing];
                         CrispText.Label(new Rect(cx, y, cw, ResRowH), _resCells[r * ResCols + c], st);
                         cx += cw;
                     }
@@ -313,10 +312,10 @@ namespace ForestOverlay.Modules
             {
                 if (draw)
                 {
-                    CrispText.Label(new Rect(x, y, w - 90f, ResRowH), _resLineLabels[i], _nameStyle);
+                    CrispText.Label(new Rect(x, y, w - 90f, ResRowH), _resLineLabels[i], _timer.Styles.Name);
                     // The whole row, right-aligned: a long value is cut only
                     // where it meets its label.
-                    CrispText.Label(new Rect(x, y, w, ResRowH), _resLineValues[i], _cellStyle);
+                    CrispText.Label(new Rect(x, y, w, ResRowH), _resLineValues[i], _timer.Styles.Cell);
                 }
                 y += ResRowH;
             }
@@ -362,7 +361,7 @@ namespace ForestOverlay.Modules
             {
                 if (_goldName == null)
                 {
-                    _goldName = UiKit.Style(_nameStyle);
+                    _goldName = UiKit.Style(_timer.Styles.Name);
                     _goldName.normal.textColor = UiKit.Accent;
                 }
                 return _goldName;
@@ -383,7 +382,7 @@ namespace ForestOverlay.Modules
                 if (_resDragging) EndResultsDrag();   // hidden mid-drag (the edit ended)
                 return;
             }
-            EnsureSplitStyles();
+            _timer.Styles.Ensure();
             EnsureResultStyles();
 
             float w = Mathf.Clamp(_resResizing ? _resLiveW : _resWidth.Value, 300f, Mathf.Max(300f, HudUi.VW - 16f));
@@ -405,7 +404,7 @@ namespace ForestOverlay.Modules
                     _resMore.text = hidden > 0 ? hidden + " more split(s) do not fit on the screen." : "";
                 }
             }
-            else h = ResRowH + 8f + UiText.Height(inner, ResultsPlaceholder, _placeholderStyle) + 10f;
+            else h = ResRowH + 8f + UiText.Height(inner, ResultsPlaceholder, _timer.Styles.Placeholder) + 10f;
             float x, y;
             if (_resResizing) { x = _resResizeX; y = _resResizeY; }
             else
@@ -427,15 +426,15 @@ namespace ForestOverlay.Modules
             if (!_resResizing) HandleResultsDrag(panel, overWindow, editing);
 
             Color before = GUI.color;
-            GUI.color = new Color(before.r, before.g, before.b, Mathf.Clamp01(Mathf.Max(Opacity, 0.85f)));
-            WinPx.Box(panel, GUIContent.none, _panelStyle);
+            GUI.color = new Color(before.r, before.g, before.b, Mathf.Clamp01(Mathf.Max(_timer.Opacity, 0.85f)));
+            WinPx.Box(panel, GUIContent.none, _timer.Styles.Panel);
             GUI.color = before;
             if (_resDragging || editing) WinPx.Box(panel, GUIContent.none, UiKit.Outline);
             if (real) ResultsBody(x + 8f, y + 6f, inner, true, overWindow);
             else
             {
-                CrispText.Label(new Rect(x + 8f, y + 6f, inner, ResRowH), ResultsPanelText, _titleStyle);
-                UiText.Draw(x + 8f, y + 8f + ResRowH, inner, ResultsPlaceholder, _placeholderStyle);
+                CrispText.Label(new Rect(x + 8f, y + 6f, inner, ResRowH), ResultsPanelText, _timer.Styles.Title);
+                UiText.Draw(x + 8f, y + 8f + ResRowH, inner, ResultsPlaceholder, _timer.Styles.Placeholder);
             }
             // The right edge's grip.
             if (editing) WinPx.Box(new Rect(panel.xMax - 5f, panel.y + panel.height * 0.5f - 12f, 5f, 24f), GUIContent.none, UiKit.Handle);

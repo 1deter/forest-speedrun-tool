@@ -22,7 +22,7 @@ namespace ForestOverlay.Modules
     //   judged against the golds before this run, as LiveSplit does.
     // - Text is rebuilt in Tick (10 Hz), never in OnGUI.
     // ------------------------------------------------------------------
-    public sealed partial class PracticeRunModule
+    public sealed partial class RunTimerModule
     {
         private enum Col { Delta, SplitTime, SegmentTime, SegmentDelta, BestSegment, TimeSave, Lrt }
         private const int ColCount = 7;
@@ -43,17 +43,21 @@ namespace ForestOverlay.Modules
 
         private ConfigEntry<bool> _splitsPanel, _timerInPanel;
         private ConfigEntry<float> _panelX, _panelY, _panelWidth, _panelOpacity;
-        private ConfigEntry<int> _panelRows, _timeDecimals, _deltaDecimals;
+        private ConfigEntry<int> _panelRows;
+        public ConfigEntry<int> TimeDecimals { get; private set; }
+        public ConfigEntry<int> DeltaDecimals { get; private set; }
         private readonly ConfigEntry<bool>[] _cols = new ConfigEntry<bool>[ColCount];
         private readonly ConfigEntry<bool>[] _lines2 = new ConfigEntry<bool>[LineCount];
         private ConfigEntry<string> _runnerName, _localRunnerId;
 
-        private SplitStats _stats;
-        private float[] _times = new float[0];
+        /// The stats and this run's split times (the results panel, the line
+        /// marks and the checkpoint states read them).
+        public SplitStats Stats { get; private set; }
+        public float[] Times { get; private set; }
         private float[] _watchTimes = new float[0];   // the watched run's splits so far (replay bar)
         // The timer's load seconds when each row was reached (NaN = not
         // reached / unknown): the LRT column, the attempt's SplitLoads.
-        private float[] _loadsAt = new float[0];
+        public float[] LoadsAt { get; private set; }
         private SplitRow[] _rowsData = new SplitRow[0];
         private SplitSummary _summary;
         private bool _splitsDirty = true;
@@ -63,8 +67,8 @@ namespace ForestOverlay.Modules
         // unfinished runs of the loaded segment (every route), the finished
         // ones' time on every route, and PB chance's pool, rebuilt on start,
         // split, finish and reset as LiveSplit's component is.
-        private List<UnfinishedAttempt> _unfinished = new List<UnfinishedAttempt>();
-        private float _playedFinished;
+        public List<UnfinishedAttempt> Unfinished { get; private set; }
+        public float PlayedFinished { get; private set; }
         private Attempt _recordedUnfinished;
         private bool _pbChanceDirty = true;
         private readonly List<HistoryRun> _history = new List<HistoryRun>();
@@ -122,7 +126,13 @@ namespace ForestOverlay.Modules
         private bool _opacityPending;
         private float _writeAt;
 
-        private float Opacity { get { return _opacityNow >= 0f ? _opacityNow : _panelOpacity.Value; } }
+        public float Opacity { get { return _opacityNow >= 0f ? _opacityNow : _panelOpacity.Value; } }
+
+        /// The Lrt column is shown (the results panel's load line starts from it).
+        public bool LrtColumnOn { get { return _cols[(int)Col.Lrt].Value; } }
+
+        /// The Runs tab's upload section closed: the name field is read again on the next open.
+        public void ResetRunnerEdit() { _runnerEdit = null; }
 
         private void FlushSplitSettings()
         {
@@ -139,21 +149,9 @@ namespace ForestOverlay.Modules
         private int _attemptsLineStarted = -1, _attemptsLineCount = -1;
         private int _shownRows;
 
-        private GUIStyle _cellStyle, _nameStyle, _titleStyle, _placeholderStyle;
-        private GUIStyle[] _colourStyles;
-
-        /// The delta colours by SplitColour: the panel's, the results' and
-        /// the checkpoint markers' on the run line (T-0371) - one table.
-        private static readonly Color[] SplitPalette =
-        {
-            Color.white,
-            new Color(0.25f, 0.85f, 0.35f),   // ahead, gaining
-            new Color(0.6f, 0.95f, 0.6f),     // ahead, losing
-            new Color(0.95f, 0.6f, 0.6f),     // behind, gaining
-            new Color(0.9f, 0.25f, 0.25f),    // behind, losing
-            new Color(1f, 0.8f, 0.2f),        // gold
-        };
-        private GUIStyle _panelStyle;
+        /// The cell / name / title styles and the delta colours, shared with
+        /// the results panel, the replay bar and the line marks.
+        public readonly SplitStyles Styles = new SplitStyles();
 
         private void InitSplits(ModuleContext ctx)
         {
@@ -163,8 +161,11 @@ namespace ForestOverlay.Modules
             _panelY = c.Bind("Splits", "PanelY", 140f, "Panel position from the top, in pixels.");
             _panelWidth = c.Bind("Splits", "PanelWidth", 300f, "Panel width in pixels.");
             _panelRows = c.Bind("Splits", "PanelRows", 12, "Most split rows the panel shows at once (the end is always shown).");
-            _timeDecimals = c.Bind("Splits", "TimeDecimals", 2, "Decimal places for split times (0-3). Attempts always save milliseconds.");
-            _deltaDecimals = c.Bind("Splits", "DeltaDecimals", 2, "Decimal places for deltas (0-3).");
+            Times = new float[0];
+            LoadsAt = new float[0];
+            Unfinished = new List<UnfinishedAttempt>();
+            TimeDecimals = c.Bind("Splits", "TimeDecimals", 2, "Decimal places for split times (0-3). Attempts always save milliseconds.");
+            DeltaDecimals = c.Bind("Splits", "DeltaDecimals", 2, "Decimal places for deltas (0-3).");
             _panelOpacity = c.Bind("Splits", "PanelOpacity", 0.82f, "Opacity of the panel's background, 0 (none) to 1 (solid). The text stays solid.");
             _timerInPanel = c.Bind("Splits", "TimerInPanel", true,
                 "The run timer inside the splits panel, as in LiveSplit (false: on its own - the HUD's Run timer value).");
@@ -205,8 +206,8 @@ namespace ForestOverlay.Modules
             profiles.RegisterProfileEntry(_panelRows, null);
             for (int i = 0; i < ColCount; i++) profiles.RegisterProfileEntry(_cols[i], SplitsOptionApplier(_cols[i]));
             for (int i = 0; i < LineCount; i++) profiles.RegisterProfileEntry(_lines2[i], SplitsOptionApplier(_lines2[i]));
-            profiles.RegisterProfileEntry(_timeDecimals, SplitsOptionApplier(_timeDecimals));
-            profiles.RegisterProfileEntry(_deltaDecimals, SplitsOptionApplier(_deltaDecimals));
+            profiles.RegisterProfileEntry(TimeDecimals, SplitsOptionApplier(TimeDecimals));
+            profiles.RegisterProfileEntry(DeltaDecimals, SplitsOptionApplier(DeltaDecimals));
             profiles.RegisterProfileEntry(_panelOpacity, delegate (object v)
             {
                 _opacityPending = false;
@@ -227,7 +228,7 @@ namespace ForestOverlay.Modules
 
         // --- identity ---------------------------------------------------------
 
-        private string RunnerNameNow()
+        public string RunnerNameNow()
         {
             string typed = _pendingName ?? (_runnerName.Value != null ? _runnerName.Value.Trim() : "");
             if (typed.Length > 0) return typed;
@@ -235,7 +236,7 @@ namespace ForestOverlay.Modules
             return steam ?? "";
         }
 
-        private string RunnerIdNow()
+        public string RunnerIdNow()
         {
             string steam = RunnerIdentity.SteamRunnerId();
             if (steam != null) return steam;
@@ -243,15 +244,15 @@ namespace ForestOverlay.Modules
             return _localRunnerId.Value;
         }
 
-        private void StampAttempt(Attempt done)
+        public void StampAttempt(Attempt done)
         {
-            if (_segment != null && _run.Splits.Count == _segment.Checkpoints.Count) done.Splits = _run.Splits.ToArray();
+            if (Segment != null && Run.Splits.Count == Segment.Checkpoints.Count) done.Splits = Run.Splits.ToArray();
             // The loads before each checkpoint (Data/LoadTimes): only when
             // there were any - none listed reads as none before any.
-            if (done.Loads > 0 && done.Splits.Length > 0 && _loadsAt.Length == done.Splits.Length + 1)
+            if (done.Loads > 0 && done.Splits.Length > 0 && LoadsAt.Length == done.Splits.Length + 1)
             {
                 float[] at = new float[done.Splits.Length];
-                for (int i = 0; i < at.Length; i++) at[i] = float.IsNaN(_loadsAt[i]) ? 0f : _loadsAt[i];
+                for (int i = 0; i < at.Length; i++) at[i] = float.IsNaN(LoadsAt[i]) ? 0f : LoadsAt[i];
                 done.SplitLoads = at;
             }
             done.RunnerId = RunnerIdNow();
@@ -265,7 +266,7 @@ namespace ForestOverlay.Modules
 
         // --- state ------------------------------------------------------------
 
-        private int SplitRows { get { return _segment == null ? 0 : _segment.Checkpoints.Count + 1; } }
+        public int SplitRows { get { return Segment == null ? 0 : Segment.Checkpoints.Count + 1; } }
 
         // Which segment + route the stats were built for.
         private string _statsKey = "";
@@ -275,45 +276,45 @@ namespace ForestOverlay.Modules
         /// 2026-09-27: "so you can skim through your times once you've
         /// finished a run"), as LiveSplit keeps them until a reset. Only a
         /// different segment or route clears them now.
-        private void ArmSplits()
+        public void ArmSplits()
         {
-            string key = _segment == null ? "" : _segment.Id + "|" + _armedRoute + "|" + SplitRows;
-            if (_stats == null || key != _statsKey) ResetSplits();
+            string key = Segment == null ? "" : Segment.Id + "|" + ArmedRoute + "|" + SplitRows;
+            if (Stats == null || key != _statsKey) ResetSplits();
             else _splitsDirty = true;
         }
 
         /// When a run starts (and on a new segment): stats from every
         /// attempt so far - golds are judged against the ones before this
         /// run - and no times yet.
-        private void ResetSplits()
+        public void ResetSplits()
         {
-            _statsKey = _segment == null ? "" : _segment.Id + "|" + _armedRoute + "|" + SplitRows;
+            _statsKey = Segment == null ? "" : Segment.Id + "|" + ArmedRoute + "|" + SplitRows;
             int rows = SplitRows;
-            _stats = rows > 0 ? SplitStats.Build(_attempts, rows - 1) : null;
-            ApplyPracticeGolds(_stats);   // golds from checkpoint practice
-            if (_times.Length != rows) _times = new float[rows];
-            for (int i = 0; i < rows; i++) _times[i] = float.NaN;
-            if (_loadsAt.Length != rows) _loadsAt = new float[rows];
-            for (int i = 0; i < rows; i++) _loadsAt[i] = float.NaN;
+            Stats = rows > 0 ? SplitStats.Build(Attempts, rows - 1) : null;
+            _l.StatsBuilt(Stats);   // golds from checkpoint practice
+            if (Times.Length != rows) Times = new float[rows];
+            for (int i = 0; i < rows; i++) Times[i] = float.NaN;
+            if (LoadsAt.Length != rows) LoadsAt = new float[rows];
+            for (int i = 0; i < rows; i++) LoadsAt[i] = float.NaN;
             if (_rowsData.Length != rows) _rowsData = new SplitRow[rows];
             _splitsDirty = true;
             _pbChanceDirty = true;
-            CloseResults();   // the next run started, or another segment / route
+            _l.ResultsClose();   // the next run started, or another segment / route
         }
 
-        private void RecordSplit(int row, float t)
+        public void RecordSplit(int row, float t)
         {
             if (_splitReached != null) _splitReached(row, t);
-            if (row >= 0 && row < _times.Length) _times[row] = t;
-            if (row >= 0 && row < _loadsAt.Length) _loadsAt[row] = _run.Recorder.LoadClock.LoadTime;
+            if (row >= 0 && row < Times.Length) Times[row] = t;
+            if (row >= 0 && row < LoadsAt.Length) LoadsAt[row] = Run.Recorder.LoadClock.LoadTime;
             _splitsDirty = true;
             _pbChanceDirty = true;
         }
 
-        private void FinishSplits(Attempt done)
+        public void FinishSplits(Attempt done)
         {
-            if (_times.Length > 0) _times[_times.Length - 1] = done.Duration;
-            if (_loadsAt.Length > 0) _loadsAt[_loadsAt.Length - 1] = done.LoadTime;
+            if (Times.Length > 0) Times[Times.Length - 1] = done.Duration;
+            if (LoadsAt.Length > 0) LoadsAt[LoadsAt.Length - 1] = done.LoadTime;
             _splitsDirty = true;
             _pbChanceDirty = true;
         }
@@ -324,21 +325,21 @@ namespace ForestOverlay.Modules
         /// another spot, practice off, the title screen): kept as an
         /// unfinished one - LiveSplit's reset - for PB chance and playtime.
         /// Once per attempt, whichever path gets there first.
-        private void RecordUnfinished(string why)
+        public void RecordUnfinished(string why)
         {
-            Attempt cur = _run.Recorder.Current;
-            if (_run.Recorder.State != RunRecorder.RunState.Running || cur == null || ReferenceEquals(cur, _recordedUnfinished)) return;
-            if (Resumed) return;   // from a checkpoint: practice, not a run that started
-            if (TasRun) return;    // a TAS replay's run is not the runner's
+            Attempt cur = Run.Recorder.Current;
+            if (Run.Recorder.State != RunRecorder.RunState.Running || cur == null || ReferenceEquals(cur, _recordedUnfinished)) return;
+            if (Run.ResumedFrom >= 0) return;   // from a checkpoint: practice, not a run that started
+            if (_l.NotRunnersRun) return;    // a TAS replay's run is not the runner's
             _recordedUnfinished = cur;
 
             UnfinishedAttempt u = new UnfinishedAttempt();
             u.StartedUtc = cur.RecordedUtc;
             u.Route = cur.Route ?? "";
-            u.Duration = _run.Recorder.Elapsed;
-            u.Splits = _run.Splits.ToArray();
-            _store.AddUnfinished(cur.AnchorLabel, u);
-            if (cur.AnchorLabel == _loadedSegmentId) _unfinished.Add(u);
+            u.Duration = Run.Recorder.Elapsed;
+            u.Splits = Run.Splits.ToArray();
+            Store.AddUnfinished(cur.AnchorLabel, u);
+            if (cur.AnchorLabel == LoadedSegmentId) Unfinished.Add(u);
             _pbChanceDirty = true;
             _splitsDirty = true;
             Ctx.Log.LogInfo("Run '" + cur.AnchorLabel + "': unfinished after " + Format(u.Duration) + " (" + why + ", " +
@@ -350,10 +351,10 @@ namespace ForestOverlay.Modules
         /// time played, whatever the zones were then).
         private void LoadPlaytime(string id, List<Attempt> all, string own)
         {
-            _unfinished = _store.LoadUnfinished(id);
-            _playedFinished = 0f;
+            Unfinished = Store.LoadUnfinished(id);
+            PlayedFinished = 0f;
             for (int i = 0; i < all.Count; i++)
-                if (all[i].Completed && AttemptOwners.IsOwn(all[i].RunnerId, own)) _playedFinished += all[i].Duration;
+                if (all[i].Completed && AttemptOwners.IsOwn(all[i].RunnerId, own)) PlayedFinished += all[i].Duration;
             _pbChanceDirty = true;
             _playtimeShown = -1;
         }
@@ -362,19 +363,19 @@ namespace ForestOverlay.Modules
         private void BuildHistory(int rows)
         {
             _history.Clear();
-            for (int i = 0; i < _attempts.Count; i++)
+            for (int i = 0; i < Attempts.Count; i++)
             {
-                if (!_attempts[i].Completed) continue;
+                if (!Attempts[i].Completed) continue;
                 HistoryRun h;
-                h.StartedUtc = _attempts[i].RecordedUtc;
-                h.Times = SplitStats.SplitsOf(_attempts[i], rows);
+                h.StartedUtc = Attempts[i].RecordedUtc;
+                h.Times = SplitStats.SplitsOf(Attempts[i], rows);
                 h.Finished = true;
                 _history.Add(h);
             }
-            for (int i = 0; i < _unfinished.Count; i++)
+            for (int i = 0; i < Unfinished.Count; i++)
             {
-                UnfinishedAttempt u = _unfinished[i];
-                if (u.Route.Length > 0 && u.Route != _armedRoute) continue;
+                UnfinishedAttempt u = Unfinished[i];
+                if (u.Route.Length > 0 && u.Route != ArmedRoute) continue;
                 HistoryRun h;
                 h.StartedUtc = u.StartedUtc;
                 h.Times = SplitStats.Filled(rows);
@@ -395,18 +396,18 @@ namespace ForestOverlay.Modules
                 BuildHistory(rows);
                 // Between runs a run that did not finish shows from the
                 // start, as LiveSplit's does after a reset.
-                bool finished = rows > 0 && !float.IsNaN(_times[rows - 1]);
-                float[] times = _times;
+                bool finished = rows > 0 && !float.IsNaN(Times[rows - 1]);
+                float[] times = Times;
                 if (!running && !finished)
                 {
                     if (_notStarted.Length != rows) _notStarted = SplitStats.Filled(rows);
                     times = _notStarted;
                 }
-                _lineValues[(int)Line.PbChance].text = PbChance.Compute(_history, times, _stats.Pb, _pbRandom);
+                _lineValues[(int)Line.PbChance].text = PbChance.Compute(_history, times, Stats.Pb, _pbRandom);
             }
             if (_lines2[(int)Line.Playtime].Value)
             {
-                float total = Playtime.Total(null, _unfinished, (running ? _run.Recorder.Elapsed : 0f) + _playedFinished);
+                float total = Playtime.Total(null, Unfinished, (running ? Run.Recorder.Elapsed : 0f) + PlayedFinished);
                 long whole = (long)total;
                 if (whole != _playtimeShown)
                 {
@@ -416,53 +417,65 @@ namespace ForestOverlay.Modules
             }
         }
 
-        private float[] ComparisonSplits()
+        public float[] ComparisonSplits()
         {
-            if (_stats == null) return null;
-            switch (_referenceKind)
+            if (Stats == null) return null;
+            switch (ReferenceKind)
             {
-                case Reference.Last: return _stats.LastSplits;
-                case Reference.Average: return _stats.AverageSplits;
-                case Reference.BestSegments: return _stats.BestSegmentSplits;
-                case Reference.Runner: return PickedRunner != null ? PickedRunner.Splits : _stats.PbSplits;
-                case Reference.LiveSplit: return LssSplits() ?? _stats.PbSplits;
-                default: return _stats.PbSplits;
+                case Reference.Last: return Stats.LastSplits;
+                case Reference.Average: return Stats.AverageSplits;
+                case Reference.BestSegments: return Stats.BestSegmentSplits;
+                case Reference.Runner:
+                case Reference.LiveSplit: return _l.ExternalSplits(ReferenceKind) ?? Stats.PbSplits;
+                default: return Stats.PbSplits;
             }
         }
 
-        private string ComparisonName()
+        public string ComparisonName()
         {
-            switch (_referenceKind)
+            switch (ReferenceKind)
             {
-                case Reference.Runner: return PickedRunner != null ? PickedRunner.Name : "Personal best";
+                case Reference.Runner:
+                case Reference.LiveSplit: return _l.ExternalName(ReferenceKind) ?? "Personal best";
                 case Reference.Last: return "Last run";
                 case Reference.Average: return "Average";
                 case Reference.BestSegments: return "Best segments";
-                case Reference.LiveSplit: return LssComparisonName();
                 default: return "Personal best";
             }
         }
 
-        private void CycleComparison()
+        public void CycleComparison()
         {
             // Your own four, then each other runner on the website's board,
-            // then each comparison in the linked LiveSplit file.
-            if (_referenceKind == Reference.Runner)
+            // then each comparison in the linked LiveSplit file (the practice
+            // file's, NextExternal).
+            if (!_l.NextExternal(ReferenceKind))
             {
-                if (_runnerPick + 1 < _others.Count) PickRunner(_runnerPick + 1);
-                else if (LssAvailable) PickLss(0);
-                else { _referenceKind = Reference.Best; SelectReference(); }
+                if (ReferenceKind == Reference.Runner || ReferenceKind == Reference.LiveSplit) ReferenceKind = Reference.Best;
+                else ReferenceKind = (Reference)(((int)ReferenceKind + 1) % 4);
+                SelectReference();
             }
-            else if (_referenceKind == Reference.LiveSplit)
-            {
-                if (_lssPick + 1 < _lssCompareSplits.Count) PickLss(_lssPick + 1);
-                else { _referenceKind = Reference.Best; SelectReference(); }
-            }
-            else if (_referenceKind == Reference.BestSegments && _others.Count > 0) PickRunner(0);
-            else if (_referenceKind == Reference.BestSegments && LssAvailable) PickLss(0);
-            else { _referenceKind = (Reference)(((int)_referenceKind + 1) % 4); SelectReference(); }
             _splitsDirty = true;
-            if (!TabShowing) Ctx.Notice.Show("Compare to: " + ComparisonName(), 1.5f);
+            if (!_l.TabShowing) Ctx.Notice.Show("Compare to: " + ComparisonName(), 1.5f);
+        }
+
+        /// The Runs tab picked another comparison.
+        public void MarkSplitsDirty() { _splitsDirty = true; }
+
+        /// PB chance for the NEXT run (the results panel): this run in the
+        /// history, `pb` the PB if it beat it.
+        public string PbChanceText(int rows, float pb)
+        {
+            BuildHistory(rows);
+            return PbChance.Compute(_history, SplitStats.Filled(rows), pb, _pbRandom);
+        }
+
+        /// The splits panel rebuilds its PB chance (the results panel did its own).
+        public void MarkPbChanceDirty() { _pbChanceDirty = true; }
+
+        public string PlaytimeText()
+        {
+            return Playtime.Format(Playtime.Total(null, Unfinished, PlayedFinished));
         }
 
         // --- text (Tick) ---------------------------------------------------------
@@ -494,10 +507,10 @@ namespace ForestOverlay.Modules
         {
             FlushSplitSettings();
             RefreshEditTexts();
-            bool running = _run.Recorder.State == RunRecorder.RunState.Running;
+            bool running = Run.Recorder.State == RunRecorder.RunState.Running;
             // Watching the comparison run, the panel shows ITS splits as its
             // clock reaches them (author, 2026-10-16), as a live run would.
-            bool watching = WatchingComparison;
+            bool watching = _l.WatchingComparison;
             if (!_splitsDirty && !((running || watching) && Time.unscaledTime >= _nextSplitText)) return;
             if (!_splitsDirty && !HudEditing && !PanelShowing) return;
             _splitsDirty = false;
@@ -505,7 +518,7 @@ namespace ForestOverlay.Modules
 
             int rows = SplitRows;
             float[] compare = ComparisonSplits();
-            if (_segment == null || _stats == null || compare == null || rows != _times.Length || rows != _stats.Rows)
+            if (Segment == null || Stats == null || compare == null || rows != Times.Length || rows != Stats.Rows)
             {
                 _shownRows = 0;
                 _compareTitle.text = "";
@@ -513,27 +526,27 @@ namespace ForestOverlay.Modules
                 return;
             }
 
-            float[] shownTimes = _times;
-            float elapsed = _run.Recorder.Elapsed;
+            float[] shownTimes = Times;
+            float elapsed = Run.Recorder.Elapsed;
             if (watching)
             {
                 if (_watchTimes.Length != rows) _watchTimes = new float[rows];
-                ReplayBar.WatchTimes(_reference.Splits, _reference.Duration, _clock.T, _watchTimes);
+                ReplayBar.WatchTimes(ReferenceAttempt.Splits, ReferenceAttempt.Duration, _l.WatchClock, _watchTimes);
                 shownTimes = _watchTimes;
-                elapsed = _clock.T;
+                elapsed = _l.WatchClock;
             }
             bool live = running || watching;
-            _summary = SplitTable.Fill(_stats, compare, shownTimes, live, elapsed, _rowsData);
+            _summary = SplitTable.Fill(Stats, compare, shownTimes, live, elapsed, _rowsData);
             string compareName = ComparisonName();
             // A run resumed from a checkpoint says so here (it was appended
             // to the HUD's clock before T-0336).
-            int from = running && Resumed ? _run.ResumedFrom : -1;
-            if (!ReferenceEquals(_segment.Name, _titleFor) || !string.Equals(compareName, _titleVs) || from != _titleFrom)
+            int from = running && Run.ResumedFrom >= 0 ? Run.ResumedFrom : -1;
+            if (!ReferenceEquals(Segment.Name, _titleFor) || !string.Equals(compareName, _titleVs) || from != _titleFrom)
             {
-                _titleFor = _segment.Name;
+                _titleFor = Segment.Name;
                 _titleVs = compareName;
                 _titleFrom = from;
-                _compareTitle.text = _segment.Name + "  -  vs " + compareName + (from >= 0 ? "  -  from checkpoint " + (from + 1) : "");
+                _compareTitle.text = Segment.Name + "  -  vs " + compareName + (from >= 0 ? "  -  from checkpoint " + (from + 1) : "");
             }
             if (_rowColours.Length != rows) { _rowColours = new SplitColour[rows]; _rowCurrent = new bool[rows]; }
             while (_rowNames.Count < rows) _rowNames.Add(new GUIContent(""));
@@ -544,14 +557,14 @@ namespace ForestOverlay.Modules
             for (int r = 0; r < rows; r++)
             {
                 SplitRow d = _rowsData[r];
-                string rowName = _segment.SplitName(r);
+                string rowName = Segment.SplitName(r);
                 if (!string.Equals(_rowNames[r].text, rowName)) _rowNames[r].text = rowName;
                 _rowColours[r] = d.Colour;
                 _rowCurrent[r] = d.Current;
                 bool reached = !float.IsNaN(d.Time);
                 // A row not reached shows the comparison's time in its split
                 // and segment columns, as LiveSplit does.
-                int td = _timeDecimals.Value, dd = _deltaDecimals.Value;
+                int td = TimeDecimals.Value, dd = DeltaDecimals.Value;
                 int c0 = r * ColCount;
                 _cells[c0 + (int)Col.Delta].text = _cellText.Delta(c0 + (int)Col.Delta, d.Delta, dd);
                 _cells[c0 + (int)Col.SplitTime].text = _cellText.Time(c0 + (int)Col.SplitTime, reached ? d.Time : d.Compare, td);
@@ -560,13 +573,13 @@ namespace ForestOverlay.Modules
                 _cells[c0 + (int)Col.BestSegment].text = _cellText.Time(c0 + (int)Col.BestSegment, d.BestSegment, td);
                 _cells[c0 + (int)Col.TimeSave].text = _cellText.TimeOrEmpty(c0 + (int)Col.TimeSave, d.TimeSave, td);
                 // This run's split time with its loads taken out; blank until reached.
-                float lrt = reached && !watching && r < _loadsAt.Length ? LoadClock.Without(d.Time, _loadsAt[r]) : float.NaN;
+                float lrt = reached && !watching && r < LoadsAt.Length ? LoadClock.Without(d.Time, LoadsAt[r]) : float.NaN;
                 _cells[c0 + (int)Col.Lrt].text = _cellText.TimeOrEmpty(c0 + (int)Col.Lrt, lrt, td);
             }
             _shownRows = rows;
             _timerColour = SplitTable.TimerColour(_rowsData, shownTimes, live, elapsed);
 
-            int tdl = _timeDecimals.Value, ddl = _deltaDecimals.Value;
+            int tdl = TimeDecimals.Value, ddl = DeltaDecimals.Value;
             string previous = _lineText.Delta(0, _summary.PreviousSegment, ddl);
             if (!ReferenceEquals(previous, _previousFor) || _summary.PreviousLive != _previousLive)
             {
@@ -583,13 +596,13 @@ namespace ForestOverlay.Modules
             _lineValues[(int)Line.Pb].text = _lineText.Time(5, _summary.Pb, tdl);
             // Started runs, as LiveSplit counts them (failed ones too); the
             // finished ones in brackets when they differ.
-            int started = Mathf.Max(_started, _attempts.Count);
-            if (started != _attemptsLineStarted || _attempts.Count != _attemptsLineCount)
+            int started = Mathf.Max(Started, Attempts.Count);
+            if (started != _attemptsLineStarted || Attempts.Count != _attemptsLineCount)
             {
                 _attemptsLineStarted = started;
-                _attemptsLineCount = _attempts.Count;
-                _lineValues[(int)Line.Attempts].text = started > _attempts.Count
-                    ? started + " (" + _attempts.Count + " finished)" : _attempts.Count.ToString();
+                _attemptsLineCount = Attempts.Count;
+                _lineValues[(int)Line.Attempts].text = started > Attempts.Count
+                    ? started + " (" + Attempts.Count + " finished)" : Attempts.Count.ToString();
             }
             RefreshHistoryLines(rows, running);
         }
@@ -610,7 +623,7 @@ namespace ForestOverlay.Modules
         // the hundredths run smoothly and nothing allocates.
 
         /// The clock is drawn in the splits panel (else the HUD's Run timer shows it).
-        private bool TimerInPanel
+        public bool TimerInPanel
         {
             get { return _splitsPanel != null && _splitsPanel.Value && _timerInPanel.Value; }
         }
@@ -633,12 +646,12 @@ namespace ForestOverlay.Modules
         /// What the timer shows: the running clock; between runs the time
         /// of the run whose splits the panel still shows (it finished), as
         /// LiveSplit keeps it until a reset; else 0.
-        private float TimerSeconds(bool running)
+        public float TimerSeconds(bool running)
         {
-            if (WatchingComparison) return _clock.T;   // watching a replay: its time (author, 2026-10-16)
-            if (running) return _run.Recorder.Elapsed;
-            int n = _times.Length;
-            return n > 0 && !float.IsNaN(_times[n - 1]) ? _times[n - 1] : 0f;
+            if (_l.WatchingComparison) return _l.WatchClock;   // watching a replay: its time (author, 2026-10-16)
+            if (running) return Run.Recorder.Elapsed;
+            int n = Times.Length;
+            return n > 0 && !float.IsNaN(Times[n - 1]) ? Times[n - 1] : 0f;
         }
 
         /// The timer right-aligned in (x, y, w): digits in equal cells so
@@ -649,16 +662,16 @@ namespace ForestOverlay.Modules
             {
                 // The results panel's headline size: no new size of the
                 // shared font (gotcha 107).
-                _timerStyle = UiKit.Style(_cellStyle);
+                _timerStyle = UiKit.Style(Styles.Cell);
                 _timerStyle.fontSize = 26;
                 _timerStyle.fontStyle = FontStyle.Bold;
                 _timerStyle.alignment = TextAnchor.MiddleCenter;
                 _timerStyle.padding = new RectOffset(0, 0, 0, 0);
-                _timerColours = new GUIStyle[_colourStyles.Length];
+                _timerColours = new GUIStyle[Styles.Colour.Length];
                 for (int i = 0; i < _timerColours.Length; i++)
                 {
                     _timerColours[i] = UiKit.Style(_timerStyle);
-                    _timerColours[i].normal.textColor = _colourStyles[i].normal.textColor;
+                    _timerColours[i].normal.textColor = Styles.Colour[i].normal.textColor;
                 }
             }
             float f = GUI.matrix.m00;
@@ -671,8 +684,8 @@ namespace ForestOverlay.Modules
                 _dotW = CrispText.CalcSize(_timerStyle, TimerGlyphs['.']).x;
             }
 
-            bool running = _run.Recorder.State == RunRecorder.RunState.Running;
-            int n = TimerText.Write(_timerChars, TimerSeconds(running), _timeDecimals.Value);
+            bool running = Run.Recorder.State == RunRecorder.RunState.Running;
+            int n = TimerText.Write(_timerChars, TimerSeconds(running), TimeDecimals.Value);
             float total = 0f;
             for (int i = 0; i < n; i++) total += CharW(_timerChars[i]);
             GUIStyle st = _timerColours[(int)_timerColour];
@@ -691,13 +704,13 @@ namespace ForestOverlay.Modules
             return c == ':' ? _colonW : c == '.' ? _dotW : _digitW;
         }
 
-        private bool PanelShowing
+        public bool PanelShowing
         {
-            get { return _splitsPanel != null && _splitsPanel.Value && Timing && _segment != null && _shownRows > 0; }
+            get { return _splitsPanel != null && _splitsPanel.Value && Timing && Segment != null && _shownRows > 0; }
         }
 
-        // The panels' names as Edit HUD pieces (snapping, T-0020).
-        private const string SplitsPiece = "splits", ResultsPiece = "results";
+        // The panel's name as an Edit HUD piece (snapping, T-0020).
+        private const string SplitsPiece = "splits";
 
         /// Edit HUD mode (Core/HudWidgets): the panels show even with nothing
         /// in them, with an outline and their resize edges.
@@ -710,61 +723,27 @@ namespace ForestOverlay.Modules
         private float PanelWidthNow { get { return _resizeMode != 0 ? _liveW : _panelWidth.Value; } }
         private int PanelRowsNow { get { return _resizeMode != 0 ? _liveRows : _panelRows.Value; } }
 
-        private void EnsureSplitStyles()
-        {
-            if (_cellStyle != null) return;
-            _cellStyle = UiKit.Style(GUI.skin.label);
-            _cellStyle.alignment = TextAnchor.MiddleRight;
-            _cellStyle.padding = new RectOffset(0, 2, 0, 0);
-            _cellStyle.wordWrap = false;
-            _cellStyle.clipping = TextClipping.Clip;
-            _nameStyle = UiKit.Style(_cellStyle);
-            _nameStyle.alignment = TextAnchor.MiddleLeft;
-            _titleStyle = UiKit.Style(_nameStyle);
-            _titleStyle.fontStyle = FontStyle.Bold;
-            _placeholderStyle = UiKit.Style(GUI.skin.label);
-            _placeholderStyle.wordWrap = true;
-            _placeholderStyle.normal.textColor = UiKit.DimColour;
-
-            Color[] colours = SplitPalette;
-            _colourStyles = new GUIStyle[colours.Length];
-            for (int i = 0; i < colours.Length; i++)
-            {
-                _colourStyles[i] = UiKit.Style(_cellStyle);
-                _colourStyles[i].normal.textColor = colours[i];
-            }
-
-            // The kit's rounded dark card: the same look as the results panel
-            // and the HUD widgets (docs/ui-redesign.md).
-            _panelStyle = UiKit.Style(UiKit.WidgetCard);
-        }
-
         // The panels are drawn in the scaled screen (T-0318); the replay labels
         // sit at world positions in real screen pixels, so they stay outside.
         private UiScale HudUi { get { return Host.Hud.Settings.Scale(); } }
 
         public override void DrawScreen()
         {
-            DrawReplayLabels();
-            DrawLineMarkDots();
-            DrawLineMarkLabels();
-            DrawExtraLineLabels();
             Matrix4x4 outer = Host.Hud.Settings.BeginScaled();
-            try { DrawPanels(); DrawReplayBar(); }
+            try { DrawPanels(); }
             finally { GUI.matrix = outer; }
         }
 
         private void DrawPanels()
         {
             bool editing = HudEditing;
-            DrawResults(editing);
             if (!editing && _resizeMode != 0) EndResize();   // the edit ended mid-gesture
 
             // The results panel has the splits in it and used to be drawn
             // over this panel (author, 2026-10-05): this one steps aside
             // until the next run starts - except while the runner lays the
             // HUD out, when both show.
-            bool real = PanelShowing && (editing || !ResultsShowing);
+            bool real = PanelShowing && (editing || !_l.ResultsShowing);
             // Switched off, it is not drawn in edit mode either: the switch
             // in the Edit HUD list is how it comes back.
             if (!real && !(editing && _splitsPanel.Value))
@@ -772,7 +751,7 @@ namespace ForestOverlay.Modules
                 if (_dragging) EndDrag();   // hidden mid-drag (the edit ended)
                 return;
             }
-            EnsureSplitStyles();
+            Styles.Ensure();
             // Docked HUD values show here while the panel does (T-0338).
             if (Host.Hud.Widgets != null) Host.Hud.Widgets.DockHostFrame = Time.frameCount;
 
@@ -803,13 +782,13 @@ namespace ForestOverlay.Modules
             // Opacity on the background only: the text stays readable.
             Color before = GUI.color;
             GUI.color = new Color(before.r, before.g, before.b, Mathf.Clamp01(Opacity));
-            WinPx.Box(panel, GUIContent.none, _panelStyle);
+            WinPx.Box(panel, GUIContent.none, Styles.Panel);
             GUI.color = before;
             if (real) DrawSplitsTable(x + 6f, y + 4f, w - 12f, rows, true);
             else
             {
-                CrispText.Label(new Rect(x + 6f, y + 4f, w - 12f, RowH), SplitsPanelText, _titleStyle);
-                UiText.Draw(x + 6f, y + 4f + RowH, w - 12f, SplitsPlaceholder, _placeholderStyle);
+                CrispText.Label(new Rect(x + 6f, y + 4f, w - 12f, RowH), SplitsPanelText, Styles.Title);
+                UiText.Draw(x + 6f, y + 4f + RowH, w - 12f, SplitsPlaceholder, Styles.Placeholder);
                 // The docked rows sit at the bottom, where a run puts them.
                 int dockedN = DockedRows();
                 if (dockedN > 0) DrawDockedRows(x + 6f, panel.yMax - 4f - dockedN * RowH - 4f, w - 12f);
@@ -820,7 +799,7 @@ namespace ForestOverlay.Modules
             {
                 WinPx.Box(new Rect(panel.xMax - CornerSize, panel.yMax - CornerSize, CornerSize, CornerSize), GUIContent.none, UiKit.Handle);
                 // The size while it changes, under the panel.
-                if (_resizeMode != 0) CrispText.Label(new Rect(x, panel.yMax + 2f, w, RowH), _panelSizeText, _titleStyle);
+                if (_resizeMode != 0) CrispText.Label(new Rect(x, panel.yMax + 2f, w, RowH), _panelSizeText, Styles.Title);
             }
         }
 
@@ -1007,19 +986,19 @@ namespace ForestOverlay.Modules
                     GUIContent value = hud.ValueAt(j);
                     // The value keeps what it needs (never over the label); the
                     // label gets the rest, clipped (CalcSize does not allocate).
-                    float valueW = Mathf.Min(w, CrispText.CalcSize(_cellStyle, value).x + 4f);
+                    float valueW = Mathf.Min(w, CrispText.CalcSize(Styles.Cell, value).x + 4f);
                     if (HudLines.All[li].Label != null && !string.IsNullOrEmpty(label.text) && w - valueW > 14f)
-                        CrispText.Label(new Rect(x, y, w - valueW - 4f, RowH), label, _nameStyle);
+                        CrispText.Label(new Rect(x, y, w - valueW - 4f, RowH), label, Styles.Name);
                     int trend = hud.TrendAt(j);
                     if (trend >= 0)
                     {
                         // The colour only: the glyphs (and the font's texture) stay.
-                        Color normal = _cellStyle.normal.textColor;
-                        _cellStyle.normal.textColor = Host.Hud.Settings.TrendColour((TrendState)trend);
-                        CrispText.Label(new Rect(x + w - valueW, y, valueW, RowH), value, _cellStyle);
-                        _cellStyle.normal.textColor = normal;
+                        Color normal = Styles.Cell.normal.textColor;
+                        Styles.Cell.normal.textColor = Host.Hud.Settings.TrendColour((TrendState)trend);
+                        CrispText.Label(new Rect(x + w - valueW, y, valueW, RowH), value, Styles.Cell);
+                        Styles.Cell.normal.textColor = normal;
                     }
-                    else CrispText.Label(new Rect(x + w - valueW, y, valueW, RowH), value, _cellStyle);
+                    else CrispText.Label(new Rect(x + w - valueW, y, valueW, RowH), value, Styles.Cell);
                     y += RowH;
                 }
             }
@@ -1030,13 +1009,13 @@ namespace ForestOverlay.Modules
         /// the column titles.
         private float DrawSplitsTable(float x, float y, float w, int maxRows, bool header)
         {
-            float colW = 50f + 6f * Mathf.Max(_timeDecimals.Value, _deltaDecimals.Value);   // 62 at 2 decimals
+            float colW = 50f + 6f * Mathf.Max(TimeDecimals.Value, DeltaDecimals.Value);   // 62 at 2 decimals
             float y0 = y;
             int cols = 0;
             for (int c = 0; c < ColCount; c++) if (_cols[c].Value) cols++;
             float nameW = Mathf.Max(60f, w - cols * colW);
 
-            CrispText.Label(new Rect(x, y, w, RowH), _compareTitle, _titleStyle);
+            CrispText.Label(new Rect(x, y, w, RowH), _compareTitle, Styles.Title);
             y += RowH;
 
             if (header && cols > 0)
@@ -1045,7 +1024,7 @@ namespace ForestOverlay.Modules
                 for (int c = 0; c < ColCount; c++)
                 {
                     if (!_cols[c].Value) continue;
-                    CrispText.Label(new Rect(cx, y, colW, RowH), _colTitles[c], _cellStyle);
+                    CrispText.Label(new Rect(cx, y, colW, RowH), _colTitles[c], Styles.Cell);
                     cx += colW;
                 }
                 y += RowH;
@@ -1058,7 +1037,7 @@ namespace ForestOverlay.Modules
             if (visible < _shownRows)
             {
                 // Watching a replay, the watched run's rows (not the live run's).
-                float[] focusTimes = WatchingComparison && _watchTimes.Length >= _shownRows ? _watchTimes : _times;
+                float[] focusTimes = _l.WatchingComparison && _watchTimes.Length >= _shownRows ? _watchTimes : Times;
                 int focus = ReplayBar.FocusRow(_rowCurrent, focusTimes, _shownRows);
                 start = Mathf.Clamp(focus - (visible - 2), 0, _shownRows - visible);
             }
@@ -1075,14 +1054,14 @@ namespace ForestOverlay.Modules
                     WinPx.DrawTexture(new Rect(x - 3f, y, w + 6f, RowH), UiKit.AccentTexture);
                     GUI.color = before;
                 }
-                GUIStyle nameStyle = _rowCurrent[r] ? _titleStyle : _nameStyle;
+                GUIStyle nameStyle = _rowCurrent[r] ? Styles.Title : Styles.Name;
                 CrispText.Label(new Rect(x, y, nameW, RowH), _rowNames[r], nameStyle);
                 float cx = x + nameW;
                 for (int c = 0; c < ColCount; c++)
                 {
                     if (!_cols[c].Value) continue;
-                    GUIStyle st = _cellStyle;
-                    if (c == (int)Col.Delta || c == (int)Col.SegmentDelta) st = _colourStyles[(int)_rowColours[r]];
+                    GUIStyle st = Styles.Cell;
+                    if (c == (int)Col.Delta || c == (int)Col.SegmentDelta) st = Styles.Colour[(int)_rowColours[r]];
                     CrispText.Label(new Rect(cx, y, colW, RowH), _cells[r * ColCount + c], st);
                     cx += colW;
                 }
@@ -1104,8 +1083,8 @@ namespace ForestOverlay.Modules
             {
                 if (!_lines2[i].Value) continue;
                 if (!any) { y += 4f; any = true; }
-                CrispText.Label(new Rect(x, y, w - 90f, RowH), _lineLabels[i], _nameStyle);
-                GUIStyle st = i == (int)Line.Previous ? _colourStyles[(int)SplitTable.ColourOf(_summary.PreviousSegment, _summary.PreviousSegment, float.NaN, float.NaN)] : _cellStyle;
+                CrispText.Label(new Rect(x, y, w - 90f, RowH), _lineLabels[i], Styles.Name);
+                GUIStyle st = i == (int)Line.Previous ? Styles.Colour[(int)SplitTable.ColourOf(_summary.PreviousSegment, _summary.PreviousSegment, float.NaN, float.NaN)] : Styles.Cell;
                 // The whole row, right-aligned: a long value ("100% (Congrats!)")
                 // is cut only when it meets its label, not at a fixed column.
                 CrispText.Label(new Rect(x, y, w, RowH), _lineValues[i], st);
@@ -1138,17 +1117,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TimerOutText = new GUIContent("On its own");
         private static readonly GUIContent TimerTip = new GUIContent(
             "In the panel: under the splits, as in LiveSplit. On its own: the HUD's Run timer value, placed under the panel - drag it anywhere, size it by its corner.");
-        private static readonly GUIContent ResultsPanelText = new GUIContent("Results panel");
-        private static readonly GUIContent ResultsPanelAbout = new GUIContent(
-            "Pops up when a timed run finishes: your time against your PB and the comparison, every split's delta, " +
-            "your golds and PB chance. It closes when the next run starts. On screen: drag it to move, its right edge for the width.");
-        private static readonly GUIContent ResLoadAlwaysText = new GUIContent(" Load-removed time after a run with no loads too");
-        private static readonly GUIContent ResLoadAlwaysTip = new GUIContent(
-            "A run with loads always shows its time without them; this adds the line after a load-free run. The LRT column is the splits' own.");
         private static readonly GUIContent TimeDecimalsText = new GUIContent("Time decimals");
-        private static readonly GUIContent ResDecimalsText = new GUIContent("Decimals");
-        private static readonly GUIContent ResDecimalsTip = new GUIContent(
-            "The results panel's times and deltas, from the next finished run. The splits panel's decimals are its own.");
         private static readonly GUIContent DeltaDecimalsText = new GUIContent("Delta decimals");
         private static readonly GUIContent BackgroundText = new GUIContent("Background");
         private static readonly GUIContent ColumnsText = new GUIContent("Columns");
@@ -1168,29 +1137,7 @@ namespace ForestOverlay.Modules
                 if (UiKit.Section(indent, ref y, w - indent, "hud.splitsopts", SplitsOptionsTitle, false))
                     y = DrawSplitsOptions(indent, y, w - indent);
             }
-            y += 8f;
-
-            bool results = UiKit.Toggle(new Rect(0f, y, w, 22f), _resultsCfg.Value, ResultsPanelText);
-            if (results != _resultsCfg.Value) { _resultsCfg.Value = results; if (!results) CloseResults(); }
-            y += 24f;
-            y += UiText.Draw(indent, y, w - indent, ResultsPanelAbout, UiKit.HintStyle) + 2f;
-            if (_resultsCfg.Value)
-            {
-                Rect loadR = new Rect(indent, y, w - indent, 22f);
-                bool always = UiKit.Toggle(loadR, _resLoadAlways.Value, ResLoadAlwaysText);
-                if (always != _resLoadAlways.Value) _resLoadAlways.Value = always;
-                UiKit.Hint(loadR, ResLoadAlwaysTip);
-                y += 24f;
-                const float labelW = 110f;
-                float barW = Mathf.Min(160f, w - indent - labelW - 4f);
-                Rect decR = new Rect(indent + labelW, y, barW, 22f);
-                WinPx.Label(new Rect(indent, y, labelW, 22f), ResDecimalsText);
-                int rd = DecimalChoice(decR, _resDecimals.Value);
-                if (rd != _resDecimals.Value) _resDecimals.Value = rd;
-                UiKit.Hint(decR, ResDecimalsTip);
-                y += 26f;
-            }
-            return y + 4f;
+            return y + 12f;
         }
 
         // One setting, two choices (decisions.md: options that contradict are
@@ -1247,12 +1194,12 @@ namespace ForestOverlay.Modules
             const float labelW = 110f;
             float barW = Mathf.Min(160f, w - labelW - 4f);
             WinPx.Label(new Rect(x, y, labelW, 22f), TimeDecimalsText);
-            int td = DecimalChoice(new Rect(x + labelW, y, barW, 22f), _timeDecimals.Value);
-            if (td != _timeDecimals.Value) { _timeDecimals.Value = td; _splitsDirty = true; }
+            int td = DecimalChoice(new Rect(x + labelW, y, barW, 22f), TimeDecimals.Value);
+            if (td != TimeDecimals.Value) { TimeDecimals.Value = td; _splitsDirty = true; }
             y += 26f;
             WinPx.Label(new Rect(x, y, labelW, 22f), DeltaDecimalsText);
-            int dd = DecimalChoice(new Rect(x + labelW, y, barW, 22f), _deltaDecimals.Value);
-            if (dd != _deltaDecimals.Value) { _deltaDecimals.Value = dd; _splitsDirty = true; }
+            int dd = DecimalChoice(new Rect(x + labelW, y, barW, 22f), DeltaDecimals.Value);
+            if (dd != DeltaDecimals.Value) { DeltaDecimals.Value = dd; _splitsDirty = true; }
             y += 26f;
 
             WinPx.Label(new Rect(x, y, labelW, 22f), BackgroundText);
@@ -1270,7 +1217,7 @@ namespace ForestOverlay.Modules
 
         // 0-3 as four buttons, the current one pressed (GUI.Toolbar builds
         // style names as strings on every call).
-        private static int DecimalChoice(Rect r, int value)
+        public static int DecimalChoice(Rect r, int value)
         {
             float bw = (r.width - 6f) / 4f;
             int picked = Mathf.Clamp(value, 0, 3);
@@ -1304,7 +1251,7 @@ namespace ForestOverlay.Modules
 
         /// The name your attempts and uploads carry (T-0257: it lived in the
         /// splits options; the site is where it shows). Filled from Tick.
-        private float DrawRunnerName(float y, float w)
+        public float DrawRunnerName(float y, float w)
         {
             WinPx.Label(new Rect(0, y, 110, 20), "Runner name");
             if (_runnerEdit == null) _runnerFill = true;

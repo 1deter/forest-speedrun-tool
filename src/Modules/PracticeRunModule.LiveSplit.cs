@@ -125,9 +125,9 @@ namespace ForestOverlay.Modules
 
         private void StepLssFile(int dir)
         {
-            if (_segment == null) return;
+            if (_timer.Segment == null) return;
             ScanLssFiles();
-            LssLink link = LinkFor(_segment.Id);
+            LssLink link = LinkFor(_timer.Segment.Id);
             int at = -1;   // -1 = none
             if (link != null)
                 for (int i = 0; i < _lssFiles.Length; i++)
@@ -142,7 +142,7 @@ namespace ForestOverlay.Modules
             }
             else
             {
-                if (link == null) { link = new LssLink(); link.SegmentId = _segment.Id; _lssLinks.Add(link); }
+                if (link == null) { link = new LssLink(); link.SegmentId = _timer.Segment.Id; _lssLinks.Add(link); }
                 if (!string.Equals(link.File, _lssFiles[next], StringComparison.OrdinalIgnoreCase))
                 {
                     link.File = _lssFiles[next];
@@ -203,10 +203,10 @@ namespace ForestOverlay.Modules
         {
             if (_lssCompareSplits.Count == 0) return;
             _lssPick = (index % _lssCompareSplits.Count + _lssCompareSplits.Count) % _lssCompareSplits.Count;
-            _referenceKind = Reference.LiveSplit;
+            _timer.ReferenceKind = Reference.LiveSplit;
             RefreshLssPickText();
-            SelectReference();
-            _splitsDirty = true;
+            _timer.SelectReference();
+            _timer.MarkSplitsDirty();
         }
 
         private float[] LssSplits()
@@ -257,22 +257,22 @@ namespace ForestOverlay.Modules
         /// changed. Allocates only then.
         private void RefreshLss()
         {
-            if (!_lssDirty && ReferenceEquals(_segment, _lssSegment) && SplitRows == _lssRows) return;
+            if (!_lssDirty && ReferenceEquals(_timer.Segment, _lssSegment) && _timer.SplitRows == _lssRows) return;
             _lssDirty = false;
-            _lssSegment = _segment;
-            _lssRows = SplitRows;
+            _lssSegment = _timer.Segment;
+            _lssRows = _timer.SplitRows;
             _lssComp = null;
             _lssError = null;
             _lssCompareNames.Clear();
             _lssCompareSplits.Clear();
-            _lssLink = _segment != null ? LinkFor(_segment.Id) : null;
+            _lssLink = _timer.Segment != null ? LinkFor(_timer.Segment.Id) : null;
 
             if (_lssLink == null)
             {
                 _lssRun = null;
                 _lssRunPath = null;
                 _lssFileText.text = "none";
-                _lssStatus.text = _segment == null ? "" : "No LiveSplit file linked to this segment.";
+                _lssStatus.text = _timer.Segment == null ? "" : "No LiveSplit file linked to this segment.";
                 FinishLssRefresh();
                 return;
             }
@@ -305,14 +305,14 @@ namespace ForestOverlay.Modules
                 return;
             }
 
-            int rows = SplitRows;
+            int rows = _timer.SplitRows;
             string[] rowNames = new string[rows];
-            for (int r = 0; r < rows; r++) rowNames[r] = _segment.SplitName(r);
+            for (int r = 0; r < rows; r++) rowNames[r] = _timer.Segment.SplitName(r);
             _lssSplitNames = _lssRun.SegmentNames();
 
             LssMatch match = _lssLink.Map != null
                 ? LssMatch.FromMap(_lssLink.Map, rowNames, _lssSplitNames)
-                : LssMatch.Match(rowNames, _lssSplitNames, EndsAtGameEnd(_segment));
+                : LssMatch.Match(rowNames, _lssSplitNames, EndsAtGameEnd(_timer.Segment));
             _lssComp = LssComparison.Build(_lssRun, match, _lssLink.Timing);
 
             _lssCompareNames.Add(LssPbName);
@@ -336,7 +336,7 @@ namespace ForestOverlay.Modules
                 _lssRowText[r].text = rowNames[r] + "  ->  " + (j >= 0 ? _lssSplitNames[j] : "(none)");
             }
 
-            Ctx.Log.LogInfo("LiveSplit: '" + _lssLink.File + "' on '" + _segment.Id + "': " +
+            Ctx.Log.LogInfo("LiveSplit: '" + _lssLink.File + "' on '" + _timer.Segment.Id + "': " +
                             (rows - match.UnmatchedRows.Count) + "/" + rows + " rows matched" +
                             (_lssLink.Map != null ? " (by hand)" : "") + ", " +
                             (_lssLink.Timing == LssTiming.GameTime ? "game" : "real") + " time, PB " +
@@ -347,10 +347,10 @@ namespace ForestOverlay.Modules
         private void FinishLssRefresh()
         {
             if (_lssPick >= _lssCompareSplits.Count) _lssPick = 0;
-            if (_referenceKind == Reference.LiveSplit && !LssAvailable) { _referenceKind = Reference.Best; SelectReference(); }
+            if (_timer.ReferenceKind == Reference.LiveSplit && !LssAvailable) { _timer.ReferenceKind = Reference.Best; _timer.SelectReference(); }
             RefreshLssPickText();
-            _splitsDirty = true;
-            if (_pickLssFor != null && _segment != null && _segment.Id == _pickLssFor && LssAvailable)
+            _timer.MarkSplitsDirty();
+            if (_pickLssFor != null && _timer.Segment != null && _timer.Segment.Id == _pickLssFor && LssAvailable)
             {
                 _pickLssFor = null;
                 PickLss(0);
@@ -408,12 +408,12 @@ namespace ForestOverlay.Modules
         /// Under "another runner"; returns the new y.
         private float DrawLiveSplitSection(float y, float w)
         {
-            if (_segment == null) return y;
+            if (_timer.Segment == null) return y;
 
             if (LssAvailable)
             {
-                bool on = UiKit.Toggle(new Rect(0, y, 130, 20), _referenceKind == Reference.LiveSplit, " LiveSplit");
-                if (on && _referenceKind != Reference.LiveSplit) PickLss(_lssPick);
+                bool on = UiKit.Toggle(new Rect(0, y, 130, 20), _timer.ReferenceKind == Reference.LiveSplit, " LiveSplit");
+                if (on && _timer.ReferenceKind != Reference.LiveSplit) PickLss(_lssPick);
                 if (WinPx.Button(new Rect(134, y, 24, 20), "<")) PickLss(_lssPick - 1);
                 if (WinPx.Button(new Rect(162, y, 24, 20), ">")) PickLss(_lssPick + 1);
                 WinPx.Label(new Rect(192, y, Mathf.Max(40f, w - 312f), 20), _lssPickText);
@@ -444,7 +444,7 @@ namespace ForestOverlay.Modules
 
             if (_lssRun != null && _lssLink != null)
             {
-                WinPx.Label(new Rect(x, y, 60, 20), "Timing");
+                WinPx.Label(new Rect(x, y, 60, 20), "_timer.Timing");
                 if (UiKit.Toggle(new Rect(x + 64, y, 90, 20), _lssLink.Timing == LssTiming.RealTime, " real time")) SetLssTiming(LssTiming.RealTime);
                 if (UiKit.Toggle(new Rect(x + 158, y, 90, 20), _lssLink.Timing == LssTiming.GameTime, " game time")) SetLssTiming(LssTiming.GameTime);
                 if (_lssLink.Map != null && WinPx.Button(new Rect(w - 130, y, 130, 20), "Match by name")) ResetLssMap();

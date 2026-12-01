@@ -31,25 +31,31 @@ namespace ForestOverlay.Modules
         /// After a restart's placement (`why`: "start" or "checkpoint N").
         private void BeginRestartHold(string why)
         {
-            if (_segment == null || _armSource != ArmSource.Practice || !Enabled) return;
+            if (_timer.Segment == null || _timer.ArmSource != ArmSource.Practice || !Enabled) return;
             if (!_restartHold.Begin(InputReaderReady))
             {
-                Ctx.Log.LogInfo("Run '" + _segment.Id + "': not held after the restart (" + why + ") - the first-input reader is not available.");
+                Ctx.Log.LogInfo("Run '" + _timer.Segment.Id + "': not held after the restart (" + why + ") - the first-input reader is not available.");
                 return;
             }
             _holdDeaths = DeathHooks.Deaths;
-            _holdId = _segment.Id;
-            _status = "restarted - the clock and you wait for your first move";
+            _holdId = _timer.Segment.Id;
+            _timer.Status = "restarted - the clock and you wait for your first move";
             Ctx.Log.LogInfo("Run '" + _holdId + "': held after the restart (" + why + ") until your first input.");
             Ctx.Notice.Pin(HoldLine);
         }
 
+        // Ticked once a frame: by the clock's dt (the timer's frame asks for it
+        // first, so the frame the hold ends is the clock's) or by Tick.
+        private int _holdTickFrame = -1;
+
         private void TickRestartHold()
         {
             if (!_restartHold.Holding) return;
-            bool left = _segment == null || !Enabled || _armSource != ArmSource.Practice ||
-                        _run.Recorder.State == RunRecorder.RunState.Idle ||
-                        UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex != _armedScene;
+            if (Time.frameCount == _holdTickFrame) return;
+            _holdTickFrame = Time.frameCount;
+            bool left = _timer.Segment == null || !Enabled || _timer.ArmSource != ArmSource.Practice ||
+                        _timer.Run.Recorder.State == RunRecorder.RunState.Idle ||
+                        UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex != _timer.ArmedScene;
             bool died = DeathHooks.Deaths != _holdDeaths;
             bool ready = InputReaderReady;
             bool input = !left && !died && ready && Ctx.WorldEvents.AnyInputNow();
@@ -60,8 +66,8 @@ namespace ForestOverlay.Modules
             if (!ended) { if (!Ctx.Notice.Active) Ctx.Notice.Pin(HoldLine); return; }
             Ctx.Notice.Clear(HoldLine);
             Ctx.Log.LogInfo("Run '" + _holdId + "': hold ended (" + _restartHold.LastEnd + ").");
-            if (_restartHold.LastEnd == RestartHold.EndReason.Input && _segment != null)
-                _status = _run.Recorder.State == RunRecorder.RunState.Running ? "running" : "armed: " + _segment.Name;
+            if (_restartHold.LastEnd == RestartHold.EndReason.Input && _timer.Segment != null)
+                _timer.Status = _timer.Run.Recorder.State == RunRecorder.RunState.Running ? "running" : "armed: " + _timer.Segment.Name;
         }
     }
 }

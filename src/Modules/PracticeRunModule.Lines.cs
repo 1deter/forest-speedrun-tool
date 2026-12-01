@@ -347,8 +347,8 @@ namespace ForestOverlay.Modules
         /// Rebuilt when the run or the choice changes.
         private void RefreshMarkChannels(MarkSpec sp)
         {
-            if (ReferenceEquals(_markChansFor, _reference) && _markChansVer == _markSpecVer) return;
-            _markChansFor = _reference;
+            if (ReferenceEquals(_markChansFor, _timer.ReferenceAttempt) && _markChansVer == _markSpecVer) return;
+            _markChansFor = _timer.ReferenceAttempt;
             _markChansVer = _markSpecVer;
             _markChans.Clear();
             _markChanLabels.Clear();
@@ -367,7 +367,7 @@ namespace ForestOverlay.Modules
                 _markChanTips.Add(new GUIContent(MarkChannelTip(_markChans[i])));
             }
 
-            MarkLabels.ItemNames(_reference, _markItems);
+            MarkLabels.ItemNames(_timer.ReferenceAttempt, _markItems);
             for (int i = 0; i < sp.Items.Count; i++)
                 if (_markItems.IndexOf(sp.Items[i]) < 0) _markItems.Add(sp.Items[i]);
             _markItemLabels.Clear();
@@ -481,12 +481,12 @@ namespace ForestOverlay.Modules
             }
 
             // Why nothing (or less) shows, in words.
-            int splits = _reference != null && _reference.Splits != null ? _reference.Splits.Length : 0;
-            if (!ReferenceEquals(_markStatusFor, _reference) || _markStatusVer != _markSpecVer || _markStatusCount != _markCount ||
+            int splits = _timer.ReferenceAttempt != null && _timer.ReferenceAttempt.Splits != null ? _timer.ReferenceAttempt.Splits.Length : 0;
+            if (!ReferenceEquals(_markStatusFor, _timer.ReferenceAttempt) || _markStatusVer != _markSpecVer || _markStatusCount != _markCount ||
                 _markStatusUntimed != untimed)
             {
-                _markStatusFor = _reference; _markStatusVer = _markSpecVer; _markStatusCount = _markCount; _markStatusUntimed = untimed;
-                _markStatus.text = MarkLabels.Status(sp, _reference, _markCount, splits, untimed);
+                _markStatusFor = _timer.ReferenceAttempt; _markStatusVer = _markSpecVer; _markStatusCount = _markCount; _markStatusUntimed = untimed;
+                _markStatus.text = MarkLabels.Status(sp, _timer.ReferenceAttempt, _markCount, splits, untimed);
             }
             if (_markStatus.text.Length > 0) y += UiText.Draw(x, y, w, _markStatus) + 2f;
             if (_markNoteText.Length > 0)

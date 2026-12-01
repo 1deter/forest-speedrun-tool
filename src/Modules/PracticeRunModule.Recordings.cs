@@ -90,10 +90,10 @@ namespace ForestOverlay.Modules
         private GUIContent RecorderSummary { get { return _recorderSummary.text.Length > 0 ? _recorderSummary : null; } }
 
         /// The run the replay camera plays: a recording while one is watched, else the comparison run.
-        private Attempt Watched { get { return _watchTake ? _watchRun : _reference; } }
+        private Attempt Watched { get { return _watchTake ? _watchRun : _timer.ReferenceAttempt; } }
 
         /// The replay camera plays the comparison run (its splits drive the panel).
-        private bool WatchingComparison { get { return _camOn && !_watchTake && _reference != null; } }
+        private bool WatchingComparison { get { return _camOn && !_watchTake && _timer.ReferenceAttempt != null; } }
 
         /// A recording is being made (the bridge reads this).
         public bool Recording { get { return _take.State == RunRecorder.RunState.Running; } }
@@ -110,7 +110,7 @@ namespace ForestOverlay.Modules
             Func<bool[], bool> held = ActionRecorder.Read;
             Func<int[], bool> slots = ctx.Inventory.QuickSlotIds;
             _take.InputNames = names; _take.InputSource = held; _take.QuickSlotSource = slots;
-            _run.Recorder.InputNames = names; _run.Recorder.InputSource = held; _run.Recorder.QuickSlotSource = slots;
+            _timer.Run.Recorder.InputNames = names; _timer.Run.Recorder.InputSource = held; _timer.Run.Recorder.QuickSlotSource = slots;
 
             _itemNameFn = ItemName;
             _keyLabelFn = KeyLabel;
@@ -141,14 +141,14 @@ namespace ForestOverlay.Modules
             // Locked in run mode as the replay camera is: its mark would flag the attempt.
             if (Ctx.Run.Refuse("replaycam", "a recording")) { SetTakeStatus(Ctx.Run.RefusedText("Recording")); return; }
             if (_camOn) { SetTakeStatus("The replay camera is on - stop watching first."); return; }
-            if (_run.Recorder.State == RunRecorder.RunState.Running) { SetTakeStatus("A timed run is going - finish or abort it first."); return; }
+            if (_timer.Run.Recorder.State == RunRecorder.RunState.Running) { SetTakeStatus("A timed run is going - finish or abort it first."); return; }
             if (!Ctx.Player.Found) { SetTakeStatus("No player yet - load a game first."); return; }
 
             Ctx.PlayerState.Resolve();
             _take.StateChannels = Ctx.PlayerState.Channels;
             _take.ChannelSource = delegate { return Ctx.PlayerState.Channels; };
             _take.Route = "";
-            if (_run.Recorder.State != RunRecorder.RunState.Running) BuildWatch.Reset();
+            if (_timer.Run.Recorder.State != RunRecorder.RunState.Running) BuildWatch.Reset();
             _takeWatch.Sync();
             _takeEventsSeen = Ctx.Events.Count;
             Vector3 pos = PlayerPosition();
@@ -171,8 +171,8 @@ namespace ForestOverlay.Modules
                 return;
             }
             a.AnchorLabel = RecordingsAnchor;
-            bool saved = _store.Save(a);
-            string file = _store.FileFor(a);
+            bool saved = _timer.Store.Save(a);
+            string file = _timer.Store.FileFor(a);
             _recFiles.Add(file);
             _recLoaded = a;                 // the newest stays in memory: watched next, most likely
             _recLoadedFile = file;
@@ -198,7 +198,7 @@ namespace ForestOverlay.Modules
             if (file != _recLoadedFile)
             {
                 // Read now, on the click: one recording in memory at a time.
-                Attempt a = _store.LoadFile(file);
+                Attempt a = _timer.Store.LoadFile(file);
                 if (a == null) { SetTakeStatus("That recording could not be read (see the log)."); return; }
                 _recLoaded = a;
                 _recLoadedFile = file;
@@ -228,7 +228,7 @@ namespace ForestOverlay.Modules
             string file = _recFiles[i];
             if (WatchingFile(i)) EndReplayCamera("its recording was removed");
             if (file == _recLoadedFile) { _recLoaded = null; _recLoadedFile = null; }
-            bool ok = _store.DeleteFile(file);
+            bool ok = _timer.Store.DeleteFile(file);
             _recFiles.RemoveAt(i);
             RebuildRecRows();
             SetTakeStatus(ok ? "Recording removed." : "The file could not be removed (see the log); it is gone from the list until the next launch.");
@@ -291,7 +291,7 @@ namespace ForestOverlay.Modules
         private void LoadRecordings()
         {
             _recFiles.Clear();
-            _recFiles.AddRange(_store.ListFiles(RecordingsAnchor));
+            _recFiles.AddRange(_timer.Store.ListFiles(RecordingsAnchor));
             RebuildRecRows();
             if (_recFiles.Count > 0) Ctx.Log.LogInfo("Recording: " + _recFiles.Count + " recording(s) on file.");
         }
