@@ -833,6 +833,12 @@ Practice until T-0470 splits it (revive, god mode, no stagger), whose
 reload-on-death half then goes to Core - the run file trusts nothing that
 can change the game for the runner.
 
+Run-only file, from T-0467's plan (author, 2026-12-01): the run mode and
+upload sections that live on the Runs tab (PracticeRunModule) get their
+home in the T-0482 redesign, not a page of RunTimerModule's; the results
+panel (golds, deltas, PB chance) comes to Core too - "data is fun to look
+at" - so a finished run in the run file shows more than the splits (T-0526).
+
 Proposed wording for T-0457's one-time question (the author confirms or
 edits it): "Send your timed runs and run attempts to forest.deter.cloud?
 Other people can see your runner name, times and route. You can change
