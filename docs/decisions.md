@@ -828,7 +828,8 @@ Module kinds (T-0465):
 
 Added (author, 2026-12-01): Timer (the manual stopwatch) is Core for now -
 it may go once timing is automatic, kept meanwhile for timing small things
-(T-0525 weighs it); LiveLink is Dev; ZoneEditor is Practice; Deaths is
+(T-0525 weighs it; T-0473 no longer deletes it: the tool mimics LiveSplit
+for runners, and a quick, messy manual timing is part of that); LiveLink is Dev; ZoneEditor is Practice; Deaths is
 Practice until T-0470 splits it (revive, god mode, no stagger), whose
 reload-on-death half then goes to Core - the run file trusts nothing that
 can change the game for the runner.
