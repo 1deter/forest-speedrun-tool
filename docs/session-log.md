@@ -2,6 +2,25 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-01 (v0.24.423 handoff)
+
+- **2026-12-01 (v0.24.421, loop R-0037, main):** four refactor steps
+  released and confirmed in game: **T-0465** (.418, every module has a
+  `Kind`; the `kind` lint baselines 7 Core->Practice/Dev lookups),
+  **T-0466** (.419, `IRunTimer` / `Ctx.Timer`), **T-0467** (.420, the run
+  timer and splits are their own Core `RunTimerModule`, state machine in
+  `Data/RunTimer`, tested), **T-0473** (.421, font picker, patches
+  7/13/14 and the experimental-switch machinery gone; the stopwatch
+  stays, T-0525). **T-0480** (CI: read-only build, tag-only release job,
+  `lint.py --tag`, actions pinned by SHA) pushed and accepted: confirm it
+  when the next tag attaches its DLL. Author answers today: decisions.md
+  (module kinds; run-only file: Runs tab sections -> T-0482, results
+  panel -> Core T-0526); T-0516 / T-0520 / T-0482 parked questions
+  answered; idea on T-0482's note: three UI modes (command palette,
+  modular panels, single window) over one shared option registry. New:
+  T-0526, T-0528 ('perf' run-category flag). `e2e.py --update` did not
+  replace a hand-deployed build - use `update_game`. The game runs .421.
+
 ## Moved out 2026-12-01 (v0.24.421 handoff)
 
 - **2026-11-30 (v0.24.414, lane 2 loop R-0036, chain C-0006 run 1):**

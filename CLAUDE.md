@@ -159,22 +159,14 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-01 (v0.24.421, loop R-0037, main):** four refactor steps
-  released and confirmed in game: **T-0465** (.418, every module has a
-  `Kind`; the `kind` lint baselines 7 Core->Practice/Dev lookups),
-  **T-0466** (.419, `IRunTimer` / `Ctx.Timer`), **T-0467** (.420, the run
-  timer and splits are their own Core `RunTimerModule`, state machine in
-  `Data/RunTimer`, tested), **T-0473** (.421, font picker, patches
-  7/13/14 and the experimental-switch machinery gone; the stopwatch
-  stays, T-0525). **T-0480** (CI: read-only build, tag-only release job,
-  `lint.py --tag`, actions pinned by SHA) pushed and accepted: confirm it
-  when the next tag attaches its DLL. Author answers today: decisions.md
-  (module kinds; run-only file: Runs tab sections -> T-0482, results
-  panel -> Core T-0526); T-0516 / T-0520 / T-0482 parked questions
-  answered; idea on T-0482's note: three UI modes (command palette,
-  modular panels, single window) over one shared option registry. New:
-  T-0526, T-0528 ('perf' run-category flag). `e2e.py --update` did not
-  replace a hand-deployed build - use `update_game`. The game runs .421.
+- **2026-12-01 (v0.24.423, main):** **T-0499** live steps panel released
+  (.423, checker accept): `steps a | b ~ Done,Can't,Help` pins numbered
+  steps under the live banner; holding `live.click` (Left Alt) frees the
+  mouse and holds the player; answers come back via the MCP `replies`
+  tool (restart the forest MCP to get it). All 7 checks passed in game
+  with real Alt / clicks / typing (no Alt-menu steal, no swing, no key
+  leak); smoke PASS. Still `released`: confirm needs forest-tester / the
+  author. One Slot 1 load hung (not responding, killed; relaunch fine).
 
 - **2026-12-01 (v0.24.422, main):** **T-0529** one-command install live:
   `irm https://forest.deter.cloud/install.ps1 | iex` (site `wwwroot/install.ps1`,
@@ -182,7 +174,8 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   in game); README trimmed for runners, dev parts in `docs/development.md`.
   **T-0526** (.422) results panel is Core `RunResultsModule`; smoke +
   timed + runmode passed. Author: keep the stopwatch (T-0525 wontfix);
-  T-0499 wording approved, its default-keys question still parked;
+  T-0499 wording approved and its default-keys question answered
+  (hold Left Alt to click);
   no how-tos in the README. Open for the author: the run-file results
   hint says "Restart..." with no Restart button there. Harness review due.
 
