@@ -5,6 +5,10 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.417 - 2026-12-01
+
+- In run mode, Reload save on death always loads through the title screen; the Skip the title screen option is hidden during a run.
+
 ## v0.24.416 - 2026-11-30
 
 - Zone editor: leaving it no longer leaves the grid behind, and Edit zones works again straight after.
