@@ -5,6 +5,10 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.425 - 2026-12-01
+
+- Run categories no longer list the 'Experimental performance patches' switch: those patches are gone, so it guarded nothing. Categories saved with it still load.
+
 ## v0.24.424 - 2026-12-01
 
 - A savestate restore or checkpoint capture that fails partway no longer holds back the game's own cave clean-up for a few seconds.
