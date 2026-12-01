@@ -174,11 +174,7 @@ namespace ForestOverlay.Modules
             _tas = Host.Find<TasModule>();
             // Load-removed time reads the game's load state (gotcha 16: say what it found).
             Ctx.Log.LogInfo("Load-removed time: the game's load state from " + GameLoading.Resolve() + ".");
-            if (_runMode != null)
-            {
-                Ctx.Timer = this;
-                _runMode.AttachTimer(this);
-            }
+            Ctx.Timer = this;   // run mode reads it from the context (T-0466)
             if (_upload != null)
             {
                 _upload.CurrentSegment = SegmentForUpload;

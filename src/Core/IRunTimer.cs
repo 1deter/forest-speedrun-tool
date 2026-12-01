@@ -16,8 +16,10 @@ namespace ForestOverlay.Core
         /// Called when a split is reached: the row and the time in seconds.
         Action<int, float> SplitReached { get; set; }
 
-        /// Called when the timed run finishes; returns what the results panel
-        /// shows of the attempt (null = none was open).
+        /// Called when the timed run finishes. A callback, not an event,
+        /// because the results panel needs the RunModeOutcome back (null =
+        /// no attempt was open). Run mode is the only listener of this and
+        /// of SplitReached.
         Func<Segment, float, RunModeOutcome> Finished { get; set; }
     }
 }

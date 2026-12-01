@@ -44,20 +44,27 @@ namespace ForestOverlay.Modules
         private bool _online;
         private bool _offline;                 // the start code will not come
 
-        /// The run timer (Core/IRunTimer), given by the Runs module: the
-        /// timer in ms (-1 when none) and the load ms it ever counted (a
-        /// `load` line's timer ms is its growth over the load).
-        private IRunTimer _timer;
+        /// The run timer (Core/IRunTimer) from the context: the timer in ms
+        /// (-1 when none) and the load ms it ever counted (a `load` line's
+        /// timer ms is its growth over the load). The Runs module sets
+        /// Ctx.Timer after this module starts, so the split / finish
+        /// callbacks are taken on the first Tick (TimerReady). This module
+        /// is the only consumer of them; a second owner is logged.
+        private IRunTimer _hooked;
 
-        public void AttachTimer(IRunTimer timer)
+        private void TimerReady()
         {
-            _timer = timer;
-            timer.SplitReached = TimerSplit;
-            timer.Finished = TimerFinished;
+            IRunTimer t = Ctx.Timer;
+            if (t == null || ReferenceEquals(t, _hooked)) return;
+            if (t.SplitReached != null || t.Finished != null)
+                Ctx.Log.LogWarning("Run mode: the run timer already has a split / finish listener; replacing it.");
+            t.SplitReached = TimerSplit;
+            t.Finished = TimerFinished;
+            _hooked = t;
         }
 
-        private long TimerMs() { return _timer != null ? _timer.TimerMs() : -1; }
-        private long TimedLoadMs() { return _timer != null ? _timer.TimedLoadMs() : 0; }
+        private long TimerMs() { return Ctx.Timer != null ? Ctx.Timer.TimerMs() : -1; }
+        private long TimedLoadMs() { return Ctx.Timer != null ? Ctx.Timer.TimedLoadMs() : 0; }
 
         // The game's loads in real time: a `load` line each (Data/LoadTimes).
         private readonly LoadSpan _loadSpan = new LoadSpan();

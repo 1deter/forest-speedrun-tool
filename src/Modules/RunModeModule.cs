@@ -102,6 +102,7 @@ namespace ForestOverlay.Modules
 
         public override void Tick()
         {
+            TimerReady();
             bool loaded = InLoadedGame();
             TickMoves(loaded);
             if (loaded && !_loaded) OnGameLoaded();
