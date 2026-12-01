@@ -165,8 +165,8 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   the log's real time - amber, *Needs a look*. The author dropped the
   position speed check (ziplines, OOB falls, bomb boosts; the real risk is
   a game a few % fast). Still **built**: confirm once an uploaded attempt
-  is seen still green live (no admin token here). Open question to the
-  author: a server-side game-speed check (game clock in the log).
+  is seen still green live (no admin token here). Server-side game-speed
+  check filed as **T-0530** (P3; author left it to us).
 
 - **2026-12-01 (v0.24.426, loop R-0038):** T-0509, T-0528, T-0503
   released and confirmed in game. forest-site did not load as a subagent
