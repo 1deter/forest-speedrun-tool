@@ -911,3 +911,7 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   starts the game as usual.
 - **The whole README trimmed** (author: "too verbose"): the one-liner
   first, everything shorter.
+- **No how-tos in the README** (author, 2026-12-01: "people probably
+  aren't gonna read the docs ... they just want the most frictionless
+  experience practicing"): the timed-segment walkthrough stays out; the
+  tool itself has to teach it.
