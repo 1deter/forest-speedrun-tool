@@ -5,6 +5,10 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.419 - 2026-12-01
+
+- Groundwork for the race build: run mode reads the run timer through its own small connection. Nothing changes in game.
+
 ## v0.24.418 - 2026-12-01
 
 - Groundwork for the race build: each feature is now labelled as core, practice or developer. Nothing changes in game.
