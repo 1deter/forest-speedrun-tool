@@ -5,6 +5,10 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.420 - 2026-12-01
+
+- Groundwork for the race build: the run timer and splits are now their own part of the tool, with their own tests. Timed runs, settings and hotkeys work as before.
+
 ## v0.24.419 - 2026-12-01
 
 - Groundwork for the race build: run mode reads the run timer through its own small connection. Nothing changes in game.
