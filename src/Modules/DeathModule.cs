@@ -634,10 +634,13 @@ namespace ForestOverlay.Modules
                 bool withLoad = UiKit.Toggle(new Rect(30, y, w - 30, 22), !_inPlaceCfg.Value, ReloadWithLoad);
                 if (withLoad && _inPlaceCfg.Value) { _inPlaceCfg.Value = false; _nextDeathAt = 0f; }
                 y += 24f;
-                bool skip = UiKit.Toggle(new Rect(50, y, w - 50, 22), _skipMenuCfg.Value,
-                                       " Skip the title screen (faster; off = load through the menu)");
-                if (skip != _skipMenuCfg.Value) _skipMenuCfg.Value = skip;
-                y += 24f;
+                if (!Ctx.Run.Active) // run mode ignores it (T-0463): not shown
+                {
+                    bool skip = UiKit.Toggle(new Rect(50, y, w - 50, 22), _skipMenuCfg.Value,
+                                           " Skip the title screen (faster; off = load through the menu)");
+                    if (skip != _skipMenuCfg.Value) _skipMenuCfg.Value = skip;
+                    y += 24f;
+                }
                 bool inPlace = UiKit.Toggle(new Rect(30, y, w - 30, 22), _inPlaceCfg.Value, ReloadInPlaceLabel);
                 if (inPlace && !_inPlaceCfg.Value) { _inPlaceCfg.Value = true; _nextDeathAt = 0f; }
                 y += 24f;

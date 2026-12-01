@@ -50,13 +50,12 @@ advantage.
 - **Reload save on death stays on in a run** (author, 2026-10-02: an
   optional QoL that saves runners menuing and load waits). The attempt goes
   on through that reload (v0.24.210). The practice revive (back to a spot)
-  stays locked. Run mode **never switches it on**; it follows the runner's
-  own setting. It stays unlocked **only if it is confirmed to give the same
-  game as a manual reload** (exit to the main menu -> Continue -> the save)
-  - author, 2026-10-02. To verify: both paths (*Skip the title screen* =
-  `LevelSerializer.Resume`, and through the menu) against a manual reload
-  of the same save. Compare player state, inventory, time of day, enemies,
-  the world and the cave state. If one differs, lock that path in a run.
+  stays locked. Run mode **never switches it on**, and it no longer follows the
+  runner's *Skip the title screen* setting: in a run the reload goes through
+  the menu path, until T-0464 proves the in-game path
+  (`LevelSerializer.Resume`) gives the same game as a manual reload (exit to
+  the main menu -> Continue -> the save) - author, 2026-11-17. To compare:
+  player state, inventory, time of day, enemies, the world and the cave state.
   (Its default is on for everyone today, from before run mode; ask the
   author whether that should change.)
 - **Anti-splice codes** beside the timer: big, readable on YouTube, out of the
