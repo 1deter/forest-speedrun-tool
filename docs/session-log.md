@@ -2,6 +2,19 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-01 (v0.24.417 handoff)
+
+- **2026-11-30 (v0.24.416, main):** released T-0492 + T-0272 (.415),
+  T-0521 + T-0462 (.416); smoke passed, **none confirmed in game - do
+  that first** (bridge-test: the zone editor enter / leave / re-enter
+  and its key list, the strip's 'teleport only', a refused extra
+  binding). Next: **T-0523** (zone editor: scroll turns, right click
+  undoes, Q / E / Shift in the key list), then the refactor (T-0463
+  on). Standing goal: functional, aesthetic minimalism with feedback
+  on every action (ux.md *The goal* + *K*; decisions.md *A tool that
+  grows with the runner*, T-0510..T-0524). New: T-0520 anonymous
+  uploads, T-0522 HUD text at low resolutions.
+
 ## Moved out 2026-11-30 (R-0035 handoff)
 
 - **2026-11-30 (v0.24.412, loop R-0034, chain C-0004 run 1):** released
