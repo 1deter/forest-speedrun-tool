@@ -234,8 +234,9 @@ namespace ForestOverlay.Modules
         // ------------------------------------------------------------------
         // Called from inside PlayerStats.CheckDeath / Fell. Cheap, no throw.
         // Run mode: no revive unless the category allows it; Reload save on
-        // death follows the category - by default the runner's setting, the
-        // game's own load, a QoL saving menuing (author, 2026-10-02).
+        // death follows the category - the game's own load, a QoL saving
+        // menuing (author, 2026-10-02), always through the title screen in
+        // a run until T-0464 proves the in-game path equal (T-0463).
         private DeathAction Decide(DeathKind kind)
         {
             // Every death reloads a kept start state (T-0212; author: a

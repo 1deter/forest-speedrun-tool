@@ -137,8 +137,9 @@ concept before changing its feature. Where the code lives:
   The reload **skips the title screen** by default (`QuickLoadSkipMenu`,
   author: "faster load with no compromise") via `LevelSerializer.Resume()`,
   falling back to the menu path. In run mode it always takes the menu
-  path whatever that setting says (T-0463; the toggle is hidden there). The author rules it **allowed in
-  normal runs**: it is the game's own load of the same save.
+  path whatever that setting says (T-0463; the toggle is hidden there).
+  The author rules it **allowed in normal runs**: it is the game's own
+  load of the same save.
   A revive from a fatal hard landing cancels the landing's aftermath (a
   postfix on `FirstPersonCharacter.HandleLanded`; game-notes *Deaths*).
 - **Live session** (Practice tab, under the start strip; practice-only,
