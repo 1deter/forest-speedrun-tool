@@ -429,6 +429,7 @@ namespace ForestOverlay.Game
                     string why = f.Apply();
                     f.Applied = why.Length == 0;
                     f.Status = f.Applied ? "on" : "not applied: " + why;
+                    if (f.Applied && f.Key == "RestoreSkipStreamingSweep" && _sweepNote.Length > 0) f.Status = "on, " + _sweepNote;
                 }
                 else
                 {
@@ -573,8 +574,11 @@ namespace ForestOverlay.Game
         // 19. The restore's own asset sweep (T-0279, T-0504)
         private readonly List<MethodInfo> _sweepMethods = new List<MethodInfo>();
 
+        private string _sweepNote = "";
+
         private string ApplyStreamingSweep()
         {
+            _sweepNote = "";
             RestoreSkipStreamingSweep = true;
             string missing = "";
             string[] types = { "GreebleZonesManager", "TheForest.World.SceneUnloadInCave" };
@@ -590,6 +594,7 @@ namespace ForestOverlay.Game
             // so the fix stays on (and removable); say what is not covered.
             if (missing.Length > 0)
                 _log.LogWarning("Performance: " + missing + " not found - a scene load still in flight at a restore is not covered by 'RestoreSkipStreamingSweep' (game updated?).");
+            if (missing.Length > 0) _sweepNote = missing + " missing: a load in flight at a restore is not covered";
             return "";
         }
 
