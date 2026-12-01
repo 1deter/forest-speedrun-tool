@@ -522,6 +522,18 @@ public sealed class ApiTests : IDisposable
     }
 
     [Fact]
+    public async Task Installer_IsServedAsText()
+    {
+        // `irm .../install.ps1 | iex` needs the script as text, not the page (T-0529).
+        var r = await _http.GetAsync("/install.ps1");
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        Assert.Equal("text/plain", r.Content.Headers.ContentType.MediaType);
+        string body = await r.Content.ReadAsStringAsync();
+        Assert.Contains("BepInEx", body);
+        Assert.DoesNotContain("<html", body);
+    }
+
+    [Fact]
     public async Task Submission_ReachesTheAuthor()
     {
         string ta = await Register(A);
