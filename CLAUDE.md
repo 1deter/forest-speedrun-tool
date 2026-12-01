@@ -159,26 +159,18 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-01 (v0.24.426, loop R-0038, main):** three rounds released
-  and confirmed in game (checker accept, smoke PASS, forest-tester each):
-  **T-0509** (.424, a failed restore / capture closes the sweep window;
-  fix 19's status names a missing DelayedCleanUp hook), **T-0528** (.425,
-  run-category feature 'perf' gone; old stored lines still load),
-  **T-0503** (.426, `XMain` names the comparison line's aim slot).
-  **T-0476** (site log checks) built on `pending/T-0476`, NOT merged -
-  parked with three author calls (its limits, eventless game teleports,
-  amber wording; `tasks.py show T-0476`). forest-site did not load as a
-  subagent this session (file present; forest-dev stood in) - check it.
-  Pool empty after this run. Harness review still due.
+- **2026-12-01 (site, main):** **T-0476** merged and deployed (checker
+  accept, page viewed at desktop / 375 px): the site checks an attempt log
+  against itself - splits out of route order, a final timer longer than
+  the log's real time - amber, *Needs a look*. The author dropped the
+  position speed check (ziplines, OOB falls, bomb boosts; the real risk is
+  a game a few % fast). Still **built**: confirm once an uploaded attempt
+  is seen still green live (no admin token here). Open question to the
+  author: a server-side game-speed check (game clock in the log).
 
-- **2026-12-01 (v0.24.423, main):** **T-0499** live steps panel released
-  and confirmed in game (.423, checker accept, forest-tester): `steps a | b ~ Done,Can't,Help` pins numbered
-  steps under the live banner; holding `live.click` (Left Alt) frees the
-  mouse and holds the player; answers come back via the MCP `replies`
-  tool (restart the forest MCP to get it). All 7 checks passed in game
-  with real Alt / clicks / typing (no Alt-menu steal, no swing, no key
-  leak); smoke PASS. T-0480 can be confirmed (.423's tag got
-  its DLL). One Slot 1 load hung (not responding, killed; relaunch fine).
+- **2026-12-01 (v0.24.426, loop R-0038):** T-0509, T-0528, T-0503
+  released and confirmed in game. forest-site did not load as a subagent
+  (file present; forest-dev stood in) - check it. Harness review due.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the
