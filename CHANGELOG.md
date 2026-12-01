@@ -5,6 +5,10 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.426 - 2026-12-01
+
+- Code tidy-up in the comparison lines; nothing you see changes.
+
 ## v0.24.425 - 2026-12-01
 
 - Run categories no longer list the 'Experimental performance patches' switch: those patches are gone, so it guarded nothing. Categories saved with it still load.
