@@ -75,15 +75,15 @@
     $tmp = Join-Path ([IO.Path]::GetTempPath()) ('ForestOverlay-install-' + [Guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $tmp | Out-Null
     try {
-        # BepInEx: keep a 5.x that is already there, install the pinned one otherwise.
+        # BepInEx: keep a 5.4 that is already there; install the pinned one otherwise (over an older 5.x too).
         $core = Join-Path $game 'BepInEx\core\BepInEx.dll'
         $have = $null
         if ((Test-Path -LiteralPath $core) -and (Test-Path -LiteralPath (Join-Path $game 'winhttp.dll'))) {
             $have = [Diagnostics.FileVersionInfo]::GetVersionInfo($core).FileVersion
         }
-        if ($have -and $have.StartsWith('5.')) {
+        if ($have -and $have.StartsWith('5.4')) {
             Say "BepInEx $have is already installed - keeping it."
-        } elseif ($have) {
+        } elseif ($have -and -not $have.StartsWith('5.')) {
             Say "BepInEx $have is installed; ForestOverlay needs BepInEx 5.4. Remove BepInEx (the BepInEx folder, winhttp.dll, doorstop_config.ini) and run the installer again." Red
             return
         } else {

@@ -966,7 +966,7 @@ site ends every session (the game then gets 403 and stops).
 `wwwroot/install.ps1`, served as text/plain (`Program.cs` maps `.ps1`):
 `irm https://forest.deter.cloud/install.ps1 | iex`. Finds the game (Steam
 registry + `libraryfolders.vdf`, or `$env:FOREST_DIR`, or asks), refuses while
-that copy of the game runs, keeps any BepInEx 5.x, else installs the pinned
+that copy of the game runs, keeps a BepInEx 5.4.x, else installs (over an older 5.x too) the pinned
 5.4.23.5 x64 zip after a SHA-256 check, then the latest `ForestOverlay.dll`
 (`releases/latest/download/`, never the GitHub API) into `BepInEx\plugins`;
 other `ForestOverlay*.dll` there become `.old`. A BepInEx bump changes the
