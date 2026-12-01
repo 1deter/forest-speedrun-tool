@@ -5,6 +5,10 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.422 - 2026-12-01
+
+- The results panel after a run is now part of the timer, ready for the run-only build. Practice works as before.
+
 ## v0.24.421 - 2026-12-01
 
 - Removed the font picker from Settings; the overlay always uses the default font.
