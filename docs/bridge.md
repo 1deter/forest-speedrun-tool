@@ -367,7 +367,8 @@ number still works but moves when a module is added). Every Id:
 `bridge`, `collectibles`, `community`, `deaths`, `debugview`,
 `developer`, `dumps`, `explorer`, `gamecontrols`, `gamefixes`, `inputs`,
 `inventory`, `livelink`, `mainwindow`, `map`, `paint`, `practice`,
-`practicerun`, `qa`, `runinfo`, `runmode`, `savestates`, `settings`,
+`practicerun`, `qa`, `runinfo`, `runmode`, `runtimer` (the run timer,
+splits and attempts, T-0467), `savestates`, `settings`,
 `tas`, `timer`, `update`, `upload` (`_url.Value`, `_token.Value`,
 `EnqueueSaved`, `_state`), `zoneeditor`; `runmode` has `EndRunMode` and
 `_report`. The match ignores case; an unknown Id answers
