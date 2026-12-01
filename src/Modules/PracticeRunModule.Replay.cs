@@ -119,7 +119,7 @@ namespace ForestOverlay.Modules
         /// gate: a companion name is the one that carries the detail).
         private void RecordReplayEvent(int at, Vector3 pos)
         {
-            RecordReplayEvent(_recorder, at, pos);
+            RecordReplayEvent(_run.Recorder, at, pos);
         }
 
         /// The same into `rec` (the timed run's recorder or a recording's).
@@ -139,7 +139,7 @@ namespace ForestOverlay.Modules
         /// not Ctx.Events, into the timed run and a recording (T-0344).
         private void TickReplayRecording()
         {
-            bool running = _recorder.State == RunRecorder.RunState.Running && _segment != null;
+            bool running = _run.Recorder.State == RunRecorder.RunState.Running && _segment != null;
             bool taking = _take.State == RunRecorder.RunState.Running;
             BuildWatch.Recording = running || taking;
             if (!running && !taking)
@@ -153,11 +153,11 @@ namespace ForestOverlay.Modules
             Vector3 pos = PlayerPosition();
             for (int i = 0; i < BuildWatch.Pending.Count; i++)
             {
-                if (running) _recorder.RecordBuilding(BuildWatch.Pending[i]);
+                if (running) _run.Recorder.RecordBuilding(BuildWatch.Pending[i]);
                 if (taking) _take.RecordBuilding(BuildWatch.Pending[i]);
             }
             BuildWatch.Pending.Clear();
-            WatchInto(_recorder, running, _runWatch, pos);
+            WatchInto(_run.Recorder, running, _runWatch, pos);
             WatchInto(_take, taking, _takeWatch, pos);
         }
 
@@ -213,8 +213,8 @@ namespace ForestOverlay.Modules
             }
 
             // The replay camera's clock is the replay time while it plays.
-            bool running = _recorder.State == RunRecorder.RunState.Running || _camOn;
-            float upTo = ReplayMarks.ShownUpTo(running, _camOn ? _clock.T : _recorder.Elapsed);
+            bool running = _run.Recorder.State == RunRecorder.RunState.Running || _camOn;
+            float upTo = ReplayMarks.ShownUpTo(running, _camOn ? _clock.T : _run.Recorder.Elapsed);
             _replay.UpTo = upTo;
             _replay.MarkersPassed = running ? ReplayMarks.UpTo(src.Events, upTo) : int.MaxValue;
             _replay.ShowBuildings = _replayBuildingsCfg.Value;

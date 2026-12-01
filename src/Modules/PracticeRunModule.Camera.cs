@@ -107,9 +107,9 @@ namespace ForestOverlay.Modules
             _replayCam = _lineHost.AddComponent<FreeCamBehaviour>();
             _replayCam.Owner = "the replay camera";
             _replayCam.InputEnabled = false;
-            _recorder.LookSource = ReadLook;
+            _run.Recorder.LookSource = ReadLook;
             _animReader = new AnimReader(ctx.Inventory);
-            _recorder.AnimSource = ReadAnim;
+            _run.Recorder.AnimSource = ReadAnim;
         }
 
         /// The arms' animator state read while a run records (the `ak|` /
@@ -163,7 +163,7 @@ namespace ForestOverlay.Modules
                 if (_segment == null) { SetCamStatus("No timed segment - Go to one in the Practice tab first."); return; }
                 if (_reference == null || _reference.Samples.Count < 2) { SetCamStatus("No comparison run to watch - finish a run of this segment first (or pick another Compare to)."); return; }
             }
-            if (_recorder.State == RunRecorder.RunState.Running) { SetCamStatus("A run is going - finish or abort it first."); return; }
+            if (_run.Recorder.State == RunRecorder.RunState.Running) { SetCamStatus("A run is going - finish or abort it first."); return; }
             if (!Ctx.Player.Found) { SetCamStatus("No player yet."); return; }
             Camera cam = Camera.main;
             if (cam == null) { SetCamStatus("No main camera."); return; }
@@ -250,7 +250,7 @@ namespace ForestOverlay.Modules
             if (!_replayCam.Active) { EndReplayCamera("the camera changed (a load)"); return; }
             if (!_watchTake && !Enabled) { EndReplayCamera("practice mode off"); return; }
             if (Ctx.Run.Active && Ctx.Run.Locks("replaycam")) { EndReplayCamera("run mode"); return; }
-            if (_recorder.State == RunRecorder.RunState.Running) { EndReplayCamera("a run started"); return; }
+            if (_run.Recorder.State == RunRecorder.RunState.Running) { EndReplayCamera("a run started"); return; }
             if (!Ctx.Player.Found || (!_watchTake && _segment == null)) { EndReplayCamera("no player / segment"); return; }
             Attempt src = Watched;
             if (src == null || src.Samples.Count < 2) { EndReplayCamera(_watchTake ? "no recording" : "no comparison run"); return; }

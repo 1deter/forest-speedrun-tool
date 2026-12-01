@@ -245,7 +245,7 @@ namespace ForestOverlay.Modules
 
         private void StampAttempt(Attempt done)
         {
-            if (_segment != null && _splits.Count == _segment.Checkpoints.Count) done.Splits = _splits.ToArray();
+            if (_segment != null && _run.Splits.Count == _segment.Checkpoints.Count) done.Splits = _run.Splits.ToArray();
             // The loads before each checkpoint (Data/LoadTimes): only when
             // there were any - none listed reads as none before any.
             if (done.Loads > 0 && done.Splits.Length > 0 && _loadsAt.Length == done.Splits.Length + 1)
@@ -305,7 +305,7 @@ namespace ForestOverlay.Modules
         {
             if (_splitReached != null) _splitReached(row, t);
             if (row >= 0 && row < _times.Length) _times[row] = t;
-            if (row >= 0 && row < _loadsAt.Length) _loadsAt[row] = _recorder.LoadClock.LoadTime;
+            if (row >= 0 && row < _loadsAt.Length) _loadsAt[row] = _run.Recorder.LoadClock.LoadTime;
             _splitsDirty = true;
             _pbChanceDirty = true;
         }
@@ -326,8 +326,8 @@ namespace ForestOverlay.Modules
         /// Once per attempt, whichever path gets there first.
         private void RecordUnfinished(string why)
         {
-            Attempt cur = _recorder.Current;
-            if (_recorder.State != RunRecorder.RunState.Running || cur == null || ReferenceEquals(cur, _recordedUnfinished)) return;
+            Attempt cur = _run.Recorder.Current;
+            if (_run.Recorder.State != RunRecorder.RunState.Running || cur == null || ReferenceEquals(cur, _recordedUnfinished)) return;
             if (Resumed) return;   // from a checkpoint: practice, not a run that started
             if (TasRun) return;    // a TAS replay's run is not the runner's
             _recordedUnfinished = cur;
@@ -335,8 +335,8 @@ namespace ForestOverlay.Modules
             UnfinishedAttempt u = new UnfinishedAttempt();
             u.StartedUtc = cur.RecordedUtc;
             u.Route = cur.Route ?? "";
-            u.Duration = _recorder.Elapsed;
-            u.Splits = _splits.ToArray();
+            u.Duration = _run.Recorder.Elapsed;
+            u.Splits = _run.Splits.ToArray();
             _store.AddUnfinished(cur.AnchorLabel, u);
             if (cur.AnchorLabel == _loadedSegmentId) _unfinished.Add(u);
             _pbChanceDirty = true;
@@ -406,7 +406,7 @@ namespace ForestOverlay.Modules
             }
             if (_lines2[(int)Line.Playtime].Value)
             {
-                float total = Playtime.Total(null, _unfinished, (running ? _recorder.Elapsed : 0f) + _playedFinished);
+                float total = Playtime.Total(null, _unfinished, (running ? _run.Recorder.Elapsed : 0f) + _playedFinished);
                 long whole = (long)total;
                 if (whole != _playtimeShown)
                 {
@@ -494,7 +494,7 @@ namespace ForestOverlay.Modules
         {
             FlushSplitSettings();
             RefreshEditTexts();
-            bool running = _recorder.State == RunRecorder.RunState.Running;
+            bool running = _run.Recorder.State == RunRecorder.RunState.Running;
             // Watching the comparison run, the panel shows ITS splits as its
             // clock reaches them (author, 2026-10-16), as a live run would.
             bool watching = WatchingComparison;
@@ -514,7 +514,7 @@ namespace ForestOverlay.Modules
             }
 
             float[] shownTimes = _times;
-            float elapsed = _recorder.Elapsed;
+            float elapsed = _run.Recorder.Elapsed;
             if (watching)
             {
                 if (_watchTimes.Length != rows) _watchTimes = new float[rows];
@@ -527,7 +527,7 @@ namespace ForestOverlay.Modules
             string compareName = ComparisonName();
             // A run resumed from a checkpoint says so here (it was appended
             // to the HUD's clock before T-0336).
-            int from = running && Resumed ? _resumedFrom : -1;
+            int from = running && Resumed ? _run.ResumedFrom : -1;
             if (!ReferenceEquals(_segment.Name, _titleFor) || !string.Equals(compareName, _titleVs) || from != _titleFrom)
             {
                 _titleFor = _segment.Name;
@@ -636,7 +636,7 @@ namespace ForestOverlay.Modules
         private float TimerSeconds(bool running)
         {
             if (WatchingComparison) return _clock.T;   // watching a replay: its time (author, 2026-10-16)
-            if (running) return _recorder.Elapsed;
+            if (running) return _run.Recorder.Elapsed;
             int n = _times.Length;
             return n > 0 && !float.IsNaN(_times[n - 1]) ? _times[n - 1] : 0f;
         }
@@ -671,7 +671,7 @@ namespace ForestOverlay.Modules
                 _dotW = CrispText.CalcSize(_timerStyle, TimerGlyphs['.']).x;
             }
 
-            bool running = _recorder.State == RunRecorder.RunState.Running;
+            bool running = _run.Recorder.State == RunRecorder.RunState.Running;
             int n = TimerText.Write(_timerChars, TimerSeconds(running), _timeDecimals.Value);
             float total = 0f;
             for (int i = 0; i < n; i++) total += CharW(_timerChars[i]);

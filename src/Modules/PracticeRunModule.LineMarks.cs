@@ -91,9 +91,9 @@ namespace ForestOverlay.Modules
                 _markDecimals = -1;   // the choice moved: every text is rebuilt below
             }
 
-            bool running = _recorder.State == RunRecorder.RunState.Running;
+            bool running = _run.Recorder.State == RunRecorder.RunState.Running;
             bool windowed = !_camOn && _showLines && _lineAheadOn.Value;
-            float from = running ? _recorder.Elapsed : 0f;
+            float from = running ? _run.Recorder.Elapsed : 0f;
             int td = _timeDecimals.Value, dd = _deltaDecimals.Value;
             bool decimalsMoved = td * 10 + dd != _markDecimals;
             _markDecimals = td * 10 + dd;

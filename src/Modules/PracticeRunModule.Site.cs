@@ -55,7 +55,7 @@ namespace ForestOverlay.Modules
         private void RunsTabOpened()
         {
             if (_runMode != null) _runMode.RunsTabOpened();
-            if (_recorder.State == RunRecorder.RunState.Running || !Ctx.Network.Refresh.Value) return;
+            if (_run.Recorder.State == RunRecorder.RunState.Running || !Ctx.Network.Refresh.Value) return;
             if (_boardFailed) FetchBoard();
             else MaybeFetchBoard();
         }
@@ -236,7 +236,7 @@ namespace ForestOverlay.Modules
                 y += 24f;
             }
             // Never during a run: its comparison must not change under it.
-            if (!Ctx.Network.Refresh.Value && _recorder.State != RunRecorder.RunState.Running)
+            if (!Ctx.Network.Refresh.Value && _run.Recorder.State != RunRecorder.RunState.Running)
             {
                 GUI.enabled = _boardFetching != _boardKey;
                 Rect checkR = new Rect(0, y, 90, 20);

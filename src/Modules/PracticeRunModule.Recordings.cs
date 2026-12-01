@@ -110,7 +110,7 @@ namespace ForestOverlay.Modules
             Func<bool[], bool> held = ActionRecorder.Read;
             Func<int[], bool> slots = ctx.Inventory.QuickSlotIds;
             _take.InputNames = names; _take.InputSource = held; _take.QuickSlotSource = slots;
-            _recorder.InputNames = names; _recorder.InputSource = held; _recorder.QuickSlotSource = slots;
+            _run.Recorder.InputNames = names; _run.Recorder.InputSource = held; _run.Recorder.QuickSlotSource = slots;
 
             _itemNameFn = ItemName;
             _keyLabelFn = KeyLabel;
@@ -141,14 +141,14 @@ namespace ForestOverlay.Modules
             // Locked in run mode as the replay camera is: its mark would flag the attempt.
             if (Ctx.Run.Refuse("replaycam", "a recording")) { SetTakeStatus(Ctx.Run.RefusedText("Recording")); return; }
             if (_camOn) { SetTakeStatus("The replay camera is on - stop watching first."); return; }
-            if (_recorder.State == RunRecorder.RunState.Running) { SetTakeStatus("A timed run is going - finish or abort it first."); return; }
+            if (_run.Recorder.State == RunRecorder.RunState.Running) { SetTakeStatus("A timed run is going - finish or abort it first."); return; }
             if (!Ctx.Player.Found) { SetTakeStatus("No player yet - load a game first."); return; }
 
             Ctx.PlayerState.Resolve();
             _take.StateChannels = Ctx.PlayerState.Channels;
             _take.ChannelSource = delegate { return Ctx.PlayerState.Channels; };
             _take.Route = "";
-            if (_recorder.State != RunRecorder.RunState.Running) BuildWatch.Reset();
+            if (_run.Recorder.State != RunRecorder.RunState.Running) BuildWatch.Reset();
             _takeWatch.Sync();
             _takeEventsSeen = Ctx.Events.Count;
             Vector3 pos = PlayerPosition();

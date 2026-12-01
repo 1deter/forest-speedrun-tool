@@ -48,7 +48,7 @@ namespace ForestOverlay.Modules
         {
             if (!_restartHold.Holding) return;
             bool left = _segment == null || !Enabled || _armSource != ArmSource.Practice ||
-                        _recorder.State == RunRecorder.RunState.Idle ||
+                        _run.Recorder.State == RunRecorder.RunState.Idle ||
                         UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex != _armedScene;
             bool died = DeathHooks.Deaths != _holdDeaths;
             bool ready = InputReaderReady;
@@ -61,7 +61,7 @@ namespace ForestOverlay.Modules
             Ctx.Notice.Clear(HoldLine);
             Ctx.Log.LogInfo("Run '" + _holdId + "': hold ended (" + _restartHold.LastEnd + ").");
             if (_restartHold.LastEnd == RestartHold.EndReason.Input && _segment != null)
-                _status = _recorder.State == RunRecorder.RunState.Running ? "running" : "armed: " + _segment.Name;
+                _status = _run.Recorder.State == RunRecorder.RunState.Running ? "running" : "armed: " + _segment.Name;
         }
     }
 }

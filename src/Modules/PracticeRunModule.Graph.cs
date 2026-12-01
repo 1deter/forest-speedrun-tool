@@ -54,7 +54,7 @@ namespace ForestOverlay.Modules
         private void KeepFailedSamples()
         {
             _failedSamples.Clear();
-            _failedSamples.AddRange(_recorder.Current.Samples);
+            _failedSamples.AddRange(_run.Recorder.Current.Samples);
             _failedVersion++;   // the list is reused: the graph's cache key
         }
 
@@ -65,7 +65,7 @@ namespace ForestOverlay.Modules
             if (gw < 60f) return y;
             int cols = (int)gw;
 
-            List<RunSample> now = _recorder.State == RunRecorder.RunState.Running && _recorder.Current != null ? _recorder.Current.Samples : null;
+            List<RunSample> now = _run.Recorder.State == RunRecorder.RunState.Running && _run.Recorder.Current != null ? _run.Recorder.Current.Samples : null;
             _gRef.Src = _reference != null ? _reference.Samples : null;
             _gNow.Src = now;
             _gFailed.Src = _keepFailedCfg.Value && _failedSamples.Count >= 2 ? _failedSamples : null;   // off = no red curve
