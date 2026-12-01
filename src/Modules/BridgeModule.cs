@@ -128,6 +128,15 @@ namespace ForestOverlay.Modules
             return text;
         }
 
+        /// A line the runner sent back (a steps-panel answer or reply); it
+        /// goes out with the bridge output. False when no session is open.
+        public bool RemoteSay(string line)
+        {
+            if (!_remote || string.IsNullOrEmpty(line)) return false;
+            Append(line + "\n", true);
+            return true;
+        }
+
         /// The path of a `shot` that has been written since the last call,
         /// or null (`<bridge dir>/<name>.png`).
         public string TakeReadyShot()
@@ -595,6 +604,7 @@ namespace ForestOverlay.Modules
                     return InputCommand(cmd, a, o, out waits);
                 case "mark": return MarkCommand(a, o);
                 case "notice": return NoticeCommand(a, o);
+                case "steps": case "step": case "stepsoff": return StepsCommand(cmd, a, o);
                 case "newspot": case "addcp": case "setend": case "delspot": case "golds":
                     return SpotSetup(cmd, a, o);
                 case "uploads": return UploadsCommand(a, o);
@@ -679,6 +689,7 @@ namespace ForestOverlay.Modules
             "mark <target> | mark x y z | mark clear   - a magenta beacon on it for the player to find (max 16)",
             "anim | anim watch <seconds> | anim reset   - the player's animator: layers, states (tags), clips, parameters; watch: every change, in the background; reset: what a restart does to an action",
             "notice [seconds] <text>   - text on the game screen for the player (1-30 s, 8 by default)",
+            "steps <a> | <b> ~ Yes,No  - live session: a numbered steps panel under the banner (buttons default Done,Can't,Help); step <n> = current, stepsoff = close; the runner's answers come back as 'reply ...' lines",
             "newspot [name]   - a timed test spot where the player stands (start and end zones at the feet), selected and current; answers its id (practice, refused in run mode)",
             "addcp | setend   - on the selected spot: a checkpoint / the end zone where the player stands (a running attempt of it is aborted first)",
             "delspot <id>   - delete a spot this bridge made in this game session (file and saved runs too); any other spot is refused",
@@ -807,6 +818,29 @@ namespace ForestOverlay.Modules
             if (!BridgeCommand.TryParseNotice(a, out seconds, out text)) return "notice [seconds] <text>";
             Ctx.Notice.Show(text, seconds);
             o.Add("notice shown for " + seconds.ToString("0.#", CultureInfo.InvariantCulture) + " s");
+            return null;
+        }
+
+        // The live session's steps panel (T-0499): `steps a | b ~ Yes,No`,
+        // `step <n>`, `stepsoff`. Only meaningful in a live session.
+        private string StepsCommand(string cmd, List<string> a, List<string> o)
+        {
+            LiveLinkModule live = Host.Find<LiveLinkModule>();
+            if (live == null || !live.IsOpen) return "the steps panel needs a live session";
+            string text = string.Join(" ", a.ToArray());
+            if (cmd == "stepsoff") { live.Steps.Clear(); o.Add("steps panel closed"); return null; }
+            if (cmd == "step")
+            {
+                int n;
+                if (a.Count != 1 || !int.TryParse(a[0], out n) || !live.Steps.SetCurrent(n))
+                    return "step <n>  (1-" + live.Steps.Count + ")";
+                o.Add("step " + n + " is current");
+                return null;
+            }
+            string why;
+            if (!live.Steps.Set(text, out why)) return why;
+            live.StepsChanged();
+            o.Add("steps panel: " + live.Steps.Count + " step(s)");
             return null;
         }
 
