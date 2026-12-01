@@ -71,6 +71,8 @@
     <Compile Include="../../src/Data/RunReport.cs" Link="Linked/RunReport.cs" />
     <Compile Include="../../src/Data/RunCategory.cs" Link="Linked/RunCategory.cs" />
     <Compile Include="../../src/Data/Segments.cs" Link="Linked/Segments.cs" />
+    <Compile Include="../../src/Data/RunTimer.cs" Link="Linked/RunTimer.cs" />
+    <Compile Include="../../src/Data/ItemSnapshot.cs" Link="Linked/ItemSnapshot.cs" />
     <Compile Include="../../src/Data/SplitSequence.cs" Link="Linked/SplitSequence.cs" />
     <Compile Include="../../src/Data/CheckpointStates.cs" Link="Linked/CheckpointStates.cs" />
     <Compile Include="../../src/Data/BusEvents.cs" Link="Linked/BusEvents.cs" />

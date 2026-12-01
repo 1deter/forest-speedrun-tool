@@ -1,0 +1,333 @@
+using System.Collections.Generic;
+using ForestOverlay.Data;
+using UnityEngine;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    // ------------------------------------------------------------------
+    // The timer of record's state machine (T-0467): arming, the start
+    // crossing, checkpoints in order, the end, events and their
+    // companions, autosplit, F12, a resume, a held clock. The pieces had
+    // tests; the order they are driven in each frame had none.
+    // ------------------------------------------------------------------
+    public class RunTimerTests
+    {
+        private static readonly Vector3 Far = new Vector3(1000f, 0f, 0f);
+        private static readonly Vector3 Origin = Vector3.zero;
+
+        private static Trigger Zone(float x, float r)
+        {
+            Trigger t = new Trigger();
+            t.Kind = TriggerKind.Zone;
+            t.Position = new Vector3(x, 0f, 0f);
+            t.Radius = r;
+            return t;
+        }
+
+        private static Trigger Item(int id, int amount)
+        {
+            Trigger t = new Trigger();
+            t.Kind = TriggerKind.Item;
+            t.ItemId = id;
+            t.Compare = Comparison.AtLeast;
+            t.Amount = amount;
+            return t;
+        }
+
+        private static Trigger Event(string name)
+        {
+            Trigger t = new Trigger();
+            t.Kind = TriggerKind.Event;
+            t.EventName = name;
+            return t;
+        }
+
+        private sealed class Feed : ITimerEvents
+        {
+            public readonly List<string> Names = new List<string>();
+            public readonly List<bool> Companions = new List<bool>();
+            public int Count { get { return Names.Count; } }
+            public string NameAt(int i) { return Names[i]; }
+            public bool CompanionAt(int i) { return Companions[i]; }
+            public void Fire(string name) { Names.Add(name); Companions.Add(false); }
+            public void FireCompanion(string name) { Names.Add(name); Companions.Add(true); }
+        }
+
+        private sealed class Sink : ITimerSink
+        {
+            public float HoldFactor = 1f;
+            public int Refreshes;
+            public int Starts, Finishes;
+            public readonly List<int> Rows = new List<int>();
+            public readonly List<float> Times = new List<float>();
+            public readonly List<int> Blocked = new List<int>();
+            public readonly List<string> AutoWhy = new List<string>();
+            public readonly List<int> EventsSeen = new List<int>();
+            public void RefreshInventory() { Refreshes++; }
+            public void EventSeen(int index, Vector3 position) { EventsSeen.Add(index); }
+            public void Started() { Starts++; }
+            public void Split(int row, float t) { Rows.Add(row); Times.Add(t); }
+            public void EndBlocked(int next, Trigger outstanding) { Blocked.Add(next); }
+            public void Finished() { Finishes++; }
+            public void AutoSplit(string why) { AutoWhy.Add(why); }
+            public float ClockDt(float dt) { return dt * HoldFactor; }
+        }
+
+        private sealed class Rig
+        {
+            public readonly RunTimer Timer = new RunTimer();
+            public readonly Feed Feed = new Feed();
+            public readonly Sink Sink = new Sink();
+            public readonly FakeItems Items = new FakeItems();
+            public readonly Segment Seg = new Segment();
+            public int Frame;
+
+            public Rig(Trigger start, Trigger end, params Trigger[] checkpoints)
+            {
+                Seg.Id = "t";
+                Seg.Start = start;
+                Seg.End = end;
+                for (int i = 0; i < checkpoints.Length; i++) Seg.Checkpoints.Add(checkpoints[i]);
+            }
+
+            public void Arm() { Timer.Arm(Seg, "route", Origin, Items, Feed.Count, Sink); }
+
+            public void Step(Vector3 pos, float dt = 0.1f, bool loading = false)
+            {
+                Timer.Frame(pos, 0f, dt, loading, Items, Feed, ++Frame, Sink);
+            }
+        }
+
+        [Fact]
+        public void StartingInsideTheStartZoneStartsOnLeavingIt()
+        {
+            Rig r = new Rig(Zone(0f, 5f), Zone(100f, 2f));
+            r.Arm();
+
+            r.Step(Origin);                     // primes: standing in the zone
+            Assert.Equal(RunRecorder.RunState.Armed, r.Timer.State);
+            Assert.Equal(0, r.Sink.Starts);
+
+            r.Step(new Vector3(10f, 0f, 0f));   // leaves it
+            Assert.Equal(RunRecorder.RunState.Running, r.Timer.State);
+            Assert.Equal(1, r.Sink.Starts);
+            Assert.Equal(0.1f, r.Timer.Elapsed, 3);   // started this frame; the frame's dt is the first tick
+        }
+
+        [Fact]
+        public void EventStartRunsOnTheFrameItsEventArrives()
+        {
+            Rig r = new Rig(Event("first-input"), Zone(100f, 2f));
+            r.Feed.Fire("first-input");   // before the arm: never seen
+            r.Arm();
+
+            r.Step(Origin);
+            r.Step(Origin);
+            Assert.Equal(RunRecorder.RunState.Armed, r.Timer.State);
+
+            r.Feed.Fire("first-input");
+            r.Step(Origin);
+            Assert.Equal(RunRecorder.RunState.Running, r.Timer.State);
+            Assert.Equal(1, r.Sink.Starts);
+            Assert.Equal(new List<int> { 1 }, r.Sink.EventsSeen);
+        }
+
+        [Fact]
+        public void CheckpointsSplitInOrderOnly()
+        {
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), Zone(30f, 2f), Zone(60f, 2f));
+            r.Arm();
+            r.Step(Origin);
+            r.Step(Far);                         // out of the start zone: running
+            Assert.Equal(RunRecorder.RunState.Running, r.Timer.State);
+
+            r.Step(new Vector3(60f, 0f, 0f));    // checkpoint 2 first: nothing
+            Assert.Empty(r.Sink.Rows);
+
+            r.Step(new Vector3(30f, 0f, 0f));    // 1
+            r.Step(Far);
+            r.Step(new Vector3(60f, 0f, 0f));    // 2
+            Assert.Equal(new List<int> { 0, 1 }, r.Sink.Rows);
+            Assert.Equal(2, r.Timer.Splits.Count);
+            Assert.Equal(r.Timer.Splits[0], r.Sink.Times[0], 3);
+        }
+
+        [Fact]
+        public void EndWithACheckpointOutstandingIsBlockedThenFinishes()
+        {
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), Zone(50f, 2f));
+            r.Arm();
+            r.Step(Origin);
+            r.Step(Far);
+            r.Step(Far);   // the checkpoint and the end prime on their first look
+
+            r.Step(new Vector3(100f, 0f, 0f));
+            Assert.Equal(new List<int> { 0 }, r.Sink.Blocked);
+            Assert.Equal(RunRecorder.RunState.Running, r.Timer.State);
+            Assert.Equal(0, r.Sink.Finishes);
+
+            r.Step(new Vector3(50f, 0f, 0f));
+            r.Step(Far);
+            r.Step(new Vector3(100f, 0f, 0f));
+            Assert.Equal(1, r.Sink.Finishes);
+
+            Attempt done = r.Timer.Finish();
+            Assert.NotNull(done);
+            Assert.True(done.Completed);
+            Assert.Equal(1, r.Timer.Splits.Count);
+        }
+
+        [Fact]
+        public void TwoEventsInOneFrameAreBothEvaluated()
+        {
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), Event("a"), Event("b"));
+            r.Arm();
+            r.Step(Origin);
+            r.Step(Far);
+
+            r.Feed.Fire("a");
+            r.Feed.Fire("b");
+            r.Step(Far);
+            Assert.Equal(new List<int> { 0, 1 }, r.Sink.Rows);
+        }
+
+        [Fact]
+        public void OneOccurrenceUnderTwoNamesMovesTheRunOnce()
+        {
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), Event("cave-enter"), Event("cave-enter-cave06"));
+            r.Arm();
+            r.Step(Origin);
+            r.Step(Far);
+
+            r.Feed.Fire("cave-enter");
+            r.Feed.FireCompanion("cave-enter-cave06");
+            r.Step(Far);
+            Assert.Equal(new List<int> { 0 }, r.Sink.Rows);
+            // Both were still reported to the sink (a replay records the detail).
+            Assert.Equal(2, r.Sink.EventsSeen.Count);
+        }
+
+        [Fact]
+        public void AutoSplitIsOnePerFrame()
+        {
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), Event("autosplit"), Event("autosplit"), Event("autosplit"));
+            r.Seg.AutoSplit.Add("cave-enter");
+            r.Arm();
+            r.Step(Origin);
+            r.Step(Far);
+
+            r.Feed.Fire("cave-enter");
+            r.Feed.Fire("cave-enter");
+            r.Step(Far);
+            Assert.Equal(1, r.Sink.AutoWhy.Count);
+            Assert.Equal(new List<int> { 0 }, r.Sink.Rows);
+
+            r.Feed.Fire("cave-enter");
+            r.Step(Far);   // the next frame can split again
+            Assert.Equal(new List<int> { 0, 1 }, r.Sink.Rows);
+        }
+
+        [Fact]
+        public void ManualAdvanceStartsSplitsAndFinishes()
+        {
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), Zone(50f, 2f));
+            Assert.Equal(ManualStep.None, r.Timer.Advance(Origin, r.Items));   // idle
+
+            r.Arm();
+            Assert.Equal(ManualStep.Started, r.Timer.Advance(Origin, r.Items));
+            Assert.Equal(RunRecorder.RunState.Running, r.Timer.State);
+
+            Assert.Equal(ManualStep.Split, r.Timer.Advance(Origin, r.Items));
+            Assert.Equal(1, r.Timer.Splits.Count);
+            Assert.True(r.Timer.OnlyEndLeft);
+
+            Assert.Equal(ManualStep.Finish, r.Timer.Advance(Origin, r.Items));
+        }
+
+        [Fact]
+        public void ResumeContinuesFromTheCapturedClockAndSkipsOneDt()
+        {
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), Zone(30f, 2f), Zone(60f, 2f));
+            r.Arm();
+            r.Timer.Resume(0, 12.5f, new float[] { 12.5f }, null, Origin, r.Items);
+
+            Assert.Equal(12.5f, r.Timer.Elapsed, 3);
+            Assert.Equal(1, r.Timer.Splits.Count);
+            Assert.Equal(1, r.Timer.Next);
+            Assert.Equal(0, r.Timer.ResumedFrom);
+
+            r.Step(Far, 0.5f);
+            Assert.Equal(12.5f, r.Timer.Elapsed, 3);   // the first frame adds nothing
+            r.Step(Far, 0.5f);
+            Assert.Equal(13.0f, r.Timer.Elapsed, 3);
+
+            r.Arm();
+            Assert.Equal(-1, r.Timer.ResumedFrom);
+            Assert.Equal(0, r.Timer.Splits.Count);
+        }
+
+        [Fact]
+        public void AHeldClockDoesNotAdvanceAndLoadsAreCounted()
+        {
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f));
+            r.Arm();
+            r.Step(Origin);
+            r.Step(Far, 0f);   // starts, adds nothing
+            Assert.Equal(RunRecorder.RunState.Running, r.Timer.State);
+
+            r.Sink.HoldFactor = 0f;
+            r.Step(Far, 1f);
+            Assert.Equal(0f, r.Timer.Elapsed, 3);
+
+            r.Sink.HoldFactor = 1f;
+            r.Step(Far, 1f);
+            r.Step(Far, 2f, true);   // a load frame
+            Assert.Equal(3f, r.Timer.Elapsed, 3);
+            Assert.Equal(2f, r.Timer.Recorder.LoadClock.LoadTime, 3);
+            Assert.Equal(1f, r.Timer.Lrt, 3);
+        }
+
+        [Fact]
+        public void AbortGoesIdleAndAResetFeedIsClamped()
+        {
+            Rig r = new Rig(Event("go"), Zone(100f, 2f));
+            r.Feed.Fire("x");
+            r.Feed.Fire("y");
+            r.Arm();                // two events seen already
+            r.Feed.Names.Clear();   // the feed was reset
+            r.Feed.Companions.Clear();
+            r.Step(Origin);
+            r.Feed.Fire("go");
+            r.Step(Origin);
+            Assert.Equal(RunRecorder.RunState.Running, r.Timer.State);
+
+            r.Timer.Abort();
+            Assert.Equal(RunRecorder.RunState.Idle, r.Timer.State);
+            Assert.Null(r.Timer.Recorder.Current);
+        }
+
+        [Fact]
+        public void ItemTriggersReadTheBaselineCapturedAtArm()
+        {
+            // Start: one more rope than held at the arm.
+            Trigger start = Item(78, 1);
+            start.Relative = true;
+            Rig r = new Rig(start, Zone(100f, 2f), Item(210, 1));
+            r.Items.Set(78, 3).Set(210, 0);
+            r.Arm();
+            Assert.Equal(1, r.Sink.Refreshes);   // item triggers: the inventory was made fresh
+            Assert.Equal(3, r.Timer.Baseline.AmountOf(78));
+
+            r.Step(Origin);
+            Assert.Equal(RunRecorder.RunState.Armed, r.Timer.State);
+            r.Items.Set(78, 4);
+            r.Step(Origin);
+            Assert.Equal(RunRecorder.RunState.Running, r.Timer.State);
+
+            r.Items.Set(210, 1);
+            r.Step(Origin);
+            Assert.Equal(new List<int> { 0 }, r.Sink.Rows);
+        }
+    }
+}

@@ -1,0 +1,293 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace ForestOverlay.Data
+{
+    // ------------------------------------------------------------------
+    // The timer of record's state machine (T-0467).
+    //
+    // One armed segment, run through: Armed (waiting for the start
+    // trigger to be crossed) -> Running (checkpoints split in order, the
+    // end finishes) -> Idle. It composes the pieces that already had their
+    // own tests - RunRecorder (the clock, the samples), TriggerEvaluator
+    // (the start), SplitSequence (checkpoints, then the end),
+    // OccurrenceGate (one occurrence under several event names moves the
+    // run once), AutoSplitWatch (an imported LiveSplit's autosplits) - and
+    // is the order they are driven in each frame: the wiring that lived in
+    // PracticeRunModule with no test.
+    //
+    // Pure: it knows nothing of the game. What the frame needs from the
+    // game comes in as parameters (position, speed, dt, loading, the
+    // inventory, the event feed); what the module does about a start, a
+    // split or a finish goes out through ITimerSink, called synchronously
+    // in the order the old module did it (a split's elapsed time is read
+    // before the recorder ticks, a replay event is recorded before the
+    // occurrence gate).
+    // ------------------------------------------------------------------
+
+    /// The game's events as the timer reads them (Game/GameEvents).
+    public interface ITimerEvents
+    {
+        int Count { get; }
+        string NameAt(int index);
+        /// The event is another name for the occurrence before it.
+        bool CompanionAt(int index);
+    }
+
+    /// What the owner does about what the timer found.
+    public interface ITimerSink
+    {
+        /// Item triggers are in use: make the inventory fresh before the
+        /// baseline is captured.
+        void RefreshInventory();
+        /// A new event, before the occurrence gate (the companion carries
+        /// the detail).
+        void EventSeen(int index, Vector3 position);
+        /// The start trigger was crossed; the clock runs.
+        void Started();
+        /// A checkpoint fired: `row` (0-based) at `t`.
+        void Split(int row, float t);
+        /// The end fired with a checkpoint outstanding; `next` is its index.
+        void EndBlocked(int next, Trigger outstanding);
+        /// The end fired with every checkpoint done; call Finish().
+        void Finished();
+        /// An autosplit matched (once per frame at most), before its split.
+        void AutoSplit(string why);
+        /// The frame's dt as the clock may take it (a restart hold stands
+        /// the clock).
+        float ClockDt(float dt);
+    }
+
+    public enum ManualStep { None, Started, Split, Finish }
+
+    public sealed class RunTimer
+    {
+        public readonly RunRecorder Recorder = new RunRecorder();
+        public readonly SplitSequence Sequence = new SplitSequence();
+        public readonly AutoSplitWatch Auto = new AutoSplitWatch();
+        public readonly ItemSnapshot Baseline = new ItemSnapshot();
+        public readonly List<int> ReferencedItemIds = new List<int>();
+        /// Elapsed at each checkpoint that fired (or was skipped by hand).
+        public readonly List<float> Splits = new List<float>();
+
+        private readonly OccurrenceGate _occurrence = new OccurrenceGate();
+        private TriggerState _startState;
+        private int _eventsSeen;
+        private int _autoFrame = -1;
+        private bool _skipDt;
+        private int _resumedFrom = -1;
+
+        /// The segment armed (set by Arm).
+        public Segment Segment { get; private set; }
+
+        /// The checkpoint a resumed run began after, -1 for a full run.
+        public int ResumedFrom { get { return _resumedFrom; } }
+
+        public RunRecorder.RunState State { get { return Recorder.State; } }
+        public float Elapsed { get { return Recorder.Elapsed; } }
+        public float Lrt { get { return Recorder.Lrt; } }
+        public int Next { get { return Sequence.Next; } }
+        public bool OnlyEndLeft { get { return Sequence.OnlyEndLeft; } }
+        public Trigger Outstanding { get { return Sequence.Current; } }
+
+        // --- arming -----------------------------------------------------------
+
+        /// A fresh attempt on `s`. The start trigger is primed on its first
+        /// evaluation (standing in the start zone after a teleport does not
+        /// start the run); events that fired before now are not ours.
+        public void Arm(Segment s, string route, Vector3 anchor, IItemCounts live, int eventCount, ITimerSink sink)
+        {
+            Segment = s;
+            TriggerEvaluator.Reset(ref _startState);
+            _resumedFrom = -1;   // a full run unless Resume says otherwise
+            _skipDt = false;
+            Splits.Clear();
+            _eventsSeen = eventCount;
+
+            CollectReferencedItemIds(s);
+            if (ReferencedItemIds.Count > 0 && sink != null) sink.RefreshInventory();
+            Baseline.Capture(live, ReferencedItemIds);
+
+            Recorder.Route = route;
+            Recorder.Arm(anchor, s.Id);
+        }
+
+        /// The feed was reset or nothing is armed: events up to now are not
+        /// ours to act on later.
+        public void SyncEvents(int count)
+        {
+            _eventsSeen = count;
+        }
+
+        private void CollectReferencedItemIds(Segment s)
+        {
+            ReferencedItemIds.Clear();
+
+            AddItemId(s.Start);
+            AddItemId(s.End);
+            for (int i = 0; i < s.Checkpoints.Count; i++) AddItemId(s.Checkpoints[i]);
+
+            // Autosplit items are read every frame like item triggers.
+            Auto.Configure(s.AutoSplit);
+            for (int i = 0; i < Auto.ItemIds.Count; i++)
+                if (!ReferencedItemIds.Contains(Auto.ItemIds[i])) ReferencedItemIds.Add(Auto.ItemIds[i]);
+        }
+
+        private void AddItemId(Trigger t)
+        {
+            if (t.Kind != TriggerKind.Item) return;
+            if (ReferencedItemIds.Contains(t.ItemId)) return;
+            ReferencedItemIds.Add(t.ItemId);
+        }
+
+        // --- the frame ----------------------------------------------------------
+
+        /// One frame of an armed or running segment: the triggers, then the
+        /// clock. Once with no event, or once per event that fired since the
+        /// last frame - so two cutscenes starting in one frame both count.
+        /// Events are instants: satisfied only in the pass that carries
+        /// them, which gives the rising edge by itself.
+        public void Frame(Vector3 pos, float speed, float dt, bool loading, IItemCounts live,
+                          ITimerEvents events, int frameCount, ITimerSink sink)
+        {
+            int count = events.Count;
+            if (_eventsSeen > count) _eventsSeen = count;
+
+            if (_eventsSeen == count) Evaluate(pos, null, live, sink);
+            while (_eventsSeen < count)
+            {
+                // One occurrence under several names (cave-enter-cave06 +
+                // cave-enter, crafted-bomb-timed + crafted) moves the run
+                // on once (OccurrenceGate).
+                int at = _eventsSeen++;
+                string fired = events.NameAt(at);
+                sink.EventSeen(at, pos);   // before the gate: the companion carries the detail
+                if (!_occurrence.Evaluate(events.CompanionAt(at))) continue;
+                RunRecorder.RunState stateBefore = Recorder.State;
+                int splitsBefore = Splits.Count;
+                Evaluate(pos, fired, live, sink);
+                if (Auto.Any && Recorder.State == RunRecorder.RunState.Running && Auto.OnEvent(fired))
+                    AutoSplit(pos, fired, live, frameCount, sink);
+                if (Recorder.State != stateBefore || Splits.Count != splitsBefore) _occurrence.Moved();
+            }
+            if (Auto.ItemIds.Count > 0 && Recorder.State == RunRecorder.RunState.Running && Auto.OnItems(live))
+                AutoSplit(pos, "an item", live, frameCount, sink);
+
+            // The first frame after a checkpoint resume holds the restore.
+            float d = _skipDt ? 0f : dt;
+            _skipDt = false;
+            d = sink.ClockDt(d);
+            // Load-removed time: the game's load state this frame.
+            Recorder.LoadingNow = loading;
+            Recorder.Tick(pos, speed, d, null);
+        }
+
+        private void Evaluate(Vector3 pos, string firedEvent, IItemCounts live, ITimerSink sink)
+        {
+            if (Recorder.State == RunRecorder.RunState.Armed)
+            {
+                // Crossing, not entering: the spawn usually sits inside
+                // the start zone, so the run begins when you leave it.
+                if (TriggerEvaluator.Crossed(Segment.Start, ref _startState, pos, live, firedEvent, Baseline))
+                {
+                    StartNow(pos, live);
+                    sink.Started();
+                }
+            }
+            else if (Recorder.State == RunRecorder.RunState.Running)
+            {
+                switch (Sequence.Evaluate(pos, live, firedEvent, Baseline))
+                {
+                    case SplitEvent.Split:
+                        Splits.Add(Recorder.Elapsed);
+                        sink.Split(Splits.Count - 1, Recorder.Elapsed);
+                        break;
+
+                    case SplitEvent.EndBlocked:
+                        sink.EndBlocked(Sequence.Next, Sequence.Current);
+                        break;
+
+                    case SplitEvent.Finished:
+                        sink.Finished();
+                        break;
+                }
+            }
+        }
+
+        /// The ASL splits once per update, whatever else also matched.
+        private void AutoSplit(Vector3 pos, string why, IItemCounts live, int frameCount, ITimerSink sink)
+        {
+            if (frameCount == _autoFrame) return;
+            _autoFrame = frameCount;
+            sink.AutoSplit(why);
+            Evaluate(pos, Segment.AutoSplitEvent, live, sink);
+        }
+
+        // --- starting, advancing, ending ------------------------------------------
+
+        /// The clock starts now (the start fired, or F12 while armed). What
+        /// is held now is the autosplitter's baseline.
+        public void StartNow(Vector3 pos, IItemCounts live)
+        {
+            Auto.Begin(live);
+            Recorder.ForceStart(pos);
+            Sequence.Begin(Segment.Checkpoints, Segment.End);
+        }
+
+        /// F12: start when armed; split (and skip the checkpoint) while
+        /// checkpoints are left; finish when only the end is. None when
+        /// nothing is armed. A Finish is the caller's to carry out.
+        public ManualStep Advance(Vector3 pos, IItemCounts live)
+        {
+            if (Recorder.State == RunRecorder.RunState.Armed)
+            {
+                if (Segment == null) return ManualStep.None;
+                StartNow(pos, live);
+                return ManualStep.Started;
+            }
+            if (Recorder.State != RunRecorder.RunState.Running) return ManualStep.None;
+
+            if (Segment != null && !Sequence.OnlyEndLeft)
+            {
+                Splits.Add(Recorder.Elapsed);
+                Sequence.SkipCheckpoint();
+                return ManualStep.Split;
+            }
+            return ManualStep.Finish;
+        }
+
+        /// The attempt, finished; null when none was running.
+        public Attempt Finish()
+        {
+            return Recorder.Finish();
+        }
+
+        public void Abort()
+        {
+            Recorder.Abort();
+        }
+
+        /// A run from a checkpoint state (Data/CheckpointStates): the clock
+        /// at `resumeAt`, the splits and item baseline of the run that
+        /// captured it, the first `index + 1` checkpoints done. Call after
+        /// Arm. The first frame after adds no time (the restore holds it).
+        public void Resume(int index, float resumeAt, float[] splits, IList<KeyValuePair<int, int>> baseline,
+                           Vector3 pos, IItemCounts live)
+        {
+            Baseline.Load(baseline);
+            Splits.Clear();
+            if (splits != null) Splits.AddRange(splits);
+            Auto.Begin(live);
+            Recorder.Resume(pos, resumeAt);
+            Sequence.Resume(Segment.Checkpoints, Segment.End, index + 1);
+            _resumedFrom = index;
+            _skipDt = true;
+        }
+
+        /// A resumed run ended: the next arming is a full one anyway.
+        public void ClearResumed()
+        {
+            _resumedFrom = -1;
+        }
+    }
+}

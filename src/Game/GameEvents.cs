@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using BepInEx.Logging;
+using ForestOverlay.Data;
 using HarmonyLib;
 using UnityEngine;
 
@@ -50,7 +51,7 @@ namespace ForestOverlay.Game
     // Adding an event is one line in Hooks. Event names are stable ids
     // used in segment files - renaming one breaks every segment using it.
     // ------------------------------------------------------------------
-    public sealed class GameEvents
+    public sealed class GameEvents : ITimerEvents
     {
         public struct Hook
         {
