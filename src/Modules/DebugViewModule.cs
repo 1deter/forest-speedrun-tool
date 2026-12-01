@@ -495,18 +495,13 @@ namespace ForestOverlay.Modules
             }
         }
 
-        // One group of performance switches: the behaviour-preserving ones,
-        // or the experimental ones with what each changes under it.
-        private float DrawPerf(float y, float w, bool experimental)
+        // The performance switches, each with what it changes under it.
+        private float DrawPerf(float y, float w)
         {
             if (_perf == null) return y;
             for (int i = 0; i < _perf.Count; i++)
             {
-                if (_perf.IsExperimental(i) != experimental) continue;
-                bool guiWas = GUI.enabled;
-                if (experimental && _perf.ExperimentalSuspended) GUI.enabled = false;
                 bool on = UiKit.Toggle(new Rect(12, y, w - 24, 22), _perf.IsOn(i), _perf.Label(i));
-                GUI.enabled = guiWas;
                 if (on != _perf.IsOn(i)) _perf.Toggle(i);
                 y += Row;
                 if (_perf.Note(i).Length > 0) UiText.Note(30, y, w - 42, _perf.Note(i));
@@ -615,7 +610,7 @@ namespace ForestOverlay.Modules
         public float DrawPerformance(float y, float w)
         {
             y += UiText.Note(12, y, w - 24, PerformanceNote) + 4f;
-            return DrawPerf(y, w, false);
+            return DrawPerf(y, w);
         }
 
         // --- drawn by the Developer tab ------------------------------------------
@@ -649,8 +644,7 @@ namespace ForestOverlay.Modules
             return y;
         }
 
-        // Experimental: the trajectory preview and the gameplay-altering
-        // performance switches - off by default, never needed for a run.
+        // Experimental: the trajectory preview - off by default, never needed for a run.
         public float DrawExperimental(float y, float w)
         {
             y += UiText.Draw(12, y, w - 24, TrajectoryHeading);
@@ -669,16 +663,12 @@ namespace ForestOverlay.Modules
             }
             UiText.Note(30, y, w - 42, TrajectoryHelp);
             y += 10f;
-
-            { float hh = UiText.Draw(12, y, w - 24, "Gameplay-altering performance switches"); UiText.Note(12, y + hh, w - 24, ExperimentalNote); y += hh; }
-            return DrawPerf(y, w, true) + 4f;
+            return y + 4f;
         }
 
         private static readonly GUIContent PerformanceNote = new GUIContent(
             "Less work for the game each frame, and less garbage to collect (fewer hitches); " +
             "each one keeps what the game does. Untick one to get the game's own code back.");
-        private static readonly GUIContent ExperimentalNote = new GUIContent(
-            "Off by default. These change what the game does, not only how fast it runs; each one says what under it.");
         private static readonly GUIContent FrameTestNote = new GUIContent(
             "Tells whether your processor's main game thread or its drawing thread limits your frame " +
             "rate: the log's Frame lines with and without it. Never kept on between launches.");

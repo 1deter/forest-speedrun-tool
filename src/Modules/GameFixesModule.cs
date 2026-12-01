@@ -33,7 +33,6 @@ namespace ForestOverlay.Modules
         private PathPoolCleanup _pathPool;
         private ConfigEntry<bool> _pathPoolFix;
         private PerfPatches _perf;
-        private string[] _perfNames;   // the HUD's ON NOW names, built once
 
         /// The performance switches (the Developer tab draws them; the bridge toggles them).
         public PerfPatches Perf { get { return _perf; } }
@@ -81,17 +80,6 @@ namespace ForestOverlay.Modules
 
         public override void Tick()
         {
-            // The experimental performance switches change the game: say
-            // which are on (the HUD's ON NOW line).
-            _perf.SuspendExperimental(Ctx.Run.Locks("perf"));
-            if (_perfNames == null)
-            {
-                _perfNames = new string[_perf.Count];
-                for (int i = 0; i < _perfNames.Length; i++) _perfNames[i] = _perf.FlagName(i);
-            }
-            for (int i = 0; i < _perf.Count && i < _perfNames.Length; i++)
-                if (_perf.IsExperimental(i)) Ctx.Practice.SetOn(_perfNames[i], _perf.IsOn(i) && !_perf.ExperimentalSuspended);
-
             _perf.Tick(Ctx.Player, Ctx.Events);
         }
 
