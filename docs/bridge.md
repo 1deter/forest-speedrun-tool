@@ -225,6 +225,25 @@ with consent, and the runner can stop it at any time.
   overlay's object stays shut and a live session can still talk to the runner
   (a plugin older than this answers *unknown command 'notice'*: the notice
   tool needs the release that carries T-0496).
+- **Steps and replies (T-0499; author's design 2026-11-30).** `steps
+  <step> | <step> ...` (a step may end `~ Done,Can't,Help`: its answer
+  buttons) pins a numbered list under the banner, the current step
+  highlighted, with a short free-text box and **Send**; `step <n>` moves
+  the current step, `stepsoff` takes the panel away (a session's end does
+  too). Only a button named Done advances. The runner's answers come back
+  as output lines `reply step <n> "<step>": <button>` / `reply step <n>:
+  <text>` (the same relay, so the site is unchanged; send the commands
+  with the MCP `run` tool). A `~` is the button list only as the item's
+  last ` ~ a,b` (1-4 labels, two short words each); elsewhere it is text.
+  The MCP keeps the replies that arrive between calls (`RemoteBridge`
+  holds the `reply` lines of the output it skips) and shows them first in
+  the next tool's text; the `replies` tool reads them alone. **Runner
+  side:** while the panel shows, the cursor is free, the player is held
+  and the game's keys are blocked (even with LockPlayerWhilePanelOpen off;
+  author, 2026-12-01), so Done / Can't / Help and the reply box are
+  clicked; it ends with the panel. Two optional unbound keys
+  (`[Hotkeys]`): `live.done` answers the current step Done; `live.reply`
+  focuses the reply box (Enter sends, Esc cancels). `Data/LiveSteps` (tested).
 - **Practice setup without the runner's clicks (T-0500).** Bridge commands
   of their own like `notice` (the guard stays shut; each changing one logs
   one `Bridge setup:` / `Upload:` line, marks practice and is refused in run

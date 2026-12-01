@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-258 prefixes from 929 log calls.
+258 prefixes from 932 log calls.
 
 ## `ActionReaders`
 
@@ -966,7 +966,10 @@ Written by LiveLinkModule.cs; info.
 - info `Live: <what> was too large for the site (413), dropped it.`
 - info `Live: could not open a session - <reason>.`
 - info `Live: could not open a session - <why>.`
+- info `Live: deter sent a steps panel, <Steps.Count> step(s).`
 - info `Live: opening a session at <BaseUrl>.`
+- info `Live: runner answered step <n> with <button>.`
+- info `Live: runner sent a typed reply (<line.Length> chars).`
 - info `Live: screenshot <..> not sent (<..>).`
 - info `Live: screenshot <..> not sent (<ex.Message>).`
 - info `Live: sending screenshot <name> (<..> KB).`
