@@ -21,6 +21,8 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed class SettingsModule : OverlayModule
     {
+        public override ModuleKind Kind { get { return ModuleKind.Core; } }
+
         private const float RowHeight = 26f;
 
         public override string Id { get { return "settings"; } }

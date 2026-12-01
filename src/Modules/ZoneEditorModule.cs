@@ -30,6 +30,8 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed class ZoneEditorModule : OverlayModule
     {
+        public override ModuleKind Kind { get { return ModuleKind.Practice; } }
+
         public override string Id { get { return "zoneeditor"; } }
         public override string DisplayName { get { return "Zone editor"; } }
         public override bool IsPracticeOnly { get { return true; } }

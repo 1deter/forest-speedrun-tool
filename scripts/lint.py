@@ -799,6 +799,42 @@ def cfgwrite_hits(path, text):
     return out
 
 
+KIND_DECL = re.compile(r"override\s+ModuleKind\s+Kind\s*\{\s*get\s*\{\s*return\s+ModuleKind\.(\w+)\s*;")
+FIND_MODULE = re.compile(r"\bFind<\s*(\w+)\s*>\s*\(")
+
+
+def module_kinds(texts):
+    """{class name: kind} from every file that declares `override ModuleKind Kind`."""
+    kinds = {}
+    for _, text in texts:
+        m = KIND_DECL.search(text)
+        c = re.search(r"\bclass\s+(\w+)\s*:\s*OverlayModule\b", text)
+        if m and c:
+            kinds[c.group(1)] = m.group(1)
+    return kinds
+
+
+def kind_hits(texts):
+    """Every Find<T>() from a Core module to a Practice or Dev one (T-0465, REVIEW.md step 8). A Core module
+    in the run file cannot reach a module that is not in it; the hits that exist are the work list for the
+    refactor tasks after T-0465 and sit in the baseline."""
+    kinds = module_kinds(texts)
+    out = []
+    for path, text in texts:
+        cls = None
+        for mm in re.finditer(r"\bclass\s+(\w+Module)\b", text):
+            cls = mm.group(1)
+            break
+        if cls is None or kinds.get(cls) != "Core":
+            continue
+        lines = text.splitlines()
+        for n, code in code_lines(text):
+            for f in FIND_MODULE.finditer(code):
+                if kinds.get(f.group(1), "Core") != "Core":
+                    out.append(("kind", path, n, lines[n - 1].strip()))
+    return out
+
+
 def source_hits(path, text):
     """The baselined source-text rules for one src/ file."""
     return findall_hits(path, text) + moveto_hits(path, text) + cfgwrite_hits(path, text)
@@ -817,6 +853,7 @@ def ui_hits(root=ROOT):
             hits.extend(label_hits(rel, text))
             hits.extend(alloc_hits(rel, text))
             hits.extend(source_hits(rel, text))
+    hits.extend(kind_hits(src_texts(root)))
     return hits
 
 
@@ -838,6 +875,11 @@ UI_TEXT = {
                "surface lit like a cave (gotcha 34)",
                "call string area = _areas.ForTeleport(dest) before MoveTo, as Go and the bridge's tp do; a restore or "
                "pin that stays in one area: python scripts/lint.py --update-baseline"),
+    "kind": ("a Core module looks up a Practice or Dev module with Find<T>()",
+             "the run file holds no practice tool (decisions.md *Refactor and race build*): a Core module that reaches one "
+             "cannot be built without it",
+             "move the shared part into Core, or let the Practice module register itself with the Core one; the hits "
+             "that exist are the refactor's work list: python scripts/lint.py --update-baseline"),
     "cfgwrite": ("a ConfigEntry .Value write right after a slider / text field",
                  "setting .Value saves the whole config file (86 ms): on every drag step or keystroke that is a hitch (gotcha 60)",
                  "keep the value in the module while it changes and write once it settles (a 0.5 s timer after the last change, "

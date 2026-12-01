@@ -35,6 +35,8 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed class CollectiblesModule : OverlayModule
     {
+        public override ModuleKind Kind { get { return ModuleKind.Core; } }
+
         private const float RefreshInterval = 1f;
         // How often the list's files are looked at while the tab shows
         // (T-0254: an edited list reads itself, no Reload list button).

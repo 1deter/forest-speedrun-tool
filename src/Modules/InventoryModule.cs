@@ -25,6 +25,8 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed class InventoryModule : OverlayModule
     {
+        public override ModuleKind Kind { get { return ModuleKind.Core; } }
+
         private const float RefreshInterval = 0.25f;
         private const float RowHeight = 19f;
 

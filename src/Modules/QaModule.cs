@@ -34,6 +34,8 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed class QaModule : OverlayModule
     {
+        public override ModuleKind Kind { get { return ModuleKind.Dev; } }
+
         public override string Id { get { return "qa"; } }
         public override string DisplayName { get { return "QA"; } }
         public override bool HasTab { get { return true; } }

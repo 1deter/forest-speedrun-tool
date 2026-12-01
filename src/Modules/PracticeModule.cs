@@ -39,6 +39,8 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed class PracticeModule : OverlayModule
     {
+        public override ModuleKind Kind { get { return ModuleKind.Practice; } }
+
         private const float RowHeight = 22f;
         private const float DefaultRadius = 3f;
         private const float ListWidth = 250f;

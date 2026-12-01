@@ -16,6 +16,8 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed class RunInfoModule : OverlayModule
     {
+        public override ModuleKind Kind { get { return ModuleKind.Core; } }
+
         public override string Id { get { return "runinfo"; } }
         public override string DisplayName { get { return "Run info"; } }
 

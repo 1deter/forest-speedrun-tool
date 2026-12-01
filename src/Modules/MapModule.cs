@@ -41,6 +41,8 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed class MapModule : OverlayModule
     {
+        public override ModuleKind Kind { get { return ModuleKind.Practice; } }
+
         public override string Id { get { return "map"; } }
         public override string DisplayName { get { return "Map"; } }
         public override bool HasTab { get { return true; } }

@@ -15,6 +15,8 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed class DeveloperModule : OverlayModule
     {
+        public override ModuleKind Kind { get { return ModuleKind.Dev; } }
+
         public override string Id { get { return "developer"; } }
         public override string DisplayName { get { return "Developer"; } }
         public override bool HasTab { get { return true; } }

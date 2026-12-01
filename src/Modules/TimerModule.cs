@@ -16,6 +16,8 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed class TimerModule : OverlayModule
     {
+        public override ModuleKind Kind { get { return ModuleKind.Core; } }
+
         private const int MaxSplits = 8;
 
         public override string Id { get { return "timer"; } }

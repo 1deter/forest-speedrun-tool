@@ -27,6 +27,8 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed class PaintModule : OverlayModule
     {
+        public override ModuleKind Kind { get { return ModuleKind.Practice; } }
+
         public override string Id { get { return "paint"; } }
         public override string DisplayName { get { return "Paint"; } }
 
