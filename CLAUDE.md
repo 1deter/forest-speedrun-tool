@@ -160,13 +160,13 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 ## Where we are (replaced at each handoff)
 
 - **2026-12-01 (v0.24.423, main):** **T-0499** live steps panel released
-  (.423, checker accept): `steps a | b ~ Done,Can't,Help` pins numbered
+  and confirmed in game (.423, checker accept, forest-tester): `steps a | b ~ Done,Can't,Help` pins numbered
   steps under the live banner; holding `live.click` (Left Alt) frees the
   mouse and holds the player; answers come back via the MCP `replies`
   tool (restart the forest MCP to get it). All 7 checks passed in game
   with real Alt / clicks / typing (no Alt-menu steal, no swing, no key
-  leak); smoke PASS. Still `released`: confirm needs forest-tester / the
-  author. One Slot 1 load hung (not responding, killed; relaunch fine).
+  leak); smoke PASS. T-0480 can be confirmed (.423's tag got
+  its DLL). One Slot 1 load hung (not responding, killed; relaunch fine).
 
 - **2026-12-01 (v0.24.422, main):** **T-0529** one-command install live:
   `irm https://forest.deter.cloud/install.ps1 | iex` (site `wwwroot/install.ps1`,
