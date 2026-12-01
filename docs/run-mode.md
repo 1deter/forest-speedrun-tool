@@ -238,7 +238,8 @@ the link preview, `Pages.AttemptSummary`): the verdict in plain words
 (category, runner, spot, game mode, timer, real length, end, online,
 plugin), a **check a code** box (where a code from the video shows in
 the log, real time and timer), *What the site saw during the run* (the
-receipt's lines) and *What ran in the game* (the report's findings),
+receipt's lines), *Checked against the game* (the site's own checks of
+the log, T-0476) and *What ran in the game* (the report's findings),
 the report as written behind a fold, and the log's download. An attempt
 played with ModAPI loaded is marked **ModAPI Detected** beside the title
 (T-0295, `Attempts.ModApiSession`: run mode's flag of that name - every
@@ -253,9 +254,16 @@ over `RunIntegrity.GatherMods`) is flagged the same way: the HUD line
 last), `flags|Mods Detected: ...` in the `.run`, a **Mods Detected** tag on
 the board and the attempt page (`Attempts.ModsSession`).
 
-**The verdict = the worse of two halves**, worked out when the page is
-read (so the allow-list applies to old attempts too):
+**The verdict = the worst of three parts**, worked out when the page is
+read (so the allow-list and new checks apply to old attempts too):
 - the receipt, `Attempts.Judge` (stored when the log arrives);
+- what the game cannot do, `Attempts.Implausibles` (T-0476, tested; from
+  the stored log): a jump between two steps past the game's top speed
+  (56 m/s and 10 m a step) outside loads, the moves the game saw and its
+  own teleports (a death, Reload save on death, the red elevator), splits
+  out of route order, a final timer longer than the log's real time since
+  any timer reading = amber, with the time. No category or client turns
+  them off (docs/website.md *Official runs* has the numbers);
 - the report, `Attempts.JudgeReport` (tested; reads the report with
   `RunReport.Parse`, linked into the site): an unknown or unreadable game
   hash, another mod / patcher / outside code, a foreign Harmony patch, a
