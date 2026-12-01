@@ -49,6 +49,16 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void Parse_IgnoresRemovedPerfFeature()
+        {
+            List<RunCategory> list = RunCategory.Parse("[category]\nid = ok\nfeature perf = allowed\nfeature logs = forced\n");
+            Assert.Single(list);
+            Assert.True(list[0].IsForced("logs"));
+            Assert.Null(RunCategory.FindFeature("perf"));
+            Assert.DoesNotContain("perf", list[0].Format());
+        }
+
+        [Fact]
         public void Find_ByIdThenName()
         {
             List<RunCategory> list = RunCategory.Parse("[category]\nid = any-normal\nname = Any% - Normal\n");
