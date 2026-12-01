@@ -777,7 +777,34 @@ section**, apart from the runners' spots.
   is itself vouched for by `Judge` (the log cannot arrive before the
   attempt could have ended, checkpoints on time). Not checked yet: a
   timer far *below* the span with no `load` lines to explain it (REVIEW.md
-  item 1; T-0476's plausibility checks).
+  item 1; the timer stands until the first input).
+- **What the game cannot do** (T-0476, `Attempts.Implausibles`, pure,
+  `AttemptTests.Implausible_*`): the site's own checks of the log, a third
+  part of the verdict beside the receipt and the report. Each finding is
+  **amber** with the real time it happened, in `why` (the upload's answer
+  too) and in the view's `checks` (`[{realMs, text}]`; the attempt page's
+  *Checked against the game*, an ok line when empty). `Overall` counts them
+  even for a category without the anti-splice codes, so no client or
+  category turns them off; computed from the stored log at every
+  judgement, so older attempts get them too.
+  - **Jumps**: two steps further apart than `TopSpeed` (56 m/s: a fall
+    holds at 55.43, `maximumVelocity` 55, zipline 50, glider 40) x the real
+    time between, plus `StepSlackM` (10 m: a crawl mouth's 9 m snap, the
+    zipline's exit push), in 3D. Not counted: a step with no player or a
+    `load` within `LoadPadMs` (2 s); a `move` line from 2 s before the
+    steps to `MoveBeforeMs` (10 s) after (moves are written once over);
+    the first jump within `TeleportWithinMs` (60 s) after a `death`,
+    `reload` or `red-elevator` event (the capture, the Megan wake-up and
+    the ride teleport without a load; a load spends it).
+  - **Splits out of route order**: `split` rows must run 0, 1, 2... (a
+    checkpoint skipped by hand still splits its row), each timer at or
+    after the one before and none after the final timer.
+  - **The final timer**: from any timer reading (the attempt's start at 0,
+    each step's and split's timer) to the end it may not count more real
+    time than passed, past `TimerOverSpanMs` + the 1 % drift.
+  - At most `ShownPerCheck` (5) lines per check, then one counting the rest.
+    `AttemptChain.Replay` keeps each step's position and the `split` lines
+    (`SplitLines`) for this.
 - **Each runner once** (author, 2026-10-10): the runner's fastest accepted
   run is the row; their latest `OfficialRecent` (5) accepted runs and the
   average of those come with it.
