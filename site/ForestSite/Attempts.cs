@@ -188,7 +188,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         foreach (var (kind, item) in Items(report))
             _store.Update("INSERT INTO attempt_items (attempt_id, kind, text) VALUES ($id, $k, $t) ON CONFLICT DO NOTHING",
                 ("$id", id), ("$k", kind), ("$t", Short(item, 200)));
-        var (overall, all) = Overall(verdict, why, r.Report, Allowed(), CategoryOf(report));
+        var (overall, all) = Overall(verdict, why, r.Report, Allowed(), CategoryOf(report), Texts(Implausibles(r)));
         return new(200, new { verdict = overall, why = all });
     }
 
@@ -217,14 +217,17 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     private RunCategory CategoryOf(RunReport r) =>
         _categories == null || r.Category.Length == 0 ? null : _categories.Version(r.Category, r.CategoryVersion);
 
-    /// The verdict over both halves: the receipt (Judge) and what ran
-    /// (JudgeReport + the category), with the report's problems after the
-    /// receipt's lines. A category without the anti-splice codes (author,
-    /// 2026-10-02: optional per category) does not judge the recording's
-    /// timing - only a log that contradicts the site, or run mode's flags;
-    /// one that does not accept amber turns amber red.
+    /// The verdict over the three parts: the receipt (Judge), what the game
+    /// cannot do (Implausibles: amber, after the receipt's lines) and what
+    /// ran (JudgeReport + the category), the report's problems last. A
+    /// category without the anti-splice codes (author, 2026-10-02: optional
+    /// per category) does not judge the recording's timing - only a log
+    /// that contradicts the site, or run mode's flags - but the log's
+    /// plausibility always counts (T-0476: nothing a client or a category
+    /// switches off); one that does not accept amber turns amber red.
     public static (string verdict, List<string> why) Overall(string receipt, IEnumerable<string> receiptWhy, string reportText,
-                                                            ISet<(string, string)> allowed, RunCategory category)
+                                                            ISet<(string, string)> allowed, RunCategory category,
+                                                            IList<string> implausible = null)
     {
         var (level, findings) = JudgeReport(reportText, allowed, null, category);
         var why = new List<string>();
@@ -235,6 +238,11 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             why.Add(category.Name + " does not use the anti-splice codes: the recording's timing is not checked.");
         }
         else why.AddRange(receiptWhy);
+        if (implausible != null && implausible.Count > 0)
+        {
+            receipt = Worst(receipt, "amber");
+            why.AddRange(implausible);
+        }
         why.AddRange(findings.Where(f => f.Level == "bad" || f.Level == "pending" || f.Level == "warn").Select(f => f.Text));
         string verdict = Worst(receipt, level);
         if (verdict == "amber" && category != null && !category.AmberAccepted)
@@ -265,7 +273,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             online = row.Nonce != null, issued = Iso(row.IssuedMs), received = Iso(row.LogMs), checkpoints = cps.Count,
             ended = row.LogMs != null, endReason = row.EndReason, durationMs = row.EndMs, finalTimerMs = row.FinalTimerMs,
             steps = row.Steps, flags = j?.Flags ?? 0, verdict = j?.Verdict ?? "running", why = j?.Why ?? Lines(row.Why),
-            recording = j?.Recording, findings = j?.Findings, rules = j?.Category, moves = j?.Moves, rundown = j?.Rundown,
+            recording = j?.Recording, findings = j?.Findings, checks = j?.Checks, rules = j?.Category, moves = j?.Moves, rundown = j?.Rundown,
             events = j?.Events, eventGroups = j?.EventGroups, report = j?.Report, loads = j?.Loads, path = j?.Path,
             modApi = j?.ModApi ?? false, mods = j?.Mods ?? "",
             approved = row.ApprovedBy != null,
@@ -445,7 +453,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
                                  string Plugin, string Started, string StartedAt, string Mode, int Flags, object Category, object Moves,
                                  List<string> Rundown, object Events, object EventGroups, string Verdict, string[] Why, object Findings,
                                  object Recording, string Report, object Loads, List<double[]> Path, bool ModApi, string Mods,
-                                 ILookup<string, (int N, long RealMs, long TimerMs)> Codes);
+                                 ILookup<string, (int N, long RealMs, long TimerMs)> Codes, object Checks);
 
     /// The logs' size the cache may hold (characters of log text); past it,
     /// it starts again. Settable for the tests.
@@ -513,7 +521,8 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             pos = e.HasPos ? new[] { e.X, e.Y, e.Z } : null,
         }).ToList();
         var eventGroups = EventGroups(notes).Select(g => new { id = g.Id, label = g.Label, count = g.Count }).ToList();
-        var (verdict, all) = Overall(row.Verdict, why, report, allowed, cat);
+        var implausible = Implausibles(replay);
+        var (verdict, all) = Overall(row.Verdict, why, report, allowed, cat, Texts(implausible));
         var (_, list) = JudgeReport(report, allowed, null, cat);
         var j = new Judged(row.LogMs.Value, allowedVersion, parsed.Category ?? "", parsed.CategoryVersion, cat != null, text.Length,
             replay.Plugin, replay.Started, parsed.StartedAt, parsed.Started, replay.Flags.Count, Categories.View(cat), moves,
@@ -521,7 +530,8 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             list.Select(f => new { level = f.Level, text = f.Text, details = f.Details }).ToList(),
             new { verdict = row.Verdict, why, judged = cat == null || cat.AntiSplice }, ShownReport(report), LoadsView(replay), PathOf(text),
             ModApiSession(replay, parsed), ModsSession(replay, parsed),
-            replay.Steps.ToLookup(st => st.Code ?? "", st => (st.N, st.RealMs, st.TimerMs)));
+            replay.Steps.ToLookup(st => st.Code ?? "", st => (st.N, st.RealMs, st.TimerMs)),
+            implausible.Select(x => new { realMs = x.RealMs, text = x.Text }).ToList());
         lock (_judged)
         {
             _verdicts[id] = (j.LogMs, j.AllowedVersion, j.CategoryId, j.CategoryVersion, j.CategoryFound, j.Verdict);
@@ -982,6 +992,167 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
                          : "Started online; " + matched + " checkpoint(s) received during the run match the log, and they cover it in real time.",
         });
     }
+
+    // --- what the game cannot do (T-0476; pure, tested) ---------------------------
+    //
+    // The server's own checks of the log, beside the receipt's timing (REVIEW.md
+    // *What verification can honestly claim*, leg 2): a fork of the plugin can
+    // drop a client check, not these, and no category turns them off. Each is
+    // amber - the log is consistent with itself but not with the game - with
+    // the real time it happened, so a moderator finds it on the video. The
+    // game's numbers are confirmed ones (docs/game-notes.md, Data/MoveDetector;
+    // rule 7); the windows around loads, moves and teleports are the site's.
+
+    /// The fastest the player moves on their own, m/s: a fall holds at 55.43
+    /// (live, 2026-10-03, Data/MoveDetector), `maximumVelocity` 55, a zipline's
+    /// cap 50, the glider's 40, a run 13.5 (x1.3 with athleticism)
+    /// (docs/game-notes.md *Player physics numbers*, *Rides*).
+    public const double TopSpeed = 56;
+    /// Metres a step may move on top of TopSpeed: a crawl cave mouth snaps the
+    /// player 9 m in a frame (game-notes, live 2026-10-09, T-0242), a
+    /// zipline's exit push, the log's centimetres. A bomb's knockback is
+    /// zeroed by its animation within ~0.13 s (25-40 m, game-notes *Bomb
+    /// boost, refined*): inside a step's own budget.
+    public const double StepSlackM = 10;
+    /// A load (`load` line, written at its end) explains the steps this close to it.
+    public const long LoadPadMs = 2_000;
+    /// A move the game saw explains the steps from MoveAfterMs before its
+    /// line to MoveBeforeMs after: the line is written once the move is over
+    /// (a bomb boost 1 s of game time after the menu closes, a huge speed 1 s
+    /// after it ends; Data/MoveDetector).
+    public const long MoveBeforeMs = 10_000, MoveAfterMs = 2_000;
+    /// The game's own teleports without a load, each logged as an event: the
+    /// first death's capture and the Megan fight's wake-up (`death`,
+    /// PlayerStats.KillPlayer), Reload save on death (`reload`) and the red
+    /// elevator (`red-elevator`, ElevatorSystem.Goto) - game-notes. Each
+    /// explains the first step past the limits within TeleportWithinMs after
+    /// it; a load spends it.
+    public static readonly string[] TeleportEvents = { RunAudit.Death, RunAudit.Reload, "red-elevator" };
+    public const long TeleportWithinMs = 60_000;
+    /// The most lines one check lists; the rest are counted in one more.
+    public const int ShownPerCheck = 5;
+
+    public sealed record Implausible(long RealMs, string Text);
+
+    public static List<string> Texts(IEnumerable<Implausible> list) => list.Select(x => x.Text).ToList();
+
+    /// What the log says the player did that the game cannot do: moves
+    /// faster than the game allows (outside loads, the moves the game saw
+    /// and its own teleports), splits out of route order, a final timer
+    /// longer than the log's real time since the timer read.
+    public static List<Implausible> Implausibles(AttemptChain.Replay r)
+    {
+        var all = new List<Implausible>();
+        if (r == null || r.Error != null) return all;
+        all.AddRange(Capped(Jumps(r), n => n + " more time" + (n == 1 ? "" : "s") + " the player moved faster than the game allows."));
+        all.AddRange(Capped(SplitOrder(r), n => n + " more split" + (n == 1 ? "" : "s") + " out of route order."));
+        var t = TimerOverSpan(r);
+        if (t != null) all.Add(t);
+        return all;
+    }
+
+    private static IEnumerable<Implausible> Capped(List<Implausible> list, Func<int, string> more)
+    {
+        if (list.Count <= ShownPerCheck) return list;
+        var shown = list.Take(ShownPerCheck).ToList();
+        var rest = list[ShownPerCheck];
+        shown.Add(new Implausible(rest.RealMs, "From " + Clock(rest.RealMs) + " on, " + more(list.Count - ShownPerCheck)));
+        return shown;
+    }
+
+    /// Steps further apart than TopSpeed allows in the real time between them.
+    public static List<Implausible> Jumps(AttemptChain.Replay r)
+    {
+        var list = new List<Implausible>();
+        var teleports = r.Events.Where(e => TeleportEvents.Contains(e.Kind)).Select(e => e.RealMs).ToList();
+        for (int i = 1; i < r.Steps.Count; i++)
+        {
+            var a = r.Steps[i - 1];
+            var b = r.Steps[i];
+            // A step with no player or a load between: where the player comes
+            // back is the save's. A teleport event before it is spent there.
+            if (!a.HasPos || !b.HasPos ||
+                r.Loads.Any(l => l.RealMs - l.LengthMs <= b.RealMs + LoadPadMs && l.RealMs >= a.RealMs - LoadPadMs))
+            {
+                teleports.RemoveAll(t => t <= b.RealMs);
+                continue;
+            }
+            double dx = b.X - a.X, dy = b.Y - a.Y, dz = b.Z - a.Z;
+            double dist = Math.Sqrt(dx * dx + dy * dy + dz * dz);
+            long dt = b.RealMs - a.RealMs;
+            if (dist <= TopSpeed * dt / 1000.0 + StepSlackM) continue;
+            if (r.Moves.Any(m => m.RealMs >= a.RealMs - MoveAfterMs && m.RealMs <= b.RealMs + MoveBeforeMs)) continue;
+            if (teleports.Any(t => t <= b.RealMs && b.RealMs - t <= TeleportWithinMs))
+            {
+                teleports.RemoveAll(t => t <= b.RealMs);
+                continue;
+            }
+            list.Add(new Implausible(b.RealMs,
+                "At " + Clock(b.RealMs) + " the player moved " + Metres(dist) + " m in " + (dt / 1000.0).ToString("0.0", CultureInfo.InvariantCulture) +
+                " s (from " + Place(a) + " to " + Place(b) + ") - faster than the game lets a player move (" +
+                TopSpeed.ToString(CultureInfo.InvariantCulture) + " m/s), with no load, death or move the game saw there."));
+        }
+        return list;
+    }
+
+    /// Splits in route order: checkpoint rows one after another from the
+    /// first (a checkpoint skipped by hand is still a split of its row), each
+    /// split's timer at or after the one before, none after the final timer.
+    public static List<Implausible> SplitOrder(AttemptChain.Replay r)
+    {
+        var list = new List<Implausible>();
+        int next = 0;
+        long lastTimer = -1;
+        foreach (var s in r.SplitLines)
+        {
+            if (s.Row != next)
+                list.Add(new Implausible(s.RealMs, "At " + Clock(s.RealMs) + " the timer split checkpoint " + (s.Row + 1) + " when checkpoint " +
+                                                   (next + 1) + " was next - out of route order."));
+            else if (s.TimerMs >= 0 && lastTimer >= 0 && s.TimerMs < lastTimer)
+                list.Add(new Implausible(s.RealMs, "At " + Clock(s.RealMs) + " checkpoint " + (s.Row + 1) + "'s split time (" + Clock(s.TimerMs) +
+                                                   ") is before the split before it (" + Clock(lastTimer) + ")."));
+            else if (s.TimerMs >= 0 && r.Ended && r.FinalTimerMs >= 0 && s.TimerMs > r.FinalTimerMs)
+                list.Add(new Implausible(s.RealMs, "At " + Clock(s.RealMs) + " checkpoint " + (s.Row + 1) + "'s split time (" + Clock(s.TimerMs) +
+                                                   ") is after the final timer (" + Clock(r.FinalTimerMs) + ")."));
+            next = s.Row + 1;
+            if (s.TimerMs >= 0) lastTimer = Math.Max(lastTimer, s.TimerMs);
+        }
+        return list;
+    }
+
+    /// The final timer against the log's real time: from any reading of the
+    /// timer (the attempt's start at 0, each step's and split's timer) to the
+    /// end, the timer cannot count more than the real time between, give or
+    /// take OfficialRefusal's allowance (the timer and the log's clock are
+    /// two clocks read a frame apart). Null when it agrees.
+    public static Implausible TimerOverSpan(AttemptChain.Replay r)
+    {
+        if (!r.Ended || r.FinalTimerMs < 0) return null;
+        long end = r.EndMs, final = r.FinalTimerMs;
+        var readings = new List<(long Real, long Timer)> { (0, 0) };
+        readings.AddRange(r.Steps.Where(s => s.TimerMs >= 0).Select(s => (s.RealMs, s.TimerMs)));
+        readings.AddRange(r.SplitLines.Where(s => s.TimerMs >= 0).Select(s => (s.RealMs, s.TimerMs)));
+        long worst = 0;
+        (long Real, long Timer) at = (0, 0);
+        foreach (var x in readings)
+        {
+            long span = end - x.Real;
+            long over = (final - x.Timer) - span - TimerOverSpanMs - (long)(Math.Max(0, span) * Drift);
+            if (over > worst) { worst = over; at = x; }
+        }
+        if (worst <= 0) return null;
+        long more = final - at.Timer - (end - at.Real);
+        string since = at.Real == 0 && at.Timer == 0 ? "since the attempt started"
+                     : "since the timer read " + Clock(at.Timer) + " at " + Clock(at.Real);
+        return new Implausible(end, "At " + Clock(end) + " (the end) the final timer, " + Clock(final) + ", counted " + Secs(more) +
+                                    " s more than the log's own real time " + since + ".");
+    }
+
+    private static string Metres(double m) => Math.Round(m).ToString("N0", CultureInfo.InvariantCulture);
+
+    private static string Place(AttemptChain.StepInfo s) =>
+        Math.Round(s.X).ToString(CultureInfo.InvariantCulture) + ", " + Math.Round(s.Y).ToString(CultureInfo.InvariantCulture) + ", " +
+        Math.Round(s.Z).ToString(CultureInfo.InvariantCulture);
 
     public static string Clock(long ms)
     {

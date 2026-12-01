@@ -195,6 +195,14 @@ async function attemptPage(id) {
     ? el("p", { class: "sub" }, "Not judged: " + (cat ? cat.name : "this category") + " does not use the anti-splice codes. A log that contradicts the site would still show here.")
     : a.recording ? lineList(a.recording.why.map(t => [a.recording.verdict, t]))
     : el("p", { class: "sub" }, a.online ? a.checkpoints + " checkpoint(s) so far. The verdict comes when the log arrives." : "Nothing yet.");
+  // The site's own checks of the log against the game's limits (T-0476):
+  // amber, with the time; no category or client turns them off.
+  const checks = !a.checks ? null : el("section", null,
+    el("h2", null, "Checked against the game"),
+    el("p", { class: "note" }, "The site checks the log itself: how far the player moved each second against the game's top speed " +
+      "(loads, deaths and the moves the game saw aside), the splits' route order, and the final timer against the log's real time."),
+    lineList(a.checks.length ? a.checks.map(c => ["warn", c.text])
+      : [["ok", "Nothing in the log goes beyond what the game can do."]]));
   const findings = a.findings ? lineList(a.findings.map(f => [f.level, f.text, f.details]))
     : el("p", { class: "sub" }, "The game's report comes with the log, at the attempt's end.");
 
@@ -222,6 +230,7 @@ async function attemptPage(id) {
     el("section", null,
       el("h2", null, "What the site saw during the run"),
       recording),
+    checks,
     el("section", null,
       el("h2", null, "What ran in the game"),
       findings,
