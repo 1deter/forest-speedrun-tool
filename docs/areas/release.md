@@ -42,6 +42,12 @@ tag vX.Y.Z -> CI builds + tests -> GitHub Release with ForestOverlay.dll
      moves .pending into place, keeps the old DLL as .bak
 ```
 
+- **CI's two jobs** (`build.yml`, T-0480): `build` runs read-only (build,
+  tests, lints, `lint.py --tag` on a tag, the DLL as an artifact);
+  `release` (tags only, `contents: write`) takes that artifact, the
+  CHANGELOG section, and publishes. Actions are pinned by commit SHA (the
+  version in a comment; new SHAs from `git ls-remote`, never the API).
+
 - **Version lives in two places** — `ForestOverlay.csproj` and
   `Plugin.PluginVersion`. They must match; the updater compares against the
   latter.
