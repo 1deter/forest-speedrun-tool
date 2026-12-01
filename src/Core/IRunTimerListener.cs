@@ -18,7 +18,8 @@ namespace ForestOverlay.Core
     // plain one: practice mode off, nothing to clear, no results panel.
     //
     // Every call goes through SafeRunTimerListener: a listener that throws
-    // is logged once and skipped, never able to disable the timer of record.
+    // is logged (rate-limited) and answers its default, never able to
+    // disable the timer of record.
     // ------------------------------------------------------------------
 
     /// Why an attempt is being dropped (RunTimerModule.Drop*).
@@ -103,14 +104,17 @@ namespace ForestOverlay.Core
         void RunFinished(Attempt done, bool isPb);
     }
 
-    /// The listener behind a try / catch: one warning per failing member,
-    /// then it is skipped for good (the timer of record outlives any
-    /// practice feature). Null inside = nothing practice is there.
+    /// The listener behind a try / catch: a member that throws is warned
+    /// about (once a minute at most per member) and answers its safe
+    /// default; it is called again next time, so a passing glitch never
+    /// disables the answers the timer needs (the timer of record outlives
+    /// any practice feature). Null inside = nothing practice is there.
     public sealed class SafeRunTimerListener : IRunTimerListener
     {
         private readonly IRunTimerListener _l;
         private readonly ManualLogSource _log;
-        private readonly HashSet<string> _warned = new HashSet<string>();
+        private readonly Dictionary<string, float> _warnedAt = new Dictionary<string, float>();
+        private const float WarnEvery = 60f;
 
         public SafeRunTimerListener(IRunTimerListener inner, ManualLogSource log)
         {
@@ -120,11 +124,14 @@ namespace ForestOverlay.Core
 
         private void Fail(string what, Exception e)
         {
-            if (_warned.Add(what))
-                _log.LogWarning("Run timer: the practice listener failed in " + what + " (skipped from now on): " + e);
+            if (_log == null) return;
+            float now = Time.realtimeSinceStartup, last;
+            if (_warnedAt.TryGetValue(what, out last) && now - last < WarnEvery) return;
+            _warnedAt[what] = now;
+            _log.LogWarning("Run timer: the practice listener failed in " + what + " (its default answer is used; warned once a minute): " + e);
         }
 
-        private bool Off(string what) { return _l == null || _warned.Contains(what); }
+        private bool Off(string what) { return _l == null; }
 
         public bool PracticeOn { get { if (Off("PracticeOn")) return false; try { return _l.PracticeOn; } catch (Exception e) { Fail("PracticeOn", e); return false; } } }
         public bool NotRunnersRun { get { if (Off("NotRunnersRun")) return false; try { return _l.NotRunnersRun; } catch (Exception e) { Fail("NotRunnersRun", e); return false; } } }

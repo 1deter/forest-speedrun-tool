@@ -16,7 +16,18 @@ namespace ForestOverlay.Modules
 
         bool IRunTimerListener.PracticeOn { get { return Enabled; } }
         bool IRunTimerListener.NotRunnersRun { get { return TasRun; } }
-        bool IRunTimerListener.SuspendTriggers { get { return _camOn; } }
+        // The camera is ticked before the timer reads this, so the frame it
+        // ends is the triggers' (the old order: camera, then the frame).
+        bool IRunTimerListener.SuspendTriggers { get { TickCameraOnce(); return _camOn; } }
+
+        private int _camTickFrame = -1;
+
+        private void TickCameraOnce()
+        {
+            if (!_camOn || Time.frameCount == _camTickFrame) return;
+            _camTickFrame = Time.frameCount;
+            TickReplayCamera();
+        }
         bool IRunTimerListener.WatchingComparison { get { return WatchingComparison; } }
         float IRunTimerListener.WatchClock { get { return _clock.T; } }
         bool IRunTimerListener.ResultsShowing { get { return ResultsShowing; } }

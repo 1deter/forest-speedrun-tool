@@ -28,9 +28,11 @@ def run(t):
         g.run('set %s %s "%s"' % (e2e.PLUGIN, checker, LONG))
         for mid, base in tabs:
             # A module's own status line, where it has one.
-            g.run('set %s %s._status "%s"' % (e2e.PLUGIN, base, LONG), errors_ok=True)
+            # The Runs tab's status is the timer's (a property, T-0467).
+            status = g.mod("runtimer") + ".Status" if mid == "practicerun" else base + "._status"
+            g.run('set %s %s "%s"' % (e2e.PLUGIN, status, LONG), errors_ok=True)
             g.run("call %s %s.OpenMyTab" % (e2e.PLUGIN, base), "wait 0.5")
             t.shot("tab-" + mid)
-            g.run('set %s %s._status ""' % (e2e.PLUGIN, base), errors_ok=True)
+            g.run('set %s %s ""' % (e2e.PLUGIN, status), errors_ok=True)
     finally:
         g.run('set %s %s "%s"' % (e2e.PLUGIN, checker, was))

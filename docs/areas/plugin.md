@@ -39,8 +39,8 @@ timer only through `Core/IRunTimer` (`Ctx.Timer`, provided by
 attempts, the splits panel, the HUD's Run / Delta / LRT / Next / Last values,
 F12 and abort; it never names a practice type. `PracticeRunModule` is its
 listener (`Core/IRunTimerListener`, every call behind try / catch in
-`SafeRunTimerListener`: a throwing practice feature is logged once and
-skipped, the clock goes on). The state machine is `Data/RunTimer` (tested).
+`SafeRunTimerListener`: a throwing practice feature is logged (once a minute)
+and answers its default, the clock goes on). The state machine is `Data/RunTimer` (tested).
 
 | Feature | Files |
 |---|---|

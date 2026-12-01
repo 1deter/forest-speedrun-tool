@@ -1771,10 +1771,10 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 
 ## `Run timer`
 
-Meaning: A practice listener of the timer of record threw and is skipped from now on (T-0467); the timer itself keeps running.
+Meaning: A practice listener of the timer of record threw (T-0467): its default answer was used, at most one warning a minute per member; the timer itself keeps running.
 Written by IRunTimerListener.cs; warning.
 
-- warning `Run timer: the practice listener failed in <what> (skipped from now on): <e>`
+- warning `Run timer: the practice listener failed in <what> (its default answer is used; warned once a minute): <e>`
 
 ## `Savestate`
 

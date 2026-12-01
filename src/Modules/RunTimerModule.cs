@@ -49,12 +49,12 @@ namespace ForestOverlay.Modules
 
         // Who armed the run: F9, or a run spot's run start in run mode, which
         // times it whatever F9 says (Data/RunTiming).
-        public ArmSource ArmSource { get; private set; }
+        public ArmSource ArmSource { get { return Run.Source; } }
 
         /// The timer works: F9 on, or a run mode run while run mode is on.
         /// Gates the triggers, the HUD's Run line, splits and results - not
         /// what else F9 does (run lines, auto-restart, the practice revive).
-        public bool Timing { get { return RunTiming.TimingOn(_l.PracticeOn, ArmSource, Ctx.Run.Active); } }
+        public bool Timing { get { return Run.Timing(_l.PracticeOn, Ctx.Run.Active); } }
 
         // Inventory counts, recorded as changes (the website's state panel).
         private ItemCounter _items;
@@ -171,14 +171,14 @@ namespace ForestOverlay.Modules
         /// The running timer in ms, -1 when none (run mode's chain).
         private long TimerMsNow()
         {
-            return Run.Recorder.State == RunRecorder.RunState.Running ? (long)System.Math.Round(Run.Recorder.Elapsed * 1000.0) : -1;
+            return Run.TimerMs();
         }
 
         /// Every ms of load the timer has counted, ever (run mode's `load`
         /// lines take the difference over one load).
         private long TimedLoadMsNow()
         {
-            return (long)System.Math.Round(Run.Recorder.LoadClock.Ever * 1000.0);
+            return Run.TimedLoadMs();
         }
 
         /// A timed segment is armed or running (TAS "Record timed runs").
@@ -238,7 +238,7 @@ namespace ForestOverlay.Modules
 
             if (s == null || !s.IsTimed)
             {
-                ArmSource = _l.PracticeOn ? ArmSource.Practice : ArmSource.None;
+                Run.Placed(false, ArmSource.None, _l.PracticeOn);
                 // A plain spot is a teleport, not a run.
                 Segment = null;
                 Run.Abort();
@@ -250,7 +250,7 @@ namespace ForestOverlay.Modules
             }
 
             Segment = s;
-            ArmSource = source;
+            Run.Placed(true, source, _l.PracticeOn);
             if (source == ArmSource.RunMode && !_l.PracticeOn)
                 Ctx.Log.LogInfo("Run '" + s.Id + "': timed by run mode (practice mode is off).");
             // Another segment's still-running attempt is not this one's failure.
@@ -299,7 +299,7 @@ namespace ForestOverlay.Modules
         // state - with F9 off the timer stops, as F9 off would stop it.
         private void RunModeEnded()
         {
-            if (RunTiming.DropOnRunModeEnd(_l.PracticeOn, ArmSource))
+            if (Run.RunModeEnded(_l.PracticeOn))
             {
                 if (Segment != null)
                     Ctx.Log.LogInfo("Run '" + Segment.Id + "': " +
@@ -313,7 +313,6 @@ namespace ForestOverlay.Modules
                 _l.Dropped(DropKind.RunModeEnded);
                 Status = "run mode ended - practice mode (F9) is off";
             }
-            ArmSource = _l.PracticeOn ? ArmSource.Practice : ArmSource.None;
         }
 
         /// F9 went off under a run the practice file timed.
@@ -322,7 +321,7 @@ namespace ForestOverlay.Modules
             RecordUnfinished("practice mode off");
             Run.Abort();
             HasDelta = false;
-            ArmSource = ArmSource.None;
+            Run.PracticeOff();
             _l.Dropped(DropKind.PracticeOff);
             Status = "practice mode off";
         }
@@ -352,7 +351,7 @@ namespace ForestOverlay.Modules
             Run.Abort();
             HasDelta = false;
             Segment = null;
-            if (ArmSource == ArmSource.RunMode) ArmSource = _l.PracticeOn ? ArmSource.Practice : ArmSource.None;
+            Run.Released(_l.PracticeOn);
             _l.Dropped(DropKind.SpotDeleted);
             _splitsDirty = true;
             _l.AttemptsChanged();
@@ -392,7 +391,7 @@ namespace ForestOverlay.Modules
             HasDelta = false;
             Segment = null;
             // A run mode run's timing went with it; the next run start arms again.
-            if (ArmSource == ArmSource.RunMode) ArmSource = _l.PracticeOn ? ArmSource.Practice : ArmSource.None;
+            Run.Released(_l.PracticeOn);
             _l.Dropped(DropKind.LeftLevel);
             Status = (running ? "run aborted - " + where : "left the level") + " - go to the spot again to run it";
             if (running) Ctx.Notice.Show("Run aborted: " + where + ". Kept as an unfinished attempt.", 6f);

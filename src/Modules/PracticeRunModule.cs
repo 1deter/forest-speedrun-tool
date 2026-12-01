@@ -284,7 +284,7 @@ namespace ForestOverlay.Modules
             // read meanwhile (the player is held; no run arms or starts).
             if (_camOn)
             {
-                TickReplayCamera();
+                TickCameraOnce();
                 if (_camOn) return;
             }
 

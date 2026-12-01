@@ -329,5 +329,93 @@ namespace ForestOverlay.Tests
             r.Step(Origin);
             Assert.Equal(new List<int> { 0 }, r.Sink.Rows);
         }
+
+        // --- who times it (the arm source's transitions) --------------------------
+
+        [Fact]
+        public void APlacedTimedSpotIsTimedByWhoArmedIt()
+        {
+            RunTimer t = new RunTimer();
+            t.Placed(true, ArmSource.RunMode, false);   // a run spot's start, F9 off
+            Assert.Equal(ArmSource.RunMode, t.Source);
+            Assert.False(t.Timing(false, false));       // run mode not on: not timed
+            Assert.True(t.Timing(false, true));         // run mode on: timed whatever F9 says
+            t.Placed(true, ArmSource.Practice, true);
+            Assert.True(t.Timing(true, false));
+        }
+
+        [Fact]
+        public void APlainSpotFallsBackToF9()
+        {
+            RunTimer t = new RunTimer();
+            t.Placed(true, ArmSource.RunMode, true);
+            t.Placed(false, ArmSource.None, true);
+            Assert.Equal(ArmSource.Practice, t.Source);
+            t.Placed(false, ArmSource.None, false);
+            Assert.Equal(ArmSource.None, t.Source);
+        }
+
+        [Fact]
+        public void RunModeEndingDropsOnlyAnUntimedByF9RunAndHandsBackToF9()
+        {
+            RunTimer t = new RunTimer();
+            t.Placed(true, ArmSource.RunMode, false);
+            Assert.True(t.RunModeEnded(false));          // F9 off: the run is dropped
+            Assert.Equal(ArmSource.None, t.Source);
+
+            t.Placed(true, ArmSource.RunMode, true);
+            Assert.False(t.RunModeEnded(true));          // F9 on: it goes on as practice
+            Assert.Equal(ArmSource.Practice, t.Source);
+
+            t.Placed(true, ArmSource.Practice, true);
+            Assert.False(t.RunModeEnded(true));          // a practice run is untouched
+            Assert.Equal(ArmSource.Practice, t.Source);
+        }
+
+        [Fact]
+        public void ReleasingOnlyChangesARunModeSource()
+        {
+            RunTimer t = new RunTimer();
+            t.Placed(true, ArmSource.RunMode, false);
+            t.Released(false);
+            Assert.Equal(ArmSource.None, t.Source);
+            t.Placed(true, ArmSource.RunMode, true);
+            t.Released(true);
+            Assert.Equal(ArmSource.Practice, t.Source);
+
+            t.Placed(true, ArmSource.Practice, true);
+            t.Released(false);                           // a practice run keeps its source
+            Assert.Equal(ArmSource.Practice, t.Source);
+        }
+
+        [Fact]
+        public void F9OffClearsTheSource()
+        {
+            RunTimer t = new RunTimer();
+            t.Placed(true, ArmSource.Practice, true);
+            t.PracticeOff();
+            Assert.Equal(ArmSource.None, t.Source);
+            Assert.False(t.Timing(false, true));
+        }
+
+        // --- what run mode reads ------------------------------------------------------------
+
+        [Fact]
+        public void TimerMsAndTimedLoadMs()
+        {
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f));
+            Assert.Equal(-1L, r.Timer.TimerMs());        // nothing running
+            Assert.Equal(0L, r.Timer.TimedLoadMs());
+            r.Arm();
+            r.Step(Origin);
+            r.Step(Far, 0f);                             // running, 0 s
+            r.Step(Far, 1.5f);
+            Assert.Equal(1500L, r.Timer.TimerMs());
+            r.Step(Far, 0.25f, true);                    // a load frame
+            Assert.Equal(1750L, r.Timer.TimerMs());
+            Assert.Equal(250L, r.Timer.TimedLoadMs());
+            r.Timer.Abort();
+            Assert.Equal(-1L, r.Timer.TimerMs());
+        }
     }
 }

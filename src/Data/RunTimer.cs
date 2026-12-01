@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -94,6 +95,68 @@ namespace ForestOverlay.Data
         public int Next { get { return Sequence.Next; } }
         public bool OnlyEndLeft { get { return Sequence.OnlyEndLeft; } }
         public Trigger Outstanding { get { return Sequence.Current; } }
+
+        // --- who times it (Data/RunTiming's rules, applied) -----------------------
+
+        /// Who armed the run: F9, or a run spot's run start in run mode,
+        /// which times it whatever F9 says.
+        public ArmSource Source { get; private set; }
+
+        /// The timer works: F9 on, or a run mode run while run mode is on.
+        public bool Timing(bool practiceOn, bool runModeActive)
+        {
+            return RunTiming.TimingOn(practiceOn, Source, runModeActive);
+        }
+
+        private ArmSource OwnSource(bool practiceOn)
+        {
+            return practiceOn ? ArmSource.Practice : ArmSource.None;
+        }
+
+        /// The player was placed at a spot: a timed one is armed for `source`
+        /// (decided from F9 and whether it is a run spot's run start); a plain
+        /// one is a teleport, not a run - the source falls back to F9's.
+        public void Placed(bool timed, ArmSource source, bool practiceOn)
+        {
+            Source = timed ? source : OwnSource(practiceOn);
+        }
+
+        /// Run mode ended: true when it timed the run and F9 is off, so the
+        /// run must be dropped. The source goes back to F9's either way.
+        public bool RunModeEnded(bool practiceOn)
+        {
+            bool drop = RunTiming.DropOnRunModeEnd(practiceOn, Source);
+            Source = OwnSource(practiceOn);
+            return drop;
+        }
+
+        /// The run was dropped (left the level, the spot deleted): a run mode
+        /// run's timing went with it; the next run start arms again.
+        public void Released(bool practiceOn)
+        {
+            if (Source == ArmSource.RunMode) Source = OwnSource(practiceOn);
+        }
+
+        /// F9 went off under a run practice timed.
+        public void PracticeOff()
+        {
+            Source = ArmSource.None;
+        }
+
+        // --- what run mode reads (IRunTimer) ------------------------------------------
+
+        /// The running timer in ms, -1 when none.
+        public long TimerMs()
+        {
+            return Recorder.State == RunRecorder.RunState.Running ? (long)Math.Round(Recorder.Elapsed * 1000.0) : -1;
+        }
+
+        /// Every ms of load the timer has counted, ever (run mode's `load`
+        /// lines take the difference over one load).
+        public long TimedLoadMs()
+        {
+            return (long)Math.Round(Recorder.LoadClock.Ever * 1000.0);
+        }
 
         // --- arming -----------------------------------------------------------
 
