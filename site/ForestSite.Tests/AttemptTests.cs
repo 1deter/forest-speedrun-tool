@@ -257,11 +257,11 @@ public sealed class AttemptTests : IDisposable
         Assert.NotEqual(r.Step(2).Head, edited.Step(2).Head);
     }
 
-    // --- T-0476: what the game cannot do ----------------------------------------------
+    // --- T-0476: the log against itself ------------------------------------------------
 
     /// An online attempt walking 5 m a second along x, a step a second from
-    /// x = 0; `at` puts the player somewhere else at a step (by its second).
-    private static AttemptChain Walk(int seconds, Action<AttemptChain, int> before = null, Func<int, float> x = null)
+    /// x = 0; `before` writes lines ahead of a step (by its second).
+    private static AttemptChain Walk(int seconds, Action<AttemptChain, int> before = null)
     {
         var c = new AttemptChain();
         c.Header(Id, Runner, "Runner", "test", "Any%", "-", "-", "seed", DateTime.UtcNow);
@@ -269,7 +269,7 @@ public sealed class AttemptTests : IDisposable
         for (int s = 1; s <= seconds; s++)
         {
             before?.Invoke(c, s);
-            c.Step(s * 1000L, s * 1000L, true, x != null ? x(s) : s * 5, 0, 0);
+            c.Step(s * 1000L, s * 1000L, true, s * 5, 0, 0);
         }
         return c;
     }
@@ -282,107 +282,60 @@ public sealed class AttemptTests : IDisposable
         return r;
     }
 
-    [Fact]
-    public void Implausible_AJumpPastTheGamesTopSpeed_AmberWithItsTime_NoCategorySwitchesItOff()
+    /// Walk with `split` lines (row, timer) from the 2nd second on, ended with a final timer.
+    private static AttemptChain.Replay Splits(params (int row, long timer)[] splits)
     {
-        // 505 m between the 9th and 10th second: no game move does that.
-        var r = Ended(Walk(20, x: s => s >= 10 ? 500 + s * 5 : s * 5), 20_100);
+        var c = Walk(10, (ch, s) => { if (s >= 2 && s - 2 < splits.Length) ch.Split(s * 1000L - 500, splits[s - 2].row, splits[s - 2].timer); });
+        return Ended(c, 10_100, 9_000);
+    }
+
+    [Fact]
+    public void Implausible_AmberWithItsTime_NoCategorySwitchesItOff()
+    {
+        var r = Splits((0, 1_500), (2, 2_500));
         var found = Attempts.Implausibles(r);
-        var jump = Assert.Single(found);
-        Assert.Equal(10_000, jump.RealMs);
-        Assert.Contains("At 0:10 the player moved 505 m in 1.0 s", jump.Text);
-        Assert.Contains("(from 45, 0, 0 to 550, 0, 0)", jump.Text);
+        var split = Assert.Single(found);
+        Assert.Equal(2_500, split.RealMs);
 
         // The receipt alone is green; the verdict is amber with the line.
-        var (v, why) = Attempts.Judge(r, "n1", Issued, new List<Attempts.Cp>(), Issued + 20_000);
+        var (v, why) = Attempts.Judge(r, "n1", Issued, new List<Attempts.Cp>(), Issued + 10_000);
         Assert.Equal("green", v);
         var (ov, all) = Attempts.Overall(v, why, Report(), None, null, Attempts.Texts(found));
         Assert.Equal("amber", ov);
-        Assert.Contains(jump.Text, all);
+        Assert.Contains(split.Text, all);
         // A category that skips the anti-splice codes does not skip this.
         var cat = RunCategory.Parse("[category]\nid = any\nname = Any%\nantisplice = off\n").Single();
         Assert.False(cat.AntiSplice);
         var (cv, cwhy) = Attempts.Overall(v, why, Report(), None, cat, Attempts.Texts(found));
         Assert.Equal("amber", cv);
-        Assert.Contains(jump.Text, cwhy);
+        Assert.Contains(split.Text, cwhy);
         // A red receipt stays red.
         Assert.Equal("red", Attempts.Overall("red", new[] { "x" }, Report(), None, null, Attempts.Texts(found)).verdict);
     }
 
     [Fact]
-    public void Implausible_TheGamesOwnFastMoves_AreNot()
+    public void Implausible_NoSpeedCheck_AFarMoveIsNotAFinding()
     {
-        // A fall at the game's 55 m/s, and a crawl cave's 9 m snap on top of a sprint.
-        Assert.Empty(Attempts.Implausibles(Ended(Walk(10, x: s => s * 55.4f), 10_100)));
-        Assert.Empty(Attempts.Implausibles(Ended(Walk(10, x: s => s * 13.5f + (s >= 5 ? 9 : 0)), 10_100)));
-        // After a freeze (two seconds between steps) the budget is two seconds'.
-        var slow = new AttemptChain();
-        slow.Header(Id, Runner, "Runner", "test", "Any%", "-", "-", "seed", DateTime.UtcNow);
-        slow.Step(1000, -1, true, 0, 0, 0);
-        slow.Step(3000, -1, true, 110, 0, 0);
-        Assert.Empty(Attempts.Implausibles(Ended(slow, 3100)));
-        // Up counts as much as across: 100 m straight up in a second is not the game's.
-        var up = new AttemptChain();
-        up.Header(Id, Runner, "Runner", "test", "Any%", "-", "-", "seed", DateTime.UtcNow);
-        up.Step(1000, -1, true, 0, 0, 0);
-        up.Step(2000, -1, true, 0, 100, 0);
-        Assert.Single(Attempts.Implausibles(Ended(up, 2100)));
+        // Author, 2026-12-01: no position speed limit (ziplines, out-of-bounds
+        // falls, far bomb boosts) - 2 km in a second is not a finding.
+        var far = new AttemptChain();
+        far.Header(Id, Runner, "Runner", "test", "Any%", "-", "-", "seed", DateTime.UtcNow);
+        far.Step(1000, -1, true, 0, 0, 0);
+        far.Step(2000, -1, true, 2000, 0, 0);
+        Assert.Empty(Attempts.Implausibles(Ended(far, 2100)));
     }
 
     [Fact]
-    public void Implausible_LoadsMovesAndTheGamesTeleports_ExplainAJump()
+    public void Implausible_ManySplitsOutOfOrder_FiveListed_TheRestCounted()
     {
-        Func<int, float> jumpAt10 = s => s >= 10 ? 2000 : s * 5;
-        // A step with no player (a load) between.
-        var noPlayer = new AttemptChain();
-        noPlayer.Header(Id, Runner, "Runner", "test", "Any%", "-", "-", "seed", DateTime.UtcNow);
-        noPlayer.Step(1000, -1, true, 0, 0, 0);
-        noPlayer.Step(2000, -1, false, 0, 0, 0);
-        noPlayer.Step(3000, -1, true, 2000, 0, 0);
-        Assert.Empty(Attempts.Implausibles(Ended(noPlayer, 3100)));
-        // A load line over the jump (shorter than a step: no step without the player).
-        Assert.Empty(Attempts.Implausibles(Ended(Walk(20, (c, s) => { if (s == 10) c.Load(9_800, 600, 600); }, jumpAt10), 20_100)));
-        // A move the game saw, written a second after the jump.
-        Assert.Empty(Attempts.Implausibles(Ended(Walk(20, (c, s) => { if (s == 11) c.Move(10_900, "bomb-boost", true, 45, 0, 0, "d"); }, jumpAt10), 20_100)));
-        // A move long before it explains nothing.
-        Assert.Single(Attempts.Implausibles(Ended(Walk(20, (c, s) => { if (s == 2) c.Move(1_500, "bomb-boost", true, 0, 0, 0, "d"); }, jumpAt10), 20_100)));
-
-        // A death (the capture's teleport) explains the first jump after it, not a second.
-        Func<int, float> twoJumps = s => s >= 15 ? 4000 : s >= 10 ? 2000 : s * 5;
-        var died = Attempts.Implausibles(Ended(Walk(20, (c, s) => { if (s == 5) c.Event(4_500, 4_500, RunAudit.Death, true, 20, 0, 0, "the first death"); },
-                                                     twoJumps), 20_100));
-        Assert.Equal(15_000, Assert.Single(died).RealMs);
-        // The red elevator the same; a death more than a minute before explains nothing.
-        Assert.Empty(Attempts.Implausibles(Ended(Walk(20, (c, s) => { if (s == 8) c.Event(7_500, 7_500, "red-elevator", true, 0, 0, 0, null); }, jumpAt10), 20_100)));
-        var old = Ended(Walk(80, (c, s) => { if (s == 2) c.Event(1_500, 1_500, RunAudit.Death, true, 0, 0, 0, "died"); },
-                             s => s >= 70 ? 3000 : s * 5), 80_100);
-        Assert.Equal(70_000, Assert.Single(Attempts.Implausibles(old)).RealMs);
-        // A load spends the death: Reload save on death, then a jump later.
-        var spent = Ended(Walk(30, (c, s) =>
-        {
-            if (s == 5) c.Event(4_500, 4_500, RunAudit.Death, true, 0, 0, 0, "died - Reload save on death loads the save");
-            if (s == 7) c.Load(6_900, 1_500, 1_500);
-        }, s => s >= 20 ? 3000 : s >= 7 ? 1000 + s * 5 : s * 5), 30_100);
-        Assert.Equal(20_000, Assert.Single(Attempts.Implausibles(spent)).RealMs);
-    }
-
-    [Fact]
-    public void Implausible_ManyJumps_FiveListed_TheRestCounted()
-    {
-        var r = Ended(Walk(30, x: s => s % 2 == 0 ? 1000 : 0), 30_100);
-        var found = Attempts.Implausibles(r);
+        var found = Attempts.Implausibles(Splits((5, 1_500), (5, 2_500), (5, 3_500), (5, 4_500), (5, 5_500), (5, 6_500), (5, 7_500), (5, 8_500)));
         Assert.Equal(Attempts.ShownPerCheck + 1, found.Count);
-        Assert.Equal("From 0:07 on, 24 more times the player moved faster than the game allows.", found[^1].Text);
+        Assert.Equal("From 0:06 on, 3 more splits out of route order.", found[^1].Text);
     }
 
     [Fact]
     public void Implausible_SplitsOutOfRouteOrder()
     {
-        AttemptChain.Replay Splits(params (int row, long timer)[] splits)
-        {
-            var c = Walk(10, (ch, s) => { if (s >= 2 && s - 2 < splits.Length) ch.Split(s * 1000L - 500, splits[s - 2].row, splits[s - 2].timer); });
-            return Ended(c, 10_100, 9_000);
-        }
         Assert.Empty(Attempts.Implausibles(Splits((0, 1_500), (1, 2_500), (2, 3_500))));
         Assert.Empty(Attempts.Implausibles(Splits()));
         // Read back: the rows and times.
@@ -391,10 +344,10 @@ public sealed class AttemptTests : IDisposable
         Assert.Equal((1, 2_500L, 2_500L), (read.SplitLines[1].Row, read.SplitLines[1].RealMs, read.SplitLines[1].TimerMs));
 
         var skipped = Assert.Single(Attempts.Implausibles(Splits((0, 1_500), (2, 2_500))));
-        Assert.Equal("At 0:02 the timer split checkpoint 3 when checkpoint 2 was next - out of route order.", skipped.Text);
+        Assert.Equal("At 0:02 checkpoint 3 was split while checkpoint 2 was next - out of route order.", skipped.Text);
         Assert.Equal(2_500, skipped.RealMs);
-        Assert.Contains("checkpoint 1 when checkpoint 2", Assert.Single(Attempts.Implausibles(Splits((0, 1_500), (0, 2_500)))).Text);
-        Assert.Contains("is before the split before it", Assert.Single(Attempts.Implausibles(Splits((0, 1_500), (1, 1_000)))).Text);
+        Assert.Contains("checkpoint 1 was split while checkpoint 2", Assert.Single(Attempts.Implausibles(Splits((0, 1_500), (0, 2_500)))).Text);
+        Assert.Contains("is earlier than the split before it", Assert.Single(Attempts.Implausibles(Splits((0, 1_500), (1, 1_000)))).Text);
         Assert.Contains("is after the final timer (0:09)", Assert.Single(Attempts.Implausibles(Splits((0, 1_500), (1, 9_500)))).Text);
     }
 
@@ -413,7 +366,7 @@ public sealed class AttemptTests : IDisposable
         untimed.Step(1000, -1, true, 0, 0, 0);
         var whole = Attempts.TimerOverSpan(Ended(untimed, 5_100, 9_000));
         Assert.Equal(5_100, whole!.RealMs);
-        Assert.Equal("At 0:05 (the end) the final timer, 0:09, counted 4 s more than the log's own real time since the attempt started.", whole.Text);
+        Assert.Equal("The final timer, 0:09, counted 4 s more than the real time that passed since the attempt started.", whole.Text);
 
         // Shorter than the attempt, but more than the real time since a step's
         // reading: the timer read 0:10 at 0:50 and ends at 0:40 ten seconds later.
@@ -422,7 +375,7 @@ public sealed class AttemptTests : IDisposable
         c.Step(1000, -1, true, 0, 0, 0);
         c.Step(50_000, 10_000, true, 0, 0, 0);
         var since = Attempts.TimerOverSpan(Ended(c, 60_000, 40_000));
-        Assert.Contains("counted 20 s more than the log's own real time since the timer read 0:10 at 0:50", since!.Text);
+        Assert.Contains("counted 20 s more than the real time that passed since the timer read 0:10 at 0:50", since!.Text);
         Assert.Single(Attempts.Implausibles(AttemptChain.Read(c.Text)));
         // A reset (no final timer) and an open log are not judged.
         Assert.Null(Attempts.TimerOverSpan(Ended(Walk(5), 5_100)));
@@ -439,15 +392,14 @@ public sealed class AttemptTests : IDisposable
             var c = new AttemptChain();
             c.Header(AId(1), Runner, "Runner", "test", "Any%", "-", "-", "seed", DateTime.UtcNow);
             c.Step(1000, -1, true, 0, 0, 0);
-            c.Step(2000, -1, true, 900, 0, 0);
-            c.End(2100, "reset", -1);
+            c.End(2100, "reset", 9_000);
             var answer = System.Text.Json.JsonSerializer.SerializeToNode(a.Log(Runner, AId(1), c.Text + AttemptChain.ReportMarker + "\n" + Report()).Body)!;
-            Assert.Contains(answer["why"]!.AsArray(), w => ((string)w!).StartsWith("At 0:02 the player moved 900 m"));
+            Assert.Contains(answer["why"]!.AsArray(), w => ((string)w!).StartsWith("The final timer, 0:09"));
 
             var view = System.Text.Json.JsonSerializer.SerializeToNode(a.View(AId(1)))!;
             var check = Assert.Single(view["checks"]!.AsArray())!;
-            Assert.Equal(2000, (long)check["realMs"]!);
-            Assert.StartsWith("At 0:02 the player moved 900 m", (string)check["text"]!);
+            Assert.Equal(2100, (long)check["realMs"]!);
+            Assert.StartsWith("The final timer, 0:09", (string)check["text"]!);
             Assert.Contains(view["why"]!.AsArray(), w => (string)w! == (string)check["text"]!);
 
             // A clean log: an empty list (the page says nothing is beyond the game).
@@ -1133,7 +1085,7 @@ public sealed class AttemptTests : IDisposable
             new StringContent(FinishedLog(AId(9), "any-normal", 9_000, runner: Runner2, nonce: n9), Encoding.UTF8, "text/plain"))).StatusCode);
         var v9 = await AdminGet("/api/attempts/" + AId(9));
         Assert.Equal("amber", (string)v9["verdict"]);
-        Assert.Contains(v9["checks"]!.AsArray(), c => ((string)c!["text"]).Contains("the final timer"));
+        Assert.Contains(v9["checks"]!.AsArray(), c => ((string)c!["text"]).Contains("final timer"));
         Assert.Contains("longer than the attempt", (string)v9["officialRefusal"]);
         Assert.Equal(HttpStatusCode.Conflict, await AdminCall(HttpMethod.Post, "/api/admin/attempts/" + AId(9) + "/approve"));
         // Online with a late start code: amber, listed only once approved by hand.

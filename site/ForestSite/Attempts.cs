@@ -993,42 +993,18 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
         });
     }
 
-    // --- what the game cannot do (T-0476; pure, tested) ---------------------------
+    // --- the log against itself (T-0476; pure, tested) ----------------------------
     //
     // The server's own checks of the log, beside the receipt's timing (REVIEW.md
     // *What verification can honestly claim*, leg 2): a fork of the plugin can
     // drop a client check, not these, and no category turns them off. Each is
-    // amber - the log is consistent with itself but not with the game - with
-    // the real time it happened, so a moderator finds it on the video. The
-    // game's numbers are confirmed ones (docs/game-notes.md, Data/MoveDetector;
-    // rule 7); the windows around loads, moves and teleports are the site's.
+    // amber - the log contradicts itself - with the real time it happened, so
+    // a moderator finds it on the video. No speed check from positions
+    // (author, 2026-12-01: ziplines, out-of-bounds falls and far bomb boosts
+    // make a limit unreliable, and the risk that matters, a game a few percent
+    // fast, moves no faster than the game allows; teleport-style speed shows
+    // on the required video anyway).
 
-    /// The fastest the player moves on their own, m/s: a fall holds at 55.43
-    /// (live, 2026-10-03, Data/MoveDetector), `maximumVelocity` 55, a zipline's
-    /// cap 50, the glider's 40, a run 13.5 (x1.3 with athleticism)
-    /// (docs/game-notes.md *Player physics numbers*, *Rides*).
-    public const double TopSpeed = 56;
-    /// Metres a step may move on top of TopSpeed: a crawl cave mouth snaps the
-    /// player 9 m in a frame (game-notes, live 2026-10-09, T-0242), a
-    /// zipline's exit push, the log's centimetres. A bomb's knockback is
-    /// zeroed by its animation within ~0.13 s (25-40 m, game-notes *Bomb
-    /// boost, refined*): inside a step's own budget.
-    public const double StepSlackM = 10;
-    /// A load (`load` line, written at its end) explains the steps this close to it.
-    public const long LoadPadMs = 2_000;
-    /// A move the game saw explains the steps from MoveAfterMs before its
-    /// line to MoveBeforeMs after: the line is written once the move is over
-    /// (a bomb boost 1 s of game time after the menu closes, a huge speed 1 s
-    /// after it ends; Data/MoveDetector).
-    public const long MoveBeforeMs = 10_000, MoveAfterMs = 2_000;
-    /// The game's own teleports without a load, each logged as an event: the
-    /// first death's capture and the Megan fight's wake-up (`death`,
-    /// PlayerStats.KillPlayer), Reload save on death (`reload`) and the red
-    /// elevator (`red-elevator`, ElevatorSystem.Goto) - game-notes. Each
-    /// explains the first step past the limits within TeleportWithinMs after
-    /// it; a load spends it.
-    public static readonly string[] TeleportEvents = { RunAudit.Death, RunAudit.Reload, "red-elevator" };
-    public const long TeleportWithinMs = 60_000;
     /// The most lines one check lists; the rest are counted in one more.
     public const int ShownPerCheck = 5;
 
@@ -1036,15 +1012,12 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
 
     public static List<string> Texts(IEnumerable<Implausible> list) => list.Select(x => x.Text).ToList();
 
-    /// What the log says the player did that the game cannot do: moves
-    /// faster than the game allows (outside loads, the moves the game saw
-    /// and its own teleports), splits out of route order, a final timer
-    /// longer than the log's real time since the timer read.
+    /// Where the log contradicts itself: splits out of route order, a final
+    /// timer longer than the log's real time since the timer read.
     public static List<Implausible> Implausibles(AttemptChain.Replay r)
     {
         var all = new List<Implausible>();
         if (r == null || r.Error != null) return all;
-        all.AddRange(Capped(Jumps(r), n => n + " more time" + (n == 1 ? "" : "s") + " the player moved faster than the game allows."));
         all.AddRange(Capped(SplitOrder(r), n => n + " more split" + (n == 1 ? "" : "s") + " out of route order."));
         var t = TimerOverSpan(r);
         if (t != null) all.Add(t);
@@ -1060,41 +1033,6 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
         return shown;
     }
 
-    /// Steps further apart than TopSpeed allows in the real time between them.
-    public static List<Implausible> Jumps(AttemptChain.Replay r)
-    {
-        var list = new List<Implausible>();
-        var teleports = r.Events.Where(e => TeleportEvents.Contains(e.Kind)).Select(e => e.RealMs).ToList();
-        for (int i = 1; i < r.Steps.Count; i++)
-        {
-            var a = r.Steps[i - 1];
-            var b = r.Steps[i];
-            // A step with no player or a load between: where the player comes
-            // back is the save's. A teleport event before it is spent there.
-            if (!a.HasPos || !b.HasPos ||
-                r.Loads.Any(l => l.RealMs - l.LengthMs <= b.RealMs + LoadPadMs && l.RealMs >= a.RealMs - LoadPadMs))
-            {
-                teleports.RemoveAll(t => t <= b.RealMs);
-                continue;
-            }
-            double dx = b.X - a.X, dy = b.Y - a.Y, dz = b.Z - a.Z;
-            double dist = Math.Sqrt(dx * dx + dy * dy + dz * dz);
-            long dt = b.RealMs - a.RealMs;
-            if (dist <= TopSpeed * dt / 1000.0 + StepSlackM) continue;
-            if (r.Moves.Any(m => m.RealMs >= a.RealMs - MoveAfterMs && m.RealMs <= b.RealMs + MoveBeforeMs)) continue;
-            if (teleports.Any(t => t <= b.RealMs && b.RealMs - t <= TeleportWithinMs))
-            {
-                teleports.RemoveAll(t => t <= b.RealMs);
-                continue;
-            }
-            list.Add(new Implausible(b.RealMs,
-                "At " + Clock(b.RealMs) + " the player moved " + Metres(dist) + " m in " + (dt / 1000.0).ToString("0.0", CultureInfo.InvariantCulture) +
-                " s (from " + Place(a) + " to " + Place(b) + ") - faster than the game lets a player move (" +
-                TopSpeed.ToString(CultureInfo.InvariantCulture) + " m/s), with no load, death or move the game saw there."));
-        }
-        return list;
-    }
-
     /// Splits in route order: checkpoint rows one after another from the
     /// first (a checkpoint skipped by hand is still a split of its row), each
     /// split's timer at or after the one before, none after the final timer.
@@ -1106,11 +1044,11 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
         foreach (var s in r.SplitLines)
         {
             if (s.Row != next)
-                list.Add(new Implausible(s.RealMs, "At " + Clock(s.RealMs) + " the timer split checkpoint " + (s.Row + 1) + " when checkpoint " +
+                list.Add(new Implausible(s.RealMs, "At " + Clock(s.RealMs) + " checkpoint " + (s.Row + 1) + " was split while checkpoint " +
                                                    (next + 1) + " was next - out of route order."));
             else if (s.TimerMs >= 0 && lastTimer >= 0 && s.TimerMs < lastTimer)
                 list.Add(new Implausible(s.RealMs, "At " + Clock(s.RealMs) + " checkpoint " + (s.Row + 1) + "'s split time (" + Clock(s.TimerMs) +
-                                                   ") is before the split before it (" + Clock(lastTimer) + ")."));
+                                                   ") is earlier than the split before it (" + Clock(lastTimer) + ")."));
             else if (s.TimerMs >= 0 && r.Ended && r.FinalTimerMs >= 0 && s.TimerMs > r.FinalTimerMs)
                 list.Add(new Implausible(s.RealMs, "At " + Clock(s.RealMs) + " checkpoint " + (s.Row + 1) + "'s split time (" + Clock(s.TimerMs) +
                                                    ") is after the final timer (" + Clock(r.FinalTimerMs) + ")."));
@@ -1142,17 +1080,11 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
         }
         if (worst <= 0) return null;
         long more = final - at.Timer - (end - at.Real);
-        string since = at.Real == 0 && at.Timer == 0 ? "since the attempt started"
-                     : "since the timer read " + Clock(at.Timer) + " at " + Clock(at.Real);
-        return new Implausible(end, "At " + Clock(end) + " (the end) the final timer, " + Clock(final) + ", counted " + Secs(more) +
-                                    " s more than the log's own real time " + since + ".");
+        string since = at.Real == 0 && at.Timer == 0 ? "the attempt started"
+                     : "the timer read " + Clock(at.Timer) + " at " + Clock(at.Real);
+        return new Implausible(end, "The final timer, " + Clock(final) + ", counted " + Secs(more) +
+                                    " s more than the real time that passed since " + since + ".");
     }
-
-    private static string Metres(double m) => Math.Round(m).ToString("N0", CultureInfo.InvariantCulture);
-
-    private static string Place(AttemptChain.StepInfo s) =>
-        Math.Round(s.X).ToString(CultureInfo.InvariantCulture) + ", " + Math.Round(s.Y).ToString(CultureInfo.InvariantCulture) + ", " +
-        Math.Round(s.Z).ToString(CultureInfo.InvariantCulture);
 
     public static string Clock(long ms)
     {
