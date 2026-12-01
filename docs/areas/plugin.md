@@ -34,8 +34,6 @@ Every module declares a `Kind` (Core / Practice / Dev, decisions.md
 *Module kinds*); `lint.py`'s `kind` rule lists Core -> Practice/Dev
 lookups, baselined as the refactor's work list (T-0465).
 
-Where things live:
-
 | Feature | Files |
 |---|---|
 | Window, tabs, player lock, cursor, **game input block** | `Core/ModuleHost`, `Modules/MainWindowModule`, `Core/CursorController`, `Game/GameInput` |
