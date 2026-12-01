@@ -91,6 +91,7 @@ namespace ForestOverlay.Modules
             _timer = Host.Find<RunTimerModule>();
             if (_timer == null) throw new System.InvalidOperationException("no RunTimerModule (registered before this module)");
             _timer.SetListener(this);
+            _results = Host.Find<RunResultsModule>();
             _timer.FallbackSpot = delegate { return _practice != null ? _practice.CurrentSegment : null; };
 
             _practice = Host.Find<PracticeModule>();
@@ -133,7 +134,6 @@ namespace ForestOverlay.Modules
             catch (System.Exception) { }
 
             InitLineOptions(ctx);
-            InitResults(ctx);
             InitCheckpoints(ctx);
             InitReplay(ctx);
             InitCamera(ctx);
@@ -142,6 +142,7 @@ namespace ForestOverlay.Modules
 
         private RunUploadModule _upload;
         private RunModeModule _runMode;
+        private RunResultsModule _results;   // Core: the results panel
 
         private TasModule _tas;
 
@@ -163,7 +164,6 @@ namespace ForestOverlay.Modules
         public override void RegisterHotkeys(HotkeyMap map)
         {
             map.Add("run.toggleMode", KeyCode.F9, "Practice mode on / off", ToggleMode);
-            map.Add("run.closeResults", KeyCode.None, "Close the results panel", CloseResultsKey);
             map.Add("run.restartCheckpoint", KeyCode.None, "Restart from checkpoint (the last one used, else the latest)", RestartFromCheckpointKey);
             map.Add("tab.runs", KeyCode.None, "Open Runs tab", OpenMyTab);
             map.Add("run.replayCamera", KeyCode.None, "Replay camera on / off (watch the comparison run)", ToggleReplayCamera);
@@ -256,7 +256,6 @@ namespace ForestOverlay.Modules
             FlushLineOptions();
             RefreshTabText();
             RefreshLss();
-            RefreshResults();
             RefreshCheckpointText();
 
             if (_autoRestartAt > 0f && Time.unscaledTime >= _autoRestartAt)

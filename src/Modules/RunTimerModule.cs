@@ -44,6 +44,37 @@ namespace ForestOverlay.Modules
             _l = new SafeRunTimerListener(listener, Ctx.Log);
         }
 
+        /// The results panel (Core, set by RunResultsModule when it starts);
+        /// null only if that module is off.
+        public RunResultsModule Results;
+
+        /// The results panel is up (the splits panel steps aside).
+        public bool ResultsShowing { get { return Results != null && Results.Showing; } }
+
+        // The panel is another module's: a throw in it must not disable the
+        // timer of record (as for the practice listener).
+        private void ShowResults(Attempt done, RunModeOutcome outcome)
+        {
+            if (Results == null) return;
+            try { Results.Show(done, outcome, -1); }
+            catch (System.Exception e) { Ctx.Log.LogWarning("Run timer: the results panel failed (the run is saved): " + e); }
+        }
+
+        internal void CloseResults()
+        {
+            if (Results == null) return;
+            try { Results.Close(); }
+            catch (System.Exception e) { Ctx.Log.LogWarning("Run timer: closing the results panel failed: " + e); }
+        }
+
+        /// The replay camera plays the comparison (practice file; false without it).
+        public bool ReplayCameraOn { get { return _l.ReplayCameraOn; } }
+
+        /// The results panel's Restart button: the practice file's F7, so only
+        /// with it.
+        public bool CanRestartSpot { get { return _l.CanRestartSpot; } }
+        public void RestartSpot() { _l.RestartSpot(); }
+
         /// The state machine: the clock, the start, the checkpoints, the end.
         public readonly RunTimer Run = new RunTimer();
 
@@ -619,7 +650,7 @@ namespace ForestOverlay.Modules
                 _upload.Enqueue(Segment, AttemptFormat.Write(done), done.RunnerId, done.RunnerName);
             FinishSplits(done);
             RunModeOutcome outcome = _finished != null ? _finished(Segment, done.Duration) : null;
-            _l.ResultsFor(done, outcome);
+            ShowResults(done, outcome);
 
             Attempt best = RunCompare.Best(Attempts);
             bool isPb = ReferenceEquals(best, done);

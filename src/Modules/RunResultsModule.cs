@@ -28,8 +28,26 @@ namespace ForestOverlay.Modules
     // - [Splits] ResultsPanel turns it off; ResultsLoadTimeAlways shows the
     //   load-removed time after a load-free run too.
     // ------------------------------------------------------------------
-    public sealed partial class PracticeRunModule
+    public sealed class RunResultsModule : OverlayModule
     {
+        public override ModuleKind Kind { get { return ModuleKind.Core; } }
+        public override string Id { get { return "runresults"; } }
+        public override string DisplayName { get { return "Results panel"; } }
+
+        private RunTimerModule _timer;
+        private RunUploadModule _upload;
+
+        // The results panel's name as an Edit HUD piece (snapping, T-0020).
+        private const string ResultsPiece = "results";
+        private const float EdgeGrab = 5f;   // its resize grab
+
+        private UiScale HudUi { get { return Host.Hud.Settings.Scale(); } }
+
+        private bool HudEditing
+        {
+            get { return Host != null && Host.Hud.Widgets != null && Host.Hud.Widgets.Editing; }
+        }
+
         private const int ResCols = 5;   // name, time, delta, segment, saved / lost
         // Every split shows (author, 2026-10-10, T-0257); only a run with
         // more than the screen holds is cut: its first rows and the end.
@@ -82,8 +100,13 @@ namespace ForestOverlay.Modules
         private Vector2 _resDragOffset;
         private float _resDragX, _resDragY;
 
-        private void InitResults(ModuleContext ctx)
+        public override void Initialise(ModuleContext ctx)
         {
+            base.Initialise(ctx);
+            _timer = Host.Find<RunTimerModule>();
+            if (_timer == null) throw new System.InvalidOperationException("no RunTimerModule (registered before this module)");
+            _timer.Results = this;
+            _upload = Host.Find<RunUploadModule>();
             ConfigFile c = ctx.Config;
             _resultsCfg = c.Bind("Splits", "ResultsPanel", true, "Show a results panel when a timed run finishes (practice or run mode).");
             _resX = c.Bind("Splits", "ResultsX", -1f, "Results panel position from the left, in pixels (-1 = centred).");
@@ -111,6 +134,15 @@ namespace ForestOverlay.Modules
             }
         }
 
+        public override void RegisterHotkeys(HotkeyMap map)
+        {
+            map.Add("run.closeResults", KeyCode.None, "Close the results panel", CloseResultsKey);
+        }
+
+        public bool Open { get { return _resultsOpen; } }
+
+        public void Close() { CloseResults(); }
+
         private void CloseResults()
         {
             _resultsOpen = false;
@@ -123,14 +155,14 @@ namespace ForestOverlay.Modules
         }
 
         // Not while the replay camera plays: the panel shows the watched run then.
-        private bool ResultsShowing { get { return _resultsOpen && !_camOn && _timer.Timing && _timer.Segment != null && _result != null; } }
+        public bool Showing { get { return _resultsOpen && !_timer.ReplayCameraOn && _timer.Timing && _timer.Segment != null && _result != null; } }
 
         // --- built once, at the finish -------------------------------------------
 
         /// After FinishRun has saved the attempt and filled the last split:
         /// `_timer.Stats` are still the ones from before this run. `resumedFrom`:
         /// the checkpoint a practice run was resumed from (-1 = a whole run).
-        private void ShowResults(Attempt done, RunModeOutcome outcome, int resumedFrom)
+        public void Show(Attempt done, RunModeOutcome outcome, int resumedFrom)
         {
             if (_resultsCfg == null || !_resultsCfg.Value || _timer.Segment == null || _timer.Stats == null) return;
             int rows = _timer.SplitRows;
@@ -207,7 +239,7 @@ namespace ForestOverlay.Modules
 
         // --- Tick ---------------------------------------------------------------------
 
-        private void RefreshResults()
+        public override void Tick()
         {
             if (!_resultsOpen) return;
             RefreshResultsRunMode();
@@ -334,9 +366,16 @@ namespace ForestOverlay.Modules
                     bool before = GUI.enabled;
                     // A click meant for the F2 window over the panel is the window's.
                     GUI.enabled = before && !overWindow;
-                    if (WinPx.Button(new Rect(x, y, 110f, 24f), "Restart")) Restart();
-                    if (WinPx.Button(new Rect(x + 116f, y, 80f, 24f), "Close")) CloseResults();
-                    if (_resLink.Length > 0 && WinPx.Button(new Rect(x + 202f, y, 110f, 24f), "Copy link"))
+                    // Restart is the practice file's (F7); the run file alone has none.
+                    float bx = x;
+                    if (_timer.CanRestartSpot)
+                    {
+                        if (WinPx.Button(new Rect(bx, y, 110f, 24f), "Restart")) _timer.RestartSpot();
+                        bx += 116f;
+                    }
+                    if (WinPx.Button(new Rect(bx, y, 80f, 24f), "Close")) CloseResults();
+                    bx += 86f;
+                    if (_resLink.Length > 0 && WinPx.Button(new Rect(bx, y, 110f, 24f), "Copy link"))
                     {
                         GUIUtility.systemCopyBuffer = _resLink;
                         Ctx.Notice.Show("Copied the attempt's link.", 3f);
@@ -375,7 +414,7 @@ namespace ForestOverlay.Modules
         /// run has finished), moves by its body and sizes by its right edge.
         private void DrawResults(bool editing)
         {
-            bool real = ResultsShowing;
+            bool real = Showing;
             if (!editing && _resResizing) EndResultsResize();
             if (!real && !(editing && _resultsCfg.Value))
             {
@@ -538,6 +577,51 @@ namespace ForestOverlay.Modules
             _resX.Value = HudUi.ToRefX(Mathf.Clamp(_resDragX, 0f, Mathf.Max(0f, HudUi.VW - w)));
             _resY.Value = HudUi.ToRefY(Mathf.Max(0f, _resDragY));
             Ctx.Log.LogInfo("Results panel moved to (" + Mathf.RoundToInt(_resX.Value) + ", " + Mathf.RoundToInt(_resY.Value) + ").");
+        }
+
+        // Drawn before the practice file's replay bar (registered after this).
+        public override void DrawScreen()
+        {
+            Matrix4x4 outer = Host.Hud.Settings.BeginScaled();
+            try { DrawResults(HudEditing); }
+            finally { GUI.matrix = outer; }
+        }
+
+        private static readonly GUIContent ResultsPanelText = new GUIContent("Results panel");
+        private static readonly GUIContent ResultsPanelAbout = new GUIContent(
+            "Pops up when a timed run finishes: your time against your PB and the comparison, every split's delta, " +
+            "your golds and PB chance. It closes when the next run starts. On screen: drag it to move, its right edge for the width.");
+        private static readonly GUIContent ResLoadAlwaysText = new GUIContent(" Load-removed time after a run with no loads too");
+        private static readonly GUIContent ResLoadAlwaysTip = new GUIContent(
+            "A run with loads always shows its time without them; this adds the line after a load-free run. The LRT column is the splits' own.");
+        private static readonly GUIContent ResDecimalsText = new GUIContent("Decimals");
+        private static readonly GUIContent ResDecimalsTip = new GUIContent(
+            "The results panel's times and deltas, from the next finished run. The splits panel's decimals are its own.");
+
+        public override float DrawHudEditor(float y, float w)
+        {
+            const float indent = 20f;
+            bool results = UiKit.Toggle(new Rect(0f, y, w, 22f), _resultsCfg.Value, ResultsPanelText);
+            if (results != _resultsCfg.Value) { _resultsCfg.Value = results; if (!results) CloseResults(); }
+            y += 24f;
+            y += UiText.Draw(indent, y, w - indent, ResultsPanelAbout, UiKit.HintStyle) + 2f;
+            if (_resultsCfg.Value)
+            {
+                Rect loadR = new Rect(indent, y, w - indent, 22f);
+                bool always = UiKit.Toggle(loadR, _resLoadAlways.Value, ResLoadAlwaysText);
+                if (always != _resLoadAlways.Value) _resLoadAlways.Value = always;
+                UiKit.Hint(loadR, ResLoadAlwaysTip);
+                y += 24f;
+                const float labelW = 110f;
+                float barW = Mathf.Min(160f, w - indent - labelW - 4f);
+                Rect decR = new Rect(indent + labelW, y, barW, 22f);
+                WinPx.Label(new Rect(indent, y, labelW, 22f), ResDecimalsText);
+                int rd = RunTimerModule.DecimalChoice(decR, _resDecimals.Value);
+                if (rd != _resDecimals.Value) _resDecimals.Value = rd;
+                UiKit.Hint(decR, ResDecimalsTip);
+                y += 26f;
+            }
+            return y + 4f;
         }
     }
 }

@@ -237,7 +237,7 @@ namespace ForestOverlay.Modules
             _timer.FinishSplits(done);
             RecordPracticeSegment(_timer.Times.Length - 1);
             int from = _timer.Run.ResumedFrom;
-            ShowResults(done, null, from);   // `_timer.Stats` are still from before it
+            if (_results != null) _results.Show(done, null, from);   // `_timer.Stats` are still from before it
             _timer.Run.ClearResumed();
             _timer.Status = "finished from checkpoint " + (from + 1) + ": " + Format(done.Duration) + " (practice - not a PB)";
             _timer.SelectReference();
@@ -246,7 +246,7 @@ namespace ForestOverlay.Modules
                             " - practice, not saved as a run.");
             if (_autoRestart.Value && _timer.Segment != null)
             {
-                if (!_resultsOpen) Ctx.Notice.Show(Format(done.Duration) + "   (from checkpoint " + (from + 1) + ")", 1.2f);
+                if (_results == null || !_results.Open) Ctx.Notice.Show(Format(done.Duration) + "   (from checkpoint " + (from + 1) + ")", 1.2f);
                 _autoRestartAt = Time.unscaledTime + AutoRestartDelay;
                 _autoRestartCheckpoint = from;
             }

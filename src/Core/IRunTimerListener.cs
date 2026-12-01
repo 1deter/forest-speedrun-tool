@@ -12,10 +12,11 @@ namespace ForestOverlay.Core
     // RunTimerModule (Core) times a run and shows its splits; it never names
     // a practice type (decisions.md *Two files*). Everything practice does
     // around a run - run lines, replay and the camera, checkpoint states,
-    // the results panel, the restart hold, the comparisons from another
+    // the restart hold, the comparisons from another
     // runner or a LiveSplit file, a TAS replay - is a listener the practice
     // module sets. With none set (the run file alone) every answer is the
-    // plain one: practice mode off, nothing to clear, no results panel.
+    // plain one: practice mode off, nothing to clear. The results panel is Core
+    // (RunResultsModule, T-0526), so the run file shows it too.
     //
     // Every call goes through SafeRunTimerListener: a listener that throws
     // is logged (rate-limited) and answers its default, never able to
@@ -48,8 +49,10 @@ namespace ForestOverlay.Core
         /// A comparison run is being watched (replay camera / bar) and its clock.
         bool WatchingComparison { get; }
         float WatchClock { get; }
-        /// The results panel is up (the splits panel steps aside).
-        bool ResultsShowing { get; }
+        /// The replay camera plays a comparison (the results panel hides).
+        bool ReplayCameraOn { get; }
+        /// The results panel's Restart button exists (the practice file's F7).
+        bool CanRestartSpot { get; }
         /// The Runs tab is on screen.
         bool TabShowing { get; }
         /// The clock's dt this frame (a restart hold stands it).
@@ -92,15 +95,14 @@ namespace ForestOverlay.Core
         void Split(int row);
         /// The stats for a run are built (practice's golds join them).
         void StatsBuilt(SplitStats stats);
-        /// A new run or segment: the results panel closes.
-        void ResultsClose();
+        /// The results panel's Restart button was clicked.
+        void RestartSpot();
 
         // --- the end --------------------------------------------------------------------
 
         void RunFinishing(Attempt done);
         void TasFinished(Attempt done);
         void ResumedFinished(Attempt done);
-        void ResultsFor(Attempt done, RunModeOutcome outcome);
         void RunFinished(Attempt done, bool isPb);
     }
 
@@ -138,7 +140,8 @@ namespace ForestOverlay.Core
         public bool SuspendTriggers { get { if (Off("SuspendTriggers")) return false; try { return _l.SuspendTriggers; } catch (Exception e) { Fail("SuspendTriggers", e); return false; } } }
         public bool WatchingComparison { get { if (Off("WatchingComparison")) return false; try { return _l.WatchingComparison; } catch (Exception e) { Fail("WatchingComparison", e); return false; } } }
         public float WatchClock { get { if (Off("WatchClock")) return 0f; try { return _l.WatchClock; } catch (Exception e) { Fail("WatchClock", e); return 0f; } } }
-        public bool ResultsShowing { get { if (Off("ResultsShowing")) return false; try { return _l.ResultsShowing; } catch (Exception e) { Fail("ResultsShowing", e); return false; } } }
+        public bool ReplayCameraOn { get { if (Off("ReplayCameraOn")) return false; try { return _l.ReplayCameraOn; } catch (Exception e) { Fail("ReplayCameraOn", e); return false; } } }
+        public bool CanRestartSpot { get { if (Off("CanRestartSpot")) return false; try { return _l.CanRestartSpot; } catch (Exception e) { Fail("CanRestartSpot", e); return false; } } }
         public bool TabShowing { get { if (Off("TabShowing")) return false; try { return _l.TabShowing; } catch (Exception e) { Fail("TabShowing", e); return false; } } }
 
         public float ClockDt(float dt) { if (Off("ClockDt")) return dt; try { return _l.ClockDt(dt); } catch (Exception e) { Fail("ClockDt", e); return dt; } }
@@ -159,12 +162,11 @@ namespace ForestOverlay.Core
         public void Started() { if (Off("Started")) return; try { _l.Started(); } catch (Exception e) { Fail("Started", e); } }
         public void Split(int row) { if (Off("Split")) return; try { _l.Split(row); } catch (Exception e) { Fail("Split", e); } }
         public void StatsBuilt(SplitStats stats) { if (Off("StatsBuilt")) return; try { _l.StatsBuilt(stats); } catch (Exception e) { Fail("StatsBuilt", e); } }
-        public void ResultsClose() { if (Off("ResultsClose")) return; try { _l.ResultsClose(); } catch (Exception e) { Fail("ResultsClose", e); } }
+        public void RestartSpot() { if (Off("RestartSpot")) return; try { _l.RestartSpot(); } catch (Exception e) { Fail("RestartSpot", e); } }
 
         public void RunFinishing(Attempt done) { if (Off("RunFinishing")) return; try { _l.RunFinishing(done); } catch (Exception e) { Fail("RunFinishing", e); } }
         public void TasFinished(Attempt done) { if (Off("TasFinished")) return; try { _l.TasFinished(done); } catch (Exception e) { Fail("TasFinished", e); } }
         public void ResumedFinished(Attempt done) { if (Off("ResumedFinished")) return; try { _l.ResumedFinished(done); } catch (Exception e) { Fail("ResumedFinished", e); } }
-        public void ResultsFor(Attempt done, RunModeOutcome outcome) { if (Off("ResultsFor")) return; try { _l.ResultsFor(done, outcome); } catch (Exception e) { Fail("ResultsFor", e); } }
         public void RunFinished(Attempt done, bool isPb) { if (Off("RunFinished")) return; try { _l.RunFinished(done, isPb); } catch (Exception e) { Fail("RunFinished", e); } }
     }
 }

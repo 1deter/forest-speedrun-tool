@@ -30,7 +30,9 @@ namespace ForestOverlay.Modules
         }
         bool IRunTimerListener.WatchingComparison { get { return WatchingComparison; } }
         float IRunTimerListener.WatchClock { get { return _clock.T; } }
-        bool IRunTimerListener.ResultsShowing { get { return ResultsShowing; } }
+        bool IRunTimerListener.ReplayCameraOn { get { return _camOn; } }
+        bool IRunTimerListener.CanRestartSpot { get { return true; } }
+        void IRunTimerListener.RestartSpot() { Restart(); }
         bool IRunTimerListener.TabShowing { get { return TabShowing; } }
 
         /// The clock stands until the first input after a restart (T-0497):
@@ -147,8 +149,6 @@ namespace ForestOverlay.Modules
 
         void IRunTimerListener.StatsBuilt(SplitStats stats) { ApplyPracticeGolds(stats); }
 
-        void IRunTimerListener.ResultsClose() { CloseResults(); }
-
         // --- the end of a run -----------------------------------------------------------
 
         void IRunTimerListener.RunFinishing(Attempt done)
@@ -166,8 +166,6 @@ namespace ForestOverlay.Modules
 
         void IRunTimerListener.ResumedFinished(Attempt done) { FinishResumedRun(done); }
 
-        void IRunTimerListener.ResultsFor(Attempt done, RunModeOutcome outcome) { ShowResults(done, outcome, -1); }
-
         void IRunTimerListener.RunFinished(Attempt done, bool isPb)
         {
             ClearRunPreview();
@@ -175,7 +173,7 @@ namespace ForestOverlay.Modules
             {
                 // The results panel shows the time (T-0036); the toast only
                 // when the panel is off.
-                if (!_resultsOpen) Ctx.Notice.Show(Format(done.Duration) + (isPb ? "   NEW BEST" : ""), 1.2f);
+                if (_results == null || !_results.Open) Ctx.Notice.Show(Format(done.Duration) + (isPb ? "   NEW BEST" : ""), 1.2f);
                 _autoRestartAt = Time.unscaledTime + AutoRestartDelay;
             }
         }
@@ -188,20 +186,9 @@ namespace ForestOverlay.Modules
 
         // --- the screen and the Edit HUD ----------------------------------------------------
 
-        // The results panel's name as an Edit HUD piece (snapping, T-0020).
-        private const string ResultsPiece = "results";
-
-        private const float EdgeGrab = 5f;   // the results panel's resize grab
-
         private UiScale HudUi { get { return Host.Hud.Settings.Scale(); } }
 
-        private bool HudEditing
-        {
-            get { return Host != null && Host.Hud.Widgets != null && Host.Hud.Widgets.Editing; }
-        }
-
-        // The splits panel is the timer's (drawn before this, so the results
-        // panel sits over it - it steps aside while the results show).
+        // The splits and results panels are Core (drawn before this).
         public override void DrawScreen()
         {
             DrawReplayLabels();
@@ -209,45 +196,8 @@ namespace ForestOverlay.Modules
             DrawLineMarkLabels();
             DrawExtraLineLabels();
             Matrix4x4 outer = Host.Hud.Settings.BeginScaled();
-            try { DrawResults(HudEditing); DrawReplayBar(); }
+            try { DrawReplayBar(); }
             finally { GUI.matrix = outer; }
-        }
-
-        private static readonly GUIContent ResultsPanelText = new GUIContent("Results panel");
-        private static readonly GUIContent ResultsPanelAbout = new GUIContent(
-            "Pops up when a timed run finishes: your time against your PB and the comparison, every split's delta, " +
-            "your golds and PB chance. It closes when the next run starts. On screen: drag it to move, its right edge for the width.");
-        private static readonly GUIContent ResLoadAlwaysText = new GUIContent(" Load-removed time after a run with no loads too");
-        private static readonly GUIContent ResLoadAlwaysTip = new GUIContent(
-            "A run with loads always shows its time without them; this adds the line after a load-free run. The LRT column is the splits' own.");
-        private static readonly GUIContent ResDecimalsText = new GUIContent("Decimals");
-        private static readonly GUIContent ResDecimalsTip = new GUIContent(
-            "The results panel's times and deltas, from the next finished run. The splits panel's decimals are its own.");
-
-        public override float DrawHudEditor(float y, float w)
-        {
-            const float indent = 20f;
-            bool results = UiKit.Toggle(new Rect(0f, y, w, 22f), _resultsCfg.Value, ResultsPanelText);
-            if (results != _resultsCfg.Value) { _resultsCfg.Value = results; if (!results) CloseResults(); }
-            y += 24f;
-            y += UiText.Draw(indent, y, w - indent, ResultsPanelAbout, UiKit.HintStyle) + 2f;
-            if (_resultsCfg.Value)
-            {
-                Rect loadR = new Rect(indent, y, w - indent, 22f);
-                bool always = UiKit.Toggle(loadR, _resLoadAlways.Value, ResLoadAlwaysText);
-                if (always != _resLoadAlways.Value) _resLoadAlways.Value = always;
-                UiKit.Hint(loadR, ResLoadAlwaysTip);
-                y += 24f;
-                const float labelW = 110f;
-                float barW = Mathf.Min(160f, w - indent - labelW - 4f);
-                Rect decR = new Rect(indent + labelW, y, barW, 22f);
-                WinPx.Label(new Rect(indent, y, labelW, 22f), ResDecimalsText);
-                int rd = RunTimerModule.DecimalChoice(decR, _resDecimals.Value);
-                if (rd != _resDecimals.Value) _resDecimals.Value = rd;
-                UiKit.Hint(decR, ResDecimalsTip);
-                y += 26f;
-            }
-            return y + 4f;
         }
     }
 }

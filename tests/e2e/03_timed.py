@@ -57,5 +57,6 @@ def timed(t, g, run):
     t.ok("finished in %s" % m.group(1))
     uploads = [l for l in t.log.since(mark).splitlines() if re.search(r"Upload:.*e2e", l)]
     t.check(not uploads, "no upload of the test run", "\n".join(uploads))
-    t.check(g.get(e2e.PLUGIN, run + "._resultsOpen") == "True", "results panel shown")
-    g.run("call %s %s.CloseResults" % (e2e.PLUGIN, run))  # it would cover the later journeys' shots
+    results = g.mod("runresults")   # Core module (T-0526)
+    t.check(g.get(e2e.PLUGIN, results + "._resultsOpen") == "True", "results panel shown")
+    g.run("call %s %s.CloseResults" % (e2e.PLUGIN, results))  # it would cover the later journeys' shots

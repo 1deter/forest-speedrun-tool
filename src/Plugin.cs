@@ -205,6 +205,7 @@ namespace ForestOverlay
             host.Register(new PracticeModule());     // PRACTICE ONLY
             host.Register(new SavestateModule());    // PRACTICE ONLY, experimental (phase 0)
             host.Register(new RunTimerModule());     // the timer of record: attempts, splits panel, HUD run values (before PracticeRunModule, its listener)
+            host.Register(new RunResultsModule());   // the results panel after a run (Core, T-0526; its Restart button is practice's)
             host.Register(new PracticeRunModule());  // info-only (times what practice sets up)
             host.Register(new DeathModule());        // quick-load (normal runs) / revive (practice)
             host.Register(new QaModule());           // info-only (QA team: test list, marks, report)

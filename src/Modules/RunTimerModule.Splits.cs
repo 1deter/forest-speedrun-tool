@@ -299,7 +299,7 @@ namespace ForestOverlay.Modules
             if (_rowsData.Length != rows) _rowsData = new SplitRow[rows];
             _splitsDirty = true;
             _pbChanceDirty = true;
-            _l.ResultsClose();   // the next run started, or another segment / route
+            CloseResults();   // the next run started, or another segment / route
         }
 
         public void RecordSplit(int row, float t)
@@ -743,7 +743,7 @@ namespace ForestOverlay.Modules
             // over this panel (author, 2026-10-05): this one steps aside
             // until the next run starts - except while the runner lays the
             // HUD out, when both show.
-            bool real = PanelShowing && (editing || !_l.ResultsShowing);
+            bool real = PanelShowing && (editing || !ResultsShowing);
             // Switched off, it is not drawn in edit mode either: the switch
             // in the Edit HUD list is how it comes back.
             if (!real && !(editing && _splitsPanel.Value))

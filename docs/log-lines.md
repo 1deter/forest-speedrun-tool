@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-258 prefixes from 927 log calls.
+258 prefixes from 929 log calls.
 
 ## `ActionReaders`
 
@@ -1613,21 +1613,21 @@ Written by PracticeModule.cs, SavestateModule.cs; info / warning.
 ## `Results panel`
 
 Meaning: A finished run's results panel: headline and verdict.
-Written by PracticeRunModule.Results.cs; info.
+Written by RunResultsModule.cs; info.
 
 - info `Results panel: <_result.Headline> - <_result.Verdict><..>`
 
 ## `Results panel moved to`
 
 Meaning: The runner dragged the results panel in Edit HUD; its new position.
-Written by PracticeRunModule.Results.cs; info.
+Written by RunResultsModule.cs; info.
 
 - info `Results panel moved to (<..>, <..>).`
 
 ## `Results panel resized to`
 
 Meaning: The runner dragged the results panel's right edge in Edit HUD mode; its new width.
-Written by PracticeRunModule.Results.cs; info.
+Written by RunResultsModule.cs; info.
 
 - info `Results panel resized to <..> px wide.`
 
@@ -1749,9 +1749,11 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 ## `Run timer`
 
 Meaning: A practice listener of the timer of record threw (T-0467): its default answer was used, at most one warning a minute per member; the timer itself keeps running.
-Written by IRunTimerListener.cs; warning.
+Written by IRunTimerListener.cs, RunTimerModule.cs; warning.
 
 - warning `Run timer: the practice listener failed in <what> (its default answer is used; warned once a minute): <e>`
+- warning `Run timer: closing the results panel failed: <e>`
+- warning `Run timer: the results panel failed (the run is saved): <e>`
 
 ## `Savestate`
 
