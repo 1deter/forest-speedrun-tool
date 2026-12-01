@@ -66,11 +66,11 @@ namespace ForestOverlay.Modules
 
         // The aim (ten times a second) and what the repaint draws from it.
         private float _xAimAt;
-        private readonly Vector3[] _xAimPos = new Vector3[XN + 1];
-        private readonly float[] _xAimPx = new float[XN + 1];
-        private readonly float[] _xAimT = new float[XN + 1];
-        private readonly bool[] _xTagOn = new bool[XN + 1];
-        private readonly bool[] _xTagBlocked = new bool[XN + 1];
+        private readonly Vector3[] _xAimPos = new Vector3[XMain + 1];
+        private readonly float[] _xAimPx = new float[XMain + 1];
+        private readonly float[] _xAimT = new float[XMain + 1];
+        private readonly bool[] _xTagOn = new bool[XMain + 1];
+        private readonly bool[] _xTagBlocked = new bool[XMain + 1];
         private int _xPicked = -1, _xPickKey = -1;
         private readonly GUIContent _xPickText = new GUIContent("");
         private float _xPickW = -1f;
@@ -263,7 +263,7 @@ namespace ForestOverlay.Modules
             float near = cam.nearClipPlane * 1.05f;
             float best = float.MaxValue;
             int pick = -1;
-            for (int i = 0; i <= XN; i++)
+            for (int i = 0; i <= XMain; i++)
             {
                 _xTagOn[i] = false;
                 Vector3[] pts; float[] times; int s, e;
