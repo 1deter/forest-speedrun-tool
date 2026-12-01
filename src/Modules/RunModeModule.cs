@@ -36,6 +36,8 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed partial class RunModeModule : OverlayModule
     {
+        public override ModuleKind Kind { get { return ModuleKind.Core; } }
+
         public override string Id { get { return "runmode"; } }
         public override string DisplayName { get { return "Run mode"; } }
 

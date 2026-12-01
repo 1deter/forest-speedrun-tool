@@ -34,6 +34,8 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed class InputOverlayModule : OverlayModule
     {
+        public override ModuleKind Kind { get { return ModuleKind.Core; } }
+
         public override string Id { get { return "inputs"; } }
         public override string DisplayName { get { return "Input overlay"; } }
 

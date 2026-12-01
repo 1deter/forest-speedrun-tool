@@ -27,6 +27,8 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed class MainWindowModule : OverlayModule
     {
+        public override ModuleKind Kind { get { return ModuleKind.Core; } }
+
         private const float TabStripHeight = 26f;
         private const float Pad = 8f;
 

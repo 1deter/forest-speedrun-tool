@@ -17,6 +17,8 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed class ExplorerModule : OverlayModule
     {
+        public override ModuleKind Kind { get { return ModuleKind.Dev; } }
+
         public override string Id { get { return "explorer"; } }
         public override string DisplayName { get { return "Type explorer"; } }
         public override bool HasPanel { get { return true; } }

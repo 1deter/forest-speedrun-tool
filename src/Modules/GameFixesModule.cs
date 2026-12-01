@@ -21,6 +21,8 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed class GameFixesModule : OverlayModule
     {
+        public override ModuleKind Kind { get { return ModuleKind.Core; } }
+
         public override string Id { get { return "gamefixes"; } }
         public override string DisplayName { get { return "Game fixes"; } }
 

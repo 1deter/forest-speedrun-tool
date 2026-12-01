@@ -37,6 +37,8 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed class SavestateModule : OverlayModule
     {
+        public override ModuleKind Kind { get { return ModuleKind.Practice; } }
+
         private const float LoadTimingTimeout = 180f;
 
         public override string Id { get { return "savestates"; } }

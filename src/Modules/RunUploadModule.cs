@@ -29,6 +29,8 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed partial class RunUploadModule : OverlayModule
     {
+        public override ModuleKind Kind { get { return ModuleKind.Core; } }
+
         public override string Id { get { return "upload"; } }
         public override string DisplayName { get { return "Run uploads"; } }
 

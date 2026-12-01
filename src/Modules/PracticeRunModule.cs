@@ -26,6 +26,8 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed partial class PracticeRunModule : OverlayModule
     {
+        public override ModuleKind Kind { get { return ModuleKind.Practice; } }
+
         public enum Reference { Best, Last, Average, BestSegments, Runner, LiveSplit }
 
         public override string Id { get { return "practicerun"; } }
