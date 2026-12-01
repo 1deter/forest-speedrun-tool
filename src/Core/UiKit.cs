@@ -405,7 +405,6 @@ namespace ForestOverlay.Core
             _title = new GUIStyle(_skin.label);
             _title.fontStyle = FontStyle.Bold;
             _title.fontSize = 13;
-
         }
 
         // --- styles --------------------------------------------------------------
