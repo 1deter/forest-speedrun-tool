@@ -238,12 +238,14 @@ with consent, and the runner can stop it at any time.
   The MCP keeps the replies that arrive between calls (`RemoteBridge`
   holds the `reply` lines of the output it skips) and shows them first in
   the next tool's text; the `replies` tool reads them alone. **Runner
-  side:** while the panel shows, the cursor is free, the player is held
-  and the game's keys are blocked (even with LockPlayerWhilePanelOpen off;
-  author, 2026-12-01), so Done / Can't / Help and the reply box are
-  clicked; it ends with the panel. Two optional unbound keys
-  (`[Hotkeys]`): `live.done` answers the current step Done; `live.reply`
-  focuses the reply box (Enter sends, Esc cancels). `Data/LiveSteps` (tested).
+  side:** the runner plays normally while the panel shows. Holding
+  `live.click` (default Left Alt, rebindable) frees the mouse and holds the
+  player with the game's keys blocked, so Done / Can't / Help and the reply
+  box are clicked; the hold lasts while the reply box has focus, until
+  Enter / Esc, even if the key is let go. The panel shows "Hold <key> to
+  click". Two optional unbound keys (`[Hotkeys]`): `live.done` answers the
+  current step Done; `live.reply` focuses the reply box (Enter sends, Esc
+  cancels). `Data/LiveSteps` (tested).
 - **Practice setup without the runner's clicks (T-0500).** Bridge commands
   of their own like `notice` (the guard stays shut; each changing one logs
   one `Bridge setup:` / `Upload:` line, marks practice and is refused in run

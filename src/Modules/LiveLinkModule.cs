@@ -113,20 +113,40 @@ namespace ForestOverlay.Modules
         public override void RegisterHotkeys(HotkeyMap map)
         {
             map.Add("live.stop", KeyCode.None, "Stop the live session with deter", StopKey);
+            // Held key: read each frame, so its action does nothing.
+            map.Add("live.click", KeyCode.LeftAlt, "Hold to click the live steps panel (frees the mouse, holds you still)", Nothing);
             map.Add("live.done", KeyCode.None, "Answer the current live step with its first button (Done)", DoneKey);
             map.Add("live.reply", KeyCode.None, "Type a reply to deter (frees the mouse, holds you still; Enter sends, Esc cancels)", ReplyKey);
+            for (int i = 0; i < map.Bindings.Count; i++)
+                if (map.Bindings[i].Id == "live.click") _clickKey = map.Bindings[i];
         }
 
-        // While the steps panel shows, the player is held, the cursor is
-        // free and the game's keys are blocked (author, 2026-12-01: a runner
-        // in play clicks Done / Can't / Help and the reply box). The block
-        // also keeps typed keys from walking or acting, and a click from
-        // swinging the held item. live.done / live.reply stay as optional
-        // unbound keys (T-0499).
+        // While the steps panel shows the runner plays normally. Holding
+        // live.click (default Left Alt) frees the mouse and holds the player,
+        // so Done / Can't / Help and the reply box can be clicked; the hold
+        // also blocks the game's keys, so a click never swings the held item.
+        // While the reply box has focus the hold stays until Enter / Esc even
+        // if the key is let go, so typing never leaks (author, 2026-12-01).
+        // live.done / live.reply stay as optional unbound keys (T-0499).
+        private static void Nothing() { }
+        private bool _typing;
+        private HotkeyMap.Binding _clickKey;
+        private const float HintH = 18f;
+        private KeyCode _hintKey = KeyCode.None;
+        private GUIContent _hint;
+
+        private bool ClickKeyHeld
+        {
+            get
+            {
+                HotkeyMap.Binding k = _clickKey;
+                return k != null && k.Key != KeyCode.None && Input.GetKey(k.Key);
+            }
+        }
         private bool _replyMode, _focusReply;
         private const string ReplyControl = "LiveReply";
 
-        public override bool HoldsPlayer { get { return _phase == Phase.Open && Steps.Active; } }
+        public override bool HoldsPlayer { get { return _phase == Phase.Open && Steps.Active && (_replyMode || _typing || ClickKeyHeld); } }
         public override bool WantsMouse { get { return HoldsPlayer; } }
 
         private void DoneKey()
@@ -146,6 +166,7 @@ namespace ForestOverlay.Modules
         private void LeaveReply()
         {
             _replyMode = false;
+            _typing = false;
             _focusReply = false;
             GUIUtility.keyboardControl = 0;
         }
@@ -283,7 +304,7 @@ namespace ForestOverlay.Modules
         {
             if (_phase != Phase.Open) return;
             float now = Time.unscaledTime;
-            if (_replyMode && !Steps.Active) _replyMode = false;
+            if (!Steps.Active) _replyMode = _typing = false;
 
             if (Ctx.Run.Active) { Stop("run mode started"); return; }
             if (LiveLink.IdleOver(now, _lastCommand, _idleSeconds) && !_bridge.RemoteBusy)
@@ -531,7 +552,7 @@ namespace ForestOverlay.Modules
             float listH = 0f;
             for (int i = 0; i < Steps.Count; i++) listH += _stepH[i];
             const float rowH = 26f;
-            float h = StepsPad + listH + 4f + rowH + rowH + StepsPad;
+            float h = StepsPad + listH + 4f + rowH + rowH + HintH + StepsPad;
             Rect box = new Rect(Mathf.Max(0f, (ui.VW - w) * 0.5f), 38f, w, h);
             WinPx.Box(box, GUIContent.none, UiKit.WidgetCard);
             WinPx.Box(box, GUIContent.none, UiKit.Outline);
@@ -563,6 +584,7 @@ namespace ForestOverlay.Modules
             float sendW = 56f;
             Event e = Event.current;
             bool typing = _replyMode || GUI.GetNameOfFocusedControl() == ReplyControl;
+            if (e.type != EventType.Layout) _typing = GUI.GetNameOfFocusedControl() == ReplyControl;
             if (typing && e.type == EventType.KeyDown)
             {
                 if (e.keyCode == KeyCode.Escape) { LeaveReply(); e.Use(); }
@@ -572,6 +594,19 @@ namespace ForestOverlay.Modules
             _replyText = WinPx.TextField(new Rect(box.x + StepsPad, y, inner - sendW - 6f, rowH - 2f), _replyText, LiveSteps.MaxReply);
             if (_focusReply && e.type == EventType.Repaint) { _focusReply = false; GUI.FocusControl(ReplyControl); }
             if (WinPx.Button(new Rect(box.xMax - StepsPad - sendW, y, sendW, rowH - 2f), TextSend)) SendReply();
+            y += rowH;
+
+            // How to click: the bound key's name (nothing when it is unbound).
+            KeyCode hk = _clickKey != null ? _clickKey.Key : KeyCode.None;
+            if (hk != KeyCode.None)
+            {
+                if (_hint == null || _hintKey != hk)
+                {
+                    _hintKey = hk;
+                    _hint = new GUIContent("Hold " + HotkeyMap.KeyName(hk) + " to click");
+                }
+                CrispText.Label(new Rect(box.x + StepsPad, y, inner, HintH), _hint, _stepStyle);
+            }
         }
 
         private void Answer(string button)
