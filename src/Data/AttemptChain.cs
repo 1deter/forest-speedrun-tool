@@ -303,6 +303,14 @@ namespace ForestOverlay.Data
             public string Code;
         }
 
+        /// A `split` line: the checkpoint row the timer reached and its time.
+        public sealed class SplitInfo
+        {
+            public long RealMs;
+            public int Row;
+            public long TimerMs;   // -1 = no timer
+        }
+
         public sealed class MoveInfo
         {
             public long RealMs;
@@ -339,6 +347,8 @@ namespace ForestOverlay.Data
             public readonly List<StepInfo> Steps = new List<StepInfo>();
             public readonly List<string> Flags = new List<string>();
             public int Splits;
+            /// The `split` lines, in order (Splits = their count).
+            public readonly List<SplitInfo> SplitLines = new List<SplitInfo>();
             public bool Ended;
             public string EndReason = "";
             public long EndMs = -1, FinalTimerMs = -1;
@@ -444,6 +454,9 @@ namespace ForestOverlay.Data
                                 !OptLong(p[3], out timer)) { r.Error = "bad split line"; return r; }
                             if (ms < last) { r.Error = "time goes backwards at a split"; return r; }
                             last = ms; r.Splits++;
+                            SplitInfo sp = new SplitInfo();
+                            sp.RealMs = ms; sp.Row = row; sp.TimerMs = timer;
+                            r.SplitLines.Add(sp);
                             break;
                         }
                         case "flag":

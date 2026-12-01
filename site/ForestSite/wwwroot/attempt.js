@@ -10,6 +10,8 @@
 const VERDICTS = {
   green: ["Checked", "The recording matches what the site saw while the run happened, and nothing else ran in the game."],
   amber: ["Partly checked", "Nothing contradicts it, but some of it can only be checked against the codes in the video."],
+  // Amber from the site's checks of the log (T-0476; forest-ux 2026-12-01): it wins over the codes' amber.
+  amberLog: ["Needs a look", "The log disagrees with itself, see below."],
   red: ["Problems found", "Something below contradicts the run, or something ran that a run does not allow."],
   running: ["In progress", "The attempt is still running, or its log has not reached the site yet."],
 };
@@ -35,7 +37,7 @@ async function attemptPage(id) {
   loading();
   let a;
   try { a = await api("/attempts/" + encodeURIComponent(id)); } catch (e) { return failed(e); }
-  const [head, says] = VERDICTS[a.verdict] || VERDICTS.running;
+  const [head, says] = VERDICTS[a.verdict === "amber" && a.checks && a.checks.length ? "amberLog" : a.verdict] || VERDICTS.running;
   const catName = a.rules ? a.rules.name : a.category;
   document.title = (catName || "Run") + " attempt" + (a.runnerName ? " by " + a.runnerName : "") + " · Forest Practice Runs";
 
@@ -195,6 +197,13 @@ async function attemptPage(id) {
     ? el("p", { class: "sub" }, "Not judged: " + (cat ? cat.name : "this category") + " does not use the anti-splice codes. A log that contradicts the site would still show here.")
     : a.recording ? lineList(a.recording.why.map(t => [a.recording.verdict, t]))
     : el("p", { class: "sub" }, a.online ? a.checkpoints + " checkpoint(s) so far. The verdict comes when the log arrives." : "Nothing yet.");
+  // The site's own checks of the log against itself (T-0476):
+  // amber, with the time; no category or client turns them off.
+  const checks = !a.checks ? null : el("section", null,
+    el("h2", null, "Checks on the log"),
+    el("p", { class: "note" }, "The site compares the log with itself: the splits in route order, and the final timer against the log's real time."),
+    lineList(a.checks.length ? a.checks.map(c => ["warn", c.text])
+      : [["ok", "Nothing in the log contradicts itself."]]));
   const findings = a.findings ? lineList(a.findings.map(f => [f.level, f.text, f.details]))
     : el("p", { class: "sub" }, "The game's report comes with the log, at the attempt's end.");
 
@@ -222,6 +231,7 @@ async function attemptPage(id) {
     el("section", null,
       el("h2", null, "What the site saw during the run"),
       recording),
+    checks,
     el("section", null,
       el("h2", null, "What ran in the game"),
       findings,
