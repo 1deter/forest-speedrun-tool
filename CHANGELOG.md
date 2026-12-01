@@ -5,6 +5,11 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.421 - 2026-12-01
+
+- Removed the font picker from Settings; the overlay always uses the default font.
+- Removed three experimental performance switches (fast save loads, half-rate shadows, no grass bending in caves) and the empty Experimental heading they left.
+
 ## v0.24.420 - 2026-12-01
 
 - Groundwork for the race build: the run timer and splits are now their own part of the tool, with their own tests. Timed runs, settings and hotkeys work as before.
