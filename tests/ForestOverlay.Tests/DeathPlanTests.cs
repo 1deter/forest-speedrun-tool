@@ -256,5 +256,15 @@ namespace ForestOverlay.Tests
             c.FlagsKnown = false;
             Assert.Contains("could not be read", DeathPlan.InPlaceRefusal(c));
         }
+
+        [Fact]
+        public void RunModeReloadUsesTheMenuPath()
+        {
+            Assert.False(DeathPlan.SkipMenu(true, true));
+            Assert.False(DeathPlan.StartsInGame(true, true, true));
+            Assert.True(DeathPlan.SkipMenu(false, true));
+            Assert.True(DeathPlan.StartsInGame(false, false, true));
+            Assert.False(DeathPlan.StartsInGame(false, false, false));
+        }
     }
 }

@@ -234,8 +234,9 @@ namespace ForestOverlay.Modules
         // ------------------------------------------------------------------
         // Called from inside PlayerStats.CheckDeath / Fell. Cheap, no throw.
         // Run mode: no revive unless the category allows it; Reload save on
-        // death follows the category - by default the runner's setting, the
-        // game's own load, a QoL saving menuing (author, 2026-10-02).
+        // death follows the category - the game's own load, a QoL saving
+        // menuing (author, 2026-10-02), always through the title screen in
+        // a run until T-0464 proves the in-game path equal (T-0463).
         private DeathAction Decide(DeathKind kind)
         {
             // Every death reloads a kept start state (T-0212; author: a
@@ -257,7 +258,7 @@ namespace ForestOverlay.Modules
                         return DeathAction.Revive;
                     case DeathOutcome.ReloadSave:
                         // In place starts from in game too (death skipped).
-                        return _skipMenuCfg.Value || _inPlaceCfg.Value ? DeathAction.QuickLoadInGame : DeathAction.QuickLoad;
+                        return DeathPlan.StartsInGame(Ctx.Run.Active, _skipMenuCfg.Value, _inPlaceCfg.Value) ? DeathAction.QuickLoadInGame : DeathAction.QuickLoad;
                     default:
                         return DeathAction.Normal;
                 }
@@ -441,7 +442,7 @@ namespace ForestOverlay.Modules
         /// Skip the title screen off, through the menu. `note`: why not in place.
         private void LoadWithLoad(string note)
         {
-            if (!_skipMenuCfg.Value)
+            if (!DeathPlan.SkipMenu(Ctx.Run.Active, _skipMenuCfg.Value))
             {
                 Ctx.Log.LogInfo("Quick-load: loading slot " + _quickLoadSlot + " via the title screen" + note + ".");
                 if (DeathHooks.GameOverNow()) StartMenuLoad("reloading slot " + _quickLoadSlot + "...");
@@ -634,10 +635,13 @@ namespace ForestOverlay.Modules
                 bool withLoad = UiKit.Toggle(new Rect(30, y, w - 30, 22), !_inPlaceCfg.Value, ReloadWithLoad);
                 if (withLoad && _inPlaceCfg.Value) { _inPlaceCfg.Value = false; _nextDeathAt = 0f; }
                 y += 24f;
-                bool skip = UiKit.Toggle(new Rect(50, y, w - 50, 22), _skipMenuCfg.Value,
-                                       " Skip the title screen (faster; off = load through the menu)");
-                if (skip != _skipMenuCfg.Value) _skipMenuCfg.Value = skip;
-                y += 24f;
+                if (!Ctx.Run.Active) // run mode ignores it (T-0463): not shown
+                {
+                    bool skip = UiKit.Toggle(new Rect(50, y, w - 50, 22), _skipMenuCfg.Value,
+                                           " Skip the title screen (faster; off = load through the menu)");
+                    if (skip != _skipMenuCfg.Value) _skipMenuCfg.Value = skip;
+                    y += 24f;
+                }
                 bool inPlace = UiKit.Toggle(new Rect(30, y, w - 30, 22), _inPlaceCfg.Value, ReloadInPlaceLabel);
                 if (inPlace && !_inPlaceCfg.Value) { _inPlaceCfg.Value = true; _nextDeathAt = 0f; }
                 y += 24f;
