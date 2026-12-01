@@ -826,6 +826,13 @@ Module kinds (T-0465):
 | Practice | Practice, Savestate, PracticeRun (what is left after T-0467), Deaths (revive, god mode, no stagger, in place), Community, Tas, Map, Paint, DebugView (freecam, trajectory) |
 | Dev | Bridge, Dump, Explorer, Qa, Developer, the profilers and census |
 
+Added (author, 2026-12-01): Timer (the manual stopwatch) is Core for now -
+it may go once timing is automatic, kept meanwhile for timing small things
+(T-0525 weighs it); LiveLink is Dev; ZoneEditor is Practice; Deaths is
+Practice until T-0470 splits it (revive, god mode, no stagger), whose
+reload-on-death half then goes to Core - the run file trusts nothing that
+can change the game for the runner.
+
 Proposed wording for T-0457's one-time question (the author confirms or
 edits it): "Send your timed runs and run attempts to forest.deter.cloud?
 Other people can see your runner name, times and route. You can change
