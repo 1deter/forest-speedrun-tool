@@ -176,16 +176,15 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   T-0526, T-0528 ('perf' run-category flag). `e2e.py --update` did not
   replace a hand-deployed build - use `update_game`. The game runs .421.
 
-- **2026-12-01 (v0.24.417, main):** released T-0463 (run mode: a
-  death reload always goes through the title screen; the skip toggle is
-  hidden in a run, decisions.md 2026-11-30); smoke passed, confirmed in
-  game. T-0492, T-0521, T-0462 confirmed earlier (.415/.416). Next: the
-  refactor goes on (`tasks.py next`: T-0465), T-0523 zone editor
-  controls. Test note: over the bridge `Health = 0` + `CheckDeath` fired
-  the death hook only some of the time (cause not found). Standing goal:
-  functional, aesthetic minimalism with feedback on every action (ux.md
-  *The goal* + *K*). New: T-0520 anonymous uploads, T-0522 HUD text at
-  low resolutions.
+- **2026-12-01 (v0.24.422, main):** **T-0529** one-command install live:
+  `irm https://forest.deter.cloud/install.ps1 | iex` (site `wwwroot/install.ps1`,
+  BepInEx 5.4.23.5 pinned + hash, then the latest DLL; fresh install proved
+  in game); README trimmed for runners, dev parts in `docs/development.md`.
+  **T-0526** (.422) results panel is Core `RunResultsModule`; smoke +
+  timed + runmode passed. Author: keep the stopwatch (T-0525 wontfix);
+  T-0499 wording approved, its default-keys question still parked;
+  no how-tos in the README. Open for the author: the run-file results
+  hint says "Restart..." with no Restart button there. Harness review due.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the
