@@ -32,7 +32,6 @@ namespace ForestOverlay.Modules
     public sealed partial class PracticeRunModule
     {
         private const int XN = ExtraPicks.Max;
-        private const int XMain = XN;   // the comparison line's slot in the aim arrays
         private const int XOk = 0, XNone = 1, XDup = 2, XLoading = 3, XNotOnBoard = 4, XFailed = 5;
 
         private ConfigEntry<string> _extraCfg;
