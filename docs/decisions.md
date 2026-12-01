@@ -915,3 +915,10 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   aren't gonna read the docs ... they just want the most frictionless
   experience practicing"): the timed-segment walkthrough stays out; the
   tool itself has to teach it.
+
+## Answers 2026-12-01
+
+- **The manual stopwatch stays** (T-0525): for runners who want
+  LiveSplit's functionality more fully.
+- **Live steps panel wording approved as built** (T-0499): "it's a niche
+  feature"; feedback once it is used.
