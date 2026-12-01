@@ -5,6 +5,11 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.424 - 2026-12-01
+
+- A savestate restore or checkpoint capture that fails partway no longer holds back the game's own cave clean-up for a few seconds.
+- Settings > Performance now says when the restore clean-up skip cannot cover a load in flight (after a game update).
+
 ## v0.24.423 - 2026-12-01
 
 - Live steps: hold Left Alt (rebindable) to free the mouse and click Done / Can't / Help or the reply box; you play normally the rest of the time.
