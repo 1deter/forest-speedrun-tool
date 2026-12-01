@@ -29,7 +29,7 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed class LiveLinkModule : OverlayModule
     {
-        public override ModuleKind Kind { get { return ModuleKind.Practice; } }
+        public override ModuleKind Kind { get { return ModuleKind.Dev; } }
 
         public override string Id { get { return "livelink"; } }
         public override string DisplayName { get { return "Live session"; } }

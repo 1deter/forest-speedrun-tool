@@ -38,7 +38,7 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed class DebugViewModule : OverlayModule
     {
-        public override ModuleKind Kind { get { return ModuleKind.Dev; } }
+        public override ModuleKind Kind { get { return ModuleKind.Practice; } }
 
         private const float Row = 24f;
         private const float MinSizeLimit = 1f;

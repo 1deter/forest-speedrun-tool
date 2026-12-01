@@ -59,7 +59,7 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed class DeathModule : OverlayModule
     {
-        public override ModuleKind Kind { get { return ModuleKind.Core; } }
+        public override ModuleKind Kind { get { return ModuleKind.Practice; } }
 
         private const float TitleTimeout = 60f;
 

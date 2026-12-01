@@ -33,7 +33,7 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed partial class CommunityModule : OverlayModule
     {
-        public override ModuleKind Kind { get { return ModuleKind.Core; } }
+        public override ModuleKind Kind { get { return ModuleKind.Practice; } }
 
         public const string DefaultUrl = "https://raw.githubusercontent.com/1deter/forest-speedrun-tool/main/community/";
         private const float StartupDelay = 5f;
