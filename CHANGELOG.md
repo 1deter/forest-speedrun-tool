@@ -5,6 +5,12 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.428 - 2026-12-02
+
+- Restarting a spot right after closing the book or putting away a blueprint no longer leaves the axe lowered and unusable.
+- A start state captured with the survival book open gives back the axe and the lit lighter, also when wearing clothes.
+- After restoring a start state captured while placing a blueprint, putting the blueprint away brings your axe back.
+
 ## v0.24.427 - 2026-12-02
 
 - Behind the scenes only: the tool's data code is now one shared piece with the website. Nothing changes in game.
