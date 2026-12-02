@@ -169,9 +169,16 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   is seen still green live (no admin token here). Server-side game-speed
   check filed as **T-0530** (P3; author left it to us).
 
-- **2026-12-01 (v0.24.426, loop R-0038):** T-0509, T-0528, T-0503
-  released and confirmed in game. forest-site did not load as a subagent
-  (file present; forest-dev stood in) - check it. Harness review due.
+- **2026-12-02 (v0.24.428, loop R-0039, author asleep):** confirmed
+  T-0464 (in-game death reload = menu reload but the console rain bonus),
+  T-0468 (preset saves load exactly through the game's own load),
+  T-0477 (v0.24.427: `src/Data` is a project; site deploys on its files
+  only), T-0487 (v0.24.428: axe raised after a book / blueprint restore).
+  **Parked for the author:** T-0531 (run mode back on the in-game reload?),
+  T-0469 (run starts: families re-roll per reset OK? preset storage),
+  T-0489 (L1 start not reproduced: close or ask the runner). Filed T-0532
+  (Full load removed an untaken rock). Harness review still due (author:
+  impactful work first).
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

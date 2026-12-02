@@ -2,6 +2,12 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-02 (v0.24.428 handoff, loop R-0039)
+
+- **2026-12-01 (v0.24.426, loop R-0038):** T-0509, T-0528, T-0503
+  released and confirmed in game. forest-site did not load as a subagent
+  (file present; forest-dev stood in) - check it. Harness review due.
+
 ## Moved out 2026-12-01 (v0.24.426 handoff)
 
 - **2026-12-01 (v0.24.422, main):** **T-0529** one-command install live:
