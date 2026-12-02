@@ -100,7 +100,7 @@ advantage.
 
 - **A run spot.** A spot with a run category (`run = Any%`, the editor's
   *Run* field; author: only *marked* spots, so packs can still hold
-  practice segments) and a start state. Restart (F7, the Runs tab, the
+  practice segments) and a run preset as its start state. Restart (F7, the Runs tab, the
   editor) on it loads the start state **through the game's own load**
   (T-0469; decisions.md *Refactor and race build*) - not the savestate
   restore: no fix-ups after the load (`SavestateModule` is not involved,
@@ -108,7 +108,7 @@ advantage.
   player where it has them, as vanilla does. The attempt starts once in
   game. The report's `started` line and the chain header name the
   category, the spot (community or own, its id) and the start-state hash
-  - SHA-256 of what loaded - and whether it was a preset save or a capture.
+  - SHA-256 of the preset save as shipped.
 - **How it loads** (`Core/IRunStart`, `Game/RunStartLoad`): the mode's
   cheat statics off first (`GodMode`, `InfiniteEnergy`, `NoSurvival`,
   `Creative`, `UnlimitedHairspray` - they survive the game's own load,
@@ -129,11 +129,19 @@ advantage.
   save's name; its hash is the run's start-state hash. The file still
   carries the save's level data as `data` (older versions and the
   practice restore read that; they ignore `resume`). Made from the save
-  the game has loaded: load the preset from the title screen, then
-  `call ..._modules[practice].BridgePresetFromSlot <spot id>` (no button
-  yet). A run spot whose start state is a capture (no `resume`) loads
-  its `data` through the same load with Resume's difficulty rule
-  (`Data/RunPreset.LoadDifficulty`) - still no fix-ups. Cannibal
+  the game has loaded: load the preset from the title screen, then the
+  spot's Start state section, **Use this slot's save** (under Capture;
+  a second click within 3 s when it replaces a start state or retires
+  times; the spawn moves to where the player stands; the bridge:
+  `call ..._modules[practice].BridgePresetFromSlot <spot id>`, the same
+  code). It stays in the practice file (rule 12): it is the spot
+  editor's setup, and runners get run spots ready-made. **A run spot
+  whose start state is a capture refuses to start** (author,
+  2026-12-02: a capture is "close to vanilla", which runs must avoid):
+  no load, the status line `This spot has no slot save - Use this
+  slot's save first.` (`Data/RunPreset.StartRefusal`, tested; log
+  `Restart '<id>': no run - its start state is a capture, not a slot
+  save.`). Cannibal
   families and greebles are rolled again on every start, as vanilla does
   (author, 2026-12-02: fine for runs).
 - **Restart on the run spot during a run is a reset** - the attempt ends,

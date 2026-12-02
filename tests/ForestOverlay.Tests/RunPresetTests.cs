@@ -46,27 +46,35 @@ namespace ForestOverlay.Tests
             Assert.True(f.StateMatches(Segment.StateHash(Save)));
             Assert.False(f.StateMatches(Segment.StateHash(f.Data)));
 
-            RunPreset p = RunPreset.From(f, f.StateHash());
+            RunPreset p = RunPreset.From(f);
             Assert.True(p.IsPreset);
-            Assert.Equal(Save, p.LoadText);
+            Assert.Equal(Save, p.Save);
             Assert.Equal(Segment.StateHash(Save), p.Hash);
-            Assert.Equal("", p.Legacy);
             Assert.Equal("Normal", p.Mode);
         }
 
+        // Author, 2026-12-02: only the game's own save starts a run; a
+        // capture is refused with what to do about it.
         [Fact]
-        public void Capture_HashIsTheData_AndKeepsTheLegacyName()
+        public void StartRefusal_OnlyASlotSaveStartsARun()
+        {
+            Assert.Null(RunPreset.StartRefusal(Preset()));
+            SavestateFile capture = Preset();
+            capture.Resume = "";
+            Assert.Equal(RunPreset.NoSaveRefusal, RunPreset.StartRefusal(capture));
+            Assert.Equal("This spot has no slot save - Use this slot's save first.", RunPreset.NoSaveRefusal);
+            Assert.NotNull(RunPreset.StartRefusal(null));
+            Assert.False(RunPreset.From(capture).IsPreset);
+        }
+
+        [Fact]
+        public void Capture_HashIsTheData()
         {
             SavestateFile f = Preset();
             f.Resume = "";
             Assert.False(f.IsPreset);
             Assert.Equal(Segment.StateHash(f.Data), f.StateHash());
-
-            RunPreset p = RunPreset.From(f, Segment.HashText(f.Data));   // a spot named before T-0414
-            Assert.False(p.IsPreset);
-            Assert.Equal(f.Data, p.LoadText);
-            Assert.Equal(Segment.HashText(f.Data), p.Legacy);
-            Assert.Equal("", RunPreset.From(f, f.StateHash()).Legacy);
+            Assert.True(f.StateMatches(Segment.HashText(f.Data)));   // a spot named before T-0414
         }
 
         // The `resume` line round-trips, and a reader that does not know it
@@ -112,15 +120,13 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void Describe_NamesKindModeAndHash()
+        public void Describe_NamesModeAndHash()
         {
-            RunPreset p = RunPreset.From(Preset(), "");
+            RunPreset p = RunPreset.From(Preset());
             Assert.Equal("preset save Normal, " + p.Hash.Substring(0, 12), p.Describe());
             SavestateFile c = Preset();
-            c.Resume = "";
             c.Difficulty = "Creative";
-            RunPreset q = RunPreset.From(c, "");
-            Assert.StartsWith("capture Creative (Peaceful), ", q.Describe());
+            Assert.StartsWith("preset save Creative (Peaceful), ", RunPreset.From(c).Describe());
         }
     }
 }

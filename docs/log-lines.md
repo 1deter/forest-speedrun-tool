@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-259 prefixes from 948 log calls.
+259 prefixes from 949 log calls.
 
 ## `ActionReaders`
 
@@ -1644,6 +1644,7 @@ Written by PracticeModule.cs, SavestateModule.cs; info / warning.
 - info `Restart '<s.Id>': keep loaded off for now - the areas after the restore are not the start state's.`
 - info `Restart '<s.Id>': kept loaded - no restore, <note>.`
 - info `Restart '<s.Id>': kept loaded - the next restarts skip the start state while no scene loads.`
+- info `Restart '<s.Id>': no run - its start state is a capture, not a slot save.`
 - info `Restart '<s.Id>': no start state - teleport only.`
 - info `Restart '<s.Id>': restoring its start state <..>`
 - info `Restart '<s.Id>' (kept): <held>.`

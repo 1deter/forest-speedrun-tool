@@ -175,6 +175,13 @@ concept before changing its feature. Where the code lives:
   whose file does not match the hash logs a warning. Each restart logs
   `Restart '<id>': ...`; a refused or failed one still teleports and says
   why under the buttons, or — window closed — in `Ctx.Notice`.
+  **Use this slot's save** (under Capture, T-0469): the save the game was
+  loaded from, as the game keeps it, becomes the start state (a run
+  preset, `resume` line) and the spawn moves to where you stand; the only
+  start state a **run spot** starts from - a run spot holding a capture
+  refuses its Restart (`This spot has no slot save - Use this slot's save
+  first.`; docs/run-mode.md *What starts a run*). Practice restarts still
+  restore it the savestate way.
   **Keep loaded** (*Start state* row toggle, `keep = loaded`, not part of
   the route; T-0212, author 2026-10-10 - lab skip needs the endgame loaded
   once, not every restart): the first restart restores; 2 s on, when the

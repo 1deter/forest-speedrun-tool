@@ -398,8 +398,9 @@ splits and attempts, T-0467), `savestates`, `settings`,
 `_report`. The match ignores case; an unknown Id answers
 `no item with Id '<x>'; ids: ...`.
 **Run mode starts on a run spot's Restart** (a spot with `run =
-<category>` and a start state - the game's own load since T-0469, a
-preset made by `_modules[practice].BridgePresetFromSlot <id>`; a new game has not
+<category>` and a run preset start state - the game's own load since T-0469, a
+preset made by `_modules[practice].BridgePresetFromSlot <id>` (the Start
+state section's *Use this slot's save*); a capture is refused; a new game has not
 started one since v0.24.213, docs/run-mode.md *What starts a run*):
 during it Go / `restart` / savestates are refused (`go` / `restart`
 answer the refusal since T-0110; for the other commands check the

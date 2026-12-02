@@ -2241,7 +2241,7 @@ namespace ForestOverlay.Modules
         {
             if (Busy) return "a savestate action is still running";
             if (Ctx.Run.Refuse("savestates", "start state from the slot")) return Ctx.Run.RefusedText("Start state from the slot");
-            if (PlayerRef.AtTitleScreen) return "load the preset save first";
+            if (PlayerRef.AtTitleScreen) return "load the save from the title screen first";
             string name, level, data, error;
             string save = _bridge.ReadSlotSave(out name, out level, out data, out error);
             if (save == null) return error;

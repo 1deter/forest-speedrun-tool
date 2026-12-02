@@ -538,7 +538,7 @@ namespace ForestOverlay.Game
             {
                 string key = (_playerName != null ? _playerName.GetValue(null) as string : "") + "__RESUME__";
                 string text = _prefsGetString.Invoke(null, new object[] { key, "", true }) as string;
-                if (string.IsNullOrEmpty(text)) { error = "the slot has no save (load the preset from the title screen first)"; return null; }
+                if (string.IsNullOrEmpty(text)) { error = "this game is not from a save slot - load the save from the title screen first"; return null; }
                 object entry = _deserializeEntry.Invoke(null, new object[] { Convert.FromBase64String(text) });
                 if (entry == null) { error = "the save entry did not read"; return null; }
                 data = _entryData.GetValue(entry) as string;

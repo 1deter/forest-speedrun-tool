@@ -24,8 +24,8 @@ namespace ForestOverlay.Game
     // 2. GameSetup: Standard game type (what the title screen's Awake and
     //    the pause menu's exit leave; Resume sets Creative itself for a
     //    Creative save) and InitType Continue (TitleScreen.OnLoad's one
-    //    write, IL). A capture (no preset save) gets Resume's difficulty
-    //    rule from its `difficulty` line (Data/RunPreset.LoadDifficulty).
+    //    write, IL). The difficulty is Resume's own, from the save's name.
+    //    Only a preset save loads (a capture is refused: Data/RunPreset).
     // 3. At the title screen: the menu's own load (Game/TitleLoad.Start:
     //    OnSinglePlayer + OnSlotSelection; its loader fills the prefab
     //    list). In game: T-0531's in-game reload - the prefab list
@@ -49,8 +49,8 @@ namespace ForestOverlay.Game
         private MethodInfo _resume;
         private PropertyInfo _isDeserializing;
         private FieldInfo _finishGameLoad;
-        private MethodInfo _setGameType, _setDifficulty, _setInitType;
-        private Type _gameTypes, _difficultyModes;
+        private MethodInfo _setGameType, _setInitType;
+        private Type _gameTypes;
         private object _initContinue;
         private bool _bound;
 
@@ -74,7 +74,7 @@ namespace ForestOverlay.Game
         public bool Busy { get { return _busy; } }
 
         // LevelSerializer.Resume / IsDeserializing, GameSetup.SetGameType /
-        // SetDifficulty / SetInitType, Scene.FinishGameLoad (IL, ilscan type).
+        // SetInitType, Scene.FinishGameLoad (IL, ilscan type).
         private void Bind()
         {
             Type ls = GameBridge.FindGameType("LevelSerializer");
@@ -87,12 +87,9 @@ namespace ForestOverlay.Game
             if (setup != null)
             {
                 PropertyInfo game = setup.GetProperty("Game", Stat);
-                PropertyInfo diff = setup.GetProperty("Difficulty", Stat);
                 PropertyInfo init = setup.GetProperty("Init", Stat);
                 _gameTypes = game != null ? game.PropertyType : null;
-                _difficultyModes = diff != null ? diff.PropertyType : null;
                 if (_gameTypes != null) _setGameType = setup.GetMethod("SetGameType", Stat, null, new[] { _gameTypes }, null);
-                if (_difficultyModes != null) _setDifficulty = setup.GetMethod("SetDifficulty", Stat, null, new[] { _difficultyModes }, null);
                 if (init != null)
                 {
                     _setInitType = setup.GetMethod("SetInitType", Stat, null, new[] { init.PropertyType }, null);
@@ -104,12 +101,12 @@ namespace ForestOverlay.Game
             if (scene != null) _finishGameLoad = scene.GetField("FinishGameLoad", Stat);
             if (_finishGameLoad != null && _finishGameLoad.FieldType != typeof(bool)) _finishGameLoad = null;
 
-            _bound = _resume != null && _finishGameLoad != null && _setGameType != null && _setDifficulty != null &&
+            _bound = _resume != null && _finishGameLoad != null && _setGameType != null &&
                      _setInitType != null && _initContinue != null;
             if (!_bound)
                 _log.LogWarning("Run start: the game's load members were not all found (Resume " + (_resume != null) +
                                 ", FinishGameLoad " + (_finishGameLoad != null) + ", GameSetup " +
-                                (_setGameType != null && _setDifficulty != null && _setInitType != null && _initContinue != null) +
+                                (_setGameType != null && _setInitType != null && _initContinue != null) +
                                 ") - run spots cannot start.");
         }
 
@@ -125,7 +122,7 @@ namespace ForestOverlay.Game
         {
             if (_busy) return "a run start is already loading";
             if (!_bound) return "the game's load is not available (see the log)";
-            if (p == null || p.LoadText.Length == 0) return "the start state holds no save";
+            if (p == null || !p.IsPreset) return "the start state holds no slot save";
             if (IsDeserializing()) return "the game is already loading";
             bool atTitle = PlayerRef.AtTitleScreen;
 
@@ -137,13 +134,6 @@ namespace ForestOverlay.Game
             {
                 _setGameType.Invoke(null, new[] { Enum.Parse(_gameTypes, "Standard") });
                 _setInitType.Invoke(null, new[] { _initContinue });
-                if (!p.IsPreset)
-                {
-                    bool creative;
-                    string diff = RunPreset.LoadDifficulty(p.Mode, out creative);
-                    _setDifficulty.Invoke(null, new[] { Enum.Parse(_difficultyModes, diff) });
-                    if (creative) _setGameType.Invoke(null, new[] { Enum.Parse(_gameTypes, "Creative") });
-                }
             }
             catch (Exception ex) { return "the game setup refused: " + (ex.InnerException ?? ex).Message; }
 
@@ -151,10 +141,10 @@ namespace ForestOverlay.Game
             // runner's slot (TitleLoad.RunStartLoading; one timeout: ours).
             TitleLoad.RunStartLoading = true;
             string error;
-            if (atTitle) error = TitleLoad.Start(p.LoadText, p.IsPreset, true);
+            if (atTitle) error = TitleLoad.Start(p.Save, true, true);
             else
             {
-                error = TitleLoad.Arm(p.LoadText, p.IsPreset);
+                error = TitleLoad.Arm(p.Save, true);
                 if (error == null)
                 {
                     string prefabs = PrefabList.Ensure();

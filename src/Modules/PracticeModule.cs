@@ -177,7 +177,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent QuickLoadHint =
             new GUIContent("Quick load: in place, fastest. Full load is the game's full reset (a scene load) for states Quick load misses.");
         private static readonly GUIContent RunHint =
-            new GUIContent("A category (Any%, ...) makes this a run spot: Restart here starts a run (Full load, practice locked) and resets it. Needs a start state. Empty = practice.");
+            new GUIContent("A category (Any%, ...) makes this a run spot: Restart here starts a run (the game's own load, practice locked) and resets it. Needs a slot save as its start state (Use this slot's save). Empty = practice.");
         private RunModeModule _runMode;
         private static readonly GUIContent FullLoadHint =
             new GUIContent("Full load: the game's full reset with a scene load, slower. Quick load is in place and fastest.");
@@ -185,6 +185,9 @@ namespace ForestOverlay.Modules
         private float _deleteSiteArmedUntil;
         private Segment _deleteSiteFor;
         private float _captureStartArmedUntil;
+        private float _slotSaveArmedUntil;
+        private static readonly GUIContent SlotSaveHint =
+            new GUIContent("The save this game was loaded from becomes the start state, as the game keeps it - what a run spot starts from. The spawn moves to where you stand.");
         // Keep loaded (T-0212): which restarts may skip the start state.
         private readonly KeepLoaded _keep = new KeepLoaded();
         private static readonly GUIContent KeepLoadedHint =
@@ -665,6 +668,7 @@ namespace ForestOverlay.Modules
         /// own load (Core/IRunStart), not the savestate restore - no
         /// fix-ups, no teleport after: the save puts the player where it
         /// has them, as vanilla does. Run mode starts the attempt once in game.
+        /// Its start state must be a slot save (`Use this slot's save`).
         private void StartRun(Segment s, string cause, RestartFrom from)
         {
             if (Ctx.RunStart == null) { _status = "Run starts are not available (see the log)."; return; }
@@ -681,7 +685,18 @@ namespace ForestOverlay.Modules
                 if (!Host.AnyPanelOpen()) Ctx.Notice.Show(msg, 7f);
                 return;
             }
-            RunPreset preset = RunPreset.From(f, s.StartState);
+            // Only the game's own save starts a run (author, 2026-12-02): a
+            // capture is refused, before anything ends or loads.
+            string refusal = RunPreset.StartRefusal(f);
+            if (refusal != null)
+            {
+                Ctx.Log.LogInfo("Restart '" + s.Id + "': no run - its start state is a capture, not a slot save.");
+                _refusedByRun = refusal;   // the bridge's `restart` answers it
+                RestartStatus(s, from, refusal);
+                if (!Host.AnyPanelOpen()) Ctx.Notice.Show(refusal, 7f);
+                return;
+            }
+            RunPreset preset = RunPreset.From(f);
             text = null;
 
             string turnedOn = TurnPracticeOnFor(s, true, from);
@@ -936,14 +951,50 @@ namespace ForestOverlay.Modules
             Segment s = _library.ById(id);
             if (s == null) return "no practice entry '" + id + "' (spots lists them)";
             if (_savestates == null) return "no savestates module";
-            if (!_library.IsIdAvailable(s.Id, s)) FreshId(s);
+            return PresetFromSlot(s);
+        }
+
+        /// The Start state section's "Use this slot's save": as Capture, a
+        /// second click within 3 s when it replaces a start state or
+        /// retires recorded times.
+        private void UseSlotSave(Segment s)
+        {
+            if (Time.unscaledTime > _slotSaveArmedUntil)
+            {
+                string replaces = _savestates.HasStartState(s)
+                    ? "This replaces the start state of '" + s.Name + "' (" + _savestates.DescribeStartState(s) + ")."
+                    : null;
+                string warning = RetireWarning(s);
+                if (replaces != null || warning != null)
+                {
+                    _slotSaveArmedUntil = Time.unscaledTime + 3f;
+                    StartStatus((replaces != null ? replaces + " " : "") + (warning != null ? warning + " " : "") +
+                                "Click Use this slot's save again within 3 s.");
+                    return;
+                }
+            }
+            _slotSaveArmedUntil = 0f;
+            PresetFromSlot(s);
+        }
+
+        /// The current slot's own save as the spot's start state (Savestate
+        /// module), the spawn where the player stands; says so under the
+        /// buttons. Null, or why not.
+        private string PresetFromSlot(Segment s)
+        {
+            if (!_library.IsIdAvailable(s.Id, s)) FreshId(s);   // the start state is named after it
             string error = _savestates.StartStateFromSlot(s);
-            if (error != null) return error;
+            if (error != null)
+            {
+                StartStatus("Not taken: " + error + ".");
+                return error;
+            }
             SetSpawnHere(s);
+            _current = s;   // as Capture: F7 now restarts this spot
             _keep.Drop("a new start state was taken");
             RefreshStartStateLabel(s);
             Touch(s);
-            StartStatus("Start state is the slot's own save - " + SaveStartStateChange(s));
+            StartStatus("This slot's save is the start state - F7 now restarts '" + s.Name + "'. " + SaveStartStateChange(s));
             return null;
         }
 
@@ -2575,6 +2626,7 @@ namespace ForestOverlay.Modules
                     StartStatus("");
                     // An armed "Sure?" belongs to the entry it was asked on.
                     _captureStartArmedUntil = 0f;
+                    _slotSaveArmedUntil = 0f;
                     _deleteStartArmedUntil = 0f;
                 }
                 RefreshStartStateLabel(s);
@@ -2595,6 +2647,13 @@ namespace ForestOverlay.Modules
             // Says which load it does (maks: the old toggle was unclear).
             if (WinPx.Button(new Rect(272, y - 2, 110, 22),
                            s.StartRestoreWithLoad ? "Restart (Full)" : "Restart (Quick)")) Restart(s);
+            y += 26f;
+            // Under Capture: the game's own save instead of a capture - a
+            // run spot's start state (T-0469).
+            GUI.enabled = !_savestates.Busy && s.Id.Length > 0;
+            Rect slotSave = new Rect(80, y - 2, 186, 22);
+            if (WinPx.Button(slotSave, Time.unscaledTime <= _slotSaveArmedUntil ? "Sure?" : "Use this slot's save")) UseSlotSave(s);
+            UiKit.Hint(slotSave, SlotSaveHint);
             GUI.enabled = true;
             y += 26f;
 
