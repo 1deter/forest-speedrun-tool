@@ -1,4 +1,4 @@
-﻿# ForestOverlay — project context
+# ForestOverlay — project context
 
 A BepInEx plugin for **The Forest**: speedrun information, practice tooling,
 and a segment/run system with ghosts and deltas. Game internals live in
@@ -160,14 +160,13 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-02 (v0.24.432, loop R-0041, 5 rounds):** T-0535 (run-mode
-  HUD line one line), T-0530 (game clock in run logs; the site flags a
-  sped-up game, and from v0.24.431 a log without the clock) and T-0537
-  (its excuse tested) released and confirmed in game. T-0533: parity
-  test plan approved by the author - the sampler is next (hard). T-0536
-  reshaped: official runs use no zones (decisions.md *Answers
-  2026-12-02*), a researcher plan first. T-0489 closed. Next run: with
-  the game up.
+- **2026-12-02 (v0.24.432, main):** T-0533 round 1 merged + pushed: the
+  read-only parity sampler (tools/ParitySampler, parity-side.py, lint
+  guards; checker accept). Round 2 next (task notes): capture cannibal AI
+  state + greeble drawn kinds (author: critical), prove the base-class
+  .cctor read live, then parity-drive / parity-compare and the vanilla
+  baseline. T-0493 not reproduced (parked, runner's details asked).
+  T-0538 filed (cap forest `log` lines - context cost).
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

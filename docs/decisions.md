@@ -926,6 +926,10 @@ never used a mod loader), so the install becomes one command. Task T-0529.
 
 ## Answers 2026-12-02
 
+- **Parity sampler (T-0533, author)**: the ~0.36 s frame at each heavy
+  snapshot is fine - the sampler is a temporary test tool, never shipped.
+  Cannibal AI state and greeble drawn kinds are critical and must be
+  captured before the sampling campaign (round 1 left them as gaps).
 - **Vanilla parity (author)**: run mode is 1:1 with vanilla, plus every
   load-time and overall improvement possible; practice mode has more
   tolerance but should be as close to vanilla as it can, 1:1 ideally.
