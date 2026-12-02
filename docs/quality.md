@@ -31,7 +31,7 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 | Area | Grade | Verification | Legibility | Stability | Gaps | Tasks | Reviewed |
 |---|---|---|---|---|---|---|---|
 | Savestates | C | A | C | A | C | T-0046, T-0058, T-0424, T-0426, T-0429, T-0450, T-0493, T-0532 | 2026-12-02 |
-| Timed runs | C | B | B | A | C | T-0489, T-0502 | 2026-11-30 |
+| Timed runs | C | B | B | A | C | T-0502 | 2026-12-02 |
 | Practice | C | A | C | A | B | T-0046, T-0432 | 2026-11-30 |
 | Run mode | B | A | A | A | B | T-0243 | 2026-11-30 |
 | Information tabs | B | B | A | A | B | | 2026-11-30 |
@@ -111,6 +111,7 @@ LiveSplit, uploads.
   The autosplitter Var Viewer values are all HUD values, dockable
   (Passengers found, Loads: T-0366, confirmed v0.24.352).
 - Re-graded 2026-11-30 (weekly cleanup): Verification A -> B and Gaps B -> C: v0.24.407 shipped the practice clock stuck at 0 after every restart (the restart hold's flag never cleared; T-0497's unit test hid it, the e2e `timed` journey did not catch it); the fix (T-0502, v0.24.408) is not yet seen in game, and L1's start never firing after a restart (T-0489, P2) is open. `PracticeRunModule.cs` 1,610 and `.Splits.cs` 1,329 lines. Since 2026-10-21: T-0457 (uploads off until the runner says yes), T-0494, T-0495, T-0497, T-0500, T-0501 - all released, none confirmed yet. Back to B once T-0502 is seen in game and T-0489 is settled.
+- Re-graded 2026-12-02: T-0489 closed as not reproducible (author; T-0486's box default is the remedy, the preview default is T-0536). Gaps stays C until T-0502 is seen in game.
 
 ### Practice
 
