@@ -26,6 +26,8 @@ namespace ParitySampler
     // Events (scenes, cave, death, save, label) go in as they happen.
     // config/ParitySampler/path.txt (line 1 path id, line 2 sample n) names
     // the next sample; label.txt (any text) asks for a labelled heavy now.
+    // state.txt (rewritten every 1 s: scene, loaded, since_load, heavies,
+    // file) tells scripts/parity-drive.py where the game is - no bridge.
     // ------------------------------------------------------------------
     [BepInPlugin(Guid, "ParitySampler", Version)]
     public sealed class SamplerPlugin : BaseUnityPlugin
@@ -74,6 +76,8 @@ namespace ParitySampler
                 Directory.CreateDirectory(_root);
                 ClassInit.SelfTest();
                 Logger.LogInfo("ParitySampler: cctor check " + (ClassInit.Ok ? "ON" : "OFF") + " - " + ClassInit.Report);
+                ClassInit.BaseProbe();
+                Logger.LogInfo("ParitySampler: base-class probe - " + ClassInit.BaseReport);
                 GameRefs.Bind();
                 if (GameRefs.Missing.Length > 0) Logger.LogWarning("ParitySampler: not found: " + GameRefs.Missing);
                 _unityLog.Attach();
@@ -142,6 +146,7 @@ namespace ParitySampler
                 _nextSlow = now + 1f;
                 ScanResume(true);
                 CheckLabel();
+                WriteState(now);
             }
             if (!_loaded) return;
 
@@ -260,6 +265,7 @@ namespace ParitySampler
             _unityLog.NewSample();
             _cave = null;
             _dead = null;
+            _heavies = 0;
             _heavyAt.Clear();
             _heavyWhy.Clear();
             Schedule(now + 5f, "load+5");
@@ -302,6 +308,7 @@ namespace ParitySampler
         {
             Stopwatch sw = Stopwatch.StartNew();
             string seq = "h" + (++_seq);
+            _heavies++;
             Json j = new Json();
             j.Obj().KV("type", "heavy").KV("seq", seq).KV("reason", why);
             Stamp(j, now);
@@ -382,6 +389,29 @@ namespace ParitySampler
             }
         }
 
+        private int _heavies;
+
+        /// The driver's view (key=value lines): the active scene, whether a
+        /// sample is open, seconds since its load, heavies written in it, its file.
+        private void WriteState(float now)
+        {
+            try
+            {
+                string text = "scene=" + SceneManager.GetActiveScene().name + "\n" +
+                              "loaded=" + (_loaded ? "true" : "false") + "\n" +
+                              "since_load=" + (_loaded ? (now - _loadAt).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) : "-1") + "\n" +
+                              "heavies=" + _heavies + "\n" +
+                              "load_index=" + _loadIndex + "\n" +
+                              "file=" + (_file.IsOpen ? Path.GetFileName(_file.Path) : "") + "\n" +
+                              "frame=" + UnityEngine.Time.frameCount + "\n";
+                string f = Path.Combine(_root, "state.txt");
+                File.WriteAllText(f + ".tmp", text);
+                if (File.Exists(f)) File.Delete(f);
+                File.Move(f + ".tmp", f);
+            }
+            catch (Exception) { }
+        }
+
         private void CheckLabel()
         {
             string f = Path.Combine(_root, "label.txt");
@@ -438,7 +468,9 @@ namespace ParitySampler
             Preset(j);
 
             j.Key("cctor_check").Obj().KV("on", ClassInit.Ok).KV("offset", ClassInit.Offset).KV("mask", ClassInit.Mask)
-                .KV("report", ClassInit.Report).EndObj();
+                .KV("report", ClassInit.Report).KV("base_probe", ClassInit.BaseReport)
+                .KV("derived_read_inits_base", ClassInit.DerivedReadInitsBase.HasValue ? ClassInit.DerivedReadInitsBase.Value.ToString() : null)
+                .EndObj();
             j.Key("read_rules").Obj().Key("game_getters").Arr();
             for (int i = 0; i < Allowed.GameGetterNames.Length; i++) j.Val(Allowed.GameGetterNames[i]);
             j.EndArr().KV("missing_members", GameRefs.Missing).EndObj();
