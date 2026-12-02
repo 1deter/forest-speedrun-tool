@@ -374,7 +374,10 @@ a tree / bush spot with no cannibals (428, 78, -4) (pines, a
 (360, 75, 1050), cave streaming as a run enters a cave: `tp 1283.92
 -70.59 612.88` (the Cave 6 test spot) from the surface - the real cave
 loads and clean-ups run (`Load timing:` lines), `tp 428 78 -4` back,
-inside the red elevator car `tp -711 -432 967` (start
+inside the red elevator car `tp -711 -432 967` - only with the lab
+already loaded (from the surface the cave does not load and the player
+falls into the void: forest-tester twice on 2026-12-02; get there by a
+spot / savestate whose start state is in it) (start
 its ride: `call <ElevatorSystem, type ElevatorSystem all>
 ElevatorSystem.GotoRemotePoint`; `MoveToDownPosition` only moves the
 car), a cannibal family: `tp 523 56.3 10 180` (20 m north of spawner
