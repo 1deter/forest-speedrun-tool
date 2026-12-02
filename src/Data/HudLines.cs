@@ -351,13 +351,6 @@ namespace ForestOverlay.Data
             return line.Length <= max ? line : line.Substring(0, max - 2) + "..";
         }
 
-        /// The update check's message; compact drops the version an
-        /// up-to-date install already shows in the title.
-        public static string Update(string message, bool compact)
-        {
-            return UpdateText(message, compact);
-        }
-
         /// A flag cut for the HUD line, which must stay one grid cell
         /// (44 characters, T-0535): "the test bridge is on" -> "test bridge".
         public static string HudReason(string flag)
@@ -371,7 +364,9 @@ namespace ForestOverlay.Data
             return r;
         }
 
-        private static string UpdateText(string message, bool compact)
+        /// The update check's message; compact drops the version an
+        /// up-to-date install already shows in the title.
+        public static string Update(string message, bool compact)
         {
             if (message == null) return "";
             if (compact && message.StartsWith("up to date", StringComparison.Ordinal)) return "up to date";
