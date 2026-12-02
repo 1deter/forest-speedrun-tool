@@ -3,8 +3,8 @@
 Loaded by itself when work touches `site/`. Commands, the formats, local
 work and the map of `docs/website.md`: [`docs/areas/site.md`](../docs/areas/site.md).
 
-- **A push to `main` deploys the live site** (`site/`, `src/Data/`,
-  `community/`). Agents never push; the main session does.
+- **A push to `main` deploys the live site** (`site/`, `community/`, and the
+  `src/Data/` files `site.yml` lists). Agents never push; the main session does.
 - **Security:** CSP - no CDN scripts (vendor them in `wwwroot/vendor`), no
   inline handlers; every write endpoint authenticated; admin endpoints
   under the `admin` group; owner-only actions check ownership. Runner text
