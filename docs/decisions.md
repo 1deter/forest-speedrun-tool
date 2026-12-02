@@ -949,3 +949,12 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   T-0533's parity check. One that fails it but still helps can go to
   the practice build only; one that changes how the game plays is never
   added, in either build (author: "we don't add it at all. simple").
+- **Official runs use no zones** (T-0536, T-0489 answer): every category
+  is one start rule (speedrun.com: the timer starts when the player takes
+  control with intent to start the run - eating, picking up an item,
+  starting a movement) and an end trigger, for accurate and consistent
+  start / end; the runner picks their own splits in between. Comparisons:
+  pull a previous runner's run from the site and compare it against the
+  client's own splits, not the saved runner's splits. In practice the
+  zone preview stays as it is (on by default, start green / checkpoint
+  amber / end red).
