@@ -3261,6 +3261,32 @@ of 11 more death-menu and 10 more in-game loads:
 Load time, death to `FinishGameLoad`: in game ~10 s, through the menu
 12-14 s (this PC, polled every ~0.5 s).
 
+### One random stream, advanced every frame (T-0533, IL + bridge, 2026-12-02)
+
+`UnityEngine.Random` is a single global xorshift stream (`Random.state`
+= `s0..s3`; one draw shifts it by one word). Standing still in the
+plane (Slot 3, v0.24.429), `Random.state` read on consecutive frames
+moved by a varying number of draws a frame (2 and more). Its readers
+(ILScan, `Random::get_value`, 99 methods) include rendering and ambient
+code - `PostProcessing.DitheringComponent / GrainComponent.Prepare`,
+`ScionEngine.CombinationPass.UploadVariables`, `FirePoint.Update` (each
+frame once its `spreadTime` has passed: a 5% roll for a colour change -
+its `spreadFire()` enumerator is created and dropped, never started),
+`ChangeColor.Update`, the birds (`lb_Bird*`) - beside the
+gameplay draws (`mutantController.setup*Spawn`, `pmCombatReplace`
+routines, `AnimalSpawnController.SpawnOneAnimalForZone`,
+`spawnItem.doPickupSpawn`). So which draw a cannibal roll gets depends
+on the frame count and the cameras drawn, in vanilla too; with
+`LoadSave.Awake` seeding from the clock, two loads of one save can only
+be compared in distribution, never replayed draw for draw. A roll made
+every frame (`FirePoint.Update`'s, cosmetic) happens more often per
+second at a higher frame rate; whether any gameplay roll is per frame
+is not yet checked.
+
+The title menu answers real OS input (`scripts/sendinput.py`): Single
+Player -> Continue -> a slot loaded Slot 3 with no bridge call; each
+button needs a `hover` first (a bare click did nothing).
+
 ---
 
 ## The load leak
