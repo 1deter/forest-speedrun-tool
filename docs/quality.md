@@ -30,7 +30,7 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 
 | Area | Grade | Verification | Legibility | Stability | Gaps | Tasks | Reviewed |
 |---|---|---|---|---|---|---|---|
-| Savestates | C | A | C | A | C | T-0046, T-0058, T-0424, T-0426, T-0429, T-0450, T-0487, T-0493 | 2026-11-30 |
+| Savestates | C | A | C | A | C | T-0046, T-0058, T-0424, T-0426, T-0429, T-0450, T-0493, T-0532 | 2026-12-02 |
 | Timed runs | C | B | B | A | C | T-0489, T-0502 | 2026-11-30 |
 | Practice | C | A | C | A | B | T-0046, T-0432 | 2026-11-30 |
 | Run mode | B | A | A | A | B | T-0243 | 2026-11-30 |
