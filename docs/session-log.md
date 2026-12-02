@@ -2,6 +2,16 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-02 (v0.24.432 handoff, T-0538)
+
+- **2026-12-02 (v0.24.432, main):** T-0533 round 1 merged + pushed: the
+  read-only parity sampler (tools/ParitySampler, parity-side.py, lint
+  guards; checker accept). Round 2 next (task notes): capture cannibal AI
+  state + greeble drawn kinds (author: critical), prove the base-class
+  .cctor read live, then parity-drive / parity-compare and the vanilla
+  baseline. T-0493 not reproduced (parked, runner's details asked).
+  T-0538 filed (cap forest `log` lines - context cost).
+
 ## Moved out 2026-12-02 (v0.24.432 handoff, T-0533 round 2)
 
 - **2026-12-02 (v0.24.432, loop R-0041, 5 rounds):** T-0535 (run-mode

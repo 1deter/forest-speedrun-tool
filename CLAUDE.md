@@ -160,6 +160,13 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
+- **2026-12-02 (v0.24.432, main):** T-0538 pushed (checker accept): the
+  forest `log` tool cuts each line to 300 chars (`line_chars`, 0 =
+  whole); the running forest MCP needs a stop + rebuild to pick it up.
+  Harness review opened (author): the Stop hook's running-note line off
+  for 5 finished tasks (quality.md *Simplification log*). Next: T-0469
+  (Refactor 18, hard) - T-0533 round 3 waits on it.
+
 - **2026-12-02 (v0.24.432, main):** T-0533 round 2 merged + pushed
   (checker accept): the sampler reads each cannibal's AI FSM states and
   greeble drawn kinds; a derived static read leaves the base .cctor alone
@@ -167,14 +174,6 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   parity-compare.py; vanilla A/A pipeline proved live (greeble kinds vary
   between vanilla loads). Next round (task notes): the T side starts from
   the preset - waits on T-0469 - then P3-P11 + fixtures on the vanilla side.
-
-- **2026-12-02 (v0.24.432, main):** T-0533 round 1 merged + pushed: the
-  read-only parity sampler (tools/ParitySampler, parity-side.py, lint
-  guards; checker accept). Round 2 next (task notes): capture cannibal AI
-  state + greeble drawn kinds (author: critical), prove the base-class
-  .cctor read live, then parity-drive / parity-compare and the vanilla
-  baseline. T-0493 not reproduced (parked, runner's details asked).
-  T-0538 filed (cap forest `log` lines - context cost).
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the
