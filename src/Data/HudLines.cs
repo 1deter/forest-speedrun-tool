@@ -318,7 +318,7 @@ namespace ForestOverlay.Data
             if (flags == null || flags.Count == 0) return head;
             bool modApi = flags.Contains(AttemptFormat.ModApiFlag);
             int show = flags.Count > sessionFlags ? flags.Count - 1 : 0;
-            string why = flags[show];
+            string why = HudReason(flags[show]);
             int named = 1;
             if (modApi && why != AttemptFormat.ModApiFlag) { why += ", " + ModApiFlag; named = 2; }
             string more = flags.Count > named ? " (+" + (flags.Count - named) + " more, Runs tab)" : "";
@@ -328,6 +328,24 @@ namespace ForestOverlay.Data
         /// The update check's message; compact drops the version an
         /// up-to-date install already shows in the title.
         public static string Update(string message, bool compact)
+        {
+            return UpdateText(message, compact);
+        }
+
+        /// A flag cut for the HUD line, which must stay one grid cell
+        /// (44 characters, T-0535): "the test bridge is on" -> "test bridge".
+        public static string HudReason(string flag)
+        {
+            if (string.IsNullOrEmpty(flag)) return "";
+            string r = ShortReason(flag);
+            if (r.StartsWith("the ", StringComparison.Ordinal)) r = r.Substring(4);
+            if (r.EndsWith(" is on", StringComparison.Ordinal)) r = r.Substring(0, r.Length - 6);
+            const string during = " during the run";
+            if (r.EndsWith(during, StringComparison.Ordinal)) r = r.Substring(0, r.Length - during.Length);
+            return r;
+        }
+
+        private static string UpdateText(string message, bool compact)
         {
             if (message == null) return "";
             if (compact && message.StartsWith("up to date", StringComparison.Ordinal)) return "up to date";

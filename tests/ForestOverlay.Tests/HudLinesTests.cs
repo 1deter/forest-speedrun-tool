@@ -11,6 +11,9 @@ namespace ForestOverlay.Tests
         {
             string M = AttemptFormat.ModApiFlag;
             Assert.Equal("H", HudLines.RunLine("H", new List<string>(), 0));
+            string one = HudLines.RunLine("RUN MODE #1 (Any%)", new List<string> { "the test bridge is on" }, 0);
+            Assert.Equal("RUN MODE #1 (Any%) - NOT VALID: test bridge", one);
+            Assert.True(one.Length <= GameLinesState.MaxLineChars);
             Assert.Equal("H - NOT VALID: ModAPI Detected", HudLines.RunLine("H", new List<string> { M }, 1));
             Assert.Equal("H - NOT VALID: tp, ModAPI", HudLines.RunLine("H", new List<string> { M, "tp" }, 1));
             Assert.Equal("H - NOT VALID: b, ModAPI (+1 more, Runs tab)", HudLines.RunLine("H", new List<string> { M, "a", "b" }, 1));

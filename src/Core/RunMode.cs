@@ -191,7 +191,7 @@ namespace ForestOverlay.Core
         private void Rebuild()
         {
             if (!Active) { _practice.SetRunText(null, false); return; }
-            string text = "RUN MODE - attempt " + Attempt + (Label.Length > 0 ? " (" + Label + ")" : "") + (Category == null ? "" : " v" + Category.Version);
+            string text = "RUN MODE #" + Attempt + (Label.Length > 0 ? " (" + Label + ")" : "") + (Category == null ? "" : " v" + Category.Version);
             text = HudLines.RunLine(text, _flags, _sessionFlags); // T-0323
             _practice.SetRunText(text, _flags.Count > 0);
         }
