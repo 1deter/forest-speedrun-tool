@@ -945,4 +945,7 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   smooth and quick as possible for runners - profile loads and play,
   then exhaust every option (multi-threading, larger engine-level
   patches welcome) as long as game state is untouched; each patch passes
-  T-0533's parity check, and one that alters state goes to the author.
+  T-0533's parity check. One that fails it but still helps can go to
+  the practice build only, unless it alters how the game plays - then
+  it is wanted in neither (author: "maybe you wouldn't really want it in
+  practice either"), and it goes to the author.
