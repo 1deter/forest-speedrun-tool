@@ -154,6 +154,7 @@ Paths: `src/Modules/RunModeModule*.cs` `src/Modules/RunUploadModule.Attempts.cs`
   v0.24.288 (T-0295, T-0308), not yet confirmed.
 - Re-graded 2026-11-30 (weekly cleanup): Since 2026-10-21 only T-0457 (attempt sending off until the runner says yes) touched it; T-0243 is still the open P2 research. Grades unchanged.
 - Re-graded 2026-12-02 (loop R-0041): grades held. T-0535 (HUD line one line, v0.24.430), T-0530 (game clock in the step line, v0.24.431) and T-0537 (its excuse tested, v0.24.432) all confirmed in game. Open: T-0533 (vanilla-parity gate, plan approved, sampler to build) and T-0536 (official runs without zones, author 2026-12-02).
+- Re-graded 2026-12-02 (T-0533 rounds 1-2): grades held. The parity tooling (tools/ParitySampler, parity-side / -drive / -compare.py; 7 + 23 script tests, lint guards, checker accept twice) is built and its vanilla pipeline proved live (P1 x3, P2 x3, A/A); no T vs V result yet - the tool side waits on T-0469's start.
 
 ### Information tabs
 

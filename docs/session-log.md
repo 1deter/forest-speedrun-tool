@@ -2,6 +2,17 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-02 (v0.24.432 handoff, T-0533 round 2)
+
+- **2026-12-02 (v0.24.432, loop R-0041, 5 rounds):** T-0535 (run-mode
+  HUD line one line), T-0530 (game clock in run logs; the site flags a
+  sped-up game, and from v0.24.431 a log without the clock) and T-0537
+  (its excuse tested) released and confirmed in game. T-0533: parity
+  test plan approved by the author - the sampler is next (hard). T-0536
+  reshaped: official runs use no zones (decisions.md *Answers
+  2026-12-02*), a researcher plan first. T-0489 closed. Next run: with
+  the game up.
+
 ## Moved out 2026-12-02 (v0.24.432 handoff, loop R-0041)
 
 - **2026-12-02 (v0.24.429, loop R-0040, stopped early: context):**
