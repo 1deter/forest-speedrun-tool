@@ -138,7 +138,10 @@ namespace ParitySampler
             {
                 Event("unload", null);
                 EndSample();
-                _loadStart = now;
+                // An in-game reload starts its load here; an exit to the title does not
+                // (the title's ClearStaticVars clears FinishGameLoad after the title is up:
+                // the next load starts at the first scene event after it).
+                _loadStart = SceneManager.GetActiveScene().name == "TitleScene" ? -1f : now;
             }
 
             if (now >= _nextSlow)
