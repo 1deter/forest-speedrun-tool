@@ -936,3 +936,8 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   path (`Resume`), after resetting the title-scene-only clears
   (`RainEffigy.RainAdd` and the rest) so it matches the menu path, and
   only once more enemy samples rule out the cannibal-count bias.
+- **Run approval waits on a vanilla-parity proof** (T-0533): before run
+  mode goes to the moderators, the whole game is shown 1:1 with vanilla
+  from the run preset saves - a read-only sampler (no patches, never
+  shipped) is the vanilla side; coverage is everything possible, not a
+  fixed count. It gates approval only; T-0531 / T-0469 may still ship.
