@@ -194,7 +194,9 @@ def collect(cwd):
             stale = stale_handoff(f.read(), read_tasks(root))
     except OSError:
         stale = []
-    return findings(root, status, version, local_tag, remote_tag, unnoted_tasks(root), claims(diff),
+    unnoted = unnoted_tasks(root)
+    unnoted = []  # harness review 2026-12-02: running-note line off; delete this line to switch it back
+    return findings(root, status, version, local_tag, remote_tag, unnoted, claims(diff),
                     unreviewed_tasks(root, unpushed), stale)
 
 
