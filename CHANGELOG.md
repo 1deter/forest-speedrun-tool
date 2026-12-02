@@ -5,6 +5,10 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.432 - 2026-12-02
+
+- Run mode's game-clock check is now tested to ignore the tool's own fast-forwarded cutscenes and loads.
+
 ## v0.24.431 - 2026-12-02
 
 - The site now flags a run whose game clock ran faster than real time, such as a game sped up by about 5%.

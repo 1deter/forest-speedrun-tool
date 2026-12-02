@@ -13,9 +13,9 @@
     <Description>Speedrun information overlay for The Forest (BepInEx plugin)</Description>
     <LangVersion>latest</LangVersion>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
-    <Version>0.24.431</Version>
-    <AssemblyVersion>0.24.431.0</AssemblyVersion>
-    <FileVersion>0.24.431.0</FileVersion>
+    <Version>0.24.432</Version>
+    <AssemblyVersion>0.24.432.0</AssemblyVersion>
+    <FileVersion>0.24.432.0</FileVersion>
   </PropertyGroup>
 
   <!--
