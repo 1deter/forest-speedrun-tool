@@ -382,7 +382,7 @@ component's DelayedAwake / OnDeserialized as well (gotcha 79).
 | A passenger found, `GameStats._passengersFound` | as captured |
 | A nature guide entry ticked | **was kept ticked** - fixed v0.24.187 |
 | The book's to-do list | **stopped updating** (tasks never set up again) - fixed v0.24.188 |
-| A capture with the book open | **restored empty-handed** - fixed v0.24.188-189 (the game hides the hands 1.5 s after the load: the restored slots get the items back). Still empty-handed for the axe and the lighter (cap 1, already in the bag), and clothes worn hide the hand items from the capture - T-0487 |
+| A capture with the book open | **restored empty-handed** - fixed v0.24.188-189, then T-0487: the capture takes the hand items (slots 0 and 1 of the "previously equipped" memory) whatever clothes are worn; a restore then skips the game's re-equip (`_equipmentSlotsIds` null: `OnDeserialized` skips its whole hide / Equip block, so the cap-1 axe and lighter, already in the bag, are not refused) and `ReEquip` equips them from the bag |
 | The current cave (`ActiveAreaInfo._currentCave`) | as captured |
 | The held items, the book open at restore | as captured |
 | A long teleport, cave visit, a different item equipped | as captured |
@@ -595,3 +595,23 @@ the rest, but one spawned since is never despawned and one gone since
 (killed, despawned or out of range) is not brought back (logged as "killed
 since" on every restore; T-0429); the game's kill events of a kill since
 were published.
+
+## Hands after a restore (T-0487)
+
+- **The animation reset must not lower what the hands hold.**
+  `Game/AnimReset` learns its rest (arms state and every bool) whenever the
+  arms settle 0.4 s - also with the book open (`bookHeld`) or a blueprint out
+  (lighter only). It now also records the two hand-slot views. On a reset
+  (`Data/ResetPlan`) the hands count as the same only when every bool on at
+  rest is still on **and** both slot views are the same objects. Only then
+  are bools that were off at rest switched off; with changed hands none is
+  (an axe back after placement, the lighter back after the book), and only a
+  tagged action is cross-faded. Before, Cancel switched axeHeld / stickHeld /
+  lighterHeld off with the item still in its slot, and "hands kept as
+  captured" never raised it: the axe stayed lowered and unusable.
+- **The placement memory.** The restore pulls the captured blueprint out
+  (`BuildMode.PullOut`), but the load leaves `_equipmentSlotsPrevious[0..1]`
+  null, and the game's end of placement (`EquipPreviousWeapon`) equips
+  nothing from null. After the pull-out the file's `heldbefore` is written
+  back (`SetPreviousHeld`) and again 2 s later, because `OnDeserialized`'s
+  `HideAllEquiped` (1.5 s after the load) memorizes whatever is held.
