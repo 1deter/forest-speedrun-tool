@@ -30,6 +30,9 @@ Code that reads a UnityWebRequest also checks responseCode (gotcha 15).
 Every OnRenderObject in src/ checks DrawTarget.ShouldDraw() (gotcha 12).
 scripts/deploy.ps1 copies the plugin DLL only (gotcha 10).
 Text files (gotcha 9): no tracked file holds PowerShell 5.1 mojibake.
+tools/ParitySampler (T-0533) references no Harmony / Assembly-CSharp, never
+writes or patches, calls getters only from its Allowed.cs, and is in no
+workflow, the plugin csproj or deploy.ps1.
 """
 import argparse
 import importlib.util
@@ -1027,6 +1030,87 @@ def check_deploy(text):
     return probs
 
 
+# ---------------------------------------------------------------- parity sampler (T-0533)
+
+PARITY = "tools/ParitySampler"
+PARITY_ALLOWED = "Allowed.cs"
+PARITY_REF = re.compile(r'<(Reference|PackageReference|ProjectReference)\s+Include="([^"]*)"', re.I)
+PARITY_BANNED_REF = re.compile(r"harmony|assembly-csharp|monomod", re.I)
+# Everywhere in the sampler: no patching, no writes, no component, no game message, no forced .cctor.
+PARITY_BANS = [
+    (re.compile(r"\bHarmonyLib\b|\[\s*Harmony\w*"), "a Harmony type or attribute"),
+    (re.compile(r"\.SetValue(Direct)?\s*\("), "a reflection write (SetValue)"),
+    (re.compile(r"\bAddComponent\b"), "AddComponent"),
+    (re.compile(r"\b(SendMessage|BroadcastMessage|SendMessageUpwards)\b"), "a Unity message to game objects"),
+    (re.compile(r"\bRunClassConstructor\b"), "RunClassConstructor (forces a .cctor)"),
+    (re.compile(r"\b(DynamicInvoke|InvokeMember|CreateInstance)\b"), "a dynamic call / construction"),
+]
+# Outside Allowed.cs: no property or method lookup, no Invoke (the IL-proved allow-list lives there).
+PARITY_ALLOWED_ONLY = re.compile(r"\b(GetProperty|GetProperties|GetMethod|GetMethods)\s*\(|\.Invoke\s*\(")
+
+
+def parity_sources(root=ROOT):
+    """{path: text} of tools/ParitySampler's .cs and .csproj files (bin / obj skipped)."""
+    out = {}
+    base = os.path.join(root, PARITY)
+    if not os.path.isdir(base):
+        return out
+    for dirpath, dirs, files in os.walk(base):
+        dirs[:] = [d for d in dirs if d not in ("bin", "obj")]
+        for name in files:
+            if name.endswith((".cs", ".csproj")):
+                full = os.path.join(dirpath, name)
+                out[os.path.relpath(full, root).replace("\\", "/")] = read(os.path.relpath(full, root), root)
+    return out
+
+
+def workflow_texts(root=ROOT):
+    base = os.path.join(root, ".github", "workflows")
+    if not os.path.isdir(base):
+        return {}
+    return {".github/workflows/" + n: read(os.path.join(".github", "workflows", n), root)
+            for n in sorted(os.listdir(base)) if n.endswith((".yml", ".yaml"))}
+
+
+def check_parity(sources, workflows, csproj, deploy):
+    """The parity sampler (T-0533) stays a read-only dev tool: no Harmony / Assembly-CSharp reference,
+    no writes, non-field reads only in Allowed.cs, never in the plugin build, a workflow or deploy.ps1."""
+    probs = []
+    why_ref = ("the sampler is the vanilla side's only code (T-0533): a Harmony or Assembly-CSharp reference "
+               "would let it patch or bind the game it is meant to observe")
+    why_read = ("the sampler's observer effect must stay nil: game state is read through fields only, and any "
+                "getter / method it calls must be proved pure in IL and listed in %s/%s" % (PARITY, PARITY_ALLOWED))
+    for path, text in sorted(sources.items()):
+        if path.endswith(".csproj"):
+            for m in PARITY_REF.finditer(text):
+                if PARITY_BANNED_REF.search(m.group(2)):
+                    probs.append(Problem("%s references %s" % (path, m.group(2)), why_ref,
+                                         "remove the reference; read the game by reflection (GameRefs.cs)"))
+            continue
+        allowed = os.path.basename(path) == PARITY_ALLOWED
+        for n, code in code_lines(text):
+            for rx, what in PARITY_BANS:
+                if rx.search(code):
+                    probs.append(Problem("%s:%d uses %s: %s" % (path, n, what, code.strip()), why_read,
+                                         "read the value through a field (Values.Field / GameRefs.Get); the sampler never writes or patches"))
+            if not allowed and PARITY_ALLOWED_ONLY.search(code):
+                probs.append(Problem("%s:%d looks up or invokes a property / method outside %s: %s"
+                                     % (path, n, PARITY_ALLOWED, code.strip()), why_read,
+                                     "read a field instead, or prove the getter pure with tools/ILScan `body` and add it to %s" % PARITY_ALLOWED))
+    why_ship = "the sampler is dev only and never ships (T-0533 keep: never in the DLL or a release)"
+    for path, text in sorted(workflows.items()):
+        if "ParitySampler" in text:
+            probs.append(Problem("%s mentions ParitySampler" % path, why_ship,
+                                 "take it out of the workflow; the release publishes ForestOverlay.dll alone"))
+    if "ParitySampler" in csproj:
+        probs.append(Problem("%s mentions ParitySampler" % CSPROJ, why_ship,
+                             "drop the reference / item; tools/** stays out of the plugin build"))
+    if "ParitySampler" in deploy:
+        probs.append(Problem("%s mentions ParitySampler" % DEPLOY, why_ship,
+                             "install the sampler with scripts/parity-side.py sampler install, never with deploy.ps1"))
+    return probs
+
+
 # ---------------------------------------------------------------- router size
 
 ROUTER = "CLAUDE.md"
@@ -1088,6 +1172,7 @@ def main(argv=None):
     probs += check_mojibake(tracked_text())
     probs += check_deploy(read(DEPLOY))
     probs += check_router(read(ROUTER))
+    probs += check_parity(parity_sources(), workflow_texts(), csproj, read(DEPLOY))
     ui, stale = check_ui(hits, load_baseline())
     probs += ui
     for p in probs:

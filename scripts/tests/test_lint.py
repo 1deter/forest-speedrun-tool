@@ -721,5 +721,53 @@ class BotGlobalization(unittest.TestCase):
         self.assertEqual(L.check_bot_globalization(L.read(L.BOT_CSPROJ)), [])
 
 
+class Parity(unittest.TestCase):
+    """T-0533: the sampler stays read-only and dev only."""
+    CSPROJ_OK = '<Project><ItemGroup><Reference Include="BepInEx" /><Reference Include="UnityEngine" /></ItemGroup></Project>'
+    CODE_OK = 'object v = f.GetValue(null); // a field read\nstring s = "HarmonyLib.Harmony"; // a name in a string\n'
+
+    def run_check(self, sources, workflows=None, csproj="", deploy=""):
+        return L.check_parity(sources, workflows or {}, csproj, deploy)
+
+    def test_clean_sources_pass(self):
+        self.assertEqual(self.run_check({"tools/ParitySampler/P.csproj": self.CSPROJ_OK,
+                                         "tools/ParitySampler/A.cs": self.CODE_OK,
+                                         "tools/ParitySampler/Allowed.cs": "p.GetValue(t, null); m.Invoke(null, null);"}), [])
+
+    def test_harmony_or_game_reference_fails(self):
+        for ref in ("0Harmony", "HarmonyX", "Assembly-CSharp", "MonoMod.RuntimeDetour"):
+            out = text(self.run_check({"tools/ParitySampler/P.csproj": '<Reference Include="%s" />' % ref}))
+            self.assertIn("references %s" % ref, out)
+            self.assertIn("FIX: remove the reference", out)
+
+    def test_writes_and_patches_fail_everywhere(self):
+        for code in ("f.SetValue(o, 1);", "go.AddComponent<X>();", "go.SendMessage(\"Die\");",
+                     "using HarmonyLib;", "[HarmonyPatch(typeof(X))]", "RuntimeHelpers.RunClassConstructor(h);",
+                     "d.DynamicInvoke();"):
+            for name in ("A.cs", "Allowed.cs"):
+                out = self.run_check({"tools/ParitySampler/" + name: code + "\n"})
+                self.assertEqual(len(out), 1, (code, name))
+
+    def test_getters_only_in_allowed(self):
+        for code in ("t.GetProperty(\"X\")", "t.GetMethod(\"Y\")", "m.Invoke(o, null)"):
+            self.assertEqual(len(self.run_check({"tools/ParitySampler/A.cs": code + ";\n"})), 1, code)
+            self.assertEqual(self.run_check({"tools/ParitySampler/Allowed.cs": code + ";\n"}), [], code)
+
+    def test_comments_do_not_count(self):
+        self.assertEqual(self.run_check({"tools/ParitySampler/A.cs": "// never SetValue( or GetProperty(\n/* AddComponent */\n"}), [])
+
+    def test_never_shipped(self):
+        out = text(self.run_check({}, {".github/workflows/build.yml": "files: tools/ParitySampler/x.dll"},
+                                  '<ProjectReference Include="tools/ParitySampler/ParitySampler.csproj" />',
+                                  "Copy-Item ParitySampler.dll"))
+        self.assertIn("build.yml mentions ParitySampler", out)
+        self.assertIn("ForestOverlay.csproj mentions ParitySampler", out)
+        self.assertIn("deploy.ps1 mentions ParitySampler", out)
+
+    def test_repo_passes(self):
+        self.assertEqual(L.check_parity(L.parity_sources(), L.workflow_texts(), L.read(L.CSPROJ), L.read(L.DEPLOY)), [])
+        self.assertIn("tools/ParitySampler/Allowed.cs", L.parity_sources())
+
+
 if __name__ == "__main__":
     unittest.main()
