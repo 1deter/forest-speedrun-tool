@@ -5570,6 +5570,35 @@ kept 11 roots / 10 whole, a Full load re-broke the captured one).
   (`MethodInfo` / `MethodBody` per method) are cached by the runtime once
   made - not read in Mono's source.
 
+## Has a static constructor run? (mono.dll exports + live, 2026-12-02, T-0533)
+
+- **A reflection read of a static field runs the type's `.cctor`** when it
+  has not run yet - a read-only observer must not. A **literal** (`const`)
+  does not: the bridge's `get static:ICSharpCode.SharpZipLib.Checksums.Crc32
+  CrcSeed` left the type uninitialised, `CrcTable.Length` (256) ran it.
+- **The answer without running it**: Unity 5.6.5's `mono.dll` exports
+  `mono_domain_get`, `mono_class_from_mono_type` and `mono_class_vtable`
+  (its export table, 782 names; also `mono_vtable_get_static_field_data`,
+  no "is initialized" getter). `Type.TypeHandle.Value` is the `MonoType*`;
+  `mono_class_vtable(domain, class)` gives the `MonoVTable*` (creating it
+  when the game never touched the type - static storage only, no `.cctor`).
+  **`initialized` is bit 0x02 of byte 52** of the x64 MonoVTable (Mono's
+  `remote:1, initialized:1, init_failed:1` bitfield in a 4-byte unit
+  after `max_interface_id` (u16 at 48) and `rank` (u8 at 50), MSVC
+  layout). Proved by a probe type of our own with a `.cctor` that sets a
+  flag: bytes 0-63 before / after touching it differ in exactly that bit
+  while the flag went false -> true, and an untouched probe reads 0 - on
+  four launches, with and without ForestOverlay. On a game type: Crc32
+  read "not run" through three samples, then "run" right after the
+  bridge's CrcTable read. `tools/ParitySampler/ClassInit.cs` re-finds the
+  bit at every launch and reads no static of a type with a `.cctor`
+  until it is set.
+- **How many**: in a loaded Slot 3 (Normal, day 0), 974 types of the
+  game's assemblies (Assembly-CSharp, -firstpass, UnityScript, PlayMaker,
+  bolt, bolt.user) hold statics; 476-479 have a `.cctor` that has not run
+  (bolt.user 280, Assembly-CSharp 132-134, bolt 29); two Assembly-CSharp
+  types ran theirs between load +5 s and +35 s.
+
 ## How to extend this file
 
 0. **Decompiled C#** (2026-10-03, the overnight sweep) - for reading whole
