@@ -147,9 +147,11 @@ namespace ForestOverlay.Game
             }
             catch (Exception ex) { return "the game setup refused: " + (ex.InnerException ?? ex).Message; }
 
-            // 3. The load.
+            // 3. The load. From here until Finish no Resume reads the
+            // runner's slot (TitleLoad.RunStartLoading; one timeout: ours).
+            TitleLoad.RunStartLoading = true;
             string error;
-            if (atTitle) error = TitleLoad.Start(p.LoadText, p.IsPreset);
+            if (atTitle) error = TitleLoad.Start(p.LoadText, p.IsPreset, true);
             else
             {
                 error = TitleLoad.Arm(p.LoadText, p.IsPreset);
@@ -162,7 +164,7 @@ namespace ForestOverlay.Game
                     catch (Exception ex) { error = "Resume threw: " + (ex.InnerException ?? ex).Message; }
                 }
             }
-            if (error != null) { TitleLoad.Clear(); return error; }
+            if (error != null) { TitleLoad.Clear(); TitleLoad.RunStartLoading = false; return error; }
 
             _busy = true;
             _sawLoading = false;
@@ -200,6 +202,7 @@ namespace ForestOverlay.Game
         {
             _busy = false;
             TitleLoad.Clear();
+            TitleLoad.RunStartLoading = false;
             if (error == null) _log.LogInfo("Run start: " + _what + " " + note + ".");
             else _log.LogWarning("Run start: " + _what + " failed - " + error + ".");
             Action<string> done = _done;

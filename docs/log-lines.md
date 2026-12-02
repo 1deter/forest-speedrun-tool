@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-259 prefixes from 947 log calls.
+259 prefixes from 948 log calls.
 
 ## `ActionReaders`
 
@@ -2262,6 +2262,7 @@ Meaning: A Full load from the title screen: members not found, or it threw.
 Written by TitleLoad.cs; info / warning.
 
 - warning `TitleLoad: <ex.Message>`
+- warning `TitleLoad: <what> during a run start had no preset to serve - the runner's slot is not read; nothing loads.`
 - warning `TitleLoad: LevelSerializer.Resume / CanResume / LoadSavedLevel not found - no restores from the title screen.`
 - warning `TitleLoad: LoadSavedLevel threw: <..>`
 - warning `TitleLoad: PlayerPrefsFile.GetString / LevelSerializer.PlayerName not found - run presets cannot load.`

@@ -43,6 +43,8 @@ namespace ForestOverlay.Game
     // ------------------------------------------------------------------
     public static class TitleLoad
     {
+        /// A practice load's pending time (a run start's has none here: its
+        /// owner, Game/RunStartLoad, ends it - Data/PresetServe).
         private const float Timeout = 120f;
 
         private static ManualLogSource _log;
@@ -50,6 +52,8 @@ namespace ForestOverlay.Game
         private static MethodInfo _loadSavedLevel;
         private static string _pending;
         private static bool _pendingIsSave;   // _pending is a save's own text (GetString hands it to Resume), not level data
+        private static bool _owned;           // a run start's: no expiry here, Clear ends it
+        private static bool _blockedLogged;
         private static FieldInfo _playerName;  // LevelSerializer.PlayerName (static string)
         private static float _since;
         private static int _resumes, _reads;
@@ -104,6 +108,17 @@ namespace ForestOverlay.Game
             _harmony = null;
         }
 
+        /// Set by Game/RunStartLoad for the whole of its load: while it is
+        /// on, Resume never reads the runner's slot - a read the preset does
+        /// not answer gets nothing (Data/PresetServe; checker, T-0469).
+        public static bool RunStartLoading
+        {
+            get { return _runStartLoading; }
+            set { _runStartLoading = value; _blockedLogged = false; }
+        }
+
+        private static bool _runStartLoading;
+
         /// A run preset can be loaded (the GetString patch is in).
         public static bool SavesAvailable { get { return _harmony != null && _playerName != null; } }
 
@@ -112,7 +127,7 @@ namespace ForestOverlay.Game
             get
             {
                 if (_pending == null) return false;
-                if (Time.realtimeSinceStartup - _since <= Timeout) return true;
+                if (!ForestOverlay.Data.PresetServe.Expired(_owned, _since, Time.realtimeSinceStartup, Timeout)) return true;
                 _log.LogWarning("TitleLoad: the pending title-screen load timed out - Resume reads the slot again.");
                 _pending = null;
                 return false;
@@ -124,12 +139,13 @@ namespace ForestOverlay.Game
         /// Null when started, else why not.
         public static string Start(string data)
         {
-            return Start(data, false);
+            return Start(data, false, false);
         }
 
         /// `isSave`: `text` is a save's own text (a run preset), read by the
         /// game's Resume; else level data, loaded in place of Resume.
-        public static string Start(string text, bool isSave)
+        /// `owned`: a run start's - pending until its Clear, never expiring here.
+        public static string Start(string text, bool isSave, bool owned)
         {
             if (_harmony == null) return "the title-screen load is not available (see the log)";
             if (isSave && !SavesAvailable) return "a preset save cannot be loaded (see the log)";
@@ -151,7 +167,7 @@ namespace ForestOverlay.Game
             catch (Exception) { }
             if (slot <= 0) slot = 1;
 
-            Pend(text, isSave);
+            Pend(text, isSave, owned);
             try
             {
                 // OnSinglePlayer: the player mode only (IL); Continue is set
@@ -172,7 +188,8 @@ namespace ForestOverlay.Game
         /// In game: the next Resume reads `text` (a run preset's own save,
         /// `isSave`) in place of the slot's file, or loads it as level data
         /// in place of Resume; the caller calls Resume, then Clear once the
-        /// load is done. Null when armed, else why not.
+        /// load is done. Always a run start's (owned). Null when armed, else
+        /// why not.
         public static string Arm(string text, bool isSave)
         {
             if (_harmony == null) return "the game's load is not available (see the log)";
@@ -181,14 +198,15 @@ namespace ForestOverlay.Game
             Type setup = GameBridge.FindGameType("TheForest.Utils.GameSetup");
             _slotProp = setup != null ? setup.GetProperty("Slot", stat) : null;
             _setSlot = _slotProp != null ? _slotProp.GetSetMethod(true) : null;
-            Pend(text, isSave);
+            Pend(text, isSave, true);
             return null;
         }
 
-        private static void Pend(string text, bool isSave)
+        private static void Pend(string text, bool isSave, bool owned)
         {
             _pending = text;
             _pendingIsSave = isSave;
+            _owned = owned;
             _since = Time.realtimeSinceStartup;
             _resumes = 0;
             _reads = 0;
@@ -247,9 +265,12 @@ namespace ForestOverlay.Game
 
         private static bool ResumePrefix()
         {
-            if (!Active) return true;
+            bool serving = Active;
+            ForestOverlay.Data.ResumeRead what = ForestOverlay.Data.PresetServe.Resume(serving, _pendingIsSave, _runStartLoading);
+            if (what == ForestOverlay.Data.ResumeRead.Nothing) { Blocked("Resume"); return false; }
+            if (!serving) return true;
             _resumes++;
-            if (_pendingIsSave) return true;   // the game's own Resume, reading the preset (GetStringPrefix)
+            if (what == ForestOverlay.Data.ResumeRead.Slot) return true;   // the game's own Resume, reading the preset (GetStringPrefix)
             try { _loadSavedLevel.Invoke(null, new object[] { _pending }); }
             catch (Exception ex) { _log.LogWarning("TitleLoad: LoadSavedLevel threw: " + (ex.InnerException ?? ex).Message); }
             return false;
@@ -258,15 +279,28 @@ namespace ForestOverlay.Game
         // Resume's read of the slot's file: the preset's text instead.
         private static bool GetStringPrefix(string __0, bool __2, ref string __result)
         {
-            if (!_pendingIsSave || !__2 || _pending == null || __0 == null || !__0.EndsWith("__RESUME__", StringComparison.Ordinal)) return true;
-            if (!Active) return true;
+            if (!__2 || __0 == null || !__0.EndsWith("__RESUME__", StringComparison.Ordinal)) return true;
+            if (_pending == null && !_runStartLoading) return true;   // the usual case: no string work
             string key;
             try { key = (_playerName.GetValue(null) as string) + "__RESUME__"; }
-            catch (Exception) { return true; }
-            if (__0 != key) return true;
+            catch (Exception) { key = null; }
+            bool isKey = key != null && __0 == key;
+            if (key == null && _runStartLoading) isKey = true;   // cannot tell: never the slot during a run start
+            ForestOverlay.Data.ResumeRead what = ForestOverlay.Data.PresetServe.Read(isKey, Active, _pendingIsSave, _runStartLoading);
+            if (what == ForestOverlay.Data.ResumeRead.Slot) return true;
+            if (what == ForestOverlay.Data.ResumeRead.Nothing) { Blocked("the save's read"); __result = ""; return false; }
             _reads++;
             __result = _pending;
             return false;
+        }
+
+        // A run start's load asked for the slot's save with no preset
+        // served: refused, once per run start (the run start then fails).
+        private static void Blocked(string what)
+        {
+            if (_blockedLogged || _log == null) return;
+            _blockedLogged = true;
+            _log.LogWarning("TitleLoad: " + what + " during a run start had no preset to serve - the runner's slot is not read; nothing loads.");
         }
 
         private static bool CanResumePrefix(ref bool __result)

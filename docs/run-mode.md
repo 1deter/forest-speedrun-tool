@@ -117,7 +117,10 @@ advantage.
   menu's own load (`Game/TitleLoad`), in game T-0531's in-game reload
   (prefab list, the rain bonus reset, `LevelSerializer.Resume`). Once in
   game the slot is set to none (no save slot is read or written; a later
-  in-game save asks for a slot).
+  in-game save asks for a slot). The run start owns the one timeout
+  (180 s); until it ends, a Resume read the preset does not answer gets
+  nothing, never the runner's slot (`Data/PresetServe`, tested; log
+  `TitleLoad: ... the runner's slot is not read; nothing loads.`).
 - **A run preset** is the game's own save held in the start state file:
   the `.fosave`'s `resume` line is a slot's `__RESUME__` text verbatim
   (author, 2026-12-02: the stable form that replicates vanilla exactly;
