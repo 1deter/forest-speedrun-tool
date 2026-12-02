@@ -54,8 +54,13 @@ advantage.
   runner's *Skip the title screen* setting: in a run the reload goes through
   the menu path, until T-0464 proves the in-game path
   (`LevelSerializer.Resume`) gives the same game as a manual reload (exit to
-  the main menu -> Continue -> the save) - author, 2026-11-17. To compare:
-  player state, inventory, time of day, enemies, the world and the cave state.
+  the main menu -> Continue -> the save) - author, 2026-11-17. **T-0464
+  (bridge, 2026-12-02): equal** - player, stats, inventory, time of day,
+  the world, the cave state and every managed static matched; enemies are
+  random per load either way; the one leftover is the console's rain bonus
+  (`RainEffigy.RainAdd`, a cheat). Details: game-notes.md *Reload from in
+  game vs through the menu*. Going back to the in-game path in runs is the
+  author's call.
   (Its default is on for everyone today, from before run mode; ask the
   author whether that should change.)
 - **Anti-splice codes** beside the timer: big, readable on YouTube, out of the

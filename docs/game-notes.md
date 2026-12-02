@@ -3099,6 +3099,67 @@ away), 0.12-0.17 s on the surface, LoadNow itself 0.14-0.19 s. Health came
 back as saved (28 in Slot 2, as the load gave - with GodMode on the game
 holds it at 100); the families restarted (0 -> 14 active, 6 families).
 
+### Reload from in game (`Resume`) vs through the menu (T-0464, IL + bridge, 2026-12-01/02)
+
+The three ways to reload a slot differ only in how the old game ends:
+
+- **Manual** (pause menu -> exit -> Continue): `MenuMain.OnExitMenu` -
+  `exitingToMenu`, `timeScale = 1`, `WorkScheduler.ClearInstance`,
+  `UniqueIdentifier.AllIdentifiers.Clear`, `RecastMeshObj.Clear`,
+  `CoopTreeGrid.Clear`, `SetInitType(0)` / `SetGameType(Standard)`,
+  `GeoHash.ClearAll`, then `TitleSceneLoader`.
+- **The game's death** (the plugin's menu path calls it at once):
+  `PlayerStats.GameOver` - dead cams off, `LoadScene("TitleScene")`.
+- Both then pass the title scene (`ClearStaticVars`, title-only list
+  under *The load leak*), the menu's loader (`PreloadingPrefabs`,
+  `InitPrefabList`) and the game scene's `LoadSave.Awake`
+  (`ShouldLoad` -> `LevelSerializer.Collect()` + `Resume()`).
+- **In game** (`QuickLoadSkipMenu`): the death is skipped (health back
+  to full), `SetInitType(Continue)`, `Resume()` from the old game scene
+  (difficulty from the save's name, `LoadSavedLevel` -> the game scene
+  again); its `LoadSave.Awake` takes the `LevelLoader.Current` branch.
+  No title scene, so the title-only clears do not run.
+
+**Measured** (Slot 1: Hard, day 15, surface; before each load the same
+changes - god mode off, `TimeOfDay` 30, `RainEffigy.RainAdd` 3,
+`Fullness` 0.2, tp into Cave 6; death by `Stats.Fell`; a snapshot 5 s
+after `Scene.FinishGameLoad`: player, `PlayerStats` (every field),
+`ActiveAreaInfo`, the inventory (169 items, id + amount), `GameSetup`,
+`TheForestAtmosphere`, `WeatherSystem`, `mutantController`, loaded
+scenes, object counts, and **every static field** of Assembly-CSharp
+(548 types), -firstpass, UnityScript, PlayMaker (globals included) and
+bolt - the other assemblies on 1 manual and 2 in-game loads). Full
+snapshots of 3 manual, 3 death-menu and 5 in-game loads; enemy counts
+of 11 more death-menu and 10 more in-game loads:
+
+- **Equal in every path**: player position, `PlayerStats` (to the
+  time drift of the 5 s), the inventory, `ActiveAreaInfo` / caves (died
+  in a cave, loaded on the surface: `NotInCaves`), `GameSetup`, `Cheats`,
+  `Clock.Day`, `TimeOfDay` (282.2-282.35 in all), loaded scenes,
+  `UniqueIdentifier.AllIdentifiers` (238), `InsideCheck._grid` (4),
+  pickups (157), the pools, a screenshot at the same spot (lighting,
+  icons, HUD).
+- **Random in every path**: the cannibals. The family mix
+  (`spawnManager.desired*`, 1-5 of a type) and sizes are drawn per load
+  (`LoadSave.Awake` seeds `Random` from the clock): 4-7 families
+  either way; 6 alternating pairs gave 35 families / 89 cannibals in
+  game and 34 / 90 through the menu. Over every load, 10-16 cannibals
+  in game (mean 14.1, n 14) and 13-17 through the menu (15.5, n 17):
+  the two lows (10, 11) are in-game loads, so a small bias is not ruled
+  out, but no static that `mutantController.setupFamilies` reads
+  (`LocalPlayer.IsInCaves`, `Cheats.NoEnemies`, `Clock.planecrash`)
+  differed between the paths.
+- **The one difference: `RainEffigy.RainAdd`** survives the in-game
+  reload (3 -> 3; 0 through the menu). It is written only by the title
+  scene's clear and the debug console's `_setrainbonus` (IL; the rain
+  effigy does not touch it), read by `WeatherSystem.RainChance` - so it
+  differs only after a console cheat.
+- Static counters that only count (`LevelLoader.loadingCount`,
+  `InsideCheck._nextGridToken`) grow by one load either way.
+
+Load time, death to `FinishGameLoad`: in game ~10 s, through the menu
+12-14 s (this PC, polled every ~0.5 s).
+
 ---
 
 ## The load leak
