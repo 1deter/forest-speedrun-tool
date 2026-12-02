@@ -488,3 +488,4 @@
 {"at": "2026-12-02T13:24:49", "event": "stop", "run": "R-0039", "reason": "5 rounds done (the run's limit)"}
 {"at": "2026-12-02T16:03:28", "event": "begin", "run": "R-0040", "max_rounds": 5, "bridge": false, "by": "main"}
 {"at": "2026-12-02T16:20:15", "event": "round", "run": "R-0040", "round": 1, "task": "T-0531", "reviews_before": 0}
+{"at": "2026-12-02T16:24:03", "event": "intervene", "run": "R-0040", "round": 1, "what": "author mid-round: run approval needs a thorough vanilla-parity proof (read-only sampler, full coverage) - filed T-0533"}
