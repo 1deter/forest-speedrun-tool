@@ -3053,6 +3053,49 @@ non-player objects with their parent path and candidate count
 Killed enemies do **not** come back with an in-place restore (author,
 v0.22.0). A load restore is the reference for what should.
 
+### What the game's own load keeps and what it rolls again (bridge, 2026-12-02, T-0468)
+
+Two preset saves (Slot 3 "Normal Any%", Slot 5 "Cave6 spawn Normal",
+both in the plane) loaded three times each from the title screen
+(`OnSinglePlayer` + `OnLoad` + `OnSlotSelection n`), dumped with
+`JSONLevelSerializer.SerializeLevelToFile` and diffed (`scripts/save-diff.py`):
+- **Every saved component comes back the same** on every load: the
+  diffs between two loads hold only `PlayerStats` drift (thirst,
+  starvation, battery - the seconds between the dumps). Position,
+  facing, health 28 / stamina 10 / energy 10, inventory, the built leaf
+  hut, the time of day as saved, weather `Idle`, difficulty.
+- **The cannibal families are rolled again on every load** - the same
+  spawners, other members: Slot 5 gave 13 cannibals in 7 families, then
+  15 in 6 (a female in another family, `mutantController.activeCannibals`
+  / `allWorldSpawns`).
+- **Greebles are rolled again on every load**: loose sticks and rocks
+  (`Pool_Greebles/Stick_Greeble_*`, `Rock(Clone)` + `Pool_PickUps/Rock_Low`)
+  at other places, the plane's debris pieces of other kinds at the same
+  spots (`Debris_TorchChunk_Large` vs `Debris_MetalInnerChunk`). The save
+  keeps only each zone's instance states (`GZData._instancesState`: 255 =
+  taken, 253 / 252 = shown, 254 = unused slot), not what was drawn. A
+  streaming reload (a capture's force-unload) rolls them too.
+- **The mode comes from the save itself.** None of the preset slots has a
+  `difficulty` file (`SaveSlotUtils.SaveGameDifficulty` writes it; only
+  `LoadSaveSlotInfo.LoadStats` reads it, for the load screen):
+  `LevelSerializer.Resume` sets difficulty and Creative from
+  `SaveEntry.Name`. Slot 2 (a Creative preset) came up Creative /
+  Peaceful with God mode and infinite energy from the mode.
+- **Cheat statics survive the menu's load**: `Cheats.GodMode` set true in
+  a Normal game was still true after title -> Continue of a Normal save.
+- **An old save's greeble data is thrown away.** Slot 3 and Slot 2 are
+  version 3 (`GreebleZonesManager._savedVersion` 3, the scene's
+  `_proxy._currentVersion` 4): `OnDeserializedProxy` logs "Clearing up
+  deprecated saved greeble data" and `RefreshGreebleZones` rebuilds the
+  proxy's zone list from the scene (1787 zones, `_zoneCount` 1790) with
+  every state 254. A version 4 save (Slot 5, or any save / capture made
+  after that) keeps the scene's own list (1583 zones, `_zoneCount` 1688)
+  and maps the saved states onto it by index - so a v4 save written in a
+  game that started from a v3 one is read against another zone list.
+- `PlayerStats.PhysicalStrength.LastStrengthUpdateDay` is set only by
+  `PhysicalStrengthData.Initialize` (`floor(DaySurvived * 100)`, at load)
+  and read by nothing (ILScan).
+
 ### A save slot's data, and restoring it in place (bridge + files, 2026-10-04)
 
 **The file.** `__RESUME__` is the base64 of a UnitySerializer `SaveEntry`

@@ -237,6 +237,18 @@ Not changed (vanilla does the same): `PermaDeath`, `NoEnemiesInternal`,
 live: the death reload's `Resume` from a new-game launch (same hang
 expected - the same list now filled first).
 
+**A run start without the savestate path (T-0468, bridge 2026-12-02).**
+Two preset saves loaded by the menu (title -> Continue) against a
+capture of each restored with a Full load: every saved component the
+same; the menu load rolls the families and greebles again each time
+(the save has neither), the Full load rebuilds the captured families.
+So a preset's own `SaveEntry` through the menu's loader (`Game/TitleLoad`
+with no `AfterLoad`) gives the save as the game does; a capture of a
+preset is not the preset (other bytes, serialized seconds later, and a
+v3 preset's greeble states land on another zone list - game-notes *What
+the game's own load keeps and what it rolls again*). Build plan:
+`tasks/notes/T-0469.md`.
+
 ## Reload the save in place on death (2026-10-04, unreleased)
 
 The author's idea (the author's old *Next up* list, item 3). Deaths tab, under the reload:
