@@ -360,6 +360,24 @@ public sealed class AttemptTests : IDisposable
         return AttemptChain.Read(c.Text);
     }
 
+    private static AttemptChain.Replay VersionLog(string plugin, bool column)
+    {
+        var c = new AttemptChain();
+        c.Header(Id, Runner, "Runner", plugin, "Any%", "s-0123456789ab", "h", "seed", DateTime.UtcNow);
+        for (int s = 1; s <= 30; s++) c.Step(s * 1000L, -1, true, s, 0, 0, column ? s * 1000L : -1);
+        c.End(30_100, "reset", -1);
+        return AttemptChain.Read(c.Text);
+    }
+
+    [Fact]
+    public void Implausible_AMissingGameClockOnlyFromTheVersionThatWritesIt()
+    {
+        Assert.Empty(Attempts.Implausibles(VersionLog("0.24.431", true)));
+        Assert.Contains("game clock is missing", Assert.Single(Attempts.Implausibles(VersionLog("0.24.431", false))).Text);
+        Assert.Contains("game clock is missing", Assert.Single(Attempts.Implausibles(VersionLog("0.25.0", false))).Text);
+        Assert.Empty(Attempts.Implausibles(VersionLog("0.24.430", false)));
+    }
+
     [Fact]
     public void Implausible_AGameClockRunningAheadOfRealTime()
     {

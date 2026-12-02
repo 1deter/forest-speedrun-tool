@@ -270,7 +270,7 @@ read (so the allow-list and new checks apply to old attempts too):
   step line's last column, T-0530: Time.time since the attempt began less
   the plugin's own loads / cutscene fast-forward) ahead of the real time
   between two steps = amber, with the time; a log without the column
-  judges as before. No
+  judges as before unless its plugin is 0.24.431 or later (then missing = amber). No
   speed check from positions (author, 2026-12-01). No category or client
   turns them off (docs/website.md *Official runs*);
 - the report, `Attempts.JudgeReport` (tested; reads the report with

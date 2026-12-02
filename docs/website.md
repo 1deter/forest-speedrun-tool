@@ -799,7 +799,8 @@ section**, apart from the runners' spots.
     less the time the plugin itself sped up: loads, cutscene skip). From
     any step to the last it may not run ahead of the real ms, past the same
     allowance - so a game ~5 % fast shows amber even if a modified plugin
-    drops SpeedCheck's flag. Logs without the column judge as before.
+    drops SpeedCheck's flag. A log from plugin 0.24.431 or later whose steps lack
+    the column is amber too (`GameClockMissing`); older versions judge as before.
   - **No speed check from positions** (author, 2026-12-01): ziplines,
     out-of-bounds falls and far bomb boosts make a limit unreliable, and
     the risk that matters - a game a few percent fast - moves no faster
