@@ -260,10 +260,12 @@ namespace ParitySampler
             int fam = famGo != null && families != null ? families.IndexOf(famGo) : -1;
             string famKind = Flags(spawner, GameRefs.FamilyFlags, GameRefs.FamilyFlagNames);
             j.Obj().KV("name", go.name).KV("active", go.activeSelf).KV("dist25", dist)
-                .KV("type", type).KV("family", fam).KV("family_kind", spawner == null ? null : famKind);
+                .KV("type", type).KV("family", fam).KV("family_kind", spawner == null ? null : famKind)
+                .KV("family_name", famGo != null ? famGo.name : null);
             tally.Add("type", type);
             tally.Add("dist25", dist.ToString());
             tally.Add("family_kind", spawner == null ? "none" : famKind);
+            tally.Add("family_name", famGo != null ? famGo.name : "none");
             tally.Add("active", go.activeSelf ? "true" : "false");
 
             j.Key("fsm").Arr();
