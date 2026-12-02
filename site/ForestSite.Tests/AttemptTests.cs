@@ -351,6 +351,26 @@ public sealed class AttemptTests : IDisposable
         Assert.Contains("is after the final timer (0:09)", Assert.Single(Attempts.Implausibles(Splits((0, 1_500), (1, 9_500)))).Text);
     }
 
+    private static AttemptChain.Replay GameClockLog(double rate, bool column = true)
+    {
+        var c = new AttemptChain();
+        c.Header(Id, Runner, "Runner", "test", "Any%", "s-0123456789ab", "h", "seed", DateTime.UtcNow);
+        for (int s = 1; s <= 120; s++) c.Step(s * 1000L, -1, true, s, 0, 0, column ? (long)(s * 1000L * rate) : -1);
+        c.End(120_100, "reset", -1);
+        return AttemptChain.Read(c.Text);
+    }
+
+    [Fact]
+    public void Implausible_AGameClockRunningAheadOfRealTime()
+    {
+        var f = Assert.Single(Attempts.Implausibles(GameClockLog(1.05)));
+        Assert.Contains("game's own clock ran", f.Text);
+        Assert.Contains("sped-up game", f.Text);
+        Assert.Empty(Attempts.Implausibles(GameClockLog(1.0)));
+        Assert.Empty(Attempts.Implausibles(GameClockLog(0.9)));      // loads and pauses lag it
+        Assert.Empty(Attempts.Implausibles(GameClockLog(1.05, column: false)));   // an old log judges as before
+    }
+
     [Fact]
     public void Implausible_AFinalTimerLongerThanTheLogsRealTime()
     {

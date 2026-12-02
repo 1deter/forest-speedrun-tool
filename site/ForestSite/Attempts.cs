@@ -1021,6 +1021,8 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
         all.AddRange(Capped(SplitOrder(r), n => n + " more split" + (n == 1 ? "" : "s") + " out of route order."));
         var t = TimerOverSpan(r);
         if (t != null) all.Add(t);
+        var g = GameClockAhead(r);
+        if (g != null) all.Add(g);
         return all;
     }
 
@@ -1084,6 +1086,32 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
                      : "the timer read " + Clock(at.Timer) + " at " + Clock(at.Real);
         return new Implausible(end, "The final timer, " + Clock(final) + ", counted " + Secs(more) +
                                     " s more than the real time that passed since " + since + ".");
+    }
+
+    /// The game's clock (the step's last column, T-0530) against the log's
+    /// real time: from any step to the last, the game cannot have run more
+    /// than the real time between, give or take the same allowance as the
+    /// timer (the plugin already takes its own loads and fast-forward off).
+    /// A log without the column, or with fewer than two steps of it: null.
+    public static Implausible GameClockAhead(AttemptChain.Replay r)
+    {
+        var steps = r.Steps.Where(s => s.GameMs >= 0).ToList();
+        if (steps.Count < 2) return null;
+        var last = steps[^1];
+        long worst = 0;
+        AttemptChain.StepInfo at = null;
+        foreach (var s in steps)
+        {
+            long span = last.RealMs - s.RealMs;
+            long over = (last.GameMs - s.GameMs) - span - TimerOverSpanMs - (long)(span * Drift);
+            if (over > worst) { worst = over; at = s; }
+        }
+        if (at == null) return null;
+        long more = last.GameMs - at.GameMs - (last.RealMs - at.RealMs);
+        return new Implausible(last.RealMs, "The game's own clock ran " + Secs(more) + " s ahead of the real time between " +
+                                            Clock(at.RealMs) + " and " + Clock(last.RealMs) + " (" +
+                                            Secs(last.GameMs - at.GameMs) + " s of game in " + Secs(last.RealMs - at.RealMs) +
+                                            " s) - a sped-up game.");
     }
 
     public static string Clock(long ms)

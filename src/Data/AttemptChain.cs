@@ -35,6 +35,11 @@ namespace ForestOverlay.Data
     //   seed|<32 hex>               local randomness, so codes differ at once
     //   started|<UTC, the PC's clock - informational>
     //   step|<n>|<real ms>|<timer ms or ->|<x cm>|<y cm>|<z cm>  (or -|-|-)
+    //        [|<game ms>]           the game's own clock (Time.time) since the
+    //                               attempt began, less the time the plugin
+    //                               itself sped up (loads, cutscene skip). The
+    //                               site checks it against the real ms (T-0530).
+    //                               Logs from before have no such column.
     //   nonce|<real ms>|<hex>       the site's, folded when it arrives
     //   split|<real ms>|<row>|<timer ms>
     //   flag|<real ms>|<why the attempt is not valid>
@@ -137,7 +142,7 @@ namespace ForestOverlay.Data
 
         /// One step: `timerMs` < 0 = no timer running; `hasPos` false = no
         /// player (a load). Returns the new code.
-        public string Step(long realMs, long timerMs, bool hasPos, float x, float y, float z)
+        public string Step(long realMs, long timerMs, bool hasPos, float x, float y, float z, long gameMs = -1)
         {
             int n = Steps + 1;
             StringBuilder sb = new StringBuilder(64);
@@ -145,6 +150,7 @@ namespace ForestOverlay.Data
               .Append(realMs.ToString(CultureInfo.InvariantCulture)).Append('|').Append(Ms(timerMs)).Append('|');
             if (hasPos) sb.Append(Cm(x)).Append('|').Append(Cm(y)).Append('|').Append(Cm(z));
             else sb.Append("-|-|-");
+            if (gameMs >= 0) sb.Append('|').Append(gameMs.ToString(CultureInfo.InvariantCulture));
             Add(sb.ToString());
             Steps = n;
             LastMs = realMs;
@@ -299,6 +305,7 @@ namespace ForestOverlay.Data
             public int N;
             public long RealMs;
             public long TimerMs;   // -1 = no timer
+            public long GameMs = -1;   // the game's clock, -1 = the log has none
             public string Head;    // hex, after this step
             public string Code;
         }
@@ -428,16 +435,18 @@ namespace ForestOverlay.Data
                         case "step":
                         {
                             int n; long timer;
-                            if (p.Length != 7 || !int.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out n) ||
+                            if ((p.Length != 7 && p.Length != 8) || !int.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out n) ||
                                 !Long(p[2], out ms) || !OptLong(p[3], out timer) || !Pos(p[4]) || !Pos(p[5]) || !Pos(p[6]))
                             { r.Error = "bad step at line " + (i + 1); return r; }
+                            long game = -1;
+                            if (p.Length == 8 && (!Long(p[7], out game) || game < 0)) { r.Error = "bad step at line " + (i + 1); return r; }
                             if (n != r.Steps.Count + 1) { r.Error = "step " + n + " out of order (line " + (i + 1) + ")"; return r; }
                             if (ms < last) { r.Error = "time goes backwards at step " + n; return r; }
                             if (!inSteps && r.AttemptId.Length == 0) { r.Error = "no attempt line before the steps"; return r; }
                             inSteps = true;
                             last = ms;
                             StepInfo s = new StepInfo();
-                            s.N = n; s.RealMs = ms; s.TimerMs = timer; s.Head = Hex(head); s.Code = CodeOf(head);
+                            s.N = n; s.RealMs = ms; s.TimerMs = timer; s.GameMs = game; s.Head = Hex(head); s.Code = CodeOf(head);
                             r.Steps.Add(s);
                             break;
                         }

@@ -187,12 +187,21 @@ namespace ForestOverlay.Modules
             bool hasPos = Ctx.Player.Found && !PlayerRef.AtTitleScreen;
             Vector3 p = hasPos ? Ctx.Player.Transform.position : Vector3.zero;
             long timer = TimerMs();
-            _codeText.text = _chain.Step(ms, timer, hasPos, p.x, p.y, p.z);
+            _codeText.text = _chain.Step(ms, timer, hasPos, p.x, p.y, p.z, GameClockMs());
             _lastStepN = _chain.Steps;
             _lastStepHead = _chain.Head;
             // A second a step; after a freeze (a load), from now on.
             _nextStepMs += StepMs;
             if (_nextStepMs <= ms) _nextStepMs = ms + StepMs;
+        }
+
+        // The game's clock since the attempt began, less what the plugin sped
+        // up itself (loads, the cutscene fast-forward): never ahead of real
+        // time in a normal game; the site flags a log where it is (T-0530).
+        private long GameClockMs()
+        {
+            double ms = (Time.time - _gameBase) * 1000.0 - _gameExcusedMs;
+            return ms < 0 ? 0 : (long)ms;
         }
 
         private void TimerSplit(int row, float seconds)

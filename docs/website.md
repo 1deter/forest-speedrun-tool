@@ -794,6 +794,12 @@ section**, apart from the runners' spots.
   - **The final timer**: from any timer reading (the attempt's start at 0,
     each step's and split's timer) to the end it may not count more real
     time than passed, past `TimerOverSpanMs` + the 1 % drift.
+  - **The game's clock** (T-0530, `GameClockAhead`): a `step` line may end
+    with the game's own clock in ms (`Time.time` since the attempt began,
+    less the time the plugin itself sped up: loads, cutscene skip). From
+    any step to the last it may not run ahead of the real ms, past the same
+    allowance - so a game ~5 % fast shows amber even if a modified plugin
+    drops SpeedCheck's flag. Logs without the column judge as before.
   - **No speed check from positions** (author, 2026-12-01): ziplines,
     out-of-bounds falls and far bomb boosts make a limit unreliable, and
     the risk that matters - a game a few percent fast - moves no faster

@@ -266,7 +266,11 @@ read (so the allow-list and new checks apply to old attempts too):
 - the receipt, `Attempts.Judge` (stored when the log arrives);
 - the log against itself, `Attempts.Implausibles` (T-0476, tested; from
   the stored log): splits out of route order, a final timer longer than
-  the log's real time since any timer reading = amber, with the time. No
+  the log's real time since any timer reading, or the game's own clock (the
+  step line's last column, T-0530: Time.time since the attempt began less
+  the plugin's own loads / cutscene fast-forward) ahead of the real time
+  between two steps = amber, with the time; a log without the column
+  judges as before. No
   speed check from positions (author, 2026-12-01). No category or client
   turns them off (docs/website.md *Official runs*);
 - the report, `Attempts.JudgeReport` (tested; reads the report with
