@@ -1853,8 +1853,8 @@ Written by LogStore.cs, SavestateModule.cs; info / warning.
 
 - info `<context>: logs in the inventory <was> -> <..> (as captured).` *(declared)*
 - info `<head><n><..><sb>).<..>` *(declared)*
-- info `<prefix>: <..>.` *(declared)*
 - info `<prefix>: <note>.` *(declared)* (x2)
+- info `<prefix>: <pulled><before>.` *(declared)*
 - info `Savestate after the load: <..> (<late> broken as they spawned in the load).`
 - info `Savestate after the load: <..>.`
 - info `Savestate after the load: <again>.`
@@ -1932,8 +1932,8 @@ Written by LogStore.cs, SavestateBridge.cs, SavestateModule.cs; info / warning.
 - info `Savestate restore (load): game mode <..> for the load (the capture's mode).`
 - warning `Savestate restore: removing items made since the capture failed: <ex.Message>`
 - info `<head><n><..><sb>).<..>` *(declared)*
-- info `<prefix>: <..>.` *(declared)*
 - info `<prefix>: <note>.` *(declared)* (x2)
+- info `<prefix>: <pulled><before>.` *(declared)*
 - info `Savestate restore <what> in place: <note> - <..> after <..> s.`
 - info `Savestate restore <what> in place: starting.`
 - warning `Savestate restore <what>: <death> - a Full load instead.`

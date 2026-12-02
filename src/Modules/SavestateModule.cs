@@ -489,15 +489,14 @@ namespace ForestOverlay.Modules
                     // 2026-10-01) - so those are the held items.
                     List<int> held = p.Held;
                     List<string> heldBefore = p.HeldBefore;
-                    if (held.Count == 0 && heldBefore.Count > 0 && BookClose.IsOpen())
+                    if (heldBefore.Count > 0 && BookClose.IsOpen())
                     {
-                        for (int k = 0; k < heldBefore.Count; k++)
-                        {
-                            string e = heldBefore[k];
-                            int colon = e.IndexOf(':'), id;
-                            if (colon > 0 && int.TryParse(e.Substring(colon + 1), out id) && id > 0 && !held.Contains(id)) held.Add(id);
-                        }
-                        if (held.Count > 0)
+                        // Hand slots only, whatever the clothing slots hold (T-0487).
+                        List<int> hands = ResetPlan.HandIds(heldBefore);
+                        int at = 0, added = 0;
+                        for (int k = 0; k < hands.Count; k++)
+                            if (!held.Contains(hands[k])) { held.Insert(at++, hands[k]); added++; }
+                        if (added > 0)
                             Ctx.Log.LogInfo("Savestate capture: the book is open - held items taken from what it put away (" + HeldNames(held) + ").");
                     }
                     break;
@@ -1135,12 +1134,12 @@ namespace ForestOverlay.Modules
                         delegate(string note)
                         {
                             Ctx.Log.LogInfo("Savestate restore " + what + ": " + note + ".");
-                            PullOutBlueprint(pullOut, "Savestate restore " + what);
+                            PullOutBlueprint(pullOut, "Savestate restore " + what, file.HeldBefore);
                             PutRideBack(file, rideBack, "Savestate restore " + what);
                         }));
                 else
                 {
-                    PullOutBlueprint(pullOut, "Savestate restore " + what);
+                    PullOutBlueprint(pullOut, "Savestate restore " + what, file != null ? file.HeldBefore : null);
                     PutRideBack(file, rideBack, "Savestate restore " + what);
                 }
                 if (r.Ok && file != null) HoldRopeHeight(file, "Savestate restore " + what);
@@ -1989,9 +1988,9 @@ namespace ForestOverlay.Modules
                     delegate(string note)
                     {
                         Ctx.Log.LogInfo("Savestate after the load: " + note + ".");
-                        PullOutBlueprint(pullOut, "Savestate after the load");
+                        PullOutBlueprint(pullOut, "Savestate after the load", f.HeldBefore);
                     }));
-            else PullOutBlueprint(pullOut, "Savestate after the load");
+            else PullOutBlueprint(pullOut, "Savestate after the load", f.HeldBefore);
 
             // The red elevator's ride under way at capture (ElevatorKeeper):
             // the load built the elevator fresh; set it up, place the
@@ -2024,7 +2023,21 @@ namespace ForestOverlay.Modules
                     System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
                 int[] slots = f != null ? f.GetValue(inv) as int[] : null;
                 if (slots == null) return "";
-                for (int i = 0; i < slots.Length; i++) if (slots[i] > 0) return "";   // the save has the hands
+                // The save has the hands (clothes in slots 2-4 do not count).
+                for (int i = 0; i < slots.Length && i < 2; i++) if (slots[i] > 0) return "";
+
+                // The book put the hand items in the bag, where they count
+                // against the cap: the game's Equip(id, true) then refuses
+                // and the hands end empty. So the game's re-equip is
+                // skipped and ReEquip equips them from the bag (T-0487).
+                List<int> hands = ResetPlan.HandIds(file.HeldBefore);
+                bool any = false;
+                for (int i = 0; i < hands.Count; i++) if (file.Held.Contains(hands[i])) any = true;
+                if (any)
+                {
+                    f.SetValue(inv, null);
+                    return "the save had the hands stowed (book open at capture) - the game's re-equip skipped, the items are equipped from the bag";
+                }
 
                 int set = 0;
                 for (int i = 0; i < file.HeldBefore.Count; i++)
@@ -2041,10 +2054,10 @@ namespace ForestOverlay.Modules
             catch (Exception ex) { return "giving the stowed hands back failed: " + ex.Message; }
         }
 
-        private void PullOutBlueprint(string type, string prefix)
+        private void PullOutBlueprint(string type, string prefix, List<string> heldBefore)
         {
             if (string.IsNullOrEmpty(type)) return;
-            Ctx.Runner.StartCoroutine(PullOutLater(type, prefix));
+            Ctx.Runner.StartCoroutine(PullOutLater(type, prefix, heldBefore));
         }
 
         /// The capture's zipline / sled / glider / cliff climb, put back
@@ -2069,10 +2082,16 @@ namespace ForestOverlay.Modules
             }));
         }
 
-        private IEnumerator PullOutLater(string type, string prefix)
+        private IEnumerator PullOutLater(string type, string prefix, List<string> heldBefore)
         {
             yield return new WaitForSecondsRealtime(0.3f);
-            Ctx.Log.LogInfo(prefix + ": " + BuildMode.PullOut(type) + ".");   // log: Savestate restore, Savestate after the load
+            string pulled = BuildMode.PullOut(type);
+            // The load left the "previously equipped" memory empty: the game's
+            // end of placement then brings nothing back (T-0487).
+            string before = "";
+            if (heldBefore != null && heldBefore.Count > 0)
+                before = ", held before it: " + _bridge.SetPreviousHeld(heldBefore) + " of " + heldBefore.Count + " slot(s) set back for its end";
+            Ctx.Log.LogInfo(prefix + ": " + pulled + before + ".");   // log: Savestate restore, Savestate after the load
         }
 
         // A cave's pickups can switch on after the first pass (maks: cave 5's

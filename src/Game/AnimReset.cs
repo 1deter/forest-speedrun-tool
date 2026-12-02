@@ -1,5 +1,6 @@
 using System;
 using System.Reflection;
+using ForestOverlay.Data;
 using UnityEngine;
 
 namespace ForestOverlay.Game
@@ -62,6 +63,10 @@ namespace ForestOverlay.Game
         private static bool[] _restBools;
         private static readonly int[] _restState = new int[3];
         private static bool _known;
+        private static readonly object[] _restViews = new object[2];   // hand slot views at rest
+        private static readonly object[] _nowViews = new object[2];
+        private static bool[] _nowBools;
+        private static FieldInfo _slotsField;      // PlayerInventory._equipmentSlots
         private static int _nextSnapshotFrame;
         private static int _settleState;
         private static float _settleSince;
@@ -120,7 +125,26 @@ namespace ForestOverlay.Game
             _restState[FullBody] = an.GetCurrentAnimatorStateInfo(FullBody).fullPathHash;
             for (int i = 0; i < _params.Length; i++)
                 _restBools[i] = _params[i].type == AnimatorControllerParameterType.Bool && an.GetBool(_params[i].nameHash);
+            ReadViews(_restViews);
             _known = true;
+        }
+
+        // The two hand slots' views (references, no allocation); null when
+        // not bound.
+        private static void ReadViews(object[] into)
+        {
+            into[0] = null; into[1] = null;
+            try
+            {
+                object inv = GameBridge.ReadStaticField("TheForest.Utils.LocalPlayer", "Inventory");
+                if (inv == null) return;
+                if (_slotsField == null)
+                    _slotsField = inv.GetType().GetField("_equipmentSlots", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                Array slots = _slotsField != null ? _slotsField.GetValue(inv) as Array : null;
+                if (slots == null) return;
+                for (int i = 0; i < 2 && i < slots.Length; i++) into[i] = slots.GetValue(i);
+            }
+            catch (Exception) { }
         }
 
         /// Returns "" when it had nothing to report, "ended attack state
@@ -135,10 +159,15 @@ namespace ForestOverlay.Game
                 if (!ReferenceEquals(an, _animator) || !_known) return GameReset(an);
 
                 // Same hands as at rest: every bool on then is still on.
-                bool sameHands = true;
+                // T-0487: and the same items in the hand slots - the rest may
+                // have been learned with the book open or a blueprint out.
                 bool cut = false;
-                for (int i = 0; i < _params.Length && sameHands; i++)
-                    if (_restBools[i] && !an.GetBool(_params[i].nameHash)) sameHands = false;
+                if (_nowBools == null || _nowBools.Length != _params.Length) _nowBools = new bool[_params.Length];
+                for (int i = 0; i < _params.Length; i++)
+                    _nowBools[i] = _params[i].type == AnimatorControllerParameterType.Bool && an.GetBool(_params[i].nameHash);
+                ReadViews(_nowViews);
+                bool sameViews = ReferenceEquals(_nowViews[0], _restViews[0]) && ReferenceEquals(_nowViews[1], _restViews[1]);
+                bool sameHands = ResetPlan.SameHands(_restBools, _nowBools, sameViews);
 
                 for (int l = Arms; l <= FullBody; l++)
                 {
@@ -149,7 +178,7 @@ namespace ForestOverlay.Game
                     // The full-body layer is only in use during an action
                     // (a smash: weight 1, its own tag).
                     bool fullBodyOn = l == FullBody && an.GetLayerWeight(FullBody) > RestWeight;
-                    if (action || fullBodyOn || (offRest && (sameHands || !resting)))
+                    if (ResetPlan.CrossFade(action, fullBodyOn, offRest, resting, sameHands))
                     {
                         an.CrossFadeInFixedTime(_restState[l], Blend, l, 0f);
                         cut = true;
@@ -159,7 +188,7 @@ namespace ForestOverlay.Game
                 {
                     AnimatorControllerParameter p = _params[i];
                     if (p.type == AnimatorControllerParameterType.Trigger) an.ResetTrigger(p.nameHash);
-                    else if (p.type == AnimatorControllerParameterType.Bool && !_restBools[i] && an.GetBool(p.nameHash))
+                    else if (p.type == AnimatorControllerParameterType.Bool && ResetPlan.SwitchOff(_restBools[i], _nowBools[i], sameHands))
                         an.SetBool(p.nameHash, false);
                 }
                 return cut ? EndAttack() : "";
