@@ -1027,6 +1027,7 @@ namespace ForestOverlay.Game
 
             PrepareContinue(null, null);
             EnsurePrefabs("Savestate slot load");
+            ResetTitleOnlyClears();
             try
             {
                 _resume.Invoke(null, null);
@@ -1038,6 +1039,30 @@ namespace ForestOverlay.Game
                 _log.LogWarning("Savestate slot load: " + inner);
                 return "Resume threw: " + inner.Message;
             }
+        }
+
+        /// The title scene's ClearStaticVars resets RainEffigy.RainAdd (the
+        /// debug console's rain bonus) and an in-game Resume skips that scene
+        /// (T-0531: the only state the paths differ in). Zero it first so the
+        /// in-game load matches the menu load. Reflection; a miss is logged.
+        private void ResetTitleOnlyClears()
+        {
+            try
+            {
+                Type t = GameBridge.FindGameType("RainEffigy");
+                BindingFlags stat = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+                FieldInfo f = t != null ? t.GetField("RainAdd", stat) : null;
+                if (f != null && f.FieldType == typeof(int))
+                {
+                    int was = (int)f.GetValue(null);
+                    if (was != 0) { f.SetValue(null, 0); _log.LogInfo("Quick-load: rain bonus " + was + " reset to 0 before the in-game load."); }
+                    return;
+                }
+                PropertyInfo p = t != null ? t.GetProperty("RainAdd", stat) : null;
+                if (p != null && p.PropertyType == typeof(int) && p.CanWrite) { p.SetValue(null, 0, null); return; }
+                _log.LogWarning("Quick-load: RainEffigy.RainAdd not found; rain bonus not reset.");
+            }
+            catch (Exception ex) { _log.LogWarning("Quick-load: rain bonus reset failed: " + ex.Message); }
         }
 
         // A menu load sets InitType Continue on the title screen; a game

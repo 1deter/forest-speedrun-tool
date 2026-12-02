@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-258 prefixes from 934 log calls.
+258 prefixes from 937 log calls.
 
 ## `ActionReaders`
 
@@ -1553,8 +1553,11 @@ Written by QaModule.cs; warning.
 ## `Quick-load`
 
 Meaning: A Quick load from in game (no menu): which slot, or why it failed.
-Written by DeathModule.cs; info / warning.
+Written by SavestateBridge.cs, DeathModule.cs; info / warning.
 
+- warning `Quick-load: RainEffigy.RainAdd not found; rain bonus not reset.`
+- info `Quick-load: rain bonus <was> reset to 0 before the in-game load.`
+- warning `Quick-load: rain bonus reset failed: <ex.Message>`
 - warning `Quick-load: <_status>` (x2)
 - warning `Quick-load: <ex>`
 - info `Quick-load: loading slot <_quickLoadSlot> from in game (no menu)<note>.`

@@ -258,10 +258,12 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void RunModeReloadUsesTheMenuPath()
+        public void RunModeReloadFollowsTheSkipSetting()
         {
-            Assert.False(DeathPlan.SkipMenu(true, true));
-            Assert.False(DeathPlan.StartsInGame(true, true, true));
+            Assert.True(DeathPlan.SkipMenu(true, true));
+            Assert.False(DeathPlan.SkipMenu(true, false));
+            Assert.True(DeathPlan.StartsInGame(true, true, false));
+            Assert.False(DeathPlan.StartsInGame(true, false, true));
             Assert.True(DeathPlan.SkipMenu(false, true));
             Assert.True(DeathPlan.StartsInGame(false, false, true));
             Assert.False(DeathPlan.StartsInGame(false, false, false));

@@ -50,9 +50,9 @@ advantage.
 - **Reload save on death stays on in a run** (author, 2026-10-02: an
   optional QoL that saves runners menuing and load waits). The attempt goes
   on through that reload (v0.24.210). The practice revive (back to a spot)
-  stays locked. Run mode **never switches it on**, and it no longer follows the
-  runner's *Skip the title screen* setting: in a run the reload goes through
-  the menu path, until T-0464 proves the in-game path
+  stays locked. Run mode **never switches it on**. (Until T-0531 it did not follow the
+  runner's *Skip the title screen* setting: in a run the reload went through
+  the menu path, until T-0464 proved the in-game path
   (`LevelSerializer.Resume`) gives the same game as a manual reload (exit to
   the main menu -> Continue -> the save) - author, 2026-11-17. **T-0464
   (bridge, 2026-12-02): equal** - player, stats, inventory, time of day,
@@ -60,8 +60,9 @@ advantage.
   random per load either way (T-0531: 45 more reloads, 17.4 vs 17.7
   cannibals, no bias); the one leftover is the console's rain bonus
   (`RainEffigy.RainAdd`, a cheat). Details: game-notes.md *Reload from in
-  game vs through the menu*. Going back to the in-game path in runs is the
-  author's call.
+  game vs through the menu*. **T-0531 (author, 2026-12-02): the in-game path is
+  back in runs** - *Skip the title screen* decides again and shows in run
+  mode; the rain bonus is reset to 0 before an in-game `Resume`.)
   (Its default is on for everyone today, from before run mode; ask the
   author whether that should change.)
 - **Anti-splice codes** beside the timer: big, readable on YouTube, out of the

@@ -188,18 +188,20 @@ namespace ForestOverlay.Data
             return Make(DeathOutcome.ReloadSave, what, why);
         }
 
-        /// Run mode (T-0463, author 2026-11-17): a death reload goes through
-        /// the title screen whatever QuickLoadSkipMenu says, until the in-game
-        /// path is proved equal. Outside run mode the setting decides.
+        /// QuickLoadSkipMenu decides in a run too (T-0531, author 2026-12-02;
+        /// T-0463's menu-only rule lifted once T-0464 and the T-0531 samples
+        /// proved the in-game path equal; the title-only rain bonus is reset
+        /// before the load). The runActive argument is kept for the callers.
         public static bool SkipMenu(bool runActive, bool skipMenuCfg)
         {
-            return !runActive && skipMenuCfg;
+            return skipMenuCfg;
         }
 
-        /// Whether the reload starts from in game (death skipped): not in run mode.
+        /// Whether the reload starts from in game (death skipped). In a run
+        /// only Skip the title screen does: a run never reloads in place.
         public static bool StartsInGame(bool runActive, bool skipMenuCfg, bool inPlaceCfg)
         {
-            return !runActive && (skipMenuCfg || inPlaceCfg);
+            return runActive ? skipMenuCfg : (skipMenuCfg || inPlaceCfg);
         }
 
         /// Null when a reload can be done in place (the slot's save restored

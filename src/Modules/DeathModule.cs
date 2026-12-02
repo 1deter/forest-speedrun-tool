@@ -237,8 +237,8 @@ namespace ForestOverlay.Modules
         // Called from inside PlayerStats.CheckDeath / Fell. Cheap, no throw.
         // Run mode: no revive unless the category allows it; Reload save on
         // death follows the category - the game's own load, a QoL saving
-        // menuing (author, 2026-10-02), always through the title screen in
-        // a run until T-0464 proves the in-game path equal (T-0463).
+        // menuing (author, 2026-10-02); Skip the title screen decides in a
+        // run too (T-0531, after T-0464 proved the in-game path equal).
         private DeathAction Decide(DeathKind kind)
         {
             // Every death reloads a kept start state (T-0212; author: a
@@ -637,7 +637,6 @@ namespace ForestOverlay.Modules
                 bool withLoad = UiKit.Toggle(new Rect(30, y, w - 30, 22), !_inPlaceCfg.Value, ReloadWithLoad);
                 if (withLoad && _inPlaceCfg.Value) { _inPlaceCfg.Value = false; _nextDeathAt = 0f; }
                 y += 24f;
-                if (!Ctx.Run.Active) // run mode ignores it (T-0463): not shown
                 {
                     bool skip = UiKit.Toggle(new Rect(50, y, w - 50, 22), _skipMenuCfg.Value,
                                            " Skip the title screen (faster; off = load through the menu)");
