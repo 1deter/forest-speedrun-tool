@@ -2029,7 +2029,10 @@ namespace ForestOverlay.Modules
                 // The book put the hand items in the bag, where they count
                 // against the cap: the game's Equip(id, true) then refuses
                 // and the hands end empty. So the game's re-equip is
-                // skipped and ReEquip equips them from the bag (T-0487).
+                // skipped and ReEquip equips them from the bag (T-0487). IL:
+                // with _equipmentSlotsIds null, PlayerInventory.OnDeserialized
+                // skips its whole hide / lock / Equip block (brfalse), so it
+                // touches neither the hands nor the previously-equipped memory.
                 List<int> hands = ResetPlan.HandIds(file.HeldBefore);
                 bool any = false;
                 for (int i = 0; i < hands.Count; i++) if (file.Held.Contains(hands[i])) any = true;
@@ -2039,17 +2042,7 @@ namespace ForestOverlay.Modules
                     return "the save had the hands stowed (book open at capture) - the game's re-equip skipped, the items are equipped from the bag";
                 }
 
-                int set = 0;
-                for (int i = 0; i < file.HeldBefore.Count; i++)
-                {
-                    string e = file.HeldBefore[i];
-                    int colon = e.IndexOf(':'), slot, id;
-                    if (colon <= 0 || !int.TryParse(e.Substring(0, colon), out slot) || !int.TryParse(e.Substring(colon + 1), out id)) continue;
-                    if (slot < 0 || slot >= slots.Length || id <= 0 || !file.Held.Contains(id)) continue;
-                    slots[slot] = id;
-                    set++;
-                }
-                return set == 0 ? "" : "the save had the hands stowed (book open at capture) - " + set + " slot(s) given back their items for the game's re-equip";
+                return "";
             }
             catch (Exception ex) { return "giving the stowed hands back failed: " + ex.Message; }
         }
@@ -2087,11 +2080,21 @@ namespace ForestOverlay.Modules
             yield return new WaitForSecondsRealtime(0.3f);
             string pulled = BuildMode.PullOut(type);
             // The load left the "previously equipped" memory empty: the game's
-            // end of placement then brings nothing back (T-0487).
+            // end of placement then brings nothing back (T-0487). Set again
+            // once PlayerInventory.OnDeserialized (1.5 s after the load) has
+            // run: its HideAllEquiped memorizes whatever is held (IL).
             string before = "";
             if (heldBefore != null && heldBefore.Count > 0)
-                before = ", held before it: " + _bridge.SetPreviousHeld(heldBefore) + " of " + heldBefore.Count + " slot(s) set back for its end";
+            {
+                int n = _bridge.SetPreviousHeld(heldBefore);
+                before = ", held before it: " + n + " of " + heldBefore.Count + " slot(s) set back for its end";
+            }
             Ctx.Log.LogInfo(prefix + ": " + pulled + before + ".");   // log: Savestate restore, Savestate after the load
+            if (heldBefore != null && heldBefore.Count > 0)
+            {
+                yield return new WaitForSecondsRealtime(2f);
+                _bridge.SetPreviousHeld(heldBefore);
+            }
         }
 
         // A cave's pickups can switch on after the first pass (maks: cave 5's
