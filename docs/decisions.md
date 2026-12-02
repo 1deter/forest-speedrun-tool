@@ -946,6 +946,5 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   then exhaust every option (multi-threading, larger engine-level
   patches welcome) as long as game state is untouched; each patch passes
   T-0533's parity check. One that fails it but still helps can go to
-  the practice build only, unless it alters how the game plays - then
-  it is wanted in neither (author: "maybe you wouldn't really want it in
-  practice either"), and it goes to the author.
+  the practice build only; one that changes how the game plays is never
+  added, in either build (author: "we don't add it at all. simple").
