@@ -5598,6 +5598,20 @@ kept 11 roots / 10 whole, a Full load re-broke the captured one).
   bolt, bolt.user) hold statics; 476-479 have a `.cctor` that has not run
   (bolt.user 280, Assembly-CSharp 132-134, bolt 29); two Assembly-CSharp
   types ran theirs between load +5 s and +35 s.
+- **A derived type's static read does not run its base class's `.cctor`**
+  (live, 2026-12-02, T-0533 round 2; the checker's question on
+  `Statics.SafeToRead`). Probe pairs of our own - a base with an explicit
+  `.cctor` that sets a flag, a derived class with a static field and no
+  `.cctor` of its own (`TypeInitializer` null) - read on Mono 2.0 in game:
+  `FieldInfo.GetValue(null)` on the derived field (the sampler's own path)
+  and a typed `ldsfld` (the JIT path) both left the base's flag false and
+  its vtable `initialized` bit 0 (`ParitySampler: base-class probe - ...
+  base .cctor ran before=False after=False (vtable bit False -> False);
+  typed ldsfld read ... before=False after=False; derived read inits base
+  = False`), with and without ForestOverlay. So only the declaring type's
+  own `.cctor` needs to have run; `ClassInit.BaseProbe` re-checks this at
+  every launch and, if it ever saw the base run (or could not tell),
+  `Statics.SafeToRead` gates on every base class's `.cctor` too.
 
 ## How to extend this file
 

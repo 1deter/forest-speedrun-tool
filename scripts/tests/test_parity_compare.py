@@ -1,0 +1,166 @@
+"""Tests for scripts/parity-compare.py on synthetic samples (T-0533 round 2).
+
+    python scripts/tests/test_parity_compare.py
+"""
+import contextlib
+import importlib.util
+import io
+import json
+import os
+import random
+import shutil
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+_spec = importlib.util.spec_from_file_location("parity_compare", os.path.join(HERE, "..", "parity-compare.py"))
+C = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(C)
+
+
+def quiet(*_a):
+    pass
+
+
+def sample(side, path, n, cannibals, health=100.0, extra=None, statics=None):
+    """One synthetic sample file's lines: header, two heavies (+ statics, cost), three lights."""
+    lines = [{"type": "header", "side": side, "path": path, "sample": n, "load_index": 1, "load_s": 8.0 + n,
+              "preset": {"slot": "Slot3", "sha256": "a0d0"}, "hashes": {"plugins/x.dll": side}, "t": 3.0 * n}]
+    for seq, reason in (("h1", "load+5"), ("h2", "load+35")):
+        h = {"type": "heavy", "seq": seq, "reason": reason, "t": 1.0 * n, "frame": 100 * n,
+             "player": {"pos": {"x": 895.2, "y": 100.3, "z": 348.6}, "fsm_state": "waitForInput"},
+             "stats": {"Health": health}, "enemies": {"cannibals": cannibals},
+             "ai_summary": {"type": {"male": cannibals}},
+             "enemy_detail": {"cannibals": [{"dist25": random.Random(n).randint(0, 9)}]}}
+        h.update(extra or {})
+        lines.append(h)
+        lines.append({"type": "statics", "seq": seq, "asm": "Assembly-CSharp",
+                      "values": statics or {"Cheats": {"GodMode": False}}, "cctor_not_run": []})
+        lines.append({"type": "heavy_cost", "seq": seq, "main_ms": 300 + n})
+    for s in (0.0, 1.02, 2.0):
+        lines.append({"type": "light", "since_load": s, "t": s, "stats": {"Health": health}})
+    lines.append({"type": "event", "what": "scene_loaded", "detail": "ForestMain_v08 Single", "t": 1.0})
+    return [json.dumps(l) for l in lines]
+
+
+class Flatten(unittest.TestCase):
+    def test_nested(self):
+        out = C.flatten({"a": {"b": [1, {"c": 2}], "e": {}}}, "", {})
+        self.assertEqual(out, {"a.b[0]": 1, "a.b[1].c": 2, "a.e": "{}"})
+
+    def test_load_sample_keys(self):
+        h, f = C.load_sample(sample("vanilla", "P1", 1, 17))
+        self.assertEqual(h["path"], "P1")
+        self.assertEqual(f["heavy@load+35.enemies.cannibals"], 17)
+        self.assertEqual(f["statics@load+5.Assembly-CSharp.values.Cheats.GodMode"], False)
+        self.assertEqual(f["cost@load+35.main_ms"], 301)
+        self.assertIn("light@1.stats.Health", f)
+        self.assertEqual(f["event[0]"], "scene_loaded ForestMain_v08 Single")
+
+    def test_repeated_reason_kept_apart(self):
+        lines = sample("vanilla", "P1", 1, 17)
+        lines.append(json.dumps({"type": "heavy", "seq": "h3", "reason": "load+35", "mem": 5}))
+        _h, f = C.load_sample(lines)
+        self.assertEqual(f["heavy@load+35#2.mem"], 5)
+
+    def test_systems(self):
+        self.assertEqual(C.system_of("heavy@load+5.player.pos.x"), "1")
+        self.assertEqual(C.system_of("light@3.stats.Health"), "2")
+        self.assertEqual(C.system_of("heavy@load+35.ai_summary.type.male"), "8")
+        self.assertEqual(C.system_of("heavy@load+35.cells.animalAI.1,2"), "9")
+        self.assertEqual(C.system_of("heavy@load+35.cells.GreebleZone.1,2"), "10")
+        self.assertEqual(C.system_of("heavy@load+35.greebles.kind.Bush03"), "10")
+        self.assertEqual(C.system_of("statics@load+5.Assembly-CSharp.values.Cheats.GodMode"), "11")
+        self.assertEqual(C.system_of("header.hashes.plugins/x.dll"), "meta")
+        self.assertEqual(C.system_of("header.preset.sha256"), "5")
+        self.assertTrue(C.unordered("heavy@load+35.enemy_detail.cannibals[0].dist25"))
+        self.assertFalse(C.unordered("heavy@load+35.enemy_detail.controller.x"))
+
+
+class AA(unittest.TestCase):
+    def test_classification(self):
+        vs = [C.load_sample(sample("vanilla", "P1", n, 15 + n % 3))[1] for n in range(1, 4)]
+        cls = C.classify(vs)
+        self.assertEqual(cls["heavy@load+35.stats.Health"][0], "deterministic")
+        self.assertEqual(cls["heavy@load+35.enemies.cannibals"][0], "varying")
+        self.assertEqual(cls["header.load_s"][0], "varying")
+        rows = C.aa_table(cls)
+        self.assertGreater(rows["2"]["deterministic"], 0)
+        self.assertEqual(rows["8"]["varying"], 4)   # enemies.cannibals + ai_summary.type.male, two heavies
+        self.assertEqual(rows["8"]["unordered"], 2)
+
+    def test_one_sample_is_never_deterministic(self):
+        cls = C.classify([C.load_sample(sample("vanilla", "P1", 1, 15))[1]])
+        self.assertTrue(all(c == "varying" for c, _v in cls.values()))
+
+
+class ToolVsVanilla(unittest.TestCase):
+    def setUp(self):
+        rng = random.Random(7)
+        self.vanilla = [C.load_sample(sample("vanilla", "P1", n, int(round(rng.gauss(17, 1)))))[1] for n in range(30)]
+        self.cls = C.classify(self.vanilla)
+
+    def test_exact_diff_found(self):
+        tool = [C.load_sample(sample("tool", "P1", 1, 17, health=99.0))[1]]
+        rows, findings = C.compare(self.cls, tool)
+        keys = [k for k, _v, _t in findings["exact_diff"]]
+        self.assertIn("heavy@load+35.stats.Health", keys)
+        self.assertGreater(rows["2"]["exact diff"], 0)
+
+    def test_shifted_distribution_flagged(self):
+        rng = random.Random(8)
+        tool = [C.load_sample(sample("tool", "P1", n, int(round(rng.gauss(25, 1)))))[1] for n in range(30)]
+        rows, findings = C.compare(self.cls, tool)
+        flagged = [k for k, _j in findings["different"]]
+        self.assertIn("heavy@load+35.enemies.cannibals", flagged)
+        self.assertEqual(findings["exact_diff"], [])
+
+    def test_equal_distribution_passes(self):
+        rng = random.Random(9)
+        tool = [C.load_sample(sample("tool", "P1", n, int(round(rng.gauss(17, 1)))))[1] for n in range(30)]
+        rows, findings = C.compare(self.cls, tool)
+        self.assertEqual(findings["different"], [])
+        self.assertEqual(findings["exact_diff"], [])
+        j = C.judge_random([s["heavy@load+35.enemies.cannibals"] for s in self.vanilla],
+                           [s["heavy@load+35.enemies.cannibals"] for s in tool])
+        self.assertEqual(j["verdict"], "equivalent")
+        self.assertGreater(rows["8"]["equivalent"], 0)
+
+    def test_single_tool_sample_screened_by_range(self):
+        j = C.judge_random([15, 17, 19], [18])
+        self.assertEqual(j["verdict"], "in range")
+        self.assertEqual(C.judge_random([15, 17, 19], [30])["verdict"], "out of range")
+
+    def test_unseen_category_and_meta_ignored(self):
+        tool = [C.load_sample(sample("tool", "P1", 1, 17, extra={"active_scene": "Other"}))[1]]
+        van = [C.load_sample(sample("vanilla", "P1", n, 17, extra={"active_scene": "Main%d" % n}))[1] for n in range(3)]
+        _rows, findings = C.compare(C.classify(van), tool)
+        self.assertIn("heavy@load+35.active_scene", [k for k, _v in findings["unseen"]])
+        # the hashes differ by side by design: meta, never judged
+        self.assertFalse(any(k.startswith("header.hashes") for k, _v, _t in findings["exact_diff"]))
+
+
+class Cli(unittest.TestCase):
+    def test_folders(self):
+        d = tempfile.mkdtemp()
+        try:
+            for side, n, can in (("vanilla", 1, 15), ("vanilla", 2, 18), ("tool", 1, 16)):
+                os.makedirs(os.path.join(d, side), exist_ok=True)
+                with open(os.path.join(d, side, "x-P1-s%d-L1.jsonl" % n), "w", encoding="utf-8") as f:
+                    f.write("\n".join(sample(side, "P1", n, can)) + "\n")
+            out = []
+            res = C.report(C.load_dir(os.path.join(d, "vanilla")), C.load_dir(os.path.join(d, "tool")), log=out.append)
+            self.assertIn("P1", res)
+            self.assertIn("tv", res["P1"])
+            self.assertTrue(any("vanilla A/A over 2 sample(s)" in l for l in out))
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = C.main(["--vanilla", os.path.join(d, "vanilla"), "--tool", os.path.join(d, "tool"),
+                               "--json", os.path.join(d, "r.json")])
+            self.assertEqual(code, 0)
+            self.assertTrue(os.path.isfile(os.path.join(d, "r.json")))
+        finally:
+            shutil.rmtree(d)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -26,7 +26,6 @@ namespace ParitySampler
         {
             public Type Type;
             public FieldInfo[] Fields;
-            public bool HasCctor;
             public bool Ran;   // cached once true: a .cctor never un-runs
         }
 
@@ -36,12 +35,22 @@ namespace ParitySampler
         public static int TypeCount { get; private set; }
 
         /// Has t's .cctor run (or has it none)? Null = unknown (check off).
+        /// Unless ClassInit.BaseProbe proved that a derived static read leaves
+        /// the base alone, every base class's .cctor must have run too (the
+        /// checker's fault, T-0533 round 2: a type with no .cctor of its own
+        /// was read without looking at its base chain).
         public static bool? SafeToRead(Type t)
         {
             bool ran;
             if (RanCache.TryGetValue(t, out ran) && ran) return true;
-            if (t.TypeInitializer == null) { RanCache[t] = true; return true; }
-            bool? r = ClassInit.Ran(t);
+            bool? r = true;
+            for (Type c = t; c != null; c = c.BaseType)
+            {
+                if (c != t && ClassInit.DerivedReadInitsBase == false) break;
+                if (c.TypeInitializer == null) continue;
+                bool? cr = ClassInit.Ran(c);
+                if (cr != true) { r = cr; break; }
+            }
             if (r == true) RanCache[t] = true;
             return r;
         }
@@ -82,7 +91,7 @@ namespace ParitySampler
                         keep.Add(f);
                     }
                     if (keep.Count == 0) continue;
-                    Entry e = new Entry { Type = t, Fields = keep.ToArray(), HasCctor = t.TypeInitializer != null };
+                    Entry e = new Entry { Type = t, Fields = keep.ToArray() };
                     list.Add(e);
                 }
                 list.Sort(delegate (Entry x, Entry y) { return string.CompareOrdinal(x.Type.FullName, y.Type.FullName); });
@@ -106,7 +115,7 @@ namespace ParitySampler
                 for (int i = 0; i < list.Count; i++)
                 {
                     Entry e = list[i];
-                    if (e.HasCctor && !e.Ran)
+                    if (!e.Ran)
                     {
                         bool? r = SafeToRead(e.Type);
                         if (r == true) e.Ran = true;

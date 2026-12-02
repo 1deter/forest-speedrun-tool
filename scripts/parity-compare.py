@@ -1,0 +1,379 @@
+"""Compare T-0533 parity samples offline: vanilla A/A classification, then tool vs vanilla.
+
+    python scripts/parity-compare.py --vanilla <dir> [--tool <dir>] [--path P1] [--show 15] [--json out.json]
+
+Reads the ParitySampler's JSONL files (one per load; tools/ParitySampler)
+under each folder, grouped by the header's path id. Every record becomes
+flat "record.key.sub" fields: heavy@<reason>.*, statics@<reason>.<asm>.*,
+cost@<reason>.*, light@<second since load>.*, event[i], header.*.
+
+A/A (vanilla only): a field with the same value in every vanilla sample of
+a path is deterministic - the tool must match it exactly; one that varies
+is random or drift - the tool must match it in distribution. Counted per
+system (the plan's 1-15; "meta" = stamps, hashes, the plugin list - never
+judged).
+
+T vs V (tasks/notes/T-0533.md, Numbers; author 2026-12-02): deterministic
+fields must be equal in every tool sample (an exact diff is listed); a
+varying numeric field gets a permutation test (two-sided, mean difference;
+"different" at p < --alpha, default 0.01) and a bootstrap 90% CI of
+T - V, "equivalent" when the CI sits inside +-10% of the vanilla mean
+(--margin), else "undecided" (more samples); with fewer than 2 samples a
+side it is only screened against vanilla's range. A varying non-numeric
+field: the tool's values must be among vanilla's ("unseen" otherwise).
+The cannibal / family lists are unordered and judged through ai_summary.
+"""
+import argparse
+import json
+import math
+import os
+import random
+import re
+import sys
+from collections import OrderedDict, defaultdict
+
+ABSENT = "<absent>"
+META_TOP = {"t", "since_load", "frame", "game_time", "utc", "seq", "type"}
+META_HEADER = ("header.hashes", "header.plugins", "header.patchers", "header.harmony", "header.sampler",
+               "header.side", "header.schema", "header.sample", "header.load_index", "header.path",
+               "header.read_rules", "header.systems", "header.gaps", "header.cctor_check", "header.t",
+               "header.since_load", "header.frame", "header.game_time", "header.utc", "header.preset.mtime")
+UNORDERED = ("enemy_detail.cannibals", "enemy_detail.families")
+ANIMAL_CELLS = ("animalAI", "lb_Bird", "AnimalSpawnController")
+SYSTEMS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "other", "meta"]
+SYSTEM_NAMES = {"1": "player", "2": "PlayerStats", "3": "inventory", "4": "areas / scenes", "5": "mode / preset",
+                "6": "time", "7": "weather", "8": "enemies", "9": "animals / birds", "10": "world / greebles",
+                "11": "statics", "12": "engine", "13": "census", "14": "event registries", "15": "health / cost",
+                "other": "other", "meta": "meta (not judged)"}
+
+
+# ---------------------------------------------------------------- loading
+
+def flatten(value, prefix, out):
+    """Nested JSON into {"a.b[0].c": scalar}; an empty dict / list is one value."""
+    if isinstance(value, dict):
+        if not value:
+            out[prefix] = "{}"
+        for k in value:
+            flatten(value[k], "%s.%s" % (prefix, k) if prefix else k, out)
+    elif isinstance(value, list):
+        if not value:
+            out[prefix] = "[]"
+        for i, v in enumerate(value):
+            flatten(v, "%s[%d]" % (prefix, i), out)
+    else:
+        out[prefix] = value
+    return out
+
+
+def load_sample(lines):
+    """One sample file's records -> (header dict, {field: value})."""
+    recs = [json.loads(l) for l in lines if l.strip()]
+    if not recs or recs[0].get("type") != "header":
+        raise ValueError("no header record")
+    header = recs[0]
+    fields = {}
+    flatten({k: v for k, v in header.items() if k != "type"}, "header", fields)
+    reason_of = {}
+    lights = set()
+    seen = {}
+    events = 0
+    for r in recs[1:]:
+        kind = r.get("type")
+        body = {k: v for k, v in r.items() if k not in META_TOP and k not in ("reason", "asm")}
+        if kind == "heavy":
+            reason = r.get("reason")
+            seen[reason] = seen.get(reason, 0) + 1
+            tag = reason if seen[reason] == 1 else "%s#%d" % (reason, seen[reason])   # periodic, periodic#2, ...
+            reason_of[r.get("seq")] = tag
+            flatten(body, "heavy@%s" % tag, fields)
+        elif kind == "statics":
+            reason = reason_of.get(r.get("seq"), r.get("seq"))
+            flatten(body, "statics@%s.%s" % (reason, r.get("asm")), fields)
+        elif kind == "heavy_cost":
+            flatten(body, "cost@%s" % reason_of.get(r.get("seq"), r.get("seq")), fields)
+        elif kind == "light":
+            key = "light@%d" % int(round(r.get("since_load", -1)))
+            if key not in lights:   # the first light of a second wins
+                lights.add(key)
+                flatten(body, key, fields)
+        elif kind == "event":
+            fields["event[%d]" % events] = "%s %s" % (r.get("what"), r.get("detail"))
+            events += 1
+    return header, fields
+
+
+def load_dir(folder):
+    """Every *.jsonl under folder -> [(path id, header, fields, file)]."""
+    out = []
+    for dirpath, _dirs, files in os.walk(folder):
+        for name in sorted(files):
+            if not name.endswith(".jsonl"):
+                continue
+            full = os.path.join(dirpath, name)
+            with open(full, encoding="utf-8") as f:
+                try:
+                    header, fields = load_sample(f.readlines())
+                except ValueError as e:
+                    print("parity-compare: skipped %s (%s)" % (full, e))
+                    continue
+            out.append((header.get("path"), header, fields, full))
+    return out
+
+
+# ---------------------------------------------------------------- systems
+
+def system_of(key):
+    if key.startswith(META_HEADER):
+        return "meta"
+    if key.startswith("header."):
+        if key.startswith("header.preset") or key.startswith("header.game"):
+            return "5"
+        if key == "header.load_s":
+            return "15"
+        if key == "header.timeScale":
+            return "12"
+        return "meta"
+    if key.startswith("event["):
+        return "4"
+    if key.startswith("statics@"):
+        return "11"
+    if key.startswith("cost@"):
+        return "15"
+    m = re.match(r"^(heavy|light)@[^.]*\.([^.\[]+)(?:\.([^.\[]+))?", key)
+    if not m:
+        return "other"
+    top, sub = m.group(2), m.group(3) or ""
+    table = {"player": "1", "stats": "2", "inventory": "3", "area": "4", "in_endgame": "4", "scenes": "4",
+             "active_scene": "4", "clock": "6", "weather": "7", "enemies": "8", "enemy_detail": "8",
+             "ai_summary": "8", "plane": "10", "greeble_manager": "10", "greebles": "10", "census": "13",
+             "engine": "12", "random": "12", "timeScale": "12", "events": "14", "playmaker_globals": "11",
+             "errors_total": "15", "errors_new": "15", "frames": "15", "mem": "15", "cost_main_ms": "15",
+             "sections_ms": "15"}
+    if top == "cells":
+        return "9" if sub in ANIMAL_CELLS else "10"
+    return table.get(top, "other")
+
+
+def unordered(key):
+    m = re.match(r"^heavy@[^.]*\.(.*)$", key)
+    return bool(m) and m.group(1).startswith(UNORDERED)
+
+
+# ---------------------------------------------------------------- statistics
+
+def is_num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and not (isinstance(v, float) and math.isnan(v))
+
+
+def mean(xs):
+    return sum(xs) / float(len(xs))
+
+
+def permutation_p(a, b, rounds=2000, seed=533):
+    """Two-sided permutation p of mean(b) - mean(a)."""
+    rng = random.Random(seed)
+    obs = abs(mean(b) - mean(a))
+    pool = list(a) + list(b)
+    na = len(a)
+    hits = 0
+    for _ in range(rounds):
+        rng.shuffle(pool)
+        if abs(mean(pool[na:]) - mean(pool[:na])) >= obs - 1e-12:
+            hits += 1
+    return (hits + 1) / float(rounds + 1)
+
+
+def bootstrap_ci(a, b, level=0.90, rounds=2000, seed=535):
+    """Percentile bootstrap CI of mean(b) - mean(a)."""
+    rng = random.Random(seed)
+    diffs = []
+    for _ in range(rounds):
+        ra = [a[rng.randrange(len(a))] for _ in a]
+        rb = [b[rng.randrange(len(b))] for _ in b]
+        diffs.append(mean(rb) - mean(ra))
+    diffs.sort()
+    lo = diffs[int(math.floor((1 - level) / 2 * rounds))]
+    hi = diffs[min(rounds - 1, int(math.ceil((1 + level) / 2 * rounds)) - 1)]
+    return lo, hi
+
+
+def judge_random(v, t, margin_frac=0.10, alpha=0.01):
+    """Verdict on one varying numeric field: dict(verdict, ...)."""
+    mv = mean(v)
+    out = {"v_mean": mv, "t_mean": mean(t), "n_v": len(v), "n_t": len(t)}
+    if len(v) < 2 or len(t) < 2:
+        out["verdict"] = "in range" if min(v) <= min(t) and max(t) <= max(v) else "out of range"
+        return out
+    margin = margin_frac * abs(mv)
+    p = permutation_p(v, t)
+    lo, hi = bootstrap_ci(v, t)
+    out.update({"p": p, "ci90": (lo, hi), "margin": margin})
+    if p < alpha:
+        out["verdict"] = "different"
+    elif (margin > 0 and -margin <= lo and hi <= margin) or (margin == 0 and lo == 0 and hi == 0):
+        out["verdict"] = "equivalent"
+    else:
+        out["verdict"] = "undecided"
+    return out
+
+
+# ---------------------------------------------------------------- A/A and T vs V
+
+def classify(samples):
+    """{field: ("deterministic"|"varying", values)} over the vanilla samples of one path."""
+    keys = set()
+    for s in samples:
+        keys.update(s)
+    out = {}
+    for k in keys:
+        vals = [s.get(k, ABSENT) for s in samples]
+        same = len(samples) >= 2 and all(v == vals[0] for v in vals)
+        out[k] = ("deterministic" if same else "varying", vals)
+    return out
+
+
+def aa_table(classes):
+    rows = OrderedDict((s, {"fields": 0, "deterministic": 0, "varying": 0, "unordered": 0}) for s in SYSTEMS)
+    for k, (cls, _vals) in classes.items():
+        r = rows[system_of(k)]
+        r["fields"] += 1
+        if unordered(k):
+            r["unordered"] += 1
+        else:
+            r[cls] += 1
+    return rows
+
+
+def compare(classes, tool_samples, margin=0.10, alpha=0.01):
+    """T vs V per field; returns {system: counters} and the itemised findings."""
+    rows = OrderedDict((s, defaultdict(int)) for s in SYSTEMS)
+    findings = {"exact_diff": [], "different": [], "out of range": [], "unseen": [], "tool_only": []}
+    tkeys = set()
+    for s in tool_samples:
+        tkeys.update(s)
+    for k in sorted(tkeys - set(classes)):
+        sysid = system_of(k)
+        if sysid != "meta" and not unordered(k):
+            rows[sysid]["tool only"] += 1
+            findings["tool_only"].append(k)
+    for k, (cls, vvals) in sorted(classes.items()):
+        sysid = system_of(k)
+        if sysid == "meta" or unordered(k):
+            continue
+        r = rows[sysid]
+        tvals = [s.get(k, ABSENT) for s in tool_samples]
+        if cls == "deterministic":
+            bad = [tv for tv in tvals if tv != vvals[0]]
+            if bad:
+                r["exact diff"] += 1
+                findings["exact_diff"].append((k, vvals[0], bad[0]))
+            else:
+                r["exact match"] += 1
+            continue
+        vnum = [v for v in vvals if is_num(v)]
+        tnum = [v for v in tvals if is_num(v)]
+        if len(vnum) == len(vvals) and len(tnum) == len(tvals) and vnum and tnum:
+            j = judge_random(vnum, tnum, margin, alpha)
+            r[j["verdict"]] += 1
+            if j["verdict"] in ("different", "out of range"):
+                findings[j["verdict"]].append((k, j))
+        else:
+            seen = set(json.dumps(v, sort_keys=True) for v in vvals)
+            new = [tv for tv in tvals if json.dumps(tv, sort_keys=True) not in seen]
+            if new:
+                r["unseen"] += 1
+                findings["unseen"].append((k, new[0]))
+            else:
+                r["seen"] += 1
+    return rows, findings
+
+
+# ---------------------------------------------------------------- report
+
+def fmt(v):
+    s = json.dumps(v) if not isinstance(v, str) else v
+    return s if len(s) <= 60 else s[:57] + "..."
+
+
+def report(vanilla, tool, path_filter=None, show=15, margin=0.10, alpha=0.01, log=print):
+    result = {}
+    by_path = defaultdict(list)
+    for p, _h, fields, f in vanilla:
+        by_path[p].append((fields, f))
+    tby_path = defaultdict(list)
+    for p, _h, fields, f in tool or []:
+        tby_path[p].append((fields, f))
+    for p in sorted(by_path):
+        if path_filter and p != path_filter:
+            continue
+        vs = [x[0] for x in by_path[p]]
+        classes = classify(vs)
+        rows = aa_table(classes)
+        log("\n== %s: vanilla A/A over %d sample(s) ==" % (p, len(vs)))
+        for _fields, f in by_path[p]:
+            log("   " + os.path.basename(f))
+        log("%-26s %8s %8s %8s %9s" % ("system", "fields", "determ.", "varying", "unordered"))
+        for s, r in rows.items():
+            if r["fields"]:
+                log("%-26s %8d %8d %8d %9d" % (s + " " + SYSTEM_NAMES[s], r["fields"], r["deterministic"],
+                                               r["varying"], r["unordered"]))
+        result[p] = {"aa": rows, "vanilla_files": [f for _x, f in by_path[p]]}
+        ts = [x[0] for x in tby_path.get(p, [])]
+        if not ts:
+            continue
+        trows, findings = compare(classes, ts, margin, alpha)
+        cols = ["exact match", "exact diff", "equivalent", "different", "undecided", "in range", "out of range",
+                "seen", "unseen", "tool only"]
+        log("\n-- %s: tool (%d sample(s)) vs vanilla (%d) --" % (p, len(ts), len(vs)))
+        for _fields, f in tby_path[p]:
+            log("   " + os.path.basename(f))
+        log("%-26s " % "system" + " ".join("%9s" % c[:9] for c in cols))
+        for s, r in trows.items():
+            if any(r.values()):
+                log("%-26s " % (s + " " + SYSTEM_NAMES[s]) + " ".join("%9d" % r.get(c, 0) for c in cols))
+        for name in ("exact_diff", "different", "out of range", "unseen", "tool_only"):
+            items = findings[name]
+            if not items:
+                continue
+            log("  %s: %d (first %d)" % (name, len(items), min(show, len(items))))
+            for it in items[:show]:
+                if name == "exact_diff":
+                    log("    %s  V=%s  T=%s" % (it[0], fmt(it[1]), fmt(it[2])))
+                elif name == "unseen":
+                    log("    %s  T=%s" % (it[0], fmt(it[1])))
+                elif name == "tool_only":
+                    log("    %s" % it)
+                else:
+                    j = it[1]
+                    log("    %s  V mean %.4g  T mean %.4g  %s" % (it[0], j["v_mean"], j["t_mean"],
+                                                             ("p %.4f" % j["p"]) if "p" in j else "n %d/%d" % (j["n_v"], j["n_t"])))
+        result[p]["tv"] = {"rows": trows, "counts": {k: len(v) for k, v in findings.items()},
+                           "tool_files": [f for _x, f in tby_path[p]]}
+    return result
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--vanilla", required=True, help="folder of vanilla samples (searched recursively)")
+    ap.add_argument("--tool", help="folder of tool samples")
+    ap.add_argument("--path", help="only this path id (P1, P2, ...)")
+    ap.add_argument("--margin", type=float, default=0.10, help="equivalence margin, a share of the vanilla mean")
+    ap.add_argument("--alpha", type=float, default=0.01, help="permutation p below which a field is different")
+    ap.add_argument("--show", type=int, default=15, help="findings listed per kind")
+    ap.add_argument("--json", help="write the tables here too")
+    args = ap.parse_args(argv)
+    vanilla = [x for x in load_dir(args.vanilla) if x[1].get("side") == "vanilla"]
+    tool = [x for x in load_dir(args.tool) if x[1].get("side") == "tool"] if args.tool else None
+    if not vanilla:
+        print("parity-compare: no vanilla samples under %s" % args.vanilla)
+        return 2
+    res = report(vanilla, tool, args.path, args.show, args.margin, args.alpha)
+    if args.json:
+        with open(args.json, "w", encoding="utf-8") as f:
+            json.dump(res, f, indent=1, default=str)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

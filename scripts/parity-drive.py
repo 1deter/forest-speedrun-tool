@@ -1,0 +1,357 @@
+"""Drive T-0533's parity samples unattended: fresh launch -> the path -> close, n times.
+
+    python scripts/parity-drive.py P1 --side vanilla -n 3 --out <dir>
+    python scripts/parity-drive.py P2 --side vanilla -n 2 --out <dir>
+    python scripts/parity-drive.py P1 --side tool -n 1 --select <run spot id> --out <dir>
+
+Real OS input only (scripts/sendinput.py: a hover before every click - the
+title menu ignores a bare click); no bridge on the vanilla side. Each
+sample is one fresh launch of TheForest.exe (the Unity launcher's Play
+pressed as scripts/launch-with-args.py does), so no process history leaks
+in; the game is closed after it (WM_CLOSE, then killed after 30 s).
+
+The ParitySampler (tools/ParitySampler, installed with `parity-side.py
+sampler install`) does the reading: the driver writes its path.txt (path
+id + sample n) before each load and follows its state.txt (scene, loaded,
+since_load, heavies, file) - it never asks the game anything else.
+
+Paths this round (tasks/notes/T-0533.md, Test plan):
+  P1  run start from the title. Vanilla: Single Player -> Continue -> the
+      slot. Tool: the restart key (F7) at the title on the selected run
+      spot (`--select` selects it through the test bridge first - the one
+      non-input step; a run spot's selection is not kept across launches).
+  P2  reset mid-run. A first load as P1 (sample "P2a", held --pre-hold s),
+      then vanilla: Esc -> Exit to main menu -> Continue -> the slot;
+      tool: the restart key in game. The second load is the P2 sample.
+P3-P11 are later rounds.
+
+Menu positions are pixels of a 1920x1200 frame (measured 2026-12-02,
+build 20229486), scaled to the window's client size. --out moves each
+finished sample's file out of the install into <out>/<side>/. The game
+must be closed at the start; the side (parity-side.py) must match --side.
+"""
+import argparse
+import importlib.util
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+DEFAULT_GAME = r"C:\Program Files (x86)\Steam\steamapps\common\The Forest"
+PATHS = ("P1", "P2")
+
+# 1920x1200 frame pixels (screenshots 2026-12-02): title -> Single Player
+# -> Continue -> slot k (row of five at y 740); the pause menu's Exit to main menu.
+BASE = (1920, 1200)
+MENU = {
+    "single_player": (300, 540),
+    "continue": (256, 608),
+    "exit_to_menu": (300, 704),
+}
+SLOT_X = {1: 256, 2: 590, 3: 930, 4: 1274, 5: 1620}
+SLOT_Y = 740
+SCAN = {"esc": 0x01, "f7": 0x41}
+
+
+def _load(name, file):
+    spec = importlib.util.spec_from_file_location(name, os.path.join(HERE, file))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class DriveError(Exception):
+    pass
+
+
+# ---------------------------------------------------------------- pure parts (tested)
+
+def scale(xy, client):
+    """A 1920x1200 frame point mapped onto a client area of another size."""
+    w, h = client
+    return int(round(xy[0] * w / BASE[0])), int(round(xy[1] * h / BASE[1]))
+
+
+def slot_point(slot):
+    if slot not in SLOT_X:
+        raise DriveError("slot must be 1-5, not %r" % slot)
+    return SLOT_X[slot], SLOT_Y
+
+
+def parse_state(text):
+    """The sampler's state.txt (key=value lines) as a dict; numbers as numbers."""
+    out = {}
+    for line in (text or "").splitlines():
+        if "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k, v = k.strip(), v.strip()
+        if v in ("true", "false"):
+            out[k] = v == "true"
+        else:
+            try:
+                out[k] = float(v) if "." in v or v.startswith("-") else int(v)
+            except ValueError:
+                out[k] = v
+    return out
+
+
+def plan(path, side):
+    """The steps of one sample: ("label", id, n-suffix) / ("menu_load",) / ("key", name) /
+    ("hold", what) / ("pause_exit",) / ("wait_title",) / ("wait_load", label)."""
+    if path not in PATHS:
+        raise DriveError("path must be one of %s this round, not %r" % (", ".join(PATHS), path))
+    if side not in ("vanilla", "tool"):
+        raise DriveError("side must be vanilla or tool")
+    start = [("key", "f7")] if side == "tool" else [("menu_load",)]
+    if path == "P1":
+        return [("label", "P1"), ("wait_title",)] + start + [("wait_load", "P1"), ("hold", "main")]
+    steps = [("label", "P2a"), ("wait_title",)] + start + [("wait_load", "P2a"), ("hold", "pre"), ("label", "P2")]
+    if side == "vanilla":
+        steps += [("pause_exit",), ("wait_title",), ("menu_load",)]
+    else:
+        steps += [("key", "f7")]
+    return steps + [("wait_load", "P2"), ("hold", "main")]
+
+
+def sample_file_for(state, label, n):
+    """True when the sampler's open file is this label's sample n."""
+    f = state.get("file") or ""
+    return bool(state.get("loaded")) and ("-%s-s%d-" % (label, n)) in f
+
+
+def run_mode_started(log_text, since_line):
+    """ForestOverlay's 'Run mode: attempt n started' after line since_line of LogOutput.log."""
+    lines = log_text.splitlines()[since_line:]
+    return any(re.search(r"Run mode: attempt \d+ started", l) for l in lines)
+
+
+# ---------------------------------------------------------------- the game
+
+class Game:
+    def __init__(self, root, log=print):
+        self.root = root
+        self.log = log
+        self.cfg = os.path.join(root, "BepInEx", "config")
+        self.sdir = os.path.join(self.cfg, "ParitySampler")
+        self.si = _load("sendinput", "sendinput.py")
+        self.launcher = _load("launch_with_args", "launch-with-args.py")
+        self.proc = None
+
+    # -- files
+    def state(self):
+        try:
+            with open(os.path.join(self.sdir, "state.txt"), encoding="utf-8") as f:
+                return parse_state(f.read())
+        except OSError:
+            return {}
+
+    def write_path(self, label, n):
+        os.makedirs(self.sdir, exist_ok=True)
+        with open(os.path.join(self.sdir, "path.txt"), "w", encoding="utf-8") as f:
+            f.write("%s\n%d\n" % (label, n))
+
+    def log_text(self):
+        try:
+            with open(os.path.join(self.root, "BepInEx", "LogOutput.log"), encoding="utf-8", errors="replace") as f:
+                return f.read()
+        except OSError:
+            return ""
+
+    # -- process
+    def running(self):
+        r = subprocess.run(["tasklist", "/FI", "IMAGENAME eq TheForest.exe", "/NH"], capture_output=True, text=True)
+        return "TheForest.exe" in r.stdout
+
+    def launch(self):
+        try:
+            os.remove(os.path.join(self.sdir, "state.txt"))
+        except OSError:
+            pass
+        exe = os.path.join(self.root, "TheForest.exe")
+        self.proc = subprocess.Popen([exe], cwd=self.root)
+        end = time.time() + 120
+        while time.time() < end:
+            time.sleep(0.4)
+            if self.proc.poll() is not None:
+                raise DriveError("TheForest.exe exited at start (code %s)" % self.proc.returncode)
+            if self.launcher.click_play(self.proc.pid):
+                self.log("  launched (pid %d), Play pressed" % self.proc.pid)
+                return
+        raise DriveError("no launcher Play button within 120 s")
+
+    def close(self):
+        if not self.running():
+            return "not running"
+        subprocess.run(["taskkill", "/IM", "TheForest.exe"], capture_output=True)
+        end = time.time() + 30
+        while time.time() < end:
+            if not self.running():
+                return "closed"
+            time.sleep(1)
+        subprocess.run(["taskkill", "/F", "/IM", "TheForest.exe"], capture_output=True)
+        time.sleep(3)
+        return "killed"
+
+    # -- waiting on the sampler
+    def wait_for(self, what, test, timeout):
+        end = time.time() + timeout
+        while time.time() < end:
+            s = self.state()
+            if test(s):
+                return s
+            if self.proc is not None and self.proc.poll() is not None:
+                raise DriveError("the game exited while waiting for %s" % what)
+            time.sleep(1)
+        raise DriveError("timed out after %d s waiting for %s (state %s)" % (timeout, what, self.state()))
+
+    # -- input
+    def client(self):
+        import ctypes
+        from ctypes import wintypes
+        hwnd = self.si._game_window()
+        rc = wintypes.RECT()
+        ctypes.windll.user32.GetClientRect(hwnd, ctypes.byref(rc))
+        return rc.right, rc.bottom
+
+    def click(self, xy):
+        x, y = scale(xy, self.client())
+        if self.si.main(["hover", "0.2", str(x), str(y)]) != 0 or self.si.main(["click", "0.3", str(x), str(y)]) != 0:
+            raise DriveError("the click at (%d, %d) was not sent (focus?)" % (x, y))
+
+    def key(self, name):
+        if self.si.main(["key", "0.3", "%02X" % SCAN[name], "0.1"]) != 0:
+            raise DriveError("the %s key was not sent (focus?)" % name)
+
+    def bridge(self, command, timeout=30):
+        """One test-bridge command (tool side only): in.txt in one rename, done when the game took it."""
+        d = os.path.join(self.cfg, "ForestOverlay", "bridge")
+        tmp, dst = os.path.join(d, "in.tmp"), os.path.join(d, "in.txt")
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(command + "\n")
+        os.replace(tmp, dst)
+        end = time.time() + timeout
+        while time.time() < end:
+            if not os.path.exists(dst):
+                time.sleep(1)
+                return
+            time.sleep(0.5)
+        raise DriveError("the test bridge did not take %r (is it on?)" % command)
+
+
+# ---------------------------------------------------------------- one sample
+
+def drive_sample(g, path, side, n, args):
+    labels = {}
+    g.launch()
+    for step in plan(path, side):
+        kind = step[0]
+        if kind == "label":
+            g.write_path(step[1], n)
+            labels["current"] = step[1]
+        elif kind == "wait_title":
+            g.wait_for("the title screen", lambda s: s.get("scene") == "TitleScene" and not s.get("loaded"), 240)
+            time.sleep(args.title_settle)
+            if side == "tool" and args.select and "selected" not in labels:
+                g.bridge("select " + args.select)
+                labels["selected"] = args.select
+        elif kind == "menu_load":
+            g.click(MENU["single_player"])
+            time.sleep(1.5)
+            g.click(MENU["continue"])
+            time.sleep(1.5)
+            g.click(slot_point(args.slot))
+        elif kind == "key":
+            g.key(step[1])
+        elif kind == "wait_load":
+            s = g.wait_for("the %s load" % step[1], lambda st, lab=step[1]: sample_file_for(st, lab, n), 240)
+            labels[step[1]] = s.get("file")
+            g.log("  %s loaded: %s" % (step[1], s.get("file")))
+        elif kind == "hold":
+            hold = args.hold if step[1] == "main" else args.pre_hold
+            g.wait_for("since_load >= %d s and 2 heavies" % hold,
+                       lambda st: st.get("loaded") and st.get("since_load", 0) >= hold and st.get("heavies", 0) >= 2,
+                       hold + 120)
+        elif kind == "pause_exit":
+            g.key("esc")
+            time.sleep(1.5)
+            g.click(MENU["exit_to_menu"])
+    # A fresh launch starts a new LogOutput.log: the whole file is this sample's.
+    run_mode = run_mode_started(g.log_text(), 0) if side == "tool" else None
+    how = g.close()
+    return {"path": path, "side": side, "n": n, "files": {k: v for k, v in labels.items() if k not in ("current", "selected")},
+            "run_mode": run_mode, "closed": how}
+
+
+def move_out(g, side, files, out):
+    """Moves this sample's JSONL files from the install to <out>/<side>/."""
+    if not out:
+        return []
+    src = os.path.join(g.sdir, side)
+    dst = os.path.join(out, side)
+    os.makedirs(dst, exist_ok=True)
+    moved = []
+    for name in files:
+        if name and os.path.isfile(os.path.join(src, name)):
+            os.replace(os.path.join(src, name), os.path.join(dst, name))
+            moved.append(os.path.join(dst, name))
+    return moved
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("path", choices=PATHS)
+    ap.add_argument("--side", required=True, choices=("vanilla", "tool"))
+    ap.add_argument("-n", type=int, default=1, help="samples (one fresh launch each)")
+    ap.add_argument("--start", type=int, default=1, help="number of the first sample")
+    ap.add_argument("--slot", type=int, default=3, help="the preset's slot (vanilla Continue)")
+    ap.add_argument("--select", help="tool side: the run spot to select through the test bridge at the title")
+    ap.add_argument("--hold", type=int, default=120, help="seconds a sample is held after its load")
+    ap.add_argument("--pre-hold", type=int, default=40, help="P2: seconds the first load is held")
+    ap.add_argument("--title-settle", type=float, default=4.0, help="seconds after the title scene before input")
+    ap.add_argument("--out", help="move each sample's files here (<out>/<side>/)")
+    ap.add_argument("--game-root", default=os.environ.get("FOREST_ROOT") or DEFAULT_GAME)
+    args = ap.parse_args(argv)
+
+    side_mod = _load("parity_side", "parity-side.py")
+    actual = side_mod.side(args.game_root)
+    if actual != args.side:
+        print("parity-drive: the install is on the %s side, not %s (scripts/parity-side.py)" % (actual, args.side))
+        return 2
+    if not os.path.isfile(os.path.join(args.game_root, "BepInEx", "plugins", side_mod.SAMPLER_NAME)):
+        print("parity-drive: the sampler is not installed (parity-side.py sampler install)")
+        return 2
+    if args.side == "tool" and args.path == "P1" and not args.select:
+        print("parity-drive: tool P1 needs --select <run spot id> (the selection is not kept across launches)")
+        return 2
+    g = Game(args.game_root)
+    if g.running():
+        print("parity-drive: The Forest is running - close it first (each sample is a fresh launch)")
+        return 2
+    results = []
+    try:
+        for i in range(args.n):
+            n = args.start + i
+            print("%s %s sample %d (%d of %d)" % (args.side, args.path, n, i + 1, args.n))
+            r = drive_sample(g, args.path, args.side, n, args)
+            r["moved"] = move_out(g, args.side, list(r["files"].values()), args.out)
+            results.append(r)
+            print("  done: %s" % json.dumps({k: r[k] for k in ("files", "run_mode", "closed")}))
+    except (DriveError, KeyboardInterrupt) as e:
+        print("parity-drive: stopped: %s - closing the game (%s)" % (e, g.close()))
+        return 1
+    finally:
+        try:
+            os.remove(os.path.join(g.sdir, "path.txt"))
+        except OSError:
+            pass
+    print("parity-drive: %d sample(s) done" % len(results))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

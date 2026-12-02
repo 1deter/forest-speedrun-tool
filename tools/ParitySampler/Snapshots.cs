@@ -21,7 +21,8 @@ namespace ParitySampler
     // GetComponent(Type), Object.FindObjectsOfType(Type), SceneManager.*
     // scene list, Time.*, Physics.*, QualitySettings.*, RenderSettings.*,
     // Application.*, Screen.*, Camera.enabled / cullingMask / depth,
-    // Random.state. No game method or property except Allowed.cs.
+    // Behaviour.enabled (a cannibal's PlayMakerFSMs), Random.state. No game
+    // method or property except Allowed.cs.
     // ------------------------------------------------------------------
     internal static class Snapshots
     {
@@ -194,28 +195,197 @@ namespace ParitySampler
             j.Key("controller"); Values.Fields(j, mc, 0);
             object sm = GameRefs.Get(GameRefs.MutantSpawnManager);
             j.Key("spawn_manager"); Values.Fields(j, IsDestroyed(sm) ? null : sm, 0);
+            IList families = Values.Field(mc, "activeFamilies") as IList;
+            Tally tally = new Tally();
             j.Key("cannibals").Arr();
             IList list = Values.Field(mc, "activeCannibals") as IList;
             if (list != null)
-                for (int i = 0; i < list.Count; i++) Member(j, list[i] as GameObject, GameRefs.MutantTypeSetup, me);
+                for (int i = 0; i < list.Count; i++) Cannibal(j, list[i] as GameObject, me, families, tally);
             j.EndArr();
             j.Key("families").Arr();
-            list = Values.Field(mc, "activeFamilies") as IList;
-            if (list != null)
-                for (int i = 0; i < list.Count; i++) Member(j, list[i] as GameObject, GameRefs.SpawnMutants, me);
+            if (families != null)
+                for (int i = 0; i < families.Count; i++) Family(j, families[i] as GameObject, me, tally);
             j.EndArr();
+            j.EndObj();
+            // Order-free counts of the above (what parity-compare.py compares in distribution).
+            j.Key("ai_summary").Obj();
+            tally.Write(j);
             j.EndObj();
         }
 
-        private static void Member(Json j, GameObject go, Type comp, Vector3 me)
+        /// Counters keyed by "group|value", written sorted (an order-free summary).
+        private sealed class Tally
+        {
+            private readonly Dictionary<string, Dictionary<string, int>> _g = new Dictionary<string, Dictionary<string, int>>();
+
+            public void Add(string group, string value)
+            {
+                Dictionary<string, int> d;
+                if (!_g.TryGetValue(group, out d)) { d = new Dictionary<string, int>(); _g[group] = d; }
+                int n;
+                d.TryGetValue(value ?? "null", out n);
+                d[value ?? "null"] = n + 1;
+            }
+
+            public void Write(Json j)
+            {
+                List<string> groups = new List<string>(_g.Keys);
+                groups.Sort(StringComparer.Ordinal);
+                for (int i = 0; i < groups.Count; i++)
+                {
+                    Dictionary<string, int> d = _g[groups[i]];
+                    List<string> keys = new List<string>(d.Keys);
+                    keys.Sort(StringComparer.Ordinal);
+                    j.Key(groups[i]).Obj();
+                    for (int k = 0; k < keys.Count; k++) j.KV(keys[k], d[keys[k]]);
+                    j.EndObj();
+                }
+            }
+        }
+
+        // A cannibal: its type (mutantAI flags), family (index in activeFamilies
+        // + the family's kind), 25 m distance bucket, every PlayMaker FSM's
+        // active state (mutantScriptSetup.allFSM; Behaviour.enabled read), and
+        // mutantTypeSetup's scalar fields.
+        private static void Cannibal(Json j, GameObject go, Vector3 me, IList families, Tally tally)
+        {
+            if (go == null) { j.Null(); tally.Add("type", "null"); return; }
+            Vector3 p = go.transform.position;
+            int dist = (int)(Vector3.Distance(p, me) / 25f);
+            Component ts = GameRefs.MutantTypeSetup != null ? go.GetComponent(GameRefs.MutantTypeSetup) : null;
+            if (IsDestroyed(ts)) ts = null;
+            string type = Flags(GameRefs.Of(GameRefs.TsAi, ts), GameRefs.AiTypeFlags, GameRefs.AiTypeFlagNames);
+            object spawner = GameRefs.Of(GameRefs.TsSpawner, ts);
+            GameObject famGo = spawner is Component && !IsDestroyed(spawner) ? ((Component)spawner).gameObject : null;
+            int fam = famGo != null && families != null ? families.IndexOf(famGo) : -1;
+            string famKind = Flags(spawner, GameRefs.FamilyFlags, GameRefs.FamilyFlagNames);
+            j.Obj().KV("name", go.name).KV("active", go.activeSelf).KV("dist25", dist)
+                .KV("type", type).KV("family", fam).KV("family_kind", spawner == null ? null : famKind)
+                .KV("family_name", famGo != null ? famGo.name : null);
+            tally.Add("type", type);
+            tally.Add("dist25", dist.ToString());
+            tally.Add("family_kind", spawner == null ? "none" : famKind);
+            tally.Add("family_name", famGo != null ? famGo.name : "none");
+            tally.Add("active", go.activeSelf ? "true" : "false");
+
+            j.Key("fsm").Arr();
+            Array fsms = GameRefs.Of(GameRefs.SetupAllFsm, GameRefs.Of(GameRefs.TsSetup, ts)) as Array;
+            List<string> rows = new List<string>();
+            if (fsms != null)
+                for (int i = 0; i < fsms.Length; i++)
+                {
+                    object pm = fsms.GetValue(i);
+                    if (pm == null || IsDestroyed(pm)) continue;
+                    object fsm = GameRefs.Of(GameRefs.PmFsm, pm);
+                    string name = GameRefs.Of(GameRefs.FsmName, fsm) as string;
+                    string state = GameRefs.Of(GameRefs.FsmState, fsm) as string;
+                    bool on = ((Behaviour)pm).enabled;
+                    rows.Add((name ?? "?") + "=" + (state ?? "null") + (on ? "" : " (off)"));
+                }
+            rows.Sort(StringComparer.Ordinal);
+            for (int i = 0; i < rows.Count; i++)
+            {
+                j.Val(rows[i]);
+                tally.Add("fsm_state", rows[i]);
+            }
+            j.EndArr();
+            j.Key("fields"); Values.Fields(j, ts, 0);
+            j.EndObj();
+        }
+
+        private static void Family(Json j, GameObject go, Vector3 me, Tally tally)
         {
             if (go == null) { j.Null(); return; }
             Vector3 p = go.transform.position;
+            Component c = GameRefs.SpawnMutants != null ? go.GetComponent(GameRefs.SpawnMutants) : null;
+            string kind = Flags(c, GameRefs.FamilyFlags, GameRefs.FamilyFlagNames);
+            tally.Add("family", kind);
             j.Obj().KV("name", go.name).KV("active", go.activeSelf)
-                .KV("dist25", (int)(Vector3.Distance(p, me) / 25f));
-            Component c = comp != null ? go.GetComponent(comp) : null;
+                .KV("dist25", (int)(Vector3.Distance(p, me) / 25f)).KV("kind", kind);
             j.Key("fields"); Values.Fields(j, c, 0);
             j.EndObj();
+        }
+
+        /// The names of the true bool fields, "+"-joined ("" = none set; "?" = no object).
+        private static string Flags(object obj, FieldInfo[] fields, string[] names)
+        {
+            if (obj == null || IsDestroyed(obj)) return "?";
+            string s = "";
+            for (int i = 0; i < fields.Length; i++)
+            {
+                object v = GameRefs.Of(fields[i], obj);
+                if (v is bool && (bool)v) s += (s.Length > 0 ? "+" : "") + names[i];
+            }
+            return s.Length > 0 ? s : "plain";
+        }
+
+        // ---------------------------------------------------------- 10 (greebles)
+        // What each greeble zone drew: every live instance by kind (its
+        // GameObject name up to "(Clone)"), per-slot spawned / destroyed, and
+        // the manager's saved per-slot state bytes over every zone (loaded or not).
+        private sealed class Greebles
+        {
+            public int Zones, Visible, Slots, Drawn, Spawned, Destroyed;
+            public readonly Tally Kinds = new Tally();
+
+            public void Add(object zone)
+            {
+                Zones++;
+                object vis = GameRefs.Of(GameRefs.GzVisible, zone);
+                if (vis is bool && (bool)vis) Visible++;
+                Array inst = GameRefs.Of(GameRefs.GzInstances, zone) as Array;
+                if (inst != null)
+                {
+                    Slots += inst.Length;
+                    for (int i = 0; i < inst.Length; i++)
+                    {
+                        GameObject g = inst.GetValue(i) as GameObject;
+                        if (g == null) continue;   // empty slot or destroyed
+                        Drawn++;
+                        Kinds.Add("kind", Kind(g.name));
+                    }
+                }
+                Array data = GameRefs.Of(GameRefs.GzInstanceData, zone) as Array;
+                if (data != null)
+                    for (int i = 0; i < data.Length; i++)
+                    {
+                        object d = data.GetValue(i);
+                        object s = GameRefs.Of(GameRefs.GidSpawned, d);
+                        object x = GameRefs.Of(GameRefs.GidDestroyed, d);
+                        if (s is bool && (bool)s) Spawned++;
+                        if (x is bool && (bool)x) Destroyed++;
+                    }
+            }
+
+            private static string Kind(string name)
+            {
+                if (name == null) return "null";
+                int c = name.IndexOf("(Clone)", StringComparison.Ordinal);
+                return (c >= 0 ? name.Substring(0, c) : name).Trim();
+            }
+
+            public void Write(Json j)
+            {
+                j.Key("greebles").Obj().KV("zones", Zones).KV("visible", Visible).KV("slots", Slots).KV("drawn", Drawn)
+                    .KV("spawned", Spawned).KV("destroyed", Destroyed);
+                Kinds.Write(j);
+                // The manager's saved state: every zone's slot bytes, as a histogram.
+                Tally saved = new Tally();
+                int zones = 0;
+                object mgr = GameRefs.Get(GameRefs.GreebleZonesManager);
+                Array all = IsDestroyed(mgr) ? null : GameRefs.Of(GameRefs.GzmData, mgr) as Array;
+                if (all != null)
+                    for (int i = 0; i < all.Length; i++)
+                    {
+                        byte[] st = GameRefs.Of(GameRefs.GzdState, all.GetValue(i)) as byte[];
+                        if (st == null) continue;
+                        zones++;
+                        for (int k = 0; k < st.Length; k++) saved.Add("saved_state", st[k].ToString());
+                    }
+                j.KV("saved_zones", zones);
+                saved.Write(j);
+                j.EndObj();
+            }
         }
 
         // ---------------------------------------------------------- 9, 10, 13
@@ -228,11 +398,13 @@ namespace ParitySampler
             for (int i = 0; i < GameRefs.CellTypes.Length; i++)
                 if (GameRefs.CellTypes[i] != null) cells[GameRefs.CellTypes[i]] = new Dictionary<string, int>();
             int excluded = 0;
+            Greebles greebles = new Greebles();
             UnityEngine.Object[] all = UnityEngine.Object.FindObjectsOfType(typeof(MonoBehaviour));
             for (int i = 0; i < all.Length; i++)
             {
                 Type t = all[i].GetType();
                 if (Excluded(t)) { excluded++; continue; }
+                if (t == GameRefs.GreebleZone) greebles.Add(all[i]);
                 int n;
                 counts.TryGetValue(t, out n);
                 counts[t] = n + 1;
@@ -277,6 +449,7 @@ namespace ParitySampler
                 j.EndObj();
             }
             j.EndObj();
+            greebles.Write(j);
         }
 
         private static void UnityCount(Json j, string key, Type t)

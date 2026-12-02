@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -91,6 +92,65 @@ namespace ParitySampler
             }
         }
 
+        /// Does a static read of a type with no .cctor of its own run its base
+        /// class's not-yet-run .cctor? Found by BaseProbe each launch; null =
+        /// unknown (the check is off, or the probe failed) - Statics then gates
+        /// on the whole base chain.
+        public static bool? DerivedReadInitsBase { get; private set; }
+        public static string BaseReport { get; private set; }
+
+        /// Runs once after SelfTest (the checker's fault on Statics.SafeToRead,
+        /// T-0533 round 2). Probe A reads a derived-only static by reflection
+        /// (the sampler's own read path) and by a typed ldsfld (the JIT path)
+        /// and watches the base's .cctor flag and vtable bit; probe B reads
+        /// another such pair through Statics.Read, which must gate it and
+        /// leave the base untouched whenever probe A saw the base run.
+        public static void BaseProbe()
+        {
+            DerivedReadInitsBase = null;
+            if (!Ok) { BaseReport = "skipped: the .cctor check is off"; return; }
+            try
+            {
+                const BindingFlags S = BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly;
+                bool noOwn = typeof(CctorProbeDerivedA).TypeInitializer == null && typeof(CctorProbeDerivedB).TypeInitializer == null &&
+                             typeof(CctorProbeDerivedC).TypeInitializer == null;
+                bool aFlag0 = CctorProbeFlag.BaseA;
+                bool? aBit0 = Ran(typeof(CctorProbeBaseA));
+                object v = typeof(CctorProbeDerivedA).GetField("DerivedValue", S).GetValue(null);
+                bool aFlag1 = CctorProbeFlag.BaseA;
+                bool? aBit1 = Ran(typeof(CctorProbeBaseA));
+
+                bool cFlag0 = CctorProbeFlag.BaseC;
+                int jv = TouchDerivedC();
+                bool cFlag1 = CctorProbeFlag.BaseC;
+
+                BaseReport = "derived types without own .cctor: " + noOwn +
+                             "; reflection read of a derived static (value " + v + "): base .cctor ran before=" + aFlag0 +
+                             " after=" + aFlag1 + " (vtable bit " + aBit0 + " -> " + aBit1 + ")" +
+                             "; typed ldsfld read (value " + jv + "): base ran before=" + cFlag0 + " after=" + cFlag1;
+                if (!noOwn || aFlag0 || aBit0 != false || cFlag0) { BaseReport += "; probe not clean - base chain gated"; return; }
+                DerivedReadInitsBase = aFlag1 || aBit1 == true || cFlag1;
+
+                bool gated;
+                bool bFlag0 = CctorProbeFlag.BaseB;
+                Statics.Read(typeof(CctorProbeDerivedB).GetField("DerivedValue", S), out gated);
+                bool bFlag1 = CctorProbeFlag.BaseB;
+                BaseReport += "; derived read inits base = " + DerivedReadInitsBase + "; through Statics.Read: gated=" + gated +
+                              ", base ran before=" + bFlag0 + " after=" + bFlag1;
+            }
+            catch (Exception ex)
+            {
+                DerivedReadInitsBase = null;
+                BaseReport = "base probe failed: " + ex.GetType().Name + ": " + ex.Message;
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static int TouchDerivedC()
+        {
+            return CctorProbeDerivedC.DerivedValue;
+        }
+
         /// True / false when the check is on; null when it is off or the type
         /// has no vtable (a load failure) - the caller then does not read.
         public static bool? Ran(Type t)
@@ -136,6 +196,7 @@ namespace ParitySampler
     {
         internal static bool Ran;
         internal static bool Ran2;
+        internal static bool BaseA, BaseB, BaseC;
     }
 
     // An explicit static constructor: precise init (no beforefieldinit).
@@ -160,4 +221,42 @@ namespace ParitySampler
             Value = 9;
         }
     }
+
+    // The base-class probe pairs (ClassInit.BaseProbe): a base with an
+    // explicit .cctor, a derived class with a static field and none of its
+    // own (no initializer, no static constructor: the compiler emits no .cctor).
+#pragma warning disable 0649 // the derived fields are read, never written (that is the probe)
+    internal class CctorProbeBaseA
+    {
+        internal static int BaseValue;
+        static CctorProbeBaseA() { CctorProbeFlag.BaseA = true; BaseValue = 3; }
+    }
+
+    internal class CctorProbeDerivedA : CctorProbeBaseA
+    {
+        internal static int DerivedValue;
+    }
+
+    internal class CctorProbeBaseB
+    {
+        internal static int BaseValue;
+        static CctorProbeBaseB() { CctorProbeFlag.BaseB = true; BaseValue = 4; }
+    }
+
+    internal class CctorProbeDerivedB : CctorProbeBaseB
+    {
+        internal static int DerivedValue;
+    }
+
+    internal class CctorProbeBaseC
+    {
+        internal static int BaseValue;
+        static CctorProbeBaseC() { CctorProbeFlag.BaseC = true; BaseValue = 5; }
+    }
+
+    internal class CctorProbeDerivedC : CctorProbeBaseC
+    {
+        internal static int DerivedValue;
+    }
+#pragma warning restore 0649
 }
