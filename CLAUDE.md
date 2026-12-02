@@ -160,17 +160,14 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-02 (v0.24.429, loop R-0040, stopped early: context):**
-  T-0531 released - run mode's death reload follows Skip the title
-  screen again, rain bonus reset first (45 reloads: no enemy bias);
-  smoke PASS; forest-tester's in-game check was running at the end -
-  confirm or redo it. Author answered T-0469 (re-roll OK; storage: the
-  optimal form if identical, else the vanilla-exact one) - buildable.
-  T-0489 still parked. New from the author (decisions.md *Answers
-  2026-12-02*): run mode 1:1 with vanilla; **T-0533** vanilla-parity gate
-  before run approval (read-only sampler); **T-0534** state-neutral
-  performance (a patch that changes play is never added); **T-0535** the
-  run-mode HUD line wraps (one line). Next run: with the game up.
+- **2026-12-02 (v0.24.432, loop R-0041, 5 rounds):** T-0535 (run-mode
+  HUD line one line), T-0530 (game clock in run logs; the site flags a
+  sped-up game, and from v0.24.431 a log without the clock) and T-0537
+  (its excuse tested) released and confirmed in game. T-0533: parity
+  test plan approved by the author - the sampler is next (hard). T-0536
+  reshaped: official runs use no zones (decisions.md *Answers
+  2026-12-02*), a researcher plan first. T-0489 closed. Next run: with
+  the game up.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

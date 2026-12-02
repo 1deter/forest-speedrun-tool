@@ -2,6 +2,20 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-02 (v0.24.432 handoff, loop R-0041)
+
+- **2026-12-02 (v0.24.429, loop R-0040, stopped early: context):**
+  T-0531 released - run mode's death reload follows Skip the title
+  screen again, rain bonus reset first (45 reloads: no enemy bias);
+  smoke PASS; forest-tester's in-game check was running at the end -
+  confirm or redo it. Author answered T-0469 (re-roll OK; storage: the
+  optimal form if identical, else the vanilla-exact one) - buildable.
+  T-0489 still parked. New from the author (decisions.md *Answers
+  2026-12-02*): run mode 1:1 with vanilla; **T-0533** vanilla-parity gate
+  before run approval (read-only sampler); **T-0534** state-neutral
+  performance (a patch that changes play is never added); **T-0535** the
+  run-mode HUD line wraps (one line). Next run: with the game up.
+
 ## Moved out 2026-12-02 (v0.24.428 handoff, loop R-0039)
 
 - **2026-12-01 (v0.24.426, loop R-0038):** T-0509, T-0528, T-0503
