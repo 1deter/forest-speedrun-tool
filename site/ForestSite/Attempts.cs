@@ -1023,6 +1023,8 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
         if (t != null) all.Add(t);
         var g = GameClockAhead(r);
         if (g != null) all.Add(g);
+        var m = GameClockMissing(r);
+        if (m != null) all.Add(m);
         return all;
     }
 
@@ -1112,6 +1114,21 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
                                             Clock(at.RealMs) + " and " + Clock(last.RealMs) + " (" +
                                             Secs(last.GameMs - at.GameMs) + " s of game in " + Secs(last.RealMs - at.RealMs) +
                                             " s) - a sped-up game.");
+    }
+
+    /// The first plugin version whose steps carry the game clock.
+    public static readonly Version GameClockSince = new Version(0, 24, 431);
+
+    /// A log from a plugin that writes the game clock (GameClockSince on)
+    /// whose steps lack it: a modified plugin dropping the column would
+    /// otherwise judge as an old log. Older or unreadable versions: null.
+    public static Implausible GameClockMissing(AttemptChain.Replay r)
+    {
+        if (r.Steps.Count == 0 || !Version.TryParse(r.Plugin, out var v) || v < GameClockSince) return null;
+        var first = r.Steps.FirstOrDefault(s => s.GameMs < 0);
+        if (first == null) return null;
+        return new Implausible(first.RealMs, "The game clock is missing from the log (plugin " + r.Plugin +
+                                             " writes it), so a sped-up game could not be checked.");
     }
 
     public static string Clock(long ms)
