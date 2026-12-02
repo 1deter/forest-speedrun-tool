@@ -33,13 +33,16 @@ namespace ForestOverlay.Game
     //    TitleOnlyClears), then LevelSerializer.Resume. A preset's text is
     //    handed to the game's own Resume in place of the slot's file
     //    (TitleLoad's GetString prefix): nothing is written to any slot.
-    // 4. Done once Scene.FinishGameLoad went false and came back true;
-    //    TitleLoad.Clear then sets the slot to none (a later in-game save
-    //    asks before overwriting any slot).
+    // 4. Done once Scene.FinishGameLoad went false and came back true, two
+    //    frames on: every module has seen the load first (run mode's "a
+    //    game was loaded" edge came after the start on the same frame and
+    //    ended the run - bridge, 2026-12-02). TitleLoad.Clear then sets the
+    //    slot to none (a later in-game save asks before overwriting any slot).
     // ------------------------------------------------------------------
     public sealed class RunStartLoad : IRunStart
     {
         private const float Timeout = 180f;
+        private const int InGameFrames = 2;
         private const BindingFlags Stat = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
 
         private readonly ManualLogSource _log;
@@ -53,6 +56,7 @@ namespace ForestOverlay.Game
 
         private Action<string> _done;
         private bool _busy, _sawLoading;
+        private int _inGameFrame = -1;   // the frame the load was first seen finished
         private float _since;
         private string _what = "";
 
@@ -162,6 +166,7 @@ namespace ForestOverlay.Game
 
             _busy = true;
             _sawLoading = false;
+            _inGameFrame = -1;
             _since = Time.realtimeSinceStartup;
             _what = "'" + p.Name + "'";
             _log.LogInfo("Run start: " + _what + " (" + p.Describe() + ") loading through the game's own load " +
@@ -176,11 +181,15 @@ namespace ForestOverlay.Game
             if (!_busy) return;
             float took = Time.realtimeSinceStartup - _since;
             bool finished = GameLoadFinished();
-            if (!finished) _sawLoading = true;
+            if (!finished) { _sawLoading = true; _inGameFrame = -1; }
             else if (_sawLoading && !PlayerRef.AtTitleScreen)
             {
-                Finish(null, "in game after " + took.ToString("0.0") + " s");
-                return;
+                if (_inGameFrame < 0) _inGameFrame = Time.frameCount;
+                if (Time.frameCount - _inGameFrame >= InGameFrames)
+                {
+                    Finish(null, "in game after " + took.ToString("0.0") + " s");
+                    return;
+                }
             }
             if (took > Timeout)
                 Finish("the load did not finish within " + Timeout.ToString("0") + " s (FinishGameLoad " +
