@@ -26,6 +26,20 @@ namespace ForestOverlay.Tests
             return c;
         }
 
+        [Fact]
+        public void StepGameClockColumnRoundTripsAndOldStepsStillRead()
+        {
+            AttemptChain c = new AttemptChain();
+            c.Header("a-0123456789abcdef", "r-00000000000000aa", "R", "0.24.1", "Any%", "-", "-", "s", DateTime.UtcNow);
+            c.Step(1000, -1, true, 1f, 2f, 3f);
+            c.Step(2000, 500, true, 1f, 2f, 3f, 1990);
+            Assert.Contains("|2000|500|100|200|300|1990" + "\n", c.Text);
+            AttemptChain.Replay r = AttemptChain.Read(c.Text);
+            Assert.Null(r.Error);
+            Assert.Equal(-1, r.Step(1).GameMs);
+            Assert.Equal(1990, r.Step(2).GameMs);
+        }
+
         private static string ReadShared(string path)
         {
             using (System.IO.FileStream fs = new System.IO.FileStream(path, System.IO.FileMode.Open, System.IO.FileAccess.Read, System.IO.FileShare.ReadWrite))

@@ -45,6 +45,8 @@ namespace ForestOverlay.Modules
         private DeathModule _death;
         private SavestateModule _savestates;
         private bool _runSpeedFlagged, _runSpeedWarned;   // the run / swim speed flag is once per attempt; the missing-field warning once
+        private float _gameBase;           // Time.time when the attempt began (the step's game clock)
+        private double _gameExcusedMs;      // game time the plugin sped up itself, taken off that clock
         private readonly TimeScaleWatch _timeScale = new TimeScaleWatch();   // the time scale episodes of this attempt
         private readonly ClockWatch _clockWatch = new ClockWatch();   // game time ahead of real time (T-0414 F1)
         private bool _captureFlagged, _moveFlagged, _moveWarned;   // capture frame rate / movement constants: once per attempt
@@ -125,6 +127,8 @@ namespace ForestOverlay.Modules
             if (Ctx.Run.Active && _attemptOpen)
             {
                 bool excused = !loaded || (_savestates != null && (_savestates.Busy || _savestates.FastForwarding));
+                if (excused && Time.deltaTime > Time.unscaledDeltaTime)
+                    _gameExcusedMs += (Time.deltaTime - Time.unscaledDeltaTime) * 1000.0;   // the plugin's own speed-up (T-0530)
                 string speedEnd;
                 float scale = Time.timeScale;
                 bool zeroOk = scale != 0f || MenuClose.AnyOpen();   // a 0 is vanilla in the pause menu / inventory (reflection only when 0)
@@ -288,6 +292,8 @@ namespace ForestOverlay.Modules
             ResetAudit();
             _timeScale.Reset();
             _clockWatch.Reset();
+            _gameBase = Time.time;
+            _gameExcusedMs = 0;
             _runSpeedFlagged = false;
             _captureFlagged = false;
             _moveFlagged = false;
