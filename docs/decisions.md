@@ -941,3 +941,8 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   from the run preset saves - a read-only sampler (no patches, never
   shipped) is the vanilla side; coverage is everything possible, not a
   fixed count. It gates approval only; T-0531 / T-0469 may still ship.
+- **Performance for official runs** (T-0534): the game should run as
+  smooth and quick as possible for runners - profile loads and play,
+  then exhaust every option (multi-threading, larger engine-level
+  patches welcome) as long as game state is untouched; each patch passes
+  T-0533's parity check, and one that alters state goes to the author.
