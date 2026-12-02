@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    T-0533's read-only parity sampler (tasks/notes/T-0533.md, "Sampler").
+    Dev only, never shipped: not in ForestOverlay.dll (tools/** is removed
+    from the plugin's globs), not in the release workflow, never left
+    installed by accident. It references BepInEx and UnityEngine only - NO
+    Harmony and NO Assembly-CSharp (lint.py `parity` refuses both): game
+    types by reflection, fields only, a short allow-list of getters proved
+    pure in IL (Allowed.cs).
+    Build (needs the game's files):
+      dotnet build tools/ParitySampler -c Release -p:ForestRoot="<game folder>"
+    Install / remove with the game closed:
+      python scripts/parity-side.py sampler install | sampler remove
+  -->
+  <PropertyGroup>
+    <TargetFramework>net35</TargetFramework>
+    <AssemblyName>ParitySampler</AssemblyName>
+    <RootNamespace>ParitySampler</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <ForestRoot Condition="'$(ForestRoot)' == ''">C:\Program Files (x86)\Steam\steamapps\common\The Forest</ForestRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net35" Version="1.0.3">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <Reference Include="BepInEx"><HintPath>$(ForestRoot)\BepInEx\core\BepInEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(ForestRoot)\TheForest_Data\Managed\UnityEngine.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>
