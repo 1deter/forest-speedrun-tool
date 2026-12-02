@@ -25,6 +25,12 @@ BepInEx packages are on BepInEx's own feed (`nuget.config`), not nuget.org.
 With no local install the build falls back to BepInEx's stubbed UnityEngine —
 that is how CI works. The build prints which source it used.
 
+`src/Data` is also its own project, `src/Data/ForestOverlay.Data.csproj`
+(netstandard2.0 + the test Unity shim, T-0477): the tests and the site
+reference it; the plugin still compiles the same sources in (one DLL, its
+`obj` / `bin` excluded). No `src/Data` file uses BepInEx: they log through
+`Data/IDataLog`, which `Core/BepLog` wraps around the plugin's logger.
+
 Commands (build with the path, tests): the router's *Commands*. Tests and
 the Unity shim: [`tests/CLAUDE.md`](../../tests/CLAUDE.md).
 

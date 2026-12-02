@@ -47,8 +47,10 @@ page goes into its `PAGES` list.
   same value in the bot's `.env`; unset = those endpoints answer 403),
   `FOREST_ORIGIN_SECRET`, `FOREST_DISCORD_WEBHOOK` (only the fallback for a
   PB webhook left empty on /admin -> PB posts, T-0294), `FOREST_SITE_URL`.
-- Deploy: every push to `main` touching `site/`, `src/Data/`,
-  `community/` deploys (`.github/workflows/site.yml` -> `site/deploy/deploy.sh`;
+- Deploy: every push to `main` touching `site/`, `community/` or the
+  `src/Data` files the site uses (listed in `site.yml`'s `paths:` with the
+  Data csproj, T-0477; a new file the site starts to use goes on that list)
+  deploys (`.github/workflows/site.yml` -> `site/deploy/deploy.sh`;
   one-time setup [`site/deploy/README.md`](../../site/deploy/README.md)).
   Watch a deploy: skill `deploy-watch` (`scripts/watch-deploy.py`; a new
   query string each poll - Cloudflare caches a `?v=` URL).

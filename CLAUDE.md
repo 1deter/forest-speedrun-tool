@@ -58,7 +58,8 @@ Each with its source and when it can go (rule hygiene, docs/harness.md 3f).
     delete the run after (docs/bridge.md *Test spots*). *(uploads on
     once an install answers yes to the send question, T-0457; while the
     author's does)*
-14. **Pushes deploy:** `site/`, `src/Data/`, `community/` -> the site;
+14. **Pushes deploy:** `site/`, `community/`, the site's `src/Data` files
+    (`site.yml` `paths:`) -> the site;
     `bot/`, `knowledge/`, `docs/game-notes.md`, `docs/savestates.md`,
     `docs/run-mode.md`, `docs/fsm/` -> the bot. *(.github/workflows; while
     they exist)*
@@ -108,7 +109,7 @@ dumps, stack samples, log catalogue, merges): docs/areas/workflow.md
 | `patcher/` | `ForestOverlay.Updater` preloader patcher. Embedded in the plugin, never shipped alone |
 | `tools/ILScan/` | Offline IL query tool. Dev-time only, never shipped |
 | `tools/BridgeMcp/` | MCP server over the live test bridge (`.mcp.json`: `forest`). Dev-time only, never shipped |
-| `site/` | forest.deter.cloud: ASP.NET Core + SQLite + plain JS, links the pure `src/Data` format files; `site/deploy` + `.github/workflows/site.yml` deploy it to the author's VPS ([`docs/website.md`](docs/website.md)) |
+| `site/` | forest.deter.cloud: ASP.NET Core + SQLite + plain JS, references the `src/Data` project; `site/deploy` + `.github/workflows/site.yml` deploy it to the author's VPS ([`docs/website.md`](docs/website.md)) |
 | `locations/`, `collectibles/` | Shipped data, embedded in the DLL and written out on startup (`Data/ShippedData.cs`) |
 | `bot/` | The game-knowledge Discord bot (`forest-bot`, .NET 10): gateway bot, hybrid search, tools into cards / docs / FSMs / decompiled code, Gemini + OpenAI-compatible models; `bot/README.md`, deploy in `bot/deploy` + `.github/workflows/bot.yml` (its own container on the site's VPS). Never shipped in the DLL |
 | `knowledge/` | The game-knowledge bot's knowledge base: `cards/` (one mechanic each, for runners), `glossary.md`, `eval/questions.md`; format in `knowledge/README.md`. Never shipped in the DLL |
