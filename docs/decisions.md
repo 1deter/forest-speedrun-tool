@@ -922,3 +922,17 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   LiveSplit's functionality more fully.
 - **Live steps panel wording approved as built** (T-0499): "it's a niche
   feature"; feedback once it is used.
+
+## Answers 2026-12-02
+
+- **Vanilla parity (author)**: run mode is 1:1 with vanilla, plus every
+  load-time and overall improvement possible; practice mode has more
+  tolerance but should be as close to vanilla as it can, 1:1 ideally.
+- **Run starts through the game's own load** (T-0469): the cannibal
+  families re-rolling per reset, as vanilla does, is fine for runs. The
+  preset is held however is optimal for saves when the result is
+  identical; otherwise the stable form that replicates vanilla exactly.
+- **Death reload in run mode goes back in game** (T-0531): the in-game
+  path (`Resume`), after resetting the title-scene-only clears
+  (`RainEffigy.RainAdd` and the rest) so it matches the menu path, and
+  only once more enemy samples rule out the cannibal-count bias.
