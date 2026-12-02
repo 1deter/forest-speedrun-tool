@@ -12,7 +12,9 @@ namespace ForestOverlay.BridgeMcp
     // ------------------------------------------------------------------
     public static class LogSearch
     {
-        public const int MaxLineChars = 1500;
+        /// Each returned line is cut to this many chars by default (T-0538:
+        /// hotkey lists, capture summaries run to 1-2 KB a line).
+        public const int DefaultLineChars = 300;
 
         /// A case-insensitive regex; text that is not a valid regex is
         /// searched for literally.
@@ -25,7 +27,8 @@ namespace ForestOverlay.BridgeMcp
         /// The last `max` matching lines (newest last), each with `context`
         /// lines around it, numbered from 1; runs that touch are merged and
         /// separated by "--" otherwise.
-        public static string Grep(IList<string> lines, string pattern, int context, int max, out int matches)
+        public static string Grep(IList<string> lines, string pattern, int context, int max, out int matches,
+                                  int lineChars = DefaultLineChars)
         {
             Regex re = Pattern(pattern);
             List<int> hits = new List<int>();
@@ -42,24 +45,40 @@ namespace ForestOverlay.BridgeMcp
                 int to = Math.Min(lines.Count - 1, hits[h] + context);
                 if (from <= printedTo) from = printedTo + 1;
                 else if (printedTo >= 0 && context > 0) sb.Append("--\n");
-                for (int i = from; i <= to; i++) Append(sb, lines, i, i == hits[h] || re.IsMatch(lines[i]));
+                for (int i = from; i <= to; i++) Append(sb, lines, i, i == hits[h] || re.IsMatch(lines[i]), lineChars);
                 printedTo = Math.Max(printedTo, to);
             }
             return sb.ToString();
         }
 
         /// The last `n` lines, numbered.
-        public static string Tail(IList<string> lines, int n)
+        public static string Tail(IList<string> lines, int n, int lineChars = DefaultLineChars)
         {
             StringBuilder sb = new StringBuilder();
-            for (int i = Math.Max(0, lines.Count - n); i < lines.Count; i++) Append(sb, lines, i, false);
+            for (int i = Math.Max(0, lines.Count - n); i < lines.Count; i++) Append(sb, lines, i, false, lineChars);
             return sb.ToString();
         }
 
-        private static void Append(StringBuilder sb, IList<string> lines, int i, bool hit)
+        /// The line cut to `chars` with a "... (+N chars)" marker; 0 or less
+        /// keeps it whole.
+        public static string Cut(string line, int chars)
         {
-            string l = lines[i];
-            if (l.Length > MaxLineChars) l = l.Substring(0, MaxLineChars) + " ...(" + (lines[i].Length - MaxLineChars) + " more chars)";
+            if (chars <= 0 || line.Length <= chars) return line;
+            return line.Substring(0, chars) + " ... (+" + (line.Length - chars).ToString(CultureInfo.InvariantCulture) + " chars)";
+        }
+
+        /// Every line of a block of text cut (the remote log's reply).
+        public static string CutLines(string text, int chars)
+        {
+            if (chars <= 0) return text;
+            string[] ls = text.Split('\n');
+            for (int i = 0; i < ls.Length; i++) ls[i] = Cut(ls[i], chars);
+            return string.Join("\n", ls);
+        }
+
+        private static void Append(StringBuilder sb, IList<string> lines, int i, bool hit, int lineChars)
+        {
+            string l = Cut(lines[i], lineChars);
             sb.Append((i + 1).ToString(CultureInfo.InvariantCulture)).Append(hit ? ": " : "- ").Append(l).Append('\n');
         }
     }

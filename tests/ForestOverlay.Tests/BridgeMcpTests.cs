@@ -125,6 +125,24 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void Long_lines_are_cut_by_default_and_whole_on_request()
+        {
+            string longLine = "Hotkeys: " + new string('x', 991);   // 1000 chars
+            List<string> lines = new List<string> { "short", longLine };
+            int n;
+
+            string cut = LogSearch.Grep(lines, "hotkeys", 0, 10, out n);
+            Assert.Equal("2: " + longLine.Substring(0, 300) + " ... (+700 chars)\n", cut);
+            Assert.Equal("1- short\n2- " + longLine.Substring(0, 300) + " ... (+700 chars)\n", LogSearch.Tail(lines, 5));
+
+            Assert.Equal("2: " + longLine + "\n", LogSearch.Grep(lines, "hotkeys", 0, 10, out n, 0));
+            Assert.Equal("1- short\n2- " + longLine.Substring(0, 50) + " ... (+950 chars)\n", LogSearch.Tail(lines, 5, 50));
+
+            Assert.Equal("ab ... (+2 chars)\nok", LogSearch.CutLines("abcd\nok", 2));
+            Assert.Equal("abcd\nok", LogSearch.CutLines("abcd\nok", 0));
+        }
+
+        [Fact]
         public void ScrollFields_takes_the_modules_own_vector2_scrolls()
         {
             // The shape `fields` printed for SettingsModule (v0.24.260).

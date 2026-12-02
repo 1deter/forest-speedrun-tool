@@ -264,7 +264,8 @@ namespace ForestOverlay.BridgeMcp
                        P("session", "integer", "0 = current (default), 1 = previous, 2 = ..."),
                        P("context", "integer", "Lines around each match (default 0)."),
                        P("max", "integer", "At most this many matches, the newest (default 80)."),
-                       P("tail", "integer", "Without a pattern: the last N lines (default 60).")),
+                       P("tail", "integer", "Without a pattern: the last N lines (default 60)."),
+                       P("line_chars", "integer", "Cut each line to this many chars (default 300, marked '... (+N chars)'); 0 = whole lines.")),
                 Log);
 
             Add("ilscan",
@@ -909,18 +910,19 @@ namespace ForestOverlay.BridgeMcp
             if (lines.Length > 0 && lines[lines.Length - 1].Length == 0) Array.Resize(ref lines, lines.Length - 1);
 
             string pattern = a.Str("pattern");
+            int lineChars = (int)a.Num("line_chars", LogSearch.DefaultLineChars);
             string head, body;
             if (string.IsNullOrEmpty(pattern))
             {
                 int tail = (int)a.Num("tail", 60);
-                body = LogSearch.Tail(lines, tail);
+                body = LogSearch.Tail(lines, tail, lineChars);
                 head = file + ": " + lines.Length + " lines, the last " + Math.Min(tail, lines.Length);
             }
             else
             {
                 int max = (int)a.Num("max", 80);
                 int matches;
-                body = LogSearch.Grep(lines, pattern, (int)a.Num("context", 0), max, out matches);
+                body = LogSearch.Grep(lines, pattern, (int)a.Num("context", 0), max, out matches, lineChars);
                 head = file + ": " + lines.Length + " lines, " + matches + " match(es)" +
                        (matches > max ? ", the newest " + max : "");
             }
@@ -940,7 +942,8 @@ namespace ForestOverlay.BridgeMcp
             {
                 BridgeText.Command("log", n.ToString(CultureInfo.InvariantCulture), string.IsNullOrEmpty(pattern) ? null : pattern),
             }, ct, 60);
-            ToolResult res = FromReply(r, false);
+            ToolResult res = ToolResult.Text(LogSearch.CutLines(r.Text(false), (int)a.Num("line_chars", LogSearch.DefaultLineChars)),
+                                             !r.Complete || r.Transcript.Errors > 0);
             if (a.Has("context")) res.AddText("(context is not supported remotely - the game's `log` command returns matching lines only)");
             return res;
         }
