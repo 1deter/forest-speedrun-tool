@@ -25,9 +25,9 @@
     they would be compiled into the net35 assembly and fail.
   -->
   <ItemGroup>
-    <Compile Remove="tools/**;tests/**;patcher/**;site/**;bot/**;tasks/**;.claude/**" />
-    <None Remove="tools/**;tests/**;patcher/**;site/**;bot/**;tasks/**;.claude/**" />
-    <EmbeddedResource Remove="tools/**;tests/**;patcher/**;site/**;bot/**;tasks/**;.claude/**" />
+    <Compile Remove="tools/**;tests/**;patcher/**;site/**;bot/**;tasks/**;.claude/**;src/Data/obj/**;src/Data/bin/**" />
+    <None Remove="tools/**;tests/**;patcher/**;site/**;bot/**;tasks/**;.claude/**;src/Data/obj/**;src/Data/bin/**" />
+    <EmbeddedResource Remove="tools/**;tests/**;patcher/**;site/**;bot/**;tasks/**;.claude/**;src/Data/obj/**;src/Data/bin/**" />
   </ItemGroup>
 
   <!--

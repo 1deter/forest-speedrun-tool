@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using BepInEx.Logging;
 
 namespace ForestOverlay.Data
 {
@@ -52,7 +51,7 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public sealed class CollectionList
     {
-        private readonly ManualLogSource _log;
+        private readonly IDataLog _log;
         private readonly string _folder;
 
         private readonly List<CollectionEntry> _entries = new List<CollectionEntry>();
@@ -64,7 +63,7 @@ namespace ForestOverlay.Data
         public string Status { get; private set; }
         public int Unresolved { get; private set; }
 
-        public CollectionList(ManualLogSource log, string configDirectory)
+        public CollectionList(IDataLog log, string configDirectory)
         {
             _log = log;
             _folder = Path.Combine(configDirectory, "collectibles");

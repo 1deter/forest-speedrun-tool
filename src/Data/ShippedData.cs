@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Reflection;
 using System.Text;
-using BepInEx.Logging;
 
 namespace ForestOverlay.Data
 {
@@ -26,7 +25,7 @@ namespace ForestOverlay.Data
         /// Resource names are "shipped/<folder>/<file>", set in the csproj.
         private const string Prefix = "shipped/";
 
-        public static void Install(string configDirectory, ManualLogSource log)
+        public static void Install(string configDirectory, IDataLog log)
         {
             Assembly asm = Assembly.GetExecutingAssembly();
             string[] names = asm.GetManifestResourceNames();

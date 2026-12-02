@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The plugin's pure logic and file formats (T-0477). The plugin compiles
+    these sources straight into its one net35 DLL (ForestOverlay.csproj globs
+    src/**); this project builds the same sources for netstandard2.0 so the
+    tests and the site reference one project instead of linking file by file.
+
+    No BepInEx here: logging goes through IDataLog. UnityEngine comes from
+    the tiny shim (tests/ForestOverlay.Tests/UnityShim.cs), which is only
+    compiled into this project, never into the plugin.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyName>ForestOverlay.Data</AssemblyName>
+    <RootNamespace>ForestOverlay.Data</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>$(NoWarn);CS0618;CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Include="../../tests/ForestOverlay.Tests/UnityShim.cs" Link="UnityShim.cs" />
+  </ItemGroup>
+
+</Project>

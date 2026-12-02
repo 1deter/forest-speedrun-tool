@@ -31,154 +31,19 @@
     <PackageReference Include="Mono.Cecil" Version="0.11.5" />
   </ItemGroup>
 
-  <!-- Logic under test, compiled from the real source. -->
+  <!-- The pure data files: one project (T-0477); the UnityEngine shim compiles into it. -->
   <ItemGroup>
-    <Compile Include="../../src/Data/MeasurePlan.cs" Link="Linked/MeasurePlan.cs" />
-    <Compile Include="../../src/Data/SweepWindow.cs" Link="Linked/SweepWindow.cs" />
-    <Compile Include="../../src/Data/LiveSteps.cs" Link="Linked/LiveSteps.cs" />
-    <Compile Include="../../src/Data/TextOutline.cs" Link="Linked/TextOutline.cs" />
-    <Compile Include="../../src/Data/ItemWords.cs" Link="Linked/ItemWords.cs" />
-    <Compile Include="../../src/Data/ExtraBindings.cs" Link="Linked/ExtraBindings.cs" />
-    <Compile Include="../../src/Data/RunLineRules.cs" Link="Linked/RunLineRules.cs" />
-    <Compile Include="../../src/Data/ZoneBuilder.cs" Link="Linked/ZoneBuilder.cs" />
-    <Compile Include="../../src/Data/ZoneEditorLegend.cs" Link="Linked/ZoneEditorLegend.cs" />
-    <Compile Include="../../src/Data/TrailClip.cs" Link="Linked/TrailClip.cs" />
-    <Compile Include="../../src/Data/CometPath.cs" Link="Linked/CometPath.cs" />
-    <Compile Include="../../src/Data/RestartHold.cs" Link="Linked/RestartHold.cs" />
-    <Compile Include="../../src/Data/RunRecorder.cs" Link="Linked/RunRecorder.cs" />
-    <Compile Include="../../src/Data/AnimTrack.cs" Link="Linked/AnimTrack.cs" />
-    <Compile Include="../../src/Data/InputTracks.cs" Link="Linked/InputTracks.cs" />
-    <Compile Include="../../src/Data/ReplayValues.cs" Link="Linked/ReplayValues.cs" />
-    <Compile Include="../../src/Data/ReplayStats.cs" Link="Linked/ReplayStats.cs" />
-    <Compile Include="../../src/Data/RibbonPath.cs" Link="Linked/RibbonPath.cs" />
-    <Compile Include="../../src/Data/SpeedRamp.cs" Link="Linked/SpeedRamp.cs" />
-    <Compile Include="../../src/Data/SpeedGraph.cs" Link="Linked/SpeedGraph.cs" />
-    <Compile Include="../../src/Data/ExternalMods.cs" Link="Linked/ExternalMods.cs" />
-    <Compile Include="../../src/Data/PlatformPatches.cs" Link="Linked/PlatformPatches.cs" />
-    <Compile Include="../../src/Data/ArmCause.cs" Link="Linked/ArmCause.cs" />
-    <Compile Include="../../src/Data/SpeedCheck.cs" Link="Linked/SpeedCheck.cs" />
-    <Compile Include="../../src/Data/RunStartCheck.cs" Link="Linked/RunStartCheck.cs" />
-    <Compile Include="../../src/Data/ColdNote.cs" Link="Linked/ColdNote.cs" />
-    <Compile Include="../../src/Data/LevelText.cs" Link="Linked/LevelText.cs" />
-    <Compile Include="../../src/Data/UiPalette.cs" Link="Linked/UiPalette.cs" />
-    <Compile Include="../../src/Data/LoadTimes.cs" Link="Linked/LoadTimes.cs" />
-    <Compile Include="../../src/Data/AttemptFormat.cs" Link="Linked/AttemptFormat.cs" />
-    <Compile Include="../../src/Data/SplitTable.cs" Link="Linked/SplitTable.cs" />
-    <Compile Include="../../src/Data/RunHistory.cs" Link="Linked/RunHistory.cs" />
-    <Compile Include="../../src/Data/RunResults.cs" Link="Linked/RunResults.cs" />
-    <Compile Include="../../src/Data/RunTiming.cs" Link="Linked/RunTiming.cs" />
-    <Compile Include="../../src/Data/StartStrip.cs" Link="Linked/StartStrip.cs" />
-    <Compile Include="../../src/Data/RunReport.cs" Link="Linked/RunReport.cs" />
-    <Compile Include="../../src/Data/RunCategory.cs" Link="Linked/RunCategory.cs" />
-    <Compile Include="../../src/Data/Segments.cs" Link="Linked/Segments.cs" />
-    <Compile Include="../../src/Data/RunTimer.cs" Link="Linked/RunTimer.cs" />
-    <Compile Include="../../src/Data/ItemSnapshot.cs" Link="Linked/ItemSnapshot.cs" />
-    <Compile Include="../../src/Data/SplitSequence.cs" Link="Linked/SplitSequence.cs" />
-    <Compile Include="../../src/Data/CheckpointStates.cs" Link="Linked/CheckpointStates.cs" />
-    <Compile Include="../../src/Data/BusEvents.cs" Link="Linked/BusEvents.cs" />
-    <Compile Include="../../src/Data/ZoneDisplay.cs" Link="Linked/ZoneDisplay.cs" />
-    <Compile Include="../../src/Data/SegmentFormat.cs" Link="Linked/SegmentFormat.cs" />
-    <Compile Include="../../src/Data/KeepLoaded.cs" Link="Linked/KeepLoaded.cs" />
-    <Compile Include="../../src/Data/PageGrouping.cs" Link="Linked/PageGrouping.cs" />
-    <Compile Include="../../src/Data/VolumeFilter.cs" Link="Linked/VolumeFilter.cs" />
-    <Compile Include="../../src/Data/LineBuffer.cs" Link="Linked/LineBuffer.cs" />
-    <Compile Include="../../src/Data/PickupMatch.cs" Link="Linked/PickupMatch.cs" />
-    <Compile Include="../../src/Data/SpawnMark.cs" Link="Linked/SpawnMark.cs" />
-    <Compile Include="../../src/Data/DroppedPoses.cs" Link="Linked/DroppedPoses.cs" />
-    <Compile Include="../../src/Data/LitFires.cs" Link="Linked/LitFires.cs" />
-    <Compile Include="../../src/Data/AnimalStates.cs" Link="Linked/AnimalStates.cs" />
-    <Compile Include="../../src/Data/AnimalSpawns.cs" Link="Linked/AnimalSpawns.cs" />
-    <Compile Include="../../src/Data/KeptBush.cs" Link="Linked/KeptBush.cs" />
-    <Compile Include="../../src/Data/DespawnTimer.cs" Link="Linked/DespawnTimer.cs" />
-    <Compile Include="../../src/Data/ChoppedTree.cs" Link="Linked/ChoppedTree.cs" />
-    <Compile Include="../../src/Data/CapturedAreas.cs" Link="Linked/CapturedAreas.cs" />
-    <Compile Include="../../src/Data/LookupCache.cs" Link="Linked/LookupCache.cs" />
-    <Compile Include="../../src/Data/StartedSet.cs" Link="Linked/StartedSet.cs" />
-    <Compile Include="../../src/Data/StepBytes.cs" Link="Linked/StepBytes.cs" />
-    <Compile Include="../../src/Data/PositionKey.cs" Link="Linked/PositionKey.cs" />
-    <Compile Include="../../src/Data/KeptRead.cs" Link="Linked/KeptRead.cs" />
-    <Compile Include="../../src/Data/TerrainCells.cs" Link="Linked/TerrainCells.cs" />
-    <Compile Include="../../src/Data/OceanKeyMemo.cs" Link="Linked/OceanKeyMemo.cs" />
+    <ProjectReference Include="../../src/Data/ForestOverlay.Data.csproj" />
+    <Compile Remove="UnityShim.cs" />
+  </ItemGroup>
+
+  <!-- Other logic under test, compiled from the real source. -->
+  <ItemGroup>
     <Compile Include="../../src/Game/FastField.cs" Link="Linked/FastField.cs" />
-    <Compile Include="../../src/Data/PaintSet.cs" Link="Linked/PaintSet.cs" />
-    <Compile Include="../../src/Data/DepthMath.cs" Link="Linked/DepthMath.cs" />
-    <Compile Include="../../src/Data/WreckSites.cs" Link="Linked/WreckSites.cs" />
-    <Compile Include="../../src/Data/WreckCuts.cs" Link="Linked/WreckCuts.cs" />
     <Compile Include="../../patcher/PendingSwap.cs" Link="Linked/PendingSwap.cs" />
     <Compile Include="../../patcher/DefaultRepair.cs" Link="Linked/DefaultRepair.cs" />
     <Compile Include="../../src/Game/ModApi.cs" Link="Linked/ModApi.cs" />
     <Compile Include="../../src/Game/LogStoreTables.cs" Link="Linked/LogStoreTables.cs" />
-    <Compile Include="../../src/Data/SafeFile.cs" Link="Linked/SafeFile.cs" />
-    <Compile Include="../../src/Data/EditDebounce.cs" Link="Linked/EditDebounce.cs" />
-    <Compile Include="../../src/Data/HeldReport.cs" Link="Linked/HeldReport.cs" />
-    <Compile Include="../../src/Data/UpdateStaging.cs" Link="Linked/UpdateStaging.cs" />
-    <Compile Include="../../src/Data/ReleaseJson.cs" Link="Linked/ReleaseJson.cs" />
-    <Compile Include="../../src/Data/SavestateFile.cs" Link="Linked/SavestateFile.cs" />
-    <Compile Include="../../src/Data/RideState.cs" Link="Linked/RideState.cs" />
-    <Compile Include="../../src/Data/BlueprintState.cs" Link="Linked/BlueprintState.cs" />
-    <Compile Include="../../src/Data/WeatherState.cs" Link="Linked/WeatherState.cs" />
-    <Compile Include="../../src/Data/GreebleRecord.cs" Link="Linked/GreebleRecord.cs" />
-    <Compile Include="../../src/Data/SegmentBundle.cs" Link="Linked/SegmentBundle.cs" />
-    <Compile Include="../../src/Data/CommunityIndex.cs" Link="Linked/CommunityIndex.cs" />
-    <Compile Include="../../src/Data/BookPageState.cs" Link="Linked/BookPageState.cs" />
-    <Compile Include="../../src/Data/BridgeCommand.cs" Link="Linked/BridgeCommand.cs" />
-    <Compile Include="../../src/Data/BridgeSetup.cs" Link="Linked/BridgeSetup.cs" />
-    <Compile Include="../../src/Data/InjectedInputs.cs" Link="Linked/InjectedInputs.cs" />
-    <Compile Include="../../src/Data/TasRecording.cs" Link="Linked/TasRecording.cs" />
-    <Compile Include="../../src/Data/EnemyRecord.cs" Link="Linked/EnemyRecord.cs" />
-    <Compile Include="../../src/Data/LogArchive.cs" Link="Linked/LogArchive.cs" />
-    <Compile Include="../../src/Data/UnityLogFilter.cs" Link="Linked/UnityLogFilter.cs" />
-    <Compile Include="../../src/Data/CrashFolders.cs" Link="Linked/CrashFolders.cs" />
-    <Compile Include="../../src/Data/QaList.cs" Link="Linked/QaList.cs" />
-    <Compile Include="../../src/Data/ZipWriter.cs" Link="Linked/ZipWriter.cs" />
-    <Compile Include="../../src/Data/ProfileTable.cs" Link="Linked/ProfileTable.cs" />
-    <Compile Include="../../src/Data/FrameTimeline.cs" Link="Linked/FrameTimeline.cs" />
-    <Compile Include="../../src/Data/SiteProtocol.cs" Link="Linked/SiteProtocol.cs" />
-    <Compile Include="../../src/Data/LiveGuard.cs" Link="Linked/LiveGuard.cs" />
-    <Compile Include="../../src/Data/LiveLink.cs" Link="Linked/LiveLink.cs" />
-    <Compile Include="../../src/Data/SentAttempts.cs" Link="Linked/SentAttempts.cs" />
-    <Compile Include="../../src/Data/SiteBoard.cs" Link="Linked/SiteBoard.cs" />
-    <Compile Include="../../src/Data/SiteSpots.cs" Link="Linked/SiteSpots.cs" />
-    <Compile Include="../../src/Data/SpotUploadStatus.cs" Link="Linked/SpotUploadStatus.cs" />
-    <Compile Include="../../src/Data/AttemptChain.cs" Link="Linked/AttemptChain.cs" />
-    <Compile Include="../../src/Data/RunAudit.cs" Link="Linked/RunAudit.cs" />
-    <Compile Include="../../src/Data/LssFile.cs" Link="Linked/LssFile.cs" />
-    <Compile Include="../../src/Data/LssAutoSplit.cs" Link="Linked/LssAutoSplit.cs" />
-    <Compile Include="../../src/Data/AttemptOwners.cs" Link="Linked/AttemptOwners.cs" />
-    <Compile Include="../../src/Data/ItemCaps.cs" Link="Linked/ItemCaps.cs" />
-    <Compile Include="../../src/Data/InventoryFilter.cs" Link="Linked/InventoryFilter.cs" />
-    <Compile Include="../../src/Data/MapView.cs" Link="Linked/MapView.cs" />
-    <Compile Include="../../src/Data/ReliefImage.cs" Link="Linked/ReliefImage.cs" />
-    <Compile Include="../../src/Data/Trajectory.cs" Link="Linked/Trajectory.cs" />
-    <Compile Include="../../src/Data/MoveDetector.cs" Link="Linked/MoveDetector.cs" />
-    <Compile Include="../../src/Data/HudLines.cs" Link="Linked/HudLines.cs" />
-    <Compile Include="../../src/Data/KeyText.cs" Link="Linked/KeyText.cs" />
-    <Compile Include="../../src/Data/KeyGroups.cs" Link="Linked/KeyGroups.cs" />
-    <Compile Include="../../src/Data/HudLayout.cs" Link="Linked/HudLayout.cs" />
-    <Compile Include="../../src/Data/InputLayout.cs" Link="Linked/InputLayout.cs" />
-    <Compile Include="../../src/Data/InputActions.cs" Link="Linked/InputActions.cs" />
-    <Compile Include="../../src/Data/ActionFunctions.cs" Link="Linked/ActionFunctions.cs" />
-    <Compile Include="../../src/Data/GameLinesState.cs" Link="Linked/GameLinesState.cs" />
-    <Compile Include="../../src/Data/UiScale.cs" Link="Linked/UiScale.cs" />
-    <Compile Include="../../src/Data/ProfileUnits.cs" Link="Linked/ProfileUnits.cs" />
-    <Compile Include="../../src/Data/HudProfile.cs" Link="Linked/HudProfile.cs" />
-    <Compile Include="../../src/Data/HudSnap.cs" Link="Linked/HudSnap.cs" />
-    <Compile Include="../../src/Data/WindowRects.cs" Link="Linked/WindowRects.cs" />
-    <Compile Include="../../src/Data/HudTrend.cs" Link="Linked/HudTrend.cs" />
-    <Compile Include="../../src/Data/TextMemo.cs" Link="Linked/TextMemo.cs" />
-    <Compile Include="../../src/Data/FolderStamp.cs" Link="Linked/FolderStamp.cs" />
-    <Compile Include="../../src/Data/ClockText.cs" Link="Linked/ClockText.cs" />
-    <Compile Include="../../src/Data/TimerText.cs" Link="Linked/TimerText.cs" />
-    <Compile Include="../../src/Data/DeathPlan.cs" Link="Linked/DeathPlan.cs" />
-    <Compile Include="../../src/Data/DeathProgress.cs" Link="Linked/DeathProgress.cs" />
-    <Compile Include="../../src/Data/SlotSaveFlags.cs" Link="Linked/SlotSaveFlags.cs" />
-    <Compile Include="../../src/Data/ReplayMarks.cs" Link="Linked/ReplayMarks.cs" />
-    <Compile Include="../../src/Data/ReplayLabels.cs" Link="Linked/ReplayLabels.cs" />
-    <Compile Include="../../src/Data/CheckpointMarks.cs" Link="Linked/CheckpointMarks.cs" />
-    <Compile Include="../../src/Data/ExtraLines.cs" Link="Linked/ExtraLines.cs" />
-    <Compile Include="../../src/Data/MarkLabels.cs" Link="Linked/MarkLabels.cs" />
-    <Compile Include="../../src/Data/ReplayCamera.cs" Link="Linked/ReplayCamera.cs" />
-    <Compile Include="../../src/Data/DumpText.cs" Link="Linked/DumpText.cs" />
     <!-- The bridge MCP server's pure text side (a dev tool, not the plugin). -->
     <Compile Include="../../tools/BridgeMcp/BridgeText.cs" Link="Linked/BridgeText.cs" />
     <Compile Include="../../tools/BridgeMcp/LogSearch.cs" Link="Linked/LogSearch.cs" />

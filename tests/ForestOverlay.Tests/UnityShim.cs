@@ -25,6 +25,12 @@ using System;
 // ------------------------------------------------------------------
 namespace UnityEngine
 {
+    public class GUIContent
+    {
+        public string text;
+        public GUIContent(string text) { this.text = text; }
+    }
+
     public struct Vector3 : IEquatable<Vector3>
     {
         public float x, y, z;

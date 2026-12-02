@@ -95,7 +95,7 @@ namespace ForestOverlay.Modules
             _book = new SurvivalBookReader(ctx.Log);
             _nature = new NatureGuideReader(ctx.Log, ctx.Inventory.NameForId);
             _passengers = new PassengerReader(ctx.Log);
-            _list = new CollectionList(ctx.Log, ctx.ConfigDirectory);
+            _list = new CollectionList(new Core.BepLog(ctx.Log), ctx.ConfigDirectory);
             _list.WriteReadmeIfMissing();
             _listFiles = new FolderStamp(_list.Folder, ListCheckInterval, "*.txt");
             _listFiles.Take(Time.unscaledTime);

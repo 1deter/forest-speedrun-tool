@@ -93,7 +93,7 @@ namespace ForestOverlay
                 UnityErrorLog.Start(Logger, _logs.Folder, _logs.SessionName + " v" + PluginVersion);
 
                 // Before any module loads, so they read the shipped lists.
-                Data.ShippedData.Install(configDir, Logger);
+                Data.ShippedData.Install(configDir, new Core.BepLog(Logger));
 
                 // Arms the next update: the patcher is what installs it.
                 UpdaterInstaller.Install(Logger);

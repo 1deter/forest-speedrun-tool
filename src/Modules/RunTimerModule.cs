@@ -155,7 +155,7 @@ namespace ForestOverlay.Modules
             base.Initialise(ctx);
             _l = new SafeRunTimerListener(null, ctx.Log);
 
-            Store = new AttemptStore(ctx.Log, ctx.ConfigDirectory);
+            Store = new AttemptStore(new Core.BepLog(ctx.Log), ctx.ConfigDirectory);
             Live = new LiveItemCounts(ctx.Inventory);
 
             // Pulled only when a state sample is due (5 Hz), not read every
