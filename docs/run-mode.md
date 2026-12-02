@@ -57,7 +57,8 @@ advantage.
   the main menu -> Continue -> the save) - author, 2026-11-17. **T-0464
   (bridge, 2026-12-02): equal** - player, stats, inventory, time of day,
   the world, the cave state and every managed static matched; enemies are
-  random per load either way; the one leftover is the console's rain bonus
+  random per load either way (T-0531: 45 more reloads, 17.4 vs 17.7
+  cannibals, no bias); the one leftover is the console's rain bonus
   (`RainEffigy.RainAdd`, a cheat). Details: game-notes.md *Reload from in
   game vs through the menu*. Going back to the in-game path in runs is the
   author's call.

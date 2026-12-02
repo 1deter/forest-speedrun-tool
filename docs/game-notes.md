@@ -3231,6 +3231,30 @@ of 11 more death-menu and 10 more in-game loads:
   differs only after a console cheat.
 - Static counters that only count (`LevelLoader.loadingCount`,
   `InsideCheck._nextGridToken`) grow by one load either way.
+- **Enemies, more samples (T-0531, bridge v0.24.428, 2026-12-02)**: 45
+  more death reloads of Slot 1 (tp Cave 6, `Stats.Fell`, alternating
+  paths ABBA), read 35 s after the death (the count is final by then: a
+  time series read 15-60 s after showed it never changes once spawned):
+  in game 17.4 cannibals (n 22, 10-23), through the menu 17.7 (n 22,
+  11-22); difference -0.3, 95% CI -2.3..+1.7, permutation p 0.79. The
+  draws (`mutantSpawnManager.desiredRegular / Pale / Creepy`) match the
+  IL's ranges on both paths. T-0464's gap (14.1 vs 15.5) was noise; the
+  low counts (10-11) are the `1,1,1` draw (3 families) on either path.
+  The draw (IL): `mutantController.setupFamilies` ->
+  `setDayConditions` -> `mutantSpawnManager.setMutantSpawnAmounts`, by
+  `Clock.Day` (day 10-24: `setAmountDay10`) - `Random.Range` x
+  `GameSettings.Ai.*SpawnAmountRatio` (Hard: skinny 0.5, regular 1,
+  large pale 1.5, creepy 1.5, so skinny is always 0 and pale / creepy
+  are 1 or 3); the cap `maxActiveMutants` from `Clock.Day` / `Clock.Dark`
+  (18 from day 10). Every input is equal on both paths.
+- **Vanilla: sometimes no families at all.** `updateSpawns` walks
+  `allSpawnPoints` from `spawnCounter` 4 looking for one in the nav
+  graph's `mostCommonArea`; when it runs off the end it sets
+  `spawnCounter = Count` and then reads `allSpawnPoints[Count]` ->
+  `ArgumentOutOfRangeException` (`List<GameObject>.get_Item`), which
+  ends the coroutine: 0 cannibals, 0 spawners (seen once on the first
+  Continue from the title after a launch, once on an in-game reload, in
+  47 loads; the log's only `ArgumentOutOfRangeException`).
 
 Load time, death to `FinishGameLoad`: in game ~10 s, through the menu
 12-14 s (this PC, polled every ~0.5 s).
