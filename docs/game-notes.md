@@ -787,6 +787,28 @@ the console's `_selectBlueprint`): ghost instantiated under the placer,
 `RestoreEquipement`, `CanJump`), `CreateMode` off. `Game/BuildMode` puts
 it away on a Quick load and pulls the captured one out after the hands.
 
+**The hands around a blueprint (IL + bridge, 2026-12-02, T-0487).**
+- Picking a page (`CreateGui.PollInput`) runs `CreateBuilding` and then
+  `CloseTheBook(false)`. With `CreateMode` on, that only sets the view to
+  `World`: no `showEquipped`, so the axe stays stowed and only the lighter
+  comes back (`EquipPreviousUtility(true)`).
+- `RestoreEquipement` (run by `CancelPlace` / `ClearReferences(true)` and
+  by `showEquipped`) does two things:
+  - the left hand at once (`EquipPreviousUtility(false)`);
+  - the right hand through `EquipPreviousWeaponDelayed`, which sets
+    `_equipPreviousTime = time + 0.45`. `Update` then calls
+    `EquipPreviousWeapon`, which equips `_equipmentSlotsPrevious[0]` only
+    when it is non-null and not `_noEquipedItem`.
+
+  Live, `CancelPlace` brought the axe back raised about 0.75 s later.
+- After an in-place load, `_equipmentSlotsPrevious[0]` and `[1]` are null
+  (bridge). So a blueprint pulled out after a restore leaves nothing for
+  the game's end of placement: `CancelPlace` gives back the lighter only.
+- While placing, the arms rest in `idle2` (tag `idling`, upperBody weight
+  0), with lighterHeld on and no axe flags.
+- With the book open they rest in `bookIdleClean` (tag `held`), with
+  bookHeld on and no item flags.
+
 ### A blueprint placed / a structure finished (IL, 2026-10-04 - not yet seen live)
 
 For the replay's building track (`Game/BuildWatch`). **Placed**:
@@ -1034,7 +1056,13 @@ restored array right after LoadNow: nothing is hidden or re-equipped and
 the lighter stays lit (bridge: lit at 0.35 s and 2 s after the restore).
 A capture with the book open saved `[-1, 0]` (stowed): the slots get the
 "previously equipped" ids back after the load (v0.24.189) so the game's
-step equips them.
+step equips them. **That fails for the axe and the lighter (bridge,
+2026-12-02, T-0487).** In that save the book had put them in the bag, so
+`Equip(id, true)` sees `AmountOf(id) + 1` over the cap of 1 and refuses
+(bridge: `AmountOf 80` = 1, `Equip 80 true` False, `Equip 80 false`
+True). `AddItem` is then refused as well, and the hands end empty about
+1.5 s after the restore. The log shows `Inventory full message hidden:
+item 80` / `item 48`.
 
 **The fallback's message after restores (IL + bridge, v0.24.129).** The
 step runs 1.5 s (scaled) + one frame after the load: `HideAllEquiped`,
