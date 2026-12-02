@@ -251,7 +251,7 @@ namespace ForestOverlay.Modules
             base.Initialise(ctx);
             _eventItems = ctx.Inventory;
 
-            _library = new SegmentLibrary(ctx.Log, ctx.ConfigDirectory);
+            _library = new SegmentLibrary(new Core.BepLog(ctx.Log), ctx.ConfigDirectory);
             Reload();
 
             _savestates = Host.Find<SavestateModule>();
@@ -262,7 +262,7 @@ namespace ForestOverlay.Modules
             _runs = Host.Find<PracticeRunModule>();   // the start strip (T-0256)
             _live = Host.Find<LiveLinkModule>();      // the live session row (T-0490)
             _areas = new AreaKeeper(ctx.Log);
-            _attempts = new AttemptStore(ctx.Log, ctx.ConfigDirectory);
+            _attempts = new AttemptStore(new Core.BepLog(ctx.Log), ctx.ConfigDirectory);
             _showPreviewCfg = ctx.Config.Bind("Practice", "ShowZones", true,
                 "Old setting, read once: false turns ZoneDisplay to Off. ZoneDisplay is the one used.");
             _zoneModeCfg = ctx.Config.Bind("Practice", "ZoneDisplay", "",

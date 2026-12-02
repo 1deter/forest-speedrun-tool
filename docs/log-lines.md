@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-258 prefixes from 932 log calls.
+258 prefixes from 934 log calls.
 
 ## `ActionReaders`
 
@@ -258,16 +258,20 @@ Written by ClipWatch.cs; info / warning.
 ## `Collection list`
 
 Meaning: The 100% collection checklist: loaded, and names that matched no item.
-Written by CollectionList.cs; info.
+Written by BepLog.cs, CollectionList.cs; info / warning.
 
+- info `<message>` *(declared)*
+- warning `<message>` *(declared)*
 - info `Collection list: <Status>`
 - info `Collection list: <Unresolved> name(s) did not match an item.`
 
 ## `Collection list failed`
 
 Meaning: Reading the 100% collection checklist failed.
-Written by CollectionList.cs; warning.
+Written by BepLog.cs, CollectionList.cs; info / warning.
 
+- info `<message>` *(declared)*
+- warning `<message>` *(declared)*
 - warning `Collection list failed: <ex.Message>`
 
 ## `Community`
@@ -296,22 +300,28 @@ Written by GameBridge.cs; warning.
 ## `Could not append location`
 
 Meaning: Saving a new location to the locations file failed.
-Written by LocationLibrary.cs; warning.
+Written by BepLog.cs, LocationLibrary.cs; info / warning.
 
+- info `<message>` *(declared)*
+- warning `<message>` *(declared)*
 - warning `Could not append location: <ex.Message>`
 
 ## `Could not count attempts`
 
 Meaning: Counting a spot's stored attempts failed.
-Written by AttemptStore.cs; warning.
+Written by BepLog.cs, AttemptStore.cs; info / warning.
 
+- info `<message>` *(declared)*
+- warning `<message>` *(declared)*
 - warning `Could not count attempts: <ex.Message>`
 
 ## `Could not count the attempt`
 
 Meaning: Adding the current attempt to the spot's count failed.
-Written by AttemptStore.cs; warning.
+Written by BepLog.cs, AttemptStore.cs; info / warning.
 
+- info `<message>` *(declared)*
+- warning `<message>` *(declared)*
 - warning `Could not count the attempt: <ex.Message>`
 
 ## `Could not delete`
@@ -331,22 +341,28 @@ Written by AttemptStore.cs; warning.
 ## `Could not keep the checkpoint practice segment`
 
 Meaning: Saving a checkpoint practice segment's attempt failed.
-Written by AttemptStore.cs; warning.
+Written by BepLog.cs, AttemptStore.cs; info / warning.
 
+- info `<message>` *(declared)*
+- warning `<message>` *(declared)*
 - warning `Could not keep the checkpoint practice segment: <ex.Message>`
 
 ## `Could not keep the unfinished attempt`
 
 Meaning: Saving an unfinished run attempt (kept for PB chance and playtime) failed.
-Written by AttemptStore.cs; warning.
+Written by BepLog.cs, AttemptStore.cs; info / warning.
 
+- info `<message>` *(declared)*
+- warning `<message>` *(declared)*
 - warning `Could not keep the unfinished attempt: <ex.Message>`
 
 ## `Could not list attempts`
 
 Meaning: Listing a spot's stored attempts failed.
-Written by AttemptStore.cs; warning.
+Written by BepLog.cs, AttemptStore.cs; info / warning.
 
+- info `<message>` *(declared)*
+- warning `<message>` *(declared)*
 - warning `Could not list attempts: <ex.Message>` (x2)
 
 ## `Could not read`
@@ -361,15 +377,19 @@ Written by AttemptStore.cs, LocationLibrary.cs, SegmentLibrary.cs; warning.
 ## `Could not read attempts for export`
 
 Meaning: Reading attempts to export them failed.
-Written by AttemptStore.cs; warning.
+Written by BepLog.cs, AttemptStore.cs; info / warning.
 
+- info `<message>` *(declared)*
+- warning `<message>` *(declared)*
 - warning `Could not read attempts for export: <ex.Message>`
 
 ## `Could not read checkpoint practice segments`
 
 Meaning: Reading stored checkpoint practice segments failed.
-Written by AttemptStore.cs; warning.
+Written by BepLog.cs, AttemptStore.cs; info / warning.
 
+- info `<message>` *(declared)*
+- warning `<message>` *(declared)*
 - warning `Could not read checkpoint practice segments: <ex.Message>`
 
 ## `Could not read types from`
@@ -382,22 +402,28 @@ Written by TypeExplorer.cs; warning.
 ## `Could not read unfinished attempts`
 
 Meaning: Reading stored unfinished attempts failed.
-Written by AttemptStore.cs; warning.
+Written by BepLog.cs, AttemptStore.cs; info / warning.
 
+- info `<message>` *(declared)*
+- warning `<message>` *(declared)*
 - warning `Could not read unfinished attempts: <ex.Message>`
 
 ## `Could not save attempt`
 
 Meaning: Writing a finished attempt to disk failed.
-Written by AttemptStore.cs; warning.
+Written by BepLog.cs, AttemptStore.cs; info / warning.
 
+- info `<message>` *(declared)*
+- warning `<message>` *(declared)*
 - warning `Could not save attempt: <ex.Message>`
 
 ## `Could not save segments`
 
 Meaning: Writing the segments file failed.
-Written by SegmentLibrary.cs; warning.
+Written by BepLog.cs, SegmentLibrary.cs; info / warning.
 
+- info `<message>` *(declared)*
+- warning `<message>` *(declared)*
 - warning `Could not save segments: <ex.Message>`
 
 ## `Could not set camera pitch`
@@ -1033,15 +1059,19 @@ Written by RunTimerModule.cs; info.
 ## `Location load failed`
 
 Meaning: Loading the locations file failed.
-Written by LocationLibrary.cs; warning.
+Written by BepLog.cs, LocationLibrary.cs; info / warning.
 
+- info `<message>` *(declared)*
+- warning `<message>` *(declared)*
 - warning `Location load failed: <ex.Message>`
 
 ## `Locations`
 
 Meaning: The locations file: how many loaded from where, or a malformed line skipped.
-Written by LocationLibrary.cs; info / warning.
+Written by BepLog.cs, LocationLibrary.cs; info / warning.
 
+- info `<message>` *(declared)*
+- warning `<message>` *(declared)*
 - info `Locations: <Status> from <_folder>`
 - warning `Locations: <fileName>:<..> skipped (malformed): <line>`
 
@@ -1951,15 +1981,19 @@ Written by MemoryCensus.cs; info.
 ## `Segment load failed`
 
 Meaning: Loading the segments file failed.
-Written by SegmentLibrary.cs; warning.
+Written by BepLog.cs, SegmentLibrary.cs; info / warning.
 
+- info `<message>` *(declared)*
+- warning `<message>` *(declared)*
 - warning `Segment load failed: <ex.Message>`
 
 ## `Segments`
 
 Meaning: The segments file: how many loaded from where, a bad / duplicate segment skipped, or a write a crash interrupted put right at load (Data/SafeFile).
-Written by SegmentLibrary.cs; info / warning.
+Written by BepLog.cs, SegmentLibrary.cs; info / warning.
 
+- info `<message>` *(declared)*
+- warning `<message>` *(declared)*
 - warning `Segments: <..>: <done>.`
 - info `Segments: <Status> from <_folder>`
 - warning `Segments: <file>:<line> <message>`
@@ -1992,8 +2026,10 @@ Written by SetupHold.cs; info / warning.
 ## `Shipped data`
 
 Meaning: The data shipped in the DLL written out at startup: files written or already current.
-Written by ShippedData.cs; info / warning.
+Written by BepLog.cs, ShippedData.cs; info / warning.
 
+- info `<message>` *(declared)*
+- warning `<message>` *(declared)*
 - info `Shipped data: <written> file(s) written, <current> already current.`
 - warning `Shipped data: could not write <relative>: <ex.Message>`
 

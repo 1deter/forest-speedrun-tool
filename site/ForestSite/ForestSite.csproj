@@ -19,28 +19,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.12" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Compile Include="../../tests/ForestOverlay.Tests/UnityShim.cs" Link="Linked/UnityShim.cs" />
-    <Compile Include="../../src/Data/RunRecorder.cs" Link="Linked/RunRecorder.cs" />
-    <Compile Include="../../src/Data/AnimTrack.cs" Link="Linked/AnimTrack.cs" />
-    <Compile Include="../../src/Data/InputTracks.cs" Link="Linked/InputTracks.cs" />
-    <Compile Include="../../src/Data/LoadTimes.cs" Link="Linked/LoadTimes.cs" />
-    <Compile Include="../../src/Data/AttemptFormat.cs" Link="Linked/AttemptFormat.cs" />
-    <Compile Include="../../src/Data/SplitTable.cs" Link="Linked/SplitTable.cs" />
-    <Compile Include="../../src/Data/Segments.cs" Link="Linked/Segments.cs" />
-    <Compile Include="../../src/Data/SegmentFormat.cs" Link="Linked/SegmentFormat.cs" />
-    <Compile Include="../../src/Data/SegmentBundle.cs" Link="Linked/SegmentBundle.cs" />
-    <Compile Include="../../src/Data/SavestateFile.cs" Link="Linked/SavestateFile.cs" />
-    <Compile Include="../../src/Data/ChoppedTree.cs" Link="Linked/ChoppedTree.cs" />
-    <Compile Include="../../src/Data/SiteProtocol.cs" Link="Linked/SiteProtocol.cs" />
-    <Compile Include="../../src/Data/SiteBoard.cs" Link="Linked/SiteBoard.cs" />
-    <Compile Include="../../src/Data/SiteSpots.cs" Link="Linked/SiteSpots.cs" />
-    <Compile Include="../../src/Data/AttemptChain.cs" Link="Linked/AttemptChain.cs" />
-    <Compile Include="../../src/Data/RunAudit.cs" Link="Linked/RunAudit.cs" />
-    <Compile Include="../../src/Data/RunReport.cs" Link="Linked/RunReport.cs" />
-    <Compile Include="../../src/Data/RunCategory.cs" Link="Linked/RunCategory.cs" />
+    <ProjectReference Include="../../src/Data/ForestOverlay.Data.csproj" />
   </ItemGroup>
 
   <!-- The community packs ship with the site, as they do in the repo. -->

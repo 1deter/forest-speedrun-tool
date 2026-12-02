@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
-using BepInEx.Logging;
 using UnityEngine;
 
 namespace ForestOverlay.Data
@@ -46,7 +45,7 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public sealed class LocationLibrary
     {
-        private readonly ManualLogSource _log;
+        private readonly IDataLog _log;
         private readonly string _folder;
 
         private readonly List<Location> _all = new List<Location>();
@@ -59,7 +58,7 @@ namespace ForestOverlay.Data
         public string Folder { get { return _folder; } }
         public string Status { get; private set; }
 
-        public LocationLibrary(ManualLogSource log, string configDirectory)
+        public LocationLibrary(IDataLog log, string configDirectory)
         {
             _log = log;
             _folder = Path.Combine(configDirectory, "locations");

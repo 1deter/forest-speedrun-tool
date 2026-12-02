@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
-using BepInEx.Logging;
 using UnityEngine;
 
 namespace ForestOverlay.Data
@@ -22,12 +21,12 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public sealed class AttemptStore
     {
-        private readonly ManualLogSource _log;
+        private readonly IDataLog _log;
         private readonly string _root;
 
         public string Root { get { return _root; } }
 
-        public AttemptStore(ManualLogSource log, string configDirectory)
+        public AttemptStore(IDataLog log, string configDirectory)
         {
             _log = log;
             _root = Path.Combine(configDirectory, "runs");
