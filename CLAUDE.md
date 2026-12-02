@@ -160,25 +160,17 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-01 (site, main):** **T-0476** merged and deployed (checker
-  accept, page viewed at desktop / 375 px): the site checks an attempt log
-  against itself - splits out of route order, a final timer longer than
-  the log's real time - amber, *Needs a look*. The author dropped the
-  position speed check (ziplines, OOB falls, bomb boosts; the real risk is
-  a game a few % fast). Still **built**: confirm once an uploaded attempt
-  is seen still green live (no admin token here). Server-side game-speed
-  check filed as **T-0530** (P3; author left it to us).
-
-- **2026-12-02 (v0.24.428, loop R-0039, author asleep):** confirmed
-  T-0464 (in-game death reload = menu reload but the console rain bonus),
-  T-0468 (preset saves load exactly through the game's own load),
-  T-0477 (v0.24.427: `src/Data` is a project; site deploys on its files
-  only), T-0487 (v0.24.428: axe raised after a book / blueprint restore).
-  **Parked for the author:** T-0531 (run mode back on the in-game reload?),
-  T-0469 (run starts: families re-roll per reset OK? preset storage),
-  T-0489 (L1 start not reproduced: close or ask the runner). Filed T-0532
-  (Full load removed an untaken rock). Harness review still due (author:
-  impactful work first).
+- **2026-12-02 (v0.24.429, loop R-0040, stopped early: context):**
+  T-0531 released - run mode's death reload follows Skip the title
+  screen again, rain bonus reset first (45 reloads: no enemy bias);
+  smoke PASS; forest-tester's in-game check was running at the end -
+  confirm or redo it. Author answered T-0469 (re-roll OK; storage: the
+  optimal form if identical, else the vanilla-exact one) - buildable.
+  T-0489 still parked. New from the author (decisions.md *Answers
+  2026-12-02*): run mode 1:1 with vanilla; **T-0533** vanilla-parity gate
+  before run approval (read-only sampler); **T-0534** state-neutral
+  performance (a patch that changes play is never added); **T-0535** the
+  run-mode HUD line wraps (one line). Next run: with the game up.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the
