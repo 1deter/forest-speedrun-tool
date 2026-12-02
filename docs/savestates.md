@@ -382,7 +382,7 @@ component's DelayedAwake / OnDeserialized as well (gotcha 79).
 | A passenger found, `GameStats._passengersFound` | as captured |
 | A nature guide entry ticked | **was kept ticked** - fixed v0.24.187 |
 | The book's to-do list | **stopped updating** (tasks never set up again) - fixed v0.24.188 |
-| A capture with the book open | **restored empty-handed** - fixed v0.24.188-189 (the game hides the hands 1.5 s after the load: the restored slots get the items back) |
+| A capture with the book open | **restored empty-handed** - fixed v0.24.188-189 (the game hides the hands 1.5 s after the load: the restored slots get the items back). Still empty-handed for the axe and the lighter (cap 1, already in the bag), and clothes worn hide the hand items from the capture - T-0487 |
 | The current cave (`ActiveAreaInfo._currentCave`) | as captured |
 | The held items, the book open at restore | as captured |
 | A long teleport, cave visit, a different item equipped | as captured |
