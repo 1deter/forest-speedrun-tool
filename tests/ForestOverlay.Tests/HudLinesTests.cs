@@ -11,16 +11,30 @@ namespace ForestOverlay.Tests
         {
             string M = AttemptFormat.ModApiFlag;
             Assert.Equal("H", HudLines.RunLine("H", new List<string>(), 0));
-            string one = HudLines.RunLine("RUN MODE #1 (Any%)", new List<string> { "the test bridge is on" }, 0);
+            int max = GameLinesState.MaxLineChars;
+            var worst = new List<string> { M, "Mods", "the test bridge is on", "practice action during the run: teleport" };
+            string w = HudLines.RunLineFit(12, "a very long category label here", "1.2", worst, 2, max);
+            Assert.True(w.Length <= max);
+            Assert.Contains("NOT VALID: ", w);
+            Assert.Contains("NOT VALID: practice action", w);
+            string combo = HudLines.RunLineFit(3, "Any%", "1.0", new List<string> { M, "Mods", "the test bridge is on" }, 2, max);
+            Assert.Equal("RUN #3 - NOT VALID: test bridge, ModAPI +1", combo);
+            Assert.Contains("+", w);
+            string lab = HudLines.RunLineFit(1, "a very long category label here", "1.2", new List<string> { "the test bridge is on" }, 0, max);
+            Assert.True(lab.Length <= max);
+            Assert.EndsWith("NOT VALID: test bridge", lab);
+            Assert.Equal("RUN MODE #1 (Any%) v1.0 - NOT VALID: test bridge",
+                HudLines.RunLineFit(1, "Any%", "1.0", new List<string> { "the test bridge is on" }, 0, 60));
+            string one =HudLines.RunLine("RUN MODE #1 (Any%)", new List<string> { "the test bridge is on" }, 0);
             Assert.Equal("RUN MODE #1 (Any%) - NOT VALID: test bridge", one);
             Assert.True(one.Length <= GameLinesState.MaxLineChars);
             Assert.Equal("H - NOT VALID: ModAPI Detected", HudLines.RunLine("H", new List<string> { M }, 1));
             Assert.Equal("H - NOT VALID: tp, ModAPI", HudLines.RunLine("H", new List<string> { M, "tp" }, 1));
-            Assert.Equal("H - NOT VALID: b, ModAPI (+1 more, Runs tab)", HudLines.RunLine("H", new List<string> { M, "a", "b" }, 1));
-            Assert.Equal("H - NOT VALID: b (+1 more, Runs tab)", HudLines.RunLine("H", new List<string> { "a", "b" }, 0));
+            Assert.Equal("H - NOT VALID: b, ModAPI +1", HudLines.RunLine("H", new List<string> { M, "a", "b" }, 1));
+            Assert.Equal("H - NOT VALID: b +1", HudLines.RunLine("H", new List<string> { "a", "b" }, 0));
             Assert.Equal("H - NOT VALID: Mods, ModAPI", HudLines.RunLine("H", new List<string> { "Mods", M }, 2));
-            Assert.Equal("H - NOT VALID: tp, ModAPI (+1 more, Runs tab)", HudLines.RunLine("H", new List<string> { M, "Mods", "tp" }, 2));
-            Assert.Equal("H - NOT VALID: tp (+1 more, Runs tab)", HudLines.RunLine("H", new List<string> { "Mods", "tp" }, 1));
+            Assert.Equal("H - NOT VALID: tp, ModAPI +1", HudLines.RunLine("H", new List<string> { M, "Mods", "tp" }, 2));
+            Assert.Equal("H - NOT VALID: tp +1", HudLines.RunLine("H", new List<string> { "Mods", "tp" }, 1));
         }
 
         [Fact]
