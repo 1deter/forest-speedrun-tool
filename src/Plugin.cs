@@ -56,6 +56,7 @@ namespace ForestOverlay
         private GUIStyle _noticeStyle;
         private GameEvents _events;
         private WorldEvents _worldEvents;
+        private RunStartLoad _runStart;   // a run spot's start through the game's own load (T-0469)
         private LogKeeper _logs;
 
         private GUIStyle _hudLabelStyle;
@@ -139,6 +140,7 @@ namespace ForestOverlay
                 _events = new GameEvents(Logger);
                 _events.Install(PluginGuid);
                 _worldEvents = new WorldEvents(Logger);
+                _runStart = new RunStartLoad(Logger, PluginGuid);
 
                 ModuleContext ctx = new ModuleContext();
                 ctx.Log = Logger;
@@ -152,6 +154,7 @@ namespace ForestOverlay
                 ctx.Notice = _notice;
                 ctx.Events = _events;
                 ctx.WorldEvents = _worldEvents;
+                ctx.RunStart = _runStart;
                 ctx.Network = new NetworkSwitches(Config, Logger);
                 ctx.ConfigDirectory = configDir;
                 ctx.Logs = _logs;
@@ -241,6 +244,7 @@ namespace ForestOverlay
                 // Before modules, so a split fires in the frame its
                 // cutscene flag rose.
                 if (_events != null) _events.Tick();
+                if (_runStart != null) _runStart.Tick();
                 if (_worldEvents != null) _worldEvents.Tick(_player);
                 if (_player.Found)
                 {

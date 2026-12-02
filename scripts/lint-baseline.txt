@@ -30,7 +30,6 @@ findall	src/Game/WorldDump.cs	UnityEngine.Object[] lods = high != null ? Resourc
 findall	src/Game/WorldDump.cs	foreach (UnityEngine.Object o in Resources.FindObjectsOfTypeAll(type))
 kind	src/Modules/RunModeModule.cs	_bridge = Host.Find<BridgeModule>();
 kind	src/Modules/RunModeModule.cs	_death = Host.Find<DeathModule>();
-kind	src/Modules/RunModeModule.cs	_savestates = Host.Find<SavestateModule>();
 kind	src/Modules/RunUploadModule.cs	SavestateModule savestates = Host.Find<SavestateModule>();
 kind	src/Modules/SettingsModule.cs	PaintModule paint = Host.Find<PaintModule>();
 kind	src/Modules/SettingsModule.cs	if (_savestates == null) _savestates = Host.Find<SavestateModule>();

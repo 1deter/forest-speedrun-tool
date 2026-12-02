@@ -41,6 +41,7 @@ namespace ForestOverlay.Data
     //   broken = 1230.8,-33.9,525.2;...
     //   weather = state=Raining type=Heavy dice=4,1,0 overcast=1,1 ... fog=300,300
     //   areas = caves no, endgame yes, overlook no | scenes: ... | streamed: ...
+    //   resume = <base64>   (a run preset only: the game's own save, T-0469)
     //   data = <base64>
     //
     // `streaming` says whether streamed content was force-unloaded around
@@ -94,7 +95,15 @@ namespace ForestOverlay.Data
     // clouds and fog distance (Data/WeatherState, Game/WeatherKeeper); absent
     // before it was added, and then the weather is left as it is. None of these is
     // in the start-state hash (only
-    // `data` is).
+    // `data` is - or `resume`, for a preset).
+    //
+    // `resume` (T-0469) is a run preset: the game's own save as shipped -
+    // a slot's `__RESUME__` file text verbatim (a base64 SaveEntry) - which
+    // a run spot loads through the game's own Resume (Data/RunPreset,
+    // Game/RunStartLoad). Its hash is the start-state hash then. `data`
+    // still holds the save's level data (SaveEntry.Data), so older
+    // versions and the practice restore read the file as before; they
+    // ignore the unknown line.
     //
     // Pure so the round trip is tested: a savestate is meant to be shared
     // beside a segment, and a writer/parser disagreement would corrupt
@@ -241,6 +250,24 @@ namespace ForestOverlay.Data
 
         public string Data = "";
 
+        /// A run preset's own save (`resume`): a slot's `__RESUME__` text as
+        /// shipped; "" for a capture.
+        public string Resume = "";
+
+        /// A run preset (it holds the game's own save).
+        public bool IsPreset { get { return Resume.Length > 0; } }
+
+        /// What the start-state hash covers: the preset's save as shipped,
+        /// else the data (T-0469).
+        public string HashedText { get { return IsPreset ? Resume : Data; } }
+
+        /// SHA-256 of HashedText - how a spot names this state.
+        public string StateHash() { return Segment.StateHash(HashedText); }
+
+        /// True when a spot's `startstate` names this state (SHA-256, or
+        /// the old FNV-1a of a capture's data named before T-0414).
+        public bool StateMatches(string named) { return Segment.StateMatches(HashedText, named); }
+
         /// Captured in a Creative game.
         public bool IsCreative { get { return Difficulty == "Creative"; } }
 
@@ -306,7 +333,7 @@ namespace ForestOverlay.Data
 
         public string Write()
         {
-            StringBuilder sb = new StringBuilder(Data.Length + 256);
+            StringBuilder sb = new StringBuilder(Data.Length + Resume.Length + 256);
             sb.Append(Magic).Append('\n');
             Line(sb, "name", Name);
             Line(sb, "level", Level);
@@ -356,6 +383,7 @@ namespace ForestOverlay.Data
             if (Chopped != null && Chopped.Count > 0) Line(sb, "chopped", string.Join(";", Chopped.ToArray()));
             if (Greebles != null) Line(sb, "greebles", string.Join(";", Greebles.ToArray()));
             if (Broken != null && Broken.Count > 0) Line(sb, "broken", string.Join(";", Broken.ToArray()));
+            if (Resume.Length > 0) Line(sb, "resume", Resume);
             Line(sb, "data", Data);
             return sb.ToString();
         }
@@ -513,6 +541,7 @@ namespace ForestOverlay.Data
                             break;
                         }
                     case "data": s.Data = value; break;
+                    case "resume": s.Resume = value; break;
                     case "position":
                         {
                             string[] p = value.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);

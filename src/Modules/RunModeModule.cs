@@ -14,7 +14,8 @@ namespace ForestOverlay.Modules
     //
     // A run starts on a run spot (author, 2026-10-02: runs start from
     // preset category saves, not new games): Restart on a spot with a run
-    // category restores its start state with a Full load (Modules/Practice
+    // category loads its start state through the game's own load
+    // (Core/IRunStart, T-0469 - not the savestate restore; Modules/Practice
     // calls SpotRunStarting / SpotRunReady), and the attempt starts there.
     // Run mode then locks every practice feature (they ask
     // Ctx.Run.Refuse). A reset is the next attempt: Restart on the run's
@@ -43,7 +44,6 @@ namespace ForestOverlay.Modules
 
         private BridgeModule _bridge;
         private DeathModule _death;
-        private SavestateModule _savestates;
         private bool _runSpeedFlagged, _runSpeedWarned;   // the run / swim speed flag is once per attempt; the missing-field warning once
         private float _gameBase;           // Time.time when the attempt began (the step's game clock)
         private readonly GameExcuse _gameExcuse = new GameExcuse();     // game time the plugin sped up itself, taken off that clock
@@ -53,7 +53,7 @@ namespace ForestOverlay.Modules
         private FieldInfo _finishLoad;      // Scene.FinishGameLoad (static)
         private bool _loaded;               // last frame: in a loaded game
         private bool _attemptOpen;          // an attempt is running (not reset yet)
-        private bool _spotStarting;         // a run spot's Full load is under way
+        private bool _spotStarting;         // a run spot's load is under way
         private bool _byHand;               // run mode started with Start run mode
         private bool _byHandClick;          // the attempt being started is the Start run mode click's (T-0414 D3)
         private string _startHash = "";     // the start state the run spot really loaded (T-0414 F4)
@@ -79,7 +79,6 @@ namespace ForestOverlay.Modules
             base.Initialise(ctx);
             _bridge = Host.Find<BridgeModule>();
             _death = Host.Find<DeathModule>();
-            _savestates = Host.Find<SavestateModule>();
             _upload = Host.Find<RunUploadModule>();
             InitCodes(ctx);
             InitCategories(ctx);
@@ -122,11 +121,10 @@ namespace ForestOverlay.Modules
             }
             // Every frame, not in Watch(): a menu close sets 1 again, so a
             // short cheat would slip between the once-a-second checks. Not
-            // while the plugin drives timeScale itself (savestate action,
-            // cutscene fast-forward).
+            // while a run start's load runs (savestates are locked in a run).
             if (Ctx.Run.Active && _attemptOpen)
             {
-                bool excused = !loaded || (_savestates != null && (_savestates.Busy || _savestates.FastForwarding));
+                bool excused = !loaded || (Ctx.RunStart != null && Ctx.RunStart.Busy);
                 _gameExcuse.Frame(Time.deltaTime, Time.unscaledDeltaTime, excused);   // the plugin's own speed-up (T-0530)
                 string speedEnd;
                 float scale = Time.timeScale;
@@ -227,9 +225,11 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Run mode: '" + s.Name + "' (" + s.RunCategory + ") - starting a run.");
         }
 
-        /// Practice: the run spot's restore has finished (error null) and the
-        /// player stands at the spot - the attempt starts now.
-        public void SpotRunReady(Segment s, string error)
+        /// Practice: the run spot's load has finished (error null) and the
+        /// player stands where its save puts them - the attempt starts now.
+        /// `loaded` is what loaded (its hash goes into the report and the
+        /// chain header).
+        public void SpotRunReady(Segment s, RunPreset loaded, string error)
         {
             _spotStarting = false;
             if (error != null)
@@ -241,15 +241,16 @@ namespace ForestOverlay.Modules
             _byHand = false;
             _runSpot = s;
             // The state the spot really loaded, not the one it names (T-0414 F4).
-            _startHash = _savestates != null ? _savestates.LastStartStateHash : "";
+            _startHash = loaded != null ? loaded.Hash : "";
             string from = s.RunCategory + " from '" + s.Name + "' (" +
                           (SegmentLibrary.IsCommunity(s) ? "community" : "own") + " spot " + s.Id +
-                          ", start state " + (_startHash.Length > 0 ? _startHash : "not hashed") + ")";
+                          ", start state " + (_startHash.Length > 0 ? _startHash : "not hashed") +
+                          (loaded != null ? (loaded.IsPreset ? ", a preset save" : ", a capture") : "") + ")";
             RunCategory cat = CategoryFor(s);
             if (cat == null) Ctx.Log.LogWarning("Run mode: the run spot's category '" + s.RunCategory + "' is not one of the site's " +
                                                 _categories.Count + " - the defaults apply (everything locked).");
             StartAttempt(from + ", " + RunIntegrity.Describe(), cat != null ? cat.Name : s.RunCategory);
-            string mismatch = RunStartCheck.StartStateFlag(_startHash, _savestates != null ? _savestates.LastStartStateLegacy : "", s.StartState);
+            string mismatch = RunStartCheck.StartStateFlag(_startHash, loaded != null ? loaded.Legacy : "", s.StartState);
             if (mismatch != null) Ctx.Run.Flag(mismatch);
         }
 

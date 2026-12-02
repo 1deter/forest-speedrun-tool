@@ -350,9 +350,9 @@ namespace ForestOverlay.Modules
                     if (text == null) continue;
                     string perr;
                     SavestateFile f = SavestateFile.Parse(text, out perr);
-                    if (f == null || Segment.HashText(f.Data) != s.StartState) continue;   // not the state it names: the restore says so
+                    if (f == null || Segment.HashText(f.HashedText) != s.StartState) continue;   // not the state it names: the restore says so
                     string oldRoute = s.RouteFingerprint();
-                    s.StartState = Segment.StateHash(f.Data);
+                    s.StartState = f.StateHash();
                     Ctx.Log.LogInfo("Practice: start state of '" + s.Id + "' named by SHA-256 now (" + s.StartState.Substring(0, 12) +
                                     "...) - route " + oldRoute + " -> " + s.RouteFingerprint() + ".");
                     string file = string.IsNullOrEmpty(s.SourceFile) ? SegmentLibrary.UserFileName : s.SourceFile;
@@ -612,22 +612,22 @@ namespace ForestOverlay.Modules
             string menu = MenuClose.IfOpen();
             if (menu.Length > 0) Ctx.Log.LogInfo("Restart '" + s.Id + "': " + menu + ".");
 
+            if (runStart) { StartRun(s, cause, from); return; }
+
             if (_savestates != null && _savestates.HasStartState(s))
             {
                 if (_savestates.Busy) { _status = "A savestate action is still running."; return; }
-                if (s.KeepLoaded && RestartKept(s, runStart, cause)) return;
+                if (s.KeepLoaded && RestartKept(s, false, cause)) return;
 
-                string turnedOn = TurnPracticeOnFor(s, runStart, from);
+                string turnedOn = TurnPracticeOnFor(s, false, from);
                 _current = s;
                 PlaceCause.Set(cause ?? "start-state restore");
                 if (OnRestartStarting != null) OnRestartStarting();
-                if (runStart) _runMode.SpotRunStarting(s);
-                RestartStatus(s, from, turnedOn + (runStart ? "Starting a run (Full load)..." : s.StartRestoreWithLoad ? "Full load..." : "Quick load..."));
-                Ctx.Log.LogInfo("Restart '" + s.Id + "': restoring its start state " +
-                                (runStart ? "for a " + s.RunCategory + " run, with a load." : s.StartRestoreWithLoad ? "with a load." : "in place."));
+                RestartStatus(s, from, turnedOn + (s.StartRestoreWithLoad ? "Full load..." : "Quick load..."));
+                Ctx.Log.LogInfo("Restart '" + s.Id + "': restoring its start state " + (s.StartRestoreWithLoad ? "with a load." : "in place."));
                 if (s.KeepLoaded) _keep.Restoring(s.Id);
                 else _keep.Drop("another spot was restored");
-                _savestates.RestoreStartState(s, runStart, delegate(string error)
+                _savestates.RestoreStartState(s, delegate(string error)
                 {
                     // Keep loaded: the player as the restore left it, before
                     // the teleport (T-0212).
@@ -639,10 +639,7 @@ namespace ForestOverlay.Modules
                     else if (error != null) _keep.Drop("the last restore failed");
                     // A restored state has set the cave state from its file;
                     // the terrain guess below can be wrong at a cave mouth.
-                    PlacingRunStart = runStart && error == null;
-                    try { PlaceAt(s, error != null); }
-                    finally { PlacingRunStart = false; }
-                    if (runStart) _runMode.SpotRunReady(s, error);
+                    PlaceAt(s, error != null);
                     if (error == null) return;
 
                     // After the teleport, which writes its own status. Shown
@@ -662,6 +659,66 @@ namespace ForestOverlay.Modules
             PlaceCause.Set(cause ?? "F7 restart");
             PlaceAt(s, true);
             if (on.Length > 0) RestartStatus(s, from, on.TrimEnd());
+        }
+
+        /// A run spot's Restart (T-0469): its start state through the game's
+        /// own load (Core/IRunStart), not the savestate restore - no
+        /// fix-ups, no teleport after: the save puts the player where it
+        /// has them, as vanilla does. Run mode starts the attempt once in game.
+        private void StartRun(Segment s, string cause, RestartFrom from)
+        {
+            if (Ctx.RunStart == null) { _status = "Run starts are not available (see the log)."; return; }
+            if (Ctx.RunStart.Busy || _savestates.Busy) { _status = "A load is still running."; return; }
+            string text = null, perr = null;
+            try { text = _savestates.ReadStartStateText(s); }
+            catch (Exception ex) { perr = ex.Message; }
+            SavestateFile f = text != null ? SavestateFile.Parse(text, out perr) : null;
+            if (f == null)
+            {
+                string msg = "Start state unreadable - " + (perr ?? "no file") + ". No run started.";
+                Ctx.Log.LogWarning("Restart '" + s.Id + "': " + msg);
+                RestartStatus(s, from, msg);
+                if (!Host.AnyPanelOpen()) Ctx.Notice.Show(msg, 7f);
+                return;
+            }
+            RunPreset preset = RunPreset.From(f, s.StartState);
+            text = null;
+
+            string turnedOn = TurnPracticeOnFor(s, true, from);
+            _current = s;
+            PlaceCause.Set(cause ?? "run start");
+            if (OnRestartStarting != null) OnRestartStarting();
+            _runMode.SpotRunStarting(s);
+            _keep.Drop("a run started");
+            RestartStatus(s, from, turnedOn + "Starting a run...");
+            Ctx.Log.LogInfo("Restart '" + s.Id + "': a " + s.RunCategory + " run - its start state (" +
+                            (preset.IsPreset ? "a preset save" : "a capture") + ") through the game's own load.");
+            Ctx.RunStart.Start(preset, delegate(string error)
+            {
+                PlacingRunStart = error == null;
+                try
+                {
+                    if (error == null) PlacedByLoad(s);
+                    else PlaceAt(s, true);
+                }
+                finally { PlacingRunStart = false; }
+                _runMode.SpotRunReady(s, preset, error);
+                if (error == null) return;
+                string msg = "Run not started - " + error + ".";
+                _status = "";
+                RestartStatus(s, from, msg);
+                if (!Host.AnyPanelOpen()) Ctx.Notice.Show(msg, 7f);
+            });
+        }
+
+        /// A run start's load placed the player (its save's own place and
+        /// facing): the spot is current and the run arms, with no move.
+        private void PlacedByLoad(Segment s)
+        {
+            _current = s;
+            _selectedIdAtPlace = _selected != null ? _selected.Id : null;
+            _status = "-> " + s.Name + " (where its save puts you)";
+            if (OnPlacedAtSpot != null) OnPlacedAtSpot();
         }
 
         /// A runner's Restart on a timed segment with practice mode off turns
@@ -869,6 +926,25 @@ namespace ForestOverlay.Modules
             _refusedByRun = null;
             Restart(s, null, RestartFrom.Key);
             return _refusedByRun;   // run mode's refusal, not ok
+        }
+
+        /// The spot's start state from the current slot's own save - a run
+        /// preset (T-0469; bridge `call`, no button yet). Its spawn moves to
+        /// where the player stands. Null, or why not.
+        public string BridgePresetFromSlot(string id)
+        {
+            Segment s = _library.ById(id);
+            if (s == null) return "no practice entry '" + id + "' (spots lists them)";
+            if (_savestates == null) return "no savestates module";
+            if (!_library.IsIdAvailable(s.Id, s)) FreshId(s);
+            string error = _savestates.StartStateFromSlot(s);
+            if (error != null) return error;
+            SetSpawnHere(s);
+            _keep.Drop("a new start state was taken");
+            RefreshStartStateLabel(s);
+            Touch(s);
+            StartStatus("Start state is the slot's own save - " + SaveStartStateChange(s));
+            return null;
         }
 
         /// Bridge `select <id>`: a click on the entry's row (Select), so the

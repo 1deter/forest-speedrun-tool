@@ -60,7 +60,7 @@ namespace ForestOverlay.Data
             if (stateText == null) return false;
             string error;
             SavestateFile f = SavestateFile.Parse(stateText, out error);
-            return f != null && Segment.StateMatches(f.Data, s.StartState);
+            return f != null && f.StateMatches(s.StartState);
         }
 
         public string Write()
