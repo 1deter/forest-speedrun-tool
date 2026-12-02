@@ -200,7 +200,7 @@ namespace ForestOverlay.Modules
         // time in a normal game; the site flags a log where it is (T-0530).
         private long GameClockMs()
         {
-            double ms = (Time.time - _gameBase) * 1000.0 - _gameExcusedMs;
+            double ms = (Time.time - _gameBase) * 1000.0 - _gameExcuse.Ms;
             return ms < 0 ? 0 : (long)ms;
         }
 

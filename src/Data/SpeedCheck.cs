@@ -126,6 +126,25 @@ namespace ForestOverlay.Data
         private static string Num(float v) { return v.ToString("0.###", CultureInfo.InvariantCulture); }
     }
 
+    /// Game time the plugin sped up itself (a load, a savestate action, the
+    /// cutscene fast-forward), taken off the game clock the run log carries
+    /// (T-0530, T-0537): a frame at timeScale N over T s real adds (N-1)*T.
+    public sealed class GameExcuse
+    {
+        private double _ms;
+
+        /// Milliseconds of excused game time so far.
+        public double Ms { get { return _ms; } }
+
+        public void Reset() { _ms = 0; }
+
+        /// One frame; only an excused frame whose game time ran ahead adds.
+        public void Frame(float dt, float unscaledDt, bool excused)
+        {
+            if (excused && dt > unscaledDt) _ms += (dt - unscaledDt) * 1000.0;
+        }
+    }
+
     /// One flag and one end line per episode of the game clock running
     /// ahead of real time (SpeedCheck.ClockAhead), shaped like
     /// TimeScaleWatch: the first frame ahead raises the flag, the first
