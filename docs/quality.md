@@ -45,7 +45,7 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 | Site maps and 3D world | C | C | B | C | B | T-0061, T-0062, T-0191 | 2026-10-08 |
 | Bot | B | A | A | A | B | T-0207, T-0209 | 2026-11-30 |
 | Knowledge | C | B | A | B | C | T-0158, T-0163, T-0168 | 2026-11-30 |
-| Harness | B | A | B | A | B | T-0016, T-0311, T-0480 | 2026-11-30 |
+| Harness | B | A | B | A | B | T-0016, T-0311, T-0480, T-0538 | 2026-12-02 |
 
 Lowest first: Savestates, Timed runs, Practice, Site maps and 3D world, Knowledge (C).
 
@@ -392,6 +392,7 @@ The task file, the loop, lints, hooks, skills, agents, session start, cleanup.
   46% so far); the framework benchmark is held until 1-2 reviews after
   them (T-0334).
 - Re-graded 2026-11-30 (weekly cleanup): Since 2026-10-19: `scripts/tasks.py` 1,242, `lint.py` 1,065, `loop.py` 1,041 lines; loop chains run (C-0004); BridgeMcp's remote mode (T-0491) built; CI's build / release split planned (T-0480). Grades unchanged.
+- Re-graded 2026-12-02 (T-0533 handoff): since 2026-11-30 lint.py gained the ParitySampler guards (no Harmony / Assembly-CSharp under tools/ParitySampler, kept out of the release; test_lint Parity) and Kind baselines (T-0465), watch-deploy.py reads site.yml `paths:` (T-0477); `tasks.py` 1,552, `loop.py` 1,477, `lint.py` 1,192 lines; T-0538 (cap forest `log` lines) filed. Grades unchanged.
 
 ## Cleanup log
 
