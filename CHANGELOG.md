@@ -5,6 +5,11 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.429 - 2026-12-02
+
+- Run mode: Reload save on death follows Skip the title screen again, so a run reloads straight from in game (proved equal to the menu reload over 45 test reloads).
+- The Skip the title screen setting shows in run mode again.
+
 ## v0.24.428 - 2026-12-02
 
 - Restarting a spot right after closing the book or putting away a blueprint no longer leaves the axe lowered and unusable.
