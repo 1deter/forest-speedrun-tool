@@ -101,12 +101,38 @@ advantage.
 - **A run spot.** A spot with a run category (`run = Any%`, the editor's
   *Run* field; author: only *marked* spots, so packs can still hold
   practice segments) and a start state. Restart (F7, the Runs tab, the
-  editor) on it restores the start state with a **Full load, always**
-  (author: "i don't trust [Quick load] to fully replicate everything" -
-  Quick load gets a thorough test later to speed run starts up), and the
-  attempt starts once the player stands at the spot. The report's
-  `started` line names the category, the spot (community or own, its id)
-  and the start-state hash.
+  editor) on it loads the start state **through the game's own load**
+  (T-0469; decisions.md *Refactor and race build*) - not the savestate
+  restore: no fix-ups after the load (`SavestateModule` is not involved,
+  no `Savestate ...` line), and no teleport after: the save puts the
+  player where it has them, as vanilla does. The attempt starts once in
+  game. The report's `started` line and the chain header name the
+  category, the spot (community or own, its id) and the start-state hash
+  - SHA-256 of what loaded - and whether it was a preset save or a capture.
+- **How it loads** (`Core/IRunStart`, `Game/RunStartLoad`): the mode's
+  cheat statics off first (`GodMode`, `InfiniteEnergy`, `NoSurvival`,
+  `Creative`, `UnlimitedHairspray` - they survive the game's own load,
+  T-0468); game type Standard and InitType Continue (what the title
+  screen / the pause menu's exit leave); then from the title screen the
+  menu's own load (`Game/TitleLoad`), in game T-0531's in-game reload
+  (prefab list, the rain bonus reset, `LevelSerializer.Resume`). Once in
+  game the slot is set to none (no save slot is read or written; a later
+  in-game save asks for a slot).
+- **A run preset** is the game's own save held in the start state file:
+  the `.fosave`'s `resume` line is a slot's `__RESUME__` text verbatim
+  (author, 2026-12-02: the stable form that replicates vanilla exactly;
+  a capture of a preset is other bytes - T-0468). The game's own Resume
+  reads it in place of the slot's file and sets the difficulty from the
+  save's name; its hash is the run's start-state hash. The file still
+  carries the save's level data as `data` (older versions and the
+  practice restore read that; they ignore `resume`). Made from the save
+  the game has loaded: load the preset from the title screen, then
+  `call ..._modules[practice].BridgePresetFromSlot <spot id>` (no button
+  yet). A run spot whose start state is a capture (no `resume`) loads
+  its `data` through the same load with Resume's difficulty rule
+  (`Data/RunPreset.LoadDifficulty`) - still no fix-ups. Cannibal
+  families and greebles are rolled again on every start, as vanilla does
+  (author, 2026-12-02: fine for runs).
 - **Restart on the run spot during a run is a reset** - the attempt ends,
   the next starts after the load. Only a run spot's Restart is allowed in
   run mode; every other one stays locked. The title screen is a reset too
@@ -117,10 +143,11 @@ advantage.
   spot - the attempt starts in the game as it is; after a reset, the next
   game loaded (new or saved) is the next attempt.
 - **A new game no longer starts a run** (phase 1's trigger, removed).
-- **The game mode follows the start state** (v0.24.211): a Creative
-  capture in a Normal game switches the game to Creative with the load and
-  back. Saving in game afterwards writes that mode into the slot (author:
-  fine - "they could do the same in reverse"; never blocked).
+- **The game mode follows the start state** (v0.24.211; since T-0469
+  the save's own name decides, through Resume): a Creative preset in a
+  Normal game switches the game to Creative with the load and back.
+  Saving in game afterwards writes that mode into the slot picked
+  (author: fine - "they could do the same in reverse"; never blocked).
 
 ## Codes and receipts (phase 2, v0.24.216)
 
