@@ -222,8 +222,15 @@ namespace ParitySampler
         {
             try
             {
-                if (!_loaded && _loadStart < 0f && detail.IndexOf("Title", StringComparison.Ordinal) < 0)
-                    _loadStart = UnityEngine.Time.realtimeSinceStartup;
+                // A load starts at the first scene event after the title is up
+                // (the title's own unload included); the title loading resets it.
+                if (!_loaded)
+                {
+                    bool titleUp = (what == "active_scene" && detail.EndsWith("-> TitleScene", StringComparison.Ordinal)) ||
+                                   (what == "scene_loaded" && detail.StartsWith("TitleScene", StringComparison.Ordinal));
+                    if (titleUp) _loadStart = -1f;
+                    else if (_loadStart < 0f) _loadStart = UnityEngine.Time.realtimeSinceStartup;
+                }
                 Event(what, detail);
             }
             catch (Exception) { }

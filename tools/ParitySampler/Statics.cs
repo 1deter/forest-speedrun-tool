@@ -124,7 +124,7 @@ namespace ParitySampler
                         object v;
                         try { v = e.Fields[k].GetValue(null); }
                         catch (Exception ex) { j.Val("error:" + ex.GetType().Name); continue; }
-                        Values.Write(j, v, 0);
+                        Values.SafeWrite(j, v, 0);
                         read++;
                     }
                     j.EndObj();

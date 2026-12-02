@@ -429,6 +429,7 @@ python scripts/log-catalogue.py                 # after changing a log line: rew
 python scripts/symbolize-crash.py <crash.dmp>   # names the functions in a Unity crash dump (player PDB)
 python scripts/sample-stacks.py 60 --after "<log text>"   # where the live game's main thread is; --snapshot N walks every thread
 python scripts/agent-cost.py                    # what each subagent costs
+python scripts/parity-side.py status|vanilla|tool|sampler install|remove  # T-0533's parity sides, game closed: ForestOverlay* moved to BepInEx/parity-aside and back (hashes checked), the read-only sampler (tools/ParitySampler) in / out of plugins/
 python scripts/sendinput.py move|wheel|key|click|hover ...  # real OS mouse / key input into the game (brings it to the front; tests never ask the author to press keys) (reaches Unity GetKey / GetAxisRaw, the bridge's press / axis do not; T-0302); click / hover x y = pixels of the bridge's full-size `shot` (the overlay's IMGUI buttons, 2026-11-30)
 ```
 

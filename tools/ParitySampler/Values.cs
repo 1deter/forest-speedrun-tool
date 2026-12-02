@@ -52,6 +52,11 @@ namespace ParitySampler
             }
 
             Array arr = v as Array;
+            if (arr != null && arr.Rank != 1)
+            {
+                j.Obj().KV("n", arr.Length).KV("rank", arr.Rank).EndObj();
+                return;
+            }
             if (arr != null)
             {
                 WriteList(j, arr, arr.Length, t.GetElementType(), depth);
@@ -76,6 +81,16 @@ namespace ParitySampler
             j.Val((t.IsValueType ? "struct:" : "obj:") + t.Name);
         }
 
+        /// Write, but a value that throws midway becomes "error:Type" and
+        /// leaves the record well-formed (written aside, then spliced in).
+        public static void SafeWrite(Json j, object v, int depth)
+        {
+            Json sub = new Json();
+            try { Write(sub, v, depth); }
+            catch (Exception ex) { j.Val("error:" + ex.GetType().Name); return; }
+            j.Raw(sub.ToString());
+        }
+
         /// The object's instance fields as a JSON object, from its own type
         /// down to (not into) Unity's / the BCL's base classes.
         public static void Fields(Json j, object obj, int depth)
@@ -92,7 +107,7 @@ namespace ParitySampler
                     object fv;
                     try { fv = fs[i].GetValue(obj); }
                     catch (Exception ex) { j.Val("error:" + ex.GetType().Name); continue; }
-                    Write(j, fv, depth);
+                    SafeWrite(j, fv, depth);
                 }
             }
             j.EndObj();

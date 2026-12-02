@@ -40,6 +40,7 @@ namespace ParitySampler
 
         public static void Heavy(Json j)
         {
+            System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew();
             Player(j, 1);
             j.Key("stats");
             Values.Fields(j, GameRefs.Get(GameRefs.Stats), 1);
@@ -48,17 +49,24 @@ namespace ParitySampler
             Time(j, true);
             Weather(j, true);
             Inventory(j);
+            long state = sw.ElapsedMilliseconds;
             Enemies(j);
             j.Key("plane");
             Values.Fields(j, GameRefs.Get(GameRefs.PlaneCrash), 0);
             j.Key("greeble_manager");
             Values.Fields(j, GameRefs.Get(GameRefs.GreebleZonesManager), 0);
+            long enemies = sw.ElapsedMilliseconds;
             Census(j);
+            long census = sw.ElapsedMilliseconds;
             Engine(j);
             Events(j);
             PlayMakerGlobals(j);
             j.Key("random");
             Values.Fields(j, UnityEngine.Random.state, 0);
+            long rest = sw.ElapsedMilliseconds;
+            j.Key("sections_ms").Obj().KV("player_stats_area_time_weather_inventory", state)
+                .KV("enemies_plane_greebles", enemies - state).KV("census_cells", census - enemies)
+                .KV("engine_events_globals_random", rest - census).EndObj();
         }
 
         // ---------------------------------------------------------- 1
