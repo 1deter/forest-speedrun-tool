@@ -136,8 +136,10 @@ concept before changing its feature. Where the code lives:
   reload, then the game's death. Never permadeath or multiplayer.
   The reload **skips the title screen** by default (`QuickLoadSkipMenu`,
   author: "faster load with no compromise") via `LevelSerializer.Resume()`,
-  falling back to the menu path. In run mode it always takes the menu
-  path whatever that setting says (T-0463; the toggle is hidden there).
+  falling back to the menu path. Run mode follows the setting too
+  (T-0531, after T-0463 had forced the menu path there) but never reloads
+  in place; an in-game reload first resets the console's rain bonus
+  (`RainEffigy.RainAdd`, cleared only by the title screen).
   The author rules it **allowed in normal runs**: it is the game's own
   load of the same save.
   A revive from a fatal hard landing cancels the landing's aftermath (a

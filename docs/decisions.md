@@ -793,8 +793,9 @@ Addendum has the reasoning). The work is tasks T-0456..T-0483, titled
 - **Quick load is frozen**: approximate, practice only, no new keeper
   without the author.
 - **Reload save on death is allowed in runs** (it only saves menuing; a
-  death reload is a reset in practice). Run mode uses the menu path until
-  T-0464 proves the in-game path equal. The capture / boss wake-up toggles
+  death reload is a reset in practice). Run mode follows Skip the title
+  screen again since T-0531 (T-0464 + 45 more reloads proved the paths
+  equal; the console's rain bonus is reset first). The capture / boss wake-up toggles
   and the revive are practice tools.
 - **A setting run mode ignores is not shown in run mode** (author,
   2026-11-30, on T-0463's "Skip the title screen" toggle): hide it, no
