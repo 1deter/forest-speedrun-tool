@@ -25,20 +25,26 @@ _spec = importlib.util.spec_from_file_location("session_start", os.path.join(HER
 S = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(S)
 
-# Mirrors the `paths:` of .github/workflows/site.yml and bot.yml.
+def workflow_paths(name):
+    """The push `paths:` of .github/workflows/<name>.yml, read from the file so the two cannot drift
+    (a `dir/**` entry is the directory)."""
+    wf = open(os.path.join(HERE, "..", ".github", "workflows", name + ".yml"), encoding="utf-8").read()
+    push = wf.split("pull_request:")[0]
+    return [l.strip().strip("-' ").rstrip("/*") for l in push.splitlines() if l.strip().startswith("- '")]
+
+
+# Their paths are the `paths:` of .github/workflows/site.yml and bot.yml.
 TARGETS = {
     "site": {
         "container": "forest-site",
         "workflow": "site",
-        "paths": ["site", "community", "src/Data", "tests/ForestOverlay.Tests/UnityShim.cs",
-                  "scripts/site-smoke.py", "scripts/tests/test_site_smoke.py", ".github/workflows/site.yml"],
+        "paths": workflow_paths("site"),
         "live": S.SITE + "api/spots",
     },
     "bot": {
         "container": "forest-bot",
         "workflow": "bot",
-        "paths": ["bot", "knowledge", "docs/game-notes.md", "docs/savestates.md", "docs/run-mode.md",
-                  "docs/fsm", "tools/BridgeMcp/DiscordText.cs", ".github/workflows/bot.yml"],
+        "paths": workflow_paths("bot"),
         "live": None,   # no public endpoint: the container being Up is the check
     },
 }
