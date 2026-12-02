@@ -1354,7 +1354,11 @@ the arms and full-body layers to their UNARMED idles with the full-body
 layer still at weight 1 - a frame of the unarmed pose under the swing's
 camera (you look into the neck) - and it stays set when nothing consumes
 it (at rest), so it would cut the next swing. `Game/AnimReset` blends
-back to the learned armed rest instead.
+back to the learned armed rest instead. A rest learned with the book open
+or a blueprint out has `axeHeld` / `stickHeld` / `lighterHeld` off; cutting
+to it after the axe came back left the axe lowered and unusable with the
+item still in its slot (T-0487, proved live): the reset now leaves those
+bools alone when the hands differ from the rest's (`Data/ResetPlan`).
 
 The swing's windup (`stickHeavyAttackWindup`, arms 1979354121 / full body
 2015270653) is tagged **`held`** like the idle - a tag check alone reads a
