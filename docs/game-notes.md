@@ -3228,7 +3228,9 @@ of 11 more death-menu and 10 more in-game loads:
   reload (3 -> 3; 0 through the menu). It is written only by the title
   scene's clear and the debug console's `_setrainbonus` (IL; the rain
   effigy does not touch it), read by `WeatherSystem.RainChance` - so it
-  differs only after a console cheat.
+  differs only after a console cheat. The plugin resets it to 0 before
+  its in-game reload (`SavestateBridge.ResetTitleOnlyClears`, T-0531), so
+  the two paths match even then.
 - Static counters that only count (`LevelLoader.loadingCount`,
   `InsideCheck._nextGridToken`) grow by one load either way.
 - **Enemies, more samples (T-0531, bridge v0.24.428, 2026-12-02)**: 45
