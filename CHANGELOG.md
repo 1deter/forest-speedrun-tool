@@ -5,6 +5,11 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.430 - 2026-12-02
+
+- Run mode's status line now stays on one line.
+- The reason a run is not valid is shortened on screen; the full list is still in the Runs tab and the run report.
+
 ## v0.24.429 - 2026-12-02
 
 - Run mode: Reload save on death follows Skip the title screen again, so a run reloads straight from in game (proved equal to the menu reload over 45 test reloads).
