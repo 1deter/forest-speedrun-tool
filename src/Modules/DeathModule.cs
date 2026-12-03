@@ -389,7 +389,8 @@ namespace ForestOverlay.Modules
                 _pendingRevive = false;
                 // A run spot's Restart is a run's reset, not practice: no
                 // mark on the attempt it ends (T-0552).
-                if (_practice == null || !_practice.CurrentIsRunSpot) Ctx.Practice.Mark("death revive");
+                bool runReset = _reviveOutcome == DeathOutcome.RestartSpot && _practice != null && _practice.CurrentIsRunSpot;
+                if (!runReset) Ctx.Practice.Mark("death revive");
                 bool teleportOnly = _reviveOutcome == DeathOutcome.ReviveAtSpot;
                 if (_practice != null)
                 {
