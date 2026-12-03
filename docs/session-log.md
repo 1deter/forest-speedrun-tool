@@ -2,6 +2,22 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-03 (T-0470 handoff)
+
+- **2026-12-03 (v0.24.434, main):** T-0533 round 3 merged (checker
+  accept after one block for a silent descope): the T side starts from a
+  run spot over the preset; fixtures (cave mouth, about to die, vault
+  door) in tools/ParitySampler/fixtures; P3-P6 + P8 sampled both sides,
+  no 'different' field. Found: T-0551 (in-game reload kept the old
+  game's EventRegistry subscriptions, 30 vs 15) - fixed + released in
+  v0.24.434, live 15 on a hand deploy; release check owes the practice
+  death reload + a cannibal contact. T-0552 (a death reload in a run
+  loads slot 0) answered: it ends the attempt (decisions.md). T-0550
+  (run start leaves the save user id / slot blank) to check. T-0549
+  filed + answered: consented automatic problem reports via the site.
+  Next: T-0552, then T-0533 round 4 (run-mode P4 / P5, P7, P9-P11, the
+  campaign), T-0547, T-0539.
+
 ## Moved out 2026-12-03 (v0.24.434 handoff, T-0533 round 3)
 
 - **2026-12-02 (v0.24.432, main):** T-0533 round 2 merged + pushed
