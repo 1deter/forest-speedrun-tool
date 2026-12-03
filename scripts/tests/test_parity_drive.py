@@ -96,6 +96,48 @@ class Spot(unittest.TestCase):
         with open(path, encoding="utf-8") as f:
             self.assertIn("spawn    = 895.31 100.30 348.87", D.spot_block("x", f.read()))
 
+    def test_refused_install_removes_nothing(self):
+        # checker 2026-12-03: a spot left from an earlier drive is refused - and must not be deleted by the clean-up
+        calls = []
+
+        class FakeSide:
+            SAMPLER_NAME = "ParitySampler.dll"
+
+            @staticmethod
+            def side(_root):
+                return "tool"
+
+        class FakeGame:
+            def __init__(self, _root, log=print):
+                self.sdir = HERE
+
+            def running(self):
+                return False
+
+            def cfg_text(self):
+                return ""
+
+            def install_spot(self, _preset):
+                raise D.DriveError("t0533-parity.txt exists already")
+
+            def close(self):
+                calls.append("close")
+
+            def remove_spot(self):
+                calls.append("remove_spot")
+
+        old = (D._load, D.Game, D.os.path.isfile)
+        D._load, D.Game = (lambda name, file: FakeSide), FakeGame
+        D.os.path.isfile = lambda p: True
+        try:
+            import contextlib, io
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = D.main(["P1", "--side", "tool", "--preset", "x.fosave", "--game-root", HERE])
+        finally:
+            D._load, D.Game, D.os.path.isfile = old
+        self.assertEqual(code, 1)
+        self.assertNotIn("remove_spot", calls)
+
     def test_cfg_value(self):
         cfg = "[General]\nOnDeath = no\n\n[Deaths]\n## text\n# Default value: GameDeath\nOnDeath = ReloadSave\n"
         self.assertEqual(D.cfg_value(cfg, "Deaths", "OnDeath"), "ReloadSave")

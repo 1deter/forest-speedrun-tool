@@ -444,9 +444,11 @@ def main(argv=None):
               "(a run's reload on death is P5)" % cfg_value(g.cfg_text(), "Deaths", "OnDeath"))
         return 2
     results = []
+    installed = []   # the spot this drive installed (a refusal installs nothing - and removes nothing)
     try:
         if args.side == "tool" and args.preset:
             g.install_spot(args.preset)
+            installed.append(SPOT_ID)
         for i in range(args.n):
             n = args.start + i
             print("%s %s sample %d (%d of %d)" % (args.side, args.path, n, i + 1, args.n))
@@ -463,7 +465,7 @@ def main(argv=None):
                 os.remove(os.path.join(g.sdir, name))
             except OSError:
                 pass
-        if args.side == "tool" and args.preset:
+        if installed:
             g.close()
             g.remove_spot()
     print("parity-drive: %d sample(s) done" % len(results))
