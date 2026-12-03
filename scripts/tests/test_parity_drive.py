@@ -41,7 +41,7 @@ class Plans(unittest.TestCase):
         self.assertNotIn(("pause_exit",), p)
 
     def test_later_paths_refused(self):
-        for path in ("P5", "P7", "P11"):
+        for path in ("P7", "P9", "P11"):
             with self.assertRaises(D.DriveError):
                 D.plan(path, "vanilla")
         with self.assertRaises(D.DriveError):
@@ -62,12 +62,53 @@ class Plans(unittest.TestCase):
             i = p.index(("label", "P4"))
             self.assertEqual(p[i + 1], ("action", "die"))   # the label is written before the death
             self.assertEqual(p[-2], ("wait_load", "P4"))
-        # the game's own death on both sides, then vanilla's manual reload / the run's reset (F7 in game)
+        # vanilla: the capture, then back by the menu; the tool's Reload save on death loads by itself
         self.assertEqual(v[v.index(("action", "die")) + 1:v.index(("action", "die")) + 5],
                          [("settle", "death"), ("pause_exit",), ("wait_title",), ("menu_load",)])
-        self.assertEqual(t[t.index(("action", "die")) + 1:t.index(("action", "die")) + 4],
-                         [("settle", "death"), ("key", "f7"), ("wait_load", "P4")])
+        self.assertEqual(t[t.index(("action", "die")) + 1], ("wait_load", "P4"))
         self.assertNotIn(("pause_exit",), t)
+
+    def test_tool_death_paths_start_from_the_slot(self):
+        # a run from a run spot holds no slot to reload (T-0552): the tool's P4 / P5 Continue the slot
+        for path in ("P4", "P5"):
+            t = D.plan(path, "tool")
+            self.assertIn(("menu_load",), t)
+            self.assertNotIn(("key", "f7"), t)
+            self.assertEqual(D.DEATH_CFG[path][0], "ReloadSave")
+        self.assertEqual(D.DEATH_CFG["P4"][1], "true")
+        self.assertEqual(D.DEATH_CFG["P5"][1], "false")
+
+    def test_p5_vanilla_dies_twice_to_the_title(self):
+        v = D.plan("P5", "vanilla")
+        i = v.index(("label", "P5"))
+        self.assertEqual(v[i + 1:i + 6], [("action", "die"), ("settle", "death"), ("action", "die"),
+                                          ("wait_title",), ("menu_load",)])
+        self.assertEqual(v[-2:], [("wait_load", "P5"), ("hold", "main")])
+        t = D.plan("P5", "tool")
+        self.assertEqual(t[t.index(("label", "P5")) + 1:], [("action", "die"), ("wait_load", "P5"), ("hold", "main")])
+
+    def test_p8_walks_in_and_out(self):
+        for side, start in (("vanilla", ("menu_load",)), ("tool", ("key", "f7"))):
+            p = D.plan("P8", side)
+            self.assertEqual(p[:3], [("label", "P8"), ("wait_title",), start])
+            self.assertEqual(p[3:], [("wait_load", "P8"), ("settle", "cave"), ("walk", "in"), ("settle", "inside"),
+                                     ("walk", "out"), ("hold", "main")])
+        self.assertEqual(D.WALK["in"][0], "w")
+        self.assertEqual(D.WALK["out"][0], "s")
+
+    def test_fixture_resume(self):
+        self.assertEqual(D.fixture_resume("a = 1\nresume = QUJD\ndata = x\n"), "QUJD")
+        with self.assertRaises(D.DriveError):
+            D.fixture_resume("a = 1\ndata = x\n")
+
+    def test_the_fixtures_are_the_notes_hashes(self):
+        import hashlib
+        want = {"cave-mouth": "df31ae34905a0e1f", "about-to-die": "5db613b16ceb70ae", "vault-door": "902d8201a45903dd"}
+        d = os.path.join(HERE, "..", "..", "tools", "ParitySampler", "fixtures")
+        for name, h in want.items():
+            with open(os.path.join(d, name + ".fosave"), encoding="utf-8") as f:
+                r = D.fixture_resume(f.read())
+            self.assertEqual(hashlib.sha256(r.encode("ascii")).hexdigest()[:16], h, name)
 
     def test_p6_holds_idle(self):
         p = D.plan("P6", "vanilla")

@@ -8,3 +8,5 @@ bot/deploy/* text eol=lf
 
 # Savestate fixtures for scripts/e2e.py: byte for byte as the plugin wrote them
 tests/e2e/states/*.fosave -text
+# T-0533's parity fixtures (scripts/parity-drive.py --fixture): the same bytes on both sides
+tools/ParitySampler/fixtures/*.fosave -text
