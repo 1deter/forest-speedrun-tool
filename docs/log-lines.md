@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-260 prefixes from 956 log calls.
+260 prefixes from 959 log calls.
 
 ## `ActionReaders`
 
@@ -1568,7 +1568,10 @@ Written by QaModule.cs; warning.
 Meaning: A Quick load from in game (no menu): which slot, or why it failed.
 Written by RunReset.cs, DeathModule.cs; info / warning.
 
+- warning `<prefix>: EventRegistry.Clear not found; the old game's event subscriptions stay.` *(declared)*
 - warning `<prefix>: RainEffigy.RainAdd not found; rain bonus not reset.` *(declared)*
+- warning `<prefix>: event registry clear failed: <..>` *(declared)*
+- info `<prefix>: event registry cleared before the in-game load, as the title screen does.` *(declared)*
 - info `<prefix>: rain bonus <was> reset to 0 before the in-game load.` *(declared)*
 - warning `<prefix>: rain bonus reset failed: <ex.Message>` *(declared)*
 - warning `Quick-load: <_status>` (x2)
@@ -1802,7 +1805,10 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 Meaning: A run spot's start through the game's own load (Game/RunStartLoad, T-0469 - not the savestate restore): `loading through the game's own load` names the preset save (the game's own save), its mode and hash, from the title screen or in game, and the cheats turned off first; `in game after N s` is its end (then `Run mode: attempt n started`); a failure or an unbound member says why. No `Savestate ...` line belongs to a run start.
 Written by RunReset.cs, RunStartLoad.cs; info / warning.
 
+- warning `<prefix>: EventRegistry.Clear not found; the old game's event subscriptions stay.` *(declared)*
 - warning `<prefix>: RainEffigy.RainAdd not found; rain bonus not reset.` *(declared)*
+- warning `<prefix>: event registry clear failed: <..>` *(declared)*
+- info `<prefix>: event registry cleared before the in-game load, as the title screen does.` *(declared)*
 - info `<prefix>: rain bonus <was> reset to 0 before the in-game load.` *(declared)*
 - warning `<prefix>: rain bonus reset failed: <ex.Message>` *(declared)*
 - warning `Run start: '<..>' did not start - <error>.`

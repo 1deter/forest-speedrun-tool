@@ -51,6 +51,7 @@ namespace ForestOverlay.Game
         /// ("Quick-load", "Run start"); a miss is logged.
         public static void TitleOnlyClears(ManualLogSource log, string prefix)
         {
+            ClearEventRegistry(log, prefix);
             try
             {
                 Type t = GameBridge.FindGameType("RainEffigy");
@@ -66,6 +67,25 @@ namespace ForestOverlay.Game
                 log.LogWarning(prefix + ": RainEffigy.RainAdd not found; rain bonus not reset.");   // log: Quick-load, Run start
             }
             catch (Exception ex) { log.LogWarning(prefix + ": rain bonus reset failed: " + ex.Message); }   // log: Quick-load, Run start
+        }
+
+        /// TitleScreen.Awake alone calls the static EventRegistry.Clear() (IL,
+        /// ILScan 2026-12-03), emptying every registry; an in-game Resume
+        /// skips it, so the old game's task conditions (plain C# objects the
+        /// dead-object prune keeps) stay subscribed and fire on the next
+        /// publish (T-0551: EnemyContact 30 callbacks, not 15). Called only
+        /// just before an in-game load, never while a game is played.
+        private static void ClearEventRegistry(ManualLogSource log, string prefix)
+        {
+            try
+            {
+                Type t = GameBridge.FindGameType("TheForest.Tools.EventRegistry");
+                MethodInfo m = t != null ? t.GetMethod("Clear", Stat, null, Type.EmptyTypes, null) : null;
+                if (m == null) { log.LogWarning(prefix + ": EventRegistry.Clear not found; the old game's event subscriptions stay."); return; }   // log: Quick-load, Run start
+                m.Invoke(null, null);
+                log.LogInfo(prefix + ": event registry cleared before the in-game load, as the title screen does.");   // log: Quick-load, Run start
+            }
+            catch (Exception ex) { log.LogWarning(prefix + ": event registry clear failed: " + (ex.InnerException ?? ex).Message); }   // log: Quick-load, Run start
         }
     }
 }
