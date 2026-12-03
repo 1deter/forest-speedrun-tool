@@ -105,8 +105,11 @@ def survey():
     where state is 'main' | 'merged' | 'dirty' | 'live' | 'locked' | 'prunable'."""
     wts = parse_worktrees(git("worktree", "list", "--porcelain"))
     worktrees = []
-    for wt in wts:
-        if same_path(wt["path"], ROOT):
+    for i, wt in enumerate(wts):
+        # git lists the main working tree first; run from a worktree, ROOT is that worktree, and
+        # neither may ever be removed (`worktree remove` of the main tree fails, and of the
+        # current one would pull the floor from under the session).
+        if i == 0 or same_path(wt["path"], ROOT):
             state = "main"
         elif wt["locked"]:
             state = "locked"   # in use by a running agent: never removed, whatever else is true
