@@ -3327,7 +3327,7 @@ of 11 more death-menu and 10 more in-game loads:
   sample (P2 x2, P4 x2) against every menu one (P1, P3, vanilla P2 / P4).
   `call static:TheForest.Tools.EventRegistry Clear` before the in-game F7
   gave 15 again. An old condition's callback ends in `SetDone` -> the old
-  task's `OnStatusChange` (IL). T-0549. T-0464's snapshot counted the
+  task's `OnStatusChange` (IL). T-0551. T-0464's snapshot counted the
   registries but not their callbacks per event.
 - Static counters that only count (`LevelLoader.loadingCount`,
   `InsideCheck._nextGridToken`) grow by one load either way.
