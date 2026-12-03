@@ -187,6 +187,10 @@ namespace ForestOverlay.Modules
         private float _captureStartArmedUntil;
         private float _saveGameArmedUntil;
         private Segment _saveGameFor;
+        private Segment _runRowFor;
+        private string _runRowState;
+        private float _runRowCheckAt;
+        private bool _runRowHasSave;
         private readonly GUIContent _runNote = new GUIContent("");
         private readonly GUIContent _runStatus = new GUIContent("");
         private static readonly GUIContent SaveGameHint =
@@ -969,15 +973,15 @@ namespace ForestOverlay.Modules
         private void SaveGameClicked(Segment s)
         {
             _saveGameFor = s;
-            if (Time.unscaledTime > _saveGameArmedUntil)
+            string slot = _savestates.GameSaveSlot;
+            if (Time.unscaledTime > _saveGameArmedUntil && slot.Length > 0)   // no slot: says why at once
             {
-                string slot = _savestates.GameSaveSlot;
                 string replaces = _savestates.HasStartState(s)
                     ? " This replaces its start state (" + _savestates.DescribeStartState(s) + ")."
                     : "";
                 string warning = RetireWarning(s);
                 _saveGameArmedUntil = Time.unscaledTime + 3f;
-                _runStatus.text = "Saves the game into " + (slot.Length > 0 ? slot : "its slot") + " and makes that save the start state." +
+                _runStatus.text = "Saves the game into " + slot + " and makes that save the start state." +
                                   replaces + (warning != null ? " " + warning : "") + " Click again within 3 s.";
                 return;
             }
@@ -3657,7 +3661,16 @@ namespace ForestOverlay.Modules
                 _saveGameArmedUntil = 0f;
                 _runStatus.text = "";   // never describes another spot
             }
-            bool hasSave = _savestates != null && _savestates.HasGameSave(s);
+            // The file looked at twice a second, or when the spot or its
+            // start state changes (no per-frame IO or strings).
+            if (!ReferenceEquals(_runRowFor, s) || !ReferenceEquals(_runRowState, s.StartState) || Time.unscaledTime >= _runRowCheckAt)
+            {
+                _runRowFor = s;
+                _runRowState = s.StartState;
+                _runRowCheckAt = Time.unscaledTime + 0.5f;
+                _runRowHasSave = _savestates != null && _savestates.HasGameSave(s);
+            }
+            bool hasSave = _runRowHasSave;
             WinPx.Label(new Rect(0, y, 74, 20), "Run");
             GUI.enabled = RunPreset.RunFieldOpen(s.RunCategory, hasSave);
             string edited = WinPx.TextField(new Rect(80, y - 2, cw - 240, 22), s.RunCategory ?? "");

@@ -3161,6 +3161,56 @@ rain bonus 3 -> 0. Every slot's `__RESUME__` and `info` byte-identical
 and unmodified afterwards. A slot's `__RESUME__` is one line of base64
 (no newline); its SHA-256 is the file's.
 
+### The game's own save, as at a shelter (IL + bridge, 2026-12-02 / 03, T-0469)
+
+The player's save (IL): `ShelterTrigger.Update` calls
+`LocalPlayer.Stats.JustSave()` when `PlayerCanSave()` (not in the
+endgame unless on its start area's ground, not sailing a raft) and the
+Save button is held 0.5 s; the debug console's `save` calls the same.
+`JustSave` (single player or host): adds `PlayerStats.OnSaveSlotSelected`
+/ `OnSaveSlotSelectionCanceled` to `SaveSlotSelectionScreen.
+OnSlotSelected` / `OnSlotCanceled`, `TogglePauseMenu()`, the inventory
+disabled, `HudGui.SaveSlotSelectionScreen` active (`HudGui/PauseMenu/
+Panel - Save Slot Selection Screen`), `Input.SetState(1, true)`; a
+multiplayer client saves only its character (`PlayerSpawn.
+SaveMpCharacter`). A slot button calls `SaveSlotSelectionScreen.
+OnSlotSelection(Slots)`: the game's current slot (same user id, InitType
+not New) confirms at once (`OnSlotConfirmed`: `SetInitType(Continue)`,
+`SetSlot`, `OnSlotSelected.Invoke()`); any other slot holding a
+`__RESUME__` shows the overwrite panel first (its yes is
+`OnSlotConfirmed`). `OnSaveSlotSelected` does nothing for a dead player
+(`Stats.Dead`); else `OnSaveSlotSelectedRoutine`: drops a held glider,
+closes the pause menu, the save camera on; in the overlook area
+(`LocalPlayer.IsInOverlookArea`) it only `Debug.Log`s "It is not possible
+to save the game while in the overlook area" and saves nothing;
+`MemorySafeSaveMode` unloads greebles / cave scenes around the save;
+`SaveSlotUtils.CreateThumbnail()`, a frame, `LevelSerializer.Checkpoint()`
+(`SaveGame(name = "Creative" or the difficulty, ...)` ->
+`PerformSaveCheckPoint`: `SerializeLevelToBytes`, base64,
+`PlayerPrefsFile.SetString(PlayerName + "__RESUME__", ..., true)` - the
+old file moved to `__RESUME__prev`, `File.WriteAllText`, and
+`CoopSteamCloud.CloudSave` when Steam Cloud is on), `SaveSlotUtils.
+SaveGameDifficulty()`; last the save camera off, the listeners removed,
+the inventory enabled again. The game logs nothing for it at info level.
+
+**Proved live**: Slot 3 continued from the title, then from the bridge
+`call static:TheForest.Utils.LocalPlayer Stats.JustSave` (the slot
+screen showed, as at a shelter) and `call <screen> SaveSlotSelectionScreen.
+OnSlotSelection Slot3`: within ~1 s the slot held a new `__RESUME__`
+(383 124 bytes, same base64 SaveEntry header as the preset's), the old one
+as `__RESUME__prev`, a new `thumb.png`, `info` and a `difficulty` file;
+the inventory enabled, the view World, the save camera off, input
+working. T-0469's *Save game here* (`Game/GameSave`) does exactly those
+two calls; the spot's start-state hash equalled `sha256sum` of the new
+`__RESUME__`.
+
+**Steam Cloud** (IL, `PlayerPrefsFile.SyncWithCloud`, at launch from
+`SetSaveGame`): a cloud file newer than the local file's *creation* time
+overwrites the local one; else the local one is uploaded. So a slot put
+back from a backup after a test save must get a fresh creation time
+(delete, wait past Windows' 15 s file-name tunnelling, copy - or set it),
+or the test save comes back from the cloud on the next launch.
+
 ### A save slot's data, and restoring it in place (bridge + files, 2026-10-04)
 
 **The file.** `__RESUME__` is the base64 of a UnitySerializer `SaveEntry`

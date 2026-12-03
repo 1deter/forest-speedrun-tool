@@ -2181,14 +2181,24 @@ namespace ForestOverlay.Modules
         /// caller reads the file once.
         public bool HasGameSave(Segment s)
         {
-            if (s == null || string.IsNullOrEmpty(s.Id) || string.IsNullOrEmpty(s.StartState)) return false;
-            string key = s.Id + "|" + s.StartState;
+            if (s == null || string.IsNullOrEmpty(s.Id)) return false;
+            string path;
+            string key;
+            try
+            {
+                path = StartStatePath(s);
+                // A spot with no `startstate` line (hand-written, the e2e
+                // suite's) is keyed by the file's time instead: one stat.
+                if (!string.IsNullOrEmpty(s.StartState)) key = s.Id + "|" + s.StartState;
+                else if (File.Exists(path)) key = s.Id + "|@" + File.GetLastWriteTimeUtc(path).Ticks;
+                else return false;
+            }
+            catch (Exception) { return false; }
             bool known;
             if (_gameSaveKnown.TryGetValue(key, out known)) return known;
             known = false;
             try
             {
-                string path = StartStatePath(s);
                 if (File.Exists(path))
                     using (StreamReader r = new StreamReader(path, Encoding.UTF8)) known = SavestateFile.HeaderIsPreset(r);
             }

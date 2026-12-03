@@ -12,10 +12,10 @@ SMOKE = False
 TASKS = ["T-0139"]
 
 LISTS = ["OtherPlugins", "OtherPatchers", "OtherCode", "ForeignPatches", "Cheats", "Flags"]
-# Start states kept with the suite: run presets (a slot's own save in the
-# `resume` line - a capture is refused, T-0469), made with the Start state
-# section's "Use this slot's save" from the author's Slot 3 (Normal) and
-# Slot 2 (Creative), 2026-12-02.
+# Start states kept with the suite: run presets (the game's own save in the
+# `resume` line - a category over a capture is a practice spot, T-0469):
+# the __RESUME__ files of the author's Slot 3 (Normal) and Slot 2
+# (Creative), unchanged, 2026-12-02. The spots carry no `startstate` line.
 STATES = Path(__file__).parent / "states"
 SPOTS = [("e2e-run-normal", "Normal", STATES / "normal.fosave"),
          ("e2e-run-creative", "Creative", STATES / "creative.fosave")]

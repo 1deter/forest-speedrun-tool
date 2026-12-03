@@ -100,7 +100,11 @@ advantage.
 
 - **A run spot.** A spot with a run category (`run = Any%`, the editor's
   *Run* field; author: only *marked* spots, so packs can still hold
-  practice segments) and a run preset as its start state. Restart (F7, the Runs tab, the
+  practice segments) **and** the game's own save as its start state (a
+  run preset - author, 2026-12-02: a spot is a run spot only once fully
+  configured). A category over a capture (or no start state) is a plain
+  practice spot: its Restart restores the capture, no run, no refusal;
+  the editor says what is missing. Restart (F7, the Runs tab, the
   editor) on it loads the start state **through the game's own load**
   (T-0469; decisions.md *Refactor and race build*) - not the savestate
   restore: no fix-ups after the load (`SavestateModule` is not involved,
@@ -128,20 +132,33 @@ advantage.
   reads it in place of the slot's file and sets the difficulty from the
   save's name; its hash is the run's start-state hash. The file still
   carries the save's level data as `data` (older versions and the
-  practice restore read that; they ignore `resume`). Made from the save
-  the game has loaded: load the preset from the title screen, then the
-  spot's Start state section, **Use this slot's save** (under Capture;
-  a second click within 3 s when it replaces a start state or retires
-  times; the spawn moves to where the player stands; the bridge:
-  `call ..._modules[practice].BridgePresetFromSlot <spot id>`, the same
-  code). It stays in the practice file (rule 12): it is the spot
-  editor's setup, and runners get run spots ready-made. **A run spot
-  whose start state is a capture refuses to start** (author,
-  2026-12-02: a capture is "close to vanilla", which runs must avoid):
-  no load, the status line `This spot has no slot save - Use this
-  slot's save first.` (`Data/RunPreset.StartRefusal`, tested; log
-  `Restart '<id>': no run - its start state is a capture, not a slot
-  save.`). Cannibal
+  practice restore read that; they ignore `resume`).
+- **Making one: Save game here** (the spot editor, beside the *Run*
+  field; a run admin sets it once - author, 2026-12-02, round 2: "save
+  now, then use it"). The game saves into its current slot its own way,
+  exactly as a player at a shelter (`Game/GameSave`: `PlayerStats.
+  JustSave` + the slot screen's `OnSlotSelection`; game-notes *The
+  game's own save*), then that slot's freshly written `__RESUME__`,
+  unchanged, becomes the start state (hash = the file's SHA-256), and
+  the spawn moves to where the player stands. Never a copy of an older
+  save, never a capture. Always a second click within 3 s (it overwrites
+  the slot: `Saves the game into Slot N and makes that save the start
+  state. [This replaces its start state (...).] Click again within 3
+  s.`). Refused with the reason when the game cannot save: no slot (a
+  run start or the title-screen practice load sets none), dead, the
+  overlook area, a multiplayer client, a load running, run mode. Log
+  `Game save: saving into Slot N ...` / `saved Slot N in N s`, then
+  `Savestate: start state of '<id>' is now the slot's own save`. The
+  bridge: `call ..._modules[practice].BridgePresetFromSlot <spot id>`
+  runs the same flow. It stays in the practice file (rule 12): it is
+  the spot editor's setup, and runners get run spots ready-made.
+- **The Run field opens once the save is there** (`Data/RunPreset.
+  RunFieldOpen` / `RunFieldNote`, tested): with no game save it takes
+  no typing and says `A run needs the game's save first: Save game
+  here.`; a category set before stays editable (to clear it) and says
+  `Not a run spot yet - it needs the game's save (Save game here).
+  Restart is practice.` The start strip names a run only for a run
+  spot. Cannibal
   families and greebles are rolled again on every start, as vanilla does
   (author, 2026-12-02: fine for runs).
 - **Restart on the run spot during a run is a reset** - the attempt ends,
