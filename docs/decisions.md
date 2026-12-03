@@ -974,3 +974,16 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   client's own splits, not the saved runner's splits. In practice the
   zone preview stays as it is (on by default, start green / checkpoint
   amber / end red).
+
+## Answers 2026-12-03
+
+- **Run spots live only in the run file** (author, T-0544): the
+  practice tool shows no run spots - no Run row, no Save game here.
+  The official run version shows only the run UI and a few settings.
+  An official run spot is an admin job: authenticate, submit the spot
+  with its game save, and the site accepts the request before it is
+  official (T-0539). A capture-only spot is never an official run spot
+  (T-0542).
+- **Leaderboards, replays and comparisons in the run file** (author,
+  T-0545): built, not only planned - a short plan to pick from, then a
+  lean build that keeps the run file uncluttered and sleek.
