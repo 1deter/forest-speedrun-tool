@@ -985,6 +985,14 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   configuration (Save game here, submit) appears only after an admin
   signs in, and the site accepts the request before a spot is official.
   A capture-only spot is never an official run spot (T-0542).
+- **Automatic problem reports** (author, T-0549): any problem the tool
+  logs (crash, exception, failed restore / load, every ERROR line while
+  the tool is early) uploads a report zip to the QA Discord through
+  forest.deter.cloud (the site holds the webhook), only with consent: a
+  second, separate question asked beside the send-runs one, off until
+  answered. The same problem uploads at most 3 times per install; repeats
+  after that are counted, not uploaded. Each report carries enough to
+  diagnose it. T-0493 closed until it recurs.
 - **Run start errors** (T-0543, author left it to main): one plain
   runner line each; the full detail goes to the log for diagnosis.
 - **Standard categories may need no save** (author, T-0547): every
