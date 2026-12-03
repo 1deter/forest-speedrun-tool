@@ -127,7 +127,7 @@ namespace ForestOverlay.Game
         public string Start(Action<string> done)
         {
             Bind();
-            if (!_bound) return "the game's save was not found (see the log)";
+            if (!_bound) return "saving is not available (see the log)";
             if (_busy) return "the game is already saving";
             if (PlayerRef.AtTitleScreen) return "load a save first";
             try
@@ -135,13 +135,13 @@ namespace ForestOverlay.Game
                 if (_isDeserializing != null && (bool)_isDeserializing.GetValue(null, null)) return "the game is still loading";
                 if (_boltRunning != null && (bool)_boltRunning.GetValue(null, null) &&
                     _boltServer != null && !(bool)_boltServer.GetValue(null, null))
-                    return "only the host's game saves the world";
+                    return "only the host can save";
                 object stats = _stats.GetValue(null);
                 if (stats == null) return "no player";
-                if ((bool)_dead.GetValue(stats)) return "the game does not save while you are dead";
-                if (_overlook != null && (bool)_overlook.GetValue(null, null)) return "the game does not save in the overlook area";
+                if ((bool)_dead.GetValue(stats)) return "you are dead";
+                if (_overlook != null && (bool)_overlook.GetValue(null, null)) return "the game cannot save in the overlook area";
                 object slot = _slot.GetValue(null, null);
-                if (Convert.ToInt32(slot) <= 0) return "this game has no save slot - load a save from the title screen";
+                if (Convert.ToInt32(slot) <= 0) return "no save slot - load a save from the title screen";
                 _slotName = slot.ToString().Replace("Slot", "Slot ");
                 string name = _playerName != null ? _playerName.GetValue(null) as string ?? "" : "";
                 _file = (_slotPath.Invoke(null, null) as string ?? "") + name + "__RESUME__";
@@ -149,18 +149,18 @@ namespace ForestOverlay.Game
 
                 object hud = _hudGui.GetValue(null);
                 GameObject go = hud != null ? _slotScreenGo.GetValue(hud) as GameObject : null;
-                if (go == null) return "the game's save screen was not found";
+                if (go == null) return "saving is not available (see the log)";
 
                 string menu = MenuClose.IfOpen();   // JustSave toggles the pause menu
                 if (menu.Length > 0) _log.LogInfo("Game save: " + menu + ".");
                 _justSave.Invoke(stats, null);   // the pause menu + the slot screen, as at a shelter
                 Component screen = go.GetComponent(_screenType) ?? go.GetComponentInChildren(_screenType, true);
-                if (screen == null) return "the game's save screen was not found";
+                if (screen == null) return "saving is not available (see the log)";
                 _onSlotSelection.Invoke(screen, new[] { slot });   // the slot's button
                 GameObject confirm = _confirmPanel != null ? _confirmPanel.GetValue(screen) as GameObject : null;
                 if (confirm != null && confirm.activeSelf) _onSlotConfirmed.Invoke(screen, null);   // "overwrite?" - yes
             }
-            catch (Exception ex) { return "the game's save failed: " + (ex.InnerException ?? ex).Message; }
+            catch (Exception ex) { return "the save failed: " + (ex.InnerException ?? ex).Message; }
 
             _busy = true;
             _done = done;
@@ -184,9 +184,9 @@ namespace ForestOverlay.Game
                                  SavestateBridge.Kb((int)Math.Min(new FileInfo(_file).Length, int.MaxValue)) + ")");
                     return;
                 }
-                if (took > 2f) { Finish("the game did not write its save", null); return; }
+                if (took > 2f) { Finish("the game did not save", null); return; }
             }
-            if (took > Timeout) Finish("the game's save did not finish within " + Timeout.ToString("0") + " s", null);
+            if (took > Timeout) Finish("the save did not finish within " + Timeout.ToString("0") + " s", null);
         }
 
         private void Finish(string error, string note)

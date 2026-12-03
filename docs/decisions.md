@@ -937,6 +937,18 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   families re-rolling per reset, as vanilla does, is fine for runs. The
   preset is held however is optimal for saves when the result is
   identical; otherwise the stable form that replicates vanilla exactly.
+  Round 2 / 3 (2026-12-02 / 03): a spot is a run spot only once it has a
+  Run category and the game's own save (never a capture - "close to
+  vanilla" is what runs avoid); a category over a capture restarts as
+  practice and the editor says what is missing. The save is made by the
+  spot editor's *Save game here* beside the Run field ("save now, then
+  use it": the game's own save into its current slot, that file taken
+  unchanged). No teleport after a run start; the run-start status lines
+  approved as written.
+- **Runner-facing text names what the runner needs, never how it works**
+  (author, 2026-12-03, on T-0469's wording - "AI verbosity"): no
+  mechanism clauses ("the game's own load", "as at a shelter") in status
+  lines, notes or hints; log lines and docs keep the detail.
 - **Death reload in run mode goes back in game** (T-0531): the in-game
   path (`Resume`), after resetting the title-scene-only clears
   (`RainEffigy.RainAdd` and the rest) so it matches the menu path, and

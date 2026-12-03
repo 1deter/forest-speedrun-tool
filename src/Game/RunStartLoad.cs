@@ -123,7 +123,7 @@ namespace ForestOverlay.Game
         {
             if (_busy) return "a run start is already loading";
             if (!_bound) return "the game's load is not available (see the log)";
-            if (p == null || !p.IsPreset) return "the start state holds no slot save";
+            if (p == null || !p.IsPreset) return "this spot has no game save";
             if (IsDeserializing()) return "the game is already loading";
             bool atTitle = PlayerRef.AtTitleScreen;
 
@@ -185,17 +185,18 @@ namespace ForestOverlay.Game
                 }
             }
             if (took > Timeout)
-                Finish("the load did not finish within " + Timeout.ToString("0") + " s (FinishGameLoad " +
-                       (_sawLoading ? "never came back" : "never changed") + ")", null);
+                Finish("the load did not finish within " + Timeout.ToString("0") + " s", null,
+                       " (FinishGameLoad " + (_sawLoading ? "never came back" : "never changed") + ")");
         }
 
-        private void Finish(string error, string note)
+        /// `detail`: for the log only (the runner sees `error`).
+        private void Finish(string error, string note, string detail = "")
         {
             _busy = false;
             TitleLoad.Clear();
             TitleLoad.RunStartLoading = false;
             if (error == null) _log.LogInfo("Run start: " + _what + " " + note + ".");
-            else _log.LogWarning("Run start: " + _what + " failed - " + error + ".");
+            else _log.LogWarning("Run start: " + _what + " failed - " + error + detail + ".");
             Action<string> done = _done;
             _done = null;
             if (done == null) return;

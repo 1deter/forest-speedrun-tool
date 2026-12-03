@@ -23,7 +23,7 @@ namespace ForestOverlay.Tests
         [Fact]
         public void RunSpotStartsARunOnlyWithAStartState()
         {
-            Assert.Equal("'a': Restart starts a run (Any%, the game's own load).", StartStrip.Text("a", true, true, "Any%", true, false, Idle, false, false));
+            Assert.Equal("'a': Restart starts a run (Any%).", StartStrip.Text("a", true, true, "Any%", true, false, Idle, false, false));
             // Without a start state its Restart is a plain spot's (PracticeModule.Restart).
             Assert.Equal("'a': idle - Restart to arm.", StartStrip.Text("a", true, true, "Any%", false, true, Idle, false, false));
             // Its run in progress says so.
@@ -56,7 +56,7 @@ namespace ForestOverlay.Tests
             Assert.Equal("'a': run mode locks Restart.", StartStrip.Text("a", true, true, "", true, false, Idle, false, true));
             Assert.Equal("'a': run mode locks Restart.", StartStrip.Text("a", true, false, "", true, false, Idle, false, true));
             // A run spot's Restart is the one run mode allows.
-            Assert.Equal("'a': Restart starts a run (Any%, the game's own load).", StartStrip.Text("a", true, true, "Any%", true, false, Idle, false, true));
+            Assert.Equal("'a': Restart starts a run (Any%).", StartStrip.Text("a", true, true, "Any%", true, false, Idle, false, true));
             // A run in progress outranks both.
             Assert.Equal("'a': running.", StartStrip.Text("a", true, true, "Any%", true, false, RunRecorder.RunState.Running, true, true));
         }

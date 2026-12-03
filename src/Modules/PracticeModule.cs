@@ -177,7 +177,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent QuickLoadHint =
             new GUIContent("Quick load: in place, fastest. Full load is the game's full reset (a scene load) for states Quick load misses.");
         private static readonly GUIContent RunHint =
-            new GUIContent("A category (Any%, ...) makes this a run spot once it holds the game's save (Save game here): Restart then starts a run (the game's own load, practice locked) and resets it. Empty = practice.");
+            new GUIContent("A category (Any%, ...) makes this a run spot once it has a game save (Save game here): Restart starts a run (practice locked) and resets it. Empty = practice.");
         private RunModeModule _runMode;
         private static readonly GUIContent FullLoadHint =
             new GUIContent("Full load: the game's full reset with a scene load, slower. Quick load is in place and fastest.");
@@ -194,7 +194,7 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _runNote = new GUIContent("");
         private readonly GUIContent _runStatus = new GUIContent("");
         private static readonly GUIContent SaveGameHint =
-            new GUIContent("The game saves into its slot, as at a shelter, and that save becomes this spot's start state - what a run starts from. The spawn moves to where you stand.");
+            new GUIContent("Saves the game into its slot as this spot's start state. The spawn moves to where you stand.");
         // Keep loaded (T-0212): which restarts may skip the start state.
         private readonly KeepLoaded _keep = new KeepLoaded();
         private static readonly GUIContent KeepLoadedHint =
@@ -699,7 +699,7 @@ namespace ForestOverlay.Modules
             // a capture as a run's start.
             if (!f.IsPreset)
             {
-                string msg = "Run not started - the start state is not the game's save.";
+                string msg = "Run not started - this spot has no game save.";
                 Ctx.Log.LogWarning("Restart '" + s.Id + "': " + msg);
                 RestartStatus(s, from, msg);
                 if (!Host.AnyPanelOpen()) Ctx.Notice.Show(msg, 7f);
@@ -976,12 +976,10 @@ namespace ForestOverlay.Modules
             string slot = _savestates.GameSaveSlot;
             if (Time.unscaledTime > _saveGameArmedUntil && slot.Length > 0)   // no slot: says why at once
             {
-                string replaces = _savestates.HasStartState(s)
-                    ? " This replaces its start state (" + _savestates.DescribeStartState(s) + ")."
-                    : "";
+                string replaces = _savestates.HasStartState(s) ? " It replaces the current one." : "";
                 string warning = RetireWarning(s);
                 _saveGameArmedUntil = Time.unscaledTime + 3f;
-                _runStatus.text = "Saves the game into " + slot + " and makes that save the start state." +
+                _runStatus.text = "Saves the game into " + slot + " as the start state." +
                                   replaces + (warning != null ? " " + warning : "") + " Click again within 3 s.";
                 return;
             }
@@ -1009,9 +1007,10 @@ namespace ForestOverlay.Modules
                 _keep.Drop("a new start state was taken");
                 RefreshStartStateLabel(s);
                 Touch(s);
-                string done = "Saved - the game's save is the start state" +
-                              (s.RunCategory.Length > 0 ? "; F7 starts a " + s.RunCategory + " run." : "; a Run category makes it a run spot.") +
-                              " " + SaveStartStateChange(s);
+                // The segment is written with it; only a failure is said.
+                string kept = SaveStartStateChange(s);
+                string done = (s.RunCategory.Length > 0 ? "Saved - F7 starts a " + s.RunCategory + " run." : "Saved.") +
+                              (kept == "Segment saved." ? "" : " " + kept);
                 if (ReferenceEquals(_saveGameFor, s)) _runStatus.text = done;
                 if (!Host.AnyPanelOpen()) Ctx.Notice.Show(done, 6f);
             });

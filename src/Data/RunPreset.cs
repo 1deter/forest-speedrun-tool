@@ -29,10 +29,10 @@ namespace ForestOverlay.Data
     {
         /// The editor's line under the Run field while the spot holds no
         /// game save, with no category yet.
-        public const string NeedsSaveNote = "A run needs the game's save first: Save game here.";
+        public const string NeedsSaveNote = "A run needs a game save first: Save game here.";
 
         /// ... with a category already (a capture start state, or none).
-        public const string NotYetRunNote = "Not a run spot yet - it needs the game's save (Save game here). Restart is practice.";
+        public const string NotYetRunNote = "Not a run spot yet - Save game here first.";
 
         /// A run spot: a category and the game's own save.
         public static bool IsRunSpot(string runCategory, bool hasGameSave)

@@ -1808,7 +1808,7 @@ Written by RunReset.cs, RunStartLoad.cs; info / warning.
 - warning `Run start: '<..>' did not start - <error>.`
 - info `Run start: <_what> (<..>) loading through the game's own load <..>.`
 - info `Run start: <_what> <note>.`
-- warning `Run start: <_what> failed - <error>.`
+- warning `Run start: <_what> failed - <error><detail>.`
 - warning `Run start: <ex.Message>`
 - info `Run start: <prefabs>.`
 - warning `Run start: continuation failed: <ex.Message>`

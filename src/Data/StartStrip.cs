@@ -33,7 +33,7 @@ namespace ForestOverlay.Data
             if (state == RunRecorder.RunState.Armed) return quoted + ": armed - the timer starts at its start.";
             if (busy) return quoted + ": a savestate action is still running.";
             bool runSpot = !string.IsNullOrEmpty(runCategory) && hasStartState;
-            if (runSpot) return quoted + ": Restart starts a run (" + runCategory + ", the game's own load).";
+            if (runSpot) return quoted + ": Restart starts a run (" + runCategory + ").";
             if (restartLocked) return quoted + ": run mode locks Restart.";
             if (!timed) return hasStartState ? quoted : quoted + " - Restart: teleport only.";
             return practiceOn

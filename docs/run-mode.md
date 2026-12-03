@@ -142,9 +142,11 @@ advantage.
   unchanged, becomes the start state (hash = the file's SHA-256), and
   the spawn moves to where the player stands. Never a copy of an older
   save, never a capture. Always a second click within 3 s (it overwrites
-  the slot: `Saves the game into Slot N and makes that save the start
-  state. [This replaces its start state (...).] Click again within 3
-  s.`). Refused with the reason when the game cannot save: no slot (a
+  the slot: `Saves the game into Slot N as the start state. [It
+  replaces the current one.] Click again within 3 s.`), then `Saving
+  the game...` and `Saved - F7 starts a <category> run.` (no category
+  yet: `Saved.`), or `Not saved: <reason>.` - refused when the game
+  cannot save: no slot (a
   run start or the title-screen practice load sets none), dead, the
   overlook area, a multiplayer client, a load running, run mode. Log
   `Game save: saving into Slot N ...` / `saved Slot N in N s`, then
@@ -154,11 +156,12 @@ advantage.
   the spot editor's setup, and runners get run spots ready-made.
 - **The Run field opens once the save is there** (`Data/RunPreset.
   RunFieldOpen` / `RunFieldNote`, tested): with no game save it takes
-  no typing and says `A run needs the game's save first: Save game
-  here.`; a category set before stays editable (to clear it) and says
-  `Not a run spot yet - it needs the game's save (Save game here).
-  Restart is practice.` The start strip names a run only for a run
-  spot. Cannibal
+  no typing and says `A run needs a game save first: Save game
+  here.`; a category set before stays editable (to clear it), restarts
+  as practice and says `Not a run spot yet - Save game here first.` The
+  start strip names a run (`Restart starts a run (Any%).`) only for a
+  run spot. Runner-facing text names what the runner needs, never how
+  it works (author, 2026-12-03); the log keeps the mechanism. Cannibal
   families and greebles are rolled again on every start, as vanilla does
   (author, 2026-12-02: fine for runs).
 - **Restart on the run spot during a run is a reset** - the attempt ends,
