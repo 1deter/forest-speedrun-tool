@@ -2,6 +2,19 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-03 (v0.24.436 handoff, T-0471)
+
+- **2026-12-03 (main, no release):** T-0470 (Refactor 19) built +
+  pushed, checker accept: no Core module finds a Practice / Dev module any
+  more - they set `Ctx.DeathReload` / `StartStates` / `TestBridge` /
+  `SettingsParts` (Core/ModuleServices); the 6 `kind` baseline hits gone.
+  Owed: the e2e smoke (bridge down all session), then release it with the
+  next refactor. Harness review closed: the Stop hook's no-running-note
+  line removed (author). cleanup.py no longer tries to remove the main
+  checkout when run from a worktree. QA Discord not read (bridge down).
+  Next: T-0533 round 4 / the T-0552 live death check (bridge), or
+  T-0471 (Race profile; DeathModule's Reload save on death into Core).
+
 ## Moved out 2026-12-03 (T-0470 handoff)
 
 - **2026-12-03 (v0.24.434, main):** T-0533 round 3 merged (checker

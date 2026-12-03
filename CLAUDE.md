@@ -170,16 +170,17 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   124, fixed in prepush.py + the tests). Filed T-0553 (practice Full-load
   restore in game skips the T-0551 registry clear). Next: T-0533 round 4.
 
-- **2026-12-03 (main, no release):** T-0470 (Refactor 19) built +
-  pushed, checker accept: no Core module finds a Practice / Dev module any
-  more - they set `Ctx.DeathReload` / `StartStates` / `TestBridge` /
-  `SettingsParts` (Core/ModuleServices); the 6 `kind` baseline hits gone.
-  Owed: the e2e smoke (bridge down all session), then release it with the
-  next refactor. Harness review closed: the Stop hook's no-running-note
-  line removed (author). cleanup.py no longer tries to remove the main
-  checkout when run from a worktree. QA Discord not read (bridge down).
-  Next: T-0533 round 4 / the T-0552 live death check (bridge), or
-  T-0471 (Race profile; DeathModule's Reload save on death into Core).
+- **2026-12-03 (v0.24.436, main):** T-0470 + T-0471 released (smoke
+  2/2 on the release). T-0471 (checker accept after two revises): `[General]
+  Profile` = Practice (default) | Race; Race builds the 13 Core modules only
+  (73 patched methods vs 116); GameFixes prunes on its own load watcher,
+  once per load (Data/OncePerLoad). Race has no bridge: driven by hand or
+  scripts/sendinput.py (title clicks: Single Player 330,540 / Continue
+  255,608 / Slot 1 255,735). Owed: a played Race run (run mode, timer,
+  upload) by a person; T-0552's live death check. Filed T-0554 (Reload
+  save on death into a Core module - absent in Race). QA Discord not read
+  (forest MCP failed to connect; the e2e CLI worked). Next: T-0554 or
+  T-0533 round 4.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the
