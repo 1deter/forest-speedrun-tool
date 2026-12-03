@@ -1252,3 +1252,14 @@ The full story behind each lesson; the one-line index is split by area (`docs/ar
     the post-release smoke could not even start. A change to the bridge's
     syntax must keep the tooling working against the previous plugin
     (fall back, or install before any read) until that plugin is gone.
+
+124. **A git hook's environment reaches every git its children run.** (2026-12-03,
+    v0.24.435 push.) The pre-push hook runs with git's `GIT_DIR` set, and
+    `prepush.py` passed it on to its steps. A script test that makes a temp
+    repo (`git init` + commits with `cwd=` a temp folder) then worked on the
+    pushing repo instead: `core.bare = true`, `user.name t`, local `main` and
+    the worktree's HEAD moved onto test commits, the index emptied. Fixed by
+    restoring them by hand (`update-ref`, `symbolic-ref`, `reset --mixed`)
+    and stripping `GIT_*` from the steps' env (`prepush.py`) and from the
+    temp-repo tests (`test_tasks`, `test_hooks`). A test's git runs with
+    `GIT_*` removed, whatever `cwd` says.

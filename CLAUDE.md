@@ -160,15 +160,15 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-03 (v0.24.433, main):** T-0469 confirmed (checker accept,
-  forest-tester 5/5 on the release): a run spot starts through the game's
-  own load - the preset (`resume` line, the game's own save) is served to
-  `LevelSerializer.Resume`; no savestate code, slots untouched. Spot
-  editor's Save game here does the game's own save and takes that file;
-  a spot is a run spot only once it holds one (author answers in
-  decisions.md *Answers 2026-12-03*). Next: T-0533 round 3; then
-  T-0547 (pin a new game's plane spawn, instant control - the standard
-  run start), T-0539 (official run spots, admin flow), T-0544, T-0545.
+- **2026-12-03 (v0.24.435, main):** T-0552 released (checker accept
+  after one revise): in a run from a run spot, Reload save on death is the
+  run spot's Restart - the attempt ends as a reset, a new one starts;
+  GameSetup.Slot 0 is never a slot. Owed live: die in such a run with
+  Skip the title screen on and off (bridge was down); the Next death
+  wording "restarts the run from X (a new attempt)" is with the author.
+  The pre-push hook's GIT_DIR let a script test rewrite the repo (gotcha
+  124, fixed in prepush.py + the tests). Filed T-0553 (practice Full-load
+  restore in game skips the T-0551 registry clear). Next: T-0533 round 4.
 
 - **2026-12-03 (v0.24.434, main):** T-0533 round 3 merged (checker
   accept after one block for a silent descope): the T side starts from a
