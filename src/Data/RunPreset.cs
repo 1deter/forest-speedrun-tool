@@ -1,0 +1,113 @@
+using System;
+
+namespace ForestOverlay.Data
+{
+    // ------------------------------------------------------------------
+    // What a run spot starts from (T-0469): its start state file read for
+    // the game's own load, not for a savestate restore.
+    //
+    // Only a preset save starts a run: the file's `resume` line
+    // (SavestateFile.Resume) is the game's own save as shipped - a slot's
+    // `__RESUME__` text, a base64 SaveEntry - which loads through
+    // LevelSerializer.Resume itself (Game/RunStartLoad); Resume sets the
+    // difficulty from the save's name. No savestate fix-ups (enemies,
+    // pickups, greebles...): what the save holds is what the game loads
+    // (T-0468: identical on every load).
+    //
+    // A spot is a run spot only once configured (author, 2026-12-02,
+    // round 2): a Run category AND the game's own save as its start state
+    // (the editor's "Save game here": the game saves into its slot, that
+    // file becomes the start state). A capture is never a run's start
+    // ("close to vanilla" is what runs must avoid): the Run field stays
+    // shut until the save is there, and a spot that already has a category
+    // over a capture restarts as a plain practice spot.
+    //
+    // The hash a run reports is SHA-256 of the save's text as shipped
+    // (SavestateFile.HashedText).
+    // ------------------------------------------------------------------
+    public sealed class RunPreset
+    {
+        /// The editor's line under the Run field while the spot holds no
+        /// game save, with no category yet.
+        public const string NeedsSaveNote = "A run needs a game save first: Save game here.";
+
+        /// ... with a category already (a capture start state, or none).
+        public const string NotYetRunNote = "Not a run spot yet - Save game here first.";
+
+        /// A run spot: a category and the game's own save.
+        public static bool IsRunSpot(string runCategory, bool hasGameSave)
+        {
+            return hasGameSave && !string.IsNullOrEmpty(runCategory);
+        }
+
+        /// The Run field takes typing only once the game's save is there;
+        /// a category set before stays editable (to clear it).
+        public static bool RunFieldOpen(string runCategory, bool hasGameSave)
+        {
+            return hasGameSave || !string.IsNullOrEmpty(runCategory);
+        }
+
+        /// What the editor says under the Run field: what is missing, or
+        /// "" when nothing is.
+        public static string RunFieldNote(string runCategory, bool hasGameSave)
+        {
+            if (hasGameSave) return "";
+            return string.IsNullOrEmpty(runCategory) ? NeedsSaveNote : NotYetRunNote;
+        }
+
+        /// The game's own save text (a slot's `__RESUME__`).
+        public string Save = "";
+
+        /// The file's `difficulty` line: the save's name the game way
+        /// ("Creative" or a difficulty), "" when unknown. For the log.
+        public string Mode = "";
+
+        /// The file's `name` line, for the log.
+        public string Name = "";
+
+        /// SHA-256 of the save (64 hex digits).
+        public string Hash = "";
+
+        public bool IsPreset { get { return Save.Length > 0; } }
+
+        /// From a start state file (a preset: f.IsPreset).
+        public static RunPreset From(SavestateFile f)
+        {
+            RunPreset p = new RunPreset();
+            if (f == null) return p;
+            p.Save = f.Resume ?? "";
+            p.Mode = f.Difficulty ?? "";
+            p.Name = f.Name ?? "";
+            p.Hash = f.StateHash();
+            return p;
+        }
+
+        /// LevelSerializer.Resume's rule (IL, 2026-12-02): the difficulty
+        /// a save loads at, from its SaveEntry.Name - Peaceful, Hard and
+        /// HardSurvival as named, Creative = Peaceful under the Creative
+        /// game type, anything else (Normal, unknown, none) = Normal. Used
+        /// for a preset file's `basedifficulty` line and the log; the load
+        /// itself is the game's own Resume.
+        public static string LoadDifficulty(string saveName, out bool creative)
+        {
+            creative = saveName == "Creative";
+            switch (saveName)
+            {
+                case "Peaceful": return "Peaceful";
+                case "Hard": return "Hard";
+                case "HardSurvival": return "HardSurvival";
+                case "Creative": return "Peaceful";
+                default: return "Normal";
+            }
+        }
+
+        /// One line for the log: "preset save Normal, 1a2b3c4d5e6f".
+        public string Describe()
+        {
+            bool creative;
+            string diff = LoadDifficulty(Mode, out creative);
+            return "preset save " + (creative ? "Creative (Peaceful)" : diff) +
+                   ", " + (Hash.Length >= 12 ? Hash.Substring(0, 12) : Hash);
+        }
+    }
+}

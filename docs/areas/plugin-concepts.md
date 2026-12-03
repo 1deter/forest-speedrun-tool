@@ -175,6 +175,13 @@ concept before changing its feature. Where the code lives:
   whose file does not match the hash logs a warning. Each restart logs
   `Restart '<id>': ...`; a refused or failed one still teleports and says
   why under the buttons, or — window closed — in `Ctx.Notice`.
+  **Save game here** (beside the *Run* field, T-0469): the game saves
+  into its current slot as at a shelter, and that fresh save becomes the
+  start state (a run preset, `resume` line), the spawn where you stand;
+  the only start state a **run spot** starts from - the Run field opens
+  once it is there, and a category over a capture restarts as practice
+  (docs/run-mode.md *What starts a run*). Practice restarts still restore
+  it the savestate way.
   **Keep loaded** (*Start state* row toggle, `keep = loaded`, not part of
   the route; T-0212, author 2026-10-10 - lab skip needs the endgame loaded
   once, not every restart): the first restart restores; 2 s on, when the

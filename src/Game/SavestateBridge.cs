@@ -118,7 +118,7 @@ namespace ForestOverlay.Game
         // with the Savestates tab in v0.24.106, back for the death reload.
         private MethodInfo _prefsGetString;      // PlayerPrefsFile.GetString(string, string, bool)
         private MethodInfo _deserializeEntry;    // UnitySerializer.Deserialize<SaveEntry>(byte[])
-        private FieldInfo _entryData;
+        private FieldInfo _entryData, _entryName, _entryLevel;
         private FieldInfo _memorySafe;           // PlayerPreferences.MemorySafeSaveMode
 
         // Level data, for the delete step
@@ -257,7 +257,12 @@ namespace ForestOverlay.Game
                 }
 
                 Type entry = ls.GetNestedType("SaveEntry", BindingFlags.Public | BindingFlags.NonPublic);
-                if (entry != null) _entryData = entry.GetField("Data", inst);
+                if (entry != null)
+                {
+                    _entryData = entry.GetField("Data", inst);
+                    _entryName = entry.GetField("Name", inst);
+                    _entryLevel = entry.GetField("Level", inst);
+                }
 
                 Type levelData = ls.GetNestedType("LevelData", BindingFlags.Public | BindingFlags.NonPublic);
                 Type storedItem = ls.GetNestedType("StoredItem", BindingFlags.Public | BindingFlags.NonPublic);
@@ -512,6 +517,39 @@ namespace ForestOverlay.Game
             {
                 Exception inner = ex.InnerException ?? ex;
                 error = "could not read the slot's save: " + inner.Message;
+                return null;
+            }
+        }
+
+        /// The current slot's save as the game keeps it (T-0469, a run
+        /// preset): the `__RESUME__` file's text verbatim (what Resume
+        /// reads), and its SaveEntry's Name (the mode: a difficulty or
+        /// "Creative"), Level and Data. Null with `error` set when unread.
+        public string ReadSlotSave(out string name, out string level, out string data, out string error)
+        {
+            name = level = data = null;
+            error = null;
+            if (!Resolve() || _prefsGetString == null || _deserializeEntry == null || _entryData == null || _entryName == null)
+            {
+                error = "the slot reader is not bound";
+                return null;
+            }
+            try
+            {
+                string key = (_playerName != null ? _playerName.GetValue(null) as string : "") + "__RESUME__";
+                string text = _prefsGetString.Invoke(null, new object[] { key, "", true }) as string;
+                if (string.IsNullOrEmpty(text)) { error = "this game is not from a save slot - load the save from the title screen first"; return null; }
+                object entry = _deserializeEntry.Invoke(null, new object[] { Convert.FromBase64String(text) });
+                if (entry == null) { error = "the save entry did not read"; return null; }
+                data = _entryData.GetValue(entry) as string;
+                name = _entryName.GetValue(entry) as string ?? "";
+                level = _entryLevel != null ? _entryLevel.GetValue(entry) as string ?? "" : "";
+                if (string.IsNullOrEmpty(data)) { error = "the save entry held no data"; return null; }
+                return text;
+            }
+            catch (Exception ex)
+            {
+                error = "could not read the slot's save: " + (ex.InnerException ?? ex).Message;
                 return null;
             }
         }
@@ -1041,28 +1079,10 @@ namespace ForestOverlay.Game
             }
         }
 
-        /// The title scene's ClearStaticVars resets RainEffigy.RainAdd (the
-        /// debug console's rain bonus) and an in-game Resume skips that scene
-        /// (T-0531: the only state the paths differ in). Zero it first so the
-        /// in-game load matches the menu load. Reflection; a miss is logged.
+        /// Game/RunReset.TitleOnlyClears (T-0531).
         private void ResetTitleOnlyClears()
         {
-            try
-            {
-                Type t = GameBridge.FindGameType("RainEffigy");
-                BindingFlags stat = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
-                FieldInfo f = t != null ? t.GetField("RainAdd", stat) : null;
-                if (f != null && f.FieldType == typeof(int))
-                {
-                    int was = (int)f.GetValue(null);
-                    if (was != 0) { f.SetValue(null, 0); _log.LogInfo("Quick-load: rain bonus " + was + " reset to 0 before the in-game load."); }
-                    return;
-                }
-                PropertyInfo p = t != null ? t.GetProperty("RainAdd", stat) : null;
-                if (p != null && p.PropertyType == typeof(int) && p.CanWrite) { p.SetValue(null, 0, null); return; }
-                _log.LogWarning("Quick-load: RainEffigy.RainAdd not found; rain bonus not reset.");
-            }
-            catch (Exception ex) { _log.LogWarning("Quick-load: rain bonus reset failed: " + ex.Message); }
+            RunReset.TitleOnlyClears(_log, "Quick-load");
         }
 
         // A menu load sets InitType Continue on the title screen; a game
@@ -1119,37 +1139,6 @@ namespace ForestOverlay.Game
         {
             string prefabs = PrefabList.Ensure();
             if (prefabs != null) _log.LogInfo(what + ": " + prefabs + ".");   // log: Savestate restore, Savestate slot load
-        }
-
-        /// The cheats a game mode owns (GameMode_Creative turns the first
-        /// four on and, destroyed, off; UnlimitedHairspray has no setter in
-        /// the game but the mod bridge). Statics: they outlive every load,
-        /// the game's own too - a console `_godmode` or a test bridge `set`
-        /// in a Normal game came through a Full load (bridge, 2026-10-04).
-        private static readonly string[] ModeCheats = { "GodMode", "InfiniteEnergy", "NoSurvival", "Creative", "UnlimitedHairspray" };
-
-        /// Turns the mode's cheats off, for a run's start from a start
-        /// state: called once the load has started, so a Creative capture's
-        /// GameMode_Creative turns its own back on as the game loads (a
-        /// fresh game of the capture's mode). "" when none was on, else
-        /// "cheats off for the run's start: GodMode, ...".
-        public string ResetModeCheats()
-        {
-            Type cheats = GameBridge.FindGameType("Cheats");
-            if (cheats == null) return "";
-            StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < ModeCheats.Length; i++)
-            {
-                try
-                {
-                    FieldInfo f = cheats.GetField(ModeCheats[i], BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-                    if (f == null || f.FieldType != typeof(bool) || !(bool)f.GetValue(null)) continue;
-                    f.SetValue(null, false);
-                    sb.Append(sb.Length > 0 ? ", " : "").Append(ModeCheats[i]);
-                }
-                catch (Exception) { }
-            }
-            return sb.Length > 0 ? "cheats off for the run's start (as a fresh game; Creative's own come back with its load): " + sb : "";
         }
 
         /// Null when done or nothing to do, else why not.

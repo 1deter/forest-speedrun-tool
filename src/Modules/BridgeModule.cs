@@ -331,7 +331,7 @@ namespace ForestOverlay.Modules
             else if (_waitIdle)
             {
                 SavestateModule s = Host.Find<SavestateModule>();
-                bool idle = (s == null || !s.Busy) && Ctx.Player.Found;
+                bool idle = (s == null || !s.Busy) && (Ctx.RunStart == null || !Ctx.RunStart.Busy) && Ctx.Player.Found;
                 _idleFrames = idle ? _idleFrames + 1 : 0;
                 done = _idleFrames >= 3;
             }

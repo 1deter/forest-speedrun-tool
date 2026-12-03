@@ -25,6 +25,10 @@ namespace ForestOverlay.Core
         /// points ask Run.Refuse(...) first.
         public RunMode Run;
 
+        /// A run spot's start through the game's own load (T-0469). Null in
+        /// tests.
+        public IRunStart RunStart;
+
         /// A few seconds of text on screen, for when no panel is open.
         public Notice Notice;
 

@@ -117,6 +117,7 @@ namespace ForestOverlay.Modules
         {
             base.Initialise(ctx);
             _bridge = new SavestateBridge(ctx.Log);
+            _gameSave = new GameSave(ctx.Log);
             _keeper = new PickupKeeper(ctx.Log);
             _book = new BookPages(ctx.Log);
             _panels = new PanelKeeper(ctx.Log);
@@ -213,6 +214,7 @@ namespace ForestOverlay.Modules
             WatchLoads();
             PathfindingWatch.Tick();
             DrainWrites();
+            _gameSave.Tick();
             if (_nature != null) _nature.Tick();
 
             // A reset that closed the book: free a pitch lock it left
@@ -2167,7 +2169,62 @@ namespace ForestOverlay.Modules
         // ------------------------------------------------------------------
         // Segment start states - called by the Practice module.
 
-        public bool Busy { get { return _busy || _timingLoad; } }
+        public bool Busy { get { return _busy || _timingLoad || (_gameSave != null && _gameSave.Busy); } }
+
+        private GameSave _gameSave;
+        private readonly Dictionary<string, bool> _gameSaveKnown = new Dictionary<string, bool>();
+
+        /// The spot's start state is the game's own save (a `resume` line),
+        /// not a capture - what makes a spot with a Run category a run spot
+        /// (Data/RunPreset.IsRunSpot). Cached by id + start-state hash
+        /// (every start-state change renames the hash), so a per-frame
+        /// caller reads the file once.
+        public bool HasGameSave(Segment s)
+        {
+            if (s == null || string.IsNullOrEmpty(s.Id)) return false;
+            string path;
+            string key;
+            try
+            {
+                path = StartStatePath(s);
+                // A spot with no `startstate` line (hand-written, the e2e
+                // suite's) is keyed by the file's time instead: one stat.
+                if (!string.IsNullOrEmpty(s.StartState)) key = s.Id + "|" + s.StartState;
+                else if (File.Exists(path)) key = s.Id + "|@" + File.GetLastWriteTimeUtc(path).Ticks;
+                else return false;
+            }
+            catch (Exception) { return false; }
+            bool known;
+            if (_gameSaveKnown.TryGetValue(key, out known)) return known;
+            known = false;
+            try
+            {
+                if (File.Exists(path))
+                    using (StreamReader r = new StreamReader(path, Encoding.UTF8)) known = SavestateFile.HeaderIsPreset(r);
+            }
+            catch (Exception) { known = false; }
+            _gameSaveKnown[key] = known;
+            return known;
+        }
+
+        /// The game's current slot ("Slot 3"), "" with none.
+        public string GameSaveSlot { get { return _gameSave != null ? _gameSave.SlotName() : ""; } }
+
+        /// The spot editor's "Save game here" (T-0469, author 2026-12-02):
+        /// the game saves into its current slot its own way (Game/GameSave),
+        /// then that slot's fresh __RESUME__, unchanged, becomes the spot's
+        /// start state (StartStateFromSlot). Null = started (`done` gets
+        /// null or why not), else why it cannot start.
+        public string SaveGameAsStartState(Segment s, Action<string> done)
+        {
+            if (Busy) return "a savestate action is still running";
+            if (Ctx.Run.Refuse("savestates", "start state from a game save")) return Ctx.Run.RefusedText("Saving the game for a spot");
+            return _gameSave.Start(delegate(string error)
+            {
+                if (error == null) error = StartStateFromSlot(s);
+                if (done != null) done(error);
+            });
+        }
 
         public string StartStatePath(Segment s)
         {
@@ -2229,6 +2286,53 @@ namespace ForestOverlay.Modules
                 }
                 done(error);
             });
+        }
+
+        /// A run preset as the spot's start state (T-0469): the current
+        /// slot's own save, verbatim (the `resume` line), with its level
+        /// data copied into `data` for the practice restore and older
+        /// versions. Load the preset from the title screen first (that sets
+        /// the slot). The spot then names the save's hash; saving the
+        /// segment is the caller's. Null when written, else why not.
+        public string StartStateFromSlot(Segment s)
+        {
+            if (Busy) return "a savestate action is still running";
+            if (Ctx.Run.Refuse("savestates", "start state from the slot")) return Ctx.Run.RefusedText("Start state from the slot");
+            if (PlayerRef.AtTitleScreen) return "load the save from the title screen first";
+            string name, level, data, error;
+            string save = _bridge.ReadSlotSave(out name, out level, out data, out error);
+            if (save == null) return error;
+
+            bool creative;
+            SavestateFile f = new SavestateFile();
+            f.Name = s.Name;
+            f.Level = level;
+            f.Difficulty = name;
+            f.BaseDifficulty = RunPreset.LoadDifficulty(name, out creative);
+            f.Created = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+            f.PluginVersion = OverlayPlugin.PluginVersion;
+            bool inEndgame, inCaves;
+            if (_bridge.ReadAreaFlags(data, out inEndgame, out inCaves)) f.InCave = inCaves;
+            f.StreamingUnloaded = _bridge.MemorySafeSaveMode;   // a slot save unloads streaming only in this mode
+            if (Ctx.Player.Found)
+            {
+                Vector3 at = Ctx.Player.Transform.position;   // the save's place when nothing moved since its load
+                f.X = at.x; f.Y = at.y; f.Z = at.z;
+            }
+            f.Resume = save;
+            f.Data = data;
+            try
+            {
+                string path = StartStatePath(s);
+                string dir = Path.GetDirectoryName(path);
+                if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
+                File.WriteAllText(path, f.Write(), new UTF8Encoding(false));
+            }
+            catch (Exception ex) { return "not written: " + ex.Message; }
+            s.StartState = f.StateHash();
+            Ctx.Log.LogInfo("Savestate: start state of '" + s.Id + "' is now the slot's own save (a run preset, " + name + ", " +
+                            SavestateBridge.Kb(save.Length) + ") - " + s.StartState + ".");
+            return null;
         }
 
         public string DeleteStartState(Segment s)
@@ -2503,28 +2607,13 @@ namespace ForestOverlay.Modules
 
         /// Restores the segment's start state the segment's way; `done` gets
         /// null once the game is back in play (after the load, for a load),
-        /// or the reason it could not.
+        /// or the reason it could not. Practice only: a run spot's Restart
+        /// starts through the game's own load instead (Core/IRunStart,
+        /// T-0469).
         public void RestoreStartState(Segment s, Action<string> done)
         {
-            RestoreStartState(s, false, done);
-        }
-
-        /// The hash of the start state file the last RestoreStartState read
-        /// ("" when it could not read one) - run mode reports the state a
-        /// run spot really loaded, not the one it names (T-0414 F4). SHA-256;
-        /// LastStartStateLegacy is its old FNV-1a, only for a spot that
-        /// names one that way ("" otherwise).
-        public string LastStartStateHash = "";
-        public string LastStartStateLegacy = "";
-
-        /// `runStart`: a run spot's restart (Modules/RunModeModule) - allowed
-        /// in run mode, and always a Full load (author, 2026-10-02).
-        public void RestoreStartState(Segment s, bool runStart, Action<string> done)
-        {
             if (Busy) { done("a savestate action is still running"); return; }
-            if (!runStart && RefusedInRun("restore", done)) return;
-            LastStartStateHash = "";
-            LastStartStateLegacy = "";
+            if (RefusedInRun("restore", done)) return;
 
             RestoreGarbage.Begin();
             SavestateFile f;
@@ -2540,9 +2629,7 @@ namespace ForestOverlay.Modules
             // A shared segment names the state it was timed from; a file
             // that is not that state still restores, but its times will not
             // compare fairly - say so.
-            LastStartStateHash = Segment.StateHash(f.Data);
-            if (Segment.IsLegacyStateHash(s.StartState)) LastStartStateLegacy = Segment.HashText(f.Data);
-            if (s.StartState.Length > 0 && LastStartStateHash != s.StartState && LastStartStateLegacy != s.StartState)
+            if (s.StartState.Length > 0 && !f.StateMatches(s.StartState))
                 Ctx.Log.LogWarning("Savestate: the start state file of '" + s.Id + "' is not the one the segment expects (" +
                                    s.StartState + ") - recapture it to make it so.");
             RestoreGarbage.Mark("start state hash");
@@ -2550,8 +2637,7 @@ namespace ForestOverlay.Modules
             _startFile = f;
             _startFileFor = s.Id;
             string what = "start state of '" + s.Name + "'";
-            if (runStart) Ctx.Log.LogInfo("Savestate: " + what + " starts a run - a Full load.");
-            if (runStart || s.StartRestoreWithLoad || MustLoad(f, what))
+            if (s.StartRestoreWithLoad || MustLoad(f, what))
             {
                 Ctx.Practice.Mark("savestate restore (load)");
                 PickupKeeper.Armed = true;
@@ -2559,13 +2645,6 @@ namespace ForestOverlay.Modules
                 _greebles.Restore(f.Greebles, false);
                 _breakables.Restore(f.Broken, false);
                 string err = _bridge.RestoreWithLoad(f.Data, f.Difficulty, f.BaseDifficulty);
-                // A run starts as a fresh game of the capture's mode: no
-                // cheat a console / bridge left on (statics outlive loads).
-                if (runStart && err == null)
-                {
-                    string cheats = _bridge.ResetModeCheats();
-                    if (cheats.Length > 0) Ctx.Log.LogInfo("Savestate: " + what + ": " + cheats + ".");
-                }
                 StartLoad(what + " with load", err, AfterLoad(f, done));
             }
             else

@@ -220,14 +220,13 @@ capture's mode. Found:
 | Quick load into another difficulty (Normal capture in a Hard / Peaceful game, Peaceful capture in a Normal one) | kept the live game's difficulty: its `GameSettings` (Hard: cannibal damage x2, health regen 0.5, ...), spawn caps (Hard 4 skinny + 2 regular, Normal 6 skinny), Peaceful's no enemies (`Cheats.NoEnemies`, 0 spawners) | a Full load (`MustLoad`, `SavestateFile.ModeMismatch`), as for Creative <-> survival |
 | Full load across Normal / Hard / Peaceful / Creative, either way | as the fresh game of the capture's mode (only `Init` Continue, as any saved game, and the clock's few seconds) | unchanged |
 | Full load of a Creative file without `basedifficulty` (before v0.24.211) | kept the live game's difficulty under Creative (e.g. Hard) | Peaceful, the game's own rule for Creative (`LevelSerializer.Resume`) |
-| A cheat left on by the console / bridge / a mod (`GodMode`, `InfiniteEnergy`, `NoSurvival`, `Creative`, `UnlimitedHairspray`) | came through any Full load (statics; the game's own load keeps them too) | **a run spot's start** turns them off once its load has started; a Creative capture's `GameMode_Creative` turns its four back on as it loads |
+| A cheat left on by the console / bridge / a mod (`GodMode`, `InfiniteEnergy`, `NoSurvival`, `Creative`, `UnlimitedHairspray`) | came through any Full load (statics; the game's own load keeps them too) | **a run spot's start** turns them off before its load (since T-0469 a run start is not a savestate restore: `Game/RunReset`, docs/run-mode.md *What starts a run*); a Creative save's `GameMode_Creative` turns its four back on as it loads |
 
 Log: `Savestate restore (load): difficulty Hard -> Normal for the load
 (the capture's).`, `Savestate restore (load): prefab list filled as the
 menu's load does (352 prefabs; empty after a new game this launch).` (also
 `(in place)` and `Savestate slot load` - the death reload's `Resume` in
-game), `Savestate: start state of '<spot>': cheats off for the run's start
-...: GodMode, InfiniteEnergy.`, and `Savestate: ... restores with a Full
+game), and `Savestate: ... restores with a Full
 load - captured in a Normal game, this one is Hard - the load sets the
 difficulty.`
 
@@ -246,8 +245,12 @@ So a preset's own `SaveEntry` through the menu's loader (`Game/TitleLoad`
 with no `AfterLoad`) gives the save as the game does; a capture of a
 preset is not the preset (other bytes, serialized seconds later, and a
 v3 preset's greeble states land on another zone list - game-notes *What
-the game's own load keeps and what it rolls again*). Build plan:
-`tasks/notes/T-0469.md`.
+the game's own load keeps and what it rolls again*). **Built in T-0469**:
+a run spot no longer goes through this module at all (docs/run-mode.md
+*What starts a run*); `RestoreStartState` is practice only. A start
+state file may carry a `resume` line (a run preset: the game's own save,
+`Data/SavestateFile`); the practice restore still loads its `data`, and
+the spot's `startstate` hash is then the save's (`SavestateFile.HashedText`).
 
 ## Reload the save in place on death (2026-10-04, unreleased)
 

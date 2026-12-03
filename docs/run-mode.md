@@ -100,13 +100,70 @@ advantage.
 
 - **A run spot.** A spot with a run category (`run = Any%`, the editor's
   *Run* field; author: only *marked* spots, so packs can still hold
-  practice segments) and a start state. Restart (F7, the Runs tab, the
-  editor) on it restores the start state with a **Full load, always**
-  (author: "i don't trust [Quick load] to fully replicate everything" -
-  Quick load gets a thorough test later to speed run starts up), and the
-  attempt starts once the player stands at the spot. The report's
-  `started` line names the category, the spot (community or own, its id)
-  and the start-state hash.
+  practice segments) **and** the game's own save as its start state (a
+  run preset - author, 2026-12-02: a spot is a run spot only once fully
+  configured). A category over a capture (or no start state) is a plain
+  practice spot: its Restart restores the capture, no run, no refusal;
+  the editor says what is missing. Restart (F7, the Runs tab, the
+  editor) on it loads the start state **through the game's own load**
+  (T-0469; decisions.md *Refactor and race build*) - not the savestate
+  restore: no fix-ups after the load (`SavestateModule` is not involved,
+  no `Savestate ...` line), and no teleport after: the save puts the
+  player where it has them, as vanilla does. The attempt starts once in
+  game. The report's `started` line and the chain header name the
+  category, the spot (community or own, its id) and the start-state hash
+  - SHA-256 of the preset save as shipped.
+- **How it loads** (`Core/IRunStart`, `Game/RunStartLoad`): the mode's
+  cheat statics off first (`GodMode`, `InfiniteEnergy`, `NoSurvival`,
+  `Creative`, `UnlimitedHairspray` - they survive the game's own load,
+  T-0468); game type Standard and InitType Continue (what the title
+  screen / the pause menu's exit leave); then from the title screen the
+  menu's own load (`Game/TitleLoad`), in game T-0531's in-game reload
+  (prefab list, the rain bonus reset, `LevelSerializer.Resume`). Once in
+  game the slot is set to none (no save slot is read or written; a later
+  in-game save asks for a slot). The run start owns the one timeout
+  (180 s); until it ends, a Resume read the preset does not answer gets
+  nothing, never the runner's slot (`Data/PresetServe`, tested; log
+  `TitleLoad: ... the runner's slot is not read; nothing loads.`).
+- **A run preset** is the game's own save held in the start state file:
+  the `.fosave`'s `resume` line is a slot's `__RESUME__` text verbatim
+  (author, 2026-12-02: the stable form that replicates vanilla exactly;
+  a capture of a preset is other bytes - T-0468). The game's own Resume
+  reads it in place of the slot's file and sets the difficulty from the
+  save's name; its hash is the run's start-state hash. The file still
+  carries the save's level data as `data` (older versions and the
+  practice restore read that; they ignore `resume`).
+- **Making one: Save game here** (the spot editor, beside the *Run*
+  field; a run admin sets it once - author, 2026-12-02, round 2: "save
+  now, then use it"). The game saves into its current slot its own way,
+  exactly as a player at a shelter (`Game/GameSave`: `PlayerStats.
+  JustSave` + the slot screen's `OnSlotSelection`; game-notes *The
+  game's own save*), then that slot's freshly written `__RESUME__`,
+  unchanged, becomes the start state (hash = the file's SHA-256), and
+  the spawn moves to where the player stands. Never a copy of an older
+  save, never a capture. Always a second click within 3 s (it overwrites
+  the slot: `Saves the game into Slot N as the start state. [It
+  replaces the current one.] Click again within 3 s.`), then `Saving
+  the game...` and `Saved - F7 starts a <category> run.` (no category
+  yet: `Saved.`), or `Not saved: <reason>.` - refused when the game
+  cannot save: no slot (a
+  run start or the title-screen practice load sets none), dead, the
+  overlook area, a multiplayer client, a load running, run mode. Log
+  `Game save: saving into Slot N ...` / `saved Slot N in N s`, then
+  `Savestate: start state of '<id>' is now the slot's own save`. The
+  bridge: `call ..._modules[practice].BridgePresetFromSlot <spot id>`
+  runs the same flow. It stays in the practice file (rule 12): it is
+  the spot editor's setup, and runners get run spots ready-made.
+- **The Run field opens once the save is there** (`Data/RunPreset.
+  RunFieldOpen` / `RunFieldNote`, tested): with no game save it takes
+  no typing and says `A run needs a game save first: Save game
+  here.`; a category set before stays editable (to clear it), restarts
+  as practice and says `Not a run spot yet - Save game here first.` The
+  start strip names a run (`Restart starts a run (Any%).`) only for a
+  run spot. Runner-facing text names what the runner needs, never how
+  it works (author, 2026-12-03); the log keeps the mechanism. Cannibal
+  families and greebles are rolled again on every start, as vanilla does
+  (author, 2026-12-02: fine for runs).
 - **Restart on the run spot during a run is a reset** - the attempt ends,
   the next starts after the load. Only a run spot's Restart is allowed in
   run mode; every other one stays locked. The title screen is a reset too
@@ -117,10 +174,11 @@ advantage.
   spot - the attempt starts in the game as it is; after a reset, the next
   game loaded (new or saved) is the next attempt.
 - **A new game no longer starts a run** (phase 1's trigger, removed).
-- **The game mode follows the start state** (v0.24.211): a Creative
-  capture in a Normal game switches the game to Creative with the load and
-  back. Saving in game afterwards writes that mode into the slot (author:
-  fine - "they could do the same in reverse"; never blocked).
+- **The game mode follows the start state** (v0.24.211; since T-0469
+  the save's own name decides, through Resume): a Creative preset in a
+  Normal game switches the game to Creative with the load and back.
+  Saving in game afterwards writes that mode into the slot picked
+  (author: fine - "they could do the same in reverse"; never blocked).
 
 ## Codes and receipts (phase 2, v0.24.216)
 

@@ -12,8 +12,10 @@ SMOKE = False
 TASKS = ["T-0139"]
 
 LISTS = ["OtherPlugins", "OtherPatchers", "OtherCode", "ForeignPatches", "Cheats", "Flags"]
-# Start states kept with the suite (Slot 1 is a Creative save): Normal on the
-# surface (cm-normal-2, v0.24.245), Creative on the surface (Cave 5's start).
+# Start states kept with the suite: run presets (the game's own save in the
+# `resume` line - a category over a capture is a practice spot, T-0469):
+# the __RESUME__ files of the author's Slot 3 (Normal) and Slot 2
+# (Creative), unchanged, 2026-12-02. The spots carry no `startstate` line.
 STATES = Path(__file__).parent / "states"
 SPOTS = [("e2e-run-normal", "Normal", STATES / "normal.fosave"),
          ("e2e-run-creative", "Creative", STATES / "creative.fosave")]
