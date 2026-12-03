@@ -1,6 +1,7 @@
 """Run mode's integrity check on this install: a run started from a Normal and from a Creative start
 state reports no NOT OK but the bridge's own flag (gotcha 82). A run starts only on a run spot's
 Restart (docs/run-mode.md *What starts a run*); each attempt is deleted from the site after (10c)."""
+import re
 import shutil
 import time
 from pathlib import Path
@@ -9,7 +10,7 @@ import e2e
 
 NAME = "run mode integrity: runs from a Normal and a Creative start state"
 SMOKE = False
-TASKS = ["T-0139"]
+TASKS = ["T-0139", "T-0469"]
 
 LISTS = ["OtherPlugins", "OtherPatchers", "OtherCode", "ForeignPatches", "Cheats", "Flags"]
 # Start states kept with the suite: run presets (the game's own save in the
@@ -26,7 +27,13 @@ def attempt(t, spot, mode):
     rm = g.mod("runmode")
     mark = t.log.mark()
     g.run("restart " + spot, timeout=240)
-    t.log.wait(r"Run mode: attempt \d+ started", mark, 120, "the %s run spot's Restart" % mode)
+    started_line = t.log.wait(r"Run mode: attempt \d+ started.*", mark, 120, "the %s run spot's Restart" % mode).group(0)
+    # T-0469: the run came from the spot's game save through the game's own
+    # load, and no savestate code ran for it.
+    t.check(re.search(r"start state [0-9a-f]{64}, a preset save", t.log.since(mark)) is not None,
+            "%s: the run started from the spot's game save" % mode, started_line)
+    sv = [l for l in t.log.since(mark).splitlines() if "Savestate" in l]
+    t.check(not sv, "%s: no savestate lines during the run start" % mode, "; ".join(sv[:3]))
     m = t.log.wait(r"Run mode: attempt \d+ is (\S+?) \(", mark, 60, "the site's attempt id")
     t.attempts.append(m.group(1))
     t.ok("%s: attempt %s" % (mode, m.group(1)))
