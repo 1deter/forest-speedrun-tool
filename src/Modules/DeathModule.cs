@@ -249,7 +249,7 @@ namespace ForestOverlay.Modules
             {
                 // Read the slot now, while the game that owns it is alive.
                 _quickLoadSlot = ReadSlot();
-                DeathDecision d = DeathPlan.Decide(Choice, Situation(kind, _quickLoadSlot >= 0));
+                DeathDecision d = DeathPlan.Decide(Choice, Situation(kind, DeathPlan.IsSlot(_quickLoadSlot)));
                 _lastDeath = DateTime.Now.ToString("HH:mm:ss") + " (" + kind + "): " + d.Text;
                 Ctx.Log.LogInfo("Death (" + kind + ", " + Choice + "): " + d.Text + ".");
                 switch (d.Outcome)
@@ -306,6 +306,7 @@ namespace ForestOverlay.Modules
             s.ReloadForced = Ctx.Run.Forces("reload");
             s.ReloadInPlace = _inPlaceCfg.Value;
             s.RunActive = Ctx.Run.Active;
+            s.RunSpotCurrent = _practice != null && _practice.CurrentIsRunSpot;
             return s;
         }
 
@@ -386,7 +387,9 @@ namespace ForestOverlay.Modules
             if (_pendingRevive)
             {
                 _pendingRevive = false;
-                Ctx.Practice.Mark("death revive");
+                // A run spot's Restart is a run's reset, not practice: no
+                // mark on the attempt it ends (T-0552).
+                if (_practice == null || !_practice.CurrentIsRunSpot) Ctx.Practice.Mark("death revive");
                 bool teleportOnly = _reviveOutcome == DeathOutcome.ReviveAtSpot;
                 if (_practice != null)
                 {
@@ -579,7 +582,7 @@ namespace ForestOverlay.Modules
                 if (kind == DeathKind.Multiplayer)
                     text = "Next death: the game's own - multiplayer is never changed.";
                 else
-                    text = "Next death: " + DeathPlan.Decide(Choice, Situation(kind, ReadSlot() >= 0)).Text + ".";
+                    text = "Next death: " + DeathPlan.Decide(Choice, Situation(kind, DeathPlan.IsSlot(ReadSlot()))).Text + ".";
             }
             if (text != _nextDeathShown) { _nextDeathShown = text; _nextDeathText.text = text; }
         }

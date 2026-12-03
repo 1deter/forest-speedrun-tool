@@ -74,6 +74,54 @@ namespace ForestOverlay.Tests
             Assert.Contains("no save slot", DeathPlan.Decide(DeathChoice.ReloadSave, s).Text);
         }
 
+        // T-0552: GameSetup.Slot 0 is "none" (a run spot's load sets it).
+        [Fact]
+        public void SlotNoneIsNeverASlotToReload()
+        {
+            Assert.False(DeathPlan.IsSlot(0));
+            Assert.False(DeathPlan.IsSlot(-1));
+            Assert.True(DeathPlan.IsSlot(1));
+            Assert.True(DeathPlan.IsSlot(5));
+
+            DeathSituation s = Base();
+            s.SlotKnown = DeathPlan.IsSlot(0);
+            Assert.Equal(DeathOutcome.GameDeath, Out(DeathChoice.ReloadSave, s));
+            // A run spot outside a run is still no slot.
+            s = WithSpot(true, true);
+            s.SlotKnown = false;
+            s.RunSpotCurrent = true;
+            Assert.Equal(DeathOutcome.GameDeath, Out(DeathChoice.ReloadSave, s));
+        }
+
+        // Author 2026-12-03: in a run from a run spot, Reload save on death
+        // ends the attempt - the run spot's Restart, a new attempt.
+        [Fact]
+        public void ReloadInARunFromARunSpotRestartsTheRun()
+        {
+            DeathSituation s = WithSpot(true, true);
+            s.SlotKnown = false;
+            s.RunActive = true;
+            s.RunSpotCurrent = true;
+            DeathDecision d = DeathPlan.Decide(DeathChoice.ReloadSave, s);
+            Assert.Equal(DeathOutcome.RestartSpot, d.Outcome);
+            Assert.Contains("a new attempt", d.Text);
+
+            // Forced by the category over the game's own death: the same.
+            s.ReloadForced = true;
+            Assert.Equal(DeathOutcome.RestartSpot, Out(DeathChoice.GameDeath, s));
+
+            // Locked by the category: the game's own death.
+            s.ReloadForced = false;
+            s.ReloadLocked = true;
+            Assert.Equal(DeathOutcome.GameDeath, Out(DeathChoice.ReloadSave, s));
+
+            // A run from a real slot reloads the slot as before.
+            s = WithSpot(true, true);
+            s.RunActive = true;
+            s.RunSpotCurrent = true;
+            Assert.Equal(DeathOutcome.ReloadSave, Out(DeathChoice.ReloadSave, s));
+        }
+
         [Fact]
         public void MultiplayerIsNeverTouched()
         {

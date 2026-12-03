@@ -49,7 +49,10 @@ advantage.
   player mid-run could stop a fall).
 - **Reload save on death stays on in a run** (author, 2026-10-02: an
   optional QoL that saves runners menuing and load waits). The attempt goes
-  on through that reload (v0.24.210). The practice revive (back to a spot)
+  on through that reload (v0.24.210) - except in a run started from a run
+  spot, whose save is in no slot: there the reload is the run spot's
+  Restart, which ends the attempt as a reset and starts a new one (author,
+  2026-12-03, T-0552; decisions.md). The practice revive (back to a spot)
   stays locked. Run mode **never switches it on**. (Until T-0531 it did not follow the
   runner's *Skip the title screen* setting: in a run the reload went through
   the menu path, until T-0464 proved the in-game path

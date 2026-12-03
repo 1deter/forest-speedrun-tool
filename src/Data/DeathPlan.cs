@@ -65,6 +65,7 @@ namespace ForestOverlay.Data
         public bool ReloadLocked;      // "reload"
         public bool ReloadForced;      // "reload" forced on for the run
         public bool RunActive;         // run mode: a reload is the game's own load only
+        public bool RunSpotCurrent;    // the current spot is a run spot (its save is in no slot)
     }
 
     /// What decides whether a reload can be done in place, gathered at the
@@ -177,7 +178,15 @@ namespace ForestOverlay.Data
             if (s.Kind == DeathCase.BossWake && !s.ReloadInBoss)
                 return Game(s, lead + "you are in the boss fight and 'Also in the boss fight' is off");
             if (!s.SlotKnown)
+            {
+                // A run from a run spot: its save is in no slot, and
+                // reloading it is starting the run again - the run spot's
+                // Restart, a new attempt (author, 2026-12-03, T-0552).
+                if (s.RunActive && s.RunSpotCurrent && s.HasSpot)
+                    return Make(DeathOutcome.RestartSpot, "restarts the run from '" + Name(s) + "' (a new attempt)",
+                                lead + (chosen ?? "Reload save on death") + "; a run spot's save is in no slot, so the run starts again");
                 return Game(s, lead + "no save slot to reload");
+            }
 
             string why = chosen ?? (s.ReloadForced ? lead + "the run's category forces Reload save on death"
                                                    : instead ?? "no spot applies");
@@ -187,6 +196,11 @@ namespace ForestOverlay.Data
                         : "reloads your save in place (a Quick load of the slot's save; marks practice)";
             return Make(DeathOutcome.ReloadSave, what, why);
         }
+
+        /// GameSetup.Slot as an int: 0 is "none" (a run spot's or a
+        /// capture's load sets it, Game/TitleLoad), never a slot to reload
+        /// (T-0552: slot 0 healed in game, or loaded Slot 1 via the title).
+        public static bool IsSlot(int slot) { return slot > 0; }
 
         /// QuickLoadSkipMenu decides in a run too (T-0531, author 2026-12-02;
         /// T-0463's menu-only rule lifted once T-0464 and the T-0531 samples
