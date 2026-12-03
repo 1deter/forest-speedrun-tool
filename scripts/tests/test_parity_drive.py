@@ -62,10 +62,11 @@ class Plans(unittest.TestCase):
             i = p.index(("label", "P4"))
             self.assertEqual(p[i + 1], ("action", "die"))   # the label is written before the death
             self.assertEqual(p[-2], ("wait_load", "P4"))
-        # vanilla: the game's own death, then the manual reload; tool: the run's Reload save on death
+        # the game's own death on both sides, then vanilla's manual reload / the run's reset (F7 in game)
         self.assertEqual(v[v.index(("action", "die")) + 1:v.index(("action", "die")) + 5],
                          [("settle", "death"), ("pause_exit",), ("wait_title",), ("menu_load",)])
-        self.assertEqual(t[t.index(("action", "die")) + 1], ("wait_load", "P4"))
+        self.assertEqual(t[t.index(("action", "die")) + 1:t.index(("action", "die")) + 4],
+                         [("settle", "death"), ("key", "f7"), ("wait_load", "P4")])
         self.assertNotIn(("pause_exit",), t)
 
     def test_p6_holds_idle(self):

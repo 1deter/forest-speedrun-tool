@@ -26,13 +26,17 @@ Paths (tasks/notes/T-0533.md, Test plan; round 2: P1 P2, round 3: P3 P4 P6):
       tool: the restart key in game. The second load is the P2 sample.
   P3  reset through the title: as P2, but the tool side also exits to the
       title (Esc -> Exit to main menu) and starts the run there (F7).
-  P4  death reload: as P2's first load, then the sampler's one named
-      action "die" (PlayerStats.Fell, the same on both sides; action.txt).
-      Vanilla: the game's own death (the capture), --death-settle s, then
-      Esc -> Exit to main menu -> Continue. Tool: the run's Reload save on
-      death (the cfg's [Deaths] OnDeath must be ReloadSave - checked).
+  P4  death, then back to the start: as P2's first load, then the
+      sampler's one named action "die" (PlayerStats.Fell, the same on both
+      sides; action.txt), the game's own death (the capture) on both sides,
+      --death-settle s, then vanilla: Esc -> Exit to main menu -> Continue;
+      tool: the restart key in game (the run's reset). A run's Reload save
+      on death is not this path: a run spot whose category is not on the
+      site gets the default lock ("everything locked", reload included -
+      bridge 2026-12-03), so a run's death is the game's own (P5, later).
   P6  idle: as P1, held --idle s (default 600) standing at the start.
-P5 (death, menu path) and P7-P11 are later rounds.
+P5 (a run's Reload save on death, in game and menu path) and P7-P11 are
+later rounds.
 
 The tool side's run spot: `--preset <.fosave>` installs a spot holding that
 file (a run preset: the game's own save in its `resume` line, e.g.
@@ -136,10 +140,8 @@ def plan(path, side):
     elif path == "P3":
         steps += through_title
     elif path == "P4":
-        steps += [("action", "die")]
-        if side == "vanilla":
-            steps += [("settle", "death")] + through_title
-        # tool: the run's Reload save on death loads by itself
+        steps += [("action", "die"), ("settle", "death")]
+        steps += through_title if side == "vanilla" else [("key", "f7")]   # P2's reset, after the death
     return steps + [("wait_load", path), ("hold", "main")]
 
 
@@ -437,9 +439,9 @@ def main(argv=None):
     if g.running():
         print("parity-drive: The Forest is running - close it first (each sample is a fresh launch)")
         return 2
-    if args.side == "tool" and args.path == "P4" and cfg_value(g.cfg_text(), "Deaths", "OnDeath") != "ReloadSave":
-        print("parity-drive: tool P4 needs [Deaths] OnDeath = ReloadSave in com.deter.forestoverlay.cfg (now %s)"
-              % cfg_value(g.cfg_text(), "Deaths", "OnDeath"))
+    if args.side == "tool" and args.path == "P4" and cfg_value(g.cfg_text(), "Deaths", "OnDeath") not in (None, "GameDeath"):
+        print("parity-drive: tool P4 compares the game's own death - [Deaths] OnDeath is %s, set it to GameDeath "
+              "(a run's reload on death is P5)" % cfg_value(g.cfg_text(), "Deaths", "OnDeath"))
         return 2
     results = []
     try:
