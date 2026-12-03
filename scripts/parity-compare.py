@@ -336,6 +336,26 @@ def fmt(v):
     return s if len(s) <= 60 else s[:57] + "..."
 
 
+# The machine's state outside the game that changes what the game does (round 3, 2026-12-03): with the
+# Steam client up SteamAPI initialises and the achievements / endgame events gain subscribers; without it
+# they stay empty. Samples are compared only within one environment.
+ENVIRONMENT = (("steam", "statics@load+5.Assembly-CSharp-firstpass.values.Steamworks.SteamAPI._initialized"),)
+
+
+def environment(fields):
+    """(name, value) pairs of a sample's environment (ENVIRONMENT)."""
+    return tuple((name, fields.get(key, ABSENT)) for name, key in ENVIRONMENT)
+
+
+def mixed_environment(samples):
+    """The environment names whose value differs between these samples (sorted)."""
+    seen = defaultdict(set)
+    for f in samples:
+        for name, v in environment(f):
+            seen[name].add(json.dumps(v))
+    return sorted(n for n, vals in seen.items() if len(vals) > 1)
+
+
 def report(vanilla, tool, path_filter=None, show=15, margin=0.10, alpha=0.01, log=print):
     result = {}
     by_path = defaultdict(list)
@@ -348,6 +368,10 @@ def report(vanilla, tool, path_filter=None, show=15, margin=0.10, alpha=0.01, lo
         if path_filter and p != path_filter:
             continue
         vs = [x[0] for x in by_path[p]]
+        mixed = mixed_environment(vs + [x[0] for x in tby_path.get(p, [])])
+        if mixed:
+            log("\n!! %s: the samples differ in their environment (%s) - split them before reading the result"
+                % (p, ", ".join(mixed)))
         classes = classify(vs)
         rows = aa_table(classes)
         log("\n== %s: vanilla A/A over %d sample(s) ==" % (p, len(vs)))
@@ -358,7 +382,7 @@ def report(vanilla, tool, path_filter=None, show=15, margin=0.10, alpha=0.01, lo
             if r["fields"]:
                 log("%-26s %8d %8d %8d %9d" % (s + " " + SYSTEM_NAMES[s], r["fields"], r["deterministic"],
                                                r["varying"], r["unordered"]))
-        result[p] = {"aa": rows, "vanilla_files": [f for _x, f in by_path[p]]}
+        result[p] = {"aa": rows, "vanilla_files": [f for _x, f in by_path[p]], "mixed_environment": mixed}
         ts = [x[0] for x in tby_path.get(p, [])]
         if not ts:
             continue

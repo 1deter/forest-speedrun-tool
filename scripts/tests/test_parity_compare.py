@@ -181,6 +181,21 @@ class Round3(unittest.TestCase):
         self.assertEqual(C.judge_random([15, 16, 17] * 4, [25, 26, 27] * 4)["verdict"], "different")
 
 
+class Environment(unittest.TestCase):
+    KEY = "statics@load+5.Assembly-CSharp-firstpass.values.Steamworks.SteamAPI._initialized"
+
+    def test_mixed_steam_flagged(self):
+        a = dict(C.load_sample(sample("vanilla", "P1", 1, 17))[1])
+        b = dict(a)
+        a[self.KEY], b[self.KEY] = True, False   # firstpass's statics record, Steam up / not
+        self.assertEqual(C.mixed_environment([a, a]), [])
+        self.assertEqual(C.mixed_environment([a, b]), ["steam"])
+        out = []
+        res = C.report([("P1", {}, a, "a"), ("P1", {}, b, "b")], None, log=out.append)
+        self.assertEqual(res["P1"]["mixed_environment"], ["steam"])
+        self.assertTrue(any("differ in their environment (steam)" in l for l in out))
+
+
 class Cli(unittest.TestCase):
     def test_folders(self):
         d = tempfile.mkdtemp()
