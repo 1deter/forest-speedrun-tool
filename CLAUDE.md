@@ -170,13 +170,19 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   T-0547 (pin a new game's plane spawn, instant control - the standard
   run start), T-0539 (official run spots, admin flow), T-0544, T-0545.
 
-- **2026-12-02 (v0.24.432, main):** T-0533 round 2 merged + pushed
-  (checker accept): the sampler reads each cannibal's AI FSM states and
-  greeble drawn kinds; a derived static read leaves the base .cctor alone
-  (game-notes); parity-drive.py (P1 / P2 by real input) and
-  parity-compare.py; vanilla A/A pipeline proved live (greeble kinds vary
-  between vanilla loads). Next round (task notes): the T side starts from
-  the preset - waits on T-0469 - then P3-P11 + fixtures on the vanilla side.
+- **2026-12-03 (v0.24.434, main):** T-0533 round 3 merged (checker
+  accept after one block for a silent descope): the T side starts from a
+  run spot over the preset; fixtures (cave mouth, about to die, vault
+  door) in tools/ParitySampler/fixtures; P3-P6 + P8 sampled both sides,
+  no 'different' field. Found: T-0551 (in-game reload kept the old
+  game's EventRegistry subscriptions, 30 vs 15) - fixed + released in
+  v0.24.434, live 15 on a hand deploy; release check owes the practice
+  death reload + a cannibal contact. T-0552 (a death reload in a run
+  loads slot 0) answered: it ends the attempt (decisions.md). T-0550
+  (run start leaves the save user id / slot blank) to check. T-0549
+  filed + answered: consented automatic problem reports via the site.
+  Next: T-0552, then T-0533 round 4 (run-mode P4 / P5, P7, P9-P11, the
+  campaign), T-0547, T-0539.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

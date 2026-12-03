@@ -2,6 +2,16 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-03 (v0.24.434 handoff, T-0533 round 3)
+
+- **2026-12-02 (v0.24.432, main):** T-0533 round 2 merged + pushed
+  (checker accept): the sampler reads each cannibal's AI FSM states and
+  greeble drawn kinds; a derived static read leaves the base .cctor alone
+  (game-notes); parity-drive.py (P1 / P2 by real input) and
+  parity-compare.py; vanilla A/A pipeline proved live (greeble kinds vary
+  between vanilla loads). Next round (task notes): the T side starts from
+  the preset - waits on T-0469 - then P3-P11 + fixtures on the vanilla side.
+
 ## Moved out 2026-12-03 (v0.24.433 handoff, T-0469)
 
 - **2026-12-02 (v0.24.432, main):** T-0538 pushed (checker accept): the
