@@ -3324,7 +3324,9 @@ of 11 more death-menu and 10 more in-game loads:
   `EnemyContactCondition.OnEnemyContact`) where a fresh load or the menu
   path holds 15, and `Player` 96 live callbacks instead of 89 (`AddedItem`
   6 / 5, `BuiltStructure` 5 / 3, `StoryProgress` 8 / 4) - every in-game
-  sample (P2 x2, P4 x2) against every menu one (P1, P3, vanilla P2 / P4).
+  sample (P2 x2, a death then F7 x2, Reload save on death from in game
+  x1) against every menu one (P1, P3, P5's reload through the title,
+  vanilla P2 / P4 / P5).
   `call static:TheForest.Tools.EventRegistry Clear` before the in-game F7
   gave 15 again. An old condition's callback ends in `SetDone` -> the old
   task's `OnStatusChange` (IL). T-0551. T-0464's snapshot counted the
@@ -3926,6 +3928,15 @@ address (instruction end + X).
 `Cave_01`-`10`, `HC`, `Snow`, `Junk`, `IE`, `IW` - the caves connect) and
 unloads `MainSceneGreebles` + `MainSceneWorldStorySpots`; leaving does the
 reverse, with no sweep.
+
+**Walking in through Cave 5's door** (ParitySampler scene events, vanilla
+x2 + the tool x1, T-0533 P8, 2026-12-03; the cave-mouth fixture, W 2.5 s
+then E at `Cave5Door`): the cave flag turns at once, then only
+`CaveProps_Streaming` + `Cave_05_Props_Streaming` load and the two surface
+scenes unload, all within ~0.2 s; walking out (S 1.5 s, E) unloads the two
+and loads the surface pair back ~1.7 s later. The order of the unloads
+against the loads differed between the two vanilla loads - not a tool
+difference.
 
 **The endgame** (`EndgameEntrance/LoadEndgame`, the only `SceneLoadTrigger`):
 `StreamSceneRoutine` calls the **synchronous** `SceneManager.LoadScene
