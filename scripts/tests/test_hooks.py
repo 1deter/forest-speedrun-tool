@@ -195,36 +195,24 @@ class HookProcess(unittest.TestCase):
 
 class StopFindings(unittest.TestCase):
     def test_each_finding(self):
-        out = S.findings("r", [" M src/A.cs"], "0.24.9", False, None, ["T-0005"], ["about 60% less garbage"])
+        out = S.findings("r", [" M src/A.cs"], "0.24.9", False, None, ["about 60% less garbage"])
         joined = "\n".join(out)
         self.assertIn("1 uncommitted change(s) (src/A.cs)", joined)
         self.assertNotIn("not pushed", joined)  # removed, harness review 2026-10-08
         self.assertIn("no tag v0.24.9", joined)
-        self.assertIn("T-0005 is in progress with no running note", joined)
+        self.assertNotIn("running note", joined)  # removed, harness review 2026-12-03
         self.assertIn("gotcha 44", joined)
 
     def test_tag_not_pushed(self):
-        out = S.findings("r", [], "0.24.9", True, False, [], [])
+        out = S.findings("r", [], "0.24.9", True, False, [])
         self.assertEqual(out, ["tag v0.24.9 is not pushed - git push origin v0.24.9 (CI publishes the DLL from it)"])
-        self.assertEqual(S.findings("r", [], "0.24.9", True, True, [], []), [])
-        self.assertEqual(S.findings("r", [], "0.24.9", True, None, [], []), [])  # offline: no claim
+        self.assertEqual(S.findings("r", [], "0.24.9", True, True, []), [])
+        self.assertEqual(S.findings("r", [], "0.24.9", True, None, []), [])  # offline: no claim
 
     def test_claims(self):
         diff = ("+++ b/CHANGELOG.md\n+- Loads about 40% faster.\n+- Measured: 12 ms less per frame (measured A/B).\n"
                 "+- Restores no longer hang.\n- - an old 50% line\n+- 3x less garbage\n")
         self.assertEqual(S.claims(diff), ["- Loads about 40% faster.", "- 3x less garbage"])
-
-    def test_unnoted_tasks(self):
-        d = tempfile.mkdtemp()
-        try:
-            os.makedirs(os.path.join(d, "tasks", "notes"))
-            with open(os.path.join(d, "tasks", "tasks.jsonl"), "w") as f:
-                f.write('{"id":"T-0001","status":"in-progress"}\n{"id":"T-0002","status":"in-progress"}\n'
-                        '{"id":"T-0003","status":"todo"}\n')
-            open(os.path.join(d, "tasks", "notes", "T-0002.md"), "w").close()
-            self.assertEqual(S.unnoted_tasks(d), ["T-0001"])
-        finally:
-            shutil.rmtree(d)
 
     def test_unreviewed_tasks_with_unpushed_commits(self):
         d = tempfile.mkdtemp()
@@ -268,13 +256,13 @@ class StopFindings(unittest.TestCase):
                          ["T-0002", "T-0003"])
 
     def test_stale_finding(self):
-        out = S.findings("r", [], None, None, None, [], [], [], ["T-0152", "T-0153"])
+        out = S.findings("r", [], None, None, None, [], [], ["T-0152", "T-0153"])
         self.assertEqual(len(out), 1)
         self.assertIn("answer T-0152, T-0153", out[0])
         self.assertIn("Where we are", out[0])
 
     def test_unreviewed_finding_names_the_checker(self):
-        out = S.findings("r", [], None, None, None, [], [], ["T-0009"])
+        out = S.findings("r", [], None, None, None, [], ["T-0009"])
         self.assertEqual(len(out), 1)
         self.assertIn("forest-checker", out[0])
 

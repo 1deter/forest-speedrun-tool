@@ -4,7 +4,8 @@
 - uncommitted changes (commits not pushed: removed by the harness review
   2026-10-08 - session-start's ahead line and the checker line cover it),
 - a csproj version with no tag, or a tag not pushed (a bump left half-done),
-- tasks in progress with no running note (tasks.py note) for the next session,
+- (tasks in progress with no running note: removed by the harness review
+  2026-12-03 - nothing got worse in 13 tasks without it),
 - a checker task with a commit not yet pushed and no accept review (docs/harness.md 7d),
 - a changelog line not yet pushed that claims a number with no measurement (gotcha 44),
 - a CLAUDE.md handoff whose **Next:** says to answer a task that no longer asks anything (T-0439).
@@ -47,25 +48,6 @@ def csproj_version(root):
         return m.group(1).strip() if m else None
     except OSError:
         return None
-
-
-def unnoted_tasks(root):
-    """In-progress tasks without a tasks/notes/<id>.md for the next session."""
-    path = os.path.join(root, "tasks", "tasks.jsonl")
-    out = []
-    try:
-        with open(path, encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
-                if not line:
-                    continue
-                t = json.loads(line)
-                if t.get("status") == "in-progress" and \
-                        not os.path.exists(os.path.join(root, "tasks", "notes", t["id"] + ".md")):
-                    out.append(t["id"])
-    except (OSError, ValueError):
-        pass
-    return out
 
 
 def unreviewed_tasks(root, unpushed):
@@ -148,7 +130,7 @@ def claims(diff):
     return out
 
 
-def findings(root, status, version, local_tag, remote_tag, tasks, claim_lines, unreviewed=(), stale=()):
+def findings(root, status, version, local_tag, remote_tag, claim_lines, unreviewed=(), stale=()):
     """The list shown to the model; every input is already fetched, so it is testable."""
     out = []
     if status:
@@ -160,9 +142,6 @@ def findings(root, status, version, local_tag, remote_tag, tasks, claim_lines, u
                    % (version, version))
     elif version and local_tag and remote_tag is False:
         out.append("tag v%s is not pushed - git push origin v%s (CI publishes the DLL from it)" % (version, version))
-    for tid in tasks:
-        out.append("%s is in progress with no running note - python scripts/tasks.py note %s \"where it stands\""
-                   % (tid, tid))
     for tid in unreviewed:
         out.append("%s has unpushed commits and no accept review - spawn forest-checker with \"Check %s\" "
                    "before pushing" % (tid, tid))
@@ -194,9 +173,7 @@ def collect(cwd):
             stale = stale_handoff(f.read(), read_tasks(root))
     except OSError:
         stale = []
-    unnoted = unnoted_tasks(root)
-    unnoted = []  # harness review 2026-12-02: running-note line off; delete this line to switch it back
-    return findings(root, status, version, local_tag, remote_tag, unnoted, claims(diff),
+    return findings(root, status, version, local_tag, remote_tag, claims(diff),
                     unreviewed_tasks(root, unpushed), stale)
 
 

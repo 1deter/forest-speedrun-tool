@@ -423,7 +423,7 @@ the next review is due 30 days after the last row.
 | Date | Component switched off | How to switch it back | Outcome | Decision |
 |---|---|---|---|---|
 | 2026-10-08 | Stop hook's "commits not pushed" line | `scripts/hooks/stop.py` `collect()`: delete the `ahead = 0  # harness review` line | off since 2026-10-07, counted from 2026-10-08 (today's tasks finished with it on); no recorded catch, it set off gotcha 97 (an unchecked merge pushed and deployed); the "no accept review" line, the release skill and session-start's ahead line stay. Compared 2026-10-08: 10-07 (on) 49 finished, checker first-time accept 7/13 (54%), 1.8 reviews per task, 4 loop interventions; 10-08 (off) 53 finished, 44/48 (92%), 1.1, 0 - nothing worse, 0 commits left unpushed; the gain is mostly the loop maturing, so it says little for the line itself | **removed** (author, 2026-10-08) |
-| 2026-12-02 | Stop hook's "in progress with no running note" line | `scripts/hooks/stop.py` `collect()`: delete the `unnoted = []  # harness review` line | - | open |
+| 2026-12-02 | Stop hook's "in progress with no running note" line | `scripts/hooks/stop.py` `collect()`: delete the `unnoted = []  # harness review` line | off since 2026-12-02; no task note says it would have caught anything, no failures recorded. Compared 2026-12-03: 11-29..12-01 (on) 25 finished, checker first-time accept 14/25 (56%), 1.6 reviews per task, 3 loop interventions; 12-02..12-03 (off) 13 finished, 6/11 (55%), 1.6, 4 - nothing worse; a small sample, so a weak signal either way | **removed** (author, 2026-12-03) |
 
 ## Change history
 
