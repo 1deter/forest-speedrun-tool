@@ -166,8 +166,9 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   `LevelSerializer.Resume`; no savestate code, slots untouched. Spot
   editor's Save game here does the game's own save and takes that file;
   a spot is a run spot only once it holds one (author answers in
-  decisions.md). Next: T-0533 round 3; T-0539 (categories carry their
-  preset save) after; ux follow-ups T-0540..T-0544 (4 parked for author).
+  decisions.md *Answers 2026-12-03*). Next: T-0533 round 3; then
+  T-0547 (pin a new game's plane spawn, instant control - the standard
+  run start), T-0539 (official run spots, admin flow), T-0544, T-0545.
 
 - **2026-12-02 (v0.24.432, main):** T-0533 round 2 merged + pushed
   (checker accept): the sampler reads each cannibal's AI FSM states and
