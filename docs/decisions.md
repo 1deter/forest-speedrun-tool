@@ -977,13 +977,20 @@ never used a mod loader), so the install becomes one command. Task T-0529.
 
 ## Answers 2026-12-03
 
-- **Run spots live only in the run file** (author, T-0544): the
-  practice tool shows no run spots - no Run row, no Save game here.
-  The official run version shows only the run UI and a few settings.
-  An official run spot is an admin job: authenticate, submit the spot
-  with its game save, and the site accepts the request before it is
-  official (T-0539). A capture-only spot is never an official run spot
-  (T-0542).
+- **Run spots are configured only in the run file** (author, T-0544 /
+  T-0539, revised the same day): the practice tool lists official run
+  spots load-only - load the run save through the game's own load and
+  practise from there, never a run, no Run row, no Save game here. The
+  official run version shows only the run UI and a few settings; its
+  configuration (Save game here, submit) appears only after an admin
+  signs in, and the site accepts the request before a spot is official.
+  A capture-only spot is never an official run spot (T-0542).
+- **Run start errors** (T-0543, author left it to main): one plain
+  runner line each; the full detail goes to the log for diagnosis.
+- **A save editor for run admins** (author idea, T-0546): research and
+  a plan first - every saved value shown, fair and consistent starts
+  (fresh-save defaults, look, position, spawn moved without re-rolling);
+  what is exposed is decided item by item.
 - **Leaderboards, replays and comparisons in the run file** (author,
   T-0545): built, not only planned - a short plan to pick from, then a
   lean build that keeps the run file uncluttered and sleek.
