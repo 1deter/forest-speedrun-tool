@@ -5,6 +5,11 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.436 - 2026-12-03
+
+- Behind the scenes: the run tools no longer depend on the practice tools - a step toward a separate run file.
+- New config setting [General] Profile: Race loads only the run tools (no practice or developer tools); Practice, the default, loads everything as before.
+
 ## v0.24.435 - 2026-12-03
 
 - In a run started from a run spot, Reload save on death now starts the run again from the spot (a new attempt) instead of healing you in place or loading another save.
