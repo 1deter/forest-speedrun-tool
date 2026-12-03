@@ -5,6 +5,11 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.434 - 2026-12-03
+
+- Resetting a run in game (F7) now starts as clean as a load from the title: the previous game's leftover task listeners are cleared first.
+- Reload save on death with Skip the title screen got the same fix.
+
 ## v0.24.433 - 2026-12-03
 
 - A run spot now starts its run through the game's own load, exactly as the game loads a save.
