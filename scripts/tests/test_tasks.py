@@ -512,7 +512,11 @@ class ReleaseFiles(unittest.TestCase):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def git(self, *a):
-        return self.sp.run(["git"] + list(a), cwd=self.tmp, capture_output=True, text=True, check=True).stdout.strip()
+        # Never the caller's repo: a git hook's GIT_DIR would point every
+        # command here at it (the pre-push run rewrote the real repo, 2026-12-03).
+        import os
+        env = dict((k, v) for k, v in os.environ.items() if not k.startswith("GIT_"))
+        return self.sp.run(["git"] + list(a), cwd=self.tmp, capture_output=True, text=True, check=True, env=env).stdout.strip()
 
     def commit(self, path, msg):
         import os

@@ -206,6 +206,11 @@ def run_steps(sha, steps):
     env = dict(os.environ, DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_NOLOGO="1")
     env.pop("ForestManagedPath", None)   # CI builds against the stub UnityEngine, so does this
     env.pop("FOREST_MANAGED_PATH", None)
+    # The hook runs with git's GIT_DIR (and friends) set: a step that runs
+    # git elsewhere (test_tasks' temp repos) then rewrote the pushing repo -
+    # its config (core.bare, user), main and the worktree's HEAD (2026-12-03).
+    for k in [k for k in env if k.startswith("GIT_")]:
+        env.pop(k)
     try:
         return run_lanes(steps, wt, env, sha)
     finally:

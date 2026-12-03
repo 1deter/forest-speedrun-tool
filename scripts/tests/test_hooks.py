@@ -12,6 +12,10 @@ import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# The temp repos below must never reach the caller's: a git hook's GIT_DIR
+# would point their git (and the Stop hook's) at it (2026-12-03).
+for _k in [k for k in os.environ if k.startswith("GIT_")]:
+    del os.environ[_k]
 sys.path.insert(0, os.path.join(HERE, "..", "hooks"))
 import pre_tool as P  # noqa: E402
 import stop as S  # noqa: E402
