@@ -160,12 +160,14 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-02 (v0.24.432, main):** T-0538 pushed (checker accept): the
-  forest `log` tool cuts each line to 300 chars (`line_chars`, 0 =
-  whole); the running forest MCP needs a stop + rebuild to pick it up.
-  Harness review opened (author): the Stop hook's running-note line off
-  for 5 finished tasks (quality.md *Simplification log*). Next: T-0469
-  (Refactor 18, hard) - T-0533 round 3 waits on it.
+- **2026-12-03 (v0.24.433, main):** T-0469 confirmed (checker accept,
+  forest-tester 5/5 on the release): a run spot starts through the game's
+  own load - the preset (`resume` line, the game's own save) is served to
+  `LevelSerializer.Resume`; no savestate code, slots untouched. Spot
+  editor's Save game here does the game's own save and takes that file;
+  a spot is a run spot only once it holds one (author answers in
+  decisions.md). Next: T-0533 round 3; T-0539 (categories carry their
+  preset save) after; ux follow-ups T-0540..T-0544 (4 parked for author).
 
 - **2026-12-02 (v0.24.432, main):** T-0533 round 2 merged + pushed
   (checker accept): the sampler reads each cannibal's AI FSM states and

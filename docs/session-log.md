@@ -2,6 +2,15 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-03 (v0.24.433 handoff, T-0469)
+
+- **2026-12-02 (v0.24.432, main):** T-0538 pushed (checker accept): the
+  forest `log` tool cuts each line to 300 chars (`line_chars`, 0 =
+  whole); the running forest MCP needs a stop + rebuild to pick it up.
+  Harness review opened (author): the Stop hook's running-note line off
+  for 5 finished tasks (quality.md *Simplification log*). Next: T-0469
+  (Refactor 18, hard) - T-0533 round 3 waits on it.
+
 ## Moved out 2026-12-02 (v0.24.432 handoff, T-0538)
 
 - **2026-12-02 (v0.24.432, main):** T-0533 round 1 merged + pushed: the
