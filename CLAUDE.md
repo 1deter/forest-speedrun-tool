@@ -164,8 +164,8 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   after one revise): in a run from a run spot, Reload save on death is the
   run spot's Restart - the attempt ends as a reset, a new one starts;
   GameSetup.Slot 0 is never a slot. Owed live: die in such a run with
-  Skip the title screen on and off (bridge was down); the Next death
-  wording "restarts the run from X (a new attempt)" is with the author.
+  Skip the title screen on and off (bridge was down; the e2e smoke
+  passed 2/2); the Next death wording approved (decisions.md).
   The pre-push hook's GIT_DIR let a script test rewrite the repo (gotcha
   124, fixed in prepush.py + the tests). Filed T-0553 (practice Full-load
   restore in game skips the T-0551 registry clear). Next: T-0533 round 4.

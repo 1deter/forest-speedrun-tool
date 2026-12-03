@@ -996,6 +996,9 @@ never used a mod loader), so the install becomes one command. Task T-0529.
 - **A death reload in a run ends the attempt** (author, T-0552): in a
   run started from a run spot, Reload save on death ends the attempt -
   reloading the save is starting the run from scratch, a new attempt.
+  Built in v0.24.435 as the run spot's Restart; the Deaths tab's wording
+  "Next death: restarts the run from '<spot>' (a new attempt)" approved
+  (author, 2026-12-03).
 - **Run start errors** (T-0543, author left it to main): one plain
   runner line each; the full detail goes to the log for diagnosis.
 - **Standard categories may need no save** (author, T-0547): every
