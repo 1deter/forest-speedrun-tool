@@ -18,10 +18,16 @@ fields must be equal in every tool sample (an exact diff is listed); a
 varying numeric field gets a permutation test (two-sided, mean difference;
 "different" at p < --alpha, default 0.01) and a bootstrap 90% CI of
 T - V, "equivalent" when the CI sits inside +-10% of the vanilla mean
-(--margin), else "undecided" (more samples); with fewer than 2 samples a
+(--margin), else "undecided" (more samples) - or "n too small" when the
+two sample sizes cannot give a permutation p below --alpha at all (3 vs 3:
+p >= 0.1; the smallest reachable p is listed); with fewer than 2 samples a
 side it is only screened against vanilla's range. A varying non-numeric
 field: the tool's values must be among vanilla's ("unseen" otherwise).
 The cannibal / family lists are unordered and judged through ai_summary.
+
+Count maps (ai_summary.<group>.<key>, greebles.kind / saved_state,
+census.by_type, cells.<type>.<cell>) hold only the keys seen: a key absent
+from a sample is a count of 0 there, not a category (round 2 checker).
 """
 import argparse
 import json
@@ -39,6 +45,9 @@ META_HEADER = ("header.hashes", "header.plugins", "header.patchers", "header.har
                "header.read_rules", "header.systems", "header.gaps", "header.cctor_check", "header.t",
                "header.since_load", "header.frame", "header.game_time", "header.utc", "header.preset.mtime")
 UNORDERED = ("enemy_detail.cannibals", "enemy_detail.families")
+# heavy@<reason>.<map>.<key>: a count per key, absent = 0. The map's own key ("{}" when empty) is not judged.
+COUNT_MAP = re.compile(r"^heavy@[^.]*\.(ai_summary\.[^.]+|greebles\.kind|greebles\.saved_state|census\.by_type|"
+                       r"cells\.(?!size_m)(?:TheForest\.Items\.World\.PickUp|[^.]+))(\..+)?$")
 ANIMAL_CELLS = ("animalAI", "lb_Bird", "AnimalSpawnController")
 SYSTEMS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "other", "meta"]
 SYSTEM_NAMES = {"1": "player", "2": "PlayerStats", "3": "inventory", "4": "areas / scenes", "5": "mode / preset",
@@ -155,6 +164,26 @@ def system_of(key):
     return table.get(top, "other")
 
 
+def count_map(key):
+    """(is a count-map key, is the map's own key) - see COUNT_MAP."""
+    m = COUNT_MAP.match(key)
+    if not m:
+        return False, False
+    return m.group(2) is not None, m.group(2) is None
+
+
+def value(sample, key):
+    """A sample's value of key: a count-map key it lacks is 0, any other missing key ABSENT."""
+    if key in sample:
+        return sample[key]
+    return 0 if count_map(key)[0] else ABSENT
+
+
+def judged_keys(keys):
+    """The keys judged: the count maps' own keys ("{}" or absent - the counts say it) are left out."""
+    return set(k for k in keys if not count_map(k)[1])
+
+
 def unordered(key):
     m = re.match(r"^heavy@[^.]*\.(.*)$", key)
     return bool(m) and m.group(1).startswith(UNORDERED)
@@ -184,6 +213,13 @@ def permutation_p(a, b, rounds=2000, seed=533):
     return (hits + 1) / float(rounds + 1)
 
 
+def min_permutation_p(na, nb):
+    """The smallest two-sided p a permutation test of these sizes can give: the observed split (and its
+    mirror, when the sizes are equal) out of C(na + nb, na) splits."""
+    splits = math.factorial(na + nb) // (math.factorial(na) * math.factorial(nb))
+    return (2.0 if na == nb else 1.0) / splits
+
+
 def bootstrap_ci(a, b, level=0.90, rounds=2000, seed=535):
     """Percentile bootstrap CI of mean(b) - mean(a)."""
     rng = random.Random(seed)
@@ -208,11 +244,14 @@ def judge_random(v, t, margin_frac=0.10, alpha=0.01):
     margin = margin_frac * abs(mv)
     p = permutation_p(v, t)
     lo, hi = bootstrap_ci(v, t)
-    out.update({"p": p, "ci90": (lo, hi), "margin": margin})
+    min_p = min_permutation_p(len(v), len(t))
+    out.update({"p": p, "ci90": (lo, hi), "margin": margin, "min_p": min_p})
     if p < alpha:
         out["verdict"] = "different"
     elif (margin > 0 and -margin <= lo and hi <= margin) or (margin == 0 and lo == 0 and hi == 0):
         out["verdict"] = "equivalent"
+    elif min_p >= alpha:
+        out["verdict"] = "n too small"   # "different" cannot fire at these sizes: more samples
     else:
         out["verdict"] = "undecided"
     return out
@@ -226,8 +265,8 @@ def classify(samples):
     for s in samples:
         keys.update(s)
     out = {}
-    for k in keys:
-        vals = [s.get(k, ABSENT) for s in samples]
+    for k in judged_keys(keys):
+        vals = [value(s, k) for s in samples]
         same = len(samples) >= 2 and all(v == vals[0] for v in vals)
         out[k] = ("deterministic" if same else "varying", vals)
     return out
@@ -248,10 +287,11 @@ def aa_table(classes):
 def compare(classes, tool_samples, margin=0.10, alpha=0.01):
     """T vs V per field; returns {system: counters} and the itemised findings."""
     rows = OrderedDict((s, defaultdict(int)) for s in SYSTEMS)
-    findings = {"exact_diff": [], "different": [], "out of range": [], "unseen": [], "tool_only": []}
+    findings = {"exact_diff": [], "different": [], "out of range": [], "n too small": [], "unseen": [], "tool_only": []}
     tkeys = set()
     for s in tool_samples:
         tkeys.update(s)
+    tkeys = judged_keys(tkeys)
     for k in sorted(tkeys - set(classes)):
         sysid = system_of(k)
         if sysid != "meta" and not unordered(k):
@@ -262,7 +302,7 @@ def compare(classes, tool_samples, margin=0.10, alpha=0.01):
         if sysid == "meta" or unordered(k):
             continue
         r = rows[sysid]
-        tvals = [s.get(k, ABSENT) for s in tool_samples]
+        tvals = [value(s, k) for s in tool_samples]
         if cls == "deterministic":
             bad = [tv for tv in tvals if tv != vvals[0]]
             if bad:
@@ -276,7 +316,7 @@ def compare(classes, tool_samples, margin=0.10, alpha=0.01):
         if len(vnum) == len(vvals) and len(tnum) == len(tvals) and vnum and tnum:
             j = judge_random(vnum, tnum, margin, alpha)
             r[j["verdict"]] += 1
-            if j["verdict"] in ("different", "out of range"):
+            if j["verdict"] in ("different", "out of range", "n too small"):
                 findings[j["verdict"]].append((k, j))
         else:
             seen = set(json.dumps(v, sort_keys=True) for v in vvals)
@@ -296,6 +336,26 @@ def fmt(v):
     return s if len(s) <= 60 else s[:57] + "..."
 
 
+# The machine's state outside the game that changes what the game does (round 3, 2026-12-03): with the
+# Steam client up SteamAPI initialises and the achievements / endgame events gain subscribers; without it
+# they stay empty. Samples are compared only within one environment.
+ENVIRONMENT = (("steam", "statics@load+5.Assembly-CSharp-firstpass.values.Steamworks.SteamAPI._initialized"),)
+
+
+def environment(fields):
+    """(name, value) pairs of a sample's environment (ENVIRONMENT)."""
+    return tuple((name, fields.get(key, ABSENT)) for name, key in ENVIRONMENT)
+
+
+def mixed_environment(samples):
+    """The environment names whose value differs between these samples (sorted)."""
+    seen = defaultdict(set)
+    for f in samples:
+        for name, v in environment(f):
+            seen[name].add(json.dumps(v))
+    return sorted(n for n, vals in seen.items() if len(vals) > 1)
+
+
 def report(vanilla, tool, path_filter=None, show=15, margin=0.10, alpha=0.01, log=print):
     result = {}
     by_path = defaultdict(list)
@@ -308,6 +368,10 @@ def report(vanilla, tool, path_filter=None, show=15, margin=0.10, alpha=0.01, lo
         if path_filter and p != path_filter:
             continue
         vs = [x[0] for x in by_path[p]]
+        mixed = mixed_environment(vs + [x[0] for x in tby_path.get(p, [])])
+        if mixed:
+            log("\n!! %s: the samples differ in their environment (%s) - split them before reading the result"
+                % (p, ", ".join(mixed)))
         classes = classify(vs)
         rows = aa_table(classes)
         log("\n== %s: vanilla A/A over %d sample(s) ==" % (p, len(vs)))
@@ -318,13 +382,13 @@ def report(vanilla, tool, path_filter=None, show=15, margin=0.10, alpha=0.01, lo
             if r["fields"]:
                 log("%-26s %8d %8d %8d %9d" % (s + " " + SYSTEM_NAMES[s], r["fields"], r["deterministic"],
                                                r["varying"], r["unordered"]))
-        result[p] = {"aa": rows, "vanilla_files": [f for _x, f in by_path[p]]}
+        result[p] = {"aa": rows, "vanilla_files": [f for _x, f in by_path[p]], "mixed_environment": mixed}
         ts = [x[0] for x in tby_path.get(p, [])]
         if not ts:
             continue
         trows, findings = compare(classes, ts, margin, alpha)
-        cols = ["exact match", "exact diff", "equivalent", "different", "undecided", "in range", "out of range",
-                "seen", "unseen", "tool only"]
+        cols = ["exact match", "exact diff", "equivalent", "different", "undecided", "n too small", "in range",
+                "out of range", "seen", "unseen", "tool only"]
         log("\n-- %s: tool (%d sample(s)) vs vanilla (%d) --" % (p, len(ts), len(vs)))
         for _fields, f in tby_path[p]:
             log("   " + os.path.basename(f))
@@ -332,7 +396,7 @@ def report(vanilla, tool, path_filter=None, show=15, margin=0.10, alpha=0.01, lo
         for s, r in trows.items():
             if any(r.values()):
                 log("%-26s " % (s + " " + SYSTEM_NAMES[s]) + " ".join("%9d" % r.get(c, 0) for c in cols))
-        for name in ("exact_diff", "different", "out of range", "unseen", "tool_only"):
+        for name in ("exact_diff", "different", "out of range", "n too small", "unseen", "tool_only"):
             items = findings[name]
             if not items:
                 continue
@@ -346,8 +410,9 @@ def report(vanilla, tool, path_filter=None, show=15, margin=0.10, alpha=0.01, lo
                     log("    %s" % it)
                 else:
                     j = it[1]
-                    log("    %s  V mean %.4g  T mean %.4g  %s" % (it[0], j["v_mean"], j["t_mean"],
-                                                             ("p %.4f" % j["p"]) if "p" in j else "n %d/%d" % (j["n_v"], j["n_t"])))
+                    log("    %s  V mean %.4g  T mean %.4g  %s%s" % (it[0], j["v_mean"], j["t_mean"],
+                                                               ("p %.4f" % j["p"]) if "p" in j else "n %d/%d" % (j["n_v"], j["n_t"]),
+                                                               ("  (smallest reachable p %.3f)" % j["min_p"]) if "min_p" in j else ""))
         result[p]["tv"] = {"rows": trows, "counts": {k: len(v) for k, v in findings.items()},
                            "tool_files": [f for _x, f in tby_path[p]]}
     return result

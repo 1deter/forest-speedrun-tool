@@ -3314,6 +3314,23 @@ of 11 more death-menu and 10 more in-game loads:
   differs only after a console cheat. The plugin resets it to 0 before
   its in-game reload (`SavestateBridge.ResetTitleOnlyClears`, T-0531), so
   the two paths match even then.
+- **A second difference: the event registry (T-0533 round 3, ParitySampler
+  + bridge, v0.24.433, 2026-12-03).** `EventRegistry.Clear()` runs only in
+  `TitleScreen.Awake` (*The event bus*), so an in-game reload keeps the
+  old game's subscriptions. The plugin's prune drops only callbacks on
+  destroyed Unity objects; the task system's conditions are plain C#
+  objects and stay: after one in-game run reset (F7 on a run spot, the
+  in-game `Resume`) `Enemy`'s `EnemyContact` holds 30 callbacks (targets
+  `EnemyContactCondition.OnEnemyContact`) where a fresh load or the menu
+  path holds 15, and `Player` 96 live callbacks instead of 89 (`AddedItem`
+  6 / 5, `BuiltStructure` 5 / 3, `StoryProgress` 8 / 4) - every in-game
+  sample (P2 x2, a death then F7 x2, Reload save on death from in game
+  x1) against every menu one (P1, P3, P5's reload through the title,
+  vanilla P2 / P4 / P5).
+  `call static:TheForest.Tools.EventRegistry Clear` before the in-game F7
+  gave 15 again. An old condition's callback ends in `SetDone` -> the old
+  task's `OnStatusChange` (IL). T-0551. T-0464's snapshot counted the
+  registries but not their callbacks per event.
 - Static counters that only count (`LevelLoader.loadingCount`,
   `InsideCheck._nextGridToken`) grow by one load either way.
 - **Enemies, more samples (T-0531, bridge v0.24.428, 2026-12-02)**: 45
@@ -3494,6 +3511,20 @@ may not. Only the heap line after the fix will say.
 logs both `Threads:` lines, OS threads stay flat (151 -> 146), DDOL objects
 flat (16), no `still running` - and the heap still +122 MB a load
 (262 -> 2726 MB, 4.7 -> 12.6 s). The threads were a side leak.
+
+### The Steam client changes a load (T-0533 round 3, 2026-12-03)
+
+The same vanilla load (BepInEx + the ParitySampler only, TheForest.exe
+started directly, Slot 3) differed between two days with nothing changed
+in the install: `Steamworks.SteamAPI._initialized` False on 2026-12-02
+(5 loads) and True on 2026-12-03 (all loads), and with it the
+`Achievements` registry 0 -> 9 subscriptions, `Endgame` 0 -> 1, `Player`
+20 -> 22 events (84 -> 89 live callbacks; `FoundPassenger`,
+`SurvivedDay`, `WalkedSteps` ...). So whether Steam's API comes up
+changes which game objects subscribe (why it did not on 12-02 - the
+Steam client's state, presumably - is not proved), and any comparison of
+loads must hold it equal (`parity-compare.py` warns when samples differ
+in it).
 
 ### The event bus
 
@@ -3897,6 +3928,15 @@ address (instruction end + X).
 `Cave_01`-`10`, `HC`, `Snow`, `Junk`, `IE`, `IW` - the caves connect) and
 unloads `MainSceneGreebles` + `MainSceneWorldStorySpots`; leaving does the
 reverse, with no sweep.
+
+**Walking in through Cave 5's door** (ParitySampler scene events, vanilla
+x2 + the tool x1, T-0533 P8, 2026-12-03; the cave-mouth fixture, W 2.5 s
+then E at `Cave5Door`): the cave flag turns at once, then only
+`CaveProps_Streaming` + `Cave_05_Props_Streaming` load and the two surface
+scenes unload, all within ~0.2 s; walking out (S 1.5 s, E) unloads the two
+and loads the surface pair back ~1.7 s later. The order of the unloads
+against the loads differed between the two vanilla loads - not a tool
+difference.
 
 **The endgame** (`EndgameEntrance/LoadEndgame`, the only `SceneLoadTrigger`):
 `StreamSceneRoutine` calls the **synchronous** `SceneManager.LoadScene

@@ -15,9 +15,10 @@ namespace ParitySampler
     // ------------------------------------------------------------------
     // T-0533's read-only parity sampler (tasks/notes/T-0533.md, "Sampler").
     // Dev only, never shipped. It never sets, never calls a game method
-    // (except the IL-proved getters in Allowed.cs), never adds a component
-    // to a game object, applies no Harmony patch and has no input hook: its
-    // own Update polls.
+    // (except the IL-proved getters in Allowed.cs and its named actions -
+    // round 3: "die", asked for by action.txt), never adds a component to a
+    // game object, applies no Harmony patch and has no input hook: its own
+    // Update polls.
     //
     // A sample = one game load: Scene.FinishGameLoad false -> true opens
     // config/ParitySampler/<side>/<utc>-<path>-s<n>-L<k>.jsonl with a header,
@@ -33,7 +34,7 @@ namespace ParitySampler
     public sealed class SamplerPlugin : BaseUnityPlugin
     {
         public const string Guid = "com.deter.paritysampler";
-        public const string Version = "0.1.0";
+        public const string Version = "0.2.0";
         private const int Schema = 1;
         private const string ToolGuid = "com.deter.forestoverlay";
 
@@ -149,6 +150,7 @@ namespace ParitySampler
                 _nextSlow = now + 1f;
                 ScanResume(true);
                 CheckLabel();
+                CheckAction();
                 WriteState(now);
             }
             if (!_loaded) return;
@@ -425,6 +427,29 @@ namespace ParitySampler
             if (_loaded) WriteHeavy("label:" + text, UnityEngine.Time.realtimeSinceStartup);
         }
 
+        /// action.txt (a name from Allowed.ActionNames) - the driver's one way to
+        /// make the same thing happen on both sides (T-0533 round 3: "die").
+        /// A light record before it; the event says what ran or why not.
+        private void CheckAction()
+        {
+            string f = Path.Combine(_root, "action.txt");
+            if (!File.Exists(f)) return;
+            string name = File.ReadAllText(f).Trim();
+            File.Delete(f);
+            float now = UnityEngine.Time.realtimeSinceStartup;
+            if (!_loaded)
+            {
+                Event("action", name + " refused: no game loaded");
+                return;
+            }
+            WriteLight(now);
+            string did;
+            try { did = Allowed.Action(name, GameRefs.Get(GameRefs.Stats)); }
+            catch (Exception ex) { did = "failed: " + (ex.InnerException ?? ex).GetType().Name; }
+            Event("action", name + " " + did);
+            Logger.LogInfo("ParitySampler: action " + name + " - " + did + ".");
+        }
+
         // ---------------------------------------------------------- header
         private string Header(string pathId, int sampleN, float loadS)
         {
@@ -476,6 +501,8 @@ namespace ParitySampler
                 .EndObj();
             j.Key("read_rules").Obj().Key("game_getters").Arr();
             for (int i = 0; i < Allowed.GameGetterNames.Length; i++) j.Val(Allowed.GameGetterNames[i]);
+            j.EndArr().Key("actions").Arr();
+            for (int i = 0; i < Allowed.ActionNames.Length; i++) j.Val(Allowed.ActionNames[i]);
             j.EndArr().KV("missing_members", GameRefs.Missing).EndObj();
 
             j.Key("systems").Obj();

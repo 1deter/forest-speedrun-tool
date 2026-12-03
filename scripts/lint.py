@@ -1047,6 +1047,12 @@ PARITY_BANS = [
 ]
 # Outside Allowed.cs: no property or method lookup, no Invoke (the IL-proved allow-list lives there).
 PARITY_ALLOWED_ONLY = re.compile(r"\b(GetProperty|GetProperties|GetMethod|GetMethods)\s*\(|\.Invoke\s*\(")
+# Allowed.cs's named identical actions (author 2026-12-02, answer 2) and the only methods it may look up:
+# Harmony's registry for the header, PlayerStats.Fell for "die" (T-0533 round 3). Adding one is a decision.
+PARITY_ACTIONS = ["die"]
+PARITY_METHODS = {"GetAllPatchedMethods", "GetPatchInfo", "Fell"}
+PARITY_ACTION_LIST = re.compile(r"ActionNames\s*=\s*\{([^}]*)\}")
+PARITY_METHOD_NAME = re.compile(r"\bGetMethod\s*\(\s*(\"[^\"]*\"|[^,)]+)")
 
 
 def parity_sources(root=ROOT):
@@ -1080,6 +1086,8 @@ def check_parity(sources, workflows, csproj, deploy):
                "would let it patch or bind the game it is meant to observe")
     why_read = ("the sampler's observer effect must stay nil: game state is read through fields only, and any "
                 "getter / method it calls must be proved pure in IL and listed in %s/%s" % (PARITY, PARITY_ALLOWED))
+    why_act = ("the sampler may carry only named identical actions on both sides (author 2026-12-02, T-0533 answer 2); "
+               "any other call into the game is an observer effect")
     for path, text in sorted(sources.items()):
         if path.endswith(".csproj"):
             for m in PARITY_REF.finditer(text):
@@ -1088,6 +1096,7 @@ def check_parity(sources, workflows, csproj, deploy):
                                          "remove the reference; read the game by reflection (GameRefs.cs)"))
             continue
         allowed = os.path.basename(path) == PARITY_ALLOWED
+        raw = strip_block_comments(text).splitlines()
         for n, code in code_lines(text):
             for rx, what in PARITY_BANS:
                 if rx.search(code):
@@ -1097,6 +1106,19 @@ def check_parity(sources, workflows, csproj, deploy):
                 probs.append(Problem("%s:%d looks up or invokes a property / method outside %s: %s"
                                      % (path, n, PARITY_ALLOWED, code.strip()), why_read,
                                      "read a field instead, or prove the getter pure with tools/ILScan `body` and add it to %s" % PARITY_ALLOWED))
+            if allowed and "GetMethod" in code:
+                for m in PARITY_METHOD_NAME.finditer(strip_comment(raw[n - 1])):
+                    name = m.group(1).strip().strip('"')
+                    if name not in PARITY_METHODS:
+                        probs.append(Problem("%s:%d looks up method %s, not in lint.py PARITY_METHODS" % (path, n, name),
+                                             why_act, "name the method as a string literal; a new one is the author's call "
+                                             "(T-0533 answer 2) - then add it to PARITY_METHODS"))
+        if allowed:
+            m = PARITY_ACTION_LIST.search(text)
+            names = re.findall(r'"([^"]*)"', m.group(1)) if m else []
+            if names != PARITY_ACTIONS:
+                probs.append(Problem("%s ActionNames %s != lint.py PARITY_ACTIONS %s" % (path, names, PARITY_ACTIONS),
+                                     why_act, "keep the two lists the same; a new action is the author's call (T-0533 answer 2)"))
     why_ship = "the sampler is dev only and never ships (T-0533 keep: never in the DLL or a release)"
     for path, text in sorted(workflows.items()):
         if "ParitySampler" in text:

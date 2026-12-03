@@ -140,6 +140,62 @@ class ToolVsVanilla(unittest.TestCase):
         self.assertFalse(any(k.startswith("header.hashes") for k, _v, _t in findings["exact_diff"]))
 
 
+class Round3(unittest.TestCase):
+    """The round 2 checker's faults: absent counts, and sample sizes that cannot reach alpha."""
+
+    def test_absent_count_is_zero(self):
+        # vanilla sometimes has a "creepy" cannibal; the tool sample has none: a count of 0, not '<absent>'
+        van = [C.load_sample(sample("vanilla", "P1", n, 17, extra={"ai_summary": {"type": {"male": 17, "creepy": n % 2}}}))[1]
+               for n in range(3)]
+        van[0] = {k: v for k, v in van[0].items() if not k.endswith("ai_summary.type.creepy")}   # 0 creepy: no key
+        tool = [C.load_sample(sample("tool", "P1", 1, 17, extra={"ai_summary": {"type": {"male": 17}}}))[1]]
+        cls = C.classify(van)
+        self.assertEqual(cls["heavy@load+35.ai_summary.type.creepy"][1], [0, 1, 0])
+        rows, findings = C.compare(cls, tool)
+        self.assertNotIn("heavy@load+35.ai_summary.type.creepy", [k for k, _v in findings["unseen"]])
+        self.assertEqual(C.value(tool[0], "heavy@load+35.ai_summary.type.creepy"), 0)
+        self.assertEqual(C.value(tool[0], "heavy@load+35.player.missing"), C.ABSENT)
+
+    def test_count_maps(self):
+        for key in ("heavy@load+5.ai_summary.fsm_state.global_brainFSM=setSleeping", "heavy@load+5.greebles.kind.Bush03",
+                    "heavy@load+5.census.by_type.AFSTouchGrass.AfsDisplacementRenderer",
+                    "heavy@load+5.cells.TheForest.Items.World.PickUp.-1,2", "heavy@load+5.cells.mutantAI.0,2"):
+            self.assertEqual(C.count_map(key), (True, False), key)
+        self.assertEqual(C.count_map("heavy@load+5.cells.lb_Bird"), (False, True))   # the map itself ("{}")
+        self.assertEqual(C.count_map("heavy@load+5.cells.TheForest.Items.World.PickUp"), (False, True))
+        self.assertEqual(C.count_map("heavy@load+5.cells.size_m"), (False, False))
+        self.assertEqual(C.count_map("heavy@load+5.greebles.drawn"), (False, False))
+        self.assertEqual(C.judged_keys({"heavy@x.cells.lb_Bird", "heavy@x.cells.lb_Bird.1,2", "heavy@x.mem"}),
+                         {"heavy@x.cells.lb_Bird.1,2", "heavy@x.mem"})
+
+    def test_n_too_small(self):
+        self.assertAlmostEqual(C.min_permutation_p(3, 3), 0.1)
+        self.assertAlmostEqual(C.min_permutation_p(3, 1), 0.25)
+        self.assertLess(C.min_permutation_p(6, 6), 0.01)
+        j = C.judge_random([15, 16, 17], [25, 26, 27])
+        self.assertEqual(j["verdict"], "n too small")
+        self.assertAlmostEqual(j["min_p"], 0.1)
+        # equivalence can still be shown at small n (the CI inside the margin)
+        self.assertEqual(C.judge_random([100.0, 100.1, 100.2], [100.0, 100.1, 100.2])["verdict"], "equivalent")
+        # at a size that can reach alpha the same shift is "different"
+        self.assertEqual(C.judge_random([15, 16, 17] * 4, [25, 26, 27] * 4)["verdict"], "different")
+
+
+class Environment(unittest.TestCase):
+    KEY = "statics@load+5.Assembly-CSharp-firstpass.values.Steamworks.SteamAPI._initialized"
+
+    def test_mixed_steam_flagged(self):
+        a = dict(C.load_sample(sample("vanilla", "P1", 1, 17))[1])
+        b = dict(a)
+        a[self.KEY], b[self.KEY] = True, False   # firstpass's statics record, Steam up / not
+        self.assertEqual(C.mixed_environment([a, a]), [])
+        self.assertEqual(C.mixed_environment([a, b]), ["steam"])
+        out = []
+        res = C.report([("P1", {}, a, "a"), ("P1", {}, b, "b")], None, log=out.append)
+        self.assertEqual(res["P1"]["mixed_environment"], ["steam"])
+        self.assertTrue(any("differ in their environment (steam)" in l for l in out))
+
+
 class Cli(unittest.TestCase):
     def test_folders(self):
         d = tempfile.mkdtemp()

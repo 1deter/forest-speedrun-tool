@@ -8,7 +8,7 @@ namespace ParitySampler
     // ------------------------------------------------------------------
     // Every read that is not a field read lives here, and only here
     // (lint.py `parity`: GetProperty / GetMethod / Invoke anywhere else in
-    // tools/ParitySampler fails). Three kinds:
+    // tools/ParitySampler fails). Three kinds of read, and the named actions (4):
     //
     // 1. Game getters proved pure in IL (tools/ILScan `body`, T-0533):
     //    TheForest.Items.Inventory.InventoryItem::get_MaxAmount =
@@ -51,6 +51,33 @@ namespace ParitySampler
             }
             if (p == null || p.DeclaringType != target.GetType()) return null;
             return p.GetValue(target, null);
+        }
+
+        // 4. Named identical actions (author 2026-12-02, answer 2: the sampler
+        //    may carry out the same action on both sides when a path needs
+        //    one). Asked for by config/ParitySampler/action.txt (the driver);
+        //    lint.py PARITY_ACTIONS holds the same names and refuses any other.
+        //    "die" = PlayerStats.Fell() on LocalPlayer.Stats: Health -= 200,
+        //    HealthTarget, Dead, the inventory off, KillPlayer (ILScan body,
+        //    build 20229486; no IL caller - the game's fall triggers send it by
+        //    name). On the tool side ForestOverlay's death hook sees it as any
+        //    fall death; on the vanilla side it is the game's own death.
+        public static readonly string[] ActionNames = { "die" };
+
+        /// Runs a named action on the game; returns what it did (for the event), or why not.
+        public static string Action(string name, object stats)
+        {
+            if (Array.IndexOf(ActionNames, name) < 0) return "refused: not a listed action";
+            if (name == "die")
+            {
+                if (stats == null) return "refused: no LocalPlayer.Stats";
+                MethodInfo fell = stats.GetType().GetMethod("Fell", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
+                    null, Type.EmptyTypes, null);
+                if (fell == null) return "refused: PlayerStats.Fell not found";
+                fell.Invoke(stats, null);
+                return "PlayerStats.Fell()";
+            }
+            return "refused: no body";
         }
 
         public static bool IsBcl(Type t)
