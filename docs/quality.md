@@ -30,7 +30,7 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 
 | Area | Grade | Verification | Legibility | Stability | Gaps | Tasks | Reviewed |
 |---|---|---|---|---|---|---|---|
-| Savestates | C | A | C | A | C | T-0046, T-0058, T-0424, T-0426, T-0429, T-0450, T-0493, T-0532 | 2026-12-02 |
+| Savestates | C | A | C | A | C | T-0046, T-0058, T-0424, T-0426, T-0429, T-0450, T-0532 | 2026-12-03 |
 | Timed runs | C | B | B | A | C | T-0502 | 2026-12-02 |
 | Practice | C | A | C | A | B | T-0046, T-0432 | 2026-11-30 |
 | Run mode | B | A | A | A | B | T-0243, T-0533, T-0536 | 2026-12-02 |
@@ -88,7 +88,7 @@ Paths: `src/Modules/SavestateModule.cs` `src/Game/SavestateBridge.cs` `src/Game/
   molotovs removed since T-0416 (v0.24.354). Live animals kept
   since T-0415 (v0.24.351). A Quick load right after a Full load of the
   same capture removes the re-made copies (T-0450).
-- Re-graded 2026-11-30 (weekly cleanup): `SavestateModule.cs` now 2,786 and `SavestateBridge.cs` 2,416 lines, `PickupKeeper.cs` 1,186 and `EnemyKeeper.cs` 1,025; since 2026-10-21 only T-0494's golds touched it. New open bugs: the held axe stays lowered after restoring a capture taken mid-blueprint (T-0487, P1) and a checkpoint restart loses a pulled-out blueprint (T-0493, P2). Grades unchanged (C).
+- Re-graded 2026-11-30 (weekly cleanup): `SavestateModule.cs` now 2,786 and `SavestateBridge.cs` 2,416 lines, `PickupKeeper.cs` 1,186 and `EnemyKeeper.cs` 1,025; since 2026-10-21 only T-0494's golds touched it. New open bugs: the held axe stays lowered after restoring a capture taken mid-blueprint (T-0487, P1) and a checkpoint restart loses a pulled-out blueprint (T-0493, P2). Grades unchanged (C). 2026-12-03: T-0493 closed, not reproduced (author: refile if it recurs); grades unchanged (C).
 
 ### Timed runs
 
