@@ -5,6 +5,10 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.435 - 2026-12-03
+
+- In a run started from a run spot, Reload save on death now starts the run again from the spot (a new attempt) instead of healing you in place or loading another save.
+
 ## v0.24.434 - 2026-12-03
 
 - Resetting a run in game (F7) now starts as clean as a load from the title: the previous game's leftover task listeners are cleared first.
