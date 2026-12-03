@@ -41,10 +41,65 @@ class Plans(unittest.TestCase):
         self.assertNotIn(("pause_exit",), p)
 
     def test_later_paths_refused(self):
-        with self.assertRaises(D.DriveError):
-            D.plan("P3", "vanilla")
+        for path in ("P5", "P7", "P11"):
+            with self.assertRaises(D.DriveError):
+                D.plan(path, "vanilla")
         with self.assertRaises(D.DriveError):
             D.plan("P1", "observer")
+
+    def test_p3_both_sides_go_through_the_title(self):
+        for side, start in (("vanilla", ("menu_load",)), ("tool", ("key", "f7"))):
+            p = D.plan("P3", side)
+            i = p.index(("label", "P3"))
+            self.assertEqual(p[i + 1:i + 4], [("pause_exit",), ("wait_title",), start])
+            self.assertEqual(p[-2:], [("wait_load", "P3"), ("hold", "main")])
+            self.assertEqual(p[0], ("label", "P3a"))
+
+    def test_p4_dies_by_the_named_action(self):
+        v = D.plan("P4", "vanilla")
+        t = D.plan("P4", "tool")
+        for p in (v, t):
+            i = p.index(("label", "P4"))
+            self.assertEqual(p[i + 1], ("action", "die"))   # the label is written before the death
+            self.assertEqual(p[-2], ("wait_load", "P4"))
+        # vanilla: the game's own death, then the manual reload; tool: the run's Reload save on death
+        self.assertEqual(v[v.index(("action", "die")) + 1:v.index(("action", "die")) + 5],
+                         [("settle", "death"), ("pause_exit",), ("wait_title",), ("menu_load",)])
+        self.assertEqual(t[t.index(("action", "die")) + 1], ("wait_load", "P4"))
+        self.assertNotIn(("pause_exit",), t)
+
+    def test_p6_holds_idle(self):
+        p = D.plan("P6", "vanilla")
+        self.assertEqual(p[0], ("label", "P6"))
+        self.assertEqual(p[-1], ("hold", "idle"))
+        self.assertEqual(D.plan("P6", "tool")[-1], ("hold", "idle"))
+
+
+class Spot(unittest.TestCase):
+    PRESET = "ForestOverlay savestate 1\nname = x\nposition = 895.31 100.30 348.87\nresume = QUJD\ndata = eHl6\n"
+
+    def test_block_from_a_preset(self):
+        b = D.spot_block("t0533-parity", self.PRESET)
+        self.assertIn("[segment]\nid       = t0533-parity\n", b)
+        self.assertIn("spawn    = 895.31 100.30 348.87 0.00 0.00\n", b)
+        self.assertIn("run      = Any%\n", b)
+
+    def test_capture_refused(self):
+        with self.assertRaises(D.DriveError):
+            D.spot_block("x", self.PRESET.replace("resume = QUJD\n", ""))
+        with self.assertRaises(D.DriveError):
+            D.spot_block("x", self.PRESET.replace("position = 895.31 100.30 348.87\n", ""))
+
+    def test_the_real_preset(self):
+        path = os.path.join(HERE, "..", "..", "tests", "e2e", "states", "normal.fosave")
+        with open(path, encoding="utf-8") as f:
+            self.assertIn("spawn    = 895.31 100.30 348.87", D.spot_block("x", f.read()))
+
+    def test_cfg_value(self):
+        cfg = "[General]\nOnDeath = no\n\n[Deaths]\n## text\n# Default value: GameDeath\nOnDeath = ReloadSave\n"
+        self.assertEqual(D.cfg_value(cfg, "Deaths", "OnDeath"), "ReloadSave")
+        self.assertEqual(D.cfg_value(cfg, "General", "OnDeath"), "no")
+        self.assertIsNone(D.cfg_value(cfg, "Deaths", "Missing"))
 
 
 class State(unittest.TestCase):

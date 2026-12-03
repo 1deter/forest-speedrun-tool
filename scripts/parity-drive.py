@@ -2,7 +2,8 @@
 
     python scripts/parity-drive.py P1 --side vanilla -n 3 --out <dir>
     python scripts/parity-drive.py P2 --side vanilla -n 2 --out <dir>
-    python scripts/parity-drive.py P1 --side tool -n 1 --select <run spot id> --out <dir>
+    python scripts/parity-drive.py P1 --side tool -n 3 --preset tests/e2e/states/normal.fosave --out <dir>
+    python scripts/parity-drive.py P4 --side vanilla -n 2 --out <dir>
 
 Real OS input only (scripts/sendinput.py: a hover before every click - the
 title menu ignores a bare click); no bridge on the vanilla side. Each
@@ -15,15 +16,29 @@ sampler install`) does the reading: the driver writes its path.txt (path
 id + sample n) before each load and follows its state.txt (scene, loaded,
 since_load, heavies, file) - it never asks the game anything else.
 
-Paths this round (tasks/notes/T-0533.md, Test plan):
+Paths (tasks/notes/T-0533.md, Test plan; round 2: P1 P2, round 3: P3 P4 P6):
   P1  run start from the title. Vanilla: Single Player -> Continue -> the
       slot. Tool: the restart key (F7) at the title on the selected run
-      spot (`--select` selects it through the test bridge first - the one
+      spot (selected through the test bridge at each title - the one
       non-input step; a run spot's selection is not kept across launches).
   P2  reset mid-run. A first load as P1 (sample "P2a", held --pre-hold s),
       then vanilla: Esc -> Exit to main menu -> Continue -> the slot;
       tool: the restart key in game. The second load is the P2 sample.
-P3-P11 are later rounds.
+  P3  reset through the title: as P2, but the tool side also exits to the
+      title (Esc -> Exit to main menu) and starts the run there (F7).
+  P4  death reload: as P2's first load, then the sampler's one named
+      action "die" (PlayerStats.Fell, the same on both sides; action.txt).
+      Vanilla: the game's own death (the capture), --death-settle s, then
+      Esc -> Exit to main menu -> Continue. Tool: the run's Reload save on
+      death (the cfg's [Deaths] OnDeath must be ReloadSave - checked).
+  P6  idle: as P1, held --idle s (default 600) standing at the start.
+P5 (death, menu path) and P7-P11 are later rounds.
+
+The tool side's run spot: `--preset <.fosave>` installs a spot holding that
+file (a run preset: the game's own save in its `resume` line, e.g.
+tests/e2e/states/normal.fosave = Slot 3's __RESUME__) as segments/
+t0533-parity.txt + savestates/segments/t0533-parity.fosave before the first
+launch, selects it, and removes both after the last sample.
 
 Menu positions are pixels of a 1920x1200 frame (measured 2026-12-02,
 build 20229486), scaled to the window's client size. --out moves each
@@ -42,7 +57,9 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_GAME = r"C:\Program Files (x86)\Steam\steamapps\common\The Forest"
-PATHS = ("P1", "P2")
+PATHS = ("P1", "P2", "P3", "P4", "P6")
+SPOT_ID = "t0533-parity"
+SPOT_FILE = "t0533-parity.txt"
 
 # 1920x1200 frame pixels (screenshots 2026-12-02): title -> Single Player
 # -> Continue -> slot k (row of five at y 740); the pause menu's Exit to main menu.
@@ -101,21 +118,61 @@ def parse_state(text):
 
 
 def plan(path, side):
-    """The steps of one sample: ("label", id, n-suffix) / ("menu_load",) / ("key", name) /
-    ("hold", what) / ("pause_exit",) / ("wait_title",) / ("wait_load", label)."""
+    """The steps of one sample: ("label", id) / ("menu_load",) / ("key", name) / ("hold", what) /
+    ("pause_exit",) / ("wait_title",) / ("wait_load", label) / ("action", name) / ("settle", what)."""
     if path not in PATHS:
-        raise DriveError("path must be one of %s this round, not %r" % (", ".join(PATHS), path))
+        raise DriveError("path must be one of %s, not %r" % (", ".join(PATHS), path))
     if side not in ("vanilla", "tool"):
         raise DriveError("side must be vanilla or tool")
     start = [("key", "f7")] if side == "tool" else [("menu_load",)]
-    if path == "P1":
-        return [("label", "P1"), ("wait_title",)] + start + [("wait_load", "P1"), ("hold", "main")]
-    steps = [("label", "P2a"), ("wait_title",)] + start + [("wait_load", "P2a"), ("hold", "pre"), ("label", "P2")]
-    if side == "vanilla":
-        steps += [("pause_exit",), ("wait_title",), ("menu_load",)]
-    else:
-        steps += [("key", "f7")]
-    return steps + [("wait_load", "P2"), ("hold", "main")]
+    through_title = [("pause_exit",), ("wait_title",)] + start
+    if path in ("P1", "P6"):
+        return [("label", path), ("wait_title",)] + start + [("wait_load", path),
+                                                             ("hold", "idle" if path == "P6" else "main")]
+    first = path + "a"
+    steps = [("label", first), ("wait_title",)] + start + [("wait_load", first), ("hold", "pre"), ("label", path)]
+    if path == "P2":
+        steps += through_title if side == "vanilla" else [("key", "f7")]
+    elif path == "P3":
+        steps += through_title
+    elif path == "P4":
+        steps += [("action", "die")]
+        if side == "vanilla":
+            steps += [("settle", "death")] + through_title
+        # tool: the run's Reload save on death loads by itself
+    return steps + [("wait_load", path), ("hold", "main")]
+
+
+def spot_block(spot_id, fosave_text):
+    """The [segment] block of the tool side's run spot over a preset .fosave (its header's position)."""
+    pos = None
+    has_resume = False
+    for line in fosave_text.splitlines():
+        if line.startswith("position ="):
+            pos = line.split("=", 1)[1].split()
+        if line.startswith("resume ="):
+            has_resume = True
+    if not has_resume:
+        raise DriveError("the preset has no `resume` line (the game's own save): a capture is never a run spot (T-0469)")
+    if not pos or len(pos) != 3:
+        raise DriveError("the preset has no `position = x y z` header line")
+    return ("# T-0533 parity run spot - scripts/parity-drive.py deletes this file\n\n[segment]\nid       = %s\n"
+            "name     = T-0533 parity (preset)\ncategory = t0533\nspawn    = %s 0.00 0.00\nrun      = Any%%\n"
+            % (spot_id, " ".join(pos)))
+
+
+def cfg_value(cfg_text, section, key):
+    """A BepInEx cfg value (None when absent)."""
+    cur = None
+    for line in cfg_text.splitlines():
+        t = line.strip()
+        if t.startswith("[") and t.endswith("]"):
+            cur = t[1:-1]
+        elif cur == section and "=" in t and not t.startswith("#"):
+            k, v = t.split("=", 1)
+            if k.strip() == key:
+                return v.strip()
+    return None
 
 
 def sample_file_for(state, label, n):
@@ -154,6 +211,44 @@ class Game:
         os.makedirs(self.sdir, exist_ok=True)
         with open(os.path.join(self.sdir, "path.txt"), "w", encoding="utf-8") as f:
             f.write("%s\n%d\n" % (label, n))
+
+    def write_action(self, name):
+        os.makedirs(self.sdir, exist_ok=True)
+        with open(os.path.join(self.sdir, "action.txt"), "w", encoding="utf-8") as f:
+            f.write(name + "\n")
+
+    def spot_paths(self):
+        fo = os.path.join(self.cfg, "ForestOverlay")
+        return (os.path.join(fo, "segments", SPOT_FILE),
+                os.path.join(fo, "savestates", "segments", SPOT_ID + ".fosave"))
+
+    def install_spot(self, preset):
+        txt, fosave = self.spot_paths()
+        for f in (txt, fosave):
+            if os.path.exists(f):
+                raise DriveError("%s exists already - a run spot left from an earlier drive? remove it first" % f)
+        with open(preset, encoding="utf-8") as f:
+            block = spot_block(SPOT_ID, f.read())
+        os.makedirs(os.path.dirname(fosave), exist_ok=True)
+        with open(preset, "rb") as src, open(fosave, "wb") as dst:
+            dst.write(src.read())
+        with open(txt, "w", encoding="utf-8") as f:
+            f.write(block)
+        self.log("  run spot %s installed over %s" % (SPOT_ID, os.path.basename(preset)))
+
+    def remove_spot(self):
+        for f in self.spot_paths():
+            try:
+                os.remove(f)
+            except OSError:
+                pass
+
+    def cfg_text(self):
+        try:
+            with open(os.path.join(self.cfg, "com.deter.forestoverlay.cfg"), encoding="utf-8-sig") as f:
+                return f.read()
+        except OSError:
+            return ""
 
     def log_text(self):
         try:
@@ -256,8 +351,8 @@ def drive_sample(g, path, side, n, args):
         elif kind == "wait_title":
             g.wait_for("the title screen", lambda s: s.get("scene") == "TitleScene" and not s.get("loaded"), 240)
             time.sleep(args.title_settle)
-            if side == "tool" and args.select and "selected" not in labels:
-                g.bridge("select " + args.select)
+            if side == "tool" and args.select:
+                g.bridge("select " + args.select)   # at every title: kept within a launch? not relied on
                 labels["selected"] = args.select
         elif kind == "menu_load":
             g.click(MENU["single_player"])
@@ -271,8 +366,13 @@ def drive_sample(g, path, side, n, args):
             s = g.wait_for("the %s load" % step[1], lambda st, lab=step[1]: sample_file_for(st, lab, n), 240)
             labels[step[1]] = s.get("file")
             g.log("  %s loaded: %s" % (step[1], s.get("file")))
+        elif kind == "action":
+            g.write_action(step[1])
+            g.log("  action %s asked" % step[1])
+        elif kind == "settle":
+            time.sleep(args.death_settle)
         elif kind == "hold":
-            hold = args.hold if step[1] == "main" else args.pre_hold
+            hold = {"main": args.hold, "pre": args.pre_hold, "idle": args.idle}[step[1]]
             g.wait_for("since_load >= %d s and 2 heavies" % hold,
                        lambda st: st.get("loaded") and st.get("since_load", 0) >= hold and st.get("heavies", 0) >= 2,
                        hold + 120)
@@ -310,6 +410,9 @@ def main(argv=None):
     ap.add_argument("--start", type=int, default=1, help="number of the first sample")
     ap.add_argument("--slot", type=int, default=3, help="the preset's slot (vanilla Continue)")
     ap.add_argument("--select", help="tool side: the run spot to select through the test bridge at the title")
+    ap.add_argument("--preset", help="tool side: install a run spot over this preset .fosave for the drive (and select it)")
+    ap.add_argument("--idle", type=int, default=600, help="P6: seconds held standing at the start")
+    ap.add_argument("--death-settle", type=float, default=12.0, help="P4 vanilla: seconds after the death before Esc")
     ap.add_argument("--hold", type=int, default=120, help="seconds a sample is held after its load")
     ap.add_argument("--pre-hold", type=int, default=40, help="P2: seconds the first load is held")
     ap.add_argument("--title-settle", type=float, default=4.0, help="seconds after the title scene before input")
@@ -325,15 +428,23 @@ def main(argv=None):
     if not os.path.isfile(os.path.join(args.game_root, "BepInEx", "plugins", side_mod.SAMPLER_NAME)):
         print("parity-drive: the sampler is not installed (parity-side.py sampler install)")
         return 2
-    if args.side == "tool" and args.path == "P1" and not args.select:
-        print("parity-drive: tool P1 needs --select <run spot id> (the selection is not kept across launches)")
+    if args.side == "tool" and args.preset:
+        args.select = SPOT_ID
+    if args.side == "tool" and not args.select:
+        print("parity-drive: the tool side needs --preset <.fosave> or --select <run spot id> (a run starts on a run spot)")
         return 2
     g = Game(args.game_root)
     if g.running():
         print("parity-drive: The Forest is running - close it first (each sample is a fresh launch)")
         return 2
+    if args.side == "tool" and args.path == "P4" and cfg_value(g.cfg_text(), "Deaths", "OnDeath") != "ReloadSave":
+        print("parity-drive: tool P4 needs [Deaths] OnDeath = ReloadSave in com.deter.forestoverlay.cfg (now %s)"
+              % cfg_value(g.cfg_text(), "Deaths", "OnDeath"))
+        return 2
     results = []
     try:
+        if args.side == "tool" and args.preset:
+            g.install_spot(args.preset)
         for i in range(args.n):
             n = args.start + i
             print("%s %s sample %d (%d of %d)" % (args.side, args.path, n, i + 1, args.n))
@@ -345,10 +456,14 @@ def main(argv=None):
         print("parity-drive: stopped: %s - closing the game (%s)" % (e, g.close()))
         return 1
     finally:
-        try:
-            os.remove(os.path.join(g.sdir, "path.txt"))
-        except OSError:
-            pass
+        for name in ("path.txt", "action.txt"):
+            try:
+                os.remove(os.path.join(g.sdir, name))
+            except OSError:
+                pass
+        if args.side == "tool" and args.preset:
+            g.close()
+            g.remove_spot()
     print("parity-drive: %d sample(s) done" % len(results))
     return 0
 
