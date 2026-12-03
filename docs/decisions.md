@@ -996,3 +996,10 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   runs (events, hunger games: T-0546's advanced mode, every change shown
   with the run; moderators seeing edits is fine) and for loading in
   practice.
+- **Run start picks** (author, T-0547): the runner picks the category
+  first (remembered; it limits the choices), then the difficulty if the
+  category allows several, then the plane spawn - a free pick, no rule
+  restricts it; the picker opens on the category's most-used spawn on the
+  site for new runners, and the board shows each run's spawn. Control is
+  instant: no cutscene, the state vanilla has after it. Detection checks
+  a run against its category and never decides it alone (T-0548).
