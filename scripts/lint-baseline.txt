@@ -28,12 +28,6 @@ findall	src/Game/WorldDump.cs	UnityEngine.Object[] all = Resources.FindObjectsOf
 findall	src/Game/WorldDump.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(zoneType);
 findall	src/Game/WorldDump.cs	UnityEngine.Object[] lods = high != null ? Resources.FindObjectsOfTypeAll(lodType) : new UnityEngine.Object[0];
 findall	src/Game/WorldDump.cs	foreach (UnityEngine.Object o in Resources.FindObjectsOfTypeAll(type))
-kind	src/Modules/RunModeModule.cs	_bridge = Host.Find<BridgeModule>();
-kind	src/Modules/RunModeModule.cs	_death = Host.Find<DeathModule>();
-kind	src/Modules/RunUploadModule.cs	SavestateModule savestates = Host.Find<SavestateModule>();
-kind	src/Modules/SettingsModule.cs	PaintModule paint = Host.Find<PaintModule>();
-kind	src/Modules/SettingsModule.cs	if (_savestates == null) _savestates = Host.Find<SavestateModule>();
-kind	src/Modules/SettingsModule.cs	if (_views == null) _views = Host.Find<DebugViewModule>();
 label20	src/Modules/DeathModule.cs	WinPx.Label(new Rect(0, y, w, 20), ChoiceTitle);
 label20	src/Modules/DeathModule.cs	WinPx.Label(new Rect(20, y, w - 20, 20), ReloadHowTitle);
 label20	src/Modules/DebugViewModule.cs	WinPx.Label(new Rect(12, y, w - 24, 20), _hiddenLabel);

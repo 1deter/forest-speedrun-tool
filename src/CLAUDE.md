@@ -10,7 +10,9 @@ how features behave: [`docs/areas/plugin-concepts.md`](../docs/areas/plugin-conc
 `OverlayModule`; adding one is a class in `src/Modules/` plus one line in
 `BuildModules()`. Each declares its `Kind` (Core, Practice or Dev; the
 table in docs/decisions.md *Module kinds*), and the `kind` lint refuses a
-new `Find<T>()` from a Core module to a Practice or Dev one (T-0465).
+`Find<T>()` from a Core module to a Practice or Dev one (T-0465): the
+Practice / Dev module sets an interface or a Settings part on the context
+instead (`Core/ModuleServices`, T-0470).
 
 Modules never reach for globals or each other — shared services arrive via
 `ModuleContext`; `Host.Find<T>()` covers the rare genuine collaboration.

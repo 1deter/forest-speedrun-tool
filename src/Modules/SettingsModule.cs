@@ -71,8 +71,6 @@ namespace ForestOverlay.Modules
         // The page: folds, one scroll (T-0226).
         private Vector2 _pageScroll;
         private float _pageH = 900f;   // measured on the last pass
-        private DebugViewModule _views;
-        private SavestateModule _savestates;
         private GameFixesModule _fixes;
         private static readonly GUIContent TextKeys = new GUIContent("Keys");
         private static readonly GUIContent TipKeys = new GUIContent(
@@ -242,8 +240,6 @@ namespace ForestOverlay.Modules
         {
             _tabW = area.width;
             _tabH = area.height;
-            if (_views == null) _views = Host.Find<DebugViewModule>();
-            if (_savestates == null) _savestates = Host.Find<SavestateModule>();
             if (_fixes == null) _fixes = Host.Find<GameFixesModule>();
             DrawContents();
         }
@@ -315,19 +311,22 @@ namespace ForestOverlay.Modules
             if (UiKit.Section(0f, ref y, w, "settings.hud", TextHud, null, TipHud, false))
                 y = DrawHudSettings(y, w);
 
-            PaintModule paint = Host.Find<PaintModule>();
+            // Folds owned by Practice modules register themselves (T-0470).
+            SettingsPart paint = Ctx.SettingsParts.Get("settings.paint");
             if (paint != null && UiKit.Section(0f, ref y, w, "settings.paint", TextPaint, null, TipPaint, false))
-                y = paint.DrawSettings(new Rect(8f, y, w - 16f, 0f)) + 6f;
+                y = paint(y, w) + 6f;
 
             if (UiKit.Section(0f, ref y, w, "settings.theme", TextTheme, null, TipTheme, false))
                 y = DrawTheme(y, w);
 
-            if (_views != null && UiKit.Section(0f, ref y, w, "settings.perf", TextPerf, null, TipPerf, false))
-                y = _views.DrawPerformance(y, w) + 6f;
+            SettingsPart perf = Ctx.SettingsParts.Get("settings.perf");
+            if (perf != null && UiKit.Section(0f, ref y, w, "settings.perf", TextPerf, null, TipPerf, false))
+                y = perf(y, w) + 6f;
 
-            if (_savestates != null && UiKit.Section(0f, ref y, w, "settings.loads", TextLoads, null, TipLoads, false))
+            SettingsPart loads = Ctx.SettingsParts.Get("settings.loads");
+            if (loads != null && UiKit.Section(0f, ref y, w, "settings.loads", TextLoads, null, TipLoads, false))
             {
-                y = _savestates.DrawOptions(12f, y, w - 24f);
+                y = loads(y, w);
                 if (_fixes != null) y = _fixes.DrawOptions(12f, y, w - 24f);
                 y += 6f;
             }

@@ -42,8 +42,6 @@ namespace ForestOverlay.Modules
         public override string Id { get { return "runmode"; } }
         public override string DisplayName { get { return "Run mode"; } }
 
-        private BridgeModule _bridge;
-        private DeathModule _death;
         private bool _runSpeedFlagged, _runSpeedWarned;   // the run / swim speed flag is once per attempt; the missing-field warning once
         private float _gameBase;           // Time.time when the attempt began (the step's game clock)
         private readonly GameExcuse _gameExcuse = new GameExcuse();     // game time the plugin sped up itself, taken off that clock
@@ -77,8 +75,6 @@ namespace ForestOverlay.Modules
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
-            _bridge = Host.Find<BridgeModule>();
-            _death = Host.Find<DeathModule>();
             _upload = Host.Find<RunUploadModule>();
             InitCodes(ctx);
             InitCategories(ctx);
@@ -107,7 +103,7 @@ namespace ForestOverlay.Modules
             bool loaded = InLoadedGame();
             TickMoves(loaded);
             if (loaded && !_loaded) OnGameLoaded();
-            bool reloading = _death != null && _death.ReloadPending;
+            bool reloading = Ctx.DeathReload != null && Ctx.DeathReload.ReloadPending;
             if (PlayerRef.AtTitleScreen && _attemptOpen && !reloading) EndAttempt("back to the title screen (a reset)", "title screen");
             TickAudit(loaded);
             _loaded = loaded;
@@ -195,9 +191,9 @@ namespace ForestOverlay.Modules
             if (_spotStarting) return;
 
             // Reload save on death: the same attempt goes on.
-            if (_death != null && _death.ReloadPending)
+            if (Ctx.DeathReload != null && Ctx.DeathReload.ReloadPending)
             {
-                _death.ConsumeReload();
+                Ctx.DeathReload.ConsumeReload();
                 if (Ctx.Run.Active)
                 {
                     Ctx.Log.LogInfo("Run mode: attempt " + Ctx.Run.Attempt + " goes on after Reload save on death.");
@@ -350,7 +346,7 @@ namespace ForestOverlay.Modules
         // Once a second during an attempt: what can change while it runs.
         private void Watch()
         {
-            if (_bridge != null && _bridge.Enabled)
+            if (Ctx.TestBridge != null && Ctx.TestBridge.Enabled)
             {
                 if (Ctx.Run.Locks("bridge")) Ctx.Run.Flag("the test bridge is on");
                 else Ctx.Run.Use("bridge");

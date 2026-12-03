@@ -35,7 +35,7 @@ namespace ForestOverlay.Modules
     // routes need (runner request). Named files in savestates/ are the
     // bridge's (capture / restore / savestates).
     // ------------------------------------------------------------------
-    public sealed class SavestateModule : OverlayModule
+    public sealed class SavestateModule : OverlayModule, IStartStates
     {
         public override ModuleKind Kind { get { return ModuleKind.Practice; } }
 
@@ -116,6 +116,8 @@ namespace ForestOverlay.Modules
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
+            ctx.StartStates = this;   // T-0470: the upload's start-state resend
+            ctx.SettingsParts.Register("settings.loads", LoadsFold);
             _bridge = new SavestateBridge(ctx.Log);
             _gameSave = new GameSave(ctx.Log);
             _keeper = new PickupKeeper(ctx.Log);
@@ -2813,6 +2815,9 @@ namespace ForestOverlay.Modules
         // Drawn by the Settings tab's Loads and savestates fold (the
         // Savestates tab is gone since v0.24.106; T-0226 moved these out of
         // Debug views).
+        // The Settings tab's Loads fold (Core/SettingsParts); it adds the game fixes' options below.
+        private float LoadsFold(float y, float w) { return DrawOptions(12f, y, w - 24f); }
+
         public float DrawOptions(float x, float y, float w)
         {
             bool respawn = UiKit.Toggle(new Rect(x, y, w, 22), _respawnEnemies.Value,

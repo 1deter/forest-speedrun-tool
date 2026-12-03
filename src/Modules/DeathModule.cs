@@ -57,7 +57,7 @@ namespace ForestOverlay.Modules
     // activated. This module calls the same three once the title screen
     // is up, with the slot read at the moment of death.
     // ------------------------------------------------------------------
-    public sealed class DeathModule : OverlayModule
+    public sealed class DeathModule : OverlayModule, IDeathReload
     {
         public override ModuleKind Kind { get { return ModuleKind.Practice; } }
 
@@ -169,6 +169,7 @@ namespace ForestOverlay.Modules
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
+            ctx.DeathReload = this;   // T-0470: run mode keeps the attempt through the reload
 
             _choiceCfg = Ctx.Config.Bind("Deaths", "OnDeath", DeathChoice.GameDeath.ToString(),
                 "What a death does. GameDeath: the game's own death (the default). ReloadSave: " +

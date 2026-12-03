@@ -297,8 +297,7 @@ namespace ForestOverlay.Modules
                 string why;
                 SegmentBundle b = SegmentBundle.Parse(bundleText, out why, null);
                 if (b == null) return;
-                SavestateModule savestates = Host.Find<SavestateModule>();
-                string state = savestates != null ? savestates.ReadStartStateText(b.Segment) : null;
+                string state = Ctx.StartStates != null ? Ctx.StartStates.ReadStartStateText(b.Segment) : null;
                 string again = SiteProtocol.StartStateResend(bundleText, state, out why);
                 if (again == null)
                 {

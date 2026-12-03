@@ -137,6 +137,7 @@ namespace ForestOverlay.Modules
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
+            ctx.SettingsParts.Register("settings.perf", DrawPerformance);   // T-0470
 
             // One hidden host object carries the behaviours. DontDestroyOnLoad
             // so a level change does not silently drop them.

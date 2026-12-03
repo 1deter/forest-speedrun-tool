@@ -37,8 +37,12 @@ the Unity shim: [`tests/CLAUDE.md`](../../tests/CLAUDE.md).
 ## Where things live
 
 Every module declares a `Kind` (Core / Practice / Dev, decisions.md
-*Module kinds*); `lint.py`'s `kind` rule lists Core -> Practice/Dev
-lookups, baselined as the refactor's work list (T-0465). Run mode reads the run
+*Module kinds*); `lint.py`'s `kind` rule refuses a Core -> Practice/Dev
+`Find<T>()` (T-0465; none left since T-0470): a Core module reaches one through
+`Core/ModuleServices` on the context - `Ctx.DeathReload`, `Ctx.StartStates`,
+`Ctx.TestBridge`, and `Ctx.SettingsParts` for the Settings folds Paint,
+Performance and Loads - which the Practice / Dev module sets in `Initialise`
+(null without it). Run mode reads the run
 timer only through `Core/IRunTimer` (`Ctx.Timer`, provided by
 `Modules/RunTimerModule`, T-0466 / T-0467). `RunTimerModule` (Core, Id
 `runtimer`, registered before PracticeRunModule) is the timer of record: the

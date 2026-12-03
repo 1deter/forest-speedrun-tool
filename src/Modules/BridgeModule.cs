@@ -37,7 +37,7 @@ namespace ForestOverlay.Modules
     // the probe is Guarded while it is on (Data/LiveGuard). The bridge
     // runs while either is on; the file is read only with the setting on.
     // ------------------------------------------------------------------
-    public sealed class BridgeModule : OverlayModule
+    public sealed class BridgeModule : OverlayModule, ITestBridge
     {
         public override ModuleKind Kind { get { return ModuleKind.Dev; } }
 
@@ -161,6 +161,7 @@ namespace ForestOverlay.Modules
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
+            ctx.TestBridge = this;   // T-0470: run mode flags an attempt with the bridge on
             _dir = Path.Combine(ctx.ConfigDirectory, "bridge");
             _inPath = Path.Combine(_dir, "in.txt");
             _outPath = Path.Combine(_dir, "out.txt");

@@ -29,6 +29,15 @@ namespace ForestOverlay.Core
         /// tests.
         public IRunStart RunStart;
 
+        /// Set by the Practice / Dev module that provides each (T-0470,
+        /// Core/ModuleServices); null when it is not built in, and in tests.
+        public IDeathReload DeathReload;
+        public IStartStates StartStates;
+        public ITestBridge TestBridge;
+
+        /// Settings folds owned by other modules, by fold id.
+        public SettingsParts SettingsParts = new SettingsParts();
+
         /// A few seconds of text on screen, for when no panel is open.
         public Notice Notice;
 

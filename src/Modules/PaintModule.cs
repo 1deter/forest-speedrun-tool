@@ -85,6 +85,7 @@ namespace ForestOverlay.Modules
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
+            ctx.SettingsParts.Register("settings.paint", SettingsFold);   // T-0470
             _colourCfg = ctx.Config.Bind("Paint", "Colour", 0, "The paint colour: 0 red, 1 orange, 2 yellow, 3 green, 4 cyan, 5 blue, 6 purple, 7 white.");
             _sizeCfg = ctx.Config.Bind("Paint", "Size", 0.1f, "The paint's width in metres (0.02 - 0.5).");
             _folder = Path.Combine(ctx.ConfigDirectory, "paint");
@@ -449,6 +450,9 @@ namespace ForestOverlay.Modules
         }
 
         /// The Paint view of the Settings tab (SettingsModule draws the switch).
+        // The Settings tab's Paint fold (Core/SettingsParts).
+        private float SettingsFold(float y, float w) { return DrawSettings(new Rect(8f, y, w - 16f, 0f)); }
+
         public float DrawSettings(Rect area)
         {
             RefreshTexts();
