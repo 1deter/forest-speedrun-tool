@@ -5,6 +5,11 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.433 - 2026-12-03
+
+- A run spot now starts its run through the game's own load, exactly as the game loads a save.
+- Spot editor: Save game here saves the game and makes that save the spot's start state; a spot is a run spot only once it has one.
+
 ## v0.24.432 - 2026-12-02
 
 - Run mode's game-clock check is now tested to ignore the tool's own fast-forwarded cutscenes and loads.
