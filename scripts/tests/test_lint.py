@@ -725,6 +725,7 @@ class Parity(unittest.TestCase):
     """T-0533: the sampler stays read-only and dev only."""
     CSPROJ_OK = '<Project><ItemGroup><Reference Include="BepInEx" /><Reference Include="UnityEngine" /></ItemGroup></Project>'
     CODE_OK = 'object v = f.GetValue(null); // a field read\nstring s = "HarmonyLib.Harmony"; // a name in a string\n'
+    ACTIONS = 'public static readonly string[] ActionNames = { "die" };\n'
 
     def run_check(self, sources, workflows=None, csproj="", deploy=""):
         return L.check_parity(sources, workflows or {}, csproj, deploy)
@@ -732,7 +733,7 @@ class Parity(unittest.TestCase):
     def test_clean_sources_pass(self):
         self.assertEqual(self.run_check({"tools/ParitySampler/P.csproj": self.CSPROJ_OK,
                                          "tools/ParitySampler/A.cs": self.CODE_OK,
-                                         "tools/ParitySampler/Allowed.cs": "p.GetValue(t, null); m.Invoke(null, null);"}), [])
+                                         "tools/ParitySampler/Allowed.cs": self.ACTIONS + "p.GetValue(t, null); m.Invoke(null, null);"}), [])
 
     def test_harmony_or_game_reference_fails(self):
         for ref in ("0Harmony", "HarmonyX", "Assembly-CSharp", "MonoMod.RuntimeDetour"):
@@ -745,13 +746,24 @@ class Parity(unittest.TestCase):
                      "using HarmonyLib;", "[HarmonyPatch(typeof(X))]", "RuntimeHelpers.RunClassConstructor(h);",
                      "d.DynamicInvoke();"):
             for name in ("A.cs", "Allowed.cs"):
-                out = self.run_check({"tools/ParitySampler/" + name: code + "\n"})
+                out = self.run_check({"tools/ParitySampler/" + name: (self.ACTIONS if name == "Allowed.cs" else "") + code + "\n"})
                 self.assertEqual(len(out), 1, (code, name))
 
     def test_getters_only_in_allowed(self):
-        for code in ("t.GetProperty(\"X\")", "t.GetMethod(\"Y\")", "m.Invoke(o, null)"):
+        for code in ("t.GetProperty(\"X\")", "t.GetMethod(\"Fell\")", "m.Invoke(o, null)"):
             self.assertEqual(len(self.run_check({"tools/ParitySampler/A.cs": code + ";\n"})), 1, code)
-            self.assertEqual(self.run_check({"tools/ParitySampler/Allowed.cs": code + ";\n"}), [], code)
+            self.assertEqual(self.run_check({"tools/ParitySampler/Allowed.cs": self.ACTIONS + code + ";\n"}), [], code)
+
+    def test_actions_are_the_lint_list(self):
+        # round 3 (T-0533): the named actions and the methods Allowed.cs may look up are fixed lists
+        out = text(self.run_check({"tools/ParitySampler/Allowed.cs": 'string[] ActionNames = { "die", "teleport" };\n'}))
+        self.assertIn("ActionNames ['die', 'teleport'] != lint.py PARITY_ACTIONS ['die']", out)
+        out = text(self.run_check({"tools/ParitySampler/Allowed.cs": "x = 1;\n"}))
+        self.assertIn("ActionNames [] != lint.py PARITY_ACTIONS", out)
+        out = text(self.run_check({"tools/ParitySampler/Allowed.cs": self.ACTIONS + 't.GetMethod("Hit", f);\n'}))
+        self.assertIn("looks up method Hit, not in lint.py PARITY_METHODS", out)
+        out = text(self.run_check({"tools/ParitySampler/Allowed.cs": self.ACTIONS + "t.GetMethod(name, f);\n"}))
+        self.assertIn("looks up method name, not in lint.py PARITY_METHODS", out)
 
     def test_comments_do_not_count(self):
         self.assertEqual(self.run_check({"tools/ParitySampler/A.cs": "// never SetValue( or GetProperty(\n/* AddComponent */\n"}), [])
