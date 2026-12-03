@@ -449,10 +449,10 @@ namespace ForestOverlay.Modules
             return Mathf.RoundToInt(metres * 100f) + " cm";
         }
 
-        /// The Paint view of the Settings tab (SettingsModule draws the switch).
         // The Settings tab's Paint fold (Core/SettingsParts).
         private float SettingsFold(float y, float w) { return DrawSettings(new Rect(8f, y, w - 16f, 0f)); }
 
+        /// The Paint view of the Settings tab (SettingsModule draws the switch).
         public float DrawSettings(Rect area)
         {
             RefreshTexts();

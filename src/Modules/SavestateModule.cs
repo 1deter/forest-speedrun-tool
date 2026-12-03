@@ -2811,13 +2811,13 @@ namespace ForestOverlay.Modules
             _status = s;
         }
 
+        // The Settings tab's Loads fold (Core/SettingsParts); it adds the game fixes' options below.
+        private float LoadsFold(float y, float w) { return DrawOptions(12f, y, w - 24f); }
+
         // ------------------------------------------------------------------
         // Drawn by the Settings tab's Loads and savestates fold (the
         // Savestates tab is gone since v0.24.106; T-0226 moved these out of
         // Debug views).
-        // The Settings tab's Loads fold (Core/SettingsParts); it adds the game fixes' options below.
-        private float LoadsFold(float y, float w) { return DrawOptions(12f, y, w - 24f); }
-
         public float DrawOptions(float x, float y, float w)
         {
             bool respawn = UiKit.Toggle(new Rect(x, y, w, 22), _respawnEnemies.Value,
