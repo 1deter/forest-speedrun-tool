@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-259 prefixes from 949 log calls.
+260 prefixes from 956 log calls.
 
 ## `ActionReaders`
 
@@ -689,6 +689,19 @@ Written by GameProfiler.cs; info / warning.
 - info `Game profiler: <_pending.Count> method(s) to hook on <types> live script type(s)<..> (found in <sw.ElapsedMilliseconds> ms).`
 - info `Game profiler: hooked <_hooked.Count> method(s) in <..> s<..>; a report every <..> s.`
 - info `Game profiler: off, <_hooked.Count> method(s) unhooked in <..> s (until a restart, the methods it hooked still box their foreach loops - restart before measuring allocations).`
+
+## `Game save`
+
+Meaning: The spot editor's Save game here (Game/GameSave, T-0469): the game's own save into its current slot, as at a shelter (PlayerStats.JustSave + the slot screen's button); `saving into Slot N` is the start, `saved Slot N in N s (KB)` its end (the slot's __RESUME__ freshly written; then `Savestate: start state of ... is now the slot's own save`); a refusal or failure says why.
+Written by GameSave.cs; info / warning.
+
+- warning `Game save: <_slotName> failed - <error>.`
+- info `Game save: <menu>.`
+- info `Game save: <note>.`
+- warning `Game save: binding failed: <ex.Message>`
+- warning `Game save: continuation failed: <ex.Message>`
+- info `Game save: saving into <_slotName> the game's own way (as at a shelter).`
+- warning `Game save: the game's save members were not all found - the spot editor cannot save.`
 
 ## `GameActions`
 
@@ -1637,14 +1650,13 @@ Meaning: A spot restarted (F7): which spot and how - start state restored with a
 Written by PracticeModule.cs, SavestateModule.cs; info / warning.
 
 - info `Restart '<s.Id>': <menu>.`
-- warning `Restart '<s.Id>': <msg>`
+- warning `Restart '<s.Id>': <msg>` (x2)
 - info `Restart '<s.Id>': a <s.RunCategory> run - its start state (<..>) through the game's own load.`
 - info `Restart '<s.Id>': keep loaded - loading the start state: <why>.`
 - warning `Restart '<s.Id>': keep loaded off for now - <took>.`
 - info `Restart '<s.Id>': keep loaded off for now - the areas after the restore are not the start state's.`
 - info `Restart '<s.Id>': kept loaded - no restore, <note>.`
 - info `Restart '<s.Id>': kept loaded - the next restarts skip the start state while no scene loads.`
-- info `Restart '<s.Id>': no run - its start state is a capture, not a slot save.`
 - info `Restart '<s.Id>': no start state - teleport only.`
 - info `Restart '<s.Id>': restoring its start state <..>`
 - info `Restart '<s.Id>' (kept): <held>.`
@@ -1787,7 +1799,7 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 
 ## `Run start`
 
-Meaning: A run spot's start through the game's own load (Game/RunStartLoad, T-0469 - not the savestate restore): `loading through the game's own load` names the preset save or capture, its mode and hash, from the title screen or in game, and the cheats turned off first; `in game after N s` is its end (then `Run mode: attempt n started`); a failure or an unbound member says why. No `Savestate ...` line belongs to a run start.
+Meaning: A run spot's start through the game's own load (Game/RunStartLoad, T-0469 - not the savestate restore): `loading through the game's own load` names the preset save (the game's own save), its mode and hash, from the title screen or in game, and the cheats turned off first; `in game after N s` is its end (then `Run mode: attempt n started`); a failure or an unbound member says why. No `Savestate ...` line belongs to a run start.
 Written by RunReset.cs, RunStartLoad.cs; info / warning.
 
 - warning `<prefix>: RainEffigy.RainAdd not found; rain bonus not reset.` *(declared)*

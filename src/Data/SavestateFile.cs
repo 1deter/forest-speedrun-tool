@@ -391,6 +391,24 @@ namespace ForestOverlay.Data
         /// Returns null and sets `error` when the text is not a savestate
         /// this version can read. Unknown keys are ignored, so a later
         /// version can add header lines without breaking older readers.
+        /// Whether a file holds the game's own save (a `resume` line before
+        /// `data`), read from its header only - for the editor and the
+        /// restart's run-spot check, without parsing the whole file.
+        public static bool HeaderIsPreset(System.IO.TextReader r)
+        {
+            string line = r.ReadLine();
+            if (line == null || line.TrimEnd('\r') != Magic) return false;
+            while ((line = r.ReadLine()) != null)
+            {
+                int eq = line.IndexOf('=');
+                if (eq < 0) continue;
+                string key = line.Substring(0, eq).Trim();
+                if (key == "data") return false;   // `resume` comes before it
+                if (key == "resume") return line.Substring(eq + 1).Trim().Length > 0;
+            }
+            return false;
+        }
+
         public static SavestateFile Parse(string text, out string error)
         {
             error = null;

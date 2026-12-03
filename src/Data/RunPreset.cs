@@ -10,20 +10,50 @@ namespace ForestOverlay.Data
     // (SavestateFile.Resume) is the game's own save as shipped - a slot's
     // `__RESUME__` text, a base64 SaveEntry - which loads through
     // LevelSerializer.Resume itself (Game/RunStartLoad); Resume sets the
-    // difficulty from the save's name. A run spot whose start state is a
-    // capture refuses (author, 2026-12-02: "close to vanilla" is what runs
-    // must avoid) until the Practice tab's "Use this slot's save" replaces
-    // it. No savestate fix-ups (enemies, pickups, greebles...): what the
-    // save holds is what the game loads (T-0468: identical on every load).
+    // difficulty from the save's name. No savestate fix-ups (enemies,
+    // pickups, greebles...): what the save holds is what the game loads
+    // (T-0468: identical on every load).
+    //
+    // A spot is a run spot only once configured (author, 2026-12-02,
+    // round 2): a Run category AND the game's own save as its start state
+    // (the editor's "Save game here": the game saves into its slot, that
+    // file becomes the start state). A capture is never a run's start
+    // ("close to vanilla" is what runs must avoid): the Run field stays
+    // shut until the save is there, and a spot that already has a category
+    // over a capture restarts as a plain practice spot.
     //
     // The hash a run reports is SHA-256 of the save's text as shipped
     // (SavestateFile.HashedText).
     // ------------------------------------------------------------------
     public sealed class RunPreset
     {
-        /// Why a run spot's Restart is refused when its start state is a
-        /// capture: what to do about it, in the Start state section's words.
-        public const string NoSaveRefusal = "This spot has no slot save - Use this slot's save first.";
+        /// The editor's line under the Run field while the spot holds no
+        /// game save, with no category yet.
+        public const string NeedsSaveNote = "A run needs the game's save first: Save game here.";
+
+        /// ... with a category already (a capture start state, or none).
+        public const string NotYetRunNote = "Not a run spot yet - it needs the game's save (Save game here). Restart is practice.";
+
+        /// A run spot: a category and the game's own save.
+        public static bool IsRunSpot(string runCategory, bool hasGameSave)
+        {
+            return hasGameSave && !string.IsNullOrEmpty(runCategory);
+        }
+
+        /// The Run field takes typing only once the game's save is there;
+        /// a category set before stays editable (to clear it).
+        public static bool RunFieldOpen(string runCategory, bool hasGameSave)
+        {
+            return hasGameSave || !string.IsNullOrEmpty(runCategory);
+        }
+
+        /// What the editor says under the Run field: what is missing, or
+        /// "" when nothing is.
+        public static string RunFieldNote(string runCategory, bool hasGameSave)
+        {
+            if (hasGameSave) return "";
+            return string.IsNullOrEmpty(runCategory) ? NeedsSaveNote : NotYetRunNote;
+        }
 
         /// The game's own save text (a slot's `__RESUME__`).
         public string Save = "";
@@ -40,15 +70,7 @@ namespace ForestOverlay.Data
 
         public bool IsPreset { get { return Save.Length > 0; } }
 
-        /// Null when `f` can start a run, else why not (NoSaveRefusal for
-        /// a capture).
-        public static string StartRefusal(SavestateFile f)
-        {
-            if (f == null) return "the start state could not be read";
-            return f.IsPreset ? null : NoSaveRefusal;
-        }
-
-        /// From a start state file (a preset: StartRefusal is null).
+        /// From a start state file (a preset: f.IsPreset).
         public static RunPreset From(SavestateFile f)
         {
             RunPreset p = new RunPreset();

@@ -117,6 +117,7 @@ namespace ForestOverlay.Modules
         {
             base.Initialise(ctx);
             _bridge = new SavestateBridge(ctx.Log);
+            _gameSave = new GameSave(ctx.Log);
             _keeper = new PickupKeeper(ctx.Log);
             _book = new BookPages(ctx.Log);
             _panels = new PanelKeeper(ctx.Log);
@@ -213,6 +214,7 @@ namespace ForestOverlay.Modules
             WatchLoads();
             PathfindingWatch.Tick();
             DrainWrites();
+            _gameSave.Tick();
             if (_nature != null) _nature.Tick();
 
             // A reset that closed the book: free a pitch lock it left
@@ -2167,7 +2169,52 @@ namespace ForestOverlay.Modules
         // ------------------------------------------------------------------
         // Segment start states - called by the Practice module.
 
-        public bool Busy { get { return _busy || _timingLoad; } }
+        public bool Busy { get { return _busy || _timingLoad || (_gameSave != null && _gameSave.Busy); } }
+
+        private GameSave _gameSave;
+        private readonly Dictionary<string, bool> _gameSaveKnown = new Dictionary<string, bool>();
+
+        /// The spot's start state is the game's own save (a `resume` line),
+        /// not a capture - what makes a spot with a Run category a run spot
+        /// (Data/RunPreset.IsRunSpot). Cached by id + start-state hash
+        /// (every start-state change renames the hash), so a per-frame
+        /// caller reads the file once.
+        public bool HasGameSave(Segment s)
+        {
+            if (s == null || string.IsNullOrEmpty(s.Id) || string.IsNullOrEmpty(s.StartState)) return false;
+            string key = s.Id + "|" + s.StartState;
+            bool known;
+            if (_gameSaveKnown.TryGetValue(key, out known)) return known;
+            known = false;
+            try
+            {
+                string path = StartStatePath(s);
+                if (File.Exists(path))
+                    using (StreamReader r = new StreamReader(path, Encoding.UTF8)) known = SavestateFile.HeaderIsPreset(r);
+            }
+            catch (Exception) { known = false; }
+            _gameSaveKnown[key] = known;
+            return known;
+        }
+
+        /// The game's current slot ("Slot 3"), "" with none.
+        public string GameSaveSlot { get { return _gameSave != null ? _gameSave.SlotName() : ""; } }
+
+        /// The spot editor's "Save game here" (T-0469, author 2026-12-02):
+        /// the game saves into its current slot its own way (Game/GameSave),
+        /// then that slot's fresh __RESUME__, unchanged, becomes the spot's
+        /// start state (StartStateFromSlot). Null = started (`done` gets
+        /// null or why not), else why it cannot start.
+        public string SaveGameAsStartState(Segment s, Action<string> done)
+        {
+            if (Busy) return "a savestate action is still running";
+            if (Ctx.Run.Refuse("savestates", "start state from a game save")) return Ctx.Run.RefusedText("Saving the game for a spot");
+            return _gameSave.Start(delegate(string error)
+            {
+                if (error == null) error = StartStateFromSlot(s);
+                if (done != null) done(error);
+            });
+        }
 
         public string StartStatePath(Segment s)
         {

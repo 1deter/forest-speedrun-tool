@@ -53,18 +53,53 @@ namespace ForestOverlay.Tests
             Assert.Equal("Normal", p.Mode);
         }
 
-        // Author, 2026-12-02: only the game's own save starts a run; a
-        // capture is refused with what to do about it.
-        [Fact]
-        public void StartRefusal_OnlyASlotSaveStartsARun()
+        // Author, 2026-12-02 (round 2): a run spot = a category AND the
+        // game's own save; a category over a capture is a practice spot.
+        [Theory]
+        [InlineData("Any%", true, true)]
+        [InlineData("Any%", false, false)]
+        [InlineData("", true, false)]
+        [InlineData(null, true, false)]
+        [InlineData("", false, false)]
+        public void IsRunSpot_NeedsCategoryAndGameSave(string category, bool hasSave, bool want)
         {
-            Assert.Null(RunPreset.StartRefusal(Preset()));
+            Assert.Equal(want, RunPreset.IsRunSpot(category, hasSave));
+        }
+
+        // The Run field opens once the save is there; a category set before
+        // stays editable so it can be cleared.
+        [Theory]
+        [InlineData("", false, false)]
+        [InlineData(null, false, false)]
+        [InlineData("", true, true)]
+        [InlineData("Any%", false, true)]
+        [InlineData("Any%", true, true)]
+        public void RunFieldOpen_OnlyWithTheSave(string category, bool hasSave, bool want)
+        {
+            Assert.Equal(want, RunPreset.RunFieldOpen(category, hasSave));
+        }
+
+        [Fact]
+        public void RunFieldNote_SaysWhatIsMissing()
+        {
+            Assert.Equal(RunPreset.NeedsSaveNote, RunPreset.RunFieldNote("", false));
+            Assert.Equal(RunPreset.NotYetRunNote, RunPreset.RunFieldNote("Any%", false));
+            Assert.Equal("", RunPreset.RunFieldNote("Any%", true));
+            Assert.Equal("", RunPreset.RunFieldNote("", true));
+        }
+
+        // The editor's cheap check reads the header only.
+        [Fact]
+        public void HeaderIsPreset_ReadsTheResumeLine()
+        {
+            Assert.True(SavestateFile.HeaderIsPreset(new System.IO.StringReader(Preset().Write())));
             SavestateFile capture = Preset();
             capture.Resume = "";
-            Assert.Equal(RunPreset.NoSaveRefusal, RunPreset.StartRefusal(capture));
-            Assert.Equal("This spot has no slot save - Use this slot's save first.", RunPreset.NoSaveRefusal);
-            Assert.NotNull(RunPreset.StartRefusal(null));
-            Assert.False(RunPreset.From(capture).IsPreset);
+            Assert.False(SavestateFile.HeaderIsPreset(new System.IO.StringReader(capture.Write())));
+            Assert.False(SavestateFile.HeaderIsPreset(new System.IO.StringReader("not a savestate\nresume = x\n")));
+            Assert.False(SavestateFile.HeaderIsPreset(new System.IO.StringReader("")));
+            // CRLF files too.
+            Assert.True(SavestateFile.HeaderIsPreset(new System.IO.StringReader(Preset().Write().Replace("\n", "\r\n"))));
         }
 
         [Fact]

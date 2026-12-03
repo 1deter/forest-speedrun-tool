@@ -288,7 +288,7 @@ namespace ForestOverlay.Modules
             s.SpotName = s.HasSpot ? cur.Name : "";
             s.HasStartState = s.HasSpot && _practice.CurrentHasStartState;
             // A run spot's restart always loads (PracticeModule.Restart).
-            s.FullLoad = s.HasStartState && (cur.StartRestoreWithLoad || cur.RunCategory.Length > 0);
+            s.FullLoad = s.HasStartState && (cur.StartRestoreWithLoad || _practice.CurrentIsRunSpot);
             s.PracticeOn = _runs != null && _runs.Enabled;
 
             // The fallback when the choice cannot apply is always a reload

@@ -25,7 +25,8 @@ namespace ForestOverlay.Game
     //    the pause menu's exit leave; Resume sets Creative itself for a
     //    Creative save) and InitType Continue (TitleScreen.OnLoad's one
     //    write, IL). The difficulty is Resume's own, from the save's name.
-    //    Only a preset save loads (a capture is refused: Data/RunPreset).
+    //    Only the game's own save loads (a capture never starts a run:
+    //    Data/RunPreset.IsRunSpot).
     // 3. At the title screen: the menu's own load (Game/TitleLoad.Start:
     //    OnSinglePlayer + OnSlotSelection; its loader fills the prefab
     //    list). In game: T-0531's in-game reload - the prefab list
