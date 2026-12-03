@@ -33,6 +33,10 @@ namespace ForestOverlay.Modules
         private PathPoolCleanup _pathPool;
         private ConfigEntry<bool> _pathPoolFix;
         private PerfPatches _perf;
+        // Its own watcher, so the prune runs in a profile without
+        // SavestateModule (T-0471: Race); once per load, whoever asks first.
+        private readonly LoadWatcher _loads = new LoadWatcher();
+        private bool _prunedThisLoad;
 
         /// The performance switches (the Developer tab draws them; the bridge toggles them).
         public PerfPatches Perf { get { return _perf; } }
@@ -70,16 +74,21 @@ namespace ForestOverlay.Modules
             _perf = new PerfPatches(ctx.Log, ctx.Config, OverlayPlugin.PluginGuid);
         }
 
-        /// Called by SavestateModule's load watcher the moment a load finishes,
-        /// before its census, so the census sees the result (the fix and its
-        /// switch live here).
+        /// Once per load, the moment it finishes: from this module's own
+        /// watcher, or earlier from SavestateModule's (before its census, so
+        /// the census sees the result) - whichever polls first.
         public void PruneAfterLoad()
         {
+            if (_prunedThisLoad) return;
+            _prunedThisLoad = true;
             if (_subscribers != null) _subscribers.Prune();
         }
 
         public override void Tick()
         {
+            bool finished = _loads.Tick();
+            if (_loads.InLoad) _prunedThisLoad = false;
+            if (finished) PruneAfterLoad();
             _perf.Tick(Ctx.Player, Ctx.Events);
         }
 

@@ -34,6 +34,10 @@ namespace ForestOverlay.Game
         /// rather than as a reload of the game scene over itself.
         public bool LastFromOtherScene { get; private set; }
 
+        /// True from a load's start (the flag fell) until the Tick that saw
+        /// it finish; as of the last poll.
+        public bool InLoad { get { return !_last; } }
+
         /// True for exactly the Tick in which a load was seen to finish.
         public bool Tick()
         {
