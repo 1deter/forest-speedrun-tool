@@ -987,13 +987,12 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   A capture-only spot is never an official run spot (T-0542).
 - **Run start errors** (T-0543, author left it to main): one plain
   runner line each; the full detail goes to the log for diagnosis.
-- **Run presets from the game's defaults** (author idea, T-0546):
-  standard runs start from exactly the values the game assigns for the
-  difficulty; the admin's basic mode is difficulty + plane spawn, the
-  tool builds the rest. An advanced mode fine-tunes custom official runs
-  (events, hunger games: item limits, start positions), and every change
-  is shown with the run; moderators seeing edits is fine. Research and a
-  plan first; what is exposed is decided item by item.
-- **Leaderboards, replays and comparisons in the run file** (author,
-  T-0545): built, not only planned - a short plan to pick from, then a
-  lean build that keeps the run file uncluttered and sleek.
+- **Standard categories may need no save** (author, T-0547): every
+  current category is a difficulty + a plane spawn, so a run start can be
+  the game's own new game at that difficulty with that spawn, if
+  research proves the spawn can be pinned with nothing else changed.
+  That would reverse run-mode.md's 2026-10-02 "runs start from preset
+  saves" - updated once T-0547 holds. Saves stay for custom official
+  runs (events, hunger games: T-0546's advanced mode, every change shown
+  with the run; moderators seeing edits is fine) and for loading in
+  practice.
