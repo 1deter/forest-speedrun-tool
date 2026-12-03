@@ -91,6 +91,27 @@ namespace ForestOverlay.Core
             _hud.Settings = new HudSettings(ctx.Config);
             _hud.Settings.Log = ctx.Log;
             _hud.Widgets = new HudWidgets(ctx.Config, _hud.Settings, ctx.ConfigDirectory, ctx.Log);
+            Profile = ctx.Config.Bind("General", "Profile", ModuleProfile.Practice,
+                "Which modules load. Practice: every tool (the default). Race: only the run file's modules " +
+                "(run mode, the timer, uploads, the game fixes) - no practice or developer tools and none of their patches. " +
+                "A restart applies it.").Value;
+        }
+
+        /// Which modules this session constructs (T-0471); read once at startup.
+        public readonly ModuleProfile Profile;
+        /// Modules the profile left unconstructed.
+        public int Skipped { get; private set; }
+
+        /// Registers a module of `kind` built by `make`, or skips it - never
+        /// constructed, so none of its patches install - when the profile
+        /// leaves its kind out (T-0471). `kind` must be the module's Kind.
+        public void Register(ModuleKind kind, Func<OverlayModule> make)
+        {
+            if (!ModuleProfiles.Constructs(Profile, kind)) { Skipped++; return; }
+            OverlayModule module = make();
+            if (module.Kind != kind)
+                _ctx.Log.LogWarning("Modules: " + module.Id + " registered as " + kind + " but declares " + module.Kind + " - fix BuildModules.");
+            Register(module);
         }
 
         public void Register(OverlayModule module)

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-260 prefixes from 959 log calls.
+261 prefixes from 961 log calls.
 
 ## `ActionReaders`
 
@@ -1206,8 +1206,9 @@ Written by ModuleHost.cs; error.
 ## `Modules`
 
 Meaning: How many modules registered at startup.
-Written by Plugin.cs; info.
+Written by ModuleHost.cs, Plugin.cs; info / warning.
 
+- warning `Modules: <module.Id> registered as <kind> but declares <module.Kind> - fix BuildModules.`
 - info `Modules: <_host.Count> registered.`
 
 ## `Move seen`
@@ -1530,6 +1531,13 @@ Meaning: Run timing found no PracticeModule; spot runs are off.
 Written by PracticeRunModule.cs; warning.
 
 - warning `PracticeRunModule: no PracticeModule found.`
+
+## `Profile`
+
+Meaning: which modules this session built (`[General] Profile`: Practice = every module, Race = the Core kind only, T-0471), how many the profile skipped, and how many methods Harmony had patched right after the modules initialised - lower in Race. One line per launch, after `Modules:`.
+Written by Plugin.cs; info.
+
+- info `<..>` *(declared)*
 
 ## `QA`
 

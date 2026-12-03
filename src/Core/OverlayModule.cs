@@ -12,11 +12,7 @@ namespace ForestOverlay.Core
     // default interface members, and most modules only care about one or
     // two of these hooks.
     // ------------------------------------------------------------------
-    /// Which file a module belongs in (REVIEW.md step 8; decisions.md
-    /// *Refactor and race build*): Core is the run file, Practice the optional
-    /// practice file, Dev is in neither release file.
-    public enum ModuleKind { Core, Practice, Dev }
-
+    // ModuleKind and the profiles: Core/ModuleProfile.cs (T-0471).
     public abstract class OverlayModule
     {
         protected ModuleContext Ctx;

@@ -177,6 +177,8 @@ namespace ForestOverlay
                                   "Show / hide the HUD values", ToggleInfoBox);
 
                 Logger.LogInfo("Modules: " + _host.Count + " registered.");
+                // log: Profile
+                Logger.LogInfo(ModuleProfiles.StartupLine(_host.Profile, _host.Count, _host.Skipped, RunIntegrity.PatchedCount()));
                 Logger.LogInfo("Keys: " + _host.Hotkeys.Describe());
             }
             catch (Exception ex)
@@ -188,43 +190,46 @@ namespace ForestOverlay
         // ------------------------------------------------------------------
         // The whole registration surface. Adding a feature is one line.
         // ------------------------------------------------------------------
+        // Each line names the module's kind, so a profile that leaves the
+        // kind out never constructs it (T-0471; ModuleHost.Register checks
+        // the kind matches).
         private static void BuildModules(ModuleHost host)
         {
-            host.Register(new MainWindowModule());   // the shell every tab lives in
-            host.Register(new UpdateModule());       // info-only
-            host.Register(new SettingsModule());     // info-only
-            host.Register(new RunInfoModule());      // info-only
+            host.Register(ModuleKind.Core, () => new MainWindowModule());   // the shell every tab lives in
+            host.Register(ModuleKind.Core, () => new UpdateModule());       // info-only
+            host.Register(ModuleKind.Core, () => new SettingsModule());     // info-only
+            host.Register(ModuleKind.Core, () => new RunInfoModule());      // info-only
             // TimerModule is deliberately NOT registered. Its manual
             // start/stop/split clashed with the practice run keys and has
             // no purpose until we decide how timing should work - the
             // direction is automatic splits driven by configuration, the
             // way the author's LiveSplit autosplitter does it. The file is
             // kept so that work has somewhere to land.
-            host.Register(new InventoryModule());    // info-only
-            host.Register(new CollectiblesModule()); // info-only (100% tracking)
-            host.Register(new DumpModule());         // info-only
-            host.Register(new ExplorerModule());     // info-only
-            host.Register(new DebugViewModule());     // view-only, but holds the player
-            host.Register(new PracticeModule());     // PRACTICE ONLY
-            host.Register(new SavestateModule());    // PRACTICE ONLY, experimental (phase 0)
-            host.Register(new RunTimerModule());     // the timer of record: attempts, splits panel, HUD run values (before PracticeRunModule, its listener)
-            host.Register(new RunResultsModule());   // the results panel after a run (Core, T-0526; its Restart button is practice's)
-            host.Register(new PracticeRunModule());  // info-only (times what practice sets up)
-            host.Register(new DeathModule());        // quick-load (normal runs) / revive (practice)
-            host.Register(new QaModule());           // info-only (QA team: test list, marks, report)
-            host.Register(new BridgeModule());       // PRACTICE ONLY, dev tool, off by default (live test bridge)
-            host.Register(new CommunityModule());    // community spots / segments (downloads, never the runner's own file)
-            host.Register(new RunUploadModule());    // finished runs to forest.deter.cloud (drawn in the Runs tab)
-            host.Register(new RunModeModule());      // run mode: a new game = a run, practice locked (drawn in the Runs tab)
-            host.Register(new TasModule());          // PRACTICE ONLY, experimental: input record / replay (drawn in the Runs tab)
-            host.Register(new MapModule());          // info-only view (its Go is Practice's)
-            host.Register(new PaintModule());        // practice mode only: paint where the crosshair hits (T-0219)
-            host.Register(new DeveloperModule());    // the Developer tab: hosts other modules' developer folds
-            host.Register(new InputOverlayModule());  // info-only: the keys and mouse buttons pressed, drawn in Edit HUD style (T-0302)
-            host.Register(new GameControlsModule());  // extra game bindings in the game's Rewired maps, drawn in Settings (T-0343); allowed in runs
-            host.Register(new ZoneEditorModule());    // timed segments' zones drawn in the world, opened from the Practice tab (T-0492)
-            host.Register(new LiveLinkModule());      // PRACTICE ONLY: the live connection - deter drives this game over the guarded bridge, via the site (T-0490); drawn in the Practice tab
-            host.Register(new GameFixesModule());     // always on: the load-leak fixes and performance patches, moved out of Savestate / Debug views (T-0458)
+            host.Register(ModuleKind.Core, () => new InventoryModule());    // info-only
+            host.Register(ModuleKind.Core, () => new CollectiblesModule()); // info-only (100% tracking)
+            host.Register(ModuleKind.Dev, () => new DumpModule());         // info-only
+            host.Register(ModuleKind.Dev, () => new ExplorerModule());     // info-only
+            host.Register(ModuleKind.Practice, () => new DebugViewModule());     // view-only, but holds the player
+            host.Register(ModuleKind.Practice, () => new PracticeModule());     // PRACTICE ONLY
+            host.Register(ModuleKind.Practice, () => new SavestateModule());    // PRACTICE ONLY, experimental (phase 0)
+            host.Register(ModuleKind.Core, () => new RunTimerModule());     // the timer of record: attempts, splits panel, HUD run values (before PracticeRunModule, its listener)
+            host.Register(ModuleKind.Core, () => new RunResultsModule());   // the results panel after a run (Core, T-0526; its Restart button is practice's)
+            host.Register(ModuleKind.Practice, () => new PracticeRunModule());  // info-only (times what practice sets up)
+            host.Register(ModuleKind.Practice, () => new DeathModule());        // quick-load (normal runs) / revive (practice)
+            host.Register(ModuleKind.Dev, () => new QaModule());           // info-only (QA team: test list, marks, report)
+            host.Register(ModuleKind.Dev, () => new BridgeModule());       // PRACTICE ONLY, dev tool, off by default (live test bridge)
+            host.Register(ModuleKind.Practice, () => new CommunityModule());    // community spots / segments (downloads, never the runner's own file)
+            host.Register(ModuleKind.Core, () => new RunUploadModule());    // finished runs to forest.deter.cloud (drawn in the Runs tab)
+            host.Register(ModuleKind.Core, () => new RunModeModule());      // run mode: a new game = a run, practice locked (drawn in the Runs tab)
+            host.Register(ModuleKind.Practice, () => new TasModule());          // PRACTICE ONLY, experimental: input record / replay (drawn in the Runs tab)
+            host.Register(ModuleKind.Practice, () => new MapModule());          // info-only view (its Go is Practice's)
+            host.Register(ModuleKind.Practice, () => new PaintModule());        // practice mode only: paint where the crosshair hits (T-0219)
+            host.Register(ModuleKind.Dev, () => new DeveloperModule());    // the Developer tab: hosts other modules' developer folds
+            host.Register(ModuleKind.Core, () => new InputOverlayModule());  // info-only: the keys and mouse buttons pressed, drawn in Edit HUD style (T-0302)
+            host.Register(ModuleKind.Core, () => new GameControlsModule());  // extra game bindings in the game's Rewired maps, drawn in Settings (T-0343); allowed in runs
+            host.Register(ModuleKind.Practice, () => new ZoneEditorModule());    // timed segments' zones drawn in the world, opened from the Practice tab (T-0492)
+            host.Register(ModuleKind.Dev, () => new LiveLinkModule());      // PRACTICE ONLY: the live connection - deter drives this game over the guarded bridge, via the site (T-0490); drawn in the Practice tab
+            host.Register(ModuleKind.Core, () => new GameFixesModule());     // always on: the load-leak fixes and performance patches, moved out of Savestate / Debug views (T-0458)
         }
 
         // ------------------------------------------------------------------
