@@ -993,6 +993,9 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   answered. The same problem uploads at most 3 times per install; repeats
   after that are counted, not uploaded. Each report carries enough to
   diagnose it. T-0493 closed until it recurs.
+- **A death reload in a run ends the attempt** (author, T-0552): in a
+  run started from a run spot, Reload save on death ends the attempt -
+  reloading the save is starting the run from scratch, a new attempt.
 - **Run start errors** (T-0543, author left it to main): one plain
   runner line each; the full detail goes to the log for diagnosis.
 - **Standard categories may need no save** (author, T-0547): every
