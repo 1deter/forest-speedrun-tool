@@ -996,7 +996,9 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   (author, 2026-12-04): a runner who turns reports on after a problem
   (they were off when it happened) is offered once to upload the
   problems they had before; a report that already uploaded is never
-  offered again.
+  offered again. How many (the author left it to main, data being
+  scarce): up to 20 held reports from the last 30 days, at most 3 per
+  problem, oldest dropped first.
 - **A death reload in a run ends the attempt** (author, T-0552): in a
   run started from a run spot, Reload save on death ends the attempt -
   reloading the save is starting the run from scratch, a new attempt.
