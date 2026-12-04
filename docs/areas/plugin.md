@@ -53,7 +53,9 @@ switch and key), `SettingsModule` (the Developer keys), `PracticeRunModule`
 (a TAS replay), `SavestateModule`, `CollectiblesModule`, `PracticeModule`
 and `NatureGuideReader` sit in `#if DEV` blocks, and the allocation
 tracker's exact counts are read through `Game/AllocSeam` (never counting in
-Release). What shipped code needed from a dev file moved out:
+Release); the HUD lines only dev code writes (Flight, Boost, Dump) are
+not listed in Release's Settings > HUD or Edit HUD (`HudLines.Offered`,
+T-0557). What shipped code needed from a dev file moved out:
 `Game/TransformPath` (the keepers' scene paths, ObjectProbe.PathOf's text),
 `AnimReader.PlayerAnimator`, `Data/VectorText` (EnemyRecord's numbers).
 Shipped on purpose (author, 2026-12-04): `PrefabList` (restores, run
