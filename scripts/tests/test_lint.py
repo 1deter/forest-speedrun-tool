@@ -83,6 +83,37 @@ class Removes(unittest.TestCase):
             shutil.rmtree(d)
 
 
+class DevSources(unittest.TestCase):
+    """T-0472: the files only the Dev configuration builds."""
+    PROJ = CSPROJ.replace("</Project>", """<PropertyGroup><DevSources>
+      src/Modules/BridgeModule.cs;
+      src\\Game\\ObjectProbe.cs;
+    </DevSources></PropertyGroup>
+<ItemGroup Condition="'$(Configuration)' != 'Dev'"><Compile Remove="$(DevSources)" /></ItemGroup></Project>""")
+
+    def test_lists_the_paths(self):
+        self.assertEqual(L.dev_sources(self.PROJ), ["src/Modules/BridgeModule.cs", "src/Game/ObjectProbe.cs"])
+        self.assertEqual(L.dev_sources(CSPROJ), [])
+
+    def test_existing_files_pass(self):
+        self.assertEqual(L.check_dev_sources(self.PROJ, exists=lambda p: True), [])
+
+    def test_a_missing_file_fails(self):
+        out = text(L.check_dev_sources(self.PROJ, exists=lambda p: p != "src/Game/ObjectProbe.cs"))
+        self.assertIn("DevSources names src/Game/ObjectProbe.cs, which does not exist", out)
+        self.assertIn("FIX: put the file's new path in DevSources", out)
+        self.assertNotIn("BridgeModule", out)
+
+    def test_the_second_compile_remove_leaves_the_folder_line_alone(self):
+        self.assertEqual(L.removed_folders(self.PROJ)["Compile"], {"tools", "tests", "bot"})
+
+    def test_the_real_csproj_lists_files_that_exist(self):
+        with open(os.path.join(L.ROOT, L.CSPROJ), encoding="utf-8-sig") as f:
+            proj = f.read()
+        self.assertIn("src/Modules/BridgeModule.cs", L.dev_sources(proj))
+        self.assertEqual(L.check_dev_sources(proj), [])
+
+
 class Gotchas(unittest.TestCase):
     NUMBERS = [1, 2, 3]
     STATUS = {"T-0001": "todo", "T-0002": "confirmed"}

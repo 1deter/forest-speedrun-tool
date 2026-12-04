@@ -272,5 +272,23 @@ namespace ForestOverlay.BridgeMcp
             int end = text.IndexOf(',', from);
             return end < 0 ? null : text.Substring(from, end - from);
         }
+
+        /// The plugin in this LogOutput.log has no test bridge: its modules
+        /// came up ("module ready: ...") and none of them is the bridge - a
+        /// Release build (T-0472) or the Race profile. False while the
+        /// modules are not up yet, so a launch still loading is not misread.
+        public static bool NoBridgeInLog(string log)
+        {
+            if (log == null) return false;
+            const string ready = "  module ready: ";
+            if (log.IndexOf(ready, StringComparison.Ordinal) < 0) return false;
+            if (log.IndexOf("Modules: ", StringComparison.Ordinal) < 0) return false;   // every module initialised
+            return log.IndexOf(ready + "bridge", StringComparison.Ordinal) < 0;
+        }
+
+        /// What to do about a plugin with no bridge, in one line.
+        public const string NoBridgeAdvice =
+            "the installed ForestOverlay.dll has no test bridge (a Release build - the bridge is in the Dev build only, " +
+            "T-0472 - or General.Profile = Race): close the game and deploy the Dev build with scripts/deploy.ps1.";
     }
 }

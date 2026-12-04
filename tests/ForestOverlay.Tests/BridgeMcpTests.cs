@@ -101,6 +101,22 @@ namespace ForestOverlay.Tests
             Assert.Null(BridgeText.BannerVersion("nothing"));
         }
 
+        // T-0472: a Release build has no bridge; the log says so once every module is up.
+        [Fact]
+        public void NoBridgeInLog_once_the_modules_are_up_without_it()
+        {
+            const string head = "[Info   :ForestOverlay] ForestOverlay v0.24.437 loading (net35 / Unity 5.6).\n" +
+                                "[Info   :ForestOverlay]   module ready: mainwindow\n" +
+                                "[Info   :ForestOverlay]   module ready: runmode\n";
+            const string done = "[Info   :ForestOverlay] Modules: 22 registered.\n";
+            Assert.True(BridgeText.NoBridgeInLog(head + done));
+            Assert.False(BridgeText.NoBridgeInLog(head + "[Info   :ForestOverlay]   module ready: bridge\n" + done));
+            Assert.False(BridgeText.NoBridgeInLog(head));   // still initialising
+            Assert.False(BridgeText.NoBridgeInLog("[Message:   BepInEx] BepInEx 5.4.23.5\n"));   // the plugin not up yet
+            Assert.False(BridgeText.NoBridgeInLog(null));
+            Assert.Contains("scripts/deploy.ps1", BridgeText.NoBridgeAdvice);
+        }
+
         [Fact]
         public void Grep_numbers_lines_merges_context_and_keeps_the_newest()
         {

@@ -17,7 +17,7 @@ def run(t):
     m = re.search(r"ForestOverlay v(\S+) loading", text)
     t.check(m is not None, "plugin loading line in LogOutput.log")
     t.check(m.group(1) == t.version, "plugin v%s (the csproj's)" % m.group(1),
-            "v%s expected - install it: scripts/e2e.py --update" % t.version)
+            "v%s expected - deploy this checkout's Dev build: scripts/deploy.ps1 (game closed)" % t.version)
     e2e.load_slot(t)
     bad = [l for l in t.log.since(0).splitlines()
            if re.search(r"Exception|^\[(Error|Fatal)\s*:", l)]

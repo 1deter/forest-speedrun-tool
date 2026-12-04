@@ -65,6 +65,27 @@ namespace ForestOverlay.BridgeMcp
             return null;
         }
 
+        /// This session's plugin has no test bridge (BridgeText.NoBridgeInLog
+        /// over LogOutput.log): a Release build, T-0472, or the Race profile.
+        /// Only a log written since the running game started counts - until
+        /// BepInEx starts it, the file is the last session's.
+        public bool NoBridgeInBuild()
+        {
+            try
+            {
+                if (!File.Exists(LogOutput)) return false;
+                using (Process p = GameProcess.Find())
+                {
+                    if (p == null || File.GetLastWriteTime(LogOutput) < p.StartTime) return false;
+                }
+                return BridgeText.NoBridgeInLog(ReadShared(LogOutput));
+            }
+            catch (IOException) { return false; }
+            catch (UnauthorizedAccessException) { return false; }
+            catch (InvalidOperationException) { return false; }   // the process exited meanwhile
+            catch (System.ComponentModel.Win32Exception) { return false; }
+        }
+
         /// A file's text while the game may be writing it.
         public static string ReadShared(string path)
         {
@@ -117,6 +138,7 @@ namespace ForestOverlay.BridgeMcp
         public string NotReadingReason()
         {
             if (!GameProcess.Running) return "The Forest is not running (no TheForest.exe) - the `game` tool launches it.";
+            if (_paths.NoBridgeInBuild()) return BridgeText.NoBridgeAdvice;
             string setting = _paths.TestBridgeSetting();
             if (setting != null && !setting.Equals("true", StringComparison.OrdinalIgnoreCase))
                 return "the game is running but the bridge is off (TestBridge = " + setting +
@@ -205,6 +227,14 @@ namespace ForestOverlay.BridgeMcp
                     if (sw.Elapsed - lastAlive > TimeSpan.FromSeconds(2))
                     {
                         lastAlive = sw.Elapsed;
+                        // A plugin with no bridge never reads in.txt: say so now,
+                        // not after the whole wait (a launch's is minutes).
+                        if (!reply.Delivered && _paths.NoBridgeInBuild())
+                        {
+                            Withdraw();
+                            reply.Problem = "not delivered: " + BridgeText.NoBridgeAdvice;
+                            break;
+                        }
                         if (GameProcess.Running) continue;
                         Withdraw();
                         reply.Problem = "the game exited while the commands ran.";

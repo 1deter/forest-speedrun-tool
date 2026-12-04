@@ -173,6 +173,22 @@ def check_removes(csproj, folders):
     return probs
 
 
+def dev_sources(csproj):
+    """The files the csproj's <DevSources> lists (T-0472: built in the Dev configuration only)."""
+    m = re.search(r"<DevSources>(.*?)</DevSources>", csproj, re.S)
+    return [p.strip().replace("\\", "/") for p in (m.group(1).split(";") if m else []) if p.strip()]
+
+
+def check_dev_sources(csproj, exists=None):
+    """Every DevSources entry is a file: a renamed or moved dev file would be compiled into the release build."""
+    exists = exists or (lambda p: os.path.isfile(os.path.join(ROOT, p)))
+    return [Problem("%s's DevSources names %s, which does not exist" % (CSPROJ, p),
+                    "Release removes only the files the list names: a dev file renamed or moved is built into "
+                    "the DLL runners install (T-0472)",
+                    "put the file's new path in DevSources (or drop the entry if the file is gone), then build -c Release")
+            for p in dev_sources(csproj) if not exists(p)]
+
+
 # ---------------------------------------------------------------- gotcha markers
 
 GOTCHAS = "docs/gotchas.md"
@@ -1183,6 +1199,7 @@ def main(argv=None):
     csproj = read(CSPROJ)
     probs = check_versions(csproj, read(PLUGIN), read(CHANGELOG))
     probs += check_removes(csproj, project_folders())
+    probs += check_dev_sources(csproj)
     probs += check_gotchas(gotcha_numbers(read(GOTCHAS)), index_lines(), task_statuses())
     probs += log_catalogue.check()
     probs += check_quality(*quality_doc(read(QUALITY)), statuses=task_statuses(), files=tracked_files())

@@ -281,6 +281,7 @@ Paths: `src/Modules/{BridgeModule,LiveLinkModule,QaModule}.cs` `src/Game/{InputI
   log (T-0276).
 - Gaps **A**.
 - Re-graded 2026-11-30 (weekly cleanup): Since 2026-10-18: the live connection (plugin T-0490, guard T-0496, setup commands T-0500 released; BridgeMcp remote mode T-0491 built), e2e hygiene and sendinput fixes (T-0448, T-0449 confirmed). `Tools.cs` 1,259, `ObjectProbe.cs` 1,177, `BridgeModule.cs` 1,107 lines. The bridge's `press` does not reach Rewired - releasing a hold needs `scripts/sendinput.py`. Grades unchanged.
+- 2026-12-04 (T-0472, built): the bridge, live session, probes, dumpers, profilers, census and QA module are built in the `Dev` configuration only (csproj `DevSources`, a `lint.py` check that every entry exists, CI builds both); e2e and the MCP server need a Dev build, and `status` names a build with no bridge. Grades unchanged until it is released and the smoke runs on a Dev build.
 
 ### Release and updater
 

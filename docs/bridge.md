@@ -18,6 +18,16 @@ them after.
 
 ## The live test bridge (v0.24.13)
 
+**In the Dev build only** (T-0472): the bridge, the probes, the dumpers,
+the profilers, the QA module and the live session are compiled into the
+plugin's `Dev` configuration (`dotnet build -c Dev`), never into Release,
+the file runners install and the release publishes. `scripts/deploy.ps1`
+deploys the Dev build (`-Release` deploys the runners' one; close the game
+first). A release installed by `update_game` or the Updates tab has no
+bridge: every tool then answers that the installed DLL has no test bridge
+(LogOutput.log's `module ready:` lines hold no `bridge`; the Race profile
+reads the same) until the Dev build is deployed again.
+
 Dynamic analysis: the running game answers questions from here. Off by
 default; the author ticks **Developer -> Test bridge** (or
 `[Diagnostics] TestBridge = true`, persists). The plugin polls
@@ -79,7 +89,8 @@ field that does not clamp is a sub-view not drawn now and is named), `wait`, `lo
 logs), `ilscan`, `game` (close / launch / restart; through Steam,
 waits until the bridge answers) and `update_game` (the plugin's own
 Check + Download, then restart; one GitHub API call - never loop
-it). The plugin target is `BepInEx_Manager` by name (stable across
+it; the release it installs has no bridge, so the tools stop answering
+until the Dev build is deployed again). The plugin target is `BepInEx_Manager` by name (stable across
 launches, unlike `#-88`). **The game starts with Unity's launcher
 dialog** ("TheForest Configuration", *Play!*): `game` presses Play by
 itself (Win32 `WM_COMMAND`, no mouse) - a restart to the title screen
@@ -292,6 +303,8 @@ open / closed, `X-Live-Trimmed: 1` when older output was dropped;
 .../file/{name}` (a `shot` PNG the game uploaded; 404 until then), `POST
 .../close`.
 
+- The live session is in the Dev build only (T-0472): a runner on a
+  release has no Live button.
 - **`live_connect <code>`** (the code the runner gives) checks the site
   lists it open (a closed one is refused, with its reason), reads the output so far (the banner gives the plugin version),
   pings the game with `echo`, and switches every bridge tool to it until
@@ -336,9 +349,12 @@ integrity check from a Normal and a Creative start state. One journey per
 file in `tests/e2e/` (`NAME`, `SMOKE`, `TASKS`, `run(t)`; helpers in
 `e2e.py`), driven through the MCP server's own code (`forest-bridge-mcp
 --call <tool> <json>`, built into `tools/BridgeMcp/bin/cli` - a copy no
-running server locks). `python scripts/e2e.py` (~3 min), `restores tabs`
-for some, `--smoke --update --release vX` after a release (the release
-skill), `--evidence` records passed journeys' `TASKS` `--by e2e`.
+running server locks). It drives the Dev build (T-0472). `python
+scripts/e2e.py` (~3 min), `restores tabs` for some, `--smoke --release
+vX` after a release on the Dev build of the released commit (deployed
+with `scripts/deploy.ps1`; the release skill), `--evidence` records
+passed journeys' `TASKS` `--by e2e`. `--update` (install the release,
+then drive it) is refused: a release has no bridge.
 **Hygiene is code** (10b, 10c): Slot 1 copied to `Slot1.e2e-backup` and
 compared after, uploads off and back, god mode / infinite energy / the
 window as found, the config's values and `git status` compared, its own
@@ -362,7 +378,7 @@ automate as much as possible; ask only for what has no call - memory
 any time** (*Game data is disposable*).
 
 **Loading a save** (author: "you don't need me to start the game or
-load a save"): `game launch` (or `update_game`), then `type TitleScreen`
+load a save"): `game launch` (a Dev build installed), then `type TitleScreen`
 (a new launch answers `unknown handle` until something is listed; the
 handle has been `#274354` every launch so far), `call #<h>
 TitleScreen.OnLoad`, `wait 1`, `call #<h> TitleScreen.OnSlotSelection

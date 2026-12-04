@@ -28,8 +28,16 @@ jobs:
       - name: Restore
         run: dotnet restore ForestOverlay.csproj
 
+      # Release is the file runners install and the one the release job
+      # publishes: no bridge, probes, profilers or QA module (T-0472).
       - name: Build
         run: dotnet build ForestOverlay.csproj -c Release --no-restore
+
+      # Dev adds the dev tooling (the bridge e2e and the agents drive);
+      # built here so shipped code that names a dev type outside #if DEV,
+      # or a dev file that no longer builds, fails CI.
+      - name: Build (Dev)
+        run: dotnet build ForestOverlay.csproj -c Dev --no-restore
 
       # Tests cover the pure logic (run comparison, the recorder state
       # machine) by linking those sources against a tiny UnityEngine shim,
