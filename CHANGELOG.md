@@ -5,6 +5,12 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.437 - 2026-12-04
+
+- The release no longer contains the developer tools (test bridge, probes, dumpers, QA tools): a smaller, cleaner download.
+- The Developer tab, TAS and the trajectory preview are left out of the release for now; they come back once rebuilt properly.
+- Logs keep the System, Perf and Stall lines, so problem reports stay easy to read.
+
 ## v0.24.436 - 2026-12-03
 
 - Behind the scenes: the run tools no longer depend on the practice tools - a step toward a separate run file.
