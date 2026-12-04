@@ -161,18 +161,6 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-03 (v0.24.436, main):** T-0470 + T-0471 released (smoke
-  2/2 on the release). T-0471 (checker accept after two revises): `[General]
-  Profile` = Practice (default) | Race; Race builds the 13 Core modules only
-  (73 patched methods vs 116); GameFixes prunes on its own load watcher,
-  once per load (Data/OncePerLoad). Race has no bridge: driven by hand or
-  scripts/sendinput.py (title clicks: Single Player 330,540 / Continue
-  255,608 / Slot 1 255,735). Owed: a played Race run (run mode, timer,
-  upload) by a person; T-0552's live death check. Filed T-0554 (Reload
-  save on death into a Core module - absent in Race). QA Discord not read
-  (forest MCP failed to connect; the e2e CLI worked). Next: T-0554 or
-  T-0533 round 4.
-
 - **2026-12-04 (v0.24.437, main):** T-0472 released (checker accept
   after two revises): the dev tooling builds only in `-c Dev`; Release has
   no bridge, Developer tab, TAS or trajectory preview (author: until
@@ -186,6 +174,18 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   problems once (T-0549 notes); the author was asked whether run-file
   performance patches that shorten real time stay on (unfair vs vanilla
   RTA) - no answer yet. Next: T-0557, then `tasks.py next`.
+
+- **2026-12-04 (v0.24.438, main):** T-0557 released (checker accept,
+  first review): Release's Settings > HUD and Edit HUD no longer list the
+  Flight, Boost and Dump lines (`HudLines.Offered`; Dev lists all). Both
+  post-release checks passed without the forest MCP (it failed to connect
+  again): the Dev smoke 2/2 via `e2e.py`, and the Release build's log
+  (v0.24.438, 22 modules, Slot 1 loaded, no errors; launched with
+  `launch-with-args.py` + `sendinput.py`). The install has the Release
+  build. Owed: the hidden rows seen on screen, a played Race run by a
+  person, T-0552's death check. QA Discord not read (no forest MCP).
+  The smoke leaves the game open: close it before `deploy.ps1`. Next: `tasks.py next` (T-0474, the
+  practice tools as a second file - hard, high effort) or T-0554.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

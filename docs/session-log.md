@@ -2,6 +2,20 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-04 (v0.24.438 handoff, T-0557)
+
+- **2026-12-03 (v0.24.436, main):** T-0470 + T-0471 released (smoke
+  2/2 on the release). T-0471 (checker accept after two revises): `[General]
+  Profile` = Practice (default) | Race; Race builds the 13 Core modules only
+  (73 patched methods vs 116); GameFixes prunes on its own load watcher,
+  once per load (Data/OncePerLoad). Race has no bridge: driven by hand or
+  scripts/sendinput.py (title clicks: Single Player 330,540 / Continue
+  255,608 / Slot 1 255,735). Owed: a played Race run (run mode, timer,
+  upload) by a person; T-0552's live death check. Filed T-0554 (Reload
+  save on death into a Core module - absent in Race). QA Discord not read
+  (forest MCP failed to connect; the e2e CLI worked). Next: T-0554 or
+  T-0533 round 4.
+
 ## Moved out 2026-12-04 (v0.24.437 handoff, T-0472)
 
 - **2026-12-03 (v0.24.435, main):** T-0552 released (checker accept
