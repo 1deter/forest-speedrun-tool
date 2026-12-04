@@ -550,6 +550,7 @@ namespace ForestOverlay.Modules
             y += 22f;
             for (int i = 0; i < HudLines.All.Length; i++)
             {
+                if (!HudLines.Offered(i)) continue;   // Dev-only lines in a Release build (T-0557)
                 HudLine l = HudLines.All[i];
                 // The values under short headings (T-0263).
                 if (_hudHeadings[i] != null)

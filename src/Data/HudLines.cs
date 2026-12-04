@@ -199,6 +199,37 @@ namespace ForestOverlay.Data
         private static readonly string[] GroupHeadings =
             { "Overlay", "Movement", "Inventory and 100%", "Tools", "Practice", "Runs" };
 
+        /// Lines written only by Dev-build code (T-0557): the trajectory
+        /// preview and the dumps are Dev-only since T-0472, so a Release
+        /// build would list them and they would never draw. None is a
+        /// group's first line, so the headings stay.
+        private static readonly string[] DevOnlyKeys = { "ShowTrajectory", "ShowBoostPreview", "ShowDumps" };
+
+        /// This build has the dev tooling (`-c Dev` defines DEV).
+#if DEV
+        public static readonly bool DevBuild = true;
+#else
+        public static readonly bool DevBuild = false;
+#endif
+
+        /// Whether line `index` is listed to the runner (Settings > HUD,
+        /// Edit HUD) in a build with or without the dev tooling.
+        public static bool Offered(int index, bool devBuild)
+        {
+            if (index < 0 || index >= All.Length) return false;
+            if (devBuild) return true;
+            string key = All[index].ConfigKey;
+            for (int k = 0; k < DevOnlyKeys.Length; k++)
+                if (string.Equals(DevOnlyKeys[k], key, StringComparison.Ordinal)) return false;
+            return true;
+        }
+
+        /// Offered in this build.
+        public static bool Offered(int index)
+        {
+            return Offered(index, DevBuild);
+        }
+
         /// The heading drawn above line `index`, or null (not a group's first line).
         public static string HeadingAt(int index)
         {

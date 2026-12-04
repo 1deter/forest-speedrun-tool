@@ -98,5 +98,24 @@ namespace ForestOverlay.Tests
             Assert.Null(HudLines.HeadingAt(-1));
             Assert.Null(HudLines.HeadingAt(HudLines.All.Length));
         }
+
+        // T-0557: the trajectory preview and the dumps are Dev-only, so a
+        // Release build does not list their lines; a Dev build lists all.
+        [Fact]
+        public void ReleaseHidesTheDevOnlyHudLines()
+        {
+            string[] dev = { "ShowTrajectory", "ShowBoostPreview", "ShowDumps" };
+            for (int i = 0; i < HudLines.All.Length; i++)
+            {
+                Assert.True(HudLines.Offered(i, true), HudLines.All[i].Name);
+                bool isDev = System.Array.IndexOf(dev, HudLines.All[i].ConfigKey) >= 0;
+                Assert.Equal(!isDev, HudLines.Offered(i, false));
+                // A hidden line never starts a group: Release keeps every heading.
+                if (isDev) Assert.Null(HudLines.HeadingAt(i));
+            }
+            foreach (string key in dev) Assert.True(HudLines.IndexOfKey(key) >= 0, key);
+            Assert.False(HudLines.Offered(-1, true));
+            Assert.False(HudLines.Offered(HudLines.All.Length, true));
+        }
     }
 }

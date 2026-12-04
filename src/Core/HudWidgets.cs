@@ -672,7 +672,7 @@ namespace ForestOverlay.Core
             y += 4f;
 
             int rows = 0;
-            for (int i = 0; i < HudLines.All.Length; i++) if (!HudLines.All[i].Locked) rows++;
+            for (int i = 0; i < HudLines.All.Length; i++) if (!HudLines.All[i].Locked && HudLines.Offered(i)) rows++;
             float noteH = UiText.Height(w - 20f, LockedNote, UiKit.HintStyle);
             // The panels' rows (the modules') are as tall as their open
             // folds: last pass's height sizes the scroll view.
@@ -680,7 +680,7 @@ namespace ForestOverlay.Core
             for (int i = 0; i < HudLines.All.Length; i++)
                 if (!HudLines.All[i].Locked && HudLines.HeadingAt(i) != null) heads++;
             int placed = 0;   // a placed value's row has a second line (In panel)
-            for (int i = 0; i < HudLines.All.Length; i++) if (!HudLines.All[i].Locked && IsFree(i)) placed++;
+            for (int i = 0; i < HudLines.All.Length; i++) if (!HudLines.All[i].Locked && HudLines.Offered(i) && IsFree(i)) placed++;
             float contentH = _panelsH + (rows + placed) * RowH + heads * HeadH + (_textLine >= 0 ? TextRowH : 0f) + _idleH + noteH + 8f;
             if (_headStyle == null || !ReferenceEquals(_headFor, UiKit.Palette))
             {
@@ -708,7 +708,7 @@ namespace ForestOverlay.Core
             for (int i = 0; i < HudLines.All.Length; i++)
             {
                 HudLine l = HudLines.All[i];
-                if (l.Locked) continue;
+                if (l.Locked || !HudLines.Offered(i)) continue;   // Dev-only lines in a Release build (T-0557)
                 // The same headings as Settings > HUD's list (T-0263).
                 string heading = HudLines.HeadingAt(i);
                 if (heading != null)
