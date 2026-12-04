@@ -74,6 +74,38 @@ namespace ForestOverlay.Tests
             Assert.Contains("no save slot", DeathPlan.Decide(DeathChoice.ReloadSave, s).Text);
         }
 
+        // T-0554: the Race profile has no practice half - a spot choice is a
+        // reload, the boss fight always reloads, the capture follows
+        // "Reset on the second death instead of the first".
+        [Fact]
+        public void RaceReadsSpotChoicesAsAReloadAndAlwaysReloadsInTheBossFight()
+        {
+            Assert.Equal(DeathChoice.ReloadSave, DeathPlan.InEffect(DeathChoice.RestartSpot, false));
+            Assert.Equal(DeathChoice.ReloadSave, DeathPlan.InEffect(DeathChoice.ReviveAtSpot, false));
+            Assert.Equal(DeathChoice.ReloadSave, DeathPlan.InEffect(DeathChoice.ReloadSave, false));
+            Assert.Equal(DeathChoice.GameDeath, DeathPlan.InEffect(DeathChoice.GameDeath, false));
+            // The Practice profile keeps the stored choice.
+            Assert.Equal(DeathChoice.RestartSpot, DeathPlan.InEffect(DeathChoice.RestartSpot, true));
+            Assert.Equal(DeathChoice.ReviveAtSpot, DeathPlan.InEffect(DeathChoice.ReviveAtSpot, true));
+
+            Assert.True(DeathPlan.ReloadInBoss(false, false));
+            Assert.True(DeathPlan.ReloadInBoss(false, true));
+            Assert.False(DeathPlan.ReloadInBoss(true, false));
+            Assert.True(DeathPlan.ReloadInBoss(true, true));
+
+            // A boss-fight death in Race with the practice toggle stored off: reloads.
+            DeathSituation s = Base();
+            s.Kind = DeathCase.BossWake;
+            s.ReloadInBoss = DeathPlan.ReloadInBoss(false, false);
+            Assert.Equal(DeathOutcome.ReloadSave, Out(DeathPlan.InEffect(DeathChoice.RestartSpot, false), s));
+
+            // "Reset on the second death instead of the first" on: the capture stays.
+            s = Base();
+            s.Kind = DeathCase.Capture;
+            s.ReloadOnCapture = false;
+            Assert.Equal(DeathOutcome.GameDeath, Out(DeathPlan.InEffect(DeathChoice.ReloadSave, false), s));
+        }
+
         // T-0552: GameSetup.Slot 0 is "none" (a run spot's load sets it).
         [Fact]
         public void SlotNoneIsNeverASlotToReload()

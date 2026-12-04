@@ -197,6 +197,22 @@ namespace ForestOverlay.Data
             return Make(DeathOutcome.ReloadSave, what, why);
         }
 
+        /// The choice in effect. Without the practice half (the Race
+        /// profile, T-0554) a spot choice kept from the Practice profile is
+        /// a reload - as it is there with no current spot - and the tab's
+        /// "Reset run on death" shows it on.
+        public static DeathChoice InEffect(DeathChoice stored, bool practiceTools)
+        {
+            return !practiceTools && stored != DeathChoice.GameDeath ? DeathChoice.ReloadSave : stored;
+        }
+
+        /// "Also in the boss fight": the Race profile always reloads there
+        /// (author, 2026-12-04: the boss fight is included in Reset run on death).
+        public static bool ReloadInBoss(bool practiceTools, bool bossCfg)
+        {
+            return !practiceTools || bossCfg;
+        }
+
         /// GameSetup.Slot as an int: 0 is "none" (a run spot's or a
         /// capture's load sets it, Game/TitleLoad), never a slot to reload
         /// (T-0552: slot 0 healed in game, or loaded Slot 1 via the title).

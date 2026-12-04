@@ -108,7 +108,7 @@ namespace ForestOverlay.Modules
         /// no current spot.
         private DeathChoice Choice
         {
-            get { return Ctx.DeathTools == null && _choice != DeathChoice.GameDeath ? DeathChoice.ReloadSave : _choice; }
+            get { return DeathPlan.InEffect(_choice, Ctx.DeathTools != null); }
         }
 
         private void ReadChoice()
@@ -258,7 +258,7 @@ namespace ForestOverlay.Modules
             // Deaths.QuickLoadOnDeath key is no longer read).
             s.ReloadOnCapture = _quickLoadCaptureCfg.Value;
             // Race: the boss fight always reloads (author, 2026-12-04).
-            s.ReloadInBoss = Ctx.DeathTools == null || _quickLoadBossCfg.Value;
+            s.ReloadInBoss = DeathPlan.ReloadInBoss(Ctx.DeathTools != null, _quickLoadBossCfg.Value);
             s.SlotKnown = slotKnown;
 
             s.ReviveLocked = Ctx.Run.Locks("revive");
