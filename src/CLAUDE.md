@@ -13,7 +13,11 @@ the Race profile never constructs a Practice or Dev one, T-0471). Each declares 
 table in docs/decisions.md *Module kinds*), and the `kind` lint refuses a
 `Find<T>()` from a Core module to a Practice or Dev one (T-0465): the
 Practice / Dev module sets an interface or a Settings part on the context
-instead (`Core/ModuleServices`, T-0470).
+instead (`Core/ModuleServices`, T-0470). A Dev module's file is in the
+csproj's `DevSources` and its `host.Register` line in `Plugin.BuildModules`
+sits inside `#if DEV`; shipped code names a dev type only inside `#if DEV`.
+Both `-c Release` and `-c Dev` must build (CI builds both;
+docs/areas/plugin.md *Build*).
 
 Modules never reach for globals or each other — shared services arrive via
 `ModuleContext`; `Host.Find<T>()` covers the rare genuine collaboration.

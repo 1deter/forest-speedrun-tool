@@ -84,6 +84,7 @@ builds with no game files, and a game update degrades to a logged warning.
 ```bash
 # FOREST_MANAGED_PATH is User-scope; tool shells do NOT inherit it - pass the path
 dotnet build -c Release -p:ForestManagedPath="G:\SteamLibrary\steamapps\common\The Forest\TheForest_Data\Managed"
+dotnet build -c Dev -p:ForestManagedPath="..."   # the Dev build: + bridge, probes, Developer tab (deploy.ps1's default)
 dotnet test tests/ForestOverlay.Tests/ForestOverlay.Tests.csproj
 dotnet build tools/BridgeMcp -c Release          # the bridge MCP server (.mcp.json: forest) - stop a running one first
 ./scripts/deploy.ps1 -GameRoot $env:FOREST_ROOT  # (PowerShell) build + copy the DLL into a game (rule 2)

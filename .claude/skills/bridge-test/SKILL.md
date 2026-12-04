@@ -24,8 +24,10 @@ repeating becomes a journey in `tests/e2e/`.
    lock release game --by <you>`). docs/areas/workflow.md *Shared locks*.
 
 1. **The game**: `status` (running? bridge on? version?). Not the
-   release under test: `update_game` (one GitHub API call - never loop
-   it). Not running: `game launch`. Both are fine any time (game data is
+   build under test: check out its commit or tag (a worktree), close the
+   game, `scripts/deploy.ps1` there (the Dev build - the bridge is in it
+   only, T-0472). `update_game` installs the Release asset, which has no
+   bridge: use it only to check the shipped DLL by its log. Not running: `game launch`. Both are fine any time (game data is
    disposable); a slot is loaded by calls, not by the author
    (docs/bridge.md *Loading a save*).
 

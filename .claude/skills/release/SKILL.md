@@ -57,14 +57,28 @@ Facts behind each step (the updater, the 404 window, rollback):
    badge (`python scripts/session-start.py` prints it) - a missing
    CHANGELOG section fails the release.
 
-   **Then the post-release smoke** (docs/harness.md 8b; needs the game,
-   nothing else - the suite launches it): installs the release the
-   runners' way, restarts, loads Slot 1, checks the version and that the
-   log has no exception, F7 on a spot with a start state; the result goes
-   onto the release's tasks as a note:
+   **Then two in-game checks** (docs/harness.md 8b). `deploy.ps1` builds
+   the checkout it runs in, and the Release asset has no bridge (T-0472).
+
+   (a) *The shipped Release asset, the runners' way*: close the game,
+   `update_game` (installs the release through the plugin's own update
+   path - one GitHub API call - and restarts; no bridge, so the tool
+   cannot confirm through it), click Single Player / Continue / Slot 1
+   with `scripts/sendinput.py`, then check LogOutput.log for
+   `ForestOverlay v0.24.N`, the `Modules:` and `Profile:` lines and no
+   `Error` / `Exception`; close the game. Without `update_game`:
+   `scripts/deploy.ps1 -Release` from the tag checked out.
+
+   (b) *The post-release smoke (Dev build)*: check out the tag in a
+   worktree, close the game, `scripts/deploy.ps1` there (Dev is its
+   default), then (the suite launches the game, loads Slot 1, checks the
+   version and no exception, F7 on a spot with a start state; its note on
+   each released task reads "post-release smoke v0.24.N (Dev build)"):
    ```bash
-   python scripts/e2e.py --smoke --update --release v0.24.N --by main; python scripts/loop.py lock release release --by main
+   python scripts/e2e.py --smoke --release v0.24.N --by main; python scripts/loop.py lock release release --by main
    ```
+   Afterwards put the Release DLL back (`update_game` again or
+   `deploy.ps1 -Release`), so the install is what runners have.
    (`--by` as in step 1: the smoke takes the game lock for its run - a
    driver holding the game makes it exit 2 naming them; `--wait 1800`
    queues behind it.) The release lock is freed once the smoke has run,
@@ -82,7 +96,7 @@ Facts behind each step (the updater, the 404 window, rollback):
 7. **Confirm in game**: a plugin task is `confirmed` by in-game evidence
    from someone other than its maker (router rule 10): the e2e suite
    (`python scripts/e2e.py --evidence` records its journeys' tasks
-   `--by e2e`) or `forest-tester` after `update_game` installs the release (`tasks.py evidence T-n
+   `--by e2e`) or `forest-tester` on the released tag's Dev build (tag checked out, game closed, `scripts/deploy.ps1`; the shipped DLL itself is step 5a's log check) (`tasks.py evidence T-n
    "..." --by forest-tester`). Something only a tester can check: a
    `needs: tester` task with a `qa` line, then `qa_todo from_tasks`
    (docs/bridge.md *The QA Discord*; lists go out as plain numbered text).
