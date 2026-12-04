@@ -105,13 +105,18 @@ namespace ForestOverlay.Modules
         // The load leak (CLAUDE.md Next up 1): every load, whoever started
         // it, is seen here, and a memory census runs shortly after.
         private readonly LoadWatcher _loads = new LoadWatcher();
-        private MemoryCensus _census;
         private GameFixesModule _fixes;
+        // The census's label; built in every build, as its LeakedThreads.Summary()
+        // also lets finished threads go.
+        private string _censusLabel = "";
+#if DEV
+        // The census is dev tooling: Dev build only (T-0472).
+        private MemoryCensus _census;
         private ConfigEntry<bool> _censusOnLoad;
         private float _censusDue;
-        private string _censusLabel = "";
         private readonly GUIContent _censusText = new GUIContent("");
         private const float CensusDelay = 1.5f;
+#endif
 
         public override void Initialise(ModuleContext ctx)
         {
@@ -162,6 +167,7 @@ namespace ForestOverlay.Modules
             _dir = Path.Combine(ctx.ConfigDirectory, "savestates");
             RefreshFiles();
 
+#if DEV
             _census = new MemoryCensus(ctx.Log);
 
             // Off since v0.23.6 (the leak is fixed; the census is the ~0.7 s
@@ -169,6 +175,7 @@ namespace ForestOverlay.Modules
             _censusOnLoad = ctx.Config.Bind("Diagnostics", "MemoryCensusAfterEveryLoad", false,
                 "After every load, log the Mono heap and which static references hold destroyed objects " +
                 "(the load memory leak investigation). Costs a hitch of up to a second or so, just after a load.");
+#endif
 
             _respawnEnemies = ctx.Config.Bind("Savestates", "RespawnEnemiesInPlace", true,
                 "After an in-place restore, enemies as after a load: the game's own family setup respawns enemies " +
@@ -284,6 +291,7 @@ namespace ForestOverlay.Modules
                 DrawingsReader.ForgetView();
                 _censusLabel = "load " + _loads.Loads + (_loads.LastFromOtherScene ? " (from the title screen)" : " (game scene reloaded)") +
                                ", " + LeakedThreads.Summary() + ", stale subscribers removed " + StaleSubscribers.Removed;
+#if DEV
                 if (_censusOnLoad.Value)
                 {
                     // A moment later: the activation sequence's last frames
@@ -291,6 +299,7 @@ namespace ForestOverlay.Modules
                     _censusDue = Time.unscaledTime + CensusDelay;
                 }
                 else
+#endif
                 {
                     // No forced collection: on a 280-560 MB heap that was an
                     // 80-140 ms freeze (bridge) just as the player got control
@@ -300,13 +309,16 @@ namespace ForestOverlay.Modules
                 }
             }
 
+#if DEV
             if (_censusDue > 0f && Time.unscaledTime >= _censusDue)
             {
                 _censusDue = 0f;
                 RunCensus(_censusLabel);
             }
+#endif
         }
 
+#if DEV
         private void RunCensus(string label)
         {
             try { _censusText.text = _census.Run(label); }
@@ -316,6 +328,7 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogWarning("Memory census failed: " + ex);
             }
         }
+#endif
 
         private void Continue(string error)
         {
@@ -2828,6 +2841,7 @@ namespace ForestOverlay.Modules
             return y;
         }
 
+#if DEV
         // Drawn by the Developer tab (T-0226): the memory census.
         public float DrawCensus(float x, float y, float w)
         {
@@ -2846,5 +2860,6 @@ namespace ForestOverlay.Modules
             y += UiText.Draw(x, y, w, _censusText);
             return y;
         }
+#endif
     }
 }

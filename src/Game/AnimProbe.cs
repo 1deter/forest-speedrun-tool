@@ -19,37 +19,13 @@ namespace ForestOverlay.Game
     // ------------------------------------------------------------------
     public sealed class AnimProbe
     {
-        private static PropertyInfo _animatorProp;
-        private static FieldInfo _animatorField;
-        private static Func<Animator> _animatorGet;
-        private static bool _resolved;
-
         private readonly Dictionary<string, string> _last = new Dictionary<string, string>();
         private float _start;
 
+        /// The player's animator (Game/AnimReader, which ships; T-0472).
         public static Animator PlayerAnimator()
         {
-            if (!_resolved)
-            {
-                _resolved = true;
-                Type local = GameBridge.FindGameType("TheForest.Utils.LocalPlayer");
-                BindingFlags stat = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
-                if (local != null)
-                {
-                    _animatorProp = local.GetProperty("Animator", stat);
-                    if (_animatorProp == null) _animatorField = local.GetField("Animator", stat);
-                }
-            }
-            try
-            {
-                // Every frame (AnimReset.Track): the getter bound once -
-                // PropertyInfo.GetValue's Invoke allocated on each read.
-                if (_animatorGet == null && _animatorProp != null) _animatorGet = FastField.StaticProperty<Animator>(_animatorProp);
-                if (_animatorGet != null) return _animatorGet();
-                object a = _animatorField != null ? _animatorField.GetValue(null) : null;
-                return a as Animator;
-            }
-            catch (Exception) { return null; }
+            return AnimReader.PlayerAnimator();
         }
 
         /// One line per layer, then the bool / int parameters that are set.

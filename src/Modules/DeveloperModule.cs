@@ -12,6 +12,10 @@ namespace ForestOverlay.Modules
     //
     // It owns no feature: each fold is drawn by the module that owns it
     // (same config keys as before the move), so nobody's settings change.
+    //
+    // In the Dev build only (T-0472, ForestOverlay.csproj DevSources), with
+    // everything it draws: the trajectory preview and TAS live here until
+    // they are rebuilt (author, 2026-12-04), so a release has neither.
     // ------------------------------------------------------------------
     public sealed class DeveloperModule : OverlayModule
     {

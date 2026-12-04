@@ -65,9 +65,10 @@ concept before changing its feature. Where the code lives:
   delta time (`Time.captureFramerate`), put back afterwards. A timed run
   the replay itself times is never saved as the runner's attempt. Stop is
   `]`. Run mode refuses it (feature `tas`, not in any category). Log prefix
-  `TAS:`.
+  `TAS:`. Dev build only until rebuilt (author, 2026-12-04; T-0472).
 - **The trajectory preview predicts a let-go flight and only reads the
-  game** (experimental, Developer tab switch, off at every launch, practice
+  game** (experimental, Developer tab switch - Dev build only until rebuilt,
+  author 2026-12-04 - off at every launch, practice
   marked; run mode refuses it unless a category allows feature
   `trajectory`). Ten times a second it steps the player's live velocity with
   the game's gravity (Physics -16 plus the controller's 10), the 55 m/s cap

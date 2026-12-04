@@ -346,7 +346,7 @@ namespace ForestOverlay.Core
 
             double tickTotal = 0.0;
             bool reports = MeasurePlan.Reports(_measure);
-            bool measure = MeasurePlan.PerModule(_measure, ForestOverlay.Game.AllocationTracker.Counting);
+            bool measure = MeasurePlan.PerModule(_measure, ForestOverlay.Game.AllocSeam.Counting);
             long loopStart = 0;
             if (!measure)
             {
@@ -367,15 +367,15 @@ namespace ForestOverlay.Core
 
                 int gc0 = GcCount();
                 long start = System.Diagnostics.Stopwatch.GetTimestamp();
-                bool exact = ForestOverlay.Game.AllocationTracker.Counting;
-                long bytes0 = exact ? ForestOverlay.Game.AllocationTracker.MainBytes : 0;
+                bool exact = ForestOverlay.Game.AllocSeam.Counting;
+                long bytes0 = exact ? ForestOverlay.Game.AllocSeam.MainBytes : 0;
                 long heap0 = Heap();
                 StallWatch.At(StallWatch.Hook.ModuleTick, i);
                 try { m.Tick(); }
                 catch (Exception ex) { Disable(m, "Tick", ex); }
                 CountHeap(i, heap0);
                 StallWatch.At(StallWatch.Hook.Update, -1);
-                if (exact && ForestOverlay.Game.AllocationTracker.Counting) CountAlloc(i, ForestOverlay.Game.AllocationTracker.MainBytes - bytes0);
+                if (exact && ForestOverlay.Game.AllocSeam.Counting) CountAlloc(i, ForestOverlay.Game.AllocSeam.MainBytes - bytes0);
 
                 double ms = (System.Diagnostics.Stopwatch.GetTimestamp() - start) * 1000.0 /
                             System.Diagnostics.Stopwatch.Frequency;
@@ -527,7 +527,7 @@ namespace ForestOverlay.Core
             // The title, first in the column as in the pre-overhaul box (T-0018).
             _hud.Source = HudLines.PluginModule;
             _hud.Pair(HudLines.TitleLabel, _hud.Compact ? TitleCompact : TitleFull);
-            bool measure = MeasurePlan.PerModule(_measure, ForestOverlay.Game.AllocationTracker.Counting);
+            bool measure = MeasurePlan.PerModule(_measure, ForestOverlay.Game.AllocSeam.Counting);
             if (!measure) StallWatch.At(StallWatch.Hook.Hud, -1);   // hook-level only
             for (int i = 0; i < _modules.Count; i++)
             {
@@ -547,7 +547,7 @@ namespace ForestOverlay.Core
         // ------------------------------------------------------------------
         public void DrawScreens()
         {
-            bool measure = MeasurePlan.PerModule(_measure, ForestOverlay.Game.AllocationTracker.Counting);
+            bool measure = MeasurePlan.PerModule(_measure, ForestOverlay.Game.AllocSeam.Counting);
             if (!measure) StallWatch.At(StallWatch.Hook.DrawScreen, -1);   // hook-level only
             for (int i = 0; i < _modules.Count; i++)
             {
@@ -563,7 +563,7 @@ namespace ForestOverlay.Core
 
         public void DrawScreensAlways()
         {
-            bool measure = MeasurePlan.PerModule(_measure, ForestOverlay.Game.AllocationTracker.Counting);
+            bool measure = MeasurePlan.PerModule(_measure, ForestOverlay.Game.AllocSeam.Counting);
             if (!measure) StallWatch.At(StallWatch.Hook.DrawScreenAlways, -1);   // hook-level only
             for (int i = 0; i < _modules.Count; i++)
             {
@@ -613,7 +613,7 @@ namespace ForestOverlay.Core
             GUISkin previous = UiKit.Begin();
             try
             {
-                bool measure = MeasurePlan.PerModule(_measure, ForestOverlay.Game.AllocationTracker.Counting);
+                bool measure = MeasurePlan.PerModule(_measure, ForestOverlay.Game.AllocSeam.Counting);
                 for (int i = 0; i < _modules.Count; i++)
                 {
                     OverlayModule m = _modules[i];

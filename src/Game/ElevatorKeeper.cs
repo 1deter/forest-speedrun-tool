@@ -99,7 +99,7 @@ namespace ForestOverlay.Game
                     if (rb == null) continue;
                     Vector3 p = rb.transform.position, e = rb.transform.eulerAngles;
                     if (sb.Length > 0) sb.Append(';');
-                    sb.Append(ObjectProbe.PathOf(c.transform)).Append('|')
+                    sb.Append(TransformPath.Of(c.transform)).Append('|')
                       .Append((int)_useCount.GetValue(c)).Append('|')
                       .Append(F(p.x)).Append(',').Append(F(p.y)).Append(',').Append(F(p.z)).Append('|')
                       .Append(F(e.x)).Append(',').Append(F(e.y)).Append(',').Append(F(e.z));
@@ -132,7 +132,7 @@ namespace ForestOverlay.Game
                 for (int i = 0; i < all.Length; i++)
                 {
                     Component c = all[i] as Component;
-                    if (c != null) live[ObjectProbe.PathOf(c.transform)] = c;
+                    if (c != null) live[TransformPath.Of(c.transform)] = c;
                 }
 
                 int back = 0, same = 0, missing = 0, stopped = 0, rides = 0;

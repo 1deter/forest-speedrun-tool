@@ -1169,10 +1169,7 @@ namespace ForestOverlay.Game
 
         public static string PathOf(Transform t)
         {
-            StringBuilder sb = new StringBuilder(t.name);
-            int guard = 0;
-            for (Transform p = t.parent; p != null && guard < 40; p = p.parent, guard++) sb.Insert(0, p.name + "/");
-            return sb.ToString();
+            return TransformPath.Of(t);
         }
 
         public static string Vec(Vector3 v)

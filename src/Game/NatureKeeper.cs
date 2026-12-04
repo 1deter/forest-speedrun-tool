@@ -351,7 +351,7 @@ namespace ForestOverlay.Game
         public static string KeyOf(GameObject go)
         {
             Vector3 p = go.transform.position;
-            return ObjectProbe.PathOf(go.transform) + "@" + F(p.x) + "," + F(p.y) + "," + F(p.z);
+            return TransformPath.Of(go.transform) + "@" + F(p.x) + "," + F(p.y) + "," + F(p.z);
         }
 
         private static string F(float f) { return f.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture); }

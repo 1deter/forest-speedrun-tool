@@ -818,14 +818,29 @@ Addendum has the reasoning). The work is tasks T-0456..T-0483, titled
 - **During the refactor the loop takes only "Refactor NN" tasks and files
   no feature tasks**; anything it finds goes in as a P4 held under
   `after the refactor`.
+- **The Dev build** (T-0472; author, 2026-12-04, on the checker's three
+  questions). The dev tooling is compiled into the `Dev` configuration
+  only (`ForestOverlay.csproj` `DevSources`), and:
+  - **The trajectory preview and TAS live in the Developer tab, Dev build
+    only, until rebuilt** (author, 2026-12-04): a release has no Developer
+    tab, no TAS controls or keys and no trajectory preview; they come back
+    once those features are properly built out.
+  - **PrefabList and SurfaceProbe ship**: restores, run starts and Paint
+    need them (corrects REVIEW.md's cut table).
+  - **A runner's log stays readable without back and forth**: a release
+    keeps the `System:` line, the `Perf (30 s)` line (with its Frame lines)
+    and the `Stall:` freeze dumps - PerfMonitor, StallWatch and what they
+    read (FrameTimer, FrameTimeline) ship, their cost unchanged (that is
+    REVIEW.md Top 10 item 9). Only the dev profilers stay out
+    (AllocationTracker, GameProfiler, MemoryCensus, LoadTiming).
 
 Module kinds (T-0465):
 
 | Kind | Modules |
 |---|---|
 | Core | MainWindow, Update, Settings, RunInfo, Inventory (its item caps / logs / fast build move out in T-0470), Collectibles, RunUpload, RunMode, InputOverlay, GameControls, GameFixes (new, T-0458), RunTimer (new, T-0467), the reload half of Deaths (split in T-0470) |
-| Practice | Practice, Savestate, PracticeRun (what is left after T-0467), Deaths (revive, god mode, no stagger, in place), Community, Tas, Map, Paint, DebugView (freecam, trajectory) |
-| Dev | Bridge, Dump, Explorer, Qa, Developer, the profilers and census |
+| Practice | Practice, Savestate, PracticeRun (what is left after T-0467), Deaths (revive, god mode, no stagger, in place), Community, Tas (built in the Dev configuration only, 2026-12-04), Map, Paint, DebugView (freecam; its trajectory preview is drawn by the Developer tab, Dev build only) |
+| Dev | Bridge, Dump, Explorer, Qa, LiveLink, Developer (with the trajectory preview and TAS, 2026-12-04), the dev profilers and census (AllocationTracker, GameProfiler, MemoryCensus, LoadTiming) - all in the Dev build only (T-0472). The self-measurement (PerfMonitor, StallWatch, FrameTimer) ships |
 
 Added (author, 2026-12-01): Timer (the manual stopwatch) is Core for now -
 it may go once timing is automatic, kept meanwhile for timing small things

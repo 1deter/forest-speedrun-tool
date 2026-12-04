@@ -27,7 +27,11 @@ Deploy fails with "user-mapped section open" if the game is running - close
 it first. **A hand deploy into the author's install is fine** (author,
 2026-10-10; it was refused from 2026-09-22 so the updater path stayed
 tested): a branch build goes in with `scripts/deploy.ps1`, and the next
-release the updater installs replaces it.
+release the updater installs replaces it. `deploy.ps1` deploys the Dev
+build (`-Release` the runners' one, T-0472); a release is a Release build
+with no test bridge, so after the updater installs one, deploy the Dev
+build again before a bridge test, e2e or the post-release smoke
+(docs/areas/plugin.md *Build*).
 
 ## First install
 

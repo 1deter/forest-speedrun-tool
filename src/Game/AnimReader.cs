@@ -28,11 +28,45 @@ namespace ForestOverlay.Game
             _inventory = inventory;
         }
 
+        // LocalPlayer.Animator, bound once (moved from the bridge's AnimProbe,
+        // T-0472: the recorder, AnimReset and ArmsReplica ship, the probe not).
+        private static System.Reflection.PropertyInfo _animatorProp;
+        private static System.Reflection.FieldInfo _animatorField;
+        private static Func<Animator> _animatorGet;
+        private static bool _resolved;
+
+        /// The player's animator, or null.
+        public static Animator PlayerAnimator()
+        {
+            if (!_resolved)
+            {
+                _resolved = true;
+                Type local = GameBridge.FindGameType("TheForest.Utils.LocalPlayer");
+                System.Reflection.BindingFlags stat = System.Reflection.BindingFlags.Static |
+                                                      System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+                if (local != null)
+                {
+                    _animatorProp = local.GetProperty("Animator", stat);
+                    if (_animatorProp == null) _animatorField = local.GetField("Animator", stat);
+                }
+            }
+            try
+            {
+                // Every frame (AnimReset.Track): the getter bound once -
+                // PropertyInfo.GetValue's Invoke allocated on each read.
+                if (_animatorGet == null && _animatorProp != null) _animatorGet = FastField.StaticProperty<Animator>(_animatorProp);
+                if (_animatorGet != null) return _animatorGet();
+                object a = _animatorField != null ? _animatorField.GetValue(null) : null;
+                return a as Animator;
+            }
+            catch (Exception) { return null; }
+        }
+
         /// False when there is no player animator. `player` is the recorded
         /// position's transform (its yaw is the body's facing).
         public bool Read(AnimSnapshot s, Transform player, bool floats)
         {
-            Animator an = AnimProbe.PlayerAnimator();
+            Animator an = PlayerAnimator();
             if (an == null) return false;
             if (!ReferenceEquals(an, _animator)) Bind(an);
 

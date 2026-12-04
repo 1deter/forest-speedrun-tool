@@ -47,6 +47,27 @@ class Transcript(unittest.TestCase):
         self.assertEqual(E.parse_items(b[1].lines), ["the test bridge is on"])
 
 
+class Update(unittest.TestCase):
+    """T-0472: a release has no test bridge, so --update (install it, then drive it) is refused up front."""
+
+    def test_update_is_refused_before_the_game_lock(self):
+        took = []
+        real = E.shared_locks
+        E.shared_locks = lambda: took.append(1)
+        try:
+            import contextlib
+            import io
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = E.main(["--smoke", "--update"])
+        finally:
+            E.shared_locks = real
+        self.assertEqual(code, 2)
+        self.assertEqual(took, [])
+        self.assertIn("no test bridge", out.getvalue())
+        self.assertIn("scripts/deploy.ps1", out.getvalue())
+
+
 class Values(unittest.TestCase):
     def test_bool_and_string(self):
         self.assertEqual(E.parse_value("X._enabled.Value = True  (Boolean)"), "True")

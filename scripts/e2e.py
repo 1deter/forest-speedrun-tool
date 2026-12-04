@@ -4,10 +4,15 @@
     python scripts/e2e.py                  # every journey in tests/e2e/, in name order
     python scripts/e2e.py restart timed    # only journeys whose name contains one of these
     python scripts/e2e.py --smoke          # the post-release smoke: the journeys marked SMOKE
-    python scripts/e2e.py --smoke --update --release v0.24.N   # from the release skill
+    python scripts/e2e.py --smoke --release v0.24.N   # from the release skill, on the tag's Dev build
     python scripts/e2e.py --list           # what there is
     python scripts/e2e.py --evidence       # record each passed journey's tasks (tasks.py evidence --by e2e)
     python scripts/e2e.py --by lane-2 --wait 1800   # the game lock's holder; wait for another driver
+
+The suite drives the plugin's Dev build (T-0472): the test bridge is not in
+a Release build, so the release smoke runs on the Dev build of the released
+commit (scripts/deploy.ps1, game closed). --update, which installed the
+release itself, is refused for that reason.
 
 One game driver at a time (T-0508): the suite takes the shared game lock (`loop.py lock`, in the git
 common dir) for its run and frees it at the end; a lock its --by already holds (`loop.py lock take game
@@ -78,6 +83,12 @@ BRIDGE = Path(user_env("FOREST_BRIDGE") or CONFIG / "bridge")
 LOG = GAME_ROOT / "BepInEx" / "LogOutput.log"
 CFG = GAME_ROOT / "BepInEx" / "config" / "com.deter.forestoverlay.cfg"
 SAVES = Path(os.environ.get("USERPROFILE", "")) / "AppData" / "LocalLow" / "SKS" / "TheForest"
+
+
+# A release is a Release build: no test bridge to drive (T-0472).
+UPDATE_REFUSED = ("--update installed the latest release, which has no test bridge since T-0472 (the bridge is in "
+                  "the Dev build only). Check out the released commit, close the game, deploy its Dev build "
+                  "(scripts/deploy.ps1), then run without --update.")
 
 
 class Fail(Exception):
@@ -660,13 +671,17 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("only", nargs="*", help="journeys whose name contains one of these")
     ap.add_argument("--smoke", action="store_true", help="only the SMOKE journeys (8b)")
-    ap.add_argument("--update", action="store_true", help="install the latest release first (one GitHub API call)")
+    ap.add_argument("--update", action="store_true",
+                    help="refused since T-0472: a release has no bridge - deploy the Dev build instead")
     ap.add_argument("--release", help="add the result as a note on the tasks released in this version")
     ap.add_argument("--evidence", action="store_true", help="record passed journeys' TASKS (--by e2e)")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--by", default="e2e", help="the game lock's holder (T-0508): the lane's worker, e.g. main")
     ap.add_argument("--wait", type=float, default=0.0, help="seconds to wait while another driver holds the game")
     a = ap.parse_args(argv)
+    if a.update:
+        print("e2e: cannot start - " + UPDATE_REFUSED)
+        return 2
 
     journeys = load_journeys()
     if a.smoke:
@@ -713,11 +728,6 @@ def suite(a, journeys):
             print("e2e: launching the game", flush=True)
             print("  " + game.call("game", {"action": "launch"}).replace("\n", "\n  "), flush=True)
             fresh_launch = True
-        if a.update:
-            print("e2e: installing the latest release", flush=True)
-            text = game.call("update_game")
-            fresh_launch = fresh_launch or "installed:" in text  # an install restarts the game
-            print("  " + text.replace("\n", "\n  "), flush=True)
         hygiene = Hygiene(game)
         hygiene.before()
         for line in hygiene.lines:
@@ -790,7 +800,7 @@ def suite(a, journeys):
                             "--by", "e2e"])
     if a.release:
         for tid in released_tasks(a.release):
-            record(["note", tid, "post-release smoke %s on %s: %s (%s)" % (a.release, started.strftime("%Y-%m-%d"),
+            record(["note", tid, "post-release smoke %s (Dev build) on %s: %s (%s)" % (a.release, started.strftime("%Y-%m-%d"),
                                                                            "PASS" if passed else "FAIL", summary)])
     return 0 if passed else 1
 

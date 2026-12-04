@@ -66,7 +66,7 @@ namespace ForestOverlay.Game
                     Component c = all[i] as Component;
                     if (c == null || !c.gameObject.scene.IsValid()) continue;
                     if (sb.Length > 0) sb.Append(';');
-                    sb.Append(ObjectProbe.PathOf(c.transform)).Append('|')
+                    sb.Append(TransformPath.Of(c.transform)).Append('|')
                       .Append(((float)_alpha.GetValue(c)).ToString("0.###", CultureInfo.InvariantCulture)).Append('|')
                       .Append(Convert.ToInt32(_state.GetValue(c))).Append('|')
                       .Append((bool)_locked.GetValue(c) ? 1 : 0);
@@ -88,7 +88,7 @@ namespace ForestOverlay.Game
                 for (int i = 0; i < all.Length; i++)
                 {
                     Component c = all[i] as Component;
-                    if (c != null && c.gameObject.scene.IsValid()) live[ObjectProbe.PathOf(c.transform)] = c;
+                    if (c != null && c.gameObject.scene.IsValid()) live[TransformPath.Of(c.transform)] = c;
                 }
 
                 int changed = 0, same = 0, missing = 0;

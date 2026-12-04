@@ -400,10 +400,12 @@ namespace ForestOverlay.Modules
             return y + 2f;
         }
 
+#if DEV
         /// The developer keys (dumps, type explorer, TAS, QA; the trajectory
         /// preview's is under its switch, DrawKeyRow) for the
         /// Developer tab's Keys fold (T-0263): the same rows, rebinding and
         /// messages as the runner's keys here. Returns the y under them.
+        /// The Developer tab is in the Dev build only (T-0472).
         public float DrawDeveloperKeys(float y, float w)
         {
             EnsureStyles();
@@ -414,6 +416,7 @@ namespace ForestOverlay.Modules
             if (map.AwaitingRebind != null) CaptureKey(map, true, false);
             return y + 6f;
         }
+#endif
 
         // Which _rowsDrawnFrame a key's row stamps: 0 Settings, 1 Developer, 2 beside its switch.
         private static int ListOf(string id)

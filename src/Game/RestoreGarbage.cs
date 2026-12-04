@@ -19,13 +19,18 @@ namespace ForestOverlay.Game
         private static int _gcStart;
         private static bool _on;
 
-        private static bool On { get { return _on && AllocationTracker.Counting; } }
+        private static bool On { get { return _on && Counting; } }
+
+        // The allocation tracker is dev tooling (T-0472): in a release build
+        // it never counts, and every mark is a no-op.
+        private static bool Counting { get { return AllocSeam.Counting; } }
+        private static long MainBytesEver { get { return AllocSeam.MainBytesEver; } }
 
         public static void Begin()
         {
-            _on = AllocationTracker.Counting;
+            _on = Counting;
             if (!_on) return;
-            _startBytes = AllocationTracker.MainBytesEver;
+            _startBytes = MainBytesEver;
             Steps.Begin(_startBytes);
             _gcStart = GC.CollectionCount(0);
         }
@@ -33,7 +38,7 @@ namespace ForestOverlay.Game
         public static void Mark(string step)
         {
             if (!On) return;
-            Steps.Mark(step, AllocationTracker.MainBytesEver);
+            Steps.Mark(step, MainBytesEver);
         }
 
         /// "garbage (main thread) N MB: ..., GC xN" or "".
@@ -64,9 +69,9 @@ namespace ForestOverlay.Game
         /// Since `start`; "" when the tracker was or is off.
         public static string Since(Start start)
         {
-            if (!start.On || !AllocationTracker.Counting) return "";
+            if (!start.On || !Counting) return "";
             return "garbage (main thread) since the restore started " +
-                   StepBytes.Mb(AllocationTracker.MainBytesEver - start.Bytes) + " MB, GC x" + (GC.CollectionCount(0) - start.Gc);
+                   StepBytes.Mb(MainBytesEver - start.Bytes) + " MB, GC x" + (GC.CollectionCount(0) - start.Gc);
         }
     }
 }

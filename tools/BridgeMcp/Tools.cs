@@ -64,6 +64,7 @@ namespace ForestOverlay.BridgeMcp
             "`run` sends raw bridge lines in order (one a frame; capture / restore / restart / wait hold the queue) - " +
             "use it for scripts and for anything without a typed tool (its `help` lists every command). " +
             "Instructions for the player go on the game screen with `notice` (6-8 s each), not in chat. " +
+            "The bridge is in the plugin's Dev build only (T-0472: scripts/deploy.ps1 deploys it; a release has none). " +
             "`status` says why the bridge is not answering; `game` closes / launches / restarts the game, `update_game` installs a release. " +
             "`live_connect <code>` drives a consenting runner's game through forest.deter.cloud instead (the same tools; " +
             "`game` / `update_game` refuse, `log` asks the game) until `live_disconnect`; `live_status` says which.";
@@ -288,7 +289,8 @@ namespace ForestOverlay.BridgeMcp
                 "Installs the latest GitHub release the way a runner does: the plugin's own update check, Download " +
                 "(staged as ForestOverlay.dll.pending), then a game restart so the patcher swaps it in; reports the " +
                 "version running afterwards. Calls the GitHub API once (60 an hour per IP, shared with the game): " +
-                "never loop it.",
+                "never loop it. A release is a Release build with no test bridge (T-0472): once it is in, the bridge " +
+                "tools stop answering until the Dev build is deployed again (scripts/deploy.ps1, game closed).",
                 Schema(P("restart", "boolean", "Restart the game once staged (default true)."),
                        P("via", "string", "steam (default) or exe.", false, "steam", "exe")),
                 UpdateGame);
@@ -296,7 +298,8 @@ namespace ForestOverlay.BridgeMcp
             Add("live_connect",
                 "Drives a runner's game through the site's live connection instead of the local one: the runner opened a " +
                 "live session in game and gave its code. Checks the site lists the code, then every bridge tool goes " +
-                "there (status, run, get, screenshot, log, ...) until live_disconnect. Needs FOREST_SITE_ADMIN_TOKEN.",
+                "there (status, run, get, screenshot, log, ...) until live_disconnect. Needs FOREST_SITE_ADMIN_TOKEN. " +
+                "The live session is in the plugin's Dev build only (T-0472): a runner on a release has none.",
                 Schema(P("code", "string", "The live session code the runner gave.", true)),
                 LiveConnect);
 

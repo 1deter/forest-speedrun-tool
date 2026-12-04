@@ -24,7 +24,11 @@ dotnet build -c Release -p:ForestManagedPath="<path>\TheForest_Data\Managed"
 dotnet test tests/ForestOverlay.Tests/ForestOverlay.Tests.csproj
 ```
 
-Or `./scripts/deploy.ps1` to build and install in one step.
+Or `./scripts/deploy.ps1` to build and install in one step (the Dev build:
+Release plus the test bridge, probes, dumpers, dev profilers and the
+Developer tab, `dotnet build
+-c Dev`; `-Release` installs the runners' build - docs/areas/plugin.md
+*Build*).
 
 Builds without the game installed (CI does exactly that) using a stubbed
 UnityEngine assembly. No game files are in this repository, and
@@ -41,6 +45,6 @@ behavioural questions ("what writes this every frame?") that the in-game
 reflection dump cannot.
 
 `tools/BridgeMcp` is an MCP server (registered in `.mcp.json`) over the
-plugin's live test bridge: it lets a Claude Code session inspect and drive the
+plugin's live test bridge (in the plugin's Dev build only): it lets a Claude Code session inspect and drive the
 running game, take screenshots, search the logs, restart / update the game and
 talk to the QA team's Discord channel. Dev-time only, never shipped.

@@ -207,8 +207,11 @@ namespace ForestOverlay
             // kept so that work has somewhere to land.
             host.Register(ModuleKind.Core, () => new InventoryModule());    // info-only
             host.Register(ModuleKind.Core, () => new CollectiblesModule()); // info-only (100% tracking)
+#if DEV
+            // The dev tooling is in the Dev build only (T-0472; ForestOverlay.csproj DevSources).
             host.Register(ModuleKind.Dev, () => new DumpModule());         // info-only
             host.Register(ModuleKind.Dev, () => new ExplorerModule());     // info-only
+#endif
             host.Register(ModuleKind.Practice, () => new DebugViewModule());     // view-only, but holds the player
             host.Register(ModuleKind.Practice, () => new PracticeModule());     // PRACTICE ONLY
             host.Register(ModuleKind.Practice, () => new SavestateModule());    // PRACTICE ONLY, experimental (phase 0)
@@ -216,19 +219,28 @@ namespace ForestOverlay
             host.Register(ModuleKind.Core, () => new RunResultsModule());   // the results panel after a run (Core, T-0526; its Restart button is practice's)
             host.Register(ModuleKind.Practice, () => new PracticeRunModule());  // info-only (times what practice sets up)
             host.Register(ModuleKind.Practice, () => new DeathModule());        // quick-load (normal runs) / revive (practice)
+#if DEV
             host.Register(ModuleKind.Dev, () => new QaModule());           // info-only (QA team: test list, marks, report)
             host.Register(ModuleKind.Dev, () => new BridgeModule());       // dev tool, off by default (live test bridge)
+#endif
             host.Register(ModuleKind.Practice, () => new CommunityModule());    // community spots / segments (downloads, never the runner's own file)
             host.Register(ModuleKind.Core, () => new RunUploadModule());    // finished runs to forest.deter.cloud (drawn in the Runs tab)
             host.Register(ModuleKind.Core, () => new RunModeModule());      // run mode: a new game = a run, practice locked (drawn in the Runs tab)
-            host.Register(ModuleKind.Practice, () => new TasModule());          // PRACTICE ONLY, experimental: input record / replay (drawn in the Runs tab)
+#if DEV
+            // TAS and the Developer tab: Dev build only until rebuilt (author, 2026-12-04).
+            host.Register(ModuleKind.Practice, () => new TasModule());          // PRACTICE ONLY, experimental: input record / replay (drawn in the Developer tab)
+#endif
             host.Register(ModuleKind.Practice, () => new MapModule());          // info-only view (its Go is Practice's)
             host.Register(ModuleKind.Practice, () => new PaintModule());        // practice mode only: paint where the crosshair hits (T-0219)
+#if DEV
             host.Register(ModuleKind.Dev, () => new DeveloperModule());    // the Developer tab: hosts other modules' developer folds
+#endif
             host.Register(ModuleKind.Core, () => new InputOverlayModule());  // info-only: the keys and mouse buttons pressed, drawn in Edit HUD style (T-0302)
             host.Register(ModuleKind.Core, () => new GameControlsModule());  // extra game bindings in the game's Rewired maps, drawn in Settings (T-0343); allowed in runs
             host.Register(ModuleKind.Practice, () => new ZoneEditorModule());    // timed segments' zones drawn in the world, opened from the Practice tab (T-0492)
+#if DEV
             host.Register(ModuleKind.Dev, () => new LiveLinkModule());      // dev tool: the live connection - deter drives this game over the guarded bridge, via the site (T-0490); drawn in the Practice tab
+#endif
             host.Register(ModuleKind.Core, () => new GameFixesModule());     // always on: the load-leak fixes and performance patches, moved out of Savestate / Debug views (T-0458)
         }
 
@@ -327,8 +339,8 @@ namespace ForestOverlay
                 if (!_host.UiVisible) { _host.DrawScreensAlways(); return; }
 
                 long allocStart = _host.Perf.BeginAlloc();
-                bool exact = AllocationTracker.Counting;
-                long bytes0 = exact ? AllocationTracker.MainBytes : 0;
+                bool exact = AllocSeam.Counting;
+                long bytes0 = exact ? AllocSeam.MainBytes : 0;
                 EnsureStyles();
                 if (_host.HudVisible)
                 {
@@ -344,7 +356,7 @@ namespace ForestOverlay
                     DrawNotice();
                 }
                 _host.Perf.EndAlloc(allocStart);
-                if (exact && AllocationTracker.Counting) _host.CountGuiAlloc(AllocationTracker.MainBytes - bytes0);
+                if (exact && AllocSeam.Counting) _host.CountGuiAlloc(AllocSeam.MainBytes - bytes0);
             }
             catch (Exception ex)
             {
