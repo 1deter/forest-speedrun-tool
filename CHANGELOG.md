@@ -5,6 +5,10 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.438 - 2026-12-04
+
+- Settings > HUD and Edit HUD no longer list the trajectory, bomb boost and dump values, which never show in this build.
+
 ## v0.24.437 - 2026-12-04
 
 - The release no longer contains the developer tools (test bridge, probes, dumpers, QA tools): a smaller, cleaner download.
