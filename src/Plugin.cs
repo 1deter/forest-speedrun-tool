@@ -218,7 +218,8 @@ namespace ForestOverlay
             host.Register(ModuleKind.Core, () => new RunTimerModule());     // the timer of record: attempts, splits panel, HUD run values (before PracticeRunModule, its listener)
             host.Register(ModuleKind.Core, () => new RunResultsModule());   // the results panel after a run (Core, T-0526; its Restart button is practice's)
             host.Register(ModuleKind.Practice, () => new PracticeRunModule());  // info-only (times what practice sets up)
-            host.Register(ModuleKind.Practice, () => new DeathModule());        // quick-load (normal runs) / revive (practice)
+            host.Register(ModuleKind.Core, () => new DeathReloadModule());  // the Deaths tab: Reload save on death (Race: Reset run on death)
+            host.Register(ModuleKind.Practice, () => new DeathModule());        // the Deaths tab's practice half: revive, in place, god mode (T-0554)
 #if DEV
             host.Register(ModuleKind.Dev, () => new QaModule());           // info-only (QA team: test list, marks, report)
             host.Register(ModuleKind.Dev, () => new BridgeModule());       // dev tool, off by default (live test bridge)

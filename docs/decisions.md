@@ -795,8 +795,14 @@ Addendum has the reasoning). The work is tasks T-0456..T-0483, titled
 - **Reload save on death is allowed in runs** (it only saves menuing; a
   death reload is a reset in practice). Run mode follows Skip the title
   screen again since T-0531 (T-0464 + 45 more reloads proved the paths
-  equal; the console's rain bonus is reset first). The capture / boss wake-up toggles
-  and the revive are practice tools.
+  equal; the console's rain bonus is reset first). The revive is a
+  practice tool. **Race profile (author, 2026-12-04, T-0554): Reset run on
+  death** - the setting is for "you die, run is dead": the death ends the
+  attempt (a reset) and the save reloads at once, the boss fight included;
+  the tab holds only that toggle and "Reset on the second death instead of
+  the first" (the capture), no "The game's own death" row. The Practice
+  profile keeps its tab for now; renaming its reload to "Reload spot on
+  death" (a spot with a savestate) is a follow-up the author raised.
 - **A setting run mode ignores is not shown in run mode** (author,
   2026-11-30, on T-0463's "Skip the title screen" toggle): hide it, no
   note. Run-mode wording and UI questions wait until run mode is built
@@ -841,8 +847,8 @@ Module kinds (T-0465):
 
 | Kind | Modules |
 |---|---|
-| Core | MainWindow, Update, Settings, RunInfo, Inventory (its item caps / logs / fast build move out in T-0470), Collectibles, RunUpload, RunMode, InputOverlay, GameControls, GameFixes (new, T-0458), RunTimer (new, T-0467), the reload half of Deaths (split in T-0470) |
-| Practice | Practice, Savestate, PracticeRun (what is left after T-0467), Deaths (revive, god mode, no stagger, in place), Community, Tas (built in the Dev configuration only, 2026-12-04), Map, Paint, DebugView (freecam; its trajectory preview is drawn by the Developer tab, Dev build only) |
+| Core | MainWindow, Update, Settings, RunInfo, Inventory (its item caps / logs / fast build move out in T-0470), Collectibles, RunUpload, RunMode, InputOverlay, GameControls, GameFixes (new, T-0458), RunTimer (new, T-0467), DeathReload (the Deaths tab and Reload save on death; split out in T-0554) |
+| Practice | Practice, Savestate, PracticeRun (what is left after T-0467), Deaths (DeathModule: revive, god mode, no stagger, in place - the Deaths tab's practice half), Community, Tas (built in the Dev configuration only, 2026-12-04), Map, Paint, DebugView (freecam; its trajectory preview is drawn by the Developer tab, Dev build only) |
 | Dev | Bridge, Dump, Explorer, Qa, LiveLink, Developer (with the trajectory preview and TAS, 2026-12-04), the dev profilers and census (AllocationTracker, GameProfiler, MemoryCensus, LoadTiming) - all in the Dev build only (T-0472). The self-measurement (PerfMonitor, StallWatch, FrameTimer) ships |
 
 Added (author, 2026-12-01): Timer (the manual stopwatch) is Core for now -
@@ -850,7 +856,7 @@ it may go once timing is automatic, kept meanwhile for timing small things
 (T-0525 weighs it; T-0473 no longer deletes it: the tool mimics LiveSplit
 for runners, and a quick, messy manual timing is part of that); LiveLink is Dev; ZoneEditor is Practice; Deaths is
 Practice until T-0470 splits it (revive, god mode, no stagger), whose
-reload-on-death half then goes to Core - the run file trusts nothing that
+reload-on-death half then goes to Core (done in T-0554: DeathReloadModule) - the run file trusts nothing that
 can change the game for the runner.
 
 Run-only file, from T-0467's plan (author, 2026-12-01): the run mode and

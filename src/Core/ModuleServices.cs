@@ -9,12 +9,46 @@ namespace ForestOverlay.Core
     // Practice / Dev module sets its field in Initialise; in a build
     // without it the field stays null and the Core module goes without.
 
-    /// Reload save on death (DeathModule): a reload is under way, so run
-    /// mode keeps the attempt through its title screen / load.
+    /// Reload save on death (DeathReloadModule, Core): a reload is under
+    /// way. Run mode keeps the attempt through its title screen / load, or,
+    /// when EndsAttempt (the Race profile's Reset run on death, author
+    /// 2026-12-04), ends it at the death and starts the next on the load.
     public interface IDeathReload
     {
         bool ReloadPending { get; }
+        bool EndsAttempt { get; }
         void ConsumeReload();
+    }
+
+    /// The practice half of the Deaths tab (DeathModule, Practice kind,
+    /// T-0554): Restart / Revive at the current spot, Reload in place and
+    /// the practice toggles. Null in the Race profile, where a death only
+    /// reloads.
+    public interface IDeathTools
+    {
+        /// The "When I die" rows after Reload the save (DeathChoice order).
+        UnityEngine.GUIContent[] ChoiceLabels { get; }
+        UnityEngine.GUIContent[] ChoiceHints { get; }
+        /// Said under the choices during a run.
+        UnityEngine.GUIContent RunModeText { get; }
+
+        /// The spot, practice and in-place parts of a death's situation.
+        void Fill(ref DeathSituation s);
+        /// A death was decided (a kept start state goes).
+        void Died();
+        /// Restart / revive at the current spot; returns the status line.
+        string Revive(DeathOutcome outcome);
+
+        /// "Reload the save: in place" is picked.
+        bool InPlace { get; set; }
+        /// Starts a reload of `slot` in place: null when started (`done`
+        /// then gets null or the error), else why it cannot apply.
+        string ReloadInPlace(int slot, System.Action<string> done);
+
+        /// The " in place (fast)" row and its note; returns the y below.
+        float DrawInPlace(float y, float w);
+        /// No blood, no stagger, god mode; returns the y below.
+        float DrawToggles(float y, float w);
     }
 
     /// A runner spot's start state as text (SavestateModule), for the

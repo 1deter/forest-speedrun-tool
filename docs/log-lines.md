@@ -465,7 +465,7 @@ Written by CutsceneAudio.cs; info / warning.
 ## `Death`
 
 Meaning: A death the plugin acted on: its kind and what happened (quick-load, reload, a fall survived with the hard landing cancelled).
-Written by DeathHooks.cs, DeathModule.cs; info / warning.
+Written by DeathHooks.cs, DeathReloadModule.cs; info / warning.
 
 - info `<logLine>` *(declared)*
 - info `Death (<kind>): quick-loading without the menu.`
@@ -492,12 +492,12 @@ Written by DeathHooks.cs; info / warning.
 ## `Deaths`
 
 Meaning: Death practice toggles: god mode on / off and the practice toggles in force.
-Written by DeathModule.cs; info.
+Written by DeathModule.cs, DeathReloadModule.cs; info.
 
-- info `Deaths: OnDeath '<before>' read as <_choiceCfg.Value>`
 - info `Deaths: god mode off.`
 - info `Deaths: god mode on (Cheats.GodMode).`
 - info `Deaths: practice toggles on -<..>.`
+- info `Deaths: OnDeath '<before>' read as <_choiceCfg.Value>`
 
 ## `Delete`
 
@@ -1574,7 +1574,7 @@ Written by QaModule.cs; warning.
 ## `Quick-load`
 
 Meaning: A Quick load from in game (no menu): which slot, or why it failed.
-Written by RunReset.cs, DeathModule.cs; info / warning.
+Written by RunReset.cs, DeathReloadModule.cs; info / warning.
 
 - warning `<prefix>: EventRegistry.Clear not found; the old game's event subscriptions stay.` *(declared)*
 - warning `<prefix>: RainEffigy.RainAdd not found; rain bonus not reset.` *(declared)*
@@ -1591,7 +1591,7 @@ Written by RunReset.cs, DeathModule.cs; info / warning.
 ## `Quick-load without the menu failed`
 
 Meaning: A Quick load without the menu failed; the menu is used instead.
-Written by DeathModule.cs; warning.
+Written by DeathReloadModule.cs; warning.
 
 - warning `Quick-load without the menu failed (<err>) - using the menu<note>.`
 
@@ -1611,7 +1611,7 @@ Written by PracticeRunModule.Recordings.cs; info.
 ## `Reload save on death`
 
 Meaning: Reload save on death: the slot reloaded in place and how long it took.
-Written by DeathModule.cs; info.
+Written by DeathReloadModule.cs; info.
 
 - info `Reload save on death: slot <slot> reloaded in place in <..> s (a Quick load of the slot's save).`
 

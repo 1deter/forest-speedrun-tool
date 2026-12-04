@@ -52,7 +52,11 @@ advantage.
   on through that reload (v0.24.210) - except in a run started from a run
   spot, whose save is in no slot: there the reload is the run spot's
   Restart, which ends the attempt as a reset and starts a new one (author,
-  2026-12-03, T-0552; decisions.md). The practice revive (back to a spot)
+  2026-12-03, T-0552; decisions.md). In the Race profile it is **Reset run
+  on death** (author, 2026-12-04, T-0554: "you die, run is dead"): the
+  death ends the attempt as a reset and the reload's load starts the next
+  one; the boss fight always reloads, and the only other toggle is *Reset
+  on the second death instead of the first* (the capture). The practice revive (back to a spot)
   stays locked. Run mode **never switches it on**. (Until T-0531 it did not follow the
   runner's *Skip the title screen* setting: in a run the reload went through
   the menu path, until T-0464 proved the in-game path

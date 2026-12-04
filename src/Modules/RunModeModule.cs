@@ -104,6 +104,9 @@ namespace ForestOverlay.Modules
             TickMoves(loaded);
             if (loaded && !_loaded) OnGameLoaded();
             bool reloading = Ctx.DeathReload != null && Ctx.DeathReload.ReloadPending;
+            // Race's Reset run on death: the death ends the attempt, the
+            // load starts the next (author, 2026-12-04).
+            if (reloading && Ctx.DeathReload.EndsAttempt && _attemptOpen) EndAttempt("reset - Reset run on death", "reset");
             if (PlayerRef.AtTitleScreen && _attemptOpen && !reloading) EndAttempt("back to the title screen (a reset)", "title screen");
             TickAudit(loaded);
             _loaded = loaded;
@@ -190,11 +193,13 @@ namespace ForestOverlay.Modules
             // A run spot's own load: SpotRunReady starts the attempt.
             if (_spotStarting) return;
 
-            // Reload save on death: the same attempt goes on.
+            // Reload save on death: the same attempt goes on (Race's Reset
+            // run on death ended it at the death: this load is the next).
             if (Ctx.DeathReload != null && Ctx.DeathReload.ReloadPending)
             {
+                bool keeps = !Ctx.DeathReload.EndsAttempt;
                 Ctx.DeathReload.ConsumeReload();
-                if (Ctx.Run.Active)
+                if (Ctx.Run.Active && keeps)
                 {
                     Ctx.Log.LogInfo("Run mode: attempt " + Ctx.Run.Attempt + " goes on after Reload save on death.");
                     AuditReloaded();
