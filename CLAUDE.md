@@ -161,16 +161,6 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-03 (v0.24.435, main):** T-0552 released (checker accept
-  after one revise): in a run from a run spot, Reload save on death is the
-  run spot's Restart - the attempt ends as a reset, a new one starts;
-  GameSetup.Slot 0 is never a slot. Owed live: die in such a run with
-  Skip the title screen on and off (bridge was down; the e2e smoke
-  passed 2/2); the Next death wording approved (decisions.md).
-  The pre-push hook's GIT_DIR let a script test rewrite the repo (gotcha
-  124, fixed in prepush.py + the tests). Filed T-0553 (practice Full-load
-  restore in game skips the T-0551 registry clear). Next: T-0533 round 4.
-
 - **2026-12-03 (v0.24.436, main):** T-0470 + T-0471 released (smoke
   2/2 on the release). T-0471 (checker accept after two revises): `[General]
   Profile` = Practice (default) | Race; Race builds the 13 Core modules only
@@ -182,6 +172,20 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   save on death into a Core module - absent in Race). QA Discord not read
   (forest MCP failed to connect; the e2e CLI worked). Next: T-0554 or
   T-0533 round 4.
+
+- **2026-12-04 (v0.24.437, main):** T-0472 released (checker accept
+  after two revises): the dev tooling builds only in `-c Dev`; Release has
+  no bridge, Developer tab, TAS or trajectory preview (author: until
+  rebuilt), keeps System / Perf / Stall log lines. `deploy.ps1` deploys
+  Dev by default (`-Release` the runners' build); the release skill now
+  has two in-game checks (5a the shipped asset by its log, 5b the Dev
+  smoke). Owed: both post-release checks for v0.24.437 (forest MCP failed
+  to connect; asset watch was running at handoff); Race run by a person;
+  T-0552's death check. Filed T-0557 (hide the blank Flight / Boost HUD
+  lines in Release, author yes). Decided: problem reports offer earlier
+  problems once (T-0549 notes); the author was asked whether run-file
+  performance patches that shorten real time stay on (unfair vs vanilla
+  RTA) - no answer yet. Next: T-0557, then `tasks.py next`.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

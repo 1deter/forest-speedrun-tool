@@ -833,6 +833,9 @@ Addendum has the reasoning). The work is tasks T-0456..T-0483, titled
     read (FrameTimer, FrameTimeline) ship, their cost unchanged (that is
     REVIEW.md Top 10 item 9). Only the dev profilers stay out
     (AllocationTracker, GameProfiler, MemoryCensus, LoadTiming).
+  - **Lines of a Dev-only feature are hidden in a release** (author,
+    2026-12-04): the Flight and Boost HUD lines are not shown in a release
+    until the trajectory preview returns or is removed (T-0557).
 
 Module kinds (T-0465):
 

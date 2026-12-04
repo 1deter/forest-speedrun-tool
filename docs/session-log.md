@@ -2,6 +2,18 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-04 (v0.24.437 handoff, T-0472)
+
+- **2026-12-03 (v0.24.435, main):** T-0552 released (checker accept
+  after one revise): in a run from a run spot, Reload save on death is the
+  run spot's Restart - the attempt ends as a reset, a new one starts;
+  GameSetup.Slot 0 is never a slot. Owed live: die in such a run with
+  Skip the title screen on and off (bridge was down; the e2e smoke
+  passed 2/2); the Next death wording approved (decisions.md).
+  The pre-push hook's GIT_DIR let a script test rewrite the repo (gotcha
+  124, fixed in prepush.py + the tests). Filed T-0553 (practice Full-load
+  restore in game skips the T-0551 registry clear). Next: T-0533 round 4.
+
 ## Moved out 2026-12-03 (v0.24.436 handoff, T-0471)
 
 - **2026-12-03 (main, no release):** T-0470 (Refactor 19) built +
