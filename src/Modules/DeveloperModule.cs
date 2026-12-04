@@ -13,10 +13,9 @@ namespace ForestOverlay.Modules
     // It owns no feature: each fold is drawn by the module that owns it
     // (same config keys as before the move), so nobody's settings change.
     //
-    // The release build (T-0472) has no test bridge, benchmarks, memory
-    // census or dumps (ForestOverlay.csproj DevSources); this tab stays in
-    // it for the folds of shipped features - the trajectory preview, TAS
-    // and their keys - until they have another home.
+    // In the Dev build only (T-0472, ForestOverlay.csproj DevSources), with
+    // everything it draws: the trajectory preview and TAS live here until
+    // they are rebuilt (author, 2026-12-04), so a release has neither.
     // ------------------------------------------------------------------
     public sealed class DeveloperModule : OverlayModule
     {
@@ -30,40 +29,34 @@ namespace ForestOverlay.Modules
 
         private static readonly GUIContent Intro = new GUIContent(
             "Developer and experimental tools. A run never needs anything here.");
-#if DEV
         private static readonly GUIContent TextBridge = new GUIContent("Test bridge");
         private static readonly GUIContent TipBridge = new GUIContent(
             "Runs commands from bridge/in.txt - how the tool is tested. Off by default.");
         private static readonly GUIContent TextBench = new GUIContent("Benchmarks");
         private static readonly GUIContent TipBench = new GUIContent(
             "The game profiler, the frame test and the allocation tracker: numbers in the log for a performance report.");
-#endif
         private static readonly GUIContent TextExperimental = new GUIContent("Experimental");
         private static readonly GUIContent TipExperimental = new GUIContent(
             "Off by default; each one changes what the game does. The trajectory preview and the gameplay-altering performance switches.");
         private static readonly GUIContent TextTas = new GUIContent("TAS (experimental)");
-#if DEV
         private static readonly GUIContent TextCensus = new GUIContent("Memory census");
         private static readonly GUIContent TipCensus = new GUIContent(
             "What the game keeps in memory, in the log - after every load or now.");
         private static readonly GUIContent TextDumps = new GUIContent("Dumps");
         private static readonly GUIContent TipDumps = new GUIContent(
             "Every item id and name the game knows (and the nature guide in a loaded save), written to files for checklists.");
-#endif
 
         private static readonly GUIContent TextKeys = new GUIContent("Keys");
         private static readonly GUIContent TipKeys = new GUIContent(
             "The developer tools' keys: dumps, type explorer, TAS and QA (the trajectory preview's is under its switch). " +
             "Click a key to rebind it (Esc cancels, Backspace unbinds); def puts the default back.");
 
-#if DEV
         private BridgeModule _bridge;
-        private SavestateModule _savestates;
-        private CollectiblesModule _collectibles;
-#endif
         private SettingsModule _settings;
         private DebugViewModule _views;
         private TasModule _tas;
+        private SavestateModule _savestates;
+        private CollectiblesModule _collectibles;
         private bool _found;
 
         private Vector2 _scroll;
@@ -78,13 +71,11 @@ namespace ForestOverlay.Modules
         {
             if (!_found)
             {
-#if DEV
                 _bridge = Host.Find<BridgeModule>();
-                _savestates = Host.Find<SavestateModule>();
-                _collectibles = Host.Find<CollectiblesModule>();
-#endif
                 _views = Host.Find<DebugViewModule>();
                 _tas = Host.Find<TasModule>();
+                _savestates = Host.Find<SavestateModule>();
+                _collectibles = Host.Find<CollectiblesModule>();
                 _settings = Host.Find<SettingsModule>();
                 _found = true;
             }
@@ -96,7 +87,6 @@ namespace ForestOverlay.Modules
             float y = 4f;
             y += UiText.DrawDim(0, y, w, Intro) + 6f;
 
-#if DEV
             if (_bridge != null && UiKit.Section(0f, ref y, w, "dev.bridge", TextBridge, null, TipBridge, false))
             {
                 bool on = UiKit.Toggle(new Rect(12, y, w - 24, 22), _bridge.Enabled,
@@ -108,7 +98,6 @@ namespace ForestOverlay.Modules
 
             if (_views != null && UiKit.Section(0f, ref y, w, "dev.bench", TextBench, null, TipBench, false))
                 y = _views.DrawBenchmarks(y, w);
-#endif
 
             if (_views != null && UiKit.Section(0f, ref y, w, "dev.experimental", TextExperimental, null, TipExperimental, false))
                 y = _views.DrawExperimental(y, w);
@@ -116,13 +105,11 @@ namespace ForestOverlay.Modules
             if (_tas != null && UiKit.Section(0f, ref y, w, "dev.tas", TextTas, false))
                 y = _tas.DrawSection(y, w) + 4f;
 
-#if DEV
             if (_savestates != null && UiKit.Section(0f, ref y, w, "dev.census", TextCensus, null, TipCensus, false))
                 y = _savestates.DrawCensus(12f, y, w - 24f) + 6f;
 
             if (_collectibles != null && UiKit.Section(0f, ref y, w, "dev.dumps", TextDumps, null, TipDumps, false))
                 y = _collectibles.DrawDumps(12f, y, w - 24f) + 6f;
-#endif
 
             // The developer-only keys, out of Settings' runner list (T-0263;
             // drawn and rebound by Settings).

@@ -111,7 +111,9 @@ namespace ForestOverlay.Modules
             // Finished runs to the website (Modules/RunUploadModule).
             _upload = Host.Find<RunUploadModule>();
             _runMode = Host.Find<RunModeModule>();
+#if DEV
             _tas = Host.Find<TasModule>();
+#endif
 
             _autoRestart = ctx.Config.Bind("Runs", "AutoRestartAtEnd", false,
                 "Restart the spot (as F7 does, start state included) as soon as a timed run finishes. " +
@@ -144,7 +146,9 @@ namespace ForestOverlay.Modules
         private RunModeModule _runMode;
         private RunResultsModule _results;   // Core: the results panel
 
-        private TasModule _tas;
+#if DEV
+        private TasModule _tas;   // TAS: Dev build only (author, 2026-12-04)
+#endif
 
         // What the other practice modules ask of the timer (they find this
         // module, as they always did).
@@ -154,7 +158,11 @@ namespace ForestOverlay.Modules
         public RunRecorder.RunState StateFor(Segment s) { return _timer.StateFor(s); }
 
         // A run a TAS replay plays: never the runner's attempt.
+#if DEV
         private bool TasRun { get { return _tas != null && _tas.Replaying; } }
+#else
+        private bool TasRun { get { return false; } }
+#endif
 
         private float[] ReadState()
         {

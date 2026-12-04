@@ -23,13 +23,8 @@ namespace ForestOverlay.Game
 
         // The allocation tracker is dev tooling (T-0472): in a release build
         // it never counts, and every mark is a no-op.
-#if DEV
-        private static bool Counting { get { return AllocationTracker.Counting; } }
-        private static long MainBytesEver { get { return AllocationTracker.MainBytesEver; } }
-#else
-        private static bool Counting { get { return false; } }
-        private static long MainBytesEver { get { return 0; } }
-#endif
+        private static bool Counting { get { return AllocSeam.Counting; } }
+        private static long MainBytesEver { get { return AllocSeam.MainBytesEver; } }
 
         public static void Begin()
         {

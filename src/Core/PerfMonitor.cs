@@ -210,16 +210,16 @@ namespace ForestOverlay.Core
         /// counter instead (the stretches never nest).
         public long BeginAlloc()
         {
-            _exactStretch = ForestOverlay.Game.AllocationTracker.Counting;
-            return _exactStretch ? ForestOverlay.Game.AllocationTracker.MainBytes : SafeHeap();
+            _exactStretch = ForestOverlay.Game.AllocSeam.Counting;
+            return _exactStretch ? ForestOverlay.Game.AllocSeam.MainBytes : SafeHeap();
         }
 
         public void EndAlloc(long start)
         {
             if (start < 0) return;
-            bool exact = ForestOverlay.Game.AllocationTracker.Counting;
+            bool exact = ForestOverlay.Game.AllocSeam.Counting;
             if (exact != _exactStretch) return;   // switched mid-stretch
-            long d = (exact ? ForestOverlay.Game.AllocationTracker.MainBytes : SafeHeap()) - start;
+            long d = (exact ? ForestOverlay.Game.AllocSeam.MainBytes : SafeHeap()) - start;
             if (d > 0) _overlayGrowth += d;
         }
 

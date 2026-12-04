@@ -160,7 +160,9 @@ namespace ForestOverlay.Modules
 
         void IRunTimerListener.TasFinished(Attempt done)
         {
+#if DEV
             _tas.ReplayRunFinished(done.Duration);
+#endif
             ClearRunPreview();
         }
 

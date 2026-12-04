@@ -43,11 +43,8 @@
     <DevSources>
       src/GameDumper.cs;
       src/TypeExplorer.cs;
-      src/Core/PerfMonitor.cs;
-      src/Core/StallWatch.cs;
       src/Data/BridgeCommand.cs;
       src/Data/DumpText.cs;
-      src/Data/FrameTimeline.cs;
       src/Data/LiveGuard.cs;
       src/Data/LiveLink.cs;
       src/Data/LiveSteps.cs;
@@ -57,7 +54,6 @@
       src/Game/AerialCapture.cs;
       src/Game/AllocationTracker.cs;
       src/Game/AnimProbe.cs;
-      src/Game/FrameTimer.cs;
       src/Game/FsmExport.cs;
       src/Game/GameProfiler.cs;
       src/Game/LoadTiming.cs;
@@ -67,10 +63,12 @@
       src/Game/TerrainDump.cs;
       src/Game/WorldDump.cs;
       src/Modules/BridgeModule.cs;
+      src/Modules/DeveloperModule.cs;
       src/Modules/DumpModule.cs;
       src/Modules/ExplorerModule.cs;
       src/Modules/LiveLinkModule.cs;
-      src/Modules/QaModule.cs
+      src/Modules/QaModule.cs;
+      src/Modules/TasModule.cs
     </DevSources>
   </PropertyGroup>
 

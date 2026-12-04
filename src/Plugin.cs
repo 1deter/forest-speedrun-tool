@@ -164,9 +164,7 @@ namespace ForestOverlay
                 _host = new ModuleHost(ctx);
                 BuildModules(_host);
                 _host.InitialiseAll();
-#if DEV
                 StallWatch.Start(Logger, _logs != null ? _logs.Folder : null, _host.ModuleNames());
-#endif
 
                 // Registered through the same table as every module key so
                 // it is rebindable and shows up in the settings panel.
@@ -228,10 +226,15 @@ namespace ForestOverlay
             host.Register(ModuleKind.Practice, () => new CommunityModule());    // community spots / segments (downloads, never the runner's own file)
             host.Register(ModuleKind.Core, () => new RunUploadModule());    // finished runs to forest.deter.cloud (drawn in the Runs tab)
             host.Register(ModuleKind.Core, () => new RunModeModule());      // run mode: a new game = a run, practice locked (drawn in the Runs tab)
-            host.Register(ModuleKind.Practice, () => new TasModule());          // PRACTICE ONLY, experimental: input record / replay (drawn in the Runs tab)
+#if DEV
+            // TAS and the Developer tab: Dev build only until rebuilt (author, 2026-12-04).
+            host.Register(ModuleKind.Practice, () => new TasModule());          // PRACTICE ONLY, experimental: input record / replay (drawn in the Developer tab)
+#endif
             host.Register(ModuleKind.Practice, () => new MapModule());          // info-only view (its Go is Practice's)
             host.Register(ModuleKind.Practice, () => new PaintModule());        // practice mode only: paint where the crosshair hits (T-0219)
+#if DEV
             host.Register(ModuleKind.Dev, () => new DeveloperModule());    // the Developer tab: hosts other modules' developer folds
+#endif
             host.Register(ModuleKind.Core, () => new InputOverlayModule());  // info-only: the keys and mouse buttons pressed, drawn in Edit HUD style (T-0302)
             host.Register(ModuleKind.Core, () => new GameControlsModule());  // extra game bindings in the game's Rewired maps, drawn in Settings (T-0343); allowed in runs
             host.Register(ModuleKind.Practice, () => new ZoneEditorModule());    // timed segments' zones drawn in the world, opened from the Practice tab (T-0492)
@@ -246,10 +249,8 @@ namespace ForestOverlay
         {
             try
             {
-#if DEV
                 StallWatch.Beat(Time.frameCount);
                 StallWatch.At(StallWatch.Hook.Update, -1);
-#endif
                 UnityErrorLog.Flush();
                 if (_logs != null) _logs.Tick(Time.realtimeSinceStartup);
                 if (_modWatch != null) _modWatch.Tick(Time.realtimeSinceStartup);
@@ -281,12 +282,7 @@ namespace ForestOverlay
                                (_host.UiVisible && (_host.AnyPanelOpen() || _notice.Active));
             }
             catch (Exception ex) { Lifecycle.Fail("OverlayPlugin.Update", ex); }
-            finally
-            {
-#if DEV
-                StallWatch.Leave();
-#endif
-            }
+            finally { StallWatch.Leave(); }
         }
 
         private void ToggleAllUi()
@@ -304,12 +300,7 @@ namespace ForestOverlay
         // Unfocused with runInBackground off, Unity stops the frames: not a stall.
         private void OnApplicationFocus(bool focused)
         {
-            try
-            {
-#if DEV
-                StallWatch.SetPaused(!focused && !Application.runInBackground);
-#endif
-            }
+            try { StallWatch.SetPaused(!focused && !Application.runInBackground); }
             catch (Exception ex) { Lifecycle.Fail("OverlayPlugin.OnApplicationFocus", ex); }
         }
 
@@ -342,24 +333,18 @@ namespace ForestOverlay
                 // Inert: only a notice set before the modules (ModAPI).
                 if (_host == null) { EnsureStyles(); DrawNotice(); return; }
 
-#if DEV
                 StallWatch.At(StallWatch.Hook.OnGui, -1);
-#endif
                 // Run mode's code stays on screen with the overlay hidden:
                 // a recording needs it (docs/run-mode.md phase 2).
                 if (!_host.UiVisible) { _host.DrawScreensAlways(); return; }
 
-#if DEV
                 long allocStart = _host.Perf.BeginAlloc();
-                bool exact = AllocationTracker.Counting;
-                long bytes0 = exact ? AllocationTracker.MainBytes : 0;
-#endif
+                bool exact = AllocSeam.Counting;
+                long bytes0 = exact ? AllocSeam.MainBytes : 0;
                 EnsureStyles();
                 if (_host.HudVisible)
                 {
-#if DEV
                     StallWatch.At(StallWatch.Hook.DrawHud, -1);
-#endif
                     DrawHud();
                 }
                 _host.DrawScreens();
@@ -367,15 +352,11 @@ namespace ForestOverlay
                 _host.DrawPanels();
                 if (_notice.Active)
                 {
-#if DEV
                     StallWatch.At(StallWatch.Hook.Notice, -1);
-#endif
                     DrawNotice();
                 }
-#if DEV
                 _host.Perf.EndAlloc(allocStart);
-                if (exact && AllocationTracker.Counting) _host.CountGuiAlloc(AllocationTracker.MainBytes - bytes0);
-#endif
+                if (exact && AllocSeam.Counting) _host.CountGuiAlloc(AllocSeam.MainBytes - bytes0);
             }
             catch (Exception ex)
             {
@@ -384,12 +365,7 @@ namespace ForestOverlay
                 if (_host != null) _host.HudVisible = false;
                 Logger.LogError("OnGUI() threw, HUD disabled: " + ex);
             }
-            finally
-            {
-#if DEV
-                StallWatch.Leave();
-#endif
-            }
+            finally { StallWatch.Leave(); }
         }
 
         private void EnsureStyles()
@@ -444,16 +420,12 @@ namespace ForestOverlay
 
         private void DrawNoticeWindow(int id)
         {
-#if DEV
             StallWatch.At(StallWatch.Hook.Notice, -1);
-#endif
             GUI.Box(new Rect(0f, 0f, _toastW, _toastH), GUIContent.none, UiKit.WidgetCard);
             GUI.Label(new Rect(14f, 8f, _toastW - 28f, _toastH - 18f), _notice.Content, _noticeStyle);
             float left = 1f - Mathf.Clamp01(_notice.Elapsed / Mathf.Max(0.01f, _notice.Duration));
             GUI.DrawTexture(new Rect(8f, _toastH - 6f, (_toastW - 16f) * left, 2f), UiKit.AccentTexture);
-#if DEV
             StallWatch.Leave();
-#endif
         }
 
         // Text size from Settings -> HUD; 0 = the skin's own (the old look).

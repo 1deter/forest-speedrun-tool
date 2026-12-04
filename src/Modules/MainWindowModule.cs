@@ -246,18 +246,10 @@ namespace ForestOverlay.Modules
 
         private void DrawContentsWatched(int id)
         {
-#if DEV
-            StallWatch.At(StallWatch.Hook.Window, Index);   // the stall watch: Dev build only (T-0472)
-#endif
+            StallWatch.At(StallWatch.Hook.Window, Index);
             WinPx.K = _f;   // every control below draws in pixels (T-0360)
             try { DrawContents(id); }
-            finally
-            {
-                WinPx.K = 1f;
-#if DEV
-                StallWatch.Leave();
-#endif
-            }
+            finally { WinPx.K = 1f; StallWatch.Leave(); }
         }
 
         private void DrawContents(int id)
@@ -309,9 +301,7 @@ namespace ForestOverlay.Modules
                                  _windowRect.height - 26f - TabStripHeight - 12f);
 
             WinPx.BeginGroup(body);
-#if DEV
             StallWatch.Tab(tabs[_active].Index);
-#endif
             tabs[_active].DrawTab(new Rect(0f, 0f, body.width, body.height));
             WinPx.EndGroup();
 

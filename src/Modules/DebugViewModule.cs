@@ -135,7 +135,9 @@ namespace ForestOverlay.Modules
             "Blank while the trajectory preview is off: turn it on in the Developer tab, Experimental.");
         private static readonly GUIContent TrajectoryLockedHud = new GUIContent(
             "Blank during a run: run mode locks the trajectory preview.");
-        private SettingsModule _settings;
+#if DEV
+        private SettingsModule _settings;   // the trajectory key's row (DrawExperimental)
+#endif
 
 #if DEV
         private AreaKeeper _areas;   // the aerial capture's moves
@@ -177,12 +179,13 @@ namespace ForestOverlay.Modules
                 Ctx.Bridge.EndFall();
                 return moved;
             };
-            FrameTimer.Install(_host);
-            FrameTimer.Log = Ctx.Log;
             RenderProbe.Log = Ctx.Log;
             TerrainDump.Log = Ctx.Log;
             WorldDump.Log = Ctx.Log;
 #endif
+            // The Perf line's Frame lines (Core/PerfMonitor), in both builds.
+            FrameTimer.Install(_host);
+            FrameTimer.Log = Ctx.Log;
 
             _limitSizeCfg = Ctx.Config.Bind("DebugViews", "LimitVolumeSize", true,
                 "Hide collider/trigger volumes whose largest side exceeds MaxVolumeSize.");
@@ -269,7 +272,10 @@ namespace ForestOverlay.Modules
             // not rebound yet would get both.
             map.Add("tab.debugview", KeyCode.None, "Open Views tab", OpenMyTab);
             map.Add("debug.freecam", KeyCode.KeypadMultiply, "Toggle freecam", ToggleFreeCam);
+#if DEV
+            // The trajectory preview: Developer tab, Dev build only until rebuilt (author, 2026-12-04).
             map.Add("debug.trajectory", KeyCode.None, "Toggle trajectory preview", ToggleTrajectory);
+#endif
         }
 
         public override void Tick()
@@ -508,7 +514,11 @@ namespace ForestOverlay.Modules
         {
             if (_trajectory == null || _trajectory.Show) return null;
             if (label != "Flight" && label != "Boost") return null;
+#if DEV
             return _trajectoryLocked ? TrajectoryLockedHud : TrajectoryOffHud;
+#else
+            return null;   // no trajectory preview in a release build (author, 2026-12-04)
+#endif
         }
 
         public override void ContributeHud(HudBuilder hud)
@@ -672,7 +682,9 @@ namespace ForestOverlay.Modules
         }
 #endif
 
+#if DEV
         // Experimental: the trajectory preview - off by default, never needed for a run.
+        // In the Developer tab, Dev build only until rebuilt (author, 2026-12-04).
         public float DrawExperimental(float y, float w)
         {
             y += UiText.Draw(12, y, w - 24, TrajectoryHeading);
@@ -693,6 +705,7 @@ namespace ForestOverlay.Modules
             y += 10f;
             return y + 4f;
         }
+#endif
 
         private static readonly GUIContent PerformanceNote = new GUIContent(
             "Less work for the game each frame, and less garbage to collect (fewer hitches); " +
