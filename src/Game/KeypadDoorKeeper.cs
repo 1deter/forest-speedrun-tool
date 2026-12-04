@@ -62,7 +62,7 @@ namespace ForestOverlay.Game
             {
                 if (doorPos == null || !Bind()) return "";
                 Component c = FindBy(delegate(Component d) { return ReferenceEquals(_playerPos.GetValue(d), doorPos); });
-                return c != null ? ObjectProbe.PathOf(c.transform) : "";
+                return c != null ? TransformPath.Of(c.transform) : "";
             }
             catch (Exception ex) { _log.LogWarning("KeypadDoorKeeper: capture failed: " + ex.Message); return ""; }
         }
@@ -70,7 +70,7 @@ namespace ForestOverlay.Game
         public Component Find(string path)
         {
             if (string.IsNullOrEmpty(path) || !Bind()) return null;
-            return FindBy(delegate(Component d) { return ObjectProbe.PathOf(d.transform) == path; });
+            return FindBy(delegate(Component d) { return TransformPath.Of(d.transform) == path; });
         }
 
         /// Where the door's cutscene stands the player.
@@ -109,7 +109,7 @@ namespace ForestOverlay.Game
                     _environment.Invoke(door, null);
                 }
                 else return "no way to start it - not replayed";
-                return "door '" + ObjectProbe.PathOf(door.transform) + "' closed and opened again";
+                return "door '" + TransformPath.Of(door.transform) + "' closed and opened again";
             }
             catch (Exception ex) { return "replay failed (" + ex.Message + ")"; }
         }

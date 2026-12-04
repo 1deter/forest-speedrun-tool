@@ -407,8 +407,9 @@ namespace ForestOverlay.Modules
             DrawList(new Rect(0, y + 2f, w, _tabH - y - 6f));
         }
 
+#if DEV
         /// The Developer tab's Dumps fold (T-0226; was a button on this tab):
-        /// the button, then its result under it.
+        /// the button, then its result under it. Dev build only (T-0472).
         public float DrawDumps(float x, float y, float w)
         {
             if (WinPx.Button(new Rect(x, y, 200, 22), "Write item / nature dumps"))
@@ -451,6 +452,7 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogError("Item dump failed: " + ex);
             }
         }
+#endif
 
         private string _dumpStatus = "";
 

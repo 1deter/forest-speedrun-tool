@@ -31,13 +31,72 @@
   </ItemGroup>
 
   <!--
+    Dev tooling (T-0472; docs/decisions.md *Refactor and race build*):
+    the bridge, the probes, the dumpers and explorer, the profilers and
+    census, the QA module and the Developer tab are built only in the Dev
+    configuration (`dotnet build -c Dev`, which defines DEV), never in
+    Release - the file runners install. Shipped code never names a type
+    from these files outside `#if DEV` (docs/areas/plugin.md *Build*).
+  -->
+  <PropertyGroup>
+    <Configurations>Debug;Release;Dev</Configurations>
+    <DevSources>
+      src/GameDumper.cs;
+      src/TypeExplorer.cs;
+      src/Core/PerfMonitor.cs;
+      src/Core/StallWatch.cs;
+      src/Data/BridgeCommand.cs;
+      src/Data/DumpText.cs;
+      src/Data/FrameTimeline.cs;
+      src/Data/LiveGuard.cs;
+      src/Data/LiveLink.cs;
+      src/Data/LiveSteps.cs;
+      src/Data/ProfileTable.cs;
+      src/Data/QaList.cs;
+      src/Data/ZipWriter.cs;
+      src/Game/AerialCapture.cs;
+      src/Game/AllocationTracker.cs;
+      src/Game/AnimProbe.cs;
+      src/Game/FrameTimer.cs;
+      src/Game/FsmExport.cs;
+      src/Game/GameProfiler.cs;
+      src/Game/LoadTiming.cs;
+      src/Game/MemoryCensus.cs;
+      src/Game/ObjectProbe.cs;
+      src/Game/RenderProbe.cs;
+      src/Game/TerrainDump.cs;
+      src/Game/WorldDump.cs;
+      src/Modules/BridgeModule.cs;
+      src/Modules/DumpModule.cs;
+      src/Modules/ExplorerModule.cs;
+      src/Modules/LiveLinkModule.cs;
+      src/Modules/QaModule.cs
+    </DevSources>
+  </PropertyGroup>
+
+  <!-- Dev: optimised like Release, so it behaves as the shipped DLL does. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Dev'">
+    <DefineConstants>$(DefineConstants);DEV</DefineConstants>
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(Configuration)' != 'Dev'">
+    <Compile Remove="$(DevSources)" />
+  </ItemGroup>
+
+  <!--
     The update-installing preloader patcher is built first and embedded,
     then written to BepInEx/patchers by Core/UpdaterInstaller - the
     plugin DLL stays the whole install.
   -->
+  <!-- A Dev build embeds the same patcher as Release. -->
+  <PropertyGroup>
+    <PatcherConfiguration>$(Configuration)</PatcherConfiguration>
+    <PatcherConfiguration Condition="'$(Configuration)' == 'Dev'">Release</PatcherConfiguration>
+  </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="patcher/ForestOverlay.Updater.csproj" ReferenceOutputAssembly="false" Private="false" />
-    <EmbeddedResource Include="patcher/bin/$(Configuration)/net35/ForestOverlay.Updater.dll" LogicalName="patcher/ForestOverlay.Updater.dll" />
+    <ProjectReference Include="patcher/ForestOverlay.Updater.csproj" ReferenceOutputAssembly="false" Private="false" SetConfiguration="Configuration=$(PatcherConfiguration)" />
+    <EmbeddedResource Include="patcher/bin/$(PatcherConfiguration)/net35/ForestOverlay.Updater.dll" LogicalName="patcher/ForestOverlay.Updater.dll" />
   </ItemGroup>
 
   <!--
@@ -48,6 +107,10 @@
   <ItemGroup>
     <EmbeddedResource Include="collectibles\*.txt" LogicalName="shipped/collectibles/%(Filename)%(Extension)" />
     <EmbeddedResource Include="locations\*.txt" LogicalName="shipped/locations/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- The QA team's test lists: QaModule's, so Dev only (T-0472). -->
+  <ItemGroup Condition="'$(Configuration)' == 'Dev'">
     <EmbeddedResource Include="qa\*.txt" LogicalName="shipped/qa/%(Filename)%(Extension)" />
   </ItemGroup>
 

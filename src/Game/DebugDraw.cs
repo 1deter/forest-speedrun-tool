@@ -59,7 +59,9 @@ namespace ForestOverlay.Game
 
             if (target == null || current == target) return true;
 
+#if DEV
             PerfCounters.SkippedPasses++;
+#endif
             return false;
         }
 
@@ -78,12 +80,15 @@ namespace ForestOverlay.Game
         }
 
         /// Wraps a draw for the perf log: call with the Stopwatch
-        /// timestamp taken before drawing and the vertices emitted.
+        /// timestamp taken before drawing and the vertices emitted. The
+        /// perf log (Core/PerfMonitor) is in the Dev build only (T-0472).
         public static void Record(long startTicks, int vertices)
         {
+#if DEV
             PerfCounters.DrawPasses++;
             PerfCounters.Vertices += vertices;
             PerfCounters.RenderTicks += System.Diagnostics.Stopwatch.GetTimestamp() - startTicks;
+#endif
         }
     }
 

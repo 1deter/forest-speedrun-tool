@@ -67,9 +67,9 @@ namespace ForestOverlay.Data
             }
             else if (parts.Length != 3) return false;
             Vector3 p;
-            if (!BridgeCommand.TryParseVector3(parts[0], out p)) return false;
+            if (!VectorText.TryParseVector3(parts[0], out p)) return false;
             r.Position = p;
-            if (!BridgeCommand.TryParseFloat(parts[1], out r.Yaw)) return false;
+            if (!VectorText.TryParseFloat(parts[1], out r.Yaw)) return false;
             return int.TryParse(parts[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out r.Health);
         }
 
@@ -217,9 +217,9 @@ namespace ForestOverlay.Data
             FamilyRecord f = new FamilyRecord();
             if (!int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out f.Index)) return false;
             Vector3 p;
-            if (!BridgeCommand.TryParseVector3(parts[1], out p)) return false;
+            if (!VectorText.TryParseVector3(parts[1], out p)) return false;
             f.Position = p;
-            if (!BridgeCommand.TryParseFloat(parts[2], out f.Yaw)) return false;
+            if (!VectorText.TryParseFloat(parts[2], out f.Yaw)) return false;
             f.List = parts[3];
 
             string[] kv = parts[4].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);

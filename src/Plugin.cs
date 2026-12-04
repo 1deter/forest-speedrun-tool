@@ -164,7 +164,9 @@ namespace ForestOverlay
                 _host = new ModuleHost(ctx);
                 BuildModules(_host);
                 _host.InitialiseAll();
+#if DEV
                 StallWatch.Start(Logger, _logs != null ? _logs.Folder : null, _host.ModuleNames());
+#endif
 
                 // Registered through the same table as every module key so
                 // it is rebindable and shows up in the settings panel.
@@ -207,8 +209,11 @@ namespace ForestOverlay
             // kept so that work has somewhere to land.
             host.Register(ModuleKind.Core, () => new InventoryModule());    // info-only
             host.Register(ModuleKind.Core, () => new CollectiblesModule()); // info-only (100% tracking)
+#if DEV
+            // The dev tooling is in the Dev build only (T-0472; ForestOverlay.csproj DevSources).
             host.Register(ModuleKind.Dev, () => new DumpModule());         // info-only
             host.Register(ModuleKind.Dev, () => new ExplorerModule());     // info-only
+#endif
             host.Register(ModuleKind.Practice, () => new DebugViewModule());     // view-only, but holds the player
             host.Register(ModuleKind.Practice, () => new PracticeModule());     // PRACTICE ONLY
             host.Register(ModuleKind.Practice, () => new SavestateModule());    // PRACTICE ONLY, experimental (phase 0)
@@ -216,8 +221,10 @@ namespace ForestOverlay
             host.Register(ModuleKind.Core, () => new RunResultsModule());   // the results panel after a run (Core, T-0526; its Restart button is practice's)
             host.Register(ModuleKind.Practice, () => new PracticeRunModule());  // info-only (times what practice sets up)
             host.Register(ModuleKind.Practice, () => new DeathModule());        // quick-load (normal runs) / revive (practice)
+#if DEV
             host.Register(ModuleKind.Dev, () => new QaModule());           // info-only (QA team: test list, marks, report)
             host.Register(ModuleKind.Dev, () => new BridgeModule());       // dev tool, off by default (live test bridge)
+#endif
             host.Register(ModuleKind.Practice, () => new CommunityModule());    // community spots / segments (downloads, never the runner's own file)
             host.Register(ModuleKind.Core, () => new RunUploadModule());    // finished runs to forest.deter.cloud (drawn in the Runs tab)
             host.Register(ModuleKind.Core, () => new RunModeModule());      // run mode: a new game = a run, practice locked (drawn in the Runs tab)
@@ -228,7 +235,9 @@ namespace ForestOverlay
             host.Register(ModuleKind.Core, () => new InputOverlayModule());  // info-only: the keys and mouse buttons pressed, drawn in Edit HUD style (T-0302)
             host.Register(ModuleKind.Core, () => new GameControlsModule());  // extra game bindings in the game's Rewired maps, drawn in Settings (T-0343); allowed in runs
             host.Register(ModuleKind.Practice, () => new ZoneEditorModule());    // timed segments' zones drawn in the world, opened from the Practice tab (T-0492)
+#if DEV
             host.Register(ModuleKind.Dev, () => new LiveLinkModule());      // dev tool: the live connection - deter drives this game over the guarded bridge, via the site (T-0490); drawn in the Practice tab
+#endif
             host.Register(ModuleKind.Core, () => new GameFixesModule());     // always on: the load-leak fixes and performance patches, moved out of Savestate / Debug views (T-0458)
         }
 
@@ -237,8 +246,10 @@ namespace ForestOverlay
         {
             try
             {
+#if DEV
                 StallWatch.Beat(Time.frameCount);
                 StallWatch.At(StallWatch.Hook.Update, -1);
+#endif
                 UnityErrorLog.Flush();
                 if (_logs != null) _logs.Tick(Time.realtimeSinceStartup);
                 if (_modWatch != null) _modWatch.Tick(Time.realtimeSinceStartup);
@@ -270,7 +281,12 @@ namespace ForestOverlay
                                (_host.UiVisible && (_host.AnyPanelOpen() || _notice.Active));
             }
             catch (Exception ex) { Lifecycle.Fail("OverlayPlugin.Update", ex); }
-            finally { StallWatch.Leave(); }
+            finally
+            {
+#if DEV
+                StallWatch.Leave();
+#endif
+            }
         }
 
         private void ToggleAllUi()
@@ -288,7 +304,12 @@ namespace ForestOverlay
         // Unfocused with runInBackground off, Unity stops the frames: not a stall.
         private void OnApplicationFocus(bool focused)
         {
-            try { StallWatch.SetPaused(!focused && !Application.runInBackground); }
+            try
+            {
+#if DEV
+                StallWatch.SetPaused(!focused && !Application.runInBackground);
+#endif
+            }
             catch (Exception ex) { Lifecycle.Fail("OverlayPlugin.OnApplicationFocus", ex); }
         }
 
@@ -321,18 +342,24 @@ namespace ForestOverlay
                 // Inert: only a notice set before the modules (ModAPI).
                 if (_host == null) { EnsureStyles(); DrawNotice(); return; }
 
+#if DEV
                 StallWatch.At(StallWatch.Hook.OnGui, -1);
+#endif
                 // Run mode's code stays on screen with the overlay hidden:
                 // a recording needs it (docs/run-mode.md phase 2).
                 if (!_host.UiVisible) { _host.DrawScreensAlways(); return; }
 
+#if DEV
                 long allocStart = _host.Perf.BeginAlloc();
                 bool exact = AllocationTracker.Counting;
                 long bytes0 = exact ? AllocationTracker.MainBytes : 0;
+#endif
                 EnsureStyles();
                 if (_host.HudVisible)
                 {
+#if DEV
                     StallWatch.At(StallWatch.Hook.DrawHud, -1);
+#endif
                     DrawHud();
                 }
                 _host.DrawScreens();
@@ -340,11 +367,15 @@ namespace ForestOverlay
                 _host.DrawPanels();
                 if (_notice.Active)
                 {
+#if DEV
                     StallWatch.At(StallWatch.Hook.Notice, -1);
+#endif
                     DrawNotice();
                 }
+#if DEV
                 _host.Perf.EndAlloc(allocStart);
                 if (exact && AllocationTracker.Counting) _host.CountGuiAlloc(AllocationTracker.MainBytes - bytes0);
+#endif
             }
             catch (Exception ex)
             {
@@ -353,7 +384,12 @@ namespace ForestOverlay
                 if (_host != null) _host.HudVisible = false;
                 Logger.LogError("OnGUI() threw, HUD disabled: " + ex);
             }
-            finally { StallWatch.Leave(); }
+            finally
+            {
+#if DEV
+                StallWatch.Leave();
+#endif
+            }
         }
 
         private void EnsureStyles()
@@ -408,12 +444,16 @@ namespace ForestOverlay
 
         private void DrawNoticeWindow(int id)
         {
+#if DEV
             StallWatch.At(StallWatch.Hook.Notice, -1);
+#endif
             GUI.Box(new Rect(0f, 0f, _toastW, _toastH), GUIContent.none, UiKit.WidgetCard);
             GUI.Label(new Rect(14f, 8f, _toastW - 28f, _toastH - 18f), _notice.Content, _noticeStyle);
             float left = 1f - Mathf.Clamp01(_notice.Elapsed / Mathf.Max(0.01f, _notice.Duration));
             GUI.DrawTexture(new Rect(8f, _toastH - 6f, (_toastW - 16f) * left, 2f), UiKit.AccentTexture);
+#if DEV
             StallWatch.Leave();
+#endif
         }
 
         // Text size from Settings -> HUD; 0 = the skin's own (the old look).

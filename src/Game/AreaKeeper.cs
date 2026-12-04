@@ -99,7 +99,7 @@ namespace ForestOverlay.Game
                 _searchFound = UnityEngine.Object.FindObjectOfType(_type) != null;
                 if (!_searchFound) return "";
                 Component live = Live();
-                return live != null ? ObjectProbe.PathOf(live.transform) : None;
+                return live != null ? TransformPath.Of(live.transform) : None;
             }
             catch (Exception ex) { _log.LogWarning("AreaKeeper: capture failed: " + ex.Message); return ""; }
         }
@@ -155,7 +155,7 @@ namespace ForestOverlay.Game
                 string note = "";
                 if (live != null)
                 {
-                    note = "area: left '" + ObjectProbe.PathOf(live.transform) + "'";
+                    note = "area: left '" + TransformPath.Of(live.transform) + "'";
                     _onLeave.Invoke(live, new object[] { null });
                 }
                 if (overlook)
@@ -273,7 +273,7 @@ namespace ForestOverlay.Game
             {
                 if (!Bind()) return "";
                 Component live = Live();
-                string livePath = live != null ? ObjectProbe.PathOf(live.transform) : None;
+                string livePath = live != null ? TransformPath.Of(live.transform) : None;
                 if (livePath == value) return "";
 
                 if (value == None)
@@ -286,7 +286,7 @@ namespace ForestOverlay.Game
                 for (int i = 0; i < all.Length; i++)
                 {
                     Component c = all[i] as Component;
-                    if (c == null || ObjectProbe.PathOf(c.transform) != value) continue;
+                    if (c == null || TransformPath.Of(c.transform) != value) continue;
                     _onEnter.Invoke(c, new object[] { live });
                     return "area: entered '" + value + "' (was '" + livePath + "')";
                 }

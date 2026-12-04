@@ -59,7 +59,7 @@ namespace ForestOverlay.Game
         public static ArmsReplica Build(ManualLogSource log, out string why)
         {
             why = null;
-            Animator live = AnimProbe.PlayerAnimator();
+            Animator live = AnimReader.PlayerAnimator();
             if (live == null) { why = "no player animator"; return null; }
             float t0 = Time.realtimeSinceStartup;
 

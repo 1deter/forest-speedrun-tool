@@ -458,9 +458,10 @@ namespace ForestOverlay.Game
             return sb.ToString().Trim();
         }
 
+#if DEV
         // ------------------------------------------------------------------
         /// Everything the reader sees, for refining page names and checking
-        /// the grouping against the real book.
+        /// the grouping against the real book. Dev build only (T-0472).
         public string WriteDump()
         {
             string path = Path.Combine(GameDumper.DumpDirectory,
@@ -485,5 +486,6 @@ namespace ForestOverlay.Game
             _log.LogInfo("Nature guide -> " + path);
             return path;
         }
+#endif
     }
 }

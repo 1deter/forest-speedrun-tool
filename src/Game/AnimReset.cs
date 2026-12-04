@@ -87,7 +87,7 @@ namespace ForestOverlay.Game
         /// call on an animator.
         public static void Track()
         {
-            Animator an = AnimProbe.PlayerAnimator();
+            Animator an = AnimReader.PlayerAnimator();
             if (an == null) return;
             if (!ReferenceEquals(an, _animator))
             {
@@ -154,7 +154,7 @@ namespace ForestOverlay.Game
         {
             try
             {
-                Animator an = AnimProbe.PlayerAnimator();
+                Animator an = AnimReader.PlayerAnimator();
                 if (an == null) return "animation reset: no player animator";
                 if (!ReferenceEquals(an, _animator) || !_known) return GameReset(an);
 

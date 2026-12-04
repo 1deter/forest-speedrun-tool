@@ -34,7 +34,8 @@ namespace ForestOverlay.Modules
     // So does the allocation tracker (Game/AllocationTracker): exact
     // allocation by type, and by method while the profiler runs;
     // `Diagnostics.AllocationTrackerAtStartup` installs it at launch so
-    // plain objects are seen too.
+    // plain objects are seen too. Those, the frame test, the load timing
+    // and the aerial capture are dev tooling: Dev build only (T-0472).
     // ------------------------------------------------------------------
     public sealed class DebugViewModule : OverlayModule
     {
@@ -57,7 +58,9 @@ namespace ForestOverlay.Modules
         private DebugDrawBehaviour _draw;
         private WireframeBehaviour _wireframe;
         private FreeCamBehaviour _freeCam;
+#if DEV
         private AerialCapture _aerial;
+#endif
         private TrajectoryView _trajectory;
         private bool _trajectoryOn;          // the switch; never kept between launches
         private bool _trajectoryLocked;      // run mode locks it
@@ -95,9 +98,11 @@ namespace ForestOverlay.Modules
         private int _builtRadius = -1;
         private int _builtSize = -1;
 
+#if DEV
         private GameProfiler _profiler;
         private ConfigEntry<string> _profilerExtraCfg;
         private ConfigEntry<bool> _allocAtStartupCfg;
+#endif
         private GameFixesModule _fixes;
         // The performance switches live in GameFixesModule (T-0458).
         private PerfPatches _perf
@@ -108,10 +113,12 @@ namespace ForestOverlay.Modules
                 return _fixes != null ? _fixes.Perf : null;
             }
         }
+#if DEV
         private LoadTiming _loadTiming;
         private const float AllocInterval = 30f;
         private float _allocWindowStart;
         private string _allocReport = "";
+#endif
 
         private static readonly GUIContent TrajectoryHeading = new GUIContent(
             "Experimental - off by default, a practice view (it only reads the game):");
@@ -130,7 +137,9 @@ namespace ForestOverlay.Modules
             "Blank during a run: run mode locks the trajectory preview.");
         private SettingsModule _settings;
 
-        private AreaKeeper _areas;
+#if DEV
+        private AreaKeeper _areas;   // the aerial capture's moves
+#endif
         private Vector2 _scroll;
         private float _contentHeight = 600f;
 
@@ -147,9 +156,12 @@ namespace ForestOverlay.Modules
 
             _draw = _host.AddComponent<DebugDrawBehaviour>();
             _freeCam = _host.AddComponent<FreeCamBehaviour>();
+#if DEV
             _aerial = _host.AddComponent<AerialCapture>();
+#endif
             _trajectory = _host.AddComponent<TrajectoryView>();
             TrajectoryView.Log = Ctx.Log;
+#if DEV
             AerialCapture.Log = Ctx.Log;
             _aerial.SetOverlayUi = on => { if (Host != null) Host.UiVisible = on; };
             _aerial.PlayerPosition = () => Ctx.Player.Found ? Ctx.Player.Transform.position : Vector3.zero;
@@ -170,6 +182,7 @@ namespace ForestOverlay.Modules
             RenderProbe.Log = Ctx.Log;
             TerrainDump.Log = Ctx.Log;
             WorldDump.Log = Ctx.Log;
+#endif
 
             _limitSizeCfg = Ctx.Config.Bind("DebugViews", "LimitVolumeSize", true,
                 "Hide collider/trigger volumes whose largest side exceeds MaxVolumeSize.");
@@ -187,6 +200,7 @@ namespace ForestOverlay.Modules
             _excludeText = _excludeCfg.Value ?? "";
             ApplyFilters();
 
+#if DEV
             _profilerExtraCfg = Ctx.Config.Bind("Diagnostics", "GameProfilerExtra", "",
                 "Extra game methods the game profiler (Developer tab) times: \"Type::Method\" or \"Type::*\", comma-separated. " +
                 "Read when the profiler is switched on.");
@@ -200,6 +214,7 @@ namespace ForestOverlay.Modules
 
             _loadTiming = new LoadTiming(Ctx.Log, OverlayPlugin.PluginGuid);
             _loadTiming.Install();
+#endif
         }
 
         /// A performance patch on / off (Debug views; the bridge calls this).
@@ -208,6 +223,7 @@ namespace ForestOverlay.Modules
             if (_perf != null && i >= 0 && i < _perf.Count) _perf.Toggle(i);
         }
 
+#if DEV
         /// The frame test on / off (Debug views; the bridge calls this).
         public void ToggleFrameTest()
         {
@@ -244,6 +260,7 @@ namespace ForestOverlay.Modules
             if (_profiler.Active) _profiler.Stop();
             else _profiler.Start(_profilerExtraCfg.Value);
         }
+#endif
 
         public override void RegisterHotkeys(HotkeyMap map)
         {
@@ -270,7 +287,11 @@ namespace ForestOverlay.Modules
             // typing into fields; the view should not fly around meanwhile.
             // The aerial capture flies it alone: the game reads the mouse even
             // unfocused, and a turned camera ruins a tile (author, 2026-09-27).
-            _freeCam.InputEnabled = (Host == null || !Host.AnyPanelOpen()) && !_aerial.Running;
+            bool aerial = false;
+#if DEV
+            aerial = _aerial.Running;
+#endif
+            _freeCam.InputEnabled = (Host == null || !Host.AnyPanelOpen()) && !aerial;
 
             if (_draw != null)
             {
@@ -297,6 +318,7 @@ namespace ForestOverlay.Modules
             if (show && Ctx.Run.Active) Ctx.Run.Use("trajectory");   // a category that allows it: recorded, not a flag
             if (show) _trajectory.Tick(Ctx.Player.Transform, Ctx.Player.Rigidbody);
 
+#if DEV
             _profiler.Tick();
             _loadTiming.Tick();
             if (AllocationTracker.Counting && Time.unscaledTime - _allocWindowStart >= AllocInterval)
@@ -305,6 +327,7 @@ namespace ForestOverlay.Modules
                 AllocationTracker.Start(Ctx.Log);
                 _allocWindowStart = Time.unscaledTime;
             }
+#endif
 
             BuildLabels();
         }
@@ -355,6 +378,7 @@ namespace ForestOverlay.Modules
             }
         }
 
+#if DEV
         /// Bridge: top-down photographs of an area for the website's map
         /// (Game/AerialCapture): tiles of `tile` m from (x0, z0) to (x1, z1),
         /// `settle` s per tile, LOD ranges x `rangeScale`, the sun held at
@@ -370,6 +394,7 @@ namespace ForestOverlay.Modules
         }
 
         public string AerialStop() { return _aerial.Stop(); }
+#endif
 
         private Camera RenderingCamera()
         {
@@ -614,6 +639,7 @@ namespace ForestOverlay.Modules
             return DrawPerf(y, w);
         }
 
+#if DEV
         // --- drawn by the Developer tab ------------------------------------------
         // Benchmarks: the game profiler, the frame test, the allocation tracker.
         public float DrawBenchmarks(float y, float w)
@@ -644,6 +670,7 @@ namespace ForestOverlay.Modules
             y += Row;
             return y;
         }
+#endif
 
         // Experimental: the trajectory preview - off by default, never needed for a run.
         public float DrawExperimental(float y, float w)
@@ -670,9 +697,11 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent PerformanceNote = new GUIContent(
             "Less work for the game each frame, and less garbage to collect (fewer hitches); " +
             "each one keeps what the game does. Untick one to get the game's own code back.");
+#if DEV
         private static readonly GUIContent FrameTestNote = new GUIContent(
             "Tells whether your processor's main game thread or its drawing thread limits your frame " +
             "rate: the log's Frame lines with and without it. Never kept on between launches.");
+#endif
 
         public override void Shutdown()
         {
@@ -681,8 +710,10 @@ namespace ForestOverlay.Modules
             _freeCamOn = false;
             if (_wireframe != null) _wireframe.Enabled = false;
             if (_host != null) Object.Destroy(_host);
+#if DEV
             if (_profiler != null) _profiler.Uninstall();
             if (_loadTiming != null) _loadTiming.Uninstall();
+#endif
         }
     }
 }
