@@ -135,6 +135,11 @@ concept before changing its feature. Where the code lives:
   spot says); *Revive at the current spot* (teleport only). A choice that
   cannot apply (no current spot, locked by run mode) falls back to a
   reload, then the game's death. Never permadeath or multiplayer.
+  The **Race profile** (T-0554, author 2026-12-04) shows only *Reset run
+  on death* (a reload; the boss fight always reloads; in run mode the
+  death ends the attempt and the load starts the next) and *Reset on the
+  second death instead of the first* (`QuickLoadOnCapture` off); a stored
+  spot choice reads as a reload there (`DeathPlan.InEffect`).
   The reload **skips the title screen** by default (`QuickLoadSkipMenu`,
   author: "faster load with no compromise") via `LevelSerializer.Resume()`,
   falling back to the menu path. Run mode follows the setting too
