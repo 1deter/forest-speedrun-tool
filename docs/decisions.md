@@ -992,7 +992,11 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   second, separate question asked beside the send-runs one, off until
   answered. The same problem uploads at most 3 times per install; repeats
   after that are counted, not uploaded. Each report carries enough to
-  diagnose it. T-0493 closed until it recurs.
+  diagnose it. T-0493 closed until it recurs. **Earlier problems**
+  (author, 2026-12-04): a runner who turns reports on after a problem
+  (they were off when it happened) is offered once to upload the
+  problems they had before; a report that already uploaded is never
+  offered again.
 - **A death reload in a run ends the attempt** (author, T-0552): in a
   run started from a run spot, Reload save on death ends the attempt -
   reloading the save is starting the run from scratch, a new attempt.
