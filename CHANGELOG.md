@@ -5,6 +5,11 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.439 - 2026-12-04
+
+- Race build: the Deaths tab has Reset run on death - a death ends the attempt and loads your save at once, the boss fight included - and Reset on the second death instead of the first.
+- Race build: during a run whose category decides it, Reset run on death is greyed out with the reason.
+
 ## v0.24.438 - 2026-12-04
 
 - Settings > HUD and Edit HUD no longer list the trajectory, bomb boost and dump values, which never show in this build.
