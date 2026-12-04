@@ -19,8 +19,9 @@ them after.
 ## The live test bridge (v0.24.13)
 
 **In the Dev build only** (T-0472): the bridge, the probes, the dumpers,
-the profilers, the QA module and the live session are compiled into the
-plugin's `Dev` configuration (`dotnet build -c Dev`), never into Release,
+the dev profilers, the QA module, the live session and the Developer tab
+(with TAS and the trajectory preview) are compiled into the plugin's `Dev`
+configuration (`dotnet build -c Dev`), never into Release,
 the file runners install and the release publishes. `scripts/deploy.ps1`
 deploys the Dev build (`-Release` deploys the runners' one; close the game
 first). A release installed by `update_game` or the Updates tab has no

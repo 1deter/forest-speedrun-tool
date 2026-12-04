@@ -41,24 +41,28 @@ no longer exists): the bridge (`BridgeModule`, `ObjectProbe`, `AnimProbe`,
 `RenderProbe`, `BridgeCommand`), the live session (`LiveLinkModule`,
 `LiveLink`, `LiveSteps`, `LiveGuard`), the dumpers and explorer
 (`GameDumper`, `TypeExplorer`, `DumpModule`, `ExplorerModule`, `WorldDump`,
-`TerrainDump`, `AerialCapture`, `FsmExport`, `DumpText`), the profilers and
-census (`PerfMonitor`, `StallWatch`, `AllocationTracker`, `GameProfiler`,
-`ProfileTable`, `LoadTiming`, `FrameTimer`, `FrameTimeline`,
-`MemoryCensus`) and QA (`QaModule`, `QaList`, `ZipWriter`, the embedded
-`qa/` lists). **Shipped code never names a dev type outside `#if DEV`**
-(the Release build fails if it does; CI builds both): their hooks in
-`Plugin`, `ModuleHost`, `MainWindowModule`, `DebugViewModule`,
-`SavestateModule`, `CollectiblesModule`, `PracticeModule`,
-`NatureGuideReader`, `DebugDraw` and `DeveloperModule` sit in `#if DEV`
-blocks, and `RestoreGarbage` reads a tracker that never counts in Release.
-What shipped code needed from a dev file moved out: `Game/TransformPath`
-(the keepers' scene paths, ObjectProbe.PathOf's text), `AnimReader.
-PlayerAnimator`, `Data/VectorText` (EnemyRecord's numbers). `PrefabList`
-(restores, run starts) and `SurfaceProbe` (Paint) are not dev tooling and
-ship. The Developer tab ships with only the trajectory preview, TAS and
-their keys until those have another home; in Release it has no bridge,
-benchmarks, census or dumps. `scripts/deploy.ps1` deploys Dev (`-Release`
-the runners' build); the bridge, e2e and the agents need Dev
+`TerrainDump`, `AerialCapture`, `FsmExport`, `DumpText`), the dev profilers
+and census (`AllocationTracker`, `GameProfiler`, `ProfileTable`,
+`LoadTiming`, `MemoryCensus`), QA (`QaModule`, `QaList`, `ZipWriter`, the
+embedded `qa/` lists) and the Developer tab (`DeveloperModule`) with TAS
+(`TasModule`) - the trajectory preview and TAS live there, Dev build only,
+until rebuilt (author, 2026-12-04). **Shipped code never names a dev type
+outside `#if DEV`** (the Release build fails if it does; CI builds both):
+their hooks in `Plugin`, `ModuleHost`, `DebugViewModule` (the trajectory
+switch and key), `SettingsModule` (the Developer keys), `PracticeRunModule`
+(a TAS replay), `SavestateModule`, `CollectiblesModule`, `PracticeModule`
+and `NatureGuideReader` sit in `#if DEV` blocks, and the allocation
+tracker's exact counts are read through `Game/AllocSeam` (never counting in
+Release). What shipped code needed from a dev file moved out:
+`Game/TransformPath` (the keepers' scene paths, ObjectProbe.PathOf's text),
+`AnimReader.PlayerAnimator`, `Data/VectorText` (EnemyRecord's numbers).
+Shipped on purpose (author, 2026-12-04): `PrefabList` (restores, run
+starts), `SurfaceProbe` (Paint), and the runner's log - `PerfMonitor`
+(`System:`, `Perf (30 s)`, Frame lines), `FrameTimer` + `FrameTimeline` and
+`StallWatch` (`Stall:`), their cost unchanged. A release has no Developer
+tab: `[Diagnostics] MeasureModules` (the Perf line's `most:`, `Slow tick:`)
+is set in the config file there. `scripts/deploy.ps1` deploys Dev
+(`-Release` the runners' build); the bridge, e2e and the agents need Dev
 (docs/bridge.md). The Data project and the tests compile every `src/Data`
 file, dev ones included.
 
@@ -100,13 +104,13 @@ and answers its default, the clock goes on). The state machine is `Data/RunTimer
 | The autosplitter's other splits (caves, clothing, passengers, starts) | `Game/WorldEvents` (polls the ASL's fields; events via `GameEvents.RecordWorld`), editor picker groups in `Modules/PracticeModule` |
 | Reload on death / practice revive | `Modules/DeathModule` (Deaths tab; one choice, the fallback is always a reload - T-0226), `Game/DeathHooks` (Harmony prefixes; `HandleLanded` prefix/postfix for the fall revive) |
 | Views (was Debug views), freecam, volume filters | `Modules/DebugViewModule` (also draws Settings > Performance and Developer's Benchmarks / Experimental folds), `Game/DebugDraw` (colliders as GL lines; mesh colliders as GPU wireframes, `GL.wireframe` + `DrawMeshNow`, 600k-vertex frame budget, T-0367; gathered around the view - `DrawTarget.FreeCam` when the freecam or the replay camera flies it, else the player, T-0389), `Data/VolumeFilter` |
-| TAS input record / replay (experimental, practice only) | `Modules/TasModule` (no tab: the Runs tab draws its section; `[TAS]` config; hotkeys `tas.stop` = `]`, `tas.record`, `tas.replayLatest`), `Game/TasInput` (Harmony postfixes on `TheForest.Utils.Input` via `Game/InputInject`: records what the game read each frame, replays by replacing the results; frame-rate lock with `Time.captureFramerate`), `Data/TasRecording` (`.tas` text in `runs/<id>/inputs/`, changes only; tested) |
+| TAS input record / replay (experimental, practice only; Dev build only, author 2026-12-04) | `Modules/TasModule` (no tab: the Developer tab draws its section; `[TAS]` config; hotkeys `tas.stop` = `]`, `tas.record`, `tas.replayLatest`), `Game/TasInput` (Harmony postfixes on `TheForest.Utils.Input` via `Game/InputInject`: records what the game read each frame, replays by replacing the results; frame-rate lock with `Time.captureFramerate`), `Data/TasRecording` (`.tas` text in `runs/<id>/inputs/`, changes only; tested) |
 | Extra game bindings (any game action on an extra key / mouse button / wheel; allowed in runs, T-0343) | `Modules/GameControlsModule` (Settings > Game controls fold, after Keys), `Game/ExtraBindingMaps` (added to the player's live Rewired maps, taken out around the game's hint / reload / save calls, re-applied when the maps change; game-notes *Adding a binding at runtime*), `Data/ExtraBindings` (the saved list, tested) |
 | Paint (practice mode only, T-0219) | `Modules/PaintModule` (hold keys `paint.paint` Mouse 4 / `paint.erase` Mouse 5, `paint.undo` X; the aiming cross; per-spot files `config/ForestOverlay/paint/<spot id>.txt`; Settings > Paint fold: swatches, size, Undo, Clear all), `Game/PaintDraw` (aims at the drawn surface: `Game/SurfaceProbe` reads the depth texture under the crosshair, snapped to a terrain collider that agrees, or a mesh collider from 10 m; discs + ribbons as chunked meshes drawn then clipped in a depth band in the late pass (hidden 2 % behind the scene, cut 8 % in front), palette made linear), `Game/SurfaceProbe` (7x7 depth patch through a GL quad, no allocation), `Data/DepthMath` (depth value -> distance, normal; tested), `Data/PaintSet` (dots, strokes, erase, undo, file; tested) |
-| Trajectory preview (experimental, practice only) | `Modules/DebugViewModule` (switch in Developer > Experimental, hotkey `debug.trajectory`, HUD `Flight` / `Boost` lines), `Game/TrajectoryView` (10 Hz, reads the player's flight numbers, capsule sweeps, GL lines), `Data/Trajectory` (the physics step and knockback maths; tested) |
+| Trajectory preview (experimental, practice only; Dev build only, author 2026-12-04: switch and key compiled out of Release, the view itself stays compiled in, idle) | `Modules/DebugViewModule` (switch in Developer > Experimental, hotkey `debug.trajectory`, HUD `Flight` / `Boost` lines), `Game/TrajectoryView` (10 Hz, reads the player's flight numbers, capsule sweeps, GL lines), `Data/Trajectory` (the physics step and knockback maths; tested) |
 | Input overlay (T-0302; keys, M1 / M2, wheel and a mouse-movement box as tiles, each placed / sized / shown on its own; set up in Edit HUD > Panels, saved in the HUD profile as `@Inputs.On` / `@Inputs.Layout` / `@Inputs.OnlyPressed` / `@Inputs.Source`; 'Only while pressed' T-0358: key / button tiles drawn only on frames held, frame-true; T-0361 source: game input (default) labels each tile with the function the game performed - which script read the action, the player control FSM for M1 / M2 - or raw input = the key; T-0409: in game input a key with several actions gets one tile per action (layout entry `key,x,y,size,shown,action`, placed beside the key, moved / sized / hidden on its own), raw input draws one tile per key; an old layout gets the split tiles once, then `!split` marks it done) | `Modules/InputOverlayModule` (raw: Tick samples `Input.GetKey` per tile + `Mouse X/Y`; draws in `DrawScreen`; hidden while a cursor shows, shown in Edit HUD), `Game/GameActions` (Rewired reads, shipped default bindings), `Game/ActionReaders` (stack-walk readers on press frames, control FSM), `Data/ActionFunctions` + `Data/InputActions` (reader / state -> label, pick rules; tested), `Data/InputLayout` (tile list, parse / format, label widths, position conversion; tested); game-notes *Mouse and keys as Unity sees them* |
 | Always-on lines: ON NOW flags, the practice marker, run mode's line (T-0325; the game's own bottom-left messages - our own copies of `HudGui._todoListMessageView` kept first (at the top, above the game's own messages; T-0438) in `HudGui.Grid`, icons cog / Rewind; overlay text in the same spot where the grid is hidden or missing) | `Game/GameMessageLines` (reflection, copies, rebind on failure), `Data/GameLinesState` (lines, who draws them, missing members, failure count; tested), `Plugin.DrawAlwaysLines` (the fallback); game-notes *The bottom-left HUD messages*; decisions.md *Plugin* 'Always-on HUD lines' |
-| Perf log line, game profiler (Dev build only, T-0472, except `PerfPatches`, `CameraTrim` and `RestoreGarbage`'s seam) | `Core/PerfMonitor` (fed by `ModuleHost`, `Plugin.OnGUI`, `DrawTarget`; GC frame lengths), `Game/GameProfiler` + `Data/ProfileTable` (tested; Developer > Benchmarks), `Game/AllocationTracker` (Mono allocation profiler: exact bytes by type, by method with the profiler; Developer > Benchmarks), `Game/RestoreGarbage` + `Data/StepBytes` (a Quick load's garbage per step in its log line while the tracker counts, T-0202), `Game/PerfPatches` (behaviour-preserving allocation patches, created by the always-on `Modules/GameFixesModule` (T-0458); `[Performance]` switches drawn by `Modules/DebugViewModule`, Settings > Performance), `Game/LoadTiming` (`Load timing:` lines: asset unloads, forced GCs, the game's own load timers, scenes, hitches), `Game/MemoryCensus.RunScene` (scene census, bridge only), `Game/FrameTimer` + `Data/FrameTimeline` (`Frame (30 s):` line: waiting vs scripts vs each camera; tested), `Game/RenderProbe` (bridge: what a camera draws, who reads a texture), `Game/CameraTrim` (cameras that drew for nothing), `Core/StallWatch` (`Stall:` lines: a background thread names the hook / module / tab the main thread was in when it stopped for 10 s, also into `logs/stall.log` during the hang; T-0284) |
+| Perf log line, game profiler (the profilers, census and probes Dev build only, T-0472; `PerfMonitor`, `FrameTimer`, `StallWatch`, `PerfPatches`, `CameraTrim`, `RestoreGarbage` ship) | `Core/PerfMonitor` (fed by `ModuleHost`, `Plugin.OnGUI`, `DrawTarget`; GC frame lengths), `Game/GameProfiler` + `Data/ProfileTable` (tested; Developer > Benchmarks), `Game/AllocationTracker` (Mono allocation profiler: exact bytes by type, by method with the profiler; Developer > Benchmarks), `Game/RestoreGarbage` + `Data/StepBytes` (a Quick load's garbage per step in its log line while the tracker counts, T-0202), `Game/PerfPatches` (behaviour-preserving allocation patches, created by the always-on `Modules/GameFixesModule` (T-0458); `[Performance]` switches drawn by `Modules/DebugViewModule`, Settings > Performance), `Game/LoadTiming` (`Load timing:` lines: asset unloads, forced GCs, the game's own load timers, scenes, hitches), `Game/MemoryCensus.RunScene` (scene census, bridge only), `Game/FrameTimer` + `Data/FrameTimeline` (`Frame (30 s):` line: waiting vs scripts vs each camera; tested), `Game/RenderProbe` (bridge: what a camera draws, who reads a texture), `Game/CameraTrim` (cameras that drew for nothing), `Core/StallWatch` (`Stall:` lines: a background thread names the hook / module / tab the main thread was in when it stopped for 10 s, also into `logs/stall.log` during the hang; T-0284) |
 | Updates, changelog | `Core/UpdateChecker` (incl. `TidyPluginFolder`), `Modules/UpdateModule`, `Data/ReleaseJson` (`ExtractNotes`), `Data/UpdateStaging` (staging under any file name), `Core/UpdaterInstaller`, `patcher/`, `CHANGELOG.md` |
 | Network switches (what is asked online by itself) | `Core/NetworkSwitches` (`Network.CheckAtStartup`, `Network.RefreshAutomatically`; T-0326), Settings > Network; every automatic request checks one, each list has a Check now when refresh is off |
 | Load leak diagnostics and fix | `Game/LoadWatcher` (every load), `Game/MemoryCensus` (static + DontDestroyOnLoad roots, sizes, threads, Unity objects by type), `Game/LeakedThreads` (stops the two threads a load leaves), `Game/StaleSubscribers` (drops dead event subscribers), `Game/PathPoolCleanup`; owned by the always-on `Modules/GameFixesModule` (T-0458; `[Fixes]` keys, toggles in Settings > Loads), the prune run once per load (`Data/OncePerLoad`, tested: re-armed when a load starts) by its own `LoadWatcher` (so it runs in the Race profile too, T-0471), or earlier by `Modules/SavestateModule`'s load handler before its census |
@@ -135,7 +139,7 @@ scale. Per-feature keys still exist and are rebindable, but they open the
 window on that tab and are **unbound by default**.
 
 Tabs: Practice, Map, Runs, Inventory, 100%, Deaths, Views, Settings,
-QA, Updates, Developer. **Developer** (`Modules/DeveloperModule`, last) holds
+QA, Updates, Developer (QA and Developer: Dev build only, T-0472). **Developer** (`Modules/DeveloperModule`, last) holds
 what a run never needs - test bridge, benchmarks, experimental features,
 TAS, memory census, dumps, and the developer-only keys (dumps, type
 explorer, TAS, QA; drawn by Settings, T-0263) - each fold drawn by the
@@ -178,7 +182,7 @@ Settings shows *Game input: blocked* when that is working.
 
 `F1` is deliberately free — the game's own dev console uses it.
 All keys are rebindable in **Settings** (the developer keys in
-**Developer > Keys**), or in
+**Developer > Keys**, Dev build), or in
 `BepInEx/config/com.deter.forestoverlay.cfg`.
 
 ## What works
@@ -214,7 +218,7 @@ line among the game's own bottom-left messages.
   recording (not reproducible here, 4080 Super / 7800X3D), maks's
   background performance - read their `Perf (30 s):` / `Slow tick:` lines
   before changing anything (`Slow tick:` and the Perf line's `most:` need
-  Diagnostics.MeasureModules on since v0.24.411, T-0460 - ask them to tick it in Developer > Benchmarks). Author's own: overlay tick <= 0.02 ms, GC 0-1
+  Diagnostics.MeasureModules on since v0.24.411, T-0460 - a release has no Developer tab: ask them to set `MeasureModules = true` under `[Diagnostics]` in the config file). Author's own: overlay tick <= 0.02 ms, GC 0-1
   per 30 s; one-off `Slow tick:` lines for `collectibles` / `inventory`
   (15-100 ms) while the player binds during a load, and `deaths` /
   `savestates` (~100-490 ms) while a load starts, are the load itself -

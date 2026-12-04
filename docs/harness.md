@@ -472,7 +472,14 @@ see.)
   then run 8a's first two scripts. The result goes to the release's
   tasks. *Check:* runs from the release step without being asked.
   **Built** (T-0010): `e2e.py --smoke --update --release vX`, step 5 of
-  the release skill; a note on each released task.
+  the release skill; a note on each released task. **Since T-0472** a
+  release is a Release build with no test bridge, so `update_game` (and
+  `--update`, now refused) installs a DLL the smoke cannot drive: the
+  smoke runs on the Dev build of the released commit instead - the tag
+  checked out, the game closed, `scripts/deploy.ps1` (Dev by default),
+  then `e2e.py --smoke --release vX`. The Release DLL itself is checked
+  by hand or `scripts/sendinput.py` (it loads, its log has the
+  `Modules:` and `Profile:` lines and no errors).
 - 8c. The site: a Playwright-style smoke over the local site via the
   `forest-site` preview (pages load, an attempt page renders, the API
   answers). The bot: an eval subset in CI on a cheap model, if the quota

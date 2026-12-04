@@ -25,7 +25,8 @@ dotnet test tests/ForestOverlay.Tests/ForestOverlay.Tests.csproj
 ```
 
 Or `./scripts/deploy.ps1` to build and install in one step (the Dev build:
-Release plus the test bridge, probes, dumpers and profilers, `dotnet build
+Release plus the test bridge, probes, dumpers, dev profilers and the
+Developer tab, `dotnet build
 -c Dev`; `-Release` installs the runners' build - docs/areas/plugin.md
 *Build*).
 
