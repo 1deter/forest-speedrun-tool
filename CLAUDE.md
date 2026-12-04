@@ -161,20 +161,6 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-04 (v0.24.437, main):** T-0472 released (checker accept
-  after two revises): the dev tooling builds only in `-c Dev`; Release has
-  no bridge, Developer tab, TAS or trajectory preview (author: until
-  rebuilt), keeps System / Perf / Stall log lines. `deploy.ps1` deploys
-  Dev by default (`-Release` the runners' build); the release skill now
-  has two in-game checks (5a the shipped asset by its log, 5b the Dev
-  smoke). Owed: both post-release checks for v0.24.437 (forest MCP failed
-  to connect; asset watch was running at handoff); Race run by a person;
-  T-0552's death check. Filed T-0557 (hide the blank Flight / Boost HUD
-  lines in Release, author yes). Decided: problem reports offer earlier
-  problems once (T-0549 notes); the author was asked whether run-file
-  performance patches that shorten real time stay on (unfair vs vanilla
-  RTA) - no answer yet. Next: T-0557, then `tasks.py next`.
-
 - **2026-12-04 (v0.24.438, main):** T-0557 released (checker accept,
   first review): Release's Settings > HUD and Edit HUD no longer list the
   Flight, Boost and Dump lines (`HudLines.Offered`; Dev lists all). Both
@@ -186,6 +172,19 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   person, T-0552's death check. QA Discord not read (no forest MCP).
   The smoke leaves the game open: close it before `deploy.ps1`. Next: `tasks.py next` (T-0474, the
   practice tools as a second file - hard, high effort) or T-0554.
+
+- **2026-12-04 (v0.24.439, main):** T-0554 released (checker accept
+  after a block on wording): `DeathReloadModule` (Core) owns the Deaths
+  tab, hooks and reload; `DeathModule` (Practice, Id `deathtools`) adds
+  revive / in place / toggles via `Core/IDeathTools`. Race (author): only
+  *Reset run on death* (ends the attempt, reloads, boss fight included)
+  and *Reset on the second death instead of the first*; a category lock
+  greys it out with the reason (decisions.md). Smoke 2/2; asset attached;
+  install has the Release build. Owed: a real death with Reload the save
+  (a scripted CheckDeath over the bridge did not fire), the Race tab and
+  a by-hand run's reset by a person, 5a's log check. Filed T-0558
+  (author-decision: Practice's "Reload spot on death", when a locked
+  setting hides). Next: T-0558's questions, then T-0474.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

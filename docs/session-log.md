@@ -2,6 +2,19 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-04 (v0.24.439 handoff, T-0554)
+
+- **2026-12-04 (v0.24.437, main):** T-0472 released (checker accept
+  after two revises): the dev tooling builds only in `-c Dev`; Release has
+  no bridge, Developer tab, TAS or trajectory preview (author: until
+  rebuilt), keeps System / Perf / Stall log lines. `deploy.ps1` deploys
+  Dev by default (`-Release` the runners' build); the release skill now
+  has two in-game checks (5a the shipped asset by its log, 5b the Dev
+  smoke). Filed T-0557. Decided: problem reports offer earlier problems
+  once (T-0549 notes); the author was asked whether run-file performance
+  patches that shorten real time stay on (unfair vs vanilla RTA) - no
+  answer yet.
+
 ## Moved out 2026-12-04 (v0.24.438 handoff, T-0557)
 
 - **2026-12-03 (v0.24.436, main):** T-0470 + T-0471 released (smoke
