@@ -30,7 +30,7 @@ namespace ForestOverlay.Game
     // pointing SaveGameManager.instance at the asset for one InitPrefabList
     // call: 352 prefabs, and the Full load that hung came up in 11 s.
     // ------------------------------------------------------------------
-    internal static class PrefabList
+    public static class PrefabList
     {
         private const BindingFlags Stat = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;

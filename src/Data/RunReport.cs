@@ -94,6 +94,14 @@ namespace ForestOverlay.Data
         public readonly List<string> TypeHashes = new List<string>();
         public string PracticeBefore = "";                                // a practice action earlier this session
 
+        /// The practice file (T-0474): PackLoaded, PackNotInstalled or
+        /// PackNotLoaded (there, but the Race profile, another version or
+        /// build, or it failed); "" in a report from before the split.
+        public string PracticePack = "";
+        public const string PackLoaded = "loaded, locked";
+        public const string PackNotInstalled = "not installed";
+        public const string PackNotLoaded = "installed, not loaded";
+
         /// True when a loaded image's header looks like a PE file: "MZ" first,
         /// "PE\0\0" at e_lfanew (PeOffset of head), 1 MB to 256 MB long
         /// (T-0111). head is the first 64+ bytes, peSig the 4 bytes at e_lfanew.
@@ -184,6 +192,10 @@ namespace ForestOverlay.Data
 
             if (PracticeBefore.Length > 0)
                 lines.Add("Note  Practice was used before this attempt (" + PracticeBefore + "); the attempt started clean.");
+
+            // The practice file is a statement by the client, not a check (REVIEW.md).
+            if (PracticePack == PackLoaded) lines.Add("Note  Practice pack: " + PackLoaded + ".");
+            else if (PracticePack.Length > 0) lines.Add("OK  Practice pack: " + PracticePack + ".");
             return lines;
         }
 
@@ -209,6 +221,7 @@ namespace ForestOverlay.Data
             if (GameFrom.Length > 0) sb.Append("gamefrom = ").Append(GameFrom).Append('\n');
             sb.Append("verdict = ").Append(Clean ? "clean" : "not valid").Append('\n');
             sb.Append("ownpatches = ").Append(OwnPatchedMethods).Append('\n');
+            if (PracticePack.Length > 0) sb.Append("practicepack = ").Append(PracticePack).Append('\n');
             List(sb, "otherplugin", OtherPlugins);
             List(sb, "otherpatcher", OtherPatchers);
             List(sb, "othercode", OtherCode);
@@ -269,6 +282,7 @@ namespace ForestOverlay.Data
                     case "cheat": r.Cheats.Add(value); break;
                     case "flag": r.Flags.Add(value); break;
                     case "practicebefore": r.PracticeBefore = value; break;
+                    case "practicepack": r.PracticePack = value; break;
                     case "typehash": r.TypeHashes.Add(value); break;
                 }
             }

@@ -1,0 +1,77 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    ForestOverlay.Practice.dll, the optional practice file (T-0474;
+    docs/decisions.md *Refactor and race build*): the practice tools, and in
+    the Dev configuration the dev tools. The run file (ForestOverlay.dll)
+    loads it when its version matches; it is not a BepInEx plugin of its own.
+
+    Built by ForestOverlay.csproj right after the run file (its
+    BuildPracticeFile target passes RunFile and the version) - build that
+    project, not this one. The sources stay under src/; practice/Sources.props
+    lists which are compiled here.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net35</TargetFramework>
+    <AssemblyName>ForestOverlay.Practice</AssemblyName>
+    <RootNamespace>ForestOverlay</RootNamespace>
+    <Description>Practice tools for ForestOverlay (loaded by ForestOverlay.dll)</Description>
+    <LangVersion>latest</LangVersion>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <EnableDefaultNoneItems>false</EnableDefaultNoneItems>
+    <EnableDefaultEmbeddedResourceItems>false</EnableDefaultEmbeddedResourceItems>
+    <Configurations>Debug;Release;Dev</Configurations>
+    <!-- Beside the run file, so a deploy or a release takes both from one folder. -->
+    <OutputPath>$(MSBuildThisFileDirectory)../bin/$(Configuration)/</OutputPath>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Dev'">
+    <DefineConstants>$(DefineConstants);DEV</DefineConstants>
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+
+  <Import Project="Sources.props" />
+
+  <ItemGroup>
+    <Compile Include="@(PracticeSources)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Configuration)' == 'Dev'">
+    <Compile Include="@(PracticeDevSources)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="ForestOverlay">
+      <HintPath>$(RunFile)</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Core" Version="5.4.21" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net35" Version="1.0.3">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- UnityEngine as the run file has it: the local install, else the stub (ForestOverlay.csproj). -->
+  <PropertyGroup>
+    <ForestManagedPath Condition="'$(ForestManagedPath)' == '' AND '$(FOREST_MANAGED_PATH)' != ''">$(FOREST_MANAGED_PATH)</ForestManagedPath>
+    <HasLocalUnity Condition="Exists('$(ForestManagedPath)\UnityEngine.dll')">true</HasLocalUnity>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(HasLocalUnity)' == 'true'">
+    <Reference Include="UnityEngine">
+      <HintPath>$(ForestManagedPath)\UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(HasLocalUnity)' != 'true'">
+    <PackageReference Include="UnityEngine" Version="5.6.1" />
+  </ItemGroup>
+
+  <Target Name="NeedsRunFile" BeforeTargets="ResolveAssemblyReferences" Condition="'$(MSBuildProjectName)' != '' AND '$(RunFile)' == ''">
+    <Error Text="Build ForestOverlay.csproj: it builds the practice file after the run file and passes RunFile (T-0474)." />
+  </Target>
+
+</Project>

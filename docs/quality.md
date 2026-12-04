@@ -115,7 +115,7 @@ LiveSplit, uploads.
 
 ### Practice
 
-Paths: `src/Modules/{PracticeModule,DeathModule,DeathReloadModule,PaintModule,ZoneEditorModule}.cs` `src/Game/{PaintDraw,SurfaceProbe}.cs` `src/Data/{PaintSet,DepthMath}.cs` `src/Modules/CommunityModule*.cs` `src/Core/PracticeState.cs` `src/Game/{AreaReport,DeathHooks,FastBuild,ItemCapPatch,LogStore,LogStoreTables,ZonePreview}.cs` `src/Data/{CommunityIndex,DeathPlan,EditDebounce,HeldReport,ItemCaps,LocationLibrary,SafeFile,SegmentBundle,SegmentFormat,SegmentLibrary,Segments,SpotUploadStatus,StartStrip,ZoneBuilder,ZoneDisplay,ZoneEditorLegend}.cs` `locations/` `community/` `scripts/community-index.py`
+Paths: `src/Modules/{PracticeModule,DeathModule,DeathReloadModule,PaintModule,ZoneEditorModule}.cs` `src/Game/{PaintDraw,SurfaceProbe}.cs` `src/Data/{PaintSet,DepthMath}.cs` `src/Modules/CommunityModule*.cs` `src/Core/PracticeState.cs` `src/Game/{AreaReport,DeathHooks,FastBuild,ItemCapPatch,LogStore,LogStoreTables,SlotReload,ZonePreview}.cs` `src/Data/{CommunityIndex,DeathPlan,EditDebounce,HeldReport,ItemCaps,LocationLibrary,SafeFile,SegmentBundle,SegmentFormat,SegmentLibrary,Segments,SpotUploadStatus,StartStrip,ZoneBuilder,ZoneDisplay,ZoneEditorLegend}.cs` `locations/` `community/` `scripts/community-index.py`
 
 Spots and their editor, teleports, Go / Restart, death reload and revive,
 sharing and community packs, the gameplay mods ("ON NOW").
@@ -177,7 +177,7 @@ the Map tab.
 
 ### Plugin core and UI
 
-Paths: `src/Plugin.cs` `src/CLAUDE.md` `tests/CLAUDE.md` `src/Core/{BepLog,CrispText,CursorController,HotkeyMap,HudBuilder,HudLineTips,HudSettings,HudWidgets,HudWidgets.Profiles,HudWidgets.Snap,IRunTimer,Lifecycle,ModuleContext,ModuleHost,ModuleProfile,ModuleServices,NetworkSwitches,Notice,OverlayModule,UiKit,UiText,WinPx}.cs` `src/Modules/{MainWindowModule,SettingsModule,InputOverlayModule,GameControlsModule}.cs` `src/Game/{FastField,ActionReaders,ExtraBindingMaps,GameActions,GameBridge,GameInput,GameMessageLines,PlayerRef}.cs` `src/Data/{IDataLog,FolderStamp,ExtraBindings,KeyText,KeyGroups,HudTrend,HudLayout,ActionFunctions,InputActions,InputLayout,HudProfile,ProfileUnits,HudSnap,WindowRects,PageGrouping,TextMemo,TextOutline,TrailClip,CometPath,UiPalette,UiScale,GameLinesState}.cs` `ForestOverlay.csproj` `src/Data/ForestOverlay.Data.csproj`
+Paths: `src/Plugin.cs` `src/CLAUDE.md` `tests/CLAUDE.md` `src/Core/{BepLog,CrispText,CursorController,HotkeyMap,HudBuilder,HudLineTips,HudSettings,HudWidgets,HudWidgets.Profiles,HudWidgets.Snap,IRunTimer,Lifecycle,ModuleContext,ModuleHost,ModuleProfile,ModuleServices,NetworkSwitches,Notice,OverlayModule,IModulePack,PracticePack,UiKit,UiText,WinPx}.cs` `src/Practice/` `src/Data/PracticePackRules.cs` `practice/` `src/Modules/{MainWindowModule,SettingsModule,InputOverlayModule,GameControlsModule}.cs` `src/Game/{FastField,ActionReaders,ExtraBindingMaps,GameActions,GameBridge,GameInput,GameMessageLines,PlayerRef}.cs` `src/Data/{IDataLog,FolderStamp,ExtraBindings,KeyText,KeyGroups,HudTrend,HudLayout,ActionFunctions,InputActions,InputLayout,HudProfile,ProfileUnits,HudSnap,WindowRects,PageGrouping,TextMemo,TextOutline,TrailClip,CometPath,UiPalette,UiScale,GameLinesState}.cs` `ForestOverlay.csproj` `src/Data/ForestOverlay.Data.csproj`
 
 The module host, window and tabs, hotkeys, cursor, input block, HUD
 builder, notice, settings, the reflection helpers.

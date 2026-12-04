@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-261 prefixes from 961 log calls.
+262 prefixes from 966 log calls.
 
 ## `ActionReaders`
 
@@ -1525,6 +1525,15 @@ Written by PracticeModule.cs; info / warning.
 - info `Practice: start state of '<s.Id>' named by SHA-256 now (<..>...) - route <oldRoute> -> <..>.`
 - warning `Practice: start state of '<s.Id>' not re-hashed: <ex.Message>`
 
+## `Practice pack`
+
+Meaning: The practice file (ForestOverlay.Practice.dll) at startup: loaded with N modules, not installed, or not loaded (another version, the Race profile, a load failure); an error line names a slot whose modules threw while registering (T-0474).
+Written by ModuleHost.cs, PracticePack.cs, Plugin.cs; info / warning / error.
+
+- error `Practice pack: its <slot> modules threw while registering - <ex>`
+- warning `Practice pack: <ex>`
+- info `<..>` *(declared)*
+
 ## `PracticeRunModule`
 
 Meaning: Run timing found no PracticeModule; spot runs are off.
@@ -2006,10 +2015,11 @@ Written by SavestateModule.cs; info.
 ## `Savestate slot load`
 
 Meaning: Loading a savestate's game slot: a step or a failure.
-Written by SavestateBridge.cs; info / warning.
+Written by SlotReload.cs; info / warning.
 
-- info `<what>: <prefabs>.` *(declared)*
+- warning `Savestate slot load: <ex.Message>`
 - warning `Savestate slot load: <inner>`
+- info `Savestate slot load: <prefabs>.`
 
 ## `Savestates bound`
 
