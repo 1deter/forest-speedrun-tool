@@ -286,7 +286,7 @@ namespace ForestOverlay.Modules
             if (action == DeathAction.QuickLoad || action == DeathAction.QuickLoadInGame)
             {
                 ReloadPending = true;
-                EndsAttempt = Ctx.DeathTools == null;
+                EndsAttempt = DeathPlan.EndsAttempt(Ctx.DeathTools != null);
             }
 
             if (action == DeathAction.Revive) _pendingRevive = true;
@@ -581,21 +581,30 @@ namespace ForestOverlay.Modules
 
         // The Race profile: Reset run on death and its first-death toggle,
         // and what the last death did.
+        // During a run whose category decides it, both are greyed out with
+        // the reason (author, 2026-12-04: show runners why, not a silent hide).
         private void DrawRaceTab(float w)
         {
             float y = 4f;
-            bool resetOn = _choice != DeathChoice.GameDeath;
+            bool forced = Ctx.Run.Forces("reload");
+            bool locked = !forced && Ctx.Run.Locks("reload");
+            bool guiWas = GUI.enabled;
+            if (forced || locked) GUI.enabled = false;
+            bool resetOn = forced || (!locked && _choice != DeathChoice.GameDeath);
             bool reset = UiKit.Toggle(new Rect(0, y, w, 22), resetOn, ResetLabel);
             if (reset != resetOn) _choiceCfg.Value = (reset ? DeathChoice.ReloadSave : DeathChoice.GameDeath).ToString();
             y += 26f;
+            GUI.enabled = guiWas;
+            // Still the runner's when the category forces the reset (DeathPlan
+            // reads it either way); not shown when the reset is off or locked.
             if (resetOn)
             {
                 bool second = UiKit.Toggle(new Rect(20, y, w - 20, 22), !_quickLoadCaptureCfg.Value, SecondDeathLabel);
                 if (second == _quickLoadCaptureCfg.Value) _quickLoadCaptureCfg.Value = !second;
                 y += 26f;
             }
-            if (Ctx.Run.Forces("reload")) y += UiText.Draw(0, y, w, ResetForcedText) + 4f;
-            else if (Ctx.Run.Locks("reload")) y += UiText.Draw(0, y, w, ResetLockedText) + 4f;
+            if (forced) y += UiText.Draw(0, y, w, ResetForcedText) + 4f;
+            else if (locked) y += UiText.Draw(0, y, w, ResetLockedText) + 4f;
             UiText.Draw(0, y, w, _statusText);
         }
     }

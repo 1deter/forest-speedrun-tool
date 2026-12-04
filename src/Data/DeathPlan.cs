@@ -69,7 +69,7 @@ namespace ForestOverlay.Data
     }
 
     /// What decides whether a reload can be done in place, gathered at the
-    /// death (Modules/DeathModule).
+    /// death (Modules/SavestateModule.ReloadSlotInPlace).
     public struct InPlaceCheck
     {
         public bool RunActive;
@@ -91,7 +91,8 @@ namespace ForestOverlay.Data
     }
 
     // ------------------------------------------------------------------
-    // What a death does (pure; Modules/DeathModule acts on it).
+    // What a death does (pure; Modules/DeathReloadModule acts on it, the
+    // spot outcomes through the practice half, Modules/DeathModule).
     //
     // The runner's choice does just that thing; the default is the game's
     // own death. When the choice cannot apply (no current spot, or run
@@ -211,6 +212,25 @@ namespace ForestOverlay.Data
         public static bool ReloadInBoss(bool practiceTools, bool bossCfg)
         {
             return !practiceTools || bossCfg;
+        }
+
+        /// Whether a reload on death ends the run's attempt: the Race
+        /// profile's Reset run on death does ("you die, run is dead", author
+        /// 2026-12-04); with the practice half the attempt goes on (v0.24.210).
+        public static bool EndsAttempt(bool practiceTools) { return !practiceTools; }
+
+        /// Run mode, each tick: end the open attempt now - a reset's reload
+        /// is under way (Modules/RunModeModule).
+        public static bool EndAttemptAtDeath(bool reloadPending, bool endsAttempt, bool attemptOpen)
+        {
+            return reloadPending && endsAttempt && attemptOpen;
+        }
+
+        /// Run mode, when the reload's game has loaded: the same attempt goes
+        /// on; false = the load is a new game (a run by hand starts the next).
+        public static bool AttemptGoesOn(bool runActive, bool endsAttempt)
+        {
+            return runActive && !endsAttempt;
         }
 
         /// GameSetup.Slot as an int: 0 is "none" (a run spot's or a

@@ -789,7 +789,7 @@ namespace ForestOverlay.Modules
         }
 
         // ------------------------------------------------------------------
-        // A death's Reload in place (Modules/DeathModule, the author's idea;
+        // A death's Reload in place (Modules/DeathReloadModule via DeathModule, the author's idea;
         // a "Quick load the slot's save" button did it until v0.24.106):
         // the slot's own save, the data LevelSerializer.Resume would load,
         // restored like a savestate's Quick load - no scene load. Not the

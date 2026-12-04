@@ -807,7 +807,11 @@ Addendum has the reasoning). The work is tasks T-0456..T-0483, titled
   2026-11-30, on T-0463's "Skip the title screen" toggle): hide it, no
   note. Run-mode wording and UI questions wait until run mode is built
   out as its own part of the tool; T-0464 is what would let the skip
-  help runners.
+  help runners. **Refined (author, 2026-12-04, T-0554):** a setting the
+  run's category locks or forces is shown greyed out ("locked") with the
+  reason, so runners see why it is gone - "a hide is a good solution once
+  that's shown" (when to hide after that is not decided yet; T-0558's
+  notes). Race's *Reset run on death* is greyed with its one-line reason.
 - **Extra game bindings are allowed in runs** as long as one input does
   not drive several actions (T-0462); no report line.
 - **Official boards list green only**; amber by a moderator's hand.

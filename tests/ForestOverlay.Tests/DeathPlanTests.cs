@@ -106,6 +106,24 @@ namespace ForestOverlay.Tests
             Assert.Equal(DeathOutcome.GameDeath, Out(DeathPlan.InEffect(DeathChoice.ReloadSave, false), s));
         }
 
+        // T-0554: Race's Reset run on death ends the attempt at the death and
+        // the load is a new game; with the practice half the attempt goes on.
+        [Fact]
+        public void RaceResetEndsTheAttemptPracticeReloadKeepsIt()
+        {
+            Assert.True(DeathPlan.EndsAttempt(false));
+            Assert.False(DeathPlan.EndsAttempt(true));
+
+            Assert.True(DeathPlan.EndAttemptAtDeath(true, true, true));
+            Assert.False(DeathPlan.EndAttemptAtDeath(true, true, false));   // already ended: once
+            Assert.False(DeathPlan.EndAttemptAtDeath(true, false, true));   // Practice: goes on
+            Assert.False(DeathPlan.EndAttemptAtDeath(false, true, true));   // no reload under way
+
+            Assert.True(DeathPlan.AttemptGoesOn(true, false));
+            Assert.False(DeathPlan.AttemptGoesOn(true, true));              // Race: the next attempt starts
+            Assert.False(DeathPlan.AttemptGoesOn(false, false));            // no run
+        }
+
         // T-0552: GameSetup.Slot 0 is "none" (a run spot's load sets it).
         [Fact]
         public void SlotNoneIsNeverASlotToReload()
