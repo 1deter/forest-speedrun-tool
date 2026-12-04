@@ -567,7 +567,9 @@ def confirm_gate(t):
             raise TaskError("%s has no in-game evidence from a checker" % tid,
                             "plugin behaviour is confirmed in the game, by someone other than its maker "
                             "(docs/harness.md 7e; author, 2026-10-07)",
-                            "run forest-tester (or the e2e script) after `update_game` and record it: "
+                            "run forest-tester (or the e2e script) on the released commit's Dev build "
+                            "(tag checked out, game closed, `scripts/deploy.ps1`; a release has no bridge, T-0472) "
+                            "and record it: "
                             "`tasks.py evidence %s \"<log line / shot>\" --by forest-tester` "
                             "(also: --by author, --by qa:<tester>)" % tid)
 

@@ -477,9 +477,11 @@ see.)
   `--update`, now refused) installs a DLL the smoke cannot drive: the
   smoke runs on the Dev build of the released commit instead - the tag
   checked out, the game closed, `scripts/deploy.ps1` (Dev by default),
-  then `e2e.py --smoke --release vX`. The Release DLL itself is checked
-  by hand or `scripts/sendinput.py` (it loads, its log has the
-  `Modules:` and `Profile:` lines and no errors).
+  then `e2e.py --smoke --release vX` (its note says "(Dev build)"). The
+  shipped Release asset is still run in game, the runners' way:
+  `update_game` (or `deploy.ps1 -Release` from the tag), a save loaded by
+  hand or `scripts/sendinput.py`, and its log has the `Modules:` and
+  `Profile:` lines and no errors.
 - 8c. The site: a Playwright-style smoke over the local site via the
   `forest-site` preview (pages load, an attempt page renders, the API
   answers). The bot: an eval subset in CI on a cheap model, if the quota

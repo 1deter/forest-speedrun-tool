@@ -800,7 +800,7 @@ def suite(a, journeys):
                             "--by", "e2e"])
     if a.release:
         for tid in released_tasks(a.release):
-            record(["note", tid, "post-release smoke %s on %s: %s (%s)" % (a.release, started.strftime("%Y-%m-%d"),
+            record(["note", tid, "post-release smoke %s (Dev build) on %s: %s (%s)" % (a.release, started.strftime("%Y-%m-%d"),
                                                                            "PASS" if passed else "FAIL", summary)])
     return 0 if passed else 1
 
