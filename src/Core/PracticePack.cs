@@ -25,6 +25,12 @@ namespace ForestOverlay.Core
         public static Version FileVersion { get; private set; }
         public static string Error { get; private set; }
 
+        /// The overlay's config file was there before this launch (set first
+        /// thing in Plugin.Awake): an install that ran before, which may be
+        /// updating from a one-file version (Modules/UpdateModule fetches
+        /// its practice file once).
+        public static bool InstallExisted;
+
         /// The run report's `practicepack =` value.
         public static string ReportWords { get { return PracticePackRules.ReportWords(State); } }
         public static bool Loaded { get { return State == PackState.Loaded; } }

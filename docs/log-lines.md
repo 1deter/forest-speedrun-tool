@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-262 prefixes from 969 log calls.
+262 prefixes from 976 log calls.
 
 ## `ActionReaders`
 
@@ -2373,12 +2373,15 @@ Written by UnityErrorLog.cs; info / warning.
 ## `Update`
 
 Meaning: The update check's HTTP requests and staging: a request or network error, or the plugin's own file name handled.
-Written by UpdateChecker.cs; info / warning.
+Written by UpdateChecker.cs, UpdateModule.cs; info / warning.
 
 - warning `Update: <Message>` (x3)
 - warning `Update: <Message> (<url>)`
+- warning `Update: <UpdateStaging.PracticeFile> v<_currentVersion> <error>.`
+- info `Update: <UpdateStaging.PracticeFile> v<_currentVersion> downloaded - the practice tools load from the next launch.`
 - warning `Update: could not move <_ownName> aside (<staged.AsideError>) - the next launch renames the extra copy instead.`
 - info `Update: this plugin runs as <_ownName>, which the installer does not update - moved it to <..> (the backup); the update installs as ForestOverlay.dll.`
+- info `Update: <UpdateStaging.PracticeFile> v<OverlayPlugin.PluginVersion> not fetched - startup network checks are off.`
 
 ## `Update check`
 
@@ -2405,7 +2408,11 @@ Written by UpdateChecker.cs; info / warning.
 - warning `Update download: <Message>`
 - info `Update download: <Message> (<..>)`
 - warning `Update download: <Message> (<data.Length> bytes, HTTP <_lastResponseCode>)`
+- warning `Update download: <UpdateStaging.PracticeFile> not downloaded (HTTP <_lastResponseCode>) - fetched again after the restart.`
+- warning `Update download: <UpdateStaging.PracticeFile> not staged (<ex.Message>) - fetched again after the restart.`
+- info `Update download: <UpdateStaging.PracticeFile> staged too (<pack.Length> bytes).`
 - warning `Update download: <message>`
+- warning `Update download: v<LatestVersion> has no <UpdateStaging.PracticeFile> - the practice tools stay off until it has.`
 
 ## `Update request timed out`
 

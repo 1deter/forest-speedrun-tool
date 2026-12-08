@@ -47,6 +47,21 @@ namespace ForestOverlay.Data
             return string.Equals(packConfig ?? "", ownConfig ?? "", StringComparison.OrdinalIgnoreCase);
         }
 
+        /// Whether this launch downloads the practice file of its own
+        /// version (author, 2026-12-08: an install updating from a one-file
+        /// version keeps its practice tools). Never in the Race profile.
+        /// A file of another version (an update whose practice download
+        /// failed) is replaced; a missing one only on the first two-file
+        /// launch of an install that ran before (`firstSplitLaunch`), so a
+        /// runner who removes the file or installs the run file alone on a
+        /// new game keeps it that way.
+        public static bool ShouldFetch(PackState s, bool raceProfile, bool firstSplitLaunch)
+        {
+            if (raceProfile) return false;
+            if (s == PackState.OtherVersion) return true;
+            return s == PackState.NotInstalled && firstSplitLaunch;
+        }
+
         /// The run report's `practicepack =` value.
         public static string ReportWords(PackState s)
         {

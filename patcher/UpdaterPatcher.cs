@@ -29,6 +29,9 @@ namespace ForestOverlay.Updater
     {
         private const string PluginFile = "ForestOverlay.dll";
         private const string PluginAssemblyName = "ForestOverlay";
+        // The optional practice file beside it (T-0474), staged and installed the same way.
+        private const string PracticeFile = "ForestOverlay.Practice.dll";
+        private const string PracticeAssemblyName = "ForestOverlay.Practice";
 
         public static IEnumerable<string> TargetDLLs { get { return new string[0]; } }
 
@@ -42,26 +45,27 @@ namespace ForestOverlay.Updater
 
             try
             {
-                string[] staged = Directory.GetFiles(Paths.PluginPath, PluginFile + PendingSwap.PendingSuffix,
-                                                     SearchOption.AllDirectories);
-
-                if (staged.Length == 0)
-                {
-                    _log.LogInfo("No staged update.");
-                    return;
-                }
-
-                for (int i = 0; i < staged.Length; i++)
-                {
-                    string target = staged[i].Substring(0, staged[i].Length - PendingSwap.PendingSuffix.Length);
-                    PendingSwap.Apply(target, IsOurPlugin, Log);
-                }
+                int n = Apply(PluginFile, IsOurPlugin);
+                n += Apply(PracticeFile, IsOurPracticeFile);
+                if (n == 0) _log.LogInfo("No staged update.");
             }
             catch (Exception ex)
             {
                 // Never let the updater stop the game from starting.
                 _log.LogError("Update check in preloader failed: " + ex);
             }
+        }
+
+        /// Installs every staged `file` under the plugins folder; how many were staged.
+        private static int Apply(string file, Func<string, bool> isValid)
+        {
+            string[] staged = Directory.GetFiles(Paths.PluginPath, file + PendingSwap.PendingSuffix, SearchOption.AllDirectories);
+            for (int i = 0; i < staged.Length; i++)
+            {
+                string target = staged[i].Substring(0, staged[i].Length - PendingSwap.PendingSuffix.Length);
+                PendingSwap.Apply(target, isValid, Log);
+            }
+            return staged.Length;
         }
 
         private static void Log(string message)
@@ -71,11 +75,15 @@ namespace ForestOverlay.Updater
 
         /// Reads the staged file's assembly name without loading it. Only
         /// the ForestOverlay assembly is ever moved into place.
-        private static bool IsOurPlugin(string path)
+        private static bool IsOurPlugin(string path) { return IsAssembly(path, PluginAssemblyName); }
+
+        private static bool IsOurPracticeFile(string path) { return IsAssembly(path, PracticeAssemblyName); }
+
+        private static bool IsAssembly(string path, string name)
         {
             using (AssemblyDefinition asm = AssemblyDefinition.ReadAssembly(path))
             {
-                bool ok = asm.Name.Name == PluginAssemblyName;
+                bool ok = asm.Name.Name == name;
                 if (ok) _log.LogInfo("Staged update is " + asm.Name.Name + " v" + asm.Name.Version);
                 return ok;
             }

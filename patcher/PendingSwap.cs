@@ -40,7 +40,7 @@ namespace ForestOverlay.Updater
             {
                 Replace(pending, target + RejectedSuffix);
                 RestoreIfMissing(target, backup, log);
-                log("Staged update is not a valid ForestOverlay.dll - kept the installed version.");
+                log("Staged update is not a valid " + Path.GetFileName(target) + " - kept the installed version.");
                 return Result.Rejected;
             }
 

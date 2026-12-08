@@ -108,6 +108,7 @@ namespace ForestOverlay.Tests
         [InlineData("ForestOverlay.dll.bak", false)]
         [InlineData("ForestOverlay(1).dll.pending", false)]
         [InlineData("OtherPlugin.dll", false)]
+        [InlineData("ForestOverlay.Practice.dll", false)]   // the practice file (T-0474)
         public void StrayCopyCandidates(string name, bool expected)
         {
             Assert.Equal(expected, UpdateStaging.MaybeStrayCopy(name));
@@ -118,9 +119,25 @@ namespace ForestOverlay.Tests
         [InlineData("ForestOverlay.dll.pending", false)]
         [InlineData("OtherPlugin.dll.pending", false)]
         [InlineData("ForestOverlay(1).dll", false)]
+        [InlineData("ForestOverlay.Practice.dll.pending", false)]   // the practice file's update (T-0474)
         public void StalePendingFiles(string name, bool expected)
         {
             Assert.Equal(expected, UpdateStaging.IsStalePending(name));
+        }
+
+        [Fact]
+        public void PracticeFileSitsBesideTheRunFile()
+        {
+            string own = P("ForestOverlay(1).dll");
+            Assert.Equal(P("ForestOverlay.Practice.dll"), UpdateStaging.PracticePath(own));
+            Assert.Equal(P("ForestOverlay.Practice.dll.pending"), UpdateStaging.PracticePendingPath(own));
+        }
+
+        [Fact]
+        public void PracticeAssetUrlIsTheReleaseDownload()
+        {
+            Assert.Equal("https://github.com/1deter/forest-speedrun-tool/releases/download/v0.24.440/ForestOverlay.Practice.dll",
+                         UpdateStaging.PracticeAssetUrl("1deter/forest-speedrun-tool", "0.24.440"));
         }
     }
 }

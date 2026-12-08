@@ -82,6 +82,8 @@ namespace ForestOverlay
             {
                 Logger.LogInfo(PluginName + " v" + PluginVersion + " loading (net35 / Unity 5.6).");
                 Lifecycle.Log = Logger;
+                // Before the first Bind writes it (T-0474: an update from a one-file version).
+                PracticePack.InstallExisted = File.Exists(Config.ConfigFilePath);
 
                 string configDir = Path.Combine(Paths.ConfigPath, PluginName);
                 if (!Directory.Exists(configDir)) Directory.CreateDirectory(configDir);

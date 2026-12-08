@@ -65,6 +65,24 @@ namespace ForestOverlay.Tests
                             PracticePackRules.LogLine(PackState.OtherVersion, new Version(0, 24, 439, 0), V, 0, null));
         }
 
+        [Fact]
+        public void FetchedOnceWhenAnInstallUpdatesFromOneFile()
+        {
+            Assert.True(PracticePackRules.ShouldFetch(PackState.NotInstalled, false, true));
+            Assert.False(PracticePackRules.ShouldFetch(PackState.NotInstalled, false, false));   // removed by the runner, or a new run-file install
+            Assert.False(PracticePackRules.ShouldFetch(PackState.NotInstalled, true, true));    // Race profile
+        }
+
+        [Fact]
+        public void AnotherVersionIsReplacedOutsideRace()
+        {
+            Assert.True(PracticePackRules.ShouldFetch(PackState.OtherVersion, false, false));
+            Assert.False(PracticePackRules.ShouldFetch(PackState.OtherVersion, true, false));
+            Assert.False(PracticePackRules.ShouldFetch(PackState.Loaded, false, true));
+            Assert.False(PracticePackRules.ShouldFetch(PackState.OtherBuild, false, true));
+            Assert.False(PracticePackRules.ShouldFetch(PackState.RaceProfile, false, true));
+        }
+
         // ---- the run report's line ----
 
         private static RunReport Report(string pack)

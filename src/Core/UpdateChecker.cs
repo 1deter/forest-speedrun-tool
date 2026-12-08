@@ -45,6 +45,8 @@ namespace ForestOverlay.Core
         public string LatestVersion { get; private set; }
         public string Message { get; private set; }
         public string DownloadUrl { get; private set; }
+        /// The release's practice file (T-0474); null when it has none.
+        public string PracticeUrl { get; private set; }
 
         /// The latest release's notes - its CHANGELOG.md section, which CI
         /// puts in the release - as plain text; null when it has none.
@@ -91,6 +93,7 @@ namespace ForestOverlay.Core
 
             LatestVersion = tag.TrimStart('v', 'V');
             DownloadUrl = ReleaseJson.ExtractAssetUrl(json, "ForestOverlay.dll");
+            PracticeUrl = ReleaseJson.ExtractAssetUrl(json, UpdateStaging.PracticeFile);
             ReleaseNotes = ReleaseJson.ExtractNotes(json);
 
             int cmp = ReleaseJson.CompareVersions(LatestVersion, _currentVersion);
@@ -208,7 +211,75 @@ namespace ForestOverlay.Core
                 State = Status.Failed;
                 Message = "could not write update: " + ex.Message;
                 _log.LogWarning("Update download: " + Message);
+                yield break;
             }
+
+            // The practice file beside it goes with it (T-0474): staged the
+            // same way, installed by the patcher. A failure here leaves the
+            // run file's update staged; the next launch finds the practice
+            // file at the old version and fetches its own (FetchPracticeFile).
+            if (!File.Exists(UpdateStaging.PracticePath(pluginDllPath))) yield break;
+            if (string.IsNullOrEmpty(PracticeUrl))
+            {
+                _log.LogWarning("Update download: v" + LatestVersion + " has no " + UpdateStaging.PracticeFile + " - the practice tools stay off until it has.");
+                yield break;
+            }
+            byte[] pack = null;
+            IEnumerator fetchPack = FetchBytes(PracticeUrl, delegate(byte[] body) { pack = body; });
+            while (fetchPack.MoveNext()) yield return fetchPack.Current;
+            if (State == Status.Failed || pack == null || !IsDll(pack))
+            {
+                State = Status.Staged;   // the run file's update stands
+                Message = StagedMessage();
+                _log.LogWarning("Update download: " + UpdateStaging.PracticeFile + " not downloaded (HTTP " + _lastResponseCode + ") - fetched again after the restart.");
+                yield break;
+            }
+            try
+            {
+                File.WriteAllBytes(UpdateStaging.PracticePendingPath(pluginDllPath), pack);
+                _log.LogInfo("Update download: " + UpdateStaging.PracticeFile + " staged too (" + pack.Length + " bytes).");
+            }
+            catch (Exception ex)
+            {
+                _log.LogWarning("Update download: " + UpdateStaging.PracticeFile + " not staged (" + ex.Message + ") - fetched again after the restart.");
+            }
+        }
+
+        /// The practice file of this version, straight into place beside
+        /// the run file (it is not loaded, so it can be written): an install
+        /// updating from a one-file version, or a practice file left at
+        /// another version (Data/PracticePackRules.ShouldFetch). `done` gets
+        /// null when it is in place, else why not.
+        public IEnumerator FetchPracticeFile(string pluginDllPath, Action<string> done)
+        {
+            string url = UpdateStaging.PracticeAssetUrl(Repo, _currentVersion);
+            byte[] data = null;
+            Status before = State;
+            string message = Message;
+            IEnumerator fetch = FetchBytes(url, delegate(byte[] body) { data = body; });
+            while (fetch.MoveNext()) yield return fetch.Current;
+            string error = null;
+            if (State == Status.Failed) error = Message;
+            else if (data == null || !IsDll(data)) error = "not downloadable (HTTP " + _lastResponseCode + ")";
+            // The update check's own state is not this fetch's.
+            State = before;
+            Message = message;
+            if (error == null)
+            {
+                string path = UpdateStaging.PracticePath(pluginDllPath);
+                string temp = path + UpdateStaging.PendingSuffix + ".tmp";
+                try
+                {
+                    File.WriteAllBytes(temp, data);
+                    if (File.Exists(path)) File.Delete(path);
+                    File.Move(temp, path);
+                }
+                catch (Exception ex) { error = "not written: " + ex.Message; }
+                finally { try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception) { } }
+            }
+            if (error == null) _log.LogInfo("Update: " + UpdateStaging.PracticeFile + " v" + _currentVersion + " downloaded - the practice tools load from the next launch.");
+            else _log.LogWarning("Update: " + UpdateStaging.PracticeFile + " v" + _currentVersion + " " + error + ".");
+            if (done != null) done(error);
         }
 
         /// At startup: removes what the old naming left behind. A plugin
