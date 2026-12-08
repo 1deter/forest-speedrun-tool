@@ -21,6 +21,7 @@ namespace ForestOverlay.Practice
             switch (slot)
             {
                 case PackSlot.AfterCollectibles:
+                    host.Register(ModuleKind.Practice, () => new InventoryToolsModule()); // the Inventory tab's gameplay mods: logs in the inventory, item caps, fast building (T-0474)
                     host.Register(ModuleKind.Practice, () => new DebugViewModule());     // view-only, but holds the player
                     host.Register(ModuleKind.Practice, () => new PracticeModule());     // PRACTICE ONLY
                     host.Register(ModuleKind.Practice, () => new SavestateModule());    // PRACTICE ONLY, experimental (phase 0)

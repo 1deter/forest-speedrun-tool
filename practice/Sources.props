@@ -32,6 +32,7 @@
     <PracticeSources Include="$(RepoRoot)src/Modules/PaintModule.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/DebugViewModule.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/ZoneEditorModule.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Modules/InventoryToolsModule.cs" />
 
     <!-- Their keepers and readers in Game/. -->
     <PracticeSources Include="$(RepoRoot)src/Game/ActionRecorder.cs" />
@@ -75,6 +76,10 @@
     <PracticeSources Include="$(RepoRoot)src/Game/TrajectoryView.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/WeatherKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/WreckClearing.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/ItemCapPatch.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/FastBuild.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/LogStore.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/LogStoreTables.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ZonePreview.cs" />
 
     <!-- Pure logic only the practice tools use. -->

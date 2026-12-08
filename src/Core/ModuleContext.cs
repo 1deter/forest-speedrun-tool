@@ -35,6 +35,7 @@ namespace ForestOverlay.Core
         /// Set by the Practice / Dev module that provides each (T-0470,
         /// Core/ModuleServices); null when it is not built in, and in tests.
         public IDeathTools DeathTools;
+        public IInventoryTools InventoryTools;
         public IStartStates StartStates;
         public ITestBridge TestBridge;
 

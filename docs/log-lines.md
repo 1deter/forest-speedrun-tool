@@ -909,7 +909,7 @@ Written by InventoryReader.cs; info.
 ## `Item caps`
 
 Meaning: Runner-set item carry caps (practice mod) and a run category's caps.
-Written by InventoryModule.cs; info / warning.
+Written by InventoryToolsModule.cs; info / warning.
 
 - info `Item caps: <..> (<ItemCapPatch.Status>).`
 - info `Item caps: the run's category <key> - <..>.`
