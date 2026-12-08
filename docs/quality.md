@@ -39,13 +39,13 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 | Performance and loads | B | B | B | A | B | T-0048 | 2026-11-30 |
 | TAS and trajectory | B | B | B | A | B | T-0088 | 2026-11-30 |
 | Dev tools | B | B | B | B | B | T-0472 | 2026-11-30 |
-| Bridge, e2e and QA | B | A | B | B | A | T-0394, T-0491 | 2026-11-30 |
+| Bridge, e2e and QA | B | A | B | B | B | T-0394, T-0555 | 2026-12-08 |
 | Release and updater | A | A | A | A | A | | 2026-11-30 |
 | Site app | B | A | B | A | B | T-0285, T-0304, T-0456, T-0488 | 2026-12-02 |
 | Site maps and 3D world | C | C | B | C | B | T-0061, T-0062, T-0191 | 2026-10-08 |
 | Bot | B | A | A | A | B | T-0207, T-0209 | 2026-11-30 |
 | Knowledge | C | B | A | B | C | T-0158, T-0163, T-0168 | 2026-11-30 |
-| Harness | B | A | B | A | B | T-0016, T-0311, T-0480, T-0538 | 2026-12-02 |
+| Harness | B | A | B | A | B | T-0311, T-0559 | 2026-12-08 |
 
 Lowest first: Savestates, Timed runs, Practice, Site maps and 3D world, Knowledge (C).
 
@@ -282,6 +282,7 @@ Paths: `src/Modules/{BridgeModule,LiveLinkModule,QaModule}.cs` `src/Game/{InputI
 - Gaps **A**.
 - Re-graded 2026-11-30 (weekly cleanup): Since 2026-10-18: the live connection (plugin T-0490, guard T-0496, setup commands T-0500 released; BridgeMcp remote mode T-0491 built), e2e hygiene and sendinput fixes (T-0448, T-0449 confirmed). `Tools.cs` 1,259, `ObjectProbe.cs` 1,177, `BridgeModule.cs` 1,107 lines. The bridge's `press` does not reach Rewired - releasing a hold needs `scripts/sendinput.py`. Grades unchanged.
 - 2026-12-04 (T-0472, built): the bridge, live session, probes, dumpers, profilers, census, QA module and the Developer tab (with TAS and the trajectory preview; author, 2026-12-04) are built in the `Dev` configuration only, while the Perf / System / Frame lines and the Stall dumps ship (csproj `DevSources`, a `lint.py` check that every entry exists, CI builds both); e2e and the MCP server need a Dev build, and `status` names a build with no bridge. Grades unchanged until it is released and the smoke runs on a Dev build.
+- Re-graded 2026-12-08: BridgeMcp remote mode (T-0491) and the `log` tool's line cap (T-0538) confirmed. Gaps **B** (was A, against the table: an open P4 bug): the e2e restore journey fails before any restore - no cuttable bush at its Slot 1 spot (T-0555, held until after the refactor). `Tools.cs` 1,277, `ObjectProbe.cs` 1,185 lines. Grade unchanged (B).
 
 ### Release and updater
 
@@ -396,6 +397,7 @@ The task file, the loop, lints, hooks, skills, agents, session start, cleanup.
   them (T-0334).
 - Re-graded 2026-11-30 (weekly cleanup): Since 2026-10-19: `scripts/tasks.py` 1,242, `lint.py` 1,065, `loop.py` 1,041 lines; loop chains run (C-0004); BridgeMcp's remote mode (T-0491) built; CI's build / release split planned (T-0480). Grades unchanged.
 - Re-graded 2026-12-02 (T-0533 handoff): since 2026-11-30 lint.py gained the ParitySampler guards (no Harmony / Assembly-CSharp under tools/ParitySampler, kept out of the release; test_lint Parity) and Kind baselines (T-0465), watch-deploy.py reads site.yml `paths:` (T-0477); `tasks.py` 1,552, `loop.py` 1,477, `lint.py` 1,192 lines; T-0538 (cap forest `log` lines) filed. Grades unchanged.
+- Re-graded 2026-12-08: Stage B confirmed (T-0016: chain C-0001 ran 7 unattended runs and stopped itself; C-0002..C-0006 since), CI's read-only build / tag-checked release jobs confirmed (T-0480, v0.24.439's asset), the forest `log` cap confirmed (T-0538); the second monthly review ran 2026-12-02 (both reviews removed a Stop hook line). Open: T-0311's third researcher run (measured on the Windows machine), T-0559 (sort every component into fact / guardrail / workflow after the FreeHand paper, arXiv 2612.02442). `docs/harness.md` 998 lines. Grades unchanged.
 
 ## Cleanup log
 
