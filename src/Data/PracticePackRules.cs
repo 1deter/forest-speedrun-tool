@@ -62,6 +62,19 @@ namespace ForestOverlay.Data
             return s == PackState.NotInstalled && firstSplitLaunch;
         }
 
+        /// Whether the one-time catch-up (`[Updates] PracticeFileChecked`)
+        /// is settled on this launch with no download: a new install has
+        /// nothing to catch up, and a practice file already beside the run
+        /// file (any state but NotInstalled) needs none. Otherwise the flag
+        /// is set only once the download succeeded, so one that did not run
+        /// (startup network checks off, no coroutine runner, the Race
+        /// profile) or failed is tried again at the next launch (checker,
+        /// T-0474: setting it up front lost the practice tools for good).
+        public static bool CatchUpSettled(PackState s, bool installExisted)
+        {
+            return !installExisted || s != PackState.NotInstalled;
+        }
+
         /// The run report's `practicepack =` value.
         public static string ReportWords(PackState s)
         {

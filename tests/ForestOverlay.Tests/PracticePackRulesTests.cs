@@ -74,6 +74,30 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void CatchUpIsSettledWithoutADownloadOnlyWhenNothingIsMissing()
+        {
+            Assert.True(PracticePackRules.CatchUpSettled(PackState.NotInstalled, false));    // a new install: nothing to catch up
+            Assert.True(PracticePackRules.CatchUpSettled(PackState.Loaded, true));
+            Assert.True(PracticePackRules.CatchUpSettled(PackState.RaceProfile, true));
+            Assert.True(PracticePackRules.CatchUpSettled(PackState.OtherVersion, true));
+            Assert.True(PracticePackRules.CatchUpSettled(PackState.OtherBuild, true));
+            Assert.True(PracticePackRules.CatchUpSettled(PackState.Failed, true));
+            // An install updating from one file with none beside it: settled
+            // only by a download that succeeded, never up front.
+            Assert.False(PracticePackRules.CatchUpSettled(PackState.NotInstalled, true));
+        }
+
+        [Fact]
+        public void ASkippedCatchUpIsDueAgainNextLaunch()
+        {
+            // Launch 1: network checks off (or Race) - not settled, so the flag stays unset ...
+            bool flag = PracticePackRules.CatchUpSettled(PackState.NotInstalled, true);
+            Assert.False(flag);
+            // ... and launch 2 (Practice profile, network on) still fetches.
+            Assert.True(PracticePackRules.ShouldFetch(PackState.NotInstalled, false, !flag));
+        }
+
+        [Fact]
         public void AnotherVersionIsReplacedOutsideRace()
         {
             Assert.True(PracticePackRules.ShouldFetch(PackState.OtherVersion, false, false));

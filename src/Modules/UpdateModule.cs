@@ -78,19 +78,25 @@ namespace ForestOverlay.Modules
         private void FetchPracticeFileIfDue(ModuleContext ctx)
         {
             ConfigEntry<bool> checkedCfg = ctx.Config.Bind("Updates", "PracticeFileChecked", false,
-                "Set by the overlay on its first launch as two files (T-0474): an install that ran before then fetched " +
-                "its practice file (ForestOverlay.Practice.dll) once. Not a setting.");
+                "Set by the overlay once an install that ran before as one file has its practice file " +
+                "(ForestOverlay.Practice.dll): downloaded once, or already there (T-0474). Not a setting.");
             bool firstSplitLaunch = !checkedCfg.Value && PracticePack.InstallExisted;
-            if (!checkedCfg.Value) checkedCfg.Value = true;
+            // Set only when settled: here when nothing is missing, else once
+            // the download succeeded (a skipped or failed one is due again).
+            if (!checkedCfg.Value && PracticePackRules.CatchUpSettled(PracticePack.State, PracticePack.InstallExisted))
+                checkedCfg.Value = true;
             if (!PracticePackRules.ShouldFetch(PracticePack.State, Host.Profile == ModuleProfile.Race, firstSplitLaunch)) return;
             if (!ctx.Network.AtStartup.Value || ctx.Runner == null)
             {
-                ctx.Log.LogInfo("Update: " + UpdateStaging.PracticeFile + " v" + OverlayPlugin.PluginVersion + " not fetched - startup network checks are off.");
+                ctx.Log.LogInfo("Update: " + UpdateStaging.PracticeFile + " v" + OverlayPlugin.PluginVersion + " not fetched - " +
+                                (ctx.Runner == null ? "no coroutine runner" : "startup network checks are off") + "; tried again at the next launch.");
                 return;
             }
             ctx.Runner.StartCoroutine(_checker.FetchPracticeFile(ctx.PluginPath, delegate(string error)
             {
-                if (error == null && Ctx.Notice != null) Ctx.Notice.Show(PracticePackRules.DownloadedNotice, 10f);
+                if (error != null) return;   // FetchPracticeFile logged why; due again at the next launch
+                checkedCfg.Value = true;
+                if (Ctx.Notice != null) Ctx.Notice.Show(PracticePackRules.DownloadedNotice, 10f);
             }));
         }
 
