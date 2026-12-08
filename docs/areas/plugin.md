@@ -68,6 +68,17 @@ is set in the config file there. `scripts/deploy.ps1` deploys Dev
 (docs/bridge.md). The Data project and the tests compile every `src/Data`
 file, dev ones included.
 
+**A second plugin file** (live, 2026-12-08, BepInEx 5.4.23.5 on the
+game's Mono; T-0474's notes): BepInEx never loads a plugins-folder DLL
+with no `BepInPlugin` type; a library the plugin `Assembly.LoadFile`s
+during the chainloader binds its `ForestOverlay` reference to the copy
+already loaded (one copy, shared statics), and a second `LoadFile` /
+`LoadFrom` of that path returns the same Assembly. A dependent plugin's
+Awake runs after ours built the host; every Start comes one frame and
+~4 s later, after the title scene loaded. `ExternalModWatch` flags any
+such file as foreign code unless it is listed as ours, and
+`UpdateStaging.IsStalePending` matches `ForestOverlay.<anything>.dll.pending`.
+
 Commands (build with the path, tests): the router's *Commands*. Tests and
 the Unity shim: [`tests/CLAUDE.md`](../../tests/CLAUDE.md).
 
