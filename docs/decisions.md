@@ -783,7 +783,9 @@ Addendum has the reasoning). The work is tasks T-0456..T-0483, titled
   2026-12-08, T-0474): no official run while the practice file is
   loaded** - official runs only with the run file alone (the Race profile
   never loads the practice file). The two are separate tools on purpose:
-  the run tool is a one-time setup for just running the game, the
+  the run tool is ideally a one-time setup for just running the game
+  (its own settings - the timer, splits, HUD and the like - stay freely
+  configurable), the
   practice tool is for deeper practice and learning (like Minecraft
   speedrun practice maps: preset spots, IL practice, runners' uploaded
   spots), with no overlap in function. Runners switch between them with a
