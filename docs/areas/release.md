@@ -68,10 +68,13 @@ tag vX.Y.Z -> CI builds + tests -> GitHub Release with ForestOverlay.dll
   when the installed one is of another version (its staged download
   failed), or once on an install's first two-file launch with none there
   (`[Updates] PracticeFileChecked`; an install that ran before, so an update
-  from a one-file version gets the practice tools). A runner who deletes
-  the file, or a new install of the run file alone, keeps it that way. The
-  rule is `Data/PracticePackRules.ShouldFetch` (tested); the notice says to
-  restart.
+  from a one-file version gets the practice tools; the flag is set only
+  once that download succeeded, or when nothing is missing - a launch that
+  skipped it (network checks off, the Race profile) or failed tries again
+  next time). A runner who deletes the file afterwards, or a new install of
+  the run file alone, keeps it that way. The rules are
+  `Data/PracticePackRules.ShouldFetch` and `CatchUpSettled` (tested); the
+  notice says to restart.
 
 - **CI's two jobs** (`build.yml`, T-0480): `build` runs read-only (build,
   tests, lints, `lint.py --tag` on a tag, both DLLs as an artifact);

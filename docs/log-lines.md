@@ -2389,7 +2389,7 @@ Written by UpdateChecker.cs, UpdateModule.cs; info / warning.
 - info `Update: <UpdateStaging.PracticeFile> v<_currentVersion> downloaded - the practice tools load from the next launch.`
 - warning `Update: could not move <_ownName> aside (<staged.AsideError>) - the next launch renames the extra copy instead.`
 - info `Update: this plugin runs as <_ownName>, which the installer does not update - moved it to <..> (the backup); the update installs as ForestOverlay.dll.`
-- info `Update: <UpdateStaging.PracticeFile> v<OverlayPlugin.PluginVersion> not fetched - startup network checks are off.`
+- info `Update: <UpdateStaging.PracticeFile> v<OverlayPlugin.PluginVersion> not fetched - <..>; tried again at the next launch.`
 
 ## `Update check`
 
