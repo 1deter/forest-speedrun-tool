@@ -28,4 +28,9 @@ install -d -m 700 -o forestclaude -g forestclaude "$H/.ssh"
 echo "command=\"sudo /usr/local/bin/claude-ops\",restrict $KEY" > "$H/.ssh/authorized_keys"
 chown forestclaude:forestclaude "$H/.ssh/authorized_keys"
 chmod 600 "$H/.ssh/authorized_keys"
+# sshd lets only listed users in (AllowUsers lines add up).
+if ! sshd -T 2>/dev/null | grep -qx 'allowusers forestclaude'; then
+  echo 'AllowUsers forestclaude' > /etc/ssh/sshd_config.d/60-forestclaude.conf
+  sshd -t && systemctl reload ssh
+fi
 echo "forestclaude ready"

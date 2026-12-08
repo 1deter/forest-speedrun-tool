@@ -132,6 +132,6 @@ Caddy still reaches `forest-site:8080` by name.
 (session-start, watch-deploy, the bot queue): its key (`~/.ssh/forest-claude`
 on the author's PC) can only run `claude-ops.sh` - `ps`, `inspect <container>`,
 `logs <container> [N]`, `bot-queue`; no shell, no forwarding. Set up once with
-`sudo sh claude-ops-setup.sh "<public key>"` (copy both files over first);
+`sudo sh claude-ops-setup.sh "<public key>"` (copy both files over first); it adds the user to sshd's AllowUsers in `/etc/ssh/sshd_config.d/60-forestclaude.conf`;
 revoke with `sudo userdel -r forestclaude` and remove
-`/etc/sudoers.d/forestclaude` and `/usr/local/bin/claude-ops`.
+`/etc/sudoers.d/forestclaude`, `/usr/local/bin/claude-ops` and that sshd drop-in.
