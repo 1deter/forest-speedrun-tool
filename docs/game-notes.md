@@ -1019,7 +1019,7 @@ deals damage only when `prevVelocity > 28`, `allowFallDamage`, and
 `jumpingTimer > 0.75` (no damage while riding a shell or gliding faster
 than 32): `0.9 * v * v / 27.5`, or **1000 when air time is over 3.8 s**
 (5 on a shell). So a restore in mid-air carried the air time and speed
-into the landing at the restored spot. `GameBridge.EndFall` zeroes the
+into the landing at the restored spot. `PlayerTeleport.EndFall` zeroes the
 body's velocity, `prevVelocity`, `prevVelocityXZ` and `jumpingTimer`, and
 leaves the coroutine and `allowFallDamage` alone: the game's own landing
 then runs soft, and a real fall after the restore still counts from zero.
@@ -2338,7 +2338,7 @@ which switch **every** entrance (`disableAllCaveEntrances`). `InACave` /
 `GotoCave` never touch them, so a teleport in from the surface kept the
 wall up (bridge: `BlockCaveInsideView` active after `tp` into the Cave 6
 mouth), and one out left the caves see-through. `LoadSave.Activation` and
-`WakeInCave` call `disableCaveBlack`. `GameBridge.CaveBlack` does the
+`WakeInCave` call `disableCaveBlack`. `PlayerTeleport.CaveBlack` does the
 walk's switch from `SyncCaveState` / `ForceCaveState`.
 
 State: static `LocalPlayer.IsInCaves` (→ `ActiveAreaInfo.IsInCaves`).
@@ -2352,7 +2352,7 @@ terrain collision, cave streaming — with nothing to switch (author,
 v0.22.0). `PlayerStats.NotInACave` has no flag check of its own
 (`Clock.IsNotCave`, ocean on, `SetInCave(false)`, MP bookkeeping), so the
 plugin sends the message the save's flag calls for outright
-(`GameBridge.ForceCaveState`). Senders of `NotInACave` (`ilscan strings`):
+(`PlayerTeleport.ForceCaveState`). Senders of `NotInACave` (`ilscan strings`):
 `CaveDoor.OnTriggerExit`, `CaveTriggers`, `playerEnterCaveAction`,
 `PlayerRespawnMP.Respawn`, `DebugConsole.GotoCave`, `LocalPlayer.GotoCave`.
 
@@ -2361,7 +2361,7 @@ plugin sends the message the save's flag calls for outright
 `Terrain.activeTerrain.SampleHeight(pos) - pos.y > (IsInCaves ? 3 : 6)` is in
 a cave → `GotoCave(inCave)`, which sends `InACave` / `NotInACave` only when the
 state changes → velocity zeroed → position set. The plugin's practice
-teleport does the same (`GameBridge.SyncCaveState`), before moving.
+teleport does the same (`PlayerTeleport.SyncCaveState`), before moving.
 
 `StreamCaveIn.LoadIn` additively loads `CaveProps_Streaming`; nothing in IL
 calls it.
@@ -2388,7 +2388,7 @@ threw it out at ~48 m/s upwards (maks's "shoots me up", cave 4); from inside
 the cave it hung, then fell 43 m/s. A plain `tp` to the spot shoves the
 player ~3 m sideways out of the rock. A restore made **while on the rope**
 keeps the player on it at the captured spot. A `MoveTo` does not end a climb
-(`onRope` stayed set after `tp`). The plugin: `Game/RopeClimb` (`rope`
+(`onRope` stayed set after `tp`). The plugin: `Game/RopeTools` (`rope`
 header; before a Quick load, leave the current climb and enter the captured
 rope; after a Full load, after the hold - its per-frame pin undid a climb
 entered before it; Go / `tp` leave a climb).
@@ -2420,7 +2420,7 @@ in a cave too).
 ### Rides: zipline, sled, hang glider, cliff climb (IL + bridge, v0.24.201-202)
 
 All four built in Slot 1 (Creative) over the bridge and ridden by calls
-(no input). None is in the save; the plugin: `Game/RideModes` (`ride`
+(no input). None is in the save; the plugin: `Game/RideTools` (`ride`
 header, `Data/RideState`).
 
 - **Building over the bridge** (Creative): `call
@@ -2470,7 +2470,7 @@ header, `Data/RideState`).
   2264 of them) within 5 m of the camera, Take with the axe held ->
   `setEnterClimbPos(hit)` + `enterClimbCliff(axe)`, and
   `AnimControl.cliffEnterNormal` / `cliffEnterPos`. It also sets
-  `onRope` (enterClimbMode), so `RopeClimb.Leave` ends it too.
+  `onRope` (enterClimbMode), so `RopeTools.Leave` ends it too.
   `playerAnimatorControl.updateCliffClimb` moves the body by root motion
   along five rays; **after 2 s it ends the climb itself** when the
   averaged normal is under 30 degrees from up or the forward ray misses
