@@ -45,7 +45,7 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 | Site maps and 3D world | C | C | B | C | B | T-0061, T-0062, T-0191 | 2026-10-08 |
 | Bot | B | A | A | A | B | T-0207, T-0209 | 2026-11-30 |
 | Knowledge | C | B | A | B | C | T-0158, T-0163, T-0168 | 2026-11-30 |
-| Harness | B | A | B | A | B | T-0311, T-0559 | 2026-12-08 |
+| Harness | B | A | B | A | B | T-0311, T-0560 | 2026-12-08 |
 
 Lowest first: Savestates, Timed runs, Practice, Site maps and 3D world, Knowledge (C).
 
@@ -397,7 +397,7 @@ The task file, the loop, lints, hooks, skills, agents, session start, cleanup.
   them (T-0334).
 - Re-graded 2026-11-30 (weekly cleanup): Since 2026-10-19: `scripts/tasks.py` 1,242, `lint.py` 1,065, `loop.py` 1,041 lines; loop chains run (C-0004); BridgeMcp's remote mode (T-0491) built; CI's build / release split planned (T-0480). Grades unchanged.
 - Re-graded 2026-12-02 (T-0533 handoff): since 2026-11-30 lint.py gained the ParitySampler guards (no Harmony / Assembly-CSharp under tools/ParitySampler, kept out of the release; test_lint Parity) and Kind baselines (T-0465), watch-deploy.py reads site.yml `paths:` (T-0477); `tasks.py` 1,552, `loop.py` 1,477, `lint.py` 1,192 lines; T-0538 (cap forest `log` lines) filed. Grades unchanged.
-- Re-graded 2026-12-08: Stage B confirmed (T-0016: chain C-0001 ran 7 unattended runs and stopped itself; C-0002..C-0006 since), CI's read-only build / tag-checked release jobs confirmed (T-0480, v0.24.439's asset), the forest `log` cap confirmed (T-0538); the second monthly review ran 2026-12-02 (both reviews removed a Stop hook line). Open: T-0311's third researcher run (measured on the Windows machine), T-0559 (sort every component into fact / guardrail / workflow after the FreeHand paper, arXiv 2612.02442). `docs/harness.md` 998 lines. Grades unchanged.
+- Re-graded 2026-12-08: Stage B confirmed (T-0016: chain C-0001 ran 7 unattended runs and stopped itself; C-0002..C-0006 since), CI's read-only build / tag-checked release jobs confirmed (T-0480, v0.24.439's asset), the forest `log` cap confirmed (T-0538); the second monthly review ran 2026-12-02 (both reviews removed a Stop hook line). The component inventory and the 12d review queue are in docs/harness.md *Component inventory* (T-0559, after the FreeHand paper, arXiv 2612.02442). Open: T-0311's third researcher run (measured on the Windows machine), T-0560 (two skills cite the retired rule 2). `docs/harness.md` 998 lines. Grades unchanged.
 
 ## Cleanup log
 

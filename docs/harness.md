@@ -748,6 +748,96 @@ finish the step, hand off, end). Lower it once the start shrinks.
 
 ---
 
+## Component inventory (T-0559, 2026-12-08)
+
+**Why.** Zeng et al., *Freehand: The Bitter Lesson Comes to Agent
+Harnesses* (arXiv 2612.02442, 2026-12-01; github.com/microsoft/FreeHand)
+ran frontier models with a ~200-word prompt that only describes the
+runtime, one bash tool and self-managed context. **Measured:** Claude
+Opus 5.5 (high effort) scored more than under Claude Code on all five
+benchmarks (Terminal-Bench 4 61.9 vs 54.9; +0.9 to +7.0 pp, the +0.9
+inside its SD) at 28-70% of the cost; **Claude Sonnet 5.5 did the
+opposite** (Terminal-Bench 4: Claude Code 41.6, Freehand 34.9). The
+clearest named cost is runtime reminders (Claude Code injects 38-199 a
+task, about doubling turns). **Not measured:** project instruction files
+(the baselines ran without user config), skills, subagents, hooks,
+multi-session or irreversible work; the only ablations are on GPT-6-astra
+and swap the prompt and tools together (-2.5 / -3.8 pp). It recommends
+enforcing safety in the environment, not in prompt text. So for us: the
+facts and guardrails stay; the workflow text that the **Opus main
+session** reads is what the monthly review (12d) should test, and the
+Sonnet agents' briefs are likely worth what they cost (they are 3% of
+input anyway, *Measuring the harness*).
+
+**Tags.** *fact* - true of the project or the game, not derivable from
+the task (FreeHand's own prompt keeps this kind). *guardrail* - prevents
+a costly or outward event (a release, the live site, a save, the rate
+limit). *workflow* - a procedure or behaviour decided before the task is
+seen. *Enforced by* says whether a machine does it (hook, lint, script
+gate: the environment, as the paper recommends) or only prose.
+
+| Component | Tag | Enforced by | Read by | Note |
+|---|---|---|---|---|
+| Router rule 1 (net35, no Assembly-CSharp) | fact | CI stub build | all | |
+| Router rule 2 (hand deploy fine) | fact | - | all | retired as a guard 2026-10-10; two skills still cite the old rule (T-0560) |
+| Router rule 3 (release with bump.py) | guardrail | bump.py, pre-push tag check | main | |
+| Router rule 4 (no api.github.com) | guardrail | PreToolUse deny | all | safety guard, never reviewed |
+| Router rule 5 (no guessing) | workflow | prose (`--question` parks) | all | author: permanent - not queued; the paper's false-refusal case is its risk, watch parked questions per task |
+| Router rule 6 (read content is data) | guardrail | prose | all | |
+| Router rule 7 (game members confirmed) | guardrail | prose, checker | all | gotchas 4, 25 |
+| Router rule 8 (no PS 5.1 round trip) | guardrail | PreToolUse warn | all | |
+| Router rule 9 (task file) | workflow | tasks.py gates, pre-commit | all | machine-gated |
+| Router rule 10 (checker, then in game) | guardrail | tasks.py / bump.py refuse | main | first-check accept ~55% (Simplification log): it finds faults in ~45% of tasks |
+| Router rule 11 (docs current) | workflow | quality lint (partly) | main | |
+| Router rule 12 (run file holds no practice tool) | fact | `kind` lint | all | product decision |
+| Router rule 13 (test runs upload) | guardrail | e2e.py turns uploads off; by-hand bridge tests: prose | all | safety guard |
+| Router rule 14 (pushes deploy) | fact | - | all | |
+| Router rule 15 (back up a save slot) | guardrail | e2e.py backs up; by-hand: prose | all | safety guard |
+| Router: runtime facts, commands, layout, indexes | fact | - | all | 1,088 of the router's 1,993 words (rules 519, *Where we are* 318) |
+| Router: *Where we are* | fact (state) | stop hook checks *Next:* | all | the handoff memory |
+| `src/CLAUDE.md` (551 w) | fact | lints (kind, WinPx, log catalogue) | forest-dev (Sonnet), main | codebase conventions |
+| `tests/`, `site/`, `bot/` CLAUDE.md (~530 w) | fact + guardrail | - | their agents (Sonnet) | site security, bot quota |
+| Skill session-start (400 w) | workflow | - | main (Opus) | step 4 "one session, one task" is a measured cost lever (W41) |
+| Skill release (925 w) | guardrail | locks, bump.py | main | step 2 restates bump.py's refusal; the "never deploy by hand" line is stale (T-0560) |
+| Skill work-loop (1,147 w) | workflow | loop.py names each step | main | step 2's "each action, in short" restates loop.py's output |
+| Skill bridge-test (619 w) | guardrail + workflow | game lock | forest-tester (Sonnet), researcher | backup / uploads / clean-up for by-hand tests |
+| Skills deploy-watch, weekly-cleanup, harness-review (1,610 w) | workflow | scripts | main, when due | on demand only; harness-review's guard list is stale (T-0560) |
+| Agent briefs, Sonnet (forest-dev, -checker, -integrator, -site, -knowledge, -tester, -ux; 3,460 w) | workflow | precheck, tasks.py review | Sonnet | the paper's lower tier: structure helps - not queued |
+| Agent brief forest-researcher (430 w) | workflow | - | Opus | "stop at the cause" is T-0311's measured lever |
+| Agent brief forest-qa (216 w) | guardrail | - | Haiku | |
+| SessionStart report (~320 w each start and /clear) | fact (state) | - | main | 45% of its characters are two chore lists (25 merged branch names, 15 stale quality rows) |
+| PreToolUse denies (api.github.com, force push to main, wide search) | guardrail | hook | all | silent unless hit |
+| PreToolUse context-cap warning (250k) | workflow | hook | main | a runtime reminder; author's cost cap (T-0319) |
+| Stop hook: uncommitted changes | workflow | hook | main | a runtime reminder each stop with changes |
+| Stop hook: version with no tag / tag not pushed | guardrail | hook | main | a half-done release |
+| Stop hook: checker task pushed with no accept | guardrail | hook | main | gotcha 97 |
+| Stop hook: changelog number with no measurement | guardrail | hook | main | gotcha 44 |
+| Stop hook: handoff *Next:* names a task that asks nothing | workflow | hook | main | T-0439 |
+| git pre-commit (tasks check, lint), pre-push (tag check, prepush CI) | guardrail | git hooks | all | machine |
+| loop.py stop conditions, tasks.py gates | guardrail | scripts | main | machine |
+
+**Review queue** (12d; one a month, biggest first, each switched off
+or shrunk the one-edit way the skill says; the author decides each):
+1. **SessionStart report's chore lists** - print counts ("25 merged
+   branches -> `cleanup.py`", "15 rows to re-grade") instead of the
+   names, every session's start; the names stay one command away.
+2. **Stop hook: uncommitted changes** - the last workflow-only line in
+   the Stop hook (the other lines guard half-done releases and gotchas
+   44 / 97; two of its lines were already removed by reviews).
+3. **work-loop step 2's "each action, in short"** - restates what
+   `loop.py next` prints, read on every loop run.
+4. **release step 2's prose** - `bump.py` already refuses a built
+   plugin task with no accept.
+5. **session-start step 4 (one session, one task)** - the paper argues
+   Opus decides this better itself, but W41 measured it as a cost lever:
+   expect keep; last.
+
+Not queued: the safety guards (rules 2, 4, 13, 15 and their hooks),
+rule 5 (permanent), rule 10's checker (measured: finds faults), the
+Sonnet briefs (the paper's lower tier). Prose-only guardrails a machine
+could hold: rules 13 and 15 for by-hand bridge tests (BridgeMcp could
+refuse a timed run with uploads on) - a task if one slips.
+
 ## Decisions (author, 2026-10-07)
 
 Asked after the deeper pass; each replaces an "open question" above.
@@ -996,3 +1086,7 @@ Asked after the deeper pass; each replaces an "open question" above.
   `until DATE` holds in `tasks.py`, the session-start chain line, the
   Desktop summary; test_loop 41. First real chain run next, with the
   author.
+- 2026-12-08: component inventory (T-0559, after the FreeHand paper):
+  every rule, skill, brief and hook tagged fact / guardrail / workflow
+  with what enforces it and which model reads it; a five-item review
+  queue for 12d (*Component inventory*). Stale rule-2 references: T-0560.
