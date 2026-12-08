@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-262 prefixes from 968 log calls.
+262 prefixes from 969 log calls.
 
 ## `ActionReaders`
 
@@ -465,11 +465,11 @@ Written by CutsceneAudio.cs; info / warning.
 ## `Death`
 
 Meaning: A death the plugin acted on: its kind and what happened (quick-load, reload, a fall survived with the hard landing cancelled).
-Written by DeathHooks.cs, DeathReloadModule.cs; info / warning.
+Written by DeathHooks.cs, DeathTools.cs, DeathReloadModule.cs; info / warning.
 
-- info `<logLine>` *(declared)*
 - info `Death (<kind>): quick-loading without the menu.`
 - info `Death (<kind>): quick-loading.`
+- info `<logLine>` *(declared)*
 - warning `Death: could not cancel the hard landing: <ex.Message>`
 - info `Death: revived (practice).`
 - info `Death (<kind>, <Choice>): <d.Text>.`
@@ -478,15 +478,16 @@ Written by DeathHooks.cs, DeathReloadModule.cs; info / warning.
 ## `DeathHooks`
 
 Meaning: The death hooks' setup: installed or which game member was missing.
-Written by DeathHooks.cs; info / warning.
+Written by DeathHooks.cs, DeathTools.cs; info / warning.
 
 - warning `DeathHooks: <Status>` (x2)
 - info `DeathHooks: <Status>.`
-- warning `DeathHooks: FirstPersonCharacter.HandleLanded not found.`
 - warning `DeathHooks: PlayerStats.<method> not found.`
 - warning `DeathHooks: could not hook <method>: <ex.Message>`
+- warning `DeathHooks: FirstPersonCharacter.HandleLanded not found.`
 - warning `DeathHooks: could not hook HandleLanded: <ex.Message>`
 - info `DeathHooks: landing hook installed (hitReactions:<..> animator:<..> clamp:<..> look:<..> jump:<..> unfreeze:<..>).`
+- warning `DeathHooks: landing hook unavailable: <ex.Message>`
 - warning `DeathHooks: no landing hook (types missing).`
 
 ## `Deaths`
@@ -965,7 +966,7 @@ Written by Plugin.cs; info.
 ## `Landing after a mid-air restore / teleport`
 
 Meaning: A landing right after a mid-air restore or teleport had its stagger cancelled.
-Written by DeathHooks.cs; info.
+Written by DeathTools.cs; info.
 
 - info `<logLine>` *(declared)*
 
@@ -1297,7 +1298,7 @@ Written by UpdaterPatcher.cs; info.
 ## `No stagger`
 
 Meaning: The No stagger practice toggle cancelled a hard landing.
-Written by DeathHooks.cs; info.
+Written by DeathTools.cs; info.
 
 - info `<logLine>` *(declared)*
 

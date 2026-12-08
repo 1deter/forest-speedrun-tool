@@ -35,6 +35,10 @@ namespace ForestOverlay.Game
 
         private Component _fpc;
 
+        /// EndFall caught the player in the air: the practice file arms
+        /// its landing cancel (Game/DeathTools, T-0474); null without it.
+        public static Action InAirEnded;
+
         // The fall in progress (EndFall).
         private FieldInfo _prevVelocityField;     // Single - last collision's vertical speed
         private FieldInfo _prevVelocityXZField;   // Vector3
@@ -203,7 +207,7 @@ namespace ForestOverlay.Game
                 if (_prevVelocityField != null) _prevVelocityField.SetValue(_fpc, 0f);
                 if (_prevVelocityXZField != null) _prevVelocityXZField.SetValue(_fpc, Vector3.zero);
                 if (_jumpingTimerField != null) _jumpingTimerField.SetValue(_fpc, 0f);
-                if (inAir) DeathHooks.ArmLandingCancel();
+                if (inAir && InAirEnded != null) InAirEnded();   // the practice file arms its landing cancel (Game/DeathTools)
 
                 if (!inAir && speed < 1f) return "";
                 return "fall ended (" + (inAir ? air.ToString("F1") + " s in the air, " : "") +

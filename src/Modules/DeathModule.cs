@@ -102,7 +102,7 @@ namespace ForestOverlay.Modules
         public override void Shutdown()
         {
             if (ReferenceEquals(Ctx.DeathTools, this)) Ctx.DeathTools = null;
-            DeathHooks.NoStagger = false;
+            DeathTools.NoStagger = false;
         }
 
         // ------------------------------------------------------------------
@@ -169,11 +169,11 @@ namespace ForestOverlay.Modules
             bool noBlood = Ctx.Run.Forces("nostagger") || (_noBloodCfg.Value && !Ctx.Run.Locks("nostagger"));
             bool godMode = Ctx.Run.Forces("godmode") || (_godModeCfg.Value && !Ctx.Run.Locks("godmode"));
 
-            DeathHooks.NoStagger = noStagger;
+            DeathTools.NoStagger = noStagger;
             Ctx.Practice.SetOn("no stagger", noStagger);
             Ctx.Practice.SetOn("no blood", noBlood);
             Ctx.Practice.SetOn("god mode", godMode);
-            if (noBlood) DeathHooks.ClearBlood();
+            if (noBlood) DeathTools.ClearBlood();
             if ((noBlood || noStagger) && !_extrasMarked)
             {
                 _extrasMarked = true;
@@ -188,7 +188,7 @@ namespace ForestOverlay.Modules
             // reset the flag); switched off only if we switched it on.
             if (godMode && !PlayerRef.AtTitleScreen && !DeathHooks.IsGodMode())
             {
-                if (DeathHooks.SetGodMode(true))
+                if (DeathTools.SetGodMode(true))
                 {
                     if (!_godModeOurs)
                     {
@@ -201,7 +201,7 @@ namespace ForestOverlay.Modules
             else if (!godMode && _godModeOurs)
             {
                 _godModeOurs = false;
-                DeathHooks.SetGodMode(false);
+                DeathTools.SetGodMode(false);
                 Ctx.Log.LogInfo("Deaths: god mode off.");
             }
         }

@@ -76,6 +76,8 @@
     <PracticeSources Include="$(RepoRoot)src/Game/TrajectoryView.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/WeatherKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/WreckClearing.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/DeathTools.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/DeathSequence.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ItemCapPatch.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FastBuild.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/LogStore.cs" />
@@ -120,5 +122,6 @@
     <PracticeDevSources Include="$(RepoRoot)src/Modules/TasModule.cs" />
     <PracticeDevSources Include="$(RepoRoot)src/Modules/LiveLinkModule.cs" />
     <PracticeDevSources Include="$(RepoRoot)src/Game/AnimProbe.cs" />
+    <PracticeDevSources Include="$(RepoRoot)src/Game/AerialCapture.cs" />
   </ItemGroup>
 </Project>

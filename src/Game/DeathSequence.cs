@@ -135,7 +135,7 @@ namespace ForestOverlay.Game
                 Body(local);
                 Cameras(local);
                 Hud(local, stats);
-                DeathHooks.ClearBlood();
+                DeathTools.ClearBlood();
 
                 // Whatever still shows the death means a step did not take:
                 // the caller loads instead.

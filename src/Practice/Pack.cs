@@ -1,4 +1,5 @@
 using ForestOverlay.Core;
+using ForestOverlay.Game;
 using ForestOverlay.Modules;
 
 namespace ForestOverlay.Practice
@@ -21,6 +22,9 @@ namespace ForestOverlay.Practice
             switch (slot)
             {
                 case PackSlot.AfterCollectibles:
+                    // Before any module: the death patch (Core) calls into these.
+                    DeathTools.Install(host.Context.Log, OverlayPlugin.PluginGuid);
+                    GameBridge.InAirEnded = DeathTools.ArmLandingCancel;
                     host.Register(ModuleKind.Practice, () => new InventoryToolsModule()); // the Inventory tab's gameplay mods: logs in the inventory, item caps, fast building (T-0474)
                     host.Register(ModuleKind.Practice, () => new DebugViewModule());     // view-only, but holds the player
                     host.Register(ModuleKind.Practice, () => new PracticeModule());     // PRACTICE ONLY
