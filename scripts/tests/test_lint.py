@@ -114,6 +114,84 @@ class DevSources(unittest.TestCase):
         self.assertEqual(L.check_dev_sources(proj), [])
 
 
+class RunFile(unittest.TestCase):
+    """T-0474: the run file holds no practice tool; practice/Sources.props lists what leaves it."""
+    PROPS = """<Project><ItemGroup>
+    <PracticeSources Include="$(RepoRoot)src/Practice/**/*.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Modules/PracticeModule.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Modules/CommunityModule*.cs" />
+    <PracticeDevSources Include="$(RepoRoot)src/Game/TasInput.cs" />
+  </ItemGroup></Project>"""
+    PRACTICE = ("src/Modules/PracticeModule.cs",
+                "namespace X\n{\n    public class PracticeModule : OverlayModule\n    {\n"
+                "        public override ModuleKind Kind { get { return ModuleKind.Practice; } }\n    }\n}\n")
+    TAS = ("src/Game/TasInput.cs", "namespace X\n{\n    public static class TasInput { }\n}\n")
+    PACK = ("src/Practice/Pack.cs", "namespace X\n{\n    public sealed class Pack { }\n}\n")
+
+    def hits(self, *run):
+        texts = [self.PRACTICE, self.TAS, self.PACK] + list(run)
+        return L.runfile_hits(texts, set(), L.practice_sources(self.PROPS))
+
+    def test_lists_the_entries(self):
+        self.assertEqual(L.practice_sources(self.PROPS), ["src/Practice/**/*.cs", "src/Modules/PracticeModule.cs",
+                                                         "src/Modules/CommunityModule*.cs", "src/Game/TasInput.cs"])
+
+    def test_entries_match_like_msbuild(self):
+        e = L.practice_sources(self.PROPS)
+        self.assertTrue(L.in_entries("src/Practice/Pack.cs", e))
+        self.assertTrue(L.in_entries("src/Practice/deep/Thing.cs", e))
+        self.assertTrue(L.in_entries("src/Modules/CommunityModule.Website.cs", e))
+        self.assertFalse(L.in_entries("src/Modules/PracticeModuleX.cs", e))
+        self.assertFalse(L.in_entries("src/Modules/RunModeModule.cs", e))
+
+    def test_a_clean_run_file_passes(self):
+        core = ("src/Modules/RunModeModule.cs",
+                "namespace X\n{\n    public class RunModeModule : OverlayModule\n    {\n"
+                "        public override ModuleKind Kind { get { return ModuleKind.Core; } }\n"
+                "        // PracticeModule in a comment, \"TasInput\" in a string\n"
+                "        public IPractice PracticeModule;\n"
+                "        void A() { var x = Ctx.TasInput; }\n    }\n}\n")
+        self.assertEqual(self.hits(core), [])
+
+    def test_a_practice_module_in_the_run_file_fails(self):
+        stray = ("src/Modules/MapModule.cs",
+                 "namespace X\n{\n    public class MapModule : OverlayModule\n    {\n"
+                 "        public override ModuleKind Kind { get { return ModuleKind.Practice; } }\n    }\n}\n")
+        out = text(L.check_runfile(self.hits(stray)))
+        self.assertIn("src/Modules/MapModule.cs declares a Practice module, but is in the run file", out)
+        self.assertIn("FIX: add the file to practice/Sources.props", out)
+
+    def test_naming_a_pack_type_fails(self):
+        core = ("src/Game/GameActions.cs",
+                "namespace X\n{\n    public static class GameActions\n    {\n"
+                "        static bool Held() { return TasInput.Active && TasInput.Held(); }\n"
+                "        static PracticeModule _p = new PracticeModule();\n    }\n}\n")
+        hits = self.hits(core)
+        self.assertEqual([(n, w) for _, n, w in hits],
+                         [(5, "names TasInput (src/Game/TasInput.cs)"),
+                          (6, "names PracticeModule (src/Modules/PracticeModule.cs)")])
+
+    def test_dev_blocks_and_dev_sources_are_not_release(self):
+        plugin = ("src/Plugin.cs", "class P\n{\n#if DEV\n    void A() { TasInput.Start(); }\n#endif\n}\n")
+        self.assertEqual(self.hits(plugin), [])
+        dev = ("src/Modules/BridgeModule.cs", "class B { void A() { TasInput.Start(); } }\n")
+        self.assertEqual(L.runfile_hits([self.TAS, dev], {"src/Modules/BridgeModule.cs"},
+                                        L.practice_sources(self.PROPS)), [])
+
+    def test_a_missing_entry_fails(self):
+        files = ["src/Practice/Pack.cs", "src/Modules/PracticeModule.cs", "src/Modules/CommunityModule.cs"]
+        out = text(L.check_practice_sources(self.PROPS, files=files))
+        self.assertIn("practice/Sources.props names src/Game/TasInput.cs, which matches no file", out)
+        self.assertNotIn("CommunityModule", out)
+
+    def test_the_real_list_and_run_file_pass(self):
+        props = L.read(L.PRACTICE_PROPS)
+        self.assertEqual(L.check_practice_sources(props), [])
+        with open(os.path.join(L.ROOT, L.CSPROJ), encoding="utf-8-sig") as f:
+            dev = set(L.dev_sources(f.read()))
+        self.assertEqual(L.runfile_hits(L.src_texts(), dev, L.practice_sources(props)), [])
+
+
 class Gotchas(unittest.TestCase):
     NUMBERS = [1, 2, 3]
     STATUS = {"T-0001": "todo", "T-0002": "confirmed"}
