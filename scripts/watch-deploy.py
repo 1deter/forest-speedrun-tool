@@ -68,7 +68,7 @@ def container_state(name):
     """(started epoch or None, running bool, error text)."""
     try:
         p = subprocess.run(["ssh", "-i", S.VPS_KEY, "-o", "BatchMode=yes", "-o", "ConnectTimeout=6", S.VPS,
-                            "sudo docker inspect -f '{{.State.StartedAt}} {{.State.Running}}' " + name],
+                            "inspect " + name],
                            capture_output=True, text=True, timeout=20)
     except subprocess.TimeoutExpired:
         return None, False, "ssh timed out"

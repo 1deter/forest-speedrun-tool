@@ -51,7 +51,7 @@ job `eval-manual`, no build, no deploy (a dispatch no longer redeploys -
 push to deploy), Flash-Lite on the live key like the subset, up to 90 min.
 
 **The 👎 queue** (run without asking - author's standing OK):
-`ssh -i ~/.ssh/ssh-key-2026-08-13.key ubuntu@141.147.101.228 'sudo docker exec forest-bot dotnet /srv/current/forest-bot.dll queue'`;
+`ssh -i ~/.ssh/forest-claude forestclaude@141.147.101.228 bot-queue`;
 mark items with `answer <id>` / `resolve <id>` the same way. Never print
 keys or tokens.
 

@@ -125,3 +125,13 @@ compose file (`networks:` of the caddy service + `forest-site: external:
 true`), `docker compose up -d` there, then in `/opt/forest-site/compose.yaml`
 replace `caddy-navidrome` with `forest-site` (both places) and recreate.
 Caddy still reaches `forest-site:8080` by name.
+
+## The tooling's read-only access (2026-12-08)
+
+`forestclaude` is a locked-down user for the project scripts' VPS checks
+(session-start, watch-deploy, the bot queue): its key (`~/.ssh/forest-claude`
+on the author's PC) can only run `claude-ops.sh` - `ps`, `inspect <container>`,
+`logs <container> [N]`, `bot-queue`; no shell, no forwarding. Set up once with
+`sudo sh claude-ops-setup.sh "<public key>"` (copy both files over first);
+revoke with `sudo userdel -r forestclaude` and remove
+`/etc/sudoers.d/forestclaude` and `/usr/local/bin/claude-ops`.

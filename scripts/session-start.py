@@ -59,14 +59,14 @@ ROOT = cleanup.ROOT
 REPO = "1deter/forest-speedrun-tool"
 SITE = "https://forest.deter.cloud/"
 WORKFLOWS = ("build", "site", "bot")
-VPS = "ubuntu@141.147.101.228"
-VPS_KEY = os.path.join(os.path.expanduser("~"), ".ssh", "ssh-key-2026-08-13.key")
+VPS = "forestclaude@141.147.101.228"  # read-only: claude-ops.sh is its only command
+VPS_KEY = os.path.join(os.path.expanduser("~"), ".ssh", "forest-claude")  # site/deploy/claude-ops-setup.sh
 NET_TIMEOUT = 8
 # The bot review's mark (skill bot-review): the last review's date, the highest
 # queue id and the last knowledge-testing message id it covered.
 REVIEW_MARK = os.path.join(ROOT, "docs", "bot-reviews", "mark.json")
 KNOWLEDGE_TESTING = "1555989862652313620"   # tools/BridgeMcp/Discord.cs KnowledgeTestingChannel
-BOT_QUEUE_CMD = "sudo docker exec forest-bot dotnet /srv/current/forest-bot.dll queue"
+BOT_QUEUE_CMD = "bot-queue"
 # Local baseline, in order; (name, command, cwd-relative). The build gets
 # ForestManagedPath when the User-scope variable exists (CLAUDE.md, Commands).
 SUITES = [
@@ -314,7 +314,7 @@ def check_vps():
         return "skipped (no ssh key here)"
     try:
         p = subprocess.run(["ssh", "-i", VPS_KEY, "-o", "BatchMode=yes", "-o", "ConnectTimeout=6", VPS,
-                            "sudo docker ps -a --format '{{.Names}}: {{.Status}}'"],
+                            "ps"],
                            capture_output=True, text=True, timeout=20)
     except subprocess.TimeoutExpired:
         return "ssh timed out"

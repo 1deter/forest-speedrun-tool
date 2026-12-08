@@ -50,7 +50,7 @@ session-start counts what is newer than it. Move it only in step 7
 
 3. **The queue** (the VPS; run it without asking):
    ```bash
-   ssh -i ~/.ssh/ssh-key-2026-08-13.key ubuntu@141.147.101.228 'sudo docker exec forest-bot dotnet /srv/current/forest-bot.dll queue'
+   ssh -i ~/.ssh/forest-claude forestclaude@141.147.101.228 bot-queue
    ```
    For each item (`#id date reason (answer #n): question`) read the stored
    answer (`... forest-bot.dll answer <n>`) and decide:
