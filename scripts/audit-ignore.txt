@@ -1,11 +1,10 @@
 # scripts/audit.py: findings checked and kept on purpose (the weekly cleanup, T-0014).
 # kind<TAB>file<TAB>name<TAB>reason - name * = the whole file. A line that matches nothing any more is reported (kind ignore).
-doc-path	README.md	../../releases	GitHub resolves it against the repo page (the Releases tab), not a file
+doc-path	README.md	../../releases/latest	GitHub resolves it against the repo page (the Releases tab), not a file
 doc-path	docs/areas/release.md	locations/my-spots.txt	a path under a runner's BepInEx/config, not in the repo
 cs-unused	src/Modules/QaModule.cs	LogEvent	BepInEx ILogListener interface method (the interface is outside the repo)
 cs-unused	src/Modules/DebugViewModule.cs	AerialStop	the bridge-driven aerial bake's stop (AerialStart is called by name from scripts/aerial-bake.py) - T-0180
 cs-unused	src/Modules/PracticeModule.cs	ImportLiveSplitFile	the bridge's way in for a LiveSplit import (a click the bridge cannot make) - T-0181
-cs-unused	src/Modules/PracticeRunModule.Camera.cs	ReplayCameraOn	read over the bridge - T-0182
 doc-path	.claude/agents/forest-dev.md	tasks/notes/T-n.md	a pattern (T-n = the task id); tasks/notes/ holds one file per researched task
 doc-path	.claude/agents/forest-researcher.md	tasks/notes/T-n.md	a pattern (T-n = the task id); tasks/notes/ holds one file per researched task
 doc-path	docs/areas/workflow.md	tasks/notes/T-n.md	a pattern (T-n = the task id); tasks/notes/ holds one file per researched task
@@ -14,12 +13,14 @@ doc-path	docs/session-log.md	.claude/worktrees/agent-a9faea5bc9e1d1cb4	a past ha
 cs-unused	src/Game/ElevatorRides.cs	Noted	read over the bridge (its doc comment says so)
 doc-path	REVIEW.md	site/Categories.cs	shorthand for site/ForestSite/Categories.cs in a dated static review (2026-11-17, c9cb3ed); the file is a snapshot, not maintained
 doc-path	REVIEW.md	site/PbWebhook.cs	shorthand for site/ForestSite/PbWebhook.cs in a dated static review (2026-11-17, c9cb3ed); the file is a snapshot, not maintained
-doc-path	docs/areas/workflow.md	.claude/worktrees/	agents' worktree folder, made at runtime and gitignored
 doc-path	docs/website.md	site/aerial-out/	a build / export output the doc describes, gitignored (site/aerial-out/, site/world-*/, bin/)
 doc-path	docs/website.md	site/world-out	a build / export output the doc describes, gitignored (site/aerial-out/, site/world-*/, bin/)
 doc-path	docs/website.md	site/world-out/	a build / export output the doc describes, gitignored (site/aerial-out/, site/world-*/, bin/)
-doc-path	docs/website.md	site/ForestSite/bin/Debug/net10.0/data/world	a build / export output the doc describes, gitignored (site/aerial-out/, site/world-*/, bin/)
 doc-path	docs/website.md	site/world-v3	a build / export output the doc describes, gitignored (site/aerial-out/, site/world-*/, bin/)
 cs-unused	tools/RedTeamProbe/Probe.cs	PatchAs	called by name over the bridge in the T-0414 red team (tasks/notes/T-0414.md)
 cs-unused	tools/RedTeamProbe/Probe.cs	UnpatchAs	called by name over the bridge in the T-0414 red team (tasks/notes/T-0414.md)
 cs-unused	tools/RedTeamProbe/Probe.cs	LoadManaged	called by name over the bridge in the T-0414 red team (tasks/notes/T-0414.md)
+orphan	tools/ParitySampler/fixtures/about-to-die.fosave	about-to-die.fosave	loaded by built name (stem) in scripts/tests/test_parity_drive.py and parity-drive.py --fixture
+orphan	tools/ParitySampler/fixtures/vault-door.fosave	vault-door.fosave	loaded by built name (stem) in scripts/tests/test_parity_drive.py and parity-drive.py --fixture
+py-unused	scripts/tests/test_lanes.py	setUpModule	unittest module hook, called by the runner
+py-unused	scripts/tests/test_lanes.py	tearDownModule	unittest module hook, called by the runner

@@ -292,7 +292,8 @@ def orphans(files, texts):
         stem = name.rsplit(".", 1)[0]
         names = [name] + ([stem] if f.endswith(".py") else [])
         rx = re.compile(r"(?<![\w.-])(%s)(?![\w-])" % "|".join(re.escape(x) for x in names))
-        if not any(o != f and not HISTORY.match(o) and rx.search(t) for o, t in texts.items()):
+        if not any(o != f and not HISTORY.match(o) and not NOT_A_USE.match(o) and rx.search(t)
+                   for o, t in texts.items()):
             out.append(Finding("orphan", f, 0, name, "no other tracked file names it"))
     return out
 
