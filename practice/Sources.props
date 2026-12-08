@@ -84,6 +84,9 @@
     <PracticeSources Include="$(RepoRoot)src/Game/LogStore.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/LogStoreTables.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ZonePreview.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/PlayerTeleport.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/RideTools.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/RopeTools.cs" />
 
     <!-- Pure logic only the practice tools use. -->
     <PracticeSources Include="$(RepoRoot)src/Data/ArmCause.cs" />

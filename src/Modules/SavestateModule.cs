@@ -495,7 +495,7 @@ namespace ForestOverlay.Modules
                     p.HeldBefore = _bridge.PreviousHeld();
                     // A ride / climb is outside the save: noted here, before the
                     // capture's frames move the player on (RideModes).
-                    p.Ride = RideModes.Capture(p.Pos);
+                    p.Ride = RideTools.Capture(p.Pos);
                     p.Blueprints = BlueprintKeeper.Capture(Ctx.Player.Found ? Ctx.Player.Transform.root : null);
                     if (p.Ride.Length > 0)
                         Ctx.Log.LogInfo("Savestate capture: on a " + RideModes.Current() + " (" + p.Ride + ") - a restore puts you back on it.");
@@ -542,7 +542,7 @@ namespace ForestOverlay.Modules
                     p.Blueprint = BuildMode.Capture();
                     p.Stance = Stance.Capture();
                     p.Logs = LogStore.Stored();
-                    p.Rope = RopeClimb.Capture();
+                    p.Rope = RopeTools.Capture();
                     break;
                 case 7:
                     p.Bushes = _nature.CaptureMark();
@@ -931,14 +931,14 @@ namespace ForestOverlay.Modules
             // thrown out of the rock (runner maks, cave 4). On the rope
             // before the restore, a restore keeps the player on it; its
             // height is set again once the climb idles (HoldHeight, T-0065).
-            string rope = RopeClimb.Prepare(file != null ? file.Rope : "",
+            string rope = RopeTools.Prepare(file != null ? file.Rope : "",
                                             file != null ? new Vector3(file.X, file.Y, file.Z) : Vector3.zero);
             if (rope.Length > 0) fall += (fall.Length > 0 ? ", " : "") + rope;
             // A cliff climb, sled, glider or zipline in flight holds the body
             // too: ended the game's way before the restore moves it.
             // A glider in the hands goes into the world, so the restore
             // gives back the capture's (its own, if it had one).
-            string ride = RideModes.Leave(true);
+            string ride = RideTools.Leave(true);
             if (ride.Length > 0) fall += (fall.Length > 0 ? ", " : "") + ride;
 
             Transform keep = Ctx.Player.Found ? Ctx.Player.Transform.root : null;
@@ -1950,7 +1950,7 @@ namespace ForestOverlay.Modules
             if (pin && Ctx.Player.Found) { Ctx.Player.MoveTo(at, Ctx.Player.Transform.rotation); Ctx.Bridge.EndFall(); }
             // A load rebuilds the player off any rope (RopeClimb); after
             // the pin, which undid a climb entered before it (bridge).
-            string rope = f.Rope.Length > 0 ? RopeClimb.Prepare(f.Rope, at) : "";
+            string rope = f.Rope.Length > 0 ? RopeTools.Prepare(f.Rope, at) : "";
             HoldRopeHeight(f, "Savestate after the load");
             PutRideBack(f, f.Ride, "Savestate after the load");
             Ctx.Log.LogInfo("Savestate after the load: held the player at the captured spot for " +
@@ -2075,18 +2075,18 @@ namespace ForestOverlay.Modules
         private void PutRideBack(SavestateFile f, string ride, string prefix)
         {
             if (string.IsNullOrEmpty(ride)) return;
-            Ctx.Runner.StartCoroutine(RideModes.PutBack(ride, new Vector3(f.X, f.Y, f.Z), delegate(string note)
+            Ctx.Runner.StartCoroutine(RideTools.PutBack(ride, new Vector3(f.X, f.Y, f.Z), delegate(string note)
             {
                 if (note.Length > 0) Ctx.Log.LogInfo(prefix + ": " + note + ".");   // log: Savestate restore, Savestate after the load
             }));
         }
 
         /// The captured rope climb's height, set again once the grab is
-        /// over (RopeClimb.HoldHeight); its own log line.
+        /// over (RopeTools.HoldHeight); its own log line.
         private void HoldRopeHeight(SavestateFile f, string prefix)
         {
             if (string.IsNullOrEmpty(f.Rope) || (f.X == 0f && f.Y == 0f && f.Z == 0f)) return;
-            Ctx.Runner.StartCoroutine(RopeClimb.HoldHeight(f.Rope, new Vector3(f.X, f.Y, f.Z), delegate(string note)
+            Ctx.Runner.StartCoroutine(RopeTools.HoldHeight(f.Rope, new Vector3(f.X, f.Y, f.Z), delegate(string note)
             {
                 if (note.Length > 0) Ctx.Log.LogInfo(prefix + ": " + note + ".");   // log: Savestate restore, Savestate after the load
             }));
@@ -2697,7 +2697,7 @@ namespace ForestOverlay.Modules
             if (menu.Length > 0) fall += (fall.Length > 0 ? ", " : "") + menu;
             string anim = AnimReset.Cancel();
             if (anim.Length > 0) fall += (fall.Length > 0 ? ", " : "") + anim;
-            string ride = RideModes.Leave(true);
+            string ride = RideTools.Leave(true);
             if (ride.Length > 0) fall += (fall.Length > 0 ? ", " : "") + ride;
 
             string elevators = _elevators.Restore(f.Elevators, -1f, false, new List<Component>());

@@ -198,21 +198,21 @@ Written by BridgeModule.cs, PracticeModule.cs; info.
 ## `Cave mouths`
 
 Meaning: The cave-entrance tracker and black-out bindings found by reflection (startup).
-Written by GameBridge.cs; info.
+Written by PlayerTeleport.cs; info.
 
 - info `Cave mouths: tracker:<..> list:<..> black on/off:<..>/<..>`
 
 ## `Cave state switch failed`
 
 Meaning: Switching the player's in-cave state (a teleport into / out of a cave) failed.
-Written by GameBridge.cs; warning.
+Written by PlayerTeleport.cs; warning.
 
 - warning `Cave state switch failed: <ex.Message>`
 
 ## `Cave switch`
 
 Meaning: The game's GotoCave / IsInCaves members found by reflection (startup).
-Written by GameBridge.cs; info.
+Written by PlayerTeleport.cs; info.
 
 - info `Cave switch: GotoCave:<..> IsInCaves:<..>`
 
@@ -429,7 +429,7 @@ Written by BepLog.cs, SegmentLibrary.cs; info / warning.
 ## `Could not set camera pitch`
 
 Meaning: Setting the camera's pitch after a teleport / restore failed.
-Written by GameBridge.cs; warning.
+Written by PlayerTeleport.cs; warning.
 
 - warning `Could not set camera pitch: <ex.Message>`
 
@@ -537,7 +537,7 @@ Written by ElevatorRides.cs; warning.
 ## `Ending the fall failed`
 
 Meaning: Stopping the player's fall after a teleport / restore failed.
-Written by GameBridge.cs; warning.
+Written by PlayerTeleport.cs; warning.
 
 - warning `Ending the fall failed: <ex.Message>`
 
@@ -751,7 +751,7 @@ Written by GameDumper.cs; warning.
 ## `GotoCave failed`
 
 Meaning: Calling the game's GotoCave (teleport into a cave) failed.
-Written by GameBridge.cs; warning.
+Written by PlayerTeleport.cs; warning.
 
 - warning `GotoCave failed: <ex.Message>`
 

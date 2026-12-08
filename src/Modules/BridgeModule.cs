@@ -1125,9 +1125,9 @@ namespace ForestOverlay.Modules
             if (_areas == null) _areas = new AreaKeeper(Ctx.Log);
             string area = _areas.ForTeleport(to);
             if (area.Length > 0) cave += (cave.Length > 0 ? ", " : "") + area;
-            string rope = RopeClimb.Leave();
+            string rope = RopeTools.Leave();
             if (rope.Length > 0) cave += (cave.Length > 0 ? ", " : "") + rope;
-            string ride = RideModes.Leave();
+            string ride = RideTools.Leave();
             if (ride.Length > 0) cave += (cave.Length > 0 ? ", " : "") + ride;
             if (!Ctx.Player.MoveTo(to, Quaternion.Euler(0f, yaw, 0f))) return "could not move the player";
             // As Go: the mouse rotator recomposes the view from its own

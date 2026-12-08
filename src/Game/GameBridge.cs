@@ -35,15 +35,10 @@ namespace ForestOverlay.Game
 
         private Component _fpc;
 
-        /// EndFall caught the player in the air: the practice file arms
-        /// its landing cancel (Game/DeathTools, T-0474); null without it.
-        public static Action InAirEnded;
+        // The teleport writes (EndFall, ApplyLook, the cave state, the
+        // current cave) are the practice file's: Game/PlayerTeleport,
+        // extension methods on this class (T-0474).
 
-        // The fall in progress (EndFall).
-        private FieldInfo _prevVelocityField;     // Single - last collision's vertical speed
-        private FieldInfo _prevVelocityXZField;   // Vector3
-        private FieldInfo _jumpingTimerField;     // Single - air time
-        private FieldInfo _jumpTimerStartedField; // Boolean - true while in the air
         private FieldInfo _lockedField;
         private FieldInfo _movementLockedField;
         private MethodInfo _lockView;
@@ -89,6 +84,12 @@ namespace ForestOverlay.Game
         {
             return _fpc != null;
         }
+
+        /// The bound FirstPersonCharacter, null when none (or destroyed).
+        public Component Fpc { get { return Live() ? _fpc : null; } }
+
+        /// The plugin's log (Game/PlayerTeleport writes through it).
+        public ManualLogSource Log { get { return _log; } }
 
         // ------------------------------------------------------------------
         // Movement lock - uses the game's OWN flags.
@@ -150,11 +151,6 @@ namespace ForestOverlay.Game
             _lockedField = t.GetField("Locked", flags);
             _movementLockedField = t.GetField("MovementLocked", flags);
 
-            _prevVelocityField = t.GetField("prevVelocity", flags);
-            _prevVelocityXZField = t.GetField("prevVelocityXZ", flags);
-            _jumpingTimerField = t.GetField("jumpingTimer", flags);
-            _jumpTimerStartedField = t.GetField("jumpTimerStarted", flags);
-
             // Prefer the game's own pair. LockView additionally sleeps the
             // rigidbody, sets isKinematic and clears useGravity (so you do
             // not sag through the floor while held), clears CanJump, and
@@ -173,51 +169,7 @@ namespace ForestOverlay.Game
                          "(" + _lockViewArgCount + " arg) UnLockView:" + (_unlockView != null) +
                          " Locked:" + (_lockedField != null) +
                          " MovementLocked:" + (_movementLockedField != null) +
-                         " fall:" + (_prevVelocityField != null && _jumpingTimerField != null));
-        }
-
-        /// Ends a fall in progress so it cannot hurt on landing (runner,
-        /// v0.22.6: a restore in mid-air kept the fall and the landing dealt
-        /// damage). FirstPersonCharacter.HandleLanded hurts when
-        /// prevVelocity - the vertical speed of the last collision - is
-        /// over 28 and jumpingTimer - air time, counted by the
-        /// startJumpTimer coroutine and never reset on landing - is over
-        /// 0.75 s (over 3.8 s is 1000 damage). Clearing both and the body's
-        /// velocity leaves the game's own landing to run as a soft one,
-        /// which still stops the timer, the shake and the jump animation.
-        /// The coroutine is left running: a real fall after the restore
-        /// still counts, from zero. Returns what it ended, or "".
-        public string EndFall()
-        {
-            if (!Live()) return "";
-
-            try
-            {
-                bool inAir = _jumpTimerStartedField != null && (bool)_jumpTimerStartedField.GetValue(_fpc);
-                float air = _jumpingTimerField != null ? (float)_jumpingTimerField.GetValue(_fpc) : 0f;
-
-                Rigidbody body = _fpc.GetComponent<Rigidbody>();
-                float speed = body != null ? body.velocity.magnitude : 0f;
-                if (body != null)
-                {
-                    body.velocity = Vector3.zero;
-                    body.angularVelocity = Vector3.zero;
-                }
-
-                if (_prevVelocityField != null) _prevVelocityField.SetValue(_fpc, 0f);
-                if (_prevVelocityXZField != null) _prevVelocityXZField.SetValue(_fpc, Vector3.zero);
-                if (_jumpingTimerField != null) _jumpingTimerField.SetValue(_fpc, 0f);
-                if (inAir && InAirEnded != null) InAirEnded();   // the practice file arms its landing cancel (Game/DeathTools)
-
-                if (!inAir && speed < 1f) return "";
-                return "fall ended (" + (inAir ? air.ToString("F1") + " s in the air, " : "") +
-                       speed.ToString("F0") + " m/s)";
-            }
-            catch (Exception ex)
-            {
-                _log.LogWarning("Ending the fall failed: " + ex.Message);
-                return "";
-            }
+                         " fall:" + (t.GetField("prevVelocity", flags) != null && t.GetField("jumpingTimer", flags) != null));
         }
 
         // LockView takes a bool in the build this was written against, but
@@ -297,10 +249,6 @@ namespace ForestOverlay.Game
         private Component _cameraRotator;
         private FieldInfo _resetOriginalRotation;
         private FieldInfo _isCameraRotator;
-        private FieldInfo _targetAngles;
-        private FieldInfo _followAngles;
-        private FieldInfo _xOffset;
-        private FieldInfo _fixCameraRotation;
         private Transform _pitchTransform;
         private bool _rotatorsResolved;
         private float _nextRotatorResolve;
@@ -339,10 +287,6 @@ namespace ForestOverlay.Game
             BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             _resetOriginalRotation = rotatorType.GetField("resetOriginalRotation", flags);
             _isCameraRotator = rotatorType.GetField("cameraRotator", flags);
-            _targetAngles = rotatorType.GetField("targetAngles", flags);
-            _followAngles = rotatorType.GetField("followAngles", flags);
-            _xOffset = rotatorType.GetField("xOffset", flags);
-            _fixCameraRotation = rotatorType.GetField("fixCameraRotation", flags);
 
             // Pitch lives on the camera rotator, yaw on the body one. They
             // are separate transforms, which is why saving the player's
@@ -368,8 +312,8 @@ namespace ForestOverlay.Game
             _log.LogInfo("SimpleMouseRotator x" + _rotators.Length +
                          " resetOriginalRotation:" + (_resetOriginalRotation != null) +
                          " camera:" + (_cameraRotator != null) +
-                         " angles:" + (_targetAngles != null && _followAngles != null) +
-                         " fixCameraRotation:" + (_fixCameraRotation != null));
+                         " angles:" + (rotatorType.GetField("targetAngles", flags) != null && rotatorType.GetField("followAngles", flags) != null) +
+                         " fixCameraRotation:" + (rotatorType.GetField("fixCameraRotation", flags) != null));
         }
 
         /// Current view pitch in degrees, normalised to -180..180 so it can
@@ -383,59 +327,10 @@ namespace ForestOverlay.Game
             return x > 180f ? x - 360f : x;
         }
 
-        /// Point the player at a saved view direction.
-        ///
-        /// Yaw is the body, pitch is the camera - two different transforms,
-        /// stored two different ways (see above).
-        public void ApplyLook(Transform playerRoot, float yaw, float pitch)
-        {
-            if (playerRoot != null)
-            {
-                Vector3 e = playerRoot.eulerAngles;
-                e.y = yaw;
-                playerRoot.eulerAngles = e;
-            }
-
-            // The transform too, so the view is right while the player is
-            // still held and the rotator is not running.
-            if (_pitchTransform != null)
-            {
-                Vector3 c = _pitchTransform.localEulerAngles;
-                c.x = pitch;
-                _pitchTransform.localEulerAngles = c;
-            }
-
-            SetCameraPitch(pitch);
-            RebaseLookAngles();
-        }
-
-        // Rotation is Euler(-followAngles.x, ...) and followAngles chases
-        // targetAngles.x + xOffset, so pitch P means followAngles.x = -P
-        // and targetAngles.x = -P - xOffset. fixCameraRotation makes the
-        // next update snap followAngles instead of damping towards it.
-        private void SetCameraPitch(float pitch)
-        {
-            if (_cameraRotator == null || _targetAngles == null || _followAngles == null) return;
-
-            try
-            {
-                float offset = _xOffset != null ? (float)_xOffset.GetValue(_cameraRotator) : 0f;
-
-                Vector3 target = (Vector3)_targetAngles.GetValue(_cameraRotator);
-                target.x = -pitch - offset;
-                _targetAngles.SetValue(_cameraRotator, target);
-
-                Vector3 follow = (Vector3)_followAngles.GetValue(_cameraRotator);
-                follow.x = -pitch;
-                _followAngles.SetValue(_cameraRotator, follow);
-
-                if (_fixCameraRotation != null) _fixCameraRotation.SetValue(_cameraRotator, true);
-            }
-            catch (Exception ex)
-            {
-                _log.LogWarning("Could not set camera pitch: " + ex.Message);
-            }
-        }
+        /// The camera's SimpleMouseRotator (pitch) and its transform; null
+        /// until resolved (Game/PlayerTeleport's ApplyLook writes them).
+        public Component CameraRotator { get { return _cameraRotator; } }
+        public Transform PitchTransform { get { return _pitchTransform; } }
 
         /// Tell the BODY rotator to rebase on the player's current yaw.
         /// Call after any teleport, and whenever the player lock is
@@ -455,26 +350,9 @@ namespace ForestOverlay.Game
         }
 
         // ------------------------------------------------------------------
-        // Cave state on teleport.
-        //
-        // Walking into a cave, CaveTriggers/CaveDoor send "InACave" to the
-        // player: the lighting switches to cave mode (Clock.IsCave),
-        // PlayerStats.SetInCave(true), and - the one that matters - the
-        // player stops colliding with the terrain, because caves lie under
-        // it. A teleport skips all of that, so arriving in a cave left you
-        // under the terrain with the cave in its outdoor state: "lands in
-        // nothing".
-        //
-        // The game's own teleport, LocalPlayer.Goto(Vector3), solves it
-        // (IL): a target more than 6 m below the terrain surface (3 m if
-        // already in a cave) is a cave; it calls GotoCave(inCave), which
-        // sends InACave / NotInACave only when the state changes, then
-        // zeroes velocity and moves. The same message is all a save load
-        // uses to restore an in-cave player. Same rule, same call here.
+        // Cave state: the reads. Writing it on a teleport (and why) is
+        // Game/PlayerTeleport's, in the practice file.
         // ------------------------------------------------------------------
-        private Type _localPlayerType;
-        private FieldInfo _localPlayerGo;          // static LocalPlayer.GameObject
-        private MethodInfo _gotoCave;
         private PropertyInfo _isInCaves;
         private bool _caveResolved;
 
@@ -528,30 +406,6 @@ namespace ForestOverlay.Game
             catch (Exception) { return ""; }
         }
 
-        /// Sets the game's current cave ("" = none) as a cave mouth does.
-        /// Says what changed; "" when nothing did.
-        public string SetCurrentCave(string caveId)
-        {
-            try
-            {
-                object a = AreaInfo();
-                if (a == null) return "";
-                string now = CurrentCaveId();
-                string want = caveId ?? "";
-                if (now == want) return "";
-                Type caves = _setCurrentCave.GetParameters()[0].ParameterType;
-                object value = null;
-                if (want.Length == 0) value = Enum.ToObject(caves, -1);
-                else
-                    foreach (string n in Enum.GetNames(caves))
-                        if (string.Equals(n, want, StringComparison.OrdinalIgnoreCase)) { value = Enum.Parse(caves, n); break; }
-                if (value == null) return "unknown cave '" + want + "'";
-                _setCurrentCave.Invoke(a, new[] { value });
-                return "current cave " + (now.Length == 0 ? "none" : now) + " -> " + (want.Length == 0 ? "none" : want);
-            }
-            catch (Exception ex) { return "setting the current cave failed: " + ex.Message; }
-        }
-
         /// Current cave state as the game sees it.
         public bool IsInCaves()
         {
@@ -560,158 +414,16 @@ namespace ForestOverlay.Game
             catch (Exception) { return false; }
         }
 
-        /// Call BEFORE moving the player to `destination`. Returns what was
-        /// done, for the status line.
-        public string SyncCaveState(Vector3 destination)
-        {
-            ResolveCave();
-            if (_gotoCave == null) return "cave switch unavailable";
-
-            Terrain terrain = Terrain.activeTerrain;
-            if (terrain == null) return "";
-
-            bool inCaves = IsInCaves();
-            bool destInCave = terrain.SampleHeight(destination) - destination.y > (inCaves ? 3f : 6f);
-            if (destInCave == inCaves) return "";
-
-            // Found per call, never kept: a cached LocalPlayer outlived a
-            // Full load as a destroyed component whose managed fields
-            // (_stats -> mutantController -> RecastGraph, _inventory) held
-            // the whole previous world, ~126 MB, until the next cave switch
-            // (T-0056).
-            Component localPlayer = FindLocalPlayer();
-            if (localPlayer == null) return "cave switch: LocalPlayer not found";
-
-            try
-            {
-                _gotoCave.Invoke(localPlayer, new object[] { destInCave });
-                return (destInCave ? "entered cave" : "left cave") + CaveBlack(destInCave);
-            }
-            catch (Exception ex)
-            {
-                _log.LogWarning("GotoCave failed: " + ex.Message);
-                return "cave switch failed";
-            }
-        }
-
-        /// The live LocalPlayer component. It sits on a child of the static
-        /// LocalPlayer.GameObject ('player/ControllerObjects', bridge
-        /// 2026-10-18), so the static gives it cheaply; the scene search is
-        /// the fallback.
-        private Component FindLocalPlayer()
-        {
-            try
-            {
-                GameObject go = _localPlayerGo != null ? _localPlayerGo.GetValue(null) as GameObject : null;
-                Component c = go != null ? go.GetComponentInChildren(_localPlayerType, true) : null;
-                if (c != null) return c;
-                return UnityEngine.Object.FindObjectOfType(_localPlayerType) as Component;
-            }
-            catch (Exception) { return null; }
-        }
-
-        /// Puts the player in or out of cave state UNCONDITIONALLY, by sending
-        /// the message cave doors send. GotoCave cannot do this: it acts
-        /// only when the IsInCaves flag disagrees, and an in-place restore
-        /// can bring the save's flag back without the side effects - the
-        /// terrain collision, lighting and streaming stay as they were
-        /// (author, v0.22.0: died in a cave, restored outside it, fell
-        /// through the terrain). ActiveAreaInfo.OnDeserialized only ever
-        /// sends InACave, never NotInACave.
-        public string ForceCaveState(bool inCave)
-        {
-            ResolveCave();
-            if (_localPlayerGo == null) return "cave switch unavailable";
-
-            try
-            {
-                GameObject go = _localPlayerGo.GetValue(null) as GameObject;
-                if (go == null) return "cave switch: no player";
-                go.SendMessage(inCave ? "InACave" : "NotInACave", SendMessageOptions.DontRequireReceiver);
-                return (inCave ? "cave state set (in a cave)" : "surface state set") + CaveBlack(inCave);
-            }
-            catch (Exception ex)
-            {
-                _log.LogWarning("Cave state switch failed: " + ex.Message);
-                return "cave switch failed";
-            }
-        }
-
-        /// The black walls in the cave mouths (runner Tom, Cheesecake: "the
-        /// fake black wall stayed after going in; leaving and re-entering
-        /// fixed it"). Each entrance's caveEntranceManager holds a black
-        /// backing that hides the cave from outside; walking through a
-        /// mouth runs disable- / enableCaveBlackRoutine, which switches
-        /// every entrance in Scene.SceneTracker.caveEntrances. GotoCave and
-        /// InACave (our teleport and restore) never touch them, so a
-        /// teleport in kept the wall up, and one out left the caves
-        /// see-through. Does what the walk does; " (N cave mouth(s) ...)"
-        /// for the log line, "" when there were none.
-        private string CaveBlack(bool inCave)
-        {
-            try
-            {
-                ResolveCaveBlack();
-                if (_sceneTracker == null || _caveEntrances == null || _disableBlack == null || _enableBlack == null) return "";
-                object tracker = _sceneTracker.GetValue(null);
-                if (tracker == null) return "";
-                System.Collections.IList list = _caveEntrances.GetValue(tracker) as System.Collections.IList;
-                if (list == null) return "";
-                MethodInfo m = inCave ? _disableBlack : _enableBlack;
-                int n = 0;
-                for (int i = 0; i < list.Count; i++)
-                {
-                    UnityEngine.Object e = list[i] as UnityEngine.Object;
-                    if (e == null) continue;
-                    m.Invoke(e, null);
-                    n++;
-                }
-                if (n == 0) return "";
-                return ", " + n + " cave mouth(s) " + (inCave ? "opened" : "blacked out") + " as walking " + (inCave ? "in" : "out") + " does";
-            }
-            catch (Exception ex)
-            {
-                return ", cave mouths not switched: " + (ex.InnerException ?? ex).Message;
-            }
-        }
-
-        private FieldInfo _sceneTracker;       // static Scene.SceneTracker
-        private FieldInfo _caveEntrances;      // sceneTracker.caveEntrances
-        private MethodInfo _disableBlack, _enableBlack;
-        private bool _caveBlackResolved;
-
-        private void ResolveCaveBlack()
-        {
-            if (_caveBlackResolved) return;
-            _caveBlackResolved = true;
-            const BindingFlags stat = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
-            const BindingFlags inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-            Type scene = FindGameType("TheForest.Utils.Scene");
-            Type tracker = FindGameType("sceneTracker");
-            Type manager = FindGameType("caveEntranceManager");
-            if (scene == null || tracker == null || manager == null) return;
-            _sceneTracker = scene.GetField("SceneTracker", stat);
-            _caveEntrances = tracker.GetField("caveEntrances", inst);
-            _disableBlack = manager.GetMethod("disableCaveBlack", inst, null, Type.EmptyTypes, null);
-            _enableBlack = manager.GetMethod("enableCaveBlack", inst, null, Type.EmptyTypes, null);
-            _log.LogInfo("Cave mouths: tracker:" + (_sceneTracker != null) + " list:" + (_caveEntrances != null) +
-                         " black on/off:" + (_enableBlack != null) + "/" + (_disableBlack != null));
-        }
-
         private void ResolveCave()
         {
             if (_caveResolved) return;
             _caveResolved = true;
 
-            _localPlayerType = FindGameType("TheForest.Utils.LocalPlayer");
-            if (_localPlayerType == null) return;
+            Type local = FindGameType("TheForest.Utils.LocalPlayer");
+            if (local == null) return;
 
             BindingFlags any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
-            _gotoCave = _localPlayerType.GetMethod("GotoCave", any, null, new Type[] { typeof(bool) }, null);
-            _isInCaves = _localPlayerType.GetProperty("IsInCaves", any);
-            _localPlayerGo = _localPlayerType.GetField("GameObject", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-
-            _log.LogInfo("Cave switch: GotoCave:" + (_gotoCave != null) + " IsInCaves:" + (_isInCaves != null));
+            _isInCaves = local.GetProperty("IsInCaves", any);
         }
 
         public bool IsPlayerLocked()

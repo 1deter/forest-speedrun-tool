@@ -840,10 +840,10 @@ namespace ForestOverlay.Modules
             if (death.Length > 0) cave += (cave.Length > 0 ? ", " : "") + death;
             // A rope climb outlives a move (runner maks, cave 4); after a
             // start state the restore has put back the captured one.
-            string rope = syncCave ? RopeClimb.Leave() : "";
+            string rope = syncCave ? RopeTools.Leave() : "";
             if (rope.Length > 0) cave += (cave.Length > 0 ? ", " : "") + rope;
             // Cliff climb, sled, glider, zipline: the same (Game/RideModes).
-            string ride = syncCave ? RideModes.Leave() : "";
+            string ride = syncCave ? RideTools.Leave() : "";
             if (ride.Length > 0) cave += (cave.Length > 0 ? ", " : "") + ride;
 
             if (!Ctx.Player.MoveTo(s.SpawnPosition, rot)) { _status = "No player ref."; return; }

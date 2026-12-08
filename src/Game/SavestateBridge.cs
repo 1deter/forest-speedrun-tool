@@ -684,7 +684,7 @@ namespace ForestOverlay.Game
             work.Start();
             Stopwatch serialize = Stopwatch.StartNew();
             r.SerializedAt = Time.realtimeSinceStartup;
-            RideModes.HeldGlider glider = null;
+            RideTools.HeldGlider glider = null;
             try
             {
                 if (ReadBool(_isSuspended))
@@ -697,7 +697,7 @@ namespace ForestOverlay.Game
                     // first (it is not saved in the hands). On this frame
                     // only, and taken back after: a capture in flight used
                     // to end the flight (RideModes, v0.24.201).
-                    glider = RideModes.DropForSave();
+                    glider = RideTools.DropForSave();
                     // GameStats.OnSerializing would rewrite the slot's info (T-0214).
                     SlotInfoGuard.Capturing = true;
                     int gcs = GC.CollectionCount(0);
@@ -725,7 +725,7 @@ namespace ForestOverlay.Game
             }
             if (glider != null)
             {
-                string back = RideModes.TakeBack(glider);
+                string back = RideTools.TakeBack(glider);
                 if (back.Length > 0) _log.LogInfo("Savestate capture: glider dropped for the save, " + back + ".");
             }
             serialize.Stop();
