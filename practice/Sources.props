@@ -122,6 +122,11 @@
     <PracticeDevSources Include="$(RepoRoot)src/Modules/TasModule.cs" />
     <PracticeDevSources Include="$(RepoRoot)src/Modules/LiveLinkModule.cs" />
     <PracticeDevSources Include="$(RepoRoot)src/Game/AnimProbe.cs" />
+    <PracticeDevSources Include="$(RepoRoot)src/Game/InputInject.cs" />
+    <PracticeDevSources Include="$(RepoRoot)src/Game/InputSeam.cs" />
+    <PracticeDevSources Include="$(RepoRoot)src/Game/TasInput.cs" />
+    <PracticeDevSources Include="$(RepoRoot)src/Data/InjectedInputs.cs" />
+    <PracticeDevSources Include="$(RepoRoot)src/Data/TasRecording.cs" />
     <PracticeDevSources Include="$(RepoRoot)src/Game/AerialCapture.cs" />
   </ItemGroup>
 </Project>

@@ -177,7 +177,7 @@ the Map tab.
 
 ### Plugin core and UI
 
-Paths: `src/Plugin.cs` `src/CLAUDE.md` `tests/CLAUDE.md` `src/Core/{BepLog,CrispText,CursorController,HotkeyMap,HudBuilder,HudLineTips,HudSettings,HudWidgets,HudWidgets.Profiles,HudWidgets.Snap,IRunTimer,Lifecycle,ModuleContext,ModuleHost,ModuleProfile,ModuleServices,NetworkSwitches,Notice,OverlayModule,IModulePack,PracticePack,UiKit,UiText,WinPx}.cs` `src/Practice/` `src/Data/PracticePackRules.cs` `practice/` `src/Modules/{MainWindowModule,SettingsModule,InputOverlayModule,GameControlsModule}.cs` `src/Game/{FastField,ActionReaders,ExtraBindingMaps,GameActions,GameBridge,GameInput,GameMessageLines,PlayerRef}.cs` `src/Data/{IDataLog,FolderStamp,ExtraBindings,KeyText,KeyGroups,HudTrend,HudLayout,ActionFunctions,InputActions,InputLayout,HudProfile,ProfileUnits,HudSnap,WindowRects,PageGrouping,TextMemo,TextOutline,TrailClip,CometPath,UiPalette,UiScale,GameLinesState}.cs` `ForestOverlay.csproj` `src/Data/ForestOverlay.Data.csproj`
+Paths: `src/Plugin.cs` `src/CLAUDE.md` `tests/CLAUDE.md` `src/Core/{BepLog,CrispText,CursorController,HotkeyMap,HudBuilder,HudLineTips,HudSettings,HudWidgets,HudWidgets.Profiles,HudWidgets.Snap,IRunTimer,Lifecycle,ModuleContext,ModuleHost,ModuleProfile,ModuleServices,NetworkSwitches,Notice,OverlayModule,IModulePack,PracticePack,UiKit,UiText,WinPx}.cs` `src/Practice/` `src/Data/PracticePackRules.cs` `practice/` `src/Modules/{MainWindowModule,SettingsModule,InputOverlayModule,GameControlsModule}.cs` `src/Game/{FastField,ActionReaders,InputReroute,ExtraBindingMaps,GameActions,GameBridge,GameInput,GameMessageLines,PlayerRef}.cs` `src/Data/{IDataLog,FolderStamp,ExtraBindings,KeyText,KeyGroups,HudTrend,HudLayout,ActionFunctions,InputActions,InputLayout,HudProfile,ProfileUnits,HudSnap,WindowRects,PageGrouping,TextMemo,TextOutline,TrailClip,CometPath,UiPalette,UiScale,GameLinesState}.cs` `ForestOverlay.csproj` `src/Data/ForestOverlay.Data.csproj`
 
 The module host, window and tabs, hotkeys, cursor, input block, HUD
 builder, notice, settings, the reflection helpers.
@@ -267,7 +267,7 @@ exports, the offline IL scanner.
 
 ### Bridge, e2e and QA
 
-Paths: `src/Modules/{BridgeModule,LiveLinkModule,QaModule}.cs` `src/Game/{InputInject,ObjectProbe}.cs` `src/Core/{LogKeeper,UnityErrorLog}.cs` `src/Data/{BridgeCommand,BridgeSetup,CrashFolders,InjectedInputs,LiveGuard,LiveLink,LiveSteps,LogArchive,QaList,UnityLogFilter,ZipWriter}.cs` `tools/BridgeMcp/` `tests/e2e/` `scripts/{e2e,read-report,sendinput}.py` `scripts/bridge.sh` `qa/` `docs/bridge.md`
+Paths: `src/Modules/{BridgeModule,LiveLinkModule,QaModule}.cs` `src/Game/{InputInject,InputSeam,ObjectProbe}.cs` `src/Core/{LogKeeper,UnityErrorLog}.cs` `src/Data/{BridgeCommand,BridgeSetup,CrashFolders,InjectedInputs,LiveGuard,LiveLink,LiveSteps,LogArchive,QaList,UnityLogFilter,ZipWriter}.cs` `tools/BridgeMcp/` `tests/e2e/` `scripts/{e2e,read-report,sendinput}.py` `scripts/bridge.sh` `qa/` `docs/bridge.md`
 
 - Verification **A**: BridgeCommand, BridgeMcp, GpuFault, InjectedInputs, QaList,
   ZipWriter, LogArchive tests; the bridge drives every in-game test and the

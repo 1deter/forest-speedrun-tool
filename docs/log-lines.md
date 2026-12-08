@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-262 prefixes from 976 log calls.
+263 prefixes from 978 log calls.
 
 ## `ActionReaders`
 
@@ -847,7 +847,15 @@ Meaning: Bridge input injection (dev): the game's input reads patched so the bri
 Written by InputInject.cs; info / warning.
 
 - warning `InputInject: <ex>`
-- info `InputInject: <n> of 5 reads patched, <_rerouted> Rewired button read(s) in the delayed / tap reads rerouted through them - the bridge can press the game's actions.`
+- info `InputInject: <n> of 5 reads patched<..> - the bridge can press the game's actions.`
+
+## `InputReroute`
+
+Meaning: The game's delayed / tap button reads (GetButtonAfterDelay, GetButtonPress, IsPastButtonPress) rerouted through its Input statics so the input overlay sees them; changes no input (T-0474, InputInject's transpiler before).
+Written by InputReroute.cs; info / warning.
+
+- info `InputReroute: <_rerouted> Rewired button read(s) in the delayed / tap reads rerouted through the game's Input statics.`
+- warning `InputReroute: <ex>`
 
 ## `Inputs`
 
