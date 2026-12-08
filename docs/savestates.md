@@ -13,7 +13,7 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
     clear their build-mission HUD line, stash held items — and
     `Game/PickupKeeper` puts taken world pickups back. Afterwards the
     **cave state is sent outright from the file's `cave` flag**
-    (`GameBridge.ForceCaveState`): the serializer restores the flag without
+    (`PlayerTeleport.ForceCaveState`): the serializer restores the flag without
     its effects; since v0.24.123 it also switches the cave mouths' black
     walls as walking in / out does. Cave panels broken since come back
     from one intact copy each (`Game/PanelKeeper`, v0.24.123: a swing
@@ -92,7 +92,7 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
   With *Logs in the inventory* on, the `logs` header keeps the stored
   count and it is set back when the restore ends (`LogStore.Apply`,
   v0.24.135; the game's own `_logs` round trip was unreliable once).
-  **Rides** (v0.24.201-202, `Game/RideModes`, `ride` header =
+  **Rides** (v0.24.201-202, `Game/RideTools`, `ride` header =
   `Data/RideState`): a capture on a zipline, log sled, hang glider (held
   or flying) or cliff climb notes it (read before the capture's frames);
   a Quick load (after the hands are back - the climbing axe) and a Full
@@ -102,7 +102,7 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
   dropped glider picked up), on the cliff. Before a Quick load a ride in
   flight is ended and a held glider dropped (one not in the save is then
   deleted by the restore). Ropes (cave ropes, fishing stands, the built
-  Climbing Rope): `Game/RopeClimb` (`rope`) - since T-0065 entered from
+  Climbing Rope): `Game/RopeTools` (`rope`) - since T-0065 entered from
   the bottom, the rope picked by path and nearest the captured spot (built
   ropes share one path), the captured height set again once the climb
   idles (`... : on the rope at y 35.0.`); before, the top entry put the

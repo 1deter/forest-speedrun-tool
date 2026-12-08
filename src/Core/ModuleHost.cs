@@ -114,6 +114,21 @@ namespace ForestOverlay.Core
             Register(module);
         }
 
+        /// Modules the practice file registered (T-0474).
+        public int PackModules { get; private set; }
+
+        /// The practice file's modules at `slot` of the run file's order
+        /// (Plugin.BuildModules); nothing when `pack` is null. A pack that
+        /// throws loses that slot only: the run file's modules still build.
+        public void RegisterPack(IModulePack pack, PackSlot slot)
+        {
+            if (pack == null) return;
+            int before = _modules.Count;
+            try { pack.Register(this, slot); }
+            catch (Exception ex) { _ctx.Log.LogError("Practice pack: its " + slot + " modules threw while registering - " + ex); }
+            PackModules += _modules.Count - before;
+        }
+
         public void Register(OverlayModule module)
         {
             module.Host = this;

@@ -3,7 +3,8 @@
 #   irm https://forest.deter.cloud/install.ps1 | iex
 #
 # Installs BepInEx 5.4 (pinned, hash-checked) into The Forest if it is not
-# there yet, then the latest ForestOverlay.dll into BepInEx\plugins.
+# there yet, then the latest ForestOverlay.dll and its practice tools
+# (ForestOverlay.Practice.dll) into BepInEx\plugins.
 # Touches nothing else: no saves, no BepInEx\config, no admin rights.
 # Another game folder: set $env:FOREST_DIR = "D:\Games\The Forest" first.
 # Windows PowerShell 5.1 compatible (decisions.md *One-command install*).
@@ -17,6 +18,7 @@
     $BepInExUrl = "https://github.com/BepInEx/BepInEx/releases/download/v$BepInExVersion/BepInEx_win_x64_$BepInExVersion.zip"
     $BepInExSha256 = '82F9878551030F54657792C0740D9D51A09500EEAE1FBA21106B0C441E6732C4'
     $PluginUrl = 'https://github.com/1deter/forest-speedrun-tool/releases/latest/download/ForestOverlay.dll'
+    $PracticeUrl = 'https://github.com/1deter/forest-speedrun-tool/releases/latest/download/ForestOverlay.Practice.dll'
 
     function Say($text, $color) { if ($color) { Write-Host $text -ForegroundColor $color } else { Write-Host $text } }
 
@@ -110,7 +112,8 @@
             return
         }
         # A second copy (ForestOverlay(1).dll from a browser) would load twice.
-        Get-ChildItem -LiteralPath $plugins -Filter 'ForestOverlay*.dll' | Where-Object { $_.Name -ne 'ForestOverlay.dll' } | ForEach-Object {
+        # ForestOverlay.Practice.dll is not a copy: it is the practice tools' file.
+        Get-ChildItem -LiteralPath $plugins -Filter 'ForestOverlay*.dll' | Where-Object { $_.Name -ne 'ForestOverlay.dll' -and $_.Name -ne 'ForestOverlay.Practice.dll' } | ForEach-Object {
             Move-Item -LiteralPath $_.FullName -Destination ($_.FullName + '.old') -Force
             Say "Renamed $($_.Name) to $($_.Name).old (a second copy would load twice)."
         }
@@ -119,6 +122,18 @@
         Copy-Item -LiteralPath $dll -Destination $target -Force
         $version = [Diagnostics.FileVersionInfo]::GetVersionInfo($target).ProductVersion -replace '\+.*$', ''
         if ($updated) { Say "ForestOverlay $version installed (replaced the old copy)." } else { Say "ForestOverlay $version installed." }
+
+        # The practice tools, a second file of the same release (T-0474).
+        # Optional: the overlay runs without it, so a failed download only says so.
+        $practice = Join-Path $tmp 'ForestOverlay.Practice.dll'
+        try {
+            Invoke-WebRequest -Uri $PracticeUrl -OutFile $practice -UseBasicParsing
+            if ((Get-Item -LiteralPath $practice).Length -lt 10000) { throw 'the download looks broken' }
+            Copy-Item -LiteralPath $practice -Destination (Join-Path $plugins 'ForestOverlay.Practice.dll') -Force
+            Say 'Practice tools installed.'
+        } catch {
+            Say "The practice tools were not installed ($($_.Exception.Message)); run the installer again later for them." Yellow
+        }
 
         Say ''
         Say 'Done. Start The Forest as usual and press F2 for the overlay.' Green

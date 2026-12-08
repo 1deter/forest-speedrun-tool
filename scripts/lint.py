@@ -189,6 +189,136 @@ def check_dev_sources(csproj, exists=None):
             for p in dev_sources(csproj) if not exists(p)]
 
 
+# ---------------------------------------------------------------- the run file (T-0474)
+
+PRACTICE_PROPS = "practice/Sources.props"
+PRACTICE_ENTRY = re.compile(r'<Practice(?:Dev)?Sources\s+Include="\$\(RepoRoot\)([^"]+)"')
+TYPE_DECL = re.compile(r"^(?: {0}| {4})(?:[a-z]+\s+)*(?:class|struct|interface|enum)\s+([A-Z]\w*)")
+
+
+def practice_sources(props):
+    """The entries practice/Sources.props lists (PracticeSources and PracticeDevSources): files, or a folder/**."""
+    return [m.group(1).replace("\\", "/") for m in PRACTICE_ENTRY.finditer(props)]
+
+
+def entry_pattern(entry):
+    """An MSBuild include (`**` any folders, `*` within a name) as a regex over repo-relative paths."""
+    out = ""
+    i = 0
+    while i < len(entry):
+        if entry.startswith("**/", i):
+            out += "(?:.*/)?"
+            i += 3
+        elif entry.startswith("**", i):
+            out += ".*"
+            i += 2
+        elif entry[i] == "*":
+            out += "[^/]*"
+            i += 1
+        else:
+            out += re.escape(entry[i])
+            i += 1
+    return re.compile(out + "$")
+
+
+def in_entries(path, entries):
+    return any(entry_pattern(e).match(path) for e in entries)
+
+
+def check_practice_sources(props, files=None):
+    """Every practice/Sources.props entry matches a tracked file: a renamed or moved practice file would fall back
+    into the run file."""
+    files = tracked_files() if files is None else files
+    return [Problem("%s names %s, which matches no file" % (PRACTICE_PROPS, p),
+                    "the run file leaves out only the files the list names: a practice file renamed or moved is built "
+                    "into the run file and missing from the practice file (T-0474)",
+                    "put the file's new path in %s (or drop the entry if the file is gone), then build -c Release"
+                    % PRACTICE_PROPS)
+            for p in practice_sources(props) if not any(entry_pattern(p).match(f) for f in files)]
+
+
+# A word before a name that makes it a type: `new X`, `return X.Y`, `static X f`. Any other word before it
+# (`IDeathTools DeathTools;`) declares a member of that name, and `.X` is a member access.
+TYPE_LEAD = {"new", "return", "is", "as", "in", "out", "ref", "case", "else", "throw", "static", "public", "private",
+             "internal", "protected", "readonly", "const", "override", "virtual", "abstract", "params", "this",
+             "typeof", "default", "sizeof", "yield", "await", "using", "where", "foreach", "var", "class", "struct",
+             "interface", "enum", "sealed", "partial"}
+
+
+def without_dev_blocks(text):
+    """The text with `#if DEV` ... `#endif` blocks blanked (line numbers kept): what Release compiles."""
+    out, skip = [], []
+    for line in text.splitlines():
+        s = line.strip()
+        if s.startswith("#if"):
+            skip.append(s == "#if DEV")
+            out.append("")
+            continue
+        if s.startswith("#else") and skip:
+            skip[-1] = not skip[-1]
+            out.append("")
+            continue
+        if s.startswith("#endif") and skip:
+            skip.pop()
+            out.append("")
+            continue
+        out.append("" if any(skip) else line)
+    return "\n".join(out)
+
+
+def runfile_hits(texts, dev, practice):
+    """[(path, line, what)] - the run file's Release compile set (src/ minus DevSources minus practice/Sources.props)
+    declaring a Practice-kind module or naming a type only the practice file declares (T-0474)."""
+    pack_types = {}
+    run = []
+    for path, text in texts:
+        if in_entries(path, practice):
+            for n, code in code_lines(text):
+                m = TYPE_DECL.match(code)
+                if m:
+                    pack_types.setdefault(m.group(1), path)
+        elif path not in dev:
+            run.append((path, text))
+    run_types = set()
+    for path, text in run:
+        for n, code in code_lines(text):
+            m = TYPE_DECL.match(code)
+            if m:
+                run_types.add(m.group(1))
+    names = dict((t, p) for t, p in pack_types.items() if t not in run_types)
+    if not names:
+        return []
+    token = re.compile(r"\b(%s)\b" % "|".join(sorted(names)))
+    out = []
+    for path, text in run:
+        release = without_dev_blocks(text)
+        m = KIND_DECL.search(release)
+        if m and m.group(1) != "Core":
+            out.append((path, 0, "declares a %s module" % m.group(1)))
+        for n, code in code_lines(release):
+            seen = set()
+            for t in token.finditer(code):
+                before = code[:t.start()].rstrip()
+                if before.endswith("."):
+                    continue
+                lead = re.search(r"(\w+)$", before)
+                if lead and lead.group(1) not in TYPE_LEAD:
+                    continue
+                if t.group(1) not in seen:
+                    seen.add(t.group(1))
+                    out.append((path, n, "names %s (%s)" % (t.group(1), names[t.group(1)])))
+    return out
+
+
+def check_runfile(hits):
+    return [Problem("%s:%d %s, but is in the run file" % (p, n, what) if n else "%s %s, but is in the run file" % (p, what),
+                    "the run file holds no practice tool and must build without the practice file "
+                    "(decisions.md *Refactor and race build*, T-0474)",
+                    "add the file to %s, or move the practice part out of it (a Core seam on ModuleContext, "
+                    "src/CLAUDE.md); then build -c Release and -c Dev" % PRACTICE_PROPS)
+            for p, n, what in hits]
+
+
 # ---------------------------------------------------------------- gotcha markers
 
 GOTCHAS = "docs/gotchas.md"
@@ -1017,17 +1147,24 @@ def ps_code(text):
 
 
 def check_deploy(text):
-    """scripts/deploy.ps1 copies the plugin DLL and nothing else (gotcha 10): runners only get what is in the DLL."""
+    """scripts/deploy.ps1 copies the plugin DLLs and nothing else (gotcha 10): runners only get what is in the
+    release's files - the run file ForestOverlay.dll and the practice file ForestOverlay.Practice.dll (T-0474)."""
     code = ps_code(text)
     probs = []
-    why = ("a file only deploy.ps1 copies is missing for every runner, who installs the DLL alone (gotcha 10: "
+    why = ("a file only deploy.ps1 copies is missing for every runner, who installs the release's DLLs alone (gotcha 10: "
            "the 100% list did exactly that)")
-    fix = "embed the data in the DLL (src/Data/ShippedData.cs, an EmbeddedResource) and keep deploy.ps1 copying $dll only"
+    fix = ("embed the data in the DLL (src/Data/ShippedData.cs, an EmbeddedResource) and keep deploy.ps1 copying "
+           "$dll and the practice DLL only")
     dll_var = None
+    dll_vars = set()
     for l in code:
         m = re.match(r"\s*\$(\w+)\s*=.*ForestOverlay\.dll", l)
         if m:
             dll_var = m.group(1)
+            dll_vars.add(m.group(1))
+        m = re.match(r"\s*\$(\w+)\s*=.*Join-Path\s+\$root\b.*ForestOverlay\.Practice\.dll", l)
+        if m:
+            dll_vars.add(m.group(1))
     copies = 0
     for n, l in enumerate(code, 1):
         m = PS_COPY.search(l)
@@ -1037,7 +1174,7 @@ def check_deploy(text):
         args = [a for a in m.group(2).replace(",", " ").split() if not a.startswith("-") or a.lower() == "-path"]
         args = [a for a in args if a.lower() != "-path"]
         src = args[0] if args else ""
-        if dll_var is None or src.strip("\"'") != "$" + dll_var:
+        if dll_var is None or src.strip("\"'")[1:] not in dll_vars or not src.strip("\"'").startswith("$"):
             probs.append(Problem("%s:%d copies %s, not the plugin DLL: %s" % (DEPLOY, n, src or "?", l.strip()), why, fix))
     if copies == 0:
         probs.append(Problem("%s has no Copy-Item of the plugin DLL" % DEPLOY,
@@ -1200,6 +1337,9 @@ def main(argv=None):
     probs = check_versions(csproj, read(PLUGIN), read(CHANGELOG))
     probs += check_removes(csproj, project_folders())
     probs += check_dev_sources(csproj)
+    props = read(PRACTICE_PROPS)
+    probs += check_practice_sources(props)
+    probs += check_runfile(runfile_hits(src_texts(), set(dev_sources(csproj)), practice_sources(props)))
     probs += check_gotchas(gotcha_numbers(read(GOTCHAS)), index_lines(), task_statuses())
     probs += log_catalogue.check()
     probs += check_quality(*quality_doc(read(QUALITY)), statuses=task_statuses(), files=tracked_files())

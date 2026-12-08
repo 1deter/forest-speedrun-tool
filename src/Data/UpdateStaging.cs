@@ -32,6 +32,29 @@ namespace ForestOverlay.Data
         public const string BackupSuffix = ".bak";
         public const string AsideSuffix = ".old";
 
+        /// The practice file (T-0474): staged beside the run file as
+        /// ForestOverlay.Practice.dll.pending, which the patcher installs
+        /// like the run file's; never a stray copy or a stale pending.
+        public const string PracticeFile = "ForestOverlay.Practice.dll";
+        public const string PracticeAssemblyName = "ForestOverlay.Practice";
+
+        public static string PracticePath(string ownPath)
+        {
+            return Path.Combine(Path.GetDirectoryName(ownPath), PracticeFile);
+        }
+
+        public static string PracticePendingPath(string ownPath)
+        {
+            return PracticePath(ownPath) + PendingSuffix;
+        }
+
+        /// The practice file of release `version` ("0.24.440"), straight
+        /// from the release's download address (no API call).
+        public static string PracticeAssetUrl(string repo, string version)
+        {
+            return "https://github.com/" + repo + "/releases/download/v" + version + "/" + PracticeFile;
+        }
+
         /// The name the patcher installs.
         public static string CanonicalPath(string ownPath)
         {
@@ -99,6 +122,7 @@ namespace ForestOverlay.Data
         {
             if (string.IsNullOrEmpty(fileName)) return false;
             if (string.Equals(fileName, PluginFile, StringComparison.OrdinalIgnoreCase)) return false;
+            if (string.Equals(fileName, PracticeFile, StringComparison.OrdinalIgnoreCase)) return false;
             return fileName.StartsWith(AssemblyName, StringComparison.OrdinalIgnoreCase) &&
                    fileName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase);
         }

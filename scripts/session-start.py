@@ -297,6 +297,9 @@ def check_release():
         return "no v* tag found"
     status, _, _ = http("https://github.com/%s/releases/download/%s/ForestOverlay.dll" % (REPO, tag), "HEAD")
     attached = {200: "DLL attached"}.get(status, "DLL NOT attached yet (%s)" % status)
+    # The practice file, the release's second asset since T-0474.
+    pstatus, _, _ = http("https://github.com/%s/releases/download/%s/ForestOverlay.Practice.dll" % (REPO, tag), "HEAD")
+    attached += ", practice DLL attached" if pstatus == 200 else ", practice DLL NOT attached (%s)" % pstatus
     pending = cleanup.git("rev-list", "--count", "%s..%s" % (tag, cleanup.BASE), "--", *PLUGIN_PATHS)
     note = ""
     if pending and pending != "0":

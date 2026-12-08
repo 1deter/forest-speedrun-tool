@@ -487,7 +487,7 @@ namespace ForestOverlay.Game
             }
 
             s.GodModeWasOn = DeathHooks.IsGodMode();
-            if (!s.GodModeWasOn) DeathHooks.SetGodMode(true);
+            if (!s.GodModeWasOn) DeathTools.SetGodMode(true);
             s.PlayerLoc = GetPlayerLoc();
             if (SetOverlayUi != null) SetOverlayUi(false);
             _saved = s;
@@ -543,7 +543,7 @@ namespace ForestOverlay.Game
                     if (s.Overlays[i].Key != null) s.Overlays[i].Key.enabled = s.Overlays[i].Value;
                 for (int i = 0; i < s.Hud.Count; i++)
                     if (s.Hud[i].Key != null) s.Hud[i].Key.cullingMask = s.Hud[i].Value;
-                if (!s.GodModeWasOn) DeathHooks.SetGodMode(false);
+                if (!s.GodModeWasOn) DeathTools.SetGodMode(false);
                 SetPlayerLoc(s.PlayerLoc);
                 if (SetOverlayUi != null) SetOverlayUi(true);
             }
@@ -588,7 +588,7 @@ namespace ForestOverlay.Game
             Set(stats, "HealthTarget", 100f);
             Set(stats, "Stamina", 100f);
             Set(stats, "Energy", 100f);
-            DeathHooks.ClearBlood();
+            DeathTools.ClearBlood();
         }
 
         private static void HoldSun(float sunTime)

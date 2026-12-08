@@ -51,6 +51,17 @@ namespace ForestOverlay.Core
         float DrawToggles(float y, float w);
     }
 
+    /// The Inventory tab's gameplay mods (InventoryToolsModule, Practice
+    /// kind, T-0474): logs in the inventory, item caps, fast building. Null
+    /// without the practice file, where the tab is the list alone.
+    public interface IInventoryTools
+    {
+        /// The rows above the item list from `y` across the tab width; returns the y below.
+        float DrawTools(float y, float tabW);
+        /// The Logs HUD value ("3 / 5"), or null when logs are not stored.
+        string LogsHud { get; }
+    }
+
     /// A runner spot's start state as text (SavestateModule), for the
     /// upload's start-state resend (T-0194). Null when there is none.
     public interface IStartStates

@@ -15,8 +15,8 @@ namespace ForestOverlay.Game
     // The game acts on an action where a script READS it through
     // TheForest.Utils.Input; on a press the script is on the stack. While the
     // input overlay shows game input, postfixes on Input.GetButtonDown /
-    // GetButtonUp / GetButton (after InputInject's, so the bridge's and a
-    // replay's values count; InputInject's transpiler routes the delayed /
+    // GetButtonUp / GetButton (after InputInject's, Priority.First, so the bridge's and a
+    // replay's values count; Game/InputReroute's transpiler routes the delayed /
     // tap reads through the same three) walk the stack once per press, for the
     // actions on the shown tiles only, and publish the reader's word
     // (Data/ActionFunctions). No walk on a frame without a press; a held
@@ -100,7 +100,7 @@ namespace ForestOverlay.Game
             if (_harmony != null) return;
             try
             {
-                string err = InputInject.Install(_log, _guid);   // the reads funnel through its three patched statics
+                string err = InputReroute.Install(_log, _guid);   // the delayed / tap reads funnel through the three patched statics
                 Type input = GameBridge.FindGameType("TheForest.Utils.Input");
                 if (input == null) { Status = "TheForest.Utils.Input not found"; return; }
                 Harmony h = new Harmony(_guid + HarmonyTail);

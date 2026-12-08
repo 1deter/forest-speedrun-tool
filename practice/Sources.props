@@ -1,0 +1,150 @@
+<Project>
+  <!--
+    Which sources go into which file (T-0474; docs/decisions.md *Refactor
+    and race build*). Imported by ForestOverlay.csproj (which leaves these
+    out) and by practice/ForestOverlay.Practice.csproj (which compiles
+    them). The files stay where they are under src/; this list is what
+    decides the assembly. Dependencies point one way: the practice file
+    uses the run file's types, never the reverse - the compiler enforces it.
+
+      PracticeSources     the practice file, every configuration
+      PracticeDevSources  the practice file, Dev configuration only (the dev
+                          tools that drive practice: QA, the bridge, TAS,
+                          the Developer tab); the other dev tooling stays
+                          in the run file's Dev build (ForestOverlay.csproj
+                          DevSources)
+  -->
+  <PropertyGroup>
+    <RepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))\</RepoRoot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The pack's entry point: registers the modules below. -->
+    <PracticeSources Include="$(RepoRoot)src/Practice/**/*.cs" />
+
+    <!-- Practice modules (docs/decisions.md *Module kinds*). -->
+    <PracticeSources Include="$(RepoRoot)src/Modules/PracticeModule.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Modules/SavestateModule.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Modules/PracticeRunModule*.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Modules/DeathModule.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Modules/CommunityModule*.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Modules/MapModule.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Modules/PaintModule.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Modules/DebugViewModule.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Modules/ZoneEditorModule.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Modules/InventoryToolsModule.cs" />
+
+    <!-- Their keepers and readers in Game/. -->
+    <PracticeSources Include="$(RepoRoot)src/Game/ActionRecorder.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/AnimReader.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/AnimReset.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/AnimalKeeper.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/AreaKeeper.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/ArmsReplica.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/BlueprintKeeper.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/BookClose.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/BookPages.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/BossHold.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/BreakableKeeper.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/BuildMode.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/BuildWatch.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/ColdReset.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/ElevatorKeeper.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/ElevatorRides.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/EnemyKeeper.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/FireKeeper.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/FullCapacityWatch.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/GameSave.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/GreebleKeeper.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/KeypadDoorKeeper.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/MeganKeeper.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/NatureGuideKeeper.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/NatureKeeper.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/PaintDraw.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/PanelKeeper.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/PathfindingWatch.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/PickupKeeper.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/PlayerHold.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/PlayerKeep.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/ReplayDraw.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/SavestateBridge.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/SlidingDoorKeeper.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/SlotInfoGuard.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/SunSync.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/SurfaceProbe.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/TodoListKeeper.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/TrajectoryView.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/WeatherKeeper.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/WreckClearing.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/DebugViews.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/DeathTools.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/DeathSequence.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/ItemCapPatch.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/FastBuild.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/LogStore.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/LogStoreTables.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/ZonePreview.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/PlayerTeleport.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/RideTools.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/RopeTools.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/SceneCache.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/SetupHold.cs" />
+
+    <!-- Pure logic only the practice tools use. -->
+    <PracticeSources Include="$(RepoRoot)src/Data/ArmCause.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/BlueprintState.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/BookPageState.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/ColdNote.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/DepthMath.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/EditDebounce.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/GreebleRecord.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/HeldReport.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/KeptRead.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/LevelText.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/LineBuffer.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/MapView.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/PaintSet.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/ReplayLabels.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/ReplayMarks.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/ResetPlan.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/RunLineRules.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/SlotSaveFlags.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/SpeedGraph.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/SpotUploadStatus.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/StartStrip.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/StartedSet.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/WeatherState.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/WreckSites.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/ZoneBuilder.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/ZoneDisplay.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/ZoneEditorLegend.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/CheckpointMarks.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/LookupCache.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/DeathProgress.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/ExtraLines.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/KeptBush.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/LitFires.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/PositionKey.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/RibbonPath.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/RideState.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/SpawnMark.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/SpeedRamp.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/VolumeFilter.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The dev tools that drive the practice tools: in the practice file of the Dev build only. -->
+    <PracticeDevSources Include="$(RepoRoot)src/Modules/BridgeModule.cs" />
+    <PracticeDevSources Include="$(RepoRoot)src/Modules/DeveloperModule.cs" />
+    <PracticeDevSources Include="$(RepoRoot)src/Modules/QaModule.cs" />
+    <PracticeDevSources Include="$(RepoRoot)src/Modules/TasModule.cs" />
+    <PracticeDevSources Include="$(RepoRoot)src/Modules/LiveLinkModule.cs" />
+    <PracticeDevSources Include="$(RepoRoot)src/Game/AnimProbe.cs" />
+    <PracticeDevSources Include="$(RepoRoot)src/Game/InputInject.cs" />
+    <PracticeDevSources Include="$(RepoRoot)src/Game/InputSeam.cs" />
+    <PracticeDevSources Include="$(RepoRoot)src/Game/TasInput.cs" />
+    <PracticeDevSources Include="$(RepoRoot)src/Data/InjectedInputs.cs" />
+    <PracticeDevSources Include="$(RepoRoot)src/Data/TasRecording.cs" />
+    <PracticeDevSources Include="$(RepoRoot)src/Game/AerialCapture.cs" />
+  </ItemGroup>
+</Project>

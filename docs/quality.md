@@ -58,7 +58,7 @@ projects (they are each area's evidence) and the root files.
 
 ### Savestates
 
-Paths: `src/Modules/SavestateModule.cs` `src/Game/SavestateBridge.cs` `src/Game/*Keeper.cs` `src/Game/{AnimReset,BookClose,BookPages,BossHold,BuildMode,ColdReset,CutsceneAudio,DeathSequence,ElevatorRides,EndgameLoader,FullCapacityWatch,MenuClose,PathfindingWatch,PlayerHold,PlayerKeep,PrefabList,RideModes,RopeClimb,SceneCache,SetupHold,SlotInfoGuard,Stance,SunSync,TitleLoad,TransformPath,WreckClearing,WreckNav}.cs` `src/Data/{BlueprintState,ColdNote,DeathProgress,BookPageState,CapturedAreas,ChoppedTree,CheckpointStates,KeepLoaded,LevelText,LookupCache,StartedSet,WreckSites,WreckCuts,EnemyRecord,VectorText,GreebleRecord,PickupMatch,PositionKey,KeptRead,RideState,SavestateFile,SlotSaveFlags,SpawnMark,DroppedPoses,DespawnTimer,WeatherState,LitFires,KeptBush,AnimalStates,AnimalSpawns,ResetPlan}.cs` `scripts/save-diff.py` `scripts/save-diff-noise.txt` `docs/savestates.md`
+Paths: `src/Modules/SavestateModule.cs` `src/Game/SavestateBridge.cs` `src/Game/*Keeper.cs` `src/Game/{AnimReset,BookClose,BookPages,BossHold,BuildMode,ColdReset,CutsceneAudio,DeathSequence,ElevatorRides,EndgameLoader,FullCapacityWatch,MenuClose,PathfindingWatch,PlayerHold,PlayerKeep,PrefabList,RideModes,RideTools,RopeClimb,RopeTools,SceneCache,SetupHold,SlotInfoGuard,Stance,SunSync,TitleLoad,TransformPath,WreckClearing,WreckNav}.cs` `src/Data/{BlueprintState,ColdNote,DeathProgress,BookPageState,CapturedAreas,ChoppedTree,CheckpointStates,KeepLoaded,LevelText,LookupCache,StartedSet,WreckSites,WreckCuts,EnemyRecord,VectorText,GreebleRecord,PickupMatch,PositionKey,KeptRead,RideState,SavestateFile,SlotSaveFlags,SpawnMark,DroppedPoses,DespawnTimer,WeatherState,LitFires,KeptBush,AnimalStates,AnimalSpawns,ResetPlan}.cs` `scripts/save-diff.py` `scripts/save-diff-noise.txt` `docs/savestates.md`
 
 - Verification **A**: SavestateFile (33), CheckpointStates (21) and the
   record tests; the e2e `restores` journey (in place, with a load, the
@@ -115,7 +115,7 @@ LiveSplit, uploads.
 
 ### Practice
 
-Paths: `src/Modules/{PracticeModule,DeathModule,DeathReloadModule,PaintModule,ZoneEditorModule}.cs` `src/Game/{PaintDraw,SurfaceProbe}.cs` `src/Data/{PaintSet,DepthMath}.cs` `src/Modules/CommunityModule*.cs` `src/Core/PracticeState.cs` `src/Game/{AreaReport,DeathHooks,FastBuild,ItemCapPatch,LogStore,LogStoreTables,ZonePreview}.cs` `src/Data/{CommunityIndex,DeathPlan,EditDebounce,HeldReport,ItemCaps,LocationLibrary,SafeFile,SegmentBundle,SegmentFormat,SegmentLibrary,Segments,SpotUploadStatus,StartStrip,ZoneBuilder,ZoneDisplay,ZoneEditorLegend}.cs` `locations/` `community/` `scripts/community-index.py`
+Paths: `src/Modules/{PracticeModule,DeathModule,DeathReloadModule,PaintModule,ZoneEditorModule}.cs` `src/Game/{PaintDraw,SurfaceProbe}.cs` `src/Data/{PaintSet,DepthMath}.cs` `src/Modules/CommunityModule*.cs` `src/Core/PracticeState.cs` `src/Game/{AreaReport,DeathHooks,DeathTools,FastBuild,ItemCapPatch,LogStore,LogStoreTables,PlayerTeleport,SlotReload,ZonePreview}.cs` `src/Data/{CommunityIndex,DeathPlan,EditDebounce,HeldReport,ItemCaps,LocationLibrary,SafeFile,SegmentBundle,SegmentFormat,SegmentLibrary,Segments,SpotUploadStatus,StartStrip,ZoneBuilder,ZoneDisplay,ZoneEditorLegend}.cs` `locations/` `community/` `scripts/community-index.py`
 
 Spots and their editor, teleports, Go / Restart, death reload and revive,
 sharing and community packs, the gameplay mods ("ON NOW").
@@ -159,7 +159,7 @@ Paths: `src/Modules/RunModeModule*.cs` `src/Modules/RunUploadModule.Attempts.cs`
 
 ### Information tabs
 
-Paths: `src/Modules/{CollectiblesModule,InventoryModule,MapModule,RunInfoModule}.cs` `src/Game/{AslValues,DrawingsReader,InventoryReader,MapRelief,NatureGuideReader,PassengerReader,PlaneSite,SurvivalBookReader}.cs` `src/Data/{CollectionList,HudLines,InventoryFilter,MapView,ReliefImage}.cs` `collectibles/`
+Paths: `src/Modules/{CollectiblesModule,InventoryModule,InventoryToolsModule,MapModule,RunInfoModule}.cs` `src/Game/{AslValues,DrawingsReader,InventoryReader,MapRelief,NatureGuideReader,PassengerReader,PlaneSite,SurvivalBookReader}.cs` `src/Data/{CollectionList,HudLines,InventoryFilter,MapView,ReliefImage}.cs` `collectibles/`
 
 HUD readouts, inventory, the 100% checklist, nature guide, To Do list,
 the Map tab.
@@ -177,7 +177,7 @@ the Map tab.
 
 ### Plugin core and UI
 
-Paths: `src/Plugin.cs` `src/CLAUDE.md` `tests/CLAUDE.md` `src/Core/{BepLog,CrispText,CursorController,HotkeyMap,HudBuilder,HudLineTips,HudSettings,HudWidgets,HudWidgets.Profiles,HudWidgets.Snap,IRunTimer,Lifecycle,ModuleContext,ModuleHost,ModuleProfile,ModuleServices,NetworkSwitches,Notice,OverlayModule,UiKit,UiText,WinPx}.cs` `src/Modules/{MainWindowModule,SettingsModule,InputOverlayModule,GameControlsModule}.cs` `src/Game/{FastField,ActionReaders,ExtraBindingMaps,GameActions,GameBridge,GameInput,GameMessageLines,PlayerRef}.cs` `src/Data/{IDataLog,FolderStamp,ExtraBindings,KeyText,KeyGroups,HudTrend,HudLayout,ActionFunctions,InputActions,InputLayout,HudProfile,ProfileUnits,HudSnap,WindowRects,PageGrouping,TextMemo,TextOutline,TrailClip,CometPath,UiPalette,UiScale,GameLinesState}.cs` `ForestOverlay.csproj` `src/Data/ForestOverlay.Data.csproj`
+Paths: `src/Plugin.cs` `src/CLAUDE.md` `tests/CLAUDE.md` `src/Core/{BepLog,CrispText,CursorController,HotkeyMap,HudBuilder,HudLineTips,HudSettings,HudWidgets,HudWidgets.Profiles,HudWidgets.Snap,IRunTimer,Lifecycle,ModuleContext,ModuleHost,ModuleProfile,ModuleServices,NetworkSwitches,Notice,OverlayModule,IModulePack,PracticePack,UiKit,UiText,WinPx}.cs` `src/Practice/` `src/Data/PracticePackRules.cs` `practice/` `src/Modules/{MainWindowModule,SettingsModule,InputOverlayModule,GameControlsModule}.cs` `src/Game/{FastField,ActionReaders,InputReroute,ExtraBindingMaps,GameActions,GameBridge,GameInput,GameMessageLines,PlayerRef}.cs` `src/Data/{IDataLog,FolderStamp,ExtraBindings,KeyText,KeyGroups,HudTrend,HudLayout,ActionFunctions,InputActions,InputLayout,HudProfile,ProfileUnits,HudSnap,WindowRects,PageGrouping,TextMemo,TextOutline,TrailClip,CometPath,UiPalette,UiScale,GameLinesState}.cs` `ForestOverlay.csproj` `src/Data/ForestOverlay.Data.csproj`
 
 The module host, window and tabs, hotkeys, cursor, input block, HUD
 builder, notice, settings, the reflection helpers.
@@ -249,7 +249,7 @@ Paths: `src/Modules/TasModule.cs` `src/Game/{TasInput,TrajectoryView}.cs` `src/D
 
 ### Dev tools
 
-Paths: `src/Modules/{DebugViewModule,DeveloperModule,DumpModule,ExplorerModule}.cs` `src/{GameDumper,TypeExplorer}.cs` `src/Game/{AerialCapture,AnimProbe,DebugDraw,FsmExport,TerrainDump,WorldDump}.cs` `src/Data/{VolumeFilter,DumpText}.cs` `tools/ILScan/` `tests/ILScan.Tests/`
+Paths: `src/Modules/{DebugViewModule,DeveloperModule,DumpModule,ExplorerModule}.cs` `src/{GameDumper,TypeExplorer}.cs` `src/Game/{AerialCapture,AnimProbe,DebugDraw,DebugViews,FsmExport,TerrainDump,WorldDump}.cs` `src/Data/{VolumeFilter,DumpText}.cs` `tools/ILScan/` `tests/ILScan.Tests/`
 
 Debug views and freecam, the explorer, dumps, the FSM / terrain / world
 exports, the offline IL scanner.
@@ -267,7 +267,7 @@ exports, the offline IL scanner.
 
 ### Bridge, e2e and QA
 
-Paths: `src/Modules/{BridgeModule,LiveLinkModule,QaModule}.cs` `src/Game/{InputInject,ObjectProbe}.cs` `src/Core/{LogKeeper,UnityErrorLog}.cs` `src/Data/{BridgeCommand,BridgeSetup,CrashFolders,InjectedInputs,LiveGuard,LiveLink,LiveSteps,LogArchive,QaList,UnityLogFilter,ZipWriter}.cs` `tools/BridgeMcp/` `tests/e2e/` `scripts/{e2e,read-report,sendinput}.py` `scripts/bridge.sh` `qa/` `docs/bridge.md`
+Paths: `src/Modules/{BridgeModule,LiveLinkModule,QaModule}.cs` `src/Game/{InputInject,InputSeam,ObjectProbe}.cs` `src/Core/{LogKeeper,UnityErrorLog}.cs` `src/Data/{BridgeCommand,BridgeSetup,CrashFolders,InjectedInputs,LiveGuard,LiveLink,LiveSteps,LogArchive,QaList,UnityLogFilter,ZipWriter}.cs` `tools/BridgeMcp/` `tests/e2e/` `scripts/{e2e,read-report,sendinput}.py` `scripts/bridge.sh` `qa/` `docs/bridge.md`
 
 - Verification **A**: BridgeCommand, BridgeMcp, GpuFault, InjectedInputs, QaList,
   ZipWriter, LogArchive tests; the bridge drives every in-game test and the

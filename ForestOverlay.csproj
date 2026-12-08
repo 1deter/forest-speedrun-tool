@@ -25,9 +25,9 @@
     they would be compiled into the net35 assembly and fail.
   -->
   <ItemGroup>
-    <Compile Remove="tools/**;tests/**;patcher/**;site/**;bot/**;tasks/**;.claude/**;src/Data/obj/**;src/Data/bin/**" />
-    <None Remove="tools/**;tests/**;patcher/**;site/**;bot/**;tasks/**;.claude/**;src/Data/obj/**;src/Data/bin/**" />
-    <EmbeddedResource Remove="tools/**;tests/**;patcher/**;site/**;bot/**;tasks/**;.claude/**;src/Data/obj/**;src/Data/bin/**" />
+    <Compile Remove="tools/**;tests/**;patcher/**;practice/**;site/**;bot/**;tasks/**;.claude/**;src/Data/obj/**;src/Data/bin/**" />
+    <None Remove="tools/**;tests/**;patcher/**;practice/**;site/**;bot/**;tasks/**;.claude/**;src/Data/obj/**;src/Data/bin/**" />
+    <EmbeddedResource Remove="tools/**;tests/**;patcher/**;practice/**;site/**;bot/**;tasks/**;.claude/**;src/Data/obj/**;src/Data/bin/**" />
   </ItemGroup>
 
   <!--
@@ -80,6 +80,22 @@
 
   <ItemGroup Condition="'$(Configuration)' != 'Dev'">
     <Compile Remove="$(DevSources)" />
+  </ItemGroup>
+
+  <!--
+    Two files (T-0474; docs/decisions.md *Refactor and race build*). This
+    project is the run file, ForestOverlay.dll: the practice tools are
+    compiled into ForestOverlay.Practice.dll by
+    practice/ForestOverlay.Practice.csproj, which this build builds right
+    after itself (BuildPracticeFile below). practice/Sources.props lists
+    which sources go there (PracticeSources; PracticeDevSources, the dev
+    tools that drive them, in the Dev build). Dependencies point one way:
+    the practice file uses the run file's types, never the reverse.
+  -->
+  <Import Project="practice/Sources.props" />
+  <ItemGroup>
+    <Compile Remove="@(PracticeSources)" />
+    <Compile Remove="@(PracticeDevSources)" />
   </ItemGroup>
 
   <!--
@@ -163,6 +179,21 @@
     behind the same HasLocalUnity condition and keep the reflection path
     as the CI fallback.
   -->
+
+  <!--
+    The practice file, built against the DLL this build just made, into the
+    same output folder and with the same version (T-0474). Restored here
+    too: `dotnet build` restores only the project it was given. Skip it
+    with -p:BuildPracticeFile=false.
+  -->
+  <Target Name="BuildPracticeFile" AfterTargets="Build" Condition="'$(BuildPracticeFile)' != 'false'">
+    <PropertyGroup>
+      <PracticeProject>$(MSBuildThisFileDirectory)practice/ForestOverlay.Practice.csproj</PracticeProject>
+      <PracticeProperties>Configuration=$(Configuration);ForestManagedPath=$(ForestManagedPath);RunFile=$(TargetPath);Version=$(Version);AssemblyVersion=$(AssemblyVersion);FileVersion=$(FileVersion)</PracticeProperties>
+    </PropertyGroup>
+    <MSBuild Projects="$(PracticeProject)" Targets="Restore" Properties="$(PracticeProperties);MSBuildRestoreSessionId=$([System.Guid]::NewGuid())" />
+    <MSBuild Projects="$(PracticeProject)" Targets="Build" Properties="$(PracticeProperties)" />
+  </Target>
 
   <Target Name="ReportUnitySource" BeforeTargets="Build">
     <Message Importance="high" Condition="'$(HasLocalUnity)' == 'true'"

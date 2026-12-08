@@ -684,7 +684,7 @@ namespace ForestOverlay.Game
             work.Start();
             Stopwatch serialize = Stopwatch.StartNew();
             r.SerializedAt = Time.realtimeSinceStartup;
-            RideModes.HeldGlider glider = null;
+            RideTools.HeldGlider glider = null;
             try
             {
                 if (ReadBool(_isSuspended))
@@ -697,7 +697,7 @@ namespace ForestOverlay.Game
                     // first (it is not saved in the hands). On this frame
                     // only, and taken back after: a capture in flight used
                     // to end the flight (RideModes, v0.24.201).
-                    glider = RideModes.DropForSave();
+                    glider = RideTools.DropForSave();
                     // GameStats.OnSerializing would rewrite the slot's info (T-0214).
                     SlotInfoGuard.Capturing = true;
                     int gcs = GC.CollectionCount(0);
@@ -725,7 +725,7 @@ namespace ForestOverlay.Game
             }
             if (glider != null)
             {
-                string back = RideModes.TakeBack(glider);
+                string back = RideTools.TakeBack(glider);
                 if (back.Length > 0) _log.LogInfo("Savestate capture: glider dropped for the save, " + back + ".");
             }
             serialize.Stop();
@@ -764,8 +764,9 @@ namespace ForestOverlay.Game
 
         /// Restores and loads started this launch - in place, with a load,
         /// a slot load (Data/KeepLoaded: a cheap restart only while none ran
-        /// since the restore it keeps, T-0212).
-        public static int Restores { get; private set; }
+        /// since the restore it keeps, T-0212). The count lives in the run
+        /// file (Game/SlotReload), which the death reload's slot load adds to.
+        public static int Restores { get { return SlotReload.Restores; } }
 
         // ------------------------------------------------------------------
         // RESTORE IN PLACE - no scene load.
@@ -784,7 +785,7 @@ namespace ForestOverlay.Game
 
             if (!Resolve() || _loadNow == null) { r.Message = "LevelSerializer.LoadNow not found"; done(r); yield break; }
             if (IsDeserializing) { r.Message = "the game is already loading"; done(r); yield break; }
-            Restores++;
+            SlotReload.CountRestore();
             EnsurePrefabs("Savestate restore (in place)");
 
             string diffError;
@@ -1028,7 +1029,7 @@ namespace ForestOverlay.Game
         {
             if (!Resolve() || _loadSavedLevel == null) return "LevelSerializer.LoadSavedLevel not found";
             if (IsDeserializing) return "the game is already loading";
-            Restores++;
+            SlotReload.CountRestore();
 
             string prep = PrepareContinue(difficulty, baseDifficulty);
 
@@ -1052,37 +1053,6 @@ namespace ForestOverlay.Game
                 _log.LogWarning("Savestate restore (load): " + inner);
                 return "LoadSavedLevel threw: " + inner.Message + (prep != null ? " (" + prep + ")" : "");
             }
-        }
-
-        /// The current slot's save, loaded without the menu: Resume() reads
-        /// the slot file, sets the difficulty from it and calls
-        /// LoadSavedLevel - exactly what LoadSave.Awake does.
-        public string LoadSlotWithoutMenu()
-        {
-            if (!Resolve() || _resume == null) return "LevelSerializer.Resume not found";
-            if (IsDeserializing) return "the game is already loading";
-            Restores++;
-
-            PrepareContinue(null, null);
-            EnsurePrefabs("Savestate slot load");
-            ResetTitleOnlyClears();
-            try
-            {
-                _resume.Invoke(null, null);
-                return null;
-            }
-            catch (Exception ex)
-            {
-                Exception inner = ex.InnerException ?? ex;
-                _log.LogWarning("Savestate slot load: " + inner);
-                return "Resume threw: " + inner.Message;
-            }
-        }
-
-        /// Game/RunReset.TitleOnlyClears (T-0531).
-        private void ResetTitleOnlyClears()
-        {
-            RunReset.TitleOnlyClears(_log, "Quick-load");
         }
 
         // A menu load sets InitType Continue on the title screen; a game
@@ -1138,7 +1108,7 @@ namespace ForestOverlay.Game
         private void EnsurePrefabs(string what)
         {
             string prefabs = PrefabList.Ensure();
-            if (prefabs != null) _log.LogInfo(what + ": " + prefabs + ".");   // log: Savestate restore, Savestate slot load
+            if (prefabs != null) _log.LogInfo(what + ": " + prefabs + ".");   // log: Savestate restore
         }
 
         /// Null when done or nothing to do, else why not.

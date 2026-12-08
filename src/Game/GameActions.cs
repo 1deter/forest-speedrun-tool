@@ -19,11 +19,31 @@ namespace ForestOverlay.Game
     //   TheForest.Utils.Input.GetButton*/GetAxis*: InputInject counts those
     //   reads and a TAS recording would take the overlay's for the game's.
     // - The bridge's injected input and a TAS replay replace the game's reads
-    //   but not Rewired's, so they are asked for here (InputInject.State,
-    //   TasInput.Replay*), in the order a replay > the real hands + injected.
+    //   but not Rewired's, so they are asked for here through Other (the Dev
+    //   practice file's Game/InputSeam; null in the run file alone, T-0474),
+    //   in the order a replay > the real hands + injected.
     // ------------------------------------------------------------------
+
+    /// What input other than the real hands is in play (IOtherInput.Mode).
+    public enum OtherInputMode { None, Adding, Blocking, Replacing }
+
+    /// Input the game reads that is not the runner's hands: a replay that
+    /// replaces it, a blocked start, or injected input added to it. Set on
+    /// GameActions.Other by the Dev practice file (T-0474).
+    public interface IOtherInput
+    {
+        OtherInputMode Mode { get; }
+        /// The action `name` held at `sign` by the replay (Replacing) or the injected input (Adding).
+        bool Held(string name, int sign);
+        /// The replay's axis value (Replacing); 0 otherwise.
+        float Axis(string name);
+    }
+
     public static class GameActions
     {
+        /// Injected / replayed input (the Dev practice file); null otherwise.
+        public static IOtherInput Other;
+
         public static InputActionTable Table { get; private set; }
 
         /// "ready" or why the actions cannot be read (shown in Edit HUD).
@@ -192,16 +212,13 @@ namespace ForestOverlay.Game
         {
             if (action < 0 || action >= _names.Length) return false;
             if (ReplayHeld != null) return ReplayHeld(action, sign);
-            TasInput.Mode mode = TasInput.Current;
-            if (mode == TasInput.Mode.Blocking) return false;
+            IOtherInput other = Other;
+            OtherInputMode mode = other != null ? other.Mode : OtherInputMode.None;
+            if (mode == OtherInputMode.Blocking) return false;
             string name = _names[action];
-            if (mode == TasInput.Mode.Playing) return TasInput.ReplayHeld(name, sign);
+            if (mode == OtherInputMode.Replacing) return other.Held(name, sign);
             if (BindPlayer() && (sign > 0 ? _button(_ids[action]) : _negative(_ids[action]))) return true;
-            if (!InputInject.State.Any) return false;
-            int frame = Time.frameCount;
-            float now = Time.realtimeSinceStartup, v;
-            if (sign > 0 && InputInject.State.Held(name, frame, now)) return true;
-            return InputInject.State.TryAxis(name, frame, now, out v) && (sign > 0 ? v > 0.1f : v < -0.1f);
+            return mode == OtherInputMode.Adding && other.Held(name, sign);
         }
 
         /// Held for many (action, sign) pairs at once (the recorder's
@@ -215,22 +232,18 @@ namespace ForestOverlay.Game
                 for (int i = 0; i < n; i++) into[i] = actions[i] >= 0 && actions[i] < _names.Length && ReplayHeld(actions[i], signs[i]);
                 return;
             }
-            TasInput.Mode mode = TasInput.Current;
-            if (mode == TasInput.Mode.Blocking) { for (int i = 0; i < n; i++) into[i] = false; return; }
-            bool bound = mode != TasInput.Mode.Playing && BindPlayer();
-            bool injected = InputInject.State.Any;
-            int frame = Time.frameCount;
-            float now = Time.realtimeSinceStartup, v;
+            IOtherInput other = Other;
+            OtherInputMode mode = other != null ? other.Mode : OtherInputMode.None;
+            if (mode == OtherInputMode.Blocking) { for (int i = 0; i < n; i++) into[i] = false; return; }
+            bool bound = mode != OtherInputMode.Replacing && BindPlayer();
             for (int i = 0; i < n; i++)
             {
                 int action = actions[i], sign = signs[i];
                 if (action < 0 || action >= _names.Length) { into[i] = false; continue; }
                 string name = _names[action];
-                if (mode == TasInput.Mode.Playing) { into[i] = TasInput.ReplayHeld(name, sign); continue; }
+                if (mode == OtherInputMode.Replacing) { into[i] = other.Held(name, sign); continue; }
                 if (bound && (sign > 0 ? _button(_ids[action]) : _negative(_ids[action]))) { into[i] = true; continue; }
-                if (!injected) { into[i] = false; continue; }
-                into[i] = (sign > 0 && InputInject.State.Held(name, frame, now)) ||
-                          (InputInject.State.TryAxis(name, frame, now, out v) && (sign > 0 ? v > 0.1f : v < -0.1f));
+                into[i] = mode == OtherInputMode.Adding && other.Held(name, sign);
             }
         }
 
@@ -239,9 +252,10 @@ namespace ForestOverlay.Game
         public static float Axis(string name)
         {
             if (ReplayHeld != null) return 0f;   // a replay has no mouse track here: the box keeps still
-            TasInput.Mode mode = TasInput.Current;
-            if (mode == TasInput.Mode.Blocking) return 0f;
-            if (mode == TasInput.Mode.Playing) return TasInput.ReplayAxis(name);
+            IOtherInput other = Other;
+            OtherInputMode mode = other != null ? other.Mode : OtherInputMode.None;
+            if (mode == OtherInputMode.Blocking) return 0f;
+            if (mode == OtherInputMode.Replacing) return other.Axis(name);
             if (Table == null) return float.NaN;
             int action = Table.IndexOf(name);
             if (action < 0 || !BindPlayer()) return float.NaN;

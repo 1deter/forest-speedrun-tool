@@ -1,4 +1,6 @@
+using BepInEx.Configuration;
 using ForestOverlay.Core;
+using ForestOverlay.Data;
 using UnityEngine;
 
 namespace ForestOverlay.Modules
@@ -63,6 +65,33 @@ namespace ForestOverlay.Modules
                 ctx.Runner.StartCoroutine(_checker.Check());
             else
                 ctx.Log.LogWarning("No coroutine runner - update check skipped.");
+
+            FetchPracticeFileIfDue(ctx);
+        }
+
+        // The practice file of this version (T-0474; author, 2026-12-08:
+        // an install updating from a one-file version keeps its practice
+        // tools): fetched once on the first two-file launch of an install
+        // that ran before, and whenever the one beside the run file is
+        // another version. Never in the Race profile
+        // (Data/PracticePackRules.ShouldFetch).
+        private void FetchPracticeFileIfDue(ModuleContext ctx)
+        {
+            ConfigEntry<bool> checkedCfg = ctx.Config.Bind("Updates", "PracticeFileChecked", false,
+                "Set by the overlay on its first launch as two files (T-0474): an install that ran before then fetched " +
+                "its practice file (ForestOverlay.Practice.dll) once. Not a setting.");
+            bool firstSplitLaunch = !checkedCfg.Value && PracticePack.InstallExisted;
+            if (!checkedCfg.Value) checkedCfg.Value = true;
+            if (!PracticePackRules.ShouldFetch(PracticePack.State, Host.Profile == ModuleProfile.Race, firstSplitLaunch)) return;
+            if (!ctx.Network.AtStartup.Value || ctx.Runner == null)
+            {
+                ctx.Log.LogInfo("Update: " + UpdateStaging.PracticeFile + " v" + OverlayPlugin.PluginVersion + " not fetched - startup network checks are off.");
+                return;
+            }
+            ctx.Runner.StartCoroutine(_checker.FetchPracticeFile(ctx.PluginPath, delegate(string error)
+            {
+                if (error == null && Ctx.Notice != null) Ctx.Notice.Show(PracticePackRules.DownloadedNotice, 10f);
+            }));
         }
 
         public override void RegisterHotkeys(HotkeyMap map)

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-261 prefixes from 961 log calls.
+263 prefixes from 978 log calls.
 
 ## `ActionReaders`
 
@@ -198,21 +198,21 @@ Written by BridgeModule.cs, PracticeModule.cs; info.
 ## `Cave mouths`
 
 Meaning: The cave-entrance tracker and black-out bindings found by reflection (startup).
-Written by GameBridge.cs; info.
+Written by PlayerTeleport.cs; info.
 
 - info `Cave mouths: tracker:<..> list:<..> black on/off:<..>/<..>`
 
 ## `Cave state switch failed`
 
 Meaning: Switching the player's in-cave state (a teleport into / out of a cave) failed.
-Written by GameBridge.cs; warning.
+Written by PlayerTeleport.cs; warning.
 
 - warning `Cave state switch failed: <ex.Message>`
 
 ## `Cave switch`
 
 Meaning: The game's GotoCave / IsInCaves members found by reflection (startup).
-Written by GameBridge.cs; info.
+Written by PlayerTeleport.cs; info.
 
 - info `Cave switch: GotoCave:<..> IsInCaves:<..>`
 
@@ -429,7 +429,7 @@ Written by BepLog.cs, SegmentLibrary.cs; info / warning.
 ## `Could not set camera pitch`
 
 Meaning: Setting the camera's pitch after a teleport / restore failed.
-Written by GameBridge.cs; warning.
+Written by PlayerTeleport.cs; warning.
 
 - warning `Could not set camera pitch: <ex.Message>`
 
@@ -465,11 +465,11 @@ Written by CutsceneAudio.cs; info / warning.
 ## `Death`
 
 Meaning: A death the plugin acted on: its kind and what happened (quick-load, reload, a fall survived with the hard landing cancelled).
-Written by DeathHooks.cs, DeathReloadModule.cs; info / warning.
+Written by DeathHooks.cs, DeathTools.cs, DeathReloadModule.cs; info / warning.
 
-- info `<logLine>` *(declared)*
 - info `Death (<kind>): quick-loading without the menu.`
 - info `Death (<kind>): quick-loading.`
+- info `<logLine>` *(declared)*
 - warning `Death: could not cancel the hard landing: <ex.Message>`
 - info `Death: revived (practice).`
 - info `Death (<kind>, <Choice>): <d.Text>.`
@@ -478,15 +478,16 @@ Written by DeathHooks.cs, DeathReloadModule.cs; info / warning.
 ## `DeathHooks`
 
 Meaning: The death hooks' setup: installed or which game member was missing.
-Written by DeathHooks.cs; info / warning.
+Written by DeathHooks.cs, DeathTools.cs; info / warning.
 
 - warning `DeathHooks: <Status>` (x2)
 - info `DeathHooks: <Status>.`
-- warning `DeathHooks: FirstPersonCharacter.HandleLanded not found.`
 - warning `DeathHooks: PlayerStats.<method> not found.`
 - warning `DeathHooks: could not hook <method>: <ex.Message>`
+- warning `DeathHooks: FirstPersonCharacter.HandleLanded not found.`
 - warning `DeathHooks: could not hook HandleLanded: <ex.Message>`
 - info `DeathHooks: landing hook installed (hitReactions:<..> animator:<..> clamp:<..> look:<..> jump:<..> unfreeze:<..>).`
+- warning `DeathHooks: landing hook unavailable: <ex.Message>`
 - warning `DeathHooks: no landing hook (types missing).`
 
 ## `Deaths`
@@ -536,7 +537,7 @@ Written by ElevatorRides.cs; warning.
 ## `Ending the fall failed`
 
 Meaning: Stopping the player's fall after a teleport / restore failed.
-Written by GameBridge.cs; warning.
+Written by PlayerTeleport.cs; warning.
 
 - warning `Ending the fall failed: <ex.Message>`
 
@@ -750,7 +751,7 @@ Written by GameDumper.cs; warning.
 ## `GotoCave failed`
 
 Meaning: Calling the game's GotoCave (teleport into a cave) failed.
-Written by GameBridge.cs; warning.
+Written by PlayerTeleport.cs; warning.
 
 - warning `GotoCave failed: <ex.Message>`
 
@@ -846,7 +847,15 @@ Meaning: Bridge input injection (dev): the game's input reads patched so the bri
 Written by InputInject.cs; info / warning.
 
 - warning `InputInject: <ex>`
-- info `InputInject: <n> of 5 reads patched, <_rerouted> Rewired button read(s) in the delayed / tap reads rerouted through them - the bridge can press the game's actions.`
+- info `InputInject: <n> of 5 reads patched<..> - the bridge can press the game's actions.`
+
+## `InputReroute`
+
+Meaning: The game's delayed / tap button reads (GetButtonAfterDelay, GetButtonPress, IsPastButtonPress) rerouted through its Input statics so the input overlay sees them; changes no input (T-0474, InputInject's transpiler before).
+Written by InputReroute.cs; info / warning.
+
+- info `InputReroute: <_rerouted> Rewired button read(s) in the delayed / tap reads rerouted through the game's Input statics.`
+- warning `InputReroute: <ex>`
 
 ## `Inputs`
 
@@ -909,7 +918,7 @@ Written by InventoryReader.cs; info.
 ## `Item caps`
 
 Meaning: Runner-set item carry caps (practice mod) and a run category's caps.
-Written by InventoryModule.cs; info / warning.
+Written by InventoryToolsModule.cs; info / warning.
 
 - info `Item caps: <..> (<ItemCapPatch.Status>).`
 - info `Item caps: the run's category <key> - <..>.`
@@ -965,7 +974,7 @@ Written by Plugin.cs; info.
 ## `Landing after a mid-air restore / teleport`
 
 Meaning: A landing right after a mid-air restore or teleport had its stagger cancelled.
-Written by DeathHooks.cs; info.
+Written by DeathTools.cs; info.
 
 - info `<logLine>` *(declared)*
 
@@ -1297,7 +1306,7 @@ Written by UpdaterPatcher.cs; info.
 ## `No stagger`
 
 Meaning: The No stagger practice toggle cancelled a hard landing.
-Written by DeathHooks.cs; info.
+Written by DeathTools.cs; info.
 
 - info `<logLine>` *(declared)*
 
@@ -1524,6 +1533,15 @@ Written by PracticeModule.cs; info / warning.
 - info `Practice: selected '<entry.Id>'<..> (<_unsaved.Count> unsaved).`
 - info `Practice: start state of '<s.Id>' named by SHA-256 now (<..>...) - route <oldRoute> -> <..>.`
 - warning `Practice: start state of '<s.Id>' not re-hashed: <ex.Message>`
+
+## `Practice pack`
+
+Meaning: The practice file (ForestOverlay.Practice.dll) at startup: loaded with N modules, not installed, or not loaded (another version, another build - Dev beside Release or the reverse -, the Race profile, a load failure); an error line names a slot whose modules threw while registering (T-0474).
+Written by ModuleHost.cs, PracticePack.cs, Plugin.cs; info / warning / error.
+
+- error `Practice pack: its <slot> modules threw while registering - <ex>`
+- warning `Practice pack: <ex>`
+- info `<..>` *(declared)*
 
 ## `PracticeRunModule`
 
@@ -1793,7 +1811,9 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - info `Run mode: load <_loadsLogged> of <_attemptId>: <span.LengthMs> ms real time, <timed> ms of it on the timer (load-removed time).`
 - warning `Run mode: the run timer already has a split / finish listener; replacing it.`
 - info `Run mode: '<s.Name>' (<s.RunCategory>) - starting a run.`
+- info `Run mode: '<s.Name>' loads as practice - no official run while the practice pack is loaded.`
 - warning `Run mode: <codeChange>.`
+- info `Run mode: Start run mode refused - the practice pack is loaded.`
 - warning `Run mode: another mod patched the game during the attempt: <..>.`
 - info `Run mode: attempt <Ctx.Run.Attempt> - <clockEnd>`
 - info `Run mode: attempt <Ctx.Run.Attempt> - <clockLeft>`
@@ -2006,10 +2026,11 @@ Written by SavestateModule.cs; info.
 ## `Savestate slot load`
 
 Meaning: Loading a savestate's game slot: a step or a failure.
-Written by SavestateBridge.cs; info / warning.
+Written by SlotReload.cs; info / warning.
 
-- info `<what>: <prefabs>.` *(declared)*
+- warning `Savestate slot load: <ex.Message>`
 - warning `Savestate slot load: <inner>`
+- info `Savestate slot load: <prefabs>.`
 
 ## `Savestates bound`
 
@@ -2360,12 +2381,15 @@ Written by UnityErrorLog.cs; info / warning.
 ## `Update`
 
 Meaning: The update check's HTTP requests and staging: a request or network error, or the plugin's own file name handled.
-Written by UpdateChecker.cs; info / warning.
+Written by UpdateChecker.cs, UpdateModule.cs; info / warning.
 
 - warning `Update: <Message>` (x3)
 - warning `Update: <Message> (<url>)`
+- warning `Update: <UpdateStaging.PracticeFile> v<_currentVersion> <error>.`
+- info `Update: <UpdateStaging.PracticeFile> v<_currentVersion> downloaded - the practice tools load from the next launch.`
 - warning `Update: could not move <_ownName> aside (<staged.AsideError>) - the next launch renames the extra copy instead.`
 - info `Update: this plugin runs as <_ownName>, which the installer does not update - moved it to <..> (the backup); the update installs as ForestOverlay.dll.`
+- info `Update: <UpdateStaging.PracticeFile> v<OverlayPlugin.PluginVersion> not fetched - startup network checks are off.`
 
 ## `Update check`
 
@@ -2392,7 +2416,11 @@ Written by UpdateChecker.cs; info / warning.
 - warning `Update download: <Message>`
 - info `Update download: <Message> (<..>)`
 - warning `Update download: <Message> (<data.Length> bytes, HTTP <_lastResponseCode>)`
+- warning `Update download: <UpdateStaging.PracticeFile> not downloaded (HTTP <_lastResponseCode>) - fetched again after the restart.`
+- warning `Update download: <UpdateStaging.PracticeFile> not staged (<ex.Message>) - fetched again after the restart.`
+- info `Update download: <UpdateStaging.PracticeFile> staged too (<pack.Length> bytes).`
 - warning `Update download: <message>`
+- warning `Update download: v<LatestVersion> has no <UpdateStaging.PracticeFile> - the practice tools stay off until it has.`
 
 ## `Update request timed out`
 

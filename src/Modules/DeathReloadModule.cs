@@ -98,7 +98,7 @@ namespace ForestOverlay.Modules
         private ConfigEntry<bool> _quickLoadCaptureCfg;
         private ConfigEntry<bool> _quickLoadBossCfg;
         private ConfigEntry<bool> _skipMenuCfg;
-        private SavestateBridge _loader;
+        private SlotReload _loader;
 
         // Parsed once (Initialise, and when the config changes), never per frame.
         private DeathChoice _choice = DeathChoice.GameDeath;
@@ -181,7 +181,7 @@ namespace ForestOverlay.Modules
             _skipMenuCfg = Ctx.Config.Bind("Deaths", "QuickLoadSkipMenu", true,
                 "Reload the save from in game (LevelSerializer.Resume) instead of through the title screen: " +
                 "the same load, one scene load fewer. Off uses the menu path.");
-            _loader = new SavestateBridge(ctx.Log);
+            _loader = new SlotReload(ctx.Log);
 
             _hooks = new DeathHooks(ctx.Log);
             DeathHooks.Decide = Decide;
