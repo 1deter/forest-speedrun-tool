@@ -1,9 +1,12 @@
 <#
-    Builds the plugin and copies it into BepInEx/plugins.
+    Builds the plugin and copies both files into BepInEx/plugins: the run
+    file ForestOverlay.dll and the practice file ForestOverlay.Practice.dll
+    (T-0474; one build makes both, at the same version).
 
     Usage:
-        ./scripts/deploy.ps1            # the Dev build: the test bridge, probes, profilers (T-0472)
-        ./scripts/deploy.ps1 -Release   # the Release build, as runners get it (no bridge)
+        ./scripts/deploy.ps1              # the Dev build: the test bridge, probes, profilers (T-0472)
+        ./scripts/deploy.ps1 -Release     # the Release build, as runners get it (no bridge)
+        ./scripts/deploy.ps1 -NoPractice  # the run file alone; a practice file there is removed
         ./scripts/deploy.ps1 -GameRoot "G:\SteamLibrary\steamapps\common\The Forest"
 
     Set FOREST_ROOT as an environment variable to avoid passing -GameRoot.
@@ -13,7 +16,8 @@ param(
     [string]$GameRoot = $env:FOREST_ROOT,
     [ValidateSet("Dev", "Release", "Debug")]
     [string]$Configuration = "Dev",
-    [switch]$Release
+    [switch]$Release,
+    [switch]$NoPractice
 )
 
 if ($Release) { $Configuration = "Release" }
@@ -43,9 +47,21 @@ try {
 
     $dll = Join-Path $root "bin\$Configuration\net35\ForestOverlay.dll"
     if (-not (Test-Path $dll)) { throw "Built DLL not found at $dll" }
+    $practiceDll = Join-Path $root "bin\$Configuration\net35\ForestOverlay.Practice.dll"
+    if (-not $NoPractice -and -not (Test-Path $practiceDll)) { throw "Built practice DLL not found at $practiceDll" }
 
     Copy-Item $dll $pluginDir -Force
-    Write-Host "Deployed the $Configuration build -> $pluginDir" -ForegroundColor Green
+    $installedPractice = Join-Path $pluginDir "ForestOverlay.Practice.dll"
+    if ($NoPractice) {
+        # The run file alone (the race file's check): a practice file left
+        # from an earlier deploy would load beside it.
+        if (Test-Path $installedPractice) { Remove-Item $installedPractice -Force }
+        Write-Host "Deployed the $Configuration run file alone -> $pluginDir" -ForegroundColor Green
+    }
+    else {
+        Copy-Item $practiceDll $pluginDir -Force
+        Write-Host "Deployed the $Configuration build (run file + practice file) -> $pluginDir" -ForegroundColor Green
+    }
 
     # Shipped data (collectibles/, locations/) is embedded in the DLL and
     # written out by the plugin on startup - see src/Data/ShippedData.cs.

@@ -28,8 +28,11 @@ jobs:
       - name: Restore
         run: dotnet restore ForestOverlay.csproj
 
-      # Release is the file runners install and the one the release job
-      # publishes: no bridge, probes, profilers or QA module (T-0472).
+      # Release is what runners install and what the release job publishes:
+      # no bridge, probes, profilers or QA module (T-0472). The build makes
+      # both files (T-0474): the run file ForestOverlay.dll, then the
+      # practice file ForestOverlay.Practice.dll (practice/, restored and
+      # built by ForestOverlay.csproj's BuildPracticeFile target).
       - name: Build
         run: dotnet build ForestOverlay.csproj -c Release --no-restore
 
@@ -72,11 +75,13 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         run: python3 scripts/lint.py --tag "$GITHUB_REF_NAME" --rev "$GITHUB_SHA"
 
-      - name: Upload plugin DLL
+      - name: Upload plugin DLLs
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ForestOverlay-${{ github.sha }}
-          path: bin/Release/net35/ForestOverlay.dll
+          path: |
+            bin/Release/net35/ForestOverlay.dll
+            bin/Release/net35/ForestOverlay.Practice.dll
           if-no-files-found: error
 
   # Publishing is its own job with write access, on tags only, from the
@@ -91,7 +96,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - name: Download plugin DLL
+      - name: Download plugin DLLs
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: ForestOverlay-${{ github.sha }}
@@ -114,9 +119,12 @@ jobs:
           cat release-notes.md
 
       # Tagging a commit v0.4.0 (etc.) publishes a downloadable release,
-      # so a working DLL is always one click away without building.
+      # so a working DLL is always one click away without building. Two
+      # assets (T-0474): the run file and the optional practice file.
       - name: Publish release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
-          files: bin/Release/net35/ForestOverlay.dll
+          files: |
+            bin/Release/net35/ForestOverlay.dll
+            bin/Release/net35/ForestOverlay.Practice.dll
           body_path: release-notes.md

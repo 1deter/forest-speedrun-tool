@@ -475,6 +475,16 @@ class Deploy(unittest.TestCase):
     def test_no_copy_at_all_fails(self):
         self.assertEqual(len(L.check_deploy("$dll = 'ForestOverlay.dll'\n")), 1)
 
+    def test_practice_dll_copy_passes(self):
+        # T-0474: the practice file is the release's second asset.
+        ok = DEPLOY_OK + '$practiceDll = Join-Path $root "bin\\Dev\\net35\\ForestOverlay.Practice.dll"\n' + \
+            "Copy-Item $practiceDll $pluginDir -Force\n"
+        self.assertEqual(L.check_deploy(ok), [])
+
+    def test_other_variable_copy_still_fails(self):
+        bad = DEPLOY_OK + '$extra = Join-Path $root "locations"\nCopy-Item $extra $pluginDir\n'
+        self.assertEqual(len(L.check_deploy(bad)), 1)
+
     def test_repo_script_is_clean(self):
         self.assertEqual(L.check_deploy(L.read(L.DEPLOY)), [])
 

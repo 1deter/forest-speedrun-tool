@@ -1017,17 +1017,24 @@ def ps_code(text):
 
 
 def check_deploy(text):
-    """scripts/deploy.ps1 copies the plugin DLL and nothing else (gotcha 10): runners only get what is in the DLL."""
+    """scripts/deploy.ps1 copies the plugin DLLs and nothing else (gotcha 10): runners only get what is in the
+    release's files - the run file ForestOverlay.dll and the practice file ForestOverlay.Practice.dll (T-0474)."""
     code = ps_code(text)
     probs = []
-    why = ("a file only deploy.ps1 copies is missing for every runner, who installs the DLL alone (gotcha 10: "
+    why = ("a file only deploy.ps1 copies is missing for every runner, who installs the release's DLLs alone (gotcha 10: "
            "the 100% list did exactly that)")
-    fix = "embed the data in the DLL (src/Data/ShippedData.cs, an EmbeddedResource) and keep deploy.ps1 copying $dll only"
+    fix = ("embed the data in the DLL (src/Data/ShippedData.cs, an EmbeddedResource) and keep deploy.ps1 copying "
+           "$dll and the practice DLL only")
     dll_var = None
+    dll_vars = set()
     for l in code:
         m = re.match(r"\s*\$(\w+)\s*=.*ForestOverlay\.dll", l)
         if m:
             dll_var = m.group(1)
+            dll_vars.add(m.group(1))
+        m = re.match(r"\s*\$(\w+)\s*=.*Join-Path\s+\$root\b.*ForestOverlay\.Practice\.dll", l)
+        if m:
+            dll_vars.add(m.group(1))
     copies = 0
     for n, l in enumerate(code, 1):
         m = PS_COPY.search(l)
@@ -1037,7 +1044,7 @@ def check_deploy(text):
         args = [a for a in m.group(2).replace(",", " ").split() if not a.startswith("-") or a.lower() == "-path"]
         args = [a for a in args if a.lower() != "-path"]
         src = args[0] if args else ""
-        if dll_var is None or src.strip("\"'") != "$" + dll_var:
+        if dll_var is None or src.strip("\"'")[1:] not in dll_vars or not src.strip("\"'").startswith("$"):
             probs.append(Problem("%s:%d copies %s, not the plugin DLL: %s" % (DEPLOY, n, src or "?", l.strip()), why, fix))
     if copies == 0:
         probs.append(Problem("%s has no Copy-Item of the plugin DLL" % DEPLOY,
