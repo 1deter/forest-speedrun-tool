@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-262 prefixes from 966 log calls.
+262 prefixes from 968 log calls.
 
 ## `ActionReaders`
 
@@ -1802,7 +1802,9 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - info `Run mode: load <_loadsLogged> of <_attemptId>: <span.LengthMs> ms real time, <timed> ms of it on the timer (load-removed time).`
 - warning `Run mode: the run timer already has a split / finish listener; replacing it.`
 - info `Run mode: '<s.Name>' (<s.RunCategory>) - starting a run.`
+- info `Run mode: '<s.Name>' loads as practice - no official run while the practice pack is loaded.`
 - warning `Run mode: <codeChange>.`
+- info `Run mode: Start run mode refused - the practice pack is loaded.`
 - warning `Run mode: another mod patched the game during the attempt: <..>.`
 - info `Run mode: attempt <Ctx.Run.Attempt> - <clockEnd>`
 - info `Run mode: attempt <Ctx.Run.Attempt> - <clockLeft>`

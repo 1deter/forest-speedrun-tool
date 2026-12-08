@@ -94,11 +94,13 @@ namespace ForestOverlay.Data
         public readonly List<string> TypeHashes = new List<string>();
         public string PracticeBefore = "";                                // a practice action earlier this session
 
-        /// The practice file (T-0474): PackLoaded, PackNotInstalled or
-        /// PackNotLoaded (there, but the Race profile, another version or
-        /// build, or it failed); "" in a report from before the split.
+        /// The practice file (T-0474): PackNotInstalled or PackNotLoaded
+        /// (there, but the Race profile, another version or build, or it
+        /// failed); "" in a report from before the split. Never PackLoaded
+        /// in an attempt's report: with the practice file loaded no official
+        /// run starts (author, 2026-12-08). Not part of Clean.
         public string PracticePack = "";
-        public const string PackLoaded = "loaded, locked";
+        public const string PackLoaded = "loaded";
         public const string PackNotInstalled = "not installed";
         public const string PackNotLoaded = "installed, not loaded";
 
@@ -194,8 +196,8 @@ namespace ForestOverlay.Data
                 lines.Add("Note  Practice was used before this attempt (" + PracticeBefore + "); the attempt started clean.");
 
             // The practice file is a statement by the client, not a check (REVIEW.md).
-            if (PracticePack == PackLoaded) lines.Add("Note  Practice pack: " + PackLoaded + ".");
-            else if (PracticePack.Length > 0) lines.Add("OK  Practice pack: " + PracticePack + ".");
+            if (PracticePack == PackNotInstalled || PracticePack == PackNotLoaded) lines.Add("OK  Practice pack: " + PracticePack + ".");
+            else if (PracticePack.Length > 0) lines.Add("Note  Practice pack: " + PracticePack + ".");
             return lines;
         }
 

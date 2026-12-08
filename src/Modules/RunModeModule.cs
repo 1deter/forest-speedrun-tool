@@ -220,6 +220,11 @@ namespace ForestOverlay.Modules
         /// state. A running attempt ends here - a reset.
         public void SpotRunStarting(Segment s)
         {
+            if (!OfficialRunsAllowed)
+            {
+                Ctx.Log.LogInfo("Run mode: '" + s.Name + "' loads as practice - no official run while the practice pack is loaded.");
+                return;
+            }
             if (_attemptOpen) EndAttempt("reset - Restart on the run's spot", "reset");
             _spotStarting = true;
             CheckCategoriesSoon();   // usually back before the restore ends
@@ -233,6 +238,7 @@ namespace ForestOverlay.Modules
         public void SpotRunReady(Segment s, RunPreset loaded, string error)
         {
             _spotStarting = false;
+            if (!OfficialRunsAllowed) return;   // SpotRunStarting said so
             if (error != null)
             {
                 Ctx.Log.LogWarning("Run mode: the run's spot '" + s.Name + "' did not load - no attempt: " + error);
@@ -259,6 +265,11 @@ namespace ForestOverlay.Modules
         public void StartByHand()
         {
             if (Ctx.Run.Active) return;
+            if (!OfficialRunsAllowed)
+            {
+                Ctx.Log.LogInfo("Run mode: Start run mode refused - the practice pack is loaded.");
+                return;
+            }
             if (!InLoadedGame()) { Ctx.Notice.Show("Run mode: load a game first.", 6f); return; }
             _byHand = true;
             _byHandClick = true;   // practice before this click is a flag (D3)
@@ -305,6 +316,7 @@ namespace ForestOverlay.Modules
             _report.StartedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
             _report.PluginVersion = OverlayPlugin.PluginVersion;
             _report.PracticeBefore = before;
+            _report.PracticePack = PracticePack.ReportWords;   // never "loaded": OfficialRunsAllowed
             // The category it runs under (the site judges against this
             // version), or the run spot's name for one the site lacks.
             _report.Category = cat != null ? cat.Id : _runSpot != null ? RunCategory.Slug(_runSpot.RunCategory) : "";
@@ -466,6 +478,21 @@ namespace ForestOverlay.Modules
                                  (moves.Length > 0 ? "\n" + moves : "");
         }
 
+        /// Official runs only without the practice tools (author,
+        /// 2026-12-08, T-0474): with ForestOverlay.Practice.dll loaded (the
+        /// Practice profile) run mode never starts an attempt - no run
+        /// start, no official upload; a run spot's Restart loads it as
+        /// practice. Official runs come from the Race profile or the run
+        /// file alone (Core/PracticePack).
+        public bool OfficialRunsAllowed { get { return !PracticePack.Loaded; } }
+
+        // Shown greyed with PackBlockedText; true hides Start run mode instead.
+        private static readonly bool HideRefusedStart = false;
+
+        // Placeholder wording (T-0474): the author decides runner-facing words.
+        private static readonly GUIContent PackBlockedText = new GUIContent(
+            "Official runs are off while the practice tools are loaded.");
+
         // The explanations live in tooltips (author, 2026-10-05: name + toggle, the rest on hover).
         private static readonly GUIContent TipOff = new GUIContent(
             "Restart on a run spot (a spot with a run category) starts a run. For a category with no run spot: Start run mode, then reset as usual.");
@@ -476,7 +503,7 @@ namespace ForestOverlay.Modules
         public float DrawSection(float y, float w)
         {
             float h = UiText.Draw(0, y, w, _stateText);
-            UiKit.Hint(new Rect(0, y, w, h), Ctx.Run.Active ? TipOn : TipOff);
+            UiKit.Hint(new Rect(0, y, w, h), Ctx.Run.Active ? TipOn : OfficialRunsAllowed ? TipOff : PackBlockedText);
             y += h;
             y = DrawCategories(y + 2f, w);
             if (Ctx.Run.Active)
@@ -489,11 +516,29 @@ namespace ForestOverlay.Modules
                 }
                 y += 28f;
             }
+            else if (!OfficialRunsAllowed)
+            {
+                // Refused with the practice pack loaded: greyed with its reason
+                // (forest-ux decides greyed vs hidden: HideRefusedStart, T-0474).
+                if (HideRefusedStart) return DrawFindings(y, w);
+                bool guiWas = GUI.enabled;
+                GUI.enabled = false;
+                WinPx.Button(new Rect(0, y + 2, 200, 22), "Start run mode");
+                GUI.enabled = guiWas;
+                y += 28f;
+                y += UiText.Draw(0, y, w, PackBlockedText) + 4f;
+            }
             else
             {
                 if (WinPx.Button(new Rect(0, y + 2, 200, 22), "Start run mode")) StartByHand();
                 y += 28f;
             }
+            return DrawFindings(y, w);
+        }
+
+        // Under the start / end button: the attempt's findings, the audit, the uploads.
+        private float DrawFindings(float y, float w)
+        {
             if (_findingsText.text.Length > 0) y += UiText.Draw(0, y, w, _findingsText) + 4f;
             y = DrawAudit(y, w);
             if (_upload != null) y = _upload.DrawAttempts(y, w);

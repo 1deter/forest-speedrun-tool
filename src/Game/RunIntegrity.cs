@@ -329,6 +329,7 @@ namespace ForestOverlay.Game
                 catch (Exception) { continue; }
                 loc = Norm(loc);
                 if (loc == own || Data.ExternalMods.IsTrustedFile(loc, managed, core)) continue;
+                if (Core.PracticePack.IsOurs(a)) continue;   // the practice file the run file loaded (T-0474)
                 if (pluginFiles.Contains(loc)) continue;   // listed as a plugin already
                 if (Data.ExternalMods.IsOurPatcher(loc, patchers)) continue;
                 r.OtherCode.Add(Path.GetFileName(loc));
@@ -379,7 +380,7 @@ namespace ForestOverlay.Game
                 if (p == null) continue;
                 string owner = p.owner;
                 Assembly asm = PatchAssembly(p);
-                if (Data.PlatformPatches.IsOurs(owner, ownGuid, asm != null && asm == typeof(RunIntegrity).Assembly)) { ours = true; continue; }
+                if (Data.PlatformPatches.IsOurs(owner, ownGuid, asm != null && Core.PracticePack.IsOurs(asm))) { ours = true; continue; }
                 if (Data.PlatformPatches.IsBepInEx(owner, PatchFile(p), core)) continue;
                 string entry = Data.PlatformPatches.PatchEntry(MethodName(m), owner, ownGuid, asm != null ? AssemblyName(asm) : "");
                 if (!r.ForeignPatches.Contains(entry)) r.ForeignPatches.Add(entry);

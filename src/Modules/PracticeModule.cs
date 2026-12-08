@@ -710,13 +710,17 @@ namespace ForestOverlay.Modules
             RunPreset preset = RunPreset.From(f);
             text = null;
 
-            string turnedOn = TurnPracticeOnFor(s, true, from);
+            // With the practice pack loaded no official run starts (author,
+            // 2026-12-08, T-0474): the spot's save loads the same way and a
+            // timed spot is timed as practice, like any other spot.
+            bool official = _runMode.OfficialRunsAllowed;
+            string turnedOn = TurnPracticeOnFor(s, official, from);
             _current = s;
             PlaceCause.Set(cause ?? "run start");
             if (OnRestartStarting != null) OnRestartStarting();
             _runMode.SpotRunStarting(s);
             _keep.Drop("a run started");
-            RestartStatus(s, from, turnedOn + "Starting a run...");
+            RestartStatus(s, from, turnedOn + (official ? "Starting a run..." : "Loading its game save..."));
             Ctx.Log.LogInfo("Restart '" + s.Id + "': a " + s.RunCategory + " run - its start state (" +
                             (preset.IsPreset ? "a preset save" : "a capture") + ") through the game's own load.");
             Ctx.RunStart.Start(preset, delegate(string error)
