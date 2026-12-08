@@ -2,6 +2,20 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-08 (harness handoff, T-0559)
+
+- **2026-12-04 (v0.24.438, main):** T-0557 released (checker accept,
+  first review): Release's Settings > HUD and Edit HUD no longer list the
+  Flight, Boost and Dump lines (`HudLines.Offered`; Dev lists all). Both
+  post-release checks passed without the forest MCP (it failed to connect
+  again): the Dev smoke 2/2 via `e2e.py`, and the Release build's log
+  (v0.24.438, 22 modules, Slot 1 loaded, no errors; launched with
+  `launch-with-args.py` + `sendinput.py`). The install has the Release
+  build. Owed: the hidden rows seen on screen, a played Race run by a
+  person, T-0552's death check. QA Discord not read (no forest MCP).
+  The smoke leaves the game open: close it before `deploy.ps1`. Next: `tasks.py next` (T-0474, the
+  practice tools as a second file - hard, high effort) or T-0554.
+
 ## Moved out 2026-12-04 (v0.24.439 handoff, T-0554)
 
 - **2026-12-04 (v0.24.437, main):** T-0472 released (checker accept

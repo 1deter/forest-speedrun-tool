@@ -161,18 +161,6 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-04 (v0.24.438, main):** T-0557 released (checker accept,
-  first review): Release's Settings > HUD and Edit HUD no longer list the
-  Flight, Boost and Dump lines (`HudLines.Offered`; Dev lists all). Both
-  post-release checks passed without the forest MCP (it failed to connect
-  again): the Dev smoke 2/2 via `e2e.py`, and the Release build's log
-  (v0.24.438, 22 modules, Slot 1 loaded, no errors; launched with
-  `launch-with-args.py` + `sendinput.py`). The install has the Release
-  build. Owed: the hidden rows seen on screen, a played Race run by a
-  person, T-0552's death check. QA Discord not read (no forest MCP).
-  The smoke leaves the game open: close it before `deploy.ps1`. Next: `tasks.py next` (T-0474, the
-  practice tools as a second file - hard, high effort) or T-0554.
-
 - **2026-12-04 (v0.24.439, main):** T-0554 released (checker accept
   after a block on wording): `DeathReloadModule` (Core) owns the Deaths
   tab, hooks and reload; `DeathModule` (Practice, Id `deathtools`) adds
@@ -185,6 +173,19 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   a by-hand run's reset by a person, 5a's log check. Filed T-0558
   (author-decision: Practice's "Reload spot on death", when a locked
   setting hides). Next: T-0558's questions, then T-0474.
+
+- **2026-12-08 (harness, Mac checkout, no release):** after the FreeHand
+  paper (arXiv 2612.02442: Opus 5.5 did better with a minimal harness,
+  Sonnet 5.5 worse) the harness got a component inventory and a
+  five-item review queue (docs/harness.md *Component inventory*,
+  T-0559); the next monthly review (due 2027-01-01) starts from it, the author
+  picking the component.
+  T-0480, T-0016, T-0491, T-0538 confirmed from existing evidence;
+  T-0560 fixed two skills citing the retired rule 2. T-0122 waits on
+  the author's or forest-tester's call (evidence pointer recorded);
+  T-0311's re-measure needs the Windows machine's transcripts; T-0334's
+  hold condition is met (author's call to lift). Next: as before,
+  T-0558's questions, then T-0474.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the
