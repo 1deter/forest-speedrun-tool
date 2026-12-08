@@ -87,6 +87,8 @@
     <PracticeSources Include="$(RepoRoot)src/Game/PlayerTeleport.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/RideTools.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/RopeTools.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/SceneCache.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/SetupHold.cs" />
 
     <!-- Pure logic only the practice tools use. -->
     <PracticeSources Include="$(RepoRoot)src/Data/ArmCause.cs" />
@@ -116,6 +118,18 @@
     <PracticeSources Include="$(RepoRoot)src/Data/ZoneBuilder.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ZoneDisplay.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ZoneEditorLegend.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/CheckpointMarks.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/LookupCache.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/DeathProgress.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/ExtraLines.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/KeptBush.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/LitFires.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/PositionKey.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/RibbonPath.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/RideState.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/SpawnMark.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/SpeedRamp.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/VolumeFilter.cs" />
   </ItemGroup>
 
   <ItemGroup>
