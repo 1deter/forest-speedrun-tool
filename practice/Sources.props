@@ -76,6 +76,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/TrajectoryView.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/WeatherKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/WreckClearing.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/DebugViews.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/DeathTools.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/DeathSequence.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ItemCapPatch.cs" />
