@@ -16,6 +16,11 @@ Practice / Dev module sets an interface or a Settings part on the context
 instead (`Core/ModuleServices`, T-0470). A Dev module's file is in the
 csproj's `DevSources` and its `host.Register` line in `Plugin.BuildModules`
 sits inside `#if DEV`; shipped code names a dev type only inside `#if DEV`.
+A Practice module ships in the practice file (T-0474): its file goes in
+`practice/Sources.props` and its `host.Register` line in
+`src/Practice/Pack.cs` at its `PackSlot` (`lint.py runfile`);
+practice-side Dev modules go in `PracticeDevSources`, registered inside
+`#if DEV` there.
 Both `-c Release` and `-c Dev` must build (CI builds both;
 docs/areas/plugin.md *Build*).
 

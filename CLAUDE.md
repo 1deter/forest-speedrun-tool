@@ -87,7 +87,7 @@ dotnet build -c Release -p:ForestManagedPath="G:\SteamLibrary\steamapps\common\T
 dotnet build -c Dev -p:ForestManagedPath="..."   # the Dev build: + bridge, probes, Developer tab (deploy.ps1's default)
 dotnet test tests/ForestOverlay.Tests/ForestOverlay.Tests.csproj
 dotnet build tools/BridgeMcp -c Release          # the bridge MCP server (.mcp.json: forest) - stop a running one first
-./scripts/deploy.ps1 -GameRoot $env:FOREST_ROOT  # (PowerShell) build + copy the DLL into a game (rule 2)
+./scripts/deploy.ps1 -GameRoot $env:FOREST_ROOT  # (PowerShell) build + copy both files into a game (rule 2; -NoPractice: the run file alone)
 python scripts/tasks.py list --open             # open work; next / start / set / evidence
 python scripts/session-start.py                 # where things stand (--baseline forces local tests)
 python scripts/lint.py                          # the lints (CI + git hooks)
@@ -107,6 +107,7 @@ dumps, stack samples, log catalogue, merges): docs/areas/workflow.md
 | `src/Game/` | **All reflection and Harmony patches into The Forest.** Game names live here and nowhere else |
 | `src/Data/` | Pure data + file formats (segments, triggers, runs, line buffer, volume filter, checklists, release JSON, page grouping, shipped data) |
 | `src/Modules/` | One file per feature |
+| `practice/`, `src/Practice/` | The practice file `ForestOverlay.Practice.dll`: its project and `Sources.props` (the files left out of the run file; `lint.py runfile`), and its entry `Pack` (registers its modules at the run file's `PackSlot`s). No official run while it is loaded |
 | `patcher/` | `ForestOverlay.Updater` preloader patcher. Embedded in the plugin, never shipped alone |
 | `tools/ILScan/` | Offline IL query tool. Dev-time only, never shipped |
 | `tools/BridgeMcp/` | MCP server over the live test bridge (`.mcp.json`: `forest`). Dev-time only, never shipped |

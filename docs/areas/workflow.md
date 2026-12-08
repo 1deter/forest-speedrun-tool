@@ -27,8 +27,10 @@ Every failure says WHAT / WHY / FIX; follow the FIX line.
   per gotcha that can be checked (mojibake, deploy copies the DLL only,
   `FindObjectsOfTypeAll` sites, `OnRenderObject` draw target, web request
   `responseCode`, `MoveTo` callers, config writes per keystroke, the bot's
-  globalization, lifecycle wrappers) - each gotcha's index line names its
-  check (heuristics:
+  globalization, lifecycle wrappers, the run file's sources - `runfile`:
+  no Practice module and no practice-file type in it, every
+  `practice/Sources.props` entry matches a file, T-0474) - each gotcha's
+  index line names its check (heuristics:
   the hits that existed on 2026-10-07 / -08 sit in `scripts/lint-baseline.txt`,
   only new ones fail; `--update-baseline` accepts a false positive or drops
   fixed ones). Runs in CI, before every commit (`.githooks/pre-commit`) and

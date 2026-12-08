@@ -24,11 +24,13 @@ dotnet build -c Release -p:ForestManagedPath="<path>\TheForest_Data\Managed"
 dotnet test tests/ForestOverlay.Tests/ForestOverlay.Tests.csproj
 ```
 
-Or `./scripts/deploy.ps1` to build and install in one step (the Dev build:
-Release plus the test bridge, probes, dumpers, dev profilers and the
-Developer tab, `dotnet build
--c Dev`; `-Release` installs the runners' build - docs/areas/plugin.md
-*Build*).
+The build makes two files in `bin/<Config>/net35/`: the run file
+`ForestOverlay.dll` and the practice file `ForestOverlay.Practice.dll`
+(T-0474). Or `./scripts/deploy.ps1` to build and install both in one step
+(the Dev build: Release plus the test bridge, probes, dumpers, dev
+profilers and the Developer tab, `dotnet build -c Dev`; `-Release`
+installs the runners' build, `-NoPractice` the run file alone -
+docs/areas/plugin.md *Build*).
 
 Builds without the game installed (CI does exactly that) using a stubbed
 UnityEngine assembly. No game files are in this repository, and

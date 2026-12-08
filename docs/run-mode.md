@@ -105,6 +105,20 @@ advantage.
 
 ## What starts a run (author, 2026-10-02; v0.24.213)
 
+**Only the run file starts an official run** (author, 2026-12-08, T-0474;
+decisions.md *Refactor and race build*): while the practice file
+(`ForestOverlay.Practice.dll`) is loaded - the Practice profile with the
+file installed - run mode starts no attempt at all, by hand or from a run
+spot, so nothing official is uploaded. `RunModeModule.OfficialRunsAllowed`
+is false; Start run mode is drawn greyed with a one-line reason (placeholder
+words, `RunModeModule.PackBlockedText` in `DrawSection`; greyed or hidden is
+forest-ux's call, `HideRefusedStart`), and a run spot's Restart loads its
+save as practice (`Run mode: '<name>' loads as practice - ...`). Practice
+timed runs and ghosts are unchanged. Official runs come from the run file
+alone or the Race profile (which never loads the practice file); the
+report's `practicepack` line says which: `not installed` or `installed,
+not loaded` (`Data/RunReport`; the site does not judge it yet).
+
 - **A run spot.** A spot with a run category (`run = Any%`, the editor's
   *Run* field; author: only *marked* spots, so packs can still hold
   practice segments) **and** the game's own save as its start state (a
@@ -455,12 +469,17 @@ the bridge against a local site):
 - How: `RunCategory.LogCap` / `ItemCaps` (`logcap = 8`, `cap Rock = 50`;
   names are the game's item names, matched case- and space-blind by
   `InventoryReader.IdForName`; a log in the caps is refused - logs have
-  the log cap); `InventoryModule.ResolveRunCaps` (per category version,
+  the log cap); `InventoryToolsModule.ResolveRunCaps` (per category version,
   again once the item list is readable); `RunModeModule.Categories`
   (`RefreshEvery` 120 s, `CheckCategoriesSoon` on an attempt's end and a
   run spot's start, `_etag`; a change during a run is a notice + the Runs
   tab line "from the next attempt"); `WebRequest.Send` with headers and
   one response header back; the site's `Categories.ETag` / `Unchanged`.
+- **Not in an official run since T-0474** (open, for the author): logs in
+  the inventory, item caps and fast building are the practice file's
+  (`InventoryToolsModule`), and an official run never has it loaded - so
+  a category that forces a log cap or item caps cannot apply them in an
+  official run.
 
 ## Banned moves: detection (bomb boost + huge speed v0.24.227-228, cave force load v0.24.229, fall damage cancel v0.24.230, lifts + clips v0.24.231-234)
 

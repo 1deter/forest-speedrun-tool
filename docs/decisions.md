@@ -792,6 +792,21 @@ Addendum has the reasoning). The work is tasks T-0456..T-0483, titled
   game restart (an assembly cannot be unloaded). Whether the practice
   tool shows a greyed run start or none: forest-ux decides (author). Dev
   tooling is in neither release file.
+  - **As built** (T-0474, forest-dev, 2026-12-08; the author's answers of
+    that day: the practice file is a plain library the run file loads,
+    the run report says only "not installed" / "installed, not loaded",
+    the updater fetches the practice file, practice-only `src/Data` files
+    leave the run file). Maker's choices, open to the author: the
+    practice project lives in `practice/` (a second csproj in the root
+    breaks a plain `dotnet build`); `PlayerRef.MoveTo` stays in the run
+    file because `EndgameLoader`'s hold pins the player with it, and
+    `Game/TransformPath` because the Dev run file's `ObjectProbe` uses it
+    (gotcha 125); the shared data formats (`SavestateFile`,
+    `RunCategory`, `ItemCaps`) stay; a category that forces logs in the
+    inventory, item caps or fast building cannot apply them in the run
+    file alone (those tools are the practice file's); the installer puts
+    both files in without asking. The refused run start's wording is a
+    placeholder (`RunModeModule.PackBlockedText`).
 - **Community packs are sunset (author, 2026-12-08):** the repo-curated
   `community/*.foseg` packs and their download go; runners' uploaded
   spots (website spots, Share) and the official preset spots stay - the
@@ -868,7 +883,7 @@ Module kinds (T-0465):
 |---|---|
 | Core | MainWindow, Update, Settings, RunInfo, Inventory (its item caps / logs / fast build move out in T-0470), Collectibles, RunUpload, RunMode, InputOverlay, GameControls, GameFixes (new, T-0458), RunTimer (new, T-0467), DeathReload (the Deaths tab and Reload save on death; split out in T-0554) |
 | Practice | Practice, Savestate, PracticeRun (what is left after T-0467), Deaths (DeathModule: revive, god mode, no stagger, in place - the Deaths tab's practice half), Community, Tas (built in the Dev configuration only, 2026-12-04), Map, Paint, DebugView (freecam; its trajectory preview is drawn by the Developer tab, Dev build only) |
-| Dev | Bridge, Dump, Explorer, Qa, LiveLink, Developer (with the trajectory preview and TAS, 2026-12-04), the dev profilers and census (AllocationTracker, GameProfiler, MemoryCensus, LoadTiming) - all in the Dev build only (T-0472). The self-measurement (PerfMonitor, StallWatch, FrameTimer) ships |
+| Dev | Bridge, Dump, Explorer, Qa, LiveLink, Developer (with the trajectory preview and TAS, 2026-12-04), the dev profilers and census (AllocationTracker, GameProfiler, MemoryCensus, LoadTiming) - all in the Dev build only (T-0472); Bridge, Qa, LiveLink, Developer and Tas build into the practice file's Dev build, the rest into the Dev run file (T-0474). The self-measurement (PerfMonitor, StallWatch, FrameTimer) ships |
 
 Added (author, 2026-12-01): Timer (the manual stopwatch) is Core for now -
 it may go once timing is automatic, kept meanwhile for timing small things

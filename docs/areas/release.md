@@ -28,7 +28,9 @@ it first. **A hand deploy into the author's install is fine** (author,
 2026-10-10; it was refused from 2026-09-22 so the updater path stayed
 tested): a branch build goes in with `scripts/deploy.ps1`, and the next
 release the updater installs replaces it. `deploy.ps1` deploys the Dev
-build (`-Release` the runners' one, T-0472); a release is a Release build
+build (`-Release` the runners' one, T-0472), both files (T-0474;
+`-NoPractice` deploys the run file alone and removes an installed
+practice file - the Race / run-file check); a release is a Release build
 with no test bridge, so after the updater installs one, deploy the Dev
 build again before a bridge test, e2e or the post-release smoke
 (docs/areas/plugin.md *Build*).
@@ -36,24 +38,43 @@ build again before a bridge test, e2e or the post-release smoke
 ## First install
 
 `irm https://forest.deter.cloud/install.ps1 | iex` (T-0529; the script lives
-in the site, docs/website.md *The installer*): BepInEx 5.4 + the latest DLL in
-one step. The README leads with it.
+in the site, docs/website.md *The installer*): BepInEx 5.4 + the latest run
+file and practice file in one step (the practice file is optional: a failed
+download only warns, T-0474). The README leads with it.
 
 ## How updates work
 
-**The plugin DLL is the whole install.** It carries the shipped data files
-and the update patcher as embedded resources and writes both out on startup.
+**Two files since T-0474**: the run file `ForestOverlay.dll` is the whole
+run install - it carries the shipped data files and the update patcher as
+embedded resources and writes both out on startup; the practice tools are
+the optional `ForestOverlay.Practice.dll` beside it (a plain library the run
+file loads, never in the Race profile; docs/areas/plugin.md *Build*). A
+release publishes both; a practice file of another version is never loaded.
 
 ```
 tag vX.Y.Z -> CI builds + tests -> GitHub Release with ForestOverlay.dll
+              + ForestOverlay.Practice.dll
   -> in game: startup check, Updates tab -> Download
-  -> ForestOverlay.dll.pending beside the plugin
+  -> ForestOverlay.dll.pending beside the plugin (+ ForestOverlay.Practice.dll.pending
+     when a practice file is installed)
   -> next launch: ForestOverlay.Updater (BepInEx/patchers) runs before plugins,
-     moves .pending into place, keeps the old DLL as .bak
+     moves each .pending into place, keeps the old file as .bak
 ```
 
+- **The practice file catches up by itself** (author, 2026-12-08, T-0474):
+  at startup (Practice profile, `[Network] CheckAtStartup` on) the run file
+  downloads the practice file of its own version straight into place
+  (`UpdateChecker.FetchPracticeFile`, the release asset URL - no API call)
+  when the installed one is of another version (its staged download
+  failed), or once on an install's first two-file launch with none there
+  (`[Updates] PracticeFileChecked`; an install that ran before, so an update
+  from a one-file version gets the practice tools). A runner who deletes
+  the file, or a new install of the run file alone, keeps it that way. The
+  rule is `Data/PracticePackRules.ShouldFetch` (tested); the notice says to
+  restart.
+
 - **CI's two jobs** (`build.yml`, T-0480): `build` runs read-only (build,
-  tests, lints, `lint.py --tag` on a tag, the DLL as an artifact);
+  tests, lints, `lint.py --tag` on a tag, both DLLs as an artifact);
   `release` (tags only, `contents: write`) takes that artifact, the
   CHANGELOG section, and publishes. Actions are pinned by commit SHA (the
   version in a comment; new SHAs from `git ls-remote`, never the API).
@@ -69,8 +90,9 @@ tag vX.Y.Z -> CI builds + tests -> GitHub Release with ForestOverlay.dll
   fetches (`ReleaseJson.ExtractNotes`) and shows it - "What's new in vX"
   for an update, "(installed)" once it is the running version. Write it in
   plain words; hard-wrapped lines are joined in game.
-- **A tag publishes before its DLL is attached.** Wait for the asset, not the
-  release, before telling anyone to update. The plugin reads a release with no
+- **A tag publishes before its DLL is attached.** Wait for the assets (both
+  files; `session-start.py` checks both), not the release, before telling
+  anyone to update. The plugin reads a release with no
   DLL as "still being published" and re-checks every minute.
 - **An attached DLL can still 404 for a while.** On v0.19.1 the API listed the
   asset as `uploaded` while the runner's download got GitHub's 9-byte
@@ -90,7 +112,8 @@ tag vX.Y.Z -> CI builds + tests -> GitHub Release with ForestOverlay.dll
   takes it along (maks, 2026-09-25, lost his spots that way) - copy
   `config/ForestOverlay` back with the game closed.
 - **Rollback:** close the game, delete `ForestOverlay.dll`, rename
-  `ForestOverlay.dll.bak` to `ForestOverlay.dll`. A download that is not the
+  `ForestOverlay.dll.bak` to `ForestOverlay.dll` (and the same for
+  `ForestOverlay.Practice.dll`: the two must be of one version). A download that is not the
   ForestOverlay assembly is renamed `.rejected` and never installed; if
   that leaves no `ForestOverlay.dll`, the patcher puts the `.bak` back.
 - **Any plugin file name (v0.23.7).** The download is always staged as
@@ -100,7 +123,8 @@ tag vX.Y.Z -> CI builds + tests -> GitHub Release with ForestOverlay.dll
   DLL can be renamed on Windows), so the restart leaves one
   `ForestOverlay.dll`. At startup `UpdateChecker.TidyPluginFolder`
   deletes a stale `<other name>.dll.pending` and renames any second
-  ForestOverlay assembly in the folder to `.old`. Installs older than
+  ForestOverlay assembly in the folder to `.old` (the practice file and its
+  `.pending` are not strays, `UpdateStaging.MaybeStrayCopy`). Installs older than
   v0.23.7 under another name need one manual rename - their code stages
   the wrong name.
 - **The patcher updates less reliably than the plugin** — it is loaded while
