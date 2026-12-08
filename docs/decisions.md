@@ -778,9 +778,22 @@ Addendum has the reasoning). The work is tasks T-0456..T-0483, titled
 - **Two files, one codebase.** `ForestOverlay.dll` is the run file: no
   teleport, savestate, TAS, input-injection or bridge code in it.
   `ForestOverlay.Practice.dll` is optional and holds the practice tools.
-  With it installed run mode locks it as today and the report says so;
-  moderators may require it absent for records. Dev tooling is in neither
-  release file.
+  ~~With it installed run mode locks it as today and the report says so;
+  moderators may require it absent for records.~~ **Superseded (author,
+  2026-12-08, T-0474): no official run while the practice file is
+  loaded** - official runs only with the run file alone (the Race profile
+  never loads the practice file). The two are separate tools on purpose:
+  the run tool is a one-time setup for just running the game, the
+  practice tool is for deeper practice and learning (like Minecraft
+  speedrun practice maps: preset spots, IL practice, runners' uploaded
+  spots), with no overlap in function. Runners switch between them with a
+  game restart (an assembly cannot be unloaded). Whether the practice
+  tool shows a greyed run start or none: forest-ux decides (author). Dev
+  tooling is in neither release file.
+- **Community packs are sunset (author, 2026-12-08):** the repo-curated
+  `community/*.foseg` packs and their download go; runners' uploaded
+  spots (website spots, Share) and the official preset spots stay - the
+  packs overlapped them and cost maintenance.
 - **The tool replaces LiveSplit and the ASL.** The in-game timer is the
   timer of record; `.lss` files are only imported.
 - **Ranked time stays real time**; load-removed time is an extra figure on
