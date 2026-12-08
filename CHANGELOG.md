@@ -5,6 +5,13 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.440 - 2026-12-08
+
+- The practice tools are now a separate file, ForestOverlay.Practice.dll. The overlay alone is the run tool; the practice file adds the practice tools.
+- Updating keeps your practice tools: the updater fetches the practice file for you.
+- Official runs need the run tool alone: while the practice tools are loaded, no official run starts.
+- The website installer asks whether to add the practice tools.
+
 ## v0.24.439 - 2026-12-04
 
 - Race build: the Deaths tab has Reset run on death - a death ends the attempt and loads your save at once, the boss fight included - and Reset on the second death instead of the first.
