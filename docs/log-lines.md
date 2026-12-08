@@ -1536,7 +1536,7 @@ Written by PracticeModule.cs; info / warning.
 
 ## `Practice pack`
 
-Meaning: The practice file (ForestOverlay.Practice.dll) at startup: loaded with N modules, not installed, or not loaded (another version, the Race profile, a load failure); an error line names a slot whose modules threw while registering (T-0474).
+Meaning: The practice file (ForestOverlay.Practice.dll) at startup: loaded with N modules, not installed, or not loaded (another version, another build - Dev beside Release or the reverse -, the Race profile, a load failure); an error line names a slot whose modules threw while registering (T-0474).
 Written by ModuleHost.cs, PracticePack.cs, Plugin.cs; info / warning / error.
 
 - error `Practice pack: its <slot> modules threw while registering - <ex>`
