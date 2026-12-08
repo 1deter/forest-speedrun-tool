@@ -40,7 +40,9 @@ Every failure says WHAT / WHY / FIX; follow the FIX line.
   build.yml step plus the site / bot tests its paths trigger
   (`scripts/prepush.py`; `--plan <paths>` lists them and their lanes;
   side by side, only dotnet steps that build a shared project stay in
-  order, T-0507; ~35 s for all of them, 87 s one after another). Not covered: the site's browser smoke, outages; the
+  order, T-0507; ~35 s for all of them, 87 s one after another; a dotnet
+  not on PATH is taken from `$DOTNET_ROOT` or `~/.dotnet`, as is
+  session-start's local baseline, T-0561). Not covered: the site's browser smoke, outages; the
   bot and site restore from nuget.org only (`bot/nuget.config`,
   `site/nuget.config`). Every gotcha has one index line in an area doc,
   ending with `[check: <name>]`, `[check: T-n]` (an open task) or
