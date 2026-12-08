@@ -32,15 +32,15 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 |---|---|---|---|---|---|---|---|
 | Savestates | C | A | C | A | C | T-0046, T-0058, T-0424, T-0426, T-0429, T-0450, T-0532 | 2026-12-03 |
 | Timed runs | C | B | B | A | C | T-0502 | 2026-12-02 |
-| Practice | C | A | C | A | B | T-0046, T-0432 | 2026-11-30 |
+| Practice | C | A | C | A | B | T-0046, T-0432, T-0563 | 2026-12-08 |
 | Run mode | B | A | A | A | B | T-0243, T-0533, T-0536 | 2026-12-02 |
 | Information tabs | B | B | A | A | B | | 2026-11-30 |
-| Plugin core and UI | B | B | B | A | B | T-0302, T-0482 | 2026-11-30 |
+| Plugin core and UI | B | B | B | A | B | T-0302, T-0482, T-0562 | 2026-12-08 |
 | Performance and loads | B | B | B | A | B | T-0048 | 2026-11-30 |
 | TAS and trajectory | B | B | B | A | B | T-0088 | 2026-11-30 |
 | Dev tools | B | B | B | B | B | T-0472 | 2026-11-30 |
 | Bridge, e2e and QA | B | A | B | B | B | T-0394, T-0555 | 2026-12-08 |
-| Release and updater | A | A | A | A | A | | 2026-11-30 |
+| Release and updater | A | A | A | A | A | | 2026-12-08 |
 | Site app | B | A | B | A | B | T-0285, T-0304, T-0456, T-0488 | 2026-12-02 |
 | Site maps and 3D world | C | C | B | C | B | T-0061, T-0062, T-0191 | 2026-10-08 |
 | Bot | B | A | A | A | B | T-0207, T-0209 | 2026-11-30 |

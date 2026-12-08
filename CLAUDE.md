@@ -162,18 +162,15 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-04 (v0.24.439, main):** T-0554 released (checker accept
-  after a block on wording): `DeathReloadModule` (Core) owns the Deaths
-  tab, hooks and reload; `DeathModule` (Practice, Id `deathtools`) adds
-  revive / in place / toggles via `Core/IDeathTools`. Race (author): only
-  *Reset run on death* (ends the attempt, reloads, boss fight included)
-  and *Reset on the second death instead of the first*; a category lock
-  greys it out with the reason (decisions.md). Smoke 2/2; asset attached;
-  install has the Release build. Owed: a real death with Reload the save
-  (a scripted CheckDeath over the bridge did not fire), the Race tab and
-  a by-hand run's reset by a person, 5a's log check. Filed T-0558
-  (author-decision: Practice's "Reload spot on death", when a locked
-  setting hides). Next: T-0558's questions, then T-0474.
+- **2026-12-08 (v0.24.440, main; run R-0042, 1 round):** T-0474 released
+  (checker accept after block -> revise): the practice tools ship as a
+  second file, `ForestOverlay.Practice.dll` (practice/, src/Practice/,
+  `lint.py runfile`). Author: **no official run while it is loaded**
+  (run start hidden), installer asks y/N, first update fetches it,
+  community packs sunset (decisions.md *Refactor and race build*). 5a: the
+  updater swapped both files in game; smoke 2/2. Owed: forest-tester
+  confirm (`Check T-0474 in game`). VPS: read-only `forestclaude` user
+  (site/deploy/README.md). Next: confirm T-0474, then T-0562, T-0558, T-0563.
 
 - **2026-12-08 (harness, Mac checkout, no release):** after the FreeHand
   paper (arXiv 2612.02442: Opus 5.5 did better with a minimal harness,
@@ -185,8 +182,7 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   T-0560 fixed two skills citing the retired rule 2. T-0122 waits on
   the author's or forest-tester's call (evidence pointer recorded);
   T-0311's re-measure needs the Windows machine's transcripts; T-0334's
-  hold condition is met (author's call to lift). Next: as before,
-  T-0558's questions, then T-0474.
+  hold condition is met (author's call to lift).
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

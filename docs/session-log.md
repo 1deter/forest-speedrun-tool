@@ -2,6 +2,21 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-08 (v0.24.440 handoff, R-0042)
+
+- **2026-12-04 (v0.24.439, main):** T-0554 released (checker accept
+  after a block on wording): `DeathReloadModule` (Core) owns the Deaths
+  tab, hooks and reload; `DeathModule` (Practice, Id `deathtools`) adds
+  revive / in place / toggles via `Core/IDeathTools`. Race (author): only
+  *Reset run on death* (ends the attempt, reloads, boss fight included)
+  and *Reset on the second death instead of the first*; a category lock
+  greys it out with the reason (decisions.md). Smoke 2/2; asset attached;
+  install has the Release build. Owed: a real death with Reload the save
+  (a scripted CheckDeath over the bridge did not fire), the Race tab and
+  a by-hand run's reset by a person, 5a's log check. Filed T-0558
+  (author-decision: Practice's "Reload spot on death", when a locked
+  setting hides). Next: T-0558's questions, then T-0474.
+
 ## Moved out 2026-12-08 (harness handoff, T-0559)
 
 - **2026-12-04 (v0.24.438, main):** T-0557 released (checker accept,
