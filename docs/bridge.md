@@ -27,7 +27,12 @@ deploys the Dev build (`-Release` deploys the runners' one; close the game
 first). A release installed by `update_game` or the Updates tab has no
 bridge: every tool then answers that the installed DLL has no test bridge
 (LogOutput.log's `module ready:` lines hold no `bridge`; the Race profile
-reads the same) until the Dev build is deployed again.
+reads the same) until the Dev build is deployed again. Since T-0474 the
+bridge, QA, the live session and the Developer tab with TAS are in the
+**practice file's** Dev build (`ForestOverlay.Practice.dll`; the dumpers,
+probes and profilers stay in the Dev run file): the bridge needs both Dev
+files and the Practice profile - `deploy.ps1 -NoPractice` (the run file
+alone) has no bridge either.
 
 Dynamic analysis: the running game answers questions from here. Off by
 default; the author ticks **Developer -> Test bridge** (or

@@ -997,8 +997,10 @@ site ends every session (the game then gets 403 and stops).
 registry + `libraryfolders.vdf`, or `$env:FOREST_DIR`, or asks), refuses while
 that copy of the game runs, keeps a BepInEx 5.4.x, else installs (over an older 5.x too) the pinned
 5.4.23.5 x64 zip after a SHA-256 check, then the latest `ForestOverlay.dll`
-(`releases/latest/download/`, never the GitHub API) into `BepInEx\plugins`;
-other `ForestOverlay*.dll` there become `.old`. A BepInEx bump changes the
+(`releases/latest/download/`, never the GitHub API) into `BepInEx\plugins`,
+and the practice tools beside it, `ForestOverlay.Practice.dll` (T-0474; same
+URL form; optional - a failed download warns and the install goes on);
+other `ForestOverlay*.dll` there (not the practice file) become `.old`. A BepInEx bump changes the
 version, the URL and the hash together. Decisions: decisions.md *One-command install*.
 
 ## Next
