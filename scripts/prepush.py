@@ -137,6 +137,23 @@ def changed(local, remote):
     return out.splitlines() if code == 0 else None
 
 
+def dotnet_env(environ, home=None):
+    """environ with the user's own dotnet install put on PATH when PATH finds none (T-0561):
+    $DOTNET_ROOT, else ~/.dotnet - the installer's default on macOS / Linux, which a tool shell's
+    PATH often lacks (the author's Mac, 2026-12-08). A copy; unchanged when PATH already finds
+    dotnet (Windows, CI) or no such install exists. subprocess looks a bare command up on the
+    PATH of the env it is given (POSIX), so passing this env is enough."""
+    env = dict(environ)
+    if shutil.which("dotnet", path=env.get("PATH", "")):
+        return env
+    root = env.get("DOTNET_ROOT") or os.path.join(home or os.path.expanduser("~"), ".dotnet")
+    if not shutil.which("dotnet", path=root):
+        return env
+    env["PATH"] = root + os.pathsep + env.get("PATH", "")
+    env.setdefault("DOTNET_ROOT", root)
+    return env
+
+
 def run_step(cmd, cwd, env):
     """(ok, log) of one step, its stdout and stderr buffered."""
     try:
@@ -203,7 +220,7 @@ def run_steps(sha, steps):
     if code != 0:
         print("pre-push: could not check out %s into a worktree: %s" % (sha[:8], out), file=sys.stderr)
         return 1
-    env = dict(os.environ, DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_NOLOGO="1")
+    env = dotnet_env(dict(os.environ, DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_NOLOGO="1"))
     env.pop("ForestManagedPath", None)   # CI builds against the stub UnityEngine, so does this
     env.pop("FOREST_MANAGED_PATH", None)
     # The hook runs with git's GIT_DIR (and friends) set: a step that runs

@@ -50,6 +50,7 @@ sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True   # a report must not leave __pycache__ for cleanup.py to find
 import cleanup  # noqa: E402
 import lint  # noqa: E402
+import prepush  # noqa: E402
 import tasks as T  # noqa: E402
 sys.path.insert(0, os.path.join(HERE, "hooks"))
 import stop as stop_hook  # noqa: E402
@@ -417,8 +418,9 @@ def managed_path():
 
 def run_local():
     """Build + every suite; [(name, ok, summary)]. Stops nothing on a failure."""
-    if not shutil.which("dotnet"):
-        return [("build", False, "dotnet not found on PATH")]
+    env = prepush.dotnet_env(os.environ)   # ~/.dotnet when PATH has none (T-0561)
+    if not shutil.which("dotnet", path=env.get("PATH", "")):
+        return [("build", False, "dotnet not found on PATH, in $DOTNET_ROOT or ~/.dotnet")]
     results = []
     build = ["dotnet", "build", "ForestOverlay.csproj", "-c", "Release", "-v", "q", "-nologo"]
     mp = managed_path()
@@ -427,7 +429,7 @@ def run_local():
     for name, cmd in [("plugin build", build)] + SUITES:
         try:
             p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
-                               errors="replace", timeout=240)
+                               errors="replace", timeout=240, env=env)
             out = p.stdout + p.stderr
             ok = p.returncode == 0
             summary = test_summary(out) if "test" in name else (

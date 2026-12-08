@@ -246,5 +246,53 @@ class StagedTaskView(unittest.TestCase):
         self.assertFalse(any(c[0] == "update-index" for c in calls))
 
 
+class DotnetEnv(unittest.TestCase):
+    """T-0561: the dotnet steps find the user's own install when PATH has none."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="forest-dotnet-")
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        self.empty = self.dir("empty")
+
+    def dir(self, *parts):
+        d = os.path.join(self.tmp, *parts)
+        os.makedirs(d, exist_ok=True)
+        return d
+
+    def install(self, folder):
+        exe = os.path.join(folder, "dotnet.exe" if os.name == "nt" else "dotnet")
+        with open(exe, "w") as f:
+            f.write("#!/bin/sh\n")
+        os.chmod(exe, 0o755)
+        return folder
+
+    def test_dotnet_on_path_is_left_alone(self):
+        on_path = self.install(self.dir("bin"))
+        self.install(self.dir("home", ".dotnet"))
+        env = P.dotnet_env({"PATH": on_path}, home=os.path.join(self.tmp, "home"))
+        self.assertEqual(env["PATH"], on_path)
+        self.assertNotIn("DOTNET_ROOT", env)
+
+    def test_home_dotnet_goes_first_on_path(self):
+        root = self.install(self.dir("home", ".dotnet"))
+        env = P.dotnet_env({"PATH": self.empty}, home=os.path.join(self.tmp, "home"))
+        self.assertEqual(env["PATH"], root + os.pathsep + self.empty)
+        self.assertEqual(env["DOTNET_ROOT"], root)
+        self.assertTrue(shutil.which("dotnet", path=env["PATH"]))
+
+    def test_dotnet_root_wins_over_home(self):
+        root = self.install(self.dir("sdk"))
+        self.install(self.dir("home", ".dotnet"))
+        env = P.dotnet_env({"PATH": self.empty, "DOTNET_ROOT": root}, home=os.path.join(self.tmp, "home"))
+        self.assertTrue(env["PATH"].startswith(root + os.pathsep))
+        self.assertEqual(env["DOTNET_ROOT"], root)
+
+    def test_no_install_anywhere_changes_nothing(self):
+        before = {"PATH": self.empty, "X": "1"}
+        env = P.dotnet_env(before, home=os.path.join(self.tmp, "nohome"))
+        self.assertEqual(env, before)
+        self.assertIsNot(env, before)
+
+
 if __name__ == "__main__":
     unittest.main()
