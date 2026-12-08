@@ -125,15 +125,19 @@
 
         # The practice tools, a second file of the same release (T-0474).
         # Optional: the overlay runs without it, so a failed download only says so.
+        # Asked, default no: a plain install is the run tool alone (author, 2026-12-08).
         $practice = Join-Path $tmp 'ForestOverlay.Practice.dll'
-        try {
+        # Already there: kept up to date without asking (an old copy would not load).
+        $havePractice = Test-Path -LiteralPath (Join-Path $plugins 'ForestOverlay.Practice.dll')
+        $wantPractice = $havePractice -or ((Read-Host 'Also install the practice tools? (y/N)') -match '^\s*y')
+        if ($wantPractice) { try {
             Invoke-WebRequest -Uri $PracticeUrl -OutFile $practice -UseBasicParsing
             if ((Get-Item -LiteralPath $practice).Length -lt 10000) { throw 'the download looks broken' }
             Copy-Item -LiteralPath $practice -Destination (Join-Path $plugins 'ForestOverlay.Practice.dll') -Force
             Say 'Practice tools installed.'
         } catch {
             Say "The practice tools were not installed ($($_.Exception.Message)); run the installer again later for them." Yellow
-        }
+        } }
 
         Say ''
         Say 'Done. Start The Forest as usual and press F2 for the overlay.' Green

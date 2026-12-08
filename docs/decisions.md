@@ -789,8 +789,10 @@ Addendum has the reasoning). The work is tasks T-0456..T-0483, titled
   practice tool is for deeper practice and learning (like Minecraft
   speedrun practice maps: preset spots, IL practice, runners' uploaded
   spots), with no overlap in function. Runners switch between them with a
-  game restart (an assembly cannot be unloaded). Whether the practice
-  tool shows a greyed run start or none: forest-ux decides (author). Dev
+  game restart (an assembly cannot be unloaded). The practice tool shows
+  no run start at all (author, hidden, not greyed). The website installer
+  asks whether to add the practice tools (default no: the run tool alone);
+  runners can get them from the overlay later (T-0562). Dev
   tooling is in neither release file.
   - **As built** (T-0474, forest-dev, 2026-12-08; the author's answers of
     that day: the practice file is a plain library the run file loads,

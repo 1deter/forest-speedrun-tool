@@ -21,7 +21,7 @@ namespace ForestOverlay.Data
         /// The class in the practice file the run file asks for its modules.
         public const string EntryType = "ForestOverlay.Practice.Pack";
 
-        /// The approved wording (author, 2026-12-04).
+        /// Approved wording: OtherVersionNotice (author, 2026-12-04), DownloadedNotice (author, 2026-12-08).
         public const string OtherVersionNotice =
             "ForestOverlay: the practice tools are off - their file is a different version from the overlay. Update from the Updates tab.";
         public const string DownloadedNotice =

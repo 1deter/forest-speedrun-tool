@@ -487,11 +487,11 @@ namespace ForestOverlay.Modules
         public bool OfficialRunsAllowed { get { return !PracticePack.Loaded; } }
 
         // Shown greyed with PackBlockedText; true hides Start run mode instead.
-        private static readonly bool HideRefusedStart = false;
+        private static readonly bool HideRefusedStart = true;  // author 2026-12-08: hidden, not greyed
 
-        // Placeholder wording (T-0474): the author decides runner-facing words.
+        // Shown only if HideRefusedStart is turned off (author 2026-12-08 wording).
         private static readonly GUIContent PackBlockedText = new GUIContent(
-            "Official runs are off while the practice tools are loaded.");
+            "Official runs use the run tool, not the practice tools.");
 
         // The explanations live in tooltips (author, 2026-10-05: name + toggle, the rest on hover).
         private static readonly GUIContent TipOff = new GUIContent(
@@ -519,7 +519,7 @@ namespace ForestOverlay.Modules
             else if (!OfficialRunsAllowed)
             {
                 // Refused with the practice pack loaded: greyed with its reason
-                // (forest-ux decides greyed vs hidden: HideRefusedStart, T-0474).
+                // (hidden: author 2026-12-08, T-0474).
                 if (HideRefusedStart) return DrawFindings(y, w);
                 bool guiWas = GUI.enabled;
                 GUI.enabled = false;
