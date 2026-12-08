@@ -779,7 +779,7 @@ gate: the environment, as the paper recommends) or only prose.
 | Component | Tag | Enforced by | Read by | Note |
 |---|---|---|---|---|
 | Router rule 1 (net35, no Assembly-CSharp) | fact | CI stub build | all | |
-| Router rule 2 (hand deploy fine) | fact | - | all | retired as a guard 2026-10-10; two skills still cite the old rule (T-0560) |
+| Router rule 2 (hand deploy fine) | fact | - | all | retired as a guard 2026-10-10 (stale skill lines fixed, T-0560) |
 | Router rule 3 (release with bump.py) | guardrail | bump.py, pre-push tag check | main | |
 | Router rule 4 (no api.github.com) | guardrail | PreToolUse deny | all | safety guard, never reviewed |
 | Router rule 5 (no guessing) | workflow | prose (`--question` parks) | all | author: permanent - not queued; the paper's false-refusal case is its risk, watch parked questions per task |
@@ -798,10 +798,10 @@ gate: the environment, as the paper recommends) or only prose.
 | `src/CLAUDE.md` (551 w) | fact | lints (kind, WinPx, log catalogue) | forest-dev (Sonnet), main | codebase conventions |
 | `tests/`, `site/`, `bot/` CLAUDE.md (~530 w) | fact + guardrail | - | their agents (Sonnet) | site security, bot quota |
 | Skill session-start (400 w) | workflow | - | main (Opus) | step 4 "one session, one task" is a measured cost lever (W41) |
-| Skill release (925 w) | guardrail | locks, bump.py | main | step 2 restates bump.py's refusal; the "never deploy by hand" line is stale (T-0560) |
+| Skill release (925 w) | guardrail | locks, bump.py | main | step 2 restates bump.py's refusal |
 | Skill work-loop (1,147 w) | workflow | loop.py names each step | main | step 2's "each action, in short" restates loop.py's output |
 | Skill bridge-test (619 w) | guardrail + workflow | game lock | forest-tester (Sonnet), researcher | backup / uploads / clean-up for by-hand tests |
-| Skills deploy-watch, weekly-cleanup, harness-review (1,610 w) | workflow | scripts | main, when due | on demand only; harness-review's guard list is stale (T-0560) |
+| Skills deploy-watch, weekly-cleanup, harness-review (1,610 w) | workflow | scripts | main, when due | on demand only |
 | Agent briefs, Sonnet (forest-dev, -checker, -integrator, -site, -knowledge, -tester, -ux; 3,460 w) | workflow | precheck, tasks.py review | Sonnet | the paper's lower tier: structure helps - not queued |
 | Agent brief forest-researcher (430 w) | workflow | - | Opus | "stop at the cause" is T-0311's measured lever |
 | Agent brief forest-qa (216 w) | guardrail | - | Haiku | |
@@ -832,7 +832,7 @@ or shrunk the one-edit way the skill says; the author decides each):
    Opus decides this better itself, but W41 measured it as a cost lever:
    expect keep; last.
 
-Not queued: the safety guards (rules 2, 4, 13, 15 and their hooks),
+Not queued: the safety guards (rules 4, 13, 15, the forced-push refusal),
 rule 5 (permanent), rule 10's checker (measured: finds faults), the
 Sonnet briefs (the paper's lower tier). Prose-only guardrails a machine
 could hold: rules 13 and 15 for by-hand bridge tests (BridgeMcp could

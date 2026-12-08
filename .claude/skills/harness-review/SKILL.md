@@ -13,10 +13,10 @@ named for deletion at the same review. Trigger: session-start's
 *Simplification log* in `docs/quality.md`) starts one; `compare and
 decide` (5 tasks finished while the component was off) ends one.
 
-**Never switched off: the safety guards** - rule 2 (no hand deploy) and
-the PreToolUse deploy ask, rule 4 (no `api.github.com`) and its refusal,
-rule 13 (uploads off for tests), rule 15 (save backups), and the forced
-push to main refusal. They guard rare, costly events that five tasks of
+**Never switched off: the safety guards** - rule 4 (no `api.github.com`)
+and its refusal, rule 13 (uploads off for tests), rule 15 (save backups),
+and the forced push to main refusal (rule 2's hand-deploy guard and its
+ask were retired 2026-10-10). They guard rare, costly events that five tasks of
 stats cannot measure (Claude's call, the author left it open,
 2026-10-07). Everything else can be picked.
 

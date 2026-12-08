@@ -6,8 +6,8 @@ description: Release a ForestOverlay plugin version - git fetch and check origin
 # Release a plugin version
 
 Facts behind each step (the updater, the 404 window, rollback):
-`docs/areas/release.md`. Never deploy the DLL into the game by hand
-(router rule 2) - the author's install updates through this release.
+`docs/areas/release.md`. A hand deploy (router rule 2) is for testing a
+build; the author's install ends each release on the Release asset (step 5).
 
 ## Steps
 

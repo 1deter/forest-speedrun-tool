@@ -419,7 +419,7 @@ The monthly harness review (docs/harness.md 12d, skill `harness-review`):
 one component switched off for the next 5 finished tasks, then
 `tasks.py stats --since/--until` before and after (docs/harness.md
 *Measuring the harness*); the author decides keep or remove. Never the
-safety guards (rules 2, 4, 13, 15 and their hooks). *Decision* is `open`
+safety guards (rules 4, 13, 15, the forced-push refusal and their hooks; rule 2's hand-deploy guard was retired 2026-10-10). *Decision* is `open`
 while the component is off; `session-start.py` counts its tasks and says
 the next review is due 30 days after the last row.
 
