@@ -1263,3 +1263,15 @@ The full story behind each lesson; the one-line index is split by area (`docs/ar
     and stripping `GIT_*` from the steps' env (`prepush.py`) and from the
     temp-repo tests (`test_tasks`, `test_hooks`). A test's git runs with
     `GIT_*` removed, whatever `cwd` says.
+
+125. **A practice-looking member can be the run file's.** (2026-12-08,
+    T-0474, the practice file split.) The plan moved the teleport writes
+    to the practice file, and `PlayerRef.MoveTo` looked like one: Go, tp
+    and the restores call it. But `Game/EndgameLoader` (run file, the
+    endgame's background load) pins the player in place with it every
+    frame of its hold, so it stays. `Game/TransformPath` looked
+    practice-only too (the keepers' scene paths), but the Dev run file's
+    `ObjectProbe` uses it. A split goes by every caller in each
+    configuration, not by what a member is for: build Release and Dev
+    after each cut, and let `lint.py runfile` catch a run-file source
+    naming a practice-file type.
