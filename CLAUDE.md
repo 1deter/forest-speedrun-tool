@@ -162,15 +162,18 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-09 (v0.24.442, main, pre-release - waits for the author's
-  promote):** the restart hold waits only when the clock runs or starts
-  on the first input, holds the body in the air, frees the Esc menu's
-  mouse; savestates store and restore the view (T-0568..T-0571, checker
-  accept, smoke 2/2, shipped DLL loads clean). Owed: forest-tester's
-  in-game confirmation. T-0572 (restart from water re-equips the axe)
-  reproduced, cause and plan in its notes - next. T-0482 redesign: mock
-  answered (decisions.md *Refactor and race build*: panels, one window
-  and a search menu; FOREST OVERLAY entry; F2 stays); its next phase is
+- **2026-12-09 (v0.24.443, main, pre-releases v0.24.442 + .443 wait
+  for the author's promote):** the restart hold waits only when the
+  clock runs or starts on the first input, holds the body in the air,
+  frees the Esc menu's mouse; savestates store and restore the view
+  (old captures need re-capturing); a restore from the water no longer
+  re-equips the axe (Game/SwimTools, a Harmony prefix like BossHold).
+  T-0568..T-0572 checker accept, smoke 2/2 each, confirmed in game by
+  forest-tester (pitch and the first-input-start hold not re-driven
+  live). T-0573 filed (swim capture restored on land stashes the
+  lighter). T-0482 redesign: mock answered (decisions.md *Refactor and
+  race build*: panels, one window and a search menu; FOREST OVERLAY
+  entry; F2 stays); the author starts it in a new session - next phase
   the live pause-entry proof.
 
 - **2026-12-09 (v0.24.441, main):** T-0475 released (checker: block,
