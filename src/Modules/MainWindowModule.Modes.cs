@@ -34,11 +34,13 @@ namespace ForestOverlay.Modules
         private UiMode _modeTextFor = (UiMode)(-1);
 
         // Sized to its text, its right edge at `right`.
-        private void DrawModeButton(float right)
+        private void DrawModeButton(float right) { DrawModeButton(right, 4f, false); }
+
+        private void DrawModeButton(float x, float y, bool leftAligned)
         {
             if (_modeTextFor != Mode) { _modeTextFor = Mode; _modeText.text = "MODE: " + UiModes.Label(Mode); }
             float bw = WinPx.CalcSize(GUI.skin.button, _modeText).x + 16f;
-            Rect r = new Rect(Mathf.Max(8f, right - bw), 4f, bw, 20f);
+            Rect r = new Rect(leftAligned ? x : Mathf.Max(8f, x - bw), y, bw, 20f);
             if (WinPx.Button(r, _modeText))
             {
                 _modeCfg.Value = UiModes.Next(Mode);
@@ -105,10 +107,10 @@ namespace ForestOverlay.Modules
 
             if (!_launchPlaced)
             {
-                _launchRect = new Rect(24f, 70f, 230f, 0f);
+                _launchRect = new Rect(24f, 70f, 250f, 0f);
                 _launchPlaced = true;
             }
-            _launchRect.height = 62f + tabs.Count * RowH + 6f;
+            _launchRect.height = 62f + tabs.Count * RowH + 6f;   // title bar, MODE row, the list
             GUIStyle frame = WindowStyle();
             WinPx.K = _f;
             Rect px;
@@ -147,10 +149,9 @@ namespace ForestOverlay.Modules
         private void DrawLauncher()
         {
             List<OverlayModule> tabs = Host.Tabs();
-            DrawModeButton(_launchRect.width - 8f);
-            float y = 30f;
-            WinPx.Label(new Rect(8f, y, _launchRect.width - 16f, 22f), "FOREST OVERLAY", UiKit.Title);
-            y += 30f;
+            // The window's own title bar says FOREST OVERLAY; MODE sits under it.
+            DrawModeButton(8f, 26f, true);
+            float y = 58f;
             for (int i = 0; i < tabs.Count; i++)
             {
                 if (i >= _launchLabels.Count) _launchLabels.Add(new GUIContent(tabs[i].TabTitle.ToUpperInvariant()));
@@ -238,19 +239,41 @@ namespace ForestOverlay.Modules
             IList<HotkeyMap.Binding> keys = Host.Hotkeys.Bindings;
             for (int i = 0; i < keys.Count; i++)
             {
-                if (keys[i].Id == "panel.main" || keys[i].Id == "panel.search") continue;
-                AddItem(keys[i].Description + " [" + HotkeyMap.KeyName(keys[i].Key) + "]", 1, keys[i]);
+                // The tab rows above already open every tab; the search key is this menu.
+                if (keys[i].Id.StartsWith("tab.") || keys[i].Id == "panel.main" || keys[i].Id == "panel.search") continue;
+                string label = SearchLabels.StripParentheses(keys[i].Description);
+                if (keys[i].Key != KeyCode.None) label += " [" + HotkeyMap.KeyName(keys[i].Key) + "]";
+                AddItem(label, 1, keys[i]);
             }
             if (Ctx.Config != null)
             {
+                List<ConfigEntryBase> entries = new List<ConfigEntryBase>();
+                List<string> names = new List<string>();
                 foreach (ConfigDefinition d in Ctx.Config.Keys)
                 {
                     if (d.Section == "Hotkeys") continue;   // listed above, with their actions
                     ConfigEntryBase e = Ctx.Config[d];
+                    string name = null;
+                    if (d.Section == "HUD")
+                    {
+                        // The words Edit HUD shows for the value.
+                        int line = HudLines.IndexOfKey(d.Key);
+                        if (line >= 0) name = "Show " + HudLines.All[line].Name;
+                    }
+                    entries.Add(e);
+                    names.Add(name != null ? name : SearchLabels.SplitCamel(d.Key));
+                }
+                for (int i = 0; i < entries.Count; i++)
+                {
+                    // The section only where two settings would read the same.
+                    int same = 0;
+                    for (int k = 0; k < names.Count; k++) if (names[k] == names[i]) same++;
+                    string name = same > 1 ? SearchLabels.SplitCamel(entries[i].Definition.Section) + " " + names[i] : names[i];
+                    ConfigEntryBase e = entries[i];
                     if (e.SettingType == typeof(bool))
-                        AddItem(d.Section + " " + d.Key + ": " + ((bool)e.BoxedValue ? "on" : "off"), 2, e);
+                        AddItem(name + ": " + ((bool)e.BoxedValue ? "on" : "off"), 2, e);
                     else
-                        AddItem(d.Section + " " + d.Key + ": " + e.GetSerializedValue(), 3, e);
+                        AddItem(name + ": " + e.GetSerializedValue(), 3, e);
                 }
             }
             _queryShown = null;
