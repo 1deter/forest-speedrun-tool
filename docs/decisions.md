@@ -873,6 +873,19 @@ Addendum has the reasoning). The work is tasks T-0456..T-0483, titled
 - **The window should look like the game's own menus** (the pause menu's
   plain list, its font), reached from one entry in the pause menu - after
   the refactor (T-0482). Not a themed skin.
+  **The redesign's shape** (author, 2026-12-09, on the mock
+  `docs/mocks/T-0482.html`): three ways in, a runner's choice -
+  modular panels, one window, and a **search menu** (a key such as `/`,
+  fuzzy-find any setting or spot, Enter acts: "drop" finds and loads a
+  spot called "c6 drop"); the search menu is part of this redesign. The
+  pause-menu entry sits in the list, full size, under OPTIONS, worded
+  FOREST OVERLAY for now (a nicer name for the tool maybe later). F2
+  stays as a shortcut. Esc goes back out one level, like the game's
+  Options sub-screens; a focused text box takes the first Esc (leaves
+  the box), the second acts as normal. Every label in capitals. Rows at
+  the game's size 12, 14 if too small. The HUD: top-left / top-right as
+  quick snaps plus free drag (speedrun.com's "do not cover up the HUD"
+  rule leaves the top corners as the safe areas).
 - **During the refactor the loop takes only "Refactor NN" tasks and files
   no feature tasks**; anything it finds goes in as a P4 held under
   `after the refactor`.
