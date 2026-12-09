@@ -169,8 +169,12 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   (decisions.md *Answers 2026-12-09*: pinned spawn, crash hidden and
   fast-forwarded, clock on the first intentional input, no default
   spawn). T-0595 built it - a `newgame = D planecrashPosN` spot key -
-  checker accept, proved live with the practice file loaded only: next
-  is forest-tester on the run file alone + a death on a new-game spot.
+  checker accept, smoke PASS, confirmed by forest-tester (practice file:
+  start, death -> new start at the same wreck); an official attempt from
+  a new-game preset is unreachable until T-0539 (run spots live in the
+  practice file) and is proved there. Install: v0.24.445 Release build.
+  The forest MCP server was 9 days stale (launch hang): rebuilt with
+  scripts/build-mcp.py; reconnect `forest` in older sessions.
   Follow-ups filed: spawn names T-0596, Momentum-style run start T-0594
   (design first), mockup look T-0593. Parked: T-0585, T-0586. Earlier
   today: the redesign confirmed in v0.24.444; held "until community
