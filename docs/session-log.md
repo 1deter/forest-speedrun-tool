@@ -4,6 +4,20 @@ Pick up here entries replaced at later handoffs, kept for reference (moved out o
 
 ## Moved out 2026-12-09 (v0.24.446 handoff)
 
+- **2026-12-09 (v0.24.446 released; pre-release, .442-.446 wait for the
+  author's promote):** standard categories start as a new game in the
+  run file (T-0539, split by the author: admin link code + custom presets
+  are T-0598, held 'custom runs'). Category `start = newgame` (/admin
+  Start field); Runs tab difficulty + Spawn 1-12 picks, Start new game /
+  F7 (run file alone), clock on the first move, F7 = reset; report line
+  `newgame = D marker hash`, judged by the site (wrong hash red, missing
+  amber). Checker accept (3 rounds); forest-tester x2 in game against a
+  local site (config restored): picks, start, first-move clock, F7 reset,
+  no clock flag after the fix; smoke PASS, confirmed. Not proved: a death ending the attempt
+  (no bridge in the run file alone: T-0599). The clock ends by F12 until T-0536.
+  Author answers today: T-0585/T-0586/T-0594 (Runs tab hosts the run
+  start for now). Next: T-0596 (spawn names), T-0594.
+
 - **2026-12-09 (v0.24.445 released; pre-release, .442-.445 wait for the
   author's promote):** standard runs start as the game's own new game
   (decisions.md *Answers 2026-12-09*: pinned spawn, crash hidden and

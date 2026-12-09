@@ -164,19 +164,17 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-09 (v0.24.446 released; pre-release, .442-.446 wait for the
-  author's promote):** standard categories start as a new game in the
-  run file (T-0539, split by the author: admin link code + custom presets
-  are T-0598, held 'custom runs'). Category `start = newgame` (/admin
-  Start field); Runs tab difficulty + Spawn 1-12 picks, Start new game /
-  F7 (run file alone), clock on the first move, F7 = reset; report line
-  `newgame = D marker hash`, judged by the site (wrong hash red, missing
-  amber). Checker accept (3 rounds); forest-tester x2 in game against a
-  local site (config restored): picks, start, first-move clock, F7 reset,
-  no clock flag after the fix; smoke PASS, confirmed. Not proved: a death ending the attempt
-  (no bridge in the run file alone: T-0599). The clock ends by F12 until T-0536.
-  Author answers today: T-0585/T-0586/T-0594 (Runs tab hosts the run
-  start for now). Next: T-0596 (spawn names), T-0594.
+- **2026-12-09 (v0.24.447 released; pre-release, .442-.447 wait for the
+  author's promote):** the 12 plane spawns have runners' names (T-0596:
+  the wiki's Geese Lake, Yacht, Sinkhole ... pinned by its map links to
+  2 m; game-notes *A new game: the plane crash site*) in the Runs tab
+  picker (name order) and on the site; markers stay in logs / config /
+  report. Checker accept; smoke PASS. **Open:** forest-tester's run-file-
+  alone picker check (names whole, pick remembered) was running at the
+  handoff - read its evidence on T-0596, confirm or fix. Filed T-0605
+  (map preview beside the picker, question parked for the author). Next:
+  T-0594, T-0562 (`tasks.py next`). Earlier today: v0.24.446 new-game run
+  start (T-0539), docs/session-log.md.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the
