@@ -31,11 +31,25 @@ no static instance - `GetComponentInChildren` from the static finds it.
 
 ```
 LockView(true):                    UnLockView():
-  rb.Sleep(); isKinematic = true     Locked = false; CanJump = true
-  useGravity = false                 Input.LockMouse()
-  Locked = true; CanJump = false     isKinematic = false; useGravity = true
-  Input.UnLockMouse()                rb.WakeUp()
+  if (Grounded) {                    Locked = false; CanJump = true
+    rb.Sleep(); isKinematic = true   Input.LockMouse()
+    useGravity = false }             isKinematic = false; useGravity = true
+  Locked = true; CanJump = false     rb.WakeUp()
+  Input.UnLockMouse()
 ```
+
+**In the air LockView stops nothing but the input** (IL: the rigidbody
+part only runs when `Grounded`; bridge 2026-12-09, T-0568): `tp` to 50 m
+up, 0.4 s of fall, `LockView(true)` -> `Locked` true, `isKinematic` false,
+-37.7 m/s a second later; a held checkpoint restore in a sinkhole fell to
+y -3800. Setting `rb.velocity = 0` and `isKinematic = true` by hand holds
+him (2 s unchanged) and `UnLockView` + a velocity write let him go again
+(`PlayerTeleport.HoldBody`). The `startJumpTimer` coroutine adds
+`deltaTime` to `jumpingTimer` every frame while `jumpTimerStarted`,
+locked or not, so a held wait in the air counts as air time unless set
+back. Under the pause menu `timeScale` is 0, so nothing falls there; its
+close runs `UnLockView`, which clears `isKinematic` (about 1 cm of fall
+before the next frame re-asserts it).
 
 Writing `Locked` by hand skips the rigidbody handling (you sag through the
 floor), `CanJump`, and the cursor. Both also drive `Input.IsMouseLocked`, so
@@ -57,6 +71,12 @@ decides every frame - setting `crouch = true` without it stands again
 the next frame. `Game/Stance` puts the captured one back.
 
 ### Camera / look angles
+
+**A Quick load in place leaves the view as it was** (bridge 2026-12-09,
+T-0571): capture at yaw 100 / pitch 25, turn to 250 / -30, restore -> still
+250 / -30 (the restore keeps the player object; `MainRotator.originalRotation`
+kept yaw 250). The capture writes the view (`look` header) and the restore
+points it back (`SavestateModule.PutLookBack` -> `ApplyLook`).
 
 `SimpleMouseRotator` does not read the transform — it **recomposes** it every
 frame as `originalRotation * Euler(-followAngles.x, followAngles.y, 0)`, where
@@ -1025,6 +1045,23 @@ leaves the coroutine and `allowFallDamage` alone: the game's own landing
 then runs soft, and a real fall after the restore still counts from zero.
 
 ## Held items across an in-place restore (IL, v0.24.1)
+
+**Swimming re-equips on leaving the water, after a restore too** (IL +
+bridge 2026-12-09, T-0572). `playerAnimatorControl.Update`, under the
+water level: once (`!swimLayerChange && !waterBlock`) it sets `swimming`,
+`MemorizeItem(LeftHand)`, `MemorizeItem(RightHand)` unless the right hand
+is empty or held-only, `StashEquipedWeapon(false)`, `waterBlock = true`
+(and `StashLeftHand` with the head under). Above it again with `waterBlock`
+set: `disableSwimming()` at once when `Grounded` or jumping, else
+`Invoke("disableSwimming", 1.2)`. `disableSwimming` ends the swim
+(animator bools, gravity, `Diving`, `CanJump`) and, off a rope, calls
+`EquipPreviousUtility(false)` and - right hand empty, no logs -
+`EquipPreviousWeapon(false)`. A restore from the water to land is such an
+exit: the author's checkpoint 2 of 'andromeda bridge' (blueprint
+Swap_Floor out, lighter, `heldbefore 0:80`) came back with the Plane Axe
+in the right hand beside the blueprint (`RightHand._itemId` 80 within
+0.5 s; -1 from land). Setting `waterBlock = false` before the restore does
+not help: the next in-water frame sets it again.
 
 `PlayerInventory._equipmentSlotsIds` is **only filled when the game
 saves** (`OnSerializing`: each `_equipmentSlots` view's `_itemId`, 0 for

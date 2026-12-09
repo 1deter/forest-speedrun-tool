@@ -67,7 +67,11 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
   Normal -> Creative (GodMode / InfiniteEnergy / NoSurvival on) and back
   (all off).
   The file header lists the world pickups at capture and whether streaming
-  was unloaded; `Data/SavestateFile` is pure and tested. Sticks / rocks
+  was unloaded; `Data/SavestateFile` is pure and tested. The view at
+  capture (`look = <yaw> <pitch>`, T-0571, 2026-12-09) is pointed back by
+  every restore (`PutLookBack`; a Quick load in place left it as it was -
+  game-notes *Camera / look angles*); files without the line leave the
+  view alone, and a restart to a spot's start still turns to its spawn look. Sticks / rocks
   around pooled trees are given back as captured (`greebles` header,
   `Game/GreebleKeeper`, v0.24.70; game-notes *Greebles*). Breakable
   cave stalagmites are put back as captured (`broken` header,
