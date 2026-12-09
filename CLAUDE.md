@@ -176,19 +176,17 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   entry; F2 stays); the author starts it in a new session - next phase
   the live pause-entry proof.
 
-- **2026-12-09 (v0.24.441, main):** T-0475 released (checker: block,
-  block, accept): **every tag is now a pre-release**; GitHub's latest is
-  the stable channel, moved only by the author (`scripts/promote.py
-  0.24.N`, which checks the release's `SHA256SUMS.txt` first). The
-  updater checks every download's hash; Settings > Network > Test
-  versions follows the newest (wording: author). **v0.24.441 promoted to
-  stable** (author, 2026-12-09; installs on v0.24.440 update to it the
-  usual way). `update_game` needs the new
-  BridgeMcp build (`dotnet build tools/BridgeMcp -c Release`, server
-  stopped) for its `channel`. Smoke 2/2; the in-game hash check first
-  runs on the next release. Owed: confirm T-0474 in game (game was
-  closed). Weekly cleanup done (T-0564..T-0567 filed). Next: T-0562,
-  T-0558, T-0563.
+- **2026-12-09 (night, R-0043 open, main 4 commits ahead, unpushed):**
+  T-0482 redesign merged on main, unreviewed: FOREST OVERLAY pause entry,
+  Esc one level back, [UI] Mode window / panels / search (`/`), Montserrat
+  (sizes pinned), HUD corner snaps - each proved live (bridge t0482-*.png),
+  1927 tests, smoke 2/2. Checker: revise (Runs tab's run mode + uploads
+  need a run-file home; search toggles via the Settings path) + the author's
+  answer (reopen in the overlay): forest-dev builds these on branch
+  `worktree-T-0482b`. Next: merge it, prove live, precheck, built, `Check
+  T-0482`, release; then `loop.py end`. **Do not push main before an
+  accept.** Installed: the branch's Dev build. T-0574 filed (drop both
+  mode switches). Left in T-0482: spots in the search, tabs' own cards.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

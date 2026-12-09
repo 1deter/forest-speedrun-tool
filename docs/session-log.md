@@ -2,6 +2,22 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-09 (night handoff, R-0043)
+
+- **2026-12-09 (v0.24.441, main):** T-0475 released (checker: block,
+  block, accept): **every tag is now a pre-release**; GitHub's latest is
+  the stable channel, moved only by the author (`scripts/promote.py
+  0.24.N`, which checks the release's `SHA256SUMS.txt` first). The
+  updater checks every download's hash; Settings > Network > Test
+  versions follows the newest (wording: author). **v0.24.441 promoted to
+  stable** (author, 2026-12-09; installs on v0.24.440 update to it the
+  usual way). `update_game` needs the new
+  BridgeMcp build (`dotnet build tools/BridgeMcp -c Release`, server
+  stopped) for its `channel`. Smoke 2/2; the in-game hash check first
+  runs on the next release. Owed: confirm T-0474 in game (game was
+  closed). Weekly cleanup done (T-0564..T-0567 filed). Next: T-0562,
+  T-0558, T-0563.
+
 ## Moved out 2026-12-09 (v0.24.442 handoff)
 
 - **2026-12-08 (harness, Mac checkout, no release):** after the FreeHand
