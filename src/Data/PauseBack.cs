@@ -25,13 +25,17 @@ namespace ForestOverlay.Data
     {
         /// If the menu closes while the overlay is open: true reopens it
         /// in the overlay (as the game does for OPTIONS), false at the
-        /// game's list (author, 2026-12-09: the list). The one place to
-        /// change it.
-        public static readonly bool ReopenInOverlay = false;
+        /// game's list (author, 2026-12-09: in the overlay, where the
+        /// runner was). The one place to change it.
+        public static readonly bool ReopenInOverlay = true;
 
         public bool OverlayOpen { get; private set; }
 
-        public void Open() { OverlayOpen = true; }
+        /// The menu closed with the overlay open: the next open goes
+        /// straight back into it.
+        public bool ReopenPending { get; private set; }
+
+        public void Open() { OverlayOpen = true; ReopenPending = false; }
 
         public PauseBackStep Press(bool textBoxFocused)
         {
@@ -42,15 +46,25 @@ namespace ForestOverlay.Data
         }
 
         /// The overlay was closed some other way (its own close button, F2).
-        public void Closed() { OverlayOpen = false; }
+        public void Closed() { OverlayOpen = false; ReopenPending = false; }
 
         /// The pause menu went away. True when the game's list has to be
         /// brought back for the next time it opens.
         public bool MenuClosed()
         {
             if (!OverlayOpen) return false;
-            if (ReopenInOverlay) return false;
             OverlayOpen = false;
+            if (ReopenInOverlay) { ReopenPending = true; return false; }
+            return true;
+        }
+
+        /// The pause menu opened. True when it must open straight back in
+        /// the overlay (the overlay is then open again, as after a click).
+        public bool MenuOpened()
+        {
+            if (!ReopenPending) return false;
+            ReopenPending = false;
+            OverlayOpen = true;
             return true;
         }
     }

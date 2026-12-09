@@ -133,13 +133,27 @@ namespace ForestOverlay.Game
                         _log.LogInfo("PauseEntry: menu closed with the overlay open - the list comes back.");
                         ListBack();
                     }
+                    else if (_back.ReopenPending)
+                    {
+                        _close();   // the window goes with the menu; the next open brings it back
+                    }
                     _pendingBack = false;
                 }
                 return;
             }
+            bool opening = !_menuWasOn;
             _menuWasOn = true;
 
             if (_entry == null && !_tried) Build();
+
+            if (opening && _back.MenuOpened())
+            {
+                // Closed in the overlay: back in it, the list slid out as for OPTIONS.
+                ListOut();
+                _open();
+                _log.LogInfo("PauseEntry: reopened in the overlay");
+                return;
+            }
 
             if (_pendingLeave)
             {
@@ -169,7 +183,7 @@ namespace ForestOverlay.Game
         {
             _hud = null; _pause = null; _panelMain = null; _entry = null; _tween = null;
             _tried = false; _pendingBack = false; _pendingLeave = false;
-            if (_back.OverlayOpen) _back.Closed();
+            _back.Closed();
         }
 
         private void Build()
@@ -303,6 +317,18 @@ namespace ForestOverlay.Game
                 if (_panelMain != null) _panelMain.SetActive(true);
             }
             catch (Exception ex) { _log.LogWarning("PauseEntry: the list did not come back: " + ex.Message); }
+        }
+
+        // The list slides out, as a click on the entry does.
+        private void ListOut()
+        {
+            try
+            {
+                if (_tween == null) return;
+                MethodInfo play = _tween.GetType().GetMethod("Play", Any, null, new[] { typeof(bool) }, null);
+                if (play != null) play.Invoke(_tween, new object[] { true });
+            }
+            catch (Exception ex) { _log.LogWarning("PauseEntry: the list did not slide out: " + ex.Message); }
         }
 
         private static void SetY(Transform t, float y)
