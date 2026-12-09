@@ -5,6 +5,12 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.446 - 2026-12-09
+
+- Runs tab: a category that starts as a new game shows a difficulty pick (when it allows more than one) and a plane spawn pick, Spawn 1 to Spawn 12. Start new game (or F7) begins the run in the run file alone; the clock starts on your first move, not on looking around.
+- F7 during such a run resets it at the same spawn; dying ends the attempt and F7 starts the next.
+- Fixed: an attempt starting right after a run start's load is no longer flagged for the game clock running fast on its first frame.
+
 ## v0.24.445 - 2026-12-09
 
 - A run spot can now start as a new game: the game's own New Game at your plane spawn, with the crash skipped behind a black screen in about 6 s.
