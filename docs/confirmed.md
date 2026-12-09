@@ -556,3 +556,8 @@ Confirmed 2026-10-19 (game, bridge, main build 45d7d4e7, version still v0.24.365
   - `planeCrashHeight.overrideCrashSite` / `setCrashSite`, set during the load, pinned sites 5, 0, 7 and 4. Each time the player woke at that site's `HullRef` (shots `t0547-site5`, `t0547-site7-ff10`, `t0547-site4-ff10`).
   - The game's own skip (Jump) to control took 14.4-15.5 s.
   - At timeScale 10 through control, the site-4 position and yaw matched a vanilla 1x game to 0.01 m. Health and energy matched too: 28 / 10.
+- Overlay redesign (T-0482, T-0575..T-0578, v0.24.444 Dev, real OS input, bridge 2026-12-09):
+  - FOREST OVERLAY under OPTIONS in the pause list opens the overlay (`PauseEntry: opened`); Esc twice backs out to the game; F2 opens the window, one Esc closes it with no pause menu (timeScale 1, `PauseEntry: Esc closed the overlay`).
+  - MODE cycles one window / panels / search menu, including from the search view (T-0575; shots `t444-mode-click`, `t444-mode-next`).
+  - `/` opens the search (211 entries) after the Practice Find box was focused (T-0576; `UiMode: search opened`); Down x30 and the mouse wheel scroll the list, last row "174 MORE BELOW" (T-0577; `t444-search-wheel`, `t444-search-down`).
+  - Edit HUD: Top right / Top left snap the HUD column (`t444-snap-right`); the Runs tab shows run mode and upload with the practice file loaded (`t444-pause-overlay-runs`). Run file alone and gamepad not re-driven here.
