@@ -5,6 +5,14 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.444 - 2026-12-09
+
+- FOREST OVERLAY in the pause menu, under OPTIONS: opens the overlay in the game's own style; Esc goes back one level, and the pause menu reopens where you left it.
+- Pick how the overlay looks: one window, separate panels, or a search menu (press / to find any setting, tab or key).
+- The HUD snaps to the top-left or top-right corner, or drag it anywhere.
+- Run mode and uploads have their own Runs tab, with or without the practice file.
+- The search list scrolls with the arrow keys and the mouse wheel and says how many more are below; Esc leaves a text box first, then closes the overlay.
+
 ## v0.24.443 - 2026-12-09
 
 - Restarting or restoring while swimming no longer puts your axe in your hand beside the spot's blueprint.
