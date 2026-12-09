@@ -22,5 +22,13 @@ namespace ForestOverlay.Tests
             Assert.True(prefix < word);
             Assert.True(word < spread);
         }
-    }
+    
+        [Fact]
+        public void ScatteredHitsWithBigGapsDoNotMatch()
+        {
+            Assert.Equal(-1, FuzzyFind.Score("hud", "SITE URL: HTTPS://FOREST.DETER.CLOUD"));
+            Assert.True(FuzzyFind.Score("hud", "HUD Show Title") >= 0);
+            Assert.True(FuzzyFind.Score("hud", "HUD Show Title") < FuzzyFind.Score("hud", "Show hidden unit data"));
+        }
+}
 }

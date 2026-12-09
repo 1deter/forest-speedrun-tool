@@ -70,8 +70,9 @@ namespace ForestOverlay.Modules
 
         public override void Shutdown() { if (_pauseEntry != null) _pauseEntry.Shutdown(); }
 
-        private void OpenFromPause() { if (!PanelOpen) TogglePanel(); }
-        private void CloseFromPause() { if (PanelOpen) TogglePanel(); }
+        // Each open starts from the mode as it is now; a close leaves no search behind.
+        private void OpenFromPause() { ResetSearch(); if (!PanelOpen) TogglePanel(); else if (Mode == UiMode.Search) BeginSearch(); }
+        private void CloseFromPause() { ResetSearch(); if (PanelOpen) TogglePanel(); }
         private bool WindowShown() { return PanelOpen; }
 
         public override void RegisterHotkeys(HotkeyMap map)
@@ -261,8 +262,8 @@ namespace ForestOverlay.Modules
 
         public override void OnPanelToggled(bool open)
         {
+            ResetSearch();
             if (open && Mode == UiMode.Search) BeginSearch();
-            if (!open) _search = false;
             // Closing the window ends the HUD edit (the handles need the cursor).
             if (!open && Host != null && Host.Hud.Widgets != null && Host.Hud.Widgets.Editing)
             {

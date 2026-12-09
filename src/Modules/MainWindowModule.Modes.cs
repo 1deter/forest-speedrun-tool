@@ -198,6 +198,7 @@ namespace ForestOverlay.Modules
         private int _selected;
         private bool _focusSearch;
         private readonly List<string> _sLabels = new List<string>();
+        private readonly List<string> _sKeys = new List<string>();   // what the query matches: section, key and label
         private readonly List<int> _sKind = new List<int>();       // 0 tab, 1 hotkey, 2 bool setting, 3 other setting
         private readonly List<object> _sRef = new List<object>();
         private readonly List<int> _sResult = new List<int>();
@@ -208,8 +209,15 @@ namespace ForestOverlay.Modules
         private void SlashPressed()
         {
             if (_search || GUIUtility.keyboardControl != 0) return;
+            if (!PanelOpen) TogglePanel();   // opening resets the search view, so the search starts after
             BeginSearch();
-            if (!PanelOpen) TogglePanel();
+        }
+
+        private void ResetSearch()
+        {
+            _search = false;
+            _query = "";
+            _queryShown = null;
         }
 
         private void BeginSearch()
@@ -224,16 +232,19 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("UiMode: search opened (" + _sLabels.Count + " entries)");
         }
 
-        private void AddItem(string label, int kind, object r)
+        private void AddItem(string label, int kind, object r) { AddItem(label, label, kind, r); }
+
+        private void AddItem(string label, string keywords, int kind, object r)
         {
             _sLabels.Add(label.ToUpperInvariant());
+            _sKeys.Add(keywords + " " + label);
             _sKind.Add(kind);
             _sRef.Add(r);
         }
 
         private void BuildSearchItems()
         {
-            _sLabels.Clear(); _sKind.Clear(); _sRef.Clear();
+            _sLabels.Clear(); _sKeys.Clear(); _sKind.Clear(); _sRef.Clear();
             List<OverlayModule> tabs = Host.Tabs();
             for (int i = 0; i < tabs.Count; i++) AddItem("Open " + tabs[i].TabTitle, 0, i);
             IList<HotkeyMap.Binding> keys = Host.Hotkeys.Bindings;
@@ -270,10 +281,13 @@ namespace ForestOverlay.Modules
                     for (int k = 0; k < names.Count; k++) if (names[k] == names[i]) same++;
                     string name = same > 1 ? SearchLabels.SplitCamel(entries[i].Definition.Section) + " " + names[i] : names[i];
                     ConfigEntryBase e = entries[i];
+                    string words = e.Definition.Section + " " + SearchLabels.SplitCamel(e.Definition.Key);
                     if (e.SettingType == typeof(bool))
-                        AddItem(name + ": " + ((bool)e.BoxedValue ? "on" : "off"), 2, e);
+                        AddItem(name + ": " + ((bool)e.BoxedValue ? "on" : "off"), words, 2, e);
+                    else if (e.SettingType == typeof(string))
+                        AddItem(name, words, 3, e);   // a text (a URL...): its own place is the Settings tab
                     else
-                        AddItem(name + ": " + e.GetSerializedValue(), 3, e);
+                        AddItem(name + ": " + e.GetSerializedValue(), words, 3, e);
                 }
             }
             _queryShown = null;
@@ -341,7 +355,7 @@ namespace ForestOverlay.Modules
             if (_queryShown != _query)
             {
                 _queryShown = _query;
-                SearchRank.Rank(_sLabels, _query, _sResult, SearchMax);
+                SearchRank.Rank(_sKeys, _query, _sResult, SearchMax);
                 _selected = SearchRank.Move(_selected, 0, _sResult.Count);
             }
 
