@@ -173,8 +173,8 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   `newgame = D marker hash`, judged by the site (wrong hash red, missing
   amber). Checker accept (3 rounds); forest-tester x2 in game against a
   local site (config restored): picks, start, first-move clock, F7 reset,
-  no clock flag after the fix. Not proved: a death ending the attempt
-  (no bridge in the run file alone). The clock ends by F12 until T-0536.
+  no clock flag after the fix; smoke PASS, confirmed. Not proved: a death ending the attempt
+  (no bridge in the run file alone: T-0599). The clock ends by F12 until T-0536.
   Author answers today: T-0585/T-0586/T-0594 (Runs tab hosts the run
   start for now). Next: T-0596 (spawn names), T-0594.
 
