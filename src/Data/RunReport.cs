@@ -68,6 +68,37 @@ namespace ForestOverlay.Data
         /// Features the category allowed and the runner used ("godmode").
         public readonly List<string> Used = new List<string>();
 
+        /// A new-game start (T-0539): the difficulty the new game was made
+        /// at (Game/NewGameStart's name: Peaceful / Normal / Hard /
+        /// HardSurvival), the plane spawn's marker and the start hash the
+        /// run used (RunPreset.NewGameIdentity's SHA-256). "" when the
+        /// attempt did not start as a new game. One line:
+        /// `newgame = Normal planecrashPos14 <hash>`.
+        public string NewGameDifficulty = "";
+        public string NewGameSpawn = "";
+        public string NewGameHash = "";
+
+        public bool IsNewGame { get { return NewGameSpawn.Length > 0; } }
+
+        /// The hash a new-game start at the reported difficulty and spawn
+        /// has under the current mechanism; null when the spawn is not one
+        /// of PlaneSites.All or the difficulty not one of its Difficulties.
+        public string ExpectedNewGameHash()
+        {
+            if (PlaneSites.Find(NewGameSpawn) == null) return null;
+            if (System.Array.IndexOf(PlaneSites.Difficulties, NewGameDifficulty) < 0) return null;
+            return Segment.StateHash(RunPreset.NewGameIdentity(NewGameDifficulty, NewGameSpawn));
+        }
+
+        /// The new-game start is the one its difficulty and spawn make
+        /// (true when the attempt was not a new game).
+        public bool NewGameHashOk()
+        {
+            if (!IsNewGame) return true;
+            string want = ExpectedNewGameHash();
+            return want != null && want == NewGameHash;
+        }
+
         /// SHA-256 of Assembly-CSharp.dll; "" while not read, "error: ..." when unreadable.
         public string GameHash = "";
 
@@ -218,6 +249,7 @@ namespace ForestOverlay.Data
                 sb.Append("creative = ").Append(Creative ? "yes" : "no").Append('\n');
                 sb.Append("multiplayer = ").Append(Multiplayer ? "yes" : "no").Append('\n');
             }
+            if (IsNewGame) sb.Append("newgame = ").Append(NewGameDifficulty).Append(' ').Append(NewGameSpawn).Append(' ').Append(NewGameHash).Append('\n');
             sb.Append("game = ").Append(GameHash).Append('\n');
             if (GameFileHash.Length > 0 && GameFileHash != GameHash) sb.Append("gamefile = ").Append(GameFileHash).Append('\n');
             if (GameFrom.Length > 0) sb.Append("gamefrom = ").Append(GameFrom).Append('\n');
@@ -270,6 +302,12 @@ namespace ForestOverlay.Data
                         break;
                     }
                     case "difficulty": r.Difficulty = value; break;
+                    case "newgame":
+                    {
+                        string[] p = value.Split(' ');
+                        if (p.Length == 3) { r.NewGameDifficulty = p[0]; r.NewGameSpawn = p[1]; r.NewGameHash = p[2]; }
+                        break;
+                    }
                     case "creative": r.Creative = value == "yes"; break;
                     case "multiplayer": r.Multiplayer = value == "yes"; break;
                     case "used": r.Used.Add(value); break;

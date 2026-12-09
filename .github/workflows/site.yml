@@ -29,6 +29,7 @@ on:
       - 'src/Data/AttemptChain.cs'
       - 'src/Data/RunAudit.cs'
       - 'src/Data/RunReport.cs'
+      - 'src/Data/RunPreset.cs'
       - 'src/Data/RunCategory.cs'
       - 'tests/ForestOverlay.Tests/UnityShim.cs'
       - 'scripts/site-smoke.py'

@@ -143,5 +143,27 @@ namespace ForestOverlay.Tests
             Assert.Equal(new[] { "godmode" }, b.Used);
             Assert.Contains("Note  Used, allowed by the category: God mode.", r.Findings());
         }
+
+        [Fact]
+        public void Report_NewGameStart_RoundTrips_AndItsHashIsChecked()
+        {
+            RunReport none = RunReport.Parse(new RunReport { Attempt = 1 }.Format());
+            Assert.False(none.IsNewGame);
+            Assert.True(none.NewGameHashOk());
+            Assert.DoesNotContain("newgame =", new RunReport().Format());
+
+            string hash = RunPreset.NewGame("x", "Normal", "planecrashPos14").Hash;
+            RunReport r = new RunReport { Attempt = 2, NewGameDifficulty = "Normal", NewGameSpawn = "planecrashPos14", NewGameHash = hash };
+            Assert.Contains("newgame = Normal planecrashPos14 " + hash + "\n", r.Format());
+            RunReport b = RunReport.Parse(r.Format());
+            Assert.Equal(("Normal", "planecrashPos14", hash), (b.NewGameDifficulty, b.NewGameSpawn, b.NewGameHash));
+            Assert.True(b.NewGameHashOk());
+
+            b.NewGameSpawn = "planecrashPos2";              // another spawn: another start
+            Assert.False(b.NewGameHashOk());
+            b.NewGameSpawn = "planecrashPos99";             // not a spawn at all
+            Assert.Null(b.ExpectedNewGameHash());
+            Assert.False(b.NewGameHashOk());
+        }
     }
 }
