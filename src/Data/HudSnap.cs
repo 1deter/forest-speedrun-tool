@@ -43,6 +43,17 @@ namespace ForestOverlay.Data
         /// How close (px) an edge or centre has to come to a line to snap (author: ~8 px).
         public const float Threshold = 8f;
 
+        /// The quick snaps (T-0482): the column's left edge for the top-left
+        /// corner, or its right edge `margin` from the screen's right for the
+        /// top-right one (the speedrun.com rule leaves only these two corners
+        /// free of the game's own HUD).
+        public static float CornerX(bool right, float colW, float screenW, float margin)
+        {
+            if (!right) return margin;
+            float x = screenW - colW - margin;
+            return x < margin ? margin : x;
+        }
+
         /// The screen's lines, as fractions of its width / height.
         public static readonly float[] ScreenStops = { 0.25f, 0.5f, 0.75f };
 

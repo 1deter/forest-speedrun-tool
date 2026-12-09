@@ -233,6 +233,10 @@ namespace ForestOverlay.Core
         public float X { get { return _x.Value; } }
         public float Y { get { return _y.Value; } }
 
+        /// A quick snap asked for in Edit HUD (T-0482): 1 top left, 2 top
+        /// right; Plugin applies it where the column's size is known.
+        public int CornerRequest;
+
         public void SetPosition(float x, float y)
         {
             if (_x.Value == x && _y.Value == y) return;

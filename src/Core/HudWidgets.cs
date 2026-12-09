@@ -639,6 +639,8 @@ namespace ForestOverlay.Core
         private float _panelsH;
         private float _idleH;   // the reasons under blank values (T-0322), last pass
         private static readonly GUIContent PanelsTitle = new GUIContent("Panels");
+        private static readonly GUIContent CornerLeftText = new GUIContent("Top left");
+        private static readonly GUIContent CornerRightText = new GUIContent("Top right");
         private static readonly GUIContent ValuesTitle = new GUIContent("Values");
 
         private const float RowH = 26f, TextRowH = 28f, HeadH = 24f;
@@ -665,6 +667,8 @@ namespace ForestOverlay.Core
             bool resetArmed = Time.unscaledTime <= _resetArmedUntil;
             if (WinPx.Button(new Rect(106f, y, 120f, 26f), resetArmed ? ResetSureText : ResetText)) ResetProfile();
             UiKit.Hint(new Rect(106f, y, 120f, 26f), ResetTip);
+            if (WinPx.Button(new Rect(232f, y, 90f, 26f), CornerLeftText)) settings.CornerRequest = 1;
+            if (WinPx.Button(new Rect(328f, y, 90f, 26f), CornerRightText)) settings.CornerRequest = 2;
             y += 30f;
             // One short line under Reset profile (T-0321): what it wipes while armed, then that it was done.
             if (resetArmed) y += UiText.Draw(106f, y, w - 106f, ResetArmedNote, UiKit.HintStyle) + 2f;

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-267 prefixes from 1003 log calls.
+267 prefixes from 1004 log calls.
 
 ## `ActionReaders`
 
@@ -785,6 +785,7 @@ Written by PlayerTeleport.cs; warning.
 Meaning: The column of HUD values was dragged to a new place (in Edit HUD, by its grip), with its top-left corner.
 Written by Plugin.cs; info.
 
+- info `HUD column moved to (<..>, <..>) - the top <..> snap.`
 - info `HUD column moved to (<..>, <..>).`
 
 ## `HUD layout reset`

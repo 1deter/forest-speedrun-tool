@@ -482,6 +482,14 @@ namespace ForestOverlay
                 colH = Mathf.Max(colH, lineHeight);
             }
 
+            // The quick snaps (T-0482): the top-left / top-right corner.
+            if (s.CornerRequest != 0)
+            {
+                bool right = s.CornerRequest == 2;
+                s.CornerRequest = 0;
+                s.SetPosition(Mathf.Round(ui.ToRefX(HudSnap.CornerX(right, colW, ui.VW, 8f))), Mathf.Round(ui.ToRefY(8f)));
+                Logger.LogInfo("HUD column moved to (" + Mathf.RoundToInt(s.X) + ", " + Mathf.RoundToInt(s.Y) + ") - the top " + (right ? "right" : "left") + " snap.");
+            }
             float x = HudLines.Clamp(_hudDragging ? _hudDragX : ui.PosX(s.X), colW, ui.VW);
             float y = HudLines.Clamp(_hudDragging ? _hudDragY : ui.PosY(s.Y), colH, ui.VH);
             Rect col = new Rect(x, y, colW, colH);
