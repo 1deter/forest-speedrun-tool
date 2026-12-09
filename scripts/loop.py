@@ -663,7 +663,7 @@ def action(t, rnd):
         return ("contract: check git, the code and docs/confirmed.md for it first (migrated tasks can be stale), "
                 "then `tasks.py start %s --by main --behavior .. --scope .. --verify .. --keep .. --tier "
                 "easy|normal|hard` (`--route agent/model/effort` for one that fits no tier); an open "
-                "choice (intent, design, wording, scope) is a question, not a default: "
+                "choice (intent, design, scope; not wording) is a question, not a default: "
                 "`tasks.py set %s --question \"...\" --needs author-decision`, then end the round" % (tid, tid))
     if s == "in-progress":
         rv = revises_this_round(t, rnd)
@@ -981,7 +981,7 @@ DESKTOP = os.path.join(os.path.expanduser("~"), "Desktop")  # the chain's summar
 RUN_BRIEF = (
     "Unattended loop run, chain {cid} (docs/harness.md 12 Stage B, T-0016). The author is away: ask "
     "nothing. Follow skill work-loop from `python scripts/loop.py begin --unattended --chain {cid}`, then "
-    "`loop.py next` until STOP. An open choice (intent, design, wording, scope) is parked with its question, "
+    "`loop.py next` until STOP. An open choice (intent, design, scope; not wording) is parked with its question, "
     "never guessed. Plugin rounds release with skill release; if its post-release smoke fails: "
     "`python scripts/loop.py smoke-fail T-n --report <the e2e report path>`, end the round and "
     "`loop.py stop --reason \"smoke failed\"`. At STOP: `loop.py report`, the handoff (docs, commit, push), "

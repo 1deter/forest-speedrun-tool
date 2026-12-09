@@ -98,6 +98,13 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
 
 ## Working with the author
 
+- **Wording is not asked per change** (author, 2026-12-09: "i don't
+  really care about wording too much please stop asking me about it for
+  every single change. i'll give general wording feedback on deeper
+  reviews at milestones"): new runner-facing text is the maker's choice,
+  plain and in line with docs/ux.md and `knowledge/glossary.md`; the
+  checker and forest-ux do not block or park on wording, they may note it.
+  Intent, design and scope are still asked (router rule 5).
 - **The author runs medium effort**; say when a task needs high (memory
   `effort-level-switching`) - with the author present, pause the turn for
   the switch instead of a one-liner they can miss (author, 2026-10-07). The bridge makes fixes fast: reproduce live

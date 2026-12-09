@@ -144,7 +144,7 @@ n/a) and records `tasks.py review`:
   accept plus deploy-watch's live check.
 - **revise** - the task goes back to its maker (`in-progress`; `todo` if
   the maker is busy) with the faults; fix them, commit, and check again.
-- **block** - the fix needs the author (intent, design, wording, scope):
+- **block** - the fix needs the author (intent, design, scope; never wording):
   the task is parked with the checker's question.
 
 **The precheck** (T-0506; decisions.md *Faster loop rounds*): before the
