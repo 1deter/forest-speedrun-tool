@@ -240,12 +240,24 @@ namespace ForestOverlay.Modules
             if (!_titleBuilt)
             {
                 _titleBuilt = true;
-                _title.text = "ForestOverlay  v" + OverlayPlugin.PluginVersion;
+                _title.text = "FOREST OVERLAY  V" + OverlayPlugin.PluginVersion;
             }
             if (_tabStyle != null) return;
 
-            _tabStyle = UiKit.Tab;
-            _activeTabStyle = UiKit.TabActive;
+            _tabStyle = PlainTab(UiKit.Tab, new Color(1f, 1f, 1f, 0.86f));
+            _activeTabStyle = PlainTab(UiKit.TabActive, new Color(0.89f, 0.765f, 0f, 1f));
+        }
+
+        // The pause menu's look: no card, capitals, white and yellow (T-0482).
+        private static GUIStyle PlainTab(GUIStyle src, Color text)
+        {
+            GUIStyle s = UiKit.Style(src);
+            s.normal.background = null; s.hover.background = null; s.active.background = null;
+            s.onNormal.background = null; s.onHover.background = null; s.onActive.background = null;
+            s.normal.textColor = text; s.onNormal.textColor = text;
+            s.hover.textColor = new Color(0.89f, 0.765f, 0f, 1f); s.onHover.textColor = s.hover.textColor;
+            s.active.textColor = new Color(0.5f, 0.5f, 0.5f, 1f); s.onActive.textColor = s.active.textColor;
+            return s;
         }
 
         public override void OnPanelToggled(bool open)
@@ -310,7 +322,7 @@ namespace ForestOverlay.Modules
             if (_search)
             {
                 DrawSearch();
-                DrawModeButton(new Rect(_windowRect.width - 136f, 4f, 128f, 20f));
+                DrawModeButton(_windowRect.width - 8f);
                 UiKit.DrawTip(new Rect(0f, 0f, _windowRect.width, _windowRect.height));
                 WinPx.DragWindow(new Rect(0, 0, _windowRect.width, 22));
                 return;
@@ -342,7 +354,7 @@ namespace ForestOverlay.Modules
             WinPx.EndGroup();
 
             // Before DragWindow, so the click is the button's.
-            DrawModeButton(new Rect(_windowRect.width - 86f - 128f, 4f, 120f, 20f));
+            DrawModeButton(_windowRect.width - 94f);
             Rect hudBtn = new Rect(_windowRect.width - 86f, 4f, 78f, 20f);
             if (WinPx.Button(hudBtn, EditHudText) && hudw != null) hudw.Editing = true;
             UiKit.Hint(hudBtn, EditHudTip);
@@ -390,8 +402,8 @@ namespace ForestOverlay.Modules
             // runs several times a frame.
             for (int i = 0; i < tabs.Count; i++)
             {
-                if (i < _tabLabels.Count) _tabLabels[i].text = tabs[i].TabTitle;
-                else _tabLabels.Add(new GUIContent(tabs[i].TabTitle));
+                if (i < _tabLabels.Count) _tabLabels[i].text = tabs[i].TabTitle.ToUpperInvariant();
+                else _tabLabels.Add(new GUIContent(tabs[i].TabTitle.ToUpperInvariant()));
             }
 
             Rect strip = new Rect(Pad, 26f, _windowRect.width - Pad * 2f, TabStripHeight);

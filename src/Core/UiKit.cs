@@ -96,15 +96,39 @@ namespace ForestOverlay.Core
         public static GUIStyle Style(GUIStyle src)
         {
             GUIStyle s = new GUIStyle(src);
-            if (UiFont.Font != null) s.font = UiFont.Font;
+            if (UiFont.Font != null) SetFont(s, UiFont.Font);
             Tracked.Add(s);
             return s;
+        }
+
+        /// A style that keeps the game's skin font (the HUD column: the
+        /// contract changes the window, not the HUD).
+        public static GUIStyle StylePlain(GUIStyle src)
+        {
+            GUIStyle s = new GUIStyle(src);
+            Tracked.Add(s);
+            PlainStyles.Add(s);
+            return s;
+        }
+
+        // The skin's body size: 0 (follow the skin) unless the game's dynamic font is on.
+        private static int BodySize(GUIStyle s) { return UiFont.Font != null ? CrispText.BaseSize(s) : 0; }
+
+        private static readonly List<GUIStyle> PlainStyles = new List<GUIStyle>();
+
+        // A dynamic font draws a style with fontSize 0 at its own import
+        // size (gotcha 107): pin the size the style drew at first.
+        private static void SetFont(GUIStyle s, Font f)
+        {
+            if (s.fontSize <= 0) s.fontSize = CrispText.BaseSize(s);
+            s.font = f;
         }
 
         /// The game's font on every style made so far (UiFont, T-0482).
         public static void ApplyFont(Font f)
         {
-            for (int i = 0; i < Tracked.Count; i++) Tracked[i].font = f;
+            for (int i = 0; i < Tracked.Count; i++)
+                if (!PlainStyles.Contains(Tracked[i])) SetFont(Tracked[i], f);
         }
 
         private static Color[] TextTokens()
@@ -372,7 +396,7 @@ namespace ForestOverlay.Core
             _headerSummary = new GUIStyle(_skin.label);
             _headerSummary.alignment = TextAnchor.MiddleRight;
             _headerSummary.normal.textColor = DimColour;
-            _headerSummary.fontSize = 0;   // body size, as every hint (T-0324)
+            _headerSummary.fontSize = BodySize(_headerSummary);   // body size, as every hint (T-0324)
 
             _card = new GUIStyle(_skin.box);
             StyleState(_card.normal, _tCard, TextColour);
@@ -396,7 +420,7 @@ namespace ForestOverlay.Core
             _tip.padding = new RectOffset(8, 8, 5, 5);
             _tip.wordWrap = true;
             _tip.alignment = TextAnchor.UpperLeft;
-            _tip.fontSize = 0;
+            _tip.fontSize = BodySize(_tip);
 
             _primary = new GUIStyle(b);
             StyleState(_primary.normal, _tPrimary, OnAccent);
@@ -406,7 +430,7 @@ namespace ForestOverlay.Core
 
             _hint = new GUIStyle(_skin.label);
             _hint.normal.textColor = DimColour;
-            _hint.fontSize = 0;   // the body's size: hints and descriptions are read, not skimmed (T-0324, XAG 101)
+            _hint.fontSize = BodySize(_hint);   // the body's size: hints and descriptions are read, not skimmed (T-0324, XAG 101)
             _hint.wordWrap = true;
 
             _title = new GUIStyle(_skin.label);

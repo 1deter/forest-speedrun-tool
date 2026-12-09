@@ -42,7 +42,8 @@ namespace ForestOverlay.Core
         public static int BaseSize(GUIStyle s)
         {
             if (s.fontSize > 0) return s.fontSize;
-            if (s.font != null) return s.font.fontSize;
+            // The overlay's own font (UiFont) is dynamic: its import size is not what a style drew at.
+            if (s.font != null && !ReferenceEquals(s.font, UiFont.Font)) return s.font.fontSize;
             if (SkinFontSize < 0)
             {
                 Font font = GUI.skin.font;

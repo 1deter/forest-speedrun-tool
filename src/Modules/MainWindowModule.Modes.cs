@@ -33,9 +33,12 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _modeText = new GUIContent("");
         private UiMode _modeTextFor = (UiMode)(-1);
 
-        private void DrawModeButton(Rect r)
+        // Sized to its text, its right edge at `right`.
+        private void DrawModeButton(float right)
         {
             if (_modeTextFor != Mode) { _modeTextFor = Mode; _modeText.text = "MODE: " + UiModes.Label(Mode); }
+            float bw = WinPx.CalcSize(GUI.skin.button, _modeText).x + 16f;
+            Rect r = new Rect(Mathf.Max(8f, right - bw), 4f, bw, 20f);
             if (WinPx.Button(r, _modeText))
             {
                 _modeCfg.Value = UiModes.Next(Mode);
@@ -144,7 +147,7 @@ namespace ForestOverlay.Modules
         private void DrawLauncher()
         {
             List<OverlayModule> tabs = Host.Tabs();
-            DrawModeButton(new Rect(8f, 4f, _launchRect.width - 16f, 20f));
+            DrawModeButton(_launchRect.width - 8f);
             float y = 30f;
             WinPx.Label(new Rect(8f, y, _launchRect.width - 16f, 22f), "FOREST OVERLAY", UiKit.Title);
             y += 30f;

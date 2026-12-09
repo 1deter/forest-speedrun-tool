@@ -365,11 +365,11 @@ namespace ForestOverlay
 
             // Wraps: a long line (an update message, a spot name in the
             // practice marker) was cut off at the box edge.
-            _hudLabelStyle = UiKit.Style(GUI.skin.label);
+            _hudLabelStyle = UiKit.StylePlain(GUI.skin.label);
             _hudLabelStyle.padding = new RectOffset(0, 0, 0, 0);
             _hudLabelStyle.wordWrap = true;
 
-            _warnStyle = UiKit.Style(_hudLabelStyle);
+            _warnStyle = UiKit.StylePlain(_hudLabelStyle);
             _warnStyle.fontStyle = FontStyle.Bold;
             _warnStyle.normal.textColor = new Color(1f, 0.55f, 0.2f);
 
