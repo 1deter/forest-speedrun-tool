@@ -1,0 +1,558 @@
+using System;
+using System.Reflection;
+using BepInEx.Logging;
+using ForestOverlay.Data;
+using HarmonyLib;
+using UnityEngine;
+
+namespace ForestOverlay.Game
+{
+    // ------------------------------------------------------------------
+    // A run spot's start as the game's own new game (T-0595; author
+    // 2026-12-09, T-0547 option A; game-notes *A new game: the plane crash
+    // site, the opening skip and the start values*). Routed here by
+    // Game/RunStartLoad for a new-game preset (Data/RunPreset.IsNewGame).
+    //
+    // WHAT, in order:
+    // 1. In game: the pause menu's own exit (MenuMain.OnExitMenu) to the
+    //    title; at the title: nothing. Cheat statics off (RunReset.
+    //    ModeCheats), game type Standard.
+    // 2. The title's own New Game at difficulty D (TitleScreen.
+    //    OnSinglePlayer + OnNewGame(D)) - the menu's load from here on.
+    // 3. The spawn: a prefix on planeCrashHeight.setPlanePosition sets the
+    //    game's own override (overrideCrashSite / setCrashSite) to the
+    //    index of marker S in the live PlaneCrashLocations.markers -
+    //    resolved by NAME (Data/PlaneSites), so a game update cannot move
+    //    it. With the override the method skips its one Random.Range(0,
+    //    markers.Length) draw; the postfix makes that draw, so the global
+    //    Random stream is exactly vanilla's afterwards, and puts the two
+    //    fields back.
+    // 4. The skip: from the plane's first frame (Clock.planecrash) the
+    //    game's own skip reads a Skip button-down (a postfix on
+    //    TheForest.Utils.Input.GetButtonDown, only "Skip", only until the
+    //    cutscene took it) - as a runner pressing Skip at once.
+    // 5. The crash and wake-up run at Time.timeScale FastForward (game
+    //    time: every timer the game runs keeps its place relative to
+    //    control) until control: FpCharacter enabled with the inventory in
+    //    World view - the end of TriggerCutScene.startPlayerInPlane.
+    // 6. Hidden and silent: a black cover (DrawCover, the plugin's OnGUI)
+    //    from the plane's first frame (and over the hop to the title),
+    //    FMOD's master channel group muted from the click to control;
+    //    sounds started during the fast-forward go where a 1x run has them
+    //    at control (Game/CutsceneAudio).
+    // 7. At control: timeScale 1, sound back, the cover off, one log line,
+    //    done(null). The run clock is the spot's own (its start trigger:
+    //    the first input - looking around is free).
+    //
+    // Never touches the game's loading screen object: lb_BirdController and
+    // three other readers wait while it is active (IL) - holding it would
+    // change the game.
+    // ------------------------------------------------------------------
+    public sealed class NewGameStart
+    {
+        /// Time scale of the crash and wake-up (bridge-tunable).
+        public static float FastForward = 10f;
+
+        /// Seconds the title screen is left to settle after the hop from in game.
+        public static float TitleSettle = 0.5f;
+
+        private const float Timeout = 120f;
+        private const BindingFlags Stat = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+        private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+
+        private enum Phase { Idle, ToTitle, Title, Loading, Plane, Forward }
+
+        private readonly ManualLogSource _log;
+        private readonly string _harmonyId;
+        private Harmony _harmony;
+        private string _bindError;
+
+        // Game members (IL, bridge 2026-12-09).
+        private Type _titleType, _menuMainType, _difficultyType, _gameTypes, _cutsceneType;
+        private MethodInfo _onSinglePlayer, _onNewGame, _onExitMenu, _setGameType;
+        private FieldInfo _overrideSite, _setSite, _fpCharacter, _inventory;
+        private PropertyInfo _markers, _crashSite, _currentView, _skipOpening;
+        private Func<bool> _planecrash;
+        private PropertyInfo _fmodInstance;
+        private FieldInfo _fmodLowLevel;
+
+        // The start under way.
+        private Phase _phase;
+        private Action<string> _done;
+        private RunPreset _preset;
+        private float _since, _phaseSince, _skipAt;
+        private int _skipFrames;
+        private bool _fromGame, _covering;
+        private string _pickNote = "", _pickError;
+        private UnityEngine.Object _cutscene;
+        private object _masterGroup, _masterSystem;
+        private bool _muted;
+
+        // Read by the patches (static: Harmony calls static methods).
+        private static NewGameStart _armed;
+        private static bool _injectSkip;
+
+        public NewGameStart(ManualLogSource log, string harmonyId)
+        {
+            _log = log;
+            _harmonyId = harmonyId;
+        }
+
+        public bool Busy { get { return _phase != Phase.Idle; } }
+
+        /// Null when started (done is called later), else why not.
+        public string Start(RunPreset p, Action<string> done)
+        {
+            if (Busy) return "a run start is already loading";
+            if (p == null || !p.IsNewGame) return "this spot has no new game start";
+            if (PlaneSites.Find(p.NewGameSpawn) == null) return "unknown plane spawn " + p.NewGameSpawn;
+            string bind = Bind();
+            if (bind != null) return bind;
+            string patch = Install();
+            if (patch != null) return patch;
+            object difficulty;
+            try { difficulty = Enum.Parse(_difficultyType, p.NewGameDifficulty); }
+            catch (Exception) { return "unknown difficulty " + p.NewGameDifficulty; }
+            if (difficulty == null) return "unknown difficulty " + p.NewGameDifficulty;
+
+            string cheats = RunReset.ModeCheats();
+            _preset = p;
+            _done = done;
+            _since = Time.realtimeSinceStartup;
+            _pickNote = "";
+            _pickError = null;
+            _cutscene = null;
+            _skipFrames = 0;
+            _fromGame = !PlayerRef.AtTitleScreen;
+            _armed = this;
+            Mute(true);
+            if (_fromGame)
+            {
+                UnityEngine.Object menu = FindMenuMain();
+                if (menu == null) { Disarm(); return "the pause menu's exit was not found"; }
+                try { _onExitMenu.Invoke(menu, null); }
+                catch (Exception ex) { Disarm(); return "the pause menu's exit refused: " + (ex.InnerException ?? ex).Message; }
+                Enter(Phase.ToTitle);
+            }
+            else
+            {
+                string error = NewGameAtTitle();
+                if (error != null) { Disarm(); return error; }
+            }
+            _covering = true;
+            _log.LogInfo("New game start: '" + p.Name + "' (" + p.Describe() + ") - " +
+                         (_fromGame ? "to the title through the pause menu's exit, then " : "") + "the title's New Game at " +
+                         p.NewGameDifficulty + ", fast-forward x" + FastForward.ToString("0.#") +
+                         (cheats.Length > 0 ? "; cheats off first: " + cheats : "") + ".");
+            return null;
+        }
+
+        private void Enter(Phase p)
+        {
+            _phase = p;
+            _phaseSince = Time.realtimeSinceStartup;
+        }
+
+        private string NewGameAtTitle()
+        {
+            UnityEngine.Object title = TitleLoad.FindTitle(_titleType);
+            if (title == null) return "the title screen was not found";
+            try
+            {
+                _setGameType.Invoke(null, new[] { Enum.Parse(_gameTypes, "Standard") });
+                _onSinglePlayer.Invoke(title, null);
+                _onNewGame.Invoke(title, new[] { Enum.Parse(_difficultyType, _preset.NewGameDifficulty) });
+            }
+            catch (Exception ex) { return "the title screen refused: " + (ex.InnerException ?? ex).Message; }
+            Enter(Phase.Loading);
+            return null;
+        }
+
+        /// Once a frame (RunStartLoad.Tick).
+        public void Tick()
+        {
+            if (_phase == Phase.Idle) return;
+            float now = Time.realtimeSinceStartup;
+            if (now - _since > Timeout)
+            {
+                Finish("the new game did not reach control within " + Timeout.ToString("0") + " s (" + _phase + ")");
+                return;
+            }
+            if (_muted) Mute(true);   // FMOD's system can be a new one after a scene load
+
+            switch (_phase)
+            {
+                case Phase.ToTitle:
+                    if (PlayerRef.AtTitleScreen && TitleLoad.FindTitle(_titleType) != null) Enter(Phase.Title);
+                    return;
+                case Phase.Title:
+                    if (now - _phaseSince < TitleSettle) return;
+                    string error = NewGameAtTitle();
+                    if (error != null) Finish(error);
+                    return;
+                case Phase.Loading:
+                    if (PlayerRef.AtTitleScreen || !Planecrash()) return;
+                    // The plane's first frame: the skip is read from here.
+                    Enter(Phase.Plane);
+                    _injectSkip = true;
+                    _skipFrames = 0;
+                    _cutscene = _cutsceneType != null ? UnityEngine.Object.FindObjectOfType(_cutsceneType) : null;
+                    _log.LogInfo("New game start: the plane after " + (now - _since).ToString("0.0") + " s - " +
+                                 (_pickNote.Length > 0 ? _pickNote : "the site pick was not seen") + "; the skip pressed.");
+                    return;
+                case Phase.Plane:
+                    _skipFrames++;
+                    if (SkipTaken())
+                    {
+                        _injectSkip = false;
+                        _skipAt = now;
+                        CutsceneAudio.Begin();
+                        Time.timeScale = FastForward;
+                        Enter(Phase.Forward);
+                        return;
+                    }
+                    if (_skipFrames > 600) Finish("the plane's skip was not taken");
+                    return;
+                case Phase.Forward:
+                    if (Time.timeScale > 0f && Time.timeScale != FastForward) Time.timeScale = FastForward;   // 0 = paused, left so
+                    if (AtControl()) Control(now);
+                    return;
+            }
+        }
+
+        private void Control(float now)
+        {
+            Time.timeScale = 1f;
+            string sounds = CutsceneAudio.End();
+            float health = -1f, energy = -1f;
+            Vector3 at = Vector3.zero;
+            try
+            {
+                Type lp = GameBridge.FindGameType("TheForest.Utils.LocalPlayer");
+                FieldInfo statsField = lp != null ? lp.GetField("Stats", Stat) : null;
+                object stats = statsField != null ? statsField.GetValue(null) : null;
+                health = ReadFloat(stats, "Health");
+                energy = ReadFloat(stats, "Energy");
+                Component fp = _fpCharacter.GetValue(null) as Component;
+                if (fp != null) at = fp.transform.position;
+            }
+            catch (Exception) { }
+            string error = _pickError;
+            _log.LogInfo("New game start: " + _preset.NewGameDifficulty + ", site " + _preset.NewGameSpawn + " " + _pickNote +
+                         ", control after " + (now - _since).ToString("0.0") + " s (fast-forward " + (now - _skipAt).ToString("0.0") +
+                         " s real time); Health " + health.ToString("0.#") + ", Energy " + energy.ToString("0.#") +
+                         ", at " + at.x.ToString("0.0") + ", " + at.y.ToString("0.0") + ", " + at.z.ToString("0.0") +
+                         (sounds.Length > 0 ? "; " + sounds : "") + ".");
+            Finish(error);
+        }
+
+        private void Finish(string error)
+        {
+            if (_phase == Phase.Forward || _phase == Phase.Plane) Time.timeScale = 1f;
+            if (_phase == Phase.Forward) CutsceneAudio.End();
+            Action<string> done = _done;
+            string name = _preset != null ? _preset.Name : "";
+            Disarm();
+            if (error != null) _log.LogWarning("New game start: '" + name + "' failed - " + error + ".");
+            if (done == null) return;
+            try { done(error); }
+            catch (Exception ex) { _log.LogWarning("New game start: continuation failed: " + ex.Message); }
+        }
+
+        private void Disarm()
+        {
+            _phase = Phase.Idle;
+            _done = null;
+            _armed = null;
+            _injectSkip = false;
+            _covering = false;
+            _cutscene = null;
+            Mute(false);
+        }
+
+        // ------------------------------------------------------------------
+        // The patches: installed on the first new-game start, never before.
+
+        private string Install()
+        {
+            if (_harmony != null) return null;
+            try
+            {
+                Type height = GameBridge.FindGameType("planeCrashHeight");
+                MethodInfo set = height != null ? height.GetMethod("setPlanePosition", Inst, null, Type.EmptyTypes, null) : null;
+                Type input = GameBridge.FindGameType("TheForest.Utils.Input");
+                MethodInfo down = input != null ? input.GetMethod("GetButtonDown", Stat, null, new[] { typeof(string) }, null) : null;
+                if (set == null || down == null || down.ReturnType != typeof(bool))
+                    return "the game's plane pick or skip input was not found (see the log)";
+                CutsceneAudio.Install(_log, _harmonyId);
+                Harmony h = new Harmony(_harmonyId + ".newgame");
+                h.Patch(set, prefix: new HarmonyMethod(typeof(NewGameStart).GetMethod("PickPrefix", Stat)),
+                        postfix: new HarmonyMethod(typeof(NewGameStart).GetMethod("PickPostfix", Stat)));
+                h.Patch(down, postfix: new HarmonyMethod(typeof(NewGameStart).GetMethod("SkipPostfix", Stat)));
+                _harmony = h;
+                _log.LogInfo("New game start: the plane pick and the skip input patched.");
+                return null;
+            }
+            catch (Exception ex)
+            {
+                _log.LogWarning("New game start: could not patch: " + ex);
+                return "the game's plane pick could not be patched (see the log)";
+            }
+        }
+
+        public void Uninstall()
+        {
+            try { if (_harmony != null) _harmony.UnpatchSelf(); }
+            catch (Exception) { }
+            _harmony = null;
+        }
+
+        // What the prefix changed, for the postfix to put back.
+        private static bool _pickedOverride, _wasOverride;
+        private static int _wasSite;
+
+        private static void PickPrefix(object __instance)
+        {
+            _pickedOverride = false;
+            NewGameStart s = _armed;
+            if (s == null || __instance == null) return;
+            try { s.Pick(__instance); }
+            catch (Exception ex) { s._pickError = "the site pick failed: " + ex.Message; }
+        }
+
+        private void Pick(object height)
+        {
+            GameObject[] markers = _markers.GetValue(null, null) as GameObject[];
+            string[] names = new string[markers != null ? markers.Length : 0];
+            for (int i = 0; i < names.Length; i++) names[i] = markers[i] != null ? markers[i].name : "";
+            int index = PlaneSites.IndexIn(names, _preset.NewGameSpawn);
+            if (index < 0)
+            {
+                _pickError = "the plane spawn " + _preset.NewGameSpawn + " is not one of this game's " + names.Length +
+                             " crash sites - the game drew its own";
+                _pickNote = "(not found: the game drew its own)";
+                return;
+            }
+            _wasOverride = (bool)_overrideSite.GetValue(height);
+            _wasSite = (int)_setSite.GetValue(height);
+            _overrideSite.SetValue(height, true);
+            _setSite.SetValue(height, index);
+            _pickedOverride = true;
+            _pickNote = "(index " + index + " of " + names.Length + ")";
+        }
+
+        private static void PickPostfix(object __instance)
+        {
+            if (!_pickedOverride) return;
+            _pickedOverride = false;
+            NewGameStart s = _armed;
+            if (s == null) return;
+            try
+            {
+                // The draw the override skipped (IL: Random.Range(0,
+                // markers.Length) right after the seed, nothing else drawn
+                // in the method): the stream goes on as vanilla's.
+                GameObject[] markers = s._markers.GetValue(null, null) as GameObject[];
+                UnityEngine.Random.Range(0, markers != null ? markers.Length : 0);
+                s._overrideSite.SetValue(__instance, _wasOverride);
+                s._setSite.SetValue(__instance, _wasSite);
+                int site = (int)s._crashSite.GetValue(null, null);
+                s._pickNote += ", crashSite " + site + ", the skipped draw made";
+            }
+            catch (Exception ex) { s._pickError = "the site pick's postfix failed: " + ex.Message; }
+        }
+
+        private static void SkipPostfix(string button, ref bool __result)
+        {
+            if (!_injectSkip || __result) return;
+            if (string.Equals(button, "Skip", StringComparison.Ordinal)) __result = true;
+        }
+
+        // ------------------------------------------------------------------
+        // Reads.
+
+        private bool Planecrash()
+        {
+            try { return _planecrash != null && _planecrash(); }
+            catch (Exception) { return false; }
+        }
+
+        private bool SkipTaken()
+        {
+            try
+            {
+                if (_cutscene == null && _cutsceneType != null) _cutscene = UnityEngine.Object.FindObjectOfType(_cutsceneType);
+                return _cutscene != null && (bool)_skipOpening.GetValue(_cutscene, null);
+            }
+            catch (Exception) { return false; }
+        }
+
+        // The end of startPlayerInPlane (IL): FpCharacter on, the inventory in World view.
+        private bool AtControl()
+        {
+            try
+            {
+                Behaviour fp = _fpCharacter.GetValue(null) as Behaviour;
+                if (fp == null || !fp.enabled) return false;
+                object inv = _inventory.GetValue(null);
+                if (inv == null) return false;
+                return _currentView.GetValue(inv, null).ToString() == "World";
+            }
+            catch (Exception) { return false; }
+        }
+
+        private static float ReadFloat(object o, string name)
+        {
+            if (o == null) return -1f;
+            FieldInfo f = o.GetType().GetField(name, Inst);
+            if (f != null) return Convert.ToSingle(f.GetValue(o));
+            PropertyInfo p = o.GetType().GetProperty(name, Inst);
+            return p != null ? Convert.ToSingle(p.GetValue(o, null)) : -1f;
+        }
+
+        // The pause menu's MenuMain (HudGui/PauseMenu/Panel - Main), through
+        // the game's own handle: Scene.HudGui.PauseMenu (IL, TriggerCutScene.Update).
+        private UnityEngine.Object FindMenuMain()
+        {
+            try
+            {
+                Type scene = GameBridge.FindGameType("TheForest.Utils.Scene");
+                FieldInfo hudField = scene != null ? scene.GetField("HudGui", Stat) : null;
+                object hud = hudField != null ? hudField.GetValue(null) : null;
+                FieldInfo pauseField = hud != null ? hud.GetType().GetField("PauseMenu", Inst) : null;
+                GameObject pause = pauseField != null ? pauseField.GetValue(hud) as GameObject : null;
+                if (pause == null) return null;
+                Component[] found = pause.GetComponentsInChildren(_menuMainType, true);
+                return found != null && found.Length > 0 ? found[0] : null;
+            }
+            catch (Exception) { return null; }
+        }
+
+        // FMOD's master channel group (FMOD_StudioSystem.instance.
+        // LowLevelSystem.getMasterChannelGroup): muted from the click to
+        // control. The game never mutes it (it fades buses), so nothing
+        // fights it; the system can be a new one after a scene load.
+        private void Mute(bool on)
+        {
+            try
+            {
+                if (_fmodInstance == null || _fmodLowLevel == null) return;
+                object inst = _fmodInstance.GetValue(null, null);
+                object sys = inst != null ? _fmodLowLevel.GetValue(inst) : null;
+                if (sys == null) return;
+                if (!ReferenceEquals(sys, _masterSystem) || _masterGroup == null)
+                {
+                    MethodInfo get = sys.GetType().GetMethod("getMasterChannelGroup");
+                    if (get == null) return;
+                    object[] a = { null };
+                    get.Invoke(sys, a);
+                    _masterGroup = a[0];
+                    _masterSystem = sys;
+                }
+                if (_masterGroup == null) return;
+                if (!on && !_muted) return;
+                MethodInfo set = _masterGroup.GetType().GetMethod("setMute", new[] { typeof(bool) });
+                if (set != null) set.Invoke(_masterGroup, new object[] { on });
+                _muted = on;
+            }
+            catch (Exception) { }
+        }
+
+        // ------------------------------------------------------------------
+        // The black cover over the start (Plugin.OnGUI, before the HUD).
+        // Over the hop to the title and from the plane's first frame to
+        // control; the title's own loading screen shows between.
+
+        public bool CoverNow
+        {
+            get
+            {
+                if (!_covering) return false;
+                if (_phase == Phase.Loading && PlayerRef.AtTitleScreen) return false;
+                return true;
+            }
+        }
+
+        // ------------------------------------------------------------------
+
+        private string Bind()
+        {
+            if (_bindError != null) return _bindError;
+            if (_titleType != null) return null;
+            try
+            {
+                _titleType = GameBridge.FindGameType("TitleScreen");
+                _menuMainType = GameBridge.FindGameType("MenuMain");
+                _difficultyType = GameBridge.FindGameType("TheForest.Commons.Enums.DifficultyModes");
+                _cutsceneType = GameBridge.FindGameType("TriggerCutScene");
+                Type setup = GameBridge.FindGameType("TheForest.Utils.GameSetup");
+                Type height = GameBridge.FindGameType("planeCrashHeight");
+                Type locs = GameBridge.FindGameType("PlaneCrashLocations");
+                Type clock = GameBridge.FindGameType("Clock");
+                Type lp = GameBridge.FindGameType("TheForest.Utils.LocalPlayer");
+                Type fmod = GameBridge.FindGameType("FMOD_StudioSystem");
+
+                if (_titleType != null)
+                {
+                    _onSinglePlayer = _titleType.GetMethod("OnSinglePlayer", Inst, null, Type.EmptyTypes, null);
+                    if (_difficultyType != null) _onNewGame = _titleType.GetMethod("OnNewGame", Inst, null, new[] { _difficultyType }, null);
+                }
+                if (_menuMainType != null) _onExitMenu = _menuMainType.GetMethod("OnExitMenu", Inst, null, Type.EmptyTypes, null);
+                if (setup != null)
+                {
+                    PropertyInfo game = setup.GetProperty("Game", Stat);
+                    _gameTypes = game != null ? game.PropertyType : null;
+                    if (_gameTypes != null) _setGameType = setup.GetMethod("SetGameType", Stat, null, new[] { _gameTypes }, null);
+                }
+                if (height != null)
+                {
+                    _overrideSite = height.GetField("overrideCrashSite", Inst);
+                    _setSite = height.GetField("setCrashSite", Inst);
+                }
+                if (locs != null)
+                {
+                    _markers = locs.GetProperty("markers", Stat);
+                    _crashSite = locs.GetProperty("crashSite", Stat);
+                }
+                if (clock != null) _planecrash = FastField.Static<bool>(clock.GetField("planecrash", Stat));
+                if (_cutsceneType != null) _skipOpening = _cutsceneType.GetProperty("skipOpening", Inst);
+                if (lp != null)
+                {
+                    _fpCharacter = lp.GetField("FpCharacter", Stat);
+                    _inventory = lp.GetField("Inventory", Stat);
+                    if (_inventory != null) _currentView = _inventory.FieldType.GetProperty("CurrentView", Inst);
+                }
+                if (fmod != null)
+                {
+                    _fmodInstance = fmod.GetProperty("instance", Stat);
+                    _fmodLowLevel = fmod.GetField("LowLevelSystem", Inst);
+                }
+
+                string missing = "";
+                if (_onSinglePlayer == null || _onNewGame == null) missing += " TitleScreen.OnNewGame";
+                if (_onExitMenu == null) missing += " MenuMain.OnExitMenu";
+                if (_setGameType == null) missing += " GameSetup.SetGameType";
+                if (_overrideSite == null || _setSite == null || _overrideSite.FieldType != typeof(bool) || _setSite.FieldType != typeof(int)) missing += " planeCrashHeight.overrideCrashSite/setCrashSite";
+                if (_markers == null || _crashSite == null) missing += " PlaneCrashLocations";
+                if (_planecrash == null) missing += " Clock.planecrash";
+                if (_skipOpening == null) missing += " TriggerCutScene.skipOpening";
+                if (_fpCharacter == null || _currentView == null) missing += " LocalPlayer.FpCharacter/Inventory";
+                if (missing.Length > 0)
+                {
+                    _bindError = "the game's new-game members were not found (" + missing.Trim() + ")";
+                    _log.LogWarning("New game start: " + _bindError + " - new-game run spots cannot start.");
+                    return _bindError;
+                }
+                if (_fmodInstance == null || _fmodLowLevel == null)
+                    _log.LogWarning("New game start: FMOD_StudioSystem.instance / LowLevelSystem not found - the start is not muted.");
+                return null;
+            }
+            catch (Exception ex)
+            {
+                _bindError = "the game's new-game members could not be read: " + ex.Message;
+                _log.LogWarning("New game start: " + _bindError);
+                return _bindError;
+            }
+        }
+    }
+}

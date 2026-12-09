@@ -251,7 +251,8 @@ namespace ForestOverlay.Modules
             _startHash = loaded != null ? loaded.Hash : "";
             string from = s.RunCategory + " from '" + s.Name + "' (" +
                           (SegmentLibrary.IsCommunity(s) ? "community" : "own") + " spot " + s.Id +
-                          ", start state " + (_startHash.Length > 0 ? _startHash : "not hashed") + ", a preset save)";
+                          ", start state " + (_startHash.Length > 0 ? _startHash : "not hashed") +
+                          (loaded != null && loaded.IsNewGame ? ", a new game: " + loaded.NewGameDifficulty + ", plane spawn " + loaded.NewGameSpawn : ", a preset save") + ")";
             RunCategory cat = CategoryFor(s);
             if (cat == null) Ctx.Log.LogWarning("Run mode: the run spot's category '" + s.RunCategory + "' is not one of the site's " +
                                                 _categories.Count + " - the defaults apply (everything locked).");

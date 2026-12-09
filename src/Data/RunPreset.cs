@@ -24,6 +24,14 @@ namespace ForestOverlay.Data
     //
     // The hash a run reports is SHA-256 of the save's text as shipped
     // (SavestateFile.HashedText).
+    //
+    // THE NEW-GAME KIND (T-0595, author 2026-12-09, T-0547 option A): a
+    // standard category's run starts as the game's own new game at a
+    // difficulty with a plane spawn (Game/NewGameStart) - no save at all.
+    // Its start is (difficulty, spawn marker, NewGameMechanism); the hash
+    // is SHA-256 of that line, so two runs from the same start report the
+    // same hash and a change to how the start is made (the skip, the
+    // fast-forward) gets a new one by raising NewGameMechanism.
     // ------------------------------------------------------------------
     public sealed class RunPreset
     {
@@ -39,6 +47,17 @@ namespace ForestOverlay.Data
         {
             return hasGameSave && !string.IsNullOrEmpty(runCategory);
         }
+
+        /// A run spot: a category and a start - the game's own save, or a
+        /// new game (difficulty + plane spawn, T-0595).
+        public static bool IsRunSpot(string runCategory, bool hasGameSave, bool newGame)
+        {
+            return IsRunSpot(runCategory, hasGameSave || newGame);
+        }
+
+        /// How a new-game start is made (Game/NewGameStart); part of its
+        /// hash. Raise it when the skip or the fast-forward changes.
+        public const int NewGameMechanism = 1;
 
         /// The Run field takes typing only once the game's save is there;
         /// a category set before stays editable (to clear it).
@@ -69,6 +88,31 @@ namespace ForestOverlay.Data
         public string Hash = "";
 
         public bool IsPreset { get { return Save.Length > 0; } }
+
+        /// The new-game kind's difficulty ("Normal") and plane spawn
+        /// (marker name); "" for a preset save.
+        public string NewGameDifficulty = "";
+        public string NewGameSpawn = "";
+
+        public bool IsNewGame { get { return NewGameDifficulty.Length > 0 && NewGameSpawn.Length > 0; } }
+
+        /// What the hash of a new-game start covers.
+        public static string NewGameIdentity(string difficulty, string spawn)
+        {
+            return "newgame " + difficulty + " " + spawn + " mechanism " + NewGameMechanism;
+        }
+
+        /// A new-game start (T-0595): `name` the spot's, for the log.
+        public static RunPreset NewGame(string name, string difficulty, string spawn)
+        {
+            RunPreset p = new RunPreset();
+            p.Name = name ?? "";
+            p.NewGameDifficulty = difficulty ?? "";
+            p.NewGameSpawn = spawn ?? "";
+            p.Mode = p.NewGameDifficulty;
+            p.Hash = Segment.StateHash(NewGameIdentity(p.NewGameDifficulty, p.NewGameSpawn));
+            return p;
+        }
 
         /// From a start state file (a preset: f.IsPreset).
         public static RunPreset From(SavestateFile f)
@@ -104,6 +148,9 @@ namespace ForestOverlay.Data
         /// One line for the log: "preset save Normal, 1a2b3c4d5e6f".
         public string Describe()
         {
+            if (IsNewGame)
+                return "new game " + NewGameDifficulty + ", plane spawn " + NewGameSpawn + ", " +
+                       (Hash.Length >= 12 ? Hash.Substring(0, 12) : Hash);
             bool creative;
             string diff = LoadDifficulty(Mode, out creative);
             return "preset save " + (creative ? "Creative (Peaceful)" : diff) +

@@ -1,0 +1,121 @@
+using System;
+using System.Collections.Generic;
+
+namespace ForestOverlay.Data
+{
+    // ------------------------------------------------------------------
+    // The 12 plane crash sites of a new game (T-0547 / T-0595; game-notes
+    // *A new game: the plane crash site, the opening skip and the start
+    // values*).
+    //
+    // The game draws `crashSite` as an INDEX into PlaneCrashLocations.
+    // markers: the active objects tagged `crashMarker`, ordered by name as
+    // strings - so `planecrashPos10` comes before `planecrashPos2`. A spawn
+    // is named by its marker (`planecrashPos14`), never by the index, and
+    // resolved against the live array at the moment of the pick
+    // (Game/NewGameStart): a game update that adds, removes or reorders
+    // markers cannot move a run's spawn silently - an unknown name refuses
+    // the start instead.
+    //
+    // Runners never see the marker names (author, 2026-12-09: human names,
+    // T-0596); the logs and the spot file keep them.
+    // ------------------------------------------------------------------
+    public static class PlaneSites
+    {
+        /// One site: its marker and where its wreck ends up (the marker's
+        /// `HullRef` child; bridge 2026-12-09).
+        public sealed class Site
+        {
+            public readonly string Marker;
+            public readonly float X, Y, Z, Yaw;
+
+            public Site(string marker, float x, float y, float z, float yaw)
+            {
+                Marker = marker; X = x; Y = y; Z = z; Yaw = yaw;
+            }
+        }
+
+        /// The 12 active markers in the game's own order (index = crashSite).
+        public static readonly Site[] All =
+        {
+            new Site("planecrashPos1", -577.19f, 127.62f, 1437.10f, 333.3f),
+            new Site("planecrashPos10", -117.11f, 90.21f, 1496.41f, 317.9f),
+            new Site("planecrashPos11", -928.96f, 130.51f, 998.02f, 31.4f),
+            new Site("planecrashPos12", -211.94f, 171.54f, 563.20f, 281.3f),
+            new Site("planecrashPos14", 893.66f, 97.24f, 349.33f, 290.6f),
+            new Site("planecrashPos2", 239.32f, 69.85f, 849.33f, 20.3f),
+            new Site("planecrashPos3", 443.30f, 69.98f, 645.09f, 240.9f),
+            new Site("planecrashPos4", 816.57f, 88.10f, 621.10f, 121.5f),
+            new Site("planecrashPos5", -246.74f, 167.24f, 417.52f, 174.8f),
+            new Site("planecrashPos7", 447.31f, 81.60f, 246.90f, 97.0f),
+            new Site("planecrashPos8", 355.70f, 66.27f, 1055.42f, 10.6f),
+            new Site("planecrashPos9", -437.69f, 128.03f, 1416.01f, 296.1f),
+        };
+
+        /// The site with that marker name (exact, as the game names it), null when none.
+        public static Site Find(string marker)
+        {
+            if (string.IsNullOrEmpty(marker)) return null;
+            for (int i = 0; i < All.Length; i++)
+                if (string.Equals(All[i].Marker, marker, StringComparison.Ordinal)) return All[i];
+            return null;
+        }
+
+        /// The game's order for these names: by name as strings, so
+        /// "planecrashPos10" sorts before "planecrashPos2". Ordinal: the
+        /// names are ASCII letters and digits, where the game's default
+        /// string order and the ordinal one agree.
+        public static string[] GameOrder(IEnumerable<string> names)
+        {
+            List<string> list = new List<string>(names);
+            list.Sort(StringComparer.Ordinal);
+            return list.ToArray();
+        }
+
+        /// `marker`'s index in the live markers' names (the array the game
+        /// indexes with crashSite), -1 when it is not there.
+        public static int IndexIn(IList<string> liveNames, string marker)
+        {
+            if (liveNames == null || string.IsNullOrEmpty(marker)) return -1;
+            for (int i = 0; i < liveNames.Count; i++)
+                if (string.Equals(liveNames[i], marker, StringComparison.Ordinal)) return i;
+            return -1;
+        }
+
+        /// The difficulties a new game starts at (TitleScreen.OnNewGame's
+        /// DifficultyModes, bridge 2026-12-09). Creative is a game type, not
+        /// one of them.
+        public static readonly string[] Difficulties = { "Peaceful", "Normal", "Hard", "HardSurvival" };
+
+        /// `name` as the game spells it (case ignored), null when it is not one.
+        public static string Difficulty(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return null;
+            for (int i = 0; i < Difficulties.Length; i++)
+                if (string.Equals(Difficulties[i], name, StringComparison.OrdinalIgnoreCase)) return Difficulties[i];
+            return null;
+        }
+
+        /// A spot file's `newgame = <difficulty> <marker>` value. Null on
+        /// success (both set, spelled as the game does), else why not.
+        public static string ParseNewGame(string value, out string difficulty, out string marker)
+        {
+            difficulty = "";
+            marker = "";
+            string[] p = (value ?? "").Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+            if (p.Length != 2) return "bad newgame (<difficulty> <plane spawn>): " + value;
+            string d = Difficulty(p[0]);
+            if (d == null) return "bad newgame difficulty (" + string.Join(", ", Difficulties) + "): " + p[0];
+            Site s = Find(p[1]);
+            if (s == null) return "bad newgame plane spawn (planecrashPos1 ... planecrashPos14): " + p[1];
+            difficulty = d;
+            marker = s.Marker;
+            return null;
+        }
+
+        public static string FormatNewGame(string difficulty, string marker)
+        {
+            return difficulty + " " + marker;
+        }
+    }
+}

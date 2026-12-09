@@ -39,6 +39,11 @@ namespace ForestOverlay.Game
     //    game was loaded" edge came after the start on the same frame and
     //    ended the run - bridge, 2026-12-02). TitleLoad.Clear then sets the
     //    slot to none (a later in-game save asks before overwriting any slot).
+    //
+    // A NEW-GAME preset (T-0595, Data/RunPreset.IsNewGame) is not a load:
+    // it goes to Game/NewGameStart (the game's own New Game, the spawn
+    // pinned, the opening fast-forwarded under a cover). Busy and Tick
+    // cover both.
     // ------------------------------------------------------------------
     public sealed class RunStartLoad : IRunStart
     {
@@ -60,10 +65,12 @@ namespace ForestOverlay.Game
         private int _inGameFrame = -1;   // the frame the load was first seen finished
         private float _since;
         private string _what = "";
+        private readonly NewGameStart _newGame;
 
         public RunStartLoad(ManualLogSource log, string harmonyId)
         {
             _log = log;
+            _newGame = new NewGameStart(log, harmonyId);
             try
             {
                 TitleLoad.Install(log, harmonyId);
@@ -72,7 +79,12 @@ namespace ForestOverlay.Game
             catch (Exception ex) { _log.LogWarning("Run start: " + ex.Message); }
         }
 
-        public bool Busy { get { return _busy; } }
+        public bool Busy { get { return _busy || _newGame.Busy; } }
+
+        /// A new-game start's black cover is up: Plugin.OnGUI draws it first.
+        public bool CoverNow { get { return _newGame.CoverNow; } }
+
+        public void Uninstall() { _newGame.Uninstall(); }
 
         // LevelSerializer.Resume / IsDeserializing, GameSetup.SetGameType /
         // SetInitType, Scene.FinishGameLoad (IL, ilscan type).
@@ -113,6 +125,14 @@ namespace ForestOverlay.Game
 
         public void Start(RunPreset preset, Action<string> done)
         {
+            if (preset != null && preset.IsNewGame)
+            {
+                string why = _busy ? "a run start is already loading" : _newGame.Start(preset, done);
+                if (why == null) return;
+                _log.LogWarning("Run start: '" + preset.Name + "' did not start - " + why + ".");
+                if (done != null) done(why);
+                return;
+            }
             string error = Begin(preset);
             if (error == null) { _done = done; return; }
             _log.LogWarning("Run start: '" + (preset != null ? preset.Name : "") + "' did not start - " + error + ".");
@@ -121,7 +141,7 @@ namespace ForestOverlay.Game
 
         private string Begin(RunPreset p)
         {
-            if (_busy) return "a run start is already loading";
+            if (_busy || _newGame.Busy) return "a run start is already loading";
             if (!_bound) return "the game's load is not available (see the log)";
             if (p == null || !p.IsPreset) return "this spot has no game save";
             if (IsDeserializing()) return "the game is already loading";
@@ -171,6 +191,7 @@ namespace ForestOverlay.Game
         /// Once a frame (Plugin.Update): the load's end.
         public void Tick()
         {
+            _newGame.Tick();
             if (!_busy) return;
             float took = Time.realtimeSinceStartup - _since;
             bool finished = GameLoadFinished();

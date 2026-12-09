@@ -48,8 +48,10 @@ namespace ForestOverlay.Game
 
         public static string Status { get; private set; }
 
+        /// Once: the savestates and the new-game run start both install it.
         public static void Install(ManualLogSource log, string harmonyId)
         {
+            if (_harmony != null) return;
             _log = log;
             try
             {

@@ -310,6 +310,7 @@ namespace ForestOverlay
                 catch (Exception ex) { Logger.LogWarning("OnDestroy: " + ex.Message); }
 
                 if (_events != null) _events.Uninstall();
+                if (_runStart != null) _runStart.Uninstall();
                 UnityErrorLog.Stop();
             }
             catch (Exception ex) { Lifecycle.Fail("OverlayPlugin.OnDestroy", ex); }
@@ -326,6 +327,10 @@ namespace ForestOverlay
                 if (_host == null) { EnsureStyles(); DrawNotice(); return; }
 
                 StallWatch.At(StallWatch.Hook.OnGui, -1);
+                // A new-game run start's crash and wake-up run under a black
+                // cover (T-0595, Game/NewGameStart): first, so the HUD and
+                // notices stay on top - with the overlay hidden too.
+                if (_runStart != null && _runStart.CoverNow) DrawStartCover();
                 // Run mode's code stays on screen with the overlay hidden:
                 // a recording needs it (docs/run-mode.md phase 2).
                 if (!_host.UiVisible) { _host.DrawScreensAlways(); return; }
@@ -438,6 +443,14 @@ namespace ForestOverlay
         private readonly List<float> _colH = new List<float>();
         private readonly List<float> _colW = new List<float>();
         private const float GripW = 10f;
+
+        private void DrawStartCover()
+        {
+            Color was = GUI.color;
+            GUI.color = Color.black;
+            WinPx.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+            GUI.color = was;
+        }
 
         private void DrawHud()
         {

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-269 prefixes from 1016 log calls.
+270 prefixes from 1027 log calls.
 
 ## `ActionReaders`
 
@@ -1297,6 +1297,22 @@ Written by NetworkSwitches.cs; info.
 - info `Network: Community.UpdateOnStartup was off - Network.CheckAtStartup is off too.`
 - info `Network: check at startup <..>, refresh automatically <..>, test versions <..>.`
 
+## `New game start`
+
+Meaning: A new-game run spot's start (Game/NewGameStart, T-0595): the first line names the spot, difficulty, plane spawn and hash and how it gets there (the pause menu's exit to the title from in game, then the title's New Game); `the plane after N s` gives the site pick (`index n of 12, crashSite n, the skipped draw made` = pinned by the game's own override, the vanilla Random draw put back) and the skip; the `<difficulty>, site <marker> ... control after N s` line is the control frame with Health / Energy / position (vanilla: 28 / 10 at the wreck) and the sounds moved; `failed` says why (then no attempt). `the plane pick and the skip input patched` is the one-time Harmony install.
+Written by NewGameStart.cs; info / warning.
+
+- warning `New game start: '<name>' failed - <error>.`
+- info `New game start: '<p.Name>' (<..>) - <..>the title's New Game at <p.NewGameDifficulty>, fast-forward x<..>.`
+- warning `New game start: <_bindError>`
+- warning `New game start: <_bindError> - new-game run spots cannot start.`
+- info `New game start: <_preset.NewGameDifficulty>, site <_preset.NewGameSpawn> <_pickNote>, control after <..> s (fast-forward <..> s real time); Health <..>, Energy <..>, at <..>, <..>, <..>.`
+- warning `New game start: FMOD_StudioSystem.instance / LowLevelSystem not found - the start is not muted.`
+- warning `New game start: continuation failed: <ex.Message>`
+- warning `New game start: could not patch: <ex>`
+- info `New game start: the plane after <..> s - <..>; the skip pressed.`
+- info `New game start: the plane pick and the skip input patched.`
+
 ## `No coroutine runner`
 
 Meaning: The update check was skipped: no coroutine runner.
@@ -1716,7 +1732,7 @@ Written by PracticeModule.cs, SavestateModule.cs; info / warning.
 
 - info `Restart '<s.Id>': <menu>.`
 - warning `Restart '<s.Id>': <msg>` (x2)
-- info `Restart '<s.Id>': a <s.RunCategory> run - its start state (<..>) through the game's own load.`
+- info `Restart '<s.Id>': a <s.RunCategory> run - <..>`
 - info `Restart '<s.Id>': keep loaded - loading the start state: <why>.`
 - warning `Restart '<s.Id>': keep loaded off for now - <took>.`
 - info `Restart '<s.Id>': keep loaded off for now - the areas after the restore are not the start state's.`
@@ -1877,6 +1893,7 @@ Written by RunReset.cs, RunStartLoad.cs; info / warning.
 - info `<prefix>: rain bonus <was> reset to 0 before the in-game load.` *(declared)*
 - warning `<prefix>: rain bonus reset failed: <ex.Message>` *(declared)*
 - warning `Run start: '<..>' did not start - <error>.`
+- warning `Run start: '<preset.Name>' did not start - <why>.`
 - info `Run start: <_what> (<..>) loading through the game's own load <..>.`
 - info `Run start: <_what> <note>.`
 - warning `Run start: <_what> failed - <error><detail>.`

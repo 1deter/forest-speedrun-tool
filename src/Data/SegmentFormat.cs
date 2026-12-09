@@ -40,6 +40,15 @@ namespace ForestOverlay.Data
 
                 case "startstate": s.StartState = value; return null;
                 case "run": s.RunCategory = value; return null;
+                case "newgame":
+                    {
+                        string d, m;
+                        string why = PlaneSites.ParseNewGame(value, out d, out m);
+                        if (why != null) return why;
+                        s.NewGameDifficulty = d;
+                        s.NewGameSpawn = m;
+                        return null;
+                    }
                 case "cave": s.Cave = value.ToLowerInvariant(); return null;
 
                 case "autosplit":
@@ -147,6 +156,7 @@ namespace ForestOverlay.Data
             if (s.KeepLoaded) sb.Append("keep     = loaded").Append(nl);
             if (!string.IsNullOrEmpty(s.StartState)) sb.Append("startstate = ").Append(s.StartState).Append(nl);
             if (!string.IsNullOrEmpty(s.RunCategory)) sb.Append("run      = ").Append(s.RunCategory).Append(nl);
+            if (s.IsNewGameStart) sb.Append("newgame  = ").Append(PlaneSites.FormatNewGame(s.NewGameDifficulty, s.NewGameSpawn)).Append(nl);
             if (s.AutoSplit.Count > 0) sb.Append("autosplit = ").Append(AutoSplitText(s)).Append(nl);
 
             if (!string.IsNullOrEmpty(s.Notes)) sb.Append("notes    = ").Append(s.Notes).Append(nl);

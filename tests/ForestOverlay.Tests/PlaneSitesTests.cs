@@ -1,0 +1,153 @@
+using System.Collections.Generic;
+using ForestOverlay.Data;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    // T-0595: the plane spawn is a marker name, resolved to the game's index.
+    public class PlaneSitesTests
+    {
+        // The 16 markers under _crashMarkers (bridge 2026-12-09) less the
+        // four inactive ones (0, 6, 13, 15), in hierarchy order.
+        private static readonly string[] ActiveInScene =
+        {
+            "planecrashPos1", "planecrashPos2", "planecrashPos3", "planecrashPos4", "planecrashPos5",
+            "planecrashPos7", "planecrashPos8", "planecrashPos9", "planecrashPos10", "planecrashPos11",
+            "planecrashPos12", "planecrashPos14",
+        };
+
+        [Fact]
+        public void Table_IsTheGamesOrder()
+        {
+            string[] order = PlaneSites.GameOrder(ActiveInScene);
+            Assert.Equal(12, PlaneSites.All.Length);
+            for (int i = 0; i < order.Length; i++) Assert.Equal(order[i], PlaneSites.All[i].Marker);
+        }
+
+        // The live table (game-notes): index 4 is planecrashPos14 (the Normal
+        // Any% preset's wreck), 7 the axe-held state's, 10 Slot 1's.
+        [Theory]
+        [InlineData("planecrashPos1", 0)]
+        [InlineData("planecrashPos10", 1)]
+        [InlineData("planecrashPos14", 4)]
+        [InlineData("planecrashPos2", 5)]
+        [InlineData("planecrashPos4", 7)]
+        [InlineData("planecrashPos8", 10)]
+        [InlineData("planecrashPos9", 11)]
+        public void IndexIn_TheGamesOrder(string marker, int index)
+        {
+            Assert.Equal(index, PlaneSites.IndexIn(PlaneSites.GameOrder(ActiveInScene), marker));
+        }
+
+        // Resolved against the live array, never a fixed index: a marker
+        // added by an update moves the index, not the spawn.
+        [Fact]
+        public void IndexIn_FollowsTheLiveArray()
+        {
+            List<string> withNew = new List<string>(ActiveInScene);
+            withNew.Add("planecrashPos0");
+            string[] order = PlaneSites.GameOrder(withNew);
+            Assert.Equal(5, PlaneSites.IndexIn(order, "planecrashPos14"));
+            Assert.Equal("planecrashPos14", order[PlaneSites.IndexIn(order, "planecrashPos14")]);
+        }
+
+        [Theory]
+        [InlineData("planecrashPos13")]   // inactive in the scene
+        [InlineData("PLANECRASHPOS14")]   // names are exact
+        [InlineData("")]
+        [InlineData(null)]
+        public void IndexIn_UnknownIsMinusOne(string marker)
+        {
+            Assert.Equal(-1, PlaneSites.IndexIn(PlaneSites.GameOrder(ActiveInScene), marker));
+        }
+
+        [Fact]
+        public void Find_GivesTheWreck()
+        {
+            PlaneSites.Site s = PlaneSites.Find("planecrashPos14");
+            Assert.NotNull(s);
+            Assert.Equal(893.66f, s.X);
+            Assert.Null(PlaneSites.Find("planecrashPos6"));
+        }
+
+        [Theory]
+        [InlineData("Normal planecrashPos14", "Normal", "planecrashPos14")]
+        [InlineData("hard  planecrashPos2", "Hard", "planecrashPos2")]
+        [InlineData("HardSurvival\tplanecrashPos1", "HardSurvival", "planecrashPos1")]
+        public void ParseNewGame_Good(string value, string d, string m)
+        {
+            string diff, marker;
+            Assert.Null(PlaneSites.ParseNewGame(value, out diff, out marker));
+            Assert.Equal(d, diff);
+            Assert.Equal(m, marker);
+        }
+
+        [Theory]
+        [InlineData("Normal")]
+        [InlineData("Creative planecrashPos14")]
+        [InlineData("Normal planecrashPos13")]
+        [InlineData("Normal planecrashPos14 extra")]
+        [InlineData("")]
+        public void ParseNewGame_Bad(string value)
+        {
+            string diff, marker;
+            Assert.NotNull(PlaneSites.ParseNewGame(value, out diff, out marker));
+            Assert.Equal("", diff);
+            Assert.Equal("", marker);
+        }
+
+        private static string Write(Segment s)
+        {
+            System.Text.StringBuilder sb = new System.Text.StringBuilder();
+            SegmentFormat.WriteSegment(sb, s, "\n");
+            return sb.ToString();
+        }
+
+        [Fact]
+        public void Segment_NewGameRoundTrips()
+        {
+            Segment s = new Segment();
+            s.Id = "t1";
+            Assert.Null(SegmentFormat.ApplyKey(s, "newgame", "Normal planecrashPos14"));
+            Assert.True(s.IsNewGameStart);
+            string text = Write(s);
+            Assert.Contains("newgame  = Normal planecrashPos14", text);
+            List<Segment> back = SegmentFormat.ParseAll(text.Split('\n'), null);
+            Assert.Single(back);
+            Assert.Equal("Normal", back[0].NewGameDifficulty);
+            Assert.Equal("planecrashPos14", back[0].NewGameSpawn);
+        }
+
+        [Fact]
+        public void Segment_WithoutNewGame_WritesNoLine()
+        {
+            Segment s = new Segment();
+            s.Id = "t2";
+            Assert.False(s.IsNewGameStart);
+            Assert.DoesNotContain("newgame", Write(s));
+        }
+
+        [Fact]
+        public void Preset_NewGameHashIsTheStart()
+        {
+            RunPreset a = RunPreset.NewGame("Any%", "Normal", "planecrashPos14");
+            RunPreset b = RunPreset.NewGame("other name", "Normal", "planecrashPos14");
+            RunPreset c = RunPreset.NewGame("Any%", "Normal", "planecrashPos2");
+            Assert.True(a.IsNewGame);
+            Assert.False(a.IsPreset);
+            Assert.Equal(64, a.Hash.Length);
+            Assert.Equal(a.Hash, b.Hash);
+            Assert.NotEqual(a.Hash, c.Hash);
+            Assert.Equal(Segment.StateHash("newgame Normal planecrashPos14 mechanism " + RunPreset.NewGameMechanism), a.Hash);
+            Assert.StartsWith("new game Normal, plane spawn planecrashPos14, ", a.Describe());
+        }
+
+        [Fact]
+        public void IsRunSpot_NewGameCounts()
+        {
+            Assert.True(RunPreset.IsRunSpot("Any%", false, true));
+            Assert.False(RunPreset.IsRunSpot("", false, true));
+            Assert.False(RunPreset.IsRunSpot("Any%", false, false));
+        }
+    }
+}

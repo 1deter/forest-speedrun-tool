@@ -417,6 +417,22 @@ namespace ForestOverlay.Data
         /// `run = <category>` when set; not part of the route.
         public string RunCategory = "";
 
+        /// A run spot that starts as the game's own new game (T-0595,
+        /// author 2026-12-09): the difficulty ("Normal", Data/PlaneSites.
+        /// Difficulties) and the plane spawn - the crash marker's name
+        /// ("planecrashPos14"), never its index. Both "" = none: the spot
+        /// starts from its start state as before. Written as `newgame =
+        /// <difficulty> <marker>` when set; not part of the route (the spawn
+        /// is the runner's free pick: one board, each run's spawn shown).
+        public string NewGameDifficulty = "";
+        public string NewGameSpawn = "";
+
+        /// The spot starts as a new game (both set).
+        public bool IsNewGameStart
+        {
+            get { return !string.IsNullOrEmpty(NewGameDifficulty) && !string.IsNullOrEmpty(NewGameSpawn); }
+        }
+
         /// Which start state the segment expects: a hash of the savestate's
         /// data, written on capture as `startstate = <hash>`. Part of the
         /// route fingerprint, so a new start state retires old times just

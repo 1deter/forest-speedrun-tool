@@ -611,12 +611,15 @@ namespace ForestOverlay.Modules
         /// `cause` null = a plain restart (F7 / the buttons); the auto-restart names itself.
         private void Restart(Segment s, string cause, RestartFrom from)
         {
-            if (s == null || !s.HasSpawn) { _status = "That entry has no spawn point."; return; }
+            // A new-game run spot has no spawn of its own: the game puts the
+            // runner at the picked wreck (T-0595).
+            if (s == null || (!s.HasSpawn && !s.IsNewGameStart)) { _status = "That entry has no spawn point."; return; }
             // A run spot's Restart starts (or resets) a run - the one Restart
             // run mode allows.
             // A category over a capture is a plain practice spot (author,
-            // 2026-12-02): only the game's own save starts a run.
-            bool runStart = _runMode != null && _savestates != null && RunPreset.IsRunSpot(s.RunCategory, _savestates.HasGameSave(s));
+            // 2026-12-02): only the game's own save, or a new game
+            // (T-0595), starts a run.
+            bool runStart = _runMode != null && _savestates != null && RunPreset.IsRunSpot(s.RunCategory, HasRunStart(s));
             if (!runStart && Ctx.Run.Refuse("restart", RestartWhat())) { _status = _refusedByRun = Ctx.Run.RefusedText("Restart"); return; }
 
             // The pause menu and the inventory stop game time, and a restore
@@ -685,6 +688,13 @@ namespace ForestOverlay.Modules
         {
             if (Ctx.RunStart == null) { _status = "Run starts are not available (see the log)."; return; }
             if (Ctx.RunStart.Busy || _savestates.Busy) { _status = "A load is still running."; return; }
+            // A new game at the spot's difficulty and plane spawn (T-0595):
+            // no file - the start is the game's own New Game.
+            if (s.IsNewGameStart)
+            {
+                BeginRun(s, cause, from, RunPreset.NewGame(s.Name, s.NewGameDifficulty, s.NewGameSpawn));
+                return;
+            }
             string text = null, perr = null;
             try { text = _savestates.ReadStartStateText(s); }
             catch (Exception ex) { perr = ex.Message; }
@@ -709,7 +719,12 @@ namespace ForestOverlay.Modules
             }
             RunPreset preset = RunPreset.From(f);
             text = null;
+            BeginRun(s, cause, from, preset);
+        }
 
+        /// A spot's run start can begin (its start is read): through Core/IRunStart.
+        private void BeginRun(Segment s, string cause, RestartFrom from, RunPreset preset)
+        {
             // With the practice pack loaded no official run starts (author,
             // 2026-12-08, T-0474): the spot's save loads the same way and a
             // timed spot is timed as practice, like any other spot.
@@ -720,16 +735,17 @@ namespace ForestOverlay.Modules
             if (OnRestartStarting != null) OnRestartStarting();
             _runMode.SpotRunStarting(s);
             _keep.Drop("a run started");
-            RestartStatus(s, from, turnedOn + (official ? "Starting a run..." : "Loading its game save..."));
-            Ctx.Log.LogInfo("Restart '" + s.Id + "': a " + s.RunCategory + " run - its start state (" +
-                            (preset.IsPreset ? "a preset save" : "a capture") + ") through the game's own load.");
+            RestartStatus(s, from, turnedOn + (official ? "Starting a run..." : preset.IsNewGame ? "Starting a new game..." : "Loading its game save..."));
+            Ctx.Log.LogInfo("Restart '" + s.Id + "': a " + s.RunCategory + " run - " +
+                            (preset.IsNewGame ? "the game's own new game (" + preset.Describe() + ")."
+                                              : "its start state (" + (preset.IsPreset ? "a preset save" : "a capture") + ") through the game's own load."));
             Ctx.RunStart.Start(preset, delegate(string error)
             {
                 PlacingRunStart = error == null;
                 try
                 {
                     if (error == null) PlacedByLoad(s);
-                    else PlaceAt(s, true);
+                    else if (s.HasSpawn) PlaceAt(s, true);
                 }
                 finally { PlacingRunStart = false; }
                 _runMode.SpotRunReady(s, preset, error);
@@ -934,8 +950,15 @@ namespace ForestOverlay.Modules
             get
             {
                 return _runMode != null && _current != null && HasSpot && _savestates != null &&
-                       RunPreset.IsRunSpot(_current.RunCategory, _savestates.HasGameSave(_current));
+                       RunPreset.IsRunSpot(_current.RunCategory, HasRunStart(_current));
             }
+        }
+
+        /// A run can start from it: the game's own save as its start state,
+        /// or a new game (difficulty + plane spawn, T-0595).
+        private bool HasRunStart(Segment s)
+        {
+            return s != null && (s.IsNewGameStart || (_savestates != null && _savestates.HasGameSave(s)));
         }
 
         // The test bridge (Modules/BridgeModule): null, or why not.
@@ -1325,7 +1348,7 @@ namespace ForestOverlay.Modules
                 // with a category, which is passed only with run mode present.
                 bool has = s != null && _savestates != null && _savestates.HasStartState(s);
                 if (has != _stripHasState) { _stripHasState = has; changed = true; }
-                bool save = s != null && _savestates != null && _savestates.HasGameSave(s);
+                bool save = HasRunStart(s);
                 if (save != _stripGameSave) { _stripGameSave = save; changed = true; }
             }
 
@@ -2258,6 +2281,8 @@ namespace ForestOverlay.Modules
             s.Category = SegmentLibrary.IsCommunity(src) ? "My spots" : src.Category;
             s.Notes = src.Notes;
             s.RunCategory = src.RunCategory;
+            s.NewGameDifficulty = src.NewGameDifficulty;
+            s.NewGameSpawn = src.NewGameSpawn;
             s.HasSpawn = src.HasSpawn;
             s.SpawnPosition = src.SpawnPosition;
             s.SpawnYaw = src.SpawnYaw;
@@ -3677,7 +3702,7 @@ namespace ForestOverlay.Modules
                 _runRowFor = s;
                 _runRowState = s.StartState;
                 _runRowCheckAt = Time.unscaledTime + 0.5f;
-                _runRowHasSave = _savestates != null && _savestates.HasGameSave(s);
+                _runRowHasSave = HasRunStart(s);
             }
             bool hasSave = _runRowHasSave;
             WinPx.Label(new Rect(0, y, 74, 20), "Run");
