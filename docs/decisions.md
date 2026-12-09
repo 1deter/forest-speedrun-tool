@@ -105,6 +105,11 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   plain and in line with docs/ux.md and `knowledge/glossary.md`; the
   checker and forest-ux do not block or park on wording, they may note it.
   Intent, design and scope are still asked (router rule 5).
+- **Functionality first, polish after** (author, 2026-12-09: "let's start
+  by building functionality first, then we can make everything pretty"):
+  across the plugin, the replay system, the site and the bot, new work
+  builds what a feature does before its look; visual polish follows in
+  its own pass.
 - **The author runs medium effort**; say when a task needs high (memory
   `effort-level-switching`) - with the author present, pause the turn for
   the switch instead of a one-liner they can miss (author, 2026-10-07). The bridge makes fixes fast: reproduce live

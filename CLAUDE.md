@@ -164,18 +164,16 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-09 (v0.24.444 tagged + pushed, pre-release; .442-.444 wait
-  for the author's promote):** the overlay redesign (pause entry, three
-  modes, search, HUD snaps, Runs tab in the run file) plus the forest-ux
-  blockers (MODE in search, `/` after a box, list scroll + wheel + "N MORE
-  BELOW", Esc from F2) - all checker accept, proved live (desktop keys).
-  **Not done for .444:** (DLL asset attached) step 5a (Release asset
-  log check) and 5b (`e2e.py --smoke --release v0.24.444`), then step 7
-  (forest-tester confirm); release lock freed. Install: main's Dev build.
-  Author 2026-12-09: wording is never asked per change (rule 5,
-  decisions.md). T-0547 (plane spawn) researched, parked with 4 questions
-  (A/B start, spawn per category, clock at control, fast-forward shown);
-  forest-ux follow-ups T-0579..T-0586 open (5 parked for the author).
+- **2026-12-09 (v0.24.444 done; pre-release, .442-.444 wait for the
+  author's promote):** the overlay redesign (pause entry, three modes,
+  search, HUD snaps, Runs tab in the run file) and its forest-ux blockers
+  are confirmed: shipped Release asset loads Slot 1 clean, smoke PASS,
+  forest-tester PASS on real input (not checked: run file alone, gamepad).
+  Install: v0.24.444 Release build. New, held "until community feedback":
+  T-0587 borderless windowed, T-0588 game menu dropdowns, T-0589 key
+  remaps (replace the action rows, native swap; Left Ctrl bug), T-0590
+  input and speed viewer (zoom, model: a Momentum Mod TAS tool, notes).
+  T-0547 parked with 4 questions; forest-ux follow-ups T-0579..T-0586.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

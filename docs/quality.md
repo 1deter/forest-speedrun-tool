@@ -35,7 +35,7 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 | Practice | C | A | C | A | B | T-0046, T-0432, T-0563 | 2026-12-08 |
 | Run mode | B | A | A | A | B | T-0243, T-0533, T-0536 | 2026-12-08 |
 | Information tabs | B | B | A | A | B | | 2026-12-08 |
-| Plugin core and UI | B | B | B | A | B | T-0302, T-0482, T-0562 | 2026-12-08 |
+| Plugin core and UI | B | B | B | A | B | T-0302, T-0562, T-0584 | 2026-12-09 |
 | Performance and loads | B | B | B | A | B | T-0048 | 2026-12-08 |
 | TAS and trajectory | B | B | B | A | B | T-0088 | 2026-12-08 |
 | Dev tools | B | B | B | B | B | T-0472 | 2026-12-08 |
@@ -191,7 +191,10 @@ builder, notice, settings, the reflection helpers.
 - Legibility **B** (was A, 2026-11-30: `InputOverlayModule.cs` 1,314): plugin.md *UI* and *Where things live*, src/CLAUDE.md;
   `ModuleHost.cs` 557 lines.
 - Stability **A**.
-- Gaps **B**: the redesign merged and released in v0.24.288 (T-0025
+- Gaps **B**: the overlay redesign (T-0482, pause entry, three modes,
+  search, HUD snaps) confirmed in game on real input 2026-12-09 (v0.24.444;
+  not checked: run file alone, gamepad), its window-mode tab bodies still
+  open (T-0584); grades unchanged. The redesign merged and released in v0.24.288 (T-0025
   confirmed); crisp text at 2560x1440 released in v0.24.289 (T-0333,
   waits on a non-maker check); the cursor re-check (T-0024) confirmed in game 2026-11-30, with the
   settings / Edit HUD / inventory fixes (T-0020, T-0023, T-0259..T-0264,
