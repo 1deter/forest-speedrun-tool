@@ -1063,6 +1063,21 @@ in the right hand beside the blueprint (`RightHand._itemId` 80 within
 0.5 s; -1 from land). Setting `waterBlock = false` before the restore does
 not help: the next in-water frame sets it again.
 
+It happens only when the hands matched the capture (the lighter held in
+the water: "hands kept as captured", no stash) - with the hands stashed for
+the restore the axe did not come back - and the exit runs **during the
+loader's frames** (the first Update after LoadNow moves the player; seen
+live: `swimming` false 0.29 s after the call, before the restore's
+continuation), so ending the swim in the continuation alone is too late.
+`disableSwimming` tests `onRope` once, right before the two equips, and
+nothing else in it (nor `smoothDisableLayerNew`) reads it: called with
+`onRope` true it ends the swim the game's way without re-equipping
+(bridge, v0.24.442 + T-0572: Plane Axe back without, right hand -1 with,
+the blueprint `Swap_Floor` out and the lighter held either way). The
+blueprint itself was never lost in 16 restores from the water (surface,
+walking in, diving with the head under, start and checkpoint restarts,
+with the fix off too): `EquipPreviousWeapon` puts the axe beside it.
+
 `PlayerInventory._equipmentSlotsIds` is **only filled when the game
 saves** (`OnSerializing`: each `_equipmentSlots` view's `_itemId`, 0 for
 none); live code reads `_equipmentSlots` (InventoryItemView[], slot order

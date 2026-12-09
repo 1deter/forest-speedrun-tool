@@ -622,3 +622,18 @@ were published.
   nothing from null. After the pull-out the file's `heldbefore` is written
   back (`SetPreviousHeld`) and again 2 s later, because `OnDeserialized`'s
   `HideAllEquiped` (1.5 s after the load) memorizes whatever is held.
+- **A restore from the water** (T-0572). The game's swim exit
+  (`disableSwimming`: `EquipPreviousUtility` + `EquipPreviousWeapon`) ran
+  in the loader's frames once LoadNow moved the player to land and put
+  the axe beside the restored blueprint (game-notes *Held items across an
+  in-place restore*). `Game/SwimTools` (practice file): `Arm` at the
+  restore's start when a swim is on; while armed a Harmony prefix holds
+  `onRope` true for each `disableSwimming` (its re-equips are skipped on a
+  rope) and a finalizer puts it back; `Disarm(r.Ok)` in the continuation
+  ends a swim still on (an Invoked exit cancelled) the same way and adds
+  `swim ended without its re-equip` (`(at its end)` when the continuation
+  ended it) to the restore line. Unarmed (a restore from land) nothing
+  changes. Not covered: a swim capture restored **from land** can lose the
+  lighter - the restore (and the hold) puts the root at the captured y,
+  where the game's own test `rootTr.y + 1 < WaterLevel` (head under) runs
+  `StashLeftHand` (seen once: y 57.49, water 59.17); not the swim exit.
