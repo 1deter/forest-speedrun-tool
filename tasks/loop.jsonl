@@ -512,3 +512,5 @@
 {"at": "2026-12-08T23:43:56", "event": "stop", "run": "R-0042", "reason": "author ends the session after round 1 (continues in a new session)"}
 {"at": "2026-12-09T03:36:48", "event": "begin", "run": "R-0043", "max_rounds": 5, "bridge": false, "by": "main"}
 {"at": "2026-12-09T03:36:52", "event": "round", "run": "R-0043", "round": 1, "task": "T-0482", "reviews_before": 0}
+{"at": "2026-12-09T21:04:34", "event": "end", "run": "R-0043", "round": 1, "task": "T-0482", "status": "confirmed", "progress": true, "parked": false, "summary": "The HUD redesign (one column, snaps or free drag, size) and the pause-menu-styled overlay (FOREST OVERLAY entry under OPTIONS, F2, three modes: panels / one window / search menu, Esc backs out one level) shipped in v0.24.444; the checker accepted after two fix rounds, the suite passed, and it was confirmed in game over the bridge. forest-ux filed its findings as T-0575..T-0586 for later.", "tier": "hard", "route": "forest-researcher/opus/high"}
+{"at": "2026-12-09T21:04:36", "event": "round", "run": "R-0043", "round": 2, "task": "T-0562", "reviews_before": 0}
