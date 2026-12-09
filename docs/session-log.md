@@ -2,6 +2,24 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-09 (v0.24.446 handoff)
+
+- **2026-12-09 (v0.24.445 released; pre-release, .442-.445 wait for the
+  author's promote):** standard runs start as the game's own new game
+  (decisions.md *Answers 2026-12-09*: pinned spawn, crash hidden and
+  fast-forwarded, clock on the first intentional input, no default
+  spawn). T-0595 built it - a `newgame = D planecrashPosN` spot key -
+  checker accept, smoke PASS, confirmed by forest-tester (practice file:
+  start, death -> new start at the same wreck); an official attempt from
+  a new-game preset is unreachable until T-0539 (run spots live in the
+  practice file) and is proved there. Install: v0.24.445 Release build.
+  The forest MCP server was 9 days stale (launch hang): rebuilt with
+  scripts/build-mcp.py; reconnect `forest` in older sessions.
+  Follow-ups filed: spawn names T-0596, Momentum-style run start T-0594
+  (design first), mockup look T-0593. Parked: T-0585, T-0586. Earlier
+  today: the redesign confirmed in v0.24.444; held "until community
+  feedback": T-0587..T-0590.
+
 ## Moved out 2026-12-09 (night handoff, R-0043)
 
 - **2026-12-09 (v0.24.441, main):** T-0475 released (checker: block,
