@@ -205,13 +205,23 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _currentText = new GUIContent("");
         private string _switchError;
         private bool _switchDownloaded;
+        private bool _downloading;
 
         private bool IsRace { get { return Host != null && Host.Profile == ModuleProfile.Race; } }
 
+        // Fixed for the session (the practice file is read at startup): worked out once.
+        private int _needsDownload = -1;
+        private int _percentShown = -1;
+        private readonly GUIContent _progressText = new GUIContent("");
+
         private bool PackNeedsDownload()
         {
-            System.Version own = typeof(PracticePack).Assembly.GetName().Version;
-            return ProfileSwitch.NeedsDownload(PracticePack.State, PracticePack.FileVersion != null && PracticePack.FileVersion == own);
+            if (_needsDownload < 0)
+            {
+                System.Version own = typeof(PracticePack).Assembly.GetName().Version;
+                _needsDownload = ProfileSwitch.NeedsDownload(PracticePack.State, PracticePack.FileVersion != null && PracticePack.FileVersion == own) ? 1 : 0;
+            }
+            return _needsDownload == 1;
         }
 
         private float DrawProfileSwitch(float w, float y)
@@ -224,7 +234,13 @@ namespace ForestOverlay.Modules
             bool download = toPractice && PackNeedsDownload();
             if (_switching)
             {
-                y += UiText.Draw(12, y, w - 24, "Working...") + 4f;
+                int pct = (int)(_checker.Progress * 100f);
+                if (pct != _percentShown)
+                {
+                    _percentShown = pct;
+                    _progressText.text = _switchDownloaded || !_downloading ? "Restarting the game..." : "Downloading the practice file... " + pct + "%";
+                }
+                y += UiText.Draw(12, y, w - 24, _progressText) + 4f;
             }
             else if (_confirmSwitch)
             {
@@ -256,8 +272,12 @@ namespace ForestOverlay.Modules
             {
                 if (Ctx.Runner == null) { _switchError = "Could not download the practice file: no coroutine runner."; return; }
                 _switching = true;
+                _downloading = true;
+                _percentShown = -1;
                 Ctx.Runner.StartCoroutine(_checker.FetchPracticeFile(Ctx.PluginPath, delegate(string error)
                 {
+                    _downloading = false;
+                    _percentShown = -1;
                     if (error != null)
                     {
                         _switching = false;
@@ -282,8 +302,12 @@ namespace ForestOverlay.Modules
                 Ctx.Config.Save();
                 // log: Profile switch
                 Ctx.Log.LogInfo(ProfileSwitch.LogLine(!toPractice, _switchDownloaded, run));
-                // Waits for this game to exit, then starts it through Steam.
-                System.Diagnostics.ProcessStartInfo psi = new System.Diagnostics.ProcessStartInfo("cmd.exe", ProfileSwitch.RelaunchArguments(5));
+                // Waits for this game to exit, starts it through Steam, and
+                // starts the exe itself if Steam did not bring it up.
+                System.Diagnostics.Process self = System.Diagnostics.Process.GetCurrentProcess();
+                string script = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ForestOverlay-relaunch.cmd");
+                System.IO.File.WriteAllText(script, ProfileSwitch.RelaunchScript(self.Id, self.MainModule.FileName));
+                System.Diagnostics.ProcessStartInfo psi = new System.Diagnostics.ProcessStartInfo("cmd.exe", "/c \"" + script + "\"");
                 psi.CreateNoWindow = true;
                 psi.UseShellExecute = false;
                 System.Diagnostics.Process.Start(psi);

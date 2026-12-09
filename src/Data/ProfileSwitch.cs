@@ -51,11 +51,34 @@ namespace ForestOverlay.Data
                    (runActive ? ", a run was in progress" : "") + "; restarting the game through Steam.";
         }
 
-        /// The cmd.exe arguments that wait for this game to exit and then
-        /// start it through Steam: Steam would not launch a game still running.
-        public static string RelaunchArguments(int waitSeconds)
+        /// The batch file that relaunches the game: waits (up to a minute)
+        /// until process `pid` is gone, starts it through Steam, and if it is
+        /// not running 20 seconds later (Steam closed or unreachable) starts
+        /// its exe directly. Deletes itself.
+        public static string RelaunchScript(int pid, string exePath)
         {
-            return "/c ping -n " + (waitSeconds + 1) + " 127.0.0.1 >nul & start \"\" " + RelaunchUrl;
+            string name = System.IO.Path.GetFileName(exePath ?? "");
+            string dir = System.IO.Path.GetDirectoryName(exePath ?? "") ?? "";
+            string[] lines = new string[]
+            {
+                "@echo off",
+                "set n=0",
+                ":wait",
+                "tasklist /fi \"PID eq " + pid + "\" /nh | find \" " + pid + " \" >nul",
+                "if errorlevel 1 goto go",
+                "set /a n+=1",
+                "if %n% geq 60 goto go",
+                "ping -n 2 127.0.0.1 >nul",
+                "goto wait",
+                ":go",
+                "start \"\" " + RelaunchUrl,
+                "ping -n 21 127.0.0.1 >nul",
+                "tasklist /fi \"IMAGENAME eq " + name + "\" /nh | find /i \"" + name + "\" >nul",
+                "if errorlevel 1 (cd /d \"" + dir + "\" & start \"\" \"" + exePath + "\")",
+                "del \"%~f0\"",
+                ""
+            };
+            return string.Join(Environment.NewLine, lines);
         }
     }
 }

@@ -418,6 +418,9 @@ namespace ForestOverlay.Core
             return data.Length >= 2 && data[0] == 0x4D && data[1] == 0x5A;
         }
 
+        /// The running download, 0..1 (downloadProgress; T-0562).
+        public float Progress;
+
         // HTTP status of the last FetchBytes, or 0 when unknown.
         private long _lastResponseCode;
 
@@ -468,6 +471,7 @@ namespace ForestOverlay.Core
 
             object request = null;
             _lastResponseCode = 0;
+            Progress = 0f;
             try
             {
                 System.Reflection.MethodInfo get = requestType.GetMethod(
@@ -492,6 +496,7 @@ namespace ForestOverlay.Core
             }
 
             System.Reflection.PropertyInfo isDone = requestType.GetProperty("isDone");
+            System.Reflection.PropertyInfo progressProp = requestType.GetProperty("downloadProgress");
             float timeout = Time.unscaledTime + 30f;
 
             while (!(bool)isDone.GetValue(request, null))
@@ -503,6 +508,7 @@ namespace ForestOverlay.Core
                     _log.LogWarning("Update request timed out: " + url);
                     yield break;
                 }
+                if (progressProp != null) Progress = (float)progressProp.GetValue(request, null);
                 yield return null;
             }
 
