@@ -294,6 +294,7 @@ namespace ForestOverlay.Modules
         private void DrawContents(int id)
         {
             ReleaseFocusIfAsked();
+            EscLeavesBox();
             EnsureStyles();
 
             HudWidgets hudw = Host.Hud.Widgets;

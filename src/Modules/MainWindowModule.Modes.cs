@@ -45,7 +45,9 @@ namespace ForestOverlay.Modules
             {
                 _modeCfg.Value = UiModes.Next(Mode);
                 Ctx.Log.LogInfo("UiMode: " + UiModes.Label(Mode));
-                if (Mode == UiMode.Search) BeginSearch(); else _search = false;
+                // Leaving the search view: its box lets go of the keyboard too, or
+                // F2 is taken as typing and Esc needs a press more.
+                if (Mode == UiMode.Search) BeginSearch(); else { _search = false; ReleaseFocusNow(); }
             }
         }
 
@@ -172,6 +174,7 @@ namespace ForestOverlay.Modules
             StallWatch.At(StallWatch.Hook.Window, Index);
             WinPx.K = _f;
             ReleaseFocusIfAsked();
+            EscLeavesBox();
             try
             {
                 int i = id - PanelIdBase;
@@ -202,6 +205,7 @@ namespace ForestOverlay.Modules
         // In the search view only its own box counts (a stray keyboard control id must not eat Esc for ever).
         private bool TextFocused() { return _search ? _boxFocused : GUIUtility.keyboardControl != 0; }
         private void AskLeaveFocus() { _leaveAsked = true; }
+        private void ReleaseFocusNow() { _leaveAsked = true; ReleaseFocusIfAsked(); }
 
         private void ReleaseFocusIfAsked()
         {
@@ -212,6 +216,22 @@ namespace ForestOverlay.Modules
             GUIUtility.keyboardControl = 0;
             _boxFocused = false;
             _focusSearch = false;
+        }
+
+        // A real Esc while a tab's text box has focus, the overlay opened by F2
+        // or / (not from the pause list): the game's Esc read does not run while
+        // a box has the keyboard, so the box is let go here - the first Esc
+        // leaves it, the next closes the overlay (T-0578). The search view's own
+        // box is handled in DrawSearch; the pause path in Game/PauseMenuEntry.
+        private void EscLeavesBox()
+        {
+            Event e = Event.current;
+            if (e == null || e.type != EventType.KeyDown || e.keyCode != KeyCode.Escape) return;
+            if (_search || (_pauseEntry != null && _pauseEntry.OverlayOpen)) return;
+            if (GUIUtility.keyboardControl == 0) return;
+            _leaveAsked = true;
+            ReleaseFocusIfAsked();
+            e.Use();
         }
 
         private bool _search;
