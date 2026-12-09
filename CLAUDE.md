@@ -162,6 +162,17 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
+- **2026-12-09 (v0.24.442, main, pre-release - waits for the author's
+  promote):** the restart hold waits only when the clock runs or starts
+  on the first input, holds the body in the air, frees the Esc menu's
+  mouse; savestates store and restore the view (T-0568..T-0571, checker
+  accept, smoke 2/2, shipped DLL loads clean). Owed: forest-tester's
+  in-game confirmation. T-0572 (restart from water re-equips the axe)
+  reproduced, cause and plan in its notes - next. T-0482 redesign: mock
+  answered (decisions.md *Refactor and race build*: panels, one window
+  and a search menu; FOREST OVERLAY entry; F2 stays); its next phase is
+  the live pause-entry proof.
+
 - **2026-12-09 (v0.24.441, main):** T-0475 released (checker: block,
   block, accept): **every tag is now a pre-release**; GitHub's latest is
   the stable channel, moved only by the author (`scripts/promote.py
@@ -175,18 +186,6 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   runs on the next release. Owed: confirm T-0474 in game (game was
   closed). Weekly cleanup done (T-0564..T-0567 filed). Next: T-0562,
   T-0558, T-0563.
-
-- **2026-12-08 (harness, Mac checkout, no release):** after the FreeHand
-  paper (arXiv 2612.02442: Opus 5.5 did better with a minimal harness,
-  Sonnet 5.5 worse) the harness got a component inventory and a
-  five-item review queue (docs/harness.md *Component inventory*,
-  T-0559); the next monthly review (due 2027-01-01) starts from it, the author
-  picking the component.
-  T-0480, T-0016, T-0491, T-0538 confirmed from existing evidence;
-  T-0560 fixed two skills citing the retired rule 2. T-0122 waits on
-  the author's or forest-tester's call (evidence pointer recorded);
-  T-0311's re-measure needs the Windows machine's transcripts; T-0334's
-  hold condition is met (author's call to lift).
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

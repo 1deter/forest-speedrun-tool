@@ -2,6 +2,20 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-09 (v0.24.442 handoff)
+
+- **2026-12-08 (harness, Mac checkout, no release):** after the FreeHand
+  paper (arXiv 2612.02442: Opus 5.5 did better with a minimal harness,
+  Sonnet 5.5 worse) the harness got a component inventory and a
+  five-item review queue (docs/harness.md *Component inventory*,
+  T-0559); the next monthly review (due 2027-01-01) starts from it, the author
+  picking the component.
+  T-0480, T-0016, T-0491, T-0538 confirmed from existing evidence;
+  T-0560 fixed two skills citing the retired rule 2. T-0122 waits on
+  the author's or forest-tester's call (evidence pointer recorded);
+  T-0311's re-measure needs the Windows machine's transcripts; T-0334's
+  hold condition is met (author's call to lift).
+
 ## Moved out 2026-12-09 (v0.24.441 handoff, T-0475)
 
 - **2026-12-08 (v0.24.440, main; run R-0042, 1 round):** T-0474 released
