@@ -50,7 +50,7 @@ namespace ForestOverlay.Game
 
         private object _hud;
         private GameObject _pause, _panelMain, _entry;
-        private bool _tried, _menuWasOn, _pendingBack;
+        private bool _tried, _menuWasOn, _pendingBack, _pendingLeave;
         private Component _tween;
         private Harmony _harmony;
 
@@ -98,7 +98,9 @@ namespace ForestOverlay.Game
             {
                 if (!e._back.OverlayOpen) return;
                 _handledFrame = f;
-                if (e._back.Press(GUIUtility.keyboardControl != 0) == PauseBackStep.CloseOverlay) e._pendingBack = true;
+                PauseBackStep step = e._back.Press(GUIUtility.keyboardControl != 0);
+                if (step == PauseBackStep.CloseOverlay) e._pendingBack = true;
+                else if (step == PauseBackStep.LeaveTextBox) e._pendingLeave = true;
             }
             __result = false;   // the game never sees it (the rest of this frame too)
         }
@@ -137,7 +139,15 @@ namespace ForestOverlay.Game
 
             if (_entry == null && !_tried) Build();
 
-            if (_pendingBack)
+            if (_pendingLeave)
+            {
+                // The first Esc only leaves the box (the focus is let go here: an
+                // injected Esc never reaches IMGUI's own handling of the key).
+                _pendingLeave = false;
+                GUIUtility.keyboardControl = 0;
+                _log.LogInfo("PauseEntry: Esc left the text box");
+            }
+            else if (_pendingBack)
             {
                 _pendingBack = false;
                 _close();
@@ -156,7 +166,7 @@ namespace ForestOverlay.Game
         private void Forget()
         {
             _hud = null; _pause = null; _panelMain = null; _entry = null; _tween = null;
-            _tried = false; _pendingBack = false;
+            _tried = false; _pendingBack = false; _pendingLeave = false;
             if (_back.OverlayOpen) _back.Closed();
         }
 

@@ -57,6 +57,17 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void SearchBoxSequence_FirstEscLeavesTheBox_NextGoesBack()
+        {
+            PauseBack b = new PauseBack();
+            b.Open();
+            // The caller must let go of the focus on LeaveTextBox; until it has, Esc keeps asking.
+            Assert.Equal(PauseBackStep.LeaveTextBox, b.Press(true));
+            Assert.Equal(PauseBackStep.CloseOverlay, b.Press(false));
+            Assert.False(b.OverlayOpen);
+        }
+
+        [Fact]
         public void MenuClosingWithTheOverlayOpenBringsTheListBack()
         {
             PauseBack b = new PauseBack();

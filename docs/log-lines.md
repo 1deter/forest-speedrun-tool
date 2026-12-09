@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-269 prefixes from 1010 log calls.
+269 prefixes from 1011 log calls.
 
 ## `ActionReaders`
 
@@ -1399,10 +1399,11 @@ Written by PathPoolCleanup.cs; info / warning.
 
 ## `PauseEntry`
 
-Meaning: The FOREST OVERLAY entry in the game's pause list: added once per scene (n entries moved down), opened (clicked), back (Esc or the window's close brought the list back), or why it could not be built / Esc could not be patched.
+Meaning: The FOREST OVERLAY entry in the game's pause list: added once per scene (n entries moved down), opened (clicked), back (Esc or the window's close brought the list back), Esc left the text box (the first Esc with a text box focused), or why it could not be built / Esc could not be patched.
 Written by PauseMenuEntry.cs; info / warning.
 
 - warning `PauseEntry: <why> - no entry.`
+- info `PauseEntry: Esc left the text box`
 - warning `PauseEntry: Input.GetButtonDown not found - Esc closes the whole menu.`
 - warning `PauseEntry: Panel - Main not found.`
 - info `PauseEntry: added under OPTIONS (<moved> moved)`

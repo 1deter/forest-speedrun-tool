@@ -341,7 +341,15 @@ namespace ForestOverlay.Modules
                 }
                 else if (e.keyCode == KeyCode.Escape)
                 {
-                    if (GUIUtility.keyboardControl != 0) GUIUtility.keyboardControl = 0; else _search = false;
+                    // In the pause menu the game's Esc read (Game/PauseMenuEntry) is
+                    // the one path for a real key and an injected one alike.
+                    // Outside it (F2 or /): the first Esc leaves the box, the next
+                    // closes the overlay.
+                    if (_pauseEntry == null || !_pauseEntry.OverlayOpen)
+                    {
+                        if (GUIUtility.keyboardControl != 0) GUIUtility.keyboardControl = 0;
+                        else { e.Use(); TogglePanel(); return; }
+                    }
                     e.Use();
                 }
                 if (!_search) return;
