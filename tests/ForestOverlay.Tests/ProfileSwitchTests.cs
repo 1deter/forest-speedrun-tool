@@ -35,11 +35,13 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void RelaunchWaitsThenOpensSteam()
+        public void RelaunchWaitsForTheProcessThenSteamThenTheExe()
         {
-            string a = ProfileSwitch.RelaunchArguments(4);
-            Assert.Contains("ping -n 5", a);
-            Assert.EndsWith("steam://rungameid/242760", a);
+            string a = ProfileSwitch.RelaunchScript(4321, @"C:\Games\The Forest\TheForest.exe");
+            Assert.Contains("PID eq 4321", a);
+            Assert.True(a.IndexOf("steam://rungameid/242760") > a.IndexOf(":go"));
+            Assert.True(a.IndexOf("TheForest.exe\"") > a.IndexOf("steam://"));
+            Assert.Contains(@"cd /d ""C:\Games\The Forest""", a);
         }
     }
 }
