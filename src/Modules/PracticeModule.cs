@@ -611,9 +611,7 @@ namespace ForestOverlay.Modules
         /// `cause` null = a plain restart (F7 / the buttons); the auto-restart names itself.
         private void Restart(Segment s, string cause, RestartFrom from)
         {
-            // A new-game run spot has no spawn of its own: the game puts the
-            // runner at the picked wreck (T-0595).
-            if (s == null || (!s.HasSpawn && !s.IsNewGameStart)) { _status = "That entry has no spawn point."; return; }
+            if (s == null || !s.HasSpawn) { _status = "That entry has no spawn point."; return; }
             // A run spot's Restart starts (or resets) a run - the one Restart
             // run mode allows.
             // A category over a capture is a plain practice spot (author,
@@ -1346,7 +1344,7 @@ namespace ForestOverlay.Modules
                 // Any start state (T-0272): a plain spot without one says
                 // "teleport only"; StartStrip.Text makes it a run spot only
                 // with a category, which is passed only with run mode present.
-                bool has = s != null && _savestates != null && _savestates.HasStartState(s);
+                bool has = s != null && (s.IsNewGameStart || (_savestates != null && _savestates.HasStartState(s)));
                 if (has != _stripHasState) { _stripHasState = has; changed = true; }
                 bool save = HasRunStart(s);
                 if (save != _stripGameSave) { _stripGameSave = save; changed = true; }

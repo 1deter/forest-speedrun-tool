@@ -87,6 +87,7 @@ namespace ForestOverlay.Game
         private UnityEngine.Object _cutscene;
         private object _masterGroup, _masterSystem;
         private bool _muted;
+        private int _mutedFrames;   // frames of this start with the master group muted (the log's proof)
 
         // Read by the patches (static: Harmony calls static methods).
         private static NewGameStart _armed;
@@ -121,6 +122,7 @@ namespace ForestOverlay.Game
             _since = Time.realtimeSinceStartup;
             _pickNote = "";
             _pickError = null;
+            _mutedFrames = 0;
             _cutscene = null;
             _skipFrames = 0;
             _fromGame = !PlayerRef.AtTitleScreen;
@@ -179,6 +181,7 @@ namespace ForestOverlay.Game
                 return;
             }
             if (_muted) Mute(true);   // FMOD's system can be a new one after a scene load
+            if (_muted) _mutedFrames++;
 
             switch (_phase)
             {
@@ -242,7 +245,8 @@ namespace ForestOverlay.Game
                          ", control after " + (now - _since).ToString("0.0") + " s (fast-forward " + (now - _skipAt).ToString("0.0") +
                          " s real time); Health " + health.ToString("0.#") + ", Energy " + energy.ToString("0.#") +
                          ", at " + at.x.ToString("0.0") + ", " + at.y.ToString("0.0") + ", " + at.z.ToString("0.0") +
-                         (sounds.Length > 0 ? "; " + sounds : "") + ".");
+                         "; " + (_mutedFrames > 0 ? "muted " + _mutedFrames + " frames" : "NOT muted (FMOD's master group not found)") +
+                         (sounds.Length > 0 ? "; " + ShortSounds(sounds) : "") + ".");
             Finish(error);
         }
 
@@ -401,6 +405,14 @@ namespace ForestOverlay.Game
             catch (Exception) { return false; }
         }
 
+        // CutsceneAudio's note without the list of names: the counts.
+        private static string ShortSounds(string note)
+        {
+            int open = note.IndexOf(" (", StringComparison.Ordinal);
+            int close = open >= 0 ? note.IndexOf("), ", open, StringComparison.Ordinal) : -1;
+            return open >= 0 && close > open ? note.Substring(0, open) + note.Substring(close + 1) : note;
+        }
+
         private static float ReadFloat(object o, string name)
         {
             if (o == null) return -1f;
@@ -483,7 +495,6 @@ namespace ForestOverlay.Game
             {
                 _titleType = GameBridge.FindGameType("TitleScreen");
                 _menuMainType = GameBridge.FindGameType("MenuMain");
-                _difficultyType = GameBridge.FindGameType("TheForest.Commons.Enums.DifficultyModes");
                 _cutsceneType = GameBridge.FindGameType("TriggerCutScene");
                 Type setup = GameBridge.FindGameType("TheForest.Utils.GameSetup");
                 Type height = GameBridge.FindGameType("planeCrashHeight");
@@ -495,7 +506,14 @@ namespace ForestOverlay.Game
                 if (_titleType != null)
                 {
                     _onSinglePlayer = _titleType.GetMethod("OnSinglePlayer", Inst, null, Type.EmptyTypes, null);
-                    if (_difficultyType != null) _onNewGame = _titleType.GetMethod("OnNewGame", Inst, null, new[] { _difficultyType }, null);
+                    // OnNewGame(DifficultyModes): the enum lives in TheForest.Commons.
+                    foreach (MethodInfo m in _titleType.GetMethods(Inst))
+                    {
+                        ParameterInfo[] ps = m.Name == "OnNewGame" ? m.GetParameters() : null;
+                        if (ps == null || ps.Length != 1 || !ps[0].ParameterType.IsEnum) continue;
+                        _onNewGame = m;
+                        _difficultyType = ps[0].ParameterType;
+                    }
                 }
                 if (_menuMainType != null) _onExitMenu = _menuMainType.GetMethod("OnExitMenu", Inst, null, Type.EmptyTypes, null);
                 if (setup != null)
