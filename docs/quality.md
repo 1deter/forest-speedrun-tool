@@ -40,7 +40,7 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 | TAS and trajectory | B | B | B | A | B | T-0088 | 2026-12-08 |
 | Dev tools | B | B | B | B | B | T-0472 | 2026-12-08 |
 | Bridge, e2e and QA | B | A | B | B | B | T-0394, T-0555 | 2026-12-08 |
-| Release and updater | A | A | A | A | A | | 2026-12-08 |
+| Release and updater | A | A | A | A | A | | 2026-12-09 |
 | Site app | B | A | B | A | B | T-0285, T-0304, T-0456, T-0488 | 2026-12-08 |
 | Site maps and 3D world | C | C | B | C | B | T-0061, T-0062, T-0191 | 2026-12-08 |
 | Bot | B | A | A | A | B | T-0207, T-0209 | 2026-12-08 |
@@ -305,6 +305,7 @@ Paths: `src/Core/{UpdateChecker,UpdaterInstaller,WebRequest}.cs` `src/Game/ModAp
   (release.md *Known issues*), nothing open (2026-10-14: the changes
   since are release bumps, v0.24.270..289).
 - Re-graded 2026-11-30 (weekly cleanup): Since 2026-10-14: release bumps v0.24.289..408 (`CHANGELOG.md` 2,696 lines, a log, not code); no updater bug open; the stable channel and SHA check are planned (T-0475). Grades unchanged.
+- Re-graded 2026-12-09 (T-0475, v0.24.441): every tag a pre-release, the stable channel promoted by hand (`scripts/promote.py`), every download hash-checked (`Data/ReleaseHashes`, tested; `test_ci.py` parses the workflows); smoke 2/2. Grades held (A); the in-game hash check first runs on the next release.
 
 ### Site app
 

@@ -2,6 +2,18 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-09 (v0.24.441 handoff, T-0475)
+
+- **2026-12-08 (v0.24.440, main; run R-0042, 1 round):** T-0474 released
+  (checker accept after block -> revise): the practice tools ship as a
+  second file, `ForestOverlay.Practice.dll` (practice/, src/Practice/,
+  `lint.py runfile`). Author: **no official run while it is loaded**
+  (run start hidden), installer asks y/N, first update fetches it,
+  community packs sunset (decisions.md *Refactor and race build*). 5a: the
+  updater swapped both files in game; smoke 2/2. Owed: forest-tester
+  confirm (`Check T-0474 in game`). VPS: read-only `forestclaude` user
+  (site/deploy/README.md). Next: confirm T-0474, then T-0562, T-0558, T-0563.
+
 ## Moved out 2026-12-08 (v0.24.440 handoff, R-0042)
 
 - **2026-12-04 (v0.24.439, main):** T-0554 released (checker accept

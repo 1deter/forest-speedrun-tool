@@ -162,15 +162,19 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-08 (v0.24.440, main; run R-0042, 1 round):** T-0474 released
-  (checker accept after block -> revise): the practice tools ship as a
-  second file, `ForestOverlay.Practice.dll` (practice/, src/Practice/,
-  `lint.py runfile`). Author: **no official run while it is loaded**
-  (run start hidden), installer asks y/N, first update fetches it,
-  community packs sunset (decisions.md *Refactor and race build*). 5a: the
-  updater swapped both files in game; smoke 2/2. Owed: forest-tester
-  confirm (`Check T-0474 in game`). VPS: read-only `forestclaude` user
-  (site/deploy/README.md). Next: confirm T-0474, then T-0562, T-0558, T-0563.
+- **2026-12-09 (v0.24.441, main):** T-0475 released (checker: block,
+  block, accept): **every tag is now a pre-release**; GitHub's latest is
+  the stable channel, moved only by the author (`scripts/promote.py
+  0.24.N`, which checks the release's `SHA256SUMS.txt` first). The
+  updater checks every download's hash; Settings > Network > Test
+  versions follows the newest (wording: author). **v0.24.441 waits for
+  the author's promote** - until then every install (v0.24.440's updater
+  reads latest only) stays on v0.24.440, and `update_game` needs the new
+  BridgeMcp build (`dotnet build tools/BridgeMcp -c Release`, server
+  stopped) for its `channel`. Smoke 2/2; the in-game hash check first
+  runs on the next release. Owed: confirm T-0474 in game (game was
+  closed). Weekly cleanup done (T-0564..T-0567 filed). Next: T-0562,
+  T-0558, T-0563.
 
 - **2026-12-08 (harness, Mac checkout, no release):** after the FreeHand
   paper (arXiv 2612.02442: Opus 5.5 did better with a minimal harness,
