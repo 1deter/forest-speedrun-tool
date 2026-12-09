@@ -106,6 +106,11 @@ namespace ForestOverlay.Modules
             "Updates, community spots and run categories, a few seconds after the game starts. " +
             "Off: nothing is asked at startup. Takes effect at the next start.");
         private static readonly GUIContent RefreshText = new GUIContent(" Refresh lists automatically");
+        // T-0475: the update channel. Words are a placeholder for forest-ux / the author.
+        private static readonly GUIContent TestVersionsText = new GUIContent(" Test versions");
+        private static readonly GUIContent TestVersionsNote = new GUIContent(
+            "Updates offer each new version as soon as it is built, before it is marked stable. For testers: " +
+            "it can have bugs. Used from the next check (Updates > Check again).");
         private static readonly GUIContent RefreshNote = new GUIContent(
             "The Import view's community and website spots, the Runs tab's other runners, categories and sent attempts. " +
             "Off: they are asked for only when you click their Check now.");
@@ -362,6 +367,15 @@ namespace ForestOverlay.Modules
             }
             y += 24f;
             y += UiText.Note(30, y, w - 42, RefreshNote) + 6f;
+
+            bool test = UiKit.Toggle(new Rect(12, y, w - 24, 22), net.TestVersions.Value, TestVersionsText);
+            if (test != net.TestVersions.Value)
+            {
+                net.TestVersions.Value = test;
+                Ctx.Log.LogInfo("Settings: test versions " + (test ? "on" : "off") + ".");
+            }
+            y += 24f;
+            y += UiText.Note(30, y, w - 42, TestVersionsNote) + 6f;
             return y;
         }
 

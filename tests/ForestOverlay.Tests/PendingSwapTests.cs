@@ -152,5 +152,39 @@ namespace ForestOverlay.Tests
 
             Assert.Equal("MZold", Text(_dll));
         }
+
+        // T-0475: a staged removal of the practice file.
+        [Fact]
+        public void NoMarkerRemovesNothing()
+        {
+            File.WriteAllBytes(_dll, Dll("pack"));
+            Assert.False(PendingSwap.ApplyRemoval(_dll, _log.Add));
+            Assert.Equal("MZpack", Text(_dll));
+        }
+
+        [Fact]
+        public void AMarkerMovesTheFileToTheBackupAndDropsAStagedUpdate()
+        {
+            File.WriteAllBytes(_dll, Dll("pack"));
+            File.WriteAllBytes(_dll + ".bak", Dll("older"));
+            File.WriteAllBytes(_dll + ".pending", Dll("newer"));
+            File.WriteAllText(_dll + ".remove", "x");
+
+            Assert.True(PendingSwap.ApplyRemoval(_dll, _log.Add));
+            Assert.False(File.Exists(_dll));
+            Assert.False(File.Exists(_dll + ".pending"));
+            Assert.False(File.Exists(_dll + ".remove"));
+            Assert.Equal("MZpack", Text(_dll + ".bak"));
+            // The pending update is gone too, so a later Apply installs nothing.
+            Assert.Equal(PendingSwap.Result.NothingPending, Apply());
+        }
+
+        [Fact]
+        public void AMarkerForAFileAlreadyGoneIsCleared()
+        {
+            File.WriteAllText(_dll + ".remove", "x");
+            Assert.True(PendingSwap.ApplyRemoval(_dll, _log.Add));
+            Assert.False(File.Exists(_dll + ".remove"));
+        }
     }
 }

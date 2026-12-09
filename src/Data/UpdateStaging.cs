@@ -48,6 +48,16 @@ namespace ForestOverlay.Data
             return PracticePath(ownPath) + PendingSuffix;
         }
 
+        /// The marker that asks the patcher to remove the practice file at
+        /// the next launch (T-0475; patcher/PendingSwap.ApplyRemoval): the
+        /// loaded file cannot be deleted in game.
+        public const string RemoveSuffix = ".remove";
+
+        public static string PracticeRemovePath(string ownPath)
+        {
+            return PracticePath(ownPath) + RemoveSuffix;
+        }
+
         /// The practice file of release `version` ("0.24.440"), straight
         /// from the release's download address (no API call).
         public static string PracticeAssetUrl(string repo, string version)

@@ -286,12 +286,15 @@ namespace ForestOverlay.BridgeMcp
                 Game);
 
             Add("update_game",
-                "Installs the latest GitHub release the way a runner does: the plugin's own update check, Download " +
+                "Installs a GitHub release the way a runner does: the plugin's own update check, Download " +
                 "(staged as ForestOverlay.dll.pending), then a game restart so the patcher swaps it in; reports the " +
                 "version running afterwards. Calls the GitHub API once (60 an hour per IP, shared with the game): " +
                 "never loop it. A release is a Release build with no test bridge (T-0472): once it is in, the bridge " +
-                "tools stop answering until the Dev build is deployed again (scripts/deploy.ps1, game closed).",
+                "tools stop answering until the Dev build is deployed again (scripts/deploy.ps1, game closed). " +
+                "channel newest (default: the tag just released, a pre-release) or stable (what runners get: the " +
+                "release scripts/promote.py made latest, T-0475); the download is checked against the release's SHA-256.",
                 Schema(P("restart", "boolean", "Restart the game once staged (default true)."),
+                       P("channel", "string", "newest (default) or stable.", false, "newest", "stable"),
                        P("via", "string", "steam (default) or exe.", false, "steam", "exe")),
                 UpdateGame);
 
@@ -1138,7 +1141,14 @@ namespace ForestOverlay.BridgeMcp
             var (v, err) = await GetValues(read, ct);
             if (v == null) return ToolResult.Fail(err);
 
-            if (v[0] != "UpdateAvailable" && v[0] != "Staged" && v[0] != "DownloadRetry")
+            // The channel for this check (T-0475): the plugin's own setting is
+            // read only by its Updates module, so the tool sets the checker's.
+            string newest = a.Str("channel", "newest") == "stable" ? "false" : "true";
+            var (_, eCh) = await Lines(BridgeText.Command("set", Plugin, checker + ".Newest", newest), ct);
+            if (eCh != null) return ToolResult.Fail(sb + "channel: " + eCh);
+
+            // Checked again unless staged: an earlier check may be the other channel's.
+            if (v[0] != "Staged")
             {
                 var (_, e) = await Lines(BridgeText.Command("call", Plugin, checker + ".Check"), ct);
                 if (e != null) return ToolResult.Fail(sb + "Check: " + e);

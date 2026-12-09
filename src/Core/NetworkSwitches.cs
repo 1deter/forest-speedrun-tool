@@ -26,6 +26,8 @@ namespace ForestOverlay.Core
 
         public readonly ConfigEntry<bool> AtStartup;
         public readonly ConfigEntry<bool> Refresh;
+        /// Follow the newest version instead of the stable one (T-0475).
+        public readonly ConfigEntry<bool> TestVersions;
 
         public NetworkSwitches(ConfigFile config, ManualLogSource log)
         {
@@ -35,6 +37,9 @@ namespace ForestOverlay.Core
             Refresh = config.Bind(Section, "RefreshAutomatically", true,
                 "Refresh the online lists by themselves: the Import view's community and website spots, the Runs tab's " +
                 "other runners, categories and sent attempts. Off = only when you click Check now.");
+            TestVersions = config.Bind(Section, "TestVersions", false,
+                "Updates offer the newest version as soon as it is built, before it is marked stable (for testers). " +
+                "Off = only stable versions (T-0475).");
 
             // The old Community.UpdateOnStartup (community packs only) was
             // this switch before T-0326: an Off carries over once.
@@ -48,7 +53,8 @@ namespace ForestOverlay.Core
             config.Save();
 
             log.LogInfo("Network: check at startup " + (AtStartup.Value ? "on" : "off") +
-                        ", refresh automatically " + (Refresh.Value ? "on" : "off") + ".");
+                        ", refresh automatically " + (Refresh.Value ? "on" : "off") +
+                        ", test versions " + (TestVersions.Value ? "on" : "off") + ".");
         }
     }
 }

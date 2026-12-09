@@ -24,6 +24,7 @@ namespace ForestOverlay.Updater
         public const string PendingSuffix = ".pending";
         public const string BackupSuffix = ".bak";
         public const string RejectedSuffix = ".rejected";
+        public const string RemoveSuffix = ".remove";
 
         public enum Result { NothingPending, Applied, Rejected, Failed }
 
@@ -66,6 +67,36 @@ namespace ForestOverlay.Updater
                 log("Could not install staged update: " + ex.Message + " - kept the installed version.");
                 return Result.Failed;
             }
+        }
+
+        /// A staged removal (T-0475: the practice file, on the runner's
+        /// request; the loaded file cannot be deleted in game): when
+        /// `target.remove` exists, `target` goes to `target.bak`, a staged
+        /// `target.pending` is dropped and the marker deleted. True when a
+        /// removal was staged. A failure keeps the file and the marker (tried
+        /// again at the next launch).
+        public static bool ApplyRemoval(string target, Action<string> log)
+        {
+            string marker = target + RemoveSuffix;
+            if (!File.Exists(marker)) return false;
+            try
+            {
+                if (File.Exists(target + PendingSuffix)) File.Delete(target + PendingSuffix);
+                if (File.Exists(target))
+                {
+                    string backup = target + BackupSuffix;
+                    if (File.Exists(backup)) File.Delete(backup);
+                    File.Move(target, backup);
+                    log("Removed " + Path.GetFileName(target) + " as asked (kept as " + Path.GetFileName(backup) + ").");
+                }
+                else log(Path.GetFileName(target) + " was asked to be removed and is already gone.");
+                File.Delete(marker);
+            }
+            catch (Exception ex)
+            {
+                log("Could not remove " + Path.GetFileName(target) + ": " + ex.Message + " - tried again at the next launch.");
+            }
+            return true;
         }
 
         /// A plugin that ran under another name (ForestOverlay(1).dll) moves

@@ -21,6 +21,16 @@ longer notes); it does not commit, tag or push.
 
 The author runs the latest release via the in-game updater (Slot 1).
 
+- **Stable channel** (author, 2026-12-08, T-0475): every tag is published as
+  a **pre-release**; GitHub's "latest" is the stable channel, and only the
+  author moves it: `python scripts/promote.py 0.24.N` (checks the release's
+  `SHA256SUMS.txt` against both DLLs from their download addresses, then
+  `gh release edit --prerelease=false --latest`; `--check` only checks).
+  Runners' updaters and the site's installer (`releases/latest/download`)
+  take only the promoted release; testers opt into the newest with
+  Settings > Network > Test versions (`[Network] TestVersions`). A release
+  made before T-0475 has no hash list and cannot be promoted.
+
 ## Deploying by hand
 
 Deploy fails with "user-mapped section open" if the game is running - close
@@ -60,6 +70,25 @@ tag vX.Y.Z -> CI builds + tests -> GitHub Release with ForestOverlay.dll
   -> next launch: ForestOverlay.Updater (BepInEx/patchers) runs before plugins,
      moves each .pending into place, keeps the old file as .bak
 ```
+
+- **Channels and hashes** (T-0475): the check asks `/releases/latest` (the
+  stable release) or, with Test versions on, `/releases?per_page=1` (the
+  newest, pre-releases included) - one API call either way. CI adds
+  `SHA256SUMS.txt` (`sha256sum` of both DLLs) as an asset and the same lines
+  under a "SHA-256" heading closing the notes (the Updates tab stops at it:
+  `ReleaseJson.PlainNotes`). Every DLL the updater downloads - the update,
+  its practice file, the practice file catching up - is checked against
+  that list (`Data/ReleaseHashes`, tested) from the release's download
+  address, never the API, and refused when it differs or the list names
+  no hash for it; a list still 404ing right after publishing is a retry,
+  like the DLL's own 404. `update_game` (bridge MCP) sets the checker's
+  channel itself: `channel` newest (default, the tag just made) or stable.
+- **Removing the practice file** (T-0475; the control is T-0562's):
+  `UpdateChecker.StagePracticeRemoval` writes
+  `ForestOverlay.Practice.dll.remove` beside it (the loaded file cannot be
+  deleted in game); at the next launch the patcher moves the file to `.bak`,
+  drops a staged `.pending` of it and deletes the marker
+  (`PendingSwap.ApplyRemoval`, tested). `CancelPracticeRemoval` undoes it.
 
 - **The practice file catches up by itself** (author, 2026-12-08, T-0474):
   at startup (Practice profile, `[Network] CheckAtStartup` on) the run file

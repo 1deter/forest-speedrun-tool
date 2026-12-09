@@ -62,7 +62,7 @@ namespace ForestOverlay.Modules
                 ctx.Log.LogInfo("Update check: skipped at startup (Network.CheckAtStartup is off).");
             }
             else if (ctx.Runner != null)
-                ctx.Runner.StartCoroutine(_checker.Check());
+                ctx.Runner.StartCoroutine(StartCheck());
             else
                 ctx.Log.LogWarning("No coroutine runner - update check skipped.");
 
@@ -98,6 +98,13 @@ namespace ForestOverlay.Modules
                 checkedCfg.Value = true;
                 if (Ctx.Notice != null) Ctx.Notice.Show(PracticePackRules.DownloadedNotice, 10f);
             }));
+        }
+
+        // The channel is read at each check (Settings > Network > Test versions, T-0475).
+        private System.Collections.IEnumerator StartCheck()
+        {
+            _checker.Newest = Ctx.Network.TestVersions.Value;
+            return _checker.Check();
         }
 
         public override void RegisterHotkeys(HotkeyMap map)
@@ -148,7 +155,7 @@ namespace ForestOverlay.Modules
                 {
                     _nextPublishRetry = 0f;
                     _publishRetries++;
-                    Ctx.Runner.StartCoroutine(_checker.Check());
+                    Ctx.Runner.StartCoroutine(StartCheck());
                 }
             }
 
@@ -228,7 +235,7 @@ namespace ForestOverlay.Modules
             // mid-publish retries; a re-check is the runner's click.
             if (WinPx.Button(new Rect(210, y, 130, 26), "Check again"))
             {
-                if (Ctx.Runner != null) Ctx.Runner.StartCoroutine(_checker.Check());
+                if (Ctx.Runner != null) Ctx.Runner.StartCoroutine(StartCheck());
             }
             y += 34f;
 

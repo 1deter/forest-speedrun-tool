@@ -105,7 +105,8 @@ namespace ForestOverlay.Data
 
         /// Markdown to plain text, lightly: headings lose their #, bold and
         /// code marks go, `*` bullets become `-`, and GitHub's generated
-        /// tail ("## What's Changed", "**Full Changelog**: ...") is cut.
+        /// tail ("## What's Changed", "**Full Changelog**: ...") and CI's
+        /// "SHA-256" section are cut.
         public static string PlainNotes(string markdown)
         {
             if (string.IsNullOrEmpty(markdown)) return null;
@@ -122,6 +123,9 @@ namespace ForestOverlay.Data
                     line.StartsWith("## What's Changed", StringComparison.Ordinal)) break;
 
                 string trimmed = line.TrimStart();
+                // CI's hash lines (T-0475) close the notes: for verifiers, not the Updates tab.
+                if (trimmed.StartsWith("#", StringComparison.Ordinal) &&
+                    trimmed.TrimStart('#').Trim() == ReleaseHashes.NotesHeading) break;
                 if (trimmed.StartsWith("#", StringComparison.Ordinal)) line = trimmed.TrimStart('#').Trim();
                 else if (trimmed.StartsWith("* ", StringComparison.Ordinal))
                     line = line.Substring(0, line.Length - trimmed.Length) + "- " + trimmed.Substring(2);

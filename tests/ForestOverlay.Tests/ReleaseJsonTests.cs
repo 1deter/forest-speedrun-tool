@@ -170,6 +170,14 @@ namespace ForestOverlay.Tests
                          ReleaseJson.PlainNotes(md));
         }
 
+        // T-0475: CI closes the notes with the DLLs' hashes; the Updates tab stops there.
+        [Fact]
+        public void TheHashSectionIsCutFromTheNotes()
+        {
+            string md = "- A fix.\n\n### SHA-256\n\n```\n" + new string('a', 64) + "  ForestOverlay.dll\n```\n";
+            Assert.Equal("- A fix.", ReleaseJson.PlainNotes(md));
+        }
+
         [Fact]
         public void NoBodyMeansNoNotes()
         {

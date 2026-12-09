@@ -996,7 +996,7 @@ site ends every session (the game then gets 403 and stops).
 `irm https://forest.deter.cloud/install.ps1 | iex`. Finds the game (Steam
 registry + `libraryfolders.vdf`, or `$env:FOREST_DIR`, or asks), refuses while
 that copy of the game runs, keeps a BepInEx 5.4.x, else installs (over an older 5.x too) the pinned
-5.4.23.5 x64 zip after a SHA-256 check, then the latest `ForestOverlay.dll`
+5.4.23.5 x64 zip after a SHA-256 check, then the stable `ForestOverlay.dll` (GitHub's latest, which only `scripts/promote.py` moves, T-0475)
 (`releases/latest/download/`, never the GitHub API) into `BepInEx\plugins`,
 and the practice tools beside it, `ForestOverlay.Practice.dll` (T-0474; same
 URL form; asked "Also install the practice tools? (y/N)", default no - an

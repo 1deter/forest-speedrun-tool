@@ -46,6 +46,7 @@ namespace ForestOverlay.Updater
             try
             {
                 int n = Apply(PluginFile, IsOurPlugin);
+                n += Remove(PracticeFile);
                 n += Apply(PracticeFile, IsOurPracticeFile);
                 if (n == 0) _log.LogInfo("No staged update.");
             }
@@ -66,6 +67,15 @@ namespace ForestOverlay.Updater
                 PendingSwap.Apply(target, isValid, Log);
             }
             return staged.Length;
+        }
+
+        /// Carries out every staged removal of `file` (T-0475); how many there were.
+        private static int Remove(string file)
+        {
+            string[] marked = Directory.GetFiles(Paths.PluginPath, file + PendingSwap.RemoveSuffix, SearchOption.AllDirectories);
+            for (int i = 0; i < marked.Length; i++)
+                PendingSwap.ApplyRemoval(marked[i].Substring(0, marked[i].Length - PendingSwap.RemoveSuffix.Length), Log);
+            return marked.Length;
         }
 
         private static void Log(string message)

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-263 prefixes from 978 log calls.
+263 prefixes from 986 log calls.
 
 ## `ActionReaders`
 
@@ -1287,7 +1287,7 @@ Meaning: The two Settings > Network switches at startup (check online at startup
 Written by NetworkSwitches.cs; info.
 
 - info `Network: Community.UpdateOnStartup was off - Network.CheckAtStartup is off too.`
-- info `Network: check at startup <..>, refresh automatically <..>.`
+- info `Network: check at startup <..>, refresh automatically <..>, test versions <..>.`
 
 ## `No coroutine runner`
 
@@ -2083,6 +2083,7 @@ Written by SettingsModule.cs; info.
 - info `Settings: key '<target.Description>' unbound.`
 - info `Settings: rebind of '<target.Description>' cancelled.`
 - info `Settings: refresh lists automatically <..>.`
+- info `Settings: test versions <..>.`
 
 ## `SetupHold`
 
@@ -2385,6 +2386,10 @@ Written by UpdateChecker.cs, UpdateModule.cs; info / warning.
 
 - warning `Update: <Message>` (x3)
 - warning `Update: <Message> (<url>)`
+- info `Update: <UpdateStaging.PracticeFile> is removed at the next launch.`
+- warning `Update: <UpdateStaging.PracticeFile> removal not cancelled: <ex.Message>`
+- warning `Update: <UpdateStaging.PracticeFile> removal not staged: <ex.Message>`
+- info `Update: <UpdateStaging.PracticeFile> stays (its removal was cancelled).`
 - warning `Update: <UpdateStaging.PracticeFile> v<_currentVersion> <error>.`
 - info `Update: <UpdateStaging.PracticeFile> v<_currentVersion> downloaded - the practice tools load from the next launch.`
 - warning `Update: could not move <_ownName> aside (<staged.AsideError>) - the next launch renames the extra copy instead.`
@@ -2397,7 +2402,7 @@ Meaning: The update check against the release asset: up to date, an update avail
 Written by UpdateChecker.cs, UpdateModule.cs; info / warning.
 
 - warning `Update check: <Message>`
-- info `Update check: <Message>`
+- info `Update check: <Message><..>`
 - info `Update check: skipped at startup (Network.CheckAtStartup is off).`
 
 ## `Update check in preloader failed`
@@ -2412,12 +2417,13 @@ Written by UpdaterPatcher.cs; error.
 Meaning: Downloading an update: staged for the next start, or why not (not a DLL, could not write).
 Written by UpdateChecker.cs; info / warning.
 
-- info `Update download: <Message>`
-- warning `Update download: <Message>`
+- info `Update download: <Message>` (x2)
+- warning `Update download: <Message>` (x2)
 - info `Update download: <Message> (<..>)`
 - warning `Update download: <Message> (<data.Length> bytes, HTTP <_lastResponseCode>)`
 - warning `Update download: <UpdateStaging.PracticeFile> not downloaded (HTTP <_lastResponseCode>) - fetched again after the restart.`
 - warning `Update download: <UpdateStaging.PracticeFile> not staged (<ex.Message>) - fetched again after the restart.`
+- warning `Update download: <UpdateStaging.PracticeFile> refused: <packRefused> - fetched again after the restart.`
 - info `Update download: <UpdateStaging.PracticeFile> staged too (<pack.Length> bytes).`
 - warning `Update download: <message>`
 - warning `Update download: v<LatestVersion> has no <UpdateStaging.PracticeFile> - the practice tools stay off until it has.`

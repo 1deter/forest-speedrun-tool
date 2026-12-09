@@ -118,13 +118,37 @@ jobs:
           fi
           cat release-notes.md
 
+      # The SHA-256 of both DLLs (T-0475): an asset the updater checks every
+      # download against (Data/ReleaseHashes), and the same lines closing the
+      # notes for anyone verifying a file by hand. The Updates tab stops at
+      # the "SHA-256" heading.
+      - name: SHA-256 of the DLLs
+        run: |
+          (cd bin/Release/net35 && sha256sum ForestOverlay.dll ForestOverlay.Practice.dll) > SHA256SUMS.txt
+          printf '
+### SHA-256
+
+```
+' >> release-notes.md
+          cat SHA256SUMS.txt >> release-notes.md
+          printf '```
+' >> release-notes.md
+          cat SHA256SUMS.txt
+
       # Tagging a commit v0.4.0 (etc.) publishes a downloadable release,
       # so a working DLL is always one click away without building. Two
-      # assets (T-0474): the run file and the optional practice file.
+      # assets (T-0474): the run file and the optional practice file, plus
+      # their hashes. Every tag is a pre-release (T-0475, author 2026-12-08):
+      # GitHub's "latest" is the stable channel, moved only by
+      # scripts/promote.py, so runners' updaters and the site's installer
+      # take only what the author promoted.
       - name: Publish release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           files: |
             bin/Release/net35/ForestOverlay.dll
             bin/Release/net35/ForestOverlay.Practice.dll
+            SHA256SUMS.txt
           body_path: release-notes.md
+          prerelease: true
+          make_latest: false

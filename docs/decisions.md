@@ -813,6 +813,14 @@ Addendum has the reasoning). The work is tasks T-0456..T-0483, titled
   `community/*.foseg` packs and their download go; runners' uploaded
   spots (website spots, Share) and the official preset spots stay - the
   packs overlapped them and cost maintenance.
+- **The stable channel is GitHub's "latest" release (author, 2026-12-08,
+  T-0475):** CI publishes every tag as a pre-release; the author promotes
+  one to latest by hand (`scripts/promote.py`), and the updater (and the
+  site's installer, `releases/latest/download`) only ever take what was
+  promoted. Testers can opt into the newest pre-release in Settings. Each
+  release carries the SHA-256 of both DLLs (its notes and a
+  `SHA256SUMS.txt` asset); the updater refuses a download whose hash
+  differs or has none published.
 - **The tool replaces LiveSplit and the ASL.** The in-game timer is the
   timer of record; `.lss` files are only imported.
 - **Ranked time stays real time**; load-removed time is an extra figure on

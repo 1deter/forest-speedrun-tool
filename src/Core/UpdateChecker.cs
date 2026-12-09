@@ -1,6 +1,7 @@
 using System;
 using ForestOverlay.Data;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using BepInEx.Logging;
 using UnityEngine;
@@ -28,11 +29,24 @@ namespace ForestOverlay.Core
     // moves it into place on the next launch, before plugins load. A
     // plugin running under another file name (a browser's
     // ForestOverlay(1).dll) moves itself aside: Data/UpdateStaging.
+    //
+    // CHANNELS AND HASHES (T-0475, author 2026-12-08)
+    // Every tag is a pre-release; GitHub's "latest" is the stable channel,
+    // which only the author moves (scripts/promote.py). `Newest` (Settings >
+    // Network) follows the newest pre-release instead. Every DLL downloaded
+    // is checked against the release's SHA256SUMS.txt (Data/ReleaseHashes)
+    // and refused when it differs or the release publishes none.
     // ------------------------------------------------------------------
     public sealed class UpdateChecker
     {
         public const string Repo = "1deter/forest-speedrun-tool";
         private const string LatestUrl = "https://api.github.com/repos/" + Repo + "/releases/latest";
+        // The newest release, pre-releases included (an array of one).
+        private const string NewestUrl = "https://api.github.com/repos/" + Repo + "/releases?per_page=1";
+
+        /// Follow the newest pre-release instead of the stable channel; read
+        /// at each Check (Settings > Network).
+        public bool Newest { get; set; }
 
         // DownloadRetry: the release lists the DLL but it is not downloadable
         // yet (404 for a short while after publishing) - UpdateModule retries.
@@ -73,7 +87,7 @@ namespace ForestOverlay.Core
             Message = "checking...";
 
             string json = null;
-            IEnumerator fetch = Fetch(LatestUrl, delegate(string body) { json = body; });
+            IEnumerator fetch = Fetch(Newest ? NewestUrl : LatestUrl, delegate(string body) { json = body; });
             while (fetch.MoveNext()) yield return fetch.Current;
 
             if (json == null)
@@ -122,7 +136,7 @@ namespace ForestOverlay.Core
                 Message = "v" + LatestVersion + " available (you have " + _currentVersion + ")";
             }
 
-            _log.LogInfo("Update check: " + Message);
+            _log.LogInfo("Update check: " + Message + (Newest ? " (test versions)" : ""));
         }
 
         /// Stop the automatic download retries, leaving the update
@@ -190,6 +204,29 @@ namespace ForestOverlay.Core
                 yield break;
             }
 
+            // THE HASH (T-0475). A release whose list is not downloadable yet
+            // (published a moment ago) is a wait like the DLL's 404; a
+            // mismatch or a release that publishes no hash is refused.
+            Dictionary<string, string> sums = null;
+            IEnumerator fetchSums = FetchSums(LatestVersion, delegate(Dictionary<string, string> m) { sums = m; });
+            while (fetchSums.MoveNext()) yield return fetchSums.Current;
+            if (State == Status.Failed) yield break;
+            if (sums.Count == 0 && _lastResponseCode == 404)
+            {
+                State = Status.DownloadRetry;
+                Message = "v" + LatestVersion + " has no SHA-256 list yet - retrying shortly";
+                _log.LogInfo("Update download: " + Message);
+                yield break;
+            }
+            string refused = ReleaseHashes.Check(sums, UpdateStaging.PluginFile, data);
+            if (refused != null)
+            {
+                State = Status.Failed;
+                Message = "download refused: " + refused;
+                _log.LogWarning("Update download: " + Message);
+                yield break;
+            }
+
             try
             {
                 _ownName = Path.GetFileName(pluginDllPath);
@@ -234,6 +271,12 @@ namespace ForestOverlay.Core
                 _log.LogWarning("Update download: " + UpdateStaging.PracticeFile + " not downloaded (HTTP " + _lastResponseCode + ") - fetched again after the restart.");
                 yield break;
             }
+            string packRefused = ReleaseHashes.Check(sums, UpdateStaging.PracticeFile, pack);
+            if (packRefused != null)
+            {
+                _log.LogWarning("Update download: " + UpdateStaging.PracticeFile + " refused: " + packRefused + " - fetched again after the restart.");
+                yield break;
+            }
             try
             {
                 File.WriteAllBytes(UpdateStaging.PracticePendingPath(pluginDllPath), pack);
@@ -261,6 +304,18 @@ namespace ForestOverlay.Core
             string error = null;
             if (State == Status.Failed) error = Message;
             else if (data == null || !IsDll(data)) error = "not downloadable (HTTP " + _lastResponseCode + ")";
+            if (error == null)
+            {
+                Dictionary<string, string> sums = null;
+                IEnumerator fetchSums = FetchSums(_currentVersion, delegate(Dictionary<string, string> m) { sums = m; });
+                while (fetchSums.MoveNext()) yield return fetchSums.Current;
+                if (State == Status.Failed) error = Message;
+                else
+                {
+                    string refused = ReleaseHashes.Check(sums, UpdateStaging.PracticeFile, data);
+                    if (refused != null) error = "refused: " + refused;
+                }
+            }
             // The update check's own state is not this fetch's.
             State = before;
             Message = message;
@@ -280,6 +335,38 @@ namespace ForestOverlay.Core
             if (error == null) _log.LogInfo("Update: " + UpdateStaging.PracticeFile + " v" + _currentVersion + " downloaded - the practice tools load from the next launch.");
             else _log.LogWarning("Update: " + UpdateStaging.PracticeFile + " v" + _currentVersion + " " + error + ".");
             if (done != null) done(error);
+        }
+
+        /// Asks the patcher to remove the practice file at the next launch
+        /// (T-0475; the UI is T-0562's); false with the reason when the
+        /// marker could not be written. Undone by CancelPracticeRemoval.
+        public static bool StagePracticeRemoval(string pluginDllPath, ManualLogSource log, out string error)
+        {
+            error = null;
+            try
+            {
+                File.WriteAllText(UpdateStaging.PracticeRemovePath(pluginDllPath), "Removed by the updater at the next launch (T-0475).");
+                log.LogInfo("Update: " + UpdateStaging.PracticeFile + " is removed at the next launch.");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
+                log.LogWarning("Update: " + UpdateStaging.PracticeFile + " removal not staged: " + ex.Message);
+                return false;
+            }
+        }
+
+        public static void CancelPracticeRemoval(string pluginDllPath, ManualLogSource log)
+        {
+            string marker = UpdateStaging.PracticeRemovePath(pluginDllPath);
+            try
+            {
+                if (!File.Exists(marker)) return;
+                File.Delete(marker);
+                log.LogInfo("Update: " + UpdateStaging.PracticeFile + " stays (its removal was cancelled).");
+            }
+            catch (Exception ex) { log.LogWarning("Update: " + UpdateStaging.PracticeFile + " removal not cancelled: " + ex.Message); }
         }
 
         /// At startup: removes what the old naming left behind. A plugin
@@ -331,6 +418,26 @@ namespace ForestOverlay.Core
 
         // HTTP status of the last FetchBytes, or 0 when unknown.
         private long _lastResponseCode;
+
+        // The hash list of one version, kept once read (asked again only
+        // while it is missing).
+        private string _sumsVersion;
+        private Dictionary<string, string> _sums;
+
+        /// The hash list of `version`: empty when the release publishes none
+        /// (404, or a body without hash lines); State is Failed on a
+        /// network error, as FetchBytes leaves it.
+        private IEnumerator FetchSums(string version, Action<Dictionary<string, string>> done)
+        {
+            if (_sums != null && _sums.Count > 0 && _sumsVersion == version) { done(_sums); yield break; }
+            byte[] body = null;
+            IEnumerator fetch = FetchBytes(ReleaseHashes.Url(Repo, version), delegate(byte[] b) { body = b; });
+            while (fetch.MoveNext()) yield return fetch.Current;
+            Dictionary<string, string> map = ReleaseHashes.Parse(body == null ? null : System.Text.Encoding.UTF8.GetString(body));
+            _sumsVersion = version;
+            _sums = map;
+            done(map);
+        }
 
         // ------------------------------------------------------------------
         private IEnumerator Fetch(string url, Action<string> onDone)
