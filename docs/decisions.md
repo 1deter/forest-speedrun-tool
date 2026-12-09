@@ -886,6 +886,10 @@ Addendum has the reasoning). The work is tasks T-0456..T-0483, titled
   the game's size 12, 14 if too small. The HUD: top-left / top-right as
   quick snaps plus free drag (speedrun.com's "do not cover up the HUD"
   rule leaves the top corners as the safe areas).
+  **Reopening** (author, 2026-12-09): when the pause menu closes while
+  the overlay is open (not backed out step by step), the next pause
+  opens back in the overlay where the runner was, as the game does for
+  OPTIONS - "the most intuitive for runners" (`Data/PauseBack.ReopenInOverlay`).
 - **During the refactor the loop takes only "Refactor NN" tasks and files
   no feature tasks**; anything it finds goes in as a P4 held under
   `after the refactor`.
