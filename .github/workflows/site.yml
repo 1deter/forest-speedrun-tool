@@ -19,6 +19,7 @@ on:
       - 'src/Data/SplitTable.cs'
       - 'src/Data/Segments.cs'
       - 'src/Data/SegmentFormat.cs'
+      - 'src/Data/PlaneSites.cs'
       - 'src/Data/SegmentBundle.cs'
       - 'src/Data/SavestateFile.cs'
       - 'src/Data/ChoppedTree.cs'
