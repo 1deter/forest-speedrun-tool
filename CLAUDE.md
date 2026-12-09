@@ -169,7 +169,7 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   modes, search, HUD snaps, Runs tab in the run file) plus the forest-ux
   blockers (MODE in search, `/` after a box, list scroll + wheel + "N MORE
   BELOW", Esc from F2) - all checker accept, proved live (desktop keys).
-  **Not done for .444:** the asset wait finished?, step 5a (Release asset
+  **Not done for .444:** (DLL asset attached) step 5a (Release asset
   log check) and 5b (`e2e.py --smoke --release v0.24.444`), then step 7
   (forest-tester confirm); release lock freed. Install: main's Dev build.
   Author 2026-12-09: wording is never asked per change (rule 5,
