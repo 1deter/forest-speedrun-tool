@@ -118,6 +118,40 @@ namespace ForestOverlay.Tests
             Assert.Equal("planecrashPos14", back[0].NewGameSpawn);
         }
 
+        // A new-game spot with no start / spawn of its own: the clock waits
+        // for the first input, the spawn is above its wreck (T-0595).
+        [Fact]
+        public void Segment_NewGameDefaultsStartAndSpawn()
+        {
+            Segment s = new Segment();
+            Assert.Null(SegmentFormat.ApplyKey(s, "newgame", "Normal planecrashPos14"));
+            Assert.Equal(TriggerKind.Event, s.Start.Kind);
+            Assert.Equal(TriggerParser.FirstInput, s.Start.EventName);
+            Assert.True(s.HasSpawn);
+            Assert.Equal(893.66f, s.SpawnPosition.x);
+            Assert.Equal(97.24f + PlaneSites.WakeAbove, s.SpawnPosition.y, 3);
+            Assert.Equal(290.6f, s.SpawnYaw);
+        }
+
+        // Its own lines win, before or after the newgame line.
+        [Fact]
+        public void Segment_NewGameKeepsGivenStartAndSpawn()
+        {
+            Segment before = new Segment();
+            Assert.Null(SegmentFormat.ApplyKey(before, "start", "zone 1 2 3 4"));
+            Assert.Null(SegmentFormat.ApplyKey(before, "spawn", "10 20 30 90"));
+            Assert.Null(SegmentFormat.ApplyKey(before, "newgame", "Hard planecrashPos2"));
+            Assert.Equal(TriggerKind.Zone, before.Start.Kind);
+            Assert.Equal(10f, before.SpawnPosition.x);
+
+            Segment after = new Segment();
+            Assert.Null(SegmentFormat.ApplyKey(after, "newgame", "Hard planecrashPos2"));
+            Assert.Null(SegmentFormat.ApplyKey(after, "start", "zone 1 2 3 4"));
+            Assert.Null(SegmentFormat.ApplyKey(after, "spawn", "10 20 30 90"));
+            Assert.Equal(TriggerKind.Zone, after.Start.Kind);
+            Assert.Equal(10f, after.SpawnPosition.x);
+        }
+
         [Fact]
         public void Segment_WithoutNewGame_WritesNoLine()
         {

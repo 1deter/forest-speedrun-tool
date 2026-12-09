@@ -40,9 +40,12 @@ namespace ForestOverlay.Game
     //    FMOD's master channel group muted from the click to control;
     //    sounds started during the fast-forward go where a 1x run has them
     //    at control (Game/CutsceneAudio).
-    // 7. At control: timeScale 1, sound back, the cover off, one log line,
-    //    done(null). The run clock is the spot's own (its start trigger:
-    //    the first input - looking around is free).
+    // 7. At control: timeScale 1, sound back, the cover off, the game's
+    //    slot set to none (as a run preset's load does, TitleLoad.Clear: a
+    //    New Game keeps the slot the menu last used, and a later save must
+    //    ask before it writes any slot), one log line, done(null). The run
+    //    clock is the spot's own (its start trigger: the first input -
+    //    looking around is free).
     //
     // Never touches the game's loading screen object: lb_BirdController and
     // three other readers wait while it is active (IL) - holding it would
@@ -69,7 +72,8 @@ namespace ForestOverlay.Game
 
         // Game members (IL, bridge 2026-12-09).
         private Type _titleType, _menuMainType, _difficultyType, _gameTypes, _cutsceneType;
-        private MethodInfo _onSinglePlayer, _onNewGame, _onExitMenu, _setGameType;
+        private MethodInfo _onSinglePlayer, _onNewGame, _onExitMenu, _setGameType, _setSlot;
+        private PropertyInfo _slotProp;
         private FieldInfo _overrideSite, _setSite, _fpCharacter, _inventory;
         private PropertyInfo _markers, _crashSite, _currentView, _skipOpening;
         private Func<bool> _planecrash;
@@ -88,6 +92,7 @@ namespace ForestOverlay.Game
         private object _masterGroup, _masterSystem;
         private bool _muted;
         private int _mutedFrames;   // frames of this start with the master group muted (the log's proof)
+        private string _slotNote = "";
 
         // Read by the patches (static: Harmony calls static methods).
         private static NewGameStart _armed;
@@ -241,17 +246,21 @@ namespace ForestOverlay.Game
             }
             catch (Exception) { }
             string error = _pickError;
+            _slotNote = SlotToNone();
             _log.LogInfo("New game start: " + _preset.NewGameDifficulty + ", site " + _preset.NewGameSpawn + " " + _pickNote +
                          ", control after " + (now - _since).ToString("0.0") + " s (fast-forward " + (now - _skipAt).ToString("0.0") +
                          " s real time); Health " + health.ToString("0.#") + ", Energy " + energy.ToString("0.#") +
                          ", at " + at.x.ToString("0.0") + ", " + at.y.ToString("0.0") + ", " + at.z.ToString("0.0") +
                          "; " + (_mutedFrames > 0 ? "muted " + _mutedFrames + " frames" : "NOT muted (FMOD's master group not found)") +
+                         "; " + _slotNote +
                          (sounds.Length > 0 ? "; " + ShortSounds(sounds) : "") + ".");
             Finish(error);
         }
 
         private void Finish(string error)
         {
+            // Once the game's New Game ran, whatever the outcome.
+            if (_phase != Phase.ToTitle && _phase != Phase.Title) _slotNote = SlotToNone();
             if (_phase == Phase.Forward || _phase == Phase.Plane) Time.timeScale = 1f;
             if (_phase == Phase.Forward) CutsceneAudio.End();
             Action<string> done = _done;
@@ -405,6 +414,20 @@ namespace ForestOverlay.Game
             catch (Exception) { return false; }
         }
 
+        // GameSetup.Slot = 0 ("none", as on a fresh launch) through the
+        // property's own setter - SetSlot clamps to 1-5 (TitleLoad.Clear).
+        private string SlotToNone()
+        {
+            try
+            {
+                if (_setSlot == null) return "slot left as it was (GameSetup.Slot's setter not found)";
+                object was = _slotProp.GetValue(null, null);
+                _setSlot.Invoke(null, new[] { Enum.ToObject(_slotProp.PropertyType, 0) });
+                return "slot " + was + " -> none (a save asks for a slot)";
+            }
+            catch (Exception ex) { return "slot not set to none: " + (ex.InnerException ?? ex).Message; }
+        }
+
         // CutsceneAudio's note without the list of names: the counts.
         private static string ShortSounds(string note)
         {
@@ -521,6 +544,8 @@ namespace ForestOverlay.Game
                     PropertyInfo game = setup.GetProperty("Game", Stat);
                     _gameTypes = game != null ? game.PropertyType : null;
                     if (_gameTypes != null) _setGameType = setup.GetMethod("SetGameType", Stat, null, new[] { _gameTypes }, null);
+                    _slotProp = setup.GetProperty("Slot", Stat);
+                    _setSlot = _slotProp != null ? _slotProp.GetSetMethod(true) : null;
                 }
                 if (height != null)
                 {
@@ -550,6 +575,7 @@ namespace ForestOverlay.Game
                 if (_onSinglePlayer == null || _onNewGame == null) missing += " TitleScreen.OnNewGame";
                 if (_onExitMenu == null) missing += " MenuMain.OnExitMenu";
                 if (_setGameType == null) missing += " GameSetup.SetGameType";
+                if (_setSlot == null) missing += " GameSetup.Slot";
                 if (_overrideSite == null || _setSite == null || _overrideSite.FieldType != typeof(bool) || _setSite.FieldType != typeof(int)) missing += " planeCrashHeight.overrideCrashSite/setCrashSite";
                 if (_markers == null || _crashSite == null) missing += " PlaneCrashLocations";
                 if (_planecrash == null) missing += " Clock.planecrash";

@@ -74,10 +74,16 @@ namespace ForestOverlay.Modules
         /// The entry selected in the editor list (not necessarily current).
         public Segment SelectedSegment { get { return _selected; } }
 
-        /// A file check - for a death, not per frame.
+        /// A file check - for a death, not per frame. A new-game run spot
+        /// counts (T-0595): its Restart is a new attempt, like a save's.
         public bool CurrentHasStartState
         {
-            get { return HasSpot && _savestates != null && _savestates.HasStartState(_current); }
+            get
+            {
+                if (!HasSpot) return false;
+                if (RunPreset.IsRunSpot(_current.RunCategory, false, _current.IsNewGameStart)) return true;
+                return _savestates != null && _savestates.HasStartState(_current);
+            }
         }
 
         /// Raised when the player is placed at the current entry, so a run
@@ -617,7 +623,7 @@ namespace ForestOverlay.Modules
             // A category over a capture is a plain practice spot (author,
             // 2026-12-02): only the game's own save, or a new game
             // (T-0595), starts a run.
-            bool runStart = _runMode != null && _savestates != null && RunPreset.IsRunSpot(s.RunCategory, HasRunStart(s));
+            bool runStart = _runMode != null && _savestates != null && IsRunSpot(s);
             if (!runStart && Ctx.Run.Refuse("restart", RestartWhat())) { _status = _refusedByRun = Ctx.Run.RefusedText("Restart"); return; }
 
             // The pause menu and the inventory stop game time, and a restore
@@ -947,9 +953,14 @@ namespace ForestOverlay.Modules
         {
             get
             {
-                return _runMode != null && _current != null && HasSpot && _savestates != null &&
-                       RunPreset.IsRunSpot(_current.RunCategory, HasRunStart(_current));
+                return _runMode != null && _current != null && HasSpot && _savestates != null && IsRunSpot(_current);
             }
+        }
+
+        /// A category over a run start: the game's own save or a new game.
+        private bool IsRunSpot(Segment s)
+        {
+            return s != null && RunPreset.IsRunSpot(s.RunCategory, _savestates != null && _savestates.HasGameSave(s), s.IsNewGameStart);
         }
 
         /// A run can start from it: the game's own save as its start state,

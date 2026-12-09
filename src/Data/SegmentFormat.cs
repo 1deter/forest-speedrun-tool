@@ -47,6 +47,19 @@ namespace ForestOverlay.Data
                         if (why != null) return why;
                         s.NewGameDifficulty = d;
                         s.NewGameSpawn = m;
+                        // A new-game run starts its clock on the first input
+                        // (author, 2026-12-09) and its spot needs a spawn (Go,
+                        // the map, Restart): both default when the spot gives
+                        // none - a `start` / `spawn` line after this one wins.
+                        if (!s.Start.IsSet) TriggerParser.Parse("event " + TriggerParser.FirstInput, out s.Start);
+                        float x, y, z, yaw;
+                        if (!s.HasSpawn && PlaneSites.DefaultSpawn(m, out x, out y, out z, out yaw))
+                        {
+                            s.SpawnPosition = new Vector3(x, y, z);
+                            s.SpawnYaw = yaw;
+                            s.SpawnPitch = 0f;
+                            s.HasSpawn = true;
+                        }
                         return null;
                     }
                 case "cave": s.Cave = value.ToLowerInvariant(); return null;

@@ -35,6 +35,12 @@ namespace ForestOverlay.Data
             }
         }
 
+        /// Where the player wakes above a wreck's `HullRef`: +2.9 m (bridge
+        /// 2026-12-09, at control: planecrashPos14 +2.88, planecrashPos2
+        /// +2.93). A new-game spot with no spawn of its own gets the wreck
+        /// plus this (DefaultSpawn): its Go and the map need one.
+        public const float WakeAbove = 2.9f;
+
         /// The 12 active markers in the game's own order (index = crashSite).
         public static readonly Site[] All =
         {
@@ -111,6 +117,16 @@ namespace ForestOverlay.Data
             difficulty = d;
             marker = s.Marker;
             return null;
+        }
+
+        /// A new-game spot's spawn when it names none: above the wreck, at its yaw.
+        public static bool DefaultSpawn(string marker, out float x, out float y, out float z, out float yaw)
+        {
+            Site s = Find(marker);
+            x = y = z = yaw = 0f;
+            if (s == null) return false;
+            x = s.X; y = s.Y + WakeAbove; z = s.Z; yaw = s.Yaw;
+            return true;
         }
 
         public static string FormatNewGame(string difficulty, string marker)
