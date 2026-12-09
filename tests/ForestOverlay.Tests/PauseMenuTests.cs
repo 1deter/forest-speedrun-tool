@@ -1,0 +1,68 @@
+using System.Collections.Generic;
+using ForestOverlay.Data;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    public class PauseMenuTests
+    {
+        private static readonly string[] Names = { "Button - Continue", "Button - Options", "Button - Exit To Main Menu", "Button - Exit To Windows" };
+        private static readonly float[] Ys = { -21f, -73f, -145f, -456f };
+
+        [Fact]
+        public void EntryGoesUnderOptionsAndTheLowerOnesMoveButTheBottom()
+        {
+            float ey; string why; List<float> n = new List<float>();
+            int moved = PauseMenuLayout.Plan(Names, Ys, out ey, n, out why);
+            Assert.Equal(1, moved);
+            Assert.Equal(-125f, ey);
+            Assert.Equal(new[] { -21f, -73f, -197f, -456f }, n.ToArray());
+        }
+
+        [Fact]
+        public void AMenuWithTheEntryIsLeftAlone()
+        {
+            List<string> names = new List<string>(Names); names.Add(PauseMenuLayout.EntryName);
+            List<float> ys = new List<float>(Ys); ys.Add(-125f);
+            float ey; string why; List<float> n = new List<float>();
+            Assert.Equal(-1, PauseMenuLayout.Plan(names, ys, out ey, n, out why));
+            Assert.Equal("already there", why);
+        }
+
+        [Fact]
+        public void NoOptionsNoEntry()
+        {
+            float ey; string why; List<float> n = new List<float>();
+            Assert.Equal(-1, PauseMenuLayout.Plan(new[] { "Button - Continue" }, new[] { -21f }, out ey, n, out why));
+            Assert.Contains("Options", why);
+        }
+
+        [Fact]
+        public void ColliderCoversALongWord()
+        {
+            Assert.Equal(300f, PauseMenuLayout.ColliderWidth(200f));
+            Assert.Equal(400f, PauseMenuLayout.ColliderWidth(392f));
+        }
+
+        [Fact]
+        public void EscGoesBackOneLevel()
+        {
+            PauseBack b = new PauseBack();
+            Assert.Equal(PauseBackStep.Pass, b.Press(false));
+            b.Open();
+            Assert.Equal(PauseBackStep.LeaveTextBox, b.Press(true));
+            Assert.True(b.OverlayOpen);
+            Assert.Equal(PauseBackStep.CloseOverlay, b.Press(false));
+            Assert.Equal(PauseBackStep.Pass, b.Press(false));
+        }
+
+        [Fact]
+        public void MenuClosingWithTheOverlayOpenBringsTheListBack()
+        {
+            PauseBack b = new PauseBack();
+            Assert.False(b.MenuClosed());
+            b.Open();
+            Assert.Equal(!PauseBack.ReopenInOverlay, b.MenuClosed());
+        }
+    }
+}

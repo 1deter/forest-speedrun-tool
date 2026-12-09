@@ -1,0 +1,337 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Reflection;
+using BepInEx.Logging;
+using ForestOverlay.Data;
+using HarmonyLib;
+using UnityEngine;
+
+namespace ForestOverlay.Game
+{
+    // ------------------------------------------------------------------
+    // The FOREST OVERLAY entry in the game's pause menu list, under
+    // OPTIONS (T-0482; docs/game-notes.md *How the pause menu is built*
+    // > Live, proved over the bridge 2026-12-09).
+    //
+    // WHAT: a copy of Button - Options under Panel - Main, relabelled,
+    // with its own click: the game's list slides out like for OPTIONS (the
+    // copy keeps Options' first UIPlayTween, the one on Panel - Main), and
+    // the overlay window opens over it. The entries below OPTIONS move
+    // down a row (Data/PauseMenuLayout), the key navigation is re-chained.
+    // A new HudGui comes with every game load, so the copy is made again
+    // then (once per scene).
+    //
+    // ESC: the game's own Esc closes the whole menu (PlayerInventory
+    // .Update), so while the overlay is open a postfix on
+    // TheForest.Utils.Input.GetButtonDown hides "Esc" (and the gamepad's
+    // "Back") from the game and Data/PauseBack decides: leave a focused
+    // text box, else close the overlay and bring the list back
+    // (UIPlayTween.Play(false)). The press is acted on in Tick, not inside
+    // the game's input read.
+    //
+    // All NGUI / game names are read by reflection (hard rule 1).
+    // ------------------------------------------------------------------
+    public sealed class PauseMenuEntry
+    {
+        private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+        private const string PanelMainName = "Panel - Main";
+
+        private static PauseMenuEntry _active;
+        private static int _handledFrame = -1;
+
+        private readonly ManualLogSource _log;
+        private readonly Action _open, _close;
+        private readonly Func<bool> _shown;
+        private readonly PauseBack _back = new PauseBack();
+        private readonly List<string> _names = new List<string>();
+        private readonly List<float> _ys = new List<float>();
+        private readonly List<float> _newYs = new List<float>();
+
+        private object _hud;
+        private GameObject _pause, _panelMain, _entry;
+        private bool _tried, _menuWasOn, _pendingBack;
+        private Component _tween;
+        private Harmony _harmony;
+
+        /// open / close: the overlay window; shown: whether it is open.
+        public PauseMenuEntry(ManualLogSource log, Action open, Action close, Func<bool> shown)
+        {
+            _log = log;
+            _open = open;
+            _close = close;
+            _shown = shown;
+            _active = this;
+        }
+
+        public bool OverlayOpen { get { return _back.OverlayOpen; } }
+
+        public void Install(string harmonyId)
+        {
+            try
+            {
+                Type input = GameBridge.FindGameType("TheForest.Utils.Input");
+                MethodInfo down = input == null ? null : input.GetMethod("GetButtonDown", Any, null, new[] { typeof(string) }, null);
+                if (down == null) { _log.LogWarning("PauseEntry: Input.GetButtonDown not found - Esc closes the whole menu."); return; }
+                _harmony = new Harmony(harmonyId + ".pauseentry");
+                HarmonyMethod hm = new HarmonyMethod(typeof(PauseMenuEntry).GetMethod("DownPostfix", BindingFlags.Static | BindingFlags.NonPublic));
+                hm.priority = Priority.Last;
+                _harmony.Patch(down, postfix: hm);
+            }
+            catch (Exception ex) { _log.LogWarning("PauseEntry: could not patch Esc: " + ex.Message); }
+        }
+
+        public void Shutdown()
+        {
+            try { if (_harmony != null) _harmony.UnpatchSelf(); }
+            catch (Exception) { }
+            if (_active == this) _active = null;
+        }
+
+        // The game's read of a button, after every other patch.
+        private static void DownPostfix(string button, ref bool __result)
+        {
+            PauseMenuEntry e = _active;
+            if (!__result || e == null || (button != "Esc" && button != "Back")) return;
+            int f = Time.frameCount;
+            if (f != _handledFrame)
+            {
+                if (!e._back.OverlayOpen) return;
+                _handledFrame = f;
+                if (e._back.Press(GUIUtility.keyboardControl != 0) == PauseBackStep.CloseOverlay) e._pendingBack = true;
+            }
+            __result = false;   // the game never sees it (the rest of this frame too)
+        }
+
+        /// Every frame.
+        public void Tick()
+        {
+            object hud = GameBridge.ReadStaticField("TheForest.Utils.Scene", "HudGui");
+            UnityEngine.Object hudObj = hud as UnityEngine.Object;
+            if (hud == null || hudObj == null) { Forget(); return; }
+            if (!ReferenceEquals(hud, _hud))
+            {
+                Forget();
+                _hud = hud;
+                _pause = ReadMember(hud, "PauseMenu") as GameObject;
+            }
+            if (_pause == null) return;
+
+            bool on = _pause.activeInHierarchy;
+            if (!on)
+            {
+                if (_menuWasOn)
+                {
+                    _menuWasOn = false;
+                    if (_back.MenuClosed())
+                    {
+                        _close();
+                        _log.LogInfo("PauseEntry: menu closed with the overlay open - the list comes back.");
+                        ListBack();
+                    }
+                    _pendingBack = false;
+                }
+                return;
+            }
+            _menuWasOn = true;
+
+            if (_entry == null && !_tried) Build();
+
+            if (_pendingBack)
+            {
+                _pendingBack = false;
+                _close();
+                _log.LogInfo("PauseEntry: back");
+                ListBack();
+            }
+            else if (_back.OverlayOpen && !_shown())
+            {
+                // Closed from the window itself (its close button, F2).
+                _back.Closed();
+                _log.LogInfo("PauseEntry: back");
+                ListBack();
+            }
+        }
+
+        private void Forget()
+        {
+            _hud = null; _pause = null; _panelMain = null; _entry = null; _tween = null;
+            _tried = false; _pendingBack = false;
+            if (_back.OverlayOpen) _back.Closed();
+        }
+
+        private void Build()
+        {
+            _tried = true;
+            try
+            {
+                _panelMain = FindDeep(_pause.transform, PanelMainName) == null ? null : FindDeep(_pause.transform, PanelMainName).gameObject;
+                if (_panelMain == null) { _log.LogWarning("PauseEntry: " + PanelMainName + " not found."); return; }
+                Transform root = _panelMain.transform;
+
+                _names.Clear(); _ys.Clear();
+                Transform options = null;
+                for (int i = 0; i < root.childCount; i++)
+                {
+                    Transform c = root.GetChild(i);
+                    if (!c.name.StartsWith("Button - ") || !c.gameObject.activeSelf) continue;
+                    _names.Add(c.name);
+                    _ys.Add(c.localPosition.y);
+                    if (c.name == PauseMenuLayout.Options) options = c;
+                }
+                float entryY; string why;
+                int moved = PauseMenuLayout.Plan(_names, _ys, out entryY, _newYs, out why);
+                if (moved < 0)
+                {
+                    if (why != "already there") _log.LogWarning("PauseEntry: " + why + " - no entry.");
+                    else _entry = root.Find(PauseMenuLayout.EntryName) == null ? null : root.Find(PauseMenuLayout.EntryName).gameObject;
+                    return;
+                }
+
+                GameObject go = (GameObject)UnityEngine.Object.Instantiate(options.gameObject, root);
+                go.name = PauseMenuLayout.EntryName;
+
+                Type buttonT = GameBridge.FindGameType("UIButton");
+                Type tweenT = GameBridge.FindGameType("UIPlayTween");
+                Type labelT = GameBridge.FindGameType("UILabel");
+                Type transT = GameBridge.FindGameType("UiTranslationLabel");
+                Type navT = GameBridge.FindGameType("UIKeyNavigation");
+                if (buttonT == null || tweenT == null || labelT == null || navT == null) { _log.LogWarning("PauseEntry: an NGUI type is missing - no entry."); UnityEngine.Object.Destroy(go); return; }
+
+                // Its own click only: the copied one is MenuMain's or none.
+                Component button = go.GetComponent(buttonT);
+                IList onClick = ReadMember(button, "onClick") as IList;
+                if (onClick != null) onClick.Clear();
+
+                // Keep the tween that slides Panel - Main out, drop the one that opens OPTIONS.
+                Component[] tweens = go.GetComponents(tweenT);
+                for (int i = 0; i < tweens.Length; i++)
+                {
+                    GameObject target = ReadMember(tweens[i], "tweenTarget") as GameObject;
+                    if (_tween == null && target != null && target.name == PanelMainName) _tween = tweens[i];
+                    else UnityEngine.Object.Destroy(tweens[i]);
+                }
+                if (_tween != null)
+                {
+                    FieldInfo cond = tweenT.GetField("ifDisabledOnPlay", Any);
+                    if (cond != null) cond.SetValue(_tween, Enum.Parse(cond.FieldType, "EnableThenPlay"));
+                }
+
+                Component label = go.GetComponentInChildren(labelT);
+                if (transT != null && label != null)
+                {
+                    Component[] tr = label.gameObject.GetComponents(transT);
+                    for (int i = 0; i < tr.Length; i++) UnityEngine.Object.Destroy(tr[i]);
+                }
+                float printed = 0f;
+                if (label != null)
+                {
+                    PropertyInfo text = labelT.GetProperty("text", Any);
+                    if (text != null) text.SetValue(label, "FOREST OVERLAY", null);
+                    object ps = ReadMember(label, "printedSize");
+                    if (ps is Vector2) printed = ((Vector2)ps).x;
+                }
+                BoxCollider box = go.GetComponent<BoxCollider>();
+                if (box != null)
+                {
+                    float w = PauseMenuLayout.ColliderWidth(printed);
+                    box.size = new Vector3(w, 50f, box.size.z);
+                    box.center = new Vector3(w * 0.5f, 0f, box.center.z);
+                }
+                go.AddComponent<PauseEntryClick>();
+
+                // Places: y only (x is anchor-driven every frame).
+                SetY(go.transform, entryY);
+                for (int i = 0; i < _names.Count; i++)
+                {
+                    if (_newYs[i] == _ys[i]) continue;
+                    Transform t = root.Find(_names[i]);
+                    if (t != null) SetY(t, _newYs[i]);
+                }
+
+                // Keys / gamepad: Options -> entry -> what Options led to.
+                Component optNav = options.GetComponent(navT);
+                Component entNav = go.GetComponent(navT);
+                GameObject oldDown = ReadMember(optNav, "onDown") as GameObject;
+                SetMember(optNav, "onDown", go);
+                SetMember(entNav, "onUp", options.gameObject);
+                SetMember(entNav, "onDown", oldDown);
+                if (oldDown != null)
+                {
+                    Component downNav = oldDown.GetComponent(navT);
+                    if (downNav != null) SetMember(downNav, "onUp", go);
+                }
+
+                _entry = go;
+                _log.LogInfo("PauseEntry: added under OPTIONS (" + moved + " moved)");
+            }
+            catch (Exception ex) { _log.LogWarning("PauseEntry: could not build the entry: " + ex.Message); }
+        }
+
+        // The entry's click (PauseEntryClick).
+        internal static void Clicked()
+        {
+            PauseMenuEntry e = _active;
+            if (e == null) return;
+            e._back.Open();
+            e._log.LogInfo("PauseEntry: opened");
+            e._open();
+        }
+
+        // The list slides back in, as OPTIONS' BACK does.
+        private void ListBack()
+        {
+            try
+            {
+                if (_tween != null)
+                {
+                    MethodInfo play = _tween.GetType().GetMethod("Play", Any, null, new[] { typeof(bool) }, null);
+                    if (play != null) { play.Invoke(_tween, new object[] { false }); return; }
+                }
+                if (_panelMain != null) _panelMain.SetActive(true);
+            }
+            catch (Exception ex) { _log.LogWarning("PauseEntry: the list did not come back: " + ex.Message); }
+        }
+
+        private static void SetY(Transform t, float y)
+        {
+            Vector3 p = t.localPosition;
+            p.y = y;
+            t.localPosition = p;
+        }
+
+        private static Transform FindDeep(Transform t, string name)
+        {
+            if (t.name == name) return t;
+            for (int i = 0; i < t.childCount; i++)
+            {
+                Transform r = FindDeep(t.GetChild(i), name);
+                if (r != null) return r;
+            }
+            return null;
+        }
+
+        private static object ReadMember(object o, string name)
+        {
+            if (o == null) return null;
+            Type t = o.GetType();
+            FieldInfo f = t.GetField(name, Any);
+            if (f != null) return f.GetValue(o);
+            PropertyInfo p = t.GetProperty(name, Any);
+            return p == null ? null : p.GetValue(o, null);
+        }
+
+        private static void SetMember(object o, string name, object value)
+        {
+            if (o == null) return;
+            FieldInfo f = o.GetType().GetField(name, Any);
+            if (f != null) f.SetValue(o, value);
+        }
+    }
+
+    /// On the entry's GameObject: NGUI's UICamera.Notify SendMessages OnClick.
+    public sealed class PauseEntryClick : MonoBehaviour
+    {
+        private void OnClick() { PauseMenuEntry.Clicked(); }
+    }
+}

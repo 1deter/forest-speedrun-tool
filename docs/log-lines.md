@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-266 prefixes from 991 log calls.
+267 prefixes from 1003 log calls.
 
 ## `ActionReaders`
 
@@ -1395,6 +1395,23 @@ Written by PathPoolCleanup.cs; info / warning.
 - warning `PathPoolCleanup: clear failed: <ex.Message>`
 - warning `PathPoolCleanup: install failed: <ex>`
 - info `PathPoolCleanup: installed.`
+
+## `PauseEntry`
+
+Meaning: The FOREST OVERLAY entry in the game's pause list: added once per scene (n entries moved down), opened (clicked), back (Esc or the window's close brought the list back), or why it could not be built / Esc could not be patched.
+Written by PauseMenuEntry.cs; info / warning.
+
+- warning `PauseEntry: <why> - no entry.`
+- warning `PauseEntry: Input.GetButtonDown not found - Esc closes the whole menu.`
+- warning `PauseEntry: Panel - Main not found.`
+- info `PauseEntry: added under OPTIONS (<moved> moved)`
+- warning `PauseEntry: an NGUI type is missing - no entry.`
+- info `PauseEntry: back` (x2)
+- warning `PauseEntry: could not build the entry: <ex.Message>`
+- warning `PauseEntry: could not patch Esc: <ex.Message>`
+- info `PauseEntry: menu closed with the overlay open - the list comes back.`
+- info `PauseEntry: opened`
+- warning `PauseEntry: the list did not come back: <ex.Message>`
 
 ## `Perf`
 

@@ -53,6 +53,25 @@ namespace ForestOverlay.Modules
 
         private readonly List<GUIContent> _tabLabels = new List<GUIContent>();
 
+        // The FOREST OVERLAY entry in the game's pause list (T-0482): it
+        // opens this window over the menu and Esc backs out of it.
+        private Game.PauseMenuEntry _pauseEntry;
+
+        public override void Initialise(ModuleContext ctx)
+        {
+            base.Initialise(ctx);
+            _pauseEntry = new Game.PauseMenuEntry(ctx.Log, OpenFromPause, CloseFromPause, WindowShown);
+            _pauseEntry.Install(OverlayPlugin.PluginGuid);
+        }
+
+        public override void Tick() { if (_pauseEntry != null) _pauseEntry.Tick(); }
+
+        public override void Shutdown() { if (_pauseEntry != null) _pauseEntry.Shutdown(); }
+
+        private void OpenFromPause() { if (!PanelOpen) TogglePanel(); }
+        private void CloseFromPause() { if (PanelOpen) TogglePanel(); }
+        private bool WindowShown() { return PanelOpen; }
+
         public override void RegisterHotkeys(HotkeyMap map)
         {
             map.Add("panel.main", KeyCode.F2, "Open ForestOverlay window", TogglePanel);
