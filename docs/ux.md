@@ -169,6 +169,12 @@ no sideways scroll), plus:
 44. Does every action in the mode show its result at once (the status
     line, the thing in the world), and does leaving the mode put
     everything back (no preview left behind)? [author, 2026-11-30]
+45. A mode with a list (search menu, panel launcher): is the selected row
+    always on screen, does a click on every control still work in every
+    mode (a drag strip drawn before a button eats its click), does the
+    mode's own key work after the window was used (a stale
+    `GUIUtility.keyboardControl` is normal), and can a runner get from each
+    mode to the other two and to Edit HUD the same way? [T-0482 review]
 
 ### I. The bot's Discord messages
 
@@ -218,6 +224,7 @@ and becomes the task's priority: 4 -> P1, 3 -> P2, 2 -> P3, 1 -> P4.
    before it the window stayed in pixels); read every `set` flag back at the end
    (`fields` on the module); `Hotkeys.Bindings.Count` and `HudLines.All`
    give the true list sizes for check 23.
+   Method notes (2026-12-09): a real key or click is `python scripts/sendinput.py key <delay> <scan hex> <hold>` / `click <delay> <x> <y>` (1920x1080 frame pixels); the bridge's `press Esc` is the game's input and does NOT take the path a real Esc takes - test Esc, `/` and Enter with SendInput. PIL is not installed and PowerShell scripts are blocked, so a shot is copied as the PNG into tasks/notes/shots/. The game starts with `forest-bridge-mcp.dll --call game '{"action":"launch"}'` and loads Slot 1 with `--call run '{"commands":[...]}'` (docs/bridge.md *Loading a save*).
    Method notes (2026-10-11): the bridge has no click and `set` cannot index a dictionary, so a fold (`UiKit.Open`) or a
    button cannot be reached by it; when the game is closed, launch via `steam://rungameid/242760`, press the launcher's Play with a
    WM_COMMAND to its button (Launcher.cs does the same) and click / scroll the window with `mouse_event` (client origin from
@@ -252,3 +259,4 @@ and becomes the task's priority: 4 -> P1, 3 -> P2, 2 -> P3, 1 -> P4.
 - 2026-10-16 - T-0400 review (checkpoint label picker, v0.24.334 in game, Runs > Run options > Checkpoints, Label shows and Items fold; the label drawn on the line not reachable, T-0403): 5 findings (T-0404..T-0408, 3 parked). First-run counts: change a label stat = 3 clicks from the window (Runs, Run options, tick), an item = 4. Method: `SetCursorPos` + `mouse_event` click at client coords (`ClientToScreen` origin, SetProcessDPIAware) worked on a fold header and the Items fold; the full-size PNG pixel = client pixel; scroll with `set` on `_pageScroll`. A fold built as a check box (not UiKit.Section) is a check 17 finding: look at how the toggle and the fold differ in the same row.
 - 2026-10-19 - T-0356 review (Input overlay Tiles fold, Sure? on x, Add input capture; v0.24.377 in game at 1366x768 then 2560x1417; Edit HUD > Input overlay): 6 findings (T-0442..T-0447, 2 parked), a note on T-0376. First-run count to add a tile from the window: 4 clicks (Edit HUD, tick, Tiles fold, Add input). Method: look at a confirm button's word at full size (a fixed-width button clips 'Sure?' - check 24 covers states a click creates, not just the resting view); a side button comes from `mouse_event` XDOWN (0x80 / 0x100, data 1); before each scripted click check the game window is not minimized (`IsIconic`; a minimized window's client origin is -32000 and the click lands on whatever window is under the cursor) and restore it with `ShowWindow(h, 9)`.
 - 2026-12-03 - T-0469 review (spot editor Run row + Save game here, start strip; branch worktree-agent-a3e3ecee6cf3c7bfe, code only: game closed, not launched): 5 findings (T-0540..T-0544, 4 parked). Method: a hover hint set by `UiText.Note` is a hover on the row ABOVE it (takes no space), a `UiKit.Hint` on a button is separate - read which one a string is before calling it page text; a 3 s armed confirm must also clear its own line when it lapses (check 11).
+- 2026-12-09 - T-0482 review (Dev build of main in game at 1920x1080, Slot 1: pause entry, window / panels / search modes, `/`, Esc ladder, Runs tab, Edit HUD corner snaps; the run-file-only Runs tab seen only in the checker's shot): 11 findings (T-0575..T-0586, 6 parked), 3 hold the release (search MODE button dead, `/` dead after any text focus, search selection off screen). Check 45 added. First-run counts (check 32), window open: practise a spot 2 (spot, Restart; 3 if the window opens on another tab), timed run 2 (needs a timed spot; the two spots here are not), last result 1 (Runs), change a hotkey 2 (Settings opens on Keys, click the key), find the update 1 (Updates).
