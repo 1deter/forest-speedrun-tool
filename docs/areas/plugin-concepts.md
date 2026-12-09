@@ -190,7 +190,11 @@ concept before changing its feature. Where the code lives:
   the only start state a **run spot** starts from - the Run field opens
   once it is there, and a category over a capture restarts as practice
   (docs/run-mode.md *What starts a run*). Practice restarts still restore
-  it the savestate way.
+  it the savestate way. **A new-game run spot** (T-0595, `newgame =
+  <difficulty> <plane spawn>`, no start state) starts as the game's own
+  New Game instead - the spawn pinned, the opening fast-forwarded under a
+  black cover (docs/run-mode.md *What starts a run*); it keeps a spawn
+  like any spot (its wreck: Go, the map).
   **Keep loaded** (*Start state* row toggle, `keep = loaded`, not part of
   the route; T-0212, author 2026-10-10 - lab skip needs the endgame loaded
   once, not every restart): the first restart restores; 2 s on, when the

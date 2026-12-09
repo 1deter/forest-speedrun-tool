@@ -146,6 +146,47 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   (180 s); until it ends, a Resume read the preset does not answer gets
   nothing, never the runner's slot (`Data/PresetServe`, tested; log
   `TitleLoad: ... the runner's slot is not read; nothing loads.`).
+- **A new-game run spot** (T-0595; author 2026-12-09, T-0547 option A:
+  standard categories start as the game's own new game). The spot file's
+  `newgame = <difficulty> <plane spawn>` (`Normal planecrashPos14`;
+  difficulties Peaceful / Normal / Hard / HardSurvival, the spawn by its
+  crash marker's name, `Data/PlaneSites`) plus a category makes a run
+  spot with no start state. No default spawn: the runner's pick goes
+  there (the picker and the spawns' human names are T-0596 / T-0594; for
+  now the line is written by hand). Its Restart (`Game/NewGameStart`,
+  routed by `RunStartLoad`): cheats off; in game the pause menu's own
+  exit to the title (`MenuMain.OnExitMenu`), then the title's own New
+  Game at the difficulty (`TitleScreen.OnSinglePlayer` +
+  `OnNewGame(D)`); the game's own crash-site override set to the
+  marker's index in the live list (resolved by name, so an update cannot
+  move it) in a prefix on `planeCrashHeight.setPlanePosition`, the
+  skipped `Random.Range` draw made in the postfix (the stream is
+  vanilla's after it); the game's own skip from the plane's first frame
+  (a `Skip` button-down through a `TheForest.Utils.Input.GetButtonDown`
+  postfix, only until the cutscene took it); the crash and wake-up at
+  `timeScale` 10 until control (FpCharacter on, inventory in World
+  view). Hidden: a black cover (the plugin's OnGUI, under the HUD) from
+  the click over the hop to the title and over the whole game scene
+  until control - the title's own loading screen shows between; the
+  game's own loading screen object is never held (birds and three other
+  readers wait on it). Silent: FMOD's master channel group muted from
+  the click to control; sounds started during the fast-forward are put
+  where a 1x run has them (`Game/CutsceneAudio`). The hash (the report's
+  start state) is SHA-256 of `newgame <D> <spawn> mechanism <n>`
+  (`RunPreset.NewGameMechanism`, raised when the skip or fast-forward
+  changes). Log `New game start: ...` (the pick `index n of 12,
+  crashSite n, the skipped draw made`; `control after N s ... Health 28,
+  Energy 10, at x, y, z; muted N frames`). Measured (bridge 2026-12-09,
+  Dev build, practice pack loaded): 5.6-6.0 s from the title, 7.3-7.5 s
+  from in game, the fast-forward 2.4-2.8 s of it; the same wreck and
+  place to 0.01 m on every start at a spawn (4 x planecrashPos14, 2 x
+  planecrashPos2). **The run clock is primed at control** and starts on
+  the first intentional input (author, 2026-12-09): the spot's start
+  trigger is `event first-input` (looking around does not start it - a
+  turn of 120 degrees left it armed; a step or strafe started it).
+  Not yet run in game: an official attempt (the run file alone - the
+  bridge needs the practice pack, so the starts above loaded as
+  practice).
 - **A run preset** is the game's own save held in the start state file:
   the `.fosave`'s `resume` line is a slot's `__RESUME__` text verbatim
   (author, 2026-12-02: the stable form that replicates vanilla exactly;

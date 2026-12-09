@@ -2066,6 +2066,43 @@ runs. `doStart`'s `Invoke` and the coroutines' waits run on scaled time,
 so the game time at control is the same as at 1x. FMOD audio still plays
 in real time (*Cutscene sounds under a fast-forward*).
 
+**Above x10 the end state moves** (bridge, 2026-12-09, T-0595). At
+`timeScale` 20 the player stood at (891.73, 100.12, 349.70) instead of
+349.76-349.77, and fewer sounds started (no `suitcase_drag`): 20 x 1/60 s
+reaches `Time.maximumDeltaTime` (0.3333), so frames get capped steps. It
+saved 0.4 s of 2.5. x10 stays.
+
+**The plane is reached the same way from in game** (bridge, 2026-12-09,
+T-0595). `MenuMain.OnExitMenu` (the pause menu's exit, on
+`HudGui/PauseMenu/Panel - Main`, reached through `Scene.HudGui.PauseMenu`)
+sets `timeScale` 1, clears the identifiers, sets GameSetup Init / Game
+type 0 and loads `TitleSceneLoader`; `TitleScreen.Instance` was set again
+within 0.65 s, and `OnSinglePlayer` + `OnNewGame(Normal)` 0.5 s later gave
+the same plane. Run by Game/NewGameStart: from the title the plane came
+3.1-3.6 s after the click, from in game 4.7-5.6 s; with the skip at the
+first plane frame and x10, control at 5.6-6.0 s / 7.3-7.5 s, Health 28,
+Energy 10, `crashSite` the override's, the player at the same place to
+0.01 m on every start at a site (planecrashPos14: (891.74, 100.12,
+349.76), yaw 290.18; planecrashPos2: (239.74, 72.78, 851.18)).
+`FpCharacter.enabled` is false from the plane until control and
+`Inventory.CurrentView` goes PlaneCrash -> WakingUp (at the skip) -> World
+(at control).
+
+**The in-game loading screen has readers** (IL, 2026-12-09).
+`HudGui.Loading._cam` is `HudGui/HUD_Ngui/LoadCam` (a camera that covers
+the screen black with the logo; `LoadSave.Activation` turns it on and
+off). `lb_BirdController.Update` returns while it is active, and
+`StartBirdsRoutine`, `mutantController.restartEnemiesFromPauseMenu` and
+`CaveTriggers.CaveDoorRoutine` read it too: holding it up past a load
+changes the game. The title's own loading screen is
+`TitleSceneMain/Loading` (LoadAsync).
+
+**FMOD's master channel group is free** (live members, 2026-12-09).
+`FMOD_StudioSystem.instance.LowLevelSystem.getMasterChannelGroup` ->
+`ChannelGroup.setMute(bool)` mutes everything; the game never mutes it
+(Assembly-CSharp only fades buses: `PlayerPreferences.Update`
+`setFaderLevel`), so a mute is not fought.
+
 **The control frame** (IL). It is the end of
 `TriggerCutScene.startPlayerInPlane`, which `CleanUp` starts. The routine
 yields while animator layer 2's state is tagged `getup`. Then it turns
