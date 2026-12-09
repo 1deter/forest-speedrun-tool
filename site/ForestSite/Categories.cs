@@ -133,7 +133,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     public static object View(RunCategory c) => c == null ? null : new
     {
         id = c.Id, name = c.Name, version = c.Version, status = c.Status, difficulty = c.Difficulty, creative = c.Creative,
-        multiplayer = c.Multiplayer, spot = c.Spot, antisplice = c.AntiSplice, amber = c.AmberAccepted,
+        multiplayer = c.Multiplayer, start = c.Start, spot = c.Spot, antisplice = c.AntiSplice, amber = c.AmberAccepted,
         banned = c.Banned, rules = c.Rules, src = c.Source, logcap = c.LogCap,
         caps = c.ItemCaps.Select(k => new { name = k.Key, cap = k.Value }).ToList(),
         features = RunCategory.Features.Select(f => new { key = f.Key, label = f.Label, policy = c.Policy(f.Key) }).ToList(),
@@ -422,6 +422,14 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     public static List<Attempts.Finding> Judge(RunReport r, RunCategory category)
     {
         var f = new List<Attempts.Finding>();
+        // A new-game start is checked whatever the category says: its hash
+        // must be the one its difficulty and spawn make (T-0539).
+        if (r.IsNewGame)
+        {
+            if (r.NewGameHashOk()) f.Add(new("ok", "The attempt started as the game's own new game (" + r.NewGameDifficulty + ", " + SpawnName(r.NewGameSpawn) + ")."));
+            else f.Add(new("bad", "The start does not match its difficulty and spawn (" + r.NewGameDifficulty + ", " + SpawnName(r.NewGameSpawn) +
+                                  "): it is not the new game the report says it was."));
+        }
         // None chosen (by hand, or a plugin older than categories): nothing to say.
         if (r.Category.Length == 0) return f;
         if (category == null)
@@ -429,6 +437,11 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
             f.Add(new("warn", "The attempt names the category '" + r.Category + "' (version " + r.CategoryVersion + "), which the site does not have."));
             return f;
         }
+        // A category that starts as a new game, an attempt that did not say so:
+        // amber, not red - an older plugin or a start by hand leaves no line
+        // either, so it is unproven, not wrong (a wrong start is the red above).
+        if (category.StartsAsNewGame && !r.IsNewGame)
+            f.Add(new("warn", category.Name + " starts as the game's own new game, but the report does not say this attempt did."));
         if (r.Difficulty.Length > 0)
         {
             var bad = category.GameMismatch(r.Difficulty, r.Creative, r.Multiplayer);
@@ -445,6 +458,15 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         }
         return f;
     }
+
+    /// How the site names a plane spawn. The marker for now; T-0596 gives
+    /// the spawns names - this and StartView are the only places to change.
+    public static string SpawnName(string marker) => marker;
+
+    /// The attempt page's start line: the difficulty and spawn of a new-game
+    /// start; null for any other.
+    public static object StartView(RunReport r) =>
+        r.IsNewGame ? new { kind = "newgame", difficulty = r.NewGameDifficulty, spawn = SpawnName(r.NewGameSpawn), ok = r.NewGameHashOk() } : null;
 
     private static string Capital(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
 

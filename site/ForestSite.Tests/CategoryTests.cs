@@ -206,6 +206,79 @@ public sealed class CategoryTests : IDisposable
         Assert.Equal("green", Attempts.JudgeReport(Report(""), allowed, null, null).verdict);
     }
 
+    private static string NewGameReport(string difficulty = "Normal", string spawn = "planecrashPos14", string hash = null)
+    {
+        var r = new RunReport { GameHash = RunReport.KnownGameHashes[0], Difficulty = difficulty, Category = "any-normal", CategoryVersion = 1,
+                                NewGameDifficulty = difficulty, NewGameSpawn = spawn };
+        r.NewGameHash = hash ?? r.ExpectedNewGameHash() ?? "0000";
+        return r.Format();
+    }
+
+    [Fact]
+    public void Judge_NewGameStart_HashMustMatchDifficultyAndSpawn()
+    {
+        var allowed = new HashSet<(string, string)>();
+        var cat = Normal();
+        cat.Start = RunCategory.StartNewGame;
+        var (v, f) = Attempts.JudgeReport(NewGameReport(), allowed, null, cat);
+        Assert.Equal("green", v);
+        Assert.Contains(f, x => x.Level == "ok" && x.Text.Contains("own new game"));
+
+        (v, f) = Attempts.JudgeReport(NewGameReport(hash: "deadbeef"), allowed, null, cat);
+        Assert.Equal("red", v);
+        Assert.Contains(f, x => x.Level == "bad" && x.Text.Contains("does not match its difficulty and spawn"));
+
+        // A spawn that is not one of the twelve has no hash to match.
+        (v, f) = Attempts.JudgeReport(NewGameReport(spawn: "planecrashPos99", hash: "deadbeef"), allowed, null, cat);
+        Assert.Equal("red", v);
+
+        // The line is judged whatever the category says.
+        Assert.Equal("red", Attempts.JudgeReport(NewGameReport(hash: "deadbeef"), allowed, null, Normal()).verdict);
+        Assert.Equal("green", Attempts.JudgeReport(NewGameReport(), allowed, null, Normal()).verdict);
+
+        // The difficulty is still the category's: a Hard new game in Any% Normal.
+        (v, f) = Attempts.JudgeReport(NewGameReport(difficulty: "Hard"), allowed, null, cat);
+        Assert.Equal("red", v);
+        Assert.Contains(f, x => x.Text.Contains("played on Normal, the game was Hard"));
+    }
+
+    [Fact]
+    public void Judge_NewGameCategory_NoNewGameLine_IsAmber()
+    {
+        var allowed = new HashSet<(string, string)>();
+        var cat = Normal();
+        cat.Start = RunCategory.StartNewGame;
+        var (v, f) = Attempts.JudgeReport(Report(), allowed, null, cat);
+        Assert.Equal("amber", v);
+        Assert.Contains(f, x => x.Level == "warn" && x.Text.Contains("starts as the game's own new game"));
+        // A by-hand category says nothing of it.
+        Assert.Equal("green", Attempts.JudgeReport(Report(), allowed, null, Normal()).verdict);
+    }
+
+    [Fact]
+    public async Task Api_AdminSavesStartNewGame_RoundTrips()
+    {
+        Environment.SetEnvironmentVariable("FOREST_DATA", Path.Combine(_data, "start"));
+        Environment.SetEnvironmentVariable("FOREST_SRC_SYNC", "off");
+        Environment.SetEnvironmentVariable("FOREST_ADMIN_TOKEN", "admin-secret");
+        using var factory = new WebApplicationFactory<Program>();
+        using var http = factory.CreateClient();
+        // The text /admin's form writes: "start = newgame" only for a new game.
+        string text = "[category]\nid = any-normal\nname = Any% - Normal\nversion = 0\nstatus = published\ndifficulty = normal\n" +
+                      "creative = any\nmultiplayer = any\nstart = newgame\nantisplice = on\namber = accepted\n";
+        var put = new HttpRequestMessage(HttpMethod.Put, "/api/admin/categories/any-normal") { Content = new StringContent(text, Encoding.UTF8) };
+        put.Headers.Add("X-Admin-Token", "admin-secret");
+        Assert.Equal(HttpStatusCode.OK, (await http.SendAsync(put)).StatusCode);
+        Assert.True(RunCategory.Parse(await http.GetStringAsync("/api/categories.txt"))[0].StartsAsNewGame);
+        Assert.Equal("newgame", (string)(await http.GetFromJsonAsync<JsonObject>("/api/categories/any-normal/1"))["start"]);
+
+        // By hand writes nothing: the next version is by hand again.
+        put = new HttpRequestMessage(HttpMethod.Put, "/api/admin/categories/any-normal") { Content = new StringContent(text.Replace("start = newgame\n", ""), Encoding.UTF8) };
+        put.Headers.Add("X-Admin-Token", "admin-secret");
+        Assert.Equal(HttpStatusCode.OK, (await http.SendAsync(put)).StatusCode);
+        Assert.False(RunCategory.Parse(await http.GetStringAsync("/api/categories.txt"))[0].StartsAsNewGame);
+    }
+
     [Fact]
     public void Overall_NoAntiSplice_TimingNotJudged_RedStays_AmberRefused()
     {
