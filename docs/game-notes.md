@@ -2315,9 +2315,9 @@ T-0024 (ui-redesign) the release also leaves the lock while
 
 ## How the pause menu is built (IL + the game's scene files, 2026-12-09, T-0482)
 
-Not checked live yet: the layout below is the scene as saved; NGUI
-anchors and tweens move widgets at runtime, so screen positions need a
-bridge look before anything is placed by them.
+The layout below is the scene as saved; what the bridge checked live
+(Slot 1, 1920x1080, v0.24.443 Dev) is in *Live* at the end of the
+section.
 
 - **NGUI, not uGUI.** `HudGui.PauseMenu` (in `level2`) is its own
   `UIRoot` (Constrained, `manualHeight` 800, `fitHeight`, min 320 / max
@@ -2365,7 +2365,9 @@ bridge look before anything is placed by them.
   "OnClick", null)` = `go.SendMessage(name, arg,
   DontRequireReceiver)` (+ the generic handler), so any MonoBehaviour
   with `OnClick()` on the entry's GameObject receives it; `UIButton` also
-  runs its `onClick` list. **Theory to prove live**: a ForestOverlay
+  runs its `onClick` list (NGUI's `UIEventListener.Get(go).onClick`, a
+  `VoidDelegate(GameObject)`, is the no-subclass way in). **Proved live
+  (below), but for the plugin's own receiver**: a ForestOverlay
   entry = `Object.Instantiate(Button - Options or Exit To Main Menu,
   same parent)`, `onClick.Clear()`, the `UIPlayTween`s removed, the
   `UiTranslationLabel` destroyed (else a language change rewrites the
@@ -2394,7 +2396,64 @@ bridge look before anything is placed by them.
   `GUIStyle.font` (a dynamic font - gotcha 107 applies).
 - **Esc in the menu** (IL, `PlayerInventory.Update`): Esc with the view
   Pause (6) calls `TogglePauseMenu()` and closes the whole menu - the
-  Options sub-panel included, as far as the IL shows (not checked live).
+  Options sub-panel included (confirmed live, below).
+- **Live (bridge, 2026-12-09, T-0482)**:
+  - The entries' **local y as saved holds** (Continue -21, Options -73,
+    Exit To Main Menu -145, Exit To Windows -456; 52 apart, the gap
+    before EXIT TO MAIN MENU 72). Each entry is `leftAnchor`ed to
+    `Tweencenter` (absolute -136, `updateAnchors` OnUpdate) **only
+    horizontally**: x is rewritten every frame, a `localPosition.y` set
+    by hand stays (through a close and reopen of the menu, same scene).
+    `UIWidget` 156 x 50, pivot Left; the `BoxCollider` is a fixed **300 x
+    50, centre (150, 0)** (`autoResizeBoxCollider` off) - an entry as
+    long as FOREST OVERLAY (printed 392 units at size 44) is not
+    clickable past 300 until its collider is widened (a raycast at the
+    Y missed, hit after `size` 400 / `center` 200).
+  - `Button - Continue` also carries `FirstSelectControl` and
+    **`ActionTriggerEvent` (`_action` Back, `_event` "OnClick")**: the
+    Back action clicks CONTINUE. A copy of Continue would carry both;
+    copy **Options** (only `UIPlaySound`, two `UIPlayTween`s, `UIButton`,
+    `UIKeyNavigation`, `UIWidget`; label `Montserrat-Regular` 44).
+  - `Object.Instantiate(entry, Panel - Main)` makes a working entry: a
+    copy of Continue made while the menu was open **carried
+    `MenuMain.OnPlay`** in `onClick` (`mTarget` = MenuMain) and
+    `UICamera.Notify(copy, "OnClick", null)` closed the menu (view
+    Pause -> World) - so `onClick.Clear()` is needed, and Notify does
+    reach the copy's components. `UICamera.Raycast(screenPos)` +
+    `UICamera.lastHit.collider` found the copy at its new place.
+    `UIButton.SetState(Hover)` turns its label yellow like the game's.
+    A copy of Options relabelled `FOREST OVERLAY` at y -125, EXIT TO
+    MAIN MENU moved to -197 and `UIKeyNavigation` re-chained (Options
+    `onDown` -> entry -> Exit To Main Menu) looks like the game's own
+    list (screenshot `entry1`). The copy's `UIPlayTween`s, both
+    re-targeted to its label, did nothing on a click.
+  - **Sliding the list out like OPTIONS**: Options' first `UIPlayTween`
+    targets `Panel - Main` (Forward, `DisableAfterForward`), the second
+    `Panel - Options`. The copy's first tween kept on `Panel - Main`
+    with `ifDisabledOnPlay` EnableThenPlay: a click slid the list out
+    and disabled it (view stays Pause; the blurred world, no black
+    backing or logo - Options brings its own black screen), and
+    `UIPlayTween.Play(false)` brought it back (active, alpha 1).
+    Options' BACK (`Icons/Button - Back`) does the same in reverse
+    (both tweens `Reverse`, `EnableThenPlay`) and carries
+    `ActionTriggerEvent` Back.
+  - **Esc and Back**: the injected `Esc` in OPTIONS closed the **whole**
+    menu (view World, both panels off; `PlayerInventory.Update`: Esc
+    with view Pause -> `TogglePauseMenu`), and the next Esc reopened it
+    **still in OPTIONS** (`Panel - Main` inactive). The injected `Back`
+    went back one level (Options -> the list). Rewired, menu open
+    (`Input.States` World + Menu): the keyboard maps **Esc** (enabled)
+    and **no Back** (keyboard, mouse; no gamepad was connected) - so on
+    a keyboard Esc in OPTIONS closes the menu rather than backing out;
+    Back is the gamepad's.
+  - **Fonts at runtime**: the title screen's own labels
+    (`TitleSceneMain/TitleScreen/Menu/Panel - Main/Button - */UILabel`)
+    hold `Montserrat-Regular` (dynamic, `fontNames` ["Montserrat"],
+    size 33, grey 0.574); in a game, the Options prefab copy's tabs and
+    headings hold `Montserrat-Medium` (`Button - Display/DISPLAY` 30,
+    `Display/BasicSettings/Display` 20 yellow (0.89, 0.765, 0)). Read
+    `UILabel.trueTypeFont` off them. IMGUI drawing with them is not
+    proved (the bridge cannot hand an asset to a `set`).
 - How this was read: UnityPy over `level2` / `sharedassets1.assets`
   with type trees generated from the game's `Managed` DLLs
   (TypeTreeGeneratorAPI); the generator gives `m_Enabled` no 4-byte
