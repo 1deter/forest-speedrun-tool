@@ -820,7 +820,9 @@ Addendum has the reasoning). The work is tasks T-0456..T-0483, titled
   promoted. Testers can opt into the newest pre-release in Settings. Each
   release carries the SHA-256 of both DLLs (its notes and a
   `SHA256SUMS.txt` asset); the updater refuses a download whose hash
-  differs or has none published.
+  differs or has none published. Wording (author, 2026-12-09): the switch
+  is "Test versions"; a refused download reads "vX not installed: the
+  download does not match the release" (hash details only in the log).
 - **The tool replaces LiveSplit and the ASL.** The in-game timer is the
   timer of record; `.lss` files are only imported.
 - **Ranked time stays real time**; load-removed time is an extra figure on

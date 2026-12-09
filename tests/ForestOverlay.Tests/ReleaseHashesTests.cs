@@ -58,6 +58,45 @@ namespace ForestOverlay.Tests
             Assert.Contains("publishes no SHA-256", ReleaseHashes.Check(null, "ForestOverlay.dll", Run));
         }
 
+        // The updater's gate (UpdateChecker.Download / FetchPracticeFile).
+        [Fact]
+        public void AListStill404ingRightAfterPublishingIsAWait()
+        {
+            string why;
+            Assert.Equal(ReleaseHashes.Verdict.Wait,
+                         ReleaseHashes.Gate(ReleaseHashes.Parse("Not Found"), 404, true, "ForestOverlay.dll", Run, out why));
+        }
+
+        [Fact]
+        public void A404WhereNoWaitHelpsIsARefusal()
+        {
+            // The practice file catching up is for an old, settled release.
+            string why;
+            Assert.Equal(ReleaseHashes.Verdict.Refuse,
+                         ReleaseHashes.Gate(ReleaseHashes.Parse("Not Found"), 404, false, "ForestOverlay.Practice.dll", Pack, out why));
+            Assert.Contains("publishes no SHA-256", why);
+        }
+
+        [Fact]
+        public void AMismatchIsRefusedAndAMatchAccepted()
+        {
+            Dictionary<string, string> map = ReleaseHashes.Parse(Sums());
+            string why;
+            Assert.Equal(ReleaseHashes.Verdict.Refuse, ReleaseHashes.Gate(map, 200, true, "ForestOverlay.dll", Pack, out why));
+            Assert.Contains("does not match", why);
+            Assert.Equal(ReleaseHashes.Verdict.Accept, ReleaseHashes.Gate(map, 200, true, "ForestOverlay.dll", Run, out why));
+            Assert.Null(why);
+        }
+
+        [Fact]
+        public void AListThatLeavesTheFileOutIsRefusedEvenWhileWaitingIsAllowed()
+        {
+            string why;
+            Dictionary<string, string> onlyRun = ReleaseHashes.Parse(ReleaseHashes.Sha256Hex(Run) + "  ForestOverlay.dll");
+            Assert.Equal(ReleaseHashes.Verdict.Refuse,
+                         ReleaseHashes.Gate(onlyRun, 200, true, "ForestOverlay.Practice.dll", Pack, out why));
+        }
+
         [Fact]
         public void TheUrlIsTheDownloadAddressNotTheApi()
         {

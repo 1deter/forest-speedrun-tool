@@ -2417,10 +2417,12 @@ Written by UpdaterPatcher.cs; error.
 Meaning: Downloading an update: staged for the next start, or why not (not a DLL, could not write).
 Written by UpdateChecker.cs; info / warning.
 
-- info `Update download: <Message>` (x2)
-- warning `Update download: <Message>` (x2)
+- info `Update download: <Message>`
+- warning `Update download: <Message>`
 - info `Update download: <Message> (<..>)`
 - warning `Update download: <Message> (<data.Length> bytes, HTTP <_lastResponseCode>)`
+- info `Update download: <Message> (<why>)`
+- warning `Update download: <Message> - <why>`
 - warning `Update download: <UpdateStaging.PracticeFile> not downloaded (HTTP <_lastResponseCode>) - fetched again after the restart.`
 - warning `Update download: <UpdateStaging.PracticeFile> not staged (<ex.Message>) - fetched again after the restart.`
 - warning `Update download: <UpdateStaging.PracticeFile> refused: <packRefused> - fetched again after the restart.`

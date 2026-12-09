@@ -106,7 +106,7 @@ namespace ForestOverlay.Modules
             "Updates, community spots and run categories, a few seconds after the game starts. " +
             "Off: nothing is asked at startup. Takes effect at the next start.");
         private static readonly GUIContent RefreshText = new GUIContent(" Refresh lists automatically");
-        // T-0475: the update channel. Words are a placeholder for forest-ux / the author.
+        // T-0475: the update channel (wording: author, 2026-12-09).
         private static readonly GUIContent TestVersionsText = new GUIContent(" Test versions");
         private static readonly GUIContent TestVersionsNote = new GUIContent(
             "Updates offer each new version as soon as it is built, before it is marked stable. For testers: " +

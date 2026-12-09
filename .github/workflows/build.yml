@@ -125,14 +125,14 @@ jobs:
       - name: SHA-256 of the DLLs
         run: |
           (cd bin/Release/net35 && sha256sum ForestOverlay.dll ForestOverlay.Practice.dll) > SHA256SUMS.txt
-          printf '
-### SHA-256
-
-```
-' >> release-notes.md
-          cat SHA256SUMS.txt >> release-notes.md
-          printf '```
-' >> release-notes.md
+          {
+            echo
+            echo '### SHA-256'
+            echo
+            echo '```'
+            cat SHA256SUMS.txt
+            echo '```'
+          } >> release-notes.md
           cat SHA256SUMS.txt
 
       # Tagging a commit v0.4.0 (etc.) publishes a downloadable release,

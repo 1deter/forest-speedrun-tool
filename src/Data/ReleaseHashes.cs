@@ -71,6 +71,25 @@ namespace ForestOverlay.Data
                 : file + " does not match the release's SHA-256 (got " + got.Substring(0, 12) + "..., want " + want.Substring(0, 12) + "...)";
         }
 
+        public enum Verdict { Accept, Wait, Refuse }
+
+        /// The updater's gate for one downloaded DLL (UpdateChecker.Download
+        /// and FetchPracticeFile): Wait while the list itself still answers
+        /// 404 and `listMayCome` (a release published a moment ago), Refuse
+        /// on a mismatch or a list that names no hash for it, else Accept.
+        /// `why` is the log's reason (null on Accept).
+        public static Verdict Gate(Dictionary<string, string> sums, long listStatus, bool listMayCome,
+                                   string file, byte[] data, out string why)
+        {
+            if ((sums == null || sums.Count == 0) && listStatus == 404 && listMayCome)
+            {
+                why = "its " + File + " is not downloadable yet (404)";
+                return Verdict.Wait;
+            }
+            why = Check(sums, file, data);
+            return why == null ? Verdict.Accept : Verdict.Refuse;
+        }
+
         private static bool IsHex(string s)
         {
             for (int i = 0; i < s.Length; i++)

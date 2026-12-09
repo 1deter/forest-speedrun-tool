@@ -211,19 +211,20 @@ namespace ForestOverlay.Core
             IEnumerator fetchSums = FetchSums(LatestVersion, delegate(Dictionary<string, string> m) { sums = m; });
             while (fetchSums.MoveNext()) yield return fetchSums.Current;
             if (State == Status.Failed) yield break;
-            if (sums.Count == 0 && _lastResponseCode == 404)
+            string why;
+            ReleaseHashes.Verdict gate = ReleaseHashes.Gate(sums, _lastResponseCode, true, UpdateStaging.PluginFile, data, out why);
+            if (gate == ReleaseHashes.Verdict.Wait)
             {
                 State = Status.DownloadRetry;
-                Message = "v" + LatestVersion + " has no SHA-256 list yet - retrying shortly";
-                _log.LogInfo("Update download: " + Message);
+                Message = "v" + LatestVersion + " is still being published - retrying shortly";
+                _log.LogInfo("Update download: " + Message + " (" + why + ")");
                 yield break;
             }
-            string refused = ReleaseHashes.Check(sums, UpdateStaging.PluginFile, data);
-            if (refused != null)
+            if (gate == ReleaseHashes.Verdict.Refuse)
             {
                 State = Status.Failed;
-                Message = "download refused: " + refused;
-                _log.LogWarning("Update download: " + Message);
+                Message = "v" + LatestVersion + " not installed: the download does not match the release";
+                _log.LogWarning("Update download: " + Message + " - " + why);
                 yield break;
             }
 
@@ -271,8 +272,8 @@ namespace ForestOverlay.Core
                 _log.LogWarning("Update download: " + UpdateStaging.PracticeFile + " not downloaded (HTTP " + _lastResponseCode + ") - fetched again after the restart.");
                 yield break;
             }
-            string packRefused = ReleaseHashes.Check(sums, UpdateStaging.PracticeFile, pack);
-            if (packRefused != null)
+            string packRefused;
+            if (ReleaseHashes.Gate(sums, 200, false, UpdateStaging.PracticeFile, pack, out packRefused) != ReleaseHashes.Verdict.Accept)
             {
                 _log.LogWarning("Update download: " + UpdateStaging.PracticeFile + " refused: " + packRefused + " - fetched again after the restart.");
                 yield break;
@@ -312,8 +313,9 @@ namespace ForestOverlay.Core
                 if (State == Status.Failed) error = Message;
                 else
                 {
-                    string refused = ReleaseHashes.Check(sums, UpdateStaging.PracticeFile, data);
-                    if (refused != null) error = "refused: " + refused;
+                    string refused;
+                    if (ReleaseHashes.Gate(sums, _lastResponseCode, false, UpdateStaging.PracticeFile, data, out refused) != ReleaseHashes.Verdict.Accept)
+                        error = "refused: " + refused;
                 }
             }
             // The update check's own state is not this fetch's.
