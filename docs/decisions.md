@@ -830,10 +830,16 @@ Addendum has the reasoning). The work is tasks T-0456..T-0483, titled
   - **The switch, as built** (T-0562, forest-dev, 2026-12-09; maker's
     choices, open to the author / forest-ux): it sits in the Updates tab
     ("Tool:" line, one button, an inline Restart now / Cancel confirm);
-    the restart writes a temp `ForestOverlay-relaunch.cmd` that waits
-    for the game's process to exit (up to 60 s), starts it through
-    `steam://rungameid/242760`, and starts the exe directly if the game
-    is not up 20 s later; the game then quits.
+    the restart writes a temp `ForestOverlay-relaunch.cmd` (UTF-8, no
+    BOM) and hands it to `explorer.exe` so it is not the game's child
+    (T-0606: Steam ignores a launch while a child of the game lives, and
+    the game's environment turns BepInEx off in a child; game-notes.md
+    *Restarting the game from inside it*); it reopens itself minimized,
+    clears the `DOORSTOP_*` variables, waits for the game's process to
+    exit (up to 60 s) and for Steam to stop marking it running (up to
+    15 s), starts it through `steam://rungameid/242760`, and starts the
+    exe directly only if the game is not up 90 s later or Steam is not
+    running 10 s after the ask; the game then quits.
 - **Community packs are sunset (author, 2026-12-08):** the repo-curated
   `community/*.foseg` packs and their download go; runners' uploaded
   spots (website spots, Share) and the official preset spots stay - the

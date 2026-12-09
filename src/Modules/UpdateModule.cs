@@ -209,7 +209,8 @@ namespace ForestOverlay.Modules
 
         private bool IsRace { get { return Host != null && Host.Profile == ModuleProfile.Race; } }
 
-        // Fixed for the session (the practice file is read at startup): worked out once.
+        // Worked out once from the practice file read at startup; 0 after a
+        // download put this version's file in place.
         private int _needsDownload = -1;
         private int _percentShown = -1;
         private readonly GUIContent _progressText = new GUIContent("");
@@ -284,6 +285,9 @@ namespace ForestOverlay.Modules
                         _switchError = "Could not download the practice file (" + error + "). Nothing changed.";
                         return;
                     }
+                    // This version's file is in place now: a restart that
+                    // fails after this does not download it again (T-0606).
+                    _needsDownload = 0;
                     _switchDownloaded = true;
                     ApplySwitch(true);
                 }));
@@ -303,12 +307,14 @@ namespace ForestOverlay.Modules
                 // log: Profile switch
                 Ctx.Log.LogInfo(ProfileSwitch.LogLine(!toPractice, _switchDownloaded, run));
                 // Waits for this game to exit, starts it through Steam, and
-                // starts the exe itself if Steam did not bring it up.
+                // starts the exe itself if Steam did not bring it up. Handed
+                // to explorer so it is not this game's child: Steam drops a
+                // launch while a child of the game lives, and the game's
+                // environment turns BepInEx off in a child (ProfileSwitch.RelaunchScript).
                 System.Diagnostics.Process self = System.Diagnostics.Process.GetCurrentProcess();
                 string script = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ForestOverlay-relaunch.cmd");
-                System.IO.File.WriteAllText(script, ProfileSwitch.RelaunchScript(self.Id, self.MainModule.FileName));
-                System.Diagnostics.ProcessStartInfo psi = new System.Diagnostics.ProcessStartInfo("cmd.exe", "/c \"" + script + "\"");
-                psi.CreateNoWindow = true;
+                System.IO.File.WriteAllText(script, ProfileSwitch.RelaunchScript(self.Id, self.MainModule.FileName), new System.Text.UTF8Encoding(false));
+                System.Diagnostics.ProcessStartInfo psi = new System.Diagnostics.ProcessStartInfo("explorer.exe", "\"" + script + "\"");
                 psi.UseShellExecute = false;
                 System.Diagnostics.Process.Start(psi);
                 Application.Quit();
