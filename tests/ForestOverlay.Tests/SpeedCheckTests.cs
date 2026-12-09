@@ -187,6 +187,21 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ClockAttemptOpenedByARunStart_HoldsItsFirstFrameOnly()
+        {
+            // T-0539 (in game): a new-game start's fast-forward put back to 1
+            // on the frame the attempt opened flagged "x10, time scale read 1".
+            var w = new ClockWatch();
+            string end;
+            w.Reset(true);
+            Assert.Null(w.Frame(0.16f, 0.016f, 1f, false, out end));      // the hand-over frame, run at 10
+            Assert.Null(w.Frame(0.016f, 0.016f, 1f, false, out end));
+            Assert.NotNull(w.Frame(0.032f, 0.016f, 1f, false, out end));   // a real one after it still flags
+            w.Reset();
+            Assert.NotNull(w.Frame(0.032f, 0.016f, 1f, false, out end));   // by hand: nothing held
+        }
+
+        [Fact]
         public void ClockEpisodeSumsTheUnscaledSeconds()
         {
             var w = new ClockWatch();

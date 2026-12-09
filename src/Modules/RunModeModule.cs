@@ -306,7 +306,9 @@ namespace ForestOverlay.Modules
             ResetMoves();
             ResetAudit();
             _timeScale.Reset();
-            _clockWatch.Reset();
+            // A run start's load (a spot's save, a new game's fast-forward)
+            // hands over on this frame: its deltaTime may still be the old scale's.
+            _clockWatch.Reset(!_byHand);
             _gameBase = Time.time;
             _gameExcuse.Reset();
             _runSpeedFlagged = false;

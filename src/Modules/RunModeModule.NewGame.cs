@@ -121,7 +121,7 @@ namespace ForestOverlay.Modules
             }
             WinPx.Label(new Rect(0, y + 2, w, 20), "Plane spawn");
             y += 22f;
-            const float cw = 72f;
+            const float cw = 84f;   // "Spawn 12" in the button style (72 clipped 10-12 in game)
             int cols = Mathf.Max(1, (int)((w + 4f) / (cw + 4f)));
             for (int i = 0; i < PlaneSites.All.Length; i++)
             {
