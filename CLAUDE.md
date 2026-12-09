@@ -167,9 +167,9 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   the stable channel, moved only by the author (`scripts/promote.py
   0.24.N`, which checks the release's `SHA256SUMS.txt` first). The
   updater checks every download's hash; Settings > Network > Test
-  versions follows the newest (wording: author). **v0.24.441 waits for
-  the author's promote** - until then every install (v0.24.440's updater
-  reads latest only) stays on v0.24.440, and `update_game` needs the new
+  versions follows the newest (wording: author). **v0.24.441 promoted to
+  stable** (author, 2026-12-09; installs on v0.24.440 update to it the
+  usual way). `update_game` needs the new
   BridgeMcp build (`dotnet build tools/BridgeMcp -c Release`, server
   stopped) for its `channel`. Smoke 2/2; the in-game hash check first
   runs on the next release. Owed: confirm T-0474 in game (game was
