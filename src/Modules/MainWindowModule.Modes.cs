@@ -246,7 +246,7 @@ namespace ForestOverlay.Modules
         private readonly List<object> _sRef = new List<object>();
         private readonly List<int> _sResult = new List<int>();
         private readonly GUIContent _sRow = new GUIContent("");
-        
+
         /// The `/` key (any mode): a slash typed into a text box stays there.
         private void SlashPressed()
         {
