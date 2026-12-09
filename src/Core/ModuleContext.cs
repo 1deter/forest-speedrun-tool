@@ -39,10 +39,14 @@ namespace ForestOverlay.Core
         public IStartStates StartStates;
         public ITestBridge TestBridge;
 
-        /// True when the practice file's Runs tab is loaded: it draws the run
+        /// The practice file's Runs tab when it is loaded: it draws the run
         /// mode and upload sections itself (through RunsTabModule), so the
-        /// run file's own Runs tab stays out of the tab strip (T-0482).
-        public bool RunsTabInPractice;
+        /// run file's own Runs tab stays out of the tab strip (T-0482). The
+        /// host clears it when that module is disabled after throwing, so the
+        /// run file's tab comes back.
+        public OverlayModule RunsTabOwner;
+
+        public bool RunsTabInPractice { get { return RunsTabOwner != null; } }
 
         /// Settings folds owned by other modules, by fold id.
         public SettingsParts SettingsParts = new SettingsParts();

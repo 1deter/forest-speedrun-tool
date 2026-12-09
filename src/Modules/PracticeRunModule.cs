@@ -111,7 +111,7 @@ namespace ForestOverlay.Modules
             // Finished runs to the website (Modules/RunUploadModule).
             _upload = Host.Find<RunUploadModule>();
             _runsTab = Host.Find<RunsTabModule>();
-            ctx.RunsTabInPractice = true;   // this tab draws the run mode and upload sections (RunsTabModule)
+            ctx.RunsTabOwner = this;   // this tab draws the run mode and upload sections (RunsTabModule)
 #if DEV
             _tas = Host.Find<TasModule>();
 #endif
