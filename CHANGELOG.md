@@ -5,6 +5,10 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.443 - 2026-12-09
+
+- Restarting or restoring while swimming no longer puts your axe in your hand beside the spot's blueprint.
+
 ## v0.24.442 - 2026-12-09
 
 - Practice restart: the wait for your first move only happens when the clock is running or starts on your first move, not before a start zone you walk into.
