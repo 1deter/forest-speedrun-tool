@@ -5,11 +5,14 @@ using UnityEngine;
 namespace ForestOverlay.Modules
 {
     // ------------------------------------------------------------------
-    // T-0497 (author, 2026-11-28): after ANY practice restart of a timed
-    // segment (to the start, or from a checkpoint) the run clock stands and
-    // the player is held in place until the runner's first gameplay input
-    // (the first-input event's list, WorldEvents.AnyInputNow), so a
-    // segmented run's time does not count the wait. On, no setting.
+    // T-0497 (author, 2026-11-28): after a practice restart of a timed
+    // segment the run clock stands and the player is held in place until
+    // the runner's first gameplay input (the first-input event's list,
+    // WorldEvents.AnyInputNow), so a segmented run's time does not count
+    // the wait. On, no setting. Only when the wait would count (T-0570,
+    // author 2026-12-09): a checkpoint restore (the clock runs) or a start
+    // on the first-input event - a start zone starts the clock itself.
+    // The body is held still too, in the air as well (T-0568).
     //
     // The lock is the host's (HoldsPlayerKeepInput: LockView, but NOT the
     // Menu key map that blocks the game's input - the reader needs it).
@@ -22,16 +25,20 @@ namespace ForestOverlay.Modules
         private readonly RestartHold _restartHold = new RestartHold();
         private int _holdDeaths;
         private string _holdId = "";
+        private bool _bodyHeld, _bodyLogged;
         private const string HoldLine = "Waiting for your first move";
 
         public override bool HoldsPlayerKeepInput { get { return _restartHold.Holding; } }
 
         private bool InputReaderReady { get { return Ctx.WorldEvents != null && Ctx.WorldEvents.InputReaderReady; } }
 
-        /// After a restart's placement (`why`: "start" or "checkpoint N").
-        private void BeginRestartHold(string why)
+        /// After a restart's placement (`why`: "start" or "checkpoint N";
+        /// `clockRunning`: a checkpoint restore resumed the clock). Held
+        /// only when the wait would count (RestartHold.Wanted, T-0570).
+        private void BeginRestartHold(string why, bool clockRunning)
         {
             if (_timer.Segment == null || _timer.ArmSource != ArmSource.Practice || !Enabled) return;
+            if (!RestartHold.Wanted(clockRunning, _timer.Segment.Start)) return;
             if (!_restartHold.Begin(InputReaderReady))
             {
                 Ctx.Log.LogInfo("Run '" + _timer.Segment.Id + "': not held after the restart (" + why + ") - the first-input reader is not available.");
@@ -39,6 +46,7 @@ namespace ForestOverlay.Modules
             }
             _holdDeaths = DeathHooks.Deaths;
             _holdId = _timer.Segment.Id;
+            _bodyLogged = false;
             _timer.Status = "restarted - the clock and you wait for your first move";
             Ctx.Log.LogInfo("Run '" + _holdId + "': held after the restart (" + why + ") until your first input.");
             Ctx.Notice.Pin(HoldLine);
@@ -50,7 +58,12 @@ namespace ForestOverlay.Modules
 
         private void TickRestartHold()
         {
-            if (!_restartHold.Holding) return;
+            if (!_restartHold.Holding)
+            {
+                // Ended outside this tick (a new arming's Cancel): let go.
+                if (_bodyHeld) { _bodyHeld = false; Ctx.Bridge.ReleaseBody(); }
+                return;
+            }
             if (Time.frameCount == _holdTickFrame) return;
             _holdTickFrame = Time.frameCount;
             bool left = _timer.Segment == null || !Enabled || _timer.ArmSource != ArmSource.Practice ||
@@ -63,7 +76,20 @@ namespace ForestOverlay.Modules
             // reader is blind (failsafe, ends the hold after BlindLimit).
             bool blind = ready && Cursor.visible && !Host.AnyPanelOpen() && !MenuClose.PauseMenuOpen();
             bool ended = _restartHold.Update(input, died, left, ready, blind, Time.unscaledDeltaTime);
-            if (!ended) { if (!Ctx.Notice.Active) Ctx.Notice.Pin(HoldLine); return; }
+            if (!ended)
+            {
+                // Still, not only locked: the game's lock lets a body in the
+                // air fall (T-0568, Game/PlayerTeleport.HoldBody).
+                _bodyHeld = true;
+                if (Ctx.Bridge.HoldBody() && !_bodyLogged)
+                {
+                    _bodyLogged = true;
+                    Ctx.Log.LogInfo("Run '" + _holdId + "': held still in the air until your first input (the game's lock lets a body in the air fall).");
+                }
+                if (!Ctx.Notice.Active) Ctx.Notice.Pin(HoldLine);
+                return;
+            }
+            if (_bodyHeld) { _bodyHeld = false; Ctx.Bridge.ReleaseBody(); }
             Ctx.Notice.Clear(HoldLine);
             Ctx.Log.LogInfo("Run '" + _holdId + "': hold ended (" + _restartHold.LastEnd + ").");
             if (_restartHold.LastEnd == RestartHold.EndReason.Input && _timer.Segment != null)

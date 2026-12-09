@@ -38,8 +38,11 @@ concept before changing its feature. Where the code lives:
   spot's Restart is run mode's to time (`Data/RunTiming`).
 - **A restart holds the clock and the player until the first input**
   (author, 2026-11-28, T-0497; `Data/RestartHold`, `PracticeRunModule.RestartHold.cs`).
-  After a restart to the start or from a checkpoint (not a Go, not run
-  mode) the player is locked (`HoldsPlayerKeepInput`: the lock, but the
+  After a restart from a checkpoint, or to the start of a segment that
+  starts on the first input (`RestartHold.Wanted`, T-0570; not a Go, not
+  run mode) the player is locked and his body held still, also in the air
+  (`PlayerTeleport.HoldBody`: the game's LockView stops a fall only on the
+  ground, T-0568; the pause menu keeps its mouse, T-0569) (`HoldsPlayerKeepInput`: the lock, but the
   game's input stays on so the reader works) and the clock gets dt 0,
   also on the input frame, so it resumes at exactly the restored time
   (or 0). Released by `WorldEvents.AnyInputNow` (the first-input list);

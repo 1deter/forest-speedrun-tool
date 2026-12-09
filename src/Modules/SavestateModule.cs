@@ -394,6 +394,12 @@ namespace ForestOverlay.Modules
             p.Opts = opts;
             p.After = after;
             p.Pos = Ctx.Player.Found ? Ctx.Player.Transform.position : Vector3.zero;
+            // The view (T-0571): the game's save holds none a restore in
+            // place puts back (bridge 2026-12-09: yaw and pitch stayed as
+            // before the restore).
+            p.HasLook = Ctx.Player.Found;
+            p.Yaw = p.HasLook ? Ctx.Player.Transform.eulerAngles.y : 0f;
+            p.Pitch = p.HasLook ? Ctx.Bridge.GetLookPitch() : 0f;
             p.InCave = Ctx.Bridge.IsInCaves();
 
             // A checkpoint state mid-run (T-0072, PerfPatches 22): the
@@ -426,6 +432,8 @@ namespace ForestOverlay.Modules
             public CaptureOptions Opts;
             public Action<string> After;
             public Vector3 Pos;
+            public bool HasLook;
+            public float Yaw, Pitch;
             public bool InCave;
             public List<string> Pickups = new List<string>();
             public string Book = "", BookNote = "";
@@ -648,6 +656,7 @@ namespace ForestOverlay.Modules
                 f.Created = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
                 f.PluginVersion = OverlayPlugin.PluginVersion;
                 f.X = pos.x; f.Y = pos.y; f.Z = pos.z;
+                f.HasLook = p.HasLook; f.Yaw = p.Yaw; f.Pitch = p.Pitch;
                 f.InCave = inCave;
                 f.StreamingUnloaded = r.StreamingUnloaded;
                 f.Pickups = pickups;
@@ -1126,6 +1135,8 @@ namespace ForestOverlay.Modules
                 // player under the card reader): the restore put the
                 // player at those numbers in the world.
                 string placeNote = r.Ok && file != null ? PutPlayerBack(file, false) : "";
+                string lookNote = r.Ok && file != null ? PutLookBack(file) : "";
+                if (lookNote.Length > 0) placeNote += (placeNote.Length > 0 ? ", " : "") + lookNote;
                 // Toggle crouch outlives the restore (runner sxczurass).
                 string stanceNote = r.Ok && file != null ? Stance.Apply(file.Stance) : "";
                 if (r.Ok && file != null) LogStore.Apply(file.Logs, "Savestate restore " + what);
@@ -1247,6 +1258,16 @@ namespace ForestOverlay.Modules
         // metres off = moved there; after a Full load the cave state from
         // the file too (the load decided it from the wrong spot).
         private const float MisplacedDistance = 3f;
+
+        /// The view at capture (T-0571): a restore in place keeps the
+        /// player object, so the save never turned it back. A restart to a
+        /// start points it at the spot's spawn look afterwards (Teleport).
+        private string PutLookBack(SavestateFile f)
+        {
+            if (!f.HasLook || !Ctx.Player.Found) return "";
+            Ctx.Bridge.ApplyLook(Ctx.Player.Transform, f.Yaw, f.Pitch);
+            return "view put back (yaw " + f.Yaw.ToString("F0") + ", pitch " + f.Pitch.ToString("F0") + ")";
+        }
 
         private string PutPlayerBack(SavestateFile f, bool caveToo)
         {
@@ -1777,6 +1798,8 @@ namespace ForestOverlay.Modules
                 if (error == null)
                 {
                     string placed = PutPlayerBack(f, true);
+                    string look = PutLookBack(f);
+                    if (look.Length > 0) placed += (placed.Length > 0 ? ", " : "") + look;
                     if (placed.Length > 0) Ctx.Log.LogInfo("Savestate after the load: " + placed + ".");
                     string panels = "";
                     try { panels = _panels.Restore(f.Panels, false); }

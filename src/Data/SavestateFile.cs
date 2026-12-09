@@ -17,6 +17,7 @@ namespace ForestOverlay.Data
     //   created = 2026-09-23 21:04:11
     //   plugin = 0.20.0
     //   position = -1000.50 90.25 550.13
+    //   look = 270.00 -12.50
     //   cave = 0
     //   streaming = unloaded
     //   pickups = 210@1283.2,-70.2,615.0;...
@@ -128,6 +129,11 @@ namespace ForestOverlay.Data
         public string Created = "";
         public string PluginVersion = "";
         public float X, Y, Z;
+        /// The view at capture (T-0571): yaw in degrees and pitch as
+        /// Unity's euler x, positive looking down. Files before it have no
+        /// `look` line: HasLook false, the view is left as it is.
+        public bool HasLook;
+        public float Yaw, Pitch;
         public bool InCave;
         public bool StreamingUnloaded;
 
@@ -342,6 +348,7 @@ namespace ForestOverlay.Data
             Line(sb, "created", Created);
             Line(sb, "plugin", PluginVersion);
             Line(sb, "position", F(X) + " " + F(Y) + " " + F(Z));
+            if (HasLook) Line(sb, "look", F(Yaw) + " " + F(Pitch));
             Line(sb, "cave", InCave ? "1" : "0");
             Line(sb, "streaming", StreamingUnloaded ? "unloaded" : "kept");
             if (Pickups != null) Line(sb, "pickups", string.Join(";", Pickups.ToArray()));
@@ -560,6 +567,12 @@ namespace ForestOverlay.Data
                         }
                     case "data": s.Data = value; break;
                     case "resume": s.Resume = value; break;
+                    case "look":
+                        {
+                            string[] p = value.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                            s.HasLook = p.Length == 2 && TryF(p[0], out s.Yaw) && TryF(p[1], out s.Pitch);
+                            break;
+                        }
                     case "position":
                         {
                             string[] p = value.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);

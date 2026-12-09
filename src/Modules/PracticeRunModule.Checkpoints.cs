@@ -223,7 +223,7 @@ namespace ForestOverlay.Modules
                 while (_timer.DeltaHint + 1 < _timer.ReferenceAttempt.Samples.Count && _timer.ReferenceAttempt.Samples[_timer.DeltaHint + 1].T <= st.ResumeAt) _timer.DeltaHint++;
             _ghostHint = 0;
 
-            BeginRestartHold("checkpoint " + (st.Index + 1));
+            BeginRestartHold("checkpoint " + (st.Index + 1), true);
             if (!_restartHold.Holding) _timer.Status = "running from checkpoint " + (st.Index + 1) + "/" + _timer.Segment.Checkpoints.Count + " at " + Format(st.ResumeAt);
             _cpStatus.text = "Running from checkpoint " + (st.Index + 1) + " (clock " + Format(st.ResumeAt) + ") - practice, never a PB.";
             Ctx.Log.LogInfo("Run '" + _timer.Segment.Id + "': resumed from checkpoint " + (st.Index + 1) + "/" + _timer.Segment.Checkpoints.Count +

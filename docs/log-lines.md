@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-263 prefixes from 986 log calls.
+265 prefixes from 989 log calls.
 
 ## `ActionReaders`
 
@@ -772,6 +772,13 @@ Meaning: The runner switched the Debug views "Hide behind walls" option (collide
 Written by DebugViewModule.cs; info.
 
 - info `<..>` *(declared)*
+
+## `Holding the body failed`
+
+Meaning: Holding the player's body still during the restart hold (kinematic, no speed) failed; he may fall while held.
+Written by PlayerTeleport.cs; warning.
+
+- warning `Holding the body failed: <ex.Message>`
 
 ## `HUD column moved to`
 
@@ -1626,6 +1633,13 @@ Written by PracticeRunModule.Recordings.cs; info.
 - info `Recording: stopped (<why>) - too short, nothing kept.`
 - info `Recording: watching <..>.`
 
+## `Releasing the body failed`
+
+Meaning: Giving the body back to the game after the restart hold failed; it may stay kinematic until the next lock.
+Written by PlayerTeleport.cs; warning.
+
+- warning `Releasing the body failed: <ex.Message>`
+
 ## `Reload save on death`
 
 Meaning: Reload save on death: the slot reloaded in place and how long it took.
@@ -1723,6 +1737,7 @@ Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, P
 - info `Run '<seg.Id>': checkpoint <..> state not captured - <error>.`
 - info `Run '<seg.Id>': restoring checkpoint <..>/<seg.Checkpoints.Count>'s state (captured <..> UTC, clock <..>).`
 - info `Run '<_holdId>': held after the restart (<why>) until your first input.`
+- info `Run '<_holdId>': held still in the air until your first input (the game's lock lets a body in the air fall).`
 - info `Run '<_holdId>': hold ended (<_restartHold.LastEnd>).`
 - info `Run '<_timer.Segment.Id>': not held after the restart (<why>) - the first-input reader is not available.`
 - info `Run '<_timer.Segment.Id>': auto-restart<..>.`

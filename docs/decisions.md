@@ -187,10 +187,16 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
 ## Plugin
 
 - **A practice restart holds the clock and the player until the first
-  input** (author, 2026-11-28, T-0497): after ANY practice restart of a
-  timed segment - to the start and from a checkpoint - the run clock stands
-  and the player is held in place until the runner's first gameplay input,
-  so segmented runs get accurate times. The input list is the first-input
+  input** (author, 2026-11-28, T-0497; narrowed 2026-12-09, T-0570): after
+  a practice restart of a timed segment whose clock is running (a
+  checkpoint restore) or starts on the first input (the segment's start is
+  the `first-input` event, alone or in a list) the run clock stands and the
+  player is held in place - not moving at all, also in the air (T-0568) -
+  until the runner's first gameplay input, so segmented runs get accurate
+  times. A restart to a segment whose clock starts any other way (a start
+  zone you walk into, an item, a hotkey, another event) does not hold and
+  shows no notice. The game's pause menu opened while held gets the mouse;
+  the hold is as it was when it closes (T-0569). The input list is the first-input
   event's (T-0282: any Rewired action but camera look and Esc, plus the
   Horizontal / Vertical axes). On by default, no setting. While held a
   toast says "Waiting for your first move" and the status line says

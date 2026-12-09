@@ -346,6 +346,28 @@ namespace ForestOverlay.Tests
             Assert.Equal(s.Data, back.Data);
         }
 
+        // T-0571: the view at capture; old files have none (left as is).
+        [Fact]
+        public void LookRoundTripsAndIsAbsentInOldFiles()
+        {
+            string error;
+            Assert.False(SavestateFile.Parse(Sample().Write(), out error).HasLook);
+            Assert.DoesNotContain("look =", Sample().Write());
+
+            SavestateFile s = Sample();
+            s.HasLook = true;
+            s.Yaw = 250.5f;
+            s.Pitch = -30.25f;
+            SavestateFile back = SavestateFile.Parse(s.Write(), out error);
+            Assert.Null(error);
+            Assert.True(back.HasLook);
+            Assert.Equal(250.5f, back.Yaw, 2);
+            Assert.Equal(-30.25f, back.Pitch, 2);
+            Assert.Equal(s.Data, back.Data);
+
+            Assert.False(SavestateFile.Parse(s.Write().Replace("look = 250.50 -30.25", "look = oops"), out error).HasLook);
+        }
+
         [Fact]
         public void StoredLogsRoundTripAndAreUnsetInOldFiles()
         {

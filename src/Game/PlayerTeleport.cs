@@ -44,15 +44,7 @@ namespace ForestOverlay.Game
 
             try
             {
-                Type t = fpc.GetType();
-                if (t != _fpcType)
-                {
-                    _fpcType = t;
-                    _prevVelocityField = t.GetField("prevVelocity", Inst);
-                    _prevVelocityXZField = t.GetField("prevVelocityXZ", Inst);
-                    _jumpingTimerField = t.GetField("jumpingTimer", Inst);
-                    _jumpTimerStartedField = t.GetField("jumpTimerStarted", Inst);
-                }
+                ResolveFall(fpc.GetType());
 
                 bool inAir = _jumpTimerStartedField != null && (bool)_jumpTimerStartedField.GetValue(fpc);
                 float air = _jumpingTimerField != null ? (float)_jumpingTimerField.GetValue(fpc) : 0f;
@@ -79,6 +71,94 @@ namespace ForestOverlay.Game
                 bridge.Log.LogWarning("Ending the fall failed: " + ex.Message);
                 return "";
             }
+        }
+
+        // ------------------------------------------------------------------
+        // The body held still (T-0568, the restart hold): the game's
+        // LockView makes the rigidbody kinematic ONLY when Grounded (IL), so
+        // a player held in the air - a checkpoint captured mid-jump, a
+        // sinkhole drop - kept falling with every input locked (bridge
+        // 2026-12-09: Locked true, isKinematic false, -37.7 m/s after 1 s;
+        // the author's checkpoint fell to y -3800). Kinematic + zero
+        // velocity holds him (bridge: 2 s, position unchanged). Re-asserted
+        // every frame of the hold: the pause menu's close runs UnLockView,
+        // which clears isKinematic again. On release the body is dynamic
+        // again at zero speed - what a restore leaves (EndFall ends the
+        // saved fall on purpose) - and the startJumpTimer coroutine, which
+        // counts air time every frame regardless of the lock, is set back
+        // to its value when the hold began, so the wait is not a fall.
+        // ------------------------------------------------------------------
+        private static bool _bodyHeld;          // a hold is in progress
+        private static bool _bodyMadeKinematic; // and it was us who made the body kinematic
+        private static float _bodyAirTime;      // jumpingTimer when it began
+
+        /// Once a frame while a hold lasts. True on the frame it first
+        /// stopped a body in the air (for the log line).
+        public static bool HoldBody(this GameBridge bridge)
+        {
+            Component fpc = bridge.Fpc;
+            if (fpc == null) return false;
+            try
+            {
+                ResolveFall(fpc.GetType());
+                if (!_bodyHeld)
+                {
+                    _bodyHeld = true;
+                    _bodyMadeKinematic = false;
+                    _bodyAirTime = _jumpingTimerField != null ? (float)_jumpingTimerField.GetValue(fpc) : 0f;
+                }
+                Rigidbody body = fpc.GetComponent<Rigidbody>();
+                if (body == null || body.isKinematic) return false;
+                body.velocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+                body.isKinematic = true;
+                bool first = !_bodyMadeKinematic;
+                _bodyMadeKinematic = true;
+                // On the ground the game's LockView would have done it too
+                // (the hold's first frame runs before the host's lock).
+                return first && _jumpTimerStartedField != null && (bool)_jumpTimerStartedField.GetValue(fpc);
+            }
+            catch (Exception ex)
+            {
+                bridge.Log.LogWarning("Holding the body failed: " + ex.Message);
+                return false;
+            }
+        }
+
+        /// The hold is over: the body as the game moves it again, at rest.
+        public static void ReleaseBody(this GameBridge bridge)
+        {
+            if (!_bodyHeld) return;
+            _bodyHeld = false;
+            bool ours = _bodyMadeKinematic;
+            _bodyMadeKinematic = false;
+            Component fpc = bridge.Fpc;
+            if (fpc == null) return;
+            try
+            {
+                ResolveFall(fpc.GetType());
+                if (_jumpingTimerField != null) _jumpingTimerField.SetValue(fpc, _bodyAirTime);
+                if (!ours) return;   // the game's own lock made it kinematic: UnLockView undoes it
+                Rigidbody body = fpc.GetComponent<Rigidbody>();
+                if (body == null) return;
+                body.isKinematic = false;
+                body.velocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+            }
+            catch (Exception ex)
+            {
+                bridge.Log.LogWarning("Releasing the body failed: " + ex.Message);
+            }
+        }
+
+        private static void ResolveFall(Type t)
+        {
+            if (t == _fpcType) return;
+            _fpcType = t;
+            _prevVelocityField = t.GetField("prevVelocity", Inst);
+            _prevVelocityXZField = t.GetField("prevVelocityXZ", Inst);
+            _jumpingTimerField = t.GetField("jumpingTimer", Inst);
+            _jumpTimerStartedField = t.GetField("jumpTimerStarted", Inst);
         }
 
         // ------------------------------------------------------------------

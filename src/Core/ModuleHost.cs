@@ -443,8 +443,12 @@ namespace ForestOverlay.Core
             {
                 _cursor.Release();
                 // Freecam with the window closed: LockView freed the mouse,
-                // but the view is steered with it.
-                if (hold) _cursor.EnsureLocked();
+                // but the view is steered with it. Never under the game's
+                // pause menu: it frees the mouse for its own buttons, and
+                // relocking it every frame left the menu with no cursor
+                // (T-0569, the restart hold; bridge 2026-12-09). The menu's
+                // close locks it again and the lock above is re-asserted.
+                if (hold && !MenuClose.PauseMenuOpen()) _cursor.EnsureLocked();
             }
 
             // Clicks and keys go to the overlay, not the game - otherwise a

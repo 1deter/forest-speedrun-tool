@@ -5,6 +5,33 @@ namespace ForestOverlay.Tests
 {
     public class RestartHoldTests
     {
+        private static Trigger Start(TriggerKind kind, string evt)
+        {
+            Trigger t = new Trigger();
+            t.Kind = kind;
+            t.EventName = evt;
+            return t;
+        }
+
+        // T-0570 (author 2026-12-09): hold only when the clock runs or
+        // starts on the first input.
+        [Fact]
+        public void Wanted_OnlyForARunningClockOrAFirstInputStart()
+        {
+            Assert.False(RestartHold.Wanted(false, Start(TriggerKind.Zone, null)));
+            Assert.False(RestartHold.Wanted(false, Start(TriggerKind.Item, null)));
+            Assert.False(RestartHold.Wanted(false, Start(TriggerKind.Manual, null)));
+            Assert.False(RestartHold.Wanted(false, Start(TriggerKind.None, null)));
+            Assert.False(RestartHold.Wanted(false, Start(TriggerKind.Event, "hold-interact")));
+            Assert.True(RestartHold.Wanted(false, Start(TriggerKind.Event, "first-input")));
+            Assert.True(RestartHold.Wanted(false, Start(TriggerKind.Event, "hold-interact|first-input")));
+            Assert.True(RestartHold.Wanted(false, Start(TriggerKind.Event, "First-Input")));
+            // An event name only matches as an event trigger.
+            Assert.False(RestartHold.Wanted(false, Start(TriggerKind.Zone, "first-input")));
+            // A checkpoint restore resumes a running clock: always held.
+            Assert.True(RestartHold.Wanted(true, Start(TriggerKind.Zone, null)));
+        }
+
         [Fact]
         public void NoReader_NeverHolds()
         {

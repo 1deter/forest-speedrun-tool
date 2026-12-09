@@ -245,8 +245,9 @@ namespace ForestOverlay.Modules
             if (source == ArmSource.None) return;
 
             if (!_timer.PlaceAtSpot(_practice.CurrentSegment, source, cause)) return;
-            // Every restart holds; a Go (a plain teleport) does not.
-            if (RestartHold.IsRestartCause(cause)) BeginRestartHold("start");
+            // A restart holds when the clock starts on the first input
+            // (T-0570); a Go (a plain teleport) never does.
+            if (RestartHold.IsRestartCause(cause)) BeginRestartHold("start", false);
         }
 
         private Vector3 PlayerPosition()

@@ -1,7 +1,8 @@
 namespace ForestOverlay.Data
 {
     // ------------------------------------------------------------------
-    // The hold after a practice restart (T-0497, author 2026-11-28): the
+    // The hold after a practice restart (T-0497, author 2026-11-28; only
+    // when the wait would count - Wanted, T-0570): the
     // run clock stands and the player is held in place until the runner's
     // first gameplay input, so a segmented run's time does not count the
     // wait between the restore and the first move.
@@ -28,6 +29,19 @@ namespace ForestOverlay.Data
         {
             return cause == "start-state restore" || cause == "F7 restart" ||
                    cause == "keep loaded restart" || cause == "auto-restart";
+        }
+
+        /// Whether a restart holds (T-0570, author 2026-12-09): only when
+        /// the clock is running already (`clockRunning`: a checkpoint
+        /// restore resumes it) or the segment's start is the first-input
+        /// event (alone or in a '|' list) - then the wait would count.
+        /// A start zone you walk into, an item, a hotkey or any other
+        /// event starts the clock itself: no hold, no notice.
+        public static bool Wanted(bool clockRunning, Trigger start)
+        {
+            if (clockRunning) return true;
+            return start.Kind == TriggerKind.Event &&
+                   TriggerEvaluator.EventMatches(start.EventName, TriggerParser.FirstInput);
         }
 
         /// Seconds of a cursor on screen with no window or pause menu of
