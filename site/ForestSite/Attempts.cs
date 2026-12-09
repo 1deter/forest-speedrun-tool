@@ -269,7 +269,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         return new
         {
             id, runner = row.Runner, runnerName = name, category = row.Category, spot = row.Spot,
-            plugin = j?.Plugin, started = j?.Started, startedAt = j?.StartedAt, mode = j?.Mode,
+            plugin = j?.Plugin, started = j?.Started, startedAt = j?.StartedAt, mode = j?.Mode, start = j?.Start,
             online = row.Nonce != null, issued = Iso(row.IssuedMs), received = Iso(row.LogMs), checkpoints = cps.Count,
             ended = row.LogMs != null, endReason = row.EndReason, durationMs = row.EndMs, finalTimerMs = row.FinalTimerMs,
             steps = row.Steps, flags = j?.Flags ?? 0, verdict = j?.Verdict ?? "running", why = j?.Why ?? Lines(row.Why),
@@ -453,7 +453,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
                                  string Plugin, string Started, string StartedAt, string Mode, int Flags, object Category, object Moves,
                                  List<string> Rundown, object Events, object EventGroups, string Verdict, string[] Why, object Findings,
                                  object Recording, string Report, object Loads, List<double[]> Path, bool ModApi, string Mods,
-                                 ILookup<string, (int N, long RealMs, long TimerMs)> Codes, object Checks);
+                                 ILookup<string, (int N, long RealMs, long TimerMs)> Codes, object Checks, object Start);
 
     /// The logs' size the cache may hold (characters of log text); past it,
     /// it starts again. Settable for the tests.
@@ -531,7 +531,8 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             new { verdict = row.Verdict, why, judged = cat == null || cat.AntiSplice }, ShownReport(report), LoadsView(replay), PathOf(text),
             ModApiSession(replay, parsed), ModsSession(replay, parsed),
             replay.Steps.ToLookup(st => st.Code ?? "", st => (st.N, st.RealMs, st.TimerMs)),
-            implausible.Select(x => new { realMs = x.RealMs, text = x.Text }).ToList());
+            implausible.Select(x => new { realMs = x.RealMs, text = x.Text }).ToList(),
+            Categories.StartView(parsed));
         lock (_judged)
         {
             _verdicts[id] = (j.LogMs, j.AllowedVersion, j.CategoryId, j.CategoryVersion, j.CategoryFound, j.Verdict);

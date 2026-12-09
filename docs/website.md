@@ -753,6 +753,19 @@ published** (the moderators publish on /admin; every live category is a
 draft today, so the live site shows nothing yet), and **in their own
 section**, apart from the runners' spots.
 
+- **A new-game start** (T-0539): /admin's category form has a **Start**
+  field (New game / By hand); New game writes `start = newgame`, By hand
+  writes nothing. The report's `newgame = <difficulty> <spawn> <hash>`
+  line is judged in `Categories.Judge` whatever the category: the hash
+  must be `RunReport.ExpectedNewGameHash()` (red: "the start does not
+  match its difficulty and spawn", also for an unknown spawn); the
+  difficulty is still `GameMismatch`'s. A `start = newgame` category whose
+  attempt has no such line is **amber** (an older plugin or a start by
+  hand: unproven, not wrong; amber not accepted turns it red as for any
+  amber). The attempt page's *Start* row shows the difficulty and spawn
+  (`Categories.SpawnName` - the marker until T-0596 names them; the one
+  place to change).
+
 - **What counts**: a run mode attempt (`attempts`, docs/run-mode.md) whose
   category names a *published* category - by id, or by name as a run
   spot's `run = ` can (`Categories.IsPublished` reads it the same way) -

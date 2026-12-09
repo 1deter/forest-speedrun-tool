@@ -487,7 +487,10 @@ How it works:
   not have is amber; **anti-splice off** = the receipt's amber (offline,
   gaps) is not judged, its red still is; **amber not accepted** turns
   amber red. The attempt page shows the version's rules, banned moves and
-  unlocked features.
+  unlocked features. A `start = newgame` category (/admin's Start field)
+  also judges the report's `newgame` line: a hash that is not its
+  difficulty + spawn's is red; no line in such a category is amber;
+  the attempt page shows the spawn.
 - **Plugin** (`Modules/RunModeModule.Categories`): fetched 6 s after
   startup, every 2 minutes, when an attempt ends and when the Runs tab
   opens (T-0254; no *Check categories* button), kept in
