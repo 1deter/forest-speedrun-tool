@@ -326,6 +326,7 @@ One line each, numbered as in [`docs/gotchas.md`](../gotchas.md) (full story, ve
 116. **A view gathered around the player goes stale under a flown camera** - the replay camera is a second freecam; place it around `DrawTarget.FreeCam`, else the player; a version named in a report is a guess until the session log agrees (`Replay camera: on`, a constant verts/frame) (T-0389). [judgement]
 119. **A real mouse does not report every frame** - a per-frame raw delta is zero on many frames while the mouse moves; gate on a hold-off or smoothed velocity, never "moved this frame" (T-0383). [check: in game]
 122. **A prefix on a tiny getter misses callers compiled before the patch** - Mono inlines it at the caller's JIT; transpile the readers that must see it, and test with a caller the game already ran, not by reflection (T-0431). [check: in game]
+127. **A process the game starts is still the game to Steam and to Doorstop** - it inherits `DOORSTOP_DISABLE=TRUE` (a game it starts has no BepInEx) and Steam ignores `steam://rungameid` while it lives; hand it to `explorer.exe` (T-0606). [check: ProfileSwitchTests]
 
 ### Restores (savestates)
 

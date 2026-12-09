@@ -39,9 +39,38 @@ namespace ForestOverlay.Tests
         {
             string a = ProfileSwitch.RelaunchScript(4321, @"C:\Games\The Forest\TheForest.exe");
             Assert.Contains("PID eq 4321", a);
-            Assert.True(a.IndexOf("steam://rungameid/242760") > a.IndexOf(":go"));
-            Assert.True(a.IndexOf("TheForest.exe\"") > a.IndexOf("steam://"));
+            // Steam is asked only after the game is gone and Steam no longer marks it running.
+            Assert.True(a.IndexOf("steam://rungameid/242760") > a.IndexOf(":gone"));
+            Assert.True(a.IndexOf("steam://rungameid/242760") > a.IndexOf(@"HKCU\Software\Valve\Steam\Apps\242760"));
+            Assert.True(a.IndexOf("IMAGENAME eq TheForest.exe") > a.IndexOf("steam://"));
             Assert.Contains(@"cd /d ""C:\Games\The Forest""", a);
+            Assert.Contains(@"start """" ""C:\Games\The Forest\TheForest.exe""", a);
+        }
+
+        [Fact]
+        public void RelaunchTurnsTheLoaderBackOnAndIsPlainCmdText()
+        {
+            string a = ProfileSwitch.RelaunchScript(1, @"C:\TheForest.exe");
+            // The game's environment holds DOORSTOP_DISABLE=TRUE: a child started with it has no BepInEx.
+            Assert.True(a.IndexOf("set DOORSTOP_DISABLE=\r\n") > 0 && a.IndexOf("set DOORSTOP_DISABLE=") < a.IndexOf("start \"\" steam://"));
+            Assert.StartsWith("@echo off\r\nchcp 65001 >nul\r\n", a);
+            // CRLF on every OS (cmd's goto misreads LF-only files).
+            Assert.Equal(a.Split('\n').Length, a.Split(new[] { "\r\n" }, System.StringSplitOptions.None).Length);
+            Assert.Contains(@"cd /d ""C:\""", a);
+        }
+
+        [Theory]
+        [InlineData(@"C:\Games\The Forest\TheForest.exe", @"C:\Games\The Forest", "TheForest.exe")]
+        [InlineData(@"D:/Steam/The Forest/TheForest.exe", @"D:/Steam/The Forest", "TheForest.exe")]
+        [InlineData(@"C:\TheForest.exe", @"C:\", "TheForest.exe")]
+        [InlineData("TheForest.exe", "", "TheForest.exe")]
+        [InlineData(null, "", "")]
+        public void SplitsAWindowsPathOnAnyOs(string path, string dir, string name)
+        {
+            string d, n;
+            ProfileSwitch.SplitWindowsPath(path, out d, out n);
+            Assert.Equal(dir, d);
+            Assert.Equal(name, n);
         }
     }
 }

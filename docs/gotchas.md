@@ -1282,3 +1282,17 @@ The full story behind each lesson; the one-line index is split by area (`docs/ar
     the worktree's `tasks/tasks.jsonl` and `bump.py` on main refused with
     "no checker accept". Give the checker only `Check T-n` from main, or
     copy the task's line across before the bump.
+
+127. **A process the game starts is still the game to Steam and to
+    Doorstop.** (2026-12-09, T-0562 / T-0606, v0.24.448's tool switch.)
+    The relaunch `.cmd` was started by the game (`cmd.exe`,
+    `UseShellExecute = false`). Steam kept the app marked running while
+    that cmd lived, so its `steam://rungameid/242760` started nothing; the
+    20 s exe fallback then started the game with the environment the cmd
+    inherited, `DOORSTOP_DISABLE=TRUE` (Doorstop sets it for children), so
+    it came up without BepInEx. Both proved live (game-notes.md
+    *Restarting the game from inside it*). Fixed by handing the file to
+    `explorer.exe` (its own process tree and the user's environment),
+    clearing `DOORSTOP_*` in the script anyway, waiting for Steam's
+    `Running` flag to drop before asking, and the exe only when Steam
+    never brings the game up.

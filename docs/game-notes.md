@@ -6136,6 +6136,37 @@ kept 11 roots / 10 whole, a Full load re-broke the captured one).
   every launch and, if it ever saw the base run (or could not tell),
   `Statics.SafeToRead` gates on every base class's `.cctor` too.
 
+## Restarting the game from inside it: Steam and Doorstop (bridge + registry + process tree, 2026-12-09, T-0562)
+
+Why the tool switch's relaunch first came back without ForestOverlay
+(`ProfileSwitch.RelaunchScript`, `UpdateModule.ApplySwitch`):
+
+- **The game's environment turns BepInEx off in any child.** Doorstop 3
+  (`winhttp.dll`, `doorstop_config.ini` with `ignore_disable_switch =
+  false`) sets `DOORSTOP_DISABLE=TRUE`, `DOORSTOP_INITIALIZED=TRUE` and
+  `DOORSTOP_INVOKE_DLL_PATH` in the game's own environment
+  (`Environment.GetEnvironmentVariable` over the bridge), and a process
+  started from the game inherits them. A `TheForest.exe` started by a
+  `cmd` child of the game: no BepInEx at all (`LogOutput.log` untouched
+  30 s after Play). The same with the `DOORSTOP_*` variables cleared
+  (`set DOORSTOP_DISABLE=` ...) in that cmd: BepInEx and `Profile:
+  Practice` as normal.
+- **Steam counts the app as running while any child of the game lives,
+  and drops a launch asked meanwhile.** `HKCU\Software\Valve\Steam\Apps\242760`
+  `Running` stayed `0x1` for as long as a `cmd` the game started lived
+  after the game had exited, went `0x0` about 2 s after that cmd ended,
+  and a `steam://rungameid/242760` asked while it was `0x1` started
+  nothing, then or later (not queued). The game also carries
+  `SteamAppId=242760` / `SteamGameId`.
+- **`explorer.exe <file.cmd>` run from the game hands the file to the
+  shell's explorer**: the cmd's parent is an `explorer.exe /factory,...
+  -Embedding` (not the game), its environment is the user's (no
+  `DOORSTOP_*`, no `SteamAppId`), and Steam's `Running` went `0x0` while
+  it still lived. The relaunch goes this way; the switch then came back
+  through Steam (new `TheForest.exe` a child of `steam.exe`) 4 s after
+  Restart now, both directions, with Unity's "TheForest Configuration"
+  dialog as on any Steam start.
+
 ## How to extend this file
 
 0. **Decompiled C#** (2026-10-03, the overnight sweep) - for reading whole
