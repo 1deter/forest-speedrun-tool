@@ -142,6 +142,7 @@ namespace ForestOverlay.Modules
         {
             StallWatch.At(StallWatch.Hook.Window, Index);
             WinPx.K = _f;
+            ReleaseFocusIfAsked();
             try { DrawLauncher(); }
             finally { WinPx.K = 1f; StallWatch.Leave(); }
         }
@@ -170,6 +171,7 @@ namespace ForestOverlay.Modules
         {
             StallWatch.At(StallWatch.Hook.Window, Index);
             WinPx.K = _f;
+            ReleaseFocusIfAsked();
             try
             {
                 int i = id - PanelIdBase;
@@ -192,6 +194,26 @@ namespace ForestOverlay.Modules
         }
 
         // --- the search menu ---
+        // The text box focus: read where IMGUI knows it (OnGUI), released there too.
+        // GUI.FocusControl keeps a NAME that refocuses the box at every layout, so a
+        // keyboardControl set to 0 elsewhere is overwritten; clear the name.
+        private bool _boxFocused, _leaveAsked;
+
+        // In the search view only its own box counts (a stray keyboard control id must not eat Esc for ever).
+        private bool TextFocused() { return _search ? _boxFocused : GUIUtility.keyboardControl != 0; }
+        private void AskLeaveFocus() { _leaveAsked = true; }
+
+        private void ReleaseFocusIfAsked()
+        {
+            if (!_leaveAsked) return;
+            _leaveAsked = false;
+            Ctx.Log.LogInfo("UiMode: focus released (control " + GUIUtility.keyboardControl + ", name '" + GUI.GetNameOfFocusedControl() + "')");
+            GUI.FocusControl("");
+            GUIUtility.keyboardControl = 0;
+            _boxFocused = false;
+            _focusSearch = false;
+        }
+
         private bool _search;
         private string _query = "";
         private string _queryShown = null;
@@ -347,7 +369,7 @@ namespace ForestOverlay.Modules
                     // closes the overlay.
                     if (_pauseEntry == null || !_pauseEntry.OverlayOpen)
                     {
-                        if (GUIUtility.keyboardControl != 0) GUIUtility.keyboardControl = 0;
+                        if (TextFocused()) { _leaveAsked = true; ReleaseFocusIfAsked(); }
                         else { e.Use(); TogglePanel(); return; }
                     }
                     e.Use();
@@ -358,6 +380,7 @@ namespace ForestOverlay.Modules
             WinPx.Label(new Rect(Pad, 30f, w, 22f), "SEARCH", UiKit.Title);
             GUI.SetNextControlName("fo-search");
             string q = WinPx.TextField(new Rect(Pad, 56f, w, 24f), _query);
+            if (Event.current.type == EventType.Repaint) _boxFocused = GUI.GetNameOfFocusedControl() == "fo-search";
             if (_focusSearch && Event.current.type == EventType.Repaint) { GUI.FocusControl("fo-search"); _focusSearch = false; }
             if (!ReferenceEquals(q, _query) && q != _query) { _query = q; _selected = 0; }
             if (_queryShown != _query)

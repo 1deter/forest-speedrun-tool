@@ -41,8 +41,8 @@ namespace ForestOverlay.Game
         private static int _handledFrame = -1;
 
         private readonly ManualLogSource _log;
-        private readonly Action _open, _close;
-        private readonly Func<bool> _shown;
+        private readonly Action _open, _close, _leave;
+        private readonly Func<bool> _shown, _textFocused;
         private readonly PauseBack _back = new PauseBack();
         private readonly List<string> _names = new List<string>();
         private readonly List<float> _ys = new List<float>();
@@ -55,8 +55,10 @@ namespace ForestOverlay.Game
         private Harmony _harmony;
 
         /// open / close: the overlay window; shown: whether it is open.
-        public PauseMenuEntry(ManualLogSource log, Action open, Action close, Func<bool> shown)
+        public PauseMenuEntry(ManualLogSource log, Action open, Action close, Func<bool> shown, Func<bool> textFocused, Action leave)
         {
+            _textFocused = textFocused;
+            _leave = leave;
             _log = log;
             _open = open;
             _close = close;
@@ -98,7 +100,7 @@ namespace ForestOverlay.Game
             {
                 if (!e._back.OverlayOpen) return;
                 _handledFrame = f;
-                PauseBackStep step = e._back.Press(GUIUtility.keyboardControl != 0);
+                PauseBackStep step = e._back.Press(e._textFocused());
                 if (step == PauseBackStep.CloseOverlay) e._pendingBack = true;
                 else if (step == PauseBackStep.LeaveTextBox) e._pendingLeave = true;
             }
@@ -144,7 +146,7 @@ namespace ForestOverlay.Game
                 // The first Esc only leaves the box (the focus is let go here: an
                 // injected Esc never reaches IMGUI's own handling of the key).
                 _pendingLeave = false;
-                GUIUtility.keyboardControl = 0;
+                _leave();   // the overlay lets go of the focus inside OnGUI (a key set here is overwritten there)
                 _log.LogInfo("PauseEntry: Esc left the text box");
             }
             else if (_pendingBack)

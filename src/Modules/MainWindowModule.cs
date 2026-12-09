@@ -62,7 +62,7 @@ namespace ForestOverlay.Modules
             UiFont.Resolve(ctx.Log);
             _modeCfg = ctx.Config.Bind("UI", "Mode", UiMode.Window,
                 "How the overlay shows itself: Window (one window with tabs), Panels (a list, each tab its own panel) or Search (a search menu; / opens it in any mode).");
-            _pauseEntry = new Game.PauseMenuEntry(ctx.Log, OpenFromPause, CloseFromPause, WindowShown);
+            _pauseEntry = new Game.PauseMenuEntry(ctx.Log, OpenFromPause, CloseFromPause, WindowShown, TextFocused, AskLeaveFocus);
             _pauseEntry.Install(OverlayPlugin.PluginGuid);
         }
 
@@ -293,6 +293,7 @@ namespace ForestOverlay.Modules
 
         private void DrawContents(int id)
         {
+            ReleaseFocusIfAsked();
             EnsureStyles();
 
             HudWidgets hudw = Host.Hud.Widgets;

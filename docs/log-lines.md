@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-269 prefixes from 1011 log calls.
+269 prefixes from 1012 log calls.
 
 ## `ActionReaders`
 
@@ -2416,10 +2416,11 @@ Written by UiFont.cs; info / warning.
 
 ## `UiMode`
 
-Meaning: The overlay's UI mode: switched (ONE WINDOW / PANELS / SEARCH MENU), a panel opened or closed in Panels, the search menu opened (n entries) and what Enter acted on.
+Meaning: The overlay's UI mode: switched (ONE WINDOW / PANELS / SEARCH MENU), a panel opened or closed in Panels, the search menu opened (n entries) what Enter acted on, and the focus released by an Esc (the control and name that held it).
 Written by MainWindowModule.Modes.cs; info.
 
 - info `UiMode: <..>`
+- info `UiMode: focus released (control <GUIUtility.keyboardControl>, name '<..>')`
 - info `UiMode: panel <..>`
 - info `UiMode: search acts on <..>`
 - info `UiMode: search opened (<_sLabels.Count> entries)`
