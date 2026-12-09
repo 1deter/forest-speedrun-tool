@@ -91,14 +91,17 @@ namespace ForestOverlay.Core
             _hud.Settings = new HudSettings(ctx.Config);
             _hud.Settings.Log = ctx.Log;
             _hud.Widgets = new HudWidgets(ctx.Config, _hud.Settings, ctx.ConfigDirectory, ctx.Log);
-            Profile = ctx.Config.Bind("General", "Profile", ModuleProfile.Practice,
+            ProfileEntry = ctx.Config.Bind("General", "Profile", ModuleProfile.Practice,
                 "Which modules load. Practice: every tool (the default). Race: only the run file's modules " +
                 "(run mode, the timer, uploads, the game fixes) - no practice or developer tools and none of their patches. " +
-                "A restart applies it.").Value;
+                "A restart applies it. The Updates tab switches it in one click.");
+            Profile = ProfileEntry.Value;
         }
 
         /// Which modules this session constructs (T-0471); read once at startup.
         public readonly ModuleProfile Profile;
+        /// The config entry behind Profile (the Updates tab's switch writes it, T-0562).
+        public BepInEx.Configuration.ConfigEntry<ModuleProfile> ProfileEntry;
         /// Modules the profile left unconstructed.
         public int Skipped { get; private set; }
 
