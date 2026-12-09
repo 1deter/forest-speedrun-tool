@@ -68,6 +68,13 @@ it is held `ui design pass` (e.g. the admin category rework, T-0607).
 How to work (author, same day): slower, one system at a time until it is
 really polished, design before implementation - not a long list of ideas
 built at once.
+**Releases by milestone** (author, same day, T-0610 - until it is built
+the release skill is unchanged): work is confirmed on Dev builds of main;
+a release is cut at a milestone (the first: the refactor done) as 0.25,
+0.26 ... 1.0, with one changelog grouped for runners (New / Changed /
+Fixed); a patch release only for a fix runners need before the next
+milestone. The loop counts confirmed work as progress (T-0608) and new
+ideas go to an inbox with a limit on open work (T-0609).
 
 **After v1:** the bot and knowledge work (paused), T-0046 (maintainability,
 a lighter repo), T-0291 (a light build without the practice tools), T-0293
