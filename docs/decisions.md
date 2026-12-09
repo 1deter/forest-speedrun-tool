@@ -68,6 +68,11 @@ it is held `ui design pass` (e.g. the admin category rework, T-0607).
 How to work (author, same day): slower, one system at a time until it is
 really polished, design before implementation - not a long list of ideas
 built at once.
+Done means built for quality, not only confirmed (author, same day, on
+T-0608): progress is work confirmed in game *and* built with quality in
+mind - the cause fixed rather than a quick patch that merely passes, the
+code left cleaner than found; a shortcut is put to the author, never
+taken quietly.
 **Releases by milestone** (author, same day, T-0610 - until it is built
 the release skill is unchanged): work is confirmed on Dev builds of main;
 a release is cut at a milestone (the first: the refactor done) as 0.25,
