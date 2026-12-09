@@ -204,7 +204,7 @@ namespace ForestOverlay.Core
                 _docked[line] = w.Docked;
                 _before[line] = w.Before;
                 _after[line] = w.After;
-                _trendOn[line] = w.Trend && HudLines.All[line].Trend;
+                _trendOn[line] = PracticePack.Loaded && w.Trend && HudLines.All[line].Trend;
             }
             _layout.DockedKeys(_dockedKeys);
             _dockedLines.Clear();
@@ -697,7 +697,8 @@ namespace ForestOverlay.Core
             bool scrolls = contentH > viewH;
             float cw = scrolls ? w - 18f : w;
             _scroll = WinPx.BeginScrollView(new Rect(0f, y, w, viewH), _scroll, new Rect(0f, 0f, cw, contentH));
-            float ry = DrawProfiles(0f, cw);
+            // Profiles and the trend colour are practice tooling (T-0482, rule 12): only with the practice file.
+            float ry = PracticePack.Loaded ? DrawProfiles(0f, cw) : 0f;
             // The on-screen panels first (author, 2026-10-10: set up where
             // they are shown, and visible - not under 24 value rows).
             if (host != null)
@@ -763,7 +764,7 @@ namespace ForestOverlay.Core
             }
             UiKit.Hint(textR, TextTip);
 
-            if (HudLines.All[i].Trend)
+            if (PracticePack.Loaded && HudLines.All[i].Trend)
             {
                 x -= Gap + TrendW;
                 Rect trendR = new Rect(x, ry, TrendW, h);
