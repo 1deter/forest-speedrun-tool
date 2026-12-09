@@ -1963,6 +1963,151 @@ game" and the rebuild runs the setup itself; a family's members all
 spawn in the spawn routine's first frame (`spawnRegularMale` yields only
 after its loop): 0.08 s.
 
+## A new game: the plane crash site, the opening skip and the start values (IL + bridge, 2026-12-09, T-0547)
+
+**The flow** (IL). `TitleScreen.OnNewGame(DifficultyModes)` (the
+`OnNewPeacefulGame` / `Normal` / `Hard` / `HardSurvival` / `Creative`
+buttons) loads ForestMain; `LoadSave.Awake` sets
+`UnityEngine.Random.seed` to the UTC Unix second.
+`PlaneCrashController.InitPlaneCrashSequence` yields each frame while
+`Scene.LoadSave` exists, then (not `Crashed`, `ShowCrash`,
+`Scene.PlaneCrashAnimGO` active) starts `TriggerCutScene.beginPlaneCrash`.
+Its first frame sets `Clock.planecrash = true` and `TimeOfDay = 302`,
+locks the player and calls `planeCrashHeight.beginPlaneCrash` ->
+`setPlanePosition` + `startOnPlane`.
+
+**The site pick** (`planeCrashHeight.setPlanePosition`, IL). It sets
+`Random.seed` to the UTC Unix second again, then `crashSite =
+overrideCrashSite ? setCrashSite : Random.Range(0, markers.Length)`, the
+global `UnityEngine.Random` stream and the only draw in the method.
+`PlaneCrashLocations.markers` = the objects tagged `crashMarker` that
+are active, ordered by name as strings, so `planecrashPos10` sorts
+before `planecrashPos2`. `crashMarker = markers[crashSite]` is where the
+flight comes in: the plane root goes 500 m up there, turned to the
+marker's yaw. Where the wreck ends up is `finalPositions[crashSite]`, the
+marker's child 0 (`HullRef`): `TriggerCutScene.FinalizePlanePosition`
+(from `CleanUp`) puts the plane there and moves `Scene.PlaneGreebles`
+with it. `setPlanePosition` logs `setPlanePosition site=<n>` through
+`Debug.Log`, which does not reach LogOutput.log.
+
+**12 sites** (bridge, 2026-12-09). `_crashMarkers` holds 16 markers;
+`planecrashPos0`, `6`, `13` and `15` are inactive and never drawn.
+
+| index | marker | wreck (`HullRef`) position | wreck yaw |
+|---|---|---|---|
+| 0 | planecrashPos1 | (-577.19, 127.62, 1437.10) | 333.3 |
+| 1 | planecrashPos10 | (-117.11, 90.21, 1496.41) | 317.9 |
+| 2 | planecrashPos11 | (-928.96, 130.51, 998.02) | 31.4 |
+| 3 | planecrashPos12 | (-211.94, 171.54, 563.20) | 281.3 |
+| 4 | planecrashPos14 | (893.66, 97.24, 349.33) | 290.6 |
+| 5 | planecrashPos2 | (239.32, 69.85, 849.33) | 20.3 |
+| 6 | planecrashPos3 | (443.30, 69.98, 645.09) | 240.9 |
+| 7 | planecrashPos4 | (816.57, 88.10, 621.10) | 121.5 |
+| 8 | planecrashPos5 | (-246.74, 167.24, 417.52) | 174.8 |
+| 9 | planecrashPos7 | (447.31, 81.60, 246.90) | 97.0 |
+| 10 | planecrashPos8 | (355.70, 66.27, 1055.42) | 10.6 |
+| 11 | planecrashPos9 | (-437.69, 128.03, 1416.01) | 296.1 |
+
+Index 7 is the `axe-held` state's wreck, index 10 is Slot 1's, and index
+4 is the T-0469 "Normal Any%" preset's (`tests/e2e/states/normal.fosave`,
+player at (895.3, 100.3, 348.9)).
+
+**The game's own override pins the site** (bridge, 2026-12-09).
+`planeCrashHeight.overrideCrashSite` (bool) and `setCrashSite` (int) are
+serialized fields, false / 0 in the shipped scene. A vanilla Normal game
+got `crashSite` 9, and at control the player stood at (449.0, 84.7,
+247.0), beside index 9's `HullRef`. Four more Normal games had both fields
+set over the bridge on `planecrash_ANIM_crash/HullTop/Hull` while
+`Scene.LoadSave` still existed:
+
+- 5: `crashSite` 5, player (239.7, 72.8, 851.2), shot `t0547-site5`.
+- 0: `crashSite` 0, player (-578.3, 130.6, 1438.6).
+- 7: `crashSite` 7, player (817.9, 91.3, 620.6), shot `t0547-site7-ff10`.
+- 4: `crashSite` 4, player (891.74, 100.12, 349.77), shot
+  `t0547-site4-ff10`.
+
+The window is short: `LoadSave` was there for about 0.6 s (3 bridge
+frames). A tool should patch `setPlanePosition` rather than time a set.
+With the override the method skips its one `Random.Range` draw, so the
+stream is one draw behind vanilla for that second's seed. The stream is
+not reproducible in vanilla anyway: it is seeded from the wall clock
+twice, and every greeble spawn seeds it again (`GreebleZone.SpawnIndex`:
+`set_seed(GetRandomSeed() + i)`, then `set_seed(GetRandomSeed())`, IL).
+One `Random.Range(0, markers.Length)` in a postfix puts the stream back
+to exactly vanilla's state.
+
+**The skip** (IL, then a bridge `press Jump`). `TriggerCutScene.Update`
+runs the skip while `!skipOpening`, `Clock.planecrash` holds and the pause
+menu is closed. It fires on `Jump` or `Skip` button down, or on the static
+`FastStart` (the console's `faststart on`). The skip turns `SpaceTut` and
+`LightsFlight` off, sends `toSkipOpening` to `pmTrigger` and sets
+`skipOpening = true`. A press on the first polled frame with
+`planecrash` true was taken. `FastStart` also skips `startPlayerInPlane`'s
+`introStandBool` stand-up, so it is not the same as a press.
+
+**The cost** (bridge, 2026-12-09, bridge clicks):
+
+| Step | Measured |
+|---|---|
+| Click to the plane, fresh process | ~5 s: `Load ForestMain_v08` 2.08 s + `Activation` 2.97 s |
+| Click to the plane, later new games in the same process | 3.1-3.4 s |
+| Skip to `Clock.planecrash` false (`disablePlaneCrash`) | ~4 s |
+| Skip to control | 14.4-15.5 s (three runs) |
+
+The skip-to-control sequence (crash, Timmy, wake-up, stand-up) cannot be
+skipped.
+
+**Fast-forward through control.** With `Time.timeScale` 10 from the
+skip, control came about 2.3 s of real time later. At site 4 the player
+then stood at (891.74, 100.12, 349.77), yaw 290.18. A vanilla site-4 game
+at 1x stood at (891.73, 100.12, 349.77), yaw 290.18. Health and energy
+were the same, Inventory was in World view, and the view matched the 1x
+runs. `doStart`'s `Invoke` and the coroutines' waits run on scaled time,
+so the game time at control is the same as at 1x. FMOD audio still plays
+in real time (*Cutscene sounds under a fast-forward*).
+
+**The control frame** (IL). It is the end of
+`TriggerCutScene.startPlayerInPlane`, which `CleanUp` starts. The routine
+yields while animator layer 2's state is tagged `getup`. Then it turns
+`weaponRight` on, calls `UnLockView`, sets `FpCharacter.enabled = true`,
+`allowFallDamage`, `useRootMotion = false` and `CanJump = true`, turns
+`Inventory` on with `CurrentView = World`, and turns `bodyCollisionGo` on.
+
+**The start values** (IL). `PlayerStats.setupFirstDayConditions` is
+called only by `startPlayerInPlane`: on its first frame and again about
+1.5 s later. It sets:
+
+- `Health` = `HealthTarget` = 28
+- `Energy` 11
+- `Fullness` 0, `Starvation` 0
+- `StarvationCurrentDuration` = 2 x `StarvationSettings.Duration`
+- `Thirst` 0.35
+- `IsBloody`, and the bloody skin variation
+
+It does not set `Stamina`. `startPlayerInPlane` sets `TimeOfDay` to 302
+again in single player and holds `PlayerPreferences.Fov` at 76 while the
+player stands up; `resetFov` puts it back.
+
+**Read at and after control** (bridge): Health 28, Energy 10, Stamina 10,
+Fullness 0.19, Thirst 0.35-0.38, Starvation rising from 0,
+`StarvationCurrentDuration` 4, `Clock.Day` 0, Fov back at the preference
+(95), and TimeOfDay 304.2 at control + 5 s.
+
+**What a loaded save at the same moment does differently** (IL; from
+T-0468 for the second point):
+
+- **Cannibal families.** On day 0, `mutantController.doStart` (`Start`
+  + 2 s, so still in the plane in a new game) runs
+  `Invoke("disableStartDelay", 270)`, or 100 when `Clock.Dark`;
+  `skipInitialDelay` is never written. That call starts
+  `startSetupFamilies`. In a new game this clock starts before control
+  (about 15 s plus the wait before the skip). A save loaded on day 0
+  starts it at its own load.
+- **New-game-only code.** `GameSetup.IsNewGame` decides
+  `GreebleZonesManager.InitProxy` (fresh instance states, or the saved
+  ones through `OnDeserializedProxy`), the survival book's todo list and
+  bestiary, and the coop lobby.
+
 ## The plane wreck across an in-place restore (bridge + IL, 2026-09-24)
 
 `PlaneCrashController.OnDeserialized` does `Invoke("setupCrashedPlane",
@@ -4848,7 +4993,8 @@ Threads, the plugin's texture paths and the live checks:
   `Terrain.SampleHeight`. Sea level: Ceto `Ocean.level` 41.5.
 - **Plane crash sites:** `PlaneCrashLocations.finalPositions` (12 `HullRef`,
   static); the save's own is `PlaneCrashController.planePosition` /
-  `planeRotation` (saved with the game; `Game/PlaneSite`).
+  `planeRotation` (saved with the game; `Game/PlaneSite`); the 12 sites, how a new game picks one and how to
+  pin it: *A new game: the plane crash site*).
 - **Detail follows the player twice** (`Game/AerialCapture`): the LOD an
   object shows is measured from the static `PlayerCamLocation.PlayerLoc`
   (`LOD_Settings.GetLOD`, 2D for trees), written by a script on the main
