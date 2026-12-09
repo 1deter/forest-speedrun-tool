@@ -164,32 +164,18 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-09 (v0.24.443, main, pre-releases v0.24.442 + .443 wait
-  for the author's promote):** the restart hold waits only when the
-  clock runs or starts on the first input, holds the body in the air,
-  frees the Esc menu's mouse; savestates store and restore the view
-  (old captures need re-capturing); a restore from the water no longer
-  re-equips the axe (Game/SwimTools, a Harmony prefix like BossHold).
-  T-0568..T-0572 checker accept, smoke 2/2 each, confirmed in game by
-  forest-tester (pitch and the first-input-start hold not re-driven
-  live). T-0573 filed (swim capture restored on land stashes the
-  lighter). T-0482 redesign: mock answered (decisions.md *Refactor and
-  race build*: panels, one window and a search menu; FOREST OVERLAY
-  entry; F2 stays); the author starts it in a new session - next phase
-  the live pause-entry proof.
-
-- **2026-12-09 (night, R-0043 open, main 4 commits ahead, unpushed):**
-  T-0482 redesign merged on main, unreviewed: FOREST OVERLAY pause entry,
-  Esc one level back, [UI] Mode window / panels / search (`/`), Montserrat
-  (sizes pinned), HUD corner snaps - each proved live (bridge t0482-*.png),
-  1927 tests, smoke 2/2. Checker: revise (Runs tab's run mode + uploads
-  need a run-file home; search toggles via the Settings path) + the author's
-  answer (reopen in the overlay): forest-dev builds these on branch
-  `worktree-agent-af4534bfd78c9d50e` (f4a2521d, done: built,
-  1931 tests, not live). Next: merge it, prove live, precheck, built, `Check
-  T-0482`, release; then `loop.py end`. **Do not push main before an
-  accept.** Installed: the branch's Dev build. T-0574 filed (drop both
-  mode switches). Left in T-0482: spots in the search, tabs' own cards.
+- **2026-12-09 (v0.24.444 tagged + pushed, pre-release; .442-.444 wait
+  for the author's promote):** the overlay redesign (pause entry, three
+  modes, search, HUD snaps, Runs tab in the run file) plus the forest-ux
+  blockers (MODE in search, `/` after a box, list scroll + wheel + "N MORE
+  BELOW", Esc from F2) - all checker accept, proved live (desktop keys).
+  **Not done for .444:** the asset wait finished?, step 5a (Release asset
+  log check) and 5b (`e2e.py --smoke --release v0.24.444`), then step 7
+  (forest-tester confirm); release lock freed. Install: main's Dev build.
+  Author 2026-12-09: wording is never asked per change (rule 5,
+  decisions.md). T-0547 (plane spawn) researched, parked with 4 questions
+  (A/B start, spawn per category, clock at control, fast-forward shown);
+  forest-ux follow-ups T-0579..T-0586 open (5 parked for the author).
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the
