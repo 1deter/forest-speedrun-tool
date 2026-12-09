@@ -88,7 +88,7 @@ builds with no game files, and a game update degrades to a logged warning.
 dotnet build -c Release -p:ForestManagedPath="G:\SteamLibrary\steamapps\common\The Forest\TheForest_Data\Managed"
 dotnet build -c Dev -p:ForestManagedPath="..."   # the Dev build: + bridge, probes, Developer tab (deploy.ps1's default)
 dotnet test tests/ForestOverlay.Tests/ForestOverlay.Tests.csproj
-dotnet build tools/BridgeMcp -c Release          # the bridge MCP server (.mcp.json: forest) - stop a running one first
+python scripts/build-mcp.py                      # the bridge MCP server (.mcp.json: forest), safe while it runs; reconnect `forest` after
 ./scripts/deploy.ps1 -GameRoot $env:FOREST_ROOT  # (PowerShell) build + copy both files into a game (rule 2; -NoPractice: the run file alone)
 python scripts/tasks.py list --open             # open work; next / start / set / evidence
 python scripts/session-start.py                 # where things stand (--baseline forces local tests)

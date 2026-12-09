@@ -14,6 +14,7 @@ startup + /clear) does it unprompted. It reports:
   - the latest tag's DLL attached (the asset URL - never api.github.com),
     plugin commits since it;
   - the site up, the VPS containers (ssh, skipped without the key);
+  - the forest MCP server built from its current source (else scripts/build-mcp.py);
   - bot feedback: new thumbs-down / partial queue items (the VPS) and new
     humans' messages in the knowledge-testing channel (Discord REST, read-only)
     since the last bot review (docs/bot-reviews/mark.json): handled in passing
@@ -52,6 +53,8 @@ import cleanup  # noqa: E402
 import lint  # noqa: E402
 import prepush  # noqa: E402
 import tasks as T  # noqa: E402
+import importlib  # noqa: E402
+build_mcp = importlib.import_module("build-mcp")  # noqa: E402
 sys.path.insert(0, os.path.join(HERE, "hooks"))
 import stop as stop_hook  # noqa: E402
 
@@ -514,6 +517,16 @@ def report(force_local=False):
     lines.append("release: " + f_rel.result())
     lines.append("site: " + f_site.result())
     lines.append("VPS: " + f_vps.result())
+    # The forest MCP server is never rebuilt by a build of the plugin; a stale one
+    # ran 9 days without the launch's no-bridge exit (2026-12-09).
+    try:
+        mcp_stale, mcp_why = build_mcp.staleness()
+    except OSError as e:
+        mcp_stale, mcp_why = False, "check failed (%s)" % type(e).__name__
+    lines.append("forest MCP server: " + ("STALE, " + mcp_why if mcp_stale else mcp_why))
+    if mcp_stale:
+        problems.append("the forest MCP server is older than its source - `python scripts/build-mcp.py`, "
+                        "then reconnect `forest` (the session's MCP tools)")
     pool.shutdown(wait=False)
 
     try:
