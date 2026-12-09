@@ -19,5 +19,24 @@ namespace ForestOverlay.Tests
             Assert.Equal("Restart the selected spot", SearchLabels.StripParentheses("Restart the selected spot (restores its start state)"));
             Assert.Equal("Save spot here", SearchLabels.StripParentheses("Save spot here"));
         }
+
+        [Fact]
+        public void LegacyAndBookkeepingSettingsAreHidden()
+        {
+            Assert.True(SearchLabels.IsHidden("Site", "SendAttempts", "Replaced by Site.SendRunAttempts."));
+            Assert.True(SearchLabels.IsHidden("Runs", "RunLineCheckpointsMoved", "Set once the old default moved; leave it."));
+            Assert.True(SearchLabels.IsHidden("Site", "Token", "Given by the website."));
+            Assert.True(SearchLabels.IsHidden("Site", "AskedToSend", "x"));
+            Assert.False(SearchLabels.IsHidden("Site", "SendRuns", "Upload each finished timed run."));
+            Assert.False(SearchLabels.IsHidden("HUD", "Compact", null));
+        }
+
+        [Fact]
+        public void ASettingOpensItsOwnTab()
+        {
+            Assert.Equal("Runs", SearchLabels.TabFor("Site"));
+            Assert.Equal("Runs", SearchLabels.TabFor("Runs"));
+            Assert.Equal("Settings", SearchLabels.TabFor("Network"));
+        }
     }
 }

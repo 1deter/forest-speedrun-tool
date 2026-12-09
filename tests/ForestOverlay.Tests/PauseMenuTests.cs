@@ -74,6 +74,36 @@ namespace ForestOverlay.Tests
             Assert.False(b.MenuClosed());
             b.Open();
             Assert.Equal(!PauseBack.ReopenInOverlay, b.MenuClosed());
+            Assert.Equal(PauseBack.ReopenInOverlay, b.ReopenPending);
+        }
+
+        [Fact]
+        public void ReopenSequence_MenuClosedInTheOverlay_NextOpenIsInTheOverlay()
+        {
+            Assert.True(PauseBack.ReopenInOverlay);
+            PauseBack b = new PauseBack();
+            b.Open();
+            Assert.False(b.MenuClosed());          // the list is not brought back
+            Assert.True(b.ReopenPending);
+            Assert.False(b.OverlayOpen);
+            Assert.True(b.MenuOpened());           // the next open goes straight in
+            Assert.True(b.OverlayOpen);
+            Assert.False(b.MenuOpened());          // once per reopen
+            // Esc still backs out one level from there.
+            Assert.Equal(PauseBackStep.CloseOverlay, b.Press(false));
+            Assert.False(b.MenuClosed());
+            Assert.False(b.MenuOpened());          // closed by Esc: the next open is the list
+        }
+
+        [Fact]
+        public void ReopenSequence_ClosedOtherwiseOrNeverOpen_DoesNotReopen()
+        {
+            PauseBack b = new PauseBack();
+            Assert.False(b.MenuOpened());
+            b.Open();
+            b.MenuClosed();
+            b.Closed();                            // F2 / a new scene
+            Assert.False(b.MenuOpened());
         }
     }
 }

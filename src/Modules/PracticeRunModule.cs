@@ -110,7 +110,8 @@ namespace ForestOverlay.Modules
 
             // Finished runs to the website (Modules/RunUploadModule).
             _upload = Host.Find<RunUploadModule>();
-            _runMode = Host.Find<RunModeModule>();
+            _runsTab = Host.Find<RunsTabModule>();
+            ctx.RunsTabInPractice = true;   // this tab draws the run mode and upload sections (RunsTabModule)
 #if DEV
             _tas = Host.Find<TasModule>();
 #endif
@@ -143,7 +144,7 @@ namespace ForestOverlay.Modules
         }
 
         private RunUploadModule _upload;
-        private RunModeModule _runMode;
+        private RunsTabModule _runsTab;
         private RunResultsModule _results;   // Core: the results panel
 
 #if DEV
@@ -571,7 +572,7 @@ namespace ForestOverlay.Modules
             float cw = scrolls ? w - 20f : w;
             _pageScroll = WinPx.BeginScrollView(new Rect(0, top, w, viewH), _pageScroll, new Rect(0, 0, cw, Mathf.Max(_pageH, viewH)));
 
-            float y = _runMode != null ? _runMode.DrawSection(0f, cw) + 4f : 0f;
+            float y = _runsTab != null ? _runsTab.DrawModeSection(cw) : 0f;
             y += UiText.Draw(0, y, cw, _statusText);
             y += UiText.Draw(0, y, cw, _diagnoseText);
             y += UiText.Draw(0, y, cw, _eventText);
@@ -629,13 +630,7 @@ namespace ForestOverlay.Modules
                 y = DrawValueChooser(y, cw);
             }
 
-            bool uploadOpen = _upload != null && UiKit.Section(0f, ref y, cw, "runs.upload", TextUpload, null, TipUpload, false);
-            if (uploadOpen)
-            {
-                y = _upload.DrawSection(y, cw);
-                y = _timer.DrawRunnerName(y, cw);
-            }
-            if (!uploadOpen) _timer.ResetRunnerEdit();   // re-read the Steam name and the setting on the next open
+            if (_runsTab != null) y = _runsTab.DrawUploadSection(y, cw);
 
             _pageH = y + 4f;
             WinPx.EndScrollView();
@@ -649,7 +644,6 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TextSources = new GUIContent("Compare to another runner or LiveSplit");
         private static readonly GUIContent TextOptions = new GUIContent("Run options");
         private static readonly GUIContent TextReplay = new GUIContent("Ghost and replay");
-        private static readonly GUIContent TextUpload = new GUIContent("Upload to the website");
         private static readonly GUIContent SummaryOn = new GUIContent("on");
         private static readonly GUIContent SummaryOff = new GUIContent("off");
         private static readonly GUIContent TipPracticeMode = new GUIContent("Practice mode makes the overlay's tools usable; the HUD says PRACTICE once one is used.");
@@ -663,7 +657,6 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TipLines = new GUIContent("Draw the path of your run (yellow) and the comparison (blue) in the world.");
         private static readonly GUIContent TipClear = new GUIContent("Clears the attempts from view; the files are kept.");
         private static readonly GUIContent TipReplay = new GUIContent("The ghost and its look, what the replay shows, and watching the comparison run (chase, first person, trajectory).");
-        private static readonly GUIContent TipUpload = new GUIContent("Finished runs go to forest.deter.cloud automatically, under your runner name; the queue and refused files are here.");
 
         // Tab text, rebuilt from Tick a few times a second - never in
         // DrawTab, which runs several times a frame (module rules).
@@ -691,7 +684,7 @@ namespace ForestOverlay.Modules
             bool showing = TabShowing;
             if (showing && !_runsTabWasShowing) RunsTabOpened();
             _runsTabWasShowing = showing;
-            if (_upload != null && showing) _upload.RefreshText();
+            if (_runsTab != null) _runsTab.TabShown(showing);   // the run mode and upload sections' text
             // At once: it answers a click.
             if (!ReferenceEquals(_statusText.text, _timer.Status)) _statusText.text = _timer.Status;
             if (!showing) { _nextTabText = 0f; return; }

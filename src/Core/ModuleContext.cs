@@ -39,6 +39,11 @@ namespace ForestOverlay.Core
         public IStartStates StartStates;
         public ITestBridge TestBridge;
 
+        /// True when the practice file's Runs tab is loaded: it draws the run
+        /// mode and upload sections itself (through RunsTabModule), so the
+        /// run file's own Runs tab stays out of the tab strip (T-0482).
+        public bool RunsTabInPractice;
+
         /// Settings folds owned by other modules, by fold id.
         public SettingsParts SettingsParts = new SettingsParts();
 

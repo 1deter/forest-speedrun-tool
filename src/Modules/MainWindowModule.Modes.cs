@@ -287,6 +287,7 @@ namespace ForestOverlay.Modules
                     if (d.Section == "Hotkeys") continue;   // listed above, with their actions
                     ConfigEntryBase e = Ctx.Config[d];
                     string name = null;
+                    if (SearchLabels.IsHidden(d.Section, d.Key, e.Description == null ? null : e.Description.Description)) continue;
                     if (d.Section == "HUD")
                     {
                         // The words Edit HUD shows for the value.
@@ -304,8 +305,16 @@ namespace ForestOverlay.Modules
                     string name = same > 1 ? SearchLabels.SplitCamel(entries[i].Definition.Section) + " " + names[i] : names[i];
                     ConfigEntryBase e = entries[i];
                     string words = e.Definition.Section + " " + SearchLabels.SplitCamel(e.Definition.Key);
-                    if (e.SettingType == typeof(bool))
-                        AddItem(name + ": " + ((bool)e.BoxedValue ? "on" : "off"), words, 2, e);
+                    int hudLine = e.Definition.Section == "HUD" ? HudLines.IndexOfKey(e.Definition.Key) : -1;
+                    HudSettings hs = Host.Hud != null ? Host.Hud.Settings : null;
+                    if (e.SettingType == typeof(bool) && hudLine >= 0 && hs != null && !HudLines.All[hudLine].Locked)
+                    {
+                        // Edit HUD's and Settings' own path for these (HudSettings.SetShows).
+                        bool on = HudLines.All[hudLine].External ? hs.ExternalShows : hs.Shows(hudLine);
+                        AddItem(name + ": " + (on ? "on" : "off"), words, 2, hudLine);
+                    }
+                    else if (e.SettingType == typeof(bool))
+                        AddItem(name + ": " + ((bool)e.BoxedValue ? "on" : "off"), words, 3, e);   // its tab's control has the side effects: Enter opens it
                     else if (e.SettingType == typeof(string))
                         AddItem(name, words, 3, e);   // a text (a URL...): its own place is the Settings tab
                     else
@@ -334,16 +343,32 @@ namespace ForestOverlay.Modules
             }
             else if (kind == 2)
             {
-                ConfigEntryBase e = (ConfigEntryBase)r;
-                e.BoxedValue = !(bool)e.BoxedValue;
+                // A HUD value: the path the Settings tab's checkbox takes.
+                int line = (int)r;
+                HudSettings hs = Host.Hud != null ? Host.Hud.Settings : null;
+                if (hs != null)
+                {
+                    if (HudLines.All[line].External) hs.SetExternalShows(!hs.ExternalShows);
+                    else hs.SetShows(line, !hs.Shows(line));
+                }
                 BuildSearchItems();
             }
             else
             {
-                // A value that needs typing: its own tab (Settings) is the place.
+                // A value that needs typing, or a switch with side effects: its own
+                // tab is the place (Settings when it has none).
                 _search = false;
-                OverlayModule settings = Host.Find<SettingsModule>();
-                if (settings != null) OpenAt(settings);
+                ConfigEntryBase e = r as ConfigEntryBase;
+                string title = e == null ? "Settings" : SearchLabels.TabFor(e.Definition.Section);
+                List<OverlayModule> tabs = Host.Tabs();
+                OverlayModule target = null, settings = null;
+                for (int i = 0; i < tabs.Count; i++)
+                {
+                    if (string.Equals(tabs[i].TabTitle, title, System.StringComparison.OrdinalIgnoreCase)) target = tabs[i];
+                    if (tabs[i] is SettingsModule) settings = tabs[i];
+                }
+                if (target == null) target = settings;
+                if (target != null) OpenAt(target);
             }
         }
 
