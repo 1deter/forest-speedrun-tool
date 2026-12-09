@@ -473,3 +473,4 @@ One line each, numbered as in [`docs/gotchas.md`](../gotchas.md) (full story, ve
 121. **`tasks.py set --notes` replaces the notes** - pass the old text plus the new line, or `tasks.py note T-n`. [judgement]
 123. **Dev tooling reads the installed plugin, one release behind** - a bridge-syntax change keeps BridgeMcp / e2e working against the previous plugin (fall back, or install before any module read; v0.24.412 was installed by hand, 2026-11-30). [judgement]
 124. **A test's git runs with `GIT_*` removed** - a hook's `GIT_DIR` reaches its children, and a temp repo's `git init` rewrote the real repo (config, main, HEAD; 2026-12-03). [check: test_tasks / test_hooks under GIT_DIR]
+126. **Spawn forest-checker from main with only `Check T-n`** - given a worktree it records the accept in the worktree's task file and `bump.py` refuses (2026-12-09). [judgement]

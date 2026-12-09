@@ -1275,3 +1275,10 @@ The full story behind each lesson; the one-line index is split by area (`docs/ar
     configuration, not by what a member is for: build Release and Dev
     after each cut, and let `lint.py runfile` catch a run-file source
     naming a practice-file type.
+
+126. **A checker given a worktree records its review there.** (2026-12-09,
+    T-0595.) `Check T-n (branch ..., worktree ...)` made forest-checker run
+    `tasks.py review` inside the worktree, so the accept sat uncommitted in
+    the worktree's `tasks/tasks.jsonl` and `bump.py` on main refused with
+    "no checker accept". Give the checker only `Check T-n` from main, or
+    copy the task's line across before the bump.
