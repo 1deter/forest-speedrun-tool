@@ -5,6 +5,11 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.447 - 2026-12-09
+
+- The plane spawn picker for new-game runs shows where each spawn is (Geese Lake, Yacht, Sinkhole, ...) instead of Spawn 1-12, listed by name.
+- Run pages on the website name the spawn the same way.
+
 ## v0.24.446 - 2026-12-09
 
 - Runs tab: a category that starts as a new game shows a difficulty pick (when it allows more than one) and a plane spawn pick, Spawn 1 to Spawn 12. Start new game (or F7) begins the run in the run file alone; the clock starts on your first move, not on looking around.
