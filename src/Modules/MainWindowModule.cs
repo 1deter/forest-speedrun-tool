@@ -39,14 +39,13 @@ namespace ForestOverlay.Modules
         private Rect _windowRect;
         private bool _windowPlaced;
         private int _active;
-        private Vector2 _stripScroll;
 
         private GUIStyle _tabStyle;
         private GUIStyle _activeTabStyle;
 
         // HUD customiser: while editing, the window is a narrow widget list
         // at the right; the normal rectangle comes back on Done.
-        private static readonly GUIContent EditHudText = new GUIContent("Edit HUD");
+        private static readonly GUIContent EditHudText = new GUIContent("EDIT HUD");
         private static readonly GUIContent EditHudTip = new GUIContent(
             "Show / hide each HUD value, add your own text around it, drag it out of the column to place it anywhere.");
         private static readonly GUIContent EditingTitle = new GUIContent("HUD layout");
@@ -339,14 +338,14 @@ namespace ForestOverlay.Modules
 
             if (_active >= tabs.Count) _active = 0;
 
-            DrawTabStrip(tabs);
+            float stripH = DrawTabStrip(tabs);
 
             // The body is drawn inside a group so each module can lay out
             // from 0,0 and never has to know where the window is.
             Rect body = new Rect(Pad,
-                                 26f + TabStripHeight + 4f,
+                                 26f + stripH + 4f,
                                  _windowRect.width - Pad * 2f,
-                                 _windowRect.height - 26f - TabStripHeight - 12f);
+                                 _windowRect.height - 26f - stripH - 12f);
 
             WinPx.BeginGroup(body);
             StallWatch.Tab(tabs[_active].Index);
@@ -396,7 +395,7 @@ namespace ForestOverlay.Modules
             if (WinPx.Button(new Rect(x + bw + Pad, y, bw, QuestionButtons - 4f), SendNo)) _upload.Answer(false);
         }
 
-        private void DrawTabStrip(List<OverlayModule> tabs)
+        private float DrawTabStrip(List<OverlayModule> tabs)
         {
             // Labels are cached: this runs on every OnGUI pass and OnGUI
             // runs several times a frame.
@@ -406,32 +405,22 @@ namespace ForestOverlay.Modules
                 else _tabLabels.Add(new GUIContent(tabs[i].TabTitle.ToUpperInvariant()));
             }
 
-            Rect strip = new Rect(Pad, 26f, _windowRect.width - Pad * 2f, TabStripHeight);
-
-            float total = 0f;
-            for (int i = 0; i < tabs.Count; i++)
-                total += WinPx.CalcSize(_tabStyle, _tabLabels[i]).x + 4f;
-
-            // Scrolls rather than wrapping, so the body keeps a predictable
-            // height however many features exist.
-            Rect content = new Rect(0, 0, Mathf.Max(total, strip.width), TabStripHeight - 2f);
-            _stripScroll = WinPx.BeginScrollView(strip, _stripScroll, content, false, false);
-
-            float x = 0f;
+            // The tabs wrap onto further rows instead of scrolling (T-0482:
+            // capitals are wider; every tab stays visible and clickable).
+            float avail = _windowRect.width - Pad * 2f;
+            float x = 0f, row = 0f;
             for (int i = 0; i < tabs.Count; i++)
             {
                 float w = WinPx.CalcSize(_tabStyle, _tabLabels[i]).x + 4f;
-
-                if (WinPx.Button(new Rect(x, 0f, w, TabStripHeight - 4f), _tabLabels[i],
+                if (x > 0f && x + w > avail) { x = 0f; row += TabStripHeight; }
+                if (WinPx.Button(new Rect(Pad + x, 26f + row, w, TabStripHeight - 4f), _tabLabels[i],
                                i == _active ? _activeTabStyle : _tabStyle))
                 {
                     _active = i;
                 }
-
                 x += w;
             }
-
-            WinPx.EndScrollView();
+            return row + TabStripHeight;
         }
     }
 }
