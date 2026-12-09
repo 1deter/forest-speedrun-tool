@@ -5,6 +5,11 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.448 - 2026-12-09
+
+- The Updates tab has a button to switch between the run tool and the practice tool. It restarts the game for you and keeps your settings.
+- If the practice tool isn't installed, the same button downloads it first.
+
 ## v0.24.447 - 2026-12-09
 
 - The plane spawn picker for new-game runs shows where each spawn is (Geese Lake, Yacht, Sinkhole, ...) instead of Spawn 1-12, listed by name.
