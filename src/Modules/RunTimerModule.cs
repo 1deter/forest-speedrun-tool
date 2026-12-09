@@ -293,6 +293,12 @@ namespace ForestOverlay.Modules
             return true;
         }
 
+        /// Run mode's own start (IRunTimer): a timed segment armed for run mode.
+        public bool ArmRunStart(Segment s, string cause)
+        {
+            return PlaceAtSpot(s, ArmSource.RunMode, cause);
+        }
+
         /// A fresh attempt on the current segment.
         public void ArmRun(string cause)
         {

@@ -13,6 +13,11 @@ namespace ForestOverlay.Core
         /// Every ms of load the timer ever counted.
         long TimedLoadMs();
 
+        /// Run mode's own start (T-0539, a new game in the run file): arms
+        /// `s` for run mode - the clock primed now, started by its start
+        /// trigger - whatever F9 says. False when `s` is not timed.
+        bool ArmRunStart(Segment s, string cause);
+
         /// Called when a split is reached: the row and the time in seconds.
         Action<int, float> SplitReached { get; set; }
 

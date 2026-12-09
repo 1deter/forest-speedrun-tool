@@ -195,6 +195,33 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   Not yet run in game: an official attempt (the run file alone - the
   bridge needs the practice pack, so the starts above loaded as
   practice).
+- **A new-game category in the run file** (T-0539; author 2026-12-09:
+  standard categories start as the game's own new game). A category with
+  `start = newgame` (`RunCategory.Start`) needs no run spot: under the
+  category pick the Runs tab shows a **Difficulty** pick (only when
+  `NewGameDifficulties()` gives more than one; default Normal when
+  allowed, else the category's first), a **Plane spawn** pick of the 12
+  (`PlaneSites.All`, shown "Spawn 1".."Spawn 12" until T-0596, never the
+  marker; no default) and **Start new game** (F7, `run.startNewGame`,
+  too), greyed with "Pick a spawn first." until a spawn is picked. The
+  pick is remembered per category (config `[RunMode] NewGamePicks`,
+  `Data/NewGamePick`, tested) and a changed pick applies at the next
+  start. Start loads `RunPreset.NewGame` through `Ctx.RunStart` (title
+  screen or in game); once in game (`RunModeModule.NewGame.cs`) the
+  clock is armed through `IRunTimer.ArmRunStart` - a timed segment of
+  the category's own (start `event first-input`, so primed at control and
+  started by the first input; end `manual`, the finish key F12, until the
+  game's end is an event) - and the attempt opens as for any run: the
+  report's `newgame = <difficulty> <marker> <hash>` line and the chain
+  header's `spot|newgame <difficulty> <marker>|<hash>` name the start.
+  F7 (or the button, then "Reset (new game)") during an attempt ends it
+  as a reset and starts the next at the same pick; a real death (Real,
+  PermaDeath; not the first-death capture or the boss wake) ends the
+  attempt, and F7 starts the next; the title screen is a reset as today;
+  a game loaded any other way ends run mode. A category without `start =
+  newgame` keeps Start run mode by hand; with the practice file loaded
+  nothing starts (F7 is the practice file's). Logs: `Run mode: new game
+  pick`, `new game start (<how>)`, then `attempt n started`.
 - **A run preset** is the game's own save held in the start state file:
   the `.fosave`'s `resume` line is a slot's `__RESUME__` text verbatim
   (author, 2026-12-02: the stable form that replicates vanilla exactly;
