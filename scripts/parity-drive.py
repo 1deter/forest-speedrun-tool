@@ -45,6 +45,15 @@ Paths (tasks/notes/T-0533.md, Test plan; round 2: P1 P2, round 3: P3 P4 P5 P6 P8
       --inside s, walk out (S held 1.5 s, E), then held to --hold s.
 P7, P9-P11 are later rounds.
 
+--tool-start menu (round 4): the tool side is the run file alone (a
+runner's install: no practice file, so no run spot and no test bridge -
+T-0474: a run spot's Restart is the practice file's, and with the practice
+file loaded no official run starts). The tool side then starts like
+vanilla, by the menu (Continue): P1 / P6 / P8 load the slot, P2 is the
+reset through the title (the run file's only reset of a game loaded by
+Continue: F7 resets only a new-game run), P4 / P5 the run file's Reload
+save on death. --fixture then goes into --slot on both sides. P3 is P2.
+
 --fixture <.fosave> (a fixture under tools/ParitySampler/fixtures): the
 tool side installs it as the run spot (as --preset); the vanilla side writes
 its `resume` text (the slot's own __RESUME__ bytes) into --slot's __RESUME__
@@ -139,7 +148,7 @@ def parse_state(text):
     return out
 
 
-def plan(path, side):
+def plan(path, side, tool_start="spot"):
     """The steps of one sample: ("label", id) / ("menu_load",) / ("key", name) / ("hold", what) /
     ("pause_exit",) / ("wait_title",) / ("wait_load", label) / ("action", name) / ("settle", what) /
     ("walk", "in" | "out")."""
@@ -147,8 +156,11 @@ def plan(path, side):
         raise DriveError("path must be one of %s, not %r" % (", ".join(PATHS), path))
     if side not in ("vanilla", "tool"):
         raise DriveError("side must be vanilla or tool")
+    if tool_start not in ("spot", "menu"):
+        raise DriveError("tool_start must be spot or menu")
+    by_menu = side == "vanilla" or tool_start == "menu"
     # The tool's death paths start from the slot (a run spot's run holds none - T-0552).
-    start = [("key", "f7")] if side == "tool" and path not in DEATH_CFG else [("menu_load",)]
+    start = [("key", "f7")] if not by_menu and path not in DEATH_CFG else [("menu_load",)]
     through_title = [("pause_exit",), ("wait_title",)] + start
     if path in ("P1", "P6"):
         return [("label", path), ("wait_title",)] + start + [("wait_load", path),
@@ -160,7 +172,7 @@ def plan(path, side):
     first = path + "a"
     steps = [("label", first), ("wait_title",)] + start + [("wait_load", first), ("hold", "pre"), ("label", path)]
     if path == "P2":
-        steps += through_title if side == "vanilla" else [("key", "f7")]
+        steps += through_title if by_menu else [("key", "f7")]
     elif path == "P3":
         steps += through_title
     elif path == "P4":
@@ -412,7 +424,7 @@ class Game:
 def drive_sample(g, path, side, n, args):
     labels = {}
     g.launch()
-    for step in plan(path, side):
+    for step in plan(path, side, args.tool_start):
         kind = step[0]
         if kind == "label":
             g.write_path(step[1], n)
@@ -420,7 +432,7 @@ def drive_sample(g, path, side, n, args):
         elif kind == "wait_title":
             g.wait_for("the title screen", lambda s: s.get("scene") == "TitleScene" and not s.get("loaded"), 240)
             time.sleep(args.title_settle)
-            if side == "tool" and args.select:
+            if side == "tool" and args.select and args.tool_start == "spot":
                 g.bridge("select " + args.select)   # at every title: kept within a launch? not relied on
                 labels["selected"] = args.select
         elif kind == "menu_load":
@@ -491,10 +503,17 @@ def main(argv=None):
     ap.add_argument("--hold", type=int, default=120, help="seconds a sample is held after its load")
     ap.add_argument("--pre-hold", type=int, default=40, help="P2: seconds the first load is held")
     ap.add_argument("--title-settle", type=float, default=4.0, help="seconds after the title scene before input")
+    ap.add_argument("--tool-start", default="spot", choices=("spot", "menu"),
+                    help="tool side: spot = a run spot (F7, needs the practice file's bridge); "
+                         "menu = the run file alone, started by the menu as vanilla")
     ap.add_argument("--out", help="move each sample's files here (<out>/<side>/)")
     ap.add_argument("--game-root", default=os.environ.get("FOREST_ROOT") or DEFAULT_GAME)
     args = ap.parse_args(argv)
 
+    by_menu = args.side == "vanilla" or args.tool_start == "menu"
+    if args.side == "tool" and by_menu and (args.preset or args.select):
+        print("parity-drive: --tool-start menu loads the slot by the menu - no --preset / --select")
+        return 2
     side_mod = _load("parity_side", "parity-side.py")
     actual = side_mod.side(args.game_root)
     if actual != args.side:
@@ -506,14 +525,14 @@ def main(argv=None):
     if args.path == "P8" and not args.fixture:
         print("parity-drive: P8 starts from a fixture (--fixture tools/ParitySampler/fixtures/cave-mouth.fosave)")
         return 2
-    if args.side == "tool" and args.fixture:
+    if args.side == "tool" and args.fixture and not by_menu:
         if args.preset:
             print("parity-drive: --fixture is the tool side's preset - give one of them")
             return 2
         args.preset = args.fixture
     if args.side == "tool" and args.preset:
         args.select = SPOT_ID
-    if args.side == "tool" and args.path not in DEATH_CFG and not args.select:
+    if args.side == "tool" and not by_menu and args.path not in DEATH_CFG and not args.select:
         print("parity-drive: the tool side needs --preset <.fosave> or --select <run spot id> (a run starts on a run spot)")
         return 2
     g = Game(args.game_root)
@@ -530,7 +549,7 @@ def main(argv=None):
     results = []
     installed = []   # the spot this drive installed (a refusal installs nothing - and removes nothing)
     try:
-        if args.side == "vanilla" and args.fixture:
+        if by_menu and args.fixture:
             g.put_fixture(args.fixture, args.slot)
         if args.side == "tool" and args.preset:
             g.install_spot(args.preset)
