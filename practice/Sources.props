@@ -71,6 +71,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/SlidingDoorKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SlotInfoGuard.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SunSync.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/SwimTools.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SurfaceProbe.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/TodoListKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/TrajectoryView.cs" />

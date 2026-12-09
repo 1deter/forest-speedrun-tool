@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-265 prefixes from 989 log calls.
+266 prefixes from 991 log calls.
 
 ## `ActionReaders`
 
@@ -2242,6 +2242,14 @@ Meaning: A spot's start state could not be restored on restart.
 Written by PracticeModule.cs; warning.
 
 - warning `Start state of '<s.Id>' not restored: <error>`
+
+## `SwimTools`
+
+Meaning: At startup, whether the swim-exit hook a restore from the water uses (its exit without the re-equips) is installed, or which game members were missing.
+Written by SwimTools.cs; info / warning.
+
+- warning `SwimTools: <Status>`
+- info `SwimTools: <Status>.`
 
 ## `System`
 

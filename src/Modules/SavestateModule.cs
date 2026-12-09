@@ -50,6 +50,7 @@ namespace ForestOverlay.Modules
         private BookPages _book;
         private PanelKeeper _panels;
         private BossHold _bossHold;
+        private SwimTools _swim;
         private SetupHold _setupHold;
         private MeganKeeper _megan;
         private ElevatorKeeper _elevators;
@@ -134,6 +135,8 @@ namespace ForestOverlay.Modules
             _panels.Install(OverlayPlugin.PluginGuid);
             _bossHold = new BossHold(ctx.Log, ctx.Runner);
             _bossHold.Install(OverlayPlugin.PluginGuid);
+            _swim = new SwimTools(ctx.Log);
+            _swim.Install(OverlayPlugin.PluginGuid);
             _setupHold = new SetupHold(ctx.Log);
             _setupHold.Install(OverlayPlugin.PluginGuid);
             _megan = new MeganKeeper(ctx.Log);
@@ -193,6 +196,7 @@ namespace ForestOverlay.Modules
             if (_greebles != null) _greebles.Uninstall();
             if (_breakables != null) _breakables.Uninstall();
             if (_bossHold != null) _bossHold.Uninstall();
+            if (_swim != null) _swim.Uninstall();
             if (_setupHold != null) _setupHold.Uninstall();
             CutsceneAudio.Uninstall();
             FullCapacityWatch.Uninstall();
@@ -904,6 +908,9 @@ namespace ForestOverlay.Modules
             Ctx.Practice.Mark("savestate restore (in place)");
             PickupKeeper.Armed = true;
             BossHold.Arm();
+            // In a swim: its exit, when the restore takes the player out of
+            // the water, ends without its re-equips (SwimTools, T-0572).
+            SwimTools.Arm();
             SetStatus("restoring " + what + " in place...");
             Ctx.Log.LogInfo("Savestate restore " + what + " in place: starting.");
             FullCapacityWatch.RestoreStarted();
@@ -1135,6 +1142,12 @@ namespace ForestOverlay.Modules
                 // player under the card reader): the restore put the
                 // player at those numbers in the world.
                 string placeNote = r.Ok && file != null ? PutPlayerBack(file, false) : "";
+                // A restore from the water: the game's swim exit re-equips
+                // what swimming put away beside the restored hands (T-0572:
+                // the axe beside the blueprint). Quiet since Arm; a swim
+                // still on ends here, the same way.
+                string swimNote = SwimTools.Disarm(r.Ok);
+                if (swimNote.Length > 0) placeNote += (placeNote.Length > 0 ? ", " : "") + swimNote;
                 string lookNote = r.Ok && file != null ? PutLookBack(file) : "";
                 if (lookNote.Length > 0) placeNote += (placeNote.Length > 0 ? ", " : "") + lookNote;
                 // Toggle crouch outlives the restore (runner sxczurass).
