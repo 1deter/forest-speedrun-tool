@@ -46,7 +46,8 @@ async function attemptPage(id) {
   const facts = [
     ["Category", cat ? cat.name + " (version " + cat.version + ")" : a.category || "-"],
     ["Runner", a.runnerName || a.runner],
-    ["Spot", a.spot ? el("a", { href: "/spot/" + encodeURIComponent(a.spot) }, a.spot) : "none (started by hand)"],
+    // A new-game start has no spot page: its Start row below says where it began.
+    ...(a.start ? [] : [["Spot", a.spot ? el("a", { href: "/spot/" + encodeURIComponent(a.spot) }, a.spot) : "none (started by hand)"]]),
     ["Game", a.mode || "-"],
     ...(a.start ? [["Start", "New game, " + a.start.difficulty + ", spawn " + a.start.spawn]] : []),
     ["Started", a.startedAt ? a.startedAt + " (the runner's clock)" : a.started || (when ? new Date(when).toLocaleString() : "-")],

@@ -62,6 +62,10 @@ namespace ForestOverlay.Modules
 
         public override void RegisterHotkeys(HotkeyMap map)
         {
+            // Only with the run file alone: the practice file's F7 (Go to the
+            // spot) owns the key when it is loaded, and no official run starts
+            // then anyway (PracticePack.Load runs before InitialiseAll).
+            if (!OfficialRunsAllowed) return;
             map.Add("run.startNewGame", KeyCode.F7, "Start / reset a new-game run (the Runs tab's category)", StartNewGameKey);
         }
 
