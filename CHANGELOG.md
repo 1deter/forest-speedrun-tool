@@ -5,6 +5,11 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.441 - 2026-12-09
+
+- Updates now offer only versions marked stable. Testers can get each new version early with Settings > Network > Test versions.
+- Every update download is checked against the release before it is installed; one that does not match is not installed.
+
 ## v0.24.440 - 2026-12-08
 
 - The practice tools are now a separate file, ForestOverlay.Practice.dll. The overlay alone is the run tool; the practice file adds the practice tools.
