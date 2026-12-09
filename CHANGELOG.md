@@ -5,6 +5,11 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.445 - 2026-12-09
+
+- A run spot can now start as a new game: the game's own New Game at your plane spawn, with the crash skipped behind a black screen in about 6 s.
+- On these spots the run timer waits for your first move; looking around is free.
+
 ## v0.24.444 - 2026-12-09
 
 - FOREST OVERLAY in the pause menu, under OPTIONS: opens the overlay in the game's own style; Esc goes back one level, and the pause menu reopens where you left it.
