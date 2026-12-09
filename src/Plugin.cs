@@ -228,6 +228,7 @@ namespace ForestOverlay
             host.RegisterPack(pack, PackSlot.AfterDeathReload);             // the Deaths tab's practice half, QA and bridge (Dev), community
             host.Register(ModuleKind.Core, () => new RunUploadModule());    // finished runs to forest.deter.cloud (drawn in the Runs tab)
             host.Register(ModuleKind.Core, () => new RunModeModule());      // run mode: a new game = a run, practice locked (drawn in the Runs tab)
+            host.Register(ModuleKind.Core, () => new RunsTabModule());      // the Runs tab's run mode + upload sections: its own tab in the run file, the practice Runs tab's two sections with it (T-0482)
             host.RegisterPack(pack, PackSlot.AfterRunMode);                 // TAS (Dev), map, paint, the Developer tab (Dev)
             host.Register(ModuleKind.Core, () => new InputOverlayModule());  // info-only: the keys and mouse buttons pressed, drawn in Edit HUD style (T-0302)
             host.Register(ModuleKind.Core, () => new GameControlsModule());  // extra game bindings in the game's Rewired maps, drawn in Settings (T-0343); allowed in runs

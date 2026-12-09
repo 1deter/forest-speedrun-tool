@@ -54,7 +54,6 @@ namespace ForestOverlay.Modules
         /// categories are checked.
         private void RunsTabOpened()
         {
-            if (_runMode != null) _runMode.RunsTabOpened();
             if (_timer.Run.Recorder.State == RunRecorder.RunState.Running || !Ctx.Network.Refresh.Value) return;
             if (_boardFailed) FetchBoard();
             else MaybeFetchBoard();
