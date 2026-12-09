@@ -5,6 +5,12 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.442 - 2026-12-09
+
+- Practice restart: the wait for your first move only happens when the clock is running or starts on your first move, not before a start zone you walk into.
+- While waiting for your first move you no longer fall from a checkpoint in the air, and the Esc menu's mouse works.
+- Restoring a checkpoint or savestate turns you back to where you were looking (checkpoint states captured from now on).
+
 ## v0.24.441 - 2026-12-09
 
 - Updates now offer only versions marked stable. Testers can get each new version early with Settings > Network > Test versions.
