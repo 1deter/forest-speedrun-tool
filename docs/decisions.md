@@ -1128,3 +1128,36 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   site for new runners, and the board shows each run's spawn. Control is
   instant: no cutscene, the state vanilla has after it. Detection checks
   a run against its category and never decides it alone (T-0548).
+
+## Answers 2026-12-09
+
+- **A standard run starts as the game's own new game** (author, T-0547
+  option A, "for now"): every attempt is a new game at the category's
+  difficulty with the picked plane spawn pinned by the game's own
+  override (the skipped draw put back), the crash and wake-up
+  fast-forwarded **hidden** behind the loading screen, sound muted (about
+  5 s a reset). Vanilla-like beats an instant reload; the fast-forward is
+  fine as long as it changes nothing else - the T-0533 sampler proves
+  that. Generated saves (option B) are not built; the author would like
+  to know how they compare with the admin-made premade saves runners use
+  today. This holds "Standard categories may need no save" above.
+- **The run clock starts on the first intentional input, not at
+  control** (author, from the game's rules: the timer starts when the
+  player takes control with intent to start the run - eating, picking up
+  an item, starting to move). Looking around before that is free.
+- **No default spawn** (author): the spawn stays the runner's free pick
+  (*Run start picks* above, the picker opening on the category's
+  most-used spawn). Spawns get human-friendly names a runner recognises
+  (where they are), never the game's marker names (`planecrashPos14`).
+- **Overlay look** (author, on the redesign review): the HTML mockup's
+  style (docs/mocks/T-0482.html) is preferred - square corners, a plain
+  background that blends with the game, no odd colours; the window's tab
+  bodies move to it as a follow-up (T-0593). The search menu gets a
+  compact key list under its bar, runner key names, a row type tag and a
+  help listing every command in plain short lines, never a manual-page
+  wall (T-0582). Runs tab: a category dropdown, no developer lines, a
+  short category text (T-0583).
+- **Starting a run, Momentum Mod style** (author, later): pick a
+  category, open it for its board, extra info and replays, press Play,
+  loaded in and primed for the start condition - the first input unless
+  the category sets another (T-0594).
