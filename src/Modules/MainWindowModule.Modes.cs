@@ -246,10 +246,7 @@ namespace ForestOverlay.Modules
         private readonly List<object> _sRef = new List<object>();
         private readonly List<int> _sResult = new List<int>();
         private readonly GUIContent _sRow = new GUIContent("");
-        private const int SearchMax = 60;
-        private int _hiddenShown = -1;
-        private string _hiddenText = "";
-
+        
         /// The `/` key (any mode): a slash typed into a text box stays there.
         private void SlashPressed()
         {
@@ -435,16 +432,14 @@ namespace ForestOverlay.Modules
             if (_queryShown != _query)
             {
                 _queryShown = _query;
-                SearchRank.Rank(_sKeys, _query, _sResult, SearchMax);
+                SearchRank.Rank(_sKeys, _query, _sResult, _sKeys.Count);   // every match reachable by Up / Down (T-0577)
                 _selected = SearchRank.Move(_selected, 0, _sResult.Count);
             }
 
             float y = 88f;
             int rows = (int)((_windowRect.height - y - 8f) / RowH);
             if (_sResult.Count == 0) WinPx.Label(new Rect(Pad, y, w, RowH), "NOTHING MATCHES", _row);
-            // The last row says how many more there are (T-0577), so one row less is a match.
-            bool more = _sResult.Count > rows && rows > 1;
-            int shown = more ? rows - 1 : rows;
+            int shown = rows;
             _firstRow = SearchRank.FirstRow(_firstRow, _selected, shown, _sResult.Count);
             for (int k = 0; k < shown && _firstRow + k < _sResult.Count; k++)
             {
@@ -452,12 +447,6 @@ namespace ForestOverlay.Modules
                 _sRow.text = _sLabels[_sResult[i]];
                 if (WinPx.Button(new Rect(Pad, y, w, RowH), _sRow, i == _selected ? _rowOn : _row)) Act(i);
                 y += RowH;
-            }
-            if (more)
-            {
-                int hidden = _sResult.Count - shown;
-                if (hidden != _hiddenShown) { _hiddenShown = hidden; _hiddenText = hidden + " MORE: TYPE TO NARROW, UP / DOWN TO SCROLL"; }
-                WinPx.Label(new Rect(Pad, y, w, RowH), _hiddenText, _row);
             }
             // The drag strip is the caller's, after the MODE button (T-0575).
         }

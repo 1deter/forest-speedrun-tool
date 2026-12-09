@@ -50,7 +50,7 @@ namespace ForestOverlay.Game
 
         private object _hud;
         private GameObject _pause, _panelMain, _entry;
-        private bool _tried, _menuWasOn, _pendingBack, _pendingLeave, _pendingCloseShown;
+        private bool _tried, _menuWasOn, _pendingBack, _pendingLeave, _pendingCloseShown, _pendingLeaveShown;
         private Component _tween;
         private Harmony _harmony;
 
@@ -104,7 +104,7 @@ namespace ForestOverlay.Game
                     // backs out one level too and the pause menu does not open (T-0578).
                     if (!e._shown()) return;
                     _handledFrame = f;
-                    if (e._textFocused()) e._pendingLeave = true; else e._pendingCloseShown = true;
+                    if (e._textFocused()) e._pendingLeaveShown = true; else e._pendingCloseShown = true;
                     __result = false;
                     return;
                 }
@@ -119,6 +119,19 @@ namespace ForestOverlay.Game
         /// Every frame.
         public void Tick()
         {
+            // The overlay opened by F2 or / (T-0578): acted on first, as it needs
+            // no pause menu - a scene without one must not leave a press pending.
+            if (_pendingLeaveShown)
+            {
+                _pendingLeaveShown = false;
+                if (_shown()) { _leave(); _log.LogInfo("PauseEntry: Esc left the text box"); }
+            }
+            if (_pendingCloseShown)
+            {
+                _pendingCloseShown = false;
+                if (_shown() && !_back.OverlayOpen) { _close(); _log.LogInfo("PauseEntry: Esc closed the overlay"); }
+            }
+
             object hud = GameBridge.ReadStaticField("TheForest.Utils.Scene", "HudGui");
             UnityEngine.Object hudObj = hud as UnityEngine.Object;
             if (hud == null || hudObj == null) { Forget(); return; }
@@ -130,17 +143,6 @@ namespace ForestOverlay.Game
             }
             if (_pause == null) return;
 
-            if (_pendingLeave && !_pause.activeInHierarchy)
-            {
-                _pendingLeave = false;
-                _leave();
-                _log.LogInfo("PauseEntry: Esc left the text box");
-            }
-            if (_pendingCloseShown)
-            {
-                _pendingCloseShown = false;
-                if (_shown() && !_back.OverlayOpen) { _close(); _log.LogInfo("PauseEntry: Esc closed the overlay"); }
-            }
             bool on = _pause.activeInHierarchy;
             if (!on)
             {
@@ -202,7 +204,7 @@ namespace ForestOverlay.Game
         private void Forget()
         {
             _hud = null; _pause = null; _panelMain = null; _entry = null; _tween = null;
-            _tried = false; _pendingBack = false; _pendingLeave = false;
+            _tried = false; _pendingBack = false; _pendingLeave = false; _pendingLeaveShown = false; _pendingCloseShown = false;
             _back.Closed();
         }
 

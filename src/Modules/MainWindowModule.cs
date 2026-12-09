@@ -130,6 +130,7 @@ namespace ForestOverlay.Modules
             // rect's units, so the window keeps its look and its place
             // relative to the screen's height.
             _f = UiScale.WindowFactor(Screen.height);
+            if (_freshOpen) { _freshOpen = false; GUI.FocusControl(""); GUIUtility.keyboardControl = 0; }
             float sw = Screen.width / _f, sh = Screen.height / _f;
 
             if (!_windowPlaced)
@@ -260,8 +261,14 @@ namespace ForestOverlay.Modules
             return s;
         }
 
+        // A window opened afresh starts with no keyboard focus: IMGUI keeps the
+        // last text box's id after the window closes, and that stale id would
+        // take the first Esc (T-0576).
+        private bool _freshOpen;
+
         public override void OnPanelToggled(bool open)
         {
+            _freshOpen = open;
             ResetSearch();
             if (open && Mode == UiMode.Search) BeginSearch();
             // Closing the window ends the HUD edit (the handles need the cursor).
