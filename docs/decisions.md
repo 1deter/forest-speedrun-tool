@@ -54,6 +54,21 @@ always-on lines above the game's messages (T-0438). Dropped: per-spot
 settings rules (T-0153 - a practice spot should not limit practice; run
 spots already have run mode's per-category rules).
 
+**The way back to v1 (author, 2026-12-09):** v1 drifted while the
+refactor (*Refactor and race build*) ran and its finds were held
+`after the refactor`. The order now: (1) finish the refactor; (2) a
+confirmation sweep - every released task checked in game and confirmed
+(72 released, unconfirmed on 2026-12-09); (3) back to the groups above,
+deciding which `after the refactor` tasks belong before v1; (4) **a UI/UX
+design pass before group 4** - the author sits down to mock up designs,
+critique them and make the tool more interactive and intuitive for
+runners, across the overlay, HUD, site, admin and bot messages (one
+system at a time, designed and polished before it is built). Work for
+it is held `ui design pass` (e.g. the admin category rework, T-0607).
+How to work (author, same day): slower, one system at a time until it is
+really polished, design before implementation - not a long list of ideas
+built at once.
+
 **After v1:** the bot and knowledge work (paused), T-0046 (maintainability,
 a lighter repo), T-0291 (a light build without the practice tools), T-0293
 (icons for the HUD flags, author 2026-10-11), T-0298 (the overlay built
