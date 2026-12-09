@@ -51,8 +51,8 @@ namespace ForestOverlay.Tests
         public void ByHandCategory_IsBlocked_AndLabelsAreStable()
         {
             Assert.NotNull(NewGamePick.BlockedReason(new RunCategory { Id = "x" }, "Normal", "planecrashPos1"));
-            Assert.Equal("Spawn 1", NewGamePick.SpawnLabel(0));
-            Assert.Equal("Spawn 12", NewGamePick.SpawnLabel(PlaneSites.All.Length - 1));
+            Assert.Equal("Main Village South", NewGamePick.SpawnLabel(0));                  // planecrashPos1
+            Assert.Equal("Main Village Southwest", NewGamePick.SpawnLabel(PlaneSites.All.Length - 1));   // planecrashPos9
             Assert.Equal("newgame Normal planecrashPos2", NewGamePick.ChainSpot("Normal", "planecrashPos2"));
         }
     }

@@ -7,6 +7,33 @@ namespace ForestOverlay.Tests
     // T-0595: the plane spawn is a marker name, resolved to the game's index.
     public class PlaneSitesTests
     {
+        [Fact]
+        public void EverySite_HasItsOwnRunnerName_NeverTheMarker()
+        {
+            var seen = new System.Collections.Generic.HashSet<string>();
+            foreach (PlaneSites.Site s in PlaneSites.All)
+            {
+                Assert.False(string.IsNullOrEmpty(s.Name));
+                Assert.DoesNotContain("planecrash", s.Name);
+                Assert.True(seen.Add(s.Name), "two sites named " + s.Name);
+            }
+            Assert.Equal("Yacht", PlaneSites.NameOf("planecrashPos8"));
+            Assert.Equal("Geese Lake", PlaneSites.NameOf("planecrashPos14"));
+            Assert.Equal("planecrashPos99", PlaneSites.NameOf("planecrashPos99"));   // unknown: kept
+            Assert.Equal("", PlaneSites.NameOf(null));
+        }
+
+        [Fact]
+        public void ByName_ListsEverySiteOnce_InNameOrder()
+        {
+            int[] order = PlaneSites.ByName();
+            Assert.Equal(PlaneSites.All.Length, order.Length);
+            Assert.Equal(PlaneSites.All.Length, new System.Collections.Generic.HashSet<int>(order).Count);
+            for (int i = 1; i < order.Length; i++)
+                Assert.True(string.CompareOrdinal(PlaneSites.All[order[i - 1]].Name, PlaneSites.All[order[i]].Name) < 0);
+            Assert.Equal("Camping Site", PlaneSites.All[order[0]].Name);
+        }
+
         // The 16 markers under _crashMarkers (bridge 2026-12-09) less the
         // four inactive ones (0, 6, 13, 15), in hierarchy order.
         private static readonly string[] ActiveInScene =

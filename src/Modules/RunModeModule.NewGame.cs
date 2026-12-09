@@ -39,6 +39,7 @@ namespace ForestOverlay.Modules
         private string[] _ngDiffs = new string[0];
         private GUIContent[] _ngDiffText = new GUIContent[0];
         private readonly GUIContent _ngReason = new GUIContent("");
+        private static readonly int[] SpawnOrder = PlaneSites.ByName();
         private static readonly GUIContent[] SpawnText = BuildSpawnText();
         private static readonly GUIContent StartNewText = new GUIContent("Start new game");
         private static readonly GUIContent ResetNewText = new GUIContent("Reset (new game)");
@@ -48,7 +49,7 @@ namespace ForestOverlay.Modules
         private static GUIContent[] BuildSpawnText()
         {
             GUIContent[] t = new GUIContent[PlaneSites.All.Length];
-            for (int i = 0; i < t.Length; i++) t[i] = new GUIContent(NewGamePick.SpawnLabel(i));
+            for (int i = 0; i < t.Length; i++) t[i] = new GUIContent(NewGamePick.SpawnLabel(SpawnOrder[i]));
             return t;
         }
 
@@ -121,14 +122,16 @@ namespace ForestOverlay.Modules
             }
             WinPx.Label(new Rect(0, y + 2, w, 20), "Plane spawn");
             y += 22f;
-            const float cw = 84f;   // "Spawn 12" in the button style (72 clipped 10-12 in game)
+            // The names in name order; a column fits the longest ("Main Village Southwest").
+            const float cw = 172f;
             int cols = Mathf.Max(1, (int)((w + 4f) / (cw + 4f)));
-            for (int i = 0; i < PlaneSites.All.Length; i++)
+            for (int i = 0; i < SpawnOrder.Length; i++)
             {
                 int col = i % cols;
                 if (i > 0 && col == 0) y += 26f;
-                bool on = PlaneSites.All[i].Marker == _ngSpawn;
-                if (WinPx.Toggle(new Rect(col * (cw + 4f), y, cw, 22), on, SpawnText[i], GUI.skin.button) && !on) SetPick(cat, _ngDifficulty, PlaneSites.All[i].Marker);
+                PlaneSites.Site site = PlaneSites.All[SpawnOrder[i]];
+                bool on = site.Marker == _ngSpawn;
+                if (WinPx.Toggle(new Rect(col * (cw + 4f), y, cw, 22), on, SpawnText[i], GUI.skin.button) && !on) SetPick(cat, _ngDifficulty, site.Marker);
             }
             y += 28f;
 

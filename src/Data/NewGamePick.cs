@@ -9,16 +9,16 @@ namespace ForestOverlay.Data
     // category allows more than one) and the plane spawn of the 12. No
     // default spawn - Start waits for a pick - and the pick is remembered
     // per category (one config string, "id=Difficulty planecrashPosN;...").
-    // Runners see "Spawn 1".."Spawn 12" in PlaneSites.All's order until the
-    // sites have names (T-0596), never the marker.
+    // Runners see the sites' names (PlaneSites.Site.Name, T-0596), never the
+    // marker.
     // ------------------------------------------------------------------
     public static class NewGamePick
     {
         /// What Start says while no spawn is picked.
         public const string PickSpawnFirst = "Pick a spawn first.";
 
-        /// "Spawn 3" for the site at `index` of PlaneSites.All.
-        public static string SpawnLabel(int index) { return "Spawn " + (index + 1); }
+        /// The runner's name for the site at `index` of PlaneSites.All ("Yacht").
+        public static string SpawnLabel(int index) { return PlaneSites.All[index].Name; }
 
         /// The category's remembered pick: the difficulty (a valid one for
         /// the category: the stored one, else Normal when allowed, else the

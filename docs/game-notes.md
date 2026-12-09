@@ -1993,20 +1993,33 @@ with it. `setPlanePosition` logs `setPlanePosition site=<n>` through
 **12 sites** (bridge, 2026-12-09). `_crashMarkers` holds 16 markers;
 `planecrashPos0`, `6`, `13` and `15` are inactive and never drawn.
 
-| index | marker | wreck (`HullRef`) position | wreck yaw |
-|---|---|---|---|
-| 0 | planecrashPos1 | (-577.19, 127.62, 1437.10) | 333.3 |
-| 1 | planecrashPos10 | (-117.11, 90.21, 1496.41) | 317.9 |
-| 2 | planecrashPos11 | (-928.96, 130.51, 998.02) | 31.4 |
-| 3 | planecrashPos12 | (-211.94, 171.54, 563.20) | 281.3 |
-| 4 | planecrashPos14 | (893.66, 97.24, 349.33) | 290.6 |
-| 5 | planecrashPos2 | (239.32, 69.85, 849.33) | 20.3 |
-| 6 | planecrashPos3 | (443.30, 69.98, 645.09) | 240.9 |
-| 7 | planecrashPos4 | (816.57, 88.10, 621.10) | 121.5 |
-| 8 | planecrashPos5 | (-246.74, 167.24, 417.52) | 174.8 |
-| 9 | planecrashPos7 | (447.31, 81.60, 246.90) | 97.0 |
-| 10 | planecrashPos8 | (355.70, 66.27, 1055.42) | 10.6 |
-| 11 | planecrashPos9 | (-437.69, 128.03, 1416.01) | 296.1 |
+| index | marker | wreck (`HullRef`) position | wreck yaw | runners' name (wiki no.) |
+|---|---|---|---|---|
+| 0 | planecrashPos1 | (-577.19, 127.62, 1437.10) | 333.3 | Main Village South (11) |
+| 1 | planecrashPos10 | (-117.11, 90.21, 1496.41) | 317.9 | Cave 4 (7) |
+| 2 | planecrashPos11 | (-928.96, 130.51, 998.02) | 31.4 | Main Village North (12) |
+| 3 | planecrashPos12 | (-211.94, 171.54, 563.20) | 281.3 | Center Village (8) |
+| 4 | planecrashPos14 | (893.66, 97.24, 349.33) | 290.6 | Geese Lake (1) |
+| 5 | planecrashPos2 | (239.32, 69.85, 849.33) | 20.3 | Camping Site (6) |
+| 6 | planecrashPos3 | (443.30, 69.98, 645.09) | 240.9 | Pond Camp (4) |
+| 7 | planecrashPos4 | (816.57, 88.10, 621.10) | 121.5 | Film Crew Camp (2) |
+| 8 | planecrashPos5 | (-246.74, 167.24, 417.52) | 174.8 | Cave 2 (9) |
+| 9 | planecrashPos7 | (447.31, 81.60, 246.90) | 97.0 | Sinkhole (3) |
+| 10 | planecrashPos8 | (355.70, 66.27, 1055.42) | 10.6 | Yacht (5) |
+| 11 | planecrashPos9 | (-437.69, 128.03, 1416.01) | 296.1 | Main Village Southwest (10) |
+
+**Runners' names** (T-0596, 2026-12-09; `PlaneSites.Site.Name`): the
+Forest wiki's plane page ("The Plane", its *Spawns* table) numbers the
+sites 1-12 and links each to theforestmap.com at `#x,z` - game x and z,
+within 2 m of the wrecks above, so the numbering is pinned. It names
+eight (Geese Lake, Film Crew Camp, Sinkhole, Pond Camp, Yacht, Center
+Village, Main Village twice); the other four and the second Main Village
+are ours: theforestmap.com's *Camping Site* label (120 m from wiki 6),
+the Cave 2 mouth on the plateau (159 m, its *Cave 2 (3)*) and the Cave 4
+mouth (304 m), and the main-village sites by where they lie from the
+village (`Locations/cannibalvillage` (-710, 133, 1192)). **Map axes**: +z
+is south and +x west (theforestmap.com's drawing: Geese Lake up-left of
+the camping site, the yacht below it).
 
 Index 7 is the `axe-held` state's wreck, index 10 is Slot 1's, and index
 4 is the T-0469 "Normal Any%" preset's (`tests/e2e/states/normal.fosave`,

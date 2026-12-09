@@ -18,7 +18,13 @@ namespace ForestOverlay.Data
     // the start instead.
     //
     // Runners never see the marker names (author, 2026-12-09: human names,
-    // T-0596); the logs and the spot file keep them.
+    // T-0596); the logs, the config and the spot file keep them. The names
+    // are the community's: the Forest wiki's plane-spawn table (its map links
+    // carry these coordinates to 2 m) names eight - Geese Lake, Film Crew
+    // Camp, Sinkhole, Pond Camp, Yacht, Center Village, Main Village (two);
+    // the rest take the nearest place runners know (theforestmap.com's
+    // Camping Site label, the Cave 2 / Cave 4 mouths), and the three by the
+    // main village add where they lie from it (+z is south, +x west).
     // ------------------------------------------------------------------
     public static class PlaneSites
     {
@@ -27,11 +33,13 @@ namespace ForestOverlay.Data
         public sealed class Site
         {
             public readonly string Marker;
+            /// What a runner sees: where the wreck is, as runners say it.
+            public readonly string Name;
             public readonly float X, Y, Z, Yaw;
 
-            public Site(string marker, float x, float y, float z, float yaw)
+            public Site(string marker, string name, float x, float y, float z, float yaw)
             {
-                Marker = marker; X = x; Y = y; Z = z; Yaw = yaw;
+                Marker = marker; Name = name; X = x; Y = y; Z = z; Yaw = yaw;
             }
         }
 
@@ -44,19 +52,35 @@ namespace ForestOverlay.Data
         /// The 12 active markers in the game's own order (index = crashSite).
         public static readonly Site[] All =
         {
-            new Site("planecrashPos1", -577.19f, 127.62f, 1437.10f, 333.3f),
-            new Site("planecrashPos10", -117.11f, 90.21f, 1496.41f, 317.9f),
-            new Site("planecrashPos11", -928.96f, 130.51f, 998.02f, 31.4f),
-            new Site("planecrashPos12", -211.94f, 171.54f, 563.20f, 281.3f),
-            new Site("planecrashPos14", 893.66f, 97.24f, 349.33f, 290.6f),
-            new Site("planecrashPos2", 239.32f, 69.85f, 849.33f, 20.3f),
-            new Site("planecrashPos3", 443.30f, 69.98f, 645.09f, 240.9f),
-            new Site("planecrashPos4", 816.57f, 88.10f, 621.10f, 121.5f),
-            new Site("planecrashPos5", -246.74f, 167.24f, 417.52f, 174.8f),
-            new Site("planecrashPos7", 447.31f, 81.60f, 246.90f, 97.0f),
-            new Site("planecrashPos8", 355.70f, 66.27f, 1055.42f, 10.6f),
-            new Site("planecrashPos9", -437.69f, 128.03f, 1416.01f, 296.1f),
+            new Site("planecrashPos1", "Main Village South", -577.19f, 127.62f, 1437.10f, 333.3f),
+            new Site("planecrashPos10", "Cave 4", -117.11f, 90.21f, 1496.41f, 317.9f),
+            new Site("planecrashPos11", "Main Village North", -928.96f, 130.51f, 998.02f, 31.4f),
+            new Site("planecrashPos12", "Center Village", -211.94f, 171.54f, 563.20f, 281.3f),
+            new Site("planecrashPos14", "Geese Lake", 893.66f, 97.24f, 349.33f, 290.6f),
+            new Site("planecrashPos2", "Camping Site", 239.32f, 69.85f, 849.33f, 20.3f),
+            new Site("planecrashPos3", "Pond Camp", 443.30f, 69.98f, 645.09f, 240.9f),
+            new Site("planecrashPos4", "Film Crew Camp", 816.57f, 88.10f, 621.10f, 121.5f),
+            new Site("planecrashPos5", "Cave 2", -246.74f, 167.24f, 417.52f, 174.8f),
+            new Site("planecrashPos7", "Sinkhole", 447.31f, 81.60f, 246.90f, 97.0f),
+            new Site("planecrashPos8", "Yacht", 355.70f, 66.27f, 1055.42f, 10.6f),
+            new Site("planecrashPos9", "Main Village Southwest", -437.69f, 128.03f, 1416.01f, 296.1f),
         };
+
+        /// The runner's name for a marker; the marker itself when it is no site.
+        public static string NameOf(string marker)
+        {
+            Site s = Find(marker);
+            return s != null ? s.Name : (marker ?? "");
+        }
+
+        /// PlaneSites.All's indexes in name order: how a picker lists them.
+        public static int[] ByName()
+        {
+            int[] order = new int[All.Length];
+            for (int i = 0; i < order.Length; i++) order[i] = i;
+            Array.Sort(order, delegate(int a, int b) { return string.CompareOrdinal(All[a].Name, All[b].Name); });
+            return order;
+        }
 
         /// The site with that marker name (exact, as the game names it), null when none.
         public static Site Find(string marker)

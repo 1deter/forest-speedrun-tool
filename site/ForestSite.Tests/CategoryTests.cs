@@ -223,6 +223,9 @@ public sealed class CategoryTests : IDisposable
         var (v, f) = Attempts.JudgeReport(NewGameReport(), allowed, null, cat);
         Assert.Equal("green", v);
         Assert.Contains(f, x => x.Level == "ok" && x.Text.Contains("own new game"));
+        // The runner sees the spawn's name, never its marker (T-0596).
+        Assert.Contains(f, x => x.Text.Contains("(Normal, Geese Lake)"));
+        Assert.DoesNotContain(f, x => x.Text.Contains("planecrash"));
 
         (v, f) = Attempts.JudgeReport(NewGameReport(hash: "deadbeef"), allowed, null, cat);
         Assert.Equal("red", v);

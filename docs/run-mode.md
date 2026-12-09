@@ -201,8 +201,9 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   category pick the Runs tab shows a **Difficulty** pick (only when
   `NewGameDifficulties()` gives more than one; default Normal when
   allowed, else the category's first), a **Plane spawn** pick of the 12
-  (`PlaneSites.All`, shown "Spawn 1".."Spawn 12" until T-0596, never the
-  marker; no default) and **Start new game** (F7, `run.startNewGame`,
+  (`PlaneSites.All`, shown by the runners' names in name order - Yacht,
+  Geese Lake, ... (T-0596; game-notes *A new game: the plane crash site*)
+  - never the marker, which the logs, config and report keep; no default) and **Start new game** (F7, `run.startNewGame`,
   too), greyed with "Pick a spawn first." until a spawn is picked. The
   pick is remembered per category (config `[RunMode] NewGamePicks`,
   `Data/NewGamePick`, tested) and a changed pick applies at the next

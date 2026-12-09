@@ -49,7 +49,7 @@ async function attemptPage(id) {
     // A new-game start has no spot page: its Start row below says where it began.
     ...(a.start ? [] : [["Spot", a.spot ? el("a", { href: "/spot/" + encodeURIComponent(a.spot) }, a.spot) : "none (started by hand)"]]),
     ["Game", a.mode || "-"],
-    ...(a.start ? [["Start", "New game, " + a.start.difficulty + ", spawn " + a.start.spawn]] : []),
+    ...(a.start ? [["Start", "New game, " + a.start.difficulty + ", " + a.start.spawn + " spawn"]] : []),
     ["Started", a.startedAt ? a.startedAt + " (the runner's clock)" : a.started || (when ? new Date(when).toLocaleString() : "-")],
     ["Timer", a.finalTimerMs > 0 ? time(a.finalTimerMs / 1000) : "-"],
     // Load-removed time: the timer without the game's loads (logs with load lines).

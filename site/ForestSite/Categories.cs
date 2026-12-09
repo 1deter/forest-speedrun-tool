@@ -459,9 +459,9 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         return f;
     }
 
-    /// How the site names a plane spawn. The marker for now; T-0596 gives
-    /// the spawns names - this and StartView are the only places to change.
-    public static string SpawnName(string marker) => marker;
+    /// How the site names a plane spawn: the runners' name ("Yacht"); an
+    /// unknown marker as it is.
+    public static string SpawnName(string marker) => PlaneSites.NameOf(marker);
 
     /// The attempt page's start line: the difficulty and spawn of a new-game
     /// start; null for any other.
