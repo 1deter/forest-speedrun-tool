@@ -91,6 +91,7 @@ namespace ForestOverlay.Game
         private static bool _bodyHeld;          // a hold is in progress
         private static bool _bodyMadeKinematic; // and it was us who made the body kinematic
         private static float _bodyAirTime;      // jumpingTimer when it began
+        private static Vector3 _bodyAt;         // where we made it kinematic
 
         /// Once a frame while a hold lasts. True on the frame it first
         /// stopped a body in the air (for the log line).
@@ -113,6 +114,12 @@ namespace ForestOverlay.Game
                 body.angularVelocity = Vector3.zero;
                 body.isKinematic = true;
                 bool first = !_bodyMadeKinematic;
+                // Freed behind us (the pause menu's close: UnLockView) and
+                // a physics step or two fell (1 cm, bridge): back to where
+                // it was held. Further away = moved on purpose (a restore).
+                Vector3 now = body.position;
+                if (!first && (now - _bodyAt).sqrMagnitude < 1f) body.position = _bodyAt;
+                else _bodyAt = now;
                 _bodyMadeKinematic = true;
                 // On the ground the game's LockView would have done it too
                 // (the hold's first frame runs before the host's lock).

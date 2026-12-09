@@ -50,6 +50,24 @@ namespace ForestOverlay.Modules
             _timer.Status = "restarted - the clock and you wait for your first move";
             Ctx.Log.LogInfo("Run '" + _holdId + "': held after the restart (" + why + ") until your first input.");
             Ctx.Notice.Pin(HoldLine);
+            // At once, in the restore's own frame: the long frame after a
+            // restore runs several physics steps (0.26 m of fall when the
+            // first hold tick did it, bridge 2026-12-09). A hold still on
+            // from before lets go first: this one holds where he is now.
+            if (_bodyHeld) { _bodyHeld = false; Ctx.Bridge.ReleaseBody(); }
+            HoldBodyStill();
+        }
+
+        /// Still, not only locked: the game's lock lets a body in the air
+        /// fall (T-0568, Game/PlayerTeleport.HoldBody). Each frame of the hold.
+        private void HoldBodyStill()
+        {
+            _bodyHeld = true;
+            if (Ctx.Bridge.HoldBody() && !_bodyLogged)
+            {
+                _bodyLogged = true;
+                Ctx.Log.LogInfo("Run '" + _holdId + "': held still in the air until your first input (the game's lock lets a body in the air fall).");
+            }
         }
 
         // Ticked once a frame: by the clock's dt (the timer's frame asks for it
@@ -78,14 +96,7 @@ namespace ForestOverlay.Modules
             bool ended = _restartHold.Update(input, died, left, ready, blind, Time.unscaledDeltaTime);
             if (!ended)
             {
-                // Still, not only locked: the game's lock lets a body in the
-                // air fall (T-0568, Game/PlayerTeleport.HoldBody).
-                _bodyHeld = true;
-                if (Ctx.Bridge.HoldBody() && !_bodyLogged)
-                {
-                    _bodyLogged = true;
-                    Ctx.Log.LogInfo("Run '" + _holdId + "': held still in the air until your first input (the game's lock lets a body in the air fall).");
-                }
+                HoldBodyStill();
                 if (!Ctx.Notice.Active) Ctx.Notice.Pin(HoldLine);
                 return;
             }
