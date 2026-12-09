@@ -49,6 +49,25 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void Start_NewGameRoundTrips_HandIsTheDefaultAndNotWritten()
+        {
+            RunCategory c = new RunCategory { Id = "any-hard", Difficulty = "hard", Start = RunCategory.StartNewGame };
+            string text = c.Format();
+            Assert.Contains("start = newgame\n", text);
+            RunCategory b = RunCategory.Parse(text)[0];
+            Assert.True(b.StartsAsNewGame);
+            Assert.Equal(new[] { "Hard", "HardSurvival" }, b.NewGameDifficulties());
+            Assert.Equal(text, b.Format());
+
+            List<RunCategory> list = RunCategory.Parse("[category]\nid = a\n\n[category]\nid = b\nstart = sometimes\n");
+            Assert.False(list[0].StartsAsNewGame);
+            Assert.False(list[1].StartsAsNewGame);   // an unknown value falls back to by hand
+            Assert.DoesNotContain("start =", list[1].Format());
+            Assert.Equal(new[] { "Peaceful", "Normal", "Hard", "HardSurvival" }, list[0].NewGameDifficulties());
+            Assert.Equal(new[] { "Normal" }, new RunCategory { Difficulty = "normal" }.NewGameDifficulties());
+        }
+
+        [Fact]
         public void Parse_IgnoresRemovedPerfFeature()
         {
             List<RunCategory> list = RunCategory.Parse("[category]\nid = ok\nfeature perf = allowed\nfeature logs = forced\n");

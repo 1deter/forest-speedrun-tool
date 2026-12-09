@@ -32,6 +32,12 @@ namespace ForestOverlay.Data
     //   creative = no                 any / yes / no
     //   multiplayer = no              any / yes / no
     //   spot = s-0123456789ab         the community run spot (optional)
+    //   start = newgame               newgame / hand: how an attempt starts
+    //                                 (newgame: the game's own new game at
+    //                                 the category's difficulty and the
+    //                                 runner's plane spawn, T-0539; hand,
+    //                                 the default, not written: Start run
+    //                                 mode in the game as it is)
     //   antisplice = on
     //   amber = accepted              accepted / not accepted
     //   feature godmode = locked      one line per feature not at its default
@@ -109,6 +115,10 @@ namespace ForestOverlay.Data
         public string Creative = "any";
         public string Multiplayer = "any";
         public string Spot = "";
+        public const string StartNewGame = "newgame";
+        public const string StartByHand = "hand";
+        /// How an attempt starts: StartNewGame or StartByHand (the default).
+        public string Start = StartByHand;
         public bool AntiSplice = true;
         public bool AmberAccepted = true;
         public string Source = "";
@@ -195,6 +205,23 @@ namespace ForestOverlay.Data
             return bad;
         }
 
+        /// The category's attempts start as the game's own new game.
+        public bool StartsAsNewGame { get { return Start == StartNewGame; } }
+
+        /// The game's difficulties (Game/NewGameStart's names) a new-game
+        /// start may pick for this category, in the title screen's order -
+        /// the same ones GameMismatch accepts (Hard takes Hard Survival).
+        public string[] NewGameDifficulties()
+        {
+            switch (Difficulty)
+            {
+                case "peaceful": return new[] { "Peaceful" };
+                case "normal": return new[] { "Normal" };
+                case "hard": return new[] { "Hard", "HardSurvival" };
+                default: return new[] { "Peaceful", "Normal", "Hard", "HardSurvival" };
+            }
+        }
+
         private static bool SameDifficulty(string category, string game)
         {
             if (string.IsNullOrEmpty(game)) return false;
@@ -245,6 +272,7 @@ namespace ForestOverlay.Data
                     case "creative": c.Creative = OneOf(value, "any", "any", "yes", "no"); break;
                     case "multiplayer": c.Multiplayer = OneOf(value, "any", "any", "yes", "no"); break;
                     case "spot": c.Spot = value.Trim(); break;
+                    case "start": c.Start = OneOf(value, StartByHand, StartByHand, StartNewGame); break;
                     case "antisplice": c.AntiSplice = value.Trim() != "off"; break;
                     case "amber": c.AmberAccepted = value.Trim() != "not accepted"; break;
                     case "src": c.Source = value.Trim(); break;
@@ -290,6 +318,7 @@ namespace ForestOverlay.Data
             Line(sb, "creative", Creative);
             Line(sb, "multiplayer", Multiplayer);
             if (Spot.Length > 0) Line(sb, "spot", Spot);
+            if (Start != StartByHand) Line(sb, "start", Start);
             Line(sb, "antisplice", AntiSplice ? "on" : "off");
             Line(sb, "amber", AmberAccepted ? "accepted" : "not accepted");
             for (int i = 0; i < Features.Length; i++)
