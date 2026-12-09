@@ -7,6 +7,30 @@ namespace ForestOverlay.Tests
     public class SearchRankTests
     {
         [Fact]
+        public void WheelMovesTheViewAndPullsTheSelectionIn()
+        {
+            int first = 0, sel = 0;
+            SearchRank.Scroll(ref first, ref sel, 3, 10, 50);
+            Assert.Equal(3, first); Assert.Equal(3, sel);          // selection pulled to the top row
+            SearchRank.Scroll(ref first, ref sel, 100, 10, 50);
+            Assert.Equal(40, first); Assert.Equal(40, sel);        // clamped to the last page
+            sel = 49;
+            SearchRank.Scroll(ref first, ref sel, -3, 10, 50);
+            Assert.Equal(37, first); Assert.Equal(46, sel);        // pulled to the bottom row
+            first = 0; sel = 2;
+            SearchRank.Scroll(ref first, ref sel, 3, 10, 8);       // fits: nothing scrolls
+            Assert.Equal(0, first); Assert.Equal(2, sel);
+        }
+
+        [Fact]
+        public void OneRowGoesToTheMoreLineOnlyWhenTheListOverflows()
+        {
+            Assert.Equal(22, SearchRank.MatchRows(22, 22));
+            Assert.Equal(21, SearchRank.MatchRows(22, 23));
+            Assert.Equal(1, SearchRank.MatchRows(1, 5));
+        }
+
+        [Fact]
         public void BestMatchFirstAndNonMatchesLeftOut()
         {
             string[] labels = { "SHOW HIDDEN UNIT DATA", "EDIT HUD", "HUD SIZE", "SPLITS" };

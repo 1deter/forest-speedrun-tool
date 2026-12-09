@@ -41,6 +41,26 @@ namespace ForestOverlay.Data
             return first < 0 ? 0 : (first > max ? max : first);
         }
 
+        /// The mouse wheel (T-0577): the view moves `delta` rows (clamped to
+        /// the list) and the selection is pulled inside it, so Enter still
+        /// acts on a row the runner sees.
+        public static void Scroll(ref int first, ref int selected, int delta, int rows, int count)
+        {
+            if (rows <= 0 || count <= rows) { first = 0; return; }
+            int max = count - rows;
+            first += delta;
+            if (first < 0) first = 0; else if (first > max) first = max;
+            if (selected < first) selected = first;
+            else if (selected > first + rows - 1) selected = first + rows - 1;
+        }
+
+        /// The rows a list `rows` high draws as matches: one less when the
+        /// last row says how many are below (T-0577).
+        public static int MatchRows(int rows, int count)
+        {
+            return count > rows && rows > 1 ? rows - 1 : rows;
+        }
+
         /// Whether the `/` key opens the search menu (T-0576): not while
         /// the search is open, and not while a text box really has the keys.
         /// A keyboard control id left over from a closed window is no box.

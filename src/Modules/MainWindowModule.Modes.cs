@@ -246,6 +246,8 @@ namespace ForestOverlay.Modules
         private readonly List<object> _sRef = new List<object>();
         private readonly List<int> _sResult = new List<int>();
         private readonly GUIContent _sRow = new GUIContent("");
+        private int _belowShown = -1;
+        private string _belowText = "";
 
         /// The `/` key (any mode): a slash typed into a text box stays there.
         private void SlashPressed()
@@ -439,7 +441,17 @@ namespace ForestOverlay.Modules
             float y = 88f;
             int rows = (int)((_windowRect.height - y - 8f) / RowH);
             if (_sResult.Count == 0) WinPx.Label(new Rect(Pad, y, w, RowH), "NOTHING MATCHES", _row);
-            int shown = rows;
+            int shown = SearchRank.MatchRows(rows, _sResult.Count);
+            Event ev = Event.current;
+            if (ev.type == EventType.ScrollWheel && ev.delta.y != 0f)
+            {
+                // Down is a positive delta, about 3 a notch; notches in one frame
+                // come summed, so the rows follow the delta's size.
+                int d = Mathf.RoundToInt(ev.delta.y);
+                if (d == 0) d = ev.delta.y > 0f ? 1 : -1;
+                SearchRank.Scroll(ref _firstRow, ref _selected, d, shown, _sResult.Count);
+                ev.Use();
+            }
             _firstRow = SearchRank.FirstRow(_firstRow, _selected, shown, _sResult.Count);
             for (int k = 0; k < shown && _firstRow + k < _sResult.Count; k++)
             {
@@ -447,6 +459,12 @@ namespace ForestOverlay.Modules
                 _sRow.text = _sLabels[_sResult[i]];
                 if (WinPx.Button(new Rect(Pad, y, w, RowH), _sRow, i == _selected ? _rowOn : _row)) Act(i);
                 y += RowH;
+            }
+            int below = _sResult.Count - _firstRow - shown;
+            if (shown < rows && below > 0)
+            {
+                if (below != _belowShown) { _belowShown = below; _belowText = below + " MORE BELOW"; }
+                WinPx.Label(new Rect(Pad, y, w, RowH), _belowText, _row);
             }
             // The drag strip is the caller's, after the MODE button (T-0575).
         }
