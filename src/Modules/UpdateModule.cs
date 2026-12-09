@@ -198,6 +198,105 @@ namespace ForestOverlay.Modules
             hud.Pair("Update", Data.HudLines.Update(_checker.Message, hud.Compact));
         }
 
+        // ---- The run tool / practice tool switch (T-0562) ----
+        private bool _confirmSwitch;
+        private bool _switching;
+        private readonly GUIContent _confirmText = new GUIContent("");
+        private readonly GUIContent _currentText = new GUIContent("");
+        private string _switchError;
+        private bool _switchDownloaded;
+
+        private bool IsRace { get { return Host != null && Host.Profile == ModuleProfile.Race; } }
+
+        private bool PackNeedsDownload()
+        {
+            System.Version own = typeof(PracticePack).Assembly.GetName().Version;
+            return ProfileSwitch.NeedsDownload(PracticePack.State, PracticePack.FileVersion != null && PracticePack.FileVersion == own);
+        }
+
+        private float DrawProfileSwitch(float w, float y)
+        {
+            float y0 = y;
+            y += 8f;
+            if (_currentText.text.Length == 0) _currentText.text = "Tool: " + ProfileSwitch.Current(IsRace);
+            y += UiText.Draw(12, y, w - 24, _currentText) + 4f;
+            bool toPractice = IsRace;
+            bool download = toPractice && PackNeedsDownload();
+            if (_switching)
+            {
+                y += UiText.Draw(12, y, w - 24, "Working...") + 4f;
+            }
+            else if (_confirmSwitch)
+            {
+                y += UiText.Draw(12, y, w - 24, _confirmText) + 4f;
+                if (WinPx.Button(new Rect(12, y, 130, 26), "Restart now")) StartSwitch(toPractice, download);
+                if (WinPx.Button(new Rect(150, y, 100, 26), "Cancel")) _confirmSwitch = false;
+                y += 34f;
+            }
+            else
+            {
+                if (WinPx.Button(new Rect(12, y, 230, 26), ProfileSwitch.ButtonText(IsRace, download)))
+                {
+                    _switchError = null;
+                    _confirmText.text = ProfileSwitch.ConfirmText(!toPractice, download, Ctx.Run != null && Ctx.Run.Active);
+                    _confirmSwitch = true;
+                }
+                y += 34f;
+            }
+            if (_switchError != null) y += UiText.Draw(12, y, w - 24, _switchError) + 4f;
+            return y - y0;
+        }
+
+        private void StartSwitch(bool toPractice, bool download)
+        {
+            _confirmSwitch = false;
+            _switchError = null;
+            _switchDownloaded = false;
+            if (toPractice && download)
+            {
+                if (Ctx.Runner == null) { _switchError = "Could not download the practice file: no coroutine runner."; return; }
+                _switching = true;
+                Ctx.Runner.StartCoroutine(_checker.FetchPracticeFile(Ctx.PluginPath, delegate(string error)
+                {
+                    if (error != null)
+                    {
+                        _switching = false;
+                        _switchError = "Could not download the practice file (" + error + "). Nothing changed.";
+                        return;
+                    }
+                    _switchDownloaded = true;
+                    ApplySwitch(true);
+                }));
+                return;
+            }
+            ApplySwitch(toPractice);
+        }
+
+        private void ApplySwitch(bool toPractice)
+        {
+            _switching = true;
+            try
+            {
+                bool run = Ctx.Run != null && Ctx.Run.Active;
+                Host.ProfileEntry.Value = toPractice ? ModuleProfile.Practice : ModuleProfile.Race;
+                Ctx.Config.Save();
+                // log: Profile switch
+                Ctx.Log.LogInfo(ProfileSwitch.LogLine(!toPractice, _switchDownloaded, run));
+                // Waits for this game to exit, then starts it through Steam.
+                System.Diagnostics.ProcessStartInfo psi = new System.Diagnostics.ProcessStartInfo("cmd.exe", ProfileSwitch.RelaunchArguments(5));
+                psi.CreateNoWindow = true;
+                psi.UseShellExecute = false;
+                System.Diagnostics.Process.Start(psi);
+                Application.Quit();
+            }
+            catch (System.Exception ex)
+            {
+                _switching = false;
+                _switchError = "Could not restart the game (" + ex.Message + "). Restart it yourself to apply.";
+                Ctx.Log.LogWarning("Profile switch: " + ex.Message);
+            }
+        }
+
         private float _tabW;
         private float _tabH;
 
@@ -245,6 +344,8 @@ namespace ForestOverlay.Modules
                 y += UiText.Draw(12, y, w - 24,
                                  UpdaterInstaller.Installed ? "Downloaded updates install on the next game start."
                                                             : "Auto-install is unavailable - downloads must be swapped in by hand.");
+
+            y += DrawProfileSwitch(w, y);
 
             // The changelog, scrolled: it can be longer than the tab.
             if (_notesHeading.text.Length == 0) return;

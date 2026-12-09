@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-270 prefixes from 1034 log calls.
+271 prefixes from 1036 log calls.
 
 ## `ActionReaders`
 
@@ -1601,6 +1601,14 @@ Meaning: which modules this session built (`[General] Profile`: Practice = every
 Written by Plugin.cs; info.
 
 - info `<..>` *(declared)*
+
+## `Profile switch`
+
+Meaning: The Updates tab's switch between the run tool (Race) and the practice tool: the profile written and the game restarting through Steam (T-0562), or why it could not.
+Written by UpdateModule.cs; info / warning.
+
+- info `<..>` *(declared)*
+- warning `Profile switch: <ex.Message>`
 
 ## `QA`
 
