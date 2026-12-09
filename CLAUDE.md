@@ -164,17 +164,20 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-09 (v0.24.447 released; pre-release, .442-.447 wait for the
-  author's promote):** the 12 plane spawns have runners' names (T-0596:
-  the wiki's Geese Lake, Yacht, Sinkhole ... pinned by its map links to
-  2 m; game-notes *A new game: the plane crash site*) in the Runs tab
-  picker (name order) and on the site; markers stay in logs / config /
-  report. Checker accept; smoke PASS; confirmed by forest-tester in the
-  run file alone (names whole, pick remembered). Not checked: F7 reset /
-  a death with the names. Filed T-0605
-  (map preview beside the picker, question parked for the author). Next:
-  T-0594, T-0562 (`tasks.py next`). Earlier today: v0.24.446 new-game run
-  start (T-0539), docs/session-log.md.
+- **2026-12-09 night (v0.24.449 released; pre-release, .442-.449 wait
+  for the author's promote; v0.24.448 failed CI and has no files):**
+  run R-0043 stopped after 2 rounds. A runner switches between the run
+  tool and the practice tool from the Updates tab (T-0562: one button,
+  confirm, the game restarts itself through Steam, downloading the
+  practice file first when missing). Its relaunch hands a script to
+  explorer.exe (the game's children inherit DOORSTOP_DISABLE and Steam
+  ignores a launch while one lives; game-notes, gotchas). Checker
+  accept, smoke PASS, confirmed by forest-tester both ways + the
+  download. Open: the switch with Steam closed (T-0606, needs the author
+  present), download-then-pack-loads with a Release pair, words / place
+  for forest-ux. e2e clean-up now survives a frozen game. T-0533 (hard)
+  parked with a route question. Next: answer T-0533, then `tasks.py
+  next`. Earlier today: docs/session-log.md.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

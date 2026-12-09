@@ -35,7 +35,7 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 | Practice | C | A | C | A | B | T-0046, T-0432, T-0563 | 2026-12-08 |
 | Run mode | B | A | A | A | B | T-0243, T-0533, T-0536 | 2026-12-08 |
 | Information tabs | B | B | A | A | B | | 2026-12-08 |
-| Plugin core and UI | B | B | B | A | B | T-0302, T-0562, T-0593 | 2026-12-09 |
+| Plugin core and UI | B | B | B | A | B | T-0302, T-0593, T-0606 | 2026-12-09 |
 | Performance and loads | B | B | B | A | B | T-0048 | 2026-12-08 |
 | TAS and trajectory | B | B | B | A | B | T-0088 | 2026-12-08 |
 | Dev tools | B | B | B | B | B | T-0472 | 2026-12-08 |

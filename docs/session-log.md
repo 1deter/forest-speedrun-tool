@@ -2,6 +2,20 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-09 (v0.24.449 handoff, R-0043)
+
+- **2026-12-09 (v0.24.447 released; pre-release, .442-.447 wait for the
+  author's promote):** the 12 plane spawns have runners' names (T-0596:
+  the wiki's Geese Lake, Yacht, Sinkhole ... pinned by its map links to
+  2 m; game-notes *A new game: the plane crash site*) in the Runs tab
+  picker (name order) and on the site; markers stay in logs / config /
+  report. Checker accept; smoke PASS; confirmed by forest-tester in the
+  run file alone (names whole, pick remembered). Not checked: F7 reset /
+  a death with the names. Filed T-0605
+  (map preview beside the picker, question parked for the author). Next:
+  T-0594, T-0562 (`tasks.py next`). Earlier today: v0.24.446 new-game run
+  start (T-0539), docs/session-log.md.
+
 ## Moved out 2026-12-09 (v0.24.446 handoff)
 
 - **2026-12-09 (v0.24.446 released; pre-release, .442-.446 wait for the
