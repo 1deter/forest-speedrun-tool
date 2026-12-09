@@ -34,6 +34,25 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ListFollowsTheSelection()
+        {
+            Assert.Equal(0, SearchRank.FirstRow(0, 5, 22, 10));
+            Assert.Equal(3, SearchRank.FirstRow(0, 24, 22, 33 - 8));   // 25 matches: selection 24 is the last
+            Assert.Equal(3, SearchRank.FirstRow(0, 24, 22, 25));
+            Assert.Equal(2, SearchRank.FirstRow(5, 2, 22, 40));
+            Assert.Equal(5, SearchRank.FirstRow(5, 10, 22, 40));
+        }
+
+        [Fact]
+        public void SlashIgnoresAStaleBoxWhenTheWindowIsClosed()
+        {
+            Assert.True(SearchRank.SlashOpens(false, false, true));
+            Assert.False(SearchRank.SlashOpens(false, true, true));
+            Assert.False(SearchRank.SlashOpens(true, true, false));
+            Assert.True(SearchRank.SlashOpens(false, true, false));
+        }
+
+        [Fact]
         public void ModesCycle()
         {
             Assert.Equal(UiMode.Panels, UiModes.Next(UiMode.Window));

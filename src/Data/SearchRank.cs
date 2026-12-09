@@ -29,5 +29,25 @@ namespace ForestOverlay.Data
             int n = selected + delta;
             return n < 0 ? 0 : (n >= count ? count - 1 : n);
         }
+
+        /// The first row to draw so `selected` is on screen: `first` kept
+        /// when the selection is already inside the `rows` shown (T-0577).
+        public static int FirstRow(int first, int selected, int rows, int count)
+        {
+            if (rows <= 0 || count <= rows) return 0;
+            if (selected < first) first = selected;
+            else if (selected >= first + rows) first = selected - rows + 1;
+            int max = count - rows;
+            return first < 0 ? 0 : (first > max ? max : first);
+        }
+
+        /// Whether the `/` key opens the search menu (T-0576): not while
+        /// the search is open, and not while a text box really has the keys.
+        /// A keyboard control id left over from a closed window is no box.
+        public static bool SlashOpens(bool searching, bool windowOpen, bool boxFocused)
+        {
+            if (searching) return false;
+            return !(windowOpen && boxFocused);
+        }
     }
 }

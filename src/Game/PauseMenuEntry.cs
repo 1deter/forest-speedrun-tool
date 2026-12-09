@@ -50,7 +50,7 @@ namespace ForestOverlay.Game
 
         private object _hud;
         private GameObject _pause, _panelMain, _entry;
-        private bool _tried, _menuWasOn, _pendingBack, _pendingLeave;
+        private bool _tried, _menuWasOn, _pendingBack, _pendingLeave, _pendingCloseShown;
         private Component _tween;
         private Harmony _harmony;
 
@@ -98,7 +98,16 @@ namespace ForestOverlay.Game
             int f = Time.frameCount;
             if (f != _handledFrame)
             {
-                if (!e._back.OverlayOpen) return;
+                if (!e._back.OverlayOpen)
+                {
+                    // The overlay opened by F2 or / (not from the pause list): Esc
+                    // backs out one level too and the pause menu does not open (T-0578).
+                    if (!e._shown()) return;
+                    _handledFrame = f;
+                    if (e._textFocused()) e._pendingLeave = true; else e._pendingCloseShown = true;
+                    __result = false;
+                    return;
+                }
                 _handledFrame = f;
                 PauseBackStep step = e._back.Press(e._textFocused());
                 if (step == PauseBackStep.CloseOverlay) e._pendingBack = true;
@@ -121,6 +130,17 @@ namespace ForestOverlay.Game
             }
             if (_pause == null) return;
 
+            if (_pendingLeave && !_pause.activeInHierarchy)
+            {
+                _pendingLeave = false;
+                _leave();
+                _log.LogInfo("PauseEntry: Esc left the text box");
+            }
+            if (_pendingCloseShown)
+            {
+                _pendingCloseShown = false;
+                if (_shown() && !_back.OverlayOpen) { _close(); _log.LogInfo("PauseEntry: Esc closed the overlay"); }
+            }
             bool on = _pause.activeInHierarchy;
             if (!on)
             {

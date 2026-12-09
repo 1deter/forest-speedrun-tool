@@ -218,6 +218,7 @@ namespace ForestOverlay.Modules
         private string _query = "";
         private string _queryShown = null;
         private int _selected;
+        private int _firstRow;
         private bool _focusSearch;
         private readonly List<string> _sLabels = new List<string>();
         private readonly List<string> _sKeys = new List<string>();   // what the query matches: section, key and label
@@ -226,11 +227,13 @@ namespace ForestOverlay.Modules
         private readonly List<int> _sResult = new List<int>();
         private readonly GUIContent _sRow = new GUIContent("");
         private const int SearchMax = 60;
+        private int _hiddenShown = -1;
+        private string _hiddenText = "";
 
         /// The `/` key (any mode): a slash typed into a text box stays there.
         private void SlashPressed()
         {
-            if (_search || GUIUtility.keyboardControl != 0) return;
+            if (!SearchRank.SlashOpens(_search, PanelOpen, GUIUtility.keyboardControl != 0)) return;   // T-0576: a stale id with the window closed is no box
             if (!PanelOpen) TogglePanel();   // opening resets the search view, so the search starts after
             BeginSearch();
         }
@@ -249,6 +252,7 @@ namespace ForestOverlay.Modules
             _query = "";
             _queryShown = null;
             _selected = 0;
+            _firstRow = 0;
             _focusSearch = true;
             BuildSearchItems();
             Ctx.Log.LogInfo("UiMode: search opened (" + _sLabels.Count + " entries)");
@@ -418,13 +422,24 @@ namespace ForestOverlay.Modules
             float y = 88f;
             int rows = (int)((_windowRect.height - y - 8f) / RowH);
             if (_sResult.Count == 0) WinPx.Label(new Rect(Pad, y, w, RowH), "NOTHING MATCHES", _row);
-            for (int i = 0; i < _sResult.Count && i < rows; i++)
+            // The last row says how many more there are (T-0577), so one row less is a match.
+            bool more = _sResult.Count > rows && rows > 1;
+            int shown = more ? rows - 1 : rows;
+            _firstRow = SearchRank.FirstRow(_firstRow, _selected, shown, _sResult.Count);
+            for (int k = 0; k < shown && _firstRow + k < _sResult.Count; k++)
             {
+                int i = _firstRow + k;
                 _sRow.text = _sLabels[_sResult[i]];
                 if (WinPx.Button(new Rect(Pad, y, w, RowH), _sRow, i == _selected ? _rowOn : _row)) Act(i);
                 y += RowH;
             }
-            WinPx.DragWindow(new Rect(0f, 0f, _windowRect.width, 22f));
+            if (more)
+            {
+                int hidden = _sResult.Count - shown;
+                if (hidden != _hiddenShown) { _hiddenShown = hidden; _hiddenText = hidden + " MORE: TYPE TO NARROW, UP / DOWN TO SCROLL"; }
+                WinPx.Label(new Rect(Pad, y, w, RowH), _hiddenText, _row);
+            }
+            // The drag strip is the caller's, after the MODE button (T-0575).
         }
     }
 }
