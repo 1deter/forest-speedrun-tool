@@ -169,9 +169,9 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   the wiki's Geese Lake, Yacht, Sinkhole ... pinned by its map links to
   2 m; game-notes *A new game: the plane crash site*) in the Runs tab
   picker (name order) and on the site; markers stay in logs / config /
-  report. Checker accept; smoke PASS. **Open:** forest-tester's run-file-
-  alone picker check (names whole, pick remembered) was running at the
-  handoff - read its evidence on T-0596, confirm or fix. Filed T-0605
+  report. Checker accept; smoke PASS; confirmed by forest-tester in the
+  run file alone (names whole, pick remembered). Not checked: F7 reset /
+  a death with the names. Filed T-0605
   (map preview beside the picker, question parked for the author). Next:
   T-0594, T-0562 (`tasks.py next`). Earlier today: v0.24.446 new-game run
   start (T-0539), docs/session-log.md.
