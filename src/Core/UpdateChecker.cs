@@ -216,7 +216,7 @@ namespace ForestOverlay.Core
             if (gate == ReleaseHashes.Verdict.Wait)
             {
                 State = Status.DownloadRetry;
-                Message = "v" + LatestVersion + " is still being published - retrying shortly";
+                Message = "v" + LatestVersion + " is still being published - checking again shortly";   // the Publishing state's text, unchanged
                 _log.LogInfo("Update download: " + Message + " (" + why + ")");
                 yield break;
             }
