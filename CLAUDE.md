@@ -183,7 +183,8 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   1927 tests, smoke 2/2. Checker: revise (Runs tab's run mode + uploads
   need a run-file home; search toggles via the Settings path) + the author's
   answer (reopen in the overlay): forest-dev builds these on branch
-  `worktree-T-0482b`. Next: merge it, prove live, precheck, built, `Check
+  `worktree-agent-af4534bfd78c9d50e` (f4a2521d, done: built,
+  1931 tests, not live). Next: merge it, prove live, precheck, built, `Check
   T-0482`, release; then `loop.py end`. **Do not push main before an
   accept.** Installed: the branch's Dev build. T-0574 filed (drop both
   mode switches). Left in T-0482: spots in the search, tabs' own cards.
