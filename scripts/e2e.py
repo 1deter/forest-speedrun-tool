@@ -565,7 +565,11 @@ class Hygiene:
                 g.run("call %s %s.TogglePanel" % (PLUGIN, g.mod("mainwindow")))
             self.lines.append("uploads, god mode, infinite energy and the window put back")
         except (Fail, Abort) as e:
-            if "game: not running" in g.call("status") and self.cfg_bytes:
+            try:
+                state = g.call("status")
+            except (Fail, Abort) as e2:  # a frozen game: status itself fails; the slot below must still be put back
+                state = str(e2)
+            if "game: not running" in state and self.cfg_bytes:
                 # Closed (a crash): the config file is the settings' home - write back the one we found.
                 CFG.write_bytes(self.cfg_bytes)
                 self.lines.append("game closed: the config file written back as found (uploads %s)" % self.uploads)
