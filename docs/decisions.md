@@ -827,6 +827,11 @@ Addendum has the reasoning). The work is tasks T-0456..T-0483, titled
     file alone (those tools are the practice file's); the installer puts
     both files in without asking. The refused run start's wording is a
     placeholder (`RunModeModule.PackBlockedText`).
+  - **The switch, as built** (T-0562, forest-dev, 2026-12-09; maker's
+    choices, open to the author / forest-ux): it sits in the Updates tab
+    ("Tool:" line, one button, an inline Restart now / Cancel confirm);
+    the restart spawns `cmd /c` with a short wait then
+    `start steam://rungameid/242760` and quits the game.
 - **Community packs are sunset (author, 2026-12-08):** the repo-curated
   `community/*.foseg` packs and their download go; runners' uploaded
   spots (website spots, Share) and the official preset spots stay - the
