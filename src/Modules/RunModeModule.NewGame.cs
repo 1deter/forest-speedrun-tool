@@ -1,0 +1,251 @@
+using System;
+using BepInEx.Configuration;
+using ForestOverlay.Core;
+using ForestOverlay.Data;
+using ForestOverlay.Game;
+using UnityEngine;
+
+namespace ForestOverlay.Modules
+{
+    // ------------------------------------------------------------------
+    // A new-game run start in the run file (T-0539; author 2026-12-09).
+    //
+    // A category with `start = newgame` is started from the Runs tab (the
+    // Start button or F7): the difficulty (a pick only when the category
+    // allows more than one) and the plane spawn of the 12 (no default,
+    // remembered per category) go to Ctx.RunStart as RunPreset.NewGame (the
+    // game's own New Game, Game/NewGameStart). Once in game the attempt
+    // opens: the run clock is armed at control (a timed run of the
+    // category's own, started by the first input - looking around leaves it
+    // armed - and finished with the manual finish key until the game's end
+    // is an event) and the report and the chain header name the category,
+    // difficulty, spawn and start hash. F7 during an attempt is a reset;
+    // a death ends the attempt and F7 starts the next; a changed pick
+    // applies at the next start. Only the run file: with the practice file
+    // loaded OfficialRunsAllowed is false and nothing starts.
+    // ------------------------------------------------------------------
+    public sealed partial class RunModeModule
+    {
+        private ConfigEntry<string> _ngPicksCfg;
+        private RunPreset _newGame;            // the start being loaded / the open attempt's
+        private RunCategory _ngCat;            // ... and the category it runs under
+        private bool _newGameMode;             // run mode was started by a new-game start (until it ends)
+        private int _ngDeathsSeen;               // DeathHooks.Deaths at the attempt's start
+
+        // The picks as the Runs tab shows them: rebuilt when the category or a pick changes.
+        private RunCategory _ngShown;
+        private bool _ngDirty = true;
+        private string _ngDifficulty = "", _ngSpawn = "";
+        private string[] _ngDiffs = new string[0];
+        private GUIContent[] _ngDiffText = new GUIContent[0];
+        private readonly GUIContent _ngReason = new GUIContent("");
+        private static readonly GUIContent[] SpawnText = BuildSpawnText();
+        private static readonly GUIContent StartNewText = new GUIContent("Start new game");
+        private static readonly GUIContent ResetNewText = new GUIContent("Reset (new game)");
+        private static readonly GUIContent StartNewTip = new GUIContent(
+            "Starts the game's own new game at this difficulty and spawn; the run clock starts on your first move. The Start key (F7 by default) does the same, and during an attempt it resets.");
+
+        private static GUIContent[] BuildSpawnText()
+        {
+            GUIContent[] t = new GUIContent[PlaneSites.All.Length];
+            for (int i = 0; i < t.Length; i++) t[i] = new GUIContent(NewGamePick.SpawnLabel(i));
+            return t;
+        }
+
+        private static string DifficultyName(string d) { return d == "HardSurvival" ? "Hard Survival" : d; }
+
+        private void InitNewGame(ModuleContext ctx)
+        {
+            _ngPicksCfg = ctx.Config.Bind("RunMode", "NewGamePicks", "",
+                "The new-game start picks per category: id=Difficulty planecrashPosN, separated by ;.");
+        }
+
+        public override void RegisterHotkeys(HotkeyMap map)
+        {
+            map.Add("run.startNewGame", KeyCode.F7, "Start / reset a new-game run (the Runs tab's category)", StartNewGameKey);
+        }
+
+        private void StartNewGameKey()
+        {
+            if (!OfficialRunsAllowed) return;   // the practice file's own F7 acts then
+            RunCategory cat = Picked;
+            if (cat == null || !cat.StartsAsNewGame) return;
+            StartNewGame("F7");
+        }
+
+        private void RefreshNewGamePick()
+        {
+            RunCategory cat = Picked;
+            if (!_ngDirty && ReferenceEquals(cat, _ngShown)) return;
+            _ngDirty = false;
+            _ngShown = cat;
+            if (cat == null || !cat.StartsAsNewGame) { _ngDiffs = new string[0]; _ngDiffText = new GUIContent[0]; _ngReason.text = ""; return; }
+            NewGamePick.Get(_ngPicksCfg.Value, cat, out _ngDifficulty, out _ngSpawn);
+            _ngDiffs = cat.NewGameDifficulties();
+            _ngDiffText = new GUIContent[_ngDiffs.Length];
+            for (int i = 0; i < _ngDiffs.Length; i++) _ngDiffText[i] = new GUIContent(DifficultyName(_ngDiffs[i]));
+            _ngReason.text = NewGamePick.BlockedReason(cat, _ngDifficulty, _ngSpawn) ?? "";
+        }
+
+        private void SetPick(RunCategory cat, string difficulty, string spawn)
+        {
+            _ngPicksCfg.Value = NewGamePick.Set(_ngPicksCfg.Value, cat.Id, difficulty, spawn);
+            _ngDirty = true;
+            Ctx.Log.LogInfo("Run mode: new game pick - " + cat.Name + ", " + difficulty + ", " +
+                            (spawn.Length > 0 ? NewGamePick.SpawnLabel(Array.FindIndex(PlaneSites.All, delegate(PlaneSites.Site s) { return s.Marker == spawn; })) + " (" + spawn + ")" : "no spawn") + ".");
+        }
+
+        /// The Runs tab's new-game rows (picks, Start / Reset, why it is greyed); returns the new y.
+        private float DrawNewGameStart(float y, float w)
+        {
+            RefreshNewGamePick();
+            RunCategory cat = _ngShown;
+            if (cat == null || !cat.StartsAsNewGame) return y;
+            if (_ngDiffs.Length > 1)
+            {
+                WinPx.Label(new Rect(0, y + 2, 90, 20), "Difficulty");
+                float x = 94f;
+                for (int i = 0; i < _ngDiffs.Length; i++)
+                {
+                    float bw = _ngDiffs[i] == "HardSurvival" ? 112f : 84f;
+                    if (x + bw > w && x > 94f) { x = 94f; y += 26f; }
+                    bool on = _ngDiffs[i] == _ngDifficulty;
+                    if (WinPx.Toggle(new Rect(x, y, bw, 22), on, _ngDiffText[i], GUI.skin.button) && !on) SetPick(cat, _ngDiffs[i], _ngSpawn);
+                    x += bw + 4f;
+                }
+                y += 28f;
+            }
+            WinPx.Label(new Rect(0, y + 2, w, 20), "Plane spawn");
+            y += 22f;
+            const float cw = 72f;
+            int cols = Mathf.Max(1, (int)((w + 4f) / (cw + 4f)));
+            for (int i = 0; i < PlaneSites.All.Length; i++)
+            {
+                int col = i % cols;
+                if (i > 0 && col == 0) y += 26f;
+                bool on = PlaneSites.All[i].Marker == _ngSpawn;
+                if (WinPx.Toggle(new Rect(col * (cw + 4f), y, cw, 22), on, SpawnText[i], GUI.skin.button) && !on) SetPick(cat, _ngDifficulty, PlaneSites.All[i].Marker);
+            }
+            y += 28f;
+
+            bool blocked = _ngReason.text.Length > 0;
+            bool busy = (Ctx.RunStart != null && Ctx.RunStart.Busy) || _spotStarting;
+            bool guiWas = GUI.enabled;
+            GUI.enabled = guiWas && !blocked && !busy;
+            Rect r = new Rect(0, y + 2, 200, 22);
+            if (WinPx.Button(r, _attemptOpen ? ResetNewText : StartNewText)) StartNewGame("button");
+            GUI.enabled = guiWas;
+            UiKit.Hint(r, StartNewTip);
+            y += 28f;
+            if (blocked) y += UiText.DrawDim(0, y, w, _ngReason) + 4f;
+            return y;
+        }
+
+        /// Start the picked new game (the button / F7); an open attempt is a reset first.
+        private void StartNewGame(string how)
+        {
+            RunCategory cat = Picked;
+            if (!OfficialRunsAllowed)
+            {
+                Ctx.Log.LogInfo("Run mode: new game start refused - the practice pack is loaded.");
+                return;
+            }
+            _ngDirty = true;
+            RefreshNewGamePick();
+            string why = cat == null ? "no category" : NewGamePick.BlockedReason(cat, _ngDifficulty, _ngSpawn);
+            if (why != null)
+            {
+                Ctx.Log.LogInfo("Run mode: new game start (" + how + ") refused - " + why);
+                Ctx.Notice.Show("Run not started - " + why, 5f);
+                return;
+            }
+            if (Ctx.RunStart == null) { Ctx.Notice.Show("Run not started - starts are not available (see the log).", 6f); return; }
+            if (Ctx.RunStart.Busy || _spotStarting) return;
+
+            string menu = MenuClose.IfOpen();
+            if (menu.Length > 0) Ctx.Log.LogInfo("Run mode: " + menu + ".");
+            if (_attemptOpen) EndAttempt("reset - " + how + " on a new-game start", "reset");
+
+            RunPreset preset = RunPreset.NewGame(cat.Name, _ngDifficulty, _ngSpawn);
+            _newGame = preset;
+            _ngCat = cat;
+            _newGameMode = true;
+            _byHand = false;
+            _runSpot = null;
+            _spotStarting = true;
+            CheckCategoriesSoon();
+            Ctx.Log.LogInfo("Run mode: new game start (" + how + ") - " + cat.Name + " v" + cat.Version + ", " + _ngDifficulty + ", " +
+                            NewGamePick.SpawnLabel(Array.FindIndex(PlaneSites.All, delegate(PlaneSites.Site s) { return s.Marker == _ngSpawn; })) +
+                            " (" + _ngSpawn + "), start state " + preset.Hash + ".");
+            Ctx.RunStart.Start(preset, delegate(string error) { NewGameLoaded(preset, cat, error); });
+        }
+
+        private void NewGameLoaded(RunPreset preset, RunCategory cat, string error)
+        {
+            _spotStarting = false;
+            if (error != null)
+            {
+                _newGame = null;
+                Ctx.Log.LogWarning("Run mode: the new game did not start - no attempt: " + error);
+                if (Ctx.Run.Active) Ctx.Run.End("the new game did not start: " + error);
+                Ctx.Notice.Show("Run not started - " + error + ".", 7f);
+                return;
+            }
+            _startHash = preset.Hash;
+            // The run's clock: the category's own timed run, primed at control
+            // (the timer takes the events seen so far as already past) and
+            // started by the first input. Finished by the manual finish key
+            // (F12) until the game's end is an event of its own.
+            Segment seg = new Segment();
+            seg.Id = "newgame-" + cat.Id;
+            seg.Name = cat.Name;
+            TriggerParser.Parse("event " + TriggerParser.FirstInput, out seg.Start);
+            TriggerParser.Parse("manual", out seg.End);
+            float x, y, z, yaw;
+            if (PlaneSites.DefaultSpawn(preset.NewGameSpawn, out x, out y, out z, out yaw))
+            {
+                seg.SpawnPosition = new Vector3(x, y, z);
+                seg.SpawnYaw = yaw;
+                seg.HasSpawn = true;
+            }
+            if (Ctx.Timer != null) Ctx.Timer.ArmRunStart(seg, "run start");
+            else Ctx.Log.LogWarning("Run mode: no run timer - the new game's clock is not armed.");
+            StartAttempt(NewGameFrom(preset, cat) + ", " + RunIntegrity.Describe(), cat.Name);
+        }
+
+        private string NewGameFrom(RunPreset p, RunCategory cat)
+        {
+            return cat.Name + " from a new game (" + p.NewGameDifficulty + ", plane spawn " + p.NewGameSpawn + ", start state " + p.Hash + ")";
+        }
+
+        // StartAttempt's hooks.
+        private RunCategory NewGameCategoryOr(RunCategory other) { return _newGame != null ? _ngCat : other; }
+
+        private void FillNewGameReport(RunReport r)
+        {
+            _ngDeathsSeen = DeathHooks.Deaths;
+            if (_newGame == null) return;
+            r.NewGameDifficulty = _newGame.NewGameDifficulty;
+            r.NewGameSpawn = _newGame.NewGameSpawn;
+            r.NewGameHash = _newGame.Hash;
+        }
+
+        private string NewGameChainSpot()
+        {
+            return _newGame != null ? NewGamePick.ChainSpot(_newGame.NewGameDifficulty, _newGame.NewGameSpawn) : null;
+        }
+
+        // Each tick: a death ends a new-game attempt (the next is F7's);
+        // the first-death capture and the boss wake are the game's own
+        // continuations, not deaths.
+        private void TickNewGame()
+        {
+            if (!Ctx.Run.Active && !_spotStarting) { _newGameMode = false; _newGame = null; }
+            if (!_newGameMode || !_attemptOpen) return;
+            if (DeathHooks.Deaths == _ngDeathsSeen) return;
+            _ngDeathsSeen = DeathHooks.Deaths;
+            DeathKind k = DeathHooks.LastKind;
+            if (k == DeathKind.Real || k == DeathKind.PermaDeath) EndAttempt("death - F7 starts the next", "death");
+        }
+    }
+}

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-270 prefixes from 1027 log calls.
+270 prefixes from 1034 log calls.
 
 ## `ActionReaders`
 
@@ -1841,7 +1841,7 @@ Written by PracticeRunModule.ExtraLines.cs, PracticeRunModule.Lines.cs; info.
 ## `Run mode`
 
 Meaning: Run mode: on / off, an attempt flagged or a practice feature it used, categories and codes.
-Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModule.Codes.cs, RunModeModule.cs; info / warning.
+Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModule.Codes.cs, RunModeModule.NewGame.cs, RunModeModule.cs; info / warning.
 
 - warning `Run mode: attempt <Attempt> flagged - <why>.`
 - info `Run mode: attempt <Attempt> used <feature> (allowed by the category).`
@@ -1863,6 +1863,13 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - warning `Run mode: attempt not closed on shutdown: <ex.Message>`
 - info `Run mode: load <_loadsLogged> of <_attemptId>: <span.LengthMs> ms real time, <timed> ms of it on the timer (load-removed time).`
 - warning `Run mode: the run timer already has a split / finish listener; replacing it.`
+- info `Run mode: <menu>.`
+- info `Run mode: new game pick - <cat.Name>, <difficulty>, <..>.`
+- info `Run mode: new game start (<how>) - <cat.Name> v<cat.Version>, <_ngDifficulty>, <..> (<_ngSpawn>), start state <preset.Hash>.`
+- info `Run mode: new game start (<how>) refused - <why>`
+- info `Run mode: new game start refused - the practice pack is loaded.`
+- warning `Run mode: no run timer - the new game's clock is not armed.`
+- warning `Run mode: the new game did not start - no attempt: <error>`
 - info `Run mode: '<s.Name>' (<s.RunCategory>) - starting a run.`
 - info `Run mode: '<s.Name>' loads as practice - no official run while the practice pack is loaded.`
 - warning `Run mode: <codeChange>.`

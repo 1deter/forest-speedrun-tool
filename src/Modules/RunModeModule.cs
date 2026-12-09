@@ -78,6 +78,7 @@ namespace ForestOverlay.Modules
             _upload = Host.Find<RunUploadModule>();
             InitCodes(ctx);
             InitCategories(ctx);
+            InitNewGame(ctx);
             InitMoves(ctx);
             InitAudit(ctx);
             Type scene = GameBridge.FindGameType("TheForest.Utils.Scene");
@@ -109,6 +110,7 @@ namespace ForestOverlay.Modules
             if (reloading && DeathPlan.EndAttemptAtDeath(true, Ctx.DeathReload.EndsAttempt, _attemptOpen)) EndAttempt("reset - Reset run on death", "reset");
             if (PlayerRef.AtTitleScreen && _attemptOpen && !reloading) EndAttempt("back to the title screen (a reset)", "title screen");
             TickAudit(loaded);
+            TickNewGame();
             _loaded = loaded;
 
             // Only while the attempt plays: a save loading after a reset is
@@ -275,6 +277,7 @@ namespace ForestOverlay.Modules
             _byHand = true;
             _byHandClick = true;   // practice before this click is a flag (D3)
             _runSpot = null;
+            _newGame = null; _newGameMode = false;
             StartAttempt(RunIntegrity.Describe() + ", run mode started by hand", ByHandLabel());
         }
 
@@ -289,8 +292,8 @@ namespace ForestOverlay.Modules
         {
             string before = Ctx.Practice.Used ? Ctx.Practice.Reason : "";
             Ctx.Practice.Reset();   // an attempt starts clean; the report keeps what came before
-            RunCategory cat = CategoryFor(_runSpot);
-            if (_runSpot == null) _startHash = "";
+            RunCategory cat = NewGameCategoryOr(CategoryFor(_runSpot));
+            if (_runSpot == null && _newGame == null) _startHash = "";
             // A run by hand says on the HUD that it did not start from a
             // category spot (author, 2026-10-21, T-0414 D3); the chain keeps the plain label.
             Ctx.Run.Begin(started, _byHand ? RunStartCheck.ByHandLabel(label) : label, cat);
@@ -322,6 +325,7 @@ namespace ForestOverlay.Modules
             // version), or the run spot's name for one the site lacks.
             _report.Category = cat != null ? cat.Id : _runSpot != null ? RunCategory.Slug(_runSpot.RunCategory) : "";
             _report.CategoryVersion = cat != null ? cat.Version : 0;
+            FillNewGameReport(_report);
             _report.Difficulty = RunIntegrity.Difficulty();
             _report.Creative = RunIntegrity.IsCreative();
             _report.Multiplayer = RunIntegrity.IsMultiplayer();
@@ -507,6 +511,9 @@ namespace ForestOverlay.Modules
             UiKit.Hint(new Rect(0, y, w, h), Ctx.Run.Active ? TipOn : OfficialRunsAllowed ? TipOff : PackBlockedText);
             y += h;
             y = DrawCategories(y + 2f, w);
+            // A new-game category: its picks and Start / Reset replace Start run mode by hand.
+            bool newGame = OfficialRunsAllowed && Picked != null && Picked.StartsAsNewGame;
+            if (newGame) y = DrawNewGameStart(y, w);
             if (Ctx.Run.Active)
             {
                 bool confirming = Time.unscaledTime < _confirmUntil;
@@ -529,7 +536,7 @@ namespace ForestOverlay.Modules
                 y += 28f;
                 y += UiText.Draw(0, y, w, PackBlockedText) + 4f;
             }
-            else
+            else if (!newGame)
             {
                 if (WinPx.Button(new Rect(0, y + 2, 200, 22), "Start run mode")) StartByHand();
                 y += 28f;
