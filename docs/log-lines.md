@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-267 prefixes from 1004 log calls.
+269 prefixes from 1010 log calls.
 
 ## `ActionReaders`
 
@@ -2404,6 +2404,24 @@ Meaning: The UI came back because a window was opened while it was hidden.
 Written by ModuleHost.cs; info.
 
 - info `UI shown again: a window was opened while all UI was hidden.`
+
+## `UiFont`
+
+Meaning: Once at start: whether the game's Montserrat-Regular was found among the loaded fonts (found: the overlay's styles use it) or not (fallback: the skin's font stays).
+Written by UiFont.cs; info / warning.
+
+- info `UiFont: Montserrat-Regular<..>`
+- warning `UiFont: lookup failed: <ex.Message>`
+
+## `UiMode`
+
+Meaning: The overlay's UI mode: switched (ONE WINDOW / PANELS / SEARCH MENU), a panel opened or closed in Panels, the search menu opened (n entries) and what Enter acted on.
+Written by MainWindowModule.Modes.cs; info.
+
+- info `UiMode: <..>`
+- info `UiMode: panel <..>`
+- info `UiMode: search acts on <..>`
+- info `UiMode: search opened (<_sLabels.Count> entries)`
 
 ## `Unity`
 

@@ -96,8 +96,15 @@ namespace ForestOverlay.Core
         public static GUIStyle Style(GUIStyle src)
         {
             GUIStyle s = new GUIStyle(src);
+            if (UiFont.Font != null) s.font = UiFont.Font;
             Tracked.Add(s);
             return s;
+        }
+
+        /// The game's font on every style made so far (UiFont, T-0482).
+        public static void ApplyFont(Font f)
+        {
+            for (int i = 0; i < Tracked.Count; i++) Tracked[i].font = f;
         }
 
         private static Color[] TextTokens()

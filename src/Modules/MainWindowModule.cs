@@ -25,7 +25,7 @@ namespace ForestOverlay.Modules
     // still means writing one class and registering it; the window picks
     // it up with no edit here.
     // ------------------------------------------------------------------
-    public sealed class MainWindowModule : OverlayModule
+    public sealed partial class MainWindowModule : OverlayModule
     {
         public override ModuleKind Kind { get { return ModuleKind.Core; } }
 
@@ -60,6 +60,9 @@ namespace ForestOverlay.Modules
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
+            UiFont.Resolve(ctx.Log);
+            _modeCfg = ctx.Config.Bind("UI", "Mode", UiMode.Window,
+                "How the overlay shows itself: Window (one window with tabs), Panels (a list, each tab its own panel) or Search (a search menu; / opens it in any mode).");
             _pauseEntry = new Game.PauseMenuEntry(ctx.Log, OpenFromPause, CloseFromPause, WindowShown);
             _pauseEntry.Install(OverlayPlugin.PluginGuid);
         }
@@ -74,6 +77,7 @@ namespace ForestOverlay.Modules
 
         public override void RegisterHotkeys(HotkeyMap map)
         {
+            map.Add("panel.search", KeyCode.Slash, "Search every setting, tab and key", SlashPressed);
             map.Add("panel.main", KeyCode.F2, "Open ForestOverlay window", TogglePanel);
         }
 
@@ -154,6 +158,8 @@ namespace ForestOverlay.Modules
             WinRect cur = new WinRect(_windowRect.x, _windowRect.y, _windowRect.width, _windowRect.height), next;
             if (_rects.Switch(want, cur, out next)) _windowRect = new Rect(next.X, next.Y, next.W, next.H);
             _asking = want == WindowMode.Ask;
+            if (_pauseEntry != null && _pauseEntry.OverlayOpen) DrawBacking();
+            if (Mode == UiMode.Panels && want == WindowMode.Normal && !_search) { DrawPanelsMode(windowId); return; }
             if (want == WindowMode.Edit && _rects.NeedsPlacing)
             {
                 _rects.Placed();
@@ -244,6 +250,8 @@ namespace ForestOverlay.Modules
 
         public override void OnPanelToggled(bool open)
         {
+            if (open && Mode == UiMode.Search) BeginSearch();
+            if (!open) _search = false;
             // Closing the window ends the HUD edit (the handles need the cursor).
             if (!open && Host != null && Host.Hud.Widgets != null && Host.Hud.Widgets.Editing)
             {
@@ -299,6 +307,15 @@ namespace ForestOverlay.Modules
                 return;
             }
 
+            if (_search)
+            {
+                DrawSearch();
+                DrawModeButton(new Rect(_windowRect.width - 136f, 4f, 128f, 20f));
+                UiKit.DrawTip(new Rect(0f, 0f, _windowRect.width, _windowRect.height));
+                WinPx.DragWindow(new Rect(0, 0, _windowRect.width, 22));
+                return;
+            }
+
             List<OverlayModule> tabs = Host.Tabs();
             if (tabs.Count == 0)
             {
@@ -325,6 +342,7 @@ namespace ForestOverlay.Modules
             WinPx.EndGroup();
 
             // Before DragWindow, so the click is the button's.
+            DrawModeButton(new Rect(_windowRect.width - 86f - 128f, 4f, 120f, 20f));
             Rect hudBtn = new Rect(_windowRect.width - 86f, 4f, 78f, 20f);
             if (WinPx.Button(hudBtn, EditHudText) && hudw != null) hudw.Editing = true;
             UiKit.Hint(hudBtn, EditHudTip);

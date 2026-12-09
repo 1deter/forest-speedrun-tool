@@ -1,0 +1,334 @@
+using System.Collections.Generic;
+using BepInEx.Configuration;
+using ForestOverlay.Core;
+using ForestOverlay.Data;
+using UnityEngine;
+
+namespace ForestOverlay.Modules
+{
+    // ------------------------------------------------------------------
+    // The overlay's three ways of showing itself (T-0482; author,
+    // 2026-12-09: a runner's choice) and the pause menu's look.
+    //
+    //   Window  the one window with tabs (MainWindowModule).
+    //   Panels  a short plain list; each tab opens as its own small panel,
+    //           several at once.
+    //   Search  a search menu: type, FuzzyFind ranks every tab, hotkey and
+    //           setting, Up / Down choose, Enter acts. `/` opens it in any
+    //           mode (a text box in focus keeps its own slash).
+    //
+    // Every tab, hotkey and setting stays reachable in every mode: Window
+    // and Panels show the tabs themselves; Search lists them all.
+    // Labels are capitals like the game's own menus; rows are 12 pt.
+    // ------------------------------------------------------------------
+    public sealed partial class MainWindowModule
+    {
+        private const int PanelIdBase = 61000;
+        private const float RowH = 22f;
+
+        private ConfigEntry<UiMode> _modeCfg;
+        private UiMode Mode { get { return _modeCfg == null ? UiMode.Window : _modeCfg.Value; } }
+
+        // --- the mode switch, in the window's title row ---
+        private readonly GUIContent _modeText = new GUIContent("");
+        private UiMode _modeTextFor = (UiMode)(-1);
+
+        private void DrawModeButton(Rect r)
+        {
+            if (_modeTextFor != Mode) { _modeTextFor = Mode; _modeText.text = "MODE: " + UiModes.Label(Mode); }
+            if (WinPx.Button(r, _modeText))
+            {
+                _modeCfg.Value = UiModes.Next(Mode);
+                Ctx.Log.LogInfo("UiMode: " + UiModes.Label(Mode));
+                if (Mode == UiMode.Search) BeginSearch(); else _search = false;
+            }
+        }
+
+        // --- the pause menu's style: black behind the overlay, plain rows ---
+        private static Texture2D _black;
+        private GUIStyle _row, _rowOn, _rowHead;
+
+        private void DrawBacking()
+        {
+            if (_black == null)
+            {
+                _black = new Texture2D(1, 1);
+                _black.SetPixel(0, 0, Color.white);
+                _black.Apply();
+            }
+            Color c = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.82f);
+            WinPx.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), _black);
+            GUI.color = c;
+        }
+
+        private void EnsureRowStyles()
+        {
+            if (_row != null && ReferenceEquals(_rowFor, UiKit.Palette)) return;
+            _rowFor = UiKit.Palette;
+            _row = PlainRow(new Color(1f, 1f, 1f, 0.86f));
+            _rowOn = PlainRow(new Color(0.89f, 0.765f, 0f, 1f));
+            _rowHead = PlainRow(new Color(0.89f, 0.765f, 0f, 1f));
+            _rowHead.fontSize = 20;
+        }
+        private object _rowFor;
+
+        // No card, no frame: the text alone, left, 12 pt (author, 2026-12-09).
+        private static GUIStyle PlainRow(Color text)
+        {
+            GUIStyle s = UiKit.Style(GUI.skin.label);
+            s.fontSize = 12;
+            s.alignment = TextAnchor.MiddleLeft;
+            s.normal.background = null; s.hover.background = null; s.active.background = null;
+            s.normal.textColor = text; s.hover.textColor = text; s.active.textColor = text;
+            return s;
+        }
+
+        // --- Panels mode: a short list and one panel per open tab ---
+        private readonly List<bool> _panelOpen = new List<bool>();
+        private readonly List<Rect> _panelRects = new List<Rect>();
+        private Rect _launchRect;
+        private bool _launchPlaced;
+        private readonly List<GUIContent> _launchLabels = new List<GUIContent>();
+        private GUI.WindowFunction _launchFn, _panelFn;
+
+        private void DrawPanelsMode(int windowId)
+        {
+            EnsureStyles();
+            EnsureRowStyles();
+            if (_launchFn == null) { _launchFn = LaunchWatched; _panelFn = PanelWatched; }
+            List<OverlayModule> tabs = Host.Tabs();
+            while (_panelOpen.Count < tabs.Count) { _panelOpen.Add(false); _panelRects.Add(new Rect()); }
+
+            if (!_launchPlaced)
+            {
+                _launchRect = new Rect(24f, 70f, 230f, 0f);
+                _launchPlaced = true;
+            }
+            _launchRect.height = 62f + tabs.Count * RowH + 6f;
+            GUIStyle frame = WindowStyle();
+            WinPx.K = _f;
+            Rect px;
+            try { px = WinPx.Px(_launchRect); }
+            finally { WinPx.K = 1f; }
+            _launchId = windowId;
+            Rect moved = GUI.Window(windowId, px, _launchFn, _title, frame);
+            if (moved.x != px.x || moved.y != px.y) { _launchRect.x = moved.x / _f; _launchRect.y = moved.y / _f; }
+
+            float sw = Screen.width / _f, sh = Screen.height / _f;
+            for (int i = 0; i < tabs.Count; i++)
+            {
+                if (!_panelOpen[i]) continue;
+                Rect r = _panelRects[i];
+                if (r.width <= 0f)
+                    r = new Rect(Mathf.Min(sw - 440f, 270f + 24f * i), 70f + 24f * i, 430f, Mathf.Min(420f, sh - 100f));
+                WinPx.K = _f;
+                Rect ppx;
+                try { ppx = WinPx.Px(r); }
+                finally { WinPx.K = 1f; }
+                Rect pm = GUI.Window(PanelIdBase + i, ppx, _panelFn, tabs[i].TabTitle.ToUpperInvariant(), frame);
+                if (pm.x != ppx.x || pm.y != ppx.y) { r.x = pm.x / _f; r.y = pm.y / _f; }
+                _panelRects[i] = r;
+            }
+        }
+        private int _launchId;
+
+        private void LaunchWatched(int id)
+        {
+            StallWatch.At(StallWatch.Hook.Window, Index);
+            WinPx.K = _f;
+            try { DrawLauncher(); }
+            finally { WinPx.K = 1f; StallWatch.Leave(); }
+        }
+
+        private void DrawLauncher()
+        {
+            List<OverlayModule> tabs = Host.Tabs();
+            DrawModeButton(new Rect(8f, 4f, _launchRect.width - 16f, 20f));
+            float y = 30f;
+            WinPx.Label(new Rect(8f, y, _launchRect.width - 16f, 22f), "FOREST OVERLAY", UiKit.Title);
+            y += 30f;
+            for (int i = 0; i < tabs.Count; i++)
+            {
+                if (i >= _launchLabels.Count) _launchLabels.Add(new GUIContent(tabs[i].TabTitle.ToUpperInvariant()));
+                bool on = i < _panelOpen.Count && _panelOpen[i];
+                if (WinPx.Button(new Rect(8f, y, _launchRect.width - 16f, RowH), _launchLabels[i], on ? _rowOn : _row))
+                {
+                    _panelOpen[i] = !on;
+                    Ctx.Log.LogInfo("UiMode: panel " + tabs[i].TabTitle + (on ? " closed" : " opened"));
+                }
+                y += RowH;
+            }
+            WinPx.DragWindow(new Rect(0f, 0f, _launchRect.width, 22f));
+        }
+
+        private void PanelWatched(int id)
+        {
+            StallWatch.At(StallWatch.Hook.Window, Index);
+            WinPx.K = _f;
+            try
+            {
+                int i = id - PanelIdBase;
+                List<OverlayModule> tabs = Host.Tabs();
+                if (i >= 0 && i < tabs.Count && i < _panelRects.Count)
+                {
+                    Rect r = _panelRects[i];
+                    Rect body = new Rect(Pad, 28f, r.width - Pad * 2f, r.height - 36f);
+                    WinPx.BeginGroup(body);
+                    StallWatch.Tab(tabs[i].Index);
+                    tabs[i].DrawTab(new Rect(0f, 0f, body.width, body.height));
+                    WinPx.EndGroup();
+                    Rect close = new Rect(r.width - 24f, 4f, 20f, 18f);
+                    if (WinPx.Button(close, "X")) _panelOpen[i] = false;
+                    UiKit.DrawTip(new Rect(0f, 0f, r.width, r.height));
+                }
+                WinPx.DragWindow(new Rect(0f, 0f, 400f, 22f));
+            }
+            finally { WinPx.K = 1f; StallWatch.Leave(); }
+        }
+
+        // --- the search menu ---
+        private bool _search;
+        private string _query = "";
+        private string _queryShown = null;
+        private int _selected;
+        private bool _focusSearch;
+        private readonly List<string> _sLabels = new List<string>();
+        private readonly List<int> _sKind = new List<int>();       // 0 tab, 1 hotkey, 2 bool setting, 3 other setting
+        private readonly List<object> _sRef = new List<object>();
+        private readonly List<int> _sResult = new List<int>();
+        private readonly GUIContent _sRow = new GUIContent("");
+        private const int SearchMax = 60;
+
+        /// The `/` key (any mode): a slash typed into a text box stays there.
+        private void SlashPressed()
+        {
+            if (_search || GUIUtility.keyboardControl != 0) return;
+            BeginSearch();
+            if (!PanelOpen) TogglePanel();
+        }
+
+        private void BeginSearch()
+        {
+            if (_search) return;
+            _search = true;
+            _query = "";
+            _queryShown = null;
+            _selected = 0;
+            _focusSearch = true;
+            BuildSearchItems();
+            Ctx.Log.LogInfo("UiMode: search opened (" + _sLabels.Count + " entries)");
+        }
+
+        private void AddItem(string label, int kind, object r)
+        {
+            _sLabels.Add(label.ToUpperInvariant());
+            _sKind.Add(kind);
+            _sRef.Add(r);
+        }
+
+        private void BuildSearchItems()
+        {
+            _sLabels.Clear(); _sKind.Clear(); _sRef.Clear();
+            List<OverlayModule> tabs = Host.Tabs();
+            for (int i = 0; i < tabs.Count; i++) AddItem("Open " + tabs[i].TabTitle, 0, i);
+            IList<HotkeyMap.Binding> keys = Host.Hotkeys.Bindings;
+            for (int i = 0; i < keys.Count; i++)
+            {
+                if (keys[i].Id == "panel.main" || keys[i].Id == "panel.search") continue;
+                AddItem(keys[i].Description + " [" + HotkeyMap.KeyName(keys[i].Key) + "]", 1, keys[i]);
+            }
+            if (Ctx.Config != null)
+            {
+                foreach (ConfigDefinition d in Ctx.Config.Keys)
+                {
+                    if (d.Section == "Hotkeys") continue;   // listed above, with their actions
+                    ConfigEntryBase e = Ctx.Config[d];
+                    if (e.SettingType == typeof(bool))
+                        AddItem(d.Section + " " + d.Key + ": " + ((bool)e.BoxedValue ? "on" : "off"), 2, e);
+                    else
+                        AddItem(d.Section + " " + d.Key + ": " + e.GetSerializedValue(), 3, e);
+                }
+            }
+            _queryShown = null;
+        }
+
+        private void Act(int row)
+        {
+            int idx = _sResult[row];
+            int kind = _sKind[idx];
+            object r = _sRef[idx];
+            Ctx.Log.LogInfo("UiMode: search acts on " + _sLabels[idx]);
+            if (kind == 0)
+            {
+                _active = (int)r;
+                _search = false;
+                if (Mode == UiMode.Panels && (int)r < _panelOpen.Count) _panelOpen[(int)r] = true;
+            }
+            else if (kind == 1)
+            {
+                _search = false;
+                ((HotkeyMap.Binding)r).Action();
+            }
+            else if (kind == 2)
+            {
+                ConfigEntryBase e = (ConfigEntryBase)r;
+                e.BoxedValue = !(bool)e.BoxedValue;
+                BuildSearchItems();
+            }
+            else
+            {
+                // A value that needs typing: its own tab (Settings) is the place.
+                _search = false;
+                OverlayModule settings = Host.Find<SettingsModule>();
+                if (settings != null) OpenAt(settings);
+            }
+        }
+
+        private void DrawSearch()
+        {
+            EnsureRowStyles();
+            float w = _windowRect.width - Pad * 2f;
+            Event e = Event.current;
+            if (e != null && e.type == EventType.KeyDown)
+            {
+                if (e.keyCode == KeyCode.DownArrow) { _selected = SearchRank.Move(_selected, 1, _sResult.Count); e.Use(); }
+                else if (e.keyCode == KeyCode.UpArrow) { _selected = SearchRank.Move(_selected, -1, _sResult.Count); e.Use(); }
+                else if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter)
+                {
+                    if (_selected < _sResult.Count) Act(_selected);
+                    e.Use();
+                }
+                else if (e.keyCode == KeyCode.Escape)
+                {
+                    if (GUIUtility.keyboardControl != 0) GUIUtility.keyboardControl = 0; else _search = false;
+                    e.Use();
+                }
+                if (!_search) return;
+            }
+
+            WinPx.Label(new Rect(Pad, 30f, w, 22f), "SEARCH", UiKit.Title);
+            GUI.SetNextControlName("fo-search");
+            string q = WinPx.TextField(new Rect(Pad, 56f, w, 24f), _query);
+            if (_focusSearch && Event.current.type == EventType.Repaint) { GUI.FocusControl("fo-search"); _focusSearch = false; }
+            if (!ReferenceEquals(q, _query) && q != _query) { _query = q; _selected = 0; }
+            if (_queryShown != _query)
+            {
+                _queryShown = _query;
+                SearchRank.Rank(_sLabels, _query, _sResult, SearchMax);
+                _selected = SearchRank.Move(_selected, 0, _sResult.Count);
+            }
+
+            float y = 88f;
+            int rows = (int)((_windowRect.height - y - 8f) / RowH);
+            if (_sResult.Count == 0) WinPx.Label(new Rect(Pad, y, w, RowH), "NOTHING MATCHES", _row);
+            for (int i = 0; i < _sResult.Count && i < rows; i++)
+            {
+                _sRow.text = _sLabels[_sResult[i]];
+                if (WinPx.Button(new Rect(Pad, y, w, RowH), _sRow, i == _selected ? _rowOn : _row)) Act(i);
+                y += RowH;
+            }
+            WinPx.DragWindow(new Rect(0f, 0f, _windowRect.width, 22f));
+        }
+    }
+}
