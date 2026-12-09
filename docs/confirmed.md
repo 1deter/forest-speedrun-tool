@@ -551,3 +551,8 @@ Confirmed 2026-10-19 (game, bridge, main build 45d7d4e7, version still v0.24.365
 
 - Restart hold (v0.24.442/443, bridge 2026-12-09): a midair checkpoint holds still until the first input; the Esc menu has a free, clickable mouse while held and the hold stays after closing; a zone-start restart does not hold; a checkpoint restore turns the view back to the captured yaw (T-0568, T-0569, T-0570, T-0571; pitch and a first-input start not re-driven).
 - Restart from water (v0.24.443, bridge 2026-12-09): after swimming, a checkpoint or start restore keeps the captured hands (lighter, blueprint out, no axe) (T-0572).
+- New game plane site and opening (T-0547 research, v0.24.443 Dev, bridge 2026-12-09):
+  - A vanilla Normal game picked `crashSite` 9.
+  - `planeCrashHeight.overrideCrashSite` / `setCrashSite`, set during the load, pinned sites 5, 0, 7 and 4. Each time the player woke at that site's `HullRef` (shots `t0547-site5`, `t0547-site7-ff10`, `t0547-site4-ff10`).
+  - The game's own skip (Jump) to control took 14.4-15.5 s.
+  - At timeScale 10 through control, the site-4 position and yaw matched a vanilla 1x game to 0.01 m. Health and energy matched too: 28 / 10.
