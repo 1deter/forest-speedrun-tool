@@ -62,7 +62,8 @@ page goes into its `PAGES` list.
 - **`[segment]` block** - `Data/SegmentFormat`: id, name, category, spawn,
   start / check / end triggers (`Data/Segments.cs`, `TriggerParser`),
   `split = <name>` after a check / end line (v0.24.146), restore,
-  startstate hash, notes.
+  startstate hash, `run = <category>`, `newgame = <difficulty> <plane
+  spawn>` (a new-game run spot, T-0595), notes.
 - **`.run` (an attempt)** - `Data/AttemptFormat` (pure, tested): `anchor`,
   `recorded`, `duration`, `route`, `splits|t1|t2...` (checkpoint times,
   cumulative, ms; the end is `duration`), `runner|<id>|<name>`,
