@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ForestOverlay - new UI mock (the pause menu's style)</title>
+<!-- The game's menus use Montserrat (Regular for rows, Medium for tabs and
+     headings), read from the game's files. Google Fonts serves the same
+     family under the same licence (SIL OFL); the game's copy may be an older
+     version, so letter widths can differ slightly. Offline, the fallback is
+     Segoe UI / Arial. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: rgb(227, 195, 0);
+    --hover: rgba(227, 195, 0, 0.86);
+    --pressed: rgb(128, 128, 128);
+    --white: rgb(255, 255, 255);
+    --dim: rgba(255, 255, 255, 0.86);
+    --grey: rgba(255, 255, 255, 0.45);
+    --orange: rgb(255, 140, 26);
+    --green: rgb(80, 220, 110);
+    --red: rgb(240, 80, 70);
+    --note: rgb(0, 200, 230);
+    --font: "Montserrat", "Segoe UI", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #0b0b0b; color: #ddd; font-family: var(--font); }
+  body { padding: 12px 16px 40px; }
+  h1 { font-weight: 500; font-size: 20px; margin: 0 0 4px; color: #fff; }
+  .sub { font-size: 13px; color: #999; margin: 0 0 10px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-bottom: 10px; font-size: 13px; }
+  .bar .grp { display: flex; gap: 4px; align-items: center; }
+  .bar .grp > span { color: #888; margin-right: 4px; }
+  .bar button { font-family: var(--font); font-size: 13px; background: #1b1b1b; color: #ccc;
+    border: 1px solid #333; padding: 5px 10px; cursor: pointer; }
+  .bar button:hover { color: var(--hover); }
+  .bar button.on { color: #000; background: var(--yellow); border-color: var(--yellow); }
+  .bar label { color: #aaa; cursor: pointer; }
+
+  /* The game frame: 1422 x 800 = the pause menu's own units (its UIRoot is
+     800 units high), so every size below is the game's number. On a real
+     screen 1 unit = screen height / 800 pixels (1.35 px at 1080p). */
+  #fit { position: relative; overflow: hidden; border: 1px solid #222; }
+  #frame { position: absolute; left: 0; top: 0; width: 1422px; height: 800px; transform-origin: 0 0;
+    overflow: hidden; user-select: none; font-family: var(--font); }
+
+  /* A stand-in for the game world behind the menu. */
+  .scene { position: absolute; inset: -30px; background:
+      radial-gradient(ellipse 40% 55% at 72% 38%, rgba(120, 140, 120, 0.35), transparent 70%),
+      radial-gradient(ellipse 30% 25% at 58% 82%, rgba(70, 60, 40, 0.5), transparent 70%),
+      repeating-linear-gradient(90deg, rgba(0,0,0,0) 0 38px, rgba(8,12,9,0.55) 38px 52px, rgba(0,0,0,0) 52px 97px, rgba(10,14,10,0.7) 97px 104px),
+      linear-gradient(180deg, #3a4a46 0%, #26322c 45%, #1a2119 70%, #2a2a1f 100%); }
+  .scene.paused { filter: blur(7px) brightness(0.75); }
+  /* The pause menu's left backing (a black-tinted texture in the game). */
+  .backing { position: absolute; left: 0; top: 0; bottom: 0; width: 760px;
+    background: linear-gradient(90deg, rgba(0,0,0,0.93) 0%, rgba(0,0,0,0.85) 40%, rgba(0,0,0,0.45) 75%, rgba(0,0,0,0) 100%); }
+  .logo { position: absolute; left: 18px; top: 70px; width: 440px; height: 220px; display: flex;
+    flex-direction: column; justify-content: center; padding-left: 40px; color: #d9d9d9; }
+  .logo b { font-weight: 300; font-size: 66px; letter-spacing: 0.14em; line-height: 1; }
+  .logo i { font-style: normal; font-size: 12px; color: #666; margin-top: 8px; letter-spacing: 0.05em; }
+
+  /* The game's list entries: Montserrat Regular, white, hover yellow 0.86,
+     pressed grey, left-aligned on the left of the screen. */
+  .entry { position: absolute; left: 61px; transform: translateY(-50%); color: var(--white);
+    font-weight: 400; cursor: pointer; white-space: nowrap; line-height: 1; transition: color 0.2s; }
+  .entry:hover { color: var(--hover); }
+  .entry:active { color: var(--pressed); }
+  .entry.new::after { content: ""; }
+
+  .view { position: absolute; inset: 0; display: none; }
+  .view.show { display: block; }
+
+  /* Mode A: the category list (replaces the pause list, as the game's
+     Options does) and the panels. */
+  .nav-title { position: absolute; left: 61px; top: 236px; font-weight: 500; font-size: 30px; color: var(--yellow); }
+  .nav { position: absolute; left: 61px; top: 290px; }
+  .nav .item { position: relative; font-weight: 500; font-size: 24px; height: 38px; line-height: 38px;
+    color: var(--dim); cursor: pointer; white-space: nowrap; transition: color 0.2s; }
+  .nav .item:hover { color: var(--hover); }
+  .nav .item.open { color: var(--yellow); }
+  .nav .item.open::before { content: ""; position: absolute; left: -16px; top: 11px; width: 4px; height: 16px; background: var(--yellow); }
+  .nav .sep { font-size: 12px; letter-spacing: 0.08em; color: var(--grey); height: 34px; line-height: 46px; }
+  .back { position: absolute; left: 61px; top: 776px; transform: translateY(-50%); font-size: 18px; color: var(--white); cursor: pointer; }
+  .back:hover { color: var(--hover); }
+
+  .panel { position: absolute; width: 300px; background: rgba(12, 12, 12, 0.78); }
+  .panel .head { display: flex; align-items: center; height: 40px; padding: 0 10px 0 14px; cursor: move; }
+  .panel .head .name { flex: 1; font-weight: 500; font-size: 20px; color: var(--yellow); }
+  .panel .head .btn { width: 26px; text-align: center; font-size: 18px; color: var(--grey); cursor: pointer; }
+  .panel .head .btn:hover { color: var(--hover); }
+  .panel .body { max-height: 560px; overflow-y: auto; padding-bottom: 6px; }
+  .panel.min .body, .panel.min .status { display: none; }
+  .panel .status { min-height: 24px; padding: 4px 14px 8px; font-size: 12px; color: var(--grey); transition: color 0.6s; }
+  .panel .status.fresh { color: var(--white); }
+  .panel .status .og { color: var(--orange); }
+
+  .row { display: flex; align-items: center; min-height: 28px; padding: 0 14px; font-size: 14px; cursor: default; }
+  .row .label { flex: 1; text-transform: uppercase; color: var(--white); transition: color 0.2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row.click { cursor: pointer; }
+  .row.click:hover .label { color: var(--hover); }
+  .row.click:active .label { color: var(--pressed); }
+  .row .val { margin-left: 10px; text-transform: uppercase; white-space: nowrap; }
+  .row .val.on { color: var(--white); }
+  .row .val.off { color: var(--grey); }
+  .row .val.game { color: var(--orange); }
+  .row .val.info { color: var(--dim); text-transform: none; }
+  .row .val.choice { color: var(--white); text-transform: none; }
+  .row .val.choice::after { content: "  \25BE"; color: var(--grey); }
+  .row .key { margin-left: 8px; font-size: 11px; color: var(--grey); border: 1px solid rgba(255,255,255,0.3);
+    padding: 1px 5px; min-width: 22px; text-align: center; }
+  .row .chev { width: 14px; color: var(--grey); transition: transform 0.15s; display: inline-block; }
+  .row.opened .chev { transform: rotate(90deg); }
+  .kids { display: none; padding-left: 14px; }
+  .kids.show { display: block; }
+  .subhead { padding: 10px 14px 2px; font-size: 12px; letter-spacing: 0.08em; color: var(--grey); text-transform: uppercase; }
+  .flash { animation: flash 0.5s; }
+  @keyframes flash { from { background: rgba(227,195,0,0.25); } to { background: transparent; } }
+
+  .pick { margin: 0 14px 6px 28px; background: rgba(24, 24, 24, 0.98); border: 1px solid #333; }
+  .pick input { width: 100%; font-family: var(--font); font-size: 13px; background: #111; color: #fff; border: 0;
+    border-bottom: 1px solid #333; padding: 5px 8px; outline: none; }
+  .pick div { padding: 5px 8px; font-size: 13px; color: var(--white); cursor: pointer; }
+  .pick div:hover { color: var(--hover); }
+  .pick div.sel { color: var(--yellow); }
+
+  .grid9 { display: grid; grid-template-columns: repeat(3, 14px); gap: 4px; margin-left: 10px; }
+  .grid9 span { width: 14px; height: 10px; border: 1px solid rgba(255,255,255,0.45); cursor: pointer; }
+  .grid9 span:hover { border-color: var(--hover); }
+  .grid9 span.sel { background: var(--yellow); border-color: var(--yellow); }
+  .seg { display: flex; gap: 10px; margin-left: 10px; }
+  .seg span { cursor: pointer; color: var(--grey); }
+  .seg span:hover { color: var(--hover); }
+  .seg span.sel { color: var(--yellow); }
+
+  .mapbox { margin: 4px 14px 8px; height: 220px; background:
+      radial-gradient(circle at 40% 45%, #3c4a36 0, #2c3828 40%, #1e281d 70%), #1b2219;
+    position: relative; border: 1px solid #2a2a2a; }
+  .mapbox::after { content: "map (as today)"; position: absolute; left: 8px; bottom: 6px; font-size: 11px; color: #888; }
+  .mapbox i { position: absolute; width: 8px; height: 8px; background: var(--yellow); border-radius: 50%; left: 46%; top: 52%; }
+
+  /* Mode B: one window in the Options screen's layout. */
+  .tabs { position: absolute; left: 61px; top: 52px; right: 40px; display: flex; gap: 22px; align-items: baseline; flex-wrap: nowrap; }
+  .tabs .tab { font-weight: 500; font-size: 24px; color: var(--dim); cursor: pointer; white-space: nowrap; transition: color 0.2s; }
+  .tabs .tab:hover { color: var(--hover); }
+  .tabs .tab.sel { color: var(--yellow); }
+  .tabs .tsep { width: 1px; height: 22px; background: rgba(255,255,255,0.25); align-self: center; }
+  .win { position: absolute; left: 61px; top: 110px; width: 560px; bottom: 60px; overflow-y: auto; }
+  .win .sect { font-weight: 500; font-size: 20px; color: var(--yellow); padding: 16px 14px 6px; }
+  .win .status { padding: 8px 14px; font-size: 12px; color: var(--grey); min-height: 26px; transition: color 0.6s; }
+  .win .status.fresh { color: var(--white); }
+  .win .status .og { color: var(--orange); }
+  .win .kids { display: block; padding-left: 0; }
+
+  /* In play: the HUD column. */
+  .hud { position: absolute; font-family: var(--font); color: #fff; line-height: 1.25;
+    text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 1px 0 #000, 0 -1px 0 #000, 1px 0 0 #000, -1px 0 0 #000; }
+  .hud .l { font-size: 15px; white-space: nowrap; }
+  .hud .l b { font-weight: 400; color: #bbb; margin-right: 6px; }
+  .hud .timer { font-size: 30px; font-weight: 500; }
+  .hud .ahead { color: var(--green); }
+  .hud .now { color: var(--orange); }
+  .msg { position: absolute; left: 30px; bottom: 60px; font-size: 15px; color: rgb(229, 204, 0); opacity: 0; transition: opacity 0.4s; }
+  .msg.show { opacity: 1; }
+  .keys { position: absolute; right: 24px; bottom: 20px; display: flex; gap: 14px; font-size: 12px; color: #ddd;
+    text-shadow: 0 1px 2px #000; }
+  .keys span b { font-weight: 400; border: 1px solid rgba(255,255,255,0.5); padding: 1px 5px; margin-right: 5px; }
+
+  /* Notes drawn over the frame (Show notes). */
+  .note { position: absolute; font-size: 11px; color: var(--note); border: 1px dashed var(--note); padding: 2px 6px;
+    background: rgba(0, 0, 0, 0.7); pointer-events: none; display: none; max-width: 300px; line-height: 1.35; }
+  body.notes .note { display: block; }
+
+  .text { max-width: 980px; font-size: 14px; line-height: 1.55; color: #c8c8c8; }
+  .text h2 { font-weight: 500; font-size: 16px; color: var(--yellow); margin: 22px 0 6px; }
+  .text code { font-size: 12.5px; color: #eee; background: #1b1b1b; padding: 0 4px; }
+  .text li { margin: 3px 0; }
+  .swatch { display: inline-block; width: 11px; height: 11px; vertical-align: -1px; margin-right: 4px; border: 1px solid #444; }
+</style>
+</head>
+<body>
+<h1>ForestOverlay in the pause menu's style - a mock</h1>
+<p class="sub">Click through it like the game: the new entry in the pause menu opens the overlay. Panels drag by their title; values click; a row with &rsaquo; opens its settings. Sample values, nothing is saved.</p>
+
+<div class="bar">
+  <div class="grp"><span>Screen</span>
+    <button data-go="pause">Pause menu</button>
+    <button data-go="panels">Overlay: panels</button>
+    <button data-go="window">Overlay: one window</button>
+    <button data-go="play">In play (HUD)</button>
+  </div>
+  <div class="grp"><span>The new entry</span>
+    <button data-entry="list">In the list</button>
+    <button data-entry="small">Small, at the bottom</button>
+  </div>
+  <div class="grp"><span>The entry opens</span>
+    <button data-style="panels">Panels</button>
+    <button data-style="window">One window</button>
+  </div>
+  <label><input type="checkbox" id="notes"> Show notes</label>
+</div>
+
+<div id="fit"><div id="frame">
+  <div class="scene" id="scene"></div>
+
+  <!-- PAUSE MENU (the game's own entries + the new one) -->
+  <div class="view" id="v-pause">
+    <div class="backing"></div>
+    <div class="logo"><b>THE FOREST</b><i>the game's logo image</i></div>
+    <div class="entry" data-act="continue" style="top:356px;font-size:44px">CONTINUE</div>
+    <div class="entry" data-act="options" style="top:408px;font-size:44px">OPTIONS</div>
+    <div class="entry new" id="entryBig" data-act="overlay" style="top:460px;font-size:44px">FORESTOVERLAY</div>
+    <div class="entry" id="exitMain" data-act="exit" style="top:532px;font-size:33px">EXIT TO MAIN MENU</div>
+    <div class="entry new" id="entrySmall" data-act="overlay" style="top:744px;font-size:18px;display:none">FORESTOVERLAY</div>
+    <div class="entry" data-act="exit" style="top:776px;font-size:18px">EXIT TO WINDOWS</div>
+    <div class="msg" id="pauseMsg"></div>
+    <div class="note" style="left:520px;top:340px">CONTINUE / OPTIONS: Montserrat Regular 44, white; hover yellow (227, 195, 0) at 0.86, pressed grey, a 0.2 s fade. EXIT TO MAIN MENU: 33. EXIT TO WINDOWS: 18. Read from the game's files.</div>
+    <div class="note" style="left:520px;top:450px">FORESTOVERLAY: a copy of a game entry (same label, colours, sound, gamepad navigation), its click handler replaced.</div>
+  </div>
+
+  <!-- MODE A: PANELS -->
+  <div class="view" id="v-panels">
+    <div class="backing" style="width:420px"></div>
+    <div class="nav-title">FORESTOVERLAY</div>
+    <div class="nav" id="nav"></div>
+    <div class="back" data-act="back">BACK</div>
+    <div id="panels"></div>
+    <div class="note" style="left:200px;top:236px">Category names: Montserrat Medium 24 (the Options tabs are Medium 30). Yellow + bar = its panel is open.</div>
+    <div class="note" style="left:1080px;top:700px">Panels: title Medium 20 yellow (the Options section headings), rows Regular 14 caps (the Options rows are 12: 16 px at 1080p; 14 gives 19 px). No border, no rounded card: a dark strip so the rows read over the world.</div>
+  </div>
+
+  <!-- MODE B: ONE WINDOW -->
+  <div class="view" id="v-window">
+    <div class="backing" style="width:900px"></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="win" id="win"></div>
+    <div class="back" data-act="back">BACK</div>
+    <div class="note" style="left:700px;top:120px">One category at a time, laid out like the game's Options screen: tabs across the top (Medium, yellow when chosen), section headings in yellow, rows below.</div>
+  </div>
+
+  <!-- IN PLAY: THE HUD -->
+  <div class="view" id="v-play">
+    <div class="hud" id="hud"></div>
+    <div class="msg" id="playMsg"></div>
+    <div class="keys"><span><b>Esc</b>pause menu</span><span><b>F7</b>restart spot</span></div>
+    <div class="note" style="left:600px;top:330px">The HUD: one column, a position (nine places) and a size. No free placement, snapping, profiles or trends. Its lines are ticked in the HUD panel. Press Esc (or click here) for the pause menu.</div>
+  </div>
+</div></div>
+
+<div class="text">
+  <h2>What the game's own menu is (from its files)</h2>
+  <ul>
+    <li>The pause menu is NGUI (the same UI kit as the HUD), not Unity's own UI. It sits under the game's HUD object and is turned on and off as one piece; opening it blurs the world and stops time.</li>
+    <li>Its entries are CONTINUE, OPTIONS, EXIT TO MAIN MENU and, at the bottom, EXIT TO WINDOWS (a hidden "Continue" load button too). Each is a label inside a clickable box; the game wires the clicks in code when the menu opens.</li>
+    <li>Font: <b>Montserrat</b> everywhere in the menus - Regular for entries and rows, Medium for the Options tabs and section headings. The game also ships Montserrat Light and Bold, a hand-written font for the survival book, and others.</li>
+    <li>Colours: white text; hover <span class="swatch" style="background:rgb(227,195,0)"></span>yellow (227, 195, 0) at 0.86; pressed grey (128); the chosen Options tab and the section headings full yellow; dark strips (15, 15, 15) and (24, 24, 24) behind rows.</li>
+    <li>Sizes (units of an 800-high screen): entries 44 / 44 / 33 / 18; Options tabs 30; section headings 20; option rows 12 with about 44 between rows.</li>
+    <li>The game's Options lists use &lsaquo; value &rsaquo; arrows. The mock does not copy them: our review rules ask for a list you can open and type into instead.</li>
+  </ul>
+  <h2>What this mock leaves open</h2>
+  <ul>
+    <li>Where the entry goes (the "The new entry" buttons above) and its word.</li>
+    <li>Whether F2 still opens it straight away, and what Esc does inside it (the game's Esc closes the whole pause menu).</li>
+    <li>Capitals: the game writes every label in capitals; the mock does too, and keeps sentences (the status line under each panel) in normal case.</li>
+    <li>The HUD's position: nine places as shown, or the four corners only; its size: three steps as shown, or a slider.</li>
+  </ul>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var errors = [];
+  window.onerror = function (m) { errors.push(String(m)); document.title = "ERR " + m; };
+
+  // ---------- data: categories from today's tabs ----------
+  // row kinds: toggle {label, on, game (orange when on: it changes the game), key}
+  //            action {label, key, says}
+  //            choice {label, value, options}
+  //            info   {label, value}
+  //            group  {label, kids: [...]}   (opens in place, one level)
+  //            sub    {label}                (a small heading)
+  //            pos / size (HUD only), map (Map only)
+  var CATS = [
+    { id: "run", name: "RUN", rows: [
+      { k: "choice", label: "Category", value: "Any% - Normal v4", options: ["Any% - Normal v4", "Manhunt (new)"] },
+      { k: "action", label: "Start run mode", says: "Run mode on: Any% - Normal v4" },
+      { k: "toggle", label: "Reset run on death", on: true },
+      { k: "toggle", label: "Upload to the website", on: true },
+      { k: "group", label: "Run timer", kids: [
+        { k: "choice", label: "Show it", value: "Splits panel", options: ["Splits panel", "On its own"] },
+        { k: "choice", label: "Time decimals", value: "2", options: ["0", "1", "2", "3"] },
+        { k: "choice", label: "Delta decimals", value: "1", options: ["0", "1", "2"] },
+        { k: "toggle", label: "Background", on: false }
+      ] },
+      { k: "info", label: "Last run", value: "41:07.28" }
+    ] },
+    { id: "hud", name: "HUD", rows: [
+      { k: "pos", label: "Position" },
+      { k: "size", label: "Size" },
+      { k: "sub", label: "Lines" },
+      { k: "toggle", label: "Run timer", on: true, hud: "timer" },
+      { k: "toggle", label: "Delta", on: true, hud: "delta" },
+      { k: "toggle", label: "Load-removed time", on: true, hud: "lrt" },
+      { k: "toggle", label: "Next split", on: false, hud: "next" },
+      { k: "toggle", label: "Speed", on: true, hud: "speed" },
+      { k: "toggle", label: "Total speed", on: false, hud: "total" },
+      { k: "toggle", label: "Position", on: false, hud: "pos" },
+      { k: "toggle", label: "Passengers found", on: false, hud: "pass" },
+      { k: "toggle", label: "Items carried", on: false, hud: "items" },
+      { k: "toggle", label: "Current spot", on: true, hud: "spot" },
+      { k: "toggle", label: "100% totals", on: false, hud: "totals" }
+    ] },
+    { id: "inv", name: "INVENTORY", rows: [
+      { k: "group", label: "Pinned items", kids: [
+        { k: "info", label: "Stick", value: "12" },
+        { k: "info", label: "Rock", value: "4" },
+        { k: "choice", label: "Pin an item", value: "Choose", options: ["Cloth", "Rope", "Sap", "Small rock", "Leaves", "Booze", "Molotov", "Arrows", "Coins", "Flare"] }
+      ] },
+      { k: "sub", label: "Practice tools" },
+      { k: "toggle", label: "Item caps", on: false, game: true },
+      { k: "toggle", label: "Fast building", on: false, game: true }
+    ] },
+    { id: "hundred", name: "100%", rows: [
+      { k: "info", label: "Items", value: "41 / 77" },
+      { k: "info", label: "Nature", value: "9 / 22" },
+      { k: "info", label: "Tasks", value: "12 / 30" },
+      { k: "info", label: "Passengers", value: "18 / 87" },
+      { k: "info", label: "Timmy drawings", value: "3 / 18" },
+      { k: "toggle", label: "Show missing", on: true },
+      { k: "toggle", label: "Totals on the HUD", on: false }
+    ] },
+    { id: "deaths", name: "DEATHS", rows: [
+      { k: "choice", label: "When I die", value: "Reload the save", options: ["The game's own death", "Reload the save", "Restart the spot", "Revive at the spot"] },
+      { k: "toggle", label: "Reset on the second death", on: false },
+      { k: "sub", label: "Practice tools" },
+      { k: "toggle", label: "God mode", on: false, game: true },
+      { k: "toggle", label: "No stagger", on: false, game: true },
+      { k: "toggle", label: "Reload in place", on: false, game: true }
+    ] },
+    { id: "settings", name: "SETTINGS", rows: [
+      { k: "group", label: "Keys", kids: [
+        { k: "action", label: "Open ForestOverlay", key: "F2", says: "Press a key for Open ForestOverlay (Esc: cancel)" },
+        { k: "action", label: "Show / hide all", key: "F5", says: "Press a key for Show / hide all (Esc: cancel)" },
+        { k: "action", label: "Save spot here", key: "F6", says: "Press a key for Save spot here (Esc: cancel)" },
+        { k: "action", label: "Restart spot", key: "F7", says: "Press a key for Restart spot (Esc: cancel)" },
+        { k: "action", label: "Practice mode", key: "F9", says: "Press a key for Practice mode (Esc: cancel)" },
+        { k: "action", label: "Manual split", key: "F12", says: "Press a key for Manual split (Esc: cancel)" },
+        { k: "action", label: "Abort run", key: "[", says: "Press a key for Abort run (Esc: cancel)" }
+      ] },
+      { k: "group", label: "Loads and savestates", kids: [
+        { k: "toggle", label: "The load leak", on: true }
+      ] },
+      { k: "group", label: "Network", kids: [
+        { k: "toggle", label: "Check online at startup", on: true },
+        { k: "toggle", label: "Refresh lists automatically", on: true },
+        { k: "toggle", label: "Test versions", on: false }
+      ] },
+      { k: "group", label: "Game controls", kids: [
+        { k: "info", label: "Extra bindings", value: "none yet" },
+        { k: "action", label: "Add a binding", says: "Pick the game action (type to narrow the list)" }
+      ] }
+    ] },
+    { id: "updates", name: "UPDATES", rows: [
+      { k: "info", label: "Version", value: "0.24.441" },
+      { k: "action", label: "Check now", says: "Up to date (0.24.441)" }
+    ] },
+    { id: "practice", name: "PRACTICE", practice: true, rows: [
+      { k: "choice", label: "Spot", value: "Axe Plane x2", options: ["Axe Plane x2", "Megan", "Spear", "Slot 3", "Cave 2 entrance", "Sinkhole", "Yacht", "Lake ropes", "Endgame door"] },
+      { k: "action", label: "Restart", key: "F7", says: "Restarted Axe Plane x2" },
+      { k: "action", label: "Save spot here", key: "F6", says: "Saved a spot here: Spot 4" },
+      { k: "toggle", label: "Practice mode", key: "F9", on: false, game: true },
+      { k: "choice", label: "Start state", value: "From the slot", options: ["None", "From the slot", "Savestate"] },
+      { k: "action", label: "Save game here", says: "Saved the game to slot 3" },
+      { k: "group", label: "Spot settings", kids: [
+        { k: "toggle", label: "Autosplit", on: true },
+        { k: "action", label: "Edit zones in the world", says: "Zone editor: left click places, right click undoes" },
+        { k: "action", label: "Share", says: "Copied: the spot's file is in your Downloads" }
+      ] }
+    ] },
+    { id: "map", name: "MAP", practice: true, rows: [ { k: "map" } ] },
+    { id: "views", name: "VIEWS", practice: true, rows: [
+      { k: "toggle", label: "Freecam", key: "Num *", on: false, game: true },
+      { k: "toggle", label: "Wireframe", on: false },
+      { k: "toggle", label: "Colliders", on: false },
+      { k: "toggle", label: "Triggers", on: false },
+      { k: "toggle", label: "Hide behind walls", on: true }
+    ] },
+    { id: "paint", name: "PAINT", practice: true, rows: [
+      { k: "toggle", label: "Paint", key: "Mouse 4", on: false },
+      { k: "action", label: "Undo last stroke", key: "X", says: "Nothing to undo" },
+      { k: "action", label: "Clear all paint", says: "Click again to clear (3 s)" }
+    ] }
+  ];
+  var byId = {};
+  CATS.forEach(function (c) { byId[c.id] = c; });
+
+  // ---------- state ----------
+  var st = {
+    screen: "pause", entry: "list", style: "panels",
+    open: { practice: true, deaths: true, hud: true },
+    pos: { practice: [450, 48], deaths: [770, 48], hud: [1090, 48] },
+    min: {}, z: 10, tab: "practice",
+    hudAt: 0, hudSize: 1
+  };
+  var nextPos = [450, 380];
+
+  var frame = document.getElementById("frame");
+  var fit = document.getElementById("fit");
+  var scale = 1;
+  function doFit() {
+    var w = Math.min(fit.parentNode.clientWidth, document.documentElement.clientWidth - 32);
+    var h = window.innerHeight - fit.getBoundingClientRect().top - 12;
+    scale = Math.max(0.35, Math.min(w / 1422, Math.max(h, 320) / 800, 1.4));
+    frame.style.transform = "scale(" + scale + ")";
+    fit.style.width = (1422 * scale) + "px";
+    fit.style.height = (800 * scale) + "px";
+  }
+  window.addEventListener("resize", doFit);
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  // ---------- status lines (feedback under the click) ----------
+  var timers = {};
+  function say(where, text, orange) {
+    if (!where) return;
+    where.innerHTML = "";
+    if (orange) { var s = el("span", "og", text); where.appendChild(s); } else where.textContent = text;
+    where.classList.add("fresh");
+    var id = where.dataset.sid || (where.dataset.sid = String(Math.random()));
+    clearTimeout(timers[id]);
+    timers[id] = setTimeout(function () { where.classList.remove("fresh"); }, 2500);
+  }
+
+  // ---------- rows ----------
+  function renderRows(cat, container, statusEl, wide) {
+    cat.rows.forEach(function (r) { container.appendChild(renderRow(r, statusEl, wide, cat)); });
+  }
+  function valueText(r) { return r.on ? "ON" : "OFF"; }
+  function renderRow(r, statusEl, wide, cat) {
+    var frag = document.createDocumentFragment();
+    if (r.k === "sub") {
+      frag.appendChild(el("div", wide ? "sect" : "subhead", wide ? r.label.toUpperCase() : r.label));
+      return frag;
+    }
+    if (r.k === "map") {
+      var mb = el("div", "mapbox"); mb.appendChild(el("i")); frag.appendChild(mb);
+      return frag;
+    }
+    var row = el("div", "row");
+    var lab = el("span", "label");
+    if (r.k === "group") {
+      if (wide) {
+        frag.appendChild(el("div", "sect", r.label.toUpperCase()));
+        var kidsW = el("div", "kids show");
+        r.kids.forEach(function (k) { kidsW.appendChild(renderRow(k, statusEl, wide, cat)); });
+        frag.appendChild(kidsW);
+        return frag;
+      }
+      var chev = el("span", "chev", "›");
+      row.appendChild(chev);
+      lab.textContent = r.label; row.appendChild(lab);
+      row.classList.add("click");
+      var kids = el("div", "kids");
+      r.kids.forEach(function (k) { kids.appendChild(renderRow(k, statusEl, wide, cat)); });
+      var flip = function (e) {
+        if (e) e.preventDefault();
+        r.opened = !r.opened;
+        row.classList.toggle("opened", !!r.opened);
+        kids.classList.toggle("show", !!r.opened);
+      };
+      row.addEventListener("click", function () { flip(); });
+      row.addEventListener("contextmenu", flip);
+      if (r.opened) { row.classList.add("opened"); kids.classList.add("show"); }
+      frag.appendChild(row); frag.appendChild(kids);
+      return frag;
+    }
+    lab.textContent = r.label;
+    row.appendChild(lab);
+    if (r.k === "toggle") {
+      row.classList.add("click");
+      var v = el("span", "val");
+      var paint = function () {
+        v.textContent = valueText(r);
+        v.className = "val " + (r.on ? (r.game ? "game" : "on") : "off");
+      };
+      paint(); row.appendChild(v);
+      if (r.key) row.appendChild(el("span", "key", r.key));
+      row.addEventListener("click", function () {
+        r.on = !r.on; paint(); flash(row);
+        say(statusEl, r.label + (r.on ? " on" : " off") + (r.on && r.game ? " - changes the game" : ""), r.on && r.game);
+        if (r.hud) drawHud();
+        renderAllPanelsExcept(cat); // a toggle shown in two places stays in step
+      });
+    } else if (r.k === "action") {
+      row.classList.add("click");
+      if (r.key) row.appendChild(el("span", "key", r.key));
+      row.addEventListener("click", function () {
+        flash(row); say(statusEl, r.says);
+        if (r.label === "Restart") showMsg("Restarted Axe Plane x2");
+      });
+    } else if (r.k === "info") {
+      row.appendChild(el("span", "val info", r.value));
+    } else if (r.k === "choice") {
+      row.classList.add("click");
+      var cv = el("span", "val choice", r.value);
+      row.appendChild(cv);
+      var pick = null;
+      row.addEventListener("click", function () {
+        if (pick) { pick.remove(); pick = null; return; }
+        pick = el("div", "pick");
+        var list = el("div");
+        var filter = null;
+        if (r.options.length > 5) {
+          filter = el("input"); filter.placeholder = "Type to filter";
+          pick.appendChild(filter);
+        }
+        pick.appendChild(list);
+        var draw = function () {
+          list.innerHTML = "";
+          var q = filter ? filter.value.toLowerCase() : "";
+          r.options.forEach(function (o) {
+            if (q && o.toLowerCase().indexOf(q) < 0) return;
+            var d = el("div", o === r.value ? "sel" : "", o);
+            d.addEventListener("click", function (e) {
+              e.stopPropagation();
+              r.value = o; cv.textContent = o; pick.remove(); pick = null; flash(row);
+              say(statusEl, r.label + ": " + o);
+            });
+            list.appendChild(d);
+          });
+          if (!list.childNodes.length) list.appendChild(el("div", "", "No match"));
+        };
+        draw();
+        if (filter) { filter.addEventListener("input", draw); filter.addEventListener("click", function (e) { e.stopPropagation(); }); }
+        row.parentNode.insertBefore(pick, row.nextSibling);
+        if (filter) filter.focus();
+      });
+    } else if (r.k === "pos") {
+      var g = el("span", "grid9");
+      for (var i = 0; i < 9; i++) {
+        (function (i) {
+          var c = el("span", i === st.hudAt ? "sel" : "");
+          c.title = ["Top left", "Top", "Top right", "Left", "Middle", "Right", "Bottom left", "Bottom", "Bottom right"][i];
+          c.addEventListener("click", function () {
+            st.hudAt = i;
+            Array.prototype.forEach.call(g.childNodes, function (n, j) { n.className = j === i ? "sel" : ""; });
+            say(statusEl, "HUD: " + c.title.toLowerCase()); drawHud();
+          });
+          g.appendChild(c);
+        })(i);
+      }
+      row.appendChild(g);
+      row.style.minHeight = "44px";
+    } else if (r.k === "size") {
+      var s = el("span", "seg");
+      ["S", "M", "L"].forEach(function (n, i) {
+        var b = el("span", i === st.hudSize ? "sel" : "", n);
+        b.addEventListener("click", function () {
+          st.hudSize = i;
+          Array.prototype.forEach.call(s.childNodes, function (x, j) { x.className = j === i ? "sel" : ""; });
+          say(statusEl, "HUD size: " + ["small", "medium", "large"][i]); drawHud();
+        });
+        s.appendChild(b);
+      });
+      row.appendChild(s);
+    }
+    frag.appendChild(row);
+    return frag;
+  }
+  function flash(row) { row.classList.remove("flash"); void row.offsetWidth; row.classList.add("flash"); }
+
+  // ---------- mode A: panels ----------
+  var panelsEl = document.getElementById("panels");
+  var navEl = document.getElementById("nav");
+  function renderNav() {
+    navEl.innerHTML = "";
+    var sepDone = false;
+    CATS.forEach(function (c) {
+      if (c.practice && !sepDone) { navEl.appendChild(el("div", "sep", "PRACTICE TOOLS")); sepDone = true; }
+      var it = el("div", "item" + (st.open[c.id] ? " open" : ""), c.name);
+      it.addEventListener("click", function () {
+        if (st.open[c.id]) { delete st.open[c.id]; }
+        else {
+          st.open[c.id] = true;
+          if (!st.pos[c.id]) { st.pos[c.id] = nextPos.slice(); nextPos[0] += 40; nextPos[1] += 30; if (nextPos[0] > 1050) nextPos = [450, 380]; }
+          st.z++; st.pos[c.id][2] = st.z;
+        }
+        renderNav(); renderPanels();
+      });
+      navEl.appendChild(it);
+    });
+  }
+  function renderPanels() {
+    panelsEl.innerHTML = "";
+    CATS.forEach(function (c) { if (st.open[c.id]) panelsEl.appendChild(makePanel(c)); });
+  }
+  // Rows share their objects, so the other view shows the same value when it is drawn again.
+  function renderAllPanelsExcept() { }
+  function makePanel(c) {
+    var p = el("div", "panel" + (st.min[c.id] ? " min" : ""));
+    var pos = st.pos[c.id];
+    p.style.left = pos[0] + "px"; p.style.top = pos[1] + "px"; p.style.zIndex = pos[2] || 5;
+    if (c.id === "map") p.style.width = "420px";
+    var head = el("div", "head");
+    head.appendChild(el("span", "name", c.name));
+    var mn = el("span", "btn", st.min[c.id] ? "+" : "–"); mn.title = st.min[c.id] ? "Open" : "Fold";
+    var cl = el("span", "btn", "×"); cl.title = "Close";
+    head.appendChild(mn); head.appendChild(cl);
+    p.appendChild(head);
+    var body = el("div", "body");
+    var status = el("div", "status", "");
+    renderRows(c, body, status, false);
+    p.appendChild(body); p.appendChild(status);
+    mn.addEventListener("click", function (e) { e.stopPropagation(); st.min[c.id] = !st.min[c.id]; renderPanels(); });
+    cl.addEventListener("click", function (e) { e.stopPropagation(); delete st.open[c.id]; renderNav(); renderPanels(); });
+    head.addEventListener("mousedown", function (e) {
+      if (e.target !== head && e.target.className !== "name") return;
+      e.preventDefault();
+      st.z++; pos[2] = st.z; p.style.zIndex = st.z;
+      var sx = e.clientX, sy = e.clientY, ox = pos[0], oy = pos[1];
+      function mv(ev) {
+        pos[0] = Math.max(0, Math.min(1422 - p.offsetWidth, ox + (ev.clientX - sx) / scale));
+        pos[1] = Math.max(0, Math.min(800 - 40, oy + (ev.clientY - sy) / scale));
+        p.style.left = pos[0] + "px"; p.style.top = pos[1] + "px";
+      }
+      function up() { document.removeEventListener("mousemove", mv); document.removeEventListener("mouseup", up); }
+      document.addEventListener("mousemove", mv); document.addEventListener("mouseup", up);
+    });
+    p.addEventListener("mousedown", function () { if ((pos[2] || 0) < st.z) { st.z++; pos[2] = st.z; p.style.zIndex = st.z; } });
+    return p;
+  }
+
+  // ---------- mode B: one window ----------
+  var tabsEl = document.getElementById("tabs");
+  var winEl = document.getElementById("win");
+  function renderWindow() {
+    tabsEl.innerHTML = "";
+    var sepDone = false;
+    CATS.forEach(function (c) {
+      if (c.practice && !sepDone) { tabsEl.appendChild(el("span", "tsep")); sepDone = true; }
+      var t = el("span", "tab" + (st.tab === c.id ? " sel" : ""), c.name);
+      t.addEventListener("click", function () { st.tab = c.id; renderWindow(); });
+      tabsEl.appendChild(t);
+    });
+    winEl.innerHTML = "";
+    var c = byId[st.tab];
+    var status = el("div", "status", "");
+    renderRows(c, winEl, status, true);
+    winEl.appendChild(status);
+  }
+
+  // ---------- in play: the HUD ----------
+  var hudEl = document.getElementById("hud");
+  function hudOn(key) {
+    var rows = byId.hud.rows;
+    for (var i = 0; i < rows.length; i++) if (rows[i].hud === key) return rows[i].on;
+    return false;
+  }
+  function drawHud() {
+    hudEl.innerHTML = "";
+    var add = function (cls, label, value) {
+      var d = el("div", "l " + (cls || ""));
+      if (label) d.appendChild(el("b", null, label));
+      d.appendChild(document.createTextNode(value));
+      hudEl.appendChild(d);
+    };
+    if (hudOn("timer")) { var t = el("div", "l timer", "12:34.56"); hudEl.appendChild(t); }
+    if (hudOn("delta")) add("ahead", "Delta", "-1.2");
+    if (hudOn("lrt")) add("", "LRT", "12:20.11");
+    if (hudOn("next")) add("", "Next", "Cave 2 entrance");
+    if (hudOn("speed")) add("", "Speed", "7.42");
+    if (hudOn("total")) add("", "Total", "7.88");
+    if (hudOn("pos")) add("", "Pos", "-512, 41, 1203");
+    if (hudOn("pass")) add("", "Passengers", "18");
+    if (hudOn("items")) add("", "Items", "23 in 9 stacks");
+    if (hudOn("spot")) add("", "Spot", "Axe Plane x2");
+    if (hudOn("totals")) add("", "100%", "41 / 77 items");
+    var gm = byId.deaths.rows.filter(function (r) { return r.label === "God mode"; })[0];
+    if (gm && gm.on) add("now", "", "GOD MODE");
+    var sz = [0.8, 1, 1.3][st.hudSize];
+    hudEl.style.transform = "scale(" + sz + ")";
+    var col = st.hudAt % 3, rowp = Math.floor(st.hudAt / 3);
+    var m = 24;
+    hudEl.style.left = hudEl.style.right = hudEl.style.top = hudEl.style.bottom = "";
+    hudEl.style.textAlign = col === 2 ? "right" : (col === 1 ? "center" : "left");
+    var ox = col === 0 ? "left" : (col === 1 ? "center" : "right");
+    var oy = rowp === 0 ? "top" : (rowp === 1 ? "center" : "bottom");
+    hudEl.style.transformOrigin = ox + " " + oy;
+    if (col === 0) hudEl.style.left = m + "px";
+    if (col === 2) hudEl.style.right = m + "px";
+    if (rowp === 0) hudEl.style.top = m + "px";
+    if (rowp === 2) hudEl.style.bottom = (m + 40) + "px";
+    var w = hudEl.offsetWidth, h = hudEl.offsetHeight;
+    if (col === 1) hudEl.style.left = (711 - w / 2) + "px";
+    if (rowp === 1) hudEl.style.top = (400 - h / 2) + "px";
+  }
+  var msgTimer = null;
+  function showMsg(text) {
+    var m = document.getElementById(st.screen === "play" ? "playMsg" : "pauseMsg");
+    m.textContent = text; m.classList.add("show");
+    clearTimeout(msgTimer);
+    msgTimer = setTimeout(function () { m.classList.remove("show"); }, 3000);
+  }
+
+  // ---------- screens ----------
+  function show(screen) {
+    st.screen = screen;
+    ["pause", "panels", "window", "play"].forEach(function (s) {
+      document.getElementById("v-" + s).classList.toggle("show", s === screen);
+    });
+    document.getElementById("scene").classList.toggle("paused", screen !== "play");
+    document.querySelectorAll("[data-go]").forEach(function (b) { b.classList.toggle("on", b.dataset.go === screen); });
+    if (screen === "panels") { renderNav(); renderPanels(); }
+    if (screen === "window") renderWindow();
+    if (screen === "play") drawHud();
+  }
+  function setEntry(where) {
+    st.entry = where;
+    document.getElementById("entryBig").style.display = where === "list" ? "" : "none";
+    document.getElementById("entrySmall").style.display = where === "small" ? "" : "none";
+    document.getElementById("exitMain").style.top = (where === "list" ? 532 : 480) + "px";
+    document.querySelectorAll("[data-entry]").forEach(function (b) { b.classList.toggle("on", b.dataset.entry === where); });
+  }
+  function setStyle(s) {
+    st.style = s;
+    document.querySelectorAll("[data-style]").forEach(function (b) { b.classList.toggle("on", b.dataset.style === s); });
+  }
+
+  document.querySelectorAll("[data-go]").forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.go); }); });
+  document.querySelectorAll("[data-entry]").forEach(function (b) { b.addEventListener("click", function () { setEntry(b.dataset.entry); }); });
+  document.querySelectorAll("[data-style]").forEach(function (b) { b.addEventListener("click", function () { setStyle(b.dataset.style); }); });
+  document.getElementById("notes").addEventListener("change", function (e) { document.body.classList.toggle("notes", e.target.checked); });
+
+  frame.addEventListener("click", function (e) {
+    var a = e.target.dataset ? e.target.dataset.act : null;
+    if (!a) { if (st.screen === "play" && !e.target.closest(".note")) show("pause"); return; }
+    if (a === "continue") show("play");
+    else if (a === "options") showMsg("The game's own Options (not part of this mock)");
+    else if (a === "exit") showMsg("Leaves the game (not part of this mock)");
+    else if (a === "overlay") show(st.style);
+    else if (a === "back") show("pause");
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      if (st.screen === "play") show("pause");
+      else if (st.screen === "pause") show("play");
+      else show("pause");
+    } else if (e.key === "F7" && st.screen === "play") { e.preventDefault(); showMsg("Restarted Axe Plane x2"); }
+  });
+
+  setEntry("list"); setStyle("panels"); show("pause"); doFit();
+  window.__mockErrors = errors;
+})();
+</script>
+</body>
+</html>

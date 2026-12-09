@@ -2298,6 +2298,94 @@ its `UnLockView` freed the camera under the menu and hid the cursor; since
 T-0024 (ui-redesign) the release also leaves the lock while
 `MenuClose.PauseMenuOpen()` (author confirmed 2026-10-08).
 
+## How the pause menu is built (IL + the game's scene files, 2026-12-09, T-0482)
+
+Not checked live yet: the layout below is the scene as saved; NGUI
+anchors and tweens move widgets at runtime, so screen positions need a
+bridge look before anything is placed by them.
+
+- **NGUI, not uGUI.** `HudGui.PauseMenu` (in `level2`) is its own
+  `UIRoot` (Constrained, `manualHeight` 800, `fitHeight`, min 320 / max
+  1080: 1 unit = Screen.height / 800 px - the HUD's root is 720) with a
+  `UIPanel`, a `Camera` + `UICamera`, and children `LeftScreenAnchor/
+  Panel - Options`, `Panel - Main`, `Panel - Save Slot Selection Screen`,
+  `Panel - Confirm`, `Audio` (`PauseMenuAudio`), `Panel - Cursor`, the
+  tween anchors (`Tweencenter`, `Tween_Back`, `TweenBack_Options`,
+  `TweenCenter_Options`) and VR pieces. `HudGui.TogglePauseMenu(bool)`
+  (IL) sets the view (Pause 6 / World 2), `Input.SetState(1, on)`,
+  `PauseMenu.SetActive`, the HUD off, `timeScale` 0 (not in multiplayer),
+  `LockView`, the `PauseMenuBlur` image effects on, and
+  `PauseMenuCoordsLabel` = the player's position.
+- **`Panel - Main`** (`UIPanel` depth 3, `MenuMain`, `TweenTransform` +
+  `TweenAlpha`): `Title_Classic` (a `UITexture`, `TheForest_oldie2`, 440
+  x 220), `BackingContainer/Title_Backing` (texture `cover` tinted
+  black), and the entries - each a `UIButton` + `BoxCollider` +
+  `UIPlaySound` + `UIKeyNavigation` (+ `UIWidget`) with a child
+  `UILabel` + `UiTranslationLabel` (`_key`):
+
+  | GameObject | Text (`_key`) | Size | Saved local y | `MenuMain` field / click |
+  |---|---|---|---|---|
+  | `Button - Continue` | CONTINUE | 44 | -21 | `PlayButton` -> `OnPlay` (`TogglePauseMenu(false)`) |
+  | `Button - Options` | OPTIONS | 44 | -73 | `OptionsButton` - no code; two `UIPlayTween`s slide `Panel - Main` out and `Panel - Options` in (0.25 s, `ignoreTimeScale`) |
+  | `Button - Exit To Main Menu` | EXIT TO MAIN MENU (`EXIT_TO_MAIN_MENU`) | 33 | -145 | `ExitButtonMainMenu` -> `OnExitMenu` |
+  | `Button - Exit To Windows` | EXIT TO WINDOWS | 18 | -456 | `ExitButton` -> `OnExit` (`DestroyForPlatform`) |
+  | `Button - Load` (inactive) | Continue | 28 x0.7 | -144.5 | `LoadButton` -> `OnLoad` |
+
+  All at x -272 (-271), pivot Left; `UIKeyNavigation` chains Continue ->
+  Options -> Exit To Main Menu -> Exit To Windows (Continue
+  `startsSelected`). The label is **Montserrat-Regular** (`trueTypeFont`,
+  dynamic; `mFont` null), white, `effectStyle` None, `keepCrispWhenShrunk`.
+  `UIButton` (tween target = the label): hover (227, 195, 0) a 0.86,
+  pressed (128, 128, 128) a 0.86, disabled grey, `duration` 0.2;
+  `onClick` saved empty.
+- **The clicks are wired in code** (IL): `MenuMain.OnEnable` adds
+  `OnPlay` / `OnExit` / `OnExitMenu` / `OnLoad` to the four buttons'
+  `onClick` with `EventDelegate.Add(list, Callback)`, `OnDisable` removes
+  them. `EventDelegate.Set(Callback)` (IL) stores the callback's target
+  as `mTarget` (a MonoBehaviour) and `mMethodName` - serialized fields -
+  so **a copy of an entry made while the menu is open would carry
+  `MenuMain.OnExitMenu`**: a cloned entry must clear its `onClick`
+  first. `MenuMain.selected` blocks a second click until `OnEnable`.
+- **NGUI sends the click as a message** (IL): `UICamera.Notify(go,
+  "OnClick", null)` = `go.SendMessage(name, arg,
+  DontRequireReceiver)` (+ the generic handler), so any MonoBehaviour
+  with `OnClick()` on the entry's GameObject receives it; `UIButton` also
+  runs its `onClick` list. **Theory to prove live**: a ForestOverlay
+  entry = `Object.Instantiate(Button - Options or Exit To Main Menu,
+  same parent)`, `onClick.Clear()`, the `UIPlayTween`s removed, the
+  `UiTranslationLabel` destroyed (else a language change rewrites the
+  text; `UiTranslationNode.ImportTranslationData` calls
+  `ApplyTranslation` on the labels it lists), the label's text set, the
+  neighbours moved and the `UIKeyNavigation` links (`onUp` / `onDown`)
+  re-chained, and a plugin component with `OnClick()`; all by
+  reflection.
+- **Options screen** (`OptionMenuLoader._optionMenuPrefab`, a prefab in
+  `sharedassets1`, `Option Panel_Graphics`): tabs DISPLAY / GRAPHICS /
+  GAMEPLAY / CONTROLS / KEY BINDING (/ VR) in **Montserrat-Medium** 30
+  (white a 0.86, the chosen one (227, 195, 0)); section headings
+  (GRAPHIC SETTINGS, RULES, INTERFACE, INPUT...) Montserrat-Medium 20
+  yellow; option rows `Option - <name>`: a Montserrat-Regular 12
+  uppercase label on the left, a `UIPopupList` value between `Bwd` /
+  `Fwd` arrow textures (`Menu_Arrow`), or a `UISlider`, about 44 units
+  apart; dark sprites (24, 24, 24) / (15, 15, 15); BACK 18, SAVE /
+  RESTORE DEFAULTS 23.
+- **Fonts the game ships** (strings in `globalgamemanagers.assets`, the
+  always-loaded set): Montserrat Regular / Medium / Light / Bold,
+  Remnant Regular, Reenie Beanie, HelveticaNeueLT-Medium (in
+  `resources.assets`), plus NGUI bitmap fonts. **Theory to prove live**:
+  `Resources.FindObjectsOfTypeAll<Font>()` finds `Montserrat-Regular` /
+  `-Medium` by name at the title screen, or read `UILabel.trueTypeFont`
+  off a pause-menu label; IMGUI can draw with it through
+  `GUIStyle.font` (a dynamic font - gotcha 107 applies).
+- **Esc in the menu** (IL, `PlayerInventory.Update`): Esc with the view
+  Pause (6) calls `TogglePauseMenu()` and closes the whole menu - the
+  Options sub-panel included, as far as the IL shows (not checked live).
+- How this was read: UnityPy over `level2` / `sharedassets1.assets`
+  with type trees generated from the game's `Managed` DLLs
+  (TypeTreeGeneratorAPI); the generator gives `m_Enabled` no 4-byte
+  align for Unity 5.6, so set its `m_MetaFlag` to 0x4000 or every
+  MonoBehaviour reads shifted.
+
 ## The bottom-left HUD messages (IL + bridge, 2026-10-15, T-0325)
 
 The bottom-left lines ("3x Stick collected", task ticks, "can't carry
