@@ -32,6 +32,10 @@ namespace ForestOverlay.Core
         /// Reload save on death (the Core DeathReloadModule). Null in tests.
         public IDeathReload DeathReload;
 
+        /// Run mode's restart of the open run on a death (RunModeModule,
+        /// T-0617). Null in tests.
+        public IRunRestart RunRestart;
+
         /// Set by the Practice / Dev module that provides each (T-0470,
         /// Core/ModuleServices); null when it is not built in, and in tests.
         public IDeathTools DeathTools;

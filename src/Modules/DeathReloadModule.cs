@@ -31,11 +31,13 @@ namespace ForestOverlay.Modules
     // loaded game is identical. Never permadeath (the game deletes the save
     // on death, nothing to load) or multiplayer.
     //
-    // RACE PROFILE (author, 2026-12-04): the tab is two toggles, "Reset run
-    // on death" and "Reset on the second death instead of the first" (the
+    // RACE PROFILE (author, 2026-12-04): the tab is two toggles, "Automatically
+    // restart attempt on death" and "Restart on the second death instead of the first" (the
     // capture toggle, inverted); the boss fight always reloads. In run mode
     // the death ends the attempt (a reset, EndsAttempt) and the load starts
-    // the next one - the setting is for "you die, the run is dead".
+    // the next one - the setting is for "you die, the run is dead"; a
+    // new-game run restarts through its own new game instead (RestartRun,
+    // T-0617, author 2026-12-10).
     //
     // SKIPPING THE MENU (default since v0.20.3, author's call 2026-09-23:
     // "faster load with no compromise"). The death is skipped and the slot
@@ -84,14 +86,16 @@ namespace ForestOverlay.Modules
         };
 
         // The Race profile's tab (author, 2026-12-04: two toggles, nothing else).
-        private static readonly GUIContent ResetLabel = new GUIContent(" Reset run on death",
-            "A death ends the attempt and loads your save at once, the boss fight included. Off: the game's own death.");
-        private static readonly GUIContent SecondDeathLabel = new GUIContent(" Reset on the second death instead of the first",
-            "The first death of a game stays the game's own: you are captured and wake up in a cave. Later deaths reset.");
+        // T-0617 (author, 2026-12-10): the label is the author's words.
+        private static readonly GUIContent ResetLabel = new GUIContent(" Automatically restart attempt on death",
+            "A death ends the attempt and starts the next the way the run started: a new-game run starts the same new game; " +
+            "a run you loaded yourself loads your save again. The boss fight included. Off: the game's own death.");
+        private static readonly GUIContent SecondDeathLabel = new GUIContent(" Restart on the second death instead of the first",
+            "The first death of a game stays the game's own: you are captured and wake up in a cave. Later deaths restart.");
         private static readonly GUIContent ResetLockedText = new GUIContent(
-            "Run mode: the run's category locks Reset run on death.");
+            "Run mode: the run's category locks restarting the attempt on death.");
         private static readonly GUIContent ResetForcedText = new GUIContent(
-            "Run mode: the run's category turns Reset run on death on for the run.");
+            "Run mode: the run's category turns restarting the attempt on death on for the run.");
 
         private DeathHooks _hooks;
         private ConfigEntry<string> _choiceCfg;
@@ -124,6 +128,7 @@ namespace ForestOverlay.Modules
         private bool _pendingRevive;
         private DeathOutcome _reviveOutcome;
         private bool _pendingInGameLoad;
+        private bool _pendingRunRestart;
         private bool _pendingQuickLoad;
         private int _quickLoadSlot = -1;
         private float _quickLoadStarted;
@@ -172,7 +177,7 @@ namespace ForestOverlay.Modules
 
             _quickLoadCaptureCfg = Ctx.Config.Bind("Deaths", "QuickLoadOnCapture", true,
                 "Reload the save also on the first death, which the game otherwise turns into the capture " +
-                "(waking up in a cave). Off keeps the capture (Race: Reset on the second death instead of the first).");
+                "(waking up in a cave). Off keeps the capture (Race: Restart on the second death instead of the first).");
 
             _quickLoadBossCfg = Ctx.Config.Bind("Deaths", "QuickLoadInBossFight", true,
                 "Reload the save also on a death in the endgame boss fight, which the game otherwise turns into " +
@@ -228,6 +233,9 @@ namespace ForestOverlay.Modules
                         if (tools == null) return DeathAction.Normal;   // no spots without the practice half
                         _reviveOutcome = d.Outcome;
                         return DeathAction.Revive;
+                    case DeathOutcome.RestartRun:
+                        if (Ctx.RunRestart == null) return DeathAction.Normal;
+                        return DeathAction.RestartRun;
                     case DeathOutcome.ReloadSave:
                         // In place starts from in game too (death skipped).
                         return DeathPlan.StartsInGame(Ctx.Run.Active, _skipMenuCfg.Value, InPlace) ? DeathAction.QuickLoadInGame : DeathAction.QuickLoad;
@@ -266,6 +274,7 @@ namespace ForestOverlay.Modules
             s.ReloadLocked = Ctx.Run.Locks("reload");
             s.ReloadForced = Ctx.Run.Forces("reload");
             s.RunActive = Ctx.Run.Active;
+            s.RunRestart = Ctx.RunRestart != null ? Ctx.RunRestart.RestartFrom : null;
             if (Ctx.DeathTools != null) Ctx.DeathTools.Fill(ref s);
             return s;
         }
@@ -275,7 +284,7 @@ namespace ForestOverlay.Modules
         /// ends it when EndsAttempt.
         public bool ReloadPending { get; private set; }
 
-        /// The pending reload is the Race profile's Reset run on death: run
+        /// The pending reload is the Race profile's Automatically restart attempt on death: run
         /// mode ends the attempt at the death (author, 2026-12-04).
         public bool EndsAttempt { get; private set; }
 
@@ -290,6 +299,11 @@ namespace ForestOverlay.Modules
             }
 
             if (action == DeathAction.Revive) _pendingRevive = true;
+            if (action == DeathAction.RestartRun)
+            {
+                _pendingRunRestart = true;
+                _status = "restarting the attempt...";
+            }
             if (action == DeathAction.QuickLoadInGame)
             {
                 _pendingInGameLoad = true;
@@ -309,6 +323,13 @@ namespace ForestOverlay.Modules
             {
                 _pendingRevive = false;
                 if (Ctx.DeathTools != null) _status = Ctx.DeathTools.Revive(_reviveOutcome);
+            }
+
+            if (_pendingRunRestart)
+            {
+                _pendingRunRestart = false;
+                if (Ctx.RunRestart != null) Ctx.RunRestart.RestartAfterDeath();
+                _status = "restarted the attempt";
             }
 
             if (_pendingInGameLoad) LoadInGame();
@@ -579,7 +600,7 @@ namespace ForestOverlay.Modules
             UiText.DrawDim(0, y, w, _lastDeathText);
         }
 
-        // The Race profile: Reset run on death and its first-death toggle,
+        // The Race profile: Automatically restart attempt on death and its first-death toggle,
         // and what the last death did.
         // During a run whose category decides it, both are greyed out with
         // the reason (author, 2026-12-04: show runners why, not a silent hide).

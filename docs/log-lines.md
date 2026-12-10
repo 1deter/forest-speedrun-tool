@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-271 prefixes from 1040 log calls.
+271 prefixes from 1043 log calls.
 
 ## `ActionReaders`
 
@@ -469,6 +469,7 @@ Written by DeathHooks.cs, DeathTools.cs, DeathReloadModule.cs; info / warning.
 
 - info `Death (<kind>): quick-loading without the menu.`
 - info `Death (<kind>): quick-loading.`
+- info `Death (<kind>): restarting the run's attempt.`
 - info `<logLine>` *(declared)*
 - warning `Death: could not cancel the hard landing: <ex.Message>`
 - info `Death: revived (practice).`
@@ -1877,10 +1878,12 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - warning `Run mode: the run timer already has a split / finish listener; replacing it.`
 - info `Run mode: <menu>.`
 - info `Run mode: new game pick - <cat.Name>, <difficulty>, <..>.`
-- info `Run mode: new game start (<how>) - <cat.Name> v<cat.Version>, <_ngDifficulty>, <..> (<_ngSpawn>), start state <preset.Hash>.`
+- info `Run mode: new game start (<how>) - <cat.Name> v<cat.Version>, <preset.NewGameDifficulty>, <..> (<preset.NewGameSpawn>), start state <preset.Hash>.`
 - info `Run mode: new game start (<how>) refused - <why>`
 - info `Run mode: new game start refused - the practice pack is loaded.`
 - warning `Run mode: no run timer - the new game's clock is not armed.`
+- info `Run mode: restart on death - <cat.Name>, <again.NewGameDifficulty>, <again.NewGameSpawn>.`
+- warning `Run mode: restart on death - no new game to restart; F7 starts the next.`
 - warning `Run mode: the new game did not start - no attempt: <error>`
 - info `Run mode: '<s.Name>' (<s.RunCategory>) - starting a run.`
 - info `Run mode: '<s.Name>' loads as practice - no official run while the practice pack is loaded.`

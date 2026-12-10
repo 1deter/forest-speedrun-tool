@@ -232,6 +232,7 @@ namespace ForestOverlay.Modules
             {
                 case DeathAction.QuickLoad: return what + " - Reload save on death loads the save (through the title screen)";
                 case DeathAction.QuickLoadInGame: return what + " - Reload save on death loads the save";
+                case DeathAction.RestartRun: return what + " - the attempt restarts the way the run started";
                 case DeathAction.Revive: return what + " - revived at the practice spot";
                 default: return what + " - the game's own death";
             }

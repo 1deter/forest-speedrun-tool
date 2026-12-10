@@ -35,7 +35,7 @@ namespace ForestOverlay.Modules
     //
     // No tab of its own: the Runs tab draws its section (DrawSection).
     // ------------------------------------------------------------------
-    public sealed partial class RunModeModule : OverlayModule
+    public sealed partial class RunModeModule : OverlayModule, IRunRestart
     {
         public override ModuleKind Kind { get { return ModuleKind.Core; } }
 
@@ -79,6 +79,7 @@ namespace ForestOverlay.Modules
             InitCodes(ctx);
             InitCategories(ctx);
             InitNewGame(ctx);
+            ctx.RunRestart = this;   // T-0617: a death restarts a new-game run through its new game
             InitMoves(ctx);
             InitAudit(ctx);
             Type scene = GameBridge.FindGameType("TheForest.Utils.Scene");
@@ -105,9 +106,9 @@ namespace ForestOverlay.Modules
             TickMoves(loaded);
             if (loaded && !_loaded) OnGameLoaded();
             bool reloading = Ctx.DeathReload != null && Ctx.DeathReload.ReloadPending;
-            // Race's Reset run on death: the death ends the attempt, the
+            // Race's Automatically restart attempt on death: the death ends the attempt, the
             // load starts the next (author, 2026-12-04).
-            if (reloading && DeathPlan.EndAttemptAtDeath(true, Ctx.DeathReload.EndsAttempt, _attemptOpen)) EndAttempt("reset - Reset run on death", "reset");
+            if (reloading && DeathPlan.EndAttemptAtDeath(true, Ctx.DeathReload.EndsAttempt, _attemptOpen)) EndAttempt("reset - Automatically restart attempt on death", "reset");
             if (PlayerRef.AtTitleScreen && _attemptOpen && !reloading) EndAttempt("back to the title screen (a reset)", "title screen");
             TickAudit(loaded);
             TickNewGame();

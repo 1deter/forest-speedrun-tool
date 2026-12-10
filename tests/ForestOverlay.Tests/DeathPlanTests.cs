@@ -172,6 +172,56 @@ namespace ForestOverlay.Tests
             Assert.Equal(DeathOutcome.ReloadSave, Out(DeathChoice.ReloadSave, s));
         }
 
+        // Author 2026-12-10 (T-0617): a death in a run restarts the attempt
+        // through the run's own start - a new-game run starts the same new
+        // game, never a reload of a save.
+        [Fact]
+        public void ADeathInANewGameRunRestartsThroughItsStart()
+        {
+            DeathSituation s = Base();
+            s.RunActive = true;
+            s.RunRestart = "a new game (Normal, Yacht)";
+            DeathDecision d = DeathPlan.Decide(DeathChoice.ReloadSave, s);
+            Assert.Equal(DeathOutcome.RestartRun, d.Outcome);
+            Assert.Contains("starts the next from a new game (Normal, Yacht)", d.Text);
+
+            // No slot needed, and permadeath restarts too (nothing is reloaded).
+            s.SlotKnown = false;
+            Assert.Equal(DeathOutcome.RestartRun, Out(DeathChoice.ReloadSave, s));
+            s.Kind = DeathCase.PermaDeath;
+            Assert.Equal(DeathOutcome.RestartRun, Out(DeathChoice.ReloadSave, s));
+
+            // The second-death option and the boss fight rule are unchanged.
+            s = Base(); s.RunActive = true; s.RunRestart = "a new game (Hard, Cliffs)";
+            s.Kind = DeathCase.Capture; s.ReloadOnCapture = false;
+            Assert.Equal(DeathOutcome.GameDeath, Out(DeathChoice.ReloadSave, s));
+            s.Kind = DeathCase.BossWake; s.ReloadInBoss = false;
+            Assert.Equal(DeathOutcome.GameDeath, Out(DeathChoice.ReloadSave, s));
+            s.ReloadInBoss = DeathPlan.ReloadInBoss(false, false);   // the run file: always
+            Assert.Equal(DeathOutcome.RestartRun, Out(DeathChoice.ReloadSave, s));
+
+            // Off: the game's own death; forced / locked by the category as for a reload.
+            s = Base(); s.RunActive = true; s.RunRestart = "a new game (Normal, Yacht)";
+            Assert.Equal(DeathOutcome.GameDeath, Out(DeathChoice.GameDeath, s));
+            s.ReloadForced = true;
+            Assert.Equal(DeathOutcome.RestartRun, Out(DeathChoice.GameDeath, s));
+            s.ReloadForced = false; s.ReloadLocked = true;
+            Assert.Equal(DeathOutcome.GameDeath, Out(DeathChoice.ReloadSave, s));
+        }
+
+        [Fact]
+        public void ARunWithNoStartOfItsOwnStillReloadsTheSave()
+        {
+            // A run by hand (the runner loaded the game): RunRestart is null.
+            DeathSituation s = Base();
+            s.RunActive = true;
+            Assert.Equal(DeathOutcome.ReloadSave, Out(DeathChoice.ReloadSave, s));
+            // Outside a run a leftover name changes nothing.
+            s = Base();
+            s.RunRestart = "a new game (Normal, Yacht)";
+            Assert.Equal(DeathOutcome.ReloadSave, Out(DeathChoice.ReloadSave, s));
+        }
+
         [Fact]
         public void MultiplayerIsNeverTouched()
         {

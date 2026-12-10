@@ -224,7 +224,7 @@ namespace ForestOverlay
             host.Register(ModuleKind.Core, () => new RunTimerModule());     // the timer of record: attempts, splits panel, HUD run values (before PracticeRunModule, its listener)
             host.Register(ModuleKind.Core, () => new RunResultsModule());   // the results panel after a run (Core, T-0526; its Restart button is practice's)
             host.RegisterPack(pack, PackSlot.AfterRunResults);              // practice runs
-            host.Register(ModuleKind.Core, () => new DeathReloadModule());  // the Deaths tab: Reload save on death (Race: Reset run on death)
+            host.Register(ModuleKind.Core, () => new DeathReloadModule());  // the Deaths tab: Reload save on death (Race: Automatically restart attempt on death)
             host.RegisterPack(pack, PackSlot.AfterDeathReload);             // the Deaths tab's practice half, QA and bridge (Dev), community
             host.Register(ModuleKind.Core, () => new RunUploadModule());    // finished runs to forest.deter.cloud (drawn in the Runs tab)
             host.Register(ModuleKind.Core, () => new RunModeModule());      // run mode: a new game = a run, practice locked (drawn in the Runs tab)

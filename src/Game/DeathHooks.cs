@@ -23,7 +23,7 @@ namespace ForestOverlay.Game
         Multiplayer,
     }
 
-    public enum DeathAction { Normal, Revive, QuickLoad, QuickLoadInGame }
+    public enum DeathAction { Normal, Revive, QuickLoad, QuickLoadInGame, RestartRun }
 
     // ------------------------------------------------------------------
     // Intercepts the player's death at the moment it is decided.
@@ -55,6 +55,9 @@ namespace ForestOverlay.Game
     //                call LoadSave.Awake makes after the title screen. Skips
     //                the title scene and the first of a menu load's two
     //                game-scene loads. GameOverNow() is the fallback.
+    //   RestartRun - run mode (T-0617): the death skipped as for
+    //                QuickLoadInGame; the module then has run mode end the
+    //                attempt and start the next the way the run started.
     //
     // The prefixes only skip the original when an action is taken, and
     // never throw into the game.
@@ -251,9 +254,10 @@ namespace ForestOverlay.Game
                 _log.LogInfo("Death (" + kind + "): quick-loading.");
                 _gameOver.Invoke(stats, null);
             }
-            else if (action == DeathAction.QuickLoadInGame)
+            else if (action == DeathAction.QuickLoadInGame || action == DeathAction.RestartRun)
             {
-                _log.LogInfo("Death (" + kind + "): quick-loading without the menu.");
+                if (action == DeathAction.RestartRun) _log.LogInfo("Death (" + kind + "): restarting the run's attempt.");
+                else _log.LogInfo("Death (" + kind + "): quick-loading without the menu.");
                 _lastStats = stats;
                 // A reload in place keeps this body, so a fall death's hard
                 // landing is cancelled as a revive's is (the practice file's).

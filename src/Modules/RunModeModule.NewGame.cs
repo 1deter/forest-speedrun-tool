@@ -20,7 +20,9 @@ namespace ForestOverlay.Modules
     // armed - and finished with the manual finish key until the game's end
     // is an event) and the report and the chain header name the category,
     // difficulty, spawn and start hash. F7 during an attempt is a reset;
-    // a death ends the attempt and F7 starts the next; a changed pick
+    // a death ends the attempt and F7 starts the next - or, with
+    // 'Automatically restart attempt on death' (T-0617), the death is
+    // skipped and the same new game starts at once; a changed pick
     // applies at the next start. Only the run file: with the practice file
     // loaded OfficialRunsAllowed is false and nothing starts.
     // ------------------------------------------------------------------
@@ -173,7 +175,14 @@ namespace ForestOverlay.Modules
             if (menu.Length > 0) Ctx.Log.LogInfo("Run mode: " + menu + ".");
             if (_attemptOpen) EndAttempt("reset - " + how + " on a new-game start", "reset");
 
-            RunPreset preset = RunPreset.NewGame(cat.Name, _ngDifficulty, _ngSpawn);
+            StartPreset(RunPreset.NewGame(cat.Name, _ngDifficulty, _ngSpawn), cat, how);
+        }
+
+        /// The load of a new-game start (StartNewGame, and the restart on
+        /// death with the attempt's own preset).
+        private void StartPreset(RunPreset preset, RunCategory cat, string how)
+        {
+            if (Ctx.RunStart == null || Ctx.RunStart.Busy || _spotStarting) return;
             _newGame = preset;
             _ngCat = cat;
             _newGameMode = true;
@@ -181,9 +190,9 @@ namespace ForestOverlay.Modules
             _runSpot = null;
             _spotStarting = true;
             CheckCategoriesSoon();
-            Ctx.Log.LogInfo("Run mode: new game start (" + how + ") - " + cat.Name + " v" + cat.Version + ", " + _ngDifficulty + ", " +
-                            NewGamePick.SpawnLabel(Array.FindIndex(PlaneSites.All, delegate(PlaneSites.Site s) { return s.Marker == _ngSpawn; })) +
-                            " (" + _ngSpawn + "), start state " + preset.Hash + ".");
+            Ctx.Log.LogInfo("Run mode: new game start (" + how + ") - " + cat.Name + " v" + cat.Version + ", " + preset.NewGameDifficulty + ", " +
+                            NewGamePick.SpawnLabel(Array.FindIndex(PlaneSites.All, delegate(PlaneSites.Site s) { return s.Marker == preset.NewGameSpawn; })) +
+                            " (" + preset.NewGameSpawn + "), start state " + preset.Hash + ".");
             Ctx.RunStart.Start(preset, delegate(string error) { NewGameLoaded(preset, cat, error); });
         }
 
@@ -242,6 +251,36 @@ namespace ForestOverlay.Modules
             return _newGame != null ? NewGamePick.ChainSpot(_newGame.NewGameDifficulty, _newGame.NewGameSpawn) : null;
         }
 
+        // IRunRestart (T-0617): an open new-game attempt restarts through
+        // the same new game (its difficulty and spawn, not the current pick).
+        public string RestartFrom
+        {
+            get
+            {
+                if (!_newGameMode || !_attemptOpen || _spotStarting || _newGame == null || !OfficialRunsAllowed) return null;
+                if (_ngRestartFrom == null || !ReferenceEquals(_ngRestartFor, _newGame))
+                {
+                    _ngRestartFor = _newGame;
+                    _ngRestartFrom = "a new game (" + DifficultyName(_newGame.NewGameDifficulty) + ", " +
+                                     NewGamePick.SpawnLabel(Array.FindIndex(PlaneSites.All, delegate(PlaneSites.Site s) { return s.Marker == _newGame.NewGameSpawn; })) + ")";
+                }
+                return _ngRestartFrom;
+            }
+        }
+        private string _ngRestartFrom;
+        private RunPreset _ngRestartFor;
+
+        public void RestartAfterDeath()
+        {
+            RunPreset again = _newGame;
+            RunCategory cat = _ngCat;
+            _ngDeathsSeen = DeathHooks.Deaths;   // this death is the restart's, not TickNewGame's
+            if (_attemptOpen) EndAttempt("death - the next attempt starts", "death");
+            if (again == null || cat == null) { Ctx.Log.LogWarning("Run mode: restart on death - no new game to restart; F7 starts the next."); return; }
+            Ctx.Log.LogInfo("Run mode: restart on death - " + cat.Name + ", " + again.NewGameDifficulty + ", " + again.NewGameSpawn + ".");
+            StartPreset(again, cat, "death");
+        }
+
         // Each tick: a death ends a new-game attempt (the next is F7's);
         // the first-death capture and the boss wake are the game's own
         // continuations, not deaths.
@@ -251,6 +290,7 @@ namespace ForestOverlay.Modules
             if (!_newGameMode || !_attemptOpen) return;
             if (DeathHooks.Deaths == _ngDeathsSeen) return;
             _ngDeathsSeen = DeathHooks.Deaths;
+            if (DeathHooks.LastAction == DeathAction.RestartRun) return;   // RestartAfterDeath ends it
             DeathKind k = DeathHooks.LastKind;
             if (k == DeathKind.Real || k == DeathKind.PermaDeath) EndAttempt("death - F7 starts the next", "death");
         }

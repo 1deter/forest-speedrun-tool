@@ -11,13 +11,27 @@ namespace ForestOverlay.Core
 
     /// Reload save on death (DeathReloadModule, Core): a reload is under
     /// way. Run mode keeps the attempt through its title screen / load, or,
-    /// when EndsAttempt (the Race profile's Reset run on death, author
+    /// when EndsAttempt (the Race profile's Automatically restart attempt on death, author
     /// 2026-12-04), ends it at the death and starts the next on the load.
     public interface IDeathReload
     {
         bool ReloadPending { get; }
         bool EndsAttempt { get; }
         void ConsumeReload();
+    }
+
+    /// Run mode (RunModeModule, Core): a death in a run with a start of its
+    /// own restarts through it - 'Automatically restart attempt on death'
+    /// (author, 2026-12-10, T-0617). Both sides are Core.
+    public interface IRunRestart
+    {
+        /// The open run's own start in a few words ("a new game (Normal,
+        /// Yacht)"), or null when it has none to restart through (a run by
+        /// hand reloads the save as before).
+        string RestartFrom { get; }
+        /// The death was skipped: end the attempt as a death and start the
+        /// next the same way.
+        void RestartAfterDeath();
     }
 
     /// The practice half of the Deaths tab (DeathModule, Practice kind,

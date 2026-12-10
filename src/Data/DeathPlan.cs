@@ -40,6 +40,10 @@ namespace ForestOverlay.Data
         /// Health back and a teleport to the current spot (Go). The world is
         /// left as it is, start state or not.
         ReviveAtSpot,
+        /// Run mode: the attempt ends and the next starts the way the run
+        /// started (a new-game run: the same new game; T-0617, author
+        /// 2026-12-10). The death is skipped.
+        RestartRun,
     }
 
     /// Everything a death's decision reads, gathered by the Deaths module.
@@ -66,6 +70,7 @@ namespace ForestOverlay.Data
         public bool ReloadForced;      // "reload" forced on for the run
         public bool RunActive;         // run mode: a reload is the game's own load only
         public bool RunSpotCurrent;    // the current spot is a run spot (its save is in no slot)
+        public string RunRestart;      // run mode: the open run's own start ("a new game (Normal, Yacht)"), null when it has none
     }
 
     /// What decides whether a reload can be done in place, gathered at the
@@ -172,12 +177,18 @@ namespace ForestOverlay.Data
             if (s.ReloadLocked && !s.ReloadForced)
                 return Game(s, lead + "run mode: the run's category locks Reload save on death");
 
-            if (s.Kind == DeathCase.PermaDeath)
-                return Game(s, lead + "permadeath: the game deletes the save, nothing to reload");
             if (s.Kind == DeathCase.Capture && !s.ReloadOnCapture)
                 return Game(s, lead + "it is this game's first death and 'Also on the first death' is off");
             if (s.Kind == DeathCase.BossWake && !s.ReloadInBoss)
                 return Game(s, lead + "you are in the boss fight and 'Also in the boss fight' is off");
+            // A run with a start of its own restarts through it, not by
+            // reloading a save (author, 2026-12-10, T-0617) - permadeath
+            // too: no save is needed, and the skipped death deletes nothing.
+            if (s.RunActive && !string.IsNullOrEmpty(s.RunRestart))
+                return Make(DeathOutcome.RestartRun, "ends the attempt and starts the next from " + s.RunRestart,
+                            lead + (chosen ?? "Reload save on death") + "; a run restarts the way it started");
+            if (s.Kind == DeathCase.PermaDeath)
+                return Game(s, lead + "permadeath: the game deletes the save, nothing to reload");
             if (!s.SlotKnown)
             {
                 // A run from a run spot: its save is in no slot, and
@@ -201,21 +212,21 @@ namespace ForestOverlay.Data
         /// The choice in effect. Without the practice half (the Race
         /// profile, T-0554) a spot choice kept from the Practice profile is
         /// a reload - as it is there with no current spot - and the tab's
-        /// "Reset run on death" shows it on.
+        /// "Automatically restart attempt on death" shows it on.
         public static DeathChoice InEffect(DeathChoice stored, bool practiceTools)
         {
             return !practiceTools && stored != DeathChoice.GameDeath ? DeathChoice.ReloadSave : stored;
         }
 
         /// "Also in the boss fight": the Race profile always reloads there
-        /// (author, 2026-12-04: the boss fight is included in Reset run on death).
+        /// (author, 2026-12-04: the boss fight is included in Automatically restart attempt on death).
         public static bool ReloadInBoss(bool practiceTools, bool bossCfg)
         {
             return !practiceTools || bossCfg;
         }
 
         /// Whether a reload on death ends the run's attempt: the Race
-        /// profile's Reset run on death does ("you die, run is dead", author
+        /// profile's Automatically restart attempt on death does ("you die, run is dead", author
         /// 2026-12-04); with the practice half the attempt goes on (v0.24.210).
         public static bool EndsAttempt(bool practiceTools) { return !practiceTools; }
 
