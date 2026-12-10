@@ -52,11 +52,16 @@ advantage.
   on through that reload (v0.24.210) - except in a run started from a run
   spot, whose save is in no slot: there the reload is the run spot's
   Restart, which ends the attempt as a reset and starts a new one (author,
-  2026-12-03, T-0552; decisions.md). In the Race profile it is **Reset run
-  on death** (author, 2026-12-04, T-0554: "you die, run is dead"): the
-  death ends the attempt as a reset and the reload's load starts the next
-  one; the boss fight always reloads, and the only other toggle is *Reset
-  on the second death instead of the first* (the capture). The practice revive (back to a spot)
+  2026-12-03, T-0552; decisions.md). In the Race profile it is
+  **Automatically restart attempt on death** (author, 2026-12-04, T-0554:
+  "you die, run is dead"; renamed 2026-12-10, T-0617): the death ends the
+  attempt and the next starts the way the run started - a new-game run
+  skips the death and starts the same new game (its difficulty and spawn;
+  `DeathOutcome.RestartRun`, `Core/IRunRestart`; Hard Survival too, no
+  save being reloaded), a run started by hand reloads the save and that
+  load starts the next; the boss fight always restarts, and the only other
+  toggle is *Restart on the second death instead of the first* (the
+  capture). The practice revive (back to a spot)
   stays locked. Run mode **never switches it on**. (Until T-0531 it did not follow the
   runner's *Skip the title screen* setting: in a run the reload went through
   the menu path, until T-0464 proved the in-game path
@@ -218,7 +223,10 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   F7 (or the button, then "Reset (new game)") during an attempt ends it
   as a reset and starts the next at the same pick; a real death (Real,
   PermaDeath; not the first-death capture or the boss wake) ends the
-  attempt, and F7 starts the next; the title screen is a reset as today;
+  attempt, and F7 starts the next - with *Automatically restart attempt on
+  death* on, any death it covers ends the attempt as a death and starts
+  the same new game at once (T-0617; log `Run mode: restart on death`,
+  `new game start (death)`); the title screen is a reset as today;
   a game loaded any other way ends run mode. A category without `start =
   newgame` keeps Start run mode by hand; with the practice file loaded
   nothing starts (F7 is the practice file's). Logs: `Run mode: new game
