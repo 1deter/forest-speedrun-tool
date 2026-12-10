@@ -164,20 +164,22 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-09 night (v0.24.449 released; pre-release, .442-.449 wait
-  for the author's promote; v0.24.448 failed CI and has no files):**
-  run R-0043 stopped after 2 rounds. A runner switches between the run
-  tool and the practice tool from the Updates tab (T-0562: one button,
-  confirm, the game restarts itself through Steam, downloading the
-  practice file first when missing). Its relaunch hands a script to
-  explorer.exe (the game's children inherit DOORSTOP_DISABLE and Steam
-  ignores a launch while one lives; game-notes, gotchas). Checker
-  accept, smoke PASS, confirmed by forest-tester both ways + the
-  download. Open: the switch with Steam closed (T-0606, needs the author
-  present), download-then-pack-loads with a Release pair, words / place
-  for forest-ux. e2e clean-up now survives a frozen game. T-0533 (hard)
-  parked with a route question. Next: answer T-0533, then `tasks.py
-  next`. Earlier today: docs/session-log.md.
+- **2026-12-10 (main, no release; v0.24.449 the latest, .442-.449 wait
+  for the author's promote):** T-0533 round 4 merged (forest-researcher,
+  ~50 samples a side on P1-P6 / P8; install restored as found): only
+  known / random differences, plus T-0612 (P1: 3 native crashes in
+  Unity's asset GC in ~50 tool launches, 0 vanilla), T-0611 (the in-game
+  reload's registry clear drops the Achievements' subscriptions), T-0614,
+  T-0615. Author answers (decisions.md *Answers 2026-12-10*): T-0616 add
+  the new-game path, a death in a run restarts through the new game
+  (T-0617, 'Automatically restart attempt on death'); T-0613 time of day
+  vs frame rate does not matter; preset-save runs restart from their
+  preset for now, open until the admins answer. Done means built for
+  quality, not only confirmed (decisions.md *The way back to v1*). Crash
+  folders 2026-12-10_010708 / _023016 / _025526 left in the game folder
+  as T-0612's evidence. T-0533 waits on T-0617 (round 5: P7, P9-P11, the
+  new-game path). Next: T-0612, then T-0611 / T-0617, then `tasks.py
+  next` (the author waits on T-0608 for now). Earlier: docs/session-log.md.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

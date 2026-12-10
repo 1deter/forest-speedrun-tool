@@ -1540,3 +1540,18 @@ Runner QoL / UX requests waiting until *Next up* is done (author: finish the lis
   functional, aesthetic minimalism with feedback on every action (ux.md
   *The goal* + *K*). New: T-0520 anonymous uploads, T-0522 HUD text at
   low resolutions.
+
+- **2026-12-09 night (v0.24.449 released; pre-release, .442-.449 wait
+  for the author's promote; v0.24.448 failed CI and has no files):**
+  run R-0043 stopped after 2 rounds. A runner switches between the run
+  tool and the practice tool from the Updates tab (T-0562: one button,
+  confirm, the game restarts itself through Steam, downloading the
+  practice file first when missing). Its relaunch hands a script to
+  explorer.exe (the game's children inherit DOORSTOP_DISABLE and Steam
+  ignores a launch while one lives; game-notes, gotchas). Checker
+  accept, smoke PASS, confirmed by forest-tester both ways + the
+  download. Open: the switch with Steam closed (T-0606, needs the author
+  present), download-then-pack-loads with a Release pair, words / place
+  for forest-ux. e2e clean-up now survives a frozen game. T-0533 (hard)
+  parked with a route question. Next: answer T-0533, then `tasks.py
+  next`. Earlier today: docs/session-log.md.
