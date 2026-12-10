@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-271 prefixes from 1036 log calls.
+271 prefixes from 1040 log calls.
 
 ## `ActionReaders`
 
@@ -1647,12 +1647,16 @@ Written by QaModule.cs; warning.
 Meaning: A Quick load from in game (no menu): which slot, or why it failed.
 Written by RunReset.cs, DeathReloadModule.cs; info / warning.
 
+- warning `<prefix>: <name> failed: <..>` *(declared)*
+- warning `<prefix>: <name> not found; its event subscriptions stay off until the next title trip.` *(declared)*
 - warning `<prefix>: EventRegistry.Clear not found; the old game's event subscriptions stay.` *(declared)*
 - warning `<prefix>: RainEffigy.RainAdd not found; rain bonus not reset.` *(declared)*
+- warning `<prefix>: account and achievement listeners not subscribed again; achievements count again after a title trip.` *(declared)*
 - warning `<prefix>: event registry clear failed: <..>` *(declared)*
 - info `<prefix>: event registry cleared before the in-game load, as the title screen does.` *(declared)*
 - info `<prefix>: rain bonus <was> reset to 0 before the in-game load.` *(declared)*
 - warning `<prefix>: rain bonus reset failed: <ex.Message>` *(declared)*
+- info `<prefix>: title listeners subscribed again (game settings, account, achievements).` *(declared)*
 - warning `Quick-load: <_status>` (x2)
 - warning `Quick-load: <ex>`
 - info `Quick-load: loading slot <_quickLoadSlot> from in game (no menu)<note>.`
@@ -1901,12 +1905,16 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 Meaning: A run spot's start through the game's own load (Game/RunStartLoad, T-0469 - not the savestate restore): `loading through the game's own load` names the preset save (the game's own save), its mode and hash, from the title screen or in game, and the cheats turned off first; `in game after N s` is its end (then `Run mode: attempt n started`); a failure or an unbound member says why. No `Savestate ...` line belongs to a run start.
 Written by RunReset.cs, RunStartLoad.cs; info / warning.
 
+- warning `<prefix>: <name> failed: <..>` *(declared)*
+- warning `<prefix>: <name> not found; its event subscriptions stay off until the next title trip.` *(declared)*
 - warning `<prefix>: EventRegistry.Clear not found; the old game's event subscriptions stay.` *(declared)*
 - warning `<prefix>: RainEffigy.RainAdd not found; rain bonus not reset.` *(declared)*
+- warning `<prefix>: account and achievement listeners not subscribed again; achievements count again after a title trip.` *(declared)*
 - warning `<prefix>: event registry clear failed: <..>` *(declared)*
 - info `<prefix>: event registry cleared before the in-game load, as the title screen does.` *(declared)*
 - info `<prefix>: rain bonus <was> reset to 0 before the in-game load.` *(declared)*
 - warning `<prefix>: rain bonus reset failed: <ex.Message>` *(declared)*
+- info `<prefix>: title listeners subscribed again (game settings, account, achievements).` *(declared)*
 - warning `Run start: '<..>' did not start - <error>.`
 - warning `Run start: '<preset.Name>' did not start - <why>.`
 - info `Run start: <_what> (<..>) loading through the game's own load <..>.`

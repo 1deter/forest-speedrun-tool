@@ -85,7 +85,49 @@ namespace ForestOverlay.Game
                 m.Invoke(null, null);
                 log.LogInfo(prefix + ": event registry cleared before the in-game load, as the title screen does.");   // log: Quick-load, Run start
             }
-            catch (Exception ex) { log.LogWarning(prefix + ": event registry clear failed: " + (ex.InnerException ?? ex).Message); }   // log: Quick-load, Run start
+            catch (Exception ex) { log.LogWarning(prefix + ": event registry clear failed: " + (ex.InnerException ?? ex).Message); return; }   // log: Quick-load, Run start
+            ResubscribeTitleListeners(log, prefix);
+        }
+
+        /// What the title scene subscribes again after its clear (IL, ILScan
+        /// 2026-12-10, T-0611): TitleScreen.Start calls the static
+        /// GameSettings.Init (Game.DifficultySet; past its InitDone guard it
+        /// only subscribes), and SetSaveGame.Start calls AccountInfo.Init
+        /// (Steam: Endgame.Completed -> SetStoryCompleted) and, when that
+        /// answers true, AccountInfo.Load, whose Achievements.Reset subscribes
+        /// the achievements' callbacks on Player / Enemy / Animal / Endgame /
+        /// Achievements. The same calls in the same order; without them
+        /// achievement progress stops counting until the next title trip.
+        private static void ResubscribeTitleListeners(ManualLogSource log, string prefix)
+        {
+            bool settings = CallStatic(log, prefix, "TheForest.Utils.Settings.GameSettings", "Init");
+            object init;
+            bool account = CallStatic(log, prefix, "TheForest.Player.AccountInfo", "Init", out init)
+                && init is bool && (bool)init
+                && CallStatic(log, prefix, "TheForest.Player.AccountInfo", "Load");
+            if (settings && account) log.LogInfo(prefix + ": title listeners subscribed again (game settings, account, achievements).");   // log: Quick-load, Run start
+            else if (settings) log.LogWarning(prefix + ": account and achievement listeners not subscribed again; achievements count again after a title trip.");   // log: Quick-load, Run start
+        }
+
+        private static bool CallStatic(ManualLogSource log, string prefix, string type, string method)
+        {
+            object ignored;
+            return CallStatic(log, prefix, type, method, out ignored);
+        }
+
+        private static bool CallStatic(ManualLogSource log, string prefix, string type, string method, out object result)
+        {
+            result = null;
+            string name = type + "." + method;
+            try
+            {
+                Type t = GameBridge.FindGameType(type);
+                MethodInfo m = t != null ? t.GetMethod(method, Stat, null, Type.EmptyTypes, null) : null;
+                if (m == null) { log.LogWarning(prefix + ": " + name + " not found; its event subscriptions stay off until the next title trip."); return false; }   // log: Quick-load, Run start
+                result = m.Invoke(null, null);
+                return true;
+            }
+            catch (Exception ex) { log.LogWarning(prefix + ": " + name + " failed: " + (ex.InnerException ?? ex).Message); return false; }   // log: Quick-load, Run start
         }
     }
 }

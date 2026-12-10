@@ -3753,6 +3753,18 @@ of 11 more death-menu and 10 more in-game loads:
   leaves them out: after the in-game reload `Achievements` 1 live vs 9,
   `Endgame` 0 vs 1, `Game` 2 vs 3 (`DifficultySet`), `Player` 85 vs 89
   (8 of 8 samples each side; `EnemyContact` 15 = vanilla). T-0611.
+  **The title's three re-subscribers (IL + bridge, v0.24.449 Dev,
+  2026-12-10, T-0611):** `TitleScreen.Start` calls the static
+  `GameSettings.Init` (past its `InitDone` guard it only subscribes
+  `Game.DifficultySet` -> `OnDifficultySet`); `SetSaveGame.Start` calls
+  `AccountInfo.Init` (`SteamAccountInfo.Init`: `Endgame.Completed` ->
+  `AccountInfo.SetStoryCompleted`, plus a Steam stats request) and, once
+  it answers true and `InitDone`, `AccountInfo.Load` -> `Achievements.Reset`.
+  The Endgame 1 is the account's, not an achievement's. After its clear
+  `RunReset` calls the same three in the same order (log `<prefix>: title
+  listeners subscribed again`); live, an in-game death reload of Slot 1
+  then gives the menu load's counts slot by slot (Achievements 9, Endgame
+  1, Game 3, Player 22 events / 49 callbacks).
 - Static counters that only count (`LevelLoader.loadingCount`,
   `InsideCheck._nextGridToken`) grow by one load either way.
 - **Enemies, more samples (T-0531, bridge v0.24.428, 2026-12-02)**: 45
