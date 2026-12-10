@@ -1214,3 +1214,9 @@ never used a mod loader), so the install becomes one command. Task T-0529.
 - **Time of day and frame rate** (author, T-0613): the time of day running
   0.08% slower at a higher frame rate does not matter as long as nothing
   else drifts - no frame cap is imposed.
+- **A death in a preset-save run restarts from that preset** (author, for
+  now): a custom / event category that starts from a preset save restarts
+  the attempt from the same preset on death. Open for change: the author
+  has asked the speedrun admins what should happen to preset saves under
+  the run tool and how restarts on death should work with them; revisit
+  this and T-0598 when they answer.
