@@ -5,6 +5,10 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.451 - 2026-12-10
+
+- 'Reset run on death' is now 'Automatically restart attempt on death': a death in a new-game run ends the attempt as a death and starts the same new game again.
+
 ## v0.24.450 - 2026-12-10
 
 - Achievements keep counting after a reload on death that skips the menu (they stopped until the next trip to the title screen).
