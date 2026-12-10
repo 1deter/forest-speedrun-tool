@@ -5,6 +5,10 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.450 - 2026-12-10
+
+- Achievements keep counting after a reload on death that skips the menu (they stopped until the next trip to the title screen).
+
 ## v0.24.449 - 2026-12-09
 
 - Switching between the run tool and the practice tool now brings the game back with ForestOverlay loaded, started through Steam.
