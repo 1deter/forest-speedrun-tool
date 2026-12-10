@@ -1597,3 +1597,15 @@ Runner QoL / UX requests waiting until *Next up* is done (author: finish the lis
   for forest-ux. e2e clean-up now survives a frozen game. T-0533 (hard)
   parked with a route question. Next: answer T-0533, then `tasks.py
   next`. Earlier today: docs/session-log.md.
+- **2026-12-10 (v0.24.451 released; pre-release, .442-.451 wait for the
+  author's promote):** T-0617 'Automatically restart attempt on death'
+  released and confirmed: smoke PASS (Dev), the Release build starts
+  clean (title-screen log; no Slot 1 load, no computer-use grant),
+  forest-tester PASS on a later Real death (Normal and Hard Survival:
+  the same new game restarts), the Race tab's label, option off = the
+  game's own death. The game is on C: now (FOREST_ROOT), not G:. Open:
+  T-0611's parity-drive P4 x3 verify + a non-main confirmation;
+  checker's minor notes on T-0617 (silent early return in
+  `StartPreset`, re-grade docs/quality.md's run-mode row). Next: T-0533
+  round 5 (P7, P9-P11, the new-game path); T-0612 held for the pre-1.0
+  stability test. Earlier: docs/session-log.md.

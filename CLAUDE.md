@@ -165,17 +165,17 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 ## Where we are (replaced at each handoff)
 
 - **2026-12-10 (v0.24.451 released; pre-release, .442-.451 wait for the
-  author's promote):** T-0617 'Automatically restart attempt on death'
-  released and confirmed: smoke PASS (Dev), the Release build starts
-  clean (title-screen log; no Slot 1 load, no computer-use grant),
-  forest-tester PASS on a later Real death (Normal and Hard Survival:
-  the same new game restarts), the Race tab's label, option off = the
-  game's own death. The game is on C: now (FOREST_ROOT), not G:. Open:
-  T-0611's parity-drive P4 x3 verify + a non-main confirmation;
-  checker's minor notes on T-0617 (silent early return in
-  `StartPreset`, re-grade docs/quality.md's run-mode row). Next: T-0533
-  round 5 (P7, P9-P11, the new-game path); T-0612 held for the pre-1.0
-  stability test. Earlier: docs/session-log.md.
+  author's promote):** T-0608 confirmed: the loop counts finished work -
+  a round is finished when its task is confirmed or dropped, built /
+  released is *waiting*, a `--bridge` run checks the tasks it released
+  before a new one, and checker revises, reopens and `tasks.py add
+  --fixes T-n` follow-ups count against a round. `tasks.py stats` and
+  `loop.py report` lead with confirmed vs filed and the released backlog
+  (73 not confirmed, median 60 days); before numbers in harness.md
+  *Measuring the harness*, the after after three loop runs. Filed
+  T-0618 (a no-checker task can skip the built gate). Open: T-0611's
+  parity-drive P4 x3 verify; T-0617's checker notes. Next: `tasks.py
+  next` (T-0533 round 5 needs the game). Earlier: docs/session-log.md.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the
