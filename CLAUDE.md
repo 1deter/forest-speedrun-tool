@@ -164,24 +164,16 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-10 (main, no release; v0.24.449 the latest, .442-.449 wait
-  for the author's promote):** T-0533 round 4 merged (forest-researcher,
-  ~50 samples a side on P1-P6 / P8; install restored as found): only
-  known / random differences, plus T-0612 (P1: 3 native crashes in
-  Unity's asset GC in ~50 tool launches, 0 vanilla), T-0611 (the in-game
-  reload's registry clear drops the Achievements' subscriptions), T-0614,
-  T-0615. Author answers (decisions.md *Answers 2026-12-10*): T-0616 add
-  the new-game path, a death in a run restarts through the new game
-  (T-0617, 'Automatically restart attempt on death'); T-0613 time of day
-  vs frame rate does not matter; preset-save runs restart from their
-  preset for now, open until the admins answer. Done means built for
-  quality, not only confirmed (decisions.md *The way back to v1*). Crash
-  folders 2026-12-10_010708 / _023016 / _025526 left in the game folder
-  as T-0612's evidence. T-0533 waits on T-0617 (round 5: P7, P9-P11, the
-  new-game path). T-0612 researched (mechanism proved, cause not named;
-  tasks/notes/T-0612.md) and held for the pre-1.0 stability test (author).
-  Next: T-0611 / T-0617, then `tasks.py
-  next` (the author waits on T-0608 for now). Earlier: docs/session-log.md.
+- **2026-12-10 (v0.24.450 released; pre-release, .442-.450 wait for the
+  author's promote):** T-0611 fixed: after the in-game registry clear
+  `RunReset` re-runs the title's three re-subscribers (`GameSettings.Init`,
+  `AccountInfo.Init` / `Load` -> `Achievements.Reset`; game-notes, the
+  registry line); bridge: an in-game death reload of Slot 1 gives the menu
+  load's counts slot by slot (Achievements 9, Endgame 1, Game 3). Checker
+  accept. Open on T-0611: the parity-drive P4 x3 verify (run file alone +
+  sampler) and a confirmation by someone other than main. Next: T-0617
+  (a death in a run restarts through the new game), then T-0533 round 5;
+  T-0612 held for the pre-1.0 stability test. Earlier: docs/session-log.md.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

@@ -2,6 +2,27 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-10 (v0.24.450 handoff)
+
+- **2026-12-10 (main, no release; v0.24.449 the latest, .442-.449 wait
+  for the author's promote):** T-0533 round 4 merged (forest-researcher,
+  ~50 samples a side on P1-P6 / P8; install restored as found): only
+  known / random differences, plus T-0612 (P1: 3 native crashes in
+  Unity's asset GC in ~50 tool launches, 0 vanilla), T-0611 (the in-game
+  reload's registry clear drops the Achievements' subscriptions), T-0614,
+  T-0615. Author answers (decisions.md *Answers 2026-12-10*): T-0616 add
+  the new-game path, a death in a run restarts through the new game
+  (T-0617, 'Automatically restart attempt on death'); T-0613 time of day
+  vs frame rate does not matter; preset-save runs restart from their
+  preset for now, open until the admins answer. Done means built for
+  quality, not only confirmed (decisions.md *The way back to v1*). Crash
+  folders 2026-12-10_010708 / _023016 / _025526 left in the game folder
+  as T-0612's evidence. T-0533 waits on T-0617 (round 5: P7, P9-P11, the
+  new-game path). T-0612 researched (mechanism proved, cause not named;
+  tasks/notes/T-0612.md) and held for the pre-1.0 stability test (author).
+  Next: T-0611 / T-0617, then `tasks.py
+  next` (the author waits on T-0608 for now). Earlier: docs/session-log.md.
+
 ## Moved out 2026-12-09 (v0.24.449 handoff, R-0043)
 
 - **2026-12-09 (v0.24.447 released; pre-release, .442-.447 wait for the
