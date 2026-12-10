@@ -2,6 +2,27 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-10 (v0.24.451 handoff)
+
+- **2026-12-10 (v0.24.450 released; pre-release, .442-.450 wait for the
+  author's promote):** T-0611 fixed: after the in-game registry clear
+  `RunReset` re-runs the title's three re-subscribers (`GameSettings.Init`,
+  `AccountInfo.Init` / `Load` -> `Achievements.Reset`; game-notes, the
+  registry line); bridge: an in-game death reload of Slot 1 gives the menu
+  load's counts slot by slot (Achievements 9, Endgame 1, Game 3). Checker
+  accept. Open on T-0611: the parity-drive P4 x3 verify (run file alone +
+  sampler) and a confirmation by someone other than main. **T-0617 built,
+  checker accept, NOT released** (commits 8a77ff8d, d21d5e70 on main):
+  'Automatically restart attempt on death' - a death in a new-game run
+  ends the attempt as a death and starts the same new game
+  (`DeathOutcome.RestartRun`, `Core/IRunRestart`); bridge-proved with the
+  pack state lifted (first-death capture only). Next session: release it
+  (skill `release`), then forest-tester in the run file alone (a later
+  death, Hard Survival, the Race tab's label); checker's minor notes: a
+  silent early return in `StartPreset`, re-grade docs/quality.md's run-mode
+  row. Then T-0533 round 5; T-0612 held for the pre-1.0 stability test.
+  Earlier: docs/session-log.md.
+
 ## Moved out 2026-12-10 (v0.24.450 handoff)
 
 - **2026-12-10 (main, no release; v0.24.449 the latest, .442-.449 wait
