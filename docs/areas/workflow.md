@@ -83,6 +83,9 @@ with `tasks.py evidence`; behaviour changes are confirmed by a checker,
 never their maker (author, 2026-10-07; *The checker* below). New requests become tasks
 (`tasks.py add`), with their detail in backlog.md when it is long; the
 author's feature list (*Next up* until 2026-10-07) is P2-P4 there.
+A bug in finished work (built, released or confirmed) is filed with
+`--fixes T-n` naming the task that shipped it: it counts against that
+task's loop round (T-0608; *The loop* below).
 Multi-session notes: `tasks.py note T-n "..."` (`tasks/notes/`).
 A release moves its tasks by itself (`bump.py` -> `released`, T-0007; a plugin task whose commits touch no plugin path stays `built` and confirms on test / lint evidence, T-0196; `tasks.py set --status built` warns then - give the code commit, not a worktree branch's docs-only head, T-0412);
 a check only a tester can do is a `needs: tester` task with a `qa` line,
@@ -190,8 +193,18 @@ end. Author's calls (2026-10-07, harness.md *Decisions* 7):
   fresh agent for its area (tiny docs / harness edits main does itself),
   so the main context grows by one summary per round, not by the work.
   A loop run is the exception to *one session, one task* below.
+- **Progress is finished work** (author, 2026-12-09, T-0608;
+  decisions.md *The way back to v1*): a round counts when its task is
+  confirmed (in game for a plugin task) or dropped. Built and released
+  are *waiting*: not finished, shown apart. A run with the game
+  (`begin --bridge`) checks the tasks its earlier rounds released before
+  it takes a new one. Done means built for quality, so what counts
+  against a round is shown on it: its checker revises, a later reopen
+  (released / confirmed back to an earlier state) and fixes filed for it
+  (`--fixes`); a finished round with none of them is *clean*.
 - **Stops by machine check**: 5 rounds done, nothing left in the pool,
-  3 rounds in a row without progress, or this session's context past
+  3 rounds in a row without finished work (when they ended waiting, the
+  stop names them: check them first), or this session's context past
   250k (author, 2026-10-11, T-0319; 300k from 10-10, 200k before); every session, loop or not, gets a hook warning past it (`scripts/hooks/pre_tool.py`) - `begin` refuses a new run then too, so the next run starts in a
   fresh session (author, 2026-10-09, T-0249). A task's 3rd checker revise in
   its round parks it (`needs: author-decision`, the faults as its
@@ -210,7 +223,10 @@ end. Author's calls (2026-10-07, harness.md *Decisions* 7):
 - Every round ends with `loop.py end --summary` (one paragraph; an
   in-progress task is refused - pass or park first); a human fix is
   logged with `loop.py intervene`. `loop.py report` is the run, `tasks.py
-  stats` its *loop* line. State: `tasks/loop.jsonl` (append-only).
+  stats` its *loop* line; both lead with this week's confirmed against
+  filed, the released tasks not yet confirmed in game (and their age),
+  and filed / confirmed for the last four weeks. State:
+  `tasks/loop.jsonl` (append-only).
 
 **The unattended chain** (Stage B, T-0016; author, 2026-10-15, harness.md
 *Decisions* 9). The author says "start the routine" (optionally a target:
@@ -230,7 +246,8 @@ driver does it, ending its turn after each:
   (the task keeps its status and gets the question; no rollback);
 - **wait** - a run is open, or a started session has not begun its run
   (`chain next --again` when it never will);
-- **STOP** - the target / pool is empty, a run made no progress, a smoke
+- **STOP** - the target / pool is empty, a run finished nothing (its
+  released tasks named, to check in game), a smoke
   failed, the driver's context passed the cap, or `chain stop`.
 `loop.py chain status` gives progress to the target and the days to each
 due item (the cleanup, the review, a task held `until YYYY-MM-DD` - such a

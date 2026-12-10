@@ -107,5 +107,8 @@ next to lane 1 (the rules: docs/areas/workflow.md *The second lane*).
 - To end a run early: finish or park the open round, then
   `loop.py stop --reason "..."`.
 - Plugin rounds still release one at a time (rule 3) and need in-game
-  evidence to be confirmed; with no game, a released round counts as
-  progress and the in-game check waits.
+  evidence to be confirmed. Progress is confirmed work (T-0608): with no
+  game, a released round ends *waiting*, not finished; with the game
+  (`--bridge`), `loop.py next` takes this run's released tasks back for
+  their in-game check before a new task. A bug found in finished work is
+  filed with `tasks.py add ... --fixes T-n` (it counts against that round).

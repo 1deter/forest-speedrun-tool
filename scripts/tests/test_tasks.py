@@ -428,6 +428,48 @@ class Views(unittest.TestCase):
         self.assertLess(md.index("Questions for the author"), md.index("## To do"))
         self.assertIn("2 open, 1 done", md)
 
+    def test_stats_lead_with_finished_work(self):
+        # T-0608: confirmed this week against filed, released still waiting and its age, filed / confirmed.
+        import datetime
+        day = datetime.date(2026, 12, 10)  # a Thursday: the week began 2026-12-07
+        ts = [task("T-0001", status="confirmed", created="2026-12-08",
+                   log=[{"at": "2026-12-08", "from": "built", "to": "confirmed"}]),
+              task("T-0002", status="wontfix", created="2026-11-01",
+                   log=[{"at": "2026-12-09", "from": "todo", "to": "wontfix"}]),
+              task("T-0003", status="released", created="2026-11-01",
+                   log=[{"at": "2026-11-30", "from": "built", "to": "released"}]),
+              task("T-0004", status="released", created="2026-12-01", updated="2026-12-08"),
+              task("T-0005", created="2026-12-09")]
+        lines = T.lead_lines(ts, day)
+        self.assertEqual(lines[0], "this week (2026-W50, since 2026-12-07): 1 confirmed, 1 dropped (wontfix), 2 filed")
+        self.assertEqual(lines[1], "released, not confirmed in game: 2 (oldest 10 day(s): T-0003; median 10; "
+                                   "over 7 days: 1)")
+        self.assertEqual(lines[2], "filed / confirmed per week: 2026-W47 0/0  2026-W48 0/0  2026-W49 1/0  "
+                                   "2026-W50 2/1")
+        self.assertEqual(T.stats(ts, events=[], day=day).split("\n")[:3], lines)
+        self.assertEqual(T.lead_lines([], day)[1], "released, not confirmed in game: none")
+
+    def test_fixes_links_a_follow_up_to_the_finished_task(self):
+        seen = []
+        saved = (T.run, T.locked)
+        T.run, T.locked = (lambda a: seen.append(a) or 0), (lambda *a, **k: _Null())
+        try:
+            self.assertEqual(T.main(["add", "it broke", "--area", "plugin", "--fixes", "t1"]), 0)
+            self.assertEqual(T.main(["set", "T-0002", "--fixes", ""]), 0)
+        finally:
+            T.run, T.locked = saved
+        ts = [task("T-0001", status="confirmed", evidence=[{"by": "x", "what": "y"}])]
+        t = T.cmd_add(ts, seen[0])
+        self.assertEqual(t["fixes"], "T-0001")
+        T.validate(ts)
+        self.assertIn('"blocked_by": [], "fixes": "T-0001"', T.dump(ts))  # its place in the field order
+        T.cmd_set(ts, seen[1])
+        self.assertNotIn("fixes", t)
+        self.assertNotIn("fixes", T.dump([task("T-0001")]))  # a task without one is written as before
+        t["fixes"] = "T-0099"
+        with self.assertRaises(T.TaskError):
+            T.validate(ts)
+
     def test_stats_counts_layers(self):
         s = T.stats([task("T-0001", layer="spec"), task("T-0002")])
         self.assertIn("spec 1", s)

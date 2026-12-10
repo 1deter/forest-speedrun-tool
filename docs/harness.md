@@ -607,7 +607,8 @@ task.
 
 **Every loop below is written as goal + verification + stop condition**
 (L13). Stop conditions for all of them: the task's checks pass; a max of
-rounds; no progress for 3 rounds (the same failure again); or a question
+rounds; no progress for 3 rounds (the same failure again; progress is
+confirmed work, T-0608); or a question
 for the author (parks the task). Each loop keeps a state file (T: loop
 state) and reports rounds, passes, failures and human interventions.
 
@@ -673,10 +674,28 @@ Everything else is meant to need no prompt.
 ## Measuring the harness
 
 The course's numbers are illustrations (see the top), so we measure our
-own. `tasks.py stats` reports, per week: tasks finished, the share that
-passed their first check, rounds per task, author interventions, and
-failures by layer (1c). A harness change (a new hook, the slimmed
+own. `tasks.py stats` leads with finished work (T-0608: this week's
+confirmed against filed, released tasks not confirmed and their age,
+filed / confirmed per week), then: confirmed per week, the share that
+passed their first check, rounds per task, the loop's rounds by outcome,
+author interventions, and failures by layer (1c). A harness change (a new hook, the slimmed
 router) is judged by these, before and after - not by how it reads.
+
+**Finished work, not rounds (T-0608, author 2026-12-09; decisions.md
+*The way back to v1*).** The loop counted built / released as progress,
+so rounds moved while released work piled up unchecked. Now a round is
+*finished* only when its task is confirmed (or dropped), built /
+released is *waiting*, and a round is *clean* when no checker revise,
+later reopen or fix filed with `--fixes` counts against it. Before
+(2026-12-10, the same 43 runs / 189 rounds read both ways): the old rule
+said 145 progressed; the new one says 133 finished (88 clean, 66%), 12
+waiting, 44 without progress, 83 checker revises. The lead lines then:
+W50 so far 23 confirmed / 59 filed; 73 released not confirmed (oldest
+64 days, median 60, 62 older than a week); filed / confirmed W47 29/0,
+W48 18/0, W49 56/54, W50 59/23. **After:** re-read `tasks.py stats`
+and `loop.py report` after the next three loop runs: the clean share,
+the released-not-confirmed count and median age (the confirmation sweep
+should drain it), and whether confirmed keeps up with filed.
 
 **Usage baseline (2026-10-11, T-0311; author: "ensure the changes have
 tangible impact").** `python scripts/agent-cost.py --weeks --tail

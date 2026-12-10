@@ -97,7 +97,7 @@ HOLD_MAX = 40
 # Field order in the file, so diffs stay readable.
 ORDER = ["id", "title", "area", "priority", "status", "needs", "question", "behavior",
          "scope", "verify", "keep", "qa", "checker", "source", "owner", "maker", "commits",
-         "release", "evidence", "reviews", "layer", "tier", "route", "hold", "blocked_by", "notes", "created", "updated",
+         "release", "evidence", "reviews", "layer", "tier", "route", "hold", "blocked_by", "fixes", "notes", "created", "updated",
          "log"]
 
 
@@ -351,6 +351,10 @@ def validate(tasks):
             if dep not in {x["id"] for x in tasks}:
                 raise TaskError("%s is blocked by unknown task %s" % (tid, dep), "blocked_by lists task ids",
                                 "`tasks.py set %s --blocked-by <ids>`" % tid)
+        if t.get("fixes") and t["fixes"] not in {x["id"] for x in tasks}:
+            raise TaskError("%s fixes unknown task %s" % (tid, t["fixes"]),
+                            "fixes names the finished task this one repairs (T-0608)",
+                            "`tasks.py set %s --fixes <id>`" % tid)
 
 
 def parse_route(text):
@@ -781,8 +785,58 @@ def finished_between(tasks, since=None, until=None):
     return [t for t in tasks if in_window(finished_on(t), since, until)]
 
 
-def stats(tasks, since=None, until=None, events=None):
-    out = []
+def reached(t, status):
+    """The day the task last moved to status (its log), or None."""
+    days = [e["at"][:10] for e in t.get("log") or [] if e.get("to") == status]
+    return days[-1] if days else None
+
+
+def week_of(day):
+    return "%d-W%02d" % datetime.date.fromisoformat(day[:10]).isocalendar()[:2]
+
+
+def lead_lines(tasks, day=None):
+    """What finished means (author, 2026-12-09, T-0608): work confirmed, not rounds or releases. The lines
+    `stats` and `loop.py report` lead with: this week's confirmed against filed, the released tasks still
+    waiting for their in-game check and their age, and filed against confirmed for the last four weeks."""
+    day = day or datetime.date.today()
+    monday = (day - datetime.timedelta(days=day.weekday())).isoformat()
+    closed = {}
+    for t in tasks:
+        for e in t.get("log") or []:
+            if e.get("to") in DONE and e["at"][:10] >= monday:
+                closed[t["id"]] = e["to"]
+    ends = list(closed.values())
+    filed = [t for t in tasks if (t.get("created") or "") >= monday]
+    out = ["this week (%s, since %s): %d confirmed, %d dropped (wontfix), %d filed"
+           % (week_of(monday), monday, ends.count("confirmed"), ends.count("wontfix"), len(filed))]
+    waiting = []
+    for t in tasks:
+        if t["status"] == "released":
+            since = reached(t, "released") or t.get("updated") or t.get("created") or day.isoformat()
+            waiting.append(((day - datetime.date.fromisoformat(since[:10])).days, t["id"]))
+    if waiting:
+        waiting.sort()
+        ages = [w[0] for w in waiting]
+        out.append("released, not confirmed in game: %d (oldest %d day(s): %s; median %d; over 7 days: %d)"
+                   % (len(waiting), ages[-1], waiting[-1][1], ages[len(ages) // 2], len([a for a in ages if a > 7])))
+    else:
+        out.append("released, not confirmed in game: none")
+    weeks = [week_of((day - datetime.timedelta(weeks=n)).isoformat()) for n in range(3, -1, -1)]
+    count = dict((w, [0, 0]) for w in weeks)
+    for t in tasks:
+        if t.get("created") and week_of(t["created"]) in count:
+            count[week_of(t["created"])][0] += 1
+        c = reached(t, "confirmed")
+        if c and week_of(c) in count:
+            count[week_of(c)][1] += 1
+    out.append("filed / confirmed per week: " + "  ".join("%s %d/%d" % (w, count[w][0], count[w][1]) for w in weeks))
+    return out
+
+
+def stats(tasks, since=None, until=None, events=None, day=None):
+    out = lead_lines(tasks, day)
+    every = tasks
     if since or until:
         tasks = finished_between(tasks, since, until)
         out.append("window: %s..%s, %d task(s) finished" % (since or "start", until or "today", len(tasks)))
@@ -811,7 +865,7 @@ def stats(tasks, since=None, until=None, events=None):
     events = loop.load() if events is None else events
     if since or until:
         events = [e for e in events if in_window(e.get("at", "")[:10], since, until)]
-    out.append(loop.stats_line(events))
+    out.append(loop.stats_line(events, every))
     return "\n".join(out)
 
 
@@ -1246,6 +1300,8 @@ def cmd_add(tasks, a):
          "created": today(), "updated": today(), "log": []}
     if t["question"] and t["needs"] == "none":
         t["needs"] = "author-decision"
+    if getattr(a, "fixes", None):
+        t["fixes"] = normalise_id(a.fixes)
     set_routing(t, a)
     set_hold(t, a)
     tasks.append(t)
@@ -1266,6 +1322,11 @@ def cmd_set(tasks, a):
         t["commits"] = (t.get("commits") or []) + [c for c in a.commit if c not in (t.get("commits") or [])]
     if a.blocked_by is not None:
         t["blocked_by"] = [normalise_id(x) for x in a.blocked_by]
+    if getattr(a, "fixes", None) is not None:
+        if a.fixes.strip():
+            t["fixes"] = normalise_id(a.fixes)
+        else:
+            t.pop("fixes", None)
     if a.checker is not None:
         t["checker"] = a.checker
     set_routing(t, a)
@@ -1392,6 +1453,8 @@ def main(argv=None):
         sp.add_argument("--needs", choices=NEEDS, default=None if setting else "none")
         sp.add_argument("--area", choices=AREAS, default=None)
         sp.add_argument("--blocked-by", nargs="*")
+        sp.add_argument("--fixes", help="the finished task this one repairs (a bug in shipped work, T-0608): "
+                                        "it counts against that task's loop round; \"\" clears it")
         sp.add_argument("--question")
         sp.add_argument("--qa")
         sp.add_argument("--hold", help="not now: the scope it waits for (v1 group 4, bot paused); none clears it")

@@ -40,8 +40,15 @@ turn through shared locks in the git common dir (bump.py takes `release`, e2e.py
     python scripts/loop.py lock release release|game --by NAME [--force]
     python scripts/loop.py lock status
 
+Progress is finished work (author, 2026-12-09, T-0608): a round counts when its
+task is confirmed (in game for a plugin task) or dropped; built / released is
+*waiting* and shows apart, and a run with the game (--bridge) checks the tasks
+its earlier rounds released before it takes a new one. Checker revises, later
+reopens and fixes filed with `tasks.py add --fixes T-n` count against a round
+(the report marks them; a finished round without any is *clean*).
+
 Stop conditions (author, 2026-10-07): max rounds done (5), nothing left in the
-pool (`tasks.py next`: needs none, + bridge with --bridge), no progress for 3
+pool (`tasks.py next`: needs none, + bridge with --bridge), no finished work for 3
 rounds in a row; and the orchestrator's own context past 250k (author,
 2026-10-09, T-0249, raised from 200k 2026-10-10, 250k from 2026-10-11 T-0319: the night run's main session grew to 541k and was 15 % of
 four days' usage) - `begin` refuses then too, so the next run starts in a
@@ -77,7 +84,9 @@ MIN_SUMMARY = 40        # characters; a summary is a paragraph, not "done"
 MAX_CONTEXT = 250000    # tokens in the orchestrator's context; past it the run stops (T-0249; 250k: T-0319)
 EXIT_STOP = 3
 # A round ends on one of these; progress = the task moved forward for good.
-PROGRESS = ("built", "released", "confirmed", "wontfix")
+# What a round's end counts as (author, 2026-12-09, T-0608): finished work is confirmed (in game for a
+# plugin task) or dropped; built and released are waiting - past the maker, not finished - and show apart.
+WAITING = ("built", "released")
 # Who does the work, by area (docs/areas/workflow.md *Subagents*).
 WORKER = {
     "plugin": "forest-dev in a worktree (forest-researcher when the game side is unknown or it needs live proof;"
@@ -224,14 +233,72 @@ def new_run_id(events):
 
 # ---------------------------------------------------------------- rules
 
+def parked_now(t):
+    return bool(t.get("question") or t["needs"] in ("author-decision", "author-present"))
+
+
 def progressed(t):
-    """The task moved forward for good: built and through its checker (or none needed),
-    released, confirmed or dropped - and nothing waits on the author."""
-    if t.get("question") or t["needs"] in ("author-decision", "author-present"):
+    """The task is finished (T-0608): confirmed or dropped, and nothing waits on the author."""
+    return not parked_now(t) and t["status"] in T.DONE
+
+
+def waiting(t):
+    """Past its maker and checker but not finished: built (accepted, or no checker needed) or released."""
+    if parked_now(t) or t["status"] not in WAITING:
         return False
-    if t["status"] == "built" and t.get("checker"):
-        return T.accepted(t)
-    return t["status"] in PROGRESS
+    return T.accepted(t) if t["status"] == "built" and t.get("checker") else True
+
+
+def outcome(end):
+    """A round's end event as finished / waiting / none. Events before T-0608 have no `waiting` and
+    counted built / released as progress, so the status decides for them."""
+    if end.get("parked"):
+        return "none"
+    if end.get("status") in T.DONE and end.get("progress"):
+        return "finished"
+    if end.get("waiting") or (end.get("progress") and end.get("status") in WAITING):
+        return "waiting"
+    return "none"
+
+
+def reopens(t, day):
+    """Moves of the task out of released / confirmed / wontfix back to an earlier state on or after day:
+    shipped work that turned out unfinished (it counts against the round that took it, T-0608)."""
+    back = ("todo", "in-progress", "blocked", "built")
+    return [e for e in t.get("log") or [] if e.get("from") in ("released",) + T.DONE
+            and e.get("to") in back and e["at"][:10] >= day[:10]]
+
+
+def follow_ups(tasks, tid):
+    """Tasks filed as fixes of this one (`tasks.py add --fixes T-n`)."""
+    return [t["id"] for t in tasks if t.get("fixes") == tid]
+
+
+def faults(x, tasks):
+    """What counts against a closed round (author, 2026-12-09, T-0608: built for quality, not a quick
+    patch): its checker revises, later reopens of its task, fixes filed for it."""
+    t = T.find(tasks, x["task"]) if tasks and any(y["id"] == x["task"] for y in tasks) else None
+    revises = x["end"].get("revises")
+    if revises is None:  # an end from before T-0608: the task's reviews from the round's start to its end
+        new = ((t or {}).get("reviews") or [])[x["start"].get("reviews_before", 0):]
+        revises = len([r for r in new if r.get("verdict") == "revise" and r.get("at", "")[:10] <= x["end"]["at"][:10]])
+    return {"revises": revises,
+            "reopens": len(reopens(t, x["start"]["at"])) if t else 0,
+            "fixes": follow_ups(tasks, x["task"]) if tasks else []}
+
+
+def to_check(run, tasks):
+    """The first task an earlier round of this run released that is still not confirmed, when the run has
+    the game (--bridge): it is checked in game before a new task is taken (T-0608)."""
+    if not run["begin"].get("bridge"):
+        return None
+    for x in run["rounds"]:
+        if not x["end"]:
+            continue
+        t = T.find(tasks, x["task"])
+        if t["status"] == "released" and not parked_now(t):
+            return t
+    return None
 
 
 def revises_this_round(t, rnd):
@@ -287,7 +354,12 @@ def stop_reason(run, tasks):
     if len(done) >= limit:
         return "%d rounds done (the run's limit)" % limit
     tail = done[-NO_PROGRESS_STOP:]
-    if len(tail) == NO_PROGRESS_STOP and not any(r["end"].get("progress") for r in tail):
+    if len(tail) == NO_PROGRESS_STOP and not any(outcome(r["end"]) == "finished" for r in tail):
+        wait = [r["task"] for r in tail if outcome(r["end"]) == "waiting"]
+        if wait:
+            return ("no finished work for %d rounds in a row - %s built or released, not confirmed: check "
+                    "them before new work (with the game up, a `begin --bridge` run checks released ones "
+                    "first)" % (NO_PROGRESS_STOP, ", ".join(wait)))
         return "no progress for %d rounds in a row (%s) - look at what keeps failing" % (
             NO_PROGRESS_STOP, ", ".join(r["task"] for r in tail))
     return None
@@ -691,8 +763,8 @@ def action(t, rnd):
     if s == "released":
         return ("in-game evidence (the game must be up): `python scripts/e2e.py --evidence` when a journey "
                 "covers %s, else forest-tester told \"Check %s in game\"; then `tasks.py set %s --status "
-                "confirmed --by main`. With no game, end the round - released counts as progress and the "
-                "in-game check waits" % (tid, tid, tid))
+                "confirmed --by main`. With no game, end the round: released is waiting, not finished - the "
+                "report shows it and a run with the game checks it first" % (tid, tid, tid))
     return "finished (%s): %s" % (s, end)
 
 
@@ -847,7 +919,8 @@ def _next(events, tasks, lane):
             return [], "round %d: %s %s [%s]\nnext: %s" % (rnd["round"], t["id"], t["title"], t["status"],
                                                           give_back(t, clash, lane) if clash else action(t, rnd)), 0
     why = stop_reason(run, tasks)
-    t = None if why else pick(run, tasks, events)
+    check = None if why else to_check(run, tasks)
+    t = check or (None if why else pick(run, tasks, events))
     if not why and t is None:
         why = "nothing left in the pool (`tasks.py next`%s)" % (" --bridge" if run["begin"].get("bridge") else "")
     if why:
@@ -860,6 +933,9 @@ def _next(events, tasks, lane):
     new.append(start)
     rnd = {"task": t["id"], "round": n, "start": start, "end": None, "park": None}
     out.append("round %d of %d: %s" % (n, run["begin"].get("max_rounds", MAX_ROUNDS), T.line(t)))
+    if check:
+        out.append("check first: %s was released in an earlier round and is not confirmed; the game is up, so "
+                   "it is checked in game before a new task (T-0608)" % t["id"])
     bump = needs_bump(t)
     if bump:
         out.append("tier %s, worked by main: ask the author now to switch this session to %s effort "
@@ -882,7 +958,7 @@ def cmd_end(events, tasks, summary, tid=None, lane=1):
                         "a round ends when its task passes or is written up as parked (WIP = 1, lecture 7)",
                         "finish it, or park it: `tasks.py set %s --question \"...\" --needs author-decision` "
                         "(or --status todo --notes \"why\" to give it back)" % t["id"])
-    parked = bool(t.get("question") or t["needs"] in ("author-decision", "author-present"))
+    parked = parked_now(t)
     if t["status"] == "built" and t.get("checker") and not T.accepted(t) and not parked:
         raise LoopError("%s is built with no accept" % t["id"],
                         "a behaviour change is checked before the round can count it (docs/harness.md 7d)",
@@ -897,10 +973,12 @@ def cmd_end(events, tasks, summary, tid=None, lane=1):
                         "%d+ characters)" % MIN_SUMMARY)
     r = route(t)
     e = {"at": now(), "event": "end", "run": run["id"], "round": rnd["round"], "task": t["id"],
-         "status": t["status"], "progress": progressed(t), "parked": parked, "summary": summary,
+         "status": t["status"], "progress": progressed(t), "waiting": waiting(t), "parked": parked,
+         "revises": len(revises_this_round(t, rnd)), "summary": summary,
          "tier": r["tier"], "route": "%s/%s/%s" % (r["agent"] or "-", r["model"] or "-", r["effort"] or "-")}
+    said = {"finished": "finished", "waiting": "waiting: not confirmed yet", "none": "no progress"}[outcome(e)]
     return [e], "round %d closed: %s %s (%s)\nnext: `python scripts/loop.py next`" % (
-        rnd["round"], t["id"], t["status"], "progress" if e["progress"] else "no progress"), 0
+        rnd["round"], t["id"], t["status"], said), 0
 
 
 def cmd_intervene(events, what, lane=1):
@@ -930,7 +1008,26 @@ def cmd_stop(events, reason, lane=1):
     return [e], "run %s stopped: %s" % (run["id"], reason.strip()), 0
 
 
-def report(events, rid=None, lane=None):
+def round_counts(done, tasks=None):
+    """Closed rounds by outcome; a finished round is clean when nothing counts against it (faults)."""
+    fin = [x for x in done if outcome(x["end"]) == "finished"]
+    clean = [x for x in fin if not any(faults(x, tasks).values())]
+    return {"finished": len(fin), "clean": len(clean),
+            "waiting": len([x for x in done if outcome(x["end"]) == "waiting"]),
+            "none": len([x for x in done if outcome(x["end"]) == "none"]),
+            "parked": len([x for x in done if x["end"].get("parked")]),
+            "revises": sum(faults(x, tasks)["revises"] for x in done)}
+
+
+def fault_text(f):
+    parts = (["revised %dx" % f["revises"]] if f["revises"] else []) + \
+            (["reopened %dx" % f["reopens"]] if f["reopens"] else []) + \
+            (["fixes filed: " + ", ".join(f["fixes"])] if f["fixes"] else [])
+    return " [%s]" % "; ".join(parts) if parts else ""
+
+
+def report(events, rid=None, lane=None, tasks=None):
+    """The run: what finished leads (T-0608), then every round with what counts against it."""
     rs = runs(events, None if rid else lane)
     if rid:
         rs = [r for r in rs if r["id"] == rid]
@@ -939,22 +1036,26 @@ def report(events, rid=None, lane=None):
     r = rs[-1]
     rounds = r["rounds"]
     done = [x for x in rounds if x["end"]]
-    passed = len([x for x in done if x["end"].get("progress")])
-    parked = len([x for x in done if x["end"].get("parked")])
-    lines = ["%s begun %s by %s: %d round(s), %d progressed, %d without progress (%d parked), "
-             "%d intervention(s)%s" % (r["id"], r["begin"]["at"], r["begin"].get("by", "?"), len(rounds), passed,
-                                        len(done) - passed, parked, len(r["interventions"]),
-                                        "" if r["stop"] else " - still open")]
+    c = round_counts(done, tasks)
+    lines = ["%s begun %s by %s: %d round(s) - %d finished (%d clean), %d waiting (built / released, not "
+             "confirmed), %d without progress (%d parked); %d checker revise(s), %d intervention(s)%s"
+             % (r["id"], r["begin"]["at"], r["begin"].get("by", "?"), len(rounds), c["finished"], c["clean"],
+                c["waiting"], c["none"], c["parked"], c["revises"], len(r["interventions"]),
+                "" if r["stop"] else " - still open")]
+    if tasks:
+        lines = T.lead_lines(tasks) + lines
     if r["stop"]:
         lines.append("stopped %s: %s" % (r["stop"]["at"], r["stop"]["reason"]))
     for x in rounds:
         if x["end"]:
-            lines.append("%d. %s%s -> %s%s: %s" % (x["round"], x["task"],
-                                                   " [%s]" % x["end"]["tier"]
-                                                   if x["end"].get("tier", "normal") != "normal" else "",
-                                                   x["end"]["status"],
-                                                   "" if x["end"].get("progress") else " (no progress)",
-                                                   x["end"]["summary"]))
+            o = outcome(x["end"])
+            lines.append("%d. %s%s -> %s%s%s: %s" % (x["round"], x["task"],
+                                                     " [%s]" % x["end"]["tier"]
+                                                     if x["end"].get("tier", "normal") != "normal" else "",
+                                                     x["end"]["status"],
+                                                     {"finished": "", "waiting": " (waiting)",
+                                                      "none": " (no progress)"}[o],
+                                                     fault_text(faults(x, tasks)), x["end"]["summary"]))
         else:
             lines.append("%d. %s - open" % (x["round"], x["task"]))
     for i in r["interventions"]:
@@ -962,17 +1063,18 @@ def report(events, rid=None, lane=None):
     return "\n".join(lines)
 
 
-def stats_line(events):
+def stats_line(events, tasks=None):
     """One line for `tasks.py stats` (docs/harness.md *Measuring the harness*)."""
     rs = runs(events)
     if not rs:
         return "loop: no runs yet"
     done = [x for r in rs for x in r["rounds"] if x["end"]]
-    passed = len([x for x in done if x["end"].get("progress")])
+    c = round_counts(done, tasks)
     inter = sum(len(r["interventions"]) for r in rs)
-    return ("loop: %d run(s), %d round(s), %d progressed, %d without progress, %d intervention(s), "
-            "%.1f rounds per run" % (len(rs), len(done), passed, len(done) - passed, inter,
-                                     len(done) / float(len(rs))))
+    return ("loop: %d run(s), %d round(s), %d finished (%d clean), %d waiting, %d without progress, "
+            "%d checker revise(s), %d intervention(s), %.1f rounds per run"
+            % (len(rs), len(done), c["finished"], c["clean"], c["waiting"], c["none"], c["revises"], inter,
+               len(done) / float(len(rs))))
 
 
 # ---------------------------------------------------------------- Stage B: the chain (T-0016)
@@ -1095,17 +1197,19 @@ def progress_text(tasks, ch, events=()):
     if target and target.get("ids"):
         ts = [T.find(tasks, i) for i in target["ids"]]
         done = [t["id"] for t in ts if progressed(t)]
-        left = [t["id"] for t in ts if not progressed(t)]
-        return "target: %d of %d moved forward%s%s" % (len(done), len(ts), " (%s)" % ", ".join(done) if done else "",
-                                                       "; left: " + ", ".join(left) if left else "")
+        wait = [t["id"] for t in ts if waiting(t)]
+        left = [t["id"] for t in ts if not progressed(t) and not waiting(t)]
+        return "target: %d of %d finished%s%s%s" % (len(done), len(ts), " (%s)" % ", ".join(done) if done else "",
+                                                   "; waiting (not confirmed): " + ", ".join(wait) if wait else "",
+                                                   "; left: " + ", ".join(left) if left else "")
     n = len(chain_pool(events, tasks, ch))
     return "%s: %d task(s) left in the pool (%d when the chain began)" % (target_text(target), n, b.get("pool", 0))
 
 
 def run_counts(rs):
     done = [x for r in rs for x in r["rounds"] if x["end"]]
-    return (len(rs), len(done), len([x for x in done if x["end"].get("progress")]),
-            len([x for x in done if x["end"].get("parked")]))
+    c = round_counts(done)
+    return len(rs), len(done), c["finished"], c["waiting"], c["parked"]
 
 
 def chain_stop_reason(events, tasks, ch):
@@ -1120,7 +1224,11 @@ def chain_stop_reason(events, tasks, ch):
     if rs and not rs[-1]["rounds"]:  # a crashed session or an empty pool: never start another blind
         last = rs[-1]
         return "run %s ended without a round (%s)" % (last["id"], last["stop"]["reason"] if last["stop"] else "open")
-    if rs and not any(x["end"] and x["end"].get("progress") for x in rs[-1]["rounds"]):
+    if rs and not any(x["end"] and outcome(x["end"]) == "finished" for x in rs[-1]["rounds"]):
+        wait = [x["task"] for x in rs[-1]["rounds"] if x["end"] and outcome(x["end"]) == "waiting"]
+        if wait:
+            return ("run %s finished nothing - %s built or released, not confirmed: check them in game before "
+                    "more work (`chain begin --bridge` with the game up)" % (rs[-1]["id"], ", ".join(wait)))
         return "run %s made no progress - look at what keeps failing (`loop.py report %s`)" % (rs[-1]["id"], rs[-1]["id"])
     return None
 
@@ -1247,10 +1355,10 @@ def chain_status(events, tasks, cid=None, lane=None):
     if not cs:
         return "(no loop chains)"
     ch = cs[-1]
-    n, rounds, passed, parked = run_counts(chain_runs(events, ch["id"]))
-    lines = ["chain %s begun %s by %s: %s, %d run(s), %d round(s), %d progressed, %d parked%s" % (
+    n, rounds, fin, wait, parked = run_counts(chain_runs(events, ch["id"]))
+    lines = ["chain %s begun %s by %s: %s, %d run(s), %d round(s), %d finished, %d waiting, %d parked%s" % (
         ch["id"], ch["begin"]["at"], ch["begin"].get("by", "?"), target_text(ch["begin"].get("target")), n, rounds,
-        passed, parked, "" if ch["stop"] else " - open")]
+        fin, wait, parked, "" if ch["stop"] else " - open")]
     if ch["stop"]:
         lines.append("stopped %s: %s" % (ch["stop"]["at"], ch["stop"]["reason"]))
     lines.append(progress_text(tasks, ch, events))
@@ -1267,7 +1375,7 @@ def write_chain_file(events, tasks, cid):
     """The chain's summary on the Desktop (author 2026-10-15): status, then every run's report."""
     text = ["# Loop chain %s" % cid, "", chain_status(events, tasks, cid), ""]
     for r in chain_runs(events, cid):
-        text += ["## " + r["id"], "", report(events, r["id"]), ""]
+        text += ["## " + r["id"], "", report(events, r["id"], tasks=tasks), ""]
     try:
         os.makedirs(DESKTOP, exist_ok=True)
         with open(chain_file(cid), "w", encoding="utf-8", newline="\n") as f:
@@ -1282,8 +1390,8 @@ def chain_line(events):
     if not cs:
         return None
     ch = cs[-1]
-    n, rounds, passed, parked = run_counts(chain_runs(events, ch["id"]))
-    counts = "%d run(s), %d round(s), %d progressed, %d parked" % (n, rounds, passed, parked)
+    n, rounds, fin, wait, parked = run_counts(chain_runs(events, ch["id"]))
+    counts = "%d run(s), %d round(s), %d finished, %d waiting, %d parked" % (n, rounds, fin, wait, parked)
     if ch["stop"] is None:
         return "loop chain: %s open since %s, %s - the driver continues with `loop.py chain next`" % (
             ch["id"], ch["begin"]["at"][:16], counts)
@@ -1402,7 +1510,7 @@ def run(a, loop_path, tasks_path):
         events = load(loop_path)
         tasks = T.load(tasks_path or T.TASKS)
         if a.cmd == "report":
-            print(lane_text(report(events, a.run, a.lane), lane))
+            print(lane_text(report(events, a.run, a.lane, tasks), lane))
             return 0
         if a.cmd == "chain" and a.chain_cmd == "status":
             print(lane_text(chain_status(events, tasks, a.chain, a.lane), lane))

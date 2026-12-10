@@ -232,7 +232,8 @@ class End(unittest.TestCase):
             L.cmd_end(self.ev, self.ts, SUMMARY)
         self.ts[0]["reviews"] = [review("accept")]
         text, _ = run(self.ev, L.cmd_end, self.ts, SUMMARY)
-        self.assertIn("(progress)", text)
+        self.assertIn("(waiting: not confirmed yet)", text)  # built is not finished (T-0608)
+        self.assertEqual((self.ev[-1]["progress"], self.ev[-1]["waiting"]), (False, True))
 
     def test_checker_block_ends_parked(self):
         self.ts[0].update(status="built", commits=["abc"], reviews=[review("block")],
@@ -292,6 +293,37 @@ class Stops(unittest.TestCase):
         text, code = run(ev, L.cmd_next, ts)
         self.assertEqual(code, L.EXIT_STOP)
         self.assertIn("no progress for 3 rounds", text)
+
+    def test_three_rounds_left_waiting_stop_with_their_names(self):
+        ts = [task("T-%04d" % i, area="plugin") for i in range(1, 6)]
+        ev = []
+        run(ev, L.cmd_begin, ts)
+        for _ in range(3):
+            self.finish(ev, ts, "released")
+        text, code = run(ev, L.cmd_next, ts)
+        self.assertEqual(code, L.EXIT_STOP)
+        self.assertIn("no finished work for 3 rounds in a row - T-0001, T-0002, T-0003 built or released", text)
+
+    def test_a_run_with_the_game_checks_what_it_released_first(self):
+        ts = [task("T-0001", area="plugin", priority=1), task("T-0002", area="plugin", priority=2)]
+        ev = []
+        run(ev, L.cmd_begin, ts, 5, True)
+        self.finish(ev, ts, "released")
+        text, _ = run(ev, L.cmd_next, ts)
+        self.assertIn("round 2 of 5: T-0001", text)
+        self.assertIn("check first: T-0001 was released in an earlier round", text)
+        self.assertIn("in-game evidence", text)
+        ts[0].update(status="confirmed", evidence=[{"by": "forest-tester", "what": "y"}])
+        run(ev, L.cmd_end, ts, SUMMARY)
+        self.assertIn("round 3 of 5: T-0002", run(ev, L.cmd_next, ts)[0])
+
+    def test_a_run_without_the_game_moves_on(self):
+        ts = [task("T-0001", area="plugin", priority=1), task("T-0002", area="plugin", priority=2)]
+        ev = []
+        run(ev, L.cmd_begin, ts)
+        self.finish(ev, ts, "released")
+        self.assertIn("round 2 of 5: T-0002", run(ev, L.cmd_next, ts)[0])
+        self.assertEqual(ev[1 + 1]["waiting"], True)
 
     def test_stop_waits_for_the_round(self):
         ts = [task("T-0001")]
@@ -374,12 +406,50 @@ class Report(unittest.TestCase):
         ts[1].update(status="built", question="A or B?", needs="author-decision")
         run(ev, L.cmd_end, ts, SUMMARY)
         rep = L.report(ev)
-        self.assertIn("2 round(s), 1 progressed, 1 without progress (1 parked), 1 intervention(s) - still open", rep)
+        self.assertIn("2 round(s) - 1 finished (1 clean), 0 waiting (built / released, not confirmed), "
+                      "1 without progress (1 parked); 0 checker revise(s), 1 intervention(s) - still open", rep)
         self.assertIn("1. T-0001 -> confirmed: " + SUMMARY, rep)
         self.assertIn("2. T-0002 -> built (no progress)", rep)
         self.assertIn("intervention (round 1): author fixed the contract", rep)
-        self.assertEqual(L.stats_line(ev), "loop: 1 run(s), 2 round(s), 1 progressed, 1 without progress, "
-                                           "1 intervention(s), 2.0 rounds per run")
+        self.assertEqual(L.stats_line(ev), "loop: 1 run(s), 2 round(s), 1 finished (1 clean), 0 waiting, "
+                                           "1 without progress, 0 checker revise(s), 1 intervention(s), "
+                                           "2.0 rounds per run")
+        self.assertIn("this week (", L.report(ev, tasks=ts).split("\n")[0])  # with the task file: the lead
+
+    def test_what_counts_against_a_finished_round(self):
+        ts = [task("T-0001", priority=2), task("T-0002", priority=1)]
+        ev = []
+        run(ev, L.cmd_begin, ts)
+        run(ev, L.cmd_next, ts)
+        self.assertEqual(ev[-1]["task"], "T-0002")
+        ts[1]["reviews"] = [review("revise")]  # the checker sent it back once this round
+        ts[1].update(status="confirmed", evidence=[{"by": "x", "what": "y"}])
+        run(ev, L.cmd_end, ts, SUMMARY)
+        run(ev, L.cmd_next, ts)
+        ts[0].update(status="confirmed", evidence=[{"by": "x", "what": "y"}])
+        run(ev, L.cmd_end, ts, SUMMARY)
+        self.assertEqual(ev[-3]["revises"], 1)
+        day = ev[-1]["at"][:10]
+        ts[0]["log"] = [{"at": day, "from": "confirmed", "to": "todo", "by": "main"}]  # reopened later
+        ts.append(task("T-0003", fixes="T-0002"))
+        rep = L.report(ev, tasks=ts)
+        self.assertIn("2 finished (0 clean)", rep)
+        self.assertIn("1. T-0002 -> confirmed [revised 1x; fixes filed: T-0003]", rep)
+        self.assertIn("2. T-0001 -> confirmed [reopened 1x]", rep)
+        self.assertIn("2 finished (1 clean)", L.report(ev))  # without the task file: the revises (the event)
+        ts[0]["log"] = [{"at": "2026-01-01", "from": "confirmed", "to": "todo", "by": "main"}]
+        self.assertEqual(L.faults({"task": "T-0001", "start": {"at": day}, "end": {"at": day}}, ts)["reopens"], 0)
+        old = {"task": "T-0002", "start": {"at": day, "reviews_before": 0}, "end": {"at": day}}  # no revises field
+        self.assertEqual(L.faults(old, ts)["revises"], 1)  # read back from the task's reviews
+        ts[1]["reviews"].append(dict(review("revise"), at="2099-01-01"))  # a later round's review
+        self.assertEqual(L.faults(old, ts)["revises"], 1)
+
+    def test_events_before_t0608_keep_their_meaning(self):
+        old = {"status": "released", "progress": True, "parked": False}
+        self.assertEqual(L.outcome(old), "waiting")
+        self.assertEqual(L.outcome(dict(old, status="confirmed")), "finished")
+        self.assertEqual(L.outcome(dict(old, status="built", progress=False)), "none")
+        self.assertEqual(L.outcome(dict(old, parked=True)), "none")
         self.assertEqual(L.parse(T.dump([]) + "\n".join('{"event": "x"}' for _ in range(2))),
                          [{"event": "x"}] * 2)
 
@@ -526,7 +596,7 @@ class Chain(unittest.TestCase):
         self.assertIn("run R-0001 made no progress", text)
         self.assertIsNone(L.open_chain(ev))
         self.assertIn("C-0001 ended", L.chain_line(ev))
-        self.assertIn("1 run(s), 1 round(s), 0 progressed", L.chain_line(ev))
+        self.assertIn("1 run(s), 1 round(s), 0 finished, 0 waiting", L.chain_line(ev))
 
     def test_a_run_without_a_round_stops_the_chain(self):
         ts = [task("T-0001")]
@@ -552,12 +622,18 @@ class Chain(unittest.TestCase):
         self.assertIn("run 1 of chain C-0001", text)
 
     def test_an_empty_target_stops(self):
-        ts = [task("T-0001", status="released", release="v1")]
+        ts = [task("T-0001", status="confirmed", evidence=[{"by": "x", "what": "y"}])]
         ev = []
         run(ev, L.cmd_chain_begin, ts, "T-0001")
         text, code = run(ev, L.cmd_chain_next, ts)
         self.assertEqual(code, L.EXIT_STOP)
-        self.assertIn("the target is done (target: 1 of 1 moved forward (T-0001))", text)
+        self.assertIn("the target is done (target: 1 of 1 finished (T-0001))", text)
+        ts[0]["status"] = "released"  # released is waiting for its check, not done (T-0608)
+        ev = []
+        run(ev, L.cmd_chain_begin, ts, "T-0001")
+        text, _ = run(ev, L.cmd_chain_next, ts)
+        self.assertIn("nothing left it can take alone", text)
+        self.assertIn("target: 0 of 1 finished; waiting (not confirmed): T-0001", text)
         ts.append(task("T-0002", needs="tester"))
         ev = []
         run(ev, L.cmd_chain_begin, ts, "T-0001,T-0002")
