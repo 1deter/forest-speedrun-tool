@@ -4982,6 +4982,38 @@ Threads, the plugin's texture paths and the live checks:
   error.log says `Error occurred at 2026-10-07_115544`. It holds
   `crash.dmp` + `error.log` (registers, stack bytes, no log text).
 
+## The asset GC's mark walk reads freed objects (dumps + mono.dll disassembly + rig, 2026-12-10, T-0612)
+
+Four crashes (`2026-12-10_010708`, `_023016`, `_025526`, `_133308`), all
+with the run file: `mono.dll caused an Access Violation` at mono.dll+0x1528b5
+(read of 0; +0x15252d once), stack `PreloadManager::UpdatePreloading ->
+UnloadUnusedAssetsOperation::IntegrateMainThread -> GarbageCollectSharedAssets
+-> GenericSlowGarbageCollector -> mono_unity_liveness_*`, deep recursion over
+1024-element reference arrays (the minidumps hold no heap: the class is not
+readable).
+
+From mono.dll's machine code (Unity's Mono 2.0 fork):
+- `mono_unity_liveness_calculation_begin` (0x1527f4) stops the world
+  (`GC_stop_world_external`: the GC lock + stop); `_end` starts it.
+- The walk keeps its `all_objects` / `process_array` in g_malloc memory,
+  which Boehm does not scan, and marks a visited object by setting bit 0 of
+  its vtable word (cleared again by `_finalize`, 0x15278c).
+- `array_safe_grow` (0x152480), when either array is full: clears every
+  mark, **starts the world and drops the GC lock** (0x157aa0), reallocs, takes
+  the lock and stops the world (0x157a84), re-marks. Other managed threads
+  run in that window and a collection there frees what only the walk holds.
+- The fault reads the class through an object's vtable word that is 0 or a
+  free-list link: the walk is reading objects Boehm has freed.
+
+Rates on one machine (tools/GcHammer, first Continue load of a fresh launch):
+run file ~1-2.5 % (3 of ~125, T-0533 included), 0 of 33 later loads;
+vanilla 0 of ~160; run file with every [Fixes] / [Performance] switch off 0
+of 143. Not raised by 31 FocusLostAudio thread ends inside the load or by
+29 extra `Resources.UnloadUnusedAssets` walks a load. Crash 1 also logged a
+corrupt A* graph (a null RecastGraph node in
+`AstarSerializer.AnyDestroyedNodesInGraphs`, then `TileHandler` with a null
+graph) 3 s before. Which run-file change raises the rate is open (T-0612).
+
 ## Pathfinding (A*) and the reload freeze (IL + bridge + stack walks, 2026-09-27)
 
 - A* Pathfinding Project 3.8.4 (`AstarPath.Version`, branch
