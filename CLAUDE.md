@@ -171,9 +171,17 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   registry line); bridge: an in-game death reload of Slot 1 gives the menu
   load's counts slot by slot (Achievements 9, Endgame 1, Game 3). Checker
   accept. Open on T-0611: the parity-drive P4 x3 verify (run file alone +
-  sampler) and a confirmation by someone other than main. Next: T-0617
-  (a death in a run restarts through the new game), then T-0533 round 5;
-  T-0612 held for the pre-1.0 stability test. Earlier: docs/session-log.md.
+  sampler) and a confirmation by someone other than main. **T-0617 built,
+  checker accept, NOT released** (commits 8a77ff8d, d21d5e70 on main):
+  'Automatically restart attempt on death' - a death in a new-game run
+  ends the attempt as a death and starts the same new game
+  (`DeathOutcome.RestartRun`, `Core/IRunRestart`); bridge-proved with the
+  pack state lifted (first-death capture only). Next session: release it
+  (skill `release`), then forest-tester in the run file alone (a later
+  death, Hard Survival, the Race tab's label); checker's minor notes: a
+  silent early return in `StartPreset`, re-grade docs/quality.md's run-mode
+  row. Then T-0533 round 5; T-0612 held for the pre-1.0 stability test.
+  Earlier: docs/session-log.md.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the
