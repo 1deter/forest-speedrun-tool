@@ -1201,3 +1201,16 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   category, open it for its board, extra info and replays, press Play,
   loaded in and primed for the start condition - the first input unless
   the category sets another (T-0594).
+
+## Answers 2026-12-10
+
+- **A death in a run restarts the attempt through the run's own start**
+  (author, T-0616): the run file's setting becomes 'Automatically restart
+  attempt on death'; in a standard category the restart is the game's own
+  new game at the same difficulty and spawn (T-0617). The T-0533 parity
+  proof adds the new-game path and drops the run-spot run case (run spots
+  are practice-only). Restarting a spot on death stays in the practice
+  file (the Deaths tab's Restart the current spot).
+- **Time of day and frame rate** (author, T-0613): the time of day running
+  0.08% slower at a higher frame rate does not matter as long as nothing
+  else drifts - no frame cap is imposed.
