@@ -178,7 +178,9 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   quality, not only confirmed (decisions.md *The way back to v1*). Crash
   folders 2026-12-10_010708 / _023016 / _025526 left in the game folder
   as T-0612's evidence. T-0533 waits on T-0617 (round 5: P7, P9-P11, the
-  new-game path). Next: T-0612, then T-0611 / T-0617, then `tasks.py
+  new-game path). T-0612 researched (mechanism proved, cause not named;
+  tasks/notes/T-0612.md) and held for the pre-1.0 stability test (author).
+  Next: T-0611 / T-0617, then `tasks.py
   next` (the author waits on T-0608 for now). Earlier: docs/session-log.md.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3

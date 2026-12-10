@@ -1214,6 +1214,11 @@ never used a mod loader), so the install becomes one command. Task T-0529.
 - **Time of day and frame rate** (author, T-0613): the time of day running
   0.08% slower at a higher frame rate does not matter as long as nothing
   else drifts - no frame cap is imposed.
+- **The load crash waits for the pre-1.0 stability test** (author, T-0612):
+  Unity's asset-GC crash at about 1-2.5% of first loads with the run file's
+  switches on is filed for later, not chased now; the long unattended A/B
+  (defaults vs all off, then halves; tasks/notes/T-0612.md) runs in the
+  thorough test just before 1.0.
 - **A death in a preset-save run restarts from that preset** (author, for
   now): a custom / event category that starts from a preset save restarts
   the attempt from the same preset on death. Open for change: the author
