@@ -96,6 +96,27 @@ class Plans(unittest.TestCase):
         self.assertEqual(D.WALK["in"][0], "w")
         self.assertEqual(D.WALK["out"][0], "s")
 
+    def test_tool_start_menu_is_vanilla_input(self):
+        # round 4: the run file alone has no run spot and no bridge - the tool side starts by the menu,
+        # and every path's steps are vanilla's but the death paths (the run file's own reload)
+        for path in ("P1", "P2", "P3", "P6", "P8"):
+            self.assertEqual(D.plan(path, "tool", "menu"), D.plan(path, "vanilla"))
+            self.assertNotIn(("key", "f7"), D.plan(path, "tool", "menu"))
+        for path in ("P4", "P5"):
+            self.assertEqual(D.plan(path, "tool", "menu"), D.plan(path, "tool"))
+        with self.assertRaises(D.DriveError):
+            D.plan("P1", "tool", "bridge")
+
+    def test_tool_start_menu_refuses_a_spot(self):
+        import contextlib
+        import io
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = D.main(["P1", "--side", "tool", "--tool-start", "menu", "--preset", "x.fosave",
+                         "--game-root", os.path.join(HERE, "no-such-game")])
+        self.assertEqual(rc, 2)
+        self.assertIn("no --preset / --select", out.getvalue())
+
     def test_fixture_resume(self):
         self.assertEqual(D.fixture_resume("a = 1\nresume = QUJD\ndata = x\n"), "QUJD")
         with self.assertRaises(D.DriveError):

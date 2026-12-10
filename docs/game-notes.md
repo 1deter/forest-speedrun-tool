@@ -2485,6 +2485,16 @@ not reproduced. `Game/SunSync` (v0.24.67) sets `ForceSunRotationUpdate`
 0.5 s after a restore if the sun is still > 5 degrees off or catching
 up, and logs `sun: ... snapped` only then.
 
+**The clock's rate depends on the frame rate (IL + T-0533 round 4,
+2026-12-10).** `Update` adds a per-frame step to the float32 `TimeOfDay`
+(`TimeOfDay += step` at ~317, where a float's step is 3.05e-5), so each
+add rounds by an amount that depends on the frame time. Measured over
+10 + 10 loads of Slot 3 (light samples 10-120 s after the load): 0.13000
+degrees a real second at 3.90 ms frames (vanilla) vs 0.12990 at 3.36 ms
+(the run file's perf patches) - 0.08%, about 3 s of game clock an hour -
+while `PlayerStats` drains (DaySurvived 3.6111e-4 / s) match exactly.
+Whether it is the frame rate alone is T-0613's equal-cap pair.
+
 ## The ESC menu and the player lock
 
 **A menu stops a restore (bridge, v0.24.123, runner Tom).** The pause
@@ -3730,6 +3740,19 @@ of 11 more death-menu and 10 more in-game loads:
   `<Quick-load|Run start>: event registry cleared before the in-game load`
   (live check still to do). T-0464's snapshot counted the
   registries but not their callbacks per event.
+  **What the title adds back after its clear (T-0533 round 4, IL + 16
+  samples, v0.24.449 run file, 2026-12-10):** `TheForest.Player.
+  Achievements.Reset` subscribes the achievements' `AchievementData`
+  callbacks on `EventRegistry.Player` (`SurvivedDay`, `WalkedSteps`,
+  `FoundPassenger`, `BuiltStructure`, `CutTree`, `Slept`, `UsedBomb`),
+  `Enemy` (`KilledEnemy`, `CutLimb`), `Animal`, `Endgame` (`Completed`,
+  `FireDetected`) and `Achievements` (one per achievement event); its
+  only caller is `AccountInfo.Load`, run by the coroutine
+  `SetSaveGame.Start` in the title scene. So the menu path clears and
+  then re-subscribes them; T-0551's clear before the in-game `Resume`
+  leaves them out: after the in-game reload `Achievements` 1 live vs 9,
+  `Endgame` 0 vs 1, `Game` 2 vs 3 (`DifficultySet`), `Player` 85 vs 89
+  (8 of 8 samples each side; `EnemyContact` 15 = vanilla). T-0611.
 - Static counters that only count (`LevelLoader.loadingCount`,
   `InsideCheck._nextGridToken`) grow by one load either way.
 - **Enemies, more samples (T-0531, bridge v0.24.428, 2026-12-02)**: 45
