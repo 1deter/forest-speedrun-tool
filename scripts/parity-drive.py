@@ -96,6 +96,9 @@ MENU = {
     "single_player": (300, 540),
     "continue": (256, 608),
     "exit_to_menu": (300, 704),
+    # ForestOverlay's FOREST OVERLAY entry under OPTIONS moves the rows below it down one
+    # (T-0482, v0.24.449; screenshot 2026-12-10, 1920x1080): Exit to main menu a row lower.
+    "exit_to_menu_tool": (300, 771),
 }
 SLOT_X = {1: 256, 2: 590, 3: 930, 4: 1274, 5: 1620}
 SLOT_Y = 740
@@ -462,7 +465,7 @@ def drive_sample(g, path, side, n, args):
         elif kind == "pause_exit":
             g.key("esc")
             time.sleep(1.5)
-            g.click(MENU["exit_to_menu"])
+            g.click(MENU["exit_to_menu_tool" if side == "tool" else "exit_to_menu"])
     # A fresh launch starts a new LogOutput.log: the whole file is this sample's.
     run_mode = run_mode_started(g.log_text(), 0) if side == "tool" else None
     how = g.close()
