@@ -635,6 +635,27 @@ which cutscene it is (`Game/GameEvents.cs`). That keeps split times identical
 to the autosplitter's. `endgame-cutscene` fires on every rising edge, exactly
 as the autosplitter did.
 
+**The end button: the prompt goes before the flag rises** (IL + bridge,
+2026-12-11, T-0536). `activateEndCrash.Update` (view `World`, Take after
+`delay`): the first Take shows the confirm prompt (`confirmGo`), the second
+calls `BeginEndCrashSequence()` in that frame (multiplayer: once every
+player is on the same view and `_mpDelay` ran out). It sends
+`doEndPlaneCrashRoutine` / `doShutDownRoutine` (`_altEnding`) to
+`LocalPlayer.SpecialActions`, then hides `Sheen` and `MyPickUp` (the E icon)
+and disables itself - so speedrun.com's end ("the E interact disappears,
+starting the cutscene") is the frame the routine is **called**. The flag
+comes later: the crash routine first sends `loadCustomAnimation`
+(`operatePanel`) and yields while `AnimControl.loadingAnimation`; the
+shutdown routine yields on `Resources.LoadAsync("CutScene/
+operatePanelExit")`. Measured by calling `BeginEndCrashSequence` on
+`Sections/ControlRoom/endPlaneCrashPrefab1/TriggerDEACTIVATE` /
+`TriggerFINISHGAME` (call frame -> `game-end` frame): shutdown 139368 ->
+139369; crash 148549 -> 148599 (50 frames, 0.18 s: `operatePanel`'s first
+load in the process, the shutdown cutscene still running); crash after a
+reload 180345 -> 180347. The 2026-10-18 call saw 3 s. So `game-end` trails
+the rule's end by one frame to seconds, by the load. Reaching the buttons
+from a surface save over the bridge: tasks/notes/T-0536.md *Proved live*.
+
 **Keypad doors and the red elevator share one action.**
 `activateKeypadDoor.DoActorAnimation` sends `setKeycardId(_keycardId)`,
 `setShortSequence(shortSequence)`, `setDoorAnimator`, then

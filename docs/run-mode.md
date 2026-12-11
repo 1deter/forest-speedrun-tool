@@ -801,6 +801,16 @@ target is `Hook<...>` in a dynamic method; every patch owned by a
   every frame also reads `FpCharacter.runSpeed` / `swimmingSpeed` and
   flags the first value above 13.5 / 3.75 once per attempt. What else
   can change the game's speed, and what is caught: *Red team* above.
+- **The run clock's start and end are not the category's yet** (T-0536,
+  bridge 2026-12-11; the plan is tasks/notes/T-0536.md). A key held from
+  the loading screen moves the player with the clock still primed:
+  `first-input` fires only on a press after 0.25 s with no input, and a
+  load leaves the reader in its fired state (100 m walked after a load,
+  no event until a release and a new press). The end is `manual`: F12
+  finishes a new-game run whenever it is pressed, and can start the clock
+  by hand. The site judges neither. `game-end` itself trails the rule's
+  end (the E prompt going) by 1 frame to seconds (game-notes *Endgame
+  splits*).
 - A bridge `go` / `restart` refused by run mode answers the refusal
   (T-0110, done).
 - The report hashes the game's code as Mono loaded it (T-0111): the
