@@ -5,6 +5,11 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.452 - 2026-12-11
+
+- Practice tool: the spot editor no longer has the Run row or Save game here - official run spots are set up in the run version.
+- Practice tool: the start strip no longer says Restart starts a run; a spot with a game save loads it for practice.
+
 ## v0.24.451 - 2026-12-10
 
 - 'Reset run on death' is now 'Automatically restart attempt on death': a death in a new-game run ends the attempt as a death and starts the same new game again.
