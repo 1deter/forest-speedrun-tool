@@ -523,6 +523,7 @@ namespace ForestOverlay.Modules
             if (ReferenceKind == Reference.Board) ReferenceKind = Reference.Best;
             BoardComparisonNote = "Compare to went back to Best - " + why + ".";
             SelectReference();
+            SaveCompare();   // the saved pick follows what the tab shows (Best)
             _splitsDirty = true;
         }
 
