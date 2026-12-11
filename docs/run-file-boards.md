@@ -163,7 +163,6 @@ to the attempt (run-mode.md *Not yet*; T-0281's answer: link it).
 | No runs yet on a published category | "No runs yet" |
 | No PB of yours | no pinned row |
 | Your run is held back (T-0292) | not on the board; your row says "held back" |
-| During a run | the board shows; Compare is greyed "after this run" (the comparison never changes mid-run) |
 | Practice file loaded | official runs are off there, so the run file's Board is not drawn; the practice Runs tab's own runner comparison reads the same board |
 | A compared run from another category | the comparison falls back to Best when the category changes, with a notice |
 
@@ -233,7 +232,9 @@ YOU #14 · 27:41.3") · rank, runner, time · You (your pinned row) ·
 Compare / Watch (a selected row's buttons) · "Compared to: <runner>
 <time>" on the *Compare to* row · More on the website · "No runs yet" ·
 "Board · loading" · "Board not loaded - the site did not answer" ·
-"after this run" (Compare greyed during a run).
+no during-a-run state (author, 2026-12-11: runners do not use the
+menus mid-run; nothing extra is built for it - a pick made then simply
+takes effect from the next attempt, as the timer already does).
 
 ## Review
 
