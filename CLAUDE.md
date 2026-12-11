@@ -171,7 +171,8 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   main promotes inbox items with the author, or alone at session start
   for proven faults / v1.0 gaps needing no design or scope choice
   (decisions.md *Filing has a cost*; workflow.md *The inbox*). Author:
-  nothing waits for their wording. T-0618 hit for real (note on it).
+  nothing waits for their wording. T-0618 confirmed after: a task with
+  commits closes only from `built` (workflow.md *Closing*).
   Next: `tasks.py next`.
 
 - **2026-12-10 (v0.24.451 released; pre-release, .442-.451 wait for the
