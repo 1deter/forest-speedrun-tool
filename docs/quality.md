@@ -277,7 +277,7 @@ exports, the offline IL scanner.
 
 ### Bridge, e2e and QA
 
-Paths: `src/Modules/{BridgeModule,LiveLinkModule,ProblemReportModule,QaModule}.cs` `src/Game/{InputInject,InputSeam,ObjectProbe}.cs` `src/Core/{LogKeeper,UnityErrorLog}.cs` `src/Data/{BridgeCommand,BridgeSetup,CrashFolders,InjectedInputs,LiveGuard,LiveLink,LiveSteps,LogArchive,ProblemReports,QaList,UnityLogFilter,ZipWriter}.cs` `tools/BridgeMcp/` `tests/e2e/` `scripts/{build-mcp,e2e,read-report,sendinput}.py` `scripts/bridge.sh` `qa/` `docs/bridge.md`
+Paths: `src/Modules/{BridgeModule,LiveLinkModule,ProblemReportModule,QaModule}.cs` `src/Game/{InputInject,InputSeam,ObjectProbe}.cs` `src/Core/{LogKeeper,ReportFiles,UnityErrorLog}.cs` `src/Data/{BridgeCommand,BridgeSetup,CrashFolders,InjectedInputs,LiveGuard,LiveLink,LiveSteps,LogArchive,ProblemReports,QaList,UnityLogFilter,ZipWriter}.cs` `tools/BridgeMcp/` `tests/e2e/` `scripts/{build-mcp,e2e,read-report,sendinput}.py` `scripts/bridge.sh` `qa/` `docs/bridge.md`
 
 - Verification **A**: BridgeCommand, BridgeMcp, GpuFault, InjectedInputs, QaList,
   ZipWriter, LogArchive tests; the bridge drives every in-game test and the
