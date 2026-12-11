@@ -209,6 +209,13 @@ tr.focus td { background: #151300; }
 .c-behind-gain { color: var(--behind-gain); }
 .c-behind-lose { color: var(--behind-lose); }
 .c-gold { color: var(--gold); }
+/* A category's board (category.js): the podium's ranks in medal colours. */
+table.board tr.p1 td:first-child { color: var(--gold); }
+table.board tr.p2 td:first-child { color: #c0c0c0; }
+table.board tr.p3 td:first-child { color: #cd7f32; }
+/* A name breaks only where a word cannot fit; a phone drops the date and the rank when set. */
+table.board td.name { overflow-wrap: break-word; }
+@media (max-width: 560px) { table.board .wide { display: none; } }
 .summary td { color: var(--muted); border-bottom: 0; }
 .summary td.r { color: var(--white); }
 @container (max-width: 560px) { .summary td.r { white-space: normal; overflow-wrap: anywhere; } }   /* a long runner name on a phone */

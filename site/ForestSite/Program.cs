@@ -495,6 +495,21 @@ api.MapGet("/categories.txt", (HttpContext c) =>
     if (Categories.Unchanged(c.Request.Headers.IfNoneMatch.ToString(), etag)) return Results.StatusCode(304);
     return Results.Text(text, "text/plain; charset=utf-8");
 }).RequireRateLimiting("read");
+// A published category's board (T-0545; src/Data/CategoryBoard): the run
+// file's Runs tab and the /category page. Unchanged = 304, no body. A
+// draft, hidden or unknown category, or a difficulty it does not have: 404.
+api.MapGet("/categories/{id}/board.txt", (HttpContext c, string id, string difficulty, string view, string runner) =>
+{
+    string text = attempts.CategoryBoardText(id, difficulty, view, runner);
+    if (text == null) return Problem(404, "no such board");
+    string etag = Categories.ETag(text);
+    c.Response.Headers.ETag = etag;
+    c.Response.Headers.CacheControl = "no-cache";
+    if (Categories.Unchanged(c.Request.Headers.IfNoneMatch.ToString(), etag)) return Results.StatusCode(304);
+    return Results.Text(text, "text/plain; charset=utf-8");
+}).RequireRateLimiting("read");
+api.MapGet("/categories/{id}/board", (string id, string difficulty, string view, string runner) =>
+    attempts.CategoryBoardView(id, difficulty, view, runner) is { } b ? Results.Json(b) : Problem(404, "no such board")).RequireRateLimiting("read");
 api.MapGet("/categories/{id}/{version:int}", (string id, int version) =>
     Categories.View(categories.PublishedVersion(id, version)) is { } v ? Results.Json(v) : Problem(404, "no such category version")).RequireRateLimiting("read");
 
@@ -705,7 +720,8 @@ admin.MapDelete("/allowed", (string kind, string text) =>
     attempts.Disallow(kind, text) ? Results.Ok() : Problem(404, "not on the list"));
 // Categories: any admin (author, 2026-10-02: one role at this size).
 admin.MapGet("/categories", () => Results.Json(new { list = categories.AdminList(), lastSync = categories.LastSync(),
-    features = RunCategory.Features.Select(f => new { key = f.Key, label = f.Label, toggle = f.Toggle, def = f.Default }) }));
+    features = RunCategory.Features.Select(f => new { key = f.Key, label = f.Label, toggle = f.Toggle, def = f.Default }),
+    spawns = PlaneSites.ByName().Select(i => new { marker = PlaneSites.All[i].Marker, name = PlaneSites.All[i].Name }) }));
 admin.MapPut("/categories/{id}", async (HttpContext c, string id) =>
 {
     var (saved, error) = categories.Save(id, await Body(c.Request), c.Items["admin"] as string ?? "?");
@@ -772,6 +788,15 @@ app.MapGet("/spot/{**rest}", SpotPage).RequireRateLimiting("read");
 app.MapGet("/admin/{**rest}", Page);
 app.MapGet("/attempt/{id}", AttemptPage).RequireRateLimiting("read");
 app.MapGet("/about", Page);
+// A published category's full board (category.js; the Runs tab's website link).
+app.MapGet("/category/{id}", (HttpContext c, string id) =>
+{
+    c.Response.Headers.CacheControl = "no-cache";
+    var cat = categories.Published().FirstOrDefault(x => x.Id == id);
+    if (cat == null) return Results.Content(indexHtml, "text/html; charset=utf-8");
+    return Results.Content(Pages.WithMeta(indexHtml, cat.Name + " · Forest Practice Runs",
+        "The " + cat.Name + " board: every verified run, fastest first.", siteUrl + "/category/" + id), "text/html; charset=utf-8");
+}).RequireRateLimiting("read");
 // Two YouTube runs side by side (compare.js): the whole comparison is in
 // the query, nothing stored - the link preview says what the page is.
 app.MapGet("/compare", (HttpContext c) =>

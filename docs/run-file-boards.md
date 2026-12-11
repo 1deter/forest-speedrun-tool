@@ -206,6 +206,13 @@ spec, revisions 4-6 above the changes to it.
    paused. forest-ux reviews it in game.
 6. **Site: several runs on the map**, and a single run alone.
 
+**Slice 1 built (2026-12-11):** `board.txt`, the JSON board, the
+`/category/<id>` page, `spawn =` on categories with its /admin field,
+`src/Data/CategoryBoard` - docs/website.md *A category's board*. Open:
+how the Dev build sees **draft** boards (asked: the site never names a
+draft today). The view filters read the mock: Recent = the runners'
+bests newest first, My runs = your finished runs with their verdict.
+
 ### Replays: 60 Hz and visuals (to talk through with the author)
 
 - **60 Hz**: `RunRecorder.SampleInterval` is 1/30 s for the position

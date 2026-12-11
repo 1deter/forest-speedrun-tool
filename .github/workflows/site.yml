@@ -25,6 +25,7 @@ on:
       - 'src/Data/ChoppedTree.cs'
       - 'src/Data/SiteProtocol.cs'
       - 'src/Data/SiteBoard.cs'
+      - 'src/Data/CategoryBoard.cs'
       - 'src/Data/SiteSpots.cs'
       - 'src/Data/AttemptChain.cs'
       - 'src/Data/RunAudit.cs'

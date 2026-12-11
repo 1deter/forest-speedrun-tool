@@ -846,6 +846,48 @@ section**, apart from the runners' spots.
   layers, line and dot) with play, a scrub bar and 1-8x speed. No map when
   the log has fewer than two positions.
 
+### A category's board (2026-12-11, T-0545 slice 1)
+
+The run file's Runs tab reads it (docs/run-file-boards.md); the site's
+board page shows all of it.
+
+- **`GET /api/categories/<id>/board.txt`** (`Attempts.CategoryBoardText`,
+  rate limit `read`, no sign-in, ETag / 304 like `categories.txt`): the
+  text format of `src/Data/CategoryBoard` (header comment: `board|` line,
+  the asking runner's `you|` line, up to 50 `run|` lines: rank, attempt,
+  runner, final timer ms, when set, **rank when set**, verdict, the timer
+  at each `split` line, name). Query: `view=top|recent|mine`,
+  `difficulty=` one of the category's (`RunCategory.NewGameDifficulties`:
+  `any` = all four, `hard` = Hard and Hard Survival, each its own board;
+  none = all of them together; one difficulty = the category's board),
+  `runner=` (their `you|` line; the mine view lists their finished runs
+  with any verdict). Official's rule for who is listed: green, or amber
+  approved by a moderator, never one `OfficialRefusal` names; each runner
+  once (top: fastest first, ties share a rank; recent: newest first).
+  **Rank when set**: 1 + the other runners' bests set before it that were
+  faster (the attempt's start code time). The played difficulty is the
+  report's new-game difficulty (it tells Hard Survival apart), else the
+  game's. A draft, hidden or unknown category or a difficulty it does not
+  have: 404 - drafts are never named. Kept like Official (the same stamp,
+  two minutes); the per-attempt cache (`Brief`) now also holds the
+  difficulty and split times, so a board never replays a judged log.
+- **`GET /api/categories/<id>/board`**: the same as JSON for the page,
+  every runner (up to 2000 runs read), with the category's name, its
+  difficulties (empty for one) and the suggested spawn's name.
+- **`/category/<id>`** (`category.js`): the full board - difficulty and
+  Top times / Recent chips (links: `?difficulty=`, `?view=`, `?runner=`
+  for one runner's runs), runners and the suggested plane spawn, the
+  table (#, runner linking to the attempt, time at 3 decimals, date, rank
+  when set; the podium in medal colours; a phone drops date and rank when
+  set). The page's title names the category only when it is published.
+- **The suggested plane spawn**: `spawn = <marker>` on a category
+  (`RunCategory.Spawn`, a `PlaneSites` marker; unknown ones dropped),
+  edited on /admin's Categories form (*Suggested plane spawn*, the sites
+  from `GET /api/admin/categories`' `spawns`), served in `board.txt`.
+- Tested: `CategoryBoardTests` (format), `AttemptTests.CategoryBoard_*`
+  (board rules, HTTP, 304, drafts); the smoke publishes a category after
+  its API checks and opens its page.
+
 ## Compare: two YouTube runs side by side (2026-10-04)
 
 maks's request (QA `1554074251831672943`, with a retiming tool's panel as

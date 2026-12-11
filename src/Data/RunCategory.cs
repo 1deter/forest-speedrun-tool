@@ -32,6 +32,9 @@ namespace ForestOverlay.Data
     //   creative = no                 any / yes / no
     //   multiplayer = no              any / yes / no
     //   spot = s-0123456789ab         the community run spot (optional)
+    //   spawn = planecrashPos14       the moderators' suggested plane spawn
+    //                                 (a PlaneSites marker; optional, T-0545):
+    //                                 preselected and marked in the Runs tab
     //   start = newgame               newgame / hand: how an attempt starts
     //                                 (newgame: the game's own new game at
     //                                 the category's difficulty and the
@@ -115,6 +118,9 @@ namespace ForestOverlay.Data
         public string Creative = "any";
         public string Multiplayer = "any";
         public string Spot = "";
+        /// The moderators' suggested plane spawn: a PlaneSites marker, ""
+        /// when none (T-0545). An unknown marker is dropped when read.
+        public string Spawn = "";
         public const string StartNewGame = "newgame";
         public const string StartByHand = "hand";
         /// How an attempt starts: StartNewGame or StartByHand (the default).
@@ -272,6 +278,7 @@ namespace ForestOverlay.Data
                     case "creative": c.Creative = OneOf(value, "any", "any", "yes", "no"); break;
                     case "multiplayer": c.Multiplayer = OneOf(value, "any", "any", "yes", "no"); break;
                     case "spot": c.Spot = value.Trim(); break;
+                    case "spawn": c.Spawn = PlaneSites.Find(value.Trim()) != null ? value.Trim() : ""; break;
                     case "start": c.Start = OneOf(value, StartByHand, StartByHand, StartNewGame); break;
                     case "antisplice": c.AntiSplice = value.Trim() != "off"; break;
                     case "amber": c.AmberAccepted = value.Trim() != "not accepted"; break;
@@ -318,6 +325,7 @@ namespace ForestOverlay.Data
             Line(sb, "creative", Creative);
             Line(sb, "multiplayer", Multiplayer);
             if (Spot.Length > 0) Line(sb, "spot", Spot);
+            if (Spawn.Length > 0) Line(sb, "spawn", Spawn);
             if (Start != StartByHand) Line(sb, "start", Start);
             Line(sb, "antisplice", AntiSplice ? "on" : "off");
             Line(sb, "amber", AmberAccepted ? "accepted" : "not accepted");

@@ -133,7 +133,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     public static object View(RunCategory c) => c == null ? null : new
     {
         id = c.Id, name = c.Name, version = c.Version, status = c.Status, difficulty = c.Difficulty, creative = c.Creative,
-        multiplayer = c.Multiplayer, start = c.Start, spot = c.Spot, antisplice = c.AntiSplice, amber = c.AmberAccepted,
+        multiplayer = c.Multiplayer, start = c.Start, spot = c.Spot, spawn = c.Spawn, antisplice = c.AntiSplice, amber = c.AmberAccepted,
         banned = c.Banned, rules = c.Rules, src = c.Source, logcap = c.LogCap,
         caps = c.ItemCaps.Select(k => new { name = k.Key, cap = k.Value }).ToList(),
         features = RunCategory.Features.Select(f => new { key = f.Key, label = f.Label, policy = c.Policy(f.Key) }).ToList(),

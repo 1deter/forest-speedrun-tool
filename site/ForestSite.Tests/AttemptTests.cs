@@ -1155,6 +1155,133 @@ public sealed class AttemptTests : IDisposable
         Assert.Equal("[]", await _http.GetStringAsync("/api/official"));
     }
 
+    // --- a category's board (T-0545) ------------------------------------------------
+
+    private const string Runner3 = "r-00000000000000cc";
+
+    /// A finished attempt with `split` lines at these timer times.
+    private static string SplitLog(string id, string runner, long timerMs, string nonce, string report, params long[] splits)
+    {
+        var c = new AttemptChain();
+        c.Header(id, runner, "Runner " + runner.Substring(16), "test", "any", "", "h", "seed", new DateTime(2026, 10, 4, 12, 0, 0, DateTimeKind.Utc));
+        c.Step(300, 0, true, 0, 0, 0);
+        c.Nonce(300, nonce);
+        for (int i = 0; i < splits.Length; i++) c.Split(400 + i, i, splits[i]);
+        c.Step(1000, 1000, true, 1, 0, 0);
+        c.Step(2000, 2000, true, 2, 0, 0);
+        c.Step(3000, 3000, true, 3, 0, 0);
+        c.End(3100, "finished", timerMs);
+        return c.Text + AttemptChain.ReportMarker + "\n" + report;
+    }
+
+    [Fact]
+    public void CategoryBoard_EachRunnersBest_ByDifficulty_RankWhenSet_Views_Splits_DraftsNeverNamed()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "forest-site-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            long now = Issued;
+            var store = new Store(dir);
+            var categories = new Categories(store, () => now);
+            var any = new RunCategory { Id = "any", Name = "Any%", Status = "published", Difficulty = "any", Spawn = "planecrashPos14" };
+            Assert.Null(categories.Save("any", any.Format(), "admin").error);
+            Assert.Null(categories.Save("secret", new RunCategory { Id = "secret", Name = "Secret", Status = "draft" }.Format(), "admin").error);
+            var a = new Attempts(store, dir, () => now, categories);
+            string Played(string d) => Report(r => { r.Difficulty = d == "HardSurvival" ? "Hard" : d; r.NewGameDifficulty = d; r.NewGameSpawn = "planecrashPos14"; r.NewGameHash = r.ExpectedNewGameHash(); });
+            void Up(int n, string runner, long timerMs, string difficulty, string report = null, string category = "any", params long[] splits)
+            {
+                now += 60_000;   // each attempt a minute after the last
+                string nonce = System.Text.Json.JsonSerializer.SerializeToNode(a.Start(runner, AId(n), category, "").Body)!["nonce"]!.GetValue<string>();
+                Assert.Equal(200, a.Log(runner, AId(n), SplitLog(AId(n), runner, timerMs, nonce, report ?? Played(difficulty), splits)).Status);
+            }
+            Up(1, Runner, 3_000, "Normal");
+            Up(2, Runner, 2_500, "Normal", null, "any", 1_000, 2_000);
+            Up(3, Runner2, 2_800, "Normal");
+            Up(4, Runner2, 2_000, "HardSurvival");
+            Up(5, Runner3, 1_000, "Normal", Report(r => { r.Difficulty = "Normal"; r.OtherPlugins.Add(Mod); }));   // red
+            Up(6, Runner, 900, "Normal", null, "secret");
+
+            CategoryBoardData Board(string difficulty = null, string view = null, string runner = null) =>
+                CategoryBoard.Parse(a.CategoryBoardText("any", difficulty, view, runner));
+
+            // Every difficulty: each runner's best, the red run nowhere.
+            var all = Board();
+            Assert.Equal(("any", "", "top", 2, "planecrashPos14"), (all.CategoryId, all.Difficulty, all.View, all.Runners, all.SuggestedSpawn));
+            Assert.Equal(new[] { AId(4), AId(2) }, all.Runs.Select(r => r.AttemptId));
+            Assert.Equal(new[] { 1, 2 }, all.Runs.Select(r => r.Rank));
+            Assert.Null(all.You);
+
+            // Normal: A's 2.5 s first, B's 2.8 s - set when A's best was there already.
+            var normal = Board("normal", null, Runner);
+            Assert.Equal("Normal", normal.Difficulty);
+            Assert.Equal(new[] { AId(2), AId(3) }, normal.Runs.Select(r => r.AttemptId));
+            Assert.Equal(new[] { 1, 2 }, normal.Runs.Select(r => r.RankWhenSet));
+            Assert.Equal(new long[] { 1_000, 2_000 }, normal.Runs[0].SplitsMs);
+            // The name is the registered runner's (none registered here).
+            Assert.Equal(("", "green", Issued + 120_000), (normal.Runs[0].Name, normal.Runs[0].Verdict, normal.Runs[0].SetMs));
+            Assert.Equal((1, AId(2)), (normal.You.Rank, normal.You.AttemptId));
+            // Hard Survival is its own board (a new-game start names it).
+            Assert.Equal(new[] { AId(4) }, Board("HardSurvival").Runs.Select(r => r.AttemptId));
+            Assert.Empty(Board("Hard").Runs);
+            Assert.Equal(0, Board("Peaceful").Runners);
+
+            // Recent: the runners' bests, newest first.
+            Assert.Equal(new[] { AId(3), AId(2) }, Board("Normal", "recent").Runs.Select(r => r.AttemptId));
+            // Mine: the runner's finished runs, newest first, any verdict; rank only on the best.
+            var mine = Board("Normal", "mine", Runner);
+            Assert.Equal(new[] { AId(2), AId(1) }, mine.Runs.Select(r => r.AttemptId));
+            Assert.Equal(new[] { 1, 0 }, mine.Runs.Select(r => r.Rank));
+            var red = Board(null, "mine", Runner3);
+            Assert.Equal(("red", 0, 0), (red.Runs.Single().Verdict, red.Runs.Single().Rank, red.Runs.Single().RankWhenSet));
+            Assert.Null(red.You);
+            Assert.Empty(Board(null, "mine", null).Runs);             // no runner named: nothing
+            Assert.Empty(Board(null, "mine", "r-NOTANID").Runs);
+
+            // A draft, an unknown category, a difficulty it does not have: no board.
+            Assert.Null(a.CategoryBoardText("secret", null, null, null));
+            Assert.Null(a.CategoryBoardText("nope", null, null, null));
+            Assert.Null(a.CategoryBoardText("any", "Nightmare", null, null));
+            var normalOnly = new RunCategory { Id = "any", Name = "Any%", Status = "published", Difficulty = "normal" };
+            Assert.Null(categories.Save("any", normalOnly.Format(), "admin").error);
+            Assert.Null(a.CategoryBoardText("any", "Hard", null, null));
+            // One difficulty: the board is the category's, whatever was asked.
+            Assert.Equal("", Board("Normal").Difficulty);
+            Assert.Equal("", Board().SuggestedSpawn);   // the new version has none
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
+    [Fact]
+    public async Task CategoryBoard_OverHttp_ETag304_404ForADraft_AndThePage()
+    {
+        string token = await Register(Runner);
+        Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts/" + AId(1) + "/log",
+            new StringContent(FinishedLog(AId(1), "any-normal", 2_000, nonce: await StartOnline(token, AId(1), "any-normal")), Encoding.UTF8, "text/plain"))).StatusCode);
+        await PutCategory("any-normal", "Any% - Normal", "draft");
+        Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/categories/any-normal/board.txt")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/categories/any-normal/board")).StatusCode);
+        string page = await _http.GetStringAsync("/category/any-normal");
+        Assert.DoesNotContain("Any% - Normal", page);                // a draft's name never leaves the site
+
+        await PutCategory("any-normal", "Any% - Normal", "published");
+        var r = await _http.GetAsync("/api/categories/any-normal/board.txt?runner=" + Runner);
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        var board = CategoryBoard.Parse(await r.Content.ReadAsStringAsync());
+        Assert.Equal((1, AId(1)), (board.Runners, board.You.AttemptId));
+        var again = new HttpRequestMessage(HttpMethod.Get, "/api/categories/any-normal/board.txt?runner=" + Runner);
+        again.Headers.TryAddWithoutValidation("If-None-Match", r.Headers.ETag!.ToString());
+        Assert.Equal(HttpStatusCode.NotModified, (await _http.SendAsync(again)).StatusCode);
+
+        var json = JsonNode.Parse(await _http.GetStringAsync("/api/categories/any-normal/board"))!;
+        Assert.Equal(("Any% - Normal", 1, AId(1)), ((string)json["name"], (int)json["runners"], (string)json["runs"]![0]!["id"]));
+        Assert.Empty(json["difficulties"]!.AsArray());             // one difficulty: no picker
+        Assert.Contains("Any% - Normal", await _http.GetStringAsync("/category/any-normal"));
+    }
+
     [Fact]
     public void OfficialRefusal_NoStartCode_OrATimerLongerThanTheAttempt()
     {

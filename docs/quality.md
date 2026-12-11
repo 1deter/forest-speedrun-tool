@@ -93,7 +93,7 @@ Paths: `src/Modules/SavestateModule.cs` `src/Game/SavestateBridge.cs` `src/Game/
 
 ### Timed runs
 
-Paths: `src/Modules/PracticeRunModule*.cs` `src/Modules/RunTimerModule*.cs` `src/Modules/RunResultsModule.cs` `src/Core/{IRunTimerListener,SplitStyles}.cs` `src/Modules/{RunUploadModule,TimerModule}.cs` `src/Game/{ActionRecorder,AnimReader,ArmsReplica,BuildWatch,GameEvents,ItemCounter,ItemCounts,LatePass,PlayerStateReader,ReplayDraw,RibbonMesh,RunnerIdentity,WorldEvents}.cs` `src/Data/{AnimTrack,ArmCause,AttemptFormat,AttemptStore,BusEvents,ClockText,InputTracks,LineBuffer,LoadTimes,LssAutoSplit,LssFile,ReplayCamera,CheckpointMarks,MarkLabels,ItemSnapshot,ItemWords,ExtraLines,ReplayLabels,ReplayMarks,ReplayStats,ReplayValues,RestartHold,RibbonPath,RunHistory,RunLineRules,RunRecorder,RunResults,RunTimer,RunTiming,SiteBoard,SiteProtocol,SiteSpots,SpeedGraph,SpeedRamp,SplitSequence,SplitTable,TimerText}.cs`
+Paths: `src/Modules/PracticeRunModule*.cs` `src/Modules/RunTimerModule*.cs` `src/Modules/RunResultsModule.cs` `src/Core/{IRunTimerListener,SplitStyles}.cs` `src/Modules/{RunUploadModule,TimerModule}.cs` `src/Game/{ActionRecorder,AnimReader,ArmsReplica,BuildWatch,GameEvents,ItemCounter,ItemCounts,LatePass,PlayerStateReader,ReplayDraw,RibbonMesh,RunnerIdentity,WorldEvents}.cs` `src/Data/{AnimTrack,ArmCause,AttemptFormat,AttemptStore,BusEvents,ClockText,InputTracks,LineBuffer,LoadTimes,LssAutoSplit,LssFile,ReplayCamera,CheckpointMarks,MarkLabels,ItemSnapshot,ItemWords,ExtraLines,ReplayLabels,ReplayMarks,ReplayStats,ReplayValues,RestartHold,RibbonPath,RunHistory,RunLineRules,RunRecorder,RunResults,RunTimer,RunTiming,CategoryBoard,SiteBoard,SiteProtocol,SiteSpots,SpeedGraph,SpeedRamp,SplitSequence,SplitTable,TimerText}.cs`
 
 Segments, checkpoints, splits, ghosts, run lines, replays, results,
 LiveSplit, uploads.
@@ -312,7 +312,7 @@ Paths: `src/Core/{UpdateChecker,UpdaterInstaller,WebRequest}.cs` `src/Game/ModAp
 
 ### Site app
 
-Paths: `site/CLAUDE.md` `site/nuget.config` `site/ForestSite/*` `site/ForestSite/GameCode/` `site/ForestSite/wwwroot/{admin.js,app.js,attempt.js,compare.js,index.html,items.json,style.css}` `site/deploy/` `.github/workflows/site.yml` `scripts/site-smoke.py` `docs/website.md` `docs/areas/site.md`
+Paths: `site/CLAUDE.md` `site/nuget.config` `site/ForestSite/*` `site/ForestSite/GameCode/` `site/ForestSite/wwwroot/{admin.js,app.js,attempt.js,category.js,compare.js,index.html,items.json,style.css}` `site/deploy/` `.github/workflows/site.yml` `scripts/site-smoke.py` `docs/website.md` `docs/areas/site.md`
 
 Spots, runs, attempts, categories, admin, the API, the PB webhook.
 - Verification **A**: 99 tests (Api, Attempt, Category); the browser smoke

@@ -379,17 +379,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         if (_categories == null) return new List<object>();
         var published = _categories.Published().ToList();
         if (published.Count == 0) return new List<object>();
-        string stamp;
-        using (var c0 = _store.Open())
-        {
-            using var s = c0.CreateCommand();
-            s.CommandText = @"SELECT COUNT(*), COALESCE(MAX(log_ms), 0), COUNT(approved_ms), COALESCE(MAX(approved_ms), 0)
-                              FROM attempts WHERE end_reason = 'finished'";
-            using var r = s.ExecuteReader();
-            r.Read();
-            stamp = Volatile.Read(ref _allowedVersion) + "|" + r.GetInt64(0) + "|" + r.GetInt64(1) + "|" + r.GetInt64(2) + "|" + r.GetInt64(3) + "|" +
-                    string.Join(",", published.Select(p => p.Id + "=" + p.Name));
-        }
+        string stamp = OfficialStamp(published);
         lock (_judged)
             if (_officialList != null && _officialStamp == stamp && _now() - _officialAt < 120_000) return _officialList;
 
@@ -442,6 +432,152 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         return list;
     }
 
+    /// What the official lists depend on: the finished attempts, their
+    /// approvals, the allow-list and the published categories. Unchanged:
+    /// a list made under it still holds.
+    private string OfficialStamp(List<RunCategory> published)
+    {
+        using var c0 = _store.Open();
+        using var s = c0.CreateCommand();
+        s.CommandText = @"SELECT COUNT(*), COALESCE(MAX(log_ms), 0), COUNT(approved_ms), COALESCE(MAX(approved_ms), 0)
+                          FROM attempts WHERE end_reason = 'finished'";
+        using var r = s.ExecuteReader();
+        r.Read();
+        return Volatile.Read(ref _allowedVersion) + "|" + r.GetInt64(0) + "|" + r.GetInt64(1) + "|" + r.GetInt64(2) + "|" + r.GetInt64(3) + "|" +
+               string.Join(",", published.Select(p => p.Id + "=" + p.Name + "=" + p.Version));
+    }
+
+    // --- a category's board (T-0545; src/Data/CategoryBoard) ---------------------------
+
+    /// One finished attempt of a category, judged.
+    private sealed record BoardRun(string Id, string Runner, string Name, long Timer, long At, string Verdict, bool Accepted,
+                                   string Difficulty, long[] SplitsMs);
+
+    private readonly Dictionary<string, (string Stamp, long At, List<BoardRun> Runs)> _boardRuns = new();
+
+    /// A published category's finished attempts (the OfficialRead fastest),
+    /// each judged once and kept as Official keeps its list.
+    private List<BoardRun> BoardRuns(RunCategory cat, string stamp)
+    {
+        lock (_judged)
+            if (_boardRuns.TryGetValue(cat.Id, out var hit) && hit.Stamp == stamp && _now() - hit.At < 120_000) return hit.Runs;
+        var rows = new List<(string Id, string Runner, string Name, long Timer, long At)>();
+        using (var c = _store.Open())
+        {
+            using var cmd = c.CreateCommand();
+            cmd.CommandText = @"SELECT a.id, a.runner_id, COALESCE(r.name, ''), a.final_timer_ms, COALESCE(a.issued_ms, a.log_ms)
+                                FROM attempts a LEFT JOIN runners r ON r.id = a.runner_id
+                                WHERE (a.category = $id OR a.category = $name COLLATE NOCASE)
+                                  AND a.end_reason = 'finished' AND a.log_ms IS NOT NULL AND a.final_timer_ms > 0
+                                ORDER BY a.final_timer_ms, a.id LIMIT $n";
+            cmd.Parameters.AddWithValue("$id", cat.Id);
+            cmd.Parameters.AddWithValue("$name", cat.Name);
+            cmd.Parameters.AddWithValue("$n", OfficialRead);
+            using var r = cmd.ExecuteReader();
+            while (r.Read()) rows.Add((r.GetString(0), r.GetString(1), r.GetString(2), r.GetInt64(3), r.GetInt64(4)));
+        }
+        var list = new List<BoardRun>(rows.Count);
+        foreach (var x in rows)
+        {
+            var row = Row(x.Id);
+            if (row?.LogMs == null) continue;
+            var b = BriefOf(x.Id, row);
+            bool ok = OfficialRefusal(row.Nonce, row.EndMs, row.FinalTimerMs) == null &&
+                      b.Verdict switch { "green" => true, "amber" => row.ApprovedBy != null, _ => false };
+            string verdict = ok ? (b.Verdict == "amber" ? "approved" : "green") : b.Verdict == "green" ? "amber" : b.Verdict;
+            list.Add(new BoardRun(x.Id, x.Runner, x.Name, x.Timer, x.At, verdict, ok, b.Difficulty, b.SplitsMs));
+        }
+        lock (_judged) _boardRuns[cat.Id] = (stamp, _now(), list);
+        return list;
+    }
+
+    /// A published category's board as text (src/Data/CategoryBoard); null
+    /// when the category is not published (drafts are never named) or the
+    /// difficulty is not one of the category's. Green runs only, an amber
+    /// one once a moderator approves it - Official's rule; the mine view
+    /// also lists the asking runner's other finished runs with their
+    /// verdict.
+    public string CategoryBoardText(string categoryId, string difficulty, string view, string runner) =>
+        CategoryBoardOf(categoryId, difficulty, view, runner, CategoryBoard.Max) is { } b ? CategoryBoard.Write(b.Board) : null;
+
+    /// The same board for the site's /category page: every runner (up to
+    /// OfficialRead runs read), the category's name and difficulties.
+    public object CategoryBoardView(string categoryId, string difficulty, string view, string runner)
+    {
+        var b = CategoryBoardOf(categoryId, difficulty, view, runner, OfficialRead);
+        if (b == null) return null;
+        object Run(CategoryRun r) => r == null ? null : new
+        {
+            rank = r.Rank, id = r.AttemptId, runner = r.RunnerId, name = r.Name, timerMs = r.TimerMs, at = Iso(r.SetMs),
+            rankWhenSet = r.RankWhenSet, verdict = r.Verdict,
+        };
+        var d = b.Board;
+        return new
+        {
+            id = d.CategoryId, name = b.Category.Name, difficulty = d.Difficulty, difficulties = b.Offered, view = d.View,
+            runners = d.Runners, spawn = d.SuggestedSpawn, spawnName = d.SuggestedSpawn.Length > 0 ? PlaneSites.NameOf(d.SuggestedSpawn) : "",
+            you = Run(d.You), runs = d.Runs.Select(Run).ToList(),
+        };
+    }
+
+    private sealed record BoardOf(RunCategory Category, string[] Offered, CategoryBoardData Board);
+
+    private BoardOf CategoryBoardOf(string categoryId, string difficulty, string view, string runner, int max)
+    {
+        var published = _categories?.Published() ?? new List<RunCategory>();
+        var cat = published.FirstOrDefault(c => c.Id == categoryId);
+        if (cat == null) return null;
+        string[] offered = cat.NewGameDifficulties();
+        string diff = "";
+        if (!string.IsNullOrEmpty(difficulty))
+        {
+            diff = PlaneSites.Difficulty(difficulty);
+            if (diff == null || Array.IndexOf(offered, diff) < 0) return null;
+            if (offered.Length == 1) diff = "";   // one difficulty: the board is the category's
+        }
+        view = CategoryBoard.ViewOf(view);
+        if (!RunnerIds.Valid(runner)) runner = null;
+
+        var all = BoardRuns(cat, OfficialStamp(published)).Where(r => diff.Length == 0 || r.Difficulty == diff).ToList();
+        var accepted = all.Where(r => r.Accepted).ToList();
+        // Each runner's best (rows come fastest first, the id breaking ties).
+        var bests = accepted.GroupBy(r => r.Runner).Select(g => g.First()).OrderBy(r => r.Timer).ThenBy(r => r.Id, StringComparer.Ordinal).ToList();
+        var rank = new Dictionary<string, int>();
+        for (int i = 0; i < bests.Count; i++)
+            rank[bests[i].Id] = i > 0 && bests[i].Timer == bests[i - 1].Timer ? rank[bests[i - 1].Id] : i + 1;
+
+        // Its place among the other runners' bests the moment it was set.
+        int WhenSet(BoardRun run)
+        {
+            if (!run.Accepted) return 0;
+            var before = new Dictionary<string, long>();
+            foreach (var o in accepted)
+                if (o.Runner != run.Runner && o.At < run.At && (!before.TryGetValue(o.Runner, out long t) || o.Timer < t)) before[o.Runner] = o.Timer;
+            return 1 + before.Values.Count(t => t < run.Timer);
+        }
+        CategoryRun Line(BoardRun r) => new CategoryRun
+        {
+            Rank = rank.TryGetValue(r.Id, out int k) ? k : 0, AttemptId = r.Id, RunnerId = r.Runner, Name = r.Name, TimerMs = r.Timer,
+            SetMs = r.At, RankWhenSet = WhenSet(r), Verdict = r.Verdict, SplitsMs = r.SplitsMs,
+        };
+
+        IEnumerable<BoardRun> rows = view switch
+        {
+            CategoryBoard.Recent => bests.OrderByDescending(r => r.At).ThenBy(r => r.Id, StringComparer.Ordinal),
+            CategoryBoard.Mine => runner == null ? Enumerable.Empty<BoardRun>()
+                : all.Where(r => r.Runner == runner).OrderByDescending(r => r.At).ThenBy(r => r.Id, StringComparer.Ordinal),
+            _ => bests,
+        };
+        var board = new CategoryBoardData
+        {
+            CategoryId = cat.Id, Difficulty = diff, View = view, Runners = bests.Count, SuggestedSpawn = cat.Spawn,
+        };
+        var mine = runner == null ? null : bests.FirstOrDefault(r => r.Runner == runner);
+        if (mine != null) board.You = Line(mine);
+        foreach (var r in rows.Take(max)) board.Runs.Add(Line(r));
+        return new BoardOf(cat, offered.Length > 1 ? offered : Array.Empty<string>(), board);
+    }
+
     // --- the judged log, cached (security audit, 2026-10-04) --------------------------
 
     /// What a view works out from a stored log: the replay of up to 4 MB, the
@@ -465,7 +601,14 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     /// verdict, and with the views' cache full each new log made it replay
     /// all of them again (security audit, 2026-10-11: a runner's 500 red
     /// 4 MB logs were 2 GB of replay per /api/official). Valid as a view is.
-    private readonly Dictionary<string, (long LogMs, int AllowedVersion, string CategoryId, int CategoryVersion, bool CategoryFound, string Verdict)> _verdicts = new();
+    private readonly Dictionary<string, Brief> _verdicts = new();
+
+    /// What the official lists need of a judged attempt, a few bytes each:
+    /// its verdict, the difficulty it was played at (PlaneSites' spelling;
+    /// "" when the report has none) and the timer at each `split` line
+    /// (the category board, T-0545).
+    private sealed record Brief(long LogMs, int AllowedVersion, string CategoryId, int CategoryVersion, bool CategoryFound, string Verdict,
+                                string Difficulty, long[] SplitsMs);
     private long _judgedWeight;
     private int _allowedVersion;
 
@@ -480,15 +623,27 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         (categoryFound || categoryId.Length == 0 || _categories?.Version(categoryId, categoryVersion) == null);
 
     /// An ended attempt's verdict, from either cache before a replay.
-    private string VerdictOf(string id, AttemptRow row)
+    private string VerdictOf(string id, AttemptRow row) => BriefOf(id, row).Verdict;
+
+    /// An ended attempt's brief, from the cache before a replay.
+    private Brief BriefOf(string id, AttemptRow row)
     {
         lock (_judged)
         {
             if (_verdicts.TryGetValue(id, out var v) && Holds(row, v.LogMs, v.AllowedVersion, v.CategoryId, v.CategoryVersion, v.CategoryFound))
-                return v.Verdict;
+                return v;
         }
-        return JudgedLog(id, row).Verdict;
+        var j = JudgedLog(id, row);
+        lock (_judged)
+            if (_verdicts.TryGetValue(id, out var v)) return v;
+        return new Brief(j.LogMs, j.AllowedVersion, j.CategoryId, j.CategoryVersion, j.CategoryFound, j.Verdict, "", Array.Empty<long>());
     }
+
+    /// The difficulty a report says the game was played at, as PlaneSites
+    /// spells it: a new-game start's own (it tells Hard Survival apart),
+    /// else the game's setup; "" when neither reads.
+    public static string PlayedDifficulty(RunReport r) =>
+        PlaneSites.Difficulty(r.NewGameDifficulty) ?? PlaneSites.Difficulty(r.Difficulty) ?? "";
 
     private Judged JudgedLog(string id, AttemptRow row)
     {
@@ -535,7 +690,8 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             Categories.StartView(parsed));
         lock (_judged)
         {
-            _verdicts[id] = (j.LogMs, j.AllowedVersion, j.CategoryId, j.CategoryVersion, j.CategoryFound, j.Verdict);
+            _verdicts[id] = new Brief(j.LogMs, j.AllowedVersion, j.CategoryId, j.CategoryVersion, j.CategoryFound, j.Verdict,
+                                      PlayedDifficulty(parsed), replay.SplitLines.Select(s => s.TimerMs).ToArray());
             if (_judged.Remove(id, out var old)) _judgedWeight -= old.Weight;
             if (j.Weight <= MaxCachedLog)
             {

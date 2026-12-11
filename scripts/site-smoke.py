@@ -37,6 +37,8 @@ SPOT = "s-5a0ce0000001"   # the fixture's segment
 RUNNER = "r-00000000000000aa"  # the fixture run's runner (an upload must come from its owner)
 WAIT_START = 90            # s for the site to answer
 WAIT_PAGE = 20             # s for a page to render
+ADMIN = secrets.token_hex(16)   # this run's owner token (the temp site's only admin)
+BOARD = "smoke-board"      # a category published after the API checks (its board page)
 
 # (path, text the rendered page must show); {spot} / {attempt} filled in.
 PAGES = [
@@ -45,6 +47,7 @@ PAGES = [
     ("/compare", None),
     ("/spot/{spot}", "Test dash"),
     ("/attempt/{attempt}", "Run attempt"),
+    ("/category/" + BOARD, "Smoke board"),
 ]
 
 
@@ -76,7 +79,7 @@ def site_env(data_dir):
     for k in ("FOREST_DISCORD_WEBHOOK", "FOREST_SITE_URL", "FOREST_ORIGIN_SECRET"):
         env.pop(k, None)
     env.update({"FOREST_DATA": data_dir, "FOREST_SRC_SYNC": "off",
-                "FOREST_ADMIN_TOKEN": secrets.token_hex(16), "ASPNETCORE_ENVIRONMENT": "Production",
+                "FOREST_ADMIN_TOKEN": ADMIN, "ASPNETCORE_ENVIRONMENT": "Production",
                 "Logging__LogLevel__Default": "Warning"})
     return env
 
@@ -121,6 +124,24 @@ def seed(base):
     if st != 200:
         fails.append("start an attempt: %d %s" % (st, text[:200]))
     return attempt, fails
+
+
+def publish_board(base):
+    """A published category with no runs, for its board page (T-0545).
+    After check_api: until then nothing is published, as on the live site."""
+    text = "[category]\nid = %s\nname = Smoke board\nversion = 0\nstatus = published\n" % BOARD
+    req = urllib.request.Request(base + "/api/admin/categories/" + BOARD, data=text.encode("utf-8"), method="PUT")
+    req.add_header("X-Admin-Token", ADMIN)
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            st, body = r.status, ""
+    except urllib.error.HTTPError as e:
+        st, body = e.code, e.read().decode("utf-8", "replace")
+    if st != 200:
+        return ["publish the board's category: %d %s" % (st, body[:200])]
+    st, body = http(base, "GET", "/api/categories/%s/board.txt" % BOARD)
+    return [] if st == 200 and body.startswith("forest-category-board 1") else \
+        ["GET the category board: %d %s" % (st, body[:200])]
 
 
 def check_api(base, attempt):
@@ -233,6 +254,7 @@ def main(argv=None):
                 attempt, fails = seed(base)
                 if attempt:
                     fails += check_api(base, attempt)
+                    fails += publish_board(base)
                     results = check_pages(base, attempt, a.headed)
         finally:
             proc.terminate()

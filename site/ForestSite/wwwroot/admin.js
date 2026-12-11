@@ -293,6 +293,7 @@ function categoryText(c) {
     "difficulty = " + c.difficulty, "creative = " + c.creative, "multiplayer = " + c.multiplayer];
   if (c.start === "newgame") lines.push("start = newgame");
   if (c.spot) lines.push("spot = " + one(c.spot));
+  if (c.spawn) lines.push("spawn = " + one(c.spawn));
   lines.push("antisplice = " + (c.antisplice ? "on" : "off"), "amber = " + (c.amber ? "accepted" : "not accepted"));
   for (const f of c.features) lines.push("feature " + f.key + " = " + f.policy);
   if (c.logcap > 0) lines.push("logcap = " + c.logcap);
@@ -322,7 +323,7 @@ function categoriesView(data, spots) {
   function toggle(x) {
     const ed = editors.get(x.id);
     if (ed && ed.dirty()) { bar.blocked(); return; }   // closing would drop its changes
-    if (ed) editors.delete(x.id); else editors.set(x.id, categoryEditor(x, data.features, spots, refresh));
+    if (ed) editors.delete(x.id); else editors.set(x.id, categoryEditor(x, data.features, spots, refresh, data.spawns || []));
     render();
   }
   function render() {
@@ -377,7 +378,7 @@ function categoriesView(data, spots) {
     if (!name || !name.trim()) return;
     const id = slug(name.trim());
     if (list.some(x => x.id === id)) { sync.say("A category with that id exists: " + id); return; }
-    const c = { id, name: name.trim(), status: "draft", difficulty: "any", creative: "any", multiplayer: "any", start: "byhand", spot: "", antisplice: true,
+    const c = { id, name: name.trim(), status: "draft", difficulty: "any", creative: "any", multiplayer: "any", start: "byhand", spot: "", spawn: "", antisplice: true,
       amber: true, banned: [], rules: [], src: "", logcap: 0, caps: [], features: data.features.map(f => ({ key: f.key, label: f.label, policy: f.def })) };
     adminCall("PUT", "/categories/" + id, categoryText(c)).then(() => adminPage("categories"), e => sync.say("Failed: " + e.message));
   }
@@ -396,7 +397,7 @@ function categoriesView(data, spots) {
 
 /// One category's form. It does not save itself: the page's unsaved-changes bar calls collect()
 /// (the category to PUT, or null with the reason under the form); onChange runs on every edit.
-function categoryEditor(x, features, spots, onChange) {
+function categoryEditor(x, features, spots, onChange, spawns) {
   const c = x.category;
   const stop = e => e.stopPropagation();
   const field = (label, input, hint) => el("label", { class: "field" }, el("span", null, label), input, hint ? el("span", { class: "sub" }, hint) : null);
@@ -415,6 +416,7 @@ function categoryEditor(x, features, spots, onChange) {
   const spot = select(c.spot || "", [["", "None"], ...runSpots.map(s => [s.id, s.name])]);
   if (c.spot && !runSpots.some(s => s.id === c.spot)) spot.append(el("option", { value: c.spot, selected: "" }, c.spot + " (not a community spot now)"));
   spot.value = c.spot || "";
+  const spawn = select(c.spawn || "", [["", "None"], ...spawns.map(s => [s.marker, s.name])]);
   const anti = el("input", { type: "checkbox", checked: c.antisplice ? "" : null });
   const amber = el("input", { type: "checkbox", checked: c.amber ? "" : null });
   const banned = el("textarea", { rows: 4 }, c.banned.join("\n"));
@@ -435,7 +437,7 @@ function categoryEditor(x, features, spots, onChange) {
   function collect() {
     const out = {
       id: x.id, name: name.value.trim(), status: status.value, difficulty: difficulty.value, creative: creative.value, multiplayer: multiplayer.value,
-      start: start.value, spot: spot.value, antisplice: anti.checked, amber: amber.checked, src: c.src,
+      start: start.value, spot: spot.value, spawn: spawn.value, antisplice: anti.checked, amber: amber.checked, src: c.src,
       banned: banned.value.split("\n").map(s => s.trim()).filter(Boolean), rules: rules.value.split("\n").map(s => s.trimEnd()).filter(s => s.trim()),
       features: features.map(f => ({ key: f.key, policy: policies[f.key].value })),
     };
@@ -450,7 +452,7 @@ function categoryEditor(x, features, spots, onChange) {
     return out;
   }
   // What the form says now, compared with what it opened with.
-  const state = () => JSON.stringify([name.value, status.value, difficulty.value, creative.value, multiplayer.value, start.value, spot.value,
+  const state = () => JSON.stringify([name.value, status.value, difficulty.value, creative.value, multiplayer.value, start.value, spot.value, spawn.value,
     anti.checked, amber.checked, banned.value, logcap.value, caps.list, rules.value, features.map(f => policies[f.key].value)]);
 
   let changed = null;
@@ -482,6 +484,7 @@ function categoryEditor(x, features, spots, onChange) {
     field("Creative", creative),
     field("Players", multiplayer),
     field("Start", start, "New game: the run starts as the game's own new game (the runner picks the plane spawn). By hand: the runner starts run mode themselves."),
+    field("Suggested plane spawn", spawn, "Picked for the runner in the game's Runs tab and marked suggested; they can pick another."),
     field("Run spot", spot, "The community spot whose Restart starts this category's runs (its start state is the preset save)."),
     el("h3", null, "Checks"),
     el("label", { class: "check" }, anti, " Anti-splice codes on screen, and the recording's timing checked"),
