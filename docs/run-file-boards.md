@@ -76,7 +76,7 @@ runner's speed (two decimals, plain) and a short key list right. Every
 time at the runner's decimals (`[Splits] TimeDecimals` /
 `DeltaDecimals`, 0-3). Drop's default key is G (author).
 
-### Revision 4 - the author's notes (2026-12-11), to apply next session
+### Revision 4 - the author's notes (2026-12-11), applied 2026-12-11
 
 Watch:
 - the mouse tile larger (it looks cramped);
@@ -126,6 +126,14 @@ Runs tab:
   an empty board is one line (recommended; the author's call).
 - Community sum of best / community golds: inbox (I-0013) - needs splits
   comparable across runners, so it waits on T-0536's split definition.
+
+**Applied** (2026-12-11, both mocks at revision 4). Two facts settled
+from the code, not asked: the speed is in **u/s**, as the HUD's speed
+line already reads (`HudLines`); the game's difficulties are Peaceful,
+Normal, Hard and Hard Survival (`TitleScreen.OnNewGame`, game-notes.md
+*The flow*), so Hard Survival is real and a category offers its own
+subset. Frame step is one recorded frame, 1/30 s
+(`RunRecorder.SampleInterval`). No adjustable step was built.
 
 **Next in this task:** the author okays both mocks, then the build
 starts.

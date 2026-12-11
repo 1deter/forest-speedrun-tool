@@ -9,7 +9,13 @@
      in and out and stack, repeats merged ("Placed: pallet x37"); inputs
      laid out like a keyboard (each key where it is, only the keys the run
      used), the mouse on the right; the bar spread across its width; every
-     time at the runner's decimals. Sample data, made up; the game view is
+     time at the runner's decimals.
+     Revision 4 (author's notes 2026-12-11, docs/run-file-boards.md): keys
+     not held drawn faint, held bright; a larger mouse; SPLITS and INPUTS
+     switches on the bar, each hiding its own side; a merged toast's time
+     moves to its latest action; paused freezes the toasts; frame step on
+     , and . (one recorded frame, 1/30 s); Shift + Left / Right 1 s; the
+     speed in u/s like the HUD's speed line; no comparison picker. Sample data, made up; the game view is
      a stand-in. Keys: the author's bindings (docs/game-notes.md: Crouch C,
      Inventory Tab, Book F, Lighter Q, Craft V) and Drop G (author: the
      default). -->
@@ -74,15 +80,15 @@
   @keyframes tin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
   /* Inputs: a keyboard, each key where it sits, only the keys used; the mouse on the right. */
-  #inputs { position: absolute; left: 40px; bottom: 128px; width: 420px; height: 236px; }
-  .k { position: absolute; height: 40px; border: 1px solid rgba(255,255,255,0.35); background: rgba(0,0,0,0.45); color: var(--dim); font-size: 12px; font-weight: 500;
+  #inputs { position: absolute; left: 40px; bottom: 128px; width: 470px; height: 236px; }
+  .k { position: absolute; height: 40px; border: 1px solid rgba(255,255,255,0.16); background: transparent; color: rgba(255,255,255,0.28); font-size: 12px; font-weight: 500;
        display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; transition: background .06s, color .06s; }
-  .k i { font-style: normal; font-size: 8px; color: var(--grey); letter-spacing: .05em; margin-top: 2px; }
-  .k.on { background: rgba(255,255,255,0.88); color: #111; } .k.on i { color: #444; }
-  .mouse { position: absolute; left: 352px; top: 60px; width: 64px; height: 98px; border: 1px solid rgba(255,255,255,0.35); border-radius: 30px 30px 26px 26px; background: rgba(0,0,0,0.45); overflow: hidden; }
-  .mouse .mb { position: absolute; top: 0; width: 50%; height: 44px; border-bottom: 1px solid rgba(255,255,255,0.35); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 7px; color: var(--grey); letter-spacing: .04em; text-align: center; line-height: 1.1; }
-  .mouse .mb.l { left: 0; border-right: 1px solid rgba(255,255,255,0.35); } .mouse .mb.r { right: 0; }
-  .mouse .mb.on { background: rgba(255,255,255,0.88); color: #111; }
+  .k i { font-style: normal; font-size: 8px; color: rgba(255,255,255,0.22); letter-spacing: .05em; margin-top: 2px; }
+  .k.on { background: rgba(255,255,255,0.9); border-color: #fff; color: #111; } .k.on i { color: #444; }
+  .mouse { position: absolute; left: 364px; top: 30px; width: 96px; height: 148px; border: 1px solid rgba(255,255,255,0.22); border-radius: 46px 46px 38px 38px; overflow: hidden; }
+  .mouse .mb { position: absolute; top: 0; width: 50%; height: 64px; border-bottom: 1px solid rgba(255,255,255,0.22); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10px; font-weight: 500; color: rgba(255,255,255,0.28); letter-spacing: .04em; text-align: center; line-height: 1.2; }
+  .mouse .mb.l { left: 0; border-right: 1px solid rgba(255,255,255,0.22); } .mouse .mb.r { right: 0; }
+  .mouse .mb.on { background: rgba(255,255,255,0.9); color: #111; }
 
   /* The bar, spread across its width. */
   #rbar { position: absolute; left: 0; right: 0; bottom: 0; height: 112px; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.78) 30%, rgba(0,0,0,0.9) 100%); padding: 26px 40px 0; }
@@ -94,6 +100,9 @@
   #tl .act { position: absolute; top: 10px; width: 1px; height: 7px; background: rgba(255,255,255,.35); }
   #tl .head { position: absolute; top: 6px; width: 14px; height: 14px; border-radius: 7px; background: var(--white); transform: translateX(-7px); box-shadow: 0 0 0 3px rgba(0,0,0,.4); }
   #row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: 14px; font-size: 14px; color: var(--dim); }
+  .left { display: flex; align-items: center; gap: 22px; }
+  .left .sw { align-self: center; }
+  .hide { display: none !important; }
   #clock { font-variant-numeric: tabular-nums; font-size: 16px; color: var(--white); }
   #clock span { color: var(--grey); font-size: 14px; }
   .mid { display: flex; align-items: center; gap: 12px; }
@@ -116,8 +125,8 @@
 </style>
 </head>
 <body>
-<h1>Watch in game - mock, revision 3</h1>
-<p class="sub">What WATCH on a board run opens (from the <a href="T-0545.html">Runs tab mock</a>): the run in first person with the runner's inputs and actions. Between runs only; nothing like this is drawn in an official run. The game view is a stand-in. Press play: around 10:50 the sample run places pallets one after another, to show how repeats merge. Try the panel's ACTIONS switch, its rows, the timeline, Space, Left / Right, Up / Down, Esc.</p>
+<h1>Watch in game - mock, revision 4</h1>
+<p class="sub">What WATCH on a board run opens (from the <a href="T-0545.html">Runs tab mock</a>): the run in first person with the runner's inputs and actions. Between runs only; nothing like this is drawn in an official run. The game view is a stand-in. Press play: around 10:50 the sample run places pallets one after another, to show how repeats merge. Try SPLITS and INPUTS on the bar, the panel's ACTIONS switch, its rows, the timeline, Space, Left / Right (Shift: 1 s), comma / period (one frame; hold to repeat), Up / Down, Esc. Pause with toasts up: they stay.</p>
 <div class="bar">Your decimals: <button data-dec="1">1</button><button class="on" data-dec="2">2</button><button data-dec="3">3</button>
   <label><input type="checkbox" id="notes" checked> Notes</label></div>
 <div id="fit"><div id="frame">
@@ -135,10 +144,10 @@
   <div id="rbar">
     <div id="tl"><div class="track"></div><div class="done" id="done"></div></div>
     <div id="row">
-      <div id="clock"></div>
+      <div class="left"><div id="clock"></div><span class="sw on" id="swSplits">SPLITS</span><span class="sw on" id="swInputs">INPUTS</span></div>
       <div class="mid"><div class="st" id="back5">−5 S</div><div class="pp" id="pp">▶</div><div class="st" id="fwd5">+5 S</div><div class="pick" id="speed"></div></div>
       <div class="right"><div id="spd">SPEED<b id="kmh"></b></div>
-        <div class="keys"><span><kbd>SPACE</kbd>play</span><span><kbd>← →</kbd>5 s</span><span><kbd>ESC</kbd>back</span></div></div>
+        <div class="keys"><span><kbd>SPACE</kbd>play</span><span><kbd>← →</kbd>5 s</span><span><kbd>SHIFT</kbd>1 s</span><span><kbd>, .</kbd>frame</span><span><kbd>ESC</kbd>back</span></div></div>
     </div>
   </div>
 
@@ -147,14 +156,16 @@
   <div class="badge" data-for="#toasts">3</div>
   <div class="badge" data-for="#inputs">4</div>
   <div class="badge" data-for="#row .mid">5</div>
+  <div class="badge" data-for="#swSplits">6</div>
   <div class="toast" id="toast"></div>
 </div></div>
 <ol class="legend">
   <li><b>The panel</b>: your splits like LiveSplit - their time and the delta to your PB, the current one highlighted, what is to come faded; click a split to jump there.</li>
   <li><b>ACTIONS</b> (off by default): the run's actions in the panel under each split, repeats merged into one row ("Placed: pallet ×37").</li>
-  <li><b>With actions off, each action shows as a toast</b> here: it fades in solid, stays a moment, fades out. Several at once stack; the same action again within a few seconds counts up on one toast instead of adding a new one, so hundreds of pallets stay one line.</li>
-  <li><b>Inputs, laid out like a keyboard</b>: each key in its real place (Crouch on C sits on the bottom row, not under S), only the keys this run used, labelled with the game action under <b>your</b> key for it; the mouse on the right with its two buttons. Mouse movement is the view itself.</li>
-  <li><b>The bar</b>, spread out: the clock on the left; −5 s, play / pause, +5 s and the playback speeds in the middle; the runner's speed (two decimals, plain) and the keys on the right. Every time uses <b>your decimals</b> from Settings.</li>
+  <li><b>With actions off, each action shows as a toast</b> here: it fades in solid, stays a moment, fades out. Several at once stack; the same action again within a few seconds counts up on one toast instead of adding a new one, so hundreds of pallets stay one line, its time the latest one's. Paused, the toasts stay until play resumes.</li>
+  <li><b>Inputs, laid out like a keyboard</b>: each key in its real place (Crouch on C sits on the bottom row, not under S), only the keys this run used, labelled with the game action under <b>your</b> key for it; the mouse on the right with its two buttons. Keys not held are drawn faint and keep their place; a held key lights up, so a tap is easy to see. Mouse movement is the view itself.</li>
+  <li><b>The bar</b>, spread out: the clock on the left; −5 s, play / pause, +5 s and the playback speeds in the middle; the runner's speed (in u/s like the HUD's speed line) and the keys on the right. Left / Right 5 s, Shift + Left / Right 1 s, comma / period one recorded frame (1/30 s; pauses; hold to repeat). Every time uses <b>your decimals</b> from Settings. No comparison picker here: the splits compare to your PB.</li>
+  <li><b>SPLITS and INPUTS</b>: each hides its own side (the panel top right, the inputs bottom left), so you can clear one side and keep the other. Both on by default.</li>
 </ol>
 
 <script>
@@ -174,6 +185,8 @@ for (let i = 0; i < 37; i++) ACTS.push([648 + i * 0.62, "Placed: pallet"]);
 ACTS.push([784.236, "Took: rebreather"], [930.004, "Crafted: bomb"], [1190.881, "Took: keycard"], [1302.412, "Crafted: bomb"], [1303.100, "Crafted: bomb"], [1438.512, "Entered: sinkhole"]);
 ACTS.sort((a, b) => a[0] - b[0]);
 let t = 600, playing = false, speed = 1, dec = 2, last = performance.now(), lastCur = -1, showActs = false;
+let toastNow = 0;   // the toasts' own clock: it runs only while playing, so a pause freezes them
+const FRAME = 1 / 30;   // one recorded frame (RunRecorder.SampleInterval)
 const SPEEDS = [0.25, 0.5, 1, 2, 4];
 
 function fmt(s) { const m = Math.floor(s / 60), x = s - m * 60; return m + ":" + (x < 10 ? "0" : "") + x.toFixed(dec); }
@@ -215,10 +228,10 @@ $("sw").onclick = () => { showActs = !showActs; $("sw").classList.toggle("on", s
 const live = [];
 function pushToast(at, w) {
   const same = live.find(x => x.text === w && at - x.lastT < 3);
-  if (same) { same.n++; same.lastT = at; same.born = performance.now(); same.el.querySelector("b").textContent = "×" + same.n; same.el.style.opacity = 1; return; }
+  if (same) { same.n++; same.lastT = at; same.born = toastNow; same.el.querySelector("span").textContent = fmt(at); same.el.querySelector("b").textContent = "×" + same.n; same.el.style.opacity = 1; return; }
   const el = document.createElement("div"); el.className = "at in"; el.innerHTML = `<span>${fmt(at)}</span>${w}<b></b>`;
   $("toasts").appendChild(el);
-  live.push({ text: w, n: 1, lastT: at, born: performance.now(), el });
+  live.push({ text: w, n: 1, lastT: at, born: toastNow, el });
   while (live.length > 4) { live.shift().el.remove(); }
 }
 function ageToasts(now) {
@@ -263,7 +276,7 @@ function draw() {
   let cur = -1; ROWS.forEach((r, i) => { if (r.t <= t) cur = i; });
   document.querySelectorAll("#plist .pr").forEach((el, i) => { el.classList.toggle("cur", i === cur); el.classList.toggle("future", ROWS[i].t > t); });
   if (cur !== lastCur) { lastCur = cur; const el = document.querySelector(`#plist .pr[data-i="${Math.max(0, cur)}"]`); if (el) { const L = $("plist"); L.scrollTop = el.offsetTop - L.clientHeight / 2; } }
-  $("kmh").textContent = (held("sprint", t) ? 21 + (t % 3) : held("fwd", t) ? 13.5 + (t % 2) : 0).toFixed(2) + " KM/H";
+  $("kmh").textContent = (held("sprint", t) ? 10.4 + (t % 1.5) : held("fwd", t) ? 6.3 + (t % 0.8) : 0).toFixed(2) + " U/S";
 }
 
 function seek(to) { t = Math.max(0, Math.min(DUR, to)); live.forEach(x => x.el.remove()); live.length = 0; draw(); }
@@ -274,7 +287,8 @@ function loop(now) {
     if (!showActs) ACTS.forEach(([s, w]) => { if (s > from && s <= t) pushToast(s, w); });
     draw();
   }
-  ageToasts(now);
+  if (playing) toastNow += dt * 1000;
+  ageToasts(toastNow);
   requestAnimationFrame(loop);
 }
 function seekFrom(e) { const r = tl.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * DUR); }
@@ -284,11 +298,20 @@ document.addEventListener("mousemove", e => { if (dragging) seekFrom(e); });
 document.addEventListener("mouseup", () => dragging = false);
 $("pp").onclick = () => { playing = !playing; draw(); };
 $("back5").onclick = () => seek(t - 5); $("fwd5").onclick = () => seek(t + 5);
+// Frame step: one recorded frame, pauses; forward over an action shows its toast. Held = the key's own repeat.
+function frameStep(dir) {
+  playing = false; const from = t; t = Math.max(0, Math.min(DUR, t + dir * FRAME));
+  if (dir > 0 && !showActs) ACTS.forEach(([s, w]) => { if (s > from && s <= t) pushToast(s, w); });
+  draw();
+}
+function sideSwitch(id, el) { $(id).onclick = () => { const on = !$(id).classList.contains("on"); $(id).classList.toggle("on", on); el.forEach(x => $(x).classList.toggle("hide", !on)); placeBadges(); }; }
+sideSwitch("swSplits", ["panel"]); sideSwitch("swInputs", ["inputs"]);
 function setSpeed(s) { speed = s; document.querySelectorAll("#speed span").forEach(x => x.classList.toggle("sel", +x.dataset.s === s)); toast(s + "×"); }
 $("speed").onclick = e => { if (e.target.dataset.s) setSpeed(+e.target.dataset.s); };
 document.addEventListener("keydown", e => {
   if (e.code === "Space") { playing = !playing; draw(); e.preventDefault(); }
-  else if (e.code === "ArrowLeft" || e.code === "ArrowRight") { seek(t + (e.code === "ArrowLeft" ? -5 : 5)); e.preventDefault(); }
+  else if (e.code === "ArrowLeft" || e.code === "ArrowRight") { const st = e.shiftKey ? 1 : 5; seek(t + (e.code === "ArrowLeft" ? -st : st)); e.preventDefault(); }
+  else if (e.code === "Comma" || e.code === "Period") { frameStep(e.code === "Comma" ? -1 : 1); e.preventDefault(); }
   else if (e.code === "ArrowUp" || e.code === "ArrowDown") { const i = SPEEDS.indexOf(speed) + (e.code === "ArrowUp" ? 1 : -1); if (i >= 0 && i < SPEEDS.length) setSpeed(SPEEDS[i]); e.preventDefault(); }
   else if (e.code === "Escape") toast("Back to the Runs tab, on the same run");
 });
@@ -297,8 +320,11 @@ document.querySelectorAll("[data-dec]").forEach(b => b.onclick = () => {
 function placeBadges() {
   const fr = $("frame").getBoundingClientRect(), sc = fr.width / 1422;
   document.querySelectorAll(".badge").forEach(b => { const r = document.querySelector(b.dataset.for).getBoundingClientRect();
+    b.style.visibility = r.width ? "" : "hidden";
     b.style.top = ((r.top - fr.top) / sc - (b.dataset.for === "#toasts" ? 40 : 0)) + "px";
-    b.style.left = Math.max(4, (r.left - fr.left) / sc - 24) + "px"; });
+    const above = b.dataset.for === "#swSplits";
+    if (above) b.style.top = ((r.top - fr.top) / sc - 24) + "px";
+    b.style.left = Math.max(4, (r.left - fr.left) / sc - (above ? 0 : 24)) + "px"; });
 }
 $("notes").onchange = e => document.body.classList.toggle("hidenotes", !e.target.checked);
 function fit() { const w = Math.min(window.innerWidth - 34, 1422); const s = w / 1422; $("frame").style.transform = `scale(${s})`; $("fit").style.width = w + "px"; $("fit").style.height = 800 * s + "px"; placeBadges(); }

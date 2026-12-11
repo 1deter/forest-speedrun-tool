@@ -9,7 +9,15 @@
      controls in one strip on top, board and picked run side by side from
      the same line, boxed dropdowns, difficulty underlined (no white box),
      your own splits on YOU, one short WEBSITE link per place, the rank a
-     run had when it was set, the full Runs tab. -->
+     run had when it was set, the full Runs tab.
+     Revision 4 (author's notes 2026-12-11, docs/run-file-boards.md):
+     difficulty a dropdown beside Plane spawn (only when the category has
+     more than one; the game's Peaceful / Normal / Hard / Hard Survival,
+     TitleScreen.OnNewGame); the category's suggested spawn preselected and
+     marked; no Last run line; the board's count is its website link;
+     board and breakdown times at 3 decimals, deltas at the runner's
+     setting (default 2); no folds: Upload and Problem reports are plain
+     switches, Recent attempts goes; No runs yet is one line. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
@@ -52,7 +60,7 @@
   .pick.small span { font-size: 13px; letter-spacing: 0.04em; }
 
   /* The run strip: everything that starts a run, in one band. */
-  #strip { position: absolute; left: 61px; right: 61px; top: 96px; height: 150px; border-bottom: 1px solid var(--faint); }
+  #strip { position: absolute; left: 61px; right: 61px; top: 96px; height: 108px; border-bottom: 1px solid var(--faint); }
   #strip .r1 { display: flex; align-items: baseline; gap: 34px; padding: 4px 14px; }
   #strip .r2 { display: flex; align-items: center; gap: 30px; padding: 18px 14px 6px; }
   .field { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--grey); letter-spacing: .06em; }
@@ -75,10 +83,9 @@
              color: var(--yellow); border: 1px solid var(--yellow); cursor: pointer; letter-spacing: .04em; }
   .primary:hover { background: rgba(227,195,0,0.12); }
   .primary.off { color: var(--grey); border-color: var(--line); cursor: default; background: none; }
-  #last { padding: 10px 14px 0; font-size: 13px; color: var(--grey); display: flex; gap: 14px; align-items: baseline; }
-  #last b { font-weight: 500; color: var(--white); font-size: 14px; }
+  .dd .v i, .menu i { font-style: normal; color: var(--grey); font-size: 11px; letter-spacing: .06em; margin-left: 8px; }
 
-  .col { position: absolute; top: 262px; height: 468px; }
+  .col { position: absolute; top: 222px; height: 500px; }
   #left { left: 61px; width: 640px; }
   #right { left: 741px; width: 620px; }
   .sect { font-weight: 500; font-size: 20px; color: var(--yellow); padding: 0 14px 8px; display: flex; align-items: baseline; gap: 14px; height: 32px; }
@@ -88,7 +95,7 @@
   .head, .entry { display: grid; grid-template-columns: 46px 1fr 110px 90px; align-items: center; padding: 0 14px; }
   .head { font-size: 11px; color: var(--grey); letter-spacing: 0.08em; height: 24px; margin-top: 6px; }
   .head .r, .entry .r { text-align: right; }
-  #list { height: 300px; overflow-y: auto; border-top: 1px solid var(--faint); border-bottom: 1px solid var(--faint); }
+  #list { height: 380px; overflow-y: auto; border-top: 1px solid var(--faint); border-bottom: 1px solid var(--faint); }
   #list::-webkit-scrollbar { width: 6px; } #list::-webkit-scrollbar-thumb { background: #444; }
   .entry { height: 30px; font-size: 14px; color: var(--white); cursor: pointer; }
   .entry:hover { color: var(--hover); }
@@ -117,15 +124,16 @@
   .acts { display: flex; gap: 26px; padding: 14px 14px 0; align-items: center; }
   .btn { font-size: 15px; font-weight: 500; color: var(--white); cursor: pointer; letter-spacing: .04em; }
   .btn:hover { color: var(--hover); } .btn.off { color: var(--grey); cursor: default; }
-  .empty { padding: 50px 14px; color: var(--grey); font-size: 14px; }
+  .empty { padding: 4px 14px; color: var(--grey); font-size: 14px; }
+  .isempty #filters, .isempty .head, .isempty #pinned, .isempty .foot { display: none; }
+  .isempty #list { height: auto; border: 0; }
   .status { padding: 8px 14px; font-size: 12px; color: var(--white); min-height: 26px; }
 
-  /* The rest of the Runs tab, folded at the bottom. */
-  #folds { position: absolute; left: 61px; right: 61px; top: 742px; display: flex; gap: 40px; padding: 0 14px; border-top: 1px solid var(--faint); padding-top: 12px; }
-  .fold { font-size: 13px; color: var(--dim); cursor: pointer; letter-spacing: .04em; }
-  .fold::before { content: "\25B8  "; color: var(--grey); }
-  .fold:hover { color: var(--hover); }
-  .fold i { font-style: normal; color: var(--grey); margin-left: 8px; }
+  /* The rest of the Runs tab: two plain switches, like the redesign's rows (label, ON / OFF). */
+  #switches { position: absolute; left: 61px; right: 61px; top: 742px; display: flex; gap: 48px; padding: 12px 14px 0; border-top: 1px solid var(--faint); }
+  .tg { font-size: 14px; color: var(--white); cursor: pointer; text-transform: uppercase; }
+  .tg:hover { color: var(--hover); }
+  .tg b { font-weight: 400; margin-left: 12px; } .tg b.off { color: var(--grey); }
 
   .badge { position: absolute; width: 18px; height: 18px; border-radius: 9px; background: var(--note); color: #000; font-size: 11px; font-weight: 500; text-align: center; line-height: 18px; pointer-events: none; z-index: 8; }
   .hidenotes .badge { display: none; }
@@ -136,13 +144,14 @@
 </style>
 </head>
 <body>
-<h1>Runs tab with the board - mock, revision 2</h1>
-<p class="sub">The run file's RUNS tab in full. On top, everything that starts a run; under it, the board and the run you picked, side by side; the rest of the tab folded at the bottom. Sample data, made up. Click around: categories, difficulty, the dropdowns, filters, rows (YOU too), the buttons; the bar above switches states. WATCH opens the <a href="T-0545-watch.html" style="color:#ccc">Watch in game mock</a>.</p>
+<h1>Runs tab with the board - mock, revision 4</h1>
+<p class="sub">The run file's RUNS tab in full. On top, everything that starts a run; under it, the board and the run you picked, side by side; the two upload switches at the bottom. Sample data, made up. Click around: categories, difficulty, the dropdowns, filters, rows (YOU too), the buttons; the bar above switches states. WATCH opens the <a href="T-0545-watch.html" style="color:#ccc">Watch in game mock</a>.</p>
 <div class="bar">
   <span style="color:#888">State:</span>
   <button class="on" data-state="normal">Normal</button>
   <button data-state="empty">No runs yet</button>
   <button data-state="failed">Site did not answer</button>
+  <span style="color:#888;margin-left:14px">Your delta decimals:</span><button data-dec="0">0</button><button data-dec="1">1</button><button data-dec="2" class="on">2</button><button data-dec="3">3</button>
   <label><input type="checkbox" id="notes" checked> Notes</label>
 </div>
 <div id="fit"><div id="frame">
@@ -150,13 +159,13 @@
   <div class="tabs"><span class="tab sel">RUNS</span><span class="tab">INVENTORY</span><span class="tab">100%</span><span class="tab">DEATHS</span><span class="tab">SETTINGS</span><span class="tab">UPDATES</span></div>
 
   <div id="strip">
-    <div class="r1"><div class="pick big" id="cats"></div><div class="pick small" id="diffs"></div></div>
+    <div class="r1"><div class="pick big" id="cats"></div></div>
     <div class="r2">
-      <div class="field">PLANE SPAWN <div class="dd" id="ddSpawn"><span class="v"></span><div class="menu"></div></div></div>
+      <div class="field" id="fDiff">DIFFICULTY <div class="dd" id="ddDiff" style="min-width:150px"><span class="v"></span><div class="menu"></div></div></div>
+      <div class="field">PLANE SPAWN <div class="dd" id="ddSpawn" style="min-width:250px"><span class="v"></span><div class="menu"></div></div></div>
       <div class="field">COMPARE TO <div class="dd" id="ddCmp" style="min-width:250px"><span class="v"></span><div class="menu"></div></div></div>
       <div class="primary" id="start">START RUN</div>
     </div>
-    <div id="last"></div>
   </div>
 
   <div class="col" id="left">
@@ -165,37 +174,34 @@
     <div class="head"><span>#</span><span>RUNNER</span><span class="r">TIME</span><span class="r">VS YOU</span></div>
     <div id="pinned"></div>
     <div id="list"></div>
-    <div class="foot"><span id="count"></span><span class="link" id="siteBoard">WEBSITE ↗</span></div>
+    <div class="foot"><span class="link" id="siteBoard"></span></div>
     <div class="status" id="lstatus"></div>
   </div>
 
   <div class="col" id="right"></div>
 
-  <div id="folds">
-    <span class="fold">RECENT ATTEMPTS<i>4</i></span>
-    <span class="fold">UPLOAD TO THE WEBSITE<i>ON</i></span>
-    <span class="fold">PROBLEM REPORTS<i>ON</i></span>
+  <div id="switches">
+    <span class="tg" data-on="1">UPLOAD TO THE WEBSITE<b></b></span>
+    <span class="tg" data-on="1">SEND PROBLEM REPORTS<b></b></span>
   </div>
 
   <div class="badge" data-for="#cats">1</div>
   <div class="badge" data-for="#strip .r2 .field">2</div>
   <div class="badge" data-for="#start">3</div>
-  <div class="badge" data-for="#last">4</div>
-  <div class="badge" data-for="#left .sect">5</div>
-  <div class="badge" data-for="#right .sect">6</div>
-  <div class="badge" data-for="#right .acts">7</div>
-  <div class="badge" data-for="#folds">8</div>
+  <div class="badge" data-for="#left .sect">4</div>
+  <div class="badge" data-for="#right .sect">5</div>
+  <div class="badge" data-for="#right .acts">6</div>
+  <div class="badge" data-for="#switches">7</div>
   <div class="toast" id="toast"></div>
 </div></div>
 <ol class="legend">
-  <li><b>Category</b> as tabs; <b>difficulty</b> beside it, only when the category has more than one. Both in the same underline style as the filters - no filled boxes. The pick sets both the run you start and the board below.</li>
-  <li><b>Dropdowns</b> are boxed, so they read as controls. Plane spawn: the 12 sites. Compare to: my best / last / average / best segments, and a board run by name once picked (click either to open it).</li>
-  <li><b>Start run</b>: the one outlined button on the page. Greyed until a spawn is picked.</li>
-  <li><b>Last run</b>: the result of your last attempt in one line, with its page.</li>
-  <li><b>Board</b>: your rank and PB in its header. Top times / Recent / My runs, verified runs only, gold / silver / bronze, your row highlighted and pinned when scrolled away; 50 loaded, the rest on the website.</li>
-  <li><b>The picked run</b>, from the same line as the board: its time against your best, the rank it had <b>when it was set</b>, and where it gained or lost against <b>your</b> splits. Click YOU for your own splits alone: split, segment, your best segment (gold when this run set it).</li>
+  <li><b>Category</b> as tabs. The pick sets both the run you start and the board below.</li>
+  <li><b>Dropdowns</b> are boxed, so they read as controls. <b>Difficulty</b> sits beside Plane spawn and shows only when the category has more than one (the categories' difficulties come from the game's own list: Peaceful, Normal, Hard, Hard Survival). <b>Plane spawn</b>: the 12 sites, the category's suggested one picked for you and marked SUGGESTED. <b>Compare to</b>: my best / last / average / best segments, and a board run by name once picked.</li>
+  <li><b>Start run</b>: the one outlined button on the page.</li>
+  <li><b>Board</b>: your rank and PB in its header. Top times / Recent / My runs, verified runs only, gold / silver / bronze, your row highlighted and pinned when scrolled away; 50 loaded, and the count under it (TOP 50 OF 214) is the link to the rest on the website. Times at 3 decimals, like speedrun.com's boards; deltas at <b>your</b> delta decimals (Settings, 2 unless you change it). No runs yet: one line.</li>
+  <li><b>The picked run</b>, from the same line as the board: its time against your best, the rank it had <b>when it was set</b>, and where it gained or lost against <b>your</b> splits. Click YOU for your own splits alone: split, segment, your best segment (gold when this run set it). My runs lists your finished runs, so the old Last run line and Recent attempts are gone.</li>
   <li><b>Compare</b> races it from your next attempt; <b>Watch</b> plays it in game, your PB beside it; <b>Website ↗</b> its page. Nothing is ever drawn in an official run.</li>
-  <li>The rest of today's Runs tab, <b>folded</b>: recent attempts (links), the upload switches, problem reports - one line, each with its state.</li>
+  <li>The two switches, plain: <b>Upload to the website</b> and <b>Send problem reports</b>. No folds left on the page.</li>
 </ol>
 
 <script>
@@ -221,38 +227,44 @@ const mine = [me].concat([1, 2, 3].map(k => ({ name: "YOU", mineOnly: true, rank
   segs: MYSEGS.map((s, j) => s * (1 + k * 0.015 + (j === 2 ? 0.03 : 0))), whenSet: null })));
 mine.forEach(r => r.total = sum(r.segs));
 
-function fmt(s) { const m = Math.floor(s / 60), x = s - m * 60; return m + ":" + (x < 10 ? "0" : "") + x.toFixed(1); }
-function dfmt(d) { if (Math.abs(d) < 0.05) return "±0.0"; return (d < 0 ? "−" : "+") + (Math.abs(d) >= 60 ? fmt(Math.abs(d)) : Math.abs(d).toFixed(1)); }
-function dcls(d) { return Math.abs(d) < 0.05 ? "zero" : d < 0 ? "ahead" : "behind"; }
+let dec = 2;   // the runner's delta decimals (Settings; 0-3, default 2)
+// Times at 3 decimals, like speedrun.com's boards; deltas at the runner's decimals.
+function fmt(s, d = 3) { const m = Math.floor(s / 60), x = s - m * 60; return m + ":" + (x < 10 ? "0" : "") + x.toFixed(d); }
+function tiny(d) { return Math.abs(d) < 0.5 * Math.pow(10, -dec); }
+function dfmt(d) { if (tiny(d)) return "±" + (0).toFixed(dec); return (d < 0 ? "−" : "+") + (Math.abs(d) >= 60 ? fmt(Math.abs(d), dec) : Math.abs(d).toFixed(dec)); }
+function dcls(d) { return tiny(d) ? "zero" : d < 0 ? "ahead" : "behind"; }
 const $ = id => document.getElementById(id);
 function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("show"), 2200); }
 
-const CATS = { "ANY%": ["NORMAL", "HARD"], "ALL STORY ITEMS": ["NORMAL"], "GLITCHLESS": ["NORMAL", "HARD", "HARD SURVIVAL"] };
-const SPAWNS = ["Main Village South", "Cave 4", "Main Village North", "Center Village", "Geese Lake", "Camping Site", "Pond Camp", "Film Crew Camp", "Cave 2", "Sinkhole", "Yacht", "Main Village Southwest"];
-let cat = "ANY%", diff = "NORMAL", spawn = "Geese Lake", state = "normal", filter = "top", selected = runs[6], compared = null, cmpOwn = "MY BEST";
+// Sample categories: their difficulties (from the game's Peaceful / Normal / Hard / Hard Survival) and the moderators' suggested spawn.
+const CATS = { "ANY%": { d: ["NORMAL", "HARD"], s: "GEESE LAKE" }, "ALL STORY ITEMS": { d: ["NORMAL"], s: "CAVE 4" }, "GLITCHLESS": { d: ["PEACEFUL", "NORMAL", "HARD", "HARD SURVIVAL"], s: "GEESE LAKE" } };
+const SPAWNS = ["Main Village South", "Cave 4", "Main Village North", "Center Village", "Geese Lake", "Camping Site", "Pond Camp", "Film Crew Camp", "Cave 2", "Sinkhole", "Yacht", "Main Village Southwest"].map(x => x.toUpperCase());
+let cat = "ANY%", diff = "NORMAL", spawn = CATS["ANY%"].s, state = "normal", filter = "top", selected = runs[6], compared = null, cmpOwn = "MY BEST";
 
 function drawCats() {
   $("cats").innerHTML = Object.keys(CATS).map(c => `<span class="${c === cat ? "sel" : ""}">${c}</span>`).join("");
-  const ds = CATS[cat];
-  $("diffs").innerHTML = ds.length > 1 ? ds.map(d => `<span class="${d === diff ? "sel" : ""}">${d}</span>`).join("") : "";
 }
-$("cats").onclick = e => { if (e.target.tagName === "SPAN") { cat = e.target.textContent; diff = CATS[cat][0]; drawCats(); toast("Board: " + cat + (CATS[cat].length > 1 ? " · " + diff : "")); } };
-$("diffs").onclick = e => { if (e.target.tagName === "SPAN") { diff = e.target.textContent; drawCats(); toast("Board: " + cat + " · " + diff); } };
+function boardName() { return cat + (CATS[cat].d.length > 1 ? " · " + diff : ""); }
+$("cats").onclick = e => { if (e.target.tagName === "SPAN") { cat = e.target.textContent; const C = CATS[cat]; diff = C.d.includes("NORMAL") ? "NORMAL" : C.d[0]; spawn = C.s; drawCats(); draw(); toast("Board: " + boardName()); } };
 
-function dropdown(el, items, cur, pick) {
-  el.querySelector(".v").textContent = cur;
-  el.querySelector(".menu").innerHTML = items.map(i => i.startsWith("#") ? `<div class="g">${i.slice(1)}</div>` : `<div class="${i === cur ? "cur" : ""}">${i}</div>`).join("");
+function dropdown(el, items, cur, pick, mark) {
+  el.querySelector(".v").innerHTML = cur + (mark && mark[cur] ? `<i>${mark[cur]}</i>` : "");
+  el.querySelector(".menu").innerHTML = items.map(i => i.startsWith("#") ? `<div class="g">${i.slice(1)}</div>` : `<div class="${i === cur ? "cur" : ""}" data-v="${i}">${i}${mark && mark[i] ? `<i>${mark[i]}</i>` : ""}</div>`).join("");
   el.onclick = e => {
     e.stopPropagation();
     const t = e.target;
-    if (t.parentElement && t.parentElement.classList.contains("menu")) { if (!t.classList.contains("g")) { el.classList.remove("open"); pick(t.textContent); } return; }
+    const it = t.closest(".menu > div");
+    if (it) { if (!it.classList.contains("g")) { el.classList.remove("open"); pick(it.dataset.v); } return; }
     document.querySelectorAll(".dd.open").forEach(d => d !== el && d.classList.remove("open"));
     el.classList.toggle("open");
   };
 }
 document.addEventListener("click", () => document.querySelectorAll(".dd.open").forEach(d => d.classList.remove("open")));
 function drawDropdowns() {
-  dropdown($("ddSpawn"), SPAWNS.map(s => s.toUpperCase()), spawn.toUpperCase(), v => { spawn = v; drawDropdowns(); });
+  const C = CATS[cat];
+  $("fDiff").style.display = C.d.length > 1 ? "" : "none";
+  dropdown($("ddDiff"), C.d, diff, v => { diff = v; draw(); toast("Board: " + boardName()); });
+  dropdown($("ddSpawn"), SPAWNS, spawn, v => { spawn = v; drawDropdowns(); }, { [C.s]: "SUGGESTED" });
   const own = ["MY BEST", "MY LAST", "MY AVERAGE", "MY BEST SEGMENTS"];
   const items = compared ? own.concat(["#FROM THE BOARD", compared.name.toUpperCase() + " " + fmt(compared.total)]) : own;
   const cur = compared ? compared.name.toUpperCase() + " " + fmt(compared.total) : cmpOwn;
@@ -271,18 +283,19 @@ function entry(r) {
 
 function drawLeft() {
   const list = $("list"), pin = $("pinned"); list.innerHTML = ""; pin.innerHTML = ""; $("lstatus").innerHTML = "";
+  $("left").classList.toggle("isempty", state === "empty");
   $("boardAside").innerHTML = state === "empty" ? "" : `YOU <b>#${me.rank}</b> · ${fmt(me.total)}`;
-  if (state === "empty") { list.innerHTML = '<div class="empty">NO RUNS YET.</div>'; $("count").textContent = ""; return; }
+  if (state === "empty") { list.innerHTML = '<div class="empty">NO RUNS YET.</div>'; return; }
   if (state === "failed") $("lstatus").innerHTML = '<span style="color:var(--red)">BOARD NOT LOADED: THE SITE DID NOT ANSWER.</span> SHOWING IT FROM 14 MIN AGO. <span class="btn" style="font-size:12px;margin-left:8px" onclick="state=\'normal\';draw();toast(\'Board loaded\')">TRY AGAIN</span>';
   let rows = filter === "recent" ? runs.slice().sort((a, b) => b.date.localeCompare(a.date)) : filter === "mine" ? mine : runs;
   rows.forEach(r => list.appendChild(entry(r)));
   if (filter === "top" && runs.indexOf(me) >= 9) pin.appendChild(entry(me));
-  $("count").textContent = filter === "top" ? "TOP 50 OF 214" : filter === "recent" ? "NEWEST FIRST" : "YOUR FINISHED RUNS";
+  $("siteBoard").textContent = (filter === "top" ? "TOP 50 OF 214" : filter === "recent" ? "50 NEWEST OF 214" : "YOUR " + mine.length + " FINISHED RUNS") + " ↗";
 }
 
 function drawRight() {
   const R = $("right");
-  if (state === "empty") { R.innerHTML = '<div class="sect">&nbsp;</div>'; return; }
+  if (state === "empty") { R.innerHTML = ""; return; }
   const r = selected, run = state === "running";
   if (r === me || r.mineOnly) {
     // Your own splits, no comparison.
@@ -322,7 +335,6 @@ function drawStrip() {
   const run = state === "running";
   $("start").classList.toggle("off", run);
   $("start").textContent = run ? "RUN IN PROGRESS · 12:03.4" : "START RUN";
-  $("last").innerHTML = `LAST RUN <b>27:52.0</b> <span class="behind">+10.7</span> · VERIFIED · 2026-12-10 <span class="link" onclick="toast('Opens the attempt\\'s page in your browser')">WEBSITE ↗</span>`;
 }
 
 function placeBadges() {
@@ -339,15 +351,18 @@ function draw() {
   drawStrip(); drawDropdowns(); drawLeft(); drawRight(); placeBadges();
 }
 $("filters").onclick = e => { if (e.target.dataset.f) { filter = e.target.dataset.f; selected = filter === "mine" ? me : runs[6]; draw(); } };
-$("siteBoard").onclick = () => toast("Opens the category's board on the website");
-$("start").onclick = () => { if (state === "normal") toast("Starts a new game: " + cat + " · " + diff + " · " + spawn); };
-document.querySelectorAll(".fold").forEach(f => f.onclick = () => toast("Opens the fold (as today)"));
-document.querySelectorAll(".bar button").forEach(b => b.onclick = () => {
-  document.querySelectorAll(".bar button").forEach(x => x.classList.remove("on")); b.classList.add("on"); state = b.dataset.state; draw(); });
+$("siteBoard").onclick = () => toast("Opens " + boardName() + "'s board on the website");
+$("start").onclick = () => { if (state !== "running") toast("Starts a new game: " + cat + " · " + diff + " · " + spawn); };
+function drawSwitches() { document.querySelectorAll(".tg").forEach(t => { const on = t.dataset.on === "1"; const b = t.querySelector("b"); b.textContent = on ? "ON" : "OFF"; b.className = on ? "" : "off"; }); }
+document.querySelectorAll(".tg").forEach(t => t.onclick = () => { t.dataset.on = t.dataset.on === "1" ? "0" : "1"; drawSwitches(); toast(t.firstChild.textContent.trim().charAt(0) + t.firstChild.textContent.trim().slice(1).toLowerCase() + ": " + (t.dataset.on === "1" ? "on" : "off")); });
+document.querySelectorAll(".bar button[data-state]").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".bar button[data-state]").forEach(x => x.classList.remove("on")); b.classList.add("on"); state = b.dataset.state; draw(); });
+document.querySelectorAll(".bar button[data-dec]").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".bar button[data-dec]").forEach(x => x.classList.remove("on")); b.classList.add("on"); dec = +b.dataset.dec; draw(); });
 $("notes").onchange = e => document.body.classList.toggle("hidenotes", !e.target.checked);
 function fit() { const w = Math.min(window.innerWidth - 34, 1422); const s = w / 1422; $("frame").style.transform = `scale(${s})`; $("fit").style.width = w + "px"; $("fit").style.height = 800 * s + "px"; }
 window.onresize = () => { fit(); placeBadges(); };
-drawCats(); fit(); draw();
+drawCats(); drawSwitches(); fit(); draw();
 </script>
 </body>
 </html>
