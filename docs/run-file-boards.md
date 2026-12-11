@@ -84,6 +84,13 @@ Watch:
   it keeps the first one's);
 - one switch to hide the panel and the inputs, for just watching the run;
 - no comparison picker in the replay (author: clutter, not now);
+- **frame step**: `,` / `.` one recorded frame back / forward, held =
+  smooth repeat; the key list names them;
+- **paused freezes the toasts** (today they still fade out);
+- step size: no adjustable step (scroll-to-change is hidden, author
+  agrees it may be creep) - Left / Right 5 s, Shift + Left / Right 1 s
+  (the practice replay bar's keys already have a Shift step), frame
+  step for anything finer;
 - speed: keep km/h if the game's unit is confirmed as a metre (rule 7;
   follow whatever unit the HUD's speed line already uses), else the
   game's units per second.
