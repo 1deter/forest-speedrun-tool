@@ -182,8 +182,6 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _startStatusLabel = new GUIContent("");
         private static readonly GUIContent QuickLoadHint =
             new GUIContent("Quick load: in place, fastest. Full load is the game's full reset (a scene load) for states Quick load misses.");
-        private static readonly GUIContent RunHint =
-            new GUIContent("A category (Any%, ...) makes this a run spot once it has a game save (Save game here): Restart starts a run (practice locked) and resets it. Empty = practice.");
         private RunModeModule _runMode;
         private static readonly GUIContent FullLoadHint =
             new GUIContent("Full load: the game's full reset with a scene load, slower. Quick load is in place and fastest.");
@@ -191,16 +189,6 @@ namespace ForestOverlay.Modules
         private float _deleteSiteArmedUntil;
         private Segment _deleteSiteFor;
         private float _captureStartArmedUntil;
-        private float _saveGameArmedUntil;
-        private Segment _saveGameFor;
-        private Segment _runRowFor;
-        private string _runRowState;
-        private float _runRowCheckAt;
-        private bool _runRowHasSave;
-        private readonly GUIContent _runNote = new GUIContent("");
-        private readonly GUIContent _runStatus = new GUIContent("");
-        private static readonly GUIContent SaveGameHint =
-            new GUIContent("Saves the game into its slot as this spot's start state. The spawn moves to where you stand.");
         // Keep loaded (T-0212): which restarts may skip the start state.
         private readonly KeepLoaded _keep = new KeepLoaded();
         private static readonly GUIContent KeepLoadedHint =
@@ -963,13 +951,6 @@ namespace ForestOverlay.Modules
             return s != null && RunPreset.IsRunSpot(s.RunCategory, _savestates != null && _savestates.HasGameSave(s), s.IsNewGameStart);
         }
 
-        /// A run can start from it: the game's own save as its start state,
-        /// or a new game (difficulty + plane spawn, T-0595).
-        private bool HasRunStart(Segment s)
-        {
-            return s != null && (s.IsNewGameStart || (_savestates != null && _savestates.HasGameSave(s)));
-        }
-
         // The test bridge (Modules/BridgeModule): null, or why not.
         public string BridgeGo(string id)
         {
@@ -1005,39 +986,18 @@ namespace ForestOverlay.Modules
             return SaveGameForSpot(s);   // the result is logged (Game save:, Savestate:)
         }
 
-        /// The editor's "Save game here" (beside the Run field): it saves a
-        /// slot, so always a second click within 3 s, naming the slot and
-        /// what it replaces.
-        private void SaveGameClicked(Segment s)
-        {
-            _saveGameFor = s;
-            string slot = _savestates.GameSaveSlot;
-            if (Time.unscaledTime > _saveGameArmedUntil && slot.Length > 0)   // no slot: says why at once
-            {
-                string replaces = _savestates.HasStartState(s) ? " It replaces the current one." : "";
-                string warning = RetireWarning(s);
-                _saveGameArmedUntil = Time.unscaledTime + 3f;
-                _runStatus.text = "Saves the game into " + slot + " as the start state." +
-                                  replaces + (warning != null ? " " + warning : "") + " Click again within 3 s.";
-                return;
-            }
-            _saveGameArmedUntil = 0f;
-            SaveGameForSpot(s);
-        }
-
         /// The game's own save into its slot, then that save as the spot's
         /// start state (Savestate module); the spawn where the player
-        /// stands. Says so under the Run field. Null = started, or why not.
+        /// stands. The bridge's only (no button: run spots are configured
+        /// in the run file, T-0544). Null = started, or why not.
         private string SaveGameForSpot(Segment s)
         {
             if (!_library.IsIdAvailable(s.Id, s)) FreshId(s);   // the start state is named after it
-            _saveGameFor = s;
             string error = _savestates.SaveGameAsStartState(s, delegate(string err)
             {
                 if (err != null)
                 {
-                    if (ReferenceEquals(_saveGameFor, s)) _runStatus.text = "Not saved: " + err + ".";
-                    if (!Host.AnyPanelOpen()) Ctx.Notice.Show("Not saved: " + err + ".", 7f);
+                    _status = "Not saved: " + err + ".";
                     return;
                 }
                 SetSpawnHere(s);
@@ -1047,17 +1007,14 @@ namespace ForestOverlay.Modules
                 Touch(s);
                 // The segment is written with it; only a failure is said.
                 string kept = SaveStartStateChange(s);
-                string done = (s.RunCategory.Length > 0 ? "Saved - F7 starts a " + s.RunCategory + " run." : "Saved.") +
-                              (kept == "Segment saved." ? "" : " " + kept);
-                if (ReferenceEquals(_saveGameFor, s)) _runStatus.text = done;
-                if (!Host.AnyPanelOpen()) Ctx.Notice.Show(done, 6f);
+                _status = kept == "Segment saved." ? "Saved." : "Saved. " + kept;
             });
             if (error != null)
             {
-                _runStatus.text = "Not saved: " + error + ".";
+                _status = "Not saved: " + error + ".";
                 return error;
             }
-            _runStatus.text = "Saving the game...";
+            _status = "Saving the game...";
             return null;
         }
 
@@ -1296,8 +1253,7 @@ namespace ForestOverlay.Modules
         private float _stripNextCheck;
         private Segment _stripFor;
         private string _stripName;
-        private string _stripRunCategory;
-        private bool _stripSpawn, _stripTimed, _stripHasState, _stripGameSave, _stripPractice, _stripBusy, _stripLocked;
+        private bool _stripSpawn, _stripTimed, _stripHasState, _stripPractice, _stripBusy, _stripLocked;
         private RunRecorder.RunState _stripState;
         private static readonly GUIContent TextStripRestart = new GUIContent("Restart");
         private static readonly GUIContent TipStripRestart = new GUIContent(
@@ -1353,17 +1309,15 @@ namespace ForestOverlay.Modules
             {
                 _stripNextCheck = Time.unscaledTime + 0.5f;
                 // Any start state (T-0272): a plain spot without one says
-                // "teleport only"; StartStrip.Text makes it a run spot only
-                // with a category, which is passed only with run mode present.
+                // "teleport only". A game save or a new game is a start
+                // state like any other here: no run starts in practice (T-0544).
                 bool has = s != null && (s.IsNewGameStart || (_savestates != null && _savestates.HasStartState(s)));
                 if (has != _stripHasState) { _stripHasState = has; changed = true; }
-                bool save = HasRunStart(s);
-                if (save != _stripGameSave) { _stripGameSave = save; changed = true; }
             }
 
             bool practice = _runs != null && _runs.Enabled;
             RunRecorder.RunState state = _runs != null ? _runs.StateFor(s) : RunRecorder.RunState.Idle;
-            if (s != null && (!ReferenceEquals(s.Name, _stripName) || !ReferenceEquals(s.RunCategory, _stripRunCategory) ||
+            if (s != null && (!ReferenceEquals(s.Name, _stripName) ||
                               s.HasSpawn != _stripSpawn || s.IsTimed != _stripTimed))
                 changed = true;
             if (practice != _stripPractice || state != _stripState) changed = true;
@@ -1373,13 +1327,11 @@ namespace ForestOverlay.Modules
             if (!changed) return;
 
             _stripName = s != null ? s.Name : null;
-            _stripRunCategory = s != null ? s.RunCategory : null;
             _stripSpawn = s != null && s.HasSpawn;
             _stripTimed = s != null && s.IsTimed;
             _stripPractice = practice;
             _stripState = state;
-            // A category counts only over the game's save (RunPreset.IsRunSpot).
-            _stripText.text = StartStrip.Text(_stripName, _stripSpawn, _stripTimed, _runMode != null && _stripGameSave ? _stripRunCategory : "", _stripHasState, practice, state,
+            _stripText.text = StartStrip.Text(_stripName, _stripSpawn, _stripTimed, _stripHasState, practice, state,
                                               _stripBusy, _stripLocked);
         }
 
@@ -1503,7 +1455,6 @@ namespace ForestOverlay.Modules
             // id is a hidden key (NewId); the name is what they see.
 
             y = Field(y, cw, "Notes", ref s.Notes);
-            y = DrawRunRow(y, cw, s);
             y += 6f;
 
             // --- spawn -----------------------------------------------------
@@ -3689,48 +3640,6 @@ namespace ForestOverlay.Modules
                 else _itemResultLabels.Add(new GUIContent(text));
             }
             _noMatchesLabel.text = "no matches  (" + Ctx.Inventory.CatalogStatus + ")";
-        }
-
-        /// The Run row (T-0469, author 2026-12-02): the category field and
-        /// "Save game here" beside it. The field opens once the spot holds
-        /// the game's save (a category typed over a capture would never
-        /// start a run); a category set before stays editable to clear it.
-        /// Under it: what is missing, then what the button did.
-        private float DrawRunRow(float y, float cw, Segment s)
-        {
-            if (!ReferenceEquals(_saveGameFor, s))
-            {
-                _saveGameFor = s;
-                _saveGameArmedUntil = 0f;
-                _runStatus.text = "";   // never describes another spot
-            }
-            // The file looked at twice a second, or when the spot or its
-            // start state changes (no per-frame IO or strings).
-            if (!ReferenceEquals(_runRowFor, s) || !ReferenceEquals(_runRowState, s.StartState) || Time.unscaledTime >= _runRowCheckAt)
-            {
-                _runRowFor = s;
-                _runRowState = s.StartState;
-                _runRowCheckAt = Time.unscaledTime + 0.5f;
-                _runRowHasSave = HasRunStart(s);
-            }
-            bool hasSave = _runRowHasSave;
-            WinPx.Label(new Rect(0, y, 74, 20), "Run");
-            GUI.enabled = RunPreset.RunFieldOpen(s.RunCategory, hasSave);
-            string edited = WinPx.TextField(new Rect(80, y - 2, cw - 240, 22), s.RunCategory ?? "");
-            if (GUI.enabled && edited != s.RunCategory) { s.RunCategory = edited; Touch(); }
-            GUI.enabled = _savestates != null && !_savestates.Busy && s.Id.Length > 0;
-            Rect save = new Rect(cw - 154, y - 2, 144, 22);
-            if (WinPx.Button(save, Time.unscaledTime <= _saveGameArmedUntil ? "Sure?" : "Save game here")) SaveGameClicked(s);
-            GUI.enabled = true;
-            UiKit.Hint(save, SaveGameHint);
-            y += 26f;
-            y += UiText.Note(80, y, cw - 240, RunHint);
-
-            string note = RunPreset.RunFieldNote(s.RunCategory, hasSave);
-            if (!ReferenceEquals(note, _runNote.text)) _runNote.text = note;
-            if (_runNote.text.Length > 0) y += UiText.DrawDim(80, y, cw - 90, _runNote);
-            if (_runStatus.text.Length > 0) y += UiText.Draw(80, y, cw - 90, _runStatus);
-            return y;
         }
 
         private float Field(float y, float w, string label, ref string value)

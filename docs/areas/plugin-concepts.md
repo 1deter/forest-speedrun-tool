@@ -189,11 +189,12 @@ concept before changing its feature. Where the code lives:
   whose file does not match the hash logs a warning. Each restart logs
   `Restart '<id>': ...`; a refused or failed one still teleports and says
   why under the buttons, or — window closed — in `Ctx.Notice`.
-  **Save game here** (beside the *Run* field, T-0469): the game saves
-  into its current slot as at a shelter, and that fresh save becomes the
-  start state (a run preset, `resume` line), the spawn where you stand;
-  the only start state a **run spot** starts from - the Run field opens
-  once it is there, and a category over a capture restarts as practice
+  **A game-save start state** (T-0469; made over the bridge,
+  `BridgePresetFromSlot` - the editor has no *Run* row since T-0544):
+  the game saves into its current slot as at a shelter, and that fresh
+  save becomes the start state (a run preset, `resume` line), the spawn
+  where you stand. In the practice file a spot with one loads it through
+  the game's own load on Restart, timed as practice, never a run
   (docs/run-mode.md *What starts a run*). Practice restarts still restore
   it the savestate way. **A new-game run spot** (T-0595, `newgame =
   <difficulty> <plane spawn>`, no start state) starts as the game's own

@@ -66,28 +66,6 @@ namespace ForestOverlay.Tests
             Assert.Equal(want, RunPreset.IsRunSpot(category, hasSave));
         }
 
-        // The Run field opens once the save is there; a category set before
-        // stays editable so it can be cleared.
-        [Theory]
-        [InlineData("", false, false)]
-        [InlineData(null, false, false)]
-        [InlineData("", true, true)]
-        [InlineData("Any%", false, true)]
-        [InlineData("Any%", true, true)]
-        public void RunFieldOpen_OnlyWithTheSave(string category, bool hasSave, bool want)
-        {
-            Assert.Equal(want, RunPreset.RunFieldOpen(category, hasSave));
-        }
-
-        [Fact]
-        public void RunFieldNote_SaysWhatIsMissing()
-        {
-            Assert.Equal(RunPreset.NeedsSaveNote, RunPreset.RunFieldNote("", false));
-            Assert.Equal(RunPreset.NotYetRunNote, RunPreset.RunFieldNote("Any%", false));
-            Assert.Equal("", RunPreset.RunFieldNote("Any%", true));
-            Assert.Equal("", RunPreset.RunFieldNote("", true));
-        }
-
         // The editor's cheap check reads the header only.
         [Fact]
         public void HeaderIsPreset_ReadsTheResumeLine()

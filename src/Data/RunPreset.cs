@@ -35,13 +35,6 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public sealed class RunPreset
     {
-        /// The editor's line under the Run field while the spot holds no
-        /// game save, with no category yet.
-        public const string NeedsSaveNote = "A run needs a game save first: Save game here.";
-
-        /// ... with a category already (a capture start state, or none).
-        public const string NotYetRunNote = "Not a run spot yet - Save game here first.";
-
         /// A run spot: a category and the game's own save.
         public static bool IsRunSpot(string runCategory, bool hasGameSave)
         {
@@ -58,21 +51,6 @@ namespace ForestOverlay.Data
         /// How a new-game start is made (Game/NewGameStart); part of its
         /// hash. Raise it when the skip or the fast-forward changes.
         public const int NewGameMechanism = 1;
-
-        /// The Run field takes typing only once the game's save is there;
-        /// a category set before stays editable (to clear it).
-        public static bool RunFieldOpen(string runCategory, bool hasGameSave)
-        {
-            return hasGameSave || !string.IsNullOrEmpty(runCategory);
-        }
-
-        /// What the editor says under the Run field: what is missing, or
-        /// "" when nothing is.
-        public static string RunFieldNote(string runCategory, bool hasGameSave)
-        {
-            if (hasGameSave) return "";
-            return string.IsNullOrEmpty(runCategory) ? NeedsSaveNote : NotYetRunNote;
-        }
 
         /// The game's own save text (a slot's `__RESUME__`).
         public string Save = "";

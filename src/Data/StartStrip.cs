@@ -14,26 +14,24 @@ namespace ForestOverlay.Data
     public static class StartStrip
     {
         /// What the strip says for the selected spot. `name` null = nothing
-        /// selected. `runCategory` non-empty with a start state = a run spot
-        /// (its Restart starts a run mode run; the caller passes "" without
-        /// run mode). `hasStartState`: the spot has any start state - without
+        /// selected. `hasStartState`: the spot has any start state - without
         /// one a plain spot's Restart only teleports. `state` is the run's state
         /// for this spot (Idle when the armed run is another spot's).
         /// `busy`: a savestate action is running (Restart greyed);
-        /// `restartLocked`: run mode locks Restart (all but a run spot's).
-        public static string Text(string name, bool hasSpawn, bool timed, string runCategory,
+        /// `restartLocked`: run mode locks Restart. A spot whose start is a
+        /// game save or a new game is said like any other: the practice
+        /// tool never starts a run (author, 2026-12-03, T-0544).
+        public static string Text(string name, bool hasSpawn, bool timed,
                                   bool hasStartState, bool practiceOn, RunRecorder.RunState state,
                                   bool busy, bool restartLocked)
         {
             if (name == null) return "Select a spot in the list, then Restart.";
             string quoted = "'" + name + "'";
             if (!hasSpawn) return quoted + " has no spawn point.";
-            // A run in progress first - a run spot's run mode run too.
+            // A run in progress first.
             if (state == RunRecorder.RunState.Running) return quoted + ": running.";
             if (state == RunRecorder.RunState.Armed) return quoted + ": armed - the timer starts at its start.";
             if (busy) return quoted + ": a savestate action is still running.";
-            bool runSpot = !string.IsNullOrEmpty(runCategory) && hasStartState;
-            if (runSpot) return quoted + ": Restart starts a run (" + runCategory + ").";
             if (restartLocked) return quoted + ": run mode locks Restart.";
             if (!timed) return hasStartState ? quoted : quoted + " - Restart: teleport only.";
             return practiceOn

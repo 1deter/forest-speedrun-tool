@@ -694,7 +694,7 @@ Written by GameProfiler.cs; info / warning.
 
 ## `Game save`
 
-Meaning: The spot editor's Save game here (Game/GameSave, T-0469): the game's own save into its current slot, as at a shelter (PlayerStats.JustSave + the slot screen's button); `saving into Slot N` is the start, `saved Slot N in N s (KB)` its end (the slot's __RESUME__ freshly written; then `Savestate: start state of ... is now the slot's own save`); a refusal or failure says why.
+Meaning: A spot's game-save start state, made over the bridge's BridgePresetFromSlot (Game/GameSave, T-0469; no editor button since T-0544): the game's own save into its current slot, as at a shelter (PlayerStats.JustSave + the slot screen's button); `saving into Slot N` is the start, `saved Slot N in N s (KB)` its end (the slot's __RESUME__ freshly written; then `Savestate: start state of ... is now the slot's own save`); a refusal or failure says why.
 Written by GameSave.cs; info / warning.
 
 - warning `Game save: <_slotName> failed - <error>.`
