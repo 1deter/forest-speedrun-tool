@@ -315,7 +315,7 @@ Paths: `src/Core/{UpdateChecker,UpdaterInstaller,WebRequest}.cs` `src/Game/ModAp
 Paths: `site/CLAUDE.md` `site/nuget.config` `site/ForestSite/*` `site/ForestSite/GameCode/` `site/ForestSite/wwwroot/{admin.js,app.js,attempt.js,category.js,compare.js,index.html,items.json,style.css}` `site/deploy/` `.github/workflows/site.yml` `scripts/site-smoke.py` `docs/website.md` `docs/areas/site.md`
 
 Spots, runs, attempts, categories, admin, the API, the PB webhook.
-- Verification **A**: 99 tests (Api, Attempt, Category); the browser smoke
+- Verification **A**: 180 tests (Api, Attempt, Category, ...); the browser smoke
   in CI before every deploy; deploy-watch's live check.
 - Legibility **B** (was A, 2026-11-30: `Attempts.cs` 1,037): docs/areas/site.md -> website.md sections; files
   under 1,000 lines then (`Attempts.cs` 983, `admin.js` 896).
