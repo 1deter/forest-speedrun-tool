@@ -38,7 +38,7 @@ const long MaxRunBody = 20L * 1024 * 1024;   // only /api/runs: a bundle is up t
 var builder = WebApplication.CreateBuilder(args);
 // No `Server: Kestrel` header: nothing to gain from naming the server
 // (security audit, 2026-10-11).
-builder.WebHost.ConfigureKestrel(k => { k.Limits.MaxRequestBodySize = MaxBody; k.AddServerHeader = false; k.Limits.MaxRequestHeadersTotalSize = 96 * 1024; });   // 96 KB of headers: a problem bundle's X-Problems (T-0619)
+builder.WebHost.ConfigureKestrel(k => { k.Limits.MaxRequestBodySize = MaxBody; k.AddServerHeader = false; });
 
 string dataDir = Environment.GetEnvironmentVariable("FOREST_DATA") ?? Path.Combine(AppContext.BaseDirectory, "data");
 string adminToken = Environment.GetEnvironmentVariable("FOREST_ADMIN_TOKEN") ?? "";
