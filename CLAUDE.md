@@ -175,18 +175,12 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   commits closes only from `built` (workflow.md *Closing*).
   Next: `tasks.py next`.
 
-- **2026-12-10 (v0.24.451 released; pre-release, .442-.451 wait for the
-  author's promote):** T-0608 confirmed: the loop counts finished work -
-  a round is finished when its task is confirmed or dropped, built /
-  released is *waiting*, a `--bridge` run checks the tasks it released
-  before a new one, and checker revises, reopens and `tasks.py add
-  --fixes T-n` follow-ups count against a round. `tasks.py stats` and
-  `loop.py report` lead with confirmed vs filed and the released backlog
-  (73 not confirmed, median 60 days); before numbers in harness.md
-  *Measuring the harness*, the after after three loop runs. Filed
-  T-0618 (a no-checker task can skip the built gate). Open: T-0611's
-  parity-drive P4 x3 verify; T-0617's checker notes. Next: `tasks.py
-  next` (T-0533 round 5 needs the game). Earlier: docs/session-log.md.
+- **2026-12-11 (v0.24.452 released; pre-release, .442-.452 wait for the
+  author's promote):** T-0544 confirmed: the practice spot editor has no
+  Run row / Save game here and the start strip never says a run starts;
+  a game-save spot loads as practice (run spots are configured in the
+  run file, T-0598). Author: practising run spawns in the practice tool
+  later (inbox I-0001). Next: `tasks.py next`.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

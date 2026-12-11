@@ -2,6 +2,21 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-11 (v0.24.452 handoff)
+
+- **2026-12-10 (v0.24.451 released; pre-release, .442-.451 wait for the
+  author's promote):** T-0608 confirmed: the loop counts finished work -
+  a round is finished when its task is confirmed or dropped, built /
+  released is *waiting*, a `--bridge` run checks the tasks it released
+  before a new one, and checker revises, reopens and `tasks.py add
+  --fixes T-n` follow-ups count against a round. `tasks.py stats` and
+  `loop.py report` lead with confirmed vs filed and the released backlog
+  (73 not confirmed, median 60 days); before numbers in harness.md
+  *Measuring the harness*, the after after three loop runs. Filed
+  T-0618 (a no-checker task can skip the built gate). Open: T-0611's
+  parity-drive P4 x3 verify; T-0617's checker notes. Next: `tasks.py
+  next` (T-0533 round 5 needs the game). Earlier: docs/session-log.md.
+
 ## Moved out 2026-12-10 (v0.24.451 handoff)
 
 - **2026-12-10 (v0.24.450 released; pre-release, .442-.450 wait for the
