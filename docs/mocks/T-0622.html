@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>ForestOverlay - the fullscreen menu, mock (T-0622)</title>
-<!-- T-0622, revision 1 (2026-12-11). The one window as a fullscreen menu
+<!-- T-0622, revision 2 (2026-12-11, the author's review of revision 1:
+     black only, no MODE picker for now, nothing locked in a run - START RUN
+     and WATCH end it, the picked run's header without the repeated time,
+     dropdowns that list only the other choices and meet their box, one left
+     edge). Revision 1: the one window as a fullscreen menu
      like the game's own Options screen (decisions.md *The one window is a
      fullscreen menu, before further development*). Same look and code as
      the okayed docs/mocks/T-0545.html (Montserrat, capitals, the pause
@@ -65,7 +69,7 @@
   .showguides #guides { display: block; }
   #guides div { position: absolute; border: 1px dashed var(--note); }
   #guides span { position: absolute; font-size: 11px; color: #000; background: var(--note); padding: 1px 5px; white-space: nowrap; }
-  .placeholder { padding: 8px 14px; color: var(--grey); font-size: 14px; }
+  .placeholder { padding: 8px 0; color: var(--grey); font-size: 14px; }
 
   /* ---- The Runs tab: as in docs/mocks/T-0545.html, laid out by width ---- */
   .pick { display: flex; gap: 20px; align-items: baseline; }
@@ -75,31 +79,36 @@
   .pick.big span { font-size: 18px; font-weight: 500; }
   .pick.small span { font-size: 13px; letter-spacing: 0.04em; }
   #strip { position: absolute; left: 0; right: 0; top: 0; border-bottom: 1px solid var(--faint); padding-bottom: 14px; }
-  #strip .r1 { display: flex; align-items: center; gap: 34px; padding: 4px 14px; min-height: 40px; }
-  #strip .r2 { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 30px; padding: 14px 14px 0; }
+  #strip .r1 { display: flex; align-items: center; gap: 34px; padding: 4px 0; min-height: 40px; }
+  #strip .r2 { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 30px; padding: 14px 0 0; }
   .field { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--grey); letter-spacing: .06em; }
   .dd { position: relative; height: 32px; padding: 0 30px 0 12px; border: 1px solid var(--line); color: var(--white);
         font-size: 14px; letter-spacing: 0; display: flex; align-items: center; cursor: pointer; text-transform: uppercase; background: rgba(255,255,255,0.03); }
   .dd::after { content: ""; position: absolute; right: 12px; top: 13px; border: 5px solid transparent; border-top-color: var(--grey); }
   .dd:hover { border-color: var(--hover); } .dd:hover::after { border-top-color: var(--hover); }
   .dd.open { border-color: var(--yellow); }
-  .menu { position: absolute; left: -1px; min-width: calc(100% + 2px); width: max-content; top: 31px; background: #0e0e0e; border: 1px solid var(--yellow); z-index: 9; max-height: 300px; overflow-y: auto; display: none; }
+  /* The open list hangs from the box: same left edge, same width, its top border on the box's bottom border (one line, not two). */
+  .menu { position: absolute; left: -1px; width: calc(100% + 2px); top: 30px; background: #0e0e0e; border: 1px solid var(--yellow); z-index: 9; max-height: 300px; overflow-y: auto; display: none;
+          scrollbar-width: thin; scrollbar-color: #444 transparent; }
+  .dd.fitpick .menu { min-width: calc(100% + 2px); width: max-content; }
+  .menu::-webkit-scrollbar { width: 6px; } .menu::-webkit-scrollbar-thumb { background: #444; } .menu::-webkit-scrollbar-track { background: transparent; }
+  #list { scrollbar-width: thin; scrollbar-color: #444 transparent; }
   .dd.open .menu { display: block; }
-  .menu div { padding: 7px 12px; font-size: 14px; color: var(--dim); text-transform: uppercase; }
+  .menu div { padding: 7px 30px 7px 12px; font-size: 14px; color: var(--dim); text-transform: uppercase; white-space: nowrap; }
   .menu div:hover { color: var(--hover); background: rgba(255,255,255,0.05); }
-  .menu div.cur { color: var(--white); }
-  .menu div.cur::before { content: "\2713  "; color: var(--yellow); }
   .menu .g { font-size: 11px; color: var(--grey); letter-spacing: .08em; padding-top: 10px; cursor: default; }
   .menu .g:hover { background: none; color: var(--grey); }
   .primary { margin-left: auto; height: 40px; padding: 0 30px; display: flex; align-items: center; font-size: 17px; font-weight: 500; white-space: nowrap;
              color: var(--yellow); border: 1px solid var(--yellow); cursor: pointer; letter-spacing: .04em; }
   .primary:hover { background: rgba(227,195,0,0.12); }
-  .primary.off { color: var(--grey); border-color: var(--line); cursor: default; background: none; }
+  .primary { position: relative; }
+  .primary .ends { position: absolute; right: 0; top: calc(100% + 4px); font-size: 11px; font-weight: 400; color: var(--grey); letter-spacing: .06em; }
+  #strip.running { padding-bottom: 26px; }
   .dd .v { display: inline-grid; } .dd .v > span { grid-area: 1 / 1; white-space: nowrap; } .dd .v > span.hid { visibility: hidden; }
   .dd .v i, .menu i { font-style: normal; color: var(--grey); font-size: 11px; letter-spacing: .06em; margin-left: 8px; }
 
   .col { position: absolute; }
-  .sect { font-weight: 500; font-size: 20px; color: var(--yellow); padding: 0 14px 8px; display: flex; align-items: baseline; gap: 14px; height: 32px; white-space: nowrap; }
+  .sect { font-weight: 500; font-size: 20px; color: var(--yellow); padding: 0 0 8px; display: flex; align-items: baseline; gap: 14px; height: 32px; white-space: nowrap; }
   .sect .aside { font-size: 13px; color: var(--grey); font-weight: 400; }
   .sect .aside b { color: var(--white); font-weight: 500; }
   .head, .entry { display: grid; grid-template-columns: 46px 1fr 110px 90px; align-items: center; padding: 0 14px; }
@@ -118,13 +127,13 @@
   .entry .d { font-size: 13px; }
   .ahead { color: var(--green); } .behind { color: var(--red); } .zero { color: var(--grey); }
   #pinned .entry { border-top: 1px solid var(--faint); }
-  .frow { display: flex; align-items: baseline; padding: 0 14px; white-space: nowrap; }
+  .frow { display: flex; align-items: baseline; padding: 0; white-space: nowrap; }
   .frow .link { margin-left: auto; font-size: 12px; letter-spacing: .04em; padding-left: 12px; }
   .link { color: var(--dim); cursor: pointer; } .link:hover { color: var(--hover); }
-  .who { padding: 0 14px 2px; font-size: 26px; font-weight: 500; color: var(--white); white-space: nowrap; }
+  .sect .who { font-size: 20px; font-weight: 500; color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .meta { padding: 0 14px 10px; font-size: 13px; color: var(--grey); }
   .meta b { font-weight: 500; color: var(--white); }
-  .bd .head, .bd .split { display: grid; align-items: center; padding: 0 14px; }
+  .bd .head, .bd .split { display: grid; align-items: center; padding: 0; }
   .bd .split { height: 28px; font-size: 14px; color: var(--white); }
   .bd .split .n { text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bd .split .r, .bd .head .r { text-align: right; }
@@ -133,11 +142,11 @@
   .barc::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--faint); }
   .barc i { position: absolute; top: 0; height: 10px; }
   .bd .total { border-top: 1px solid var(--faint); font-weight: 500; }
-  .acts { display: flex; gap: 26px; padding: 14px 14px 0; align-items: center; }
+  .acts { display: flex; gap: 26px; padding: 14px 0 0; align-items: center; }
   .btn { font-size: 15px; font-weight: 500; color: var(--white); cursor: pointer; letter-spacing: .04em; white-space: nowrap; }
   .btn:hover { color: var(--hover); } .btn.off { color: var(--grey); cursor: default; }
-  .status { padding: 8px 14px; font-size: 12px; color: var(--white); min-height: 26px; }
-  #switches { position: absolute; left: 0; right: 0; display: flex; gap: 48px; padding: 12px 14px 0; border-top: 1px solid var(--faint); }
+  .status { padding: 8px 0; font-size: 12px; color: var(--white); min-height: 26px; }
+  #switches { position: absolute; left: 0; right: 0; display: flex; gap: 48px; padding: 12px 0 0; border-top: 1px solid var(--faint); }
   .tg { font-size: 14px; color: var(--white); cursor: pointer; text-transform: uppercase; white-space: nowrap; }
   .tg:hover { color: var(--hover); }
   .tg b { font-weight: 400; margin-left: 12px; } .tg b.off { color: var(--grey); }
@@ -174,15 +183,16 @@
 </style>
 </head>
 <body>
-<h1>The fullscreen menu - mock, revision 1</h1>
-<p class="sub">The overlay's one window as a fullscreen menu, like the game's own Options screen: the game pauses behind a black screen, nothing reaches the game, the Runs tab inside unchanged. Pick a screen size and where it was opened from; click the tabs, MODE, EDIT HUD, BACK, or press Esc / F2 on this page. The <b>Pause menu</b> view is the game's list with the FOREST OVERLAY entry, which opens the menu. Notes for the author at the bottom.</p>
+<h1>The fullscreen menu - mock, revision 2</h1>
+<p class="sub">The overlay's one window as a fullscreen menu, like the game's own Options screen: the game pauses behind a black screen, nothing reaches the game. Pick a screen size and where it was opened from; click the tabs, the dropdowns, a runner, EDIT HUD, BACK, or press Esc / F2 on this page. <b>Show the pause menu</b> shows the game's list with the FOREST OVERLAY entry, which opens the menu. What changed since revision 1 is at the bottom.</p>
+<p class="sub"><b>Why 1920 x 1080 and 1280 x 720 look the same:</b> the menu scales with the screen height like the game's own menus, so with <b>Fit the page</b> both fill this page identically - only the pixel sizes differ (the line under the buttons gives them). <b>Real pixels</b> shows each at its true size. 4:3 is narrower, so the Runs tab packs tighter.</p>
 <div class="bar">
   <div class="grp" id="gRes"><span>Screen:</span><button data-res="1920" class="on">1920 x 1080</button><button data-res="1280">1280 x 720</button><button data-res="1024">1024 x 768 (4:3)</button></div>
   <div class="grp" id="gFrom"><span>Opened:</span><button data-from="game" class="on">F2 in a game</button><button data-from="pause">From the pause menu</button><button data-from="title">F2 at the title screen</button><button data-from="mp">F2 in multiplayer</button></div>
   <div class="grp"><button id="showPause">Show the pause menu</button></div>
 </div>
 <div class="bar">
-  <div class="grp" id="gBack"><span>Backdrop:</span><button data-bd="black" class="on">Black, like Options</button><button data-bd="art">The pause menu's art</button></div>
+  <div class="grp" id="gWidth"><span>Dropdown width:</span><button data-w="pick" class="on">Fits the pick</button><button data-w="longest">Fits the longest choice</button></div>
   <div class="grp" id="gState"><span>State:</span><button data-state="normal" class="on">Normal</button><button data-state="running">Run in progress</button></div>
   <label><input type="checkbox" id="practice"> Practice file loaded (more tabs)</label>
   <div class="grp" id="gSize"><span>Size:</span><button data-size="fit" class="on">Fit the page</button><button data-size="real">Real pixels</button></div>
@@ -198,7 +208,6 @@
     <svg class="edge" id="mEdge" style="display:none"></svg>
     <div id="brand">FOREST OVERLAY <i>V0.24.454</i><span class="mp" id="mpNote"></span></div>
     <div id="topright">
-      <div class="field">MODE <div class="dd" id="ddMode"><span class="v"></span><div class="menu"></div></div></div>
       <span class="btn" id="editHud">EDIT HUD</span>
     </div>
     <div class="tabs" id="tabs"></div>
@@ -257,35 +266,32 @@
   <div class="toast" id="toast"></div>
 </div></div>
 <ol class="legend">
-  <li><b>Title row</b>, small, top-left: the tool's name and version (what runners quote in a problem report). In multiplayer it adds "the game is not paused" - the one place the menu differs.</li>
-  <li><b>MODE</b> (one window / panels / search menu) and <b>EDIT HUD</b>, top-right, small. Both leave this menu: panels and the search menu draw over the game; the HUD editor needs the game in view.</li>
+  <li><b>Title row</b>, small, top-left: the tool's name and version (what runners quote in a problem report). In multiplayer it adds "the game is not paused" - the one place the menu differs (the <b>F2 in multiplayer</b> button above shows it).</li>
+  <li><b>EDIT HUD</b>, top-right, small: closes this menu into the HUD editor over the game (still paused, clicks still kept from the game); leaving the editor comes back here. No MODE picker for now: panels and the search menu wait for their redesign.</li>
   <li><b>Tabs</b> at the game's tab size (Options' DISPLAY / GRAPHICS / GAMEPLAY), yellow for the open one. With the practice file loaded the row is longer: it steps down a size when it would not fit (try 4:3 with the practice file).</li>
-  <li><b>The tab</b>, inside the game's margins: 72 units from each side (97 px at 1080p), like the Options rows and the pause list. Tick <b>Edges</b> to see them. A tab longer than the screen scrolls inside this area; the title row, the tabs and BACK stay put.</li>
+  <li><b>The tab</b>, inside the game's margins: 72 units from each side (97 px at 1080p), like the Options rows and the pause list. Everything starts on that one left edge: FOREST OVERLAY, RUNS, ANY%, DIFFICULTY, BOARD and the board's rows. Tick <b>Edges</b> to see it. A tab longer than the screen scrolls inside this area; the title row, the tabs and BACK stay put.</li>
   <li><b>BACK</b> where the game's Options has it (bottom-left), with its key. From the pause menu it goes back to the list; from F2 straight back to where you were. No X: one way out, like the game.</li>
   <li><b>The pause menu entry</b> is already in the game (since the redesign), under OPTIONS, the game's own button style. Only what it opens changes: this fullscreen menu instead of the window over the blurred world.</li>
 </ol>
 
 <h2>Notes for the author</h2>
 <div class="notes">
-  <p><b>Decided</b> (decisions.md):</p>
+  <p><b>Revision 2 - your review of revision 1 (2026-12-11)</b>:</p>
   <ul>
-    <li>The one window is a fullscreen menu like the game's settings menu: the game pauses (single player) behind an opaque backdrop, no click reaches the game; opened by the hotkey and by the entry in the game's pause menu. The draggable sections and the search menu stay for now (you, 2026-12-11).</li>
-    <li>The pause entry: full size, under OPTIONS, worded FOREST OVERLAY for now. Esc goes back one level like the game's Options; a focused text box takes the first Esc. If the pause menu closes while the overlay is open, the next pause opens back in the overlay, as the game does for OPTIONS (you, 2026-12-09). Already built; the mock keeps all of it.</li>
-    <li>Every label in capitals; the tabs' contents do not change in this step (the Runs tab here is the okayed one). During an official run the game's own pause rules apply to the timer.</li>
+    <li><b>Okayed as recommended:</b> plain black like Options (the pause art is gone); the small title row; the game's tab size; BACK bottom-left with its ESC key, no X; Esc after F2 goes straight back to the game; F2 at the title screen opens the same menu and Esc closes it (an entry in the title screen's own list later); EDIT HUD leaves for the editor and comes back; the HUD hidden while the menu is open; multiplayer keeps the black screen and says the game is not paused.</li>
+    <li><b>Only the one window for now:</b> no MODE picker. F2 and the pause entry both open this menu; panels and the search menu come back after their redesign (an idea in the inbox).</li>
+    <li><b>Nothing is locked during a run</b> (State: Run in progress): START RUN and WATCH end the run, and say so under them; opening the menu, the boards, the settings and COMPARE do not, so a runner can check the board mid-run. (100% runners' list and inventory: a redesign later, in the inbox.)</li>
+    <li><b>A picked run's header</b> is one line: rank, name, date. The big time and the "vs your best" line are gone - the TOTAL row already shows both. Your own run the same: YOUR BEST and its date.</li>
+    <li><b>Dropdowns:</b> the open list shows only the other choices (the pick is already in the box), hangs from the box on the same left edge with one shared line between them, and its scroll bar is the thin dark one, not the browser's.</li>
+    <li><b>One left edge</b> for the title, the tabs, the category row, the dropdown row, BOARD and the board's rows (they were 14 units further in).</li>
   </ul>
-  <p><b>Open choices</b>, each with my recommendation:</p>
+  <p><b>One choice left</b> - the dropdowns' width (the <b>Dropdown width</b> buttons above):</p>
   <ol>
-    <li><b>Backdrop</b>: plain black like the game's Options screen, or the pause menu's art (black with the torn edge, the blurred world at the right). <span class="rec">Recommend plain black</span>: it is what Options does, it gives the tab the whole width (the art costs about 160 units at the right, more at 4:3), and nothing behind moves or draws the eye. Compare with the Backdrop buttons.</li>
-    <li><b>Title row</b>: keep a small one (name + version left, MODE and EDIT HUD right), or none at all like Options. <span class="rec">Recommend the small row</span>: the version is how runners report problems and MODE / EDIT HUD need a home that is not a tab.</li>
-    <li><b>Tab size</b>: the game's size when the row fits, a step smaller when it does not (fixed for a screen size, never changing while open), or one smaller size everywhere. <span class="rec">Recommend the game's size when it fits</span>: the run file's six tabs fit at every size; only the practice file at 4:3 steps down.</li>
-    <li><b>How it closes</b>: BACK bottom-left with its key, as in Options, and no X. <span class="rec">Recommend this</span>; an X top-right would be a second way out the game's menus do not have.</li>
-    <li><b>Esc after F2</b> (not from the pause menu): straight back to the game, or to the game's pause menu. <span class="rec">Recommend straight back to the game</span> - one level back is where you came from. F2 while open does the same as BACK.</li>
-    <li><b>F2 at the title screen</b>: open the same menu there (boards, settings, updates before a game; nothing to pause), or nothing. <span class="rec">Recommend yes</span>. An entry in the title screen's own list (under OPTIONS, like the pause one) could follow later; <span class="rec">recommend not in this step</span>, F2 covers it.</li>
-    <li><b>Which look the pause entry opens</b> when MODE is panels or search menu: always this fullscreen menu, or the runner's mode. <span class="rec">Recommend always this menu</span>: the entry sits in the game's menu, so it opens a menu; the modes decide what F2 shows over the game.</li>
-    <li><b>EDIT HUD</b>: closes the menu into the HUD editor over the game (still paused, clicks still kept from the game), and leaving the editor comes back to the menu. <span class="rec">Recommend this</span>.</li>
-    <li><b>The overlay's HUD while the menu is open</b>: hidden, like the game hides its own HUD under its menus (today the timer shows on top of the game's Options screen), or shown. <span class="rec">Recommend hidden</span>; a run in progress shows on the Runs tab's button.</li>
-    <li><b>Multiplayer</b>: the game does not pause there. Keep the black screen (clicks still kept from the game) and say "the game is not paused" in the title row. <span class="rec">Recommend this</span> (pick "F2 in multiplayer").</li>
+    <li><b>Fits the pick</b>: each box is as wide as what it shows (GEESE LAKE, MY BEST), so no empty space; the box changes width when you pick something else, and an open list can be wider than its box (it lines up on the left).</li>
+    <li><b>Fits the longest choice</b>: the box never changes width and the open list is exactly as wide as the box, but a short pick leaves space (MY BEST in a box sized for MY BEST SEGMENTS).</li>
   </ol>
+  <p>I read your "still not scaling as intended" as wanting the first; the second is how the build does it today.</p>
+  <p><b>Earlier decisions</b> (decisions.md): the pause entry is full size under OPTIONS, worded FOREST OVERLAY; Esc goes back one level like the game's Options, a focused text box takes the first Esc; if the pause menu closes while the overlay is open, the next pause opens back in the overlay (you, 2026-12-09). Every label in capitals. During an official run the game's own pause rules apply to the timer.</p>
   <p><b>Sizes</b>: everything is in the game's menu units (the screen is 800 high at every resolution), so the menu scales with the screen height exactly like the game's menus. Body text is 14 units: 18.9 px at 1080p, 12.6 px at 720p, 13.4 px at 768 - the game's own option rows are 12. "Real pixels" shows each size at its true size.</p>
   <p><b>Reference shots</b> (v0.24.454, 2026-12-11, in <code>docs/mocks/T-0622/</code>):</p>
   <div class="shots">
@@ -293,7 +299,7 @@
     <figure><img src="T-0622/pause-menu.jpg" alt=""><figcaption>The game's pause menu with the FOREST OVERLAY entry under OPTIONS, as it is today.</figcaption></figure>
     <figure><img src="T-0622/one-window-from-pause-today.jpg" alt=""><figcaption>Today: the entry opens the one window, nearly the screen's size, over the blurred world.</figcaption></figure>
     <figure><img src="T-0622/one-window-runs-today.jpg" alt=""><figcaption>Today: the one window by F2 at the title screen, the run file's Runs tab.</figcaption></figure>
-    <figure><img src="T-0622/title-screen.jpg" alt=""><figcaption>The title screen (where F2 would open the menu, choice 6).</figcaption></figure>
+    <figure><img src="T-0622/title-screen.jpg" alt=""><figcaption>The title screen, where F2 opens the menu too.</figcaption></figure>
   </div>
 </div>
 
@@ -303,7 +309,7 @@ function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("sh
 
 // ---------------- The frame: screen size, view, where it was opened from ----------------
 const RES = { "1920": [1920, 1080], "1280": [1280, 720], "1024": [1024, 768] };
-let res = "1920", view = "menu", from = "game", backdrop = "black", sizeMode = "fit", practice = false, tab = "RUNS";
+let res = "1920", view = "menu", from = "game", backdrop = "black", sizeMode = "fit", practice = false, tab = "RUNS", ddWidth = "pick";
 const MARGIN = 72;           // the game's left edge: Options rows and the pause list sit 72-76 units in
 const ART = 210;             // what the pause art's torn edge and world take at the right
 function W() { return Math.round(800 * RES[res][0] / RES[res][1]); }
@@ -352,7 +358,7 @@ function layout() {
   $("mpNote").innerHTML = from === "mp" ? "MULTIPLAYER: THE GAME IS <b>NOT PAUSED</b>" : "";
   const TR = $("topright"); TR.style.right = (w - right) + "px";
   const T = $("tabs"); T.style.left = MARGIN + "px"; T.style.top = "62px"; drawTabs(cw);
-  const BK = $("back"); BK.style.left = (MARGIN + 4) + "px"; BK.style.top = "730px";
+  const BK = $("back"); BK.style.left = MARGIN + "px"; BK.style.top = "730px";
   $("backWord").textContent = "BACK";
   // The tab's area
   const C = $("content"), top = 126, bottom = 712;
@@ -442,7 +448,7 @@ $("editHud").onclick = () => toast("Closes this menu into the HUD editor over th
 function markBar(id, key, val) { document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle("on", b.dataset[key] === val)); }
 document.querySelectorAll("#gRes button").forEach(b => b.onclick = () => { res = b.dataset.res; markBar("gRes", "res", res); layout(); });
 document.querySelectorAll("#gFrom button").forEach(b => b.onclick = () => openMenu(b.dataset.from));
-document.querySelectorAll("#gBack button").forEach(b => b.onclick = () => { backdrop = b.dataset.bd; markBar("gBack", "bd", backdrop); layout(); });
+document.querySelectorAll("#gWidth button").forEach(b => b.onclick = () => { ddWidth = b.dataset.w; markBar("gWidth", "w", ddWidth); layout(); });
 document.querySelectorAll("#gSize button").forEach(b => b.onclick = () => { sizeMode = b.dataset.size; markBar("gSize", "size", sizeMode); fit(); placeBadges(); });
 document.querySelectorAll("#gState button").forEach(b => b.onclick = () => { state = b.dataset.state; markBar("gState", "state", state); draw(); placeBadges(); });
 $("practice").onchange = e => { practice = e.target.checked; layout(); };
@@ -490,8 +496,12 @@ $("cats").onclick = e => { if (e.target.tagName === "SPAN") { cat = e.target.tex
 
 function dropdown(el, items, cur, pick, mark) {
   const lab = i => i + (mark && mark[i] ? `<i>${mark[i]}</i>` : "");
-  el.querySelector(".v").innerHTML = items.filter(i => !i.startsWith("#")).map(i => `<span class="${i === cur ? "" : "hid"}">${lab(i)}</span>`).join("");
-  el.querySelector(".menu").innerHTML = items.map(i => i.startsWith("#") ? `<div class="g">${i.slice(1)}</div>` : `<div class="${i === cur ? "cur" : ""}" data-v="${i}">${i}${mark && mark[i] ? `<i>${mark[i]}</i>` : ""}</div>`).join("");
+  // The box: as wide as the pick, or (the other width) as its longest choice, so it never jumps.
+  el.querySelector(".v").innerHTML = items.filter(i => !i.startsWith("#") && (ddWidth === "longest" || i === cur)).map(i => `<span class="${i === cur ? "" : "hid"}">${lab(i)}</span>`).join("");
+  // The list: only the other choices (the pick is already in the box); a group heading with nothing left under it goes too.
+  const rest = items.filter(i => i !== cur).filter((i, k, a) => !i.startsWith("#") || (a[k + 1] && !a[k + 1].startsWith("#")));
+  el.querySelector(".menu").innerHTML = rest.map(i => i.startsWith("#") ? `<div class="g">${i.slice(1)}</div>` : `<div data-v="${i}">${lab(i)}</div>`).join("");
+  el.classList.toggle("fitpick", ddWidth === "pick");
   el.onclick = e => {
     e.stopPropagation();
     const it = e.target.closest(".menu > div");
@@ -511,12 +521,7 @@ function drawDropdowns() {
   const cur = compared ? compared.name.toUpperCase() + " " + fmt(compared.total) : cmpOwn;
   dropdown($("ddCmp"), items, cur, v => { if (own.includes(v)) { compared = null; cmpOwn = v; } draw(); toast("Compare to: " + v); });
 }
-function drawMode() {
-  dropdown($("ddMode"), ["ONE WINDOW", "PANELS", "SEARCH MENU"], mode, v => {
-    if (v === "ONE WINDOW") return;
-    toast(v === "PANELS" ? "Closes this menu; the tabs show as panels you drag over the game" : "Closes this menu; the search menu opens over the game (/ in any mode)");
-  });
-}
+function drawMode() { /* revision 2: no MODE picker until panels and the search menu are redesigned */ }
 
 function entry(r) {
   const d = r.total - me.total;
@@ -550,18 +555,15 @@ function drawRight() {
     // Narrow screens drop the bars, so the numbers keep their room.
     const C = cmpTarget(), ct = sum(C.segs), G = narrow ? "grid-template-columns:1fr 80px 80px 86px 76px" : "grid-template-columns:1fr 88px 88px 100px 84px 64px";
     let a = 0, html = `<div class="sect">${r === me ? "YOUR BEST" : "YOUR RUN"} <span class="aside">${r.date}${r === me ? " · #" + me.rank + " NOW, #" + me.whenSet + " WHEN SET" : ""}</span></div>
-      <div class="who">${fmt(r.total)}</div>
-      <div class="meta"><span class="${dcls(r.total - ct)}">${dfmt(r.total - ct)}</span> vs ${C.label.toLowerCase()}${r === me ? " · your personal best" : ""}</div>
       <div class="bd"><div class="head" style="${G}"><span>SPLIT</span><span class="r">TIME</span><span class="r">SEGMENT</span><span class="r">${narrow ? "BEST" : "BEST SEGMENT"}</span><span class="r" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="VS ${C.label}">VS ${C.label}</span>${narrow ? "" : "<span></span>"}</div>`;
     r.segs.forEach((s, k) => { a += s; const gold = Math.abs(s - BESTSEG[k]) < 0.0005, seg = s - C.segs[k];
       html += `<div class="split" style="${G}"><span class="n">${SPLITS[k]}</span><span class="r">${fmt(a)}</span><span class="r ${gold ? "gold" : ""}">${fmt(s)}</span><span class="r" style="color:var(--grey)">${fmt(BESTSEG[k])}</span><span class="r ${dcls(seg)}">${dfmt(seg)}</span>${narrow ? "" : `<span class="barc">${segBar(seg)}</span>`}</div>`; });
     html += `<div class="split total" style="${G}"><span class="n">TOTAL</span><span class="r">${fmt(a)}</span><span></span><span class="r" style="color:var(--grey)">${fmt(sum(BESTSEG))}</span><span class="r ${dcls(a - ct)}">${dfmt(a - ct)}</span>${narrow ? "" : "<span></span>"}</div></div>
-      <div class="acts"><span class="btn ${run ? "off" : ""}" id="bWatch">WATCH</span></div><div class="status" id="rstatus"></div>`;
+      <div class="acts"><span class="btn" id="bWatch">WATCH</span></div><div class="status" id="rstatus"></div>`;
     R.innerHTML = html;
   } else {
     const G = narrow ? "grid-template-columns:1fr 86px 86px 80px" : "grid-template-columns:1fr 96px 96px 92px 110px";
-    let html = `<div class="sect">#${r.rank} <span class="aside">${r.date} · #${r.whenSet} WHEN SET</span></div><div class="who">${r.name}</div>
-      <div class="meta"><b>${fmt(r.total)}</b> · <span class="${dcls(r.total - me.total)}">${dfmt(r.total - me.total)}</span> vs your best</div>
+    let html = `<div class="sect">#${r.rank} <span class="who">${r.name.toUpperCase()}</span> <span class="aside">${r.date} · #${r.whenSet} WHEN SET</span></div>
       <div class="bd"><div class="head" style="${G}"><span>YOUR SPLITS</span><span class="r">YOU</span><span class="r">THEM</span><span class="r">SEGMENT</span>${narrow ? "" : "<span></span>"}</div>`;
     let a = 0, b = 0;
     SPLITS.forEach((n, k) => {
@@ -570,19 +572,19 @@ function drawRight() {
       html += `<div class="split" style="${G}"><span class="n">${n}</span><span class="r">${fmt(a)}</span><span class="r">${fmt(b)}</span><span class="r ${dcls(seg)}">${dfmt(seg)}</span>${narrow ? "" : `<span class="barc">${segBar(seg)}</span>`}</div>`;
     });
     html += `<div class="split total" style="${G}"><span class="n">TOTAL</span><span class="r">${fmt(a)}</span><span class="r">${fmt(b)}</span><span class="r ${dcls(b - a)}">${dfmt(b - a)}</span>${narrow ? "" : "<span></span>"}</div></div>
-      <div class="acts"><span class="btn ${run ? "off" : ""}" id="bCompare">${compared === r ? "COMPARING ✓" : "COMPARE"}</span>
-      <span class="btn ${run ? "off" : ""}" id="bWatch">WATCH</span></div>
+      <div class="acts"><span class="btn" id="bCompare">${compared === r ? "COMPARING ✓" : "COMPARE"}</span>
+      <span class="btn" id="bWatch">WATCH</span></div>
       <div class="status" id="rstatus"></div>`;
     R.innerHTML = html;
-    if (!run) $("bCompare").onclick = () => { compared = compared === r ? null : r; draw(); $("rstatus").textContent = compared ? "YOUR NEXT RUN RACES " + r.name.toUpperCase() + "." : "BACK TO " + cmpOwn + "."; };
+    $("bCompare").onclick = () => { compared = compared === r ? null : r; draw(); $("rstatus").textContent = compared ? "YOUR NEXT RUN RACES " + r.name.toUpperCase() + "." : "BACK TO " + cmpOwn + "."; };
   }
-  if (run) $("rstatus").innerHTML = '<span style="color:var(--grey)">COMPARE AND WATCH: AFTER THIS RUN.</span>';
-  else $("bWatch").onclick = () => toast("Closes this menu; the replay plays in game");
+  if (run) $("rstatus").innerHTML = '<span style="color:var(--grey)">WATCH ENDS YOUR RUN.</span>';
+  $("bWatch").onclick = () => toast(run ? "Ends your run (12:03.4), closes this menu; the replay plays in game" : "Closes this menu; the replay plays in game");
 }
 function drawStrip() {
   const run = state === "running";
-  $("start").classList.toggle("off", run);
-  $("start").textContent = run ? "RUN IN PROGRESS · 12:03.4" : "START RUN";
+  $("start").innerHTML = "START RUN" + (run ? '<span class="ends">ENDS YOUR RUN · 12:03.4</span>' : "");
+  $("strip").classList.toggle("running", run);
 }
 function draw() {
   document.querySelectorAll("#filters span").forEach(s => s.classList.toggle("sel", s.dataset.f === filter));
@@ -590,7 +592,7 @@ function draw() {
 }
 $("filters").onclick = e => { if (e.target.dataset.f) { filter = e.target.dataset.f; selected = filter === "mine" ? me : runs[6]; draw(); placeBadges(); } };
 $("siteBoard").onclick = () => toast("Opens " + boardName() + "'s board on the website");
-$("start").onclick = () => { if (state !== "running") toast(from === "title" ? "Starts a new game: " + cat + " · " + diff + " · " + spawn : "Asks first: leaving this game starts a new one (" + cat + ")"); };
+$("start").onclick = () => toast(state === "running" ? "Ends your run (12:03.4) and starts a new one: " + cat + " · " + diff + " · " + spawn : from === "title" ? "Starts a new game: " + cat + " · " + diff + " · " + spawn : "Asks first: leaving this game starts a new one (" + cat + ")");
 function drawSwitches() { document.querySelectorAll(".tg").forEach(t => { const on = t.dataset.on === "1"; const b = t.querySelector("b"); b.textContent = on ? "ON" : "OFF"; b.className = on ? "" : "off"; }); }
 document.querySelectorAll(".tg").forEach(t => t.onclick = () => { t.dataset.on = t.dataset.on === "1" ? "0" : "1"; drawSwitches(); });
 
