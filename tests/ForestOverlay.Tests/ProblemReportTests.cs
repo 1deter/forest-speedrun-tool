@@ -325,6 +325,203 @@ namespace ForestOverlay.Tests
             Assert.Equal(new byte[] { 1, 2, 3, 0, 255 }, items[1].Data);
         }
 
+        // --- the zip assembly (T-0619) ---------------------------------------------------
+
+        private static ProblemOwn Own(string fp, string summary, int fileBytes)
+        {
+            ProblemOwn o = new ProblemOwn(new ProblemEntry(fp, 2, summary));
+            o.Files.Add(new ZipItem("problem.txt", new byte[fileBytes], false));
+            return o;
+        }
+
+        private static List<ZipItem> Shared()
+        {
+            List<ZipItem> s = new List<ZipItem>();
+            s.Add(new ZipItem("logs/a.log", Encoding.UTF8.GetBytes("log a"), true));
+            s.Add(new ZipItem("unity/output_log.txt", Encoding.UTF8.GetBytes("unity"), true));
+            s.Add(new ZipItem("config/x.cfg", Encoding.UTF8.GetBytes("cfg"), false));
+            return s;
+        }
+
+        private static int CountNamed(AssembledZip z, string name)
+        {
+            int n = 0;
+            for (int i = 0; i < z.Items.Count; i++) if (z.Items[i].Name == name) n++;
+            return n;
+        }
+
+        [Fact]
+        public void ABundleIsOneZipWithOneProblemFolderEachAndTheLogsOnce()
+        {
+            List<ProblemOwn> own = new List<ProblemOwn>();
+            own.Add(Own("aaaaaaaa1111", "ERROR a", 50));
+            own.Add(Own("bbbbbbbb2222", "ERROR b", 60));
+            own.Add(Own("cccccccc3333", "ERROR c", 70));
+            List<AssembledZip> zips = ProblemZips.Assemble(own, Shared(), "i-1", "0.24.9", new DateTime(2026, 12, 11), "10 minutes passed", ProblemRules.ZipCapBytes);
+            Assert.Single(zips);
+            AssembledZip z = zips[0];
+            Assert.Equal("", z.Suffix);
+            Assert.Equal(1, CountNamed(z, "problems/1-aaaaaaaa/problem.txt"));
+            Assert.Equal(1, CountNamed(z, "problems/2-bbbbbbbb/problem.txt"));
+            Assert.Equal(1, CountNamed(z, "problems/3-cccccccc/problem.txt"));
+            Assert.Equal(1, CountNamed(z, "logs/a.log"));       // once for the bundle, not once per problem
+            Assert.Equal(1, CountNamed(z, "unity/output_log.txt"));
+            Assert.Equal(1, CountNamed(z, "config/x.cfg"));
+            Assert.Equal(1, CountNamed(z, "bundle.txt"));
+            Assert.Equal("bundle.txt", z.Items[0].Name);
+            Assert.Equal(3, z.Meta.Problems.Count);
+            Assert.Equal("aaaaaaaa1111", z.Meta.Fingerprint);
+            string index = Encoding.UTF8.GetString(z.Items[0].Data);
+            Assert.Contains("Sent because: 10 minutes passed", index);
+            Assert.Contains("problems/2-bbbbbbbb/ - ERROR b", index);
+        }
+
+        [Fact]
+        public void AnOverSizedBundleBecomesPartsEachWithTheLogsAndNumberedFolders()
+        {
+            long big = ProblemRules.ZipCapBytes / 2;
+            List<ProblemOwn> own = new List<ProblemOwn>();
+            own.Add(Own("aa", "ERROR a", (int)big));
+            own.Add(Own("bb", "ERROR b", (int)big));
+            own.Add(Own("cc", "ERROR c", 100));
+            List<AssembledZip> zips = ProblemZips.Assemble(own, Shared(), "i-1", "0.24.9", DateTime.UtcNow, "x", ProblemRules.ZipCapBytes);
+            Assert.True(zips.Count >= 2);
+            int problems = 0;
+            for (int g = 0; g < zips.Count; g++)
+            {
+                Assert.Equal("_p" + (g + 1), zips[g].Suffix);
+                Assert.Equal(1, CountNamed(zips[g], "logs/a.log"));
+                Assert.Equal(1, CountNamed(zips[g], "problems/1-" + zips[g].Meta.Problems[0].Fingerprint + "/problem.txt"));
+                Assert.True(ProblemRules.Total(zips[g].Items) <= ProblemRules.ZipCapBytes);
+                problems += zips[g].Meta.Problems.Count;
+            }
+            Assert.Equal(3, problems);
+        }
+
+        [Fact]
+        public void HeldReportsMergeIntoOneBundleWithTheNewestLogs()
+        {
+            // An old held zip (report.txt + logs) and a new one (problems/1-x/...), as ZipWriter wrote them.
+            List<ZipItem> oldHeld = new List<ZipItem>();
+            oldHeld.Add(new ZipItem("report.txt", Encoding.UTF8.GetBytes("old report"), false));
+            oldHeld.Add(new ZipItem("logs/old.log", Encoding.UTF8.GetBytes("old log"), true));
+            oldHeld.Add(new ZipItem("crash/error.log", Encoding.UTF8.GetBytes("crash"), true));
+            List<ZipItem> newHeld = new List<ZipItem>();
+            newHeld.Add(new ZipItem("bundle.txt", new byte[1], false));
+            newHeld.Add(new ZipItem("problems/1-bb/problem.txt", Encoding.UTF8.GetBytes("new report"), false));
+            newHeld.Add(new ZipItem("logs/new.log", Encoding.UTF8.GetBytes("new log"), true));
+            newHeld.Add(new ZipItem("config/x.cfg", Encoding.UTF8.GetBytes("cfg"), false));
+
+            List<ProblemOwn> own = new List<ProblemOwn>();
+            List<ZipItem> shared = new List<ZipItem>();
+            ProblemOwn a = new ProblemOwn(new ProblemEntry("aaaaaaaa", 1, "ERROR a"));
+            ProblemOwn b = new ProblemOwn(new ProblemEntry("bbbbbbbb", 3, "ERROR b"));
+            ProblemZips.FromHeldZip(oldHeld, false, a.Files, shared);
+            ProblemZips.FromHeldZip(newHeld, true, b.Files, shared);
+            own.Add(a); own.Add(b);
+            List<AssembledZip> zips = ProblemZips.Assemble(own, shared, "i-1", "0.24.9", DateTime.UtcNow, "the offer", ProblemRules.ZipCapBytes);
+
+            Assert.Single(zips);
+            AssembledZip z = zips[0];
+            Assert.Equal("old report", Encoding.UTF8.GetString(z.Items.Find(i => i.Name == "problems/1-aaaaaaaa/problem.txt").Data));
+            Assert.Equal("crash", Encoding.UTF8.GetString(z.Items.Find(i => i.Name == "problems/1-aaaaaaaa/crash/error.log").Data));
+            Assert.Equal("new report", Encoding.UTF8.GetString(z.Items.Find(i => i.Name == "problems/2-bbbbbbbb/problem.txt").Data));
+            Assert.Equal(1, CountNamed(z, "logs/new.log"));
+            Assert.Equal(0, CountNamed(z, "logs/old.log"));    // only the newest held zip's logs
+            Assert.Equal(1, CountNamed(z, "config/x.cfg"));
+            Assert.Equal(2, z.Meta.Problems.Count);
+            Assert.Equal(3, z.Meta.Problems[1].Count);
+        }
+
+        [Fact]
+        public void TheLogsAreCutBeforeTheProblemsAreTouched()
+        {
+            List<ZipItem> shared = new List<ZipItem>();
+            shared.Add(new ZipItem("logs/big.log", new byte[ProblemRules.ZipCapBytes], true));
+            List<ProblemOwn> own = new List<ProblemOwn>();
+            own.Add(Own("aa", "ERROR a", 1000));
+            AssembledZip z = ProblemZips.Assemble(own, shared, "i", "v", DateTime.UtcNow, "x", ProblemRules.ZipCapBytes)[0];
+            Assert.True(z.Fits);
+            Assert.Equal(1000, z.Items.Find(i => i.Name == "problems/1-aa/problem.txt").Data.Length);
+            Assert.True(z.Items.Find(i => i.Name == "logs/big.log").Data.Length < ProblemRules.ZipCapBytes);
+        }
+
+        // --- restarts: the closing bundle, the merge, the failure ------------------------
+
+        [Fact]
+        public void AClosingFileIsNamedByItsStemAndOtherFilesAreNot()
+        {
+            string name = ProblemFiles.ClosingName("20261211_101010_000_bundle");
+            Assert.Equal("closing-20261211_101010_000_bundle.txt", name);
+            Assert.Equal("20261211_101010_000_bundle", ProblemFiles.StemOf(name));
+            Assert.Null(ProblemFiles.StemOf("open.txt"));
+            Assert.Null(ProblemFiles.StemOf("closing-.txt"));
+        }
+
+        [Fact]
+        public void AClosingFileWhoseZipIsInPendingIsNotSentTwice()
+        {
+            string stem = "20261211_101010_000_bundle";
+            Assert.False(ProblemFiles.IsDone(stem, new string[0]));
+            Assert.False(ProblemFiles.IsDone(stem, new string[] { "20261211_101010_001_bundle.zip", stem + ".zip.meta" }));
+            Assert.True(ProblemFiles.IsDone(stem, new string[] { stem + ".zip" }));
+            Assert.True(ProblemFiles.IsDone(stem, new string[] { stem + "_p1.zip", stem + "_p2.zip" }));
+        }
+
+        [Fact]
+        public void ALaunchAfterAQuitTakesBackWhatWasClosingAndOpenOnceEach()
+        {
+            // open.txt had two problems; a closing file had one of them and a third.
+            ProblemBundle open = new ProblemBundle();
+            open.Add(Item("aa", "ERROR a"), 0.0);
+            open.Add(Item("bb", "ERROR b"), 0.0);
+            ProblemBundle closing = new ProblemBundle();
+            closing.Add(Item("bb", "ERROR b"), 0.0);
+            closing.Add(Item("cc", "ERROR c"), 0.0);
+
+            ProblemBundle launch = new ProblemBundle();
+            launch.Absorb(ProblemBundle.Parse(open.Write()), 5.0);
+            Assert.Equal(1, launch.Absorb(ProblemBundle.Parse(closing.Write()), 5.0));
+            Assert.Equal(3, launch.Problems.Count);
+            Assert.True(launch.Has("cc"));
+        }
+
+        [Fact]
+        public void AFailedBundleComesBackDueAgainSoonerThanTenMinutesAndLaterEachTime()
+        {
+            ProblemBundle failed = new ProblemBundle();
+            failed.Add(Item("aa", "ERROR a"), 0.0);
+
+            ProblemBundle open = new ProblemBundle();   // nothing new meanwhile
+            open.PutBack(failed, 1000.0, 1);
+            Assert.True(open.Has("aa"));
+            Assert.Equal(60.0, open.DueIn(1000.0), 3);
+
+            ProblemBundle again = new ProblemBundle();
+            again.PutBack(failed, 1000.0, 3);
+            Assert.Equal(180.0, again.DueIn(1000.0), 3);
+
+            ProblemBundle many = new ProblemBundle();
+            many.PutBack(failed, 1000.0, 50);
+            Assert.Equal(600.0, many.DueIn(1000.0), 3);   // never more than ten minutes
+        }
+
+        [Fact]
+        public void AFailedBundleKeepsAnEarlierClockWhenANewOneOpenedMeanwhile()
+        {
+            ProblemBundle failed = new ProblemBundle();
+            failed.Add(Item("aa", "ERROR a"), 0.0);
+            ProblemBundle open = new ProblemBundle();
+            open.Add(Item("bb", "ERROR b"), 900.0);     // opened 100 s ago: due in 500 s
+            open.PutBack(failed, 1000.0, 1);
+            Assert.Equal(2, open.Problems.Count);
+            Assert.Equal(60.0, open.DueIn(1000.0), 3);  // the put-back's earlier due time wins
+            ProblemBundle open2 = new ProblemBundle();
+            open2.Add(Item("bb", "ERROR b"), 405.0);    // opened 595 s ago: due in 5 s
+            open2.PutBack(failed, 1000.0, 1);
+            Assert.Equal(5.0, open2.DueIn(1000.0), 3);
+        }
+
         [Fact]
         public void NoRunnerTokenNoHeader()
         {

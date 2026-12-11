@@ -572,6 +572,31 @@ namespace ForestOverlay.Data
             return true;
         }
 
+        /// Takes over the problems of `other` that are not here yet (a closing
+        /// bundle put back, or found at the next launch); how many came in.
+        public int Absorb(ProblemBundle other, double now)
+        {
+            int added = 0;
+            for (int i = 0; i < other.Problems.Count; i++)
+            {
+                if (!Add(other.Problems[i], now)) continue;
+                added++;
+            }
+            return added;
+        }
+
+        /// A closing bundle whose zip could not be made comes back: its problems
+        /// join this one, due again after a wait that grows with `failures`
+        /// (a minute each, at most ten) - never later than this bundle's own time.
+        public void PutBack(ProblemBundle closing, double now, int failures)
+        {
+            bool wasOpen = Open;
+            double earlier = OpenedAt;
+            Absorb(closing, now);
+            double retry = now - Seconds + Math.Min(60.0 * Math.Max(1, failures), 600.0);
+            OpenedAt = wasOpen ? Math.Min(earlier, retry) : retry;
+        }
+
         public bool Due(double now, bool closing)
         {
             return Problems.Count > 0 && (closing || Full || now - OpenedAt >= Seconds);
