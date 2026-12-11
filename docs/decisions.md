@@ -1236,3 +1236,19 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   has asked the speedrun admins what should happen to preset saves under
   the run tool and how restarts on death should work with them; revisit
   this and T-0598 when they answer.
+
+## Answers 2026-12-11
+
+- **Runners get the pre-1.0 tool once problem reports are robust**
+  (author, 2026-12-11): the pre-releases are promoted to runners only
+  when automatic problem reporting (T-0549) is as robust and reliable as
+  it can be - enough to diagnose any issue that can happen on a runner's
+  end. Then runner usage is the external test: aggregate usage data and
+  errors to fix issues, find where the tool's UX can improve, and build
+  on the feature setup (T-0510) so that by default the tool shows mainly
+  the features runners use. Usage data is a new collection (what, and
+  under which consent, is still open: inbox).
+- **Practising run spawns in the practice tool: later** (author,
+  2026-12-11, on T-0544): the practice spot editor lost its Run row; a
+  way to practise a run's new-game start may come later, or may already
+  be covered by custom splits and checkpoints (inbox).
