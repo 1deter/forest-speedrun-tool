@@ -23,7 +23,7 @@ namespace ForestOverlay.Modules
     // folder found at the next launch. Each is told apart by a fingerprint
     // (Data/ProblemReports): the first ProblemRules.UploadsPerProblem times
     // a problem happens on an install a report zip is made (this session's
-    // logs, the config without the site token, a report.txt with the
+    // logs, the config without the site token, a problem.txt with the
     // state), later ones are only counted.
     //
     // With the runner's yes (a second question beside the send-runs one,
@@ -343,7 +343,7 @@ namespace ForestOverlay.Modules
             try
             {
                 List<ZipItem> items = new List<ZipItem>();
-                items.Add(new ZipItem("report.txt", j.Report, false));
+                items.Add(new ZipItem("problem.txt", j.Report, false));
                 ReportSink sink = delegate(string name, byte[] data, DateTime modified) { items.Add(new ZipItem(name, data, true)); };
                 for (int i = 0; i < j.Files.Count; i++) ReportFiles.AddFile(sink, j.Files[i][0], j.Files[i][1], MaxTail, 0, j.Skipped);
                 try
@@ -442,6 +442,8 @@ namespace ForestOverlay.Modules
             sb.Append("Reports made of it (this one included): ").Append(_ledger.MadeCount(it.Fingerprint) + 1)
               .Append(" of ").Append(ProblemRules.UploadsPerProblem).Append('\n');
             sb.Append("Plugin: v").Append(OverlayPlugin.PluginVersion).Append('\n');
+            sb.Append("Practice file: ").Append(PracticePack.ReportWords)
+              .Append(PracticePack.FileVersion != null ? " (v" + PracticePack.FileVersion + ")" : "").Append('\n');
             sb.Append("Made (UTC): ").Append(nowUtc.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)).Append('\n');
             sb.Append("Install: ").Append(_installId.Value).Append('\n');
             sb.Append("Reports on when made: ").Append(SendOn ? "yes" : "no (held on the PC, offered later)").Append('\n');
