@@ -31,7 +31,7 @@ ZERO = "0" * 40
 PY = sys.executable or "python"
 
 # (name, path prefixes that trigger it - None = always, command). Mirrors the workflows:
-# build.yml has no `paths:`, so its steps run on every push (its tests read community/,
+# build.yml has no `paths:`, so its steps run on every push (its tests read
 # locations/, docs/ ... - a path filter here missed those); site.yml / bot.yml run by their
 # `paths:`. scripts/tests/test_prepush.py holds these lists to the workflow files.
 STEPS = [
@@ -43,7 +43,7 @@ STEPS = [
     ("ILScan tests", None,
      ["dotnet", "test", "tests/ILScan.Tests/ILScan.Tests.csproj", "-c", "Release", "--nologo", "-v", "q"]),
     ("script tests", None, [PY, "-m", "unittest", "discover", "-s", "scripts/tests", "-q"]),
-    ("site tests", ("site/", "community/", "src/Data/", "tests/ForestOverlay.Tests/UnityShim.cs", "nuget.config"),
+    ("site tests", ("site/", "src/Data/", "tests/ForestOverlay.Tests/UnityShim.cs", "nuget.config"),
      ["dotnet", "test", "site/ForestSite.Tests", "-c", "Release", "--nologo", "-v", "q"]),
     ("bot tests", ("bot/", "knowledge/", "docs/game-notes.md", "docs/savestates.md", "docs/run-mode.md",
                    "docs/fsm/", "tools/BridgeMcp/DiscordText.cs", "nuget.config"),

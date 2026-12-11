@@ -103,7 +103,7 @@ namespace ForestOverlay.Modules
             "When the overlay asks the internet by itself. Uploads have their own switches in the Runs tab.");
         private static readonly GUIContent AtStartupText = new GUIContent(" Check online at startup");
         private static readonly GUIContent AtStartupNote = new GUIContent(
-            "Updates, community spots and run categories, a few seconds after the game starts. " +
+            "Updates and run categories, a few seconds after the game starts. " +
             "Off: nothing is asked at startup. Takes effect at the next start.");
         private static readonly GUIContent RefreshText = new GUIContent(" Refresh lists automatically");
         // T-0475: the update channel (wording: author, 2026-12-09).
@@ -112,7 +112,7 @@ namespace ForestOverlay.Modules
             "Updates offer each new version as soon as it is built, before it is marked stable. For testers: " +
             "it can have bugs. Used from the next check (Updates > Check again).");
         private static readonly GUIContent RefreshNote = new GUIContent(
-            "The Import view's community and website spots, the Runs tab's other runners, categories and sent attempts. " +
+            "The Import view's website spots, the Runs tab's other runners, categories and sent attempts. " +
             "Off: they are asked for only when you click their Check now.");
         private GUIContent[] _hudNames;
         private static readonly GUIContent HudIntro = new GUIContent(

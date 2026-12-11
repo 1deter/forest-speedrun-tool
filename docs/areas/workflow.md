@@ -49,7 +49,7 @@ Every failure says WHAT / WHY / FIX; follow the FIX line.
   `site/nuget.config`). Every gotcha has one index line in an area doc,
   ending with `[check: <name>]`, `[check: T-n]` (an open task) or
   `[judgement]` (5d, T-0009). `session-start.py` turns the git hooks on
-  (`core.hooksPath .githooks`). The community index: `CommunityPacksTests`.
+  (`core.hooksPath .githooks`).
   The log catalogue (9a, T-0012: `scripts/log-catalogue.py --check`):
   every log call in `src/` / `patcher/` starts with a literal prefix (or
   names it in a `// log: Name` comment when the message is built
@@ -468,7 +468,6 @@ The router's *Commands* holds the daily ones; the rest:
 ```bash
 dotnet test site/ForestSite.Tests   # the website (forest.deter.cloud); run it: preview "forest-site" (.claude/launch.json)
 dotnet test bot/ForestBot.Tests     # the knowledge bot + a lint over knowledge/; try it: forest-bot search / ask / chat (bot/README.md)
-python scripts/community-index.py   # after changing community/*.foseg (CI checks it)
 python scripts/merge-keepboth.py <files>          # resolve add/add merge conflicts (parallel branches; a batch: forest-integrator)
 python scripts/cleanup.py [--dry-run]           # merged worktrees / branches (local + origin), __pycache__, scratch > 7 days
 python scripts/loop.py begin                    # the assisted loop (skill work-loop): next / end / intervene / report; tests: test_loop.py

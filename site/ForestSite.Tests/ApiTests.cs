@@ -489,10 +489,10 @@ public sealed class ApiTests : IDisposable
     }
 
     [Fact]
-    public async Task CommunityPacks_AreListedWithoutRuns()
+    public async Task NoCommunityPacks_AreShipped()
     {
         var spots = await _http.GetFromJsonAsync<JsonArray>("/api/spots");
-        Assert.Contains(spots, s => s["community"].GetValue<bool>() && s["id"].GetValue<string>() == "s-a558e9927461");
+        Assert.DoesNotContain(spots, s => s["community"].GetValue<bool>());
     }
 
     [Fact]
@@ -644,6 +644,8 @@ public sealed class ApiTests : IDisposable
         Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/spots/s-eeeeeeeeeeee")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await AdminSend(HttpMethod.Delete, "/api/admin/spots/s-eeeeeeeeeeee")).StatusCode);
 
+        var pack = TestSegment("s-ffffffffffff");
+        MakeCommunity(pack);
         var spots = await _http.GetFromJsonAsync<JsonArray>("/api/spots");
         var community = spots.First(s => s["community"].GetValue<bool>())["id"].GetValue<string>();
         Assert.Equal(HttpStatusCode.BadRequest, (await AdminSend(HttpMethod.Delete, "/api/admin/spots/" + community)).StatusCode);
@@ -1096,6 +1098,7 @@ public sealed class ApiTests : IDisposable
         Assert.Contains("1 run by other runners", await busy.Content.ReadAsStringAsync());
         Assert.Equal(HttpStatusCode.OK, (await _http.GetAsync("/api/spots/" + seg.Id)).StatusCode);
 
+        MakeCommunity(TestSegment("s-ffffffffffff"));
         var spots = await _http.GetFromJsonAsync<JsonArray>("/api/spots");
         string community = spots.First(s => s["community"].GetValue<bool>())["id"].GetValue<string>();
         Assert.Equal(HttpStatusCode.Forbidden, (await DeleteSpot(ta, community)).StatusCode);

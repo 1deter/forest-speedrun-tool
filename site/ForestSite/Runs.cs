@@ -270,24 +270,13 @@ public sealed class Runs
         return r.IsDBNull(0) ? float.NaN : (float)r.GetDouble(0);
     }
 
-    // --- community packs --------------------------------------------------
+    // --- community packs (sunset, T-0563) -----------------------------------
 
-    /// Reads the packs shipped with the site; returns how many were read.
-    public int LoadCommunity(string folder, Action<string> log)
+    /// The repo's community packs are gone: a route an earlier start marked
+    /// from one is a plain spot again. Returns how many were cleared.
+    public int ClearCommunityPacks()
     {
-        var keep = new HashSet<string>();
-        if (Directory.Exists(folder))
-            foreach (string path in Directory.GetFiles(folder, "*.foseg"))
-            {
-                SegmentBundle b = SegmentBundle.Parse(File.ReadAllText(path), out string error, null);
-                if (b == null) { log("Community pack " + Path.GetFileName(path) + " skipped: " + error); continue; }
-                Segment s = b.Segment;
-                string route = s.RouteFingerprint();
-                _store.SeeRoute(s.Id, route, s.Name, s.Category, BlockOf(s), true);
-                keep.Add(s.Id + "|" + route);
-            }
-        _store.ClearCommunityExcept(keep);
-        return keep.Count;
+        return _store.ClearCommunityExcept(new HashSet<string>());
     }
 
     // --- reads --------------------------------------------------------------

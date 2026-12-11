@@ -212,8 +212,8 @@ ON CONFLICT(id) DO UPDATE SET token_hash = $hash, name = $name WHERE runners.tok
         return (r.GetString(0), r.GetInt64(1) == 1, r.GetString(2), r.GetString(3), r.GetString(4));
     }
 
-    /// Community marks that no longer have a pack (the author removed it).
-    public void ClearCommunityExcept(ICollection<string> keep)
+    /// Community marks that no longer have a pack; returns how many it cleared.
+    public int ClearCommunityExcept(ICollection<string> keep)
     {
         using var c = Open();
         using var read = c.CreateCommand();
@@ -224,6 +224,7 @@ ON CONFLICT(id) DO UPDATE SET token_hash = $hash, name = $name WHERE runners.tok
                 if (!keep.Contains(r.GetString(0) + "|" + r.GetString(1))) drop.Add((r.GetString(0), r.GetString(1)));
         foreach (var (s, route) in drop)
             Update("UPDATE routes SET community = 0 WHERE segment_id = $s AND route = $r", ("$s", s), ("$r", route));
+        return drop.Count;
     }
 
     // --- runs -----------------------------------------------------------
@@ -296,12 +297,12 @@ ON CONFLICT DO NOTHING RETURNING id";
 
     /// Removes a runner's spot from the site: every route and every run
     /// (a runner's accidental upload). A community spot is refused - it
-    /// comes back from community/ on the next start. The spot reappears if
+    /// is not deleted. The spot reappears if
     /// its owner uploads a run on it again.
     public (int runs, string error) DeleteSpot(string segmentId)
     {
         if (Convert.ToInt64(Scalar("SELECT COUNT(*) FROM routes WHERE segment_id = $s AND community = 1", ("$s", segmentId))) > 0)
-            return (0, "a community spot - remove its file from community/ instead");
+            return (0, "a community spot - it cannot be deleted here");
         // The run ids first: their files go one by one. The folder is shared
         // by every id with the same SafeName (".s-x" and "s-x"), so deleting
         // it whole let a runner wipe another spot's run files by deleting

@@ -48,15 +48,15 @@ HISTORY = re.compile(r"^(CHANGELOG\.md|docs/session-log\.md|docs/tasks\.md|docs/
 NOT_A_USE = re.compile(r"^scripts/(audit-ignore|lint-baseline)\.txt$")
 # Top folders a `path` in a doc can start with.
 TOPS = ("src", "scripts", "docs", "site", "bot", "tools", "tests", "knowledge", "patcher", ".claude",
-        ".github", ".githooks", "locations", "collectibles", "community", "qa", "tasks")
+        ".github", ".githooks", "locations", "collectibles", "qa", "tasks")
 # Where an unreferenced file is an orphan (the code folders are covered by cs-unused / py-unused).
 ORPHAN_SCOPE = re.compile(r"^(scripts/(?!tests/)|site/ForestSite/wwwroot/|site/ForestSite/GameCode/|site/deploy/|"
-                          r"site/ForestSite\.Tests/(?!.*\.cs$)|tools/(?!.*\.(cs|csproj)$)|qa/|community/|"
+                          r"site/ForestSite\.Tests/(?!.*\.cs$)|tools/(?!.*\.(cs|csproj)$)|qa/|"
                           r"locations/|collectibles/)")
 ORPHAN_SKIP = re.compile(r"((^|/)(README\.md|CLAUDE\.md|__init__\.py)|\.csproj)$")
 AREA_OF = [("src/", "plugin"), ("tests/", "plugin"), ("locations/", "plugin"), ("collectibles/", "plugin"),
            ("qa/", "plugin"), ("tools/", "plugin"), ("patcher/", "release"), ("site/", "site"),
-           ("community/", "site"), ("bot/", "bot"), ("knowledge/", "knowledge"), ("docs/", "docs")]
+           ("bot/", "bot"), ("knowledge/", "knowledge"), ("docs/", "docs")]
 
 WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 LINK = re.compile(r"\]\(([^)\s]+)\)")

@@ -214,17 +214,14 @@ concept before changing its feature. Where the code lives:
   or load (`SavestateBridge.Restores`), a death, another spot, a new
   capture or a start state captured in a cutscene makes the restart a real
   restore again and logs why (`keep loaded - loading the start state: ...`).
-- **Sharing and community packs** (v0.24.71-72): a `.foseg` file is one
+- **Sharing** (v0.24.71-72): a `.foseg` file is one
   segment: `[segment]` + optional `[startstate]` (.fosave verbatim) +
   `[attempt]`s (.run verbatim) - `Data/SegmentBundle`, tested. Export
   (Share row) writes `config/ForestOverlay/shared/<name>.foseg`; Import
   lists that folder; the same id = the same original (a second click
-  replaces). Community packs: the repo's `community/*.foseg` +
-  `index.txt` (hash per file, `scripts/community-index.py`; CI checks
-  it), fetched from raw.githubusercontent 5 s after startup and when
-  the Practice tab's Import view opens (at most every 10 min, T-0254); written to `segments/community.txt`, shown
-  under **Community**, read-only (Duplicate = own copy, start state
-  included); the runner's ids win; attempts ignored.
+  replaces). The repo-curated community packs (`community/*.foseg`,
+  v0.24.71 - T-0563) are gone (author 2026-12-08, decisions.md); an old
+  `segments/community.txt` is skipped on load and left on disk.
   **Website spots** (Import view, `CommunityModule.Website`) carry the
   start state their creator recorded (author, 2026-10-08, T-0194): an
   upload of a route with a `startstate = <hash>` line and no data on the

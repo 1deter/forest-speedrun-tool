@@ -1,6 +1,6 @@
 ---
 name: deploy-watch
-description: Watch a push to main deploy the website (forest.deter.cloud) or the knowledge bot to the VPS and confirm it is live - scripts/watch-deploy.py, then a look at the change itself. Use after pushing anything under site/, src/Data/, community/ (the site) or bot/, knowledge/, docs/game-notes.md, docs/savestates.md, docs/run-mode.md, docs/fsm/ (the bot; the exact lists are the workflows' `paths:`), or when asked whether a deploy went out.
+description: Watch a push to main deploy the website (forest.deter.cloud) or the knowledge bot to the VPS and confirm it is live - scripts/watch-deploy.py, then a look at the change itself. Use after pushing anything under site/, src/Data/ (the site) or bot/, knowledge/, docs/game-notes.md, docs/savestates.md, docs/run-mode.md, docs/fsm/ (the bot; the exact lists are the workflows' `paths:`), or when asked whether a deploy went out.
 ---
 
 # Watch a site / bot deploy

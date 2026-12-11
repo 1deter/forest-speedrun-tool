@@ -235,13 +235,11 @@ namespace ForestOverlay.Modules
         private Segment _communityFor;
         private readonly GUIContent _communityInfo = new GUIContent("");
         private readonly GUIContent _communityNote = new GUIContent(
-            "Community spot (read-only) - it updates with the community packs. Duplicate makes your own copy " +
+            "Website spot (read-only) - it updates from the website. Duplicate makes your own copy " +
             "to edit, start state included.");
-        private readonly GUIContent _communityStatus = new GUIContent("");
         private static readonly GUIContent CheckNowText = new GUIContent("Check now");
         private static readonly GUIContent CheckNowTip = new GUIContent(
-            "Ask for the community spots and the website's spots now. Settings > Network can refresh them by itself.");
-        private string _communityStatusFor;
+            "Ask for the website's spots now. Settings > Network can refresh them by itself.");
         private CommunityModule _community;
         private readonly GUIContent _webStatus = new GUIContent("");
         private string _webStatusFor;
@@ -2348,7 +2346,6 @@ namespace ForestOverlay.Modules
         {
             string selectedId = SegmentLibrary.IsCommunity(_selected) ? _selected.Id : null;
             string currentId = SegmentLibrary.IsCommunity(_current) ? _current.Id : null;
-            _library.ReloadFile(CommunityIndex.SegmentFile);
             _library.ReloadFile(SiteSpots.SegmentFile);
             if (selectedId != null) _selected = _library.ById(selectedId);
             if (currentId != null) _current = _library.ById(currentId);
@@ -3172,7 +3169,7 @@ namespace ForestOverlay.Modules
             // below are asked for only on this click; the answer shows under it.
             if (_community != null && !Ctx.Network.Refresh.Value)
             {
-                GUI.enabled = !_community.Busy && !_community.WebBusy;
+                GUI.enabled = !_community.WebBusy;
                 Rect checkR = new Rect(164, y + 2, 90, 22);
                 if (WinPx.Button(checkR, CheckNowText)) _community.CheckAllNow();
                 UiKit.Hint(checkR, CheckNowTip);
@@ -3181,14 +3178,6 @@ namespace ForestOverlay.Modules
             y += 28f;
             if (_community != null)
             {
-                // Rebuilt only when the module's status string changes.
-                if (!ReferenceEquals(_communityStatusFor, _community.Status))
-                {
-                    _communityStatusFor = _community.Status;
-                    _communityStatus.text = "Community spots: " + _community.Status;
-                }
-                y += UiText.Draw(0, y, w - 10, _communityStatus) + 4f;
-
                 // Runners' spots on the website: listed when the view
                 // opens, one click adds one (read-only, "Website").
                 if (!ReferenceEquals(_webStatusFor, _community.WebStatus))

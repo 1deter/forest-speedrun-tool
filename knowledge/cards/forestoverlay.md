@@ -56,7 +56,7 @@ F1 is left free (the game's own console).
 - **Views** tab: freecam, colliders, triggers, wireframe. Developer-only
   and experimental tools sit in the last tab, **Developer**.
 - **Sharing**: a spot with its start state and attempts as one `.foseg`
-  file; community packs fetched from the repo.
+  file; runners' spots can be added from the website.
 - **Run mode**: a run spot's Restart starts a run with practice features
   locked, an on-screen anti-splice code, a receipt for every attempt and an
   integrity report uploaded to forest.deter.cloud; detected moves (bomb

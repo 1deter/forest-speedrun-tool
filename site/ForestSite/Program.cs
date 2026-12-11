@@ -268,9 +268,9 @@ if (Environment.GetEnvironmentVariable("FOREST_SRC_SYNC") != "off")
     });
 }
 
-int packs = runs.LoadCommunity(Path.Combine(AppContext.BaseDirectory, "community"), m => app.Logger.LogWarning("{m}", m));
-app.Logger.LogInformation("Data in {dir}; {n} community pack(s); admin {admin}; Discord PB posts: community spots {community}, run spots {runSpots}, runners' spots {spots}",
-                          dataDir, packs, adminToken.Length > 0 ? "on" : "off", pbPosts.KindState(false), pbPosts.KindState(true), pbPosts.RunnerSpotsState());
+runs.ClearCommunityPacks();
+app.Logger.LogInformation("Data in {dir}; admin {admin}; Discord PB posts: community spots {community}, run spots {runSpots}, runners' spots {spots}",
+                          dataDir, adminToken.Length > 0 ? "on" : "off", pbPosts.KindState(false), pbPosts.KindState(true), pbPosts.RunnerSpotsState());
 // The world uploaded before Brotli has .gz copies only: its .br ones, once.
 _ = Task.Run(() =>
 {

@@ -13,7 +13,6 @@ call site, a player MoveTo without AreaKeeper.ForTeleport, a config write
 right after a slider / text field) cannot tell a list row, a constant or a one-off probe from a bug, so the hits that existed when they were added sit in
 scripts/lint-baseline.txt and only new ones fail (author, 2026-10-07).
 Fix a baselined line and its entry goes stale; --update-baseline drops it.
-The community index is checked by CommunityPacksTests, not here.
 Every gotcha index line in docs/areas/*.md ends with [check: <name>],
 [check: T-n] (the task building it) or [judgement] (docs/harness.md 5d).
 The log catalogue (scripts/log-catalogue.py --check, gotcha 16's check):

@@ -10,7 +10,7 @@ go to decisions.md; feature detail goes here.
 ## What is built (2026-09-27, live at https://forest.deter.cloud)
 
 - `site/ForestSite`: `Store` (SQLite + gzip run files), `Runs` (upload
-  rules, community packs from `community/` shipped with the site, the
+  rules, the
   JSON), `Program` (endpoints, rate limits, admin). Pages in `wwwroot`:
   spot list with search, a spot (map: zones, lines, ghost dots, play /
   scrub / speed; runners board with map toggles; splits vs #1 or best
@@ -108,14 +108,9 @@ spot's saved runs" and "Open on the website".
   later uploads change its name, category and description (maks: a
   rename in game did not reach the site). A rename shows with the
   owner's next upload (a finished run, or *upload saved runs*).
-- **Community spots** (the curated list every plugin fetches): the author
-  approves. Today: Practice -> select -> Share -> Export writes
-  `config/ForestOverlay/shared/<name>.foseg`; copy it into `community/`
-  (an old entry with a `spot.my...` id gets a fresh `s-` id first -
-  `community/README.md`), run `python scripts/community-index.py`, commit
-  and push - CI checks the index, the site redeploys with it, plugins pick
-  it up on their next startup check. Remove `demo-template.foseg` when the
-  first real pack goes in.
+- **Community packs are sunset** (author, 2026-12-08, T-0563): the repo's
+  `community/*.foseg` packs and their download are gone; the site clears
+  any route an earlier start marked from one. Runners' spots stay.
 - **Uploading a spot from Practice (T-0495, author 2026-11-28):** the
   Share row has *Upload saved runs* (the selected spot's own saved runs,
   queued as the Runs tab's button does), *Open on the website*, *Delete

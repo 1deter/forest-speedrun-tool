@@ -74,6 +74,8 @@ namespace ForestOverlay.Data
                 {
                     // Our own README sits in this folder and is not data.
                     if (string.Equals(Path.GetFileName(files[i]), "README.txt", StringComparison.OrdinalIgnoreCase)) continue;
+                    // The retired community packs' file (T-0563): left on disk, never read.
+                    if (string.Equals(Path.GetFileName(files[i]), RetiredCommunityFile, StringComparison.OrdinalIgnoreCase)) continue;
                     if (LoadFile(files[i])) fileCount++;
                 }
 
@@ -252,12 +254,14 @@ namespace ForestOverlay.Data
             _all.Sort(Compare);
         }
 
-        /// A community pack's entry (Data/CommunityIndex): read-only.
+        /// The community packs' segment file, retired (T-0563): an install
+        /// may still have it; it is skipped on load.
+        public const string RetiredCommunityFile = "community.txt";
+
+        /// A website spot a runner added (Data/SiteSpots): read-only.
         public static bool IsCommunity(Segment s)
         {
-            // The website spots a runner added (Data/SiteSpots) are read-only the same way.
-            return s != null && (string.Equals(s.SourceFile, CommunityIndex.SegmentFile, StringComparison.OrdinalIgnoreCase) ||
-                                 string.Equals(s.SourceFile, SiteSpots.SegmentFile, StringComparison.OrdinalIgnoreCase));
+            return s != null && string.Equals(s.SourceFile, SiteSpots.SegmentFile, StringComparison.OrdinalIgnoreCase);
         }
 
         private bool LoadFile(string path)

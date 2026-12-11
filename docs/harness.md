@@ -314,7 +314,7 @@ check prints **what, why and how to fix it** (L9, L10), e.g.
     rule).
   - No `new`, string concatenation or LINQ inside `OnGUI` / `DrawTab`
     bodies, as a heuristic regex.
-  - `community/index.txt` is current (exists).
+  - (`community/index.txt` is current - gone with the packs, T-0563.)
   - Every log line in `src/Game` keeps its prefix format.
 
   *Check:* each lint fails on a planted violation, with its fix text.

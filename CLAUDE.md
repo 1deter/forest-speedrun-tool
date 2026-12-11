@@ -60,7 +60,7 @@ Each with its source and when it can go (rule hygiene, docs/harness.md 3f).
     delete the run after (docs/bridge.md *Test spots*). *(uploads on
     once an install answers yes to the send question, T-0457; while the
     author's does)*
-14. **Pushes deploy:** `site/`, `community/`, the site's `src/Data` files
+14. **Pushes deploy:** `site/`, the site's `src/Data` files
     (`site.yml` `paths:`) -> the site;
     `bot/`, `knowledge/`, `docs/game-notes.md`, `docs/savestates.md`,
     `docs/run-mode.md`, `docs/fsm/` -> the bot. *(.github/workflows; while

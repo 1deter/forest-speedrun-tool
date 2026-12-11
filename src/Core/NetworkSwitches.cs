@@ -32,10 +32,10 @@ namespace ForestOverlay.Core
         public NetworkSwitches(ConfigFile config, ManualLogSource log)
         {
             AtStartup = config.Bind(Section, "CheckAtStartup", true,
-                "Ask the internet at startup: the plugin's update check, the community spots and the run categories. " +
+                "Ask the internet at startup: the plugin's update check and the run categories. " +
                 "Off = no request at all at startup (Updates > Check again still asks). Uploads follow their own Site switches.");
             Refresh = config.Bind(Section, "RefreshAutomatically", true,
-                "Refresh the online lists by themselves: the Import view's community and website spots, the Runs tab's " +
+                "Refresh the online lists by themselves: the Import view's website spots, the Runs tab's " +
                 "other runners, categories and sent attempts. Off = only when you click Check now.");
             TestVersions = config.Bind(Section, "TestVersions", false,
                 "Updates offer the newest version as soon as it is built, before it is marked stable (for testers). " +
