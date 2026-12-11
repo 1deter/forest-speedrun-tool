@@ -76,6 +76,43 @@ runner's speed (two decimals, plain) and a short key list right. Every
 time at the runner's decimals (`[Splits] TimeDecimals` /
 `DeltaDecimals`, 0-3). Drop's default key is G (author).
 
+### Revision 4 - the author's notes (2026-12-11), to apply next session
+
+Watch:
+- the mouse tile larger (it looks cramped);
+- a merged toast's time moves to the latest action in the group (today
+  it keeps the first one's);
+- one switch to hide the panel and the inputs, for just watching the run;
+- no comparison picker in the replay (author: clutter, not now);
+- speed: keep km/h if the game's unit is confirmed as a metre (rule 7;
+  follow whatever unit the HUD's speed line already uses), else the
+  game's units per second.
+
+Runs tab:
+- **No runs yet**: one short line, no empty frame and padding;
+- **difficulty as a dropdown** beside Plane spawn (consistent with it;
+  shown only when the category has more than one), category tabs stay;
+  the difficulties offered are the category's, from the game's own list
+  (confirm which the game has - no "hard survival" unless it exists);
+- **a suggested plane spawn**: the category carries the moderators'
+  suggested spawn, preselected and marked "suggested" in the dropdown;
+- **the Last run line goes** (My runs and the results panel cover it) -
+  one website link fewer;
+- the board's "TOP 50 OF 214" becomes the website link itself; the
+  picked run keeps its own - two links, each where its thing is;
+- **precision**: board and breakdown times at 3 decimals like
+  speedrun.com's boards; deltas at the runner's setting (default 2,
+  0-3) - recommended, the author to confirm;
+- **no folds at the bottom**: Upload to the website and Problem reports
+  become plain switches; Recent attempts goes (My runs lists finished
+  runs; each run's verdict shows on the picked run; resets' receipts
+  are on the website);
+- **the board is not folded**: with the bottom folds gone the page has
+  none, the run strip stays on top so starting a run is unaffected, and
+  an empty board is one line (recommended; the author's call).
+- Community sum of best / community golds: inbox (I-0013) - needs splits
+  comparable across runners, so it waits on T-0536's split definition.
+
 **Next in this task:** the author okays both mocks, then the build
 starts.
 
