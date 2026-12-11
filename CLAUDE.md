@@ -165,14 +165,13 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 ## Where we are (replaced at each handoff)
 
 - **2026-12-11 (v0.24.453 released; pre-release, .442-.453 wait for the
-  author's promote):** T-0549 released: automatic problem reports
-  (second F2 question, own Problem reports fold on the Runs tab, held
-  reports offered once; site `POST /api/problems` -> the admin-set
-  Problems webhook). Waits for the author to set that webhook at
-  /admin, then forest-tester runs its in-game verify steps (raised
-  problem reaches QA, 4th repeat counted, held + offer, a crash folder;
-  read the build line's game-thread ms). Next: that check, then
-  `tasks.py next`.
+  author's promote):** T-0549 confirmed in game: automatic problem
+  reports (second F2 question, own Problem reports fold on the Runs tab,
+  held reports offered once; site `POST /api/problems` -> the admin-set
+  Problems webhook, set by the author; 5 per install an hour). They
+  post to the QA server's #problems channel. Runners get pre-1.0 when
+  the author promotes (decisions.md *Answers 2026-12-11*).
+  Next: `tasks.py next`.
 
 - **2026-12-11 (no release; harness only):** T-0609 confirmed: filing
   has a cost. Ideas go to `tasks.py inbox` (the weekly audit and
