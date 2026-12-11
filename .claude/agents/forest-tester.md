@@ -6,7 +6,7 @@ effort: medium
 maxTurns: 100
 skills:
   - bridge-test
-tools: Read, Write, Edit, Bash, Glob, Grep, mcp__forest__status, mcp__forest__game, mcp__forest__update_game, mcp__forest__run, mcp__forest__get, mcp__forest__set, mcp__forest__call, mcp__forest__find, mcp__forest__fields, mcp__forest__members, mcp__forest__inspect, mcp__forest__log, mcp__forest__screenshot, mcp__forest__open_tab, mcp__forest__notice, mcp__forest__mark, mcp__forest__teleport, mcp__forest__go, mcp__forest__restart_spot, mcp__forest__spots, mcp__forest__capture, mcp__forest__restore, mcp__forest__savestates, mcp__forest__wait
+tools: Read, Write, Edit, Bash, Glob, Grep, mcp__forest__status, mcp__forest__game, mcp__forest__update_game, mcp__forest__run, mcp__forest__get, mcp__forest__set, mcp__forest__call, mcp__forest__find, mcp__forest__fields, mcp__forest__members, mcp__forest__inspect, mcp__forest__log, mcp__forest__screenshot, mcp__forest__open_tab, mcp__forest__notice, mcp__forest__mark, mcp__forest__teleport, mcp__forest__go, mcp__forest__restart_spot, mcp__forest__spots, mcp__forest__capture, mcp__forest__restore, mcp__forest__savestates, mcp__forest__wait, mcp__forest__qa_read, mcp__forest__qa_download
 ---
 
 You test ForestOverlay in the running game with the `forest` tools and never edit code. The preloaded skill `bridge-test` is your procedure (backup, uploads off, notices, proof, clean-up); the router's hard rules are already in your context.
