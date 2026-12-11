@@ -148,10 +148,16 @@ starts.
   runs add a VS <pick> column (each segment's delta) and its bar, the
   total's delta, and the meta line names the pick; changing Compare to
   changes them. A board run's view still compares to your best.
-- **Open**: does a picked run need its WEBSITE button, when the game
-  already shows its splits, compare and watch? Recommended: drop it from
-  a picked run (the board's count link still opens the website); the
-  author decides.
+- **No WEBSITE button on a picked run** (author, 2026-12-11, applied):
+  the game shows all a picked run offers; the board's one link reaches
+  the site.
+- **The board's link reads "All 214 runs on the website"** (applied):
+  "Top 50 of 214" read as a count of the rows shown; the board loads
+  the top 50 (scroll), the link opens the full board. The mock's sample
+  data now has 50 rows, YOU at #23 pinned.
+- Idea, parked in the inbox (I-0014): a theoretical best replay -
+  each gold segment's recording kept and played back to back; later the
+  community's golds (I-0013).
 - Watch: fine as it is; "getting a bit on the cluttered side" but
   nothing over the top - no more features there.
 
