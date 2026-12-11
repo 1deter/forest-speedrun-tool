@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>ForestOverlay - the fullscreen menu, mock (T-0622)</title>
-<!-- T-0622, revision 6 (2026-12-11, the author's review of revision 5:
+<!-- T-0622, revision 7 (2026-12-11, the author's review of revision 6:
+     every line one style and drawn once - a row's line is on its top edge,
+     never under the first row or the last, and a row's colour stops at its
+     line; no bars in the comparison; flat square scroll bars).
+     Revision 6 (the author's review of revision 5:
      row lines stronger and even (the frame zooms instead of scaling, so a
      line is whole pixels); every delta read from your side; the categories
      centred on START RUN with even space; the board's filters at BOARD's
@@ -108,11 +112,16 @@
   /* The open list hangs from the box: same left edge, same width, its top border on the box's bottom border (one line, not two). */
   /* The open list is drawn over its box: one panel, the pick on top where the box was, the other choices under it; no line between them. */
   .menu { position: absolute; left: -1px; width: calc(100% + 2px); top: -1px; background: #080808; border: 1px solid var(--yellow); z-index: 9; max-height: 340px; overflow-y: auto; display: none;
-          scrollbar-width: thin; scrollbar-color: #444 transparent; }
+}
   .menu .mh { display: flex; align-items: center; height: 30px; padding: 0 30px 0 12px; color: var(--white); font-size: inherit; font-weight: inherit; position: relative; cursor: pointer; }
   .menu .mh::after { content: ""; position: absolute; right: 12px; top: 50%; margin-top: -8px; border: 5px solid transparent; border-bottom-color: var(--yellow); }
-  .menu::-webkit-scrollbar { width: 6px; } .menu::-webkit-scrollbar-thumb { background: #444; } .menu::-webkit-scrollbar-track { background: transparent; }
-  #list { scrollbar-width: thin; scrollbar-color: #444 transparent; scrollbar-gutter: stable; }
+  #list { scrollbar-gutter: stable; }
+  /* Scroll bars: a flat square block on a faint track, no rounding, no arrows (the build replaces IMGUI's rounded bars everywhere). */
+  #list::-webkit-scrollbar, #sl::-webkit-scrollbar, .menu::-webkit-scrollbar { width: 8px; }
+  #list::-webkit-scrollbar-track, #sl::-webkit-scrollbar-track, .menu::-webkit-scrollbar-track { background: rgba(255,255,255,0.06); }
+  #list::-webkit-scrollbar-thumb, #sl::-webkit-scrollbar-thumb, .menu::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.40); border-radius: 0; }
+  #list::-webkit-scrollbar-thumb:hover, #sl::-webkit-scrollbar-thumb:hover, .menu::-webkit-scrollbar-thumb:hover { background: var(--hover); }
+  #list::-webkit-scrollbar-button, #sl::-webkit-scrollbar-button, .menu::-webkit-scrollbar-button { display: none; }
   /* The header and the pinned YOU row leave the list's scroll bar room, so TIME and VS YOU line up with the rows. */
   #left .head, #pinned .entry { padding-right: calc(14px + var(--gut, 0px)); }
   .dd.open .menu { display: block; }
@@ -141,13 +150,14 @@
   /* Lists move a whole row at a time: a row is never cut by the frame. */
   #list, #sl { scroll-snap-type: y mandatory; } .entry, #sl .split { scroll-snap-align: start; }
   /* Row lines (to try): a faint line under each row of both tables. */
-  .rowlines #list .entry:not(:last-child), .rowlines #sl .split:not(:last-child) { border-bottom: 1px solid rgba(255,255,255,0.10); }
+  .rowlines #list .entry + .entry, .rowlines #sl .split + .split { border-top: 1px solid var(--faint); }
+  /* A row's colour (YOU, the picked row, hover) stops at its line, so a line looks the same over every row. */
+  .entry, .bd .split { background-clip: padding-box; }
   .sect .pick { margin-left: 16px; align-self: baseline; gap: 22px; }
   .sect .pick span { font-size: 20px; font-weight: 500; letter-spacing: 0; padding-bottom: 2px; }
   .narrow .sect .pick { gap: 16px; } .narrow .sect .pick span { font-size: 17px; }
   .lacts { justify-content: flex-end; }
   .lacts .link { font-size: 14px; font-weight: 500; letter-spacing: .04em; color: var(--white); } .lacts .link:hover { color: var(--hover); }
-  #list::-webkit-scrollbar { width: 6px; } #list::-webkit-scrollbar-thumb { background: #444; }
   .entry { height: 30px; font-size: 14px; color: var(--white); cursor: pointer; }
   .entry > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .entry:hover { color: var(--hover); }
@@ -170,8 +180,7 @@
   .bd .split .r, .bd .head .r { text-align: left; }
   .bd .head > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* Many splits scroll inside the table; the header, TOTAL and the buttons stay put (like the board's list). */
-  #sl { overflow-y: auto; scrollbar-width: thin; scrollbar-color: #444 transparent; scrollbar-gutter: stable; }
-  #sl::-webkit-scrollbar { width: 6px; } #sl::-webkit-scrollbar-thumb { background: #444; }
+  #sl { overflow-y: auto; scrollbar-gutter: stable; }
   #right .bd .head, #right .bd .total { padding-right: var(--rgut, 0px); }
   .bd .gold { color: rgb(255, 205, 50); }
   .barc { position: relative; height: 10px; margin-left: 16px; }
@@ -219,8 +228,8 @@
 </style>
 </head>
 <body>
-<h1>The fullscreen menu - mock, revision 6</h1>
-<p class="sub">The overlay's one window as a fullscreen menu, like the game's own Options screen: the game pauses behind a black screen, nothing reaches the game. Pick a screen size; click the tabs, the pickers, a runner, EDIT HUD, BACK, or press Esc / F2 on this page. <b>Show the pause menu</b> shows the game's list with the FOREST OVERLAY entry, which opens the menu. What changed since revision 5 is at the bottom.</p>
+<h1>The fullscreen menu - mock, revision 7</h1>
+<p class="sub">The overlay's one window as a fullscreen menu, like the game's own Options screen: the game pauses behind a black screen, nothing reaches the game. Pick a screen size; click the tabs, the pickers, a runner, EDIT HUD, BACK, or press Esc / F2 on this page. <b>Show the pause menu</b> shows the game's list with the FOREST OVERLAY entry, which opens the menu. What changed since revision 6 is at the bottom.</p>
 <p class="sub"><b>Why 1920 x 1080 and 1280 x 720 look the same:</b> the menu scales with the screen height like the game's own menus, so with <b>Fit the page</b> both fill this page identically - only the pixel sizes differ (the line under the buttons gives them). <b>Real pixels</b> shows each at its true size. 4:3 is narrower, so the Runs tab packs tighter.</p>
 <div class="bar">
   <div class="grp" id="gRes"><span>Screen:</span><button data-res="1920" class="on">1920 x 1080</button><button data-res="1280">1280 x 720</button><button data-res="1024">1024 x 768 (4:3)</button></div>
@@ -313,15 +322,13 @@
 
 <h2>Notes for the author</h2>
 <div class="notes">
-  <p><b>Revision 6 - your review of revision 5 (2026-12-11)</b>:</p>
+  <p><b>Revision 7 - your review of revision 6 (2026-12-11)</b>:</p>
   <ul>
-    <li><b>Row lines</b> a step stronger, and now the same under every row. They were uneven (thicker under some rows, missing under others) because the mock shrank the whole screen to fit the page, and a 1-unit line fell between pixels differently on each row; it now lands on whole pixels. In the game the lines are whole pixels anyway.</li>
-    <li><b>Every delta is from your side</b>: + in red means you lose time to them, − in green means you gain. On another runner's run the SEGMENT and TOTAL deltas flipped (a faster runner now shows +, red); the board's column follows and is called DELTA (birchwood shows +2:41.30: you are 2:41 behind). Your own run was already this way. SEGMENT is each segment on its own, not the running total - the two time columns are the running totals.</li>
-    <li><b>The categories</b> sit on START RUN's centre line, START RUN beside them at every size, with the same gap above (to the tabs) as below (to the dropdowns).</li>
-    <li><b>TOP TIMES / RECENT / MY RUNS</b> are BOARD's size now; the colour tells them apart, like the yellow #7 beside the white name.</li>
-    <li><b>One style for the action words</b>: COMPARE, WATCH, ALL 214 RUNS ON THE WEBSITE, UPLOAD TO THE WEBSITE, SEND PROBLEM REPORTS (and their ON / OFF) and EDIT HUD are all the same size and weight.</li>
-    <li><b>Runner names in capitals</b>, like the split names (the build already does; the mock's lowercase made them look like a different font). Deltas are the times' size.</li>
+    <li><b>Every line is one style and drawn once</b>. Before, two lines met in places (a row's line on top of the list's frame line, or on TOTAL's), which looked thicker, and YOU's and the picked row's colour ran under their own line, so it looked lighter or vanished. Now a row's line sits on its top edge and never under the first or last row, so it cannot double up with the heading line, YOU's line, the frame or TOTAL. A row's colour stops at its line, so every line looks the same over every row.</li>
+    <li><b>No bars in the comparison</b>: the room goes to the columns, which are a little wider.</li>
+    <li><b>Scroll bars</b>: a flat, square block on a faint track, no rounding and no arrows, in the board, the splits and the open dropdowns. The build replaces IMGUI's rounded bars everywhere in the menu.</li>
   </ul>
+  <p><b>Okayed in revision 6</b>: every delta from your side (+ red = you lose time), the board column DELTA; the categories on START RUN's centre line with even gaps; the filters at BOARD's size; one style for the action words; names in capitals; row lines on.</p>
   <p><b>Okayed in revision 5</b>: the filters beside BOARD and the website link under it, both tables' headings on one line; lines under the headings and under YOU; both tables end on one line; rows snap.</p>
   <p><b>Okayed in revision 4</b>: two rows; Compare to drives the picked run too; every column left-aligned, nothing cut off (4:3 drops BEST SEGMENT); 20 splits scroll inside the table; no YOU line beside BOARD.</p>
   <p><b>Okayed in revision 3</b>: the board / picked-run line and the line under TOTAL; the switches on BACK's line; RESTART RUN in a run, WATCH just ends it; the open dropdown drawn over its box; boxes fit the longest choice; fewer mock controls.</p>
@@ -609,24 +616,24 @@ function drawRight() {
   if (r === me || r.mineOnly) {
     // Your own run against the Compare to pick. The VS column names the pick; on 4:3 the BEST SEGMENT column goes (gold segments stay gold).
     const vs = "VS " + C.label.replace(/^MY /, "");
-    const G = narrow ? "grid-template-columns:minmax(0,1fr) 84px 84px 140px" : "grid-template-columns:minmax(0,1fr) 92px 92px 112px 150px 56px";
+    const G = narrow ? "grid-template-columns:minmax(0,1fr) 84px 84px 140px" : "grid-template-columns:minmax(0,1fr) 104px 104px 126px 160px";
     html = `<div class="sect">${r === me ? "YOUR BEST" : "YOUR RUN"} <span class="aside">${r.date}${r === me ? " · #" + me.rank + " NOW, #" + me.whenSet + " WHEN SET" : ""}</span></div>
-      <div class="bd"><div class="head" style="${G}"><span>SPLIT</span><span class="r">TIME</span><span class="r">SEGMENT</span>${narrow ? "" : '<span class="r">BEST SEGMENT</span>'}<span class="r">${vs}</span>${narrow ? "" : "<span></span>"}</div>`;
+      <div class="bd"><div class="head" style="${G}"><span>SPLIT</span><span class="r">TIME</span><span class="r">SEGMENT</span>${narrow ? "" : '<span class="r">BEST SEGMENT</span>'}<span class="r">${vs}</span></div>`;
     r.segs.forEach((s, k) => { a += s; const gold = Math.abs(s - BESTSEG[k]) < 0.0005, seg = s - C.segs[k];
-      rows += `<div class="split" style="${G}"><span class="n">${SPLITS[k]}</span><span class="r">${fmt(a)}</span><span class="r ${gold ? "gold" : ""}">${fmt(s)}</span>${narrow ? "" : `<span class="r" style="color:var(--grey)">${fmt(BESTSEG[k])}</span>`}<span class="r ${dcls(seg)}">${dfmt(seg)}</span>${narrow ? "" : `<span class="barc">${segBar(seg)}</span>`}</div>`; });
-    html += sl(rows) + `<div class="split total" style="${G}"><span class="n">TOTAL</span><span class="r">${fmt(a)}</span><span></span>${narrow ? "" : `<span class="r" style="color:var(--grey)">${fmt(sum(BESTSEG))}</span>`}<span class="r ${dcls(a - ct)}">${dfmt(a - ct)}</span>${narrow ? "" : "<span></span>"}</div></div>
+      rows += `<div class="split" style="${G}"><span class="n">${SPLITS[k]}</span><span class="r">${fmt(a)}</span><span class="r ${gold ? "gold" : ""}">${fmt(s)}</span>${narrow ? "" : `<span class="r" style="color:var(--grey)">${fmt(BESTSEG[k])}</span>`}<span class="r ${dcls(seg)}">${dfmt(seg)}</span></div>`; });
+    html += sl(rows) + `<div class="split total" style="${G}"><span class="n">TOTAL</span><span class="r">${fmt(a)}</span><span></span>${narrow ? "" : `<span class="r" style="color:var(--grey)">${fmt(sum(BESTSEG))}</span>`}<span class="r ${dcls(a - ct)}">${dfmt(a - ct)}</span></div></div>
       <div class="acts"><span class="btn" id="bWatch">WATCH</span></div><div class="status" id="rstatus"></div>`;
   } else {
     // A board run against the Compare to pick (was: always your best). The first time column names the pick.
-    const G = narrow ? "grid-template-columns:minmax(0,1fr) 140px 90px 90px" : "grid-template-columns:minmax(0,1fr) 150px 100px 100px 56px";
+    const G = narrow ? "grid-template-columns:minmax(0,1fr) 140px 90px 90px" : "grid-template-columns:minmax(0,1fr) 170px 120px 120px";
     html = `<div class="sect">#${r.rank} <span class="who">${r.name.toUpperCase()}</span> <span class="aside">${r.date} · #${r.whenSet} WHEN SET</span></div>
-      <div class="bd"><div class="head" style="${G}"><span>SPLIT</span><span class="r">${C.label}</span><span class="r">THEM</span><span class="r">SEGMENT</span>${narrow ? "" : "<span></span>"}</div>`;
+      <div class="bd"><div class="head" style="${G}"><span>SPLIT</span><span class="r">${C.label}</span><span class="r">THEM</span><span class="r">SEGMENT</span></div>`;
     SPLITS.forEach((n, k) => {
       a += C.segs[k]; b += r.segs[k];
       const seg = C.segs[k] - r.segs[k]; // your side: + (red) = you lose time to them here
-      rows += `<div class="split" style="${G}"><span class="n">${n}</span><span class="r">${fmt(a)}</span><span class="r">${fmt(b)}</span><span class="r ${dcls(seg)}">${dfmt(seg)}</span>${narrow ? "" : `<span class="barc">${segBar(seg)}</span>`}</div>`;
+      rows += `<div class="split" style="${G}"><span class="n">${n}</span><span class="r">${fmt(a)}</span><span class="r">${fmt(b)}</span><span class="r ${dcls(seg)}">${dfmt(seg)}</span></div>`;
     });
-    html += sl(rows) + `<div class="split total" style="${G}"><span class="n">TOTAL</span><span class="r">${fmt(a)}</span><span class="r">${fmt(b)}</span><span class="r ${dcls(a - b)}">${dfmt(a - b)}</span>${narrow ? "" : "<span></span>"}</div></div>
+    html += sl(rows) + `<div class="split total" style="${G}"><span class="n">TOTAL</span><span class="r">${fmt(a)}</span><span class="r">${fmt(b)}</span><span class="r ${dcls(a - b)}">${dfmt(a - b)}</span></div></div>
       <div class="acts"><span class="btn" id="bCompare">${compared === r ? "COMPARING ✓" : "COMPARE"}</span>
       <span class="btn" id="bWatch">WATCH</span></div>
       <div class="status" id="rstatus"></div>`;
