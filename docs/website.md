@@ -1035,7 +1035,22 @@ no count, so the plugin's retry is not punished). No token is needed (a
 crash can come before a registration); the per-address limiter `problems`
 (60 an hour) sits in front.
 
-The post is one message: the summary, runner (or "anonymous"), install id
+**Bundles (T-0619):** an optional `X-Problems` header carries several
+problems in one request: one per line (`\n`), each
+`<fingerprint>\t<count>\t<summary>`, the whole value percent-encoded UTF-8,
+at most 30 lines (more, an empty or malformed line, a bad fingerprint or
+count = 400; one trailing newline is fine). With it the three
+single-problem headers are ignored and the post is one message: a heading
+("N problems"), a line per problem (summary, count, short fingerprint), then
+the runner / install / report number / plugin version, cut with "...and N
+more" to stay within Discord's 2000 characters, and the one zip attached as
+`problems-<first fingerprint>.zip`. The caps count requests, so a bundle is
+one; the install's counts add the bundle's problem counts and one report.
+Without `X-Problems` the single-problem form below works as before
+(v0.24.453). Kestrel's header limit is raised to 96 KB for it (30
+percent-encoded lines pass 32 KB).
+
+The single-problem post is one message: the summary, runner (or "anonymous"), install id
 (first 8), fingerprint (first 12), count, how many reports this install has
 sent, plugin version, the zip attached as `problem-<fingerprint>.zip`,
 `allowed_mentions` none and embeds suppressed. Everything a runner typed is

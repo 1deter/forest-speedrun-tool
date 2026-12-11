@@ -21,6 +21,12 @@ namespace ForestSite;
 //   (optional: a runner's token names them in the post).
 //   200 sent, 400 bad input, 413 over 8 MB, 429 rate limited, 503 no webhook
 //   set or Discord failed (the plugin keeps it pending and retries).
+//   A bundle (T-0619): one request, several problems, one zip, one post.
+//   X-Problems = one problem per line ("\n"), each "<fingerprint>\t<count>\t
+//   <summary>", the whole value percent-encoded UTF-8, at most 30 lines (more
+//   = 400). When it is there the three single-problem headers are ignored;
+//   without it they work as before (v0.24.453 installs). The caps count
+//   requests, so a bundle is one.
 //
 // The webhook URL is a secret: never logged, never returned to a browser
 // (the admin page gets "set" and the last 4 characters), and only a
@@ -36,6 +42,10 @@ public sealed class ProblemReports
     public const int PerInstallPerHour = 5;
     /// Every install together: a flood cannot fill the channel.
     public const int GlobalPerHour = 30;
+    /// Problems in one bundle; more is a 400.
+    public const int MaxBundle = 30;
+    /// Discord's message limit is 2000 characters; the list is cut to fit.
+    public const int MaxContent = 2000;
 
     private static readonly Regex InstallId = new(@"\A[A-Za-z0-9-]{1,64}\z", RegexOptions.Compiled);
     private static readonly Regex Fingerprint = new(@"\A[0-9A-Fa-f]{1,64}\z", RegexOptions.Compiled);
@@ -104,15 +114,26 @@ public sealed class ProblemReports
     {
         string install = header("X-Install-Id") ?? "";
         if (!InstallId.IsMatch(install)) return new(400, "X-Install-Id: 1-64 letters, digits or -");
-        string fp = header("X-Problem-Fingerprint") ?? "";
-        if (!Fingerprint.IsMatch(fp)) return new(400, "X-Problem-Fingerprint: 1-64 hex digits");
-        int count = 1;
-        string countText = header("X-Problem-Count");
-        if (!string.IsNullOrEmpty(countText)
-            && (!int.TryParse(countText, NumberStyles.None, CultureInfo.InvariantCulture, out count) || count < 1))
-            return new(400, "X-Problem-Count: a whole number, 1 or more");
-        string summary = Summary(header("X-Problem-Summary"));
-        if (summary == null) return new(400, "X-Problem-Summary: percent-encoded UTF-8");
+        List<(string fp, int count, string summary)> problems;
+        bool bundle = header("X-Problems") != null;
+        if (bundle)
+        {
+            problems = ParseBundle(header("X-Problems"), out string bad);
+            if (problems == null) return new(400, "X-Problems: " + bad);
+        }
+        else
+        {
+            string fp = header("X-Problem-Fingerprint") ?? "";
+            if (!Fingerprint.IsMatch(fp)) return new(400, "X-Problem-Fingerprint: 1-64 hex digits");
+            int count = 1;
+            string countText = header("X-Problem-Count");
+            if (!string.IsNullOrEmpty(countText)
+                && (!int.TryParse(countText, NumberStyles.None, CultureInfo.InvariantCulture, out count) || count < 1))
+                return new(400, "X-Problem-Count: a whole number, 1 or more");
+            string one = Summary(header("X-Problem-Summary"));
+            if (one == null) return new(400, "X-Problem-Summary: percent-encoded UTF-8");
+            problems = new() { (fp, count, one) };
+        }
         string version = new string((header("X-Plugin-Version") ?? "").Where(c => c < 128 && (char.IsLetterOrDigit(c) || c is '.' or '-' or '_' or '+')).Take(40).ToArray());
         if (zip.Length < 4 || zip[0] != 'P' || zip[1] != 'K' || zip[2] != 3 || zip[3] != 4)
             return new(400, "the body is not a zip");
@@ -125,17 +146,24 @@ public sealed class ProblemReports
 
         string runner = runnerId == null ? "anonymous" : Defuse(_store.RunnerName(runnerId) is { Length: > 0 } n ? n : "runner", 40);
         string installShort = install.Substring(0, Math.Min(8, install.Length));
-        string fpShort = fp.Substring(0, Math.Min(12, fp.Length)).ToLowerInvariant();
-        long sent = Bump(install, count);   // the reports this install has sent, this one included
+        string fpShort = ShortFp(problems[0].fp);
+        long total = 0;
+        foreach (var pr in problems) total += pr.count;
+        total = Math.Min(total, int.MaxValue);
+        long sent = Bump(install, (int)total);   // the reports this install has sent, this one included
+        string meta = "Runner: " + runner + " | install `" + installShort + "` | report " + sent.ToString(CultureInfo.InvariantCulture) +
+                      " from this install | plugin " + (version.Length > 0 ? version : "?");
+        string fileName = (bundle ? "problems-" : "problem-") + fpShort + ".zip";
 
         var message = new JsonObject
         {
-            ["content"] = "**Problem report** - " + summary + "\n" +
-                          "Runner: " + runner + " | install `" + installShort + "` | problem `" + fpShort + "` | seen " + count.ToString(CultureInfo.InvariantCulture) +
-                          "x | report " + sent.ToString(CultureInfo.InvariantCulture) + " from this install | plugin " + (version.Length > 0 ? version : "?"),
+            ["content"] = bundle ? BundleText(problems, meta) :
+                "**Problem report** - " + problems[0].summary + "\n" +
+                "Runner: " + runner + " | install `" + installShort + "` | problem `" + fpShort + "` | seen " + problems[0].count.ToString(CultureInfo.InvariantCulture) +
+                "x | report " + sent.ToString(CultureInfo.InvariantCulture) + " from this install | plugin " + (version.Length > 0 ? version : "?"),
             ["allowed_mentions"] = new JsonObject { ["parse"] = new JsonArray() },
             ["flags"] = 4,   // SUPPRESS_EMBEDS: no link previews from a runner's text
-            ["attachments"] = new JsonArray { new JsonObject { ["id"] = 0, ["filename"] = "problem-" + fpShort + ".zip" } },
+            ["attachments"] = new JsonArray { new JsonObject { ["id"] = 0, ["filename"] = fileName } },
         };
         try
         {
@@ -143,7 +171,7 @@ public sealed class ProblemReports
             form.Add(new StringContent(message.ToJsonString(), Encoding.UTF8, "application/json"), "payload_json");
             var file = new ByteArrayContent(zip);
             file.Headers.ContentType = new MediaTypeHeaderValue("application/zip");
-            form.Add(file, "files[0]", "problem-" + fpShort + ".zip");
+            form.Add(file, "files[0]", fileName);
             using var r = await Http.PostAsync(url, form);
             if ((int)r.StatusCode is >= 200 and < 300) return new(200);
             Log("Problem reports: Discord answered HTTP " + (int)r.StatusCode);
@@ -151,8 +179,59 @@ public sealed class ProblemReports
         catch (Exception ex) { Log("Problem reports: Discord post failed (" + ex.GetType().Name + ")"); }
         // Nothing was posted: the caps and the counts are not used up.
         GiveBack(install);
-        Unbump(install, count);
+        Unbump(install, (int)total);
         return new(503, "could not post to Discord, try again later");
+    }
+
+    private static string ShortFp(string fp) => fp.Substring(0, Math.Min(12, fp.Length)).ToLowerInvariant();
+
+    /// X-Problems -> its problems, or null with what is wrong. Each line is
+    /// "<fingerprint>\t<count>\t<summary>" (the summary may be empty); a
+    /// final newline is allowed, an empty line in the middle is not.
+    public static List<(string fp, int count, string summary)> ParseBundle(string encoded, out string bad)
+    {
+        bad = null;
+        string text;
+        if (string.IsNullOrEmpty(encoded) || encoded.Length > 60000) { bad = "empty or too long"; return null; }
+        try { text = new UTF8Encoding(false, true).GetString(PercentDecode(encoded)); }
+        catch (Exception) { bad = "percent-encoded UTF-8"; return null; }
+        var lines = text.Split('\n').Select(l => l.TrimEnd('\r')).ToList();
+        if (lines.Count > 0 && lines[^1].Length == 0) lines.RemoveAt(lines.Count - 1);
+        if (lines.Count == 0) { bad = "no problems"; return null; }
+        if (lines.Count > MaxBundle) { bad = "at most " + MaxBundle + " problems"; return null; }
+        var list = new List<(string, int, string)>();
+        for (int i = 0; i < lines.Count; i++)
+        {
+            string[] f = lines[i].Split('\t', 3);
+            if (f.Length < 3) { bad = "line " + (i + 1) + ": fingerprint, count and summary with tabs between"; return null; }
+            if (!Fingerprint.IsMatch(f[0])) { bad = "line " + (i + 1) + ": fingerprint is 1-64 hex digits"; return null; }
+            if (!int.TryParse(f[1], NumberStyles.None, CultureInfo.InvariantCulture, out int count) || count < 1) { bad = "line " + (i + 1) + ": count is a whole number, 1 or more"; return null; }
+            string summary = Defuse(f[2], 200);
+            list.Add((f[0], count, summary.Length == 0 ? "(no summary)" : summary));
+        }
+        return list;
+    }
+
+    /// The bundle's post: a heading, one line per problem, then `meta` -
+    /// within Discord's 2000 characters, the list cut with "and N more".
+    public static string BundleText(List<(string fp, int count, string summary)> problems, string meta)
+    {
+        string head = "**Problem report** - " + problems.Count + (problems.Count == 1 ? " problem" : " problems") + "\n";
+        string tail = "\n" + meta;
+        const int reserve = 40;   // "...and 30 more"
+        var sb = new StringBuilder(head);
+        int shown = 0;
+        foreach (var (fp, count, summary) in problems)
+        {
+            string line = "- " + summary + " (seen " + count.ToString(CultureInfo.InvariantCulture) + "x, `" + ShortFp(fp) + "`)\n";
+            bool last = shown == problems.Count - 1;
+            if (sb.Length + line.Length + tail.Length + (last ? 0 : reserve) > MaxContent) break;
+            sb.Append(line);
+            shown++;
+        }
+        if (shown < problems.Count) sb.Append("...and ").Append(problems.Count - shown).Append(" more");
+        else if (sb.Length > 0 && sb[^1] == '\n') sb.Length--;
+        return sb.Append(tail).ToString();
     }
 
     // --- the caps -----------------------------------------------------------------
