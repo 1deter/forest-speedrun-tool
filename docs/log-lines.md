@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-273 prefixes from 1069 log calls.
+273 prefixes from 1075 log calls.
 
 ## `ActionReaders`
 
@@ -1608,31 +1608,37 @@ Written by ProblemReportModule.cs; error.
 Meaning: automatic problem reports (T-0549): the startup state (on / off, known problems, install id), a native crash folder found, a report made (queued to send, or held on the PC while reports are off), sent, refused by the site (moved to problems/refused) or not sent and retried, the consent questions answered, the offer of the held reports answered, and any file trouble.
 Written by ProblemReportModule.cs; info / warning.
 
+- info `Problems: <..> of the last session were not sent - due in a minute.`
+- info `Problems: <..><summary> (<..>; sent in <..> min or when the game closes).`
 - warning `Problems: <drop.Count> oldest unsent report(s) dropped - at most <ProblemRules.PendingMaxFiles> files / <..> MB wait to send (told once; later drops are silent).`
 - info `Problems: <gone.Count> old held report(s) dropped.`
 - warning `Problems: <name> not sent: <..>; retry in <..> s.`
 - warning `Problems: <name> refused - <why> (moved to problems/refused).`
-- info `Problems: <name> sent (<meta.Summary>).`
+- info `Problems: <name> sent (<..>: <..>).`
 - info `Problems: bridge <how> the problem report consent: <answer>.`
 - warning `Problems: cannot read <name>: <ex.Message>`
+- warning `Problems: closing the bundle at game close failed: <ex.Message>`
 - warning `Problems: could not list the held reports: <ex.Message>`
 - warning `Problems: could not make a report of '<it.Summary>': <ex.Message>`
-- warning `Problems: could not make a report of '<j.It.Summary>': <j.Error>`
-- warning `Problems: could not queue <..>: <ex.Message>`
-- warning `Problems: could not queue the held reports: <ex.Message>`
+- warning `Problems: could not make a report of <..>: <j.Error>`
+- warning `Problems: could not read the open bundle: <ex.Message>`
 - warning `Problems: could not read the problem counts: <ex.Message>`
+- warning `Problems: could not save the open bundle: <ex.Message>`
 - warning `Problems: could not save the problem counts: <ex.Message>`
+- warning `Problems: could not start the report worker: <ex.Message>`
 - warning `Problems: could not trim the unsent reports: <ex.Message>`
 - warning `Problems: crash folders not looked at: <ex.Message>`
-- warning `Problems: left out of <j.Stem>.zip: <..>`
+- warning `Problems: left out of <j.Stem>: <..>`
 - info `Problems: native crash folder <..> found<..>.`
 - info `Problems: one-time question answered - <..>`
-- info `Problems: report <j.Stem>.zip (<j.FileCount> files, <..> KB) <..> - <j.It.Summary> [built in <..> ms: <j.MainMs> ms on the game thread, <j.WorkerMs> ms on the worker]`
+- info `Problems: report <j.Stem> - <..> in <..> (<j.FileCount> files, <..> KB, <..>, because <j.Why>) [built in <..> ms: <j.MainMs> ms on the game thread, <j.WorkerMs> ms on the worker]`
 - info `Problems: reports <..>, <_ledger.Rows> known problem(s), install <_installId.Value>.`
 - info `Problems: sending problem reports <..>.`
+- info `Problems: the game closed - the bundle was written in <clock.ElapsedMilliseconds> ms.`
 - info `Problems: the offer of the held reports was answered no - <n> deleted.`
-- info `Problems: the offer of the held reports was answered yes - <moved> queued to send.`
-- warning `Problems: the report of <j.It.Fingerprint> is over <..> MB even with the logs cut.`
+- info `Problems: the offer of the held reports was answered yes - <..> go as one bundle.`
+- warning `Problems: the report <j.Stem> is over <..> MB even with the logs cut.`
+- info `Problems: the upload at close could not start (<ex.Message>) - the next launch sends it.`
 
 ## `Profile`
 

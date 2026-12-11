@@ -284,9 +284,11 @@ with consent, and the runner can stop it at any time.
   reports, T-0549: no argument reads `asked / send / pending / held /
   offer / install`; `unasked` shows the second F2 question again; `restore`
   as above), `problemtest <text>` (logs the ERROR line `Problem test:
-  <text>`; a report zip follows within ~10 s - sent when reports are on, held
-  on the PC when off) and `problemcounts <text>` (seen / reports made of
-  it). **Always `uploads restore`, `asked restore` and `problems restore`
+  <text>`; with reports on it joins the open bundle (T-0619: sent 10 min
+  after the bundle's first problem or at game close; `problems` shows the
+  bundle and its countdown), with reports off a held zip follows within
+  ~10 s), `problemsend` (closes the open bundle now: one zip, one post) and
+  `problemcounts <text>` (seen / reports made of it). **Always `uploads restore`, `asked restore` and `problems restore`
   at the end of a live test** (a test problem uploads to the QA Discord when
   reports are on). `newspot` remembers the runner's selected and current
   spot; `delspot` of that spot puts them back (when they still exist).

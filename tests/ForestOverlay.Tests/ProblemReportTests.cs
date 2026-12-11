@@ -163,6 +163,168 @@ namespace ForestOverlay.Tests
             Assert.Equal("0.24.9", d["X-Plugin-Version"]);
         }
 
+        private static ProblemItem Item(string fp, string summary)
+        {
+            ProblemItem p = new ProblemItem();
+            p.Fingerprint = fp; p.Summary = summary; p.Count = 2; p.Level = "ERROR"; p.Text = summary;
+            p.Report = Encoding.UTF8.GetBytes("report of " + fp + "\nsecond line");
+            return p;
+        }
+
+        [Fact]
+        public void TheFirstProblemOpensABundleDueTenMinutesLater()
+        {
+            ProblemBundle b = new ProblemBundle();
+            Assert.False(b.Open);
+            Assert.False(b.Due(1000, false));
+            Assert.True(b.Add(Item("aa", "ERROR a"), 100.0));
+            Assert.True(b.Open);
+            Assert.False(b.Due(100.0 + 599.0, false));
+            Assert.True(b.Due(100.0 + 600.0, false));
+            Assert.Equal(300.0, b.DueIn(100.0 + 300.0), 3);
+        }
+
+        [Fact]
+        public void TheGameClosingMakesTheBundleDueAtOnceButAnEmptyOneNever()
+        {
+            ProblemBundle b = new ProblemBundle();
+            Assert.False(b.Due(5, true));
+            b.Add(Item("aa", "ERROR a"), 0.0);
+            Assert.True(b.Due(1.0, true));
+        }
+
+        [Fact]
+        public void ASecondLineOfTheSameProblemIsNotAddedTwice()
+        {
+            ProblemBundle b = new ProblemBundle();
+            Assert.True(b.Add(Item("aa", "ERROR a"), 0.0));
+            Assert.False(b.Add(Item("aa", "ERROR a"), 1.0));
+            Assert.Single(b.Problems);
+            Assert.Equal(0.0, b.OpenedAt);   // the clock is the first problem's
+        }
+
+        [Fact]
+        public void ABundleOfThirtyProblemsIsFullAndDueAtOnce()
+        {
+            ProblemBundle b = new ProblemBundle();
+            for (int i = 0; i < ProblemBundle.MaxProblems; i++) Assert.True(b.Add(Item("p" + i, "ERROR " + i), 0.0));
+            Assert.True(b.Full);
+            Assert.True(b.Due(1.0, false));
+            Assert.False(b.Add(Item("extra", "ERROR x"), 1.0));
+        }
+
+        [Fact]
+        public void TheOpenBundleSurvivesItsFile()
+        {
+            ProblemBundle b = new ProblemBundle();
+            b.Add(Item("aa", "ERROR a"), 0.0);
+            ProblemItem crash = Item("bb", "CRASH native crash");
+            crash.CrashDir = "C:\\Game\\2026-12-11_101010";
+            b.Add(crash, 0.0);
+            ProblemBundle back = ProblemBundle.Parse(b.Write());
+            Assert.Equal(2, back.Problems.Count);
+            Assert.Equal("ERROR a", back.Problems[0].Summary);
+            Assert.Equal(2, back.Problems[0].Count);
+            Assert.Equal("report of aa\nsecond line", Encoding.UTF8.GetString(back.Problems[0].Report));
+            Assert.Equal("C:\\Game\\2026-12-11_101010", back.Problems[1].CrashDir);
+            Assert.Null(back.Problems[0].CrashDir);
+            Assert.Empty(ProblemBundle.Parse("garbage\n\t\t\n").Problems);
+        }
+
+        [Fact]
+        public void TheProblemsHeaderListsEachProblemEncoded()
+        {
+            List<ProblemEntry> list = new List<ProblemEntry>();
+            list.Add(new ProblemEntry("aa11", 3, "ERROR a b"));
+            list.Add(new ProblemEntry("bb22", 1, "CRASH \u00e9"));
+            string v = ProblemRules.BundleHeader(list);
+            Assert.DoesNotContain("\n", v);
+            Assert.DoesNotContain("\t", v);
+            Assert.Equal("aa11%093%09ERROR%20a%20b%0Abb22%091%09CRASH%20%C3%A9", v);
+        }
+
+        [Fact]
+        public void TheUploadCarriesBothTheBundleAndTheFirstProblem()
+        {
+            List<ProblemEntry> list = new List<ProblemEntry>();
+            list.Add(new ProblemEntry("aa11", 3, "ERROR a"));
+            list.Add(new ProblemEntry("bb22", 1, "ERROR b"));
+            string[] h = ProblemRules.UploadHeaders("i-1", "", list, "0.24.9");
+            Dictionary<string, string> d = new Dictionary<string, string>();
+            for (int i = 0; i < h.Length; i += 2) d[h[i]] = h[i + 1];
+            Assert.Equal("aa11", d["X-Problem-Fingerprint"]);
+            Assert.Equal("3", d["X-Problem-Count"]);
+            Assert.Equal("ERROR%20a", d["X-Problem-Summary"]);
+            Assert.Equal("aa11%093%09ERROR%20a%0Abb22%091%09ERROR%20b", d["X-Problems"]);
+            Assert.False(d.ContainsKey("X-Runner-Token"));
+        }
+
+        [Fact]
+        public void TheProblemsHeaderStaysUnderSevenKilobytes()
+        {
+            List<ProblemEntry> list = new List<ProblemEntry>();
+            for (int i = 0; i < 30; i++) list.Add(new ProblemEntry(new string('a', 16), 5, new string('\u00e9', 200)));
+            string v = ProblemRules.BundleHeader(list);
+            Assert.True(v.Length <= ProblemRules.HeaderMaxBytes);
+            Assert.Contains("%0A", v);
+            // The summaries are cut to 100 characters; whole lines go from the end.
+            string firstLine = v.Split(new string[] { "%0A" }, StringSplitOptions.None)[0];
+            Assert.True(firstLine.Length < 16 + 9 + 100 * 6 + 1);
+            // Never more than 30 lines, never fewer than one.
+            List<ProblemEntry> many = new List<ProblemEntry>();
+            for (int i = 0; i < 45; i++) many.Add(new ProblemEntry("f" + i, 1, "ERROR " + i));
+            Assert.Equal(30, ProblemRules.BundleHeader(many).Split(new string[] { "%0A" }, StringSplitOptions.None).Length);
+        }
+
+        [Fact]
+        public void ABundleMetaKeepsEveryProblemAndTheOldOnesStillRead()
+        {
+            ProblemMeta m = new ProblemMeta();
+            m.Version = "0.24.9"; m.CreatedUtc = new DateTime(2026, 12, 11, 8, 0, 0);
+            m.Problems.Add(new ProblemEntry("aa", 3, "ERROR a"));
+            m.Problems.Add(new ProblemEntry("bb", 1, "ERROR b | c"));
+            ProblemMeta back = ProblemMeta.Parse(m.Write(), "f.zip");
+            Assert.Equal(2, back.Entries().Count);
+            Assert.Equal("bb", back.Entries()[1].Fingerprint);
+            Assert.Equal("ERROR b | c", back.Entries()[1].Summary);
+            Assert.Equal("aa", back.Fingerprint);   // the first, for a reader of one
+
+            // A v0.24.453 single-report meta has no problem lines.
+            ProblemMeta old = ProblemMeta.Parse("fingerprint: cc\nsummary: ERROR c\ncount: 4\nversion: 0.24.453\ncreated: 2026-12-10 08:00:00\n", "o.zip");
+            Assert.Single(old.Entries());
+            Assert.Equal(4, old.Entries()[0].Count);
+        }
+
+        [Fact]
+        public void AnOverSizedBundleIsSplitIntoMoreZips()
+        {
+            List<long> sizes = new List<long>(new long[] { 3000, 3000, 3000, 9000, 100 });
+            List<List<int>> g = ProblemRules.SplitProblems(sizes, 7000);
+            Assert.Equal(4, g.Count);
+            Assert.Equal(new int[] { 0, 1 }, g[0].ToArray());
+            Assert.Equal(new int[] { 2 }, g[1].ToArray());
+            Assert.Equal(new int[] { 3 }, g[2].ToArray());   // bigger than the budget: alone
+            Assert.Equal(new int[] { 4 }, g[3].ToArray());
+            Assert.Single(ProblemRules.SplitProblems(new List<long>(new long[] { 10, 20 }), 7000));
+        }
+
+        [Fact]
+        public void AZipWrittenHereReadsBack()
+        {
+            System.IO.MemoryStream ms = new System.IO.MemoryStream();
+            using (ZipWriter w = new ZipWriter(ms))
+            {
+                w.Add("problem.txt", "hello \u00e9", DateTime.Now);
+                w.Add("logs/a.log", new byte[] { 1, 2, 3, 0, 255 }, DateTime.Now);
+                w.Finish();
+            }
+            List<ZipItem> items = ZipReader.Read(ms.ToArray());
+            Assert.Equal(2, items.Count);
+            Assert.Equal("problem.txt", items[0].Name);
+            Assert.Equal("hello \u00e9", Encoding.UTF8.GetString(items[0].Data));
+            Assert.Equal(new byte[] { 1, 2, 3, 0, 255 }, items[1].Data);
+        }
+
         [Fact]
         public void NoRunnerTokenNoHeader()
         {

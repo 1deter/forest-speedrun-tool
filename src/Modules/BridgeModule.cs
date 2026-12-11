@@ -610,7 +610,7 @@ namespace ForestOverlay.Modules
                     return SpotSetup(cmd, a, o);
                 case "uploads": return UploadsCommand(a, o);
                 case "asked": return AskedCommand(a, o);
-                case "problems": case "problemtest": case "problemcounts": return ProblemsCommand(cmd, a, o);
+                case "problems": case "problemtest": case "problemcounts": case "problemsend": return ProblemsCommand(cmd, a, o);
                 case "tab": return TabCommand(a, o);
                 case "shot":
                 {
@@ -700,6 +700,7 @@ namespace ForestOverlay.Modules
             "asked [on|off|restore]   - the one-time send question (Site.AskedToSend): read, set (off shows the dialog again; answers the old value), or restore the value before the session changed it",
             "problems [on|off|unasked|restore]   - automatic problem reports (T-0549): read the consent (asked, send, pending, held, offer, install id), set it (unasked shows the F2 question again), or restore the values before the session changed them",
             "problemtest <text>   - logs an ERROR line \"Problem test: <text>\" so the problem pipeline picks it up (a report is made after a few seconds, then sent when reports are on); problemcounts <text> answers how often it was seen and how many reports were made",
+            "problemsend   - sends the open problem bundle now (closes it: the zip is built and uploaded within seconds; the bundle otherwise goes 10 min after its first problem or at game close)",
             "tab <name|close>   - open the F2 window on a tab (Practice, Runs, ...), or close the window",
             "shot [name]   - a screenshot into the bridge folder (a live session uploads it)",
             "log [n] [filter]   - the last n (40, at most 500) lines of BepInEx's LogOutput.log, only those containing filter",
@@ -947,6 +948,7 @@ namespace ForestOverlay.Modules
         {
             ProblemReportModule p = Host.Find<ProblemReportModule>();
             if (p == null) return "no problem report module";
+            if (cmd == "problemsend") { o.Add(p.BridgeSendBundle()); return null; }
             if (cmd == "problemtest" || cmd == "problemcounts")
             {
                 if (a.Count == 0) return cmd + " <text>";

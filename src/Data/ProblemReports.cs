@@ -251,7 +251,13 @@ namespace ForestOverlay.Data
         /// The header value: UTF-8, percent-encoded.
         public static string EncodeSummary(string summary)
         {
-            string s = OneLine(summary, MaxSummary);
+            return PercentEncode(OneLine(summary, MaxSummary));
+        }
+
+        /// Any text, UTF-8, everything but letters, digits and - _ . ~ as %XX
+        /// (a tab is %09, a new line %0A).
+        public static string PercentEncode(string s)
+        {
             StringBuilder sb = new StringBuilder(s.Length * 2);
             byte[] bytes = Encoding.UTF8.GetBytes(s);
             for (int i = 0; i < bytes.Length; i++)
@@ -265,21 +271,94 @@ namespace ForestOverlay.Data
             return sb.ToString();
         }
 
-        /// The request headers (name, value, ...) of one upload. The token is
-        /// left out when the install has none.
+        /// The headers of a one-problem upload (see the bundle overload).
         public static string[] UploadHeaders(string installId, string runnerToken, string fingerprint, int count,
                                              string summary, string pluginVersion)
         {
-            string fp = fingerprint ?? "";
-            if (fp.Length > MaxFingerprint) fp = fp.Substring(0, MaxFingerprint);
+            List<ProblemEntry> one = new List<ProblemEntry>();
+            one.Add(new ProblemEntry(fingerprint, count, summary));
+            return UploadHeaders(installId, runnerToken, one, pluginVersion);
+        }
+
+        public const int MaxBundleProblems = 30;
+
+        /// X-Problems: the bundle's problems, one per line ("\n"), each
+        /// "<fingerprint>\t<count>\t<summary>", the whole value percent-encoded
+        /// UTF-8, at most MaxBundleProblems lines.
+        public const int HeaderSummary = 100;
+        public const int HeaderMaxBytes = 7000;
+
+        public static string BundleHeader(List<ProblemEntry> problems)
+        {
+            // Proxies refuse a header line over ~8 KB: each summary is cut, and
+            // lines are dropped from the end until the encoded value fits (the
+            // whole list is in the zip's problem.txt files).
+            int count = Math.Min(problems.Count, MaxBundleProblems);
+            while (true)
+            {
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < count; i++)
+                {
+                    ProblemEntry e = problems[i];
+                    if (i > 0) sb.Append('\n');
+                    sb.Append(Clip(e.Fingerprint)).Append('\t').Append(Math.Max(1, e.Count).ToString(CultureInfo.InvariantCulture))
+                      .Append('\t').Append(OneLine(e.Summary, HeaderSummary));
+                }
+                string value = PercentEncode(sb.ToString());
+                if (value.Length <= HeaderMaxBytes || count <= 1) return value;
+                count--;
+            }
+        }
+
+        private static string Clip(string fp)
+        {
+            fp = fp ?? "";
+            return fp.Length > MaxFingerprint ? fp.Substring(0, MaxFingerprint) : fp;
+        }
+
+        /// The request headers (name, value, ...) of one upload: the install,
+        /// the runner token when there is one, the bundle's problems
+        /// (X-Problems) and, for a site that reads one problem, the first
+        /// problem's own three headers too.
+        public static string[] UploadHeaders(string installId, string runnerToken, List<ProblemEntry> problems, string pluginVersion)
+        {
             List<string> h = new List<string>();
             h.Add("X-Install-Id"); h.Add(installId ?? "");
             if (!string.IsNullOrEmpty(runnerToken)) { h.Add("X-Runner-Token"); h.Add(runnerToken); }
-            h.Add("X-Problem-Fingerprint"); h.Add(fp);
-            h.Add("X-Problem-Count"); h.Add(Math.Max(1, count).ToString(CultureInfo.InvariantCulture));
-            h.Add("X-Problem-Summary"); h.Add(EncodeSummary(summary));
+            if (problems.Count > 0)
+            {
+                ProblemEntry first = problems[0];
+                h.Add("X-Problem-Fingerprint"); h.Add(Clip(first.Fingerprint));
+                h.Add("X-Problem-Count"); h.Add(Math.Max(1, first.Count).ToString(CultureInfo.InvariantCulture));
+                h.Add("X-Problem-Summary"); h.Add(EncodeSummary(first.Summary));
+                h.Add("X-Problems"); h.Add(BundleHeader(problems));
+            }
             h.Add("X-Plugin-Version"); h.Add(pluginVersion ?? "");
             return h.ToArray();
+        }
+
+        /// Groups of problem numbers (in order) whose own files add up to
+        /// at most `budget` bytes each, so a bundle never goes over the zip
+        /// cap with the shared logs; one problem bigger than the budget gets
+        /// a group alone.
+        public static List<List<int>> SplitProblems(List<long> sizes, long budget)
+        {
+            List<List<int>> groups = new List<List<int>>();
+            List<int> cur = new List<int>();
+            long total = 0;
+            for (int i = 0; i < sizes.Count; i++)
+            {
+                if (cur.Count > 0 && (total + sizes[i] > budget || cur.Count >= MaxBundleProblems))
+                {
+                    groups.Add(cur);
+                    cur = new List<int>();
+                    total = 0;
+                }
+                cur.Add(i);
+                total += sizes[i];
+            }
+            if (cur.Count > 0) groups.Add(cur);
+            return groups;
         }
 
         /// The config text with the site token's value taken out.
@@ -440,6 +519,112 @@ namespace ForestOverlay.Data
         }
     }
 
+    /// One problem of a bundle as the site is told: fingerprint, how many
+    /// times it has happened on this install, its one-line summary.
+    public sealed class ProblemEntry
+    {
+        public string Fingerprint, Summary;
+        public int Count;
+
+        public ProblemEntry(string fingerprint, int count, string summary)
+        {
+            Fingerprint = fingerprint ?? ""; Count = count; Summary = summary ?? "";
+        }
+    }
+
+    /// A problem waiting in a bundle (or to be held): what is known when it
+    /// happened. `Report` is its problem.txt, written on the game thread.
+    public sealed class ProblemItem
+    {
+        public string Fingerprint, Summary, Text, Level, CrashDir;
+        public int Count;
+        public byte[] Report;
+    }
+
+    /// The bundle of problems being collected (T-0619, author 2026-12-11):
+    /// the first problem opens it, it is sent Seconds later or when the game
+    /// closes, whichever comes first, and at MaxProblems at once. A problem
+    /// already in it is only counted (the count is read when it is sent).
+    public sealed class ProblemBundle
+    {
+        public const double Seconds = 600.0;
+        public const int MaxProblems = ProblemRules.MaxBundleProblems;
+
+        public readonly List<ProblemItem> Problems = new List<ProblemItem>();
+        /// Time.unscaledTime of the first problem.
+        public double OpenedAt;
+
+        public bool Open { get { return Problems.Count > 0; } }
+        public bool Full { get { return Problems.Count >= MaxProblems; } }
+
+        public bool Has(string fingerprint)
+        {
+            for (int i = 0; i < Problems.Count; i++) if (Problems[i].Fingerprint == fingerprint) return true;
+            return false;
+        }
+
+        /// False when the problem is in the bundle already or it is full.
+        public bool Add(ProblemItem item, double now)
+        {
+            if (Full || Has(item.Fingerprint)) return false;
+            if (Problems.Count == 0) OpenedAt = now;
+            Problems.Add(item);
+            return true;
+        }
+
+        public bool Due(double now, bool closing)
+        {
+            return Problems.Count > 0 && (closing || Full || now - OpenedAt >= Seconds);
+        }
+
+        /// The open bundle as text, one problem a line (fingerprint, count,
+        /// summary, level, crash folder, problem.txt in base 64, tab-separated),
+        /// kept on disk so a crash does not lose it.
+        public string Write()
+        {
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < Problems.Count; i++)
+            {
+                ProblemItem p = Problems[i];
+                sb.Append(p.Fingerprint).Append('\t').Append(p.Count.ToString(CultureInfo.InvariantCulture)).Append('\t')
+                  .Append(ProblemRules.OneLine(p.Summary, ProblemRules.MaxSummary)).Append('\t').Append(p.Level ?? "").Append('\t')
+                  .Append((p.CrashDir ?? "").Replace('\t', ' ')).Append('\t')
+                  .Append(p.Report != null ? Convert.ToBase64String(p.Report) : "").Append('\n');
+            }
+            return sb.ToString();
+        }
+
+        /// A bundle read back (its clock is the caller's); broken lines are skipped.
+        public static ProblemBundle Parse(string text)
+        {
+            ProblemBundle b = new ProblemBundle();
+            if (string.IsNullOrEmpty(text)) return b;
+            string[] lines = text.Replace("\r\n", "\n").Split('\n');
+            for (int i = 0; i < lines.Length && b.Problems.Count < MaxProblems; i++)
+            {
+                string[] f = lines[i].Split('\t');
+                int n;
+                if (f.Length != 6 || f[0].Length == 0 || f[0].Length > ProblemRules.MaxFingerprint ||
+                    !int.TryParse(f[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out n) || n < 1 || b.Has(f[0])) continue;
+                ProblemItem p = new ProblemItem();
+                p.Fingerprint = f[0]; p.Count = n; p.Summary = f[2]; p.Level = f[3];
+                p.CrashDir = f[4].Length > 0 ? f[4] : null;
+                try { p.Report = f[5].Length > 0 ? Convert.FromBase64String(f[5]) : null; }
+                catch (FormatException) { continue; }
+                p.Text = "";
+                b.Problems.Add(p);
+            }
+            return b;
+        }
+
+        /// Seconds left until it is sent (0 when due; -1 when none is open).
+        public double DueIn(double now)
+        {
+            if (Problems.Count == 0) return -1.0;
+            return Full ? 0.0 : Math.Max(0.0, Seconds - (now - OpenedAt));
+        }
+    }
+
     /// The sidecar of one report zip (<name>.meta): what the upload headers
     /// need and when it was made.
     public sealed class ProblemMeta
@@ -450,16 +635,36 @@ namespace ForestOverlay.Data
         public int Count = 1;
         public string Version = "";
         public DateTime CreatedUtc = DateTime.MinValue;
+        /// The bundle's problems (a v0.24.453 single report has none here: Entries()).
+        public readonly List<ProblemEntry> Problems = new List<ProblemEntry>();
 
         private const string Stamp = "yyyy-MM-dd HH:mm:ss";
 
+        /// Every problem of the zip; a one-problem meta gives its one.
+        public List<ProblemEntry> Entries()
+        {
+            if (Problems.Count > 0) return Problems;
+            List<ProblemEntry> one = new List<ProblemEntry>();
+            one.Add(new ProblemEntry(Fingerprint, Count, Summary));
+            return one;
+        }
+
         public string Write()
         {
-            return "fingerprint: " + Fingerprint + "\n" +
-                   "summary: " + ProblemRules.OneLine(Summary, ProblemRules.MaxSummary) + "\n" +
-                   "count: " + Count.ToString(CultureInfo.InvariantCulture) + "\n" +
-                   "version: " + Version + "\n" +
-                   "created: " + CreatedUtc.ToString(Stamp, CultureInfo.InvariantCulture) + "\n";
+            string first = Problems.Count > 0 ? Problems[0].Fingerprint : Fingerprint;
+            string firstSummary = Problems.Count > 0 ? Problems[0].Summary : Summary;
+            int firstCount = Problems.Count > 0 ? Problems[0].Count : Count;
+            StringBuilder sb = new StringBuilder();
+            sb.Append("fingerprint: ").Append(first).Append('\n');
+            sb.Append("summary: ").Append(ProblemRules.OneLine(firstSummary, ProblemRules.MaxSummary)).Append('\n');
+            sb.Append("count: ").Append(firstCount.ToString(CultureInfo.InvariantCulture)).Append('\n');
+            sb.Append("version: ").Append(Version).Append('\n');
+            sb.Append("created: ").Append(CreatedUtc.ToString(Stamp, CultureInfo.InvariantCulture)).Append('\n');
+            for (int i = 0; i < Problems.Count; i++)
+                sb.Append("problem: ").Append(Problems[i].Fingerprint).Append('\t')
+                  .Append(Problems[i].Count.ToString(CultureInfo.InvariantCulture)).Append('\t')
+                  .Append(ProblemRules.OneLine(Problems[i].Summary, ProblemRules.MaxSummary)).Append('\n');
+            return sb.ToString();
         }
 
         /// Never null: a missing or broken field stays at its default.
@@ -476,6 +681,13 @@ namespace ForestOverlay.Data
                 string key = lines[i].Substring(0, c), value = lines[i].Substring(c + 2).Trim();
                 if (key == "fingerprint") m.Fingerprint = value.Length > ProblemRules.MaxFingerprint ? value.Substring(0, ProblemRules.MaxFingerprint) : value;
                 else if (key == "summary") m.Summary = value;
+                else if (key == "problem")
+                {
+                    string[] parts = lines[i].Substring(c + 2).Split(new char[] { '\t' }, 3);
+                    int n;
+                    if (parts.Length == 3 && parts[0].Trim().Length > 0 && int.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out n) && n > 0)
+                        m.Problems.Add(new ProblemEntry(parts[0].Trim(), n, parts[2].Trim()));
+                }
                 else if (key == "version") m.Version = value;
                 else if (key == "count") { int n; if (int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out n) && n > 0) m.Count = n; }
                 else if (key == "created")

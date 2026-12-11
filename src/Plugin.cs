@@ -299,8 +299,15 @@ namespace ForestOverlay
 
         private void OnApplicationQuit()
         {
-            try { if (_logs != null) _logs.CopyNew(); }
-            catch (Exception) { }
+            try
+            {
+                try { if (_logs != null) _logs.CopyNew(); }
+                catch (Exception) { }
+                // The open problem bundle is written and its upload started (T-0619).
+                ProblemReportModule problems = _host != null ? _host.Find<ProblemReportModule>() : null;
+                if (problems != null) problems.CloseForQuit();
+            }
+            catch (Exception ex) { Lifecycle.Fail("OverlayPlugin.OnApplicationQuit", ex); }
         }
 
         private void OnDestroy()
