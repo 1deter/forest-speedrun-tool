@@ -86,7 +86,9 @@
   #brand i { font-style: normal; color: var(--grey); font-weight: 400; font-size: 13px; }
   #brand .mp { font-weight: 400; font-size: 13px; color: var(--grey); margin-left: 14px; }
   #brand .mp b { color: var(--white); font-weight: 500; }
-  #topright { position: absolute; top: 16px; display: flex; align-items: center; gap: 30px; }
+  /* EDIT HUD sits on FOREST OVERLAY's line: same top, same line height, so the two texts share a baseline. */
+  #topright { position: absolute; top: 24px; display: flex; align-items: baseline; gap: 30px; line-height: 18px; }
+  #brand { line-height: 18px; }
   /* The tab row is centred on a fixed line (y 80.5): a smaller tab size keeps the same space above and below. */
   .tabs { position: absolute; display: flex; align-items: center; height: 49px; line-height: 1.2; white-space: nowrap; }
   .tab { font-weight: 500; color: var(--dim); cursor: pointer; }
@@ -335,7 +337,7 @@
 
 <h2>Notes for the author</h2>
 <div class="notes">
-  <p><b>Revision 10 (2026-12-11)</b>: with the practice file loaded the tab row steps down a size to fit, and it kept its top edge, so the space went under it. The row is now centred on a fixed line: the gap above and below the tabs is the same at every tab size.</p>
+  <p><b>Revision 10 (2026-12-11)</b>: EDIT HUD sits on FOREST OVERLAY's line (same baseline, same 72-unit inset from its edge). With the practice file loaded the tab row steps down a size to fit, and it kept its top edge, so the space went under it. The row is now centred on a fixed line: the gap above and below the tabs is the same at every tab size.</p>
   <p><b>Revision 9 (2026-12-11)</b>:</p>
   <ul>
     <li><b>Lines on YOU and the picked row</b>: the line colour was see-through, so over YOU's or the picked row's colour it looked different from the same line over black (top and bottom of those rows did not match). The table lines are now one solid colour - the same over anything.</li>
