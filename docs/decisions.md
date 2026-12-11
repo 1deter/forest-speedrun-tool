@@ -1293,6 +1293,12 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   definition (the 2026-10-11 audit rule stands); to test a board before
   publishing, the Dev build points at a local copy of the site where the
   category is published. No admin token in the game, no `?drafts=1`.
+- **Hard Survival runs count on the Hard board** (author, 2026-12-11,
+  T-0545): speedrun.com uses Peaceful / Normal / Hard ('hardmode') /
+  Creative and nobody runs Hard Survival; a Hard category already
+  accepts Hard Survival runs (`RunCategory`), so the boards follow the
+  same rule - no separate Hard Survival board or dropdown entry. If it
+  is ever run seriously, the moderators make it its own category.
 - **No ghost, line or other drawing in official runs** (author,
   2026-12-11): "we don't want this or any other visual drawings like
   lines in official runs for sure". Option B's ghost is dropped, not
