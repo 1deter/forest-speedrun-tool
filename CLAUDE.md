@@ -164,6 +164,16 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
+- **2026-12-11 (no release; harness only):** T-0609 confirmed: filing
+  has a cost. Ideas go to `tasks.py inbox` (the weekly audit and
+  forest-ux fill it); `tasks.py add` refuses an area with 40+ open
+  (plugin 157) unless `--fault "<proof>"` or `--over-limit "<reason>"`;
+  main promotes inbox items with the author, or alone at session start
+  for proven faults / v1.0 gaps needing no design or scope choice
+  (decisions.md *Filing has a cost*; workflow.md *The inbox*). Author:
+  nothing waits for their wording. T-0618 hit for real (note on it).
+  Next: `tasks.py next`.
+
 - **2026-12-10 (v0.24.451 released; pre-release, .442-.451 wait for the
   author's promote):** T-0608 confirmed: the loop counts finished work -
   a round is finished when its task is confirmed or dropped, built /
