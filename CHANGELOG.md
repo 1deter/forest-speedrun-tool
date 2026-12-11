@@ -5,6 +5,11 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.455 - 2026-12-11
+
+- Practice: the Import view no longer lists the community spot packs; spots other runners shared on the website still show there.
+- An old community.txt in your segments folder is no longer read (it stays on disk).
+
 ## v0.24.454 - 2026-12-11
 
 - Problem reports now go together: problems are collected for 10 minutes (or until you close the game) and sent as one report, so a burst of errors is one message, not many. Anything not sent - after a crash, say - goes the next time you start the game.
