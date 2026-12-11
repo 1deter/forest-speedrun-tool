@@ -25,6 +25,7 @@ namespace ForestOverlay.Modules
         private const float RowH = 24f;       // a board row
         private const float Gap = 24f;        // between the board and the picked run
         private const float StripRowH = 38f;  // a row of the run strip
+        private const float MsgRowH = 20f;    // a message's reserved row: it never changes the page's height
 
         // colours of St(): the indexes
         private const int CWhite = 0, CGrey = 1, CDim = 2, CHover = 3, CAccent = 4, CGreen = 5, CRed = 6, CGold = 7, CSilver = 8, CBronze = 9;
@@ -293,21 +294,25 @@ namespace ForestOverlay.Modules
             float dropBottom = rowY + StripRowH;
 
             // --- messages, each under its control ---
+            // The row is always there (one line tall): a message appearing, changing or
+            // going moves nothing. The Compare to note is one clipped line in that row;
+            // the start note (a state, not a flash) may be taller and then the row is.
             float my = dropBottom;
-            float lineEnd = my;
+            float lineEnd = my + MsgRowH;
+            float sx = Mathf.Max(0f, startX - 130f);
+            string startNote = StartNote(rm);
+            if (startNote.Length > 0) lineEnd = Mathf.Max(lineEnd, my + DimText(sx, my, w - sx, startNote));
             if (_timer != null)
             {
                 string note = cmpLocked ? "Compare and Watch: after this run."
                             : Time.unscaledTime < _cmpMsgUntil ? _cmpMsg
                             : _timer.BoardComparisonNote ?? "";
                 if (note.Length > 0)
-                    lineEnd = Mathf.Max(lineEnd, my + DimText(cmpX, my, Mathf.Min(300f, w - cmpX), note));
-            }
-            string startNote = StartNote(rm);
-            if (startNote.Length > 0)
-            {
-                float sx = Mathf.Max(0f, startX - 130f), sw = w - sx;
-                lineEnd = Mathf.Max(lineEnd, my + DimText(sx, my, sw, startNote));
+                {
+                    float nx = cmpX, room = (startNote.Length > 0 ? sx - 8f : w) - nx;
+                    if (room < 200f) { nx = 0f; room = (startNote.Length > 0 ? sx - 8f : w); }
+                    T(nx, my, Mathf.Max(60f, room), MsgRowH, note, 12, TextAnchor.MiddleLeft, CDim);
+                }
             }
             y = lineEnd + 4f;
 
@@ -480,6 +485,7 @@ namespace ForestOverlay.Modules
             }
             else
             {
+                float lineTop = y;
                 string status = rm.CategoryStatus ?? "";
                 bool fetching = rm.CategoriesFetching;
                 if (status.Length > 0 || rm.CheckNowOffered)
@@ -500,6 +506,8 @@ namespace ForestOverlay.Modules
                     }
                     y += 2f;
                 }
+                // the status line arrives after a check: its row is there before it
+                if (y < lineTop + MsgRowH + 2f) y = lineTop + MsgRowH + 2f;
             }
             RefreshBad(rm);
             for (int i = 0; i < _bad.Length; i++)
@@ -703,12 +711,15 @@ namespace ForestOverlay.Modules
                 if (lx < filtersEnd) { lx = Mathf.Max(0f, w - total); ly = y + 24f; }
                 Rect lr = new Rect(lx, ly, total, 20f);
                 bool lhot = Hover(lr);
-                T(lx, ly, _linkW, 20f, _linkS, 12, TextAnchor.MiddleRight, lhot ? CHover : CDim);
-                if (Repaint) ArrowUpRight(lx + _linkW + 5f, ly + 5f, lhot ? Col(CHover) : UiKit.DimColour);
-                if (Click(lr)) OpenBoardPage(b, cat, diff);
-                if (Time.unscaledTime < _linkMsgUntil) T(Mathf.Max(0f, w - 260f), ly + 20f, 260f, 18f, "Opening it in your browser...", 11, TextAnchor.MiddleRight, CGrey);
+                if (Time.unscaledTime < _linkMsgUntil)
+                    T(Mathf.Max(0f, w - 260f), ly, 260f, 20f, "Opening it in your browser...", 12, TextAnchor.MiddleRight, CGrey);   // in the link's place: nothing moves
+                else
+                {
+                    T(lx, ly, _linkW, 20f, _linkS, 12, TextAnchor.MiddleRight, lhot ? CHover : CDim);
+                    if (Repaint) ArrowUpRight(lx + _linkW + 5f, ly + 5f, lhot ? Col(CHover) : UiKit.DimColour);
+                    if (Click(lr)) OpenBoardPage(b, cat, diff);
+                }
                 if (ly > y) y += 24f;
-                if (Time.unscaledTime < _linkMsgUntil) y += 18f;
             }
             y += 28f;
 
@@ -861,6 +872,7 @@ namespace ForestOverlay.Modules
                 }
                 y += 22f;
             }
+            else if (d == null) y += 22f;   // the Check now row's place: it comes and goes with the board's state, nothing moves
             return y;
         }
 
@@ -964,7 +976,9 @@ namespace ForestOverlay.Modules
                 if (_raceFor != run.AttemptId) { _raceFor = run.AttemptId; _raceNote = "Your next run races " + (run.Name ?? "").ToUpperInvariant() + "."; }
                 note = _raceNote;
             }
-            if (note.Length > 0) y += DimText(0, y, w, note) + 2f;
+            // one reserved row: a note appearing, changing or going moves nothing
+            float noteH = note.Length > 0 ? DimText(0, y, w, note) + 2f : 0f;
+            y += Mathf.Max(MsgRowH, noteH);
             WinPx.EndGroup();
             return y;
         }
@@ -1158,8 +1172,10 @@ namespace ForestOverlay.Modules
                 }
                 y += 28f;
             }
-            if (OwnLoading) y += DimText(0, y, w, "Reading your runs...");
-            return y;
+            // its own row, always there: "Reading your runs..." / the read failing come and go in it
+            string own = OwnLoading ? "Reading your runs..." : OwnFailed(_board.CategoryId) ? "Your own runs could not be read (see the log)." : "";
+            if (own.Length > 0) T(0, y, w, MsgRowH, own, 12, TextAnchor.MiddleLeft, OwnLoading ? CDim : CRed);
+            return y + MsgRowH;
         }
 
         // ------------------------------------------------------------------

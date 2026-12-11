@@ -266,6 +266,22 @@ namespace ForestOverlay.Data
             return (int)current <= (int)Reference.BestSegments ? current : remembered;
         }
 
+        /// The saved Compare to pick as a kind of your own ("Best", "Last",
+        /// "Average", "BestSegments", any case); false for anything else (a
+        /// board run is never saved).
+        public static bool ParseOwnKind(string text, out Reference kind)
+        {
+            kind = Reference.Best;
+            if (string.IsNullOrEmpty(text)) return false;
+            string t = text.Trim();
+            if (string.Equals(t, "Best", StringComparison.OrdinalIgnoreCase)) kind = Reference.Best;
+            else if (string.Equals(t, "Last", StringComparison.OrdinalIgnoreCase)) kind = Reference.Last;
+            else if (string.Equals(t, "Average", StringComparison.OrdinalIgnoreCase)) kind = Reference.Average;
+            else if (string.Equals(t, "BestSegments", StringComparison.OrdinalIgnoreCase)) kind = Reference.BestSegments;
+            else return false;
+            return true;
+        }
+
         /// "1 category" / "2 categories".
         public static string CategoryCount(int n)
         {

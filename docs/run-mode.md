@@ -156,9 +156,11 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   `newgame = <difficulty> <plane spawn>` (`Normal planecrashPos14`;
   difficulties Peaceful / Normal / Hard / HardSurvival, the spawn by its
   crash marker's name, `Data/PlaneSites`) plus a category makes a run
-  spot with no start state. No default spawn: the runner's pick goes
-  there (the picker and the spawns' human names are T-0596 / T-0594; for
-  now the line is written by hand). The line defaults what the spot
+  spot with no start state. The runner's pick goes there: the Runs
+  tab's plane spawn list opens on the category's suggested spawn
+  (preselected, marked SUGGESTED, decisions.md *The plane spawn opens on
+  the category's suggested spawn*) and the runner's own pick is kept; a
+  hand-written spot names it itself. The line defaults what the spot
   leaves out (`SegmentFormat`, tested): no `start` line = `event
   first-input`, no `spawn` line = 2.9 m above the spawn's wreck at its
   yaw (where you wake; Go and the map use it). A death on it is planned

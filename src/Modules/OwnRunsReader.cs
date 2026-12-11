@@ -22,6 +22,7 @@ namespace ForestOverlay.Modules
         private readonly Func<string> _runnerId;
         private readonly Func<string, OwnRunData> _loaded;   // the timer's own stats when that segment is loaded, else null
         private readonly Func<int> _finishedRuns;
+        private readonly Action<string> _log;     // main thread only (TakeResult), never the worker
 
         private string _categoryId = "";
         private OwnRunData _data;            // for _categoryId
@@ -30,10 +31,13 @@ namespace ForestOverlay.Modules
         private OwnRunData _result;          // the worker's answer, under _gate
         private string _resultFor = "";
         private int _resultFinished;
+        private string _resultError = "";
+        private string _failedFor = "";         // the category whose last read failed ("" none)
         private readonly object _gate = new object();
 
-        public OwnRunsReader(AttemptStore store, Func<string> runnerId, Func<string, OwnRunData> loaded, Func<int> finishedRuns)
+        public OwnRunsReader(AttemptStore store, Func<string> runnerId, Func<string, OwnRunData> loaded, Func<int> finishedRuns, Action<string> log)
         {
+            _log = log;
             _store = store;
             _runnerId = runnerId;
             _loaded = loaded;
@@ -43,13 +47,21 @@ namespace ForestOverlay.Modules
         /// A worker is reading the files.
         public bool Loading { get { return _reading; } }
 
+        /// The last read of this category's attempt files failed: its numbers
+        /// are empty because they could not be read, not because there are none.
+        public bool Failed(string categoryId) { return categoryId != null && categoryId == _failedFor && categoryId == _categoryId; }
+
+        /// Take the worker's answer. Call it once per frame, from Tick: the
+        /// answer then never lands between a frame's Layout and Repaint
+        /// passes (the page would be laid out twice differently).
+        public void Poll() { TakeResult(); }
+
         /// The numbers for the category: null until the first read is back
         /// (Loading says so). Call it every frame the tab shows them; it
         /// starts a read only when they are not cached.
         public OwnRunData Get(string categoryId)
         {
             if (string.IsNullOrEmpty(categoryId)) return null;
-            TakeResult();
             int finished = _finishedRuns != null ? _finishedRuns() : 0;
 
             OwnRunData own = _loaded != null ? _loaded(categoryId) : null;
@@ -76,11 +88,13 @@ namespace ForestOverlay.Modules
         private void TakeResult()
         {
             OwnRunData r;
-            string forId;
+            string forId, error;
             int finished;
-            lock (_gate) { r = _result; forId = _resultFor; finished = _resultFinished; _result = null; }
+            lock (_gate) { r = _result; forId = _resultFor; finished = _resultFinished; error = _resultError; _result = null; }
             if (r == null) return;
             _reading = false;
+            _failedFor = error.Length > 0 ? forId : "";
+            if (error.Length > 0 && _log != null) _log(forId + " - " + error);
             _categoryId = forId;
             _data = r;
             _dataFinished = finished;
@@ -89,6 +103,7 @@ namespace ForestOverlay.Modules
         private void Read(string categoryId, string runner, int finished)
         {
             OwnRunData data;
+            string error = "";
             try
             {
                 List<Attempt> all = _store.LoadAll(OwnRunData.SegmentId(categoryId));
@@ -97,11 +112,13 @@ namespace ForestOverlay.Modules
                     if (AttemptOwners.IsOwn(all[i].RunnerId, runner)) own.Add(all[i]);
                 data = OwnRunData.Build(own);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 data = new OwnRunData();
+                error = ex.Message;
+                if (error.Length == 0) error = ex.GetType().Name;
             }
-            lock (_gate) { _result = data; _resultFor = categoryId; _resultFinished = finished; }
+            lock (_gate) { _result = data; _resultFor = categoryId; _resultFinished = finished; _resultError = error; }
         }
     }
 }

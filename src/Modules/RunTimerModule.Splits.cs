@@ -166,6 +166,12 @@ namespace ForestOverlay.Modules
             Unfinished = new List<UnfinishedAttempt>();
             TimeDecimals = c.Bind("Splits", "TimeDecimals", 2, "Decimal places for split times (0-3). Attempts always save milliseconds.");
             DeltaDecimals = c.Bind("Splits", "DeltaDecimals", 2, "Decimal places for deltas (0-3).");
+            // The own pick of Compare to is kept across launches (the practice file's tab shares the entry);
+            // a board run is not: it is never written, a launch starts on the saved own pick.
+            _compareCfg = c.Bind("Runs", "CompareTo", "Best",
+                "The comparison picked in the Runs tab: Best, Last, Average or BestSegments.");
+            Reference savedCmp;
+            if (RunsBoard.ParseOwnKind(_compareCfg.Value, out savedCmp)) { ReferenceKind = savedCmp; _prevOwn = savedCmp; }
             _panelOpacity = c.Bind("Splits", "PanelOpacity", 0.82f, "Opacity of the panel's background, 0 (none) to 1 (solid). The text stays solid.");
             _timerInPanel = c.Bind("Splits", "TimerInPanel", true,
                 "The run timer inside the splits panel, as in LiveSplit (false: on its own - the HUD's Run timer value).");
@@ -452,6 +458,15 @@ namespace ForestOverlay.Modules
 
         private BoardComparison _boardCmp;
         private Reference _prevOwn = Reference.Best;
+        private ConfigEntry<string> _compareCfg;
+
+        // One write per change of your own pick (never a board run).
+        private void SaveCompare()
+        {
+            if (_compareCfg == null || (int)ReferenceKind > (int)Reference.BestSegments) return;
+            string v = ReferenceKind.ToString();
+            if (_compareCfg.Value != v) _compareCfg.Value = v;
+        }
 
         /// The board run being compared to (null: none). One truth: set only
         /// while Compare to IS that run.
@@ -491,6 +506,7 @@ namespace ForestOverlay.Modules
             if (ReferenceKind == kind) return true;
             _boardCmp = null;   // an own pick replaces a board run
             ReferenceKind = kind;
+            SaveCompare();
             BoardComparisonNote = "";
             SelectReference();
             _splitsDirty = true;
@@ -528,6 +544,7 @@ namespace ForestOverlay.Modules
                 SelectReference();
             }
             if (ReferenceKind != Reference.Board) _boardCmp = null;
+            SaveCompare();
             _splitsDirty = true;
             if (!_l.TabShowing) Ctx.Notice.Show("Compare to: " + ComparisonName(), 1.5f);
         }
@@ -1324,13 +1341,25 @@ namespace ForestOverlay.Modules
 
         /// The name your attempts and uploads carry (T-0257: it lived in the
         /// splits options; the site is where it shows). Filled from Tick.
+        private GUIStyle _nameLabel, _nameField;
+        private object _nameStylesFor;
+
         public float DrawRunnerName(float y, float w)
         {
-            WinPx.Label(new Rect(0, y, 110, 20), "Runner name");
+            // the tab's font (UiKit.Style), 14 like the Runs tab's other controls
+            if (!ReferenceEquals(_nameStylesFor, UiKit.Palette) || _nameLabel == null)
+            {
+                _nameStylesFor = UiKit.Palette;
+                _nameLabel = UiKit.Style(GUI.skin.label);
+                _nameLabel.fontSize = 14;
+                _nameField = UiKit.Style(GUI.skin.textField);
+                _nameField.fontSize = 14;
+            }
+            WinPx.Label(new Rect(0, y, 110, 24), "Runner name", _nameLabel);
             if (_runnerEdit == null) _runnerFill = true;
             else
             {
-                string typed = WinPx.TextField(new Rect(114, y - 2, Mathf.Max(80f, w - 124f), 22), _runnerEdit);
+                string typed = WinPx.TextField(new Rect(114, y - 2, Mathf.Min(260f, Mathf.Max(80f, w - 124f)), 26), _runnerEdit, _nameField);
                 if (typed != _runnerEdit)
                 {
                     _runnerEdit = typed;

@@ -124,5 +124,22 @@ namespace ForestOverlay.Tests
         {
             Assert.Equal(want, RunsBoard.CategoryCount(n));
         }
+
+        // The saved Compare to pick: your own four come back, a board run (or junk) never.
+        [Theory]
+        [InlineData("Best", true, Reference.Best)]
+        [InlineData("last", true, Reference.Last)]
+        [InlineData(" Average ", true, Reference.Average)]
+        [InlineData("BestSegments", true, Reference.BestSegments)]
+        [InlineData("Board", false, Reference.Best)]
+        [InlineData("Runner", false, Reference.Best)]
+        [InlineData("", false, Reference.Best)]
+        [InlineData(null, false, Reference.Best)]
+        public void ParseOwnKind_KeepsOnlyYourOwnFour(string text, bool ok, Reference want)
+        {
+            Reference kind;
+            Assert.Equal(ok, RunsBoard.ParseOwnKind(text, out kind));
+            Assert.Equal(want, kind);
+        }
     }
 }

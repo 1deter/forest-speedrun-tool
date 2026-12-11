@@ -73,12 +73,16 @@ namespace ForestOverlay.Modules
             {
                 if (_timer == null || _timer.Store == null) return null;
                 _own = new OwnRunsReader(_timer.Store, delegate { return _timer.RunnerIdNow(); }, OwnFromTimer,
-                                         delegate { return _timer.FinishedRuns; });
+                                         delegate { return _timer.FinishedRuns; },
+                                         delegate(string why) { Ctx.Log.LogWarning("Runs tab: own runs not read - " + why + "."); });
             }
             return _own.Get(categoryId);
         }
 
         public bool OwnLoading { get { return _own != null && _own.Loading; } }
+
+        /// The category's attempt files could not be read (its numbers are empty for that reason).
+        public bool OwnFailed(string categoryId) { return _own != null && _own.Failed(categoryId); }
 
         // The timer's own stats when it holds that category's segment: no disk read.
         private OwnRunData OwnFromTimer(string categoryId)
@@ -135,6 +139,7 @@ namespace ForestOverlay.Modules
             if (showing && !_wasShowing && _own != null) _own.Invalidate();   // read the attempt files again
             if (showing && !_wasShowing && _runMode != null) _runMode.RunsTabOpened();
             _wasShowing = showing;
+            if (_own != null) _own.Poll();   // once a frame, outside OnGUI: a read's answer never lands between the Layout and Repaint passes
             if (showing && _upload != null) _upload.RefreshText();
         }
 
