@@ -276,7 +276,7 @@ Written by BepLog.cs, CollectionList.cs; info / warning.
 
 ## `Community`
 
-Meaning: Community spot packs: a pack file updated, unreadable or not removed.
+Meaning: The Import view's website spots: the runner pressed Check now (the community packs this prefix once logged are gone, T-0563).
 Written by CommunityModule.cs; info.
 
 - info `Community: Check now.`

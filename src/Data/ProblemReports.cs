@@ -85,7 +85,7 @@ namespace ForestOverlay.Data
             "WeatherKeeper:", "Megan:", "Book page", "Cave state", "Checkpoint state", "Savestate", "Game save:",
             "New game start:", "Run start:", "TitleLoad:", "Quick-load", "Location load", "Segment load", "GotoCave",
             "Could not save segments", "Could not save attempt", "Could not keep", "Death:", "BossHold:",
-            "Practice: import", "Practice: export", "Practice: LiveSplit import", "Community: start state",
+            "Practice: import", "Practice: export", "Practice: LiveSplit import",
             "Pathfinding:", "Plane wreck:", "Run timer:", "Run mode:", "Ending the fall", "Holding the body",
             "Releasing the body", "PathPoolCleanup:", "LeakedThreads:", "StaleSubscribers:", "GameEvents:",
             "DeathHooks:", "PauseEntry:", "Performance:", "TAS:",

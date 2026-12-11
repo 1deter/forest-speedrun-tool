@@ -2340,8 +2340,8 @@ namespace ForestOverlay.Modules
             catch (Exception ex) { Ctx.Log.LogWarning("Practice: clearing a replaced spot failed: " + ex.Message); }
         }
 
-        /// A community update rewrote community.txt: reload only that file
-        /// and re-point what referred to its old objects (see Reload).
+        /// The website spots' file changed (an Add / a Check now): reload only
+        /// that file and re-point what referred to its old objects (see Reload).
         public void ReloadCommunity()
         {
             string selectedId = SegmentLibrary.IsCommunity(_selected) ? _selected.Id : null;

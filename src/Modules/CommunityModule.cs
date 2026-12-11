@@ -9,7 +9,7 @@ namespace ForestOverlay.Modules
     // spots a runner can add to their list. The repo-curated community
     // packs this module once downloaded are gone (author, 2026-12-08,
     // T-0563); an install's old segments/community.txt is no longer read
-    // (SegmentLibrary.RetiredFiles).
+    // (SegmentLibrary.RetiredCommunityFile).
     // ------------------------------------------------------------------
     public sealed partial class CommunityModule : OverlayModule
     {
