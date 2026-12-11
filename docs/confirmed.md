@@ -585,3 +585,4 @@ Confirmed 2026-10-19 (game, bridge, main build 45d7d4e7, version still v0.24.365
 
 - Problem report bundles (T-0619, v0.24.454 Dev, bridge 2026-12-11, forest-tester): 4 different test problems -> one open bundle of 4 (`problems`: due in 597 s); `problemsend` -> `4 problems in 1 zip (12 files, 584 KB, queued)` and `zip sent` (about 09:23:09); a problem then game close -> bundle written to pending in 12 ms at close, sent once at the next launch (`zip sent (1 problem: bundle-e)`); not read: the #problems posts; no explicit HTTP 200 in the plugin log
 - T-0563 community packs gone, website spots list and Add work (v0.24.455, bridge 2026-12-11)
+- Practice start-state row: the armed Capture / Delete 'Click again within 3 s' line clears when the button lapses (T-0540, v0.24.456, bridge 2026-12-11)
