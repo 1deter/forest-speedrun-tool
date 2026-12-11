@@ -342,7 +342,7 @@ namespace ForestOverlay
                 if (cover) DrawStartCover();
                 // No HUD piece over a loading screen or the cover (T-0604);
                 // the F2 window and notices still draw.
-                _host.WorldHidden = cover || GameLoading.Now;
+                _host.WorldHidden = HudGate.WorldHidden(GameLoading.Now, cover);
                 // Run mode's code stays on screen with the overlay hidden:
                 // a recording needs it (docs/run-mode.md phase 2).
                 if (!_host.UiVisible) { _host.DrawScreensAlways(); return; }
