@@ -378,8 +378,10 @@ namespace ForestOverlay.Modules
             WinPx.EndGroup();
 
             // Before DragWindow, so the click is the button's.
-            DrawModeButton(_windowRect.width - 94f);
-            Rect hudBtn = new Rect(_windowRect.width - 86f, 4f, 78f, 20f);
+            // Both buttons are sized to their text (at 1280x720 the fixed 78 clipped "EDIT HUD").
+            float hudW = WinPx.CalcSize(GUI.skin.button, EditHudText).x + 16f;
+            Rect hudBtn = new Rect(_windowRect.width - 8f - hudW, 4f, hudW, 20f);
+            DrawModeButton(hudBtn.x - 8f);
             if (WinPx.Button(hudBtn, EditHudText) && hudw != null) hudw.Editing = true;
             UiKit.Hint(hudBtn, EditHudTip);
             UiKit.DrawTip(new Rect(0f, 0f, _windowRect.width, _windowRect.height));

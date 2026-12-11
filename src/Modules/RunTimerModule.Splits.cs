@@ -451,9 +451,15 @@ namespace ForestOverlay.Modules
         // and the ghost race your own best. One category's; it ends with it.
 
         private BoardComparison _boardCmp;
+        private Reference _prevOwn = Reference.Best;
 
-        /// The board run being compared to (null: none).
-        public BoardComparison BoardComparisonNow { get { return _boardCmp; } }
+        /// The board run being compared to (null: none). One truth: set only
+        /// while Compare to IS that run.
+        public BoardComparison BoardComparisonNow { get { return ReferenceKind == Reference.Board ? _boardCmp : null; } }
+
+        /// Your own pick Compare to had before a board run replaced it (what
+        /// clicking COMPARING goes back to).
+        public Reference PreviousOwnKind { get { return _prevOwn; } }
 
         /// What the Runs tab says under Compare to after the comparison fell
         /// back to Best ("" none); cleared when another comparison is picked.
@@ -467,6 +473,7 @@ namespace ForestOverlay.Modules
         public bool SetBoardComparison(BoardComparison c)
         {
             if (c == null || ComparisonLocked) return false;
+            _prevOwn = RunsBoard.RememberOwn(ReferenceKind, _prevOwn);
             _boardCmp = c;
             ReferenceKind = Reference.Board;
             BoardComparisonNote = "";
@@ -482,6 +489,7 @@ namespace ForestOverlay.Modules
         {
             if (ComparisonLocked || (int)kind > (int)Reference.BestSegments) return false;
             if (ReferenceKind == kind) return true;
+            _boardCmp = null;   // an own pick replaces a board run
             ReferenceKind = kind;
             BoardComparisonNote = "";
             SelectReference();
@@ -519,6 +527,7 @@ namespace ForestOverlay.Modules
                 else ReferenceKind = (Reference)(((int)ReferenceKind + 1) % 4);
                 SelectReference();
             }
+            if (ReferenceKind != Reference.Board) _boardCmp = null;
             _splitsDirty = true;
             if (!_l.TabShowing) Ctx.Notice.Show("Compare to: " + ComparisonName(), 1.5f);
         }

@@ -67,7 +67,7 @@ namespace ForestOverlay.Modules
                 if (File.Exists(path))
                 {
                     _categories = RunCategory.Parse(File.ReadAllText(path, Encoding.UTF8));
-                    _catStatus = _categories.Count + " categories from the last check (offline copy).";
+                    _catStatus = RunsBoard.CategoryCount(_categories.Count) + " from the last check (offline copy).";
                 }
             }
             catch (Exception ex) { _catStatus = "The saved categories could not be read: " + ex.Message; }
@@ -125,7 +125,7 @@ namespace ForestOverlay.Modules
             if (code == 304)
             {
                 _fetchFailed = false;
-                _catStatus = _categories.Count + " categories from the site (checked " + when + ", no change).";
+                _catStatus = RunsBoard.CategoryCount(_categories.Count) + " from the site (checked " + when + ", no change).";
                 yield break;
             }
             if (error != null || code != 200 || body == null)
@@ -141,9 +141,9 @@ namespace ForestOverlay.Modules
             List<RunCategory> list = RunCategory.Parse(body);
             string changed = Changes(_categories, list);
             _categories = list;
-            _catStatus = (list.Count == 0 ? "The site has no published categories yet" : list.Count + " categories from the site") +
+            _catStatus = (list.Count == 0 ? "The site has no published categories yet" : RunsBoard.CategoryCount(list.Count) + " from the site") +
                          " (checked " + when + ")." + (changed.Length > 0 && Ctx.Run.Active ? " Changed: " + changed + " - from the next attempt." : "");
-            Ctx.Log.LogInfo("Run mode: " + list.Count + " categories from the site" + (changed.Length > 0 ? " (changed: " + changed + ")" : "") + ".");
+            Ctx.Log.LogInfo("Run mode: " + RunsBoard.CategoryCount(list.Count) + " from the site" + (changed.Length > 0 ? " (changed: " + changed + ")" : "") + ".");
             if (changed.Length > 0 && Ctx.Run.Active)
                 Ctx.Notice.Show("Run categories updated (" + changed + ") - they apply from the next attempt.", 6f);
             try { File.WriteAllText(Path.Combine(Ctx.ConfigDirectory, CategoriesFile), body, new UTF8Encoding(false)); }

@@ -1920,7 +1920,7 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - info `Run mode: game code <..> (Assembly-CSharp <..>, <..>).`
 - info `Run mode: hashed <_typeHashes.Count> types of the game's code for the site to compare (<sw.ElapsedMilliseconds> ms).`
 - warning `Run mode: the game's file on disk (<..>) is not the code that was loaded (<..>).`
-- info `Run mode: <list.Count> categories from the site<..>.`
+- info `Run mode: <..> from the site<..>.`
 - info `Run mode: categories Check now.` (x2)
 - warning `Run mode: categories not fetched from <url>: <..>.`
 - warning `Run mode: categories not saved: <ex.Message>`

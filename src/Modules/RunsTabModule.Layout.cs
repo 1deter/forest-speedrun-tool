@@ -112,7 +112,8 @@ namespace ForestOverlay.Modules
 
         private static readonly Color Faint = new Color(1f, 1f, 1f, 0.12f);
 
-        private static bool Hover(Rect r) { return GUI.enabled && r.Contains(WinPx.Mouse); }
+        // Nothing under an open dropdown menu reacts to the pointer (I-0021).
+        private static bool Hover(Rect r) { return GUI.enabled && !Dropdown.AnyOpen && r.Contains(WinPx.Mouse); }
 
         private static bool Click(Rect r) { return WinPx.Button(r, GUIContent.none, _flat); }
 
@@ -157,6 +158,17 @@ namespace ForestOverlay.Modules
             y = DrawBoardAndRun(y, cw, h);
             y = DrawSwitches(y, cw);
             _pageH = y + 8f;
+            if (_scrollPending > 0)
+            {
+                _scrollPending--;
+                if (SideBySide) _scrollPending = 0;
+                else
+                {
+                    // the picked run's breakdown opens below the board: show it (its bottom, or at least its top)
+                    float want = Mathf.Min(_pickBottom + 8f - h, _pickTop - 8f);
+                    if (want > _scroll.y) _scroll.y = want;
+                }
+            }
             DrawMenus(_scroll.y, _scroll.y + h);
             WinPx.EndScrollView();
         }
@@ -405,11 +417,26 @@ namespace ForestOverlay.Modules
 
         private void PickCompare(int p)
         {
-            if (_timer == null || p == 5) return;
+            if (_timer == null) return;
+            if (p == 5)
+            {
+                // the board run is the current pick (the item is only listed while it is): say so
+                BoardComparison now = _timer.BoardComparisonNow;
+                if (now != null) SayCompare("Compare to: " + now.Name.ToUpperInvariant() + ".");
+                return;
+            }
             if (p < 0 || p > 3) return;
             Reference kind = p == 1 ? Reference.Last : p == 2 ? Reference.Average : p == 3 ? Reference.BestSegments : Reference.Best;
-            if (CompareToOwn(kind)) SayCompare("Compare to: " + _timer.ComparisonName() + ".");
+            if (CompareToOwn(kind)) SayCompare("Compare to: " + RunsBoard.CompareName(kind, null) + ".");
             else SayCompare("Compare and Watch: after this run.");
+        }
+
+        // The comparison's name as the tab words it: "my last", or the board runner as the board shows it.
+        private string CmpWord(Reference kind, BoardComparison bc)
+        {
+            if (kind == Reference.Board) return RunsBoard.CompareName(kind, bc != null ? bc.Name.ToUpperInvariant() : null);
+            if ((int)kind <= (int)Reference.BestSegments) return RunsBoard.CompareName(kind, null);
+            return (_timer != null ? _timer.ComparisonName() : "Personal best").ToLowerInvariant();
         }
 
         private void SayCompare(string msg) { _cmpMsg = msg; _cmpMsgUntil = Time.unscaledTime + 4f; }
@@ -514,6 +541,28 @@ namespace ForestOverlay.Modules
 
         private BoardState _board;
         private CategoryRun _pickedRun;
+        private int _scrollPending;                 // frames left to scroll the picked run into view (stacked layout)
+        private float _pickTop, _pickBottom;
+
+        // The runner's own run on the board (the site's `you` line, or - Upload
+        // off, no id sent - their fastest listed run by the runner id), cached per answer.
+        private BoardState _youFor;
+        private int _youVer = -1;
+        private CategoryRun _you;
+        private string _ownId = "";
+
+        private CategoryRun YouOf(BoardState b)
+        {
+            if (!ReferenceEquals(_youFor, b) || _youVer != b.Version)
+            {
+                _youFor = b; _youVer = b.Version;
+                _ownId = _timer != null ? _timer.RunnerIdNow() ?? "" : "";
+                _you = RunsBoard.FindYou(b.Data, _ownId);
+            }
+            return _you;
+        }
+
+        private void ForgetYou() { _youFor = null; }
 
         private float DrawBoardAndRun(float y, float w, float viewH)
         {
@@ -523,6 +572,7 @@ namespace ForestOverlay.Modules
             BoardState b = Boards.Get(cat.Id, diff, _view);
             _board = b;
             if (!string.Equals(b.Key, _lastBoardKey)) { _lastBoardKey = b.Key; _listScroll = Vector2.zero; }
+            YouOf(b);
             _pickedRun = PickedRunOf(b);
 
             if (SideBySide)
@@ -533,7 +583,9 @@ namespace ForestOverlay.Modules
                 return Mathf.Max(yl, yr) + 8f;
             }
             float y1 = DrawBoard(0f, y, w, viewH, b, cat, diff) + 10f;
-            return DrawPicked(0f, y1, w, b, cat) + 8f;
+            _pickTop = y1;
+            _pickBottom = DrawPicked(0f, y1, w, b, cat) + 8f;
+            return _pickBottom;
         }
 
         private CategoryRun PickedRunOf(BoardState b)
@@ -542,7 +594,8 @@ namespace ForestOverlay.Modules
             List<CategoryRun> runs = b.Data.Runs;
             for (int i = 0; i < runs.Count; i++)
                 if (runs[i].AttemptId == _pickedId) return runs[i];
-            if (b.Data.You != null && b.Data.You.AttemptId == _pickedId) return b.Data.You;
+            CategoryRun you = YouOf(b);
+            if (you != null && you.AttemptId == _pickedId) return you;
             return runs.Count > 0 ? runs[0] : null;
         }
 
@@ -550,7 +603,7 @@ namespace ForestOverlay.Modules
         {
             if (r == null) return false;
             if (b.View == CategoryBoard.Mine) return true;
-            return b.Data != null && b.Data.You != null && r.AttemptId == b.Data.You.AttemptId;
+            return RunsBoard.IsOwnRun(YouOf(b), r, _ownId);
         }
 
         // --- the board's cached row text ---
@@ -580,14 +633,15 @@ namespace ForestOverlay.Modules
             int n = d != null ? d.Runs.Count : 0;
             _rankS = new string[n]; _nameS = new string[n]; _timeS = new string[n]; _deltaS = new string[n]; _deltaCol = new int[n];
             _yourIdx = -1;
+            CategoryRun youRun = YouOf(b);
             double you = YourSeconds(b);
             for (int i = 0; i < n; i++)
             {
                 CategoryRun r = d.Runs[i];
-                bool isYou = d.You != null && r.AttemptId == d.You.AttemptId;
+                bool isYou = RunsBoard.IsOwnRun(youRun, r, _ownId);
                 if (isYou && _yourIdx < 0) _yourIdx = i;
                 _rankS[i] = b.View == CategoryBoard.Mine ? "" : r.Rank > 0 ? r.Rank.ToString() : "";
-                _nameS[i] = b.View == CategoryBoard.Mine ? "YOU · " + (r.SetDay.Length >= 10 ? r.SetDay.Substring(5) : r.SetDay) : (r.Name ?? "").ToUpperInvariant();
+                _nameS[i] = b.View == CategoryBoard.Mine ? "YOU · " + (r.SetDay.Length >= 10 ? r.SetDay.Substring(5) : r.SetDay) : isYou ? "YOU" : (r.Name ?? "").ToUpperInvariant();
                 _timeS[i] = RunsBoard.Time(r.TimerMs);
                 if (isYou || double.IsNaN(you)) { _deltaS[i] = ""; _deltaCol[i] = CGrey; }
                 else
@@ -598,18 +652,19 @@ namespace ForestOverlay.Modules
                     _deltaCol[i] = sg < 0 ? CGreen : sg > 0 ? CRed : CGrey;
                 }
             }
-            _asideS = d != null && d.You != null ? "YOU " + (d.You.Rank > 0 ? "#" + d.You.Rank + " · " : "") + RunsBoard.Time(d.You.TimerMs) : "";
-            _linkS = d != null && d.Runners > 0 ? RunsBoard.LinkText(b.View, d.Runners) + " ↗" : "";
+            _asideS = youRun != null ? "YOU " + (youRun.Rank > 0 ? "#" + youRun.Rank + " · " : "") + RunsBoard.Time(youRun.TimerMs) : "";
+            _linkS = d != null && d.Runners > 0 ? RunsBoard.LinkText(b.View, d.Runners) : "";
             _linkW = -1f;
         }
 
-        // Your best, seconds: the site's `you` line, else the local best; NaN when neither.
+        // Your best on THIS board, seconds (RunsBoard.YourSeconds): your run on it; the local best
+        // only on a board of every difficulty (local attempts do not record one); NaN when neither.
         private double YourSeconds(BoardState b)
         {
-            if (b.Data != null && b.Data.You != null && b.Data.You.TimerMs > 0) return b.Data.You.TimerMs / 1000.0;
+            double local = double.NaN;
             OwnRunData own = OwnRuns(b.CategoryId);
-            if (own != null && own.Any && !float.IsNaN(own.Best)) return own.Best;
-            return double.NaN;
+            if (own != null && own.Any && !float.IsNaN(own.Best)) local = own.Best;
+            return RunsBoard.YourSeconds(YouOf(b), b.Difficulty, local);
         }
 
         private float DrawBoard(float x, float y, float w, float viewH, BoardState b, RunCategory cat, string diff)
@@ -642,10 +697,15 @@ namespace ForestOverlay.Modules
             if (_linkS.Length > 0)
             {
                 if (_linkW < 0f) _linkW = WidthOf(_linkS, St(12, TextAnchor.MiddleRight, CDim)) + 2f;
-                float lx = w - _linkW;
+                float total = _linkW + 16f;   // the text, then the arrow drawn from pixels (the font's glyph is a speck)
+                float lx = w - total;
                 float ly = y;
-                if (lx < filtersEnd) { lx = Mathf.Max(0f, w - _linkW); ly = y + 24f; }
-                if (Link(lx, ly, _linkW, 20f, _linkS, 12, TextAnchor.MiddleRight, CDim)) OpenBoardPage(b, cat, diff);
+                if (lx < filtersEnd) { lx = Mathf.Max(0f, w - total); ly = y + 24f; }
+                Rect lr = new Rect(lx, ly, total, 20f);
+                bool lhot = Hover(lr);
+                T(lx, ly, _linkW, 20f, _linkS, 12, TextAnchor.MiddleRight, lhot ? CHover : CDim);
+                if (Repaint) ArrowUpRight(lx + _linkW + 5f, ly + 5f, lhot ? Col(CHover) : UiKit.DimColour);
+                if (Click(lr)) OpenBoardPage(b, cat, diff);
                 if (Time.unscaledTime < _linkMsgUntil) T(Mathf.Max(0f, w - 260f), ly + 20f, 260f, 18f, "Opening it in your browser...", 11, TextAnchor.MiddleRight, CGrey);
                 if (ly > y) y += 24f;
                 if (Time.unscaledTime < _linkMsgUntil) y += 18f;
@@ -677,10 +737,11 @@ namespace ForestOverlay.Modules
                 if (Repaint) Fill(new Rect(0, y + listH, w, 1f), Faint);
                 y += listH;
 
-                bool pin = b.View == CategoryBoard.Top && RunsBoard.Pinned(_yourIdx, d.You != null, first, last);
-                if (pin && d.You != null)
+                CategoryRun youRun = YouOf(b);
+                bool pin = b.View == CategoryBoard.Top && RunsBoard.Pinned(_yourIdx, youRun != null, first, last);
+                if (pin && youRun != null)
                 {
-                    DrawPinned(0f, y + 2f, w, d.You, b);
+                    DrawPinned(0f, y + 2f, w, youRun, b);
                     y += RowH + 4f;
                 }
             }
@@ -688,6 +749,14 @@ namespace ForestOverlay.Modules
             y = DrawBoardStatus(y, w, b, d);
             WinPx.EndGroup();
             return y;
+        }
+
+        // A 9-unit arrow pointing up and right, at the text's cap height.
+        private static void ArrowUpRight(float x, float y, Color c)
+        {
+            for (int i = 0; i < 9; i++) Fill(new Rect(x + i, y + 8 - i, 2f, 1f), c);
+            Fill(new Rect(x + 2f, y, 7f, 1.5f), c);
+            Fill(new Rect(x + 7.5f, y, 1.5f, 7f), c);
         }
 
         private void DrawRow(float x, float y, float w, int i, CategoryRun r, BoardState b)
@@ -709,9 +778,9 @@ namespace ForestOverlay.Modules
             if (Click(row) && !sel) PickRun(r, b);
         }
 
-        private static bool IsYouRow(BoardState b, CategoryRun r)
+        private bool IsYouRow(BoardState b, CategoryRun r)
         {
-            return b.Data != null && b.Data.You != null && r.AttemptId == b.Data.You.AttemptId;
+            return RunsBoard.IsOwnRun(YouOf(b), r, _ownId);
         }
 
         private string _pinTime = "", _pinFor = "";
@@ -737,6 +806,7 @@ namespace ForestOverlay.Modules
         {
             _pickedId = r.AttemptId;
             _pickMsg = "";
+            if (!SideBySide) _scrollPending = 3;
             Ctx.Log.LogInfo("Runs tab: board run picked - " + (r.Name ?? "") + ", " + RunsBoard.Time(r.TimerMs) + " (" + b.CategoryId + ").");
         }
 
@@ -817,10 +887,12 @@ namespace ForestOverlay.Modules
             public float[] Bar;
             public bool HasSplitRows;
             public float M1W = -1f, M2W = -1f, MK = -1f;
+            public float[] ColW;
         }
 
         private PickedView _pv;
         private string _pickMsg = "";
+        private string _raceFor = "", _raceNote = "";
 
         private float DrawPicked(float x, float y, float w, BoardState b, RunCategory cat)
         {
@@ -842,6 +914,12 @@ namespace ForestOverlay.Modules
                 v.MK = WinPx.K;
                 v.M1W = v.Meta1.Length > 0 ? WidthOf(v.Meta1, St(13, TextAnchor.MiddleLeft, CWhite)) : 0f;
                 v.M2W = v.Meta2.Length > 0 ? WidthOf(v.Meta2, St(13, TextAnchor.MiddleLeft, CWhite)) : 0f;
+                // each numeric column as wide as its head needs (a head is never cut)
+                GUIStyle hs = St(11, TextAnchor.MiddleRight, CGrey);
+                float baseW = v.IsOwn ? 82f : 84f;
+                v.ColW = new float[v.ColHead.Length - 1];
+                for (int c = 0; c < v.ColW.Length; c++)
+                    v.ColW[c] = Mathf.Max(baseW, Mathf.Min(160f, WidthOf(v.ColHead[c + 1], hs)) + 8f);
             }
 
             float hw = WidthOf(v.Head, St(20, TextAnchor.MiddleLeft, CAccent));
@@ -881,6 +959,11 @@ namespace ForestOverlay.Modules
             }
             y += 28f;
             string note = cmpLocked && !v.IsOwn ? "Compare and Watch: after this run." : _pickMsg;
+            if (note.Length == 0 && comparing)
+            {
+                if (_raceFor != run.AttemptId) { _raceFor = run.AttemptId; _raceNote = "Your next run races " + (run.Name ?? "").ToUpperInvariant() + "."; }
+                note = _raceNote;
+            }
             if (note.Length > 0) y += DimText(0, y, w, note) + 2f;
             WinPx.EndGroup();
             return y;
@@ -888,14 +971,16 @@ namespace ForestOverlay.Modules
 
         private void ToggleCompare(CategoryRun run, bool comparing)
         {
+            // Compare to is the one truth: COMPARING only while it is this run; a click on it goes back to your own pick.
             if (comparing)
             {
-                if (CompareToOwn(Reference.Best)) _pickMsg = "Back to Compare to: " + _timer.ComparisonName() + ".";
+                Reference back = _timer.PreviousOwnKind;
+                if (CompareToOwn(back)) SayCompare("Compare to: " + RunsBoard.CompareName(back, null) + ".");
                 else _pickMsg = "Compare and Watch: after this run.";
                 return;
             }
-            if (CompareToBoardRun(run)) _pickMsg = "Your next run races " + (run.Name ?? "") + ".";
-            else _pickMsg = "Compare and Watch: after this run.";
+            _pickMsg = "";
+            if (!CompareToBoardRun(run)) _pickMsg = "Compare and Watch: after this run.";
         }
 
         private static double[] ToCum(float[] a, int rows)
@@ -947,10 +1032,12 @@ namespace ForestOverlay.Modules
 
             if (!isOwn)
             {
-                // against YOUR splits: your best from the site's `you` line, else the local best
+                // against YOUR splits on THIS board: your run on it; the local best only on a board
+                // of every difficulty (the attempts record none); else none - never another difficulty's
                 double[] you;
-                if (b.Data.You != null) you = RunsBoard.Cumulative(b.Data.You.SplitsMs, b.Data.You.TimerMs, rows);
-                else if (own != null && own.Any) you = RunsBoard.Cumulative(own.BestSplits, own.Best, rows);
+                CategoryRun yr = YouOf(b);
+                if (yr != null) you = RunsBoard.Cumulative(yr.SplitsMs, yr.TimerMs, rows);
+                else if (b.Difficulty.Length == 0 && own != null && own.Any) you = RunsBoard.Cumulative(own.BestSplits, own.Best, rows);
                 else { you = new double[rows]; for (int i = 0; i < rows; i++) you[i] = double.NaN; }
                 double[] ys = RunsBoard.Segments(you);
                 double[] deltas = new double[rows];
@@ -987,9 +1074,9 @@ namespace ForestOverlay.Modules
             double[] dd = new double[rows];
             for (int i = 0; i < rows; i++) dd[i] = i == last && rows > 1 ? cum[last] - cmp[last] : seg[i] - cs[i];
             double sc2 = RunsBoard.BarScale(dd);
-            string cname = _timer != null ? _timer.ComparisonName() : "Personal best";
-            v.Vs = "VS " + cname.ToUpperInvariant();
-            v.ColHead = new[] { "SPLIT", "TIME", "SEGMENT", "BEST SEGMENT", v.Vs };
+            string cname = CmpWord(kind, bc);
+            v.Vs = kind == Reference.Board ? "VS " + cname : RunsBoard.CompareHead(kind, null);
+            v.ColHead = new[] { "SPLIT", "TIME", "SEGMENT", "BEST SEG", v.Vs };
             double sob = own != null && !float.IsNaN(own.SumOfBest) ? own.SumOfBest : double.NaN;
             for (int i = 0; i < rows; i++)
             {
@@ -1000,7 +1087,8 @@ namespace ForestOverlay.Modules
                 v.CellCol[i] = new[] { CWhite, gold ? CGold : CWhite, CGrey, double.IsNaN(dd[i]) ? CGrey : sg < 0 ? CGreen : sg > 0 ? CRed : CGrey };
                 v.Bar[i] = tot && rows > 1 ? 0f : (float)(Sgn(dd[i]) * RunsBoard.Bar(dd[i], sc2));
             }
-            bool best = b.Data.You != null && run.AttemptId == b.Data.You.AttemptId;
+            CategoryRun yb = YouOf(b);
+            bool best = yb != null && run.AttemptId == yb.AttemptId;
             v.Best = best;
             v.Head = best ? "YOUR BEST" : "YOUR RUN";
             v.Aside = day + (best ? " · " + RunsBoard.RankWhenSet(run.Rank, run.RankWhenSet).ToUpperInvariant() : "");
@@ -1012,7 +1100,7 @@ namespace ForestOverlay.Modules
             {
                 v.Meta2 = RunsBoard.Delta(dt, dec);
                 v.Meta2Col = RunsBoard.Sign(dt, dec) < 0 ? CGreen : RunsBoard.Sign(dt, dec) > 0 ? CRed : CGrey;
-                v.Meta3 = " vs " + cname.ToLowerInvariant() + (best ? " · your personal best" : "");
+                v.Meta3 = " vs " + cname + (best ? " · your personal best" : "");
             }
             return v;
         }
@@ -1038,12 +1126,15 @@ namespace ForestOverlay.Modules
         private float DrawTable(float y, float w, PickedView v)
         {
             int nc = v.ColHead.Length - 1;      // numeric columns
-            float numW = v.IsOwn ? 82f : 84f;
+            float[] cw = v.ColW;
+            float numTotal = 0f;
+            for (int c = 0; c < nc; c++) numTotal += cw[c];
             float barW = v.IsOwn ? 70f : 84f;
-            float nameW = Mathf.Max(70f, w - numW * nc - barW);
+            float nameW = Mathf.Max(70f, w - numTotal - barW);
             string[] heads = v.ColHead;
             T(0, y, nameW, 20f, heads[0], 11, TextAnchor.MiddleLeft, CGrey);
-            for (int c = 0; c < nc; c++) T(nameW + c * numW, y, numW - 6f, 20f, heads[c + 1], 11, TextAnchor.MiddleRight, CGrey);
+            float cx = nameW;
+            for (int c = 0; c < nc; c++) { T(cx, y, cw[c] - 6f, 20f, heads[c + 1], 11, TextAnchor.MiddleRight, CGrey); cx += cw[c]; }
             y += 24f;
             int n = v.Name.Length;
             for (int i = 0; i < n; i++)
@@ -1051,9 +1142,9 @@ namespace ForestOverlay.Modules
                 bool tot = i == n - 1;
                 if (tot && Repaint) Fill(new Rect(0, y, w, 1f), Faint);
                 T(0, y, nameW, 26f, v.Name[i], 14, TextAnchor.MiddleLeft, CWhite);
-                for (int c = 0; c < nc; c++)
-                    T(nameW + c * numW, y, numW - 6f, 26f, v.Cell[i][c], 14, TextAnchor.MiddleRight, v.CellCol[i][c]);
-                float bx = nameW + nc * numW + 12f, bw = barW - 16f;
+                cx = nameW;
+                for (int c = 0; c < nc; c++) { T(cx, y, cw[c] - 6f, 26f, v.Cell[i][c], 14, TextAnchor.MiddleRight, v.CellCol[i][c]); cx += cw[c]; }
+                float bx = nameW + numTotal + 12f, bw = barW - 16f;
                 if (Repaint && bw > 10f && !(tot && n > 1))
                 {
                     Fill(new Rect(bx + bw * 0.5f, y + 4f, 1f, 18f), Faint);
@@ -1117,7 +1208,7 @@ namespace ForestOverlay.Modules
             bool hot = Hover(r);
             T(x, y, lw + 2f, 24f, label, 14, TextAnchor.MiddleLeft, hot ? CHover : CWhite);
             T(x + lw + 12f, y, sw + 4f, 24f, state, 14, TextAnchor.MiddleLeft, on ? (hot ? CHover : CAccent) : CGrey);
-            UiKit.Hint(r, tip);
+            if (!Dropdown.AnyOpen) UiKit.Hint(r, tip);
             return Click(r);
         }
     }

@@ -196,6 +196,82 @@ namespace ForestOverlay.Data
             return now + set;
         }
 
+        // --- the runner's own run on a board (T-0545 slice 2 fixes) ---
+
+        /// The runner's own run on a board: the site's `you` line, else - when
+        /// the runner id was not sent (Upload off) - the fastest listed run
+        /// that carries the runner's own id. Null: none on this board.
+        public static CategoryRun FindYou(CategoryBoardData d, string ownRunnerId)
+        {
+            if (d == null) return null;
+            if (d.You != null) return d.You;
+            if (string.IsNullOrEmpty(ownRunnerId)) return null;
+            CategoryRun best = null;
+            for (int i = 0; i < d.Runs.Count; i++)
+            {
+                CategoryRun r = d.Runs[i];
+                if (r.RunnerId != ownRunnerId || r.TimerMs <= 0) continue;
+                if (best == null || r.TimerMs < best.TimerMs) best = r;
+            }
+            return best;
+        }
+
+        /// A listed run is the runner's own: their best on the board, or any
+        /// run carrying their runner id.
+        public static bool IsOwnRun(CategoryRun you, CategoryRun r, string ownRunnerId)
+        {
+            if (r == null) return false;
+            if (you != null && r.AttemptId == you.AttemptId) return true;
+            return !string.IsNullOrEmpty(ownRunnerId) && r.RunnerId == ownRunnerId;
+        }
+
+        /// Your best on a board, seconds: their run on the board, else the
+        /// local best - but the local attempts do not record a difficulty,
+        /// so it is used only on a board of every difficulty (`boardDifficulty`
+        /// ""); a board of one difficulty never borrows another one's best. NaN: none.
+        public static double YourSeconds(CategoryRun you, string boardDifficulty, double localBest)
+        {
+            if (you != null && you.TimerMs > 0) return you.TimerMs / 1000.0;
+            if (string.IsNullOrEmpty(boardDifficulty) && !double.IsNaN(localBest)) return localBest;
+            return double.NaN;
+        }
+
+        // --- Compare to ---
+
+        /// The comparison as a runner reads it under the box: "my best",
+        /// "my last", ... or the board runner's name.
+        public static string CompareName(Reference kind, string boardName)
+        {
+            switch (kind)
+            {
+                case Reference.Last: return "my last";
+                case Reference.Average: return "my average";
+                case Reference.BestSegments: return "my best segments";
+                case Reference.Board: return string.IsNullOrEmpty(boardName) ? "a board run" : boardName;
+                default: return "my best";
+            }
+        }
+
+        /// The short form for a column head ("VS MY BEST", "VS MY SEGS").
+        public static string CompareHead(Reference kind, string boardName)
+        {
+            string n = kind == Reference.BestSegments ? "my segs" : kind == Reference.Average ? "my avg" : CompareName(kind, boardName);
+            return "VS " + n.ToUpperInvariant();
+        }
+
+        /// Your own pick to go back to when a board run stops being the
+        /// comparison: the current one if it is one of yours, else the one remembered.
+        public static Reference RememberOwn(Reference current, Reference remembered)
+        {
+            return (int)current <= (int)Reference.BestSegments ? current : remembered;
+        }
+
+        /// "1 category" / "2 categories".
+        public static string CategoryCount(int n)
+        {
+            return n.ToString(CultureInfo.InvariantCulture) + (n == 1 ? " category" : " categories");
+        }
+
         /// The verdict as a runner reads it ("" for green: the board only lists verified runs).
         public static string VerdictWord(string verdict)
         {

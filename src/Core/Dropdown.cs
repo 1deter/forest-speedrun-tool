@@ -46,6 +46,10 @@ namespace ForestOverlay.Core
         /// True while this dropdown's menu is open.
         public bool IsOpen { get { return _open == this; } }
 
+        /// True while any menu is open: what is under it must not react to
+        /// the pointer (hover colours, tooltips); the pages check this.
+        public static bool AnyOpen { get { return _open != null; } }
+
         /// The box's last drawn place (the page's own units).
         public Rect Box { get { return _box; } }
 
@@ -105,7 +109,7 @@ namespace ForestOverlay.Core
 
             bool open = IsOpen;
             Event e = Event.current;
-            bool hover = e != null && _box.Contains(WinPx.Mouse) && GUI.enabled;
+            bool hover = e != null && _box.Contains(WinPx.Mouse) && GUI.enabled && (_open == null || open);
             if (e != null && e.type == EventType.Repaint)
             {
                 Fill(_box, new Color(1f, 1f, 1f, 0.03f));
@@ -114,6 +118,12 @@ namespace ForestOverlay.Core
             }
             Rect textR = new Rect(_box.x + DropdownMath.PadX, _box.y, _box.width - DropdownMath.PadX - DropdownMath.CaretW, _box.height);
             WinPx.Label(textR, _value, GUI.enabled ? _valueStyle : _markStyleLeft);
+            // the option's grey mark ("SUGGESTED") right after its text, as in the open menu
+            if (selected >= 0 && selected < _mark.Length && _mark[selected].text.Length > 0 && selected < _tw.Length)
+            {
+                float mx = textR.x + _tw[selected] + DropdownMath.Gap;
+                WinPx.Label(new Rect(mx, _box.y, Mathf.Max(0f, textR.xMax - mx), _box.height), _mark[selected], _markStyleL);
+            }
             if (WinPx.Button(_box, GUIContent.none, _flat) && !open)
             {
                 _open = this;
@@ -197,7 +207,7 @@ namespace ForestOverlay.Core
         private static readonly Color LineColour = new Color(1f, 1f, 1f, 0.28f);
         private static readonly Color HoverColour = new Color(1f, 0.93f, 0.55f, 1f);
         private static Texture2D _white;
-        private static GUIStyle _valueStyle, _row, _rowCur, _rowHover, _headerStyle, _markStyle, _markStyleLeft, _flat;
+        private static GUIStyle _valueStyle, _row, _rowCur, _rowHover, _headerStyle, _markStyle, _markStyleL, _markStyleLeft, _flat;
         private static object _stylesFor;
 
         private static void Styles()
@@ -216,6 +226,7 @@ namespace ForestOverlay.Core
             _rowHover = Label(14, TextAnchor.MiddleLeft, HoverColour);
             _headerStyle = Label(11, TextAnchor.MiddleLeft, UiKit.DimColour);
             _markStyle = Label(11, TextAnchor.MiddleRight, UiKit.DimColour);
+            _markStyleL = Label(11, TextAnchor.MiddleLeft, UiKit.DimColour);
             _markStyleLeft = Label(14, TextAnchor.MiddleLeft, UiKit.DimColour);
             _flat = UiKit.Style(GUI.skin.button);
             _flat.normal.background = null; _flat.hover.background = null; _flat.active.background = null;
