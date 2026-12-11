@@ -36,6 +36,40 @@ namespace ForestOverlay.Tests
             Assert.False(ProblemRules.IsProblem("Error", "ForestOverlay", "ForestOverlay", ""));
         }
 
+        [Theory]
+        [InlineData("Savestate restore failed: boom")]
+        [InlineData("Savestate: capture step 'x' failed: y")]
+        [InlineData("Savestate: refused - no saved object matches this game's player ('a' b).")]
+        [InlineData("AnimalKeeper: restore failed: x")]
+        [InlineData("Book page restore failed: x")]
+        [InlineData("Run start: loading failed - x.")]
+        [InlineData("New game start: 'a' failed - x.")]
+        [InlineData("Game save: slot failed - x.")]
+        [InlineData("Location load failed: x")]
+        [InlineData("Quick-load without the menu failed (x) - using the menu.")]
+        [InlineData("Upload: a.foseg refused - HTTP 400: bad (moved to uploads/refused).")]
+        [InlineData("Attempts: a-1 log refused - bad (moved to uploads/attempts/refused).")]
+        [InlineData("Run timer: the results panel failed (the run is saved): x")]
+        [InlineData("TitleLoad: LoadSavedLevel threw: x")]
+        public void AWarningThatSaysAFeatureFailedIsAProblem(string line)
+        {
+            Assert.True(ProblemRules.IsProblem("Warning", "ForestOverlay", "ForestOverlay", line));
+            Assert.False(ProblemRules.IsProblem("Warning", "Other", "ForestOverlay", line));
+        }
+
+        [Theory]
+        [InlineData("Upload: a.foseg not sent: timed out; retry in 30 s.")]
+        [InlineData("Upload: register failed: no answer.")]
+        [InlineData("Upload: token refused (401); uploads paused. 2 run file(s) wait.")]
+        [InlineData("Problems: a.zip not sent: timed out; retry in 30 s.")]
+        [InlineData("Update: could not move x aside (y)")]
+        [InlineData("Savestate: captured 12 objects")]
+        [InlineData("Unity: [Log] x failed")]
+        public void NetworkWarningsAndPlainLinesAreNot(string line)
+        {
+            Assert.False(ProblemRules.IsProblem("Warning", "ForestOverlay", "ForestOverlay", line));
+        }
+
         [Fact]
         public void AUnityErrorLineIsAProblemEvenAsAWarning()
         {

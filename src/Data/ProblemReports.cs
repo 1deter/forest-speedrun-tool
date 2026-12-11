@@ -68,7 +68,49 @@ namespace ForestOverlay.Data
                 text.StartsWith("Unity: [Assert]", StringComparison.Ordinal)) return source == pluginSource;
             bool error = string.Equals(level, "Error", StringComparison.OrdinalIgnoreCase) ||
                          string.Equals(level, "Fatal", StringComparison.OrdinalIgnoreCase);
-            return error && source == pluginSource;
+            if (source != pluginSource) return false;
+            if (error) return true;
+            return string.Equals(level, "Warning", StringComparison.OrdinalIgnoreCase) && IsFeatureFailure(text);
+        }
+
+        /// WARNING lines that mean a feature failed (the author: failed
+        /// restores / loads and tool failures are problems, T-0549). A line
+        /// starts with one of these and says it failed; a plain network
+        /// warning (Upload: not sent, register failed, update check) is not here.
+        public static readonly string[] FailurePrefixes = new string[]
+        {
+            "AnimalKeeper:", "AreaKeeper:", "BreakableKeeper:", "ElevatorKeeper:", "EnemyKeeper:", "FireKeeper:",
+            "GreebleKeeper:", "KeypadDoorKeeper:", "NatureKeeper:", "PanelKeeper:", "PickupKeeper:", "SlidingDoorKeeper:",
+            "WeatherKeeper:", "Megan:", "Book page", "Cave state", "Checkpoint state", "Savestate", "Game save:",
+            "New game start:", "Run start:", "TitleLoad:", "Quick-load", "Location load", "Segment load", "GotoCave",
+            "Could not save segments", "Could not save attempt", "Could not keep", "Death:", "BossHold:",
+            "Practice: import", "Practice: export", "Practice: LiveSplit import", "Community: start state",
+            "Pathfinding:", "Plane wreck:", "Run timer:", "Run mode:", "Ending the fall", "Holding the body",
+            "Releasing the body", "PathPoolCleanup:", "LeakedThreads:", "StaleSubscribers:", "GameEvents:",
+            "DeathHooks:", "PauseEntry:", "Performance:", "TAS:",
+        };
+
+        /// Only a refusal the site made for good counts for these.
+        private static readonly string[] RefusedOnlyPrefixes = new string[] { "Upload:", "Attempts:" };
+        private static readonly string[] FailureWords = new string[]
+        {
+            " failed", "could not", "cannot", "threw", "refused", "not found", "not all found",
+        };
+
+        public static bool IsFeatureFailure(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return false;
+            for (int i = 0; i < RefusedOnlyPrefixes.Length; i++)
+                if (text.StartsWith(RefusedOnlyPrefixes[i], StringComparison.Ordinal))
+                    return text.IndexOf(" refused - ", StringComparison.Ordinal) > 0;
+            for (int i = 0; i < FailurePrefixes.Length; i++)
+            {
+                if (!text.StartsWith(FailurePrefixes[i], StringComparison.Ordinal)) continue;
+                for (int w = 0; w < FailureWords.Length; w++)
+                    if (text.IndexOf(FailureWords[w], StringComparison.Ordinal) > 0) return true;
+                return false;
+            }
+            return false;
         }
 
         /// The line the problem is told apart by: its first line, digit runs
