@@ -874,37 +874,59 @@ function pbPostsView(data) {
     bar.box);
 }
 
-/// The runners' automatic problem reports (T-0549): the webhook of the Discord channel the site
-/// relays each report zip to. The URL is a secret and never comes back to this page: it shows
-/// whether one is set and its last 4 characters. Empty box + Save does nothing; Turn off clears it.
+/// The runners' automatic problem reports (T-0549): on / off and the webhook of the Discord channel
+/// they go to. The URL never comes back to this page (only "set" and its last 4 characters), so an
+/// empty box keeps the saved one. Held until Save on the unsaved-changes bar, like the PB posts tab.
 function problemsView(data) {
   const st = data.status || {};
-  const input = el("input", { class: "search", type: "password", maxlength: 300, autocomplete: "off", spellcheck: "false",
-    placeholder: st.set ? "Set (" + st.hint + ") - paste a new URL to replace it" : "https://discord.com/api/webhooks/...",
-    "aria-label": "Webhook URL for problem reports" });
-  const say = el("p", { class: "sub" }, st.set ? "On: reports are posted to the channel of the webhook ending " + st.hint + "."
-    : "Off: the site answers 503 and runners' reports stay on their computers until it is set.");
-  const a = actions(
-    el("button", { class: "chip", onclick: () => put(input.value.trim(), "Saved.") }, "Save"),
-    st.set ? confirmButton("Turn off", "Click again: reports stop being relayed", () => put("", "Turned off.")) : null);
-  async function put(url, done) {
-    if (!url && done === "Saved.") { a.say("Paste a webhook URL first."); return; }
-    a.say("…");
-    try { await adminCall("PUT", "/problems", JSON.stringify({ webhook: url })); a.say(done); setTimeout(() => adminPage("problems"), 800); }
-    catch (e) { a.say("Not saved: " + e.message); }
+  const hook = webhookField("", "Webhook URL for problem reports");
+  hook.input.placeholder = st.set ? "Set (" + st.hint + ") - paste a new URL to replace it" : "https://discord.com/api/webhooks/...";
+  const on = el("input", { type: "checkbox" });
+  on.checked = !!st.set;
+  const hint = el("p", { class: "sub" });
+  const state = () => JSON.stringify([on.checked, hook.input.value.trim()]);
+  const loaded = state();
+  const bar = unsavedBar("Save changes", save, () => { unsaved = null; adminPage("problems"); });
+  const dirty = () => !bar.saving() && state() !== loaded;
+  function refresh() {
+    const url = hook.input.value.trim();
+    hook.input.disabled = !on.checked;
+    hint.className = on.checked && !st.set && !url ? "error" : "sub";
+    hint.textContent = !on.checked ? "Off: reports stay on the runners' computers."
+      : url ? "Reports go to this webhook's channel." : st.set ? "Reports go to the saved webhook's channel."
+      : "Paste the channel's webhook URL.";
+    bar.show(state() !== loaded);
+  }
+  unsaved = { dirty, blocked: bar.blocked };
+  async function save() {
+    const url = hook.input.value.trim();
+    if (on.checked && !st.set && !url) { bar.say("Paste a webhook URL first."); return; }
+    bar.busy(true);
+    bar.say("Saving…");
+    try {
+      if (!on.checked) await adminCall("PUT", "/problems", JSON.stringify({ webhook: "" }));
+      else if (url) await adminCall("PUT", "/problems", JSON.stringify({ webhook: url }));
+      bar.say("Saved.");
+      setTimeout(() => { if (unsaved && unsaved.dirty === dirty) { unsaved = null; adminPage("problems"); } }, 1000);
+    } catch (e) {
+      bar.busy(false);
+      bar.say("Not saved: " + e.message);
+    }
   }
   const rows = (data.installs || []).map(i => el("tr", null,
     el("td", { class: "name mono" }, i.install), el("td", { class: "r" }, i.reports), el("td", { class: "r" }, i.problems),
     el("td", { class: "r date col-date" }, date(i.last))));
-  return el("section", null,
-    el("p", { class: "note" }, "Runners who agreed to automatic problem reports send a zip when the tool hits a problem. The site posts it to this channel and keeps only the counts below, never the zip. " +
-      "At most " + data.perInstall + " an hour per install and " + data.global + " an hour in all; past that the site answers 429 and the runner's tool tries later. The URL stays on the server."),
-    el("div", { class: "field" }, input),
-    a.box, say,
-    el("h3", null, "Installs"),
+  refresh();
+  return el("section", { class: "hasbar" },
+    el("p", { class: "note" }, "Problem reports from runners who agreed are posted to this Discord channel; the site keeps only the counts."),
+    el("div", { class: "catform", oninput: refresh, onchange: refresh },
+      el("label", { class: "check" }, on, " Post problem reports"),
+      el("label", { class: "field" }, el("span", null, "Webhook URL"), hook.box),
+      hint),
     rows.length ? el("div", { class: "tablewrap" }, el("table", { class: "admin" },
       el("thead", null, el("tr", null, el("th", null, "Install"), el("th", { class: "r" }, "Reports"), el("th", { class: "r" }, "Problems seen"), el("th", { class: "r col-date" }, "Last"))),
-      el("tbody", null, rows))) : el("p", { class: "empty" }, "No report has come in yet."));
+      el("tbody", null, rows))) : el("p", { class: "empty" }, "No report has come in yet."),
+    bar.box);
 }
 
 // --- runners -------------------------------------------------------------------------
