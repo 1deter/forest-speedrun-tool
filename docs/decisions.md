@@ -1288,6 +1288,11 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   T-0545): `docs/mocks/T-0545.html` and `T-0545-watch.html` as of
   revision 6 (docs/run-file-boards.md) are what gets built. The build
   sizes each dropdown to its options without the mock's spare padding.
+- **Draft category boards stay on the site** (author, 2026-12-11,
+  T-0545 slice 1, option A): the live site never serves a draft board or
+  definition (the 2026-10-11 audit rule stands); to test a board before
+  publishing, the Dev build points at a local copy of the site where the
+  category is published. No admin token in the game, no `?drafts=1`.
 - **No ghost, line or other drawing in official runs** (author,
   2026-12-11): "we don't want this or any other visual drawings like
   lines in official runs for sure". Option B's ghost is dropped, not
