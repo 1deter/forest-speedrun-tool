@@ -58,6 +58,8 @@ namespace ForestOverlay.Modules
         /// "Upload saved runs"); set by it.
         /// The website's address (Practice runs reads other runners' PBs there).
         public string SiteUrl { get { return _url != null ? _url.Value : null; } }
+        /// This install's runner token ("" before its first upload); problem reports send it so the site can name the runner.
+        public string SiteToken { get { return _token != null ? _token.Value : ""; } }
 
         public Func<Segment> CurrentSegment;
         public Func<List<string>> SavedRunTexts;
@@ -582,8 +584,13 @@ namespace ForestOverlay.Modules
                 Segment seg = CurrentSegment != null ? CurrentSegment() : null;
                 Application.OpenURL(seg != null ? SiteProtocol.SpotUrl(_url.Value, seg.Id) : SiteProtocol.TrimUrl(_url.Value));
             }
-            return y + 28f;
+            y += 28f;
+            if (!_problemsLooked) { _problems = Host.Find<ProblemReportModule>(); _problemsLooked = true; }
+            return _problems != null ? _problems.DrawSection(y, w) : y;
         }
+
+        private ProblemReportModule _problems;
+        private bool _problemsLooked;
 
         private string _hostName, _hostFor;
         private string HostName()

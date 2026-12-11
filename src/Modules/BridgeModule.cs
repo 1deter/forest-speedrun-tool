@@ -610,6 +610,7 @@ namespace ForestOverlay.Modules
                     return SpotSetup(cmd, a, o);
                 case "uploads": return UploadsCommand(a, o);
                 case "asked": return AskedCommand(a, o);
+                case "problems": case "problemtest": case "problemcounts": return ProblemsCommand(cmd, a, o);
                 case "tab": return TabCommand(a, o);
                 case "shot":
                 {
@@ -697,6 +698,8 @@ namespace ForestOverlay.Modules
             "golds   - the selected spot's PB, sum of best, attempts and the gold of every split as text",
             "uploads [on|off|restore]   - website uploads: read, set both sends, or put back what the first on|off of this session replaced; the answer names both switches before -> after",
             "asked [on|off|restore]   - the one-time send question (Site.AskedToSend): read, set (off shows the dialog again; answers the old value), or restore the value before the session changed it",
+            "problems [on|off|unasked|restore]   - automatic problem reports (T-0549): read the consent (asked, send, pending, held, offer, install id), set it (unasked shows the F2 question again), or restore the values before the session changed them",
+            "problemtest <text>   - logs an ERROR line \"Problem test: <text>\" so the problem pipeline picks it up (a report is made after a few seconds, then sent when reports are on); problemcounts <text> answers how often it was seen and how many reports were made",
             "tab <name|close>   - open the F2 window on a tab (Practice, Runs, ...), or close the window",
             "shot [name]   - a screenshot into the bridge folder (a live session uploads it)",
             "log [n] [filter]   - the last n (40, at most 500) lines of BepInEx's LogOutput.log, only those containing filter",
@@ -937,6 +940,30 @@ namespace ForestOverlay.Modules
             if (SetupRefused("the bridge's send-question switch", out why)) return why;
             Mark(restore ? "send question restore" : "send question " + BridgeSetup.Word(on));
             o.Add(restore ? u.BridgeRestoreAsked() : u.BridgeSetAsked(on));
+            return null;
+        }
+
+        private string ProblemsCommand(string cmd, List<string> a, List<string> o)
+        {
+            ProblemReportModule p = Host.Find<ProblemReportModule>();
+            if (p == null) return "no problem report module";
+            if (cmd == "problemtest" || cmd == "problemcounts")
+            {
+                if (a.Count == 0) return cmd + " <text>";
+                string text = string.Join(" ", a.ToArray());
+                if (cmd == "problemcounts") { o.Add(p.BridgeCounts(text)); return null; }
+                p.BridgeRaise(text);
+                o.Add("raised an ERROR line: Problem test: " + text);
+                return null;
+            }
+            if (a.Count == 0) { o.Add("problems: " + p.BridgeText()); return null; }
+            string word = a[0].ToLowerInvariant();
+            bool restore = word == "restore";
+            if (!restore && word != "on" && word != "off" && word != "unasked") return "problems [on|off|unasked|restore]";
+            string why;
+            if (SetupRefused("the bridge's problem reports switch", out why)) return why;
+            Mark("problems " + word);
+            o.Add("problems: " + (restore ? p.BridgeRestore() : p.BridgeSet(word)));
             return null;
         }
 

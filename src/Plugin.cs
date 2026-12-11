@@ -227,6 +227,7 @@ namespace ForestOverlay
             host.Register(ModuleKind.Core, () => new DeathReloadModule());  // the Deaths tab: Reload save on death (Race: Automatically restart attempt on death)
             host.RegisterPack(pack, PackSlot.AfterDeathReload);             // the Deaths tab's practice half, QA and bridge (Dev), community
             host.Register(ModuleKind.Core, () => new RunUploadModule());    // finished runs to forest.deter.cloud (drawn in the Runs tab)
+            host.Register(ModuleKind.Core, () => new ProblemReportModule()); // automatic problem reports to forest.deter.cloud (T-0549; drawn in the Runs tab's upload section)
             host.Register(ModuleKind.Core, () => new RunModeModule());      // run mode: a new game = a run, practice locked (drawn in the Runs tab)
             host.Register(ModuleKind.Core, () => new RunsTabModule());      // the Runs tab's run mode + upload sections: its own tab in the run file, the practice Runs tab's two sections with it (T-0482)
             host.RegisterPack(pack, PackSlot.AfterRunMode);                 // TAS (Dev), map, paint, the Developer tab (Dev)

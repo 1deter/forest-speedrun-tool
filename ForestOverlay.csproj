@@ -50,7 +50,6 @@
       src/Data/LiveSteps.cs;
       src/Data/ProfileTable.cs;
       src/Data/QaList.cs;
-      src/Data/ZipWriter.cs;
       src/Game/AerialCapture.cs;
       src/Game/AllocationTracker.cs;
       src/Game/AnimProbe.cs;
