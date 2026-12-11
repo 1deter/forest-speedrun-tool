@@ -338,7 +338,7 @@
 
 <h2>Notes for the author</h2>
 <div class="notes">
-  <p><b>Revision 10 (2026-12-11)</b>: EDIT HUD sits on FOREST OVERLAY's line in the same size and weight (same baseline, same 72-unit inset from its edge). With the practice file loaded the tab row steps down a size to fit, and it kept its top edge, so the space went under it. The row is now centred on a fixed line: the gap above and below the tabs is the same at every tab size.</p>
+  <p><b>Revision 10 (2026-12-11)</b>: On another runner's run the columns are SPLIT, THEM, your pick, SEGMENT: your time sits beside the segment delta it makes. EDIT HUD sits on FOREST OVERLAY's line in the same size and weight (same baseline, same 72-unit inset from its edge). With the practice file loaded the tab row steps down a size to fit, and it kept its top edge, so the space went under it. The row is now centred on a fixed line: the gap above and below the tabs is the same at every tab size.</p>
   <p><b>Revision 9 (2026-12-11)</b>:</p>
   <ul>
     <li><b>Lines on YOU and the picked row</b>: the line colour was see-through, so over YOU's or the picked row's colour it looked different from the same line over black (top and bottom of those rows did not match). The table lines are now one solid colour - the same over anything.</li>
@@ -646,15 +646,15 @@ function drawRight() {
       <div class="acts"><span class="btn" id="bWatch">WATCH</span></div><div class="status" id="rstatus"></div>`;
   } else {
     // A board run against the Compare to pick (was: always your best). The first time column names the pick.
-    const G = narrow ? "grid-template-columns:minmax(0,1fr) 140px 90px 90px" : "grid-template-columns:minmax(0,1fr) 170px 120px 120px";
+    const G = narrow ? "grid-template-columns:minmax(0,1fr) 90px 140px 90px" : "grid-template-columns:minmax(0,1fr) 120px 170px 120px";
     html = `<div class="sect">#${r.rank} <span class="who">${r.name.toUpperCase()}</span> <span class="aside">${r.date} · #${r.whenSet} WHEN SET</span></div>
-      <div class="bd"><div class="head" style="${G}"><span>SPLIT</span><span class="r">${C.label}</span><span class="r">THEM</span><span class="r">SEGMENT</span></div>`;
+      <div class="bd"><div class="head" style="${G}"><span>SPLIT</span><span class="r">THEM</span><span class="r">${C.label}</span><span class="r">SEGMENT</span></div>`;
     SPLITS.forEach((n, k) => {
       a += C.segs[k]; b += r.segs[k];
       const seg = C.segs[k] - r.segs[k]; // your side: + (red) = you lose time to them here
-      rows += `<div class="split" style="${G}"><span class="n">${n}</span><span class="r">${fmt(a)}</span><span class="r">${fmt(b)}</span><span class="r ${dcls(seg)}">${dfmt(seg)}</span></div>`;
+      rows += `<div class="split" style="${G}"><span class="n">${n}</span><span class="r">${fmt(b)}</span><span class="r">${fmt(a)}</span><span class="r ${dcls(seg)}">${dfmt(seg)}</span></div>`;
     });
-    html += sl(rows) + `<div class="split total" style="${G}"><span class="n">TOTAL</span><span class="r">${fmt(a)}</span><span class="r">${fmt(b)}</span><span class="r ${dcls(a - b)}">${dfmt(a - b)}</span></div></div>
+    html += sl(rows) + `<div class="split total" style="${G}"><span class="n">TOTAL</span><span class="r">${fmt(b)}</span><span class="r">${fmt(a)}</span><span class="r ${dcls(a - b)}">${dfmt(a - b)}</span></div></div>
       <div class="acts"><span class="btn" id="bCompare">${compared === r ? "COMPARING ✓" : "COMPARE"}</span>
       <span class="btn" id="bWatch">WATCH</span></div>
       <div class="status" id="rstatus"></div>`;
