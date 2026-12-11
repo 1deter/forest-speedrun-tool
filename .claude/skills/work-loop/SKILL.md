@@ -76,7 +76,13 @@ named one; `--bridge` with the game up), then `loop.py chain next` and do
 what it says - a fresh session for a due job or a run (it names the
 start_session settings and the brief), `wait`, or `STOP` - ending the
 turn after each start; when a session's note wakes you, `chain next`
-again. `chain next` records a dispatch - to only look, `chain status`; a
+again - **only on the author's own message**: the app refuses `start_session`
+on a turn a session's note or a peer message began (I-0030), so after run 1
+the scheduled task `forest-loop-watchdog` (every 15 min) drives the chain
+itself: it runs `chain next` and does the run or due job in its own session,
+or sends a usage-limit-stopped run "continue" (author 2026-12-11: the chain
+never waits for them). Woken by a run's note, the driver only looks (`chain
+status`) and ends its turn. `chain next` records a dispatch - to only look, `chain status`; a
 run dispatch no `begin` follows within 15 min is stale by itself (T-0392).
 Answer nothing for a run session; at STOP tell the author in one
 line (the summary file is on the Desktop).
