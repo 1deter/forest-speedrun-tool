@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>ForestOverlay - the fullscreen menu, mock (T-0622)</title>
-<!-- T-0622, revision 9 (2026-12-11): table lines one solid colour, so they
+<!-- T-0622, revision 10 (2026-12-11): the tab row centred on a fixed line,
+     so a smaller tab size (practice file loaded) keeps equal space above and
+     below. Revision 9 (2026-12-11): table lines one solid colour, so they
      look the same over YOU's and the picked row's colour; YOU is one row that
      sticks to the board's bottom edge while #23 is below, sits in place, and
      sticks to the top once scrolled past (no second YOU). Revision 8: lines
@@ -85,7 +87,8 @@
   #brand .mp { font-weight: 400; font-size: 13px; color: var(--grey); margin-left: 14px; }
   #brand .mp b { color: var(--white); font-weight: 500; }
   #topright { position: absolute; top: 16px; display: flex; align-items: center; gap: 30px; }
-  .tabs { position: absolute; display: flex; align-items: baseline; white-space: nowrap; }
+  /* The tab row is centred on a fixed line (y 80.5): a smaller tab size keeps the same space above and below. */
+  .tabs { position: absolute; display: flex; align-items: center; height: 49px; line-height: 1.2; white-space: nowrap; }
   .tab { font-weight: 500; color: var(--dim); cursor: pointer; }
   .tab:hover { color: var(--hover); } .tab.sel { color: var(--yellow); }
   #back { position: absolute; display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 500; color: var(--white); cursor: pointer; letter-spacing: .02em; }
@@ -239,8 +242,8 @@
 </style>
 </head>
 <body>
-<h1>The fullscreen menu - mock, revision 9</h1>
-<p class="sub">The overlay's one window as a fullscreen menu, like the game's own Options screen: the game pauses behind a black screen, nothing reaches the game. Pick a screen size; click the tabs, the pickers, a runner, EDIT HUD, BACK, or press Esc / F2 on this page. <b>Show the pause menu</b> shows the game's list with the FOREST OVERLAY entry, which opens the menu. What changed since revision 8 is at the bottom.</p>
+<h1>The fullscreen menu - mock, revision 10</h1>
+<p class="sub">The overlay's one window as a fullscreen menu, like the game's own Options screen: the game pauses behind a black screen, nothing reaches the game. Pick a screen size; click the tabs, the pickers, a runner, EDIT HUD, BACK, or press Esc / F2 on this page. <b>Show the pause menu</b> shows the game's list with the FOREST OVERLAY entry, which opens the menu. What changed since revision 9 is at the bottom.</p>
 <p class="sub"><b>Why 1920 x 1080 and 1280 x 720 look the same:</b> the menu scales with the screen height like the game's own menus, so with <b>Fit the page</b> both fill this page identically - only the pixel sizes differ (the line under the buttons gives them). <b>Real pixels</b> shows each at its true size. 4:3 is narrower, so the Runs tab packs tighter.</p>
 <div class="bar">
   <div class="grp" id="gRes"><span>Screen:</span><button data-res="1920" class="on">1920 x 1080</button><button data-res="1280">1280 x 720</button><button data-res="1024">1024 x 768 (4:3)</button></div>
@@ -332,6 +335,7 @@
 
 <h2>Notes for the author</h2>
 <div class="notes">
+  <p><b>Revision 10 (2026-12-11)</b>: with the practice file loaded the tab row steps down a size to fit, and it kept its top edge, so the space went under it. The row is now centred on a fixed line: the gap above and below the tabs is the same at every tab size.</p>
   <p><b>Revision 9 (2026-12-11)</b>:</p>
   <ul>
     <li><b>Lines on YOU and the picked row</b>: the line colour was see-through, so over YOU's or the picked row's colour it looked different from the same line over black (top and bottom of those rows did not match). The table lines are now one solid colour - the same over anything.</li>
@@ -415,7 +419,7 @@ function layout() {
   const B = $("brand"); B.style.left = MARGIN + "px";
   $("mpNote").innerHTML = from === "mp" ? "MULTIPLAYER: THE GAME IS <b>NOT PAUSED</b>" : "";
   const TR = $("topright"); TR.style.right = (w - right) + "px";
-  const T = $("tabs"); T.style.left = MARGIN + "px"; T.style.top = "62px"; drawTabs(cw);
+  const T = $("tabs"); T.style.left = MARGIN + "px"; T.style.top = "56px"; drawTabs(cw);
   const BK = $("back"); BK.style.left = MARGIN + "px"; BK.style.top = "730px";
   $("backWord").textContent = "BACK";
   // The tab's area
