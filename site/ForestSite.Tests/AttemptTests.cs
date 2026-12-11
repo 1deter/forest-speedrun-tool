@@ -1200,6 +1200,7 @@ public sealed class AttemptTests : IDisposable
             Up(4, Runner2, 2_000, "HardSurvival");
             Up(5, Runner3, 1_000, "Normal", Report(r => { r.Difficulty = "Normal"; r.OtherPlugins.Add(Mod); }));   // red
             Up(6, Runner, 900, "Normal", null, "secret");
+            Up(7, Runner, 2_200, "Hard");   // Hard Survival runs count on the Hard board
 
             CategoryBoardData Board(string difficulty = null, string view = null, string runner = null) =>
                 CategoryBoard.Parse(a.CategoryBoardText("any", difficulty, view, runner));
@@ -1207,7 +1208,7 @@ public sealed class AttemptTests : IDisposable
             // Every difficulty: each runner's best, the red run nowhere.
             var all = Board();
             Assert.Equal(("any", "", "top", 2, "planecrashPos14"), (all.CategoryId, all.Difficulty, all.View, all.Runners, all.SuggestedSpawn));
-            Assert.Equal(new[] { AId(4), AId(2) }, all.Runs.Select(r => r.AttemptId));
+            Assert.Equal(new[] { AId(4), AId(7) }, all.Runs.Select(r => r.AttemptId));
             Assert.Equal(new[] { 1, 2 }, all.Runs.Select(r => r.Rank));
             Assert.Null(all.You);
 
@@ -1220,9 +1221,21 @@ public sealed class AttemptTests : IDisposable
             // The name is the registered runner's (none registered here).
             Assert.Equal(("", "green", Issued + 120_000), (normal.Runs[0].Name, normal.Runs[0].Verdict, normal.Runs[0].SetMs));
             Assert.Equal((1, AId(2)), (normal.You.Rank, normal.You.AttemptId));
-            // Hard Survival is its own board (a new-game start names it).
-            Assert.Equal(new[] { AId(4) }, Board("HardSurvival").Runs.Select(r => r.AttemptId));
-            Assert.Empty(Board("Hard").Runs);
+            // Hard Survival has no board of its own: its run ranks among the Hard runs,
+            // and an old link naming it reads as Hard.
+            var hard = Board("Hard", null, Runner);
+            Assert.Equal("Hard", hard.Difficulty);
+            Assert.Equal(new[] { AId(4), AId(7) }, hard.Runs.Select(r => r.AttemptId));
+            Assert.Equal(new[] { 1, 2 }, hard.Runs.Select(r => r.Rank));
+            Assert.Equal(new[] { 1, 2 }, hard.Runs.Select(r => r.RankWhenSet));
+            Assert.Equal((2, AId(7)), (hard.You.Rank, hard.You.AttemptId));
+            var viaOld = Board("HardSurvival", "mine", Runner2);
+            Assert.Equal("Hard", viaOld.Difficulty);
+            Assert.Equal(new[] { AId(4) }, viaOld.Runs.Select(r => r.AttemptId));
+            Assert.Equal((1, AId(4)), (viaOld.You.Rank, viaOld.You.AttemptId));
+            var json = System.Text.Json.Nodes.JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(a.CategoryBoardView("any", "HardSurvival", null, null)))!;
+            Assert.Equal("Hard", (string)json["difficulty"]!);
+            Assert.DoesNotContain("HardSurvival", json["difficulties"]!.AsArray().Select(n => (string)n!));
             Assert.Equal(0, Board("Peaceful").Runners);
 
             // Recent: the runners' bests, newest first.

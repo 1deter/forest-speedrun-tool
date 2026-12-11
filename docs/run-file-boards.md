@@ -212,6 +212,7 @@ spec, revisions 4-6 above the changes to it.
 how the Dev build sees **draft** boards (asked: the site never names a
 draft today). The view filters read the mock: Recent = the runners'
 bests newest first, My runs = your finished runs with their verdict.
+Hard Survival folds into Hard (author, 2026-12-11): no board of its own.
 
 ### Replays: 60 Hz and visuals (to talk through with the author)
 

@@ -858,8 +858,10 @@ board page shows all of it.
   runner, final timer ms, when set, **rank when set**, verdict, the timer
   at each `split` line, name). Query: `view=top|recent|mine`,
   `difficulty=` one of the category's (`RunCategory.NewGameDifficulties`:
-  `any` = all four, `hard` = Hard and Hard Survival, each its own board;
-  none = all of them together; one difficulty = the category's board),
+  `any` = Peaceful, Normal, Hard; Hard Survival is not a board of its
+  own: its runs rank on the Hard board (author, 2026-12-11), and
+  `difficulty=HardSurvival` reads as Hard so old links work - the list is
+  `RunsBoard.Difficulties(cat)`; none = all of them together; one difficulty = the category's board),
   `runner=` (their `you|` line; the mine view lists their finished runs
   with any verdict). Official's rule for who is listed: green, or amber
   approved by a moderator, never one `OfficialRefusal` names; each runner
@@ -867,7 +869,9 @@ board page shows all of it.
   **Rank when set**: 1 + the other runners' bests set before it that were
   faster (the attempt's start code time). The played difficulty is the
   report's new-game difficulty (it tells Hard Survival apart), else the
-  game's. A draft, hidden or unknown category or a difficulty it does not
+  game's; Hard Survival is then ranked as Hard (rank, rank when set, the
+  `you` line and the mine view all use the one Hard board). The page's
+  difficulty row has no Hard Survival entry. A draft, hidden or unknown category or a difficulty it does not
   have: 404 - drafts are never named. Kept like Official (the same stamp,
   two minutes); the per-attempt cache (`Brief`) now also holds the
   difficulty and split times, so a board never replays a judged log.

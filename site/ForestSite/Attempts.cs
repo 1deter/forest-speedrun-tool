@@ -520,6 +520,9 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         };
     }
 
+    /// The board a played difficulty ranks on: Hard Survival's is Hard's.
+    private static string OnBoard(string played) => played == "HardSurvival" ? "Hard" : played;
+
     private sealed record BoardOf(RunCategory Category, string[] Offered, CategoryBoardData Board);
 
     private BoardOf CategoryBoardOf(string categoryId, string difficulty, string view, string runner, int max)
@@ -527,18 +530,21 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         var published = _categories?.Published() ?? new List<RunCategory>();
         var cat = published.FirstOrDefault(c => c.Id == categoryId);
         if (cat == null) return null;
-        string[] offered = cat.NewGameDifficulties();
+        // Hard Survival runs count on the Hard board: it is not offered, and an
+        // old link naming it reads as Hard (author, 2026-12-11).
+        string[] offered = RunsBoard.Difficulties(cat);
         string diff = "";
         if (!string.IsNullOrEmpty(difficulty))
         {
             diff = PlaneSites.Difficulty(difficulty);
+            if (diff == "HardSurvival") diff = "Hard";
             if (diff == null || Array.IndexOf(offered, diff) < 0) return null;
             if (offered.Length == 1) diff = "";   // one difficulty: the board is the category's
         }
         view = CategoryBoard.ViewOf(view);
         if (!RunnerIds.Valid(runner)) runner = null;
 
-        var all = BoardRuns(cat, OfficialStamp(published)).Where(r => diff.Length == 0 || r.Difficulty == diff).ToList();
+        var all = BoardRuns(cat, OfficialStamp(published)).Where(r => diff.Length == 0 || OnBoard(r.Difficulty) == diff).ToList();
         var accepted = all.Where(r => r.Accepted).ToList();
         // Each runner's best (rows come fastest first, the id breaking ties).
         var bests = accepted.GroupBy(r => r.Runner).Select(g => g.First()).OrderBy(r => r.Timer).ThenBy(r => r.Id, StringComparer.Ordinal).ToList();

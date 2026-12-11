@@ -8,7 +8,7 @@
 
 const BOARD_VIEWS = [["top", "Top times"], ["recent", "Recent"]];
 /// The game's difficulty names (Data/PlaneSites.Difficulties) as runners say them.
-const DIFFICULTY_NAMES = { Peaceful: "Peaceful", Normal: "Normal", Hard: "Hard", HardSurvival: "Hard Survival" };
+const DIFFICULTY_NAMES = { Peaceful: "Peaceful", Normal: "Normal", Hard: "Hard" };
 const VERDICT_NAMES = { green: "", approved: "approved by a moderator", amber: "not verified", red: "not valid" };
 
 async function categoryPage(id) {
