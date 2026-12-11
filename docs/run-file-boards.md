@@ -59,15 +59,20 @@ recommendation. The author picks; then the picked option is built lean.
   person).
 - The game is at end of life (author): game updates are not a cost here.
 
-**The Watch screen, as mocked** (`docs/mocks/T-0545-watch.html`): the
-run in the game world; top left what is watched and how it stands
-against your PB at the last split; bottom left the runner's inputs as
-tiles of the game's actions, each showing **your** key for it (the
-recording stores actions, not keys), and the last few actions done;
-the bar: a timeline with your split points, action ticks and your PB's
-position, play / pause, first / third person (your PB a faint figure in
-third), 0.25x - 4x, the speed as the one live value, a short key list
-(Space, Left / Right 5 s, V, Esc back to the Runs tab).
+**The Watch screen, as mocked** (`docs/mocks/T-0545-watch.html`,
+revision 2 after the author's notes the same day): **first person
+only** (third person dropped: feature creep); the runner's inputs as
+tiles of the game's actions, each showing **your** key, movement in one
+group and **every other action the run used** beside it (only those -
+the recording knows which; drop, book, inventory, lighter, slots ...);
+a **LiveSplit-like panel** top right, your splits and the run's actions
+in one list in order (each split with their time and the delta to your
+PB), following the playhead, a click on a row seeks - the alternative
+layout (who top left, actions beside the inputs) is in the mock to
+compare; the bar: a timeline with your split points and action ticks
+(no PB mark), play / pause, 0.25x - 4x as buttons, the speed (two
+decimals, plain - no colour), a short key list. Times use the runner's
+own decimals (`[Splits] TimeDecimals` / `DeltaDecimals`, 0-3).
 
 **Next in this task:** the author okays both mocks, then the build
 starts.
