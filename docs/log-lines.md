@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-273 prefixes from 1077 log calls.
+273 prefixes from 1068 log calls.
 
 ## `ActionReaders`
 
@@ -277,18 +277,9 @@ Written by BepLog.cs, CollectionList.cs; info / warning.
 ## `Community`
 
 Meaning: Community spot packs: a pack file updated, unreadable or not removed.
-Written by CommunityModule.cs; info / warning.
+Written by CommunityModule.cs; info.
 
-- warning `Community: <..> not removed: <ex.Message>`
-- warning `Community: <..> unreadable: <ex.Message>`
-- warning `Community: <e.File> not updated: <..>`
-- warning `Community: <e.File> not written: <ex.Message>`
-- warning `Community: <status>.`
-- info `Community: <status>.`
 - info `Community: Check now.`
-- info `Community: skipped (you have that id): <..>.`
-- warning `Community: start state of '<s.Id>' failed: <ex.Message>`
-- warning `Community: start state of '<s.Id>' not written: <err>`
 
 ## `Component scan failed`
 

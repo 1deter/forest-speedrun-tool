@@ -19,7 +19,7 @@ async function adminCall(method, path, body) {
   return type.includes("json") ? r.json() : type.startsWith("text/") ? r.text() : null;
 }
 
-/// "Plane crash dash" -> "plane-crash-dash" (a community/ file name).
+/// "Plane crash dash" -> "plane-crash-dash" (a download file name).
 function slug(name) {
   const s = (name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   return s || "spot";
@@ -162,7 +162,7 @@ function submissionsView(subs) {
   }
   render();
   return el("section", null,
-    el("p", { class: "note" }, "Spots runners want everyone to get. Approving marks it here; publishing is still a commit to community/ (the steps show after Approve)."),
+    el("p", { class: "note" }, "Spots runners want everyone to get. Approving only marks it here: the repo no longer publishes community packs."),
     list);
 }
 
@@ -190,10 +190,6 @@ function submissionDetail(s, rerender) {
       el("div", { class: "sub" }, "Segment " + s.segment + " · from " + (s.runnerName || s.runner) + " (" + s.runner + ") · " +
         (cut >= 0 ? "start state " + kb + " KB" : "no start state")),
       el("pre", { class: "foseg" }, segment),
-      s.status === "approved" ? el("ol", { class: "steps" },
-        el("li", null, "Download the file into community/ as ", el("code", null, file), "."),
-        el("li", null, "Run ", el("code", null, "python scripts/community-index.py"), "."),
-        el("li", null, "Commit and push: CI checks it, the site redeploys, every plugin gets it on its next start.")) : null,
       a.box].filter(Boolean));
   }).catch(e => box.replaceChildren(el("p", { class: "error" }, "Could not load the file: " + e.message), a.box));
   return box;
@@ -232,7 +228,7 @@ function spotsView(list) {
   function render() {
     rows.replaceChildren(...list.map(s => {
       const a = actions(s.community
-        ? el("span", { class: "sub" }, "A community spot: remove its file from community/ to take it down.")
+        ? el("span", { class: "sub" }, "A community spot: it cannot be deleted here.")
         : confirmButton("Delete spot", "Click again: the spot and all " + s.runs + " run(s) go",
             () => act(a.say, "DELETE", "/spots/" + encodeURIComponent(s.id), () => { list.splice(list.indexOf(s), 1); render(); })));
       return el("tr", null,

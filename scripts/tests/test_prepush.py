@@ -50,7 +50,7 @@ class Plan(unittest.TestCase):
             self.assertNotIn("paths:", f.read())
 
     def test_every_build_yml_step_runs_on_any_push(self):
-        for paths in (["tasks/tasks.jsonl"], ["community/index.json"], ["docs/x.md"]):
+        for paths in (["tasks/tasks.jsonl"], ["docs/x.md"]):
             self.assertEqual(names(paths)[:len(BUILD_STEPS)], BUILD_STEPS, paths)
 
     def test_every_build_yml_command_is_mirrored(self):

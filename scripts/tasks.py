@@ -884,7 +884,7 @@ def stats(tasks, since=None, until=None, events=None, day=None):
 SUITES = [
     (("src/", "patcher/", "tests/", "locations/", "collectibles/", "qa/", "ForestOverlay.csproj"),
      "dotnet test tests/ForestOverlay.Tests/ForestOverlay.Tests.csproj -c Release --nologo"),
-    (("site/", "src/Data/", "community/"), "dotnet test site/ForestSite.Tests -c Release --nologo"),
+    (("site/", "src/Data/"), "dotnet test site/ForestSite.Tests -c Release --nologo"),
     (("bot/", "knowledge/"), "dotnet test bot/ForestBot.Tests -c Release --nologo"),
     (("scripts/", ".githooks/"),
      # every script test, as CI runs them (a hand list missed test_bump / test_agent_cost)
