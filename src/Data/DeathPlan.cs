@@ -33,9 +33,9 @@ namespace ForestOverlay.Data
         GameDeath,
         /// Reload the slot's save at once (the game's own load).
         ReloadSave,
-        /// "Reload spot on death": health back, then the current spot's
-        /// start state restored, Quick or Full load as the spot says. A spot
-        /// with no start state reloads the save instead (T-0558).
+        /// Health back, then the current spot's Restart (F7): its start state
+        /// restored, Quick or Full load as the spot says; no start state =
+        /// a teleport to the spot.
         RestartSpot,
         /// Health back and a teleport to the current spot (Go). The world is
         /// left as it is, start state or not.
@@ -133,8 +133,8 @@ namespace ForestOverlay.Data
                 case DeathChoice.RestartSpot:
                     if (!s.HasSpot) instead = "no current spot to restart (Go to or save one in Practice)";
                     else if (s.ReviveLocked || s.RestartLocked) instead = "run mode locks restarting a spot on death";
-                    else if (!s.HasStartState && !s.RunSpotCurrent) instead = "the current spot has no start state (a savestate)";
-                    else return Restart(s, "you chose Reload spot on death");
+                    else return Restart(s, "you chose Restart the current spot" +
+                                           (s.HasStartState ? "" : "; it has no start state, so only a teleport"));
                     break;
 
                 case DeathChoice.ReviveAtSpot:
@@ -228,11 +228,7 @@ namespace ForestOverlay.Data
         /// Whether a reload on death ends the run's attempt: the Race
         /// profile's Automatically restart attempt on death does ("you die, run is dead", author
         /// 2026-12-04); with the practice half the attempt goes on (v0.24.210).
-        public static bool EndsAttempt(bool practiceTools) { return true; }   // T-0558: a reload on death ends the attempt in the Practice profile too (author 2026-12-08)
-
-        /// A spot restored on death ends the open attempt of a run (T-0558,
-        /// author 2026-12-08: a reload on death, spot or save, ends it).
-        public static bool SpotReloadEndsAttempt(bool runActive) { return runActive; }
+        public static bool EndsAttempt(bool practiceTools) { return !practiceTools; }
 
         /// Run mode, each tick: end the open attempt now - a reset's reload
         /// is under way (Modules/RunModeModule).

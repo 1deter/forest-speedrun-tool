@@ -322,12 +322,7 @@ namespace ForestOverlay.Modules
             if (_pendingRevive)
             {
                 _pendingRevive = false;
-                if (Ctx.DeathTools != null)
-                {
-                    _status = Ctx.DeathTools.Revive(_reviveOutcome);
-                    if (_reviveOutcome == DeathOutcome.RestartSpot && DeathPlan.SpotReloadEndsAttempt(Ctx.Run.Active) && Ctx.RunRestart != null)
-                        Ctx.RunRestart.RestartAfterSpotReload();
-                }
+                if (Ctx.DeathTools != null) _status = Ctx.DeathTools.Revive(_reviveOutcome);
             }
 
             if (_pendingRunRestart)

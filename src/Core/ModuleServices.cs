@@ -32,9 +32,6 @@ namespace ForestOverlay.Core
         /// The death was skipped: end the attempt as a death and start the
         /// next the same way.
         void RestartAfterDeath();
-        /// Reload spot on death restored the current spot: a run started by
-        /// hand ends the attempt and starts the next (T-0558).
-        void RestartAfterSpotReload();
     }
 
     /// The practice half of the Deaths tab (DeathModule, Practice kind,
