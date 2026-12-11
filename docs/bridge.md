@@ -280,8 +280,15 @@ with consent, and the runner can stop it at any time.
   runner's choice; `nothing to restore (...)` when none), `asked
   [on|off|restore]` (Site.AskedToSend; `asked on -> off` shows the send
   dialog again; `restore` puts back the value before the session changed it,
-  same pattern). **Always `uploads restore` and `asked restore` at the end
-  of a live test.** `newspot` remembers the runner's selected and current
+  same pattern), `problems [on|off|unasked|restore]` (automatic problem
+  reports, T-0549: no argument reads `asked / send / pending / held /
+  offer / install`; `unasked` shows the second F2 question again; `restore`
+  as above), `problemtest <text>` (logs the ERROR line `Problem test:
+  <text>`; a report zip follows within ~10 s - sent when reports are on, held
+  on the PC when off) and `problemcounts <text>` (seen / reports made of
+  it). **Always `uploads restore`, `asked restore` and `problems restore`
+  at the end of a live test** (a test problem uploads to the QA Discord when
+  reports are on). `newspot` remembers the runner's selected and current
   spot; `delspot` of that spot puts them back (when they still exist).
   `tab <name|close>` (F2
   window; the MCP `open_tab` goes through a call on the overlay's object,
