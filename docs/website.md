@@ -1047,8 +1047,9 @@ more" to stay within Discord's 2000 characters, and the one zip attached as
 `problems-<first fingerprint>.zip`. The caps count requests, so a bundle is
 one; the install's counts add the bundle's problem counts and one report.
 Without `X-Problems` the single-problem form below works as before
-(v0.24.453). Kestrel's header limit is raised to 96 KB for it (30
-percent-encoded lines pass 32 KB).
+(v0.24.453). The encoded value is at most 8 KB (the plugin cuts at 7000
+bytes, proxies refuse bigger headers); more is a 400. Kestrel's header
+limit stays at its default.
 
 The single-problem post is one message: the summary, runner (or "anonymous"), install id
 (first 8), fingerprint (first 12), count, how many reports this install has

@@ -44,6 +44,9 @@ public sealed class ProblemReports
     public const int GlobalPerHour = 30;
     /// Problems in one bundle; more is a 400.
     public const int MaxBundle = 30;
+    /// The X-Problems value's size, as sent (percent-encoded): the plugin cuts at
+    /// 7000 bytes (proxies refuse bigger headers), 8 KB is the site's own limit.
+    public const int MaxBundleHeader = 8 * 1024;
     /// Discord's message limit is 2000 characters; the list is cut to fit.
     public const int MaxContent = 2000;
 
@@ -192,7 +195,7 @@ public sealed class ProblemReports
     {
         bad = null;
         string text;
-        if (string.IsNullOrEmpty(encoded) || encoded.Length > 60000) { bad = "empty or too long"; return null; }
+        if (string.IsNullOrEmpty(encoded) || encoded.Length > MaxBundleHeader) { bad = "empty or over " + MaxBundleHeader + " bytes"; return null; }
         try { text = new UTF8Encoding(false, true).GetString(PercentDecode(encoded)); }
         catch (Exception) { bad = "percent-encoded UTF-8"; return null; }
         var lines = text.Split('\n').Select(l => l.TrimEnd('\r')).ToList();

@@ -289,7 +289,7 @@ public sealed class ProblemReportTests : IDisposable
         string tooMany = Bundle(Enumerable.Range(0, ProblemReports.MaxBundle + 1).Select(i => "ab\t1\tx").ToArray());
         foreach (var (what, value) in new[]
         {
-            ("31 lines", tooMany), ("only a newline", Uri.EscapeDataString("\n")),
+            ("31 lines", tooMany), ("over 8 KB", "ab%091%09" + new string('x', ProblemReports.MaxBundleHeader)), ("only a newline", Uri.EscapeDataString("\n")),
             ("no tabs", Bundle("ab12 3 summary")), ("two fields", Bundle("ab12\t3")),
             ("fingerprint not hex", Bundle("zz\t1\tx")), ("fingerprint empty", Bundle("\t1\tx")), ("fingerprint too long", Bundle(new string('a', 65) + "\t1\tx")),
             ("count not a number", Bundle("ab\tmany\tx")), ("count zero", Bundle("ab\t0\tx")), ("count negative", Bundle("ab\t-1\tx")),
@@ -303,6 +303,11 @@ public sealed class ProblemReportTests : IDisposable
         }
         Assert.Empty(_discord.Posts);
         Assert.Equal(0, (long)_problems.Status()["reports"]);
+        // Exactly 8 KB as sent is still accepted.
+        string edge = "ab%091%09" + new string('x', ProblemReports.MaxBundleHeader - 9);
+        Assert.Equal(ProblemReports.MaxBundleHeader, edge.Length);
+        Assert.Equal(HttpStatusCode.OK, (await Send(problems: edge)).StatusCode);
+        Assert.Single(_discord.Posts);
         // A bundle needs the same zip and install id as a single report.
         Assert.Equal(HttpStatusCode.BadRequest, (await Send(problems: Bundle("ab\t1\tx"), body: Encoding.UTF8.GetBytes("text"))).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await Send(problems: Bundle("ab\t1\tx"), install: "a b")).StatusCode);
