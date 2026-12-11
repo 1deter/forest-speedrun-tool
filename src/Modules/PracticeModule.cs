@@ -2847,6 +2847,8 @@ namespace ForestOverlay.Modules
                 RefreshSiteStatus(s);
                 y += UiText.Draw(80, y, cw - 90, _siteStatus);
             }
+            // A lapsed "Sure?" takes its prompt with it (only while it is still the text shown).
+            if (Time.unscaledTime > _deleteSiteArmedUntil && _shareStatus.text == DeleteSitePrompt) _shareStatus.text = "";
             y += UiText.Draw(80, y, cw - 90, _shareStatus);
             y += 6f;
             return y;
@@ -2970,6 +2972,8 @@ namespace ForestOverlay.Modules
         /// Takes the runner's own spot off the website (its runs too); a
         /// second click within 3 s confirms. The site refuses another
         /// runner's spot and one other runners have times on.
+        private const string DeleteSitePrompt = "Removes this spot and all its runs from the website (not from the game). Click again within 3 s.";
+
         private void DeleteFromSite(Segment s)
         {
             if (Time.unscaledTime > _deleteSiteArmedUntil || !ReferenceEquals(_deleteSiteFor, s))
@@ -2977,7 +2981,7 @@ namespace ForestOverlay.Modules
                 _deleteSiteArmedUntil = Time.unscaledTime + 3f;
                 _deleteSiteFor = s;
                 _shareFor = s; _shareForId = null;
-                _shareStatus.text = "Removes this spot and all its runs from the website (not from the game). Click again within 3 s.";
+                _shareStatus.text = DeleteSitePrompt;
                 return;
             }
             _deleteSiteArmedUntil = 0f;
