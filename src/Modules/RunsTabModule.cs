@@ -1,4 +1,5 @@
 using ForestOverlay.Core;
+using ForestOverlay.Data;
 using UnityEngine;
 
 namespace ForestOverlay.Modules
@@ -28,6 +29,7 @@ namespace ForestOverlay.Modules
         private RunModeModule _runMode;
         private RunUploadModule _upload;
         private RunTimerModule _timer;
+        private MainWindowModule _window;
         private bool _wasShowing;
         private Vector2 _scroll;
         private float _pageH;
@@ -38,6 +40,84 @@ namespace ForestOverlay.Modules
             _runMode = Host.Find<RunModeModule>();
             _upload = Host.Find<RunUploadModule>();
             _timer = Host.Find<RunTimerModule>();
+            _window = Host.Find<MainWindowModule>();
+            // The board data (T-0545 slice 2): the site's board per category + difficulty + view.
+            Boards = new CategoryBoardClient(ctx,
+                delegate { return _upload != null ? _upload.SiteUrl : null; },
+                delegate { return _timer != null ? _timer.RunnerIdNow() : ""; },
+                delegate { return _upload != null && _upload.SendOn; });
+        }
+
+        // ------------------------------------------------------------------
+        // The foundations of the new Runs tab (T-0545 slice 2, part A); the
+        // layout itself draws from these.
+        // ------------------------------------------------------------------
+
+        /// The website's boards, cached: Get(category id, RunsBoard.BoardDifficulty, view).
+        public CategoryBoardClient Boards { get; private set; }
+
+        /// True when the window is wide enough for the board and the picked
+        /// run side by side; false: the picked run goes under the board.
+        public bool SideBySide { get { return _window == null || _window.RunsSideBySide; } }
+
+        private OwnRunsReader _own;
+        private SplitStats _ownStatsFor;
+        private OwnRunData _ownFromStats;
+
+        /// The runner's own numbers for a category's new-game runs (best,
+        /// last, average, best segments): null while they are being read
+        /// (OwnLoading). Cheap to call every frame.
+        public OwnRunData OwnRuns(string categoryId)
+        {
+            if (_own == null)
+            {
+                if (_timer == null || _timer.Store == null) return null;
+                _own = new OwnRunsReader(_timer.Store, delegate { return _timer.RunnerIdNow(); }, OwnFromTimer,
+                                         delegate { return _timer.FinishedRuns; });
+            }
+            return _own.Get(categoryId);
+        }
+
+        public bool OwnLoading { get { return _own != null && _own.Loading; } }
+
+        // The timer's own stats when it holds that category's segment: no disk read.
+        private OwnRunData OwnFromTimer(string categoryId)
+        {
+            if (_timer.Stats == null || _timer.LoadedSegmentId != OwnRunData.SegmentId(categoryId)) return null;
+            if (!ReferenceEquals(_ownStatsFor, _timer.Stats))
+            {
+                _ownStatsFor = _timer.Stats;
+                _ownFromStats = OwnRunData.From(_timer.Stats);
+            }
+            return _ownFromStats;
+        }
+
+        /// Compare to a run from the picked category's board. False while an attempt is open.
+        public bool CompareToBoardRun(CategoryRun run)
+        {
+            RunCategory cat = _runMode != null ? _runMode.PickedCategory : null;
+            if (_timer == null || cat == null || run == null) return false;
+            return _timer.SetBoardComparison(BoardComparison.From(cat.Id, run));
+        }
+
+        /// Compare to one of your own four. False while an attempt is open.
+        public bool CompareToOwn(Reference kind) { return _timer != null && _timer.SelectComparison(kind); }
+
+        /// The Upload switch (finished runs and run attempts together).
+        public bool UploadsOn { get { return _upload != null && _upload.SendOn; } }
+        public void SetUploads(bool on) { if (_upload != null) _upload.SetUploads(on); }
+
+        /// The Problem reports switch.
+        public bool ProblemsOn
+        {
+            get { ProblemModule(); return _problems != null && _problems.SendOn; }
+        }
+
+        public void SetProblems(bool on) { ProblemModule(); if (_problems != null) _problems.SetSend(on); }
+
+        private void ProblemModule()
+        {
+            if (!_problemsLooked) { _problems = Host.Find<ProblemReportModule>(); _problemsLooked = true; }
         }
 
         public override void Tick()
@@ -50,6 +130,7 @@ namespace ForestOverlay.Modules
         /// the two sections is built only then, and at once when the tab opens.
         public void TabShown(bool showing)
         {
+            if (showing && !_wasShowing && _own != null) _own.Invalidate();   // read the attempt files again
             if (showing && !_wasShowing && _runMode != null) _runMode.RunsTabOpened();
             _wasShowing = showing;
             if (showing && _upload != null) _upload.RefreshText();
@@ -75,7 +156,7 @@ namespace ForestOverlay.Modules
 
             // Problem reports: its own fold (author, 2026-12-11), two clicks to
             // change. An open offer of the held reports is shown outside it.
-            if (!_problemsLooked) { _problems = Host.Find<ProblemReportModule>(); _problemsLooked = true; }
+            ProblemModule();
             if (_problems != null)
             {
                 y = _problems.DrawOffer(y, w);

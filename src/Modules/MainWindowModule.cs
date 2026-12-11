@@ -101,6 +101,13 @@ namespace ForestOverlay.Modules
         // through WinPx (T-0360), never under a scaled matrix.
         private float _f = 1f;
 
+        /// True when the window's tab body is wide enough for the Runs tab's
+        /// side-by-side layout (board | picked run); false: stack them.
+        public bool RunsSideBySide
+        {
+            get { return WindowRects.SideBySide(_windowRect.width - Pad * 2f); }
+        }
+
         public bool IsShowing(OverlayModule module)
         {
             if (!PanelOpen) return false;
@@ -161,6 +168,14 @@ namespace ForestOverlay.Modules
             _asking = want == WindowMode.Ask;
             if (_pauseEntry != null && _pauseEntry.OverlayOpen) DrawBacking();
             if (Mode == UiMode.Panels && want == WindowMode.Normal && !_search) { DrawPanelsMode(windowId); return; }
+            // The normal window fits the screen on every tab, like the game's
+            // own menus (author, 2026-12-11, T-0545 slice 2); the edit-HUD and
+            // question looks keep their own rects.
+            if (want == WindowMode.Normal)
+            {
+                WinRect fit = WindowRects.Fit(sw, sh);
+                _windowRect = new Rect(fit.X, fit.Y, fit.W, fit.H);
+            }
             if (want == WindowMode.Edit && _rects.NeedsPlacing)
             {
                 _rects.Placed();
@@ -324,7 +339,7 @@ namespace ForestOverlay.Modules
             if (_asking && Asking)
             {
                 DrawSendQuestion();
-                WinPx.DragWindow(new Rect(0, 0, _windowRect.width, 22));
+                DragStrip();
                 return;
             }
 
@@ -333,7 +348,7 @@ namespace ForestOverlay.Modules
                 DrawSearch();
                 DrawModeButton(_windowRect.width - 8f);
                 UiKit.DrawTip(new Rect(0f, 0f, _windowRect.width, _windowRect.height));
-                WinPx.DragWindow(new Rect(0, 0, _windowRect.width, 22));
+                DragStrip();
                 return;
             }
 
@@ -342,7 +357,7 @@ namespace ForestOverlay.Modules
             {
                 WinPx.Label(new Rect(Pad, 30f, _windowRect.width - Pad * 2f, 40f),
                           "No tabs registered.");
-                WinPx.DragWindow(new Rect(0, 0, _windowRect.width, 22));
+                DragStrip();
                 return;
             }
 
@@ -369,6 +384,14 @@ namespace ForestOverlay.Modules
             UiKit.Hint(hudBtn, EditHudTip);
             UiKit.DrawTip(new Rect(0f, 0f, _windowRect.width, _windowRect.height));
 
+            DragStrip();
+        }
+
+        // The drag strip: the question and the HUD editor can be dragged; the
+        // normal window fits the screen and stays put.
+        private void DragStrip()
+        {
+            if (_rects.Now == WindowMode.Normal) return;
             WinPx.DragWindow(new Rect(0, 0, _windowRect.width, 22));
         }
 

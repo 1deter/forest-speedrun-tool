@@ -1018,20 +1018,26 @@ namespace ForestOverlay.Modules
         {
             RefreshText();
             bool on = UiKit.Toggle(new Rect(0, y, w, 20), SendOn, ToggleText);
-            if (on != SendOn)
-            {
-                _send.Value = on;
-                if (!_asked.Value) _asked.Value = true;
-                _nextTry = 0f;
-                _nextText = 0f;
-                _heldChecked = 0f;
-                _state = on ? "on" : "off";
-                Ctx.Log.LogInfo("Problems: sending problem reports " + (on ? "on" : "off") + ".");
-                if (on) NoteHeld();
-            }
+            if (on != SendOn) SetSend(on);
             y += 22f;
             y += UiText.Draw(0, y, w, _stateText);
             return y + 4f;
+        }
+
+        /// The Problem reports switch (the fold's checkbox and the Runs
+        /// tab's switch row): a switch used by hand answers the one-time
+        /// question too.
+        public void SetSend(bool on)
+        {
+            if (SendOn == on) return;
+            _send.Value = on;
+            if (!_asked.Value) _asked.Value = true;
+            _nextTry = 0f;
+            _nextText = 0f;
+            _heldChecked = 0f;
+            _state = on ? "on" : "off";
+            Ctx.Log.LogInfo("Problems: sending problem reports " + (on ? "on" : "off") + ".");
+            if (on) NoteHeld();
         }
 
         /// The offer of the reports held while reports were off, drawn above

@@ -18,6 +18,10 @@ namespace ForestOverlay.Core
         /// trigger - whatever F9 says. False when `s` is not timed.
         bool ArmRunStart(Segment s, string cause);
 
+        /// The Runs tab's picked category changed: a comparison from the
+        /// board of another category ends (back to Best, with a note).
+        void CategoryChanged(string categoryId);
+
         /// Called when a split is reached: the row and the time in seconds.
         Action<int, float> SplitReached { get; set; }
 

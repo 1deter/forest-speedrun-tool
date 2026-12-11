@@ -1,0 +1,107 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using ForestOverlay.Core;
+using ForestOverlay.Data;
+
+namespace ForestOverlay.Modules
+{
+    // ------------------------------------------------------------------
+    // The runner's own numbers for a category's new-game runs (T-0545
+    // slice 2; Data/OwnRunData): best, last, average, best segments, from
+    // the local attempts of `newgame-<categoryId>`. When the run timer has
+    // that segment loaded its SplitStats are used (no disk); otherwise the
+    // attempt files are read on a worker thread - they can be large - and
+    // the Runs tab shows "loading" until it answers. Cached per category;
+    // read again after a finished run (FinishedRuns changed) or Invalidate.
+    // Not a module: the Runs tab owns one.
+    // ------------------------------------------------------------------
+    public sealed class OwnRunsReader
+    {
+        private readonly AttemptStore _store;
+        private readonly Func<string> _runnerId;
+        private readonly Func<string, OwnRunData> _loaded;   // the timer's own stats when that segment is loaded, else null
+        private readonly Func<int> _finishedRuns;
+
+        private string _categoryId = "";
+        private OwnRunData _data;            // for _categoryId
+        private int _dataFinished = -1;
+        private bool _reading;
+        private OwnRunData _result;          // the worker's answer, under _gate
+        private string _resultFor = "";
+        private int _resultFinished;
+        private readonly object _gate = new object();
+
+        public OwnRunsReader(AttemptStore store, Func<string> runnerId, Func<string, OwnRunData> loaded, Func<int> finishedRuns)
+        {
+            _store = store;
+            _runnerId = runnerId;
+            _loaded = loaded;
+            _finishedRuns = finishedRuns;
+        }
+
+        /// A worker is reading the files.
+        public bool Loading { get { return _reading; } }
+
+        /// The numbers for the category: null until the first read is back
+        /// (Loading says so). Call it every frame the tab shows them; it
+        /// starts a read only when they are not cached.
+        public OwnRunData Get(string categoryId)
+        {
+            if (string.IsNullOrEmpty(categoryId)) return null;
+            TakeResult();
+            int finished = _finishedRuns != null ? _finishedRuns() : 0;
+
+            OwnRunData own = _loaded != null ? _loaded(categoryId) : null;
+            if (own != null)
+            {
+                _categoryId = categoryId; _data = own; _dataFinished = finished;
+                return own;
+            }
+            if (categoryId == _categoryId && _data != null && _dataFinished == finished) return _data;
+            if (!_reading)
+            {
+                _reading = true;
+                int at = finished;
+                string runner = _runnerId != null ? _runnerId() : "";
+                ThreadPool.QueueUserWorkItem(delegate { Read(categoryId, runner, at); });
+            }
+            // The last answer, even for another category, is not shown as this one's.
+            return categoryId == _categoryId ? _data : null;
+        }
+
+        /// Read again at the next Get (the tab opened, a run was deleted).
+        public void Invalidate() { _dataFinished = -2; }
+
+        private void TakeResult()
+        {
+            OwnRunData r;
+            string forId;
+            int finished;
+            lock (_gate) { r = _result; forId = _resultFor; finished = _resultFinished; _result = null; }
+            if (r == null) return;
+            _reading = false;
+            _categoryId = forId;
+            _data = r;
+            _dataFinished = finished;
+        }
+
+        private void Read(string categoryId, string runner, int finished)
+        {
+            OwnRunData data;
+            try
+            {
+                List<Attempt> all = _store.LoadAll(OwnRunData.SegmentId(categoryId));
+                List<Attempt> own = new List<Attempt>();
+                for (int i = 0; i < all.Count; i++)
+                    if (AttemptOwners.IsOwn(all[i].RunnerId, runner)) own.Add(all[i]);
+                data = OwnRunData.Build(own);
+            }
+            catch (Exception)
+            {
+                data = new OwnRunData();
+            }
+            lock (_gate) { _result = data; _resultFor = categoryId; _resultFinished = finished; }
+        }
+    }
+}

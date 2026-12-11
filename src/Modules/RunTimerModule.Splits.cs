@@ -425,6 +425,7 @@ namespace ForestOverlay.Modules
                 case Reference.Last: return Stats.LastSplits;
                 case Reference.Average: return Stats.AverageSplits;
                 case Reference.BestSegments: return Stats.BestSegmentSplits;
+                case Reference.Board: return _boardCmp != null ? _boardCmp.Splits(Stats.Rows) : Stats.PbSplits;
                 case Reference.Runner:
                 case Reference.LiveSplit: return _l.ExternalSplits(ReferenceKind) ?? Stats.PbSplits;
                 default: return Stats.PbSplits;
@@ -440,8 +441,71 @@ namespace ForestOverlay.Modules
                 case Reference.Last: return "Last run";
                 case Reference.Average: return "Average";
                 case Reference.BestSegments: return "Best segments";
+                case Reference.Board: return _boardCmp != null ? _boardCmp.Name : "Personal best";
                 default: return "Personal best";
             }
+        }
+
+        // --- a run from the category's board as the comparison (T-0545 slice 2) ---
+        // Core, so the run file has it: times only (LiveSplit-style), the delta
+        // and the ghost race your own best. One category's; it ends with it.
+
+        private BoardComparison _boardCmp;
+
+        /// The board run being compared to (null: none).
+        public BoardComparison BoardComparisonNow { get { return _boardCmp; } }
+
+        /// What the Runs tab says under Compare to after the comparison fell
+        /// back to Best ("" none); cleared when another comparison is picked.
+        public string BoardComparisonNote { get; private set; }
+
+        /// The comparison cannot change while an attempt is open ("Compare
+        /// and Watch: after this run").
+        public bool ComparisonLocked { get { return _runMode != null && _runMode.AttemptOpen; } }
+
+        /// Compare to a run from the board. False (nothing changes) while an attempt is open.
+        public bool SetBoardComparison(BoardComparison c)
+        {
+            if (c == null || ComparisonLocked) return false;
+            _boardCmp = c;
+            ReferenceKind = Reference.Board;
+            BoardComparisonNote = "";
+            SelectReference();
+            _splitsDirty = true;
+            Ctx.Log.LogInfo("Compare: to " + c.Name + "'s run on the board (" + c.CategoryId + ", " + RunsBoard.Time(c.TotalMs) + ").");
+            return true;
+        }
+
+        /// Compare to one of your own four (Best, Last, Average, Best segments).
+        /// False while an attempt is open or for another kind.
+        public bool SelectComparison(Reference kind)
+        {
+            if (ComparisonLocked || (int)kind > (int)Reference.BestSegments) return false;
+            if (ReferenceKind == kind) return true;
+            ReferenceKind = kind;
+            BoardComparisonNote = "";
+            SelectReference();
+            _splitsDirty = true;
+            Ctx.Log.LogInfo("Compare: to " + ComparisonName() + ".");
+            return true;
+        }
+
+        /// The board comparison ends, back to Best, with `why` as the note under Compare to.
+        public void ClearBoardComparison(string why)
+        {
+            if (_boardCmp == null) return;
+            Ctx.Log.LogInfo("Compare: " + _boardCmp.Name + "'s board run dropped, back to Best - " + why + ".");
+            _boardCmp = null;
+            if (ReferenceKind == Reference.Board) ReferenceKind = Reference.Best;
+            BoardComparisonNote = "Compare to went back to Best - " + why + ".";
+            SelectReference();
+            _splitsDirty = true;
+        }
+
+        // IRunTimer: the picked category changed; a board run of another one ends.
+        void IRunTimer.CategoryChanged(string categoryId)
+        {
+            if (_boardCmp != null && _boardCmp.CategoryId != categoryId) ClearBoardComparison("the category changed");
         }
 
         public void CycleComparison()
@@ -451,7 +515,7 @@ namespace ForestOverlay.Modules
             // file's, NextExternal).
             if (!_l.NextExternal(ReferenceKind))
             {
-                if (ReferenceKind == Reference.Runner || ReferenceKind == Reference.LiveSplit) ReferenceKind = Reference.Best;
+                if (ReferenceKind == Reference.Runner || ReferenceKind == Reference.LiveSplit || ReferenceKind == Reference.Board) ReferenceKind = Reference.Best;
                 else ReferenceKind = (Reference)(((int)ReferenceKind + 1) % 4);
                 SelectReference();
             }

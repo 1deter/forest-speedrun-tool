@@ -151,6 +151,14 @@ namespace ForestOverlay.Data
             return list.ToArray();
         }
 
+        /// The difficulty the strip shows for a stored pick: a stored Hard
+        /// Survival reads as Hard (the strip offers no Hard Survival).
+        public static string StripDifficulty(RunCategory cat, string stored)
+        {
+            if (stored == "HardSurvival" && Array.IndexOf(Difficulties(cat), "Hard") >= 0) return "Hard";
+            return stored;
+        }
+
         /// The board to read for the strip's pick: the picked difficulty
         /// when the category offers more than one, else the category's
         /// whole board ("": every difficulty it has).

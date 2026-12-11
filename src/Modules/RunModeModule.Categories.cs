@@ -180,8 +180,56 @@ namespace ForestOverlay.Modules
             if (_categories.Count == 0) return;
             int i = _categories.IndexOf(Picked);
             i = i < 0 ? (step > 0 ? 0 : _categories.Count - 1) : (i + step + _categories.Count) % _categories.Count;
-            _pickedCfg.Value = _categories[i].Id;
+            SetPicked(_categories[i]);
+        }
+
+        private void SetPicked(RunCategory cat)
+        {
+            bool changed = _pickedCfg.Value != cat.Id;
+            _pickedCfg.Value = cat.Id;
             _catBuilt = false;
+            if (!changed) return;
+            Ctx.Log.LogInfo("Run mode: category picked - " + cat.Name + " v" + cat.Version + " (" + cat.Id + ").");
+            if (Ctx.Timer != null) Ctx.Timer.CategoryChanged(cat.Id);   // a board run of another category ends
+        }
+
+        // ------------------------------------------------------------------
+        // The Runs tab's strip (T-0545 slice 2): what the tab reads and drives.
+        // ------------------------------------------------------------------
+
+        /// The site's published categories, in its order (read only).
+        public List<RunCategory> Categories { get { return _categories; } }
+
+        /// The category Start uses (null: none picked or the site has none).
+        public RunCategory PickedCategory { get { return Picked; } }
+
+        /// The strip can change the category and its picks: not while run mode is on.
+        public bool StripEditable { get { return !Ctx.Run.Active; } }
+
+        /// Picks the category Start uses. False (nothing changes) while run
+        /// mode is on or when `cat` is not one of Categories.
+        public bool PickCategory(RunCategory cat)
+        {
+            if (cat == null || Ctx.Run.Active || !_categories.Contains(cat)) return false;
+            SetPicked(cat);
+            return true;
+        }
+
+        /// "12 categories from the site (checked 14:02, no change)." and the like.
+        public string CategoryStatus { get { return _catStatus; } }
+
+        /// Check now is offered while automatic refresh is off (Settings > Network).
+        public bool CheckNowOffered { get { return !Ctx.Network.Refresh.Value; } }
+
+        /// A check is running (Check now is greyed).
+        public bool CategoriesFetching { get { return _fetching; } }
+
+        /// The Check now click.
+        public void CheckCategoriesNow()
+        {
+            if (_fetching) return;
+            Ctx.Log.LogInfo("Run mode: categories Check now.");
+            FetchCategories();
         }
 
         /// What a category allows, in a line or two.

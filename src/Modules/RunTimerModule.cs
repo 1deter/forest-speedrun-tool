@@ -736,6 +736,8 @@ namespace ForestOverlay.Modules
                     ReferenceAttempt = _l.ExternalReference(Reference.Runner);
                     break;
                 case Reference.LiveSplit:   // times only: race your own PB's line
+                case Reference.Board:       // a board run: times only, likewise
+
                     ReferenceAttempt = RunCompare.Best(Attempts);
                     break;
             }

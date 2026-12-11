@@ -63,8 +63,10 @@ namespace ForestOverlay.Data
 
     /// What the splits, the delta, the ghost and the lines compare against.
     /// The first four are the runner's own attempts; Runner and LiveSplit are
-    /// another runner's times and a LiveSplit file's (the practice file).
-    public enum Reference { Best, Last, Average, BestSegments, Runner, LiveSplit }
+    /// another runner's times and a LiveSplit file's (the practice file);
+    /// Board is a run picked from a category's board in the run file's Runs
+    /// tab (T-0545), times only like LiveSplit.
+    public enum Reference { Best, Last, Average, BestSegments, Runner, LiveSplit, Board }
 
     public sealed class RunTimer
     {
