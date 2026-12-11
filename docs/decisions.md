@@ -1308,6 +1308,18 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   game-imitating window, the overlay of draggable sections (modular
   panels) and the search menu (the redesign's three ways in) - and are
   sunset later by how much runners use each (usage data: inbox).
+- **The one window is a fullscreen menu, before further development**
+  (author, 2026-12-11, after the slice-2 review; T-0622): not a window
+  almost the screen's size that cannot move, but a fullscreen menu like
+  the game's settings menu - the game pauses (single player) behind an
+  opaque backdrop, so no click reaches the game; opened by the hotkey and
+  by a ForestOverlay button in the game's pause menu. The draggable
+  sections and search modes stay for now. HTML mock of the frame first,
+  then the build. T-0545's later slices wait for it.
+- **The plane spawn opens on the category's suggested spawn** (the
+  okayed T-0545 mock, 2026-12-11): it is preselected and marked
+  SUGGESTED until the runner picks another; the runner's pick is kept.
+  This refines *No default spawn* above (still the runner's free pick).
 - **No ghost, line or other drawing in official runs** (author,
   2026-12-11): "we don't want this or any other visual drawings like
   lines in official runs for sure". Option B's ghost is dropped, not
