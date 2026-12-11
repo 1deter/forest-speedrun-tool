@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ForestOverlay - leaderboards mock (T-0545)</title>
+<!-- Same look as docs/mocks/T-0482.html: the pause menu's style, Montserrat,
+     capitals, plain rows. Sample data only: names and times are made up. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: rgb(227, 195, 0); --hover: rgba(227, 195, 0, 0.86); --pressed: rgb(128,128,128);
+    --white: #fff; --dim: rgba(255,255,255,0.86); --grey: rgba(255,255,255,0.45); --faint: rgba(255,255,255,0.12);
+    --green: rgb(80, 220, 110); --red: rgb(240, 80, 70); --gold: rgb(255, 200, 40); --note: rgb(0, 200, 230);
+    --font: "Montserrat", "Segoe UI", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #0b0b0b; color: #ddd; font-family: var(--font); }
+  body { padding: 12px 16px 40px; }
+  h1 { font-weight: 500; font-size: 20px; margin: 0 0 4px; color: #fff; }
+  .sub { font-size: 13px; color: #999; margin: 0 0 10px; max-width: 1100px; }
+  .bar { display: flex; gap: 18px; align-items: center; margin-bottom: 10px; font-size: 13px; }
+  .bar button { font-family: var(--font); font-size: 13px; background: #1b1b1b; color: #ccc; border: 1px solid #333; padding: 5px 10px; cursor: pointer; }
+  .bar button.on { color: #000; background: var(--yellow); border-color: var(--yellow); }
+  .bar label { color: #aaa; cursor: pointer; }
+  #fit { position: relative; overflow: hidden; border: 1px solid #222; }
+  #frame { position: absolute; left: 0; top: 0; width: 1422px; height: 800px; transform-origin: 0 0; overflow: hidden; user-select: none; }
+  .scene { position: absolute; inset: -30px; filter: blur(7px) brightness(0.75); background:
+      radial-gradient(ellipse 40% 55% at 72% 38%, rgba(120,140,120,0.35), transparent 70%),
+      repeating-linear-gradient(90deg, rgba(0,0,0,0) 0 38px, rgba(8,12,9,0.55) 38px 52px, rgba(0,0,0,0) 52px 97px, rgba(10,14,10,0.7) 97px 104px),
+      linear-gradient(180deg, #3a4a46 0%, #26322c 45%, #1a2119 70%, #2a2a1f 100%); }
+  .backing { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,0.94) 0%, rgba(0,0,0,0.9) 60%, rgba(0,0,0,0.6) 100%); }
+
+  .tabs { position: absolute; left: 61px; top: 52px; display: flex; gap: 22px; align-items: baseline; }
+  .tab { font-weight: 500; font-size: 24px; color: var(--dim); cursor: pointer; }
+  .tab:hover { color: var(--hover); } .tab.sel { color: var(--yellow); }
+
+  /* Left: the Runs tab as it is (run mode, start, last result), the board below it. */
+  .col { position: absolute; top: 110px; bottom: 60px; }
+  #left { left: 61px; width: 640px; }
+  #right { left: 740px; width: 620px; }
+  .sect { font-weight: 500; font-size: 20px; color: var(--yellow); padding: 14px 14px 6px; display: flex; align-items: baseline; gap: 14px; }
+  .sect .aside { font-size: 13px; color: var(--grey); font-weight: 400; }
+  .row { display: flex; align-items: center; min-height: 28px; padding: 0 14px; font-size: 14px; }
+  .row .label { flex: 1; text-transform: uppercase; color: var(--white); white-space: nowrap; }
+  .row .val { color: var(--dim); }
+  .btnrow { display: flex; gap: 22px; padding: 6px 14px; }
+  .btn { font-size: 15px; font-weight: 500; text-transform: uppercase; color: var(--white); cursor: pointer; }
+  .btn:hover { color: var(--hover); } .btn:active { color: var(--pressed); }
+  .btn.off { color: var(--grey); cursor: default; }
+  .choice { color: var(--white); cursor: pointer; text-transform: uppercase; }
+  .choice::after { content: "  \25BE"; color: var(--grey); }
+  .choice:hover { color: var(--hover); }
+
+  /* The board. */
+  .filters { display: flex; gap: 18px; padding: 4px 14px 8px; font-size: 13px; }
+  .filters span { color: var(--grey); cursor: pointer; text-transform: uppercase; letter-spacing: 0.04em; }
+  .filters span:hover { color: var(--hover); } .filters span.sel { color: var(--white); border-bottom: 1px solid var(--yellow); }
+  .head, .entry { display: grid; grid-template-columns: 46px 1fr 110px 90px; align-items: center; padding: 0 14px; }
+  .head { font-size: 11px; color: var(--grey); letter-spacing: 0.08em; height: 22px; }
+  .head .r, .entry .r { text-align: right; }
+  #list { height: 330px; overflow-y: auto; border-top: 1px solid var(--faint); border-bottom: 1px solid var(--faint); }
+  #list::-webkit-scrollbar { width: 6px; } #list::-webkit-scrollbar-thumb { background: #444; }
+  .entry { height: 30px; font-size: 14px; color: var(--white); cursor: pointer; }
+  .entry:hover { color: var(--hover); }
+  .entry .rank { color: var(--grey); }
+  .entry.top .rank { color: var(--gold); }
+  .entry.me { background: rgba(227,195,0,0.10); }
+  .entry.me .name::after { content: "  YOU"; font-size: 11px; color: var(--yellow); }
+  .entry.sel { background: rgba(255,255,255,0.08); box-shadow: inset 3px 0 0 var(--yellow); }
+  .entry .d { font-size: 13px; }
+  .ahead { color: var(--green); } .behind { color: var(--red); } .zero { color: var(--grey); }
+  #pinned .entry { border-bottom: 1px solid var(--faint); }
+  .more { padding: 8px 14px; font-size: 13px; color: var(--grey); display: flex; justify-content: space-between; }
+  .more a { color: var(--dim); text-decoration: none; cursor: pointer; } .more a:hover { color: var(--hover); }
+
+  /* Right: the picked run. */
+  .who { padding: 4px 14px 2px; font-size: 26px; font-weight: 500; color: var(--white); }
+  .meta { padding: 0 14px 8px; font-size: 13px; color: var(--grey); }
+  .meta b { font-weight: 400; color: var(--dim); }
+  .bd .head, .bd .split { grid-template-columns: 1fr 96px 96px 92px 120px; display: grid; align-items: center; padding: 0 14px; }
+  .bd .split { height: 28px; font-size: 14px; color: var(--white); }
+  .bd .split .n { text-transform: uppercase; }
+  .bd .split .r, .bd .head .r { text-align: right; }
+  .barc { position: relative; height: 10px; margin-left: 16px; }
+  .barc::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--faint); }
+  .barc i { position: absolute; top: 0; height: 10px; }
+  .bd .total { border-top: 1px solid var(--faint); font-weight: 500; }
+  .empty { padding: 60px 14px; color: var(--grey); font-size: 14px; }
+  .status { padding: 8px 14px; font-size: 12px; color: var(--white); min-height: 26px; }
+
+  .note { position: absolute; font-size: 11px; color: var(--note); border: 1px dashed var(--note); padding: 2px 6px; background: rgba(0,0,0,0.6); max-width: 300px; line-height: 1.35; pointer-events: none; }
+  .hidenotes .note { display: none; }
+
+  .toast { position: absolute; left: 61px; bottom: 26px; font-size: 15px; color: rgb(229,204,0); opacity: 0; transition: opacity .4s; }
+  .toast.show { opacity: 1; }
+  .cats { display: flex; gap: 20px; padding: 6px 14px 2px; font-size: 15px; font-weight: 500; }
+  .cats span { color: var(--dim); cursor: pointer; } .cats span:hover { color: var(--hover); }
+  .cats span.sel { color: var(--yellow); }
+  .diffs { display: flex; gap: 8px; padding: 6px 14px 6px; min-height: 12px; }
+  .diffs span { font-size: 12px; color: var(--grey); border: 1px solid rgba(255,255,255,0.25); padding: 3px 9px; cursor: pointer; letter-spacing: .04em; }
+  .diffs span:hover { color: var(--hover); } .diffs span.sel { color: #000; background: var(--white); border-color: var(--white); }
+  .entry.p1 .rank { color: rgb(255, 205, 50); } .entry.p2 .rank { color: rgb(200, 205, 215); } .entry.p3 .rank { color: rgb(205, 135, 80); }
+  .badge { position: absolute; width: 18px; height: 18px; border-radius: 9px; background: var(--note); color: #000; font-size: 11px; font-weight: 500; text-align: center; line-height: 18px; pointer-events: none; }
+  .hidenotes .badge { display: none; }
+  ol.legend { max-width: 1100px; font-size: 13px; color: #aaa; line-height: 1.55; padding-left: 22px; }
+  ol.legend li::marker { color: var(--note); }
+  .ddl { position: absolute; background: #111; border: 1px solid #333; z-index: 5; display: none; min-width: 240px; }
+  .ddl div { padding: 6px 10px; font-size: 14px; color: var(--white); cursor: pointer; text-transform: uppercase; }
+  .ddl div:hover { color: var(--hover); }
+  .ddl .g { font-size: 11px; color: var(--grey); cursor: default; letter-spacing: .08em; }
+</style>
+</head>
+<body>
+<h1>Leaderboards in the run file - mock</h1>
+<p class="sub">The RUNS tab of the overlay window (the T-0482 look). The board sits under the run's start: pick a category, see its board, click a run to see how it went against <b>your</b> splits, then COMPARE (race it next attempt) or WATCH (in game). Sample data, made up. Click around: filters, rows, the category, the buttons; the bar above switches states.</p>
+<div class="bar">
+  <span style="color:#888">State:</span>
+  <button class="on" data-state="normal">Normal</button>
+  <button data-state="running">During a run</button>
+  <button data-state="empty">No runs yet</button>
+  <button data-state="failed">Site did not answer</button>
+  <label><input type="checkbox" id="notes" checked> Notes</label>
+</div>
+<div id="fit"><div id="frame">
+  <div class="scene"></div><div class="backing"></div>
+  <div class="tabs"><span class="tab">SPOTS</span><span class="tab sel">RUNS</span><span class="tab">HUD</span><span class="tab">SETTINGS</span><span class="tab">UPDATES</span></div>
+
+  <div class="col" id="left">
+    <div class="sect">RUN</div>
+    <div class="cats" id="cats"></div>
+    <div class="diffs" id="diffs"></div>
+    <div class="row"><span class="label">Plane spawn</span><span class="choice">SEAT 14</span></div>
+    <div class="btnrow"><span class="btn" id="start">START RUN</span></div>
+    <div class="row"><span class="label">Compare to</span><span class="choice" id="cmp">MY BEST</span></div>
+
+    <div class="sect">BOARD <span class="aside" id="boardAside">YOU #9 · 27:41.3</span></div>
+    <div class="filters" id="filters"><span class="sel" data-f="top">TOP TIMES</span><span data-f="recent">RECENT</span><span data-f="mine">MY RUNS</span></div>
+    <div class="head"><span>#</span><span>RUNNER</span><span class="r">TIME</span><span class="r">VS YOU</span></div>
+    <div id="pinned"></div>
+    <div id="list"></div>
+    <div class="more"><span id="count"></span><a id="site">ALL RUNS ON THE WEBSITE ↗</a></div>
+    <div class="status" id="lstatus"></div>
+  </div>
+
+  <div class="col" id="right"></div>
+
+
+  <div class="badge" data-for="#cats">1</div>
+  <div class="badge" data-for="#cmp">2</div>
+  <div class="badge" data-for="#boardAside">3</div>
+  <div class="badge" data-for="#filters">4</div>
+  <div class="badge" data-for="#list">5</div>
+  <div class="badge" data-for="#right .sect">6</div>
+  <div class="badge" data-for="#right .btnrow">7</div>
+  <div class="toast" id="toast"></div>
+</div></div>
+<ol class="legend" id="legend">
+  <li><b>Category</b> as tabs, difficulty as a second row only when the category has more than one (speedrun.com's shape). One click each, all in view, no &lt; &gt; arrows. Picks the board and the run you start.</li>
+  <li><b>Compare to</b>: the run file gets this row (it has none today). My best by default; a board run shows here by name once picked; a click goes back to my best.</li>
+  <li>Your <b>rank and PB</b> in the board's header: seen without reading the list.</li>
+  <li><b>Top times / Recent / My runs.</b> Verified (green) runs only. Gold, silver, bronze ranks. Your row is highlighted in the list, and pinned above it when it is scrolled out of view. VS YOU = their time minus your best.</li>
+  <li><b>Scrolls</b> past the top 10 (the first 50 loaded); the rest on the website.</li>
+  <li>Click a run: its <b>breakdown against your splits</b> - where it was at each of your split points, and what each segment gained (green) or lost (red) against your best.</li>
+  <li><b>Compare</b> races it from your next attempt (never mid-run). <b>Watch</b> plays it in game in the replay camera with its bar, your PB beside it - not during a run. Nothing is ever drawn in an official run.</li>
+</ol>
+
+<script>
+// --- sample data (made up) ---
+const SPLITS = ["CAVE 1", "CLIMBING AXE", "REBREATHER", "KEYCARD", "SINKHOLE", "END"];
+const ME = { name: "you", total: 1661.3, segs: [212.4, 301.9, 288.0, 402.7, 255.6, 200.7] };
+const names = ["birchwood","kelvinmain","timmy_any","cannibal_skip","lizardrun","raft","yew","sapling","you","stickbundle","modernaxe","sledpush","flare","turtleshell","rabbitfur","pinecone","drinkwater","marigold","aloe","coneflower"];
+function rnd(i, k) { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); }
+const runs = names.map((n, i) => {
+  if (n === "you") return { name: n, segs: ME.segs.slice(), date: "2026-12-09", me: true };
+  const target = 1500 + i * 21 + rnd(i, 0) * 15;
+  const segs = ME.segs.map((s, k) => s * (0.88 + rnd(i, k + 1) * 0.24));
+  const sum = segs.reduce((a, b) => a + b, 0);
+  return { name: n, segs: segs.map(s => s * target / sum), date: "2026-12-" + String(1 + Math.floor(rnd(i, 9) * 10)).padStart(2, "0") };
+});
+runs.forEach(r => r.total = r.segs.reduce((a, b) => a + b, 0));
+runs.sort((a, b) => a.total - b.total);
+runs.forEach((r, i) => r.rank = i + 1);
+const meRun = runs.find(r => r.me);
+
+function fmt(s) { const m = Math.floor(s / 60), x = s - m * 60; return m + ":" + (x < 10 ? "0" : "") + x.toFixed(1); }
+function dfmt(d) { if (Math.abs(d) < 0.05) return "±0.0"; return (d < 0 ? "−" : "+") + (Math.abs(d) >= 60 ? fmt(Math.abs(d)) : Math.abs(d).toFixed(1)); }
+function dcls(d) { return Math.abs(d) < 0.05 ? "zero" : d < 0 ? "ahead" : "behind"; }
+
+let state = "normal", filter = "top", selected = runs[6], compared = null;
+const $ = id => document.getElementById(id);
+function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("show"), 2200); }
+
+function entry(r) {
+  const d = r.total - meRun.total;
+  const el = document.createElement("div");
+  el.className = "entry" + (r.rank <= 3 ? " p" + r.rank : "") + (r.me ? " me" : "") + (r === selected ? " sel" : "");
+  el.title = r.date;
+  el.innerHTML = `<span class="rank">${r.rank}</span><span class="name">${r.me ? "YOU" : r.name}</span><span class="r">${fmt(r.total)}</span><span class="r d ${r.me ? "zero" : dcls(d)}">${r.me ? "" : dfmt(d)}</span>`;
+  el.onclick = () => { selected = r; draw(); };
+  return el;
+}
+
+function drawLeft() {
+  const list = $("list"), pin = $("pinned"); list.innerHTML = ""; pin.innerHTML = "";
+  $("lstatus").textContent = "";
+  $("boardAside").textContent = state === "empty" ? "" : "YOU #" + meRun.rank + " · " + fmt(meRun.total);
+  if (state === "empty") { list.innerHTML = '<div class="empty">NO RUNS YET - BE THE FIRST.</div>'; $("count").textContent = ""; return; }
+  if (state === "failed") { $("lstatus").innerHTML = '<span style="color:var(--red)">BOARD NOT LOADED - THE SITE DID NOT ANSWER.</span> SHOWING THE BOARD FROM 14 MIN AGO. <span class="btn" style="font-size:12px;margin-left:8px" onclick="state=\'normal\';draw();toast(\'Board loaded\')">TRY AGAIN</span>'; }
+  let rows = runs;
+  if (filter === "recent") rows = runs.slice().sort((a, b) => b.date.localeCompare(a.date));
+  if (filter === "mine") rows = [meRun, ...[1, 2, 3].map(k => ({ ...meRun, me: false, name: "you", rank: "-", total: meRun.total + k * 37.2, date: "2026-12-0" + (9 - k), segs: meRun.segs.map(s => s * (1 + k * 0.02)) }))];
+  rows.forEach(r => list.appendChild(entry(r)));
+  const meIdx = rows.indexOf(meRun);
+  if (filter !== "mine" && meIdx >= 10) pin.appendChild(entry(meRun));
+  $("count").textContent = filter === "top" ? "TOP " + runs.length + " OF 214" : filter === "recent" ? "NEWEST FIRST" : "YOUR LAST 4 FINISHED RUNS";
+  $("cmp").textContent = compared ? compared.name.toUpperCase() + " " + fmt(compared.total) : "MY BEST";
+}
+
+function drawRight() {
+  const R = $("right");
+  if (state === "empty") { R.innerHTML = ""; return; }
+  const r = selected;
+  if (r.me && filter !== "mine") { R.innerHTML = `<div class="sect">YOUR BEST</div><div class="meta">Pick another run on the board to see where it gains or loses against your splits.</div>`; return; }
+  let html = `<div class="sect">#${r.rank} <span class="aside">${r.date}</span></div><div class="who">${r.me ? "YOU" : r.name}</div>
+    <div class="meta"><b>${fmt(r.total)}</b> · <span class="${dcls(r.total - meRun.total)}">${dfmt(r.total - meRun.total)}</span> vs your best · verified</div>
+    <div class="bd"><div class="head"><span>YOUR SPLITS</span><span class="r">YOU</span><span class="r">${r.me ? "THIS RUN" : "THEM"}</span><span class="r">SEGMENT</span><span></span></div>`;
+  let a = 0, b = 0; const maxd = 40;
+  SPLITS.forEach((n, k) => {
+    a += meRun.segs[k]; b += r.segs[k];
+    const seg = r.segs[k] - meRun.segs[k];
+    const w = Math.min(Math.abs(seg) / maxd, 1) * 50;
+    const bar = seg < 0 ? `<i style="right:50%;width:${w}%;background:var(--green)"></i>` : `<i style="left:50%;width:${w}%;background:var(--red)"></i>`;
+    html += `<div class="split"><span class="n">${n}</span><span class="r">${fmt(a)}</span><span class="r">${fmt(b)}</span><span class="r ${dcls(seg)}">${dfmt(seg)}</span><span class="barc">${bar}</span></div>`;
+  });
+  html += `<div class="split total"><span class="n">TOTAL</span><span class="r">${fmt(a)}</span><span class="r">${fmt(b)}</span><span class="r ${dcls(b - a)}">${dfmt(b - a)}</span><span></span></div></div>`;
+  const run = state === "running";
+  html += `<div class="btnrow" style="margin-top:14px">
+      <span class="btn ${run ? "off" : ""}" id="bCompare">${compared === r ? "COMPARING ✓" : "COMPARE"}</span>
+      <span class="btn ${run ? "off" : ""}" id="bWatch">WATCH</span>
+      <span class="btn" id="bSite">ON THE WEBSITE ↗</span></div>
+    <div class="status" id="rstatus">${run ? '<span style="color:var(--grey)">COMPARE AND WATCH: AFTER THIS RUN.</span>' : ""}</div>`;
+  R.innerHTML = html;
+  if (!run) {
+    $("bCompare").onclick = () => { compared = compared === r ? null : r; draw(); $("rstatus").textContent = compared ? "YOUR NEXT RUN RACES " + r.name.toUpperCase() + " " + fmt(r.total) + "." : "BACK TO YOUR BEST."; };
+    $("bWatch").onclick = () => { $("rstatus").textContent = "LOADING THE REPLAY... (opens the replay camera with your PB beside it)"; };
+  }
+  $("bSite").onclick = () => toast("Opens the run's page in your browser");
+}
+
+function placeBadges() {
+  const fr = $("frame").getBoundingClientRect(), sc = fr.width / 1422;
+  document.querySelectorAll(".badge").forEach(b => {
+    const t = document.querySelector(b.dataset.for); if (!t) { b.style.display = "none"; return; }
+    b.style.display = ""; const r = t.getBoundingClientRect();
+    b.style.top = ((r.top - fr.top) / sc + (b.dataset.for === "#list" ? 8 : (r.height / sc - 18) / 2)) + "px";
+    b.style.left = (b.dataset.for.startsWith("#right") ? 716 : 36) + "px";
+  });
+}
+function draw() {
+  document.querySelectorAll("#filters span").forEach(s => s.classList.toggle("sel", s.dataset.f === filter));
+  $("start").classList.toggle("off", state === "running");
+  $("start").textContent = state === "running" ? "RUN IN PROGRESS · 12:03.4" : "START RUN";
+  drawLeft(); drawRight(); placeBadges();
+}
+$("filters").onclick = e => { if (e.target.dataset.f) { filter = e.target.dataset.f; if (filter === "mine") selected = meRun; draw(); } };
+const CATS = { "ANY%": ["NORMAL", "HARD"], "ALL STORY ITEMS": ["NORMAL"], "GLITCHLESS": ["NORMAL", "HARD", "HARD SURVIVAL"] };
+let cat = "ANY%", diff = "NORMAL";
+function drawCats() {
+  $("cats").innerHTML = Object.keys(CATS).map(c => `<span class="${c === cat ? "sel" : ""}">${c}</span>`).join("");
+  const ds = CATS[cat];
+  $("diffs").innerHTML = ds.length > 1 ? ds.map(d => `<span class="${d === diff ? "sel" : ""}">${d}</span>`).join("") : "";
+}
+$("cats").onclick = e => { if (e.target.tagName === "SPAN") { cat = e.target.textContent; diff = CATS[cat][0]; drawCats(); toast("Board: " + cat + " · " + diff); } };
+$("diffs").onclick = e => { if (e.target.tagName === "SPAN") { diff = e.target.textContent; drawCats(); toast("Board: " + cat + " · " + diff); } };
+drawCats();
+$("cmp").onclick = () => { compared = null; draw(); toast("Compare to: my best"); };
+$("site").onclick = () => toast("Opens the category's board on the website");
+document.querySelectorAll(".bar button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".bar button").forEach(x => x.classList.remove("on")); b.classList.add("on"); state = b.dataset.state; draw(); });
+$("notes").onchange = e => document.body.classList.toggle("hidenotes", !e.target.checked);
+function fit() { const w = Math.min(window.innerWidth - 34, 1422); const s = w / 1422; $("frame").style.transform = `scale(${s})`; $("fit").style.width = w + "px"; $("fit").style.height = 800 * s + "px"; }
+window.onresize = () => { fit(); placeBadges(); }; fit(); draw();
+</script>
+</body>
+</html>

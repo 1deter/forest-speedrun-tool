@@ -6,6 +6,51 @@ without cluttering the official version of the tool and making it very
 sleek UX and UI wise"). A short plan: what exists, three options, a
 recommendation. The author picks; then the picked option is built lean.
 
+## Picked (author, 2026-12-11)
+
+- **Option A, with watching replays in game** (more convenient, faster,
+  finer controls than the site). The site's map also draws several runs
+  at once in this build, and a single run alone.
+- **No ghost, line or other drawing in official runs** - B is dropped.
+- **The board, as mocked** (`docs/mocks/T-0545.html`): references,
+  not templates - speedrun.com (category tabs, a difficulty row, gold /
+  silver / bronze), Momentum Mod and ksf.surf (a board per map with a
+  few filters and a replay to watch); none copied, kept simple. Below
+  the run's start in the Runs tab: the board always shows (no fold), its
+  header your rank and PB, filters Top times / Recent / My runs, a
+  scrolling list (50 loaded, the rest on the site), your row
+  highlighted and pinned when scrolled away, "vs you" on every row. A
+  click on a run shows it **against your splits** beside the list (time
+  at each of your split points, each segment's gain or loss), with
+  Compare, Watch and On the website.
+- **Open for the author:** where the in-game Watch lives (below).
+- **Replays: 60 Hz and better visuals** - a follow-up with the author
+  (below).
+
+### Open: Watch in game and the run file
+
+The replay camera is practice-file code today (it holds the player and
+flies the game's camera through a second FreeCam). Watching in game from
+the run file means either moving it into the run file - usable only
+outside an official attempt (refused while one runs; the attempt's end
+or a reset comes first) - which widens rule 12's "no practice tool in
+the run file" by one viewer; or Watch in game only when the practice
+file is loaded (the run file alone opens the site). The first is what
+the author asked for; it is a rule change, so it is the author's call.
+
+### Replays: 60 Hz and visuals (to talk through with the author)
+
+- **60 Hz**: `RunRecorder.SampleInterval` is 1/30 s for the position
+  (`s|`) and look (`l|`) tracks. 60 Hz doubles those two tracks (a 137 s
+  `.run` is 143 KB today, so roughly 250 KB; ~1 MB a 10 min run before
+  compression); below 60 fps it records every frame. Replays play the
+  look between samples, so smoothness also depends on the playback's
+  interpolation, not only the rate - both are worth measuring.
+- Visual ideas to weigh: the arms (T-0387's track) in first person, a
+  smooth camera on fast turns, the player's body in chase view, the
+  held item, the key overlay on screen, a trail fading behind the
+  ghost, side-by-side split view of two runs.
+
 ## What exists today (2026-12-11)
 
 | Piece | Run file | Practice file | Site |
@@ -172,8 +217,8 @@ to the attempt (run-mode.md *Not yet*; T-0281's answer: link it).
 
 ## Proposed words (runner-facing; reviewed at the milestone)
 
-Sentence case, like the window's other buttons: Board (the fold;
-"Board · #14 · 12:31") · rank, runner, time · You (your pinned row) ·
+Capitals, like every label of the redesign (T-0482): BOARD ("BOARD ·
+YOU #14 · 27:41.3") · rank, runner, time · You (your pinned row) ·
 Compare / Watch (a selected row's buttons) · "Compared to: <runner>
 <time>" on the *Compare to* row · More on the website · "No runs yet" ·
 "Board · loading" · "Board not loaded - the site did not answer" ·

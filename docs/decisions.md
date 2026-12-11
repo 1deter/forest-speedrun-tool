@@ -1261,3 +1261,21 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   2026-12-11, on T-0544): the practice spot editor lost its Run row; a
   way to practise a run's new-game start may come later, or may already
   be covered by custom splits and checkpoints (inbox).
+- **Leaderboards in the run file** (author, 2026-12-11, T-0545 on
+  docs/run-file-boards.md): option A - a category board in the Runs
+  tab, pick any run to compare against (its times drive the splits and
+  the delta) - **with watching replays in game** (more convenient,
+  faster, finer replay controls than the site). Modelled on Momentum
+  Mod's leaderboards and KSF's, adapted: category -> board with times
+  and deltas, scrolling past the top 10 like speedrun.com, filters (top
+  times, most recent ...), your own run highlighted or beside the list,
+  and a breakdown of another run against *your* splits (where you gain
+  or lose). The author wants a mock first. The site's map draws several
+  runs at once in this build, and can show a single run alone.
+  Replays: raise the sampling to 60 Hz (smoother, fine mouse movement)
+  and look for where replay visuals can improve - a follow-up with the
+  author.
+- **No ghost, line or other drawing in official runs** (author,
+  2026-12-11): "we don't want this or any other visual drawings like
+  lines in official runs for sure". Option B's ghost is dropped, not
+  waiting on the moderators.
