@@ -583,18 +583,37 @@ namespace ForestOverlay.Modules
             YouOf(b);
             _pickedRun = PickedRunOf(b);
 
-            if (SideBySide)
+            bool side = SideBySide;
+            if (side != _heldSide) { _heldSide = side; _boardHeldH = 0f; _pickHeldH = 0f; }
+            if (side)
             {
                 float lw = Mathf.Floor((w - Gap) * 0.5f);
-                float yl = DrawBoard(0f, y, lw, viewH, b, cat, diff);
-                float yr = DrawPicked(lw + Gap, y, w - lw - Gap, b, cat);
+                float yl = Held(ref _boardHeldH, y, DrawBoard(0f, y, lw, viewH, b, cat, diff));
+                float yr = Held(ref _pickHeldH, y, DrawPicked(lw + Gap, y, w - lw - Gap, b, cat));
                 return Mathf.Max(yl, yr) + 8f;
             }
-            float y1 = DrawBoard(0f, y, w, viewH, b, cat, diff) + 10f;
+            float y1 = Held(ref _boardHeldH, y, DrawBoard(0f, y, w, viewH, b, cat, diff)) + 10f;
             _pickTop = y1;
-            _pickBottom = DrawPicked(0f, y1, w, b, cat) + 8f;
+            _pickBottom = Held(ref _pickHeldH, y1, DrawPicked(0f, y1, w, b, cat)) + 8f;
             return _pickBottom;
         }
+
+        // The board and the picked run keep the tallest height they have had
+        // since the tab opened (I-0028): a board loading or a shorter one
+        // never pulls what is under it up and back down, and the page's
+        // scroll bar does not come and go.
+        private float _boardHeldH, _pickHeldH;
+        private bool _heldSide;
+
+        private static float Held(ref float held, float top, float bottom)
+        {
+            float h = bottom - top;
+            if (h > held) held = h;
+            return top + held;
+        }
+
+        /// The tab opened again: heights start over.
+        private void ForgetHeldHeights() { _boardHeldH = 0f; _pickHeldH = 0f; }
 
         private CategoryRun PickedRunOf(BoardState b)
         {

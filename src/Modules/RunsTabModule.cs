@@ -134,7 +134,7 @@ namespace ForestOverlay.Modules
         /// the two sections is built only then, and at once when the tab opens.
         public void TabShown(bool showing)
         {
-            if (showing && !_wasShowing) { _pickMsg = ""; _cmpMsgUntil = 0f; ForgetYou(); }   // a stale line from last time is not shown again
+            if (showing && !_wasShowing) { _pickMsg = ""; _cmpMsgUntil = 0f; ForgetYou(); ForgetHeldHeights(); }   // a stale line from last time is not shown again
             if (showing && !_wasShowing && _timer != null) _timer.ResetRunnerEdit();   // re-read the Steam name and the setting
             if (showing && !_wasShowing && _own != null) _own.Invalidate();   // read the attempt files again
             if (showing && !_wasShowing && _runMode != null) _runMode.RunsTabOpened();
