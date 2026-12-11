@@ -414,14 +414,14 @@ def file_tasks(findings, tasks, add):
 
 
 def add_task(task):
-    r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "tasks.py"), "add", task["title"],
-                        "--area", task["area"], "--source", task["source"], "--priority", "4",
-                        "--needs", "none", "--behavior", task["behavior"],
-                        "--notes", "Filed by the weekly cleanup (skill weekly-cleanup)."],
+    # Into the inbox, not the task list (T-0609): main promotes what is worth a task.
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "tasks.py"), "inbox", "add",
+                        "%s: %s" % (task["title"], task["behavior"]), "--area", task["area"],
+                        "--source", task["source"], "--proof", "scripts/audit.py (weekly cleanup)"],
                        cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
     if r.returncode != 0:
         raise RuntimeError(r.stderr.strip() or r.stdout.strip())
-    print("filed " + r.stdout.strip())
+    print("to the inbox: " + r.stdout.strip())
 
 
 def report(findings):
@@ -459,8 +459,9 @@ def main(argv=None):
     if a.file:
         sys.path.insert(0, os.path.join(ROOT, "scripts"))
         import tasks as taskfile
-        filed = file_tasks(findings, taskfile.load(), add_task)
-        print("filed %d task(s)" % len(filed))
+        # an open, promoted or dropped inbox item of the same source keeps it from being filed again
+        filed = file_tasks(findings, taskfile.load() + taskfile.inbox_load(), add_task)
+        print("%d item(s) to the inbox" % len(filed))
     return 0
 
 

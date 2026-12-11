@@ -58,6 +58,9 @@ NEEDS = ["none", "bridge", "author-eyes", "tester", "moderators", "author-decisi
 AREAS = ["plugin", "site", "bot", "knowledge", "harness", "docs", "release", "research"]
 LAYERS = ["spec", "context", "environment", "verification", "state"]
 DONE = ("confirmed", "wontfix")
+# Open tasks (not DONE) an area may hold before `add` refuses a new one (T-0609, author 2026-12-11).
+AREA_CAP = 40
+INBOX = os.path.join(ROOT, "tasks", "inbox.jsonl")
 # How hard a task is, set at contract time (T-0313, author 2026-10-11): loop.py routes the work by it.
 # Unset = normal = the area agent at its frontmatter defaults.
 TIERS = ["easy", "normal", "hard"]
@@ -1290,7 +1293,26 @@ def parse_scores(text):
 
 # ---------------------------------------------------------------- commands
 
+def cap_check(tasks, a):
+    """Filing has a cost (T-0609, author 2026-12-11): an area with AREA_CAP or more open tasks takes no new
+    one unless --over-limit says why, or --fault gives the proof of a fault in shipped behaviour (a crash
+    is filed whatever the count). Returns the line the task's notes get, or None."""
+    over, fault = (getattr(a, "over_limit", None) or "").strip(), (getattr(a, "fault", None) or "").strip()
+    if fault:
+        return "Fault in shipped behaviour, proof: " + fault
+    n = len([t for t in tasks if t["area"] == a.area and t["status"] not in DONE])
+    if n < AREA_CAP:
+        return None
+    if over:
+        return "Filed over the %s cap (%d open): %s" % (a.area, n, over)
+    raise TaskError("%s has %d open tasks (cap %d)" % (a.area, n, AREA_CAP),
+                    "filing has a cost: past the cap, new ideas go to the inbox (docs/areas/workflow.md *The inbox*)",
+                    "`tasks.py inbox add \"...\" --area %s --source ...`; a proven fault: --fault \"<proof>\"; "
+                    "the author's call: --over-limit \"<reason>\"" % a.area)
+
+
 def cmd_add(tasks, a):
+    capped = cap_check(tasks, a)
     t = {"id": new_id(tasks), "title": a.title.strip(), "area": a.area, "priority": a.priority,
          "status": "todo", "needs": a.needs, "question": a.question, "behavior": a.behavior,
          "scope": a.scope, "verify": a.verify or [], "keep": a.keep, "qa": a.qa,
@@ -1302,6 +1324,8 @@ def cmd_add(tasks, a):
         t["needs"] = "author-decision"
     if getattr(a, "fixes", None):
         t["fixes"] = normalise_id(a.fixes)
+    if capped:
+        t["notes"] = ((t.get("notes") or "") + "\n" + capped).strip()
     set_routing(t, a)
     set_hold(t, a)
     tasks.append(t)
@@ -1435,6 +1459,74 @@ def cmd_note(tasks, a):
     return t
 
 
+# ---------------------------------------------------------------- inbox
+
+# Ideas found while working (agents, reviews, audits) land here, not on the task list (T-0609). Main
+# promotes an item with the author present, or alone at session start when it is a proven fault in
+# shipped behaviour or a gap in a written v1.0 scope item that needs no design or scope choice
+# (docs/areas/workflow.md *The inbox*). Items are kept after promote / drop so their ids stay unique.
+
+def inbox_load(path=None):
+    path = path or INBOX
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as f:
+        return [json.loads(l) for l in f if l.strip()]
+
+
+def inbox_save(items, path=None):
+    path = path or INBOX
+    tmp = "%s.tmp.%d" % (path, os.getpid())  # a reader sees the old file or the new one, as save() does
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        f.write("".join(json.dumps(i, ensure_ascii=False) + "\n" for i in items))
+    os.replace(tmp, path)
+
+
+def inbox_line(i):
+    return "%s %-9s %-9s %s  (%s%s)" % (i["id"], i["status"], i["area"], i["text"], i.get("source") or "?",
+                                        "; proof: " + i["proof"] if i.get("proof") else "")
+
+
+def inbox_find(items, iid):
+    iid = iid.strip().upper()
+    if not iid.startswith("I-"):
+        iid = "I-" + iid
+    iid = "I-%04d" % int(iid[2:]) if iid[2:].isdigit() else iid
+    for i in items:
+        if i["id"] == iid:
+            if i["status"] != "open":
+                raise TaskError("%s is %s" % (iid, i["status"]), "only open items are promoted or dropped",
+                                "`tasks.py inbox list --all`")
+            return i
+    raise TaskError("no inbox item %s" % iid, "ids come from `tasks.py inbox list`", "`tasks.py inbox list`")
+
+
+def cmd_inbox(tasks, a, items):
+    """Returns (task or None, the line to print). Changes `items` (and `tasks` on promote) in place."""
+    if a.inbox_cmd == "add":
+        if not (a.source or "").strip():
+            raise TaskError("no --source", "an inbox item says where it came from", "--source forest-ux:<date>")
+        n = max([int(i["id"][2:]) for i in items] or [0]) + 1
+        i = {"id": "I-%04d" % n, "at": today(), "area": a.area, "text": a.text.strip(),
+             "source": a.source.strip(), "proof": (a.proof or "").strip() or None, "status": "open"}
+        items.append(i)
+        return None, inbox_line(i)
+    i = inbox_find(items, a.item)
+    if a.inbox_cmd == "drop":
+        i.update(status="dropped", closed=today(), reason=a.reason)
+        return None, inbox_line(i)
+    proof = (a.fault or "").strip()
+    add = argparse.Namespace(
+        title=a.title or i["text"], area=i["area"], priority=a.priority, needs="none", question=None,
+        behavior=a.behavior, scope=None, verify=[], keep=None, qa=None, checker=None,
+        source=("inbox:%s %s" % (i["id"], i.get("source") or "")).strip(), blocked_by=[], notes=i.get("proof") and
+        "Inbox proof: " + i["proof"], fixes=a.fixes, tier=None, route=None, hold=None,
+        over_limit=a.over_limit, fault=proof)
+    t = cmd_add(tasks, add)
+    i.update(status="promoted", closed=today(), task=t["id"], by=a.by)
+    return t, line(t)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -1442,6 +1534,10 @@ def main(argv=None):
     def routing(sp):
         sp.add_argument("--tier", choices=TIERS, help="easy / normal / hard: how loop.py routes the work (T-0313)")
         sp.add_argument("--route", help="agent/model/effort override (/haiku/: an empty part keeps the tier's); none drops it")
+
+    def cap_args(sp):
+        sp.add_argument("--over-limit", metavar="REASON", help="file in an area past its cap (the author's call)")
+        sp.add_argument("--fault", metavar="PROOF", help="a fault in shipped behaviour, with its proof: never capped")
 
     def common(sp, setting=False):
         sp.add_argument("--behavior")
@@ -1478,6 +1574,27 @@ def main(argv=None):
     sp.add_argument("title")
     sp.add_argument("--source")
     common(sp)
+    cap_args(sp)
+    sp = sub.add_parser("inbox", help="ideas waiting to become tasks (T-0609)")
+    ib = sp.add_subparsers(dest="inbox_cmd", required=True)
+    s2 = ib.add_parser("add")
+    s2.add_argument("text")
+    s2.add_argument("--area", choices=AREAS, required=True)
+    s2.add_argument("--source", required=True)
+    s2.add_argument("--proof", help="a repro, log line, screenshot or IL/dump fact")
+    s2 = ib.add_parser("list")
+    s2.add_argument("--all", action="store_true", help="promoted and dropped items too")
+    s2 = ib.add_parser("promote")
+    s2.add_argument("item")
+    s2.add_argument("--by", required=True)
+    s2.add_argument("--title")
+    s2.add_argument("--behavior")
+    s2.add_argument("--priority", type=int, choices=[1, 2, 3, 4], default=3)
+    s2.add_argument("--fixes")
+    cap_args(s2)
+    s2 = ib.add_parser("drop")
+    s2.add_argument("item")
+    s2.add_argument("--reason", required=True)
     sp = sub.add_parser("start")
     sp.add_argument("id")
     sp.add_argument("--by", required=True)
@@ -1533,8 +1650,12 @@ def main(argv=None):
             stream.reconfigure(encoding="utf-8", errors="replace")
 
     try:
-        if a.cmd in ("list", "next", "show", "brief", "stats", "check", "qa-todo", "precheck"):
+        if a.cmd in ("list", "next", "show", "brief", "stats", "check", "qa-todo", "precheck") or (
+                a.cmd == "inbox" and a.inbox_cmd == "list"):
             return run(a)
+        if a.cmd == "inbox":
+            with locked(), locked(INBOX):
+                return run(a)
         if a.cmd == "set" and a.status == "built":
             # the built gate's precheck reads git: outside the lock (slow git calls stay out of it)
             tasks = load()
@@ -1593,6 +1714,16 @@ def run(a):
         elif a.cmd == "render":
             save(tasks)
             print("rendered " + os.path.relpath(VIEW, ROOT))
+        elif a.cmd == "inbox" and a.inbox_cmd == "list":
+            items = [i for i in inbox_load() if a.all or i["status"] == "open"]
+            print("\n".join(inbox_line(i) for i in items) or "(inbox empty)")
+        elif a.cmd == "inbox":
+            items = inbox_load()
+            t, out = cmd_inbox(tasks, a, items)
+            if t:
+                save(tasks)
+            inbox_save(items)
+            print(out)
         elif a.cmd == "lift":
             held = lift(tasks, a.name.strip())
             save(tasks)

@@ -803,5 +803,94 @@ class AtomicSave(unittest.TestCase):
             self.assertEqual(os.listdir(d), ["f.txt"])
 
 
+class CapAndInbox(unittest.TestCase):
+    """Filing has a cost (T-0609): the per-area cap and the inbox."""
+
+    def add_args(self, **kw):
+        a = dict(title="new", area="plugin", priority=3, needs="none", question=None, behavior=None, scope=None,
+                 verify=[], keep=None, qa=None, checker=None, source="x", blocked_by=[], notes=None, fixes=None,
+                 tier=None, route=None, hold=None, over_limit=None, fault=None)
+        a.update(kw)
+        return argparse.Namespace(**a)
+
+    def full(self, area="plugin"):
+        ts = [task("T-%04d" % (n + 1), area=area) for n in range(T.AREA_CAP)]
+        ts.append(task("T-0999", area=area, status="confirmed"))  # done work does not count
+        return ts
+
+    def test_under_the_cap_files(self):
+        ts = self.full()[:T.AREA_CAP - 1]
+        self.assertIsNone(T.cmd_add(ts, self.add_args())["notes"])
+
+    def test_at_the_cap_refused_with_the_way_out(self):
+        with self.assertRaises(T.TaskError) as e:
+            T.cmd_add(self.full(), self.add_args())
+        self.assertIn("plugin has %d open tasks (cap %d)" % (T.AREA_CAP, T.AREA_CAP), str(e.exception))
+        self.assertIn("inbox add", str(e.exception))
+        T.cmd_add(self.full(), self.add_args(area="site"))  # another area is not capped by plugin's count
+
+    def test_over_limit_and_fault_pass_and_say_so(self):
+        t = T.cmd_add(self.full(), self.add_args(over_limit="author asked"))
+        self.assertIn("over the plugin cap (%d open): author asked" % T.AREA_CAP, t["notes"])
+        t = T.cmd_add(self.full(), self.add_args(fault="crash in LogOutput.log line 12"))
+        self.assertIn("proof: crash in LogOutput.log line 12", t["notes"])
+        with self.assertRaises(T.TaskError):
+            T.cmd_add(self.full(), self.add_args(over_limit="  ", fault=""))  # blank reasons do not count
+
+    def inbox(self, cmd, **kw):
+        a = dict(inbox_cmd=cmd, text=None, area="plugin", source="forest-ux:2026-12-11", proof=None, item=None,
+                 by="main", title=None, behavior=None, priority=3, fixes=None, over_limit=None, fault=None,
+                 reason=None)
+        a.update(kw)
+        return argparse.Namespace(**a)
+
+    def test_inbox_round_trip(self):
+        ts, items = [task("T-0001")], []
+        T.cmd_inbox(ts, self.inbox("add", text=" idea one ", proof="shot.png"), items)
+        T.cmd_inbox(ts, self.inbox("add", text="idea two"), items)
+        self.assertEqual([i["id"] for i in items], ["I-0001", "I-0002"])
+        self.assertEqual(items[0]["text"], "idea one")
+        t, out = T.cmd_inbox(ts, self.inbox("promote", item="1", fault="shot.png shows it"), items)
+        self.assertEqual(t["id"], "T-0002")
+        self.assertEqual(t["source"], "inbox:I-0001 forest-ux:2026-12-11")
+        self.assertIn("Inbox proof: shot.png", t["notes"])
+        self.assertEqual((items[0]["status"], items[0]["task"]), ("promoted", "T-0002"))
+        self.assertEqual(T.cmd_inbox(ts, self.inbox("drop", item="i-2", reason="not v1.0"), items)[0], None)
+        self.assertEqual(items[1]["status"], "dropped")
+        with self.assertRaises(T.TaskError):
+            T.cmd_inbox(ts, self.inbox("drop", item="I-0002", reason="again"), items)  # only open items
+        T.cmd_inbox(ts, self.inbox("add", text="idea three"), items)
+        self.assertEqual(items[2]["id"], "I-0003")  # ids stay unique after promote / drop
+
+    def test_promote_respects_the_cap(self):
+        items = []
+        T.cmd_inbox([], self.inbox("add", text="nice to have"), items)
+        with self.assertRaises(T.TaskError):
+            T.cmd_inbox(self.full(), self.inbox("promote", item="I-0001"), items)
+        self.assertEqual(items[0]["status"], "open")  # a refused promote leaves the item in the inbox
+
+    def test_inbox_file_round_trip(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "inbox.jsonl")
+            self.assertEqual(T.inbox_load(path), [])
+            items = []
+            T.cmd_inbox([], self.inbox("add", text="Ünïcode idea"), items)
+            T.inbox_save(items, path)
+            self.assertEqual(T.inbox_load(path), items)
+
+    def test_cli_parses(self):
+        seen = []
+        saved = (T.run, T.locked)
+        T.run, T.locked = (lambda a: seen.append(a) or 0), (lambda *a, **k: _Null())
+        try:
+            self.assertEqual(T.main(["inbox", "promote", "3", "--by", "main", "--fault", "log line"]), 0)
+            self.assertEqual(T.main(["add", "x", "--area", "site", "--over-limit", "author"]), 0)
+            self.assertEqual(T.main(["inbox", "list"]), 0)
+        finally:
+            T.run, T.locked = saved
+        self.assertEqual((seen[0].inbox_cmd, seen[0].item, seen[0].fault), ("promote", "3", "log line"))
+        self.assertEqual(seen[1].over_limit, "author")
+
+
 if __name__ == "__main__":
     unittest.main()

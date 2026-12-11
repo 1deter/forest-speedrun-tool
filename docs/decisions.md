@@ -131,7 +131,18 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   reviews at milestones"): new runner-facing text is the maker's choice,
   plain and in line with docs/ux.md and `knowledge/glossary.md`; the
   checker and forest-ux do not block or park on wording, they may note it.
-  Intent, design and scope are still asked (router rule 5).
+  Intent, design and scope are still asked (router rule 5). Repeated
+  2026-12-11, wider: nothing waits for the author's wording before it
+  goes out - tasks, inbox promotion, checks, releases; the author gives
+  feedback once it has shipped.
+- **Filing has a cost** (author, 2026-12-09 / 11, T-0609): ideas found
+  while working go to an inbox, not the task list; an area with 40 open
+  tasks takes no new one without a reason. Main promotes inbox items with
+  the author present, or alone at session start when the item is a fault
+  in shipped behaviour or a gap in a written v1.0 scope item, has proof,
+  and needs no design or scope choice. A proven fault is never held back
+  by the cap ("you just wouldn't file a fix for a crash if the cap is
+  present? seems counterintuitive"). Mechanics: workflow.md *The inbox*.
 - **Functionality first, polish after** (author, 2026-12-09: "let's start
   by building functionality first, then we can make everything pretty"):
   across the plugin, the replay system, the site and the bot, new work

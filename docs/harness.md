@@ -1109,3 +1109,9 @@ Asked after the deeper pass; each replaces an "open question" above.
   every rule, skill, brief and hook tagged fact / guardrail / workflow
   with what enforces it and which model reads it; a five-item review
   queue for 12d (*Component inventory*). Stale rule-2 references: T-0560.
+- 2026-12-11: filing has a cost (T-0609, author): ideas go to an inbox
+  (`tasks.py inbox`), main promotes with the author or alone for proven
+  faults / v1.0 gaps; a cap of 40 open tasks per area on `tasks.py add`
+  (`--fault` and `--over-limit` pass it); session start shows filed vs
+  confirmed this week and the inbox. Before: W50 to 2026-12-11, 60 filed,
+  24 confirmed; plugin 157 open. Mechanics: workflow.md *The inbox*.

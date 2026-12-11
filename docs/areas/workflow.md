@@ -80,9 +80,11 @@ for the author at its top. Detail stays in the docs each task's `notes`
 names (backlog.md, investigations.md, run-mode.md ...). Start a task with
 `tasks.py start T-n --by <name>` (it asks for the contract), record proof
 with `tasks.py evidence`; behaviour changes are confirmed by a checker,
-never their maker (author, 2026-10-07; *The checker* below). New requests become tasks
-(`tasks.py add`), with their detail in backlog.md when it is long; the
-author's feature list (*Next up* until 2026-10-07) is P2-P4 there.
+never their maker (author, 2026-10-07; *The checker* below). The
+author's requests become tasks (`tasks.py add`), with their detail in
+backlog.md when it is long; ideas found while working go to the inbox
+first (*The inbox* below). The author's feature list (*Next up* until
+2026-10-07) is P2-P4 there.
 A bug in finished work (built, released or confirmed) is filed with
 `--fixes T-n` naming the task that shipped it: it counts against that
 task's loop round (T-0608; *The loop* below).
@@ -101,6 +103,30 @@ starts, `tasks.py lift "v1 group 4"` clears every task under that name;
 Holds in use: `v1 group 4`, `after v1` (decisions.md *What v1.0 is*),
 `bot paused` (every bot / knowledge todo; *Knowledge bot*). A new task in
 one of those scopes gets the hold when it is filed.
+
+**The inbox** (T-0609, author 2026-12-11): filing has a cost. An idea
+found while working (an agent, a UX review, the weekly audit, a tester's
+request) goes to `tasks/inbox.jsonl`, one line with its source and any
+proof: `tasks.py inbox add "<idea>" --area <a> --source <where>
+[--proof "<repro, log line, shot, IL fact>"]`. `inbox list` shows the
+open items (`--all` the rest); `inbox promote I-n --by main [--title
+--behavior --priority --fault --over-limit]` turns one into a task
+(source `inbox:I-n ...`); `inbox drop I-n --reason "..."` closes it.
+Items are kept, so their ids stay unique and the audit never re-files a
+dropped one. **Who promotes:** main, with the author present; or main
+alone at session start when all three hold: (1) a fault in shipped
+behaviour (wrong behaviour, a crash, a broken page) or a gap in a
+written v1.0 scope item; (2) proof - a repro, a log line, a screenshot or
+an IL / dump fact, not a hunch; (3) no design or scope choice is needed.
+Wording is never a reason to wait (decisions.md *Wording is not asked per
+change*). Anything else waits for the author.
+**The cap:** `tasks.py add` (and a promote) refuses a new task in an area
+with 40 or more open tasks (`AREA_CAP`; every status but confirmed and
+wontfix), naming the inbox as the way out. `--fault "<proof>"` files a
+proven fault whatever the count (a crash is never held back by the cap);
+`--over-limit "<reason>"` is the author's call. Both go into the task's
+notes. Session start shows this week's filed vs confirmed, the inbox size
+and the areas at the cap.
 
 **The lock** (T-0197, T-0201): every command that changes the task file
 (`tasks.py` writers, `bump.py`, a `loop.py` park) holds `tasks/tasks.jsonl.lock`

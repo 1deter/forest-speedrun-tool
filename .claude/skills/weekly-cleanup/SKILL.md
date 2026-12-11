@@ -6,8 +6,9 @@ description: The weekly cleanup (docs/harness.md 10e, T-0014) - run scripts/audi
 # The weekly cleanup
 
 Why: stale docs, dead code and unchecked grades pile up quietly; a weekly
-pass turns each into a small task so they are worked like everything else
-(docs/harness.md 10e). It **files tasks and nothing more** - it never
+pass puts each in the inbox, where main promotes the ones worth a task
+(docs/harness.md 10e; T-0609, docs/areas/workflow.md *The inbox*). It
+**fills the inbox and nothing more** - it never
 deletes code or edits a doc itself (those are the tasks), except the
 ignore list, the grades and the log below. Dead code here is "anything
 redundant that isn't beneficial to the project long term and serves no
@@ -42,13 +43,15 @@ last *Cleanup log* row in `docs/quality.md`).
      behaviour says "remove, or record why it stays", and its owner asks
      the author if the intent is not in the docs (rule 5).
 
-3. **File the rest**, one P4 `needs: none` task per (kind, file), never a
-   second while one with the same source (`audit:<kind>:<file>`) is open
-   or wontfix:
+3. **Send the rest to the inbox**, one item per (kind, file), never a
+   second while a task or inbox item with the same source
+   (`audit:<kind>:<file>`) is open, wontfix or dropped:
    ```bash
    python scripts/audit.py --file
    ```
-   Check the filed lines it prints (`tasks.py show T-n` for one).
+   Check the lines it prints (`tasks.py inbox list`). A checked dead path
+   or unused member is a fault with proof (the audit line, your grep):
+   main may promote it alone (`inbox promote I-n --by main`).
 
 4. **Re-grade the stale quality rows** (`quality` findings, also on
    session-start's quality line): for each area, read what changed since

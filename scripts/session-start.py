@@ -535,6 +535,16 @@ def report(force_local=False):
         for t in ts:
             counts[t["status"]] = counts.get(t["status"], 0) + 1
         lines.append("tasks: " + ", ".join("%d %s" % (counts[s_], s_) for s_ in T.STATUSES if counts.get(s_)))
+        lines.append("  " + T.lead_lines(ts)[0])
+        open_by_area = {}
+        for t in ts:
+            if t["status"] not in T.DONE:
+                open_by_area[t["area"]] = open_by_area.get(t["area"], 0) + 1
+        over = ["%s %d" % kv for kv in sorted(open_by_area.items()) if kv[1] >= T.AREA_CAP]
+        inbox = [i for i in T.inbox_load() if i["status"] == "open"]
+        lines.append("  inbox: %d open item(s)%s; areas at the cap of %d: %s"
+                     % (len(inbox), " (`tasks.py inbox list`: promote or drop)" if inbox else "",
+                        T.AREA_CAP, ", ".join(over) or "none"))
         for t in ts:
             if t["status"] == "in-progress":
                 lines.append("  in progress (%s): %s" % (t.get("owner", "?"), T.line(t)))
