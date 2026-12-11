@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-273 prefixes from 1077 log calls.
+275 prefixes from 1086 log calls.
 
 ## `ActionReaders`
 
@@ -289,6 +289,15 @@ Written by CommunityModule.cs; info / warning.
 - info `Community: skipped (you have that id): <..>.`
 - warning `Community: start state of '<s.Id>' failed: <ex.Message>`
 - warning `Community: start state of '<s.Id>' not written: <err>`
+
+## `Compare`
+
+Meaning: The Runs tab's Compare to (T-0545): the runner picked a comparison - their own best / last / average / best segments, or a run from the category's board (its name, category and time); or a board run ended because the category changed, and Compare to went back to Best. Times only; an open attempt locks it.
+Written by RunTimerModule.Splits.cs; info.
+
+- info `Compare: <_boardCmp.Name>'s board run dropped, back to Best - <why>.`
+- info `Compare: to <..>.`
+- info `Compare: to <c.Name>'s run on the board (<c.CategoryId>, <..>).`
 
 ## `Component scan failed`
 
@@ -1912,9 +1921,10 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - info `Run mode: hashed <_typeHashes.Count> types of the game's code for the site to compare (<sw.ElapsedMilliseconds> ms).`
 - warning `Run mode: the game's file on disk (<..>) is not the code that was loaded (<..>).`
 - info `Run mode: <list.Count> categories from the site<..>.`
-- info `Run mode: categories Check now.`
+- info `Run mode: categories Check now.` (x2)
 - warning `Run mode: categories not fetched from <url>: <..>.`
 - warning `Run mode: categories not saved: <ex.Message>`
+- info `Run mode: category picked - <cat.Name> v<cat.Version> (<cat.Id>).`
 - info `Run mode: <_attemptId> ended (<reason>) after <_chain.Steps> step(s), <..>; last code <_chain.Code>.`
 - info `Run mode: <id> got the site's start code after <_clock.ElapsedMilliseconds> ms.`
 - info `Run mode: attempt <Ctx.Run.Attempt> is <id> (<..>).`
@@ -1982,6 +1992,15 @@ Written by IRunTimerListener.cs, RunTimerModule.cs; warning.
 - warning `Run timer: the practice listener failed in <what> (its default answer is used; warned once a minute): <e>`
 - warning `Run timer: closing the results panel failed: <e>`
 - warning `Run timer: the results panel failed (the run is saved): <e>`
+
+## `Runs board`
+
+Meaning: The Runs tab's board for a category (T-0545): a board read from the website (runs and runners on it) or one that could not be read and why (retried in 30 s); Check now when automatic refresh is off. The runner's id goes along only while uploads are on.
+Written by CategoryBoardClient.cs; info / warning.
+
+- info `Runs board: <..> - <data.Runs.Count> run(s), <data.Runners> runner(s) on the board.`
+- warning `Runs board: <..> not read - <b.Error>.`
+- info `Runs board: Check now - <..>.`
 
 ## `Savestate`
 
@@ -2621,6 +2640,7 @@ Written by PracticeModule.cs, RunUploadModule.cs; info / warning.
 - warning `Upload: register failed: <..>.`
 - info `Upload: registered on <baseUrl> as '<name>' (<id>).`
 - warning `Upload: runner <id> is registered already (409); uploads paused.`
+- info `Upload: sending finished runs and run attempts to the website <..> (the Runs tab).`
 - info `Upload: sending finished runs to the website <..>.`
 - warning `Upload: start state not queued: <ex.Message>`
 - info `Upload: the site has no start state for '<b.Segment.Id>' - not sent: <why>.`

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using BepInEx.Configuration;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
@@ -88,6 +89,7 @@ namespace ForestOverlay.Modules
             _ngShown = cat;
             if (cat == null || !cat.StartsAsNewGame) { _ngDiffs = new string[0]; _ngDiffText = new GUIContent[0]; _ngReason.text = ""; return; }
             NewGamePick.Get(_ngPicksCfg.Value, cat, out _ngDifficulty, out _ngSpawn);
+            _ngDifficulty = RunsBoard.StripDifficulty(cat, _ngDifficulty);   // Hard Survival counts as Hard
             _ngDiffs = cat.NewGameDifficulties();
             _ngDiffText = new GUIContent[_ngDiffs.Length];
             for (int i = 0; i < _ngDiffs.Length; i++) _ngDiffText[i] = new GUIContent(DifficultyName(_ngDiffs[i]));
@@ -100,6 +102,112 @@ namespace ForestOverlay.Modules
             _ngDirty = true;
             Ctx.Log.LogInfo("Run mode: new game pick - " + cat.Name + ", " + difficulty + ", " +
                             (spawn.Length > 0 ? NewGamePick.SpawnLabel(Array.FindIndex(PlaneSites.All, delegate(PlaneSites.Site s) { return s.Marker == spawn; })) + " (" + spawn + ")" : "no spawn") + ".");
+        }
+
+        // ------------------------------------------------------------------
+        // The Runs tab's strip (T-0545 slice 2): what the tab reads and drives.
+        // ------------------------------------------------------------------
+
+        /// The picked category starts as a new game (it has a difficulty and a spawn to pick).
+        public bool StripNewGame { get { return Picked != null && Picked.StartsAsNewGame; } }
+
+        /// The difficulties the dropdown offers for the picked category (no
+        /// Hard Survival: it counts on the Hard board); one entry or none =
+        /// no dropdown.
+        public string[] DifficultyChoices { get { return RunsBoard.Difficulties(Picked); } }
+
+        /// The picked difficulty ("" when the category is not a new-game one).
+        public string Difficulty
+        {
+            get { RefreshNewGamePick(); return StripNewGame ? _ngDifficulty : ""; }
+        }
+
+        /// Sets the difficulty (one of DifficultyChoices). False while run mode is on.
+        public bool SetDifficulty(string difficulty)
+        {
+            RunCategory cat = Picked;
+            if (cat == null || !cat.StartsAsNewGame || Ctx.Run.Active) return false;
+            if (Array.IndexOf(RunsBoard.Difficulties(cat), difficulty) < 0) return false;
+            RefreshNewGamePick();
+            if (difficulty == _ngDifficulty) return true;
+            SetPick(cat, difficulty, _ngSpawn);
+            return true;
+        }
+
+        /// The plane spawn's marker ("planecrashPos3"; "" = none picked and the category suggests none).
+        public string Spawn
+        {
+            get { RefreshNewGamePick(); return StripNewGame ? _ngSpawn : ""; }
+        }
+
+        /// The marker the category suggests ("" = none): shown first, marked SUGGESTED.
+        public string SuggestedSpawn { get { return Picked != null ? Picked.Spawn : ""; } }
+
+        /// Sets the plane spawn (a PlaneSites marker). False while run mode is on.
+        public bool SetSpawn(string marker)
+        {
+            RunCategory cat = Picked;
+            if (cat == null || !cat.StartsAsNewGame || Ctx.Run.Active || PlaneSites.Find(marker) == null) return false;
+            RefreshNewGamePick();
+            if (marker == _ngSpawn) return true;
+            SetPick(cat, _ngDifficulty, marker);
+            return true;
+        }
+
+        /// Why Start is greyed ("" = it can start).
+        public string StartBlockedReason
+        {
+            get
+            {
+                if (!OfficialRunsAllowed) return PackBlockedText.text;
+                RunCategory cat = Picked;
+                if (cat == null) return "Pick a category first.";
+                if (!cat.StartsAsNewGame) return "";   // started by hand: Start run mode
+                RefreshNewGamePick();
+                return NewGamePick.BlockedReason(cat, _ngDifficulty, _ngSpawn) ?? "";
+            }
+        }
+
+        /// A start's load is under way (Start is greyed).
+        public bool StartBusy { get { return (Ctx.RunStart != null && Ctx.RunStart.Busy) || _spotStarting; } }
+
+        /// An attempt is open (Start reads Reset; the comparison is locked).
+        public bool AttemptOpen { get { return _attemptOpen; } }
+
+        /// Run mode is on (an attempt may or may not be open).
+        public bool RunModeOn { get { return Ctx.Run.Active; } }
+
+        /// The Start / Reset click: a new game for a new-game category, else run mode by hand.
+        public void StartRun()
+        {
+            RunCategory cat = Picked;
+            if (cat != null && cat.StartsAsNewGame) StartNewGame("button");
+            else StartByHand();
+        }
+
+        /// End run mode takes two clicks: the first arms it (EndConfirming), the second ends.
+        public bool EndConfirming { get { return Time.unscaledTime < _confirmUntil; } }
+
+        /// One click of End run mode; true when it ended run mode.
+        public bool EndRunModeClick()
+        {
+            if (!Ctx.Run.Active) return false;
+            if (EndConfirming) { _confirmUntil = 0f; EndRunMode(); return true; }
+            _confirmUntil = Time.unscaledTime + 4f;
+            _nextText = 0f;
+            return false;
+        }
+
+        /// The last attempt's report: only its NOT OK findings, one line each
+        /// (without the "NOT OK" word); empty when it is clean or there is none.
+        public List<string> NotOkFindings()
+        {
+            List<string> bad = new List<string>();
+            if (_report == null) return bad;
+            List<string> f = _report.Findings();
+            for (int i = 0; i < f.Count; i++)
+                if (f[i].StartsWith("NOT OK  ", StringComparison.Ordinal)) bad.Add(f[i].Substring(8));
+            return bad;
         }
 
         /// The Runs tab's new-game rows (picks, Start / Reset, why it is greyed); returns the new y.

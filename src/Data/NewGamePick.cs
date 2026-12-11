@@ -7,7 +7,8 @@ namespace ForestOverlay.Data
     // The Runs tab's new-game start picks (T-0539; author 2026-12-09): for a
     // category with `start = newgame`, the difficulty (only when the
     // category allows more than one) and the plane spawn of the 12. No
-    // default spawn - Start waits for a pick - and the pick is remembered
+    // default spawn of our own (the category's suggested one, when it has
+    // one, until the runner picks) - Start waits for a pick - and the pick is remembered
     // per category (one config string, "id=Difficulty planecrashPosN;...").
     // Runners see the sites' names (PlaneSites.Site.Name, T-0596), never the
     // marker.
@@ -29,7 +30,9 @@ namespace ForestOverlay.Data
             string d, m;
             Find(stored, cat != null ? cat.Id : "", out d, out m);
             difficulty = Difficulty(cat, d);
-            spawn = PlaneSites.Find(m) != null ? m : "";
+            // Nothing stored (or a site that is gone): the category's suggested spawn (T-0545 slice 2);
+            // the runner's own pick always wins.
+            spawn = PlaneSites.Find(m) != null ? m : (cat != null && PlaneSites.Find(cat.Spawn) != null ? cat.Spawn : "");
         }
 
         /// The difficulty to start at: `want` when the category allows it, else Normal when it does, else the first it allows.

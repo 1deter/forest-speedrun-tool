@@ -488,6 +488,23 @@ namespace ForestOverlay.Modules
                             (yes ? "finished runs and run attempts are sent to the website." : "nothing is sent to the website."));
         }
 
+        /// The Runs tab's Upload switch (T-0545 slice 2): finished runs and
+        /// run attempts together, as the one-time question sets them, and a
+        /// switch used by hand answers that question too.
+        public void SetUploads(bool on)
+        {
+            if (_enabled.Value == on && _attemptsOn.Value == on) return;
+            MarkAsked();
+            _enabled.Value = on;
+            _attemptsOn.Value = on;
+            _tokenBad = false;
+            _nextTry = 0f;
+            _nextAttemptTry = 0f;
+            _nextText = 0f;
+            if (on) _state = "on";
+            Ctx.Log.LogInfo("Upload: sending finished runs and run attempts to the website " + (on ? "on" : "off") + " (the Runs tab).");
+        }
+
         // --- the bridge's switches (T-0500) --------------------------------------
 
         private readonly SwitchMemory _bridgeUploads = new SwitchMemory();
@@ -575,6 +592,8 @@ namespace ForestOverlay.Modules
                 _nextText = 0f;
                 if (on) _state = "on";
             }
+            // (The practice file's Runs tab keeps this switch for the runs alone; the run file's
+            // Runs tab uses SetUploads, runs and attempts together.)
             y += 22f;
             y += UiText.Draw(0, y, w, _stateText);
 
