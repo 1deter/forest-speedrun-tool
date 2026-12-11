@@ -16,7 +16,7 @@ namespace ForestOverlay.Modules
     // The run mode and upload modules stay the owners of their state; this
     // one only lays them out.
     // ------------------------------------------------------------------
-    public sealed class RunsTabModule : OverlayModule
+    public sealed partial class RunsTabModule : OverlayModule
     {
         public override ModuleKind Kind { get { return ModuleKind.Core; } }
 
@@ -130,6 +130,7 @@ namespace ForestOverlay.Modules
         /// the two sections is built only then, and at once when the tab opens.
         public void TabShown(bool showing)
         {
+            if (showing && !_wasShowing && _timer != null) _timer.ResetRunnerEdit();   // re-read the Steam name and the setting
             if (showing && !_wasShowing && _own != null) _own.Invalidate();   // read the attempt files again
             if (showing && !_wasShowing && _runMode != null) _runMode.RunsTabOpened();
             _wasShowing = showing;
@@ -176,17 +177,5 @@ namespace ForestOverlay.Modules
 
         private static readonly GUIContent TextUpload = new GUIContent("Upload to the website");
         private static readonly GUIContent TipUpload = new GUIContent("Finished runs go to forest.deter.cloud automatically, under your runner name; the queue and refused files are here.");
-
-        public override void DrawTab(Rect area)
-        {
-            float w = area.width, h = area.height;
-            bool scrolls = _pageH > h;
-            float cw = scrolls ? w - 20f : w;
-            _scroll = WinPx.BeginScrollView(new Rect(0, 0, w, h), _scroll, new Rect(0, 0, cw, Mathf.Max(_pageH, h)));
-            float y = DrawModeSection(cw);
-            y = DrawUploadSection(y, cw);
-            _pageH = y + 4f;
-            WinPx.EndScrollView();
-        }
     }
 }

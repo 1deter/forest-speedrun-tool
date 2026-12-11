@@ -455,6 +455,9 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _toggleText = new GUIContent(" Upload finished runs to the website");
         private float _nextText;
 
+        /// The state line (RefreshText keeps it current), for the Runs tab.
+        public GUIContent StatusContent { get { return _stateText; } }
+
         /// Called from the Runs tab's Tick-side refresh; never allocates in draw.
         public void RefreshText()
         {

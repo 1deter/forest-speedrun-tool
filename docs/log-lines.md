@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-275 prefixes from 1086 log calls.
+276 prefixes from 1091 log calls.
 
 ## `ActionReaders`
 
@@ -2001,6 +2001,17 @@ Written by CategoryBoardClient.cs; info / warning.
 - info `Runs board: <..> - <data.Runs.Count> run(s), <data.Runners> runner(s) on the board.`
 - warning `Runs board: <..> not read - <b.Error>.`
 - info `Runs board: Check now - <..>.`
+
+## `Runs tab`
+
+Meaning: A runner action on the run file's Runs tab (T-0545): the board filter they picked (top / recent / mine), a board run they picked in the list, the board's website link they clicked (the page address; the browser opens it), or Watch clicked while it is not available yet. A warning means the browser could not be opened.
+Written by RunsTabModule.Layout.cs; info / warning.
+
+- info `Runs tab: Watch clicked - not available yet.`
+- info `Runs tab: board filter - <view> (<cat.Id>).`
+- info `Runs tab: board run picked - <..>, <..> (<b.CategoryId>).`
+- warning `Runs tab: website board not opened - <ex.Message>`
+- info `Runs tab: website board opened - <url>.`
 
 ## `Savestate`
 
