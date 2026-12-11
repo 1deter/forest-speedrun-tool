@@ -261,6 +261,10 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   ...` / `saved Slot N in N s`, then `Savestate: start state of '<id>'
   is now the slot's own save`; the tab status says `Saved.` or `Not
   saved: <reason>.`
+- **Custom starts** (events, hunger games; planned, not built): a start
+  made in the running game from a new game or another start, saved by
+  the game, with a sheet of every change shown with the run -
+  docs/save-editor.md (T-0546; the author's picks are open).
 - **In the practice file a run spot is load-only** (T-0544): its Restart
   loads its game save (or its new game) through the game's own load and
   times it as practice - never a run (`OfficialRunsAllowed`). The start

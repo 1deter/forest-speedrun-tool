@@ -2180,6 +2180,10 @@ T-0468 for the second point):
   `GreebleZonesManager.InitProxy` (fresh instance states, or the saved
   ones through `OnDeserializedProxy`), the survival book's todo list and
   bestiary, and the coop lobby.
+- **The plane axe.** A new game at control has no axe (the runner takes
+  it in the plane); a save without one is given it by the load
+  (`PlayerInventory.OnDeserialized`, bridge 2026-12-11; *Editing a
+  running game and saving it*).
 
 **The site is a function of the wall clock** (IL + bridge, 2026-12-11,
 T-0616). `setPlanePosition`'s seed is `DateEx.ToUnixTimestamp(UtcNow)` =
@@ -3696,6 +3700,112 @@ overwrites the local one; else the local one is uploaded. So a slot put
 back from a backup after a test save must get a fresh creation time
 (delete, wait past Windows' 15 s file-name tunnelling, copy - or set it),
 or the test save comes back from the cloud on the next launch.
+
+### Editing a running game and saving it: what the save keeps (IL + bridge, 2026-12-11, T-0546)
+
+Three new Normal games at Geese Lake (`Game/NewGameStart`, the slot none
+at control), edited with bridge calls, saved by the game and loaded from
+the title; `JSONLevelSerializer.SerializeLevelToFile` dumps diffed with
+`scripts/save-diff.py`. The plan built on it: docs/save-editor.md.
+
+**What a new game's save holds.** 170 stored components of 37 types,
+670 KB as JSON: `GreebleZonesManager` 320 KB, `GlobalDataSaver` 17 KB
+(858 keyed ints, keys like `sm_male_skinny_30`), `SurvivalBookTodo` 6 KB,
+`PlayerStats` 2 KB (Stamina, Health, HealthTarget, Energy, Armor, the
+armour arrays, ColdArmor, BatteryCharge, DaySurvived, NextSleepTime,
+Fullness, Thirst, Starvation, StarvationCurrentDuration, AirBreathing,
+Fuel, hairSprayFuel, Skills, Sanity, PhysicalStrength, Calories, the two
+infections, PedometerSteps, the PlayerVariation* numbers),
+`PlayerInventory` (`_possessedItems`: `_itemId`, `_amount`, `_maxAmount`,
+`_maxAmountBonus`; `_equipmentSlotsIds` x5; `_quickSelectItemIds` x4;
+`_upgradeCounters`), 58 `InventoryItemView` + 17 decaying + the map /
+robot / drawings / water skin views, 35 `UpgradeViewReceiver`, 23
+`weaponInfo`, two `Transform`s (the player, the plane), `Clock` (Day,
+InCave, ElapsedGameTime, NextSleepTime), `TheForestAtmosphere`
+(TimeOfDay), `WeatherSystem` (LastRainTime only), `PlaneCrashController`
+(Crashed, planePosition, planeRotation), `MassDestructionSaveManager`
+(CutDownTreeIds), `PlayerTuts`, `PlayerClothing`, `PassengerManifest`,
+`SurvivalBookBestiary`, `TickOffSystem`, `CaveMapDrawer`,
+`AchievementsManager`, `GameStats`, `ActiveAreaInfo`, `HeldItemsData`,
+`ItemStorage`, `ReceipeBook`, `ActiveBonusMassSaver`, the walkman /
+camcorder / log controllers, `Digger`, two `BoolData`. No camera
+transform: the pitch is not saved.
+
+**The start inventory** at control: Lighter 48, SurvivalBook 74, the
+multiplayer radio 122 and the dev item 302, one each; nothing in the
+hands (`_equipmentSlotsIds` all -1; the field is null live and filled
+only by `OnSerializing`), quick-select all 0. No plane axe (80).
+
+**The debug console's own edits are plain writes** (IL,
+`TheForest.DebugConsole`): `_additem` = `LocalPlayer.Inventory.AddItem(id,
+100000, false, false, null)`; `_removeitem` = `RemoveItem(id,
+AmountOfNF(id, false), true, true)`; `_setstat <field> <n>` = a reflection
+`SetValue` on the `PlayerStats` field (`full` writes Health / Energy /
+Stamina / Fullness 100 and Thirst 0; `sanity` goes through
+`SanityChange`); `_setCurrentDay` = `Clock.Day = n`; `_advanceday` writes
+`TheForestAtmosphere.TimeOfDay`; `GotoPosition` = `Rigidbody.velocity =
+zero` + `Transform.position = p`; `_setSkill` writes `Skills.TotalRun
+Duration` / `TotalLungBreathingDuration` + `CalcSkills()`;
+`_setPlayerVariation` writes `PlayerStats.PlayerVariation` +
+`PlayerClothing.RefreshVisibleClothing()`; `_save` = `Stats.JustSave()`.
+
+**Edits made live, read back at once**: `AddItem 71 3 true false null`
+(molotovs 3; it also put 71 into quick-select slot 1), `AddItem 54 2`,
+`RemoveItem 74 1 false false`, `Stats.Health` 80 (it stayed 80 with
+HealthTarget 28), `Energy` / `Stamina` 60, `Fullness` 0.8, `Clock.Day` 2,
+`TimeOfDay` 60, a teleport of 13 m and a yaw. Beyond those, the dump
+showed Starvation 0.0019 -> 0 with StarvationCurrentDuration 4 -> 2, the
+lighter in the left-hand slot (`_equipmentSlotsIds[1]` 48, its `_amount`
+0 - an equipped item leaves the count), and `GameStats._stats._day` 2.
+`WeatherSystem.ForceRain(4)` gave no rain within 4 s.
+
+**The game's own save works from a game with no slot.** `Stats.JustSave`
+opened the slot screen (`GameSetup.Slot` 0); `OnSlotSelection Slot4`
+hid the screen and raised the overwrite question (`_confirmPanel`
+active, `_pendingConfirmationSlot` Slot4; the inventory stays disabled
+while it waits); `OnSlotConfirmed` wrote the slot within 4 s
+(`__RESUME__` 367,408 bytes, `__RESUME__prev`, `thumb.png`, `info`,
+`difficulty` = `Normal`) and set `GameSetup.Slot` Slot4, InitType
+Continue. `TitleScreen.OnSlotSelection` takes an int (4), the save
+screen's a `Slots` name (Slot4).
+
+**What came back from the load** (title -> Continue): position (904.12,
+100.61, 345.24) against (904.12, 100.53, 345.23) saved, yaw 45, **pitch
+0** (saved at 25); Health 80, Energy / Stamina 58.3 and Fullness 0.78
+half a minute later, Day 2, TimeOfDay 64.9, molotovs 3, ropes 2, the
+book 0, Normal.
+
+**The load's item failsafes** (`PlayerInventory.OnDeserialized`, IL):
+after `FixMaxAmountBonuses`, when `_possessedItemCache` has no entry for
+`DefaultLight._itemId` and `_equipmentSlotsIds` does not hold it:
+`AddItem(id, 1, true, false, null)`; the same test and call for
+`_defaultWeaponItemId`; a third for Timmy's photo. Then for every
+possessed item `_maxAmount` is set from the item database's (`0` =
+int.MaxValue). **Live**: the save above (never had the axe) loaded with
+item 80 x1, in quick-select slot 2; Slot 3's "Normal Any%" preset loads
+with it too. An entry at amount 0 counts as possessed: a save made after
+`RemoveItem 48` and `AddItem 80` + `RemoveItem 80` (entries 48 and 80 at
+`_amount` 0) loaded with no lighter and no axe, and its dumps before the
+save and after the load differed only in time and serializer artefacts.
+The removed survival book stayed away the same way.
+
+**What differs between two dumps with nothing done** (5 s apart):
+`Clock.ElapsedGameTime`, `PlayerStats.DaySurvived` / `Thirst` /
+`Starvation`, `TimeOfDay` - and, between a game's first serialize and
+any later one, `GlobalDataSaver._intDataCount` 0 -> 858 and
+`ActiveBonusMassSaver._itemsData.count`. Across a save and load, also:
+`BatteryCharge`, `PhysicalStrength.LastStrengthUpdateDay`, the player's
+height (+0.08 m), 35 `UpgradeViewReceiver._currentUpgrades.Capacity`,
+`CaveMapDrawer`'s two grids (null -> 21 x 21 of False), one
+`SurvivalBookTodo` condition stored inline instead of by reference, the
+rotation quaternion's sign, and once one greeble zone's `_seed`.
+
+**A serialize in a game with no slot writes `SinglePlayer/0/info`**
+(`GameStats.OnSerializing` -> `GetLocalSlotPath()` with `Slot` 0): each
+bridge dump after a run start left that folder. `Game/SlotInfoGuard`
+skips the write for the plugin's own captures. `JSONLevelSerializer.
+SerializeLevel()` (static, no argument) returns the same JSON as a
+string, no file (IL).
 
 ### A save slot's data, and restoring it in place (bridge + files, 2026-10-04)
 
