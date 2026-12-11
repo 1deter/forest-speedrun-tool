@@ -16,11 +16,11 @@ namespace ForestOverlay.Data
     //
     // A spot is a run spot only once configured (author, 2026-12-02,
     // round 2): a Run category AND the game's own save as its start state
-    // (the editor's "Save game here": the game saves into its slot, that
-    // file becomes the start state). A capture is never a run's start
-    // ("close to vanilla" is what runs must avoid): the Run field stays
-    // shut until the save is there, and a spot that already has a category
-    // over a capture restarts as a plain practice spot.
+    // (the game saves into its slot, that file becomes the start state;
+    // made over the bridge since T-0544 - run spots are configured in the
+    // run file, T-0598). A capture is never a run's start ("close to
+    // vanilla" is what runs must avoid): a spot with a category over a
+    // capture restarts as a plain practice spot.
     //
     // The hash a run reports is SHA-256 of the save's text as shipped
     // (SavestateFile.HashedText).
