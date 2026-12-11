@@ -21,9 +21,71 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void OnlyTheFirstLineCounts()
+        public void TheMessageAndTheFirstStackFrameCount()
         {
-            Assert.Equal(ProblemRules.Fingerprint("boom\n  at A.B()"), ProblemRules.Fingerprint("boom\n  at C.D()"));
+            string a = ProblemRules.Fingerprint("boom\n  at A.B()\n  at X.Y()");
+            Assert.NotEqual(a, ProblemRules.Fingerprint("boom\n  at C.D()\n  at X.Y()"));   // another first frame
+            Assert.Equal(a, ProblemRules.Fingerprint("boom\n  at A.B()\n  at Z.Z()"));       // later frames do not
+            Assert.NotEqual(a, ProblemRules.Fingerprint("boom"));                            // no frame at all
+        }
+
+        [Fact]
+        public void PathsHandlesAndHexIdsAreTakenOut()
+        {
+            string a = ProblemRules.Fingerprint("Savestate: could not read C:\\Users\\ann\\cfg\\a.fosave handle #12 id deadbeef01 at /home/ann/x/y");
+            string b = ProblemRules.Fingerprint("Savestate: could not read D:/Games/b/c.fosave handle #9 id 00ff11aa22 at /tmp/q/r");
+            Assert.Equal(a, b);
+            Assert.NotEqual(a, ProblemRules.Fingerprint("Savestate: could not write C:\\x\\y handle #12 id deadbeef01 at /a/b"));
+        }
+
+        [Fact]
+        public void OneUnityErrorIsOneFingerprintWhateverTheFilterAppended()
+        {
+            UnityLogFilter f = new UnityLogFilter();
+            string first = f.Next("Error", "d3d11: failed to create 2D texture id=4516", "", true, 0.0);
+            Assert.EndsWith("(off the main thread)", first);
+            // Repeats inside the window are counted, and come with the next line.
+            f.Next("Error", "d3d11: failed to create 2D texture id=4517", "", false, 1.0);
+            f.Next("Error", "d3d11: failed to create 2D texture id=4518", "", false, 2.0);
+            string again = f.Next("Error", "d3d11: failed to create 2D texture id=4519", "", false, UnityLogFilter.RepeatSeconds + 5.0);
+            Assert.Contains("more times since the last line", again);
+            // Past the per-minute limit lines are held back; the tail says how many.
+            UnityLogFilter g = new UnityLogFilter();
+            for (int i = 0; i < UnityLogFilter.PerMinute; i++) g.Next("Error", "filler " + (char)('a' + i), "", false, 0.0);
+            g.Next("Error", "late one", "", false, 1.0);
+            g.Next("Error", "late two", "", false, 2.0);
+            string held = g.Next("Error", "d3d11: failed to create 2D texture id=1", "", false, 70.0);
+            string heldWithTail = g.Next("Error", "x", "", false, 70.0) ?? held;
+            Assert.NotNull(held);
+
+            string fp = ProblemRules.Fingerprint(first);
+            Assert.Equal(fp, ProblemRules.Fingerprint(again));
+            Assert.Equal(fp, ProblemRules.Fingerprint(held));
+            Assert.Equal(fp, ProblemRules.Fingerprint(first + " - 3 other lines held back (over 30 a minute)"));
+            Assert.Equal(fp, ProblemRules.Fingerprint(again + " - 1 other line held back (over 30 a minute)"));
+            Assert.Equal(fp, ProblemRules.Fingerprint("Unity: [Error] d3d11: failed to create 2D texture id=1 - 1 more time since the last line"));
+            Assert.NotNull(heldWithTail);
+        }
+
+        [Fact]
+        public void PendingReportsAreCappedOldestDroppedFirst()
+        {
+            List<ProblemRules.PendingFile> files = new List<ProblemRules.PendingFile>();
+            for (int i = 0; i < 5; i++) files.Add(new ProblemRules.PendingFile("f" + i, 10));
+            Assert.Empty(ProblemRules.PendingToDrop(files, 5, 1000));
+            List<string> byCount = ProblemRules.PendingToDrop(files, 3, 1000);
+            Assert.Equal(new string[] { "f0", "f1" }, byCount.ToArray());
+            List<string> byBytes = ProblemRules.PendingToDrop(files, 100, 25);
+            Assert.Equal(new string[] { "f0", "f1", "f2" }, byBytes.ToArray());
+        }
+
+        [Fact]
+        public void TheNewestPendingReportAlwaysStays()
+        {
+            List<ProblemRules.PendingFile> files = new List<ProblemRules.PendingFile>();
+            files.Add(new ProblemRules.PendingFile("old", 5));
+            files.Add(new ProblemRules.PendingFile("big", 500));
+            Assert.Equal(new string[] { "old" }, ProblemRules.PendingToDrop(files, 10, 100).ToArray());
         }
 
         [Fact]
@@ -277,6 +339,16 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void HeldProblemsAreNamedInRunnerWords()
+        {
+            Assert.Equal("The tool crashed last time", ProblemRules.PlainWords("CRASH native crash EXCEPTION_X"));
+            Assert.Equal("A tool error: Savestates: restore failed", ProblemRules.PlainWords("ERROR Savestates: restore failed"));
+            Assert.Equal("A tool error: d3d11 failed", ProblemRules.PlainWords("UNITY Unity: [Error] d3d11 failed"));
+            Assert.Equal("1 problem report", ProblemRules.Plural(1, "problem report"));
+            Assert.Equal("2 problem reports", ProblemRules.Plural(2, "problem report"));
+        }
+
+        [Fact]
         public void TheOfferGroupsByProblemAndCounts()
         {
             DateTime now = new DateTime(2026, 12, 11);
@@ -287,8 +359,8 @@ namespace ForestOverlay.Tests
             held.Add(Held("4", "c", now));
             List<string> lines = ProblemRules.OfferLines(held, 2);
             Assert.Equal(3, lines.Count);
-            Assert.Equal("2 x ERROR a", lines[0]);
-            Assert.Equal("ERROR b", lines[1]);
+            Assert.Equal("A tool error: a (2 times)", lines[0]);
+            Assert.Equal("A tool error: b", lines[1]);
             Assert.Equal("and 1 more", lines[2]);
         }
     }

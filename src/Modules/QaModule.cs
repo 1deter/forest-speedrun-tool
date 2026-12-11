@@ -439,47 +439,15 @@ namespace ForestOverlay.Modules
             return sb.ToString();
         }
 
+        // The reading is Core/ReportFiles, shared with the automatic problem reports.
         private static void AddFolder(ZipWriter zip, string dir, string zipDir, string pattern, bool recursive, List<string> skipped)
         {
-            if (!Directory.Exists(dir)) return;
-            string[] files = Directory.GetFiles(dir, pattern, recursive ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly);
-            Array.Sort(files, StringComparer.OrdinalIgnoreCase);
-            string root = dir.TrimEnd('\\', '/');
-            for (int i = 0; i < files.Length; i++)
-            {
-                string relative = files[i].Substring(root.Length).TrimStart('\\', '/');
-                AddFile(zip, files[i], zipDir + "/" + relative.Replace('\\', '/'), skipped);
-            }
+            ReportFiles.AddFolder(delegate(string n, byte[] d, DateTime m) { zip.Add(n, d, m); }, dir, zipDir, pattern, recursive, 0, MaxReportFile, skipped);
         }
 
         private static void AddFile(ZipWriter zip, string path, string zipName, List<string> skipped)
         {
-            try
-            {
-                if (!File.Exists(path)) return;
-                FileInfo info = new FileInfo(path);
-                if (info.Length > MaxReportFile) { skipped.Add(zipName + " (too big)"); return; }
-
-                byte[] data;
-                // Open logs are shared for writing by whoever holds them.
-                using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
-                {
-                    data = new byte[fs.Length];
-                    int read = 0;
-                    while (read < data.Length)
-                    {
-                        int n = fs.Read(data, read, data.Length - read);
-                        if (n <= 0) break;
-                        read += n;
-                    }
-                    if (read < data.Length) Array.Resize(ref data, read);
-                }
-                zip.Add(zipName, data, info.LastWriteTime);
-            }
-            catch (Exception ex)
-            {
-                skipped.Add(zipName + " (" + ex.Message + ")");
-            }
+            ReportFiles.AddFile(delegate(string n, byte[] d, DateTime m) { zip.Add(n, d, m); }, path, zipName, 0, MaxReportFile, skipped);
         }
 
         private static string SafeName(string s)

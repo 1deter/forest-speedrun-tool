@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace ForestOverlay.Data
 {
@@ -113,44 +114,104 @@ namespace ForestOverlay.Data
             return false;
         }
 
-        /// The line the problem is told apart by: its first line, digit runs
-        /// and 0x addresses turned into '#', spaces collapsed, cut at 300.
+        private static readonly Regex HeldBackTail = new Regex(@" - \d+ other lines? held back \(over \d+ a minute\)$");
+        private static readonly Regex RepeatTail = new Regex(@" - \d+ more times? since the last line$");
+        private const string OffThreadTail = " (off the main thread)";
+
+        /// UnityLogFilter.Next's tails (how many repeats came in between, how
+        /// many lines were held back, which thread) say nothing about the
+        /// problem: one Unity error is one fingerprint.
+        public static string StripUnityTails(string line)
+        {
+            if (line == null) return "";
+            string t = line.TrimEnd();
+            for (int guard = 0; guard < 6; guard++)
+            {
+                string before = t;
+                t = HeldBackTail.Replace(t, "");
+                t = RepeatTail.Replace(t, "");
+                if (t.EndsWith(OffThreadTail, StringComparison.Ordinal)) t = t.Substring(0, t.Length - OffThreadTail.Length);
+                if (t == before) break;
+            }
+            return t;
+        }
+
+        /// What the problem is told apart by: its message (the first line,
+        /// whose prefix names the source) and the first stack frame when
+        /// there is one, with the Unity tails, paths, handles, hex ids and
+        /// numbers taken out. Cut at 300 per part.
         public static string Normalize(string text)
         {
             if (text == null) return "";
-            int nl = text.IndexOf('\n');
-            string line = nl >= 0 ? text.Substring(0, nl) : text;
-            StringBuilder sb = new StringBuilder(Math.Min(line.Length, 320));
-            bool space = false;
-            for (int i = 0; i < line.Length && sb.Length < 300; i++)
+            string[] lines = text.Replace("\r\n", "\n").Split('\n');
+            string message = NormalizeLine(StripUnityTails(lines[0]));
+            for (int i = 1; i < lines.Length; i++)
             {
-                char c = line[i];
-                if (c == '\r') continue;
-                if (c == '0' && i + 2 < line.Length && (line[i + 1] == 'x' || line[i + 1] == 'X') && Uri.IsHexDigit(line[i + 2]))
+                string t = lines[i].Trim();
+                if (t.StartsWith("at ", StringComparison.Ordinal)) return message + " @ " + NormalizeLine(t);
+            }
+            return message;
+        }
+
+        private static string NormalizeLine(string line)
+        {
+            string[] tokens = line.Split(new char[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+            StringBuilder sb = new StringBuilder(Math.Min(line.Length, 320));
+            for (int t = 0; t < tokens.Length && sb.Length < 300; t++)
+            {
+                if (sb.Length > 0) sb.Append(' ');
+                string core = tokens[t].Trim('(', ')', '[', ']', '\'', '"', ',', ';', '.', ':');
+                if (IsPath(core)) { sb.Append("<path>"); continue; }
+                if (IsHexId(core)) { sb.Append('#'); continue; }
+                AppendNumbersOut(sb, tokens[t]);
+            }
+            return sb.ToString();
+        }
+
+        // Digit runs, 0x addresses and #n handles become '#'.
+        private static void AppendNumbersOut(StringBuilder sb, string token)
+        {
+            for (int i = 0; i < token.Length; i++)
+            {
+                char c = token[i];
+                if (c == '0' && i + 2 < token.Length && (token[i + 1] == 'x' || token[i + 1] == 'X') && Uri.IsHexDigit(token[i + 2]))
                 {
                     i += 2;
-                    while (i + 1 < line.Length && Uri.IsHexDigit(line[i + 1])) i++;
+                    while (i + 1 < token.Length && Uri.IsHexDigit(token[i + 1])) i++;
                     sb.Append("0x#");
-                    space = false;
-                    continue;
                 }
-                if (c >= '0' && c <= '9')
+                else if ((c >= '0' && c <= '9') || (c == '#' && i + 1 < token.Length && token[i + 1] >= '0' && token[i + 1] <= '9'))
                 {
-                    while (i + 1 < line.Length && line[i + 1] >= '0' && line[i + 1] <= '9') i++;
+                    while (i + 1 < token.Length && token[i + 1] >= '0' && token[i + 1] <= '9') i++;
                     sb.Append('#');
-                    space = false;
-                    continue;
                 }
-                if (char.IsWhiteSpace(c))
-                {
-                    if (!space && sb.Length > 0) sb.Append(' ');
-                    space = true;
-                    continue;
-                }
-                sb.Append(c);
-                space = false;
+                else sb.Append(c);
             }
-            return sb.ToString().TrimEnd();
+        }
+
+        /// A drive path (C:\x, C:/x), a rooted slash path (/a/b) or anything with backslashes or two slashes.
+        public static bool IsPath(string t)
+        {
+            if (t.Length < 3) return false;
+            if (char.IsLetter(t[0]) && t[1] == ':' && (t[2] == '\\' || t[2] == '/')) return true;
+            if (t[0] == '/' && t.IndexOf('/', 1) > 0) return true;
+            if (t.IndexOf('\\') > 0) return true;
+            int slashes = 0;
+            for (int i = 0; i < t.Length; i++) if (t[i] == '/') slashes++;
+            return slashes >= 2;
+        }
+
+        /// 6 or more hex digits with a digit among them, or 8 or more of any (an id, a hash).
+        public static bool IsHexId(string t)
+        {
+            if (t.Length < 6) return false;
+            bool digit = false;
+            for (int i = 0; i < t.Length; i++)
+            {
+                if (!Uri.IsHexDigit(t[i])) return false;
+                if (t[i] >= '0' && t[i] <= '9') digit = true;
+            }
+            return digit || t.Length >= 8;
         }
 
         /// 16 hex digits (FNV-1a, 64 bit) of the normalised line.
@@ -305,6 +366,59 @@ namespace ForestOverlay.Data
             return delete;
         }
 
+        public const int PendingMaxFiles = 30;
+        public const long PendingMaxBytes = 64L * 1024 * 1024;
+
+        /// A report file waiting to be sent.
+        public sealed class PendingFile
+        {
+            public string File;
+            public long Bytes;
+            public PendingFile(string file, long bytes) { File = file; Bytes = bytes; }
+        }
+
+        /// The oldest pending reports to delete so a site that stays down
+        /// cannot fill the disk: at most `maxFiles` files and `maxBytes` in
+        /// all (the newest one always stays). `oldestFirst` is in the order
+        /// they were made.
+        public static List<string> PendingToDrop(List<PendingFile> oldestFirst, int maxFiles, long maxBytes)
+        {
+            List<string> drop = new List<string>();
+            long total = 0;
+            for (int i = 0; i < oldestFirst.Count; i++) total += oldestFirst[i].Bytes;
+            int count = oldestFirst.Count;
+            for (int i = 0; i < oldestFirst.Count && (count > maxFiles || total > maxBytes) && count > 1; i++)
+            {
+                drop.Add(oldestFirst[i].File);
+                total -= oldestFirst[i].Bytes;
+                count--;
+            }
+            return drop;
+        }
+
+        /// "1 problem report", "2 problem reports".
+        public static string Plural(int n, string noun)
+        {
+            return n.ToString(CultureInfo.InvariantCulture) + " " + noun + (n == 1 ? "" : "s");
+        }
+
+        /// A summary ("ERROR Savestates: restore failed", "CRASH native crash")
+        /// in a runner's words, no level tag.
+        public static string PlainWords(string summary)
+        {
+            string s = (summary ?? "").Trim();
+            if (s.StartsWith("CRASH", StringComparison.Ordinal)) return "The tool crashed last time";
+            string[] tags = new string[] { "ERROR ", "FATAL ", "WARNING ", "UNITY " };
+            for (int i = 0; i < tags.Length; i++)
+                if (s.StartsWith(tags[i], StringComparison.Ordinal)) { s = s.Substring(tags[i].Length); break; }
+            if (s.StartsWith("Unity: [", StringComparison.Ordinal))
+            {
+                int close = s.IndexOf("] ", StringComparison.Ordinal);
+                if (close > 0) s = s.Substring(close + 2);
+            }
+            return "A tool error: " + s;
+        }
+
         /// The offer's lines: each problem once, with how many reports of it
         /// are held; at most `shown` of them, then "and n more".
         public static List<string> OfferLines(List<ProblemMeta> held, int shown)
@@ -320,7 +434,7 @@ namespace ForestOverlay.Data
             }
             List<string> lines = new List<string>();
             for (int i = 0; i < order.Count && i < shown; i++)
-                lines.Add((counts[order[i]] > 1 ? counts[order[i]] + " x " : "") + OneLine(words[order[i]], 90));
+                lines.Add(OneLine(PlainWords(words[order[i]]), 90) + (counts[order[i]] > 1 ? " (" + counts[order[i]] + " times)" : ""));
             if (order.Count > shown) lines.Add("and " + (order.Count - shown) + " more");
             return lines;
         }
@@ -431,6 +545,13 @@ namespace ForestOverlay.Data
         {
             Row r;
             if (_rows.TryGetValue(fingerprint, out r)) r.Made++;
+        }
+
+        /// A report that could not be built gives its count back.
+        public void Unmake(string fingerprint)
+        {
+            Row r;
+            if (_rows.TryGetValue(fingerprint, out r) && r.Made > 0) r.Made--;
         }
 
         private void DropOldest()
