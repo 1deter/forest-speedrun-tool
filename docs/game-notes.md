@@ -2076,7 +2076,9 @@ then stood at (891.74, 100.12, 349.77), yaw 290.18. A vanilla site-4 game
 at 1x stood at (891.73, 100.12, 349.77), yaw 290.18. Health and energy
 were the same, Inventory was in World view, and the view matched the 1x
 runs. `doStart`'s `Invoke` and the coroutines' waits run on scaled time,
-so the game time at control is the same as at 1x. FMOD audio still plays
+but the game clock at control is **not** the same as at 1x (measured
+2026-12-11, *The clock at control* below: a long frame at x10 is up to
+3.33 s of game time). FMOD audio still plays
 in real time (*Cutscene sounds under a fast-forward*).
 
 **Above x10 the end state moves** (bridge, 2026-12-09, T-0595). At
@@ -2157,6 +2159,65 @@ T-0468 for the second point):
   `GreebleZonesManager.InitProxy` (fresh instance states, or the saved
   ones through `OnDeserializedProxy`), the survival book's todo list and
   bestiary, and the coop lobby.
+
+**The site is a function of the wall clock** (IL + bridge, 2026-12-11,
+T-0616). `setPlanePosition`'s seed is `DateEx.ToUnixTimestamp(UtcNow)` =
+`Convert.ToInt64((UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, 0,
+Utc).ToLocalTime()).TotalSeconds)`: the Unix time **rounded to the
+nearest second**, less the machine's UTC offset of January 1970 (0 on the
+author's machine), and `Random.Range(0, 12)` right after it is the
+stream's first draw. Unity 5.6's stream (live: `Random.state` two draws
+after `seed = 1765000000` and `seed = 1`, and the float `Range`): seed
+`x = s`, `y = 1812433253 * x + 1`, `z = 1812433253 * y + 1`, `w =
+1812433253 * z + 1` (uint32); a draw is `t = x ^ (x << 11); x = y; y = z;
+z = w; w = w ^ (w >> 19) ^ t ^ (t >> 8)`; the int `Range(0, n)` is
+`w % n` (the float one `max - (w & 0x7FFFFF) / 8388607 * (max - min)`).
+Six vanilla Normal games in a row drew sites 7, 10, 9, 8, 6, 4 - each the
+formula's site for the second the plane began (`UtcNow.Ticks` read within
+0.4 s after it; chance 1 in 12^6). So a vanilla site is fixed by the
+second of the New Game's first plane frame: every site comes up
+(7,048-7,301 seconds each in a day's 86,400), consecutive seconds give
+unrelated sites, and a driver that knows the click-to-plane time can aim
+for one.
+
+**`Scene.FinishGameLoad` in a new game** (bridge, 2026-12-11). False on
+the plane's first frames (`timeSinceLevelLoad` 0.95-1.03, `Clock.
+planecrash` already true), true by 1.69: `LoadSave.Activation` ends about
+half a second into the plane, long before control.
+
+**The clock at control** (IL + bridge, 2026-12-11, T-0616; `tsl` =
+`Time.timeSinceLevelLoad`, frame-dense bridge reads). In vanilla at 1x
+with the skip pressed 0.4 s after the plane began (three games):
+`planecrash` false at tsl 4.3-4.6, TimeOfDay back to 302 at 5.9-6.5 (the
+wake-up's reset: `startPlayerInPlane` waits 0.5 s, calls
+`disablePlaneCrash`, waits 1 s, then sets 302), control at tsl
+16.45-16.46 with **TimeOfDay 303.37-303.40** (0.13 a second for the 10.6 s
+from the reset: waits of 0.5 s and 1.3 s, then the `getup` animation).
+With the skip 3 s later control came at tsl 19.48 - the game clock moves
+with the skip - but TimeOfDay was 303.39 again: the reset makes it
+independent of when the skip is pressed. The first-day stats after
+control were the same in every game, fast-forwarded or not (Health 28,
+Energy 10, Fullness 0.19, Stamina 10, Thirst 0.35 rising 0.00036 a
+second), and so was the place (site 4: (891.74, 100.12, 349.76), yaw
+290.18; site 7: (817.92, 91.26, 620.59), yaw 121.14).
+
+**At `timeScale` 10 a long frame is up to 3.33 s of game time.** Unity
+caps the frame's real length at `Time.maximumDeltaTime` (0.3333) and then
+scales it, so the cap in game time is 0.3333 x timeScale. The frames
+around `disablePlaneCrash` and the wake-up's reset are long (0.7-1.0 s
+real seen), and every pending wait overshoots by what is left of such a
+frame. Measured: ForestOverlay's start (x10 from the skip, v0.24.455,
+five starts, from the title and from in game) reached control at tsl
+24.0-25.8 with TimeOfDay 304.31-304.40; a vanilla game with only
+`Time.timeScale = 10` set over the bridge after the skip: tsl 27.4,
+TimeOfDay 304.47. That is 7.5-11 s more on every clock that runs from the
+level load (`mutantController.doStart`'s 270 s to the families, timers
+stamped with `Time.time`) and 0.9-1.1 degrees of TimeOfDay (7-8.5 s of
+day) that no vanilla skip timing gives. With x10 switched on only after
+the reset: tsl 14.3-16.7, TimeOfDay 303.13-303.45 (one x10 frame apart).
+With x10 from the skip and `Time.maximumDeltaTime` 0.03333 (a tenth) for
+as long: control at tsl 16.6-16.9, TimeOfDay 303.45-303.49, in the same
+2.4 s of real time - the long frames are not sped up either way.
 
 ## The plane wreck across an in-place restore (bridge + IL, 2026-09-24)
 
