@@ -153,8 +153,8 @@ namespace ForestOverlay.Modules
             // Three looks, each with its own rect (WindowRects): editing the
             // HUD, the one-time question (a small centred dialog), the normal
             // window. Editing wins over the question.
-            if (!_uploadLooked) { _upload = Host.Find<RunUploadModule>(); _uploadLooked = true; }
-            bool asking = _upload != null && _upload.NeedsAnswer;
+            LookForQuestions();
+            bool asking = Asking;
             WindowMode want = WindowRects.Pick(editing, asking);
             WinRect cur = new WinRect(_windowRect.x, _windowRect.y, _windowRect.width, _windowRect.height), next;
             if (_rects.Switch(want, cur, out next)) _windowRect = new Rect(next.X, next.Y, next.W, next.H);
@@ -179,7 +179,7 @@ namespace ForestOverlay.Modules
             }
             // The question is sized to its text: placed on entry, again when
             // the screen or its scale changes, keeping where it was dragged.
-            if (_asking && (_rects.NeedsPlacing || _askF != _f || _askSw != sw || _askSh != sh))
+            if (_asking && (_rects.NeedsPlacing || _askF != _f || _askSw != sw || _askSh != sh || _askBlocks != QuestionBlocks))
             {
                 float qw = Mathf.Min(QuestionWidth, sw - 40f);
                 float qh;
@@ -189,7 +189,7 @@ namespace ForestOverlay.Modules
                 if (_rects.NeedsPlacing) _windowRect = new Rect((sw - qw) * 0.5f, Mathf.Max(0f, (sh - qh) * 0.4f), qw, qh);
                 else { WinRect z = WindowRects.Resized(new WinRect(_windowRect.x, _windowRect.y, _windowRect.width, _windowRect.height), qw, qh); _windowRect = new Rect(z.X, z.Y, z.W, z.H); }
                 _rects.Placed();
-                _askF = _f; _askSw = sw; _askSh = sh;
+                _askF = _f; _askSw = sw; _askSh = sh; _askBlocks = QuestionBlocks;
             }
 
             if (_contentsFn == null) _contentsFn = DrawContentsWatched;
@@ -320,8 +320,8 @@ namespace ForestOverlay.Modules
 
             // The one-time question (T-0457): nothing goes to the website
             // until it is answered; the tabs come once it is.
-            if (!_uploadLooked) { _upload = Host.Find<RunUploadModule>(); _uploadLooked = true; }
-            if (_asking && _upload != null && _upload.NeedsAnswer)
+            LookForQuestions();
+            if (_asking && Asking)
             {
                 DrawSendQuestion();
                 WinPx.DragWindow(new Rect(0, 0, _windowRect.width, 22));
@@ -379,8 +379,29 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent SendTitle = new GUIContent("Send runs to the website?");
         private static readonly GUIContent SendYes = new GUIContent("Yes, send them");
         private static readonly GUIContent SendNo = new GUIContent("No");
+        private static readonly GUIContent ProblemQuestion = new GUIContent(
+            "Send a report to the developer when the tool hits a problem? It holds your logs and settings, no save files. " +
+            "It goes to forest.deter.cloud. You can change this in the Runs tab.");
+        private static readonly GUIContent ProblemTitle = new GUIContent("Send problem reports?");
+        private static readonly GUIContent ProblemYes = new GUIContent("Yes, send reports");
         private RunUploadModule _upload;
+        private ProblemReportModule _problems;
         private bool _uploadLooked;
+        private int _askBlocks;
+
+        private void LookForQuestions()
+        {
+            if (_uploadLooked) return;
+            _upload = Host.Find<RunUploadModule>();
+            _problems = Host.Find<ProblemReportModule>();
+            _uploadLooked = true;
+        }
+
+        private bool AskRuns { get { return _upload != null && _upload.NeedsAnswer; } }
+        private bool AskProblems { get { return _problems != null && _problems.NeedsAnswer; } }
+        private bool Asking { get { return AskRuns || AskProblems; } }
+        /// Which questions the dialog shows (1 = runs, 2 = problems, 3 = both), so it is sized again when one is answered.
+        private int QuestionBlocks { get { return (AskRuns ? 1 : 0) + (AskProblems ? 2 : 0); } }
 
         private const float QuestionWidth = 440f;
         private const float QuestionButtons = 30f;
@@ -391,18 +412,35 @@ namespace ForestOverlay.Modules
         // Title, the question, a row of buttons; the text sets the height.
         private float QuestionHeight(float width)
         {
-            return 34f + 24f + UiText.Height(width - Pad * 4f, SendQuestion, UiText.Plain) + 6f + QuestionButtons + Pad * 2f;
+            float h = 34f + Pad * 2f;
+            if (AskRuns) h += 24f + UiText.Height(width - Pad * 4f, SendQuestion, UiText.Plain) + 6f + QuestionButtons;
+            if (AskRuns && AskProblems) h += Pad;
+            if (AskProblems) h += 24f + UiText.Height(width - Pad * 4f, ProblemQuestion, UiText.Plain) + 6f + QuestionButtons;
+            return h;
         }
 
         private void DrawSendQuestion()
         {
             float x = Pad * 2f, w = _windowRect.width - x * 2f;
-            WinPx.Label(new Rect(x, 30f, w, 22f), SendTitle, UiKit.Title);
-            float y = 58f;
-            y += UiText.Draw(x, y, w, SendQuestion) + 6f;
+            float y = 30f;
             float bw = (w - Pad) * 0.5f;
-            if (UiKit.PrimaryButton(new Rect(x, y, bw, QuestionButtons - 4f), SendYes)) _upload.Answer(true);
-            if (WinPx.Button(new Rect(x + bw + Pad, y, bw, QuestionButtons - 4f), SendNo)) _upload.Answer(false);
+            if (AskRuns)
+            {
+                WinPx.Label(new Rect(x, y, w, 22f), SendTitle, UiKit.Title);
+                y += 28f;
+                y += UiText.Draw(x, y, w, SendQuestion) + 6f;
+                if (UiKit.PrimaryButton(new Rect(x, y, bw, QuestionButtons - 4f), SendYes)) _upload.Answer(true);
+                if (WinPx.Button(new Rect(x + bw + Pad, y, bw, QuestionButtons - 4f), SendNo)) _upload.Answer(false);
+                y += QuestionButtons + Pad;
+            }
+            if (AskProblems)
+            {
+                WinPx.Label(new Rect(x, y, w, 22f), ProblemTitle, UiKit.Title);
+                y += 28f;
+                y += UiText.Draw(x, y, w, ProblemQuestion) + 6f;
+                if (UiKit.PrimaryButton(new Rect(x, y, bw, QuestionButtons - 4f), ProblemYes)) _problems.Answer(true);
+                if (WinPx.Button(new Rect(x + bw + Pad, y, bw, QuestionButtons - 4f), SendNo)) _problems.Answer(false);
+            }
         }
 
         private float DrawTabStrip(List<OverlayModule> tabs)

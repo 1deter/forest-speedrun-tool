@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-271 prefixes from 1043 log calls.
+273 prefixes from 1065 log calls.
 
 ## `ActionReaders`
 
@@ -1595,6 +1595,40 @@ Meaning: Run timing found no PracticeModule; spot runs are off.
 Written by PracticeRunModule.cs; warning.
 
 - warning `PracticeRunModule: no PracticeModule found.`
+
+## `Problem test`
+
+Meaning: a test problem raised by the bridge (`problemtest <text>`), an ERROR line the problem reports then treat like any real one (T-0549).
+Written by ProblemReportModule.cs; error.
+
+- error `Problem test: <text>`
+
+## `Problems`
+
+Meaning: automatic problem reports (T-0549): the startup state (on / off, known problems, install id), a native crash folder found, a report made (queued to send, or held on the PC while reports are off), sent, refused by the site (moved to problems/refused) or not sent and retried, the consent questions answered, the offer of the held reports answered, and any file trouble.
+Written by ProblemReportModule.cs; info / warning.
+
+- info `Problems: <gone.Count> old held report(s) dropped.`
+- warning `Problems: <name> not sent: <..>; retry in <..> s.`
+- warning `Problems: <name> refused - <why> (moved to problems/refused).`
+- info `Problems: <name> sent (<meta.Summary>).`
+- info `Problems: bridge <how> the problem report consent: <answer>.`
+- warning `Problems: cannot read <name>: <ex.Message>`
+- warning `Problems: could not list the held reports: <ex.Message>`
+- warning `Problems: could not make a report of '<it.Summary>': <ex.Message>`
+- warning `Problems: could not queue <..>: <ex.Message>`
+- warning `Problems: could not queue the held reports: <ex.Message>`
+- warning `Problems: could not read the problem counts: <ex.Message>`
+- warning `Problems: could not save the problem counts: <ex.Message>`
+- warning `Problems: crash folders not looked at: <ex.Message>`
+- info `Problems: native crash folder <..> found<..>.`
+- info `Problems: one-time question answered - <..>`
+- info `Problems: report <stem>.zip (<items.Count> files, <..> KB) <..> - <it.Summary>`
+- info `Problems: reports <..>, <_ledger.Rows> known problem(s), install <_installId.Value>.`
+- info `Problems: sending problem reports <..>.`
+- info `Problems: the offer of the held reports was answered no - <n> deleted.`
+- info `Problems: the offer of the held reports was answered yes - <moved> queued to send.`
+- warning `Problems: the report of <it.Fingerprint> is over <..> MB even with the logs cut.`
 
 ## `Profile`
 
