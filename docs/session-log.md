@@ -2,6 +2,18 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-11 (R-0044 handoff)
+
+- **2026-12-11 (no release; harness only):** T-0609 confirmed: filing
+  has a cost. Ideas go to `tasks.py inbox` (the weekly audit and
+  forest-ux fill it); `tasks.py add` refuses an area with 40+ open
+  (plugin 157) unless `--fault "<proof>"` or `--over-limit "<reason>"`;
+  main promotes inbox items with the author, or alone at session start
+  for proven faults / v1.0 gaps needing no design or scope choice
+  (decisions.md *Filing has a cost*; workflow.md *The inbox*). Author:
+  nothing waits for their wording. T-0618 confirmed after: a task with
+  commits closes only from `built` (workflow.md *Closing*).
+
 ## Moved out 2026-12-11 (v0.24.453 handoff)
 
 - **2026-12-11 (v0.24.452 released; pre-release, .442-.452 wait for the

@@ -164,7 +164,7 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-11 (v0.24.454 released; pre-release, .442-.454 wait for the
+- **2026-12-11 (v0.24.454 released; pre-release, .442-.455 wait for the
   author's promote):** automatic problem reports confirmed in game
   (T-0549, v0.24.453: second F2 question, own Problem reports fold on the
   Runs tab, held reports offered once; site `POST /api/problems` -> the
@@ -175,16 +175,14 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   inbox. Runners get pre-1.0 when the author promotes; author: not yet.
   Next: `tasks.py next`.
 
-- **2026-12-11 (no release; harness only):** T-0609 confirmed: filing
-  has a cost. Ideas go to `tasks.py inbox` (the weekly audit and
-  forest-ux fill it); `tasks.py add` refuses an area with 40+ open
-  (plugin 157) unless `--fault "<proof>"` or `--over-limit "<reason>"`;
-  main promotes inbox items with the author, or alone at session start
-  for proven faults / v1.0 gaps needing no design or scope choice
-  (decisions.md *Filing has a cost*; workflow.md *The inbox*). Author:
-  nothing waits for their wording. T-0618 confirmed after: a task with
-  commits closes only from `built` (workflow.md *Closing*).
-  Next: `tasks.py next`.
+- **2026-12-11 (loop R-0044, chain C-0007 run 1; v0.24.455 released,
+  pre-release):** T-0620 (tester gets qa_read / qa_download) and T-0563
+  (community packs gone; confirmed in game) done. Parked for the author,
+  built work kept off main on `pending/T-0558` (Reload spot on death:
+  part 3 unreachable since T-0474) and `pending/T-0604` (HUD hidden over
+  loads: hide on the title screen too?); T-0574 (run mode switch: what
+  starts an attempt) parked before building. Inbox I-0029: the site's
+  dead Community spots parts. Next: the chain's next run.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the
