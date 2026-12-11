@@ -189,6 +189,7 @@ namespace ForestOverlay.Modules
         private float _deleteSiteArmedUntil;
         private Segment _deleteSiteFor;
         private float _captureStartArmedUntil;
+        private bool _startStatusIsPrompt;   // the status line is a 'click again' prompt
         // Keep loaded (T-0212): which restarts may skip the start state.
         private readonly KeepLoaded _keep = new KeepLoaded();
         private static readonly GUIContent KeepLoadedHint =
@@ -2655,6 +2656,9 @@ namespace ForestOverlay.Modules
             // two half-visible lines (author, v0.21.0).
             WinPx.Label(new Rect(0, y, 74, 20), "Start state");
 
+            // A lapsed "Sure?" takes its prompt line with it, so the button and the line agree.
+            if (_startStatusIsPrompt && Time.unscaledTime > _captureStartArmedUntil && Time.unscaledTime > _deleteStartArmedUntil)
+                StartStatus("");
             GUI.enabled = !_savestates.Busy && s.Id.Length > 0;
             if (WinPx.Button(new Rect(80, y - 2, 110, 22),
                            Time.unscaledTime <= _captureStartArmedUntil ? "Sure?" : "Capture here")) CaptureStartState(s);
@@ -2703,6 +2707,7 @@ namespace ForestOverlay.Modules
         private void StartStatus(string text)
         {
             _startStatusLabel.text = text ?? "";
+            _startStatusIsPrompt = false;
         }
 
         private void RefreshStartStateLabel(Segment s)
@@ -2733,6 +2738,7 @@ namespace ForestOverlay.Modules
                     _captureStartArmedUntil = Time.unscaledTime + 3f;
                     StartStatus((replaces != null ? replaces + " " : "") + (warning != null ? warning + " " : "") +
                                 "Click Capture again within 3 s.");
+                    _startStatusIsPrompt = true;
                     return;
                 }
             }
@@ -2782,6 +2788,7 @@ namespace ForestOverlay.Modules
                 _deleteStartArmedUntil = Time.unscaledTime + 3f;
                 string warning = RetireWarning(s);
                 StartStatus((warning != null ? warning + " " : "") + "Click Delete again within 3 s.");
+                _startStatusIsPrompt = true;
                 return;
             }
 
