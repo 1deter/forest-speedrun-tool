@@ -5,6 +5,11 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.453 - 2026-12-11
+
+- Problem reports: the F2 window asks a second question - send problem reports? With yes, when the tool hits a problem (a crash, an error, a failed restore or load) it sends a report with your logs, settings and runner name - never your saves - so it can be fixed. Off until you answer; change it in the Runs tab, Problem reports.
+- Problems that happened while reports were off are kept on your PC for up to 30 days and offered once when you turn reports on.
+
 ## v0.24.452 - 2026-12-11
 
 - Practice tool: the spot editor no longer has the Run row or Save game here - official run spots are set up in the run version.
