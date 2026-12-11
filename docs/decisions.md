@@ -945,7 +945,8 @@ Addendum has the reasoning). The work is tasks T-0456..T-0483, titled
 - **The window should look like the game's own menus** (the pause menu's
   plain list, its font), reached from one entry in the pause menu - after
   the refactor (T-0482). Not a themed skin.
-  **The redesign's shape** (author, 2026-12-09, on the mock
+  **The redesign's shape** (the window's size and the old window's end:
+  *Answers 2026-12-11*, the window fits the screen) (author, 2026-12-09, on the mock
   `docs/mocks/T-0482.html`): three ways in, a runner's choice -
   modular panels, one window, and a **search menu** (a key such as `/`,
   fuzzy-find any setting or spot, Enter acts: "drop" finds and loads a
@@ -1299,6 +1300,14 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   accepts Hard Survival runs (`RunCategory`), so the boards follow the
   same rule - no separate Hard Survival board or dropdown entry. If it
   is ever run seriously, the moderators make it its own category.
+- **The window fits the screen, every tab** (author, 2026-12-11, T-0545
+  slice 2, option B over a Runs-tab-only widening): the window is sized
+  to the screen for every tab, like the game's own menus, and the tabs
+  are refactored and redesigned to the native style over time. The old
+  draggable overlay window is phased out. Three modes stay - the native
+  game-imitating window, the overlay of draggable sections (modular
+  panels) and the search menu (the redesign's three ways in) - and are
+  sunset later by how much runners use each (usage data: inbox).
 - **No ghost, line or other drawing in official runs** (author,
   2026-12-11): "we don't want this or any other visual drawings like
   lines in official runs for sure". Option B's ghost is dropped, not
