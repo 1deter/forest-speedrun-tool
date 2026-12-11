@@ -38,16 +38,30 @@ recommendation. The author picks; then the picked option is built lean.
 - **Replays: 60 Hz and better visuals** - a follow-up with the author
   (below).
 
-### Open: Watch in game and the run file
+### Watch in game: the agreed split (author, 2026-12-11)
 
-The replay camera is practice-file code today (it holds the player and
-flies the game's camera through a second FreeCam). Watching in game from
-the run file means either moving it into the run file - usable only
-outside an official attempt (refused while one runs; the attempt's end
-or a reset comes first) - which widens rule 12's "no practice tool in
-the run file" by one viewer; or Watch in game only when the practice
-file is loaded (the run file alone opens the site). The first is what
-the author asked for; it is a rule change, so it is the author's call.
+- **The replay viewer's core moves into the run file**: one viewer, not
+  two - the practice file builds on it and keeps only its extras (free
+  camera, trajectory, markers, value readouts). The core: first and
+  third person, the replay bar (play / pause / seek / speed) with the
+  runner's **inputs and actions** (a must), between runs only, in a
+  loaded game. Official runs start through the game's new-game load, so
+  nothing a replay touched carries into a run.
+- **The input recorder moves into the run file** (Game/ActionRecorder
+  only reads which actions are held: no patch, no injection), so every
+  official run carries its inputs.
+- **Each attempt's full `.run` is linked on the site** (T-0281's first
+  step).
+- **The site's replay becomes simpler** (inbox I-0012); its fidelity
+  work is held (T-0281, T-0436: `site replay simpler`).
+- **Native replays are a series after this task** (inbox I-0011: 60 Hz,
+  smooth look, the game's own building models, the full body in third
+  person).
+- The game is at end of life (author): game updates are not a cost here.
+
+**Next in this task:** mock the in-game Watch screen (the replay bar
+with inputs, first / third person, the split timeline), then the author
+okays the mock and the build starts.
 
 ### Replays: 60 Hz and visuals (to talk through with the author)
 

@@ -1279,3 +1279,12 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   2026-12-11): "we don't want this or any other visual drawings like
   lines in official runs for sure". Option B's ghost is dropped, not
   waiting on the moderators.
+- **Replays are the game's, not the site's** (author, 2026-12-11,
+  T-0545): the web replay will never feel native, so the replay viewer's
+  core (first / third person, the bar with the runner's inputs and
+  actions) moves into the run file - one viewer, the practice file adds
+  its extras on top - and the input recorder with it, so every official
+  run carries its inputs. The site keeps a simpler replay; its replay
+  fidelity work is held. Native replays (60 Hz, smooth look, real
+  building models, the full body) are a series after T-0545. The game is
+  at end of life: game updates are not weighed as a cost.
