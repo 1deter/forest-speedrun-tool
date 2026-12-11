@@ -138,6 +138,23 @@ subset. Frame step is one recorded frame, 1/30 s
 **Next in this task:** the author okays both mocks, then the build
 starts.
 
+### Revision 5 - the author's review of revision 4 (2026-12-11)
+
+- **Precision agreed**: board and breakdown times at 3 decimals, deltas
+  at the runner's delta decimals.
+- **Dropdowns sized to their longest option** (applied): no wide empty
+  boxes, and a box does not jump when the pick changes.
+- **Your own run compares to the Compare to pick** (applied): YOU and My
+  runs add a VS <pick> column (each segment's delta) and its bar, the
+  total's delta, and the meta line names the pick; changing Compare to
+  changes them. A board run's view still compares to your best.
+- **Open**: does a picked run need its WEBSITE button, when the game
+  already shows its splits, compare and watch? Recommended: drop it from
+  a picked run (the board's count link still opens the website); the
+  author decides.
+- Watch: fine as it is; "getting a bit on the cluttered side" but
+  nothing over the top - no more features there.
+
 ### Replays: 60 Hz and visuals (to talk through with the author)
 
 - **60 Hz**: `RunRecorder.SampleInterval` is 1/30 s for the position

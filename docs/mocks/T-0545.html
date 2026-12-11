@@ -65,7 +65,7 @@
   #strip .r2 { display: flex; align-items: center; gap: 30px; padding: 18px 14px 6px; }
   .field { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--grey); letter-spacing: .06em; }
   /* A dropdown looks like a control: a thin box, the value, a caret. */
-  .dd { position: relative; min-width: 190px; height: 32px; padding: 0 30px 0 12px; border: 1px solid var(--line); color: var(--white);
+  .dd { position: relative; height: 32px; padding: 0 30px 0 12px; border: 1px solid var(--line); color: var(--white);
         font-size: 14px; letter-spacing: 0; display: flex; align-items: center; cursor: pointer; text-transform: uppercase; background: rgba(255,255,255,0.03); }
   .dd::after { content: ""; position: absolute; right: 12px; top: 13px; border: 5px solid transparent; border-top-color: var(--grey); }
   .dd:hover { border-color: var(--hover); } .dd:hover::after { border-top-color: var(--hover); }
@@ -83,6 +83,8 @@
              color: var(--yellow); border: 1px solid var(--yellow); cursor: pointer; letter-spacing: .04em; }
   .primary:hover { background: rgba(227,195,0,0.12); }
   .primary.off { color: var(--grey); border-color: var(--line); cursor: default; background: none; }
+  /* The box is as wide as its longest option, so it neither pads short values nor jumps when the pick changes. */
+  .dd .v { display: inline-grid; } .dd .v > span { grid-area: 1 / 1; white-space: nowrap; } .dd .v > span.hid { visibility: hidden; }
   .dd .v i, .menu i { font-style: normal; color: var(--grey); font-size: 11px; letter-spacing: .06em; margin-left: 8px; }
 
   .col { position: absolute; top: 222px; height: 500px; }
@@ -161,9 +163,9 @@
   <div id="strip">
     <div class="r1"><div class="pick big" id="cats"></div></div>
     <div class="r2">
-      <div class="field" id="fDiff">DIFFICULTY <div class="dd" id="ddDiff" style="min-width:150px"><span class="v"></span><div class="menu"></div></div></div>
-      <div class="field">PLANE SPAWN <div class="dd" id="ddSpawn" style="min-width:250px"><span class="v"></span><div class="menu"></div></div></div>
-      <div class="field">COMPARE TO <div class="dd" id="ddCmp" style="min-width:250px"><span class="v"></span><div class="menu"></div></div></div>
+      <div class="field" id="fDiff">DIFFICULTY <div class="dd" id="ddDiff"><span class="v"></span><div class="menu"></div></div></div>
+      <div class="field">PLANE SPAWN <div class="dd" id="ddSpawn"><span class="v"></span><div class="menu"></div></div></div>
+      <div class="field">COMPARE TO <div class="dd" id="ddCmp"><span class="v"></span><div class="menu"></div></div></div>
       <div class="primary" id="start">START RUN</div>
     </div>
   </div>
@@ -199,7 +201,7 @@
   <li><b>Dropdowns</b> are boxed, so they read as controls. <b>Difficulty</b> sits beside Plane spawn and shows only when the category has more than one (the categories' difficulties come from the game's own list: Peaceful, Normal, Hard, Hard Survival). <b>Plane spawn</b>: the 12 sites, the category's suggested one picked for you and marked SUGGESTED. <b>Compare to</b>: my best / last / average / best segments, and a board run by name once picked.</li>
   <li><b>Start run</b>: the one outlined button on the page.</li>
   <li><b>Board</b>: your rank and PB in its header. Top times / Recent / My runs, verified runs only, gold / silver / bronze, your row highlighted and pinned when scrolled away; 50 loaded, and the count under it (TOP 50 OF 214) is the link to the rest on the website. Times at 3 decimals, like speedrun.com's boards; deltas at <b>your</b> delta decimals (Settings, 2 unless you change it). No runs yet: one line.</li>
-  <li><b>The picked run</b>, from the same line as the board: its time against your best, the rank it had <b>when it was set</b>, and where it gained or lost against <b>your</b> splits. Click YOU for your own splits alone: split, segment, your best segment (gold when this run set it). My runs lists your finished runs, so the old Last run line and Recent attempts are gone.</li>
+  <li><b>The picked run</b>, from the same line as the board: its time against your best, the rank it had <b>when it was set</b>, and where it gained or lost against <b>your</b> splits. Click YOU (or one of My runs) for your own splits: split, segment, your best segment (gold when this run set it), and each segment against your <b>Compare to</b> pick, with its bar - change Compare to and the columns follow. My runs lists your finished runs, so the old Last run line and Recent attempts are gone.</li>
   <li><b>Compare</b> races it from your next attempt; <b>Watch</b> plays it in game, your PB beside it; <b>Website ↗</b> its page. Nothing is ever drawn in an official run.</li>
   <li>The two switches, plain: <b>Upload to the website</b> and <b>Send problem reports</b>. No folds left on the page.</li>
 </ol>
@@ -248,7 +250,8 @@ function boardName() { return cat + (CATS[cat].d.length > 1 ? " · " + diff : ""
 $("cats").onclick = e => { if (e.target.tagName === "SPAN") { cat = e.target.textContent; const C = CATS[cat]; diff = C.d.includes("NORMAL") ? "NORMAL" : C.d[0]; spawn = C.s; drawCats(); draw(); toast("Board: " + boardName()); } };
 
 function dropdown(el, items, cur, pick, mark) {
-  el.querySelector(".v").innerHTML = cur + (mark && mark[cur] ? `<i>${mark[cur]}</i>` : "");
+  const lab = i => i + (mark && mark[i] ? `<i>${mark[i]}</i>` : "");
+  el.querySelector(".v").innerHTML = items.filter(i => !i.startsWith("#")).map(i => `<span class="${i === cur ? "" : "hid"}">${lab(i)}</span>`).join("");
   el.querySelector(".menu").innerHTML = items.map(i => i.startsWith("#") ? `<div class="g">${i.slice(1)}</div>` : `<div class="${i === cur ? "cur" : ""}" data-v="${i}">${i}${mark && mark[i] ? `<i>${mark[i]}</i>` : ""}</div>`).join("");
   el.onclick = e => {
     e.stopPropagation();
@@ -293,19 +296,30 @@ function drawLeft() {
   $("siteBoard").textContent = (filter === "top" ? "TOP 50 OF 214" : filter === "recent" ? "50 NEWEST OF 214" : "YOUR " + mine.length + " FINISHED RUNS") + " ↗";
 }
 
+// The current Compare to pick, as segments: what your own runs are measured against.
+function cmpTarget() {
+  if (compared) return { label: compared.name.toUpperCase(), segs: compared.segs };
+  if (cmpOwn === "MY LAST") return { label: "MY LAST", segs: mine[1].segs };
+  if (cmpOwn === "MY AVERAGE") return { label: "MY AVERAGE", segs: SPLITS.map((_, k) => sum(mine.map(m => m.segs[k])) / mine.length) };
+  if (cmpOwn === "MY BEST SEGMENTS") return { label: "MY BEST SEGMENTS", segs: BESTSEG };
+  return { label: "MY BEST", segs: me.segs };
+}
+function segBar(seg) { const w = Math.min(Math.abs(seg) / 40, 1) * 50;
+  return seg < 0 ? `<i style="right:50%;width:${w}%;background:var(--green)"></i>` : `<i style="left:50%;width:${w}%;background:var(--red)"></i>`; }
 function drawRight() {
   const R = $("right");
   if (state === "empty") { R.innerHTML = ""; return; }
   const r = selected, run = state === "running";
   if (r === me || r.mineOnly) {
-    // Your own splits, no comparison.
+    // Your own splits, measured against the Compare to pick (the same one your next run races).
+    const C = cmpTarget(), ct = sum(C.segs), G = "grid-template-columns:1fr 88px 88px 100px 84px 64px";
     let a = 0, html = `<div class="sect">${r === me ? "YOUR BEST" : "YOUR RUN"} <span class="aside">${r.date}${r === me ? " · #" + me.rank + " NOW, #" + me.whenSet + " WHEN SET" : ""}</span></div>
       <div class="who">${fmt(r.total)}</div>
-      <div class="meta">${r === me ? "Your personal best." : "<span class='" + dcls(r.total - me.total) + "'>" + dfmt(r.total - me.total) + "</span> vs your best."}</div>
-      <div class="bd"><div class="head" style="grid-template-columns:1fr 96px 96px 110px"><span>SPLIT</span><span class="r">TIME</span><span class="r">SEGMENT</span><span class="r">BEST SEGMENT</span></div>`;
-    r.segs.forEach((s, k) => { a += s; const gold = Math.abs(s - BESTSEG[k]) < 0.05;
-      html += `<div class="split" style="grid-template-columns:1fr 96px 96px 110px"><span class="n">${SPLITS[k]}</span><span class="r">${fmt(a)}</span><span class="r ${gold ? "gold" : ""}">${fmt(s)}</span><span class="r" style="color:var(--grey)">${fmt(BESTSEG[k])}</span></div>`; });
-    html += `<div class="split total" style="grid-template-columns:1fr 96px 96px 110px"><span class="n">TOTAL</span><span class="r">${fmt(a)}</span><span></span><span class="r" style="color:var(--grey)">${fmt(sum(BESTSEG))}</span></div></div>
+      <div class="meta"><span class="${dcls(r.total - ct)}">${dfmt(r.total - ct)}</span> vs ${C.label.toLowerCase()}${r === me ? " · your personal best" : ""}</div>
+      <div class="bd"><div class="head" style="${G}"><span>SPLIT</span><span class="r">TIME</span><span class="r">SEGMENT</span><span class="r">BEST SEGMENT</span><span class="r" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="VS ${C.label}">VS ${C.label}</span><span></span></div>`;
+    r.segs.forEach((s, k) => { a += s; const gold = Math.abs(s - BESTSEG[k]) < 0.0005, seg = s - C.segs[k];
+      html += `<div class="split" style="${G}"><span class="n">${SPLITS[k]}</span><span class="r">${fmt(a)}</span><span class="r ${gold ? "gold" : ""}">${fmt(s)}</span><span class="r" style="color:var(--grey)">${fmt(BESTSEG[k])}</span><span class="r ${dcls(seg)}">${dfmt(seg)}</span><span class="barc">${segBar(seg)}</span></div>`; });
+    html += `<div class="split total" style="${G}"><span class="n">TOTAL</span><span class="r">${fmt(a)}</span><span></span><span class="r" style="color:var(--grey)">${fmt(sum(BESTSEG))}</span><span class="r ${dcls(a - ct)}">${dfmt(a - ct)}</span><span></span></div></div>
       <div class="acts"><span class="btn ${run ? "off" : ""}" id="bWatch">WATCH</span>${r === me ? '<span class="link btn" id="bSite">WEBSITE ↗</span>' : ""}</div><div class="status" id="rstatus"></div>`;
     R.innerHTML = html;
   } else {
@@ -315,8 +329,7 @@ function drawRight() {
     let a = 0, b = 0;
     SPLITS.forEach((n, k) => {
       a += me.segs[k]; b += r.segs[k];
-      const seg = r.segs[k] - me.segs[k], w = Math.min(Math.abs(seg) / 40, 1) * 50;
-      const bar = seg < 0 ? `<i style="right:50%;width:${w}%;background:var(--green)"></i>` : `<i style="left:50%;width:${w}%;background:var(--red)"></i>`;
+      const seg = r.segs[k] - me.segs[k], bar = segBar(seg);
       html += `<div class="split"><span class="n">${n}</span><span class="r">${fmt(a)}</span><span class="r">${fmt(b)}</span><span class="r ${dcls(seg)}">${dfmt(seg)}</span><span class="barc">${bar}</span></div>`;
     });
     html += `<div class="split total"><span class="n">TOTAL</span><span class="r">${fmt(a)}</span><span class="r">${fmt(b)}</span><span class="r ${dcls(b - a)}">${dfmt(b - a)}</span><span></span></div></div>
