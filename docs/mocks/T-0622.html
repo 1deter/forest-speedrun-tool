@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>ForestOverlay - the fullscreen menu, mock (T-0622)</title>
-<!-- T-0622, revision 5 (2026-12-11, the author's review of revision 4:
+<!-- T-0622, revision 6 (2026-12-11, the author's review of revision 5:
+     row lines stronger and even (the frame zooms instead of scaling, so a
+     line is whole pixels); every delta read from your side; the categories
+     centred on START RUN with even space; the board's filters at BOARD's
+     size; one weight for the action words; runner names in capitals).
+     Revision 5 (the author's review of revision 4:
      the board's filters beside BOARD and its website link under it, so both
      tables' headings share a line; lines under the headings and under YOU;
      rows snap; both tables end on one line; faint row lines to try).
@@ -90,8 +95,9 @@
   .pick.big span { font-size: 18px; font-weight: 500; }
   .pick.small span { font-size: 13px; letter-spacing: 0.04em; }
   #strip { position: absolute; left: 0; right: 0; top: 0; border-bottom: 1px solid var(--faint); padding-bottom: 14px; }
-  #strip .r1 { display: flex; align-items: center; gap: 34px; padding: 4px 0; min-height: 40px; }
-  #strip .r2 { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 30px; padding: 14px 0 0; }
+  /* The categories sit on START RUN's centre line; the gap above them (to the tabs) equals the gap below (to the dropdowns). */
+  #strip .r1 { display: flex; align-items: center; gap: 34px; padding: 0; height: 40px; }
+  #strip .r2 { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 30px; padding: 24px 0 0; }
   .field { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--grey); letter-spacing: .06em; }
   .dd { position: relative; height: 32px; padding: 0 30px 0 12px; border: 1px solid var(--line); color: var(--white);
         font-size: 14px; letter-spacing: 0; display: flex; align-items: center; cursor: pointer; text-transform: uppercase; background: rgba(255,255,255,0.03); }
@@ -135,10 +141,12 @@
   /* Lists move a whole row at a time: a row is never cut by the frame. */
   #list, #sl { scroll-snap-type: y mandatory; } .entry, #sl .split { scroll-snap-align: start; }
   /* Row lines (to try): a faint line under each row of both tables. */
-  .rowlines #list .entry:not(:last-child), .rowlines #sl .split:not(:last-child) { border-bottom: 1px solid rgba(255,255,255,0.06); }
-  .sect .pick { margin-left: 16px; align-self: baseline; }
+  .rowlines #list .entry:not(:last-child), .rowlines #sl .split:not(:last-child) { border-bottom: 1px solid rgba(255,255,255,0.10); }
+  .sect .pick { margin-left: 16px; align-self: baseline; gap: 22px; }
+  .sect .pick span { font-size: 20px; font-weight: 500; letter-spacing: 0; padding-bottom: 2px; }
+  .narrow .sect .pick { gap: 16px; } .narrow .sect .pick span { font-size: 17px; }
   .lacts { justify-content: flex-end; }
-  .lacts .link { font-size: 13px; letter-spacing: .04em; }
+  .lacts .link { font-size: 14px; font-weight: 500; letter-spacing: .04em; color: var(--white); } .lacts .link:hover { color: var(--hover); }
   #list::-webkit-scrollbar { width: 6px; } #list::-webkit-scrollbar-thumb { background: #444; }
   .entry { height: 30px; font-size: 14px; color: var(--white); cursor: pointer; }
   .entry > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -147,7 +155,7 @@
   .entry.p1 .rank { color: rgb(255, 205, 50); } .entry.p2 .rank { color: rgb(200, 205, 215); } .entry.p3 .rank { color: rgb(205, 135, 80); }
   .entry.me { background: rgba(227,195,0,0.10); }
   .entry.sel { background: rgba(255,255,255,0.09); box-shadow: inset 3px 0 0 var(--yellow); }
-  .entry .d { font-size: 13px; }
+  .entry .d { font-size: 14px; } .entry .name { text-transform: uppercase; }
   .ahead { color: var(--green); } .behind { color: var(--red); } .zero { color: var(--grey); }
   #pinned .entry { border-bottom: 1px solid var(--faint); }
   .frow { display: flex; align-items: baseline; padding: 0; white-space: nowrap; }
@@ -171,13 +179,13 @@
   .barc i { position: absolute; top: 0; height: 10px; }
   .bd .total { border-top: 1px solid var(--faint); border-bottom: 1px solid var(--faint); font-weight: 500; }
   .acts { display: flex; gap: 26px; padding: 14px 0 0; align-items: center; }
-  .btn { font-size: 15px; font-weight: 500; color: var(--white); cursor: pointer; letter-spacing: .04em; white-space: nowrap; }
+  .btn { font-size: 14px; font-weight: 500; color: var(--white); cursor: pointer; letter-spacing: .04em; white-space: nowrap; }
   .btn:hover { color: var(--hover); } .btn.off { color: var(--grey); cursor: default; }
   .status { padding: 8px 0; font-size: 12px; color: var(--white); min-height: 26px; }
   #switches { position: absolute; right: 0; display: flex; gap: 48px; }
-  .tg { font-size: 14px; color: var(--white); cursor: pointer; text-transform: uppercase; white-space: nowrap; }
+  .tg { font-size: 14px; font-weight: 500; letter-spacing: .04em; color: var(--white); cursor: pointer; text-transform: uppercase; white-space: nowrap; }
   .tg:hover { color: var(--hover); }
-  .tg b { font-weight: 400; margin-left: 12px; } .tg b.off { color: var(--grey); }
+  .tg b { font-weight: 500; margin-left: 12px; } .tg b.off { color: var(--grey); }
 
   /* ---- The game's pause menu (drawn from docs/mocks/T-0622/pause-menu.jpg) ---- */
   #pause .logo { position: absolute; left: 59px; top: 63px; width: 356px; height: 159px; }
@@ -211,8 +219,8 @@
 </style>
 </head>
 <body>
-<h1>The fullscreen menu - mock, revision 5</h1>
-<p class="sub">The overlay's one window as a fullscreen menu, like the game's own Options screen: the game pauses behind a black screen, nothing reaches the game. Pick a screen size; click the tabs, the pickers, a runner, EDIT HUD, BACK, or press Esc / F2 on this page. <b>Show the pause menu</b> shows the game's list with the FOREST OVERLAY entry, which opens the menu. What changed since revision 4 is at the bottom.</p>
+<h1>The fullscreen menu - mock, revision 6</h1>
+<p class="sub">The overlay's one window as a fullscreen menu, like the game's own Options screen: the game pauses behind a black screen, nothing reaches the game. Pick a screen size; click the tabs, the pickers, a runner, EDIT HUD, BACK, or press Esc / F2 on this page. <b>Show the pause menu</b> shows the game's list with the FOREST OVERLAY entry, which opens the menu. What changed since revision 5 is at the bottom.</p>
 <p class="sub"><b>Why 1920 x 1080 and 1280 x 720 look the same:</b> the menu scales with the screen height like the game's own menus, so with <b>Fit the page</b> both fill this page identically - only the pixel sizes differ (the line under the buttons gives them). <b>Real pixels</b> shows each at its true size. 4:3 is narrower, so the Runs tab packs tighter.</p>
 <div class="bar">
   <div class="grp" id="gRes"><span>Screen:</span><button data-res="1920" class="on">1920 x 1080</button><button data-res="1280">1280 x 720</button><button data-res="1024">1024 x 768 (4:3)</button></div>
@@ -252,7 +260,7 @@
         </div>
         <div class="col" id="left">
           <div class="sect">BOARD <div class="pick small" id="filters"><span class="sel" data-f="top">TOP TIMES</span><span data-f="recent">RECENT</span><span data-f="mine">MY RUNS</span></div></div>
-          <div class="head"><span>#</span><span>RUNNER</span><span class="r">TIME</span><span class="r">VS YOU</span></div>
+          <div class="head"><span>#</span><span>RUNNER</span><span class="r">TIME</span><span class="r">DELTA</span></div>
           <div id="pinned"></div>
           <div id="list"></div>
           <div class="acts lacts"><span class="link" id="siteBoard"></span></div>
@@ -305,14 +313,16 @@
 
 <h2>Notes for the author</h2>
 <div class="notes">
-  <p><b>Revision 5 - your review of revision 4 (2026-12-11)</b>:</p>
+  <p><b>Revision 6 - your review of revision 5 (2026-12-11)</b>:</p>
   <ul>
-    <li><b>Both tables' headings on one line</b>: TOP TIMES / RECENT / MY RUNS moved beside BOARD (the size of the date beside a picked run's name), and ALL 214 RUNS ON THE WEBSITE moved under the board at the right, level with COMPARE / WATCH.</li>
-    <li><b>A line under the headings</b> of both tables, and one under your pinned YOU row.</li>
-    <li><b>Both tables end on one line</b>: the split list is as tall as the board's, so TOTAL's bottom line meets the board's last line. With few splits the space sits between the last split and TOTAL.</li>
-    <li><b>Rows snap</b>: the board and the splits scroll a whole row at a time, so a name is never cut by the frame. In the game the wheel moves one row per notch.</li>
-    <li><b>Row lines, to try</b> (<b>Row lines</b> above, on): a very faint line under each row of both tables. My take: keep them - they help follow a row across the wide gap from a name to its time, and they are faint enough that YOU and the picked row still stand out. No vertical lines: the left-aligned columns already line up.</li>
+    <li><b>Row lines</b> a step stronger, and now the same under every row. They were uneven (thicker under some rows, missing under others) because the mock shrank the whole screen to fit the page, and a 1-unit line fell between pixels differently on each row; it now lands on whole pixels. In the game the lines are whole pixels anyway.</li>
+    <li><b>Every delta is from your side</b>: + in red means you lose time to them, − in green means you gain. On another runner's run the SEGMENT and TOTAL deltas flipped (a faster runner now shows +, red); the board's column follows and is called DELTA (birchwood shows +2:41.30: you are 2:41 behind). Your own run was already this way. SEGMENT is each segment on its own, not the running total - the two time columns are the running totals.</li>
+    <li><b>The categories</b> sit on START RUN's centre line, START RUN beside them at every size, with the same gap above (to the tabs) as below (to the dropdowns).</li>
+    <li><b>TOP TIMES / RECENT / MY RUNS</b> are BOARD's size now; the colour tells them apart, like the yellow #7 beside the white name.</li>
+    <li><b>One style for the action words</b>: COMPARE, WATCH, ALL 214 RUNS ON THE WEBSITE, UPLOAD TO THE WEBSITE, SEND PROBLEM REPORTS (and their ON / OFF) and EDIT HUD are all the same size and weight.</li>
+    <li><b>Runner names in capitals</b>, like the split names (the build already does; the mock's lowercase made them look like a different font). Deltas are the times' size.</li>
   </ul>
+  <p><b>Okayed in revision 5</b>: the filters beside BOARD and the website link under it, both tables' headings on one line; lines under the headings and under YOU; both tables end on one line; rows snap.</p>
   <p><b>Okayed in revision 4</b>: two rows; Compare to drives the picked run too; every column left-aligned, nothing cut off (4:3 drops BEST SEGMENT); 20 splits scroll inside the table; no YOU line beside BOARD.</p>
   <p><b>Okayed in revision 3</b>: the board / picked-run line and the line under TOTAL; the switches on BACK's line; RESTART RUN in a run, WATCH just ends it; the open dropdown drawn over its box; boxes fit the longest choice; fewer mock controls.</p>
   <p><b>Okayed in revision 2</b>: black only; the small title row without MODE (only the one window until panels and the search menu are redesigned); the game's tab size; BACK bottom-left with ESC, no X; Esc after F2 goes back to the game; F2 at the title screen opens it, Esc closes; EDIT HUD out to the editor and back; the HUD hidden while open; nothing locked in a run (RESTART RUN and WATCH end it; the board, settings and COMPARE do not); the picked run's one-line header; dropdowns list only the other choices; one left edge.</p>
@@ -405,7 +415,7 @@ function layoutRuns(cw, h) {
   narrow = cw < 1100;
   $("runs").classList.toggle("narrow", narrow);
   // START RUN: at the end of the dropdowns; on a narrow screen up beside the categories.
-  if (narrow) $("startSlot1").appendChild($("start")); else $("r2").appendChild($("start"));
+  $("startSlot1").appendChild($("start")); // START RUN on the categories' line at every size
   draw();
   // The switches sit on BACK's line at the right (BACK is at 730 on the screen, the tab area starts at 126).
   const stripH = $("strip").offsetHeight, colTop = stripH + 16, swTop = 730 - 126 + 3, colH = h - colTop - 8;
@@ -425,7 +435,7 @@ function setGut() { const l = $("list"); $("left").style.setProperty("--gut", (l
 function fit() {
   const w = W(), avail = document.body.clientWidth - 34;
   const s = sizeMode === "real" ? unitPx() : Math.min(avail / w, 1.25);
-  $("frame").style.transform = `scale(${s})`;
+  $("frame").style.zoom = s; // zoom, not a transform: a 1-unit line lands on whole pixels, so every row line looks the same
   $("fit").style.width = Math.min(w * s, avail) + "px"; $("fit").style.height = 800 * s + "px";
   $("fit").style.overflowX = w * s > avail ? "auto" : "hidden";
 }
@@ -565,7 +575,7 @@ function drawDropdowns() {
 function drawMode() { /* revision 2: no MODE picker until panels and the search menu are redesigned */ }
 
 function entry(r) {
-  const d = r.total - me.total;
+  const d = me.total - r.total; // your side: + (red) = you are behind them
   const el = document.createElement("div");
   el.className = "entry" + (typeof r.rank === "number" && r.rank <= 3 ? " p" + r.rank : "") + (r === me ? " me" : "") + (r === selected ? " sel" : "");
   el.title = r.date;
@@ -613,10 +623,10 @@ function drawRight() {
       <div class="bd"><div class="head" style="${G}"><span>SPLIT</span><span class="r">${C.label}</span><span class="r">THEM</span><span class="r">SEGMENT</span>${narrow ? "" : "<span></span>"}</div>`;
     SPLITS.forEach((n, k) => {
       a += C.segs[k]; b += r.segs[k];
-      const seg = r.segs[k] - C.segs[k];
+      const seg = C.segs[k] - r.segs[k]; // your side: + (red) = you lose time to them here
       rows += `<div class="split" style="${G}"><span class="n">${n}</span><span class="r">${fmt(a)}</span><span class="r">${fmt(b)}</span><span class="r ${dcls(seg)}">${dfmt(seg)}</span>${narrow ? "" : `<span class="barc">${segBar(seg)}</span>`}</div>`;
     });
-    html += sl(rows) + `<div class="split total" style="${G}"><span class="n">TOTAL</span><span class="r">${fmt(a)}</span><span class="r">${fmt(b)}</span><span class="r ${dcls(b - a)}">${dfmt(b - a)}</span>${narrow ? "" : "<span></span>"}</div></div>
+    html += sl(rows) + `<div class="split total" style="${G}"><span class="n">TOTAL</span><span class="r">${fmt(a)}</span><span class="r">${fmt(b)}</span><span class="r ${dcls(a - b)}">${dfmt(a - b)}</span>${narrow ? "" : "<span></span>"}</div></div>
       <div class="acts"><span class="btn" id="bCompare">${compared === r ? "COMPARING ✓" : "COMPARE"}</span>
       <span class="btn" id="bWatch">WATCH</span></div>
       <div class="status" id="rstatus"></div>`;
