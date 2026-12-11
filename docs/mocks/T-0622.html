@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>ForestOverlay - the fullscreen menu, mock (T-0622)</title>
-<!-- T-0622, revision 8 (2026-12-11): lines that never double while scrolling -
+<!-- T-0622, revision 9 (2026-12-11): table lines one solid colour, so they
+     look the same over YOU's and the picked row's colour; YOU is one row that
+     sticks to the board's bottom edge while #23 is below, sits in place, and
+     sticks to the top once scrolled past (no second YOU). Revision 8: lines
+     that never double while scrolling -
      every row draws its top line only, the heading draws none, each list's
      frame draws one bottom line, lists move a whole row. Revision 7 (the
      author's review of revision 6:
@@ -47,7 +51,7 @@
 <style>
   :root {
     --yellow: rgb(227, 195, 0); --hover: rgba(227, 195, 0, 0.86); --pressed: rgb(128,128,128);
-    --white: #fff; --dim: rgba(255,255,255,0.86); --grey: rgba(255,255,255,0.45); --faint: rgba(255,255,255,0.12);
+    --white: #fff; --dim: rgba(255,255,255,0.86); --grey: rgba(255,255,255,0.45); --faint: rgba(255,255,255,0.12); --rule: #1f1f1f; /* the table lines: solid, so the same over any row colour */
     --line: rgba(255,255,255,0.28);
     --green: rgb(80, 220, 110); --red: rgb(240, 80, 70); --note: rgb(0, 200, 230);
     --font: "Montserrat", "Segoe UI", Arial, sans-serif;
@@ -149,15 +153,15 @@
   .head { font-size: 11px; color: var(--grey); letter-spacing: 0.08em; height: 30px; }
   .head .r, .entry .r { text-align: left; }
   .entry, .bd .split { font-variant-numeric: tabular-nums; }
-  #list { overflow-y: auto; border-bottom: 1px solid var(--faint); }
+  #list { overflow-y: auto; border-bottom: 1px solid var(--rule); }
   /* Lists move a whole row at a time: a row is never cut by the frame. */
   #list, #sl { scroll-snap-type: y mandatory; } .entry, #sl .split { scroll-snap-align: start; }
   /* Row lines (to try): a faint line under each row of both tables. */
   /* Lines: every row draws only its top line (the line under a heading is the first row's); each list's frame draws one bottom line;
      lists move a whole row, so no two lines ever meet, scrolled or not. */
-  .entry, .bd .split { border-top: 1px solid var(--faint); }
+  .entry, .bd .split { border-top: 1px solid var(--rule); }
   /* A row's colour (YOU, the picked row, hover) stops at its line, so a line looks the same over every row. */
-  .entry, .bd .split { background-clip: padding-box; }
+
   .sect .pick { margin-left: 16px; align-self: baseline; gap: 22px; }
   .sect .pick span { font-size: 20px; font-weight: 500; letter-spacing: 0; padding-bottom: 2px; }
   .narrow .sect .pick { gap: 16px; } .narrow .sect .pick span { font-size: 17px; }
@@ -168,8 +172,10 @@
   .entry:hover { color: var(--hover); }
   .entry .rank { color: var(--grey); }
   .entry.p1 .rank { color: rgb(255, 205, 50); } .entry.p2 .rank { color: rgb(200, 205, 215); } .entry.p3 .rank { color: rgb(205, 135, 80); }
-  .entry.me { background: rgba(227,195,0,0.10); }
-  .entry.sel { background: rgba(255,255,255,0.09); box-shadow: inset 3px 0 0 var(--yellow); }
+  .entry.me { background: #171400; }
+  /* YOU: one row that sticks to the list's bottom edge while it is below the view, sits in place, and sticks to the top once scrolled past. */
+  #list .entry.me { position: sticky; top: 0; bottom: 0; z-index: 2; }
+  .entry.sel { background: #171717; box-shadow: inset 3px 0 0 var(--yellow); }
   .entry .d { font-size: 14px; } .entry .name { text-transform: uppercase; }
   .ahead { color: var(--green); } .behind { color: var(--red); } .zero { color: var(--grey); }
 
@@ -185,13 +191,13 @@
   .bd .split .r, .bd .head .r { text-align: left; }
   .bd .head > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* Many splits scroll inside the table; the header, TOTAL and the buttons stay put (like the board's list). */
-  #sl { overflow-y: auto; scrollbar-gutter: stable; border-bottom: 1px solid var(--faint); }
+  #sl { overflow-y: auto; scrollbar-gutter: stable; border-bottom: 1px solid var(--rule); }
   #right .bd .head, #right .bd .total { padding-right: var(--rgut, 0px); }
   .bd .gold { color: rgb(255, 205, 50); }
   .barc { position: relative; height: 10px; margin-left: 16px; }
   .barc::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--faint); }
   .barc i { position: absolute; top: 0; height: 10px; }
-  .bd .split.total { border-top: none; border-bottom: 1px solid var(--faint); font-weight: 500; }
+  .bd .split.total { border-top: none; border-bottom: 1px solid var(--rule); font-weight: 500; }
   .acts { display: flex; gap: 26px; padding: 14px 0 0; align-items: center; }
   .btn { font-size: 14px; font-weight: 500; color: var(--white); cursor: pointer; letter-spacing: .04em; white-space: nowrap; }
   .btn:hover { color: var(--hover); } .btn.off { color: var(--grey); cursor: default; }
@@ -233,8 +239,8 @@
 </style>
 </head>
 <body>
-<h1>The fullscreen menu - mock, revision 8</h1>
-<p class="sub">The overlay's one window as a fullscreen menu, like the game's own Options screen: the game pauses behind a black screen, nothing reaches the game. Pick a screen size; click the tabs, the pickers, a runner, EDIT HUD, BACK, or press Esc / F2 on this page. <b>Show the pause menu</b> shows the game's list with the FOREST OVERLAY entry, which opens the menu. What changed since revision 7 is at the bottom.</p>
+<h1>The fullscreen menu - mock, revision 9</h1>
+<p class="sub">The overlay's one window as a fullscreen menu, like the game's own Options screen: the game pauses behind a black screen, nothing reaches the game. Pick a screen size; click the tabs, the pickers, a runner, EDIT HUD, BACK, or press Esc / F2 on this page. <b>Show the pause menu</b> shows the game's list with the FOREST OVERLAY entry, which opens the menu. What changed since revision 8 is at the bottom.</p>
 <p class="sub"><b>Why 1920 x 1080 and 1280 x 720 look the same:</b> the menu scales with the screen height like the game's own menus, so with <b>Fit the page</b> both fill this page identically - only the pixel sizes differ (the line under the buttons gives them). <b>Real pixels</b> shows each at its true size. 4:3 is narrower, so the Runs tab packs tighter.</p>
 <div class="bar">
   <div class="grp" id="gRes"><span>Screen:</span><button data-res="1920" class="on">1920 x 1080</button><button data-res="1280">1280 x 720</button><button data-res="1024">1024 x 768 (4:3)</button></div>
@@ -274,7 +280,7 @@
         <div class="col" id="left">
           <div class="sect">BOARD <div class="pick small" id="filters"><span class="sel" data-f="top">TOP TIMES</span><span data-f="recent">RECENT</span><span data-f="mine">MY RUNS</span></div></div>
           <div class="head"><span>#</span><span>RUNNER</span><span class="r">TIME</span><span class="r">DELTA</span></div>
-          <div id="pinned"></div>
+          <div id="pinned" style="display:none"></div>
           <div id="list"></div>
           <div class="acts lacts"><span class="link" id="siteBoard"></span></div>
           <div class="status" id="lstatus"></div>
@@ -326,6 +332,11 @@
 
 <h2>Notes for the author</h2>
 <div class="notes">
+  <p><b>Revision 9 (2026-12-11)</b>:</p>
+  <ul>
+    <li><b>Lines on YOU and the picked row</b>: the line colour was see-through, so over YOU's or the picked row's colour it looked different from the same line over black (top and bottom of those rows did not match). The table lines are now one solid colour - the same over anything.</li>
+    <li><b>One YOU</b>: no second YOU above the list. Your own row sticks to the bottom edge of the board while #23 is below the view, sits in its place when you scroll to it, and sticks to the top edge once you scroll past it.</li>
+  </ul>
   <p><b>Revision 8 - the row lines, again (2026-12-11)</b>: revision 7 still doubled lines once a list was scrolled - the top row's line then sat under the heading's (or YOU's) line, the bottom row's on TOTAL's. Now every row draws only its top line and the headings draw none (the line under a heading is the first row's), each list's frame draws one line at its bottom, and the lists move a whole row at a time - so no two lines meet at any scroll position. Every line is the same colour and one pixel.</p>
   <p><b>Revision 7</b>:</p>
   <ul>
@@ -599,8 +610,8 @@ function drawLeft() {
   // No "YOU #23 · time" beside BOARD: your row pinned at the top of the list already says it (author, revision 4).
   const rows = filter === "recent" ? runs.slice().sort((a, b) => b.date.localeCompare(a.date)) : filter === "mine" ? mine : runs;
   rows.forEach(r => list.appendChild(entry(r)));
-  if (filter === "top" && runs.indexOf(me) >= 9) pin.appendChild(entry(me));
-  list.style.height = ((ROWS + (pin.firstChild ? 0 : 1)) * 30 + 1) + "px";
+  // No pinned copy of YOU: its own row sticks to the list's top or bottom edge (author, revision 8).
+  list.style.height = ((ROWS + 1) * 30 + 1) + "px";
   $("siteBoard").textContent = (filter === "mine" ? (narrow ? "ON THE WEBSITE" : "ALL YOUR RUNS ON THE WEBSITE") : (narrow ? "ALL 214 ON THE WEBSITE" : "ALL 214 RUNS ON THE WEBSITE")) + " ↗";
 }
 function cmpTarget() {
