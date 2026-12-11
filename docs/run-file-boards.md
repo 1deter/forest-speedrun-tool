@@ -82,7 +82,10 @@ Watch:
 - the mouse tile larger (it looks cramped);
 - a merged toast's time moves to the latest action in the group (today
   it keeps the first one's);
-- one switch to hide the panel and the inputs, for just watching the run;
+- **two switches on the bar, SPLITS and INPUTS**, each hiding its own
+  side (the panel top right, the inputs bottom left), so a runner can
+  free one side and keep the other - visible on the bar, not hidden
+  keys (author's idea; two booleans, not creep);
 - no comparison picker in the replay (author: clutter, not now);
 - **frame step**: `,` / `.` one recorded frame back / forward, held =
   smooth repeat; the key list names them;
