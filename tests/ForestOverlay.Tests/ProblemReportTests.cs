@@ -339,6 +339,16 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void HeldProblemsAreNamedInRunnerWords()
+        {
+            Assert.Equal("The tool crashed last time", ProblemRules.PlainWords("CRASH native crash EXCEPTION_X"));
+            Assert.Equal("A tool error: Savestates: restore failed", ProblemRules.PlainWords("ERROR Savestates: restore failed"));
+            Assert.Equal("A tool error: d3d11 failed", ProblemRules.PlainWords("UNITY Unity: [Error] d3d11 failed"));
+            Assert.Equal("1 problem report", ProblemRules.Plural(1, "problem report"));
+            Assert.Equal("2 problem reports", ProblemRules.Plural(2, "problem report"));
+        }
+
+        [Fact]
         public void TheOfferGroupsByProblemAndCounts()
         {
             DateTime now = new DateTime(2026, 12, 11);
@@ -349,8 +359,8 @@ namespace ForestOverlay.Tests
             held.Add(Held("4", "c", now));
             List<string> lines = ProblemRules.OfferLines(held, 2);
             Assert.Equal(3, lines.Count);
-            Assert.Equal("2 x ERROR a", lines[0]);
-            Assert.Equal("ERROR b", lines[1]);
+            Assert.Equal("A tool error: a (2 times)", lines[0]);
+            Assert.Equal("A tool error: b", lines[1]);
             Assert.Equal("and 1 more", lines[2]);
         }
     }

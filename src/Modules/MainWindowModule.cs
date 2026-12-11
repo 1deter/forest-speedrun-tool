@@ -380,8 +380,9 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent SendYes = new GUIContent("Yes, send them");
         private static readonly GUIContent SendNo = new GUIContent("No");
         private static readonly GUIContent ProblemQuestion = new GUIContent(
-            "Send a report to the developer when the tool hits a problem? It holds your logs and settings, no save files. " +
-            "It goes to forest.deter.cloud. You can change this in the Runs tab.");
+            "Send a report to forest.deter.cloud when the tool hits a problem, so it can be fixed? " +
+            "It holds your logs, settings and runner name - no save files. You can change this in the Runs tab, Problem reports.");
+        private static readonly GUIContent NewInVersion = new GUIContent("New in this version.");
         private static readonly GUIContent ProblemTitle = new GUIContent("Send problem reports?");
         private static readonly GUIContent ProblemYes = new GUIContent("Yes, send reports");
         private RunUploadModule _upload;
@@ -415,6 +416,7 @@ namespace ForestOverlay.Modules
             float h = 34f + Pad * 2f;
             if (AskRuns) h += 24f + UiText.Height(width - Pad * 4f, SendQuestion, UiText.Plain) + 6f + QuestionButtons;
             if (AskRuns && AskProblems) h += Pad;
+            if (!AskRuns && AskProblems) h += 24f;
             if (AskProblems) h += 24f + UiText.Height(width - Pad * 4f, ProblemQuestion, UiText.Plain) + 6f + QuestionButtons;
             return h;
         }
@@ -435,6 +437,7 @@ namespace ForestOverlay.Modules
             }
             if (AskProblems)
             {
+                if (!AskRuns) { WinPx.Label(new Rect(x, y, w, 22f), NewInVersion); y += 24f; }
                 WinPx.Label(new Rect(x, y, w, 22f), ProblemTitle, UiKit.Title);
                 y += 28f;
                 y += UiText.Draw(x, y, w, ProblemQuestion) + 6f;

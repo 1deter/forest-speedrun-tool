@@ -584,13 +584,8 @@ namespace ForestOverlay.Modules
                 Segment seg = CurrentSegment != null ? CurrentSegment() : null;
                 Application.OpenURL(seg != null ? SiteProtocol.SpotUrl(_url.Value, seg.Id) : SiteProtocol.TrimUrl(_url.Value));
             }
-            y += 28f;
-            if (!_problemsLooked) { _problems = Host.Find<ProblemReportModule>(); _problemsLooked = true; }
-            return _problems != null ? _problems.DrawSection(y, w) : y;
+            return y + 28f;
         }
-
-        private ProblemReportModule _problems;
-        private bool _problemsLooked;
 
         private string _hostName, _hostFor;
         private string HostName()

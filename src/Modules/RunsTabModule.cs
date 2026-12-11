@@ -72,8 +72,26 @@ namespace ForestOverlay.Modules
                 if (_timer != null) y = _timer.DrawRunnerName(y, w);
             }
             if (!open && _timer != null) _timer.ResetRunnerEdit();   // re-read the Steam name and the setting on the next open
+
+            // Problem reports: its own fold (author, 2026-12-11), two clicks to
+            // change. An open offer of the held reports is shown outside it.
+            if (!_problemsLooked) { _problems = Host.Find<ProblemReportModule>(); _problemsLooked = true; }
+            if (_problems != null)
+            {
+                y = _problems.DrawOffer(y, w);
+                _problems.RefreshText();
+                _problemSummary.text = _problems.SendOn ? "on" : "off";
+                if (UiKit.Section(0f, ref y, w, "runs.problems", TextProblems, _problemSummary, TipProblems, false))
+                    y = _problems.DrawSection(y, w);
+            }
             return y;
         }
+
+        private ProblemReportModule _problems;
+        private bool _problemsLooked;
+        private static readonly GUIContent TextProblems = new GUIContent("Problem reports");
+        private static readonly GUIContent TipProblems = new GUIContent("When the tool hits a problem it can send a report (logs and settings, no save files) so it can be fixed.");
+        private readonly GUIContent _problemSummary = new GUIContent("");
 
         private static readonly GUIContent TextUpload = new GUIContent("Upload to the website");
         private static readonly GUIContent TipUpload = new GUIContent("Finished runs go to forest.deter.cloud automatically, under your runner name; the queue and refused files are here.");

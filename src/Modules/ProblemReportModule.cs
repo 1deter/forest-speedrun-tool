@@ -508,7 +508,8 @@ namespace ForestOverlay.Modules
                 _heldShown = _held.Count;
                 List<string> lines = ProblemRules.OfferLines(_held, 4);
                 _offerText.text = _held.Count == 0 ? "" :
-                    _held.Count + " problem report(s) from before you turned reports on are held on this PC:\n" + string.Join("\n", lines.ToArray());
+                    ProblemRules.Plural(_held.Count, "problem report") + " from before you turned reports on " + (_held.Count == 1 ? "is" : "are") +
+                    " held on this PC. Send " + (_held.Count == 1 ? "it" : "them") + " now?\n" + string.Join("\n", lines.ToArray());
             }
             if (OfferOpen && !_heldNoticed) NoteHeld();
         }
@@ -518,7 +519,7 @@ namespace ForestOverlay.Modules
             ReadHeld();
             if (_held.Count == 0 || _offered.Value || _heldNoticed || Ctx.Notice == null) return;
             _heldNoticed = true;
-            Ctx.Notice.Show(_held.Count + " earlier problem report(s) are held - Runs tab (F2), Upload to the website, to send them or not.", 8f);
+            Ctx.Notice.Show(ProblemRules.Plural(_held.Count, "earlier problem report") + (_held.Count == 1 ? " is" : " are") + " held - open the Runs tab (F2) to send " + (_held.Count == 1 ? "it" : "them") + " or not.", 8f);
         }
 
         private void ReadHeld()
@@ -667,7 +668,7 @@ namespace ForestOverlay.Modules
                     DeleteReport(path);
                     _failures = 0;
                     _nextTry = 0f;
-                    _state = "sent (" + DateTime.Now.ToString("HH:mm") + ")";
+                    _state = "last report sent at " + DateTime.Now.ToString("HH:mm");
                     Ctx.Log.LogInfo("Problems: " + name + " sent (" + meta.Summary + ").");
                     break;
                 case ProblemOutcome.Refused:
@@ -678,7 +679,7 @@ namespace ForestOverlay.Modules
                     _failures++;
                     float wait = SiteProtocol.RetryDelay(_failures);
                     _nextTry = Time.unscaledTime + wait;
-                    _state = "site not reachable (" + (error ?? "HTTP " + code) + ") - retrying in " + Mathf.RoundToInt(wait) + " s";
+                    _state = "could not send, will try again";
                     Ctx.Log.LogWarning("Problems: " + name + " not sent: " + (error ?? "HTTP " + code) + "; retry in " + Mathf.RoundToInt(wait) + " s.");
                     break;
             }
@@ -698,7 +699,7 @@ namespace ForestOverlay.Modules
                 try { File.Delete(path + ".meta"); } catch (Exception) { }
             }
             catch (Exception) { DeleteReport(path); }
-            _state = "the site refused a report: " + why;
+            _state = "the site did not take a report";
             Ctx.Log.LogWarning("Problems: " + name + " refused - " + why + " (moved to problems/refused).");
         }
 
@@ -719,20 +720,35 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent ToggleText = new GUIContent(" Send a report when the tool hits a problem");
         private static readonly GUIContent OfferYes = new GUIContent("Send them");
         private static readonly GUIContent OfferNo = new GUIContent("No, delete them");
+        private static readonly GUIContent OfferSure = new GUIContent("Sure? Delete them");
+        private static readonly GUIContent OfferKeep = new GUIContent("Keep them");
         private readonly GUIContent _stateText = new GUIContent("");
         private float _nextText;
 
-        private void RefreshText()
+        public void RefreshText()
         {
             if (Time.unscaledTime < _nextText) return;
             _nextText = Time.unscaledTime + 0.5f;
             int pending = PendingCount;
-            string s = !SendOn ? "Problem reports are off."
-                     : "Problem reports: " + _state + (pending > 0 ? " - " + pending + " report(s) to send" : "");
+            string s;
+            if (!SendOn)
+            {
+                s = "Problem reports are off.";
+                if (_held.Count > 0)
+                    s += " " + ProblemRules.Plural(_held.Count, "problem report") + (_held.Count == 1 ? " is" : " are") +
+                         " held on this PC (kept " + ProblemRules.HeldDays + " days) - turn reports on to be offered to send " + (_held.Count == 1 ? "it" : "them") + ".";
+            }
+            else
+            {
+                s = "Problem reports: " + _state;
+                if (pending > 0) s += " - " + ProblemRules.Plural(pending, "report") + " to send";
+            }
             if (_stateText.text != s) _stateText.text = s;
         }
 
-        /// Drawn at the end of the upload section; returns the new y.
+        private bool _confirmDelete;
+
+        /// The fold's body: the switch and the state.
         public float DrawSection(float y, float w)
         {
             RefreshText();
@@ -750,14 +766,26 @@ namespace ForestOverlay.Modules
             }
             y += 22f;
             y += UiText.Draw(0, y, w, _stateText);
-            if (OfferOpen)
-            {
-                y += UiText.Draw(0, y, w, _offerText) + 2f;
-                if (UiKit.PrimaryButton(new Rect(0, y, 130, 22), OfferYes)) AcceptOffer();
-                if (WinPx.Button(new Rect(136, y, 150, 22), OfferNo)) DeclineOffer();
-                y += 28f;
-            }
             return y + 4f;
+        }
+
+        /// The offer of the reports held while reports were off, drawn above
+        /// the fold so nobody has to open it; returns the new y.
+        public float DrawOffer(float y, float w)
+        {
+            if (!OfferOpen) { _confirmDelete = false; return y; }
+            y += UiText.Draw(0, y, w, _offerText) + 2f;
+            if (!_confirmDelete)
+            {
+                if (UiKit.PrimaryButton(new Rect(0, y, 130, 22), OfferYes)) AcceptOffer();
+                if (WinPx.Button(new Rect(136, y, 150, 22), OfferNo)) _confirmDelete = true;
+            }
+            else
+            {
+                if (WinPx.Button(new Rect(0, y, 200, 22), OfferSure)) { _confirmDelete = false; DeclineOffer(); }
+                if (WinPx.Button(new Rect(206, y, 130, 22), OfferKeep)) _confirmDelete = false;
+            }
+            return y + 30f;
         }
 
         // --- the bridge (T-0549) -----------------------------------------------------

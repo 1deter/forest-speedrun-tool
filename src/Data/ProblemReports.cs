@@ -396,6 +396,29 @@ namespace ForestOverlay.Data
             return drop;
         }
 
+        /// "1 problem report", "2 problem reports".
+        public static string Plural(int n, string noun)
+        {
+            return n.ToString(CultureInfo.InvariantCulture) + " " + noun + (n == 1 ? "" : "s");
+        }
+
+        /// A summary ("ERROR Savestates: restore failed", "CRASH native crash")
+        /// in a runner's words, no level tag.
+        public static string PlainWords(string summary)
+        {
+            string s = (summary ?? "").Trim();
+            if (s.StartsWith("CRASH", StringComparison.Ordinal)) return "The tool crashed last time";
+            string[] tags = new string[] { "ERROR ", "FATAL ", "WARNING ", "UNITY " };
+            for (int i = 0; i < tags.Length; i++)
+                if (s.StartsWith(tags[i], StringComparison.Ordinal)) { s = s.Substring(tags[i].Length); break; }
+            if (s.StartsWith("Unity: [", StringComparison.Ordinal))
+            {
+                int close = s.IndexOf("] ", StringComparison.Ordinal);
+                if (close > 0) s = s.Substring(close + 2);
+            }
+            return "A tool error: " + s;
+        }
+
         /// The offer's lines: each problem once, with how many reports of it
         /// are held; at most `shown` of them, then "and n more".
         public static List<string> OfferLines(List<ProblemMeta> held, int shown)
@@ -411,7 +434,7 @@ namespace ForestOverlay.Data
             }
             List<string> lines = new List<string>();
             for (int i = 0; i < order.Count && i < shown; i++)
-                lines.Add((counts[order[i]] > 1 ? counts[order[i]] + " x " : "") + OneLine(words[order[i]], 90));
+                lines.Add(OneLine(PlainWords(words[order[i]]), 90) + (counts[order[i]] > 1 ? " (" + counts[order[i]] + " times)" : ""));
             if (order.Count > shown) lines.Add("and " + (order.Count - shown) + " more");
             return lines;
         }
