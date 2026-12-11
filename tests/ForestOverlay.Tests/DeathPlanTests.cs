@@ -112,7 +112,7 @@ namespace ForestOverlay.Tests
         public void RaceResetEndsTheAttemptPracticeReloadKeepsIt()
         {
             Assert.True(DeathPlan.EndsAttempt(false));
-            Assert.False(DeathPlan.EndsAttempt(true));
+            Assert.True(DeathPlan.EndsAttempt(true));   // T-0558
 
             Assert.True(DeathPlan.EndAttemptAtDeath(true, true, true));
             Assert.False(DeathPlan.EndAttemptAtDeath(true, true, false));   // already ended: once
@@ -244,11 +244,30 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void RestartTheSpotWithoutPracticeModeAndWithoutAStartState()
+        public void ReloadSpotOnDeathRestoresASpotWithAStartStateAndReloadsTheSaveOtherwise()
         {
-            DeathDecision d = DeathPlan.Decide(DeathChoice.RestartSpot, WithSpot(false));
+            DeathDecision d = DeathPlan.Decide(DeathChoice.RestartSpot, WithSpot(true, true));
             Assert.Equal(DeathOutcome.RestartSpot, d.Outcome);
-            Assert.Contains("it has no start state, so only a teleport", d.Text);
+            Assert.Contains("Full load", d.Text);
+            Assert.Equal(DeathOutcome.RestartSpot, Out(DeathChoice.RestartSpot, WithSpot(true, false)));
+
+            d = DeathPlan.Decide(DeathChoice.RestartSpot, WithSpot(false));
+            Assert.Equal(DeathOutcome.ReloadSave, d.Outcome);
+            Assert.Contains("no start state", d.Text);
+
+            Assert.Equal(DeathOutcome.ReloadSave, Out(DeathChoice.RestartSpot, Base()));
+        }
+
+        [Fact]
+        public void AReloadOnDeathEndsTheAttemptInEitherProfile()
+        {
+            Assert.True(DeathPlan.EndsAttempt(true));
+            Assert.True(DeathPlan.EndsAttempt(false));
+            Assert.True(DeathPlan.EndAttemptAtDeath(true, DeathPlan.EndsAttempt(true), true));
+            Assert.False(DeathPlan.AttemptGoesOn(true, DeathPlan.EndsAttempt(true)));
+            // The spot restore ends a run's attempt too; outside a run nothing ends.
+            Assert.True(DeathPlan.SpotReloadEndsAttempt(true));
+            Assert.False(DeathPlan.SpotReloadEndsAttempt(false));
         }
 
         [Fact]
