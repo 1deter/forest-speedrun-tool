@@ -1,0 +1,203 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+
+namespace ForestOverlay.Data
+{
+    // ------------------------------------------------------------------
+    // The run file's Runs tab, its pure part (T-0545 slice 2, the mock
+    // docs/mocks/T-0545.html at revision 6): the time and delta text, the
+    // breakdown of a run against the runner's own splits, which row is
+    // pinned, which difficulties the strip offers and which board it reads.
+    //
+    // Times are at 3 decimals like speedrun.com's boards; deltas at the
+    // runner's delta decimals (`[Splits] DeltaDecimals`, 0-3). A delta
+    // that rounds to nothing is "±0" at those decimals, grey.
+    // ------------------------------------------------------------------
+    public static class RunsBoard
+    {
+        /// "25:13.441", "1:02:03.004" - a board time at 3 decimals.
+        public static string Time(long ms)
+        {
+            if (ms < 0) ms = 0;
+            long h = ms / 3600000, m = ms / 60000 % 60, s = ms / 1000 % 60, f = ms % 1000;
+            StringBuilder sb = new StringBuilder(12);
+            if (h > 0) sb.Append(h.ToString(CultureInfo.InvariantCulture)).Append(':').Append(m.ToString("00", CultureInfo.InvariantCulture));
+            else sb.Append(m.ToString(CultureInfo.InvariantCulture));
+            sb.Append(':').Append(s.ToString("00", CultureInfo.InvariantCulture)).Append('.').Append(f.ToString("000", CultureInfo.InvariantCulture));
+            return sb.ToString();
+        }
+
+        public static string Time(double seconds)
+        {
+            return Time((long)Math.Round(seconds * 1000.0));
+        }
+
+        /// -1 ahead (green), 0 even at these decimals (grey), 1 behind (red).
+        public static int Sign(double seconds, int decimals)
+        {
+            if (double.IsNaN(seconds)) return 0;
+            if (Math.Abs(seconds) < 0.5 * Math.Pow(10, -Clamp(decimals))) return 0;
+            return seconds < 0 ? -1 : 1;
+        }
+
+        /// "-1.23", "+1:02.35", "±0.00" at the runner's delta decimals; "" when unknown.
+        public static string Delta(double seconds, int decimals)
+        {
+            if (double.IsNaN(seconds) || double.IsInfinity(seconds)) return "";
+            int d = Clamp(decimals);
+            int sign = Sign(seconds, d);
+            string fmt = d == 0 ? "0" : "0." + new string('0', d);
+            if (sign == 0) return "±" + 0.0.ToString(fmt, CultureInfo.InvariantCulture);
+            double a = Math.Abs(seconds);
+            double scale = Math.Pow(10, d);
+            a = Math.Round(a * scale) / scale;
+            string body;
+            if (a >= 60.0)
+            {
+                long whole = (long)Math.Floor(a / 60.0);
+                double rest = a - whole * 60.0;
+                body = whole.ToString(CultureInfo.InvariantCulture) + ":" + (rest < 10 ? "0" : "") + rest.ToString(fmt, CultureInfo.InvariantCulture);
+            }
+            else body = a.ToString(fmt, CultureInfo.InvariantCulture);
+            return (sign < 0 ? "-" : "+") + body;
+        }
+
+        private static int Clamp(int decimals) { return decimals < 0 ? 0 : decimals > 3 ? 3 : decimals; }
+
+        /// A run's cumulative split times in seconds, `rows` long, the last
+        /// row its final time (NaN = unknown). The board's splits are the
+        /// log's `split` lines in order; until T-0536 gives every run the
+        /// runner's own split points, a run whose count differs from `rows`
+        /// keeps only the rows both share and its final time.
+        public static double[] Cumulative(long[] splitsMs, long totalMs, int rows)
+        {
+            if (rows < 1) rows = 1;
+            double[] c = new double[rows];
+            for (int i = 0; i < rows; i++) c[i] = double.NaN;
+            int n = splitsMs != null ? splitsMs.Length : 0;
+            bool same = n == rows || (n == rows - 1);
+            for (int i = 0; i < rows - 1 && i < n; i++)
+                if (same && splitsMs[i] >= 0) c[i] = splitsMs[i] / 1000.0;
+            c[rows - 1] = totalMs > 0 ? totalMs / 1000.0 : double.NaN;
+            return c;
+        }
+
+        /// The same from a local attempt's split seconds (Attempt.Splits).
+        public static double[] Cumulative(float[] splits, float total, int rows)
+        {
+            if (rows < 1) rows = 1;
+            double[] c = new double[rows];
+            for (int i = 0; i < rows; i++) c[i] = double.NaN;
+            int n = splits != null ? splits.Length : 0;
+            for (int i = 0; i < rows - 1 && i < n; i++)
+                if (!float.IsNaN(splits[i]) && splits[i] > 0f) c[i] = splits[i];
+            c[rows - 1] = total > 0f ? total : double.NaN;
+            return c;
+        }
+
+        /// Each row's segment (seconds) from cumulative times; NaN when
+        /// either end is unknown.
+        public static double[] Segments(double[] cumulative)
+        {
+            double[] s = new double[cumulative.Length];
+            for (int i = 0; i < s.Length; i++)
+            {
+                double before = i == 0 ? 0.0 : cumulative[i - 1];
+                s[i] = cumulative[i] - before;   // NaN propagates
+            }
+            return s;
+        }
+
+        /// The bar's half-width share (0-1) for a segment delta: full at `full` seconds.
+        public static float Bar(double delta, double full)
+        {
+            if (double.IsNaN(delta) || full <= 0) return 0f;
+            double f = Math.Abs(delta) / full;
+            return (float)(f > 1.0 ? 1.0 : f);
+        }
+
+        /// The bars' scale: the largest segment delta shown, at least 1 s.
+        public static double BarScale(double[] deltas)
+        {
+            double m = 1.0;
+            if (deltas == null) return m;
+            for (int i = 0; i < deltas.Length; i++)
+                if (!double.IsNaN(deltas[i]) && Math.Abs(deltas[i]) > m) m = Math.Abs(deltas[i]);
+            return m;
+        }
+
+        /// Your row is pinned when it is on the list but scrolled out of
+        /// view (rows `first`..`last` visible), or when it is not on the
+        /// list at all (below the 50 the game loads).
+        public static bool Pinned(int yourIndex, bool youHaveARun, int first, int last)
+        {
+            if (!youHaveARun) return false;
+            if (yourIndex < 0) return true;
+            return yourIndex < first || yourIndex > last;
+        }
+
+        /// The difficulties the strip offers for a category: the game's,
+        /// as the category allows them. Hard Survival is not offered: a
+        /// Hard category takes Hard Survival runs (RunCategory.GameMismatch)
+        /// and speedrun.com has no Hard Survival board (author, 2026-12-11;
+        /// whether it gets a board of its own is still open).
+        public static string[] Difficulties(RunCategory cat)
+        {
+            string[] all = cat != null ? cat.NewGameDifficulties() : PlaneSites.Difficulties;
+            List<string> list = new List<string>();
+            for (int i = 0; i < all.Length; i++) if (all[i] != "HardSurvival") list.Add(all[i]);
+            return list.ToArray();
+        }
+
+        /// The board to read for the strip's pick: the picked difficulty
+        /// when the category offers more than one, else the category's
+        /// whole board ("": every difficulty it has).
+        public static string BoardDifficulty(RunCategory cat, string picked)
+        {
+            return Difficulties(cat).Length > 1 ? (picked ?? "") : "";
+        }
+
+        /// The difficulty as a runner reads it ("Hard Survival").
+        public static string DifficultyName(string d)
+        {
+            return d == "HardSurvival" ? "Hard Survival" : (d ?? "");
+        }
+
+        /// The filters row's link: the board's count is the link itself
+        /// (revision 5: "All 214 runs on the website").
+        public static string LinkText(string view, int runners)
+        {
+            if (view == CategoryBoard.Mine) return "All your runs on the website";
+            return runners == 1 ? "The run on the website" : "All " + runners.ToString(CultureInfo.InvariantCulture) + " runs on the website";
+        }
+
+        /// The board run's attempt page on the website.
+        public static string AttemptUrl(string baseUrl, string attemptId)
+        {
+            return SiteProtocol.AttemptUrl(baseUrl, attemptId);
+        }
+
+        /// "#23 now, #17 when set" / "#17 when set" for the picked run's meta line.
+        public static string RankWhenSet(int rankNow, int rankWhenSet)
+        {
+            string now = rankNow > 0 ? "#" + rankNow.ToString(CultureInfo.InvariantCulture) + " now" : "";
+            string set = rankWhenSet > 0 ? "#" + rankWhenSet.ToString(CultureInfo.InvariantCulture) + " when set" : "";
+            if (now.Length > 0 && set.Length > 0) return now + ", " + set;
+            return now + set;
+        }
+
+        /// The verdict as a runner reads it ("" for green: the board only lists verified runs).
+        public static string VerdictWord(string verdict)
+        {
+            switch (verdict)
+            {
+                case "amber": return "waiting for a moderator";
+                case "approved": return "approved by a moderator";
+                case "red": return "not accepted";
+                default: return "";
+            }
+        }
+    }
+}
