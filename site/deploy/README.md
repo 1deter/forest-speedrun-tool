@@ -1,7 +1,7 @@
 # Deploying forest.deter.cloud
 
-Every push to `main` that touches `site/` (or the shared `src/Data` files,
-or `community/`) runs `.github/workflows/site.yml`: tests, an arm64 build,
+Every push to `main` that touches `site/` (or the shared `src/Data` files)
+runs `.github/workflows/site.yml`: tests, an arm64 build,
 then a copy over SSH to the VPS and a container restart. Until the three
 secrets below exist it builds and tests only.
 
