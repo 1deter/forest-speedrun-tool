@@ -90,13 +90,14 @@ public sealed class ProblemReportTests : IDisposable
 
     private Task<HttpResponseMessage> Send(string install = "abcd1234-ef56", string fp = "0123456789abcdef0123", string count = "3",
                                            string summary = "Crash%20in%20restore", string version = "0.24.453", string token = null,
-                                           byte[] body = null, string contentType = "application/zip")
+                                           byte[] body = null, string contentType = "application/zip", string problems = null)
     {
         var msg = new HttpRequestMessage(HttpMethod.Post, "/api/problems") { Content = new ByteArrayContent(body ?? Zip()) };
         msg.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(contentType);
         void H(string k, string v) { if (v != null) msg.Headers.Add(k, v); }
         H("X-Install-Id", install); H("X-Problem-Fingerprint", fp); H("X-Problem-Count", count);
         H("X-Problem-Summary", summary); H("X-Plugin-Version", version); H("X-Runner-Token", token);
+        H("X-Problems", problems);
         return _http.SendAsync(msg);
     }
 
@@ -213,6 +214,112 @@ public sealed class ProblemReportTests : IDisposable
         // A refused report used no cap slot and left no count.
         Assert.Equal(0, (long)_problems.Status()["reports"]);
         for (int i = 0; i < ProblemReports.PerInstallPerHour; i++) Assert.Equal(HttpStatusCode.OK, (await Send()).StatusCode);
+    }
+
+    // --- bundles (T-0619): X-Problems, one post for the whole list ------------------------------
+
+    /// The X-Problems value: lines "<fp>\t<count>\t<summary>", percent-encoded as a whole.
+    private static string Bundle(params string[] lines) => Uri.EscapeDataString(string.Join("\n", lines));
+
+    [Fact]
+    public async Task ABundle_PostsOnceListingEveryProblem_AndCountsOnce()
+    {
+        await SetHook();
+        byte[] zip = Zip("bundle");
+        var r = await Send(body: zip, problems: Bundle("aaaa1111bbbb2222\t3\tCrash in restore", "cccc3333dddd4444\t1\tNullReference in **Map**", "eeee5555\t12\t@everyone caf\u00E9"));
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        var p = Assert.Single(_discord.Posts);              // one post, one zip
+        Assert.Equal(zip, p.file);
+        Assert.Equal("problems-aaaa1111bbbb.zip", p.fileName);
+        string content = (string)p.payload["content"];
+        Assert.Contains("3 problems", content);
+        Assert.Contains("Crash in restore (seen 3x, `aaaa1111bbbb`)", content);
+        Assert.Contains("(seen 1x, `cccc3333dddd`)", content);
+        Assert.Contains("(seen 12x, `eeee5555`)", content);
+        Assert.Contains("caf\u00E9", content);
+        Assert.False(content.Contains("**Map**", StringComparison.Ordinal));        // cleaned as before
+        Assert.False(content.Contains("@everyone", StringComparison.Ordinal));
+        Assert.Contains("anonymous", content);
+        Assert.Contains("`abcd1234`", content);
+        Assert.Contains("0.24.453", content);
+        Assert.Empty(p.payload["allowed_mentions"]["parse"].AsArray());
+        // The old single-problem headers are ignored beside it, and the caps count the request.
+        Assert.DoesNotContain("Crash in restore (seen 3x, `0123", content);
+        var st = _problems.Status();
+        Assert.Equal(1, (long)st["reports"]);
+        var mine = JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(_problems.Installs())).AsArray().Single();
+        Assert.Equal(16, (int)mine["problems"]);
+        for (int i = 1; i < ProblemReports.PerInstallPerHour; i++) Assert.Equal(HttpStatusCode.OK, (await Send(problems: Bundle("aa\t1\tx"))).StatusCode);
+        Assert.Equal((HttpStatusCode)429, (await Send(problems: Bundle("aa\t1\tx"))).StatusCode);
+    }
+
+    [Fact]
+    public async Task ABundleOfOne_AndATrailingNewline_AreFine()
+    {
+        await SetHook();
+        Assert.Equal(HttpStatusCode.OK, (await Send(problems: Uri.EscapeDataString("ab12\t2\tOnly one\n"))).StatusCode);
+        string content = (string)_discord.Posts.Single().payload["content"];
+        Assert.Contains("1 problem\n", content);
+        Assert.Contains("Only one (seen 2x, `ab12`)", content);
+    }
+
+    [Fact]
+    public async Task ALongBundle_IsCutToDiscordsLimit_WithAndNMore()
+    {
+        await SetHook();
+        var lines = Enumerable.Range(0, ProblemReports.MaxBundle).Select(i => (i + 10).ToString("x2") + "\t" + (i + 1) + "\t" + new string((char)('a' + i % 26), 200)).ToArray();
+        Assert.Equal(HttpStatusCode.OK, (await Send(problems: Bundle(lines))).StatusCode);
+        string content = (string)_discord.Posts.Single().payload["content"];
+        Assert.True(content.Length <= ProblemReports.MaxContent, content.Length + " characters");
+        Assert.Matches(@"\.\.\.and \d+ more", content);
+        Assert.Contains("30 problems", content);
+        Assert.Contains("Runner: anonymous", content);   // the meta line survives the cut
+        int shown = content.Split('\n').Count(l => l.StartsWith("- "));
+        Assert.Contains("...and " + (ProblemReports.MaxBundle - shown) + " more", content);
+        Assert.True(shown >= 5 && shown < ProblemReports.MaxBundle);
+        // Short lines all fit: no cut.
+        Assert.Equal(HttpStatusCode.OK, (await Send(install: "other-one", problems: Bundle(Enumerable.Range(0, 30).Select(i => "ab\t1\ts" + i).ToArray()))).StatusCode);
+        Assert.DoesNotContain("more", (string)_discord.Posts[1].payload["content"]);
+    }
+
+    [Fact]
+    public async Task ABadBundle_Answers400_AndUsesNothing()
+    {
+        await SetHook();
+        string tooMany = Bundle(Enumerable.Range(0, ProblemReports.MaxBundle + 1).Select(i => "ab\t1\tx").ToArray());
+        foreach (var (what, value) in new[]
+        {
+            ("31 lines", tooMany), ("only a newline", Uri.EscapeDataString("\n")),
+            ("no tabs", Bundle("ab12 3 summary")), ("two fields", Bundle("ab12\t3")),
+            ("fingerprint not hex", Bundle("zz\t1\tx")), ("fingerprint empty", Bundle("\t1\tx")), ("fingerprint too long", Bundle(new string('a', 65) + "\t1\tx")),
+            ("count not a number", Bundle("ab\tmany\tx")), ("count zero", Bundle("ab\t0\tx")), ("count negative", Bundle("ab\t-1\tx")),
+            ("bad line among good", Bundle("ab\t1\tgood", "nope", "cd\t1\tgood")), ("empty line between", Bundle("ab\t1\tx", "", "cd\t1\ty")),
+            ("bad encoding", "%zz"), ("not UTF-8", "%FF%FE"), ("raw non-ASCII", "ab\t1\tcaf\u00E9"),
+        })
+        {
+            var a = await Send(problems: value);
+            Assert.True(a.StatusCode == HttpStatusCode.BadRequest, what + " -> " + a.StatusCode);
+            Assert.StartsWith("X-Problems", await Error(a));
+        }
+        Assert.Empty(_discord.Posts);
+        Assert.Equal(0, (long)_problems.Status()["reports"]);
+        // A bundle needs the same zip and install id as a single report.
+        Assert.Equal(HttpStatusCode.BadRequest, (await Send(problems: Bundle("ab\t1\tx"), body: Encoding.UTF8.GetBytes("text"))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Send(problems: Bundle("ab\t1\tx"), install: "a b")).StatusCode);
+    }
+
+    [Fact]
+    public async Task TheOldSingleForm_StillWorks_AndABundleNeedsNoOldHeaders()
+    {
+        await SetHook();
+        Assert.Equal(HttpStatusCode.OK, (await Send(install: "old-install")).StatusCode);   // v0.24.453: no X-Problems
+        string old = (string)_discord.Posts[0].payload["content"];
+        Assert.Contains("**Problem report** - Crash in restore", old);
+        Assert.Contains("problem `0123456789ab` | seen 3x", old);
+        Assert.Equal("problem-0123456789ab.zip", _discord.Posts[0].fileName);
+        // A bundle without the single-problem headers at all.
+        Assert.Equal(HttpStatusCode.OK, (await Send(install: "new-install", fp: null, count: null, summary: null, problems: Bundle("ab12\t1\tNew form"))).StatusCode);
+        Assert.Contains("New form", (string)_discord.Posts[1].payload["content"]);
     }
 
     [Fact]
