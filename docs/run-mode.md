@@ -195,7 +195,10 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   Dev build, practice pack loaded): 5.6-6.0 s from the title, 7.3-7.5 s
   from in game, the fast-forward 2.4-2.8 s of it; the same wreck and
   place to 0.01 m on every start at a spawn (4 x planecrashPos14, 2 x
-  planecrashPos2). **The run clock is primed at control** and starts on
+  planecrashPos2). Not the same as vanilla yet: at control the game
+  clock is 7.5-9.4 s and the time of day 0.9-1.0 degrees ahead of a
+  vanilla New Game skipped at once (bridge 2026-12-11; T-0623, game-notes
+  *The clock at control*). **The run clock is primed at control** and starts on
   the first intentional input (author, 2026-12-09): the spot's start
   trigger is `event first-input` (looking around does not start it - a
   turn of 120 degrees left it armed; a step or strafe started it).
