@@ -2,6 +2,17 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-11 (v0.24.453 handoff)
+
+- **2026-12-11 (v0.24.452 released; pre-release, .442-.452 wait for the
+  author's promote):** T-0544 confirmed: the practice spot editor has no
+  Run row / Save game here and the start strip never says a run starts;
+  a game-save spot loads as practice (run spots are configured in the
+  run file, T-0598). Author: practising run spawns in the practice tool
+  later (inbox I-0001). Runners get pre-1.0 once problem reports
+  (T-0549, now P1) are robust (decisions.md *Answers 2026-12-11*).
+  Next (author): T-0593, the window's tab bodies in the mockup's look.
+
 ## Moved out 2026-12-11 (v0.24.452 handoff)
 
 - **2026-12-10 (v0.24.451 released; pre-release, .442-.451 wait for the

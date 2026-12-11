@@ -164,6 +164,16 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
+- **2026-12-11 (v0.24.453 released; pre-release, .442-.453 wait for the
+  author's promote):** T-0549 released: automatic problem reports
+  (second F2 question, own Problem reports fold on the Runs tab, held
+  reports offered once; site `POST /api/problems` -> the admin-set
+  Problems webhook). Waits for the author to set that webhook at
+  /admin, then forest-tester runs its in-game verify steps (raised
+  problem reaches QA, 4th repeat counted, held + offer, a crash folder;
+  read the build line's game-thread ms). Next: that check, then
+  `tasks.py next`.
+
 - **2026-12-11 (no release; harness only):** T-0609 confirmed: filing
   has a cost. Ideas go to `tasks.py inbox` (the weekly audit and
   forest-ux fill it); `tasks.py add` refuses an area with 40+ open
@@ -174,15 +184,6 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   nothing waits for their wording. T-0618 confirmed after: a task with
   commits closes only from `built` (workflow.md *Closing*).
   Next: `tasks.py next`.
-
-- **2026-12-11 (v0.24.452 released; pre-release, .442-.452 wait for the
-  author's promote):** T-0544 confirmed: the practice spot editor has no
-  Run row / Save game here and the start strip never says a run starts;
-  a game-save spot loads as practice (run spots are configured in the
-  run file, T-0598). Author: practising run spawns in the practice tool
-  later (inbox I-0001). Runners get pre-1.0 once problem reports
-  (T-0549, now P1) are robust (decisions.md *Answers 2026-12-11*).
-  Next (author): T-0593, the window's tab bodies in the mockup's look.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

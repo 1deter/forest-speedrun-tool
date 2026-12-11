@@ -1155,6 +1155,8 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   offered again. How many (the author left it to main, data being
   scarce): up to 20 held reports from the last 30 days, at most 3 per
   problem, oldest dropped first.
+  **Where the switch lives** (author, 2026-12-11, UX I-0003): its own
+  *Problem reports* fold on the Runs tab, beside *Upload to the website*.
 - **A death reload in a run ends the attempt** (author, T-0552): in a
   run started from a run spot, Reload save on death ends the attempt -
   reloading the save is starting the run from scratch, a new attempt.
