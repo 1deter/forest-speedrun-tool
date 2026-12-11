@@ -239,7 +239,7 @@
           </div>
         </div>
         <div class="col" id="left">
-          <div class="sect">BOARD <span class="aside" id="boardAside"></span></div>
+          <div class="sect">BOARD</div>
           <div class="frow"><div class="pick small" id="filters"><span class="sel" data-f="top">TOP TIMES</span><span data-f="recent">RECENT</span><span data-f="mine">MY RUNS</span></div><span class="link" id="siteBoard"></span></div>
           <div class="head"><span>#</span><span>RUNNER</span><span class="r">TIME</span><span class="r">VS YOU</span></div>
           <div id="pinned"></div>
@@ -298,6 +298,7 @@
     <li><b>Two rows</b> it is; the one-line setup is gone.</li>
     <li><b>Compare to drives the picked run too</b>: on another runner's run, the first time column is your pick (MY BEST, MY AVERAGE, ... or a runner from the board) and the segment deltas follow it. Until now a board run was always against your best (decided with revision 5 of the board mock) - this replaces that.</li>
     <li><b>Every column is left-aligned</b>, its heading starting where its values start (board and splits), and the digits are even-width so times line up. The VS column is wide enough for VS BEST SEGMENTS and drops the MY; nothing is cut off. On 4:3 the BEST SEGMENT column goes to make room (gold segments stay gold).</li>
+    <li><b>No "YOU #23 · 27:41.300" beside BOARD</b>: your row pinned at the top of the list already shows both.</li>
     <li><b>20 splits</b> (<b>Splits</b> buttons above): the split list scrolls inside the table like the board's list, with the same thin bar; the header, TOTAL and COMPARE / WATCH stay put, and the table ends where the board ends.</li>
   </ul>
   <p><b>Okayed in revision 3</b>: the board / picked-run line and the line under TOTAL; the switches on BACK's line; RESTART RUN in a run, WATCH just ends it; the open dropdown drawn over its box; boxes fit the longest choice; fewer mock controls.</p>
@@ -558,7 +559,7 @@ function entry(r) {
 function drawLeft() {
   requestAnimationFrame(setGut);
   const list = $("list"), pin = $("pinned"); list.innerHTML = ""; pin.innerHTML = ""; $("lstatus").innerHTML = "";
-  $("boardAside").innerHTML = `YOU <b>#${me.rank}</b> · ${fmt(me.total)}`;
+  // No "YOU #23 · time" beside BOARD: your row pinned at the top of the list already says it (author, revision 4).
   const rows = filter === "recent" ? runs.slice().sort((a, b) => b.date.localeCompare(a.date)) : filter === "mine" ? mine : runs;
   rows.forEach(r => list.appendChild(entry(r)));
   if (filter === "top" && runs.indexOf(me) >= 9) pin.appendChild(entry(me));
