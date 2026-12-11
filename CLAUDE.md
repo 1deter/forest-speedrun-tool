@@ -180,7 +180,9 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   Run row / Save game here and the start strip never says a run starts;
   a game-save spot loads as practice (run spots are configured in the
   run file, T-0598). Author: practising run spawns in the practice tool
-  later (inbox I-0001). Next: `tasks.py next`.
+  later (inbox I-0001). Runners get pre-1.0 once problem reports
+  (T-0549, now P1) are robust (decisions.md *Answers 2026-12-11*).
+  Next (author): T-0593, the window's tab bodies in the mockup's look.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the
