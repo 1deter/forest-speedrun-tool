@@ -1,7 +1,7 @@
 ---
 name: forest-researcher
-description: Hard ForestOverlay work that needs The Forest's internals - reverse-engineering a game system from IL / decompiled code, live game research over the bridge, tricky savestate / restore / physics / render bugs, then the fix. Opus. Use only when the game side is unknown or a fix needs live proof; routine plugin work goes to forest-dev.
-model: opus
+description: Hard ForestOverlay work that needs The Forest's internals - reverse-engineering a game system from IL / decompiled code, live game research over the bridge, tricky savestate / restore / physics / render bugs, then the fix. Fable (author 2026-12-11, Max plan). Use only when the game side is unknown or a fix needs live proof; routine plugin work goes to forest-dev.
+model: fable
 effort: high
 maxTurns: 250
 isolation: worktree

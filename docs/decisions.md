@@ -1333,3 +1333,11 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   fidelity work is held. Native replays (60 Hz, smooth look, real
   building models, the full body) are a series after T-0545. The game is
   at end of life: game updates are not weighed as a cost.
+- **Models on the Max plan** (author, 2026-12-11): Fable does the hardest
+  thinking - `forest-researcher` on Fable, high, and the loop's hard tier
+  for plugin / research routes to it (it plans, forest-dev on Sonnet
+  builds); `forest-checker` moves from Sonnet to Opus, high; building,
+  testing, QA and merging stay on Sonnet / Haiku. The unattended chain
+  runs overnight (driver on Opus, medium), with an hourly watchdog that
+  resumes it after a usage-limit stop. Re-measure with `agent-cost.py`
+  after a week.

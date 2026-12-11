@@ -120,7 +120,7 @@ class Actions(unittest.TestCase):
 
     def test_tiers_name_agent_model_and_effort(self):
         hard = self.act(status="in-progress", area="plugin", tier="hard")
-        self.assertIn('forest-researcher, Agent call with model "opus" and effort "high" (tier hard)', hard)
+        self.assertIn('forest-researcher, Agent call with model "fable" and effort "high" (tier hard)', hard)
         easy = self.act(status="in-progress", area="plugin", tier="easy")
         self.assertIn('forest-dev in a worktree, Agent call with model "sonnet" and effort "low"', easy)
         self.assertIn('forest-site in a worktree, Agent call with model "opus"',

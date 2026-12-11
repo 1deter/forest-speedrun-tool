@@ -161,7 +161,7 @@ for it first - the migration copied lists that were partly stale.
 ## The checker (docs/harness.md 7d, 9d; T-0006)
 
 Every behaviour change (`checker: true`: plugin, site, bot tasks) is
-reviewed by **`forest-checker`** (Sonnet, read + Bash, never edits) once
+reviewed by **`forest-checker`** (Opus, read + Bash, never edits) once
 it is built and **before it is pushed or released** (author,
 2026-10-07). Spawn it with only `Check T-n` - or `Check T-a T-b ...`
 for the tasks of one branch (T-0312: the diff read once, one review per
@@ -360,13 +360,13 @@ is gone from the other's new list (tell the author what belongs where).
 `.claude/agents/`, each with its model, effort, a turn cap, a trimmed tool
 list and a short brief naming the docs to read and the report to return:
 `forest-dev` (Sonnet: plugin features / fixes whose game side is known),
-`forest-researcher` (Opus, high: game internals, live research, hard
+`forest-researcher` (Fable, high - author 2026-12-11, Max plan: game internals, live research, hard
 restore / physics / render bugs; T-0311: it stops at the proved cause
 and a build plan in `tasks/notes/T-n.md` that forest-dev builds, unless
 the fix must be tuned live), `forest-tester` (Sonnet: in-game checks
 over the bridge, writes docs/confirmed.md), `forest-site` (Sonnet: site/),
 `forest-knowledge` (Sonnet: bot cards + the 👎 queue), `forest-qa` (Haiku:
-the QA Discord), `forest-checker` (Sonnet, high - author, 2026-10-07: the
+the QA Discord), `forest-checker` (Opus, high - author, 2026-10-07; Opus 2026-12-11: the
 only independent review; reviews a built task, *The checker* above),
 `forest-ux` (Sonnet, high; Opus for a full audit, set at spawn - T-0252:
 the UX review against `docs/ux.md`; it tours each tab scrolled to its end

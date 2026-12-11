@@ -101,13 +101,13 @@ WORKER = {
 }
 # Routing by tier (T-0313, author 2026-10-11; tasks/notes/T-0313.md): normal (or unset) is WORKER at the
 # agents' frontmatter defaults, exactly as before. Each entry: (agent, model, effort); agent "main" =
-# main itself. Measured per tier with `agent-cost.py --tiers`, then moved to the best output per usage.
+# main itself. Hard plugin / research: Fable plans, Sonnet builds (author 2026-12-11, Max plan). Measured per tier with `agent-cost.py --tiers`, then moved to the best output per usage.
 ROUTES = {
     "easy": {"plugin": ("forest-dev", "sonnet", "low"), "research": ("forest-dev", "sonnet", "low"),
              "bot": ("forest-dev", "sonnet", "low"), "site": ("forest-site", "sonnet", "low"),
              "knowledge": ("forest-knowledge", "sonnet", "low"), "harness": ("main", None, None),
              "docs": ("main", None, None), "release": ("main", None, None)},
-    "hard": {"plugin": ("forest-researcher", "opus", "high"), "research": ("forest-researcher", "opus", "high"),
+    "hard": {"plugin": ("forest-researcher", "fable", "high"), "research": ("forest-researcher", "fable", "high"),
              "bot": ("forest-dev", "opus", "high"), "site": ("forest-site", "opus", "high"),
              "knowledge": ("forest-knowledge", "opus", "high"), "harness": ("main", None, "high"),
              "docs": ("main", None, "high"), "release": ("main", None, "high")},

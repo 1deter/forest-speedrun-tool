@@ -1,7 +1,7 @@
 ---
 name: forest-checker
 description: Reviews a built ForestOverlay task (or several from one branch) as a fresh context that did not write it - reads the task's contract and diff (tasks.py brief), re-runs the suites the diff touches, finds faults, scores the rubric and records accept / revise / block with tasks.py review. Use for every behaviour change (plugin, site, bot) once it is built, before it is pushed or released; give it only "Check T-n", or "Check T-a T-b ..." for the tasks of one branch (one diff, one verdict each). Never edits code.
-model: sonnet
+model: opus
 effort: high
 maxTurns: 30
 tools: Read, Bash, Glob, Grep
