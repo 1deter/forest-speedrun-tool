@@ -1157,6 +1157,13 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   problem, oldest dropped first.
   **Where the switch lives** (author, 2026-12-11, UX I-0003): its own
   *Problem reports* fold on the Runs tab, beside *Upload to the website*.
+  **Bundles** (author, 2026-12-11, after the site's 5-an-hour cap held a
+  report back an hour): reports go as bundles - the first problem opens
+  one, it is sent 10 min later or at game close, whichever comes first;
+  what is not sent (a crash, a close that cut the upload) goes at the
+  next launch. One bundle = one zip (each problem's file + one shared
+  copy of the logs) and one Discord post listing each problem with its
+  count; the site's cap counts bundles.
 - **A death reload in a run ends the attempt** (author, T-0552): in a
   run started from a run spot, Reload save on death ends the attempt -
   reloading the save is starting the run from scratch, a new attempt.
