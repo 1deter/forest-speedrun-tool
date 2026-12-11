@@ -46,14 +46,14 @@ namespace ForestOverlay.Modules
             "or when the save cannot be read - the log line says why.");
         private static readonly GUIContent[] Labels =
         {
-            new GUIContent(" Restart the current spot (F7)"),
+            new GUIContent(" Reload spot on death"),
             new GUIContent(" Revive at the current spot (teleport only)"),
         };
         private static readonly GUIContent[] Hints =
         {
             new GUIContent("Health back, then the current spot's start state is restored - Quick or Full load as the spot says; " +
-                           "a spot with no start state is a teleport there. The current spot is the last one you went to, " +
-                           "restarted or saved; with none, your save reloads. Marks practice."),
+                           "a spot with no start state, or no current spot, reloads your save instead. The current spot is the last one you " +
+                           "went to, restarted or saved. In a run started by hand a reload ends the attempt. Marks practice."),
             new GUIContent("Health back and a teleport to the current spot. Nothing is restored, even when the spot has a " +
                            "start state; with no current spot, your save reloads. Marks practice."),
         };
