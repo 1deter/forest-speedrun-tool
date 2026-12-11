@@ -2969,11 +2969,11 @@ namespace ForestOverlay.Modules
             _siteCountNext = 0f;
         }
 
+        private const string DeleteSitePrompt = "Removes this spot and all its runs from the website (not from the game). Click again within 3 s.";
+
         /// Takes the runner's own spot off the website (its runs too); a
         /// second click within 3 s confirms. The site refuses another
         /// runner's spot and one other runners have times on.
-        private const string DeleteSitePrompt = "Removes this spot and all its runs from the website (not from the game). Click again within 3 s.";
-
         private void DeleteFromSite(Segment s)
         {
             if (Time.unscaledTime > _deleteSiteArmedUntil || !ReferenceEquals(_deleteSiteFor, s))
