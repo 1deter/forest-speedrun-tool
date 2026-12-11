@@ -97,7 +97,7 @@
   .head, .entry { display: grid; grid-template-columns: 46px 1fr 110px 90px; align-items: center; padding: 0 14px; }
   .head { font-size: 11px; color: var(--grey); letter-spacing: 0.08em; height: 24px; margin-top: 6px; }
   .head .r, .entry .r { text-align: right; }
-  #list { height: 380px; overflow-y: auto; border-top: 1px solid var(--faint); border-bottom: 1px solid var(--faint); }
+  #list { height: 400px; overflow-y: auto; border-top: 1px solid var(--faint); border-bottom: 1px solid var(--faint); }
   #list::-webkit-scrollbar { width: 6px; } #list::-webkit-scrollbar-thumb { background: #444; }
   .entry { height: 30px; font-size: 14px; color: var(--white); cursor: pointer; }
   .entry:hover { color: var(--hover); }
@@ -108,7 +108,9 @@
   .entry .d { font-size: 13px; }
   .ahead { color: var(--green); } .behind { color: var(--red); } .zero { color: var(--grey); }
   #pinned .entry { border-top: 1px solid var(--faint); }
-  .foot { padding: 8px 14px; font-size: 12px; color: var(--grey); display: flex; justify-content: space-between; letter-spacing: .04em; }
+  /* The filters, and on the same line at the right the board's one link to the website. */
+  .frow { display: flex; align-items: baseline; padding: 0 14px; }
+  .frow .link { margin-left: auto; font-size: 12px; letter-spacing: .04em; }
   .link { color: var(--dim); cursor: pointer; } .link:hover { color: var(--hover); }
 
   .who { padding: 0 14px 2px; font-size: 26px; font-weight: 500; color: var(--white); }
@@ -127,7 +129,7 @@
   .btn { font-size: 15px; font-weight: 500; color: var(--white); cursor: pointer; letter-spacing: .04em; }
   .btn:hover { color: var(--hover); } .btn.off { color: var(--grey); cursor: default; }
   .empty { padding: 4px 14px; color: var(--grey); font-size: 14px; }
-  .isempty #filters, .isempty .head, .isempty #pinned, .isempty .foot { display: none; }
+  .isempty .frow, .isempty .head, .isempty #pinned { display: none; }
   .isempty #list { height: auto; border: 0; }
   .status { padding: 8px 14px; font-size: 12px; color: var(--white); min-height: 26px; }
 
@@ -141,7 +143,9 @@
   .hidenotes .badge { display: none; }
   ol.legend { max-width: 1100px; font-size: 13px; color: #aaa; line-height: 1.55; padding-left: 22px; }
   ol.legend li::marker { color: var(--note); }
-  .toast { position: absolute; left: 61px; bottom: 64px; font-size: 15px; color: rgb(229,204,0); opacity: 0; transition: opacity .4s; }
+  /* Mock narration only (what a click would do); not part of the tool. Real feedback goes under the control that caused it. */
+  .toast { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); font-size: 13px; color: #000; background: var(--note); padding: 3px 10px; opacity: 0; transition: opacity .4s; z-index: 10; }
+  .toast::before { content: "MOCK: "; font-weight: 500; }
   .toast.show { opacity: 1; }
 </style>
 </head>
@@ -172,11 +176,10 @@
 
   <div class="col" id="left">
     <div class="sect">BOARD <span class="aside" id="boardAside"></span></div>
-    <div class="pick small" id="filters" style="padding:0 14px"><span class="sel" data-f="top">TOP TIMES</span><span data-f="recent">RECENT</span><span data-f="mine">MY RUNS</span></div>
+    <div class="frow"><div class="pick small" id="filters"><span class="sel" data-f="top">TOP TIMES</span><span data-f="recent">RECENT</span><span data-f="mine">MY RUNS</span></div><span class="link" id="siteBoard"></span></div>
     <div class="head"><span>#</span><span>RUNNER</span><span class="r">TIME</span><span class="r">VS YOU</span></div>
     <div id="pinned"></div>
     <div id="list"></div>
-    <div class="foot"><span class="link" id="siteBoard"></span></div>
     <div class="status" id="lstatus"></div>
   </div>
 
@@ -200,7 +203,7 @@
   <li><b>Category</b> as tabs. The pick sets both the run you start and the board below.</li>
   <li><b>Dropdowns</b> are boxed, so they read as controls. <b>Difficulty</b> sits beside Plane spawn and shows only when the category has more than one (the categories' difficulties come from the game's own list: Peaceful, Normal, Hard, Hard Survival). <b>Plane spawn</b>: the 12 sites, the category's suggested one picked for you and marked SUGGESTED. <b>Compare to</b>: my best / last / average / best segments, and a board run by name once picked.</li>
   <li><b>Start run</b>: the one outlined button on the page.</li>
-  <li><b>Board</b>: your rank and PB in its header. Top times / Recent / My runs, verified runs only, gold / silver / bronze, your row highlighted and pinned when scrolled away; the top 50 loaded (scroll), and <b>All 214 runs on the website ↗</b> under it opens the full board. Times at 3 decimals, like speedrun.com's boards; deltas at <b>your</b> delta decimals (Settings, 2 unless you change it). No runs yet: one line.</li>
+  <li><b>Board</b>: your rank and PB in its header. Top times / Recent / My runs, verified runs only, gold / silver / bronze, your row highlighted and pinned when scrolled away; the top 50 loaded (scroll); <b>All 214 runs on the website ↗</b>, at the right of the filters, opens the full board. Times at 3 decimals, like speedrun.com's boards; deltas at <b>your</b> delta decimals (Settings, 2 unless you change it). No runs yet: one line.</li>
   <li><b>The picked run</b>, from the same line as the board: its time against your best, the rank it had <b>when it was set</b>, and where it gained or lost against <b>your</b> splits. Click YOU (or one of My runs) for your own splits: split, segment, your best segment (gold when this run set it), and each segment against your <b>Compare to</b> pick, with its bar - change Compare to and the columns follow. My runs lists your finished runs, so the old Last run line and Recent attempts are gone.</li>
   <li><b>Compare</b> races it from your next attempt; <b>Watch</b> plays it in game, your PB beside it. No website button: the game shows all a picked run has to offer, and the board's link reaches the site. Nothing is ever drawn in an official run.</li>
   <li>The two switches, plain: <b>Upload to the website</b> and <b>Send problem reports</b>. No folds left on the page.</li>

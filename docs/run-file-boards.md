@@ -135,8 +135,7 @@ Normal, Hard and Hard Survival (`TitleScreen.OnNewGame`, game-notes.md
 subset. Frame step is one recorded frame, 1/30 s
 (`RunRecorder.SampleInterval`). No adjustable step was built.
 
-**Next in this task:** the author okays both mocks, then the build
-starts.
+**Next in this task:** done - see Revision 6 and *The build, in slices*.
 
 ### Revision 5 - the author's review of revision 4 (2026-12-11)
 
@@ -160,6 +159,52 @@ starts.
   community's golds (I-0013).
 - Watch: fine as it is; "getting a bit on the cluttered side" but
   nothing over the top - no more features there.
+
+### Revision 6 - okayed (author, 2026-12-11)
+
+- The board's website link moved to the right of the filters (it was
+  squeezed between the list and the switches).
+- The mocks' yellow narration ("Opens ... in your browser") was the
+  mock's own, now a blue MOCK: line at the top. In the tool a message
+  goes under the control that caused it (src/CLAUDE.md), so nothing
+  floats over the board.
+- Dropdowns: the build sizes each to its options, without the mock's
+  spare padding (author: "you can just correct that in the actual
+  build").
+- **Both mocks okayed**: the build starts (decisions.md *Answers
+  2026-12-11*).
+
+## The build, in slices
+
+Each slice builds, tests and is checked on its own; the mocks are the
+spec, revisions 4-6 above the changes to it.
+
+1. **Site: the category board.** `GET /api/categories/<id>/board.txt`
+   (plain text, ETag / 304): the top 50 green runs with their split
+   times, each run's rank when it was set, the total count, and the
+   asking runner's own rank; draft categories in the Dev build only.
+   The category carries the moderators' suggested plane spawn. The
+   category board page the link opens. Plus a `src/Data` parser with
+   tests.
+2. **Run file: the Runs tab, as mocked.** The run strip (category tabs,
+   difficulty and plane spawn dropdowns with the suggested spawn, Compare
+   to, Start run), the board (Top times / Recent / My runs, your row
+   pinned, the website link), the picked run (breakdown against your
+   splits, Compare, Watch) and your own runs against the Compare to pick;
+   the two switches; the Last run line and Recent attempts go. Times at
+   3 decimals, deltas at the runner's setting. forest-ux reviews it in
+   game.
+3. **The attempt's `.run` linked on the site** (T-0281's first step):
+   uploaded with the attempt, served for Watch.
+4. **The Watch core into the run file**: the replay viewer's core (first
+   person, the bar) and the input recorder (Game/ActionRecorder, read
+   only) move into the run file, between runs only; the practice file
+   builds its extras on it (rule 12 widened by this one viewer, agreed).
+5. **The Watch screen, as mocked**: the splits panel with ACTIONS, the
+   action toasts, the keyboard inputs, the bar (speeds, -5 / +5 s,
+   Shift 1 s, frame step, SPLITS / INPUTS switches), toasts frozen when
+   paused. forest-ux reviews it in game.
+6. **Site: several runs on the map**, and a single run alone.
 
 ### Replays: 60 Hz and visuals (to talk through with the author)
 

@@ -135,6 +135,15 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   2026-12-11, wider: nothing waits for the author's wording before it
   goes out - tasks, inbox promotion, checks, releases; the author gives
   feedback once it has shipped.
+- **UI is designed in mocks first** (author, 2026-12-11, T-0545: "I
+  really like this UI development process instead of just you building
+  it live and then me giving feedback ... we should stick to this
+  whenever it comes to designing and creating a UI"): every new UI or
+  redesign starts as an HTML mock in `docs/mocks/` (sample data, notes
+  badges, states to switch); the author reviews it in rounds, each
+  round's notes go to the task's plan doc, and the build starts only
+  once the author okays the mock. Small fixes to an existing screen
+  need no mock.
 - **Filing has a cost** (author, 2026-12-09 / 11, T-0609): ideas found
   while working go to an inbox, not the task list; an area with 40 open
   tasks takes no new one without a reason. Main promotes inbox items with
@@ -1275,6 +1284,10 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   Replays: raise the sampling to 60 Hz (smoother, fine mouse movement)
   and look for where replay visuals can improve - a follow-up with the
   author.
+- **The board and Watch mocks are okayed** (author, 2026-12-11,
+  T-0545): `docs/mocks/T-0545.html` and `T-0545-watch.html` as of
+  revision 6 (docs/run-file-boards.md) are what gets built. The build
+  sizes each dropdown to its options without the mock's spare padding.
 - **No ghost, line or other drawing in official runs** (author,
   2026-12-11): "we don't want this or any other visual drawings like
   lines in official runs for sure". Option B's ghost is dropped, not
