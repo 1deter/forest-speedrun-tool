@@ -379,7 +379,7 @@ namespace ForestOverlay.Modules
 
         public override void DrawScreenAlways()
         {
-            if (!Ctx.Run.Active || Host.WorldHidden) return;
+            if (!Ctx.Run.Active) return;
             if (Ctx.Run.Category != null && !Ctx.Run.Category.AntiSplice) return;
             Matrix4x4 outer = Host.Hud.Settings.BeginScaled();
             try { DrawCodeBox(); }
