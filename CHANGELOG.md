@@ -5,6 +5,10 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.456 - 2026-12-11
+
+- The 'click again within 3 s' line under Capture here, Delete and Delete from the website now goes away when the button stops asking Sure?.
+
 ## v0.24.455 - 2026-12-11
 
 - Practice: the Import view no longer lists the community spot packs; spots other runners shared on the website still show there.
