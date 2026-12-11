@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>ForestOverlay - the fullscreen menu, mock (T-0622)</title>
-<!-- T-0622, revision 3 (2026-12-11, the author's review of revision 2:
+<!-- T-0622, revision 4 (2026-12-11, the author's review of revision 3:
+     two rows kept, the one-line setup dropped; Compare to drives the picked
+     run's comparison too; every column left-aligned, nothing cut off; a
+     20-split view). Revision 3 (the author's review of revision 2:
      fewer mock controls, the board's columns lined up, a divider between
      the board and the picked run, the switches beside BACK, a one-line run
      setup to try, RESTART RUN in a run, the open list drawn over its box).
@@ -91,14 +94,6 @@
   .dd::after { content: ""; position: absolute; right: 12px; top: 13px; border: 5px solid transparent; border-top-color: var(--grey); }
   .dd:hover { border-color: var(--hover); } .dd:hover::after { border-top-color: var(--hover); }
   .dd.open { border-color: var(--yellow); }
-  /* One-line setup: the pickers as text with a caret, no box; the category big. */
-  #strip .r0 { display: flex; align-items: center; gap: 34px; min-height: 44px; }
-  .dd.tp { height: auto; padding: 6px 18px 6px 0; border: none; background: none; font-size: 15px; gap: 8px; }
-  .dd.tp.big { font-size: 20px; font-weight: 500; }
-  .dd.tp::after { right: 0; top: 50%; margin-top: -2px; }
-  .dd.tp .pre { font-weight: 400; font-size: 12px; color: var(--grey); letter-spacing: .06em; }
-  .dd.tp .menu { left: -13px; top: -1px; width: max-content; min-width: calc(100% + 26px); }
-  .dd.tp .menu .mh { padding: 6px 30px 6px 12px; height: auto; gap: 8px; }
   #vdiv { position: absolute; width: 1px; background: var(--faint); }
   /* The open list hangs from the box: same left edge, same width, its top border on the box's bottom border (one line, not two). */
   /* The open list is drawn over its box: one panel, the pick on top where the box was, the other choices under it; no line between them. */
@@ -130,7 +125,8 @@
   .head, .entry { display: grid; grid-template-columns: 46px 1fr 110px 90px; align-items: center; padding: 0 14px; }
   .narrow .head, .narrow .entry { grid-template-columns: 38px 1fr 96px 76px; }
   .head { font-size: 11px; color: var(--grey); letter-spacing: 0.08em; height: 24px; margin-top: 6px; }
-  .head .r, .entry .r { text-align: right; }
+  .head .r, .entry .r { text-align: left; }
+  .entry, .bd .split { font-variant-numeric: tabular-nums; }
   #list { overflow-y: auto; border-top: 1px solid var(--faint); border-bottom: 1px solid var(--faint); }
   #list::-webkit-scrollbar { width: 6px; } #list::-webkit-scrollbar-thumb { background: #444; }
   .entry { height: 30px; font-size: 14px; color: var(--white); cursor: pointer; }
@@ -152,7 +148,12 @@
   .bd .head, .bd .split { display: grid; align-items: center; padding: 0; }
   .bd .split { height: 28px; font-size: 14px; color: var(--white); }
   .bd .split .n { text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .bd .split .r, .bd .head .r { text-align: right; }
+  .bd .split .r, .bd .head .r { text-align: left; }
+  .bd .head > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Many splits scroll inside the table; the header, TOTAL and the buttons stay put (like the board's list). */
+  #sl { overflow-y: auto; scrollbar-width: thin; scrollbar-color: #444 transparent; scrollbar-gutter: stable; }
+  #sl::-webkit-scrollbar { width: 6px; } #sl::-webkit-scrollbar-thumb { background: #444; }
+  #right .bd .head, #right .bd .total { padding-right: var(--rgut, 0px); }
   .bd .gold { color: rgb(255, 205, 50); }
   .barc { position: relative; height: 10px; margin-left: 16px; }
   .barc::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--faint); }
@@ -199,15 +200,15 @@
 </style>
 </head>
 <body>
-<h1>The fullscreen menu - mock, revision 3</h1>
-<p class="sub">The overlay's one window as a fullscreen menu, like the game's own Options screen: the game pauses behind a black screen, nothing reaches the game. Pick a screen size; click the tabs, the pickers, a runner, EDIT HUD, BACK, or press Esc / F2 on this page. <b>Show the pause menu</b> shows the game's list with the FOREST OVERLAY entry, which opens the menu. What changed since revision 2 is at the bottom.</p>
+<h1>The fullscreen menu - mock, revision 4</h1>
+<p class="sub">The overlay's one window as a fullscreen menu, like the game's own Options screen: the game pauses behind a black screen, nothing reaches the game. Pick a screen size; click the tabs, the pickers, a runner, EDIT HUD, BACK, or press Esc / F2 on this page. <b>Show the pause menu</b> shows the game's list with the FOREST OVERLAY entry, which opens the menu. What changed since revision 3 is at the bottom.</p>
 <p class="sub"><b>Why 1920 x 1080 and 1280 x 720 look the same:</b> the menu scales with the screen height like the game's own menus, so with <b>Fit the page</b> both fill this page identically - only the pixel sizes differ (the line under the buttons gives them). <b>Real pixels</b> shows each at its true size. 4:3 is narrower, so the Runs tab packs tighter.</p>
 <div class="bar">
   <div class="grp" id="gRes"><span>Screen:</span><button data-res="1920" class="on">1920 x 1080</button><button data-res="1280">1280 x 720</button><button data-res="1024">1024 x 768 (4:3)</button></div>
   <div class="grp"><button id="showPause">Show the pause menu</button></div>
 </div>
 <div class="bar">
-  <div class="grp" id="gSetup"><span>Run setup:</span><button data-s="line" class="on">One line (new)</button><button data-s="rows">Two rows (revision 2)</button></div>
+  <div class="grp" id="gSplits"><span>Splits:</span><button data-n="6" class="on">6</button><button data-n="20">20</button></div>
   <div class="grp" id="gState"><span>State:</span><button data-state="normal" class="on">Normal</button><button data-state="running">Run in progress</button></div>
   <label><input type="checkbox" id="practice"> Practice file loaded (more tabs)</label>
   <div class="grp" id="gSize"><span>Size:</span><button data-size="fit" class="on">Fit the page</button><button data-size="real">Real pixels</button></div>
@@ -229,12 +230,6 @@
     <div id="content">
       <div id="runs">
         <div id="strip">
-          <div class="r0" id="r0">
-            <div class="dd tp big" id="tpCat"><span class="v"></span><div class="menu"></div></div>
-            <div class="dd tp" id="tpDiff"><span class="v"></span><div class="menu"></div></div>
-            <div class="dd tp" id="tpSpawn"><b class="pre">SPAWN</b><span class="v"></span><div class="menu"></div></div>
-            <div class="dd tp" id="tpCmp"><b class="pre">VS</b><span class="v"></span><div class="menu"></div></div>
-          </div>
           <div class="r1"><div class="pick big" id="cats"></div><span id="startSlot1" style="margin-left:auto"></span></div>
           <div class="r2" id="r2">
             <div class="field" id="fDiff">DIFFICULTY <div class="dd" id="ddDiff"><span class="v"></span><div class="menu"></div></div></div>
@@ -298,17 +293,14 @@
 
 <h2>Notes for the author</h2>
 <div class="notes">
-  <p><b>Revision 3 - your review of revision 2 (2026-12-11)</b>:</p>
+  <p><b>Revision 4 - your review of revision 3 (2026-12-11)</b>:</p>
   <ul>
-    <li><b>Fewer mock controls</b>: the "Opened" buttons and the width buttons are gone. In multiplayer the title row adds "the game is not paused"; nothing else differs.</li>
-    <li><b>The board's columns line up</b>: TIME, VS YOU and your pinned row moved right by the list's scroll bar - they now leave it room.</li>
-    <li><b>A thin line between the board and the picked run</b>, and one under TOTAL before COMPARE / WATCH, like the board's list has.</li>
-    <li><b>The switches sit on BACK's line</b>, at the right: no band of their own, no gap above them, the board runs down to the bottom.</li>
-    <li><b>A run in progress</b>: START RUN reads RESTART RUN; WATCH just ends the run, no extra text.</li>
-    <li><b>An open dropdown</b> is drawn over its box as one panel: your pick on top where the box was, the other choices under it, no line between them and no edge sticking out. Boxes fit their longest choice (your pick).</li>
-    <li><b>To try - the one-line run setup</b> (<b>Run setup</b> buttons above, on by default): the category, difficulty, spawn and compare-to as text pickers on one line with START RUN, instead of the category row plus a row of boxes. No dead space under the categories; changing the category takes two clicks (open, pick) instead of one. <b>Two rows (revision 2)</b> is there to compare.</li>
+    <li><b>Two rows</b> it is; the one-line setup is gone.</li>
+    <li><b>Compare to drives the picked run too</b>: on another runner's run, the first time column is your pick (MY BEST, MY AVERAGE, ... or a runner from the board) and the segment deltas follow it. Until now a board run was always against your best (decided with revision 5 of the board mock) - this replaces that.</li>
+    <li><b>Every column is left-aligned</b>, its heading starting where its values start (board and splits), and the digits are even-width so times line up. The VS column is wide enough for VS BEST SEGMENTS and drops the MY; nothing is cut off. On 4:3 the BEST SEGMENT column goes to make room (gold segments stay gold).</li>
+    <li><b>20 splits</b> (<b>Splits</b> buttons above): the split list scrolls inside the table like the board's list, with the same thin bar; the header, TOTAL and COMPARE / WATCH stay put, and the table ends where the board ends.</li>
   </ul>
-  <p>Not added: the date beside YOU on the board (you thought it unnecessary).</p>
+  <p><b>Okayed in revision 3</b>: the board / picked-run line and the line under TOTAL; the switches on BACK's line; RESTART RUN in a run, WATCH just ends it; the open dropdown drawn over its box; boxes fit the longest choice; fewer mock controls.</p>
   <p><b>Okayed in revision 2</b>: black only; the small title row without MODE (only the one window until panels and the search menu are redesigned); the game's tab size; BACK bottom-left with ESC, no X; Esc after F2 goes back to the game; F2 at the title screen opens it, Esc closes; EDIT HUD out to the editor and back; the HUD hidden while open; nothing locked in a run (RESTART RUN and WATCH end it; the board, settings and COMPARE do not); the picked run's one-line header; dropdowns list only the other choices; one left edge.</p>
   <p><b>Earlier decisions</b> (decisions.md): the pause entry is full size under OPTIONS, worded FOREST OVERLAY; Esc goes back one level like the game's Options, a focused text box takes the first Esc; if the pause menu closes while the overlay is open, the next pause opens back in the overlay (you, 2026-12-09). Every label in capitals. During an official run the game's own pause rules apply to the timer.</p>
   <p><b>Sizes</b>: everything is in the game's menu units (the screen is 800 high at every resolution), so the menu scales with the screen height exactly like the game's menus. Body text is 14 units: 18.9 px at 1080p, 12.6 px at 720p, 13.4 px at 768 - the game's own option rows are 12. "Real pixels" shows each size at its true size.</p>
@@ -328,7 +320,7 @@ function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("sh
 
 // ---------------- The frame: screen size, view, where it was opened from ----------------
 const RES = { "1920": [1920, 1080], "1280": [1280, 720], "1024": [1024, 768] };
-let res = "1920", view = "menu", from = "game", backdrop = "black", sizeMode = "fit", practice = false, tab = "RUNS", setup = "line";
+let res = "1920", view = "menu", from = "game", backdrop = "black", sizeMode = "fit", practice = false, tab = "RUNS";
 const MARGIN = 72;           // the game's left edge: Options rows and the pause list sit 72-76 units in
 const ART = 210;             // what the pause art's torn edge and world take at the right
 function W() { return Math.round(800 * RES[res][0] / RES[res][1]); }
@@ -399,10 +391,7 @@ function layoutRuns(cw, h) {
   narrow = cw < 1100;
   $("runs").classList.toggle("narrow", narrow);
   // START RUN: at the end of the dropdowns; on a narrow screen up beside the categories.
-  const line = setup === "line";
-  $("r0").style.display = line ? "" : "none";
-  document.querySelector("#strip .r1").style.display = $("r2").style.display = line ? "none" : "";
-  if (line) $("r0").appendChild($("start")); else if (narrow) $("startSlot1").appendChild($("start")); else $("r2").appendChild($("start"));
+  if (narrow) $("startSlot1").appendChild($("start")); else $("r2").appendChild($("start"));
   draw();
   // The switches sit on BACK's line at the right (BACK is at 730 on the screen, the tab area starts at 126).
   const stripH = $("strip").offsetHeight, colTop = stripH + 16, swTop = 730 - 126 + 3, colH = h - colTop - 8;
@@ -474,7 +463,7 @@ $("editHud").onclick = () => toast("Closes this menu into the HUD editor over th
 
 function markBar(id, key, val) { document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle("on", b.dataset[key] === val)); }
 document.querySelectorAll("#gRes button").forEach(b => b.onclick = () => { res = b.dataset.res; markBar("gRes", "res", res); layout(); });
-document.querySelectorAll("#gSetup button").forEach(b => b.onclick = () => { setup = b.dataset.s; markBar("gSetup", "s", setup); layout(); });
+document.querySelectorAll("#gSplits button").forEach(b => b.onclick = () => { makeData(+b.dataset.n); markBar("gSplits", "n", b.dataset.n); layout(); });
 document.querySelectorAll("#gSize button").forEach(b => b.onclick = () => { sizeMode = b.dataset.size; markBar("gSize", "size", sizeMode); fit(); placeBadges(); });
 document.querySelectorAll("#gState button").forEach(b => b.onclick = () => { state = b.dataset.state; markBar("gState", "state", state); draw(); placeBadges(); });
 $("practice").onchange = e => { practice = e.target.checked; layout(); };
@@ -482,29 +471,36 @@ $("guidesBox").onchange = e => { document.body.classList.toggle("showguides", e.
 $("notes").onchange = e => { document.body.classList.toggle("hidenotes", !e.target.checked); };
 
 // ---------------- The Runs tab: data and drawing as in docs/mocks/T-0545.html ----------------
-const SPLITS = ["CAVE 1", "CLIMBING AXE", "REBREATHER", "KEYCARD", "SINKHOLE", "END"];
-const MYSEGS = [212.4, 301.9, 288.0, 402.7, 255.6, 200.7];
-const BESTSEG = [209.8, 301.9, 279.5, 398.0, 255.6, 196.2];
+const SPLITS6 = ["CAVE 1", "CLIMBING AXE", "REBREATHER", "KEYCARD", "SINKHOLE", "END"];
+const SPLITS20 = ["PLANE", "CAVE 1", "FIRST AXE", "CAVE 1 EXIT", "CLIMBING AXE", "CAVE 5", "REBREATHER", "LAKE", "CAVE 2", "KEYCARD", "CAVE 3", "SINKHOLE ROPE", "SINKHOLE", "CAVE 4", "CAVE 6", "LAB DOOR", "LAB", "ARTIFACT", "ROOF", "END"];
 const W1 = ["birch","kelvin","timmy","cannibal","lizard","raft","yew","sapling","stick","axe","sled","flare","turtle","rabbit","pine","marigold","aloe","cone","cave","rope","yacht","geese","pond","lantern","moss"];
 const W2 = ["wood","main","_any","_skip","run","","42","er","_ttv","fan"];
 const names = []; for (let i = 0; i < 49; i++) names.push(W1[i % W1.length] + W2[(i * 7 + Math.floor(i / W1.length)) % W2.length]);
 names.splice(22, 0, "YOU");
 function rnd(i, k) { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); }
 function sum(a) { return a.reduce((x, y) => x + y, 0); }
-const runs = names.map((n, i) => {
-  if (n === "YOU") return { name: n, segs: MYSEGS.slice(), date: "2026-12-09", me: true, whenSet: 17 };
-  const target = 1500 + i * 7.1 + rnd(i, 0) * 6;
-  const segs = MYSEGS.map((s, k) => s * (0.88 + rnd(i, k + 1) * 0.24));
-  const t = sum(segs);
-  return { name: n, segs: segs.map(s => s * target / t), date: "2026-12-" + String(1 + Math.floor(rnd(i, 9) * 10)).padStart(2, "0"), whenSet: Math.max(1, i + 1 - Math.floor(rnd(i, 7) * 5)) };
-});
-runs.forEach(r => r.total = sum(r.segs));
-runs.sort((a, b) => a.total - b.total);
-runs.forEach((r, i) => r.rank = i + 1);
-const me = runs.find(r => r.me);
-const mine = [me].concat([1, 2, 3].map(k => ({ name: "YOU", mineOnly: true, rank: "", date: "2026-12-0" + (9 - k),
-  segs: MYSEGS.map((s, j) => s * (1 + k * 0.015 + (j === 2 ? 0.03 : 0))), whenSet: null })));
-mine.forEach(r => r.total = sum(r.segs));
+// Sample data only, rebuilt for 6 or 20 splits (the same total, 27:41.300 for you).
+let SPLITS, MYSEGS, BESTSEG, runs, me, mine;
+function makeData(n) {
+  SPLITS = n === 20 ? SPLITS20 : SPLITS6;
+  if (n === 20) { const raw = SPLITS.map((_, k) => 0.6 + 0.8 * rnd(99, k)); MYSEGS = raw.map(x => x * 1661.3 / sum(raw)); BESTSEG = MYSEGS.map((x, k) => k % 4 === 1 ? x : x * (0.965 + 0.03 * rnd(98, k))); }
+  else { MYSEGS = [212.4, 301.9, 288.0, 402.7, 255.6, 200.7]; BESTSEG = [209.8, 301.9, 279.5, 398.0, 255.6, 196.2]; }
+  runs = names.map((nm, i) => {
+    if (nm === "YOU") return { name: nm, segs: MYSEGS.slice(), date: "2026-12-09", me: true, whenSet: 17 };
+    const target = 1500 + i * 7.1 + rnd(i, 0) * 6;
+    const segs = MYSEGS.map((s, k) => s * (0.88 + rnd(i, k + 1) * 0.24));
+    const t = sum(segs);
+    return { name: nm, segs: segs.map(s => s * target / t), date: "2026-12-" + String(1 + Math.floor(rnd(i, 9) * 10)).padStart(2, "0"), whenSet: Math.max(1, i + 1 - Math.floor(rnd(i, 7) * 5)) };
+  });
+  runs.forEach(r => r.total = sum(r.segs));
+  runs.sort((a, b) => a.total - b.total);
+  runs.forEach((r, i) => r.rank = i + 1);
+  me = runs.find(r => r.me);
+  mine = [me].concat([1, 2, 3].map(k => ({ name: "YOU", mineOnly: true, rank: "", date: "2026-12-0" + (9 - k),
+    segs: MYSEGS.map((s, j) => s * (1 + k * 0.015 + (j === 2 ? 0.03 : 0))), whenSet: null })));
+  mine.forEach(r => r.total = sum(r.segs));
+  selected = runs[6]; compared = null;
+}
 
 const dec = 2;
 function fmt(s, d = 3) { const m = Math.floor(s / 60), x = s - m * 60; return m + ":" + (x < 10 ? "0" : "") + x.toFixed(d); }
@@ -514,7 +510,8 @@ function dcls(d) { return tiny(d) ? "zero" : d < 0 ? "ahead" : "behind"; }
 
 const CATS = { "ANY%": { d: ["NORMAL", "HARD"], s: "GEESE LAKE" }, "ALL STORY ITEMS": { d: ["NORMAL"], s: "CAVE 4" }, "GLITCHLESS": { d: ["PEACEFUL", "NORMAL", "HARD"], s: "GEESE LAKE" } };
 const SPAWNS = ["Main Village South", "Cave 4", "Main Village North", "Center Village", "Geese Lake", "Camping Site", "Pond Camp", "Film Crew Camp", "Cave 2", "Sinkhole", "Yacht", "Main Village Southwest"].map(x => x.toUpperCase());
-let cat = "ANY%", diff = "NORMAL", spawn = CATS["ANY%"].s, state = "normal", filter = "top", selected = runs[6], compared = null, cmpOwn = "MY BEST", mode = "ONE WINDOW";
+let cat = "ANY%", diff = "NORMAL", spawn = CATS["ANY%"].s, state = "normal", filter = "top", selected, compared = null, cmpOwn = "MY BEST", mode = "ONE WINDOW";
+makeData(6);
 
 function drawCats() { $("cats").innerHTML = Object.keys(CATS).map(c => `<span class="${c === cat ? "sel" : ""}">${c}</span>`).join(""); }
 function boardName() { return cat + (CATS[cat].d.length > 1 ? " · " + diff : ""); }
@@ -522,9 +519,9 @@ $("cats").onclick = e => { if (e.target.tagName === "SPAN") { cat = e.target.tex
 
 function dropdown(el, items, cur, pick, mark) {
   const lab = i => i + (mark && mark[i] ? `<i>${mark[i]}</i>` : "");
-  // A box is as wide as its longest choice, so it never jumps (author, revision 2); a text picker (one-line setup) fits its pick.
-  const longest = !el.classList.contains("tp"), pre = el.querySelector(".pre");
-  el.querySelector(".v").innerHTML = items.filter(i => !i.startsWith("#") && (longest || i === cur)).map(i => `<span class="${i === cur ? "" : "hid"}">${lab(i)}</span>`).join("");
+  // A box is as wide as its longest choice, so it never jumps (author, revision 2).
+  const pre = el.querySelector(".pre");
+  el.querySelector(".v").innerHTML = items.filter(i => !i.startsWith("#")).map(i => `<span class="${i === cur ? "" : "hid"}">${lab(i)}</span>`).join("");
   // The list: only the other choices (the pick is already in the box); a group heading with nothing left under it goes too.
   const rest = items.filter(i => i !== cur).filter((i, k, a) => !i.startsWith("#") || (a[k + 1] && !a[k + 1].startsWith("#")));
   el.querySelector(".menu").innerHTML = `<div class="mh">${pre ? pre.outerHTML : ""}${lab(cur)}</div>` + rest.map(i => i.startsWith("#") ? `<div class="g">${i.slice(1)}</div>` : `<div data-v="${i}">${lab(i)}</div>`).join("");
@@ -546,12 +543,6 @@ function drawDropdowns() {
   const items = compared ? own.concat(["#FROM THE BOARD", compared.name.toUpperCase() + " " + fmt(compared.total)]) : own;
   const cur = compared ? compared.name.toUpperCase() + " " + fmt(compared.total) : cmpOwn;
   dropdown($("ddCmp"), items, cur, v => { if (own.includes(v)) { compared = null; cmpOwn = v; } draw(); toast("Compare to: " + v); });
-  // The one-line setup: the same pickers as text.
-  dropdown($("tpCat"), Object.keys(CATS), cat, v => { cat = v; diff = CATS[v].d.includes("NORMAL") ? "NORMAL" : CATS[v].d[0]; spawn = CATS[v].s; layout(); toast("Board: " + boardName()); });
-  $("tpDiff").style.display = C.d.length > 1 ? "" : "none";
-  dropdown($("tpDiff"), C.d, diff, v => { diff = v; draw(); toast("Board: " + boardName()); });
-  dropdown($("tpSpawn"), SPAWNS, spawn, v => { spawn = v; drawDropdowns(); }, { [C.s]: "SUGGESTED" });
-  dropdown($("tpCmp"), items, cur, v => { if (own.includes(v)) { compared = null; cmpOwn = v; } draw(); toast("Compare to: " + v); });
 }
 function drawMode() { /* revision 2: no MODE picker until panels and the search menu are redesigned */ }
 
@@ -583,34 +574,40 @@ function cmpTarget() {
 function segBar(seg) { const w = Math.min(Math.abs(seg) / 40, 1) * 50;
   return seg < 0 ? `<i style="right:50%;width:${w}%;background:var(--green)"></i>` : `<i style="left:50%;width:${w}%;background:var(--red)"></i>`; }
 function drawRight() {
-  const R = $("right"), r = selected, run = state === "running";
+  const R = $("right"), r = selected, run = state === "running", C = cmpTarget(), ct = sum(C.segs);
+  const sl = (rows, G) => `<div id="sl">${rows}</div>`;
+  let html, rows = "", a = 0, b = 0;
   if (r === me || r.mineOnly) {
-    // Narrow screens drop the bars, so the numbers keep their room.
-    const C = cmpTarget(), ct = sum(C.segs), G = narrow ? "grid-template-columns:1fr 80px 80px 86px 76px" : "grid-template-columns:1fr 88px 88px 100px 84px 64px";
-    let a = 0, html = `<div class="sect">${r === me ? "YOUR BEST" : "YOUR RUN"} <span class="aside">${r.date}${r === me ? " · #" + me.rank + " NOW, #" + me.whenSet + " WHEN SET" : ""}</span></div>
-      <div class="bd"><div class="head" style="${G}"><span>SPLIT</span><span class="r">TIME</span><span class="r">SEGMENT</span><span class="r">${narrow ? "BEST" : "BEST SEGMENT"}</span><span class="r" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="VS ${C.label}">VS ${C.label}</span>${narrow ? "" : "<span></span>"}</div>`;
+    // Your own run against the Compare to pick. The VS column names the pick; on 4:3 the BEST SEGMENT column goes (gold segments stay gold).
+    const vs = "VS " + C.label.replace(/^MY /, "");
+    const G = narrow ? "grid-template-columns:minmax(0,1fr) 84px 84px 140px" : "grid-template-columns:minmax(0,1fr) 92px 92px 112px 150px 56px";
+    html = `<div class="sect">${r === me ? "YOUR BEST" : "YOUR RUN"} <span class="aside">${r.date}${r === me ? " · #" + me.rank + " NOW, #" + me.whenSet + " WHEN SET" : ""}</span></div>
+      <div class="bd"><div class="head" style="${G}"><span>SPLIT</span><span class="r">TIME</span><span class="r">SEGMENT</span>${narrow ? "" : '<span class="r">BEST SEGMENT</span>'}<span class="r">${vs}</span>${narrow ? "" : "<span></span>"}</div>`;
     r.segs.forEach((s, k) => { a += s; const gold = Math.abs(s - BESTSEG[k]) < 0.0005, seg = s - C.segs[k];
-      html += `<div class="split" style="${G}"><span class="n">${SPLITS[k]}</span><span class="r">${fmt(a)}</span><span class="r ${gold ? "gold" : ""}">${fmt(s)}</span><span class="r" style="color:var(--grey)">${fmt(BESTSEG[k])}</span><span class="r ${dcls(seg)}">${dfmt(seg)}</span>${narrow ? "" : `<span class="barc">${segBar(seg)}</span>`}</div>`; });
-    html += `<div class="split total" style="${G}"><span class="n">TOTAL</span><span class="r">${fmt(a)}</span><span></span><span class="r" style="color:var(--grey)">${fmt(sum(BESTSEG))}</span><span class="r ${dcls(a - ct)}">${dfmt(a - ct)}</span>${narrow ? "" : "<span></span>"}</div></div>
+      rows += `<div class="split" style="${G}"><span class="n">${SPLITS[k]}</span><span class="r">${fmt(a)}</span><span class="r ${gold ? "gold" : ""}">${fmt(s)}</span>${narrow ? "" : `<span class="r" style="color:var(--grey)">${fmt(BESTSEG[k])}</span>`}<span class="r ${dcls(seg)}">${dfmt(seg)}</span>${narrow ? "" : `<span class="barc">${segBar(seg)}</span>`}</div>`; });
+    html += sl(rows) + `<div class="split total" style="${G}"><span class="n">TOTAL</span><span class="r">${fmt(a)}</span><span></span>${narrow ? "" : `<span class="r" style="color:var(--grey)">${fmt(sum(BESTSEG))}</span>`}<span class="r ${dcls(a - ct)}">${dfmt(a - ct)}</span>${narrow ? "" : "<span></span>"}</div></div>
       <div class="acts"><span class="btn" id="bWatch">WATCH</span></div><div class="status" id="rstatus"></div>`;
-    R.innerHTML = html;
   } else {
-    const G = narrow ? "grid-template-columns:1fr 86px 86px 80px" : "grid-template-columns:1fr 96px 96px 92px 110px";
-    let html = `<div class="sect">#${r.rank} <span class="who">${r.name.toUpperCase()}</span> <span class="aside">${r.date} · #${r.whenSet} WHEN SET</span></div>
-      <div class="bd"><div class="head" style="${G}"><span>YOUR SPLITS</span><span class="r">YOU</span><span class="r">THEM</span><span class="r">SEGMENT</span>${narrow ? "" : "<span></span>"}</div>`;
-    let a = 0, b = 0;
+    // A board run against the Compare to pick (was: always your best). The first time column names the pick.
+    const G = narrow ? "grid-template-columns:minmax(0,1fr) 140px 90px 90px" : "grid-template-columns:minmax(0,1fr) 150px 100px 100px 56px";
+    html = `<div class="sect">#${r.rank} <span class="who">${r.name.toUpperCase()}</span> <span class="aside">${r.date} · #${r.whenSet} WHEN SET</span></div>
+      <div class="bd"><div class="head" style="${G}"><span>SPLIT</span><span class="r">${C.label}</span><span class="r">THEM</span><span class="r">SEGMENT</span>${narrow ? "" : "<span></span>"}</div>`;
     SPLITS.forEach((n, k) => {
-      a += me.segs[k]; b += r.segs[k];
-      const seg = r.segs[k] - me.segs[k];
-      html += `<div class="split" style="${G}"><span class="n">${n}</span><span class="r">${fmt(a)}</span><span class="r">${fmt(b)}</span><span class="r ${dcls(seg)}">${dfmt(seg)}</span>${narrow ? "" : `<span class="barc">${segBar(seg)}</span>`}</div>`;
+      a += C.segs[k]; b += r.segs[k];
+      const seg = r.segs[k] - C.segs[k];
+      rows += `<div class="split" style="${G}"><span class="n">${n}</span><span class="r">${fmt(a)}</span><span class="r">${fmt(b)}</span><span class="r ${dcls(seg)}">${dfmt(seg)}</span>${narrow ? "" : `<span class="barc">${segBar(seg)}</span>`}</div>`;
     });
-    html += `<div class="split total" style="${G}"><span class="n">TOTAL</span><span class="r">${fmt(a)}</span><span class="r">${fmt(b)}</span><span class="r ${dcls(b - a)}">${dfmt(b - a)}</span>${narrow ? "" : "<span></span>"}</div></div>
+    html += sl(rows) + `<div class="split total" style="${G}"><span class="n">TOTAL</span><span class="r">${fmt(a)}</span><span class="r">${fmt(b)}</span><span class="r ${dcls(b - a)}">${dfmt(b - a)}</span>${narrow ? "" : "<span></span>"}</div></div>
       <div class="acts"><span class="btn" id="bCompare">${compared === r ? "COMPARING ✓" : "COMPARE"}</span>
       <span class="btn" id="bWatch">WATCH</span></div>
       <div class="status" id="rstatus"></div>`;
-    R.innerHTML = html;
-    $("bCompare").onclick = () => { compared = compared === r ? null : r; draw(); $("rstatus").textContent = compared ? "YOUR NEXT RUN RACES " + r.name.toUpperCase() + "." : "BACK TO " + cmpOwn + "."; };
   }
+  R.innerHTML = html;
+  // The split list takes what the column has left; past that it scrolls.
+  const L = $("sl"), over = R.scrollHeight - R.clientHeight;
+  if (over > 0) L.style.maxHeight = (L.offsetHeight - over) + "px";
+  R.style.setProperty("--rgut", (L.offsetWidth - L.clientWidth) + "px");
+  if ($("bCompare")) $("bCompare").onclick = () => { compared = compared === r ? null : r; draw(); $("rstatus").textContent = compared ? "YOUR NEXT RUN RACES " + r.name.toUpperCase() + "." : "BACK TO " + cmpOwn + "."; };
   $("bWatch").onclick = () => toast(run ? "Ends your run (12:03.4), closes this menu; the replay plays in game" : "Closes this menu; the replay plays in game");
 }
 function drawStrip() {
