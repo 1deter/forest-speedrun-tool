@@ -536,3 +536,4 @@
 {"at": "2026-12-11T17:24:44", "event": "round", "run": "R-0044", "round": 5, "task": "T-0604", "reviews_before": 0}
 {"at": "2026-12-11T17:31:22", "event": "end", "run": "R-0044", "round": 5, "task": "T-0604", "status": "todo", "progress": false, "waiting": false, "parked": true, "revises": 0, "summary": "Hiding the HUD over loading screens and the new-game black cover was built and passes its tests, but the checker blocked it: the game's loading signal is also on for the whole title screen, so the HUD would vanish on the title menu too. Whether it should is parked for the author; the build is kept on branch pending/T-0604 and taken off main, with the checker's small follow-ups in the task notes.", "tier": "normal", "route": "-/-/-"}
 {"at": "2026-12-11T17:31:22", "event": "stop", "run": "R-0044", "reason": "5 rounds done (the run's limit)"}
+{"at": "2026-12-11T17:33:14", "event": "chain-dispatch", "chain": "C-0007", "kind": "run"}
