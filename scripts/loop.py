@@ -1087,7 +1087,9 @@ RUN_BRIEF = (
     "never guessed. Plugin rounds release with skill release; if its post-release smoke fails: "
     "`python scripts/loop.py smoke-fail T-n --report <the e2e report path>`, end the round and "
     "`loop.py stop --reason \"smoke failed\"`. At STOP: `loop.py report`, the handoff (docs, commit, push), "
-    "then end the session with one line.")
+    "then end the session with one line. Work in the main checkout with its `scripts/loop.py` and `scripts/tasks.py` "
+    "(a worktree's copy has a stale task file). If a usage limit stops you mid-round, just end: the hourly "
+    "watchdog has the driver continue once it resets.")
 CLEANUP_BRIEF = (
     "Unattended weekly cleanup for loop chain {cid} (T-0016): the author is away, ask nothing. Run skill "
     "weekly-cleanup; anything that needs the author is filed as a task with its question (needs "

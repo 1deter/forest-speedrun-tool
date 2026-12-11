@@ -65,7 +65,12 @@ again. Never move a task by your own say-so - the gates in `tasks.py` and
 
 ## Unattended (Stage B, T-0016)
 
-**Driving a chain** - the author said "start the routine" here: `python
+**Driving a chain** - the author said "start the routine" here, in a session
+they started themselves on the main checkout (author 2026-12-11: a session
+started by another session may not start sessions while the author is
+away, so a spawned driver stalls at run 1; the scheduled task
+`forest-loop-watchdog` nudges the driver titled "Loop chain driver" hourly
+after a usage-limit stop): `python
 scripts/loop.py chain begin` (`--target T-1,T-2` or `--area A` when they
 named one; `--bridge` with the game up), then `loop.py chain next` and do
 what it says - a fresh session for a due job or a run (it names the
