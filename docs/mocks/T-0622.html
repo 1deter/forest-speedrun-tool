@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>ForestOverlay - the fullscreen menu, mock (T-0622)</title>
-<!-- T-0622, revision 4 (2026-12-11, the author's review of revision 3:
+<!-- T-0622, revision 5 (2026-12-11, the author's review of revision 4:
+     the board's filters beside BOARD and its website link under it, so both
+     tables' headings share a line; lines under the headings and under YOU;
+     rows snap; both tables end on one line; faint row lines to try).
+     Revision 4 (the author's review of revision 3:
      two rows kept, the one-line setup dropped; Compare to drives the picked
      run's comparison too; every column left-aligned, nothing cut off; a
      20-split view). Revision 3 (the author's review of revision 2:
@@ -124,10 +128,17 @@
   .sect .aside b { color: var(--white); font-weight: 500; }
   .head, .entry { display: grid; grid-template-columns: 46px 1fr 110px 90px; align-items: center; padding: 0 14px; }
   .narrow .head, .narrow .entry { grid-template-columns: 38px 1fr 96px 76px; }
-  .head { font-size: 11px; color: var(--grey); letter-spacing: 0.08em; height: 24px; margin-top: 6px; }
+  .head { font-size: 11px; color: var(--grey); letter-spacing: 0.08em; height: 30px; border-bottom: 1px solid var(--faint); }
   .head .r, .entry .r { text-align: left; }
   .entry, .bd .split { font-variant-numeric: tabular-nums; }
-  #list { overflow-y: auto; border-top: 1px solid var(--faint); border-bottom: 1px solid var(--faint); }
+  #list { overflow-y: auto; border-bottom: 1px solid var(--faint); }
+  /* Lists move a whole row at a time: a row is never cut by the frame. */
+  #list, #sl { scroll-snap-type: y mandatory; } .entry, #sl .split { scroll-snap-align: start; }
+  /* Row lines (to try): a faint line under each row of both tables. */
+  .rowlines #list .entry:not(:last-child), .rowlines #sl .split:not(:last-child) { border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .sect .pick { margin-left: 16px; align-self: baseline; }
+  .lacts { justify-content: flex-end; }
+  .lacts .link { font-size: 13px; letter-spacing: .04em; }
   #list::-webkit-scrollbar { width: 6px; } #list::-webkit-scrollbar-thumb { background: #444; }
   .entry { height: 30px; font-size: 14px; color: var(--white); cursor: pointer; }
   .entry > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -138,7 +149,7 @@
   .entry.sel { background: rgba(255,255,255,0.09); box-shadow: inset 3px 0 0 var(--yellow); }
   .entry .d { font-size: 13px; }
   .ahead { color: var(--green); } .behind { color: var(--red); } .zero { color: var(--grey); }
-  #pinned .entry { border-top: 1px solid var(--faint); }
+  #pinned .entry { border-bottom: 1px solid var(--faint); }
   .frow { display: flex; align-items: baseline; padding: 0; white-space: nowrap; }
   .frow .link { margin-left: auto; font-size: 12px; letter-spacing: .04em; padding-left: 12px; }
   .link { color: var(--dim); cursor: pointer; } .link:hover { color: var(--hover); }
@@ -146,7 +157,7 @@
   .meta { padding: 0 14px 10px; font-size: 13px; color: var(--grey); }
   .meta b { font-weight: 500; color: var(--white); }
   .bd .head, .bd .split { display: grid; align-items: center; padding: 0; }
-  .bd .split { height: 28px; font-size: 14px; color: var(--white); }
+  .bd .split { height: 30px; font-size: 14px; color: var(--white); }
   .bd .split .n { text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bd .split .r, .bd .head .r { text-align: left; }
   .bd .head > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -200,8 +211,8 @@
 </style>
 </head>
 <body>
-<h1>The fullscreen menu - mock, revision 4</h1>
-<p class="sub">The overlay's one window as a fullscreen menu, like the game's own Options screen: the game pauses behind a black screen, nothing reaches the game. Pick a screen size; click the tabs, the pickers, a runner, EDIT HUD, BACK, or press Esc / F2 on this page. <b>Show the pause menu</b> shows the game's list with the FOREST OVERLAY entry, which opens the menu. What changed since revision 3 is at the bottom.</p>
+<h1>The fullscreen menu - mock, revision 5</h1>
+<p class="sub">The overlay's one window as a fullscreen menu, like the game's own Options screen: the game pauses behind a black screen, nothing reaches the game. Pick a screen size; click the tabs, the pickers, a runner, EDIT HUD, BACK, or press Esc / F2 on this page. <b>Show the pause menu</b> shows the game's list with the FOREST OVERLAY entry, which opens the menu. What changed since revision 4 is at the bottom.</p>
 <p class="sub"><b>Why 1920 x 1080 and 1280 x 720 look the same:</b> the menu scales with the screen height like the game's own menus, so with <b>Fit the page</b> both fill this page identically - only the pixel sizes differ (the line under the buttons gives them). <b>Real pixels</b> shows each at its true size. 4:3 is narrower, so the Runs tab packs tighter.</p>
 <div class="bar">
   <div class="grp" id="gRes"><span>Screen:</span><button data-res="1920" class="on">1920 x 1080</button><button data-res="1280">1280 x 720</button><button data-res="1024">1024 x 768 (4:3)</button></div>
@@ -212,6 +223,7 @@
   <div class="grp" id="gState"><span>State:</span><button data-state="normal" class="on">Normal</button><button data-state="running">Run in progress</button></div>
   <label><input type="checkbox" id="practice"> Practice file loaded (more tabs)</label>
   <div class="grp" id="gSize"><span>Size:</span><button data-size="fit" class="on">Fit the page</button><button data-size="real">Real pixels</button></div>
+  <label><input type="checkbox" id="rowLines" checked> Row lines</label>
   <label><input type="checkbox" id="guidesBox"> Edges</label>
   <label><input type="checkbox" id="notes" checked> Notes</label>
 </div>
@@ -239,11 +251,11 @@
           </div>
         </div>
         <div class="col" id="left">
-          <div class="sect">BOARD</div>
-          <div class="frow"><div class="pick small" id="filters"><span class="sel" data-f="top">TOP TIMES</span><span data-f="recent">RECENT</span><span data-f="mine">MY RUNS</span></div><span class="link" id="siteBoard"></span></div>
+          <div class="sect">BOARD <div class="pick small" id="filters"><span class="sel" data-f="top">TOP TIMES</span><span data-f="recent">RECENT</span><span data-f="mine">MY RUNS</span></div></div>
           <div class="head"><span>#</span><span>RUNNER</span><span class="r">TIME</span><span class="r">VS YOU</span></div>
           <div id="pinned"></div>
           <div id="list"></div>
+          <div class="acts lacts"><span class="link" id="siteBoard"></span></div>
           <div class="status" id="lstatus"></div>
         </div>
         <div id="vdiv"></div>
@@ -293,14 +305,15 @@
 
 <h2>Notes for the author</h2>
 <div class="notes">
-  <p><b>Revision 4 - your review of revision 3 (2026-12-11)</b>:</p>
+  <p><b>Revision 5 - your review of revision 4 (2026-12-11)</b>:</p>
   <ul>
-    <li><b>Two rows</b> it is; the one-line setup is gone.</li>
-    <li><b>Compare to drives the picked run too</b>: on another runner's run, the first time column is your pick (MY BEST, MY AVERAGE, ... or a runner from the board) and the segment deltas follow it. Until now a board run was always against your best (decided with revision 5 of the board mock) - this replaces that.</li>
-    <li><b>Every column is left-aligned</b>, its heading starting where its values start (board and splits), and the digits are even-width so times line up. The VS column is wide enough for VS BEST SEGMENTS and drops the MY; nothing is cut off. On 4:3 the BEST SEGMENT column goes to make room (gold segments stay gold).</li>
-    <li><b>No "YOU #23 · 27:41.300" beside BOARD</b>: your row pinned at the top of the list already shows both.</li>
-    <li><b>20 splits</b> (<b>Splits</b> buttons above): the split list scrolls inside the table like the board's list, with the same thin bar; the header, TOTAL and COMPARE / WATCH stay put, and the table ends where the board ends.</li>
+    <li><b>Both tables' headings on one line</b>: TOP TIMES / RECENT / MY RUNS moved beside BOARD (the size of the date beside a picked run's name), and ALL 214 RUNS ON THE WEBSITE moved under the board at the right, level with COMPARE / WATCH.</li>
+    <li><b>A line under the headings</b> of both tables, and one under your pinned YOU row.</li>
+    <li><b>Both tables end on one line</b>: the split list is as tall as the board's, so TOTAL's bottom line meets the board's last line. With few splits the space sits between the last split and TOTAL.</li>
+    <li><b>Rows snap</b>: the board and the splits scroll a whole row at a time, so a name is never cut by the frame. In the game the wheel moves one row per notch.</li>
+    <li><b>Row lines, to try</b> (<b>Row lines</b> above, on): a very faint line under each row of both tables. My take: keep them - they help follow a row across the wide gap from a name to its time, and they are faint enough that YOU and the picked row still stand out. No vertical lines: the left-aligned columns already line up.</li>
   </ul>
+  <p><b>Okayed in revision 4</b>: two rows; Compare to drives the picked run too; every column left-aligned, nothing cut off (4:3 drops BEST SEGMENT); 20 splits scroll inside the table; no YOU line beside BOARD.</p>
   <p><b>Okayed in revision 3</b>: the board / picked-run line and the line under TOTAL; the switches on BACK's line; RESTART RUN in a run, WATCH just ends it; the open dropdown drawn over its box; boxes fit the longest choice; fewer mock controls.</p>
   <p><b>Okayed in revision 2</b>: black only; the small title row without MODE (only the one window until panels and the search menu are redesigned); the game's tab size; BACK bottom-left with ESC, no X; Esc after F2 goes back to the game; F2 at the title screen opens it, Esc closes; EDIT HUD out to the editor and back; the HUD hidden while open; nothing locked in a run (RESTART RUN and WATCH end it; the board, settings and COMPARE do not); the picked run's one-line header; dropdowns list only the other choices; one left edge.</p>
   <p><b>Earlier decisions</b> (decisions.md): the pause entry is full size under OPTIONS, worded FOREST OVERLAY; Esc goes back one level like the game's Options, a focused text box takes the first Esc; if the pause menu closes while the overlay is open, the next pause opens back in the overlay (you, 2026-12-09). Every label in capitals. During an official run the game's own pause rules apply to the timer.</p>
@@ -387,7 +400,7 @@ function layout() {
   fit(); placeBadges(); readout();
 }
 
-let narrow = false;
+let narrow = false, ROWS = 12;
 function layoutRuns(cw, h) {
   narrow = cw < 1100;
   $("runs").classList.toggle("narrow", narrow);
@@ -401,7 +414,9 @@ function layoutRuns(cw, h) {
   L.style.left = "0px"; L.style.width = lw + "px"; L.style.top = colTop + "px"; L.style.height = colH + "px";
   R.style.left = (lw + 40) + "px"; R.style.width = rw + "px"; R.style.top = colTop + "px"; R.style.height = colH + "px";
   $("switches").style.top = swTop + "px";
-  $("list").style.height = Math.max(120, colH - 32 - 22 - 30 - 30 - 30) + "px";
+  // Both tables show ROWS rows and end on one line: the board's head + YOU + list = the splits' head + list + TOTAL.
+  ROWS = Math.max(4, Math.floor((colH - 32 - 30 - 30 - 1 - 34 - 26) / 30));
+  draw();
   const V = $("vdiv"); V.style.left = (lw + 20) + "px"; V.style.top = colTop + "px"; V.style.height = colH + "px";
   setGut();
 }
@@ -468,6 +483,8 @@ document.querySelectorAll("#gSplits button").forEach(b => b.onclick = () => { ma
 document.querySelectorAll("#gSize button").forEach(b => b.onclick = () => { sizeMode = b.dataset.size; markBar("gSize", "size", sizeMode); fit(); placeBadges(); });
 document.querySelectorAll("#gState button").forEach(b => b.onclick = () => { state = b.dataset.state; markBar("gState", "state", state); draw(); placeBadges(); });
 $("practice").onchange = e => { practice = e.target.checked; layout(); };
+$("rowLines").onchange = e => { document.body.classList.toggle("rowlines", e.target.checked); };
+document.body.classList.add("rowlines");
 $("guidesBox").onchange = e => { document.body.classList.toggle("showguides", e.target.checked); };
 $("notes").onchange = e => { document.body.classList.toggle("hidenotes", !e.target.checked); };
 
@@ -563,6 +580,7 @@ function drawLeft() {
   const rows = filter === "recent" ? runs.slice().sort((a, b) => b.date.localeCompare(a.date)) : filter === "mine" ? mine : runs;
   rows.forEach(r => list.appendChild(entry(r)));
   if (filter === "top" && runs.indexOf(me) >= 9) pin.appendChild(entry(me));
+  list.style.height = ((ROWS + (pin.firstChild ? 0 : 1)) * 30 + 1) + "px";
   $("siteBoard").textContent = (filter === "mine" ? (narrow ? "ON THE WEBSITE" : "ALL YOUR RUNS ON THE WEBSITE") : (narrow ? "ALL 214 ON THE WEBSITE" : "ALL 214 RUNS ON THE WEBSITE")) + " ↗";
 }
 function cmpTarget() {
@@ -604,9 +622,8 @@ function drawRight() {
       <div class="status" id="rstatus"></div>`;
   }
   R.innerHTML = html;
-  // The split list takes what the column has left; past that it scrolls.
-  const L = $("sl"), over = R.scrollHeight - R.clientHeight;
-  if (over > 0) L.style.maxHeight = (L.offsetHeight - over) + "px";
+  // The split list is as tall as the board's list (TOTAL ends on the board's last line); past that it scrolls.
+  const L = $("sl"); L.style.height = (ROWS * 30 + 1) + "px";
   R.style.setProperty("--rgut", (L.offsetWidth - L.clientWidth) + "px");
   if ($("bCompare")) $("bCompare").onclick = () => { compared = compared === r ? null : r; draw(); $("rstatus").textContent = compared ? "YOUR NEXT RUN RACES " + r.name.toUpperCase() + "." : "BACK TO " + cmpOwn + "."; };
   $("bWatch").onclick = () => toast(run ? "Ends your run (12:03.4), closes this menu; the replay plays in game" : "Closes this menu; the replay plays in game");
