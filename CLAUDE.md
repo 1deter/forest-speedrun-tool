@@ -175,14 +175,16 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   inbox. Runners get pre-1.0 when the author promotes; author: not yet.
   Next: `tasks.py next`.
 
-- **2026-12-11 (loop R-0044, chain C-0007 run 1; v0.24.455 released,
-  pre-release):** T-0620 (tester gets qa_read / qa_download) and T-0563
-  (community packs gone; confirmed in game) done. Parked for the author,
-  built work kept off main on `pending/T-0558` (Reload spot on death:
-  part 3 unreachable since T-0474) and `pending/T-0604` (HUD hidden over
-  loads: hide on the title screen too?); T-0574 (run mode switch: what
-  starts an attempt) parked before building. Inbox I-0029: the site's
-  dead Community spots parts. Next: the chain's next run.
+- **2026-12-11 (loops R-0044 + R-0045, chain C-0007 runs 1-2; v0.24.456
+  released, pre-release, .442-.456 wait for the promote):** confirmed:
+  T-0620, T-0563, T-0616 (P12 new-game path in the T-0533 plan), T-0540
+  (armed confirm lines clear on lapse). Plans written, parked on the
+  author's choices: T-0536 (official runs without zones,
+  tasks/notes/T-0536.md s5), T-0546 (custom starts, docs/save-editor.md;
+  build contracts inbox I-0034..38), T-0623 (new-game start ~8 s game
+  time late at control). Also parked: T-0610 (tester builds between
+  milestones), T-0574, `pending/T-0558`, `pending/T-0604`. Next: the
+  author's parked answers, then the chain's next run.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

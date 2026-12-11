@@ -2,6 +2,17 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-11 (R-0045 handoff)
+
+- **2026-12-11 (loop R-0044, chain C-0007 run 1; v0.24.455 released,
+  pre-release):** T-0620 (tester gets qa_read / qa_download) and T-0563
+  (community packs gone; confirmed in game) done. Parked for the author,
+  built work kept off main on `pending/T-0558` (Reload spot on death:
+  part 3 unreachable since T-0474) and `pending/T-0604` (HUD hidden over
+  loads: hide on the title screen too?); T-0574 (run mode switch: what
+  starts an attempt) parked before building. Inbox I-0029: the site's
+  dead Community spots parts. Next: the chain's next run.
+
 ## Moved out 2026-12-11 (R-0044 handoff)
 
 - **2026-12-11 (no release; harness only):** T-0609 confirmed: filing
