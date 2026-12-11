@@ -338,7 +338,11 @@ namespace ForestOverlay
                 // A new-game run start's crash and wake-up run under a black
                 // cover (T-0595, Game/NewGameStart): first, so the HUD and
                 // notices stay on top - with the overlay hidden too.
-                if (_runStart != null && _runStart.CoverNow) DrawStartCover();
+                bool cover = _runStart != null && _runStart.CoverNow;
+                if (cover) DrawStartCover();
+                // No HUD piece over a loading screen or the cover (T-0604);
+                // the F2 window and notices still draw.
+                _host.WorldHidden = cover || GameLoading.Now;
                 // Run mode's code stays on screen with the overlay hidden:
                 // a recording needs it (docs/run-mode.md phase 2).
                 if (!_host.UiVisible) { _host.DrawScreensAlways(); return; }
@@ -347,12 +351,12 @@ namespace ForestOverlay
                 bool exact = AllocSeam.Counting;
                 long bytes0 = exact ? AllocSeam.MainBytes : 0;
                 EnsureStyles();
-                if (_host.HudVisible)
+                if (_host.HudVisible && !_host.WorldHidden)
                 {
                     StallWatch.At(StallWatch.Hook.DrawHud, -1);
                     DrawHud();
                 }
-                _host.DrawScreens();
+                if (!_host.WorldHidden) _host.DrawScreens();
                 _host.DrawScreensAlways();
                 _host.DrawPanels();
                 if (_notice.Active)

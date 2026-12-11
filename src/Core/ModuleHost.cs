@@ -61,6 +61,11 @@ namespace ForestOverlay.Core
         /// The HUD values (the column and the placed values; its key).
         public bool HudVisible = true;
 
+        /// The game's world is not on screen (a load, or the new-game start's
+        /// black cover): Plugin.OnGUI sets it each pass and draws no HUD piece
+        /// (T-0604); a DrawScreenAlways HUD piece (the run code box) reads it.
+        public bool WorldHidden;
+
         /// Master switch: hides EVERYTHING this plugin draws, including
         /// windows and overlays. "Hide HUD" meaning "hide one box" was
         /// surprising - if a runner wants the screen clean for a recording
