@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-273 prefixes from 1076 log calls.
+273 prefixes from 1077 log calls.
 
 ## `ActionReaders`
 
@@ -1622,6 +1622,7 @@ Written by ProblemReportModule.cs; info / warning.
 - warning `Problems: could not list the held reports: <ex.Message>`
 - warning `Problems: could not make a report of '<it.Summary>': <ex.Message>`
 - warning `Problems: could not make a report of <..>: <j.Error><..>`
+- warning `Problems: could not make the folder for the held reports' bundle: <ex.Message> - the next launch tries again.`
 - warning `Problems: could not read the problem counts: <ex.Message>`
 - warning `Problems: could not read the unsent bundle: <ex.Message>`
 - warning `Problems: could not save the open bundle: <ex.Message>`

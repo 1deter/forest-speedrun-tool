@@ -255,15 +255,18 @@ namespace ForestOverlay.Modules
             catch (Exception ex) { Ctx.Log.LogWarning("Problems: could not read the unsent bundle: " + ex.Message); }
         }
 
-        private void SaveOpen()
+        /// False when the open bundle could not be written (a full disk): a
+        /// closing file then stays, so the next launch still has its problems.
+        private bool SaveOpen()
         {
             try
             {
                 Directory.CreateDirectory(_root);
                 if (_bundle.Open) File.WriteAllText(_openPath, _bundle.Write(), new UTF8Encoding(false));
                 else if (File.Exists(_openPath)) File.Delete(_openPath);
+                return true;
             }
-            catch (Exception ex) { Ctx.Log.LogWarning("Problems: could not save the open bundle: " + ex.Message); }
+            catch (Exception ex) { Ctx.Log.LogWarning("Problems: could not save the open bundle: " + ex.Message); return false; }
         }
 
         /// Main thread, every Tick: close the bundle when it is due, or hold
@@ -538,7 +541,8 @@ namespace ForestOverlay.Modules
             Job j = new Job();
             j.ToSend = true;
             j.Dir = _pendingDir;
-            Directory.CreateDirectory(j.Dir);
+            try { Directory.CreateDirectory(j.Dir); }
+            catch (Exception ex) { Ctx.Log.LogWarning("Problems: could not make the folder for the held reports' bundle: " + ex.Message + " - the next launch tries again."); return; }
             j.InstallId = _installId.Value;
             j.NowUtc = DateTime.UtcNow;
             j.Stem = j.NowUtc.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture) + "_" + (_seq++).ToString("000", CultureInfo.InvariantCulture) + "_bundle";
@@ -655,8 +659,7 @@ namespace ForestOverlay.Modules
                     // The closing bundle goes back to the open one (its file stays until open.txt has it) and is tried again later.
                     _closeFailures++;
                     _bundle.PutBack(j.Bundle, Time.unscaledTime, _closeFailures);
-                    SaveOpen();
-                    if (j.ClosingFile != null) { try { File.Delete(j.ClosingFile); } catch (Exception) { } }
+                    if (SaveOpen() && j.ClosingFile != null) { try { File.Delete(j.ClosingFile); } catch (Exception) { } }
                 }
                 else if (j.MergeZips == null)
                 {
