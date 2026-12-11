@@ -1018,6 +1018,39 @@ download warns and the install goes on; author 2026-12-08);
 other `ForestOverlay*.dll` there (not the practice file) become `.old`. A BepInEx bump changes the
 version, the URL and the hash together. Decisions: decisions.md *One-command install*.
 
+## Problem reports (2026-12-11, T-0549)
+
+`POST /api/problems` (`ProblemReports.cs`) relays a runner's problem report
+zip to a Discord webhook; decisions.md *Automatic problem reports*. Body =
+the zip (`Content-Type: application/zip`, <= 8 MB, must start `PK`);
+headers: `X-Install-Id` (required, <= 64, `[A-Za-z0-9-]`),
+`X-Problem-Fingerprint` (required, hex <= 64), `X-Problem-Count` (int >= 1,
+default 1), `X-Problem-Summary` (percent-encoded UTF-8, clipped to 200,
+default "(no summary)"), `X-Plugin-Version` (cleaned, <= 40),
+`X-Runner-Token` (optional; a known token names the runner, anything else
+is "anonymous"). Answers: 200 `{sent:true}`, 400 bad input, 413 over 8 MB,
+429 (`Retry-After`) past 5 an hour per install or 30 an hour in all, 503
+no webhook set or Discord refused / unreachable (a 503 uses no cap slot and
+no count, so the plugin's retry is not punished). No token is needed (a
+crash can come before a registration); the per-address limiter `problems`
+(60 an hour) sits in front.
+
+The post is one message: the summary, runner (or "anonymous"), install id
+(first 8), fingerprint (first 12), count, how many reports this install has
+sent, plugin version, the zip attached as `problem-<fingerprint>.zip`,
+`allowed_mentions` none and embeds suppressed. Everything a runner typed is
+cleaned first (`ProblemReports.Defuse`: control / invisible characters out,
+one line, `@`, `<`, markdown escaped). Kept: per-install counts only
+(`problem_installs`: reports, problems seen, first / last time); the zip is
+never written to disk.
+
+The webhook URL is set by the owner on /admin -> Problem reports
+(`GET` / `PUT /api/admin/problems`, owner only; table `problem_settings`).
+It is a secret: only a discord.com webhook address is accepted
+(`PbSettings.IsWebhook`), and no answer returns it - the page gets "set"
+and the last 4 characters; saving an empty URL turns relaying off.
+Tests: `site/ForestSite.Tests/ProblemReportTests.cs` (fake Discord).
+
 ## Next
 
 **Open items here are tasks since 2026-10-07** (`python scripts/tasks.py list --open --area site`); this section keeps the detail.

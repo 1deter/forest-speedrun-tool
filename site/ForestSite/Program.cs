@@ -49,6 +49,7 @@ var bot = new BotSettings(store);
 string botToken = Environment.GetEnvironmentVariable("FOREST_BOT_TOKEN") ?? "";
 var runs = new Runs(store, c => categories.IsPublished(c));
 var attempts = new Attempts(store, dataDir, null, categories);
+var problems = new ProblemReports(store);   // the runners' problem reports, relayed to Discord (T-0549)
 var live = new LiveSessions();   // in memory: a restart ends every live session (T-0488)
 var webhook = new PbWebhook(builder.Configuration["FOREST_DISCORD_WEBHOOK"], builder.Configuration["FOREST_SITE_URL"]);
 var pbPosts = new PbPosts(webhook, new PbWebhook("", builder.Configuration["FOREST_SITE_URL"], "Discord webhook (runners' spots)"),
@@ -60,6 +61,7 @@ builder.Services.AddSingleton(store);
 builder.Services.AddSingleton(runs);
 builder.Services.AddSingleton(webhook);
 builder.Services.AddSingleton(pbPosts);
+builder.Services.AddSingleton(problems);
 builder.Services.AddSingleton(attempts);
 
 // Cloudflare names the visitor; everything else sees Caddy's address.
@@ -98,11 +100,17 @@ builder.Services.AddRateLimiter(o =>
     // output as often - about 250 calls a minute; opening one is a click.
     o.AddPolicy("live", c => RateLimitPartition.GetFixedWindowLimiter(ClientIp(c),
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 600, Window = TimeSpan.FromMinutes(1) }));
+    // Problem reports (T-0549): a few an hour per install and a global cap
+    // inside ProblemReports; this one only bounds what one address can make
+    // the site read and check.
+    o.AddPolicy("problems", c => RateLimitPartition.GetFixedWindowLimiter(ClientIp(c),
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromHours(1) }));
     o.AddPolicy("liveopen", c => RateLimitPartition.GetFixedWindowLimiter(ClientIp(c),
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromHours(1) }));
 });
 
 var app = builder.Build();
+problems.Log = m => app.Logger.LogWarning("{m}", m);
 webhook.Log = pbPosts.RunnerSpots.Log = m => app.Logger.LogWarning("{m}", m);
 
 // The origin lock (above): nothing else runs for a request that did not
@@ -371,6 +379,37 @@ api.MapDelete("/spots/{id}", (HttpRequest req, string id) =>
     return status == 200 ? Results.Json(new { runs = n }) : Problem(status, message);
 }).RequireRateLimiting("upload");
 
+// A runner's problem report (T-0549): the zip is relayed to Discord and not
+// kept. No token needed (a crash may come before a registration); one, when
+// given and known, names the runner in the post. Wire format and answers:
+// ProblemReports.
+api.MapPost("/problems", async (HttpRequest req) =>
+{
+    int max = ProblemReports.MaxZipBytes;
+    var size = req.HttpContext.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>();
+    if (size != null && !size.IsReadOnly) size.MaxRequestBodySize = max + 1;
+    if (req.ContentLength > max) return Problem(413, "a problem report is at most 8 MB");
+    if (!string.Equals(req.ContentType?.Split(';')[0].Trim(), "application/zip", StringComparison.OrdinalIgnoreCase))
+        return Problem(400, "Content-Type: application/zip");
+    using var buffer = new MemoryStream();
+    var chunk = new byte[81920];
+    try
+    {
+        int n;
+        while ((n = await req.Body.ReadAsync(chunk)) > 0)
+        {
+            if (buffer.Length + n > max) return Problem(413, "a problem report is at most 8 MB");
+            buffer.Write(chunk, 0, n);
+        }
+    }
+    catch (Microsoft.AspNetCore.Http.BadHttpRequestException) { return Problem(413, "a problem report is at most 8 MB"); }
+    string token = req.Headers["X-Runner-Token"].FirstOrDefault();
+    string runner = string.IsNullOrWhiteSpace(token) ? null : store.RunnerOf(token.Trim());
+    var res = await problems.Relay(name => req.Headers[name].FirstOrDefault(), buffer.ToArray(), runner);
+    if (res.RetryAfter > 0) req.HttpContext.Response.Headers.RetryAfter = res.RetryAfter.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    return res.Status == 200 ? Results.Json(new { sent = true }) : Problem(res.Status, res.Error);
+}).RequireRateLimiting("problems");
+
 // A spot for the author to approve.
 api.MapPost("/submissions", async (HttpRequest req) =>
 {
@@ -571,6 +610,20 @@ admin.MapPut("/pbposts", async (HttpContext c) =>
     if (!IsOwner(c)) return Problem(403, "only the owner changes the PB posts");
     var (rev, error) = pbPosts.Settings.Save(await Body(c.Request));
     return error == null ? Results.Json(new { rev }) : Problem(400, error);
+});
+
+// Problem reports (T-0549): the owner only. The answer says whether the
+// webhook is set and its last 4 characters, never the URL.
+admin.MapGet("/problems", (HttpContext c) =>
+{
+    if (!IsOwner(c)) return Problem(403, "only the owner changes the problem reports");
+    return Results.Json(new { status = problems.Status(), installs = problems.Installs(), perInstall = ProblemReports.PerInstallPerHour, global = ProblemReports.GlobalPerHour });
+});
+admin.MapPut("/problems", async (HttpContext c) =>
+{
+    if (!IsOwner(c)) return Problem(403, "only the owner changes the problem reports");
+    string error = problems.Save(await Body(c.Request));
+    return error == null ? Results.Json(problems.Status()) : Problem(400, error);
 });
 
 // Admins: the owner only.

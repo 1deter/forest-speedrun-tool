@@ -31,6 +31,9 @@ public sealed class PbSettings
         @"\Ahttps://(?:(?:ptb|canary)\.)?discord(?:app)?\.com/api(?:/v[0-9]{1,2})?/webhooks/[0-9]{1,20}/[A-Za-z0-9_-]{1,100}\z",
         RegexOptions.Compiled);
 
+    /// Whether a text is a Discord webhook address (the only host the site posts to).
+    public static bool IsWebhook(string url) => DiscordWebhook.IsMatch(url ?? "");
+
     /// What the owner chose. RunnerSpots: post PBs on runners' own spots;
     /// OwnChannel: to RunnerSpotsWebhook instead of the community spots'
     /// channel. CommunityWebhook / RunSpotsWebhook: those spots' channels,
