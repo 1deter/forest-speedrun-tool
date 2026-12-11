@@ -282,10 +282,3 @@ concept before changing its feature. Where the code lives:
   window open on this tab). `PanelOpen` is only for a module's OWN window
   and is never set for a tab - the Inventory tab refreshed behind it and
   opened empty (fixed v0.22.7).
-- **The HUD hides while the world is not on screen** (T-0604, author
-  2026-12-09): during a load (`Game/GameLoading.Now`) and under the
-  new-game start's black cover, `Plugin.OnGUI` sets `ModuleHost.WorldHidden`
-  (`Data/HudGate`, tested) and skips `DrawHud` and `DrawScreens` (info lines,
-  timer, splits, results, input overlay, practice labels, the paint
-  crosshair) and the run code box; the F2 window, notices, the LiveLink
-  banner and the zone editor still draw. Timing is untouched.
