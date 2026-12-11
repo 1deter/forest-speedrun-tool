@@ -230,6 +230,10 @@ namespace ForestOverlay.Data
         /// 2026-12-04); with the practice half the attempt goes on (v0.24.210).
         public static bool EndsAttempt(bool practiceTools) { return true; }   // T-0558: a reload on death ends the attempt in the Practice profile too (author 2026-12-08)
 
+        /// A spot restored on death ends the open attempt of a run (T-0558,
+        /// author 2026-12-08: a reload on death, spot or save, ends it).
+        public static bool SpotReloadEndsAttempt(bool runActive) { return runActive; }
+
         /// Run mode, each tick: end the open attempt now - a reset's reload
         /// is under way (Modules/RunModeModule).
         public static bool EndAttemptAtDeath(bool reloadPending, bool endsAttempt, bool attemptOpen)

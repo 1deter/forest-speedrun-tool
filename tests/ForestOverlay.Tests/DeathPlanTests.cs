@@ -265,6 +265,9 @@ namespace ForestOverlay.Tests
             Assert.True(DeathPlan.EndsAttempt(false));
             Assert.True(DeathPlan.EndAttemptAtDeath(true, DeathPlan.EndsAttempt(true), true));
             Assert.False(DeathPlan.AttemptGoesOn(true, DeathPlan.EndsAttempt(true)));
+            // The spot restore ends a run's attempt too; outside a run nothing ends.
+            Assert.True(DeathPlan.SpotReloadEndsAttempt(true));
+            Assert.False(DeathPlan.SpotReloadEndsAttempt(false));
         }
 
         [Fact]
