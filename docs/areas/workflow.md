@@ -150,7 +150,9 @@ half written. Tests: `scripts/tests/test_tasks.py` (*Locking*, *AtomicSave*).
 
 **Closing** (T-0114, 2026-10-07): harness and docs tasks have no release
 and no checker - they go `built` -> `confirmed` once each verify step has
-evidence (the machine gates are their check). Work shipped and confirmed
+evidence (the machine gates are their check). A task with commits
+reaches `released` / `confirmed` only from `built`, so the precheck runs
+(T-0618); one with none may close straight from `in-progress`. Work shipped and confirmed
 in game before the checker existed (2026-10-07) is closed with its
 `docs/confirmed.md` entry as evidence and `--no-checker`, noted as such.
 Before starting a migrated task, check git, the code and `confirmed.md`

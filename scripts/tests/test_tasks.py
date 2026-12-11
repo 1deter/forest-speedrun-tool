@@ -172,6 +172,22 @@ class Gates(unittest.TestCase):
         ts[0]["evidence"] = [{"by": "main", "what": "test passes"}]
         T.transition(ts, ts[0], "confirmed", by="main")
 
+    def test_committed_task_goes_through_built(self):  # T-0618
+        ev = [{"by": "main", "what": "tests pass"}]
+        for old in ("in-progress", "todo", "blocked"):
+            for new in ("confirmed", "released"):
+                ts = [task("T-0001", status=old, owner="main", commits=["abc"], evidence=ev, release="v1")]
+                with self.assertRaises(T.TaskError) as e:
+                    T.transition(ts, ts[0], new, by="main")
+                self.assertIn("through built", str(e.exception))
+                self.assertEqual(ts[0]["status"], old)
+        ts = [task("T-0001", status="in-progress", owner="main", evidence=ev)]  # no commits: short path
+        T.transition(ts, ts[0], "confirmed", by="main")
+        self.assertEqual(ts[0]["status"], "confirmed")
+        ts = [task("T-0001", status="built", commits=["abc"], evidence=ev)]
+        T.transition(ts, ts[0], "confirmed", by="main")
+        self.assertEqual(ts[0]["status"], "confirmed")
+
     def test_plugin_checker_task_needs_review_then_in_game_evidence(self):
         ts = [task("T-0001", area="plugin", status="released", checker=True, maker="main", commits=["abc"],
                    evidence=[{"by": "main", "what": "looked fine"}])]

@@ -478,6 +478,12 @@ def transition(tasks, t, status, by=None, note=None):
         raise TaskError("%s built with no commit" % tid,
                         "built means committed code; the commit links the task to its release",
                         "add --commit <sha>")
+    if status in ("released", "confirmed") and old not in ("built", "released") and t.get("commits"):
+        # T-0618: committed work passes the built gate (precheck, maker) before it can close;
+        # a task with no commits (research, a docs check, a migrated close) keeps the short path
+        raise TaskError("%s is %s with commits: it goes through built before %s" % (tid, old, status),
+                        "built runs the precheck and names the maker (docs/areas/workflow.md *Closing*)",
+                        "`tasks.py set %s --status built --by <you>` first" % tid)
     if status == "released" and not t.get("release"):
         raise TaskError("%s released with no version" % tid, "released names the release",
                         "add --release vX.Y.Z")
