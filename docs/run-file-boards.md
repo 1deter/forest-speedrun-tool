@@ -12,17 +12,28 @@ recommendation. The author picks; then the picked option is built lean.
   finer controls than the site). The site's map also draws several runs
   at once in this build, and a single run alone.
 - **No ghost, line or other drawing in official runs** - B is dropped.
-- **The board, as mocked** (`docs/mocks/T-0545.html`): references,
-  not templates - speedrun.com (category tabs, a difficulty row, gold /
-  silver / bronze), Momentum Mod and ksf.surf (a board per map with a
-  few filters and a replay to watch); none copied, kept simple. Below
-  the run's start in the Runs tab: the board always shows (no fold), its
-  header your rank and PB, filters Top times / Recent / My runs, a
-  scrolling list (50 loaded, the rest on the site), your row
-  highlighted and pinned when scrolled away, "vs you" on every row. A
-  click on a run shows it **against your splits** beside the list (time
-  at each of your split points, each segment's gain or loss), with
-  Compare, Watch and On the website.
+- **The board, as mocked** (`docs/mocks/T-0545.html`, revision 2 after
+  the author's notes the same day): references, not templates -
+  speedrun.com (category tabs, a difficulty row, gold / silver / bronze),
+  Momentum Mod and ksf.surf (a board per map, a few filters, a replay to
+  watch); none copied, kept simple. The run file's whole Runs tab:
+  - **A run strip on top**: category tabs and difficulty (one underline
+    style with the filters, no filled boxes), Plane spawn and Compare to
+    as boxed dropdowns, Start run as the page's one outlined button, the
+    last run in one line with its page.
+  - **Below, side by side from the same line**: the board (your rank and
+    PB in its header; Top times / Recent / My runs; 50 loaded, scrolling;
+    your row highlighted and pinned when scrolled away; vs you on every
+    row) and the picked run (its time against your best, the rank it had
+    **when it was set**, and where it gained or lost against **your**
+    splits; Compare, Watch, Website ↗). YOU shows your own splits alone:
+    split, segment, best segment.
+  - **One short link per place**: "WEBSITE ↗" under the board (the
+    category's board) and on the picked run (its page).
+  - **The rest of the tab folded at the bottom**: recent attempts, the
+    upload switches, problem reports, each with its state.
+  - Data the site adds for it: the rank a run had when it was set (green
+    runs, each runner's best before that date).
 - **Open for the author:** where the in-game Watch lives (below).
 - **Replays: 60 Hz and better visuals** - a follow-up with the author
   (below).
