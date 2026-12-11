@@ -90,7 +90,7 @@ dotnet build -c Dev -p:ForestManagedPath="..."   # the Dev build: + bridge, prob
 dotnet test tests/ForestOverlay.Tests/ForestOverlay.Tests.csproj
 python scripts/build-mcp.py                      # the bridge MCP server (.mcp.json: forest), safe while it runs; reconnect `forest` after
 ./scripts/deploy.ps1 -GameRoot $env:FOREST_ROOT  # (PowerShell) build + copy both files into a game (rule 2; -NoPractice: the run file alone)
-python scripts/tasks.py list --open             # open work; next / start / set / evidence
+python scripts/tasks.py list --open             # open work; next / start / set / evidence; ideas: inbox add / list / promote
 python scripts/session-start.py                 # where things stand (--baseline forces local tests)
 python scripts/lint.py                          # the lints (CI + git hooks)
 python scripts/e2e.py [--smoke] [names]         # the in-game e2e suite (~3 min)
