@@ -64,7 +64,7 @@ async function adminPage(tab) {
     ["allowed", "Allowed mods", 0],
     ["activity", "Activity", 0],
   ];
-  if (me.owner) tabs.push(["bot", "Bot", 0], ["pbposts", "PB posts", 0], ["admins", "Admins", 0]);
+  if (me.owner) tabs.push(["bot", "Bot", 0], ["pbposts", "PB posts", 0], ["problems", "Problem reports", 0], ["admins", "Admins", 0]);
   tab = tabs.some(t => t[0] === tab) ? tab : "submissions";
   let body;
   try {
@@ -72,6 +72,7 @@ async function adminPage(tab) {
       : tab === "spots" ? spotsView(spots) : tab === "activity" ? activityView(await adminCall("GET", "/log"))
       : tab === "bot" ? botView(await adminCall("GET", "/bot"))
       : tab === "pbposts" ? pbPostsView(await adminCall("GET", "/pbposts"))
+      : tab === "problems" ? problemsView(await adminCall("GET", "/problems"))
       : tab === "admins" ? adminsView(await adminCall("GET", "/admins"))
       : tab === "allowed" ? allowedView(await adminCall("GET", "/allowed"))
       : tab === "categories" ? categoriesView(await adminCall("GET", "/categories"), spots) : submissionsView(subs);
@@ -871,6 +872,39 @@ function pbPostsView(data) {
       "The webhook URLs stay on the server and in this page only."),
     form,
     bar.box);
+}
+
+/// The runners' automatic problem reports (T-0549): the webhook of the Discord channel the site
+/// relays each report zip to. The URL is a secret and never comes back to this page: it shows
+/// whether one is set and its last 4 characters. Empty box + Save does nothing; Turn off clears it.
+function problemsView(data) {
+  const st = data.status || {};
+  const input = el("input", { class: "search", type: "password", maxlength: 300, autocomplete: "off", spellcheck: "false",
+    placeholder: st.set ? "Set (" + st.hint + ") - paste a new URL to replace it" : "https://discord.com/api/webhooks/...",
+    "aria-label": "Webhook URL for problem reports" });
+  const say = el("p", { class: "sub" }, st.set ? "On: reports are posted to the channel of the webhook ending " + st.hint + "."
+    : "Off: the site answers 503 and runners' reports stay on their computers until it is set.");
+  const a = actions(
+    el("button", { class: "chip", onclick: () => put(input.value.trim(), "Saved.") }, "Save"),
+    st.set ? confirmButton("Turn off", "Click again: reports stop being relayed", () => put("", "Turned off.")) : null);
+  async function put(url, done) {
+    if (!url && done === "Saved.") { a.say("Paste a webhook URL first."); return; }
+    a.say("…");
+    try { await adminCall("PUT", "/problems", JSON.stringify({ webhook: url })); a.say(done); setTimeout(() => adminPage("problems"), 800); }
+    catch (e) { a.say("Not saved: " + e.message); }
+  }
+  const rows = (data.installs || []).map(i => el("tr", null,
+    el("td", { class: "name mono" }, i.install), el("td", { class: "r" }, i.reports), el("td", { class: "r" }, i.problems),
+    el("td", { class: "r date col-date" }, date(i.last))));
+  return el("section", null,
+    el("p", { class: "note" }, "Runners who agreed to automatic problem reports send a zip when the tool hits a problem. The site posts it to this channel and keeps only the counts below, never the zip. " +
+      "At most " + data.perInstall + " an hour per install and " + data.global + " an hour in all; past that the site answers 429 and the runner's tool tries later. The URL stays on the server."),
+    el("div", { class: "field" }, input),
+    a.box, say,
+    el("h3", null, "Installs"),
+    rows.length ? el("div", { class: "tablewrap" }, el("table", { class: "admin" },
+      el("thead", null, el("tr", null, el("th", null, "Install"), el("th", { class: "r" }, "Reports"), el("th", { class: "r" }, "Problems seen"), el("th", { class: "r col-date" }, "Last"))),
+      el("tbody", null, rows))) : el("p", { class: "empty" }, "No report has come in yet."));
 }
 
 // --- runners -------------------------------------------------------------------------

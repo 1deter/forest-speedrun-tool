@@ -133,6 +133,10 @@ ON CONFLICT(id) DO UPDATE SET token_hash = $hash, name = $name WHERE runners.tok
         return cmd.ExecuteScalar() as string;
     }
 
+    /// A runner's registered name ("" for an unknown id).
+    public string RunnerName(string runnerId) =>
+        Scalar("SELECT name FROM runners WHERE id = $id", ("$id", runnerId)) as string ?? "";
+
     public bool ResetToken(string runnerId) =>
         Update("UPDATE runners SET token_hash = NULL WHERE id = $id", ("$id", runnerId)) == 1;
 
