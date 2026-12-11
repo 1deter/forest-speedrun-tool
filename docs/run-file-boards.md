@@ -80,6 +80,10 @@ time at the runner's decimals (`[Splits] TimeDecimals` /
 
 Watch:
 - the mouse tile larger (it looks cramped);
+- **keys not held drawn faint** (outline only, low opacity), held keys
+  bright: the overlay reads lighter with every key still in its place -
+  instead of a pressed-only mode and its toggle (author asked; keys
+  appearing and vanishing lose their place and make a tap hard to see);
 - a merged toast's time moves to the latest action in the group (today
   it keeps the first one's);
 - **two switches on the bar, SPLITS and INPUTS**, each hiding its own
