@@ -68,7 +68,9 @@ namespace ForestOverlay.Modules
         // then one zip is made of them. Kept in problems/open.txt meanwhile.
         private ProblemBundle _bundle = new ProblemBundle();
         private string _openPath;
-        private bool _mergeAsked;
+        private ConfigEntry<bool> _mergePending;   // the offer's Yes, kept until the merged zip is in pending
+        private bool _mergeTried;                  // once a session: a merge that fails waits for the next launch
+        private int _closeFailures;
 
         // Reports made while sending is off: one zip each, held.
         private readonly List<ProblemItem> _toBuild = new List<ProblemItem>();
@@ -92,6 +94,8 @@ namespace ForestOverlay.Modules
                 "The one-time question in the F2 window (send problem reports?) has been answered.");
             _offered = ctx.Config.Bind("Site", "HeldProblemsOffered", false,
                 "The offer to send the problems held on this PC while reports were off has been answered.");
+            _mergePending = ctx.Config.Bind("Site", "HeldProblemsSending", false,
+                "The runner said yes to sending the held problem reports; cleared once they are queued as one bundle.");
             _installId = ctx.Config.Bind("Site", "InstallId", "",
                 "Made once per install and sent with problem reports so repeats from one PC are told apart. Not your runner token.");
             if (string.IsNullOrEmpty(_installId.Value)) _installId.Value = "i-" + Guid.NewGuid().ToString("N").Substring(0, 20);
@@ -109,17 +113,7 @@ namespace ForestOverlay.Modules
             }
             catch (Exception ex) { Ctx.Log.LogWarning("Problems: could not read the problem counts: " + ex.Message); }
 
-            try
-            {
-                if (File.Exists(_openPath))
-                {
-                    _bundle = ProblemBundle.Parse(File.ReadAllText(_openPath, Encoding.UTF8));
-                    // Left by a session that ended without sending it: due in a minute.
-                    _bundle.OpenedAt = Time.unscaledTime - ProblemBundle.Seconds + 60.0;
-                    if (_bundle.Open) Ctx.Log.LogInfo("Problems: " + ProblemRules.Plural(_bundle.Problems.Count, "problem") + " of the last session were not sent - due in a minute.");
-                }
-            }
-            catch (Exception ex) { Ctx.Log.LogWarning("Problems: could not read the open bundle: " + ex.Message); }
+            RecoverBundles();
 
             _state = SendOn ? "on" : "off";
             _nextTry = Time.unscaledTime + 15f;
@@ -164,7 +158,7 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < _drained.Count; i++) OnProblem(_drained[i][0], _drained[i][1]);
 
             TakeDone();
-            if (_mergeAsked && !_building) StartMerge();
+            if (_mergePending.Value && SendOn && !_building && !_mergeTried) { _mergeTried = true; StartMerge(); }
             TickBundle(now);
             if (_toBuild.Count > 0 && !_building && now >= _nextBuild)
             {
@@ -220,6 +214,47 @@ namespace ForestOverlay.Modules
             return it;
         }
 
+        /// At launch: the open bundle and any closing bundle whose zip is not in
+        /// pending (a crash, a quit before the worker finished) become the open
+        /// bundle again, due in a minute; a closing file whose zip is there is
+        /// only deleted. The files are deleted once the merged bundle is saved.
+        private void RecoverBundles()
+        {
+            try
+            {
+                double now = Time.unscaledTime;
+                ProblemBundle merged = new ProblemBundle();
+                int fromLast = 0;
+                if (File.Exists(_openPath)) merged.Absorb(ProblemBundle.Parse(File.ReadAllText(_openPath, Encoding.UTF8)), now);
+                List<string> consumed = new List<string>();
+                if (Directory.Exists(_root))
+                {
+                    List<string> pendingNames = new List<string>();
+                    if (Directory.Exists(_pendingDir))
+                        foreach (string f in Directory.GetFiles(_pendingDir, "*.zip")) pendingNames.Add(Path.GetFileName(f));
+                    string[] closing = Directory.GetFiles(_root, ProblemFiles.ClosingPrefix + "*" + ProblemFiles.ClosingSuffix);
+                    Array.Sort(closing, StringComparer.Ordinal);
+                    for (int i = 0; i < closing.Length; i++)
+                    {
+                        string stem = ProblemFiles.StemOf(Path.GetFileName(closing[i]));
+                        consumed.Add(closing[i]);
+                        if (stem == null || ProblemFiles.IsDone(stem, pendingNames)) continue;   // already in pending: not sent twice
+                        fromLast += merged.Absorb(ProblemBundle.Parse(File.ReadAllText(closing[i], Encoding.UTF8)), now);
+                    }
+                }
+                _bundle = merged;
+                if (_bundle.Open)
+                {
+                    _bundle.OpenedAt = now - ProblemBundle.Seconds + 60.0;   // left by a session that did not send it: due in a minute
+                    SaveOpen();
+                    Ctx.Log.LogInfo("Problems: " + ProblemRules.Plural(_bundle.Problems.Count, "problem") + " of the last session were not sent - due in a minute" +
+                                    (fromLast > 0 ? " (" + fromLast + " from a bundle that was being made)." : "."));
+                }
+                for (int i = 0; i < consumed.Count; i++) { try { File.Delete(consumed[i]); } catch (Exception) { } }
+            }
+            catch (Exception ex) { Ctx.Log.LogWarning("Problems: could not read the unsent bundle: " + ex.Message); }
+        }
+
         private void SaveOpen()
         {
             try
@@ -250,18 +285,34 @@ namespace ForestOverlay.Modules
                 return;
             }
             if (_building || !_bundle.Due(now, false)) return;
-            CloseBundle(_bundle.Full ? "full" : "10 minutes passed");
+            CloseBundle(_bundle.Full ? "full" : "10 minutes passed", false);
         }
 
-        /// Starts the zip of the open bundle on the worker.
-        private void CloseBundle(string why)
+        /// Closes the open bundle: it is written to closing-<stem>.txt first and
+        /// stays there until its zip is in pending, then the zip is made on the
+        /// worker (or, at game close, on this thread). False when it could not start.
+        private bool CloseBundle(string why, bool sync)
         {
-            if (!_bundle.Open || _building) return;
+            if (!_bundle.Open || _building) return false;
             ProblemBundle b = _bundle;
-            _bundle = new ProblemBundle();
-            Job j = MakeJob(b.Problems, true);
-            j.Why = why;
-            StartWorker(j);
+            try
+            {
+                Job j = MakeJob(b.Problems, true);
+                j.Why = why;
+                j.Bundle = b;
+                j.ClosingFile = Path.Combine(_root, ProblemFiles.ClosingName(j.Stem));
+                File.WriteAllText(j.ClosingFile, b.Write(), new UTF8Encoding(false));
+                _bundle = new ProblemBundle();
+                SaveOpen();   // open.txt goes: the closing file holds these problems now
+                if (sync) { RunJob(j); TakeDone(); }
+                else StartWorker(j);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Ctx.Log.LogWarning("Problems: could not close the bundle (" + ex.Message + ") - it stays open.");
+                return false;
+            }
         }
 
         /// The bridge: sends the open bundle now. Answers what happened.
@@ -271,7 +322,7 @@ namespace ForestOverlay.Modules
             if (!SendOn) return "reports are off - the open bundle is held, not sent";
             if (_building) return "a report is being built - try again in a moment";
             int n = _bundle.Problems.Count;
-            CloseBundle("the bridge");
+            if (!CloseBundle("the bridge", false)) return "the bundle could not be closed - see the log";
             return "closing the bundle of " + ProblemRules.Plural(n, "problem") + " - the zip is built and sent within a few seconds";
         }
 
@@ -288,12 +339,7 @@ namespace ForestOverlay.Modules
                 SaveLedger();
                 if (SendOn && _bundle.Open && !_building)
                 {
-                    ProblemBundle b = _bundle;
-                    _bundle = new ProblemBundle();
-                    Job j = MakeJob(b.Problems, true);
-                    j.Why = "the game closed";
-                    RunJob(j);
-                    TakeDone();
+                    CloseBundle("the game closed", true);
                     Ctx.Log.LogInfo("Problems: the game closed - the bundle was written in " + clock.ElapsedMilliseconds + " ms.");
                 }
                 if (SendOn && !_busy && OldestPending() != null)
@@ -399,6 +445,8 @@ namespace ForestOverlay.Modules
             public readonly List<string[]> Files = new List<string[]>();   // path, name in the zip (shared by the whole bundle)
             public string ConfigPath;
             public List<string> MergeZips;                                 // held reports made into this one bundle
+            public ProblemBundle Bundle;                                   // the problems of a closing bundle (put back if the zip fails)
+            public string ClosingFile;                                     // closing-<stem>.txt: removed once the zip is in pending
             public string Error;
             public int Parts, FileCount;
             public long Bytes, WorkerMs, MainMs;
@@ -485,9 +533,8 @@ namespace ForestOverlay.Modules
         /// reads the held zips; their problems are renumbered, the logs of the newest kept).
         private void StartMerge()
         {
-            _mergeAsked = false;
             ReadHeld();
-            if (_held.Count == 0) return;
+            if (_held.Count == 0) { _mergePending.Value = false; return; }
             Job j = new Job();
             j.ToSend = true;
             j.Dir = _pendingDir;
@@ -509,49 +556,25 @@ namespace ForestOverlay.Modules
             StartWorker(j);
         }
 
-        private static string Fp8(string fp)
-        {
-            return fp.Length > 8 ? fp.Substring(0, 8) : fp;
-        }
-
         /// The worker thread: files in, zip(s) out. Touches no Unity API and no log.
         private void RunJob(Job j)
         {
             Stopwatch clock = Stopwatch.StartNew();
+            List<string> written = new List<string>();
             try
             {
                 int n = j.Items.Count;
-                // Each problem's own files (name relative to its folder, data).
-                List<List<ZipItem>> own = new List<List<ZipItem>>();
+                List<ProblemOwn> own = new List<ProblemOwn>();
                 List<ZipItem> shared = new List<ZipItem>();
-                if (j.MergeZips != null)
+                for (int k = 0; k < n; k++)
                 {
-                    for (int k = 0; k < n; k++)
+                    ProblemItem it = j.Items[k];
+                    ProblemOwn po = new ProblemOwn(new ProblemEntry(it.Fingerprint, it.Count, it.Summary));
+                    if (j.MergeZips != null)
+                        ProblemZips.FromHeldZip(ZipReader.Read(File.ReadAllBytes(j.MergeZips[k])), k == n - 1, po.Files, shared);
+                    else
                     {
-                        List<ZipItem> mine = new List<ZipItem>();
-                        List<ZipItem> all = ZipReader.Read(File.ReadAllBytes(j.MergeZips[k]));
-                        bool newest = k == n - 1;
-                        for (int a = 0; a < all.Count; a++)
-                        {
-                            string name = all[a].Name;
-                            if (name.StartsWith("problems/", StringComparison.Ordinal))
-                            {
-                                int slash = name.IndexOf('/', 9);
-                                if (slash > 0) mine.Add(new ZipItem(name.Substring(slash + 1), all[a].Data, name.EndsWith("problem.txt", StringComparison.Ordinal) ? false : true));
-                            }
-                            else if (name == "problem.txt" || name == "report.txt") mine.Add(new ZipItem("problem.txt", all[a].Data, false));
-                            else if (name.StartsWith("crash/", StringComparison.Ordinal)) mine.Add(new ZipItem(name, all[a].Data, true));
-                            else if (newest && name != "bundle.txt") shared.Add(new ZipItem(name, all[a].Data, !name.StartsWith("config/", StringComparison.Ordinal)));
-                        }
-                        own.Add(mine);
-                    }
-                }
-                else
-                {
-                    for (int k = 0; k < n; k++)
-                    {
-                        ProblemItem it = j.Items[k];
-                        List<ZipItem> mine = new List<ZipItem>();
+                        List<ZipItem> mine = po.Files;
                         mine.Add(new ZipItem("problem.txt", it.Report ?? new byte[0], false));
                         if (it.CrashDir != null)
                         {
@@ -560,8 +583,11 @@ namespace ForestOverlay.Modules
                             ReportFiles.AddFile(crashSink, Path.Combine(it.CrashDir, CrashFolders.KeptLogName), "crash/" + CrashFolders.KeptLogName, MaxTail, 0, j.Skipped);
                             ReportFiles.AddFile(crashSink, Path.Combine(it.CrashDir, CrashFolders.KeptUnityLogName), "crash/" + CrashFolders.KeptUnityLogName, MaxTail, 0, j.Skipped);
                         }
-                        own.Add(mine);
                     }
+                    own.Add(po);
+                }
+                if (j.MergeZips == null)
+                {
                     ReportSink sink = delegate(string name, byte[] data, DateTime modified) { shared.Add(new ZipItem(name, data, true)); };
                     for (int i = 0; i < j.Files.Count; i++) ReportFiles.AddFile(sink, j.Files[i][0], j.Files[i][1], MaxTail, 0, j.Skipped);
                     try
@@ -575,58 +601,38 @@ namespace ForestOverlay.Modules
                     catch (Exception ex) { j.Skipped.Add("config (" + ex.Message + ")"); }
                 }
 
-                // A bundle over the cap is split into more zips; the logs' tails are cut to fit each.
-                List<long> sizes = new List<long>();
-                for (int k = 0; k < n; k++)
+                List<AssembledZip> zips = ProblemZips.Assemble(own, shared, j.InstallId, OverlayPlugin.PluginVersion, j.NowUtc, j.Why, ProblemRules.ZipCapBytes);
+                j.Parts = zips.Count;
+                for (int g = 0; g < zips.Count; g++)
                 {
-                    long size = 0;
-                    for (int a = 0; a < own[k].Count; a++) size += own[k][a].Data.Length;
-                    sizes.Add(size);
-                }
-                List<List<int>> groups = ProblemRules.SplitProblems(sizes, ProblemRules.ZipCapBytes - SharedReserve);
-                j.Parts = groups.Count;
-                for (int g = 0; g < groups.Count; g++)
-                {
-                    List<ZipItem> items = new List<ZipItem>();
-                    StringBuilder index = new StringBuilder();
-                    index.Append("Problem bundle\nPlugin: v").Append(OverlayPlugin.PluginVersion).Append("\nInstall: ").Append(j.InstallId)
-                         .Append("\nMade (UTC): ").Append(j.NowUtc.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture))
-                         .Append("\nSent because: ").Append(j.Why)
-                         .Append("\nPart ").Append(g + 1).Append(" of ").Append(groups.Count).Append("\nProblems: ").Append(groups[g].Count).Append('\n');
-                    ProblemMeta meta = new ProblemMeta();
-                    for (int m = 0; m < groups[g].Count; m++)
-                    {
-                        int k = groups[g][m];
-                        ProblemItem it = j.Items[k];
-                        string folder = "problems/" + (m + 1) + "-" + Fp8(it.Fingerprint) + "/";
-                        for (int a = 0; a < own[k].Count; a++) items.Add(new ZipItem(folder + own[k][a].Name, own[k][a].Data, own[k][a].Trimmable));
-                        index.Append("  ").Append(folder).Append(" - ").Append(it.Summary).Append('\n');
-                        meta.Problems.Add(new ProblemEntry(it.Fingerprint, it.Count, it.Summary));
-                    }
-                    items.Insert(0, new ZipItem("bundle.txt", new UTF8Encoding(false).GetBytes(index.ToString()), false));
-                    for (int a = 0; a < shared.Count; a++) items.Add(new ZipItem(shared[a].Name, shared[a].Data, shared[a].Trimmable));
-                    if (!ProblemRules.Fit(items, ProblemRules.ZipCapBytes)) j.Fits = false;
-
-                    string stem = groups.Count > 1 ? j.Stem + "_p" + (g + 1) : j.Stem;
-                    string zip = Path.Combine(j.Dir, stem + ".zip");
+                    AssembledZip z = zips[g];
+                    if (!z.Fits) j.Fits = false;
+                    string zip = Path.Combine(j.Dir, j.Stem + z.Suffix + ".zip");
                     string tmp = zip + ".tmp";
                     using (FileStream fs = new FileStream(tmp, FileMode.Create, FileAccess.Write))
                     using (ZipWriter w = new ZipWriter(fs))
                     {
                         DateTime stamp = DateTime.Now;
-                        for (int i = 0; i < items.Count; i++) w.Add(items[i].Name, items[i].Data, stamp);
+                        for (int i = 0; i < z.Items.Count; i++) w.Add(z.Items[i].Name, z.Items[i].Data, stamp);
                         w.Finish();
                     }
-                    meta.Version = OverlayPlugin.PluginVersion; meta.CreatedUtc = j.NowUtc;
-                    meta.Fingerprint = meta.Problems[0].Fingerprint; meta.Summary = meta.Problems[0].Summary; meta.Count = meta.Problems[0].Count;
-                    File.WriteAllText(zip + ".meta", meta.Write(), new UTF8Encoding(false));
+                    File.WriteAllText(zip + ".meta", z.Meta.Write(), new UTF8Encoding(false));
                     if (File.Exists(zip)) File.Delete(zip);
                     File.Move(tmp, zip);
-                    j.FileCount += items.Count;
+                    written.Add(zip);
+                    j.FileCount += z.Items.Count;
                     j.Bytes += new FileInfo(zip).Length;
                 }
+                // Every zip is in place: only now do the files that kept the problems safe go.
+                if (j.ClosingFile != null) { try { File.Delete(j.ClosingFile); } catch (Exception) { } }
+                if (j.MergeZips != null) for (int i = 0; i < j.MergeZips.Count; i++) DeleteReport(j.MergeZips[i]);
             }
-            catch (Exception ex) { j.Error = ex.Message; }
+            catch (Exception ex)
+            {
+                j.Error = ex.Message;
+                // Half a bundle in pending would be sent twice with the retry.
+                for (int i = 0; i < written.Count; i++) DeleteReport(written[i]);
+            }
             j.WorkerMs = clock.ElapsedMilliseconds;
             lock (_doneLock) { _done.Add(j); }
         }
@@ -644,21 +650,31 @@ namespace ForestOverlay.Modules
             _nextBuild = Time.unscaledTime + BuildGap;
             if (j.Error != null)
             {
-                // The counts taken for these problems are given back (a held merge took none).
-                if (j.MergeZips == null) for (int i = 0; i < j.Items.Count; i++) _ledger.Unmake(j.Items[i].Fingerprint);
-                SaveLedger();
-                if (j.ToSend && j.MergeZips == null) SaveOpen();
-                Ctx.Log.LogWarning("Problems: could not make a report of " + ProblemRules.Plural(j.Items.Count, "problem") + ": " + j.Error);
+                if (j.Bundle != null)
+                {
+                    // The closing bundle goes back to the open one (its file stays until open.txt has it) and is tried again later.
+                    _closeFailures++;
+                    _bundle.PutBack(j.Bundle, Time.unscaledTime, _closeFailures);
+                    SaveOpen();
+                    if (j.ClosingFile != null) { try { File.Delete(j.ClosingFile); } catch (Exception) { } }
+                }
+                else if (j.MergeZips == null)
+                {
+                    for (int i = 0; i < j.Items.Count; i++) _ledger.Unmake(j.Items[i].Fingerprint);   // a held single gives its count back
+                    SaveLedger();
+                }
+                Ctx.Log.LogWarning("Problems: could not make a report of " + ProblemRules.Plural(j.Items.Count, "problem") + ": " + j.Error +
+                                   (j.Bundle != null ? " - the bundle is kept and tried again." : j.MergeZips != null ? " - the held reports are kept; the next launch tries again." : ""));
                 return;
             }
             _nextTry = 0f;
+            _closeFailures = 0;
             if (j.MergeZips != null)
             {
-                for (int i = 0; i < j.MergeZips.Count; i++) DeleteReport(j.MergeZips[i]);
+                _mergePending.Value = false;
                 _held.Clear();
                 _heldShown = -1;
             }
-            if (j.ToSend && j.MergeZips == null) SaveOpen();   // the open file is gone with the bundle
             if (!j.Fits) Ctx.Log.LogWarning("Problems: the report " + j.Stem + " is over " + (ProblemRules.ZipCapBytes >> 20) + " MB even with the logs cut.");
             if (j.Skipped.Count > 0) Ctx.Log.LogWarning("Problems: left out of " + j.Stem + ": " + string.Join(", ", j.Skipped.ToArray()));
             Ctx.Log.LogInfo("Problems: report " + j.Stem + " - " + ProblemRules.Plural(j.Items.Count, "problem") + " in " + ProblemRules.Plural(j.Parts, "zip") +
@@ -832,7 +848,8 @@ namespace ForestOverlay.Modules
             ReadHeld();
             int n = _held.Count;
             _offered.Value = true;
-            _mergeAsked = true;
+            _mergePending.Value = n > 0;   // kept until the bundle is in pending: a quit or an error retries it next launch
+            _mergeTried = false;
             _heldShown = -1;
             _nextTry = 0f;
             Ctx.Log.LogInfo("Problems: the offer of the held reports was answered yes - " + ProblemRules.Plural(n, "report") + " go as one bundle.");
