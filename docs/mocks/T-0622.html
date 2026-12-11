@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>ForestOverlay - the fullscreen menu, mock (T-0622)</title>
-<!-- T-0622, revision 7 (2026-12-11, the author's review of revision 6:
+<!-- T-0622, revision 8 (2026-12-11): lines that never double while scrolling -
+     every row draws its top line only, the heading draws none, each list's
+     frame draws one bottom line, lists move a whole row. Revision 7 (the
+     author's review of revision 6:
      every line one style and drawn once - a row's line is on its top edge,
      never under the first row or the last, and a row's colour stops at its
      line; no bars in the comparison; flat square scroll bars).
@@ -143,14 +146,16 @@
   .sect .aside b { color: var(--white); font-weight: 500; }
   .head, .entry { display: grid; grid-template-columns: 46px 1fr 110px 90px; align-items: center; padding: 0 14px; }
   .narrow .head, .narrow .entry { grid-template-columns: 38px 1fr 96px 76px; }
-  .head { font-size: 11px; color: var(--grey); letter-spacing: 0.08em; height: 30px; border-bottom: 1px solid var(--faint); }
+  .head { font-size: 11px; color: var(--grey); letter-spacing: 0.08em; height: 30px; }
   .head .r, .entry .r { text-align: left; }
   .entry, .bd .split { font-variant-numeric: tabular-nums; }
   #list { overflow-y: auto; border-bottom: 1px solid var(--faint); }
   /* Lists move a whole row at a time: a row is never cut by the frame. */
   #list, #sl { scroll-snap-type: y mandatory; } .entry, #sl .split { scroll-snap-align: start; }
   /* Row lines (to try): a faint line under each row of both tables. */
-  .rowlines #list .entry + .entry, .rowlines #sl .split + .split { border-top: 1px solid var(--faint); }
+  /* Lines: every row draws only its top line (the line under a heading is the first row's); each list's frame draws one bottom line;
+     lists move a whole row, so no two lines ever meet, scrolled or not. */
+  .entry, .bd .split { border-top: 1px solid var(--faint); }
   /* A row's colour (YOU, the picked row, hover) stops at its line, so a line looks the same over every row. */
   .entry, .bd .split { background-clip: padding-box; }
   .sect .pick { margin-left: 16px; align-self: baseline; gap: 22px; }
@@ -167,7 +172,7 @@
   .entry.sel { background: rgba(255,255,255,0.09); box-shadow: inset 3px 0 0 var(--yellow); }
   .entry .d { font-size: 14px; } .entry .name { text-transform: uppercase; }
   .ahead { color: var(--green); } .behind { color: var(--red); } .zero { color: var(--grey); }
-  #pinned .entry { border-bottom: 1px solid var(--faint); }
+
   .frow { display: flex; align-items: baseline; padding: 0; white-space: nowrap; }
   .frow .link { margin-left: auto; font-size: 12px; letter-spacing: .04em; padding-left: 12px; }
   .link { color: var(--dim); cursor: pointer; } .link:hover { color: var(--hover); }
@@ -180,13 +185,13 @@
   .bd .split .r, .bd .head .r { text-align: left; }
   .bd .head > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* Many splits scroll inside the table; the header, TOTAL and the buttons stay put (like the board's list). */
-  #sl { overflow-y: auto; scrollbar-gutter: stable; }
+  #sl { overflow-y: auto; scrollbar-gutter: stable; border-bottom: 1px solid var(--faint); }
   #right .bd .head, #right .bd .total { padding-right: var(--rgut, 0px); }
   .bd .gold { color: rgb(255, 205, 50); }
   .barc { position: relative; height: 10px; margin-left: 16px; }
   .barc::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--faint); }
   .barc i { position: absolute; top: 0; height: 10px; }
-  .bd .total { border-top: 1px solid var(--faint); border-bottom: 1px solid var(--faint); font-weight: 500; }
+  .bd .split.total { border-top: none; border-bottom: 1px solid var(--faint); font-weight: 500; }
   .acts { display: flex; gap: 26px; padding: 14px 0 0; align-items: center; }
   .btn { font-size: 14px; font-weight: 500; color: var(--white); cursor: pointer; letter-spacing: .04em; white-space: nowrap; }
   .btn:hover { color: var(--hover); } .btn.off { color: var(--grey); cursor: default; }
@@ -228,8 +233,8 @@
 </style>
 </head>
 <body>
-<h1>The fullscreen menu - mock, revision 7</h1>
-<p class="sub">The overlay's one window as a fullscreen menu, like the game's own Options screen: the game pauses behind a black screen, nothing reaches the game. Pick a screen size; click the tabs, the pickers, a runner, EDIT HUD, BACK, or press Esc / F2 on this page. <b>Show the pause menu</b> shows the game's list with the FOREST OVERLAY entry, which opens the menu. What changed since revision 6 is at the bottom.</p>
+<h1>The fullscreen menu - mock, revision 8</h1>
+<p class="sub">The overlay's one window as a fullscreen menu, like the game's own Options screen: the game pauses behind a black screen, nothing reaches the game. Pick a screen size; click the tabs, the pickers, a runner, EDIT HUD, BACK, or press Esc / F2 on this page. <b>Show the pause menu</b> shows the game's list with the FOREST OVERLAY entry, which opens the menu. What changed since revision 7 is at the bottom.</p>
 <p class="sub"><b>Why 1920 x 1080 and 1280 x 720 look the same:</b> the menu scales with the screen height like the game's own menus, so with <b>Fit the page</b> both fill this page identically - only the pixel sizes differ (the line under the buttons gives them). <b>Real pixels</b> shows each at its true size. 4:3 is narrower, so the Runs tab packs tighter.</p>
 <div class="bar">
   <div class="grp" id="gRes"><span>Screen:</span><button data-res="1920" class="on">1920 x 1080</button><button data-res="1280">1280 x 720</button><button data-res="1024">1024 x 768 (4:3)</button></div>
@@ -240,7 +245,6 @@
   <div class="grp" id="gState"><span>State:</span><button data-state="normal" class="on">Normal</button><button data-state="running">Run in progress</button></div>
   <label><input type="checkbox" id="practice"> Practice file loaded (more tabs)</label>
   <div class="grp" id="gSize"><span>Size:</span><button data-size="fit" class="on">Fit the page</button><button data-size="real">Real pixels</button></div>
-  <label><input type="checkbox" id="rowLines" checked> Row lines</label>
   <label><input type="checkbox" id="guidesBox"> Edges</label>
   <label><input type="checkbox" id="notes" checked> Notes</label>
 </div>
@@ -322,7 +326,8 @@
 
 <h2>Notes for the author</h2>
 <div class="notes">
-  <p><b>Revision 7 - your review of revision 6 (2026-12-11)</b>:</p>
+  <p><b>Revision 8 - the row lines, again (2026-12-11)</b>: revision 7 still doubled lines once a list was scrolled - the top row's line then sat under the heading's (or YOU's) line, the bottom row's on TOTAL's. Now every row draws only its top line and the headings draw none (the line under a heading is the first row's), each list's frame draws one line at its bottom, and the lists move a whole row at a time - so no two lines meet at any scroll position. Every line is the same colour and one pixel.</p>
+  <p><b>Revision 7</b>:</p>
   <ul>
     <li><b>Every line is one style and drawn once</b>. Before, two lines met in places (a row's line on top of the list's frame line, or on TOTAL's), which looked thicker, and YOU's and the picked row's colour ran under their own line, so it looked lighter or vanished. Now a row's line sits on its top edge and never under the first or last row, so it cannot double up with the heading line, YOU's line, the frame or TOTAL. A row's colour stops at its line, so every line looks the same over every row.</li>
     <li><b>No bars in the comparison</b>: the room goes to the columns, which are a little wider.</li>
@@ -500,8 +505,6 @@ document.querySelectorAll("#gSplits button").forEach(b => b.onclick = () => { ma
 document.querySelectorAll("#gSize button").forEach(b => b.onclick = () => { sizeMode = b.dataset.size; markBar("gSize", "size", sizeMode); fit(); placeBadges(); });
 document.querySelectorAll("#gState button").forEach(b => b.onclick = () => { state = b.dataset.state; markBar("gState", "state", state); draw(); placeBadges(); });
 $("practice").onchange = e => { practice = e.target.checked; layout(); };
-$("rowLines").onchange = e => { document.body.classList.toggle("rowlines", e.target.checked); };
-document.body.classList.add("rowlines");
 $("guidesBox").onchange = e => { document.body.classList.toggle("showguides", e.target.checked); };
 $("notes").onchange = e => { document.body.classList.toggle("hidenotes", !e.target.checked); };
 
