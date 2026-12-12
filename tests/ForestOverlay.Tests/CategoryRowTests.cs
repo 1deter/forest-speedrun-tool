@@ -54,14 +54,13 @@ namespace ForestOverlay.Tests
         static float Gap;
 
         [Fact]
-        public void ThreeCategoriesChangeNothing()
+        public void ThreeCategoriesStayOneLineAtFullSize()
         {
             string[] three = { "Any%", "Co-op Any%", "100%" };
             foreach (float[] s in new[] { new[] { 1920f, 1080f }, new[] { 1024f, 768f } })
             {
                 CategoryRowLayout l = CategoryRowLayout.Compute(Widths(three), 3, Avail(s[0], s[1]));
                 Assert.Equal(0, l.Step); Assert.False(l.Wrapped); Assert.Equal(1, l.Lines); Assert.Equal(0f, l.Extra);
-                Assert.Equal(0f, l.Extra);
                 foreach (int tab in new[] { 30, 19 }) Invariants(l, 3, tab);
             }
         }

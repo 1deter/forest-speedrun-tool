@@ -131,9 +131,6 @@ namespace ForestOverlay.Modules
         /// The Lrt column is shown (the results panel's load line starts from it).
         public bool LrtColumnOn { get { return _cols[(int)Col.Lrt].Value; } }
 
-        /// The name field is read again on the next draw (Settings' runner name).
-        public void ResetRunnerEdit() { _runnerEdit = null; }
-
         private void FlushSplitSettings()
         {
             if ((!_opacityPending && _pendingName == null) || Time.unscaledTime < _writeAt) return;
