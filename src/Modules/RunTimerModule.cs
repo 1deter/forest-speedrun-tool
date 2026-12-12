@@ -383,12 +383,12 @@ namespace ForestOverlay.Modules
         {
             _l.Dropping(DropKind.Abort);
             RecordUnfinished("aborted");
-            bool rearm = Run.AbortByRunner(_l.PracticeOn);
+            AbortOutcome outcome = Run.AbortByRunner(_l.PracticeOn);
             HasDelta = false;
             _l.Dropped(DropKind.Abort);
             Status = "aborted";
 
-            if (!rearm)
+            if (outcome == AbortOutcome.Ended)
             {
                 Status = OfficialAbortedText;
                 Ctx.Notice.Show(OfficialAbortedText, 6f);
@@ -396,10 +396,20 @@ namespace ForestOverlay.Modules
                                 "is not armed again; a new game starts the next run.");
                 return;
             }
+            if (outcome == AbortOutcome.Over)
+            {
+                // Finished, or aborted before (T-0647): nothing to abort.
+                Status = OfficialOverText;
+                Ctx.Notice.Show(OfficialOverText, 6f);
+                Ctx.Log.LogInfo("Run '" + (Segment != null ? Segment.Id : "?") + "': abort key with no run going - nothing aborted; " +
+                                "a new game starts the next run.");
+                return;
+            }
             if (Segment != null) ArmRun("abort");
         }
 
         private const string OfficialAbortedText = "Run aborted. The next run starts with a new game.";
+        private const string OfficialOverText = "The run is over. The next run starts with a new game.";
 
         /// A reload on death ends the running attempt (IRunTimer): the
         /// runner's abort, with its own cause.

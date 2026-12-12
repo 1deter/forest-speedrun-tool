@@ -45,6 +45,16 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AfterAbort_EndedOnlyWhenAClockWasRunning()
+        {
+            // T-0647: a finished (or already aborted) official run is "over", not "aborted".
+            Assert.Equal(AbortOutcome.Rearm, RunTiming.AfterAbort(true, true));
+            Assert.Equal(AbortOutcome.Rearm, RunTiming.AfterAbort(true, false));
+            Assert.Equal(AbortOutcome.Ended, RunTiming.AfterAbort(false, true));
+            Assert.Equal(AbortOutcome.Over, RunTiming.AfterAbort(false, false));
+        }
+
+        [Fact]
         public void RunModeEndDropsOnlyARunModeRunWithPracticeModeOff()
         {
             Assert.True(RunTiming.DropOnRunModeEnd(false, ArmSource.RunMode));
