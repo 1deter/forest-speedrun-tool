@@ -1429,6 +1429,7 @@ Meaning: The FOREST OVERLAY entry in the game's pause list: added once per scene
 Written by PauseMenuEntry.cs; info / warning.
 
 - info `PauseEntry: <_closeBy> closed the overlay`
+- info `PauseEntry: <by> - back to the game`
 - warning `PauseEntry: <why> - no entry.`
 - info `PauseEntry: Esc left the text box` (x2)
 - info `PauseEntry: F2 paused the game<..>`
@@ -1437,7 +1438,6 @@ Written by PauseMenuEntry.cs; info / warning.
 - info `PauseEntry: added under OPTIONS (<moved> moved)`
 - warning `PauseEntry: an NGUI type is missing - no entry.`
 - info `PauseEntry: back` (x2)
-- info `PauseEntry: back to the game`
 - warning `PauseEntry: could not build the entry: <ex.Message>`
 - warning `PauseEntry: could not patch Esc: <ex.Message>`
 - info `PauseEntry: menu closed with the overlay open - the list comes back.`

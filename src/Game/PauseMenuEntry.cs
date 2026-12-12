@@ -104,11 +104,11 @@ namespace ForestOverlay.Game
         }
 
         // F2's pause ends: the list slides back (so the next pause does not open with it out) and the game unpauses.
-        private void EndHotkeyPause()
+        private void EndHotkeyPause(string by)
         {
             ListBack();
             MenuClose.TogglePause();
-            _log.LogInfo("PauseEntry: back to the game");
+            _log.LogInfo("PauseEntry: " + by + " - back to the game");
         }
 
         public void Install(string harmonyId)
@@ -242,9 +242,10 @@ namespace ForestOverlay.Game
             else if (_pendingBack)
             {
                 _pendingBack = false;
+                string by = _closeBy;
                 _closeBy = "Esc";   // a later close the game's own Esc asks for never reads BACK / F2
                 _close();
-                if (_back.TakePausedByUs()) EndHotkeyPause();
+                if (_back.TakePausedByUs()) EndHotkeyPause(by);
                 else
                 {
                     _log.LogInfo("PauseEntry: back");
@@ -255,7 +256,7 @@ namespace ForestOverlay.Game
             {
                 // Closed from the window itself (its close button, F2).
                 _back.Closed();
-                if (_back.TakePausedByUs()) EndHotkeyPause();
+                if (_back.TakePausedByUs()) EndHotkeyPause("the window");
                 else
                 {
                     _log.LogInfo("PauseEntry: back");
