@@ -570,7 +570,10 @@ the bridge against a local site):
   the inventory, item caps and fast building are the practice file's
   (`InventoryToolsModule`), and an official run never has it loaded - so
   a category that forces a log cap or item caps cannot apply them in an
-  official run.
+  official run. Item caps decided (author, 2026-12-12, T-0546): the cap
+  patch moves into the run file, on only while the running category sets
+  caps (not built; inbox I-0038). The log cap and fast building stay
+  open.
 
 ## Banned moves: detection (bomb boost + huge speed v0.24.227-228, cave force load v0.24.229, fall damage cancel v0.24.230, lifts + clips v0.24.231-234)
 
