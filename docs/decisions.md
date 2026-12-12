@@ -1431,7 +1431,11 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   moved beside the game's build number at the title screen's bottom
   right. Why: every UI frame (the HUD, too small today, and the HUD
   customiser) is to move to the fullscreen menu's style later (inbox
-  I-0047), so the title stays clean meanwhile.
+  I-0047), so the title stays clean meanwhile. Follow-up (author,
+  2026-12-12): the line looks identical to the game's build number - the
+  game's own label is copied with the overlay's text, so it is exactly
+  BUILD ID's size at every window size (8.4 px at 1024x768; no larger
+  floor).
 - **Only new-game and run-spot categories run with the run file alone**
   (author, 2026-12-12, T-0574 option c): no by-hand start, Start / End
   run mode go; the practice file's practice-mode switch (F9) and its
