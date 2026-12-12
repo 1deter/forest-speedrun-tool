@@ -55,7 +55,7 @@ namespace ForestOverlay.Data
         public string SpotName;
         public bool HasStartState;     // the current spot has one
         public bool FullLoad;          // ... restored with a load
-        public bool PracticeOn;        // practice mode (F9)
+        public bool PracticeOn;        // practice mode (the practice file loaded)
 
         public bool ReloadOnCapture;   // "Also on the first death"
         public bool ReloadInBoss;      // "Also in the boss fight"

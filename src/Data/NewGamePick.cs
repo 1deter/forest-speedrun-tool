@@ -15,9 +15,9 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public static class NewGamePick
     {
-        /// What Start says while no spawn is picked.
         /// Why a category with no new-game start cannot be run (T-0574: no start by hand).
         public const string NoNewGame = "This category has no new game to start, so it can't be run here yet.";
+        /// What Start says while no spawn is picked.
         public const string PickSpawnFirst = "Pick a spawn first.";
 
         /// The runner's name for the site at `index` of PlaneSites.All ("Yacht").

@@ -336,16 +336,16 @@ namespace ForestOverlay.Tests
         public void APlacedTimedSpotIsTimedByWhoArmedIt()
         {
             RunTimer t = new RunTimer();
-            t.Placed(true, ArmSource.RunMode, false);   // a run spot's start, F9 off
+            t.Placed(true, ArmSource.RunMode, false);   // a run spot's start, practice mode off
             Assert.Equal(ArmSource.RunMode, t.Source);
             Assert.False(t.Timing(false, false));       // run mode not on: not timed
-            Assert.True(t.Timing(false, true));         // run mode on: timed whatever F9 says
+            Assert.True(t.Timing(false, true));         // run mode on: timed whatever practice mode says
             t.Placed(true, ArmSource.Practice, true);
             Assert.True(t.Timing(true, false));
         }
 
         [Fact]
-        public void APlainSpotFallsBackToF9()
+        public void APlainSpotFollowsPracticeMode()
         {
             RunTimer t = new RunTimer();
             t.Placed(true, ArmSource.RunMode, true);

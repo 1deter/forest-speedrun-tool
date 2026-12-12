@@ -6,14 +6,14 @@ namespace ForestOverlay.Tests
     public class RunTimingTests
     {
         [Fact]
-        public void RunStartArmsWhateverF9Says()
+        public void RunStartArmsWhateverPracticeModeSays()
         {
             Assert.Equal(ArmSource.RunMode, RunTiming.Source(false, true));
             Assert.Equal(ArmSource.RunMode, RunTiming.Source(true, true));
         }
 
         [Fact]
-        public void OtherPlacementsFollowF9()
+        public void OtherPlacementsFollowPracticeMode()
         {
             Assert.Equal(ArmSource.Practice, RunTiming.Source(true, false));
             Assert.Equal(ArmSource.None, RunTiming.Source(false, false));
@@ -25,7 +25,7 @@ namespace ForestOverlay.Tests
             Assert.True(RunTiming.TimingOn(false, ArmSource.RunMode, true));
             Assert.False(RunTiming.TimingOn(false, ArmSource.RunMode, false));
             Assert.False(RunTiming.TimingOn(false, ArmSource.None, true));
-            Assert.False(RunTiming.TimingOn(false, ArmSource.Practice, true));   // F9 since turned off
+            Assert.False(RunTiming.TimingOn(false, ArmSource.Practice, true));   // practice mode since off
             Assert.True(RunTiming.TimingOn(true, ArmSource.None, false));
         }
 

@@ -212,7 +212,7 @@ namespace ForestOverlay.Tests
         [Fact]
         public void ARunWithNoStartOfItsOwnStillReloadsTheSave()
         {
-            // A run by hand (the runner loaded the game): RunRestart is null.
+            // A run with no start of its own (no run spot restart): RunRestart is null.
             DeathSituation s = Base();
             s.RunActive = true;
             Assert.Equal(DeathOutcome.ReloadSave, Out(DeathChoice.ReloadSave, s));
