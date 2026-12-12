@@ -33,6 +33,8 @@ namespace ForestOverlay.Modules
         private string _boardState = "";
         private bool _boardFailed;                // the last read failed
 
+        private readonly Dropdown _ddRunner = new Dropdown();
+        private DropdownItem[] _runnerItems = new DropdownItem[0];
         private int _runnerPick = -1;              // index into _others
         private string _runnerPickId;              // kept across a re-read
         private readonly Dictionary<long, Attempt> _runnerRuns = new Dictionary<long, Attempt>();
@@ -213,6 +215,9 @@ namespace ForestOverlay.Modules
         private void RefreshRunnerPickText()
         {
             BoardEntry e = PickedRunner ?? (_others.Count > 0 ? _others[0] : null);
+            _runnerItems = new DropdownItem[_others.Count];
+            for (int i = 0; i < _runnerItems.Length; i++)
+                _runnerItems[i] = DropdownItem.Option(_others[i].Name + (_others[i].RunId < 0 ? " (file)" : ""), Format(_others[i].Duration));
             _runnerPickText.text = e == null ? "" :
                 (PickedRunner == null ? 1 : _runnerPick + 1) + "/" + _others.Count + "  " + e.Name +
                 (e.RunId < 0 ? " (file)" : "") + "  " + Format(e.Duration);
@@ -229,10 +234,9 @@ namespace ForestOverlay.Modules
             {
                 bool on = UiKit.Toggle(new Rect(0, y, 130, 20), _timer.ReferenceKind == Reference.Runner, " another runner");
                 if (on && _timer.ReferenceKind != Reference.Runner) PickRunner(_runnerPick < 0 ? 0 : _runnerPick);
-                if (WinPx.Button(new Rect(134, y, 24, 20), "<")) PickRunner(_runnerPick < 0 ? _others.Count - 1 : _runnerPick - 1);
-                if (WinPx.Button(new Rect(162, y, 24, 20), ">")) PickRunner(_runnerPick < 0 ? 0 : _runnerPick + 1);
-                WinPx.Label(new Rect(192, y, Mathf.Max(40f, w - 282f), 20), _runnerPickText);
-                y += 24f;
+                _ddRunner.SetItems(_runnerItems);
+                _ddRunner.Draw(134, y - 2, _runnerPick, "pick a runner");
+                y += _ddRunner.Height + 2f;
             }
             // Never during a run: its comparison must not change under it.
             if (!Ctx.Network.Refresh.Value && _timer.Run.Recorder.State != RunRecorder.RunState.Running)
