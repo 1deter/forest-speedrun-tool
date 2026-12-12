@@ -341,7 +341,9 @@ progress beside it as `<id>.attempt.report`, so a crash recovery still
 sends chain + `[report]` + report),
 ended on every attempt end incl. a finished timed run and the game
 closing; the code box, `[RunMode] CodeX / CodeY / CodeSize`, drawn by
-`DrawScreenAlways` - shown with F5's overlay hidden too),
+`DrawScreenAlways` - shown with F5's overlay hidden too; not over a
+loading screen, the new-game start's black cover or the title screen,
+like every HUD piece: `ModuleHost.WorldHidden`, T-0604),
 `Modules/RunUploadModule.Attempts` (the nonce request, tried ~25 s; the
 checkpoint POST; the outbox `uploads/attempts/*.attempt`, sent oldest
 first, refused ones to `refused/`; `sent.txt` + the Runs tab's last 5

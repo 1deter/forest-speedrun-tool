@@ -89,6 +89,32 @@ namespace ForestOverlay.Game
             return delegate { return (T)Unbox(f.GetValue(null), typeof(T)); };
         }
 
+        /// `o => ((Declaring)o).Property` as T, with no boxing (a Vector2, a
+        /// bool, a Color straight off the getter). Null when `p` is null,
+        /// static or has no getter; T must be the property's type (or object
+        /// for any reference type). Falls back to PropertyInfo.GetValue when
+        /// emitting fails.
+        public static Func<object, T> InstanceProperty<T>(PropertyInfo p)
+        {
+            MethodInfo get = p != null ? p.GetGetMethod(true) : null;
+            if (get == null || get.IsStatic) return null;
+            if (Compatible<T>(p.PropertyType) && !get.DeclaringType.IsValueType)
+            {
+                try
+                {
+                    DynamicMethod dm = new DynamicMethod("GetP_" + p.Name, typeof(T), new[] { typeof(object) }, typeof(FastField).Module, true);
+                    ILGenerator il = dm.GetILGenerator();
+                    il.Emit(OpCodes.Ldarg_0);
+                    il.Emit(OpCodes.Castclass, get.DeclaringType);
+                    il.Emit(OpCodes.Callvirt, get);
+                    il.Emit(OpCodes.Ret);
+                    return (Func<object, T>)dm.CreateDelegate(typeof(Func<object, T>));
+                }
+                catch (Exception) { }
+            }
+            return delegate(object o) { return (T)Unbox(p.GetValue(o, null), typeof(T)); };
+        }
+
         /// A static property's getter as a delegate; null when missing.
         public static Func<T> StaticProperty<T>(PropertyInfo p)
         {

@@ -313,3 +313,28 @@ concept before changing its feature. Where the code lives:
   every delta reads from the runner's side (+ red = you lose time); the
   Compare to pick drives a board run's comparison too (SPLIT | THEM |
   pick | SEGMENT); a board run's splits show even with no runs of your own.
+- **The HUD hides while the world is not on screen** (T-0604, author
+  2026-12-09 and 2026-12-12): during a load, under the new-game start's
+  black cover and **on the whole title screen** - `Game/GameLoading.Now`
+  is true on the title and from launch to the first load
+  (`Scene.FinishGameLoad` is false there), and the author wants the title
+  clean. `Plugin.OnGUI` sets `ModuleHost.WorldHidden` (`Data/HudGate`,
+  tested) and skips `DrawHud` and `DrawScreens` (info lines, timer, splits,
+  results, input overlay, practice labels, the paint crosshair) and the
+  run code box; the F2 window, notices, the LiveLink banner and the zone
+  editor still draw. Timing is untouched. While the HUD editor is open
+  the HUD draws wherever the runner is (EDIT HUD opens from the title's
+  menu too, and it edits what it shows).
+- **The title screen keeps one line: the version** (T-0604, author
+  2026-12-12): `FOREST OVERLAY V0.24.n` beside the game's own
+  `BUILD ID: n` at the bottom right - the build line's font, colour and
+  size (never under 11 px: the game's is 8 px at 1024x768), on its base
+  line, three font sizes to its left (`Data/TitleLine`, tested;
+  `Core/TitleLineView`). `Game/TitleBuildLabel` reads where the build
+  line is every frame (game-notes *The title screen's build number*), so
+  the line goes with it: gone on the loading screen (the title's menu is
+  destroyed as a load begins), back on a return to the title, under the
+  F2 menu while that is open. Only while the HUD is hidden there (in the
+  HUD editor the HUD's own title line shows) and never with the overlay
+  switched off. No build number found (a game update): no line, one
+  `TitleLine:` warning.
