@@ -33,9 +33,9 @@ namespace ForestOverlay.Data
         GameDeath,
         /// Reload the slot's save at once (the game's own load).
         ReloadSave,
-        /// Health back, then the current spot's Restart (F7): its start state
-        /// restored, Quick or Full load as the spot says; no start state =
-        /// a teleport to the spot.
+        /// "Reload spot on death": health back, then the current spot's
+        /// start state restored, Quick or Full load as the spot says. A spot
+        /// with no start state reloads the save instead (T-0558).
         RestartSpot,
         /// Health back and a teleport to the current spot (Go). The world is
         /// left as it is, start state or not.
@@ -133,8 +133,8 @@ namespace ForestOverlay.Data
                 case DeathChoice.RestartSpot:
                     if (!s.HasSpot) instead = "no current spot to restart (Go to or save one in Practice)";
                     else if (s.ReviveLocked || s.RestartLocked) instead = "run mode locks restarting a spot on death";
-                    else return Restart(s, "you chose Restart the current spot" +
-                                           (s.HasStartState ? "" : "; it has no start state, so only a teleport"));
+                    else if (!s.HasStartState) instead = "the current spot has no start state (a savestate)";
+                    else return Restart(s, "you chose Reload spot on death");
                     break;
 
                 case DeathChoice.ReviveAtSpot:
@@ -159,11 +159,9 @@ namespace ForestOverlay.Data
 
         private static DeathDecision Restart(DeathSituation s, string why)
         {
-            if (s.HasStartState)
-                return Make(DeathOutcome.RestartSpot,
-                            "restarts '" + Name(s) + "' (" + (s.FullLoad ? "Full" : "Quick") + " load of its start state)", why);
+            // Only reached with a start state: a spot without one reloads the save.
             return Make(DeathOutcome.RestartSpot,
-                        "revives you at '" + Name(s) + "' (health back, teleport)", why);
+                        "restarts '" + Name(s) + "' (" + (s.FullLoad ? "Full" : "Quick") + " load of its start state)", why);
         }
 
         // Step 2 and 3. `chosen` (the why) when the reload was picked
@@ -225,10 +223,24 @@ namespace ForestOverlay.Data
             return !practiceTools || bossCfg;
         }
 
-        /// Whether a reload on death ends the run's attempt: the Race
-        /// profile's Automatically restart attempt on death does ("you die, run is dead", author
-        /// 2026-12-04); with the practice half the attempt goes on (v0.24.210).
-        public static bool EndsAttempt(bool practiceTools) { return !practiceTools; }
+        /// Whether a reload on death ends a run mode run's attempt: always
+        /// ("you die, run is dead", author 2026-12-04; one behaviour, author
+        /// 2026-12-08). Run mode exists in the Race profile only.
+        public static bool EndsAttempt() { return true; }
+
+        /// A reload on death, spot or save, ends the Practice profile's
+        /// practice run timer's current attempt (author 2026-12-12, T-0558).
+        /// A spot's restore and the revive's teleport end it already, by
+        /// placing the player at the spot (OnRestartStarting, PlaceAtSpot);
+        /// this is the save reload's end, asked when it starts. Only the
+        /// practice file's timer (`practiceTools`: the Practice profile) and
+        /// never a run mode run (`runActive`: the Race profile's timer times
+        /// official runs, which run mode ends itself). `timerRunning`: a
+        /// timed attempt is open.
+        public static bool SaveReloadEndsPracticeAttempt(bool practiceTools, bool runActive, bool timerRunning)
+        {
+            return practiceTools && !runActive && timerRunning;
+        }
 
         /// Run mode, each tick: end the open attempt now - a reset's reload
         /// is under way (Modules/RunModeModule).

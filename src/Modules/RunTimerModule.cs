@@ -365,6 +365,22 @@ namespace ForestOverlay.Modules
             if (Segment != null) ArmRun("abort");
         }
 
+        /// A reload on death ends the running attempt (IRunTimer): the
+        /// runner's abort, with its own cause.
+        public bool EndAttemptForReload(string cause)
+        {
+            if (Run.Recorder.State != RunRecorder.RunState.Running) return false;
+            Ctx.Log.LogInfo("Run '" + (Segment != null ? Segment.Id : "?") + "': aborted - " + cause + ".");
+            _l.Dropping(DropKind.Abort);
+            RecordUnfinished(cause);
+            Run.Abort();
+            HasDelta = false;
+            _l.Dropped(DropKind.Abort);
+            Status = cause;
+            if (Segment != null) ArmRun("reload");
+            return true;
+        }
+
         /// Practice deleted a spot: if it is the armed one, the run, the
         /// splits, the lines and the "armed" HUD line go with it.
         public void SpotDeleted(Segment gone)

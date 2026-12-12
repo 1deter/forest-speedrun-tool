@@ -48,9 +48,9 @@ advantage.
   over the game's pause menu, which already holds the player (holding the
   player mid-run could stop a fall).
 - **Reload save on death stays on in a run** (author, 2026-10-02: an
-  optional QoL that saves runners menuing and load waits). The attempt goes
-  on through that reload (v0.24.210) - except in a run started from a run
-  spot, whose save is in no slot: there the reload is the run spot's
+  optional QoL that saves runners menuing and load waits). Since T-0554 (2026-12-04) a
+  reload in run mode ends the attempt; before, the attempt went on through
+  it. A run started from a run spot has its save in no slot: there the reload is the run spot's
   Restart, which ends the attempt as a reset and starts a new one (author,
   2026-12-03, T-0552; decisions.md). In the Race profile it is
   **Automatically restart attempt on death** (author, 2026-12-04, T-0554:

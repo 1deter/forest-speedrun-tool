@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-277 prefixes from 1090 log calls.
+277 prefixes from 1092 log calls.
 
 ## `ActionReaders`
 
@@ -494,12 +494,13 @@ Written by DeathHooks.cs, DeathTools.cs; info / warning.
 ## `Deaths`
 
 Meaning: Death practice toggles: god mode on / off and the practice toggles in force.
-Written by DeathModule.cs, DeathReloadModule.cs; info.
+Written by DeathModule.cs, DeathReloadModule.cs; info / warning.
 
 - info `Deaths: god mode off.`
 - info `Deaths: god mode on (Cheats.GodMode).`
 - info `Deaths: practice toggles on -<..>.`
 - info `Deaths: OnDeath '<before>' read as <_choiceCfg.Value>`
+- warning `Deaths: ending the timer's attempt failed (the reload goes on): <e.Message>`
 
 ## `Delete`
 
@@ -1852,6 +1853,7 @@ Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, P
 - info `Run '<_timer.Segment.Id>': not held after the restart (<why>) - the first-input reader is not available.`
 - info `Run '<_timer.Segment.Id>': auto-restart<..>.`
 - info `Run '<cur.AnchorLabel>': unfinished after <..> (<why>, <u.Splits.Length> split(s) reached) - kept for PB chance and playtime.`
+- info `Run '<..>': aborted - <cause>.`
 - info `Run '<Segment.Id>': <..> - left the level, <where> (not saved).`
 - info `Run '<Segment.Id>': <..> - run mode ended.`
 - info `Run '<Segment.Id>': aborted - restarting the spot.`

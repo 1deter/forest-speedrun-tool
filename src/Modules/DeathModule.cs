@@ -14,8 +14,8 @@ namespace ForestOverlay.Modules
     // in the Race profile.
     //
     // "When I die" (runner feedback: the revive was confusing, worse with
-    // practice mode on and another spot current) gains Restart the current
-    // spot (F7: its start state, Quick / Full as the spot says) and Revive
+    // practice mode on and another spot current) gains Reload spot on death
+    // (T-0558; the spot's start state, Quick / Full as the spot says, else the save) and Revive
     // at the current spot (a teleport, nothing restored).
     //
     // RELOAD IN PLACE (the author's idea, 2026-10-04; off by default - the
@@ -46,14 +46,14 @@ namespace ForestOverlay.Modules
             "or when the save cannot be read - the log line says why.");
         private static readonly GUIContent[] Labels =
         {
-            new GUIContent(" Restart the current spot (F7)"),
+            new GUIContent(" Reload spot on death"),
             new GUIContent(" Revive at the current spot (teleport only)"),
         };
         private static readonly GUIContent[] Hints =
         {
             new GUIContent("Health back, then the current spot's start state is restored - Quick or Full load as the spot says; " +
-                           "a spot with no start state is a teleport there. The current spot is the last one you went to, " +
-                           "restarted or saved; with none, your save reloads. Marks practice."),
+                           "a spot with no start state, or no current spot, reloads your save instead. The current spot is the last one you " +
+                           "went to, restarted or saved. A reload ends the practice run timer's current attempt. Marks practice."),
             new GUIContent("Health back and a teleport to the current spot. Nothing is restored, even when the spot has a " +
                            "start state; with no current spot, your save reloads. Marks practice."),
         };

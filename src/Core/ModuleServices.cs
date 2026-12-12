@@ -11,7 +11,7 @@ namespace ForestOverlay.Core
 
     /// Reload save on death (DeathReloadModule, Core): a reload is under
     /// way. Run mode keeps the attempt through its title screen / load, or,
-    /// when EndsAttempt (the Race profile's Automatically restart attempt on death, author
+    /// when EndsAttempt (Race's Automatically restart attempt on death, author
     /// 2026-12-04), ends it at the death and starts the next on the load.
     public interface IDeathReload
     {
@@ -35,7 +35,7 @@ namespace ForestOverlay.Core
     }
 
     /// The practice half of the Deaths tab (DeathModule, Practice kind,
-    /// T-0554): Restart / Revive at the current spot, Reload in place and
+    /// T-0554): Reload spot / Revive at the current spot, Reload in place and
     /// the practice toggles. Null in the Race profile, where a death only
     /// reloads.
     public interface IDeathTools
