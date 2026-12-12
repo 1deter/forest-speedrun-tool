@@ -2745,6 +2745,15 @@ section.
     `Display/BasicSettings/Display` 20 yellow (0.89, 0.765, 0)). Read
     `UILabel.trueTypeFont` off them. IMGUI drawing with them is not
     proved (the bridge cannot hand an asset to a `set`).
+  - **Pausing from code (bridge, 2026-12-12, T-0622)**: the Esc path
+    `PlayerInventory.TogglePauseMenu()` (IL: clears
+    `BlockTogglingInventory`, then `HudGui.TogglePauseMenu(CurrentView !=
+    Pause)`; the other callers are `MenuMain.OnPlay` and
+    `TriggerCutScene.Update`) called on `LocalPlayer.Inventory` from the
+    World view: `timeScale` 0, `CurrentView` Pause, `HudGui.PauseMenu`
+    active with the FOREST OVERLAY entry; called again: `timeScale` 1,
+    World, the menu inactive (Slot 1, v0.24.456 Dev, 1920x1080).
+    Multiplayer (`BoltNetwork.isRunning`) skips the `timeScale` write (IL).
 - How this was read: UnityPy over `level2` / `sharedassets1.assets`
   with type trees generated from the game's `Managed` DLLs
   (TypeTreeGeneratorAPI); the generator gives `m_Enabled` no 4-byte

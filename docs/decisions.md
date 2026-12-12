@@ -1341,3 +1341,65 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   runs overnight (driver on Opus, medium), with an hourly watchdog that
   resumes it after a usage-limit stop. Re-measure with `agent-cost.py`
   after a week.
+- **The fullscreen menu as built** (author, 2026-12-11, T-0622 mock
+  revisions 1-10; `docs/mocks/T-0622.html` rev 10 okayed, with THEM
+  before the pick on a board run's splits). The frame:
+  - Plain black backdrop, like the game's Options. A small title row:
+    name + version at the left, EDIT HUD at the right in the same size,
+    weight and baseline, both 72 units in from their edge.
+  - No MODE picker: only the one window until the panels and the search
+    menu are redesigned (inbox I-0032).
+  - Tabs at the game's tab size, stepping down when the row does not fit
+    (the practice file); the row is centred on a fixed line so the space
+    above and below stays even.
+  - BACK bottom-left with its ESC key, no X. Esc after F2 goes back to
+    the game. F2 at the title screen opens it and Esc closes it (an entry
+    in the title screen's list: later).
+  - EDIT HUD leaves for the HUD editor over the paused game and comes
+    back (HUD simplification: inbox I-0031). The overlay HUD is hidden
+    while the menu is open. In multiplayer the title row says the game
+    is not paused.
+  - Nothing is locked during a run: START RUN reads RESTART RUN and ends
+    the run, WATCH ends it with no extra text; the board, settings and
+    COMPARE do not end it (100% mid-run needs: inbox I-0033).
+  - One left edge for everything; the UPLOAD / SEND PROBLEM REPORTS
+    switches sit on BACK's line at the right. One size and weight for
+    every action word.
+  - Scroll bars: a flat square block on a faint track, no rounding, no
+    arrows - IMGUI's rounded bars are replaced everywhere in the menu.
+    Rows snap: the wheel moves one row.
+  - Dropdowns: the box fits the longest choice; the open list is drawn
+    over the box as one panel, the pick on top and the other choices
+    under it, no seam; the pick is not listed again. An open list takes
+    the first Esc.
+- **The Runs tab in the fullscreen menu** (author, 2026-12-11, same
+  mock; built inside T-0622, not a T-0545 follow-up - author 2026-12-12):
+  - Run setup stays two rows (the one-line text-picker setup was
+    rejected); the categories sit on START RUN's centre line at every
+    size, with even gaps above and below.
+  - Board header: BOARD, then TOP TIMES / RECENT / MY RUNS at BOARD's
+    size; no "YOU #23 · time" beside BOARD. The website link sits under
+    the board at the right, level with COMPARE / WATCH.
+  - Both tables' heading rows share one line. The split list is as tall
+    as the board's list, so TOTAL's bottom line meets the board's last
+    line; many splits scroll inside the table, header / TOTAL / buttons
+    fixed.
+  - Row lines: one solid colour (#1f1f1f), one pixel, never doubled at
+    any scroll position - every row draws only its top line, headings
+    none, each list frame one bottom line, TOTAL only its bottom line.
+  - YOU is one row in the board list, not a pinned copy: it sticks to
+    the bottom edge while below the view, sits in place at its rank, and
+    sticks to the top once scrolled past.
+  - No bars in the comparison; the columns get the room. Every column
+    left-aligned, headings included, with even-width digits. The VS
+    column reads VS BEST / VS AVERAGE / VS BEST SEGMENTS; 4:3 drops the
+    BEST SEGMENT column.
+  - The picked run's header is one line (#rank NAME date); the big time
+    and the vs-your-best line are dropped (TOTAL shows them).
+  - Compare to drives a board run's comparison too; this replaces "a
+    board run compares to your best" (T-0545 mock rev 5). On a board
+    run's splits the columns are SPLIT | THEM | <pick> | SEGMENT, so your
+    time sits beside the segment delta it makes.
+  - Every delta is from the runner's side: + in red means you lose time
+    (a board run's SEGMENT / TOTAL flipped; the board column is DELTA).
+    Runner names in capitals.
