@@ -2632,6 +2632,65 @@ In a game the pause menu's Esc goes through the `GetButtonDown` patch
 (below) and is untouched; with the menu opened over the inventory (F2
 cannot pause there) one Esc closes the menu and the inventory stays open.
 
+## The title screen's build number (IL + bridge, 2026-12-12, T-0604)
+
+**What draws it**: two NGUI labels under the title's always-on panel
+`TitleSceneMain/TitleScreen/Early Access Blurb` (a `UIPanel`; it also
+holds the language flag, the logo textures and the inactive version /
+32-bit / Steam-not-initialised labels):
+
+- `Label - Build ID`: `UILabel` "BUILD ID:" (+ `UiTranslationLabel`, so
+  the caption is translated), pivot **BottomRight**, widget 181 x 38;
+  anchored to the `TitleScreen` root (`UIRoot`): left / right relative 1,
+  absolute -276 / -95; bottom / top relative 0, absolute 3 / 41;
+  `updateAnchors` OnUpdate.
+- its child `Label - Build ID`: `UILabel` "20229486" +
+  `TheForest.UI.SteamBuildIdLabel` (field `_label`), pivot **BottomLeft**,
+  widget 200 x 38, 18 units right of the caption (anchored to it, OnEnable).
+  IL, `SteamBuildIdLabel.Start` (a coroutine): unless
+  `CoopPeerStarter.DedicatedHost`, waits a frame at a time until
+  `SteamManager.Initialized` and `SteamManager.BuildId != 0`, then
+  `_label.text = SteamManager.BuildId.ToString()`. Nothing else references
+  the type.
+
+Both: `Montserrat-Regular` (dynamic), `fontSize` 10, colour grey 0.502,
+alignment Automatic (the text sits at the pivot), overflow ShrinkContent,
+depth 1, layer 23. `printedSize` (48.15, 10) and (51.11, 10) in English.
+
+**Where it is on screen.** The title's UI camera
+(`TitleSceneMain/TitleScreen/Camera`, `UICamera`, depth 10) is a
+**perspective** camera: fov 60, 790 units in front of the root. So
+2 * 790 * tan 30 = **912 units are visible top to bottom at every
+resolution** (`UIRoot` says Constrained, `manualHeight` 800,
+`activeHeight` 800, `pixelSizeAdjustment` 0.74 at 1080p - not what the
+screen shows): one unit is `Screen.height / 912` pixels, and anchors to
+the root take the camera's sides at that depth. Measured through
+`transform.TransformPoint(pivot * printedSize)` ->
+`Camera.WorldToScreenPoint` (what `Game/TitleBuildLabel` does):
+
+| window | the printed build line (GUI pixels) | its height |
+|---|---|---|
+| 1920x1080 | x 1750.69-1889.52, y 1064.48-1076.32 | 11.84 px |
+| 1024x768 | x 902.68-1002.08, y 756.97-765.39 | 8.42 px |
+
+Pixel rows of its capitals (screenshots): 1066-1074 at 1080p, 758-764 at
+768p - the base line is about **0.09 of the text height above the box's
+bottom** (0.095 / 0.08). An IMGUI label in the same font draws its base
+line one font size under its box top (12.06 px at 12, 11.07 px at 11),
+and at an equal pixel size its capitals land on the same rows with the
+same brightness (128 vs 127): a 12 px IMGUI Montserrat line matches the
+game's 10-unit NGUI line at 1080p.
+
+**When it is there.** Both labels are active and `isVisible` on the main
+list and after `TitleScreen.OnSinglePlayer` (a call - the panels move by
+the buttons' tweens, not this method). They are **destroyed within 2.5 s
+of `OnSlotSelection`** (the title's menu goes, the loader stays), so the
+title's loading screen has no build number; a return to the title
+(`SceneManager.LoadScene("TitleScene")`) makes new ones. `Screen
+.SetResolution` moves them the next frame. The launcher's Play! puts the
+window back to its own size (a 1024x768 set over the bridge did not
+outlive the launch).
+
 ## The game's menus read the mouse under an overlay window (IL + bridge + SendInput, 2026-12-12, T-0634)
 
 **NGUI reads the mouse itself; an IMGUI window over it stops nothing.**

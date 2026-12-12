@@ -22,7 +22,6 @@ namespace ForestOverlay.Core
         private readonly GUIContent _text;
         private GUIStyle _style;
         private Vector2 _size;
-        private float _descent;
         private float _missingSince = -1f;
         private bool _said;
 
@@ -64,14 +63,10 @@ namespace ForestOverlay.Core
                 _style.font = font;
                 _style.fontSize = px;
                 _size = _style.CalcSize(_text);
-                // The base line sits `ascent` under the box's top.
-                Font used = font != null ? font : GUI.skin.font;
-                float ascent = used != null && used.fontSize > 0 ? used.ascent * (float)px / used.fontSize : px;
-                _descent = Mathf.Max(0f, _size.y - ascent);
             }
             if (_style.normal.textColor != build.Colour) _style.normal.textColor = build.Colour;
 
-            TitleLine.Spot spot = TitleLine.Place(build.Left, build.Right, build.Top, build.Bottom, _size.x, _size.y, _descent, px);
+            TitleLine.Spot spot = TitleLine.Place(build.Left, build.Right, build.Top, build.Bottom, _size.x, _size.y, px);
             Rect r = new Rect(spot.X, spot.Y, _size.x, _size.y);
             WinPx.Label(r, _text, _style);
             Last = r;

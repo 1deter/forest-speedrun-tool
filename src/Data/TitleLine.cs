@@ -22,9 +22,15 @@ namespace ForestOverlay.Data
         public const float Margin = 4f;
 
         /// Where the build line's base line is, above its text box's bottom,
-        /// as a part of the box's height (NGUI centres the font's tallest
-        /// glyph in the line; measured in game, docs/game-notes.md).
-        public const float BuildBase = 0.2f;
+        /// as a part of the box's height. Measured in game from the pixel
+        /// rows of its capitals (docs/game-notes.md): 0.095 at 1080p, 0.08
+        /// at 768p.
+        public const float BuildBase = 0.09f;
+
+        /// Where an IMGUI label's base line is, under its box's top, in font
+        /// sizes, with the game's Montserrat (measured the same way: 12.06 px
+        /// at 12, 11.07 px at 11).
+        public const float OwnAscent = 1f;
 
         /// The same form as the fullscreen menu's title, in the title
         /// screen's capitals.
@@ -47,10 +53,10 @@ namespace ForestOverlay.Data
             public bool Above;
         }
 
-        /// Where a version line of textW x textH (its base line `descent`
-        /// above the box's bottom) goes for a build line at these edges.
+        /// Where a version line of textW x textH at fontPx goes for a build
+        /// line at these edges (screen pixels, y down).
         public static Spot Place(float buildLeft, float buildRight, float buildTop, float buildBottom,
-                                 float textW, float textH, float descent, int fontPx)
+                                 float textW, float textH, int fontPx)
         {
             Spot s = new Spot();
             float x = (float)Math.Floor(buildLeft - GapEm * fontPx - textW);
@@ -58,7 +64,7 @@ namespace ForestOverlay.Data
             {
                 float baseLine = buildBottom - BuildBase * (buildBottom - buildTop);
                 s.X = x;
-                s.Y = (float)Math.Round(baseLine + descent - textH);
+                s.Y = (float)Math.Round(baseLine - OwnAscent * fontPx);
                 return s;
             }
             // Too narrow for both on one line: above it, ending where it ends.
