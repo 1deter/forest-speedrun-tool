@@ -212,6 +212,7 @@ namespace ForestOverlay.Modules
         // Worked out once from the practice file read at startup; 0 after a
         // download put this version's file in place.
         private int _needsDownload = -1;
+        private bool _packSameVersion;
         private int _percentShown = -1;
         private readonly GUIContent _progressText = new GUIContent("");
 
@@ -220,9 +221,24 @@ namespace ForestOverlay.Modules
             if (_needsDownload < 0)
             {
                 System.Version own = typeof(PracticePack).Assembly.GetName().Version;
-                _needsDownload = ProfileSwitch.NeedsDownload(PracticePack.State, PracticePack.FileVersion != null && PracticePack.FileVersion == own) ? 1 : 0;
+                _packSameVersion = PracticePack.FileVersion != null && PracticePack.FileVersion == own;
+                _needsDownload = ProfileSwitch.NeedsDownload(PracticePack.State, _packSameVersion) ? 1 : 0;
             }
             return _needsDownload == 1;
+        }
+
+        // The practice file is there but did not load (failed, another build): no switch is offered, a restart
+        // comes back the same (T-0637); the reason is shown instead. Fixed for the launch.
+        private GUIContent _notLoadedText;
+        private bool PackNotLoaded()
+        {
+            if (_notLoadedText == null)
+            {
+                PackNeedsDownload();   // sets _packSameVersion
+                bool notLoaded = ProfileSwitch.Offer(Host == null || Host.Profile == ModuleProfile.Race, PracticePack.State, _packSameVersion) == SwitchOffer.None;
+                _notLoadedText = new GUIContent(notLoaded ? ProfileSwitch.NotLoadedText(PracticePack.Error) : "");
+            }
+            return _notLoadedText.text.Length > 0;
         }
 
         private float DrawProfileSwitch(float w, float y)
@@ -249,6 +265,10 @@ namespace ForestOverlay.Modules
                 if (WinPx.Button(new Rect(12, y, 130, 26), "Restart now")) StartSwitch(toPractice, download);
                 if (WinPx.Button(new Rect(150, y, 100, 26), "Cancel")) _confirmSwitch = false;
                 y += 34f;
+            }
+            else if (PackNotLoaded())
+            {
+                y += UiText.Draw(12, y, w - 24, _notLoadedText) + 4f;
             }
             else
             {

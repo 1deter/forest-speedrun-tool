@@ -7,6 +7,8 @@ namespace ForestOverlay.Data
     /// button says, whether the practice file must be fetched first, what the
     /// confirm says. Pure; tested. Wording: placeholder, the author reviews
     /// it at a milestone (docs/decisions.md *Refactor and race build*).
+    public enum SwitchOffer { ToRun, ToPractice, GetPractice, None }
+
     public static class ProfileSwitch
     {
         /// Steam's id for The Forest, for the relaunch.
@@ -22,6 +24,24 @@ namespace ForestOverlay.Data
         public static bool RunToolRunning(bool raceProfile, bool packLoaded)
         {
             return raceProfile || !packLoaded;
+        }
+
+        /// What the Updates tab offers (T-0637): the practice tool running ->
+        /// switch to the run tool; the run tool running -> get the practice
+        /// file when it is missing or another version, else switch to it;
+        /// nothing when the file is there but did not load (failed, another
+        /// build): a restart comes back the same, so the tab shows why instead.
+        public static SwitchOffer Offer(bool raceProfile, PackState state, bool sameVersion)
+        {
+            if (!RunToolRunning(raceProfile, state == PackState.Loaded)) return SwitchOffer.ToRun;
+            if (state == PackState.Failed || state == PackState.OtherBuild) return SwitchOffer.None;
+            return NeedsDownload(state, sameVersion) ? SwitchOffer.GetPractice : SwitchOffer.ToPractice;
+        }
+
+        public static string NotLoadedText(string error)
+        {
+            return "The practice file is there but did not load (" + (string.IsNullOrEmpty(error) ? "no reason given" : error) +
+                   "); the run tool is running.";
         }
 
         public static string Current(bool race)

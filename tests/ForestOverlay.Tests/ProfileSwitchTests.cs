@@ -34,6 +34,28 @@ namespace ForestOverlay.Tests
             Assert.False(ProfileSwitch.RunToolRunning(false, true));
         }
 
+        [Theory]
+        [InlineData(false, PackState.Loaded, true, SwitchOffer.ToRun)]
+        [InlineData(false, PackState.NotInstalled, true, SwitchOffer.GetPractice)]   // Practice profile, no file
+        [InlineData(false, PackState.OtherVersion, false, SwitchOffer.GetPractice)]
+        [InlineData(false, PackState.Failed, true, SwitchOffer.None)]                 // there, did not load: show why
+        [InlineData(false, PackState.OtherBuild, true, SwitchOffer.None)]
+        [InlineData(true, PackState.RaceProfile, true, SwitchOffer.ToPractice)]
+        [InlineData(true, PackState.RaceProfile, false, SwitchOffer.GetPractice)]
+        [InlineData(true, PackState.NotInstalled, true, SwitchOffer.GetPractice)]
+        [InlineData(true, PackState.Failed, true, SwitchOffer.None)]
+        public void TheTabOffersWhatARestartCanDo(bool raceProfile, PackState state, bool sameVersion, SwitchOffer offer)
+        {
+            Assert.Equal(offer, ProfileSwitch.Offer(raceProfile, state, sameVersion));
+        }
+
+        [Fact]
+        public void ANotLoadedFileSaysWhy()
+        {
+            Assert.Contains("the practice file is Dev, the run file Release", ProfileSwitch.NotLoadedText("the practice file is Dev, the run file Release"));
+            Assert.Contains("run tool is running", ProfileSwitch.NotLoadedText(null));
+        }
+
         [Fact]
         public void ButtonNamesTheOtherTool()
         {
