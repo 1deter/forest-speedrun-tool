@@ -9,6 +9,13 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.459 - 2026-12-12
+
+- Fixed: A key held through a new-game load now starts the run clock the moment you get control.
+- Changed: Official runs end the moment the end button is pressed, as the speedrun.com rules say.
+- Changed: In an official run, the manual split key no longer starts or finishes the run, and aborting ends the run until the next new game.
+- Changed: A category this version cannot read does not start; it asks you to update first.
+
 ## v0.24.458 - 2026-12-12
 
 - Fixed: New-game start: the game clock and time of day at control are now within 0.5 s of a normal New Game (they were 7.5-11 s ahead).
