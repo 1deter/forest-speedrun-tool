@@ -95,7 +95,7 @@ namespace ForestOverlay.Data
         /// Restart from checkpoint's clock for the hold (author 2026-12-12):
         /// the time played since the checkpoint's own time, not since the
         /// run's start. Still short of the checkpoint (a fresh attempt), the
-        /// run's own clock, as F7's (pending the author's pick, T-0516).
+        /// run's own clock, as F7's (author 2026-12-12, T-0516).
         /// Negative (a tap fires) with no running timer.
         public static long SinceCheckpointMs(long timerMs, float checkpointSeconds)
         {
