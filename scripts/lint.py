@@ -97,7 +97,7 @@ def check_versions(csproj, plugin, changelog, tag=None):
     ver = v.get("Version")
     if not ver:
         return [Problem("no <Version> in %s" % CSPROJ, "the release version lives there",
-                        "python scripts/bump.py 0.24.N \"bullet\" (it writes every version field)")]
+                        "python scripts/bump.py 0.24.N \"New: bullet\" (it writes every version field)")]
     for tag_name in ("AssemblyVersion", "FileVersion"):
         if v.get(tag_name) != ver + ".0":
             probs.append(Problem(
@@ -114,7 +114,7 @@ def check_versions(csproj, plugin, changelog, tag=None):
         probs.append(Problem(
             "%s has no \"## v%s\" section" % (CHANGELOG, ver),
             "CI publishes the tag's section as the release notes and fails the release without one (router rule 3)",
-            "python scripts/bump.py %s \"bullet\" writes it; or add \"## v%s - <date>\" with the runner-facing lines" % (ver, ver)))
+            "python scripts/bump.py %s \"Fixed: bullet\" writes it; or add \"## v%s - <date>\" with the runner-facing lines" % (ver, ver)))
     if tag is not None and tag != "v" + ver:
         probs.append(Problem(
             "tag %s points at a commit whose %s <Version> is %s" % (tag, CSPROJ, ver),
