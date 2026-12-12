@@ -32,6 +32,7 @@ namespace ForestOverlay.Core
         private static Dropdown _open;
         private static bool _clickSeen;
         private static Vector2 _click;
+        private static int _clickFrame = -1;
 
         private DropdownItem[] _items = new DropdownItem[0];
         private GUIContent[] _text = new GUIContent[0], _mark = new GUIContent[0];
@@ -112,8 +113,13 @@ namespace ForestOverlay.Core
             {
                 _click = WinPx.Mouse;
                 _clickSeen = true;
+                _clickFrame = Time.frameCount;
                 e.Use();
             }
+            // Called again inside the page's own scroll view (the fullscreen menu
+            // calls it before the tab; a tab with a scroll view calls it there):
+            // the click is kept in the innermost caller's units, where the menu is drawn (T-0583).
+            else if (e.type == EventType.Used && _clickSeen && _clickFrame == Time.frameCount) _click = WinPx.Mouse;
             else if (e.type == EventType.ScrollWheel) { _wheel += e.delta.y; e.Use(); }
         }
 
