@@ -1,7 +1,6 @@
 using System;
 using System.Reflection;
 using BepInEx.Logging;
-using ForestOverlay.Core;
 using ForestOverlay.Data;
 using HarmonyLib;
 using UnityEngine;
@@ -42,11 +41,7 @@ namespace ForestOverlay.Game
     //    3.33 s of game time and every pending wait overshot by it - the
     //    game clock at control stood 7.5-11 s ahead of a vanilla start's.
     //    With the cap at ForwardStep / FastForward a frame moves the game
-    //    at most ForwardStep, as at 1x (game-notes *The clock at control*).
-    //    Control is looked for in LateUpdate too (NewGameLateTick): the
-    //    game gives it after Update (a coroutine's end), and seen only in
-    //    the next Update, the frame between had already been stepped at
-    //    FastForward.
+    //    at most ForwardStep (game-notes *The clock at control*).
     // 6. Hidden and silent: a black cover (DrawCover, the plugin's OnGUI)
     //    from the plane's first frame (and over the hop to the title),
     //    FMOD's master channel group muted from the click to control;
@@ -71,11 +66,12 @@ namespace ForestOverlay.Game
         /// The most game time one frame of the fast-forward may advance,
         /// seconds (bridge-tunable): Time.maximumDeltaTime is this /
         /// FastForward while it runs. The game's own cap at 1x is 0.3333.
-        public static float ForwardStep = 0.3333f;
-
-        /// Look for control in LateUpdate too, the frame the game gives it
-        /// (bridge-tunable; off = the next Update, one fast-forward frame on).
-        public static bool SameFrameControl = true;
+        /// 0.1667 at x10 is the smallest Unity takes: it keeps
+        /// maximumDeltaTime at or above Time.fixedDeltaTime (1/60 here), so
+        /// a smaller step changes nothing (bridge 2026-12-12, T-0623: 15
+        /// starts at 0.1667 reached control 0.1-0.4 s of game time after a
+        /// 1x start, at 0.3333 0.2-0.6 s, for 0.1 s more real time).
+        public static float ForwardStep = 0.1667f;
 
         /// Seconds the title screen is left to settle after the hop from in game.
         public static float TitleSettle = 0.5f;
@@ -116,8 +112,6 @@ namespace ForestOverlay.Game
         private float _keptMaxDelta = -1f;   // Time.maximumDeltaTime before the fast-forward; < 0 = not changed
         private float _forwardCap;           // what the fast-forward holds it at (as Unity read it back)
         private int _forwardFrames;
-        private GameObject _lateHost;        // NewGameLateTick, for the fast-forward only
-        private bool _controlLate;           // control was seen by LateTick, in its own frame
         private string _slotNote = "";
 
         // Read by the patches (static: Harmony calls static methods).
@@ -253,9 +247,7 @@ namespace ForestOverlay.Game
                         Time.timeScale = FastForward;
                         CapFrames();
                         _forwardFrames = 0;
-                        _controlLate = false;
                         Enter(Phase.Forward);
-                        WatchLate();
                         return;
                     }
                     if (_skipFrames > 600) Finish("the plane's skip was not taken");
@@ -291,37 +283,6 @@ namespace ForestOverlay.Game
             _keptMaxDelta = -1f;
         }
 
-        // LateUpdate during the fast-forward: its own object, gone at Disarm.
-        private void WatchLate()
-        {
-            try
-            {
-                UnwatchLate();
-                _lateHost = new GameObject("ForestOverlay.NewGameStart");
-                _lateHost.hideFlags = HideFlags.HideAndDontSave;
-                UnityEngine.Object.DontDestroyOnLoad(_lateHost);
-                _lateHost.AddComponent<NewGameLateTick>().Owner = this;
-            }
-            catch (Exception ex) { _log.LogWarning("New game start: no LateUpdate watch (" + ex.Message + ") - control is seen a frame later."); }
-        }
-
-        private void UnwatchLate()
-        {
-            GameObject host = _lateHost;
-            _lateHost = null;
-            if (host != null) UnityEngine.Object.Destroy(host);
-        }
-
-        /// LateUpdate of every fast-forward frame (NewGameLateTick): control
-        /// in the frame the game gave it.
-        internal void LateTick()
-        {
-            if (_phase != Phase.Forward || !SameFrameControl) return;
-            if (!AtControl()) return;
-            _controlLate = true;
-            Control(Time.realtimeSinceStartup);
-        }
-
         private void Control(float now)
         {
             float clock = Time.timeSinceLevelLoad;
@@ -346,7 +307,7 @@ namespace ForestOverlay.Game
             float day = TimeOfDay();
             _log.LogInfo("New game start: " + _preset.NewGameDifficulty + ", site " + _preset.NewGameSpawn + " " + _pickNote +
                          ", control after " + (now - _since).ToString("0.0") + " s (fast-forward " + (now - _skipAt).ToString("0.0") +
-                         " s real time, " + _forwardFrames + " frames" + (_controlLate ? "" : ", control seen a frame late") + "); clock " + clock.ToString("0.00") + " s, time of day " +
+                         " s real time, " + _forwardFrames + " frames); clock " + clock.ToString("0.00") + " s, time of day " +
                          (day >= 0f ? day.ToString("0.00") : "?") +
                          "; Health " + health.ToString("0.#") + ", Energy " + energy.ToString("0.#") +
                          ", at " + at.x.ToString("0.0") + ", " + at.y.ToString("0.0") + ", " + at.z.ToString("0.0") +
@@ -381,7 +342,6 @@ namespace ForestOverlay.Game
             _covering = false;
             _cutscene = null;
             UncapFrames();   // no path out leaves the fast-forward's frame cap
-            UnwatchLate();
             Mute(false);
         }
 
@@ -717,18 +677,6 @@ namespace ForestOverlay.Game
                 _log.LogWarning("New game start: " + _bindError);
                 return _bindError;
             }
-        }
-    }
-
-    // NewGameStart's LateUpdate while its fast-forward runs.
-    internal sealed class NewGameLateTick : MonoBehaviour
-    {
-        internal NewGameStart Owner;
-
-        private void LateUpdate()
-        {
-            try { if (Owner != null) Owner.LateTick(); }
-            catch (Exception ex) { Lifecycle.Fail("NewGameLateTick.LateUpdate", ex); }
         }
     }
 }
