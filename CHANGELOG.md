@@ -9,6 +9,11 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.458 - 2026-12-12
+
+- Fixed: New-game start: the game clock and time of day at control are now within 0.5 s of a normal New Game (they were 7.5-11 s ahead).
+- Fixed: A new-game start sent back to the title before you get control no longer leaves a black, sped-up title screen.
+
 ## v0.24.457 - 2026-12-12
 
 - The overlay is now a fullscreen menu: F2 pauses the game and opens it, Esc or BACK returns. It also opens from FOREST OVERLAY in the game's pause menu, and F2 works on the title screen.
