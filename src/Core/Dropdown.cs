@@ -512,7 +512,6 @@ namespace ForestOverlay.Core
             _rowLit = Label(14, TextAnchor.MiddleLeft, UiKit.TextColour);
             _rowRich = Label(14, TextAnchor.MiddleLeft, UiKit.DimColour);
             _rowRich.richText = true; _rowLit.richText = true;   // only the typed rows: their letters lit in the accent (T-0512)
-            _row.richText = false; _rowHover.richText = false; _valueStyle.richText = false;
             _headerStyle = Label(11, TextAnchor.MiddleLeft, UiKit.DimColour);
             _markStyle = Label(11, TextAnchor.MiddleRight, UiKit.DimColour);
             _markStyleL = Label(11, TextAnchor.MiddleLeft, UiKit.DimColour);
@@ -529,6 +528,7 @@ namespace ForestOverlay.Core
             s.fontSize = size;
             s.alignment = anchor;
             s.wordWrap = false;
+            s.richText = false;   // a name from the site or a file is never markup; only the typed rows turn it on (T-0512)
             s.clipping = TextClipping.Clip;   // a choice longer than a capped box (MaxWidth) is cut at its edge
             s.padding = new RectOffset(0, 0, 0, 0);
             s.normal.background = null; s.hover.background = null; s.active.background = null;
