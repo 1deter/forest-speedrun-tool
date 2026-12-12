@@ -768,7 +768,7 @@ function showMe() {
   if (!me || !me.runner) { if (a) a.remove(); return; }
   if (!a) { a = el("a", { class: "me", href: "/signin" }); nav.append(a); }
   a.textContent = (me.src && me.src.name) || me.name || "Signed in";
-  a.title = "Signed in from the game: your private attempts open in this browser";
+  a.title = "Signed in: your private attempts open in this browser";
 }
 
 async function signinPage() {

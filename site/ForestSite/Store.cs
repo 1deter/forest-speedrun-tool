@@ -230,8 +230,15 @@ ON CONFLICT(id) DO UPDATE SET token_hash = $hash, name = $name WHERE runners.tok
         return list;
     }
 
-    /// The first runner a session sees (the one /api/me names); null for none.
-    public string SessionRunner(string token) => SessionRunners(token) is { Count: > 0 } l ? l[0] : null;
+    /// The runner /api/me names: the session's own (a game sign-in), else
+    /// the first linked one; null for none.
+    public string SessionRunner(string token)
+    {
+        var l = SessionRunners(token);
+        if (l.Count == 0) return null;
+        string own = Session(token)?.runner;
+        return !string.IsNullOrEmpty(own) && l.Contains(own) ? own : l[0];
+    }
 
     /// Links a runner id to a speedrun.com account (replacing an older link)
     /// and marks the session with it.
@@ -240,7 +247,9 @@ ON CONFLICT(id) DO UPDATE SET token_hash = $hash, name = $name WHERE runners.tok
         Update(@"INSERT INTO src_links (runner_id, src_id, src_name, linked) VALUES ($r, $s, $n, $now)
                  ON CONFLICT(runner_id) DO UPDATE SET src_id = $s, src_name = $n, linked = $now",
                ("$r", runner), ("$s", srcId), ("$n", srcName), ("$now", Now()));
-        Update("UPDATE runner_sessions SET src_id = $s WHERE token_hash = $h", ("$s", srcId), ("$h", Hash(sessionToken)));
+        // Every game session of this runner follows the link (a relink to another account too).
+        Update("UPDATE runner_sessions SET src_id = $s WHERE token_hash = $h OR runner_id = $r",
+               ("$s", srcId), ("$h", Hash(sessionToken)), ("$r", runner));
     }
 
     /// Drops a runner's speedrun.com link; its sessions keep only the runner.
