@@ -115,6 +115,55 @@ public sealed class ApiTests : IDisposable
         Assert.True(other);
     }
 
+    // A body of unknown length: sent chunked, so only the bytes read count.
+    private sealed class ChunkedContent : HttpContent
+    {
+        private readonly byte[] _bytes;
+        public ChunkedContent(byte[] bytes) { _bytes = bytes; }
+        protected override async Task SerializeToStreamAsync(Stream stream, TransportContext context)
+        {
+            for (int i = 0; i < _bytes.Length; i += 64 * 1024)
+                await stream.WriteAsync(_bytes, i, Math.Min(64 * 1024, _bytes.Length - i));
+        }
+        protected override bool TryComputeLength(out long length) { length = -1; return false; }
+    }
+
+    [Fact]
+    public async Task Body_WithAByteOrderMark_Parses()   // T-0642: a file saved by PowerShell 5.1 starts with EF BB BF
+    {
+        var c = new RunCategory { Id = "any-normal", Name = "Any% - Normal", Status = "published", Difficulty = "normal" };
+        byte[] withBom = new byte[] { 0xEF, 0xBB, 0xBF }.Concat(Encoding.UTF8.GetBytes(c.Format())).ToArray();
+        var put = new HttpRequestMessage(HttpMethod.Put, "/api/admin/categories/any-normal") { Content = new ByteArrayContent(withBom) };
+        put.Headers.Add("X-Admin-Token", "admin-secret");
+        var r = await _http.SendAsync(put);
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        var list = RunCategory.Parse(await _http.GetStringAsync("/api/categories.txt"));
+        Assert.Equal(new[] { "any-normal" }, list.Select(x => x.Id));
+        Assert.Equal("Any% - Normal", list[0].Name);
+
+        // A JSON body: System.Text.Json refuses a leading U+FEFF, so the mark must be gone before it parses.
+        byte[] json = new byte[] { 0xEF, 0xBB, 0xBF }.Concat(Encoding.UTF8.GetBytes("{\"webhook\":\"\"}")).ToArray();
+        var problems = new HttpRequestMessage(HttpMethod.Put, "/api/admin/problems") { Content = new ByteArrayContent(json) };
+        problems.Headers.Add("X-Admin-Token", "admin-secret");
+        var pr = await _http.SendAsync(problems);
+        Assert.Equal(HttpStatusCode.OK, pr.StatusCode);
+    }
+
+    [Fact]
+    public async Task Body_ChunkedOverTheLimit_IsStillRefused()   // T-0488's limit, kept by T-0642
+    {
+        string token = await Register(A);
+        var bytes = new byte[5 * 1024 * 1024];
+        bytes[0] = 0xEF; bytes[1] = 0xBB; bytes[2] = 0xBF;
+        for (int i = 3; i < bytes.Length; i++) bytes[i] = (byte)'x';
+        var msg = new HttpRequestMessage(HttpMethod.Post, "/api/submissions") { Content = new ChunkedContent(bytes) };
+        msg.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        bool refused;
+        try { refused = (await _http.SendAsync(msg)).StatusCode == HttpStatusCode.RequestEntityTooLarge; }
+        catch (Exception) { refused = true; }   // the test server may abort the read instead
+        Assert.True(refused);
+    }
+
     [Fact]
     public async Task Register_OwnsTheId()
     {
