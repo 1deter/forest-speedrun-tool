@@ -1488,3 +1488,45 @@ never used a mod loader), so the install becomes one command. Task T-0529.
 - **Later** (author, 2026-12-12): category checks (T-0548) wait for the run
   file's core flow and the UI design pass; custom starts' seven choices
   (T-0546) wait until custom runs are next.
+- **Custom starts** (author, 2026-12-12, T-0546; docs/save-editor.md
+  *Questions*; still built only when custom runs are next): the model
+  agreed (made in the running game, saved by the game, the tool records
+  and shows); every row recommended in *Item by item* is allowed, body
+  values and day / time set directly too (marked on the sheet) - but the
+  author doubts many will use it, so the editor must not read as bloat:
+  only for custom / event categories, kept small; looking up / down is
+  left level; several start places: a nice idea, not needed first; the
+  admin's save never goes into a real slot (their saves stay intact -
+  the extra patch is not proved yet); the plane axe at a premade load is
+  the game's own start behaviour, how runs have always worked - nothing
+  to tell the moderators. On the recommendation (author, same day): the
+  item-cap patch moves into the run file, on only while the running
+  category sets caps (it only restricts; a run with the practice file
+  loaded is never official, so event runs could not use it otherwise).
+  The editor lives in the practice file, not behind an admin mode in
+  the run file: the run file never carries the add-item / set-value
+  calls at all, so nothing in it can give items, whoever unlocks what -
+  the admin link-code sign-in (T-0598) still decides who may submit a
+  start, the site checks that token either way. The run file only
+  downloads a start, checks its hash, loads it and shows its sheet.
+  Supersedes inbox I-0035's "in the run file's admin view"; I-0038 has
+  its yes.
+- **Category checks** (author, 2026-12-12, T-0548; still after the run
+  flow and the UI design pass): a category's banned moves are data (a
+  list of the detector's kinds, edited by admins), not text; the runner
+  sees a flag at the run's end and on the site, never mid-run (a false
+  flag would distract); "learning from past runs" means the checks adapt
+  to false positives and negatives, not only a list of what accepted
+  runs used.
+- **Borderless windowed** (author, 2026-12-12, T-0587): applied live to
+  the windowed game (what the Fullscreenizer app runners use today
+  does), picked in the game's own Options as a display mode, in both
+  the run file and the practice file.
+- **Game menu < > settings become dropdowns** (author, 2026-12-12,
+  T-0588): baked in, no toggle (a general QoL change; runners' views
+  mixed); every one of the game's option menus, not one page; no click
+  passes through an open dropdown to the menu below.
+- **Bot finder** (author, 2026-12-12, T-0591): it answers all of spots,
+  categories, routes, runs / times and runners; built together with the
+  other bot tasks when the bot work resumes; the KSF finder is studied
+  then.

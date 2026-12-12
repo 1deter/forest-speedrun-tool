@@ -22,8 +22,9 @@ spawn so nobody re-rolls" is that pick.
    Moderators seeing the edits is fine.
 3. **The edited start loads through the game's own load, unchanged**
    (T-0469's path: `LevelSerializer.Resume` reads the save's text).
-4. **As easy as the zone editor**, in the run file's admin view (after
-   the admin sign-in, T-0598).
+4. **As easy as the zone editor**, in the practice file (author,
+   2026-12-12: the run file never carries the editing calls); the admin
+   sign-in (T-0598) still decides who may submit a start.
 
 ## The model
 
@@ -209,8 +210,10 @@ load added nothing.
 
 ## The admin's flow
 
-In the run file's admin view (T-0598: only after sign-in), never during
-an attempt; a game being edited never becomes an attempt.
+In the practice file (author, 2026-12-12), submitting only after the
+admin sign-in (T-0598); never during an attempt; a game being edited
+never becomes an attempt. The run file only downloads a start, checks
+its hash, loads it and shows its sheet.
 
 1. **New start**: pick the origin - a difficulty and a plane spawn (the
    same picks a runner has), or one of the category's starts.
@@ -328,7 +331,9 @@ submit). Each contract below is what the task gets.
 
 **2. The edit session** (I-0035; plugin, UI: an HTML mock and the
 author's rounds first; checker, forest-ux, forest-tester).
-- *Behaviour.* *The admin's flow* above, in the run file's admin view.
+- *Behaviour.* *The admin's flow* above, in the practice file (author,
+  2026-12-12; the save goes into no real slot - the patch that allows
+  that is still to be proved, where the text below says "slot screen").
   Origin through `Ctx.RunStart`; dumps through
   `JSONLevelSerializer.SerializeLevel()` under `SlotInfoGuard` (no file
   written); buttons call `PlayerInventory.AddItem` / `RemoveItem` (the
@@ -381,6 +386,16 @@ and the buttons, then saves - anyone can rebuild the same start, and it
 is the way to remake starts after a game update).
 
 ## Questions for the author
+
+**Answered 2026-12-12** (decisions.md *Answers 2026-12-12*, *Custom
+starts*): 1 yes; 2 every recommended row plus body values and day / time
+set directly, kept small (only for custom / event categories, must not
+read as bloat); 4 leave it level; 5 later; 6 never a real slot (the
+extra patch still needs its proof); 8 the axe is the game's own start
+behaviour, nothing to tell; 3 the cap patch into the run file, on only
+when the category sets caps; 7 the editor in the practice file, the run
+file only downloads, checks, loads and shows (the link-code sign-in
+still gates who submits). All answered.
 
 1. **The model**: starts are made in the running game and saved by the
    game; the tool only records and shows. Agreed?
