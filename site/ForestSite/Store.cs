@@ -20,14 +20,6 @@ namespace ForestSite;
 public sealed class Store
 {
     private readonly string _dir;
-    private int _routesVersion;
-
-    /// Counts every change to a spot's routes or their stored start states
-    /// in this process (a new or changed route, a community mark cleared, a
-    /// spot deleted, a state kept): a judged attempt of a category that names
-    /// a spot holds only while it is the same (Attempts.Holds, T-0453).
-    public int RoutesVersion => Volatile.Read(ref _routesVersion);
-    private void RoutesChanged() => Interlocked.Increment(ref _routesVersion);
     private readonly string _connection;
 
     public Store(string dataDir)
@@ -204,7 +196,6 @@ ON CONFLICT(id) DO UPDATE SET token_hash = $hash, name = $name WHERE runners.tok
         cmd.Parameters.AddWithValue("$o", owner ?? "");
         cmd.Parameters.AddWithValue("$now", Now());
         cmd.ExecuteNonQuery();
-        RoutesChanged();
     }
 
     /// Who a spot belongs to: its community route if it has one, else its
@@ -233,7 +224,6 @@ ON CONFLICT(id) DO UPDATE SET token_hash = $hash, name = $name WHERE runners.tok
                 if (!keep.Contains(r.GetString(0) + "|" + r.GetString(1))) drop.Add((r.GetString(0), r.GetString(1)));
         foreach (var (s, route) in drop)
             Update("UPDATE routes SET community = 0 WHERE segment_id = $s AND route = $r", ("$s", s), ("$r", route));
-        if (drop.Count > 0) RoutesChanged();
         return drop.Count;
     }
 
@@ -336,7 +326,6 @@ ON CONFLICT DO NOTHING RETURNING id";
             while (r.Read()) routeIds.Add(r.GetString(0));
         }
         int routes = Update("DELETE FROM routes WHERE segment_id = $s", ("$s", segmentId));
-        if (routes > 0) RoutesChanged();
         int runs = Update("DELETE FROM runs WHERE segment_id = $s", ("$s", segmentId));
         if (routes == 0 && runs == 0) return (0, "no such spot");
         foreach (long id in ids)
@@ -373,11 +362,8 @@ ON CONFLICT DO NOTHING RETURNING id";
         return File.Exists(path) ? ReadGz(path) : null;
     }
 
-    public void SaveStartState(string segmentId, string route, string text)
-    {
+    public void SaveStartState(string segmentId, string route, string text) =>
         WriteGz(StartStatePath(segmentId, route), text);
-        RoutesChanged();
-    }
 
     // --- admins -------------------------------------------------------------
 

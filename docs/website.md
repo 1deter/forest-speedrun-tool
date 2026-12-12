@@ -785,24 +785,20 @@ section**, apart from the runners' spots.
   them back from `/api/categories.txt` and checks a zone end is refused.
 
 - **The category's spot** (T-0453; author 2026-10-21, T-0414 D2: rejected,
-  so the runner sees why): a category that names a spot (`spot = <id>`, a
-  community run spot) and is not `start = newgame` judges every attempt
-  (finished or not) by `Attempts.SpotRule` (pure, tested; with StartEnd
-  into `Overall`'s `offRule` through `Attempts.OffRule`, at the log's
-  arrival and on every view): **red**, with the reason on the page, when
-  the log's `spot|<id>|<state>` line names another spot, no start state,
-  or a state that is not one of the spot's. `Attempts.SpotStates` reads
-  the spot's states from its **community** `routes` only (anyone can
-  upload a copy under the spot's id with their own state - a copy route
-  proves nothing): a route's SHA-256 `startstate` as is;
-  an older route's 8-digit FNV-1a (forgeable, T-0414 D4) never - its
-  SHA-256 is taken from the state the site stores for the route
-  (`Store.StartStateText`), and a route with no stored state gives none.
+  so the runner sees why): a category that names a spot (`spot = <id>`,
+  its official run spot) and is not `start = newgame` judges every
+  attempt (finished or not) by `Attempts.SpotRule` (pure, tested; with
+  StartEnd into `Overall`'s `offRule` through `Attempts.OffRule`, at the
+  log's arrival and on every view): **red**, with the reason on the page,
+  when the log's `spot|<id>|<state>` line names another spot, no start
+  state, or a state that is not the category's `starthash` - the SHA-256
+  of the official run spot's start state, set by an admin (/admin's
+  category form, *Start hash*; `RunCategory.StartHash`, a value that is
+  not 64 hex digits is refused). A spot category with no `starthash` has
+  no official start yet: every attempt is red ("has no official start
+  yet"). The site's `routes` (runners' captures and copies, any state)
+  never count, and an old 8-digit FNV-1a hash never matches (T-0414 D4).
   Red is never on a board, so the attempt does not count for the category.
-  A judged verdict holds while `Store.RoutesVersion` is unchanged (every
-  route change, community mark cleared, spot deleted or state kept bumps
-  it), so a route or state that reaches the site later turns it at the
-  next view.
 
 - **What counts**: a run mode attempt (`attempts`, docs/run-mode.md) whose
   category names a *published* category - by id, or by name as a run

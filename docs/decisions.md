@@ -1575,3 +1575,13 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   inventory and the survival book stay v1 work ("the end game tool for
   runners"). New tasks are checked against the open list before filing,
   so the list does not fill with duplicates.
+- **A run-spot category's start** (T-0453, 2026-12-12; a reading of the
+  decisions above by the design thread, *not* a new answer from the author
+  - for the author's next review): the only start a `spot =` category's
+  attempt counts from is the category's linked official run spot (a spot
+  with a run category and the game's own save, set by a signed-in admin
+  and accepted by the site; *Run starts through the game's own load*,
+  *Run spots are configured only in the run file*). The site holds it as
+  the category's `starthash` (that save's SHA-256), set by an admin until
+  T-0598's accept step sets it. Runners' captures and copies on the site
+  never count; a spot category with no `starthash` counts nothing.

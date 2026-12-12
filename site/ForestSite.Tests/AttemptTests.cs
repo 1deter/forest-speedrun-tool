@@ -1520,8 +1520,10 @@ public sealed class AttemptTests : IDisposable
 
     // --- T-0453: a category that names a spot ------------------------------
 
-    private static RunCategory SpotCategory(string spot = "s-0123456789ab") =>
-        new() { Id = "glitched-cave", Name = "Cave run", Version = 1, Status = "published", Spot = spot, AntiSplice = true };
+    private static readonly string StateA = new string('a', 64), StateB = new string('b', 64);
+
+    private static RunCategory SpotCategory(string spot = "s-0123456789ab", string startHash = null) =>
+        new() { Id = "glitched-cave", Name = "Cave run", Version = 1, Status = "published", Spot = spot, StartHash = startHash ?? StateA, AntiSplice = true };
 
     private static AttemptChain.Replay FromSpot(string spotId, string state)
     {
@@ -1534,76 +1536,52 @@ public sealed class AttemptTests : IDisposable
         return r;
     }
 
-    private static readonly string StateA = new string('a', 64), StateB = new string('b', 64);
-
     [Fact]
-    public void SpotRule_TheCategorysSpotAndState_NothingToSay()
+    public void SpotRule_TheCategorysSpotAndStartHash_NothingToSay()
     {
-        Assert.Empty(Attempts.SpotRule(FromSpot("s-0123456789ab", StateA), SpotCategory(), new HashSet<string> { StateB, StateA }));
-        Assert.Empty(Attempts.SpotRule(FromSpot("s-0123456789ab", StateA.ToUpperInvariant()), SpotCategory(), new HashSet<string> { StateA }));
+        Assert.Empty(Attempts.SpotRule(FromSpot("s-0123456789ab", StateA), SpotCategory()));
+        Assert.Empty(Attempts.SpotRule(FromSpot("s-0123456789ab", StateA.ToUpperInvariant()), SpotCategory()));
     }
 
     [Fact]
-    public void SpotRule_AnotherSpot_NoState_OrAnotherState_AreRed()
+    public void SpotRule_AnotherSpot_NoState_AnotherState_OrNoStartHash_AreRed()
     {
-        var states = new HashSet<string> { StateA };
-        string other = Assert.Single(Attempts.SpotRule(FromSpot("s-ffffffffffff", StateA), SpotCategory(), states));
+        string other = Assert.Single(Attempts.SpotRule(FromSpot("s-ffffffffffff", StateA), SpotCategory()));
         Assert.Equal("The attempt did not start from Cave run's spot (it started from spot s-ffffffffffff), so it does not count for Cave run.", other);
-        Assert.Contains("started from no spot", Assert.Single(Attempts.SpotRule(FromSpot("", StateA), SpotCategory(), states)));
-        Assert.Contains("does not say which start state", Assert.Single(Attempts.SpotRule(FromSpot("s-0123456789ab", ""), SpotCategory(), states)));
-        Assert.Contains("not Cave run's", Assert.Single(Attempts.SpotRule(FromSpot("s-0123456789ab", StateB), SpotCategory(), states)));
-        // The spot's old 8-digit hash is never accepted as is (T-0414 D4): only SHA-256 hashes are in `states`.
-        Assert.Single(Attempts.SpotRule(FromSpot("s-0123456789ab", "1234abcd"), SpotCategory(), states));
-        Assert.Single(Attempts.SpotRule(FromSpot("s-0123456789ab", StateA), SpotCategory(), new HashSet<string>()));
+        Assert.Contains("started from no spot", Assert.Single(Attempts.SpotRule(FromSpot("", StateA), SpotCategory())));
+        Assert.Contains("does not say which start state", Assert.Single(Attempts.SpotRule(FromSpot("s-0123456789ab", ""), SpotCategory())));
+        Assert.Contains("not Cave run's", Assert.Single(Attempts.SpotRule(FromSpot("s-0123456789ab", StateB), SpotCategory())));
+        Assert.Contains("not Cave run's", Assert.Single(Attempts.SpotRule(FromSpot("s-0123456789ab", "1234abcd"), SpotCategory())));   // an old 8-digit hash
+        // No official start set yet: nothing counts, whatever the log says.
+        Assert.Equal("Cave run has no official start yet, so no attempt counts for it.",
+                     Assert.Single(Attempts.SpotRule(FromSpot("s-0123456789ab", StateA), SpotCategory(startHash: ""))));
     }
 
     [Fact]
     public void SpotRule_NoSpot_OrANewGameCategory_NotJudged()
     {
-        var states = new HashSet<string>();
-        Assert.Empty(Attempts.SpotRule(FromSpot("s-ffffffffffff", "x"), SpotCategory(""), states));
+        Assert.Empty(Attempts.SpotRule(FromSpot("s-ffffffffffff", "x"), SpotCategory("")));
         var newGame = NewGameCategory();
         newGame.Spot = "s-0123456789ab";
-        Assert.Empty(Attempts.SpotRule(FromSpot("s-ffffffffffff", "x"), newGame, states));
-        Assert.Empty(Attempts.SpotRule(FromSpot("s-ffffffffffff", "x"), null, states));
+        Assert.Empty(Attempts.SpotRule(FromSpot("s-ffffffffffff", "x"), newGame));
+        Assert.Empty(Attempts.SpotRule(FromSpot("s-ffffffffffff", "x"), null));
     }
 
     [Fact]
-    public void SpotStates_SHA256Routes_AndOldRoutesRehashedFromTheirStoredState()
+    public void StartHash_ReadAndWritten_AWrongOneRefused()
     {
-        string dir = Path.Combine(Path.GetTempPath(), "forest-site-test-" + Guid.NewGuid().ToString("N"));
-        try
-        {
-            var store = new Store(dir);
-            var a = new Attempts(store, dir, () => Issued);
-            var state = new SavestateFile { Name = "cave", Level = "TheForest", Data = "level data 1" };
-            var other = new SavestateFile { Name = "cave", Level = "TheForest", Data = "level data 2" };
-            var stale = new SavestateFile { Name = "cave", Level = "TheForest", Data = "level data 3" };
-            void Route(string route, string startState, SavestateFile stored, bool community = true)
-            {
-                var seg = new Segment { Id = "s-0123456789ab", Name = "Cave", StartState = startState };
-                var sb = new StringBuilder();
-                SegmentFormat.WriteSegment(sb, seg, "\n");
-                store.SeeRoute(seg.Id, route, seg.Name, "", sb.ToString(), community, "someone", copy: !community);
-                if (stored != null) store.SaveStartState(seg.Id, route, stored.Write());
-            }
-            Route("r1", state.StateHash(), null);                              // SHA-256 named: taken as is
-            Route("r2", Segment.HashText(other.HashedText), other);           // the old FNV-1a, its state stored: re-hashed
-            Route("r3", Segment.HashText(stale.HashedText), null);            // the old FNV-1a, no state: nothing
-            Route("r4", Segment.HashText(stale.HashedText), state);           // a stored state that is not the named one: nothing
-            var forged = new SavestateFile { Name = "cave", Level = "TheForest", Data = "edited" };
-            Route("r5", forged.StateHash(), forged, community: false);        // a runner's copy under the spot's id (checker): nothing
-
-            var states = a.SpotStates("s-0123456789ab");
-            Assert.Equal(new HashSet<string> { state.StateHash(), other.StateHash() }, states);
-            Assert.DoesNotContain(Segment.HashText(other.HashedText), states);
-            Assert.Empty(a.SpotStates("s-ffffffffffff"));
-        }
-        finally { try { Directory.Delete(dir, true); } catch { } }
+        var c = RunCategory.Parse(SpotCategory(startHash: StateA).Format())[0];
+        Assert.Equal(StateA, c.StartHash);
+        Assert.Contains("starthash = " + StateA, c.Format());
+        Assert.Equal(StateB, RunCategory.Parse("[category]\nid = x\nname = X\nstarthash = " + StateB.ToUpperInvariant() + "\n")[0].StartHash);
+        var bad = RunCategory.Parse("[category]\nid = x\nname = X\nstarthash = 1234abcd\n")[0];
+        Assert.Equal("", bad.StartHash);
+        Assert.Contains(bad.Refused, w => w.StartsWith("starthash"));
+        Assert.DoesNotContain("starthash", SpotCategory(startHash: "").Format());
     }
 
     [Fact]
-    public void SpotRule_JudgedWhenTheLogArrives_AndOnTheAttemptsPage_OnlyTheCategorysSpotIsOnTheBoard()
+    public void SpotRule_JudgedWhenTheLogArrives_AndOnTheAttemptsPage_OnlyTheOfficialStartIsOnTheBoard()
     {
         string dir = Path.Combine(Path.GetTempPath(), "forest-site-test-" + Guid.NewGuid().ToString("N"));
         try
@@ -1612,20 +1590,22 @@ public sealed class AttemptTests : IDisposable
             var categories = new Categories(store, () => Issued);
             Assert.Null(categories.Save("glitched-cave", SpotCategory().Format(), "admin").error);
             var a = new Attempts(store, dir, () => Issued, categories);
-            var state = new SavestateFile { Name = "cave", Level = "TheForest", Data = "level data 1" };
-            var seg = new Segment { Id = "s-0123456789ab", Name = "Cave", StartState = state.StateHash() };
-            var sb = new StringBuilder();
-            SegmentFormat.WriteSegment(sb, seg, "\n");
-            store.SeeRoute(seg.Id, "r1", seg.Name, "", sb.ToString(), true);
+            const string spot = "s-0123456789ab";
+            // A runner's capture uploaded under the spot's id with its own state proves nothing.
+            var forged = new SavestateFile { Name = "cave", Level = "TheForest", Data = "edited" };
+            var copy = new Segment { Id = spot, Name = "Cave", StartState = forged.StateHash() };
+            var cb = new StringBuilder();
+            SegmentFormat.WriteSegment(cb, copy, "\n");
+            store.SeeRoute(spot, "copy", copy.Name, "", cb.ToString(), true);
 
             var rep = new RunReport { Attempt = 1, Started = "Normal", PluginVersion = Since, GameHash = RunReport.KnownGameHashes[0], Difficulty = "Normal",
                                       Category = "glitched-cave", CategoryVersion = 1 };
             string report = rep.Format();
-            string Log(string id, string spot, string hash, string runner = Runner)
+            string Log(string id, string spotId, string hash, string runner = Runner)
             {
                 var c = new AttemptChain();
-                c.Header(id, runner, "Runner", Since, "glitched-cave", spot, hash, "seed", new DateTime(2026, 12, 12, 12, 0, 0, DateTimeKind.Utc));
-                string nonce = System.Text.Json.JsonSerializer.SerializeToNode(a.Start(runner, id, "glitched-cave", spot).Body)!["nonce"]!.GetValue<string>();
+                c.Header(id, runner, "Runner", Since, "glitched-cave", spotId, hash, "seed", new DateTime(2026, 12, 12, 12, 0, 0, DateTimeKind.Utc));
+                string nonce = System.Text.Json.JsonSerializer.SerializeToNode(a.Start(runner, id, "glitched-cave", spotId).Body)!["nonce"]!.GetValue<string>();
                 c.Step(0, 0, true, 0, 0, 0, 0);
                 c.Nonce(300, nonce);
                 c.Step(1000, 1000, true, 0, 0, 0, 1000);
@@ -1634,39 +1614,25 @@ public sealed class AttemptTests : IDisposable
                 return c.Text + AttemptChain.ReportMarker + "\n" + report;
             }
             JsonNode Json(object o) => System.Text.Json.JsonSerializer.SerializeToNode(o);
+            string Verdict(object o) => Json(o)!["verdict"]!.GetValue<string>();
             string[] Why(JsonNode n) => n!["why"]!.AsArray().Select(x => x!.GetValue<string>()).ToArray();
 
-            var good = a.Log(Runner, AId(1), Log(AId(1), seg.Id, state.StateHash()));
-            Assert.Equal(200, good.Status);
-            Assert.Equal("green", Json(good.Body)!["verdict"]!.GetValue<string>());
-
-            var elsewhere = a.Log(Runner, AId(2), Log(AId(2), "s-ffffffffffff", state.StateHash()));
-            Assert.Equal("red", Json(elsewhere.Body)!["verdict"]!.GetValue<string>());
+            Assert.Equal("green", Verdict(a.Log(Runner, AId(1), Log(AId(1), spot, StateA)).Body));
+            var elsewhere = a.Log(Runner, AId(2), Log(AId(2), "s-ffffffffffff", StateA));
+            Assert.Equal("red", Verdict(elsewhere.Body));
             Assert.Contains(Why(Json(elsewhere.Body)), w => w.StartsWith("The attempt did not start from Cave run's spot"));
-            var wrongState = a.Log(Runner, AId(3), Log(AId(3), seg.Id, new string('b', 64)));
-            Assert.Equal("red", Json(wrongState.Body)!["verdict"]!.GetValue<string>());
+            Assert.Equal("red", Verdict(a.Log(Runner2, AId(3), Log(AId(3), spot, forged.StateHash(), Runner2)).Body));
 
             var view = Json(a.View(AId(2)));
             Assert.Equal("red", view!["verdict"]!.GetValue<string>());
             Assert.Contains(Why(view), w => w.StartsWith("The attempt did not start from Cave run's spot"));
-            Assert.Equal("green", Json(a.View(AId(1)))!["verdict"]!.GetValue<string>());
+            Assert.Equal("green", Verdict(a.View(AId(1))));
+            Assert.Equal("red", Verdict(a.View(AId(3))));
             Assert.Equal(1, Json(a.Official())!.AsArray().Single()!["count"]!.GetValue<int>());
 
-            // A runner's copy of the spot with their own state proves nothing (checker): still red.
-            var forged = new SavestateFile { Name = "cave", Level = "TheForest", Data = "edited" };
-            var copy = new Segment { Id = seg.Id, Name = "Cave", StartState = forged.StateHash() };
-            var cb = new StringBuilder();
-            SegmentFormat.WriteSegment(cb, copy, "\n");
-            store.SeeRoute(seg.Id, "copy", copy.Name, "", cb.ToString(), false, Runner, copy: true);
-            var forgedRun = a.Log(Runner2, AId(4), Log(AId(4), seg.Id, forged.StateHash(), Runner2));
-            Assert.Equal("red", Json(forgedRun.Body)!["verdict"]!.GetValue<string>());
-            Assert.Equal("red", Json(a.View(AId(4)))!["verdict"]!.GetValue<string>());
-
-            // A community route added later for that state (the spot's second route): the cached
-            // verdicts do not hold, the attempt turns green on the next view and on the board.
-            store.SeeRoute(seg.Id, "r2", copy.Name, "", cb.ToString(), true);
-            Assert.Equal("green", Json(a.View(AId(4)))!["verdict"]!.GetValue<string>());
-            Assert.Equal(2, Json(a.Official())!.AsArray().Single()!["count"]!.GetValue<int>());
+            // The admin takes the start hash off (a new category version): the attempt names version 1, still judged by it.
+            Assert.Null(categories.Save("glitched-cave", SpotCategory(startHash: "").Format(), "admin").error);
+            Assert.Equal("green", Verdict(a.View(AId(1))));
         }
         finally
         {

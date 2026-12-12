@@ -132,6 +132,11 @@ namespace ForestOverlay.Data
         public string Creative = "any";
         public string Multiplayer = "any";
         public string Spot = "";
+        /// The SHA-256 (64 hex digits, lower case) of the official run
+        /// spot's start state - the only start a `spot =` category's attempt
+        /// counts from on the site (T-0453); "" = none set yet, so nothing
+        /// counts. Set by an admin (later by T-0598's accept step).
+        public string StartHash = "";
         /// The moderators' suggested plane spawn: a PlaneSites marker, ""
         /// when none (T-0545). An unknown marker is dropped when read.
         public string Spawn = "";
@@ -354,6 +359,13 @@ namespace ForestOverlay.Data
                     case "creative": c.Creative = OneOf(value, "any", "any", "yes", "no"); break;
                     case "multiplayer": c.Multiplayer = OneOf(value, "any", "any", "yes", "no"); break;
                     case "spot": c.Spot = value.Trim(); break;
+                    case "starthash":
+                    {
+                        string h = value.Trim().ToLowerInvariant();
+                        if (IsStateHash(h)) c.StartHash = h;
+                        else if (h.Length > 0) c.Refused.Add("starthash must be the start state's SHA-256 (64 hex digits)");
+                        break;
+                    }
                     case "spawn": c.Spawn = PlaneSites.Find(value.Trim()) != null ? value.Trim() : ""; break;
                     case "start": c.Start = OneOf(value, StartByHand, StartByHand, StartNewGame); break;
                     case "clock":
@@ -413,6 +425,7 @@ namespace ForestOverlay.Data
             Line(sb, "creative", Creative);
             Line(sb, "multiplayer", Multiplayer);
             if (Spot.Length > 0) Line(sb, "spot", Spot);
+            if (StartHash.Length > 0) Line(sb, "starthash", StartHash);
             if (Spawn.Length > 0) Line(sb, "spawn", Spawn);
             if (Start != StartByHand) Line(sb, "start", Start);
             if (Clock != ClockFirstInput) Line(sb, "clock", Clock);
@@ -482,6 +495,18 @@ namespace ForestOverlay.Data
             for (int i = 0; i < list.Count; i++)
                 if (string.Equals(list[i].Name, want, StringComparison.OrdinalIgnoreCase)) return list[i];
             return null;
+        }
+
+        /// A start state's SHA-256 as `starthash` holds it: 64 lower-case hex digits.
+        public static bool IsStateHash(string s)
+        {
+            if (s == null || s.Length != 64) return false;
+            for (int i = 0; i < s.Length; i++)
+            {
+                char ch = s[i];
+                if (!((ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f'))) return false;
+            }
+            return true;
         }
 
         private static string OneOf(string value, string fallback, params string[] allowed)
