@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-278 prefixes from 1095 log calls.
+278 prefixes from 1096 log calls.
 
 ## `ActionReaders`
 
@@ -1317,10 +1317,11 @@ Written by NewGameStart.cs; info / warning.
 - info `New game start: '<p.Name>' (<..>) - <..>the title's New Game at <p.NewGameDifficulty>, fast-forward x<..>.`
 - warning `New game start: <_bindError>`
 - warning `New game start: <_bindError> - new-game run spots cannot start.`
-- info `New game start: <_preset.NewGameDifficulty>, site <_preset.NewGameSpawn> <_pickNote>, control after <..> s (fast-forward <..> s real time, <_forwardFrames> frames); clock <..> s, time of day <..>; Health <..>, Energy <..>, at <..>, <..>, <..>; <..>; <_slotNote><..>.`
+- info `New game start: <_preset.NewGameDifficulty>, site <_preset.NewGameSpawn> <_pickNote>, control after <..> s (fast-forward <..> s real time, <_forwardFrames> frames<..>); clock <..> s, time of day <..>; Health <..>, Energy <..>, at <..>, <..>, <..>; <..>; <_slotNote><..>.`
 - warning `New game start: FMOD_StudioSystem.instance / LowLevelSystem not found - the start is not muted.`
 - warning `New game start: continuation failed: <ex.Message>`
 - warning `New game start: could not patch: <ex>`
+- warning `New game start: no LateUpdate watch (<ex.Message>) - control is seen a frame later.`
 - info `New game start: the plane after <..> s - <..>; the skip pressed.`
 - info `New game start: the plane pick and the skip input patched.`
 
