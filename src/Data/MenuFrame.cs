@@ -1,0 +1,198 @@
+using System;
+
+namespace ForestOverlay.Data
+{
+    // ------------------------------------------------------------------
+    // The fullscreen menu's frame (T-0622; the okayed mock rev 10,
+    // docs/mocks/T-0622.html). Everything is in the game's menu units: the
+    // screen is 800 units high at every resolution (the pause menu's
+    // UIRoot, docs/game-notes.md *How the pause menu is built*), so one
+    // unit is Screen.height / 800 pixels and the width is 800 x the aspect.
+    // Pure: the draw code asks, this answers.
+    // ------------------------------------------------------------------
+    public static class MenuFrame
+    {
+        public const float Height = 800f;
+        /// The game's left edge: its Options rows and the pause list sit 72-76 units in.
+        public const float Margin = 72f;
+        /// The title row's top (FOREST OVERLAY and EDIT HUD share it).
+        public const float TitleTop = 24f;
+        /// The tab row is centred on this line, so a smaller tab size keeps the space above and below even.
+        public const float TabCentre = 80.5f;
+        public const float ContentTop = 126f;
+        public const float ContentBottom = 712f;
+        public const float BackTop = 730f;
+
+        /// Pixels per unit.
+        public static float Scale(int screenH) { return screenH < 1 ? 1f : screenH / Height; }
+
+        /// The screen's width in units.
+        public static float Width(int screenW, int screenH) { return screenH < 1 ? screenW : screenW * Height / screenH; }
+
+        /// A tab's width (what the 72-unit edges leave).
+        public static float ContentWidth(float screenUnitsW) { return Math.Max(200f, screenUnitsW - Margin * 2f); }
+
+        public static float ContentHeight { get { return ContentBottom - ContentTop; } }
+
+        /// The Runs tab packs tighter below this content width (4:3 is ~923 units, 16:9 ~1278).
+        public const float NarrowBelow = 1100f;
+
+        public static bool Narrow(float contentWidth) { return contentWidth < NarrowBelow; }
+    }
+
+    /// The tab row's size steps: the game's own tab size when the row fits,
+    /// else the largest step down that does (the practice file's longer row).
+    public static class MenuTabs
+    {
+        public static readonly int[] Sizes = { 30, 26, 22, 19 };
+        public static readonly float[] Gaps = { 44f, 34f, 26f, 20f };
+
+        /// The row's width at a step: the tabs' widths and the gaps between.
+        public static float RowWidth(float[] tabWidths, int count, float gap)
+        {
+            float w = 0f;
+            for (int i = 0; i < count; i++) w += tabWidths[i];
+            return count > 1 ? w + gap * (count - 1) : w;
+        }
+
+        /// The first step whose row fits `avail`; the last step when none does.
+        /// `widths[step][tab]` are the tabs' measured widths at that step's size.
+        public static int Pick(float[][] widths, int count, float avail)
+        {
+            int last = Sizes.Length - 1;
+            for (int s = 0; s < Sizes.Length && s < widths.Length; s++)
+            {
+                if (RowWidth(widths[s], count, Gaps[s]) <= avail) return s;
+                last = s;
+            }
+            return last;
+        }
+    }
+
+    /// Whole-row scrolling for the menu's lists: the wheel moves one row, so
+    /// a row is never cut by the frame and no two table lines meet.
+    public static class RowScroll
+    {
+        public static int MaxFirst(int total, int visible) { return Math.Max(0, total - Math.Max(1, visible)); }
+
+        public static int Clamp(int first, int total, int visible)
+        {
+            int max = MaxFirst(total, visible);
+            return first < 0 ? 0 : first > max ? max : first;
+        }
+
+        /// The wheel's rows: IMGUI reports about 3 per notch and sums notches
+        /// in one frame; down (positive) is further down the list. One notch = one row.
+        public static int WheelRows(float deltaY)
+        {
+            if (deltaY == 0f) return 0;
+            int n = (int)Math.Round(Math.Abs(deltaY) / 3f);
+            if (n < 1) n = 1;
+            return deltaY > 0f ? n : -n;
+        }
+
+        public static int Wheel(int first, float deltaY, int total, int visible)
+        {
+            return Clamp(first + WheelRows(deltaY), total, visible);
+        }
+
+        /// The scroll bar's block inside a track of `track` units.
+        public static void Thumb(float track, int total, int visible, int first, float minLen, out float offset, out float length)
+        {
+            if (total <= visible || total <= 0 || track <= 0f) { offset = 0f; length = track; return; }
+            length = Math.Max(minLen, track * visible / total);
+            if (length > track) length = track;
+            int max = MaxFirst(total, visible);
+            offset = max == 0 ? 0f : (track - length) * Clamp(first, total, visible) / max;
+        }
+
+        /// The first row for a block dragged to `offset` (the inverse of Thumb).
+        public static int FirstAt(float track, float length, float offset, int total, int visible)
+        {
+            int max = MaxFirst(total, visible);
+            float room = track - length;
+            if (max == 0 || room <= 0f) return 0;
+            return Clamp((int)Math.Round(offset / room * max), total, visible);
+        }
+
+        /// Where YOUR row is drawn: sticky to the bottom edge while it is below
+        /// the view, in place at its rank, sticky to the top once scrolled past
+        /// (one row, not a pinned copy). Returns the slot (0 = the top row of
+        /// the view) and the place; -1 when there is no such row.
+        public static int StickySlot(int yourIndex, int first, int visible, out StickyPlace place)
+        {
+            place = StickyPlace.None;
+            if (yourIndex < 0 || visible < 1) return -1;
+            if (yourIndex < first) { place = StickyPlace.Top; return 0; }
+            if (yourIndex >= first + visible) { place = StickyPlace.Bottom; return visible - 1; }
+            place = StickyPlace.InPlace;
+            return yourIndex - first;
+        }
+    }
+
+    public enum StickyPlace { None, Top, InPlace, Bottom }
+
+    /// Which element draws which table line (the okayed mock: no line ever
+    /// doubles, at any scroll position): every row draws only its TOP line,
+    /// a heading none, a list's frame one bottom line, TOTAL only its bottom line.
+    public static class TableLines
+    {
+        public enum Kind { Heading, Row, ListFrame, Total }
+
+        public static bool Top(Kind k) { return k == Kind.Row; }
+        public static bool Bottom(Kind k) { return k == Kind.ListFrame || k == Kind.Total; }
+
+        /// A list of `rows` whole rows: the rows, then the frame's one line.
+        public static float ListHeight(int rows, float rowH, float line) { return rows * rowH + line; }
+
+        /// The y of every line a list draws with its first row at `first`, rows
+        /// `visible` high, written into `ys` (rows' tops, then the frame's bottom
+        /// line); returns the count. They are all different: a line is drawn once.
+        public static int Ys(int visible, float rowH, float line, float[] ys)
+        {
+            int n = 0;
+            for (int i = 0; i < visible && n < ys.Length; i++) ys[n++] = i * rowH;
+            if (n < ys.Length) ys[n++] = visible * rowH;
+            return n;
+        }
+    }
+
+    /// The Runs tab's table columns and the sign every delta reads in.
+    public static class MenuColumns
+    {
+        /// Fixed column widths (the flexible first column takes the rest), wide / narrow:
+        /// your run: TIME, SEGMENT, [BEST SEGMENT], VS.
+        public static float[] Own(bool narrow)
+        {
+            return narrow ? new[] { 84f, 84f, 140f } : new[] { 104f, 104f, 126f, 160f };
+        }
+
+        /// A board run against your pick: THEM, the pick, SEGMENT.
+        public static float[] Them(bool narrow)
+        {
+            return narrow ? new[] { 90f, 140f, 90f } : new[] { 120f, 170f, 120f };
+        }
+
+        /// The board list: #, RUNNER (flexible), TIME, DELTA.
+        public static float[] Board(bool narrow)
+        {
+            return narrow ? new[] { 38f, 96f, 76f } : new[] { 46f, 110f, 90f };
+        }
+
+        /// 4:3 drops the BEST SEGMENT column.
+        public static bool ShowBestSegment(bool narrow) { return !narrow; }
+
+        /// A delta from the runner's side: + (red) = you lose time. `them` and
+        /// `you` are the two times, seconds; NaN stays NaN.
+        public static double YourSide(double them, double you) { return you - them; }
+
+        /// The own-run table's last column head: "VS BEST", "VS AVERAGE", "VS BEST SEGMENTS",
+        /// "VS <RUNNER>" for a board run.
+        public static string VsHead(string compareName)
+        {
+            string n = (compareName ?? "").ToUpperInvariant();
+            if (n.StartsWith("MY ")) n = n.Substring(3);
+            return "VS " + n;
+        }
+    }
+}

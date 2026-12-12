@@ -35,7 +35,19 @@ namespace ForestOverlay.Data
         /// straight back into it.
         public bool ReopenPending { get; private set; }
 
-        public void Open() { OverlayOpen = true; ReopenPending = false; }
+        public void Open() { OverlayOpen = true; ReopenPending = false; PausedByUs = false; }
+
+        /// F2 paused the game itself (T-0622): the menu is open over a pause the
+        /// overlay made, so BACK / Esc close the menu AND unpause - there is no
+        /// pause list to go back to. False when the overlay was opened from the
+        /// pause menu's own entry (BACK then goes back to the list).
+        public bool PausedByUs { get; private set; }
+
+        /// F2 opened the menu over a pause the overlay just made.
+        public void OpenPaused() { OverlayOpen = true; ReopenPending = false; PausedByUs = true; }
+
+        /// Reads and clears PausedByUs: true once, when the menu closes and the pause is to end.
+        public bool TakePausedByUs() { bool b = PausedByUs; PausedByUs = false; return b; }
 
         public PauseBackStep Press(bool textBoxFocused)
         {
@@ -54,6 +66,7 @@ namespace ForestOverlay.Data
         {
             if (!OverlayOpen) return false;
             OverlayOpen = false;
+            if (PausedByUs) return false;   // F2's pause ended some other way: nothing to reopen, no list to bring back
             if (ReopenInOverlay) { ReopenPending = true; return false; }
             return true;
         }

@@ -97,6 +97,72 @@ namespace ForestOverlay.Data
             return top;
         }
 
+        // --- the open list drawn OVER its box (T-0622, the okayed mock) ---------
+        // One panel: the pick on top where the box was, the other choices under
+        // it, the pick not repeated; a group heading with nothing left under it goes.
+
+        public const float BoxH = 32f;       // the box in the fullscreen menu
+        public const float OverRowH = 30f;   // the panel's rows
+
+        /// The item indexes the open panel lists under the pick, in order.
+        public static int OverRows(DropdownItem[] items, int selected, int[] rows)
+        {
+            int n = 0;
+            for (int i = 0; i < items.Length && n < rows.Length; i++)
+            {
+                if (i == selected) continue;
+                if (items[i].Header)
+                {
+                    int next = i + 1;
+                    if (next == selected) next++;
+                    if (next >= items.Length || items[next].Header) continue;
+                }
+                rows[n++] = i;
+            }
+            return n;
+        }
+
+        /// The panel's height: the pick's row, then the rows from `first` while they fit `maxH`.
+        public static float OverHeight(DropdownItem[] items, int[] rows, int n, int first, int shown, float pickH, float rowH, float headerH)
+        {
+            float h = pickH + 2f;
+            for (int k = first; k < first + shown && k < n; k++) h += items[rows[k]].Header ? headerH : rowH;
+            return h;
+        }
+
+        /// How many rows (from `first`) fit under the pick inside `maxH`.
+        public static int OverFit(DropdownItem[] items, int[] rows, int n, int first, float maxH, float pickH, float rowH, float headerH)
+        {
+            float h = pickH + 2f;
+            int shown = 0;
+            for (int k = first; k < n; k++)
+            {
+                float rh = items[rows[k]].Header ? headerH : rowH;
+                if (h + rh > maxH && shown > 0) break;
+                h += rh;
+                shown++;
+            }
+            return shown;
+        }
+
+        /// What a click at (x, y) hit in the open panel: an item index (the
+        /// option), -2 the pick's row (closes it), -1 a heading, a gap or outside.
+        public static int HitOver(DropdownItem[] items, int[] rows, int n, int first, int shown, float left, float top, float width,
+                                  float pickH, float rowH, float headerH, float x, float y)
+        {
+            if (x < left || x >= left + width || y < top) return -1;
+            float t = top + 1f;
+            if (y < t + pickH) return -2;
+            t += pickH;
+            for (int k = first; k < first + shown && k < n; k++)
+            {
+                float rh = items[rows[k]].Header ? headerH : rowH;
+                if (y < t + rh) return items[rows[k]].Header ? -1 : rows[k];
+                t += rh;
+            }
+            return -1;
+        }
+
         /// The first option whose text is `text` (case-insensitive), -1 if none.
         public static int IndexOf(DropdownItem[] items, string text)
         {
