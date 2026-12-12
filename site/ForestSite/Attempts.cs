@@ -189,7 +189,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             _store.Update("INSERT INTO attempt_items (attempt_id, kind, text) VALUES ($id, $k, $t) ON CONFLICT DO NOTHING",
                 ("$id", id), ("$k", kind), ("$t", Short(item, 200)));
         var category = CategoryOf(report);
-        var (overall, all) = Overall(verdict, why, r.Report, Allowed(), category, Texts(Implausibles(r)), StartEnd(r, category));
+        var (overall, all) = Overall(verdict, why, r.Report, Allowed(), category, Texts(Implausibles(r)), OffRule(r, category));
         return new(200, new { verdict = overall, why = all });
     }
 
@@ -735,7 +735,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         }).ToList();
         var eventGroups = EventGroups(notes).Select(g => new { id = g.Id, label = g.Label, count = g.Count }).ToList();
         var implausible = Implausibles(replay);
-        var (verdict, all) = Overall(row.Verdict, why, report, allowed, cat, Texts(implausible), StartEnd(replay, cat));
+        var (verdict, all) = Overall(row.Verdict, why, report, allowed, cat, Texts(implausible), OffRule(replay, cat));
         var (_, list) = JudgeReport(report, allowed, null, cat);
         var j = new Judged(row.LogMs.Value, allowedVersion, parsed.Category ?? "", parsed.CategoryVersion, cat != null, text.Length,
             replay.Plugin, replay.Started, parsed.StartedAt, parsed.Started, replay.Flags.Count, Categories.View(cat), moves,
@@ -1429,6 +1429,68 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
         else if (off < -StartEarlyMs)
             bad.Add("The clock did not start at the category's start (" + rule + "): it started " + Tenths(-off) + " s earlier.");
         return bad;
+    }
+
+    /// Everything that makes an attempt red against its category's rules,
+    /// codes or not: where the clock started and ended (StartEnd), and the
+    /// spot it started from (SpotRule, T-0453).
+    private List<string> OffRule(AttemptChain.Replay r, RunCategory category)
+    {
+        var bad = StartEnd(r, category);
+        if (category != null && category.Spot.Length > 0 && !category.StartsAsNewGame)
+            bad.AddRange(SpotRule(r, category, SpotStates(category.Spot)));
+        return bad;
+    }
+
+    /// Why an attempt of a category that names a spot (`spot = <id>`, a
+    /// community run spot) does not count for it (red, T-0453; author
+    /// 2026-10-21, T-0414 D2: rejected, so the runner sees why); empty when
+    /// it started from that spot's start state, or when the category names
+    /// no spot or starts as a new game. `states`: the SHA-256 of each of
+    /// the spot's start states the site knows (SpotStates).
+    public static List<string> SpotRule(AttemptChain.Replay r, RunCategory category, ICollection<string> states)
+    {
+        var bad = new List<string>();
+        if (r == null || r.Error != null || category == null || category.Spot.Length == 0 || category.StartsAsNewGame) return bad;
+        if (r.SpotId != category.Spot)
+        {
+            bad.Add("The attempt did not start from " + category.Name + "'s spot (it started from " +
+                    (r.SpotId.Length > 0 ? "spot " + r.SpotId : "no spot") + "), so it does not count for " + category.Name + ".");
+            return bad;
+        }
+        if (r.SpotState.Length == 0)
+            bad.Add("The log does not say which start state the spot loaded, so it cannot count for " + category.Name + ".");
+        else if (states == null || !states.Contains(r.SpotState.ToLowerInvariant()))
+            bad.Add("The spot loaded a start state that is not " + category.Name + "'s, so the attempt does not count for it.");
+        return bad;
+    }
+
+    /// The SHA-256 start-state hashes of a spot's routes (lower-case hex).
+    /// A route named the old way (8-digit FNV-1a, forgeable: T-0414 D4) is
+    /// hashed again from the state the site stores for it; one the site has
+    /// no state for adds nothing - its old hash is never accepted.
+    public HashSet<string> SpotStates(string segmentId)
+    {
+        var states = new HashSet<string>(StringComparer.Ordinal);
+        var routes = new List<(string route, string block)>();
+        using (var c = _store.Open())
+        using (var cmd = c.CreateCommand())
+        {
+            cmd.CommandText = "SELECT route, block FROM routes WHERE segment_id = $s";
+            cmd.Parameters.AddWithValue("$s", segmentId);
+            using var rd = cmd.ExecuteReader();
+            while (rd.Read()) routes.Add((rd.GetString(0), rd.IsDBNull(1) ? "" : rd.GetString(1)));
+        }
+        foreach (var (route, block) in routes)
+        {
+            string named = Runs.ParseBlock(block).StartState ?? "";
+            if (named.Length == 64) { states.Add(named.ToLowerInvariant()); continue; }
+            string text = _store.StartStateText(segmentId, route);
+            if (text == null) continue;
+            SavestateFile f = SavestateFile.Parse(text, out _);
+            if (f != null && (named.Length == 0 || f.StateMatches(named))) states.Add(f.StateHash());
+        }
+        return states;
     }
 
     private static string Tenths(long ms) => (ms / 1000.0).ToString("0.0", CultureInfo.InvariantCulture);

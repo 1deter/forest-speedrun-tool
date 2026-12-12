@@ -1518,6 +1518,145 @@ public sealed class AttemptTests : IDisposable
         new() { Id = "any-normal", Name = "Any% - Normal", Version = 1, Status = "published", Difficulty = "normal", Start = RunCategory.StartNewGame,
                 Clock = clock, EndEvent = end, AntiSplice = antiSplice };
 
+    // --- T-0453: a category that names a spot ------------------------------
+
+    private static RunCategory SpotCategory(string spot = "s-0123456789ab") =>
+        new() { Id = "glitched-cave", Name = "Cave run", Version = 1, Status = "published", Spot = spot, AntiSplice = true };
+
+    private static AttemptChain.Replay FromSpot(string spotId, string state)
+    {
+        var c = new AttemptChain();
+        c.Header(Id, Runner, "Runner", Since, "glitched-cave", spotId, state, "seed", new DateTime(2026, 12, 12, 12, 0, 0, DateTimeKind.Utc));
+        c.Step(0, -1, true, 0, 0, 0);
+        c.End(1000, "finished", 900);
+        var r = AttemptChain.Read(c.Text + AttemptChain.ReportMarker + "\n");
+        Assert.Null(r.Error);
+        return r;
+    }
+
+    private static readonly string StateA = new string('a', 64), StateB = new string('b', 64);
+
+    [Fact]
+    public void SpotRule_TheCategorysSpotAndState_NothingToSay()
+    {
+        Assert.Empty(Attempts.SpotRule(FromSpot("s-0123456789ab", StateA), SpotCategory(), new HashSet<string> { StateB, StateA }));
+        Assert.Empty(Attempts.SpotRule(FromSpot("s-0123456789ab", StateA.ToUpperInvariant()), SpotCategory(), new HashSet<string> { StateA }));
+    }
+
+    [Fact]
+    public void SpotRule_AnotherSpot_NoState_OrAnotherState_AreRed()
+    {
+        var states = new HashSet<string> { StateA };
+        string other = Assert.Single(Attempts.SpotRule(FromSpot("s-ffffffffffff", StateA), SpotCategory(), states));
+        Assert.Equal("The attempt did not start from Cave run's spot (it started from spot s-ffffffffffff), so it does not count for Cave run.", other);
+        Assert.Contains("started from no spot", Assert.Single(Attempts.SpotRule(FromSpot("", StateA), SpotCategory(), states)));
+        Assert.Contains("does not say which start state", Assert.Single(Attempts.SpotRule(FromSpot("s-0123456789ab", ""), SpotCategory(), states)));
+        Assert.Contains("not Cave run's", Assert.Single(Attempts.SpotRule(FromSpot("s-0123456789ab", StateB), SpotCategory(), states)));
+        // The spot's old 8-digit hash is never accepted as is (T-0414 D4): only SHA-256 hashes are in `states`.
+        Assert.Single(Attempts.SpotRule(FromSpot("s-0123456789ab", "1234abcd"), SpotCategory(), states));
+        Assert.Single(Attempts.SpotRule(FromSpot("s-0123456789ab", StateA), SpotCategory(), new HashSet<string>()));
+    }
+
+    [Fact]
+    public void SpotRule_NoSpot_OrANewGameCategory_NotJudged()
+    {
+        var states = new HashSet<string>();
+        Assert.Empty(Attempts.SpotRule(FromSpot("s-ffffffffffff", "x"), SpotCategory(""), states));
+        var newGame = NewGameCategory();
+        newGame.Spot = "s-0123456789ab";
+        Assert.Empty(Attempts.SpotRule(FromSpot("s-ffffffffffff", "x"), newGame, states));
+        Assert.Empty(Attempts.SpotRule(FromSpot("s-ffffffffffff", "x"), null, states));
+    }
+
+    [Fact]
+    public void SpotStates_SHA256Routes_AndOldRoutesRehashedFromTheirStoredState()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "forest-site-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var store = new Store(dir);
+            var a = new Attempts(store, dir, () => Issued);
+            var state = new SavestateFile { Name = "cave", Level = "TheForest", Data = "level data 1" };
+            var other = new SavestateFile { Name = "cave", Level = "TheForest", Data = "level data 2" };
+            var stale = new SavestateFile { Name = "cave", Level = "TheForest", Data = "level data 3" };
+            void Route(string route, string startState, SavestateFile stored)
+            {
+                var seg = new Segment { Id = "s-0123456789ab", Name = "Cave", StartState = startState };
+                var sb = new StringBuilder();
+                SegmentFormat.WriteSegment(sb, seg, "\n");
+                store.SeeRoute(seg.Id, route, seg.Name, "", sb.ToString(), true);
+                if (stored != null) store.SaveStartState(seg.Id, route, stored.Write());
+            }
+            Route("r1", state.StateHash(), null);                              // SHA-256 named: taken as is
+            Route("r2", Segment.HashText(other.HashedText), other);           // the old FNV-1a, its state stored: re-hashed
+            Route("r3", Segment.HashText(stale.HashedText), null);            // the old FNV-1a, no state: nothing
+            Route("r4", Segment.HashText(stale.HashedText), state);           // a stored state that is not the named one: nothing
+
+            var states = a.SpotStates("s-0123456789ab");
+            Assert.Equal(new HashSet<string> { state.StateHash(), other.StateHash() }, states);
+            Assert.DoesNotContain(Segment.HashText(other.HashedText), states);
+            Assert.Empty(a.SpotStates("s-ffffffffffff"));
+        }
+        finally { try { Directory.Delete(dir, true); } catch { } }
+    }
+
+    [Fact]
+    public void SpotRule_JudgedWhenTheLogArrives_AndOnTheAttemptsPage_OnlyTheCategorysSpotIsOnTheBoard()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "forest-site-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var store = new Store(dir);
+            var categories = new Categories(store, () => Issued);
+            Assert.Null(categories.Save("glitched-cave", SpotCategory().Format(), "admin").error);
+            var a = new Attempts(store, dir, () => Issued, categories);
+            var state = new SavestateFile { Name = "cave", Level = "TheForest", Data = "level data 1" };
+            var seg = new Segment { Id = "s-0123456789ab", Name = "Cave", StartState = state.StateHash() };
+            var sb = new StringBuilder();
+            SegmentFormat.WriteSegment(sb, seg, "\n");
+            store.SeeRoute(seg.Id, "r1", seg.Name, "", sb.ToString(), true);
+
+            var rep = new RunReport { Attempt = 1, Started = "Normal", PluginVersion = Since, GameHash = RunReport.KnownGameHashes[0], Difficulty = "Normal",
+                                      Category = "glitched-cave", CategoryVersion = 1 };
+            string report = rep.Format();
+            string Log(string id, string spot, string hash)
+            {
+                var c = new AttemptChain();
+                c.Header(id, Runner, "Runner", Since, "glitched-cave", spot, hash, "seed", new DateTime(2026, 12, 12, 12, 0, 0, DateTimeKind.Utc));
+                string nonce = System.Text.Json.JsonSerializer.SerializeToNode(a.Start(Runner, id, "glitched-cave", spot).Body)!["nonce"]!.GetValue<string>();
+                c.Step(0, 0, true, 0, 0, 0, 0);
+                c.Nonce(300, nonce);
+                c.Step(1000, 1000, true, 0, 0, 0, 1000);
+                c.Step(2000, 2000, true, 0, 0, 0, 2000);
+                c.End(2500, "finished", 2500);
+                return c.Text + AttemptChain.ReportMarker + "\n" + report;
+            }
+            JsonNode Json(object o) => System.Text.Json.JsonSerializer.SerializeToNode(o);
+            string[] Why(JsonNode n) => n!["why"]!.AsArray().Select(x => x!.GetValue<string>()).ToArray();
+
+            var good = a.Log(Runner, AId(1), Log(AId(1), seg.Id, state.StateHash()));
+            Assert.Equal(200, good.Status);
+            Assert.Equal("green", Json(good.Body)!["verdict"]!.GetValue<string>());
+
+            var elsewhere = a.Log(Runner, AId(2), Log(AId(2), "s-ffffffffffff", state.StateHash()));
+            Assert.Equal("red", Json(elsewhere.Body)!["verdict"]!.GetValue<string>());
+            Assert.Contains(Why(Json(elsewhere.Body)), w => w.StartsWith("The attempt did not start from Cave run's spot"));
+            var wrongState = a.Log(Runner, AId(3), Log(AId(3), seg.Id, new string('b', 64)));
+            Assert.Equal("red", Json(wrongState.Body)!["verdict"]!.GetValue<string>());
+
+            var view = Json(a.View(AId(2)));
+            Assert.Equal("red", view!["verdict"]!.GetValue<string>());
+            Assert.Contains(Why(view), w => w.StartsWith("The attempt did not start from Cave run's spot"));
+            Assert.Equal("green", Json(a.View(AId(1)))!["verdict"]!.GetValue<string>());
+            Assert.Equal(1, Json(a.Official())!.AsArray().Single()!["count"]!.GetValue<int>());
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
     [Fact]
     public void StartEnd_ARunByTheCategorysRule_NothingToSay()
     {

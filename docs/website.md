@@ -784,6 +784,20 @@ section**, apart from the runners' spots.
   end*. `scripts/site-smoke.py` saves a category with both fields, reads
   them back from `/api/categories.txt` and checks a zone end is refused.
 
+- **The category's spot** (T-0453; author 2026-10-21, T-0414 D2: rejected,
+  so the runner sees why): a category that names a spot (`spot = <id>`, a
+  community run spot) and is not `start = newgame` judges every attempt
+  (finished or not) by `Attempts.SpotRule` (pure, tested; with StartEnd
+  into `Overall`'s `offRule` through `Attempts.OffRule`, at the log's
+  arrival and on every view): **red**, with the reason on the page, when
+  the log's `spot|<id>|<state>` line names another spot, no start state,
+  or a state that is not one of the spot's. `Attempts.SpotStates` reads
+  the spot's states from `routes`: a route's SHA-256 `startstate` as is;
+  an older route's 8-digit FNV-1a (forgeable, T-0414 D4) never - its
+  SHA-256 is taken from the state the site stores for the route
+  (`Store.StartStateText`), and a route with no stored state gives none.
+  Red is never on a board, so the attempt does not count for the category.
+
 - **What counts**: a run mode attempt (`attempts`, docs/run-mode.md) whose
   category names a *published* category - by id, or by name as a run
   spot's `run = ` can (`Categories.IsPublished` reads it the same way) -
