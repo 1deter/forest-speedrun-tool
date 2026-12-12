@@ -565,7 +565,7 @@ namespace ForestOverlay.Modules
             if (!ReferenceEquals(_youFor, b) || _youVer != b.Version)
             {
                 _youFor = b; _youVer = b.Version;
-                _ownId = _timer != null ? _timer.RunnerIdNow() ?? "" : "";
+                _ownId = _timer != null ? _timer.SiteRunnerIdNow() ?? "" : "";
                 _you = RunsBoard.FindYou(b.Data, _ownId);
             }
             return _you;

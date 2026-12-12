@@ -272,6 +272,14 @@ namespace ForestOverlay.Modules
             return legacy != null && legacy != RunnerIdNow() ? legacy : null;
         }
 
+        /// The id the website knows this runner by (RunUploadModule.SiteRunnerId):
+        /// for matching website data, never for stamping.
+        public string SiteRunnerIdNow()
+        {
+            string id = _upload != null ? _upload.SiteRunnerId() : null;
+            return id ?? RunnerIdNow();
+        }
+
         /// An attempt's runner id is this runner's, now or before the move.
         public bool IsOwnRunner(string runnerId)
         {

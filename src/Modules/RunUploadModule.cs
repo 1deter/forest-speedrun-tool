@@ -422,13 +422,13 @@ namespace ForestOverlay.Modules
         // the move first (EnsureMoved); only an attempt log from before,
         // naming the old id, goes before the move (PumpAttempt). With a send
         // switched on and the outbox empty, TickMove makes it unasked, so
-        // the boards show the runner under the new id. Nothing is sent while
-        // both sends are off (T-0457).
+        // the boards show the runner under the new id - also with both
+        // sends off (author, 2026-12-12, T-0651): the request carries only
+        // the new random id, and it takes the Steam-linked one off the site.
         private void TickMove()
         {
             if (!HoldsLegacyId || _moveBusy || _busy || _attemptBusy || _tokenBad) return;
             if (Time.unscaledTime < _nextMoveCheck || Time.unscaledTime < _moveRetryAt) return;
-            if (!_enabled.Value && !_attemptsOn.Value) return;
             _nextMoveCheck = Time.unscaledTime + 30f;   // a folder listing: not every frame
             if (_attemptsOn.Value && OldestAttempt() != null) return;   // its logs first: they may name the old id
             Ctx.Runner.StartCoroutine(EnsureMoved(delegate(bool r) { }));
@@ -480,6 +480,16 @@ namespace ForestOverlay.Modules
             _moveRetryAt = Time.unscaledTime + wait;
             Ctx.Log.LogWarning("Upload: runner id not moved yet: " + (error ?? "HTTP " + code + " " + (SiteProtocol.Field(body, "error") ?? "")).Trim() +
                                "; retry in " + Mathf.RoundToInt(wait) + " s.");
+        }
+
+        /// The id the website holds this runner's rows under: the old
+        /// Steam-id hash until the move (T-0651; a board's "you", the own
+        /// spot), else the random one. Never stamped on anything.
+        public string SiteRunnerId()
+        {
+            string previous = HoldsLegacyId && PreviousRunnerIdNow != null ? PreviousRunnerIdNow() : null;
+            if (!string.IsNullOrEmpty(previous)) return previous;
+            return RunnerIdNow != null ? RunnerIdNow() : null;
         }
 
         /// The install's random runner id (RunTimerModule), and a new one when the site says it is taken.

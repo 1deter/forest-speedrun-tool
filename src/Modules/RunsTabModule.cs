@@ -44,7 +44,7 @@ namespace ForestOverlay.Modules
             // The board data (T-0545 slice 2): the site's board per category + difficulty + view.
             Boards = new CategoryBoardClient(ctx,
                 delegate { return _upload != null ? _upload.SiteUrl : null; },
-                delegate { return _timer != null ? _timer.RunnerIdNow() : ""; },
+                delegate { return _timer != null ? _timer.SiteRunnerIdNow() : ""; },
                 delegate { return _upload != null && _upload.SendOn; });
         }
 
