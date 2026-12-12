@@ -19,7 +19,8 @@ namespace ForestOverlay.Data
             return loading || startCover;
         }
 
-        /// The version line beside the title's build number: only while the
+        /// The version line beside the title's build number (the game's menu
+        /// draws it, Game/TitleBuildLabel) is shown only while the
         /// HUD is hidden there (in the editor the HUD's own title line
         /// shows), and never with the overlay switched off.
         public static bool TitleLine(bool worldHidden, bool overlayVisible)

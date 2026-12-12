@@ -265,6 +265,11 @@ namespace ForestOverlay
                 }
 
                 _host.Tick();
+                // The title screen keeps one line of ours: the version,
+                // beside the game's build number, drawn by the game's
+                // menu (author, 2026-12-12). Hidden with the overlay
+                // and while the HUD editor shows the HUD's own.
+                if (_titleLine != null) _titleLine.Tick(HudGate.TitleLine(_host.WorldHidden, _host.UiVisible));
                 _practice.Compact = _host.Hud.Compact;
                 // Shown with the HUD column, as before (T-0325).
                 _gameLines.Update(_practice.AnyOn ? _practice.OnLabel.text : null, _practice.Label.text,
@@ -362,9 +367,6 @@ namespace ForestOverlay
                     DrawHud();
                 }
                 if (!_host.WorldHidden) _host.DrawScreens();
-                // The title screen keeps one line of ours: the version,
-                // beside the game's build number (author, 2026-12-12).
-                if (HudGate.TitleLine(_host.WorldHidden, _host.UiVisible)) _titleLine.Draw();
                 _host.DrawScreensAlways();
                 _host.DrawPanels();
                 if (_notice.Active)

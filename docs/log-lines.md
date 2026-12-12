@@ -2478,10 +2478,10 @@ Written by NatureGuideReader.cs; info.
 
 ## `TitleLine`
 
-Meaning: The version line on the title screen (the HUD is hidden there): once a launch, drawn beside the game's build number at this size, or the build number's label was not found (a game update) and no line shows.
+Meaning: The version line on the title screen (the HUD is hidden there): made beside the game's build number as a copy of the game's own label, once per visit of the title screen (the count says which); or the build number's label was not found (a game update), or an error turned the line off, and no line shows.
 Written by TitleLineView.cs; info / warning.
 
-- info `TitleLine: beside the game's build number (<px> px at <Screen.width>x<Screen.height><..>`
+- info `TitleLine: beside the game's build number, drawn by the game's menu (title visit <Made>)`
 - warning `TitleLine: off for this launch after an error: <ex.Message>`
 - warning `TitleLine: the game's build number was not found (<..>) - no version line on the title screen`
 
