@@ -218,6 +218,13 @@ namespace ForestOverlay.Modules
         /// "12 categories from the site (checked 14:02, no change)." and the like.
         public string CategoryStatus { get { return _catStatus; } }
 
+        /// The site's category check failed (or has no address): only then does the Runs tab say anything
+        /// about it (author, 2026-12-12: a check that worked is not news).
+        public bool CategoryProblem
+        {
+            get { return _fetchFailed || (_catStatus != null && _catStatus.StartsWith("No site address")); }
+        }
+
         /// Check now is offered while automatic refresh is off (Settings > Network).
         public bool CheckNowOffered { get { return !Ctx.Network.Refresh.Value; } }
 

@@ -1403,3 +1403,17 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   - Every delta is from the runner's side: + in red means you lose time
     (a board run's SEGMENT / TOTAL flipped; the board column is DELTA).
     Runner names in capitals.
+
+## Answers 2026-12-12
+
+- **The Runs tab keeps only what the mock shows** (author, 2026-12-12,
+  T-0622 review, I-0039 option C): the runner name moves to Settings (set
+  once), so the board gets its row back; the grey "Website: on" line is
+  dropped (the UPLOAD switch on BACK's line says it); the site's category
+  check line ("1 category from the site (checked ..., no change)") shows
+  only when the check fails.
+- **The player is always held while the overlay is open** (author,
+  2026-12-12, I-0040): the Settings switch "Hold player and block game
+  input while open" is dropped entirely - holding the player and
+  blocking game input while open is simply what the overlay does, in
+  every mode. Author: no use case for it off.

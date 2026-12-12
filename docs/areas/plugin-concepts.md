@@ -282,3 +282,22 @@ concept before changing its feature. Where the code lives:
   window open on this tab). `PanelOpen` is only for a module's OWN window
   and is never set for a tab - the Inventory tab refreshed behind it and
   opened empty (fixed v0.22.7).
+- **The one window is a fullscreen menu** (T-0622; decisions.md *The
+  fullscreen menu as built*, *The Runs tab in the fullscreen menu*): in
+  Window mode it is opaque black over the whole screen. F2 in a game
+  pauses it the way Esc does (`PlayerInventory.TogglePauseMenu`, timeScale
+  0 in single player), slides the pause list out and opens the menu; BACK,
+  Esc or F2 close it and unpause (`PauseBack.PausedByUs`). From the pause
+  menu's FOREST OVERLAY entry they go back to the list instead. F2 at the
+  title screen opens it, Esc closes it. An open dropdown list takes the
+  first Esc, then a focused text box. EDIT HUD leaves for the HUD editor
+  (the old window look) over the still-paused game and comes back. The
+  overlay holds the player and blocks game input while open, always, in
+  every mode. Panels and Search modes keep the old window.
+- **The Runs tab keeps only what the mock shows**: the runner name is in
+  Settings; no "Website: on" line; the site's category check is mentioned
+  only when it fails. YOU is one row of the board (sticky to the bottom
+  edge while below the view, in place, sticky to the top once passed);
+  every delta reads from the runner's side (+ red = you lose time); the
+  Compare to pick drives a board run's comparison too (SPLIT | THEM |
+  pick | SEGMENT); a board run's splits show even with no runs of your own.

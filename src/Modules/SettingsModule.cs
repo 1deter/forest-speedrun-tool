@@ -298,11 +298,10 @@ namespace ForestOverlay.Modules
             _pageScroll = WinPx.BeginScrollView(area, _pageScroll, new Rect(0, 0, w, Mathf.Max(_pageH, _tabH)));
 
             float y = 4f;
-            bool lockPlayer = UiKit.Toggle(new Rect(12, y, w - 24, 22),
-                                         Host.LockPlayerWhilePanelOpen,
-                                         " Hold player and block game input while open");
-            if (lockPlayer != Host.LockPlayerWhilePanelOpen) Host.SetLockPlayer(lockPlayer);
-            y += 28f;
+            // The runner name (set once; it moved here from the Runs tab, T-0622). Holding the
+            // player and blocking game input while the overlay is open is always on.
+            RunTimerModule timer = Host.Find<RunTimerModule>();
+            if (timer != null) y = timer.DrawRunnerName(y, w) + 4f;
 
             if (UiKit.Section(0f, ref y, w, "settings.keys", TextKeys, null, TipKeys, true))
                 y = DrawKeys(y, w, map);

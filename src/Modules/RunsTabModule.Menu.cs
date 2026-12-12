@@ -58,7 +58,7 @@ namespace ForestOverlay.Modules
 
             ProblemModule();
             bool offer = _problems != null && _problems.OfferOpen;
-            float extraH = 30f + (offer ? 70f : 0f);
+            float extraH = offer ? 74f : 0f;
             RunCategory cat = _runMode.PickedCategory;
             float colTop = y + 12f, colH = h - extraH - 4f - colTop;
             if (cat != null && Boards != null && colH > 200f)
@@ -77,8 +77,8 @@ namespace ForestOverlay.Modules
                 if (Repaint) Fill(new Rect(lw + 20f, colTop, Ln, colH), Faint);
             }
 
-            // The runner's name, the upload's state and the held-reports offer: the rest of what the tab always held.
-            DrawMenuExtras(h - extraH, w, offer);
+            // The held-reports offer is a consent: it stays, above the tab's bottom edge, only while it is open.
+            if (offer) _problems.DrawOffer(h - extraH, w);
 
             DrawMenus(0f, h);
         }
@@ -176,6 +176,9 @@ namespace ForestOverlay.Modules
             if (Repaint) Fill(new Rect(0, bottom, w, Ln), Faint);
 
             // --- run mode, the categories' status, the last report's NOT OK ---
+            // Only when there is something to say: run mode on, a failed category check, Check now, a NOT OK finding.
+            RefreshBad(rm);
+            if (!rm.RunModeOn && !rm.CategoryProblem && !rm.CheckNowOffered && _bad.Length == 0) return bottom;
             return DrawRunLines(bottom + 6f, w, rm);
         }
 
@@ -619,20 +622,9 @@ namespace ForestOverlay.Modules
         }
 
         // ------------------------------------------------------------------
-        // the rest of what the tab holds: runner name, the upload's state, held reports
+        // (the runner name moved to Settings; the "Website: on" line is gone)
         // ------------------------------------------------------------------
 
-        private void DrawMenuExtras(float y, float w, bool offer)
-        {
-            if (offer) y = _problems.DrawOffer(y, w);
-            if (_timer != null) _timer.DrawRunnerName(y, Mathf.Min(w, 420f));
-            if (UploadsOn && _upload != null)
-            {
-                _upload.RefreshText();
-                string s = _upload.StatusContent.text;
-                if (s.Length > 0) T(440f, y, Mathf.Max(0f, w - 440f), 24f, s, 12, TextAnchor.MiddleLeft, CDim);
-            }
-        }
 
         // The two switches on BACK's line, at the right (MainWindowModule calls this under the tab).
         public override void DrawMenuFooter(Rect area)

@@ -488,7 +488,7 @@ namespace ForestOverlay.Modules
             else
             {
                 float lineTop = y;
-                string status = rm.CategoryStatus ?? "";
+                string status = rm.CategoryProblem ? rm.CategoryStatus ?? "" : "";
                 bool fetching = rm.CategoriesFetching;
                 if (status.Length > 0 || rm.CheckNowOffered)
                 {
