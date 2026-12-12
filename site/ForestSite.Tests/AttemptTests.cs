@@ -1042,6 +1042,85 @@ public sealed class AttemptTests : IDisposable
         Assert.Equal(HttpStatusCode.NotFound, (await GetWithCookie("/api/attempts/" + Id, mine)).StatusCode);
     }
 
+    [Fact]
+    public async Task SpeedrunComSignIn_SeesTheLinkedGamesPrivateAttempts_KeyNeverKept()   // T-0653
+    {
+        var fake = new FakeSpeedrun();
+        _factory.Services.GetRequiredService<SpeedrunProfile>().Http = new HttpClient(fake);
+        string token = await Register(Runner), stranger = await Register("r-00000000000000bb");
+        string reset = Chain(5, nonce: null).Text + AttemptChain.ReportMarker + "\n" + Report();
+        Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts/" + Id + "/log", new StringContent(reset, Encoding.UTF8, "text/plain"))).StatusCode);
+
+        // Not linked yet: a good key names the account but signs nobody in.
+        var early = await Bare().PostAsJsonAsync("/api/src/signin", new { key = "goodkey1" });
+        Assert.Equal(HttpStatusCode.NotFound, early.StatusCode);
+        Assert.Contains("Denis", (await early.Content.ReadFromJsonAsync<JsonObject>())["error"].GetValue<string>());
+        // Linking needs a browser the game signed in.
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Bare().PostAsJsonAsync("/api/src/link", new { key = "goodkey1" })).StatusCode);
+
+        string game = await SignIn(token);
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendWithCookie(HttpMethod.Post, "/api/src/link", game, new { key = "badkey" })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await SendWithCookie(HttpMethod.Post, "/api/src/link", game, new { key = "goodkey1" })).StatusCode);
+        var meGame = await (await GetWithCookie("/api/me", game)).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal("Denis", meGame["src"]["name"].GetValue<string>());
+
+        // Another browser, no game: the key signs it in and the runner's private attempt opens.
+        Assert.Equal(HttpStatusCode.BadRequest, (await Bare().PostAsJsonAsync("/api/src/signin", new { key = "badkey" })).StatusCode);
+        var signed = await Bare().PostAsJsonAsync("/api/src/signin", new { key = "goodkey1" });
+        Assert.Equal(HttpStatusCode.OK, signed.StatusCode);
+        string browser = signed.Headers.GetValues("Set-Cookie").Single().Split(';')[0];
+        Assert.Equal(HttpStatusCode.OK, (await GetWithCookie("/api/attempts/" + Id, browser)).StatusCode);
+        var meBrowser = await (await GetWithCookie("/api/me", browser)).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal(Runner, meBrowser["runner"].GetValue<string>());
+        Assert.False(meBrowser["canLink"].GetValue<bool>());
+
+        // Another account sees nothing of it.
+        string theirs = await SignIn(stranger);
+        Assert.Equal(HttpStatusCode.OK, (await SendWithCookie(HttpMethod.Post, "/api/src/link", theirs, new { key = "goodkey2" })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await GetWithCookie("/api/attempts/" + Id, theirs)).StatusCode);
+
+        // The key is nowhere in the database or the admin log.
+        foreach (string f in Directory.GetFiles(_data, "forest.db*"))
+            Assert.DoesNotContain("goodkey1", Encoding.Latin1.GetString(File.ReadAllBytes(f)));
+
+        // Unlinked: the speedrun.com browser loses the runner, and the key no longer signs in.
+        Assert.Equal(HttpStatusCode.OK, (await SendWithCookie(HttpMethod.Delete, "/api/src/link", game, null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await GetWithCookie("/api/attempts/" + Id, browser)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Bare().PostAsJsonAsync("/api/src/signin", new { key = "goodkey1" })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await GetWithCookie("/api/attempts/" + Id, game)).StatusCode);   // the game's own sign-in stays
+
+        // speedrun.com down: said so, not "bad key".
+        fake.Down = true;
+        Assert.Equal(HttpStatusCode.BadGateway, (await Bare().PostAsJsonAsync("/api/src/signin", new { key = "goodkey1" })).StatusCode);
+        Assert.All(fake.Keys, k => Assert.Matches("^(goodkey1|goodkey2|badkey)$", k));
+    }
+
+    /// speedrun.com's /api/v1/profile: goodkey1 = Denis, goodkey2 = Other, anything else 403.
+    private sealed class FakeSpeedrun : HttpMessageHandler
+    {
+        public bool Down;
+        public readonly List<string> Keys = new();
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage req, CancellationToken ct)
+        {
+            if (Down) throw new HttpRequestException("down");
+            Assert.Equal("https://www.speedrun.com/api/v1/profile", req.RequestUri.ToString());
+            string key = req.Headers.GetValues("X-API-Key").Single();
+            lock (Keys) Keys.Add(key);
+            string body = key == "goodkey1" ? "{\"data\":{\"id\":\"src-denis\",\"names\":{\"international\":\"Denis\"}}}"
+                        : key == "goodkey2" ? "{\"data\":{\"id\":\"src-other\",\"names\":{\"international\":\"Other\"}}}" : null;
+            return Task.FromResult(body == null ? new HttpResponseMessage(HttpStatusCode.Forbidden)
+                : new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body, Encoding.UTF8, "application/json") });
+        }
+    }
+
+    private Task<HttpResponseMessage> SendWithCookie(HttpMethod method, string path, string cookie, object body)
+    {
+        var req = new HttpRequestMessage(method, path);
+        req.Headers.Add("Cookie", cookie);
+        if (body != null) req.Content = JsonContent.Create(body);
+        return Bare().SendAsync(req);
+    }
+
     /// The game's sign-in: a code from the token, spent by the page; the session cookie ("name=value").
     private async Task<string> SignIn(string token)
     {
