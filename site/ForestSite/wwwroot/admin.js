@@ -1,6 +1,6 @@
 // forest.deter.cloud: the author's page, /admin (not in the nav).
 // Spot submissions (approve / reject), runs flagged as much faster than the
-// route's best, spots (delete an accidental upload), runners (ban, reset a
+// route's best, amber official attempts (approve / take back), spots (delete an accidental upload), runners (ban, reset a
 // lost token), the activity log, and - the owner only - the knowledge bot, the
 // Discord PB posts and other admins' tokens.
 // Every call carries this admin's token, kept in this browser only.
@@ -58,6 +58,7 @@ async function adminPage(tab) {
   const tabs = [
     ["submissions", "Submissions", subs.filter(s => s.status === "open").length],
     ["flagged", "Under review", flagged.filter(f => !f.hidden).length],
+    ["approvals", "Amber runs", 0],   // judging each attempt can replay its log: read on its own tab only
     ["spots", "Spots", spots.length],
     ["runners", "Runners", runners.length],
     ["categories", "Categories", 0],
@@ -68,7 +69,7 @@ async function adminPage(tab) {
   tab = tabs.some(t => t[0] === tab) ? tab : "submissions";
   let body;
   try {
-    body = tab === "flagged" ? flaggedView(flagged) : tab === "runners" ? runnersView(runners)
+    body = tab === "flagged" ? flaggedView(flagged) : tab === "approvals" ? approvalsView(await adminCall("GET", "/attempts/approvals"), me.name) : tab === "runners" ? runnersView(runners)
       : tab === "spots" ? spotsView(spots) : tab === "activity" ? activityView(await adminCall("GET", "/log"))
       : tab === "bot" ? botView(await adminCall("GET", "/bot"))
       : tab === "pbposts" ? pbPostsView(await adminCall("GET", "/pbposts"))
@@ -218,6 +219,41 @@ function flaggedView(list) {
   return el("section", null, el("div", { class: "tablewrap" }, el("table", { class: "admin" },
     el("thead", null, el("tr", null, el("th", null, "Spot"), el("th", null, "Runner"), el("th", { class: "r" }, "Time"), el("th", { class: "r col-date" }, "Sent"))),
     rows)));
+}
+
+// --- amber official attempts (T-0484) ---------------------------------------------------
+
+/// Finished attempts checked by the video's codes only (amber): off the
+/// official boards until a moderator approves one; approved ones can be
+/// taken back. Attempts the boards refuse outright are not listed.
+function approvalsView(list, me) {
+  if (!list.length) return el("p", { class: "empty" }, "No amber runs to approve. A finished run whose checks are amber shows here.");
+  const rows = el("tbody");
+  function render() {
+    rows.replaceChildren(...list.map(x => {
+      const a = actions(x.approved
+        ? confirmButton("Take back", "Click again: it leaves the official board", () => act(a.say, "DELETE", "/attempts/" + encodeURIComponent(x.id) + "/approve",
+            // Its verdict moved since (no longer amber): it cannot be approved again, so it leaves the list.
+            () => { x.approved = false; x.approvedBy = null; if (x.verdict !== "amber") list.splice(list.indexOf(x), 1); render(); }))
+        : el("button", { class: "chip", title: "Count it on the official board", onclick: () => act(a.say, "POST", "/attempts/" + encodeURIComponent(x.id) + "/approve",
+            () => { x.approved = true; x.approvedBy = me; render(); }) }, "Approve"));
+      return el("tr", null,
+        el("td", { class: "name" }, el("a", { href: "/attempt/" + encodeURIComponent(x.id) }, x.categoryName || x.category || x.spot || x.id),
+          x.approved ? el("span", { class: "tag" }, "approved" + (x.approvedBy ? " by " + x.approvedBy : ""))
+                     : el("span", { class: "tag" }, "waiting"),
+          x.verdict !== "amber" ? el("span", { class: "tag" }, "now " + x.verdict) : null,
+          el("div", { class: "sub" }, x.runnerName || x.runner), a.box),
+        el("td", { class: "r" }, time(x.finalTimerMs / 1000)),
+        el("td", { class: "r date col-date" }, date(x.received)));
+    }));
+  }
+  render();
+  return el("section", null,
+    el("p", { class: "note" }, "Finished runs checked by the video's codes only. They count on the official boards once approved. " +
+      "Open a run to see its checks before approving it."),
+    el("div", { class: "tablewrap" }, el("table", { class: "admin" },
+      el("thead", null, el("tr", null, el("th", null, "Run"), el("th", { class: "r" }, "Time"), el("th", { class: "r col-date" }, "Ended"))),
+      rows)));
 }
 
 // --- spots ---------------------------------------------------------------------------
