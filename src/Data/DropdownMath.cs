@@ -185,59 +185,77 @@ namespace ForestOverlay.Data
             return string.IsNullOrEmpty(query) ? "" : query.Replace(" ", "").ToLowerInvariant();
         }
 
-        /// How well `query` matches `text`: -1 no match, else lower is better (a prefix
-        /// 0, a run of the letters 1000+, the letters spread out 2000+). Case and spaces
-        /// in the query do not count.
-        public static int Score(string query, string text)
+        public const float NoMatch = -1e9f;
+        public const int MaxQuery = 40, MaxText = 160;
+        private static readonly float[] _dp = new float[MaxQuery * MaxText];
+        private static readonly int[] _bk = new int[MaxQuery * MaxText];
+
+        // A letter that starts a word or a number (the mock's isStart).
+        private static bool IsStart(string t, int j)
         {
-            if (string.IsNullOrEmpty(query)) return 0;
-            if (string.IsNullOrEmpty(text)) return -1;
-            string q = NormQuery(query);
-            return q.Length == 0 ? 0 : ScoreLow(q, text.ToLowerInvariant());
+            if (j == 0) return true;
+            char p = t[j - 1];
+            if (char.IsWhiteSpace(p) || p == '-' || p == '(' || p == '/' || p == ':' || p == '.' || p == ',' || p == '#' || p == '_') return true;
+            return char.IsDigit(t[j]) && !char.IsDigit(p);
         }
 
-        /// Score with the query already normalised (NormQuery) and the text lower case:
-        /// no allocation, for the per-event filter.
-        public static int ScoreLow(string q, string t)
+        /// The mock's fuzzy(): the best way to lay the query's letters in order along the
+        /// text, higher is better, NoMatch if they do not fit. A letter at a word start
+        /// scores 4 (else 1), one right after the last +2, each skipped letter costs a
+        /// little. `q` is NormQuery's, `t` lower case. `pos` (may be null) gets the
+        /// letters' places. No allocation (shared buffers: one thread, OnGUI).
+        public static float Fuzzy(string q, string t, int[] pos)
         {
-            if (q.Length == 0) return 0;
-            if (string.IsNullOrEmpty(t)) return -1;
-            int at = t.IndexOf(q, StringComparison.Ordinal);
-            if (at == 0) return 0;
-            if (at > 0) return 1000 + at;
-            int ti = 0, first = -1, last = -1;
-            for (int qi = 0; qi < q.Length; qi++)
+            int m = q.Length, n = Math.Min(t.Length, MaxText);
+            if (m == 0) return 0f;
+            if (m > MaxQuery || n == 0) return NoMatch;
+            for (int i = 0; i < m; i++)
             {
-                while (ti < t.Length && t[ti] != q[qi]) ti++;
-                if (ti >= t.Length) return -1;
-                if (first < 0) first = ti;
-                last = ti++;
+                for (int j = 0; j < n; j++)
+                {
+                    int at = i * MaxText + j;
+                    _dp[at] = NoMatch;
+                    _bk[at] = -1;
+                    if (t[j] != q[i]) continue;
+                    float bonus = 1f + (IsStart(t, j) ? 3f : 0f);
+                    if (i == 0) { _dp[at] = bonus - j * 0.01f; continue; }
+                    float best = NoMatch;
+                    int b = -1;
+                    for (int k = 0; k < j; k++)
+                    {
+                        float prev = _dp[(i - 1) * MaxText + k];
+                        if (prev == NoMatch) continue;
+                        float v = prev + (k == j - 1 ? 2f : 0f) - (j - k - 1) * 0.02f;
+                        if (v > best) { best = v; b = k; }
+                    }
+                    if (b >= 0) { _dp[at] = best + bonus; _bk[at] = b; }
+                }
             }
-            return 2000 + (last - first) * 4 + first;
+            float top = NoMatch;
+            int bj = -1;
+            for (int j = 0; j < n; j++)
+                if (_dp[(m - 1) * MaxText + j] > top) { top = _dp[(m - 1) * MaxText + j]; bj = j; }
+            if (bj < 0) return NoMatch;
+            if (pos != null && pos.Length >= m)
+                for (int i = m - 1, j = bj; i >= 0; i--) { pos[i] = j; j = _bk[i * MaxText + j]; }
+            return top;
+        }
+
+        /// How well `query` fits `text` (higher is better; NoMatch if it does not).
+        public static float Score(string query, string text)
+        {
+            string q = NormQuery(query);
+            if (q.Length == 0) return 0f;
+            return string.IsNullOrEmpty(text) ? NoMatch : Fuzzy(q, text.ToLowerInvariant(), null);
         }
 
         /// Where the query's letters sit in `text` (the places the list lights up), into
-        /// `pos`: the run when the letters are together, else each letter's first place
-        /// after the one before. Returns how many (0: no match).
+        /// `pos`; returns how many (0: no match).
         public static int MatchPositions(string query, string text, int[] pos)
         {
             string q = NormQuery(query);
             if (q.Length == 0 || string.IsNullOrEmpty(text) || q.Length > pos.Length) return 0;
-            string t = text.ToLowerInvariant();
-            int at = t.IndexOf(q, StringComparison.Ordinal);
-            if (at >= 0)
-            {
-                for (int i = 0; i < q.Length; i++) pos[i] = at + i;
-                return q.Length;
-            }
-            int ti = 0;
-            for (int qi = 0; qi < q.Length; qi++)
-            {
-                while (ti < t.Length && t[ti] != q[qi]) ti++;
-                if (ti >= t.Length) return 0;
-                pos[qi] = ti++;
-            }
-            return q.Length;
+            return Fuzzy(q, text.ToLowerInvariant(), pos) == NoMatch ? 0 : q.Length;
         }
 
         /// The group heading above item `index` ("" when the list has none).
@@ -248,42 +266,46 @@ namespace ForestOverlay.Data
             return "";
         }
 
-        /// The options matching `query`, best first (ties keep the list's order), into
-        /// `rows`; returns how many. A match is on the option's text, else its group or
-        /// mark (the grey words shown beside it), which count for less.
-        public static int FilterRows(DropdownItem[] items, string query, int[] rows)
+        /// The options whose own text fits `query`, best first (ties keep the list's order),
+        /// into `rows`; returns how many. `exclude` (the pick, shown on top) is not listed.
+        /// Only the text matches: never a group name or the grey words beside it.
+        public static int FilterRows(DropdownItem[] items, string query, int[] rows, int exclude)
         {
-            string[] low = new string[items.Length], extra = new string[items.Length];
-            for (int i = 0; i < items.Length; i++)
-            {
-                low[i] = items[i].Text.ToLowerInvariant();
-                extra[i] = (items[i].Header ? "" : GroupOf(items, i) + " " + items[i].Mark).ToLowerInvariant();
-            }
-            return FilterRows(items, low, extra, NormQuery(query), rows, new int[rows.Length]);
+            string[] low = new string[items.Length];
+            for (int i = 0; i < items.Length; i++) low[i] = items[i].Text.ToLowerInvariant();
+            return FilterRows(items, low, NormQuery(query), rows, new float[rows.Length], exclude);
         }
 
-        /// The same on texts made once (lower case: the options' text and their group + mark)
-        /// and a score buffer as long as `rows`: nothing is allocated, so it can run
-        /// when the letters change.
-        public static int FilterRows(DropdownItem[] items, string[] low, string[] extra, string q, int[] rows, int[] score)
+        /// The same on texts made once (lower case) and a score buffer as long as `rows`:
+        /// nothing is allocated, so it can run when the letters change.
+        public static int FilterRows(DropdownItem[] items, string[] low, string q, int[] rows, float[] score, int exclude)
         {
             int n = 0;
             for (int i = 0; i < items.Length && n < rows.Length; i++)
             {
-                if (items[i].Header) continue;
-                int s = ScoreLow(q, low[i]);
-                if (s < 0)
-                {
-                    int g = ScoreLow(q, extra[i]);
-                    s = g < 0 ? -1 : 5000 + g;
-                }
-                if (s < 0) continue;
+                if (items[i].Header || i == exclude) continue;
+                float s = Fuzzy(q, low[i], null);
+                if (s == NoMatch) continue;
                 int k = n++;
-                while (k > 0 && score[k - 1] > s) { rows[k] = rows[k - 1]; score[k] = score[k - 1]; k--; }
+                while (k > 0 && score[k - 1] < s) { rows[k] = rows[k - 1]; score[k] = score[k - 1]; k--; }
                 rows[k] = i;
                 score[k] = s;
             }
             return n;
+        }
+
+        /// What a runner sees of an event's label: its first words, cut at " (" and, except
+        /// for a cave's "Entered Cave 8 - Sinkhole cave", at " - " (the long notes after it).
+        public static string ShortLabel(string label)
+        {
+            if (string.IsNullOrEmpty(label)) return label;
+            int cut = label.IndexOf(" (", StringComparison.Ordinal);
+            if (!label.StartsWith("Entered ", StringComparison.Ordinal) && !label.StartsWith("Left ", StringComparison.Ordinal))
+            {
+                int dash = label.IndexOf(" - ", StringComparison.Ordinal);
+                if (dash >= 0 && (cut < 0 || dash < cut)) cut = dash;
+            }
+            return cut > 0 ? label.Substring(0, cut) : label;
         }
 
         /// The first option whose text is `text` (case-insensitive), -1 if none.
