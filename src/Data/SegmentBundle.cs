@@ -45,6 +45,10 @@ namespace ForestOverlay.Data
         public string PluginVersion = "";
         public Segment Segment;
 
+        /// The runner held this run back (`hold = yes`, T-0292): it uploads
+        /// for checking but stays off the site's lists and Discord.
+        public bool Hold { get; set; }
+
         /// The .fosave text; null when the segment has none.
         public string StartState;
 
@@ -69,6 +73,7 @@ namespace ForestOverlay.Data
             sb.Append(Magic).Append('\n');
             sb.Append("exported = ").Append(OneLine(Exported)).Append('\n');
             sb.Append("plugin   = ").Append(OneLine(PluginVersion)).Append('\n');
+            if (Hold) sb.Append("hold     = yes\n");
 
             // Opens with its own blank line and [segment] header.
             SegmentFormat.WriteSegment(sb, Segment, "\n");
@@ -127,6 +132,7 @@ namespace ForestOverlay.Data
                     string value = line.Substring(eq + 1).Trim();
                     if (key == "exported") b.Exported = value;
                     else if (key == "plugin") b.PluginVersion = value;
+                    else if (key == "hold") b.Hold = value.ToLowerInvariant() == "yes";
                 }
                 else if (section == "segment") segmentLines.Add(line);
                 else if (body != null) body.Append(line).Append('\n');
