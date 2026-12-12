@@ -1467,6 +1467,18 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   keep getting a pre-release (0.25.N) per finished task, loop rounds
   included; runners get a stable release with one grouped changelog at
   each milestone.
+- **Hold to restart** (author, 2026-12-12, T-0516, `docs/mocks/T-0516.html`
+  rev 1 okayed): past 30 s into an attempt, restart, abort and the run
+  file's F7 fire only after a 0.5 s hold (both values are settings); a ring
+  fills round the key at screen centre, red for abort; no hint on a tap.
+  After an abort the timer and splits stay on screen (when they clear:
+  inbox I-0056). Splits customization stays as it is (rows, decimals,
+  columns, panel off).
+- **Filter dropdowns** (author, 2026-12-12, T-0512, `docs/mocks/T-0512.html`
+  rev 1): no filter line for 1-6 choices; letters match in order anywhere,
+  only the shown words; the typed text under the pick; Esc closes even
+  with letters typed; no unlisted event names. Event splits keep both the
+  generic and the per-item events (inbox I-0054).
 - **The Runs tab's divider and an empty board** (author, 2026-12-12,
   inbox I-0025; `docs/mocks/empty-board.html` rev 3 okayed): the
   vertical divider between the board and the picked run meets the
