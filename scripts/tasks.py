@@ -563,6 +563,18 @@ def in_game(by):
     return bool(by) and (by in IN_GAME_BY or by.startswith("qa:"))
 
 
+DEV_BUILD = re.compile(r"\bdev[ :]+(?:build[ :]+)?(?:of[ :]+)?([0-9a-f]{7,40})\b", re.I)
+
+
+def dev_build_ok(t, what):
+    """False when evidence text names a Dev build ("Dev build of <sha>") whose commit does not hold
+    every commit of the task (T-0610): a Dev build of a later commit confirms the task like a tag does."""
+    m = DEV_BUILD.search(what or "")
+    if not m:
+        return True
+    return all(git_ok(["merge-base", "--is-ancestor", c, m.group(1)]) for c in t.get("commits") or [])
+
+
 def confirm_gate(t):
     tid = t["id"]
     ev = t.get("evidence") or []
@@ -576,7 +588,8 @@ def confirm_gate(t):
     scripts_only = bool(commits) and not touches_plugin(commits)
     if t.get("checker") and t.get("area") == "plugin" and not scripts_only:
         maker = t.get("maker")
-        if not any(in_game(e.get("by")) and e.get("by") != maker for e in ev):
+        if not any(in_game(e.get("by")) and e.get("by") != maker and dev_build_ok(t, e.get("what"))
+                   for e in ev):
             raise TaskError("%s has no in-game evidence from a checker" % tid,
                             "plugin behaviour is confirmed in the game, by someone other than its maker "
                             "(docs/harness.md 7e; author, 2026-10-07)",
@@ -584,7 +597,8 @@ def confirm_gate(t):
                             "(tag checked out, game closed, `scripts/deploy.ps1`; a release has no bridge, T-0472) "
                             "and record it: "
                             "`tasks.py evidence %s \"<log line / shot>\" --by forest-tester` "
-                            "(also: --by author, --by qa:<tester>)" % tid)
+                            "(also: --by author, --by qa:<tester>). A Dev build of any commit holding the task's "
+                            "commits counts: write \"Dev build of <sha>\" in the evidence (T-0610)" % tid)
 
 
 def area_rank(area):

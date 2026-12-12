@@ -204,6 +204,27 @@ class Gates(unittest.TestCase):
         ts[0]["evidence"].append({"by": "qa:maks", "what": "lines gone in a run"})
         T.transition(ts, ts[0], "confirmed", by="main")
 
+    def test_dev_build_of_a_later_commit_confirms_a_built_task_without_a_tag(self):
+        """T-0610: evidence naming a Dev build whose commit holds the task's commits passes the gate."""
+        def make(what):
+            return [task("T-0001", area="plugin", status="built", checker=True, maker="main", commits=["abc"],
+                         reviews=[{"verdict": "accept", "by": "forest-checker", "commits": ["abc"]}],
+                         evidence=[{"by": "forest-tester", "what": what}])]
+        saved = T.git_ok
+        T.git_ok = lambda args: args[-1] == "feed123"  # only feed123 holds abc
+        try:
+            ts = make("Dev build of feed123: lines gone in a run")
+            T.transition(ts, ts[0], "confirmed", by="main")
+            self.assertEqual(ts[0]["status"], "confirmed")
+            ts = make("Dev build of 0bad000: lines gone in a run")  # an older build: not this change
+            with self.assertRaises(T.TaskError) as e:
+                T.transition(ts, ts[0], "confirmed", by="main")
+            self.assertIn("in-game", str(e.exception))
+            ts = make("v0.24.9 smoke: lines gone")  # the tag path is unchanged
+            T.transition(ts, ts[0], "confirmed", by="main")
+        finally:
+            T.git_ok = saved
+
     def test_scripts_only_plugin_task_confirms_on_test_evidence(self):
         ts = [task("T-0001", area="plugin", status="built", checker=True, maker="main", commits=["abc"],
                    reviews=[{"verdict": "accept", "by": "forest-checker", "commits": ["abc"]}],
