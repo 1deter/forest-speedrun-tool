@@ -76,14 +76,22 @@ namespace ForestOverlay.Data
         /// settling: a change was just asked for (Unity applies a resolution at the end
         /// of the frame, so the window is left alone a moment); wasWindowed: the game
         /// has been windowed since borderless was chosen; hasFrame / fillsMonitor: the
-        /// window as it is now.
-        public static DisplayStep Next(bool want, bool fullScreen, bool settling, bool wasWindowed, bool hasFrame, bool fillsMonitor)
+        /// window as it is now; minimised: the window is minimised (it fills nothing and is
+        /// left alone - moving it would bring the game back up).
+        public static DisplayStep Next(bool want, bool fullScreen, bool settling, bool wasWindowed, bool hasFrame, bool fillsMonitor, bool minimised)
         {
-            if (!want || settling) return DisplayStep.None;
+            if (!want || settling || minimised) return DisplayStep.None;
             if (fullScreen) return wasWindowed ? DisplayStep.GiveUp : DisplayStep.LeaveFullscreen;
             if (hasFrame || !fillsMonitor) return DisplayStep.Apply;
             return DisplayStep.None;
         }
+
+        /// Re-applies in a row (each check that found the window still not borderless) before
+        /// the module stops trying until the window changes: something keeps undoing it.
+        public const int MaxApplies = 3;
+
+        /// Whether to apply now: streak is how many applies in a row came before this one.
+        public static bool ApplyAgain(int streak) { return streak < MaxApplies; }
 
         private static bool IsUpper(string s)
         {

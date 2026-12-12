@@ -36,6 +36,9 @@ namespace ForestOverlay.Game
         private static PropertyInfo _value;
         private static MethodInfo _begin, _end;
         private static bool _saidAdded;
+        // The row's index as last seen (set by the game or shown by us): CopySettingsFromGUI
+        // runs for any option's change, so only a change of this row is the runner's pick.
+        private static int _seen = -1;
 
         /// The mode the runner picked in the row (the module's handler).
         public static Action<DisplayMode> Picked;
@@ -121,7 +124,8 @@ namespace ForestOverlay.Game
                 List<string> items = Items(row);
                 if (items == null || items.Count < 3) return;
                 int index = items.IndexOf(_value.GetValue(row, null) as string);
-                if (index < 0) return;
+                if (index < 0 || index == _seen) return;
+                _seen = index;
                 if (Picked != null) Picked(DisplayModes.FromIndex(index));
             }
             catch (Exception ex) { _log.LogWarning("Display mode: could not read the game's display row: " + ex.Message); }
@@ -132,10 +136,12 @@ namespace ForestOverlay.Game
         {
             try
             {
-                if (Borderless == null || !Borderless() || Screen.fullScreen) return;
                 object row = _fullscreen.GetValue(__instance);
                 List<string> items = Items(row);
                 if (items == null || items.Count < 3) return;
+                _seen = items.IndexOf(_value.GetValue(row, null) as string);   // the game's own 0 / 1
+                if (Borderless == null || !Borderless() || Screen.fullScreen) return;
+                _seen = 2;
                 if (_begin != null) _begin.Invoke(__instance, null);
                 try { _value.SetValue(row, items[2], null); }
                 finally { if (_end != null) _end.Invoke(__instance, null); }

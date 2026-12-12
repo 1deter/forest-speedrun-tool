@@ -49,24 +49,38 @@ namespace ForestOverlay.Tests
         [Fact]
         public void NothingHappensUnlessBorderlessIsChosenAndSettled()
         {
-            Assert.Equal(DisplayStep.None, DisplayModes.Next(false, true, false, true, true, false));
-            Assert.Equal(DisplayStep.None, DisplayModes.Next(true, true, true, false, true, false));
-            Assert.Equal(DisplayStep.None, DisplayModes.Next(true, false, false, true, false, true));
+            Assert.Equal(DisplayStep.None, DisplayModes.Next(false, true, false, true, true, false, false));
+            Assert.Equal(DisplayStep.None, DisplayModes.Next(true, true, true, false, true, false, false));
+            Assert.Equal(DisplayStep.None, DisplayModes.Next(true, false, false, true, false, true, false));
         }
 
         [Fact]
         public void FullscreenIsLeftFirstAndAComebackEndsBorderless()
         {
-            Assert.Equal(DisplayStep.LeaveFullscreen, DisplayModes.Next(true, true, false, false, false, false));
-            Assert.Equal(DisplayStep.GiveUp, DisplayModes.Next(true, true, false, true, false, false));
+            Assert.Equal(DisplayStep.LeaveFullscreen, DisplayModes.Next(true, true, false, false, false, false, false));
+            Assert.Equal(DisplayStep.GiveUp, DisplayModes.Next(true, true, false, true, false, false, false));
         }
 
         [Fact]
         public void AFrameBackOrAWindowOffItsMonitorIsAppliedAgain()
         {
-            Assert.Equal(DisplayStep.Apply, DisplayModes.Next(true, false, false, false, true, false));
-            Assert.Equal(DisplayStep.Apply, DisplayModes.Next(true, false, false, true, true, true));
-            Assert.Equal(DisplayStep.Apply, DisplayModes.Next(true, false, false, true, false, false));
+            Assert.Equal(DisplayStep.Apply, DisplayModes.Next(true, false, false, false, true, false, false));
+            Assert.Equal(DisplayStep.Apply, DisplayModes.Next(true, false, false, true, true, true, false));
+            Assert.Equal(DisplayStep.Apply, DisplayModes.Next(true, false, false, true, false, false, false));
+        }
+
+        [Fact]
+        public void AMinimisedWindowIsLeftAlone()
+        {
+            Assert.Equal(DisplayStep.None, DisplayModes.Next(true, false, false, true, true, false, true));
+        }
+
+        [Fact]
+        public void ReapplyingStopsAfterAFewInARow()
+        {
+            Assert.True(DisplayModes.ApplyAgain(0));
+            Assert.True(DisplayModes.ApplyAgain(DisplayModes.MaxApplies - 1));
+            Assert.False(DisplayModes.ApplyAgain(DisplayModes.MaxApplies));
         }
     }
 }

@@ -33,6 +33,8 @@ namespace ForestOverlay.Core
         [DllImport("user32.dll", SetLastError = true)]
         private static extern int SetWindowLong(IntPtr hWnd, int index, int value);
         [DllImport("user32.dll")]
+        private static extern bool IsIconic(IntPtr hWnd);
+        [DllImport("user32.dll")]
         private static extern bool GetWindowRect(IntPtr hWnd, out Rect rect);
         [DllImport("user32.dll")]
         private static extern IntPtr MonitorFromWindow(IntPtr hWnd, uint flags);
@@ -83,6 +85,12 @@ namespace ForestOverlay.Core
         {
             if (!Find()) return;
             SetWindowLong(_hwnd, GwlStyle, unchecked((int)style));
+        }
+
+        /// True while the window is minimised.
+        public static bool Minimised()
+        {
+            return Find() && IsIconic(_hwnd);
         }
 
         /// The monitor the window is mostly on.

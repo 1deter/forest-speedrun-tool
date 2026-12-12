@@ -31,7 +31,8 @@ namespace ForestOverlay.Modules
 
         private ConfigEntry<bool> _borderless;
         private float _nextCheck, _settleUntil;
-        private bool _wasWindowed, _saidFailure;
+        private bool _wasWindowed, _saidFailure, _saidStuck;
+        private int _applies;   // applies in a row that did not hold (DisplayModes.MaxApplies)
         private uint _savedStyle;
 
         public override void Initialise(ModuleContext ctx)
@@ -92,7 +93,10 @@ namespace ForestOverlay.Modules
             uint style = fullScreen ? 0u : GameWindow.Style();
             bool hasFrame = !fullScreen && DisplayModes.HasFrame(style);
             bool fills = !fullScreen && GameWindow.FillsMonitor();
-            switch (DisplayModes.Next(true, fullScreen, now < _settleUntil, _wasWindowed, hasFrame, fills))
+            bool minimised = !fullScreen && GameWindow.Minimised();
+            DisplayStep step = DisplayModes.Next(true, fullScreen, now < _settleUntil, _wasWindowed, hasFrame, fills, minimised);
+            if (step != DisplayStep.Apply && !minimised) { _applies = 0; _saidStuck = false; }   // it holds (or is not ours to do)
+            switch (step)
             {
                 case DisplayStep.LeaveFullscreen:
                     GameWindow.Rect mon;
@@ -106,10 +110,22 @@ namespace ForestOverlay.Modules
                     break;
                 case DisplayStep.Apply:
                     _wasWindowed = true;
+                    if (!DisplayModes.ApplyAgain(_applies))
+                    {
+                        if (!_saidStuck)
+                        {
+                            _saidStuck = true;
+                            Ctx.Log.LogWarning("Display mode: borderless windowed keeps being undone (" + DisplayModes.MaxApplies +
+                                " tries in a row) - left as it is until the window changes.");
+                        }
+                        break;
+                    }
                     if (hasFrame) { _savedStyle = style; GameWindow.SetStyle(DisplayModes.Borderless(style)); }
                     bool filled = GameWindow.Fill();
-                    Ctx.Log.LogInfo("Display mode: borderless windowed applied (" + Screen.width + "x" + Screen.height +
-                        (filled ? ", window over its monitor)." : ", the window could not be moved)."));
+                    if (_applies == 0)   // the first of a streak; repeats are not new actions
+                        Ctx.Log.LogInfo("Display mode: borderless windowed applied (" + Screen.width + "x" + Screen.height +
+                            (filled ? ", window over its monitor)." : ", the window could not be moved)."));
+                    _applies++;
                     break;
                 case DisplayStep.GiveUp:
                     _borderless.Value = false;

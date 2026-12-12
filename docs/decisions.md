@@ -989,7 +989,7 @@ Module kinds (T-0465):
 
 | Kind | Modules |
 |---|---|
-| Core | MainWindow, Update, Settings, RunInfo, Inventory (its item caps / logs / fast build move out in T-0470), Collectibles, RunUpload, RunMode, InputOverlay, GameControls, GameFixes (new, T-0458), RunTimer (new, T-0467), DeathReload (the Deaths tab and Reload save on death; split out in T-0554) |
+| Core | MainWindow, Update, Settings, RunInfo, Inventory (its item caps / logs / fast build move out in T-0470), Collectibles, RunUpload, RunMode, InputOverlay, GameControls, GameFixes (new, T-0458), RunTimer (new, T-0467), DeathReload (the Deaths tab and Reload save on death; split out in T-0554), DisplayMode (borderless windowed, display only, T-0587) |
 | Practice | Practice, Savestate, PracticeRun (what is left after T-0467), Deaths (DeathModule: revive, god mode, no stagger, in place - the Deaths tab's practice half), Community, Tas (built in the Dev configuration only, 2026-12-04), Map, Paint, DebugView (freecam; its trajectory preview is drawn by the Developer tab, Dev build only) |
 | Dev | Bridge, Dump, Explorer, Qa, LiveLink, Developer (with the trajectory preview and TAS, 2026-12-04), the dev profilers and census (AllocationTracker, GameProfiler, MemoryCensus, LoadTiming) - all in the Dev build only (T-0472); Bridge, Qa, LiveLink, Developer and Tas build into the practice file's Dev build, the rest into the Dev run file (T-0474). The self-measurement (PerfMonitor, StallWatch, FrameTimer) ships |
 

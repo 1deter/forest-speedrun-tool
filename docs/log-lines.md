@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-279 prefixes from 1115 log calls.
+279 prefixes from 1116 log calls.
 
 ## `ActionReaders`
 
@@ -526,6 +526,7 @@ Written by DisplayModeOption.cs, DisplayModeModule.cs; info / warning.
 - info `Display mode: <..> picked in the game's Options - borderless off.`
 - info `Display mode: borderless windowed applied (<Screen.width>x<Screen.height><..>`
 - info `Display mode: borderless windowed from the last launch - applied once the window is up.`
+- warning `Display mode: borderless windowed keeps being undone (<DisplayModes.MaxApplies> tries in a row) - left as it is until the window changes.`
 - warning `Display mode: borderless windowed not applied - <GameWindow.Failure>.`
 - info `Display mode: borderless windowed picked in the game's Options (was <..>).`
 - info `Display mode: the game is fullscreen - made windowed for borderless.`
