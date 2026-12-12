@@ -54,11 +54,15 @@ namespace ForestOverlay.Modules
         // its comparison is picked once the file is read.
         private string _pickLssFor;
 
-        private readonly GUIContent _lssPickText = new GUIContent("");
         private readonly GUIContent _lssDirText = new GUIContent("");
         private readonly GUIContent _lssFileText = new GUIContent("");
         private readonly GUIContent _lssStatus = new GUIContent("");
         private readonly List<GUIContent> _lssRowText = new List<GUIContent>();
+
+        // The pick-from-a-list boxes (T-0512): the comparison, the file, each row's split.
+        private readonly Dropdown _lssPickDd = new Dropdown(), _lssFileDd = new Dropdown();
+        private readonly List<Dropdown> _lssRowDds = new List<Dropdown>();
+        private DropdownItem[] _lssPickItems = new DropdownItem[0], _lssFileItems = new DropdownItem[0], _lssSplitItems = new DropdownItem[0];
 
         private bool LssAvailable { get { return _lssComp != null && _lssCompareSplits.Count > 0; } }
 
@@ -116,6 +120,9 @@ namespace ForestOverlay.Modules
             }
             catch (Exception ex) { Ctx.Log.LogWarning("LiveSplit: could not list " + LssDir + " - " + ex.Message); }
             _lssFiles = found.ToArray();
+            _lssFileItems = new DropdownItem[_lssFiles.Length + 1];
+            _lssFileItems[0] = DropdownItem.Option("None");
+            for (int i = 0; i < _lssFiles.Length; i++) _lssFileItems[i + 1] = DropdownItem.Option(_lssFiles[i]);
             _lssDirText.text = (_lssFiles.Length == 0 ? "No LiveSplit files yet. " : _lssFiles.Length + " LiveSplit file(s). ") +
                                "Put .lss files (LiveSplit -> Save Splits As) in " + LssDir;
             _lssDirty = true;
@@ -123,18 +130,22 @@ namespace ForestOverlay.Modules
 
         // --- picking ---------------------------------------------------------
 
-        private void StepLssFile(int dir)
+        /// The linked file's place in _lssFiles, -1 for none (or a file no longer there).
+        private int LssFileIndex()
         {
-            if (_timer.Segment == null) return;
-            ScanLssFiles();
-            LssLink link = LinkFor(_timer.Segment.Id);
-            int at = -1;   // -1 = none
+            LssLink link = _timer.Segment != null ? LinkFor(_timer.Segment.Id) : null;
             if (link != null)
                 for (int i = 0; i < _lssFiles.Length; i++)
-                    if (string.Equals(_lssFiles[i], link.File, StringComparison.OrdinalIgnoreCase)) at = i;
+                    if (string.Equals(_lssFiles[i], link.File, StringComparison.OrdinalIgnoreCase)) return i;
+            return -1;
+        }
 
-            int count = _lssFiles.Length + 1;   // + none
-            int next = ((at + 1 + dir) % count + count) % count - 1;
+        /// Links the segment to _lssFiles[next], or to no file (-1).
+        private void SetLssFile(int next)
+        {
+            if (_timer.Segment == null || next >= _lssFiles.Length) return;
+            LssLink link = LinkFor(_timer.Segment.Id);
+            Ctx.Log.LogInfo("LiveSplit: file picked - " + (next < 0 ? "none" : _lssFiles[next]) + " for '" + _timer.Segment.Id + "'.");
 
             if (next < 0)
             {
@@ -179,13 +190,13 @@ namespace ForestOverlay.Modules
         }
 
         /// A row's LiveSplit split, by hand: -1 (none) .. last split.
-        private void StepLssRow(int row, int dir)
+        private void SetLssRow(int row, int split)
         {
             if (_lssLink == null || _lssComp == null || _lssSplitNames.Length == 0) return;
             int[] map = (int[])_lssComp.Match.Map.Clone();
-            if (row < 0 || row >= map.Length) return;
-            int count = _lssSplitNames.Length + 1;
-            map[row] = ((map[row] + 1 + dir) % count + count) % count - 1;
+            if (row < 0 || row >= map.Length || split < -1 || split >= _lssSplitNames.Length || map[row] == split) return;
+            map[row] = split;
+            Ctx.Log.LogInfo("LiveSplit: row " + (row + 1) + " matched by hand to " + (split < 0 ? "none" : "'" + _lssSplitNames[split] + "'") + ".");
             _lssLink.Map = map;
             SaveLinks();
             _lssDirty = true;
@@ -204,7 +215,6 @@ namespace ForestOverlay.Modules
             if (_lssCompareSplits.Count == 0) return;
             _lssPick = (index % _lssCompareSplits.Count + _lssCompareSplits.Count) % _lssCompareSplits.Count;
             _timer.ReferenceKind = Reference.LiveSplit;
-            RefreshLssPickText();
             _timer.SelectReference();
             _timer.MarkSplitsDirty();
         }
@@ -223,16 +233,6 @@ namespace ForestOverlay.Modules
             string n = _lssCompareNames[_lssPick];
             if (!ReferenceEquals(n, _lssNameOf) || _lssNameText == null) { _lssNameOf = n; _lssNameText = "LiveSplit " + n; }
             return _lssNameText;
-        }
-
-        private void RefreshLssPickText()
-        {
-            if (!LssAvailable) { _lssPickText.text = ""; return; }
-            int i = Mathf.Clamp(_lssPick, 0, _lssCompareNames.Count - 1);
-            float[] s = _lssCompareSplits[i];
-            float total = s.Length > 0 ? s[s.Length - 1] : float.NaN;
-            _lssPickText.text = (i + 1) + "/" + _lssCompareNames.Count + "  " + _lssCompareNames[i] +
-                                (float.IsNaN(total) ? "" : "  " + Format(total));
         }
 
         // --- rebuilding (Tick, on change only) --------------------------------
@@ -330,11 +330,10 @@ namespace ForestOverlay.Modules
             _lssStatus.text = LssStatusText(match, rows);
 
             while (_lssRowText.Count < rows) _lssRowText.Add(new GUIContent(""));
-            for (int r = 0; r < rows; r++)
-            {
-                int j = match.Map[r];
-                _lssRowText[r].text = rowNames[r] + "  ->  " + (j >= 0 ? _lssSplitNames[j] : "(none)");
-            }
+            for (int r = 0; r < rows; r++) _lssRowText[r].text = rowNames[r];
+            _lssSplitItems = new DropdownItem[_lssSplitNames.Length + 1];
+            _lssSplitItems[0] = DropdownItem.Option("None");
+            for (int j = 0; j < _lssSplitNames.Length; j++) _lssSplitItems[j + 1] = DropdownItem.Option(_lssSplitNames[j]);
 
             Ctx.Log.LogInfo("LiveSplit: '" + _lssLink.File + "' on '" + _timer.Segment.Id + "': " +
                             (rows - match.UnmatchedRows.Count) + "/" + rows + " rows matched" +
@@ -347,8 +346,14 @@ namespace ForestOverlay.Modules
         private void FinishLssRefresh()
         {
             if (_lssPick >= _lssCompareSplits.Count) _lssPick = 0;
+            _lssPickItems = new DropdownItem[_lssCompareNames.Count];
+            for (int i = 0; i < _lssPickItems.Length; i++)
+            {
+                float[] sp = _lssCompareSplits[i];
+                float total = sp != null && sp.Length > 0 ? sp[sp.Length - 1] : float.NaN;
+                _lssPickItems[i] = DropdownItem.Option(_lssCompareNames[i], float.IsNaN(total) ? "" : Format(total));
+            }
             if (_timer.ReferenceKind == Reference.LiveSplit && !LssAvailable) { _timer.ReferenceKind = Reference.Best; _timer.SelectReference(); }
-            RefreshLssPickText();
             _timer.MarkSplitsDirty();
             if (_pickLssFor != null && _timer.Segment != null && _timer.Segment.Id == _pickLssFor && LssAvailable)
             {
@@ -405,6 +410,20 @@ namespace ForestOverlay.Modules
 
         // --- the Runs tab ----------------------------------------------------
 
+        /// The section's open list, drawn last over the page (T-0512).
+        private void DrawLiveSplitMenus(float top, float bottom)
+        {
+            int p = _lssPickDd.DrawMenu(top, bottom);
+            if (p >= 0) PickLss(p);
+            p = _lssFileDd.DrawMenu(top, bottom);
+            if (p >= 0 && p - 1 != LssFileIndex()) SetLssFile(p - 1);
+            for (int r = 0; r < _lssRowDds.Count; r++)
+            {
+                p = _lssRowDds[r].DrawMenu(top, bottom);
+                if (p >= 0) SetLssRow(r, p - 1);
+            }
+        }
+
         /// Under "another runner"; returns the new y.
         private float DrawLiveSplitSection(float y, float w)
         {
@@ -414,9 +433,10 @@ namespace ForestOverlay.Modules
             {
                 bool on = UiKit.Toggle(new Rect(0, y, 130, 20), _timer.ReferenceKind == Reference.LiveSplit, " LiveSplit");
                 if (on && _timer.ReferenceKind != Reference.LiveSplit) PickLss(_lssPick);
-                if (WinPx.Button(new Rect(134, y, 24, 20), "<")) PickLss(_lssPick - 1);
-                if (WinPx.Button(new Rect(162, y, 24, 20), ">")) PickLss(_lssPick + 1);
-                WinPx.Label(new Rect(192, y, Mathf.Max(40f, w - 312f), 20), _lssPickText);
+                _lssPickDd.Configure(false);
+                _lssPickDd.SetItems(_lssPickItems);
+                _lssPickDd.MaxWidth = Mathf.Max(60f, w - 134f - 120f);
+                _lssPickDd.Draw(134, y - 2f, _lssPick < _lssPickItems.Length ? _lssPick : -1, "");
             }
             if (WinPx.Button(new Rect(w - 110, y, 110, 20), _lssOpen ? "LiveSplit file  ^" : "LiveSplit file  v"))
             {
@@ -437,10 +457,13 @@ namespace ForestOverlay.Modules
             y += UiText.DrawDim(x, y, cw, _lssDirText) + 4f;
 
             WinPx.Label(new Rect(x, y, 40, 20), "File");
-            if (WinPx.Button(new Rect(x + 44, y, 24, 20), "<")) StepLssFile(-1);
-            if (WinPx.Button(new Rect(x + 72, y, 24, 20), ">")) StepLssFile(1);
-            WinPx.Label(new Rect(x + 102, y, cw - 102, 20), _lssFileText);
-            y += 24f;
+            _lssFileDd.Configure(false);
+            _lssFileDd.SetItems(_lssFileItems);
+            _lssFileDd.MaxWidth = cw - 44f;
+            int fileAt = LssFileIndex();
+            // a linked file that is not in the folder any more shows by its name
+            _lssFileDd.Draw(x + 44, y - 2f, fileAt + 1 > 0 ? fileAt + 1 : (_lssLink == null ? 0 : -1), _lssFileText.text);
+            y += _lssFileDd.Height + 2f;
 
             if (_lssRun != null && _lssLink != null)
             {
@@ -455,12 +478,17 @@ namespace ForestOverlay.Modules
 
             if (_lssComp != null)
             {
+                // each of your rows, then the LiveSplit split it compares with
                 int rows = Mathf.Min(_lssComp.Match.Map.Length, _lssRowText.Count);
+                float nameW = Mathf.Floor(cw * 0.4f), ddX = x + nameW + 8f;
+                while (_lssRowDds.Count < rows) { Dropdown dd = new Dropdown(); dd.Configure(false); _lssRowDds.Add(dd); }
                 for (int r = 0; r < rows; r++)
                 {
-                    if (WinPx.Button(new Rect(x, y, 24, 20), "<")) StepLssRow(r, -1);
-                    if (WinPx.Button(new Rect(x + 28, y, 24, 20), ">")) StepLssRow(r, 1);
-                    y += Mathf.Max(22f, UiText.Draw(x + 58, y, cw - 58, _lssRowText[r]));
+                    Dropdown dd = _lssRowDds[r];
+                    dd.SetItems(_lssSplitItems);
+                    dd.MaxWidth = Mathf.Max(60f, cw - nameW - 8f);
+                    dd.Draw(ddX, y - 2f, _lssComp.Match.Map[r] + 1, "");
+                    y += Mathf.Max(dd.Height + 2f, UiText.Draw(x, y, nameW, _lssRowText[r]));
                 }
             }
             return y + 4f;

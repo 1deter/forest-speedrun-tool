@@ -149,12 +149,19 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogWarning("QA: could not read the test lists: " + ex.Message);
             }
 
+            _listItems = new DropdownItem[_lists.Count];
+            for (int i = 0; i < _lists.Count; i++) _listItems[i] = DropdownItem.Option(_lists[i].Title.Length > 0 ? _lists[i].Title : _lists[i].Id);
+
             // The tester's own newest list, else the newest for everyone.
             _listIndex = QaList.DefaultIndex(_lists, _testerField);
             SelectList(_listIndex);
             Ctx.Log.LogInfo("QA: " + _lists.Count + " test list(s)" +
                             (_list != null ? ", showing '" + _list.Id + "' (" + _list.Items.Count + " items)" : ""));
         }
+
+        // The test lists as one dropdown (T-0512).
+        private readonly Dropdown _listDd = new Dropdown();
+        private DropdownItem[] _listItems = new DropdownItem[0];
 
         private void SelectList(int index)
         {
@@ -187,8 +194,7 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogWarning("QA: could not read answers: " + ex.Message);
             }
 
-            _titleText.text = (_list.Title.Length > 0 ? _list.Title : _list.Id) +
-                              (_lists.Count > 1 ? "   (" + (_listIndex + 1) + " of " + _lists.Count + ")" : "");
+            _titleText.text = _list.Title.Length > 0 ? _list.Title : _list.Id;
             _introText.text = string.Join("\n", _list.Intro.ToArray());
             _problemText.text = _list.Problems.Count == 0 ? ""
                 : "List problems (tell the author): " + string.Join("; ", _list.Problems.ToArray());
@@ -472,6 +478,7 @@ namespace ForestOverlay.Modules
             // the menu's list reaches the shared right edge; the old window keeps its margin
             float x = 12f, inner = w - (_main != null && _main.FullscreenMenu ? 12f : 24f);
             float y = 28f;
+            Dropdown.BeginFrame();
 
             WinPx.Label(new Rect(x, y, 90, 22), "Your name:");
             string name = WinPx.TextField(new Rect(x + 90, y, 200, 22), _testerField);
@@ -484,9 +491,11 @@ namespace ForestOverlay.Modules
 
             if (_lists.Count > 1)
             {
-                if (WinPx.Button(new Rect(x, y, 26, 22), "<")) { _listIndex = (_listIndex + _lists.Count - 1) % _lists.Count; SelectList(_listIndex); }
-                if (WinPx.Button(new Rect(x + 30, y, 26, 22), ">")) { _listIndex = (_listIndex + 1) % _lists.Count; SelectList(_listIndex); }
-                y += UiText.Draw(x + 62, y, inner - 62, _titleText);
+                _listDd.Configure(_main != null && _main.FullscreenMenu);
+                _listDd.SetItems(_listItems);
+                _listDd.MaxWidth = inner;
+                _listDd.Draw(x, y - 2f, _listIndex < _listItems.Length ? _listIndex : -1, "");
+                y += _listDd.Height + 4f;
             }
             else y += UiText.Draw(x, y, inner, _titleText);
             y += UiText.DrawDim(x, y, inner, _introText);
@@ -508,8 +517,20 @@ namespace ForestOverlay.Modules
             y += UiText.Draw(x, y, inner, _markStatus);
             y += UiText.Draw(x, y, inner, _reportStatus) + 4f;
 
-            if (_list == null) return;
-            DrawItems(new Rect(x, y, inner, Mathf.Max(60f, area.height - y - 8f)));
+            if (_list != null) DrawItems(new Rect(x, y, inner, Mathf.Max(60f, area.height - y - 8f)));
+
+            // the open list over everything, last (T-0512)
+            int p = _listDd.DrawMenu(0f, area.height);
+            if (p >= 0) PickList(p);
+        }
+
+        // A list picked in the dropdown (on the click's frame only).
+        private void PickList(int p)
+        {
+            if (p >= _lists.Count || p == _listIndex) return;
+            _listIndex = p;
+            Ctx.Log.LogInfo("QA: list picked - '" + _lists[p].Id + "'.");
+            SelectList(_listIndex);
         }
 
         private void DrawItems(Rect view)

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-278 prefixes from 1102 log calls.
+278 prefixes from 1108 log calls.
 
 ## `ActionReaders`
 
@@ -1043,7 +1043,9 @@ Written by PracticeRunModule.LiveSplit.cs; info / warning.
 
 - info `LiveSplit: '<_lssLink.File>' on '<_timer.Segment.Id>': <..>/<rows> rows matched<..>, <..> time, PB <..>.`
 - warning `LiveSplit: could not list <LssDir> - <ex.Message>`
+- info `LiveSplit: file picked - <..> for '<_timer.Segment.Id>'.`
 - info `LiveSplit: read '<_lssLink.File>' (<_lssRun.GameName> <_lssRun.CategoryName>, <_lssRun.Segments.Count> splits, <_lssRun.Attempts.Count> attempts).`
+- info `LiveSplit: row <..> matched by hand to <..>.`
 
 ## `LiveSplit links`
 
@@ -1582,11 +1584,13 @@ Written by PracticeModule.cs; info / warning.
 - warning `Practice: LiveSplit import of <e.Path> failed: <ex>`
 - info `Practice: autosave held back <..> - '<invalid.Id>' needs a spawn, or a start and an end.`
 - info `Practice: autosaved <names> to <..>.`
+- info `Practice: cave picked - <..> on '<s.Name>'.`
 - warning `Practice: clearing a deleted spot failed: <ex.Message>`
 - warning `Practice: clearing a replaced spot failed: <ex.Message>`
 - warning `Practice: could not list <_lssDir> - <ex.Message>`
 - warning `Practice: could not read layouts beside <lssPath> - <ex.Message>`
 - info `Practice: deleted '<gone.Id>' here<..>; any website copy stays.`
+- info `Practice: event picked - <name> (<..>) on '<s.Name>'.`
 - warning `Practice: export of '<s.Id>' failed: <ex>`
 - info `Practice: exported '<s.Id>' to <path> (<what>).`
 - warning `Practice: import of <e.Path> failed: <ex>`
@@ -1680,6 +1684,7 @@ Written by QaModule.cs; info / warning.
 - warning `QA: could not read answers: <ex.Message>`
 - warning `QA: could not read the test lists: <ex.Message>`
 - warning `QA: could not save answers: <ex.Message>`
+- info `QA: list picked - '<..>'.`
 - warning `QA: mark failed: <ex.Message>`
 
 ## `QA note`
@@ -2295,6 +2300,7 @@ Written by PracticeRunModule.Site.cs; info / warning.
 - info `Site board '<_boardKey>': Check now.`
 - info `Site board '<key>': <board.Count> runner(s), <_siteOthers.Count> to compare with.`
 - warning `Site board '<key>': <why>.`
+- info `Site board: runner picked - <..>.`
 
 ## `Site run`
 

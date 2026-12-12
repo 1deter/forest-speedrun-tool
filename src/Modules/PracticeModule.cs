@@ -1175,6 +1175,7 @@ namespace ForestOverlay.Modules
             _tabW = area.width;
             _tabH = area.height;
             EnsureStyles();
+            Dropdown.BeginFrame();   // before the list and the toolbar: an open dropdown takes the click first (T-0512)
 
             float w = _tabW;
 
@@ -1412,6 +1413,7 @@ namespace ForestOverlay.Modules
             // The height drawn last pass - wrapped text makes it vary.
             Rect content = new Rect(0, 0, w - 20f, Mathf.Max(_editHeight, 200f));
             _editScroll = WinPx.BeginScrollView(area, _editScroll, content);
+            Dropdown.BeginFrame();
 
             // Not 0: a text field sits 2 px above its row and the scroll
             // view clipped its top edge (author, v0.22.3).
@@ -1520,6 +1522,7 @@ namespace ForestOverlay.Modules
             }
 
             _editHeight = y + 40f;   // room for the item search results below a trigger
+            DrawEditorMenus(s, _editScroll.y, _editScroll.y + area.height);
             WinPx.EndScrollView();
         }
 
@@ -1609,20 +1612,70 @@ namespace ForestOverlay.Modules
             return all;
         }
 
+        // One dropdown with a filter line (T-0512): NONE (THE SURFACE), then every cave by its name.
+        private readonly Dropdown _caveDd = new Dropdown();
+        private static readonly DropdownItem[] CaveItems = BuildCaveItems();
+
+        private static DropdownItem[] BuildCaveItems()
+        {
+            DropdownItem[] items = new DropdownItem[CaveChoices.Length];
+            items[0] = DropdownItem.Option("None (the surface)");
+            for (int i = 1; i < CaveChoices.Length; i++)
+                items[i] = DropdownItem.Option(WorldEvents.CaveLabel(CaveChoices[i]) ?? CaveChoices[i]);
+            return items;
+        }
+
         private float DrawCave(float y, float cw, Segment s)
         {
             WinPx.Label(new Rect(0, y, 74, 20), "Cave");
             int at = Array.IndexOf(CaveChoices, s.Cave ?? "");
-            if (WinPx.Button(new Rect(80, y - 2, 26, 22), "<")) { s.Cave = CaveChoices[((at < 0 ? 0 : at) - 1 + CaveChoices.Length) % CaveChoices.Length]; Touch(); }
-            if (WinPx.Button(new Rect(108, y - 2, 26, 22), ">")) { s.Cave = CaveChoices[((at < 0 ? 0 : at) + 1) % CaveChoices.Length]; Touch(); }
+            _caveDd.Configure(false);
+            _caveDd.SetItems(CaveItems);
+            _caveDd.MaxWidth = cw - 90f;
+            _caveDd.Draw(80, y - 2, at, s.Cave ?? "");
+            y += _caveDd.Height + 4f;
             if (!ReferenceEquals(_caveLabelFor, s.Cave))
             {
                 _caveLabelFor = s.Cave;
-                _caveLabel.text = string.IsNullOrEmpty(s.Cave) ? "none (the surface) - Here sets it where you stand"
-                                : (WorldEvents.CaveLabel(s.Cave) ?? s.Cave) + " - Go tells the game you are in it";
+                _caveLabel.text = string.IsNullOrEmpty(s.Cave) ? "Here sets it where you stand." : "Go tells the game you are in it.";
             }
-            y += UiText.DrawDim(140, y, cw - 150, _caveLabel) + 6f;
+            y += UiText.DrawDim(80, y, cw - 90, _caveLabel) + 6f;
             return y;
+        }
+
+        // The editor's open list, drawn last over the page (inside its scroll view).
+        private void DrawEditorMenus(Segment s, float top, float bottom)
+        {
+            int p = _caveDd.DrawMenu(top, bottom);
+            if (p >= 0 && p < CaveChoices.Length && !string.Equals(s.Cave ?? "", CaveChoices[p]))
+            {
+                s.Cave = CaveChoices[p];
+                Ctx.Log.LogInfo("Practice: cave picked - " + (p == 0 ? "none" : CaveChoices[p]) + " on '" + s.Name + "'.");
+                Touch();
+            }
+            foreach (KeyValuePair<int, Dropdown> kv in _eventDds)
+            {
+                p = kv.Value.DrawMenu(top, bottom);
+                if (p < 0 || _evNames == null || p >= _evNames.Length || _evNames[p] == null) continue;
+                SetEventName(s, kv.Key, _evNames[p]);
+            }
+        }
+
+        // A picked event onto its trigger: -2 the start, -3 the end, else a checkpoint.
+        private void SetEventName(Segment s, int slot, string name)
+        {
+            if (slot == -2) { if (s.Start.EventName == name) return; s.Start.EventName = name; }
+            else if (slot == -3) { if (s.End.EventName == name) return; s.End.EventName = name; }
+            else if (slot >= 0 && slot < s.Checkpoints.Count)
+            {
+                Trigger t = s.Checkpoints[slot];
+                if (t.EventName == name) return;
+                t.EventName = name;
+                s.Checkpoints[slot] = t;
+            }
+            else return;
+            Ctx.Log.LogInfo("Practice: event picked - " + name + " (" + (slot == -2 ? "start" : slot == -3 ? "end" : "checkpoint " + (slot + 1)) + ") on '" + s.Name + "'.");
+            Touch();
         }
 
         private void ToggleTimed(Segment s, bool on)
@@ -1705,30 +1758,18 @@ namespace ForestOverlay.Modules
 
                 case TriggerKind.Event:
                     {
-                        // Typed, or stepped through the known list - the
-                        // names are ids, and a typo would never fire. The
-                        // group button jumps between the kinds (endgame,
-                        // starts, caves, clothing, passengers, rides,
-                        // building, crafting, eating, fights, story); < >
-                        // step within the group shown; the text field takes
-                        // any name (crafted-<item> for an item not listed).
-                        int group = EventGroupOf(t.EventName);
-                        if (WinPx.Button(new Rect(x0, y - 2f, 92f, 22f), EventGroupNames[group]))
-                        {
-                            t.EventName = EventGroup((group + 1) % EventGroupNames.Length)[0];
-                            Touch();
-                        }
-                        y += 24f;
-
-                        if (WinPx.Button(new Rect(x0, y - 2f, 26f, 22f), "<")) { t.EventName = StepEvent(t.EventName, -1); Touch(); }
-                        if (WinPx.Button(new Rect(x0 + 28f, y - 2f, 26f, 22f), ">")) { t.EventName = StepEvent(t.EventName, 1); Touch(); }
-
-                        string name = WinPx.TextField(new Rect(x0 + 58f, y - 2f, w - x0 - 64f, 22f), t.EventName ?? "");
-                        // A typed `moving` is the first input now, as a stored one is (T-0282).
-                        if (name != t.EventName) { t.EventName = TriggerParser.MigrateEventName(name); Touch(); }
-                        y += 24f;
-
-                        y += UiText.DrawDim(x0, y, w - x0 - 6f, EventLabel(t.EventName)) + 2f;
+                        // One dropdown of every known event under its group's
+                        // heading, with a filter line (T-0512): the names are
+                        // ids and a typo would never fire, so a name not in
+                        // the list is not accepted (author, 2026-12-12). A
+                        // stored name the list lacks still shows, with its
+                        // description under it, until another is picked.
+                        Dropdown dd = EventDropdown(slot);
+                        int at = EventIndex(t.EventName);
+                        dd.MaxWidth = w - x0 - 6f;
+                        dd.Draw(x0, y - 2f, at, string.IsNullOrEmpty(t.EventName) ? "pick an event" : t.EventName);
+                        y += dd.Height + 4f;
+                        if (at < 0) y += UiText.DrawDim(x0, y, w - x0 - 6f, EventLabel(t.EventName)) + 2f;
                         // The clock from the first input (maks): already an event.
                         if (slot == -2 && !string.Equals(t.EventName, WorldEvents.FirstInput, StringComparison.OrdinalIgnoreCase))
                             y += UiText.Note(x0, y, w - x0 - 6f, FirstInputHint) + 2f;
@@ -1762,9 +1803,6 @@ namespace ForestOverlay.Modules
         private static readonly string[][] EventGroups = new string[EventGroupNames.Length][];
         private static readonly float[] EventGroupRetryAt = new float[EventGroupNames.Length];
         private const float EventGroupRetry = 5f;
-        // Name -> group, so drawing never walks the lists (crafting and
-        // eating list every item). Cleared when a group is rebuilt.
-        private static readonly Dictionary<string, int> EventGroupCache = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         private static InventoryReader _eventItems;
 
         private static string[] EventGroup(int g)
@@ -1806,7 +1844,6 @@ namespace ForestOverlay.Modules
             if (list.Length == 0) list = new[] { WorldEvents.Clothing + "-1" };
             EventGroups[g] = list;
             EventGroupRetryAt[g] = complete ? 0f : Time.unscaledTime + EventGroupRetry;
-            EventGroupCache.Clear();
             return list;
         }
 
@@ -1835,56 +1872,62 @@ namespace ForestOverlay.Modules
             catch (Exception) { return new string[0]; }
         }
 
-        private static int EventGroupOf(string name)
+        // --- the event dropdown (T-0512) ------------------------------------------
+        // Every group's heading and its events, shown by their words (only the
+        // shown words match the filter, never the ids). Rebuilt when a group's
+        // list changes (the item groups fill in once the game has them).
+        private readonly Dictionary<int, Dropdown> _eventDds = new Dictionary<int, Dropdown>();
+        private readonly string[][] _evFrom = new string[EventGroupNames.Length][];
+        private DropdownItem[] _evItems;
+        private string[] _evNames;   // per item: its event id, null for a heading
+        private readonly Dictionary<string, int> _evIndex = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+        private Dropdown EventDropdown(int slot)
         {
-            if (string.IsNullOrEmpty(name)) return 0;
-            int g;
-            if (EventGroupCache.TryGetValue(name, out g)) return g;
-            g = FindEventGroup(name);
-            if (EventGroupCache.Count > 256) EventGroupCache.Clear();
-            EventGroupCache[name] = g;
-            return g;
+            Dropdown dd;
+            if (!_eventDds.TryGetValue(slot, out dd)) { dd = new Dropdown(); dd.Configure(false); _eventDds[slot] = dd; }
+            RefreshEventItems();
+            dd.SetItems(_evItems);
+            return dd;
         }
 
-        private static int FindEventGroup(string name)
+        private void RefreshEventItems()
         {
+            bool same = _evItems != null;
+            for (int g = 0; g < EventGroupNames.Length && same; g++)
+                if (!ReferenceEquals(EventGroup(g), _evFrom[g])) same = false;
+            if (same) return;
+            List<DropdownItem> items = new List<DropdownItem>();
+            List<string> names = new List<string>();
+            _evIndex.Clear();
             for (int g = 0; g < EventGroupNames.Length; g++)
             {
                 string[] list = EventGroup(g);
+                _evFrom[g] = list;
+                items.Add(DropdownItem.Group(EventGroupNames[g]));
+                names.Add(null);
                 for (int i = 0; i < list.Length; i++)
-                    if (string.Equals(list[i], name, StringComparison.OrdinalIgnoreCase)) return g;
+                {
+                    if (string.IsNullOrEmpty(list[i]) || _evIndex.ContainsKey(list[i])) continue;
+                    _evIndex[list[i]] = items.Count;
+                    items.Add(DropdownItem.Option(GameEvents.LabelFor(list[i]) ?? list[i]));
+                    names.Add(list[i]);
+                }
             }
-            if (name.StartsWith(WorldEvents.Clothing + "-", StringComparison.OrdinalIgnoreCase)) return GroupClothing;
-            if (name.StartsWith(WorldEvents.Passenger, StringComparison.OrdinalIgnoreCase)) return GroupPassengers;
-            if (name.StartsWith("cave-", StringComparison.OrdinalIgnoreCase)) return GroupCaves;
-            switch (BusEvents.PrefixGroup(name))
-            {
-                case BusEvents.Built: return GroupBuilding;
-                case BusEvents.Crafted: return GroupCrafting;
-                case BusEvents.Used: return GroupEating;
-                case BusEvents.Story: return GroupStory;
-                case BusEvents.GroupFights: return GroupFights;
-                case BusEvents.GroupRides: return GroupRides;
-            }
-            return 0;
+            _evItems = items.ToArray();
+            _evNames = names.ToArray();
         }
 
-        private static string StepEvent(string current, int dir)
+        private int EventIndex(string name)
         {
-            string[] known = EventGroup(EventGroupOf(current));
-            int at = -1;
-            for (int i = 0; i < known.Length; i++)
-                if (string.Equals(known[i], current, StringComparison.OrdinalIgnoreCase)) { at = i; break; }
-
-            int next = at < 0 ? (dir > 0 ? 0 : known.Length - 1)
-                              : (at + dir + known.Length) % known.Length;
-            return known[next];
+            int at;
+            return !string.IsNullOrEmpty(name) && _evIndex.TryGetValue(name, out at) ? at : -1;
         }
 
         // Labels are cached per name: OnGUI runs several times a frame and
         // LabelFor builds a string for keycard-door-<id>.
         private readonly Dictionary<string, GUIContent> _eventLabels = new Dictionary<string, GUIContent>();
-        private static readonly GUIContent PickEventLabel = new GUIContent("pick an event with < >");
+        private static readonly GUIContent PickEventLabel = new GUIContent("pick an event from the list");
         private static readonly GUIContent FirstInputHint = new GUIContent(
             "Tip: Starts -> first-input starts the clock on your first button or move after a restart.");
 

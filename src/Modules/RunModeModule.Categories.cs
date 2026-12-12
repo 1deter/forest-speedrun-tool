@@ -306,8 +306,28 @@ namespace ForestOverlay.Modules
                 _catText.text = shown != null ? "Category: " + shown.Label + ". " + Describe(shown) +
                                                 " (A run spot uses its own category.)"
                               : _categories.Count == 0 ? "Category: none - no categories yet."
-                              : "Category: none picked - pick one with < >.";
+                              : "Category: none picked - pick one from the list.";
             _catStatusText.text = _catStatus;
+        }
+
+        // The category dropdown's rows, rebuilt when the list changes.
+        private readonly Dropdown _catDd = new Dropdown();
+        private DropdownItem[] _catItems = new DropdownItem[0];
+        private List<RunCategory> _catItemsList;
+
+        private void BuildCatItems()
+        {
+            _catItemsList = _categories;
+            _catItems = new DropdownItem[_categories.Count];
+            for (int i = 0; i < _categories.Count; i++) _catItems[i] = DropdownItem.Option(_categories[i].Label);
+        }
+
+        /// The open category list, drawn last over the page (T-0512).
+        public void DrawCategoryMenu(float top, float bottom)
+        {
+            if (Ctx.Run.Active) { if (_catDd.IsOpen) Dropdown.CloseAll(); return; }
+            int p = _catDd.DrawMenu(top, bottom);
+            if (p >= 0 && p < _categories.Count) SetPicked(_categories[p]);
         }
 
         /// The Runs tab's category rows; returns the new y.
@@ -319,13 +339,18 @@ namespace ForestOverlay.Modules
         {
             if (!Ctx.Run.Active)
             {
-                if (WinPx.Button(new Rect(0, y + 2, 28, 22), "<")) Pick(-1);
-                if (WinPx.Button(new Rect(32, y + 2, 28, 22), ">")) Pick(1);
+                // One dropdown of the categories (T-0512, inbox I-0051), Check now after it.
+                if (!ReferenceEquals(_catItemsList, _categories) || _catItems.Length != _categories.Count) BuildCatItems();
+                _catDd.Configure(false);
+                _catDd.SetItems(_catItems);
+                _catDd.MaxWidth = Mathf.Max(80f, w - 100f);
+                _catDd.Draw(0, y + 2, _categories.IndexOf(Picked), "pick a category");
+                float cx = _catDd.Box.xMax + 6f;
                 // Automatic refresh off (Settings > Network, T-0326).
                 if (!Ctx.Network.Refresh.Value)
                 {
                     GUI.enabled = !_fetching;
-                    Rect checkR = new Rect(64, y + 2, 90, 22);
+                    Rect checkR = new Rect(cx, y + 2, 90, 22);
                     if (WinPx.Button(checkR, CheckNowText))
                     {
                         Ctx.Log.LogInfo("Run mode: categories Check now.");
