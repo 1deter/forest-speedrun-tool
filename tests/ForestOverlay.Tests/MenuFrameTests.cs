@@ -7,13 +7,6 @@ namespace ForestOverlay.Tests
     public class MenuFrameTests
     {
         [Fact]
-        public void DividerMeetsTheLineAboveAsAT()
-        {
-            Assert.Equal(98f, MenuFrame.DividerTop(98f, 98f, 110f));     // nothing between: starts on the line
-            Assert.Equal(152f, MenuFrame.DividerTop(98f, 140f, 152f), 0); // run lines between: at the columns' top
-        }
-
-        [Fact]
         public void UnitsFollowTheScreenHeight()
         {
             Assert.Equal(1.35f, MenuFrame.Scale(1080), 3);

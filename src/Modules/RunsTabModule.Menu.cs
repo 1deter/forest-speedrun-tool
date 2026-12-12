@@ -76,12 +76,8 @@ namespace ForestOverlay.Modules
                 float rw = w - lw - 40f;
                 DrawMenuBoard(lw, colTop, rows, narrow, b, cat, diff);
                 DrawMenuPicked(lw + 40f, rw, colTop, rows, narrow, b, cat);
-                // the divider meets the setup's line above it as a T (it starts at colTop when run lines sit between)
-                if (Repaint)
-                {
-                    float dTop = MenuFrame.DividerTop(_mLineY, y, colTop);
-                    Fill(new Rect(lw + 20f, dTop, Ln, colTop + colH - dTop), Faint);
-                }
+                // the divider meets the setup's line above it as a T
+                if (Repaint) Fill(new Rect(lw + 20f, y, Ln, colTop + colH - y), Faint);
             }
 
             // The held-reports offer is a consent: it stays, above the tab's bottom edge, only while it is open.
@@ -95,7 +91,6 @@ namespace ForestOverlay.Modules
         // ------------------------------------------------------------------
 
         private float _mlabK = -1f, _mlabDiffW, _mlabSpawnW, _mlabCmpW;
-        private float _mLineY;   // the setup's bottom line (the divider's T)
         private string _mNoteFor; private float _mNoteK = -1f, _mNoteW;
 
         private float DrawMenuStrip(float w)
@@ -188,14 +183,10 @@ namespace ForestOverlay.Modules
                 if (TextCut.FitsBeside(_mNoteW, w - fx, 12f)) T(fx, fy, w - fx, 32f, note, 12, TextAnchor.MiddleRight, CDim);
                 else bottom += DimText(0, fy + DropdownMath.BoxH + 6f, w, note) + 6f;   // the reason never drops out (T-0626); wraps, takes the height it needs
             }
-            _mLineY = bottom;
             if (Repaint) Fill(new Rect(0, bottom, w, Ln), Faint);
-
-            // --- run mode, the categories' status, the last report's NOT OK ---
-            // Only when there is something to say: run mode on, a failed category check, Check now, a NOT OK finding.
-            RefreshBad(rm);
-            if (!rm.RunModeOn && !rm.CategoryProblem && !rm.CheckNowOffered && _bad.Length == 0) return bottom;
-            return DrawRunLines(bottom + 6f, w, rm);
+            // No status lines under it (run mode, the category check, a NOT OK finding): failures go to the log
+            // only (author, 2026-12-12), so the board starts right under this line.
+            return bottom;
         }
 
         // A field's label and place; wraps to a new row when it would overflow (the boxes are 32 high, 12 apart).

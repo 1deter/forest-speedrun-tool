@@ -38,14 +38,6 @@ namespace ForestOverlay.Data
         public const float NarrowBelow = 1100f;
 
         public static bool Narrow(float contentWidth) { return contentWidth < NarrowBelow; }
-
-        /// Where the Runs tab's vertical divider starts: at the setup's bottom line (`ruleY`)
-        /// so it meets that line as a T, when that line is the last thing above the columns
-        /// (`stripBottom` is where the setup ended); else at the columns' top.
-        public static float DividerTop(float ruleY, float stripBottom, float colTop)
-        {
-            return stripBottom - ruleY < 1f ? ruleY : colTop;
-        }
     }
 
     /// The tab row's size steps: the game's own tab size when the row fits,
