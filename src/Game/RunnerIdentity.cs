@@ -14,9 +14,9 @@ namespace ForestOverlay.Game
     // item 10). It was a hash of the Steam id until then, but Steam ids are
     // a 32-bit space, so the public `r-...` id mapped back to the Steam
     // profile in minutes. LegacySteamRunnerId is that old hash, kept only
-    // to recognise the runner's own attempts recorded under it and to use
-    // it until the site has moved their rows to the random id
-    // (RunUploadModule's move, /api/runner/rekey).
+    // to recognise the runner's own attempts recorded under it and restamp
+    // their runs; the site moves the runner's rows to the random id before
+    // anything new is sent (RunUploadModule's move, /api/runner/rekey).
     //
     // Reached by reflection like every game type: Steamworks.NET's
     // SteamFriends.GetPersonaName / SteamUser.GetSteamID (bridge,

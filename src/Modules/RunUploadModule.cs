@@ -45,7 +45,8 @@ namespace ForestOverlay.Modules
         private ConfigEntry<string> _token;
         private ConfigEntry<bool> _moved;
         private bool _moveBusy;
-        private float _nextMoveTry;
+        private float _nextMoveCheck;   // TickMove's own look (every 30 s)
+        private float _moveRetryAt;     // after a failed move: no request before this
         private int _moveFailures;
 
         private string _pendingDir, _refusedDir;
@@ -408,9 +409,10 @@ namespace ForestOverlay.Modules
         // both sends are off (T-0457).
         private void TickMove()
         {
-            if (!HoldsLegacyId || _moveBusy || _busy || _attemptBusy || _tokenBad || Time.unscaledTime < _nextMoveTry) return;
+            if (!HoldsLegacyId || _moveBusy || _busy || _attemptBusy || _tokenBad) return;
+            if (Time.unscaledTime < _nextMoveCheck || Time.unscaledTime < _moveRetryAt) return;
             if (!_enabled.Value && !_attemptsOn.Value) return;
-            _nextMoveTry = Time.unscaledTime + 5f;
+            _nextMoveCheck = Time.unscaledTime + 30f;   // a folder listing: not every frame
             if (_attemptsOn.Value && OldestAttempt() != null) return;   // its logs first: they may name the old id
             Ctx.Runner.StartCoroutine(EnsureMoved(delegate(bool r) { }));
         }
@@ -421,7 +423,9 @@ namespace ForestOverlay.Modules
         {
             while (_moveBusy) yield return null;
             if (!HoldsLegacyId) { done(true); yield break; }
-            if (Time.unscaledTime < _nextMoveTry && _moveFailures > 0) { done(false); yield break; }
+            // After a failure the sends wait for the retry time, then try
+            // again themselves (each send backs off on a false).
+            if (Time.unscaledTime < _moveRetryAt) { done(false); yield break; }
             _moveBusy = true;
             yield return Ctx.Runner.StartCoroutine(MoveRunnerId());
             done(!HoldsLegacyId);
@@ -430,9 +434,8 @@ namespace ForestOverlay.Modules
         private IEnumerator MoveRunnerId()
         {
             string baseUrl = SiteProtocol.TrimUrl(_url.Value);
-            // The random id itself, not RunnerIdNow (the old hash until this succeeds).
             string to = NewRunnerId != null ? NewRunnerId() : null;
-            if (string.IsNullOrEmpty(to)) { _moveBusy = false; _nextMoveTry = Time.unscaledTime + 60f; yield break; }
+            if (string.IsNullOrEmpty(to)) { _moveBusy = false; _moveRetryAt = Time.unscaledTime + 60f; yield break; }
             long code = 0; string body = null, error = null;
             yield return Ctx.Runner.StartCoroutine(WebRequest.Send("POST", baseUrl + "/api/runner/rekey",
                 Encoding.UTF8.GetBytes(SiteProtocol.RekeyBody(to)), "application/json", _token.Value, RequestTimeout,
@@ -453,10 +456,11 @@ namespace ForestOverlay.Modules
                 yield break;
             }
             // Not reachable, or a site from before the move (404): later, with
-            // a growing wait. Uploads go on under the old id meanwhile.
+            // the uploads' growing wait. Sends wait for it (they would carry
+            // the new id, which the site does not know yet).
             _moveFailures++;
-            float wait = Math.Max(SiteProtocol.RetryDelay(_moveFailures), code == 404 ? 3600f : 0f);
-            _nextMoveTry = Time.unscaledTime + wait;
+            float wait = SiteProtocol.RetryDelay(_moveFailures);
+            _moveRetryAt = Time.unscaledTime + wait;
             Ctx.Log.LogWarning("Upload: runner id not moved yet: " + (error ?? "HTTP " + code + " " + (SiteProtocol.Field(body, "error") ?? "")).Trim() +
                                "; retry in " + Mathf.RoundToInt(wait) + " s.");
         }
