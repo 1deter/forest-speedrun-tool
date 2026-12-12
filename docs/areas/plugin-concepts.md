@@ -305,3 +305,10 @@ concept before changing its feature. Where the code lives:
   every delta reads from the runner's side (+ red = you lose time); the
   Compare to pick drives a board run's comparison too (SPLIT | THEM |
   pick | SEGMENT); a board run's splits show even with no runs of your own.
+- **The HUD hides while the world is not on screen** (T-0604, author
+  2026-12-09): during a load (`Game/GameLoading.Now`) and under the
+  new-game start's black cover, `Plugin.OnGUI` sets `ModuleHost.WorldHidden`
+  (`Data/HudGate`, tested) and skips `DrawHud` and `DrawScreens` (info lines,
+  timer, splits, results, input overlay, practice labels, the paint
+  crosshair) and the run code box; the F2 window, notices, the LiveLink
+  banner and the zone editor still draw. Timing is untouched.
