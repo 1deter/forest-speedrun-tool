@@ -382,6 +382,14 @@ is the way to remake starts after a game update).
 
 ## Questions for the author
 
+**Answered 2026-12-12** (decisions.md *Answers 2026-12-12*, *Custom
+starts*): 1 yes; 2 every recommended row plus body values and day / time
+set directly, kept small (only for custom / event categories, must not
+read as bloat); 4 leave it level; 5 later; 6 never a real slot (the
+extra patch still needs its proof); 8 the axe is the game's own start
+behaviour, nothing to tell. **Still open: 3 and 7** - the author asked
+for a recommendation.
+
 1. **The model**: starts are made in the running game and saved by the
    game; the tool only records and shows. Agreed?
 2. **The list** (*Item by item*): place and facing, items (down to
