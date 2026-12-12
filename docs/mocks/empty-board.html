@@ -249,7 +249,7 @@
 </style>
 </head>
 <body class="hidenotes">
-<h1>An empty board - mock, revision 2</h1>
+<h1>An empty board - mock, revision 3 (okayed)</h1>
 <p class="sub">The Runs tab of the okayed fullscreen menu when the board has no runs - here MY RUNS on Hard before your first Hard run. <b>Revision 2</b> (your review: today's version is fine) keeps today's right side and tidies the board: the divider meets the line above it as a T (at every state, runs or not), the empty board has no column headings and no bottom line, and NO RUNS YET. sits level with the right side's sentence. <b>Today</b> shows the version you reviewed, <b>Board with runs</b> the normal tab (with the T). Sample data only.</p>
 <div class="bar">
   <div class="grp" id="gRes"><span>Screen:</span><button data-res="1920" class="on">1920 x 1080</button><button data-res="1280">1280 x 720</button><button data-res="1024">1024 x 768 (4:3)</button></div>
@@ -640,7 +640,7 @@ function segBar(seg) { const w = Math.min(Math.abs(seg) / 40, 1) * 50;
   return seg < 0 ? `<i style="right:50%;width:${w}%;background:var(--green)"></i>` : `<i style="left:50%;width:${w}%;background:var(--red)"></i>`; }
 function drawRight() {
   const R = $("right");
-  if (empty === "today" || empty === "rev") { R.innerHTML = '<div class="sect">PICKED RUN</div><div class="emptyline">NO RUN TO SHOW YET. PICK A RUN ON THE BOARD.</div>'; return; }
+  if (empty === "today" || empty === "rev") { R.innerHTML = '<div class="sect">PICKED RUN</div><div class="emptyline">NO RUN TO SHOW.</div>'; return; }
   if (empty !== "off") { R.innerHTML = ""; return; }
   const r = selected, run = state === "running", C = cmpTarget(), ct = sum(C.segs);
   const sl = (rows, G) => `<div id="sl">${rows}</div>`;

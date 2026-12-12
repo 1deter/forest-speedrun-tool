@@ -1435,6 +1435,13 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   keep getting a pre-release (0.25.N) per finished task, loop rounds
   included; runners get a stable release with one grouped changelog at
   each milestone.
+- **The Runs tab's divider and an empty board** (author, 2026-12-12,
+  inbox I-0025; `docs/mocks/empty-board.html` rev 3 okayed): the
+  vertical divider between the board and the picked run meets the
+  horizontal line above it as a T, in every state. An empty board shows
+  no column headings and no bottom line, only NO RUNS YET. level with the
+  right side's line; the right side keeps its PICKED RUN heading and
+  reads NO RUN TO SHOW. (no "pick a run" filler).
 - **Later** (author, 2026-12-12): category checks (T-0548) wait for the run
   file's core flow and the UI design pass; custom starts' seven choices
   (T-0546) wait until custom runs are next.
