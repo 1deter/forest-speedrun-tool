@@ -518,7 +518,6 @@ namespace ForestOverlay.Modules
             bool scrolls = _pageH > viewH;
             float cw = scrolls ? w - 20f : w;
             _pageScroll = WinPx.BeginScrollView(new Rect(0, top, w, viewH), _pageScroll, new Rect(0, 0, cw, Mathf.Max(_pageH, viewH)));
-            Dropdown.BeginFrame();
 
             float y = _runsTab != null ? _runsTab.DrawModeSection(cw) : 0f;
             y += UiText.Draw(0, y, cw, _statusText);
@@ -581,10 +580,6 @@ namespace ForestOverlay.Modules
             if (_runsTab != null) y = _runsTab.DrawUploadSection(y, cw);
 
             _pageH = y + 4f;
-            if (_runsTab != null) _runsTab.DrawModeMenus(_pageScroll.y, _pageScroll.y + viewH);
-            int rp = _ddRunner.DrawMenu(_pageScroll.y, _pageScroll.y + viewH);
-            if (rp >= 0) PickRunner(rp);
-            DrawLssMenus(_pageScroll.y, _pageScroll.y + viewH);
             WinPx.EndScrollView();
         }
 

@@ -148,12 +148,6 @@ namespace ForestOverlay.Modules
             return _runMode != null ? _runMode.DrawSection(0f, w) + 4f : 0f;
         }
 
-        /// The open category list, last on the page (the dropdown draws over everything).
-        public void DrawModeMenus(float viewTop, float viewBottom)
-        {
-            if (_runMode != null) _runMode.DrawMenus(viewTop, viewBottom);
-        }
-
         /// The upload section (closed behind its header until opened) from `y`;
         /// returns the y below it.
         public float DrawUploadSection(float y, float w)
