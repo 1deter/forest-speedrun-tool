@@ -68,9 +68,11 @@ namespace ForestOverlay.Game
         /// FastForward while it runs. The game's own cap at 1x is 0.3333.
         /// 0.1667 at x10 is the smallest Unity takes: it keeps
         /// maximumDeltaTime at or above Time.fixedDeltaTime (1/60 here), so
-        /// a smaller step changes nothing (bridge 2026-12-12, T-0623: 15
-        /// starts at 0.1667 reached control 0.1-0.4 s of game time after a
-        /// 1x start, at 0.3333 0.2-0.6 s, for 0.1 s more real time).
+        /// a smaller step changes nothing (bridge 2026-12-12, T-0623: 26
+        /// starts at 0.1667 reached control 0.1-0.5 s of game time after a
+        /// 1x start with the time of day 0.03-0.04 degrees on, 10 starts at
+        /// 0.3333 0.2-0.6 s and 0.05-0.09 degrees, for 0.1-0.3 s less real
+        /// time).
         public static float ForwardStep = 0.1667f;
 
         /// Seconds the title screen is left to settle after the hop from in game.
@@ -264,7 +266,10 @@ namespace ForestOverlay.Game
         // The fast-forward's frame cap: a frame moves the game at most
         // ForwardStep (Unity caps the real length, then scales). Unity keeps
         // the value at or above Time.fixedDeltaTime, so what it took is read
-        // back for the guard in Tick.
+        // back for the guard in Tick. The value before is kept and put back
+        // (UncapFrames), never assumed: 0.3333 in a fresh process, 9 once a
+        // save was loaded (the game's loader, game-notes *The clock at
+        // control*).
         private void CapFrames()
         {
             if (FastForward <= 1f || ForwardStep <= 0f) return;

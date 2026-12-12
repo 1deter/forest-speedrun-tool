@@ -1310,7 +1310,7 @@ Written by NetworkSwitches.cs; info.
 
 ## `New game start`
 
-Meaning: A new-game run spot's start (Game/NewGameStart, T-0595): the first line names the spot, difficulty, plane spawn and hash and how it gets there (the pause menu's exit to the title from in game, then the title's New Game); `the plane after N s` gives the site pick (`index n of 12, crashSite n, the skipped draw made` = pinned by the game's own override, the vanilla Random draw put back) and the skip; the `<difficulty>, site <marker> ... control after N s` line is the control frame with Health / Energy / position (vanilla: 28 / 10 at the wreck) and the sounds moved; `failed` says why (then no attempt). `the plane pick and the skip input patched` is the one-time Harmony install.
+Meaning: A new-game run spot's start (Game/NewGameStart, T-0595): the first line names the spot, difficulty, plane spawn and hash and how it gets there (the pause menu's exit to the title from in game, then the title's New Game); `the plane after N s` gives the site pick (`index n of 12, crashSite n, the skipped draw made` = pinned by the game's own override, the vanilla Random draw put back) and the skip; the `<difficulty>, site <marker> ... control after N s` line is the control frame with the fast-forward's real time and frames, the game's clocks (`clock` = seconds since the level load, `time of day` in degrees; a 1x start: 16.05-16.16 s, 303.38-303.39, T-0623), Health / Energy / position (vanilla: 28 / 10 at the wreck) and the sounds moved; `failed` says why (then no attempt). `the plane pick and the skip input patched` is the one-time Harmony install.
 Written by NewGameStart.cs; info / warning.
 
 - warning `New game start: '<name>' failed - <error>.`

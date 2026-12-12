@@ -189,15 +189,29 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   start state) is SHA-256 of `newgame <D> <spawn> mechanism <n>`
   (`RunPreset.NewGameMechanism`, raised when the skip or fast-forward
   changes). Log `New game start: ...` (the pick `index n of 12,
-  crashSite n, the skipped draw made`; `control after N s ... Health 28,
-  Energy 10, at x, y, z; muted N frames; slot <was> -> none`). Measured (bridge 2026-12-09,
+  crashSite n, the skipped draw made`; `control after N s (fast-forward
+  N s real time, N frames); clock <s since the level load> s, time of day
+  <degrees>; Health 28, Energy 10, at x, y, z; muted N frames; slot <was>
+  -> none`). Measured (bridge 2026-12-09,
   Dev build, practice pack loaded): 5.6-6.0 s from the title, 7.3-7.5 s
   from in game, the fast-forward 2.4-2.8 s of it; the same wreck and
   place to 0.01 m on every start at a spawn (4 x planecrashPos14, 2 x
-  planecrashPos2). Not the same as vanilla yet: at control the game
-  clock is 7.5-9.4 s and the time of day 0.9-1.0 degrees ahead of a
-  vanilla New Game skipped at once (bridge 2026-12-11; T-0623, game-notes
-  *The clock at control*). **The run clock is primed at control** and starts on
+  planecrashPos2). **The game's clocks at control are a vanilla start's**
+  (T-0623, mechanism 2): while the fast-forward runs `Time.
+  maximumDeltaTime` is `NewGameStart.ForwardStep` / `FastForward` (0.1667
+  / 10, the smallest Unity takes) and goes back to what it was at control
+  and on every way out, so one frame moves the game 0.167 s at most.
+  Before it (mechanism 1) a long frame at x10 was up to 3.33 s of game
+  time and control came 7.5-11 s of game clock and 0.9-1.1 degrees of day
+  late. Measured (bridge 2026-12-12, 26 starts): clock 16.23-16.55 s and
+  time of day 303.41-303.43 at control, against 16.05-16.16 / 303.38-303.39
+  for the same start at 1x; 5.8-6.5 s from the title (6.4-6.5 on a
+  launch's first start), 7.2-7.9 s from in game, the fast-forward 2.6-3.0 s
+  (game-notes *The clock at control*). A start that finds the game back at
+  the title after the plane began (the pause menu's exit, a scene load)
+  ends at once with `failed - the game went back to the title before
+  control` (before T-0623 it held the fast-forward, the black cover and
+  the mute there until the 120 s timeout). **The run clock is primed at control** and starts on
   the first intentional input (author, 2026-12-09): the spot's start
   trigger is `event first-input` (looking around does not start it - a
   turn of 120 degrees left it armed; a step or strafe started it).
