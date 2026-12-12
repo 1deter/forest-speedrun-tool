@@ -237,6 +237,7 @@ namespace ForestOverlay
             host.Register(ModuleKind.Core, () => new GameControlsModule());  // extra game bindings in the game's Rewired maps, drawn in Settings (T-0343); allowed in runs
             host.RegisterPack(pack, PackSlot.AfterGameControls);            // the zone editor, the live link (Dev)
             host.Register(ModuleKind.Core, () => new GameFixesModule());     // always on: the load-leak fixes and performance patches, moved out of Savestate / Debug views (T-0458)
+            host.Register(ModuleKind.Core, () => new DisplayModeModule());   // borderless windowed in the game's Options display row (T-0587); display only, both files
         }
 
         // ------------------------------------------------------------------

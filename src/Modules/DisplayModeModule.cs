@@ -1,0 +1,131 @@
+using BepInEx.Configuration;
+using ForestOverlay.Core;
+using ForestOverlay.Data;
+using ForestOverlay.Game;
+using UnityEngine;
+
+namespace ForestOverlay.Modules
+{
+    // ------------------------------------------------------------------
+    // Borderless windowed (T-0587; decisions.md *Borderless windowed*):
+    // picked in the game's own Options display row (Game/DisplayModeOption
+    // adds it), applied live to the windowed game through its Win32 style
+    // (Core/GameWindow; what the Fullscreenizer app does), kept in the
+    // config and applied again on the next launch. Display only, no
+    // gameplay effect: Core, in the run file and the practice file.
+    //
+    // A check twice a second puts the style back when Unity takes it away
+    // (a resolution change re-creates its window style) and moves the
+    // window over its monitor again. Fullscreen coming back after the game
+    // was borderless (Alt+Enter) ends borderless; picking Fullscreen or
+    // Windowed in the row ends it too.
+    // ------------------------------------------------------------------
+    public sealed class DisplayModeModule : OverlayModule
+    {
+        public override ModuleKind Kind { get { return ModuleKind.Core; } }
+        public override string Id { get { return "displaymode"; } }
+        public override string DisplayName { get { return "Display mode"; } }
+
+        private const float CheckEvery = 0.5f;
+        private const float Settle = 1f;   // Unity applies a resolution at the frame's end; give it a moment
+
+        private ConfigEntry<bool> _borderless;
+        private float _nextCheck, _settleUntil;
+        private bool _wasWindowed, _saidFailure;
+        private uint _savedStyle;
+
+        public override void Initialise(ModuleContext ctx)
+        {
+            base.Initialise(ctx);
+            _borderless = ctx.Config.Bind("Display", "BorderlessWindowed", false,
+                "The game window fills its monitor with no title bar or border (picked in the game's Options, " +
+                "DISPLAY, as Borderless Windowed). Applied again on every launch.");
+            DisplayModeOption.Picked = OnPicked;
+            DisplayModeOption.Borderless = () => _borderless.Value;
+            DisplayModeOption.Install(ctx.Log, OverlayPlugin.PluginGuid);
+            if (_borderless.Value) ctx.Log.LogInfo("Display mode: borderless windowed from the last launch - applied once the window is up.");
+            _settleUntil = Time.realtimeSinceStartup + Settle;
+        }
+
+        public override void Shutdown()
+        {
+            DisplayModeOption.Picked = null;
+            DisplayModeOption.Borderless = null;
+            DisplayModeOption.Uninstall();
+        }
+
+        private void OnPicked(DisplayMode mode)
+        {
+            bool want = mode == DisplayMode.Borderless;
+            if (want == _borderless.Value) return;   // the row applied another option; this one is unchanged
+            _borderless.Value = want;
+            _settleUntil = Time.realtimeSinceStartup + Settle;
+            if (want)
+            {
+                _wasWindowed = !Screen.fullScreen;
+                Ctx.Log.LogInfo("Display mode: borderless windowed picked in the game's Options (was " + (Screen.fullScreen ? "fullscreen" : "windowed") + ").");
+                return;
+            }
+            Ctx.Log.LogInfo("Display mode: " + (mode == DisplayMode.Fullscreen ? "fullscreen" : "windowed") + " picked in the game's Options - borderless off.");
+            if (!Screen.fullScreen) PutFrameBack();
+        }
+
+        public override void Tick()
+        {
+            if (!_borderless.Value) return;
+            float now = Time.realtimeSinceStartup;
+            if (now < _nextCheck) return;
+            _nextCheck = now + CheckEvery;
+
+            if (!GameWindow.Find())
+            {
+                if (!_saidFailure && GameWindow.Failure != null && now > 30f)
+                {
+                    _saidFailure = true;
+                    Ctx.Log.LogWarning("Display mode: borderless windowed not applied - " + GameWindow.Failure + ".");
+                    Ctx.Notice.Show("Borderless windowed could not be applied: " + GameWindow.Failure + ".", 8f);
+                }
+                return;
+            }
+
+            bool fullScreen = Screen.fullScreen;
+            uint style = fullScreen ? 0u : GameWindow.Style();
+            bool hasFrame = !fullScreen && DisplayModes.HasFrame(style);
+            bool fills = !fullScreen && GameWindow.FillsMonitor();
+            switch (DisplayModes.Next(true, fullScreen, now < _settleUntil, _wasWindowed, hasFrame, fills))
+            {
+                case DisplayStep.LeaveFullscreen:
+                    GameWindow.Rect mon;
+                    if (GameWindow.Monitor(out mon))
+                        Screen.SetResolution(mon.Right - mon.Left, mon.Bottom - mon.Top, false);
+                    else
+                        Screen.fullScreen = false;
+                    _wasWindowed = true;   // asked: fullscreen after the settle is the runner's, not ours
+                    _settleUntil = now + Settle;
+                    Ctx.Log.LogInfo("Display mode: the game is fullscreen - made windowed for borderless.");
+                    break;
+                case DisplayStep.Apply:
+                    _wasWindowed = true;
+                    if (hasFrame) { _savedStyle = style; GameWindow.SetStyle(DisplayModes.Borderless(style)); }
+                    bool filled = GameWindow.Fill();
+                    Ctx.Log.LogInfo("Display mode: borderless windowed applied (" + Screen.width + "x" + Screen.height +
+                        (filled ? ", window over its monitor)." : ", the window could not be moved)."));
+                    break;
+                case DisplayStep.GiveUp:
+                    _borderless.Value = false;
+                    Ctx.Log.LogInfo("Display mode: the game went fullscreen (Alt+Enter or a resolution change) - borderless off.");
+                    break;
+            }
+        }
+
+        // Windowed again: the title bar and border back, the window left where it is.
+        private void PutFrameBack()
+        {
+            if (!GameWindow.Find()) return;
+            uint style = GameWindow.Style();
+            if (DisplayModes.HasFrame(style)) return;
+            GameWindow.SetStyle(DisplayModes.Restored(style, _savedStyle));
+            GameWindow.Refresh();
+        }
+    }
+}
