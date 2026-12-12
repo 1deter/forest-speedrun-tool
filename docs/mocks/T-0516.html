@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ForestOverlay - hold to restart, mock (T-0516)</title>
+<!-- T-0516, revision 1 (2026-12-12). Author's decision 2026-12-01: past 30 s
+     into an attempt the restart key (practice file: F7, Restart the selected
+     spot) and the run file's abort key ([, Abort run) must be HELD 0.5 s
+     before they fire, with a fill on screen showing the hold (Momentum Mod
+     style); under 30 s a tap fires as today. Look as the okayed mocks
+     (docs/mocks/T-0545.html, T-0622.html): Montserrat, the pause menu's
+     yellow. The HUD as src/Core draws it: values bold, white, the game's dark
+     outline, no card (HudWidgets, CrispText.LabelOutlined); the run timer at
+     the foot of the splits panel, LiveSplit style (RunTimerModule.Splits,
+     SplitStyles palette). Frame in the game's menu units (800 high, 1422 at
+     16:9). Sample splits and times, made up. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: rgb(227, 195, 0); --hover: rgba(227, 195, 0, 0.86);
+    --white: #fff; --dim: rgba(255,255,255,0.86); --grey: rgba(255,255,255,0.45); --faint: rgba(255,255,255,0.12);
+    --line: rgba(255,255,255,0.28);
+    --green: rgb(64, 217, 89); --red: rgb(230, 64, 64); --gold: rgb(255, 204, 51); --note: rgb(0, 200, 230);
+    --font: "Montserrat", "Segoe UI", Arial, sans-serif;
+    /* The game's dark outline round HUD text (CrispText.LabelOutlined). */
+    --ol: -1px -1px 0 rgba(0,0,0,.85), 1px -1px 0 rgba(0,0,0,.85), -1px 1px 0 rgba(0,0,0,.85), 1px 1px 0 rgba(0,0,0,.85);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #0b0b0b; color: #ddd; font-family: var(--font); }
+  body { padding: 12px 16px 40px; }
+  h1 { font-weight: 500; font-size: 20px; margin: 0 0 4px; color: #fff; }
+  h2 { font-weight: 500; font-size: 16px; margin: 22px 0 6px; color: #fff; }
+  .sub { font-size: 13px; color: #999; margin: 0 0 10px; max-width: 1100px; }
+  .sub b { color: #ddd; font-weight: 500; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center; margin-bottom: 8px; font-size: 13px; }
+  .bar .grp { display: flex; gap: 4px; align-items: center; }
+  .bar .grp > span { color: #888; margin-right: 4px; }
+  .bar button { font-family: var(--font); font-size: 13px; background: #1b1b1b; color: #ccc; border: 1px solid #333; padding: 5px 10px; cursor: pointer; }
+  .bar button:hover { color: var(--hover); }
+  .bar button.on { color: #000; background: var(--yellow); border-color: var(--yellow); }
+  .bar button:disabled { color: #555; cursor: default; }
+  #holdBtn { font-family: var(--font); font-size: 13px; background: #111; color: var(--white); border: 1px solid var(--yellow); padding: 6px 14px; cursor: pointer; user-select: none; }
+  #holdBtn.down { background: rgba(227,195,0,0.18); }
+  #fit { position: relative; overflow: hidden; border: 1px solid #222; }
+  #frame { position: absolute; left: 0; top: 0; width: 1422px; height: 800px; transform-origin: 0 0; overflow: hidden; user-select: none; background: #000; }
+
+  /* Gameplay behind the HUD: blurred, like the other mocks, but not darkened (no menu is open). */
+  .scene { position: absolute; inset: -30px; filter: blur(6px) brightness(0.9); background:
+      radial-gradient(ellipse 40% 55% at 62% 34%, rgba(170,185,160,0.35), transparent 70%),
+      repeating-linear-gradient(90deg, rgba(0,0,0,0) 0 38px, rgba(8,12,9,0.55) 38px 52px, rgba(0,0,0,0) 52px 97px, rgba(10,14,10,0.7) 97px 104px),
+      linear-gradient(180deg, #5a6b63 0%, #3b4a40 42%, #26301f 68%, #3a3826 100%); }
+  .cross { position: absolute; left: 709px; top: 398px; width: 4px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.7); }
+
+  /* The splits panel (sample): rows, then the run timer at its foot. No card. */
+  #panel { position: absolute; right: 40px; top: 210px; width: 300px; text-shadow: var(--ol); }
+  .srow { display: grid; grid-template-columns: 1fr 64px 76px; height: 26px; align-items: center; font-size: 14px; font-weight: 500; color: var(--white); font-variant-numeric: tabular-nums; }
+  .srow .r { text-align: right; }
+  .srow.cur { color: var(--white); }
+  .srow.cur .n::before { content: ""; display: inline-block; width: 3px; height: 14px; background: var(--yellow); margin-right: 7px; vertical-align: -2px; box-shadow: none; }
+  .ahead { color: var(--green); } .behind { color: var(--red); } .gold { color: var(--gold); } .muted { color: var(--grey); }
+  #timerBox { position: relative; margin-top: 8px; height: 56px; display: flex; align-items: center; justify-content: flex-end; }
+  .timer { position: relative; font-weight: 700; font-size: 44px; line-height: 56px; letter-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .timer .t { color: var(--white); }
+  .timer .t.ok { color: var(--green); }
+  .timer .t.stopped { color: var(--grey); }
+  /* Option C: a yellow copy of the timer laid over it, uncovered from the left as the hold fills. */
+  .timer .fillc { position: absolute; left: 0; top: 0; color: var(--yellow); clip-path: inset(0 100% 0 0); pointer-events: none; }
+  .timer.flash .t { color: var(--yellow); }
+
+  /* Option A: a thin bar. At the timer it is the timer's width, under its digits. */
+  .fbar { position: absolute; height: 4px; background: rgba(0,0,0,.45); box-shadow: 0 0 0 1px rgba(0,0,0,.35); opacity: 0; }
+  .fbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--yellow); }
+  .fbar.show { opacity: 1; }
+  #barAt { right: 0; top: 56px; }
+  #barMid { left: 631px; top: 440px; width: 160px; }
+
+  /* Option B: the key itself, a ring round it filling clockwise. */
+  .fring { position: absolute; width: 56px; height: 56px; opacity: 0; }
+  .fring.show { opacity: 1; }
+  .fring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .fring .track { fill: rgba(0,0,0,.35); stroke: rgba(255,255,255,.22); stroke-width: 3; }
+  .fring .arc { fill: none; stroke: var(--yellow); stroke-width: 3; stroke-linecap: butt; }
+  .fring .k { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; color: var(--white); text-shadow: var(--ol); }
+  #ringAt { left: -66px; top: 0; }
+  #ringMid { left: 683px; top: 424px; }
+
+  /* What a key press did, under the timer (or under the centre fill). One short line, then gone. */
+  .said { position: absolute; font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--white); text-shadow: var(--ol); opacity: 0; transition: opacity .25s; white-space: nowrap; }
+  .said.show { opacity: 1; }
+  #saidAt { right: 0; top: 66px; }
+  #saidMid { left: 711px; top: 488px; transform: translateX(-50%); }
+
+  /* The practice marker (sample position): the practice file is loaded. */
+  #marker { position: absolute; left: 24px; top: 20px; font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--yellow); text-shadow: var(--ol); }
+
+  /* Mock narration only (what the mock is doing); not part of the tool. */
+  .toast { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); font-size: 13px; color: #000; background: var(--note); padding: 3px 10px; opacity: 0; transition: opacity .4s; z-index: 10; white-space: nowrap; }
+  .toast::before { content: "MOCK: "; font-weight: 500; }
+  .toast.show { opacity: 1; }
+  .readout { position: absolute; left: 24px; bottom: 16px; font-size: 12px; color: #000; background: var(--note); padding: 2px 8px; }
+  .readout::before { content: "MOCK: "; font-weight: 500; }
+  .hidenotes .readout { display: none; }
+
+  ul.notes, ol.qs { max-width: 1100px; font-size: 13px; color: #aaa; line-height: 1.6; padding-left: 22px; margin: 0; }
+  ul.notes b, ol.qs b { color: #ddd; font-weight: 500; }
+  ol.qs li::marker { color: var(--yellow); }
+  .kbd { display: inline-block; font-size: 11px; font-weight: 500; color: #ddd; border: 1px solid #555; padding: 0 5px; }
+</style>
+</head>
+<body>
+<h1>Hold to restart - mock, revision 1</h1>
+<p class="sub">Past 30 s into an attempt, the restart key must be <b>held 0.5 s</b>; under 30 s a tap restarts as today. <b>Hold</b> <span class="kbd">R</span> or the key shown (<span class="kbd" id="subKey">F7</span>), or press and hold the button below. Let go early: nothing happens. Pick a fill to compare.</p>
+<div class="bar">
+  <div class="grp" id="gFile"><span>File:</span><button data-file="practice" class="on">Practice · restart F7</button><button data-file="run">Run file · abort [</button></div>
+  <div class="grp" id="gState"><span>State:</span><button data-state="under" class="on">Under 30 s</button><button data-state="past">Past 30 s</button><button data-state="holding">Holding</button><button data-state="done">Hold complete</button></div>
+</div>
+<div class="bar">
+  <div class="grp" id="gFill"><span>Fill:</span><button data-fill="bar" class="on">A · Bar</button><button data-fill="ring">B · Ring on the key</button><button data-fill="text">C · Timer fills</button></div>
+  <div class="grp" id="gPlace"><span>Where:</span><button data-place="timer" class="on">At the timer</button><button data-place="mid">Screen centre</button></div>
+  <div class="grp" id="gHint"><span>Tap past 30 s:</span><button data-hint="none" class="on">Nothing</button><button data-hint="hint">Short hint</button></div>
+  <label style="color:#aaa;cursor:pointer"><input type="checkbox" id="notes" checked> Mock labels</label>
+  <button id="holdBtn">Hold here</button>
+</div>
+<div id="fit"><div id="frame">
+  <div class="scene"></div><div class="cross"></div>
+  <div id="marker">PRACTICE</div>
+
+  <div id="panel">
+    <div class="srow"><span class="n">CAVE 1</span><span class="r ahead">−1.84</span><span class="r">3:32.41</span></div>
+    <div class="srow"><span class="n">CLIMBING AXE</span><span class="r gold">−4.02</span><span class="r">8:30.07</span></div>
+    <div class="srow cur"><span class="n">REBREATHER</span><span class="r"></span><span class="r muted">13:18.10</span></div>
+    <div class="srow"><span class="n">KEYCARD</span><span class="r"></span><span class="r muted">20:00.82</span></div>
+    <div class="srow"><span class="n">END</span><span class="r"></span><span class="r muted">27:41.16</span></div>
+    <div id="timerBox">
+      <div class="timer" id="timer"><span class="t" id="tText">0:08.00</span><span class="fillc" id="tFill">0:08.00</span></div>
+      <div class="fbar" id="barAt"><i></i></div>
+      <div class="fring" id="ringAt"><svg viewBox="0 0 56 56"><circle class="track" cx="28" cy="28" r="25"/><circle class="arc" cx="28" cy="28" r="25"/></svg><div class="k">F7</div></div>
+      <div class="said" id="saidAt"></div>
+    </div>
+  </div>
+
+  <div class="fbar" id="barMid"><i></i></div>
+  <div class="fring" id="ringMid"><svg viewBox="0 0 56 56"><circle class="track" cx="28" cy="28" r="25"/><circle class="arc" cx="28" cy="28" r="25"/></svg><div class="k">F7</div></div>
+  <div class="said" id="saidMid"></div>
+
+  <div class="readout" id="readout"></div>
+  <div class="toast" id="toast"></div>
+</div></div>
+
+<h2>Notes</h2>
+<ul class="notes">
+  <li><b>Under 30 s</b>: a tap restarts at once, as today. The timer goes back to 0:00.00 with a short yellow flash and one line, RESTARTED. Watch the clock pass 0:30: from then on a tap no longer restarts.</li>
+  <li><b>Past 30 s</b>: nothing on screen until the key goes down. While it is held the fill grows over 0.5 s; full, the restart fires on its own (no need to let go). Let go early: the fill drains and nothing happens.</li>
+  <li>The fill shows only while the key is held, so a run without a held key looks exactly as today.</li>
+  <li><b>Run file</b>: the same rule on Abort run <span class="kbd">[</span>; done, the run stops and one line says RUN ABORTED. No PRACTICE marker there.</li>
+  <li>After a restart the key must be let go before it can start another hold, so holding it never restarts twice.</li>
+  <li><b>C · Timer fills</b> can only sit at the timer. If the timer is hidden, A and B would sit at the screen centre.</li>
+  <li>The blue MOCK labels (the clock readout, the line at the top) are the mock's own narration, not part of the tool. The split names and times are made up.</li>
+</ul>
+
+<h2>Questions</h2>
+<ol class="qs">
+  <li><b>Which fill</b>: A (thin bar under the timer), B (a ring round the key) or C (the timer's digits fill yellow)?</li>
+  <li><b>Where it sits</b>: at the timer, or at the screen centre under the crosshair?</li>
+  <li><b>A tap past 30 s</b>: nothing at all, or a short hint (HOLD F7) for about a second?</li>
+  <li><b>30 s and 0.5 s</b>: fixed, or two settings (Settings &gt; Keys) with these as defaults?</li>
+  <li><b>The run file's F7</b> (start / reset a new-game run) also throws an attempt away: held past 30 s too, or only Abort run?</li>
+  <li><b>Abort's fill</b>: the same yellow, or red, since it ends the run?</li>
+</ol>
+
+<script>
+const $ = id => document.getElementById(id);
+const HOLD = 0.5, GUARD = 30;
+let file = "practice", state = "under", fill = "bar", place = "timer", hint = "none";
+let t = 8, running = true, last = performance.now();
+let holding = false, held = 0, needRelease = false, frozen = false, drain = 0, sayTimer = 0, backTimer = 0;
+
+function key() { return file === "run" ? "[" : "F7"; }
+function fmt(s) { const m = Math.floor(s / 60), x = s - m * 60; return m + ":" + (x < 10 ? "0" : "") + x.toFixed(2); }
+function toast(s) { const e = $("toast"); e.textContent = s; e.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove("show"), 2200); }
+function say(s) {
+  const e = place === "mid" && fill !== "text" ? $("saidMid") : $("saidAt");
+  ["saidAt", "saidMid"].forEach(id => $(id).classList.remove("show"));
+  e.textContent = s; e.classList.add("show"); clearTimeout(sayTimer); sayTimer = setTimeout(() => e.classList.remove("show"), 1300);
+}
+
+// Draws the fill for progress p (0..1) in the picked option and place; hides the others.
+function drawFill(p) {
+  const show = p > 0;
+  const mid = place === "mid" && fill !== "text";
+  const bar = mid ? $("barMid") : $("barAt"), ring = mid ? $("ringMid") : $("ringAt");
+  ["barAt", "barMid", "ringAt", "ringMid"].forEach(id => $(id).classList.remove("show"));
+  const tw = $("timer").offsetWidth; $("barAt").style.width = tw + "px"; $("ringAt").style.left = "auto"; $("ringAt").style.right = (tw + 12) + "px";
+  if (fill === "bar") { bar.classList.toggle("show", show); bar.querySelector("i").style.width = (p * 100) + "%"; }
+  if (fill === "ring") { ring.classList.toggle("show", show); const C = 2 * Math.PI * 25, a = ring.querySelector(".arc"); a.style.strokeDasharray = C; a.style.strokeDashoffset = C * (1 - p); }
+  $("tFill").style.clipPath = fill === "text" ? `inset(0 ${100 - p * 100}% 0 0)` : "inset(0 100% 0 0)";
+}
+
+function fire(how) {
+  holding = false; held = 0; drawFill(0); needRelease = true;
+  if (file === "run") {
+    running = false; $("tText").classList.add("stopped"); say("RUN ABORTED");
+    toast("The run stopped (" + how + "). Back to the picked state in 3 s");
+    clearTimeout(backTimer); backTimer = setTimeout(() => setState(state === "done" ? "past" : state), 3000);
+  } else {
+    t = 0; running = true; $("timer").classList.add("flash"); setTimeout(() => $("timer").classList.remove("flash"), 260);
+    say("RESTARTED"); toast("The spot's start state is restored (" + how + ")");
+  }
+}
+
+function press(src) {
+  if (frozen) { frozen = false; holding = false; held = 0; drawFill(0); }
+  if (!running || needRelease || holding) return;
+  if (t < GUARD) { fire("a tap, under 30 s"); return; }
+  holding = true; held = 0; drain = 0;
+}
+function release() {
+  needRelease = false;
+  if (frozen) return;
+  if (!holding) return;
+  holding = false;
+  if (held < HOLD) {
+    drain = held / HOLD;
+    if (held < 0.12 && hint === "hint") say("HOLD " + key());
+    toast(held < 0.12 ? "A tap past 30 s: nothing happens" : "Let go early: nothing happens");
+  }
+  held = 0;
+}
+
+function frame() {
+  const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (running && !frozen) t += dt;
+  if (holding && !frozen) { held += dt; if (held >= HOLD) fire("held 0.5 s"); else drawFill(held / HOLD); }
+  else if (!frozen && drain > 0) { drain = Math.max(0, drain - dt / 0.12); drawFill(drain); }
+  const s = fmt(t); $("tText").textContent = s; $("tFill").textContent = s;
+  $("readout").textContent = (t < GUARD ? "under 30 s: a tap restarts" : "past 30 s: hold " + HOLD + " s") +
+    (holding ? " · held " + held.toFixed(2) + " s" : "") + (needRelease ? " · let go to arm again" : "");
+}
+
+function setState(s) {
+  state = s; clearTimeout(backTimer); frozen = false; holding = false; held = 0; drain = 0; needRelease = false;
+  running = true; $("tText").classList.remove("stopped");
+  document.querySelectorAll("#gState button").forEach(b => b.classList.toggle("on", b.dataset.state === s));
+  t = s === "under" ? 8 : 271.2;
+  drawFill(0);
+  if (s === "holding") { frozen = true; holding = true; held = 0.3; drawFill(0.6); toast("Frozen at 0.3 of 0.5 s. Press any hold to go live"); }
+  if (s === "done") { toast("Playing a full 0.5 s hold"); holding = true; held = 0; setTimeout(() => { needRelease = false; }, 600); }
+}
+
+function pick(group, attr, set) {
+  document.querySelectorAll(group + " button").forEach(b => b.onclick = () => {
+    document.querySelectorAll(group + " button").forEach(x => x.classList.remove("on")); b.classList.add("on"); set(b.dataset[attr]);
+  });
+}
+pick("#gFile", "file", v => {
+  file = v; $("marker").style.display = v === "practice" ? "" : "none";
+  document.querySelectorAll(".fring .k").forEach(k => k.textContent = key()); $("subKey").textContent = key(); setState(state);
+});
+pick("#gFill", "fill", v => { fill = v; $("gPlace").querySelectorAll("button").forEach(b => b.disabled = v === "text"); drawFill(frozen ? 0.6 : 0); });
+pick("#gPlace", "place", v => { place = v; drawFill(frozen ? 0.6 : 0); });
+pick("#gHint", "hint", v => { hint = v; });
+document.querySelectorAll("#gState button").forEach(b => b.onclick = () => setState(b.dataset.state));
+
+function isHoldKey(e) { return e.key === "r" || e.key === "R" || (file === "practice" ? e.key === "F7" : e.key === "["); }
+document.addEventListener("keydown", e => { if (!isHoldKey(e)) return; e.preventDefault(); if (!e.repeat) press("key"); });
+document.addEventListener("keyup", e => { if (!isHoldKey(e)) return; e.preventDefault(); release(); });
+const hb = $("holdBtn");
+hb.addEventListener("mousedown", e => { e.preventDefault(); hb.classList.add("down"); press("button"); });
+window.addEventListener("mouseup", () => { if (hb.classList.contains("down")) { hb.classList.remove("down"); release(); } });
+$("notes").onchange = e => document.body.classList.toggle("hidenotes", !e.target.checked);
+
+function fit() { const w = Math.min(window.innerWidth - 34, 1422), s = w / 1422; $("frame").style.transform = `scale(${s})`; $("fit").style.width = w + "px"; $("fit").style.height = 800 * s + "px"; }
+window.onresize = fit;
+fit(); setState("under"); setInterval(frame, 16);
+</script>
+</body>
+</html>
