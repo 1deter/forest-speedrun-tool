@@ -72,7 +72,7 @@ namespace ForestOverlay.Modules
             if (_own == null)
             {
                 if (_timer == null || _timer.Store == null) return null;
-                _own = new OwnRunsReader(_timer.Store, delegate { return _timer.RunnerIdNow(); }, OwnFromTimer,
+                _own = new OwnRunsReader(_timer.Store, delegate { return _timer.RunnerIdNow(); }, delegate { return _timer.PreviousRunnerIdNow(); }, OwnFromTimer,
                                          delegate { return _timer.FinishedRuns; },
                                          delegate(string why) { Ctx.Log.LogWarning("Runs tab: own runs not read - " + why + "."); });
             }

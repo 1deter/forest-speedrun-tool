@@ -2846,14 +2846,18 @@ namespace ForestOverlay.Modules
                     // recorded before v0.24.146 carry no runner line and are
                     // this runner's own, so they get theirs - otherwise the
                     // importer would count them as their own times.
+                    // One under the old Steam-id hash goes out under the
+                    // current id (T-0478: the hash maps back to the profile).
                     string runnerId;
                     OwnRunner(out runnerId, out runnerName);
+                    string previous = PreviousRunner();
                     List<string> texts = _attempts.RunTexts(s.Id);
                     for (int i = 0; i < texts.Count; i++)
                     {
                         string had = AttemptOwners.RunnerIdOf(texts[i]);
-                        if (AttemptOwners.IsOwn(had, runnerId)) named++;
-                        b.Attempts.Add(had.Length > 0 ? texts[i] : AttemptFormat.WithRunner(texts[i], runnerId, runnerName));
+                        if (AttemptOwners.IsOwn(had, runnerId, previous)) named++;
+                        b.Attempts.Add(had.Length > 0 ? AttemptOwners.Restamp(texts[i], previous, runnerId)
+                                                      : AttemptFormat.WithRunner(texts[i], runnerId, runnerName));
                     }
                 }
 
@@ -2879,15 +2883,21 @@ namespace ForestOverlay.Modules
             }
         }
 
-        /// The runner exports and uploads name: Runs' identity (the hashed
-        /// Steam id or the config's own, the name set there or the Steam
-        /// name), straight from Steam if that module is missing.
+        /// The runner exports and uploads name: Runs' identity (the runner
+        /// id, the name set there or the Steam name); no id and the Steam
+        /// name if that module is missing.
         private void OwnRunner(out string id, out string name)
         {
-            id = _upload != null && _upload.RunnerIdNow != null ? _upload.RunnerIdNow() : RunnerIdentity.SteamRunnerId();
+            id = _upload != null && _upload.RunnerIdNow != null ? _upload.RunnerIdNow() : null;
             name = _upload != null && _upload.RunnerNameNow != null ? _upload.RunnerNameNow() : RunnerIdentity.SteamName();
             if (id == null) id = "";
             if (name == null) name = "";
+        }
+
+        /// The runner's id before the move to a random one (T-0478), or null.
+        private string PreviousRunner()
+        {
+            return _upload != null && _upload.PreviousRunnerIdNow != null ? _upload.PreviousRunnerIdNow() : null;
         }
 
         // --- the selected spot on the website (T-0495) ----------------------
@@ -2929,11 +2939,12 @@ namespace ForestOverlay.Modules
             if (_unsaved.Contains(s) || !s.IsValid) { _shareStatus.text = NotSavedWhy(s, "an upload"); return; }
             string id, name;
             OwnRunner(out id, out name);
+            string previous = PreviousRunner();
             List<string> texts = _attempts.RunTexts(s.Id);
             List<string> mine = new List<string>(texts.Count);
             for (int i = 0; i < texts.Count; i++)
-                if (AttemptOwners.IsOwn(AttemptOwners.RunnerIdOf(texts[i]), id))
-                    mine.Add(AttemptFormat.WithRunner(texts[i], id, name));
+                if (AttemptOwners.IsOwn(AttemptOwners.RunnerIdOf(texts[i]), id, previous))
+                    mine.Add(AttemptFormat.WithRunner(AttemptOwners.Restamp(texts[i], previous, id), id, name));
             _shareFor = s; _shareForId = s.Id;
             string said = _upload.EnqueueSavedFor(s, mine);
             _shareStatus.text = char.ToUpper(said[0]) + said.Substring(1) + ".";

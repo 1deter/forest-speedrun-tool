@@ -484,7 +484,9 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   (`.foseg`, community, later the website) are comparisons only, never in
   your PB / golds; only the same route compares.
   The id is a **hash of the Steam id** (a plain one links to the Steam
-  profile from public files); non-Steam copies get a random id. Community
+  profile from public files); non-Steam copies get a random id.
+  **Superseded (T-0478, author 2026-11-17, *Refactor and race build*):**
+  a random id per install; the site moves an existing runner's rows once. Community
   spots: **approved by the author for now**, runner-managed and hands-off
   later. Run uploads: off until the website is live, **automatic** after
   (author, 2026-09-27). Spots stay curated in the repo; runs go to the site.
@@ -649,7 +651,8 @@ working on the site - i'm pretty excited to see what can be done").
   `forestoverlay-runner|steam:<steamid64>` (`Game/RunnerIdentity`) - a
   plain Steam id would link to the profile from public files. A rename
   must never split one runner in two: show the name from their newest run.
-  Non-Steam copies carry a random `r-` id from the config.
+  Non-Steam copies carry a random `r-` id from the config. (Superseded:
+  every copy's id is random since T-0478.)
 - **Only the same route compares:** key runs on segment id + route
   fingerprint (`Segment.RouteFingerprint`). A spot edited after publishing
   gets a new fingerprint; old runs show under "older version", never mixed.

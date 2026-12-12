@@ -123,8 +123,12 @@ namespace ForestOverlay.Modules
             if (_openLog != null) { _openLog.Dispose(); _openLog = null; }
         }
 
+        /// An attempt started and not ended yet (TickMove waits for it).
+        private bool _attemptActive;
+
         public void ClearOpenAttempt(string attemptId)
         {
+            _attemptActive = false;
             CloseOpenLog();
             TryDelete(Path.Combine(_openDir, attemptId + AttemptExt));
             TryDelete(Path.Combine(_openDir, attemptId + AttemptExt + ReportExt));
@@ -158,6 +162,7 @@ namespace ForestOverlay.Modules
         /// could not be reached in time (the attempt goes on offline).
         public void AttemptStart(string attemptId, string category, string spot, Action<string> done)
         {
+            _attemptActive = true;   // its header carries the id of now: no move until it ends (T-0478)
             if (!AttemptsOn) { done(null); return; }
             Ctx.Runner.StartCoroutine(StartAttempt(attemptId, category, spot, done));
         }

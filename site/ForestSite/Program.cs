@@ -390,6 +390,52 @@ api.MapDelete("/spots/{id}", (HttpRequest req, string id) =>
     return status == 200 ? Results.Json(new { runs = n }) : Problem(status, message);
 }).RequireRateLimiting("upload");
 
+// The runner's own data (T-0478; REVIEW.md item 10). The token proves who
+// asks; each is logged in the admins' Activity tab as "runner <id>".
+// { "runner": "r-<16 hex>" }: this token's rows move to that id - the
+// plugin's one request after its id stopped being a hash of the Steam id.
+api.MapPost("/runner/rekey", async (HttpRequest req) =>
+{
+    string runner = store.RunnerOf(Bearer(req));
+    if (runner == null) return Problem(401, "unknown token");
+    RegisterRequest body;
+    try { body = await req.ReadFromJsonAsync<RegisterRequest>(); }
+    catch { return Problem(400, "expected JSON { runner }"); }
+    if (body == null || !RunnerIds.Valid(body.runner)) return Problem(400, "runner must be r- and 16 lowercase hex digits");
+    var (status, message) = store.Rekey(runner, body.runner);
+    // The old id is not logged: it is the hash the move takes off the site.
+    store.LogAdmin("runner " + body.runner, "POST /api/runner/rekey (" + message + ")", status);
+    return status == 200 ? Results.Json(new { runner = body.runner }) : Problem(status, message);
+}).RequireRateLimiting("register");
+
+// One of the runner's runs, one of their attempts (its log and checkpoints),
+// or all of both. Someone else's id answers 404, as an unknown one does.
+api.MapDelete("/runs/{id:long}", (HttpRequest req, long id) =>
+{
+    string runner = store.RunnerOf(Bearer(req));
+    if (runner == null) return Problem(401, "unknown token");
+    bool ok = store.DeleteOwnRun(runner, id);
+    store.LogAdmin("runner " + runner, "DELETE /api/runs/" + id, ok ? 200 : 404);
+    return ok ? Results.Json(new { runs = 1 }) : Problem(404, "no such run of yours");
+}).RequireRateLimiting("upload");
+api.MapDelete("/attempts/{id}", (HttpRequest req, string id) =>
+{
+    string runner = store.RunnerOf(Bearer(req));
+    if (runner == null) return Problem(401, "unknown token");
+    bool ok = attempts.DeleteOwn(runner, id);
+    store.LogAdmin("runner " + runner, "DELETE /api/attempts/" + (id.Length > 40 ? id.Substring(0, 40) : id), ok ? 200 : 404);
+    return ok ? Results.Json(new { attempts = 1 }) : Problem(404, "no such attempt of yours");
+}).RequireRateLimiting("upload");
+api.MapDelete("/runner/data", (HttpRequest req) =>
+{
+    string runner = store.RunnerOf(Bearer(req));
+    if (runner == null) return Problem(401, "unknown token");
+    int runCount = store.DeleteRunnerRuns(runner);
+    int attemptCount = attempts.DeleteRunner(runner);
+    store.LogAdmin("runner " + runner, "DELETE /api/runner/data (" + runCount + " runs, " + attemptCount + " attempts)", 200);
+    return Results.Json(new { runs = runCount, attempts = attemptCount });
+}).RequireRateLimiting("upload");
+
 // A runner's problem report (T-0549): the zip is relayed to Discord and not
 // kept. No token needed (a crash may come before a registration); one, when
 // given and known, names the runner in the post. Wire format and answers:

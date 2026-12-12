@@ -83,6 +83,12 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void RekeyBody_NamesTheNewId()   // T-0478, the site's /api/runner/rekey
+        {
+            Assert.Equal("{\"runner\":\"r-0123456789abcdef\"}", SiteProtocol.RekeyBody("r-0123456789abcdef"));
+        }
+
+        [Fact]
         public void RegisterBody_EscapesTheName()
         {
             Assert.Equal("{\"runner\":\"r-0123456789abcdef\",\"name\":\"d\\\"eter\\\\\"}",

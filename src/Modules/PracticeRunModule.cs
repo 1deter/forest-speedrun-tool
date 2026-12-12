@@ -308,13 +308,12 @@ namespace ForestOverlay.Modules
         {
             if (!s.IsTimed) return BridgeSetup.GoldsText(s, null, 0, 0);
             string route = s.RouteFingerprint();
-            string own = _timer.RunnerIdNow();
             List<Attempt> mine = new List<Attempt>();
             List<Attempt> all = _timer.Store.LoadAll(s.Id);
             for (int i = 0; i < all.Count; i++)
             {
                 if (all[i].Route.Length > 0 && all[i].Route != route) continue;
-                if (AttemptOwners.IsOwn(all[i].RunnerId, own)) mine.Add(all[i]);
+                if (_timer.IsOwnRunner(all[i].RunnerId)) mine.Add(all[i]);
             }
             SplitStats st = SplitStats.Build(mine, s.Checkpoints.Count);
             List<PracticeSegment> segs = _timer.Store.LoadPracticeSegments(s.Id);

@@ -1103,6 +1103,87 @@ public sealed class ApiTests : IDisposable
         return await _http.SendAsync(msg);
     }
 
+    private async Task<HttpResponseMessage> Send(HttpMethod method, string path, string token, object json = null)
+    {
+        var msg = new HttpRequestMessage(method, path);
+        if (json != null) msg.Content = JsonContent.Create(json);
+        if (token != null) msg.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return await _http.SendAsync(msg);
+    }
+
+    // T-0478: a runner moves from the Steam-id hash to a random id; their
+    // rows and stored run texts follow, the token keeps working.
+    [Fact]
+    public async Task Rekey_MovesTheRunnersRowsAndRunTexts()
+    {
+        const string New = "r-0123456789abcdef";
+        string ta = await Register(A), tb = await Register(B);
+        var seg = TestSegment("s-eeeeeeeeeeee");
+        var up = await (await Upload(ta, Bundle(seg, RunText(seg, A, 10f, 5f)))).Content.ReadFromJsonAsync<JsonObject>();
+        long runId = up["added"][0].GetValue<long>();
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Send(HttpMethod.Post, "/api/runner/rekey", null, new { runner = New })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Send(HttpMethod.Post, "/api/runner/rekey", ta, new { runner = "76561198000000000" })).StatusCode);
+        // Someone else's id is never taken over.
+        Assert.Equal(HttpStatusCode.Conflict, (await Send(HttpMethod.Post, "/api/runner/rekey", ta, new { runner = B })).StatusCode);
+
+        var moved = await Send(HttpMethod.Post, "/api/runner/rekey", ta, new { runner = New });
+        Assert.Equal(HttpStatusCode.OK, moved.StatusCode);
+        // Again (the answer was lost): the same id is fine.
+        Assert.Equal(HttpStatusCode.OK, (await Send(HttpMethod.Post, "/api/runner/rekey", ta, new { runner = New })).StatusCode);
+
+        string file = await _http.GetStringAsync("/api/runs/" + runId + "/file");
+        Assert.Contains("runner|" + New + "|", file);
+        Assert.DoesNotContain(A, file);
+        string board = await _http.GetStringAsync(SiteBoard.Url("", seg.Id, seg.RouteFingerprint()));
+        Assert.Equal(New, Assert.Single(SiteBoard.Parse(board)).RunnerId);
+        var runners = (await Admin("/api/admin/runners")).AsArray();
+        Assert.DoesNotContain(runners, r => r["id"].GetValue<string>() == A);
+        Assert.Contains(runners, r => r["id"].GetValue<string>() == New && r["runs"].GetValue<long>() == 1);
+        // The old id is free and no longer names anyone; the log never names it.
+        var log = (await Admin("/api/admin/log")).AsArray();
+        Assert.DoesNotContain(log, l => l["admin"].GetValue<string>().Contains(A) || l["action"].GetValue<string>().Contains(A));
+
+        // The token works under the new id: uploads, the owner's rename.
+        Assert.Equal(HttpStatusCode.OK, (await Upload(ta, Bundle(seg, RunText(seg, New, 9f, 4f, 1)))).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await DeleteSpot(tb, seg.Id)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await DeleteSpot(ta, seg.Id)).StatusCode);
+    }
+
+    // T-0478: a runner deletes one of their runs, or all of them; never another's.
+    [Fact]
+    public async Task Runner_DeletesTheirOwnRuns_NotAnothers()
+    {
+        string ta = await Register(A), tb = await Register(B);
+        var mine = TestSegment("s-ffffffffffff");
+        var shared = TestSegment("s-999999999999");
+        long a1 = (await (await Upload(ta, Bundle(mine, RunText(mine, A, 10f, 5f)))).Content.ReadFromJsonAsync<JsonObject>())["added"][0].GetValue<long>();
+        await Upload(ta, Bundle(mine, RunText(mine, A, 11f, 5f, 1)));
+        await Upload(ta, Bundle(shared, RunText(shared, A, 10f, 5f)));
+        long b1 = (await (await Upload(tb, Bundle(shared, RunText(shared, B, 12f, 5f)))).Content.ReadFromJsonAsync<JsonObject>())["added"][0].GetValue<long>();
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Send(HttpMethod.Delete, "/api/runs/" + a1, null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Send(HttpMethod.Delete, "/api/runs/" + b1, ta)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _http.GetAsync("/api/runs/" + b1)).StatusCode);
+
+        Assert.Equal(HttpStatusCode.OK, (await Send(HttpMethod.Delete, "/api/runs/" + a1, ta)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/runs/" + a1)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Send(HttpMethod.Delete, "/api/runs/" + a1, ta)).StatusCode);
+
+        // All of it: the runs go, and the spot that only they ran with them;
+        // the spot B ran on stays with B's run.
+        var all = await Send(HttpMethod.Delete, "/api/runner/data", ta);
+        Assert.Equal(HttpStatusCode.OK, all.StatusCode);
+        Assert.Equal(2, (await all.Content.ReadFromJsonAsync<JsonObject>())["runs"].GetValue<int>());
+        Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/spots/" + mine.Id)).StatusCode);
+        var board = SiteBoard.Parse(await _http.GetStringAsync(SiteBoard.Url("", shared.Id, shared.RouteFingerprint())));
+        Assert.Equal(B, Assert.Single(board).RunnerId);
+        // The registration stays: the token still uploads.
+        Assert.Equal(HttpStatusCode.OK, (await Upload(ta, Bundle(mine, RunText(mine, A, 10f, 5f)))).StatusCode);
+        var log = (await Admin("/api/admin/log")).AsArray();
+        Assert.Contains(log, l => l["admin"].GetValue<string>() == "runner " + A && l["action"].GetValue<string>().StartsWith("DELETE /api/runner/data"));
+    }
+
     [Fact]
     public async Task Owner_DeletesTheirSpot_OthersCannot()
     {

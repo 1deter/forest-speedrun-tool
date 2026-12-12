@@ -10,15 +10,17 @@ namespace ForestOverlay.Game
     // attempts they record (author, 2026-09-27: "steam name first", people
     // new to the tool would never fill a field in).
     //
-    // The id is a HASH of the Steam id, never the id itself: a plain Steam
-    // id is a link to the runner's profile, and attempt files are public
-    // (.foseg in Discord, the repo, the website). One account, one hash, so
-    // a renamed runner is still one runner.
+    // The runner id is random, made once per install (T-0478; REVIEW.md
+    // item 10). It was a hash of the Steam id until then, but Steam ids are
+    // a 32-bit space, so the public `r-...` id mapped back to the Steam
+    // profile in minutes. LegacySteamRunnerId is that old hash, kept only
+    // to recognise the runner's own attempts recorded under it and to use
+    // it until the site has moved their rows to the random id
+    // (RunUploadModule's move, /api/runner/rekey).
     //
     // Reached by reflection like every game type: Steamworks.NET's
     // SteamFriends.GetPersonaName / SteamUser.GetSteamID (bridge,
-    // 2026-09-27: both answer in game). No Steam = null; the caller keeps
-    // a random id in the config instead.
+    // 2026-09-27: both answer in game). No Steam = null.
     // ------------------------------------------------------------------
     public static class RunnerIdentity
     {
@@ -30,8 +32,10 @@ namespace ForestOverlay.Game
             return string.IsNullOrEmpty(s) ? null : s;
         }
 
-        /// "r-" + 16 hex digits of a hash of the Steam id, or null.
-        public static string SteamRunnerId()
+        /// The id before T-0478: "r-" + 16 hex digits of a hash of the
+        /// Steam id, or null. Never stamped on a new attempt once the site
+        /// has moved the runner (RunTimerModule.RunnerIdNow).
+        public static string LegacySteamRunnerId()
         {
             object v = CallStatic("Steamworks.SteamUser", "GetSteamID");
             if (v == null) return null;
@@ -41,7 +45,7 @@ namespace ForestOverlay.Game
             return HashId("steam:" + text);
         }
 
-        /// A fresh id for a copy without Steam.
+        /// A fresh runner id (made once per install, kept in the config).
         public static string RandomRunnerId()
         {
             return "r-" + Guid.NewGuid().ToString("N").Substring(0, 16);

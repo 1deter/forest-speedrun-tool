@@ -43,6 +43,10 @@ namespace ForestOverlay.Modules
         private ConfigEntry<bool> _asked;
         private ConfigEntry<string> _url;
         private ConfigEntry<string> _token;
+        private ConfigEntry<bool> _moved;
+        private bool _moveBusy;
+        private float _nextMoveTry;
+        private int _moveFailures;
 
         private string _pendingDir, _refusedDir;
         private bool _busy;
@@ -66,6 +70,13 @@ namespace ForestOverlay.Modules
         /// Who this install uploads as (the Runs module's runner id / name).
         public Func<string> RunnerIdNow;
         public Func<string> RunnerNameNow;
+        /// The runner's id before the move to a random one (T-0478), or null.
+        public Func<string> PreviousRunnerIdNow;
+
+        /// The website holds this install's runs under the old Steam-id hash
+        /// (a token from before T-0478, not moved yet): attempts keep that id
+        /// until the move (RunTimerModule.RunnerIdNow).
+        public bool HoldsLegacyId { get { return _moved != null && !_moved.Value && !string.IsNullOrEmpty(_token.Value); } }
 
         public override void Initialise(ModuleContext ctx)
         {
@@ -83,6 +94,12 @@ namespace ForestOverlay.Modules
             _url = ctx.Config.Bind("Site", "Url", SiteProtocol.DefaultUrl, "The website's address.");
             _token = ctx.Config.Bind("Site", "Token", "",
                 "Given by the website on the first upload; it proves the runs are yours. Keep it private.");
+            // T-0478: the runner id became random; an install registered
+            // under the old Steam-id hash asks the site once to move its
+            // runs to the new id. No token yet = nothing to move.
+            _moved = ctx.Config.Bind("Site", "RunnerIdMoved", false,
+                "The website has moved this install's runs from the old Steam-based runner id to its random one (done once, by itself).");
+            if (!_moved.Value && string.IsNullOrEmpty(_token.Value)) _moved.Value = true;
 
             string root = Path.Combine(ctx.ConfigDirectory, "uploads");
             _pendingDir = Path.Combine(root, "pending");
@@ -205,7 +222,8 @@ namespace ForestOverlay.Modules
         public override void Tick()
         {
             TickAttempts();
-            if (_busy || !_enabled.Value || _tokenBad || Time.unscaledTime < _nextTry) return;
+            TickMove();
+            if (_busy || _moveBusy || !_enabled.Value || _tokenBad || Time.unscaledTime < _nextTry) return;
             _nextTry = Time.unscaledTime + 5f;
             string next = Oldest();
             // An empty queue is listed again in a minute, not every 5 s (a
@@ -246,6 +264,11 @@ namespace ForestOverlay.Modules
             }
 
             if (text.Length > MaxBundleBytes) { Refuse(path, "larger than " + (MaxBundleBytes >> 20) + " MB"); _busy = false; yield break; }
+            // Runs queued under the old Steam-id hash go under the current id
+            // once the site has moved the runner (T-0478); a .run text is not
+            // chained, so the line can change.
+            if (!HoldsLegacyId && PreviousRunnerIdNow != null && RunnerIdNow != null)
+                text = AttemptOwners.Restamp(text, PreviousRunnerIdNow(), RunnerIdNow());
 
             long code = 0; string body = null, error = null;
             yield return Ctx.Runner.StartCoroutine(WebRequest.Send("POST", baseUrl + "/api/runs", Encoding.UTF8.GetBytes(text),
@@ -345,6 +368,7 @@ namespace ForestOverlay.Modules
             if (!string.IsNullOrEmpty(token))
             {
                 _token.Value = token;
+                _moved.Value = true;   // registered under the random id: nothing to move (T-0478)
                 Ctx.Log.LogInfo("Upload: registered on " + baseUrl + " as '" + name + "' (" + id + ").");
                 done(true);
                 yield break;
@@ -366,6 +390,59 @@ namespace ForestOverlay.Modules
             }
             done(false);
         }
+
+        // --- the move off the Steam-id hash (T-0478) ----------------------------
+
+        /// Once, when nothing is in flight: no run upload, no attempt going or
+        /// waiting to be sent - those carry the old id, which the token's
+        /// rows still have until the site answers.
+        private void TickMove()
+        {
+            if (!HoldsLegacyId || _moveBusy || _busy || _tokenBad || Time.unscaledTime < _nextMoveTry) return;
+            if (!_enabled.Value && !_attemptsOn.Value) return;   // nothing is sent: nothing to move yet
+            _nextMoveTry = Time.unscaledTime + 5f;
+            if (_attemptActive || _attemptBusy || _checkpointBusy || (_attemptsOn.Value && OldestAttempt() != null)) return;
+            _moveBusy = true;
+            Ctx.Runner.StartCoroutine(MoveRunnerId());
+        }
+
+        private IEnumerator MoveRunnerId()
+        {
+            string baseUrl = SiteProtocol.TrimUrl(_url.Value);
+            // The random id itself, not RunnerIdNow (the old hash until this succeeds).
+            string to = NewRunnerId != null ? NewRunnerId() : null;
+            if (string.IsNullOrEmpty(to)) { _moveBusy = false; _nextMoveTry = Time.unscaledTime + 60f; yield break; }
+            long code = 0; string body = null, error = null;
+            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("POST", baseUrl + "/api/runner/rekey",
+                Encoding.UTF8.GetBytes(SiteProtocol.RekeyBody(to)), "application/json", _token.Value, RequestTimeout,
+                delegate(long c, string b, string e) { code = c; body = b; error = e; }));
+            _moveBusy = false;
+            if (code == 200)
+            {
+                _moved.Value = true;
+                _moveFailures = 0;
+                Ctx.Log.LogInfo("Upload: the website moved this install's runs to its random runner id " + to + " (no longer Steam-based).");
+                yield break;
+            }
+            if (code == 401) { _tokenBad = true; Ctx.Log.LogWarning("Upload: runner id not moved - token refused (401)."); yield break; }
+            if (code == 409 && NewRunnerIdTaken != null)
+            {
+                NewRunnerIdTaken();   // a fresh random id; the next try sends it
+                Ctx.Log.LogWarning("Upload: the random runner id " + to + " is taken on the website - made a new one.");
+                yield break;
+            }
+            // Not reachable, or a site from before the move (404): later, with
+            // a growing wait. Uploads go on under the old id meanwhile.
+            _moveFailures++;
+            float wait = Math.Max(SiteProtocol.RetryDelay(_moveFailures), code == 404 ? 3600f : 0f);
+            _nextMoveTry = Time.unscaledTime + wait;
+            Ctx.Log.LogWarning("Upload: runner id not moved yet: " + (error ?? "HTTP " + code + " " + (SiteProtocol.Field(body, "error") ?? "")).Trim() +
+                               "; retry in " + Mathf.RoundToInt(wait) + " s.");
+        }
+
+        /// The install's random runner id (RunTimerModule), and a new one when the site says it is taken.
+        public Func<string> NewRunnerId;
+        public Action NewRunnerIdTaken;
 
         private void Refuse(string path, string why)
         {

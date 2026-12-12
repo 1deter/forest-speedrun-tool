@@ -38,7 +38,17 @@ go to decisions.md; feature detail goes here.
   in `<data>/startstates/` only from the route's owner and when its data
   hash matches, served by
   `/api/spots/{id}/foseg`; T-0194), `POST /api/submissions`
-  (-> `{id, replaced}`); `/api/admin/...` with `X-Admin-Token` (own rate
+  (-> `{id, replaced}`); the runner's own data with the same token
+  (T-0478; each logged as `runner <id>`): `POST /api/runner/rekey`
+  `{runner}` (the plugin's one move from the old Steam-id hash to its
+  random id: runners row, runs, owned routes, submissions and attempts
+  take the new id, stored `.run` texts get their `runner|` line
+  rewritten; attempt logs keep theirs - it is inside the hash chain;
+  409 = the id is someone's; the old id is never logged),
+  `DELETE /api/runs/{id}`, `DELETE /api/attempts/{id}` (404 for another
+  runner's), `DELETE /api/runner/data` (every run and attempt, and each
+  spot they own that has no other runner's run; the registration stays)
+  -> `{runs, attempts}`; `/api/admin/...` with `X-Admin-Token` (own rate
   limit, 120 / min): `check` (`{name, owner}`), `submissions[/{id}[/{status}]]`,
   `flagged`, `runs/{id}/hide|show|unflag`, `DELETE runs/{id}`, `runners`,
   `runners/{id}/ban|unban|reset-token`, `DELETE spots/{id}`, `log`, and
@@ -1267,7 +1277,10 @@ happens.
   profile. The runner name defaults to the Steam name anyway, so little
   is hidden today; a real fix (a per-install secret, or a slow hash) would
   split every runner's identity in two. Decide before the site has many
-  runners.
+  runners. **Fixed (T-0478):** every install's id is random; a runner
+  registered under the hash is moved once by `POST /api/runner/rekey`.
+  Attempt logs sent before the move keep the old id inside their hash
+  chain (the runner can delete them, `DELETE /api/attempts/{id}`).
 - After an admin's *Reset token*, the next registration of that id wins -
   anyone who knows the id (it is public in `board.txt`) could take it
   first. Rare; the admin can reset again. A one-time claim code shown to

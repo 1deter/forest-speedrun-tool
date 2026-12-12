@@ -1112,6 +1112,32 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
         return had;
     }
 
+    /// A runner's delete of their own attempt (T-0478); false for someone
+    /// else's or an unknown id, alike.
+    public bool DeleteOwn(string runner, string id)
+    {
+        if (!AttemptChain.IsAttemptId(id)) return false;
+        var row = Row(id);
+        return row != null && row.Runner == runner && Delete(id);
+    }
+
+    /// Every attempt of a runner (T-0478, "delete my data"); how many.
+    public int DeleteRunner(string runner)
+    {
+        var ids = new List<string>();
+        using (var c = _store.Open())
+        using (var cmd = c.CreateCommand())
+        {
+            cmd.CommandText = "SELECT id FROM attempts WHERE runner_id = $r";
+            cmd.Parameters.AddWithValue("$r", runner);
+            using var r = cmd.ExecuteReader();
+            while (r.Read()) ids.Add(r.GetString(0));
+        }
+        int n = 0;
+        foreach (string id in ids) if (Delete(id)) n++;
+        return n;
+    }
+
     public string LogText(string id)
     {
         string path = Path.Combine(_dir, id + ".log.gz");

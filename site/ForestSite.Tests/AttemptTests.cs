@@ -787,6 +787,75 @@ public sealed class AttemptTests : IDisposable
         Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/attempts/" + Id + "/log")).StatusCode);
     }
 
+    private async Task<HttpResponseMessage> Send(HttpMethod method, string path, string token, object json = null)
+    {
+        var msg = new HttpRequestMessage(method, path);
+        if (json != null) msg.Content = JsonContent.Create(json);
+        if (token != null) msg.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return await _http.SendAsync(msg);
+    }
+
+    private async Task SendLog(string token, string attemptId, string runner)
+    {
+        var up = await Post(token, "/api/attempts/" + attemptId + "/log", new StringContent(LogFor(attemptId, runner), Encoding.UTF8, "text/plain"));
+        Assert.Equal(HttpStatusCode.OK, up.StatusCode);
+    }
+
+    // T-0478: a runner deletes their own attempts, one or all; never another's.
+    [Fact]
+    public async Task Runner_DeletesTheirOwnAttempts_NotAnothers()
+    {
+        string mine = await Register(Runner), theirs = await Register("r-00000000000000bb");
+        await SendLog(mine, Id, Runner);
+        await SendLog(mine, "a-00000000000000a2", Runner);
+        await SendLog(theirs, "a-00000000000000b1", "r-00000000000000bb");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Send(HttpMethod.Delete, "/api/attempts/" + Id, null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Send(HttpMethod.Delete, "/api/attempts/a-00000000000000b1", mine)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Send(HttpMethod.Delete, "/api/attempts/../x", mine)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _http.GetAsync("/api/attempts/a-00000000000000b1")).StatusCode);
+
+        Assert.Equal(HttpStatusCode.OK, (await Send(HttpMethod.Delete, "/api/attempts/" + Id, mine)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/attempts/" + Id)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/attempts/" + Id + "/log")).StatusCode);
+
+        var all = await Send(HttpMethod.Delete, "/api/runner/data", mine);
+        Assert.Equal(HttpStatusCode.OK, all.StatusCode);
+        Assert.Equal(1, (await all.Content.ReadFromJsonAsync<JsonObject>())["attempts"].GetValue<int>());
+        Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/attempts/a-00000000000000a2")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _http.GetAsync("/api/attempts/a-00000000000000b1")).StatusCode);
+    }
+
+    // T-0478: after the move an attempt sent before stays the runner's (the
+    // row moves; the log keeps its chain), and new logs name the new id.
+    [Fact]
+    public async Task Rekey_MovesAttempts_LogsUnchanged()
+    {
+        const string New = "r-0123456789abcdef";
+        string token = await Register(Runner);
+        await SendLog(token, Id, Runner);
+        string before = await _http.GetStringAsync("/api/attempts/" + Id + "/log");
+        Assert.Equal(HttpStatusCode.OK, (await Send(HttpMethod.Post, "/api/runner/rekey", token, new { runner = New })).StatusCode);
+        Assert.Equal(before, await _http.GetStringAsync("/api/attempts/" + Id + "/log"));
+        Assert.Equal(HttpStatusCode.OK, (await _http.GetAsync("/api/attempts/" + Id)).StatusCode);
+        // A log naming the new id goes in; one naming the old id no longer does.
+        await SendLog(token, "a-00000000000000a3", New);
+        var old = await Post(token, "/api/attempts/a-00000000000000a4/log", new StringContent(
+            LogFor("a-00000000000000a4", Runner), Encoding.UTF8, "text/plain"));
+        Assert.Equal(HttpStatusCode.BadRequest, old.StatusCode);
+        // The moved attempt is deleted by the token, as theirs.
+        Assert.Equal(HttpStatusCode.OK, (await Send(HttpMethod.Delete, "/api/attempts/" + Id, token)).StatusCode);
+    }
+
+    private static string LogFor(string attemptId, string runner)
+    {
+        var c = new AttemptChain();
+        c.Header(attemptId, runner, "Runner", "test", "Any%", "s-0123456789ab", "h", "seed", DateTime.UtcNow);
+        c.Step(1000, -1, true, 1, 2, 3);
+        c.End(1100, "finished", 1000);
+        return c.Text + AttemptChain.ReportMarker + "\n" + Report();
+    }
+
     private static string[] Ids(JsonObject answer, string list) =>
         answer[list].AsArray().Select(n => n.GetValue<string>()).ToArray();
 

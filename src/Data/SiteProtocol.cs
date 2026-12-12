@@ -70,6 +70,12 @@ namespace ForestOverlay.Data
             return "{\"runner\":" + JsonString(runnerId) + ",\"name\":" + JsonString(name) + "}";
         }
 
+        /// The move to a random runner id (T-0478): POST /api/runner/rekey with the token.
+        public static string RekeyBody(string newRunnerId)
+        {
+            return "{\"runner\":" + JsonString(newRunnerId) + "}";
+        }
+
         /// A string field of a flat JSON object ("token", "error"); null
         /// when missing. Enough for the site's small answers.
         public static string Field(string json, string name)

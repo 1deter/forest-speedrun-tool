@@ -19,7 +19,7 @@ namespace ForestOverlay.Modules
     public sealed class OwnRunsReader
     {
         private readonly AttemptStore _store;
-        private readonly Func<string> _runnerId;
+        private readonly Func<string> _runnerId, _previousId;
         private readonly Func<string, OwnRunData> _loaded;   // the timer's own stats when that segment is loaded, else null
         private readonly Func<int> _finishedRuns;
         private readonly Action<string> _log;     // main thread only (TakeResult), never the worker
@@ -35,11 +35,13 @@ namespace ForestOverlay.Modules
         private string _failedFor = "";         // the category whose last read failed ("" none)
         private readonly object _gate = new object();
 
-        public OwnRunsReader(AttemptStore store, Func<string> runnerId, Func<string, OwnRunData> loaded, Func<int> finishedRuns, Action<string> log)
+        /// `previousId`: the runner's id before the move (T-0478), or null.
+        public OwnRunsReader(AttemptStore store, Func<string> runnerId, Func<string> previousId, Func<string, OwnRunData> loaded, Func<int> finishedRuns, Action<string> log)
         {
             _log = log;
             _store = store;
             _runnerId = runnerId;
+            _previousId = previousId;
             _loaded = loaded;
             _finishedRuns = finishedRuns;
         }
@@ -76,7 +78,8 @@ namespace ForestOverlay.Modules
                 _reading = true;
                 int at = finished;
                 string runner = _runnerId != null ? _runnerId() : "";
-                ThreadPool.QueueUserWorkItem(delegate { Read(categoryId, runner, at); });
+                string previous = _previousId != null ? _previousId() : null;
+                ThreadPool.QueueUserWorkItem(delegate { Read(categoryId, runner, previous, at); });
             }
             // The last answer, even for another category, is not shown as this one's.
             return categoryId == _categoryId ? _data : null;
@@ -100,7 +103,7 @@ namespace ForestOverlay.Modules
             _dataFinished = finished;
         }
 
-        private void Read(string categoryId, string runner, int finished)
+        private void Read(string categoryId, string runner, string previous, int finished)
         {
             OwnRunData data;
             string error = "";
@@ -109,7 +112,7 @@ namespace ForestOverlay.Modules
                 List<Attempt> all = _store.LoadAll(OwnRunData.SegmentId(categoryId));
                 List<Attempt> own = new List<Attempt>();
                 for (int i = 0; i < all.Count; i++)
-                    if (AttemptOwners.IsOwn(all[i].RunnerId, runner)) own.Add(all[i]);
+                    if (AttemptOwners.IsOwn(all[i].RunnerId, runner, previous)) own.Add(all[i]);
                 data = OwnRunData.Build(own);
             }
             catch (Exception ex)

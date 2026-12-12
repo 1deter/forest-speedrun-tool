@@ -137,6 +137,103 @@ ON CONFLICT(id) DO UPDATE SET token_hash = $hash, name = $name WHERE runners.tok
     public string RunnerName(string runnerId) =>
         Scalar("SELECT name FROM runners WHERE id = $id", ("$id", runnerId)) as string ?? "";
 
+    /// Moves a runner to a new id (T-0478): the plugin's one request after
+    /// the runner id stopped being a hash of the Steam id (REVIEW.md item
+    /// 10 - that hash maps back to the Steam profile in minutes). Every row
+    /// that names the old id - the registration with its token, runs, the
+    /// spots they own, submissions, attempts - takes the new one, and each
+    /// stored .run text's `runner|` line is rewritten. Attempt logs are not:
+    /// the runner line is inside their hash chain, so the logs of attempts
+    /// sent before the move keep the old id (the runner can delete them).
+    /// 200 = moved (or already that id), 409 = the new id is someone's.
+    public (int status, string message) Rekey(string oldId, string newId)
+    {
+        if (oldId == newId) return (200, "already this id");
+        var runIds = new List<(long id, string segment)>();
+        using (var c = Open())
+        using (var tx = c.BeginTransaction())
+        {
+            using (var taken = c.CreateCommand())
+            {
+                taken.Transaction = tx;
+                taken.CommandText = @"SELECT (SELECT COUNT(*) FROM runners WHERE id = $n) + (SELECT COUNT(*) FROM runs WHERE runner_id = $n)
+                                           + (SELECT COUNT(*) FROM attempts WHERE runner_id = $n)";
+                taken.Parameters.AddWithValue("$n", newId);
+                if (Convert.ToInt64(taken.ExecuteScalar()) > 0) return (409, "that runner id is taken");
+            }
+            using (var cmd = c.CreateCommand())
+            {
+                cmd.Transaction = tx;
+                cmd.CommandText = @"
+INSERT INTO runners (id, name, token_hash, created, banned) SELECT $n, name, token_hash, created, banned FROM runners WHERE id = $o;
+DELETE FROM runners WHERE id = $o;
+UPDATE runs SET runner_id = $n WHERE runner_id = $o;
+UPDATE routes SET owner = $n WHERE owner = $o;
+UPDATE submissions SET runner_id = $n WHERE runner_id = $o;
+UPDATE attempts SET runner_id = $n WHERE runner_id = $o;";
+                cmd.Parameters.AddWithValue("$o", oldId);
+                cmd.Parameters.AddWithValue("$n", newId);
+                cmd.ExecuteNonQuery();
+            }
+            using (var read = c.CreateCommand())
+            {
+                read.Transaction = tx;
+                read.CommandText = "SELECT id, segment_id FROM runs WHERE runner_id = $n";
+                read.Parameters.AddWithValue("$n", newId);
+                using var r = read.ExecuteReader();
+                while (r.Read()) runIds.Add((r.GetInt64(0), r.GetString(1)));
+            }
+            tx.Commit();
+        }
+        // The files after the commit: a crash between leaves a file with the
+        // old id under the new row, which a second request does not fix -
+        // rare, and only the text's runner line, never what the site shows.
+        foreach (var (id, segment) in runIds)
+        {
+            string path = RunPath(segment, id);
+            if (!File.Exists(path)) continue;
+            string text = ReadGz(path);
+            string moved = ForestOverlay.Data.AttemptOwners.Restamp(text, oldId, newId);
+            if (!ReferenceEquals(moved, text)) WriteGz(path, moved);
+        }
+        return (200, "moved with " + runIds.Count + (runIds.Count == 1 ? " run" : " runs"));
+    }
+
+    /// A runner's own run (T-0478): deleted like an admin's delete, but only
+    /// theirs - someone else's id answers false, as an unknown one does.
+    public bool DeleteOwnRun(string runnerId, long id) =>
+        Convert.ToInt64(Scalar("SELECT COUNT(*) FROM runs WHERE id = $id AND runner_id = $r", ("$id", id), ("$r", runnerId))) == 1
+        && DeleteRun(id);
+
+    /// Every run of a runner (T-0478, "delete my data"), and each spot they
+    /// own that no one else has a run on - it would be left empty. A spot
+    /// with other runners' runs stays, theirs. How many runs went.
+    public int DeleteRunnerRuns(string runnerId)
+    {
+        var ids = new List<long>();
+        using (var c = Open())
+        using (var cmd = c.CreateCommand())
+        {
+            cmd.CommandText = "SELECT id FROM runs WHERE runner_id = $r";
+            cmd.Parameters.AddWithValue("$r", runnerId);
+            using var r = cmd.ExecuteReader();
+            while (r.Read()) ids.Add(r.GetInt64(0));
+        }
+        foreach (long id in ids) DeleteRun(id);
+        var spots = new List<string>();
+        using (var c = Open())
+        using (var cmd = c.CreateCommand())
+        {
+            cmd.CommandText = @"SELECT DISTINCT segment_id FROM routes o WHERE owner = $r AND community = 0
+                                AND NOT EXISTS (SELECT 1 FROM runs x WHERE x.segment_id = o.segment_id)";
+            cmd.Parameters.AddWithValue("$r", runnerId);
+            using var r = cmd.ExecuteReader();
+            while (r.Read()) spots.Add(r.GetString(0));
+        }
+        foreach (string s in spots) DeleteSpot(s);
+        return ids.Count;
+    }
+
     public bool ResetToken(string runnerId) =>
         Update("UPDATE runners SET token_hash = NULL WHERE id = $id", ("$id", runnerId)) == 1;
 
