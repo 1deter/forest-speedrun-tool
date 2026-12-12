@@ -1406,6 +1406,17 @@ never used a mod loader), so the install becomes one command. Task T-0529.
 
 ## Answers 2026-12-12
 
+- **The category row when the categories do not fit** (author,
+  2026-12-12, inbox I-0041; side mock `docs/mocks/T-0622-categories.html`
+  rev 3, option D - "the most future-proof"): START RUN stays on the
+  categories' line (moving it to the dropdown row was tried in rev 4 and
+  dropped: "doesn't really look too good"). The categories step down
+  18 -> 16 -> 14 (the gap with them) to stay on one line beside START RUN,
+  as the tabs do; if 14 is still too wide they go back to 18 and wrap onto
+  more lines, START RUN on the first line's centre. No category's click
+  area reaches START RUN; a name wider than the whole row is cut with
+  "...". With speedrun.com's categories today: the 7 full-game ones fit at
+  18 at 1920x1080 and wrap at 1024x768; all 10 wrap at both.
 - **The Runs tab's divider and an empty board** (author, 2026-12-12,
   inbox I-0025; `docs/mocks/empty-board.html` rev 3 okayed): the
   vertical divider between the board and the picked run meets the
