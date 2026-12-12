@@ -2604,6 +2604,34 @@ its `UnLockView` freed the camera under the menu and hid the cursor; since
 T-0024 (ui-redesign) the release also leaves the lock while
 `MenuClose.PauseMenuOpen()` (author confirmed 2026-10-08).
 
+## Esc at the title screen (IL + bridge + SendInput, 2026-12-12, T-0633)
+
+**The title screen has no Esc of its own.** `TitleScreen.Update` only sets
+the input state (`Input.SetState(Menu, true)`) and the frame cap (IL); the five
+callers of `TheForest.Utils.Input.GetButtonDown("Esc")` (every `"Esc"`
+literal in the assembly but `NGUITools.KeyToCaption`'s) are all in-game
+types (`PlayerInventory.Update`, `Create.Update`, `activateEndCrash`,
+`ShelterTrigger`, `TriggerCutScene`), NGUI's `UICamera.cancelKey0 / 1` are
+read by `UIPopupList.OnKey` and `UIInput.OnKey` alone, and the title scene
+holds no `UIKeyBinding` (bridge: `type UIKeyBinding all` -> 0). Live: a
+real Esc in SINGLE PLAYER's sub-menu (NEW GAME / CONTINUE) leaves it as it
+is - only the BACK button goes back. So a patch on `GetButtonDown` never
+sees Esc there, and nothing of the game's has to be kept from acting on an
+Esc the overlay takes.
+
+**IMGUI hands a key event to a `GUI.Window`'s function only while that
+window has IMGUI's focus** (Unity 5.6; a click inside gives it, opening it
+does not). Live, the fullscreen menu at the title with the Esc read inside
+its window function (e4e668ba): F2 then Esc - nothing, twice; F2, one
+click on an empty part of the menu, Esc - closed, with the read's log
+line. The same `KeyDown` reaches the `OnGUI` that declares the window
+whether or not the window has focus (the fix reads it in both places and
+uses the event: F2, Esc with no click closes; with a dropdown list open or
+a text box focused the first Esc only closes the list / leaves the box).
+In a game the pause menu's Esc goes through the `GetButtonDown` patch
+(below) and is untouched; with the menu opened over the inventory (F2
+cannot pause there) one Esc closes the menu and the inventory stays open.
+
 ## How the pause menu is built (IL + the game's scene files, 2026-12-09, T-0482)
 
 The layout below is the scene as saved; what the bridge checked live

@@ -1296,3 +1296,15 @@ The full story behind each lesson; the one-line index is split by area (`docs/ar
     clearing `DOORSTOP_*` in the script anyway, waiting for Steam's
     `Running` flag to drop before asking, and the exe only when Steam
     never brings the game up.
+128. **A `GUI.Window`'s function gets key events only while the window has
+    focus.** (2026-12-12, T-0633, the fullscreen menu's Esc at the title
+    screen.) IMGUI sends `KeyDown` / `KeyUp` to a window's function only
+    when that window has IMGUI's focus, which a click inside gives and
+    opening it does not. The menu's Esc read sat in its window function:
+    F2 then Esc did nothing until something in the menu was clicked - and
+    every check of it had clicked first, or ran in a game, where Esc comes
+    through the patched `Input.GetButtonDown` instead. Proved live (F2,
+    Esc: open; F2, click, Esc: closed). A key a window must answer from
+    the moment it opens is read in the `OnGUI` that declares the window
+    too (the event is `Use`d by whichever sees it), never only inside the
+    window function. game-notes.md *Esc at the title screen*.

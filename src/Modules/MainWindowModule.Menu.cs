@@ -87,8 +87,29 @@ namespace ForestOverlay.Modules
                 _menuFrame.border = new RectOffset(0, 0, 0, 0);
                 _menuFrame.padding = new RectOffset(0, 0, 0, 0);
             }
+            // Esc is read here too, not only in the window's function: IMGUI hands a key event to a
+            // GUI.Window's function only while that window has its focus (a click inside gives it), and
+            // a menu just opened by F2 has none - the press then reaches this OnGUI alone (T-0633).
+            EscLeavesBox();
+            EscGoesBack();
             if (_contentsFn == null) _contentsFn = DrawContentsWatched;
             GUI.Window(windowId, new Rect(0f, 0f, Screen.width, Screen.height), _contentsFn, GUIContent.none, _menuFrame);
+        }
+
+        // Esc where the game does not read it through the patched Input.GetButtonDown (the title screen,
+        // which has no Esc of its own: docs/game-notes.md *Esc at the title screen*): read as IMGUI sees
+        // it, it goes one level back. A focused box or an open dropdown list took the press before this
+        // (EscLeavesBox: it is Used then); in the pause menu Game/PauseMenuEntry owns the key. Called
+        // from the window's function and from the OnGUI that declares it - whichever gets the event
+        // uses it, so one press acts once.
+        private void EscGoesBack()
+        {
+            Event esc = Event.current;
+            if (esc == null || esc.type != EventType.KeyDown || esc.keyCode != KeyCode.Escape) return;
+            if (_pauseEntry != null && _pauseEntry.OverlayOpen) return;
+            esc.Use();
+            MenuBack();
+            Ctx.Log.LogInfo("UiMode: Esc closed the menu (read as a key event)");
         }
 
         // --- text styles: white, tinted by GUI.color ---
@@ -197,17 +218,8 @@ namespace ForestOverlay.Modules
         {
             ReleaseFocusIfAsked();
             EscLeavesBox();
+            EscGoesBack();
             EnsureStyles();
-            // Outside the pause menu (the title screen) the game never reads "Esc" through the patched
-            // Input.GetButtonDown, so the key is read here, as IMGUI sees it: it goes one level back.
-            // A focused box or an open dropdown list took the press above (it is Used then).
-            Event esc = Event.current;
-            if (esc != null && esc.type == EventType.KeyDown && esc.keyCode == KeyCode.Escape && (_pauseEntry == null || !_pauseEntry.OverlayOpen))
-            {
-                esc.Use();
-                MenuBack();
-                Ctx.Log.LogInfo("UiMode: Esc closed the menu (read as a key event)");
-            }
             float sw = MenuFrame.Width(Screen.width, Screen.height);
             float L = MenuFrame.Margin, R = sw - L, cw = R - L;
             MStyle(15, TextAnchor.MiddleLeft);   // (re)builds the styles
