@@ -115,9 +115,6 @@ namespace ForestOverlay.Data
             return WithReport(openText, savedReport);
         }
 
-        /// Characters in Text so far (a reader's cursor into it).
-        public int TextLength { get { return _text.Length; } }
-
         /// The part of the log from a cursor on (what an appender has not written yet).
         public string TextFrom(int start)
         {
