@@ -1395,6 +1395,124 @@ public sealed class ApiTests : IDisposable
         Assert.EndsWith(" WR: " + Name(hook.Recent[2]) + " 9.000", (string)hook.Recent[2]["content"]);
     }
 
+    // --- hold back (T-0292) ------------------------------------------------------------------
+
+    private static string HeldBundle(Segment seg, params string[] runs)
+    {
+        var b = new SegmentBundle { Segment = seg, Exported = "now", PluginVersion = "test", Hold = true };
+        b.Attempts.AddRange(runs);
+        return b.Write();
+    }
+
+    private async Task<HttpResponseMessage> AsRunner(HttpMethod method, string path, string token) => await Send(method, path, token);
+
+    [Fact]
+    public async Task HeldRun_NotOnBoardsCountsRanksOrItsPage_NoPost_ReleasePostsOnceWithItsDate()
+    {
+        FakeWebhook();
+        var hook = _factory.Services.GetRequiredService<PbWebhook>();
+        string ta = await Register(A), tb = await Register(B);
+        var seg = TestSegment("s-hhhhhhhhhhhh");
+        MakeCommunity(seg);
+
+        // An upload without the mark is as it always was: listed, posted.
+        Assert.DoesNotContain("hold", Bundle(seg, RunText(seg, A, 10f, 5f, 1)));
+        await PbUpload(ta, Bundle(seg, RunText(seg, A, 10f, 5f, 1)));
+        Assert.Single(hook.Recent);
+
+        // B holds a faster run back: stored (the answer carries its id), posted nowhere.
+        var up = await (await PbUpload(tb, HeldBundle(seg, RunText(seg, B, 8f, 4f, 2)))).Content.ReadFromJsonAsync<JsonObject>();
+        long heldId = up["added"][0].GetValue<long>();
+        Assert.Single(hook.Recent);
+
+        // Not on the spot's board, the spots list, the plugin's comparisons, its own page or file.
+        var route = (await _http.GetFromJsonAsync<JsonObject>("/api/spots/" + seg.Id))["routes"][0];
+        Assert.Equal(1, route["runs"].GetValue<int>());
+        Assert.Equal(10.0, Assert.Single(route["board"].AsArray())["duration"].GetValue<double>());
+        var listed = (await _http.GetFromJsonAsync<JsonArray>("/api/spots")).Single(x => x["id"].GetValue<string>() == seg.Id);
+        Assert.Equal((1, 1, 10.0), (listed["runs"].GetValue<int>(), listed["runners"].GetValue<int>(), listed["best"].GetValue<double>()));
+        Assert.Equal(A, Assert.Single(SiteBoard.Parse(await _http.GetStringAsync(SiteBoard.Url("", seg.Id, seg.RouteFingerprint())))).RunnerId);
+        Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/runs/" + heldId)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/runs/" + heldId + "/file")).StatusCode);
+        Assert.Empty(await _http.GetFromJsonAsync<JsonArray>("/api/spots/" + seg.Id + "/" + seg.RouteFingerprint() + "/runner/" + B));
+
+        // Another runner's PB post knows nothing of it: no rank, no record from B's time.
+        await PbUpload(ta, Bundle(seg, RunText(seg, A, 9f, 5f, 3)));
+        Assert.Equal(2, hook.Recent.Count);
+        Assert.Null(Field(hook.Recent[1], "Rank"));
+        Assert.Null(Field(hook.Recent[1], "Next best"));
+        Assert.Null(Field(hook.Recent[1], "Spot record"));
+        Assert.DoesNotContain(" WR: ", (string)hook.Recent[1]["content"]);
+
+        // The runner's count; another token's own.
+        Assert.Equal(HttpStatusCode.Unauthorized, (await AsRunner(HttpMethod.Get, "/api/held", null)).StatusCode);
+        var held = await (await AsRunner(HttpMethod.Get, "/api/held", tb)).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal((1, 0), (held["runs"].GetValue<int>(), held["attempts"].GetValue<int>()));
+        held = await (await AsRunner(HttpMethod.Get, "/api/held", ta)).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal((0, 0), (held["runs"].GetValue<int>(), held["attempts"].GetValue<int>()));
+        // A's release is A's: B's run stays held.
+        var none = await (await AsRunner(HttpMethod.Post, "/api/held/release?discord=1", ta)).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal(0, none["runs"].GetValue<int>());
+        Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/runs/" + heldId)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await AsRunner(HttpMethod.Post, "/api/held/release", null)).StatusCode);
+        Assert.Equal(2, hook.Recent.Count);
+
+        // The release: listed, with its own date; one post, the day it was run, the rank worked out now.
+        var rel = await (await AsRunner(HttpMethod.Post, "/api/held/release?discord=1", tb)).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal((1, 0), (rel["runs"].GetValue<int>(), rel["attempts"].GetValue<int>()));
+        Assert.Equal(3, hook.Recent.Count);
+        var post = hook.Recent[2];
+        Assert.Contains("held back until now", Desc(post));
+        Assert.Contains("Run on 27 Sep", Desc(post));
+        Assert.Equal("2026-09-27T12:02:00Z", (string)E(post)["timestamp"]);
+        Assert.Equal("#1 of 2 runners", Field(post, "Rank"));
+        Assert.Equal("9.000 (+1.000)", Field(post, "Next best"));
+        Assert.Contains(" WR: ", (string)post["content"]);
+        Assert.Equal(HttpStatusCode.OK, (await _http.GetAsync("/api/runs/" + heldId)).StatusCode);
+        route = (await _http.GetFromJsonAsync<JsonObject>("/api/spots/" + seg.Id))["routes"][0];
+        Assert.Equal(new[] { 8.0, 9.0 }, route["board"].AsArray().Select(r => r["duration"].GetValue<double>()));
+        Assert.Equal(2, (await _http.GetFromJsonAsync<JsonArray>("/api/spots")).Single(x => x["id"].GetValue<string>() == seg.Id)["runners"].GetValue<int>());
+        Assert.Equal(2, SiteBoard.Parse(await _http.GetStringAsync(SiteBoard.Url("", seg.Id, seg.RouteFingerprint()))).Count);
+        // Again: nothing left, no second post.
+        var again = await (await AsRunner(HttpMethod.Post, "/api/held/release?discord=1", tb)).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal(0, again["runs"].GetValue<int>());
+        Assert.Equal(3, hook.Recent.Count);
+
+        // A release without the runner's yes to Discord posts nothing, but shows the run.
+        await Upload(tb, HeldBundle(seg, RunText(seg, B, 7f, 3f, 5)));
+        await AsRunner(HttpMethod.Post, "/api/held/release", tb);
+        Assert.Equal(3, hook.Recent.Count);
+        Assert.Equal(7.0, (await _http.GetFromJsonAsync<JsonObject>("/api/spots/" + seg.Id))["routes"][0]["board"][0]["duration"].GetValue<double>());
+    }
+
+    [Fact]
+    public async Task HeldRun_NotInTheReviewBest_ShownToAdminsTagged_SurvivesRekeyAndTheRunnersDelete()
+    {
+        const string New = "r-0123456789abcdef";
+        var seg = TestSegment("s-iiiiiiiiiiii");
+        string ta = await Register(A), tb = await Register(B);
+        await Upload(ta, Bundle(seg, RunText(seg, A, 10f, 4f, 1), RunText(seg, A, 10.5f, 4f, 2), RunText(seg, A, 11f, 4f, 3)));
+        // B's held 5 s is far under the best: flagged for the admins, tagged held back, and no board has it.
+        var up = await (await Upload(tb, HeldBundle(seg, RunText(seg, B, 5f, 2f, 4)))).Content.ReadFromJsonAsync<JsonObject>();
+        long heldId = up["added"][0].GetValue<long>();
+        // A's 7.9 s is flagged against the public best (10), not against the held run's 5.
+        await Upload(ta, Bundle(seg, RunText(seg, A, 7.9f, 3f, 5)));
+        var flagged = (await Admin("/api/admin/flagged")).AsArray();
+        Assert.Equal(2, flagged.Count);
+        Assert.Contains(flagged, f => f["duration"].GetValue<double>() == 5.0 && f["held"].GetValue<bool>());
+        Assert.Contains(flagged, f => Math.Abs(f["duration"].GetValue<double>() - 7.9) < 0.001 && !f["held"].GetValue<bool>());
+        var board = (await _http.GetFromJsonAsync<JsonObject>("/api/spots/" + seg.Id))["routes"][0]["board"].AsArray();
+        Assert.Equal(new[] { A }, board.Select(r => r["runner"].GetValue<string>()));
+
+        // The id move and the runner's own delete work on held rows.
+        Assert.Equal(HttpStatusCode.OK, (await Send(HttpMethod.Post, "/api/runner/rekey", tb, new { runner = New })).StatusCode);
+        var held = await (await Send(HttpMethod.Get, "/api/held", tb)).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal(1, held["runs"].GetValue<int>());
+        Assert.Equal(HttpStatusCode.OK, (await Send(HttpMethod.Delete, "/api/runs/" + heldId, tb)).StatusCode);
+        held = await (await Send(HttpMethod.Get, "/api/held", tb)).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal(0, held["runs"].GetValue<int>());
+    }
+
     [Fact]
     public async Task Webhook_QuietForOwnSpotsFlaggedRunsAndWhenOff()
     {

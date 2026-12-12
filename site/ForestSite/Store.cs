@@ -100,6 +100,11 @@ CREATE TABLE IF NOT EXISTS src_links (
 CREATE INDEX IF NOT EXISTS src_links_src ON src_links (src_id);");
         if (!HasColumn(c, "runner_sessions", "src_id"))
             Exec(c, "ALTER TABLE runner_sessions ADD COLUMN src_id TEXT NOT NULL DEFAULT '';");
+        // Hold back (T-0292; author, 2026-10-11 / 2026-12-12): a run the runner
+        // holds back is stored and judged on arrival as any, but is in no list,
+        // board, rank or post until they release it (released_ms = when).
+        if (!HasColumn(c, "runs", "held"))
+            Exec(c, "ALTER TABLE runs ADD COLUMN held INTEGER NOT NULL DEFAULT 0; ALTER TABLE runs ADD COLUMN released_ms INTEGER;");
     }
 
     internal static bool HasColumn(SqliteConnection c, string table, string column)
@@ -485,15 +490,16 @@ UPDATE src_links SET runner_id = $n WHERE runner_id = $o;";
     /// Stores one run; the id of the stored run (the existing one for a
     /// re-upload of the same attempt), and whether it was new.
     public (long id, bool added) AddRun(string segmentId, string route, string runnerId, string runnerName,
-                                        float duration, float[] splits, DateTime recorded, string text, bool flagged, bool modApi = false, string mods = "")
+                                        float duration, float[] splits, DateTime recorded, string text, bool flagged, bool modApi = false, string mods = "",
+                                        bool held = false)
     {
         using var c = Open();
         using var tx = c.BeginTransaction();
         using var cmd = c.CreateCommand();
         cmd.Transaction = tx;
         cmd.CommandText = @"
-INSERT INTO runs (segment_id, route, runner_id, runner_name, duration, splits, recorded, uploaded, flagged, modapi, mods)
-VALUES ($s, $r, $rid, $rn, $d, $sp, $rec, $now, $f, $m, $mods)
+INSERT INTO runs (segment_id, route, runner_id, runner_name, duration, splits, recorded, uploaded, flagged, modapi, mods, held)
+VALUES ($s, $r, $rid, $rn, $d, $sp, $rec, $now, $f, $m, $mods, $h)
 ON CONFLICT DO NOTHING RETURNING id";
         cmd.Parameters.AddWithValue("$s", segmentId);
         cmd.Parameters.AddWithValue("$r", route);
@@ -506,6 +512,7 @@ ON CONFLICT DO NOTHING RETURNING id";
         cmd.Parameters.AddWithValue("$f", flagged ? 1 : 0);
         cmd.Parameters.AddWithValue("$m", modApi ? 1 : 0);
         cmd.Parameters.AddWithValue("$mods", mods ?? "");
+        cmd.Parameters.AddWithValue("$h", held ? 1 : 0);
         object id = cmd.ExecuteScalar();
 
         if (id == null)

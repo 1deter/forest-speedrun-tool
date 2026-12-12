@@ -235,8 +235,12 @@ async function attemptPage(id) {
   show(
     // Played with ModAPI loaded (T-0295; the author's words).
     el("h1", null, "Run attempt", a.modApi ? el("span", { class: "tag bad" }, "ModAPI Detected") : null,
-      a.mods ? el("span", { class: "tag bad", title: "Other mods loaded: " + a.mods }, "Mods Detected: " + a.mods) : null),
+      a.mods ? el("span", { class: "tag bad", title: "Other mods loaded: " + a.mods }, "Mods Detected: " + a.mods) : null,
+      a.held ? el("span", { class: "tag" }, "Held back") : null),
     el("p", { class: "sub" }, [catName, a.runnerName || a.runner, when ? date(when) : null].filter(Boolean).join(" · ")),
+    // Held back by the runner (T-0292; the author's words): not in any list until they show it.
+    a.held ? el("p", { class: "note" }, "The runner has not shown this run yet: it is not in the lists.")
+      : a.heldUntil ? el("p", { class: "note" }, "Held back by the runner until " + date(a.heldUntil) + ".") : null,
     el("section", { class: "verdict v-" + (VERDICTS[a.verdict] ? a.verdict : "running") },
       el("div", { class: "vhead" }, el("span", { class: "mark", "aria-hidden": "true" }, MARKS[a.verdict] || "…"), head),
       el("p", null, says),

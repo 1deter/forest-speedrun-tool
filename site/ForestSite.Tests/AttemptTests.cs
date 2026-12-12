@@ -1452,6 +1452,89 @@ public sealed class AttemptTests : IDisposable
         Assert.Equal("[]", await _http.GetStringAsync("/api/official"));
     }
 
+    // T-0292 (author, 2026-10-11 / 2026-12-12): a held-back attempt is judged on arrival but is on no
+    // list; its page opens by the link; the release lists it, with the day it was shown.
+    [Fact]
+    public async Task HeldAttempt_NotOfficial_PageOpensByLink_ReleaseListsIt_AnUnmarkedOneAsToday()
+    {
+        string token = await Register(Runner), other = await Register(Runner2);
+        await PutCategory("any-normal", "Any% - Normal", "published");
+        async Task Up(string t, int n, long timerMs, bool hold, bool started = true, string runner = Runner)
+        {
+            string nonce = null;
+            if (started)
+            {
+                var s = await Post(t, "/api/attempts", JsonContent.Create(new { attempt = AId(n), category = "any-normal", spot = "", hold }));
+                nonce = (await s.Content.ReadFromJsonAsync<JsonObject>())!["nonce"]!.GetValue<string>();
+            }
+            // An attempt started offline has only its log: the mark rides in the query.
+            Assert.Equal(HttpStatusCode.OK, (await Post(t, "/api/attempts/" + AId(n) + "/log" + (!started && hold ? "?hold=1" : ""),
+                new StringContent(FinishedLog(AId(n), "any-normal", timerMs, "finished", runner, null, nonce), Encoding.UTF8, "text/plain"))).StatusCode);
+        }
+        string Ids() => string.Join(",", JsonNode.Parse(_http.GetStringAsync("/api/official").Result)!.AsArray()[0]!["runs"]!.AsArray().Select(r => (string)r!["id"]));
+        async Task<JsonObject> Held(string t)
+        {
+            var m = new HttpRequestMessage(HttpMethod.Get, "/api/held");
+            if (t != null) m.Headers.Authorization = new AuthenticationHeaderValue("Bearer", t);
+            var r = await _http.SendAsync(m);
+            return r.StatusCode == HttpStatusCode.OK ? await r.Content.ReadFromJsonAsync<JsonObject>() : null;
+        }
+
+        await Up(token, 1, 2_000, hold: true);                      // held, started online
+        await Up(token, 2, 2_500, hold: false);                     // as today
+        await Up(other, 3, 2_800, hold: false, runner: Runner2);    // another runner's, as today
+        Assert.Equal(AId(2) + "," + AId(3), Ids());                 // the held one, though fastest, is not listed
+
+        // Its page opens by the link (a finished attempt is public), says it is held, and no date yet.
+        var view = await _http.GetFromJsonAsync<JsonObject>("/api/attempts/" + AId(1));
+        Assert.True((bool)view!["held"]!);
+        Assert.Null(view["heldUntil"]);
+        Assert.Equal("green", (string)view["verdict"]);             // judged on arrival, as any
+        Assert.False((bool)(await _http.GetFromJsonAsync<JsonObject>("/api/attempts/" + AId(2)))!["held"]!);
+        Assert.Equal(HttpStatusCode.OK, (await _http.GetAsync("/attempt/" + AId(1))).StatusCode);
+
+        // The admins' approvals list tags a held amber one (a late start code) and not an unheld one.
+        foreach (var (n, hold) in new[] { (5, true), (6, false) })
+        {
+            string nonce5 = (await (await Post(token, "/api/attempts", JsonContent.Create(new { attempt = AId(n), category = "any-normal", spot = "", hold })))
+                .Content.ReadFromJsonAsync<JsonObject>())!["nonce"]!.GetValue<string>();
+            Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts/" + AId(n) + "/log", new StringContent(
+                FinishedLog(AId(n), "any-normal", 600, nonce: nonce5, nonceMs: 31_000, endMs: 31_100), Encoding.UTF8, "text/plain"))).StatusCode);
+        }
+        var approvals = (await AdminGet("/api/admin/attempts/approvals")).AsArray();
+        Assert.Equal(new[] { AId(5), AId(6) }, approvals.Select(x => (string)x!["id"]).OrderBy(x => x));
+        Assert.All(approvals, x => Assert.Equal((string)x!["id"] == AId(5), (bool)x["held"]!));
+
+        // An attempt started offline: the log's ?hold=1 holds it too.
+        await Up(token, 4, 2_100, hold: true, started: false);
+        Assert.Equal(AId(2) + "," + AId(3), Ids());
+        Assert.True((bool)(await _http.GetFromJsonAsync<JsonObject>("/api/attempts/" + AId(4)))!["held"]!);
+
+        // The count: the runner's own, the token's.
+        Assert.Null(await Held(null));
+        var counts = await Held(token);
+        Assert.Equal((0, 3), ((int)counts!["runs"]!, (int)counts["attempts"]!));
+        Assert.Equal((0, 0), ((int)(await Held(other))!["runs"]!, (int)(await Held(other))!["attempts"]!));
+
+        // The release is the runner's: the other runner's releases nothing of theirs.
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Post(null, "/api/held/release", new StringContent(""))).StatusCode);
+        var none = await (await Post(other, "/api/held/release", new StringContent(""))).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal(0, (int)none!["attempts"]!);
+        Assert.Equal(AId(2) + "," + AId(3), Ids());
+
+        var rel = await (await Post(token, "/api/held/release", new StringContent(""))).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal((0, 3), ((int)rel!["runs"]!, (int)rel["attempts"]!));
+        // The cached official list moves at once: the released ones are on it, fastest first.
+        Assert.Equal(AId(1) + "," + AId(3), Ids());
+        var after = await _http.GetFromJsonAsync<JsonObject>("/api/attempts/" + AId(1));
+        Assert.False((bool)after!["held"]!);
+        Assert.EndsWith("Z", (string)after["heldUntil"]);
+        Assert.Equal((0, 0), ((int)(await Held(token))!["runs"]!, (int)(await Held(token))!["attempts"]!));
+        // Again: nothing left to release.
+        var again = await (await Post(token, "/api/held/release", new StringContent(""))).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal(0, (int)again!["attempts"]!);
+    }
+
     // T-0484 (checker revise): an approved attempt stays on the admin list however many newer runs
     // came after it, so it can always be taken back.
     [Fact]

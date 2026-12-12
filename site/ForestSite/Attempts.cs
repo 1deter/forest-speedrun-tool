@@ -91,6 +91,13 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             alter.CommandText = "ALTER TABLE attempts ADD COLUMN approved_by TEXT; ALTER TABLE attempts ADD COLUMN approved_ms INTEGER;";
             alter.ExecuteNonQuery();
         }
+        // Held back by the runner (T-0292): off every list until released.
+        if (!Store.HasColumn(c, "attempts", "held"))
+        {
+            using var alter = c.CreateCommand();
+            alter.CommandText = "ALTER TABLE attempts ADD COLUMN held INTEGER NOT NULL DEFAULT 0; ALTER TABLE attempts ADD COLUMN released_ms INTEGER;";
+            alter.ExecuteNonQuery();
+        }
     }
 
     public sealed record Answer(int Status, object Body);
@@ -101,7 +108,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
 
     /// An attempt starts: a nonce for it. A retry (the answer was lost)
     /// gets the same nonce; someone else's id is refused.
-    public Answer Start(string runner, string id, string category, string spot)
+    public Answer Start(string runner, string id, string category, string spot, bool hold = false)
     {
         if (!AttemptChain.IsAttemptId(id)) return Fail(400, "attempt must be a- and 16 lowercase hex digits");
         var row = Row(id);
@@ -115,9 +122,9 @@ CREATE TABLE IF NOT EXISTS allowed_code (
                                            ("$r", runner), ("$since", _now() - DayMs));
         if (started >= MaxAttemptsPerDay) return Fail(413, DailyLimit());
         string nonce = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)).ToLowerInvariant();
-        _store.Update(@"INSERT INTO attempts (id, runner_id, category, spot_id, nonce, issued_ms)
-                        VALUES ($id, $r, $c, $s, $n, $t)",
-            ("$id", id), ("$r", runner), ("$c", Short(category, 60)), ("$s", Short(spot, 40)), ("$n", nonce), ("$t", _now()));
+        _store.Update(@"INSERT INTO attempts (id, runner_id, category, spot_id, nonce, issued_ms, held)
+                        VALUES ($id, $r, $c, $s, $n, $t, $h)",
+            ("$id", id), ("$r", runner), ("$c", Short(category, 60)), ("$s", Short(spot, 40)), ("$n", nonce), ("$t", _now()), ("$h", hold ? 1 : 0));
         return new(200, new { nonce });
     }
 
@@ -141,19 +148,19 @@ CREATE TABLE IF NOT EXISTS allowed_code (
 
     /// The attempt's log, at its end. An offline attempt (no Start) is
     /// taken too - judged amber.
-    public Answer Log(string runner, string id, string text)
+    public Answer Log(string runner, string id, string text, bool hold = false)
     {
         if (!AttemptChain.IsAttemptId(id)) return Fail(400, "not an attempt id");
         // One log of an attempt at a time: two first uploads at once both
         // found none in and both were written - the last file and the first
         // verdict (security audit, 2026-10-11).
         lock (_logGates[Convert.ToInt32(id.Substring(14), 16) % _logGates.Length])
-            return LogOnce(runner, id, text);
+            return LogOnce(runner, id, text, hold);
     }
 
     private readonly object[] _logGates = Enumerable.Range(0, 64).Select(_ => new object()).ToArray();
 
-    private Answer LogOnce(string runner, string id, string text)
+    private Answer LogOnce(string runner, string id, string text, bool hold)
     {
         var row = Row(id);
         if (row != null && row.Runner != runner) return Fail(409, "this attempt id is someone else's");
@@ -178,8 +185,10 @@ CREATE TABLE IF NOT EXISTS allowed_code (
 
         Store.WriteGz(Path.Combine(_dir, id + ".log.gz"), text);
         if (row == null)
-            _store.Update(@"INSERT INTO attempts (id, runner_id, category, spot_id) VALUES ($id, $r, $c, $s)",
-                ("$id", id), ("$r", runner), ("$c", Short(r.Category, 60)), ("$s", Short(r.SpotId, 40)));
+            _store.Update(@"INSERT INTO attempts (id, runner_id, category, spot_id, held) VALUES ($id, $r, $c, $s, $h)",
+                ("$id", id), ("$r", runner), ("$c", Short(r.Category, 60)), ("$s", Short(r.SpotId, 40)), ("$h", hold ? 1 : 0));
+        else if (hold && !row.Held && row.ReleasedMs == null)
+            _store.Update("UPDATE attempts SET held = 1 WHERE id = $id", ("$id", id));   // held when the log says so, though the start did not
         _store.Update(@"UPDATE attempts SET log_ms = $t, end_reason = $e, end_ms = $em, final_timer_ms = $ft, steps = $n,
                         verdict = $v, why = $w, log_bytes = $b WHERE id = $id",
             ("$id", id), ("$t", now), ("$e", r.Ended ? Short(r.EndReason, 80) : "no end"), ("$em", r.Ended ? r.EndMs : r.LastMs),
@@ -285,6 +294,8 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             events = j?.Events, eventGroups = j?.EventGroups, report = j?.Report, loads = j?.Loads, path = j?.Path,
             modApi = j?.ModApi ?? false, mods = j?.Mods ?? "",
             approved = row.ApprovedBy != null,
+            // Held back by the runner (T-0292): the page says so, and since when it is shown.
+            held = row.Held, heldUntil = Iso(row.ReleasedMs),
             // Six characters; four in a log from before T-0479 (the page's code box).
             codeLength = CodeLengthOf(j),
             officialRefusal = row.LogMs != null ? OfficialRefusal(row.Nonce, row.EndMs, row.FinalTimerMs) : null,
@@ -408,7 +419,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             {
                 id, runner = row.Runner, runnerName = name, category = row.Category,
                 categoryName = _categories?.Current(row.Category)?.Name ?? row.Category, spot = row.Spot, finalTimerMs = row.FinalTimerMs, received = Iso(row.LogMs), verdict,
-                approved, approvedBy = row.ApprovedBy, approvedAt = approved ? Iso(at) : null,
+                approved, approvedBy = row.ApprovedBy, approvedAt = approved ? Iso(at) : null, held = row.Held,
             });
         }
         return list;
@@ -445,7 +456,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             cmd.CommandText = @"SELECT a.id, a.runner_id, COALESCE(r.name, ''), a.final_timer_ms, COALESCE(a.issued_ms, a.log_ms)
                                 FROM attempts a LEFT JOIN runners r ON r.id = a.runner_id
                                 WHERE (a.category = $id OR a.category = $name COLLATE NOCASE)
-                                  AND a.end_reason = 'finished' AND a.log_ms IS NOT NULL AND a.final_timer_ms > 0
+                                  AND a.end_reason = 'finished' AND a.log_ms IS NOT NULL AND a.final_timer_ms > 0 AND a.held = 0
                                 ORDER BY a.final_timer_ms, a.id LIMIT $n";
             cmd.Parameters.AddWithValue("$id", cat.Id);
             cmd.Parameters.AddWithValue("$name", cat.Name);
@@ -493,11 +504,11 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     {
         using var c0 = _store.Open();
         using var s = c0.CreateCommand();
-        s.CommandText = @"SELECT COUNT(*), COALESCE(MAX(log_ms), 0), COUNT(approved_ms), COALESCE(MAX(approved_ms), 0)
-                          FROM attempts WHERE end_reason = 'finished'";
+        s.CommandText = @"SELECT COUNT(*), COALESCE(MAX(log_ms), 0), COUNT(approved_ms), COALESCE(MAX(approved_ms), 0), COALESCE(MAX(released_ms), 0)
+                          FROM attempts WHERE end_reason = 'finished' AND held = 0";
         using var r = s.ExecuteReader();
         r.Read();
-        return Volatile.Read(ref _allowedVersion) + "|" + r.GetInt64(0) + "|" + r.GetInt64(1) + "|" + r.GetInt64(2) + "|" + r.GetInt64(3) + "|" +
+        return Volatile.Read(ref _allowedVersion) + "|" + r.GetInt64(0) + "|" + r.GetInt64(1) + "|" + r.GetInt64(2) + "|" + r.GetInt64(3) + "|" + r.GetInt64(4) + "|" +
                string.Join(",", published.Select(p => p.Id + "=" + p.Name + "=" + p.Version));
     }
 
@@ -522,7 +533,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             cmd.CommandText = @"SELECT a.id, a.runner_id, COALESCE(r.name, ''), a.final_timer_ms, COALESCE(a.issued_ms, a.log_ms)
                                 FROM attempts a LEFT JOIN runners r ON r.id = a.runner_id
                                 WHERE (a.category = $id OR a.category = $name COLLATE NOCASE)
-                                  AND a.end_reason = 'finished' AND a.log_ms IS NOT NULL AND a.final_timer_ms > 0
+                                  AND a.end_reason = 'finished' AND a.log_ms IS NOT NULL AND a.final_timer_ms > 0 AND a.held = 0
                                 ORDER BY a.final_timer_ms, a.id LIMIT $n";
             cmd.Parameters.AddWithValue("$id", cat.Id);
             cmd.Parameters.AddWithValue("$name", cat.Name);
@@ -1135,6 +1146,16 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
         return runner != null && row.Runner == runner;
     }
 
+    /// How many of a runner's attempts are held back (GET /api/held).
+    public int HeldCount(string runner) =>
+        (int)Convert.ToInt64(_store.Scalar("SELECT COUNT(*) FROM attempts WHERE runner_id = $r AND held = 1", ("$r", runner)));
+
+    /// Shows every attempt the runner holds back (POST /api/held/release):
+    /// on the official lists from the next read (the stamp moves), each
+    /// page saying since when. How many.
+    public int Release(string runner) =>
+        _store.Update("UPDATE attempts SET held = 0, released_ms = $t WHERE runner_id = $r AND held = 1", ("$t", _now()), ("$r", runner));
+
     /// A runner's delete of their own attempt (T-0478); false for someone
     /// else's or an unknown id, alike.
     public bool DeleteOwn(string runner, string id)
@@ -1495,20 +1516,20 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
 
     private sealed record AttemptRow(string Runner, string Category, string Spot, string Nonce, long? IssuedMs, long? LogMs,
                                      string EndReason, long? EndMs, long? FinalTimerMs, long? Steps, string Verdict, string Why,
-                                     string ApprovedBy);
+                                     string ApprovedBy, bool Held, long? ReleasedMs);
 
     private AttemptRow Row(string id)
     {
         using var c = _store.Open();
         using var cmd = c.CreateCommand();
         cmd.CommandText = @"SELECT runner_id, category, spot_id, nonce, issued_ms, log_ms, end_reason, end_ms, final_timer_ms,
-                                   steps, verdict, why, approved_by FROM attempts WHERE id = $id";
+                                   steps, verdict, why, approved_by, held, released_ms FROM attempts WHERE id = $id";
         cmd.Parameters.AddWithValue("$id", id);
         using var r = cmd.ExecuteReader();
         if (!r.Read()) return null;
         string S(int i) => r.IsDBNull(i) ? null : r.GetString(i);
         long? L(int i) => r.IsDBNull(i) ? null : r.GetInt64(i);
-        return new AttemptRow(r.GetString(0), r.GetString(1), r.GetString(2), S(3), L(4), L(5), S(6), L(7), L(8), L(9), S(10), S(11), S(12));
+        return new AttemptRow(r.GetString(0), r.GetString(1), r.GetString(2), S(3), L(4), L(5), S(6), L(7), L(8), L(9), S(10), S(11), S(12), r.GetInt64(13) == 1, L(14));
     }
 
     private List<Cp> Checkpoints(string id)

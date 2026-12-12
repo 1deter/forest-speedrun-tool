@@ -603,7 +603,9 @@ api.MapPost("/attempts", async (HttpRequest req) =>
     try { body = await req.ReadFromJsonAsync<JsonObject>(); }
     catch { return Problem(400, "expected JSON { attempt, category, spot }"); }
     if (body == null) return Problem(400, "expected JSON { attempt, category, spot }");
-    return Answer(attempts.Start(runner, Str(body, "attempt"), Str(body, "category"), Str(body, "spot")));
+    // "hold": true - the runner holds their runs back (T-0292): the attempt is judged as any, listed nowhere until released.
+    bool hold = body["hold"] is JsonValue h && h.TryGetValue(out bool held) && held;
+    return Answer(attempts.Start(runner, Str(body, "attempt"), Str(body, "category"), Str(body, "spot"), hold));
 }).RequireRateLimiting("attempt");
 
 // { step, head }: the chain's head after a step, about once a minute.
@@ -623,8 +625,35 @@ api.MapPost("/attempts/{id}/log", async (HttpRequest req, string id) =>
 {
     string runner = store.RunnerOf(Bearer(req));
     if (runner == null) return Problem(401, "unknown token");
-    return Answer(attempts.Log(runner, id, await Body(req)));
+    // ?hold=1: an attempt started offline has only its log to carry the runner's hold back (T-0292).
+    return Answer(attempts.Log(runner, id, await Body(req), req.Query["hold"] == "1"));
 }).RequireRateLimiting("attempt");
+
+// Hold back (T-0292; author, 2026-10-11 / 2026-12-12): the runner's runs and
+// attempts uploaded with the mark are on no list until they release them.
+// GET: how many are held now. POST release: all of them at once, each
+// personal best posted to Discord with the day it was run (?discord=1, as
+// for an upload). Logged in the admins' Activity tab as "runner <id>".
+api.MapGet("/held", (HttpRequest req) =>
+{
+    string runner = store.RunnerOf(Bearer(req));
+    if (runner == null) return Problem(401, "unknown token");
+    return Results.Json(new { runs = runs.HeldRuns(runner), attempts = attempts.HeldCount(runner) });
+}).RequireRateLimiting("upload");
+
+api.MapPost("/held/release", (HttpRequest req) =>
+{
+    string runner = store.RunnerOf(Bearer(req));
+    if (runner == null) return Problem(401, "unknown token");
+    var (n, pbs) = runs.Release(runner);
+    int a = attempts.Release(runner);
+    store.LogAdmin("runner " + runner, "POST /api/held/release (" + n + " runs, " + a + " attempts)", 200);
+    if (req.Query["discord"] == "1")
+        foreach (var pb in pbs)
+            try { if (!pbPosts.Post(pb, runner)) app.Logger.LogInformation("Discord webhook: a released PB was not posted (off, capped or full)"); }
+            catch (Exception ex) { app.Logger.LogWarning("Discord webhook: {m}", ex.Message); }
+    return Results.Json(new { runs = n, attempts = a });
+}).RequireRateLimiting("upload");
 
 // Which of a few attempts still exist (the plugin's Runs tab, T-0266):
 // ?ids=<id>,<id> (at most Attempts.MaxExistIds) -> { there, gone }, no
@@ -770,7 +799,7 @@ admin.MapGet("/flagged", () =>
     using var c = store.Open();
     using var cmd = c.CreateCommand();
     cmd.CommandText = @"SELECT id, segment_id, runner_id, runner_name, duration, hidden, route, uploaded,
-                               COALESCE((SELECT name FROM routes x WHERE x.segment_id = runs.segment_id AND x.route = runs.route), '')
+                               held, COALESCE((SELECT name FROM routes x WHERE x.segment_id = runs.segment_id AND x.route = runs.route), '')
                         FROM runs WHERE flagged = 1 ORDER BY id DESC LIMIT 200";
     var list = new List<object>();
     using var r = cmd.ExecuteReader();
@@ -778,7 +807,7 @@ admin.MapGet("/flagged", () =>
         list.Add(new
         {
             id = r.GetInt64(0), segment = r.GetString(1), runner = r.GetString(2), name = r.GetString(3), duration = r.GetDouble(4),
-            hidden = r.GetInt64(5) == 1, route = r.GetString(6), uploaded = r.GetString(7), spot = r.GetString(8),
+            hidden = r.GetInt64(5) == 1, route = r.GetString(6), uploaded = r.GetString(7), held = r.GetInt64(8) == 1, spot = r.GetString(9),
         });
     return Results.Json(list);
 });

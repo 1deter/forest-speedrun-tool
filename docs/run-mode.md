@@ -93,7 +93,11 @@ advantage.
   browser signed in from the game (Settings > Network, T-0652) - and the
   admins (`Attempts.MaySee`). Admins can verify or reject (in the admin
   log), but nobody can edit a receipt or a report; a runner can delete
-  their own (T-0478). Secret finished runs are the hold (T-0292).
+  their own (T-0478). Secret finished runs are the hold back switch
+  (T-0292, site half built; protocol and rules: website.md *What is
+  built*): the attempt still uploads live for the evidence, is judged on
+  arrival, and stays off every list and Discord until released; its page
+  opens by its link while held.
 - **Offline runs** are queued and uploaded later in order. The link exists at
   once (the run id is made on the PC). They show **amber**: "checked by the
   video's codes only". An edited queued log no longer matches the video's

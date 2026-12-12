@@ -156,7 +156,7 @@ public sealed class PbPosts
         string url = PbNews.Target(pb.Official, pb.RunSpot, Settings.Current, Official.Url);
         if (url == null) return false;
         PbWebhook sender = pb.Official ? Official : RunnerSpots;
-        var message = PbNews.Embed(pb, PbNews.RunLink(sender.SiteUrl, pb.Segment, pb.Route, pb.RunId), DateTime.UtcNow);
+        var message = PbNews.Embed(pb, PbNews.RunLink(sender.SiteUrl, pb.Segment, pb.Route, pb.RunId), pb.RunDate ?? DateTime.UtcNow);
         return sender.Enqueue(message, runnerId, url);
     }
 

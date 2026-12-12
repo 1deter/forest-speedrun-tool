@@ -48,6 +48,21 @@ go to decisions.md; feature detail goes here.
   `GET /api/attempts/{id}` (and `/log`, `/code/{c}`) of a reset or
   unfinished attempt: only with its runner's Bearer token, their browser
   session or an `X-Admin-Token`, else 404 "no such attempt" (T-0650);
+  hold back (T-0292; the switch is in the game, the site has none): a
+  `.foseg` header `hold = yes` (`SegmentBundle.Hold`), `POST
+  /api/attempts` `{"hold": true}` and `POST /api/attempts/{id}/log?hold=1`
+  (an attempt started offline) mark an upload held: stored and judged on
+  arrival as any (`held` + `released_ms` on `runs` and `attempts`), but in
+  no board, count, rank, 0.8x review best, `/api/runs/{id}` (404), PB post
+  or Official / category board; admin lists tag it "held back"; a
+  finished held attempt's page opens by its link with a "Held back" badge.
+  `GET /api/held` (Bearer) -> `{runs, attempts}` still held; `POST
+  /api/held/release` (Bearer) shows them all -> `{runs, attempts}`
+  released, and with `?discord=1` (the runner's yes, as for an upload)
+  posts each spot's PB that beats the runner's best shown, official spots
+  first, with the run's own date (embed timestamp and "Run on 14 Oct, held
+  back until now"); the attempt page then says "Held back by the runner
+  until <date>";
   runner sign-in (T-0652): `POST /api/runner/signin` (Bearer -> `{code,
   seconds}`, one use, 2 minutes; the game opens `/signin#<code>`, the
   code in the fragment so no log or referrer holds it), `POST
