@@ -155,6 +155,14 @@ class Lanes(unittest.TestCase):
         self.assertEqual(L.session_skip(ts, 1), set())
         start(ts[0], "someone")
         self.assertEqual(L.session_skip(ts, 1), {"T-0001", "T-0002"})
+        # started days ago, worked today (evidence / updated): still another session's
+        import datetime
+        today = datetime.date.today().isoformat()
+        start(ts[0], "someone", day="2026-01-01")
+        ts[0]["evidence"] = [{"at": today, "by": "someone", "what": "x"}]
+        self.assertEqual(L.session_skip(ts, 1), {"T-0001", "T-0002"})
+        ts[0]["evidence"], ts[0]["updated"] = [], today
+        self.assertEqual(L.session_skip(ts, 1), {"T-0001", "T-0002"})
 
     def test_bridge_tasks_wait_while_another_holds_the_game(self):
         ts = [task("T-0001", priority=1, needs="bridge"), task("T-0002", priority=2)]

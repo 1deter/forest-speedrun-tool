@@ -56,7 +56,8 @@ four days' usage) - `begin` refuses then too, so the next run starts in a
 fresh session. A task given a third checker revise in its round is parked
 (needs author-decision, the faults as its question) and the loop moves on.
 
-Every lane passes over a task in progress it did not take (another session's),
+Every lane passes over a task in progress it did not take (another session's)
+that moved in the last day (SESSION_IDLE_DAYS; an older one is abandoned),
 each todo task sharing a scope file with one, and needs-bridge tasks while
 someone else holds the game lock (R-0046, author 2026-12-12).
 
@@ -466,8 +467,11 @@ SESSION_IDLE_DAYS = 1  # an in-progress task untouched longer than this is aband
 
 
 def recently_active(t, today=None):
-    """The task's log moved today or within SESSION_IDLE_DAYS (log dates are days)."""
-    days = [e.get("at", "")[:10] for e in t.get("log") or [] if e.get("at")]
+    """The task moved today or within SESSION_IDLE_DAYS: the newest of its status log, `updated` and
+    evidence dates (all days)."""
+    days = [e.get("at", "")[:10] for e in (t.get("log") or []) + (t.get("evidence") or []) if e.get("at")]
+    if t.get("updated"):
+        days.append(t["updated"][:10])
     if not days:
         return False
     today = today or datetime.date.today()
@@ -1330,7 +1334,8 @@ def _chain_begin(events, tasks, ids, area, bridge, by, lane):
         target = {"area": area}
     cid = "C-%04d" % (len(chains(events)) + 1)
     e = {"at": now(), "event": "chain-begin", "chain": cid, "target": target, "bridge": bridge, "by": by,
-         "pool": len(pool(tasks, bridge, target, lane_worker(lane), lane_skip(events, tasks, lane)))}
+         "pool": len(pool(tasks, bridge, target, lane_worker(lane),
+                          lane_skip(events, tasks, lane) | session_skip(tasks, lane, own_tasks(events, lane))))}
     if lane != 1:
         e["lane"] = lane
     lines = ["chain %s begun: %s, pool needs none%s, %d task(s) in it" % (cid, target_text(target),

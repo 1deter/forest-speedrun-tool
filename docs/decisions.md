@@ -1549,5 +1549,15 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   work as it can while I'm away"): a round that parks a question for the
   author no longer counts toward the loop's or the chain's no-progress
   stop, and every lane skips work another session holds (its in-progress
-  tasks, their scope files, the game while someone else has it). R-0046
-  stopped the chain on two such clashes and a park.
+  tasks that moved in the last day, their scope files, the game while
+  someone else has it). R-0046 stopped the chain on two such clashes and
+  a park.
+- **Finish v1; quality of life stays in it** (author, 2026-12-12, on the
+  open-list review tasks/notes/review-2026-12-12.md, applied as drafted):
+  the goal is a finished tool to take to the moderators. Tasks done or
+  replaced are dropped, duplicates merged, the UI ones wait for the UI
+  design pass, long-term ideas wait until after v1. Quality of life for
+  runners is not cut: the game menu dropdowns and the frame cap in the
+  inventory and the survival book stay v1 work ("the end game tool for
+  runners"). New tasks are checked against the open list before filing,
+  so the list does not fill with duplicates.
