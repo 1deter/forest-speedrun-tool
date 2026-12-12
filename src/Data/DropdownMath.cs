@@ -179,6 +179,12 @@ namespace ForestOverlay.Data
             return n > FilterMin;
         }
 
+        /// The query as the filter reads it: lower case, spaces gone.
+        public static string NormQuery(string query)
+        {
+            return string.IsNullOrEmpty(query) ? "" : query.Replace(" ", "").ToLowerInvariant();
+        }
+
         /// How well `query` matches `text`: -1 no match, else lower is better (a prefix
         /// 0, a run of the letters 1000+, the letters spread out 2000+). Case and spaces
         /// in the query do not count.
@@ -186,9 +192,16 @@ namespace ForestOverlay.Data
         {
             if (string.IsNullOrEmpty(query)) return 0;
             if (string.IsNullOrEmpty(text)) return -1;
-            string q = query.Replace(" ", "").ToLowerInvariant();
+            string q = NormQuery(query);
+            return q.Length == 0 ? 0 : ScoreLow(q, text.ToLowerInvariant());
+        }
+
+        /// Score with the query already normalised (NormQuery) and the text lower case:
+        /// no allocation, for the per-event filter.
+        public static int ScoreLow(string q, string t)
+        {
             if (q.Length == 0) return 0;
-            string t = text.ToLowerInvariant();
+            if (string.IsNullOrEmpty(t)) return -1;
             int at = t.IndexOf(q, StringComparison.Ordinal);
             if (at == 0) return 0;
             if (at > 0) return 1000 + at;
@@ -201,6 +214,30 @@ namespace ForestOverlay.Data
                 last = ti++;
             }
             return 2000 + (last - first) * 4 + first;
+        }
+
+        /// Where the query's letters sit in `text` (the places the list lights up), into
+        /// `pos`: the run when the letters are together, else each letter's first place
+        /// after the one before. Returns how many (0: no match).
+        public static int MatchPositions(string query, string text, int[] pos)
+        {
+            string q = NormQuery(query);
+            if (q.Length == 0 || string.IsNullOrEmpty(text) || q.Length > pos.Length) return 0;
+            string t = text.ToLowerInvariant();
+            int at = t.IndexOf(q, StringComparison.Ordinal);
+            if (at >= 0)
+            {
+                for (int i = 0; i < q.Length; i++) pos[i] = at + i;
+                return q.Length;
+            }
+            int ti = 0;
+            for (int qi = 0; qi < q.Length; qi++)
+            {
+                while (ti < t.Length && t[ti] != q[qi]) ti++;
+                if (ti >= t.Length) return 0;
+                pos[qi] = ti++;
+            }
+            return q.Length;
         }
 
         /// The group heading above item `index` ("" when the list has none).
@@ -216,15 +253,28 @@ namespace ForestOverlay.Data
         /// mark (the grey words shown beside it), which count for less.
         public static int FilterRows(DropdownItem[] items, string query, int[] rows)
         {
+            string[] low = new string[items.Length], extra = new string[items.Length];
+            for (int i = 0; i < items.Length; i++)
+            {
+                low[i] = items[i].Text.ToLowerInvariant();
+                extra[i] = (items[i].Header ? "" : GroupOf(items, i) + " " + items[i].Mark).ToLowerInvariant();
+            }
+            return FilterRows(items, low, extra, NormQuery(query), rows, new int[rows.Length]);
+        }
+
+        /// The same on texts made once (lower case: the options' text and their group + mark)
+        /// and a score buffer as long as `rows`: nothing is allocated, so it can run
+        /// when the letters change.
+        public static int FilterRows(DropdownItem[] items, string[] low, string[] extra, string q, int[] rows, int[] score)
+        {
             int n = 0;
-            int[] score = new int[rows.Length];
             for (int i = 0; i < items.Length && n < rows.Length; i++)
             {
                 if (items[i].Header) continue;
-                int s = Score(query, items[i].Text);
+                int s = ScoreLow(q, low[i]);
                 if (s < 0)
                 {
-                    int g = Score(query, GroupOf(items, i) + items[i].Mark);
+                    int g = ScoreLow(q, extra[i]);
                     s = g < 0 ? -1 : 5000 + g;
                 }
                 if (s < 0) continue;

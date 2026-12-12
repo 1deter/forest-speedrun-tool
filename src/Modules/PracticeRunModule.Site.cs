@@ -41,7 +41,6 @@ namespace ForestOverlay.Modules
         private long _runnerRunFetching = -1;
 
         private readonly GUIContent _boardText = new GUIContent("");
-        private readonly GUIContent _runnerPickText = new GUIContent("");
 
         private const string BoardNotAsked = "Other runners: not asked (automatic refresh is off in Settings > Network).";
         private static readonly GUIContent BoardCheckText = new GUIContent("Check now");
@@ -214,13 +213,9 @@ namespace ForestOverlay.Modules
 
         private void RefreshRunnerPickText()
         {
-            BoardEntry e = PickedRunner ?? (_others.Count > 0 ? _others[0] : null);
             _runnerItems = new DropdownItem[_others.Count];
             for (int i = 0; i < _runnerItems.Length; i++)
                 _runnerItems[i] = DropdownItem.Option(_others[i].Name + (_others[i].RunId < 0 ? " (file)" : ""), Format(_others[i].Duration));
-            _runnerPickText.text = e == null ? "" :
-                (PickedRunner == null ? 1 : _runnerPick + 1) + "/" + _others.Count + "  " + e.Name +
-                (e.RunId < 0 ? " (file)" : "") + "  " + Format(e.Duration);
             _boardText.text = _boardState;
         }
 

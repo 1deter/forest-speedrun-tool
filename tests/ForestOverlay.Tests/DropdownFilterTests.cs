@@ -64,5 +64,57 @@ namespace ForestOverlay.Tests
             Assert.False(DropdownMath.Filterable(new[] { items[1], items[2] }));
             Assert.True(DropdownMath.Filterable(new[] { items[1], items[2], items[4], items[5], items[6], items[7], DropdownItem.Option("x") }));
         }
+
+        private static DropdownItem[] MockList()
+        {
+            return new[]
+            {
+                DropdownItem.Option("CAVE 8 - SINKHOLE CAVE"), DropdownItem.Option("HELL CAVE"), DropdownItem.Option("SNOW CAVE"),
+                DropdownItem.Option("GOT ON A RAFT"), DropdownItem.Option("BUILT: RAFT"),
+                DropdownItem.Option("CRAFTED: BOW"), DropdownItem.Option("CRAFTED: MOLOTOV"), DropdownItem.Option("CRAFTED: ARMOR"),
+                DropdownItem.Option("GRABBED A ROPE"),
+            };
+        }
+
+        private static string[] Shown(DropdownItem[] items, string q)
+        {
+            int[] rows = new int[items.Length];
+            int n = DropdownMath.FilterRows(items, q, rows);
+            string[] r = new string[n];
+            for (int i = 0; i < n; i++) r[i] = items[rows[i]].Text;
+            return r;
+        }
+
+        [Fact]
+        public void TheMocksExamplesHlcAndRaft()
+        {
+            var items = MockList();
+            string[] hlc = Shown(items, "HLC");
+            Assert.Equal(2, hlc.Length);
+            Assert.Contains("HELL CAVE", hlc);
+            Assert.Contains("CAVE 8 - SINKHOLE CAVE", hlc);
+
+            string[] raft = Shown(items, "RAFT");
+            Assert.Contains("GOT ON A RAFT", raft);
+            Assert.Contains("BUILT: RAFT", raft);
+            Assert.Contains("CRAFTED: BOW", raft);
+            Assert.Contains("CRAFTED: MOLOTOV", raft);
+            Assert.Contains("CRAFTED: ARMOR", raft);
+            Assert.DoesNotContain("GRABBED A ROPE", raft);
+            // "CRAFTED" holds the letters together too, so it is no looser a match than "GOT ON A RAFT"
+            Assert.Equal(5, raft.Length);
+        }
+
+        [Fact]
+        public void MatchPositionsAreTheLitLetters()
+        {
+            int[] pos = new int[40];
+            Assert.Equal(4, DropdownMath.MatchPositions("raft", "GOT ON A RAFT", pos));
+            Assert.Equal(new[] { 9, 10, 11, 12 }, new[] { pos[0], pos[1], pos[2], pos[3] });
+            Assert.Equal(3, DropdownMath.MatchPositions("h l c", "HELL CAVE", pos));
+            Assert.Equal(new[] { 0, 2, 5 }, new[] { pos[0], pos[1], pos[2] });
+            Assert.Equal(0, DropdownMath.MatchPositions("zq", "HELL CAVE", pos));
+            Assert.Equal(0, DropdownMath.MatchPositions("", "HELL CAVE", pos));
+        }
     }
 }

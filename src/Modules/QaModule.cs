@@ -190,8 +190,7 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogWarning("QA: could not read answers: " + ex.Message);
             }
 
-            _titleText.text = (_list.Title.Length > 0 ? _list.Title : _list.Id) +
-                              (_lists.Count > 1 ? "   (" + (_listIndex + 1) + " of " + _lists.Count + ")" : "");
+            _titleText.text = _list.Title.Length > 0 ? _list.Title : _list.Id;
             _introText.text = string.Join("\n", _list.Intro.ToArray());
             _problemText.text = _list.Problems.Count == 0 ? ""
                 : "List problems (tell the author): " + string.Join("; ", _list.Problems.ToArray());
@@ -495,8 +494,7 @@ namespace ForestOverlay.Modules
                 _ddList.Draw(x, y, _listIndex, "");
                 y += _ddList.Height + 6f;
             }
-            if (_lists.Count > 1) y += UiText.Draw(x, y, inner, _titleText);
-            else y += UiText.Draw(x, y, inner, _titleText);
+            y += UiText.Draw(x, y, inner, _titleText);
             y += UiText.DrawDim(x, y, inner, _introText);
             y += UiText.Draw(x, y, inner, _problemText) + 4f;
 

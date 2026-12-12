@@ -182,14 +182,6 @@ namespace ForestOverlay.Modules
 
         private RunCategory Picked { get { return RunCategory.Find(_categories, _pickedCfg.Value); } }
 
-        private void Pick(int step)
-        {
-            if (_categories.Count == 0) return;
-            int i = _categories.IndexOf(Picked);
-            i = i < 0 ? (step > 0 ? 0 : _categories.Count - 1) : (i + step + _categories.Count) % _categories.Count;
-            SetPicked(_categories[i]);
-        }
-
         private void SetPicked(RunCategory cat)
         {
             bool changed = _pickedCfg.Value != cat.Id;
@@ -306,7 +298,7 @@ namespace ForestOverlay.Modules
                 _catText.text = shown != null ? "Category: " + shown.Label + ". " + Describe(shown) +
                                                 " (A run spot uses its own category.)"
                               : _categories.Count == 0 ? "Category: none - no categories yet."
-                              : "Category: none picked - pick one with < >.";
+                              : "Category: none picked - pick one from the list.";
             _catStatusText.text = _catStatus;
         }
 

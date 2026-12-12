@@ -54,13 +54,11 @@ namespace ForestOverlay.Modules
         // its comparison is picked once the file is read.
         private string _pickLssFor;
 
-        private readonly GUIContent _lssPickText = new GUIContent("");
         // The pick lists (T-0512): the comparison, the file, and one per row for its LiveSplit split.
         private readonly Dropdown _ddLssCompare = new Dropdown(), _ddLssFile = new Dropdown();
         private readonly List<Dropdown> _ddLssRows = new List<Dropdown>();
         private DropdownItem[] _lssCompareItems = new DropdownItem[0], _lssFileItems = new DropdownItem[0], _lssSplitItems = new DropdownItem[0];
         private readonly GUIContent _lssDirText = new GUIContent("");
-        private readonly GUIContent _lssFileText = new GUIContent("");
         private readonly GUIContent _lssStatus = new GUIContent("");
         private readonly List<GUIContent> _lssRowText = new List<GUIContent>();
 
@@ -237,12 +235,7 @@ namespace ForestOverlay.Modules
 
         private void RefreshLssPickText()
         {
-            if (!LssAvailable) { _lssPickText.text = ""; _lssCompareItems = new DropdownItem[0]; return; }
-            int i = Mathf.Clamp(_lssPick, 0, _lssCompareNames.Count - 1);
-            float[] s = _lssCompareSplits[i];
-            float total = s.Length > 0 ? s[s.Length - 1] : float.NaN;
-            _lssPickText.text = (i + 1) + "/" + _lssCompareNames.Count + "  " + _lssCompareNames[i] +
-                                (float.IsNaN(total) ? "" : "  " + Format(total));
+            if (!LssAvailable) { _lssCompareItems = new DropdownItem[0]; return; }
             _lssCompareItems = new DropdownItem[_lssCompareNames.Count];
             for (int c = 0; c < _lssCompareItems.Length; c++)
             {
@@ -288,13 +281,11 @@ namespace ForestOverlay.Modules
             {
                 _lssRun = null;
                 _lssRunPath = null;
-                _lssFileText.text = "none";
                 _lssStatus.text = _timer.Segment == null ? "" : "No LiveSplit file linked to this segment.";
                 FinishLssRefresh();
                 return;
             }
 
-            _lssFileText.text = _lssLink.File;
             string path = Path.Combine(LssDir, _lssLink.File);
             DateTime stamp = DateTime.MinValue;
             try { if (File.Exists(path)) stamp = File.GetLastWriteTime(path); } catch (Exception) { }

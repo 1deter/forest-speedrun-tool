@@ -1647,7 +1647,7 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < _ddEvents.Count; i++)
             {
                 p = _ddEvents[i].DrawMenu(viewTop, viewBottom);
-                if (p >= 0 && p < _eventItems2.Length) ApplyEventPick(s, i - 3, _eventItems2[p].Text);
+                if (p >= 0 && p < _eventIds.Length && _eventIds[p].Length > 0) ApplyEventPick(s, i - 3, _eventIds[p]);
             }
         }
 
@@ -1752,7 +1752,7 @@ namespace ForestOverlay.Modules
                         while (_ddEvents.Count < slot + 4) _ddEvents.Add(new Dropdown());
                         Dropdown dd = _ddEvents[slot + 3];
                         dd.SetItems(_eventItems2);
-                        dd.Draw(x0, y - 2f, DropdownMath.IndexOf(_eventItems2, t.EventName ?? ""), t.EventName ?? "pick an event");
+                        dd.Draw(x0, y - 2f, EventIndex(t.EventName), string.IsNullOrEmpty(t.EventName) ? "pick an event" : ShortLabel(t.EventName));
                         y += dd.Height + 4f;
 
                         y += UiText.DrawDim(x0, y, w - x0 - 6f, EventLabel(t.EventName)) + 2f;
@@ -1862,6 +1862,26 @@ namespace ForestOverlay.Modules
         // Every group as one dropdown list (group headings and their events), rebuilt
         // when a group was (a group that reads the game fills in later).
         private static DropdownItem[] _eventItems2 = new DropdownItem[0];
+        private static string[] _eventIds = new string[0];   // each row's event id ("" for a heading)
+
+        private static int EventIndex(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return -1;
+            for (int i = 0; i < _eventIds.Length; i++)
+                if (string.Equals(_eventIds[i], name, StringComparison.OrdinalIgnoreCase)) return i;
+            return -1;
+        }
+
+        // The words a runner sees for an event: the game's own label, cut at its first " - " or " (".
+        private static string ShortLabel(string id)
+        {
+            string l = GameEvents.LabelFor(id);
+            if (string.IsNullOrEmpty(l)) return id;
+            int cut = l.IndexOf(" - ", StringComparison.Ordinal);
+            int par = l.IndexOf(" (", StringComparison.Ordinal);
+            if (par >= 0 && (cut < 0 || par < cut)) cut = par;
+            return cut > 0 ? l.Substring(0, cut) : l;
+        }
         private static int _eventItemsVer = -1;
         private static int _eventGroupVer;
 
@@ -1871,12 +1891,15 @@ namespace ForestOverlay.Modules
             if (_eventItemsVer == _eventGroupVer) return;
             _eventItemsVer = _eventGroupVer;
             List<DropdownItem> all = new List<DropdownItem>();
+            List<string> ids = new List<string>();
             for (int g = 0; g < EventGroupNames.Length; g++)
             {
                 all.Add(DropdownItem.Group(EventGroupNames[g]));
+                ids.Add("");
                 string[] list = EventGroup(g);
-                for (int i = 0; i < list.Length; i++) all.Add(DropdownItem.Option(list[i]));
+                for (int i = 0; i < list.Length; i++) { all.Add(DropdownItem.Option(ShortLabel(list[i]))); ids.Add(list[i]); }
             }
+            _eventIds = ids.ToArray();
             _eventItems2 = all.ToArray();
         }
 
