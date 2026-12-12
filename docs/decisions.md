@@ -1588,3 +1588,13 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   2026-12-12, T-0638): with the run file alone, Play on a category's page
   (T-0594) loads the category's official run save through the game's own
   load; no separate START RUN for run spots is built ahead of it.
+- **100% lives by the community ruling, exactly** (author, 2026-12-12,
+  T-0645 question 5; the full list as the author gave it:
+  tasks/notes/T-0645.md): the To Do List plus the "100% Unique
+  collection - With Good Ending" list. speedrun.com's extra lines (the
+  nature guide, the passenger manifest) are not the rule. What follows
+  for `collectibles/100-percent.txt`: Megan Crayons, Sinkhole Sketch and
+  the three keycard polaroids are not required (not in the ruling); the
+  Timmy drawings required are pieces 1, 2, 3, 5, 6, 8, 9, 10; "x4
+  Schematic" and "Latin Paper" are required and still need their game
+  items named.
