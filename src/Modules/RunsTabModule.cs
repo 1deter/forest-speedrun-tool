@@ -148,6 +148,12 @@ namespace ForestOverlay.Modules
             return _runMode != null ? _runMode.DrawSection(0f, w) + 4f : 0f;
         }
 
+        /// The section's open dropdown menu, drawn last on the page (T-0583).
+        public void DrawModeMenu(float viewTop, float viewBottom)
+        {
+            if (_runMode != null) _runMode.DrawCategoryMenu(viewTop, viewBottom);
+        }
+
         /// The upload section (closed behind its header until opened) from `y`;
         /// returns the y below it.
         public float DrawUploadSection(float y, float w)

@@ -299,15 +299,22 @@ namespace ForestOverlay.Modules
             _catBuiltVersion = version;
             _catBuiltCount = _categories.Count;
             _catBuiltStatus = _catStatus;
+            // Short (T-0583): what the category allows is its tooltip.
             if (Ctx.Run.Active)
-                _catText.text = shown != null ? "Category: " + shown.Label + ". " + Describe(shown)
+                _catText.text = shown != null ? "Category: " + shown.Label + "."
                                               : "Category: none the site knows - every practice feature is locked, Reload save on death is yours.";
             else
-                _catText.text = shown != null ? "Category: " + shown.Label + ". " + Describe(shown) +
-                                                " (A run spot uses its own category.)"
-                              : _categories.Count == 0 ? "Category: none - no categories yet."
-                              : "Category: none picked - pick one with < >.";
+                _catText.text = shown != null ? ""
+                              : _categories.Count == 0 ? "No categories yet." : "";
+            _catTip.text = shown != null ? Describe(shown) : "";
             _catStatusText.text = _catStatus;
+            if (!ReferenceEquals(_catItemsFor, _categories) || _catItems.Length != _categories.Count || _catItemsVersion != CategoryNamesKey())
+            {
+                _catItemsFor = _categories;
+                _catItemsVersion = CategoryNamesKey();
+                _catItems = new DropdownItem[_categories.Count];
+                for (int i = 0; i < _categories.Count; i++) _catItems[i] = DropdownItem.Option(_categories[i].Label);
+            }
         }
 
         /// The Runs tab's category rows; returns the new y.
@@ -315,17 +322,45 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent CheckNowTip = new GUIContent(
             "Ask the website for the run categories now. Settings > Network can refresh them by itself.");
 
+        // The category picker (T-0583): a dropdown listing every category, not < >.
+        private readonly Dropdown _ddCat = new Dropdown();
+        private DropdownItem[] _catItems = new DropdownItem[0];
+        private object _catItemsFor;
+        private string _catItemsVersion = "";
+        private readonly GUIContent _catTip = new GUIContent("");
+        private static readonly GUIContent CategoryLabel = new GUIContent("Category");
+
+        private string CategoryNamesKey()
+        {
+            // Rebuilt only in RebuildCategoryText's change check (never per frame).
+            string k = "";
+            for (int i = 0; i < _categories.Count; i++) k += _categories[i].Label + "|";
+            return k;
+        }
+
+        /// The open category menu, over the page (RunsTabModule.DrawModeMenu).
+        public void DrawCategoryMenu(float viewTop, float viewBottom)
+        {
+            if (Ctx.Run.Active) return;
+            int p = _ddCat.DrawMenu(viewTop, viewBottom);
+            if (p >= 0 && p < _categories.Count) SetPicked(_categories[p]);
+        }
+
         private float DrawCategories(float y, float w)
         {
             if (!Ctx.Run.Active)
             {
-                if (WinPx.Button(new Rect(0, y + 2, 28, 22), "<")) Pick(-1);
-                if (WinPx.Button(new Rect(32, y + 2, 28, 22), ">")) Pick(1);
+                float lw = WinPx.CalcSize(GUI.skin.label, CategoryLabel).x + 8f;
+                WinPx.Label(new Rect(0, y + 2, lw, 22), CategoryLabel);
+                _ddCat.SetItems(_catItems);
+                _ddCat.Draw(lw, y + 2, _categories.IndexOf(Picked), _categories.Count == 0 ? "none yet" : "pick one");
+                UiKit.Hint(_ddCat.Box, _catTip);
+                float cx = lw + _ddCat.Width + 6f;
                 // Automatic refresh off (Settings > Network, T-0326).
                 if (!Ctx.Network.Refresh.Value)
                 {
                     GUI.enabled = !_fetching;
-                    Rect checkR = new Rect(64, y + 2, 90, 22);
+                    Rect checkR = new Rect(cx, y + 2, 90, 22);
                     if (WinPx.Button(checkR, CheckNowText))
                     {
                         Ctx.Log.LogInfo("Run mode: categories Check now.");
@@ -336,8 +371,14 @@ namespace ForestOverlay.Modules
                 }
                 y += 28f;
             }
-            y += UiText.Draw(0, y, w, _catText) + 2f;
-            if (!Ctx.Run.Active && _catStatusText.text.Length > 0) y += UiText.DrawDim(0, y, w, _catStatusText) + 4f;
+            if (_catText.text.Length > 0)
+            {
+                float h = UiText.Draw(0, y, w, _catText) + 2f;
+                if (Ctx.Run.Active) UiKit.Hint(new Rect(0, y, w, h), _catTip);
+                y += h;
+            }
+            // The site check only when it failed (a check that worked is not news, author 2026-12-12).
+            if (!Ctx.Run.Active && CategoryProblem && _catStatusText.text.Length > 0) y += UiText.DrawDim(0, y, w, _catStatusText) + 4f;
             return y;
         }
     }

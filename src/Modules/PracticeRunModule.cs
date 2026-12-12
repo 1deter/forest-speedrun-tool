@@ -518,11 +518,17 @@ namespace ForestOverlay.Modules
             bool scrolls = _pageH > viewH;
             float cw = scrolls ? w - 20f : w;
             _pageScroll = WinPx.BeginScrollView(new Rect(0, top, w, viewH), _pageScroll, new Rect(0, 0, cw, Mathf.Max(_pageH, viewH)));
+            Dropdown.BeginFrame();   // the category dropdown's menu takes the clicks while open (T-0583)
 
             float y = _runsTab != null ? _runsTab.DrawModeSection(cw) : 0f;
-            y += UiText.Draw(0, y, cw, _statusText);
-            y += UiText.Draw(0, y, cw, _diagnoseText);
+            // One status line (T-0583): the timer's state while a timed
+            // segment is current; with none, the status alone. The game
+            // events line is a developer fact: Dev builds only.
+            if (_timer.Segment != null) y += UiText.Draw(0, y, cw, _diagnoseText);
+            else y += UiText.Draw(0, y, cw, _statusText);
+#if DEV
             y += UiText.Draw(0, y, cw, _eventText);
+#endif
 
             // No splits table here (author, 2026-10-10, T-0257): the splits
             // and results panels are overlays, set up in Edit HUD mode.
@@ -580,6 +586,7 @@ namespace ForestOverlay.Modules
             if (_runsTab != null) y = _runsTab.DrawUploadSection(y, cw);
 
             _pageH = y + 4f;
+            if (_runsTab != null) _runsTab.DrawModeMenu(_pageScroll.y, _pageScroll.y + viewH);   // last: over the page
             WinPx.EndScrollView();
         }
 
@@ -637,8 +644,7 @@ namespace ForestOverlay.Modules
             if (Time.unscaledTime < _nextTabText) return;
             _nextTabText = Time.unscaledTime + TabTextInterval;
 
-            _segmentText.text = _timer.Segment != null ? "Segment: " + _timer.Segment.Name
-                                                 : "Pick a timed segment in the Practice tab";
+            _segmentText.text = _timer.Segment != null ? "Segment: " + _timer.Segment.Name : "";   // T-0583: no line repeating the status
             _diagnoseText.text = Diagnose();
             _eventText.text = _eventLine;
             RefreshReplayText();
