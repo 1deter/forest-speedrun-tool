@@ -368,8 +368,8 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         return (true, 200, null);
     }
 
-    /// The newest finished attempts the admin page reads (T-0484).
-    public const int ApprovalRead = 200;
+    /// The newest finished attempts the admin page reads (T-0484); approved ones are read however old.
+    public int ApprovalRead { get; set; } = 200;
 
     /// The admin page's approvals (T-0484): of the newest finished
     /// attempts, the amber ones a moderator can approve, and every approved
@@ -382,8 +382,11 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         using (var c = _store.Open())
         using (var cmd = c.CreateCommand())
         {
-            cmd.CommandText = @"SELECT id FROM attempts WHERE end_reason = 'finished' AND log_ms IS NOT NULL
-                                ORDER BY log_ms DESC, id LIMIT $n";
+            // Every approved attempt, however old, so it can always be taken back.
+            cmd.CommandText = @"SELECT id, log_ms FROM (SELECT id, log_ms FROM attempts WHERE end_reason = 'finished' AND log_ms IS NOT NULL
+                                                ORDER BY log_ms DESC, id LIMIT $n)
+                                UNION SELECT id, log_ms FROM attempts WHERE approved_by IS NOT NULL
+                                ORDER BY log_ms DESC, id";
             cmd.Parameters.AddWithValue("$n", ApprovalRead);
             using var r = cmd.ExecuteReader();
             while (r.Read()) ids.Add(r.GetString(0));

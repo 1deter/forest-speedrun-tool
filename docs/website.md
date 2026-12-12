@@ -800,9 +800,10 @@ section**, apart from the runners' spots.
   `approved`. /admin's **Amber runs** tab (T-0484; `GET
   /api/admin/attempts/approvals`, `Attempts.ForApproval`) lists, of the
   newest 200 finished attempts, the amber ones to approve and every
-  approved one (with who, when, and its verdict if it moved since), with
-  Approve / Take back (a second click); an attempt `OfficialRefusal`
-  names is left out.
+  approved one however old (with who, when, and its verdict if it moved
+  since), with Approve / Take back (a second click); an attempt
+  `OfficialRefusal` names is left out. Read on that tab only: judging an
+  attempt can replay its log.
 - **Never listed, whatever the verdict** (`Attempts.OfficialRefusal`, also
   in the attempt's view as `officialRefusal`, and refused for approval):
   an attempt the site gave **no start code** (offline - nothing the server

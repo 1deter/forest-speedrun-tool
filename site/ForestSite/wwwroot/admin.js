@@ -49,16 +49,16 @@ async function adminPage(tab) {
   try { me = await adminCall("GET", "/check"); }
   catch (e) { return adminSignIn(e.denied ? "That token was refused." : "Could not reach the site: " + e.message); }
 
-  let subs, flagged, runners, spots, approvals;
+  let subs, flagged, runners, spots;
   try {
-    [subs, flagged, runners, spots, approvals] = await Promise.all([adminCall("GET", "/submissions"), adminCall("GET", "/flagged"),
-      adminCall("GET", "/runners"), api("/spots"), adminCall("GET", "/attempts/approvals")]);
+    [subs, flagged, runners, spots] = await Promise.all([adminCall("GET", "/submissions"), adminCall("GET", "/flagged"),
+      adminCall("GET", "/runners"), api("/spots")]);
   } catch (e) { return failed(e); }
 
   const tabs = [
     ["submissions", "Submissions", subs.filter(s => s.status === "open").length],
     ["flagged", "Under review", flagged.filter(f => !f.hidden).length],
-    ["approvals", "Amber runs", approvals.filter(a => !a.approved).length],
+    ["approvals", "Amber runs", 0],   // judging each attempt can replay its log: read on its own tab only
     ["spots", "Spots", spots.length],
     ["runners", "Runners", runners.length],
     ["categories", "Categories", 0],
@@ -69,7 +69,7 @@ async function adminPage(tab) {
   tab = tabs.some(t => t[0] === tab) ? tab : "submissions";
   let body;
   try {
-    body = tab === "flagged" ? flaggedView(flagged) : tab === "approvals" ? approvalsView(approvals, me.name) : tab === "runners" ? runnersView(runners)
+    body = tab === "flagged" ? flaggedView(flagged) : tab === "approvals" ? approvalsView(await adminCall("GET", "/attempts/approvals"), me.name) : tab === "runners" ? runnersView(runners)
       : tab === "spots" ? spotsView(spots) : tab === "activity" ? activityView(await adminCall("GET", "/log"))
       : tab === "bot" ? botView(await adminCall("GET", "/bot"))
       : tab === "pbposts" ? pbPostsView(await adminCall("GET", "/pbposts"))
@@ -233,7 +233,8 @@ function approvalsView(list, me) {
     rows.replaceChildren(...list.map(x => {
       const a = actions(x.approved
         ? confirmButton("Take back", "Click again: it leaves the official board", () => act(a.say, "DELETE", "/attempts/" + encodeURIComponent(x.id) + "/approve",
-            () => { x.approved = false; x.approvedBy = null; render(); }))
+            // Its verdict moved since (no longer amber): it cannot be approved again, so it leaves the list.
+            () => { x.approved = false; x.approvedBy = null; if (x.verdict !== "amber") list.splice(list.indexOf(x), 1); render(); }))
         : el("button", { class: "chip", title: "Count it on the official board", onclick: () => act(a.say, "POST", "/attempts/" + encodeURIComponent(x.id) + "/approve",
             () => { x.approved = true; x.approvedBy = me; render(); }) }, "Approve"));
       return el("tr", null,

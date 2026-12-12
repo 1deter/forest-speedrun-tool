@@ -1170,6 +1170,39 @@ public sealed class AttemptTests : IDisposable
         Assert.Equal("[]", await _http.GetStringAsync("/api/official"));
     }
 
+    // T-0484 (checker revise): an approved attempt stays on the admin list however many newer runs
+    // came after it, so it can always be taken back.
+    [Fact]
+    public void ForApproval_KeepsAnOldApprovedAttempt_PastTheWindow()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "forest-site-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            long now = Issued;
+            var a = new Attempts(new Store(dir), dir, () => now) { ApprovalRead = 1 };
+            // Online with a late start code: amber, approvable.
+            string n1 = StartOnline(a, Runner, AId(1));
+            Assert.Equal(200, a.Log(Runner, AId(1), FinishedLog(AId(1), "any-normal", 600, nonce: n1, nonceMs: 31_000, endMs: 31_100)).Status);
+            Assert.True(a.Approve(AId(1), "mod").ok);
+            // Two newer amber runs: the window of one holds only the newest.
+            for (int i = 2; i <= 3; i++)
+            {
+                now += 1000;
+                string n = StartOnline(a, Runner, AId(i));
+                Assert.Equal(200, a.Log(Runner, AId(i), FinishedLog(AId(i), "any-normal", 600, nonce: n, nonceMs: 31_000, endMs: 31_100)).Status);
+            }
+            var list = System.Text.Json.JsonSerializer.SerializeToNode(a.ForApproval())!.AsArray();
+            Assert.Equal(new[] { AId(3), AId(1) }, list.Select(x => (string)x!["id"]));
+            Assert.True((bool)list[1]!["approved"]);
+            Assert.Equal("mod", (string)list[1]!["approvedBy"]);
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
     // --- a category's board (T-0545) ------------------------------------------------
 
     private const string Runner3 = "r-00000000000000cc";
