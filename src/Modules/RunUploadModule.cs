@@ -617,7 +617,7 @@ namespace ForestOverlay.Modules
             _nextText = 0f;
             _state = yes ? "on" : "off";
             Ctx.Log.LogInfo("Upload: one-time question answered - " +
-                            (yes ? "finished runs and run attempts are sent to the website." : "nothing is sent to the website."));
+                            (yes ? "finished runs and run attempts are sent to the website." : "no runs or attempts are sent to the website."));
         }
 
         /// The Runs tab's Upload switch (T-0545 slice 2): finished runs and

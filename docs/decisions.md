@@ -938,7 +938,8 @@ Addendum has the reasoning). The work is tasks T-0456..T-0483, titled
 - **Extra game bindings are allowed in runs** as long as one input does
   not drive several actions (T-0462); no report line.
 - **Official boards list green only**; amber by a moderator's hand.
-- **Privacy:** nothing is sent until the runner says yes once; reports are
+- **Privacy:** no run or attempt is sent until the runner says yes once
+  (the one-time id move goes out regardless, T-0651); reports are
   private until shared; Discord posts are the runner's choice, off by
   default; a runner id that cannot be traced to Steam, current data kept
   if the move is cheap.
