@@ -433,7 +433,7 @@ namespace ForestOverlay.Modules
             if (after != _holdAfterShown)
             {
                 _holdAfterShown = after;
-                _holdAfterText.text = "Hold needed from " + HoldGuard.Seconds(after) + " in";
+                _holdAfterText.text = "Restart / Abort need a hold past " + HoldGuard.Seconds(after);
             }
             if (hold != _holdForShown)
             {
@@ -441,7 +441,7 @@ namespace ForestOverlay.Modules
                 _holdForText.text = hold <= 0f ? "Hold for 0 s (off)" : "Hold for " + HoldGuard.Seconds(hold);
             }
 
-            float labelW = Mathf.Max(120f, Mathf.Min(220f, w - 110f));
+            float labelW = Mathf.Max(120f, Mathf.Min(290f, w - 110f));
             Rect r = new Rect(12f, y, labelW, 22f);
             WinPx.Label(r, _holdAfterText);
             UiKit.Hint(r, HoldAfterTip);
