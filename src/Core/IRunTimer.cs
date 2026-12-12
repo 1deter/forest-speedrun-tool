@@ -15,8 +15,10 @@ namespace ForestOverlay.Core
 
         /// Run mode's own start (T-0539, a new game in the run file): arms
         /// `s` for run mode - the clock primed now, started by its start
-        /// trigger - whatever practice mode says. False when `s` is not timed.
-        bool ArmRunStart(Segment s, string cause);
+        /// trigger - whatever practice mode says. `startNow` (a category
+        /// whose clock starts at control, T-0536): the clock runs from this
+        /// call. False when `s` is not timed.
+        bool ArmRunStart(Segment s, string cause, bool startNow);
 
         /// A reload on death (the save's, or a spot's) ends the open timed
         /// attempt: kept as an unfinished one, the spot armed again

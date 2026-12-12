@@ -142,10 +142,19 @@ namespace ForestOverlay.Modules
             GameEvents ev = Ctx.Events;
             if (ev == null) return;
             int count = ev.Count;
+            // The event that ends the run (a new-game run's category, T-0536)
+            // is always in the log under its own name, past the line budget
+            // too: the site looks for that line right before the end.
+            string end = _newGame != null && _ngCat != null ? _ngCat.EndEvent : null;
             for (int i = _eventsSeen; i < count; i++)
             {
                 string name = ev.NameAt(i);
                 string detail = ev.DetailAt(i);
+                if (end != null && name == end)
+                {
+                    WriteEnd(ms, name, detail);
+                    if (WrittenAsItself(name)) continue;   // else its general line follows (clothing)
+                }
                 if (name == GameEvents.AnyCutscene)
                 {
                     // The named cutscene follows in the same frame; only an
@@ -192,9 +201,17 @@ namespace ForestOverlay.Modules
             _eventsSeen = count;
         }
 
+        // The names TakeGameEvents writes as their own kind.
+        private static bool WrittenAsItself(string name)
+        {
+            return IsEndgameEvent(name) || name == WorldEvents.CaveEnter || name == WorldEvents.CaveExit ||
+                   name == WorldEvents.Passenger || name == WorldEvents.FirstInput ||
+                   name == WorldEvents.RopeGrab || name == WorldEvents.RopeLeave;
+        }
+
         private static bool IsEndgameEvent(string name)
         {
-            if (name == GameEvents.KeycardDoor || name == GameEvents.RedElevator) return true;
+            if (name == GameEvents.KeycardDoor || name == GameEvents.RedElevator || name == GameEvents.EndButton) return true;
             for (int i = 0; i < GameEvents.Hooks.Length; i++)
                 if (GameEvents.Hooks[i].Event == name) return true;
             return false;
@@ -358,6 +375,14 @@ namespace ForestOverlay.Modules
             WriteAt(ms, TimerMs(), kind, has, p.x, p.y, p.z, detail);
         }
 
+        // The run's end event: written whatever the line budget says.
+        private void WriteEnd(long ms, string kind, string detail)
+        {
+            Vector3 p;
+            bool has = PlayerPos(out p);
+            WriteAt(ms, TimerMs(), kind, has, p.x, p.y, p.z, detail, true);
+        }
+
         // The player's place, false during a load (a destroyed transform).
         private bool PlayerPos(out Vector3 p)
         {
@@ -367,10 +392,10 @@ namespace ForestOverlay.Modules
             catch (Exception) { return false; }
         }
 
-        private void WriteAt(long ms, long timer, string kind, bool hasPos, float x, float y, float z, string detail)
+        private void WriteAt(long ms, long timer, string kind, bool hasPos, float x, float y, float z, string detail, bool always = false)
         {
             if (!AuditOpen) return;
-            if (_auditLines >= RunAudit.MaxLines) { _auditSkipped++; return; }
+            if (!always && _auditLines >= RunAudit.MaxLines) { _auditSkipped++; return; }
             _auditLines++;
             if (ms < _chain.LastMs) ms = _chain.LastMs;   // the chain's times never go back
             _chain.Event(ms, timer, kind, hasPos, x, y, z, detail);

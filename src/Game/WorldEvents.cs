@@ -447,9 +447,10 @@ namespace ForestOverlay.Game
         /// Run mode armed a run's clock at control (T-0536): an input that
         /// is down on the next reading fires `first-input`, so a key held
         /// through the load starts the clock in the first frame of control
-        /// instead of never (FirstInputGate.Rearm). Call after the arming:
-        /// the reader polls before the modules tick, so the event lands in
-        /// the next frame, after the timer took the events so far as past.
+        /// instead of never (FirstInputGate.Rearm). Call after the arming
+        /// (the timer took the events so far as past): the run start's
+        /// callback runs before this reader's Tick in the frame
+        /// (Plugin.Update), so the event lands in the control frame itself.
         public void RearmFirstInput()
         {
             _firstInput.Rearm();

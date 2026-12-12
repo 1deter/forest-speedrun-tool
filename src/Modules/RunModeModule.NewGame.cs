@@ -16,11 +16,13 @@ namespace ForestOverlay.Modules
     // allows more than one) and the plane spawn of the 12 (no default,
     // remembered per category) go to Ctx.RunStart as RunPreset.NewGame (the
     // game's own New Game, Game/NewGameStart). Once in game the attempt
-    // opens: the run clock is armed at control (a timed run of the
-    // category's own, started by the first input - looking around leaves it
-    // armed - and finished with the manual finish key until the game's end
-    // is an event) and the report and the chain header name the category,
-    // difficulty, spawn and start hash. F7 during an attempt is a reset;
+    // opens: the run clock is armed at control - a timed run of the
+    // category's own, built from the category's two fields (T-0536): its
+    // `clock` starts it (the first input - looking around leaves it armed,
+    // a key held when control arrives starts it at control - or control
+    // itself) and its `end` event finishes it (the end button by default);
+    // the manual split key never starts or finishes it - and the report and
+    // the chain header name the category, difficulty, spawn and start hash. F7 during an attempt is a reset;
     // a death ends the attempt and F7 starts the next - or, with
     // 'Automatically restart attempt on death' (T-0617), the death is
     // skipped and the same new game starts at once; a changed pick
@@ -302,14 +304,17 @@ namespace ForestOverlay.Modules
             }
             _startHash = preset.Hash;
             // The run's clock: the category's own timed run, primed at control
-            // (the timer takes the events seen so far as already past) and
-            // started by the first input. Finished by the manual finish key
-            // (F12) until the game's end is an event of its own.
+            // (the timer takes the events seen so far as already past). Its
+            // start and end are the category's (T-0536): the first input, or
+            // control itself (no start event - the manual trigger never fires
+            // by itself and F12 does not start an official run); the end is a
+            // game event, the end button unless the category names another.
+            bool atControl = cat.StartsAtControl;
             Segment seg = new Segment();
             seg.Id = "newgame-" + cat.Id;
             seg.Name = cat.Name;
-            TriggerParser.Parse("event " + TriggerParser.FirstInput, out seg.Start);
-            TriggerParser.Parse("manual", out seg.End);
+            TriggerParser.Parse(atControl ? "manual" : "event " + TriggerParser.FirstInput, out seg.Start);
+            TriggerParser.Parse(cat.EndTrigger, out seg.End);
             float x, y, z, yaw;
             if (PlaneSites.DefaultSpawn(preset.NewGameSpawn, out x, out y, out z, out yaw))
             {
@@ -317,17 +322,22 @@ namespace ForestOverlay.Modules
                 seg.SpawnYaw = yaw;
                 seg.HasSpawn = true;
             }
-            if (Ctx.Timer != null) Ctx.Timer.ArmRunStart(seg, "run start");
+            if (Ctx.Timer != null) Ctx.Timer.ArmRunStart(seg, "run start", atControl);
             else Ctx.Log.LogWarning("Run mode: no run timer - the new game's clock is not armed.");
-            PrimeFirstInput();
+            Ctx.Log.LogInfo("Run mode: the clock starts " + (atControl ? "at control" : "on the first input") +
+                            " and the run ends on " + GameEvents.LabelFor(cat.EndEvent) + " (" + cat.EndEvent + ").");
+            if (!atControl) PrimeFirstInput();
             StartAttempt(NewGameFrom(preset, cat) + ", " + RunIntegrity.Describe(), cat.Name);
         }
 
         // A key held when control arrives starts the clock at control
         // (author 2026-12-12, T-0536): without this a key held through the
         // load walked the player with the clock still armed (the event is a
-        // rising edge). After the arming - the reader polls before the
-        // modules tick, so the event lands in the next frame.
+        // rising edge). After the arming, which took the events so far as
+        // past and primed the start (RunTimer.ArmedAtControl): the run
+        // start's callback runs before the input reader in the frame
+        // (Plugin.Update), so the event lands in this same frame and the
+        // timer starts the clock in it, at 0.
         private void PrimeFirstInput()
         {
             WorldEvents we = Ctx.WorldEvents;

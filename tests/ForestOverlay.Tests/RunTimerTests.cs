@@ -232,17 +232,175 @@ namespace ForestOverlay.Tests
         public void ManualAdvanceStartsSplitsAndFinishes()
         {
             Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), Zone(50f, 2f));
-            Assert.Equal(ManualStep.None, r.Timer.Advance(Origin, r.Items));   // idle
+            Assert.Equal(ManualStep.None, r.Timer.Advance(Origin, r.Items, false));   // idle
 
             r.Arm();
-            Assert.Equal(ManualStep.Started, r.Timer.Advance(Origin, r.Items));
+            Assert.Equal(ManualStep.Started, r.Timer.Advance(Origin, r.Items, false));
             Assert.Equal(RunRecorder.RunState.Running, r.Timer.State);
 
-            Assert.Equal(ManualStep.Split, r.Timer.Advance(Origin, r.Items));
+            Assert.Equal(ManualStep.Split, r.Timer.Advance(Origin, r.Items, false));
             Assert.Equal(1, r.Timer.Splits.Count);
             Assert.True(r.Timer.OnlyEndLeft);
 
-            Assert.Equal(ManualStep.Finish, r.Timer.Advance(Origin, r.Items));
+            Assert.Equal(ManualStep.Finish, r.Timer.Advance(Origin, r.Items, false));
+        }
+
+        // --- an official run (T-0536): the category's start and end, never F12 ---------------
+
+        [Fact]
+        public void Official_ManualAdvanceNeitherStartsNorFinishes()
+        {
+            // A new-game run as run mode arms it: first input starts, the end button ends.
+            Rig r = new Rig(Event("first-input"), Event("end-button"));
+            Assert.Equal(ManualStep.None, r.Timer.Advance(Origin, r.Items, true));      // idle: nothing to refuse
+
+            r.Arm();
+            Assert.Equal(ManualStep.Refused, r.Timer.Advance(Origin, r.Items, true));   // armed: F12 does not start it
+            Assert.Equal(RunRecorder.RunState.Armed, r.Timer.State);
+            r.Step(Origin);
+            Assert.Equal(RunRecorder.RunState.Armed, r.Timer.State);
+
+            r.Feed.Fire("first-input");
+            r.Step(Origin);
+            Assert.Equal(RunRecorder.RunState.Running, r.Timer.State);
+            Assert.Equal(1, r.Sink.Starts);
+
+            r.Step(Far, 5f);
+            Assert.Equal(ManualStep.Refused, r.Timer.Advance(Far, r.Items, true));      // running: F12 does not finish it
+            Assert.Equal(RunRecorder.RunState.Running, r.Timer.State);
+            Assert.Equal(0, r.Sink.Finishes);
+
+            r.Feed.Fire("game-end");                                                    // not this run's end
+            r.Step(Far);
+            Assert.Equal(0, r.Sink.Finishes);
+            r.Feed.Fire("end-button");
+            r.Step(Far);
+            Assert.Equal(1, r.Sink.Finishes);
+        }
+
+        [Fact]
+        public void Official_ManualAdvanceMovesOnlyAManualSplit()
+        {
+            Trigger manual = new Trigger();
+            manual.Kind = TriggerKind.Manual;
+            Rig r = new Rig(Event("first-input"), Event("end-button"), Event("cave-enter-cave06"), manual);
+            r.Arm();
+            r.Feed.Fire("first-input");
+            r.Step(Origin);
+            r.Step(Origin);
+
+            // An event's checkpoint is the game's to fire: F12 does not skip it.
+            Assert.Equal(ManualStep.Refused, r.Timer.Advance(Origin, r.Items, true));
+            Assert.Equal(0, r.Timer.Splits.Count);
+            r.Feed.Fire("cave-enter-cave06");
+            r.Step(Origin);
+            Assert.Equal(1, r.Timer.Splits.Count);
+
+            // The runner's own manual split is F12's.
+            Assert.Equal(ManualStep.Split, r.Timer.Advance(Origin, r.Items, true));
+            Assert.Equal(2, r.Timer.Splits.Count);
+            Assert.True(r.Timer.OnlyEndLeft);
+            Assert.Equal(ManualStep.Refused, r.Timer.Advance(Origin, r.Items, true));   // only the end left: never by hand
+            Assert.Equal(RunRecorder.RunState.Running, r.Timer.State);
+        }
+
+        [Fact]
+        public void Official_AClockThatStartsAtControl_RunsFromStartNowAndEndsOnItsEvent()
+        {
+            // clock = control: a manual start no event fires, started by the arming itself.
+            Trigger manual = new Trigger();
+            manual.Kind = TriggerKind.Manual;
+            Rig r = new Rig(manual, Event("end-button"));
+            r.Arm();
+            r.Timer.ArmedAtControl(Origin, r.Items, r.Frame + 1, true);
+            Assert.Equal(RunRecorder.RunState.Running, r.Timer.State);
+            Assert.Equal(0L, r.Timer.TimerMs());
+            r.Step(Origin, 0.4f);                        // the control frame: its dt is the frame before control
+            Assert.Equal(0L, r.Timer.TimerMs());
+            r.Step(Origin, 2f);
+            Assert.Equal(2000L, r.Timer.TimerMs());
+            Assert.Equal(ManualStep.Refused, r.Timer.Advance(Origin, r.Items, true));
+            r.Feed.Fire("end-button");
+            r.Step(Origin);
+            Assert.Equal(1, r.Sink.Finishes);
+        }
+
+        [Fact]
+        public void ArmedAtControl_AStartEventInTheSameFrameStartsTheClockAtZero()
+        {
+            // A key held when control arrives: the arming, then the reader's
+            // first-input, then the timer's frame - all in the control frame.
+            Rig r = new Rig(Event("first-input"), Event("end-button"));
+            r.Arm();
+            r.Timer.ArmedAtControl(Origin, r.Items, r.Frame + 1, false);
+            Assert.Equal(RunRecorder.RunState.Armed, r.Timer.State);
+            r.Feed.Fire("first-input");
+            r.Step(Origin, 0.4f);
+            Assert.Equal(RunRecorder.RunState.Running, r.Timer.State);
+            Assert.Equal(1, r.Sink.Starts);
+            Assert.Equal(0L, r.Timer.TimerMs());         // the control frame's dt is not the run's
+            r.Step(Origin, 0.1f);
+            Assert.Equal(100L, r.Timer.TimerMs());
+        }
+
+        [Fact]
+        public void ArmedAtControl_NothingHeld_StaysArmedUntilTheFirstInput()
+        {
+            Rig r = new Rig(Event("first-input"), Event("end-button"));
+            r.Arm();
+            r.Timer.ArmedAtControl(Origin, r.Items, r.Frame + 1, false);
+            for (int i = 0; i < 50; i++) r.Step(Origin);   // 5 s of looking around
+            Assert.Equal(RunRecorder.RunState.Armed, r.Timer.State);
+            Assert.Equal(-1L, r.Timer.TimerMs());
+
+            r.Feed.Fire("first-input");
+            r.Step(Origin, 0.1f);
+            Assert.Equal(RunRecorder.RunState.Running, r.Timer.State);
+            Assert.Equal(100L, r.Timer.TimerMs());       // a later start counts its frame, as every start does
+        }
+
+        [Fact]
+        public void WithoutArmedAtControl_AStartEventOnTheFirstLookOnlyPrimes()
+        {
+            // Why ArmedAtControl primes: the start trigger's first evaluation
+            // never starts a run (standing in a start zone after a teleport).
+            Rig r = new Rig(Event("first-input"), Event("end-button"));
+            r.Arm();
+            r.Feed.Fire("first-input");
+            r.Step(Origin);
+            Assert.Equal(RunRecorder.RunState.Armed, r.Timer.State);
+        }
+
+        [Fact]
+        public void ArmedAtControl_OnlyRightAfterArming()
+        {
+            Rig r = new Rig(Event("first-input"), Event("end-button"));
+            r.Timer.ArmedAtControl(Origin, r.Items, 1, true);   // nothing armed: nothing starts
+            Assert.Equal(RunRecorder.RunState.Idle, r.Timer.State);
+
+            // A later arming forgets the control frame.
+            r.Arm();
+            r.Timer.ArmedAtControl(Origin, r.Items, 7, false);
+            r.Arm();
+            r.Frame = 6;
+            r.Step(Origin);                              // frame 7: primes
+            r.Feed.Fire("first-input");
+            r.Step(Origin, 0.1f);
+            Assert.Equal(100L, r.Timer.TimerMs());
+        }
+
+        [Fact]
+        public void Official_IsRunModesRunWithoutThePracticeFile()
+        {
+            RunTimer t = new RunTimer();
+            Assert.False(t.Official(false));                 // nothing armed
+            t.Placed(true, ArmSource.RunMode, false);
+            Assert.True(t.Official(false));                  // the run file alone
+            Assert.False(t.Official(true));                  // the practice file loaded: a run spot is practice's, F12 as before
+            t.Placed(true, ArmSource.Practice, true);
+            Assert.False(t.Official(true));
+            Assert.False(RunTiming.Official(false, ArmSource.Practice));
+            Assert.False(RunTiming.Official(false, ArmSource.None));
         }
 
         [Fact]

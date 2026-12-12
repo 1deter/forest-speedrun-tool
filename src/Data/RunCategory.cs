@@ -41,6 +41,18 @@ namespace ForestOverlay.Data
     //                                 runner's plane spawn, T-0539; hand,
     //                                 the default, not written: Start run
     //                                 mode in the game as it is)
+    //   clock = control               first-input / control: when a new-game
+    //                                 run's clock starts (T-0536) - the
+    //                                 runner's first input (a key held when
+    //                                 control arrives counts; the default,
+    //                                 not written) or the frame control
+    //                                 arrives (Bathrobe%, Shark%)
+    //   end = event megan-to-machine  the game event that ends the run
+    //                                 (T-0536; the default, not written:
+    //                                 event end-button, the frame the end
+    //                                 button's second press starts either
+    //                                 ending). Only a game event: a zone, an
+    //                                 item count or a manual end is refused
     //   antisplice = on
     //   amber = accepted              accepted / not accepted
     //   feature godmode = locked      one line per feature not at its default
@@ -125,6 +137,21 @@ namespace ForestOverlay.Data
         public const string StartByHand = "hand";
         /// How an attempt starts: StartNewGame or StartByHand (the default).
         public string Start = StartByHand;
+        public const string ClockFirstInput = "first-input";
+        public const string ClockControl = "control";
+        /// When a new-game run's clock starts: ClockFirstInput (the default)
+        /// or ClockControl, the frame control arrives (T-0536).
+        public string Clock = ClockFirstInput;
+        /// The default end: Data/EndgameEvents.EndButton (by value - the site
+        /// deploys on this file).
+        public const string DefaultEndEvent = "end-button";
+        /// The game event that ends the run (T-0536): official runs have no
+        /// zones and no manual end, so this is always an event's name.
+        public string EndEvent = DefaultEndEvent;
+        /// `clock` / `end` lines the reader refused, in plain words (a zone
+        /// as the end, an unknown clock): the field keeps its default, and
+        /// the site's save answers with these instead of saving. Not written.
+        public readonly List<string> Refused = new List<string>();
         public bool AntiSplice = true;
         public bool AmberAccepted = true;
         public string Source = "";
@@ -214,6 +241,47 @@ namespace ForestOverlay.Data
         /// The category's attempts start as the game's own new game.
         public bool StartsAsNewGame { get { return Start == StartNewGame; } }
 
+        /// The clock starts when control arrives, not on the first input.
+        public bool StartsAtControl { get { return Clock == ClockControl; } }
+
+        /// The end as a trigger's text (Data/TriggerParser): "event end-button".
+        public string EndTrigger { get { return "event " + EndEvent; } }
+
+        /// Reads a `clock` value. False with why when it is neither.
+        public static bool ParseClock(string value, out string clock, out string error)
+        {
+            clock = ClockFirstInput;
+            error = null;
+            string v = (value ?? "").Trim().ToLowerInvariant();
+            if (v == ClockFirstInput || v == ClockControl) { clock = v; return true; }
+            error = "clock: '" + OneLine(value ?? "").Trim() + "' is not a start - first-input or control";
+            return false;
+        }
+
+        /// Reads an `end` value: `event <name>` and nothing else (author,
+        /// 2026-12-02: official runs without zones; 2026-12-12: game events
+        /// only). False with why for a zone, an item count, a manual end or
+        /// a name that is not an event's.
+        public static bool ParseEnd(string value, out string eventName, out string error)
+        {
+            eventName = DefaultEndEvent;
+            error = null;
+            string[] p = (value ?? "").Trim().Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+            string kind = p.Length > 0 ? p[0].ToLowerInvariant() : "";
+            if (kind == "event" && p.Length == 2 && ValidId(p[1].ToLowerInvariant()))
+            {
+                eventName = p[1].ToLowerInvariant();
+                return true;
+            }
+            const string only = " - a run ends on a game event: event <name>, e.g. event end-button";
+            if (kind == "zone" || kind == "box" || kind == "poly") error = "end: a zone cannot end an official run" + only;
+            else if (kind == "item") error = "end: an item count cannot end an official run" + only;
+            else if (kind == "manual") error = "end: a manual end cannot end an official run" + only;
+            else if (kind == "event") error = "end: an event name is lowercase letters, digits and dashes" + only;
+            else error = "end: '" + OneLine(value ?? "").Trim() + "' is not an end" + only;
+            return false;
+        }
+
         /// The game's difficulties (Game/NewGameStart's names) a new-game
         /// start may pick for this category, in the title screen's order -
         /// the same ones GameMismatch accepts (Hard takes Hard Survival).
@@ -280,6 +348,18 @@ namespace ForestOverlay.Data
                     case "spot": c.Spot = value.Trim(); break;
                     case "spawn": c.Spawn = PlaneSites.Find(value.Trim()) != null ? value.Trim() : ""; break;
                     case "start": c.Start = OneOf(value, StartByHand, StartByHand, StartNewGame); break;
+                    case "clock":
+                    {
+                        string clock, why;
+                        if (ParseClock(value, out clock, out why)) c.Clock = clock; else c.Refused.Add(why);
+                        break;
+                    }
+                    case "end":
+                    {
+                        string end, why;
+                        if (ParseEnd(value, out end, out why)) c.EndEvent = end; else c.Refused.Add(why);
+                        break;
+                    }
                     case "antisplice": c.AntiSplice = value.Trim() != "off"; break;
                     case "amber": c.AmberAccepted = value.Trim() != "not accepted"; break;
                     case "src": c.Source = value.Trim(); break;
@@ -327,6 +407,8 @@ namespace ForestOverlay.Data
             if (Spot.Length > 0) Line(sb, "spot", Spot);
             if (Spawn.Length > 0) Line(sb, "spawn", Spawn);
             if (Start != StartByHand) Line(sb, "start", Start);
+            if (Clock != ClockFirstInput) Line(sb, "clock", Clock);
+            if (EndEvent != DefaultEndEvent) Line(sb, "end", EndTrigger);
             Line(sb, "antisplice", AntiSplice ? "on" : "off");
             Line(sb, "amber", AmberAccepted ? "accepted" : "not accepted");
             for (int i = 0; i < Features.Length; i++)

@@ -36,6 +36,15 @@ namespace ForestOverlay.Data
             return practiceOn || (source == ArmSource.RunMode && runModeActive);
         }
 
+        /// An official run's timer: armed by run mode with the practice file
+        /// not loaded (no official run while it is, T-0474 - there a run
+        /// spot's run is practice's, and F12 drives it as before). Its clock
+        /// starts and ends by the category's rule, never by hand (T-0536).
+        public static bool Official(bool practiceOn, ArmSource source)
+        {
+            return source == ArmSource.RunMode && !practiceOn;
+        }
+
         /// Run mode has ended under a run mode run: dropped unless practice
         /// mode is on (the practice file loaded; then it is practice's from here).
         public static bool DropOnRunModeEnd(bool practiceOn, ArmSource source)
