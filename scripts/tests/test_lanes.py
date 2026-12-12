@@ -114,14 +114,28 @@ class Lanes(unittest.TestCase):
         ts[0]["blocked_by"] = ["T-0005"]
         self.assertIn("blocked_by", L.lane_conflict(ts[4], L.other_open(ev, ts, 2)))
 
-    def test_lane_one_ignores_scope_overlap(self):
-        """The contract's rule is lane 2's; lane 1 picks as before (only another lane's open task is out)."""
-        ts = [task("T-0001", priority=1, scope="scripts/loop.py"), task("T-0002", priority=2, scope="scripts/loop.py")]
-        start(ts[0], "lane-2")
+    def test_lane_one_skips_what_another_session_is_working_on(self):
+        """R-0046 (author 2026-12-12): every lane passes over a task in progress it did not take (interactive
+        sessions work as main too) and any todo task sharing a scope file with one."""
+        ts = [task("T-0001", priority=1, scope="scripts/loop.py"), task("T-0002", priority=2, scope="scripts/loop.py"),
+              task("T-0003", priority=3, scope="site/app.js")]
+        start(ts[0], "main")
         ev = []
         run(ev, L.cmd_begin, ts)
         text, _ = run(ev, L.cmd_next, ts)
-        self.assertIn("T-0002", text)
+        self.assertIn("T-0003", text)
+        self.assertNotIn("T-0001", text)
+
+    def test_bridge_tasks_wait_while_another_holds_the_game(self):
+        ts = [task("T-0001", priority=1, needs="bridge"), task("T-0002", priority=2)]
+        L.take_lock("game", "forest-tester")
+        try:
+            ev = []
+            run(ev, L.cmd_begin, ts, 5, True)
+            text, _ = run(ev, L.cmd_next, ts)
+            self.assertIn("T-0002", text)
+        finally:
+            L.release_lock("game", "forest-tester", force=True)
 
     def test_lane_two_gives_back_a_task_whose_new_scope_clashes(self):
         ts = [task("T-0001", priority=1), task("T-0002", priority=2)]

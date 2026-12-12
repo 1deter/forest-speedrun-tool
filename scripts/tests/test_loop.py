@@ -294,6 +294,22 @@ class Stops(unittest.TestCase):
         self.assertEqual(code, L.EXIT_STOP)
         self.assertIn("no progress for 3 rounds", text)
 
+    def test_parked_rounds_do_not_count_toward_no_progress(self):
+        """R-0046 (author 2026-12-12): a round that parks a question for the author is triage, not a failure."""
+        ts = [task("T-%04d" % i) for i in range(1, 7)]
+        ev = []
+        run(ev, L.cmd_begin, ts, 6)
+        for _ in range(3):
+            run(ev, L.cmd_next, ts)
+            t = T.find(ts, ev[-1]["task"])
+            t["question"], t["needs"], t["notes"] = "which way?", "author-decision", "n"
+            run(ev, L.cmd_end, ts, SUMMARY)
+        self.finish(ev, ts, "todo")
+        self.finish(ev, ts, "todo")
+        text, code = run(ev, L.cmd_next, ts)
+        self.assertNotEqual(code, L.EXIT_STOP, text)
+        self.assertIn("T-0006", text)
+
     def test_three_rounds_left_waiting_stop_with_their_names(self):
         ts = [task("T-%04d" % i, area="plugin") for i in range(1, 6)]
         ev = []
@@ -597,6 +613,18 @@ class Chain(unittest.TestCase):
         self.assertIsNone(L.open_chain(ev))
         self.assertIn("C-0001 ended", L.chain_line(ev))
         self.assertIn("1 run(s), 1 round(s), 0 finished, 0 waiting", L.chain_line(ev))
+
+    def test_a_run_that_only_parked_does_not_stop_the_chain(self):
+        ts = [task("T-0001"), task("T-0002")]
+        ev = []
+        run(ev, L.cmd_chain_begin, ts)
+        run(ev, L.cmd_chain_next, ts)
+        run(ev, L.cmd_begin, ts, 5, False, "main", L.MAX_CONTEXT, True, "C-0001")
+        run(ev, L.cmd_next, ts)
+        ts[0]["question"], ts[0]["needs"], ts[0]["notes"] = "which way?", "author-decision", "n"
+        run(ev, L.cmd_end, ts, SUMMARY)
+        run(ev, L.cmd_stop, "the run's session ended")
+        self.assertIsNone(L.chain_stop_reason(ev, ts, L.open_chain(ev)))
 
     def test_a_run_without_a_round_stops_the_chain(self):
         ts = [task("T-0001")]

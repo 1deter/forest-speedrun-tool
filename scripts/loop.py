@@ -49,13 +49,19 @@ reopens and fixes filed with `tasks.py add --fixes T-n` count against a round
 
 Stop conditions (author, 2026-10-07): max rounds done (5), nothing left in the
 pool (`tasks.py next`: needs none, + bridge with --bridge), no finished work for 3
-rounds in a row; and the orchestrator's own context past 250k (author,
+rounds in a row (a round that parks a question for the author does not count,
+author 2026-12-12); and the orchestrator's own context past 250k (author,
 2026-10-09, T-0249, raised from 200k 2026-10-10, 250k from 2026-10-11 T-0319: the night run's main session grew to 541k and was 15 % of
 four days' usage) - `begin` refuses then too, so the next run starts in a
 fresh session. A task given a third checker revise in its round is parked
 (needs author-decision, the faults as its question) and the loop moves on.
 
-A chain stops when its target / pool is empty, a run of it made no progress, a
+Every lane passes over a task in progress it did not take (another session's),
+each todo task sharing a scope file with one, and needs-bridge tasks while
+someone else holds the game lock (R-0046, author 2026-12-12).
+
+A chain stops when its target / pool is empty, a run of it made no progress
+(parked rounds aside), a
 post-release smoke failed (`smoke-fail` parks the release's task; no rollback -
 author 2026-10-15), the driver's context passes the cap, or on `chain stop`; its
 summary goes to a file on the Desktop and the session-start report.
@@ -353,7 +359,9 @@ def stop_reason(run, tasks):
     limit = run["begin"].get("max_rounds", MAX_ROUNDS)
     if len(done) >= limit:
         return "%d rounds done (the run's limit)" % limit
-    tail = done[-NO_PROGRESS_STOP:]
+    # Parked rounds do not count: a question for the author is the right end for a task whose design is
+    # open, and the parked task leaves the pool (author, 2026-12-12; R-0046 stopped on two give-backs + a park).
+    tail = [r for r in done if not r["end"].get("parked")][-NO_PROGRESS_STOP:]
     if len(tail) == NO_PROGRESS_STOP and not any(outcome(r["end"]) == "finished" for r in tail):
         wait = [r["task"] for r in tail if outcome(r["end"]) == "waiting"]
         if wait:
@@ -387,6 +395,9 @@ def pick(run, tasks, events=()):
     if b.get("unattended"):
         skip |= unattended_skip(tasks, b.get("target"))
     skip |= lane_skip(events, tasks, lane)
+    # The loop's own work: this run's rounds and any round a crashed run left open (resumed, as before).
+    own = {r["task"] for r in run["rounds"]} | {x["task"] for r in runs(events) for x in r["rounds"] if not x["end"]}
+    skip |= session_skip(tasks, lane, own)
     return T.pick_next(tasks, bridge=b.get("bridge", False), by=lane_worker(lane), skip=skip)
 
 
@@ -444,6 +455,25 @@ def lane_skip(events, tasks, lane):
     skip = set(others)
     if lane != 1 and others:
         skip |= {t["id"] for t in tasks if t["status"] == "todo" and lane_conflict(t, others)}
+    return skip
+
+
+def session_skip(tasks, lane, own=()):
+    """What every lane passes over because another session holds it (R-0046, author 2026-12-12): every task in
+    progress that this run did not take (interactive sessions work as `main` too, so the owner cannot tell
+    them apart), each todo task whose scope overlaps one of those, and needs-bridge tasks while someone else
+    holds the game lock. own: the ids this run's rounds took."""
+    me = lane_worker(lane)
+    busy = {t["id"]: (0, t) for t in tasks if t["status"] == "in-progress" and t["id"] not in own}
+    skip = set(busy)
+    if busy:
+        skip |= {t["id"] for t in tasks if t["status"] == "todo" and lane_conflict(t, busy)}
+    try:
+        game = lock_info("game")
+    except LoopError:
+        game = None
+    if game and game.get("holder") != me and not lock_stale("game", game):
+        skip |= {t["id"] for t in tasks if t["status"] == "todo" and t["needs"] == "bridge"}
     return skip
 
 
@@ -1226,8 +1256,11 @@ def chain_stop_reason(events, tasks, ch):
     if rs and not rs[-1]["rounds"]:  # a crashed session or an empty pool: never start another blind
         last = rs[-1]
         return "run %s ended without a round (%s)" % (last["id"], last["stop"]["reason"] if last["stop"] else "open")
-    if rs and not any(x["end"] and outcome(x["end"]) == "finished" for x in rs[-1]["rounds"]):
-        wait = [x["task"] for x in rs[-1]["rounds"] if x["end"] and outcome(x["end"]) == "waiting"]
+    # A run whose rounds only parked questions for the author is triage, not a failure: the parked tasks left
+    # the pool, so the next run takes others (author, 2026-12-12: unattended runs keep going).
+    tried = [x for x in rs[-1]["rounds"] if x["end"] and not x["end"].get("parked")] if rs else []
+    if tried and not any(outcome(x["end"]) == "finished" for x in tried):
+        wait = [x["task"] for x in tried if outcome(x["end"]) == "waiting"]
         if wait:
             return ("run %s finished nothing - %s built or released, not confirmed: check them in game before "
                     "more work (`chain begin --bridge` with the game up)" % (rs[-1]["id"], ", ".join(wait)))

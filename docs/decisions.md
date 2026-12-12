@@ -1538,3 +1538,16 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   tool run is preferred for the data and the speedrun.com link is kept.
   The site polls speedrun.com to stay current. Still open: what a final
   run submission looks like with the tool.
+- **speedrun.com account link** (author, 2026-12-12): a runner links
+  their speedrun.com account on the website (not a moderator, not a name
+  match - a name can be anyone's or left blank). One row per runner on
+  the boards comes from this link, and a linked runner's name is their
+  speedrun.com name, so the runner name field goes for them. How the
+  site proves the account is theirs is found from speedrun.com's API
+  first (T-0639); it goes with the runner id rework (T-0478).
+- **Unattended runs keep going** (author, 2026-12-12: "pump out as much
+  work as it can while I'm away"): a round that parks a question for the
+  author no longer counts toward the loop's or the chain's no-progress
+  stop, and every lane skips work another session holds (its in-progress
+  tasks, their scope files, the game while someone else has it). R-0046
+  stopped the chain on two such clashes and a park.
