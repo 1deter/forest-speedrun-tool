@@ -165,15 +165,16 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-12 (v0.24.457 released; pre-release, .442-.457 wait for the
-  author's promote):** the fullscreen menu branch merged (T-0622 and its
-  fixes, T-0574 no run mode switch, T-0558 Reload spot on death, T-0604
-  HUD hidden on title / loads / cover with the version as a copy of the
-  game's BUILD ID label, T-0635..T-0637), all checker-accepted. Shipped
-  DLL loads clean; post-release smoke PASS (Dev build); the install has
-  the tag's Release build back. Next: in-game confirmation of the
-  released tasks (forest-tester / `e2e.py --evidence`), then
-  `tasks.py next`.
+- **2026-12-12 (loop R-0048, chain C-0008 run 2; v0.24.459 + .460
+  released, pre-release, .442-.460 wait for the promote):** confirmed:
+  T-0536 slices 1-2 (official runs: held key starts the clock at
+  control, end at the end button, F12 / second abort refused; site
+  judges start and end from 0.24.459), T-0649 (lit input tiles read).
+  Parked for the author: T-0517 (inventory frame cap: run file or
+  practice, default), T-0512 (dropdowns, 3 revises; code off main, on
+  branch worktree-agent-a59da84736685644b), T-0645 / T-0646 (Bathrobe /
+  Shark / 100% and co-op ends). Author's review: an official abort ends
+  the timed run until the next new game. Next: the chain's next run.
 
 - **2026-12-12 (loop R-0047, chain C-0008 run 1; v0.24.458 released,
   pre-release, .442-.458 wait for the promote):** confirmed: T-0610

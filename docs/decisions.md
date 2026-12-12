@@ -1562,6 +1562,20 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   speedrun.com name, so the runner name field goes for them. How the
   site proves the account is theirs is found from speedrun.com's API
   first (T-0639); it goes with the runner id rework (T-0478).
+  **Identity** (author, 2026-12-12, on Claude's proposal): the random
+  runner id (T-0478) stays the site's key for every runner; the link says
+  "this id is speedrun.com user X" and a linked runner shows under that
+  name, one row across installs; an unlinked one keeps the in-game name.
+- **Private attempts and secret runs** (author, 2026-12-12, T-0650 /
+  T-0292): a finished attempt is public as before; a reset, closed or
+  unfinished one is seen only by its runner (and admins). Secret runs
+  are the hold back switch (T-0292, its design answered 2026-10-11):
+  attempts still upload live for the evidence, stay off every list and
+  Discord until the runner releases them, with their own dates.
+- **The id move goes out even with sending off** (author, 2026-12-12,
+  I-0059): a runner who uploaded before T-0478 and has both sends off
+  still makes the one rekey request (it carries only the new random id),
+  so their old Steam-linked id leaves the site.
 - **Unattended runs keep going** (author, 2026-12-12: "pump out as much
   work as it can while I'm away"): a round that parks a question for the
   author no longer counts toward the loop's or the chain's no-progress
