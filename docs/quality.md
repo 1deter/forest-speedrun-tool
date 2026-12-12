@@ -36,7 +36,7 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 | Run mode | B | A | A | A | B | T-0243, T-0533, T-0536 | 2026-12-08 |
 | Information tabs | B | B | A | A | B | | 2026-12-08 |
 | Plugin core and UI | B | B | B | A | B | T-0302, T-0593, T-0606 | 2026-12-09 |
-| Performance and loads | B | B | B | A | B | T-0048 | 2026-12-08 |
+| Performance and loads | B | B | B | A | B | T-0534 | 2026-12-12 |
 | TAS and trajectory | B | B | B | A | B | T-0088 | 2026-12-08 |
 | Dev tools | B | B | B | B | B | T-0472 | 2026-12-08 |
 | Bridge, e2e and QA | B | A | B | B | B | T-0394, T-0555 | 2026-12-08 |
@@ -240,6 +240,7 @@ Paths: `src/Modules/GameFixesModule.cs` `src/Core/{PerfMonitor,StallWatch}.cs` `
 - Re-graded 2026-11-30 (loop R-0034): T-0458 moved the leak fixes and PerfPatches into the always-on `GameFixesModule` (v0.24.409; smoke passed, fix and prune lines confirmed in game by forest-tester)
 - Re-graded 2026-11-30 (lane 2 loop R-0036): T-0504 (v0.24.413) closed the restore's asset-sweep race with `Data/SweepWindow` (tested) - confirmed in game (no sweep on warm loads or the 0.38 / 0.6 s race, A/B with the switch off, cave entry still sweeps); follow-up T-0509. Grades unchanged.. Grades unchanged (`PerfPatches.cs` still over 1,000 lines).
 - Re-graded 2026-12-08 (weekly cleanup): the experimental patches are gone (T-0473, confirmed), the sweep window closes on a failed restore (T-0509, confirmed), the subscriber prune runs without SavestateModule (T-0471, released), Perf / System / Stall ship in Release (T-0472). Grades unchanged.
+- Re-graded 2026-12-12 (open-list review): the census hitch check (T-0048, an old build's check) was dropped; load and gameplay performance is T-0534's (profile, then state-neutral speed-ups). No code changed. Grades unchanged.
 
 ### TAS and trajectory
 
