@@ -72,7 +72,6 @@ namespace ForestOverlay.Core
         /// and an external write to it does nothing. Also switches the
         /// game's key map to Menu (Game/GameInput), so clicks in the window
         /// stop reaching the game.
-        public bool LockPlayerWhilePanelOpen = true;
         private bool _playerLockApplied;
         private bool _gameHeldLock;   // the game had the player locked when we took over
 
@@ -420,7 +419,7 @@ namespace ForestOverlay.Core
             // Only while a player exists: at the title screen there is no
             // one to hold, and the menu owns the input states itself.
             bool panel = AnyPanelOpen();
-            bool panelHold = panel && LockPlayerWhilePanelOpen && AnyPanelWantsPlayerLock();
+            bool panelHold = panel && AnyPanelWantsPlayerLock();
             bool moduleHold = AnyModuleHoldsPlayer();
             bool keepHold = AnyModuleHoldsPlayerKeepInput();
             bool hold = _ctx.Player.Found && (panelHold || moduleHold || keepHold);
@@ -704,12 +703,6 @@ namespace ForestOverlay.Core
             // player is actually looking rather than snapping back to
             // whatever the rotator held when the panel opened.
             _ctx.Bridge.RebaseLookAngles();
-        }
-
-        /// Tick reconciles the lock and the input block on the next frame.
-        public void SetLockPlayer(bool enabled)
-        {
-            LockPlayerWhilePanelOpen = enabled;
         }
 
         public void Shutdown()

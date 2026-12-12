@@ -33,6 +33,7 @@ namespace ForestOverlay.Modules
 
         private int _boardFirst, _splitFirst;
         private string _splitFor = "";
+        private Reference _splitKind;
 
         public override void DrawTab(Rect area)
         {
@@ -171,7 +172,7 @@ namespace ForestOverlay.Modules
             if (note.Length > 0)
             {
                 if (w - fx > 200f) T(fx, fy, w - fx, 32f, note, 12, TextAnchor.MiddleRight, CDim);
-                else { T(0, fy + DropdownMath.BoxH + 6f, w, 18f, note, 12, TextAnchor.MiddleLeft, CDim); bottom += 22f; }   // the reason never drops out (T-0626)
+                else bottom += DimText(0, fy + DropdownMath.BoxH + 6f, w, note) + 6f;   // the reason never drops out (T-0626); wraps, takes the height it needs
             }
             if (Repaint) Fill(new Rect(0, bottom, w, Ln), Faint);
 
@@ -553,7 +554,7 @@ namespace ForestOverlay.Modules
             }
 
             int n = v.Rows > 1 ? v.Rows - 1 : 0;       // the splits; TOTAL is under the list
-            if (!string.Equals(_splitFor, v.RunId + "|" + (int)v.Kind)) { _splitFor = v.RunId + "|" + (int)v.Kind; _splitFirst = 0; }
+            if (!string.Equals(_splitFor, v.RunId) || _splitKind != v.Kind) { _splitFor = v.RunId; _splitKind = v.Kind; _splitFirst = 0; }
             _splitFirst = RowScroll.Clamp(_splitFirst, n, rows);
             float listTop = 62f;
             for (int s = 0; s < rows && _splitFirst + s < n; s++)

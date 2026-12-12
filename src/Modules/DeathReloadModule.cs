@@ -528,6 +528,8 @@ namespace ForestOverlay.Modules
         }
 
         // ------------------------------------------------------------------
+        private MainWindowModule _main;
+
         public override void DrawTab(Rect area)
         {
             IDeathTools tools = Ctx.DeathTools;
@@ -535,6 +537,9 @@ namespace ForestOverlay.Modules
 
             float w = area.width;
             float y = 4f;
+            // The menu's one left edge starts the choices at 0; the old window insets them by 10 (hint with them).
+            if (_main == null) _main = Host.Find<MainWindowModule>();
+            float ix = _main != null && _main.FullscreenMenu ? 0f : 10f;
 
             // The one choice: what a death does.
             WinPx.Label(new Rect(0, y, w, 20), ChoiceTitle);
@@ -546,7 +551,7 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < rows; i++)
             {
                 GUIContent label = i < ChoiceLabels.Length ? ChoiceLabels[i] : tools.ChoiceLabels[i - ChoiceLabels.Length];
-                bool on = UiKit.Toggle(new Rect(0, y, w, 22), i == ci, label);
+                bool on = UiKit.Toggle(new Rect(ix, y, w - ix, 22), i == ci, label);
                 if (on && i != ci)
                 {
                     _choiceCfg.Value = ChoiceNames[i];
@@ -555,8 +560,8 @@ namespace ForestOverlay.Modules
                 y += 24f;
             }
             GUIContent hint = ci < ChoiceHints.Length ? ChoiceHints[ci] : tools.ChoiceHints[ci - ChoiceHints.Length];
-            y += UiText.Note(10, y, w - 10, hint) + 4f;
-            if (Ctx.Run.Active) y += UiText.Draw(0, y, w, tools.RunModeText) + 4f;
+            y += UiText.Note(ix, y, w - ix, hint) + 4f;
+            if (Ctx.Run.Active) y += UiText.Draw(ix, y, w - ix, tools.RunModeText) + 4f;
             y += UiText.Draw(0, y, w, _nextDeathText) + 10f;
 
             // How a reload goes: every choice but the game's own death can

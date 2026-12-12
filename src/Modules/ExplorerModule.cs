@@ -36,14 +36,8 @@ namespace ForestOverlay.Modules
             base.Initialise(ctx);
 
             _explorer = new TypeExplorer(ctx.Log);
-            _explorer.OnLockPlayerChanged = OnLockToggled;
             _explorer.LockPlayer = true;
             _explorer.Rescan();
-        }
-
-        private void OnLockToggled(bool enabled)
-        {
-            if (Host != null) Host.SetLockPlayer(enabled);
         }
 
         public override void RegisterHotkeys(HotkeyMap map)
@@ -54,11 +48,6 @@ namespace ForestOverlay.Modules
         public override void OnPanelToggled(bool open)
         {
             Ctx.Log.LogInfo("Explorer -> " + open);
-
-            // The explorer's own toggle is the source of truth for the
-            // player lock while it is the panel being opened.
-            if (open && Host != null && _explorer != null)
-                Host.SetLockPlayer(_explorer.LockPlayer);
         }
 
         public override void DrawPanel(int windowId)

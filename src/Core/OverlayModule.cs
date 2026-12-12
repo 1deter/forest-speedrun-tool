@@ -57,8 +57,8 @@ namespace ForestOverlay.Core
         /// FirstPersonCharacter.Locked.
         ///
         /// This does write game state, so it is reported by the practice
-        /// marker; ModuleHost.LockPlayerWhilePanelOpen is the master
-        /// switch if you want panels that leave you free to move.
+        /// marker. The player is always held while an overlay window is open
+        /// (author, 2026-12-12); only a panel that overrides this lets go.
         public virtual bool WantsPlayerLock { get { return HasPanel; } }
 
         /// True while this module needs the player held still whether or

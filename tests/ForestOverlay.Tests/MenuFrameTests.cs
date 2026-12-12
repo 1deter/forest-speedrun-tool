@@ -173,7 +173,7 @@ namespace ForestOverlay.Tests
             string cut = TextCut.Ellipsis("KELVINWOODMAINTTV", 100f, w);
             Assert.EndsWith("...", cut);
             Assert.True(w(cut) <= 100f);
-            Assert.Equal("KELVINW...", cut.Length == 10 ? cut : cut);
+            Assert.Equal("KELVINW...", cut);   // 10 characters at 10 units: the most that fits 100 with the dots
         }
     }
 

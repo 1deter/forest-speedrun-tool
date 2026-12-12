@@ -108,8 +108,7 @@ namespace ForestOverlay.Modules
             if (esc == null || esc.type != EventType.KeyDown || esc.keyCode != KeyCode.Escape) return;
             if (_pauseEntry != null && _pauseEntry.OverlayOpen) return;
             esc.Use();
-            MenuBack();
-            Ctx.Log.LogInfo("UiMode: Esc closed the menu (read as a key event)");
+            MenuBack();   // the one log line is PauseEntry's "Esc closed the overlay" when Tick acts on it
         }
 
         // --- text styles: white, tinted by GUI.color ---
@@ -182,6 +181,7 @@ namespace ForestOverlay.Modules
 
         // --- the tab row: sizes and places, measured when anything they depend on changes ---
 
+        private readonly List<string> _tabRaw = new List<string>();
         private float[][] _tabW = new float[MenuTabs.Sizes.Length][];
         private float[] _tabX = new float[0];
         private int _tabStep, _tabCount = -1;
@@ -259,10 +259,12 @@ namespace ForestOverlay.Modules
             else
             {
                 if (_active >= tabs.Count) _active = 0;
+                // The upper-case titles are rebuilt only when a tab's title changes (no string per OnGUI event).
                 for (int i = 0; i < tabs.Count; i++)
                 {
-                    if (i < _tabLabels.Count) { string u = tabs[i].TabTitle.ToUpperInvariant(); if (_tabLabels[i].text != u) _tabLabels[i].text = u; }
-                    else _tabLabels.Add(new GUIContent(tabs[i].TabTitle.ToUpperInvariant()));
+                    string raw = tabs[i].TabTitle;
+                    if (i >= _tabLabels.Count) { _tabLabels.Add(new GUIContent(raw.ToUpperInvariant())); _tabRaw.Add(raw); }
+                    else if (!string.Equals(_tabRaw[i], raw)) { _tabRaw[i] = raw; _tabLabels[i].text = raw.ToUpperInvariant(); }
                 }
                 MeasureTabs(tabs.Count, cw);
                 int size = MenuTabs.Sizes[_tabStep];
