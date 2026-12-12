@@ -163,6 +163,79 @@ namespace ForestOverlay.Data
             return -1;
         }
 
+        // --- the filter line (T-0512) ---------------------------------------------
+        // A list of more than FilterMin choices has a filter line under the pick; the
+        // letters typed match the shown words in order, anywhere (a subsequence), and
+        // while any are typed the list is flat, best match first.
+
+        public const int FilterMin = 6;      // 1-6 choices: no filter line
+        public const float FilterH = 30f;    // the filter line's row
+
+        /// True when the list has more than FilterMin choices (headers are not choices).
+        public static bool Filterable(DropdownItem[] items)
+        {
+            int n = 0;
+            for (int i = 0; i < items.Length; i++) if (!items[i].Header) n++;
+            return n > FilterMin;
+        }
+
+        /// How well `query` matches `text`: -1 no match, else lower is better (a prefix
+        /// 0, a run of the letters 1000+, the letters spread out 2000+). Case and spaces
+        /// in the query do not count.
+        public static int Score(string query, string text)
+        {
+            if (string.IsNullOrEmpty(query)) return 0;
+            if (string.IsNullOrEmpty(text)) return -1;
+            string q = query.Replace(" ", "").ToLowerInvariant();
+            if (q.Length == 0) return 0;
+            string t = text.ToLowerInvariant();
+            int at = t.IndexOf(q, StringComparison.Ordinal);
+            if (at == 0) return 0;
+            if (at > 0) return 1000 + at;
+            int ti = 0, first = -1, last = -1;
+            for (int qi = 0; qi < q.Length; qi++)
+            {
+                while (ti < t.Length && t[ti] != q[qi]) ti++;
+                if (ti >= t.Length) return -1;
+                if (first < 0) first = ti;
+                last = ti++;
+            }
+            return 2000 + (last - first) * 4 + first;
+        }
+
+        /// The group heading above item `index` ("" when the list has none).
+        public static string GroupOf(DropdownItem[] items, int index)
+        {
+            for (int i = Math.Min(index, items.Length - 1); i >= 0; i--)
+                if (items[i].Header) return items[i].Text;
+            return "";
+        }
+
+        /// The options matching `query`, best first (ties keep the list's order), into
+        /// `rows`; returns how many. A match is on the option's text, else its group or
+        /// mark (the grey words shown beside it), which count for less.
+        public static int FilterRows(DropdownItem[] items, string query, int[] rows)
+        {
+            int n = 0;
+            int[] score = new int[rows.Length];
+            for (int i = 0; i < items.Length && n < rows.Length; i++)
+            {
+                if (items[i].Header) continue;
+                int s = Score(query, items[i].Text);
+                if (s < 0)
+                {
+                    int g = Score(query, GroupOf(items, i) + items[i].Mark);
+                    s = g < 0 ? -1 : 5000 + g;
+                }
+                if (s < 0) continue;
+                int k = n++;
+                while (k > 0 && score[k - 1] > s) { rows[k] = rows[k - 1]; score[k] = score[k - 1]; k--; }
+                rows[k] = i;
+                score[k] = s;
+            }
+            return n;
+        }
+
         /// The first option whose text is `text` (case-insensitive), -1 if none.
         public static int IndexOf(DropdownItem[] items, string text)
         {
