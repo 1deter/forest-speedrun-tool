@@ -198,6 +198,16 @@ namespace ForestOverlay.Modules
             ReleaseFocusIfAsked();
             EscLeavesBox();
             EnsureStyles();
+            // Outside the pause menu (the title screen) the game never reads "Esc" through the patched
+            // Input.GetButtonDown, so the key is read here, as IMGUI sees it: it goes one level back.
+            // A focused box or an open dropdown list took the press above (it is Used then).
+            Event esc = Event.current;
+            if (esc != null && esc.type == EventType.KeyDown && esc.keyCode == KeyCode.Escape && (_pauseEntry == null || !_pauseEntry.OverlayOpen))
+            {
+                esc.Use();
+                MenuBack();
+                Ctx.Log.LogInfo("UiMode: Esc closed the menu (read as a key event)");
+            }
             float sw = MenuFrame.Width(Screen.width, Screen.height);
             float L = MenuFrame.Margin, R = sw - L, cw = R - L;
             MStyle(15, TextAnchor.MiddleLeft);   // (re)builds the styles
