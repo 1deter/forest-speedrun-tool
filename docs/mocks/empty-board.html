@@ -249,8 +249,8 @@
 </style>
 </head>
 <body class="hidenotes">
-<h1>An empty board - mock (three versions)</h1>
-<p class="sub">The Runs tab of the okayed fullscreen menu when the board has no runs - here MY RUNS on Hard before your first Hard run. Switch <b>Empty board</b> to compare: <b>Today</b> (as built: the right side says to pick a run when there is none), <b>A</b> (the right side is gone: no heading, no divider - the board alone says NO RUNS YET.), <b>B</b> (the right side stays as an empty space with its divider, so nothing moves when your first run appears; the board alone says NO RUNS YET.). <b>Board with runs</b> shows the normal tab for comparison. Sample data only.</p>
+<h1>An empty board - mock, revision 2</h1>
+<p class="sub">The Runs tab of the okayed fullscreen menu when the board has no runs - here MY RUNS on Hard before your first Hard run. <b>Revision 2</b> (your review: today's version is fine) keeps today's right side and tidies the board: the divider meets the line above it as a T (at every state, runs or not), the empty board has no column headings and no bottom line, and NO RUNS YET. sits level with the right side's sentence. <b>Today</b> shows the version you reviewed, <b>Board with runs</b> the normal tab (with the T). Sample data only.</p>
 <div class="bar">
   <div class="grp" id="gRes"><span>Screen:</span><button data-res="1920" class="on">1920 x 1080</button><button data-res="1280">1280 x 720</button><button data-res="1024">1024 x 768 (4:3)</button></div>
   <div class="grp"><button id="showPause">Show the pause menu</button></div>
@@ -258,7 +258,7 @@
 <div class="bar">
   <div class="grp" id="gSplits"><span>Splits:</span><button data-n="6" class="on">6</button><button data-n="20">20</button></div>
   <div class="grp" id="gState"><span>State:</span><button data-state="normal" class="on">Normal</button><button data-state="running">Run in progress</button></div>
-  <div class="grp" id="gEmpty"><span>Empty board:</span><button data-e="today">Today</button><button data-e="A" class="on">A: no right side</button><button data-e="B">B: empty right side</button><button data-e="off">Board with runs</button></div>
+  <div class="grp" id="gEmpty"><span>Empty board:</span><button data-e="rev" class="on">Revision 2</button><button data-e="today">Today</button><button data-e="off">Board with runs</button></div>
   <label><input type="checkbox" id="practice"> Practice file loaded (more tabs)</label>
   <div class="grp" id="gSize"><span>Size:</span><button data-size="fit" class="on">Fit the page</button><button data-size="real">Real pixels</button></div>
   <label><input type="checkbox" id="guidesBox"> Edges</label>
@@ -461,7 +461,7 @@ function layoutRuns(cw, h) {
   // Both tables show ROWS rows and end on one line: the board's head + YOU + list = the splits' head + list + TOTAL.
   ROWS = Math.max(4, Math.floor((colH - 32 - 30 - 30 - 1 - 34 - 26) / 30));
   draw();
-  const V = $("vdiv"); V.style.left = (lw + 20) + "px"; V.style.top = colTop + "px"; V.style.height = colH + "px";
+  const V = $("vdiv"); V.style.left = (lw + 20) + "px"; V.style.top = (stripH - 1) + "px"; V.style.height = (colH + colTop - stripH + 1) + "px"; // meets the strip's line as a T (empty-board rev 2)
   setGut();
 }
 function setGut() { const l = $("list"); $("left").style.setProperty("--gut", (l.offsetWidth - l.clientWidth) + "px"); }
@@ -571,7 +571,7 @@ function dcls(d) { return tiny(d) ? "zero" : d < 0 ? "ahead" : "behind"; }
 
 const CATS = { "ANY%": { d: ["NORMAL", "HARD"], s: "GEESE LAKE" }, "ALL STORY ITEMS": { d: ["NORMAL"], s: "CAVE 4" }, "GLITCHLESS": { d: ["PEACEFUL", "NORMAL", "HARD"], s: "GEESE LAKE" } };
 const SPAWNS = ["Main Village South", "Cave 4", "Main Village North", "Center Village", "Geese Lake", "Camping Site", "Pond Camp", "Film Crew Camp", "Cave 2", "Sinkhole", "Yacht", "Main Village Southwest"].map(x => x.toUpperCase());
-let empty = "A";
+let empty = "rev";
 let cat = "ANY%", diff = "HARD", spawn = CATS["ANY%"].s, state = "normal", filter = "mine", selected, compared = null, cmpOwn = "MY BEST", mode = "ONE WINDOW";
 makeData(6);
 
@@ -622,6 +622,7 @@ function drawLeft() {
   const list = $("list"), pin = $("pinned"); list.innerHTML = ""; pin.innerHTML = ""; $("lstatus").innerHTML = "";
   // No "YOU #23 · time" beside BOARD: your row pinned at the top of the list already says it (author, revision 4).
   const rows = filter === "recent" ? runs.slice().sort((a, b) => b.date.localeCompare(a.date)) : filter === "mine" ? mine : runs;
+  const tidy = empty === "rev"; $("left").querySelector(".head").style.display = tidy ? "none" : ""; list.style.borderBottom = tidy ? "0" : "";
   if (empty !== "off") { list.innerHTML = '<div class="emptyline">NO RUNS YET.</div>'; list.style.height = ((ROWS + 1) * 30 + 1) + "px"; $("siteBoard").textContent = ""; return; }
   rows.forEach(r => list.appendChild(entry(r)));
   // No pinned copy of YOU: its own row sticks to the list's top or bottom edge (author, revision 8).
@@ -639,8 +640,7 @@ function segBar(seg) { const w = Math.min(Math.abs(seg) / 40, 1) * 50;
   return seg < 0 ? `<i style="right:50%;width:${w}%;background:var(--green)"></i>` : `<i style="left:50%;width:${w}%;background:var(--red)"></i>`; }
 function drawRight() {
   const R = $("right");
-  R.style.visibility = empty === "A" ? "hidden" : ""; $("vdiv").style.visibility = empty === "A" ? "hidden" : "";
-  if (empty === "today") { R.innerHTML = '<div class="sect">PICKED RUN</div><div class="emptyline">NO RUN TO SHOW YET. PICK A RUN ON THE BOARD.</div>'; return; }
+  if (empty === "today" || empty === "rev") { R.innerHTML = '<div class="sect">PICKED RUN</div><div class="emptyline">NO RUN TO SHOW YET. PICK A RUN ON THE BOARD.</div>'; return; }
   if (empty !== "off") { R.innerHTML = ""; return; }
   const r = selected, run = state === "running", C = cmpTarget(), ct = sum(C.segs);
   const sl = (rows, G) => `<div id="sl">${rows}</div>`;
