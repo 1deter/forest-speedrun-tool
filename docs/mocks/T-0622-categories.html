@@ -3,18 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>T-0622 - the category row when the categories do not fit</title>
-<!-- T-0622 side mock, revision 3 (2026-12-12, author: the categories are speedrun.com's current ones - 7 full-game, 10 with the miscellaneous ones; D wraps at 18, not 14). Revision 2 (2026-12-12; B's box as wide as the longest category): the Runs tab's setup strip and the
-     top of the board, from docs/mocks/T-0622.html rev 10. The edge case (forest-ux,
-     inbox I-0041): with many or long categories the row ran under START RUN and a
-     click on START RUN picked the category under it.
-     Four ways to fit them, each at 1920x1080 and 1024x768 widths in menu units
-     (800 high: 1422 and 1067 wide, 72-unit edges). Rev 2 (author: rev 1 buggy, not
-     showing what each option means): category sets that make every stage happen
-     (incl. the two seen in game), a line under each frame saying what it did, a
-     name wider than the row cut with "...", START RUN on the first line's centre
-     when the row wraps, the board's top under the strip so the push down shows,
-     the dropdown's list no longer clipped. The browser's Montserrat measures
-     within ~3% of the game's (checked against the in-game shots). -->
+<!-- T-0622 side mock, revision 4 (2026-12-12). The edge case (forest-ux, inbox I-0041):
+     with many or long categories the row ran under START RUN and a click on START RUN
+     picked the category under it.
+     Rev 1-3 compared four ways to fit them beside START RUN (shrink+wrap, wrap, one
+     dropdown, scroll; rev 3 with speedrun.com's current categories). Rev 4 (author):
+     START RUN moves down to the end of the difficulty / spawn / compare row, so the
+     categories get the whole width; two ways to show them: wrap, and shrink then wrap.
+     Widths in menu units (800 high: 1920x1080 = 1422 wide, 1024x768 = 1067 wide,
+     72-unit edges); the dropdown boxes at the widths measured in game (1024x768 shot,
+     Slot 1, 2026-12-12). The browser's Montserrat measures within ~3% of the game's. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
@@ -40,42 +38,22 @@
   .frame { position: relative; background: #000; overflow: hidden; user-select: none; }
 
   .strip { margin: 0 72px; padding: 22px 0 14px; border-bottom: 1px solid var(--faint); }
-  .r1 { position: relative; display: flex; align-items: flex-start; gap: 24px; }
-  .cats { display: flex; flex-wrap: nowrap; align-items: baseline; column-gap: 34px; row-gap: 8px; min-width: 0; flex: 1 1 auto; }
+  .cats { display: flex; flex-wrap: nowrap; align-items: baseline; column-gap: 34px; row-gap: 10px; min-height: 40px; align-content: center; }
   .cats span { color: var(--grey); cursor: pointer; text-transform: uppercase; padding-bottom: 3px; border-bottom: 2px solid transparent;
                font-size: 18px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; flex: 0 0 auto; }
   .cats span:hover { color: var(--hover); }
   .cats span.sel { color: var(--white); border-bottom-color: var(--yellow); }
+  .r2 { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 30px; padding: 22px 0 0; }
+  .field { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--grey); letter-spacing: .06em; white-space: nowrap; }
+  .dd { position: relative; height: 32px; box-sizing: border-box; padding: 0 30px 0 12px; border: 1px solid var(--line); color: var(--white);
+        font-size: 14px; letter-spacing: 0; display: flex; align-items: center; gap: 10px; cursor: pointer; text-transform: uppercase; background: #0a0a0a; white-space: nowrap; }
+  .dd::after { content: ""; position: absolute; right: 12px; top: 13px; border: 5px solid transparent; border-top-color: var(--grey); }
+  .dd i { font-style: normal; font-size: 9px; color: var(--grey); letter-spacing: .06em; }
   .primary { flex: 0 0 auto; margin-left: auto; height: 40px; box-sizing: border-box; padding: 0 30px; display: flex; align-items: center; font-size: 17px; font-weight: 500;
              white-space: nowrap; color: var(--yellow); border: 1px solid var(--yellow); cursor: pointer; }
   .primary:hover { background: rgba(227,195,0,0.12); }
-  .r2 { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 30px; padding: 24px 0 0; }
-  .field { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--grey); letter-spacing: .06em; white-space: nowrap; }
-  .dd { position: relative; height: 32px; box-sizing: border-box; padding: 0 30px 0 12px; border: 1px solid var(--line); color: var(--white);
-        font-size: 14px; letter-spacing: 0; display: flex; align-items: center; cursor: pointer; text-transform: uppercase; background: #0a0a0a; white-space: nowrap; }
-  .dd::after { content: ""; position: absolute; right: 12px; top: 13px; border: 5px solid transparent; border-top-color: var(--grey); }
-  /* B: the category as one dropdown at the categories' size; the open list hangs from the box over the page (one panel). */
-  .catfield { flex: 1 1 auto; min-width: 0; }
-  .catdd { height: 40px; font-size: 18px; font-weight: 500; padding: 0 38px 0 14px; flex: 0 1 auto; min-width: 0; } /* as wide as the longest category (rev 3 rule: boxes fit the longest choice), cut to the free width */
-  .catdd .v { overflow: hidden; text-overflow: ellipsis; }
-  .catdd::after { top: 17px; right: 14px; }
-  .catdd .menu { display: none; position: absolute; left: -1px; right: -1px; top: 38px; background: #0a0a0a; border: 1px solid var(--yellow); border-top: none; z-index: 5; }
-  .catdd.open { border-color: var(--yellow); border-bottom-color: transparent; }
-  .catdd.open .menu { display: block; }
-  .catdd .menu div { padding: 9px 14px; font-size: 16px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; }
-  .catdd .menu div:hover { color: var(--hover); }
-  /* C: the row cut before START RUN with a fade; arrows outside the row's two ends */
-  .scrollwrap { position: relative; flex: 1 1 auto; min-width: 0; overflow: hidden; }
-  .scrollwrap .cats { transition: transform .15s; }
-  .fade { position: absolute; top: 0; bottom: 0; width: 70px; pointer-events: none; }
-  .fade.r { right: 0; background: linear-gradient(to right, rgba(0,0,0,0), #000 80%); }
-  .fade.l { left: 0; background: linear-gradient(to left, rgba(0,0,0,0), #000 80%); }
-  .arrow { flex: 0 0 auto; color: var(--dim); font-size: 26px; line-height: 40px; cursor: pointer; padding: 0 2px; }
-  .arrow:hover { color: var(--hover); }
-  .arrow.off { color: #333; cursor: default; }
-  .arrow.l { position: absolute; left: -30px; top: 0; }  /* outside the one left edge */
 
-  /* the top of the board: shows the page moving down and gives an open list room */
+  /* the top of the board: shows the page moving down */
   .board { margin: 0 72px; padding: 18px 0 0; }
   .board .sect { display: flex; align-items: baseline; gap: 24px; font-size: 18px; font-weight: 500; color: var(--yellow); }
   .board .sect span { font-size: 15px; color: var(--grey); }
@@ -86,25 +64,17 @@
 </style>
 </head>
 <body>
-<h1>Runs tab: the category row when the categories do not fit beside START RUN</h1>
-<p class="sub">The setup strip and the top of the board from the okayed mock (docs/mocks/T-0622.html rev 10). Today the categories run on under START RUN, so a click on START RUN can pick the category under it (inbox I-0041). Every option below keeps every category's click area clear of START RUN, and cuts a name wider than the whole row with "...". The categories are the ones on the official speedrun.com board today; pick the 7 full-game ones or all 10; the blue line under each frame says what that option did with it. Frames are scaled to the page width.</p>
+<h1>Runs tab: START RUN on the dropdown row, the categories wrapping above it</h1>
+<p class="sub">The setup strip and the top of the board from the okayed mock (docs/mocks/T-0622.html rev 10), changed as you asked: START RUN moves down to the end of the DIFFICULTY / PLANE SPAWN / COMPARE TO row, so the categories have the whole width and wrap onto a second line when they do not fit. Two ways: always full size, or shrink first. The categories are the ones on the official speedrun.com board today; the blue line under each frame says what happened. Frames are scaled to the page width.</p>
 <div class="bar" id="sets"></div>
 
-<h2>D - shrink to fit, as the tabs do, then wrap</h2>
-<p class="note">The categories step down 18 -> 16 -> 14 (the gap with them). If they do not fit on one line even at 14, they go back to 18 and wrap onto a second line (as A); START RUN stays on the first line, the rest of the page moves down.</p>
-<div class="pair" data-opt="D"></div>
+<h2>Wrap - always full size</h2>
+<p class="note">The categories stay at 18; the ones that do not fit go onto a second line and the rest of the page moves down.</p>
+<div class="pair" data-opt="wrap"></div>
 
-<h2>A - wrap to a second line</h2>
-<p class="note">Always 18. The categories that do not fit go onto a second line; START RUN stays on the first line, the rest of the page moves down.</p>
-<div class="pair" data-opt="A"></div>
-
-<h2>B - one category dropdown</h2>
-<p class="note">While they fit, the categories as today. When they do not, one CATEGORY box at the categories' size; click it: the list hangs from the box over the page, the other categories only, as the other dropdowns.</p>
-<div class="pair" data-opt="B"></div>
-
-<h2>C - scroll the row sideways</h2>
-<p class="note">Always 18, always one line. The row is cut before START RUN with a fade; the arrows (and the mouse wheel over the row) move it. The picked category is scrolled into view when the tab opens.</p>
-<div class="pair" data-opt="C"></div>
+<h2>Shrink, then wrap</h2>
+<p class="note">The categories step down 18 -> 16 -> 14 (the gap with them) to stay on one line, as the tabs do; if 14 is still too wide they wrap at 14.</p>
+<div class="pair" data-opt="shrink"></div>
 
 <script>
 // The categories on the official speedrun.com board today (author's screenshot, 2026-12-12):
@@ -116,21 +86,19 @@ const SETS = [
   { id: "all", label: "speedrun.com: all 10 (with Bathrobe%, Shark%, Inbounds%)", cats: MAIN.concat(MISC).map(c => c.toUpperCase()) },
 ];
 const SIZES = [{ w: 1422, label: "1920x1080 (1422 x 800 units)" }, { w: 1067, label: "1024x768 (1067 x 800 units)" }];
-let set = SETS[0], picked = {}, openB = null;
+let set = SETS[0], picked = {};
 const $$ = s => [...document.querySelectorAll(s)];
 
 document.getElementById("sets").innerHTML = "Categories: " + SETS.map(s => `<button data-id="${s.id}">${s.label}</button>`).join("");
-$$("#sets button").forEach(b => b.onclick = () => { set = SETS.find(s => s.id === b.dataset.id); openB = null; render(); });
+$$("#sets button").forEach(b => b.onclick = () => { set = SETS.find(s => s.id === b.dataset.id); render(); });
 
-function strip(opt, cats, sel) {
+function strip(cats, sel) {
   const spans = cats.map(c => `<span class="${c === sel ? "sel" : ""}" title="${c}">${c}</span>`).join("");
-  const r1 = opt === "C"
-    ? `<span class="arrow l off">&lsaquo;</span><div class="scrollwrap"><div class="cats">${spans}</div><div class="fade l"></div><div class="fade r"></div></div><span class="arrow r">&rsaquo;</span>`
-    : `<div class="cats">${spans}</div>`;
-  return `<div class="strip"><div class="r1">${r1}<div class="primary">START RUN</div></div>
-    <div class="r2"><div class="field">DIFFICULTY <div class="dd">NORMAL</div></div>
-    <div class="field">PLANE SPAWN <div class="dd">GEESE LAKE</div></div>
-    <div class="field">COMPARE TO <div class="dd">MY BEST</div></div></div></div>
+  return `<div class="strip"><div class="cats">${spans}</div>
+    <div class="r2"><div class="field">DIFFICULTY <div class="dd" style="width:106px">NORMAL</div></div>
+    <div class="field">PLANE SPAWN <div class="dd" style="width:259px">MAIN VILLAGE SOUTH <i>SUGGESTED</i></div></div>
+    <div class="field">COMPARE TO <div class="dd" style="width:171px">MY BEST</div></div>
+    <div class="primary">START RUN</div></div></div>
     <div class="board"><div class="sect">BOARD <span class="sel">TOP TIMES</span><span>RECENT</span><span>MY RUNS</span></div>
     <div class="head"><span>#</span><span>RUNNER</span><span>TIME</span></div>
     <div class="row"><span>1</span><span>BIRCHWOOD</span><span>25:00.000</span></div>
@@ -141,67 +109,18 @@ function strip(opt, cats, sel) {
 
 const fits = row => row.scrollWidth <= row.clientWidth + 0.5;
 const lines = row => new Set([...row.querySelectorAll("span")].map(s => Math.round(s.offsetTop))).size;
-const cut = row => [...row.querySelectorAll("span")].filter(s => s.scrollWidth > s.clientWidth + 0.5).length;
 function setSize(row, px) { row.querySelectorAll("span").forEach(s => s.style.fontSize = px + "px"); row.style.columnGap = Math.round(34 * px / 18) + "px"; }
-// The first line of categories on START RUN's centre line (also when the row wraps).
-function centre(fr) {
-  const row = fr.querySelector(".cats"), first = row && row.querySelector("span"), st = fr.querySelector(".primary");
-  if (!first) return;
-  row.style.paddingTop = "0px";
-  const want = (40 - first.offsetHeight) / 2;
-  row.style.paddingTop = Math.max(0, want) + "px";
-}
 
-function fit(opt, fr, cats, sel) {
-  let row = fr.querySelector(".cats");
-  const tail = () => (cut(row) ? `, ${cut(row)} name cut with "..."` : "");
-  if (opt === "D") {
-    for (const px of [18, 16, 14]) {
-      setSize(row, px);
-      if (fits(row)) { centre(fr); return px === 18 ? "fits at 18: unchanged" : `shrunk to ${px}, one line${tail()}`; }
-    }
-    setSize(row, 18); row.style.flexWrap = "wrap"; centre(fr);   // wrapping anyway: back to 18 (shrinking then wrapping is the worst of both)
-    return `does not fit even at 14: wrapped onto ${lines(row)} lines at 18${tail()}`;
+function fit(opt, fr) {
+  const row = fr.querySelector(".cats");
+  const sizes = opt === "shrink" ? [18, 16, 14] : [18];
+  for (const px of sizes) {
+    setSize(row, px);
+    if (fits(row)) return px === 18 ? "fits on one line at 18" : `shrunk to ${px}, one line`;
   }
-  if (opt === "A") {
-    if (fits(row)) { centre(fr); return "fits at 18: unchanged"; }
-    row.style.flexWrap = "wrap"; centre(fr);
-    return `wrapped onto ${lines(row)} lines at 18${tail()}`;
-  }
-  if (opt === "B") {
-    if (fits(row)) { centre(fr); return "fits at 18: unchanged"; }
-    const others = cats.filter(c => c !== sel).map(c => `<div title="${c}">${c}</div>`).join("");
-    row.outerHTML = `<div class="field catfield">CATEGORY <div class="dd catdd"><span class="v">${sel}</span><div class="menu">${others}</div></div></div>`;
-    const dd = fr.querySelector(".catdd"), key = fr.dataset.key;
-    const ctx = document.createElement("canvas").getContext("2d"); ctx.font = "500 18px Montserrat, 'Segoe UI', Arial";
-    dd.style.width = Math.ceil(Math.max(...cats.map(c => ctx.measureText(c).width)) + 52) + "px";
-    if (openB === key) dd.classList.add("open");
-    dd.onclick = e => {
-      if (e.target.parentNode.classList.contains("menu")) { picked.B = e.target.textContent; openB = null; render(); return; }
-      openB = openB === key ? null : key; render();
-    };
-    return `does not fit: one CATEGORY box (${cats.length} categories; click it)`;
-  }
-  // C
-  const wrap = fr.querySelector(".scrollwrap"), l = fr.querySelector(".arrow.l"), r = fr.querySelector(".arrow.r");
-  centre(fr);
-  const max = Math.max(0, row.scrollWidth - wrap.clientWidth);
-  if (max === 0) { l.remove(); r.remove(); fr.querySelectorAll(".fade").forEach(f => f.remove()); return "fits at 18: unchanged"; }
-  let x = 0;
-  const selEl = row.querySelector(".sel");
-  if (selEl.offsetLeft + selEl.offsetWidth > wrap.clientWidth - 70) x = selEl.offsetLeft - 40;
-  const hidden = () => [...row.querySelectorAll("span")].filter(s => s.offsetLeft - x >= wrap.clientWidth - 40 || s.offsetLeft - x + s.offsetWidth <= 0).length;  // wholly out of view (under the fade counts)
-  const did = fr.parentNode.querySelector(".did");
-  const go = v => {
-    x = Math.max(0, Math.min(max, v)); row.style.transform = `translateX(${-x}px)`;
-    l.classList.toggle("off", x === 0); r.classList.toggle("off", x === max);
-    fr.querySelector(".fade.l").style.display = x === 0 ? "none" : ""; fr.querySelector(".fade.r").style.display = x === max ? "none" : "";
-    if (did) did.textContent = `does not fit: scrolls (${hidden()} of ${cats.length} wholly out of view now; use the arrows or the wheel)`;
-  };
-  l.onclick = () => go(x - 300); r.onclick = () => go(x + 300);
-  wrap.addEventListener("wheel", e => { e.preventDefault(); go(x + (e.deltaY || e.deltaX)); }, { passive: false });
-  setTimeout(() => go(x));
-  return "does not fit: scrolls";
+  row.style.flexWrap = "wrap";
+  const px = sizes[sizes.length - 1];
+  return `wrapped onto ${lines(row)} lines at ${px}`;
 }
 
 function render() {
@@ -210,9 +129,11 @@ function render() {
   for (const host of $$(".pair")) {
     const opt = host.dataset.opt;
     const sel = cats.includes(picked[opt]) ? picked[opt] : cats[0];
-    host.innerHTML = SIZES.map((s, i) => `<div><div class="cap">${s.label}</div><div class="frame" data-key="${opt}${i}" style="width:${s.w}px;zoom:${zoom}">${strip(opt, cats, sel)}</div><div class="did"></div></div>`).join("");
+    host.innerHTML = SIZES.map(s => `<div><div class="cap">${s.label}</div><div class="frame" style="width:${s.w}px;zoom:${zoom}">${strip(cats, sel)}</div><div class="did"></div></div>`).join("");
     host.querySelectorAll(".frame").forEach(fr => {
-      const said = fit(opt, fr, cats, sel);
+      let said = fit(opt, fr);
+      const r2 = fr.querySelector(".r2"), st = fr.querySelector(".primary");
+      if (st.offsetTop > r2.querySelector(".field").offsetTop + 10) said += "; START RUN does not fit beside the dropdowns, so it drops under them";
       fr.parentNode.querySelector(".did").textContent = said;
       fr.querySelectorAll(".cats span").forEach(sp => sp.onclick = () => { picked[opt] = sp.textContent; render(); });
     });
