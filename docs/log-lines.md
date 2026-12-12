@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-277 prefixes from 1092 log calls.
+277 prefixes from 1093 log calls.
 
 ## `ActionReaders`
 
@@ -494,12 +494,13 @@ Written by DeathHooks.cs, DeathTools.cs; info / warning.
 ## `Deaths`
 
 Meaning: Death practice toggles: god mode on / off and the practice toggles in force.
-Written by DeathModule.cs, DeathReloadModule.cs; info.
+Written by DeathModule.cs, DeathReloadModule.cs; info / warning.
 
 - info `Deaths: god mode off.`
 - info `Deaths: god mode on (Cheats.GodMode).`
 - info `Deaths: practice toggles on -<..>.`
 - info `Deaths: OnDeath '<before>' read as <_choiceCfg.Value>`
+- warning `Deaths: ending the timer's attempt failed (the reload goes on): <e.Message>`
 
 ## `Delete`
 

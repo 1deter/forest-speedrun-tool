@@ -269,8 +269,10 @@ namespace ForestOverlay.Tests
         [Fact]
         public void AReloadOnDeathEndsThePracticeTimersAttempt()
         {
-            Assert.True(DeathPlan.SaveReloadEndsPracticeAttempt(true));
-            Assert.False(DeathPlan.SaveReloadEndsPracticeAttempt(false));   // nothing timed
+            Assert.True(DeathPlan.SaveReloadEndsPracticeAttempt(true, false, true));
+            Assert.False(DeathPlan.SaveReloadEndsPracticeAttempt(true, false, false));   // nothing timed
+            Assert.False(DeathPlan.SaveReloadEndsPracticeAttempt(true, true, true));     // an official run mode run: run mode ends it
+            Assert.False(DeathPlan.SaveReloadEndsPracticeAttempt(false, false, true));   // the Race profile's timer: not the practice timer
             // A spot's restore and the revive end it by placing the player (RunTimerModule.PlaceAtSpot).
         }
 

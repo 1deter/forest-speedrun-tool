@@ -324,9 +324,18 @@ namespace ForestOverlay.Modules
             if (_pendingEndAttempt)
             {
                 _pendingEndAttempt = false;
-                // The practice run timer's attempt ends with the save's reload (T-0558).
-                if (Ctx.Timer != null && DeathPlan.SaveReloadEndsPracticeAttempt(Ctx.Timer.TimerMs() >= 0))
-                    Ctx.Timer.EndAttemptForReload("reload on death");
+                // The practice run timer's attempt ends with the save's reload
+                // (T-0558); a failure here must not stop the reload.
+                try
+                {
+                    if (Ctx.Timer != null && DeathPlan.SaveReloadEndsPracticeAttempt(
+                            Ctx.DeathTools != null, Ctx.Run.Active, Ctx.Timer.TimerMs() >= 0))
+                        Ctx.Timer.EndAttemptForReload("reload on death");
+                }
+                catch (System.Exception e)
+                {
+                    Ctx.Log.LogWarning("Deaths: ending the timer's attempt failed (the reload goes on): " + e.Message);
+                }
             }
 
             if (_pendingRevive)

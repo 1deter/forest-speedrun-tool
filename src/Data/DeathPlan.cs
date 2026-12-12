@@ -232,11 +232,14 @@ namespace ForestOverlay.Data
         /// practice run timer's current attempt (author 2026-12-12, T-0558).
         /// A spot's restore and the revive's teleport end it already, by
         /// placing the player at the spot (OnRestartStarting, PlaceAtSpot);
-        /// this is the save reload's end, asked when it starts. `timerRunning`:
-        /// a timed attempt is open.
-        public static bool SaveReloadEndsPracticeAttempt(bool timerRunning)
+        /// this is the save reload's end, asked when it starts. Only the
+        /// practice file's timer (`practiceTools`: the Practice profile) and
+        /// never a run mode run (`runActive`: the Race profile's timer times
+        /// official runs, which run mode ends itself). `timerRunning`: a
+        /// timed attempt is open.
+        public static bool SaveReloadEndsPracticeAttempt(bool practiceTools, bool runActive, bool timerRunning)
         {
-            return timerRunning;
+            return practiceTools && !runActive && timerRunning;
         }
 
         /// Run mode, each tick: end the open attempt now - a reset's reload
