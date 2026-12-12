@@ -109,21 +109,22 @@ namespace ForestOverlay.Modules
             List<RunCategory> cats = rm.Categories;
             SyncCategoryText(cats);
             if (cats.Count == 0) T(0, 8f, w, 24f, "No run categories yet.", 14, TextAnchor.MiddleLeft, CDim);
-            float x = 0f;
+            string startLabel = StartLabel(rm);
+            float bw = StartWidth(startLabel);
+            CategoryRowLayout row = CategoryRowOf(cats, w - bw - CategoryRowLayout.StartGap);
             for (int i = 0; i < cats.Count; i++)
             {
                 bool sel = cats[i] == cat;
-                float tw = _catW[i];
-                Rect r = new Rect(x, 8f, tw, 26f);
+                float x = row.X[i], tw = row.W[i], top = row.LineTop(row.Line[i]);
+                Rect r = new Rect(x, top + CategoryRowLayout.TextTop, tw, CategoryRowLayout.TextH);
                 bool hot = Hover(r) && editable;
                 GUI.enabled = guiWas && editable;
-                WinPx.Label(r, _catText[i], St(18, TextAnchor.MiddleLeft, sel ? CWhite : hot ? CHover : CGrey));
-                if (sel && Repaint) Fill(new Rect(x, 34f, tw, 2f), UiKit.Accent);
+                WinPx.Label(r, row.Cut[i] ? _catCut[i] : _catText[i], St(row.Size, TextAnchor.MiddleLeft, sel ? CWhite : hot ? CHover : CGrey));
+                if (sel && Repaint) Fill(new Rect(x, top + 34f, tw, 2f), UiKit.Accent);
                 if (Click(r) && !sel) rm.PickCategory(cats[i]);
                 GUI.enabled = guiWas;
-                x += tw + 34f;
             }
-            DrawStartMenu(w, rm);
+            DrawStartMenu(w, rm, startLabel, bw);
 
             // --- row 2: difficulty, plane spawn, compare to ---
             if (newGame)
@@ -141,7 +142,7 @@ namespace ForestOverlay.Modules
                 _mlabCmpW = WinPx.CalcSize(ls, LabCmp).x;
             }
             bool cmpLocked = _timer != null && _timer.ComparisonLocked;
-            float fx = 0f, fy = 64f, cmpX = 0f;
+            float fx = 0f, fy = CategoryRowLayout.DropdownTop(row.Lines), cmpX = 0f;   // 64 for one line; the wrapped lines move it down
             bool wasEnabled = GUI.enabled;
             if (newGame && _diffChoices != null && _diffChoices.Length > 1)
             {
@@ -206,14 +207,48 @@ namespace ForestOverlay.Modules
             return at;
         }
 
-        private void DrawStartMenu(float w, RunModeModule rm)
+        private string StartLabel(RunModeModule rm)
         {
-            bool open = rm.AttemptOpen, busy = rm.StartBusy;
+            bool byHandOn = !rm.StripNewGame && rm.RunModeOn;
+            return rm.StartBusy ? "STARTING..." : byHandOn ? "RUN MODE ON" : rm.AttemptOpen ? "RESTART RUN" : "START RUN";
+        }
+
+        private string _startW_for; private float _startW_k = -1f, _startW;
+        private float StartWidth(string label)
+        {
+            if (_startW_for != label || _startW_k != WinPx.K)
+            {
+                _startW_for = label; _startW_k = WinPx.K;
+                _startW = WidthOf(label, St(17, TextAnchor.MiddleCenter, CAccent)) + 60f;
+            }
+            return _startW;
+        }
+
+        // The categories' layout (CategoryRowLayout: shrink 18 -> 16 -> 14, else wrap), cached until the names, the
+        // scale or the room beside START RUN change; a name wider than the room is cut once, here.
+        private CategoryRowLayout _catRow;
+        private float _catRowAvail = -1f, _catRowK = -1f;
+        private GUIContent[] _catCut = new GUIContent[0];
+
+        private CategoryRowLayout CategoryRowOf(List<RunCategory> cats, float avail)
+        {
+            if (_catRow != null && _catRowAvail == avail && _catRowK == WinPx.K) return _catRow;
+            _catRowAvail = avail; _catRowK = WinPx.K;
+            _catRow = CategoryRowLayout.Compute(_catWs, cats.Count, avail);
+            _catCut = new GUIContent[cats.Count];
+            GUIStyle s = St(_catRow.Size, TextAnchor.MiddleLeft, CWhite);
+            for (int i = 0; i < cats.Count; i++)
+                if (_catRow.Cut[i])
+                    _catCut[i] = new GUIContent(TextCut.Ellipsis(_catText[i].text, avail - 2f, delegate(string t) { return WidthOf(t, s); }));
+            return _catRow;
+        }
+
+        private void DrawStartMenu(float w, RunModeModule rm, string label, float bw)
+        {
+            bool busy = rm.StartBusy;
             string why = rm.StartBlockedReason;
             bool byHandOn = !rm.StripNewGame && rm.RunModeOn;
             bool enabled = !busy && why.Length == 0 && !byHandOn;
-            string label = busy ? "STARTING..." : byHandOn ? "RUN MODE ON" : open ? "RESTART RUN" : "START RUN";
-            float bw = WidthOf(label, St(17, TextAnchor.MiddleCenter, CAccent)) + 60f;
             Rect r = new Rect(w - bw, 0f, bw, 40f);
             bool hot = enabled && Hover(r);
             if (Repaint)

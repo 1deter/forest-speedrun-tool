@@ -223,3 +223,71 @@ namespace ForestOverlay.Data
         }
     }
 }
+
+namespace ForestOverlay.Data
+{
+    /// The Runs tab's category row beside START RUN (T-0622, I-0041; the side mock
+    /// docs/mocks/T-0622-categories.html rev 3, option D). The categories step down
+    /// 18 -> 16 -> 14 (the gap with them) to stay on one line; if 14 does not fit
+    /// they go back to 18 and wrap, START RUN staying on the first line's centre.
+    /// Nothing reaches past `Avail`, so no click area touches START RUN; a name
+    /// wider than `Avail` is cut ("..." via TextCut). Pure and cached by the caller.
+    public sealed class CategoryRowLayout
+    {
+        public static readonly int[] Sizes = { 18, 16, 14 };
+        public static readonly float[] Gaps = { 34f, 30f, 26f };
+        /// START RUN's height: its line's band (the first line's centre is its centre).
+        public const float BandH = 40f;
+        /// A category's click rect: top inside the band and height.
+        public const float TextTop = 8f, TextH = 26f;
+        /// Pitch of wrapped lines: the underline (band top + 36) to the next text top is TextTop, as above the first line.
+        public const float LinePitch = 36f;
+        /// From the row's last band to the dropdown row (and from the tabs to the first band's text: the page's own gap).
+        public const float BelowGap = 24f;
+        /// Between the last category and START RUN.
+        public const float StartGap = 24f;
+
+        public int Step;          // index into Sizes / Gaps; wrapped rows are at step 0
+        public bool Wrapped;
+        public int Lines;
+        public int[] Line;        // per category
+        public float[] X, W;      // per category: left edge and click / text width (cut to Avail)
+        public bool[] Cut;
+        public float Avail;
+
+        public int Size { get { return Sizes[Step]; } }
+
+        /// Added to every y below the row (the dropdown row, the board, the divider).
+        public float Extra { get { return (Lines - 1) * LinePitch; } }
+
+        /// The dropdown row's top for a layout of `lines` lines.
+        public static float DropdownTop(int lines) { return (lines - 1) * LinePitch + BandH + BelowGap; }
+
+        public float LineTop(int line) { return line * LinePitch; }
+
+        /// widths[step][i]: each category's measured width at that step's size.
+        public static CategoryRowLayout Compute(float[][] widths, int count, float avail)
+        {
+            CategoryRowLayout l = new CategoryRowLayout();
+            l.Avail = avail; l.Lines = 1;
+            l.Line = new int[count]; l.X = new float[count]; l.W = new float[count]; l.Cut = new bool[count];
+            int step = -1;
+            for (int s = 0; s < Sizes.Length && s < widths.Length; s++)
+                if (MenuTabs.RowWidth(widths[s], count, Gaps[s]) <= avail) { step = s; break; }
+            l.Wrapped = step < 0;
+            l.Step = step < 0 ? 0 : step;
+            float[] w = widths[l.Step];
+            float gap = Gaps[l.Step], x = 0f;
+            int line = 0;
+            for (int i = 0; i < count; i++)
+            {
+                float tw = Math.Min(w[i], avail);
+                if (x > 0f && x + tw > avail) { x = 0f; line++; }
+                l.Line[i] = line; l.X[i] = x; l.W[i] = tw; l.Cut[i] = w[i] > avail;
+                x += tw + gap;
+            }
+            l.Lines = line + 1;
+            return l;
+        }
+    }
+}

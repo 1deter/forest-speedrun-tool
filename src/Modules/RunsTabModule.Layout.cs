@@ -195,6 +195,7 @@ namespace ForestOverlay.Modules
         private string[] _catNames = new string[0];
         private float[] _catW = new float[0];
         private float _catK = -1f;
+        private float[][] _catWs = new float[CategoryRowLayout.Sizes.Length][];   // widths at each step's size (the menu's row)
 
         private RunCategory _diffFor;
         private string[] _diffChoices;
@@ -354,12 +355,19 @@ namespace ForestOverlay.Modules
             _catNames = new string[cats.Count];
             _catText = new GUIContent[cats.Count];
             _catW = new float[cats.Count];
+            _catRow = null;
+            for (int k = 0; k < _catWs.Length; k++) _catWs[k] = new float[cats.Count];
             GUIStyle s = St(18, TextAnchor.MiddleLeft, CWhite);
             for (int i = 0; i < cats.Count; i++)
             {
                 _catNames[i] = cats[i].Name;
                 _catText[i] = new GUIContent((cats[i].Name ?? "").ToUpperInvariant());
                 _catW[i] = WinPx.CalcSize(s, _catText[i]).x + 2f;
+            }
+            for (int k = 0; k < _catWs.Length; k++)
+            {
+                GUIStyle sk = St(CategoryRowLayout.Sizes[k], TextAnchor.MiddleLeft, CWhite);
+                for (int i = 0; i < cats.Count; i++) _catWs[k][i] = WinPx.CalcSize(sk, _catText[i]).x + 2f;
             }
         }
 
