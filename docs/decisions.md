@@ -1593,8 +1593,12 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   tasks/notes/T-0645.md): the To Do List plus the "100% Unique
   collection - With Good Ending" list. speedrun.com's extra lines (the
   nature guide, the passenger manifest) are not the rule. What follows
-  for `collectibles/100-percent.txt`: Megan Crayons, Sinkhole Sketch and
-  the three keycard polaroids are not required (not in the ruling); the
-  Timmy drawings required are pieces 1, 2, 3, 5, 6, 8, 9, 10; "x4
-  Schematic" and "Latin Paper" are required and still need their game
-  items named.
+  for `collectibles/100-percent.txt`: Megan Crayons and the three keycard
+  polaroids are not required (not in the ruling); the Timmy drawings
+  required are pieces 1, 2, 3, 5, 6, 8, 9, 10. The author named the two
+  unmapped lines: "x4 Schematic" is the four build pages (by name
+  PageChurch / PageGlider / PageRollercoaster / PageTower, 308-311; ids
+  to confirm, rule 7) and "Latin Paper" is the wiki's Latin Paper
+  (theforest.fandom.com/wiki/Latin_Paper: Cave 1, crucifix + Latin notes
+  + sinkhole sketch, also called Sinkhole Sketch) - the file's Sinkhole
+  Sketch (154), which stays required under the ruling's name.
