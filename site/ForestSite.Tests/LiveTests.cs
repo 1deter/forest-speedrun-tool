@@ -14,6 +14,20 @@ public sealed class LiveSessionTests
     private LiveSessions New() => new(() => _now);
 
     [Fact]
+    public void OutputStaysUnderTheCap_EvenAfterOneBigAppend()
+    {
+        var live = New();
+        var o = live.Open("1.2.3.4");
+        string line = new string('x', 99) + "\n";
+        for (int i = 0; i < 40; i++) live.AddOutput(o.Secret, string.Concat(Enumerable.Repeat(line, 2000)));
+        live.AddOutput(o.Secret, string.Concat(Enumerable.Repeat(line, 20000)));   // 2 MB in one go
+        var read = live.ReadOutput(o.Code, 0);
+        Assert.True(Encoding.UTF8.GetByteCount(read.Text) <= LiveSessions.MaxOutput);
+        Assert.Equal(read.Offset, live.List().Single().OutBytes);
+        Assert.Equal(40L * 200000 + 2000000, read.Offset);
+    }
+
+    [Fact]
     public void LinesGoOnceAndOutputReadsByOffset()
     {
         var live = New();
@@ -190,6 +204,52 @@ public sealed class LiveApiTests : IDisposable
         var r = new HttpRequestMessage(m, path) { Content = body };
         r.Headers.Add("X-Admin-Token", token);
         return r;
+    }
+
+    private sealed class Chunked : HttpContent
+    {
+        private readonly int _bytes;
+        public Chunked(int bytes) { _bytes = bytes; }
+        protected override async Task SerializeToStreamAsync(Stream s, System.Net.TransportContext c)
+        {
+            var b = new byte[8192];
+            Array.Fill(b, (byte)'x');
+            for (int n = 0; n < _bytes; n += b.Length) await s.WriteAsync(b);
+        }
+        protected override bool TryComputeLength(out long length) { length = 0; return false; }
+    }
+
+    [Fact]
+    public async Task ChunkedOutputPostPastTheLimitIsRefused()
+    {
+        var j = JsonNode.Parse(await (await _http.PostAsync("/api/live/open", null)).Content.ReadAsStringAsync());
+        string code = (string)j["code"], secret = (string)j["secret"];
+        var big = await _http.SendAsync(Game(HttpMethod.Post, "/api/live/out", secret, new Chunked(LiveSessions.MaxOutPost * 2)));
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, big.StatusCode);
+        var read = await _http.SendAsync(Author(HttpMethod.Get, "/api/admin/live/" + code + "/out?after=0"));
+        Assert.Equal("", await read.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task OnlyTheOwnerUsesLiveSessions_AndTheLogKeepsNoCode()
+    {
+        var j = JsonNode.Parse(await (await _http.PostAsync("/api/live/open", null)).Content.ReadAsStringAsync());
+        string code = (string)j["code"];
+        var made = await _http.SendAsync(Author(HttpMethod.Post, "/api/admin/admins", new StringContent("maks")));
+        string named = (string)JsonNode.Parse(await made.Content.ReadAsStringAsync())["token"];
+
+        foreach (var (m, path) in new[] { (HttpMethod.Get, "/api/admin/live"), (HttpMethod.Post, "/api/admin/live/" + code + "/send"),
+                                          (HttpMethod.Get, "/api/admin/live/" + code + "/out"), (HttpMethod.Get, "/api/admin/live/" + code + "/file/a"),
+                                          (HttpMethod.Post, "/api/admin/live/" + code + "/close") })
+            Assert.Equal(HttpStatusCode.Forbidden, (await _http.SendAsync(Author(m, path, m == HttpMethod.Post ? new StringContent("status") : null, named))).StatusCode);
+
+        Assert.Equal(HttpStatusCode.OK, (await _http.SendAsync(Author(HttpMethod.Get, "/api/admin/live"))).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await _http.SendAsync(Author(HttpMethod.Post, "/api/admin/live/" + code + "/send", new StringContent("status")))).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await _http.SendAsync(Author(HttpMethod.Post, "/api/admin/live/" + code + "/close"))).StatusCode);
+
+        string log = await (await _http.SendAsync(Author(HttpMethod.Get, "/api/admin/log"))).Content.ReadAsStringAsync();
+        Assert.Contains("/api/admin/live/*/send", log);
+        Assert.DoesNotContain(code, log);
     }
 
     [Fact]
