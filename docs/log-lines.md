@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-278 prefixes from 1110 log calls.
+278 prefixes from 1117 log calls.
 
 ## `ActionReaders`
 
@@ -2659,9 +2659,16 @@ Written by UpdaterPatcher.cs, UpdateChecker.cs, UpdaterInstaller.cs; info / warn
 ## `Upload`
 
 Meaning: A run upload to the site: how many new / already there, refused, or retried.
-Written by PracticeModule.cs, RunUploadModule.cs; info / warning.
+Written by PracticeModule.cs, RunUploadModule.Hold.cs, RunUploadModule.cs; info / warning.
 
 - info `Upload: opened '<s.Id>' on the website.`
+- warning `Upload: held runs not shown - token refused (401).`
+- warning `Upload: held runs not shown yet: <..>; retry in 30 s.`
+- info `Upload: held runs shown - <runs> run(s) and <attempts> attempt(s) are on the website's lists now.`
+- info `Upload: hold back <..>`
+- info `Upload: hold back off - nothing was ever uploaded, so nothing to show.`
+- warning `Upload: sent.txt not updated after the release: <ex.Message>`
+- warning `Upload: the held count was not read: <..>.`
 - info `Upload: <name> -> <added> new, <existing> already on the site<..>.`
 - warning `Upload: <name> not sent: <..>; retry in <..> s.`
 - warning `Upload: <name> refused - <why> (moved to uploads/refused).`

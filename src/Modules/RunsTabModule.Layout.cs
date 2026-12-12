@@ -1225,6 +1225,7 @@ namespace ForestOverlay.Modules
             {
                 _upload.RefreshText();
                 y += DimText(0, y, w, _upload.StatusContent) + 2f;
+                y = _upload.DrawHold(y, w);
             }
             if (_problems != null)
             {

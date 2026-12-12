@@ -107,6 +107,8 @@ namespace ForestOverlay.Modules
             _postPbs = ctx.Config.Bind("Site", "PostPbsToDiscord", false,
                 "When an uploaded run is a new personal best, the website may post it to its Discord channel. Off = never.");
 
+            InitHold(ctx.Config);
+
             string root = Path.Combine(ctx.ConfigDirectory, "uploads");
             _pendingDir = Path.Combine(root, "pending");
             _refusedDir = Path.Combine(root, "refused");
@@ -267,6 +269,7 @@ namespace ForestOverlay.Modules
             {
                 SegmentBundle b = new SegmentBundle();
                 b.Segment = segment;
+                b.Hold = HoldBackOn;   // stamped when the run finishes: a run queued offline keeps it (T-0292)
                 b.Exported = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
                 b.PluginVersion = OverlayPlugin.PluginVersion;
                 b.Attempts.AddRange(runTexts);
@@ -289,6 +292,7 @@ namespace ForestOverlay.Modules
         public override void Tick()
         {
             TickAttempts();
+            TickHold();
             TickMove();
             if (_busy || !_enabled.Value || _tokenBad || Time.unscaledTime < _nextTry) return;
             _nextTry = Time.unscaledTime + 5f;
@@ -647,6 +651,7 @@ namespace ForestOverlay.Modules
             if (_stateText.text != s) _stateText.text = s;
             string t = " Upload finished runs to " + HostName();
             if (_toggleText.text != t) _toggleText.text = t;
+            RefreshHoldText();
         }
 
         // --- the one-time question (T-0457) ------------------------------------------
@@ -776,6 +781,7 @@ namespace ForestOverlay.Modules
             // (The practice file's Runs tab keeps this switch for the runs alone; the run file's
             // Runs tab uses SetUploads, runs and attempts together.)
             y += 22f;
+            y = DrawHold(y, w);
             y += UiText.Draw(0, y, w, _stateText);
 
             if (WinPx.Button(new Rect(0, y + 2, 200, 22), "Upload this spot's saved runs")) { EnqueueSaved(); _nextText = 0f; }

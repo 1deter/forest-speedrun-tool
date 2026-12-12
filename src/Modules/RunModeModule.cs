@@ -67,6 +67,7 @@ namespace ForestOverlay.Modules
         private bool _builtActive, _builtReport;
         private int _builtAttempt, _builtFlags, _builtHash, _builtForeign, _builtCheats, _builtMoves;
         private string _builtEnded, _builtWatch;
+        private bool _builtHold;
         private float _nextText;
 
         public override void Initialise(ModuleContext ctx)
@@ -410,21 +411,22 @@ namespace ForestOverlay.Modules
             int foreign = hasReport ? _report.ForeignPatches.Count : 0;
             int cheats = hasReport ? _report.Cheats.Count : 0;
             string ended = Ctx.Run.EndedWhy, watch = MoveWatch.Status;
+            bool hold = _upload != null && _upload.HoldBackOn;
             if (_built && active == _builtActive && attempt == _builtAttempt && flags == _builtFlags &&
                 string.Equals(ended, _builtEnded) && hasReport == _builtReport && hash == _builtHash &&
                 foreign == _builtForeign && cheats == _builtCheats &&
-                moveCount == _builtMoves && string.Equals(watch, _builtWatch)) return;
+                moveCount == _builtMoves && string.Equals(watch, _builtWatch) && hold == _builtHold) return;
             _built = true;
             _builtActive = active; _builtAttempt = attempt; _builtFlags = flags; _builtEnded = ended;
             _builtReport = hasReport; _builtHash = hash; _builtForeign = foreign; _builtCheats = cheats;
-            _builtMoves = moveCount; _builtWatch = watch;
+            _builtMoves = moveCount; _builtWatch = watch; _builtHold = hold;
 
             string state;
             if (Ctx.Run.Active)
                 state = "Run mode: ON - attempt " + Ctx.Run.Attempt + (Ctx.Run.Started.Length > 0 ? " (" + Ctx.Run.Started + ")" : "");
             else
                 state = "Run mode: off" + (Ctx.Run.EndedWhy.Length > 0 ? " (ended: " + Ctx.Run.EndedWhy + ")" : "");
-            _stateText.text = state;
+            _stateText.text = hold ? state + " - held back" : state;   // T-0292
 
             string moves = MovesText();
             if (_report == null) { _findingsText.text = moves; return; }

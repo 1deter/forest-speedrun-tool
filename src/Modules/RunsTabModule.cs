@@ -152,7 +152,7 @@ namespace ForestOverlay.Modules
         /// returns the y below it.
         public float DrawUploadSection(float y, float w)
         {
-            bool open = _upload != null && UiKit.Section(0f, ref y, w, "runs.upload", TextUpload, null, TipUpload, false);
+            bool open = _upload != null && UiKit.Section(0f, ref y, w, "runs.upload", TextUpload, _upload != null ? _upload.HoldSummary : null, TipUpload, false);
             if (open)
             {
                 y = _upload.DrawSection(y, w);
