@@ -54,7 +54,7 @@ namespace ForestOverlay.Data
         /// A key row's line in the help: where it works.
         public static string KeyLine(string keyName)
         {
-            return string.IsNullOrEmpty(keyName) ? "No key set - Enter here does it." : "Press " + keyName + " anywhere, or Enter here.";
+            return string.IsNullOrEmpty(keyName) ? "No key set - Enter here does it." : "Its key: " + keyName + " (or Enter here).";
         }
 
         /// A description cut to its first sentence and at most `max`

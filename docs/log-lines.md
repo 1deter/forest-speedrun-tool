@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-280 prefixes from 1121 log calls.
+280 prefixes from 1124 log calls.
 
 ## `ActionReaders`
 
@@ -1436,7 +1436,7 @@ Written by PathPoolCleanup.cs; info / warning.
 
 ## `PauseEntry`
 
-Meaning: The FOREST OVERLAY entry in the game's pause list: added once per scene (n entries moved down), opened (clicked), reopened in the overlay (the menu opened again after closing with the overlay open), back (Esc or the window's close brought the list back), Esc left the text box (the first Esc with a text box focused), or why it could not be built / Esc could not be patched.
+Meaning: The OVERLAY entry in the game's pause list: added once per scene (n entries moved down), opened (clicked), reopened in the overlay (the menu opened again after closing with the overlay open), back (Esc or the window's close brought the list back), Esc left the text box (the first Esc with a text box focused), or why it could not be built / Esc could not be patched.
 Written by PauseMenuEntry.cs; info / warning.
 
 - info `PauseEntry: <_closeBy> closed the overlay`
@@ -2011,6 +2011,9 @@ Written by RunReset.cs, RunStartLoad.cs; info / warning.
 Meaning: Why a run start failed, in full (T-0543): the runner's line (`Run not started - ...`) names no exception; the game's Resume, game setup, pause menu exit or title screen exception with its stack (new-game starts too), the load's members not bound, or no run start service (its set-up failed when the plugin loaded).
 Written by NewGameStart.cs, RunStartLoad.cs, PracticeModule.cs, RunModeModule.NewGame.cs; warning.
 
+- warning `Run start error: <_pickError>`
+- warning `Run start error: <bind>`
+- warning `Run start error: <patch>`
 - warning `Run start error: the pause menu's exit refused <..>`
 - warning `Run start error: the title screen refused <..>`
 - warning `Run start error: the game setup refused <..>`

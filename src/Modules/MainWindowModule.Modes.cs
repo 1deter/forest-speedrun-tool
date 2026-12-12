@@ -47,7 +47,7 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogInfo("UiMode: " + UiModes.Label(Mode));
                 // Leaving the search view: its box lets go of the keyboard too, or
                 // F2 is taken as typing and Esc needs a press more.
-                if (Mode == UiMode.Search) BeginSearch(); else { _search = false; ReleaseFocusNow(); }
+                if (Mode == UiMode.Search) BeginSearch(); else { _search = false; _help = false; ReleaseFocusNow(); }   // _help first: ReleaseFocusIfAsked stops at an open help
             }
         }
 
