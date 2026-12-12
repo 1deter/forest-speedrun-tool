@@ -15,8 +15,10 @@ namespace ForestOverlay.Data
     // folded into a SHA-256 chain: head = SHA256(head + line), starting
     // from SHA256 of the format line. Once a second the game adds a `step`
     // (real time, the timer, the player's position in cm), and the code
-    // on screen is the first 20 bits of the head after it, as four
-    // characters (Crockford base32: no I, L, O, U).
+    // on screen is the first 30 bits of the head after it, as six
+    // characters (Crockford base32: no I, L, O, U). Format 1 logs (before
+    // T-0479) showed four (20 bits: a code repeated about six times an
+    // hour, REVIEW.md item 6); they still read, with their four.
     //
     // Why it stops splicing: every code depends on everything before it,
     // the site's nonce included, so a piece of video from another attempt
@@ -26,7 +28,7 @@ namespace ForestOverlay.Data
     // is secret - the format is public; the server's nonce and its clock
     // are what a cheater cannot make up.
     //
-    //   forest-attempt 1
+    //   forest-attempt 2            (1 = the same lines, four-character codes)
     //   attempt|a-<16 hex>          made on the PC (the link exists offline)
     //   runner|<id>|<name>
     //   plugin|<version>
@@ -59,10 +61,13 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public sealed class AttemptChain
     {
-        public const string FormatLine = "forest-attempt 1";
+        public const string FormatLine = "forest-attempt 2";
+        /// Logs written before T-0479: the same lines, codes of four characters.
+        public const string FormatLineV1 = "forest-attempt 1";
+        public const int CodeLength = 6, CodeLengthV1 = 4;
         public const string ReportMarker = "[report]";
         public const string Alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-        public const string NoCode = "----";
+        public const string NoCode = "------";
 
         private readonly SHA256 _sha = SHA256.Create();
         private readonly StringBuilder _text = new StringBuilder(4096);
@@ -78,7 +83,7 @@ namespace ForestOverlay.Data
         /// Steps so far (the last step's number).
         public int Steps { get; private set; }
 
-        /// The code after the last step ("----" before the first).
+        /// The code after the last step (NoCode before the first).
         public string Code { get; private set; }
 
         /// Real time of the last record, ms since the attempt started.
@@ -232,22 +237,30 @@ namespace ForestOverlay.Data
             return sha.ComputeHash(buf);
         }
 
-        /// The first 20 bits of a head as four characters.
+        /// The first 30 bits of a head as six characters.
         public static string CodeOf(byte[] head)
         {
-            int bits = (head[0] << 12) | (head[1] << 4) | (head[2] >> 4);
-            char[] c = new char[4];
-            for (int i = 3; i >= 0; i--) { c[i] = Alphabet[bits & 31]; bits >>= 5; }
+            return CodeOf(head, CodeLength);
+        }
+
+        /// The first 5 x `length` bits of a head (4 or 6 characters: 20 or 30
+        /// bits), the top bits first.
+        public static string CodeOf(byte[] head, int length)
+        {
+            long bits = ((long)head[0] << 24) | ((long)head[1] << 16) | ((long)head[2] << 8) | head[3];   // 32 bits
+            bits >>= 32 - 5 * length;
+            char[] c = new char[length];
+            for (int i = length - 1; i >= 0; i--) { c[i] = Alphabet[(int)(bits & 31)]; bits >>= 5; }
             return new string(c);
         }
 
         /// A code as typed by a person: upper case, I/L -> 1, O -> 0, spaces
         /// and dashes dropped (Crockford's reading rules). Null if it is not
-        /// four valid characters.
+        /// four or six valid characters (a format 1 log's or a newer one's).
         public static string NormaliseCode(string typed)
         {
             if (typed == null) return null;
-            StringBuilder sb = new StringBuilder(4);
+            StringBuilder sb = new StringBuilder(6);
             for (int i = 0; i < typed.Length; i++)
             {
                 char c = char.ToUpperInvariant(typed[i]);
@@ -257,7 +270,7 @@ namespace ForestOverlay.Data
                 if (Alphabet.IndexOf(c) < 0) return null;
                 sb.Append(c);
             }
-            return sb.Length == 4 ? sb.ToString() : null;
+            return sb.Length == CodeLengthV1 || sb.Length == CodeLength ? sb.ToString() : null;
         }
 
         public static string Hex(byte[] b)
@@ -347,6 +360,7 @@ namespace ForestOverlay.Data
         public sealed class Replay
         {
             public string Error;    // null = the log reads
+            public int CodeLength = AttemptChain.CodeLength;   // 4 for a format 1 log
             public string AttemptId = "", RunnerId = "", RunnerName = "", Plugin = "", Category = "";
             public string SpotId = "", SpotState = "", Seed = "", Started = "";
             public string Nonce;    // null = none folded
@@ -400,11 +414,12 @@ namespace ForestOverlay.Data
             Replay r = new Replay();
             if (string.IsNullOrEmpty(text)) { r.Error = "empty"; return r; }
             string[] lines = text.Replace("\r\n", "\n").Split('\n');
-            if (lines[0] != FormatLine) { r.Error = "not an attempt log (first line)"; return r; }
+            if (lines[0] != FormatLine && lines[0] != FormatLineV1) { r.Error = "not an attempt log (first line)"; return r; }
+            r.CodeLength = lines[0] == FormatLineV1 ? CodeLengthV1 : CodeLength;
 
             using (SHA256 sha = SHA256.Create())
             {
-                byte[] head = sha.ComputeHash(Encoding.UTF8.GetBytes(FormatLine));
+                byte[] head = sha.ComputeHash(Encoding.UTF8.GetBytes(lines[0]));
                 bool inSteps = false;
                 long last = 0;
                 for (int i = 1; i < lines.Length; i++)
@@ -446,7 +461,7 @@ namespace ForestOverlay.Data
                             inSteps = true;
                             last = ms;
                             StepInfo s = new StepInfo();
-                            s.N = n; s.RealMs = ms; s.TimerMs = timer; s.GameMs = game; s.Head = Hex(head); s.Code = CodeOf(head);
+                            s.N = n; s.RealMs = ms; s.TimerMs = timer; s.GameMs = game; s.Head = Hex(head); s.Code = CodeOf(head, r.CodeLength);
                             r.Steps.Add(s);
                             break;
                         }

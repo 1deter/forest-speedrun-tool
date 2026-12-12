@@ -847,6 +847,31 @@ public sealed class AttemptTests : IDisposable
         Assert.Equal(HttpStatusCode.OK, (await Send(HttpMethod.Delete, "/api/attempts/" + Id, token)).StatusCode);
     }
 
+    // T-0479: six-character codes; a log from before (format 1) keeps its four.
+    [Fact]
+    public async Task Codes_SixCharacters_OldLogsFour()
+    {
+        string token = await Register(Runner);
+        string log = LogFor(Id, Runner);
+        Assert.StartsWith(AttemptChain.FormatLine + "\n", log);
+        Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts/" + Id + "/log", new StringContent(log, Encoding.UTF8, "text/plain"))).StatusCode);
+        var view = await _http.GetFromJsonAsync<JsonObject>("/api/attempts/" + Id);
+        Assert.Equal(6, view["codeLength"].GetValue<int>());
+        string code = AttemptChain.Read(log).Steps[0].Code;
+        Assert.Equal(6, code.Length);
+        var hit = await _http.GetFromJsonAsync<JsonObject>("/api/attempts/" + Id + "/code/" + code.Substring(0, 3) + "-" + code.Substring(3));
+        Assert.Single(hit["matches"].AsArray());
+        Assert.Equal(HttpStatusCode.BadRequest, (await _http.GetAsync("/api/attempts/" + Id + "/code/ABCDE")).StatusCode);
+
+        const string OldId = "a-00000000000000a9";
+        string old = AttemptChain.FormatLineV1 + LogFor(OldId, Runner).Substring(AttemptChain.FormatLine.Length);
+        Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts/" + OldId + "/log", new StringContent(old, Encoding.UTF8, "text/plain"))).StatusCode);
+        Assert.Equal(4, (await _http.GetFromJsonAsync<JsonObject>("/api/attempts/" + OldId))["codeLength"].GetValue<int>());
+        string oldCode = AttemptChain.Read(old).Steps[0].Code;
+        Assert.Equal(4, oldCode.Length);
+        Assert.Single((await _http.GetFromJsonAsync<JsonObject>("/api/attempts/" + OldId + "/code/" + oldCode))["matches"].AsArray());
+    }
+
     private static string LogFor(string attemptId, string runner)
     {
         var c = new AttemptChain();

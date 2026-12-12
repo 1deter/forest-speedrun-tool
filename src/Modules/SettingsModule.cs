@@ -106,6 +106,11 @@ namespace ForestOverlay.Modules
             "Updates and run categories, a few seconds after the game starts. " +
             "Off: nothing is asked at startup. Takes effect at the next start.");
         private static readonly GUIContent RefreshText = new GUIContent(" Refresh lists automatically");
+        // T-0479: Discord posts of a PB are the runner's choice, off by default.
+        private static readonly GUIContent PostPbsText = new GUIContent(" Post my personal bests to Discord");
+        private static readonly GUIContent PostPbsNote = new GUIContent(
+            "When a run you upload is a new personal best, the website posts it in its Discord channel. " +
+            "Off: the run is on the website only. Needs uploads on (Runs tab).");
         // T-0475: the update channel (wording: author, 2026-12-09).
         private static readonly GUIContent TestVersionsText = new GUIContent(" Test versions");
         private static readonly GUIContent TestVersionsNote = new GUIContent(
@@ -346,6 +351,8 @@ namespace ForestOverlay.Modules
             if (map.AwaitingRebind != null) CaptureKey(map, false, false);
         }
 
+        private RunUploadModule _upload;
+
         private float DrawNetwork(float y, float w)
         {
             NetworkSwitches net = Ctx.Network;
@@ -375,6 +382,15 @@ namespace ForestOverlay.Modules
             }
             y += 24f;
             y += UiText.Note(30, y, w - 42, TestVersionsNote) + 6f;
+
+            if (_upload == null) _upload = Host.Find<RunUploadModule>();
+            if (_upload != null)
+            {
+                bool post = UiKit.Toggle(new Rect(12, y, w - 24, 22), _upload.PostPbs, PostPbsText);
+                if (post != _upload.PostPbs) _upload.PostPbs = post;   // logs itself
+                y += 24f;
+                y += UiText.Note(30, y, w - 42, PostPbsNote) + 6f;
+            }
             return y;
         }
 

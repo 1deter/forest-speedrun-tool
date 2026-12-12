@@ -371,8 +371,9 @@ api.MapPost("/runs", async (HttpRequest req) =>
     var res = runs.Upload(runner, await Body(req, MaxRunBody));
     if (res.Error != null) return Problem(400, res.Error);
     if (res.Added.Count == 0 && res.Existing.Count == 0) return Problem(422, string.Join("; ", res.Skipped));
-    // Only queued: the webhook never fails or slows an upload.
-    if (res.Pb is { } pb)
+    // Only queued: the webhook never fails or slows an upload. Only for a
+    // runner who switched posts on in the game (T-0479: ?discord=1, off by default).
+    if (res.Pb is { } pb && req.Query["discord"] == "1")
         try { pbPosts.Post(pb, runner); }
         catch (Exception ex) { app.Logger.LogWarning("Discord webhook: {m}", ex.Message); }
     return Results.Json(new { added = res.Added, existing = res.Existing, skipped = res.Skipped, startstate = res.StartState });
@@ -537,7 +538,7 @@ api.MapGet("/official", () => Results.Json(attempts.Official())).RequireRateLimi
 
 // Where a code from the video shows in the log.
 api.MapGet("/attempts/{id}/code/{code}", (string id, string code) =>
-    attempts.FindCode(id, code) is { } f ? Results.Json(f) : Problem(400, "a code is four characters")).RequireRateLimiting("read");
+    attempts.FindCode(id, code) is { } f ? Results.Json(f) : Problem(400, "a code is six characters (four on an older attempt)")).RequireRateLimiting("read");
 
 // --- run categories (Categories; docs/run-mode.md phase 4) ----------------------
 

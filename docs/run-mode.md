@@ -404,9 +404,14 @@ audit log - docs/run-audit-and-replays.md part 1) and `end` (reason,
 final timer). Every line
 before `[report]` is folded into a SHA-256 chain (head = SHA256(head +
 line)); the run report follows unfolded (it is the plugin's own claim).
-The **code** is the first 20 bits of the head after each step, as four
+The **code** is the first 30 bits of the head after each step, as six
 Crockford base32 characters (no I, L, O, U; a typed I / L reads as 1, O as
-0).
+0). Logs before T-0479 (first line `forest-attempt 1`) showed four (20
+bits: a code repeated about six times an hour, REVIEW.md item 6); they
+still read and are checked with their four; new logs start
+`forest-attempt 2`. The attempt page says green means "the log matches
+what the site received, on time" and that a moderator compares a
+record's path and events with the video (T-0479).
 
 **What the site knows that a cheater cannot make up**: the nonce (random,
 given when the attempt starts, so no code can be computed before then)

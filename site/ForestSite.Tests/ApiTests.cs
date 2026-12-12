@@ -1305,6 +1305,26 @@ public sealed class ApiTests : IDisposable
         _factory.Services.GetRequiredService<Store>().SeeRoute(seg.Id, seg.RouteFingerprint(), seg.Name, seg.Category, sb.ToString(), true);
     }
 
+    // A runner who switched Discord posts on (T-0479: SiteProtocol.RunsUrl, ?discord=1).
+    private Task<HttpResponseMessage> PbUpload(string token, string body) => Upload(token, body, SiteProtocol.RunsUrl("", true));
+
+    // T-0479: without the runner's yes, no post - however new the PB.
+    [Fact]
+    public async Task Webhook_PostsOnlyForARunnerWhoSwitchedPostsOn()
+    {
+        FakeWebhook();
+        var hook = _factory.Services.GetRequiredService<PbWebhook>();
+        string ta = await Register(A);
+        var seg = TestSegment("s-cccccccccccd");
+        MakeCommunity(seg);
+        Assert.Equal("/api/runs", SiteProtocol.RunsUrl("", false));
+        Assert.Equal(HttpStatusCode.OK, (await Upload(ta, Bundle(seg, RunText(seg, A, 10f, 5f, 1)))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Upload(ta, Bundle(seg, RunText(seg, A, 9f, 5f, 2)), "/api/runs?discord=0")).StatusCode);
+        Assert.Empty(hook.Recent);
+        await PbUpload(ta, Bundle(seg, RunText(seg, A, 8f, 4f, 3)));
+        Assert.Contains("new PB", Author(Assert.Single(hook.Recent)));
+    }
+
     [Fact]
     public async Task Webhook_PostsANewPbOnACommunitySpot()
     {
@@ -1316,7 +1336,7 @@ public sealed class ApiTests : IDisposable
         MakeCommunity(seg);
 
         // The first run: "finished", with the run's link.
-        await Upload(ta, Bundle(seg, RunText(seg, A, 10f, 5f, 1)));
+        await PbUpload(ta, Bundle(seg, RunText(seg, A, 10f, 5f, 1)));
         Assert.Single(hook.Recent);
         Assert.Contains("first run", Author(hook.Recent[0]));
         Assert.DoesNotContain("runner's spot", Author(hook.Recent[0]));
@@ -1331,12 +1351,12 @@ public sealed class ApiTests : IDisposable
         Assert.Null(Field(hook.Recent[0], "Spot record"));
 
         // Slower: nothing. The same attempt again: nothing.
-        await Upload(ta, Bundle(seg, RunText(seg, A, 11f, 5f, 2)));
-        await Upload(ta, Bundle(seg, RunText(seg, A, 10f, 5f, 1)));
+        await PbUpload(ta, Bundle(seg, RunText(seg, A, 11f, 5f, 2)));
+        await PbUpload(ta, Bundle(seg, RunText(seg, A, 10f, 5f, 1)));
         Assert.Single(hook.Recent);
 
         // Two new ones, one faster: the fastest, against the old PB.
-        await Upload(ta, Bundle(seg, RunText(seg, A, 9.5f, 5f, 3), RunText(seg, A, 8.75f, 4f, 4)));
+        await PbUpload(ta, Bundle(seg, RunText(seg, A, 9.5f, 5f, 3), RunText(seg, A, 8.75f, 4f, 4)));
         Assert.Equal(2, hook.Recent.Count);
         Assert.Contains("new PB", Author(hook.Recent[1]));
         Assert.Equal("**8.750**\n**1.250** faster than 10.000", Desc(hook.Recent[1]));
@@ -1359,16 +1379,16 @@ public sealed class ApiTests : IDisposable
         seg.Category = "Cave 5";
         MakeCommunity(seg);
 
-        await Upload(ta, Bundle(seg, RunText(seg, A, 10f, 5f, 1)));
+        await PbUpload(ta, Bundle(seg, RunText(seg, A, 10f, 5f, 1)));
         Assert.Equal("Cave 5", Field(hook.Recent[0], "Category"));
         // B is slower than A: rank 2 of 2, behind A's best.
-        await Upload(tb, Bundle(seg, RunText(seg, B, 12f, 5f, 2)));
+        await PbUpload(tb, Bundle(seg, RunText(seg, B, 12f, 5f, 2)));
         Assert.Equal("#2 of 2 runners", Field(hook.Recent[1], "Rank"));
         Assert.Equal("10.000 (you: +2.000)", Field(hook.Recent[1], "Spot record"));
         Assert.Null(Field(hook.Recent[1], "Next best"));
         Assert.EndsWith(" first run: " + Name(hook.Recent[1]) + " 12.000", (string)hook.Recent[1]["content"]);
         // B beats A: first, ahead of A's best.
-        await Upload(tb, Bundle(seg, RunText(seg, B, 9f, 5f, 3)));
+        await PbUpload(tb, Bundle(seg, RunText(seg, B, 9f, 5f, 3)));
         Assert.Equal("#1 of 2 runners", Field(hook.Recent[2], "Rank"));
         Assert.Equal("10.000 (+1.000)", Field(hook.Recent[2], "Next best"));
         Assert.Null(Field(hook.Recent[2], "Spot record"));
@@ -1384,24 +1404,24 @@ public sealed class ApiTests : IDisposable
         // Off (no URL): nothing queued, the upload is fine.
         var com = TestSegment("s-bbbbbbbbbbbb");
         MakeCommunity(com);
-        Assert.Equal(HttpStatusCode.OK, (await Upload(ta, Bundle(com, RunText(com, A, 10f, 5f)))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await PbUpload(ta, Bundle(com, RunText(com, A, 10f, 5f)))).StatusCode);
         Assert.Empty(hook.Recent);
 
         FakeDiscord discord = FakeWebhook();
         // A runner's own practice spot is not posted (the default; /admin's PB posts tab).
         var own = TestSegment("s-aaaaaaaaaaaa");
-        await Upload(ta, Bundle(own, RunText(own, A, 10f, 5f)));
+        await PbUpload(ta, Bundle(own, RunText(own, A, 10f, 5f)));
         Assert.Empty(hook.Recent);
 
         // A run under review (far under the route's best of 3+) posts nothing.
-        await Upload(tb, Bundle(com, RunText(com, B, 10f, 5f, 1), RunText(com, B, 10.5f, 5f, 2)));
+        await PbUpload(tb, Bundle(com, RunText(com, B, 10f, 5f, 1), RunText(com, B, 10.5f, 5f, 2)));
         Assert.Single(hook.Recent);   // B's first run
-        await Upload(tb, Bundle(com, RunText(com, B, 3f, 1f, 3)));
+        await PbUpload(tb, Bundle(com, RunText(com, B, 3f, 1f, 3)));
         Assert.Single(hook.Recent);
 
         // A failing webhook never fails an upload.
         discord.Answer = _ => throw new HttpRequestException("down");
-        Assert.Equal(HttpStatusCode.OK, (await Upload(ta, Bundle(com, RunText(com, A, 9f, 5f, 4)))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await PbUpload(ta, Bundle(com, RunText(com, A, 9f, 5f, 4)))).StatusCode);
     }
 
     [Fact]
@@ -1462,12 +1482,12 @@ public sealed class ApiTests : IDisposable
         MakeCommunity(com);
 
         // Off until the owner saves it on.
-        await Upload(ta, Bundle(own, RunText(own, A, 10f, 5f, 1)));
+        await PbUpload(ta, Bundle(own, RunText(own, A, 10f, 5f, 1)));
         Assert.Empty(posts.RunnerSpots.Recent);
 
         // The same channel as community / run spot PBs - through their own sender (own caps).
         Assert.Equal(HttpStatusCode.OK, (await PutPbPosts(PbPostsJson(true, "same", ""))).StatusCode);
-        await Upload(ta, Bundle(own, RunText(own, A, 9f, 5f, 2)));
+        await PbUpload(ta, Bundle(own, RunText(own, A, 9f, 5f, 2)));
         Assert.Single(posts.RunnerSpots.Recent);
         Assert.Empty(posts.Official.Recent);
         var marked = posts.RunnerSpots.Recent[0];
@@ -1482,8 +1502,8 @@ public sealed class ApiTests : IDisposable
 
         // Their own channel: runners' spots there, community spots still in the official one.
         Assert.Equal(HttpStatusCode.OK, (await PutPbPosts(PbPostsJson(true, "own", OwnHook))).StatusCode);
-        await Upload(ta, Bundle(own, RunText(own, A, 8f, 4f, 3)));
-        await Upload(ta, Bundle(com, RunText(com, A, 10f, 5f, 4)));
+        await PbUpload(ta, Bundle(own, RunText(own, A, 8f, 4f, 3)));
+        await PbUpload(ta, Bundle(com, RunText(com, A, 10f, 5f, 4)));
         await Until(() => discord.Contents().Count >= 3);
         var ownPost = Assert.Single(discord.Contents(OwnHook));
         Assert.StartsWith("**8.000**", Desc(ownPost));
@@ -1497,7 +1517,7 @@ public sealed class ApiTests : IDisposable
 
         // Off again: nothing more; the webhook is kept for next time.
         Assert.Equal(HttpStatusCode.OK, (await PutPbPosts(PbPostsJson(false, "own", OwnHook))).StatusCode);
-        await Upload(ta, Bundle(own, RunText(own, A, 7f, 4f, 5)));
+        await PbUpload(ta, Bundle(own, RunText(own, A, 7f, 4f, 5)));
         Assert.Equal(2, posts.RunnerSpots.Recent.Count);
         var view = (await Admin("/api/admin/pbposts")).AsObject();
         Assert.False((bool)view["settings"]["runnerSpots"]);
@@ -1575,8 +1595,8 @@ public sealed class ApiTests : IDisposable
         var own = TestSegment("s-333333333333");
 
         // Nothing set on /admin (a site from before T-0294): both kinds post to the env webhook.
-        await Upload(ta, Bundle(com, RunText(com, A, 10f, 5f, 1)));
-        await Upload(ta, Bundle(run, RunText(run, A, 10f, 5f, 2)));
+        await PbUpload(ta, Bundle(com, RunText(com, A, 10f, 5f, 1)));
+        await PbUpload(ta, Bundle(run, RunText(run, A, 10f, 5f, 2)));
         await Until(() => discord.Contents().Count >= 2);
         Assert.Equal(new[] { "Community spot", "Run category" }, discord.Contents(OfficialHook).Select(Foot));
 
@@ -1586,9 +1606,9 @@ public sealed class ApiTests : IDisposable
             ["runnerSpots"] = true, ["channel"] = "same", ["webhook"] = "", ["communityWebhook"] = " " + CommunityHook + " ", ["runSpotsWebhook"] = RunSpotsHook,
         };
         Assert.Equal(HttpStatusCode.OK, (await PutPbPosts(both.ToJsonString())).StatusCode);
-        await Upload(ta, Bundle(com, RunText(com, A, 9f, 5f, 3)));
-        await Upload(ta, Bundle(run, RunText(run, A, 9f, 5f, 4)));
-        await Upload(ta, Bundle(own, RunText(own, A, 9f, 5f, 5)));
+        await PbUpload(ta, Bundle(com, RunText(com, A, 9f, 5f, 3)));
+        await PbUpload(ta, Bundle(run, RunText(run, A, 9f, 5f, 4)));
+        await PbUpload(ta, Bundle(own, RunText(own, A, 9f, 5f, 5)));
         await Until(() => discord.Contents().Count >= 5);
         Assert.Equal(2, discord.Contents(OfficialHook).Count);
         Assert.Equal(new[] { "Community spot", "Runner's spot" }, discord.Contents(CommunityHook).Select(Foot).OrderBy(f => f));
@@ -1602,7 +1622,7 @@ public sealed class ApiTests : IDisposable
         Assert.Equal(CommunityHook, _factory.Services.GetRequiredService<PbPosts>().Settings.Current.CommunityWebhook);
         both["communityWebhook"] = "";
         Assert.Equal(HttpStatusCode.OK, (await PutPbPosts(both.ToJsonString())).StatusCode);
-        await Upload(ta, Bundle(com, RunText(com, A, 8f, 4f, 6)));
+        await PbUpload(ta, Bundle(com, RunText(com, A, 8f, 4f, 6)));
         await Until(() => discord.Contents(OfficialHook).Count >= 3);
         Assert.Equal("Community spot", Foot(discord.Contents(OfficialHook)[2]));
 
@@ -1756,15 +1776,15 @@ public sealed class ApiTests : IDisposable
 
         // A sets a PB after PB: five posts, then nothing for the hour.
         for (int i = 0; i < 7; i++)
-            Assert.Equal(HttpStatusCode.OK, (await Upload(ta, Bundle(seg, RunText(seg, A, 20f - i, 5f, i)))).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await PbUpload(ta, Bundle(seg, RunText(seg, A, 20f - i, 5f, i)))).StatusCode);
         Assert.Equal(PbWebhook.PerRunnerPerHour, hook.Recent.Count);
         // Another runner still posts.
-        await Upload(tb, Bundle(seg, RunText(seg, B, 30f, 5f, 1)));
+        await PbUpload(tb, Bundle(seg, RunText(seg, B, 30f, 5f, 1)));
         Assert.Equal(PbWebhook.PerRunnerPerHour + 1, hook.Recent.Count);
         Assert.Contains("Runner 0000", Author(hook.Recent[^1]));
         // An hour on, A posts again.
         now = now.AddMinutes(61);
-        await Upload(ta, Bundle(seg, RunText(seg, A, 13f, 2f, 20)));
+        await PbUpload(ta, Bundle(seg, RunText(seg, A, 13f, 2f, 20)));
         Assert.Equal(PbWebhook.PerRunnerPerHour + 2, hook.Recent.Count);
     }
 

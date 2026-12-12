@@ -675,7 +675,10 @@ plugin change (Practice's Share row).
   run spots apart; one left empty falls back to `FOREST_DISCORD_WEBHOOK`
   (env or appsettings, on the VPS in `/opt/forest-site/.env`,
   site/deploy/README.md *Day to day*); both empty = off, nothing logged
-  per upload. When an upload adds a run that is the runner's new best on a **community route**
+  per upload. **Only for a runner who switched posts on** (T-0479: the
+  game's Settings > Network > *Post my personal bests to Discord*, off
+  by default; the upload comes as `POST /api/runs?discord=1`, without it
+  nothing is posted). When an upload adds a run that is the runner's new best on a **community route**
   or on a **run spot** (`run = ` names a *published* category - none yet),
   one **Discord embed** is queued (`PbNews.Embed`; T-0232, author
   2026-10-10: "more informative, modern", not a copy of the KSF post):

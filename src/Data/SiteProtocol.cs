@@ -70,6 +70,14 @@ namespace ForestOverlay.Data
             return "{\"runner\":" + JsonString(runnerId) + ",\"name\":" + JsonString(name) + "}";
         }
 
+        /// Where a run bundle goes: `?discord=1` when the runner switched on
+        /// Discord posts of their PBs (T-0479: the runner's choice, off by
+        /// default; the site posts none for an upload without it).
+        public static string RunsUrl(string baseUrl, bool postPbs)
+        {
+            return TrimUrl(baseUrl) + "/api/runs" + (postPbs ? "?discord=1" : "");
+        }
+
         /// The move to a random runner id (T-0478): POST /api/runner/rekey with the token.
         public static string RekeyBody(string newRunnerId)
         {

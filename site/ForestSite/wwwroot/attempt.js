@@ -8,7 +8,8 @@
 "use strict";
 
 const VERDICTS = {
-  green: ["Checked", "The recording matches what the site saw while the run happened, and nothing else ran in the game."],
+  // What green means (T-0479; REVIEW.md: the tool never decides a run): the log matches what the site received, on time.
+  green: ["Checked", "The log matches what the site received, on time, and nothing else ran in the game."],
   amber: ["Partly checked", "Nothing contradicts it, but some of it can only be checked against the codes in the video."],
   // Amber from the site's checks of the log (T-0476; forest-ux 2026-12-01): it wins over the codes' amber.
   amberLog: ["Needs a look", "The log disagrees with itself, see below."],
@@ -62,12 +63,15 @@ async function attemptPage(id) {
   ];
 
   // Check a code: the box a verifier types a code from the video into.
-  const input = el("input", { class: "search code", maxlength: 4, placeholder: "Code", "aria-label": "Code from the video",
+  // Six characters; four on an attempt from before T-0479 (the log's own length, codeLength).
+  const codeLen = a.codeLength || 6;
+  const codeWord = codeLen === 4 ? "four" : "six";
+  const input = el("input", { class: "search code", maxlength: codeLen + 2, placeholder: "Code", "aria-label": "Code from the video",
     autocomplete: "off", spellcheck: "false" });
   const result = el("div", { class: "coderesult", "aria-live": "polite" });
   async function check() {
-    const code = input.value.trim();
-    if (code.length !== 4) { result.replaceChildren(el("p", { class: "sub" }, "A code is four characters.")); return; }
+    const code = input.value.replace(/[\s-]/g, "");
+    if (code.length !== codeLen) { result.replaceChildren(el("p", { class: "sub" }, "A code on this attempt is " + codeWord + " characters.")); return; }
     result.replaceChildren(el("p", { class: "sub" }, "Checking…"));
     let f;
     try { f = await api("/attempts/" + encodeURIComponent(id) + "/code/" + encodeURIComponent(code)); }
@@ -216,7 +220,9 @@ async function attemptPage(id) {
     el("p", { class: "sub" }, [catName, a.runnerName || a.runner, when ? date(when) : null].filter(Boolean).join(" · ")),
     el("section", { class: "verdict v-" + (VERDICTS[a.verdict] ? a.verdict : "running") },
       el("div", { class: "vhead" }, el("span", { class: "mark", "aria-hidden": "true" }, MARKS[a.verdict] || "…"), head),
-      el("p", null, says)),
+      el("p", null, says),
+      // Whatever the colour: the tool does not rule on a run (T-0479).
+      el("p", { class: "note" }, "This is not a ruling on the run. For a record, a moderator compares this attempt's path and events with the video.")),
     el("div", { class: "tablewrap" }, el("table", { class: "facts" }, el("tbody", null,
       facts.map(([k, v]) => el("tr", null, el("th", null, k), el("td", null, v)))))),
     replay,
@@ -225,7 +231,7 @@ async function attemptPage(id) {
     audit,
     cat && !cat.antisplice ? null : el("section", null,
       el("h2", null, "Check a code"),
-      el("p", { class: "note" }, "In run mode the game shows a four-letter code at the top of the screen that changes every second. " +
+      el("p", { class: "note" }, "In run mode the game shows a " + codeWord + "-character code at the top of the screen that changes every second. " +
         "Pause the video at a few moments, type the code you see, and compare where it shows: the moments should be as far apart here " +
         "as in the video. A spliced-in piece shows codes from another attempt, which are not in this log."),
       el("div", { class: "signin" }, input, el("button", { class: "chip", onclick: check }, "Check")),

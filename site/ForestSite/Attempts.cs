@@ -285,6 +285,8 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             events = j?.Events, eventGroups = j?.EventGroups, report = j?.Report, loads = j?.Loads, path = j?.Path,
             modApi = j?.ModApi ?? false, mods = j?.Mods ?? "",
             approved = row.ApprovedBy != null,
+            // Six characters; four in a log from before T-0479 (the page's code box).
+            codeLength = CodeLengthOf(j),
             officialRefusal = row.LogMs != null ? OfficialRefusal(row.Nonce, row.EndMs, row.FinalTimerMs) : null,
         };
     }
@@ -1083,6 +1085,14 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
         bool had = _store.Update("DELETE FROM allowed_code WHERE kind = $k AND text = $t", ("$k", kind ?? ""), ("$t", text ?? "")) == 1;
         Interlocked.Increment(ref _allowedVersion);
         return had;
+    }
+
+    private static int CodeLengthOf(Judged j)
+    {
+        if (j != null)
+            foreach (var g in j.Codes)
+                if (g.Key.Length > 0) return g.Key.Length;
+        return AttemptChain.CodeLength;
     }
 
     /// Where a code shows in an attempt's log: the "check a code" box

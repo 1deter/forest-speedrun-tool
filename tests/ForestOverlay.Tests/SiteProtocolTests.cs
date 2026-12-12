@@ -83,6 +83,13 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void RunsUrl_SaysDiscordOnlyWhenTheRunnerSwitchedItOn()   // T-0479
+        {
+            Assert.Equal("https://x.test/api/runs", SiteProtocol.RunsUrl("https://x.test/", false));
+            Assert.Equal("https://x.test/api/runs?discord=1", SiteProtocol.RunsUrl("https://x.test", true));
+        }
+
+        [Fact]
         public void RekeyBody_NamesTheNewId()   // T-0478, the site's /api/runner/rekey
         {
             Assert.Equal("{\"runner\":\"r-0123456789abcdef\"}", SiteProtocol.RekeyBody("r-0123456789abcdef"));

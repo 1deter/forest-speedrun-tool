@@ -44,6 +44,7 @@ namespace ForestOverlay.Modules
         private ConfigEntry<string> _url;
         private ConfigEntry<string> _token;
         private ConfigEntry<bool> _moved;
+        private ConfigEntry<bool> _postPbs;
         private bool _moveBusy;
         private float _nextMoveCheck;   // TickMove's own look (every 30 s)
         private float _moveRetryAt;     // after a failed move: no request before this
@@ -101,6 +102,10 @@ namespace ForestOverlay.Modules
             _moved = ctx.Config.Bind("Site", "RunnerIdMoved", false,
                 "The website has moved this install's runs from the old Steam-based runner id to its random one (done once, by itself).");
             if (!_moved.Value && string.IsNullOrEmpty(_token.Value)) _moved.Value = true;
+            // T-0479: the website's Discord posts of a new PB are the runner's
+            // choice (off by default); each run upload says it (SiteProtocol.RunsUrl).
+            _postPbs = ctx.Config.Bind("Site", "PostPbsToDiscord", false,
+                "When an uploaded run is a new personal best, the website may post it to its Discord channel. Off = never.");
 
             string root = Path.Combine(ctx.ConfigDirectory, "uploads");
             _pendingDir = Path.Combine(root, "pending");
@@ -169,6 +174,18 @@ namespace ForestOverlay.Modules
         }
 
         public bool SendOn { get { return _enabled != null && _enabled.Value; } }
+
+        /// The website may post this runner's new PBs to Discord (T-0479; Settings > Network).
+        public bool PostPbs
+        {
+            get { return _postPbs != null && _postPbs.Value; }
+            set
+            {
+                if (_postPbs == null || _postPbs.Value == value) return;
+                _postPbs.Value = value;
+                Ctx.Log.LogInfo("Upload: Discord posts of new personal bests " + (value ? "on" : "off") + ".");
+            }
+        }
         public bool TokenRefused { get { return _tokenBad; } }
         /// Runs uploaded this session (Practice re-reads the website list when it changes).
         public int UploadedCount { get { return _uploaded; } }
@@ -278,7 +295,7 @@ namespace ForestOverlay.Modules
                 text = AttemptOwners.Restamp(text, PreviousRunnerIdNow(), RunnerIdNow());
 
             long code = 0; string body = null, error = null;
-            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("POST", baseUrl + "/api/runs", Encoding.UTF8.GetBytes(text),
+            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("POST", SiteProtocol.RunsUrl(baseUrl, _postPbs.Value), Encoding.UTF8.GetBytes(text),
                 "text/plain; charset=utf-8", _token.Value, BundleTimeout(text.Length),
                 delegate(long c, string b, string e) { code = c; body = b; error = e; }));
 
