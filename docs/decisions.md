@@ -1575,3 +1575,12 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   inventory and the survival book stay v1 work ("the end game tool for
   runners"). New tasks are checked against the open list before filing,
   so the list does not fill with duplicates.
+- **Inventory frame cap lifted in both files, on by default; verified
+  patches lose their switch** (author, 2026-12-12, T-0517): the lift of
+  the inventory's 60 fps cap goes in the run file, so it is active with
+  and without the practice file, on by default, with its moderators' row
+  (T-0483). The general rule the author added: "once we verify patches
+  have no affect on the speedrunner's game in terms of what they do we
+  don't need to have them as toggle options, as there's no reason to
+  have them off" - a patch proved not to change the runner's game ships
+  with no switch; a switch is only for one not yet verified.
