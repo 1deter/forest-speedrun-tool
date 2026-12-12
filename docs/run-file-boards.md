@@ -319,7 +319,7 @@ to the attempt (run-mode.md *Not yet*; T-0281's answer: link it).
 
 | State | What the runner sees |
 |---|---|
-| No category picked (run mode started by hand) | no Board fold |
+| No category picked | no Board fold |
 | Category not published (every category today) | no Board fold; the Dev build shows draft boards to test with |
 | Loading (first fetch) | the fold header says "Board · loading" |
 | Uploads off (`Site.SendRuns` no) | the board is fetched without your rank (no runner id sent); your row reads "Your rank shows once runs are sent" |

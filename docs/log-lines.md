@@ -1853,7 +1853,7 @@ Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, P
 - info `Run '<_timer.Segment.Id>': auto-restart<..>.`
 - info `Run '<cur.AnchorLabel>': unfinished after <..> (<why>, <u.Splits.Length> split(s) reached) - kept for PB chance and playtime.`
 - info `Run '<Segment.Id>': <..> - left the level, <where> (not saved).`
-- info `Run '<Segment.Id>': <..> - run mode ended, practice mode (F9) is off.`
+- info `Run '<Segment.Id>': <..> - run mode ended.`
 - info `Run '<Segment.Id>': aborted - restarting the spot.`
 - info `Run '<Segment.Id>': armed after <cause> (start: <..>).`
 - info `Run '<Segment.Id>': autosplit on <why> at <..>.`

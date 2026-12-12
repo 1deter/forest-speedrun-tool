@@ -238,7 +238,7 @@ namespace ForestOverlay.Data
         }
 
         /// Run mode, when the reload's game has loaded: the same attempt goes
-        /// on; false = the load is a new game (a run by hand starts the next).
+        /// on; false = the load is a new game (a game loaded another way is not this run's).
         public static bool AttemptGoesOn(bool runActive, bool endsAttempt)
         {
             return runActive && !endsAttempt;

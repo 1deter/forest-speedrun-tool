@@ -16,6 +16,8 @@ namespace ForestOverlay.Data
     public static class NewGamePick
     {
         /// What Start says while no spawn is picked.
+        /// Why a category with no new-game start cannot be run (T-0574: no start by hand).
+        public const string NoNewGame = "This category has no new game to start, so it can't be run here yet.";
         public const string PickSpawnFirst = "Pick a spawn first.";
 
         /// The runner's name for the site at `index` of PlaneSites.All ("Yacht").
@@ -81,7 +83,7 @@ namespace ForestOverlay.Data
         /// Why Start is greyed, null when it can start.
         public static string BlockedReason(RunCategory cat, string difficulty, string spawn)
         {
-            if (cat == null || !cat.StartsAsNewGame) return "This category starts by hand.";
+            if (cat == null || !cat.StartsAsNewGame) return NoNewGame;
             if (PlaneSites.Find(spawn) == null) return PickSpawnFirst;
             if (Array.IndexOf(cat.NewGameDifficulties(), difficulty) < 0) return "Pick a difficulty first.";
             return null;

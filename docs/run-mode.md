@@ -280,7 +280,8 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
 - **A run spot's timer** - its run start arms the timed segment (splits in the attempt log, the splits panel, the results panel). There is no practice-mode switch (T-0574): the practice file loaded *is* practice mode (timing on, always), the run file alone has no practice tool (`Data/RunTiming`).
 - **A game loaded any other way** (the menu, a new game) ends run mode.
 - **No start by hand** (author, 2026-12-12, T-0574): the run file alone runs
-  only new-game categories (and run spots); Start / End run mode and the
+  only new-game categories (nothing starts a run-spot category there yet:
+  an open question for the author, T-0574); Start / End run mode and the
   practice-mode switch (F9) are gone. Which files are installed decides:
   run file alone = official runs with the anti-cheat checks, practice file
   loaded = practice (the report's `practicepack` line, the HUD).

@@ -100,11 +100,11 @@ namespace ForestOverlay.Data
 
         // --- who times it (Data/RunTiming's rules, applied) -----------------------
 
-        /// Who armed the run: F9, or a run spot's run start in run mode,
-        /// which times it whatever F9 says.
+        /// Who armed the run: practice mode, or a run spot's run start in run mode,
+        /// which times it whatever practice mode says.
         public ArmSource Source { get; private set; }
 
-        /// The timer works: F9 on, or a run mode run while run mode is on.
+        /// The timer works: practice mode on, or a run mode run while run mode is on.
         public bool Timing(bool practiceOn, bool runModeActive)
         {
             return RunTiming.TimingOn(practiceOn, Source, runModeActive);
@@ -116,15 +116,16 @@ namespace ForestOverlay.Data
         }
 
         /// The player was placed at a spot: a timed one is armed for `source`
-        /// (decided from F9 and whether it is a run spot's run start); a plain
-        /// one is a teleport, not a run - the source falls back to F9's.
+        /// (decided from practice mode and whether it is a run spot's run start); a plain
+        /// one is a teleport, not a run - the source falls back to practice mode's.
         public void Placed(bool timed, ArmSource source, bool practiceOn)
         {
             Source = timed ? source : OwnSource(practiceOn);
         }
 
-        /// Run mode ended: true when it timed the run and F9 is off, so the
-        /// run must be dropped. The source goes back to F9's either way.
+        /// Run mode ended: true when it timed the run and practice mode is off
+        /// (the run file alone), so the run must be dropped. The source goes
+        /// back to practice mode's either way.
         public bool RunModeEnded(bool practiceOn)
         {
             bool drop = RunTiming.DropOnRunModeEnd(practiceOn, Source);
@@ -137,12 +138,6 @@ namespace ForestOverlay.Data
         public void Released(bool practiceOn)
         {
             if (Source == ArmSource.RunMode) Source = OwnSource(practiceOn);
-        }
-
-        /// F9 went off under a run practice timed.
-        public void PracticeOff()
-        {
-            Source = ArmSource.None;
         }
 
         // --- what run mode reads (IRunTimer) ------------------------------------------

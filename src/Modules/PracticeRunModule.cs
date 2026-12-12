@@ -186,13 +186,13 @@ namespace ForestOverlay.Modules
 
         // ------------------------------------------------------------------
         /// Called when the player is placed at the current entry: who times
-        /// it is decided here (F9, or a run spot's run start in run mode); the
+        /// it is decided here (practice mode, or a run spot's run start in run mode); the
         /// timer arms it.
         private void OnPlacedAtSpot()
         {
             if (_practice == null) return;
             string cause = _practice.PlaceCause.Take();   // read once, whatever happens below
-            // A run spot's run start is timed whatever F9 says (run mode).
+            // A run spot's run start is timed whatever practice mode says (run mode).
             ArmSource source = RunTiming.Source(Enabled, _practice.PlacingRunStart);
             if (source == ArmSource.None) return;
 

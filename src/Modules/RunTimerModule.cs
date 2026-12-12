@@ -22,7 +22,7 @@ namespace ForestOverlay.Modules
     // It belongs to the run file: it never names a practice type. What the
     // practice file adds (run lines, replay, checkpoint states, results,
     // the restart hold, other runners' times, TAS) is a listener it sets
-    // (Core/IRunTimerListener); practice mode (F9) is the listener's answer.
+    // (Core/IRunTimerListener); practice mode (the practice file loaded) is the listener's answer.
     //
     // Attempts are keyed on the SEGMENT ID, not on a position or a name,
     // because that is what makes two people's runs of the same route
@@ -78,13 +78,13 @@ namespace ForestOverlay.Modules
         /// The state machine: the clock, the start, the checkpoints, the end.
         public readonly RunTimer Run = new RunTimer();
 
-        // Who armed the run: F9, or a run spot's run start in run mode, which
-        // times it whatever F9 says (Data/RunTiming).
+        // Who armed the run: practice mode, or a run spot's run start in run mode, which
+        // times it whatever practice mode says (Data/RunTiming).
         public ArmSource ArmSource { get { return Run.Source; } }
 
-        /// The timer works: F9 on, or a run mode run while run mode is on.
+        /// The timer works: practice mode on, or a run mode run while run mode is on.
         /// Gates the triggers, the HUD's Run line, splits and results - not
-        /// what else F9 does (run lines, auto-restart, the practice revive).
+        /// what else practice mode does (run lines, auto-restart, the practice revive).
         public bool Timing { get { return Run.Timing(_l.PracticeOn, Ctx.Run.Active); } }
 
         // Inventory counts, recorded as changes (the website's state panel).
@@ -326,14 +326,13 @@ namespace ForestOverlay.Modules
             _l.Armed(cause);
             SelectReference();
             ArmSplits();
-            // Said where a Runs tab Restart was clicked (T-0270): this line
-            // replaces the "turned on" one before anyone reads it.
-            Status = _l.TakeArmedPrefix() + "armed: " + Segment.Name;
+            Status = "armed: " + Segment.Name;
             Ctx.Log.LogInfo("Run '" + Segment.Id + "': armed after " + cause + " (start: " + Segment.Start.Describe() + ").");
         }
 
-        // Run mode ended under a run it timed: back to the runner's own F9
-        // state - with F9 off the timer stops, as F9 off would stop it.
+        // Run mode ended under a run it timed (the run file alone, where practice
+        // mode is off): the timer stops with it; with the practice file loaded the
+        // run goes on as practice's.
         private void RunModeEnded()
         {
             if (Run.RunModeEnded(_l.PracticeOn))
@@ -341,14 +340,14 @@ namespace ForestOverlay.Modules
                 if (Segment != null)
                     Ctx.Log.LogInfo("Run '" + Segment.Id + "': " +
                                     (Run.Recorder.State == RunRecorder.RunState.Running ? "aborted" : "disarmed") +
-                                    " - run mode ended, practice mode (F9) is off.");
+                                    " - run mode ended.");
                 _l.Dropping(DropKind.RunModeEnded);
                 RecordUnfinished("run mode ended");
                 Run.Abort();
                 HasDelta = false;
                 Segment = null;
                 _l.Dropped(DropKind.RunModeEnded);
-                Status = "run mode ended - practice mode (F9) is off";
+                Status = "run mode ended";
             }
         }
 

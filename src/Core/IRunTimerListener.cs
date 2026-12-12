@@ -27,7 +27,6 @@ namespace ForestOverlay.Core
     public enum DropKind
     {
         Rearm,          // a new arming over a running attempt
-        PracticeOff,    // F9 off
         Abort,          // the abort key
         SpotDeleted,
         Restart,
@@ -40,7 +39,7 @@ namespace ForestOverlay.Core
     {
         // --- questions ---------------------------------------------------------
 
-        /// F9: practice mode is on.
+        /// Practice mode is on (the practice file is loaded).
         bool PracticeOn { get; }
         /// The run being played is a TAS replay's: shown, never the runner's.
         bool NotRunnersRun { get; }
@@ -57,9 +56,6 @@ namespace ForestOverlay.Core
         bool TabShowing { get; }
         /// The clock's dt this frame (a restart hold stands it).
         float ClockDt(float dt);
-        /// Said once by the arming that follows a Restart that turned
-        /// practice mode on ("practice mode turned on - "), else "".
-        string TakeArmedPrefix();
 
         // --- the comparisons from another runner / a LiveSplit file -----------
 
@@ -145,7 +141,6 @@ namespace ForestOverlay.Core
         public bool TabShowing { get { if (Off("TabShowing")) return false; try { return _l.TabShowing; } catch (Exception e) { Fail("TabShowing", e); return false; } } }
 
         public float ClockDt(float dt) { if (Off("ClockDt")) return dt; try { return _l.ClockDt(dt); } catch (Exception e) { Fail("ClockDt", e); return dt; } }
-        public string TakeArmedPrefix() { if (Off("TakeArmedPrefix")) return ""; try { return _l.TakeArmedPrefix(); } catch (Exception e) { Fail("TakeArmedPrefix", e); return ""; } }
 
         public Attempt ExternalReference(Reference kind) { if (Off("ExternalReference")) return null; try { return _l.ExternalReference(kind); } catch (Exception e) { Fail("ExternalReference", e); return null; } }
         public float[] ExternalSplits(Reference kind) { if (Off("ExternalSplits")) return null; try { return _l.ExternalSplits(kind); } catch (Exception e) { Fail("ExternalSplits", e); return null; } }

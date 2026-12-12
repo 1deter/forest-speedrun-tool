@@ -2,9 +2,7 @@ namespace ForestOverlay.Data
 {
     // ------------------------------------------------------------------
     // How an attempt started, in run mode's words (T-0414): the start state
-    // a run spot really loaded against the one it names (F4), and a run
-    // started by hand - not from a category spot, flagged when practice
-    // came before it (author, 2026-10-21, D3).
+    // a run spot really loaded against the one it names (F4),.
     // ------------------------------------------------------------------
     public static class RunStartCheck
     {

@@ -30,16 +30,7 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void F9LeavesARunModeRunAlone()
-        {
-            Assert.False(RunTiming.ToggleTouchesRun(ArmSource.RunMode, true));
-            Assert.True(RunTiming.ToggleTouchesRun(ArmSource.RunMode, false));
-            Assert.True(RunTiming.ToggleTouchesRun(ArmSource.Practice, true));
-            Assert.True(RunTiming.ToggleTouchesRun(ArmSource.None, false));
-        }
-
-        [Fact]
-        public void RunModeEndGoesBackToTheRunnersF9()
+        public void RunModeEndDropsOnlyARunModeRunWithPracticeModeOff()
         {
             Assert.True(RunTiming.DropOnRunModeEnd(false, ArmSource.RunMode));
             Assert.False(RunTiming.DropOnRunModeEnd(true, ArmSource.RunMode));

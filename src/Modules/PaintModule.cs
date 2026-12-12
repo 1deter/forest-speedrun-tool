@@ -15,7 +15,7 @@ namespace ForestOverlay.Modules
     // practising. Hold another to erase near the crosshair, press a third
     // to undo the last stroke, Clear all in Settings -> Paint.
     //
-    // Practice mode (F9) only, and never in run mode ("too much if it's
+    // Practice mode (the practice file loaded) only, and never in run mode ("too much if it's
     // allowed in runs"); nothing while a window or a game menu has the
     // mouse. Paint belongs to the selected spot and is saved with it
     // (config/ForestOverlay/paint/<spot id>.txt, its own folder - the spot

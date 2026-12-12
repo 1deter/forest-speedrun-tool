@@ -35,8 +35,8 @@ namespace ForestOverlay.Modules
     //   free          the runner flies it (W A S D, Q / E, Shift / Ctrl,
     //                 the right mouse button held to look; T-0344)
     // The player is held while it is on (HoldsPlayer: LockView + the game's
-    // input map, gotcha 1). It ends on Esc, its key, the tab's button, F9
-    // off, run mode, a new run starting, or the camera torn down by a load.
+    // input map, gotcha 1). It ends on Esc, its key, the tab's button,
+    // run mode, a new run starting, or the camera torn down by a load.
     // No timed run arms or starts while it is on (triggers are not read).
     // ------------------------------------------------------------------
     public sealed partial class PracticeRunModule

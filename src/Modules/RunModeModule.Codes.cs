@@ -31,7 +31,7 @@ namespace ForestOverlay.Modules
         private const long SaveMs = 30000;
 
         private RunUploadModule _upload;
-        private Segment _runSpot;              // the run spot of this run mode; null = by hand
+        private Segment _runSpot;              // the run spot of this run mode; null = a new game or none
 
         private AttemptChain _chain;
         private string _attemptId = "";

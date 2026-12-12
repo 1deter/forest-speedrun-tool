@@ -9,14 +9,14 @@ namespace ForestOverlay.Core
     // Run mode (author, 2026-10-02: "practice-only getting used anyway on
     // accident could ruin a run").
     //
-    // A Restart on a run spot (a spot with a run category), or Start run
-    // mode by hand, begins a run attempt (Modules/RunModeModule; author,
+    // A new game picked in the Runs tab (F7), or a Restart on a run
+    // spot (a spot with a run category), begins a run attempt (Modules/RunModeModule; author,
     // 2026-10-02: runs start from preset category saves). While run mode is on, nothing that
     // writes the game can be used: every practice entry point asks
     // Refuse() first and does nothing when it answers true, and the
     // gameplay switches (god mode, item caps, ...) read Active and stay
-    // off without their saved settings changing. Leaving is deliberate:
-    // End run mode (two clicks, the Runs tab) or quitting the game; a
+    // off without their saved settings changing. Run mode ends when a game is loaded
+    // any other way (there is no End run mode, T-0574); a
     // reset (title screen, Restart on the run's spot) is the next attempt.
     //
     // The run's category (phase 4; Data/RunCategory, from the site) says
@@ -66,7 +66,7 @@ namespace ForestOverlay.Core
         /// What the attempt was started as, in full (the report's line).
         public string Started { get; private set; }
 
-        /// Short, for the HUD: the category, or "Normal" for a run by hand.
+        /// Short, for the HUD: the category, or "Normal" when no category is known.
         public string Label { get; private set; }
 
         /// Why the current attempt is not valid; empty when it is.
@@ -173,7 +173,7 @@ namespace ForestOverlay.Core
         /// Text for a refused action shown under its button.
         public string RefusedText(string what)
         {
-            return what + " is locked during a run .";
+            return what + " is locked during a run.";
         }
 
         // A Mark during a run means an entry point without a lock: the run

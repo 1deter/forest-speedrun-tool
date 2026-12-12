@@ -22,8 +22,9 @@ namespace ForestOverlay.Modules
     // spot again, or the title screen (then that Restart starts the next).
     // A game loaded any other way ends run mode. There is no start by
     // hand and no End run mode (author, 2026-12-12, T-0574): the files
-    // installed decide - the run file alone runs new-game and run-spot
-    // categories, with the practice file loaded the session is practice.
+    // installed decide - the run file alone runs new-game categories (nothing
+    // starts a run-spot category there yet, T-0574 question), with the
+    // practice file loaded the session is practice.
     //
     // Each attempt gets a report (Data/RunReport): the game's code, other
     // mods, other code, foreign Harmony patches, the game's cheats, run
@@ -458,7 +459,6 @@ namespace ForestOverlay.Modules
             y = DrawCategories(y + 2f, w);
             bool newGame = OfficialRunsAllowed && Picked != null && Picked.StartsAsNewGame;
             if (newGame) y = DrawNewGameStart(y, w);
-            if (!OfficialRunsAllowed) return DrawFindings(y, w);   // the practice file loaded: no start to draw (T-0574)
             return DrawFindings(y, w);
         }
 

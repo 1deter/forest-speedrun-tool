@@ -162,7 +162,7 @@ namespace ForestOverlay.Modules
                 if (!OfficialRunsAllowed) return PackBlockedText.text;
                 RunCategory cat = Picked;
                 if (cat == null) return "Pick a category first.";
-                if (!cat.StartsAsNewGame) return NoStartText;
+                if (!cat.StartsAsNewGame) return NewGamePick.NoNewGame;
                 RefreshNewGamePick();
                 return NewGamePick.BlockedReason(cat, _ngDifficulty, _ngSpawn) ?? "";
             }
@@ -176,9 +176,6 @@ namespace ForestOverlay.Modules
 
         /// Run mode is on (an attempt may or may not be open).
         public bool RunModeOn { get { return Ctx.Run.Active; } }
-
-        /// Why a category with no new-game start cannot be started (T-0574: no start by hand).
-        private const string NoStartText = "This category has no new game to start, so it can't be run here yet.";
 
         /// The Start / Reset click: a new game for a new-game category.
         public void StartRun()

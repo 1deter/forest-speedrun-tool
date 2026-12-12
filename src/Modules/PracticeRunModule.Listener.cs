@@ -43,11 +43,6 @@ namespace ForestOverlay.Modules
             return _restartHold.ClockDt(dt);
         }
 
-        string IRunTimerListener.TakeArmedPrefix()
-        {
-            return "";
-        }
-
         // --- the comparisons from another runner / a LiveSplit file -----------
 
         Attempt IRunTimerListener.ExternalReference(Reference kind)
@@ -108,7 +103,7 @@ namespace ForestOverlay.Modules
             if (why == DropKind.Abort || why == DropKind.Restart || why == DropKind.LeftLevel ||
                 why == DropKind.RunModeEnded || why == DropKind.SpotDeleted)
                 _autoRestartAt = 0f;
-            // Its line stays as the failed one; a spot deleted or F9 off has none.
+            // Its line stays as the failed one; a spot deleted has none.
             if (why == DropKind.Abort || why == DropKind.Restart || why == DropKind.LeftLevel ||
                 why == DropKind.RunModeEnded || why == DropKind.Rearm)
                 KeepFailed();
@@ -116,7 +111,7 @@ namespace ForestOverlay.Modules
 
         void IRunTimerListener.Dropped(DropKind why)
         {
-            if (why == DropKind.PracticeOff || why == DropKind.SpotDeleted || why == DropKind.LeftLevel ||
+            if (why == DropKind.SpotDeleted || why == DropKind.LeftLevel ||
                 why == DropKind.RunModeEnded)
                 ClearLines();
             ClearRunPreview();

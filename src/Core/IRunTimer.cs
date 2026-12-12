@@ -15,7 +15,7 @@ namespace ForestOverlay.Core
 
         /// Run mode's own start (T-0539, a new game in the run file): arms
         /// `s` for run mode - the clock primed now, started by its start
-        /// trigger - whatever F9 says. False when `s` is not timed.
+        /// trigger - whatever practice mode says. False when `s` is not timed.
         bool ArmRunStart(Segment s, string cause);
 
         /// The Runs tab's picked category changed: a comparison from the

@@ -356,15 +356,15 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void RunModeEndingDropsOnlyAnUntimedByF9RunAndHandsBackToF9()
+        public void RunModeEndingDropsOnlyAnUntimedByPracticeRunAndHandsBackToPracticeMode()
         {
             RunTimer t = new RunTimer();
             t.Placed(true, ArmSource.RunMode, false);
-            Assert.True(t.RunModeEnded(false));          // F9 off: the run is dropped
+            Assert.True(t.RunModeEnded(false));          // the run file alone: the run is dropped
             Assert.Equal(ArmSource.None, t.Source);
 
             t.Placed(true, ArmSource.RunMode, true);
-            Assert.False(t.RunModeEnded(true));          // F9 on: it goes on as practice
+            Assert.False(t.RunModeEnded(true));          // practice file loaded: it goes on as practice
             Assert.Equal(ArmSource.Practice, t.Source);
 
             t.Placed(true, ArmSource.Practice, true);
@@ -386,16 +386,6 @@ namespace ForestOverlay.Tests
             t.Placed(true, ArmSource.Practice, true);
             t.Released(false);                           // a practice run keeps its source
             Assert.Equal(ArmSource.Practice, t.Source);
-        }
-
-        [Fact]
-        public void F9OffClearsTheSource()
-        {
-            RunTimer t = new RunTimer();
-            t.Placed(true, ArmSource.Practice, true);
-            t.PracticeOff();
-            Assert.Equal(ArmSource.None, t.Source);
-            Assert.False(t.Timing(false, true));
         }
 
         // --- what run mode reads ------------------------------------------------------------
