@@ -33,7 +33,7 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 | Savestates | C | A | C | A | C | T-0046, T-0058, T-0424, T-0426, T-0429, T-0450, T-0532 | 2026-12-08 |
 | Timed runs | B | B | B | A | B | | 2026-12-08 |
 | Practice | C | A | C | A | B | T-0046, T-0432 | 2026-12-11 |
-| Run mode | B | A | A | A | B | T-0243, T-0533, T-0536 | 2026-12-12 |
+| Run mode | B | A | A | A | B | T-0243, T-0533, T-0644, T-0645, T-0646 | 2026-12-12 |
 | Information tabs | B | B | A | A | B | | 2026-12-08 |
 | Plugin core and UI | B | B | B | A | B | T-0302, T-0593, T-0606 | 2026-12-09 |
 | Performance and loads | B | B | B | A | B | T-0534 | 2026-12-12 |
