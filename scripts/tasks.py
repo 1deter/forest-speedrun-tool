@@ -1539,14 +1539,20 @@ def similar_open(tasks, items, text, n=3):
 
 
 def dup_check(tasks, items, text, not_dup):
-    """Refuses a near-identical title (unless not_dup gives the reason); returns the lines to print after."""
+    """Refuses a near-identical title unless not_dup gives the reason. Returns (the lines to print after, the
+    record to keep with the new task / item: the match and the reason, or None)."""
     sim = similar_open(tasks, items, text)
-    if sim and sim[0][0] >= DUP_REFUSE and not (not_dup or "").strip():
-        raise TaskError("%s looks like a duplicate of %s (%s)" % (text[:60], sim[0][1], sim[0][2][:80]),
+    if not sim or sim[0][0] < DUP_REFUSE:
+        return ["similar open - check it is not one of these: %s %s" % (cid, title[:90]) for _, cid, title in sim], None
+    cid, title = sim[0][1], sim[0][2]
+    reason = (not_dup or "").strip()
+    if not reason:
+        into = ("add to it (`tasks.py note %s \"...\"`)" % cid if cid.startswith("T-") else
+                "leave it in the inbox (promote %s when it becomes work)" % cid)
+        raise TaskError("%s looks like a duplicate of %s (%s)" % (text[:60], cid, title[:80]),
                         "the open list holds one task per piece of work (author, 2026-12-12)",
-                        "add to %s instead (`tasks.py note %s \"...\"`), or file it with --not-dup \"why it is "
-                        "different\"" % (sim[0][1], sim[0][1]))
-    return ["similar open - check it is not one of these: %s %s" % (cid, title[:90]) for _, cid, title in sim]
+                        "%s, or file it with --not-dup \"why it is different\"" % into)
+    return [], "Filed next to %s (%s) with --not-dup: %s" % (cid, title[:80], reason)
 
 
 def cmd_inbox(tasks, a, items):
@@ -1554,10 +1560,12 @@ def cmd_inbox(tasks, a, items):
     if a.inbox_cmd == "add":
         if not (a.source or "").strip():
             raise TaskError("no --source", "an inbox item says where it came from", "--source forest-ux:<date>")
-        a.similar = dup_check(tasks, items, a.text, getattr(a, "not_dup", None))
+        a.similar, kept = dup_check(tasks, items, a.text, getattr(a, "not_dup", None))
         n = max([int(i["id"][2:]) for i in items] or [0]) + 1
         i = {"id": "I-%04d" % n, "at": today(), "area": a.area, "text": a.text.strip(),
              "source": a.source.strip(), "proof": (a.proof or "").strip() or None, "status": "open"}
+        if kept:
+            i["not_dup"] = kept
         items.append(i)
         return None, inbox_line(i)
     i = inbox_find(items, a.item)
@@ -1783,8 +1791,10 @@ def run(a):
             if a.cmd == "add":
                 if not a.area:
                     raise TaskError("no --area", "every task has an area", "--area " + "|".join(AREAS))
-                a.similar = dup_check(tasks, inbox_load(), a.title, a.not_dup)
+                a.similar, kept = dup_check(tasks, inbox_load(), a.title, a.not_dup)
                 t = cmd_add(tasks, a)
+                if kept:
+                    t["notes"] = ((t.get("notes") or "") + "\n" + kept).strip()
             else:
                 t = {"set": cmd_set, "start": cmd_start, "evidence": cmd_evidence, "note": cmd_note,
                      "review": cmd_review}[a.cmd](tasks, a)

@@ -417,7 +417,10 @@ def add_task(task):
     # Into the inbox, not the task list (T-0609): main promotes what is worth a task.
     r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "tasks.py"), "inbox", "add",
                         "%s: %s" % (task["title"], task["behavior"]), "--area", task["area"],
-                        "--source", task["source"], "--proof", "scripts/audit.py (weekly cleanup)"],
+                        "--source", task["source"], "--proof", "scripts/audit.py (weekly cleanup)",
+                        # one finding per (kind, file): siblings share their wording, the source tells them
+                        # apart and run() already skips a source filed before (T-0643)
+                        "--not-dup", "audit finding %s" % task["source"]],
                        cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
     if r.returncode != 0:
         raise RuntimeError(r.stderr.strip() or r.stdout.strip())

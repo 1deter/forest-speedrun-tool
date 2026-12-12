@@ -166,5 +166,27 @@ class Repo(unittest.TestCase):
             self.assertIn(x["kind"], A.KINDS)
 
 
+
+class Filing(unittest.TestCase):
+    def test_sibling_findings_pass_the_duplicate_check(self):
+        """T-0643: two findings of one kind share their wording, so each is filed with --not-dup and its
+        source (the audit's own duplicate guard is the source)."""
+        seen = []
+
+        class Done(object):
+            returncode, stdout, stderr = 0, "I-0001 open", ""
+
+        real = A.subprocess.run
+        A.subprocess.run = lambda cmd, **kw: seen.append(cmd) or Done()
+        try:
+            A.add_task({"title": "Remove or wire up unused code in src/Data/RunTimer.cs", "behavior": "b",
+                        "area": "plugin", "source": "audit:unused src/Data/RunTimer.cs"})
+        finally:
+            A.subprocess.run = real
+        cmd = seen[0]
+        self.assertIn("--not-dup", cmd)
+        self.assertIn("audit:unused src/Data/RunTimer.cs", cmd[cmd.index("--not-dup") + 1])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -887,13 +887,23 @@ class CapAndInbox(unittest.TestCase):
             T.dup_check(ts, items, "Lists picked with arrows become a dropdown", None)
         self.assertIn("T-0001", str(e.exception))
         self.assertIn("--not-dup", str(e.exception))
-        self.assertTrue(T.dup_check(ts, items, "Lists picked with arrows become a dropdown", "game menus, not ours"))
-        self.assertEqual(T.dup_check(ts, items, "Board community sum of best per split", None), [])  # done work
-        near = T.dup_check(ts, items, "Watch the gold segments back to back", None)
+        lines, kept = T.dup_check(ts, items, "Lists picked with arrows become a dropdown", "game menus, not ours")
+        self.assertIn("T-0001", kept)
+        self.assertIn("game menus, not ours", kept)  # the reason is kept with the new task / item
+        self.assertEqual(T.dup_check(ts, items, "Board community sum of best per split", None), ([], None))  # done
+        near, kept = T.dup_check(ts, items, "Watch the gold segments back to back", None)
         self.assertIn("I-0001", near[0])
-        self.assertEqual(T.dup_check(ts, items, "Crash on load", None), [])
+        self.assertIsNone(kept)
+        self.assertEqual(T.dup_check(ts, items, "Crash on load", None), ([], None))
         with self.assertRaises(T.TaskError):  # the inbox is checked too
             T.cmd_inbox(ts, self.inbox("add", text="Lists picked with arrows become a dropdown"), items)
+        with self.assertRaises(T.TaskError) as e:  # an inbox match: no `note I-n` (note takes tasks only)
+            T.dup_check(ts, items, "Watch a theoretical best replay from gold segments", None)
+        self.assertNotIn("note I-0001", str(e.exception))
+        self.assertIn("leave it in the inbox", str(e.exception))
+        T.cmd_inbox(ts, self.inbox("add", text="Watch a theoretical best replay from gold segments",
+                                   not_dup="another route"), items)
+        self.assertIn("another route", items[-1]["not_dup"])
 
     def test_promote_respects_the_cap(self):
         items = []
