@@ -8,7 +8,7 @@ namespace ForestOverlay.Core
     // menu, T-0586 Edit HUD): each item a key cap (thin white frame, as in
     // docs/mocks/T-0482.html's .keys) and one or two words, wrapped to the
     // width given (Data/KeyListLayout). Built once; drawing allocates
-    // nothing (widths are measured again only when the font size changes).
+    // nothing (widths are measured again only when the font size or the UI scale changes).
     // ------------------------------------------------------------------
     public sealed class KeyList
     {
@@ -21,6 +21,7 @@ namespace ForestOverlay.Core
         private readonly int[] _rows;
         private GUIStyle _style;
         private int _measuredSize = -1;
+        private float _measuredK = -1f;
         private float _placedFor = -1f;
         private int _rowCount;
 
@@ -58,8 +59,10 @@ namespace ForestOverlay.Core
                 _white.SetPixel(0, 0, Color.white);
                 _white.Apply();
             }
-            if (_measuredSize == _style.fontSize) return;
+            // WinPx.K: the window's UI scale; its rounding changes the measured units.
+            if (_measuredSize == _style.fontSize && _measuredK == WinPx.K) return;
             _measuredSize = _style.fontSize;
+            _measuredK = WinPx.K;
             _placedFor = -1f;
             for (int i = 0; i < _caps.Length; i++)
             {

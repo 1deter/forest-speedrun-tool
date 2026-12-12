@@ -100,6 +100,19 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void EveryCommandHasAHelpLine()
+        {
+            // T-0582 checker: keys and tabs had a blank line; a bracket key read "[[]".
+            Assert.Equal("Abort practice run - [", SearchLabels.KeyRow("Abort practice run (the practice file)", "["));
+            Assert.Equal("Toggle freecam", SearchLabels.KeyRow("Toggle freecam", ""));
+            Assert.Equal("Press [ anywhere, or Enter here.", SearchLabels.KeyLine("["));
+            Assert.NotEqual("", SearchLabels.KeyLine(""));
+            Assert.Equal("Opens the Runs tab.", SearchLabels.TabLine("Runs"));
+            // A setting row always opens its tab (Act): the help says only that.
+            Assert.Equal("opens the tab where it is set", SearchLabels.TagMeaning(SearchLabels.KindSetting));
+        }
+
+        [Fact]
         public void HelpLinesAreOneShortSentence()
         {
             Assert.Equal("", SearchLabels.OneLine(null, 40));

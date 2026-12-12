@@ -261,7 +261,9 @@ namespace ForestOverlay.Modules
         private bool _boxFocused, _leaveAsked;
 
         // In the search view only its own box counts (a stray keyboard control id must not eat Esc for ever).
-        private bool TextFocused() { return Dropdown.AnyOpen || (_search ? _boxFocused : GUIUtility.keyboardControl != 0); }
+        // The search help counts as a box too (T-0582): every Esc path (the pause
+        // menu's, the game's Esc read, an injected one) leaves it first, back to the search.
+        private bool TextFocused() { return Dropdown.AnyOpen || (_search ? (_help || _boxFocused) : GUIUtility.keyboardControl != 0); }
         private void AskLeaveFocus() { _leaveAsked = true; }
         private void ReleaseFocusNow() { _leaveAsked = true; ReleaseFocusIfAsked(); }
 
@@ -269,6 +271,8 @@ namespace ForestOverlay.Modules
         {
             if (!_leaveAsked) return;
             _leaveAsked = false;
+            if (_help) { CloseHelp(); return; }   // the help is the first level Esc leaves
+            if (Time.frameCount - _helpClosedFrame <= 1) return;   // that Esc closed the help already
             Dropdown.CloseAll();   // an open dropdown list takes the first Esc (T-0622)
             Ctx.Log.LogInfo("UiMode: focus released (control " + GUIUtility.keyboardControl + ", name '" + GUI.GetNameOfFocusedControl() + "')");
             GUI.FocusControl("");
@@ -339,8 +343,6 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("UiMode: search opened (" + _sLabels.Count + " entries)");
         }
 
-        private void AddItem(string label, int kind, object r) { AddItem(label, label, kind, r, ""); }
-
         private void AddItem(string label, string keywords, int kind, object r, string desc)
         {
             _sLabels.Add(label.ToUpperInvariant());
@@ -355,7 +357,8 @@ namespace ForestOverlay.Modules
             _sLabels.Clear(); _sKeys.Clear(); _sKind.Clear(); _sRef.Clear(); _sDesc.Clear();
             _helpRows = null;
             List<OverlayModule> tabs = Host.Tabs();
-            for (int i = 0; i < tabs.Count; i++) AddItem("Open " + tabs[i].TabTitle, 0, i);
+            for (int i = 0; i < tabs.Count; i++)
+                AddItem("Open " + tabs[i].TabTitle, "Open " + tabs[i].TabTitle, SearchLabels.KindTab, i, SearchLabels.TabLine(tabs[i].TabTitle));
             // The window's EDIT HUD, here too (T-0585), and the help (T-0582).
             AddItem("Edit HUD", "edit hud layout move values", SearchLabels.KindAction, null,
                     "Place and size the HUD's values on screen.");
@@ -365,9 +368,9 @@ namespace ForestOverlay.Modules
             {
                 // The tab rows above already open every tab; the search key is this menu.
                 if (keys[i].Id.StartsWith("tab.") || keys[i].Id == "panel.main" || keys[i].Id == "panel.search") continue;
-                string label = SearchLabels.StripParentheses(keys[i].Description);
-                if (keys[i].Key != KeyCode.None) label += " [" + HotkeyMap.KeyName(keys[i].Key) + "]";
-                AddItem(label, 1, keys[i]);
+                string keyName = keys[i].Key != KeyCode.None ? HotkeyMap.KeyName(keys[i].Key) : "";
+                string label = SearchLabels.KeyRow(keys[i].Description, keyName);
+                AddItem(label, label, SearchLabels.KindKey, keys[i], SearchLabels.KeyLine(keyName));
             }
             if (Ctx.Config != null)
             {
@@ -494,7 +497,8 @@ namespace ForestOverlay.Modules
                     // the one path for a real key and an injected one alike.
                     // Outside it (F2 or /): the first Esc leaves the box, the next
                     // closes the overlay.
-                    if (_pauseEntry == null || !_pauseEntry.OverlayOpen)
+                    // (Not the Esc that has just closed the help, read again here.)
+                    if (Time.frameCount - _helpClosedFrame > 1 && (_pauseEntry == null || !_pauseEntry.OverlayOpen))
                     {
                         if (TextFocused()) { _leaveAsked = true; ReleaseFocusIfAsked(); }
                         else { e.Use(); TogglePanel(); return; }
@@ -619,9 +623,13 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("UiMode: search help opened (" + _helpKinds.Count + " commands)");
         }
 
+        private int _helpClosedFrame = -100;
+
         private void CloseHelp()
         {
             _help = false;
+            _helpClosedFrame = Time.frameCount;
+            Ctx.Log.LogInfo("UiMode: search help closed");
             _focusSearch = true;
             _queryShown = null;
         }
@@ -632,7 +640,12 @@ namespace ForestOverlay.Modules
             if (e != null && e.type == EventType.KeyDown &&
                 (e.keyCode == KeyCode.Escape || e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter || e.keyCode == KeyCode.Backspace))
             {
-                CloseHelp();
+                // Esc as in DrawSearch: in the pause menu the game's Esc read
+                // (Game/PauseMenuEntry) is the one path, through TextFocused and
+                // ReleaseFocusIfAsked; here only outside it, once per press.
+                bool esc = e.keyCode == KeyCode.Escape;
+                bool pausePath = _pauseEntry != null && _pauseEntry.OverlayOpen;
+                if (!esc || (!pausePath && Time.frameCount - _helpClosedFrame > 1)) CloseHelp();
                 e.Use();
                 return;
             }

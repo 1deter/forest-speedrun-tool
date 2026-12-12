@@ -33,11 +33,28 @@ namespace ForestOverlay.Data
                 case KindTab: return "opens the tab";
                 case KindKey: return "does what the key does";
                 case KindHud: return "shows or hides the value on the HUD";
-                case KindSetting: return "switches it, or opens where it is set";
+                case KindSetting: return "opens the tab where it is set";
                 case KindAction: return "does it";
                 case KindHelp: return "this list";
             }
             return "";
+        }
+
+        /// A tab row's line in the help.
+        public static string TabLine(string title) { return "Opens the " + title + " tab."; }
+
+        /// A key's row: what it does, then its key after a dash (a bracket
+        /// key in brackets read "[[]"); `keyName` "" when no key is set.
+        public static string KeyRow(string description, string keyName)
+        {
+            string label = StripParentheses(description);
+            return string.IsNullOrEmpty(keyName) ? label : label + " - " + keyName;
+        }
+
+        /// A key row's line in the help: where it works.
+        public static string KeyLine(string keyName)
+        {
+            return string.IsNullOrEmpty(keyName) ? "No key set - Enter here does it." : "Press " + keyName + " anywhere, or Enter here.";
         }
 
         /// A description cut to its first sentence and at most `max`
