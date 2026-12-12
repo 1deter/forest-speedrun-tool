@@ -278,8 +278,12 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
     So the first `[` stops the timed run (kept as an unfinished attempt,
     the notice says "Run aborted. The next run starts with a new game.")
     and **a second `[`, or any number more, does the same nothing**: the
-    notice again, the timer stays stopped, no input and no end button
-    starts or finishes anything; the same after a finished run.
+    timer stays stopped, no input and no end button starts or finishes
+    anything; the same after a finished run. With nothing running (a
+    second `[`, or one after the finish) the notice says "The run is over.
+    The next run starts with a new game." and the log `abort key with no
+    run going - nothing aborted` (`RunTiming.AfterAbort`: Ended / Over,
+    T-0647).
     `RunTimerModule.ArmRun` asks `CanArm` too, so no other path arms it
     (log `not armed after <cause>`). Run mode's attempt stays open until
     F7 or the title screen ends it as a reset; the next official run only
