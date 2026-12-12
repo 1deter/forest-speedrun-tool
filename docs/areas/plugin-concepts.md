@@ -108,25 +108,32 @@ concept before changing its feature. Where the code lives:
 - **Split order** (`Data/SplitSequence`, v0.22.7, tested): the start fires
   on *crossing*; checkpoints fire **in order**, and **the end only once all
   have fired** (reached early, it says which checkpoint is missing; F12
-  skips one). A checkpoint that becomes current because the previous one
+  skips one - not in an official run, where F12 never starts or finishes
+  the run, T-0536). A checkpoint that becomes current because the previous one
   fired **fires at once if it already holds** (keycard in the bag, standing
   in its zone). The one prime kept: a *zone* that is current when the clock
   starts must be entered (a loop route's end is its start zone).
 - **Endgame events**, route order: `vault-door`, `timmy-pickup`,
   `megan-transform` (approaching Megan), `megan-pickup`, `megan-to-machine`
-  (Megan into the artifact), `gold-door`, `red-elevator`, `game-end`
+  (Megan into the artifact), `gold-door`, `red-elevator`, `end-button`
+  (the frame the end button's second press starts either ending - an
+  official run's end, T-0536), `game-end`
   (`end-crash` / `end-shutdown`). Also `endgame-cutscene` (every cutscene —
   the old autosplitter's behaviour), `keycard-door`, `keycard-door-<itemId>`,
-  `timmy-goodbye`, `raft-out-of-world`. Each fires on the rising edge of
-  `endGameCutScene`, so split times are **frame-identical to the LiveSplit
-  autosplitter**; the Harmony postfix only says which cutscene it was.
+  `timmy-goodbye`, `raft-out-of-world`. Each but `end-button` fires on the
+  rising edge of `endGameCutScene`, so split times are **frame-identical to
+  the LiveSplit autosplitter**; the Harmony postfix says which cutscene it
+  was and records `end-button` at the end routines' call, 1 frame to
+  seconds before `game-end`.
   The rest of the autosplitter (v0.24.184, `Game/WorldEvents`):
   `cave-enter-<cave>` / `cave-exit-<cave>` (cave01..cave10, hellcave,
   snowcave, underwatercave, underwatercave2/3) and `cave-enter` /
   `cave-exit`, `clothing-<id>`, `passenger-<n>` / `passenger`,
   `hold-interact` (plane meal start), `first-input` (any input but Esc
   and the camera - replaces the velocity start `moving`, T-0282; a stored
-  `moving` reads as `first-input` and its old times retire).
+  `moving` reads as `first-input` and its old times retire; at a run mode new-game start a key already held
+  when control arrives fires it in the control frame,
+  `WorldEvents.RearmFirstInput`, T-0536).
 - **Deaths** (Deaths tab *When I die*, `[Deaths] OnDeath`, decided in
   `DeathPlan.Decide`): **the game's own death by default** (T-0316, author
   2026-10-15: the default is what the vanilla game does, runners opt in;
