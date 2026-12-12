@@ -1831,6 +1831,7 @@ namespace ForestOverlay.Modules
             EventGroups[g] = list;
             EventGroupRetryAt[g] = complete ? 0f : Time.unscaledTime + EventGroupRetry;
             _eventGroupVer++;
+            ShownLabels.Clear();
             return list;
         }
 
@@ -1872,16 +1873,25 @@ namespace ForestOverlay.Modules
             return -1;
         }
 
-        // The words a runner sees for an event: the game's own label, cut at its first " - " or " (".
+        // The words a runner sees for an event: the game's own label, shortened (DropdownMath.ShortLabel);
+        // an either-event ("a|b") joins its parts with " or ". Made once per name.
+        private static readonly Dictionary<string, string> ShownLabels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
         private static string ShortLabel(string id)
         {
-            string l = GameEvents.LabelFor(id);
-            if (string.IsNullOrEmpty(l)) return id;
-            int cut = l.IndexOf(" - ", StringComparison.Ordinal);
-            int par = l.IndexOf(" (", StringComparison.Ordinal);
-            if (par >= 0 && (cut < 0 || par < cut)) cut = par;
-            return cut > 0 ? l.Substring(0, cut) : l;
+            string shown;
+            if (ShownLabels.TryGetValue(id, out shown)) return shown;
+            if (id.IndexOf('|') >= 0)
+            {
+                string[] parts = id.Split('|');
+                for (int i = 0; i < parts.Length; i++) parts[i] = ShortLabel(parts[i].Trim());
+                shown = string.Join(" or ", parts);
+            }
+            else shown = DropdownMath.ShortLabel(GameEvents.LabelFor(id)) ?? id;
+            ShownLabels[id] = shown;
+            return shown;
         }
+
         private static int _eventItemsVer = -1;
         private static int _eventGroupVer;
 

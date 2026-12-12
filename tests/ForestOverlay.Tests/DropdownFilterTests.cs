@@ -22,14 +22,14 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void ScoreRanksPrefixThenRunThenSpread()
+        public void ScoreFollowsTheMocksFuzzy()
         {
-            Assert.Equal(-1, DropdownMath.Score("zq", "Cave exit"));
-            Assert.Equal(0, DropdownMath.Score("cav", "Cave exit"));
-            Assert.True(DropdownMath.Score("exit", "Cave exit") < DropdownMath.Score("cxt", "Cave exit"));
-            Assert.True(DropdownMath.Score("cxt", "Cave exit") >= 2000);
-            Assert.Equal(0, DropdownMath.Score("", "x"));
+            Assert.Equal(DropdownMath.NoMatch, DropdownMath.Score("zq", "Cave exit"));
+            Assert.Equal(0f, DropdownMath.Score("", "x"));
             Assert.Equal(DropdownMath.Score("C E", "Cave exit"), DropdownMath.Score("ce", "Cave exit"));
+            // a word start (+3) beats a letter inside a word
+            Assert.True(DropdownMath.Score("raft", "BUILT: RAFT") > DropdownMath.Score("raft", "CRAFTED: BOW"));
+            Assert.Equal(13f, DropdownMath.Score("raft", "raft"), 3);   // 4 for the word start, then 3 a letter
         }
 
         [Fact]
@@ -37,24 +37,33 @@ namespace ForestOverlay.Tests
         {
             var items = Events();
             int[] rows = new int[items.Length];
-            int n = DropdownMath.FilterRows(items, "cave", rows);
+            int n = DropdownMath.FilterRows(items, "cave", rows, -1);
             Assert.Equal(2, n);
-            Assert.Equal(2, rows[0]);   // "Cave exit" starts with it
-            Assert.Equal(1, rows[1]);
-            n = DropdownMath.FilterRows(items, "vlc", rows);   // letters spread out: "Reach the volcano"
+            Assert.Equal(new[] { 2, 1 }, new[] { rows[0], rows[1] });   // "Cave exit" starts with it
+            n = DropdownMath.FilterRows(items, "vlc", rows, -1);   // letters spread out: "Reach the volcano"
             Assert.Equal(1, n);
             Assert.Equal(4, rows[0]);
-            Assert.Equal(0, DropdownMath.FilterRows(items, "zzz", rows));
+            Assert.Equal(0, DropdownMath.FilterRows(items, "zzz", rows, -1));
         }
 
         [Fact]
-        public void TheGroupShownAtTheRightMatchesToo()
+        public void TheGroupAndTheGreySideWordsDoNotMatch()
         {
-            var items = Events();
+            var items = new[] { DropdownItem.Group("Endgame"), DropdownItem.Option("Reach the volcano", "1:23.4") };
             int[] rows = new int[items.Length];
-            Assert.Equal("Endgame", DropdownMath.GroupOf(items, 5));
-            int n = DropdownMath.FilterRows(items, "endgame", rows);
-            Assert.Equal(4, n);
+            Assert.Equal("Endgame", DropdownMath.GroupOf(items, 1));
+            Assert.Equal(0, DropdownMath.FilterRows(items, "endgame", rows, -1));
+            Assert.Equal(0, DropdownMath.FilterRows(items, "123", rows, -1));
+        }
+
+        [Fact]
+        public void ThePickIsNotListedAgain()
+        {
+            var items = MockList();
+            int[] rows = new int[items.Length];
+            int n = DropdownMath.FilterRows(items, "cave", rows, 1);   // HELL CAVE is the pick
+            for (int i = 0; i < n; i++) Assert.NotEqual(1, rows[i]);
+            Assert.Equal(2, n);
         }
 
         [Fact]
@@ -63,6 +72,17 @@ namespace ForestOverlay.Tests
             var items = Events();
             Assert.False(DropdownMath.Filterable(new[] { items[1], items[2] }));
             Assert.True(DropdownMath.Filterable(new[] { items[1], items[2], items[4], items[5], items[6], items[7], DropdownItem.Option("x") }));
+        }
+
+        [Fact]
+        public void ShortLabelKeepsCaveNamesAndCutsNotes()
+        {
+            Assert.Equal("Entered Cave 8 - Sinkhole cave", DropdownMath.ShortLabel("Entered Cave 8 - Sinkhole cave"));
+            Assert.Equal("Left Underwater cave 1", DropdownMath.ShortLabel("Left Underwater cave 1 (Blueprint cave)"));
+            Assert.Equal("First input", DropdownMath.ShortLabel("First input - any key, button or movement"));
+            Assert.Equal("Hold-to-interact pressed", DropdownMath.ShortLabel("Hold-to-interact pressed (the autosplitter's plane meal start)"));
+            Assert.Equal("Got on: raft", DropdownMath.ShortLabel("Got on: raft"));
+            Assert.Null(DropdownMath.ShortLabel(null));
         }
 
         private static DropdownItem[] MockList()
@@ -79,30 +99,21 @@ namespace ForestOverlay.Tests
         private static string[] Shown(DropdownItem[] items, string q)
         {
             int[] rows = new int[items.Length];
-            int n = DropdownMath.FilterRows(items, q, rows);
+            int n = DropdownMath.FilterRows(items, q, rows, -1);
             string[] r = new string[n];
             for (int i = 0; i < n; i++) r[i] = items[rows[i]].Text;
             return r;
         }
 
         [Fact]
-        public void TheMocksExamplesHlcAndRaft()
+        public void TheMocksExamplesHlcAndRaftInOrder()
         {
             var items = MockList();
-            string[] hlc = Shown(items, "HLC");
-            Assert.Equal(2, hlc.Length);
-            Assert.Contains("HELL CAVE", hlc);
-            Assert.Contains("CAVE 8 - SINKHOLE CAVE", hlc);
+            Assert.Equal(new[] { "HELL CAVE", "CAVE 8 - SINKHOLE CAVE" }, Shown(items, "HLC"));
 
-            string[] raft = Shown(items, "RAFT");
-            Assert.Contains("GOT ON A RAFT", raft);
-            Assert.Contains("BUILT: RAFT", raft);
-            Assert.Contains("CRAFTED: BOW", raft);
-            Assert.Contains("CRAFTED: MOLOTOV", raft);
-            Assert.Contains("CRAFTED: ARMOR", raft);
-            Assert.DoesNotContain("GRABBED A ROPE", raft);
-            // "CRAFTED" holds the letters together too, so it is no looser a match than "GOT ON A RAFT"
-            Assert.Equal(5, raft.Length);
+            // word starts weigh more: the RAFT words first, the CRAFTED lines after, in list order
+            Assert.Equal(new[] { "BUILT: RAFT", "GOT ON A RAFT", "CRAFTED: BOW", "CRAFTED: MOLOTOV", "CRAFTED: ARMOR" }, Shown(items, "RAFT"));
+            Assert.Equal(new[] { "CAVE 8 - SINKHOLE CAVE" }, Shown(items, "SINK"));
         }
 
         [Fact]

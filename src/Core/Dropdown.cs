@@ -66,12 +66,14 @@ namespace ForestOverlay.Core
         private GUIContent[] _group = new GUIContent[0];
         // The filter's texts, made when the items are set; the matches and the lit letters, made
         // when the letters change (never per event).
-        private string[] _low = new string[0], _extra = new string[0];
-        private int[] _score = new int[0], _pos = new int[40];
-        private GUIContent[] _lit = new GUIContent[0], _litGroup = new GUIContent[0];
+        private string[] _low = new string[0];
+        private float[] _score = new float[0];
+        private int[] _pos = new int[DropdownMath.MaxQuery];
+        private GUIContent[] _lit = new GUIContent[0];
         private string _qn = "";
         private int _n, _builtSel = -2;
         private bool _typing;
+        private string _emptyFor, _emptyUp = "";
         private Vector2 _lastMouse;
         private static bool _releaseFocus;
         private const string FilterControl = "fo-dd-filter";
@@ -105,12 +107,11 @@ namespace ForestOverlay.Core
             _mark = new GUIContent[_items.Length];
             _group = new GUIContent[_items.Length];
             _filter = DropdownMath.Filterable(_items);
-            _low = new string[_items.Length]; _extra = new string[_items.Length];
-            _score = new int[_items.Length]; _lit = new GUIContent[_items.Length]; _litGroup = new GUIContent[_items.Length];
+            _low = new string[_items.Length];
+            _score = new float[_items.Length]; _lit = new GUIContent[_items.Length];
             for (int i = 0; i < _items.Length; i++)
             {
                 _low[i] = _items[i].Text.ToLowerInvariant();
-                _extra[i] = (_items[i].Header ? "" : DropdownMath.GroupOf(_items, i) + " " + _items[i].Mark).ToLowerInvariant();
             }
             _queryDone = null;
             for (int i = 0; i < _items.Length; i++)
@@ -174,7 +175,8 @@ namespace ForestOverlay.Core
             _selected = selected;
             _drawnFrame = Time.frameCount;
             _box = new Rect(x, y, _boxW, BoxH);
-            string t = selected >= 0 && selected < _text.Length ? _text[selected].text : (emptyText ?? "").ToUpperInvariant();
+            if (!ReferenceEquals(emptyText, _emptyFor)) { _emptyFor = emptyText; _emptyUp = (emptyText ?? "").ToUpperInvariant(); }
+            string t = selected >= 0 && selected < _text.Length ? _text[selected].text : _emptyUp;
             if (!string.Equals(_value.text, t)) _value.text = t;
 
             bool open = IsOpen;
@@ -381,7 +383,7 @@ namespace ForestOverlay.Core
                     WinPx.Label(new Rect(row.x + DropdownMath.PadX, row.y, textW, rh), lit ? _lit[i] : _text[i],
                                 lit ? (kb ? _rowHoverLit : _rowLit) : kb ? _rowHover : _row);
                     if (typing && _group[i].text.Length > 0)
-                        WinPx.Label(new Rect(row.x + DropdownMath.PadX, row.y, textW, rh), _litGroup[i] ?? _group[i], _markStyle);
+                        WinPx.Label(new Rect(row.x + DropdownMath.PadX, row.y, textW, rh), _group[i], _markStyle);
                     else if (_mark[i].text.Length > 0)
                         WinPx.Label(new Rect(row.x + DropdownMath.PadX, row.y, textW, rh), _mark[i], _markStyle);
                 }
@@ -402,12 +404,11 @@ namespace ForestOverlay.Core
             _typing = _filter && _qn.Length > 0;
             if (_typing)
             {
-                _n = DropdownMath.FilterRows(_items, _low, _extra, _qn, _rows, _score);
+                _n = DropdownMath.FilterRows(_items, _low, _qn, _rows, _score, _selected);
                 for (int k = 0; k < _n; k++)
                 {
                     int i = _rows[k];
                     _lit[i] = Lit(_text[i].text);
-                    _litGroup[i] = _group[i].text.Length > 0 ? Lit(_group[i].text) : null;
                 }
             }
             else _n = DropdownMath.OverRows(_items, _selected, _rows);
