@@ -35,6 +35,13 @@ namespace ForestOverlay.Game
     //    time: every timer the game runs keeps its place relative to
     //    control) until control: FpCharacter enabled with the inventory in
     //    World view - the end of TriggerCutScene.startPlayerInPlane.
+    //    Time.maximumDeltaTime goes down with it (T-0623): Unity caps a
+    //    frame's real length there and scales it after, so at x10 one long
+    //    frame (the crash's and the wake-up's are 0.7-1.0 s) was up to
+    //    3.33 s of game time and every pending wait overshot by it - the
+    //    game clock at control stood 7.5-11 s ahead of a vanilla start's.
+    //    With the cap at ForwardStep / FastForward a frame moves the game
+    //    at most ForwardStep, as at 1x (game-notes *The clock at control*).
     // 6. Hidden and silent: a black cover (DrawCover, the plugin's OnGUI)
     //    from the plane's first frame (and over the hop to the title),
     //    FMOD's master channel group muted from the click to control;
@@ -56,6 +63,11 @@ namespace ForestOverlay.Game
         /// Time scale of the crash and wake-up (bridge-tunable).
         public static float FastForward = 10f;
 
+        /// The most game time one frame of the fast-forward may advance,
+        /// seconds (bridge-tunable): Time.maximumDeltaTime is this /
+        /// FastForward while it runs. The game's own cap at 1x is 0.3333.
+        public static float ForwardStep = 0.3333f;
+
         /// Seconds the title screen is left to settle after the hop from in game.
         public static float TitleSettle = 0.5f;
 
@@ -74,7 +86,7 @@ namespace ForestOverlay.Game
         private Type _titleType, _menuMainType, _difficultyType, _gameTypes, _cutsceneType;
         private MethodInfo _onSinglePlayer, _onNewGame, _onExitMenu, _setGameType, _setSlot;
         private PropertyInfo _slotProp;
-        private FieldInfo _overrideSite, _setSite, _fpCharacter, _inventory;
+        private FieldInfo _overrideSite, _setSite, _fpCharacter, _inventory, _atmInstance, _timeOfDay;
         private PropertyInfo _markers, _crashSite, _currentView, _skipOpening;
         private Func<bool> _planecrash;
         private PropertyInfo _fmodInstance;
@@ -92,6 +104,9 @@ namespace ForestOverlay.Game
         private object _masterGroup, _masterSystem;
         private bool _muted;
         private int _mutedFrames;   // frames of this start with the master group muted (the log's proof)
+        private float _keptMaxDelta = -1f;   // Time.maximumDeltaTime before the fast-forward; < 0 = not changed
+        private float _forwardCap;           // what the fast-forward holds it at (as Unity read it back)
+        private int _forwardFrames;
         private string _slotNote = "";
 
         // Read by the patches (static: Harmony calls static methods).
@@ -216,21 +231,49 @@ namespace ForestOverlay.Game
                         _skipAt = now;
                         CutsceneAudio.Begin();
                         Time.timeScale = FastForward;
+                        CapFrames();
+                        _forwardFrames = 0;
                         Enter(Phase.Forward);
                         return;
                     }
                     if (_skipFrames > 600) Finish("the plane's skip was not taken");
                     return;
                 case Phase.Forward:
+                    _forwardFrames++;
                     if (Time.timeScale > 0f && Time.timeScale != FastForward) Time.timeScale = FastForward;   // 0 = paused, left so
+                    if (_keptMaxDelta >= 0f && Time.maximumDeltaTime != _forwardCap) Time.maximumDeltaTime = _forwardCap;
                     if (AtControl()) Control(now);
                     return;
             }
         }
 
+        // The fast-forward's frame cap: a frame moves the game at most
+        // ForwardStep (Unity caps the real length, then scales). Unity keeps
+        // the value at or above Time.fixedDeltaTime, so what it took is read
+        // back for the guard in Tick.
+        private void CapFrames()
+        {
+            if (FastForward <= 1f || ForwardStep <= 0f) return;
+            float was = Time.maximumDeltaTime;
+            float cap = ForwardStep / FastForward;
+            if (cap >= was) return;
+            if (_keptMaxDelta < 0f) _keptMaxDelta = was;
+            Time.maximumDeltaTime = cap;
+            _forwardCap = Time.maximumDeltaTime;
+        }
+
+        private void UncapFrames()
+        {
+            if (_keptMaxDelta < 0f) return;
+            Time.maximumDeltaTime = _keptMaxDelta;
+            _keptMaxDelta = -1f;
+        }
+
         private void Control(float now)
         {
+            float clock = Time.timeSinceLevelLoad;
             Time.timeScale = 1f;
+            UncapFrames();
             string sounds = CutsceneAudio.End();
             float health = -1f, energy = -1f;
             Vector3 at = Vector3.zero;
@@ -247,9 +290,12 @@ namespace ForestOverlay.Game
             catch (Exception) { }
             string error = _pickError;
             _slotNote = SlotToNone();
+            float day = TimeOfDay();
             _log.LogInfo("New game start: " + _preset.NewGameDifficulty + ", site " + _preset.NewGameSpawn + " " + _pickNote +
                          ", control after " + (now - _since).ToString("0.0") + " s (fast-forward " + (now - _skipAt).ToString("0.0") +
-                         " s real time); Health " + health.ToString("0.#") + ", Energy " + energy.ToString("0.#") +
+                         " s real time, " + _forwardFrames + " frames); clock " + clock.ToString("0.00") + " s, time of day " +
+                         (day >= 0f ? day.ToString("0.00") : "?") +
+                         "; Health " + health.ToString("0.#") + ", Energy " + energy.ToString("0.#") +
                          ", at " + at.x.ToString("0.0") + ", " + at.y.ToString("0.0") + ", " + at.z.ToString("0.0") +
                          "; " + (_mutedFrames > 0 ? "muted " + _mutedFrames + " frames" : "NOT muted (FMOD's master group not found)") +
                          "; " + _slotNote +
@@ -262,6 +308,7 @@ namespace ForestOverlay.Game
             // Once the game's New Game ran, whatever the outcome.
             if (_phase != Phase.ToTitle && _phase != Phase.Title) _slotNote = SlotToNone();
             if (_phase == Phase.Forward || _phase == Phase.Plane) Time.timeScale = 1f;
+            UncapFrames();
             if (_phase == Phase.Forward) CutsceneAudio.End();
             Action<string> done = _done;
             string name = _preset != null ? _preset.Name : "";
@@ -280,6 +327,7 @@ namespace ForestOverlay.Game
             _injectSkip = false;
             _covering = false;
             _cutscene = null;
+            UncapFrames();   // no path out leaves the fast-forward's frame cap
             Mute(false);
         }
 
@@ -414,6 +462,18 @@ namespace ForestOverlay.Game
             catch (Exception) { return false; }
         }
 
+        // TheForestAtmosphere.Instance.TimeOfDay (degrees; the wake-up sets
+        // it to 302), for the control line; < 0 when it cannot be read.
+        private float TimeOfDay()
+        {
+            try
+            {
+                object atm = _atmInstance != null ? _atmInstance.GetValue(null) : null;
+                return atm != null && _timeOfDay != null ? Convert.ToSingle(_timeOfDay.GetValue(atm)) : -1f;
+            }
+            catch (Exception) { return -1f; }
+        }
+
         // GameSetup.Slot = 0 ("none", as on a fresh launch) through the
         // property's own setter - SetSlot clamps to 1-5 (TitleLoad.Clear).
         private string SlotToNone()
@@ -525,6 +585,12 @@ namespace ForestOverlay.Game
                 Type clock = GameBridge.FindGameType("Clock");
                 Type lp = GameBridge.FindGameType("TheForest.Utils.LocalPlayer");
                 Type fmod = GameBridge.FindGameType("FMOD_StudioSystem");
+                Type atm = GameBridge.FindGameType("TheForestAtmosphere");
+                if (atm != null)   // for the log only: not in the missing list
+                {
+                    _atmInstance = atm.GetField("Instance", Stat);
+                    _timeOfDay = atm.GetField("TimeOfDay", Inst);
+                }
 
                 if (_titleType != null)
                 {

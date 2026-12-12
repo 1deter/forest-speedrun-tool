@@ -1317,7 +1317,7 @@ Written by NewGameStart.cs; info / warning.
 - info `New game start: '<p.Name>' (<..>) - <..>the title's New Game at <p.NewGameDifficulty>, fast-forward x<..>.`
 - warning `New game start: <_bindError>`
 - warning `New game start: <_bindError> - new-game run spots cannot start.`
-- info `New game start: <_preset.NewGameDifficulty>, site <_preset.NewGameSpawn> <_pickNote>, control after <..> s (fast-forward <..> s real time); Health <..>, Energy <..>, at <..>, <..>, <..>; <..>; <_slotNote><..>.`
+- info `New game start: <_preset.NewGameDifficulty>, site <_preset.NewGameSpawn> <_pickNote>, control after <..> s (fast-forward <..> s real time, <_forwardFrames> frames); clock <..> s, time of day <..>; Health <..>, Energy <..>, at <..>, <..>, <..>; <..>; <_slotNote><..>.`
 - warning `New game start: FMOD_StudioSystem.instance / LowLevelSystem not found - the start is not muted.`
 - warning `New game start: continuation failed: <ex.Message>`
 - warning `New game start: could not patch: <ex>`

@@ -203,6 +203,18 @@ namespace ForestOverlay.Tests
             Assert.StartsWith("new game Normal, plane spawn planecrashPos14, ", a.Describe());
         }
 
+        // T-0623: the fast-forward changed (the frame step is capped), so
+        // a start made the new way must not report mechanism 1's hash.
+        [Fact]
+        public void Preset_NewGameHashIsNotMechanism1s()
+        {
+            RunPreset a = RunPreset.NewGame("Any%", "Normal", "planecrashPos14");
+            Assert.True(RunPreset.NewGameMechanism >= 2);
+            Assert.NotEqual(Segment.StateHash("newgame Normal planecrashPos14 mechanism 1"), a.Hash);
+            Assert.Equal("newgame Normal planecrashPos14 mechanism " + RunPreset.NewGameMechanism,
+                         RunPreset.NewGameIdentity("Normal", "planecrashPos14"));
+        }
+
         [Fact]
         public void IsRunSpot_NewGameCounts()
         {
