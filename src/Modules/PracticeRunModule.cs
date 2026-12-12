@@ -170,7 +170,8 @@ namespace ForestOverlay.Modules
 
         public override void RegisterHotkeys(HotkeyMap map)
         {
-            map.Add("run.restartCheckpoint", KeyCode.None, "Restart from checkpoint (the last one used, else the latest)", RestartFromCheckpointKey);
+            // Held past the threshold counted from the checkpoint's time (T-0516, author 2026-12-12).
+            map.AddHeld("run.restartCheckpoint", KeyCode.None, "Restart from checkpoint (the last one used, else the latest)", RestartFromCheckpointKey, CheckpointKeyAttemptMs, false);
             map.Add("tab.runs", KeyCode.None, "Open Runs tab", OpenMyTab);
             map.Add("run.replayCamera", KeyCode.None, "Replay camera on / off (watch the comparison run)", ToggleReplayCamera);
             map.Add("rec.toggle", KeyCode.None, "Recordings: record / done (no spot needed)", ToggleRecording);

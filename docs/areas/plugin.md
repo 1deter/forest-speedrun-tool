@@ -242,7 +242,7 @@ Settings shows *Game input: blocked* when that is working.
 | `X` | Undo the last paint stroke (practice file loaded) |
 | *(unbound)* | HUD values only; each tab |
 
-Hold to restart (T-0516): past 30 s into a timed attempt, F7 (both uses) and `[` fire only when held 0.5 s; a ring round the key at the screen centre fills (red for `[`), letting go early does nothing; under 30 s, or with no timed attempt, a tap fires. Both numbers are settings (Settings > Keys; `Hotkeys` `holdAfterSeconds` / `holdSeconds`, 0 s hold = off). Code: `Data/HoldGuard`, `Data/RingPixels`, `Core/HoldRing`, `HotkeyMap.AddHeld`.
+Hold to restart (T-0516): past 30 s into a timed attempt, F7 (both uses) and `[` fire only when held 0.5 s; a ring round the key at the screen centre fills (red for `[`), letting go early does nothing; under 30 s, or with no timed attempt, a tap fires. Restart from checkpoint (unbound by default) is held the same way, counted from the checkpoint's time instead of the run's start (author 2026-12-12). Both numbers are settings (Settings > Keys; `Hotkeys` `holdAfterSeconds` / `holdSeconds`, 0 s hold = off). Code: `Data/HoldGuard`, `Data/RingPixels`, `Core/HoldRing`, `HotkeyMap.AddHeld`.
 
 `F1` is deliberately free — the game's own dev console uses it.
 All keys are rebindable in **Settings** (the developer keys in

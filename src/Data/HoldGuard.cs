@@ -92,6 +92,17 @@ namespace ForestOverlay.Data
             _drain = 0f;
         }
 
+        /// Restart from checkpoint's clock for the hold (author 2026-12-12):
+        /// the time played since the checkpoint's own time, not since the
+        /// run's start. Negative (a tap fires) with no running timer, or
+        /// while the clock is still before the checkpoint.
+        public static long SinceCheckpointMs(long timerMs, float checkpointSeconds)
+        {
+            if (timerMs < 0) return -1;
+            long since = timerMs - (long)Math.Round(checkpointSeconds * 1000.0);
+            return since < 0 ? -1 : since;
+        }
+
         /// The settings' steps (Settings > Keys): seconds into an attempt,
         /// and the hold (0: off, every press a tap).
         public static readonly float[] AfterSteps = { 0f, 5f, 10f, 15f, 20f, 30f, 45f, 60f, 90f, 120f, 180f, 300f };

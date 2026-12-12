@@ -143,6 +143,23 @@ namespace ForestOverlay.Modules
 
         // --- restart from a checkpoint -----------------------------------------
 
+        /// The key's clock for its hold (T-0516): the time played since the
+        /// checkpoint it would restore (author 2026-12-12: from the
+        /// checkpoint's time, not the run's). -1 (a tap) when it would not
+        /// restore one. Read on a key press only (the state's file).
+        private long CheckpointKeyAttemptMs()
+        {
+            if (_timer == null || _timer.Segment == null || _savestates == null) return -1;
+            long timerMs = Ctx.Timer != null ? Ctx.Timer.TimerMs() : -1;
+            if (timerMs < 0) return -1;
+            if (_cpDirty) RefreshCheckpointRows();
+            int pick = CheckpointFiles.PickForHotkey(_cpUsable, _cpLast);
+            if (pick < 0) return -1;
+            string error;
+            CheckpointState st = _savestates.ReadCheckpointState(_timer.Segment, pick, out error);
+            return st == null ? -1 : HoldGuard.SinceCheckpointMs(timerMs, st.ResumeAt);
+        }
+
         private void RestartFromCheckpointKey()
         {
             if (_cpDirty) RefreshCheckpointRows();

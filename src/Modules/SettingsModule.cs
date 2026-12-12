@@ -418,7 +418,8 @@ namespace ForestOverlay.Modules
         // Hold to restart (T-0516, author 2026-12-12: settings, defaults 30 s /
         // 0.5 s). Steps, so a click writes the config once.
         private static readonly GUIContent HoldAfterTip = new GUIContent(
-            "Past this far into an attempt, Restart, Abort run and the new-game F7 fire only when held, " +
+            "Past this far into an attempt, Restart, Abort run, the new-game F7 and Restart from checkpoint " +
+            "(counted from the checkpoint) fire only when held, " +
             "with a ring at the screen centre filling as you hold. Before it, a tap fires.");
         private static readonly GUIContent HoldForTip = new GUIContent(
             "How long to hold them. Off: a tap always fires.");

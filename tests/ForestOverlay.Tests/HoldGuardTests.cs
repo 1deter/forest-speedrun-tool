@@ -125,6 +125,18 @@ namespace ForestOverlay.Tests
             Assert.Equal("30 s", HoldGuard.Seconds(30f));
         }
 
+        [Fact]
+        public void RestartFromCheckpointCountsFromTheCheckpointsTime()
+        {
+            Assert.Equal(25000L, HoldGuard.SinceCheckpointMs(505000, 480f));    // 8:25 on the clock, checkpoint at 8:00
+            Assert.Equal(0L, HoldGuard.SinceCheckpointMs(480000, 480f));
+            Assert.Equal(-1L, HoldGuard.SinceCheckpointMs(300000, 480f));       // not there yet: a tap
+            Assert.Equal(-1L, HoldGuard.SinceCheckpointMs(-1, 0f));             // no running timer
+            HoldGuard g = new HoldGuard();
+            Assert.True(g.Step(true, true, HoldGuard.SinceCheckpointMs(505000, 480f) / 1000.0, Frame));   // 25 s in: a tap
+            Assert.False(g.Step(true, true, HoldGuard.SinceCheckpointMs(515000, 480f) / 1000.0, Frame));  // 35 s in: a hold
+        }
+
         // --- RingPixels ---
 
         private static int Alpha(byte[] px, int size, int col, int row) { return px[(row * size + col) * 4 + 3]; }
