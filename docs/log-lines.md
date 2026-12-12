@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-280 prefixes from 1109 log calls.
+280 prefixes from 1112 log calls.
 
 ## `ActionReaders`
 
@@ -2584,9 +2584,12 @@ Meaning: The overlay's UI mode: switched (ONE WINDOW / PANELS / SEARCH MENU), a 
 Written by MainWindowModule.Modes.cs; info.
 
 - info `UiMode: <..>`
+- info `UiMode: Edit HUD from the panels list`
 - info `UiMode: focus released (control <GUIUtility.keyboardControl>, name '<..>')`
-- info `UiMode: panel <..>`
+- info `UiMode: panel <..> opened`
+- info `UiMode: panel <tab.TabTitle> closed`
 - info `UiMode: search acts on <..>`
+- info `UiMode: search help opened (<_helpKinds.Count> commands)`
 - info `UiMode: search opened (<_sLabels.Count> entries)`
 
 ## `Unity`

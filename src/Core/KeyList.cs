@@ -1,0 +1,108 @@
+using ForestOverlay.Data;
+using UnityEngine;
+
+namespace ForestOverlay.Core
+{
+    // ------------------------------------------------------------------
+    // A mode's compact key list (docs/ux.md check 42; T-0582 the search
+    // menu, T-0586 Edit HUD): each item a key cap (thin white frame, as in
+    // docs/mocks/T-0482.html's .keys) and one or two words, wrapped to the
+    // width given (Data/KeyListLayout). Built once; drawing allocates
+    // nothing (widths are measured again only when the font size changes).
+    // ------------------------------------------------------------------
+    public sealed class KeyList
+    {
+        private const float CapPadX = 5f, CapGap = 5f, ItemGap = 14f, RowH = 20f;
+        private static readonly Color Frame = new Color(1f, 1f, 1f, 0.5f);
+        private static Texture2D _white;
+
+        private readonly GUIContent[] _caps, _words;
+        private readonly float[] _capW, _itemW, _xs;
+        private readonly int[] _rows;
+        private GUIStyle _style;
+        private int _measuredSize = -1;
+        private float _placedFor = -1f;
+        private int _rowCount;
+
+        /// Pairs: key cap, words ("Enter", "do it", "Esc", "back", ...).
+        public KeyList(params string[] pairs)
+        {
+            int n = pairs.Length / 2;
+            _caps = new GUIContent[n];
+            _words = new GUIContent[n];
+            for (int i = 0; i < n; i++)
+            {
+                _caps[i] = new GUIContent(pairs[i * 2]);
+                _words[i] = new GUIContent(pairs[i * 2 + 1]);
+            }
+            _capW = new float[n];
+            _itemW = new float[n];
+            _xs = new float[n];
+            _rows = new int[n];
+        }
+
+        private void Ensure()
+        {
+            if (_style == null)
+            {
+                _style = UiKit.Style(GUI.skin.label);
+                _style.fontSize = 12;
+                _style.alignment = TextAnchor.MiddleLeft;
+                _style.padding = new RectOffset(0, 0, 0, 0);
+                _style.wordWrap = false;
+                _style.normal.textColor = new Color(1f, 1f, 1f, 0.86f);
+            }
+            if (_white == null)
+            {
+                _white = new Texture2D(1, 1);
+                _white.SetPixel(0, 0, Color.white);
+                _white.Apply();
+            }
+            if (_measuredSize == _style.fontSize) return;
+            _measuredSize = _style.fontSize;
+            _placedFor = -1f;
+            for (int i = 0; i < _caps.Length; i++)
+            {
+                _capW[i] = WinPx.CalcSize(_style, _caps[i]).x + CapPadX * 2f;
+                _itemW[i] = _capW[i] + CapGap + WinPx.CalcSize(_style, _words[i]).x;
+            }
+        }
+
+        /// The height Draw takes at this width.
+        public float Height(float w)
+        {
+            Ensure();
+            Place(w);
+            return _rowCount * RowH;
+        }
+
+        /// Draws at (x, y) within width w; returns the height used.
+        public float Draw(float x, float y, float w)
+        {
+            Ensure();
+            Place(w);
+            Color c = GUI.color;
+            for (int i = 0; i < _caps.Length; i++)
+            {
+                float ix = x + _xs[i], iy = y + _rows[i] * RowH + 1f;
+                Rect cap = new Rect(ix, iy, _capW[i], RowH - 4f);
+                GUI.color = Frame;
+                WinPx.DrawTexture(new Rect(cap.x, cap.y, cap.width, 1f), _white);
+                WinPx.DrawTexture(new Rect(cap.x, cap.yMax - 1f, cap.width, 1f), _white);
+                WinPx.DrawTexture(new Rect(cap.x, cap.y, 1f, cap.height), _white);
+                WinPx.DrawTexture(new Rect(cap.xMax - 1f, cap.y, 1f, cap.height), _white);
+                GUI.color = c;
+                WinPx.Label(new Rect(cap.x + CapPadX, cap.y, _capW[i], cap.height), _caps[i], _style);
+                WinPx.Label(new Rect(cap.xMax + CapGap, cap.y, _itemW[i] - _capW[i], cap.height), _words[i], _style);
+            }
+            return _rowCount * RowH;
+        }
+
+        private void Place(float w)
+        {
+            if (_placedFor == w) return;
+            _placedFor = w;
+            _rowCount = KeyListLayout.Place(_itemW, _itemW.Length, w, ItemGap, _xs, _rows);
+        }
+    }
+}

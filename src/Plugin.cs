@@ -529,6 +529,7 @@ namespace ForestOverlay
             float x = HudLines.Clamp(_hudDragging ? _hudDragX : ui.PosX(s.X), colW, ui.VW);
             float y = HudLines.Clamp(_hudDragging ? _hudDragY : ui.PosY(s.Y), colH, ui.VH);
             Rect col = new Rect(x, y, colW, colH);
+            s.CornerNow = HudSnap.CornerAt(x, y, colW, ui.VW, 8f);
 
             if (_mainWindow == null) _mainWindow = _host.Find<MainWindowModule>();
             Rect blocked = _mainWindow != null ? s.Virtual(_mainWindow.ScreenRect) : new Rect();

@@ -127,8 +127,7 @@ namespace ForestOverlay.Modules
             {
                 if (!_panelOpen[i]) continue;
                 Rect r = _panelRects[i];
-                if (r.width <= 0f)
-                    r = new Rect(Mathf.Min(sw - 440f, 270f + 24f * i), 70f + 24f * i, 430f, Mathf.Min(420f, sh - 100f));
+                if (r.width <= 0f) r = PlacePanel(i, sw, sh);
                 WinPx.K = _f;
                 Rect ppx;
                 try { ppx = WinPx.Px(r); }
@@ -139,6 +138,48 @@ namespace ForestOverlay.Modules
             }
         }
         private int _launchId;
+
+        // A new panel goes where it hides no open one (T-0580; Data/PanelPlace):
+        // right of the launcher, beside or below the others.
+        private float[] _openRects = new float[0];
+
+        private Rect PlacePanel(int i, float sw, float sh)
+        {
+            float w = 430f, h = Mathf.Min(420f, sh - 100f);
+            if (_openRects.Length < _panelRects.Count * 4) _openRects = new float[_panelRects.Count * 4];
+            int n = 0;
+            for (int k = 0; k < _panelRects.Count; k++)
+            {
+                if (k == i || !_panelOpen[k] || _panelRects[k].width <= 0f) continue;
+                Rect o = _panelRects[k];
+                _openRects[n * 4] = o.x; _openRects[n * 4 + 1] = o.y; _openRects[n * 4 + 2] = o.width; _openRects[n * 4 + 3] = o.height;
+                n++;
+            }
+            float x, y;
+            PanelPlace.Find(_openRects, n, _launchRect.xMax + PanelPlace.Gap, _launchRect.y, w, h, sw, sh, out x, out y);
+            return new Rect(Mathf.Min(x, Mathf.Max(0f, sw - w)), Mathf.Min(y, Mathf.Max(0f, sh - h)), w, h);
+        }
+
+        private void ClosePanel(int i, OverlayModule tab)
+        {
+            _panelOpen[i] = false;
+            _panelRects[i] = new Rect();   // placed afresh when opened again
+            Ctx.Log.LogInfo("UiMode: panel " + tab.TabTitle + " closed");
+        }
+
+        private static readonly GUIContent CloseText = new GUIContent("X");
+        private GUIStyle _closeStyle;
+        private GUIStyle CloseStyle()
+        {
+            if (_closeStyle != null) return _closeStyle;
+            _closeStyle = UiKit.Style(GUI.skin.button);
+            _closeStyle.padding = new RectOffset(0, 0, 0, 0);
+            _closeStyle.margin = new RectOffset(0, 0, 0, 0);
+            _closeStyle.alignment = TextAnchor.MiddleCenter;
+            _closeStyle.fontSize = 12;
+            _closeStyle.clipping = TextClipping.Overflow;
+            return _closeStyle;
+        }
 
         private void LaunchWatched(int id)
         {
@@ -154,6 +195,15 @@ namespace ForestOverlay.Modules
             List<OverlayModule> tabs = Host.Tabs();
             // The window's own title bar says OVERLAY; MODE sits under it.
             DrawModeButton(8f, 26f, true);
+            // EDIT HUD beside MODE, as the window has it in its title row (T-0585).
+            float hudW = WinPx.CalcSize(GUI.skin.button, EditHudText).x + 16f;
+            Rect hudBtn = new Rect(_launchRect.width - 8f - hudW, 26f, hudW, 20f);
+            if (WinPx.Button(hudBtn, EditHudText))
+            {
+                Ctx.Log.LogInfo("UiMode: Edit HUD from the panels list");
+                BeginHudEdit();
+            }
+            UiKit.Hint(hudBtn, EditHudTip);
             float y = 58f;
             for (int i = 0; i < tabs.Count; i++)
             {
@@ -161,11 +211,16 @@ namespace ForestOverlay.Modules
                 bool on = i < _panelOpen.Count && _panelOpen[i];
                 if (WinPx.Button(new Rect(8f, y, _launchRect.width - 16f, RowH), _launchLabels[i], on ? _rowOn : _row))
                 {
-                    _panelOpen[i] = !on;
-                    Ctx.Log.LogInfo("UiMode: panel " + tabs[i].TabTitle + (on ? " closed" : " opened"));
+                    if (on) ClosePanel(i, tabs[i]);
+                    else
+                    {
+                        _panelOpen[i] = true;
+                        Ctx.Log.LogInfo("UiMode: panel " + tabs[i].TabTitle + " opened");
+                    }
                 }
                 y += RowH;
             }
+            UiKit.DrawTip(new Rect(0f, 0f, _launchRect.width, _launchRect.height));
             WinPx.DragWindow(new Rect(0f, 0f, _launchRect.width, 22f));
         }
 
@@ -187,8 +242,9 @@ namespace ForestOverlay.Modules
                     StallWatch.Tab(tabs[i].Index);
                     tabs[i].DrawTab(new Rect(0f, 0f, body.width, body.height));
                     WinPx.EndGroup();
-                    Rect close = new Rect(r.width - 24f, 4f, 20f, 18f);
-                    if (WinPx.Button(close, "X")) _panelOpen[i] = false;
+                    // Its glyph at every UI scale (T-0579): no padding to clip the X away.
+                    Rect close = new Rect(r.width - 26f, 3f, 22f, 19f);
+                    if (WinPx.Button(close, CloseText, CloseStyle())) ClosePanel(i, tabs[i]);
                     UiKit.DrawTip(new Rect(0f, 0f, r.width, r.height));
                 }
                 WinPx.DragWindow(new Rect(0f, 0f, 400f, 22f));
@@ -243,7 +299,8 @@ namespace ForestOverlay.Modules
         private bool _focusSearch;
         private readonly List<string> _sLabels = new List<string>();
         private readonly List<string> _sKeys = new List<string>();   // what the query matches: section, key and label
-        private readonly List<int> _sKind = new List<int>();       // 0 tab, 1 hotkey, 2 bool setting, 3 other setting
+        private readonly List<int> _sKind = new List<int>();       // SearchLabels.Kind*: tab, key, HUD value, setting, action, help
+        private readonly List<string> _sDesc = new List<string>();  // the help's line for the row ("" none)
         private readonly List<object> _sRef = new List<object>();
         private readonly List<int> _sResult = new List<int>();
         private readonly GUIContent _sRow = new GUIContent("");
@@ -261,6 +318,7 @@ namespace ForestOverlay.Modules
         private void ResetSearch()
         {
             _search = false;
+            _help = false;
             _query = "";
             _queryShown = null;
         }
@@ -269,6 +327,7 @@ namespace ForestOverlay.Modules
         {
             if (_search) return;
             _search = true;
+            _help = false;
             _query = "";
             _queryShown = null;
             _selected = 0;
@@ -278,21 +337,27 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("UiMode: search opened (" + _sLabels.Count + " entries)");
         }
 
-        private void AddItem(string label, int kind, object r) { AddItem(label, label, kind, r); }
+        private void AddItem(string label, int kind, object r) { AddItem(label, label, kind, r, ""); }
 
-        private void AddItem(string label, string keywords, int kind, object r)
+        private void AddItem(string label, string keywords, int kind, object r, string desc)
         {
             _sLabels.Add(label.ToUpperInvariant());
             _sKeys.Add(keywords + " " + label);
             _sKind.Add(kind);
             _sRef.Add(r);
+            _sDesc.Add(SearchLabels.OneLine(desc, 90));
         }
 
         private void BuildSearchItems()
         {
-            _sLabels.Clear(); _sKeys.Clear(); _sKind.Clear(); _sRef.Clear();
+            _sLabels.Clear(); _sKeys.Clear(); _sKind.Clear(); _sRef.Clear(); _sDesc.Clear();
+            _helpRows = null;
             List<OverlayModule> tabs = Host.Tabs();
             for (int i = 0; i < tabs.Count; i++) AddItem("Open " + tabs[i].TabTitle, 0, i);
+            // The window's EDIT HUD, here too (T-0585), and the help (T-0582).
+            AddItem("Edit HUD", "edit hud layout move values", SearchLabels.KindAction, null,
+                    "Place and size the HUD's values on screen.");
+            AddItem("Help", "help commands what does ?", SearchLabels.KindHelp, null, "");
             IList<HotkeyMap.Binding> keys = Host.Hotkeys.Bindings;
             for (int i = 0; i < keys.Count; i++)
             {
@@ -328,6 +393,7 @@ namespace ForestOverlay.Modules
                     for (int k = 0; k < names.Count; k++) if (names[k] == names[i]) same++;
                     string name = same > 1 ? SearchLabels.SplitCamel(entries[i].Definition.Section) + " " + names[i] : names[i];
                     ConfigEntryBase e = entries[i];
+                    string desc = e.Description == null ? "" : e.Description.Description;
                     string words = e.Definition.Section + " " + SearchLabels.SplitCamel(e.Definition.Key);
                     int hudLine = e.Definition.Section == "HUD" ? HudLines.IndexOfKey(e.Definition.Key) : -1;
                     HudSettings hs = Host.Hud != null ? Host.Hud.Settings : null;
@@ -335,14 +401,14 @@ namespace ForestOverlay.Modules
                     {
                         // Edit HUD's and Settings' own path for these (HudSettings.SetShows).
                         bool on = HudLines.All[hudLine].External ? hs.ExternalShows : hs.Shows(hudLine);
-                        AddItem(name + ": " + (on ? "on" : "off"), words, 2, hudLine);
+                        AddItem(name + ": " + (on ? "on" : "off"), words, 2, hudLine, HudLines.All[hudLine].Description);
                     }
                     else if (e.SettingType == typeof(bool))
-                        AddItem(name + ": " + ((bool)e.BoxedValue ? "on" : "off"), words, 3, e);   // its tab's control has the side effects: Enter opens it
+                        AddItem(name + ": " + ((bool)e.BoxedValue ? "on" : "off"), words, 3, e, desc);   // its tab's control has the side effects: Enter opens it
                     else if (e.SettingType == typeof(string))
-                        AddItem(name, words, 3, e);   // a text (a URL...): its own place is the Settings tab
+                        AddItem(name, words, 3, e, desc);   // a text (a URL...): its own place is the Settings tab
                     else
-                        AddItem(name + ": " + e.GetSerializedValue(), words, 3, e);
+                        AddItem(name + ": " + e.GetSerializedValue(), words, 3, e, desc);
                 }
             }
             _queryShown = null;
@@ -364,6 +430,15 @@ namespace ForestOverlay.Modules
             {
                 _search = false;
                 ((HotkeyMap.Binding)r).Action();
+            }
+            else if (kind == SearchLabels.KindAction)
+            {
+                _search = false;
+                BeginHudEdit();
+            }
+            else if (kind == SearchLabels.KindHelp)
+            {
+                OpenHelp();
             }
             else if (kind == 2)
             {
@@ -401,6 +476,7 @@ namespace ForestOverlay.Modules
             EnsureRowStyles();
             float w = _windowRect.width - Pad * 2f;
             Event e = Event.current;
+            if (_help) { DrawHelp(w); return; }
             if (e != null && e.type == EventType.KeyDown)
             {
                 if (e.keyCode == KeyCode.DownArrow) { _selected = SearchRank.Move(_selected, 1, _sResult.Count); e.Use(); }
@@ -431,7 +507,12 @@ namespace ForestOverlay.Modules
             string q = WinPx.TextField(new Rect(Pad, 56f, w, 24f), _query);
             if (Event.current.type == EventType.Repaint) _boxFocused = GUI.GetNameOfFocusedControl() == "fo-search";
             if (_focusSearch && Event.current.type == EventType.Repaint) { GUI.FocusControl("fo-search"); _focusSearch = false; }
-            if (!ReferenceEquals(q, _query) && q != _query) { _query = q; _selected = 0; }
+            if (!ReferenceEquals(q, _query) && q != _query)
+            {
+                _query = q;
+                _selected = 0;
+                if (_query.Trim() == "?") { _query = ""; OpenHelp(); return; }   // ? is the help
+            }
             if (_queryShown != _query)
             {
                 _queryShown = _query;
@@ -439,7 +520,8 @@ namespace ForestOverlay.Modules
                 _selected = SearchRank.Move(_selected, 0, _sResult.Count);
             }
 
-            float y = 88f;
+            // What to type and what the keys do, wrapped under the bar (T-0582).
+            float y = 86f + SearchKeys.Draw(Pad, 86f, w) + 4f;
             int rows = (int)((_windowRect.height - y - 8f) / RowH);
             if (_sResult.Count == 0) WinPx.Label(new Rect(Pad, y, w, RowH), "NOTHING MATCHES", _row);
             int shown = SearchRank.MatchRows(rows, _sResult.Count);
@@ -458,7 +540,10 @@ namespace ForestOverlay.Modules
             {
                 int i = _firstRow + k;
                 _sRow.text = _sLabels[_sResult[i]];
-                if (WinPx.Button(new Rect(Pad, y, w, RowH), _sRow, i == _selected ? _rowOn : _row)) Act(i);
+                // Its type at the right: what Enter does on it (T-0582).
+                GUIContent tag = TagText(_sKind[_sResult[i]]);
+                WinPx.Label(new Rect(Pad + w - TagW, y, TagW, RowH), tag, TagStyle());
+                if (WinPx.Button(new Rect(Pad, y, w - TagW - 6f, RowH), _sRow, i == _selected ? _rowOn : _row)) Act(i);
                 y += RowH;
             }
             int below = _sResult.Count - _firstRow - shown;
@@ -468,6 +553,120 @@ namespace ForestOverlay.Modules
                 WinPx.Label(new Rect(Pad, y, w, RowH), _belowText, _row);
             }
             // The drag strip is the caller's, after the MODE button (T-0575).
+        }
+    
+        // --- the search menu's key list, row tags and help (T-0582) ---
+        private static readonly KeyList SearchKeys = new KeyList(
+            "type", "search", "Up Down", "choose", "Enter", "do it", "Esc", "back", "?", "every command");
+        private const float TagW = 62f;
+        private static readonly GUIContent[] Tags = new GUIContent[6];
+        private GUIStyle _tagStyle, _helpDim;
+
+        private static GUIContent TagText(int kind)
+        {
+            if (kind < 0 || kind >= Tags.Length) return GUIContent.none;
+            if (Tags[kind] == null) Tags[kind] = new GUIContent(SearchLabels.Tag(kind));
+            return Tags[kind];
+        }
+
+        private GUIStyle TagStyle()
+        {
+            if (_tagStyle != null) return _tagStyle;
+            _tagStyle = PlainRow(new Color(1f, 1f, 1f, 0.45f));
+            _tagStyle.fontSize = 10;
+            _tagStyle.alignment = TextAnchor.MiddleRight;
+            return _tagStyle;
+        }
+
+        private GUIStyle HelpDim()
+        {
+            if (_helpDim != null) return _helpDim;
+            _helpDim = PlainRow(new Color(1f, 1f, 1f, 0.6f));
+            _helpDim.fontSize = 11;
+            return _helpDim;
+        }
+
+        // The help: what each tag means, then every command with one short
+        // line on what it does - plain, never a manual page.
+        private bool _help;
+        private int _helpFirst;
+        private List<GUIContent> _helpRows;      // label, line, label, line ...
+        private List<int> _helpKinds;
+        private static readonly GUIContent HelpTitle = new GUIContent("EVERY COMMAND");
+        private static readonly GUIContent HelpBack = new GUIContent("Esc or Enter: back to the search");
+        private static readonly GUIContent[] TagLines = new GUIContent[6];
+
+        private void OpenHelp()
+        {
+            _help = true;
+            _helpFirst = 0;
+            if (_helpRows == null)
+            {
+                _helpRows = new List<GUIContent>();
+                _helpKinds = new List<int>();
+                for (int i = 0; i < _sLabels.Count; i++)
+                {
+                    if (_sKind[i] == SearchLabels.KindHelp) continue;
+                    _helpRows.Add(new GUIContent(_sLabels[i]));
+                    _helpRows.Add(new GUIContent(_sDesc[i]));
+                    _helpKinds.Add(_sKind[i]);
+                }
+            }
+            for (int k = 0; k < TagLines.Length; k++)
+                if (TagLines[k] == null) TagLines[k] = new GUIContent(SearchLabels.TagMeaning(k));
+            Ctx.Log.LogInfo("UiMode: search help opened (" + _helpKinds.Count + " commands)");
+        }
+
+        private void CloseHelp()
+        {
+            _help = false;
+            _focusSearch = true;
+            _queryShown = null;
+        }
+
+        private void DrawHelp(float w)
+        {
+            Event e = Event.current;
+            if (e != null && e.type == EventType.KeyDown &&
+                (e.keyCode == KeyCode.Escape || e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter || e.keyCode == KeyCode.Backspace))
+            {
+                CloseHelp();
+                e.Use();
+                return;
+            }
+            WinPx.Label(new Rect(Pad, 30f, w, 22f), HelpTitle, UiKit.Title);
+            WinPx.Label(new Rect(Pad, 54f, w, 18f), HelpBack, HelpDim());
+            float y = 76f;
+            // The tags first: what Enter does on each kind of row.
+            for (int k = 0; k <= SearchLabels.KindAction; k++)
+            {
+                WinPx.Label(new Rect(Pad, y, TagW, 18f), TagText(k), _row);
+                WinPx.Label(new Rect(Pad + TagW + 6f, y, w - TagW - 6f, 18f), TagLines[k], HelpDim());
+                y += 18f;
+            }
+            y += 8f;
+            const float entryH = 34f;
+            int count = _helpKinds == null ? 0 : _helpKinds.Count;
+            int fit = Mathf.Max(1, (int)((_windowRect.height - y - 8f) / entryH));
+            if (e != null && e.type == EventType.ScrollWheel && e.delta.y != 0f)
+            {
+                _helpFirst += e.delta.y > 0f ? 2 : -2;
+                e.Use();
+            }
+            if (e != null && e.type == EventType.KeyDown && (e.keyCode == KeyCode.DownArrow || e.keyCode == KeyCode.UpArrow))
+            {
+                _helpFirst += e.keyCode == KeyCode.DownArrow ? 1 : -1;
+                e.Use();
+            }
+            _helpFirst = Mathf.Clamp(_helpFirst, 0, Mathf.Max(0, count - fit));
+            for (int k = 0; k < fit && _helpFirst + k < count; k++)
+            {
+                int i = _helpFirst + k;
+                WinPx.Label(new Rect(Pad, y, w - TagW - 6f, 18f), _helpRows[i * 2], _row);
+                WinPx.Label(new Rect(Pad + w - TagW, y, TagW, 18f), TagText(_helpKinds[i]), TagStyle());
+                WinPx.Label(new Rect(Pad + 12f, y + 16f, w - 12f, 16f), _helpRows[i * 2 + 1], HelpDim());
+                y += entryH;
+            }
         }
     }
 }

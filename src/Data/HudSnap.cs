@@ -54,6 +54,18 @@ namespace ForestOverlay.Data
             return x < margin ? margin : x;
         }
 
+        /// Which quick snap the column sits at now (T-0581: Edit HUD shows
+        /// the active corner): 1 top left, 2 top right, 0 neither. Within
+        /// 2 units, as the snap rounds to whole reference units.
+        public static int CornerAt(float x, float y, float colW, float screenW, float margin)
+        {
+            if (System.Math.Abs(y - margin) > 2f) return 0;
+            float right = CornerX(true, colW, screenW, margin);
+            if (System.Math.Abs(x - right) <= 2f && right > margin) return 2;
+            if (System.Math.Abs(x - margin) <= 2f) return 1;
+            return 0;
+        }
+
         /// The screen's lines, as fractions of its width / height.
         public static readonly float[] ScreenStops = { 0.25f, 0.5f, 0.75f };
 

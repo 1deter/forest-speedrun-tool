@@ -604,10 +604,17 @@ namespace ForestOverlay.Core
 
         // --- the editor (in the F2 window) ------------------------------------------------------
 
-        private static readonly GUIContent EditHint = new GUIContent(
-            "Drag a value out of the column to place it anywhere; drag the column's grip (the bar beside it) to move the column. " +
-            "Drag a placed value to move it, its corner to resize it; right-click it to put it back. " +
-            "Dragged pieces snap to the screen's centre and quarters and to each other; hold Alt to place freely.");
+        // Edit HUD's mouse and keys (T-0586: was a five-line paragraph).
+        // Dragged pieces snap to the screen's centre and quarters and to each
+        // other; Alt places freely.
+        private static readonly KeyList EditKeys = new KeyList(
+            "Drag", "a value: place it", "Drag grip", "move the column", "Drag corner", "resize",
+            "Right-click", "back to the column", "Alt", "no snapping");
+        // The top row's buttons: widths, x and line (Data/KeyListLayout).
+        private readonly float[] _rowW = new float[4], _rowX = new float[4];
+        private readonly int[] _rowLine = new int[4];
+
+        private Rect RowRect(int i, float y) { return new Rect(_rowX[i], y + _rowLine[i] * 30f, _rowW[i], 26f); }
         private static readonly GUIContent LockedNote = new GUIContent(
             "Always shown under the column: ON NOW and the practice marker (a recording must show them).");
         private static readonly GUIContent DoneText = new GUIContent("Done");
@@ -662,18 +669,28 @@ namespace ForestOverlay.Core
             bool done = false;
             float w = area.width;
             float y = 0f;
-            y += UiText.Draw(0f, y, w, EditHint, UiKit.HintStyle) + 4f;
-            if (UiKit.PrimaryButton(new Rect(0f, y, 100f, 26f), DoneText)) done = true;
+            // The controls first, laid out from the width so none is cut
+            // (T-0581); the corner in use shows pressed.
             bool resetArmed = Time.unscaledTime <= _resetArmedUntil;
-            if (WinPx.Button(new Rect(106f, y, 120f, 26f), resetArmed ? ResetSureText : ResetText)) ResetProfile();
-            UiKit.Hint(new Rect(106f, y, 120f, 26f), ResetTip);
-            if (WinPx.Button(new Rect(232f, y, 90f, 26f), CornerLeftText)) settings.CornerRequest = 1;
-            if (WinPx.Button(new Rect(328f, y, 90f, 26f), CornerRightText)) settings.CornerRequest = 2;
-            y += 30f;
-            // One short line under Reset profile (T-0321): what it wipes while armed, then that it was done.
-            if (resetArmed) y += UiText.Draw(106f, y, w - 106f, ResetArmedNote, UiKit.HintStyle) + 2f;
-            else if (Time.unscaledTime <= _resetDoneUntil) y += UiText.Draw(106f, y, w - 106f, _resetDoneNote, UiKit.HintStyle) + 2f;
-            y += 4f;
+            GUIContent resetText = resetArmed ? ResetSureText : ResetText;
+            _rowW[0] = 100f;
+            _rowW[1] = Mathf.Max(90f, WinPx.CalcSize(GUI.skin.button, resetText).x + 16f);
+            _rowW[2] = Mathf.Max(80f, WinPx.CalcSize(GUI.skin.button, CornerLeftText).x + 16f);
+            _rowW[3] = Mathf.Max(80f, WinPx.CalcSize(GUI.skin.button, CornerRightText).x + 16f);
+            int lines = KeyListLayout.Place(_rowW, 4, w, 6f, _rowX, _rowLine);
+            if (UiKit.PrimaryButton(RowRect(0, y), DoneText)) done = true;
+            Rect resetR = RowRect(1, y);
+            if (WinPx.Button(resetR, resetText)) ResetProfile();
+            UiKit.Hint(resetR, ResetTip);
+            int corner = settings.CornerNow;
+            if (UiKit.Toggle(RowRect(2, y), corner == 1, CornerLeftText, GUI.skin.button) != (corner == 1) && corner != 1) settings.CornerRequest = 1;
+            if (UiKit.Toggle(RowRect(3, y), corner == 2, CornerRightText, GUI.skin.button) != (corner == 2) && corner != 2) settings.CornerRequest = 2;
+            y += lines * 30f;
+            // One short line under the buttons (T-0321): what Reset wipes while armed, then that it was done.
+            if (resetArmed) y += UiText.Draw(0f, y, w, ResetArmedNote, UiKit.HintStyle) + 2f;
+            else if (Time.unscaledTime <= _resetDoneUntil) y += UiText.Draw(0f, y, w, _resetDoneNote, UiKit.HintStyle) + 2f;
+            // The mouse and keys as a short key list, not a paragraph (T-0586; ux.md 42).
+            y += EditKeys.Draw(0f, y + 2f, w) + 6f;
 
             int rows = 0;
             for (int i = 0; i < HudLines.All.Length; i++) if (!HudLines.All[i].Locked && HudLines.Offered(i)) rows++;
