@@ -49,7 +49,7 @@ advantage.
   player mid-run could stop a fall).
 - **Reload save on death stays on in a run** (author, 2026-10-02: an
   optional QoL that saves runners menuing and load waits). The attempt went
-  on through that reload (v0.24.210 until T-0558/T-0554: now it ends it) - except in a run started from a run
+  on through that reload - except in a run started from a run
   spot, whose save is in no slot: there the reload is the run spot's
   Restart, which ends the attempt as a reset and starts a new one (author,
   2026-12-03, T-0552; decisions.md). In the Race profile it is
@@ -61,11 +61,7 @@ advantage.
   save being reloaded), a run started by hand reloads the save and that
   load starts the next; the boss fight always restarts, and the only other
   toggle is *Restart on the second death instead of the first* (the
-  capture). The Practice profile does the same since T-0558 (author
-  2026-12-08, one behaviour per feature): a reload on death - the save,
-  or *Reload spot on death*'s restore of the current spot - ends a hand-
-  started attempt and the next starts from what was loaded
-  (`IRunRestart.RestartAfterSpotReload`). The practice revive (back to a spot)
+  capture). The practice revive (back to a spot)
   stays locked. Run mode **never switches it on**. (Until T-0531 it did not follow the
   runner's *Skip the title screen* setting: in a run the reload went through
   the menu path, until T-0464 proved the in-game path

@@ -137,9 +137,9 @@ concept before changing its feature. Where the code lives:
   *Reload spot on death* (Practice profile; T-0558, author 2026-12-08:
   replaced *Restart the current spot (F7)*, same stored choice - the
   current spot's start state, Quick / Full as the spot says; a spot with
-  no start state, or no current spot, reloads the save; in a run started
-  by hand it ends the attempt and the next starts from the restored
-  spot); *Revive at the current spot* (teleport only). A choice that
+  no start state, or no current spot, reloads the save; either way the
+  reload ends the practice run timer's current attempt, author
+  2026-12-12 - `DeathPlan.EndsPracticeAttempt`, `IRunTimer.EndAttemptForReload`); *Revive at the current spot* (teleport only). A choice that
   cannot apply (no current spot, locked by run mode) falls back to a
   reload, then the game's death. Never permadeath or multiplayer.
   The **Race profile** (T-0554, author 2026-12-04) shows only

@@ -921,8 +921,8 @@ Addendum has the reasoning). The work is tasks T-0456..T-0483, titled
   attempt (a reset) and the save reloads at once, the boss fight included;
   the tab holds only that toggle and "Reset on the second death instead of
   the first" (the capture), no "The game's own death" row. The Practice
-  profile keeps its tab for now; renaming its reload to "Reload spot on
-  death" (a spot with a savestate) is a follow-up the author raised.
+  profile keeps its tab; its spot row became "Reload spot on death"
+  (T-0558, see *Reload spot on death*, 2026-12-08).
 - **A setting run mode ignores is not shown in run mode** (author,
   2026-11-30, on T-0463's "Skip the title screen" toggle): hide it, no
   note. Run-mode wording and UI questions wait until run mode is built
@@ -1240,7 +1240,7 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   new game at the same difficulty and spawn (T-0617). The T-0533 parity
   proof adds the new-game path and drops the run-spot run case (run spots
   are practice-only). Restarting a spot on death stays in the practice
-  file (the Deaths tab's Restart the current spot).
+  file (the Deaths tab's Reload spot on death).
 - **Time of day and frame rate** (author, T-0613): the time of day running
   0.08% slower at a higher frame rate does not matter as long as nothing
   else drifts - no frame cap is imposed.
@@ -1444,8 +1444,17 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   Bathrobe%, Shark%, co-op, 100% to the community's ruling); no LiveSplit
   import as a stand-in - a runner's own splits come with the split
   editor (mock after the fullscreen menu).
-- **Reload spot on death ends the practice timer's attempt** (author,
-  2026-12-12, T-0558).
+- **Reload spot on death** (author, 2026-12-08 / 2026-12-12, T-0558): in
+  the Practice profile one row, "Reload spot on death", replaces "Restart
+  the current spot (F7)" (the stored choice is kept). The current spot
+  has a start state: it is restored, Quick / Full as the spot says. No
+  start state or no current spot, a run spot included: the save reloads
+  (author: somewhat redundant next to savestate reloads, chosen to avoid
+  confusion; revisit if it feels wrong). A reload on death, spot or save,
+  ends the practice run timer's current attempt (author 2026-12-12): there
+  is no run mode run in the Practice profile to end, as the practice file
+  blocks official runs. Race's Automatically restart attempt on death is
+  its own, run mode's end.
 - **The new-game start's frame cap: now** (author, 2026-12-12, T-0623):
   fixed before the new-game comparison with vanilla is sampled; the
   start-state hash changes (nothing is published). The comparison uses a
