@@ -1406,6 +1406,14 @@ never used a mod loader), so the install becomes one command. Task T-0529.
 
 ## Answers 2026-12-12
 
+- **No status lines on the Runs tab for now** (author, 2026-12-12): the
+  full-width lines between the setup's line and the board (run mode on,
+  a failed category check, Check now, a NOT OK finding) are not shown -
+  "I don't think they are useful for runners"; failures stay in the log.
+  Replaces "shows the site's category check only on a failure" below.
+  What, if anything, runners need there (run mode's line, a first launch
+  with no categories at all) is to be discussed later (inbox). With them
+  gone the board / picked-run divider always meets the setup's line as a T.
 - **The category row when the categories do not fit** (author,
   2026-12-12, inbox I-0041; side mock `docs/mocks/T-0622-categories.html`
   rev 3, option D - "the most future-proof"): START RUN stays on the
