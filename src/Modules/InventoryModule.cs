@@ -344,7 +344,7 @@ namespace ForestOverlay.Modules
             float y = top + 50f + UiText.Draw(10, top + 50f, _tabW - 20, _summary);
             if (_notHeldNote.text.Length > 0) y += UiText.Draw(10, y, _tabW - 20, _notHeldNote);
 
-            Rect listRect = new Rect(8, y, _tabW - 16, _tabH - y - 10);
+            Rect listRect = new Rect(8, y, _tabW - 8, _tabH - y - 10);
             DrawList(listRect);
 
         }

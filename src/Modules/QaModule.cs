@@ -467,7 +467,7 @@ namespace ForestOverlay.Modules
         public override void DrawTab(Rect area)
         {
             float w = area.width;
-            float x = 12f, inner = w - 24f;
+            float x = 12f, inner = w - 12f;
             float y = 28f;
 
             WinPx.Label(new Rect(x, y, 90, 22), "Your name:");

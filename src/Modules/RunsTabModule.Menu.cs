@@ -268,8 +268,9 @@ namespace ForestOverlay.Modules
                 {
                     // from your side: + (red) = you are slower than them
                     double dl = MenuColumns.YourSide(r.TimerMs / 1000.0, you);
-                    _mDelta[i] = RunsBoard.Delta(dl, dec);
                     int sg = RunsBoard.Sign(dl, dec);
+                    // MY RUNS: the best row (even to the decimals) is the one the others read against: blank
+                    _mDelta[i] = mine && sg == 0 ? "" : RunsBoard.Delta(dl, dec);
                     _mDeltaCol[i] = sg > 0 ? CRed : sg < 0 ? CGreen : CGrey;
                 }
             }
