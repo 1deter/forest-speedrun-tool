@@ -341,8 +341,8 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   v1.0, if this theming stays. **Since T-0593** (the 2026-12-09 *Overlay
   look* answer): the default is the mockup's look, "Plain (the mockup)" -
   square corners, translucent black, white text, capital section headers.
-  Not decided (asked 2026-12-12, T-0593): whether a config still on warm
-  moves to it once (built so, the maker's pick) or only new installs get it.
+  A config still on warm (the old default) moves to it once, every other
+  pick stays (author, 2026-12-12, T-0593).
 - **HUD profiles** (author, 2026-10-11, T-0019; Momentum Mod style): a
   profile is the whole HUD - which values show, the column's place,
   Compact, Text size, placed values and their text, the splits + results
