@@ -9,6 +9,10 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.460 - 2026-12-12
+
+- Fixed: Lit input-overlay tiles (a held W, Esc and so on) show their label readably again instead of a black smudge.
+
 ## v0.24.459 - 2026-12-12
 
 - Fixed: A key held through a new-game load now starts the run clock the moment you get control.
