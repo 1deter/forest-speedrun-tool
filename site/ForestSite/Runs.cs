@@ -214,7 +214,7 @@ public sealed class Runs
 
     /// How many of a runner's runs are held back (GET /api/held).
     public int HeldRuns(string runnerId) =>
-        (int)Convert.ToInt64(_store.Scalar("SELECT COUNT(*) FROM runs WHERE runner_id = $r AND held = 1", ("$r", runnerId)));
+        (int)Convert.ToInt64(_store.Scalar("SELECT COUNT(*) FROM runs WHERE runner_id = $r AND held = 1 AND hidden = 0", ("$r", runnerId)));
 
     /// Shows every run the runner holds back: they join the boards, counts
     /// and ranks with their own dates. The PBs among them, for the caller to
@@ -245,8 +245,11 @@ public sealed class Runs
         foreach (var h in held)
             if (!before.ContainsKey((h.segment, h.route))) before[(h.segment, h.route)] = RunnerBest(h.segment, h.route, runnerId);
 
-        _store.Update("UPDATE runs SET held = 0, released_ms = $t WHERE runner_id = $r AND held = 1",
-                      ("$t", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()), ("$r", runnerId));
+        // Only the runs picked above (and hidden ones): a held run arriving
+        // meanwhile waits for the next release rather than going unposted.
+        long last = held[held.Count - 1].id;
+        _store.Update("UPDATE runs SET held = 0, released_ms = $t WHERE runner_id = $r AND held = 1 AND (id <= $last OR hidden = 1)",
+                      ("$t", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()), ("$r", runnerId), ("$last", last));
         int n = held.Count;
 
         var pbs = new List<PbFound>();

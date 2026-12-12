@@ -60,7 +60,7 @@ go to decisions.md; feature detail goes here.
   /api/held/release` (Bearer) shows them all -> `{runs, attempts}`
   released, and with `?discord=1` (the runner's yes, as for an upload)
   posts each spot's PB that beats the runner's best shown, official spots
-  first, with the run's own date (embed timestamp and "Run on 14 Oct, held
+  first, with the run's own date (embed timestamp and "Run on 14 Oct 2026, held
   back until now"); the attempt page then says "Held back by the runner
   until <date>";
   runner sign-in (T-0652): `POST /api/runner/signin` (Bearer -> `{code,
