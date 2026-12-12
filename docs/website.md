@@ -55,7 +55,14 @@ go to decisions.md; feature detail goes here.
   Secure off localhost, 30 days; 400 for a used or old code), `GET
   /api/me` (`{runner, name}`, nulls when not signed in), `POST
   /api/signout` (ends the session on the site); own rate limit, 60 an
-  hour; sessions follow a rekey;
+  hour; sessions follow a rekey; speedrun.com (T-0653; `SpeedrunProfile`
+  asks `GET /api/v1/profile` with the key, never stores or logs it):
+  `POST /api/src/link` `{key}` (a game-signed-in session; links its
+  runner id to the account, `src_links`), `DELETE /api/src/link`,
+  `POST /api/src/signin` `{key}` (any browser; a session that sees every
+  runner id linked to the account; 404 when none is linked, 400 for a
+  refused key, 502 when speedrun.com does not answer); `/api/me` adds
+  `src`, `canLink`, `keyPage`;
   `DELETE /api/runs/{id}`, `DELETE /api/attempts/{id}` (404 for another
   runner's), `DELETE /api/runner/data` (every run and attempt, and each
   spot they own that has no other runner's run; the registration stays)

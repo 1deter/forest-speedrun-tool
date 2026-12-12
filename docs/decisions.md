@@ -1577,8 +1577,14 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   a key in the link and over no browser view): a runner opens their own
   private attempts in a browser signed in as them. Claude's pick of the
   how: the game's Settings > Network > *Sign in on the website* opens a
-  one-time link (2 minutes), no password; a speedrun.com sign-in can be
-  added once that link exists (T-0639).
+  one-time link (2 minutes), no password.
+  **Plus an optional speedrun.com key** (author, 2026-12-12, T-0653, after
+  weighing that the key acts for the runner on speedrun.com's API and that
+  speedrun.com has no OAuth): a game-signed-in browser links the account
+  by pasting the key once; any browser then signs in with the key. The
+  site checks it with speedrun.com once and never stores or logs it.
+  Later idea: automatic speedrun.com submission from the game, the key
+  kept in the runner's own settings (inbox).
 - **The id move goes out even with sending off** (author, 2026-12-12,
   I-0059): a runner who uploaded before T-0478 and has both sends off
   still makes the one rekey request (it carries only the new random id),

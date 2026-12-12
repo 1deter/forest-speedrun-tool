@@ -114,8 +114,8 @@ namespace ForestOverlay.Modules
         // T-0652: sign the runner's browser in on the website.
         private static readonly GUIContent SignInText = new GUIContent("Sign in on the website");
         private static readonly GUIContent SignInNote = new GUIContent(
-            "Opens the website in your browser, signed in as you, so your reset and unfinished attempts open there. " +
-            "They are private: only you see them.");
+            "Opens the website in your browser, signed in as you, so your reset and unfinished attempts open there " +
+            "(they are private: only you see them). There you can link your speedrun.com account, to sign in on other browsers too.");
         private static readonly GUIContent SignInNoteNoToken = new GUIContent(
             "Needs uploads on (Runs tab) and one run or attempt sent, so the website knows this game.");
         // T-0475: the update channel (wording: author, 2026-12-09).
