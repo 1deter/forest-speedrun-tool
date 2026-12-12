@@ -797,9 +797,9 @@ namespace ForestOverlay.Modules
             {
                 SizeLabels(s);
                 GUI.color = new Color(before.r, before.g, before.b, before.a * a * (1f - level));
-                // One ring for the cross-fading pair, at the tile's full alpha
-                // (two rings would darken mid-fade).
-                GUI.color = new Color(before.r, before.g, before.b, before.a * a);
+                // One ring for the cross-fading pair; it fades out as the tile
+                // lights, so the dark ring never sits under the dark lit text.
+                GUI.color = new Color(before.r, before.g, before.b, before.a * a * (1f - level));
                 CrispText.Outline(r, s.Label, _idle);
                 GUI.color = new Color(before.r, before.g, before.b, before.a * a * (1f - level));
                 if (level < 0.99f) CrispText.LabelPlain(r, s.Label, _idle);
