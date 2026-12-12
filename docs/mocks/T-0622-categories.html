@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>T-0622 - the category row when the categories do not fit</title>
-<!-- T-0622 side mock, revision 2 (2026-12-12; B's box as wide as the longest category): the Runs tab's setup strip and the
+<!-- T-0622 side mock, revision 3 (2026-12-12, author: the categories are speedrun.com's current ones - 7 full-game, 10 with the miscellaneous ones; D wraps at 18, not 14). Revision 2 (2026-12-12; B's box as wide as the longest category): the Runs tab's setup strip and the
      top of the board, from docs/mocks/T-0622.html rev 10. The edge case (forest-ux,
      inbox I-0041): with many or long categories the row ran under START RUN and a
      click on START RUN picked the category under it.
@@ -87,11 +87,11 @@
 </head>
 <body>
 <h1>Runs tab: the category row when the categories do not fit beside START RUN</h1>
-<p class="sub">The setup strip and the top of the board from the okayed mock (docs/mocks/T-0622.html rev 10). Today the categories run on under START RUN, so a click on START RUN can pick the category under it (inbox I-0041; the two "seen in game" sets are the ones forest-ux saw). Every option below keeps every category's click area clear of START RUN, and cuts a name wider than the whole row with "...". Pick a set of categories; the blue line under each frame says what that option did with it. Frames are scaled to the page width.</p>
+<p class="sub">The setup strip and the top of the board from the okayed mock (docs/mocks/T-0622.html rev 10). Today the categories run on under START RUN, so a click on START RUN can pick the category under it (inbox I-0041). Every option below keeps every category's click area clear of START RUN, and cuts a name wider than the whole row with "...". The categories are the ones on the official speedrun.com board today; pick the 7 full-game ones or all 10; the blue line under each frame says what that option did with it. Frames are scaled to the page width.</p>
 <div class="bar" id="sets"></div>
 
 <h2>D - shrink to fit, as the tabs do, then wrap</h2>
-<p class="note">The categories step down 18 -> 16 -> 14 (the gap with them). If they still do not fit at 14, the row wraps onto a second line (still 14); START RUN stays on the first line, the rest of the page moves down.</p>
+<p class="note">The categories step down 18 -> 16 -> 14 (the gap with them). If they do not fit on one line even at 14, they go back to 18 and wrap onto a second line (as A); START RUN stays on the first line, the rest of the page moves down.</p>
 <div class="pair" data-opt="D"></div>
 
 <h2>A - wrap to a second line</h2>
@@ -107,15 +107,13 @@
 <div class="pair" data-opt="C"></div>
 
 <script>
-const LONG1 = "ANY% - HARD SURVIVAL - SINGLE PLAYER ROUTE WITH THE LONG NAME 2026 SPEEDRUN EDITION";
-const LONG2 = "TESTING CATEGORY - SUPER COOL CATEGORY";
+// The categories on the official speedrun.com board today (author's screenshot, 2026-12-12):
+// the 7 full-game categories, then the 3 miscellaneous ones.
+const MAIN = ["Any% (No Explosive Glitch)", "Any%", "Co-op Any%", "Any% Glitchless", "Coop Glitchless any%", "VR%", "100%"];
+const MISC = ["Bathrobe%", "Shark%", "Inbounds%"];
 const SETS = [
-  { id: "3", label: "3 (the site today)", cats: ["ANY%", "ALL STORY ITEMS", "GLITCHLESS"] },
-  { id: "7", label: "7", cats: ["ANY%", "ALL STORY ITEMS", "GLITCHLESS", "100%", "ALL BOSSES", "ALL CAVES", "LOW%"] },
-  { id: "9", label: "9", cats: ["ANY%", "ALL STORY ITEMS", "GLITCHLESS", "100%", "ALL BOSSES", "ALL CAVES", "LOW%", "ALL ARTIFACTS", "HARD SURVIVAL"] },
-  { id: "13", label: "13", cats: ["ANY%", "ALL STORY ITEMS", "GLITCHLESS", "100%", "ALL BOSSES", "ALL CAVES", "LOW%", "ALL ARTIFACTS", "HARD SURVIVAL", "PEACEFUL", "CO-OP ANY%", "ALL EFFIGIES", "NO DAMAGE"] },
-  { id: "g1920", label: "4, one very long name (seen in game at 1920)", cats: ["ANY%", "ALL STORY ITEMS", "GLITCHLESS", LONG1] },
-  { id: "g1024", label: "4, one long name (seen in game at 1024)", cats: [LONG2, "ANY%", "ALL STORY ITEMS", "GLITCHLESS"] },
+  { id: "main", label: "speedrun.com: the 7 full-game categories", cats: MAIN.map(c => c.toUpperCase()) },
+  { id: "all", label: "speedrun.com: all 10 (with Bathrobe%, Shark%, Inbounds%)", cats: MAIN.concat(MISC).map(c => c.toUpperCase()) },
 ];
 const SIZES = [{ w: 1422, label: "1920x1080 (1422 x 800 units)" }, { w: 1067, label: "1024x768 (1067 x 800 units)" }];
 let set = SETS[0], picked = {}, openB = null;
@@ -162,8 +160,8 @@ function fit(opt, fr, cats, sel) {
       setSize(row, px);
       if (fits(row)) { centre(fr); return px === 18 ? "fits at 18: unchanged" : `shrunk to ${px}, one line${tail()}`; }
     }
-    row.style.flexWrap = "wrap"; centre(fr);
-    return `shrunk to 14 and wrapped onto ${lines(row)} lines${tail()}`;
+    setSize(row, 18); row.style.flexWrap = "wrap"; centre(fr);   // wrapping anyway: back to 18 (shrinking then wrapping is the worst of both)
+    return `does not fit even at 14: wrapped onto ${lines(row)} lines at 18${tail()}`;
   }
   if (opt === "A") {
     if (fits(row)) { centre(fr); return "fits at 18: unchanged"; }
