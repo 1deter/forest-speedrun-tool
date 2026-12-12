@@ -104,6 +104,7 @@ namespace ForestOverlay.Game
             {
                 object row = _fullscreen.GetValue(__instance);
                 List<string> items = Items(row);
+                _seen = -1;   // a new menu: its row is not set from the screen until OnChangePreset
                 if (items == null || items.Count != 2) return;   // not the two the IL reads, or already added
                 items.Add(DisplayModes.BorderlessItem(items[0], items[1]));
                 if (!_saidAdded)
@@ -124,7 +125,7 @@ namespace ForestOverlay.Game
                 List<string> items = Items(row);
                 if (items == null || items.Count < 3) return;
                 int index = items.IndexOf(_value.GetValue(row, null) as string);
-                if (index < 0 || index == _seen) return;
+                if (index < 0 || _seen < 0 || index == _seen) return;   // before the game set the row, nothing was picked
                 _seen = index;
                 if (Picked != null) Picked(DisplayModes.FromIndex(index));
             }

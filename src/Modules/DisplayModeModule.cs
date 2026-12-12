@@ -30,7 +30,9 @@ namespace ForestOverlay.Modules
         private const float Settle = 1f;   // Unity applies a resolution at the frame's end; give it a moment
 
         private ConfigEntry<bool> _borderless;
-        private float _nextCheck, _settleUntil;
+        private const float RetryStuck = 30f;   // after MaxApplies in a row, one more try this often
+
+        private float _nextCheck, _settleUntil, _retryAt;
         private bool _wasWindowed, _saidFailure, _saidStuck;
         private int _applies;   // applies in a row that did not hold (DisplayModes.MaxApplies)
         private uint _savedStyle;
@@ -115,14 +117,18 @@ namespace ForestOverlay.Modules
                         if (!_saidStuck)
                         {
                             _saidStuck = true;
+                            _retryAt = now + RetryStuck;
                             Ctx.Log.LogWarning("Display mode: borderless windowed keeps being undone (" + DisplayModes.MaxApplies +
-                                " tries in a row) - left as it is until the window changes.");
+                                " tries in a row) - tried again every " + (int)RetryStuck + " s.");
+                            Ctx.Notice.Show("Borderless windowed keeps being undone - trying again every " + (int)RetryStuck + " seconds.", 8f);
                         }
-                        break;
+                        if (now < _retryAt) break;
+                        _retryAt = now + RetryStuck;
+                        _applies = DisplayModes.MaxApplies - 1;   // one more try, not logged again
                     }
                     if (hasFrame) { _savedStyle = style; GameWindow.SetStyle(DisplayModes.Borderless(style)); }
                     bool filled = GameWindow.Fill();
-                    if (_applies == 0)   // the first of a streak; repeats are not new actions
+                    if (_applies == 0 && !_saidStuck)   // the first of a streak; repeats are not new actions
                         Ctx.Log.LogInfo("Display mode: borderless windowed applied (" + Screen.width + "x" + Screen.height +
                             (filled ? ", window over its monitor)." : ", the window could not be moved)."));
                     _applies++;
