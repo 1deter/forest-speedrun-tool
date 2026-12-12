@@ -195,7 +195,7 @@ namespace ForestOverlay.Modules
         public override void RegisterHotkeys(HotkeyMap map)
         {
             map.Add("run.manualSplit", KeyCode.F12, "Manual split / finish", ManualAdvance);
-            map.Add("run.abort", KeyCode.LeftBracket, "Abort practice run", AbortRun);
+            map.Add("run.abort", KeyCode.LeftBracket, "Abort run", AbortRun);
             map.Add("run.cycleComparison", KeyCode.None, "Splits: next comparison", CycleComparison);
         }
 
