@@ -265,15 +265,13 @@ namespace ForestOverlay.Tests
         }
 
         // T-0558 (author 2026-12-12): a reload on death, spot or save, ends
-        // the practice run timer's open attempt; nothing else does.
+        // the practice run timer's open attempt (the save reload here; the spot restore and the revive through PlaceAtSpot).
         [Fact]
         public void AReloadOnDeathEndsThePracticeTimersAttempt()
         {
-            Assert.True(DeathPlan.EndsPracticeAttempt(DeathOutcome.ReloadSave, true));
-            Assert.True(DeathPlan.EndsPracticeAttempt(DeathOutcome.RestartSpot, true));
-            Assert.False(DeathPlan.EndsPracticeAttempt(DeathOutcome.ReloadSave, false));   // nothing timed
-            Assert.False(DeathPlan.EndsPracticeAttempt(DeathOutcome.ReviveAtSpot, true));  // the world stays
-            Assert.False(DeathPlan.EndsPracticeAttempt(DeathOutcome.GameDeath, true));
+            Assert.True(DeathPlan.SaveReloadEndsPracticeAttempt(true));
+            Assert.False(DeathPlan.SaveReloadEndsPracticeAttempt(false));   // nothing timed
+            // A spot's restore and the revive end it by placing the player (RunTimerModule.PlaceAtSpot).
         }
 
         // A run spot without a start state reloads the save, never a teleport.

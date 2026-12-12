@@ -14,8 +14,8 @@ namespace ForestOverlay.Modules
     // in the Race profile.
     //
     // "When I die" (runner feedback: the revive was confusing, worse with
-    // practice mode on and another spot current) gains Restart the current
-    // spot (F7: its start state, Quick / Full as the spot says) and Revive
+    // practice mode on and another spot current) gains Reload spot on death
+    // (T-0558; the spot's start state, Quick / Full as the spot says, else the save) and Revive
     // at the current spot (a teleport, nothing restored).
     //
     // RELOAD IN PLACE (the author's idea, 2026-10-04; off by default - the

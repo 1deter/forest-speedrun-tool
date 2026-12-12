@@ -230,12 +230,13 @@ namespace ForestOverlay.Data
 
         /// A reload on death, spot or save, ends the Practice profile's
         /// practice run timer's current attempt (author 2026-12-12, T-0558).
-        /// `timerRunning`: a timed attempt is open. The game's own death,
-        /// the revive's teleport and a run mode restart do not (run mode
-        /// has its own end; the revive keeps the world).
-        public static bool EndsPracticeAttempt(DeathOutcome outcome, bool timerRunning)
+        /// A spot's restore and the revive's teleport end it already, by
+        /// placing the player at the spot (OnRestartStarting, PlaceAtSpot);
+        /// this is the save reload's end, asked when it starts. `timerRunning`:
+        /// a timed attempt is open.
+        public static bool SaveReloadEndsPracticeAttempt(bool timerRunning)
         {
-            return timerRunning && (outcome == DeathOutcome.ReloadSave || outcome == DeathOutcome.RestartSpot);
+            return timerRunning;
         }
 
         /// Run mode, each tick: end the open attempt now - a reset's reload

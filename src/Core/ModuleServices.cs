@@ -31,10 +31,11 @@ namespace ForestOverlay.Core
         string RestartFrom { get; }
         /// The death was skipped: end the attempt as a death and start the
         /// next the same way.
-        void RestartAfterDeath();    }
+        void RestartAfterDeath();
+    }
 
     /// The practice half of the Deaths tab (DeathModule, Practice kind,
-    /// T-0554): Restart / Revive at the current spot, Reload in place and
+    /// T-0554): Reload spot / Revive at the current spot, Reload in place and
     /// the practice toggles. Null in the Race profile, where a death only
     /// reloads.
     public interface IDeathTools

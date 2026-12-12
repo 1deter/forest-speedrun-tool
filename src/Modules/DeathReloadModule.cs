@@ -126,6 +126,7 @@ namespace ForestOverlay.Modules
 
         // Set from inside the game's death check, acted on in Tick.
         private bool _pendingRevive;
+        private bool _pendingEndAttempt;
         private DeathOutcome _reviveOutcome;
         private bool _pendingInGameLoad;
         private bool _pendingRunRestart;
@@ -296,9 +297,7 @@ namespace ForestOverlay.Modules
             {
                 ReloadPending = true;
                 EndsAttempt = DeathPlan.EndsAttempt();
-                // The practice run timer's attempt ends with the reload (T-0558).
-                if (Ctx.Timer != null && DeathPlan.EndsPracticeAttempt(DeathOutcome.ReloadSave, Ctx.Timer.TimerMs() >= 0))
-                    Ctx.Timer.EndAttemptForReload("reload on death");
+                _pendingEndAttempt = true;   // the timer's end waits for Tick, not the death patch (T-0558)
             }
 
             if (action == DeathAction.Revive) _pendingRevive = true;
@@ -321,6 +320,14 @@ namespace ForestOverlay.Modules
         {
             RefreshText();
             RefreshNextDeath();
+
+            if (_pendingEndAttempt)
+            {
+                _pendingEndAttempt = false;
+                // The practice run timer's attempt ends with the save's reload (T-0558).
+                if (Ctx.Timer != null && DeathPlan.SaveReloadEndsPracticeAttempt(Ctx.Timer.TimerMs() >= 0))
+                    Ctx.Timer.EndAttemptForReload("reload on death");
+            }
 
             if (_pendingRevive)
             {
