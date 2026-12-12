@@ -296,7 +296,10 @@ static async Task<string> Body(HttpRequest r, long limit = MaxBody)
         if (buffer.Length + n > limit) throw new Microsoft.AspNetCore.Http.BadHttpRequestException("request body too large", 413);
         buffer.Write(chunk, 0, n);
     }
-    return Encoding.UTF8.GetString(buffer.GetBuffer(), 0, (int)buffer.Length);
+    // A leading UTF-8 byte-order mark is dropped, as StreamReader did (T-0642): files saved by PowerShell 5.1 carry one.
+    byte[] bytes = buffer.GetBuffer();
+    int start = buffer.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF ? 3 : 0;
+    return Encoding.UTF8.GetString(bytes, start, (int)buffer.Length - start);
 }
 
 static string Bearer(HttpRequest r)
@@ -718,6 +721,8 @@ admin.MapDelete("/attempts/{id}", (HttpContext c, string id) =>
     : attempts.Delete(id) ? Results.Ok() : Problem(404, "no such attempt"));
 // An amber attempt approved by hand for the official boards (T-0456:
 // they list green only otherwise); DELETE takes the approval back.
+// The admin page's list of them (T-0484): amber attempts to approve and the approved ones.
+admin.MapGet("/attempts/approvals", () => Results.Json(attempts.ForApproval()));
 admin.MapPost("/attempts/{id}/approve", (HttpContext c, string id) =>
     attempts.Approve(id, c.Items["admin"] as string ?? "admin") is var (ok, status, error) && ok ? Results.Ok() : Problem(status, error));
 admin.MapDelete("/attempts/{id}/approve", (string id) =>
