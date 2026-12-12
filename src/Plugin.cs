@@ -57,6 +57,7 @@ namespace ForestOverlay
         private GameEvents _events;
         private WorldEvents _worldEvents;
         private RunStartLoad _runStart;   // a run spot's start through the game's own load (T-0469)
+        private TitleLineView _titleLine; // the version line beside the title's build number (T-0604)
         private LogKeeper _logs;
 
         private GUIStyle _hudLabelStyle;
@@ -143,6 +144,7 @@ namespace ForestOverlay
                 _events.Install(PluginGuid);
                 _worldEvents = new WorldEvents(Logger);
                 _runStart = new RunStartLoad(Logger, PluginGuid);
+                _titleLine = new TitleLineView(Logger, PluginVersion);
 
                 ModuleContext ctx = new ModuleContext();
                 ctx.Log = Logger;
@@ -336,13 +338,16 @@ namespace ForestOverlay
 
                 StallWatch.At(StallWatch.Hook.OnGui, -1);
                 // A new-game run start's crash and wake-up run under a black
-                // cover (T-0595, Game/NewGameStart): first, so the HUD and
-                // notices stay on top - with the overlay hidden too.
+                // cover (T-0595, Game/NewGameStart): first, so the F2 window
+                // and notices stay on top - with the overlay hidden too.
                 bool cover = _runStart != null && _runStart.CoverNow;
                 if (cover) DrawStartCover();
-                // No HUD piece over a loading screen or the cover (T-0604);
-                // the F2 window and notices still draw.
-                _host.WorldHidden = HudGate.WorldHidden(GameLoading.Now, cover);
+                // No HUD piece while the world is not on screen (T-0604): a
+                // loading screen, the cover, the whole title screen
+                // (GameLoading.Now is true there). The F2 window and notices
+                // still draw; the HUD editor shows the HUD it edits.
+                HudWidgets hudWidgets = _host.Hud.Widgets;
+                _host.WorldHidden = HudGate.WorldHidden(GameLoading.Now, cover, hudWidgets != null && hudWidgets.Editing);
                 // Run mode's code stays on screen with the overlay hidden:
                 // a recording needs it (docs/run-mode.md phase 2).
                 if (!_host.UiVisible) { _host.DrawScreensAlways(); return; }
@@ -357,6 +362,9 @@ namespace ForestOverlay
                     DrawHud();
                 }
                 if (!_host.WorldHidden) _host.DrawScreens();
+                // The title screen keeps one line of ours: the version,
+                // beside the game's build number (author, 2026-12-12).
+                if (HudGate.TitleLine(_host.WorldHidden, _host.UiVisible)) _titleLine.Draw();
                 _host.DrawScreensAlways();
                 _host.DrawPanels();
                 if (_notice.Active)

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-277 prefixes from 1092 log calls.
+278 prefixes from 1094 log calls.
 
 ## `ActionReaders`
 
@@ -2475,6 +2475,14 @@ Meaning: The nature guide's tick members found by reflection (startup).
 Written by NatureGuideReader.cs; info.
 
 - info `TickOffSystem bound. type:<..> animal:<..> item:<..> ticked:<..> tickGo:<..>`
+
+## `TitleLine`
+
+Meaning: The version line on the title screen (the HUD is hidden there): once a launch, drawn beside the game's build number at this size, or the build number's label was not found (a game update) and no line shows.
+Written by TitleLineView.cs; info / warning.
+
+- info `TitleLine: beside the game's build number (<px> px at <Screen.width>x<Screen.height><..>`
+- warning `TitleLine: the game's build number was not found (<..>) - no version line on the title screen`
 
 ## `TitleLoad`
 
