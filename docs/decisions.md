@@ -1477,7 +1477,9 @@ never used a mod loader), so the install becomes one command. Task T-0529.
 - **Filter dropdowns** (author, 2026-12-12, T-0512, `docs/mocks/T-0512.html`
   rev 1): no filter line for 1-6 choices; letters match in order anywhere,
   only the shown words; the typed text under the pick; Esc closes even
-  with letters typed; no unlisted event names. Event splits keep both the
+  with letters typed; no unlisted event names; while typing, one flat
+  list, best match first, each event's group in grey at the right (rev 2
+  okayed). Event splits keep both the
   generic and the per-item events (inbox I-0054).
 - **The Runs tab's divider and an empty board** (author, 2026-12-12,
   inbox I-0025; `docs/mocks/empty-board.html` rev 3 okayed): the

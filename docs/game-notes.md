@@ -688,6 +688,33 @@ reload 180345 -> 180347. The 2026-10-18 call saw 3 s. So `game-end` trails
 the rule's end by one frame to seconds, by the load. Reaching the buttons
 from a surface save over the bridge: tasks/notes/T-0536.md *Proved live*.
 
+**The end button in multiplayer: the n/n prompt, then 1 s** (IL + bridge,
+2026-12-12, T-0536). With `BoltNetwork.isRunning` the confirming Take does
+not start the cutscene: it hides `Sheen` and `MyPickUp` (the E icon),
+shows `HudGui.MpEndCrashLabel`, calls `ResetMpDelay()` (`_mpDelay = 1`;
+static `MpDelayDuration` reads 1) and sets the player's view to
+`EndCrash` (10; 12 for the shutdown button). While the view is 10 / 12,
+every frame: Esc cancels (view `World`, label off); else it counts the
+`Scene.SceneTracker.allPlayerEntities` (the other players) whose
+`IPlayerState.CurrentView` equals the local view, writes `(count + 1) +
+"/" + (others + 1)` to the label when the count changes (resetting
+`_mpDelay`), and once every player is on the view counts `_mpDelay` down
+by `Time.deltaTime`, then calls `BeginEndCrashSequence()` and hides the
+label. `GrabExit` also returns the view to `World` and hides the label.
+Measured in a solo-hosted Creative game at 30 fps (`allPlayerEntities
+.Count` 0): the Take in frame 95340, label text "1/1" and view `EndCrash`
+right after, `_mpDelay` 0.8669 four frames later, `activateEndCrash
+.enabled` False from frame 95372, `end-crash` / `game-end` in 95373 - 31
+frames, 1.03 s, from n/n to the cutscene call. Not seen: a second player,
+a client, the label drawn (`MpEndCrashIcon` carries
+`DisableOnGrabberTargetChange` and read inactive with the trigger enabled
+by hand, no grab focus), Esc. Hosting over the bridge: `TitleScreen
+.OnCoOp`, `OnMpHost`, `OnNewCreativeGame` (loads `SteamStartSceneNGUI`),
+then on its `UI Root` `CoopSteamNGUI.OnHostLobbySetup` (reads the lobby
+screen's name / player count / friends-only inputs; ~6 s to `_currentScreen
+= Lobby`) and `OnHostStartGame` (~45 s); the host sits in the plane
+(`PlayerViews.PlaneCrash`) until Jump.
+
 **Keypad doors and the red elevator share one action.**
 `activateKeypadDoor.DoActorAnimation` sends `setKeycardId(_keycardId)`,
 `setShortSequence(shortSequence)`, `setDoorAnimator`, then
@@ -722,7 +749,7 @@ polls the same fields once a frame:
 | Event | Field | Notes |
 |---|---|---|
 | `cave-enter-<cave>` / `cave-exit-<cave>`, `cave-enter` / `cave-exit` | `LocalPlayer.ActiveAreaInfo._currentCave` (`CaveNames`) | Written only by `SetCurrentCave` (from `activateCave` / `CaveTriggers.Update`, `EnterSnowCaveHelper`, `PlayerStats.KillPlayer`) and `SetInCaves`. **A teleport does not change it** (our tp / Go use `GotoCave`: `_currentCave` stays `NotInCaves`), and the endgame lab is `NotInCaves` with `IsInCaves` true - the ASL never splits there. Since v0.24.193 a Go sets it from the spot's `cave` (`GameBridge.SetCurrentCave`); a bridge `tp` still does not. **`CaveOptimizer.Update`**: in caves with `CurrentCave == NotInCaves` it streams **every** cave's props in (16 scenes, `Cave_01_Props_Streaming` ...); with a cave set, only that one (bridge: 2 scenes). **A crawl / climb mouth snaps** (IL + bridge, 2026-10-09, T-0242): `activateCave.Update` on Take calls `SetCurrentCave(CaveNum)` (the inside trigger's `CaveNum` is `NotInCaves`: leaving) and the same frame `enterCave` / `exitCave` -> `playerEnterCaveAction.doCave`, whose first step parents the player to `enterPos` / `exitPos` - the cave 6 crawl (`Cave_EntranceCave3 (1)`, beside `Caves/Cave6Door2`) moved the player 9 m in, 3.6 m out, within a frame. `AnimControl.enteringACave` is true for the whole `doCave` (set at its start, cleared at its end), so WorldEvents counts a cave change during it although the move looks like a placement - but `PlayerClimbRopeAction.enterClimbRope` / `enterClimbRopeTop` set it true as well and only `resetClimbRope` clears it, so it is also true for a whole rope climb: `RopeClimb.IsEnteringCave` excludes a rope climb (a restore onto a rope stays a placement). Rope mouths (`CaveTriggers`, cave 4) set the cave as the player climbs past - no snap. |
-| `clothing-<id>` | `LocalPlayer.Clothing._wornClothingItems` (List<int>) | Names: `ClothingItemDatabase._instance._items[i]._displayName` ("RED BEANIE"), 33 items. |
+| `clothing-<id>` | `LocalPlayer.Clothing._wornClothingItems` (List<int>) | Names: `ClothingItemDatabase._instance._items[i]._displayName` ("RED BEANIE"), 33 items. Written only by `PlayerClothing.SetWornOutfit` (and `CheckInit`): from the inventory's clothing view, and from `AddClothingOutfit(ids, autoEquip)` - **a clothing pickup equips in the frame it is taken** (`ClothingPickup.Update`: Take held 0.5 s -> `AddClothingOutfit(ids, true)` -> `SetWornOutfit`, then `RefreshVisibleClothing`; with 5 outfits carried it drops outfit 0 first). **The bathrobe** is the outfit `[30, 31]` ("Bathrobe", "Bathrobe Pants") in `ClothingSuitCase_bathrobe`, spawned by the greeble zone `Caves/CaveSuitCaseGreebles/Greeble_SuitcaseClothing_Bathrobe_Caves` at (1236.79, -8.8, 328.36) in Cave 6's `C6_secretRoom01` (no `ClothingPickup` exists until the player is near; `SuitCase.Hit` opens it). Bridge 2026-12-12 (T-0536), 30 fps: hold Take from frame 27994, the old list still read in frame 28010, `[30, 31]` and `Game event: clothing-30 (Bathrobe) frame 28011` in the next - the event is at most one frame after the pickup. |
 | `passenger-<n>`, `passenger` | `LocalPlayer.PassengerManifest._foundPassengersIdsCount` | The ASL splits on the count, not on who. |
 | `hold-interact` | static `TheForest.Utils.Input.DelayedActionIsDown` | Set by `GetButtonAfterDelay` on the button-down frame of any hold action (27 callers: pickups, the plane meal, fires, Timmy / Megan pickups). The ASL's "plane meal start" is this flag rising while `Scene.FinishGameLoad`. A bridge `set` is cleared by the game's `Input.LateUpdate` the same frame - only a real hold shows it. |
 | `first-input` | Rewired `Input.player.GetButton(id)` for every action in `ReInput.mapping.Actions` but `Esc`, `Mouse X`, `Mouse Y`, or `Input.GetAxis("Horizontal" / "Vertical")` | After 0.25 s with none; not while `Cursor.visible` (menus, the overlay window); placement resets it (v0.24.193). The game has **50 other actions** (bridge, 2026-10-10). The camera is `Mouse X` / `Mouse Y` (`MouseLook.LookRotation` reads them through `Input.GetAxis` - IL); `Esc` opens the pause menu (`PlayerInventory.Update` -> `TogglePauseMenu` - IL). Bridge 2026-10-10 (T-0282): mouse look (yaw 90 -> 140) and Esc open / close fired nothing, Space fired it, an injected `axis Vertical` fired it. The bridge's injected `press` reaches `Input.GetButton(string)` only, not Rewired by id. The ASL's velocity start (`moving`: speed > 0.15 m/s, `FirstPersonCharacter` + 0x168) is gone (T-0282): the ASL could not read input. |
@@ -748,7 +775,7 @@ the general one as its **companion** (one occurrence: a run moves on once,
 | `crafted`, `crafted-<item>` | `CraftedItem` (`CraftingCog.DoCraft`, the product id) | ItemDatabase `_name`, e.g. `crafted-bomb-timed`; the id if no name |
 | `used`, `used-<item>` | `UsedItem` (`InventoryItemView.UseEdible`, the decaying view, `EdiblePickUp.MainEffect` - eating / drinking from the world too) | as crafted |
 | `kill-enemy` | `KilledEnemy` (`EnemyHealth.Die` / `dieExplode` / `DieTrap`) | - (the object name in the log) |
-| `kill-animal`, `kill-<animal>` | `KilledRabbit` / `Lizard` / `Raccoon` / `Deer` / `Turtle` / `Bird` / `Shark` | the animal |
+| `kill-animal`, `kill-<animal>` | `KilledRabbit` / `Lizard` / `Raccoon` / `Deer` / `Turtle` / `Bird` / `Shark` | the animal. **A shark ragdolls 3.3 s after `KilledShark`** (IL + bridge, 2026-12-12, T-0536): `Fish.Die` (from `Fish.Hit` / `Fish.Explosion`) publishes it at once and, for `typeShark`, ends with `Invoke("doRagDoll", 3.3f)` (`ragdoll.metgoragdoll()` + `Destroy`; no other caller). `shark_base(Clone)` at the spawner (1437.7, 37.36, 680.6), `health` 30: `Fish.Hit 1000` in frame 29256 logged `kill-animal (shark) frame 29256`, the object lived through frame 29354 and was destroyed by 29356 with `shark_RAGDOLL_base(Clone)` in its place - 99 frames at 30 fps. Speedrun.com's Shark% ends "when the shark ragdolls": that is `doRagDoll`, not the kill. |
 | `hit-by-enemy` | `EnemyContact` (`PlayerStats.hitFromEnemy`) | - |
 | `tree-cut` | `CutTree` (`TreeHealth.DoFallTree` / `DoFallTreeExplosion`) | - |
 | `bomb` | `UsedBomb` (`Bomb.Explode`) | - |
