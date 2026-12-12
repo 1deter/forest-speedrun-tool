@@ -1463,7 +1463,7 @@ public sealed class ApiTests : IDisposable
         Assert.Equal(3, hook.Recent.Count);
         var post = hook.Recent[2];
         Assert.Contains("held back until now", Desc(post));
-        Assert.Contains("Run on 27 Sep", Desc(post));
+        Assert.Contains("Run on 27 Sep 2026", Desc(post));
         Assert.Equal("2026-09-27T12:02:00Z", (string)E(post)["timestamp"]);
         Assert.Equal("#1 of 2 runners", Field(post, "Rank"));
         Assert.Equal("9.000 (+1.000)", Field(post, "Next best"));
@@ -1483,6 +1483,19 @@ public sealed class ApiTests : IDisposable
         await AsRunner(HttpMethod.Post, "/api/held/release", tb);
         Assert.Equal(3, hook.Recent.Count);
         Assert.Equal(7.0, (await _http.GetFromJsonAsync<JsonObject>("/api/spots/" + seg.Id))["routes"][0]["board"][0]["duration"].GetValue<double>());
+
+        // A held run an admin hid: released but still hidden - not counted, never posted.
+        var hiddenUp = await (await Upload(tb, HeldBundle(seg, RunText(seg, B, 6f, 3f, 6)))).Content.ReadFromJsonAsync<JsonObject>();
+        long hiddenId = hiddenUp["added"][0].GetValue<long>();
+        var hide = new HttpRequestMessage(HttpMethod.Post, "/api/admin/runs/" + hiddenId + "/hide");
+        hide.Headers.Add("X-Admin-Token", "admin-secret");
+        Assert.Equal(HttpStatusCode.OK, (await _http.SendAsync(hide)).StatusCode);
+        var relHidden = await (await AsRunner(HttpMethod.Post, "/api/held/release?discord=1", tb)).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal(0, relHidden["runs"].GetValue<int>());
+        Assert.Equal(3, hook.Recent.Count);
+        Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/runs/" + hiddenId)).StatusCode);
+        var heldAfter = await (await AsRunner(HttpMethod.Get, "/api/held", tb)).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal(0, heldAfter["runs"].GetValue<int>());
     }
 
     [Fact]

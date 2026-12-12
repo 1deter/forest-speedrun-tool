@@ -227,20 +227,27 @@ public sealed class Runs
         using (var c = _store.Open())
         using (var cmd = c.CreateCommand())
         {
-            cmd.CommandText = "SELECT id, segment_id, route, runner_name, duration, flagged, recorded FROM runs WHERE runner_id = $r AND held = 1 ORDER BY id";
+            cmd.CommandText = "SELECT id, segment_id, route, runner_name, duration, flagged, recorded FROM runs WHERE runner_id = $r AND held = 1 AND hidden = 0 ORDER BY id";
             cmd.Parameters.AddWithValue("$r", runnerId);
             using var r = cmd.ExecuteReader();
             while (r.Read()) held.Add((r.GetInt64(0), r.GetString(1), r.GetString(2), r.GetString(3), (float)r.GetDouble(4), r.GetInt64(5) == 1, r.GetString(6)));
         }
-        if (held.Count == 0) return (0, new List<PbFound>());
+        // A held run an admin hid is released too, but stays hidden: not counted, never posted.
+        if (held.Count == 0)
+        {
+            _store.Update("UPDATE runs SET held = 0, released_ms = $t WHERE runner_id = $r AND held = 1",
+                          ("$t", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()), ("$r", runnerId));
+            return (0, new List<PbFound>());
+        }
 
         // Their best shown so far, before the release changes it.
         var before = new Dictionary<(string, string), float>();
         foreach (var h in held)
             if (!before.ContainsKey((h.segment, h.route))) before[(h.segment, h.route)] = RunnerBest(h.segment, h.route, runnerId);
 
-        int n = _store.Update("UPDATE runs SET held = 0, released_ms = $t WHERE runner_id = $r AND held = 1",
-                              ("$t", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()), ("$r", runnerId));
+        _store.Update("UPDATE runs SET held = 0, released_ms = $t WHERE runner_id = $r AND held = 1",
+                      ("$t", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()), ("$r", runnerId));
+        int n = held.Count;
 
         var pbs = new List<PbFound>();
         foreach (var g in held.GroupBy(h => (h.segment, h.route)))
@@ -602,7 +609,7 @@ public sealed class Runs
         cmd.CommandText = @"
 SELECT r.segment_id, r.route, r.name, r.category, r.block, r.community, r.first_seen,
        COUNT(x.id), COUNT(DISTINCT x.runner_id), MIN(x.duration), MAX(x.uploaded),
-       COALESCE((SELECT o.runner_name FROM runs o WHERE o.runner_id = r.owner ORDER BY o.id DESC LIMIT 1),
+       COALESCE((SELECT o.runner_name FROM runs o WHERE o.runner_id = r.owner AND o.held = 0 ORDER BY o.id DESC LIMIT 1),
                 (SELECT n.name FROM runners n WHERE n.id = r.owner), ''), r.owner
 FROM routes r LEFT JOIN runs x ON x.segment_id = r.segment_id AND x.route = r.route AND x.hidden = 0 AND x.held = 0
 " + (segmentId != null ? "WHERE r.segment_id = $s " : "") + "GROUP BY r.segment_id, r.route";

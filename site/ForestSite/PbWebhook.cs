@@ -89,7 +89,7 @@ public static class PbNews
         description.Append(first ? "Their first run here" : "**" + Time(pb.PreviousBest - pb.Time) + "** faster than " + Time(pb.PreviousBest));
         // A run the runner held back (T-0292): the day it was run, not the day it is shown.
         if (pb.RunDate != null)
-            description.Append("\nRun on ").Append(pb.RunDate.Value.ToString("d MMM", CultureInfo.InvariantCulture)).Append(", held back until now");
+            description.Append("\nRun on ").Append(pb.RunDate.Value.ToString("d MMM yyyy", CultureInfo.InvariantCulture)).Append(", held back until now");
 
         var fields = new JsonArray();
         void Field(string name, string value) =>
