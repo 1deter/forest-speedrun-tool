@@ -233,6 +233,20 @@ namespace ForestOverlay.Data
             return "{\"step\":" + step.ToString(CultureInfo.InvariantCulture) + ",\"head\":" + JsonString(head) + "}";
         }
 
+        /// The site's sign-in page for a one-time code the site gave this
+        /// install (T-0652): the code rides in the fragment, so it reaches no
+        /// server log. Null when the code is not one ("fs_" + hex).
+        public static string SignInUrl(string baseUrl, string code)
+        {
+            if (string.IsNullOrEmpty(code) || code.Length < 4 || code.Length > 64 || !code.StartsWith("fs_", StringComparison.Ordinal)) return null;
+            for (int i = 3; i < code.Length; i++)
+            {
+                char c = code[i];
+                if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) return null;
+            }
+            return TrimUrl(baseUrl) + "/signin#" + code;
+        }
+
         /// The site's page for a run mode attempt (the link a runner shares).
         public static string AttemptUrl(string baseUrl, string attemptId)
         {

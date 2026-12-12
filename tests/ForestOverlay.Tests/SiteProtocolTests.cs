@@ -90,6 +90,16 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void SignInUrl_PutsTheCodeInTheFragment_RefusesAnythingElse()   // T-0652
+        {
+            Assert.Equal("https://x.test/signin#fs_0123abcd", SiteProtocol.SignInUrl("https://x.test/", "fs_0123abcd"));
+            Assert.Null(SiteProtocol.SignInUrl("https://x.test", null));
+            Assert.Null(SiteProtocol.SignInUrl("https://x.test", "fs_"));
+            Assert.Null(SiteProtocol.SignInUrl("https://x.test", "fs_12/../admin"));
+            Assert.Null(SiteProtocol.SignInUrl("https://x.test", "ft_0123abcd"));   // a token is never put in a URL
+        }
+
+        [Fact]
         public void RekeyBody_NamesTheNewId()   // T-0478, the site's /api/runner/rekey
         {
             Assert.Equal("{\"runner\":\"r-0123456789abcdef\"}", SiteProtocol.RekeyBody("r-0123456789abcdef"));

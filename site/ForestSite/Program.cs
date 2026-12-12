@@ -77,6 +77,10 @@ builder.Services.AddRateLimiter(o =>
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 600, Window = TimeSpan.FromMinutes(1) }));
     o.AddPolicy("register", c => RateLimitPartition.GetFixedWindowLimiter(ClientIp(c),
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromHours(1) }));
+    // Runner sign-in (T-0652): a code and its use per sign-in; codes are
+    // 128-bit, so the limit is about load, not guessing.
+    o.AddPolicy("signin", c => RateLimitPartition.GetFixedWindowLimiter(ClientIp(c),
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromHours(1) }));
     // Uploads are automatic, one per finished attempt: a busy practice
     // session is a few hundred an hour at most. Keyed on the address, not
     // the Authorization header: a made-up header per request would be a
@@ -310,6 +314,19 @@ static string Bearer(HttpRequest r)
 
 static IResult Problem(int status, string message) => Results.Json(new { error = message }, statusCode: status);
 
+// The runner's browser session (T-0652). Secure except on a local copy
+// (http://localhost: the smoke run, dotnet run); the site behind its proxy
+// is https only. Lax: a link from the game or Discord arrives signed in.
+const string SessionCookie = "forest_runner";
+static CookieOptions SessionCookieOptions(HttpRequest r, TimeSpan life) => new CookieOptions
+{
+    HttpOnly = true,
+    Secure = r.IsHttps || !(r.Host.Host == "localhost" || r.Host.Host == "127.0.0.1"),
+    SameSite = SameSiteMode.Lax,
+    Path = "/",
+    MaxAge = life > TimeSpan.Zero ? life : null,
+};
+
 var api = app.MapGroup("/api");
 
 // --- reads -----------------------------------------------------------------
@@ -408,6 +425,39 @@ api.MapPost("/runner/rekey", async (HttpRequest req) =>
     store.LogAdmin("runner " + body.runner, "POST /api/runner/rekey (" + message + ")", status);
     return status == 200 ? Results.Json(new { runner = body.runner }) : Problem(status, message);
 }).RequireRateLimiting("register");
+
+// Runner sign-in on the site (T-0652): the game asks for a one-time code
+// with its token and opens /signin#code; the page spends the code for a
+// browser session (an HttpOnly cookie, 30 days) that sees the runner's own
+// private attempts (T-0650). The code rides in the fragment, so it is in no
+// request line, log or referrer.
+api.MapPost("/runner/signin", (HttpRequest req) =>
+{
+    string runner = store.RunnerOf(Bearer(req));
+    if (runner == null) return Problem(401, "unknown token");
+    return Results.Json(new { code = store.SignInCode(runner), seconds = (int)Store.SignInCodeLife.TotalSeconds });
+}).RequireRateLimiting("signin");
+api.MapPost("/signin", async (HttpContext ctx) =>
+{
+    SignInRequest body;
+    try { body = await ctx.Request.ReadFromJsonAsync<SignInRequest>(); }
+    catch { return Problem(400, "expected JSON { code }"); }
+    if (store.UseSignInCode(body?.code) is not { } s)
+        return Problem(400, "This sign-in link is used or too old. Make a new one in the game: Settings > Network > Sign in on the website.");
+    ctx.Response.Cookies.Append(SessionCookie, s.token, SessionCookieOptions(ctx.Request, Store.SessionLife));
+    return Results.Json(new { runner = s.runner, name = store.RunnerName(s.runner) });
+}).RequireRateLimiting("signin");
+api.MapGet("/me", (HttpRequest req) =>
+{
+    string runner = store.SessionRunner(req.Cookies[SessionCookie]);
+    return Results.Json(new { runner, name = runner == null ? null : store.RunnerName(runner) });
+}).RequireRateLimiting("read");
+api.MapPost("/signout", (HttpContext ctx) =>
+{
+    store.EndSession(ctx.Request.Cookies[SessionCookie]);
+    ctx.Response.Cookies.Delete(SessionCookie, SessionCookieOptions(ctx.Request, TimeSpan.Zero));
+    return Results.Json(new { signedOut = true });
+}).RequireRateLimiting("read");
 
 // One of the runner's runs, one of their attempts (its log and checkpoints),
 // or all of both. Someone else's id answers 404, as an unknown one does.
@@ -526,15 +576,17 @@ api.MapGet("/attempts/exists", (HttpRequest req) =>
     return Results.Json(new { there, gone });
 }).RequireRateLimiting("read");
 
-// A finished attempt is public; any other only its runner's token or an
-// admin's sees (T-0650) - to everyone else it is not there, the same 404.
+// A finished attempt is public; any other only its runner (the game's token,
+// or a browser signed in from the game, T-0652) or an admin sees (T-0650) -
+// to everyone else it is not there, the same 404.
 bool MaySeeAttempt(HttpRequest r, string id)
 {
     string given = r.Headers["X-Admin-Token"].FirstOrDefault() ?? "";
     bool admin = given.Length > 0 && ((adminToken.Length > 0 && System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
         Encoding.UTF8.GetBytes(given), Encoding.UTF8.GetBytes(adminToken))) || store.AdminOf(given) != null);
     string bearer = Bearer(r);
-    return attempts.MaySee(id, string.IsNullOrEmpty(bearer) ? null : store.RunnerOf(bearer), admin);
+    string runner = !string.IsNullOrEmpty(bearer) ? store.RunnerOf(bearer) : store.SessionRunner(r.Cookies[SessionCookie]);
+    return attempts.MaySee(id, runner, admin);
 }
 
 api.MapGet("/attempts/{id}", (HttpRequest r, string id) =>
@@ -962,6 +1014,11 @@ api.MapFallback(() => Problem(404, "no such endpoint"));
 app.MapFallback(Page);
 
 app.Run();
+
+public sealed class SignInRequest
+{
+    public string code { get; set; }
+}
 
 public sealed class RegisterRequest
 {

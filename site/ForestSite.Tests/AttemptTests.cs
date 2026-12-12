@@ -1007,6 +1007,68 @@ public sealed class AttemptTests : IDisposable
         Assert.Contains("attempt by Runner", await _http.GetStringAsync("/attempt/" + Done));
     }
 
+    [Fact]
+    public async Task SignedInBrowser_SeesItsRunnersPrivateAttempt_CodeOnceSignOutEnds()
+    {
+        string token = await Register(Runner), other = await Register("r-00000000000000bb");
+        string reset = Chain(5, nonce: null).Text + AttemptChain.ReportMarker + "\n" + Report();
+        Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts/" + Id + "/log", new StringContent(reset, Encoding.UTF8, "text/plain"))).StatusCode);
+
+        // A code needs the game's token.
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Bare().PostAsync("/api/runner/signin", null)).StatusCode);
+        string mine = await SignIn(token), theirs = await SignIn(other);
+        Assert.StartsWith("forest_runner=", mine);
+
+        Assert.Equal(HttpStatusCode.OK, (await GetWithCookie("/api/attempts/" + Id, mine)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await GetWithCookie("/api/attempts/" + Id + "/log", mine)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await GetWithCookie("/api/attempts/" + Id, theirs)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await GetWithCookie("/api/attempts/" + Id, "forest_runner=fr_madeup")).StatusCode);
+        var meNow = await (await GetWithCookie("/api/me", mine)).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal(Runner, meNow["runner"].GetValue<string>());
+        Assert.Null((await Bare().GetFromJsonAsync<JsonObject>("/api/me"))["runner"]);
+
+        // A code is spent once.
+        var codeReq = new HttpRequestMessage(HttpMethod.Post, "/api/runner/signin");
+        codeReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        string code = (await (await Bare().SendAsync(codeReq)).Content.ReadFromJsonAsync<JsonObject>())["code"].GetValue<string>();
+        Assert.Equal(HttpStatusCode.OK, (await Bare().PostAsJsonAsync("/api/signin", new { code })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Bare().PostAsJsonAsync("/api/signin", new { code })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Bare().PostAsJsonAsync("/api/signin", new { code = "fs_madeup" })).StatusCode);
+
+        // Signing out ends the session on the site, not just in the browser.
+        var outReq = new HttpRequestMessage(HttpMethod.Post, "/api/signout");
+        outReq.Headers.Add("Cookie", mine);
+        Assert.Equal(HttpStatusCode.OK, (await Bare().SendAsync(outReq)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await GetWithCookie("/api/attempts/" + Id, mine)).StatusCode);
+    }
+
+    /// The game's sign-in: a code from the token, spent by the page; the session cookie ("name=value").
+    private async Task<string> SignIn(string token)
+    {
+        var req = new HttpRequestMessage(HttpMethod.Post, "/api/runner/signin");
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        var res = await Bare().SendAsync(req);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        string code = (await res.Content.ReadFromJsonAsync<JsonObject>())["code"].GetValue<string>();
+        var signed = await Bare().PostAsJsonAsync("/api/signin", new { code });
+        Assert.Equal(HttpStatusCode.OK, signed.StatusCode);
+        string set = signed.Headers.GetValues("Set-Cookie").Single();
+        Assert.Contains("httponly", set.ToLowerInvariant());
+        Assert.Contains("samesite=lax", set.ToLowerInvariant());
+        return set.Split(';')[0];
+    }
+
+    // The factory's client keeps cookies; these tests send the one they mean.
+    private HttpClient _bare;
+    private HttpClient Bare() => _bare ??= _factory.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions { HandleCookies = false });
+
+    private Task<HttpResponseMessage> GetWithCookie(string path, string cookie)
+    {
+        var req = new HttpRequestMessage(HttpMethod.Get, path);
+        req.Headers.Add("Cookie", cookie);
+        return Bare().SendAsync(req);
+    }
+
     // --- security audit (2026-10-04) -------------------------------------------------
 
     private static string AId(int n) => "a-" + n.ToString("x16");

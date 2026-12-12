@@ -46,8 +46,17 @@ async function attemptPage(id) {
   document.title = "Run attempt · Forest Practice Runs";
   loading();
   let a;
-  // A reset or unfinished attempt is private (T-0650): an admin signed in on /admin sees it with their token.
-  try { a = await attemptApi("/attempts/" + encodeURIComponent(id)); } catch (e) { return failed(e); }
+  // A reset or unfinished attempt is private (T-0650): its runner sees it signed in from the game
+  // (the session cookie, T-0652), an admin signed in on /admin with their token.
+  try { a = await attemptApi("/attempts/" + encodeURIComponent(id)); }
+  catch (e) {
+    if (e.message !== "no such attempt") return failed(e);
+    return show(el("div", { class: "about" },
+      el("h1", null, "Run attempt"),
+      el("p", { class: "error" }, "No such attempt, or it is private."),
+      el("p", null, "A reset or unfinished attempt is seen only by its runner. If it is yours, ",
+        el("a", { href: "/signin" }, "sign in from the game"), " and open this link again.")));
+  }
   const [head, says] = VERDICTS[a.verdict === "amber" && a.checks && a.checks.length ? "amberLog" : a.verdict] || VERDICTS.running;
   const catName = a.rules ? a.rules.name : a.category;
   document.title = (catName || "Run") + " attempt" + (a.runnerName ? " by " + a.runnerName : "") + " · Forest Practice Runs";

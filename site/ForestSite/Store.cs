@@ -82,6 +82,14 @@ CREATE TABLE IF NOT EXISTS admin_log (
             Exec(c, "ALTER TABLE runs ADD COLUMN mods TEXT NOT NULL DEFAULT '';");
         if (!HasColumn(c, "submissions", "start_state"))
             Exec(c, "ALTER TABLE submissions ADD COLUMN start_state INTEGER NOT NULL DEFAULT 0;");
+        // Runner sign-in on the site (T-0652; author, 2026-12-12): the game
+        // asks for a one-time code with its token and opens the browser on
+        // it; the code becomes a browser session (a cookie) for 30 days.
+        Exec(c, @"
+CREATE TABLE IF NOT EXISTS sign_in_codes (
+  code_hash TEXT PRIMARY KEY, runner_id TEXT NOT NULL, expires TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS runner_sessions (
+  token_hash TEXT PRIMARY KEY, runner_id TEXT NOT NULL, created TEXT NOT NULL, expires TEXT NOT NULL);");
     }
 
     internal static bool HasColumn(SqliteConnection c, string table, string column)
@@ -133,6 +141,59 @@ ON CONFLICT(id) DO UPDATE SET token_hash = $hash, name = $name WHERE runners.tok
         return cmd.ExecuteScalar() as string;
     }
 
+    // --- runner sign-in on the site (T-0652) -------------------------------
+
+    public static readonly TimeSpan SignInCodeLife = TimeSpan.FromMinutes(2);
+    public static readonly TimeSpan SessionLife = TimeSpan.FromDays(30);
+
+    /// A one-time sign-in code for a runner (the game opens /signin#code).
+    public string SignInCode(string runnerId)
+    {
+        string code = "fs_" + Convert.ToHexString(RandomNumberGenerator.GetBytes(16)).ToLowerInvariant();
+        Update("DELETE FROM sign_in_codes WHERE expires < $now", ("$now", Now()));
+        Update("INSERT INTO sign_in_codes (code_hash, runner_id, expires) VALUES ($h, $r, $e)",
+               ("$h", Hash(code)), ("$r", runnerId), ("$e", Later(SignInCodeLife)));
+        return code;
+    }
+
+    /// Spends a sign-in code: a new session token and its runner, or null
+    /// for an unknown, used or expired code, or a banned runner.
+    public (string token, string runner)? UseSignInCode(string code)
+    {
+        if (string.IsNullOrEmpty(code) || code.Length > 64) return null;
+        string runner;
+        using (var c = Open())
+        using (var cmd = c.CreateCommand())
+        {
+            // One statement: two tabs opening the same link get one session.
+            cmd.CommandText = "DELETE FROM sign_in_codes WHERE code_hash = $h RETURNING runner_id, expires";
+            cmd.Parameters.AddWithValue("$h", Hash(code));
+            using var r = cmd.ExecuteReader();
+            if (!r.Read() || string.CompareOrdinal(r.GetString(1), Now()) < 0) return null;
+            runner = r.GetString(0);
+        }
+        if (!Exists("SELECT 1 FROM runners WHERE id = $id AND banned = 0", ("$id", runner))) return null;
+        string token = "fr_" + Convert.ToHexString(RandomNumberGenerator.GetBytes(24)).ToLowerInvariant();
+        Update("DELETE FROM runner_sessions WHERE expires < $now", ("$now", Now()));
+        Update("INSERT INTO runner_sessions (token_hash, runner_id, created, expires) VALUES ($h, $r, $now, $e)",
+               ("$h", Hash(token)), ("$r", runner), ("$now", Now()), ("$e", Later(SessionLife)));
+        return (token, runner);
+    }
+
+    /// The runner a browser session belongs to; null for unknown, expired,
+    /// signed out or a banned runner.
+    public string SessionRunner(string token) =>
+        string.IsNullOrEmpty(token) || token.Length > 64 ? null : Scalar(@"SELECT s.runner_id FROM runner_sessions s
+            JOIN runners r ON r.id = s.runner_id AND r.banned = 0 WHERE s.token_hash = $h AND s.expires >= $now",
+            ("$h", Hash(token)), ("$now", Now())) as string;
+
+    public void EndSession(string token)
+    {
+        if (!string.IsNullOrEmpty(token)) Update("DELETE FROM runner_sessions WHERE token_hash = $h", ("$h", Hash(token)));
+    }
+
+    private static string Later(TimeSpan t) => (DateTime.UtcNow + t).ToString("o", CultureInfo.InvariantCulture);
+
     /// A runner's registered name ("" for an unknown id).
     public string RunnerName(string runnerId) =>
         Scalar("SELECT name FROM runners WHERE id = $id", ("$id", runnerId)) as string ?? "";
@@ -170,7 +231,9 @@ DELETE FROM runners WHERE id = $o;
 UPDATE runs SET runner_id = $n WHERE runner_id = $o;
 UPDATE routes SET owner = $n WHERE owner = $o;
 UPDATE submissions SET runner_id = $n WHERE runner_id = $o;
-UPDATE attempts SET runner_id = $n WHERE runner_id = $o;";
+UPDATE attempts SET runner_id = $n WHERE runner_id = $o;
+UPDATE sign_in_codes SET runner_id = $n WHERE runner_id = $o;
+UPDATE runner_sessions SET runner_id = $n WHERE runner_id = $o;";
                 cmd.Parameters.AddWithValue("$o", oldId);
                 cmd.Parameters.AddWithValue("$n", newId);
                 cmd.ExecuteNonQuery();

@@ -111,6 +111,14 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent PostPbsNote = new GUIContent(
             "When a run you upload is a new personal best, the website posts it in its Discord channel. " +
             "Off: the run is on the website only. Needs uploads on (Runs tab).");
+        // T-0652: sign the runner's browser in on the website.
+        private static readonly GUIContent SignInText = new GUIContent("Sign in on the website");
+        private static readonly GUIContent SignInNote = new GUIContent(
+            "Opens the website in your browser, signed in as you, so your reset and unfinished attempts open there. " +
+            "They are private: only you see them.");
+        private static readonly GUIContent SignInNoteNoToken = new GUIContent(
+            "Needs uploads on (Runs tab) and one run or attempt sent, so the website knows this game.");
+        private static readonly GUIContent SignInNoteNow = new GUIContent("");
         // T-0475: the update channel (wording: author, 2026-12-09).
         private static readonly GUIContent TestVersionsText = new GUIContent(" Test versions");
         private static readonly GUIContent TestVersionsNote = new GUIContent(
@@ -390,6 +398,15 @@ namespace ForestOverlay.Modules
                 if (post != _upload.PostPbs) _upload.PostPbs = post;   // logs itself
                 y += 24f;
                 y += UiText.Note(30, y, w - 42, PostPbsNote) + 6f;
+
+                // T-0652: the runner's browser signed in, for their private attempts.
+                GUI.enabled = _upload.CanSignIn;
+                if (WinPx.Button(new Rect(12, y, 190, 22), SignInText)) _upload.SignInOnSite();
+                GUI.enabled = true;
+                y += 26f;
+                string status = _upload.SignInStatus;
+                SignInNoteNow.text = status.Length > 0 ? status : _upload.CanSignIn ? SignInNote.text : SignInNoteNoToken.text;
+                y += UiText.Note(30, y, w - 42, SignInNoteNow) + 6f;
             }
             return y;
         }

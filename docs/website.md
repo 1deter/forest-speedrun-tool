@@ -46,8 +46,16 @@ go to decisions.md; feature detail goes here.
   rewritten; attempt logs keep theirs - it is inside the hash chain;
   409 = the id is someone's; the old id is never logged),
   `GET /api/attempts/{id}` (and `/log`, `/code/{c}`) of a reset or
-  unfinished attempt: only with its runner's Bearer token or an
-  `X-Admin-Token`, else 404 "no such attempt" (T-0650);
+  unfinished attempt: only with its runner's Bearer token, their browser
+  session or an `X-Admin-Token`, else 404 "no such attempt" (T-0650);
+  runner sign-in (T-0652): `POST /api/runner/signin` (Bearer -> `{code,
+  seconds}`, one use, 2 minutes; the game opens `/signin#<code>`, the
+  code in the fragment so no log or referrer holds it), `POST
+  /api/signin` `{code}` (sets the `forest_runner` cookie: HttpOnly, Lax,
+  Secure off localhost, 30 days; 400 for a used or old code), `GET
+  /api/me` (`{runner, name}`, nulls when not signed in), `POST
+  /api/signout` (ends the session on the site); own rate limit, 60 an
+  hour; sessions follow a rekey;
   `DELETE /api/runs/{id}`, `DELETE /api/attempts/{id}` (404 for another
   runner's), `DELETE /api/runner/data` (every run and attempt, and each
   spot they own that has no other runner's run; the registration stays)

@@ -187,6 +187,55 @@ namespace ForestOverlay.Modules
             }
         }
         public bool TokenRefused { get { return _tokenBad; } }
+
+        // --- sign in on the website (T-0652) ---------------------------------
+
+        /// The website knows this install (it has a token): Settings > Network
+        /// can sign the runner's browser in.
+        public bool CanSignIn { get { return _token != null && !string.IsNullOrEmpty(_token.Value) && !_tokenBad; } }
+        /// What the last sign-in did, for the Settings line; "" = nothing yet.
+        public string SignInStatus { get { return _signInStatus; } }
+        private string _signInStatus = "";
+        private bool _signInBusy;
+
+        /// Asks the site for a one-time code with the token and opens the
+        /// browser on it: the browser is then signed in as this runner (30
+        /// days), so their private attempts open there.
+        public void SignInOnSite()
+        {
+            if (_signInBusy || !CanSignIn) return;
+            _signInBusy = true;
+            _signInStatus = "Asking the website...";
+            Ctx.Runner.StartCoroutine(SignIn());
+        }
+
+        private IEnumerator SignIn()
+        {
+            string baseUrl = SiteProtocol.TrimUrl(_url.Value);
+            long code = 0; string body = null, error = null;
+            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("POST", baseUrl + "/api/runner/signin", null, null, _token.Value, RequestTimeout,
+                delegate(long c, string b, string e) { code = c; body = b; error = e; }));
+            _signInBusy = false;
+            string url = code == 200 ? SiteProtocol.SignInUrl(baseUrl, SiteProtocol.Field(body, "code")) : null;
+            if (url == null)
+            {
+                if (code == 401) _tokenBad = true;
+                _signInStatus = code == 401 ? "The website does not know this game's token." : "Could not reach the website. Try again later.";
+                Ctx.Log.LogWarning("Upload: website sign-in not made: " + (error ?? "HTTP " + code + " " + (SiteProtocol.Field(body, "error") ?? "")).Trim() + ".");
+                yield break;
+            }
+            try
+            {
+                Application.OpenURL(url);
+                _signInStatus = "Opened in your browser. The link works once, for 2 minutes.";
+                Ctx.Log.LogInfo("Upload: website sign-in opened in the browser.");   // never the code
+            }
+            catch (Exception ex)
+            {
+                _signInStatus = "Could not open the browser.";
+                Ctx.Log.LogWarning("Upload: website sign-in not opened - " + ex.Message);
+            }
+        }
         /// Runs uploaded this session (Practice re-reads the website list when it changes).
         public int UploadedCount { get { return _uploaded; } }
 

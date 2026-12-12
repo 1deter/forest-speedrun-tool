@@ -1573,6 +1573,12 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   are the hold back switch (T-0292, its design answered 2026-10-11):
   attempts still upload live for the evidence, stay off every list and
   Discord until the runner releases them, with their own dates.
+- **Runner sign-in on the site** (author, 2026-12-12, T-0652; chosen over
+  a key in the link and over no browser view): a runner opens their own
+  private attempts in a browser signed in as them. Claude's pick of the
+  how: the game's Settings > Network > *Sign in on the website* opens a
+  one-time link (2 minutes), no password; a speedrun.com sign-in can be
+  added once that link exists (T-0639).
 - **The id move goes out even with sending off** (author, 2026-12-12,
   I-0059): a runner who uploaded before T-0478 and has both sends off
   still makes the one rekey request (it carries only the new random id),

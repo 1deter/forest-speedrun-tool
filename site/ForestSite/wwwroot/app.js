@@ -1,6 +1,6 @@
 // forest.deter.cloud: the spot list, a spot (map, board, splits), about,
 // the author's admin page (admin.js).
-// Paths: /, /spot/<id>, /spot/<id>/<route>, /attempt/<id> (attempt.js), /compare (compare.js), /category/<id> (category.js), /about, /admin[/<tab>] - the
+// Paths: /, /spot/<id>, /spot/<id>/<route>, /attempt/<id> (attempt.js), /compare (compare.js), /category/<id> (category.js), /about, /signin, /admin[/<tab>] - the
 // server answers each with this page; links move by history.pushState.
 // Old hash links (#/spot/<id>, plugins before v0.24.158) are rewritten.
 "use strict";
@@ -97,7 +97,7 @@ function route() {
   shownPath = location.pathname;
   if (location.hash.startsWith("#/")) history.replaceState(null, "", location.hash.slice(1));
   const parts = location.pathname.replace(/^\/+|\/+$/g, "").split("/").map(decodeURIComponent);
-  const here = parts[0] === "about" || parts[0] === "compare" ? "/" + parts[0] : "/";
+  const here = parts[0] === "about" || parts[0] === "compare" || parts[0] === "signin" ? "/" + parts[0] : "/";
   document.querySelectorAll(".top nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === here));
   window.scrollTo(0, 0);
   if (parts[0] === "spot" && parts[1]) return spotPage(parts[1], parts[2]);
@@ -106,6 +106,7 @@ function route() {
   if (parts[0] === "about") return aboutPage();
   if (parts[0] === "compare") return comparePage();
   if (parts[0] === "admin") return adminPage(parts[1]);
+  if (parts[0] === "signin") return signinPage();
   return homePage();
 }
 function leaveRefused() {
@@ -745,6 +746,65 @@ async function spotPage(id, routeId) {
 
 // --- about -----------------------------------------------------------------------------
 
+// --- runner sign-in (T-0652) ------------------------------------------------------
+// The game's Settings > Network > Sign in on the website opens /signin#<code>;
+// the code becomes this browser's session (a cookie the page never reads), so
+// the runner's own private attempts (resets, unfinished) open here.
+
+let me = null;   // { runner, name } once /api/me answers; runner null = not signed in
+async function loadMe() {
+  try { me = await api("/me"); } catch (e) { me = { runner: null }; }
+  showMe();
+  return me;
+}
+function showMe() {
+  const nav = document.querySelector(".top nav");
+  if (!nav) return;
+  let a = nav.querySelector("a.me");
+  if (!me || !me.runner) { if (a) a.remove(); return; }
+  if (!a) { a = el("a", { class: "me", href: "/signin" }); nav.append(a); }
+  a.textContent = me.name || "Signed in";
+  a.title = "Signed in from the game: your private attempts open in this browser";
+}
+
+async function signinPage() {
+  document.title = "Sign in · Forest Practice Runs";
+  const code = location.hash.length > 1 ? location.hash.slice(1) : "";
+  if (code) history.replaceState(null, "", "/signin");   // the code is spent once; keep it out of the address bar
+  loading();
+  let error = "";
+  if (code) {
+    try {
+      const r = await fetch("/api/signin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) error = j.error || r.statusText;
+      else { me = { runner: j.runner, name: j.name }; showMe(); }
+    } catch (e) { error = e.message; }
+  }
+  if (!code || error) await loadMe();
+  if (me && me.runner) {
+    const out = el("button", { class: "chip", type: "button", onclick: async () => {
+      out.disabled = true;
+      await fetch("/api/signout", { method: "POST" }).catch(() => null);
+      me = { runner: null };
+      showMe();
+      signinPage();
+    } }, "Sign out");
+    show(el("div", { class: "about" },
+      el("h1", null, "Signed in"),
+      el("p", null, "This browser is signed in as " + (me.name || me.runner) + ". Your own reset and unfinished attempts open here, " +
+        "and nobody else sees them. Finished attempts are public."),
+      el("p", null, out)));
+    return;
+  }
+  show(el("div", { class: "about" },
+    el("h1", null, "Sign in"),
+    error ? el("p", { class: "error" }, error) : null,
+    el("p", null, "Signing in lets you open your own reset and unfinished attempts, which are private to you."),
+    el("p", { class: "sub" }, "To sign in, open the game's overlay: Settings > Network > Sign in on the website. " +
+      "It opens this page signed in, with nothing to type.")));
+}
+
 function aboutPage() {
   document.title = "About · Forest Practice Runs";
   view.replaceChildren(el("div", { class: "about" },
@@ -764,3 +824,4 @@ function aboutPage() {
 }
 
 route();
+loadMe();

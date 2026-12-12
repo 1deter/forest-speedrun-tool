@@ -86,14 +86,14 @@ advantage.
   a reset's receipt is a few KB. That is well under 10 GB for years at this
   community's size. If it grows: keep full logs for PBs and submitted runs,
   receipts for the rest.
-- **Reports are public** (runners check their own before submitting; anyone
-  can double-check). Admins can verify or reject (in the admin log), but
-  nobody can edit a receipt or a report; deleting a run is owner-only.
-  **Since T-0650 (author, 2026-12-12) only finished attempts are**: a
-  reset, death, closed game or one still running answers 404 to anyone
-  but its runner (their upload token) and the admins (`Attempts.MaySee`;
-  the page sends an admin token this browser holds). Its runner can
-  delete theirs (T-0478). Secret finished runs are the hold (T-0292).
+- **A finished attempt's report is public** (runners check their own
+  before submitting; anyone can double-check). **A reset, death, closed
+  game or one still running is private** (author, 2026-12-12, T-0650):
+  it answers 404 to anyone but its runner - the game's token, or a
+  browser signed in from the game (Settings > Network, T-0652) - and the
+  admins (`Attempts.MaySee`). Admins can verify or reject (in the admin
+  log), but nobody can edit a receipt or a report; a runner can delete
+  their own (T-0478). Secret finished runs are the hold (T-0292).
 - **Offline runs** are queued and uploaded later in order. The link exists at
   once (the run id is made on the PC). They show **amber**: "checked by the
   video's codes only". An edited queued log no longer matches the video's

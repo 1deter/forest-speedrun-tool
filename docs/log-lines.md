@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-278 prefixes from 1107 log calls.
+278 prefixes from 1110 log calls.
 
 ## `ActionReaders`
 
@@ -2685,6 +2685,9 @@ Written by PracticeModule.cs, RunUploadModule.cs; info / warning.
 - info `Upload: the site has no start state for '<b.Segment.Id>' - queued it.`
 - info `Upload: the website moved this install's runs to its random runner id <to> (no longer Steam-based).`
 - warning `Upload: token refused (401); uploads paused. <PendingCount> run file(s) wait.`
+- warning `Upload: website sign-in not made: <..>.`
+- warning `Upload: website sign-in not opened - <ex.Message>`
+- info `Upload: website sign-in opened in the browser.`
 
 ## `WeatherKeeper`
 
