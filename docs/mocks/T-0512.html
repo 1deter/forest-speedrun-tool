@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ForestOverlay - pick from a list: one dropdown with a filter line, mock (T-0512)</title>
+<!-- T-0512, revision 1 (2026-12-12): every list picked with < > arrows
+     (Practice: the segment's cave and a trigger's event; Runs: the run
+     category, another runner, the LiveSplit file, its comparison and each
+     row's LiveSplit split; QA: the test list) becomes one dropdown whose
+     open list has a filter line that narrows it as the runner types
+     (decisions.md *A tool that grows with the runner*, author 2026-11-30).
+     The look is the okayed fullscreen menu's (docs/mocks/T-0622.html,
+     decisions.md *Dropdowns*): Montserrat, capitals, the pause menu's
+     yellow, the box as wide as its longest choice, the open list drawn over
+     the box as one panel, flat square scroll bars, rows that snap.
+     Sizes are the game's menu units at 16:9 (the screen is 1422 x 800).
+     The cave names and the event groups are the tool's real ones
+     (src/Game/WorldEvents.cs, PracticeModule.EventGroupNames); the event
+     wording, runner names, times, file names and QA list titles are made
+     up for the mock. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: rgb(227, 195, 0); --hover: rgba(227, 195, 0, 0.86);
+    --white: #fff; --dim: rgba(255,255,255,0.86); --grey: rgba(255,255,255,0.45); --faint: rgba(255,255,255,0.12);
+    --line: rgba(255,255,255,0.28); --note: rgb(0, 200, 230);
+    --font: "Montserrat", "Segoe UI", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #0b0b0b; color: #ddd; font-family: var(--font); }
+  body { padding: 12px 16px 40px; }
+  h1 { font-weight: 500; font-size: 20px; margin: 0 0 4px; color: #fff; }
+  h2 { font-weight: 500; font-size: 17px; margin: 26px 0 8px; color: #fff; }
+  .sub { font-size: 13px; color: #999; margin: 0 0 10px; max-width: 1100px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-bottom: 8px; font-size: 13px; }
+  .bar .grp { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .bar .grp > span { color: #888; margin-right: 4px; }
+  .bar button { font-family: var(--font); font-size: 13px; background: #1b1b1b; color: #ccc; border: 1px solid #333; padding: 5px 10px; cursor: pointer; }
+  .bar button:hover { color: var(--hover); }
+  .bar button.on { color: #000; background: var(--yellow); border-color: var(--yellow); }
+  #fit { position: relative; overflow: hidden; border: 1px solid #222; }
+  #frame { position: absolute; left: 0; top: 0; width: 1422px; height: 800px; overflow: hidden; user-select: none; background: #000; }
+
+  /* ---- The fullscreen menu frame (as docs/mocks/T-0622.html) ---- */
+  #brand { position: absolute; left: 72px; top: 24px; font-size: 15px; font-weight: 500; color: var(--white); letter-spacing: .02em; line-height: 18px; white-space: nowrap; }
+  #brand i { font-style: normal; color: var(--grey); font-weight: 400; font-size: 13px; margin-left: 10px; }
+  .tabs { position: absolute; left: 72px; top: 56px; display: flex; align-items: center; height: 49px; line-height: 1.2; white-space: nowrap; }
+  .tab { font-weight: 500; color: var(--dim); cursor: pointer; }
+  .tab:hover { color: var(--hover); } .tab.sel { color: var(--yellow); }
+  #back { position: absolute; left: 72px; top: 730px; display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 500; color: var(--white); cursor: pointer; letter-spacing: .02em; }
+  #back:hover { color: var(--hover); }
+  .key { font-size: 11px; font-weight: 500; color: var(--dim); border: 1px solid var(--line); padding: 2px 6px 1px; letter-spacing: .04em; }
+  #content { position: absolute; left: 72px; top: 126px; width: 1278px; height: 586px; }
+  .placeholder { padding: 8px 0; color: var(--grey); font-size: 14px; }
+
+  /* ---- The page's plain rows ---- */
+  .sect { font-weight: 500; font-size: 20px; color: var(--yellow); height: 32px; display: flex; align-items: baseline; gap: 14px; white-space: nowrap; margin-bottom: 10px; }
+  .sect .aside { font-size: 20px; color: var(--white); }
+  .sect.small { font-size: 13px; color: var(--grey); letter-spacing: .06em; height: 22px; margin: 0 0 8px; }
+  .row { display: flex; align-items: center; min-height: 32px; margin-bottom: 12px; }
+  .row .lab { width: 190px; flex: none; font-size: 13px; color: var(--grey); letter-spacing: .06em; text-transform: uppercase; }
+  .row .lab.w { color: var(--white); font-size: 14px; letter-spacing: 0; }
+  .row .lab.n { width: 160px; }
+  .rowpair { display: flex; gap: 40px; }
+  .cols { display: flex; gap: 70px; }
+  .btn { font-size: 14px; font-weight: 500; color: var(--white); cursor: pointer; letter-spacing: .04em; white-space: nowrap; }
+  .btn:hover { color: var(--hover); }
+  .acts { display: flex; gap: 26px; align-items: center; }
+  .dimline { font-size: 13px; color: var(--grey); margin: 0 0 14px; }
+  .text { height: 32px; min-width: 240px; padding: 0 12px; border: 1px solid var(--line); color: var(--white); font-size: 14px; display: flex; align-items: center; background: rgba(255,255,255,0.03); text-transform: uppercase; }
+  .qi { font-size: 14px; color: var(--dim); margin: 0 0 10px; text-transform: uppercase; }
+  .qi b { color: var(--grey); font-weight: 400; margin-right: 12px; }
+  .divider { border-top: 1px solid var(--faint); margin: 18px 0 18px; }
+
+  /* ---- The dropdown: the okayed box (T-0622) ---- */
+  .dd { position: relative; height: 32px; padding: 0 30px 0 12px; border: 1px solid var(--line); color: var(--white);
+        font-size: 14px; display: flex; align-items: center; cursor: pointer; text-transform: uppercase; background: rgba(255,255,255,0.03); }
+  .dd::after { content: ""; position: absolute; right: 12px; top: 13px; border: 5px solid transparent; border-top-color: var(--grey); }
+  .dd:hover { border-color: var(--hover); } .dd:hover::after { border-top-color: var(--hover); }
+  .dd.open { border-color: var(--yellow); z-index: 20; }
+  /* The box is as wide as its longest choice: every choice is laid in one grid cell, all but the pick hidden. */
+  .dd .v { display: inline-grid; } .dd .v > span { grid-area: 1 / 1; white-space: nowrap; } .dd .v > span.hid { visibility: hidden; }
+  .dd i, .menu i { font-style: normal; color: var(--grey); font-size: 11px; letter-spacing: .06em; margin-left: 10px; }
+
+  /* The open list is drawn over its box: one panel, same left edge, at least the box's width. */
+  .menu { position: absolute; left: -1px; min-width: calc(100% + 2px); top: -1px; background: #080808; border: 1px solid var(--yellow); z-index: 9; display: none; cursor: default; }
+  .dd.open .menu { display: block; }
+  .menu .mh, .menu .fl { display: flex; align-items: center; height: 30px; padding: 0 30px 0 12px; color: var(--white); position: relative; white-space: nowrap; }
+  .menu .mh { cursor: pointer; }
+  .menu .mh::after, .menu .fl.top::after { content: ""; position: absolute; right: 12px; top: 50%; margin-top: -8px; border: 5px solid transparent; border-bottom-color: var(--yellow); }
+  /* The filter line: what the runner typed, with a blinking text caret; grey words while nothing is typed. */
+  .menu .fl { background: rgba(255,255,255,0.05); cursor: text; }
+  .menu .fl .ph { color: var(--grey); font-size: 12px; letter-spacing: .08em; }
+  .menu .fl .tc { display: inline-block; width: 1px; height: 16px; background: var(--white); margin: 0 2px 0 1px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .menu .rows { overflow-y: auto; scroll-snap-type: y mandatory; }
+  .menu .o { height: 30px; display: flex; align-items: center; padding: 0 30px 0 12px; font-size: 14px; color: var(--dim); white-space: nowrap; cursor: pointer; scroll-snap-align: start; }
+  .menu .o .t { flex: 1; }
+  .menu .o.cur { background: rgba(255,255,255,0.08); color: var(--white); }
+  .menu .o.pk { box-shadow: inset 3px 0 0 var(--yellow); color: var(--white); }
+  .menu .o b { color: var(--yellow); font-weight: 500; }
+  .menu .g { height: 30px; display: flex; align-items: flex-end; padding: 0 12px 7px; font-size: 11px; color: var(--grey); letter-spacing: .08em; scroll-snap-align: start; }
+  .menu .none { height: 30px; display: flex; align-items: center; padding: 0 12px; font-size: 13px; color: var(--grey); letter-spacing: .04em; }
+  /* Scroll bars: a flat square block on a faint track (as T-0622). */
+  .rows::-webkit-scrollbar { width: 8px; }
+  .rows::-webkit-scrollbar-track { background: rgba(255,255,255,0.06); }
+  .rows::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.40); border-radius: 0; }
+  .rows::-webkit-scrollbar-thumb:hover { background: var(--hover); }
+  .rows::-webkit-scrollbar-button { display: none; }
+
+  .toast { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); font-size: 13px; color: #000; background: var(--note); padding: 3px 10px; opacity: 0; transition: opacity .4s; z-index: 30; white-space: nowrap; }
+  .toast::before { content: "MOCK: "; font-weight: 500; }
+  .toast.show { opacity: 1; }
+  .mocktag { position: absolute; font-size: 11px; color: #000; background: var(--note); padding: 1px 6px; white-space: nowrap; pointer-events: none; z-index: 8; }
+
+  .notes { max-width: 1100px; font-size: 13px; color: #bbb; line-height: 1.6; }
+  .notes b { color: #fff; font-weight: 500; }
+  .notes ul, .notes ol { padding-left: 22px; margin: 4px 0 10px; }
+  .notes li { margin-bottom: 5px; }
+  .notes .mock { color: var(--note); }
+  .notes .rec { color: var(--yellow); }
+  .notes table { border-collapse: collapse; font-size: 13px; margin: 4px 0 10px; }
+  .notes td { padding: 3px 18px 3px 0; vertical-align: top; }
+  .notes td:first-child { color: #fff; white-space: nowrap; }
+</style>
+</head>
+<body>
+<h1>Pick from a list: one dropdown with a filter line - mock, revision 1</h1>
+<p class="sub">Every list in the tool that is picked with &lt; &gt; arrows today becomes one dropdown in the fullscreen menu's okayed look. Its open list has a filter line on top: type a few letters and the list narrows to the choices that have them in order. Pick <b>which list</b> below, then a <b>state</b>; or just click any box in the frame and type (arrow keys, Enter and Esc work). The cyan tags and the toasts are the mock's narration. All names, times, file names and list titles are made up; the cave names and the event groups are the tool's real ones.</p>
+<div class="bar">
+  <div class="grp" id="gList"><span>List:</span></div>
+</div>
+<div class="bar">
+  <div class="grp" id="gState"><span>State:</span>
+    <button data-state="closed" class="on">Closed</button><button data-state="open">Open</button><button data-state="typed">Open, letters typed</button><button data-state="none">No match</button><button data-state="scrolled">Long list, scrolled</button>
+  </div>
+</div>
+<div class="bar">
+  <div class="grp" id="gPos"><span>Question 3 - the typed text sits:</span><button data-pos="box" class="on">In the box's place</button><button data-pos="under">Under the pick</button></div>
+  <div class="grp" id="gMatch"><span>Question 2 - match:</span><button data-match="fuzzy" class="on">Letters in order</button><button data-match="word">Word starts</button></div>
+  <div class="grp" id="gShort"><span>Question 1 - 6 or fewer choices:</span><button data-short="plain" class="on">No filter line</button><button data-short="filter">Filter line too</button></div>
+</div>
+<div id="fit"><div id="frame">
+  <div id="brand">FOREST OVERLAY<i>V0.24.457</i></div>
+  <div class="tabs" id="tabs"></div>
+  <div id="content"></div>
+  <div id="back"><span class="key">ESC</span><span>BACK</span></div>
+  <div class="mocktag" id="tag"></div>
+  <div class="toast" id="toast"></div>
+</div></div>
+
+<h2>How it behaves</h2>
+<div class="notes">
+  <ol>
+    <li><b>Click the box</b>: the list opens over the box as one panel, as okayed. Its top line is the filter line, ready for letters (no click into it first). Under it the current pick comes first, marked with a yellow bar, then every other choice in the list's own order, with the event list's group headings (ENDGAME, STARTS, CAVES ...).</li>
+    <li><b>Typing narrows the list</b> at every letter: a choice stays if it has the typed letters in order, anywhere in it, spaces ignored. "HLC" finds HELL CAVE and CAVE 8 - SINKHOLE CAVE; "ENT WAT" finds every ENTERED ... WATER... cave. The typed letters light up yellow in each choice. The best matches come first (letters at the start of a word, and letters next to each other, count more); in the event list each match shows its group in grey at the right, since the headings are gone.</li>
+    <li><b>Keys</b>: up and down move the lit row (it starts on the pick, or on the best match once you type), Enter picks it, Backspace takes a letter off, Esc closes the list and keeps the old pick (an open list takes the first Esc, as decided). <b>Mouse</b> as before: a click picks, the wheel moves one row, a click outside closes, a click on the yellow caret closes.</li>
+    <li><b>No match</b>: one grey line, NO MATCH. Nothing is picked; Backspace or Esc.</li>
+    <li><b>A long list</b> shows 10 rows and scrolls inside the panel; the filter line stays put. The event list (about 90 choices) is the long case: today it is a group button plus &lt; &gt; inside the group plus a text box; it becomes one dropdown.</li>
+    <li><b>A short list</b> (6 or fewer choices: the run category, the LiveSplit comparison, the LiveSplit file when you have few) opens exactly as today's okayed dropdown, with no filter line. This is a proposal; question 1.</li>
+    <li>The "3/7" counts and the "(3 of 7)" the &lt; &gt; rows showed go: the open list shows every choice.</li>
+    <li class="mock">Mock only: the state buttons force the picked list's dropdown into a state, the cyan tag marks it, and the question buttons switch the open questions' answers so you can compare. Picking only changes the box and shows a toast here.</li>
+  </ol>
+  <p><b>The lists this covers</b> (today's &lt; &gt; picks):</p>
+  <table>
+    <tr><td>PRACTICE</td><td>the segment's cave (16 choices); a trigger's event (12 groups, about 90 choices with the game's items)</td></tr>
+    <tr><td>RUNS</td><td>the run category; another runner from the board; the LiveSplit file; its comparison; each of your splits' LiveSplit split</td></tr>
+    <tr><td>QA</td><td>the test list</td></tr>
+  </table>
+</div>
+
+<h2>Questions for you</h2>
+<div class="notes">
+  <ol>
+    <li><b>Filter line on every list, or only on lists longer than 6?</b> Shown: short lists open as today with no filter line (fewer things on screen). The other answer gives every list the same shape. <span class="rec">Proposal: only longer lists.</span> (Bar: "6 or fewer choices".)</li>
+    <li><b>Letters in order anywhere, or word starts only?</b> Letters in order (shown) finds HELL CAVE from "HLC"; word starts needs "HELL" or "SINK" but never surprises. (Bar: "match".)</li>
+    <li><b>Where the typed text sits</b>: in the box's place, with the pick moved to the first row and marked (shown); or the pick stays in the box's place as okayed and the filter line sits under it (the pick is then not listed again). (Bar: "the typed text sits".)</li>
+    <li><b>While typing in the event list</b>: one list, best match first, its group in grey (shown); or keep the group headings in list order, matches under their heading?</li>
+    <li><b>Any event name by hand</b>: today's text box also takes a name not in the list (crafted-&lt;item&gt; for an item the game has not loaded yet). Keep that as a last line "USE AS TYPED" when nothing matches, or drop it now that every known event is in the list?</li>
+    <li><b>Esc with letters typed</b>: close at once (shown, the decided first-Esc rule), or first clear the letters and close on the second Esc?</li>
+    <li><b>Hidden words</b>: should letters also find a choice by its inside name the runner never sees (cave06, cave-enter)? <span class="rec">Proposal: only the shown words.</span></li>
+  </ol>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("show"), 2800); }
+
+// ---------------- The choices ----------------
+// Real: the cave ids' labels (src/Game/WorldEvents.cs) and the event groups (PracticeModule.EventGroupNames).
+const CAVES = ["NONE (THE SURFACE)", "CAVE 1 - DEAD CAVE", "CAVE 2 - HANGING CAVE", "CAVE 3 - WET CAVE", "CAVE 4 - BABY CAVE",
+  "CAVE 5 - SUBMERGED CAVE", "CAVE 6 - LAWYER CAVE", "CAVE 7 - CHASM CAVE", "CAVE 8 - SINKHOLE CAVE", "CAVE 9 - LEDGE CAVE",
+  "CAVE 10 - WATERFALL CAVE", "HELL CAVE", "SNOW CAVE", "UNDERWATER CAVE 1 (BLUEPRINT CAVE)", "UNDERWATER CAVE 2 (BLUEPRINT CAVE)", "UNDERWATER CAVE 3 (BLUEPRINT CAVE)"];
+const CAVE_SHORT = CAVES.slice(1).map(c => c.replace(/ \(BLUEPRINT CAVE\)/, ""));
+// The event wording is made up for the mock; the groups and what is in them follow the code.
+const EVENT_GROUPS = [
+  ["ENDGAME", ["KEYCARD DOOR", "VAULT DOOR", "PICKED UP TIMMY", "MEGAN TRANSFORMS", "PICKED UP MEGAN", "MEGAN TO THE MACHINE", "GOLD DOOR", "RED ELEVATOR", "GAME END", "END: CRASH", "END: SHUT DOWN", "ANY CUTSCENE", "TIMMY GOODBYE", "RAFT OUT OF THE WORLD", "ENTERED THE ENDGAME", "LEFT THE ENDGAME"]],
+  ["STARTS", ["HOLD INTERACT", "FIRST INPUT"]],
+  ["CAVES", [].concat(...CAVE_SHORT.map(c => ["ENTERED " + c, "LEFT " + c]), ["ENTERED ANY CAVE", "LEFT ANY CAVE"])],
+  ["CLOTHING", ["PUT ON ANY CLOTHING", "PUT ON: BLACK HOODIE", "PUT ON: TACTICAL VEST", "PUT ON: TRACKSUIT"]],
+  ["PASSENGERS", ["FOUND ANY PASSENGER", "FOUND PASSENGER 1", "FOUND PASSENGER 2", "FOUND PASSENGER 3", "FOUND PASSENGER 4"]],
+  ["AUTOSPLIT", ["THE AUTOSPLITTER'S SPLIT"]],
+  ["RIDES, ROPE", ["GRABBED A ROPE", "LET GO OF A ROPE", "GOT ON A ZIPLINE", "GOT ON A RAFT"]],
+  ["BUILDING", ["BUILT: SHELTER", "BUILT: LOG CABIN", "BUILT: RAFT", "BUILT: FIRE", "CUT A TREE"]],
+  ["CRAFTING", ["CRAFTED: BOW", "CRAFTED: CRAFTED AXE", "CRAFTED: UPGRADED SPEAR", "CRAFTED: MOLOTOV", "CRAFTED: REPAIR TOOL", "CRAFTED: ARMOR"]],
+  ["EAT, DRINK", ["ATE: ALOE", "ATE: MARIGOLD", "ATE: CANDY BAR", "DRANK: SODA", "USED: MEDS"]],
+  ["FIGHTS", ["KILLED A CANNIBAL", "KILLED A MUTANT"]],
+  ["STORY, SLEEP", ["FOUND THE CLIMBING AXE", "FOUND THE REBREATHER", "FOUND THE KEYCARD", "FOUND THE MODERN AXE", "SLEPT"]],
+];
+const EVENTS = [].concat(...EVENT_GROUPS.map(([g, xs]) => [{ h: g }].concat(xs.map(t => ({ t, g })))));
+const LSS_SPLITS = ["NONE", "PLANE", "CAVE 1", "FIRST AXE", "CAVE 1 EXIT", "CLIMBING AXE", "CAVE 5", "REBREATHER", "LAKE", "CAVE 2", "KEYCARD", "CAVE 3",
+  "SINKHOLE ROPE", "SINKHOLE", "CAVE 4", "CAVE 6", "LAB DOOR", "LAB", "ARTIFACT", "ROOF", "END"];
+const W1 = ["birch","kelvin","timmy","cannibal","lizard","raft","yew","sapling","stick","sled","flare","turtle","rabbit","pine","marigold","aloe","cone","rope","yacht","geese","pond","lantern","moss","bracken"];
+const W2 = ["wood","main","_any","_skip","run","","42","er","_ttv","fan"];
+const RUNNERS = W1.map((w, i) => {
+  const s = 1500 + i * 9.7 + ((i * 37) % 11), m = Math.floor(s / 60), x = (s - m * 60).toFixed(2);
+  return { t: "#" + (i + 1) + "  " + (w + W2[(i * 7) % W2.length]).toUpperCase(), m: m + ":" + (x < 10 ? "0" : "") + x + (i === 9 ? "  FILE" : "") };
+});
+
+// ---------------- The dropdowns ----------------
+const opt = xs => xs.map(t => typeof t === "string" ? { t } : t);
+const DDS = {
+  cave:   { items: opt(CAVES), cur: "NONE (THE SURFACE)" },
+  evStart:{ items: EVENTS, cur: "FIRST INPUT" },
+  evEnd:  { items: EVENTS, cur: "ENTERED CAVE 1 - DEAD CAVE" },
+  cat:    { items: opt(["ANY%", "ALL STORY ITEMS", "GLITCHLESS"]), cur: "ANY%" },
+  runner: { items: RUNNERS, cur: RUNNERS[6].t },
+  lssFile:{ items: opt(["ANY% NO MAJOR GLITCHES.LSS", "ANY% GLITCHLESS.LSS", "ALL STORY ITEMS.LSS", "100% PRACTICE.LSS"]), cur: "ANY% NO MAJOR GLITCHES.LSS" },
+  lssCmp: { items: opt(["PERSONAL BEST", "BEST SEGMENTS", "AVERAGE SEGMENTS", "LATEST RUN"]), cur: "PERSONAL BEST" },
+  row0:   { items: opt(LSS_SPLITS), cur: "PLANE" },
+  row1:   { items: opt(LSS_SPLITS), cur: "CAVE 1" },
+  row2:   { items: opt(LSS_SPLITS), cur: "NONE" },
+  row3:   { items: opt(LSS_SPLITS), cur: "REBREATHER" },
+  row4:   { items: opt(LSS_SPLITS), cur: "SINKHOLE" },
+  qa:     { items: opt(["THE FIRST QA LIST (V0.24.43)", "TESTER A'S OPEN ITEMS (V0.24.148)", "TESTER B'S OPEN ITEMS (V0.24.151)",
+            "AUTOSPLITTER EVENTS AND LIVESPLIT FILES (V0.24.185)", "ONE-CLICK LIVESPLIT IMPORT (V0.24.189)", "OVERNIGHT V0.24.190-194", "OVERNIGHT V0.24.235-245"]),
+            cur: "OVERNIGHT V0.24.235-245" },
+};
+for (const k in DDS) Object.assign(DDS[k], { id: k, q: "", cursor: 0, rows: [] });
+
+// Which list the bar shows: its tab, its dropdown, and the letters "letters typed" puts in.
+const LISTS = [
+  ["cave", "Practice: cave", "PRACTICE", "hlc"],
+  ["evEnd", "Practice: trigger event", "PRACTICE", "ent wat"],
+  ["cat", "Runs: category", "RUNS", "story"],
+  ["runner", "Runs: another runner", "RUNS", "brch"],
+  ["lssFile", "Runs: LiveSplit file", "RUNS", "glitch"],
+  ["lssCmp", "Runs: LiveSplit comparison", "RUNS", "best"],
+  ["row2", "Runs: a LiveSplit row", "RUNS", "snk"],
+  ["qa", "QA: test list", "QA", "live"],
+];
+let list = "cave", state = "closed", pos = "box", match = "fuzzy", shortMode = "plain", tab = "PRACTICE", openDD = null;
+const MAXROWS = 10, SHORT = 6;
+
+// ---------------- Matching ----------------
+const isStart = (t, j) => j === 0 || /[\s\-(\/:.,#_]/.test(t[j - 1]) || (/\d/.test(t[j]) && !/\d/.test(t[j - 1]));
+// Letters in order: the best alignment (word starts +3, a letter right after the last +2, gaps cost a little).
+function fuzzy(text, query) {
+  const t = text.toLowerCase(), q = query.toLowerCase().replace(/\s+/g, ""), n = t.length, m = q.length;
+  if (!m) return { s: 0, p: [] };
+  const NEG = -1e9, dp = [], bk = [];
+  for (let i = 0; i < m; i++) {
+    dp[i] = new Array(n).fill(NEG); bk[i] = new Array(n).fill(-1);
+    for (let j = 0; j < n; j++) {
+      if (t[j] !== q[i]) continue;
+      const bonus = 1 + (isStart(t, j) ? 3 : 0);
+      if (i === 0) { dp[i][j] = bonus - j * 0.01; continue; }
+      let best = NEG, b = -1;
+      for (let k = 0; k < j; k++) {
+        if (dp[i - 1][k] === NEG) continue;
+        const v = dp[i - 1][k] + (k === j - 1 ? 2 : 0) - (j - k - 1) * 0.02;
+        if (v > best) { best = v; b = k; }
+      }
+      if (b >= 0) { dp[i][j] = best + bonus; bk[i][j] = b; }
+    }
+  }
+  let best = NEG, bj = -1;
+  for (let j = 0; j < n; j++) if (dp[m - 1][j] > best) { best = dp[m - 1][j]; bj = j; }
+  if (bj < 0) return null;
+  const p = [];
+  for (let i = m - 1, j = bj; i >= 0; i--) { p.unshift(j); j = bk[i][j]; }
+  return { s: best, p };
+}
+// Word starts: each typed word begins a word of the choice, in order.
+function wordStarts(text, query) {
+  const t = text.toLowerCase(), words = query.toLowerCase().trim().split(/\s+/).filter(Boolean), p = [];
+  if (!words.length) return { s: 0, p };
+  let from = 0, first = -1;
+  for (const w of words) {
+    let at = -1;
+    for (let j = from; j <= t.length - w.length; j++) if (isStart(t, j) && t.substr(j, w.length) === w) { at = j; break; }
+    if (at < 0) return null;
+    if (first < 0) first = at;
+    for (let k = 0; k < w.length; k++) p.push(at + k);
+    from = at + w.length;
+  }
+  return { s: -first, p };
+}
+const matchOf = (text, q) => (match === "fuzzy" ? fuzzy : wordStarts)(text, q);
+function lit(text, p) {
+  if (!p || !p.length) return esc(text);
+  const set = new Set(p); let out = "";
+  for (let j = 0; j < text.length; j++) out += set.has(j) ? "<b>" + esc(text[j]) + "</b>" : esc(text[j]);
+  return out;
+}
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+// ---------------- Drawing a dropdown ----------------
+const options = d => d.items.filter(i => !i.h);
+const curItem = d => d.items.find(i => i.t === d.cur);
+const hasFilter = d => shortMode === "filter" || options(d).length > SHORT;
+const mk = (it, extra) => (it.m || extra) ? `<i>${[extra, it.m].filter(Boolean).join("  ")}</i>` : "";
+
+function boxHtml(d) {
+  return `<span class="v">${options(d).map(i => `<span class="${i.t === d.cur ? "" : "hid"}">${esc(i.t)}${mk(i)}</span>`).join("")}</span><div class="menu"></div>`;
+}
+function ddEl(id) { return `<div class="dd" id="dd-${id}">${boxHtml(DDS[id])}</div>`; }
+
+// The list's rows in display order: [{it, p, extra}] or {h} headings.
+function rowsOf(d) {
+  const filt = hasFilter(d), pickOnTop = !filt || pos === "under"; // the pick sits in the box's place, not listed again
+  if (d.q.trim()) {
+    const out = [];
+    for (const it of options(d)) {
+      if (pickOnTop && it.t === d.cur) continue;
+      const r = matchOf(it.t, d.q);
+      if (r) out.push({ it, p: r.p, s: r.s, extra: it.g });
+    }
+    out.sort((a, b) => b.s - a.s);
+    return out;
+  }
+  let out = [];
+  if (!pickOnTop) out.push({ it: curItem(d) });
+  d.items.forEach((it, k) => {
+    if (it.t === d.cur) return;
+    if (it.h) { // a heading with nothing left under it goes
+      const next = d.items[k + 1] && d.items[k + 1].t === d.cur ? d.items[k + 2] : d.items[k + 1];
+      if (next && !next.h) out.push({ h: it.h });
+      return;
+    }
+    out.push({ it });
+  });
+  return out;
+}
+
+function drawMenu(d) {
+  const el = $("dd-" + d.id), menu = el.querySelector(".menu"), filt = hasFilter(d);
+  const pick = curItem(d);
+  const fl = top => `<div class="fl${top ? " top" : ""}">${d.q ? esc(d.q) : ""}<span class="tc"></span>${d.q ? "" : `<span class="ph">TYPE TO FILTER</span>`}</div>`;
+  let head;
+  if (!filt) head = `<div class="mh">${esc(pick.t)}${mk(pick)}</div>`;
+  else if (pos === "box") head = fl(true);
+  else head = `<div class="mh">${esc(pick.t)}${mk(pick)}</div>` + fl(false);
+  const rows = rowsOf(d);
+  d.rows = [];
+  let body = "";
+  for (const r of rows) {
+    if (r.h) { body += `<div class="g">${esc(r.h)}</div>`; continue; }
+    const k = d.rows.length; d.rows.push(r.it.t);
+    body += `<div class="o${r.it.t === d.cur ? " pk" : ""}${k === d.cursor ? " cur" : ""}" data-k="${k}"><span class="t">${lit(r.it.t, r.p)}</span>${mk(r.it, d.q.trim() ? r.extra : "")}</div>`;
+  }
+  if (!d.rows.length) body = `<div class="none">NO MATCH</div>`;
+  menu.innerHTML = head + `<div class="rows" style="max-height:${MAXROWS * 30}px">${body}</div>`;
+  // The panel keeps its width while you type: as wide as the list's longest choice.
+  menu.style.width = Math.max(el.offsetWidth + 2, d.w || 0) + "px";
+  wire(d);
+}
+function measure(d) {
+  // The open panel is at least as wide as the widest row (with its grey mark), so it never changes width while typing.
+  const probe = document.createElement("div");
+  probe.className = "menu"; probe.style.cssText = "display:block;visibility:hidden;width:auto;min-width:0;left:0;top:0";
+  probe.innerHTML = options(d).map(i => `<div class="o"><span class="t">${esc(i.t)}</span>${mk(i, i.g)}</div>`).join("");
+  $("dd-" + d.id).appendChild(probe);
+  d.w = probe.offsetWidth + 10; probe.remove();
+}
+
+function wire(d) {
+  const el = $("dd-" + d.id), menu = el.querySelector(".menu");
+  menu.querySelectorAll(".o").forEach(o => {
+    o.onmousemove = () => { if (d.cursor !== +o.dataset.k) { d.cursor = +o.dataset.k; menu.querySelectorAll(".o").forEach(x => x.classList.toggle("cur", x === o)); } };
+    o.onclick = e => { e.stopPropagation(); pickRow(d, +o.dataset.k); };
+  });
+  const mh = menu.querySelector(".mh"); if (mh) mh.onclick = e => { e.stopPropagation(); close(); };
+  const fl = menu.querySelector(".fl"); if (fl) fl.onclick = e => {
+    e.stopPropagation();
+    if (fl.classList.contains("top") && e.offsetX > fl.offsetWidth - 30) close(); // the caret closes
+  };
+  menu.querySelector(".rows").onclick = e => e.stopPropagation();
+}
+
+function open(id, keepQuery) {
+  if (openDD && openDD !== id) close();
+  const d = DDS[id];
+  if (!keepQuery) d.q = "";
+  d.cursor = 0;
+  if (!d.w) measure(d);
+  openDD = id;
+  $("dd-" + id).classList.add("open");
+  drawMenu(d);
+}
+function close() {
+  if (!openDD) return;
+  const el = $("dd-" + openDD); if (el) el.classList.remove("open");
+  DDS[openDD].q = ""; openDD = null;
+}
+function pickRow(d, k) {
+  const t = d.rows[k]; if (t === undefined) return;
+  const changed = t !== d.cur;
+  d.cur = t; close();
+  $("dd-" + d.id).innerHTML = boxHtml(d);
+  toast(changed ? "picked " + t : "the same pick; nothing changed");
+}
+function moveCursor(d, step) {
+  if (!d.rows.length) return;
+  d.cursor = Math.max(0, Math.min(d.rows.length - 1, d.cursor + step));
+  const menu = $("dd-" + d.id).querySelector(".menu");
+  menu.querySelectorAll(".o").forEach(x => x.classList.toggle("cur", +x.dataset.k === d.cursor));
+  const row = menu.querySelector(`.o[data-k="${d.cursor}"]`), box = menu.querySelector(".rows");
+  if (row.offsetTop < box.scrollTop) box.scrollTop = row.offsetTop;
+  else if (row.offsetTop + 30 > box.scrollTop + box.clientHeight) box.scrollTop = row.offsetTop + 30 - box.clientHeight;
+}
+
+document.addEventListener("keydown", e => {
+  if (!openDD) return;
+  const d = DDS[openDD];
+  if (e.key === "Escape") { e.preventDefault(); close(); toast("Esc: the list closed, the pick stays"); return; }
+  if (e.key === "ArrowDown") { e.preventDefault(); moveCursor(d, 1); return; }
+  if (e.key === "ArrowUp") { e.preventDefault(); moveCursor(d, -1); return; }
+  if (e.key === "PageDown") { e.preventDefault(); moveCursor(d, MAXROWS); return; }
+  if (e.key === "PageUp") { e.preventDefault(); moveCursor(d, -MAXROWS); return; }
+  if (e.key === "Enter") { e.preventDefault(); pickRow(d, d.cursor); return; }
+  if (!hasFilter(d)) return; // a short list has no filter line (question 1)
+  if (e.key === "Backspace") { e.preventDefault(); d.q = d.q.slice(0, -1); d.cursor = 0; drawMenu(d); return; }
+  if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); if (d.q.length < 30) d.q += e.key; d.cursor = 0; drawMenu(d); }
+});
+document.addEventListener("click", () => close());
+
+// ---------------- The pages ----------------
+const TABS = ["PRACTICE", "MAP", "RUNS", "INVENTORY", "100%", "DEATHS", "VIEWS", "SETTINGS", "UPDATES", "QA"];
+function drawTabs() {
+  const el = $("tabs");
+  el.innerHTML = TABS.map(t => `<span class="tab ${t === tab ? "sel" : ""}">${t}</span>`).join("");
+  for (const [size, gap] of [[30, 44], [26, 34], [22, 26], [19, 20]]) {
+    el.style.fontSize = size + "px"; el.style.gap = gap + "px";
+    if (el.scrollWidth <= 1278) break;
+  }
+}
+$("tabs").onclick = e => { if (e.target.classList.contains("tab")) { close(); tab = e.target.textContent; drawPage(); } };
+
+function drawPage() {
+  drawTabs();
+  const C = $("content");
+  if (tab === "PRACTICE") C.innerHTML = `
+    <div class="sect">SEGMENT <span class="aside">PLANE TO CAVE 1</span></div>
+    <div class="row"><span class="lab">CAVE</span>${ddEl("cave")}</div>
+    <div class="row"><span class="lab">START</span>${ddEl("evStart")}</div>
+    <div class="row"><span class="lab">END</span>${ddEl("evEnd")}</div>
+    <div class="divider"></div>
+    <div class="sect">SAVESTATE <span class="aside" style="font-size:14px;color:var(--grey)">SAVED 2026-12-10</span></div>
+    <div class="acts"><span class="btn">LOAD</span><span class="btn">SAVE AGAIN</span></div>`;
+  else if (tab === "RUNS") C.innerHTML = `
+    <div class="cols">
+      <div>
+        <div class="row"><span class="lab">CATEGORY</span>${ddEl("cat")}</div>
+        <div class="row"><span class="lab">ANOTHER RUNNER</span>${ddEl("runner")}</div>
+        <div class="row"><span class="lab">LIVESPLIT FILE</span>${ddEl("lssFile")}</div>
+        <div class="row"><span class="lab">COMPARISON</span>${ddEl("lssCmp")}</div>
+      </div>
+      <div>
+        <div class="sect small">YOUR SPLIT &nbsp; → &nbsp; LIVESPLIT'S SPLIT</div>
+        ${["PLANE", "CAVE 1", "FIRST AXE", "REBREATHER", "SINKHOLE"].map((n, i) => `<div class="row"><span class="lab w n">${n}</span>${ddEl("row" + i)}</div>`).join("")}
+        <div class="dimline">FIRST AXE HAS NO LIVESPLIT SPLIT YET</div>
+      </div>
+    </div>`;
+  else if (tab === "QA") C.innerHTML = `
+    <div class="row"><span class="lab">YOUR NAME</span><div class="text">TESTER</div></div>
+    <div class="row"><span class="lab">LIST</span>${ddEl("qa")}</div>
+    <div class="divider"></div>
+    <p class="qi"><b>1</b>OPEN THE RUNS TAB AND PICK A LIVESPLIT FILE</p>
+    <p class="qi"><b>2</b>START A PRACTICE RUN AND SPLIT AT CAVE 1</p>
+    <p class="qi"><b>3</b>SEND A PROBLEM REPORT</p>`;
+  else C.innerHTML = `<div class="placeholder">${tab}: NOT PART OF THIS MOCK.</div>`;
+  C.querySelectorAll(".dd").forEach(el => {
+    const id = el.id.slice(3);
+    el.onclick = e => { e.stopPropagation(); if (openDD === id) close(); else open(id); };
+  });
+  placeTag();
+}
+
+function placeTag() {
+  const t = $("tag"), el = $("dd-" + list);
+  if (!el) { t.style.display = "none"; return; }
+  t.style.display = ""; t.textContent = "MOCK: THE LIST THE STATE BUTTONS DRIVE";
+  let x = 0, y = 0, n = el;
+  while (n && n !== $("frame")) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+  t.style.left = (x + el.offsetWidth + 14) + "px"; t.style.top = (y + 8) + "px";
+}
+
+// ---------------- The state bar ----------------
+function applyState() {
+  close();
+  const L = LISTS.find(l => l[0] === list);
+  if (tab !== L[2]) { tab = L[2]; drawPage(); }
+  placeTag();
+  const d = DDS[list];
+  if (state === "closed") return;
+  if (state === "scrolled" && options(d).length <= MAXROWS) {
+    list = "evEnd"; markList(); toast("this list fits without scrolling; the event list shows the long case");
+    return applyState();
+  }
+  if ((state === "typed" || state === "none") && !hasFilter(d)) {
+    open(list); toast(options(d).length + " choices: no filter line (question 1; try 'Filter line too')");
+    return;
+  }
+  open(list);
+  if (state === "typed") { d.q = L[3]; d.cursor = 0; drawMenu(d); }
+  if (state === "none") { d.q = "zqx"; d.cursor = 0; drawMenu(d); }
+  if (state === "scrolled") {
+    const box = $("dd-" + list).querySelector(".rows");
+    box.scrollTop = Math.round(box.scrollHeight / 2 / 30) * 30;
+    const first = [...box.querySelectorAll(".o")].find(o => o.offsetTop >= box.scrollTop);
+    if (first) { d.cursor = +first.dataset.k; moveCursor(d, 0); }
+  }
+}
+function markList() { document.querySelectorAll("#gList button").forEach(b => b.classList.toggle("on", b.dataset.l === list)); }
+function markBar(id, key, val) { document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle("on", b.dataset[key] === val)); }
+
+$("gList").insertAdjacentHTML("beforeend", LISTS.map(l => `<button data-l="${l[0]}">${l[1]}</button>`).join(""));
+document.querySelectorAll("#gList button").forEach(b => b.onclick = e => { e.stopPropagation(); list = b.dataset.l; markList(); applyState(); });
+document.querySelectorAll("#gState button").forEach(b => b.onclick = e => { e.stopPropagation(); state = b.dataset.state; markBar("gState", "state", state); applyState(); });
+document.querySelectorAll("#gPos button").forEach(b => b.onclick = e => { e.stopPropagation(); pos = b.dataset.pos; markBar("gPos", "pos", pos); applyState(); });
+document.querySelectorAll("#gMatch button").forEach(b => b.onclick = e => { e.stopPropagation(); match = b.dataset.match; markBar("gMatch", "match", match); applyState(); });
+document.querySelectorAll("#gShort button").forEach(b => b.onclick = e => { e.stopPropagation(); shortMode = b.dataset.short; markBar("gShort", "short", shortMode); applyState(); });
+$("back").onclick = () => toast("BACK leaves the menu (unchanged from the okayed menu)");
+
+function fit() {
+  const avail = document.body.clientWidth - 34, s = Math.min(avail / 1422, 1.25);
+  $("frame").style.zoom = s; // zoom, not a transform: 1-unit lines land on whole pixels (as T-0622)
+  $("fit").style.width = 1422 * s + "px"; $("fit").style.height = 800 * s + "px";
+}
+window.addEventListener("resize", fit);
+markList(); drawPage(); fit();
+document.fonts && document.fonts.ready.then(() => { for (const k in DDS) DDS[k].w = 0; placeTag(); });
+</script>
+</body>
+</html>
