@@ -164,16 +164,15 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-11 (v0.24.454 released; pre-release, .442-.455 wait for the
-  author's promote):** automatic problem reports confirmed in game
-  (T-0549, v0.24.453: second F2 question, own Problem reports fold on the
-  Runs tab, held reports offered once; site `POST /api/problems` -> the
-  admin-set Problems webhook, the QA server's #problems). T-0619
-  (v0.24.454, author): they go as bundles - 10 min after the first
-  problem or at game close, the rest at the next launch; one zip and one
-  post per bundle (decisions.md *Bundles*). Two rare loss cases in the
-  inbox. Runners get pre-1.0 when the author promotes; author: not yet.
-  Next: `tasks.py next`.
+- **2026-12-12 (v0.24.457 released; pre-release, .442-.457 wait for the
+  author's promote):** the fullscreen menu branch merged (T-0622 and its
+  fixes, T-0574 no run mode switch, T-0558 Reload spot on death, T-0604
+  HUD hidden on title / loads / cover with the version as a copy of the
+  game's BUILD ID label, T-0635..T-0637), all checker-accepted. Shipped
+  DLL loads clean; post-release smoke PASS (Dev build); the install has
+  the tag's Release build back. Next: in-game confirmation of the
+  released tasks (forest-tester / `e2e.py --evidence`), then
+  `tasks.py next`.
 
 - **2026-12-11 (loops R-0044 + R-0045, chain C-0007 runs 1-2; v0.24.456
   released, pre-release, .442-.456 wait for the promote):** confirmed:
