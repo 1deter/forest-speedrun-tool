@@ -45,6 +45,9 @@ go to decisions.md; feature detail goes here.
   take the new id, stored `.run` texts get their `runner|` line
   rewritten; attempt logs keep theirs - it is inside the hash chain;
   409 = the id is someone's; the old id is never logged),
+  `GET /api/attempts/{id}` (and `/log`, `/code/{c}`) of a reset or
+  unfinished attempt: only with its runner's Bearer token or an
+  `X-Admin-Token`, else 404 "no such attempt" (T-0650);
   `DELETE /api/runs/{id}`, `DELETE /api/attempts/{id}` (404 for another
   runner's), `DELETE /api/runner/data` (every run and attempt, and each
   spot they own that has no other runner's run; the registration stays)

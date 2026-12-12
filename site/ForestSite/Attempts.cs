@@ -1122,6 +1122,19 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
         return had;
     }
 
+    /// Who may see an attempt's page, log and codes (T-0650; author
+    /// 2026-12-12): anyone once it is finished; a reset, a death, a closed
+    /// game or one still running only its runner (`runner`, from their
+    /// token) and the admins. True for an unknown id (it answers 404 anyway).
+    public bool MaySee(string id, string runner, bool admin)
+    {
+        if (!AttemptChain.IsAttemptId(id)) return true;
+        var row = Row(id);
+        if (row == null || admin) return true;
+        if (row.LogMs != null && row.EndReason == "finished") return true;
+        return runner != null && row.Runner == runner;
+    }
+
     /// A runner's delete of their own attempt (T-0478); false for someone
     /// else's or an unknown id, alike.
     public bool DeleteOwn(string runner, string id)

@@ -33,11 +33,21 @@ function lineList(items) {
         el("ul", { class: "partlist" }, details.map(d => el("li", null, d)))) : null))));
 }
 
+/// api(), with the admin's token when this browser holds one (admin.js).
+async function attemptApi(path) {
+  const t = typeof adminToken === "function" ? adminToken() : "";
+  if (!t) return api(path);
+  const r = await fetch("/api" + path, { headers: { "X-Admin-Token": t } });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.statusText);
+  return r.json();
+}
+
 async function attemptPage(id) {
   document.title = "Run attempt · Forest Practice Runs";
   loading();
   let a;
-  try { a = await api("/attempts/" + encodeURIComponent(id)); } catch (e) { return failed(e); }
+  // A reset or unfinished attempt is private (T-0650): an admin signed in on /admin sees it with their token.
+  try { a = await attemptApi("/attempts/" + encodeURIComponent(id)); } catch (e) { return failed(e); }
   const [head, says] = VERDICTS[a.verdict === "amber" && a.checks && a.checks.length ? "amberLog" : a.verdict] || VERDICTS.running;
   const catName = a.rules ? a.rules.name : a.category;
   document.title = (catName || "Run") + " attempt" + (a.runnerName ? " by " + a.runnerName : "") + " · Forest Practice Runs";
@@ -74,7 +84,7 @@ async function attemptPage(id) {
     if (code.length !== codeLen) { result.replaceChildren(el("p", { class: "sub" }, "A code on this attempt is " + codeWord + " characters.")); return; }
     result.replaceChildren(el("p", { class: "sub" }, "Checking…"));
     let f;
-    try { f = await api("/attempts/" + encodeURIComponent(id) + "/code/" + encodeURIComponent(code)); }
+    try { f = await attemptApi("/attempts/" + encodeURIComponent(id) + "/code/" + encodeURIComponent(code)); }
     catch (e) { result.replaceChildren(el("p", { class: "error" }, "Could not check: " + e.message)); return; }
     if (!a.ended) { result.replaceChildren(el("p", { class: "sub" }, "The attempt's log has not reached the site yet, so there is nothing to check against.")); return; }
     if (!f.matches.length) {

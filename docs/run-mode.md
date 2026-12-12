@@ -89,6 +89,11 @@ advantage.
 - **Reports are public** (runners check their own before submitting; anyone
   can double-check). Admins can verify or reject (in the admin log), but
   nobody can edit a receipt or a report; deleting a run is owner-only.
+  **Since T-0650 (author, 2026-12-12) only finished attempts are**: a
+  reset, death, closed game or one still running answers 404 to anyone
+  but its runner (their upload token) and the admins (`Attempts.MaySee`;
+  the page sends an admin token this browser holds). Its runner can
+  delete theirs (T-0478). Secret finished runs are the hold (T-0292).
 - **Offline runs** are queued and uploaded later in order. The link exists at
   once (the run id is made on the PC). They show **amber**: "checked by the
   video's codes only". An edited queued log no longer matches the video's

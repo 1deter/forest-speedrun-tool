@@ -942,22 +942,69 @@ public sealed class AttemptTests : IDisposable
         Assert.Contains(list.AsArray(), x => x["kind"].GetValue<string>() == "mod" && x["text"].GetValue<string>() == "Other 1.0 (other.dll)" && !x["allowed"].GetValue<bool>());
         string q = "/api/admin/allowed?kind=mod&text=" + Uri.EscapeDataString("Other 1.0 (other.dll)");
         Assert.Equal(HttpStatusCode.OK, await AdminCall(HttpMethod.Post, q));
-        var view = await _http.GetFromJsonAsync<JsonObject>("/api/attempts/" + Id);
+        // A reset: its runner's to see (T-0650) - asked with their token.
+        var view = await ViewAs(token, Id);
         Assert.Equal("amber", view["verdict"].GetValue<string>());
         Assert.Contains(view["findings"].AsArray(), f => f["level"].GetValue<string>() == "allowed");
         Assert.Equal(HttpStatusCode.BadRequest, await AdminCall(HttpMethod.Post, "/api/admin/allowed?kind=nope&text=x"));
 
         // Taken off the list: red again.
         Assert.Equal(HttpStatusCode.OK, await AdminCall(HttpMethod.Delete, q));
-        Assert.Equal("red", (await _http.GetFromJsonAsync<JsonObject>("/api/attempts/" + Id))["verdict"].GetValue<string>());
+        Assert.Equal("red", (await ViewAs(token, Id))["verdict"].GetValue<string>());
         Assert.Equal(HttpStatusCode.Forbidden, (await _http.GetAsync("/api/admin/allowed")).StatusCode);
 
-        // The page: the app, with the attempt in its link preview.
+        // The page: the app; a reset is private, so no link preview names it (T-0650).
         string page = await _http.GetStringAsync("/attempt/" + Id);
-        Assert.Contains("<meta property=\"og:title\" content=\"Any% attempt by Runner - Forest Practice Runs\">", page);
-        Assert.Contains("Problems found", page);
+        Assert.DoesNotContain("Any% attempt by Runner", page);
         Assert.Contains("/attempt.js?v=", page);
         Assert.Contains("<title>Forest Practice Runs</title>", await _http.GetStringAsync("/attempt/a-00000000000000fe"));
+    }
+
+    private async Task<JsonObject> ViewAs(string token, string id)
+    {
+        var msg = new HttpRequestMessage(HttpMethod.Get, "/api/attempts/" + id);
+        msg.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        var r = await _http.SendAsync(msg);
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        return await r.Content.ReadFromJsonAsync<JsonObject>();
+    }
+
+    // T-0650 (author, 2026-12-12): a finished attempt is public; a reset or
+    // unfinished one only its runner and the admins see - everyone else gets
+    // the same 404 as for no attempt.
+    [Fact]
+    public async Task ResetAttempt_PrivateToItsRunnerAndAdmins_FinishedPublic()
+    {
+        string token = await Register(Runner), other = await Register("r-00000000000000bb");
+        string reset = Chain(5, nonce: null).Text + AttemptChain.ReportMarker + "\n" + Report();
+        Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts/" + Id + "/log", new StringContent(reset, Encoding.UTF8, "text/plain"))).StatusCode);
+        string code = AttemptChain.Read(reset).Steps[0].Code;
+
+        foreach (string path in new[] { "/api/attempts/" + Id, "/api/attempts/" + Id + "/log", "/api/attempts/" + Id + "/code/" + code })
+        {
+            var anon = await _http.GetAsync(path);
+            Assert.Equal(HttpStatusCode.NotFound, anon.StatusCode);
+            var asOther = new HttpRequestMessage(HttpMethod.Get, path);
+            asOther.Headers.Authorization = new AuthenticationHeaderValue("Bearer", other);
+            Assert.Equal(HttpStatusCode.NotFound, (await _http.SendAsync(asOther)).StatusCode);
+            var asRunner = new HttpRequestMessage(HttpMethod.Get, path);
+            asRunner.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            Assert.Equal(HttpStatusCode.OK, (await _http.SendAsync(asRunner)).StatusCode);
+            var asAdmin = new HttpRequestMessage(HttpMethod.Get, path);
+            asAdmin.Headers.Add("X-Admin-Token", "admin-secret");
+            Assert.Equal(HttpStatusCode.OK, (await _http.SendAsync(asAdmin)).StatusCode);
+        }
+        // The same answer as a missing one (the plugin's gone check reads it), and
+        // the light check still lists it as there - it is not deleted.
+        Assert.Equal("no such attempt", (await (await _http.GetAsync("/api/attempts/" + Id)).Content.ReadFromJsonAsync<JsonObject>())["error"].GetValue<string>());
+        Assert.Equal(new[] { Id }, Ids(await _http.GetFromJsonAsync<JsonObject>("/api/attempts/exists?ids=" + Id), "there"));
+
+        // A finished one: public, as before.
+        const string Done = "a-00000000000000d1";
+        Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts/" + Done + "/log", new StringContent(LogFor(Done, Runner), Encoding.UTF8, "text/plain"))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _http.GetAsync("/api/attempts/" + Done)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _http.GetAsync("/api/attempts/" + Done + "/log")).StatusCode);
+        Assert.Contains("attempt by Runner", await _http.GetStringAsync("/attempt/" + Done));
     }
 
     // --- security audit (2026-10-04) -------------------------------------------------

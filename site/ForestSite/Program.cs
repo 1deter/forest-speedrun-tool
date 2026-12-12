@@ -526,19 +526,30 @@ api.MapGet("/attempts/exists", (HttpRequest req) =>
     return Results.Json(new { there, gone });
 }).RequireRateLimiting("read");
 
-api.MapGet("/attempts/{id}", (string id) =>
-    attempts.View(id) is { } a ? Results.Json(a) : Problem(404, "no such attempt")).RequireRateLimiting("read");
+// A finished attempt is public; any other only its runner's token or an
+// admin's sees (T-0650) - to everyone else it is not there, the same 404.
+bool MaySeeAttempt(HttpRequest r, string id)
+{
+    string given = r.Headers["X-Admin-Token"].FirstOrDefault() ?? "";
+    bool admin = given.Length > 0 && ((adminToken.Length > 0 && System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
+        Encoding.UTF8.GetBytes(given), Encoding.UTF8.GetBytes(adminToken))) || store.AdminOf(given) != null);
+    string bearer = Bearer(r);
+    return attempts.MaySee(id, string.IsNullOrEmpty(bearer) ? null : store.RunnerOf(bearer), admin);
+}
 
-api.MapGet("/attempts/{id}/log", (string id) =>
-    ForestOverlay.Data.AttemptChain.IsAttemptId(id) && attempts.LogText(id) is { } t
+api.MapGet("/attempts/{id}", (HttpRequest r, string id) =>
+    MaySeeAttempt(r, id) && attempts.View(id) is { } a ? Results.Json(a) : Problem(404, "no such attempt")).RequireRateLimiting("read");
+
+api.MapGet("/attempts/{id}/log", (HttpRequest r, string id) =>
+    ForestOverlay.Data.AttemptChain.IsAttemptId(id) && MaySeeAttempt(r, id) && attempts.LogText(id) is { } t
         ? Results.Text(t, "text/plain; charset=utf-8") : Problem(404, "no log for this attempt")).RequireRateLimiting("read");
 
 // The official runs (T-0223): finished attempts per published category; [] while none is published.
 api.MapGet("/official", () => Results.Json(attempts.Official())).RequireRateLimiting("read");
 
 // Where a code from the video shows in the log.
-api.MapGet("/attempts/{id}/code/{code}", (string id, string code) =>
-    attempts.FindCode(id, code) is { } f ? Results.Json(f) : Problem(400, "a code is six characters (four on an older attempt)")).RequireRateLimiting("read");
+api.MapGet("/attempts/{id}/code/{code}", (HttpRequest r, string id, string code) =>
+    !MaySeeAttempt(r, id) ? Problem(404, "no such attempt") : attempts.FindCode(id, code) is { } f ? Results.Json(f) : Problem(400, "a code is six characters (four on an older attempt)")).RequireRateLimiting("read");
 
 // --- run categories (Categories; docs/run-mode.md phase 4) ----------------------
 
@@ -840,7 +851,8 @@ IResult SpotPage(HttpContext c, string rest)
 IResult AttemptPage(HttpContext c, string id)
 {
     c.Response.Headers.CacheControl = "no-cache";
-    var a = ForestOverlay.Data.AttemptChain.IsAttemptId(id) ? attempts.View(id) : null;
+    // A private one (T-0650): the plain page, no preview - its script asks with the admin's token if there is one.
+    var a = ForestOverlay.Data.AttemptChain.IsAttemptId(id) && attempts.MaySee(id, null, false) ? attempts.View(id) : null;
     if (a == null) return Results.Content(indexHtml, "text/html; charset=utf-8");
     var j = System.Text.Json.JsonSerializer.SerializeToNode(a)!.AsObject();
     var (title, description) = Pages.AttemptSummary(j);
