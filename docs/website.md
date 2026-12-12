@@ -1266,7 +1266,7 @@ and every zip entry must match `UploadPath`; the deploy key can only run
 **Decided (author, 2026-10-01, on Claude's recommendation): both left as
 they are**; asked again 2026-10-02 (author: runners link their socials
 anyway; "deal with it however you think is best") - still left: the name
-already defaults to the Steam name, and a fix splits every identity; the About page says the runner id is not anonymous. Revisit the
+already defaults to the Steam name, and a fix splits every identity; the About page said the runner id is not anonymous (since T-0478 it says the id is random). Revisit the
 first if a runner asks (fix: the plugin sends the Steam id once at
 registration, the server derives the public id with a secret HMAC and maps
 old ids over - it knows the old hash), the second if a takeover ever

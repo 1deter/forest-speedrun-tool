@@ -123,12 +123,8 @@ namespace ForestOverlay.Modules
             if (_openLog != null) { _openLog.Dispose(); _openLog = null; }
         }
 
-        /// An attempt started and not ended yet (TickMove waits for it).
-        private bool _attemptActive;
-
         public void ClearOpenAttempt(string attemptId)
         {
-            _attemptActive = false;
             CloseOpenLog();
             TryDelete(Path.Combine(_openDir, attemptId + AttemptExt));
             TryDelete(Path.Combine(_openDir, attemptId + AttemptExt + ReportExt));
@@ -162,7 +158,6 @@ namespace ForestOverlay.Modules
         /// could not be reached in time (the attempt goes on offline).
         public void AttemptStart(string attemptId, string category, string spot, Action<string> done)
         {
-            _attemptActive = true;   // its header carries the id of now: no move until it ends (T-0478)
             if (!AttemptsOn) { done(null); return; }
             Ctx.Runner.StartCoroutine(StartAttempt(attemptId, category, spot, done));
         }
@@ -179,6 +174,13 @@ namespace ForestOverlay.Modules
                     bool ok = false;
                     yield return Ctx.Runner.StartCoroutine(Register(baseUrl, "", delegate(bool r) { ok = r; }));
                     if (!ok) { done(null); yield break; }
+                }
+                // Its log names the random id: the site's rows first (T-0478).
+                if (HoldsLegacyId)
+                {
+                    bool moved = false;
+                    yield return Ctx.Runner.StartCoroutine(EnsureMoved(delegate(bool r) { moved = r; }));
+                    if (!moved) { done(null); yield break; }
                 }
 
                 long code = 0; string answer = null, error = null;
@@ -285,6 +287,15 @@ namespace ForestOverlay.Modules
                 yield return Ctx.Runner.StartCoroutine(Register(baseUrl, "", delegate(bool r) { ok = r; }));
                 if (!ok) { _attemptBusy = false; yield break; }
             }
+            // A log from before T-0478 names the old Steam-id hash: it goes
+            // before the move, under the token's old rows (its runner line
+            // is chained). Any other: the move first (T-0478).
+            if (HoldsLegacyId && !NamesPrevious(text))
+            {
+                bool moved = false;
+                yield return Ctx.Runner.StartCoroutine(EnsureMoved(delegate(bool r) { moved = r; }));
+                if (!moved) { _nextAttemptTry = Time.unscaledTime + 30f; _attemptBusy = false; yield break; }
+            }
 
             long code = 0; string answer = null, error = null;
             yield return Ctx.Runner.StartCoroutine(WebRequest.Send("POST", baseUrl + "/api/attempts/" + id + "/log",
@@ -339,6 +350,12 @@ namespace ForestOverlay.Modules
             }
             _recentDirty = true;
             _attemptBusy = false;
+        }
+
+        private bool NamesPrevious(string log)
+        {
+            string previous = PreviousRunnerIdNow != null ? PreviousRunnerIdNow() : null;
+            return !string.IsNullOrEmpty(previous) && log.IndexOf("\nrunner|" + previous + "|", StringComparison.Ordinal) >= 0;
         }
 
         private static string Why(string answer)

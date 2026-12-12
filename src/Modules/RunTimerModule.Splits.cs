@@ -240,17 +240,11 @@ namespace ForestOverlay.Modules
         }
 
         /// Who new attempts are stamped as (T-0478): the install's random id
-        /// (Runs.LocalRunnerId, made once). Only while the website still
-        /// holds this install's runs under the old Steam-id hash - a token
-        /// from before, not moved yet (RunUploadModule.HoldsLegacyId) - the
-        /// old hash, so the token and the attempts agree until the move.
+        /// (Runs.LocalRunnerId, made once), never the Steam-id hash - also
+        /// before the website has moved an old registration to it
+        /// (RunUploadModule moves it before anything is sent).
         public string RunnerIdNow()
         {
-            if (_upload != null && _upload.HoldsLegacyId)
-            {
-                string legacy = LegacyRunnerId();
-                if (legacy != null) return legacy;
-            }
             return LocalRunnerId();
         }
 

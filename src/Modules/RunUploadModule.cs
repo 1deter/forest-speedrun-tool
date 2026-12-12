@@ -74,8 +74,8 @@ namespace ForestOverlay.Modules
         public Func<string> PreviousRunnerIdNow;
 
         /// The website holds this install's runs under the old Steam-id hash
-        /// (a token from before T-0478, not moved yet): attempts keep that id
-        /// until the move (RunTimerModule.RunnerIdNow).
+        /// (a token from before T-0478, not moved yet): the next send moves
+        /// them first (EnsureMoved).
         public bool HoldsLegacyId { get { return _moved != null && !_moved.Value && !string.IsNullOrEmpty(_token.Value); } }
 
         public override void Initialise(ModuleContext ctx)
@@ -223,7 +223,7 @@ namespace ForestOverlay.Modules
         {
             TickAttempts();
             TickMove();
-            if (_busy || _moveBusy || !_enabled.Value || _tokenBad || Time.unscaledTime < _nextTry) return;
+            if (_busy || !_enabled.Value || _tokenBad || Time.unscaledTime < _nextTry) return;
             _nextTry = Time.unscaledTime + 5f;
             string next = Oldest();
             // An empty queue is listed again in a minute, not every 5 s (a
@@ -264,10 +264,16 @@ namespace ForestOverlay.Modules
             }
 
             if (text.Length > MaxBundleBytes) { Refuse(path, "larger than " + (MaxBundleBytes >> 20) + " MB"); _busy = false; yield break; }
-            // Runs queued under the old Steam-id hash go under the current id
-            // once the site has moved the runner (T-0478); a .run text is not
-            // chained, so the line can change.
-            if (!HoldsLegacyId && PreviousRunnerIdNow != null && RunnerIdNow != null)
+            // The site moves the runner to the random id first; runs queued
+            // under the old Steam-id hash go under it (T-0478) - a .run text
+            // is not chained, so the line can change.
+            if (HoldsLegacyId)
+            {
+                bool moved = false;
+                yield return Ctx.Runner.StartCoroutine(EnsureMoved(delegate(bool r) { moved = r; }));
+                if (!moved) { _nextTry = Time.unscaledTime + 30f; _busy = false; yield break; }
+            }
+            if (PreviousRunnerIdNow != null && RunnerIdNow != null)
                 text = AttemptOwners.Restamp(text, PreviousRunnerIdNow(), RunnerIdNow());
 
             long code = 0; string body = null, error = null;
@@ -393,17 +399,32 @@ namespace ForestOverlay.Modules
 
         // --- the move off the Steam-id hash (T-0478) ----------------------------
 
-        /// Once, when nothing is in flight: no run upload, no attempt going or
-        /// waiting to be sent - those carry the old id, which the token's
-        /// rows still have until the site answers.
+        // New attempts carry the random id from the start (RunTimerModule),
+        // so every send - a run bundle, an attempt's start, its log - makes
+        // the move first (EnsureMoved); only an attempt log from before,
+        // naming the old id, goes before the move (PumpAttempt). With a send
+        // switched on and the outbox empty, TickMove makes it unasked, so
+        // the boards show the runner under the new id. Nothing is sent while
+        // both sends are off (T-0457).
         private void TickMove()
         {
-            if (!HoldsLegacyId || _moveBusy || _busy || _tokenBad || Time.unscaledTime < _nextMoveTry) return;
-            if (!_enabled.Value && !_attemptsOn.Value) return;   // nothing is sent: nothing to move yet
+            if (!HoldsLegacyId || _moveBusy || _busy || _attemptBusy || _tokenBad || Time.unscaledTime < _nextMoveTry) return;
+            if (!_enabled.Value && !_attemptsOn.Value) return;
             _nextMoveTry = Time.unscaledTime + 5f;
-            if (_attemptActive || _attemptBusy || _checkpointBusy || (_attemptsOn.Value && OldestAttempt() != null)) return;
+            if (_attemptsOn.Value && OldestAttempt() != null) return;   // its logs first: they may name the old id
+            Ctx.Runner.StartCoroutine(EnsureMoved(delegate(bool r) { }));
+        }
+
+        /// The move, or the one already on its way; `done(true)` once the
+        /// site has the runner under the random id (or nothing to move).
+        private IEnumerator EnsureMoved(Action<bool> done)
+        {
+            while (_moveBusy) yield return null;
+            if (!HoldsLegacyId) { done(true); yield break; }
+            if (Time.unscaledTime < _nextMoveTry && _moveFailures > 0) { done(false); yield break; }
             _moveBusy = true;
-            Ctx.Runner.StartCoroutine(MoveRunnerId());
+            yield return Ctx.Runner.StartCoroutine(MoveRunnerId());
+            done(!HoldsLegacyId);
         }
 
         private IEnumerator MoveRunnerId()
