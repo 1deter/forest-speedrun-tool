@@ -1,3 +1,4 @@
+using System;
 using BepInEx.Logging;
 using ForestOverlay.Data;
 using ForestOverlay.Game;
@@ -24,6 +25,7 @@ namespace ForestOverlay.Core
         private Vector2 _size;
         private float _missingSince = -1f;
         private bool _said;
+        private bool _off;   // an error turned the line off for this launch
 
         /// Where the line was drawn last (screen pixels) and at what size:
         /// for a check over the bridge.
@@ -37,7 +39,20 @@ namespace ForestOverlay.Core
             _text = new GUIContent(TitleLine.Text(version));
         }
 
+        /// Never throws: an error turns the line off for the launch (one
+        /// warning), so the F2 window and notices keep drawing on the title.
         public void Draw()
+        {
+            if (_off) return;
+            try { DrawLine(); }
+            catch (Exception ex)
+            {
+                _off = true;
+                _log.LogWarning("TitleLine: off for this launch after an error: " + ex.Message);
+            }
+        }
+
+        private void DrawLine()
         {
             Event e = Event.current;
             if (e == null || e.type != EventType.Repaint) return;

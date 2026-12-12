@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-278 prefixes from 1094 log calls.
+278 prefixes from 1095 log calls.
 
 ## `ActionReaders`
 
@@ -2482,6 +2482,7 @@ Meaning: The version line on the title screen (the HUD is hidden there): once a 
 Written by TitleLineView.cs; info / warning.
 
 - info `TitleLine: beside the game's build number (<px> px at <Screen.width>x<Screen.height><..>`
+- warning `TitleLine: off for this launch after an error: <ex.Message>`
 - warning `TitleLine: the game's build number was not found (<..>) - no version line on the title screen`
 
 ## `TitleLoad`
