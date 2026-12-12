@@ -171,8 +171,8 @@ namespace ForestOverlay.Tests
             Assert.Equal("up to date (v1.2.3)", HudLines.Update("up to date (v1.2.3)", false));
             Assert.Equal("up to date", HudLines.Update("up to date (v1.2.3)", true));
             Assert.Equal("v2 available (you have 1)", HudLines.Update("v2 available (you have 1)", true));
-            Assert.Equal("Forest Overlay v1", HudLines.Title("1", false));
-            Assert.Equal("FO v1", HudLines.Title("1", true));
+            Assert.Equal("Overlay v1", HudLines.Title("1", false));
+            Assert.Equal("Overlay v1", HudLines.Title("1", true));
         }
 
         [Fact]

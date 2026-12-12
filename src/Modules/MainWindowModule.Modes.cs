@@ -152,7 +152,7 @@ namespace ForestOverlay.Modules
         private void DrawLauncher()
         {
             List<OverlayModule> tabs = Host.Tabs();
-            // The window's own title bar says FOREST OVERLAY; MODE sits under it.
+            // The window's own title bar says OVERLAY; MODE sits under it.
             DrawModeButton(8f, 26f, true);
             float y = 58f;
             for (int i = 0; i < tabs.Count; i++)

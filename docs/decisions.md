@@ -1231,6 +1231,11 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   category, open it for its board, extra info and replays, press Play,
   loaded in and primed for the start condition - the first input unless
   the category sets another (T-0594).
+- **In game the tool is called "Overlay"** (author, T-0603): the window
+  title, the pause entry, the title-screen version, notices, the HUD
+  title and Settings say Overlay (OVERLAY in capitals); file names, log
+  lines, the DLL, BepInEx's plugin name and the website keep
+  ForestOverlay.
 
 ## Answers 2026-12-10
 

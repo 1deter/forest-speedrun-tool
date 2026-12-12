@@ -39,9 +39,9 @@ namespace ForestOverlay
 
         // Wording: the author (T-0246, 2026-10-10).
         private const string ModApiRestartNotice =
-            "ForestOverlay: ModAPI found. Restart the game once to turn the overlay on.";
+            "Overlay: ModAPI found. Restart the game once to turn the overlay on.";
         private const string ModApiFailedNotice =
-            "ForestOverlay: could not fix ModAPI's game files, so the overlay is off. Please send us your log.";
+            "Overlay: could not fix ModAPI's game files, so the overlay is off. Please send us your log.";
 
         private ModuleHost _host;
         private PlayerRef _player;
