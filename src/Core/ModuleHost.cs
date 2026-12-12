@@ -458,6 +458,9 @@ namespace ForestOverlay.Core
             // click on a button swings whatever the player is holding.
             if (blockInput) _input.Hold();
             else _input.Release();
+            // The game's own menus read the mouse by themselves (the title screen, the pause
+            // menu): shut out while a window is open, and until the click that closed it is over.
+            MenuShield.WindowOpen(panel);
 
             RefreshHudIfDue();
             _perf.EndAlloc(allocStart);

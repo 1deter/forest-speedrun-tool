@@ -64,6 +64,7 @@ namespace ForestOverlay.Modules
                 "How the overlay shows itself: Window (one window with tabs), Panels (a list, each tab its own panel) or Search (a search menu; / opens it in any mode).");
             _pauseEntry = new Game.PauseMenuEntry(ctx.Log, OpenFromPause, CloseFromPause, WindowShown, TextFocused, AskLeaveFocus);
             _pauseEntry.Install(OverlayPlugin.PluginGuid);
+            Game.MenuShield.Install(ctx.Log, OverlayPlugin.PluginGuid);
         }
 
         public override void Tick() { if (_pauseEntry != null) _pauseEntry.Tick(); TickMenu(); }

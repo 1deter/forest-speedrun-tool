@@ -293,7 +293,9 @@ concept before changing its feature. Where the code lives:
   first Esc, then a focused text box. EDIT HUD leaves for the HUD editor
   (the old window look) over the still-paused game and comes back. The
   overlay holds the player and blocks game input while open, always, in
-  every mode. Panels and Search modes keep the old window.
+  every mode; the game's own menus (title screen, pause menu) read no
+  click, key or pad either, until the click that closed the window is
+  over (`Game/MenuShield`). Panels and Search modes keep the old window.
 - **The Runs tab keeps only what the mock shows**: the runner name is in
   Settings; no "Website: on" line; the site's category check is mentioned
   only when it fails. YOU is one row of the board (sticky to the bottom

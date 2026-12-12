@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-276 prefixes from 1088 log calls.
+277 prefixes from 1091 log calls.
 
 ## `ActionReaders`
 
@@ -1186,6 +1186,15 @@ Meaning: The memory census threw.
 Written by SavestateModule.cs; warning.
 
 - warning `Memory census failed: <ex>`
+
+## `MenuShield`
+
+Meaning: The game's own menus (title screen, pause menu) shut out of mouse / key / pad input while an overlay window is open and until the click that closed it is over (T-0634): said the first time it happens in a launch, or why the patch could not be made (a click in the window then also reaches the game's button under it).
+Written by MenuShield.cs; info / warning.
+
+- warning `MenuShield: UICamera.Update not found - a click in the overlay's window also reaches the game's menu under it.`
+- warning `MenuShield: could not patch the game's menu input: <ex.Message>`
+- info `MenuShield: the game's menus read no input while an overlay window is open (first time this launch).`
 
 ## `ModAPI`
 

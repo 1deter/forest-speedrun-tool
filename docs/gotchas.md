@@ -1308,3 +1308,17 @@ The full story behind each lesson; the one-line index is split by area (`docs/ar
     the moment it opens is read in the `OnGUI` that declares the window
     too (the event is `Use`d by whichever sees it), never only inside the
     window function. game-notes.md *Esc at the title screen*.
+129. **An IMGUI window does not cover the game's menus.** (2026-12-12,
+    T-0634, the fullscreen menu's BACK at the title screen.) The game's
+    menus are NGUI: `UICamera.Update` reads `UnityEngine.Input`'s mouse
+    buttons itself and raycasts its own colliders, whatever IMGUI draws on
+    top - and it runs before the frame's IMGUI events. Every click in the
+    open menu was also a click on the title button under that spot: BACK
+    sat on EXIT TO WINDOWS and quit the game, a list row started a new
+    game. It went unseen because in a game the pause list is slid out
+    while the overlay is open (nothing under it), and the title checks
+    had clicked where no title button is. A window over a game menu shuts
+    that menu's input out for as long as it is open and until the closing
+    click's button is up (`Game/MenuShield`); "opaque" and "the cursor is
+    ours" block nothing. game-notes.md *The game's menus read the mouse
+    under an overlay window*.

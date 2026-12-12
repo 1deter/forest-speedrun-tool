@@ -2632,6 +2632,47 @@ In a game the pause menu's Esc goes through the `GetButtonDown` patch
 (below) and is untouched; with the menu opened over the inventory (F2
 cannot pause there) one Esc closes the menu and the inventory stays open.
 
+## The game's menus read the mouse under an overlay window (IL + bridge + SendInput, 2026-12-12, T-0634)
+
+**NGUI reads the mouse itself; an IMGUI window over it stops nothing.**
+`UICamera.Update` (only the one `UICamera.eventHandler`: `handlesEvents`)
+runs `ProcessTouches`, `ProcessMouse`, `onCustomInput`, `ProcessOthers`
+(keys / pad), the scroll wheel and the tooltips. `ProcessMouse` calls
+`UnityEngine.Input.GetMouseButtonDown / GetMouseButton / GetMouseButtonUp`
+directly (not the game's `Input`, no delegate to swap; this NGUI has no
+`ignoreAllEvents`), takes the position from
+`TheForest.Utils.Input.mousePosition`, raycasts its own colliders and, on
+a release over the object the press began on, sends `OnClick`. It runs in
+`Update`, before the frame's IMGUI events, so the game's button has
+already fired when the overlay's own button sees the `MouseUp`.
+
+Live, the fullscreen menu open at the title (v0.24.456 Dev, 754db9e0):
+- one real click inside the menu, the menu staying open, at the spot of a
+  title button (300, 486) - the title acted on it under the black menu (a
+  new game loaded: `Load 1 finished (from the title screen)`);
+- forest-tester, twice: a click on the menu's BACK quit the game - `Button
+  - Exit` (EXIT TO WINDOWS) sits under the same spot.
+- the path is `UICamera.Update` alone: with the title camera's
+  `UICamera.useMouse` set false over the bridge a real click on SINGLE
+  PLAYER did nothing; set true again, the same click opened its sub-menu.
+
+**In a game nothing was under the menu**: with the overlay open over the
+pause menu (F2, or the FOREST OVERLAY entry) `Panel - Main` is slid out
+and no active `UIButton` exists (`type UIButton` -> 0; NGUI's hover under
+BACK is the root `HUD_Ngui`). The list comes back a frame after BACK's
+release, with `Button - Exit To Windows` under the cursor - hovered, not
+clicked, because NGUI never saw the press. In play (view World) no
+`UICamera` runs at all (`UICamera.list.size` 0; the pause menu's camera is
+inactive).
+
+**The fix** (`Game/MenuShield`, `Data/ClickShield`): a Harmony prefix
+skips `UICamera.Update` while any overlay window is open and, after it
+closes, until every mouse button is up and the frame of the release is
+over. Live with it: title F2 -> a click over SINGLE PLAYER's spot and two
+clicks on BACK leave the title's list as it was and the game running; the
+title's and the pause menu's own buttons work on the next click; a button
+held while Esc closes the menu and released over NEW GAME clicks nothing.
+
 ## How the pause menu is built (IL + the game's scene files, 2026-12-09, T-0482)
 
 The layout below is the scene as saved; what the bridge checked live
