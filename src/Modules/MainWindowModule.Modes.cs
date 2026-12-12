@@ -146,8 +146,10 @@ namespace ForestOverlay.Modules
         private Rect PlacePanel(int i, float sw, float sh)
         {
             float w = 430f, h = Mathf.Min(420f, sh - 100f);
-            if (_openRects.Length < _panelRects.Count * 4) _openRects = new float[_panelRects.Count * 4];
-            int n = 0;
+            if (_openRects.Length < (_panelRects.Count + 1) * 4) _openRects = new float[(_panelRects.Count + 1) * 4];
+            // The launcher too: a panel never lands on the list.
+            _openRects[0] = _launchRect.x; _openRects[1] = _launchRect.y; _openRects[2] = _launchRect.width; _openRects[3] = _launchRect.height;
+            int n = 1;
             for (int k = 0; k < _panelRects.Count; k++)
             {
                 if (k == i || !_panelOpen[k] || _panelRects[k].width <= 0f) continue;
@@ -157,13 +159,13 @@ namespace ForestOverlay.Modules
             }
             float x, y;
             PanelPlace.Find(_openRects, n, _launchRect.xMax + PanelPlace.Gap, _launchRect.y, w, h, sw, sh, out x, out y);
-            return new Rect(Mathf.Min(x, Mathf.Max(0f, sw - w)), Mathf.Min(y, Mathf.Max(0f, sh - h)), w, h);
+            return new Rect(x, y, w, h);   // on screen already (PanelPlace)
         }
 
         private void ClosePanel(int i, OverlayModule tab)
         {
             _panelOpen[i] = false;
-            _panelRects[i] = new Rect();   // placed afresh when opened again
+            _panelRects[i] = new Rect();   // placed afresh when opened again, so it never reopens over another (T-0580)
             Ctx.Log.LogInfo("UiMode: panel " + tab.TabTitle + " closed");
         }
 

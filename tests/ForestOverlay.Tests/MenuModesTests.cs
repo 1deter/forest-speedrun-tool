@@ -45,22 +45,47 @@ namespace ForestOverlay.Tests
         public void ANewPanelHidesNoOpenOne()
         {
             float x, y;
-            PanelPlace.Find(new float[0], 0, 282f, 70f, 430f, 420f, 1920f, 1080f, out x, out y);
+            float[] launcher = { 24f, 70f, 250f, 400f };
+            PanelPlace.Find(launcher, 1, 282f, 70f, 430f, 420f, 1920f, 1080f, out x, out y);
             Assert.Equal(282f, x); Assert.Equal(70f, y);
-            // One open there: the next goes beside it.
-            float[] open = { 282f, 70f, 430f, 420f };
-            PanelPlace.Find(open, 1, 282f, 70f, 430f, 420f, 1920f, 1080f, out x, out y);
-            Assert.Equal(0f, PanelPlace.Overlap(open, 1, x, y, 430f, 420f));
+            // One open there: the next goes beside it, clear of both.
+            float[] open = { 24f, 70f, 250f, 400f, 282f, 70f, 430f, 420f };
+            PanelPlace.Find(open, 2, 282f, 70f, 430f, 420f, 1920f, 1080f, out x, out y);
+            Assert.Equal(0f, PanelPlace.Overlap(open, 2, x, y, 430f, 420f));
             Assert.Equal(70f, y);
-            Assert.True(x >= 282f + 430f);
-            // A narrow screen: below it instead.
-            PanelPlace.Find(open, 1, 282f, 70f, 430f, 420f, 900f, 1080f, out x, out y);
+            // A narrow screen: below it instead, on screen.
+            PanelPlace.Find(open, 2, 282f, 70f, 430f, 420f, 900f, 1080f, out x, out y);
+            Assert.Equal(0f, PanelPlace.Overlap(open, 2, x, y, 430f, 420f));
+            Assert.True(x + 430f <= 900f && y + 420f <= 1080f);
+        }
+
+        // The checker's case (T-0580 revise): the launcher dragged right at
+        // 1.4x on 1920x1080 (1371 x 771 units), its right edge at 1300.
+        [Fact]
+        public void ALauncherAtTheRightSendsPanelsLeft()
+        {
+            float sw = 1920f / 1.4f, sh = 1080f / 1.4f;
+            float[] open = new float[12];
+            open[0] = 1050f; open[1] = 70f; open[2] = 250f; open[3] = 400f;
+            float x, y;
+            PanelPlace.Find(open, 1, 1308f, 70f, 430f, 420f, sw, sh, out x, out y);
             Assert.Equal(0f, PanelPlace.Overlap(open, 1, x, y, 430f, 420f));
-            Assert.True(y >= 70f + 420f);
-            Assert.True(x + 430f <= 900f || x == 282f);
-            // No free place: the least overlap, never right on top of the open one.
-            PanelPlace.Find(open, 1, 282f, 70f, 430f, 420f, 720f, 500f, out x, out y);
-            Assert.False(x == 282f && y == 70f);
+            Assert.True(x >= 0f && x + 430f <= sw && y + 420f <= sh);
+            open[4] = x; open[5] = y; open[6] = 430f; open[7] = 420f;
+            PanelPlace.Find(open, 2, 1308f, 70f, 430f, 420f, sw, sh, out x, out y);
+            Assert.Equal(0f, PanelPlace.Overlap(open, 2, x, y, 430f, 420f));
+            Assert.True(x >= 0f && x + 430f <= sw && y + 420f <= sh);
+        }
+
+        // No free place: on screen, and covering the open one less than fully.
+        [Fact]
+        public void NoFreePlaceStillShowsTheOpenPanel()
+        {
+            float[] open = { 0f, 0f, 430f, 420f };
+            float x, y;
+            PanelPlace.Find(open, 1, 0f, 0f, 430f, 420f, 720f, 500f, out x, out y);
+            Assert.True(x >= 0f && x + 430f <= 720f && y + 420f <= 500f);
+            Assert.True(PanelPlace.Overlap(open, 1, x, y, 430f, 420f) < 430f * 420f);
         }
 
         [Fact]
