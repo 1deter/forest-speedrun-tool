@@ -130,7 +130,7 @@ namespace ForestOverlay.Tests
         {
             Assert.Equal(25000L, HoldGuard.SinceCheckpointMs(505000, 480f));    // 8:25 on the clock, checkpoint at 8:00
             Assert.Equal(0L, HoldGuard.SinceCheckpointMs(480000, 480f));
-            Assert.Equal(-1L, HoldGuard.SinceCheckpointMs(300000, 480f));       // not there yet: a tap
+            Assert.Equal(300000L, HoldGuard.SinceCheckpointMs(300000, 480f));   // not there yet: the run's own clock
             Assert.Equal(-1L, HoldGuard.SinceCheckpointMs(-1, 0f));             // no running timer
             HoldGuard g = new HoldGuard();
             Assert.True(g.Step(true, true, HoldGuard.SinceCheckpointMs(505000, 480f) / 1000.0, Frame));   // 25 s in: a tap

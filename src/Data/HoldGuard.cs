@@ -94,13 +94,14 @@ namespace ForestOverlay.Data
 
         /// Restart from checkpoint's clock for the hold (author 2026-12-12):
         /// the time played since the checkpoint's own time, not since the
-        /// run's start. Negative (a tap fires) with no running timer, or
-        /// while the clock is still before the checkpoint.
+        /// run's start. Still short of the checkpoint (a fresh attempt), the
+        /// run's own clock, as F7's (pending the author's pick, T-0516).
+        /// Negative (a tap fires) with no running timer.
         public static long SinceCheckpointMs(long timerMs, float checkpointSeconds)
         {
             if (timerMs < 0) return -1;
             long since = timerMs - (long)Math.Round(checkpointSeconds * 1000.0);
-            return since < 0 ? -1 : since;
+            return since < 0 ? timerMs : since;
         }
 
         /// The settings' steps (Settings > Keys): seconds into an attempt,

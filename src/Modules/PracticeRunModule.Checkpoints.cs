@@ -145,7 +145,7 @@ namespace ForestOverlay.Modules
 
         /// The key's clock for its hold (T-0516): the time played since the
         /// checkpoint it would restore (author 2026-12-12: from the
-        /// checkpoint's time, not the run's). -1 (a tap) when it would not
+        /// checkpoint's time, not the run's; short of it, the run's clock). -1 (a tap) when it would not
         /// restore one. Read on a key press only (the state's file).
         private long CheckpointKeyAttemptMs()
         {
