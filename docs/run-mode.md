@@ -275,7 +275,7 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
     start it). The timer remembers that the clock ran (`RunTimer.ClockRan`,
     set at the clock's start, cleared only by a new placement - a new-game
     start - or when the run is dropped), not whether it is running now.
-    So the first `[` stops the timed run (kept as an unfinished attempt,
+    So the first `[` (held 0.5 s past 30 s into the run, T-0516) stops the timed run (kept as an unfinished attempt,
     the notice says "Run aborted. The next run starts with a new game.")
     and **a second `[`, or any number more, does the same nothing**: the
     notice again, the timer stays stopped, no input and no end button

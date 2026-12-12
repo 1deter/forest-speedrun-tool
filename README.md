@@ -40,9 +40,9 @@ in the **Settings** tab.
 |---|---|
 | `F2` | Open the window |
 | `F5` | Hide / show all overlay UI |
-| `F6` / `F7` | Save a spot here / restart it |
+| `F6` / `F7` | Save a spot here / restart it (past 30 s into a timed attempt: hold it) |
 | `F12` | Manual split |
-| `[` | Abort run |
+| `[` | Abort run (past 30 s into the run: hold it) |
 | `Keypad *` | Freecam |
 
 ## Features

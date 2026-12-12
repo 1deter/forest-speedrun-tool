@@ -433,12 +433,12 @@ namespace ForestOverlay.Modules
             if (after != _holdAfterShown)
             {
                 _holdAfterShown = after;
-                _holdAfterText.text = "Hold to restart after " + HoldGuard.Seconds(after);
+                _holdAfterText.text = "Hold needed from " + HoldGuard.Seconds(after) + " in";
             }
             if (hold != _holdForShown)
             {
                 _holdForShown = hold;
-                _holdForText.text = hold <= 0f ? "Hold for: off" : "Hold for " + HoldGuard.Seconds(hold);
+                _holdForText.text = hold <= 0f ? "Hold for 0 s (off)" : "Hold for " + HoldGuard.Seconds(hold);
             }
 
             float labelW = Mathf.Max(120f, Mathf.Min(220f, w - 110f));
