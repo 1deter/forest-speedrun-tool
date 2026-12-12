@@ -641,13 +641,19 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     /// What a view works out from a stored log: the replay of up to 4 MB, the
     /// report's findings, the verdict. Logs are never replaced, so it holds
     /// until the allow-list changes, the category version the report names
-    /// reaches the site, or the attempt is deleted (Delete) - each page view
-    /// no longer replays the whole log.
+    /// reaches the site, the routes of the spot its category names change
+    /// (Store.RoutesVersion, T-0453), or the attempt is deleted (Delete) -
+    /// each page view no longer replays the whole log.
     private sealed record Judged(long LogMs, int AllowedVersion, string CategoryId, int CategoryVersion, bool CategoryFound, long Weight,
                                  string Plugin, string Started, string StartedAt, string Mode, int Flags, object Category, object Moves,
                                  List<string> Rundown, object Events, object EventGroups, string Verdict, string[] Why, object Findings,
                                  object Recording, string Report, object Loads, List<double[]> Path, bool ModApi, string Mods,
-                                 ILookup<string, (int N, long RealMs, long TimerMs)> Codes, object Checks, object Start);
+                                 ILookup<string, (int N, long RealMs, long TimerMs)> Codes, object Checks, object Start)
+    {
+        /// Store.RoutesVersion when it was judged against a category's spot
+        /// (SpotRule, T-0453); -1 when the category names none.
+        public int Routes { get; init; } = -1;
+    }
 
     /// The logs' size the cache may hold (characters of log text); past it,
     /// it starts again. Settable for the tests.
@@ -666,7 +672,10 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     /// "" when the report has none) and the timer at each `split` line
     /// (the category board, T-0545).
     private sealed record Brief(long LogMs, int AllowedVersion, string CategoryId, int CategoryVersion, bool CategoryFound, string Verdict,
-                                string Difficulty, long[] SplitsMs);
+                                string Difficulty, long[] SplitsMs)
+    {
+        public int Routes { get; init; } = -1;   // as Judged.Routes
+    }
     private long _judgedWeight;
     private int _allowedVersion;
 
@@ -674,10 +683,11 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     public int LogsJudged;
 
     /// Whether a judgement made under these still holds: the same log, the
-    /// same allow-list, and the category version it named was there then or
-    /// is still missing now. Under the lock.
-    private bool Holds(AttemptRow row, long logMs, int allowedVersion, string categoryId, int categoryVersion, bool categoryFound) =>
-        logMs == row.LogMs && allowedVersion == _allowedVersion &&
+    /// same allow-list, the category version it named was there then or
+    /// is still missing now, and - judged against a category's spot - the
+    /// spot's routes and stored states unchanged (`routes`, T-0453). Under the lock.
+    private bool Holds(AttemptRow row, long logMs, int allowedVersion, string categoryId, int categoryVersion, bool categoryFound, int routes) =>
+        logMs == row.LogMs && allowedVersion == _allowedVersion && (routes < 0 || routes == _store.RoutesVersion) &&
         (categoryFound || categoryId.Length == 0 || _categories?.Version(categoryId, categoryVersion) == null);
 
     /// An ended attempt's verdict, from either cache before a replay.
@@ -688,13 +698,13 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     {
         lock (_judged)
         {
-            if (_verdicts.TryGetValue(id, out var v) && Holds(row, v.LogMs, v.AllowedVersion, v.CategoryId, v.CategoryVersion, v.CategoryFound))
+            if (_verdicts.TryGetValue(id, out var v) && Holds(row, v.LogMs, v.AllowedVersion, v.CategoryId, v.CategoryVersion, v.CategoryFound, v.Routes))
                 return v;
         }
         var j = JudgedLog(id, row);
         lock (_judged)
             if (_verdicts.TryGetValue(id, out var v)) return v;
-        return new Brief(j.LogMs, j.AllowedVersion, j.CategoryId, j.CategoryVersion, j.CategoryFound, j.Verdict, "", Array.Empty<long>());
+        return new Brief(j.LogMs, j.AllowedVersion, j.CategoryId, j.CategoryVersion, j.CategoryFound, j.Verdict, "", Array.Empty<long>()) { Routes = j.Routes };
     }
 
     /// The difficulty a report says the game was played at, as PlaneSites
@@ -707,7 +717,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     {
         lock (_judged)
         {
-            if (_judged.TryGetValue(id, out var hit) && Holds(row, hit.LogMs, hit.AllowedVersion, hit.CategoryId, hit.CategoryVersion, hit.CategoryFound))
+            if (_judged.TryGetValue(id, out var hit) && Holds(row, hit.LogMs, hit.AllowedVersion, hit.CategoryId, hit.CategoryVersion, hit.CategoryFound, hit.Routes))
                 return hit;
         }
         int allowedVersion = Volatile.Read(ref _allowedVersion);
@@ -735,6 +745,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         }).ToList();
         var eventGroups = EventGroups(notes).Select(g => new { id = g.Id, label = g.Label, count = g.Count }).ToList();
         var implausible = Implausibles(replay);
+        int routes = JudgesSpot(cat) ? _store.RoutesVersion : -1;   // read before the spot's states
         var (verdict, all) = Overall(row.Verdict, why, report, allowed, cat, Texts(implausible), OffRule(replay, cat));
         var (_, list) = JudgeReport(report, allowed, null, cat);
         var j = new Judged(row.LogMs.Value, allowedVersion, parsed.Category ?? "", parsed.CategoryVersion, cat != null, text.Length,
@@ -745,11 +756,11 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             ModApiSession(replay, parsed), ModsSession(replay, parsed),
             replay.Steps.ToLookup(st => st.Code ?? "", st => (st.N, st.RealMs, st.TimerMs)),
             implausible.Select(x => new { realMs = x.RealMs, text = x.Text }).ToList(),
-            Categories.StartView(parsed));
+            Categories.StartView(parsed)) { Routes = routes };
         lock (_judged)
         {
             _verdicts[id] = new Brief(j.LogMs, j.AllowedVersion, j.CategoryId, j.CategoryVersion, j.CategoryFound, j.Verdict,
-                                      PlayedDifficulty(parsed), replay.SplitLines.Select(s => s.TimerMs).ToArray());
+                                      PlayedDifficulty(parsed), replay.SplitLines.Select(s => s.TimerMs).ToArray()) { Routes = j.Routes };
             if (_judged.Remove(id, out var old)) _judgedWeight -= old.Weight;
             if (j.Weight <= MaxCachedLog)
             {
@@ -1437,10 +1448,14 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
     private List<string> OffRule(AttemptChain.Replay r, RunCategory category)
     {
         var bad = StartEnd(r, category);
-        if (category != null && category.Spot.Length > 0 && !category.StartsAsNewGame)
-            bad.AddRange(SpotRule(r, category, SpotStates(category.Spot)));
+        if (JudgesSpot(category)) bad.AddRange(SpotRule(r, category, SpotStates(category.Spot)));
         return bad;
     }
+
+    /// A category whose attempts SpotRule judges: it names a spot and does
+    /// not start as a new game.
+    private static bool JudgesSpot(RunCategory category) =>
+        category != null && category.Spot.Length > 0 && !category.StartsAsNewGame;
 
     /// Why an attempt of a category that names a spot (`spot = <id>`, a
     /// community run spot) does not count for it (red, T-0453; author
@@ -1465,7 +1480,7 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
         return bad;
     }
 
-    /// The SHA-256 start-state hashes of a spot's routes (lower-case hex).
+    /// The SHA-256 start-state hashes of a spot's community routes (lower-case hex).
     /// A route named the old way (8-digit FNV-1a, forgeable: T-0414 D4) is
     /// hashed again from the state the site stores for it; one the site has
     /// no state for adds nothing - its old hash is never accepted.
@@ -1476,7 +1491,10 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
         using (var c = _store.Open())
         using (var cmd = c.CreateCommand())
         {
-            cmd.CommandText = "SELECT route, block FROM routes WHERE segment_id = $s";
+            // The community routes only: anyone can upload a copy of a spot
+            // under its id with their own state (Runs.Add; a copy route,
+            // community 0), so a copy's hash proves nothing.
+            cmd.CommandText = "SELECT route, block FROM routes WHERE segment_id = $s AND community = 1";
             cmd.Parameters.AddWithValue("$s", segmentId);
             using var rd = cmd.ExecuteReader();
             while (rd.Read()) routes.Add((rd.GetString(0), rd.IsDBNull(1) ? "" : rd.GetString(1)));

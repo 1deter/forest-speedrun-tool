@@ -1579,18 +1579,20 @@ public sealed class AttemptTests : IDisposable
             var state = new SavestateFile { Name = "cave", Level = "TheForest", Data = "level data 1" };
             var other = new SavestateFile { Name = "cave", Level = "TheForest", Data = "level data 2" };
             var stale = new SavestateFile { Name = "cave", Level = "TheForest", Data = "level data 3" };
-            void Route(string route, string startState, SavestateFile stored)
+            void Route(string route, string startState, SavestateFile stored, bool community = true)
             {
                 var seg = new Segment { Id = "s-0123456789ab", Name = "Cave", StartState = startState };
                 var sb = new StringBuilder();
                 SegmentFormat.WriteSegment(sb, seg, "\n");
-                store.SeeRoute(seg.Id, route, seg.Name, "", sb.ToString(), true);
+                store.SeeRoute(seg.Id, route, seg.Name, "", sb.ToString(), community, "someone", copy: !community);
                 if (stored != null) store.SaveStartState(seg.Id, route, stored.Write());
             }
             Route("r1", state.StateHash(), null);                              // SHA-256 named: taken as is
             Route("r2", Segment.HashText(other.HashedText), other);           // the old FNV-1a, its state stored: re-hashed
             Route("r3", Segment.HashText(stale.HashedText), null);            // the old FNV-1a, no state: nothing
             Route("r4", Segment.HashText(stale.HashedText), state);           // a stored state that is not the named one: nothing
+            var forged = new SavestateFile { Name = "cave", Level = "TheForest", Data = "edited" };
+            Route("r5", forged.StateHash(), forged, community: false);        // a runner's copy under the spot's id (checker): nothing
 
             var states = a.SpotStates("s-0123456789ab");
             Assert.Equal(new HashSet<string> { state.StateHash(), other.StateHash() }, states);
@@ -1619,11 +1621,11 @@ public sealed class AttemptTests : IDisposable
             var rep = new RunReport { Attempt = 1, Started = "Normal", PluginVersion = Since, GameHash = RunReport.KnownGameHashes[0], Difficulty = "Normal",
                                       Category = "glitched-cave", CategoryVersion = 1 };
             string report = rep.Format();
-            string Log(string id, string spot, string hash)
+            string Log(string id, string spot, string hash, string runner = Runner)
             {
                 var c = new AttemptChain();
-                c.Header(id, Runner, "Runner", Since, "glitched-cave", spot, hash, "seed", new DateTime(2026, 12, 12, 12, 0, 0, DateTimeKind.Utc));
-                string nonce = System.Text.Json.JsonSerializer.SerializeToNode(a.Start(Runner, id, "glitched-cave", spot).Body)!["nonce"]!.GetValue<string>();
+                c.Header(id, runner, "Runner", Since, "glitched-cave", spot, hash, "seed", new DateTime(2026, 12, 12, 12, 0, 0, DateTimeKind.Utc));
+                string nonce = System.Text.Json.JsonSerializer.SerializeToNode(a.Start(runner, id, "glitched-cave", spot).Body)!["nonce"]!.GetValue<string>();
                 c.Step(0, 0, true, 0, 0, 0, 0);
                 c.Nonce(300, nonce);
                 c.Step(1000, 1000, true, 0, 0, 0, 1000);
@@ -1649,6 +1651,22 @@ public sealed class AttemptTests : IDisposable
             Assert.Contains(Why(view), w => w.StartsWith("The attempt did not start from Cave run's spot"));
             Assert.Equal("green", Json(a.View(AId(1)))!["verdict"]!.GetValue<string>());
             Assert.Equal(1, Json(a.Official())!.AsArray().Single()!["count"]!.GetValue<int>());
+
+            // A runner's copy of the spot with their own state proves nothing (checker): still red.
+            var forged = new SavestateFile { Name = "cave", Level = "TheForest", Data = "edited" };
+            var copy = new Segment { Id = seg.Id, Name = "Cave", StartState = forged.StateHash() };
+            var cb = new StringBuilder();
+            SegmentFormat.WriteSegment(cb, copy, "\n");
+            store.SeeRoute(seg.Id, "copy", copy.Name, "", cb.ToString(), false, Runner, copy: true);
+            var forgedRun = a.Log(Runner2, AId(4), Log(AId(4), seg.Id, forged.StateHash(), Runner2));
+            Assert.Equal("red", Json(forgedRun.Body)!["verdict"]!.GetValue<string>());
+            Assert.Equal("red", Json(a.View(AId(4)))!["verdict"]!.GetValue<string>());
+
+            // A community route added later for that state (the spot's second route): the cached
+            // verdicts do not hold, the attempt turns green on the next view and on the board.
+            store.SeeRoute(seg.Id, "r2", copy.Name, "", cb.ToString(), true);
+            Assert.Equal("green", Json(a.View(AId(4)))!["verdict"]!.GetValue<string>());
+            Assert.Equal(2, Json(a.Official())!.AsArray().Single()!["count"]!.GetValue<int>());
         }
         finally
         {

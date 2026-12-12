@@ -792,11 +792,17 @@ section**, apart from the runners' spots.
   arrival and on every view): **red**, with the reason on the page, when
   the log's `spot|<id>|<state>` line names another spot, no start state,
   or a state that is not one of the spot's. `Attempts.SpotStates` reads
-  the spot's states from `routes`: a route's SHA-256 `startstate` as is;
+  the spot's states from its **community** `routes` only (anyone can
+  upload a copy under the spot's id with their own state - a copy route
+  proves nothing): a route's SHA-256 `startstate` as is;
   an older route's 8-digit FNV-1a (forgeable, T-0414 D4) never - its
   SHA-256 is taken from the state the site stores for the route
   (`Store.StartStateText`), and a route with no stored state gives none.
   Red is never on a board, so the attempt does not count for the category.
+  A judged verdict holds while `Store.RoutesVersion` is unchanged (every
+  route change, community mark cleared, spot deleted or state kept bumps
+  it), so a route or state that reaches the site later turns it at the
+  next view.
 
 - **What counts**: a run mode attempt (`attempts`, docs/run-mode.md) whose
   category names a *published* category - by id, or by name as a run
