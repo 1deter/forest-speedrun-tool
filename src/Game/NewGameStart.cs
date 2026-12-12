@@ -65,7 +65,8 @@ namespace ForestOverlay.Game
 
         /// The most game time one frame of the fast-forward may advance,
         /// seconds (bridge-tunable): Time.maximumDeltaTime is this /
-        /// FastForward while it runs. The game's own cap at 1x is 0.3333.
+        /// FastForward while it runs. The cap before it is read, not assumed
+        /// (0.3333 until the first save load, 9 after one; gotcha 131).
         /// 0.1667 at x10 is the smallest Unity takes: it keeps
         /// maximumDeltaTime at or above Time.fixedDeltaTime (1/60 here), so
         /// a smaller step changes nothing (bridge 2026-12-12, T-0623: 26
