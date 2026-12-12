@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-280 prefixes from 1115 log calls.
+280 prefixes from 1116 log calls.
 
 ## `ActionReaders`
 
@@ -2264,7 +2264,7 @@ Written by BepLog.cs, SegmentLibrary.cs; info / warning.
 
 ## `Settings`
 
-Meaning: The runner reset the keys or the HUD values in Settings (after its Sure?), reset or unbound one key, rebound a key (with the key it also clashes with) or cancelled a rebind (T-0260).
+Meaning: The runner reset the keys or the HUD values in Settings (after its Sure?), reset or unbound one key, rebound a key (with the key it also clashes with) or cancelled a rebind (T-0260); once, a config still on the old default theme moved to the mockup's look (`theme warm -> mockup`, T-0593).
 Written by SettingsModule.cs; info.
 
 - info `Settings: HUD values reset to their defaults.`
@@ -2276,6 +2276,7 @@ Written by SettingsModule.cs; info.
 - info `Settings: rebind of '<target.Description>' cancelled.`
 - info `Settings: refresh lists automatically <..>.`
 - info `Settings: test versions <..>.`
+- info `Settings: theme <_theme.Value> -> <start> (the new default look).`
 
 ## `SetupHold`
 
