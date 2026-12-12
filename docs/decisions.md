@@ -1584,3 +1584,7 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   don't need to have them as toggle options, as there's no reason to
   have them off" - a patch proved not to change the runner's game ships
   with no switch; a switch is only for one not yet verified.
+- **A run-spot category starts from the quick start's Play** (author,
+  2026-12-12, T-0638): with the run file alone, Play on a category's page
+  (T-0594) loads the category's official run save through the game's own
+  load; no separate START RUN for run spots is built ahead of it.
