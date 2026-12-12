@@ -161,7 +161,12 @@ namespace ForestOverlay.Game
                 UnityEngine.Object menu = FindMenuMain();
                 if (menu == null) { Disarm(); return "the pause menu's exit was not found"; }
                 try { _onExitMenu.Invoke(menu, null); }
-                catch (Exception ex) { Disarm(); return "the pause menu's exit refused: " + (ex.InnerException ?? ex).Message; }
+                catch (Exception ex)
+                {
+                    Disarm();
+                    _log.LogWarning("Run start error: the pause menu's exit refused " + (ex.InnerException ?? ex));   // T-0543
+                    return "the game could not start this run - try again; if it keeps failing, tell the author";
+                }
                 Enter(Phase.ToTitle);
             }
             else
@@ -193,7 +198,11 @@ namespace ForestOverlay.Game
                 _onSinglePlayer.Invoke(title, null);
                 _onNewGame.Invoke(title, new[] { Enum.Parse(_difficultyType, _preset.NewGameDifficulty) });
             }
-            catch (Exception ex) { return "the title screen refused: " + (ex.InnerException ?? ex).Message; }
+            catch (Exception ex)
+            {
+                _log.LogWarning("Run start error: the title screen refused " + (ex.InnerException ?? ex));   // T-0543
+                return "the game could not start this run - try again; if it keeps failing, tell the author";
+            }
             Enter(Phase.Loading);
             return null;
         }

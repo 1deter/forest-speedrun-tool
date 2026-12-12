@@ -955,7 +955,9 @@ Addendum has the reasoning). The work is tasks T-0456..T-0483, titled
   fuzzy-find any setting or spot, Enter acts: "drop" finds and loads a
   spot called "c6 drop"); the search menu is part of this redesign. The
   pause-menu entry sits in the list, full size, under OPTIONS, worded
-  FOREST OVERLAY for now (a nicer name for the tool maybe later). F2
+  FOREST OVERLAY for now (a nicer name for the tool maybe later; since
+  T-0603, OVERLAY - *Answers 2026-12-09* "In game the tool is called
+  Overlay"). F2
   stays as a shortcut. Esc goes back out one level, like the game's
   Options sub-screens; a focused text box takes the first Esc (leaves
   the box), the second acts as normal. Every label in capitals. Rows at

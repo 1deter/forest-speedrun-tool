@@ -282,6 +282,8 @@ namespace ForestOverlay.Data
             return label + " " + value.Trim();
         }
 
+        /// The same in both forms since T-0603: "Overlay" is already short
+        /// (Compact had "FO v", a name the author dropped).
         public static string Title(string version, bool compact)
         {
             return "Overlay v" + version;
