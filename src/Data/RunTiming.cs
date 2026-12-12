@@ -45,6 +45,20 @@ namespace ForestOverlay.Data
             return source == ArmSource.RunMode && !practiceOn;
         }
 
+        /// After the runner's abort ([): is the spot armed again? Practice's
+        /// is - the next crossing of its start is a new attempt. An official
+        /// run that was running is not (T-0536): its clock starts by the
+        /// category's rule only, at control or on the first input after it,
+        /// and that moment is behind it - armed again, the next key press
+        /// would start a clock mid-game (first-input), or nothing could
+        /// start it at all (control: F12 never starts an official run). The
+        /// timed run is over; the next starts with a new game. One that had
+        /// not started yet stays armed: its start is still ahead.
+        public static bool RearmAfterAbort(bool official, bool wasRunning)
+        {
+            return !(official && wasRunning);
+        }
+
         /// Run mode has ended under a run mode run: dropped unless practice
         /// mode is on (the practice file loaded; then it is practice's from here).
         public static bool DropOnRunModeEnd(bool practiceOn, ArmSource source)

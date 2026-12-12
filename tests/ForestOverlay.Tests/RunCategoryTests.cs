@@ -125,6 +125,11 @@ namespace ForestOverlay.Tests
         [InlineData("event end_button", "an event name")]
         [InlineData("end-button", "is not an end")]
         [InlineData("", "is not an end")]
+        [InlineData("event end-buton", "is not a game event the tool knows")]       // a typo: no run could finish
+        [InlineData("event manual", "is not a game event the tool knows")]
+        [InlineData("event shark-ragdoll", "is not a game event the tool knows")]   // not recorded by this version
+        [InlineData("event cave-enter-cave11", "is not a game event the tool knows")]
+        [InlineData("event clothing-bathrobe", "is not a game event the tool knows")]
         public void End_OnlyAGameEvent_AnythingElseIsRefused(string value, string why)
         {
             string evt, error;
@@ -138,6 +143,22 @@ namespace ForestOverlay.Tests
             Assert.Single(c.Refused);
             Assert.StartsWith("end: ", c.Refused[0]);
             Assert.DoesNotContain("end =", c.Format());
+        }
+
+        [Theory]
+        [InlineData("end-button")]
+        [InlineData("megan-to-machine")]
+        [InlineData("clothing-30")]
+        [InlineData("kill-shark")]
+        [InlineData("cave-enter-cave06")]
+        [InlineData("passenger-44")]
+        [InlineData("crafted-bomb-timed")]
+        public void End_AnyEventTheToolRecords(string name)
+        {
+            string evt, error;
+            Assert.True(RunCategory.ParseEnd("event " + name, out evt, out error));
+            Assert.Null(error);
+            Assert.Equal(name, evt);
         }
 
         [Fact]

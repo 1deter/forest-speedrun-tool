@@ -30,6 +30,18 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AnAbortedOfficialRunIsNotArmedAgain_PracticeAndAnUnstartedOneAre()
+        {
+            // T-0536: an official run's clock starts by the category's rule
+            // only - armed again mid-game, a key press would restart it
+            // (first-input) or nothing could ever start it (control).
+            Assert.False(RunTiming.RearmAfterAbort(true, true));
+            Assert.True(RunTiming.RearmAfterAbort(true, false));    // not started yet: its start is still ahead
+            Assert.True(RunTiming.RearmAfterAbort(false, true));    // practice: the spot is armed again, as before
+            Assert.True(RunTiming.RearmAfterAbort(false, false));
+        }
+
+        [Fact]
         public void RunModeEndDropsOnlyARunModeRunWithPracticeModeOff()
         {
             Assert.True(RunTiming.DropOnRunModeEnd(false, ArmSource.RunMode));

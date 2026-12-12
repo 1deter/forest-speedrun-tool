@@ -16,6 +16,7 @@ namespace ForestOverlay.Data
     public static class NewGamePick
     {
         /// Why a category with no new-game start cannot be run (T-0574: no start by hand).
+        public const string NeedsUpdate = "This category needs a newer version of ForestOverlay. Update, then start it.";
         public const string NoNewGame = "This category has no new game to start, so it can't be run here yet.";
         /// What Start says while no spawn is picked.
         public const string PickSpawnFirst = "Pick a spawn first.";
@@ -84,6 +85,9 @@ namespace ForestOverlay.Data
         public static string BlockedReason(RunCategory cat, string difficulty, string spawn)
         {
             if (cat == null || !cat.StartsAsNewGame) return NoNewGame;
+            // Its clock or end is one this version cannot read (RunCategory
+            // .Refused): the run would start or end by the wrong rule.
+            if (cat.Refused.Count > 0) return NeedsUpdate;
             if (PlaneSites.Find(spawn) == null) return PickSpawnFirst;
             if (Array.IndexOf(cat.NewGameDifficulties(), difficulty) < 0) return "Pick a difficulty first.";
             return null;

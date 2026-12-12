@@ -193,6 +193,8 @@ public sealed class CategoryTests : IDisposable
     [InlineData("end = manual", "a manual end cannot end an official run")]
     [InlineData("end = event End_Button", "an event name is lowercase letters, digits and dashes")]
     [InlineData("end = whenever", "is not an end")]
+    [InlineData("end = event end-buton", "is not a game event the tool knows")]
+    [InlineData("end = event manual", "is not a game event the tool knows")]
     [InlineData("clock = moving", "first-input or control")]
     public void ClockAndEnd_ABadValueIsRefused_NothingSaved(string line, string why)
     {

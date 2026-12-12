@@ -765,8 +765,11 @@ section**, apart from the runners' spots.
   control`; the default writes nothing) and **Run ends on** (a game
   event's name; empty = `end-button`, written as `end = event <name>`
   otherwise). `Categories.Save` refuses a clock that is neither and an end
-  that is not a game event - a zone, an item count, a manual end - with
-  the reason (400, shown under the form; `RunCategory.Refused`).
+  that is not a game event the tool records - a zone, an item count, a
+  manual end, a name `Data/EventNames.IsKnown` does not know (a typo) -
+  with the reason (400, shown under the form; `RunCategory.Refused`).
+  `EventNames`, `EndgameEvents` and `BusEvents` are in `site.yml`'s
+  `paths:`, so a new event name deploys the site.
   `Categories.View` carries `clock` and `end`. `Attempts.StartEnd` (pure,
   tested; into `Attempts.Overall` as `offRule`, at the log's arrival and
   on every view) makes a **finished** attempt of a `start = newgame`
