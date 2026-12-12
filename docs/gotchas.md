@@ -382,7 +382,8 @@ The full story behind each lesson; the one-line index is split by area (`docs/ar
     freeze looked like 5 s of run time. v0.24.107 shipped a switch
     labelled "a run is ~5 s shorter"; timing the door's cutscene both
     ways showed the same end (17.3 vs 16.7 s). `Time.maximumDeltaTime`
-    is 9 in this game, so a long frame advances game time by its full
+    is 9 in a game loaded from a save (0.3333 before the process's first
+    load: gotcha 131), so a long frame advances game time by its full
     length and cutscenes and timers run on "inside" it. Before claiming
     a freeze costs time, read `maximumDeltaTime` and time the event that
     ends it, not the freeze (v0.24.108 corrected the label).
@@ -1335,3 +1336,18 @@ The full story behind each lesson; the one-line index is split by area (`docs/ar
     set its text and move its anchors (`Game/TitleBuildLabel`). A copy
     showing the same text is the same pixels. game-notes.md *The title
     screen's build number*.
+131. **A time-scale fast-forward multiplies the frame cap, and the cap
+    is not a constant.** (2026-12-12, T-0623, the new-game start.) Unity
+    caps a frame's real length at `Time.maximumDeltaTime` and scales it
+    after: at `timeScale` 10 one long frame was 3.33 s of game time, every
+    pending wait overshot by it, and the start reached control 7.5-11 s
+    of game clock late - with the same place and stats, so nothing
+    looked wrong until the clocks were compared with a 1x start. A
+    fast-forward sets `maximumDeltaTime` to (the step it accepts) /
+    `timeScale` for as long and puts back what it read, on every way out.
+    Two limits, both found live: Unity keeps the value at or above
+    `fixedDeltaTime` (1/60 here: no step under 0.167 s at x10), and the
+    value before is 0.3333 only until the process's first save load -
+    the game's loader sets `fixedDeltaTime` 9 for the load, which leaves
+    `maximumDeltaTime` at 9 for good. Never write the "normal" value back
+    from memory. game-notes.md *The clock at control*.

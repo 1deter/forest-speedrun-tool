@@ -2097,9 +2097,10 @@ then stood at (891.74, 100.12, 349.77), yaw 290.18. A vanilla site-4 game
 at 1x stood at (891.73, 100.12, 349.77), yaw 290.18. Health and energy
 were the same, Inventory was in World view, and the view matched the 1x
 runs. `doStart`'s `Invoke` and the coroutines' waits run on scaled time,
-but the game clock at control is **not** the same as at 1x (measured
-2026-12-11, *The clock at control* below: a long frame at x10 is up to
-3.33 s of game time). FMOD audio still plays
+but the game clock at control is the same as at 1x only when
+`Time.maximumDeltaTime` goes down with the time scale (*The clock at
+control* below: without that a long frame at x10 is up to 3.33 s of game
+time; ForestOverlay caps it since T-0623). FMOD audio still plays
 in real time (*Cutscene sounds under a fast-forward*).
 
 **Above x10 the end state moves** (bridge, 2026-12-09, T-0595). At
@@ -2243,6 +2244,53 @@ the reset: tsl 14.3-16.7, TimeOfDay 303.13-303.45 (one x10 frame apart).
 With x10 from the skip and `Time.maximumDeltaTime` 0.03333 (a tenth) for
 as long: control at tsl 16.6-16.9, TimeOfDay 303.45-303.49, in the same
 2.4 s of real time - the long frames are not sped up either way.
+
+**`Time.maximumDeltaTime` is not one value in this game** (IL + bridge,
+2026-12-12, T-0623). It reads 0.3333 at the title and in a new game of a
+process that has not loaded a save. `LevelLoader.Load` and
+`JSONLevelLoader.Load` set `Time.fixedDeltaTime = 9` for the load and put
+the old value back (IL); Unity raises `maximumDeltaTime` to at least
+`fixedDeltaTime` and never lowers it again, so from the first save load on
+it reads **9** - back at the title and in every later new game too (read
+after Slot 1's load and after four new games started from it). No managed
+code writes `maximumDeltaTime` itself (no `set_maximumDeltaTime` caller in
+any game assembly). Unity also refuses a value below `fixedDeltaTime`:
+`set ... maximumDeltaTime 0.005` read back 0.0167 (`fixedDeltaTime` is
+1/60; `PlayerPreferences.SetLowQualityPhysics` makes it 1/30). So at
+`timeScale` 10 a frame cannot be held under 0.167 s of game time.
+
+**Vanilla with the skip on the plane's first frame** (bridge, 2026-12-12;
+the 16.45 above had the skip 0.4 s after the plane began). A New Game
+through the title's own calls at 1x with only the Skip button-down fed
+from the plane's first frame (frame-dense reads, two games): control at
+tsl 16.06 and 16.11, TimeOfDay 303.380 and 303.384. ForestOverlay's start
+at `FastForward` 1 (the same skip, the cover and the mute, no
+fast-forward; the control line's own read, one frame after): tsl 16.14,
+16.16, 16.10 with TimeOfDay 303.39, 303.38, 303.38 where
+`maximumDeltaTime` was 0.3333, and 16.05, 16.11 / 303.38, 303.38 where it
+was 9 - the cap makes no visible difference at 1x.
+
+**The fast-forward with the frame cap** (bridge, 2026-12-12, T-0623: x10
+from the skip, `maximumDeltaTime` = step / 10 until control, then back to
+what it was; sites 4 and 7, from the title and from in game):
+
+| Most game time a frame moves | tsl at control | TimeOfDay at control | Skip to control, real |
+|---|---|---|---|
+| 0.3333 s (cap 0.0333), 10 starts | 16.32-16.70 | 303.44-303.47 | 2.5-2.6 s |
+| 0.1667 s (cap 0.0167, Unity's floor), 26 starts | 16.23-16.55 | 303.41-303.43 | 2.6-3.0 s |
+| 1x, the same skip (above) | 16.05-16.16 | 303.38-303.39 | 15.2 s |
+
+What is left over vanilla (0.1-0.5 s of clock, 0.03-0.04 degrees = 0.25 s
+of day) is the x10 frame step itself: a per-frame read of one start showed
+most frames moving the game 0.05 s (5 ms real), 26 of 239 over 0.10 s and
+12 at the cap, where a 1x frame moves 0.004 s; every wait and animator
+transition ends up to one such step late. Seeing control in the frame the
+game gives it (LateUpdate instead of the next Update) changed nothing
+measurable (5 starts each way: 16.31 / 303.416 against 16.34 / 303.412 on
+average). Place, Health 28 and Energy 10 are the same on every start.
+Esc during the fast-forward does not open the pause menu (`timeScale`
+stayed 10, the start went on to control); the pause menu forced open
+(`HudGui.TogglePauseMenu(true)`) sets `timeScale` 0.
 
 ## The plane wreck across an in-place restore (bridge + IL, 2026-09-24)
 
@@ -4777,7 +4825,8 @@ DoPositionningTest` (needs `IsInEndgame`, set by the crossing's
 `EnterEndgame`) -> `DelayedLoad` **4.35 s** -> `ForceLoad` -> 0.5 s ->
 the frame: 5078 ms, ~4.9 s after the press. The cutscene flag rises ~1 s
 after the press and falls at 17.3 s. **`Time.maximumDeltaTime` is 9** in
-this game, so the frozen frame counts as ~5 s of game time: with the load
+a process that has loaded a save (0.3333 before its first load: *The
+clock at control*), so the frozen frame counts as ~5 s of game time: with the load
 async (`EndgameAsyncInRuns`, v0.24.107: 1.09 s, 293 frames, longest
 12 ms, all inside the cutscene) the flag fell at 16.7 s. The freeze costs
 no run time - only the picture.

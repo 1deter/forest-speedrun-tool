@@ -50,7 +50,11 @@ namespace ForestOverlay.Data
 
         /// How a new-game start is made (Game/NewGameStart); part of its
         /// hash. Raise it when the skip or the fast-forward changes.
-        public const int NewGameMechanism = 1;
+        /// 2 (T-0623): the fast-forward caps the frame step, so the game
+        /// clock and the time of day at control are within half a second
+        /// of a vanilla start's (1 reached control 7.5-11 s of game time
+        /// later).
+        public const int NewGameMechanism = 2;
 
         /// The game's own save text (a slot's `__RESUME__`).
         public string Save = "";
