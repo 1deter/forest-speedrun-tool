@@ -65,7 +65,7 @@ build; the author's install ends each release on the Release asset (step 5).
    the checkout it runs in, and the Release asset has no bridge (T-0472).
 
    The tag is a **pre-release** (T-0475): runners get it only once the
-   author promotes it (`python scripts/promote.py 0.24.N`, their call -
+   author promotes it (`python scripts/promote.py 0.24.N --since <last stable>`, their call -
    say in the handoff which version waits for it; never promote unasked).
 
    (a) *The shipped Release asset, the runners' way*: close the game,

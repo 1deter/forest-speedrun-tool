@@ -1,7 +1,7 @@
 """Promote a release to the stable channel (T-0475, author 2026-12-08).
 
     python scripts/promote.py 0.24.441            # check, then make v0.24.441 GitHub's latest
-    python scripts/promote.py 0.24.441 --check    # check only; also shows the grouped changelog
+    python scripts/promote.py 0.24.441 --check    # check the hashes (and show the grouped changelog if it can be built)
     python scripts/promote.py 0.25.0 --notes      # only the grouped changelog (no network, no writes)
     python scripts/promote.py 0.25.0 --since 0.24.440   # name the last stable release
 
@@ -72,17 +72,25 @@ def grouped_notes(text, version, since=None):
     groups = dict((g, []) for g in GROUPS)
     for v, _, body in reversed(folded):
         grp = None
+        last = None  # the group of the bullet just read: a hard-wrapped line continues it
         for ln in body.splitlines():
             h = re.match(r"### (%s)\s*$" % "|".join(GROUPS), ln)
             if h:
                 grp = h.group(1)
+                last = None
                 continue
             m = re.match(r"- (%s):\s*(.+)$" % "|".join(GROUPS), ln)
             if m:  # a bullet from bump.py
-                groups[m.group(1)].append(m.group(2))
+                last = m.group(1)
+                groups[last].append(m.group(2))
             elif ln.startswith("- "):  # from before the tags: Changed, never dropped
-                groups[grp or "Changed"].append(ln[2:])
-            elif grp and ln.strip():
+                last = grp or "Changed"
+                groups[last].append(ln[2:])
+            elif not ln.strip():
+                last = None
+            elif last:
+                groups[last][-1] += " " + ln.strip()
+            elif grp:
                 groups[grp].append(ln.strip())
     lines = []
     for g in GROUPS:
@@ -106,6 +114,13 @@ def with_milestone(text, version, notes, date):
     end = m.end() + nxt.start() if nxt else len(t)
     out = t[:m.start()] + "## v%s - %s\n\n%s\n" % (version, date, notes) + t[end:]
     return out.replace("\n", "\r\n") if crlf else out
+
+
+def release_body(notes, sums_text):
+    """The GitHub release's notes: the grouped changelog, then CI's "### SHA-256" section in the
+    form build.yml writes it (gh release edit --notes-file replaces the whole body)."""
+    lines = [l.rstrip() for l in sums_text.replace("\r\n", "\n").split("\n") if l.strip()]
+    return notes.rstrip("\n") + "\n\n### SHA-256\n\n```\n" + "\n".join(lines) + "\n```\n"
 
 
 def asset_url(tag, name):
@@ -157,18 +172,25 @@ def main(argv=None):
     tag = "v" + a.version.lstrip("vV")
     raw = open(CHANGELOG, "rb").read()
     text = (raw[3:] if raw.startswith(b"\xef\xbb\xbf") else raw).decode("utf-8")
+    notes = None
     try:
         notes, folded = grouped_notes(text, tag[1:], (a.since or "").lstrip("vV") or None)
     except ValueError as e:
-        print("promote: %s" % e)
-        return 1
-    print("promote: the milestone's changelog, from %d section(s) (%s):\n\n%s" % (
-        len(folded), ", ".join("v" + v for v in folded), notes))
+        print("promote: the changelog cannot be grouped: %s" % e)
+        if a.notes:
+            return 1
+        if not a.check:
+            print("promote: %s not promoted - name the last stable release with --since" % tag)
+            return 1
+    if notes:
+        print("promote: the milestone's changelog, from %d section(s) (%s):\n\n%s" % (
+            len(folded), ", ".join("v" + v for v in folded), notes))
     if a.notes:
         return 0
 
     try:
-        sums = parse_sums(fetch(asset_url(tag, SUMS)).decode("utf-8", "replace"))
+        sums_text = fetch(asset_url(tag, SUMS)).decode("utf-8", "replace")
+        sums = parse_sums(sums_text)
     except urllib.error.HTTPError as e:
         print("promote: %s has no %s (HTTP %d) - a release from before T-0475 cannot be stable" % (tag, SUMS, e.code))
         return 1
@@ -190,7 +212,7 @@ def main(argv=None):
 
     note_file = os.path.join(os.environ.get("TEMP", "/tmp"), "promote-notes-%s.md" % tag)
     with open(note_file, "w", encoding="utf-8", newline="\n") as f:
-        f.write(notes)
+        f.write(release_body(notes, sums_text))
     r = subprocess.run(["gh", "release", "edit", tag, "--repo", REPO, "--prerelease=false", "--latest",
                         "--notes-file", note_file],
                        capture_output=True, text=True)

@@ -563,7 +563,8 @@ def in_game(by):
     return bool(by) and (by in IN_GAME_BY or by.startswith("qa:"))
 
 
-DEV_BUILD = re.compile(r"\bdev[ :]+(?:build[ :]+)?(?:of[ :]+)?([0-9a-f]{7,40})\b", re.I)
+DEV_BUILD = re.compile(r"\bdev[ :]+(?:build\b[ :]*)?(?:(?:deployed|built|running)[ :]+)?(?:(?:of|from|at)[ :]+)?"
+                       r"([0-9a-f]{7,40})\b", re.I)
 
 
 def dev_build_ok(t, what):
@@ -588,8 +589,14 @@ def confirm_gate(t):
     scripts_only = bool(commits) and not touches_plugin(commits)
     if t.get("checker") and t.get("area") == "plugin" and not scripts_only:
         maker = t.get("maker")
-        if not any(in_game(e.get("by")) and e.get("by") != maker and dev_build_ok(t, e.get("what"))
-                   for e in ev):
+        seen = [e for e in ev if in_game(e.get("by")) and e.get("by") != maker]
+        if seen and not any(dev_build_ok(t, e.get("what")) for e in seen):
+            raise TaskError("%s's in-game evidence is from a Dev build older than the task" % tid,
+                            "a Dev build confirms a task only if it holds all the task's commits (T-0610)",
+                            "run forest-tester on a build that holds %s's commits and record it: "
+                            "`tasks.py evidence %s \"Dev build of <sha>: <what you saw>\" --by forest-tester`"
+                            % (tid, tid))
+        if not seen:
             raise TaskError("%s has no in-game evidence from a checker" % tid,
                             "plugin behaviour is confirmed in the game, by someone other than its maker "
                             "(docs/harness.md 7e; author, 2026-10-07)",
