@@ -167,9 +167,12 @@ namespace ForestOverlay.Modules
                         : cmpLocked ? "Compare and Watch: after this run."
                         : Time.unscaledTime < _cmpMsgUntil ? _cmpMsg
                         : _timer.BoardComparisonNote ?? "";
-            if (note.Length > 0 && w - fx > 200f) T(fx, fy, w - fx, 32f, note, 12, TextAnchor.MiddleRight, CDim);
-
             float bottom = fy + DropdownMath.BoxH + 14f;
+            if (note.Length > 0)
+            {
+                if (w - fx > 200f) T(fx, fy, w - fx, 32f, note, 12, TextAnchor.MiddleRight, CDim);
+                else { T(0, fy + DropdownMath.BoxH + 6f, w, 18f, note, 12, TextAnchor.MiddleLeft, CDim); bottom += 22f; }   // the reason never drops out (T-0626)
+            }
             if (Repaint) Fill(new Rect(0, bottom, w, Ln), Faint);
 
             // --- run mode, the categories' status, the last report's NOT OK ---
@@ -235,8 +238,13 @@ namespace ForestOverlay.Modules
             CategoryRun youRun = YouOf(b);
             bool extra = false;
             _mYou = -1;
+            bool mine = b.View == CategoryBoard.Mine;
             for (int i = 0; i < n; i++)
-                if (RunsBoard.IsOwnRun(youRun, d.Runs[i], _ownId)) { _mYou = i; break; }
+            {
+                // MY RUNS lists only your runs: the best one is YOU, the others read against it
+                bool hit = mine ? youRun != null && d.Runs[i].AttemptId == youRun.AttemptId : RunsBoard.IsOwnRun(youRun, d.Runs[i], _ownId);
+                if (hit) { _mYou = i; break; }
+            }
             if (_mYou < 0 && youRun != null && b.View == CategoryBoard.Top) { extra = true; _mYou = n; }   // not among the 50: the row below the list's last
             int m = n + (extra ? 1 : 0);
             _mCount = m;
@@ -246,7 +254,7 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < m; i++)
             {
                 CategoryRun r = extra && i == n ? youRun : d.Runs[i];
-                bool isYou = RunsBoard.IsOwnRun(youRun, r, _ownId) || (extra && i == n);
+                bool isYou = i == _mYou;
                 _mRun[i] = r;
                 _mRank[i] = b.View == CategoryBoard.Mine ? "" : r.Rank > 0 ? r.Rank.ToString() : "";
                 _mName[i] = b.View == CategoryBoard.Mine ? "YOU · " + (r.SetDay.Length >= 10 ? r.SetDay.Substring(5) : r.SetDay)
@@ -267,6 +275,31 @@ namespace ForestOverlay.Modules
             else if (!narrow) _mLink = RunsBoard.LinkText(b.View, runners).ToUpperInvariant();
             else _mLink = b.View == CategoryBoard.Mine ? "ON THE WEBSITE" : "ALL " + runners + " ON THE WEBSITE";
             _mLinkW = -1f;
+            _mCutW = -1f;
+        }
+
+        // A long runner name ends in "..." before the TIME column, with a gap (T-0624).
+        private string[] _mShown = new string[0];
+        private float _mCutW = -1f, _mCutK = -1f;
+
+        private void CutNames(float nameW)
+        {
+            if (_mCutW == nameW && _mCutK == WinPx.K && _mShown.Length == _mCount) return;
+            _mCutW = nameW; _mCutK = WinPx.K;
+            _mShown = new string[_mCount];
+            GUIStyle s = St(14, TextAnchor.MiddleLeft, CWhite);
+            float room = nameW - 14f;
+            for (int i = 0; i < _mCount; i++)
+            {
+                string t = _mName[i];
+                if (WidthOf(t, s) > room)
+                {
+                    int len = t.Length;
+                    while (len > 1 && WidthOf(t.Substring(0, len).TrimEnd() + "...", s) > room) len--;
+                    t = t.Substring(0, len).TrimEnd() + "...";
+                }
+                _mShown[i] = t;
+            }
         }
 
         private void DrawMenuBoard(float lw, float top, int rows, bool narrow, BoardState b, RunCategory cat, string diff)
@@ -299,6 +332,7 @@ namespace ForestOverlay.Modules
             float[] fixedW = MenuColumns.Board(narrow);
             float innerRight = lw - 14f - MGut;
             float nameW = innerRight - 14f - fixedW[0] - fixedW[1] - fixedW[2];
+            CutNames(nameW);
             float xRank = 14f, xName = xRank + fixedW[0], xTime = xName + nameW, xDelta = xTime + fixedW[1];
             T(xRank, 32f, fixedW[0], 30f, "#", 11, TextAnchor.MiddleLeft, CGrey);
             T(xName, 32f, nameW, 30f, "RUNNER", 11, TextAnchor.MiddleLeft, CGrey);
@@ -370,7 +404,7 @@ namespace ForestOverlay.Modules
             }
             int rc = r.Rank == 1 ? CGold : r.Rank == 2 ? CSilver : r.Rank == 3 ? CBronze : CGrey;
             T(xRank, y, wRank, MRow, _mRank[idx], 14, TextAnchor.MiddleLeft, rc);
-            T(xName, y, wName, MRow, _mName[idx], 14, TextAnchor.MiddleLeft, hot ? CHover : CWhite);
+            T(xName, y, wName, MRow, _mShown[idx], 14, TextAnchor.MiddleLeft, hot ? CHover : CWhite);
             T(xTime, y, wTime, MRow, _mTime[idx], 14, TextAnchor.MiddleLeft, hot ? CHover : CWhite);
             T(xDelta, y, wDelta, MRow, _mDelta[idx], 14, TextAnchor.MiddleLeft, _mDeltaCol[idx]);
             if (Click(row) && !sel) PickRun(r, b);
@@ -394,7 +428,6 @@ namespace ForestOverlay.Modules
         }
 
         private MenuPick _mp;
-        private string _mpNote = "";
 
         private MenuPick BuildMenuPick(BoardState b, CategoryRun run, OwnRunData own, bool narrow)
         {
@@ -410,6 +443,8 @@ namespace ForestOverlay.Modules
             bool isOwn = IsOwn(b, run);
             v.IsOwn = isOwn;
             int rows = own != null ? Math.Max(1, own.Rows) : 1;
+            // No runs of your own in the category: the board run's own splits, the pick column "-" (T-0625)
+            if (rows <= 1 && run.SplitsMs != null && run.SplitsMs.Length > 0) rows = run.SplitsMs.Length + 1;
             int last = rows - 1;
             v.Rows = rows;
             double[] cum = RunsBoard.Cumulative(run.SplitsMs, run.TimerMs, rows);
@@ -608,8 +643,9 @@ namespace ForestOverlay.Modules
             bool up = UploadsOn;
             ProblemModule();
             bool pr = ProblemsOn;
-            float x2 = area.xMax - _swPrW;
-            float x1 = x2 - 48f - _swUpW;
+            GUIStyle ls = St(14, TextAnchor.MiddleLeft, CWhite);
+            float x2 = area.xMax - (WidthOf("SEND PROBLEM REPORTS", ls) + 12f + WidthOf(pr ? "ON" : "OFF", ls));
+            float x1 = x2 - 48f - (WidthOf("UPLOAD TO THE WEBSITE", ls) + 12f + WidthOf(up ? "ON" : "OFF", ls));
             float y = area.y;
             if (SwitchRow(ref y, x1, area.width, "UPLOAD TO THE WEBSITE", up, TipUploadC, ref _swUpW)) SetUploads(!up);
             y = area.y;

@@ -409,6 +409,19 @@ namespace ForestOverlay.Core
             FlatScroll(_skin.verticalScrollbar, _skin.verticalScrollbarThumb, _skin.verticalScrollbarUpButton, _skin.verticalScrollbarDownButton, true);
             FlatScroll(_skin.horizontalScrollbar, _skin.horizontalScrollbarThumb, _skin.horizontalScrollbarLeftButton, _skin.horizontalScrollbarRightButton, false);
 
+            // Sliders: a visible track and a bright block on the black menu (T-0627)
+            Texture2D bar = new Texture2D(1, 16);
+            bar.hideFlags = HideFlags.HideAndDontSave;
+            for (int py = 0; py < 16; py++) bar.SetPixel(0, py, py >= 6 && py < 10 ? new Color(1f, 1f, 1f, 0.45f) : new Color(0f, 0f, 0f, 0f));
+            bar.Apply();
+            Texture2D knob = Solid(new Color(1f, 1f, 1f, 0.92f)), knobHot = Solid(new Color(0.89f, 0.765f, 0f, 1f));
+            GUIStyle hs = _skin.horizontalSlider, ht = _skin.horizontalSliderThumb;
+            StyleState(hs.normal, bar, TextColour); StyleState(hs.hover, bar, TextColour); StyleState(hs.active, bar, TextColour); StyleState(hs.focused, bar, TextColour);
+            hs.border = new RectOffset(0, 0, 6, 6); hs.padding = new RectOffset(0, 0, 0, 0); hs.margin = new RectOffset(0, 0, 0, 0); hs.fixedHeight = 0f;
+            StyleState(ht.normal, knob, TextColour); StyleState(ht.hover, knobHot, TextColour); StyleState(ht.active, knobHot, TextColour); StyleState(ht.focused, knob, TextColour);
+            ht.border = new RectOffset(0, 0, 0, 0); ht.padding = new RectOffset(0, 0, 0, 0); ht.overflow = new RectOffset(0, 0, 0, 0);
+            ht.fixedWidth = 10f; ht.fixedHeight = 16f;
+
             // Our own named styles
             _tab = new GUIStyle(b);
             StyleState(_tab.normal, _tTab, DimColour);

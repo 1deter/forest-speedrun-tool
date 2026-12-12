@@ -462,6 +462,8 @@ namespace ForestOverlay.Modules
         }
 
         // --------------------------------------------------------------
+        public override float MenuInset { get { return 12; } }
+
         public override void DrawTab(Rect area)
         {
             float w = area.width;

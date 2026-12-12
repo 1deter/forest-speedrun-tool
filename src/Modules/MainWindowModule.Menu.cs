@@ -186,7 +186,9 @@ namespace ForestOverlay.Modules
 
         private static readonly GUIContent MTitle = new GUIContent("FOREST OVERLAY");
         private static readonly GUIContent MVersion = new GUIContent("V" + OverlayPlugin.PluginVersion);
-        private static readonly GUIContent MNotPaused = new GUIContent("MULTIPLAYER: THE GAME IS NOT PAUSED");
+        private static readonly GUIContent MMultiplayer = new GUIContent("MULTIPLAYER: THE GAME IS ");
+        private static readonly GUIContent MNotPaused = new GUIContent("NOT PAUSED");
+        private float _mMpW = -1f, _mMpK = -1f;
         private static readonly GUIContent MEsc = new GUIContent("ESC");
         private static readonly GUIContent MBack = new GUIContent("BACK");
         private float _mTitleW = -1f, _mVersionW, _mEditW, _mEscW, _mBackW, _mTitleK = -1f;
@@ -215,10 +217,15 @@ namespace ForestOverlay.Modules
             MLabel(new Rect(L, ty, _mTitleW + 4f, 18f), MTitle, 15, TextAnchor.MiddleLeft, Color.white);
             MLabel(new Rect(L + _mTitleW + 12f, ty + 1f, _mVersionW + 4f, 18f), MVersion, 13, TextAnchor.MiddleLeft, MGrey);
             if (_multiplayer)
-                MLabel(new Rect(L + _mTitleW + _mVersionW + 28f, ty + 1f, 420f, 18f), MNotPaused, 13, TextAnchor.MiddleLeft, MGrey);
+            {
+                float mx = L + _mTitleW + _mVersionW + 28f;
+                MLabel(new Rect(mx, ty + 1f, 300f, 18f), MMultiplayer, 13, TextAnchor.MiddleLeft, MGrey);
+                if (_mMpW < 0f || _mTitleK != _mMpK) { _mMpK = _mTitleK; _mMpW = WinPx.CalcSize(MStyle(13, TextAnchor.MiddleLeft), MMultiplayer).x; }
+                MLabel(new Rect(mx + _mMpW, ty + 1f, 200f, 18f), MNotPaused, 13, TextAnchor.MiddleLeft, Color.white);
+            }
             HudWidgets hudw = Host.Hud.Widgets;
-            Rect hudBtn = new Rect(R - _mEditW - 2f, ty, _mEditW + 2f, 18f);
-            if (MText(hudBtn, EditHudText, 15, TextAnchor.MiddleLeft, Color.white) && hudw != null) hudw.Editing = true;
+            Rect hudBtn = new Rect(R - _mEditW - 4f, ty, _mEditW + 4f, 18f);
+            if (MText(hudBtn, EditHudText, 15, TextAnchor.MiddleRight, Color.white) && hudw != null) hudw.Editing = true;
             UiKit.Hint(hudBtn, EditHudTip);
 
             // --- tabs ---
@@ -245,7 +252,9 @@ namespace ForestOverlay.Modules
                 }
 
                 // --- the tab's area; a tab taller than it scrolls inside it (the tabs' own scroll views) ---
-                Rect body = new Rect(L, MenuFrame.ContentTop, cw, MenuFrame.ContentHeight);
+                // A tab that insets its own content by the old window's padding is pulled onto the one left edge (T-0628).
+                float inset = tabs[_active].MenuInset;
+                Rect body = new Rect(L - inset, MenuFrame.ContentTop, cw + inset, MenuFrame.ContentHeight);
                 WinPx.BeginGroup(body);
                 StallWatch.Tab(tabs[_active].Index);
                 Dropdown.BeginFrame();

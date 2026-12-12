@@ -159,6 +159,11 @@ namespace ForestOverlay.Core
         /// (the Runs tab's two switches). `area` is the line's rectangle in menu units.
         public virtual void DrawMenuFooter(Rect area) { }
 
+        /// Units this tab insets its own content from its area's left edge (the old window's
+        /// padding); the fullscreen menu shifts the area left by it so every tab starts on the
+        /// one 72-unit edge.
+        public virtual float MenuInset { get { return 0f; } }
+
         public virtual void Shutdown() { }
     }
 }

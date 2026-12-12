@@ -546,7 +546,7 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < rows; i++)
             {
                 GUIContent label = i < ChoiceLabels.Length ? ChoiceLabels[i] : tools.ChoiceLabels[i - ChoiceLabels.Length];
-                bool on = UiKit.Toggle(new Rect(10, y, w - 10, 22), i == ci, label);
+                bool on = UiKit.Toggle(new Rect(0, y, w, 22), i == ci, label);
                 if (on && i != ci)
                 {
                     _choiceCfg.Value = ChoiceNames[i];
@@ -556,7 +556,7 @@ namespace ForestOverlay.Modules
             }
             GUIContent hint = ci < ChoiceHints.Length ? ChoiceHints[ci] : tools.ChoiceHints[ci - ChoiceHints.Length];
             y += UiText.Note(10, y, w - 10, hint) + 4f;
-            if (Ctx.Run.Active) y += UiText.Draw(10, y, w - 10, tools.RunModeText) + 4f;
+            if (Ctx.Run.Active) y += UiText.Draw(0, y, w, tools.RunModeText) + 4f;
             y += UiText.Draw(0, y, w, _nextDeathText) + 10f;
 
             // How a reload goes: every choice but the game's own death can
