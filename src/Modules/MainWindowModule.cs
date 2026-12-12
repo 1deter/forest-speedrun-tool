@@ -169,6 +169,7 @@ namespace ForestOverlay.Modules
             if (_rects.Switch(want, cur, out next)) _windowRect = new Rect(next.X, next.Y, next.W, next.H);
             _asking = want == WindowMode.Ask;
             _fullscreenNow = want == WindowMode.Normal && Mode == UiMode.Window && !_search;
+            Dropdown.MenuLook = _fullscreenNow;   // the lists drawn in it open over their box
             if (_fullscreenNow) { DrawFullscreen(windowId); return; }
             if (_pauseEntry != null && _pauseEntry.OverlayOpen) DrawBacking();
             if (Mode == UiMode.Panels && want == WindowMode.Normal && !_search) { DrawPanelsMode(windowId); return; }

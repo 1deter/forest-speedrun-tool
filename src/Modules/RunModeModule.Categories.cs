@@ -182,14 +182,6 @@ namespace ForestOverlay.Modules
 
         private RunCategory Picked { get { return RunCategory.Find(_categories, _pickedCfg.Value); } }
 
-        private void Pick(int step)
-        {
-            if (_categories.Count == 0) return;
-            int i = _categories.IndexOf(Picked);
-            i = i < 0 ? (step > 0 ? 0 : _categories.Count - 1) : (i + step + _categories.Count) % _categories.Count;
-            SetPicked(_categories[i]);
-        }
-
         private void SetPicked(RunCategory cat)
         {
             bool changed = _pickedCfg.Value != cat.Id;
@@ -306,7 +298,7 @@ namespace ForestOverlay.Modules
                 _catText.text = shown != null ? "Category: " + shown.Label + ". " + Describe(shown) +
                                                 " (A run spot uses its own category.)"
                               : _categories.Count == 0 ? "Category: none - no categories yet."
-                              : "Category: none picked - pick one with < >.";
+                              : "Category: none picked - pick one from the list.";
             _catStatusText.text = _catStatus;
         }
 
@@ -315,17 +307,47 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent CheckNowTip = new GUIContent(
             "Ask the website for the run categories now. Settings > Network can refresh them by itself.");
 
+        private readonly Dropdown _ddCat = new Dropdown();
+        private DropdownItem[] _catItems = new DropdownItem[0];
+        private List<RunCategory> _catItemsFor;
+        private int _catItemsVersion;
+
+        // A cheap stamp of what the list's rows say (a republished category changes its version).
+        private int CatStamp()
+        {
+            int sum = 0;
+            for (int i = 0; i < _categories.Count; i++) sum += _categories[i].Version;
+            return sum;
+        }
+
+        private void BuildCatItems()
+        {
+            _catItemsFor = _categories;
+            _catItemsVersion = CatStamp();
+            _catItems = new DropdownItem[_categories.Count];
+            for (int i = 0; i < _catItems.Length; i++) _catItems[i] = DropdownItem.Option(_categories[i].Label);
+        }
+
+        /// The open category list, drawn last on the page over everything; its pick is made here.
+        public void DrawMenus(float viewTop, float viewBottom)
+        {
+            int p = _ddCat.DrawMenu(viewTop, viewBottom);
+            if (p >= 0 && p < _categories.Count) SetPicked(_categories[p]);
+        }
+
         private float DrawCategories(float y, float w)
         {
             if (!Ctx.Run.Active)
             {
-                if (WinPx.Button(new Rect(0, y + 2, 28, 22), "<")) Pick(-1);
-                if (WinPx.Button(new Rect(32, y + 2, 28, 22), ">")) Pick(1);
+                if (!ReferenceEquals(_catItemsFor, _categories) || _catItems.Length != _categories.Count || _catItemsVersion != CatStamp())
+                    BuildCatItems();
+                _ddCat.SetItems(_catItems);
+                _ddCat.Draw(0, y + 2, _categories.IndexOf(Picked), "pick a category");
                 // Automatic refresh off (Settings > Network, T-0326).
                 if (!Ctx.Network.Refresh.Value)
                 {
                     GUI.enabled = !_fetching;
-                    Rect checkR = new Rect(64, y + 2, 90, 22);
+                    Rect checkR = new Rect(_ddCat.Width + 8f, y + 2, 90, 22);
                     if (WinPx.Button(checkR, CheckNowText))
                     {
                         Ctx.Log.LogInfo("Run mode: categories Check now.");
@@ -334,7 +356,7 @@ namespace ForestOverlay.Modules
                     UiKit.Hint(checkR, CheckNowTip);
                     GUI.enabled = true;
                 }
-                y += 28f;
+                y += _ddCat.Height + 6f;
             }
             y += UiText.Draw(0, y, w, _catText) + 2f;
             if (!Ctx.Run.Active && _catStatusText.text.Length > 0) y += UiText.DrawDim(0, y, w, _catStatusText) + 4f;
