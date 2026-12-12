@@ -37,7 +37,8 @@ namespace ForestOverlay.Data
     /// One zip of a bundle, ready to be written.
     public sealed class AssembledZip
     {
-        /// "" for a bundle in one zip, "_p1", "_p2"... for a split one (added to the file name).
+        /// "" for a bundle in one zip, "_p1of3", "_p2of3"... for a split one
+        /// (added to the file name; the count tells a launch whether every part was written).
         public string Suffix = "";
         public List<ZipItem> Items = new List<ZipItem>();
         public ProblemMeta Meta = new ProblemMeta();
@@ -69,7 +70,7 @@ namespace ForestOverlay.Data
             for (int g = 0; g < groups.Count; g++)
             {
                 AssembledZip z = new AssembledZip();
-                z.Suffix = groups.Count > 1 ? "_p" + (g + 1) : "";
+                z.Suffix = groups.Count > 1 ? ProblemFiles.PartSuffix(g + 1, groups.Count) : "";
                 StringBuilder index = new StringBuilder();
                 index.Append("Problem bundle\nPlugin: v").Append(pluginVersion).Append("\nInstall: ").Append(installId)
                      .Append("\nMade (UTC): ").Append(nowUtc.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture))
@@ -139,14 +140,56 @@ namespace ForestOverlay.Data
             return fileName.Substring(ClosingPrefix.Length, fileName.Length - ClosingPrefix.Length - ClosingSuffix.Length);
         }
 
-        /// Its zip (or a part of it) is in pending already (names of the files there).
+        public static string PartSuffix(int part, int parts)
+        {
+            return "_p" + part.ToString(CultureInfo.InvariantCulture) + "of" + parts.ToString(CultureInfo.InvariantCulture);
+        }
+
+        /// Its zip, or every part of a split one, is in pending already (names
+        /// of the files there). Some parts only (a worker stopped by a quit
+        /// between two parts, T-0621) is not done: the bundle is made again,
+        /// and StrayParts names the parts to delete so none goes twice. A
+        /// part named "_pN" by v0.24.459 and older carries no count and counts as done.
         public static bool IsDone(string stem, IEnumerable<string> pendingNames)
         {
+            int parts = 0;
+            List<int> seen = new List<int>();
             foreach (string n in pendingNames)
-                if (n.EndsWith(".zip", StringComparison.Ordinal) &&
-                    (n == stem + ".zip" || (n.StartsWith(stem + "_p", StringComparison.Ordinal))))
-                    return true;
-            return false;
+            {
+                if (n == stem + ".zip") return true;
+                int part, of;
+                if (!ParsePart(stem, n, out part, out of)) continue;
+                if (of == 0) return true;   // the old naming
+                parts = of;
+                if (!seen.Contains(part)) seen.Add(part);
+            }
+            return parts > 0 && seen.Count >= parts;
+        }
+
+        /// The part zips of `stem` in pending (names), for a bundle that is made again.
+        public static List<string> StrayParts(string stem, IEnumerable<string> pendingNames)
+        {
+            List<string> found = new List<string>();
+            foreach (string n in pendingNames)
+            {
+                int part, of;
+                if (ParsePart(stem, n, out part, out of)) found.Add(n);
+            }
+            return found;
+        }
+
+        /// "<stem>_p<part>of<of>.zip" (or "<stem>_p<part>.zip", of = 0).
+        private static bool ParsePart(string stem, string name, out int part, out int of)
+        {
+            part = 0; of = 0;
+            string head = stem + "_p";
+            if (name == null || !name.StartsWith(head, StringComparison.Ordinal) || !name.EndsWith(".zip", StringComparison.Ordinal)) return false;
+            string mid = name.Substring(head.Length, name.Length - head.Length - 4);
+            int at = mid.IndexOf("of", StringComparison.Ordinal);
+            string a = at < 0 ? mid : mid.Substring(0, at);
+            if (!int.TryParse(a, NumberStyles.None, CultureInfo.InvariantCulture, out part) || part < 1) return false;
+            if (at < 0) return true;
+            return int.TryParse(mid.Substring(at + 2), NumberStyles.None, CultureInfo.InvariantCulture, out of) && of >= part;
         }
     }
 }
