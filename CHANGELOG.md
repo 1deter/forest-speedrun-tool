@@ -5,6 +5,15 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+## v0.24.457 - 2026-12-12
+
+- The overlay is now a fullscreen menu: F2 pauses the game and opens it, Esc or BACK returns. It also opens from FOREST OVERLAY in the game's pause menu, and F2 works on the title screen.
+- Runs tab redesigned: the board and a run's splits side by side, compare against any run on the board.
+- Clicks in the menu no longer reach the game's buttons behind it.
+- The HUD hides on loading screens, the new-game black screen and the title screen; the title shows the tool's version beside the game's build number.
+- No run mode switch: the run file alone runs official runs, with the practice file loaded it is practice. F9 is gone.
+- Practice: Reload save on death is now Reload spot on death.
+
 ## v0.24.456 - 2026-12-11
 
 - The 'click again within 3 s' line under Capture here, Delete and Delete from the website now goes away when the button stops asking Sure?.
