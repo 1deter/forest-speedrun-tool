@@ -319,7 +319,21 @@ namespace ForestOverlay.Modules
             }
             if (Ctx.Timer != null) Ctx.Timer.ArmRunStart(seg, "run start");
             else Ctx.Log.LogWarning("Run mode: no run timer - the new game's clock is not armed.");
+            PrimeFirstInput();
             StartAttempt(NewGameFrom(preset, cat) + ", " + RunIntegrity.Describe(), cat.Name);
+        }
+
+        // A key held when control arrives starts the clock at control
+        // (author 2026-12-12, T-0536): without this a key held through the
+        // load walked the player with the clock still armed (the event is a
+        // rising edge). After the arming - the reader polls before the
+        // modules tick, so the event lands in the next frame.
+        private void PrimeFirstInput()
+        {
+            WorldEvents we = Ctx.WorldEvents;
+            if (we == null) return;
+            we.RearmFirstInput();
+            if (we.AnyInputNow()) Ctx.Log.LogInfo("Run mode: clock primed - a key held now starts it.");
         }
 
         private string NewGameFrom(RunPreset p, RunCategory cat)
