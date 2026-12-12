@@ -37,7 +37,8 @@ namespace ForestOverlay.Modules
 
         /// Off until asked for: otherwise every teleport arms a run whether
         /// or not one was wanted.
-        public bool Enabled;
+        /// Practice mode is the practice file being loaded (T-0574): always on here, no switch.
+        public bool Enabled { get { return true; } }
 
         // The timer of record (RunTimerModule, Core, registered before this
         // module): the clock, the attempts, the splits panel. This module is
@@ -54,7 +55,7 @@ namespace ForestOverlay.Modules
         private ConfigEntry<bool> _autoRestart;
         // Kept across launches (runner maks, twice: practice mode and run
         // lines came back off; v0.24.191).
-        private ConfigEntry<bool> _practiceModeCfg, _showLinesCfg, _ownLineLiveCfg, _keepDoneCfg;
+        private ConfigEntry<bool> _showLinesCfg, _ownLineLiveCfg, _keepDoneCfg;
         private ConfigEntry<string> _compareCfg;
         private float _autoRestartAt;
 
@@ -120,13 +121,10 @@ namespace ForestOverlay.Modules
                 "Restart the spot (as F7 does, start state included) as soon as a timed run finishes. " +
                 "The time shows on screen for a moment.");
 
-            _practiceModeCfg = ctx.Config.Bind("Runs", "PracticeMode", false,
-                "Practice mode (F9) on: teleporting to a timed segment arms a run. Kept across launches.");
             _showLinesCfg = ctx.Config.Bind("Runs", "RunLines", true, "Draw the run lines (yours and the comparison's).");
             _compareCfg = ctx.Config.Bind("Runs", "CompareTo", "Best",
                 "The comparison picked in the Runs tab: Best, Last, Average or BestSegments.");
-            Enabled = _practiceModeCfg.Value;
-            if (Enabled) _timer.Status = "on - go to a timed segment in Practice";
+            _timer.Status = "on - go to a timed segment in Practice";
             _showLines = _showLinesCfg.Value;
             try
             {
@@ -172,7 +170,6 @@ namespace ForestOverlay.Modules
 
         public override void RegisterHotkeys(HotkeyMap map)
         {
-            map.Add("run.toggleMode", KeyCode.F9, "Practice mode on / off", ToggleMode);
             map.Add("run.restartCheckpoint", KeyCode.None, "Restart from checkpoint (the last one used, else the latest)", RestartFromCheckpointKey);
             map.Add("tab.runs", KeyCode.None, "Open Runs tab", OpenMyTab);
             map.Add("run.replayCamera", KeyCode.None, "Replay camera on / off (watch the comparison run)", ToggleReplayCamera);
@@ -188,52 +185,6 @@ namespace ForestOverlay.Modules
         }
 
         // ------------------------------------------------------------------
-        private void ToggleMode()
-        {
-            _turnedOnByRestart = false;   // F9 since: the Restart's words no longer apply
-            Enabled = !Enabled;
-            if (_practiceModeCfg != null && _practiceModeCfg.Value != Enabled) _practiceModeCfg.Value = Enabled;
-
-            // A run mode run keeps its timer either way: F9 off would abort
-            // the run, F9 on re-arm it mid-run.
-            if (!RunTiming.ToggleTouchesRun(_timer.ArmSource, Ctx.Run.Active))
-            {
-                _timer.Status = Enabled ? "practice mode on - this run is timed by run mode"
-                                  : "practice mode off - run mode still times this run";
-                return;
-            }
-
-            if (!Enabled)
-            {
-                _timer.PracticeSwitchedOff();
-                return;
-            }
-
-            _timer.Status = "on - go to a timed segment in Practice";
-            OnPlacedAtSpot();
-        }
-
-        /// The Practice tab's copy of the toggle (its start strip, T-0256).
-        public void TogglePracticeMode() { ToggleMode(); }
-
-        /// A runner's Restart on a timed segment with practice mode off
-        /// (Modules/PracticeModule, T-0256): on, without arming here - the
-        /// restart's placement arms it at the spot. Never reached in run
-        /// mode (its Restart of a plain spot is refused, a run spot is run
-        /// mode's to time - Data/RunTiming).
-        public void TurnOnForRestart(Segment s)
-        {
-            if (Enabled) return;
-            Enabled = true;
-            if (_practiceModeCfg != null && !_practiceModeCfg.Value) _practiceModeCfg.Value = true;
-            _timer.Status = "practice mode turned on by Restart - '" + s.Name + "' is timed";
-            _turnedOnByRestart = true;
-            Ctx.Log.LogInfo("Run '" + s.Id + "': practice mode turned on by Restart.");
-        }
-
-        // Set by TurnOnForRestart, said and cleared by the arming that follows.
-        private bool _turnedOnByRestart;
-
         /// Called when the player is placed at the current entry: who times
         /// it is decided here (F9, or a run spot's run start in run mode); the
         /// timer arms it.
@@ -530,11 +481,7 @@ namespace ForestOverlay.Modules
             float w = _tabW;
 
             // --- the essentials, always in view ----------------------------------
-            Rect modeR = new Rect(0, 2, 140, 22);
-            bool on = UiKit.Toggle(modeR, Enabled, " Practice mode");
-            if (on != Enabled) ToggleMode();
-            UiKit.Hint(modeR, TipPracticeMode);
-            WinPx.Label(new Rect(150, 2, w - 160, 22), _segmentText);
+            WinPx.Label(new Rect(0, 2, w, 22), _segmentText);
 
             Rect restartR = new Rect(0, 30, 110, 26);
             if (UiKit.PrimaryButton(restartR, TextRestart)) Restart();
@@ -646,8 +593,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TextReplay = new GUIContent("Ghost and replay");
         private static readonly GUIContent SummaryOn = new GUIContent("on");
         private static readonly GUIContent SummaryOff = new GUIContent("off");
-        private static readonly GUIContent TipPracticeMode = new GUIContent("Practice mode makes the overlay's tools usable; the HUD says PRACTICE once one is used.");
-        private static readonly GUIContent TipRestart = new GUIContent("Back to the spot selected in Practice, with its start state (F7). On a timed segment it arms the run, turning practice mode on.");
+        private static readonly GUIContent TipRestart = new GUIContent("Back to the spot selected in Practice, with its start state (F7). On a timed segment it arms the run.");
         private static readonly GUIContent TipSplit = new GUIContent("Split by hand, or finish the run (F12).");
         private static readonly GUIContent TipAbort = new GUIContent("Throw the run away without saving a time ([).");
         private static readonly GUIContent TipCompare = new GUIContent("What the delta, the ghost and the lines compare against.");

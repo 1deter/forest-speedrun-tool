@@ -281,7 +281,7 @@ to the attempt (run-mode.md *Not yet*; T-0281's answer: link it).
   (Best, Last, Average, Best segments, or a board run: "Compared to:
   <runner> <time>"), as a dropdown, not < > arrows (docs/ux.md 23a). The
   cycle key walks the board runs too.
-- **Run file, the board fold:** one fold, **Board**, below Start run mode
+- **Run file, the board fold:** one fold, **Board**, below START RUN
   and the findings (the start and the last result stay on top), **closed
   by default**, its header carrying your rank and PB ("Board · #14 ·
   12:31"). Open: the top 10 green runs (rank, runner, time; the date on

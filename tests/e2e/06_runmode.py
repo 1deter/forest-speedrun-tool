@@ -56,7 +56,6 @@ def attempt(t, spot, mode):
             if not (name == "Flags" and "test bridge" in v):
                 bad.append("%s: %s" % (name, v))
     t.check(not bad, "%s: no NOT OK but the bridge's flag" % mode, "; ".join(bad))
-    g.run("call %s %s.EndRunMode" % (e2e.PLUGIN, rm))
 
 
 def run(t):
@@ -75,6 +74,5 @@ run      = Any%%
         for spot, mode, state in SPOTS:
             attempt(t, spot, mode)
     finally:
-        g.run("call %s %s.EndRunMode" % (e2e.PLUGIN, g.mod("runmode")), errors_ok=True)
         e2e.to_title(t)
         e2e.load_slot(t)  # leave the game in Slot 1's world, as the suite found it

@@ -3,14 +3,14 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     // Who times a timed spot (Modules/PracticeRunModule).
     //
-    // Practice mode (F9) arms a run on every placement at a timed spot. A
+    // Practice mode (the practice file loaded, T-0574: no switch) arms a run on every placement at a timed spot. A
     // run spot's Restart in run mode is a run (docs/run-mode.md): it arms
     // the spot's timer whatever F9 says - a new runner who never pressed
     // F9 still gets split times in the attempt log, the splits and the
     // results panel. That arming belongs to run mode: it never writes the
-    // runner's PracticeMode setting, never turns on what F9 gates besides
+    // practice state, never turns on what practice mode gates besides
     // timing (run lines, auto-restart, the practice revive), and ends with
-    // run mode - back to the runner's own F9 state.
+    // run mode - back to the runner's own practice state.
     // ------------------------------------------------------------------
     public enum ArmSource
     {

@@ -32,17 +32,9 @@ end      = zone %.2f %.2f %.2f 3.00
 split    = Finish
 """ % (SPAWN + START + CHECK + END))
     run = g.mod("practicerun")
-    # The run arms only with practice mode on ([Runs] PracticeMode): on for
-    # the journey, back as found after (the suite compares the config).
-    was_on = g.get(e2e.PLUGIN, run + ".Enabled") == "True"
-    if not was_on:
-        g.run("call %s %s.TogglePracticeMode" % (e2e.PLUGIN, run))
-        t.check(g.get(e2e.PLUGIN, run + ".Enabled") == "True", "practice mode on for the run")
-    try:
-        timed(t, g, run)
-    finally:
-        if not was_on and g.get(e2e.PLUGIN, run + ".Enabled") == "True":
-            g.run("call %s %s.TogglePracticeMode" % (e2e.PLUGIN, run))
+    # Practice mode is the practice file being loaded: always on.
+    t.check(g.get(e2e.PLUGIN, run + ".Enabled") == "True", "practice mode on (the practice file is loaded)")
+    timed(t, g, run)
 
 
 def timed(t, g, run):

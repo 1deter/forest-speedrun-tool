@@ -39,8 +39,8 @@ advantage.
 
 - **Automatic, fully locked.** Every new game from the title screen is a run
   attempt. Practice features are *locked*, not just marked, so an accident
-  cannot spoil a run. Leaving takes a two-click *End run mode* (Runs tab), or
-  loading a save instead of starting a new game. Practice earlier in the
+  cannot spoil a run. There is no End run mode (T-0574): a game loaded
+  any other way ends it, and the title screen is a reset. Practice earlier in the
   session does not block a run; the report notes it.
 - **Back to the title screen = a reset** (author). The next new game is the
   next attempt. Run mode stays on in between.
@@ -58,7 +58,7 @@ advantage.
   attempt and the next starts the way the run started - a new-game run
   skips the death and starts the same new game (its difficulty and spawn;
   `DeathOutcome.RestartRun`, `Core/IRunRestart`; Hard Survival too, no
-  save being reloaded), a run started by hand reloads the save and that
+  save being reloaded), a run started from a run spot reloads the save and that
   load starts the next; the boss fight always restarts, and the only other
   toggle is *Restart on the second death instead of the first* (the
   capture). The practice revive (back to a spot)
@@ -113,11 +113,10 @@ advantage.
 **Only the run file starts an official run** (author, 2026-12-08, T-0474;
 decisions.md *Refactor and race build*): while the practice file
 (`ForestOverlay.Practice.dll`) is loaded - the Practice profile with the
-file installed - run mode starts no attempt at all, by hand or from a run
+file installed - run mode starts no attempt at all, from a new game or a run
 spot, so nothing official is uploaded. `RunModeModule.OfficialRunsAllowed`
-is false; Start run mode is drawn greyed with a one-line reason (placeholder
-words, `RunModeModule.PackBlockedText` in `DrawSection`; greyed or hidden is
-forest-ux's call, `HideRefusedStart`), and a run spot's Restart loads its
+is false; the old window's start button is hidden and START RUN's blocked
+reason is `RunModeModule.PackBlockedText`, and a run spot's Restart loads its
 save as practice (`Run mode: '<name>' loads as practice - ...`). Practice
 timed runs and ghosts are unchanged. Official runs come from the run file
 alone or the Race profile (which never loads the practice file); the
@@ -233,8 +232,9 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   the same new game at once (T-0617; log `Run mode: restart on death`,
   `new game start (death)`); the title screen is a reset as today;
   a game loaded any other way ends run mode. A category without `start =
-  newgame` keeps Start run mode by hand; with the practice file loaded
-  nothing starts (F7 is the practice file's). Logs: `Run mode: new game
+  newgame` cannot be started (T-0574: no start by hand; START RUN is blocked with
+  "This category has no new game to start, so it can't be run here yet.");
+  with the practice file loaded nothing starts (F7 is the practice file's). Logs: `Run mode: new game
   pick`, `new game start (<how>)`, then `attempt n started`.
 - **A run preset** is the game's own save held in the start state file:
   the `.fosave`'s `resume` line is a slot's `__RESUME__` text verbatim
@@ -277,11 +277,13 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   the next starts after the load. Only a run spot's Restart is allowed in
   run mode; every other one stays locked. The title screen is a reset too
   (Restart from it works - v0.24.212's title load).
-- **A run spot's timer runs whatever F9 says** - its run start arms the timed segment (splits in the attempt log, the splits panel, the results panel) with practice mode off; the saved F9 setting is untouched, nothing else F9 gates turns on (run lines, auto-restart, the practice revive), F9 mid-run leaves the run alone, and End run mode goes back to the runner's own F9 state (`Data/RunTiming`).
+- **A run spot's timer** - its run start arms the timed segment (splits in the attempt log, the splits panel, the results panel). There is no practice-mode switch (T-0574): the practice file loaded *is* practice mode (timing on, always), the run file alone has no practice tool (`Data/RunTiming`).
 - **A game loaded any other way** (the menu, a new game) ends run mode.
-- **The fallback: Start run mode** (Runs tab) for a category with no run
-  spot - the attempt starts in the game as it is; after a reset, the next
-  game loaded (new or saved) is the next attempt.
+- **No start by hand** (author, 2026-12-12, T-0574): the run file alone runs
+  only new-game categories (and run spots); Start / End run mode and the
+  practice-mode switch (F9) are gone. Which files are installed decides:
+  run file alone = official runs with the anti-cheat checks, practice file
+  loaded = practice (the report's `practicepack` line, the HUD).
 - **A new game no longer starts a run** (phase 1's trigger, removed).
 - **The game mode follows the start state** (v0.24.211; since T-0469
   the save's own name decides, through Resume): a Creative preset in a
@@ -484,7 +486,7 @@ Decided with the author (2026-10-02):
 - **Categories follow speedrun.com's** ("as long as it follows the
   speedrun.com categories i don't care"): one per category x subcategory
   value (Any% - Normal, ...). A run spot's `run = ...` names its category
-  (id or name) and wins; the Runs tab's pick is for Start run mode only.
+  (id or name) and wins; the Runs tab's pick is for START RUN only.
 - **speedrun.com sync**: daily + "Check speedrun.com now". New ones are
   drafts; a category nobody edited follows speedrun.com by itself; an
   edited one shows "speedrun.com changed this" (before / now) with Accept
@@ -747,7 +749,7 @@ naming the method. The build plan for the gaps: `tasks/notes/T-0414.md`.
 | Splice of two attempts | yes (site) | attempt A's code `YQZW` found in A's log (step 34), not in B's; B's `VAD7` in B's | - |
 | Edited start state behind a run spot (the spot names one hash, the file is another) | **built, live check pending** (F4) | the log warns "the start state file ... is not the one the segment expects (12345678)", the attempt starts and reports `start state 12345678` | the report and the chain name the state loaded; a mismatch is a flag. Start states are named by SHA-256 now (author, D4) |
 | An own run spot anywhere (`run = Any%` on any spot) | site task | the report names "own spot", the site does not compare it with the category's `spot =` | red and rejected for a category that names another spot (author, D2): T-0453 |
-| Practice, then *Start run mode* by hand at a late point | **built, live check pending** (D3) | only "Practice was used before this attempt" (a note) | a flag (author, D3); every run by hand says "not from a category spot" on the HUD |
+| Practice, then *Start run mode* by hand at a late point | gone (T-0574: no start by hand) | - | - |
 | BepInEx plugin (explorer tools: UnityExplorer, RuntimeUnityEditor are plugins) | yes | "Mods Detected: RedTeam Probe" on every attempt | - |
 | Foreign Harmony patch mid-attempt | yes | "another mod patched the game during the attempt: ItemDatabase.ItemIdByName (by redteam.cheat)" | - |
 | Harmony patch whose id starts with our GUID (`com.deter.forestoverlay.cheat`) | **built, live check pending** (F5) | not in `ForeignPatches` | ours = owner prefix **and** the patch method in our assembly (every one of ours is, live) |

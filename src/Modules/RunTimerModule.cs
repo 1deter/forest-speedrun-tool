@@ -352,17 +352,6 @@ namespace ForestOverlay.Modules
             }
         }
 
-        /// F9 went off under a run the practice file timed.
-        public void PracticeSwitchedOff()
-        {
-            RecordUnfinished("practice mode off");
-            Run.Abort();
-            HasDelta = false;
-            Run.PracticeOff();
-            _l.Dropped(DropKind.PracticeOff);
-            Status = "practice mode off";
-        }
-
         /// The runner's abort ([): kept as an unfinished attempt, the spot
         /// armed again.
         public void AbortRun()

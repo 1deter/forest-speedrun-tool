@@ -41,14 +41,14 @@ namespace ForestOverlay.Data
         private static readonly string[] ExactIds =
         {
             "dump.write", "panel.explorer", "tab.qa",
-            "run.toggleMode", "run.restartCheckpoint",
+            "run.restartCheckpoint",
             "panel.main",
             "debug.trajectory",
         };
         private static readonly int[] ExactGroups =
         {
             Developer, Developer, Developer,
-            Practice, Practice,
+            Practice,
             Window,
             Developer,   // the trajectory preview is Experimental (author, 2026-10-11)
         };

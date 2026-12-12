@@ -162,7 +162,7 @@ namespace ForestOverlay.Modules
                 if (!OfficialRunsAllowed) return PackBlockedText.text;
                 RunCategory cat = Picked;
                 if (cat == null) return "Pick a category first.";
-                if (!cat.StartsAsNewGame) return "";   // started by hand: Start run mode
+                if (!cat.StartsAsNewGame) return NoStartText;
                 RefreshNewGamePick();
                 return NewGamePick.BlockedReason(cat, _ngDifficulty, _ngSpawn) ?? "";
             }
@@ -177,25 +177,14 @@ namespace ForestOverlay.Modules
         /// Run mode is on (an attempt may or may not be open).
         public bool RunModeOn { get { return Ctx.Run.Active; } }
 
-        /// The Start / Reset click: a new game for a new-game category, else run mode by hand.
+        /// Why a category with no new-game start cannot be started (T-0574: no start by hand).
+        private const string NoStartText = "This category has no new game to start, so it can't be run here yet.";
+
+        /// The Start / Reset click: a new game for a new-game category.
         public void StartRun()
         {
             RunCategory cat = Picked;
             if (cat != null && cat.StartsAsNewGame) StartNewGame("button");
-            else StartByHand();
-        }
-
-        /// End run mode takes two clicks: the first arms it (EndConfirming), the second ends.
-        public bool EndConfirming { get { return Time.unscaledTime < _confirmUntil; } }
-
-        /// One click of End run mode; true when it ended run mode.
-        public bool EndRunModeClick()
-        {
-            if (!Ctx.Run.Active) return false;
-            if (EndConfirming) { _confirmUntil = 0f; EndRunMode(); return true; }
-            _confirmUntil = Time.unscaledTime + 4f;
-            _nextText = 0f;
-            return false;
         }
 
         /// The last attempt's report: only its NOT OK findings, one line each
@@ -294,7 +283,6 @@ namespace ForestOverlay.Modules
             _newGame = preset;
             _ngCat = cat;
             _newGameMode = true;
-            _byHand = false;
             _runSpot = null;
             _spotStarting = true;
             CheckCategoriesSoon();

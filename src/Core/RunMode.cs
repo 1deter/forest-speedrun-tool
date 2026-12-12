@@ -164,7 +164,7 @@ namespace ForestOverlay.Core
             if (!_refusedAt.TryGetValue(what, out last) || Time.unscaledTime - last > 3f)
             {
                 _refusedAt[what] = Time.unscaledTime;
-                _notice.Show("Run mode: " + what + " is locked during a run. End run mode in the Runs tab to practise.", 6f);
+                _notice.Show("Run mode: " + what + " is locked during a run.", 6f);
                 _log.LogInfo("Run mode: refused " + what + ".");
             }
             return true;
@@ -173,7 +173,7 @@ namespace ForestOverlay.Core
         /// Text for a refused action shown under its button.
         public string RefusedText(string what)
         {
-            return what + " is locked during a run (End run mode in the Runs tab).";
+            return what + " is locked during a run .";
         }
 
         // A Mark during a run means an entry point without a lock: the run

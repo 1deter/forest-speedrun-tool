@@ -627,11 +627,10 @@ namespace ForestOverlay.Modules
                 if (_savestates.Busy) { _status = "A savestate action is still running."; return; }
                 if (s.KeepLoaded && RestartKept(s, false, cause)) return;
 
-                string turnedOn = TurnPracticeOnFor(s, false, from);
                 _current = s;
                 PlaceCause.Set(cause ?? "start-state restore");
                 if (OnRestartStarting != null) OnRestartStarting();
-                RestartStatus(s, from, turnedOn + (s.StartRestoreWithLoad ? "Full load..." : "Quick load..."));
+                RestartStatus(s, from, (s.StartRestoreWithLoad ? "Full load..." : "Quick load..."));
                 Ctx.Log.LogInfo("Restart '" + s.Id + "': restoring its start state " + (s.StartRestoreWithLoad ? "with a load." : "in place."));
                 if (s.KeepLoaded) _keep.Restoring(s.Id);
                 else _keep.Drop("another spot was restored");
@@ -663,10 +662,8 @@ namespace ForestOverlay.Modules
             }
 
             if (_savestates != null) Ctx.Log.LogInfo("Restart '" + s.Id + "': no start state - teleport only.");
-            string on = TurnPracticeOnFor(s, false, from);
             PlaceCause.Set(cause ?? "F7 restart");
             PlaceAt(s, true);
-            if (on.Length > 0) RestartStatus(s, from, on.TrimEnd());
         }
 
         /// A run spot's Restart (T-0469): its start state through the game's
@@ -720,13 +717,12 @@ namespace ForestOverlay.Modules
             // 2026-12-08, T-0474): the spot's save loads the same way and a
             // timed spot is timed as practice, like any other spot.
             bool official = _runMode.OfficialRunsAllowed;
-            string turnedOn = TurnPracticeOnFor(s, official, from);
             _current = s;
             PlaceCause.Set(cause ?? "run start");
             if (OnRestartStarting != null) OnRestartStarting();
             _runMode.SpotRunStarting(s);
             _keep.Drop("a run started");
-            RestartStatus(s, from, turnedOn + (official ? "Starting a run..." : preset.IsNewGame ? "Starting a new game..." : "Loading its game save..."));
+            RestartStatus(s, from, (official ? "Starting a run..." : preset.IsNewGame ? "Starting a new game..." : "Loading its game save..."));
             Ctx.Log.LogInfo("Restart '" + s.Id + "': a " + s.RunCategory + " run - " +
                             (preset.IsNewGame ? "the game's own new game (" + preset.Describe() + ")."
                                               : "its start state (" + (preset.IsPreset ? "a preset save" : "a capture") + ") through the game's own load."));
@@ -756,20 +752,6 @@ namespace ForestOverlay.Modules
             _selectedIdAtPlace = _selected != null ? _selected.Id : null;
             _status = "-> " + s.Name + " (where its save puts you)";
             if (OnPlacedAtSpot != null) OnPlacedAtSpot();
-        }
-
-        /// A runner's Restart on a timed segment with practice mode off turns
-        /// it on (author, 2026-10-10, T-0256: starting a segment should not
-        /// need a trip to the Runs tab). "" when nothing changed, else the
-        /// words that go before the restart's own message. With the window
-        /// closed (F7) it is said on screen as well.
-        private string TurnPracticeOnFor(Segment s, bool runStart, RestartFrom from)
-        {
-            if (from == RestartFrom.Auto || _runs == null) return "";
-            if (!StartStrip.TurnsPracticeOn(s.IsTimed, runStart, _runs.Enabled)) return "";
-            _runs.TurnOnForRestart(s);
-            if (!Host.AnyPanelOpen()) Ctx.Notice.Show("Practice mode turned on - '" + s.Name + "' is timed.", 5f);
-            return "Practice mode turned on. ";
         }
 
         /// What a restart says, under the control that started it: the
@@ -1256,9 +1238,7 @@ namespace ForestOverlay.Modules
         private RunRecorder.RunState _stripState;
         private static readonly GUIContent TextStripRestart = new GUIContent("Restart");
         private static readonly GUIContent TipStripRestart = new GUIContent(
-            "Restore the selected spot's start state and go there (F7). On a timed segment it arms the run, turning practice mode on if it is off.");
-        private static readonly GUIContent TipStripPractice = new GUIContent(
-            "Practice mode (F9) - the same switch as on the Runs tab: it times the segments and makes the overlay's tools usable.");
+            "Restore the selected spot's start state and go there (F7). On a timed segment it arms the run.");
 
         /// Draws the strip; returns where the rest of the tab starts.
         private float DrawStartStrip(float w)
@@ -1274,15 +1254,7 @@ namespace ForestOverlay.Modules
             GUI.enabled = true;
             UiKit.Hint(r, TipStripRestart);
 
-            float right = 6f;
-            if (_runs != null)
-            {
-                Rect m = new Rect(w - 136, 6, 130, 22);
-                bool on = UiKit.Toggle(m, _runs.Enabled, " Practice mode");
-                if (on != _runs.Enabled) _runs.TogglePracticeMode();
-                UiKit.Hint(m, TipStripPractice);
-                right = 142f;
-            }
+            const float right = 6f;
 
             const float tx = 110f;
             float y = 8f + UiText.Draw(tx, 8, w - tx - right, _stripText);
@@ -3393,7 +3365,7 @@ namespace ForestOverlay.Modules
 
                 _importStatus.text = "Made '" + s.Name + "' here: " + (s.Checkpoints.Count + 1) + " splits named as in " + file + ". " +
                                      LssPlan(e) + " Compare to shows the file's PB" + (runs != null ? "" : " once linked in Runs") +
-                                     ". Practice mode (F9) times it; F7 brings you back here." +
+                                     ". F7 brings you back here." +
                                      (saved ? "" : " Writing " + s.SourceFile + " failed - see the log.");
                 _importing = false;
                 _status = _importStatus.text;

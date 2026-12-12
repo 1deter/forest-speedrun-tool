@@ -181,7 +181,7 @@ namespace ForestOverlay.Modules
             if (Ctx.Run != null && Ctx.Run.Active) return;
             if (Time.unscaledTime - _offNoticeAt < 30f) return;
             _offNoticeAt = Time.unscaledTime;
-            Ctx.Notice.Show("Paint works in practice mode (F9).", 4f);
+            Ctx.Notice.Show("Paint works in practice mode.", 4f);
         }
 
         private void PaintFrame()
@@ -417,7 +417,7 @@ namespace ForestOverlay.Modules
                 _introPaint = p; _introErase = e; _introUndo = u;
                 _intro.text = "Paint on the world while you practise: hold " + KeyText(p) + " to paint where the crosshair points, hold " +
                               KeyText(e) + " to rub paint out, press " + KeyText(u) + " to take back the last stroke. " +
-                              "Works in practice mode (F9) with this window closed. The keys can be changed under Keys.";
+                              "Works in practice mode with this window closed. The keys can be changed under Keys.";
             }
 
             PaintSet set = Current;

@@ -159,7 +159,6 @@ namespace ForestOverlay.Modules
             }
             else
             {
-                if (!Enabled) { SetCamStatus("Practice mode is off - turn it on (F9) and Go to a timed segment with a finished run."); return; }
                 if (_timer.Segment == null) { SetCamStatus("No timed segment - Go to one in the Practice tab first."); return; }
                 if (_timer.ReferenceAttempt == null || _timer.ReferenceAttempt.Samples.Count < 2) { SetCamStatus("No comparison run to watch - finish a run of this segment first (or pick another Compare to)."); return; }
             }

@@ -337,12 +337,12 @@ namespace ForestOverlay.Modules
         // Without allocating unless it changed (called every frame in run mode).
         private void RebuildSub()
         {
-            int bits = (_attemptOpen ? 1 : 0) | (_online ? 2 : 0) | (_offline ? 4 : 0) | (_byHand ? 8 : 0) | (_newGameMode ? 16 : 0);
+            int bits = (_attemptOpen ? 1 : 0) | (_online ? 2 : 0) | (_offline ? 4 : 0) | (_newGameMode ? 16 : 0);
             if (bits == _subState && Ctx.Run.Attempt == _subAttempt && Ctx.Run.Flags.Count == _subFlags) return;
             _subState = bits;
             _subAttempt = Ctx.Run.Attempt;
             _subFlags = Ctx.Run.Flags.Count;
-            if (!_attemptOpen) { _codeSub.text = _byHand ? "RUN MODE - next attempt: load a game" : _newGameMode ? "RUN MODE - next attempt: F7 (new game)" : "RUN MODE - next attempt: F7 on the run spot"; return; }
+            if (!_attemptOpen) { _codeSub.text = _newGameMode ? "RUN MODE - next attempt: F7 (new game)" : "RUN MODE - next attempt: F7 on the run spot"; return; }
             string state = Ctx.Run.Flags.Count > 0 ? "NOT VALID"
                          : _online ? "online"
                          : _offline ? "offline - video codes only"

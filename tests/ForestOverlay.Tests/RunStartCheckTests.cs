@@ -28,21 +28,5 @@ namespace ForestOverlay.Tests
             Assert.Equal("the run spot's start state is not the one the spot names (loaded none, the spot names 12345678)",
                          RunStartCheck.StartStateFlag("", "", "12345678"));
         }
-
-        [Fact]
-        public void ARunByHandSaysItIsNotFromACategorySpot()
-        {
-            Assert.Equal("Any%, not from a category spot", RunStartCheck.ByHandLabel("Any%"));
-            Assert.Equal("not from a category spot", RunStartCheck.ByHandLabel(""));
-        }
-
-        [Fact]
-        public void PracticeBeforeStartingByHandIsAFlag()
-        {
-            Assert.Null(RunStartCheck.ByHandAfterPracticeFlag(""));
-            Assert.Null(RunStartCheck.ByHandAfterPracticeFlag(null));
-            Assert.Equal("run mode was started by hand after practice (savestate restore), not from a category spot",
-                         RunStartCheck.ByHandAfterPracticeFlag("savestate restore"));
-        }
     }
 }

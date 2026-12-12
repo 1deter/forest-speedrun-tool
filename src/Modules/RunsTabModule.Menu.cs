@@ -201,8 +201,7 @@ namespace ForestOverlay.Modules
 
         private string StartLabel(RunModeModule rm)
         {
-            bool byHandOn = !rm.StripNewGame && rm.RunModeOn;
-            return rm.StartBusy ? "STARTING..." : byHandOn ? "RUN MODE ON" : rm.AttemptOpen ? "RESTART RUN" : "START RUN";
+            return rm.StartBusy ? "STARTING..." : rm.AttemptOpen ? "RESTART RUN" : "START RUN";
         }
 
         private string _startW_for; private float _startW_k = -1f, _startW;
@@ -239,8 +238,7 @@ namespace ForestOverlay.Modules
         {
             bool busy = rm.StartBusy;
             string why = rm.StartBlockedReason;
-            bool byHandOn = !rm.StripNewGame && rm.RunModeOn;
-            bool enabled = !busy && why.Length == 0 && !byHandOn;
+            bool enabled = !busy && why.Length == 0;
             Rect r = new Rect(w - bw, 0f, bw, 40f);
             bool hot = enabled && Hover(r);
             if (Repaint)

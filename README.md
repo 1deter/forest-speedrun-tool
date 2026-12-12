@@ -41,7 +41,6 @@ in the **Settings** tab.
 | `F2` | Open the window |
 | `F5` | Hide / show all overlay UI |
 | `F6` / `F7` | Save a spot here / restart it |
-| `F9` | Practice mode |
 | `F12` | Manual split |
 | `[` | Abort run |
 | `Keypad *` | Freecam |

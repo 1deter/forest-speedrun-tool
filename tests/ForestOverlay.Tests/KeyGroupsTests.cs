@@ -17,7 +17,6 @@ namespace ForestOverlay.Tests
         [InlineData("tab.qa", KeyGroups.Developer)]
         [InlineData("practice.saveSpot", KeyGroups.Practice)]
         [InlineData("practice.goToSpot", KeyGroups.Practice)]
-        [InlineData("run.toggleMode", KeyGroups.Practice)]
         [InlineData("run.restartCheckpoint", KeyGroups.Practice)]
         [InlineData("debug.freecam", KeyGroups.Practice)]
         [InlineData("debug.trajectory", KeyGroups.Developer)]

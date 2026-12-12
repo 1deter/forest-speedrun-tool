@@ -73,14 +73,5 @@ namespace ForestOverlay.Tests
             Assert.False(StartStrip.FollowsSelection(null, false, "A"));
             Assert.False(StartStrip.FollowsSelection("D", false, "A"));
         }
-
-        [Fact]
-        public void PracticeModeTurnsOnOnlyForATimedNonRunStartWhenOff()
-        {
-            Assert.True(StartStrip.TurnsPracticeOn(true, false, false));
-            Assert.False(StartStrip.TurnsPracticeOn(true, false, true));    // already on
-            Assert.False(StartStrip.TurnsPracticeOn(false, false, false));  // a plain spot
-            Assert.False(StartStrip.TurnsPracticeOn(true, true, false));    // run mode times a run spot
-        }
     }
 }

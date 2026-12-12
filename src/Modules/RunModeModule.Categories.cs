@@ -22,7 +22,7 @@ namespace ForestOverlay.Modules
     // A new version reaches the next attempt, never the running one (the
     // attempt holds its category). Kept in
     // config/ForestOverlay/categories.txt for offline starts. A run spot's `run = ...` names its category (by id or name);
-    // Start run mode uses the one picked in the Runs tab. The category goes
+    // START RUN uses the one picked in the Runs tab. The category goes
     // to Core/RunMode (what is locked, allowed, forced), the report (id +
     // version, the game) and the attempt's start on the site.
     // ------------------------------------------------------------------
@@ -60,7 +60,7 @@ namespace ForestOverlay.Modules
         private void InitCategories(ModuleContext ctx)
         {
             _pickedCfg = ctx.Config.Bind("RunMode", "Category", "",
-                "The run category Start run mode uses (its id on the site). A run spot's own category wins.");
+                "The run category START RUN uses (its id on the site). A run spot's own category wins.");
             try
             {
                 string path = Path.Combine(ctx.ConfigDirectory, CategoriesFile);
@@ -303,10 +303,10 @@ namespace ForestOverlay.Modules
                 _catText.text = shown != null ? "Category: " + shown.Label + ". " + Describe(shown)
                                               : "Category: none the site knows - every practice feature is locked, Reload save on death is yours.";
             else
-                _catText.text = shown != null ? "Category for Start run mode: " + shown.Label + ". " + Describe(shown) +
+                _catText.text = shown != null ? "Category: " + shown.Label + ". " + Describe(shown) +
                                                 " (A run spot uses its own category.)"
-                              : _categories.Count == 0 ? "Category for Start run mode: none - no categories yet."
-                              : "Category for Start run mode: none picked - pick one with < >.";
+                              : _categories.Count == 0 ? "Category: none - no categories yet."
+                              : "Category: none picked - pick one with < >.";
             _catStatusText.text = _catStatus;
         }
 

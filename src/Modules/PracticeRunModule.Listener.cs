@@ -45,9 +45,7 @@ namespace ForestOverlay.Modules
 
         string IRunTimerListener.TakeArmedPrefix()
         {
-            string prefix = _turnedOnByRestart ? "practice mode turned on - " : "";
-            _turnedOnByRestart = false;
-            return prefix;
+            return "";
         }
 
         // --- the comparisons from another runner / a LiveSplit file -----------

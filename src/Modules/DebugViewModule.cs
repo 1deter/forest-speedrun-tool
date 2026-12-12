@@ -123,7 +123,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TrajectoryHeading = new GUIContent(
             "Experimental - off by default, a practice view (it only reads the game):");
         private static readonly GUIContent TrajectoryLockedText = new GUIContent(
-            "Locked during a run - End run mode in the Runs tab to use it.");
+            "Locked during a run.");
         private static readonly GUIContent TrajectoryHelp = new GUIContent(
             "Draws where you come down if you let go now (blue; orange during an explosion knockback) and marks the landing " +
             "(green, red = fall damage). From your live speed with the game's gravity (16 + the controller's 10), its 55 m/s cap and drag, " +

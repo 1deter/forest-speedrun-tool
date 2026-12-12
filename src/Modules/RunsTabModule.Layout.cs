@@ -460,9 +460,8 @@ namespace ForestOverlay.Modules
         {
             bool open = rm.AttemptOpen, busy = rm.StartBusy;
             string why = rm.StartBlockedReason;
-            bool byHandOn = !rm.StripNewGame && rm.RunModeOn;
-            bool enabled = !busy && why.Length == 0 && !byHandOn;
-            string label = busy ? "STARTING..." : byHandOn ? "RUN MODE ON" : open ? "RESTART RUN" : "START RUN";
+            bool enabled = !busy && why.Length == 0;
+            string label = busy ? "STARTING..." : open ? "RESTART RUN" : "START RUN";
             Rect r = new Rect(x, y, w, h);
             bool hot = enabled && Hover(r);
             if (Repaint)
@@ -486,14 +485,6 @@ namespace ForestOverlay.Modules
 
         private float DrawRunLines(float y, float w, RunModeModule rm)
         {
-            if (rm.RunModeOn)
-            {
-                string t = rm.EndConfirming ? "CLICK AGAIN TO END RUN MODE" : "END RUN MODE";
-                float tw = WidthOf(t, St(12, TextAnchor.MiddleLeft, CDim));
-                if (Link(0, y, tw + 4f, 20f, t, 12, TextAnchor.MiddleLeft, rm.EndConfirming ? CRed : CDim)) rm.EndRunModeClick();
-                y += 24f;
-            }
-            else
             {
                 float lineTop = y;
                 string status = rm.CategoryProblem ? rm.CategoryStatus ?? "" : "";

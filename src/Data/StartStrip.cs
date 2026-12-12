@@ -47,13 +47,5 @@ namespace ForestOverlay.Data
         {
             return selectedId != null && selectedHasSpawn && selectedId != selectedIdAtPlace;
         }
-
-        /// A runner's Restart turns practice mode on only for a timed
-        /// segment that is not a run spot (run mode times those itself,
-        /// Data/RunTiming), and only when it is off.
-        public static bool TurnsPracticeOn(bool timed, bool runStart, bool practiceOn)
-        {
-            return timed && !runStart && !practiceOn;
-        }
     }
 }

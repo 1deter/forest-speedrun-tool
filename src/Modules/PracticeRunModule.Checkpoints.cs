@@ -165,7 +165,6 @@ namespace ForestOverlay.Modules
         private void RestartFromCheckpoint(int index)
         {
             if (Ctx.Run.Refuse("savestates", "restart from checkpoint")) { CheckpointMessage(Ctx.Run.RefusedText("Restart from checkpoint")); return; }
-            if (!Enabled) { CheckpointMessage("Practice mode is off - turn it on (F9) to restart from a checkpoint."); return; }
             if (_timer.Segment == null) { CheckpointMessage("Go to a timed segment first."); return; }
             if (_savestates == null) { CheckpointMessage("No savestate module."); return; }
             if (_cpRestoring || _savestates.Busy) { CheckpointMessage("A savestate action is still running."); return; }

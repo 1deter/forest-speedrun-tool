@@ -33,7 +33,6 @@ moving or replacing the BepInEx folder takes it along.
 | F5 | show / hide all overlay UI |
 | F6 | save a practice spot here |
 | F7 | restart the current spot (restores its start state, if it has one) |
-| F9 | practice mode on / off |
 | F12 | manual split / finish |
 | `[` | abort run |
 | Keypad * | freecam |

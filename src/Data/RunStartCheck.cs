@@ -21,23 +21,5 @@ namespace ForestOverlay.Data
             return "the run spot's start state is not the one the spot names (loaded " +
                    (string.IsNullOrEmpty(shown) ? "none" : shown) + ", the spot names " + named + ")";
         }
-
-        /// What the HUD's run line says after the label for a run started
-        /// by hand: it did not start from a category spot.
-        public const string NotFromSpot = "not from a category spot";
-
-        /// The HUD label of a run started by hand: "Any%, not from a category spot".
-        public static string ByHandLabel(string label)
-        {
-            return string.IsNullOrEmpty(label) ? NotFromSpot : label + ", " + NotFromSpot;
-        }
-
-        /// The flag text for Start run mode by hand when practice was used
-        /// before it (`practice` = the last practice action); null when not.
-        public static string ByHandAfterPracticeFlag(string practice)
-        {
-            if (string.IsNullOrEmpty(practice)) return null;
-            return "run mode was started by hand after practice (" + practice + "), " + NotFromSpot;
-        }
     }
 }

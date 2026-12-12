@@ -20,11 +20,10 @@ namespace ForestOverlay.Modules
     // Run mode then locks every practice feature (they ask
     // Ctx.Run.Refuse). A reset is the next attempt: Restart on the run's
     // spot again, or the title screen (then that Restart starts the next).
-    // A game loaded any other way ends run mode. The fallback for a
-    // category with no run spot: Start run mode by hand (Runs tab) - the
-    // attempt starts in the game as it is, and every later load (new game
-    // or save) after a reset is the next attempt. End run mode (two clicks,
-    // Runs tab) unlocks practice.
+    // A game loaded any other way ends run mode. There is no start by
+    // hand and no End run mode (author, 2026-12-12, T-0574): the files
+    // installed decide - the run file alone runs new-game and run-spot
+    // categories, with the practice file loaded the session is practice.
     //
     // Each attempt gets a report (Data/RunReport): the game's code, other
     // mods, other code, foreign Harmony patches, the game's cheats, run
@@ -52,8 +51,6 @@ namespace ForestOverlay.Modules
         private bool _loaded;               // last frame: in a loaded game
         private bool _attemptOpen;          // an attempt is running (not reset yet)
         private bool _spotStarting;         // a run spot's load is under way
-        private bool _byHand;               // run mode started with Start run mode
-        private bool _byHandClick;          // the attempt being started is the Start run mode click's (T-0414 D3)
         private string _startHash = "";     // the start state the run spot really loaded (T-0414 F4)
         private RunReport _report;
         private string _reportPath;
@@ -61,13 +58,12 @@ namespace ForestOverlay.Modules
         private ModCounts _modCounts = new ModCounts();   // when to gather the mods again (T-0414)
         private bool _reportDirty;
 
-        private float _confirmUntil;        // End run mode: the second click's window
         private readonly GUIContent _stateText = new GUIContent("");
         private readonly GUIContent _findingsText = new GUIContent("");
         // What the text was last built for, field by field (no key string:
         // see _catBuilt in RunModeModule.Categories).
         private bool _built;
-        private bool _builtActive, _builtConfirming, _builtReport;
+        private bool _builtActive, _builtReport;
         private int _builtAttempt, _builtFlags, _builtHash, _builtForeign, _builtCheats, _builtMoves;
         private string _builtEnded, _builtWatch;
         private float _nextText;
@@ -210,12 +206,6 @@ namespace ForestOverlay.Modules
                 }
             }
             if (!Ctx.Run.Active) return;
-            // Started by hand: the next game after a reset is the next attempt.
-            if (_byHand)
-            {
-                StartAttempt(RunIntegrity.Describe() + ", run mode started by hand", ByHandLabel());
-                return;
-            }
             Ctx.Run.End("a game was loaded outside the run's spot - Restart on a run spot starts the next run");
         }
 
@@ -248,7 +238,6 @@ namespace ForestOverlay.Modules
                 if (Ctx.Run.Active) Ctx.Run.End("the run's spot did not load: " + error);
                 return;
             }
-            _byHand = false;
             _runSpot = s;
             // The state the spot really loaded, not the one it names (T-0414 F4).
             _startHash = loaded != null ? loaded.Hash : "";
@@ -264,52 +253,19 @@ namespace ForestOverlay.Modules
             if (mismatch != null) Ctx.Run.Flag(mismatch);
         }
 
-        /// The fallback for a category with no run spot: run mode on now,
-        /// the attempt starting in the game as it is.
-        public void StartByHand()
-        {
-            if (Ctx.Run.Active) return;
-            if (!OfficialRunsAllowed)
-            {
-                Ctx.Log.LogInfo("Run mode: Start run mode refused - the practice pack is loaded.");
-                return;
-            }
-            if (!InLoadedGame()) { Ctx.Notice.Show("Run mode: load a game first.", 6f); return; }
-            _byHand = true;
-            _byHandClick = true;   // practice before this click is a flag (D3)
-            _runSpot = null;
-            _newGame = null; _newGameMode = false;
-            StartAttempt(RunIntegrity.Describe() + ", run mode started by hand", ByHandLabel());
-        }
-
-        // The HUD's label for a run started by hand: the category, else the game.
-        private string ByHandLabel()
-        {
-            RunCategory cat = CategoryFor(null);
-            return cat != null ? cat.Name : RunIntegrity.Describe();
-        }
-
         private void StartAttempt(string started, string label)
         {
             string before = Ctx.Practice.Used ? Ctx.Practice.Reason : "";
             Ctx.Practice.Reset();   // an attempt starts clean; the report keeps what came before
             RunCategory cat = NewGameCategoryOr(CategoryFor(_runSpot));
             if (_runSpot == null && _newGame == null) _startHash = "";
-            // A run by hand says on the HUD that it did not start from a
-            // category spot (author, 2026-10-21, T-0414 D3); the chain keeps the plain label.
-            Ctx.Run.Begin(started, _byHand ? RunStartCheck.ByHandLabel(label) : label, cat);
-            bool click = _byHandClick;
-            _byHandClick = false;
-            // Practice, then Start run mode: a savestate just before could
-            // start the run anywhere - a flag, not a note (D3).
-            string afterPractice = click ? RunStartCheck.ByHandAfterPracticeFlag(before) : null;
-            if (afterPractice != null) Ctx.Run.Flag(afterPractice);
+            Ctx.Run.Begin(started, label, cat);
             ResetMoves();
             ResetAudit();
             _timeScale.Reset();
             // A run start's load (a spot's save, a new game's fast-forward)
             // hands over on this frame: its deltaTime may still be the old scale's.
-            _clockWatch.Reset(!_byHand);
+            _clockWatch.Reset(true);
             _gameBase = Time.time;
             _gameExcuse.Reset();
             _runSpeedFlagged = false;
@@ -344,7 +300,7 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Run mode: attempt " + _report.Attempt + " started (" + _report.Started + ") - practice locked; " +
                             _report.Summary() + ".");
             if (!Host.AnyPanelOpen())
-                Ctx.Notice.Show("Run mode: attempt " + _report.Attempt + " (" + Ctx.Run.Label + ") - practice features are locked. End run mode in the Runs tab to practise.", 7f);
+                Ctx.Notice.Show("Run mode: attempt " + _report.Attempt + " (" + Ctx.Run.Label + ") - practice features are locked.", 7f);
         }
 
         /// `reason`: the log's short word (reset, finished, title screen, ...).
@@ -440,22 +396,12 @@ namespace ForestOverlay.Modules
             catch (Exception ex) { Ctx.Log.LogWarning("Run mode: report not written: " + ex.Message); }
         }
 
-        /// End run mode: practice unlocks until the next run start.
-        public void EndRunMode()
-        {
-            if (!Ctx.Run.Active) return;
-            if (_attemptOpen) EndAttempt("run mode ended by the runner", "run mode ended");
-            _byHand = false;
-            Ctx.Run.End("ended by you");
-        }
-
         // ------------------------------------------------------------------
         // Text, rebuilt when it changes (never in OnGUI).
         private void RebuildText()
         {
             if (Time.unscaledTime < _nextText) return;
             _nextText = Time.unscaledTime + 0.25f;
-            bool confirming = Time.unscaledTime < _confirmUntil;
             bool active = Ctx.Run.Active, hasReport = _report != null;
             int attempt = Ctx.Run.Attempt, flags = Ctx.Run.Flags.Count, moveCount = _attemptMoves.Count;
             int hash = hasReport ? _report.GameHash.Length : 0;
@@ -464,19 +410,18 @@ namespace ForestOverlay.Modules
             string ended = Ctx.Run.EndedWhy, watch = MoveWatch.Status;
             if (_built && active == _builtActive && attempt == _builtAttempt && flags == _builtFlags &&
                 string.Equals(ended, _builtEnded) && hasReport == _builtReport && hash == _builtHash &&
-                foreign == _builtForeign && cheats == _builtCheats && confirming == _builtConfirming &&
+                foreign == _builtForeign && cheats == _builtCheats &&
                 moveCount == _builtMoves && string.Equals(watch, _builtWatch)) return;
             _built = true;
             _builtActive = active; _builtAttempt = attempt; _builtFlags = flags; _builtEnded = ended;
             _builtReport = hasReport; _builtHash = hash; _builtForeign = foreign; _builtCheats = cheats;
-            _builtConfirming = confirming; _builtMoves = moveCount; _builtWatch = watch;
+            _builtMoves = moveCount; _builtWatch = watch;
 
             string state;
             if (Ctx.Run.Active)
                 state = "Run mode: ON - attempt " + Ctx.Run.Attempt + (Ctx.Run.Started.Length > 0 ? " (" + Ctx.Run.Started + ")" : "");
             else
                 state = "Run mode: off" + (Ctx.Run.EndedWhy.Length > 0 ? " (ended: " + Ctx.Run.EndedWhy + ")" : "");
-            if (confirming) state += "\nClick End run mode again to unlock practice (a run in progress stops counting).";
             _stateText.text = state;
 
             string moves = MovesText();
@@ -494,16 +439,13 @@ namespace ForestOverlay.Modules
         /// file alone (Core/PracticePack).
         public bool OfficialRunsAllowed { get { return !PracticePack.Loaded; } }
 
-        // Shown greyed with PackBlockedText; true hides Start run mode instead.
-        private static readonly bool HideRefusedStart = true;  // author 2026-12-08: hidden, not greyed
-
-        // Shown only if HideRefusedStart is turned off (author 2026-12-08 wording).
+        // START RUN's blocked reason with the practice file loaded.
         private static readonly GUIContent PackBlockedText = new GUIContent(
             "Official runs use the run tool, not the practice tools.");
 
         // The explanations live in tooltips (author, 2026-10-05: name + toggle, the rest on hover).
         private static readonly GUIContent TipOff = new GUIContent(
-            "Restart on a run spot (a spot with a run category) starts a run. For a category with no run spot: Start run mode, then reset as usual.");
+            "START RUN begins a new game for the picked category; the practice file loaded means practice, with no official run.");
         private static readonly GUIContent TipOn = new GUIContent(
             "Practice features are locked until the run ends. During a run the window opens over the pause menu (ESC) only.");
 
@@ -514,36 +456,9 @@ namespace ForestOverlay.Modules
             UiKit.Hint(new Rect(0, y, w, h), Ctx.Run.Active ? TipOn : OfficialRunsAllowed ? TipOff : PackBlockedText);
             y += h;
             y = DrawCategories(y + 2f, w);
-            // A new-game category: its picks and Start / Reset replace Start run mode by hand.
             bool newGame = OfficialRunsAllowed && Picked != null && Picked.StartsAsNewGame;
             if (newGame) y = DrawNewGameStart(y, w);
-            if (Ctx.Run.Active)
-            {
-                bool confirming = Time.unscaledTime < _confirmUntil;
-                if (WinPx.Button(new Rect(0, y + 2, 200, 22), confirming ? "Click again to end" : "End run mode"))
-                {
-                    if (confirming) { _confirmUntil = 0f; EndRunMode(); }
-                    else { _confirmUntil = Time.unscaledTime + 4f; _nextText = 0f; }
-                }
-                y += 28f;
-            }
-            else if (!OfficialRunsAllowed)
-            {
-                // Refused with the practice pack loaded: greyed with its reason
-                // (hidden: author 2026-12-08, T-0474).
-                if (HideRefusedStart) return DrawFindings(y, w);
-                bool guiWas = GUI.enabled;
-                GUI.enabled = false;
-                WinPx.Button(new Rect(0, y + 2, 200, 22), "Start run mode");
-                GUI.enabled = guiWas;
-                y += 28f;
-                y += UiText.Draw(0, y, w, PackBlockedText) + 4f;
-            }
-            else if (!newGame)
-            {
-                if (WinPx.Button(new Rect(0, y + 2, 200, 22), "Start run mode")) StartByHand();
-                y += 28f;
-            }
+            if (!OfficialRunsAllowed) return DrawFindings(y, w);   // the practice file loaded: no start to draw (T-0574)
             return DrawFindings(y, w);
         }
 
