@@ -242,8 +242,9 @@ namespace ForestOverlay.Data
         public const float TextTop = 8f, TextH = 26f;
         /// Pitch of wrapped lines: the underline (band top + 36) to the next text top is TextTop, as above the first line.
         public const float LinePitch = 36f;
-        /// From the row's last band to the dropdown row (and from the tabs to the first band's text: the page's own gap).
-        public const float BelowGap = 24f;
+        /// Cap height of the menu's font (Montserrat) as a share of its size: the visible edge of a line of
+        /// upper-case text (the tab row's ink at 19 is 13.3 = 0.7 x 19 units, centred on TabCentre, T-0622 shots).
+        public const float CapRatio = 0.7f;
         /// Between the last category and START RUN.
         public const float StartGap = 24f;
 
@@ -260,8 +261,26 @@ namespace ForestOverlay.Data
         /// Added to every y below the row (the dropdown row, the board, the divider).
         public float Extra { get { return (Lines - 1) * LinePitch; } }
 
-        /// The dropdown row's top for a layout of `lines` lines.
-        public static float DropdownTop(int lines) { return (lines - 1) * LinePitch + BandH + BelowGap; }
+        /// The text's centre inside its band (the labels are middle-anchored).
+        public const float TextCentre = TextTop + TextH / 2f;
+
+        /// The visible gap above the first line: the tab text's bottom (centred on TabCentre, `tabSize` high)
+        /// to the first line's text top (`size` high), in units; the area starts at ContentTop.
+        public static float GapAbove(int tabSize, int size)
+        {
+            float tabBottom = MenuFrame.TabCentre + CapRatio * tabSize / 2f - MenuFrame.ContentTop;
+            return TextCentre - CapRatio * size / 2f - tabBottom;
+        }
+
+        /// The dropdown row's top for `lines` lines of `size` text under `tabSize` tabs: the visible gap from
+        /// the last line's text bottom to the boxes' top equals the gap above the first line.
+        public static float DropdownTop(int lines, int tabSize, int size)
+        {
+            return (lines - 1) * LinePitch + TextCentre + CapRatio * size / 2f + GapAbove(tabSize, size);
+        }
+
+        /// The last line's text bottom, in units from the area's top.
+        public float LastTextBottom { get { return (Lines - 1) * LinePitch + TextCentre + CapRatio * Size / 2f; } }
 
         public float LineTop(int line) { return line * LinePitch; }
 

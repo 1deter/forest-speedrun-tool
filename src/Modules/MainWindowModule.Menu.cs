@@ -181,6 +181,9 @@ namespace ForestOverlay.Modules
 
         // --- the tab row: sizes and places, measured when anything they depend on changes ---
 
+        /// The tab row's text size now (the Runs tab sets its category row's gap from it).
+        public int MenuTabSize { get { return MenuTabs.Sizes[_tabStep]; } }
+
         private readonly List<string> _tabRaw = new List<string>();
         private float[][] _tabW = new float[MenuTabs.Sizes.Length][];
         private float[] _tabX = new float[0];

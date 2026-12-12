@@ -64,9 +64,10 @@ namespace ForestOverlay.Modules
             float colTop = y + 12f, colH = h - extraH - 4f - colTop;
             if (cat != null && Boards != null && colH > 200f)
             {
-                int rows = Math.Max(4, (int)Math.Floor((colH - 32f - 30f - 30f - 1f - 34f - 26f) / MRow));
                 string diff = _runMode.StripNewGame ? RunsBoard.BoardDifficulty(cat, _runMode.Difficulty) : "";
                 BoardState b = Boards.Get(cat.Id, diff, _view);
+                // the status under the list is one line; the Upload hint may wrap onto a second (4:3), so it keeps room above BACK
+                int rows = Math.Max(4, (int)Math.Floor((colH - 32f - 30f - 30f - 1f - 34f - 26f - (b.NeedsUploads ? 16f : 0f)) / MRow));
                 _board = b;
                 if (!string.Equals(b.Key, _lastBoardKey)) { _lastBoardKey = b.Key; _boardFirst = 0; }
                 YouOf(b);
@@ -142,7 +143,7 @@ namespace ForestOverlay.Modules
                 _mlabCmpW = WinPx.CalcSize(ls, LabCmp).x;
             }
             bool cmpLocked = _timer != null && _timer.ComparisonLocked;
-            float fx = 0f, fy = CategoryRowLayout.DropdownTop(row.Lines), cmpX = 0f;   // 64 for one line; the wrapped lines move it down
+            float fx = 0f, fy = CategoryRowLayout.DropdownTop(row.Lines, _window.MenuTabSize, row.Size), cmpX = 0f;   // the gap below the last line = the gap above the first
             bool wasEnabled = GUI.enabled;
             if (newGame && _diffChoices != null && _diffChoices.Length > 1)
             {

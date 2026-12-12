@@ -28,7 +28,7 @@ namespace ForestOverlay.Tests
         readonly ITestOutputHelper _o;
         public CategoryRowTests(ITestOutputHelper o) { _o = o; }
 
-        static void Invariants(CategoryRowLayout l, int n)
+        static void Invariants(CategoryRowLayout l, int n, int tab = 19)
         {
             for (int i = 0; i < n; i++)
             {
@@ -41,10 +41,17 @@ namespace ForestOverlay.Tests
             float underlineBottom = CategoryRowLayout.TextTop + CategoryRowLayout.TextH + 2f;
             for (int k = 1; k < l.Lines; k++)
                 Assert.Equal(CategoryRowLayout.TextTop, l.LineTop(k) + CategoryRowLayout.TextTop - (l.LineTop(k - 1) + underlineBottom), 3);
-            float lastBandBottom = l.LineTop(l.Lines - 1) + CategoryRowLayout.BandH;
-            Assert.Equal(CategoryRowLayout.BelowGap, CategoryRowLayout.DropdownTop(l.Lines) - lastBandBottom, 3);
-            Assert.Equal(CategoryRowLayout.DropdownTop(1) + l.Extra, CategoryRowLayout.DropdownTop(l.Lines), 3);
+            // the visible gaps, measured in absolute units from the tab text's ink and the lines' cap height
+            float tabBottom = MenuFrame.TabCentre + 0.7f * tab / 2f;
+            float firstTop = MenuFrame.ContentTop + 21f - 0.7f * l.Size / 2f;
+            float lastBottom = MenuFrame.ContentTop + l.LastTextBottom;
+            float boxesTop = MenuFrame.ContentTop + CategoryRowLayout.DropdownTop(l.Lines, tab, l.Size);
+            Assert.Equal(firstTop - tabBottom, boxesTop - lastBottom, 3);     // even: above = below
+            Assert.Equal(firstTop - tabBottom, CategoryRowLayout.GapAbove(tab, l.Size), 3);
+            Assert.True(boxesTop > MenuFrame.ContentTop + l.LineTop(l.Lines - 1) + CategoryRowLayout.BandH);   // clear of START RUN's band
+            Gap = firstTop - tabBottom;
         }
+        static float Gap;
 
         [Fact]
         public void ThreeCategoriesChangeNothing()
@@ -54,8 +61,8 @@ namespace ForestOverlay.Tests
             {
                 CategoryRowLayout l = CategoryRowLayout.Compute(Widths(three), 3, Avail(s[0], s[1]));
                 Assert.Equal(0, l.Step); Assert.False(l.Wrapped); Assert.Equal(1, l.Lines); Assert.Equal(0f, l.Extra);
-                Assert.Equal(CategoryRowLayout.DropdownTop(1), 64f);   // the old layout's row 2 (y 64)
-                Invariants(l, 3);
+                Assert.Equal(0f, l.Extra);
+                foreach (int tab in new[] { 30, 19 }) Invariants(l, 3, tab);
             }
         }
 
@@ -67,11 +74,10 @@ namespace ForestOverlay.Tests
                 {
                     float avail = Avail(s[0], s[1]);
                     CategoryRowLayout l = CategoryRowLayout.Compute(Widths(set), set.Length, avail);
-                    Invariants(l, set.Length);
-                    float dd = CategoryRowLayout.DropdownTop(l.Lines);
-                    _o.WriteLine(set.Length + " cats at " + s[0] + "x" + s[1] + " (avail " + avail + "): size " + l.Size + (l.Wrapped ? " wrapped" : "") + ", " + l.Lines
-                        + " line(s), gap above the first band 0 (page), line gap " + CategoryRowLayout.TextTop + ", last band to dropdown row "
-                        + (dd - (l.LineTop(l.Lines - 1) + CategoryRowLayout.BandH)) + ", dropdown row at " + dd);
+                    foreach (int tab in new[] { 30, 19 }) Invariants(l, set.Length, tab);
+                    float dd = CategoryRowLayout.DropdownTop(l.Lines, 19, l.Size);
+                    _o.WriteLine(set.Length + " cats at " + s[0] + "x" + s[1] + ": size " + l.Size + (l.Wrapped ? " wrapped" : "") + ", " + l.Lines
+                        + " line(s), tab size 19: gap above " + Gap + ", gap below " + (CategoryRowLayout.DropdownTop(l.Lines, 19, l.Size) - l.LastTextBottom) + ", dropdown row at " + dd);
                     if (l.Wrapped) Assert.Equal(18, l.Size);
                 }
         }

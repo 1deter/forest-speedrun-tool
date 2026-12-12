@@ -881,7 +881,7 @@ namespace ForestOverlay.Modules
             int col = CGrey;
             bool offerCheck = false;
             if (b.NoSite) msg = "No website address is set (Settings), so the board cannot load.";
-            else if (b.NeedsUploads) msg = "MY RUNS lists your runs on the website. Turn Upload on (below) to see them.";
+            else if (b.NeedsUploads) msg = "MY RUNS needs Upload on (below): it lists your runs on the website.";
             else if (d == null && b.Asking) msg = "Loading the board...";
             else if (d == null && b.Error.Length > 0) { msg = "BOARD NOT LOADED: " + b.Error + "."; col = CRed; offerCheck = true; }
             else if (d == null && b.NotAsked) { msg = "The board has not been checked yet."; offerCheck = true; }
