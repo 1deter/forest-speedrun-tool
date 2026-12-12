@@ -1853,6 +1853,7 @@ Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, P
 - info `Run '<_timer.Segment.Id>': auto-restart<..>.`
 - info `Run '<s.Id>': practice mode turned on by Restart.`
 - info `Run '<cur.AnchorLabel>': unfinished after <..> (<why>, <u.Splits.Length> split(s) reached) - kept for PB chance and playtime.`
+- info `Run '<..>': aborted - <cause>.`
 - info `Run '<Segment.Id>': <..> - left the level, <where> (not saved).`
 - info `Run '<Segment.Id>': <..> - run mode ended, practice mode (F9) is off.`
 - info `Run '<Segment.Id>': aborted - restarting the spot.`
@@ -1937,7 +1938,6 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - info `Run mode: load <_loadsLogged> of <_attemptId>: <span.LengthMs> ms real time, <timed> ms of it on the timer (load-removed time).`
 - warning `Run mode: the run timer already has a split / finish listener; replacing it.`
 - info `Run mode: <menu>.`
-- info `Run mode: Reload spot on death - the next attempt starts by hand.`
 - info `Run mode: new game pick - <cat.Name>, <difficulty>, <..>.`
 - info `Run mode: new game start (<how>) - <cat.Name> v<cat.Version>, <preset.NewGameDifficulty>, <..> (<preset.NewGameSpawn>), start state <preset.Hash>.`
 - info `Run mode: new game start (<how>) refused - <why>`

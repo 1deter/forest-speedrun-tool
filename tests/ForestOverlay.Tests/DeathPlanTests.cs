@@ -107,16 +107,15 @@ namespace ForestOverlay.Tests
         }
 
         // T-0554: Race's Reset run on death ends the attempt at the death and
-        // the load is a new game; with the practice half the attempt goes on.
+        // the load is a new game.
         [Fact]
-        public void RaceResetEndsTheAttemptPracticeReloadKeepsIt()
+        public void RaceResetEndsTheAttemptAtTheDeath()
         {
-            Assert.True(DeathPlan.EndsAttempt(false));
-            Assert.True(DeathPlan.EndsAttempt(true));   // T-0558
+            Assert.True(DeathPlan.EndsAttempt());
 
             Assert.True(DeathPlan.EndAttemptAtDeath(true, true, true));
             Assert.False(DeathPlan.EndAttemptAtDeath(true, true, false));   // already ended: once
-            Assert.False(DeathPlan.EndAttemptAtDeath(true, false, true));   // Practice: goes on
+            Assert.False(DeathPlan.EndAttemptAtDeath(true, false, true));   // not an ending reload
             Assert.False(DeathPlan.EndAttemptAtDeath(false, true, true));   // no reload under way
 
             Assert.True(DeathPlan.AttemptGoesOn(true, false));
@@ -259,15 +258,33 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void AReloadOnDeathEndsTheAttemptInEitherProfile()
+        public void AReloadOnDeathEndsTheAttemptOfARunModeRun()
         {
-            Assert.True(DeathPlan.EndsAttempt(true));
-            Assert.True(DeathPlan.EndsAttempt(false));
-            Assert.True(DeathPlan.EndAttemptAtDeath(true, DeathPlan.EndsAttempt(true), true));
-            Assert.False(DeathPlan.AttemptGoesOn(true, DeathPlan.EndsAttempt(true)));
-            // The spot restore ends a run's attempt too; outside a run nothing ends.
-            Assert.True(DeathPlan.SpotReloadEndsAttempt(true));
-            Assert.False(DeathPlan.SpotReloadEndsAttempt(false));
+            Assert.True(DeathPlan.EndAttemptAtDeath(true, DeathPlan.EndsAttempt(), true));
+            Assert.False(DeathPlan.AttemptGoesOn(true, DeathPlan.EndsAttempt()));
+        }
+
+        // T-0558 (author 2026-12-12): a reload on death, spot or save, ends
+        // the practice run timer's open attempt; nothing else does.
+        [Fact]
+        public void AReloadOnDeathEndsThePracticeTimersAttempt()
+        {
+            Assert.True(DeathPlan.EndsPracticeAttempt(DeathOutcome.ReloadSave, true));
+            Assert.True(DeathPlan.EndsPracticeAttempt(DeathOutcome.RestartSpot, true));
+            Assert.False(DeathPlan.EndsPracticeAttempt(DeathOutcome.ReloadSave, false));   // nothing timed
+            Assert.False(DeathPlan.EndsPracticeAttempt(DeathOutcome.ReviveAtSpot, true));  // the world stays
+            Assert.False(DeathPlan.EndsPracticeAttempt(DeathOutcome.GameDeath, true));
+        }
+
+        // A run spot without a start state reloads the save, never a teleport.
+        [Fact]
+        public void ASpotWithoutAStartStateReloadsTheSaveEvenForARunSpot()
+        {
+            DeathSituation s = WithSpot(false);
+            s.RunSpotCurrent = true;
+            DeathDecision d = DeathPlan.Decide(DeathChoice.RestartSpot, s);
+            Assert.Equal(DeathOutcome.ReloadSave, d.Outcome);
+            Assert.Contains("no start state", d.Text);
         }
 
         [Fact]

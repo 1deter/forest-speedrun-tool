@@ -53,7 +53,7 @@ namespace ForestOverlay.Modules
         {
             new GUIContent("Health back, then the current spot's start state is restored - Quick or Full load as the spot says; " +
                            "a spot with no start state, or no current spot, reloads your save instead. The current spot is the last one you " +
-                           "went to, restarted or saved. In a run started by hand a reload ends the attempt. Marks practice."),
+                           "went to, restarted or saved. A reload ends the practice run timer's current attempt. Marks practice."),
             new GUIContent("Health back and a teleport to the current spot. Nothing is restored, even when the spot has a " +
                            "start state; with no current spot, your save reloads. Marks practice."),
         };

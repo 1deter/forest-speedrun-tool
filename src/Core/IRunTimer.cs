@@ -18,6 +18,11 @@ namespace ForestOverlay.Core
         /// trigger - whatever F9 says. False when `s` is not timed.
         bool ArmRunStart(Segment s, string cause);
 
+        /// A reload on death (the save's, or a spot's) ends the open timed
+        /// attempt: kept as an unfinished one, the spot armed again
+        /// (T-0558, author 2026-12-12). False when no attempt was running.
+        bool EndAttemptForReload(string cause);
+
         /// The Runs tab's picked category changed: a comparison from the
         /// board of another category ends (back to Best, with a note).
         void CategoryChanged(string categoryId);

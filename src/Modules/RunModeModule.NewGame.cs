@@ -389,18 +389,6 @@ namespace ForestOverlay.Modules
             StartPreset(again, cat, "death");
         }
 
-        // IRunRestart (T-0558): Reload spot on death restored the current
-        // spot in a run started by hand - a reload ends the attempt, as the
-        // save's reload does, and the next starts from where the restore put
-        // the player. A run from a run spot ends through its own Restart.
-        public void RestartAfterSpotReload()
-        {
-            if (!Ctx.Run.Active || !_attemptOpen || !_byHand || _spotStarting) return;
-            EndAttempt("reset - Reload spot on death", "reset");
-            Ctx.Log.LogInfo("Run mode: Reload spot on death - the next attempt starts by hand.");
-            StartAttempt(RunIntegrity.Describe() + ", run mode started by hand", ByHandLabel());
-        }
-
         // Each tick: a death ends a new-game attempt (the next is F7's);
         // the first-death capture and the boss wake are the game's own
         // continuations, not deaths.

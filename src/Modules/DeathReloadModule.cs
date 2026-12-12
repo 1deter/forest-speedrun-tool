@@ -17,7 +17,7 @@ namespace ForestOverlay.Modules
     // Race profile it is not built and a death only reloads.
     //
     // "When I die" picks the game's own death (the default) or Reload the
-    // save; the practice half adds Restart the current spot (F7) and Revive
+    // save; the practice half adds Reload spot on death and Revive
     // at the current spot. The decision is Data/DeathPlan (pure, tested);
     // the Deaths tab shows "Next death: ..." - what it will do and why. A
     // stored "Automatic" (dropped 2026-10-15) reads as the game's own death
@@ -163,7 +163,7 @@ namespace ForestOverlay.Modules
 
             _choiceCfg = Ctx.Config.Bind("Deaths", "OnDeath", DeathChoice.GameDeath.ToString(),
                 "What a death does. GameDeath: the game's own death (the default). ReloadSave: " +
-                "reload the save. RestartSpot: the current spot's restart (F7). ReviveAtSpot: health back and a " +
+                "reload the save. RestartSpot: Reload spot on death - the current spot's start state, else the save. ReviveAtSpot: health back and a " +
                 "teleport to the current spot (the last two: Practice profile only; Race reads them as ReloadSave). " +
                 "The QuickLoad* keys still apply wherever a reload happens; never permadeath or multiplayer.");
 
@@ -284,7 +284,7 @@ namespace ForestOverlay.Modules
         /// ends it when EndsAttempt.
         public bool ReloadPending { get; private set; }
 
-        /// The pending reload is the Race profile's Automatically restart attempt on death: run
+        /// The pending reload ends a run mode attempt (Race's Automatically restart attempt on death): run
         /// mode ends the attempt at the death (author, 2026-12-04).
         public bool EndsAttempt { get; private set; }
 
@@ -295,7 +295,10 @@ namespace ForestOverlay.Modules
             if (action == DeathAction.QuickLoad || action == DeathAction.QuickLoadInGame)
             {
                 ReloadPending = true;
-                EndsAttempt = DeathPlan.EndsAttempt(Ctx.DeathTools != null);
+                EndsAttempt = DeathPlan.EndsAttempt();
+                // The practice run timer's attempt ends with the reload (T-0558).
+                if (Ctx.Timer != null && DeathPlan.EndsPracticeAttempt(DeathOutcome.ReloadSave, Ctx.Timer.TimerMs() >= 0))
+                    Ctx.Timer.EndAttemptForReload("reload on death");
             }
 
             if (action == DeathAction.Revive) _pendingRevive = true;
@@ -325,8 +328,6 @@ namespace ForestOverlay.Modules
                 if (Ctx.DeathTools != null)
                 {
                     _status = Ctx.DeathTools.Revive(_reviveOutcome);
-                    if (_reviveOutcome == DeathOutcome.RestartSpot && DeathPlan.SpotReloadEndsAttempt(Ctx.Run.Active) && Ctx.RunRestart != null)
-                        Ctx.RunRestart.RestartAfterSpotReload();
                 }
             }
 
