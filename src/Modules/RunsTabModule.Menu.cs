@@ -282,23 +282,21 @@ namespace ForestOverlay.Modules
         private string[] _mShown = new string[0];
         private float _mCutW = -1f, _mCutK = -1f;
 
+        private GUIStyle _nameStyle;
+        private Func<string, float> _nameMeasure;
+        private float NameWidth(string t) { return WidthOf(t, _nameStyle); }
+
         private void CutNames(float nameW)
         {
             if (_mCutW == nameW && _mCutK == WinPx.K && _mShown.Length == _mCount) return;
             _mCutW = nameW; _mCutK = WinPx.K;
             _mShown = new string[_mCount];
-            GUIStyle s = St(14, TextAnchor.MiddleLeft, CWhite);
+            _nameStyle = St(14, TextAnchor.MiddleLeft, CWhite);
+            if (_nameMeasure == null) _nameMeasure = NameWidth;
             float room = nameW - 14f;
             for (int i = 0; i < _mCount; i++)
             {
-                string t = _mName[i];
-                if (WidthOf(t, s) > room)
-                {
-                    int len = t.Length;
-                    while (len > 1 && WidthOf(t.Substring(0, len).TrimEnd() + "...", s) > room) len--;
-                    t = t.Substring(0, len).TrimEnd() + "...";
-                }
-                _mShown[i] = t;
+                _mShown[i] = TextCut.Ellipsis(_mName[i], room, _nameMeasure);
             }
         }
 

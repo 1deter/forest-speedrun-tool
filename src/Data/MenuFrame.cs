@@ -157,6 +157,18 @@ namespace ForestOverlay.Data
         }
     }
 
+    /// A text that is too long ends in "..." (T-0624), leaving a gap before the next column.
+    public static class TextCut
+    {
+        public static string Ellipsis(string text, float room, Func<string, float> width)
+        {
+            if (string.IsNullOrEmpty(text) || width(text) <= room) return text;
+            int len = text.Length;
+            while (len > 1 && width(text.Substring(0, len).TrimEnd() + "...") > room) len--;
+            return text.Substring(0, len).TrimEnd() + "...";
+        }
+    }
+
     /// The Runs tab's table columns and the sign every delta reads in.
     public static class MenuColumns
     {

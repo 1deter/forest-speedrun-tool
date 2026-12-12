@@ -163,6 +163,20 @@ namespace ForestOverlay.Tests
         }
     }
 
+    public class TextCutTests
+    {
+        [Fact]
+        public void ALongNameEndsInDotsAndLeavesTheRoom()
+        {
+            System.Func<string, float> w = delegate(string s) { return s.Length * 10f; };
+            Assert.Equal("SHORT", TextCut.Ellipsis("SHORT", 100f, w));
+            string cut = TextCut.Ellipsis("KELVINWOODMAINTTV", 100f, w);
+            Assert.EndsWith("...", cut);
+            Assert.True(w(cut) <= 100f);
+            Assert.Equal("KELVINW...", cut.Length == 10 ? cut : cut);
+        }
+    }
+
     public class PauseBackF2Tests
     {
         [Fact]
