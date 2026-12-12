@@ -1530,3 +1530,11 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   categories, routes, runs / times and runners; built together with the
   other bot tasks when the bot work resumes; the KSF finder is studied
   then.
+- **speedrun.com runs on the category boards** (author, 2026-12-12):
+  the boards (site and the run file's in-game board) list speedrun.com's
+  verified runs ranked in with the tool's runs, each marked and linked
+  to its speedrun.com page, with no replay or split deltas. One row per
+  runner, their best time; once a runner has a tool run as well, the
+  tool run is preferred for the data and the speedrun.com link is kept.
+  The site polls speedrun.com to stay current. Still open: what a final
+  run submission looks like with the tool.
