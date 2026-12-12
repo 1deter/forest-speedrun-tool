@@ -1425,6 +1425,35 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   area reaches START RUN; a name wider than the whole row is cut with
   "...". With speedrun.com's categories today: the 7 full-game ones fit at
   18 at 1920x1080 and wrap at 1024x768; all 10 wrap at both.
+- **The HUD hides on the title screen** (author, 2026-12-12, T-0604): the
+  HUD hides over loading screens, the new-game black cover and the whole
+  title screen. Only the version line ("ForestOverlay vX.X.X") stays,
+  moved beside the game's build number at the title screen's bottom
+  right. Why: every UI frame (the HUD, too small today, and the HUD
+  customiser) is to move to the fullscreen menu's style later (inbox
+  I-0047), so the title stays clean meanwhile.
+- **Only new-game and run-spot categories run with the run file alone**
+  (author, 2026-12-12, T-0574 option c): no by-hand start, Start / End
+  run mode go; the practice file's practice-mode switch (F9) and its
+  settings go in the same change.
+- **Official runs without zones** (author, 2026-12-12, T-0536; notes
+  s5b): splits are game events only; the run ends on speedrun.com's rule
+  ("the E interact disappears", n/n in co-op), which is the end button's
+  frame; a key held when control arrives starts the clock at control;
+  every category gets its start and end in this task (standard,
+  Bathrobe%, Shark%, co-op, 100% to the community's ruling); no LiveSplit
+  import as a stand-in - a runner's own splits come with the split
+  editor (mock after the fullscreen menu).
+- **Reload spot on death ends the practice timer's attempt** (author,
+  2026-12-12, T-0558).
+- **The new-game start's frame cap: now** (author, 2026-12-12, T-0623):
+  fixed before the new-game comparison with vanilla is sampled; the
+  start-state hash changes (nothing is published). The comparison uses a
+  draft new-game category on a local copy of the site.
+- **Pre-releases between milestones** (author, 2026-12-12, T-0610): testers
+  keep getting a pre-release (0.25.N) per finished task, loop rounds
+  included; runners get a stable release with one grouped changelog at
+  each milestone.
 - **The Runs tab's divider and an empty board** (author, 2026-12-12,
   inbox I-0025; `docs/mocks/empty-board.html` rev 3 okayed): the
   vertical divider between the board and the picked run meets the
@@ -1443,3 +1472,6 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   input while open" is dropped entirely - holding the player and
   blocking game input while open is simply what the overlay does, in
   every mode. Author: no use case for it off.
+- **Later** (author, 2026-12-12): category checks (T-0548) wait for the run
+  file's core flow and the UI design pass; custom starts' seven choices
+  (T-0546) wait until custom runs are next.
