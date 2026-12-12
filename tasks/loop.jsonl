@@ -559,3 +559,4 @@
 {"at": "2026-12-12T00:11:04", "event": "round", "run": "R-0046", "round": 3, "task": "T-0579", "reviews_before": 0}
 {"at": "2026-12-12T00:11:20", "event": "end", "run": "R-0046", "round": 3, "task": "T-0579", "status": "todo", "progress": false, "waiting": false, "parked": false, "revises": 0, "summary": "Blank close button on draggable panels: not started. The button is drawn in the main window's file, which the fullscreen-menu work (in progress in another session) is rewriting right now, so fixing it in parallel would conflict. It now waits for that work to land. Nothing changed.", "tier": "normal", "route": "-/-/-"}
 {"at": "2026-12-12T00:11:21", "event": "stop", "run": "R-0046", "reason": "no progress for 3 rounds in a row (T-0548, T-0550, T-0579) - look at what keeps failing"}
+{"at": "2026-12-12T00:24:53", "event": "chain-stop", "chain": "C-0007", "reason": "run R-0046 made no progress - look at what keeps failing (`loop.py report R-0046`)"}
