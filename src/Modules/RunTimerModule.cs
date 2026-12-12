@@ -315,6 +315,15 @@ namespace ForestOverlay.Modules
         /// A fresh attempt on the current segment.
         public void ArmRun(string cause)
         {
+            // An official run whose clock already ran is never armed again,
+            // whoever asks (T-0536): only a new placement - a new-game start,
+            // which PlaceAtSpot has told the timer before this - arms one.
+            if (!Run.CanArm(_l.PracticeOn))
+            {
+                Ctx.Log.LogInfo("Run '" + (Segment != null ? Segment.Id : "?") + "': not armed after " + cause +
+                                " - an official run's clock has run; a new game starts the next run.");
+                return;
+            }
             _l.Arming();   // a new arming is a new attempt (the restart hold goes)
 
             RecordUnfinished("re-armed");   // before its splits are cleared
@@ -365,17 +374,16 @@ namespace ForestOverlay.Modules
         }
 
         /// The runner's abort ([): kept as an unfinished attempt, the spot
-        /// armed again - but never an official run that was running
-        /// (RunTiming.RearmAfterAbort, T-0536): its clock only starts by the
-        /// category's rule, so the timed run is over and the next starts
-        /// with a new game.
+        /// armed again - but never an official run whose clock has run
+        /// (RunTimer.AbortByRunner / CanArm, RunTiming.RearmAfterAbort,
+        /// T-0536): its clock only starts by the category's rule, so the
+        /// timed run is over, however often the key is pressed, and the
+        /// next starts with a new game.
         public void AbortRun()
         {
-            bool rearm = RunTiming.RearmAfterAbort(Run.Official(_l.PracticeOn),
-                                                   Run.Recorder.State == RunRecorder.RunState.Running);
             _l.Dropping(DropKind.Abort);
             RecordUnfinished("aborted");
-            Run.Abort();
+            bool rearm = Run.AbortByRunner(_l.PracticeOn);
             HasDelta = false;
             _l.Dropped(DropKind.Abort);
             Status = "aborted";

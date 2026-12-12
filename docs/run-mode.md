@@ -267,15 +267,24 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
     that starts at control is never armed - it runs from the arming);
     running, "The run ends at the end button." It logs `manual split key
     ignored`. With the practice file loaded F12 is as before.
-  - **Abort** (`[`, `RunTiming.RearmAfterAbort`, tested): an official run
-    that was running is not armed again - its clock starts by the
-    category's rule only, and that moment is behind it (armed again, the
-    next key press would start a clock mid-game, or with `clock =
-    control` nothing could start it). The timed run is kept as an
-    unfinished attempt, the notice says "Run aborted. The next run starts
-    with a new game.", and run mode's attempt stays open until F7 or the
-    title screen ends it as a reset. An armed run that had not started
-    stays armed; practice's abort arms its spot again as before.
+  - **Abort** (`[`; `RunTimer.AbortByRunner` / `CanArm`,
+    `RunTiming.RearmAfterAbort`, tested): an official run whose clock has
+    run is never armed again - its clock starts by the category's rule
+    only, and that moment is behind it (armed again, the next key press
+    would start a clock mid-game, or with `clock = control` nothing could
+    start it). The timer remembers that the clock ran (`RunTimer.ClockRan`,
+    set at the clock's start, cleared only by a new placement - a new-game
+    start - or when the run is dropped), not whether it is running now.
+    So the first `[` stops the timed run (kept as an unfinished attempt,
+    the notice says "Run aborted. The next run starts with a new game.")
+    and **a second `[`, or any number more, does the same nothing**: the
+    notice again, the timer stays stopped, no input and no end button
+    starts or finishes anything; the same after a finished run.
+    `RunTimerModule.ArmRun` asks `CanArm` too, so no other path arms it
+    (log `not armed after <cause>`). Run mode's attempt stays open until
+    F7 or the title screen ends it as a reset; the next official run only
+    comes from a new-game start. An armed run that has not started stays
+    armed through `[`; practice's abort arms its spot again as before.
   - **The site** (`Attempts.StartEnd`, tested): a finished attempt of a
     `start = newgame` category from plugin v0.24.459 on
     (`Attempts.StartEndSince`: the release this ships in - an older

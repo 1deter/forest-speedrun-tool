@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-278 prefixes from 1101 log calls.
+278 prefixes from 1102 log calls.
 
 ## `ActionReaders`
 
@@ -1856,6 +1856,7 @@ Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, P
 - info `Run '<..>': aborted - <cause>.`
 - info `Run '<..>': aborted by the runner - an official run's clock is not armed again; a new game starts the next run.`
 - info `Run '<..>': manual split key ignored - an official run <..> by its category's rule.`
+- info `Run '<..>': not armed after <cause> - an official run's clock has run; a new game starts the next run.`
 - info `Run '<Segment.Id>': <..> - left the level, <where> (not saved).`
 - info `Run '<Segment.Id>': <..> - run mode ended.`
 - info `Run '<Segment.Id>': aborted - restarting the spot.`

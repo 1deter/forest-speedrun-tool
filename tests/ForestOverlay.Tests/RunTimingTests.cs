@@ -35,6 +35,9 @@ namespace ForestOverlay.Tests
             // T-0536: an official run's clock starts by the category's rule
             // only - armed again mid-game, a key press would restart it
             // (first-input) or nothing could ever start it (control).
+            // The second argument: the clock ran at any time since the run
+            // was placed - not "is running now" (a second abort, or one after
+            // the finish, is refused like the first).
             Assert.False(RunTiming.RearmAfterAbort(true, true));
             Assert.True(RunTiming.RearmAfterAbort(true, false));    // not started yet: its start is still ahead
             Assert.True(RunTiming.RearmAfterAbort(false, true));    // practice: the spot is armed again, as before

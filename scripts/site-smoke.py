@@ -138,7 +138,7 @@ def put_category(base, text):
 
 
 # The run's start rule and end (T-0536): saved, served to the plugin, and
-# an end that is not a game event refused.
+# an end that is not a game event the tool records refused.
 BOARD_RULE = ("clock = control", "end = event megan-to-machine")
 
 
@@ -157,6 +157,9 @@ def publish_board(base):
     st, body = put_category(base, text + "end = zone 1 2 3 4\n")
     if st != 400 or "zone" not in body:
         fails.append("a category that ends on a zone was not refused: %d %s" % (st, body[:200]))
+    st, body = put_category(base, text + "end = event end-buton\n")   # a typo: no event has that name
+    if st != 400 or "not a game event" not in body:
+        fails.append("a category that ends on an unknown event was not refused: %d %s" % (st, body[:200]))
     st, body = http(base, "GET", "/api/categories/%s/board.txt" % BOARD)
     return fails if st == 200 and body.startswith("forest-category-board 1") else \
         fails + ["GET the category board: %d %s" % (st, body[:200])]

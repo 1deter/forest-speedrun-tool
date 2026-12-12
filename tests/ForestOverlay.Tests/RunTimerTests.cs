@@ -389,10 +389,22 @@ namespace ForestOverlay.Tests
             Assert.Equal(100L, r.Timer.TimerMs());
         }
 
-        [Theory]
-        [InlineData(false)]   // clock = first-input
-        [InlineData(true)]    // clock = control
-        public void Official_AnAbortedRunStaysStopped_NothingStartsItsClockAgain(bool atControl)
+        // The abort key ([) as RunTimerModule.AbortRun presses it: the timer's
+        // abort, then the arming it allows (ArmRun asks CanArm first).
+        private static void PressAbort(Rig r, bool practiceOn)
+        {
+            if (r.Timer.AbortByRunner(practiceOn)) ArmAsTheModuleDoes(r, practiceOn);
+        }
+
+        private static void ArmAsTheModuleDoes(Rig r, bool practiceOn)
+        {
+            if (!r.Timer.CanArm(practiceOn)) return;
+            r.Arm();
+        }
+
+        /// An official new-game run as run mode arms it, its clock started:
+        /// by a key held at control (first-input) or by the arming (control).
+        private static Rig OfficialRunning(bool atControl)
         {
             Trigger manual = new Trigger();
             manual.Kind = TriggerKind.Manual;
@@ -404,25 +416,146 @@ namespace ForestOverlay.Tests
             r.Step(Origin);
             r.Step(Origin, 3f);
             Assert.Equal(RunRecorder.RunState.Running, r.Timer.State);
+            Assert.True(r.Timer.Official(false));
+            Assert.True(r.Timer.ClockRan);
+            return r;
+        }
 
-            // The abort key: an official run that was running is not armed again.
-            bool official = r.Timer.Official(false);
-            Assert.True(official);
-            Assert.False(RunTiming.RearmAfterAbort(official, r.Timer.State == RunRecorder.RunState.Running));
-            r.Timer.Abort();
+        // Everything a runner can do to a stopped official run: inputs, F12,
+        // the end button - no clock, no finish.
+        private static void NothingStartsOrFinishes(Rig r)
+        {
+            int starts = r.Sink.Starts, finishes = r.Sink.Finishes;
             Assert.Equal(RunRecorder.RunState.Idle, r.Timer.State);
-
-            // No input, no F12 and no end button starts or finishes anything after it.
             r.Step(Origin);
             r.Feed.Fire("first-input");
             r.Step(Origin);
-            Assert.Equal(ManualStep.None, r.Timer.Advance(Origin, r.Items, official));
+            r.Step(Origin, 1f);
+            Assert.Equal(ManualStep.None, r.Timer.Advance(Origin, r.Items, r.Timer.Official(false)));
+            r.Feed.Fire("first-input");
+            r.Step(Origin);
             r.Feed.Fire("end-button");
+            r.Step(Origin);
             r.Step(Origin);
             Assert.Equal(RunRecorder.RunState.Idle, r.Timer.State);
             Assert.Equal(-1L, r.Timer.TimerMs());
-            Assert.Equal(1, r.Sink.Starts + (atControl ? 1 : 0));   // the one start (control's is the arming's, not the sink's)
+            Assert.Equal(starts, r.Sink.Starts);
+            Assert.Equal(finishes, r.Sink.Finishes);
+        }
+
+        [Theory]
+        [InlineData(false)]   // clock = first-input
+        [InlineData(true)]    // clock = control
+        public void Official_Abort_ThenAbortAgain_ThenInputAndTheEndButton_NoClockNoFinish(bool atControl)
+        {
+            Rig r = OfficialRunning(atControl);
+
+            PressAbort(r, false);
+            Assert.Equal(RunRecorder.RunState.Idle, r.Timer.State);   // stopped, not armed again
+            Assert.False(r.Timer.CanArm(false));
+            NothingStartsOrFinishes(r);
+
+            // The second press saw "not running" and armed the run again mid-game
+            // (checker, 2nd revise): it never does, however often it is pressed.
+            PressAbort(r, false);
+            Assert.Equal(RunRecorder.RunState.Idle, r.Timer.State);
+            NothingStartsOrFinishes(r);
+            for (int i = 0; i < 5; i++) PressAbort(r, false);
+            Assert.Equal(RunRecorder.RunState.Idle, r.Timer.State);
+            Assert.False(r.Timer.CanArm(false));
+            NothingStartsOrFinishes(r);
+            ArmAsTheModuleDoes(r, false);                             // nor any other arming
+            NothingStartsOrFinishes(r);
             Assert.Equal(0, r.Sink.Finishes);
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void Official_AfterTheFinish_AbortDoesNotArmItAgain(bool atControl)
+        {
+            Rig r = OfficialRunning(atControl);
+            r.Feed.Fire("end-button");
+            r.Step(Origin);
+            Assert.Equal(1, r.Sink.Finishes);
+            Assert.NotNull(r.Timer.Finish());                         // the module's FinishRun
+            Assert.Equal(RunRecorder.RunState.Idle, r.Timer.State);
+
+            PressAbort(r, false);
+            PressAbort(r, false);
+            NothingStartsOrFinishes(r);
+            Assert.Equal(1, r.Sink.Finishes);
+        }
+
+        [Fact]
+        public void Official_AbortBeforeTheClockStarted_StaysArmed_AndStartsOnce()
+        {
+            Rig r = new Rig(Event("first-input"), Event("end-button"));
+            r.Timer.Placed(true, ArmSource.RunMode, false);
+            r.Arm();
+            r.Timer.ArmedAtControl(Origin, r.Items, r.Frame + 1, false);
+            r.Step(Origin);
+            Assert.False(r.Timer.ClockRan);
+
+            PressAbort(r, false);                                     // its start is still ahead: armed again
+            PressAbort(r, false);
+            Assert.Equal(RunRecorder.RunState.Armed, r.Timer.State);
+            r.Step(Origin);
+            r.Feed.Fire("first-input");
+            r.Step(Origin);
+            Assert.Equal(RunRecorder.RunState.Running, r.Timer.State);
+
+            PressAbort(r, false);                                     // now it ran: over
+            PressAbort(r, false);
+            NothingStartsOrFinishes(r);
+        }
+
+        [Fact]
+        public void Official_TheNextRunComesOnlyFromANewPlacement()
+        {
+            Rig r = OfficialRunning(false);
+            PressAbort(r, false);
+            PressAbort(r, false);
+            NothingStartsOrFinishes(r);
+
+            // A new-game start: PlaceAtSpot tells the timer, then arms.
+            r.Timer.Placed(true, ArmSource.RunMode, false);
+            Assert.False(r.Timer.ClockRan);
+            ArmAsTheModuleDoes(r, false);
+            r.Timer.ArmedAtControl(Origin, r.Items, r.Frame + 1, false);
+            Assert.Equal(RunRecorder.RunState.Armed, r.Timer.State);
+            r.Step(Origin);
+            r.Feed.Fire("first-input");
+            r.Step(Origin);
+            Assert.Equal(RunRecorder.RunState.Running, r.Timer.State);
+            r.Step(Origin, 2f);
+            r.Feed.Fire("end-button");
+            r.Step(Origin);
+            Assert.Equal(1, r.Sink.Finishes);
+        }
+
+        [Fact]
+        public void Practice_AbortArmsTheSpotAgain_EveryTime_AsBefore()
+        {
+            // Not official: practice mode, and a run spot's run with the practice file loaded.
+            foreach (ArmSource source in new[] { ArmSource.Practice, ArmSource.RunMode })
+            {
+                Rig r = new Rig(Event("first-input"), Event("end-button"));
+                r.Timer.Placed(true, source, true);
+                r.Arm();
+                for (int run = 0; run < 3; run++)
+                {
+                    r.Step(Origin);
+                    r.Feed.Fire("first-input");
+                    r.Step(Origin);
+                    Assert.Equal(RunRecorder.RunState.Running, r.Timer.State);
+                    PressAbort(r, true);
+                    Assert.Equal(RunRecorder.RunState.Armed, r.Timer.State);
+                    PressAbort(r, true);                              // twice: still armed
+                    Assert.Equal(RunRecorder.RunState.Armed, r.Timer.State);
+                }
+                Assert.Equal(3, r.Sink.Starts);
+            }
         }
 
         [Fact]

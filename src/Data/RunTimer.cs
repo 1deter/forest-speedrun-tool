@@ -85,6 +85,7 @@ namespace ForestOverlay.Data
         private int _eventsSeen;
         private int _autoFrame = -1;
         private bool _skipDt;
+        private bool _clockRan;
         private int _controlFrame = -1;
         private int _resumedFrom = -1;
 
@@ -131,6 +132,30 @@ namespace ForestOverlay.Data
         public void Placed(bool timed, ArmSource source, bool practiceOn)
         {
             Source = timed ? source : OwnSource(practiceOn);
+            _clockRan = false;   // a new placement (a new-game start): a new run
+        }
+
+        /// The clock has started since the run was placed (Placed) - it may
+        /// be running, aborted or finished by now. An arming does not clear
+        /// it: that is what keeps an official run from being armed twice.
+        public bool ClockRan { get { return _clockRan; } }
+
+        /// May the segment be armed (again)? Not an official run whose clock
+        /// already ran (RunTiming.RearmAfterAbort, T-0536): the next official
+        /// run only comes from a new placement - a new-game start.
+        public bool CanArm(bool practiceOn)
+        {
+            return RunTiming.RearmAfterAbort(Official(practiceOn), _clockRan);
+        }
+
+        /// The runner's abort ([): the run stops. True when the caller is to
+        /// arm the segment again (practice; an official run that has not
+        /// started) - false for an official run whose clock ran, however
+        /// often it is pressed.
+        public bool AbortByRunner(bool practiceOn)
+        {
+            Recorder.Abort();
+            return CanArm(practiceOn);
         }
 
         /// Run mode ended: true when it timed the run and practice mode is off
@@ -140,6 +165,7 @@ namespace ForestOverlay.Data
         {
             bool drop = RunTiming.DropOnRunModeEnd(practiceOn, Source);
             Source = OwnSource(practiceOn);
+            _clockRan = false;
             return drop;
         }
 
@@ -148,6 +174,7 @@ namespace ForestOverlay.Data
         public void Released(bool practiceOn)
         {
             if (Source == ArmSource.RunMode) Source = OwnSource(practiceOn);
+            _clockRan = false;
         }
 
         // --- what run mode reads (IRunTimer) ------------------------------------------
@@ -330,6 +357,7 @@ namespace ForestOverlay.Data
             Auto.Begin(live);
             Recorder.ForceStart(pos);
             Sequence.Begin(Segment.Checkpoints, Segment.End);
+            if (Recorder.State == RunRecorder.RunState.Running) _clockRan = true;
         }
 
         /// F12: start when armed; split (and skip the checkpoint) while
@@ -387,6 +415,7 @@ namespace ForestOverlay.Data
             Auto.Begin(live);
             Recorder.Resume(pos, resumeAt);
             Sequence.Resume(Segment.Checkpoints, Segment.End, index + 1);
+            if (Recorder.State == RunRecorder.RunState.Running) _clockRan = true;
             _resumedFrom = index;
             _skipDt = true;
         }
