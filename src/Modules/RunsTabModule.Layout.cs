@@ -863,6 +863,12 @@ namespace ForestOverlay.Modules
 
         private float DrawBoardStatus(float y, float w, BoardState b, CategoryBoardData d)
         {
+            return DrawBoardStatus(y, w, b, d, false);
+        }
+
+        // emptyShown: the menu already says NO RUNS YET. up in the list, so it is not said again
+        private float DrawBoardStatus(float y, float w, BoardState b, CategoryBoardData d, bool emptyShown)
+        {
             string msg = null;
             int col = CGrey;
             bool offerCheck = false;
@@ -872,7 +878,7 @@ namespace ForestOverlay.Modules
             else if (d == null && b.Error.Length > 0) { msg = "BOARD NOT LOADED: " + b.Error + "."; col = CRed; offerCheck = true; }
             else if (d == null && b.NotAsked) { msg = "The board has not been checked yet."; offerCheck = true; }
             else if (d == null) msg = "Loading the board...";
-            else if (d.Runs.Count == 0) { msg = "NO RUNS YET."; offerCheck = !_ctxRefresh(); }
+            else if (d.Runs.Count == 0) { msg = emptyShown ? null : "NO RUNS YET."; offerCheck = !_ctxRefresh(); }
             else if (b.Error.Length > 0) { msg = "BOARD NOT LOADED: " + b.Error + ". Showing the last answer."; col = CRed; offerCheck = true; }
             else if (!_ctxRefresh()) offerCheck = true;
             if (msg != null)

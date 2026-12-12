@@ -1406,6 +1406,13 @@ never used a mod loader), so the install becomes one command. Task T-0529.
 
 ## Answers 2026-12-12
 
+- **The Runs tab's divider and an empty board** (author, 2026-12-12,
+  inbox I-0025; `docs/mocks/empty-board.html` rev 3 okayed): the
+  vertical divider between the board and the picked run meets the
+  horizontal line above it as a T, in every state. An empty board shows
+  no column headings and no bottom line, only NO RUNS YET. level with the
+  right side's line; the right side keeps its PICKED RUN heading and
+  reads NO RUN TO SHOW. (no "pick a run" filler).
 - **The Runs tab keeps only what the mock shows** (author, 2026-12-12,
   T-0622 review, I-0039 option C): the runner name moves to Settings (set
   once), so the board gets its row back; the grey "Website: on" line is

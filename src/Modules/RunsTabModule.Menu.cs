@@ -75,7 +75,12 @@ namespace ForestOverlay.Modules
                 float rw = w - lw - 40f;
                 DrawMenuBoard(lw, colTop, rows, narrow, b, cat, diff);
                 DrawMenuPicked(lw + 40f, rw, colTop, rows, narrow, b, cat);
-                if (Repaint) Fill(new Rect(lw + 20f, colTop, Ln, colH), Faint);
+                // the divider meets the setup's line above it as a T (it starts at colTop when run lines sit between)
+                if (Repaint)
+                {
+                    float dTop = MenuFrame.DividerTop(_mLineY, y, colTop);
+                    Fill(new Rect(lw + 20f, dTop, Ln, colTop + colH - dTop), Faint);
+                }
             }
 
             // The held-reports offer is a consent: it stays, above the tab's bottom edge, only while it is open.
@@ -89,6 +94,7 @@ namespace ForestOverlay.Modules
         // ------------------------------------------------------------------
 
         private float _mlabK = -1f, _mlabDiffW, _mlabSpawnW, _mlabCmpW;
+        private float _mLineY;   // the setup's bottom line (the divider's T)
         private string _mNoteFor; private float _mNoteK = -1f, _mNoteW;
 
         private float DrawMenuStrip(float w)
@@ -180,6 +186,7 @@ namespace ForestOverlay.Modules
                 if (TextCut.FitsBeside(_mNoteW, w - fx, 12f)) T(fx, fy, w - fx, 32f, note, 12, TextAnchor.MiddleRight, CDim);
                 else bottom += DimText(0, fy + DropdownMath.BoxH + 6f, w, note) + 6f;   // the reason never drops out (T-0626); wraps, takes the height it needs
             }
+            _mLineY = bottom;
             if (Repaint) Fill(new Rect(0, bottom, w, Ln), Faint);
 
             // --- run mode, the categories' status, the last report's NOT OK ---
@@ -337,16 +344,24 @@ namespace ForestOverlay.Modules
                 fx += _mFilterW[i] + 22f;
             }
 
+            // an empty board (loaded, no runs): no column headings and no bottom line, only NO RUNS YET.
+            // level with the picked run's sentence at the right
+            bool empty = b.Data != null && b.Data.Runs.Count == 0;
+
             // the heading row: no line of its own (the first row's top line is the line under it)
             float[] fixedW = MenuColumns.Board(narrow);
             float innerRight = lw - 14f - MGut;
             float nameW = innerRight - 14f - fixedW[0] - fixedW[1] - fixedW[2];
             CutNames(nameW);
             float xRank = 14f, xName = xRank + fixedW[0], xTime = xName + nameW, xDelta = xTime + fixedW[1];
-            T(xRank, 32f, fixedW[0], 30f, "#", 11, TextAnchor.MiddleLeft, CGrey);
-            T(xName, 32f, nameW, 30f, "RUNNER", 11, TextAnchor.MiddleLeft, CGrey);
-            T(xTime, 32f, fixedW[1], 30f, "TIME", 11, TextAnchor.MiddleLeft, CGrey);
-            T(xDelta, 32f, fixedW[2], 30f, "DELTA", 11, TextAnchor.MiddleLeft, CGrey);
+            if (empty) DimText(0, 40f, lw, "NO RUNS YET.");
+            else
+            {
+                T(xRank, 32f, fixedW[0], 30f, "#", 11, TextAnchor.MiddleLeft, CGrey);
+                T(xName, 32f, nameW, 30f, "RUNNER", 11, TextAnchor.MiddleLeft, CGrey);
+                T(xTime, 32f, fixedW[1], 30f, "TIME", 11, TextAnchor.MiddleLeft, CGrey);
+                T(xDelta, 32f, fixedW[2], 30f, "DELTA", 11, TextAnchor.MiddleLeft, CGrey);
+            }
 
             float listTop = 62f;
             int vis = rows + 1;
@@ -371,7 +386,7 @@ namespace ForestOverlay.Modules
                 _boardFirst = FlatBar.Draw(1, new Rect(lw - MGut, listTop, MGut, vis * MRow), new Rect(0f, listTop, lw, vis * MRow), m, vis, _boardFirst);
             }
             float listBottom = listTop + vis * MRow;
-            if (Repaint) Fill(new Rect(0f, listBottom, lw, ln), Rule);   // the frame's one bottom line
+            if (Repaint && !empty) Fill(new Rect(0f, listBottom, lw, ln), Rule);   // the frame's one bottom line
 
             // under the list: the website link at the right, level with COMPARE / WATCH
             float ay = listBottom + ln + 14f;
@@ -392,7 +407,7 @@ namespace ForestOverlay.Modules
                     if (Click(lr)) OpenBoardPage(b, cat, diff);
                 }
             }
-            DrawBoardStatus(ay + 24f + 4f, lw, b, d);
+            DrawBoardStatus(ay + 24f + 4f, lw, b, d, empty);
             WinPx.EndGroup();
         }
 
@@ -527,7 +542,7 @@ namespace ForestOverlay.Modules
             if (run == null)
             {
                 T(0, 0, rw, 32f, "PICKED RUN", 20, TextAnchor.MiddleLeft, CAccent);
-                DimText(0, 40f, rw, b.Data == null ? "The runs appear here once the board loads." : "No run to show yet. Pick a run on the board.");
+                DimText(0, 40f, rw, b.Data == null ? "The runs appear here once the board loads." : "NO RUN TO SHOW.");
                 WinPx.EndGroup();
                 return;
             }
