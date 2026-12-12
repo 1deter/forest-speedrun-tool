@@ -327,14 +327,19 @@ concept before changing its feature. Where the code lives:
   menu too, and it edits what it shows).
 - **The title screen keeps one line: the version** (T-0604, author
   2026-12-12): `FOREST OVERLAY V0.24.n` beside the game's own
-  `BUILD ID: n` at the bottom right - the build line's font, colour and
-  size (never under 11 px: the game's is 8 px at 1024x768), on its base
-  line, three font sizes to its left (`Data/TitleLine`, tested;
-  `Core/TitleLineView`). `Game/TitleBuildLabel` reads where the build
-  line is every frame (game-notes *The title screen's build number*), so
-  the line goes with it: gone on the loading screen (the title's menu is
-  destroyed as a load begins), back on a return to the title, under the
-  F2 menu while that is open. Only while the HUD is hidden there (in the
-  HUD editor the HUD's own title line shows) and never with the overlay
-  switched off. No build number found (a game update): no line, one
-  `TitleLine:` warning.
+  `BUILD ID: n` at the bottom right, three font sizes to its left. **The
+  game's own menu draws it**: the line is a copy of the game's
+  "BUILD ID:" label with the overlay's text (`Game/TitleBuildLabel`;
+  game-notes *The title screen's build number*), so it looks exactly
+  like the build number at every window size - an overlay label in the
+  same font did not (thinner, sharper; author: "just make it
+  identical"). The copy's side anchors are the caption's moved left
+  (`Data/TitleLine.Beside`, tested), so the menu keeps it in place
+  itself; `Core/TitleLineView` drives it from `Plugin.Update`. It goes
+  with the menu: gone on the loading screen (the title's menu is
+  destroyed as a load begins), made again on a return to the title -
+  once per visit (`TitleLine: ... (title visit n)`), never twice. Hidden
+  (the copy's GameObject off) while the overlay is switched off (F5) and
+  in the HUD editor, where the HUD's own title line shows
+  (`HudGate.TitleLine`). No build number found, or a label that is not
+  as known (a game update): no line, one `TitleLine:` warning.

@@ -1322,3 +1322,16 @@ The full story behind each lesson; the one-line index is split by area (`docs/ar
     click's button is up (`Game/MenuShield`); "opaque" and "the cursor is
     ours" block nothing. game-notes.md *The game's menus read the mouse
     under an overlay window*.
+130. **Overlay text never looks like the game's menu text.** (2026-12-12,
+    T-0604, the version line beside the title's BUILD ID.) The game's
+    menus are NGUI labels seen through a perspective UI camera: soft,
+    with wider strokes. An IMGUI label in the same font (the label's own
+    `trueTypeFont`), pixel size, colour and base line is crisp and thin
+    beside it - same peak brightness, same rows, and the author still saw
+    two different texts at once; synthetic bold did not match either.
+    Text that has to look like the game's is drawn by the game: copy the
+    game's label (`Object.Instantiate` under the same parent), strip what
+    the clone brings along (children, every component but the label),
+    set its text and move its anchors (`Game/TitleBuildLabel`). A copy
+    showing the same text is the same pixels. game-notes.md *The title
+    screen's build number*.

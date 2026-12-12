@@ -2666,7 +2666,7 @@ resolution** (`UIRoot` says Constrained, `manualHeight` 800,
 screen shows): one unit is `Screen.height / 912` pixels, and anchors to
 the root take the camera's sides at that depth. Measured through
 `transform.TransformPoint(pivot * printedSize)` ->
-`Camera.WorldToScreenPoint` (what `Game/TitleBuildLabel` does):
+`Camera.WorldToScreenPoint`:
 
 | window | the printed build line (GUI pixels) | its height |
 |---|---|---|
@@ -2678,8 +2678,50 @@ Pixel rows of its capitals (screenshots): 1066-1074 at 1080p, 758-764 at
 bottom** (0.095 / 0.08). An IMGUI label in the same font draws its base
 line one font size under its box top (12.06 px at 12, 11.07 px at 11),
 and at an equal pixel size its capitals land on the same rows with the
-same brightness (128 vs 127): a 12 px IMGUI Montserrat line matches the
-game's 10-unit NGUI line at 1080p.
+same peak brightness (128 vs 127) - **but it does not look the same**:
+the NGUI text goes through the perspective camera and comes out soft,
+its strokes wider (the final `6` at 1080p: 43 pixels at half the peak or
+more, the IMGUI one 36; the two glyphs correlate 0.92). The author saw
+the difference at once; synthetic bold did not match either. Text that
+has to look like the menu's is drawn by the menu (below).
+
+**A copy of the caption draws like the caption** (bridge, 2026-12-12).
+`Object.Instantiate(caption GameObject, its parent, false)` gives a
+second label in the same panel, material and draw call. With the copy's
+text set to "BUILD ID:" and its side anchors moved 76 units left (90 px
+at 1080p, 64 px at 768p - whole pixels), every pixel of the copy equals
+the caption's that far to the right, but for the title background under
+it (differences 0-4 of 255 over the text at 768p, 0-10 at 1080p, the
+same on the empty pixels around it). With "FOREST OVERLAY V0.24.456" its
+final `6` correlates 0.995 with the build number's `6` at 1080p (42 vs
+43 pixels at half the peak). What the copy needs:
+
+- The clone brings the number (child, with `SteamBuildIdLabel`: its
+  `Start` would write the build id again) and `UiTranslationLabel`.
+  `SetActive(false)` + `Destroy` on the child in the same call, so the
+  panel never draws it; `Destroy` the translation component.
+  `UiTranslationLabel` itself is passive (`ApplyTranslation(text)` is
+  called by `UiTranslationNode`, which holds its own label list - a clone
+  is not in it; key `BUILD_ID`). Nothing in the game sets a label's font
+  (`UILabel.set_trueTypeFont`: only `UIPopupList`; `set_ambigiousFont`:
+  no caller), so a language change leaves the font.
+- The anchors are cloned with their target (the `TitleScreen` root):
+  write `leftAnchor.absolute` / `rightAnchor.absolute` (`AnchorPoint`,
+  int fields), then `ResetAnchors()` + `UpdateAnchors()` (`UIRect`). The
+  label then follows the window by itself, as the caption does
+  (`updateAnchors` OnUpdate): local (638, -453) at 1080p, (435, -453) at
+  1024x768 for right -173, the caption at (716 / 513, -453).
+- `printedSize` of "FOREST OVERLAY V0.24.456": 144.44 units at 1080p,
+  146.88 at 1024x768; the caption's 48.15 / **48.96** - a dynamic font's
+  printed width changes a little with the window's size, so a gap
+  measured from the caption's text is placed again when it changes.
+  Overflow stays ShrinkContent (`mScale` 1 while the text fits the
+  widget's width).
+- The copy goes with the menu: `find` shows none 3 s after
+  `OnSlotSelection`, a new one is needed after `LoadScene("TitleScene")`.
+  The return to the title logs Unity's "GameObjects can not be made
+  active when they are being destroyed" once - the game's own (the same
+  line in a log from before the copy existed).
 
 **When it is there.** Both labels are active and `isVisible` on the main
 list and after `TitleScreen.OnSinglePlayer` (a call - the panels move by
