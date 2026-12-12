@@ -89,7 +89,7 @@ A bug in finished work (built, released or confirmed) is filed with
 `--fixes T-n` naming the task that shipped it: it counts against that
 task's loop round (T-0608; *The loop* below).
 Multi-session notes: `tasks.py note T-n "..."` (`tasks/notes/`).
-A release moves its tasks by itself (`bump.py` -> `released`, T-0007; a plugin task whose commits touch no plugin path stays `built` and confirms on test / lint evidence, T-0196; `tasks.py set --status built` warns then - give the code commit, not a worktree branch's docs-only head, T-0412);
+A release moves its tasks by itself (`bump.py` -> `released`, T-0007; a plugin task whose commits touch no plugin path stays `built` and confirms on test / lint evidence, T-0196; `tasks.py set --status built` warns then - give the code commit, not a worktree branch's docs-only head, T-0412); a task can also be confirmed on a Dev build of a commit holding its commits - evidence `Dev build of <sha>` (T-0610; docs/areas/release.md *Milestones*);
 a check only a tester can do is a `needs: tester` task with a `qa` line,
 which is all the #qa-todo-list message shows (docs/bridge.md).
 

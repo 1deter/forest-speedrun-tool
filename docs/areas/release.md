@@ -9,8 +9,8 @@ in-game updater and the patcher. Read it before a release or any change to
 
 After each plugin change that builds and passes tests; docs-only changes
 need no version or tag. The steps: skill `release`
-(`.claude/skills/release/`). `python scripts/bump.py 0.24.N "bullet"
-"bullet"` sets the csproj `Version`/`AssemblyVersion`/`FileVersion`,
+(`.claude/skills/release/`). `python scripts/bump.py 0.24.N "New: bullet"
+"Fixed: bullet"` sets the csproj `Version`/`AssemblyVersion`/`FileVersion`,
 `Plugin.PluginVersion` and the `CHANGELOG.md` section (`-f notes.md` for
 longer notes); it does not commit, tag or push.
 
@@ -30,6 +30,23 @@ The author runs the latest release via the in-game updater (Slot 1).
   take only the promoted release; testers opt into the newest with
   Settings > Network > Test versions (`[Network] TestVersions`). A release
   made before T-0475 has no hash list and cannot be promoted.
+- **Milestones** (author, 2026-12-09 / 12, T-0610): every finished task,
+  loop rounds included, still cuts a pre-release for testers; runners get a
+  stable release at a milestone (the first: the refactor done), or a patch
+  only for a fix they need sooner. Each pre-release bullet starts with its
+  group (`New:` / `Changed:` / `Fixed:`; `bump.py` refuses an untagged
+  one), and the promote folds every pre-release section since the last
+  stable one into ONE grouped section (`### New` / `### Changed` /
+  `### Fixed`): `promote.py 0.25.N --notes` prints it with no network or
+  writes, the real promote writes it into `CHANGELOG.md` (the pre-release
+  sections stay below) and as the GitHub release's notes - commit the
+  CHANGELOG change. The last stable release is the newest section already
+  grouped; name it with `--since 0.24.N` the first time. Old untagged
+  bullets count as Changed. When the version line moves to 0.25.N is the
+  author's call; `bump.py` takes any version.
+- **Confirming on a Dev build**: a task is confirmed on a Dev build of a
+  commit that holds its commits as well as on a tag - the evidence says
+  `Dev build of <sha>` (`tasks.py` checks the sha holds them, T-0610).
 
 ## Deploying by hand
 

@@ -5,6 +5,10 @@ the section for a tag into its GitHub release, and the in-game **Updates**
 tab shows it: what an update brings, and what the installed version
 changed. A tag without a section here fails the release build.
 
+Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
+release (a milestone) has one section grouped under those three headings,
+covering every pre-release since the last stable one.
+
 ## v0.24.457 - 2026-12-12
 
 - The overlay is now a fullscreen menu: F2 pauses the game and opens it, Esc or BACK returns. It also opens from FOREST OVERLAY in the game's pause menu, and F2 works on the title screen.

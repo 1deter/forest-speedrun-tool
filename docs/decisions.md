@@ -73,8 +73,8 @@ T-0608): progress is work confirmed in game *and* built with quality in
 mind - the cause fixed rather than a quick patch that merely passes, the
 code left cleaner than found; a shortcut is put to the author, never
 taken quietly.
-**Releases by milestone** (author, same day, T-0610 - until it is built
-the release skill is unchanged): work is confirmed on Dev builds of main;
+**Releases by milestone** (author, same day, T-0610; built 2026-12-12 -
+docs/areas/release.md *Milestones*): work can be confirmed on Dev builds of main;
 a release is cut at a milestone (the first: the refactor done) as 0.25,
 0.26 ... 1.0, with one changelog grouped for runners (New / Changed /
 Fixed); a patch release only for a fix runners need before the next

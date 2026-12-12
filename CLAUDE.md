@@ -19,7 +19,8 @@ Each with its source and when it can go (rule hygiene, docs/harness.md 3f).
    install, e.g. a branch build to test in game) - close the game first.
    *(author, 2026-10-10)*
 3. **Release with `scripts/bump.py`** (csproj + `Plugin.PluginVersion` + a
-   `CHANGELOG.md` section, which CI requires), after `git fetch` and a look
+   `CHANGELOG.md` section, which CI requires; bullets tagged New / Changed /
+   Fixed for the milestone's grouped changelog), after `git fetch` and a look
    at `HEAD..origin/main`; chain a script edit to the bump with `&&`
    (skill `release`). *(author, 2026-09-23; gotcha 65; while sessions tag)*
 4. **Never poll `api.github.com`** - poll the release asset URL (60 calls an
@@ -94,7 +95,7 @@ python scripts/tasks.py list --open             # open work; next / start / set 
 python scripts/session-start.py                 # where things stand (--baseline forces local tests)
 python scripts/lint.py                          # the lints (CI + git hooks)
 python scripts/e2e.py [--smoke] [names]         # the in-game e2e suite (~3 min)
-python scripts/bump.py 0.24.N "bullet" "bullet" # release bump (-f notes.md)
+python scripts/bump.py 0.24.N "New: ..." "Fixed: ..." # release bump (-f notes.md)
 ```
 
 Every other script (site / bot tests, cleanup, loop, audit, reports, crash
