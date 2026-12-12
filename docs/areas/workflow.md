@@ -232,14 +232,18 @@ end. Author's calls (2026-10-07, harness.md *Decisions* 7):
   (`--fixes`); a finished round with none of them is *clean*.
 - **Stops by machine check**: 5 rounds done, nothing left in the pool,
   3 rounds in a row without finished work (when they ended waiting, the
-  stop names them: check them first), or this session's context past
+  stop names them: check them first; a round that parked a question for
+  the author does not count, author 2026-12-12, T-0640), or this session's context past
   250k (author, 2026-10-11, T-0319; 300k from 10-10, 200k before); every session, loop or not, gets a hook warning past it (`scripts/hooks/pre_tool.py`) - `begin` refuses a new run then too, so the next run starts in a
   fresh session (author, 2026-10-09, T-0249). A task's 3rd checker revise in
   its round parks it (`needs: author-decision`, the faults as its
   question) and the loop moves on.
 - **The pool is `needs: none`** (+ bridge when the game is up):
   author-present / author-decision tasks are skipped; `loop.py begin`
-  lists the parked questions for the author first.
+  lists the parked questions for the author first. Every lane also skips
+  what another session holds (T-0640): any task in progress the loop did
+  not take, each todo task sharing a scope file with one, and
+  needs-bridge tasks while someone else holds the `game` lock.
 - **Routing by tier** (author, 2026-10-11, T-0313; harness.md
   *Decisions*): the contract sets `--tier easy|normal|hard` (unset =
   normal, the area agent at its defaults) and, for the odd task, `--route
