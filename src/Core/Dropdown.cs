@@ -66,11 +66,12 @@ namespace ForestOverlay.Core
         private int _n;
         private int[] _scores = new int[0], _pos = new int[DropdownFilter.MaxQuery];
         private GUIContent[] _lit = new GUIContent[0], _group = new GUIContent[0];
+        private bool[] _plain = new bool[0];
         private readonly GUIContent _queryText = new GUIContent("");
         private int _cursor = -1;
         private bool _enter;
         private Vector2 _lastMouse;
-                private static readonly GUIContent FilterHint = new GUIContent("TYPE TO FILTER");
+        private static readonly GUIContent FilterHint = new GUIContent("TYPE TO FILTER");
         private static readonly GUIContent NoMatchText = new GUIContent("NO MATCH");
 
         /// Which look this dropdown draws in: the fullscreen menu's, or the old window's.
@@ -106,6 +107,7 @@ namespace ForestOverlay.Core
             _text = new GUIContent[_items.Length];
             _mark = new GUIContent[_items.Length];
             _lit = new GUIContent[_items.Length];
+            _plain = new bool[_items.Length];
             _group = new GUIContent[_items.Length];
             for (int i = 0; i < _items.Length; i++)
             {
@@ -301,7 +303,11 @@ namespace ForestOverlay.Core
                     int i = _rows[k];
                     int count = Mathf.Min(letters.Length, _pos.Length);
                     if (letters.Length > _pos.Length || DropdownFilter.Score(_text[i].text, letters, _pos) == DropdownFilter.NoMatch) count = 0;
+                    // a choice with a '<' of its own is never rich text (a name from the site or a file could
+                    // hold markup): it shows plain, its letters not lit
+                    if (_text[i].text.IndexOf('<') >= 0) count = 0;
                     _lit[i].text = DropdownFilter.Lit(_text[i].text, _pos, count, AccentHex());
+                    _plain[i] = count == 0;
                 }
             _queryText.text = _query.ToUpperInvariant();
             // the lit row starts on the first row, the best match once letters are typed
@@ -420,7 +426,8 @@ namespace ForestOverlay.Core
                     if (lit) Fill(row, new Color(1f, 1f, 1f, 0.05f));
                     Rect tr = new Rect(row.x + DropdownMath.PadX, row.y, textW, rh);
                     // the lit row: the okayed hover colour; while typing white, so the yellow letters show
-                    WinPx.Label(tr, typed ? _lit[i] : _text[i], lit ? (typed ? _rowLit : _rowHover) : _row);
+                    bool rich = typed && !_plain[i];
+                    WinPx.Label(tr, typed ? _lit[i] : _text[i], lit ? (rich ? _rowLit : _rowHover) : rich ? _rowRich : _row);
                     GUIContent mk = _mark[i].text.Length > 0 ? _mark[i] : typed ? _group[i] : null;
                     if (mk != null && mk.text.Length > 0) WinPx.Label(tr, mk, _markStyle);
                 }
@@ -485,7 +492,7 @@ namespace ForestOverlay.Core
         private static readonly Color LineColour = new Color(1f, 1f, 1f, 0.28f);
         private static readonly Color HoverColour = new Color(1f, 0.93f, 0.55f, 1f);
         private static Texture2D _white;
-        private static GUIStyle _valueStyle, _row, _rowCur, _rowHover, _rowLit, _headerStyle, _markStyle, _markStyleL, _markStyleLeft, _flat;
+        private static GUIStyle _valueStyle, _row, _rowCur, _rowHover, _rowLit, _rowRich, _headerStyle, _markStyle, _markStyleL, _markStyleLeft, _flat;
         private static object _stylesFor;
 
         private static void Styles()
@@ -503,7 +510,9 @@ namespace ForestOverlay.Core
             _rowCur = Label(14, TextAnchor.MiddleLeft, UiKit.TextColour);
             _rowHover = Label(14, TextAnchor.MiddleLeft, HoverColour);
             _rowLit = Label(14, TextAnchor.MiddleLeft, UiKit.TextColour);
-            _row.richText = true; _rowLit.richText = true;   // the typed letters lit in the accent (T-0512)
+            _rowRich = Label(14, TextAnchor.MiddleLeft, UiKit.DimColour);
+            _rowRich.richText = true; _rowLit.richText = true;   // only the typed rows: their letters lit in the accent (T-0512)
+            _row.richText = false; _rowHover.richText = false; _valueStyle.richText = false;
             _headerStyle = Label(11, TextAnchor.MiddleLeft, UiKit.DimColour);
             _markStyle = Label(11, TextAnchor.MiddleRight, UiKit.DimColour);
             _markStyleL = Label(11, TextAnchor.MiddleLeft, UiKit.DimColour);

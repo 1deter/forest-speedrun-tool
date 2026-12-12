@@ -416,7 +416,8 @@ namespace ForestOverlay.Modules
             int p = _lssPickDd.DrawMenu(top, bottom);
             if (p >= 0) PickLss(p);
             p = _lssFileDd.DrawMenu(top, bottom);
-            if (p >= 0 && p - 1 != LssFileIndex()) SetLssFile(p - 1);
+            // NONE unlinks even a file that left the folder (its index is -1 too)
+            if (p >= 0 && (p - 1 != LssFileIndex() || (p == 0 && _lssLink != null))) SetLssFile(p - 1);
             for (int r = 0; r < _lssRowDds.Count; r++)
             {
                 p = _lssRowDds[r].DrawMenu(top, bottom);

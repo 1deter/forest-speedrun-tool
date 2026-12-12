@@ -1893,9 +1893,16 @@ namespace ForestOverlay.Modules
 
         private void RefreshEventItems()
         {
+            // A group still waiting for the game hands back a new array every few seconds,
+            // mostly the same names: rebuild (and reset an open list) only when a name changed.
             bool same = _evItems != null;
-            for (int g = 0; g < EventGroupNames.Length && same; g++)
-                if (!ReferenceEquals(EventGroup(g), _evFrom[g])) same = false;
+            for (int g = 0; g < EventGroupNames.Length; g++)
+            {
+                string[] list = EventGroup(g);
+                if (ReferenceEquals(list, _evFrom[g])) continue;
+                if (same && SameNames(list, _evFrom[g])) { _evFrom[g] = list; continue; }
+                same = false;
+            }
             if (same) return;
             List<DropdownItem> items = new List<DropdownItem>();
             List<string> names = new List<string>();
@@ -1916,6 +1923,13 @@ namespace ForestOverlay.Modules
             }
             _evItems = items.ToArray();
             _evNames = names.ToArray();
+        }
+
+        private static bool SameNames(string[] a, string[] b)
+        {
+            if (a == null || b == null || a.Length != b.Length) return false;
+            for (int i = 0; i < a.Length; i++) if (!string.Equals(a[i], b[i], StringComparison.Ordinal)) return false;
+            return true;
         }
 
         private int EventIndex(string name)
