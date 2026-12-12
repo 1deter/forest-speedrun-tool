@@ -368,6 +368,47 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         return (true, 200, null);
     }
 
+    /// The newest finished attempts the admin page reads (T-0484).
+    public const int ApprovalRead = 200;
+
+    /// The admin page's approvals (T-0484): of the newest finished
+    /// attempts, the amber ones a moderator can approve, and every approved
+    /// one (to take back, even if its verdict moved since). Newest first. An
+    /// attempt OfficialRefusal names is left out: it can never be approved,
+    /// and its page says why.
+    public List<object> ForApproval()
+    {
+        var ids = new List<string>();
+        using (var c = _store.Open())
+        using (var cmd = c.CreateCommand())
+        {
+            cmd.CommandText = @"SELECT id FROM attempts WHERE end_reason = 'finished' AND log_ms IS NOT NULL
+                                ORDER BY log_ms DESC, id LIMIT $n";
+            cmd.Parameters.AddWithValue("$n", ApprovalRead);
+            using var r = cmd.ExecuteReader();
+            while (r.Read()) ids.Add(r.GetString(0));
+        }
+        var list = new List<object>();
+        foreach (string id in ids)
+        {
+            var row = Row(id);
+            if (row == null) continue;
+            bool approved = row.ApprovedBy != null;
+            if (!approved && OfficialRefusal(row.Nonce, row.EndMs, row.FinalTimerMs) != null) continue;
+            string verdict = VerdictOf(id, row);
+            if (!approved && verdict != "amber") continue;
+            string name = _store.Scalar("SELECT name FROM runners WHERE id = $id", ("$id", row.Runner)) as string ?? "";
+            long? at = _store.Scalar("SELECT approved_ms FROM attempts WHERE id = $id", ("$id", id)) as long?;
+            list.Add(new
+            {
+                id, runner = row.Runner, runnerName = name, category = row.Category,
+                categoryName = _categories?.Current(row.Category)?.Name ?? row.Category, spot = row.Spot, finalTimerMs = row.FinalTimerMs, received = Iso(row.LogMs), verdict,
+                approved, approvedBy = row.ApprovedBy, approvedAt = approved ? Iso(at) : null,
+            });
+        }
+        return list;
+    }
+
     /// The official runs, per published category (author, 2026-10-08: only
     /// once a category is published, in their own section apart from the
     /// runners' spots; 2026-10-10: each runner's best only, plus their latest

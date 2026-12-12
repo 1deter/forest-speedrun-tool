@@ -78,7 +78,8 @@ go to decisions.md; feature detail goes here.
   Submissions (the `[segment]` block, start state size, Download as
   `<slug>.foseg`, Approve / Reject / Back to open; after Approve the three
   publish steps), Under review (flagged runs: Looks fine = unflag, Hide /
-  Show, Delete with a second click), Spots (Delete a runner's spot with
+  Show, Delete with a second click), Amber runs (approve an amber
+  official attempt, or take it back - *Official runs*), Spots (Delete a runner's spot with
   all its runs - an accidental upload; community spots are refused, and a
   deleted spot returns if its owner uploads on it again), Runners (runs,
   last upload, Ban, Reset token with a second click), Activity (every
@@ -796,7 +797,12 @@ section**, apart from the runners' spots.
   `POST /api/admin/attempts/<id>/approve` (`DELETE` takes it back;
   `Attempts.Approve`, columns `approved_by`, `approved_ms`). Green needs
   no approval and red cannot have one (409). The attempt's view says
-  `approved`.
+  `approved`. /admin's **Amber runs** tab (T-0484; `GET
+  /api/admin/attempts/approvals`, `Attempts.ForApproval`) lists, of the
+  newest 200 finished attempts, the amber ones to approve and every
+  approved one (with who, when, and its verdict if it moved since), with
+  Approve / Take back (a second click); an attempt `OfficialRefusal`
+  names is left out.
 - **Never listed, whatever the verdict** (`Attempts.OfficialRefusal`, also
   in the attempt's view as `officialRefusal`, and refused for approval):
   an attempt the site gave **no start code** (offline - nothing the server

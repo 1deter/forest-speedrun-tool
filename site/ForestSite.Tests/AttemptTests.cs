@@ -1134,11 +1134,26 @@ public sealed class AttemptTests : IDisposable
         Assert.Equal("amber", (string)(await AdminGet("/api/attempts/" + AId(10)))["verdict"]);
         string Ids(JsonNode n) => string.Join(",", n.AsArray()[0]!["runs"]!.AsArray().Select(r => (string)r!["id"]));
         Assert.Equal(AId(2) + "," + AId(7), Ids(JsonNode.Parse(await _http.GetStringAsync("/api/official"))!));
+        // T-0484: the admin page lists the amber attempt to approve - not the green or red ones, nor
+        // the two the boards refuse (8, 9) - and the list is the admins' only.
+        var approvals = (await AdminGet("/api/admin/attempts/approvals"))!.AsArray();
+        var a10 = Assert.Single(approvals)!;
+        Assert.Equal((AId(10), "amber", false, "any-normal", 600L), ((string)a10["id"], (string)a10["verdict"], (bool)a10["approved"],
+                                                                     (string)a10["category"], (long)a10["finalTimerMs"]));
+        Assert.Null(a10["approvedBy"]);
+        Assert.Equal("Any% - Normal", (string)a10["categoryName"]);
+        Assert.Equal(HttpStatusCode.Forbidden, (await _http.GetAsync("/api/admin/attempts/approvals")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, await AdminCall(HttpMethod.Post, "/api/admin/attempts/" + AId(10) + "/approve"));
         Assert.True((bool)(await AdminGet("/api/attempts/" + AId(10)))["approved"]);
         Assert.Equal(AId(10) + "," + AId(2), Ids(JsonNode.Parse(await _http.GetStringAsync("/api/official"))!));
+        // Approved: listed as such, with who and when.
+        a10 = Assert.Single((await AdminGet("/api/admin/attempts/approvals"))!.AsArray())!;
+        Assert.True((bool)a10["approved"]);
+        Assert.False(string.IsNullOrEmpty((string)a10["approvedBy"]));
+        Assert.EndsWith("Z", (string)a10["approvedAt"]);
         Assert.Equal(HttpStatusCode.OK, await AdminCall(HttpMethod.Delete, "/api/admin/attempts/" + AId(10) + "/approve"));
         Assert.Equal(AId(2) + "," + AId(7), Ids(JsonNode.Parse(await _http.GetStringAsync("/api/official"))!));
+        Assert.False((bool)Assert.Single((await AdminGet("/api/admin/attempts/approvals"))!.AsArray())!["approved"]);
         // A green one is not approved by hand (it needs none), a red one never.
         Assert.Equal(HttpStatusCode.Conflict, await AdminCall(HttpMethod.Post, "/api/admin/attempts/" + AId(2) + "/approve"));
         Assert.Equal(HttpStatusCode.Conflict, await AdminCall(HttpMethod.Post, "/api/admin/attempts/" + AId(6) + "/approve"));
