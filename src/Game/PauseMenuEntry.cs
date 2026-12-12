@@ -153,6 +153,7 @@ namespace ForestOverlay.Game
                 }
                 _handledFrame = f;
                 PauseBackStep step = e._back.Press(e._textFocused());
+                e._closeBy = "Esc";
                 if (step == PauseBackStep.CloseOverlay) e._pendingBack = true;
                 else if (step == PauseBackStep.LeaveTextBox) e._pendingLeave = true;
             }
@@ -211,6 +212,7 @@ namespace ForestOverlay.Game
                         _close();   // the window goes with the menu; the next open brings it back
                     }
                     _pendingBack = false;
+                    _closeBy = "Esc";
                 }
                 return;
             }
@@ -240,6 +242,7 @@ namespace ForestOverlay.Game
             else if (_pendingBack)
             {
                 _pendingBack = false;
+                _closeBy = "Esc";   // a later close the game's own Esc asks for never reads BACK / F2
                 _close();
                 if (_back.TakePausedByUs()) EndHotkeyPause();
                 else

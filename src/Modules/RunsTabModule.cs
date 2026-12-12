@@ -135,7 +135,6 @@ namespace ForestOverlay.Modules
         public void TabShown(bool showing)
         {
             if (showing && !_wasShowing) { _pickMsg = ""; _cmpMsgUntil = 0f; ForgetYou(); ForgetHeldHeights(); }   // a stale line from last time is not shown again
-            if (showing && !_wasShowing && _timer != null) _timer.ResetRunnerEdit();   // re-read the Steam name and the setting
             if (showing && !_wasShowing && _own != null) _own.Invalidate();   // read the attempt files again
             if (showing && !_wasShowing && _runMode != null) _runMode.RunsTabOpened();
             _wasShowing = showing;
@@ -158,7 +157,6 @@ namespace ForestOverlay.Modules
             {
                 y = _upload.DrawSection(y, w);
             }
-            if (!open && _timer != null) _timer.ResetRunnerEdit();   // re-read the Steam name and the setting on the next open
 
             // Problem reports: its own fold (author, 2026-12-11), two clicks to
             // change. An open offer of the held reports is shown outside it.

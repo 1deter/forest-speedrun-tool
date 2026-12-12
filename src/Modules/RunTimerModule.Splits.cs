@@ -131,7 +131,7 @@ namespace ForestOverlay.Modules
         /// The Lrt column is shown (the results panel's load line starts from it).
         public bool LrtColumnOn { get { return _cols[(int)Col.Lrt].Value; } }
 
-        /// The Runs tab's upload section closed: the name field is read again on the next open.
+        /// The name field is read again on the next draw (Settings' runner name).
         public void ResetRunnerEdit() { _runnerEdit = null; }
 
         private void FlushSplitSettings()
@@ -1338,7 +1338,7 @@ namespace ForestOverlay.Modules
             return y + 26f;
         }
 
-        // --- the runner name (the Runs tab's Upload to the website) ------------------------
+        // --- the runner name (Settings) ------------------------
 
         /// The name your attempts and uploads carry (T-0257: it lived in the
         /// splits options; the site is where it shows). Filled from Tick.
