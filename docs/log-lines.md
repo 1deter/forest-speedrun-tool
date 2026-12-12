@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-278 prefixes from 1102 log calls.
+280 prefixes from 1109 log calls.
 
 ## `ActionReaders`
 
@@ -705,6 +705,16 @@ Written by GameSave.cs; info / warning.
 - warning `Game save: continuation failed: <ex.Message>`
 - info `Game save: saving into <_slotName> the game's own way (as at a shelter).`
 - warning `Game save: the game's save members were not all found - the spot editor cannot save.`
+
+## `Game save error`
+
+Meaning: Why a game save (Game/GameSave) failed, in full (T-0543): the runner's line only says what happened and what to do (`Not saved: ...`); the members not bound, the slot screen missing, or the exception with its stack.
+Written by GameSave.cs; warning.
+
+- warning `Game save error: <..>`
+- warning `Game save error: no slot screen (HUD <..>).`
+- warning `Game save error: the game's save members were not all bound (see the Game save: lines at load).`
+- warning `Game save error: the slot screen has no <_screenType.Name> component.`
 
 ## `GameActions`
 
@@ -1995,6 +2005,15 @@ Written by RunReset.cs, RunStartLoad.cs; info / warning.
 - info `Run start: <prefabs>.`
 - warning `Run start: continuation failed: <ex.Message>`
 - warning `Run start: the game's load members were not all found (Resume <..>, FinishGameLoad <..>, GameSetup <..>) - run spots cannot start.`
+
+## `Run start error`
+
+Meaning: Why a run start failed, in full (T-0543): the runner's line (`Run not started - ...`) names no exception; the game's Resume exception with its stack, or no run start service (its set-up failed when the plugin loaded).
+Written by RunStartLoad.cs, PracticeModule.cs, RunModeModule.NewGame.cs; warning.
+
+- warning `Run start error: the game's Resume threw <..>`
+- warning `Run start error: no run start (its set-up failed at load; see the lines then).`
+- warning `Run start error: no run start (its set-up failed at load; see the lines then).`
 
 ## `Run timer`
 

@@ -172,7 +172,12 @@ namespace ForestOverlay.Game
                     if (prefabs != null) _log.LogInfo("Run start: " + prefabs + ".");
                     RunReset.TitleOnlyClears(_log, "Run start");
                     try { _resume.Invoke(null, null); }
-                    catch (Exception ex) { error = "Resume threw: " + (ex.InnerException ?? ex).Message; }
+                    catch (Exception ex)
+                    {
+                        // The runner's line names no exception; the log has it all (T-0543).
+                        _log.LogWarning("Run start error: the game's Resume threw " + (ex.InnerException ?? ex));
+                        error = "the game could not load this save - try again; if it keeps failing, tell the author";
+                    }
                 }
             }
             if (error != null) { TitleLoad.Clear(); TitleLoad.RunStartLoading = false; return error; }

@@ -96,7 +96,7 @@ namespace ForestOverlay.Game
             {
                 Exception inner = ex.InnerException ?? ex;
                 _log.LogWarning("Savestate slot load: " + inner);
-                return "Resume threw: " + inner.Message;
+                return "the game could not load this save - try again";   // the exception is in the line above (T-0543)
             }
         }
     }
