@@ -17,7 +17,15 @@
      The cave names and the event groups are the tool's real ones
      (src/Game/WorldEvents.cs, PracticeModule.EventGroupNames); the event
      wording, runner names, times, file names and QA list titles are made
-     up for the mock. -->
+     up for the mock.
+     Revision 2 (2026-12-12), after the author's review of rev 1: the
+     decided answers are now the mock's only behaviour (no filter line for
+     1-6 choices; letters in order anywhere; the typed text under the pick;
+     no "use as typed"; Esc closes even with letters typed; only the shown
+     words match) and their bar switches are gone. The one open question,
+     the event list while typing, has an A / B switch: A flat, best match
+     first; B the group headings kept. The page opens on the event list
+     with letters typed so the two can be compared at once. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
@@ -40,6 +48,13 @@
   .bar button { font-family: var(--font); font-size: 13px; background: #1b1b1b; color: #ccc; border: 1px solid #333; padding: 5px 10px; cursor: pointer; }
   .bar button:hover { color: var(--hover); }
   .bar button.on { color: #000; background: var(--yellow); border-color: var(--yellow); }
+  /* The open question's A / B switch: two big options. */
+  .qbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 4px 0 10px; padding: 10px 12px; border: 1px solid #333; background: #141414; max-width: 1100px; }
+  .qbar > span { color: #fff; font-size: 14px; font-weight: 500; margin-right: 6px; }
+  .qbar button { font-family: var(--font); font-size: 16px; font-weight: 500; background: #1b1b1b; color: #ccc; border: 1px solid #444; padding: 10px 20px; cursor: pointer; }
+  .qbar button:hover { color: var(--hover); border-color: var(--hover); }
+  .qbar button.on { color: #000; background: var(--yellow); border-color: var(--yellow); }
+  .qbar small { color: #888; font-size: 12px; flex-basis: 100%; }
   #fit { position: relative; overflow: hidden; border: 1px solid #222; }
   #frame { position: absolute; left: 0; top: 0; width: 1422px; height: 800px; overflow: hidden; user-select: none; background: #000; }
 
@@ -89,7 +104,7 @@
   .dd.open .menu { display: block; }
   .menu .mh, .menu .fl { display: flex; align-items: center; height: 30px; padding: 0 30px 0 12px; color: var(--white); position: relative; white-space: nowrap; }
   .menu .mh { cursor: pointer; }
-  .menu .mh::after, .menu .fl.top::after { content: ""; position: absolute; right: 12px; top: 50%; margin-top: -8px; border: 5px solid transparent; border-bottom-color: var(--yellow); }
+  .menu .mh::after { content: ""; position: absolute; right: 12px; top: 50%; margin-top: -8px; border: 5px solid transparent; border-bottom-color: var(--yellow); }
   /* The filter line: what the runner typed, with a blinking text caret; grey words while nothing is typed. */
   .menu .fl { background: rgba(255,255,255,0.05); cursor: text; }
   .menu .fl .ph { color: var(--grey); font-size: 12px; letter-spacing: .08em; }
@@ -127,8 +142,9 @@
 </style>
 </head>
 <body>
-<h1>Pick from a list: one dropdown with a filter line - mock, revision 1</h1>
-<p class="sub">Every list in the tool that is picked with &lt; &gt; arrows today becomes one dropdown in the fullscreen menu's okayed look. Its open list has a filter line on top: type a few letters and the list narrows to the choices that have them in order. Pick <b>which list</b> below, then a <b>state</b>; or just click any box in the frame and type (arrow keys, Enter and Esc work). The cyan tags and the toasts are the mock's narration. All names, times, file names and list titles are made up; the cave names and the event groups are the tool's real ones.</p>
+<h1>Pick from a list: one dropdown with a filter line - mock, revision 2</h1>
+<p class="sub"><b>Revision 2</b> (after your review of rev 1): your answers are now the mock's only behaviour, so their switches are gone (see <i>Decided</i> below). The one open question has a switch of its own just above the frame. The page opens on the event list with "PUT" typed in the END event list (matches in three groups: ENDGAME, STARTS, CLOTHING), so switch between <b>A</b> and <b>B</b> and look at the open list.</p>
+<p class="sub">Every list in the tool that is picked with &lt; &gt; arrows today becomes one dropdown in the fullscreen menu's okayed look. A list with more than 6 choices has a filter line under the pick: type a few letters and the list narrows to the choices that have them in order. Pick <b>which list</b> below, then a <b>state</b>; or just click any box in the frame and type (arrow keys, Enter, Esc, Backspace and Ctrl+A work). The cyan tags and the toasts are the mock's narration. All names, times, file names and list titles are made up; the cave names and the event groups are the tool's real ones.</p>
 <div class="bar">
   <div class="grp" id="gList"><span>List:</span></div>
 </div>
@@ -137,11 +153,8 @@
     <button data-state="closed" class="on">Closed</button><button data-state="open">Open</button><button data-state="typed">Open, letters typed</button><button data-state="none">No match</button><button data-state="scrolled">Long list, scrolled</button>
   </div>
 </div>
-<div class="bar">
-  <div class="grp" id="gPos"><span>Question 3 - the typed text sits:</span><button data-pos="box" class="on">In the box's place</button><button data-pos="under">Under the pick</button></div>
-  <div class="grp" id="gMatch"><span>Question 2 - match:</span><button data-match="fuzzy" class="on">Letters in order</button><button data-match="word">Word starts</button></div>
-  <div class="grp" id="gShort"><span>Question 1 - 6 or fewer choices:</span><button data-short="plain" class="on">No filter line</button><button data-short="filter">Filter line too</button></div>
-</div>
+<div class="qbar" id="gEv"><span>Open question - the event list while letters are typed:</span><button data-ev="flat" class="on">A: flat, best match first</button><button data-ev="groups">B: keep group headings</button>
+  <small>A: one list, the best match on top, each event's group in grey at its right. B: the list's own order, each match under its group's heading; the lit row still starts on the best match. Only the event lists have groups; the other lists draw the same either way.</small></div>
 <div id="fit"><div id="frame">
   <div id="brand">FOREST OVERLAY<i>V0.24.457</i></div>
   <div class="tabs" id="tabs"></div>
@@ -154,14 +167,14 @@
 <h2>How it behaves</h2>
 <div class="notes">
   <ol>
-    <li><b>Click the box</b>: the list opens over the box as one panel, as okayed. Its top line is the filter line, ready for letters (no click into it first). Under it the current pick comes first, marked with a yellow bar, then every other choice in the list's own order, with the event list's group headings (ENDGAME, STARTS, CAVES ...).</li>
-    <li><b>Typing narrows the list</b> at every letter: a choice stays if it has the typed letters in order, anywhere in it, spaces ignored. "HLC" finds HELL CAVE and CAVE 8 - SINKHOLE CAVE; "ENT WAT" finds every ENTERED ... WATER... cave. The typed letters light up yellow in each choice. The best matches come first (letters at the start of a word, and letters next to each other, count more); in the event list each match shows its group in grey at the right, since the headings are gone.</li>
-    <li><b>Keys</b>: up and down move the lit row (it starts on the pick, or on the best match once you type), Enter picks it, Backspace takes a letter off, Esc closes the list and keeps the old pick (an open list takes the first Esc, as decided). <b>Mouse</b> as before: a click picks, the wheel moves one row, a click outside closes, a click on the yellow caret closes.</li>
-    <li><b>No match</b>: one grey line, NO MATCH. Nothing is picked; Backspace or Esc.</li>
-    <li><b>A long list</b> shows 10 rows and scrolls inside the panel; the filter line stays put. The event list (about 90 choices) is the long case: today it is a group button plus &lt; &gt; inside the group plus a text box; it becomes one dropdown.</li>
-    <li><b>A short list</b> (6 or fewer choices: the run category, the LiveSplit comparison, the LiveSplit file when you have few) opens exactly as today's okayed dropdown, with no filter line. This is a proposal; question 1.</li>
+    <li><b>Click the box</b>: the list opens over the box as one panel, as okayed. The pick stays in the box's place on top; under it the filter line, ready for letters (no click into it first); then every other choice in the list's own order, with the event list's group headings (ENDGAME, STARTS, CAVES ...).</li>
+    <li><b>Typing narrows the list</b> at every letter: a choice stays if it has the typed letters in order, anywhere in it, spaces ignored. "HLC" finds HELL CAVE and CAVE 8 - SINKHOLE CAVE; "RAFT" finds GOT ON A RAFT and every CRAFTED: ... too. The typed letters light up yellow in each choice. Only the words the runner sees match, never an inside name. How the event list draws while typing is the open question (A / B above the frame).</li>
+    <li><b>Keys</b>: up and down move the lit row (it starts on the pick, or on the best match once you type), Enter picks it, Backspace takes a letter off, Ctrl+A clears the letters, Esc closes the list at once and keeps the old pick, letters typed or not. <b>Mouse</b> as before: a click picks, the wheel moves one row, a click outside closes, a click on the yellow caret closes.</li>
+    <li><b>No match</b>: one grey line, NO MATCH. Nothing is picked; Backspace or Esc. An event name not in the list is not accepted.</li>
+    <li><b>A long list</b> shows 10 rows and scrolls inside the panel; the pick and the filter line stay put. The event list (about 90 choices) is the long case: today it is a group button plus &lt; &gt; inside the group plus a text box; it becomes one dropdown.</li>
+    <li><b>A short list</b> (6 or fewer choices: the run category, the LiveSplit comparison, the LiveSplit file when you have few) opens exactly as today's okayed dropdown, with no filter line.</li>
     <li>The "3/7" counts and the "(3 of 7)" the &lt; &gt; rows showed go: the open list shows every choice.</li>
-    <li class="mock">Mock only: the state buttons force the picked list's dropdown into a state, the cyan tag marks it, and the question buttons switch the open questions' answers so you can compare. Picking only changes the box and shows a toast here.</li>
+    <li class="mock">Mock only: the state buttons force the picked list's dropdown into a state, the cyan tag marks it, and the A / B switch changes how the event list draws while typing. Picking only changes the box and shows a toast here.</li>
   </ol>
   <p><b>The lists this covers</b> (today's &lt; &gt; picks):</p>
   <table>
@@ -171,17 +184,23 @@
   </table>
 </div>
 
-<h2>Questions for you</h2>
+<h2>Question for you</h2>
 <div class="notes">
   <ol>
-    <li><b>Filter line on every list, or only on lists longer than 6?</b> Shown: short lists open as today with no filter line (fewer things on screen). The other answer gives every list the same shape. <span class="rec">Proposal: only longer lists.</span> (Bar: "6 or fewer choices".)</li>
-    <li><b>Letters in order anywhere, or word starts only?</b> Letters in order (shown) finds HELL CAVE from "HLC"; word starts needs "HELL" or "SINK" but never surprises. (Bar: "match".)</li>
-    <li><b>Where the typed text sits</b>: in the box's place, with the pick moved to the first row and marked (shown); or the pick stays in the box's place as okayed and the filter line sits under it (the pick is then not listed again). (Bar: "the typed text sits".)</li>
-    <li><b>While typing in the event list</b>: one list, best match first, its group in grey (shown); or keep the group headings in list order, matches under their heading?</li>
-    <li><b>Any event name by hand</b>: today's text box also takes a name not in the list (crafted-&lt;item&gt; for an item the game has not loaded yet). Keep that as a last line "USE AS TYPED" when nothing matches, or drop it now that every known event is in the list?</li>
-    <li><b>Esc with letters typed</b>: close at once (shown, the decided first-Esc rule), or first clear the letters and close on the second Esc?</li>
-    <li><b>Hidden words</b>: should letters also find a choice by its inside name the runner never sees (cave06, cave-enter)? <span class="rec">Proposal: only the shown words.</span></li>
+    <li><b>The event list while letters are typed</b>: A, one flat list, best match first, each event's group in grey at its right; or B, keep the group headings in the list's order, each match under its heading? Switch A / B above the frame; the page opens with "PUT" typed in the END event list, which matches events in three groups.</li>
   </ol>
+</div>
+
+<h2>Decided (rev 1, 2026-12-12)</h2>
+<div class="notes">
+  <ul>
+    <li>A list with 1-6 choices has no filter line; a longer list has one.</li>
+    <li>Letters match in order, anywhere in a choice (not word starts only).</li>
+    <li>The typed text sits under the pick; the pick stays in the box's place.</li>
+    <li>No "use as typed": an event name not in the list is not accepted.</li>
+    <li>Esc closes the list even with letters typed (no double Esc); Backspace or Ctrl+A clears letters.</li>
+    <li>Only the shown words match, never hidden inside names.</li>
+  </ul>
 </div>
 
 <script>
@@ -243,7 +262,7 @@ for (const k in DDS) Object.assign(DDS[k], { id: k, q: "", cursor: 0, rows: [] }
 // Which list the bar shows: its tab, its dropdown, and the letters "letters typed" puts in.
 const LISTS = [
   ["cave", "Practice: cave", "PRACTICE", "hlc"],
-  ["evEnd", "Practice: trigger event", "PRACTICE", "ent wat"],
+  ["evEnd", "Practice: trigger event", "PRACTICE", "put"],
   ["cat", "Runs: category", "RUNS", "story"],
   ["runner", "Runs: another runner", "RUNS", "brch"],
   ["lssFile", "Runs: LiveSplit file", "RUNS", "glitch"],
@@ -251,7 +270,8 @@ const LISTS = [
   ["row2", "Runs: a LiveSplit row", "RUNS", "snk"],
   ["qa", "QA: test list", "QA", "live"],
 ];
-let list = "cave", state = "closed", pos = "box", match = "fuzzy", shortMode = "plain", tab = "PRACTICE", openDD = null;
+// evMode is the open question's switch: "flat" (A) or "groups" (B). The page opens on the event list, letters typed.
+let list = "evEnd", state = "typed", evMode = "flat", tab = "PRACTICE", openDD = null;
 const MAXROWS = 10, SHORT = 6;
 
 // ---------------- Matching ----------------
@@ -283,22 +303,6 @@ function fuzzy(text, query) {
   for (let i = m - 1, j = bj; i >= 0; i--) { p.unshift(j); j = bk[i][j]; }
   return { s: best, p };
 }
-// Word starts: each typed word begins a word of the choice, in order.
-function wordStarts(text, query) {
-  const t = text.toLowerCase(), words = query.toLowerCase().trim().split(/\s+/).filter(Boolean), p = [];
-  if (!words.length) return { s: 0, p };
-  let from = 0, first = -1;
-  for (const w of words) {
-    let at = -1;
-    for (let j = from; j <= t.length - w.length; j++) if (isStart(t, j) && t.substr(j, w.length) === w) { at = j; break; }
-    if (at < 0) return null;
-    if (first < 0) first = at;
-    for (let k = 0; k < w.length; k++) p.push(at + k);
-    from = at + w.length;
-  }
-  return { s: -first, p };
-}
-const matchOf = (text, q) => (match === "fuzzy" ? fuzzy : wordStarts)(text, q);
 function lit(text, p) {
   if (!p || !p.length) return esc(text);
   const set = new Set(p); let out = "";
@@ -310,7 +314,7 @@ function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
 // ---------------- Drawing a dropdown ----------------
 const options = d => d.items.filter(i => !i.h);
 const curItem = d => d.items.find(i => i.t === d.cur);
-const hasFilter = d => shortMode === "filter" || options(d).length > SHORT;
+const hasFilter = d => options(d).length > SHORT; // decided: no filter line for 1-6 choices
 const mk = (it, extra) => (it.m || extra) ? `<i>${[extra, it.m].filter(Boolean).join("  ")}</i>` : "";
 
 function boxHtml(d) {
@@ -318,21 +322,28 @@ function boxHtml(d) {
 }
 function ddEl(id) { return `<div class="dd" id="dd-${id}">${boxHtml(DDS[id])}</div>`; }
 
-// The list's rows in display order: [{it, p, extra}] or {h} headings.
+// The list's rows in display order: [{it, p, s, extra}] or {h} headings.
+// The pick sits in the box's place on top (decided), so it is never listed again.
 function rowsOf(d) {
-  const filt = hasFilter(d), pickOnTop = !filt || pos === "under"; // the pick sits in the box's place, not listed again
   if (d.q.trim()) {
-    const out = [];
-    for (const it of options(d)) {
-      if (pickOnTop && it.t === d.cur) continue;
-      const r = matchOf(it.t, d.q);
-      if (r) out.push({ it, p: r.p, s: r.s, extra: it.g });
+    const hits = [];
+    for (const it of options(d)) { // only the shown words match (decided)
+      if (it.t === d.cur) continue;
+      const r = fuzzy(it.t, d.q);
+      if (r) hits.push({ it, p: r.p, s: r.s });
     }
-    out.sort((a, b) => b.s - a.s);
-    return out;
+    if (evMode === "groups" && d.items.some(i => i.h)) {
+      // B: the list's own order, each match under its group's heading.
+      const out = []; let g = null;
+      for (const h of hits) { if (h.it.g !== g) { g = h.it.g; out.push({ h: g }); } out.push(h); }
+      return out;
+    }
+    // A: one flat list, best match first, the group in grey at the right.
+    hits.sort((a, b) => b.s - a.s);
+    for (const h of hits) h.extra = h.it.g;
+    return hits;
   }
-  let out = [];
-  if (!pickOnTop) out.push({ it: curItem(d) });
+  const out = [];
   d.items.forEach((it, k) => {
     if (it.t === d.cur) return;
     if (it.h) { // a heading with nothing left under it goes
@@ -348,12 +359,16 @@ function rowsOf(d) {
 function drawMenu(d) {
   const el = $("dd-" + d.id), menu = el.querySelector(".menu"), filt = hasFilter(d);
   const pick = curItem(d);
-  const fl = top => `<div class="fl${top ? " top" : ""}">${d.q ? esc(d.q) : ""}<span class="tc"></span>${d.q ? "" : `<span class="ph">TYPE TO FILTER</span>`}</div>`;
-  let head;
-  if (!filt) head = `<div class="mh">${esc(pick.t)}${mk(pick)}</div>`;
-  else if (pos === "box") head = fl(true);
-  else head = `<div class="mh">${esc(pick.t)}${mk(pick)}</div>` + fl(false);
+  // The pick on top in the box's place; the filter line under it (decided), only on lists over 6 choices.
+  const fl = `<div class="fl">${d.q ? esc(d.q) : ""}<span class="tc"></span>${d.q ? "" : `<span class="ph">TYPE TO FILTER</span>`}</div>`;
+  const head = `<div class="mh">${esc(pick.t)}${mk(pick)}</div>` + (filt ? fl : "");
   const rows = rowsOf(d);
+  // d.cursor < 0: the lit row goes to the best match (in B it may sit lower than the first row).
+  const auto = d.cursor < 0;
+  if (auto) {
+    let k = 0, best = -Infinity; d.cursor = 0;
+    for (const r of rows) { if (r.h) continue; if (r.s !== undefined && r.s > best) { best = r.s; d.cursor = k; } k++; }
+  }
   d.rows = [];
   let body = "";
   for (const r of rows) {
@@ -366,6 +381,7 @@ function drawMenu(d) {
   // The panel keeps its width while you type: as wide as the list's longest choice.
   menu.style.width = Math.max(el.offsetWidth + 2, d.w || 0) + "px";
   wire(d);
+  if (auto && d.rows.length) moveCursor(d, 0); // keep the lit row in view
 }
 function measure(d) {
   // The open panel is at least as wide as the widest row (with its grey mark), so it never changes width while typing.
@@ -383,10 +399,7 @@ function wire(d) {
     o.onclick = e => { e.stopPropagation(); pickRow(d, +o.dataset.k); };
   });
   const mh = menu.querySelector(".mh"); if (mh) mh.onclick = e => { e.stopPropagation(); close(); };
-  const fl = menu.querySelector(".fl"); if (fl) fl.onclick = e => {
-    e.stopPropagation();
-    if (fl.classList.contains("top") && e.offsetX > fl.offsetWidth - 30) close(); // the caret closes
-  };
+  const fl = menu.querySelector(".fl"); if (fl) fl.onclick = e => e.stopPropagation();
   menu.querySelector(".rows").onclick = e => e.stopPropagation();
 }
 
@@ -425,15 +438,16 @@ function moveCursor(d, step) {
 document.addEventListener("keydown", e => {
   if (!openDD) return;
   const d = DDS[openDD];
-  if (e.key === "Escape") { e.preventDefault(); close(); toast("Esc: the list closed, the pick stays"); return; }
+  if (e.key === "Escape") { e.preventDefault(); close(); toast("Esc: the list closed, the pick stays (letters typed or not)"); return; }
   if (e.key === "ArrowDown") { e.preventDefault(); moveCursor(d, 1); return; }
   if (e.key === "ArrowUp") { e.preventDefault(); moveCursor(d, -1); return; }
   if (e.key === "PageDown") { e.preventDefault(); moveCursor(d, MAXROWS); return; }
   if (e.key === "PageUp") { e.preventDefault(); moveCursor(d, -MAXROWS); return; }
   if (e.key === "Enter") { e.preventDefault(); pickRow(d, d.cursor); return; }
-  if (!hasFilter(d)) return; // a short list has no filter line (question 1)
-  if (e.key === "Backspace") { e.preventDefault(); d.q = d.q.slice(0, -1); d.cursor = 0; drawMenu(d); return; }
-  if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); if (d.q.length < 30) d.q += e.key; d.cursor = 0; drawMenu(d); }
+  if (!hasFilter(d)) return; // a list of 6 or fewer has no filter line (decided)
+  if (e.key === "Backspace") { e.preventDefault(); d.q = d.q.slice(0, -1); d.cursor = -1; drawMenu(d); return; }
+  if ((e.key === "a" || e.key === "A") && (e.ctrlKey || e.metaKey)) { e.preventDefault(); d.q = ""; d.cursor = -1; drawMenu(d); return; }
+  if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); if (d.q.length < 30) d.q += e.key; d.cursor = -1; drawMenu(d); }
 });
 document.addEventListener("click", () => close());
 
@@ -511,11 +525,11 @@ function applyState() {
     return applyState();
   }
   if ((state === "typed" || state === "none") && !hasFilter(d)) {
-    open(list); toast(options(d).length + " choices: no filter line (question 1; try 'Filter line too')");
+    open(list); toast(options(d).length + " choices: no filter line (6 or fewer, as decided)");
     return;
   }
   open(list);
-  if (state === "typed") { d.q = L[3]; d.cursor = 0; drawMenu(d); }
+  if (state === "typed") { d.q = L[3]; d.cursor = -1; drawMenu(d); }
   if (state === "none") { d.q = "zqx"; d.cursor = 0; drawMenu(d); }
   if (state === "scrolled") {
     const box = $("dd-" + list).querySelector(".rows");
@@ -530,9 +544,12 @@ function markBar(id, key, val) { document.querySelectorAll(`#${id} button`).forE
 $("gList").insertAdjacentHTML("beforeend", LISTS.map(l => `<button data-l="${l[0]}">${l[1]}</button>`).join(""));
 document.querySelectorAll("#gList button").forEach(b => b.onclick = e => { e.stopPropagation(); list = b.dataset.l; markList(); applyState(); });
 document.querySelectorAll("#gState button").forEach(b => b.onclick = e => { e.stopPropagation(); state = b.dataset.state; markBar("gState", "state", state); applyState(); });
-document.querySelectorAll("#gPos button").forEach(b => b.onclick = e => { e.stopPropagation(); pos = b.dataset.pos; markBar("gPos", "pos", pos); applyState(); });
-document.querySelectorAll("#gMatch button").forEach(b => b.onclick = e => { e.stopPropagation(); match = b.dataset.match; markBar("gMatch", "match", match); applyState(); });
-document.querySelectorAll("#gShort button").forEach(b => b.onclick = e => { e.stopPropagation(); shortMode = b.dataset.short; markBar("gShort", "short", shortMode); applyState(); });
+// The open question's switch: redraw an open list with its letters kept; with none open, show the typed event list.
+document.querySelectorAll("#gEv button").forEach(b => b.onclick = e => {
+  e.stopPropagation(); evMode = b.dataset.ev; markBar("gEv", "ev", evMode);
+  if (openDD && DDS[openDD].q.trim()) { DDS[openDD].cursor = -1; drawMenu(DDS[openDD]); return; }
+  list = "evEnd"; state = "typed"; markList(); markBar("gState", "state", state); applyState();
+});
 $("back").onclick = () => toast("BACK leaves the menu (unchanged from the okayed menu)");
 
 function fit() {
@@ -541,8 +558,12 @@ function fit() {
   $("fit").style.width = 1422 * s + "px"; $("fit").style.height = 800 * s + "px";
 }
 window.addEventListener("resize", fit);
-markList(); drawPage(); fit();
-document.fonts && document.fonts.ready.then(() => { for (const k in DDS) DDS[k].w = 0; placeTag(); });
+markList(); markBar("gState", "state", state); drawPage(); fit(); applyState();
+document.fonts && document.fonts.ready.then(() => {
+  for (const k in DDS) DDS[k].w = 0;
+  placeTag();
+  if (openDD) { const d = DDS[openDD]; measure(d); drawMenu(d); }
+});
 </script>
 </body>
 </html>
