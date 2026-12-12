@@ -1242,6 +1242,11 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   title and Settings say Overlay (OVERLAY in capitals); file names, log
   lines, the DLL, BepInEx's plugin name and the website keep
   ForestOverlay.
+- **The in-game version stays top left, larger** (author, 2026-12-12,
+  T-0602): the HUD column's title line, styled as the fullscreen menu's
+  title (OVERLAY white and larger than the values, the version smaller
+  and grey); the title screen's stays bottom right beside BUILD ID
+  (T-0604).
 
 ## Answers 2026-12-10
 
