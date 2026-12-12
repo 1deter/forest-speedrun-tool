@@ -23,7 +23,7 @@ The author runs the latest release via the in-game updater (Slot 1).
 
 - **Stable channel** (author, 2026-12-08, T-0475): every tag is published as
   a **pre-release**; GitHub's "latest" is the stable channel, and only the
-  author moves it: `python scripts/promote.py 0.24.N` (checks the release's
+  author moves it: `python scripts/promote.py 0.24.N [--since 0.24.M]` (checks the release's
   `SHA256SUMS.txt` against both DLLs from their download addresses, then
   `gh release edit --prerelease=false --latest`; `--check` only checks).
   Runners' updaters and the site's installer (`releases/latest/download`)

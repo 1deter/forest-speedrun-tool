@@ -219,7 +219,13 @@ class Gates(unittest.TestCase):
             ts = make("Dev build of 0bad000: lines gone in a run")  # an older build: not this change
             with self.assertRaises(T.TaskError) as e:
                 T.transition(ts, ts[0], "confirmed", by="main")
-            self.assertIn("in-game", str(e.exception))
+            self.assertIn("older than the task", str(e.exception))
+            ts = make("Dev build deployed from feed123: lines gone")  # T-0610 revise: the other form
+            T.transition(ts, ts[0], "confirmed", by="main")
+            ts = make("Dev build deployed from 0bad000: lines gone")
+            with self.assertRaises(T.TaskError) as e:
+                T.transition(ts, ts[0], "confirmed", by="main")
+            self.assertIn("older than the task", str(e.exception))
             ts = make("v0.24.9 smoke: lines gone")  # the tag path is unchanged
             T.transition(ts, ts[0], "confirmed", by="main")
         finally:

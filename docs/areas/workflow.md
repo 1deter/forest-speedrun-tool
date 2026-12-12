@@ -485,7 +485,7 @@ dotnet test bot/ForestBot.Tests     # the knowledge bot + a lint over knowledge/
 python scripts/merge-keepboth.py <files>          # resolve add/add merge conflicts (parallel branches; a batch: forest-integrator)
 python scripts/cleanup.py [--dry-run]           # merged worktrees / branches (local + origin), __pycache__, scratch > 7 days
 python scripts/loop.py begin                    # the assisted loop (skill work-loop): next / end / intervene / report; tests: test_loop.py
-python scripts/promote.py 0.24.N [--check]      # the author moves the stable channel (GitHub latest) to a release after checking its SHA-256s (T-0475; only on their word)
+python scripts/promote.py 0.24.N [--check|--notes] [--since 0.24.M]  # the author moves the stable channel (GitHub latest) to a release after checking its SHA-256s, writing the milestone changelog (T-0475, T-0610; only on their word; --since names the last stable release when no section is grouped yet)
 python scripts/audit.py [--file]                # the weekly cleanup's finder: dead paths / code / files (skill weekly-cleanup)
 python scripts/read-report.py <zip> [--full]  # a tester's report zip in ~50 lines: header, errors, slow ticks, perf, last actions
 python scripts/log-catalogue.py                 # after changing a log line: rewrites docs/log-lines.md (every prefix + meaning; --check in lint.py)
