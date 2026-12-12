@@ -22,7 +22,8 @@ namespace ForestOverlay.Modules
     // a key held when control arrives starts it at control - or control
     // itself) and its `end` event finishes it (the end button by default);
     // the manual split key never starts or finishes it - and the report and
-    // the chain header name the category, difficulty, spawn and start hash. F7 during an attempt is a reset;
+    // the chain header name the category, difficulty, spawn and start hash.
+    // F7 during an attempt is a reset;
     // a death ends the attempt and F7 starts the next - or, with
     // 'Automatically restart attempt on death' (T-0617), the death is
     // skipped and the same new game starts at once; a changed pick
@@ -325,7 +326,7 @@ namespace ForestOverlay.Modules
             if (Ctx.Timer != null) Ctx.Timer.ArmRunStart(seg, "run start", atControl);
             else Ctx.Log.LogWarning("Run mode: no run timer - the new game's clock is not armed.");
             Ctx.Log.LogInfo("Run mode: the clock starts " + (atControl ? "at control" : "on the first input") +
-                            " and the run ends on " + GameEvents.LabelFor(cat.EndEvent) + " (" + cat.EndEvent + ").");
+                            " and the run ends on the event " + cat.EndEvent + ".");
             if (!atControl) PrimeFirstInput();
             StartAttempt(NewGameFrom(preset, cat) + ", " + RunIntegrity.Describe(), cat.Name);
         }

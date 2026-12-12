@@ -1950,7 +1950,7 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - warning `Run mode: no run timer - the new game's clock is not armed.`
 - info `Run mode: restart on death - <cat.Name>, <again.NewGameDifficulty>, <again.NewGameSpawn>.`
 - warning `Run mode: restart on death - no new game to restart; F7 starts the next.`
-- info `Run mode: the clock starts <..> and the run ends on <..> (<cat.EndEvent>).`
+- info `Run mode: the clock starts <..> and the run ends on the event <cat.EndEvent>.`
 - warning `Run mode: the new game did not start - no attempt: <error>`
 - info `Run mode: '<s.Name>' (<s.RunCategory>) - starting a run.`
 - info `Run mode: '<s.Name>' loads as practice - no official run while the practice pack is loaded.`
