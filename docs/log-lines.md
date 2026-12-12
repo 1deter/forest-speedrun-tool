@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-277 prefixes from 1091 log calls.
+277 prefixes from 1092 log calls.
 
 ## `ActionReaders`
 
@@ -1929,6 +1929,7 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - warning `Run mode: categories not fetched from <url>: <..>.`
 - warning `Run mode: categories not saved: <ex.Message>`
 - info `Run mode: category picked - <cat.Name> v<cat.Version> (<cat.Id>).`
+- warning `Run mode: no site address set (Settings) - categories not checked.`
 - info `Run mode: <_attemptId> ended (<reason>) after <_chain.Steps> step(s), <..>; last code <_chain.Code>.`
 - info `Run mode: <id> got the site's start code after <_clock.ElapsedMilliseconds> ms.`
 - info `Run mode: attempt <Ctx.Run.Attempt> is <id> (<..>).`

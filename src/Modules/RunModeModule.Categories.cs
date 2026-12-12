@@ -108,7 +108,14 @@ namespace ForestOverlay.Modules
             string site = _upload != null ? _upload.SiteUrl : null;
             _fetchedAt = Time.unscaledTime;
             _refreshAt = Time.unscaledTime + RefreshEvery;
-            if (string.IsNullOrEmpty(site)) { _catStatus = "No site address set (Settings) - categories not checked."; return; }
+            if (string.IsNullOrEmpty(site))
+            {
+                // logged once per change: the menu Runs tab shows no status line (T-0635)
+                const string none = "No site address set (Settings) - categories not checked.";
+                if (_catStatus != none) Ctx.Log.LogWarning("Run mode: no site address set (Settings) - categories not checked.");
+                _catStatus = none;
+                return;
+            }
             _fetching = true;
             Ctx.Runner.StartCoroutine(Fetch(SiteProtocol.TrimUrl(site) + "/api/categories.txt"));
         }
