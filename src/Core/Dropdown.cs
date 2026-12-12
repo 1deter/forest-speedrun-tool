@@ -43,6 +43,21 @@ namespace ForestOverlay.Core
         private int _selected = -1;
         private int _drawnFrame = -1;
 
+        // The fullscreen menu's look (T-0622): a 32-unit box, and the open list drawn OVER the
+        // box as one panel (the pick on top, the other choices under it, the pick not repeated).
+        private bool _menu;
+        private float _boxH = DropdownMath.RowH;
+        private int[] _rows = new int[0];
+        private int _first;
+        private static float _wheel;
+
+        /// Which look this dropdown draws in: the fullscreen menu's, or the old window's.
+        public void Configure(bool menu)
+        {
+            _menu = menu;
+            _boxH = menu ? DropdownMath.BoxH : DropdownMath.RowH;
+        }
+
         /// True while this dropdown's menu is open.
         public bool IsOpen { get { return _open == this; } }
 
@@ -59,6 +74,8 @@ namespace ForestOverlay.Core
         {
             if (ReferenceEquals(items, _items)) return;
             _items = items ?? new DropdownItem[0];
+            _rows = new int[_items.Length];
+            _first = 0;
             _text = new GUIContent[_items.Length];
             _mark = new GUIContent[_items.Length];
             for (int i = 0; i < _items.Length; i++)
@@ -72,7 +89,7 @@ namespace ForestOverlay.Core
 
         /// The box's width (as wide as the longest option); needs a GUI call's context (OnGUI).
         public float Width { get { Measure(); return _boxW; } }
-        public float Height { get { return DropdownMath.RowH; } }
+        public float Height { get { return _boxH; } }
 
         /// Closes whichever menu is open (a tab or a category change).
         public static void CloseAll() { _open = null; _clickSeen = false; }
@@ -91,7 +108,7 @@ namespace ForestOverlay.Core
                 _clickSeen = true;
                 e.Use();
             }
-            else if (e.type == EventType.ScrollWheel) e.Use();
+            else if (e.type == EventType.ScrollWheel) { _wheel += e.delta.y; e.Use(); }
         }
 
         /// The box at (x, y), showing the option `selected` (-1: none, shows
@@ -103,7 +120,7 @@ namespace ForestOverlay.Core
             Measure();
             _selected = selected;
             _drawnFrame = Time.frameCount;
-            _box = new Rect(x, y, _boxW, DropdownMath.RowH);
+            _box = new Rect(x, y, _boxW, _boxH);
             string t = selected >= 0 && selected < _text.Length ? _text[selected].text : (emptyText ?? "").ToUpperInvariant();
             if (!string.Equals(_value.text, t)) _value.text = t;
 
@@ -128,6 +145,8 @@ namespace ForestOverlay.Core
             {
                 _open = this;
                 _clickSeen = false;
+                _first = 0;
+                _wheel = 0f;
             }
         }
 
@@ -142,6 +161,7 @@ namespace ForestOverlay.Core
             Styles();
             Measure();
             _drawnFrame = Time.frameCount;
+            if (_menu) return DrawOver(viewBottom);
             float h = DropdownMath.MenuHeight(_items);
             float top = DropdownMath.MenuTop(_box.y, _box.height, h, viewTop, viewBottom);
             Rect menu = new Rect(_box.x - 1f, top, _menuW, h);
@@ -181,6 +201,88 @@ namespace ForestOverlay.Core
                 }
             }
             return -1;
+        }
+
+        // The open list over its box (the fullscreen menu): one panel from the box's top.
+        private int DrawOver(float viewBottom)
+        {
+            const float rowH = DropdownMath.OverRowH, headH = DropdownMath.HeaderH, pickH = DropdownMath.OverRowH;
+            int n = DropdownMath.OverRows(_items, _selected, _rows);
+            float top = _box.y - 1f;
+            float maxH = Mathf.Min(340f, viewBottom - top - 4f);
+            int fitAll = DropdownMath.OverFit(_items, _rows, n, 0, maxH, pickH, rowH, headH);
+            bool scrolls = fitAll < n;
+            if (_wheel != 0f)
+            {
+                if (scrolls) _first = RowScroll.Wheel(_first, _wheel, n, fitAll);
+                _wheel = 0f;
+            }
+            _first = RowScroll.Clamp(_first, n, scrolls ? fitAll : n);
+            int shown = DropdownMath.OverFit(_items, _rows, n, _first, maxH, pickH, rowH, headH);
+            float h = DropdownMath.OverHeight(_items, _rows, n, _first, shown, pickH, rowH, headH);
+            float w = Mathf.Max(_menuW, _boxW + 2f);
+            Rect panel = new Rect(_box.x - 1f, top, w, h);
+            int picked = -1;
+
+            if (_clickSeen)
+            {
+                _clickSeen = false;
+                int hit = DropdownMath.HitOver(_items, _rows, n, _first, shown, panel.x, panel.y, panel.width, pickH, rowH, headH, _click.x, _click.y);
+                if (hit == -2) _open = null;
+                else if (hit >= 0) { picked = hit; _selected = hit; _open = null; }
+                else if (!panel.Contains(_click)) _open = null;
+            }
+            if (picked >= 0 || !IsOpen) return picked;
+
+            Event e = Event.current;
+            if (e != null && e.type == EventType.Repaint)
+            {
+                Fill(panel, new Color(0.031f, 0.031f, 0.031f, 1f));
+                Frame(panel, UiKit.Accent);
+                Rect pick = new Rect(panel.x + 1f, panel.y + 1f, panel.width - 2f, pickH);
+                if (_selected >= 0 && _selected < _text.Length)
+                {
+                    WinPx.Label(new Rect(pick.x + DropdownMath.PadX, pick.y, pick.width - DropdownMath.PadX - DropdownMath.CaretW, pickH), _text[_selected], _valueStyle);
+                    if (_mark[_selected].text.Length > 0 && _selected < _tw.Length)
+                    {
+                        float mx = pick.x + DropdownMath.PadX + _tw[_selected] + DropdownMath.Gap;
+                        WinPx.Label(new Rect(mx, pick.y, Mathf.Max(0f, pick.xMax - mx), pickH), _mark[_selected], _markStyleL);
+                    }
+                }
+                CaretUp(pick, UiKit.Accent);
+                int hot = DropdownMath.HitOver(_items, _rows, n, _first, shown, panel.x, panel.y, panel.width, pickH, rowH, headH, WinPx.Mouse.x, WinPx.Mouse.y);
+                float y = pick.yMax;
+                float textW = panel.width - 2f - DropdownMath.PadX * 2f - (scrolls ? 10f : 0f);
+                for (int k = _first; k < _first + shown && k < n; k++)
+                {
+                    int i = _rows[k];
+                    float rh = _items[i].Header ? headH : rowH;
+                    Rect row = new Rect(panel.x + 1f, y, panel.width - 2f - (scrolls ? 8f : 0f), rh);
+                    y += rh;
+                    if (_items[i].Header)
+                    {
+                        WinPx.Label(new Rect(row.x + DropdownMath.PadX, row.y + 4f, row.width - DropdownMath.PadX, rh - 4f), _text[i], _headerStyle);
+                        continue;
+                    }
+                    if (i == hot) Fill(row, new Color(1f, 1f, 1f, 0.05f));
+                    WinPx.Label(new Rect(row.x + DropdownMath.PadX, row.y, textW, rh), _text[i], i == hot ? _rowHover : _row);
+                    if (_mark[i].text.Length > 0)
+                        WinPx.Label(new Rect(row.x + DropdownMath.PadX, row.y, textW, rh), _mark[i], _markStyle);
+                }
+                if (scrolls) FlatBar.Paint(new Rect(panel.xMax - 9f, pick.yMax, 8f, h - pickH - 2f), n, shown, _first);
+            }
+            return -1;
+        }
+
+        // An up-pointing triangle, the open list's pick row.
+        private static void CaretUp(Rect box, Color c)
+        {
+            Color was = GUI.color;
+            GUI.color = c;
+            float cx = box.xMax - DropdownMath.CaretW * 0.5f - 1f, cy = box.y + box.height * 0.5f - 2f;
+            for (int i = 0; i < 5; i++)
+                WinPx.DrawTexture(new Rect(Mathf.Round(cx) - i, cy + i, i * 2 + 1, 1f), _white);
+            GUI.color = was;
         }
 
         // --- measuring ---------------------------------------------------------

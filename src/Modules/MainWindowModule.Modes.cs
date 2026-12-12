@@ -203,7 +203,7 @@ namespace ForestOverlay.Modules
         private bool _boxFocused, _leaveAsked;
 
         // In the search view only its own box counts (a stray keyboard control id must not eat Esc for ever).
-        private bool TextFocused() { return _search ? _boxFocused : GUIUtility.keyboardControl != 0; }
+        private bool TextFocused() { return Dropdown.AnyOpen || (_search ? _boxFocused : GUIUtility.keyboardControl != 0); }
         private void AskLeaveFocus() { _leaveAsked = true; }
         private void ReleaseFocusNow() { _leaveAsked = true; ReleaseFocusIfAsked(); }
 
@@ -211,6 +211,7 @@ namespace ForestOverlay.Modules
         {
             if (!_leaveAsked) return;
             _leaveAsked = false;
+            Dropdown.CloseAll();   // an open dropdown list takes the first Esc (T-0622)
             Ctx.Log.LogInfo("UiMode: focus released (control " + GUIUtility.keyboardControl + ", name '" + GUI.GetNameOfFocusedControl() + "')");
             GUI.FocusControl("");
             GUIUtility.keyboardControl = 0;
@@ -228,7 +229,7 @@ namespace ForestOverlay.Modules
             Event e = Event.current;
             if (e == null || e.type != EventType.KeyDown || e.keyCode != KeyCode.Escape) return;
             if (_search || (_pauseEntry != null && _pauseEntry.OverlayOpen)) return;
-            if (GUIUtility.keyboardControl == 0) return;
+            if (GUIUtility.keyboardControl == 0 && !Dropdown.AnyOpen) return;
             _leaveAsked = true;
             ReleaseFocusIfAsked();
             e.Use();
@@ -253,7 +254,7 @@ namespace ForestOverlay.Modules
         private void SlashPressed()
         {
             if (!SearchRank.SlashOpens(_search, PanelOpen, GUIUtility.keyboardControl != 0)) return;   // T-0576: a stale id with the window closed is no box
-            if (!PanelOpen) TogglePanel();   // opening resets the search view, so the search starts after
+            if (!PanelOpen) OpenWindow();   // opening resets the search view, so the search starts after
             BeginSearch();
         }
 

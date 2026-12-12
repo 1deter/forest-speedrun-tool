@@ -280,6 +280,40 @@ namespace ForestOverlay.Core
             s.textColor = text;
         }
 
+        private static Texture2D Solid(Color c)
+        {
+            Texture2D t = new Texture2D(1, 1);
+            t.hideFlags = HideFlags.HideAndDontSave;
+            t.SetPixel(0, 0, c);
+            t.Apply();
+            return t;
+        }
+
+        private static void FlatScroll(GUIStyle bar, GUIStyle thumb, GUIStyle less, GUIStyle more, bool vertical)
+        {
+            Texture2D track = Solid(new Color(1f, 1f, 1f, 0.06f)), block = Solid(new Color(1f, 1f, 1f, 0.40f)), hot = Solid(new Color(0.89f, 0.765f, 0f, 0.86f));
+            StyleState(bar.normal, track, TextColour); StyleState(bar.hover, track, TextColour);
+            StyleState(bar.active, track, TextColour); StyleState(bar.focused, track, TextColour);
+            StyleState(thumb.normal, block, TextColour); StyleState(thumb.hover, hot, TextColour);
+            StyleState(thumb.active, hot, TextColour); StyleState(thumb.focused, block, TextColour);
+            bar.border = new RectOffset(0, 0, 0, 0); thumb.border = new RectOffset(0, 0, 0, 0);
+            bar.margin = new RectOffset(0, 0, 0, 0); thumb.margin = new RectOffset(0, 0, 0, 0);
+            bar.padding = new RectOffset(0, 0, 0, 0); thumb.padding = new RectOffset(0, 0, 0, 0);
+            bar.overflow = new RectOffset(0, 0, 0, 0); thumb.overflow = new RectOffset(0, 0, 0, 0);
+            if (vertical) { bar.fixedWidth = 8f; thumb.fixedWidth = 8f; thumb.fixedHeight = 0f; bar.fixedHeight = 0f; }
+            else { bar.fixedHeight = 8f; thumb.fixedHeight = 8f; thumb.fixedWidth = 0f; bar.fixedWidth = 0f; }
+            GUIStyle[] ends = { less, more };
+            for (int i = 0; i < ends.Length; i++)
+            {
+                GUIStyle b = ends[i];
+                StyleState(b.normal, null, TextColour); StyleState(b.hover, null, TextColour);
+                StyleState(b.active, null, TextColour); StyleState(b.focused, null, TextColour);
+                b.fixedWidth = 0f; b.fixedHeight = 0f;
+                b.border = new RectOffset(0, 0, 0, 0); b.margin = new RectOffset(0, 0, 0, 0);
+                b.padding = new RectOffset(0, 0, 0, 0); b.overflow = new RectOffset(0, 0, 0, 0);
+            }
+        }
+
         /// Builds the textures, styles and skin once. Call inside OnGUI.
         public static void Ensure()
         {
@@ -370,6 +404,10 @@ namespace ForestOverlay.Core
             _skin.label.normal.textColor = TextColour;
             StyleState(_skin.box.normal, _tCard, TextColour);
             _skin.box.border = new RectOffset(6, 6, 6, 6);
+
+            // Scroll bars: a flat square block on a faint track, no arrows (T-0622, the okayed mock).
+            FlatScroll(_skin.verticalScrollbar, _skin.verticalScrollbarThumb, _skin.verticalScrollbarUpButton, _skin.verticalScrollbarDownButton, true);
+            FlatScroll(_skin.horizontalScrollbar, _skin.horizontalScrollbarThumb, _skin.horizontalScrollbarLeftButton, _skin.horizontalScrollbarRightButton, false);
 
             // Our own named styles
             _tab = new GUIStyle(b);

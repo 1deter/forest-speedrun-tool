@@ -155,6 +155,10 @@ namespace ForestOverlay.Core
 
         public virtual void OnPanelToggled(bool open) { }
 
+        /// The fullscreen menu's footer for this tab, on BACK's line at the right
+        /// (the Runs tab's two switches). `area` is the line's rectangle in menu units.
+        public virtual void DrawMenuFooter(Rect area) { }
+
         public virtual void Shutdown() { }
     }
 }

@@ -1,0 +1,274 @@
+using System.Collections.Generic;
+using ForestOverlay.Core;
+using ForestOverlay.Data;
+using ForestOverlay.Game;
+using UnityEngine;
+
+namespace ForestOverlay.Modules
+{
+    // ------------------------------------------------------------------
+    // The one window as a fullscreen menu (T-0622; the okayed mock rev 10,
+    // docs/mocks/T-0622.html; decisions.md *The fullscreen menu as built*).
+    //
+    // Opaque black over the whole screen, laid out in the game's menu units
+    // (800 high at every resolution, Data/MenuFrame): a small title row
+    // (FOREST OVERLAY + version at the left, EDIT HUD at the right), the tab
+    // row at the game's tab size (stepping down when it does not fit, always
+    // centred on one line), the tab's area, BACK with its ESC key at the
+    // bottom left and the tab's footer (the Runs tab's two switches) on the
+    // same line at the right. One left edge, 72 units in, for all of it.
+    //
+    // It draws in Window mode only; the Panels and Search modes, the HUD
+    // editor and the one-time question keep their own looks (a window over
+    // the game). F2 pauses the game first (Game/PauseMenuEntry.OpenByHotkey)
+    // so no click reaches the game; BACK / Esc / F2 close the menu and
+    // unpause, or - opened from the pause menu's FOREST OVERLAY entry - go
+    // back to its list.
+    // ------------------------------------------------------------------
+    public sealed partial class MainWindowModule
+    {
+        private bool _fullscreenNow;
+        private bool _multiplayer;
+        private int _mpFrame;
+
+        /// True while the fullscreen menu is the open window's look.
+        public bool FullscreenMenu { get { return PanelOpen && _fullscreenNow; } }
+
+        // Opening: F2 and the per-feature hotkeys pause the game first, so the menu is a real pause
+        // (single player; multiplayer keeps time running and the title row says so).
+        private void OpenWindow()
+        {
+            if (Mode == UiMode.Window && _pauseEntry != null && _pauseEntry.OpenByHotkey()) return;
+            TogglePanel();
+        }
+
+        private void F2Pressed()
+        {
+            if (PanelOpen)
+            {
+                if (_pauseEntry != null && _pauseEntry.OverlayOpen) _pauseEntry.BackClicked();
+                else TogglePanel();
+                return;
+            }
+            OpenWindow();
+        }
+
+        // BACK's click: the same one level back as Esc.
+        private void MenuBack()
+        {
+            if (_pauseEntry != null) _pauseEntry.BackClicked();
+            else if (PanelOpen) TogglePanel();
+        }
+
+        private void TickMenu()
+        {
+            if (!PanelOpen) return;
+            if (++_mpFrame >= 30) { _mpFrame = 0; _multiplayer = MenuClose.Multiplayer(); }
+        }
+
+        // --- the window: the whole screen, a black backdrop ---
+
+        private GUIStyle _menuFrame;
+        private Texture2D _menuBlack;
+
+        private void DrawFullscreen(int windowId)
+        {
+            _f = MenuFrame.Scale(Screen.height);
+            if (_freshOpen) { _freshOpen = false; GUI.FocusControl(""); GUIUtility.keyboardControl = 0; }
+            float sw = MenuFrame.Width(Screen.width, Screen.height);
+            _windowRect = new Rect(0f, 0f, sw, MenuFrame.Height);
+            if (_menuFrame == null)
+            {
+                _menuBlack = new Texture2D(1, 1);
+                _menuBlack.SetPixel(0, 0, Color.black);
+                _menuBlack.Apply();
+                _menuFrame = new GUIStyle();
+                _menuFrame.normal.background = _menuBlack;
+                _menuFrame.border = new RectOffset(0, 0, 0, 0);
+                _menuFrame.padding = new RectOffset(0, 0, 0, 0);
+            }
+            if (_contentsFn == null) _contentsFn = DrawContentsWatched;
+            GUI.Window(windowId, new Rect(0f, 0f, Screen.width, Screen.height), _contentsFn, GUIContent.none, _menuFrame);
+        }
+
+        // --- text styles: white, tinted by GUI.color ---
+
+        private readonly Dictionary<int, GUIStyle> _mStyles = new Dictionary<int, GUIStyle>();
+        private GUIStyle _mFlat;
+        private object _mStylesFor;
+        private static readonly Color MDim = new Color(1f, 1f, 1f, 0.86f);
+        private static readonly Color MGrey = new Color(1f, 1f, 1f, 0.45f);
+        private static readonly Color MYellow = new Color(0.89f, 0.765f, 0f, 1f);
+        private static readonly Color MHover = new Color(0.89f, 0.765f, 0f, 0.86f);
+
+        private GUIStyle MStyle(int size, TextAnchor a)
+        {
+            if (!ReferenceEquals(_mStylesFor, UiKit.Palette) || _mFlat == null)
+            {
+                _mStylesFor = UiKit.Palette;
+                _mStyles.Clear();
+                _mFlat = UiKit.Style(GUI.skin.button);
+                _mFlat.normal.background = null; _mFlat.hover.background = null; _mFlat.active.background = null;
+                _mFlat.onNormal.background = null; _mFlat.onHover.background = null; _mFlat.onActive.background = null;
+                _mFlat.focused.background = null; _mFlat.onFocused.background = null;
+            }
+            int key = size * 16 + (int)a;
+            GUIStyle s;
+            if (_mStyles.TryGetValue(key, out s)) return s;
+            s = UiKit.Style(GUI.skin.label);
+            s.fontSize = size;
+            s.alignment = a;
+            s.wordWrap = false;
+            s.clipping = TextClipping.Overflow;
+            s.padding = new RectOffset(0, 0, 0, 0);
+            s.normal.background = null; s.hover.background = null; s.active.background = null;
+            s.normal.textColor = Color.white; s.hover.textColor = Color.white; s.active.textColor = Color.white;
+            _mStyles[key] = s;
+            return s;
+        }
+
+        private void MLabel(Rect r, GUIContent c, int size, TextAnchor a, Color tint)
+        {
+            Color was = GUI.color;
+            GUI.color = tint;
+            WinPx.Label(r, c, MStyle(size, a));
+            GUI.color = was;
+        }
+
+        // A text that is its own click: tinted, yellow on hover.
+        private bool MText(Rect r, GUIContent c, int size, TextAnchor a, Color tint)
+        {
+            bool hot = r.Contains(WinPx.Mouse) && !Dropdown.AnyOpen;
+            MLabel(r, c, size, a, hot ? MHover : tint);
+            return WinPx.Button(r, GUIContent.none, _mFlat);
+        }
+
+        private static void MFill(Rect r, Color c)
+        {
+            Color was = GUI.color;
+            GUI.color = c;
+            WinPx.DrawTexture(r, Texture2D.whiteTexture);
+            GUI.color = was;
+        }
+
+        private static void MFrameRect(Rect r, Color c)
+        {
+            MFill(new Rect(r.x, r.y, r.width, 1f), c);
+            MFill(new Rect(r.x, r.yMax - 1f, r.width, 1f), c);
+            MFill(new Rect(r.x, r.y, 1f, r.height), c);
+            MFill(new Rect(r.xMax - 1f, r.y, 1f, r.height), c);
+        }
+
+        // --- the tab row: sizes and places, measured when anything they depend on changes ---
+
+        private float[][] _tabW = new float[MenuTabs.Sizes.Length][];
+        private float[] _tabX = new float[0];
+        private int _tabStep, _tabCount = -1;
+        private float _tabK = -1f, _tabAvail = -1f, _tabSig = -1f;
+
+        private void MeasureTabs(int count, float avail)
+        {
+            float sig = 0f;
+            for (int i = 0; i < count; i++) sig += _tabLabels[i].text.Length * (i + 1);
+            if (_tabCount == count && _tabK == WinPx.K && _tabAvail == avail && _tabSig == sig) return;
+            _tabCount = count; _tabK = WinPx.K; _tabAvail = avail; _tabSig = sig;
+            for (int s = 0; s < MenuTabs.Sizes.Length; s++)
+            {
+                _tabW[s] = new float[count];
+                GUIStyle st = MStyle(MenuTabs.Sizes[s], TextAnchor.MiddleLeft);
+                for (int i = 0; i < count; i++) _tabW[s][i] = WinPx.CalcSize(st, _tabLabels[i]).x + 2f;
+            }
+            _tabStep = MenuTabs.Pick(_tabW, count, avail);
+            _tabX = new float[count];
+            float x = 0f;
+            for (int i = 0; i < count; i++) { _tabX[i] = x; x += _tabW[_tabStep][i] + MenuTabs.Gaps[_tabStep]; }
+        }
+
+        private static readonly GUIContent MTitle = new GUIContent("FOREST OVERLAY");
+        private static readonly GUIContent MVersion = new GUIContent("V" + OverlayPlugin.PluginVersion);
+        private static readonly GUIContent MNotPaused = new GUIContent("MULTIPLAYER: THE GAME IS NOT PAUSED");
+        private static readonly GUIContent MEsc = new GUIContent("ESC");
+        private static readonly GUIContent MBack = new GUIContent("BACK");
+        private float _mTitleW = -1f, _mVersionW, _mEditW, _mEscW, _mBackW, _mTitleK = -1f;
+
+        private void DrawMenuContents()
+        {
+            ReleaseFocusIfAsked();
+            EscLeavesBox();
+            EnsureStyles();
+            float sw = MenuFrame.Width(Screen.width, Screen.height);
+            float L = MenuFrame.Margin, R = sw - L, cw = R - L;
+            MStyle(15, TextAnchor.MiddleLeft);   // (re)builds the styles
+
+            if (_mTitleK != WinPx.K)
+            {
+                _mTitleK = WinPx.K;
+                _mTitleW = WinPx.CalcSize(MStyle(15, TextAnchor.MiddleLeft), MTitle).x;
+                _mVersionW = WinPx.CalcSize(MStyle(13, TextAnchor.MiddleLeft), MVersion).x;
+                _mEditW = WinPx.CalcSize(MStyle(15, TextAnchor.MiddleLeft), EditHudText).x;
+                _mEscW = WinPx.CalcSize(MStyle(11, TextAnchor.MiddleCenter), MEsc).x;
+                _mBackW = WinPx.CalcSize(MStyle(18, TextAnchor.MiddleLeft), MBack).x;
+            }
+
+            // --- title row: FOREST OVERLAY + version at the left, EDIT HUD at the right, one baseline ---
+            float ty = MenuFrame.TitleTop;
+            MLabel(new Rect(L, ty, _mTitleW + 4f, 18f), MTitle, 15, TextAnchor.MiddleLeft, Color.white);
+            MLabel(new Rect(L + _mTitleW + 12f, ty + 1f, _mVersionW + 4f, 18f), MVersion, 13, TextAnchor.MiddleLeft, MGrey);
+            if (_multiplayer)
+                MLabel(new Rect(L + _mTitleW + _mVersionW + 28f, ty + 1f, 420f, 18f), MNotPaused, 13, TextAnchor.MiddleLeft, MGrey);
+            HudWidgets hudw = Host.Hud.Widgets;
+            Rect hudBtn = new Rect(R - _mEditW - 2f, ty, _mEditW + 2f, 18f);
+            if (MText(hudBtn, EditHudText, 15, TextAnchor.MiddleLeft, Color.white) && hudw != null) hudw.Editing = true;
+            UiKit.Hint(hudBtn, EditHudTip);
+
+            // --- tabs ---
+            List<OverlayModule> tabs = Host.Tabs();
+            if (tabs.Count == 0)
+            {
+                WinPx.Label(new Rect(L, 126f, cw, 40f), "No tabs registered.", MStyle(14, TextAnchor.UpperLeft));
+            }
+            else
+            {
+                if (_active >= tabs.Count) _active = 0;
+                for (int i = 0; i < tabs.Count; i++)
+                {
+                    if (i < _tabLabels.Count) { string u = tabs[i].TabTitle.ToUpperInvariant(); if (_tabLabels[i].text != u) _tabLabels[i].text = u; }
+                    else _tabLabels.Add(new GUIContent(tabs[i].TabTitle.ToUpperInvariant()));
+                }
+                MeasureTabs(tabs.Count, cw);
+                int size = MenuTabs.Sizes[_tabStep];
+                float top = MenuFrame.TabCentre - 24.5f;
+                for (int i = 0; i < tabs.Count; i++)
+                {
+                    Rect r = new Rect(L + _tabX[i], top, _tabW[_tabStep][i], 49f);
+                    if (MText(r, _tabLabels[i], size, TextAnchor.MiddleLeft, i == _active ? MYellow : MDim)) _active = i;
+                }
+
+                // --- the tab's area; a tab taller than it scrolls inside it (the tabs' own scroll views) ---
+                Rect body = new Rect(L, MenuFrame.ContentTop, cw, MenuFrame.ContentHeight);
+                WinPx.BeginGroup(body);
+                StallWatch.Tab(tabs[_active].Index);
+                Dropdown.BeginFrame();
+                tabs[_active].DrawTab(new Rect(0f, 0f, body.width, body.height));
+                WinPx.EndGroup();
+            }
+
+            // --- BACK with its key, bottom left; the tab's footer on the same line at the right ---
+            float by = MenuFrame.BackTop;
+            Rect back = new Rect(L, by, _mEscW + 12f + 12f + _mBackW + 4f, 26f);
+            bool hot = back.Contains(WinPx.Mouse) && !Dropdown.AnyOpen;
+            Color keyTint = hot ? MHover : MDim;
+            Rect key = new Rect(L, by + 3f, _mEscW + 12f, 20f);
+            Color was = GUI.color;
+            GUI.color = new Color(keyTint.r, keyTint.g, keyTint.b, hot ? 0.86f : 0.28f);
+            MFrameRect(key, GUI.color);
+            GUI.color = was;
+            MLabel(key, MEsc, 11, TextAnchor.MiddleCenter, keyTint);
+            MLabel(new Rect(key.xMax + 12f, by, _mBackW + 4f, 26f), MBack, 18, TextAnchor.MiddleLeft, hot ? MHover : Color.white);
+            if (WinPx.Button(back, GUIContent.none, _mFlat)) MenuBack();
+            if (tabs.Count > 0) tabs[_active].DrawMenuFooter(new Rect(L, by, cw, 26f));
+
+            UiKit.DrawTip(new Rect(0f, 0f, sw, MenuFrame.Height));
+        }
+    }
+}

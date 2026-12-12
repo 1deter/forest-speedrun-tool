@@ -50,7 +50,7 @@ namespace ForestOverlay.Game
 
         private object _hud;
         private GameObject _pause, _panelMain, _entry;
-        private bool _tried, _menuWasOn, _pendingBack, _pendingLeave, _pendingCloseShown, _pendingLeaveShown;
+        private bool _tried, _menuWasOn, _pendingBack, _pendingLeave, _pendingCloseShown, _pendingLeaveShown, _slidePending;
         private Component _tween;
         private Harmony _harmony;
 
@@ -67,6 +67,47 @@ namespace ForestOverlay.Game
         }
 
         public bool OverlayOpen { get { return _back.OverlayOpen; } }
+
+        /// F2 in a game (T-0622): pauses it the way Esc does (PlayerInventory.TogglePauseMenu),
+        /// slides the pause list out as the entry's click does and opens the overlay's menu over
+        /// it. BACK / Esc then close the menu AND unpause. With the pause menu already up it acts
+        /// as a click on the entry (BACK goes back to the list). False when the game cannot be
+        /// paused from here (title screen, inventory, book): the caller opens the menu plainly.
+        public bool OpenByHotkey()
+        {
+            if (MenuClose.PauseMenuOpen())
+            {
+                _back.Open();
+                ListOut();
+                _log.LogInfo("PauseEntry: opened by F2 over the pause menu");
+                _open();
+                return true;
+            }
+            if (!MenuClose.CanPause() || !MenuClose.TogglePause()) return false;
+            _back.OpenPaused();
+            _slidePending = true;
+            _log.LogInfo("PauseEntry: F2 paused the game" + (MenuClose.Multiplayer() ? " (multiplayer: time keeps running)" : ""));
+            _open();
+            return true;
+        }
+
+        /// BACK was clicked or F2 pressed while the menu is open: one level back, as Esc.
+        public void BackClicked()
+        {
+            if (_back.OverlayOpen)
+            {
+                if (_back.Press(false) == PauseBackStep.CloseOverlay) _pendingBack = true;
+            }
+            else if (_shown()) _pendingCloseShown = true;
+        }
+
+        // F2's pause ends: the list slides back (so the next pause does not open with it out) and the game unpauses.
+        private void EndHotkeyPause()
+        {
+            ListBack();
+            MenuClose.TogglePause();
+            _log.LogInfo("PauseEntry: back to the game");
+        }
 
         public void Install(string harmonyId)
         {
@@ -149,7 +190,14 @@ namespace ForestOverlay.Game
                 if (_menuWasOn)
                 {
                     _menuWasOn = false;
-                    if (_back.MenuClosed())
+                    if (_back.TakePausedByUs())
+                    {
+                        // F2's pause ended some other way (a cutscene, a death): the menu goes with it.
+                        _back.Closed();
+                        _close();
+                        _log.LogInfo("PauseEntry: the pause ended under the menu - closed it.");
+                    }
+                    else if (_back.MenuClosed())
                     {
                         _close();
                         _log.LogInfo("PauseEntry: menu closed with the overlay open - the list comes back.");
@@ -167,6 +215,7 @@ namespace ForestOverlay.Game
             _menuWasOn = true;
 
             if (_entry == null && !_tried) Build();
+            if (_slidePending) { _slidePending = false; ListOut(); }
 
             if (opening && _back.MenuOpened())
             {
@@ -189,15 +238,23 @@ namespace ForestOverlay.Game
             {
                 _pendingBack = false;
                 _close();
-                _log.LogInfo("PauseEntry: back");
-                ListBack();
+                if (_back.TakePausedByUs()) EndHotkeyPause();
+                else
+                {
+                    _log.LogInfo("PauseEntry: back");
+                    ListBack();
+                }
             }
             else if (_back.OverlayOpen && !_shown())
             {
                 // Closed from the window itself (its close button, F2).
                 _back.Closed();
-                _log.LogInfo("PauseEntry: back");
-                ListBack();
+                if (_back.TakePausedByUs()) EndHotkeyPause();
+                else
+                {
+                    _log.LogInfo("PauseEntry: back");
+                    ListBack();
+                }
             }
         }
 

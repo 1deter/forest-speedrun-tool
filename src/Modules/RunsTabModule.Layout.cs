@@ -146,8 +146,10 @@ namespace ForestOverlay.Modules
         // the tab
         // ------------------------------------------------------------------
 
-        public override void DrawTab(Rect area)
+        // The old window's layout (Panels / Search modes); the fullscreen menu's is RunsTabModule.Menu.
+        private void DrawTabLegacy(Rect area)
         {
+            _ddDiff.Configure(false); _ddSpawn.Configure(false); _ddCmp.Configure(false);
             float w = area.width, h = area.height;
             bool scrolls = _pageH > h;
             float cw = scrolls ? w - 20f : w;

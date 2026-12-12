@@ -30,7 +30,9 @@ namespace ForestOverlay.Game
         private static PropertyInfo _view;       // PlayerInventory.CurrentView
         private static MethodInfo _togglePause;  // PlayerInventory.TogglePauseMenu()
         private static MethodInfo _close;        // PlayerInventory.Close()
-        private static object _pauseView, _inventoryView, _lootView;
+        private static object _pauseView, _inventoryView, _lootView, _worldView;
+        private static PropertyInfo _boltRunning;
+        private static bool _boltLooked;
         private static bool _resolved;
 
         /// True while the game's pause menu (ESC) is the current view.
@@ -41,6 +43,56 @@ namespace ForestOverlay.Game
                 if (!Resolve() || _pauseView == null) return false;
                 object inv = _inventory.GetValue(null);
                 return inv != null && Equals(_view.GetValue(inv, null), _pauseView);
+            }
+            catch (Exception) { return false; }
+        }
+
+        /// True when the player is in the World view: F2 may pause the game like Esc (T-0622).
+        public static bool CanPause()
+        {
+            try
+            {
+                if (!Resolve() || _togglePause == null || _worldView == null) return false;
+                object inv = _inventory.GetValue(null);
+                return inv != null && Equals(_view.GetValue(inv, null), _worldView);
+            }
+            catch (Exception) { return false; }
+        }
+
+        /// The Esc key's own path (PlayerInventory.TogglePauseMenu on LocalPlayer.Inventory):
+        /// from World it pauses (timeScale 0 in single player, view Pause, the menu up), from
+        /// Pause it unpauses; proved live 2026-12-12 (docs/game-notes.md *Pausing from code*).
+        /// False when it could not be called.
+        public static bool TogglePause()
+        {
+            try
+            {
+                if (!Resolve() || _togglePause == null) return false;
+                object inv = _inventory.GetValue(null);
+                if (inv == null) return false;
+                _togglePause.Invoke(inv, null);
+                return true;
+            }
+            catch (Exception) { return false; }
+        }
+
+        /// True in a multiplayer game (BoltNetwork.isRunning): the pause does not stop time there.
+        public static bool Multiplayer()
+        {
+            try
+            {
+                if (!_boltLooked)
+                {
+                    _boltLooked = true;
+                    Assembly[] all = AppDomain.CurrentDomain.GetAssemblies();
+                    for (int i = 0; i < all.Length && _boltRunning == null; i++)
+                    {
+                        Type t = null;
+                        try { t = all[i].GetType("BoltNetwork", false); } catch (Exception) { }
+                        if (t != null) _boltRunning = t.GetProperty("isRunning", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+                    }
+                }
+                return _boltRunning != null && (bool)_boltRunning.GetValue(null, null);
             }
             catch (Exception) { return false; }
         }
@@ -115,6 +167,7 @@ namespace ForestOverlay.Game
             if (views != null)
             {
                 if (Enum.IsDefined(views, "Pause")) _pauseView = Enum.Parse(views, "Pause");
+                if (Enum.IsDefined(views, "World")) _worldView = Enum.Parse(views, "World");
                 if (Enum.IsDefined(views, "Inventory")) _inventoryView = Enum.Parse(views, "Inventory");
                 if (Enum.IsDefined(views, "Loot")) _lootView = Enum.Parse(views, "Loot");
             }

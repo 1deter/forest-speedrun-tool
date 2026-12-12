@@ -66,7 +66,7 @@ namespace ForestOverlay.Modules
             _pauseEntry.Install(OverlayPlugin.PluginGuid);
         }
 
-        public override void Tick() { if (_pauseEntry != null) _pauseEntry.Tick(); }
+        public override void Tick() { if (_pauseEntry != null) _pauseEntry.Tick(); TickMenu(); }
 
         public override void Shutdown() { if (_pauseEntry != null) _pauseEntry.Shutdown(); }
 
@@ -78,7 +78,7 @@ namespace ForestOverlay.Modules
         public override void RegisterHotkeys(HotkeyMap map)
         {
             map.Add("panel.search", KeyCode.Slash, "Search every setting, tab and key", SlashPressed);
-            map.Add("panel.main", KeyCode.F2, "Open ForestOverlay window", TogglePanel);
+            map.Add("panel.main", KeyCode.F2, "Open ForestOverlay window", F2Pressed);
         }
 
         /// True while the window is open on this module's tab.
@@ -91,6 +91,7 @@ namespace ForestOverlay.Modules
             get
             {
                 if (!PanelOpen) return new Rect();
+                if (_fullscreenNow) return new Rect(0f, 0f, Screen.width, Screen.height);
                 return new Rect(_windowRect.x * _f, _windowRect.y * _f, _windowRect.width * _f, _windowRect.height * _f);
             }
         }
@@ -128,7 +129,7 @@ namespace ForestOverlay.Modules
                 break;
             }
 
-            if (!PanelOpen) TogglePanel();
+            if (!PanelOpen) OpenWindow();
         }
 
         public override void DrawPanel(int windowId)
@@ -166,6 +167,8 @@ namespace ForestOverlay.Modules
             WinRect cur = new WinRect(_windowRect.x, _windowRect.y, _windowRect.width, _windowRect.height), next;
             if (_rects.Switch(want, cur, out next)) _windowRect = new Rect(next.X, next.Y, next.W, next.H);
             _asking = want == WindowMode.Ask;
+            _fullscreenNow = want == WindowMode.Normal && Mode == UiMode.Window && !_search;
+            if (_fullscreenNow) { DrawFullscreen(windowId); return; }
             if (_pauseEntry != null && _pauseEntry.OverlayOpen) DrawBacking();
             if (Mode == UiMode.Panels && want == WindowMode.Normal && !_search) { DrawPanelsMode(windowId); return; }
             // The normal window fits the screen on every tab, like the game's
@@ -298,7 +301,7 @@ namespace ForestOverlay.Modules
         {
             if (Host.Hud.Widgets == null) return;
             Host.Hud.Widgets.Editing = true;
-            if (!PanelOpen) TogglePanel();
+            if (!PanelOpen) OpenWindow();
         }
 
         // IMGUI calls a window's function after the OnGUI that declared it
@@ -315,6 +318,7 @@ namespace ForestOverlay.Modules
 
         private void DrawContents(int id)
         {
+            if (_fullscreenNow) { DrawMenuContents(); return; }
             ReleaseFocusIfAsked();
             EscLeavesBox();
             EnsureStyles();
