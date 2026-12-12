@@ -1431,6 +1431,208 @@ public sealed class AttemptTests : IDisposable
         Assert.Empty(Attempts.PathOf(""));
     }
 
+    // --- T-0536: the category's start and end --------------------------------------------
+
+    private static readonly string Since = Attempts.StartEndSince.ToString();
+
+    /// A new-game run as the plugin logs it: the attempt begins at control
+    /// (step 1 at 0), a step a second, the first input at `inputMs`, the
+    /// timer's zero at `zeroMs` (each line reads the timer from there), the
+    /// end event's line at `eventMs` and the end line at `endMs`. A negative
+    /// `inputMs` / `eventMs`: no such line.
+    private static string RunLog(string plugin, long inputMs = 4_000, long zeroMs = 3_984, string endKind = "end-button",
+                                 long eventMs = 20_000, long endMs = 20_001, string reason = "finished", string id = Id,
+                                 string nonce = null, string report = null)
+    {
+        var c = new AttemptChain();
+        c.Header(id, Runner, "Runner", plugin, "any-normal", "newgame Normal planecrashPos14", "h", "seed", new DateTime(2026, 12, 12, 12, 0, 0, DateTimeKind.Utc));
+        long Timer(long ms) => ms >= zeroMs ? ms - zeroMs : -1;
+        var lines = new List<(long ms, int order, Action write)>();
+        for (long ms = 0; ms < endMs; ms += 1000) { long at = ms; lines.Add((at, 2, () => c.Step(at, Timer(at), true, 0, 0, 0, at))); }
+        if (nonce != null) lines.Add((300, 0, () => c.Nonce(300, nonce)));
+        // The audit's lines come before the step of the same frame.
+        if (inputMs >= 0) lines.Add((inputMs, 1, () => c.Event(inputMs, Timer(inputMs), "first-input", true, 0, 0, 0, "the runner took control")));
+        if (eventMs >= 0) lines.Add((eventMs, 1, () => c.Event(eventMs, -1, endKind, true, 0, 0, 0, "crash")));   // the timer has finished: no reading
+        foreach (var l in lines.OrderBy(l => l.ms).ThenBy(l => l.order)) l.write();
+        c.End(endMs, reason, (eventMs >= 0 ? eventMs : endMs) - zeroMs);
+        return c.Text + AttemptChain.ReportMarker + "\n" + (report ?? "");
+    }
+
+    private static AttemptChain.Replay Run(string plugin = null, long inputMs = 4_000, long zeroMs = 3_984, string endKind = "end-button",
+                                           long eventMs = 20_000, long endMs = 20_001, string reason = "finished")
+    {
+        var r = AttemptChain.Read(RunLog(plugin ?? Since, inputMs, zeroMs, endKind, eventMs, endMs, reason));
+        Assert.Null(r.Error);
+        return r;
+    }
+
+    private static RunCategory NewGameCategory(string clock = RunCategory.ClockFirstInput, string end = RunCategory.DefaultEndEvent, bool antiSplice = true) =>
+        new() { Id = "any-normal", Name = "Any% - Normal", Version = 1, Status = "published", Difficulty = "normal", Start = RunCategory.StartNewGame,
+                Clock = clock, EndEvent = end, AntiSplice = antiSplice };
+
+    [Fact]
+    public void StartEnd_ARunByTheCategorysRule_NothingToSay()
+    {
+        // The first input one frame after the clock's zero (the frame the input came in counts), the end right after its event.
+        Assert.Empty(Attempts.StartEnd(Run(), NewGameCategory()));
+        // A key held when control arrives: the clock reads 0 on the first-input line.
+        Assert.Empty(Attempts.StartEnd(Run(inputMs: 12, zeroMs: 12), NewGameCategory()));
+    }
+
+    [Fact]
+    public void StartEnd_TheEnd_WithinATenthOfASecondAfterTheCategorysEndEvent()
+    {
+        var cat = NewGameCategory();
+        Assert.Empty(Attempts.StartEnd(Run(eventMs: 20_000, endMs: 20_000 + Attempts.StartEndWithinMs), cat));
+        var late = Assert.Single(Attempts.StartEnd(Run(eventMs: 20_000, endMs: 20_001 + Attempts.StartEndWithinMs), cat));
+        Assert.StartsWith("The run did not end at the category's end", late);
+        Assert.Contains("'End button pressed'", late);
+        Assert.Contains("0.1 s before the end", late);
+
+        // Finished by hand, with no end button at all - or 12 s after one.
+        Assert.Contains("has no 'End button pressed'", Assert.Single(Attempts.StartEnd(Run(eventMs: -1), cat)));
+        Assert.Contains("12.0 s before the end", Assert.Single(Attempts.StartEnd(Run(eventMs: 8_000, endMs: 20_000), cat)));
+        // The autosplitter's moment is not the category's end.
+        Assert.Single(Attempts.StartEnd(Run(endKind: "game-end"), cat));
+
+        // A category that ends on another event wants that one.
+        var machine = NewGameCategory(end: "megan-to-machine");
+        Assert.Empty(Attempts.StartEnd(Run(endKind: "megan-to-machine"), machine));
+        Assert.Contains("'Megan into the artifact'", Assert.Single(Attempts.StartEnd(Run(endKind: "end-button"), machine)));
+    }
+
+    [Fact]
+    public void StartEnd_TheClock_FirstInput_RedWhenItStartedLater()
+    {
+        var cat = NewGameCategory();
+        // The clock's zero up to 0.1 s after the first input's line: fine. (No reading on that line: the timer was not running yet.)
+        Assert.Empty(Attempts.StartEnd(Run(inputMs: 4_000, zeroMs: 4_000 + Attempts.StartEndWithinMs), cat));
+        var late = Assert.Single(Attempts.StartEnd(Run(inputMs: 4_000, zeroMs: 4_001 + Attempts.StartEndWithinMs), cat));
+        Assert.StartsWith("The clock did not start at the category's start (on the runner's first input)", late);
+        Assert.Contains("0.1 s later", late);
+        // A key held through the load, the clock started 9 s into the run (the hole T-0536 closed).
+        Assert.Contains("9.0 s later", Assert.Single(Attempts.StartEnd(Run(inputMs: 0, zeroMs: 9_000), cat)));
+
+        // Before the input: a long frame is not a wrong start, a second is.
+        Assert.Empty(Attempts.StartEnd(Run(inputMs: 4_000, zeroMs: 4_000 - Attempts.StartEarlyMs), cat));
+        var early = Assert.Single(Attempts.StartEnd(Run(inputMs: 4_000, zeroMs: 3_999 - Attempts.StartEarlyMs), cat));
+        Assert.Contains("1.0 s earlier", early);
+
+        // No first input in the log of a finished run.
+        Assert.Contains("has no first input", Assert.Single(Attempts.StartEnd(Run(inputMs: -1), cat)));
+    }
+
+    [Fact]
+    public void StartEnd_TheClock_Control_FromTheAttemptsFirstStep()
+    {
+        var cat = NewGameCategory(clock: RunCategory.ClockControl);
+        Assert.Empty(Attempts.StartEnd(Run(zeroMs: 0), cat));
+        Assert.Empty(Attempts.StartEnd(Run(zeroMs: 0, inputMs: -1), cat));   // the first input does not matter
+        // Started on the first input instead: the time before it was free.
+        var late = Assert.Single(Attempts.StartEnd(Run(inputMs: 4_000, zeroMs: 4_000), cat));
+        Assert.StartsWith("The clock did not start at the category's start (when control arrives)", late);
+        Assert.Contains("4.0 s later", late);
+        // And the other way round: a first-input category, a clock from control.
+        Assert.Contains("4.0 s earlier", Assert.Single(Attempts.StartEnd(Run(inputMs: 4_000, zeroMs: 0), NewGameCategory())));
+    }
+
+    [Fact]
+    public void StartEnd_BothWrong_BothSaid()
+    {
+        var bad = Attempts.StartEnd(Run(inputMs: 0, zeroMs: 9_000, eventMs: -1), NewGameCategory());
+        Assert.Equal(2, bad.Count);
+        Assert.StartsWith("The run did not end", bad[0]);
+        Assert.StartsWith("The clock did not start", bad[1]);
+    }
+
+    [Theory]
+    [InlineData("0.24.458")]   // ended its runs by hand: not judged by a rule it never had
+    [InlineData("0.24.0")]
+    [InlineData("test")]
+    [InlineData("")]
+    public void StartEnd_AnOlderPluginIsNotJudged(string plugin)
+    {
+        Assert.Empty(Attempts.StartEnd(Run(plugin, inputMs: 0, zeroMs: 9_000, eventMs: -1), NewGameCategory()));
+    }
+
+    [Fact]
+    public void StartEnd_OnlyAFinishedRunOfANewGameCategory()
+    {
+        var cat = NewGameCategory();
+        Assert.Single(Attempts.StartEnd(Run(eventMs: -1), cat));
+        Assert.Single(Attempts.StartEnd(Run("0.25.0", eventMs: -1), cat));   // every later plugin too
+        Assert.Empty(Attempts.StartEnd(Run(eventMs: -1, reason: "reset"), cat));
+        Assert.Empty(Attempts.StartEnd(Run(eventMs: -1, reason: "death"), cat));
+        Assert.Empty(Attempts.StartEnd(Run(eventMs: -1), null));            // a category the site does not have
+        var byHand = NewGameCategory();
+        byHand.Start = RunCategory.StartByHand;
+        Assert.Empty(Attempts.StartEnd(Run(eventMs: -1), byHand));
+        Assert.Empty(Attempts.StartEnd(null, cat));
+        Assert.Empty(Attempts.StartEnd(AttemptChain.Read("nonsense"), cat));
+    }
+
+    [Fact]
+    public void StartEnd_IsRedInTheVerdict_WhateverTheCodes()
+    {
+        var off = Attempts.StartEnd(Run(eventMs: -1), NewGameCategory());
+        var (v, why) = Attempts.Overall("green", new[] { "ok" }, Report(), None, null, null, off);
+        Assert.Equal("red", v);
+        Assert.Contains(off[0], why);
+        // A category without the anti-splice codes still has a start and an end.
+        (v, why) = Attempts.Overall("amber", new[] { "offline" }, Report(), None, NewGameCategory(antiSplice: false), null, off);
+        Assert.Equal("red", v);
+        Assert.Contains(off[0], why);
+        // Nothing off: the verdict is what it was.
+        Assert.Equal("green", Attempts.Overall("green", new[] { "ok" }, Report(), None, null, null, new List<string>()).verdict);
+    }
+
+    [Fact]
+    public void StartEnd_JudgedWhenTheLogArrives_AndOnTheAttemptsPage_OnlyAGoodRunIsOnTheBoard()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "forest-site-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var store = new Store(dir);
+            var categories = new Categories(store, () => Issued);
+            Assert.Null(categories.Save("any-normal", NewGameCategory().Format(), "admin").error);
+            var a = new Attempts(store, dir, () => Issued, categories);
+            var rep = new RunReport { Attempt = 1, Started = "Normal", PluginVersion = Since, GameHash = RunReport.KnownGameHashes[0], Difficulty = "Normal",
+                                      Category = "any-normal", CategoryVersion = 1, NewGameDifficulty = "Normal", NewGameSpawn = "planecrashPos14" };
+            rep.NewGameHash = rep.ExpectedNewGameHash();
+            string report = rep.Format();
+            JsonNode Json(object o) => System.Text.Json.JsonSerializer.SerializeToNode(o);
+            string[] Why(JsonNode n) => n!["why"]!.AsArray().Select(x => x!.GetValue<string>()).ToArray();
+
+            // By the rule: green, and on the category's board.
+            var good = a.Log(Runner, AId(1), RunLog(Since, id: AId(1), eventMs: 3_000, endMs: 3_001, inputMs: 500, zeroMs: 490,
+                                                    nonce: StartOnline(a, Runner, AId(1)), report: report));
+            Assert.Equal(200, good.Status);
+            Assert.Equal("green", Json(good.Body)!["verdict"]!.GetValue<string>());
+            // Finished with no end button (a changed plugin's manual finish): red, with the reason, and not listed.
+            var bad = a.Log(Runner, AId(2), RunLog(Since, id: AId(2), eventMs: -1, endMs: 2_001, inputMs: 500, zeroMs: 490,
+                                                   nonce: StartOnline(a, Runner, AId(2)), report: report));
+            Assert.Equal(200, bad.Status);
+            Assert.Equal("red", Json(bad.Body)!["verdict"]!.GetValue<string>());
+            Assert.Contains(Why(Json(bad.Body)), w => w.StartsWith("The run did not end at the category's end"));
+
+            var view = Json(a.View(AId(2)));
+            Assert.Equal("red", view!["verdict"]!.GetValue<string>());
+            Assert.Contains(Why(view), w => w.StartsWith("The run did not end at the category's end"));
+            Assert.Equal("green", Json(a.View(AId(1)))!["verdict"]!.GetValue<string>());
+            Assert.Equal(1, Json(a.Official())!.AsArray().Single()!["count"]!.GetValue<int>());
+
+            // The same bad log from the release before: not judged by the rule.
+            var old = a.Log(Runner, AId(3), RunLog("0.24.458", id: AId(3), eventMs: -1, endMs: 2_001, inputMs: 500, zeroMs: 490,
+                                                   nonce: StartOnline(a, Runner, AId(3)), report: report));
+            Assert.Equal("green", Json(old.Body)!["verdict"]!.GetValue<string>());
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
     [Fact]
     public async Task AttemptView_CarriesThePathForTheMapReplay()
     {
