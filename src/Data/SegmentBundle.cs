@@ -67,6 +67,23 @@ namespace ForestOverlay.Data
             return f != null && f.StateMatches(s.StartState);
         }
 
+        /// True when the text's header (before the first [section]) says
+        /// `hold = yes`: reads only the top, so a queued bundle is not parsed
+        /// to ask (T-0292).
+        public static bool IsHeld(string head)
+        {
+            if (string.IsNullOrEmpty(head)) return false;
+            string[] lines = head.Replace("\r\n", "\n").Split('\n');
+            for (int i = 1; i < lines.Length; i++)
+            {
+                string line = lines[i];
+                if (line.Length > 0 && line[0] == '[') return false;
+                int eq = line.IndexOf('=');
+                if (eq > 0 && line.Substring(0, eq).Trim() == "hold") return line.Substring(eq + 1).Trim().ToLowerInvariant() == "yes";
+            }
+            return false;
+        }
+
         public string Write()
         {
             StringBuilder sb = new StringBuilder(256 + (StartState != null ? StartState.Length : 0));

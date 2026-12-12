@@ -224,8 +224,73 @@ namespace ForestOverlay.Data
 
         public static string AttemptStartBody(string attemptId, string category, string spot)
         {
+            return AttemptStartBody(attemptId, category, spot, false);
+        }
+
+        /// With `hold` (T-0292): the runner holds their runs back, so the site keeps the attempt off its lists until released.
+        public static string AttemptStartBody(string attemptId, string category, string spot, bool hold)
+        {
             return "{\"attempt\":" + JsonString(attemptId) + ",\"category\":" + JsonString(category) +
-                   ",\"spot\":" + JsonString(spot) + "}";
+                   ",\"spot\":" + JsonString(spot) + (hold ? ",\"hold\":true" : "") + "}";
+        }
+
+        /// An attempt's log goes here; `?hold=1` when the attempt was held (an
+        /// attempt started offline has only its log to carry the mark; the mark
+        /// is never in the chained log itself, T-0292).
+        public static string AttemptLogUrl(string baseUrl, string attemptId, bool hold)
+        {
+            return TrimUrl(baseUrl) + "/api/attempts/" + attemptId + "/log" + (hold ? "?hold=1" : "");
+        }
+
+        // --- hold back (T-0292) -------------------------------------------------------
+
+        /// GET (Bearer) -> { runs, attempts }: how many of the runner's uploads are held.
+        public static string HeldUrl(string baseUrl)
+        {
+            return TrimUrl(baseUrl) + "/api/held";
+        }
+
+        /// POST (Bearer) shows every held run and attempt -> { runs, attempts }.
+        /// `?discord=1` when the runner has Discord posts on: the site posts the
+        /// personal bests on release only with it.
+        public static string ReleaseUrl(string baseUrl, bool postPbs)
+        {
+            return TrimUrl(baseUrl) + "/api/held/release" + (postPbs ? "?discord=1" : "");
+        }
+
+        /// The two counts of a /api/held or release answer; false when it is not one.
+        public static bool HeldCounts(string json, out int runs, out int attempts)
+        {
+            long r = Number(json, "runs"), a = Number(json, "attempts");
+            runs = r < 0 ? 0 : (int)Math.Min(r, int.MaxValue);
+            attempts = a < 0 ? 0 : (int)Math.Min(a, int.MaxValue);
+            return r >= 0 && a >= 0;
+        }
+
+        private static string RunsWord(int n)
+        {
+            return n + (n == 1 ? " run" : " runs");
+        }
+
+        /// The line under the switch while it is on; `held` < 0 = not asked yet.
+        public static string HeldStatusWords(int held)
+        {
+            return held > 0 ? "Held back: " + RunsWord(held) + " on the website, not shown yet."
+                            : "Held back: your next runs will not be shown.";
+        }
+
+        /// The button's words after one click on the checked switch; `held` < 0 = unknown.
+        public static string HeldConfirmWords(int held)
+        {
+            return held > 0 ? "Click again to show " + held + (held == 1 ? " held run" : " held runs")
+                            : "Click again to show your held runs";
+        }
+
+        public const string HeldWaitingWords = "Sending the held runs first - then they are shown.";
+
+        public static string HeldShownWords(int shown)
+        {
+            return "Shown: " + (shown == 1 ? "1 run is" : shown + " runs are") + " on the website's lists now.";
         }
 
         public static string CheckpointBody(int step, string head)
