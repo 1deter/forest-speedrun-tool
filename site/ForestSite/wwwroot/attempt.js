@@ -55,7 +55,7 @@ async function attemptPage(id) {
       el("h1", null, "Run attempt"),
       el("p", { class: "error" }, "No such attempt, or it is private."),
       el("p", null, "A reset or unfinished attempt is seen only by its runner. If it is yours, ",
-        el("a", { href: "/signin" }, "sign in from the game"), " and open this link again.")));
+        el("a", { href: "/signin" }, "sign in"), " (from the game, or with speedrun.com) and open this link again.")));
   }
   const [head, says] = VERDICTS[a.verdict === "amber" && a.checks && a.checks.length ? "amberLog" : a.verdict] || VERDICTS.running;
   const catName = a.rules ? a.rules.name : a.category;

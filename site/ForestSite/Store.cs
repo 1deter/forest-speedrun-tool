@@ -90,6 +90,16 @@ CREATE TABLE IF NOT EXISTS sign_in_codes (
   code_hash TEXT PRIMARY KEY, runner_id TEXT NOT NULL, expires TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS runner_sessions (
   token_hash TEXT PRIMARY KEY, runner_id TEXT NOT NULL, created TEXT NOT NULL, expires TEXT NOT NULL);");
+        // Sign in with speedrun.com (T-0653; author, 2026-12-12): a runner id
+        // linked to a speedrun.com account (linked once from a game-signed-in
+        // browser); a session made from a speedrun.com key carries the
+        // account and sees every runner id linked to it.
+        Exec(c, @"
+CREATE TABLE IF NOT EXISTS src_links (
+  runner_id TEXT PRIMARY KEY, src_id TEXT NOT NULL, src_name TEXT NOT NULL, linked TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS src_links_src ON src_links (src_id);");
+        if (!HasColumn(c, "runner_sessions", "src_id"))
+            Exec(c, "ALTER TABLE runner_sessions ADD COLUMN src_id TEXT NOT NULL DEFAULT '';");
     }
 
     internal static bool HasColumn(SqliteConnection c, string table, string column)
@@ -173,19 +183,92 @@ ON CONFLICT(id) DO UPDATE SET token_hash = $hash, name = $name WHERE runners.tok
             runner = r.GetString(0);
         }
         if (!Exists("SELECT 1 FROM runners WHERE id = $id AND banned = 0", ("$id", runner))) return null;
-        string token = "fr_" + Convert.ToHexString(RandomNumberGenerator.GetBytes(24)).ToLowerInvariant();
-        Update("DELETE FROM runner_sessions WHERE expires < $now", ("$now", Now()));
-        Update("INSERT INTO runner_sessions (token_hash, runner_id, created, expires) VALUES ($h, $r, $now, $e)",
-               ("$h", Hash(token)), ("$r", runner), ("$now", Now()), ("$e", Later(SessionLife)));
-        return (token, runner);
+        var src = SrcOf(runner);
+        return (NewSession(runner, src?.id ?? ""), runner);
     }
 
-    /// The runner a browser session belongs to; null for unknown, expired,
-    /// signed out or a banned runner.
-    public string SessionRunner(string token) =>
-        string.IsNullOrEmpty(token) || token.Length > 64 ? null : Scalar(@"SELECT s.runner_id FROM runner_sessions s
-            JOIN runners r ON r.id = s.runner_id AND r.banned = 0 WHERE s.token_hash = $h AND s.expires >= $now",
-            ("$h", Hash(token)), ("$now", Now())) as string;
+    /// A browser session for a runner (the game's link) or a speedrun.com
+    /// account (runner "", src set); its token.
+    public string NewSession(string runner, string srcId)
+    {
+        string token = "fr_" + Convert.ToHexString(RandomNumberGenerator.GetBytes(24)).ToLowerInvariant();
+        Update("DELETE FROM runner_sessions WHERE expires < $now", ("$now", Now()));
+        Update("INSERT INTO runner_sessions (token_hash, runner_id, created, expires, src_id) VALUES ($h, $r, $now, $e, $s)",
+               ("$h", Hash(token)), ("$r", runner ?? ""), ("$now", Now()), ("$e", Later(SessionLife)), ("$s", srcId ?? ""));
+        return token;
+    }
+
+    /// A live session's runner ("" for a speedrun.com sign-in) and
+    /// speedrun.com account ("" when not linked); null for unknown, expired
+    /// or signed out.
+    public (string runner, string src)? Session(string token)
+    {
+        if (string.IsNullOrEmpty(token) || token.Length > 64) return null;
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT runner_id, src_id FROM runner_sessions WHERE token_hash = $h AND expires >= $now";
+        cmd.Parameters.AddWithValue("$h", Hash(token));
+        cmd.Parameters.AddWithValue("$now", Now());
+        using var r = cmd.ExecuteReader();
+        return r.Read() ? (r.GetString(0), r.GetString(1)) : null;
+    }
+
+    /// The runner ids a browser session sees as its own: its runner and
+    /// every runner linked to its speedrun.com account, banned ones left out.
+    public List<string> SessionRunners(string token)
+    {
+        var list = new List<string>();
+        if (Session(token) is not { } s) return list;
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = @"SELECT id FROM runners WHERE banned = 0 AND (id = $r
+            OR ($s <> '' AND id IN (SELECT runner_id FROM src_links WHERE src_id = $s))) ORDER BY id";
+        cmd.Parameters.AddWithValue("$r", s.runner);
+        cmd.Parameters.AddWithValue("$s", s.src);
+        using var r = cmd.ExecuteReader();
+        while (r.Read()) list.Add(r.GetString(0));
+        return list;
+    }
+
+    /// The first runner a session sees (the one /api/me names); null for none.
+    public string SessionRunner(string token) => SessionRunners(token) is { Count: > 0 } l ? l[0] : null;
+
+    /// Links a runner id to a speedrun.com account (replacing an older link)
+    /// and marks the session with it.
+    public void LinkSrc(string sessionToken, string runner, string srcId, string srcName)
+    {
+        Update(@"INSERT INTO src_links (runner_id, src_id, src_name, linked) VALUES ($r, $s, $n, $now)
+                 ON CONFLICT(runner_id) DO UPDATE SET src_id = $s, src_name = $n, linked = $now",
+               ("$r", runner), ("$s", srcId), ("$n", srcName), ("$now", Now()));
+        Update("UPDATE runner_sessions SET src_id = $s WHERE token_hash = $h", ("$s", srcId), ("$h", Hash(sessionToken)));
+    }
+
+    /// Drops a runner's speedrun.com link; its sessions keep only the runner.
+    public bool UnlinkSrc(string runner)
+    {
+        bool had = Update("DELETE FROM src_links WHERE runner_id = $r", ("$r", runner)) == 1;
+        Update("UPDATE runner_sessions SET src_id = '' WHERE runner_id = $r", ("$r", runner));
+        return had;
+    }
+
+    /// The speedrun.com account a runner id is linked to; null when none.
+    public (string id, string name)? SrcOf(string runner)
+    {
+        if (string.IsNullOrEmpty(runner)) return null;
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT src_id, src_name FROM src_links WHERE runner_id = $r";
+        cmd.Parameters.AddWithValue("$r", runner);
+        using var r = cmd.ExecuteReader();
+        return r.Read() ? (r.GetString(0), r.GetString(1)) : null;
+    }
+
+    /// The speedrun.com account's name as last linked ("" for none).
+    public string SrcName(string srcId) =>
+        string.IsNullOrEmpty(srcId) ? "" : Scalar("SELECT src_name FROM src_links WHERE src_id = $s ORDER BY linked DESC LIMIT 1", ("$s", srcId)) as string ?? "";
+
+    /// Whether any runner id is linked to the account.
+    public bool SrcLinked(string srcId) => Exists("SELECT 1 FROM src_links WHERE src_id = $s", ("$s", srcId));
 
     public void EndSession(string token)
     {
@@ -233,7 +316,8 @@ UPDATE routes SET owner = $n WHERE owner = $o;
 UPDATE submissions SET runner_id = $n WHERE runner_id = $o;
 UPDATE attempts SET runner_id = $n WHERE runner_id = $o;
 UPDATE sign_in_codes SET runner_id = $n WHERE runner_id = $o;
-UPDATE runner_sessions SET runner_id = $n WHERE runner_id = $o;";
+UPDATE runner_sessions SET runner_id = $n WHERE runner_id = $o;
+UPDATE src_links SET runner_id = $n WHERE runner_id = $o;";
                 cmd.Parameters.AddWithValue("$o", oldId);
                 cmd.Parameters.AddWithValue("$n", newId);
                 cmd.ExecuteNonQuery();

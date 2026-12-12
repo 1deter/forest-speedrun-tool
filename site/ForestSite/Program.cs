@@ -63,6 +63,8 @@ builder.Services.AddSingleton(webhook);
 builder.Services.AddSingleton(pbPosts);
 builder.Services.AddSingleton(problems);
 builder.Services.AddSingleton(attempts);
+var srcProfile = new SpeedrunProfile();
+builder.Services.AddSingleton(srcProfile);
 
 // Cloudflare names the visitor; everything else sees Caddy's address.
 // The header is only as honest as the origin lock (FOREST_ORIGIN_SECRET):
@@ -449,9 +451,70 @@ api.MapPost("/signin", async (HttpContext ctx) =>
 }).RequireRateLimiting("signin");
 api.MapGet("/me", (HttpRequest req) =>
 {
-    string runner = store.SessionRunner(req.Cookies[SessionCookie]);
-    return Results.Json(new { runner, name = runner == null ? null : store.RunnerName(runner) });
+    string token = req.Cookies[SessionCookie];
+    string runner = store.SessionRunner(token);
+    string src = store.Session(token)?.src ?? "";
+    return Results.Json(new
+    {
+        runner,
+        name = runner == null ? null : store.RunnerName(runner),
+        // The game's link can add a speedrun.com account (T-0653) only to a session that names a runner.
+        canLink = !string.IsNullOrEmpty(store.Session(token)?.runner) && runner != null,
+        src = src.Length == 0 || runner == null ? null : new { id = src, name = store.SrcName(src) },
+        keyPage = SpeedrunProfile.KeyPage,
+    });
 }).RequireRateLimiting("read");
+
+// Sign in with speedrun.com (T-0653): the runner pastes their speedrun.com
+// API key (speedrun.com has no OAuth); the site asks speedrun.com whose it
+// is, once, and keeps only the account id and name - never the key.
+// Link: from a browser the game signed in, ties that runner id to the
+// account. Sign in: any browser, for an account linked from a game.
+async Task<(IResult error, (string id, string name) who)> SrcWho(HttpRequest req)
+{
+    KeyRequest body;
+    try { body = await req.ReadFromJsonAsync<KeyRequest>(); }
+    catch { return (Problem(400, "expected JSON { key }"), default); }
+    try
+    {
+        return await srcProfile.Who(body?.key) is { } who ? (null, who)
+            : (Problem(400, "speedrun.com did not accept that key. Copy it again from speedrun.com's key page."), default);
+    }
+    catch (Exception) { return (Problem(502, "speedrun.com did not answer. Try again in a minute."), default); }
+}
+api.MapPost("/src/link", async (HttpContext ctx) =>
+{
+    string token = ctx.Request.Cookies[SessionCookie];
+    string runner = store.Session(token)?.runner;
+    if (string.IsNullOrEmpty(runner) || store.SessionRunner(token) == null)
+        return Problem(401, "Sign in from the game first: Settings > Network > Sign in on the website.");
+    var (error, who) = await SrcWho(ctx.Request);
+    if (error != null) return error;
+    store.LinkSrc(token, runner, who.id, who.name);
+    store.LogAdmin("runner " + runner, "POST /api/src/link (" + who.id + ")", 200);
+    return Results.Json(new { src = new { who.id, who.name } });
+}).RequireRateLimiting("signin");
+api.MapDelete("/src/link", (HttpContext ctx) =>
+{
+    string token = ctx.Request.Cookies[SessionCookie];
+    string runner = store.Session(token)?.runner;
+    if (string.IsNullOrEmpty(runner)) return Problem(401, "Sign in from the game first: Settings > Network > Sign in on the website.");
+    bool had = store.UnlinkSrc(runner);
+    store.LogAdmin("runner " + runner, "DELETE /api/src/link", had ? 200 : 404);
+    return Results.Json(new { unlinked = had });
+}).RequireRateLimiting("signin");
+api.MapPost("/src/signin", async (HttpContext ctx) =>
+{
+    var (error, who) = await SrcWho(ctx.Request);
+    if (error != null) return error;
+    if (!store.SrcLinked(who.id))
+        return Problem(404, "No game is linked to the speedrun.com account " + who.name + " yet. Link it once from the game: " +
+                            "Settings > Network > Sign in on the website, then Link speedrun.com.");
+    string token = store.NewSession("", who.id);
+    ctx.Response.Cookies.Append(SessionCookie, token, SessionCookieOptions(ctx.Request, Store.SessionLife));
+    string runner = store.SessionRunner(token);
+    return Results.Json(new { runner, name = runner == null ? null : store.RunnerName(runner), src = new { who.id, who.name } });
+}).RequireRateLimiting("signin");
 api.MapPost("/signout", (HttpContext ctx) =>
 {
     store.EndSession(ctx.Request.Cookies[SessionCookie]);
@@ -585,8 +648,13 @@ bool MaySeeAttempt(HttpRequest r, string id)
     bool admin = given.Length > 0 && ((adminToken.Length > 0 && System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
         Encoding.UTF8.GetBytes(given), Encoding.UTF8.GetBytes(adminToken))) || store.AdminOf(given) != null);
     string bearer = Bearer(r);
-    string runner = !string.IsNullOrEmpty(bearer) ? store.RunnerOf(bearer) : store.SessionRunner(r.Cookies[SessionCookie]);
-    return attempts.MaySee(id, runner, admin);
+    if (!string.IsNullOrEmpty(bearer)) return attempts.MaySee(id, store.RunnerOf(bearer), admin);
+    // A speedrun.com sign-in sees every runner id linked to the account (T-0653).
+    var mine = store.SessionRunners(r.Cookies[SessionCookie]);
+    if (mine.Count == 0) return attempts.MaySee(id, null, admin);
+    foreach (string runner in mine)
+        if (attempts.MaySee(id, runner, admin)) return true;
+    return false;
 }
 
 api.MapGet("/attempts/{id}", (HttpRequest r, string id) =>
@@ -1014,6 +1082,11 @@ api.MapFallback(() => Problem(404, "no such endpoint"));
 app.MapFallback(Page);
 
 app.Run();
+
+public sealed class KeyRequest
+{
+    public string key { get; set; }
+}
 
 public sealed class SignInRequest
 {
