@@ -38,7 +38,7 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 | Plugin core and UI | B | B | B | A | B | T-0302, T-0593, T-0606 | 2026-12-09 |
 | Performance and loads | B | B | B | A | B | T-0534 | 2026-12-12 |
 | TAS and trajectory | B | B | B | A | B | T-0088 | 2026-12-08 |
-| Dev tools | B | B | B | B | B | T-0472 | 2026-12-08 |
+| Dev tools | B | B | B | B | B | | 2026-12-12 |
 | Bridge, e2e and QA | B | A | B | B | B | T-0394, T-0555 | 2026-12-08 |
 | Release and updater | A | A | A | A | A | | 2026-12-12 |
 | Site app | B | A | B | A | B | T-0285, T-0304, T-0456, T-0488 | 2026-12-08 |
