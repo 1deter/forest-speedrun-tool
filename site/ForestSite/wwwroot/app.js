@@ -752,8 +752,12 @@ async function spotPage(id, routeId) {
 // the runner's own private attempts (resets, unfinished) open here.
 
 let me = null;   // { runner, name } once /api/me answers; runner null = not signed in
+let meSet = 0;   // bumped by every answer, so a slower /api/me does not undo a sign-in that landed first
 async function loadMe() {
-  try { me = await api("/me"); } catch (e) { me = { runner: null }; }
+  const ask = ++meSet;
+  let got;
+  try { got = await api("/me"); } catch (e) { got = { runner: null }; }
+  if (ask === meSet) me = got;
   showMe();
   return me;
 }
@@ -778,7 +782,7 @@ async function signinPage() {
       const r = await fetch("/api/signin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) error = j.error || r.statusText;
-      else { me = { runner: j.runner, name: j.name }; showMe(); }
+      else { meSet++; me = { runner: j.runner, name: j.name }; showMe(); }
     } catch (e) { error = e.message; }
   }
   if (!code || error) await loadMe();

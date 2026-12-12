@@ -523,9 +523,8 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < ids.Count; i++)
             {
                 long code = 0; string answer = null;
-                // With the token: a reset or unfinished attempt is the runner's alone (T-0650).
                 yield return Ctx.Runner.StartCoroutine(WebRequest.Send("GET", baseUrl + "/api/attempts/" + ids[i], null, null,
-                    _token.Value, 10f, delegate(long c, string b, string e) { code = c; answer = b; }));
+                    null, 10f, delegate(long c, string b, string e) { code = c; answer = b; }));
                 SentCheck meaning = SentAttempts.Meaning(code, answer);
                 if (meaning == SentCheck.There) _sentThere.Add(ids[i]);
                 else if (meaning == SentCheck.Gone) DropSent(ids[i], "404");

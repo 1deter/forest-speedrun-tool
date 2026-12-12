@@ -118,7 +118,6 @@ namespace ForestOverlay.Modules
             "They are private: only you see them.");
         private static readonly GUIContent SignInNoteNoToken = new GUIContent(
             "Needs uploads on (Runs tab) and one run or attempt sent, so the website knows this game.");
-        private static readonly GUIContent SignInNoteNow = new GUIContent("");
         // T-0475: the update channel (wording: author, 2026-12-09).
         private static readonly GUIContent TestVersionsText = new GUIContent(" Test versions");
         private static readonly GUIContent TestVersionsNote = new GUIContent(
@@ -404,9 +403,9 @@ namespace ForestOverlay.Modules
                 if (WinPx.Button(new Rect(12, y, 190, 22), SignInText)) _upload.SignInOnSite();
                 GUI.enabled = true;
                 y += 26f;
-                string status = _upload.SignInStatus;
-                SignInNoteNow.text = status.Length > 0 ? status : _upload.CanSignIn ? SignInNote.text : SignInNoteNoToken.text;
-                y += UiText.Note(30, y, w - 42, SignInNoteNow) + 6f;
+                y += UiText.Note(30, y, w - 42, _upload.CanSignIn ? SignInNote : SignInNoteNoToken);
+                // What the last click did stays on screen (a hover note would hide a failure).
+                y += UiText.Draw(30, y, w - 42, _upload.SignInStatus) + 6f;
             }
             return y;
         }
