@@ -28,103 +28,15 @@ concept before changing its feature. Where the code lives:
   double-purposes"). **Go only teleports**, start state or not. Restoring
   is **Restart**: F7, the Runs tab's Restart, a death revive, the
   *Restart* button on the editor's Start state row and the Practice tab's
-  **start strip** (T-0256: pinned on top for the selected spot, with a
-  copy of the Practice mode toggle and the spot's run state).
-- **A runner's Restart on a timed segment turns practice mode on**
-  (author, 2026-10-10, T-0256) and says so under the button (on screen
-  with the window closed; log `Run '<id>': practice mode turned on by
-  Restart.`): a timed segment starts in two clicks, select + Restart.
-  Go, a death's restart and the auto-restart never turn it on; a run
-  spot's Restart is run mode's to time (`Data/RunTiming`).
-- **A restart holds the clock and the player until the first input**
-  (author, 2026-11-28, T-0497; `Data/RestartHold`, `PracticeRunModule.RestartHold.cs`).
-  After a restart from a checkpoint, or to the start of a segment that
-  starts on the first input (`RestartHold.Wanted`, T-0570; not a Go, not
-  run mode) the player is locked and his body held still, also in the air
-  (`PlayerTeleport.HoldBody`: the game's LockView stops a fall only on the
-  ground, T-0568; the pause menu keeps its mouse, T-0569) (`HoldsPlayerKeepInput`: the lock, but the
-  game's input stays on so the reader works) and the clock gets dt 0,
-  also on the input frame, so it resumes at exactly the restored time
-  (or 0). Released by `WorldEvents.AnyInputNow` (the first-input list);
-  ended by a death, leaving the segment, no reader, or 2 s of a cursor
-  with no window / pause menu. A toast says why you are held. Log:
-  `Run '<id>': held after the restart` / `hold ended (<reason>)`.
-- **A finish shows the results panel** (`Data/RunResults`), auto-restart
-  or not; it closes when the next run's clock starts. A run resumed from
-  a checkpoint gets one too: only the rows it ran, golds among them, "from
-  checkpoint N - practice, not a PB" (author, 2026-10-15, T-0036). The
-  auto-restart's 1.2 s toast shows only with `[Splits] ResultsPanel` off.
-- **TAS record / replay is inputs, not positions** (experimental, practice
-  only). Record (Runs tab, or every timed run with `[TAS] RecordTimedRuns`)
-  restarts the current spot and, from the frame after the player is placed
-  (frame 0), stores every value the game reads through
-  `TheForest.Utils.Input` - changes only, plus position and look at 30 Hz -
-  to `runs/<id>/inputs/<stamp>.tas`. Replay restarts the same spot and
-  replaces what the game reads with the recording's values on the same frame
-  numbers, which also blocks the player's own input; at the end the 30 Hz
-  positions are compared and the log says the max drift. It is not
-  deterministic (physics, loading), so drift is reported, not hidden. With
-  `LockFrameRateOnReplay` (default on) each frame runs with its recorded
-  delta time (`Time.captureFramerate`), put back afterwards. A timed run
-  the replay itself times is never saved as the runner's attempt. Stop is
-  `]`. Run mode refuses it (feature `tas`, not in any category). Log prefix
-  `TAS:`. Dev build only until rebuilt (author, 2026-12-04; T-0472).
-- **The trajectory preview predicts a let-go flight and only reads the
-  game** (experimental, Developer tab switch - Dev build only until rebuilt,
-  author 2026-12-04 - off at every launch, practice
-  marked; run mode refuses it unless a category allows feature
-  `trajectory`). Ten times a second it steps the player's live velocity with
-  the game's gravity (Physics -16 plus the controller's 10), the 55 m/s cap
-  and the rigidbody's drag, sweeping the body's capsule along the path until
-  it hits something, and draws it with GL lines: blue, orange during an
-  explosion knockback, a green / red landing mark (red = fall damage). Your
-  steering in the air is not simulated. In the pause menu during a
-  knockback it shows the bomb boost the pushes piling up will give. One log
-  line per flight (`Trajectory preview:`) compares the prediction made at
-  its start with where the player really landed. Known gap: off where a
-  jump clips an edge (T-0088).
-- **Triggers** (`zone`, `box`, `item`, `event`, `manual`) are the spine —
-  splits, segment bounds and eventually autosplits are all "a trigger fired".
-  Item triggers can be **relative** (`+3` = three more than at the start).
-  A new start / end / checkpoint is a 3 m **box** facing the player's look;
-  the editor's zone / box / poly buttons change only the shape of a zone
-  (place and facing stay, **Here** moves it) - a trigger that was item /
-  event / manual takes the player's place (author, 2026-11-28, T-0486).
-  **The zone editor** (T-0492, `Modules/ZoneEditorModule`, geometry in
-  `Data/ZoneBuilder`, tested; its bottom-right key legend in `Data/ZoneEditorLegend`, T-0521): *Edit zones in the world* on a timed
-  segment flies the view free (the body held), and a box is three clicks
-  on what the crosshair hits - two ground corners, then the height on the
-  upright plane through the footprint facing the camera. G cycles the grid
-  (off, 0.5, 1, 2, 4 m; x / z only - the ground keeps its height), R /
-  Shift+R turn it 15 degrees and the box takes the grid's turn; Tab picks
-  start / a checkpoint / a new checkpoint / end; Backspace takes back a
-  click, Delete removes a checkpoint, Enter or Esc leaves. Each placed
-  zone is an edit like the tab's (autosaved, the armed run re-arms).
-  Practice only, refused in run mode.
-  `event` triggers fire from `Game/GameEvents`; the segment editor steps
-  through the known names with `<` `>`.
-- **Split order** (`Data/SplitSequence`, v0.22.7, tested): the start fires
-  on *crossing*; checkpoints fire **in order**, and **the end only once all
-  have fired** (reached early, it says which checkpoint is missing; F12
-  skips one). A checkpoint that becomes current because the previous one
-  fired **fires at once if it already holds** (keycard in the bag, standing
-  in its zone). The one prime kept: a *zone* that is current when the clock
-  starts must be entered (a loop route's end is its start zone).
-- **Endgame events**, route order: `vault-door`, `timmy-pickup`,
-  `megan-transform` (approaching Megan), `megan-pickup`, `megan-to-machine`
-  (Megan into the artifact), `gold-door`, `red-elevator`, `game-end`
-  (`end-crash` / `end-shutdown`). Also `endgame-cutscene` (every cutscene —
-  the old autosplitter's behaviour), `keycard-door`, `keycard-door-<itemId>`,
-  `timmy-goodbye`, `raft-out-of-world`. Each fires on the rising edge of
-  `endGameCutScene`, so split times are **frame-identical to the LiveSplit
-  autosplitter**; the Harmony postfix only says which cutscene it was.
-  The rest of the autosplitter (v0.24.184, `Game/WorldEvents`):
-  `cave-enter-<cave>` / `cave-exit-<cave>` (cave01..cave10, hellcave,
-  snowcave, underwatercave, underwatercave2/3) and `cave-enter` /
-  `cave-exit`, `clothing-<id>`, `passenger-<n>` / `passenger`,
-  `hold-interact` (plane meal start), `first-input` (any input but Esc
-  and the camera - replaces the velocity start `moving`, T-0282; a stored
-  `moving` reads as `first-input` and its old times retire).
+  **start strip** (T-0256: pinned on top for the selected spot, with
+  the spot's run state; no Practice mode toggle since T-0574).
+- **Practice mode is the practice file being loaded** (author, 2026-12-12,
+  T-0574: no switch, no F9, no `[Runs] PracticeMode`): a Restart on a timed
+  segment arms its run (select + Restart, two clicks); Go, a death's
+  restart and the auto-restart do not; a run spot's Restart is run mode's
+  to time (`Data/RunTiming`). Run mode is never switched by hand either:
+  the run file alone starts official runs, from a new game (F7 / START RUN);
+  a category with no new game cannot be started.
 - **Deaths** (Deaths tab *When I die*, `[Deaths] OnDeath`, decided in
   `DeathPlan.Decide`): **the game's own death by default** (T-0316, author
   2026-10-15: the default is what the vanilla game does, runners opt in;
@@ -146,7 +58,7 @@ concept before changing its feature. Where the code lives:
   next starts the way the run started (T-0617, author 2026-12-10): a
   new-game run skips the death and starts the same new game (its
   difficulty and spawn; Hard Survival too, as no save is reloaded); a run
-  started by hand reloads the save and that load starts the next; preset
+  started from a preset save reloads the save and that load starts the next; preset
   categories restart from their preset once T-0598 brings them.
   The reload **skips the title screen** by default (`QuickLoadSkipMenu`,
   author: "faster load with no compromise") via `LevelSerializer.Resume()`,
@@ -266,7 +178,7 @@ concept before changing its feature. Where the code lives:
   (switch `Fixes.PruneDeadSubscribersOnLoad`, on) drops the old world's
   event subscribers the game keeps until the title screen - memory only,
   no gameplay effect, so not practice-only.
-- **Paint** (T-0219): hold Mouse 4 in practice mode and dots go where the
+- **Paint** (T-0219): hold Mouse 4 in practice mode (the practice file loaded) and dots go where the
   crosshair ray hits (300 m, triggers / the player / Ignore Raycast
   skipped), one per `Spacing` (half the size) - joined by a ribbon to the
   dot before when within 1.5 m, so a flick across from a near wall to the
