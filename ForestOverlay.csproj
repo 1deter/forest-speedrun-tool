@@ -118,6 +118,8 @@
     checklist and community spots without running deploy.ps1.
   -->
   <ItemGroup>
+    <!-- The Runs tab's small island map (T-0605; scripts/bake-spawn-map.py). -->
+    <EmbeddedResource Include="src/Assets/island-map.jpg" LogicalName="shipped/island-map.jpg" />
     <EmbeddedResource Include="collectibles\*.txt" LogicalName="shipped/collectibles/%(Filename)%(Extension)" />
     <EmbeddedResource Include="locations\*.txt" LogicalName="shipped/locations/%(Filename)%(Extension)" />
   </ItemGroup>

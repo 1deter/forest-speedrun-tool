@@ -153,6 +153,7 @@ namespace ForestOverlay.Modules
             float w = area.width, h = area.height;
             bool scrolls = _pageH > h;
             float cw = scrolls ? w - 20f : w;
+            _pageW = cw;
             _scroll = WinPx.BeginScrollView(new Rect(0, 0, w, h), _scroll, new Rect(0, 0, cw, Mathf.Max(_pageH, h)));
             Dropdown.BeginFrame();
             St(14, TextAnchor.MiddleLeft, CWhite);   // (re)builds the styles
@@ -183,6 +184,7 @@ namespace ForestOverlay.Modules
             if (p >= 0 && _diffChoices != null && p < _diffChoices.Length) _runMode.SetDifficulty(_diffChoices[p]);
             p = _ddSpawn.DrawMenu(top, bottom);
             if (p >= 0 && p < SpawnMarkers.Length) _runMode.SetSpawn(SpawnMarkers[p]);
+            DrawSpawnMap(top, bottom, _pageW);   // beside the open spawn list (T-0605)
             p = _ddCmp.DrawMenu(top, bottom);
             if (p >= 0) PickCompare(p);
         }
