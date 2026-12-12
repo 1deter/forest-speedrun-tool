@@ -287,8 +287,16 @@ static async Task<string> Body(HttpRequest r, long limit = MaxBody)
 {
     // Kestrel enforces its limit while reading; this also refuses by the declared length (and holds in the test server).
     if (r.ContentLength > limit) throw new Microsoft.AspNetCore.Http.BadHttpRequestException("request body too large", 413);
-    using var reader = new StreamReader(r.Body, Encoding.UTF8);
-    return await reader.ReadToEndAsync();
+    // The declared length can be missing (chunked): count what is really read.
+    using var buffer = new MemoryStream();
+    var chunk = new byte[8192];
+    int n;
+    while ((n = await r.Body.ReadAsync(chunk)) > 0)
+    {
+        if (buffer.Length + n > limit) throw new Microsoft.AspNetCore.Http.BadHttpRequestException("request body too large", 413);
+        buffer.Write(chunk, 0, n);
+    }
+    return Encoding.UTF8.GetString(buffer.GetBuffer(), 0, (int)buffer.Length);
 }
 
 static string Bearer(HttpRequest r)
@@ -558,10 +566,14 @@ var admin = api.MapGroup("/admin").AddEndpointFilter(async (ctx, next) =>
 
     object result = await next(ctx);
     if (!HttpMethods.IsGet(http.Request.Method))
-        store.LogAdmin(who, http.Request.Method + " " + http.Request.Path.Value + Uri.UnescapeDataString(http.Request.QueryString.Value ?? ""),
+        store.LogAdmin(who, http.Request.Method + " " + LogPath(http.Request.Path.Value) + Uri.UnescapeDataString(http.Request.QueryString.Value ?? ""),
                        result is IStatusCodeHttpResult s ? s.StatusCode ?? 200 : 200);
     return result;
 }).RequireRateLimiting("admin");
+
+// A live session's code is a half-secret: the log keeps the action, not the code.
+static string LogPath(string path) =>
+    System.Text.RegularExpressions.Regex.Replace(path ?? "", @"^(/api/admin/live/)[^/]+", "$1*");
 
 static bool IsOwner(HttpContext c) => c.Items["owner"] is true;
 
@@ -847,8 +859,13 @@ api.MapPost("/live/file", async (HttpRequest r, string name) =>
 
 api.MapPost("/live/close", (HttpRequest r) => LiveAnswer(live.CloseByRunner(Bearer(r)))).RequireRateLimiting("live");
 
-admin.MapGet("/live", () => Results.Json(live.List()));
-admin.MapPost("/live/{code}/send", async (HttpRequest r, string code) =>
+// The runner consented to the owner ("Let deter see my game"), not to any admin.
+var liveAdmin = admin.MapGroup("/live");
+liveAdmin.AddEndpointFilter(async (ctx, next) =>
+    IsOwner(ctx.HttpContext) ? await next(ctx) : Problem(403, "only the owner uses live sessions"));
+
+liveAdmin.MapGet("", () => Results.Json(live.List()));
+liveAdmin.MapPost("/{code}/send", async (HttpRequest r, string code) =>
     live.Send(code, await Body(r, LiveSessions.MaxPending)) switch
     {
         LiveSessions.SendResult.Ok => Results.NoContent(),
@@ -859,7 +876,7 @@ admin.MapPost("/live/{code}/send", async (HttpRequest r, string code) =>
 // `wait` (seconds, at most 15): a long poll - answered as soon as there is
 // output past `after` (or the session ends), so the author's side makes one
 // call per reply, not several a second against the admin limit.
-admin.MapGet("/live/{code}/out", async (HttpContext c, string code, long? after, int? wait) =>
+liveAdmin.MapGet("/{code}/out", async (HttpContext c, string code, long? after, int? wait) =>
 {
     long from = after ?? 0;
     var until = DateTime.UtcNow.AddSeconds(Math.Clamp(wait ?? 0, 0, 15));
@@ -872,9 +889,9 @@ admin.MapGet("/live/{code}/out", async (HttpContext c, string code, long? after,
     if (o.Trimmed) c.Response.Headers["X-Live-Trimmed"] = "1";
     return Results.Text(o.Text, "text/plain; charset=utf-8");
 });
-admin.MapGet("/live/{code}/file/{name}", (string code, string name) =>
+liveAdmin.MapGet("/{code}/file/{name}", (string code, string name) =>
     LiveSessions.ValidName(name) && live.File(code, name) is { } png ? Results.File(png, "image/png") : Problem(404, "no such picture"));
-admin.MapPost("/live/{code}/close", (string code) =>
+liveAdmin.MapPost("/{code}/close", (string code) =>
     live.CloseByAdmin(code) ? Results.NoContent() : Problem(404, "no such live session"));
 
 api.MapFallback(() => Problem(404, "no such endpoint"));

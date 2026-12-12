@@ -1014,7 +1014,7 @@ restart it after editing a wwwroot file, or the page keeps the old one.
 ## Live sessions (2026-11-28, T-0488)
 
 The relay between the author's test bridge (tools/BridgeMcp) and a
-runner's game that asked for it (the plugin's live connection, T-0489;
+runner's game that asked for it (the plugin's live connection, T-0490;
 docs/bridge.md *Live sessions*). `LiveSessions.cs`, **in memory**:
 nothing from a runner's game is written to disk, and a restart of the
 site ends every session (the game then gets 403 and stops).
@@ -1027,7 +1027,7 @@ site ends every session (the game then gets 403 and stops).
   (output appended, 256 KB a post), `POST /api/live/file?name=` (a PNG,
   4 MB, name `[A-Za-z0-9_-]{1,64}`) and `POST /api/live/close`. A wrong
   secret is 403, a closed session 410.
-- **The author** (admin group, `X-Admin-Token`): `GET /api/admin/live`
+- **The author** (the owner's `X-Admin-Token` only: the runner agreed to the owner, a named admin gets 403; the admin log keeps `/live/*`, never the code): `GET /api/admin/live`
   (the sessions), `POST .../live/{code}/send` (lines; 413 past 64 KB
   waiting), `GET .../live/{code}/out?after=<byte offset>&wait=<s>` (a
   long poll up to 15 s, answered as soon as output arrives - the admin

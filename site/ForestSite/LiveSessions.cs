@@ -6,7 +6,7 @@ namespace ForestSite;
 // ------------------------------------------------------------------
 // Live sessions (T-0488): the relay between the author's test bridge
 // (tools/BridgeMcp, admin token) and a runner's game that asked for it
-// (the plugin's LiveLink, T-0489). The runner presses a button, the game
+// (the plugin's LiveLink, T-0490). The runner presses a button, the game
 // opens a session and shows its 6-character code; the author's side sends
 // bridge lines under that code, the game polls them with the session's
 // secret and posts the bridge's output and `shot` pictures back.
@@ -57,7 +57,8 @@ public sealed class LiveSessions
         public readonly StringBuilder Output = new();
         public long Trimmed;                      // bytes dropped from the front of Output
         public readonly List<KeyValuePair<string, byte[]>> Files = new();
-        public long OutTotal => Trimmed + Encoding.UTF8.GetByteCount(Output.ToString());
+        public long OutBytes;                     // UTF-8 bytes in Output, kept as it changes
+        public long OutTotal => Trimmed + OutBytes;
     }
 
     public sealed record Opened(string Code, string Secret, int IdleSeconds);
@@ -240,15 +241,24 @@ public sealed class LiveSessions
     private static void Append(Session s, string text)
     {
         s.Output.Append(text);
+        s.OutBytes += Encoding.UTF8.GetByteCount(text);
+        if (s.OutBytes <= MaxOutput) return;
         string all = s.Output.ToString();
-        int bytes = Encoding.UTF8.GetByteCount(all);
-        if (bytes <= MaxOutput) return;
-        // Keep the newest half, cut at a line so a reply is not split.
-        int keepFrom = all.Length - all.Length / 2;
-        int nl = all.IndexOf('\n', keepFrom);
-        if (nl >= 0) keepFrom = nl + 1;
-        s.Trimmed += Encoding.UTF8.GetByteCount(all.Substring(0, keepFrom));
-        s.Output.Clear().Append(all, keepFrom, all.Length - keepFrom);
+        // Keep the newest half, cut at a line so a reply is not split; repeat
+        // until under the cap (one big append can leave more than half over).
+        while (s.OutBytes > MaxOutput && all.Length > 0)
+        {
+            int keepFrom = all.Length - all.Length / 2;
+            if (keepFrom >= all.Length) keepFrom = all.Length;
+            int nl = all.IndexOf('\n', keepFrom);
+            if (nl >= 0 && nl + 1 < all.Length) keepFrom = nl + 1;
+            if (keepFrom > 0 && keepFrom < all.Length && char.IsLowSurrogate(all[keepFrom])) keepFrom++;
+            long dropped = Encoding.UTF8.GetByteCount(all.Substring(0, keepFrom));
+            s.Trimmed += dropped;
+            s.OutBytes -= dropped;
+            all = all.Substring(keepFrom);
+        }
+        s.Output.Clear().Append(all);
     }
 
     private void Close(Session s, string why)
