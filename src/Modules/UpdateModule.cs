@@ -207,7 +207,7 @@ namespace ForestOverlay.Modules
         private bool _switchDownloaded;
         private bool _downloading;
 
-        private bool IsRace { get { return Host != null && Host.Profile == ModuleProfile.Race; } }
+        private bool RunToolLoaded { get { return Host == null || ProfileSwitch.RunToolRunning(Host.Profile == ModuleProfile.Race, PracticePack.Loaded); } }
 
         // Worked out once from the practice file read at startup; 0 after a
         // download put this version's file in place.
@@ -229,9 +229,9 @@ namespace ForestOverlay.Modules
         {
             float y0 = y;
             y += 8f;
-            if (_currentText.text.Length == 0) _currentText.text = "Tool: " + ProfileSwitch.Current(IsRace);
+            if (_currentText.text.Length == 0) _currentText.text = "Tool: " + ProfileSwitch.Current(RunToolLoaded);
             y += UiText.Draw(12, y, w - 24, _currentText) + 4f;
-            bool toPractice = IsRace;
+            bool toPractice = RunToolLoaded;
             bool download = toPractice && PackNeedsDownload();
             if (_switching)
             {
@@ -252,7 +252,7 @@ namespace ForestOverlay.Modules
             }
             else
             {
-                if (WinPx.Button(new Rect(12, y, 230, 26), ProfileSwitch.ButtonText(IsRace, download)))
+                if (WinPx.Button(new Rect(12, y, 230, 26), ProfileSwitch.ButtonText(RunToolLoaded, download)))
                 {
                     _switchError = null;
                     _confirmText.text = ProfileSwitch.ConfirmText(!toPractice, download, Ctx.Run != null && Ctx.Run.Active);

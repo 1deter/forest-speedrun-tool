@@ -16,6 +16,14 @@ namespace ForestOverlay.Data
         /// game as running, the game's child processes included).
         public const string SteamAppKey = @"HKCU\Software\Valve\Steam\Apps\" + SteamAppId;
 
+        /// The tool actually running: the run tool unless the practice file
+        /// is loaded - the Practice profile without it (not installed,
+        /// another version, failed) runs as the run tool (T-0637).
+        public static bool RunToolRunning(bool raceProfile, bool packLoaded)
+        {
+            return raceProfile || !packLoaded;
+        }
+
         public static string Current(bool race)
         {
             return race ? "Run tool (official runs, no practice tools)"

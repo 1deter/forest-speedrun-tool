@@ -27,6 +27,14 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ThePracticeProfileWithoutItsFileIsTheRunTool()
+        {
+            Assert.True(ProfileSwitch.RunToolRunning(true, false));
+            Assert.True(ProfileSwitch.RunToolRunning(false, false));   // Practice profile, file missing / refused
+            Assert.False(ProfileSwitch.RunToolRunning(false, true));
+        }
+
+        [Fact]
         public void ButtonNamesTheOtherTool()
         {
             Assert.Equal("Switch to the run tool", ProfileSwitch.ButtonText(false, false));
