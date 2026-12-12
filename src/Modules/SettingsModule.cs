@@ -419,7 +419,7 @@ namespace ForestOverlay.Modules
         // 0.5 s). Steps, so a click writes the config once.
         private static readonly GUIContent HoldAfterTip = new GUIContent(
             "Past this far into an attempt, Restart, Abort run and the new-game F7 fire only when held " +
-            "(with the practice file, Restart from checkpoint too, counted from the checkpoint), " +
+            "(with the practice file, Restart from checkpoint too, counted from the checkpoint once you are past it), " +
             "with a ring at the screen centre filling as you hold. Before it, a tap fires.");
         private static readonly GUIContent HoldForTip = new GUIContent(
             "How long to hold them. Off: a tap always fires.");

@@ -95,7 +95,7 @@ namespace ForestOverlay.Core
             if (config != null)
             {
                 HoldAfterSeconds = config.Bind("Hotkeys", "holdAfterSeconds", DefaultHoldAfterSeconds,
-                    "Hold to restart: this many seconds into an attempt (for Restart from checkpoint: after the checkpoint), Restart, Abort run, the new-game F7 and Restart from checkpoint must be held.");
+                    "Hold to restart: this many seconds into an attempt (for Restart from checkpoint: after the checkpoint once it is passed), Restart, Abort run, the new-game F7 and Restart from checkpoint must be held.");
                 HoldSeconds = config.Bind("Hotkeys", "holdSeconds", DefaultHoldSeconds,
                     "Hold to restart: how long the key must be held, in seconds (0: a tap always fires).");
             }
