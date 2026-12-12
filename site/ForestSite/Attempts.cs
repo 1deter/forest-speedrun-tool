@@ -188,7 +188,8 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         foreach (var (kind, item) in Items(report))
             _store.Update("INSERT INTO attempt_items (attempt_id, kind, text) VALUES ($id, $k, $t) ON CONFLICT DO NOTHING",
                 ("$id", id), ("$k", kind), ("$t", Short(item, 200)));
-        var (overall, all) = Overall(verdict, why, r.Report, Allowed(), CategoryOf(report), Texts(Implausibles(r)));
+        var category = CategoryOf(report);
+        var (overall, all) = Overall(verdict, why, r.Report, Allowed(), category, Texts(Implausibles(r)), StartEnd(r, category));
         return new(200, new { verdict = overall, why = all });
     }
 
@@ -225,9 +226,11 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     /// that contradicts the site, or run mode's flags - but the log's
     /// plausibility always counts (T-0476: nothing a client or a category
     /// switches off); one that does not accept amber turns amber red.
+    /// `offRule` (StartEnd, T-0536): a finished run whose clock did not
+    /// start or end where its category says is red, codes or not.
     public static (string verdict, List<string> why) Overall(string receipt, IEnumerable<string> receiptWhy, string reportText,
                                                             ISet<(string, string)> allowed, RunCategory category,
-                                                            IList<string> implausible = null)
+                                                            IList<string> implausible = null, IList<string> offRule = null)
     {
         var (level, findings) = JudgeReport(reportText, allowed, null, category);
         var why = new List<string>();
@@ -242,6 +245,11 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         {
             receipt = Worst(receipt, "amber");
             why.AddRange(implausible);
+        }
+        if (offRule != null && offRule.Count > 0)
+        {
+            receipt = "red";
+            why.AddRange(offRule);
         }
         why.AddRange(findings.Where(f => f.Level == "bad" || f.Level == "pending" || f.Level == "warn").Select(f => f.Text));
         string verdict = Worst(receipt, level);
@@ -683,7 +691,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         }).ToList();
         var eventGroups = EventGroups(notes).Select(g => new { id = g.Id, label = g.Label, count = g.Count }).ToList();
         var implausible = Implausibles(replay);
-        var (verdict, all) = Overall(row.Verdict, why, report, allowed, cat, Texts(implausible));
+        var (verdict, all) = Overall(row.Verdict, why, report, allowed, cat, Texts(implausible), StartEnd(replay, cat));
         var (_, list) = JudgeReport(report, allowed, null, cat);
         var j = new Judged(row.LogMs.Value, allowedVersion, parsed.Category ?? "", parsed.CategoryVersion, cat != null, text.Length,
             replay.Plugin, replay.Started, parsed.StartedAt, parsed.Started, replay.Flags.Count, Categories.View(cat), moves,
@@ -1293,6 +1301,93 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
         return new Implausible(first.RealMs, "The game clock is missing from the log (plugin " + r.Plugin +
                                              " writes it), so a sped-up game could not be checked.");
     }
+
+    // --- the category's start and end (T-0536; pure, tested) -----------------------
+    //
+    // An official run's clock starts and ends by its category's two fields
+    // (src/Data/RunCategory: `clock`, `end`), never by hand. The plugin does
+    // that; this is the server's own look at the log, so a changed plugin
+    // that starts the clock late or ends it early does not reach a board:
+    // red, whatever the receipt says. Only a finished attempt of a category
+    // that starts as a new game (the runs the plugin times by these fields),
+    // from a plugin that knows them - an older one ended its runs by hand
+    // and is not judged by a rule it never had.
+
+    /// The first plugin version that starts and ends a new-game run by the
+    /// category's `clock` and `end`.
+    public static readonly Version StartEndSince = new Version(0, 24, 459);
+
+    /// How far the end, or a late clock start, may be from where the
+    /// category puts it (real ms in the log).
+    public const long StartEndWithinMs = 100;
+
+    /// How much before its start rule the clock's zero may sit. Not the
+    /// 0.1 s of a late start: a clock started by an input counts the frame
+    /// the input came in (its dt is the frame before), so its zero is one
+    /// frame early by design, and a long frame is not a wrong start. An
+    /// early start only makes the run longer; past this it is still red -
+    /// the clock was not started by the category's rule at all.
+    public const long StartEarlyMs = TimerOverSpanMs;
+
+    /// Why a finished run did not start or end where its category says
+    /// (red); empty when it did, or when the attempt is not one this judges.
+    ///  - The end: an `event` line of the category's end event at most
+    ///    StartEndWithinMs before the `end` line.
+    ///  - The start: the timer's zero - the real ms minus the timer ms of
+    ///    the log's first reading of a running timer (a step or an event
+    ///    line) - against the first `first-input` event line, or against
+    ///    the first step (the attempt's start, at control) for
+    ///    `clock = control`.
+    public static List<string> StartEnd(AttemptChain.Replay r, RunCategory category)
+    {
+        var bad = new List<string>();
+        if (r == null || r.Error != null || category == null || !category.StartsAsNewGame) return bad;
+        if (!r.Ended || r.EndReason != "finished") return bad;
+        if (!Version.TryParse(r.Plugin, out var v) || v < StartEndSince) return bad;
+
+        // The end.
+        string end = category.EndEvent, endLabel = RunAudit.Label(end);
+        var last = r.Events.LastOrDefault(e => e.Kind == end && e.RealMs <= r.EndMs);
+        if (last == null)
+            bad.Add("The run did not end at the category's end: its log has no '" + endLabel + "' before the end.");
+        else if (r.EndMs - last.RealMs > StartEndWithinMs)
+            bad.Add("The run did not end at the category's end: the last '" + endLabel + "' in its log is " +
+                    Tenths(r.EndMs - last.RealMs) + " s before the end.");
+
+        // The start.
+        bool control = category.StartsAtControl;
+        string rule = control ? "when control arrives" : "on the runner's first input";
+        long anchor;
+        if (control) anchor = r.Steps.Count > 0 ? r.Steps[0].RealMs : 0;
+        else
+        {
+            var input = r.Events.FirstOrDefault(e => e.Kind == "first-input");
+            if (input == null)
+            {
+                bad.Add("The clock did not start at the category's start (" + rule + "): its log has no first input.");
+                return bad;
+            }
+            anchor = input.RealMs;
+        }
+        var step = r.Steps.FirstOrDefault(s => s.TimerMs >= 0);
+        var line = r.Events.FirstOrDefault(e => e.TimerMs >= 0);
+        long zero;
+        if (step == null && line == null)
+        {
+            bad.Add("The clock did not start at the category's start (" + rule + "): its log never reads a running timer.");
+            return bad;
+        }
+        if (line != null && (step == null || line.RealMs <= step.RealMs)) zero = line.RealMs - line.TimerMs;
+        else zero = step.RealMs - step.TimerMs;
+        long off = zero - anchor;
+        if (off > StartEndWithinMs)
+            bad.Add("The clock did not start at the category's start (" + rule + "): it started " + Tenths(off) + " s later.");
+        else if (off < -StartEarlyMs)
+            bad.Add("The clock did not start at the category's start (" + rule + "): it started " + Tenths(-off) + " s earlier.");
+        return bad;
+    }
+
+    private static string Tenths(long ms) => (ms / 1000.0).ToString("0.0", CultureInfo.InvariantCulture);
 
     public static string Clock(long ms)
     {

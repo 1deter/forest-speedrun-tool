@@ -288,6 +288,9 @@ function categoryText(c) {
   const lines = ["[category]", "id = " + c.id, "name = " + one(c.name), "version = 0", "status = " + c.status,
     "difficulty = " + c.difficulty, "creative = " + c.creative, "multiplayer = " + c.multiplayer];
   if (c.start === "newgame") lines.push("start = newgame");
+  if (c.clock === "control") lines.push("clock = control");
+  const end = endTrigger(c.end);
+  if (end) lines.push("end = " + one(end));
   if (c.spot) lines.push("spot = " + one(c.spot));
   if (c.spawn) lines.push("spawn = " + one(c.spawn));
   lines.push("antisplice = " + (c.antisplice ? "on" : "off"), "amber = " + (c.amber ? "accepted" : "not accepted"));
@@ -298,6 +301,15 @@ function categoryText(c) {
   for (const r of c.rules) lines.push("rule = " + one(r));
   if (c.src) lines.push("src = " + c.src);
   return lines.join("\n") + "\n";
+}
+
+/// The end field as the category's `end` value: an event's name becomes "event <name>";
+/// anything typed as a trigger (zone ..., item ..., manual) goes as it is, and the server
+/// says why it is refused. Empty = the default (the end button).
+function endTrigger(typed) {
+  const v = String(typed ?? "").trim();
+  if (!v) return "";
+  return /^(event|zone|box|poly|item|manual)(\s|$)/i.test(v) ? v : "event " + v;
 }
 
 /// Every category: speedrun.com's (drafts until published), the presets
@@ -374,7 +386,7 @@ function categoriesView(data, spots) {
     if (!name || !name.trim()) return;
     const id = slug(name.trim());
     if (list.some(x => x.id === id)) { sync.say("A category with that id exists: " + id); return; }
-    const c = { id, name: name.trim(), status: "draft", difficulty: "any", creative: "any", multiplayer: "any", start: "byhand", spot: "", spawn: "", antisplice: true,
+    const c = { id, name: name.trim(), status: "draft", difficulty: "any", creative: "any", multiplayer: "any", start: "byhand", clock: "first-input", end: "", spot: "", spawn: "", antisplice: true,
       amber: true, banned: [], rules: [], src: "", logcap: 0, caps: [], features: data.features.map(f => ({ key: f.key, label: f.label, policy: f.def })) };
     adminCall("PUT", "/categories/" + id, categoryText(c)).then(() => adminPage("categories"), e => sync.say("Failed: " + e.message));
   }
@@ -408,6 +420,8 @@ function categoryEditor(x, features, spots, onChange, spawns) {
   const creative = select(c.creative, [["any", "Either"], ["no", "Survival only"], ["yes", "Creative only"]]);
   const multiplayer = select(c.multiplayer, [["any", "Either"], ["no", "Single player"], ["yes", "Multiplayer"]]);
   const start = select(c.start === "newgame" ? "newgame" : "byhand", [["byhand", "By hand"], ["newgame", "New game"]]);
+  const clock = select(c.clock === "control" ? "control" : "first-input", [["first-input", "The first input"], ["control", "When control arrives"]]);
+  const end = el("input", { class: "search", value: c.end && c.end !== "end-button" ? c.end : "", placeholder: "end-button", maxlength: 80 });
   const runSpots = spots.filter(s => s.community);
   const spot = select(c.spot || "", [["", "None"], ...runSpots.map(s => [s.id, s.name])]);
   if (c.spot && !runSpots.some(s => s.id === c.spot)) spot.append(el("option", { value: c.spot, selected: "" }, c.spot + " (not a community spot now)"));
@@ -433,7 +447,7 @@ function categoryEditor(x, features, spots, onChange, spawns) {
   function collect() {
     const out = {
       id: x.id, name: name.value.trim(), status: status.value, difficulty: difficulty.value, creative: creative.value, multiplayer: multiplayer.value,
-      start: start.value, spot: spot.value, spawn: spawn.value, antisplice: anti.checked, amber: amber.checked, src: c.src,
+      start: start.value, clock: clock.value, end: end.value.trim(), spot: spot.value, spawn: spawn.value, antisplice: anti.checked, amber: amber.checked, src: c.src,
       banned: banned.value.split("\n").map(s => s.trim()).filter(Boolean), rules: rules.value.split("\n").map(s => s.trimEnd()).filter(s => s.trim()),
       features: features.map(f => ({ key: f.key, policy: policies[f.key].value })),
     };
@@ -448,7 +462,7 @@ function categoryEditor(x, features, spots, onChange, spawns) {
     return out;
   }
   // What the form says now, compared with what it opened with.
-  const state = () => JSON.stringify([name.value, status.value, difficulty.value, creative.value, multiplayer.value, start.value, spot.value, spawn.value,
+  const state = () => JSON.stringify([name.value, status.value, difficulty.value, creative.value, multiplayer.value, start.value, clock.value, end.value, spot.value, spawn.value,
     anti.checked, amber.checked, banned.value, logcap.value, caps.list, rules.value, features.map(f => policies[f.key].value)]);
 
   let changed = null;
@@ -480,6 +494,8 @@ function categoryEditor(x, features, spots, onChange, spawns) {
     field("Creative", creative),
     field("Players", multiplayer),
     field("Start", start, "New game: the run starts as the game's own new game (the runner picks the plane spawn). By hand: the runner starts run mode themselves."),
+    field("Clock starts", clock, "For a new-game start. The first input: any key, button or movement - one held when control arrives counts. When control arrives: the frame the game hands over control."),
+    field("Run ends on", end, "The game event that ends the run, by its name. Empty: end-button, the frame the end button's second press starts either ending. Only a game event - a zone, an item count or a manual end is refused."),
     field("Suggested plane spawn", spawn, "Picked for the runner in the game's Runs tab and marked suggested; they can pick another."),
     field("Run spot", spot, "The community spot whose Restart starts this category's runs (its start state is the preset save)."),
     el("h3", null, "Checks"),

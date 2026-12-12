@@ -218,6 +218,65 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   Not yet run in game: an official attempt (the run file alone - the
   bridge needs the practice pack, so the starts above loaded as
   practice).
+- **The run's start rule and end** (T-0536; author 2026-12-02: official
+  runs without zones; 2026-12-12: game events only, the end by
+  speedrun.com's rule). A category carries two fields, written only when
+  not the default (`Data/RunCategory`, tested):
+  `clock = first-input | control` - when a new-game run's clock starts -
+  and `end = event <name>` - the game event that ends it (default `event
+  end-button`). Only `event` reads: a zone, an item count or `manual` is
+  refused (`RunCategory.Refused`; the site's save answers 400 with the
+  reason).
+  - **`end-button`** (`Game/GameEvents`, names in `Data/EndgameEvents`):
+    recorded in the postfix of `doEndPlaneCrashRoutine` /
+    `doShutDownRoutine`, the frame the end button's second press starts
+    either ending and the E prompt goes (detail `crash` / `shutdown`; log
+    `Game event: end-button (crash) frame N`). `game-end`, `end-crash` and
+    `end-shutdown` stay on the cutscene flag, 1 frame to seconds later
+    (game-notes *Endgame splits*), so practice segments and LiveSplit
+    comparisons keep their times. The audit log holds the run's end event
+    under its own name, past the line budget too.
+  - **The start.** `first-input`: the first gameplay input
+    (`Data/FirstInputGate`, tested: the rising edge after 0.25 s still).
+    A key held when control arrives starts the clock at control:
+    `NewGameLoaded` arms the timer, then `WorldEvents.RearmFirstInput()`
+    - the run start's callback runs before the input reader in
+    `Plugin.Update`, so the event lands in the control frame itself;
+    `RunTimer.ArmedAtControl` primes the start trigger at the arming (an
+    event on a trigger's first look only primes it) and leaves the control
+    frame's dt out of the run, so that clock reads 0 at the end of the
+    control frame. Log `Run mode: clock primed - a key held now starts
+    it.` when an input is down at the arming, then `Run '<id>': clock
+    started on event first-input (frame N)`. `control`: the clock runs
+    from the arming with no event (`ArmRunStart(..., startNow)`; log
+    `clock started at control`). A later first input counts its own
+    frame, as every start does.
+  - **F12** (`RunTimer.Advance(..., official)`, tested): in an official
+    run - armed by run mode with the practice file not loaded
+    (`RunTiming.Official`) - it never starts the clock and never finishes
+    or skips an event's checkpoint; it only moves a runner's own manual
+    split. Otherwise it says "The clock starts on your first move." /
+    "The run ends at the end button." and logs `manual split key
+    ignored`. With the practice file loaded F12 is as before.
+  - **The site** (`Attempts.StartEnd`, tested): a finished attempt of a
+    `start = newgame` category from plugin v0.24.459 on
+    (`Attempts.StartEndSince`: the release this ships in - an older
+    plugin ended its runs by hand and is not judged) is **red** when the
+    `end` line is more than 100 ms after the last `event` line of the
+    category's end ("The run did not end at the category's end"), or when
+    the clock's zero (real ms minus timer ms of the log's first reading of
+    a running timer) is more than 100 ms after the first `first-input`
+    event line - the attempt's first step for `clock = control` ("The
+    clock did not start at the category's start"). Before the start rule
+    the zero may sit up to 1 s (`StartEarlyMs`): a clock started by an
+    input counts the frame the input came in, so it is a frame early by
+    design and a long frame is not a wrong start; past that it is red
+    too. The end line carries the moment the attempt ended
+    (`RunModeModule.EndAttempt`), not the time after the report file was
+    written. /admin's category form has *Clock starts* and *Run ends on*.
+  - Not yet (follow-up tasks): the runner's own splits (the split
+    editor), marks, co-op's n/n end, and the end events of Bathrobe%,
+    Shark% and 100% checked live.
 - **A new-game category in the run file** (T-0539; author 2026-12-09:
   standard categories start as the game's own new game). A category with
   `start = newgame` (`RunCategory.Start`) needs no run spot: under the
@@ -233,9 +292,9 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   start. Start loads `RunPreset.NewGame` through `Ctx.RunStart` (title
   screen or in game); once in game (`RunModeModule.NewGame.cs`) the
   clock is armed through `IRunTimer.ArmRunStart` - a timed segment of
-  the category's own (start `event first-input`, so primed at control and
-  started by the first input; end `manual`, the finish key F12, until the
-  game's end is an event) - and the attempt opens as for any run: the
+  the category's own, its start and end built from the category's two
+  fields (T-0536, *The run's start rule and end* below) - and the attempt
+  opens as for any run: the
   report's `newgame = <difficulty> <marker> <hash>` line and the chain
   header's `spot|newgame <difficulty> <marker>|<hash>` name the start.
   F7 (or the button, then "Reset (new game)") during an attempt ends it
@@ -548,7 +607,9 @@ How it works:
   unlocked features. A `start = newgame` category (/admin's Start field)
   also judges the report's `newgame` line: a hash that is not its
   difficulty + spawn's is red; no line in such a category is amber;
-  the attempt page shows the spawn.
+  the attempt page shows the spawn. Its finished runs are also judged on
+  where the clock started and ended (`Attempts.StartEnd`, red; *The run's
+  start rule and end* above).
 - **Plugin** (`Modules/RunModeModule.Categories`): fetched 6 s after
   startup, every 2 minutes, when an attempt ends and when the Runs tab
   opens (T-0254; no *Check categories* button), kept in
@@ -830,16 +891,13 @@ target is `Hook<...>` in a dynamic method; every patch owned by a
   every frame also reads `FpCharacter.runSpeed` / `swimmingSpeed` and
   flags the first value above 13.5 / 3.75 once per attempt. What else
   can change the game's speed, and what is caught: *Red team* above.
-- **The run clock's start and end are not the category's yet** (T-0536,
-  bridge 2026-12-11; the plan is tasks/notes/T-0536.md). A key held from
-  the loading screen moves the player with the clock still primed:
-  `first-input` fires only on a press after 0.25 s with no input, and a
-  load leaves the reader in its fired state (100 m walked after a load,
-  no event until a release and a new press). The end is `manual`: F12
-  finishes a new-game run whenever it is pressed, and can start the clock
-  by hand. The site judges neither. `game-end` itself trails the rule's
-  end (the E prompt going) by 1 frame to seconds (game-notes *Endgame
-  splits*).
+- **The run clock's start and end are the category's** (T-0536, built;
+  bridge 2026-12-11 proved the two holes, tasks/notes/T-0536.md 2): a key
+  held from the loading screen used to move the player with the clock
+  still primed, and F12 finished - or started - a new-game run whenever
+  it was pressed. Now a held key starts the clock at control, the run
+  ends on the category's end event and the site judges both (*The run's
+  start rule and end* above). Open: its in-game confirmation.
 - A bridge `go` / `restart` refused by run mode answers the refusal
   (T-0110, done).
 - The report hashes the game's code as Mono loaded it (T-0111): the

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-278 prefixes from 1095 log calls.
+278 prefixes from 1100 log calls.
 
 ## `ActionReaders`
 
@@ -1854,6 +1854,7 @@ Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, P
 - info `Run '<_timer.Segment.Id>': auto-restart<..>.`
 - info `Run '<cur.AnchorLabel>': unfinished after <..> (<why>, <u.Splits.Length> split(s) reached) - kept for PB chance and playtime.`
 - info `Run '<..>': aborted - <cause>.`
+- info `Run '<..>': manual split key ignored - an official run <..> by its category's rule.`
 - info `Run '<Segment.Id>': <..> - left the level, <where> (not saved).`
 - info `Run '<Segment.Id>': <..> - run mode ended.`
 - info `Run '<Segment.Id>': aborted - restarting the spot.`
@@ -1862,10 +1863,12 @@ Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, P
 - info `Run '<Segment.Id>': checkpoint <Run.Splits.Count> split by hand at <..>.`
 - info `Run '<Segment.Id>': checkpoint <Run.Splits.Count>/<Segment.Checkpoints.Count> at <..>.`
 - info `Run '<Segment.Id>': checkpoints edited mid-run - attempt stopped, spot re-armed.`
+- info `Run '<Segment.Id>': clock started on <..> (frame <Time.frameCount>).`
 - info `Run '<Segment.Id>': end reached with checkpoint <..> (<..>) outstanding<..>.`
 - info `Run '<done.AnchorLabel>': finished in <..> - <done.Splits.Length> split time(s) saved, runner '<done.RunnerName>' (<done.RunnerId>); load-removed <..> (<..>).`
 - info `Run '<done.AnchorLabel>': finished in <..> by a TAS replay (not saved).`
 - info `Run '<gone.Id>': <..> - the spot was deleted.`
+- info `Run '<s.Id>': clock started at control (frame <Time.frameCount>).`
 - info `Run '<s.Id>': timed by run mode (practice mode is off).`
 
 ## `Run audit`
@@ -1939,6 +1942,7 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - info `Run mode: load <_loadsLogged> of <_attemptId>: <span.LengthMs> ms real time, <timed> ms of it on the timer (load-removed time).`
 - warning `Run mode: the run timer already has a split / finish listener; replacing it.`
 - info `Run mode: <menu>.`
+- info `Run mode: clock primed - a key held now starts it.`
 - info `Run mode: new game pick - <cat.Name>, <difficulty>, <..>.`
 - info `Run mode: new game start (<how>) - <cat.Name> v<cat.Version>, <preset.NewGameDifficulty>, <..> (<preset.NewGameSpawn>), start state <preset.Hash>.`
 - info `Run mode: new game start (<how>) refused - <why>`
@@ -1946,6 +1950,7 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - warning `Run mode: no run timer - the new game's clock is not armed.`
 - info `Run mode: restart on death - <cat.Name>, <again.NewGameDifficulty>, <again.NewGameSpawn>.`
 - warning `Run mode: restart on death - no new game to restart; F7 starts the next.`
+- info `Run mode: the clock starts <..> and the run ends on the event <cat.EndEvent>.`
 - warning `Run mode: the new game did not start - no attempt: <error>`
 - info `Run mode: '<s.Name>' (<s.RunCategory>) - starting a run.`
 - info `Run mode: '<s.Name>' loads as practice - no official run while the practice pack is loaded.`

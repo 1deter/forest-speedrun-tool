@@ -685,7 +685,10 @@ operatePanelExit")`. Measured by calling `BeginEndCrashSequence` on
 139369; crash 148549 -> 148599 (50 frames, 0.18 s: `operatePanel`'s first
 load in the process, the shutdown cutscene still running); crash after a
 reload 180345 -> 180347. The 2026-10-18 call saw 3 s. So `game-end` trails
-the rule's end by one frame to seconds, by the load. Reaching the buttons
+the rule's end by one frame to seconds, by the load. The plugin records its
+own event at the call, **`end-button`** (detail `crash` / `shutdown`; the
+two routines' postfix, T-0536): an official run ends on it, while
+`game-end` / `end-crash` / `end-shutdown` stay on the flag. Reaching the buttons
 from a surface save over the bridge: tasks/notes/T-0536.md *Proved live*.
 
 **The end button in multiplayer: the n/n prompt, then 1 s** (IL + bridge,

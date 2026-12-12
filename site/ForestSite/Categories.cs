@@ -133,7 +133,8 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     public static object View(RunCategory c) => c == null ? null : new
     {
         id = c.Id, name = c.Name, version = c.Version, status = c.Status, difficulty = c.Difficulty, creative = c.Creative,
-        multiplayer = c.Multiplayer, start = c.Start, spot = c.Spot, spawn = c.Spawn, antisplice = c.AntiSplice, amber = c.AmberAccepted,
+        multiplayer = c.Multiplayer, start = c.Start, clock = c.Clock, end = c.EndEvent, spot = c.Spot, spawn = c.Spawn,
+        antisplice = c.AntiSplice, amber = c.AmberAccepted,
         banned = c.Banned, rules = c.Rules, src = c.Source, logcap = c.LogCap,
         caps = c.ItemCaps.Select(k => new { name = k.Key, cap = k.Value }).ToList(),
         features = RunCategory.Features.Select(f => new { key = f.Key, label = f.Label, policy = c.Policy(f.Key) }).ToList(),
@@ -152,6 +153,10 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         if (c.Id != id) return (null, "the block's id is not this category's");
         if (c.Name.Trim().Length == 0 || c.Name.Length > 80) return (null, "a name, 1-80 characters");
         if (c.Rules.Count > 200 || c.Banned.Count > 100) return (null, "too many rules");
+        // The run's start rule and end (T-0536): a clock that is neither, or
+        // an end that is not a game event (a zone, an item count, a manual
+        // end), is refused here - the reader would fall back to the default.
+        if (c.Refused.Count > 0) return (null, string.Join("; ", c.Refused));
         return (Put(c, by, null, null), null);
     }
 

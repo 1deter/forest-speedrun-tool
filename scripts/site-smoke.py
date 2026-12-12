@@ -126,22 +126,40 @@ def seed(base):
     return attempt, fails
 
 
-def publish_board(base):
-    """A published category with no runs, for its board page (T-0545).
-    After check_api: until then nothing is published, as on the live site."""
-    text = "[category]\nid = %s\nname = Smoke board\nversion = 0\nstatus = published\n" % BOARD
+def put_category(base, text):
+    """(status, body) of an admin save of one [category] block."""
     req = urllib.request.Request(base + "/api/admin/categories/" + BOARD, data=text.encode("utf-8"), method="PUT")
     req.add_header("X-Admin-Token", ADMIN)
     try:
         with urllib.request.urlopen(req, timeout=15) as r:
-            st, body = r.status, ""
+            return r.status, ""
     except urllib.error.HTTPError as e:
-        st, body = e.code, e.read().decode("utf-8", "replace")
+        return e.code, e.read().decode("utf-8", "replace")
+
+
+# The run's start rule and end (T-0536): saved, served to the plugin, and
+# an end that is not a game event refused.
+BOARD_RULE = ("clock = control", "end = event megan-to-machine")
+
+
+def publish_board(base):
+    """A published category with no runs, for its board page (T-0545).
+    After check_api: until then nothing is published, as on the live site."""
+    text = "[category]\nid = %s\nname = Smoke board\nversion = 0\nstatus = published\n" % BOARD
+    st, body = put_category(base, text + "\n".join(BOARD_RULE) + "\n")
     if st != 200:
         return ["publish the board's category: %d %s" % (st, body[:200])]
+    fails = []
+    st, body = http(base, "GET", "/api/categories.txt")
+    for line in BOARD_RULE:
+        if st != 200 or line + "\n" not in body:
+            fails.append("GET /api/categories.txt: no %r in the published category (%d)" % (line, st))
+    st, body = put_category(base, text + "end = zone 1 2 3 4\n")
+    if st != 400 or "zone" not in body:
+        fails.append("a category that ends on a zone was not refused: %d %s" % (st, body[:200]))
     st, body = http(base, "GET", "/api/categories/%s/board.txt" % BOARD)
-    return [] if st == 200 and body.startswith("forest-category-board 1") else \
-        ["GET the category board: %d %s" % (st, body[:200])]
+    return fails if st == 200 and body.startswith("forest-category-board 1") else \
+        fails + ["GET the category board: %d %s" % (st, body[:200])]
 
 
 def check_api(base, attempt):

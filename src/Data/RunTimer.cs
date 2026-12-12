@@ -59,7 +59,9 @@ namespace ForestOverlay.Data
         float ClockDt(float dt);
     }
 
-    public enum ManualStep { None, Started, Split, Finish }
+    /// What F12 did. Refused: an official run (run mode's, the run file
+    /// alone) starts and ends by its category's rule, never by hand.
+    public enum ManualStep { None, Started, Split, Finish, Refused }
 
     /// What the splits, the delta, the ghost and the lines compare against.
     /// The first four are the runner's own attempts; Runner and LiveSplit are
@@ -83,6 +85,7 @@ namespace ForestOverlay.Data
         private int _eventsSeen;
         private int _autoFrame = -1;
         private bool _skipDt;
+        private int _controlFrame = -1;
         private int _resumedFrom = -1;
 
         /// The segment armed (set by Arm).
@@ -108,6 +111,13 @@ namespace ForestOverlay.Data
         public bool Timing(bool practiceOn, bool runModeActive)
         {
             return RunTiming.TimingOn(practiceOn, Source, runModeActive);
+        }
+
+        /// An official run: armed by run mode with the practice file not
+        /// loaded. F12 never starts or finishes it (T-0536).
+        public bool Official(bool practiceOn)
+        {
+            return RunTiming.Official(practiceOn, Source);
         }
 
         private ArmSource OwnSource(bool practiceOn)
@@ -166,6 +176,7 @@ namespace ForestOverlay.Data
             TriggerEvaluator.Reset(ref _startState);
             _resumedFrom = -1;   // a full run unless Resume says otherwise
             _skipDt = false;
+            _controlFrame = -1;
             Splits.Clear();
             _eventsSeen = eventCount;
 
@@ -175,6 +186,27 @@ namespace ForestOverlay.Data
 
             Recorder.Route = route;
             Recorder.Arm(anchor, s.Id);
+        }
+
+        /// Run mode armed this run in the frame control arrived (a new-game
+        /// start, T-0536; call right after Arm, `frameCount` = that frame).
+        /// The arming runs before the event readers and the timer's Frame
+        /// of the same frame, so:
+        ///  - the start trigger is primed here, with no event: a start
+        ///    event in this very frame (a key held when control arrives)
+        ///    is then a rising edge and starts the clock in this frame,
+        ///    not a first look that only primes;
+        ///  - `startNow` (the category's clock starts at control) starts
+        ///    the clock here instead, with no start event;
+        ///  - this frame's dt is not the run's: it is the length of the
+        ///    frame before control. A clock started in this frame reads 0
+        ///    at its end.
+        public void ArmedAtControl(Vector3 pos, IItemCounts live, int frameCount, bool startNow)
+        {
+            if (Recorder.State != RunRecorder.RunState.Armed || Segment == null) return;
+            _controlFrame = frameCount;
+            if (startNow) StartNow(pos, live);
+            else TriggerEvaluator.Crossed(Segment.Start, ref _startState, pos, live, null, Baseline);
         }
 
         /// The feed was reset or nothing is armed: events up to now are not
@@ -239,7 +271,8 @@ namespace ForestOverlay.Data
                 AutoSplit(pos, "an item", live, frameCount, sink);
 
             // The first frame after a checkpoint resume holds the restore.
-            float d = _skipDt ? 0f : dt;
+            // Nor does the frame control arrived in count (ArmedAtControl).
+            float d = _skipDt || frameCount == _controlFrame ? 0f : dt;
             _skipDt = false;
             d = sink.ClockDt(d);
             // Load-removed time: the game's load state this frame.
@@ -302,15 +335,24 @@ namespace ForestOverlay.Data
         /// F12: start when armed; split (and skip the checkpoint) while
         /// checkpoints are left; finish when only the end is. None when
         /// nothing is armed. A Finish is the caller's to carry out.
-        public ManualStep Advance(Vector3 pos, IItemCounts live)
+        /// `official` (a run armed by run mode, the run file alone -
+        /// T-0536): the clock starts and ends by the category's rule, so
+        /// F12 never starts or finishes it and never skips a checkpoint an
+        /// event fires - it only moves a runner's own manual split.
+        /// Refused otherwise.
+        public ManualStep Advance(Vector3 pos, IItemCounts live, bool official)
         {
             if (Recorder.State == RunRecorder.RunState.Armed)
             {
                 if (Segment == null) return ManualStep.None;
+                if (official) return ManualStep.Refused;
                 StartNow(pos, live);
                 return ManualStep.Started;
             }
             if (Recorder.State != RunRecorder.RunState.Running) return ManualStep.None;
+
+            if (official && (Segment == null || Sequence.OnlyEndLeft || Sequence.Current.Kind != TriggerKind.Manual))
+                return ManualStep.Refused;
 
             if (Segment != null && !Sequence.OnlyEndLeft)
             {

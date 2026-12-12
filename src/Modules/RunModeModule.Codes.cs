@@ -41,6 +41,7 @@ namespace ForestOverlay.Modules
         private string _lastStepHead = "";
         private int _flagsFolded;
         private long _finalTimerMs = -1;
+        private long _endAtMs = -1;            // the attempt's clock when EndAttempt began (-1: read it now)
         private bool _online;
         private bool _offline;                 // the start code will not come
 
@@ -103,6 +104,7 @@ namespace ForestOverlay.Modules
             _offline = _upload == null || !_upload.AttemptsOn;
             _flagsFolded = 0;
             _finalTimerMs = -1;
+            _endAtMs = -1;
             _loadSpan.Reset();
             _loadsLogged = 0;
             _loadTimedBefore = TimedLoadMs();
@@ -242,13 +244,19 @@ namespace ForestOverlay.Modules
         private void EndChain(string reason)
         {
             if (_chain == null || _chain.Ended) return;
-            long ms = _clock.ElapsedMilliseconds;
+            // The moment the attempt ended (EndAttempt took it before the
+            // report was written): the end line sits right after the event
+            // that ended the run, whatever a slow disk does (the site wants
+            // them within 0.1 s, T-0536). The chain's times never go back.
+            long ms = _endAtMs >= 0 ? Math.Max(_endAtMs, _chain.LastMs) : _clock.ElapsedMilliseconds;
+            _endAtMs = -1;
             for (; _flagsFolded < Ctx.Run.Flags.Count; _flagsFolded++) _chain.Flag(ms, Ctx.Run.Flags[_flagsFolded]);
             LoadSpanInfo cut;
             if (_loadSpan.Finish(ms, out cut)) WriteLoad(cut);   // ended during a load: up to now
+            ms = Math.Max(ms, _chain.LastMs);
             StepNow(ms);   // the last position, and a code for the end
             long timer = _finalTimerMs >= 0 ? _finalTimerMs : (TimerMs());
-            _chain.End(_clock.ElapsedMilliseconds, reason, timer);
+            _chain.End(ms, reason, timer);
             _clock.Stop();
 
             try

@@ -31,7 +31,9 @@ namespace ForestOverlay.Game
     //   hold-interact                          Input.DelayedActionIsDown rose
     //                                          (the ASL's plane meal start)
     //   first-input                            any input after 0.25 s with none (the
-    //                                          rules' "takes control"): every Rewired
+    //                                          rules' "takes control"; at a run mode
+    //                                          run's start also an input already held
+    //                                          at control, RearmFirstInput): every Rewired
     //                                          action but Esc (pause) and the camera
     //                                          (Mouse X / Mouse Y - stick look too),
     //                                          plus Horizontal / Vertical through
@@ -83,9 +85,6 @@ namespace ForestOverlay.Game
         public const string FirstInput = "first-input";
         public const string RopeGrab = "rope-grab";
         public const string RopeLeave = "rope-leave";
-
-        /// No input for this long before `first-input` can fire again.
-        private const float StillTime = 0.25f;
 
         /// Rewired actions that never start a run (author 2026-10-10: any
         /// input but the pause menu and the camera). Mouse X / Mouse Y are
@@ -155,8 +154,8 @@ namespace ForestOverlay.Game
         private Func<string, float> _axis;
         private Func<int, bool> _held;
         private object _heldFor;
-        private float _idleSince = -1f;
-        private bool _inputFired = true;
+        // When first-input fires: the edge logic (Data/FirstInputGate, tested).
+        private readonly FirstInputGate _firstInput = new FirstInputGate();
         private int _rope = -1;                           // -1 unknown, 0 off, 1 on
         private string _ride;                             // null = not read since a load
         private bool _rideWasDirty;
@@ -278,8 +277,7 @@ namespace ForestOverlay.Game
             _manifestOwner = null;
             _lastDelayed = false;
             _hasLastPos = false;
-            _inputFired = true;
-            _idleSince = -1f;
+            _firstInput.Forget();
             _rope = -1;
             _ride = null;
             _rideWasDirty = false;
@@ -440,20 +438,22 @@ namespace ForestOverlay.Game
         private void PollInput()
         {
             if (_getAxis == null || _button == null || _actions == null) return;
-            float now = Time.unscaledTime;
-            if (_jumped || Cursor.visible) { _inputFired = true; _idleSince = -1f; return; }
+            bool blocked = _jumped || Cursor.visible;
+            bool active = !blocked && ReadActive();
+            if (_firstInput.Update(active, blocked, Time.unscaledTime))
+                GameEvents.RecordWorld(FirstInput, null, false);
+        }
 
-            bool active = ReadActive();
-            if (!active)
-            {
-                if (_idleSince < 0f) _idleSince = now;
-                if (now - _idleSince >= StillTime) _inputFired = false;
-                return;
-            }
-            _idleSince = -1f;
-            if (_inputFired) return;
-            _inputFired = true;
-            GameEvents.RecordWorld(FirstInput, null, false);
+        /// Run mode armed a run's clock at control (T-0536): an input that
+        /// is down on the next reading fires `first-input`, so a key held
+        /// through the load starts the clock in the first frame of control
+        /// instead of never (FirstInputGate.Rearm). Call after the arming
+        /// (the timer took the events so far as past): the run start's
+        /// callback runs before this reader's Tick in the frame
+        /// (Plugin.Update), so the event lands in the control frame itself.
+        public void RearmFirstInput()
+        {
+            _firstInput.Rearm();
         }
 
         // Every Rewired action's id but the camera's and the pause menu's,

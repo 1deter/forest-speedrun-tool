@@ -29,8 +29,9 @@ namespace ForestOverlay.Data
     // Game/WorldEvents): cave-enter, cave-exit, clothing, passenger,
     // first-input, rope-grab, rope-leave, keycard-door, red-elevator,
     // timmy-pickup, megan-transform, megan-pickup, megan-to-machine,
-    // end-crash, end-shutdown, timmy-goodbye, raft-out-of-world,
-    // endgame-cutscene. The rest are below.
+    // end-button (the run's end by the rules, T-0536), end-crash,
+    // end-shutdown, timmy-goodbye, raft-out-of-world, endgame-cutscene.
+    // The rest are below.
     // ------------------------------------------------------------------
     public static class RunAudit
     {
@@ -95,7 +96,7 @@ namespace ForestOverlay.Data
                 case Death: case Reload: return "deaths";
                 case RideStart: case RideEnd: case "rope-grab": case "rope-leave": case "first-input": return "movement";
                 case PauseOpen: case PauseClose: return "menu";
-                case Story: case Endgame: case "passenger": case "red-elevator": case "endgame-cutscene":
+                case Story: case Endgame: case "passenger": case "red-elevator": case "endgame-cutscene": case "end-button":
                 case "timmy-goodbye": case "raft-out-of-world": return "progress";
             }
             if (kind.StartsWith("keycard-door", StringComparison.Ordinal) || kind.StartsWith("timmy-", StringComparison.Ordinal) ||
@@ -121,6 +122,7 @@ namespace ForestOverlay.Data
                 case "megan-transform": return "Megan transforms";
                 case "megan-pickup": return "Picked Megan up";
                 case "megan-to-machine": return "Megan into the artifact";
+                case "end-button": return "End button pressed";
                 case "end-crash": return "Ending: plane crash";
                 case "end-shutdown": return "Ending: artifact shut down";
                 case "timmy-goodbye": return "Goodbye Timmy";

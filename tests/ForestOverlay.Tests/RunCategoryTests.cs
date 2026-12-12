@@ -67,6 +67,95 @@ namespace ForestOverlay.Tests
             Assert.Equal(new[] { "Normal" }, new RunCategory { Difficulty = "normal" }.NewGameDifficulties());
         }
 
+        // --- the run's start rule and end (T-0536) -----------------------------------------
+
+        [Fact]
+        public void ClockAndEnd_DefaultsAreFirstInputAndTheEndButton_NotWritten()
+        {
+            RunCategory c = new RunCategory { Id = "any-normal", Start = RunCategory.StartNewGame };
+            Assert.Equal(RunCategory.ClockFirstInput, c.Clock);
+            Assert.False(c.StartsAtControl);
+            Assert.Equal("end-button", c.EndEvent);
+            Assert.Equal(EndgameEvents.EndButton, RunCategory.DefaultEndEvent);   // one name, two files
+            Assert.Equal("event end-button", c.EndTrigger);
+            string text = c.Format();
+            Assert.DoesNotContain("clock =", text);
+            Assert.DoesNotContain("end =", text);
+
+            // Written out, the defaults read back as the defaults (and are not written again).
+            RunCategory b = RunCategory.Parse(text + "clock = first-input\nend = event end-button\n")[0];
+            Assert.Empty(b.Refused);
+            Assert.Equal(text, b.Format());
+        }
+
+        [Fact]
+        public void ClockAndEnd_RoundTrip()
+        {
+            RunCategory c = new RunCategory { Id = "bathrobe", Start = RunCategory.StartNewGame, Clock = RunCategory.ClockControl, EndEvent = "clothing-12" };
+            string text = c.Format();
+            Assert.Contains("clock = control\n", text);
+            Assert.Contains("end = event clothing-12\n", text);
+            RunCategory b = RunCategory.Parse(text)[0];
+            Assert.True(b.StartsAtControl);
+            Assert.Equal("clothing-12", b.EndEvent);
+            Assert.Empty(b.Refused);
+            Assert.Equal(text, b.Format());
+
+            // The end is a trigger the timer reads as that event.
+            Trigger t;
+            Assert.True(TriggerParser.Parse(b.EndTrigger, out t));
+            Assert.Equal(TriggerKind.Event, t.Kind);
+            Assert.Equal("clothing-12", t.EventName);
+
+            // Case and spacing are the reader's to tidy.
+            RunCategory u = RunCategory.Parse("[category]\nid = x\nclock = Control \nend =  EVENT   Megan-To-Machine \n")[0];
+            Assert.True(u.StartsAtControl);
+            Assert.Equal("megan-to-machine", u.EndEvent);
+            Assert.Empty(u.Refused);
+        }
+
+        [Theory]
+        [InlineData("zone 1 2 3 4", "a zone")]
+        [InlineData("box 1 2 3 4 5 6", "a zone")]
+        [InlineData("poly 0 2 1 1 2 2 3 3", "a zone")]
+        [InlineData("item 31 >= 1", "an item count")]
+        [InlineData("manual", "a manual end")]
+        [InlineData("event", "an event name")]
+        [InlineData("event end button", "an event name")]
+        [InlineData("event end_button", "an event name")]
+        [InlineData("end-button", "is not an end")]
+        [InlineData("", "is not an end")]
+        public void End_OnlyAGameEvent_AnythingElseIsRefused(string value, string why)
+        {
+            string evt, error;
+            Assert.False(RunCategory.ParseEnd(value, out evt, out error));
+            Assert.Contains(why, error);
+            Assert.Equal(RunCategory.DefaultEndEvent, evt);
+
+            // In a category's text the line is refused, the default stays, and it is not written back.
+            RunCategory c = RunCategory.Parse("[category]\nid = x\nend = " + value + "\n")[0];
+            Assert.Equal(RunCategory.DefaultEndEvent, c.EndEvent);
+            Assert.Single(c.Refused);
+            Assert.StartsWith("end: ", c.Refused[0]);
+            Assert.DoesNotContain("end =", c.Format());
+        }
+
+        [Fact]
+        public void Clock_AnUnknownStartIsRefused()
+        {
+            string clock, error;
+            Assert.True(RunCategory.ParseClock(" control ", out clock, out error));
+            Assert.Equal(RunCategory.ClockControl, clock);
+            Assert.False(RunCategory.ParseClock("moving", out clock, out error));
+            Assert.Equal(RunCategory.ClockFirstInput, clock);
+            Assert.Contains("first-input or control", error);
+
+            RunCategory c = RunCategory.Parse("[category]\nid = x\nclock = zone 1 2 3 4\n")[0];
+            Assert.False(c.StartsAtControl);
+            Assert.Single(c.Refused);
+            Assert.DoesNotContain("clock =", c.Format());
+        }
+
         [Fact]
         public void Parse_IgnoresRemovedPerfFeature()
         {

@@ -307,6 +307,7 @@ namespace ForestOverlay.Modules
         /// `reason`: the log's short word (reset, finished, title screen, ...).
         private void EndAttempt(string why, string reason)
         {
+            _endAtMs = _chain != null && !_chain.Ended ? _clock.ElapsedMilliseconds : -1;
             FlushMoves();   // a boost still being measured goes into this attempt's log
             FlushAudit();   // items / bursts still being merged, likewise
             string speedLeft = _timeScale.End();   // a speed change still running when the attempt ends

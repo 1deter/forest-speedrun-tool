@@ -36,6 +36,12 @@ namespace ForestOverlay.Game
     //                                 name in the log and the Runs tab
     //   red-elevator                  the keycard elevator (see below)
     //   game-end                      for either ending
+    // And one event at a routine's call, not on the flag:
+    //   end-button                    either end routine was called - the
+    //                                 frame the end button's second press
+    //                                 starts the ending (the rules' end of
+    //                                 a run, T-0536); the flag's game-end
+    //                                 follows 1 frame to seconds later
     //
     // KEYCARD DOORS AND THE RED ELEVATOR share one player action. A keypad
     // door calls openKeypadDoor, which calls openDoorRoutine; the red
@@ -69,10 +75,15 @@ namespace ForestOverlay.Game
             }
         }
 
-        public const string AnyCutscene = "endgame-cutscene";
-        public const string GameEnd = "game-end";
-        public const string KeycardDoor = "keycard-door";
-        public const string RedElevator = "red-elevator";
+        // The names, their route order and the labels no hook carries are
+        // Data/EndgameEvents' (pure, tested).
+        public const string AnyCutscene = EndgameEvents.AnyCutscene;
+        public const string GameEnd = EndgameEvents.GameEnd;
+        public const string KeycardDoor = EndgameEvents.KeycardDoor;
+        public const string RedElevator = EndgameEvents.RedElevator;
+        /// The frame an end routine is called: the end button's second
+        /// press, where the E prompt goes (T-0536; EndgameEvents).
+        public const string EndButton = EndgameEvents.EndButton;
 
         // Keypad doors named by the keycard they take. Confirmed in a real
         // run (author, 2026-09-22): the vault door is keypadDoor_animate
@@ -85,12 +96,7 @@ namespace ForestOverlay.Game
 
         /// Every nameable event in route order, for the segment editor's
         /// picker. keycard-door-<id> is also valid but open-ended.
-        public static readonly string[] RouteOrder =
-        {
-            "vault-door", "timmy-pickup", "megan-transform", "megan-pickup", "megan-to-machine",
-            "gold-door", RedElevator, GameEnd, "end-crash", "end-shutdown",
-            AnyCutscene, KeycardDoor, "timmy-goodbye", "raft-out-of-world",
-        };
+        public static readonly string[] RouteOrder = EndgameEvents.RouteOrder;
 
         // In route order. Table in docs/game-notes.md. The Megan labels
         // were confirmed against a real endgame run - an earlier guess had
@@ -214,12 +220,8 @@ namespace ForestOverlay.Game
         {
             for (int i = 0; i < Hooks.Length; i++)
                 if (string.Equals(Hooks[i].Event, evt, StringComparison.OrdinalIgnoreCase)) return Hooks[i].Label;
-            if (string.Equals(evt, AnyCutscene, StringComparison.OrdinalIgnoreCase))
-                return "Any endgame cutscene (what the autosplitter used)";
-            if (string.Equals(evt, GameEnd, StringComparison.OrdinalIgnoreCase))
-                return "Game end (either ending)";
-            if (string.Equals(evt, RedElevator, StringComparison.OrdinalIgnoreCase))
-                return "Gold keycard: red elevator";
+            string own = EndgameEvents.Label(evt);
+            if (own != null) return own;
             for (int i = 0; i < DoorNames.Length; i++)
                 if (string.Equals(evt, DoorNames[i], StringComparison.OrdinalIgnoreCase)) return DoorLabels[i];
             if (evt != null && evt.StartsWith(KeycardDoor + "-", StringComparison.OrdinalIgnoreCase))
@@ -423,6 +425,14 @@ namespace ForestOverlay.Game
                     if (viaKeypad) LastDoorPos = pos;
                 }
 
+                // The end button (T-0536): either end routine is called in
+                // the frame the button's second press starts the ending and
+                // the E prompt goes off (activateEndCrash.BeginEndCrashSequence
+                // - IL, proved live). The run's end by the rules; end-crash /
+                // end-shutdown / game-end still wait for the flag below.
+                string ending = EndgameEvents.EndingOf(evt);
+                if (ending != null) Record(EndButton, ending, false);
+
                 if (Hooks[hook].Immediate || !_flagAvailable)
                 {
                     Fire(evt, detail, keycard, false);
@@ -448,7 +458,7 @@ namespace ForestOverlay.Game
                 for (int i = 0; i < DoorCards.Length; i++)
                     if (DoorCards[i] == keycard) Record(DoorNames[i], null, true);
             }
-            if (evt == "end-crash" || evt == "end-shutdown") Record(GameEnd, null, true);
+            if (evt == EndgameEvents.EndCrash || evt == EndgameEvents.EndShutdown) Record(GameEnd, null, true);
         }
 
         /// For WorldEvents and AuditWatch: caves, clothing, passengers,

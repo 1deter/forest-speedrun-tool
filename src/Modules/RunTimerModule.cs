@@ -293,10 +293,23 @@ namespace ForestOverlay.Modules
             return true;
         }
 
-        /// Run mode's own start (IRunTimer): a timed segment armed for run mode.
-        public bool ArmRunStart(Segment s, string cause)
+        /// Run mode's own start (IRunTimer): a timed segment armed for run
+        /// mode, in the frame control arrives. `startNow` (a category whose
+        /// clock starts at control, T-0536): the clock runs from this call,
+        /// with no start event. Otherwise the start trigger is primed here,
+        /// so its event later in this same frame starts the clock
+        /// (Data/RunTimer.ArmedAtControl).
+        public bool ArmRunStart(Segment s, string cause, bool startNow)
         {
-            return PlaceAtSpot(s, ArmSource.RunMode, cause);
+            if (!PlaceAtSpot(s, ArmSource.RunMode, cause)) return false;
+            Run.ArmedAtControl(PlayerPosition(), Live, Time.frameCount, startNow);
+            if (startNow && Run.Recorder.State == RunRecorder.RunState.Running)
+            {
+                ClockStarted();
+                Status = "running";
+                Ctx.Log.LogInfo("Run '" + s.Id + "': clock started at control (frame " + Time.frameCount + ").");
+            }
+            return true;
         }
 
         /// A fresh attempt on the current segment.
@@ -546,6 +559,10 @@ namespace ForestOverlay.Modules
         {
             ClockStarted();
             Status = "running";
+            // An official run's start is its category's rule: in the log, so
+            // a report shows which frame the clock took (T-0536).
+            if (Run.Official(_l.PracticeOn))
+                Ctx.Log.LogInfo("Run '" + Segment.Id + "': clock started on " + Segment.Start.Describe() + " (frame " + Time.frameCount + ").");
         }
 
         void ITimerSink.Split(int row, float t)
@@ -614,8 +631,17 @@ namespace ForestOverlay.Modules
             if (state == RunRecorder.RunState.Armed && !Ctx.Player.Found) return;
             if (state == RunRecorder.RunState.Idle) { Status = "no run armed"; return; }
 
-            switch (Run.Advance(Ctx.Player.Found ? Ctx.Player.Transform.position : Vector3.zero, Live))
+            switch (Run.Advance(Ctx.Player.Found ? Ctx.Player.Transform.position : Vector3.zero, Live, Run.Official(_l.PracticeOn)))
             {
+                case ManualStep.Refused:
+                    // An official run starts and ends by its category's rule
+                    // (T-0536): said, so the key does not look dead.
+                    Status = state == RunRecorder.RunState.Armed ? OfficialStartText : OfficialEndText(Segment);
+                    Ctx.Notice.Show(Status, 4f);
+                    Ctx.Log.LogInfo("Run '" + (Segment != null ? Segment.Id : "?") + "': manual split key ignored - an official run " +
+                                    (state == RunRecorder.RunState.Armed ? "starts" : "ends") + " by its category's rule.");
+                    break;
+
                 case ManualStep.Started:
                     ClockStarted();
                     Status = "running (manual start)";
@@ -632,6 +658,16 @@ namespace ForestOverlay.Modules
                     FinishRun();
                     break;
             }
+        }
+
+        private const string OfficialStartText = "The clock starts on your first move.";
+
+        /// "The run ends at the end button." - or by itself, for a category
+        /// that ends on another event.
+        private static string OfficialEndText(Segment s)
+        {
+            bool button = s != null && s.End.Kind == TriggerKind.Event && s.End.EventName == EndgameEvents.EndButton;
+            return button ? "The run ends at the end button." : "The run ends by itself.";
         }
 
         private void FinishRun()

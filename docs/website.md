@@ -760,6 +760,25 @@ section**, apart from the runners' spots.
   amber). The attempt page's *Start* row shows the difficulty and spawn
   (`Categories.SpawnName` - the marker until T-0596 names them; the one
   place to change).
+- **The run's start rule and end** (T-0536): /admin's category form has
+  **Clock starts** (The first input / When control arrives -> `clock =
+  control`; the default writes nothing) and **Run ends on** (a game
+  event's name; empty = `end-button`, written as `end = event <name>`
+  otherwise). `Categories.Save` refuses a clock that is neither and an end
+  that is not a game event - a zone, an item count, a manual end - with
+  the reason (400, shown under the form; `RunCategory.Refused`).
+  `Categories.View` carries `clock` and `end`. `Attempts.StartEnd` (pure,
+  tested; into `Attempts.Overall` as `offRule`, at the log's arrival and
+  on every view) makes a **finished** attempt of a `start = newgame`
+  category **red** when its `end` line is more than 100 ms after the last
+  `event` line of the category's end, or its clock's zero more than 100 ms
+  after the category's start (the first `first-input` event line; the
+  first step for `clock = control`) or more than 1 s before it - only
+  from plugin `Attempts.StartEndSince` on (v0.24.459, the release this
+  shipped in: an older plugin is not judged by it), anti-splice codes or
+  not. Rules and numbers: docs/run-mode.md *The run's start rule and
+  end*. `scripts/site-smoke.py` saves a category with both fields, reads
+  them back from `/api/categories.txt` and checks a zone end is refused.
 
 - **What counts**: a run mode attempt (`attempts`, docs/run-mode.md) whose
   category names a *published* category - by id, or by name as a run

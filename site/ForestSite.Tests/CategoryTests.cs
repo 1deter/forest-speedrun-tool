@@ -152,6 +152,59 @@ public sealed class CategoryTests : IDisposable
         Assert.NotNull(cats.Save("test-cat", "nonsense", "a").error);
     }
 
+    // --- T-0536: the run's start rule and end ---------------------------------------------
+
+    [Fact]
+    public void ClockAndEnd_SavedReadBackAndServed_DefaultsNotWritten()
+    {
+        var cats = New();
+        var c = new RunCategory { Id = "bathrobe", Name = "Bathrobe%", Status = "published", Start = RunCategory.StartNewGame,
+                                  Clock = RunCategory.ClockControl, EndEvent = "clothing-12" };
+        var (saved, error) = cats.Save("bathrobe", c.Format(), "a");
+        Assert.Null(error);
+        Assert.Equal((RunCategory.ClockControl, "clothing-12"), (saved.Clock, saved.EndEvent));
+        var now = cats.Current("bathrobe");
+        Assert.True(now.StartsAtControl);
+        Assert.Equal("clothing-12", now.EndEvent);
+        // The plugin's list and the version an attempt names carry both.
+        Assert.Contains("clock = control\n", cats.PublishedText());
+        Assert.Contains("end = event clothing-12\n", cats.PublishedText());
+        Assert.Equal("clothing-12", cats.Version("bathrobe", 1).EndEvent);
+        // The page's view (the admin form reads it).
+        var view = System.Text.Json.JsonSerializer.SerializeToNode(Categories.View(now));
+        Assert.Equal("control", view!["clock"]!.GetValue<string>());
+        Assert.Equal("clothing-12", view["end"]!.GetValue<string>());
+
+        // Back to the defaults: a new version, neither line written.
+        now.Clock = RunCategory.ClockFirstInput;
+        now.EndEvent = RunCategory.DefaultEndEvent;
+        Assert.Equal(2, cats.Save("bathrobe", now.Format(), "a").saved.Version);
+        Assert.DoesNotContain("clock =", cats.PublishedText());
+        Assert.DoesNotContain("end =", cats.PublishedText());
+        view = System.Text.Json.JsonSerializer.SerializeToNode(Categories.View(cats.Current("bathrobe")));
+        Assert.Equal(("first-input", "end-button"), (view!["clock"]!.GetValue<string>(), view["end"]!.GetValue<string>()));
+        Assert.Equal("clothing-12", cats.Version("bathrobe", 1).EndEvent);   // the old version still says what it said
+    }
+
+    [Theory]
+    [InlineData("end = zone 147 -405 1290 3", "a zone cannot end an official run")]
+    [InlineData("end = box 1 2 3 4 5 6", "a zone cannot end an official run")]
+    [InlineData("end = item 31 >= 1", "an item count cannot end an official run")]
+    [InlineData("end = manual", "a manual end cannot end an official run")]
+    [InlineData("end = event End_Button", "an event name is lowercase letters, digits and dashes")]
+    [InlineData("end = whenever", "is not an end")]
+    [InlineData("clock = moving", "first-input or control")]
+    public void ClockAndEnd_ABadValueIsRefused_NothingSaved(string line, string why)
+    {
+        var cats = New();
+        var c = new RunCategory { Id = "test-cat", Name = "Test", Start = RunCategory.StartNewGame };
+        Assert.Null(cats.Save("test-cat", c.Format(), "a").error);
+        var (saved, error) = cats.Save("test-cat", c.Format() + line + "\n", "a");
+        Assert.Null(saved);
+        Assert.Contains(why, error);
+        Assert.Equal(1, cats.Current("test-cat").Version);   // no new version
+    }
+
     [Fact]
     public void Presets_Manhunt_OnceAsADraft()
     {
