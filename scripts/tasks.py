@@ -1507,11 +1507,54 @@ def inbox_find(items, iid):
     raise TaskError("no inbox item %s" % iid, "ids come from `tasks.py inbox list`", "`tasks.py inbox list`")
 
 
+# Duplicate check on filing (author, 2026-12-12: "be more cautious when we're filing new tasks to make sure
+# that we aren't just filing duplicates"): word overlap of titles against the open tasks and inbox items.
+DUP_STOP = set("the a an and or of to in on for with from by is are be it its this that as at not no into when "
+               "where what which while than then them they their your you runner runners game tool run runs "
+               "task tasks".split())
+DUP_REFUSE = 0.5   # this similar: refused without --not-dup (measured 2026-12-12: only true siblings reach it)
+DUP_SHOW = 0.2     # this similar: listed after the add, to look at
+
+
+def dup_words(text):
+    return {w for w in re.findall(r"[a-z0-9]+", (text or "").lower())
+            if len(w) >= 4 and w not in DUP_STOP and not re.match(r"^t\d+$|^\d+$", w)}
+
+
+def similar_open(tasks, items, text, n=3):
+    """The open tasks / inbox items whose title shares most words with text: [(score, id, title)], best first."""
+    mine = dup_words(text)
+    if len(mine) < 2:
+        return []
+    cands = [(t["id"], t["title"]) for t in tasks if t["status"] in ("todo", "blocked", "in-progress", "built")]
+    cands += [(i["id"], i["text"]) for i in items if i.get("status") == "open"]
+    out = []
+    for cid, title in cands:
+        other = dup_words(title)
+        if len(other) >= 2:
+            s = len(mine & other) / float(len(mine | other))
+            if s >= DUP_SHOW:
+                out.append((round(s, 2), cid, title))
+    return sorted(out, key=lambda x: -x[0])[:n]
+
+
+def dup_check(tasks, items, text, not_dup):
+    """Refuses a near-identical title (unless not_dup gives the reason); returns the lines to print after."""
+    sim = similar_open(tasks, items, text)
+    if sim and sim[0][0] >= DUP_REFUSE and not (not_dup or "").strip():
+        raise TaskError("%s looks like a duplicate of %s (%s)" % (text[:60], sim[0][1], sim[0][2][:80]),
+                        "the open list holds one task per piece of work (author, 2026-12-12)",
+                        "add to %s instead (`tasks.py note %s \"...\"`), or file it with --not-dup \"why it is "
+                        "different\"" % (sim[0][1], sim[0][1]))
+    return ["similar open - check it is not one of these: %s %s" % (cid, title[:90]) for _, cid, title in sim]
+
+
 def cmd_inbox(tasks, a, items):
     """Returns (task or None, the line to print). Changes `items` (and `tasks` on promote) in place."""
     if a.inbox_cmd == "add":
         if not (a.source or "").strip():
             raise TaskError("no --source", "an inbox item says where it came from", "--source forest-ux:<date>")
+        a.similar = dup_check(tasks, items, a.text, getattr(a, "not_dup", None))
         n = max([int(i["id"][2:]) for i in items] or [0]) + 1
         i = {"id": "I-%04d" % n, "at": today(), "area": a.area, "text": a.text.strip(),
              "source": a.source.strip(), "proof": (a.proof or "").strip() or None, "status": "open"}
@@ -1579,6 +1622,7 @@ def main(argv=None):
     sp = sub.add_parser("add")
     sp.add_argument("title")
     sp.add_argument("--source")
+    sp.add_argument("--not-dup", metavar="REASON", help="file a title close to an open one: why it is different")
     common(sp)
     cap_args(sp)
     sp = sub.add_parser("inbox", help="ideas waiting to become tasks (T-0609)")
@@ -1588,6 +1632,7 @@ def main(argv=None):
     s2.add_argument("--area", choices=AREAS, required=True)
     s2.add_argument("--source", required=True)
     s2.add_argument("--proof", help="a repro, log line, screenshot or IL/dump fact")
+    s2.add_argument("--not-dup", metavar="REASON", help="file a text close to an open one: why it is different")
     s2 = ib.add_parser("list")
     s2.add_argument("--all", action="store_true", help="promoted and dropped items too")
     s2 = ib.add_parser("promote")
@@ -1729,7 +1774,7 @@ def run(a):
             if t:
                 save(tasks)
             inbox_save(items)
-            print(out)
+            print("\n".join([out] + (getattr(a, "similar", None) or [])))
         elif a.cmd == "lift":
             held = lift(tasks, a.name.strip())
             save(tasks)
@@ -1738,12 +1783,13 @@ def run(a):
             if a.cmd == "add":
                 if not a.area:
                     raise TaskError("no --area", "every task has an area", "--area " + "|".join(AREAS))
+                a.similar = dup_check(tasks, inbox_load(), a.title, a.not_dup)
                 t = cmd_add(tasks, a)
             else:
                 t = {"set": cmd_set, "start": cmd_start, "evidence": cmd_evidence, "note": cmd_note,
                      "review": cmd_review}[a.cmd](tasks, a)
             save(tasks)
-            print(line(t))
+            print("\n".join([line(t)] + (getattr(a, "similar", None) or [])))
     except TaskError as e:
         print(e, file=sys.stderr)
         return 1

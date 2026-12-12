@@ -878,6 +878,23 @@ class CapAndInbox(unittest.TestCase):
         T.cmd_inbox(ts, self.inbox("add", text="idea three"), items)
         self.assertEqual(items[2]["id"], "I-0003")  # ids stay unique after promote / drop
 
+    def test_duplicate_titles_refused_or_listed(self):
+        """Author, 2026-12-12: no duplicate filing. A near-identical title is refused, a close one listed."""
+        ts = [task("T-0001", title="Lists picked with arrows become a dropdown with a filter box"),
+              task("T-0002", title="Board community sum of best per split", status="confirmed")]
+        items = [{"id": "I-0001", "text": "Watch a theoretical best replay from gold segments", "status": "open"}]
+        with self.assertRaises(T.TaskError) as e:
+            T.dup_check(ts, items, "Lists picked with arrows become a dropdown", None)
+        self.assertIn("T-0001", str(e.exception))
+        self.assertIn("--not-dup", str(e.exception))
+        self.assertTrue(T.dup_check(ts, items, "Lists picked with arrows become a dropdown", "game menus, not ours"))
+        self.assertEqual(T.dup_check(ts, items, "Board community sum of best per split", None), [])  # done work
+        near = T.dup_check(ts, items, "Watch the gold segments back to back", None)
+        self.assertIn("I-0001", near[0])
+        self.assertEqual(T.dup_check(ts, items, "Crash on load", None), [])
+        with self.assertRaises(T.TaskError):  # the inbox is checked too
+            T.cmd_inbox(ts, self.inbox("add", text="Lists picked with arrows become a dropdown"), items)
+
     def test_promote_respects_the_cap(self):
         items = []
         T.cmd_inbox([], self.inbox("add", text="nice to have"), items)

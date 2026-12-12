@@ -127,6 +127,13 @@ proven fault whatever the count (a crash is never held back by the cap);
 `--over-limit "<reason>"` is the author's call. Both go into the task's
 notes. Session start shows this week's filed vs confirmed, the inbox size
 and the areas at the cap.
+**No duplicates** (T-0643, author 2026-12-12): before filing, look for the
+work in the open list first (`tasks.py list --open`, `inbox list`) and add
+to an existing task with `tasks.py note` rather than file a second one.
+`add` and `inbox add` refuse a title that shares half its words with an
+open task or inbox item (`DUP_REFUSE`), naming it; `--not-dup "<why>"`
+files it anyway. Closer than `DUP_SHOW` is listed after the add, to check
+by hand. Titles worded differently get past it, so the look comes first.
 
 **The lock** (T-0197, T-0201): every command that changes the task file
 (`tasks.py` writers, `bump.py`, a `loop.py` park) holds `tasks/tasks.jsonl.lock`
