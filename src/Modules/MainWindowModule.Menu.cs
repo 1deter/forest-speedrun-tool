@@ -46,7 +46,7 @@ namespace ForestOverlay.Modules
         {
             if (PanelOpen)
             {
-                if (_pauseEntry != null && _pauseEntry.OverlayOpen) _pauseEntry.BackClicked();
+                if (_pauseEntry != null && _pauseEntry.OverlayOpen) _pauseEntry.BackClicked("F2");
                 else TogglePanel();
                 return;
             }
@@ -54,9 +54,9 @@ namespace ForestOverlay.Modules
         }
 
         // BACK's click: the same one level back as Esc.
-        private void MenuBack()
+        private void MenuBack(string by)
         {
-            if (_pauseEntry != null) _pauseEntry.BackClicked();
+            if (_pauseEntry != null) _pauseEntry.BackClicked(by);
             else if (PanelOpen) TogglePanel();
         }
 
@@ -108,7 +108,7 @@ namespace ForestOverlay.Modules
             if (esc == null || esc.type != EventType.KeyDown || esc.keyCode != KeyCode.Escape) return;
             if (_pauseEntry != null && _pauseEntry.OverlayOpen) return;
             esc.Use();
-            MenuBack();   // the one log line is PauseEntry's "Esc closed the overlay" when Tick acts on it
+            MenuBack("Esc");   // the one log line is PauseEntry's "<key> closed the overlay" when Tick acts on it
         }
 
         // --- text styles: white, tinted by GUI.color ---
@@ -298,7 +298,7 @@ namespace ForestOverlay.Modules
             GUI.color = was;
             MLabel(key, MEsc, 11, TextAnchor.MiddleCenter, keyTint);
             MLabel(new Rect(key.xMax + 12f, by, _mBackW + 4f, 26f), MBack, 18, TextAnchor.MiddleLeft, hot ? MHover : Color.white);
-            if (WinPx.Button(back, GUIContent.none, _mFlat)) MenuBack();
+            if (WinPx.Button(back, GUIContent.none, _mFlat)) MenuBack("BACK");
             if (tabs.Count > 0) tabs[_active].DrawMenuFooter(new Rect(L, by, cw, 26f));
 
             UiKit.DrawTip(new Rect(0f, 0f, sw, MenuFrame.Height));

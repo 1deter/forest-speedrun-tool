@@ -211,7 +211,7 @@ namespace ForestOverlay.Modules
 
         public float DrawInPlace(float y, float w)
         {
-            bool inPlace = UiKit.Toggle(new Rect(30, y, w - 30, 22), _inPlaceCfg.Value, ReloadInPlaceLabel);
+            bool inPlace = UiKit.Toggle(new Rect(30 - UiKit.CheckLeft, y, w - 30 + UiKit.CheckLeft, 22), _inPlaceCfg.Value, ReloadInPlaceLabel);
             if (inPlace && !_inPlaceCfg.Value) _inPlaceCfg.Value = true;
             y += 24f;
             return y + UiText.Note(30, y, w - 30, ReloadInPlaceText) + 6f;
@@ -226,15 +226,15 @@ namespace ForestOverlay.Modules
                 y += UiText.Draw(0, y, w, "Run mode: these three follow the run's category (Runs tab) and cannot be changed during a run.") + 2f;
                 GUI.enabled = false;
             }
-            bool noBlood = UiKit.Toggle(new Rect(0, y, w, 22), _noBloodCfg.Value,
+            bool noBlood = UiKit.Toggle(new Rect(-UiKit.CheckLeft, y, w + UiKit.CheckLeft, 22), _noBloodCfg.Value,
                                       " No blood: keep the blood overlay off (practice)");
             if (noBlood != _noBloodCfg.Value) _noBloodCfg.Value = noBlood;
             y += 26f;
-            bool noStagger = UiKit.Toggle(new Rect(0, y, w, 22), _noStaggerCfg.Value,
+            bool noStagger = UiKit.Toggle(new Rect(-UiKit.CheckLeft, y, w + UiKit.CheckLeft, 22), _noStaggerCfg.Value,
                                         " No stagger: skip the hard-landing stagger on every landing (practice)");
             if (noStagger != _noStaggerCfg.Value) _noStaggerCfg.Value = noStagger;
             y += 26f;
-            bool god = UiKit.Toggle(new Rect(0, y, w, 22), _godModeCfg.Value,
+            bool god = UiKit.Toggle(new Rect(-UiKit.CheckLeft, y, w + UiKit.CheckLeft, 22), _godModeCfg.Value,
                                   " God mode: take no damage - the game's own cheat (practice)");
             if (god != _godModeCfg.Value) _godModeCfg.Value = god;
             y += 26f;

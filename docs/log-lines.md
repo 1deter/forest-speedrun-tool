@@ -1419,8 +1419,8 @@ Written by PathPoolCleanup.cs; info / warning.
 Meaning: The FOREST OVERLAY entry in the game's pause list: added once per scene (n entries moved down), opened (clicked), reopened in the overlay (the menu opened again after closing with the overlay open), back (Esc or the window's close brought the list back), Esc left the text box (the first Esc with a text box focused), or why it could not be built / Esc could not be patched.
 Written by PauseMenuEntry.cs; info / warning.
 
+- info `PauseEntry: <_closeBy> closed the overlay`
 - warning `PauseEntry: <why> - no entry.`
-- info `PauseEntry: Esc closed the overlay`
 - info `PauseEntry: Esc left the text box` (x2)
 - info `PauseEntry: F2 paused the game<..>`
 - warning `PauseEntry: Input.GetButtonDown not found - Esc closes the whole menu.`

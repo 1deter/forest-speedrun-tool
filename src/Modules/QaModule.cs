@@ -462,12 +462,15 @@ namespace ForestOverlay.Modules
         }
 
         // --------------------------------------------------------------
+        private MainWindowModule _main;
         public override float MenuInset { get { return 12; } }
 
         public override void DrawTab(Rect area)
         {
             float w = area.width;
-            float x = 12f, inner = w - 12f;
+            if (_main == null) _main = Host.Find<MainWindowModule>();
+            // the menu's list reaches the shared right edge; the old window keeps its margin
+            float x = 12f, inner = w - (_main != null && _main.FullscreenMenu ? 12f : 24f);
             float y = 28f;
 
             WinPx.Label(new Rect(x, y, 90, 22), "Your name:");

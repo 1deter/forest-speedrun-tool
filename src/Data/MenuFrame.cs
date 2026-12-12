@@ -160,6 +160,13 @@ namespace ForestOverlay.Data
     /// A text that is too long ends in "..." (T-0624), leaving a gap before the next column.
     public static class TextCut
     {
+        /// Whether a one-line note fits the free space at the right of a row
+        /// (its measured width plus a gap); when it does not, it goes under the row.
+        public static bool FitsBeside(float textWidth, float free, float gap)
+        {
+            return free > 0f && textWidth + gap <= free;
+        }
+
         public static string Ellipsis(string text, float room, Func<string, float> width)
         {
             if (string.IsNullOrEmpty(text) || width(text) <= room) return text;

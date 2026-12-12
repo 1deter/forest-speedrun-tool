@@ -166,6 +166,15 @@ namespace ForestOverlay.Tests
     public class TextCutTests
     {
         [Fact]
+        public void ANoteGoesBesideTheRowOnlyWhenItsWidthFits()
+        {
+            Assert.True(TextCut.FitsBeside(150f, 200f, 12f));
+            Assert.False(TextCut.FitsBeside(300f, 250f, 12f));   // 200-300 free units, a ~300 unit reason
+            Assert.False(TextCut.FitsBeside(190f, 200f, 12f));
+            Assert.False(TextCut.FitsBeside(10f, 0f, 12f));
+        }
+
+        [Fact]
         public void ALongNameEndsInDotsAndLeavesTheRoom()
         {
             System.Func<string, float> w = delegate(string s) { return s.Length * 10f; };

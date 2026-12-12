@@ -157,7 +157,6 @@ namespace ForestOverlay.Modules
             if (open)
             {
                 y = _upload.DrawSection(y, w);
-                if (_timer != null) y = _timer.DrawRunnerName(y, w);
             }
             if (!open && _timer != null) _timer.ResetRunnerEdit();   // re-read the Steam name and the setting on the next open
 

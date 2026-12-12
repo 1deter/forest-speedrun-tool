@@ -1226,7 +1226,6 @@ namespace ForestOverlay.Modules
                 _problems.RefreshText();
                 y = _problems.DrawOffer(y, w);
             }
-            if (_timer != null) y = _timer.DrawRunnerName(y + 4f, w) + 4f;
             return y;
         }
 

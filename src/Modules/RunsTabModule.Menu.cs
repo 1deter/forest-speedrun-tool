@@ -89,6 +89,7 @@ namespace ForestOverlay.Modules
         // ------------------------------------------------------------------
 
         private float _mlabK = -1f, _mlabDiffW, _mlabSpawnW, _mlabCmpW;
+        private string _mNoteFor; private float _mNoteK = -1f, _mNoteW;
 
         private float DrawMenuStrip(float w)
         {
@@ -171,7 +172,12 @@ namespace ForestOverlay.Modules
             float bottom = fy + DropdownMath.BoxH + 14f;
             if (note.Length > 0)
             {
-                if (w - fx > 200f) T(fx, fy, w - fx, 32f, note, 12, TextAnchor.MiddleRight, CDim);
+                if (_mNoteFor != note || _mNoteK != WinPx.K)
+                {
+                    _mNoteFor = note; _mNoteK = WinPx.K;
+                    _mNoteW = WidthOf(note, St(12, TextAnchor.MiddleRight, CDim));
+                }
+                if (TextCut.FitsBeside(_mNoteW, w - fx, 12f)) T(fx, fy, w - fx, 32f, note, 12, TextAnchor.MiddleRight, CDim);
                 else bottom += DimText(0, fy + DropdownMath.BoxH + 6f, w, note) + 6f;   // the reason never drops out (T-0626); wraps, takes the height it needs
             }
             if (Repaint) Fill(new Rect(0, bottom, w, Ln), Faint);

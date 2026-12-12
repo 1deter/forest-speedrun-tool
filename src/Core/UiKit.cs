@@ -152,7 +152,8 @@ namespace ForestOverlay.Core
 
         public const float Pad = 8f;
         private const int CheckSize = 16;
-        private const float CheckLeft = 3f;
+        /// Where the check box starts inside a toggle's rect: a tab that wants its boxes on the same edge as its text starts toggles at -CheckLeft.
+        public const float CheckLeft = 3f;
         public const float HeaderH = 24f;
 
         private static bool _built;

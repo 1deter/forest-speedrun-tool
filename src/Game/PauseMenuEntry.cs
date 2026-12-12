@@ -50,6 +50,7 @@ namespace ForestOverlay.Game
 
         private object _hud;
         private GameObject _pause, _panelMain, _entry;
+        private string _closeBy = "Esc";   // what asked the close: Esc (default, the game's key), BACK, F2
         private bool _tried, _menuWasOn, _pendingBack, _pendingLeave, _pendingCloseShown, _pendingLeaveShown, _slidePending;
         private Component _tween;
         private Harmony _harmony;
@@ -92,8 +93,9 @@ namespace ForestOverlay.Game
         }
 
         /// BACK was clicked or F2 pressed while the menu is open: one level back, as Esc.
-        public void BackClicked()
+        public void BackClicked(string by)
         {
+            _closeBy = by;
             if (_back.OverlayOpen)
             {
                 if (_back.Press(false) == PauseBackStep.CloseOverlay) _pendingBack = true;
@@ -170,7 +172,8 @@ namespace ForestOverlay.Game
             if (_pendingCloseShown)
             {
                 _pendingCloseShown = false;
-                if (_shown() && !_back.OverlayOpen) { _close(); _log.LogInfo("PauseEntry: Esc closed the overlay"); }
+                if (_shown() && !_back.OverlayOpen) { _close(); _log.LogInfo("PauseEntry: " + _closeBy + " closed the overlay"); }
+                _closeBy = "Esc";
             }
 
             object hud = GameBridge.ReadStaticField("TheForest.Utils.Scene", "HudGui");

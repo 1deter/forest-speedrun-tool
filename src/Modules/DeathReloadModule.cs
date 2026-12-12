@@ -528,7 +528,6 @@ namespace ForestOverlay.Modules
         }
 
         // ------------------------------------------------------------------
-        private MainWindowModule _main;
 
         public override void DrawTab(Rect area)
         {
@@ -537,9 +536,9 @@ namespace ForestOverlay.Modules
 
             float w = area.width;
             float y = 4f;
-            // The menu's one left edge starts the choices at 0; the old window insets them by 10 (hint with them).
-            if (_main == null) _main = Host.Find<MainWindowModule>();
-            float ix = _main != null && _main.FullscreenMenu ? 0f : 10f;
+            // One left edge (menu and old window alike): the heading, the texts and the check boxes all start at 0,
+            // so a toggle's rect starts where its box's own left padding ends.
+            const float ix = -UiKit.CheckLeft;
 
             // The one choice: what a death does.
             WinPx.Label(new Rect(0, y, w, 20), ChoiceTitle);
@@ -568,23 +567,23 @@ namespace ForestOverlay.Modules
             // end in one (picked, or the fallback with no spot).
             if (choice != DeathChoice.GameDeath)
             {
-                bool cap = UiKit.Toggle(new Rect(20, y, w - 20, 22), _quickLoadCaptureCfg.Value,
+                bool cap = UiKit.Toggle(new Rect(20 + ix, y, w - 20 - ix, 22), _quickLoadCaptureCfg.Value,
                                       " Also on the first death (instead of being captured)");
                 if (cap != _quickLoadCaptureCfg.Value) _quickLoadCaptureCfg.Value = cap;
                 y += 26f;
 
-                bool boss = UiKit.Toggle(new Rect(20, y, w - 20, 22), _quickLoadBossCfg.Value,
+                bool boss = UiKit.Toggle(new Rect(20 + ix, y, w - 20 - ix, 22), _quickLoadBossCfg.Value,
                                        " Also in the boss fight (instead of waking up in the boss room)");
                 if (boss != _quickLoadBossCfg.Value) _quickLoadBossCfg.Value = boss;
                 y += 26f;
 
                 WinPx.Label(new Rect(20, y, w - 20, 20), ReloadHowTitle);
                 y += 22f;
-                bool withLoad = UiKit.Toggle(new Rect(30, y, w - 30, 22), !tools.InPlace, ReloadWithLoad);
+                bool withLoad = UiKit.Toggle(new Rect(30 + ix, y, w - 30 - ix, 22), !tools.InPlace, ReloadWithLoad);
                 if (withLoad && tools.InPlace) { tools.InPlace = false; _nextDeathAt = 0f; }
                 y += 24f;
                 {
-                    bool skip = UiKit.Toggle(new Rect(50, y, w - 50, 22), _skipMenuCfg.Value,
+                    bool skip = UiKit.Toggle(new Rect(50 + ix, y, w - 50 - ix, 22), _skipMenuCfg.Value,
                                            " Skip the title screen (faster; off = load through the menu)");
                     if (skip != _skipMenuCfg.Value) _skipMenuCfg.Value = skip;
                     y += 24f;
@@ -617,7 +616,7 @@ namespace ForestOverlay.Modules
             bool guiWas = GUI.enabled;
             if (forced || locked) GUI.enabled = false;
             bool resetOn = forced || (!locked && _choice != DeathChoice.GameDeath);
-            bool reset = UiKit.Toggle(new Rect(0, y, w, 22), resetOn, ResetLabel);
+            bool reset = UiKit.Toggle(new Rect(-UiKit.CheckLeft, y, w + UiKit.CheckLeft, 22), resetOn, ResetLabel);
             if (reset != resetOn) _choiceCfg.Value = (reset ? DeathChoice.ReloadSave : DeathChoice.GameDeath).ToString();
             y += 26f;
             GUI.enabled = guiWas;
@@ -625,7 +624,7 @@ namespace ForestOverlay.Modules
             // reads it either way); not shown when the reset is off or locked.
             if (resetOn)
             {
-                bool second = UiKit.Toggle(new Rect(20, y, w - 20, 22), !_quickLoadCaptureCfg.Value, SecondDeathLabel);
+                bool second = UiKit.Toggle(new Rect(20 - UiKit.CheckLeft, y, w - 20 + UiKit.CheckLeft, 22), !_quickLoadCaptureCfg.Value, SecondDeathLabel);
                 if (second == _quickLoadCaptureCfg.Value) _quickLoadCaptureCfg.Value = !second;
                 y += 26f;
             }
