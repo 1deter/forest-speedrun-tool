@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ForestOverlay - an empty board, mock (inbox I-0025)</title>
+<!-- I-0025 (2026-12-12): what the Runs tab shows when a board has no runs
+     (MY RUNS on Hard before your first Hard run). Built on the okayed
+     docs/mocks/T-0622.html rev 10; only the empty board is new. -->
+<!-- T-0622, revision 10 (2026-12-11): the tab row centred on a fixed line,
+     so a smaller tab size (practice file loaded) keeps equal space above and
+     below. Revision 9 (2026-12-11): table lines one solid colour, so they
+     look the same over YOU's and the picked row's colour; YOU is one row that
+     sticks to the board's bottom edge while #23 is below, sits in place, and
+     sticks to the top once scrolled past (no second YOU). Revision 8: lines
+     that never double while scrolling -
+     every row draws its top line only, the heading draws none, each list's
+     frame draws one bottom line, lists move a whole row. Revision 7 (the
+     author's review of revision 6:
+     every line one style and drawn once - a row's line is on its top edge,
+     never under the first row or the last, and a row's colour stops at its
+     line; no bars in the comparison; flat square scroll bars).
+     Revision 6 (the author's review of revision 5:
+     row lines stronger and even (the frame zooms instead of scaling, so a
+     line is whole pixels); every delta read from your side; the categories
+     centred on START RUN with even space; the board's filters at BOARD's
+     size; one weight for the action words; runner names in capitals).
+     Revision 5 (the author's review of revision 4:
+     the board's filters beside BOARD and its website link under it, so both
+     tables' headings share a line; lines under the headings and under YOU;
+     rows snap; both tables end on one line; faint row lines to try).
+     Revision 4 (the author's review of revision 3:
+     two rows kept, the one-line setup dropped; Compare to drives the picked
+     run's comparison too; every column left-aligned, nothing cut off; a
+     20-split view). Revision 3 (the author's review of revision 2:
+     fewer mock controls, the board's columns lined up, a divider between
+     the board and the picked run, the switches beside BACK, a one-line run
+     setup to try, RESTART RUN in a run, the open list drawn over its box).
+     Revision 2 (the author's review of revision 1:
+     black only, no MODE picker for now, nothing locked in a run - START RUN
+     and WATCH end it, the picked run's header without the repeated time,
+     dropdowns that list only the other choices and meet their box, one left
+     edge). Revision 1: the one window as a fullscreen menu
+     like the game's own Options screen (decisions.md *The one window is a
+     fullscreen menu, before further development*). Same look and code as
+     the okayed docs/mocks/T-0545.html (Montserrat, capitals, the pause
+     menu's yellow); its Runs tab is the sample content, unchanged in what
+     it shows. Sizes are in the game's menu units: the screen is 800 units
+     high at every resolution (the pause menu's UIRoot, manualHeight 800,
+     docs/game-notes.md *How the pause menu is built*), so the width is
+     800 x the aspect: 1422 at 16:9, 1067 at 4:3. Reference shots taken
+     2026-12-11 on v0.24.454 Dev are in docs/mocks/T-0622/. Sample data
+     only: names and times are made up. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: rgb(227, 195, 0); --hover: rgba(227, 195, 0, 0.86); --pressed: rgb(128,128,128);
+    --white: #fff; --dim: rgba(255,255,255,0.86); --grey: rgba(255,255,255,0.45); --faint: rgba(255,255,255,0.12); --rule: #1f1f1f; /* the table lines: solid, so the same over any row colour */
+    --line: rgba(255,255,255,0.28);
+    --green: rgb(80, 220, 110); --red: rgb(240, 80, 70); --note: rgb(0, 200, 230);
+    --font: "Montserrat", "Segoe UI", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #0b0b0b; color: #ddd; font-family: var(--font); }
+  body { padding: 12px 16px 40px; }
+  h1 { font-weight: 500; font-size: 20px; margin: 0 0 4px; color: #fff; }
+  h2 { font-weight: 500; font-size: 17px; margin: 26px 0 8px; color: #fff; }
+  .sub { font-size: 13px; color: #999; margin: 0 0 10px; max-width: 1100px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-bottom: 8px; font-size: 13px; }
+  .bar .grp { display: flex; gap: 4px; align-items: center; }
+  .bar .grp > span { color: #888; margin-right: 4px; }
+  .bar button { font-family: var(--font); font-size: 13px; background: #1b1b1b; color: #ccc; border: 1px solid #333; padding: 5px 10px; cursor: pointer; }
+  .bar button:hover { color: var(--hover); }
+  .bar button.on { color: #000; background: var(--yellow); border-color: var(--yellow); }
+  .bar label { color: #aaa; cursor: pointer; }
+  #readout { font-size: 12px; color: #888; margin: 0 0 8px; }
+  #fit { position: relative; overflow: hidden; border: 1px solid #222; }
+  #frame { position: absolute; left: 0; top: 0; height: 800px; transform-origin: 0 0; overflow: hidden; user-select: none; background: #000; }
+  .view { position: absolute; inset: 0; display: none; }
+  .view.on { display: block; }
+
+  /* ---- The fullscreen menu ---- */
+  /* Backdrop: plain black like the game's Options screen, or the pause menu's art (black, a torn edge, the world blurred at the right). */
+  #menu .bg { position: absolute; inset: 0; background: #000; }
+  .world { position: absolute; top: 0; bottom: 0; right: 0; background: #2a3324 url("T-0622/pause-world.jpg") center / cover no-repeat; }
+  .edge { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #brand { position: absolute; top: 24px; font-size: 15px; font-weight: 500; color: var(--white); letter-spacing: .02em; display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+  #brand i { font-style: normal; color: var(--grey); font-weight: 400; font-size: 13px; }
+  #brand .mp { font-weight: 400; font-size: 13px; color: var(--grey); margin-left: 14px; }
+  #brand .mp b { color: var(--white); font-weight: 500; }
+  /* EDIT HUD sits on FOREST OVERLAY's line: same top, same line height, so the two texts share a baseline. */
+  #topright { position: absolute; top: 24px; display: flex; align-items: baseline; gap: 30px; line-height: 18px; }
+  #brand { line-height: 18px; }
+  #topright .btn { font-size: 15px; letter-spacing: .02em; } /* EDIT HUD in FOREST OVERLAY's size and spacing */
+  /* The tab row is centred on a fixed line (y 80.5): a smaller tab size keeps the same space above and below. */
+  .tabs { position: absolute; display: flex; align-items: center; height: 49px; line-height: 1.2; white-space: nowrap; }
+  .tab { font-weight: 500; color: var(--dim); cursor: pointer; }
+  .tab:hover { color: var(--hover); } .tab.sel { color: var(--yellow); }
+  #back { position: absolute; display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 500; color: var(--white); cursor: pointer; letter-spacing: .02em; }
+  #back:hover { color: var(--hover); } #back:hover .key { border-color: var(--hover); color: var(--hover); }
+  .key { font-size: 11px; font-weight: 500; color: var(--dim); border: 1px solid var(--line); padding: 2px 6px 1px; letter-spacing: .04em; }
+  #content { position: absolute; }
+  #guides { position: absolute; inset: 0; pointer-events: none; display: none; }
+  .showguides #guides { display: block; }
+  #guides div { position: absolute; border: 1px dashed var(--note); }
+  #guides span { position: absolute; font-size: 11px; color: #000; background: var(--note); padding: 1px 5px; white-space: nowrap; }
+  .placeholder { padding: 8px 0; color: var(--grey); font-size: 14px; }
+
+  /* ---- The Runs tab: as in docs/mocks/T-0545.html, laid out by width ---- */
+  .pick { display: flex; gap: 20px; align-items: baseline; }
+  .pick span { color: var(--grey); cursor: pointer; text-transform: uppercase; padding-bottom: 3px; border-bottom: 2px solid transparent; }
+  .pick span:hover { color: var(--hover); }
+  .pick span.sel { color: var(--white); border-bottom-color: var(--yellow); }
+  .pick.big span { font-size: 18px; font-weight: 500; }
+  .pick.small span { font-size: 13px; letter-spacing: 0.04em; }
+  #strip { position: absolute; left: 0; right: 0; top: 0; border-bottom: 1px solid var(--faint); padding-bottom: 14px; }
+  /* The categories sit on START RUN's centre line; the gap above them (to the tabs) equals the gap below (to the dropdowns). */
+  #strip .r1 { display: flex; align-items: center; gap: 34px; padding: 0; height: 40px; }
+  #strip .r2 { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 30px; padding: 24px 0 0; }
+  .field { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--grey); letter-spacing: .06em; }
+  .dd { position: relative; height: 32px; padding: 0 30px 0 12px; border: 1px solid var(--line); color: var(--white);
+        font-size: 14px; letter-spacing: 0; display: flex; align-items: center; cursor: pointer; text-transform: uppercase; background: rgba(255,255,255,0.03); }
+  .dd::after { content: ""; position: absolute; right: 12px; top: 13px; border: 5px solid transparent; border-top-color: var(--grey); }
+  .dd:hover { border-color: var(--hover); } .dd:hover::after { border-top-color: var(--hover); }
+  .dd.open { border-color: var(--yellow); }
+  #vdiv { position: absolute; width: 1px; background: var(--faint); }
+  /* The open list hangs from the box: same left edge, same width, its top border on the box's bottom border (one line, not two). */
+  /* The open list is drawn over its box: one panel, the pick on top where the box was, the other choices under it; no line between them. */
+  .menu { position: absolute; left: -1px; width: calc(100% + 2px); top: -1px; background: #080808; border: 1px solid var(--yellow); z-index: 9; max-height: 340px; overflow-y: auto; display: none;
+}
+  .menu .mh { display: flex; align-items: center; height: 30px; padding: 0 30px 0 12px; color: var(--white); font-size: inherit; font-weight: inherit; position: relative; cursor: pointer; }
+  .menu .mh::after { content: ""; position: absolute; right: 12px; top: 50%; margin-top: -8px; border: 5px solid transparent; border-bottom-color: var(--yellow); }
+  #list { scrollbar-gutter: stable; }
+  /* Scroll bars: a flat square block on a faint track, no rounding, no arrows (the build replaces IMGUI's rounded bars everywhere). */
+  #list::-webkit-scrollbar, #sl::-webkit-scrollbar, .menu::-webkit-scrollbar { width: 8px; }
+  #list::-webkit-scrollbar-track, #sl::-webkit-scrollbar-track, .menu::-webkit-scrollbar-track { background: rgba(255,255,255,0.06); }
+  #list::-webkit-scrollbar-thumb, #sl::-webkit-scrollbar-thumb, .menu::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.40); border-radius: 0; }
+  #list::-webkit-scrollbar-thumb:hover, #sl::-webkit-scrollbar-thumb:hover, .menu::-webkit-scrollbar-thumb:hover { background: var(--hover); }
+  #list::-webkit-scrollbar-button, #sl::-webkit-scrollbar-button, .menu::-webkit-scrollbar-button { display: none; }
+  /* The header and the pinned YOU row leave the list's scroll bar room, so TIME and VS YOU line up with the rows. */
+  #left .head, #pinned .entry { padding-right: calc(14px + var(--gut, 0px)); }
+  .dd.open .menu { display: block; }
+  .menu div { padding: 7px 30px 7px 12px; font-size: 14px; color: var(--dim); text-transform: uppercase; white-space: nowrap; }
+  .menu div:hover { color: var(--hover); background: rgba(255,255,255,0.05); }
+  .menu .g { font-size: 11px; color: var(--grey); letter-spacing: .08em; padding-top: 10px; cursor: default; }
+  .menu .g:hover { background: none; color: var(--grey); }
+  .primary { margin-left: auto; height: 40px; padding: 0 30px; display: flex; align-items: center; font-size: 17px; font-weight: 500; white-space: nowrap;
+             color: var(--yellow); border: 1px solid var(--yellow); cursor: pointer; letter-spacing: .04em; }
+  .primary:hover { background: rgba(227,195,0,0.12); }
+  .primary { position: relative; }
+  
+  .dd .v { display: inline-grid; } .dd .v > span { grid-area: 1 / 1; white-space: nowrap; } .dd .v > span.hid { visibility: hidden; }
+  .dd .v i, .menu i { font-style: normal; color: var(--grey); font-size: 11px; letter-spacing: .06em; margin-left: 8px; }
+
+  .col { position: absolute; }
+  .sect { font-weight: 500; font-size: 20px; color: var(--yellow); padding: 0 0 8px; display: flex; align-items: baseline; gap: 14px; height: 32px; white-space: nowrap; }
+  .sect .aside { font-size: 13px; color: var(--grey); font-weight: 400; }
+  .sect .aside b { color: var(--white); font-weight: 500; }
+  .head, .entry { display: grid; grid-template-columns: 46px 1fr 110px 90px; align-items: center; padding: 0 14px; }
+  .narrow .head, .narrow .entry { grid-template-columns: 38px 1fr 96px 76px; }
+  .head { font-size: 11px; color: var(--grey); letter-spacing: 0.08em; height: 30px; }
+  .head .r, .entry .r { text-align: left; }
+  .entry, .bd .split { font-variant-numeric: tabular-nums; }
+  #list { overflow-y: auto; border-bottom: 1px solid var(--rule); }
+  /* Lists move a whole row at a time: a row is never cut by the frame. */
+  #list, #sl { scroll-snap-type: y mandatory; } .entry, #sl .split { scroll-snap-align: start; }
+  /* Row lines (to try): a faint line under each row of both tables. */
+  /* Lines: every row draws only its top line (the line under a heading is the first row's); each list's frame draws one bottom line;
+     lists move a whole row, so no two lines ever meet, scrolled or not. */
+  .entry, .bd .split { border-top: 1px solid var(--rule); }
+  /* A row's colour (YOU, the picked row, hover) stops at its line, so a line looks the same over every row. */
+
+  .sect .pick { margin-left: 16px; align-self: baseline; gap: 22px; }
+  .sect .pick span { font-size: 20px; font-weight: 500; letter-spacing: 0; padding-bottom: 2px; }
+  .narrow .sect .pick { gap: 16px; } .narrow .sect .pick span { font-size: 17px; }
+  .lacts { justify-content: flex-end; }
+  .lacts .link { font-size: 14px; font-weight: 500; letter-spacing: .04em; color: var(--white); } .lacts .link:hover { color: var(--hover); }
+  .entry { height: 30px; font-size: 14px; color: var(--white); cursor: pointer; }
+  .entry > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .entry:hover { color: var(--hover); }
+  .entry .rank { color: var(--grey); }
+  .entry.p1 .rank { color: rgb(255, 205, 50); } .entry.p2 .rank { color: rgb(200, 205, 215); } .entry.p3 .rank { color: rgb(205, 135, 80); }
+  .entry.me { background: #171400; }
+  /* YOU: one row that sticks to the list's bottom edge while it is below the view, sits in place, and sticks to the top once scrolled past. */
+  #list .entry.me { position: sticky; top: 0; bottom: 0; z-index: 2; }
+  .entry.sel { background: #171717; box-shadow: inset 3px 0 0 var(--yellow); }
+  .entry .d { font-size: 14px; } .entry .name { text-transform: uppercase; }
+  .ahead { color: var(--green); } .behind { color: var(--red); } .zero { color: var(--grey); }
+
+  .frow { display: flex; align-items: baseline; padding: 0; white-space: nowrap; }
+  .frow .link { margin-left: auto; font-size: 12px; letter-spacing: .04em; padding-left: 12px; }
+  .link { color: var(--dim); cursor: pointer; } .link:hover { color: var(--hover); }
+  .sect .who { font-size: 20px; font-weight: 500; color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta { padding: 0 14px 10px; font-size: 13px; color: var(--grey); }
+  .meta b { font-weight: 500; color: var(--white); }
+  .bd .head, .bd .split { display: grid; align-items: center; padding: 0; }
+  .bd .split { height: 30px; font-size: 14px; color: var(--white); }
+  .bd .split .n { text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bd .split .r, .bd .head .r { text-align: left; }
+  .bd .head > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Many splits scroll inside the table; the header, TOTAL and the buttons stay put (like the board's list). */
+  #sl { overflow-y: auto; scrollbar-gutter: stable; border-bottom: 1px solid var(--rule); }
+  #right .bd .head, #right .bd .total { padding-right: var(--rgut, 0px); }
+  .bd .gold { color: rgb(255, 205, 50); }
+  .barc { position: relative; height: 10px; margin-left: 16px; }
+  .barc::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--faint); }
+  .barc i { position: absolute; top: 0; height: 10px; }
+  .bd .split.total { border-top: none; border-bottom: 1px solid var(--rule); font-weight: 500; }
+  .acts { display: flex; gap: 26px; padding: 14px 0 0; align-items: center; }
+  .btn { font-size: 14px; font-weight: 500; color: var(--white); cursor: pointer; letter-spacing: .04em; white-space: nowrap; }
+  .btn:hover { color: var(--hover); } .btn.off { color: var(--grey); cursor: default; }
+  .status { padding: 8px 0; font-size: 12px; color: var(--white); min-height: 26px; }
+  #switches { position: absolute; right: 0; display: flex; gap: 48px; }
+  .tg { font-size: 14px; font-weight: 500; letter-spacing: .04em; color: var(--white); cursor: pointer; text-transform: uppercase; white-space: nowrap; }
+  .tg:hover { color: var(--hover); }
+  .tg b { font-weight: 500; margin-left: 12px; } .tg b.off { color: var(--grey); }
+
+  /* ---- The game's pause menu (drawn from docs/mocks/T-0622/pause-menu.jpg) ---- */
+  #pause .logo { position: absolute; left: 59px; top: 63px; width: 356px; height: 159px; }
+  .plist div { position: absolute; left: 74px; font-weight: 400; color: var(--white); cursor: pointer; white-space: nowrap; line-height: 1; transition: color .2s; }
+  .plist div:hover { color: var(--hover); }
+  .plist div:active { color: var(--pressed); }
+  /* ---- Back in the game / at the title screen ---- */
+  #game .shot { position: absolute; inset: 0; background: #1b2218 url("T-0622/pause-world.jpg") center / cover no-repeat; }
+  #game .shot.title { background: #000 url("T-0622/title-screen.jpg") left center / cover no-repeat; }
+  #game .hint { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); font-size: 14px; color: #000; background: var(--note); padding: 4px 12px; white-space: nowrap; }
+  #game .hint::before { content: "MOCK: "; font-weight: 500; }
+
+  .badge { position: absolute; width: 18px; height: 18px; border-radius: 9px; background: var(--note); color: #000; font-size: 11px; font-weight: 500; text-align: center; line-height: 18px; pointer-events: none; z-index: 8; }
+  .hidenotes .badge { display: none; }
+  ol.legend { max-width: 1100px; font-size: 13px; color: #aaa; line-height: 1.55; padding-left: 22px; }
+  ol.legend li::marker { color: var(--note); }
+  .toast { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); font-size: 13px; color: #000; background: var(--note); padding: 3px 10px; opacity: 0; transition: opacity .4s; z-index: 10; white-space: nowrap; }
+  .toast::before { content: "MOCK: "; font-weight: 500; }
+  .toast.show { opacity: 1; }
+
+  /* ---- Notes for the author ---- */
+  .emptyline { padding: 6px 0; color: var(--dim); font-size: 14px; letter-spacing: .02em; }
+  .notes { max-width: 1100px; font-size: 13px; color: #bbb; line-height: 1.6; }
+  .notes b { color: #fff; font-weight: 500; }
+  .notes ul, .notes ol { padding-left: 22px; margin: 4px 0 10px; }
+  .notes li { margin-bottom: 4px; }
+  .notes .rec { color: var(--yellow); }
+  .shots { display: flex; flex-wrap: wrap; gap: 14px; }
+  .shots figure { margin: 0; width: 320px; }
+  .shots img { width: 320px; border: 1px solid #333; display: block; }
+  .shots figcaption { font-size: 12px; color: #999; margin-top: 4px; }
+</style>
+</head>
+<body>
+<h1>An empty board - mock (three versions)</h1>
+<p class="sub">The Runs tab of the okayed fullscreen menu when the board has no runs - here MY RUNS on Hard before your first Hard run. Switch <b>Empty board</b> to compare: <b>Today</b> (as built: the right side says to pick a run when there is none), <b>A</b> (the right side is gone: no heading, no divider - the board alone says NO RUNS YET.), <b>B</b> (the right side stays as an empty space with its divider, so nothing moves when your first run appears; the board alone says NO RUNS YET.). <b>Board with runs</b> shows the normal tab for comparison. Sample data only.</p>
+<div class="bar">
+  <div class="grp" id="gRes"><span>Screen:</span><button data-res="1920" class="on">1920 x 1080</button><button data-res="1280">1280 x 720</button><button data-res="1024">1024 x 768 (4:3)</button></div>
+  <div class="grp"><button id="showPause">Show the pause menu</button></div>
+</div>
+<div class="bar">
+  <div class="grp" id="gSplits"><span>Splits:</span><button data-n="6" class="on">6</button><button data-n="20">20</button></div>
+  <div class="grp" id="gState"><span>State:</span><button data-state="normal" class="on">Normal</button><button data-state="running">Run in progress</button></div>
+  <div class="grp" id="gEmpty"><span>Empty board:</span><button data-e="today">Today</button><button data-e="A" class="on">A: no right side</button><button data-e="B">B: empty right side</button><button data-e="off">Board with runs</button></div>
+  <label><input type="checkbox" id="practice"> Practice file loaded (more tabs)</label>
+  <div class="grp" id="gSize"><span>Size:</span><button data-size="fit" class="on">Fit the page</button><button data-size="real">Real pixels</button></div>
+  <label><input type="checkbox" id="guidesBox"> Edges</label>
+  <label><input type="checkbox" id="notes" checked> Notes</label>
+</div>
+<p id="readout"></p>
+<div id="fit"><div id="frame">
+
+  <div class="view on" id="menu">
+    <div class="bg"></div>
+    <div class="world" id="mWorld" style="display:none"></div>
+    <svg class="edge" id="mEdge" style="display:none"></svg>
+    <div id="brand">FOREST OVERLAY <i>V0.24.454</i><span class="mp" id="mpNote"></span></div>
+    <div id="topright">
+      <span class="btn" id="editHud">EDIT HUD</span>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div id="content">
+      <div id="runs">
+        <div id="strip">
+          <div class="r1"><div class="pick big" id="cats"></div><span id="startSlot1" style="margin-left:auto"></span></div>
+          <div class="r2" id="r2">
+            <div class="field" id="fDiff">DIFFICULTY <div class="dd" id="ddDiff"><span class="v"></span><div class="menu"></div></div></div>
+            <div class="field">PLANE SPAWN <div class="dd" id="ddSpawn"><span class="v"></span><div class="menu"></div></div></div>
+            <div class="field">COMPARE TO <div class="dd" id="ddCmp"><span class="v"></span><div class="menu"></div></div></div>
+            <div class="primary" id="start">START RUN</div>
+          </div>
+        </div>
+        <div class="col" id="left">
+          <div class="sect">BOARD <div class="pick small" id="filters"><span class="sel" data-f="top">TOP TIMES</span><span data-f="recent">RECENT</span><span data-f="mine">MY RUNS</span></div></div>
+          <div class="head"><span>#</span><span>RUNNER</span><span class="r">TIME</span><span class="r">DELTA</span></div>
+          <div id="pinned" style="display:none"></div>
+          <div id="list"></div>
+          <div class="acts lacts"><span class="link" id="siteBoard"></span></div>
+          <div class="status" id="lstatus"></div>
+        </div>
+        <div id="vdiv"></div>
+        <div class="col" id="right"></div>
+        <div id="switches">
+          <span class="tg" data-on="1">UPLOAD TO THE WEBSITE<b></b></span>
+          <span class="tg" data-on="1">SEND PROBLEM REPORTS<b></b></span>
+        </div>
+      </div>
+      <div id="other" class="placeholder" style="display:none"></div>
+    </div>
+    <div id="back"><span class="key">ESC</span><span id="backWord">BACK</span></div>
+    <div id="guides"></div>
+  </div>
+
+  <div class="view" id="pause">
+    <div class="world" id="pWorld"></div>
+    <svg class="edge" id="pEdge"></svg>
+    <img class="logo" src="T-0622/pause-logo.jpg" alt="THE FOREST">
+    <div class="plist" id="plist">
+      <div data-a="continue" style="top:339px;font-size:44px">CONTINUE</div>
+      <div data-a="options" style="top:384px;font-size:44px">OPTIONS</div>
+      <div data-a="overlay" id="pEntry" style="top:429px;font-size:44px">FOREST OVERLAY</div>
+      <div data-a="exitmain" style="top:499px;font-size:33px">EXIT TO MAIN MENU</div>
+      <div data-a="exitwin" style="top:733px;font-size:18px;font-weight:500">EXIT TO WINDOWS</div>
+    </div>
+  </div>
+
+  <div class="view" id="game"><div class="shot" id="gameShot"></div><div class="hint" id="gameHint"></div></div>
+
+  <div class="badge" data-view="menu" data-for="#brand">1</div>
+  <div class="badge" data-view="menu" data-for="#topright">2</div>
+  <div class="badge" data-view="menu" data-for="#tabs">3</div>
+  <div class="badge" data-view="menu" data-for="#content">4</div>
+  <div class="badge" data-view="menu" data-for="#back">5</div>
+  <div class="badge" data-view="pause" data-for="#pEntry">6</div>
+  <div class="toast" id="toast"></div>
+</div></div>
+<ol class="legend">
+  <li><b>Title row</b>, small, top-left: the tool's name and version (what runners quote in a problem report). In multiplayer it adds "the game is not paused" - the one place the menu differs (not drawn here).</li>
+  <li><b>EDIT HUD</b>, top-right, small: closes this menu into the HUD editor over the game (still paused, clicks still kept from the game); leaving the editor comes back here. No MODE picker for now: panels and the search menu wait for their redesign.</li>
+  <li><b>Tabs</b> at the game's tab size (Options' DISPLAY / GRAPHICS / GAMEPLAY), yellow for the open one. With the practice file loaded the row is longer: it steps down a size when it would not fit (try 4:3 with the practice file).</li>
+  <li><b>The tab</b>, inside the game's margins: 72 units from each side (97 px at 1080p), like the Options rows and the pause list. Everything starts on that one left edge: FOREST OVERLAY, RUNS, the run setup, BOARD and the board's rows. The switches sit on BACK's line at the right. Tick <b>Edges</b> to see it. A tab longer than the screen scrolls inside this area; the title row, the tabs and BACK stay put.</li>
+  <li><b>BACK</b> where the game's Options has it (bottom-left), with its key. From the pause menu it goes back to the list; from F2 straight back to where you were. No X: one way out, like the game.</li>
+  <li><b>The pause menu entry</b> is already in the game (since the redesign), under OPTIONS, the game's own button style. Only what it opens changes: this fullscreen menu instead of the window over the blurred world.</li>
+</ol>
+
+<h2>Notes for the author</h2>
+<div class="notes">
+  <p><b>Revision 10 (2026-12-11)</b>: On another runner's run the columns are SPLIT, THEM, your pick, SEGMENT: your time sits beside the segment delta it makes. EDIT HUD sits on FOREST OVERLAY's line in the same size and weight (same baseline, same 72-unit inset from its edge). With the practice file loaded the tab row steps down a size to fit, and it kept its top edge, so the space went under it. The row is now centred on a fixed line: the gap above and below the tabs is the same at every tab size.</p>
+  <p><b>Revision 9 (2026-12-11)</b>:</p>
+  <ul>
+    <li><b>Lines on YOU and the picked row</b>: the line colour was see-through, so over YOU's or the picked row's colour it looked different from the same line over black (top and bottom of those rows did not match). The table lines are now one solid colour - the same over anything.</li>
+    <li><b>One YOU</b>: no second YOU above the list. Your own row sticks to the bottom edge of the board while #23 is below the view, sits in its place when you scroll to it, and sticks to the top edge once you scroll past it.</li>
+  </ul>
+  <p><b>Revision 8 - the row lines, again (2026-12-11)</b>: revision 7 still doubled lines once a list was scrolled - the top row's line then sat under the heading's (or YOU's) line, the bottom row's on TOTAL's. Now every row draws only its top line and the headings draw none (the line under a heading is the first row's), each list's frame draws one line at its bottom, and the lists move a whole row at a time - so no two lines meet at any scroll position. Every line is the same colour and one pixel.</p>
+  <p><b>Revision 7</b>:</p>
+  <ul>
+    <li><b>Every line is one style and drawn once</b>. Before, two lines met in places (a row's line on top of the list's frame line, or on TOTAL's), which looked thicker, and YOU's and the picked row's colour ran under their own line, so it looked lighter or vanished. Now a row's line sits on its top edge and never under the first or last row, so it cannot double up with the heading line, YOU's line, the frame or TOTAL. A row's colour stops at its line, so every line looks the same over every row.</li>
+    <li><b>No bars in the comparison</b>: the room goes to the columns, which are a little wider.</li>
+    <li><b>Scroll bars</b>: a flat, square block on a faint track, no rounding and no arrows, in the board, the splits and the open dropdowns. The build replaces IMGUI's rounded bars everywhere in the menu.</li>
+  </ul>
+  <p><b>Okayed in revision 6</b>: every delta from your side (+ red = you lose time), the board column DELTA; the categories on START RUN's centre line with even gaps; the filters at BOARD's size; one style for the action words; names in capitals; row lines on.</p>
+  <p><b>Okayed in revision 5</b>: the filters beside BOARD and the website link under it, both tables' headings on one line; lines under the headings and under YOU; both tables end on one line; rows snap.</p>
+  <p><b>Okayed in revision 4</b>: two rows; Compare to drives the picked run too; every column left-aligned, nothing cut off (4:3 drops BEST SEGMENT); 20 splits scroll inside the table; no YOU line beside BOARD.</p>
+  <p><b>Okayed in revision 3</b>: the board / picked-run line and the line under TOTAL; the switches on BACK's line; RESTART RUN in a run, WATCH just ends it; the open dropdown drawn over its box; boxes fit the longest choice; fewer mock controls.</p>
+  <p><b>Okayed in revision 2</b>: black only; the small title row without MODE (only the one window until panels and the search menu are redesigned); the game's tab size; BACK bottom-left with ESC, no X; Esc after F2 goes back to the game; F2 at the title screen opens it, Esc closes; EDIT HUD out to the editor and back; the HUD hidden while open; nothing locked in a run (RESTART RUN and WATCH end it; the board, settings and COMPARE do not); the picked run's one-line header; dropdowns list only the other choices; one left edge.</p>
+  <p><b>Earlier decisions</b> (decisions.md): the pause entry is full size under OPTIONS, worded FOREST OVERLAY; Esc goes back one level like the game's Options, a focused text box takes the first Esc; if the pause menu closes while the overlay is open, the next pause opens back in the overlay (you, 2026-12-09). Every label in capitals. During an official run the game's own pause rules apply to the timer.</p>
+  <p><b>Sizes</b>: everything is in the game's menu units (the screen is 800 high at every resolution), so the menu scales with the screen height exactly like the game's menus. Body text is 14 units: 18.9 px at 1080p, 12.6 px at 720p, 13.4 px at 768 - the game's own option rows are 12. "Real pixels" shows each size at its true size.</p>
+  <p><b>Reference shots</b> (v0.24.454, 2026-12-11, in <code>docs/mocks/T-0622/</code>):</p>
+  <div class="shots">
+    <figure><img src="T-0622/game-options.jpg" alt=""><figcaption>The game's Options from the title screen: black, big tabs top-left, yellow heading, BACK bottom-left. (The 0.00 is the overlay's timer showing through.)</figcaption></figure>
+    <figure><img src="T-0622/pause-menu.jpg" alt=""><figcaption>The game's pause menu with the FOREST OVERLAY entry under OPTIONS, as it is today.</figcaption></figure>
+    <figure><img src="T-0622/one-window-from-pause-today.jpg" alt=""><figcaption>Today: the entry opens the one window, nearly the screen's size, over the blurred world.</figcaption></figure>
+    <figure><img src="T-0622/one-window-runs-today.jpg" alt=""><figcaption>Today: the one window by F2 at the title screen, the run file's Runs tab.</figcaption></figure>
+    <figure><img src="T-0622/title-screen.jpg" alt=""><figcaption>The title screen, where F2 opens the menu too.</figcaption></figure>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("show"), 2600); }
+
+// ---------------- The frame: screen size, view, where it was opened from ----------------
+const RES = { "1920": [1920, 1080], "1280": [1280, 720], "1024": [1024, 768] };
+let res = "1920", view = "menu", from = "game", backdrop = "black", sizeMode = "fit", practice = false, tab = "RUNS";
+const MARGIN = 72;           // the game's left edge: Options rows and the pause list sit 72-76 units in
+const ART = 210;             // what the pause art's torn edge and world take at the right
+function W() { return Math.round(800 * RES[res][0] / RES[res][1]); }
+function unitPx() { return RES[res][1] / 800; }
+
+// The torn brush edge of the pause menu: black from the left to a ragged line.
+function tornEdge(svg, w, xTop, xBottom) {
+  let pts = [[0, 0]], y = 0, k = 0;
+  while (y < 800) {
+    const t = y / 800, x = xTop + (xBottom - xTop) * t;
+    const j = Math.sin(k * 12.9898) * 43758.5453, r = j - Math.floor(j);
+    pts.push([x + (r - 0.5) * 22 + (k % 7 === 0 ? 18 : 0), y]);
+    y += 6 + r * 10; k++;
+  }
+  pts.push([xBottom, 800], [0, 800]);
+  svg.setAttribute("viewBox", `0 0 ${w} 800`);
+  svg.setAttribute("preserveAspectRatio", "none");
+  svg.innerHTML = `<polygon fill="#000" points="${pts.map(p => p.join(",")).join(" ")}"/>`;
+}
+
+const TABS_RUN = ["RUNS", "INVENTORY", "100%", "DEATHS", "SETTINGS", "UPDATES"];
+const TABS_PRACTICE = ["PRACTICE", "MAP", "RUNS", "INVENTORY", "100%", "DEATHS", "VIEWS", "SETTINGS", "UPDATES"];
+function drawTabs(avail) {
+  const list = practice ? TABS_PRACTICE : TABS_RUN, el = $("tabs");
+  if (!list.includes(tab)) tab = "RUNS";
+  el.innerHTML = list.map(t => `<span class="tab ${t === tab ? "sel" : ""}">${t}</span>`).join("");
+  // The game's tab size (30) when the row fits; else the largest step that does.
+  for (const [size, gap] of [[30, 44], [26, 34], [22, 26], [19, 20]]) {
+    el.style.fontSize = size + "px"; el.style.gap = gap + "px"; el.dataset.size = size;
+    if (el.scrollWidth <= avail) break;
+  }
+}
+$("tabs").onclick = e => { if (e.target.classList.contains("tab")) { tab = e.target.textContent; layout(); } };
+
+function layout() {
+  const w = W(), right = backdrop === "art" ? w - ART : w - MARGIN, cw = right - MARGIN;
+  $("frame").style.width = w + "px";
+  // Backdrop
+  $("mWorld").style.display = $("mEdge").style.display = backdrop === "art" ? "" : "none";
+  $("mWorld").style.left = (w - ART - 60) + "px";
+  if (backdrop === "art") tornEdge($("mEdge"), w, w - ART + 40, w - ART + 10);
+  $("pWorld").style.left = "480px";
+  tornEdge($("pEdge"), w, 733, 533);
+  // Title row, tabs, BACK
+  const B = $("brand"); B.style.left = MARGIN + "px";
+  $("mpNote").innerHTML = from === "mp" ? "MULTIPLAYER: THE GAME IS <b>NOT PAUSED</b>" : "";
+  const TR = $("topright"); TR.style.right = (w - right) + "px";
+  const T = $("tabs"); T.style.left = MARGIN + "px"; T.style.top = "56px"; drawTabs(cw);
+  const BK = $("back"); BK.style.left = MARGIN + "px"; BK.style.top = "730px";
+  $("backWord").textContent = "BACK";
+  // The tab's area
+  const C = $("content"), top = 126, bottom = 712;
+  C.style.left = MARGIN + "px"; C.style.width = cw + "px"; C.style.top = top + "px"; C.style.height = (bottom - top) + "px";
+  $("runs").style.display = tab === "RUNS" ? "" : "none";
+  $("other").style.display = tab === "RUNS" ? "none" : "";
+  $("other").textContent = tab + ": THE TAB'S CONTENTS ARE UNCHANGED IN THIS STEP (THIS MOCK SHOWS THE FRAME; THE RUNS TAB IS THE SAMPLE).";
+  if (tab === "RUNS") layoutRuns(cw, bottom - top);
+  // The edges
+  $("guides").innerHTML = `<div style="left:${MARGIN}px;top:20px;width:${cw}px;height:752px"></div>
+    <span style="left:${MARGIN + 4}px;top:776px">EDGE ${MARGIN} UNITS = ${Math.round(MARGIN * unitPx())} PX AT ${RES[res][0]} x ${RES[res][1]}</span>
+    <span style="left:${MARGIN + cw / 2 - 90}px;top:776px">TAB AREA ${cw} x ${bottom - top} UNITS</span>`;
+  $("game").querySelector(".shot").className = "shot" + (from === "title" ? " title" : "");
+  fit(); placeBadges(); readout();
+}
+
+let narrow = false, ROWS = 12;
+function layoutRuns(cw, h) {
+  narrow = cw < 1100;
+  $("runs").classList.toggle("narrow", narrow);
+  // START RUN: at the end of the dropdowns; on a narrow screen up beside the categories.
+  $("startSlot1").appendChild($("start")); // START RUN on the categories' line at every size
+  draw();
+  // The switches sit on BACK's line at the right (BACK is at 730 on the screen, the tab area starts at 126).
+  const stripH = $("strip").offsetHeight, colTop = stripH + 16, swTop = 730 - 126 + 3, colH = h - colTop - 8;
+  const lw = narrow ? Math.round(cw * 0.47) : Math.round((cw - 40) / 2), rw = cw - lw - 40;
+  const L = $("left"), R = $("right");
+  L.style.left = "0px"; L.style.width = lw + "px"; L.style.top = colTop + "px"; L.style.height = colH + "px";
+  R.style.left = (lw + 40) + "px"; R.style.width = rw + "px"; R.style.top = colTop + "px"; R.style.height = colH + "px";
+  $("switches").style.top = swTop + "px";
+  // Both tables show ROWS rows and end on one line: the board's head + YOU + list = the splits' head + list + TOTAL.
+  ROWS = Math.max(4, Math.floor((colH - 32 - 30 - 30 - 1 - 34 - 26) / 30));
+  draw();
+  const V = $("vdiv"); V.style.left = (lw + 20) + "px"; V.style.top = colTop + "px"; V.style.height = colH + "px";
+  setGut();
+}
+function setGut() { const l = $("list"); $("left").style.setProperty("--gut", (l.offsetWidth - l.clientWidth) + "px"); }
+
+function fit() {
+  const w = W(), avail = document.body.clientWidth - 34;
+  const s = sizeMode === "real" ? unitPx() : Math.min(avail / w, 1.25);
+  $("frame").style.zoom = s; // zoom, not a transform: a 1-unit line lands on whole pixels, so every row line looks the same
+  $("fit").style.width = Math.min(w * s, avail) + "px"; $("fit").style.height = 800 * s + "px";
+  $("fit").style.overflowX = w * s > avail ? "auto" : "hidden";
+}
+function readout() {
+  const u = unitPx(), f = x => (x * u).toFixed(1).replace(/\.0$/, "");
+  const ts = +$("tabs").dataset.size;
+  $("readout").textContent = `${RES[res][0]} x ${RES[res][1]}: the screen is ${W()} x 800 units, 1 unit = ${u.toFixed(2)} px. Body text 14 units = ${f(14)} px; tabs ${ts} units = ${f(ts)} px; BACK 18 = ${f(18)} px; the game's option rows 12 = ${f(12)} px.`;
+}
+
+function setView(v) {
+  view = v;
+  document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === v));
+  if (v === "game") $("gameHint").textContent = from === "title" ? "BACK AT THE TITLE SCREEN. F2 OPENS THE MENU (CLICK HERE)." : "BACK IN THE GAME, RUNNING. F2 OPENS THE MENU, ESC THE PAUSE MENU (CLICK HERE).";
+  placeBadges();
+}
+function openMenu(how) {
+  from = how; markBar("gFrom", "from", how);
+  layout(); setView("menu");
+}
+// BACK, Esc, F2 while open: one level back, to where it was opened from.
+function back() {
+  if (textFocused) { textFocused = false; toast("Esc left the text box; the next one goes back"); return; }
+  if (from === "pause") { setView("pause"); toast("Back to the pause list (the game stays paused)"); }
+  else { setView("game"); toast(from === "title" ? "Back at the title screen" : from === "mp" ? "Back in the game" : "Back in the game; it runs again"); }
+}
+let textFocused = false;
+$("back").onclick = back;
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    e.preventDefault();
+    if (view === "menu" && document.querySelector(".dd.open")) document.querySelectorAll(".dd.open").forEach(d => d.classList.remove("open")); // an open list takes the first Esc
+    else if (view === "menu") back();
+    else if (view === "pause") { setView("game"); toast("The game's Esc: the pause menu closes"); }
+    else if (from !== "title") { setView("pause"); }
+  } else if (e.key === "F2") {
+    e.preventDefault();
+    if (view === "menu") back();
+    else if (view === "pause") openMenu("pause");
+    else openMenu(from === "title" ? "title" : from === "mp" ? "mp" : "game");
+  }
+});
+$("game").onclick = () => openMenu(from === "pause" ? "game" : from);
+$("plist").onclick = e => {
+  const a = e.target.dataset.a; if (!a) return;
+  if (a === "overlay") { e.target.style.color = "var(--pressed)"; setTimeout(() => { e.target.style.color = ""; openMenu("pause"); }, 220); }
+  else if (a === "continue") { setView("game"); toast("CONTINUE: back in the game"); }
+  else toast(e.target.textContent + ": the game's own, unchanged");
+};
+$("showPause").onclick = () => { if (from === "title") { from = "game"; markBar("gFrom", "from", "game"); layout(); } setView("pause"); };
+$("editHud").onclick = () => toast("Closes this menu into the HUD editor over the game (still paused); leaving it comes back here");
+
+function markBar(id, key, val) { document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle("on", b.dataset[key] === val)); }
+document.querySelectorAll("#gRes button").forEach(b => b.onclick = () => { res = b.dataset.res; markBar("gRes", "res", res); layout(); });
+document.querySelectorAll("#gSplits button").forEach(b => b.onclick = () => { makeData(+b.dataset.n); markBar("gSplits", "n", b.dataset.n); layout(); });
+document.querySelectorAll("#gSize button").forEach(b => b.onclick = () => { sizeMode = b.dataset.size; markBar("gSize", "size", sizeMode); fit(); placeBadges(); });
+document.querySelectorAll("#gEmpty button").forEach(b => b.onclick = () => { empty = b.dataset.e; markBar("gEmpty", "e", empty); if (empty === "off") { filter = "top"; selected = runs[6]; } else { filter = "mine"; } draw(); placeBadges(); });
+document.querySelectorAll("#gState button").forEach(b => b.onclick = () => { state = b.dataset.state; markBar("gState", "state", state); draw(); placeBadges(); });
+$("practice").onchange = e => { practice = e.target.checked; layout(); };
+$("guidesBox").onchange = e => { document.body.classList.toggle("showguides", e.target.checked); };
+$("notes").onchange = e => { document.body.classList.toggle("hidenotes", !e.target.checked); };
+
+// ---------------- The Runs tab: data and drawing as in docs/mocks/T-0545.html ----------------
+const SPLITS6 = ["CAVE 1", "CLIMBING AXE", "REBREATHER", "KEYCARD", "SINKHOLE", "END"];
+const SPLITS20 = ["PLANE", "CAVE 1", "FIRST AXE", "CAVE 1 EXIT", "CLIMBING AXE", "CAVE 5", "REBREATHER", "LAKE", "CAVE 2", "KEYCARD", "CAVE 3", "SINKHOLE ROPE", "SINKHOLE", "CAVE 4", "CAVE 6", "LAB DOOR", "LAB", "ARTIFACT", "ROOF", "END"];
+const W1 = ["birch","kelvin","timmy","cannibal","lizard","raft","yew","sapling","stick","axe","sled","flare","turtle","rabbit","pine","marigold","aloe","cone","cave","rope","yacht","geese","pond","lantern","moss"];
+const W2 = ["wood","main","_any","_skip","run","","42","er","_ttv","fan"];
+const names = []; for (let i = 0; i < 49; i++) names.push(W1[i % W1.length] + W2[(i * 7 + Math.floor(i / W1.length)) % W2.length]);
+names.splice(22, 0, "YOU");
+function rnd(i, k) { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); }
+function sum(a) { return a.reduce((x, y) => x + y, 0); }
+// Sample data only, rebuilt for 6 or 20 splits (the same total, 27:41.300 for you).
+let SPLITS, MYSEGS, BESTSEG, runs, me, mine;
+function makeData(n) {
+  SPLITS = n === 20 ? SPLITS20 : SPLITS6;
+  if (n === 20) { const raw = SPLITS.map((_, k) => 0.6 + 0.8 * rnd(99, k)); MYSEGS = raw.map(x => x * 1661.3 / sum(raw)); BESTSEG = MYSEGS.map((x, k) => k % 4 === 1 ? x : x * (0.965 + 0.03 * rnd(98, k))); }
+  else { MYSEGS = [212.4, 301.9, 288.0, 402.7, 255.6, 200.7]; BESTSEG = [209.8, 301.9, 279.5, 398.0, 255.6, 196.2]; }
+  runs = names.map((nm, i) => {
+    if (nm === "YOU") return { name: nm, segs: MYSEGS.slice(), date: "2026-12-09", me: true, whenSet: 17 };
+    const target = 1500 + i * 7.1 + rnd(i, 0) * 6;
+    const segs = MYSEGS.map((s, k) => s * (0.88 + rnd(i, k + 1) * 0.24));
+    const t = sum(segs);
+    return { name: nm, segs: segs.map(s => s * target / t), date: "2026-12-" + String(1 + Math.floor(rnd(i, 9) * 10)).padStart(2, "0"), whenSet: Math.max(1, i + 1 - Math.floor(rnd(i, 7) * 5)) };
+  });
+  runs.forEach(r => r.total = sum(r.segs));
+  runs.sort((a, b) => a.total - b.total);
+  runs.forEach((r, i) => r.rank = i + 1);
+  me = runs.find(r => r.me);
+  mine = [me].concat([1, 2, 3].map(k => ({ name: "YOU", mineOnly: true, rank: "", date: "2026-12-0" + (9 - k),
+    segs: MYSEGS.map((s, j) => s * (1 + k * 0.015 + (j === 2 ? 0.03 : 0))), whenSet: null })));
+  mine.forEach(r => r.total = sum(r.segs));
+  selected = runs[6]; compared = null;
+}
+
+const dec = 2;
+function fmt(s, d = 3) { const m = Math.floor(s / 60), x = s - m * 60; return m + ":" + (x < 10 ? "0" : "") + x.toFixed(d); }
+function tiny(d) { return Math.abs(d) < 0.5 * Math.pow(10, -dec); }
+function dfmt(d) { if (tiny(d)) return "±" + (0).toFixed(dec); return (d < 0 ? "−" : "+") + (Math.abs(d) >= 60 ? fmt(Math.abs(d), dec) : Math.abs(d).toFixed(dec)); }
+function dcls(d) { return tiny(d) ? "zero" : d < 0 ? "ahead" : "behind"; }
+
+const CATS = { "ANY%": { d: ["NORMAL", "HARD"], s: "GEESE LAKE" }, "ALL STORY ITEMS": { d: ["NORMAL"], s: "CAVE 4" }, "GLITCHLESS": { d: ["PEACEFUL", "NORMAL", "HARD"], s: "GEESE LAKE" } };
+const SPAWNS = ["Main Village South", "Cave 4", "Main Village North", "Center Village", "Geese Lake", "Camping Site", "Pond Camp", "Film Crew Camp", "Cave 2", "Sinkhole", "Yacht", "Main Village Southwest"].map(x => x.toUpperCase());
+let empty = "A";
+let cat = "ANY%", diff = "HARD", spawn = CATS["ANY%"].s, state = "normal", filter = "mine", selected, compared = null, cmpOwn = "MY BEST", mode = "ONE WINDOW";
+makeData(6);
+
+function drawCats() { $("cats").innerHTML = Object.keys(CATS).map(c => `<span class="${c === cat ? "sel" : ""}">${c}</span>`).join(""); }
+function boardName() { return cat + (CATS[cat].d.length > 1 ? " · " + diff : ""); }
+$("cats").onclick = e => { if (e.target.tagName === "SPAN") { cat = e.target.textContent; const C = CATS[cat]; diff = C.d.includes("NORMAL") ? "NORMAL" : C.d[0]; spawn = C.s; drawCats(); layout(); toast("Board: " + boardName()); } };
+
+function dropdown(el, items, cur, pick, mark) {
+  const lab = i => i + (mark && mark[i] ? `<i>${mark[i]}</i>` : "");
+  // A box is as wide as its longest choice, so it never jumps (author, revision 2).
+  const pre = el.querySelector(".pre");
+  el.querySelector(".v").innerHTML = items.filter(i => !i.startsWith("#")).map(i => `<span class="${i === cur ? "" : "hid"}">${lab(i)}</span>`).join("");
+  // The list: only the other choices (the pick is already in the box); a group heading with nothing left under it goes too.
+  const rest = items.filter(i => i !== cur).filter((i, k, a) => !i.startsWith("#") || (a[k + 1] && !a[k + 1].startsWith("#")));
+  el.querySelector(".menu").innerHTML = `<div class="mh">${pre ? pre.outerHTML : ""}${lab(cur)}</div>` + rest.map(i => i.startsWith("#") ? `<div class="g">${i.slice(1)}</div>` : `<div data-v="${i}">${lab(i)}</div>`).join("");
+  el.onclick = e => {
+    e.stopPropagation();
+    const it = e.target.closest(".menu > div");
+    if (it) { if (it.classList.contains("mh")) el.classList.remove("open"); else if (!it.classList.contains("g")) { el.classList.remove("open"); pick(it.dataset.v); } return; }
+    document.querySelectorAll(".dd.open").forEach(d => d !== el && d.classList.remove("open"));
+    el.classList.toggle("open");
+  };
+}
+document.addEventListener("click", () => document.querySelectorAll(".dd.open").forEach(d => d.classList.remove("open")));
+function drawDropdowns() {
+  const C = CATS[cat];
+  $("fDiff").style.display = C.d.length > 1 ? "" : "none";
+  dropdown($("ddDiff"), C.d, diff, v => { diff = v; draw(); toast("Board: " + boardName()); });
+  dropdown($("ddSpawn"), SPAWNS, spawn, v => { spawn = v; drawDropdowns(); }, { [C.s]: "SUGGESTED" });
+  const own = ["MY BEST", "MY LAST", "MY AVERAGE", "MY BEST SEGMENTS"];
+  const items = compared ? own.concat(["#FROM THE BOARD", compared.name.toUpperCase() + " " + fmt(compared.total)]) : own;
+  const cur = compared ? compared.name.toUpperCase() + " " + fmt(compared.total) : cmpOwn;
+  dropdown($("ddCmp"), items, cur, v => { if (own.includes(v)) { compared = null; cmpOwn = v; } draw(); toast("Compare to: " + v); });
+}
+function drawMode() { /* revision 2: no MODE picker until panels and the search menu are redesigned */ }
+
+function entry(r) {
+  const d = me.total - r.total; // your side: + (red) = you are behind them
+  const el = document.createElement("div");
+  el.className = "entry" + (typeof r.rank === "number" && r.rank <= 3 ? " p" + r.rank : "") + (r === me ? " me" : "") + (r === selected ? " sel" : "");
+  el.title = r.date;
+  el.innerHTML = `<span class="rank">${r.mineOnly ? "" : r.rank}</span><span class="name">${r.mineOnly ? "YOU · " + r.date.slice(5) : r.name}</span><span class="r">${fmt(r.total)}</span><span class="r d ${r === me ? "zero" : dcls(d)}">${r === me ? "" : dfmt(d)}</span>`;
+  el.onclick = () => { selected = r; draw(); };
+  return el;
+}
+function drawLeft() {
+  requestAnimationFrame(setGut);
+  const list = $("list"), pin = $("pinned"); list.innerHTML = ""; pin.innerHTML = ""; $("lstatus").innerHTML = "";
+  // No "YOU #23 · time" beside BOARD: your row pinned at the top of the list already says it (author, revision 4).
+  const rows = filter === "recent" ? runs.slice().sort((a, b) => b.date.localeCompare(a.date)) : filter === "mine" ? mine : runs;
+  if (empty !== "off") { list.innerHTML = '<div class="emptyline">NO RUNS YET.</div>'; list.style.height = ((ROWS + 1) * 30 + 1) + "px"; $("siteBoard").textContent = ""; return; }
+  rows.forEach(r => list.appendChild(entry(r)));
+  // No pinned copy of YOU: its own row sticks to the list's top or bottom edge (author, revision 8).
+  list.style.height = ((ROWS + 1) * 30 + 1) + "px";
+  $("siteBoard").textContent = (filter === "mine" ? (narrow ? "ON THE WEBSITE" : "ALL YOUR RUNS ON THE WEBSITE") : (narrow ? "ALL 214 ON THE WEBSITE" : "ALL 214 RUNS ON THE WEBSITE")) + " ↗";
+}
+function cmpTarget() {
+  if (compared) return { label: compared.name.toUpperCase(), segs: compared.segs };
+  if (cmpOwn === "MY LAST") return { label: "MY LAST", segs: mine[1].segs };
+  if (cmpOwn === "MY AVERAGE") return { label: "MY AVERAGE", segs: SPLITS.map((_, k) => sum(mine.map(m => m.segs[k])) / mine.length) };
+  if (cmpOwn === "MY BEST SEGMENTS") return { label: "MY BEST SEGMENTS", segs: BESTSEG };
+  return { label: "MY BEST", segs: me.segs };
+}
+function segBar(seg) { const w = Math.min(Math.abs(seg) / 40, 1) * 50;
+  return seg < 0 ? `<i style="right:50%;width:${w}%;background:var(--green)"></i>` : `<i style="left:50%;width:${w}%;background:var(--red)"></i>`; }
+function drawRight() {
+  const R = $("right");
+  R.style.visibility = empty === "A" ? "hidden" : ""; $("vdiv").style.visibility = empty === "A" ? "hidden" : "";
+  if (empty === "today") { R.innerHTML = '<div class="sect">PICKED RUN</div><div class="emptyline">NO RUN TO SHOW YET. PICK A RUN ON THE BOARD.</div>'; return; }
+  if (empty !== "off") { R.innerHTML = ""; return; }
+  const r = selected, run = state === "running", C = cmpTarget(), ct = sum(C.segs);
+  const sl = (rows, G) => `<div id="sl">${rows}</div>`;
+  let html, rows = "", a = 0, b = 0;
+  if (r === me || r.mineOnly) {
+    // Your own run against the Compare to pick. The VS column names the pick; on 4:3 the BEST SEGMENT column goes (gold segments stay gold).
+    const vs = "VS " + C.label.replace(/^MY /, "");
+    const G = narrow ? "grid-template-columns:minmax(0,1fr) 84px 84px 140px" : "grid-template-columns:minmax(0,1fr) 104px 104px 126px 160px";
+    html = `<div class="sect">${r === me ? "YOUR BEST" : "YOUR RUN"} <span class="aside">${r.date}${r === me ? " · #" + me.rank + " NOW, #" + me.whenSet + " WHEN SET" : ""}</span></div>
+      <div class="bd"><div class="head" style="${G}"><span>SPLIT</span><span class="r">TIME</span><span class="r">SEGMENT</span>${narrow ? "" : '<span class="r">BEST SEGMENT</span>'}<span class="r">${vs}</span></div>`;
+    r.segs.forEach((s, k) => { a += s; const gold = Math.abs(s - BESTSEG[k]) < 0.0005, seg = s - C.segs[k];
+      rows += `<div class="split" style="${G}"><span class="n">${SPLITS[k]}</span><span class="r">${fmt(a)}</span><span class="r ${gold ? "gold" : ""}">${fmt(s)}</span>${narrow ? "" : `<span class="r" style="color:var(--grey)">${fmt(BESTSEG[k])}</span>`}<span class="r ${dcls(seg)}">${dfmt(seg)}</span></div>`; });
+    html += sl(rows) + `<div class="split total" style="${G}"><span class="n">TOTAL</span><span class="r">${fmt(a)}</span><span></span>${narrow ? "" : `<span class="r" style="color:var(--grey)">${fmt(sum(BESTSEG))}</span>`}<span class="r ${dcls(a - ct)}">${dfmt(a - ct)}</span></div></div>
+      <div class="acts"><span class="btn" id="bWatch">WATCH</span></div><div class="status" id="rstatus"></div>`;
+  } else {
+    // A board run against the Compare to pick (was: always your best). The first time column names the pick.
+    const G = narrow ? "grid-template-columns:minmax(0,1fr) 90px 140px 90px" : "grid-template-columns:minmax(0,1fr) 120px 170px 120px";
+    html = `<div class="sect">#${r.rank} <span class="who">${r.name.toUpperCase()}</span> <span class="aside">${r.date} · #${r.whenSet} WHEN SET</span></div>
+      <div class="bd"><div class="head" style="${G}"><span>SPLIT</span><span class="r">THEM</span><span class="r">${C.label}</span><span class="r">SEGMENT</span></div>`;
+    SPLITS.forEach((n, k) => {
+      a += C.segs[k]; b += r.segs[k];
+      const seg = C.segs[k] - r.segs[k]; // your side: + (red) = you lose time to them here
+      rows += `<div class="split" style="${G}"><span class="n">${n}</span><span class="r">${fmt(b)}</span><span class="r">${fmt(a)}</span><span class="r ${dcls(seg)}">${dfmt(seg)}</span></div>`;
+    });
+    html += sl(rows) + `<div class="split total" style="${G}"><span class="n">TOTAL</span><span class="r">${fmt(b)}</span><span class="r">${fmt(a)}</span><span class="r ${dcls(a - b)}">${dfmt(a - b)}</span></div></div>
+      <div class="acts"><span class="btn" id="bCompare">${compared === r ? "COMPARING ✓" : "COMPARE"}</span>
+      <span class="btn" id="bWatch">WATCH</span></div>
+      <div class="status" id="rstatus"></div>`;
+  }
+  R.innerHTML = html;
+  // The split list is as tall as the board's list (TOTAL ends on the board's last line); past that it scrolls.
+  const L = $("sl"); L.style.height = (ROWS * 30 + 1) + "px";
+  R.style.setProperty("--rgut", (L.offsetWidth - L.clientWidth) + "px");
+  if ($("bCompare")) $("bCompare").onclick = () => { compared = compared === r ? null : r; draw(); $("rstatus").textContent = compared ? "YOUR NEXT RUN RACES " + r.name.toUpperCase() + "." : "BACK TO " + cmpOwn + "."; };
+  $("bWatch").onclick = () => toast(run ? "Ends your run (12:03.4), closes this menu; the replay plays in game" : "Closes this menu; the replay plays in game");
+}
+function drawStrip() {
+  const run = state === "running";
+  $("start").textContent = run ? "RESTART RUN" : "START RUN";
+}
+function draw() {
+  document.querySelectorAll("#filters span").forEach(s => s.classList.toggle("sel", s.dataset.f === filter));
+  drawCats(); drawStrip(); drawDropdowns(); drawMode(); drawLeft(); drawRight();
+}
+$("filters").onclick = e => { if (e.target.dataset.f) { filter = e.target.dataset.f; if (filter !== "mine" && empty !== "off") { empty = "off"; markBar("gEmpty", "e", "off"); } selected = filter === "mine" ? me : runs[6]; draw(); placeBadges(); } };
+$("siteBoard").onclick = () => toast("Opens " + boardName() + "'s board on the website");
+$("start").onclick = () => toast(state === "running" ? "Ends your run (12:03.4) and starts a new one: " + cat + " · " + diff + " · " + spawn : from === "title" ? "Starts a new game: " + cat + " · " + diff + " · " + spawn : "Asks first: leaving this game starts a new one (" + cat + ")");
+function drawSwitches() { document.querySelectorAll(".tg").forEach(t => { const on = t.dataset.on === "1"; const b = t.querySelector("b"); b.textContent = on ? "ON" : "OFF"; b.className = on ? "" : "off"; }); }
+document.querySelectorAll(".tg").forEach(t => t.onclick = () => { t.dataset.on = t.dataset.on === "1" ? "0" : "1"; drawSwitches(); });
+
+function placeBadges() {
+  const fr = $("frame").getBoundingClientRect(), sc = fr.width / W();
+  document.querySelectorAll(".badge").forEach(b => {
+    const t = document.querySelector(b.dataset.for);
+    if (!t || b.dataset.view !== view || !t.offsetParent) { b.style.display = "none"; return; }
+    b.style.display = ""; const r = t.getBoundingClientRect();
+    b.style.top = ((r.top - fr.top) / sc + Math.min(r.height / sc - 18, 20) / 2) + "px";
+    b.style.left = Math.max(2, (r.left - fr.left) / sc - 24) + "px";
+  });
+}
+window.onresize = () => { fit(); placeBadges(); };
+drawSwitches();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+layout();
+</script>
+</body>
+</html>
