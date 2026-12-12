@@ -100,7 +100,6 @@ namespace ForestOverlay.Data
         public float Lrt { get { return Recorder.Lrt; } }
         public int Next { get { return Sequence.Next; } }
         public bool OnlyEndLeft { get { return Sequence.OnlyEndLeft; } }
-        public Trigger Outstanding { get { return Sequence.Current; } }
 
         // --- who times it (Data/RunTiming's rules, applied) -----------------------
 
