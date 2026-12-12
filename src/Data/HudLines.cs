@@ -361,6 +361,18 @@ namespace ForestOverlay.Data
             return head + " - NOT VALID: " + why + more;
         }
 
+        /// Run mode's line in the game's bottom-left messages: nothing while
+        /// the run is valid (author 2026-12-09, T-0601: the "RUN MODE #n
+        /// (category) vN" line was too verbose; the code box names the run),
+        /// the NOT VALID line once a flag is up. "" (not null) so the
+        /// practice marker's short reason stays hidden during a run.
+        public static string RunMarker(int attempt, string label, string version,
+            System.Collections.Generic.IList<string> flags, int sessionFlags, int max)
+        {
+            if (flags == null || flags.Count == 0) return "";
+            return RunLineFit(attempt, label, version, flags, sessionFlags, max);
+        }
+
         /// The same line, never longer than max characters (T-0535): the
         /// head gives way first (version, then label, then "RUN MODE" ->
         /// "RUN"), the not-valid reason last, cut with "..".

@@ -6,6 +6,20 @@ namespace ForestOverlay.Tests
 {
     public class HudLinesTests
     {
+        // T-0601: a valid run prints no line in the game's messages; a
+        // flagged one keeps its NOT VALID line.
+        [Fact]
+        public void RunMarkerIsEmptyWhileTheRunIsValid()
+        {
+            int max = GameLinesState.MaxLineChars;
+            Assert.Equal("", HudLines.RunMarker(1, "Any%", "1", new List<string>(), 0, max));
+            Assert.Equal("", HudLines.RunMarker(1, "Any%", "1", null, 0, max));
+            Assert.Equal("", HudLines.Marker(false, "", HudLines.RunMarker(1, "Any%", "1", null, 0, max), "teleport"));
+            var flags = new List<string> { "the test bridge is on" };
+            Assert.Equal(HudLines.RunLineFit(1, "Any%", "1", flags, 0, max), HudLines.RunMarker(1, "Any%", "1", flags, 0, max));
+            Assert.Contains("NOT VALID", HudLines.RunMarker(1, "Any%", "1", flags, 0, max));
+        }
+
         [Fact]
         public void RunLineNamesTheNewestActionThenModApi()
         {
