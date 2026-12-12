@@ -1,8 +1,12 @@
 """Release bump: set the version in ForestOverlay.csproj + src/Plugin.cs and add
 the CHANGELOG.md section, keeping each file's BOM and line endings.
 
-    python scripts/bump.py 0.24.248 "First bullet." "Second bullet."
-    python scripts/bump.py 0.24.248 -f notes.md      # bullets from a file ("- ..." lines)
+    python scripts/bump.py 0.24.248 "New: First bullet." "Fixed: Second bullet."
+    python scripts/bump.py 0.24.248 -f notes.md      # bullets from a file, one "- Group: ..." line each
+
+Every bullet starts with its group - New:, Changed: or Fixed: - and an untagged one is refused
+(T-0610): promote.py folds the pre-release sections since the last stable release into one grouped
+changelog by those tags.
     python scripts/bump.py --by lane-2 0.24.248 "..."  # the release lock's holder (default main)
 
 One plugin release at a time (T-0508): before it edits anything it takes the shared release lock
@@ -49,6 +53,25 @@ def holder(argv):
     return "main", list(argv)
 
 
+GROUPS = ("New", "Changed", "Fixed")
+
+
+def tagged_bullets(lines):
+    """['- New: text', ...] from raw bullet lines; exits naming the first one without a group tag."""
+    out = []
+    for raw in lines:
+        raw = raw.strip()
+        if not raw:
+            continue
+        text = raw[1:].strip() if raw[0] in "-*" else raw
+        m = re.match(r"(%s)\s*:\s*(\S.*)$" % "|".join(GROUPS), text, re.I)
+        if not m:
+            sys.exit('bullet without a group: "%s" - start it with New:, Changed: or Fixed: '
+                     "(promote.py groups the milestone's changelog by it)" % text[:60])
+        out.append("- %s: %s" % (m.group(1).capitalize(), m.group(2).strip()))
+    return out
+
+
 def take_release_lock(by):
     import loop as L
     try:
@@ -66,9 +89,10 @@ def main():
         sys.exit(__doc__)
     new = argv[1]
     if argv[2] == "-f":
-        bullets = open(argv[3], encoding="utf-8").read().strip()
+        lines = open(argv[3], encoding="utf-8").read().splitlines()
     else:
-        bullets = "\n".join("- " + b.strip().lstrip("- ") for b in argv[2:])
+        lines = argv[2:]
+    bullets = "\n".join(tagged_bullets(lines))
     if not bullets:
         sys.exit("no changelog bullets")
 

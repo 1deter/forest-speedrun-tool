@@ -34,12 +34,16 @@ build; the author's install ends each release on the Release asset (step 5).
 3. **Changelog bullets**: a few short runner-facing lines in plain words,
    no internals (`CHANGELOG.md` shows them; "What's new in vX" in game).
    A number in a bullet is measured, never estimated (gotcha 44).
+   Start every bullet with its group - `New:`, `Changed:` or `Fixed:` -
+   (`bump.py` refuses an untagged one): the author's promote of a milestone
+   (`promote.py`) folds every pre-release since the last stable one into one
+   grouped changelog by those tags (T-0610).
 
 4. **Bump, build, test, commit - one `&&` chain** so a failed step stops
    it (gotcha 65; a script edit that belongs to the release goes in the
    same chain):
    ```bash
-   python scripts/bump.py 0.24.N "Bullet one." "Bullet two." && dotnet build -c Release -p:ForestManagedPath="G:\SteamLibrary\steamapps\common\The Forest\TheForest_Data\Managed" && dotnet test tests/ForestOverlay.Tests/ForestOverlay.Tests.csproj && git add CHANGELOG.md ForestOverlay.csproj src/Plugin.cs tasks/tasks.jsonl docs/tasks.md && git commit -m "v0.24.N: <summary>" && git tag v0.24.N && git push origin main v0.24.N
+   python scripts/bump.py 0.24.N "New: Bullet one." "Fixed: Bullet two." && dotnet build -c Release -p:ForestManagedPath="G:\SteamLibrary\steamapps\common\The Forest\TheForest_Data\Managed" && dotnet test tests/ForestOverlay.Tests/ForestOverlay.Tests.csproj && git add CHANGELOG.md ForestOverlay.csproj src/Plugin.cs tasks/tasks.jsonl docs/tasks.md && git commit -m "v0.24.N: <summary>" && git tag v0.24.N && git push origin main v0.24.N
    ```
    (stage the change itself first if it is not committed yet;
    `-f notes.md` instead of bullets for longer notes; commit message
