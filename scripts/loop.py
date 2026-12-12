@@ -395,9 +395,7 @@ def pick(run, tasks, events=()):
     if b.get("unattended"):
         skip |= unattended_skip(tasks, b.get("target"))
     skip |= lane_skip(events, tasks, lane)
-    # The loop's own work: this run's rounds and any round a crashed run left open (resumed, as before).
-    own = {r["task"] for r in run["rounds"]} | {x["task"] for r in runs(events) for x in r["rounds"] if not x["end"]}
-    skip |= session_skip(tasks, lane, own)
+    skip |= session_skip(tasks, lane, own_tasks(events, lane, run))
     return T.pick_next(tasks, bridge=b.get("bridge", False), by=lane_worker(lane), skip=skip)
 
 
@@ -458,13 +456,42 @@ def lane_skip(events, tasks, lane):
     return skip
 
 
-def session_skip(tasks, lane, own=()):
+def own_tasks(events, lane, run=None):
+    """The lane's own work: the run's rounds and any round a crashed run of this lane left open (resumed)."""
+    ids = {x["task"] for r in runs(events, lane) for x in r["rounds"] if not x["end"]}
+    return ids | ({r["task"] for r in run["rounds"]} if run else set())
+
+
+SESSION_IDLE_DAYS = 1  # an in-progress task untouched longer than this is abandoned, not another session's
+
+
+def recently_active(t, today=None):
+    """The task's log moved today or within SESSION_IDLE_DAYS (log dates are days)."""
+    days = [e.get("at", "")[:10] for e in t.get("log") or [] if e.get("at")]
+    if not days:
+        return False
+    today = today or datetime.date.today()
+    try:
+        last = datetime.date.fromisoformat(max(days))
+    except ValueError:
+        return False
+    return (today - last).days <= SESSION_IDLE_DAYS
+
+
+def held_elsewhere(tasks, own=(), today=None):
+    """Tasks in progress that the lane did not take and that moved recently: another session's work
+    (interactive sessions work as `main` too, so the owner cannot tell them apart)."""
+    return {t["id"]: (0, t) for t in tasks if t["status"] == "in-progress" and t["id"] not in own
+            and recently_active(t, today)}
+
+
+def session_skip(tasks, lane, own=(), today=None):
     """What every lane passes over because another session holds it (R-0046, author 2026-12-12): every task in
-    progress that this run did not take (interactive sessions work as `main` too, so the owner cannot tell
-    them apart), each todo task whose scope overlaps one of those, and needs-bridge tasks while someone else
-    holds the game lock. own: the ids this run's rounds took."""
+    progress that the lane did not take and that moved in the last SESSION_IDLE_DAYS (an older one is
+    abandoned and stays pickable), each todo task whose scope overlaps one of those, and needs-bridge tasks
+    while someone else holds the game lock. own: own_tasks()."""
     me = lane_worker(lane)
-    busy = {t["id"]: (0, t) for t in tasks if t["status"] == "in-progress" and t["id"] not in own}
+    busy = held_elsewhere(tasks, own, today)
     skip = set(busy)
     if busy:
         skip |= {t["id"] for t in tasks if t["status"] == "todo" and lane_conflict(t, busy)}
@@ -849,7 +876,12 @@ def cmd_begin(events, tasks, max_rounds=MAX_ROUNDS, bridge=False, by="main", max
         lines += ["  %s %s\n    Q: %s" % (t["id"], t["title"], t["question"]) for t in parked]
     else:
         lines.append("no parked questions")
-    lines += tier_lines(tasks, max_rounds, bridge, lane_worker(lane), lane_skip(events, tasks, lane))
+    held = sorted(held_elsewhere(tasks, own_tasks(events, lane)))
+    if held:
+        lines.append("in progress in another session (passed over, with every task sharing a scope file): "
+                     + ", ".join(held))
+    lines += tier_lines(tasks, max_rounds, bridge, lane_worker(lane),
+                        lane_skip(events, tasks, lane) | session_skip(tasks, lane, own_tasks(events, lane)))
     lines.append("next: `python scripts/loop.py next`")
     return new, lane_text("\n".join(lines), lane), 0
 
@@ -1220,7 +1252,8 @@ def chain_pool(events, tasks, ch):
     """pool() for the chain's lane: its worker, and what the lane passes over (T-0508)."""
     b = ch["begin"]
     lane = lane_of(b)
-    return pool(tasks, b.get("bridge", False), b.get("target"), lane_worker(lane), lane_skip(events, tasks, lane))
+    return pool(tasks, b.get("bridge", False), b.get("target"), lane_worker(lane),
+                lane_skip(events, tasks, lane) | session_skip(tasks, lane, own_tasks(events, lane)))
 
 
 def progress_text(tasks, ch, events=()):

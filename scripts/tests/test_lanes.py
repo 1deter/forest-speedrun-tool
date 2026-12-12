@@ -22,9 +22,18 @@ SAVED = []
 def setUpModule():  # not at import: test_loop keeps the real one it finds then
     SAVED.append(L.context_tokens)
     L.context_tokens = lambda *a, **k: None  # the tests never read this machine's own session
+    # every pick reads the game lock (T-0640): never the real one a tester or e2e.py may hold
+    SAVED.append(os.environ.get("FOREST_LOCK_DIR"))
+    os.environ["FOREST_LOCK_DIR"] = tempfile.mkdtemp(prefix="lanes-locks-")
 
 
 def tearDownModule():
+    d, old = os.environ.get("FOREST_LOCK_DIR"), SAVED.pop()
+    if old is None:
+        os.environ.pop("FOREST_LOCK_DIR", None)
+    else:
+        os.environ["FOREST_LOCK_DIR"] = old
+    shutil.rmtree(d, ignore_errors=True)
     L.context_tokens = SAVED.pop()
 
 SUMMARY = "Built the thing, the suite proves it, nothing is left for the next round."
@@ -44,8 +53,10 @@ def run(events, fn, *args, **kw):
     return text, code
 
 
-def start(t, by):
-    t.update(status="in-progress", owner=by)
+def start(t, by, day=None):
+    import datetime
+    day = day or datetime.date.today().isoformat()
+    t.update(status="in-progress", owner=by, log=[{"at": day, "from": "todo", "to": "in-progress", "by": by}])
 
 
 class Lanes(unittest.TestCase):
@@ -125,6 +136,25 @@ class Lanes(unittest.TestCase):
         text, _ = run(ev, L.cmd_next, ts)
         self.assertIn("T-0003", text)
         self.assertNotIn("T-0001", text)
+
+    def test_lane_one_skips_a_task_sharing_lane_two_s_open_round_s_file(self):
+        """The checker's case on T-0640: lane 2's open round is not lane 1's own work."""
+        ts = [task("T-0001", priority=1, scope="scripts/loop.py"), task("T-0002", priority=2, scope="scripts/loop.py"),
+              task("T-0003", priority=3)]
+        ev = []
+        run(ev, L.cmd_begin, ts, lane=2)
+        run(ev, L.cmd_next, ts, lane=2)
+        start(ts[0], "lane-2")
+        run(ev, L.cmd_begin, ts)
+        text, _ = run(ev, L.cmd_next, ts)
+        self.assertIn("T-0003", text)
+
+    def test_an_abandoned_in_progress_task_blocks_nothing(self):
+        ts = [task("T-0001", priority=1, scope="scripts/loop.py"), task("T-0002", priority=2, scope="scripts/loop.py")]
+        start(ts[0], "someone", day="2026-01-01")
+        self.assertEqual(L.session_skip(ts, 1), set())
+        start(ts[0], "someone")
+        self.assertEqual(L.session_skip(ts, 1), {"T-0001", "T-0002"})
 
     def test_bridge_tasks_wait_while_another_holds_the_game(self):
         ts = [task("T-0001", priority=1, needs="bridge"), task("T-0002", priority=2)]

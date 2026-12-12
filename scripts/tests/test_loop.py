@@ -14,6 +14,21 @@ import tasks as T  # noqa: E402
 
 REAL_CONTEXT = L.context_tokens
 L.context_tokens = lambda *a, **k: None  # the tests never read this machine's own session
+LOCKS = []
+
+
+def setUpModule():  # every pick reads the game lock (T-0640): never the real one
+    LOCKS.append(os.environ.get("FOREST_LOCK_DIR"))
+    os.environ["FOREST_LOCK_DIR"] = tempfile.mkdtemp(prefix="loop-locks-")
+
+
+def tearDownModule():
+    d, old = os.environ.get("FOREST_LOCK_DIR"), LOCKS.pop()
+    if old is None:
+        os.environ.pop("FOREST_LOCK_DIR", None)
+    else:
+        os.environ["FOREST_LOCK_DIR"] = old
+    shutil.rmtree(d, ignore_errors=True)
 
 SUMMARY = "Built the thing, the suite proves it, nothing is left for the next round."
 

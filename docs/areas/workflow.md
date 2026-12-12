@@ -241,9 +241,11 @@ end. Author's calls (2026-10-07, harness.md *Decisions* 7):
 - **The pool is `needs: none`** (+ bridge when the game is up):
   author-present / author-decision tasks are skipped; `loop.py begin`
   lists the parked questions for the author first. Every lane also skips
-  what another session holds (T-0640): any task in progress the loop did
-  not take, each todo task sharing a scope file with one, and
-  needs-bridge tasks while someone else holds the `game` lock.
+  what another session holds (T-0640): any task in progress the lane did
+  not take that moved in the last day (an older one is abandoned and
+  pickable again), each todo task sharing a scope file with one, and
+  needs-bridge tasks while someone else holds the `game` lock; `begin`
+  names them.
 - **Routing by tier** (author, 2026-10-11, T-0313; harness.md
   *Decisions*): the contract sets `--tier easy|normal|hard` (unset =
   normal, the area agent at its defaults) and, for the odd task, `--route
@@ -279,7 +281,8 @@ driver does it, ending its turn after each:
 - **wait** - a run is open, or a started session has not begun its run
   (`chain next --again` when it never will);
 - **STOP** - the target / pool is empty, a run finished nothing (its
-  released tasks named, to check in game), a smoke
+  released tasks named, to check in game; a run whose rounds only
+  parked questions goes on, T-0640), a smoke
   failed, the driver's context passed the cap, or `chain stop`.
 `loop.py chain status` gives progress to the target and the days to each
 due item (the cleanup, the review, a task held `until YYYY-MM-DD` - such a
