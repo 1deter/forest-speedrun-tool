@@ -77,14 +77,16 @@ namespace ForestOverlay.Game
     // ------------------------------------------------------------------
     public sealed class WorldEvents
     {
-        public const string CaveEnter = "cave-enter";
-        public const string CaveExit = "cave-exit";
-        public const string Clothing = "clothing";
-        public const string Passenger = "passenger";
-        public const string HoldInteract = "hold-interact";
-        public const string FirstInput = "first-input";
-        public const string RopeGrab = "rope-grab";
-        public const string RopeLeave = "rope-leave";
+        // The names are Data/EventNames' (pure: a category's end is checked
+        // against them, T-0536).
+        public const string CaveEnter = EventNames.CaveEnter;
+        public const string CaveExit = EventNames.CaveExit;
+        public const string Clothing = EventNames.Clothing;
+        public const string Passenger = EventNames.Passenger;
+        public const string HoldInteract = EventNames.HoldInteract;
+        public const string FirstInput = EventNames.FirstInput;
+        public const string RopeGrab = EventNames.RopeGrab;
+        public const string RopeLeave = EventNames.RopeLeave;
 
         /// Rewired actions that never start a run (author 2026-10-10: any
         /// input but the pause menu and the camera). Mouse X / Mouse Y are
@@ -104,11 +106,7 @@ namespace ForestOverlay.Game
             return at >= 0 ? CaveLabels[at] : null;
         }
 
-        private static readonly string[] CaveIds =
-        {
-            "cave01", "cave02", "cave03", "cave04", "cave05", "cave06", "cave07", "cave08", "cave09", "cave10",
-            "hellcave", "snowcave", "underwatercave", "underwatercave2", "underwatercave3",
-        };
+        private static readonly string[] CaveIds = EventNames.Caves;
         private static readonly string[] CaveLabels =
         {
             "Cave 1 - Dead Cave", "Cave 2 - Hanging Cave", "Cave 3 - Wet Cave", "Cave 4 - Baby Cave",
@@ -541,9 +539,9 @@ namespace ForestOverlay.Game
 
         public static string[] PassengerEvents()
         {
-            string[] all = new string[45];
+            string[] all = new string[EventNames.Passengers + 1];
             all[0] = Passenger;
-            for (int n = 1; n <= 44; n++) all[n] = Passenger + "-" + n;
+            for (int n = 1; n <= EventNames.Passengers; n++) all[n] = Passenger + "-" + n;
             return all;
         }
 

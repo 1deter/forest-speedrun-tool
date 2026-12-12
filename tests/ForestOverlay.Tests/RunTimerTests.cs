@@ -389,6 +389,42 @@ namespace ForestOverlay.Tests
             Assert.Equal(100L, r.Timer.TimerMs());
         }
 
+        [Theory]
+        [InlineData(false)]   // clock = first-input
+        [InlineData(true)]    // clock = control
+        public void Official_AnAbortedRunStaysStopped_NothingStartsItsClockAgain(bool atControl)
+        {
+            Trigger manual = new Trigger();
+            manual.Kind = TriggerKind.Manual;
+            Rig r = new Rig(atControl ? manual : Event("first-input"), Event("end-button"));
+            r.Timer.Placed(true, ArmSource.RunMode, false);
+            r.Arm();
+            r.Timer.ArmedAtControl(Origin, r.Items, r.Frame + 1, atControl);
+            r.Feed.Fire("first-input");
+            r.Step(Origin);
+            r.Step(Origin, 3f);
+            Assert.Equal(RunRecorder.RunState.Running, r.Timer.State);
+
+            // The abort key: an official run that was running is not armed again.
+            bool official = r.Timer.Official(false);
+            Assert.True(official);
+            Assert.False(RunTiming.RearmAfterAbort(official, r.Timer.State == RunRecorder.RunState.Running));
+            r.Timer.Abort();
+            Assert.Equal(RunRecorder.RunState.Idle, r.Timer.State);
+
+            // No input, no F12 and no end button starts or finishes anything after it.
+            r.Step(Origin);
+            r.Feed.Fire("first-input");
+            r.Step(Origin);
+            Assert.Equal(ManualStep.None, r.Timer.Advance(Origin, r.Items, official));
+            r.Feed.Fire("end-button");
+            r.Step(Origin);
+            Assert.Equal(RunRecorder.RunState.Idle, r.Timer.State);
+            Assert.Equal(-1L, r.Timer.TimerMs());
+            Assert.Equal(1, r.Sink.Starts + (atControl ? 1 : 0));   // the one start (control's is the arming's, not the sink's)
+            Assert.Equal(0, r.Sink.Finishes);
+        }
+
         [Fact]
         public void Official_IsRunModesRunWithoutThePracticeFile()
         {

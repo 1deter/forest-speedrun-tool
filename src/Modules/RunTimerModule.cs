@@ -365,9 +365,14 @@ namespace ForestOverlay.Modules
         }
 
         /// The runner's abort ([): kept as an unfinished attempt, the spot
-        /// armed again.
+        /// armed again - but never an official run that was running
+        /// (RunTiming.RearmAfterAbort, T-0536): its clock only starts by the
+        /// category's rule, so the timed run is over and the next starts
+        /// with a new game.
         public void AbortRun()
         {
+            bool rearm = RunTiming.RearmAfterAbort(Run.Official(_l.PracticeOn),
+                                                   Run.Recorder.State == RunRecorder.RunState.Running);
             _l.Dropping(DropKind.Abort);
             RecordUnfinished("aborted");
             Run.Abort();
@@ -375,8 +380,18 @@ namespace ForestOverlay.Modules
             _l.Dropped(DropKind.Abort);
             Status = "aborted";
 
+            if (!rearm)
+            {
+                Status = OfficialAbortedText;
+                Ctx.Notice.Show(OfficialAbortedText, 6f);
+                Ctx.Log.LogInfo("Run '" + (Segment != null ? Segment.Id : "?") + "': aborted by the runner - an official run's clock " +
+                                "is not armed again; a new game starts the next run.");
+                return;
+            }
             if (Segment != null) ArmRun("abort");
         }
+
+        private const string OfficialAbortedText = "Run aborted. The next run starts with a new game.";
 
         /// A reload on death ends the running attempt (IRunTimer): the
         /// runner's abort, with its own cause.
@@ -636,7 +651,7 @@ namespace ForestOverlay.Modules
                 case ManualStep.Refused:
                     // An official run starts and ends by its category's rule
                     // (T-0536): said, so the key does not look dead.
-                    Status = state == RunRecorder.RunState.Armed ? OfficialStartText : OfficialEndText(Segment);
+                    Status = state == RunRecorder.RunState.Armed ? OfficialStartText(Segment) : OfficialEndText(Segment);
                     Ctx.Notice.Show(Status, 4f);
                     Ctx.Log.LogInfo("Run '" + (Segment != null ? Segment.Id : "?") + "': manual split key ignored - an official run " +
                                     (state == RunRecorder.RunState.Armed ? "starts" : "ends") + " by its category's rule.");
@@ -660,7 +675,17 @@ namespace ForestOverlay.Modules
             }
         }
 
-        private const string OfficialStartText = "The clock starts on your first move.";
+        /// What starts an armed official run's clock, said when F12 is
+        /// pressed for it: the category's start. Armed means it waits for
+        /// the first input - a clock that starts at control is running from
+        /// the arming and never waits (an aborted one is not armed again).
+        private static string OfficialStartText(Segment s)
+        {
+            bool input = s != null && s.Start.Kind == TriggerKind.Event &&
+                         TriggerEvaluator.EventMatches(s.Start.EventName, TriggerParser.FirstInput);
+            return input ? "The clock starts on your first input: any key, button or movement, not the camera."
+                         : "The clock starts by itself when a run starts.";
+        }
 
         /// "The run ends at the end button." - or by itself, for a category
         /// that ends on another event.

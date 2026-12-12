@@ -224,9 +224,16 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   not the default (`Data/RunCategory`, tested):
   `clock = first-input | control` - when a new-game run's clock starts -
   and `end = event <name>` - the game event that ends it (default `event
-  end-button`). Only `event` reads: a zone, an item count or `manual` is
-  refused (`RunCategory.Refused`; the site's save answers 400 with the
-  reason).
+  end-button`). Only `event` reads, and only a name the tool records
+  (`Data/EventNames.IsKnown`, tested: the endgame's, the autosplitter's,
+  the event bus's, with the patterns `clothing-<id>`,
+  `cave-enter-<cave>`, `kill-<animal>`, `built-<structure>` ...): a zone,
+  an item count, `manual` or an unknown name is refused
+  (`RunCategory.Refused`; the site's save answers 400 with the reason).
+  A category this version cannot read - a newer site naming an event it
+  does not record - does not start: START RUN is blocked with "This
+  category needs a newer version of ForestOverlay. Update, then start
+  it." (`NewGamePick.NeedsUpdate`).
   - **`end-button`** (`Game/GameEvents`, names in `Data/EndgameEvents`):
     recorded in the postfix of `doEndPlaneCrashRoutine` /
     `doShutDownRoutine`, the frame the end button's second press starts
@@ -255,9 +262,20 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
     run - armed by run mode with the practice file not loaded
     (`RunTiming.Official`) - it never starts the clock and never finishes
     or skips an event's checkpoint; it only moves a runner's own manual
-    split. Otherwise it says "The clock starts on your first move." /
-    "The run ends at the end button." and logs `manual split key
+    split. Otherwise it says what does: armed, "The clock starts on your
+    first input: any key, button or movement, not the camera." (a clock
+    that starts at control is never armed - it runs from the arming);
+    running, "The run ends at the end button." It logs `manual split key
     ignored`. With the practice file loaded F12 is as before.
+  - **Abort** (`[`, `RunTiming.RearmAfterAbort`, tested): an official run
+    that was running is not armed again - its clock starts by the
+    category's rule only, and that moment is behind it (armed again, the
+    next key press would start a clock mid-game, or with `clock =
+    control` nothing could start it). The timed run is kept as an
+    unfinished attempt, the notice says "Run aborted. The next run starts
+    with a new game.", and run mode's attempt stays open until F7 or the
+    title screen ends it as a reset. An armed run that had not started
+    stays armed; practice's abort arms its spot again as before.
   - **The site** (`Attempts.StartEnd`, tested): a finished attempt of a
     `start = newgame` category from plugin v0.24.459 on
     (`Attempts.StartEndSince`: the release this ships in - an older

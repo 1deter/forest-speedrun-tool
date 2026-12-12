@@ -51,8 +51,10 @@ namespace ForestOverlay.Data
     //                                 (T-0536; the default, not written:
     //                                 event end-button, the frame the end
     //                                 button's second press starts either
-    //                                 ending). Only a game event: a zone, an
-    //                                 item count or a manual end is refused
+    //                                 ending). Only a game event the tool
+    //                                 records (Data/EventNames): a zone, an
+    //                                 item count, a manual end or an unknown
+    //                                 name is refused
     //   antisplice = on
     //   amber = accepted              accepted / not accepted
     //   feature godmode = locked      one line per feature not at its default
@@ -150,7 +152,9 @@ namespace ForestOverlay.Data
         public string EndEvent = DefaultEndEvent;
         /// `clock` / `end` lines the reader refused, in plain words (a zone
         /// as the end, an unknown clock): the field keeps its default, and
-        /// the site's save answers with these instead of saving. Not written.
+        /// the site's save answers with these instead of saving, and the
+        /// plugin does not start a run of the category (a newer site may name
+        /// an event this version does not know; Data/NewGamePick). Not written.
         public readonly List<string> Refused = new List<string>();
         public bool AntiSplice = true;
         public bool AmberAccepted = true;
@@ -261,19 +265,23 @@ namespace ForestOverlay.Data
         /// Reads an `end` value: `event <name>` and nothing else (author,
         /// 2026-12-02: official runs without zones; 2026-12-12: game events
         /// only). False with why for a zone, an item count, a manual end or
-        /// a name that is not an event's.
+        /// a name that is not an event's (Data/EventNames.IsKnown: the names
+        /// the tool records, patterns like clothing-<id> included).
         public static bool ParseEnd(string value, out string eventName, out string error)
         {
             eventName = DefaultEndEvent;
             error = null;
             string[] p = (value ?? "").Trim().Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
             string kind = p.Length > 0 ? p[0].ToLowerInvariant() : "";
+            const string only = " - a run ends on a game event: event <name>, e.g. event end-button";
             if (kind == "event" && p.Length == 2 && ValidId(p[1].ToLowerInvariant()))
             {
-                eventName = p[1].ToLowerInvariant();
-                return true;
+                // A name nothing fires would make a category no run can finish.
+                string name = p[1].ToLowerInvariant();
+                if (EventNames.IsKnown(name)) { eventName = name; return true; }
+                error = "end: '" + name + "' is not a game event the tool knows" + only;
+                return false;
             }
-            const string only = " - a run ends on a game event: event <name>, e.g. event end-button";
             if (kind == "zone" || kind == "box" || kind == "poly") error = "end: a zone cannot end an official run" + only;
             else if (kind == "item") error = "end: an item count cannot end an official run" + only;
             else if (kind == "manual") error = "end: a manual end cannot end an official run" + only;
