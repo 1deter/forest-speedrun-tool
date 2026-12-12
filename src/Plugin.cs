@@ -355,7 +355,7 @@ namespace ForestOverlay
                 _host.WorldHidden = HudGate.WorldHidden(GameLoading.Now, cover, hudWidgets != null && hudWidgets.Editing);
                 // Run mode's code stays on screen with the overlay hidden:
                 // a recording needs it (docs/run-mode.md phase 2).
-                if (!_host.UiVisible) { _host.DrawScreensAlways(); return; }
+                if (!_host.UiVisible) { _host.DrawScreensAlways(); _host.DrawHoldRing(); return; }
 
                 long allocStart = _host.Perf.BeginAlloc();
                 bool exact = AllocSeam.Counting;
@@ -369,6 +369,7 @@ namespace ForestOverlay
                 if (!_host.WorldHidden) _host.DrawScreens();
                 _host.DrawScreensAlways();
                 _host.DrawPanels();
+                _host.DrawHoldRing();
                 if (_notice.Active)
                 {
                     StallWatch.At(StallWatch.Hook.Notice, -1);

@@ -297,7 +297,8 @@ namespace ForestOverlay.Modules
         public override void RegisterHotkeys(HotkeyMap map)
         {
             map.Add("practice.saveSpot", KeyCode.F6, "Save spot here", QuickSaveSpot);
-            map.Add("practice.goToSpot", KeyCode.F7, "Restart the selected spot (restores its start state)", RestartTarget);
+            // Held past the threshold into the attempt (T-0516).
+            map.AddHeld("practice.goToSpot", KeyCode.F7, "Restart the selected spot (restores its start state)", RestartTarget, AttemptMs, false);
             map.Add("tab.practice", KeyCode.None, "Open Practice tab", OpenMyTab);
         }
 
@@ -887,6 +888,10 @@ namespace ForestOverlay.Modules
         /// spot selected in the list when the selection changed since the
         /// last placement, else the current spot (Go on a row selects it,
         /// T-0271, so the two agree after a Go).
+        /// The timed attempt's clock in ms, -1 when none: past the
+        /// threshold the restart key must be held (T-0516).
+        private long AttemptMs() { return Ctx.Timer != null ? Ctx.Timer.TimerMs() : -1; }
+
         public void RestartTarget()
         {
             Segment s = TargetSpot;

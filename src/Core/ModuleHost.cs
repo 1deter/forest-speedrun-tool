@@ -592,6 +592,23 @@ namespace ForestOverlay.Core
             }
         }
 
+        // Hold to restart's ring (T-0516). Drawn with the overlay hidden too:
+        // the key still needs its hold. A throw logs once and stops the ring
+        // only (the keys keep working, the hold with no ring).
+        private readonly HoldRing _holdRing = new HoldRing();
+        private bool _holdRingFailed;
+
+        public void DrawHoldRing()
+        {
+            if (_holdRingFailed) return;
+            try { _holdRing.Draw(_hotkeys); }
+            catch (Exception ex)
+            {
+                _holdRingFailed = true;
+                _ctx.Log.LogError("Keys: the hold ring threw and is off until restart (holds still work): " + ex);
+            }
+        }
+
         public void DrawScreensAlways()
         {
             bool measure = MeasurePlan.PerModule(_measure, ForestOverlay.Game.AllocSeam.Counting);
