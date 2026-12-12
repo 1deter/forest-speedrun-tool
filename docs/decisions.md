@@ -1456,8 +1456,18 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   admin's save never goes into a real slot (their saves stay intact -
   the extra patch is not proved yet); the plane axe at a premade load is
   the game's own start behaviour, how runs have always worked - nothing
-  to tell the moderators. Open: where the editor and the item-cap patch
-  live (the author asked for a recommendation).
+  to tell the moderators. On the recommendation (author, same day): the
+  item-cap patch moves into the run file, on only while the running
+  category sets caps (it only restricts; a run with the practice file
+  loaded is never official, so event runs could not use it otherwise).
+  The editor lives in the practice file, not behind an admin mode in
+  the run file: the run file never carries the add-item / set-value
+  calls at all, so nothing in it can give items, whoever unlocks what -
+  the admin link-code sign-in (T-0598) still decides who may submit a
+  start, the site checks that token either way. The run file only
+  downloads a start, checks its hash, loads it and shows its sheet.
+  Supersedes inbox I-0035's "in the run file's admin view"; I-0038 has
+  its yes.
 - **Category checks** (author, 2026-12-12, T-0548; still after the run
   flow and the UI design pass): a category's banned moves are data (a
   list of the detector's kinds, edited by admins), not text; the runner
