@@ -125,6 +125,38 @@ The switch is **`TheForest.Utils.Input.IsMouseLocked`** (`LockMouse()` /
 `VirtualCursor` unlocks the cursor itself, every frame. Assert it from
 `Update()`, not `LateUpdate()` — all Updates run before any LateUpdate.
 
+### The inventory's 60 fps cap and the sprite cursor (IL + bridge + SendInput, 2026-12-12, T-0517)
+
+**The inventory is held at 60 frames a second; the book is not.**
+`PlayerInventory.PauseTimeInInventory` (invoked by name from `Open`,
+0.05 s after opening, 0.25 s when the book was open) sets
+`Application.targetFrameRate = 60` outside VR, and `Close` calls
+`PlayerPreferences.ApplyMaxFrameRate()` (`targetFrameRate =
+PlayerPreferences.MaxFrameRate`, the Max FPS option, default -1, saved as
+`MaxFrameRate2`). The only other writers are `TitleScreen.Update` (60,
+every frame; `OnDestroy` applies the option), `vhsCameraSetup.Start`, the
+debug console and SteamVR - none for the book or the pause menu. Live
+(Slot 1, Hard, vsync off): title 60.4 fps, world 277, inventory 60.3,
+book 293; `set targetFrameRate -1` with the inventory open gave 306 and
+stayed (nothing rewrites it), 363 with `timeScale` 0 as Normal has it.
+**With VSync on the cap does nothing** (Unity ignores `targetFrameRate`
+while `vSyncCount` > 0): 308 fps in the inventory with the value reading
+60.
+
+**The cursor in the inventory and the book is a sprite moved once a
+frame.** In the Inventory and Book views `VirtualCursor.LateUpdate` hides
+the OS pointer and moves the NGUI sprite `HudGui.MouseSprite` (through
+`GuiCamC`, or `BookCam` in the book) to `_position`, which gains
+`Input.GetAxis("Mouse X" / "Mouse Y")` x `_mouseSpeed` (10) x
+`Screen.height` / 600 x 1.5 each frame - no delta time for a mouse
+(a gamepad's stick is scaled by `unscaledDeltaTime` / (1/60)); clamped to
+0..width - 20 and 20..height. Rewired's update loop is `Update`
+(`ReInput.configuration.updateLoop`), so there is no polling rate apart
+from the frame rate. Live with real mouse movement (1 count per ~1.6 ms):
+the position changed on every frame in all three cases - by 13.9 px a
+frame in the capped inventory, 3.5 px uncapped, 2.7-4 px in the book
+(1.35 px a count at 1080p).
+
 ### Input states — blocking game input while a UI is open
 
 `TheForest.Utils.Input` keeps `static Dictionary<InputState,bool> States`.
