@@ -297,8 +297,10 @@ concept before changing its feature. Where the code lives:
   click, key or pad either, until the click that closed the window is
   over (`Game/MenuShield`). Panels and Search modes keep the old window.
 - **The Runs tab keeps only what the mock shows**: the runner name is in
-  Settings; no "Website: on" line; the site's category check is mentioned
-  only when it fails. YOU is one row of the board (sticky to the bottom
+  Settings; no "Website: on" line; no status lines between the setup and
+  the board (run mode, the site's category check, a NOT OK finding: the
+  log only; decisions.md *No status lines on the Runs tab for now*), so the
+  board / picked-run divider always meets the setup's line as a T. YOU is one row of the board (sticky to the bottom
   edge while below the view, in place, sticky to the top once passed);
   every delta reads from the runner's side (+ red = you lose time); the
   Compare to pick drives a board run's comparison too (SPLIT | THEM |
