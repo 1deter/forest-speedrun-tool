@@ -1706,3 +1706,13 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   another category's ("it creates this referencing loop which just
   causes useless time spent navigating UI"). `docs/mocks/T-0594.html`
   rev 8 is the okayed design.
+- **A Dev build of the run file carries the bridge** (author, 2026-12-13,
+  the e2e run-mode journey, T-0471 / T-0693): official runs are tested by
+  a Dev-only build of the run file with the test bridge in it, driven
+  with the run file alone; it is never what a runner downloads. This is
+  the split that already exists (the bridge, probes and Developer tab
+  are compiled only in the Dev configuration, T-0472; Release has none
+  of them) - the bridge today sits in the practice file's Dev build and
+  moves to, or is also built into, the run file's Dev build. His wider
+  point stands as the rule: anything needed only for development lives
+  in the Dev builds, never in a release.
