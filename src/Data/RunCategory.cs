@@ -308,16 +308,38 @@ namespace ForestOverlay.Data
         /// The game's difficulties (Game/NewGameStart's names) a new-game
         /// start may pick for this category, in the title screen's order -
         /// the same ones GameMismatch accepts (Hard takes Hard Survival).
+        ///
+        /// "Creative" (T-0695) is a game type the game starts as Peaceful
+        /// (RunPreset.LoadDifficulty): `creative = yes` offers only it,
+        /// `any` adds it where Peaceful is allowed, `no` never. A Creative
+        /// category whose difficulty is Normal or Hard can never match
+        /// (CreativeUnmeetable), so it keeps its difficulty list and
+        /// NewGamePick.BlockedReason stops the start.
         public string[] NewGameDifficulties()
         {
+            bool peacefulOk = Difficulty == "any" || Difficulty == "peaceful";
+            if (Creative == "yes" && peacefulOk) return new[] { "Creative" };
+            string[] list;
             switch (Difficulty)
             {
-                case "peaceful": return new[] { "Peaceful" };
-                case "normal": return new[] { "Normal" };
-                case "hard": return new[] { "Hard", "HardSurvival" };
-                default: return new[] { "Peaceful", "Normal", "Hard", "HardSurvival" };
+                case "peaceful": list = new[] { "Peaceful" }; break;
+                case "normal": list = new[] { "Normal" }; break;
+                case "hard": list = new[] { "Hard", "HardSurvival" }; break;
+                default: list = new[] { "Peaceful", "Normal", "Hard", "HardSurvival" }; break;
             }
+            if (Creative == "any" && peacefulOk)
+            {
+                string[] more = new string[list.Length + 1];
+                list.CopyTo(more, 0);
+                more[list.Length] = "Creative";
+                return more;
+            }
+            return list;
         }
+
+        /// A Creative game always reads Peaceful, so a category played in
+        /// Creative on Normal or Hard cannot be met by any start.
+        public bool CreativeUnmeetable { get { return Creative == "yes" && Difficulty != "any" && Difficulty != "peaceful"; } }
 
         private static bool SameDifficulty(string category, string game)
         {

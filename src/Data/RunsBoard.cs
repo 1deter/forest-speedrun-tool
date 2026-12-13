@@ -164,6 +164,8 @@ namespace ForestOverlay.Data
         /// whole board ("": every difficulty it has).
         public static string BoardDifficulty(RunCategory cat, string picked)
         {
+            // Creative is no board of its own: its runs read Peaceful (T-0695)
+            if (picked == RunPreset.CreativeName) return "";
             return Difficulties(cat).Length > 1 ? (picked ?? "") : "";
         }
 

@@ -101,7 +101,8 @@ namespace ForestOverlay.Tests
         [Fact]
         public void Difficulties_TheCategorysWithoutHardSurvival()
         {
-            Assert.Equal(new[] { "Peaceful", "Normal", "Hard" }, RunsBoard.Difficulties(new RunCategory { Difficulty = "any" }));
+            Assert.Equal(new[] { "Peaceful", "Normal", "Hard", "Creative" }, RunsBoard.Difficulties(new RunCategory { Difficulty = "any" }));
+            Assert.Equal(new[] { "Peaceful", "Normal", "Hard" }, RunsBoard.Difficulties(new RunCategory { Difficulty = "any", Creative = "no" }));
             Assert.Equal(new[] { "Hard" }, RunsBoard.Difficulties(new RunCategory { Difficulty = "hard" }));
             Assert.Equal(new[] { "Normal" }, RunsBoard.Difficulties(new RunCategory { Difficulty = "normal" }));
             // One difficulty: the category's whole board; several: the pick's.

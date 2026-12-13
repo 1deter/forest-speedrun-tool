@@ -86,7 +86,7 @@ namespace ForestOverlay.Data
         public string ExpectedNewGameHash()
         {
             if (PlaneSites.Find(NewGameSpawn) == null) return null;
-            if (System.Array.IndexOf(PlaneSites.Difficulties, NewGameDifficulty) < 0) return null;
+            if (System.Array.IndexOf(PlaneSites.Difficulties, NewGameDifficulty) < 0 && NewGameDifficulty != RunPreset.CreativeName) return null;
             return Segment.StateHash(RunPreset.NewGameIdentity(NewGameDifficulty, NewGameSpawn));
         }
 

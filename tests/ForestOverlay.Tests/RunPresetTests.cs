@@ -141,5 +141,21 @@ namespace ForestOverlay.Tests
             c.Difficulty = "Creative";
             Assert.StartsWith("preset save Creative (Peaceful), ", RunPreset.From(c).Describe());
         }
+
+        [Fact]
+        public void NewGame_Creative_LoadsPeacefulUnderTheCreativeType_OwnHash()
+        {
+            bool creative;
+            Assert.Equal("Peaceful", RunPreset.LoadDifficulty(RunPreset.CreativeName, out creative));
+            Assert.True(creative);
+            RunPreset c = RunPreset.NewGame("x", "Creative", "planecrashPos3");
+            RunPreset p = RunPreset.NewGame("x", "Peaceful", "planecrashPos3");
+            Assert.True(c.IsNewGame);
+            Assert.Equal(Segment.StateHash("newgame Creative planecrashPos3 mechanism 2"), c.Hash);
+            Assert.NotEqual(p.Hash, c.Hash);
+            Assert.Equal(Segment.StateHash("newgame Normal planecrashPos3 mechanism 2"), RunPreset.NewGame("x", "Normal", "planecrashPos3").Hash);
+            RunReport r = new RunReport { NewGameDifficulty = "Creative", NewGameSpawn = "planecrashPos3", NewGameHash = c.Hash };
+            Assert.True(r.NewGameHashOk());
+        }
     }
 }

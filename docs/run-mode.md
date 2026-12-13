@@ -177,7 +177,9 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   routed by `RunStartLoad`): cheats off; in game the pause menu's own
   exit to the title (`MenuMain.OnExitMenu`), then the title's own New
   Game at the difficulty (`TitleScreen.OnSinglePlayer` +
-  `OnNewGame(D)`); the game's own crash-site override set to the
+  `OnNewGame(D)`; Creative (T-0695) is `GameSetup.SetGameType(Creative)`
+  + `OnNewGame(Peaceful)`, named `Creative` in the log, the report and
+  the hash, never cleared after Activation); the game's own crash-site override set to the
   marker's index in the live list (resolved by name, so an update cannot
   move it) in a prefix on `planeCrashHeight.setPlanePosition`, the
   skipped `Random.Range` draw made in the postfix (the stream is

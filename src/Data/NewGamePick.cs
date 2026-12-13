@@ -89,6 +89,7 @@ namespace ForestOverlay.Data
             // .Refused): the run would start or end by the wrong rule.
             if (cat.Refused.Count > 0) return NeedsUpdate;
             if (PlaneSites.Find(spawn) == null) return PickSpawnFirst;
+            if (cat.CreativeUnmeetable) return "This category is played in Creative on " + cat.Difficulty + ", which no start can match. Tell the moderators.";
             if (Array.IndexOf(cat.NewGameDifficulties(), difficulty) < 0) return "Pick a difficulty first.";
             return null;
         }

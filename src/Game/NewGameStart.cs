@@ -141,7 +141,9 @@ namespace ForestOverlay.Game
             string patch = Install();
             if (patch != null) { _log.LogWarning("Run start error: " + patch); return NotSetUp; }
             object difficulty;
-            try { difficulty = Enum.Parse(_difficultyType, p.NewGameDifficulty); }
+            bool creative;
+            string load = RunPreset.LoadDifficulty(p.NewGameDifficulty, out creative);   // Creative = Peaceful + the game type (T-0695)
+            try { difficulty = Enum.Parse(_difficultyType, load); if (creative) Enum.Parse(_gameTypes, "Creative"); }
             catch (Exception) { return "unknown difficulty " + p.NewGameDifficulty; }
             if (difficulty == null) return "unknown difficulty " + p.NewGameDifficulty;
 
@@ -195,9 +197,13 @@ namespace ForestOverlay.Game
             if (title == null) return "the title screen was not found";
             try
             {
-                _setGameType.Invoke(null, new[] { Enum.Parse(_gameTypes, "Standard") });
+                // The menu's Creative button is SetGameType(Creative) + OnNewGame(Peaceful) (IL, T-0695);
+                // the cheats the mode owns come from GameMode_Creative at Activation: nothing clears them after.
+                bool creative;
+                string load = RunPreset.LoadDifficulty(_preset.NewGameDifficulty, out creative);
+                _setGameType.Invoke(null, new[] { Enum.Parse(_gameTypes, creative ? "Creative" : "Standard") });
                 _onSinglePlayer.Invoke(title, null);
-                _onNewGame.Invoke(title, new[] { Enum.Parse(_difficultyType, _preset.NewGameDifficulty) });
+                _onNewGame.Invoke(title, new[] { Enum.Parse(_difficultyType, load) });
             }
             catch (Exception ex)
             {

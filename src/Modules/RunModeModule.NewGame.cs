@@ -281,8 +281,6 @@ namespace ForestOverlay.Modules
             if (spawn.Length > 0 && PlaneSites.Find(spawn) == null) return "cannot set the spawn '" + spawn + "'";
             if (difficulty.Length > 0)
             {
-                // Creative is a game type, not a difficulty: the new-game start has no way to set it yet (T-0695)
-                if (difficulty == "Creative") return "refused: the new-game start does not set Creative yet";
                 if (Array.IndexOf(RunsBoard.Difficulties(cat), difficulty) < 0) return "'" + cat.Name + "' does not allow " + difficulty + " (" + string.Join(", ", cat.NewGameDifficulties()) + ")";
             }
             return StartNewGame("bridge", difficulty, spawn);
