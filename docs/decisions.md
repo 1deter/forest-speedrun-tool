@@ -1658,6 +1658,12 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   repeating the record / runs / best ("typical duplicate AI verbose
   text": the page already shows them). The rules stay plain sentences
   and do not name the difficulty (the DIFFICULTY box does; set on the
-  website). Where the rules sit on the page is still open (rev 2's
-  switch). This replaces the category row on top, so T-0690's
+  website). The rules open from a RULES button beside PLAY, as a panel
+  over the page with one rule a line (author's idea on rev 2: a one-line
+  version was "more difficult to read than new lines" and had no room
+  for a category with many rules); rev 3 shows it. The list's headings
+  and rows start at the tabs' left edge; the board keeps the okayed
+  menu's vertical divider (a T with the line above) and its two action
+  lines (ALL n RUNS ON THE WEBSITE, COMPARE / WATCH) sit level whatever
+  the number of splits. This replaces the category row on top, so T-0690's
   shrink-then-wrap is no longer needed once this is built.
