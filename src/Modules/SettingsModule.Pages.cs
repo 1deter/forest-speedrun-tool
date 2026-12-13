@@ -28,6 +28,9 @@ namespace ForestOverlay.Modules
     {
         private const float PageRowH = 30f, BodyTop = 46f, RowH = 28f, HeadH = 30f, ColGap = 70f, SlotW = 24f;
         private const int RowSize = 13, HeadSize = 10, PageSize = 17;
+        // Two columns from this content width (menu units, 800 high): 16:10 and wider (1136+); 4:3 (about 923) is one
+        // column, so the hold rows' labels never run under their slider.
+        private const float TwoColumnsFrom = 1000f;
 
         private int _page = SettingsPages.Keys;
         private float _scroll, _contentH, _bodyH;
@@ -328,7 +331,7 @@ namespace ForestOverlay.Modules
         {
             _rowsDrawnFrame[0] = Time.frameCount;
             SyncKeys(map);
-            bool two = w >= 900f;   // 4:3 (about 920 units) is one column, so the hold rows keep their slider
+            bool two = w >= TwoColumnsFrom;
             float colW = two ? Mathf.Floor((w - ColGap) * 0.5f) : w;
             int[] left = _kPractice ? KeyPage.LeftPractice : KeyPage.LeftRunFile;
             int[] right = _kPractice ? KeyPage.RightPractice : KeyPage.RightRunFile;
@@ -410,7 +413,6 @@ namespace ForestOverlay.Modules
         private float DrawNumberRow(float x, float y, float w, GUIContent label, ConfigEntry<float> entry, int kind, float reach, float step, string what)
         {
             MenuRows.RowLine(x, y, w);
-            MenuRows.Text(new Rect(x, y, w - 260f, RowH), label, RowSize, TextAnchor.MiddleLeft, MenuRows.White, false);
             float value = _dragging == kind ? _dragValue : entry.Value;
 
             // the number: clicked, it is typed in place (yellow while typing, the bar is the caret)
@@ -427,8 +429,9 @@ namespace ForestOverlay.Modules
             if (typing) MenuRows.Fill(new Rect(num.xMax - 3f, y + 7f, 2f, RowH - 14f), MenuRows.Yellow);
             if (MenuRows.Click(num) && !typing) BeginEdit(kind, numC.text);
 
-            // the slider: a grey track, yellow up to the thumb
+            // the slider: a grey track, yellow up to the thumb; the label has what is left of the row
             Rect track = new Rect(num.x - 24f - 150f, y, 150f, RowH);
+            MenuRows.Text(new Rect(x, y, Mathf.Max(0f, track.x - x - 12f), RowH), label, RowSize, TextAnchor.MiddleLeft, MenuRows.White, false);
             float f = HoldNumbers.Fraction(value, reach);
             float cy = y + RowH * 0.5f;
             MenuRows.Fill(new Rect(track.x, cy - 1f, track.width, 2f), MenuRows.Faint);
@@ -486,7 +489,7 @@ namespace ForestOverlay.Modules
 
         private float DrawGeneralPage(float y, float w)
         {
-            float cw = Mathf.Min(w, w >= 900f ? Mathf.Floor((w - ColGap) * 0.5f) : w);
+            float cw = w >= TwoColumnsFrom ? Mathf.Floor((w - ColGap) * 0.5f) : w;
             NetworkSwitches net = Ctx.Network;
 
             y = DrawHeading(0f, y, cw, RunnerHead);
