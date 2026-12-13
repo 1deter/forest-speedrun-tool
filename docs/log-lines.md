@@ -10,16 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-280 prefixes from 1221 log calls.
-
-## `ActionReaders`
-
-Meaning: The input overlay's game input watching which game script reads an action, to name the function performed: watching N actions, why the hook failed, or a reader the word table does not know yet (add it to Data/ActionFunctions).
-Written by ActionReaders.cs; info / warning.
-
-- info `ActionReaders: <..>`
-- warning `ActionReaders: <ex>`
-- info `ActionReaders: unnamed reader <key>`
+279 prefixes from 1215 log calls.
 
 ## `ActionRecorder`
 
@@ -899,25 +890,22 @@ Written by InputReroute.cs; info / warning.
 
 ## `Inputs`
 
-Meaning: The input overlay (Edit HUD) was switched on or off, or a tile was added, removed, moved, scaled (by the buttons or by dragging its corner), shown or hidden, or the layout reset; the warning says the mouse box could not read the mouse.
-Written by InputOverlayModule.cs; info / warning.
+Meaning: The input overlay (Edit HUD > Inputs) was switched on or off, or a runner action changed it: a key added, removed or taken from the old layout / the game's default keys, the block moved or sized by its frame, the size, opacity or pressed colour changed, action names, the mouse buttons or only-while-pressed ticked.
+Written by InputOverlayModule.cs; info.
 
 - info `Inputs: <..>.`
-- info `Inputs: <n> per-action tiles added beside keys with several game actions.`
-- info `Inputs: key <s.Tile.Key> has <all> game actions, tiles are made for the first <InputActionTable.MaxPerKey>.`
-- info `Inputs: layout reset to the default.`
-- info `Inputs: mouse style <..>`
+- info `Inputs: action names <..>.`
+- info `Inputs: block moved to (<..>, <..>).`
+- info `Inputs: block sized by its frame to <..>%.`
+- info `Inputs: default keys <_keysCfg.Value> with the mouse.`
+- info `Inputs: key <key> added.`
+- info `Inputs: key <key> removed.`
+- info `Inputs: keys taken from <from>: <_keysCfg.Value>.`
+- info `Inputs: mouse buttons <..>.`
 - info `Inputs: only-pressed mode <..>.`
-- info `Inputs: source <..>`
-- warning `Inputs: the mouse box cannot read the mouse (<ex.Message>) - it stays still.`
-- warning `Inputs: the mouse path cannot be drawn (Hidden/Internal-Colored not found) - the mouse box shows the dot only.`
-- info `Inputs: the old default layout moved to bottom centre (clear of the game's messages).`
-- info `Inputs: tile <..>`
-- info `Inputs: tile <..> moved to (<..>, <..>).`
-- info `Inputs: tile <..> resized by dragging to <..>.`
-- info `Inputs: tile <key> added.`
-- info `Inputs: tile <key> got <back> action tile(s) back.`
-- info `Inputs: tile <key><..> removed.`
+- info `Inputs: opacity <..>%.`
+- info `Inputs: pressed colour <..>.`
+- info `Inputs: size <..>%.`
 
 ## `Inspected`
 
