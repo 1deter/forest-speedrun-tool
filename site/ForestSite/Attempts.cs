@@ -189,7 +189,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             _store.Update("INSERT INTO attempt_items (attempt_id, kind, text) VALUES ($id, $k, $t) ON CONFLICT DO NOTHING",
                 ("$id", id), ("$k", kind), ("$t", Short(item, 200)));
         var category = CategoryOf(report);
-        var (overall, all) = Overall(verdict, why, r.Report, Allowed(), category, Texts(Implausibles(r)), StartEnd(r, category));
+        var (overall, all) = Overall(verdict, why, r.Report, Allowed(), category, Texts(Implausibles(r)), OffRule(r, category));
         return new(200, new { verdict = overall, why = all });
     }
 
@@ -735,7 +735,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         }).ToList();
         var eventGroups = EventGroups(notes).Select(g => new { id = g.Id, label = g.Label, count = g.Count }).ToList();
         var implausible = Implausibles(replay);
-        var (verdict, all) = Overall(row.Verdict, why, report, allowed, cat, Texts(implausible), StartEnd(replay, cat));
+        var (verdict, all) = Overall(row.Verdict, why, report, allowed, cat, Texts(implausible), OffRule(replay, cat));
         var (_, list) = JudgeReport(report, allowed, null, cat);
         var j = new Judged(row.LogMs.Value, allowedVersion, parsed.Category ?? "", parsed.CategoryVersion, cat != null, text.Length,
             replay.Plugin, replay.Started, parsed.StartedAt, parsed.Started, replay.Flags.Count, Categories.View(cat), moves,
@@ -1372,6 +1372,39 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
     /// early start only makes the run longer; past this it is still red -
     /// the clock was not started by the category's rule at all.
     public const long StartEarlyMs = TimerOverSpanMs;
+
+    /// StartEnd plus the 100% check: every reason a finished run is red
+    /// for how it started, ended or what it held.
+    public static List<string> OffRule(AttemptChain.Replay r, RunCategory category)
+    {
+        var bad = StartEnd(r, category);
+        bad.AddRange(Hundred(r, category));
+        return bad;
+    }
+
+    /// A finished run of a category that `requires = 100-percent` carries the
+    /// plugin's `hundred` line from its end (Data/HundredPercent): one with
+    /// something missing is red "not 100%" with the list; one without the
+    /// line is red too (a 100% finish nobody checked). Not judged: an
+    /// unfinished run, or a plugin older than the start / end rules.
+    public static List<string> Hundred(AttemptChain.Replay r, RunCategory category)
+    {
+        var bad = new List<string>();
+        if (r == null || r.Error != null || category == null || !category.NeedsHundredPercent) return bad;
+        if (!r.Ended || r.EndReason != "finished") return bad;
+        if (!Version.TryParse(r.Plugin, out var v) || v < StartEndSince) return bad;
+        var line = r.Events.LastOrDefault(e => e.Kind == HundredPercent.EventKind && e.RealMs <= r.EndMs);
+        if (line == null)
+        {
+            bad.Add("Not 100%: the log has no check of the 100% list at the end.");
+            return bad;
+        }
+        if (!HundredPercent.Parse(line.Detail, out int missing, out string rest))
+            bad.Add("Not 100%: the log's 100% check cannot be read.");
+        else if (missing > 0)
+            bad.Add("Not 100%: " + missing + " missing" + (rest.Length > 0 ? " - " + rest : "") + ".");
+        return bad;
+    }
 
     /// Why a finished run did not start or end where its category says
     /// (red); empty when it did, or when the attempt is not one this judges.

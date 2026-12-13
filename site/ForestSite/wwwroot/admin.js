@@ -327,6 +327,7 @@ function categoryText(c) {
   if (c.clock === "control") lines.push("clock = control");
   const end = endTrigger(c.end);
   if (end) lines.push("end = " + one(end));
+  if (c.requires) lines.push("requires = " + one(c.requires));
   if (c.spot) lines.push("spot = " + one(c.spot));
   if (c.spawn) lines.push("spawn = " + one(c.spawn));
   lines.push("antisplice = " + (c.antisplice ? "on" : "off"), "amber = " + (c.amber ? "accepted" : "not accepted"));
@@ -483,7 +484,7 @@ function categoryEditor(x, features, spots, onChange, spawns) {
   function collect() {
     const out = {
       id: x.id, name: name.value.trim(), status: status.value, difficulty: difficulty.value, creative: creative.value, multiplayer: multiplayer.value,
-      start: start.value, clock: clock.value, end: end.value.trim(), spot: spot.value, spawn: spawn.value, antisplice: anti.checked, amber: amber.checked, src: c.src,
+      start: start.value, clock: clock.value, end: end.value.trim(), requires: c.requires || "", spot: spot.value, spawn: spawn.value, antisplice: anti.checked, amber: amber.checked, src: c.src,
       banned: banned.value.split("\n").map(s => s.trim()).filter(Boolean), rules: rules.value.split("\n").map(s => s.trimEnd()).filter(s => s.trim()),
       features: features.map(f => ({ key: f.key, policy: policies[f.key].value })),
     };

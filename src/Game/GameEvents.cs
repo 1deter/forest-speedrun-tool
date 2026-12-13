@@ -37,6 +37,8 @@ namespace ForestOverlay.Game
     //   red-elevator                  the keycard elevator (see below)
     //   game-end                      for either ending
     // And one event at a routine's call, not on the flag:
+    //   end-button-crash / -shutdown  the same call, by ending (100% asks for the
+    //                                 plane's button alone, T-0645)
     //   end-button                    either end routine was called - the
     //                                 frame the end button's second press
     //                                 starts the ending (the rules' end of
@@ -121,6 +123,11 @@ namespace ForestOverlay.Game
                      "PlayerGoodbyeTimmyAction", "goodbyeTimmyRoutine", false),
             new Hook("raft-out-of-world", "Raft: out of world",
                      "RaftPush", "outOfWorldRoutine", false),
+            // Shark% ends when the shark ragdolls: Fish.Die invokes doRagDoll
+            // 3.3 s after the kill, for a shark only (IL + bridge, T-0536 s7).
+            // No cutscene flag: fires in the call.
+            new Hook(EndgameEvents.SharkRagdoll, "Shark ragdolls (3.3 s after the kill)",
+                     "Fish", "doRagDoll", true),
         };
 
 
@@ -431,7 +438,12 @@ namespace ForestOverlay.Game
                 // - IL, proved live). The run's end by the rules; end-crash /
                 // end-shutdown / game-end still wait for the flag below.
                 string ending = EndgameEvents.EndingOf(evt);
-                if (ending != null) Record(EndButton, ending, false);
+                if (ending != null)
+                {
+                    // The specific name first, end-button its companion.
+                    Record(EndgameEvents.EndButtonOf(ending), ending, false);
+                    Record(EndButton, ending, true);
+                }
 
                 if (Hooks[hook].Immediate || !_flagAvailable)
                 {

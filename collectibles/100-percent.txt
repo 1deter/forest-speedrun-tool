@@ -11,6 +11,10 @@
 # "Autopsy Report" is MorgueReport - so matching on the published name
 # was never going to work.
 #
+# Megan's crayons and the keycard polaroids are not on the list (the
+# community ruling, decisions.md). Latin Paper is the Cave 1 sketch (154);
+# the four build pages are the ruling's "x4 Schematic" (items 308-311).
+#
 # The To Do List is tracked separately, read from the survival book.
 #
 # This file ships inside ForestOverlay.dll and is rewritten on startup
@@ -64,7 +68,6 @@ Megan Drawing - Daddy = 252
 Megan Drawing - Dinosaur = 254
 Megan Drawing - Flower = 251
 Megan Drawing - Unicorn = 253
-Megan Crayons = 248
 
 [Magazines]
 Magazine - Beneath the Limestone = 149
@@ -74,6 +77,10 @@ Magazine - Real! = 209
 Magazine - Yacht = 148
 
 [Photos and sketches]
+Build Page - Church = 308
+Build Page - Glider = 309
+Build Page - Rollercoaster = 310
+Build Page - Tower = 311
 Photo - Cache 1 = 220
 Photo - Cache 2 = 226
 Photo - Cache 3 = 225
@@ -89,12 +96,7 @@ Yacht Photo = 152
 Obelisk Sketch = 217
 Obelisk Drawing = 250
 Virginia Sketch = 155
-Sinkhole Sketch = 154
-
-[Keycard polaroids]
-Polaroid Keycard 1 = 258
-Polaroid Keycard 2 = 259
-Polaroid Keycard 3 = 260
+Latin Paper = 154
 
 [Toy pieces]
 # One item each - the 2x arms and 2x legs are a QUANTITY of a single

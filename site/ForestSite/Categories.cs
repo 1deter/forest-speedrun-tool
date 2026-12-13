@@ -133,7 +133,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     public static object View(RunCategory c) => c == null ? null : new
     {
         id = c.Id, name = c.Name, version = c.Version, status = c.Status, difficulty = c.Difficulty, creative = c.Creative,
-        multiplayer = c.Multiplayer, start = c.Start, clock = c.Clock, end = c.EndEvent, spot = c.Spot, spawn = c.Spawn,
+        multiplayer = c.Multiplayer, start = c.Start, clock = c.Clock, end = c.EndEvent, requires = c.Requires, spot = c.Spot, spawn = c.Spawn,
         antisplice = c.AntiSplice, amber = c.AmberAccepted,
         banned = c.Banned, rules = c.Rules, src = c.Source, logcap = c.LogCap,
         caps = c.ItemCaps.Select(k => new { name = k.Key, cap = k.Value }).ToList(),
@@ -312,6 +312,27 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         return list;
     }
 
+    /// The clock and end the rules of Bathrobe%, Shark% and 100% name
+    /// (T-0645; tasks/notes/T-0536.md s7.2, author 2026-12-13), by the
+    /// category's name: Bathrobe% runs from control to the bathrobe being
+    /// worn (clothing-30), Shark% from control to the shark's ragdoll, 100%
+    /// from the first input to the plane panel with the community ruling's
+    /// list held (`requires`). Other categories keep the defaults (first
+    /// input, end-button). Creative is not set here: speedrun.com gives
+    /// these no difficulty, so the seed leaves it open - Bathrobe% and
+    /// Shark% are run in Creative (author, 2026-12-13).
+    public static void ApplyOfficial(RunCategory c)
+    {
+        string n = (c.Name ?? "").Trim();
+        string head = n.Split(new[] { " - " }, StringSplitOptions.None)[0].Trim();
+        if (string.Equals(head, "Bathrobe%", StringComparison.OrdinalIgnoreCase))
+        { c.Clock = RunCategory.ClockControl; c.EndEvent = "clothing-30"; }
+        else if (string.Equals(head, "Shark%", StringComparison.OrdinalIgnoreCase))
+        { c.Clock = RunCategory.ClockControl; c.EndEvent = EndgameEvents.SharkRagdoll; }
+        else if (string.Equals(head, "100%", StringComparison.OrdinalIgnoreCase))
+        { c.EndEvent = EndgameEvents.EndButtonCrash; c.Requires = RunCategory.RequiresHundred; }
+    }
+
     /// A new draft from speedrun.com.
     public static RunCategory Draft(Seed s)
     {
@@ -322,6 +343,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         };
         c.Rules.AddRange(SplitRules(s.Rules));
         c.Banned.AddRange(BannedOf(c.Rules));
+        ApplyOfficial(c);
         return c;
     }
 
@@ -360,6 +382,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
                 c.Rules.AddRange(SplitRules(s.Rules));
                 c.Banned.Clear();
                 c.Banned.AddRange(BannedOf(c.Rules));
+                if (c.EndEvent == RunCategory.DefaultEndEvent && c.Clock == RunCategory.ClockFirstInput && c.Requires.Length == 0) ApplyOfficial(c);
                 Put(c, SyncUser, s.Name, s.Rules, true);
                 done.Add("followed speedrun.com: " + s.Name);
             }

@@ -127,7 +127,7 @@ namespace ForestOverlay.Tests
         [InlineData("", "is not an end")]
         [InlineData("event end-buton", "is not a game event the tool knows")]       // a typo: no run could finish
         [InlineData("event manual", "is not a game event the tool knows")]
-        [InlineData("event shark-ragdoll", "is not a game event the tool knows")]   // not recorded by this version
+        [InlineData("event shark-eaten", "is not a game event the tool knows")]   // not recorded by this version
         [InlineData("event cave-enter-cave11", "is not a game event the tool knows")]
         [InlineData("event clothing-bathrobe", "is not a game event the tool knows")]
         public void End_OnlyAGameEvent_AnythingElseIsRefused(string value, string why)

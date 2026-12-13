@@ -18,7 +18,9 @@ namespace ForestOverlay.Tests
             int button = Array.IndexOf(order, "end-button");
             Assert.True(button >= 0);
             Assert.Equal(Array.IndexOf(order, "red-elevator") + 1, button);
-            Assert.Equal(button + 1, Array.IndexOf(order, "game-end"));
+            Assert.Equal(button + 1, Array.IndexOf(order, "end-button-crash"));
+            Assert.Equal(button + 2, Array.IndexOf(order, "end-button-shutdown"));
+            Assert.Equal(button + 3, Array.IndexOf(order, "game-end"));
             Assert.True(button < Array.IndexOf(order, "end-crash"));
             Assert.True(button < Array.IndexOf(order, "end-shutdown"));
         }
@@ -33,7 +35,7 @@ namespace ForestOverlay.Tests
                 "endgame-cutscene", "keycard-door", "timmy-goodbye", "raft-out-of-world",
             };
             string[] order = EndgameEvents.RouteOrder;
-            Assert.Equal(before.Length + 1, order.Length);
+            Assert.Equal(before.Length + 4, order.Length);   // + end-button, end-button-crash / -shutdown, shark-ragdoll
             int last = -1;
             for (int i = 0; i < before.Length; i++)
             {
@@ -42,6 +44,27 @@ namespace ForestOverlay.Tests
                 last = at;
             }
             Assert.Equal(order.Length, new System.Collections.Generic.HashSet<string>(order).Count);
+        }
+
+        [Fact]
+        public void T0645_EndButtonCrash_SharkRagdoll_AreKnownEventsWithLabels()
+        {
+            Assert.True(EventNames.IsKnown("end-button-crash"));
+            Assert.True(EventNames.IsKnown("end-button-shutdown"));
+            Assert.True(EventNames.IsKnown("shark-ragdoll"));
+            Assert.Equal("end-button-crash", EndgameEvents.EndButtonOf("crash"));
+            Assert.Equal("end-button-shutdown", EndgameEvents.EndButtonOf("shutdown"));
+            Assert.Null(EndgameEvents.EndButtonOf(null));
+            Assert.Contains("plane", EndgameEvents.Label("end-button-crash"));
+            Assert.Contains("shutdown", EndgameEvents.Label("end-button-shutdown"));
+            Assert.Equal("End button pressed: the plane crash", RunAudit.Label("end-button-crash"));
+            // The three categories' ends all parse as a category's end.
+            foreach (string e in new[] { "clothing-30", "shark-ragdoll", "end-button-crash" })
+            {
+                string name, why;
+                Assert.True(RunCategory.ParseEnd("event " + e, out name, out why), why);
+                Assert.Equal(e, name);
+            }
         }
 
         [Fact]

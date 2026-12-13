@@ -52,7 +52,7 @@ namespace ForestOverlay.Tests
         {
             // A newer site names an end event this version does not record
             // (T-0536): the run would end by the wrong rule, so it does not start.
-            RunCategory newer = RunCategory.Parse("[category]\nid = shark\nstart = newgame\nclock = control\nend = event shark-ragdoll\n")[0];
+            RunCategory newer = RunCategory.Parse("[category]\nid = shark\nstart = newgame\nclock = control\nend = event shark-eaten\n")[0];
             Assert.Single(newer.Refused);
             Assert.Equal(NewGamePick.NeedsUpdate, NewGamePick.BlockedReason(newer, "Normal", "planecrashPos1"));
             RunCategory oddClock = RunCategory.Parse("[category]\nid = odd\nstart = newgame\nclock = first-jump\n")[0];

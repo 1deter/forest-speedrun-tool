@@ -75,7 +75,7 @@ namespace ForestOverlay.Tests
         [InlineData("item")]
         [InlineData("event")]
         [InlineData("autosplit")]        // a LiveSplit import's stand-in
-        [InlineData("shark-ragdoll")]    // not recorded (yet)
+        [InlineData("shark-eaten")]    // not an event
         [InlineData("game-end-now")]
         [InlineData("")]
         [InlineData(null)]
