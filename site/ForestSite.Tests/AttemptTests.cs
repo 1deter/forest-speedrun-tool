@@ -1518,6 +1518,44 @@ public sealed class AttemptTests : IDisposable
         new() { Id = "any-normal", Name = "Any% - Normal", Version = 1, Status = "published", Difficulty = "normal", Start = RunCategory.StartNewGame,
                 Clock = clock, EndEvent = end, AntiSplice = antiSplice };
 
+    private static AttemptChain.Replay HundredRun(string hundred, string plugin = null, string reason = "finished")
+    {
+        string log = RunLog(plugin ?? Since, endKind: "end-button-crash", reason: reason);
+        if (hundred != null)
+        {
+            var c = new AttemptChain();
+            c.Event(20_000, -1, "hundred", false, 0, 0, 0, hundred);
+            string line = c.Text.Split('\n').First(l => l.StartsWith("event|"));
+            int at = log.IndexOf("end|", StringComparison.Ordinal);
+            log = log.Insert(at, line + "\n");
+        }
+        var r = AttemptChain.Read(log);
+        Assert.Null(r.Error);
+        return r;
+    }
+
+    private static RunCategory HundredCategory() =>
+        new() { Id = "hundred", Name = "100%", Version = 1, Status = "published", Start = RunCategory.StartNewGame,
+                EndEvent = "end-button-crash", Requires = RunCategory.RequiresHundred };
+
+    [Fact]
+    public void Hundred_AllHeld_NothingToSay_SomethingMissing_RedNotHundred()
+    {
+        var cat = HundredCategory();
+        Assert.Empty(Attempts.Hundred(HundredRun("0 missing; not checked: Toy pieces"), cat));
+        var bad = Assert.Single(Attempts.Hundred(HundredRun("2 missing: Katana, To Do: Build a shelter"), cat));
+        Assert.StartsWith("Not 100%: 2 missing - Katana", bad);
+        Assert.Contains("Not 100%", Assert.Single(Attempts.Hundred(HundredRun("what"), cat)));
+        // A finish nobody checked; an unfinished run and another category are not judged.
+        Assert.Contains("no check", Assert.Single(Attempts.Hundred(HundredRun(null), cat)));
+        Assert.Empty(Attempts.Hundred(HundredRun(null, reason: "abandoned"), cat));
+        Assert.Empty(Attempts.Hundred(HundredRun(null), NewGameCategory()));
+        // The overall verdict follows: red, with the list.
+        var (verdict, why) = Attempts.Overall("green", new string[0], "", new HashSet<(string, string)>(), cat, null, Attempts.OffRule(HundredRun("1 missing: Map"), cat));
+        Assert.Equal("red", verdict);
+        Assert.Contains(why, w => w.Contains("1 missing - Map"));
+    }
+
     [Fact]
     public void StartEnd_ARunByTheCategorysRule_NothingToSay()
     {

@@ -54,6 +54,26 @@ public sealed class CategoryTests : IDisposable
     }
 
     [Fact]
+    public void Drafts_BathrobeSharkAndHundred_GetTheirClockAndEnd_CreativeStaysOpen()
+    {
+        var bathrobe = Categories.Draft(RealSeeds().First(s => s.Name.StartsWith("Bathrobe%")));
+        Assert.Equal((RunCategory.ClockControl, "clothing-30", "any"), (bathrobe.Clock, bathrobe.EndEvent, bathrobe.Creative));
+        var shark = Categories.Draft(new Categories.Seed("x/y", "Shark%", "rules", "any", "any", "no"));
+        Assert.Equal((RunCategory.ClockControl, "shark-ragdoll", "any"), (shark.Clock, shark.EndEvent, shark.Creative));
+        var hundred = Categories.Draft(new Categories.Seed("x/z", "100%", "rules", "any", "any", "no"));
+        Assert.Equal((RunCategory.ClockFirstInput, "end-button-crash", true), (hundred.Clock, hundred.EndEvent, hundred.NeedsHundredPercent));
+        // What a draft says survives the published text.
+        Assert.Contains("requires = 100-percent\n", hundred.Format());
+        Assert.True(RunCategory.Parse(hundred.Format())[0].NeedsHundredPercent);
+        // Any% and Co-op 100% keep the defaults.
+        foreach (var name in new[] { "Any% - Normal", "Co-op 100%", "Any% Glitchless - Normal" })
+        {
+            var c = Categories.Draft(new Categories.Seed("x/" + name, name, "", "any", "any", "no"));
+            Assert.Equal(("end-button", RunCategory.ClockFirstInput, false), (c.EndEvent, c.Clock, c.NeedsHundredPercent));
+        }
+    }
+
+    [Fact]
     public void Drafts_TakeTheRules_BannedMovesFromTheNoLines()
     {
         var glitchless = Categories.Draft(RealSeeds().First(s => s.Name.StartsWith("Any% Glitchless")));

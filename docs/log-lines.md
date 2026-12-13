@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-278 prefixes from 1102 log calls.
+279 prefixes from 1104 log calls.
 
 ## `ActionReaders`
 
@@ -850,6 +850,13 @@ Meaning: The placed HUD values' own font (T-0022): written only when it could no
 Written by HudWidgets.cs; warning.
 
 - warning `HUD widgets: no font of their own (<ex.Message>) - values share the UI's font.`
+
+## `Hundred percent`
+
+Meaning: The 100% list as held at a 100% run's end (plane panel): how many items / to-do tasks were missing, their names, and the groups not checked (T-0645). The same text goes into the run log's `hundred` line.
+Written by CollectiblesModule.cs; info.
+
+- info `Hundred percent: <detail>`
 
 ## `InputInject`
 
@@ -1882,6 +1889,7 @@ Written by AuditWatch.cs, RunModeModule.Audit.cs; info / warning.
 - warning `Run audit: <t.Name>.<m.Name> not watched: <e.Message>`
 - info `Run audit: <_attemptEvents.Count> event line(s) in <_attemptId>'s log.`
 - warning `Run audit: <what> skipped this frame: <e.Message>`
+- warning `Run audit: the 100% check failed: <e.Message>`
 - info `Run audit: the log was full - <_auditSkipped> event(s) not written.`
 
 ## `Run code moved to`
