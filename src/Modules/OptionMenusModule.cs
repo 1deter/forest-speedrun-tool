@@ -152,11 +152,12 @@ namespace ForestOverlay.Modules
                     // sprites' rects (measured), a chevron in the right one; the swatch is left untouched (T-0701)
                     Rect bw, fw;
                     if (!OptionMenus.ArrowsOf(i, out bw, out fw)) continue;
-                    Rect bk = new Rect(bw.x / k, bw.y / k, bw.width / k, bw.height / k);
-                    Rect fk = new Rect(fw.x / k, fw.y / k, fw.width / k, fw.height / k);
+                    // whole device pixels, 2 px wider each way: the sprites' anti-aliased edges left white dashes
+                    Rect bk = Cover(bw, k), fk = Cover(fw, k);
                     Fill(bk, Dark);
                     Fill(fk, Dark);
-                    Chevron.InBox(fk, Mathf.Min(28f, Mathf.Min(fk.width, fk.height)), hover ? Hover : new Color(1f, 1f, 1f, 0.7f), ChevronDir.Down);
+                    // the chevron is sized from the row's height like every other row's, centred on the > arrow
+                    Chevron.InBox(new Rect(fk.x, r.y, fk.width, r.height), fk.width, hover ? Hover : new Color(1f, 1f, 1f, 0.7f), ChevronDir.Down);
                     continue;
                 }
                 Fill(r, Dark);   // the game's own dark box, no outline of ours
@@ -200,6 +201,14 @@ namespace ForestOverlay.Modules
             _value.clipping = TextClipping.Clip;
             _value.padding = new RectOffset(0, 0, 0, 0);
             _value.normal.background = null; _value.hover.background = null; _value.active.background = null;
+        }
+
+        // A sprite's measured screen rect (device pixels) widened to whole pixels plus 2 each side, in IMGUI units.
+        private static Rect Cover(Rect px, float k)
+        {
+            float x0 = Mathf.Floor(px.x) - 2f, y0 = Mathf.Floor(px.y) - 2f;
+            float x1 = Mathf.Ceil(px.xMax) + 2f, y1 = Mathf.Ceil(px.yMax) + 2f;
+            return new Rect(x0 / k, y0 / k, (x1 - x0) / k, (y1 - y0) / k);
         }
 
         private static void Fill(Rect r, Color c)
