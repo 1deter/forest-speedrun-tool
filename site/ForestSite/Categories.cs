@@ -371,7 +371,29 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
                 done.Add("new draft: " + c.Name);
                 continue;
             }
-            if (row.SrcName == s.Name && row.SrcRules == s.Rules) continue;
+            if (row.SrcName == s.Name && row.SrcRules == s.Rules)
+            {
+                // Same text from speedrun.com, but a draft nobody has edited
+                // still at the defaults picks up the clock / end / requires
+                // the rules name (T-0645: Bathrobe%, Shark%, 100% drafts made
+                // before the seeds knew them). An edited one keeps its settings.
+                bool plain = !_store.Exists("SELECT 1 FROM category_versions WHERE id = $id AND by != $u", ("$id", row.Id), ("$u", SyncUser));
+                if (plain && row.PendingName == null)
+                {
+                    var o = Read(row.Text);
+                    if (o.EndEvent == RunCategory.DefaultEndEvent && o.Clock == RunCategory.ClockFirstInput && o.Requires.Length == 0)
+                    {
+                        string before = o.Format();
+                        ApplyOfficial(o);
+                        if (o.Format() != before)
+                        {
+                            Put(o, SyncUser, s.Name, s.Rules);
+                            done.Add("start / end rules set: " + o.Name);
+                        }
+                    }
+                }
+                continue;
+            }
             if (row.PendingName == s.Name && row.PendingRules == s.Rules) continue;
             bool untouched = !_store.Exists("SELECT 1 FROM category_versions WHERE id = $id AND by != $u", ("$id", row.Id), ("$u", SyncUser));
             if (untouched)

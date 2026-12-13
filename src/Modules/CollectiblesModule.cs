@@ -237,11 +237,16 @@ namespace ForestOverlay.Modules
             if (!_resolved && Ctx.Inventory.Catalog.Count > 0) { _list.Resolve(FindItemId); _resolved = true; }
             Ctx.Inventory.Resolve();
             Ctx.Inventory.Refresh();
+            // The ruling is the list embedded in the DLL, never the config
+            // folder's files: a runner's own list or an edit of
+            // 100-percent.txt must not change an official run's verdict.
+            CollectionList ruling = CollectionList.FromText(new Core.BepLog(Ctx.Log), ShippedData.ReadEmbedded("collectibles/100-percent.txt"));
+            if (Ctx.Inventory.Catalog.Count > 0) ruling.Resolve(FindItemId);
             IList<ItemStack> stacks = Ctx.Inventory.Stacks;
             List<string> open = new List<string>();
             for (int i = 0; i < _book.Todo.Count; i++)
                 if (!_book.Todo[i].Done) open.Add(_book.Todo[i].Name);
-            HundredPercent.Result r = HundredPercent.Evaluate(_list.Entries, delegate(int id)
+            HundredPercent.Result r = HundredPercent.Evaluate(ruling.Entries, delegate(int id)
             {
                 int held = 0;
                 for (int s = 0; s < stacks.Count; s++)

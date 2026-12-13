@@ -92,7 +92,7 @@ namespace ForestOverlay.Data
                 case "cave-enter": case "cave-exit": return "caves";
                 case Items: case Crafted: case Used: case "clothing": return "items";
                 case Built: case Tree: return "building";
-                case Kill: case Animal: case Hit: case Bomb: return "fights";
+                case Kill: case Animal: case Hit: case Bomb: case "shark-ragdoll": return "fights";
                 case Death: case Reload: return "deaths";
                 case RideStart: case RideEnd: case "rope-grab": case "rope-leave": case "first-input": return "movement";
                 case PauseOpen: case PauseClose: return "menu";

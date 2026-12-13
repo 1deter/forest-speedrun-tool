@@ -25,6 +25,8 @@ namespace ForestOverlay.Data
     //
     // The result is one `hundred` event line in the run log at the end:
     //   hundred | <n> missing[: a, b, c][; not checked: x, y]
+    //   hundred | cannot check: <why>   (the list or the book did not read:
+    //                                    the site judges it red)
     // and the site judges the attempt red "not 100%" for n > 0, or for a
     // finished run of a 100% category with no such line. Pure, tested.
     // ------------------------------------------------------------------
@@ -44,7 +46,10 @@ namespace ForestOverlay.Data
         {
             public readonly List<string> Missing = new List<string>();
             public readonly List<string> Unchecked = new List<string>();
-            public bool Complete { get { return Missing.Count == 0; } }
+            /// Set when the check could not run (the list or the book did
+            /// not read): no verdict, never read as "0 missing".
+            public string Failed;
+            public bool Complete { get { return Failed == null && Missing.Count == 0; } }
         }
 
         public static bool IsNotChecked(string category)
@@ -56,11 +61,16 @@ namespace ForestOverlay.Data
 
         /// `heldNow(itemId)` is what the inventory holds right now.
         /// `todoTotal` / `todoNotDone`: the survival book's To Do List
-        /// (a total of 0 means the book could not be read: not checked).
+        /// (a total of 0 means the book could not be read: the check fails).
         public static Result Evaluate(IList<CollectionEntry> entries, Func<int, int> heldNow,
                                       int todoTotal, IList<string> todoNotDone)
         {
             Result r = new Result();
+            if (entries == null || entries.Count == 0) { r.Failed = "the 100% item list is empty"; return r; }
+            if (todoTotal <= 0) { r.Failed = "the To Do List could not be read"; return r; }
+            int resolved = 0;
+            for (int i = 0; i < entries.Count; i++) if (entries[i].ItemId >= 0) resolved++;
+            if (resolved == 0) { r.Failed = "the game's item list could not be read"; return r; }
             for (int i = 0; i < entries.Count; i++)
             {
                 CollectionEntry e = entries[i];
@@ -76,8 +86,7 @@ namespace ForestOverlay.Data
                 }
                 if (heldNow(e.ItemId) < e.Required) r.Missing.Add(e.Name);
             }
-            if (todoTotal <= 0) r.Unchecked.Add("To Do List (not readable)");
-            else if (todoNotDone != null)
+            if (todoNotDone != null)
                 for (int i = 0; i < todoNotDone.Count; i++) r.Missing.Add("To Do: " + todoNotDone[i]);
             return r;
         }
@@ -85,6 +94,7 @@ namespace ForestOverlay.Data
         /// The run log's detail: "2 missing: Katana, Map; not checked: Toy pieces".
         public static string Detail(Result r)
         {
+            if (r.Failed != null) return "cannot check: " + r.Failed;
             StringBuilder sb = new StringBuilder();
             sb.Append(r.Missing.Count).Append(" missing");
             if (r.Missing.Count > 0)

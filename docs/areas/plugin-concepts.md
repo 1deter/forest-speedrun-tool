@@ -118,7 +118,10 @@ concept before changing its feature. Where the code lives:
   (Megan into the artifact), `gold-door`, `red-elevator`, `end-button`
   (the frame the end button's second press starts either ending - an
   official run's end, T-0536), `game-end`
-  (`end-crash` / `end-shutdown`). Also `endgame-cutscene` (every cutscene —
+  (`end-crash` / `end-shutdown`). Official runs add `end-button-crash` /
+  `end-button-shutdown` (the same moment, one per ending; 100% ends on the
+  crash one) and `shark-ragdoll` (the shark's ragdoll, Shark%'s end; T-0645,
+  `docs/run-mode.md`). Also `endgame-cutscene` (every cutscene —
   the old autosplitter's behaviour), `keycard-door`, `keycard-door-<itemId>`,
   `timmy-goodbye`, `raft-out-of-world`. Each but `end-button` fires on the
   rising edge of `endGameCutScene`, so split times are **frame-identical to

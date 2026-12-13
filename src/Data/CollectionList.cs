@@ -151,7 +151,21 @@ namespace ForestOverlay.Data
             string[] lines;
             try { lines = File.ReadAllLines(path); }
             catch (Exception) { return false; }
+            return ParseLines(lines);
+        }
 
+        /// A list that is only the given text (the one embedded in the DLL:
+        /// the 100% ruling, T-0645), not the config folder's files.
+        public static CollectionList FromText(IDataLog log, string text)
+        {
+            CollectionList l = new CollectionList(log, "");
+            l.ParseLines((text ?? "").Replace("\r\n", "\n").Split('\n'));
+            l.RebuildCategories();
+            return l;
+        }
+
+        private bool ParseLines(string[] lines)
+        {
             int added = 0;
             string currentCategory = "Uncategorised";
 

@@ -51,11 +51,36 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void UnresolvedItem_AndAnUnreadableBook_AreNotChecked()
+        public void UnresolvedItem_IsNotChecked_AnUnreadableBookOrListCannotCheck()
         {
-            var r = HundredPercent.Evaluate(new List<CollectionEntry> { E("Endgame", "Keycard", -1) }, id => 0, 0, null);
+            var r = HundredPercent.Evaluate(new List<CollectionEntry> { E("Endgame", "Keycard", -1), E("Tools", "Axe", 5) }, id => 1, 3, null);
             Assert.True(r.Complete);
-            Assert.Equal(2, r.Unchecked.Count);
+            Assert.Single(r.Unchecked);
+
+            // A failed read is never "0 missing": no verdict, the site reads it red.
+            r = HundredPercent.Evaluate(new List<CollectionEntry> { E("Tools", "Axe", 5) }, id => 1, 0, null);
+            Assert.False(r.Complete);
+            Assert.Equal("cannot check: the To Do List could not be read", HundredPercent.Detail(r));
+            Assert.False(HundredPercent.Evaluate(new List<CollectionEntry>(), id => 1, 3, null).Complete);
+            r = HundredPercent.Evaluate(new List<CollectionEntry> { E("Endgame", "Keycard", -1) }, id => 1, 3, null);
+            Assert.StartsWith("cannot check: ", HundredPercent.Detail(r));
+            int n; string rest;
+            Assert.False(HundredPercent.Parse(HundredPercent.Detail(r), out n, out rest));
+        }
+
+        [Fact]
+        public void FromText_ReadsAListWithoutAFolder()
+        {
+            var l = CollectionList.FromText(null, "[Tools]\nAxe = 5\nKatana\n");
+            Assert.Equal(2, l.Entries.Count);
+            Assert.Equal("Tools", l.Entries[0].Category);
+            Assert.Equal("Katana", l.Entries[1].Name);
+        }
+
+        [Fact]
+        public void SharkRagdoll_IsAFight()
+        {
+            Assert.Equal("fights", RunAudit.Group("shark-ragdoll"));
         }
 
         [Fact]

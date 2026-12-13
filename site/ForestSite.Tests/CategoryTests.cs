@@ -74,6 +74,36 @@ public sealed class CategoryTests : IDisposable
     }
 
     [Fact]
+    public void Sync_UntouchedOldDrafts_PickUpTheOfficialEnds_EditedKeepTheirs()
+    {
+        var cats = New();
+        var seeds = RealSeeds();
+        seeds.Add(new Categories.Seed("x/z", "100%", "rules", "any", "any", "no"));
+        seeds.Add(new Categories.Seed("x/y", "Shark%", "rules", "any", "any", "no"));
+        cats.Apply(seeds);
+        // Drafts made before the seeds knew the ends: the defaults.
+        foreach (var name in new[] { "Bathrobe%", "100%" })
+        {
+            string id = RunCategory.Slug(name);
+            var c = cats.Current(id);
+            c.Clock = RunCategory.ClockFirstInput; c.EndEvent = RunCategory.DefaultEndEvent; c.Requires = "";
+            Assert.Null(cats.Save(id, c.Format(), Categories.SyncUser).error);
+        }
+        // A moderator edited Shark%'s draft (still the defaults, but theirs).
+        string shark = RunCategory.Slug("Shark%");
+        var s2 = cats.Current(shark);
+        s2.Clock = RunCategory.ClockFirstInput; s2.EndEvent = RunCategory.DefaultEndEvent; s2.Requires = "";
+        Assert.Null(cats.Save(shark, s2.Format(), "maks").error);
+
+        var done = cats.Apply(seeds);
+        Assert.Equal("clothing-30", cats.Current(RunCategory.Slug("Bathrobe%")).EndEvent);
+        Assert.True(cats.Current(RunCategory.Slug("100%")).NeedsHundredPercent);
+        Assert.Equal(RunCategory.DefaultEndEvent, cats.Current(shark).EndEvent);
+        Assert.Equal(2, done.Count(d => d.StartsWith("start / end rules set")));
+        Assert.Empty(cats.Apply(seeds));
+    }
+
+    [Fact]
     public void Drafts_TakeTheRules_BannedMovesFromTheNoLines()
     {
         var glitchless = Categories.Draft(RealSeeds().First(s => s.Name.StartsWith("Any% Glitchless")));

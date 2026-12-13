@@ -458,6 +458,7 @@ function categoryEditor(x, features, spots, onChange, spawns) {
   const multiplayer = select(c.multiplayer, [["any", "Either"], ["no", "Single player"], ["yes", "Multiplayer"]]);
   const start = select(c.start === "newgame" ? "newgame" : "byhand", [["byhand", "By hand"], ["newgame", "New game"]]);
   const clock = select(c.clock === "control" ? "control" : "first-input", [["first-input", "The first input"], ["control", "When control arrives"]]);
+  const requires = select(c.requires === "100-percent" ? "100-percent" : "", [["", "Nothing"], ["100-percent", "The 100% list held and the To Do List done"]]);
   const end = el("input", { class: "search", value: c.end && c.end !== "end-button" ? c.end : "", placeholder: "end-button", maxlength: 80 });
   const runSpots = spots.filter(s => s.community);
   const spot = select(c.spot || "", [["", "None"], ...runSpots.map(s => [s.id, s.name])]);
@@ -484,7 +485,7 @@ function categoryEditor(x, features, spots, onChange, spawns) {
   function collect() {
     const out = {
       id: x.id, name: name.value.trim(), status: status.value, difficulty: difficulty.value, creative: creative.value, multiplayer: multiplayer.value,
-      start: start.value, clock: clock.value, end: end.value.trim(), requires: c.requires || "", spot: spot.value, spawn: spawn.value, antisplice: anti.checked, amber: amber.checked, src: c.src,
+      start: start.value, clock: clock.value, end: end.value.trim(), requires: requires.value, spot: spot.value, spawn: spawn.value, antisplice: anti.checked, amber: amber.checked, src: c.src,
       banned: banned.value.split("\n").map(s => s.trim()).filter(Boolean), rules: rules.value.split("\n").map(s => s.trimEnd()).filter(s => s.trim()),
       features: features.map(f => ({ key: f.key, policy: policies[f.key].value })),
     };
@@ -499,7 +500,7 @@ function categoryEditor(x, features, spots, onChange, spawns) {
     return out;
   }
   // What the form says now, compared with what it opened with.
-  const state = () => JSON.stringify([name.value, status.value, difficulty.value, creative.value, multiplayer.value, start.value, clock.value, end.value, spot.value, spawn.value,
+  const state = () => JSON.stringify([name.value, status.value, difficulty.value, creative.value, multiplayer.value, start.value, clock.value, end.value, requires.value, spot.value, spawn.value,
     anti.checked, amber.checked, banned.value, logcap.value, caps.list, rules.value, features.map(f => policies[f.key].value)]);
 
   let changed = null;
@@ -533,6 +534,7 @@ function categoryEditor(x, features, spots, onChange, spawns) {
     field("Start", start, "New game: the run starts as the game's own new game (the runner picks the plane spawn). By hand: the runner starts run mode themselves."),
     field("Clock starts", clock, "For a new-game start. The first input: any key, button or movement - one held when control arrives counts. When control arrives: the frame the game hands over control."),
     field("Run ends on", end, "The game event that ends the run, by its name. Empty: end-button, the frame the end button's second press starts either ending. Only a game event - a zone, an item count or a manual end is refused."),
+    field("Run must also show", requires, "100% list: a finished run is judged red unless the plugin's check at the end found the community ruling's items held and the To Do List done. Needs the end set to the plane panel (end-button-crash)."),
     field("Suggested plane spawn", spawn, "Picked for the runner in the game's Runs tab and marked suggested; they can pick another."),
     field("Run spot", spot, "The community spot whose Restart starts this category's runs (its start state is the preset save)."),
     el("h3", null, "Checks"),
