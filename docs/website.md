@@ -39,7 +39,7 @@ go to decisions.md; feature detail goes here.
   hash matches, served by
   `/api/spots/{id}/foseg`; T-0194; `?state=<sha-256>` serves the newest
   route holding that start state - a run-spot category's save, T-0638;
-  without it the newest route's own start hash stands in, T-0724),
+  without it the newest route's own start hash stands in, T-0734),
   `POST /api/submissions`
   (-> `{id, replaced}`); the runner's own data with the same token
   (T-0478; each logged as `runner <id>`): `POST /api/runner/rekey`

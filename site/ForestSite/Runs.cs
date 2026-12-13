@@ -444,7 +444,7 @@ public sealed class Runs
     /// `state` (a run-spot category's `starthash`, T-0638): the newest route
     /// that names that start state and has it kept here - a run file's
     /// official run makes a route of its own (the category's end) with no
-    /// state, which must not hide the one that has it. No `state` (T-0724):
+    /// state, which must not hide the one that has it. No `state` (T-0734):
     /// the current route's own start state stands in for it, so a plain read
     /// still carries the save when the current route is such a run's. None
     /// such: the current route, as before.

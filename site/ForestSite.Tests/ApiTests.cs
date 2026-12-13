@@ -332,7 +332,7 @@ public sealed class ApiTests : IDisposable
         await Upload(ta, Bundle(run, RunText(run, A, 12f, 4f, 2)));
 
         // The newest route has no state: ?state= has it, and so does the plain
-        // read (T-0724: the newest route's own start hash stands in for ?state=).
+        // read (T-0734: the newest route's own start hash stands in for ?state=).
         SegmentBundle plain = SegmentBundle.Parse(await _http.GetStringAsync(SiteSpots.FileUrl("", seg.Id)), out _, null);
         Assert.Equal(stateText, plain.StartState);
         Assert.Equal(seg.RouteFingerprint(), plain.Segment.RouteFingerprint());
@@ -343,7 +343,7 @@ public sealed class ApiTests : IDisposable
         Assert.Null(SegmentBundle.Parse(await _http.GetStringAsync(SiteSpots.FileUrl("", seg.Id, new string('0', 64))), out _, null).StartState);
     }
 
-    // T-0724: a plain read never borrows a save made for another start: the
+    // T-0734: a plain read never borrows a save made for another start: the
     // newest route names a start the site holds no save for, so it comes as
     // it is, without the older route's state.
     [Fact]
