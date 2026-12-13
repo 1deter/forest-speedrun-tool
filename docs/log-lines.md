@@ -916,7 +916,7 @@ Written by InventoryReader.cs; warning.
 
 ## `Inventory frame rate`
 
-Meaning: 
+Meaning: The inventory's 60 fps cap lift (T-0517), once at startup: patched (the inventory runs at the runner's own Max FPS), or not patched and which game member was missing; a warning if putting the setting back ever fails.
 Written by InventoryFrameRate.cs; info / warning.
 
 - warning `Inventory frame rate: not patched - <..> not found; the inventory keeps the game's 60 fps cap.`
