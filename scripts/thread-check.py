@@ -53,8 +53,11 @@ def git(*args):
 
 
 def base_tasks(base=BASE):
-    """{id: task} of the task file on origin/main, {} when it cannot be read."""
-    text = git("show", "%s:tasks/tasks.jsonl" % base)
+    """{id: task} of the task file where this branch left origin/main (the merge base, like the
+    file list: on a branch behind main, what main changed since is not this thread's work); {}
+    when it cannot be read."""
+    fork = (git("merge-base", base, "HEAD") or "").strip() or base
+    text = git("show", "%s:tasks/tasks.jsonl" % fork)
     if text is None:
         return {}
     try:
@@ -74,8 +77,9 @@ def owned(sha, tasks):
 
 
 def stray_commits(commits, tasks, files_of):
-    """Branch commits that touch code and sit on no task: [(sha, first code path)]. A merge is
-    judged by what it brought against its first parent, like tasks.commit_files."""
+    """Branch commits that touch code and sit on no task: [(sha, first code path)]. The caller
+    passes no merge commits: a merge brings the other side's files (main's, or a batch branch's,
+    whose own commits are in the list and on their tasks), and it belongs to no task."""
     out = []
     for sha in commits:
         if owned(sha, tasks):
@@ -175,8 +179,11 @@ def load_script(name):
 def handoff_version(md):
     """The newest v0.x.y the router's *Where we are* names, or None."""
     m = re.search(r"^## Where we are[^\n]*\n(.*?)(?=^## |\Z)", md, re.M | re.S)
-    found = re.findall(r"v(\d+)\.(\d+)\.(\d+)", m.group(1)) if m else []
-    return "%d.%d.%d" % max(tuple(int(x) for x in v) for v in found) if found else None
+    found = []
+    # "v0.24.459 + .460" names both (the router's own shorthand)
+    for a, b, c, more in re.findall(r"v(\d+)\.(\d+)\.(\d+)((?:\s*[+/,&]\s*\.\d+)*)", m.group(1) if m else ""):
+        found += [(int(a), int(b), int(x)) for x in [c] + re.findall(r"\.(\d+)", more)]
+    return "%d.%d.%d" % max(found) if found else None
 
 
 def smoke_seen(version, texts):
@@ -265,7 +272,11 @@ def merge_facts():
         hv = None
     m = re.search(r"<Version>([^<]+)</Version>", git("show", BASE + ":ForestOverlay.csproj") or "")
     texts = []
-    for path in [T.TASKS] + [os.path.join(T.NOTES, n) for n in sorted(os.listdir(T.NOTES)) if n.endswith(".md")]:
+    try:
+        notes = [os.path.join(T.NOTES, n) for n in sorted(os.listdir(T.NOTES)) if n.endswith(".md")]
+    except OSError:
+        notes = []
+    for path in [T.TASKS] + notes:
         try:
             with open(path, encoding="utf-8", errors="replace") as f:
                 texts += f.read().splitlines()
@@ -294,7 +305,7 @@ def main(argv=None):
         print("ERROR: no %s here\nWHY: the check compares this branch with it\nFIX: git fetch origin main" % BASE)
         return 1
     paths = [p for p in (git("diff", "--name-only", BASE + "...HEAD") or "").splitlines() if p.strip()]
-    commits = (git("rev-list", "--first-parent", BASE + "..HEAD") or "").split()
+    commits = (git("rev-list", "--no-merges", BASE + "..HEAD") or "").split()
     dirty = [l[3:] for l in (git("status", "--porcelain") or "").splitlines() if l.strip()]
     up = git("rev-list", "--count", "@{u}..HEAD")
     unpushed = int(up) if up and up.strip().isdigit() else len(commits)

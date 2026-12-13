@@ -105,10 +105,59 @@ class Done(unittest.TestCase):
         self.assertTrue(any("site tests" in l for l in looks))
 
 
+class Git(unittest.TestCase):
+    """Against a real repository: a merge of main is not this thread's commit, and the task file
+    is compared where the branch left main (the checker's faults 1 and 2)."""
+
+    def test_a_merge_of_main_is_no_stray_commit_and_no_branch_work(self):
+        import json, shutil, subprocess, tempfile
+        d = tempfile.mkdtemp()
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        env.update(GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
+
+        def g(*a):
+            r = subprocess.run(["git", "-c", "core.hooksPath=/dev/null"] + list(a), cwd=d, capture_output=True,
+                               text=True, env=env)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            return r.stdout.strip()
+
+        def put(path, text):
+            os.makedirs(os.path.dirname(os.path.join(d, path)), exist_ok=True)
+            with open(os.path.join(d, path), "w", encoding="utf-8", newline="\n") as f:
+                f.write(text)
+
+        row = lambda **kw: json.dumps(task("T-0001", **kw)) + "\n"
+        root, git0 = C.T.ROOT, C.git
+        try:
+            g("init", "-q", "-b", "main")
+            put("tasks/tasks.jsonl", row(status="todo", commits=[]))
+            g("add", "-A"); g("commit", "-qm", "base")
+            g("checkout", "-qb", "thread")
+            put("docs/x.md", "x\n"); g("add", "-A"); g("commit", "-qm", "docs")
+            g("checkout", "-q", "main")
+            put("src/Modules/M.cs", "m\n"); put("tasks/tasks.jsonl", row(commits=[A]))
+            g("add", "-A"); g("commit", "-qm", "main moved")
+            g("update-ref", "refs/remotes/origin/main", "main")
+            g("checkout", "-q", "thread"); g("merge", "-q", "--no-edit", "main")
+            C.T.ROOT = d
+            commits = (C.git("rev-list", "--no-merges", C.BASE + "..HEAD") or "").split()
+            self.assertEqual(len(commits), 1)                     # the docs commit, not the merge
+            read = lambda: C.T.parse(open(os.path.join(d, "tasks", "tasks.jsonl"), encoding="utf-8").read())
+            self.assertEqual(C.branch_work(read(), C.base_tasks()), [])   # merged in: main's change, not ours
+            g("checkout", "-q", "HEAD~1")                         # behind main, before the merge
+            self.assertEqual(C.base_tasks()["T-0001"]["status"], "todo")  # the fork's copy, not main's tip
+            tasks = read()
+            self.assertEqual(C.branch_work(tasks, C.base_tasks()), [])  # main's change is not this thread's
+        finally:
+            C.T.ROOT, C.git = root, git0
+            shutil.rmtree(d, ignore_errors=True)
+
+
 class Upkeep(unittest.TestCase):
     def test_handoff_version_is_the_newest_named(self):
         md = "# r\n\n## Where we are (x)\n\n- v0.24.459 + .460, then v0.24.9\n\n## Next\nv0.99.0\n"
-        self.assertEqual(C.handoff_version(md), "0.24.459")
+        self.assertEqual(C.handoff_version(md), "0.24.460")  # "+ .460" is the router's shorthand
+        self.assertEqual(C.handoff_version(md.replace(" + .460", "")), "0.24.459")
         self.assertIsNone(C.handoff_version("nothing"))
 
     def test_merge_gates(self):
