@@ -8,7 +8,7 @@ namespace ForestOverlay.Core
     // Data/CubeImage (the game's flat, tilted swatch cube) rasterised in a tint colour at the exact device-pixel
     // size it is drawn at, cached per (colour, size) (T-0710: the ghost
     // tint list's pictures). Drawn with GUI.DrawTexture, so IMGUI's clip
-    // holds; the shading is ours, so the world's lighting never changes it.
+    // holds; the colour is ours, so the world's lighting never changes it.
     // ------------------------------------------------------------------
     public static class CubeIcon
     {
@@ -22,7 +22,7 @@ namespace ForestOverlay.Core
             return Draw(x, cy, CubeImage.Width(Mathf.Max(4, Mathf.RoundToInt(height * WinPx.K))) / WinPx.K, height, tint);
         }
 
-        /// A cube `width` x `height` window units (the hexagon stretched to fit), left edge at x, centred on cy.
+        /// A cube `width` x `height` window units (the tile keeps its 45:40 shape inside), left edge at x, centred on cy.
         public static float Draw(float x, float cy, float width, float height, Color tint)
         {
             float k = WinPx.K;
