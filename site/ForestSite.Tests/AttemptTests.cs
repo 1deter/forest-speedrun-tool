@@ -1302,7 +1302,7 @@ public sealed class AttemptTests : IDisposable
     /// site's start code folded at `nonceMs` when there is one (none:
     /// offline).
     private static string FinishedLog(string id, string category, long timerMs, string reason = "finished", string runner = Runner, string report = null,
-                                      string nonce = null, long nonceMs = 300, long endMs = 3100)
+                                      string nonce = null, long nonceMs = 300, long endMs = 3100, bool marks = false)
     {
         var c = new AttemptChain();
         c.Header(id, runner, "Runner", "test", category, "", "h", "seed", new DateTime(2026, 10, 4, 12, 0, 0, DateTimeKind.Utc));
@@ -1312,6 +1312,7 @@ public sealed class AttemptTests : IDisposable
             c.Step(s * 1000L, s * 1000L, true, s, 0, 0);
         }
         if (nonce != null) c.Nonce(nonceMs, nonce);
+        if (marks) { c.Mark(3010, 2400, "cave-enter-cave06", 1); c.Mark(3020, 2800, "cave-exit-cave06", 1); c.Mark(3030, 2900, "cave-enter-cave06", 2); }
         c.End(endMs, reason, timerMs);
         return c.Text + AttemptChain.ReportMarker + "\n" + (report ?? Report());   // a clean report unless given one
     }
@@ -1679,6 +1680,38 @@ public sealed class AttemptTests : IDisposable
             Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
             try { Directory.Delete(dir, true); } catch { }
         }
+    }
+
+    [Fact]
+    public async Task MarksTxt_GreenFinished_Served_ETag304_OthersRefused()
+    {
+        string token = await Register(Runner);
+        // A finished green attempt with marks.
+        Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts/" + AId(1) + "/log",
+            new StringContent(FinishedLog(AId(1), "any-normal", 2_000, nonce: await StartOnline(token, AId(1), "any-normal"), marks: true), Encoding.UTF8, "text/plain"))).StatusCode);
+        var r = await _http.GetAsync("/api/attempts/" + AId(1) + "/marks.txt");
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        Assert.StartsWith("text/plain", r.Content.Headers.ContentType!.MediaType);
+        var marks = RunMarks.Parse(await r.Content.ReadAsStringAsync())!;
+        Assert.Equal(3, marks.Count);
+        Assert.Equal(2800, RunMarks.TimeOf(marks, "cave-exit-cave06", 1));
+        Assert.Equal(2900, RunMarks.TimeOf(marks, "cave-enter-cave06", 2));
+        var again = new HttpRequestMessage(HttpMethod.Get, "/api/attempts/" + AId(1) + "/marks.txt");
+        again.Headers.TryAddWithoutValidation("If-None-Match", r.Headers.ETag!.ToString());
+        Assert.Equal(HttpStatusCode.NotModified, (await _http.SendAsync(again)).StatusCode);
+
+        // A log from before marks: the header alone.
+        Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts/" + AId(2) + "/log",
+            new StringContent(FinishedLog(AId(2), "any-normal", 2_000, nonce: await StartOnline(token, AId(2), "any-normal")), Encoding.UTF8, "text/plain"))).StatusCode);
+        Assert.Empty(RunMarks.Parse(await _http.GetStringAsync("/api/attempts/" + AId(2) + "/marks.txt"))!);
+
+        // Not finished, offline (amber, unapproved), unknown, not an id: refused.
+        Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts/" + AId(3) + "/log",
+            new StringContent(FinishedLog(AId(3), "any-normal", 2_000, reason: "reset", nonce: await StartOnline(token, AId(3), "any-normal"), marks: true), Encoding.UTF8, "text/plain"))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts/" + AId(4) + "/log",
+            new StringContent(FinishedLog(AId(4), "any-normal", 2_000, marks: true), Encoding.UTF8, "text/plain"))).StatusCode);
+        foreach (string id in new[] { AId(3), AId(4), AId(9), "nope" })
+            Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/attempts/" + id + "/marks.txt")).StatusCode);
     }
 
     [Fact]

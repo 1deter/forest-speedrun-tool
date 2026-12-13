@@ -1665,3 +1665,20 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   once-held latch is not the rule for the run. No end panel is the end:
   the computer shutdown is a step in the run (the Artifact Ball and Key
   come after it). There is no finish with something missing.
+- **VR% is in v1** (author, 2026-12-13, T-0645 question 9: "it wouldn't
+  make sense to release V1 not supporting all categories"): the tool
+  supports VR% with Any%'s start and end. First a research task proves
+  what the tool does in the game's VR binary, without a headset if that
+  can be done (the author's question; T-0691).
+- **Bathrobe% and Shark% are run in Creative** (author, 2026-12-13,
+  T-0645 question 10): Creative is the mode those categories are done in,
+  so both allow it (the category's `creative` setting on); the other
+  difficulties stay allowed ("I don't think anyone will use them").
+- **Co-op official runs: each player's own clock, the longest counts**
+  (author, 2026-12-13, T-0646 question 1): every player in the team runs
+  the tool and is timed from their own first input; the team's time is
+  the longest of the players' times (the first mover's), which is the
+  rule's "time starts when the first player starts moving" with no
+  network lateness and no reading of other players' positions. It
+  follows for the end (question 3; main's reading, not asked): each
+  plugin stamps the n/n its own screen shows.

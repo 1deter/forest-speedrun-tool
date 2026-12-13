@@ -41,7 +41,7 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 | Dev tools | B | B | B | B | B | | 2026-12-12 |
 | Bridge, e2e and QA | B | A | B | B | B | T-0394, T-0555 | 2026-12-08 |
 | Release and updater | A | A | A | A | A | | 2026-12-12 |
-| Site app | B | A | B | A | B | T-0285, T-0304, T-0456, T-0488 | 2026-12-08 |
+| Site app | B | A | B | A | B | T-0285, T-0304, T-0456, T-0488, T-0639 | 2026-12-08 |
 | Site maps and 3D world | C | C | B | C | B | T-0061, T-0062, T-0191 | 2026-12-08 |
 | Bot | B | A | A | A | B | T-0207, T-0209 | 2026-12-08 |
 | Knowledge | C | B | A | B | C | T-0158, T-0163, T-0168 | 2026-12-08 |
@@ -138,7 +138,7 @@ sharing and website spots, the gameplay mods ("ON NOW").
 
 ### Run mode
 
-Paths: `src/Modules/RunModeModule*.cs` `src/Modules/RunsTabModule*.cs` `src/Modules/RunUploadModule.Attempts.cs` `src/Modules/RunUploadModule.Hold.cs` `src/Core/{RunMode,IRunStart}.cs` `src/Game/{AuditWatch,ClipWatch,ExternalModWatch,MoveWatch,RunIntegrity,GameSave,RunReset,RunStartLoad,NewGameStart,SpeedRead}.cs` `src/Data/{SpeedCheck,RunPreset,PlaneSites,NewGamePick,PresetServe,AttemptChain,AttemptOwners,ExternalMods,MoveDetector,PlatformPatches,RunAudit,RunCategory,RunReport,RunStartCheck,SentAttempts}.cs` `tools/RedTeamProbe/` `tools/ParitySampler/` `scripts/parity-side.py` `scripts/parity-drive.py` `scripts/parity-compare.py` `docs/run-mode.md`
+Paths: `src/Modules/RunModeModule*.cs` `src/Modules/RunsTabModule*.cs` `src/Modules/RunUploadModule.Attempts.cs` `src/Modules/RunUploadModule.Hold.cs` `src/Core/{RunMode,IRunStart}.cs` `src/Game/{AuditWatch,ClipWatch,ExternalModWatch,MoveWatch,RunIntegrity,GameSave,RunReset,RunStartLoad,NewGameStart,SpeedRead}.cs` `src/Data/{SpeedCheck,RunPreset,PlaneSites,NewGamePick,PresetServe,AttemptChain,RunMarks,AttemptOwners,ExternalMods,MoveDetector,PlatformPatches,RunAudit,RunCategory,RunReport,RunStartCheck,SentAttempts}.cs` `tools/RedTeamProbe/` `tools/ParitySampler/` `scripts/parity-side.py` `scripts/parity-drive.py` `scripts/parity-compare.py` `docs/run-mode.md`
 
 - Verification **A**: MoveDetector (36 + 21 physics), RunAudit,
   RunCategory, RunReport, AttemptChain, SpeedCheck; the e2e `runmode`

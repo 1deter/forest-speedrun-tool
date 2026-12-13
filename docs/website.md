@@ -919,6 +919,16 @@ section**, apart from the runners' spots.
   the allow-list or an approval changes or two minutes pass (at most 2000 finished runs
   read per category). Tested: `AttemptTests.Official_OnlyPublished_...`;
   the smoke checks the empty answer. Index `attempts_category`.
+- **`GET /api/attempts/<id>/marks.txt`** (T-0644, `Attempts.MarksText`,
+  rate limit `read`, plain text, ETag / 304): the run marks of a finished
+  attempt that is green, or amber and approved (the boards' rule, and not
+  `OfficialRefusal`) - `forest-marks 1`, then `<event name>|<n>|<timer ms>`
+  per mark (`Data/RunMarks`, parsed with the same code). The marks are the
+  log's `mark` lines (`AttemptChain`); a log from before them answers the
+  header alone. Anything else (unknown, unfinished, red, unapproved amber,
+  offline): 404. The parser refuses a line it does not know, so this site
+  deploys before the plugin version that writes `mark` lines. Tested:
+  `AttemptTests.MarksTxt_...`.
 - **The home page** (`app.js` `renderOfficial`): *Official runs* above the
   spots' search (author: placement stays above the spots), one fold per
   category, each row the runner, the date and the best timer, linking to
@@ -974,6 +984,33 @@ board page shows all of it.
   (`RunCategory.Spawn`, a `PlaneSites` marker; unknown ones dropped),
   edited on /admin's Categories form (*Suggested plane spawn*, the sites
   from `GET /api/admin/categories`' `spawns`), served in `board.txt`.
+- **speedrun.com's verified runs (T-0639 slice 1, backend only)**
+  (`SpeedrunRuns.cs`): a minute after start, then every 6 h (not per
+  request; `FOREST_SRC_SYNC=off` stops it, as for the category sync), the
+  site reads `GET /api/v1/leaderboards/<game>/category/<cat>?embed=players
+  &top=1000[&var-<variable>=<value>]` for each published category with a
+  `src =` source (`<cat>` or `<cat>/<value>`; the variable id comes from one
+  `categories?embed=variables` read) and replaces that category's rows in
+  `speedrun_runs` (run id, category, players as JSON `{id, name}` - id `""`
+  for a guest -, time ms, date, weblink). Only `verified` runs; a failed
+  read is logged and keeps the stored rows; a source speedrun.com no longer
+  lists has its rows cleared (an empty list is a failed read and clears
+  nothing); a category whose `src =` source is removed ranks none in. The API shape in the code and
+  tests is from speedrun.com's docs, not a recorded response (the build
+  container cannot reach speedrun.com): the first live poll is the proof.
+  The pure `SpeedrunRuns.Merge` ranks them in with the tool bests: one row
+  per runner (their best), a linked runner (a lookup passed in; nobody is
+  linked until T-0653 adds the store; linked from two accounts, the faster
+  account's link) is one row - the tool run
+  (speedrun.com link kept, speedrun.com's name; a faster speedrun.com time
+  winning the row instead is a parked question); unlinked runners stay apart; a guest is a row by name; a
+  co-op run is a row for each player. Rows from speedrun.com carry the final
+  time only (no replay, verdict or splits). **Opt-in:** `GET
+  /api/categories/<id>/board?speedrun=1` (top view, and only on a board
+  holding the whole category - no difficulty picked, or a category with one
+  difficulty: speedrun.com's runs carry no difficulty) returns the merged rows
+  (`source` `tool` / `speedrun.com`, `srcUrl`, `srcRun`); without it, and in
+  `board.txt` always, nothing changes. The pages' row look waits for a mock.
 - Tested: `CategoryBoardTests` (format), `AttemptTests.CategoryBoard_*`
   (board rules, HTTP, 304, drafts); the smoke publishes a category after
   its API checks and opens its page.
