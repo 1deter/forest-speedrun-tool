@@ -246,4 +246,4 @@ Out of the current scope: `tasks.py next` skips them; `tasks.py lift "<hold>"` w
 | v1 group 4 | T-0241 | 3 | release | none | Public release: remove the QA tab |
 | v1 group 4 | T-0047 | 4 | plugin | author-present | Last: run mode by hand with the author, and the detected moves done for real |
 
-212 open, 457 done (confirmed or wontfix).
+212 open, 458 done (confirmed or wontfix).
