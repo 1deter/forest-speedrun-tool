@@ -143,7 +143,9 @@ namespace ForestOverlay.Modules
                 Rect px;
                 if (!OptionMenus.BoxOf(i, out px)) continue;
                 Rect r = new Rect(px.x / k, px.y / k, px.width / k, px.height / k);
-                if (listOpen && i == _row) continue;   // the open list covers its own box
+                // the open list is shorter than the game's row: our dark box stays under it, or a band of the
+                // lit game row shows above and below the list (forest-ux run 14, T-0722)
+                if (listOpen && i == _row) { Fill(r, Dark); continue; }
                 OptionMenus.KeepTitle(i);
                 bool hover = !listOpen && r.Contains(m);
                 if (OptionMenus.Swatch(i))
@@ -155,11 +157,14 @@ namespace ForestOverlay.Modules
                     if (!OptionMenus.ArrowsOf(i, out bw, out fw)) continue;
                     // whole device pixels, 2 px wider each way: the sprites' anti-aliased edges left white dashes
                     Rect bk = Cover(bw, k), fk = Cover(fw, k);
-                    Fill(bk, Dark);
+                    // hovered, the game lights the row's middle grey: our covers take the same grey so the row
+                    // stays one box (forest-ux 2026-12-13, measured (56,56,56); T-0722)
+                    Color cover = hover ? SwatchHover : Dark;
+                    Fill(bk, cover);
                     // the chevron sits where every other row's does (28 units in from the box's right edge), so the
                     // > cover reaches that slot too
                     float sx = Mathf.Min(fk.x, r.xMax - 28f);
-                    Fill(new Rect(sx, fk.y, Mathf.Max(fk.xMax, r.xMax) - sx, fk.height), Dark);
+                    Fill(new Rect(sx, fk.y, Mathf.Max(fk.xMax, r.xMax) - sx, fk.height), cover);
                     Chevron.InBox(r, 28f, hover ? Hover : new Color(1f, 1f, 1f, 0.7f), ChevronDir.Down);
                     continue;
                 }
@@ -213,6 +218,8 @@ namespace ForestOverlay.Modules
             float x1 = Mathf.Ceil(px.xMax) + 2f, y1 = Mathf.Ceil(px.yMax) + 2f;
             return new Rect(x0 / k, y0 / k, (x1 - x0) / k, (y1 - y0) / k);
         }
+
+        private static readonly Color SwatchHover = new Color(0.22f, 0.22f, 0.22f, 1f);
 
         private static void Fill(Rect r, Color c)
         {

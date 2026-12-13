@@ -483,7 +483,8 @@ namespace ForestOverlay.Core
                 Rect pick = new Rect(panel.x + 1f, panel.y + 1f, panel.width - 2f, pickH);
                 if (_selected >= 0 && _selected < _text.Length)
                 {
-                    float cx = Chip(_selected, pick.x + DropdownMath.PadX, pick.y, pickH);
+                    // a picture item's pick row looks like the closed row: the cube and its see-through twin, centred (T-0722)
+                    float cx = _items[_selected].Art is Color ? PickPair(_selected, pick, pickH) : Chip(_selected, pick.x + DropdownMath.PadX, pick.y, pickH);
                     WinPx.Label(new Rect(cx, pick.y, pick.xMax - DropdownMath.CaretW - cx, pickH), _text[_selected], _valueStyle);
                     if (_mark[_selected].text.Length > 0 && _selected < _tw.Length)
                     {
@@ -570,11 +571,31 @@ namespace ForestOverlay.Core
 
         // --- drawing ---------------------------------------------------------------
 
-        // An item with a picture (the ghost tint list, T-0710): a shaded cube in the tint's colour, drawn by
-        // Core/CubeIcon (the game's ghost shader on a GUI quad gave flat, lighting-dependent squares).
-        private const float ChipW = 22f, ChipH = 24f, ChipGap = 8f;
+        // An item with a picture (the ghost tint list, T-0710 / T-0722): the game's flat tilted swatch cube in the
+        // tint's colour, drawn by Core/CubeIcon (the ghost shader on a GUI quad followed the world's light).
+        private const float ChipW = 27f, ChipH = 24f, ChipGap = 8f;   // ChipH x CubeImage.Aspect wide
 
         private float ChipRoom(int i) { return _items[i].Art is Color ? ChipW + ChipGap : 0f; }
+
+        // The pick row of a picture item: the cube and the same cube half see-through, sized and placed as the
+        // game's closed row shows its tint and opacity cubes (tester run 14 at 1080p, box 265 px: the pair spans
+        // 102 px, each cube about 45 px wide, centred 3.5 px right of the box's centre; T-0722). Returns where
+        // text would start (none follows).
+        private const float PairCube = 0.17f, PairSpan = 0.385f, PairNudge = 0.013f;
+
+        private float PickPair(int i, Rect pick, float h)
+        {
+            float w = pick.width;
+            float cw = w * PairCube, ch = Mathf.Min(cw / CubeImage.Aspect, h);
+            float left = pick.x + w * (0.5f + PairNudge) - w * PairSpan * 0.5f, cy = pick.y + h * 0.5f;
+            Color c = (Color)_items[i].Art;
+            CubeIcon.Draw(left, cy, cw, ch, c);
+            Color was = GUI.color;
+            GUI.color = new Color(was.r, was.g, was.b, was.a * 0.4f);   // the opacity cube, dimmer like the game's
+            CubeIcon.Draw(left + w * PairSpan - cw, cy, cw, ch, c);
+            GUI.color = was;
+            return pick.xMax - DropdownMath.CaretW;
+        }
 
         // Item i's picture at x, centred in a row of height h; returns where its text starts.
         private float Chip(int i, float x, float y, float h)

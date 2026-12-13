@@ -400,7 +400,7 @@ namespace ForestOverlay.Game
 
         private static object[] _tintArt;      // the tint list's pictures: each tint's Color, boxed once
 
-        /// The tint list's pictures: per GhostTint index the tint's colour (Core/CubeIcon draws a shaded cube
+        /// The tint list's pictures: per GhostTint index the tint's colour (Core/CubeIcon draws the game's flat tilted cube
         /// in it, T-0710); null while the colours are unknown.
         public static object[] TintArt()
         {

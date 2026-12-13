@@ -29,7 +29,7 @@ namespace ForestOverlay.Data
         }
 
         /// The list's items; `art` (by index, may be shorter or null) gives a choice a picture in place of
-        /// its text (the ghost tint list: a shaded cube of ours in the tint colour, T-0710; TINT n without one).
+        /// its text (the ghost tint list: the game's flat tilted cube drawn by us in the tint colour, T-0710 / T-0722; TINT n without one).
         public static DropdownItem[] Items(string rowName, IList<string> choices, object[] art)
         {
             if (choices == null) return new DropdownItem[0];
