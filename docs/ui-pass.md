@@ -198,8 +198,16 @@ option; an element with nothing to show is drawn with sample numbers and
 says SAMPLE; a ticked value lands in the column (T-0018) and has its own
 page (place, text before / after); what is under the timer's clock is
 one list ordered by dragging; a layout hides the options it does not
-use. Not settled: the resize handle's look. Not drawn yet: the input
-overlay's page (3.4). Build: T-0743 (after T-0742).
+use. Not settled: the resize handle's look. Build: T-0743 (after T-0742).
+
+3.4, the input overlay's page (mock rev 2, critiqued by forest-ux; in
+review, not in T-0743 until the author has seen it): three rows (what
+lights a tile, the mouse's look, only while pressed); no list of tiles -
+a tile is picked on screen and the page shows that one tile (Shown tick,
+Remove with Sure?); Add: one capture for keys, side buttons and the
+wheel, and a button per click-only tile (mouse box, M1, M2) while it is
+missing; Default tiles with Sure?; every label one size, the tile as
+wide as its label (I-0062, option a).
 
 ### 4. Settings (`Modules/SettingsModule`, one page of folds)
 
