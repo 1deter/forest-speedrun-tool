@@ -643,10 +643,16 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   - **PLAY with a problem opens a warning box** (the author's idea):
     the Runs page stays as it is; clicking PLAY while something would
     invalidate the run opens a box like RULES - the run will not be
-    valid, the reason - with PLAY ANYWAY. Whether PLAY is ever locked
-    until the cause is fixed is open; not before the checks are proved
-    free of false alarms ("we don't want runners to have some sort of
-    false positive that prevents them from just running the game").
+    valid, the reason - with BACK at the left and PLAY ANYWAY at the
+    right, as the menu has them. **PLAY is never locked** ("we don't
+    want to lock runners out"; a false alarm must not stop a runner
+    playing). A run wrongly marked not valid is for an admin to review
+    and approve on the site, and such cases are what the checks learn
+    from - his meaning of "continuous learning based on runs" (T-0548;
+    how is not designed, inbox).
+  - **A placed value with nothing to show is hidden** until it has a
+    value (no dash), and a placed value can be the number alone, its
+    heading optional: the splits panel often shows the same anyway.
   - **The timer and splits look like the replay viewer's panel**
     (`docs/mocks/T-0545-watch.html`), which the author finds a lot
     nicer than today's.

@@ -83,9 +83,9 @@ says otherwise.
 | Frame | State | Tasks, mocks |
 |---|---|---|
 | 1.1 The title line, top left: FOREST OVERLAY + version (`Plugin.DrawTitleLine`) | Fixed look at the menu title's size since v0.24.465; not yet looked at beside the rest | T-0709, T-0602 |
-| 1.2 The values column: Speed, Total speed, Velocity, Position, Passengers, Loads, Items, Logs, Pinned items, 100% totals, Spot, Practice messages, Update (`Data/HudLines`, `Core/HudBuilder`) | todo. Old look, small; text rough at low resolutions | I-0047, T-0522, T-0293 (icons, after v1) |
+| 1.2 The values column: Speed, Total speed, Velocity, Position, Passengers, Loads, Items, Logs, Pinned items, 100% totals, Spot, Practice messages, Update (`Data/HudLines`, `Core/HudBuilder`) | todo. Old look, small; text rough at low resolutions | T-0739, I-0047, T-0522, T-0293 (icons, after v1) |
 | 1.3 The run values: Run timer, Delta, LRT, Next split, Last time (popped out of the splits panel) | todo, designed with 2.1 | T-0336 |
-| 1.4 Always-on lines in the game's bottom-left messages: ON NOW flags, the practice marker, NOT VALID (`Game/GameMessageLines`) | todo. Uses the game's own message rows | T-0601, T-0600, T-0438 |
+| 1.4 Always-on lines in the game's bottom-left messages: ON NOW flags, the practice marker, NOT VALID (`Game/GameMessageLines`) | todo. Uses the game's own message rows | T-0739, T-0740, T-0601, T-0600, T-0438 |
 | 1.5 The run code box | todo | T-0600 |
 | 1.6 The input overlay: key, mouse and wheel tiles (`Modules/InputOverlayModule`) | todo. Labels at three sizes, the long ones unreadable | I-0062, T-0302 |
 
@@ -105,13 +105,14 @@ says otherwise.
   panel. Where a category draws no code box, the NOT VALID lines are
   drawn alone.
 - PLAY clicked with a cause already known (mods loaded) opens a
-  warning box like RULES, with PLAY ANYWAY.
+  warning box like RULES: BACK left, PLAY ANYWAY right. PLAY is never
+  locked.
+- A value a runner placed that has nothing to show yet is hidden until
+  it has a value; a placed value's heading is optional.
 
-Open, in review with the author:
-- A value a runner placed in Edit HUD that has nothing to show (Delta
-  before the first split): a dash, or hidden until it has a value (two
-  screens in the mock).
-- Whether PLAY is ever locked until the cause is fixed (proposed: no).
+Mock rev 3 is the design; built by T-0739 (the lean HUD) and T-0740
+(the not-valid reason and the warning box). The timer and splits
+panel's own look is system 2.
 
 Measured on the 2026-12-13 shots (`tasks/notes/shots/2026-12-13-t0712-hud-*`
 on branch claude/project-thread-rd5sbl): title capitals 14 px at 1080p
@@ -232,3 +233,4 @@ dropped at its frame.
   by itself decided; mock rev 1 for the not-valid reason.
 - 2026-12-13 - system 1: mock rev 2 - the reason as a third line in
   the code box and the warning box on PLAY decided; empty values open.
+- 2026-12-13 - system 1: mock rev 3, design decided; build tasks filed.
