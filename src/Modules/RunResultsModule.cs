@@ -591,7 +591,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent ResultsPanelAbout = new GUIContent(
             "Pops up when a timed run finishes: your time against your PB and the comparison, every split's delta, " +
             "your golds and PB chance. It closes when the next run starts. On screen: drag it to move, its right edge for the width.");
-        private static readonly GUIContent ResLoadAlwaysText = new GUIContent(" Load-removed time after a run with no loads too");
+        private static readonly GUIContent ResLoadAlwaysText = new GUIContent(" Show load-removed time even when the run had no loads");
         private static readonly GUIContent ResLoadAlwaysTip = new GUIContent(
             "A run with loads always shows its time without them; this adds the line after a load-free run. The LRT column is the splits' own.");
         private static readonly GUIContent ResDecimalsText = new GUIContent("Decimals");

@@ -172,7 +172,7 @@ namespace ForestOverlay.Modules
             }
             _nextTry = 0f;
             Ctx.Log.LogInfo("Upload: " + texts.Count + " saved run(s) of '" + seg.Id + "' queued in " + files + " file(s).");
-            return texts.Count + " saved run(s) of '" + seg.Name + "' queued";
+            return SiteProtocol.SavedRunsQueued(texts.Count, seg.Name, SendOn);
         }
 
         public bool SendOn { get { return _enabled != null && _enabled.Value; } }

@@ -331,13 +331,40 @@ public sealed class ApiTests : IDisposable
         Assert.NotEqual(seg.RouteFingerprint(), run.RouteFingerprint());
         await Upload(ta, Bundle(run, RunText(run, A, 12f, 4f, 2)));
 
-        // The newest route has no state: the plain read has none, ?state= has it.
-        Assert.Null(SegmentBundle.Parse(await _http.GetStringAsync(SiteSpots.FileUrl("", seg.Id)), out _, null).StartState);
+        // The newest route has no state: ?state= has it, and so does the plain
+        // read (T-0722: the newest route's own start hash stands in for ?state=).
+        SegmentBundle plain = SegmentBundle.Parse(await _http.GetStringAsync(SiteSpots.FileUrl("", seg.Id)), out _, null);
+        Assert.Equal(stateText, plain.StartState);
+        Assert.Equal(seg.RouteFingerprint(), plain.Segment.RouteFingerprint());
         SegmentBundle got = SegmentBundle.Parse(await _http.GetStringAsync(SiteSpots.FileUrl("", seg.Id, seg.StartState)), out _, null);
         Assert.Equal(stateText, got.StartState);
         Assert.Equal(seg.RouteFingerprint(), got.Segment.RouteFingerprint());
         // Another hash: the current route, as without it.
         Assert.Null(SegmentBundle.Parse(await _http.GetStringAsync(SiteSpots.FileUrl("", seg.Id, new string('0', 64))), out _, null).StartState);
+    }
+
+    // T-0722: a plain read never borrows a save made for another start: the
+    // newest route names a start the site holds no save for, so it comes as
+    // it is, without the older route's state.
+    [Fact]
+    public async Task Foseg_Plain_KeepsTheNewestRouteWhenItsStartHasNoSave()
+    {
+        var state = new SavestateFile { Name = "boost", Level = "TheForest", Data = "level data 1" };
+        Segment seg = TestSegment();
+        seg.StartState = Segment.HashText(state.Data);
+        string ta = await Register(A);
+        var b = new SegmentBundle { Segment = seg, Exported = "now", PluginVersion = "test", StartState = state.Write() };
+        b.Attempts.Add(RunText(seg, A, 10f, 4f, 1));
+        await Upload(ta, b.Write());
+
+        Segment other = TestSegment();
+        other.StartState = new string('1', 64);
+        TriggerParser.Parse("event end-button", out other.End);
+        await Upload(ta, Bundle(other, RunText(other, A, 12f, 4f, 2)));
+
+        SegmentBundle plain = SegmentBundle.Parse(await _http.GetStringAsync(SiteSpots.FileUrl("", seg.Id)), out _, null);
+        Assert.Null(plain.StartState);
+        Assert.Equal(other.RouteFingerprint(), plain.Segment.RouteFingerprint());
     }
 
     [Fact]
