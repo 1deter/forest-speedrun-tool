@@ -9,6 +9,12 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.463 - 2026-12-13
+
+- New: The settings in the game's own option menus are dropdowns: a click opens the list, two-choice settings flip on one click, and long lists have a filter line. Ghost building tint and Language stay as the game has them.
+- New: Bathrobe% and Shark% start a Creative new game from the Runs tab's Play, and those categories default to Creative.
+- Changed: A Creative run's report says the game's cheats were off apart from the ones Creative turns on itself.
+
 ## v0.24.462 - 2026-12-13
 
 - New: The Runs tab starts a run in a few clicks: a list of categories with each one's record, your best and rank, then the category's page with its rules and a Play button.
