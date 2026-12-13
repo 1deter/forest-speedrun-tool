@@ -1109,6 +1109,19 @@ Asked after the deeper pass; each replaces an "open question" above.
   every rule, skill, brief and hook tagged fact / guardrail / workflow
   with what enforces it and which model reads it; a five-item review
   queue for 12d (*Component inventory*). Stale rule-2 references: T-0560.
+- 2026-12-13: project mode (author, 2026-12-12: the loop and chain moved
+  into the Claude project; a coordinator chains cloud threads, a merge
+  thread batches). Audit of what the cloud threads use: the facts, the
+  task file, the checker (37 of 70 first-time accepts on 12-12 / 13) and
+  the lints carry over; `loop.py`, the chain, lanes, locks, the context
+  cap, session-start's steps and the handoff block have no reader there
+  (`tasks/loop.jsonl`'s last line is the PC run R-0048). Built: the area
+  doc `docs/areas/cloud.md`, a short cloud report from `session-start.py`
+  (the full one showed four false red lines: badges, release asset, site
+  and MCP server unreachable), the context cap off in the cloud,
+  `tasks.py` numbering above every unmerged branch and refusing a task
+  another branch already worked. Stage A / B stay for PC sessions; whether
+  to retire them is the author's call once project mode has run a month.
 - 2026-12-11: filing has a cost (T-0609, author): ideas go to an inbox
   (`tasks.py inbox`), main promotes with the author or alone for proven
   faults / v1.0 gaps; a cap of 40 open tasks per area on `tasks.py add`

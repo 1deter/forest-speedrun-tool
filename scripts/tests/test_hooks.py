@@ -267,6 +267,39 @@ class StopFindings(unittest.TestCase):
         self.assertIn("forest-checker", out[0])
 
 
+class CloudThread(unittest.TestCase):
+    """The context cap is the PC sessions'; a cloud project thread gets no warning (docs/areas/cloud.md)."""
+
+    def run_hook(self, context, **env):
+        d = tempfile.mkdtemp()
+        try:
+            path = os.path.join(d, "t.jsonl")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(json.dumps({"type": "assistant", "message": {"usage": {
+                    "input_tokens": 1, "cache_read_input_tokens": context - 1,
+                    "cache_creation_input_tokens": 0}}}) + "\n")
+            e = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_CODE_REMOTE", "FOREST_SESSION")}
+            e.update(env, TMP=d, TEMP=d, TMPDIR=d)  # the hook's once-per-step mark goes to the temp folder
+            payload = dict(bash("ls"), transcript_path=path, session_id="cloud-test")
+            p = subprocess.run([sys.executable, os.path.join(HERE, "..", "hooks", "pre_tool.py")],
+                               input=json.dumps(payload), capture_output=True, text=True, timeout=60, env=e)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            return p.stdout
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+    def test_is_cloud(self):
+        self.assertTrue(P.is_cloud({"CLAUDE_CODE_REMOTE": "true"}))
+        self.assertFalse(P.is_cloud({}))
+        self.assertFalse(P.is_cloud({"CLAUDE_CODE_REMOTE": "true", "FOREST_SESSION": "local"}))
+
+    def test_the_cap_warns_on_the_pc_and_not_in_the_cloud(self):
+        self.assertIn("past the 250k cap", self.run_hook(300000))
+        self.assertEqual(self.run_hook(300000, CLAUDE_CODE_REMOTE="true"), "")
+        self.assertIn("past the 250k cap", self.run_hook(300000, CLAUDE_CODE_REMOTE="true", FOREST_SESSION="local"))
+        self.assertEqual(self.run_hook(100000), "")
+
+
 class ContextCap(unittest.TestCase):
     def write(self, d, context):
         path = os.path.join(d, "t.jsonl")

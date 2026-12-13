@@ -7,6 +7,12 @@ before spawning agents.
 
 ## Session start
 
+**A cloud project thread** (author, 2026-12-12: the loop and chain moved
+into the Claude project) works by [`cloud.md`](cloud.md): it keeps the
+task file, the checker and the gates below, and leaves the loop, the
+chain, the handoff block and the releases to the coordinator and the
+merge thread. The rest of this file is the PC session's.
+
 The steps: skill `session-start` (`.claude/skills/session-start/`).
 The SessionStart hook (`.claude/settings.json`, startup + /clear) prints
 `scripts/session-start.py`'s report into the session: git, worktrees,
@@ -134,6 +140,27 @@ to an existing task with `tasks.py note` rather than file a second one.
 open task or inbox item (`DUP_REFUSE`), naming it; `--not-dup "<why>"`
 files it anyway. Closer than `DUP_SHOW` is listed after the add, to check
 by hand. Titles worded differently get past it, so the look comes first.
+
+**Other branches** (T-0707, 2026-12-13; cloud threads: [`cloud.md`](cloud.md)):
+every unmerged branch carries its own copy of the task file, so `add`,
+`inbox promote` and `start` first look across `origin/*` (`branch_tasks`:
+a `git fetch origin` of at most 20 s, then each unmerged branch's
+`tasks/tasks.jsonl`; outside the lock; on a PC session too, so each of
+those commands takes a fetch longer). A new id goes above the highest id
+on any of them. `start` refuses a task that such a branch already has in
+progress, built, released or closed, and names the branch - only when the
+branch had a commit in the last 14 days (`BRANCH_DAYS`: an older one is
+abandoned and never blocks, so `pending/*` and old `claude/*` branches
+cost a loop nothing) and only when the id was in the file at the two
+branches' merge base (the same task, whatever its title is now; an id
+filed on each side after the fork is two tasks, named in a NOTE and
+renumbered at the merge; with no merge base to read, as in a shallow
+clone, the branch says nothing). `--taken-ok "<why>"` starts it anyway and
+writes the reason into the notes: use it when that branch's work was
+dropped (a closed pull request), else merge the branch or take another
+task. `show T-n` prints the same as `elsewhere:` lines.
+`FOREST_TASKS_BRANCHES=0` turns the look off (no network, a test); the
+unit tests run with it off unless they set `=1`.
 
 **The lock** (T-0197, T-0201): every command that changes the task file
 (`tasks.py` writers, `bump.py`, a `loop.py` park) holds `tasks/tasks.jsonl.lock`

@@ -67,6 +67,14 @@ class CleanupAndReview(unittest.TestCase):
         self.assertIn("5/5 tasks finished -> compare and decide", line)
 
 
+class Cloud(unittest.TestCase):
+    def test_a_cloud_thread_is_told_from_a_pc_session(self):
+        self.assertTrue(S.is_cloud({"CLAUDE_CODE_REMOTE": "true"}))
+        self.assertFalse(S.is_cloud({}))
+        self.assertFalse(S.is_cloud({"CLAUDE_CODE_REMOTE": "true", "FOREST_SESSION": "local"}))
+        self.assertIn("docs/areas/cloud.md", S.CLOUD_LINE)
+
+
 class Badges(unittest.TestCase):
     def test_states(self):
         self.assertEqual(S.badge_state('<svg><title>build - passing</title></svg>'), "passing")
