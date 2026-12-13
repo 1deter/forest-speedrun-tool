@@ -25,7 +25,7 @@ namespace ForestOverlay
     //   * Per-item inventory breakdown, with pinnable HUD counters.
     //   * Teleport library loaded from text files, so spots can be
     //     contributed without touching code.
-    //   * Sticky PRACTICE marker whenever a state-altering tool is used.
+    //   * PRACTICE in the HUD's title line whenever the practice file is loaded.
     // ------------------------------------------------------------------
 
     [BepInPlugin(PluginGuid, PluginName, PluginVersion)]
@@ -49,8 +49,6 @@ namespace ForestOverlay
         private InventoryReader _inventory;
         private PlayerStateReader _playerState;
         private PracticeState _practice;
-        // ON NOW + the marker as the game's bottom-left messages (T-0325).
-        private GameMessageLines _gameLines;
         private ExternalModWatch _modWatch;
         private readonly Notice _notice = new Notice();
         private GUIStyle _noticeStyle;
@@ -61,7 +59,6 @@ namespace ForestOverlay
         private LogKeeper _logs;
 
         private GUIStyle _hudLabelStyle;
-        private GUIStyle _warnStyle;
         private int _hudStyleVersion = -1;
 
         // Dragging the HUD column: only in Edit HUD, by its grip (T-0317;
@@ -126,7 +123,6 @@ namespace ForestOverlay
                 _inventory = new InventoryReader(Logger);
                 _playerState = new PlayerStateReader(Logger);
                 _practice = new PracticeState();
-                _gameLines = new GameMessageLines(Logger);
                 // ModAPI's rebuilt game code (UltimateCheatmenu...): the
                 // session is flagged, nothing refused (T-0295; rule 12).
                 if (ModApi.Present())
@@ -278,9 +274,6 @@ namespace ForestOverlay
                 // and while the HUD editor shows the HUD's own.
                 if (_titleLine != null) _titleLine.Tick(HudGate.TitleLine(_host.WorldHidden, _host.UiVisible));
                 _practice.Compact = _host.Hud.Compact;
-                // Shown with the HUD column, as before (T-0325).
-                _gameLines.Update(_practice.AnyOn ? _practice.OnLabel.text : null, _practice.Label.text,
-                                  _practice.Warn, _host.UiVisible && _host.HudVisible);
 
                 // Unity's GUI layout pass allocates every frame; only our
                 // windows need it (Game/PerfPatches, fix 1). Set here,
@@ -362,7 +355,14 @@ namespace ForestOverlay
                 _host.WorldHidden = HudGate.WorldHidden(GameLoading.Now, cover, hudWidgets != null && hudWidgets.Editing);
                 // Run mode's code stays on screen with the overlay hidden:
                 // a recording needs it (docs/run-mode.md phase 2).
-                if (!_host.UiVisible) { _host.DrawScreensAlways(); _host.DrawHoldRing(); return; }
+                // So does the practice file's PRACTICE title (T-0739).
+                if (!_host.UiVisible)
+                {
+                    _host.DrawScreensAlways();
+                    if (TitlePractice && !_host.WorldHidden) DrawPracticeTitleAlone();
+                    _host.DrawHoldRing();
+                    return;
+                }
 
                 long allocStart = _host.Perf.BeginAlloc();
                 bool exact = AllocSeam.Counting;
@@ -373,6 +373,7 @@ namespace ForestOverlay
                     StallWatch.At(StallWatch.Hook.DrawHud, -1);
                     DrawHud();
                 }
+                if (TitlePractice && !_host.WorldHidden && !(_host.HudVisible && HudHasTitle())) DrawPracticeTitleAlone();
                 if (!_host.WorldHidden) _host.DrawScreens();
                 _host.DrawScreensAlways();
                 _host.DrawPanels();
@@ -405,9 +406,6 @@ namespace ForestOverlay
             _hudLabelStyle.padding = new RectOffset(0, 0, 0, 0);
             _hudLabelStyle.wordWrap = true;
 
-            _warnStyle = UiKit.StylePlain(_hudLabelStyle);
-            _warnStyle.fontStyle = FontStyle.Bold;
-            _warnStyle.normal.textColor = new Color(1f, 0.55f, 0.2f);
 
             // The toast's text; its card is UiKit's (opaque, rounded).
             _noticeStyle = UiKit.Style(GUI.skin.label);
@@ -461,7 +459,6 @@ namespace ForestOverlay
             _hudStyleVersion = s.Version;
             int px = s.TextSize;
             _hudLabelStyle.fontSize = px;
-            _warnStyle.fontSize = px;
         }
 
         // The column's title line (T-0602; T-0709, author 2026-12-13): FOREST
@@ -475,12 +472,15 @@ namespace ForestOverlay
         private static readonly int TitleLineIndex = HudLines.IndexOfKey("ShowTitle");
         private static readonly GUIContent TitleWordText = new GUIContent(Watermark.Word);
         private static readonly GUIContent TitleVersionText = new GUIContent(Watermark.Version(PluginVersion));
+        private static readonly GUIContent TitlePracticeText = new GUIContent(Watermark.Practice);
         private static readonly Color TitleVersionColour = new Color(Watermark.VersionGrey, Watermark.VersionGrey, Watermark.VersionGrey, 1f);
         private GUIStyle _hudTitleStyle, _hudVersionStyle;
         private Font _hudTitleFont;
         // Sizes in screen pixels, for the screen height they were measured at.
         private int _titleForH = -1, _titleWordPx, _titleVerPx, _titleGapPx, _titleRingPx;
-        private float _titleWordW, _titleVerW, _titleWordH, _titleVerH;
+        private float _titleWordW, _titleVerW, _titleWordH, _titleVerH, _titlePracW;
+        // PRACTICE after the version (T-0739): the practice file loads once, at start.
+        private static bool TitlePractice { get { return PracticePack.Loaded; } }
         // The same in the HUD's units (pixels / scale), for the column's layout.
         private float _hudTitleW = -1f, _hudTitleH, _titleForF = -1f;
 
@@ -517,13 +517,14 @@ namespace ForestOverlay
                 Vector2 word = _hudTitleStyle.CalcSize(TitleWordText);
                 Vector2 ver = _hudVersionStyle.CalcSize(TitleVersionText);
                 _titleWordW = Mathf.Ceil(word.x); _titleWordH = Mathf.Ceil(word.y);
+                _titlePracW = Mathf.Ceil(_hudTitleStyle.CalcSize(TitlePracticeText).x);
                 _titleVerW = Mathf.Ceil(ver.x); _titleVerH = Mathf.Ceil(ver.y);
                 _titleForF = -1f;
             }
             if (f == _titleForF) return;
             _titleForF = f;
             float ring = 2f * _titleRingPx;
-            _hudTitleW = (_titleWordW + _titleGapPx + _titleVerW + ring) / f;
+            _hudTitleW = (_titleWordW + _titleGapPx + _titleVerW + (TitlePractice ? _titleGapPx + _titlePracW : 0f) + ring) / f;
             _hudTitleH = (Mathf.Max(_titleWordH, _titleVerH) + ring + 2f) / f;
         }
 
@@ -544,6 +545,9 @@ namespace ForestOverlay
             {
                 TitlePiece(word, TitleWordText, _hudTitleStyle, Color.white);
                 TitlePiece(ver, TitleVersionText, _hudVersionStyle, TitleVersionColour);
+                if (TitlePractice)
+                    TitlePiece(new Rect(ver.x + _titleVerW + _titleGapPx, word.y, _titlePracW + 2f, _titleWordH),
+                               TitlePracticeText, _hudTitleStyle, Color.white);
             }
             finally { GUI.matrix = m; }
         }
@@ -691,13 +695,6 @@ namespace ForestOverlay
                 yy += _colH[i];
             }
 
-            // What changes the game now (no stagger, god mode, item caps...)
-            // and the practice marker, never switchable (honest labelling):
-            // the game's own bottom-left messages (T-0325, Game/
-            // GameMessageLines); where the game hides those, drawn here in
-            // the same spot.
-            if (_gameLines.Mode == GameLinesMode.Overlay) DrawAlwaysLines(s, wrapW, lineHeight);
-
             // The values placed on their own (and, in edit mode, their handles);
             // a placed value dropped on the column goes back into it.
             if (widgets != null)
@@ -707,28 +704,35 @@ namespace ForestOverlay
             }
         }
 
-        // The fallback (author, 2026-10-15): bottom up from the anchor (our lowest
-        // line), orange like the flags were. Each line is a string kept by
-        // GameLinesState, so only the GUIContent's text is set here.
-        private readonly GUIContent _alwaysLine = new GUIContent("");
-
-        private void DrawAlwaysLines(HudSettings s, float wrapW, float lineHeight)
+        // The bottom-left lines are gone (author, 2026-12-13, T-0739: ON NOW,
+        // the practice marker and run mode's NOT VALID line "just add more to
+        // the screen"; the orange line also sat over the game's BACK button).
+        // The practice file's label is PRACTICE in the title (rule 12), drawn
+        // here at the column's corner whenever the HUD is not drawn (the HUD
+        // or all UI hidden); with the HUD up it is always in it
+        // (ModuleHost: PairAlways, whatever the Title switch).
+        private bool HudHasTitle()
         {
-            List<string> lines = _gameLines.Lines;
-            if (lines.Count == 0) return;
-            Vector2 a = _gameLines.Anchor;
-            Rect at = s.Virtual(new Rect(a.x, a.y, 0f, 0f));
-            GUIStyle style = _practice.Warn ? _warnStyle : _hudLabelStyle;
-            float y = at.y + lineHeight * 0.5f;
-            for (int i = lines.Count - 1; i >= 0; i--)
+            HudBuilder hud = _host.Hud;
+            for (int i = 0; i < hud.Count; i++) if (hud.LineIndex(i) == TitleLineIndex) return true;
+            return false;
+        }
+
+        private void DrawPracticeTitleAlone()
+        {
+            Event e = Event.current;
+            if (e == null || e.type != EventType.Repaint) return;
+            HudSettings s = _host.Hud.Settings;
+            Matrix4x4 outer = s.BeginScaled();
+            try
             {
-                _alwaysLine.text = lines[i];
-                // The marker's lines in its own colour; the flags orange.
-                GUIStyle st = i >= _gameLines.MarkerStart ? style : _warnStyle;
-                float h = Mathf.Max(lineHeight, CrispText.CalcHeight(st, _alwaysLine, wrapW));
-                y -= h;
-                CrispText.Label(new Rect(at.x, y, wrapW, h), _alwaysLine, st);
+                MeasureTitle();
+                UiScale ui = s.Ui;
+                float x = HudLines.Clamp(ui.PosX(s.X), _hudTitleW, ui.VW);
+                float y = HudLines.Clamp(ui.PosY(s.Y), _hudTitleH, ui.VH);
+                DrawTitleLine(x, y, _hudTitleH);
             }
+            finally { GUI.matrix = outer; }
         }
 
         // `hit`: where a press starts the drag; `col`: the column, whose
