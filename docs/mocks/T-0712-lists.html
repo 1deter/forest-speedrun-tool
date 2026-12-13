@@ -186,7 +186,7 @@ function show(s){
  var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
  q('note').textContent=N[s];var ed=!!SIDE[s],game=(s=='peek'||s=='took'||ed);
  q('menu').className=game?'hide':'';q('game').className=game?'':'hide';q('stage').className='stage'+(game?' game':'');
- q('tabs').innerHTML=['RUNS','100%','DEATHS','SETTINGS','UPDATES'].map(function(t){return '<span'+(t=='100%'?' class="sel"':'')+'>'+t+'</span>'}).join('');
+ q('tabs').innerHTML=['RUNS','DEATHS','100%','SETTINGS','UPDATES'].map(function(t){return '<span'+(t=='100%'?' class="sel"':'')+'>'+t+'</span>'}).join('');
  q('side').className='side'+(ed?'':' hide');q('hcol').className='hcol ol'+(ed?'':' hide');if(ed){q('side').innerHTML=SIDE[s]();q('peek').className='peek hide';q('toast').className='toast ol hide';var er=groups(false);q('tpn').textContent=er[1]+' / '+er[2];q('hcol').innerHTML='<div>7.4 m/s</div><div'+(s=='item'?' class="pk"':'')+'>Rope 7</div><div>Arrows 0</div>';return}
  if(game){q('peek').className='peek'+(s=='peek'?'':' hide');q('toast').className='toast ol'+(s=='took'?'':' hide');peekMode=true;var pr=groups(true);peekMode=false;q('pbody').innerHTML=pr[0];q('pkn').textContent=pr[2]-pr[1];q('tpn').textContent=(pr[1]+(s=='took'?1:0))+' / '+pr[2];q('tsn').textContent=(pr[1]+1)+' / '+pr[2];return}
  var r=groups(s=='miss');q('sub').innerHTML='<span'+(s=='all'?' class="sel"':'')+'>ALL</span><span'+(s=='miss'?' class="sel"':'')+'>MISSING</span><span class="tot"><small>'+(s=='miss'?'MISSING':'FOUND')+'</small>'+(s=='miss'?r[2]-r[1]:r[1]+' / '+r[2])+'</span>';q('body').innerHTML=r[0];
