@@ -1,0 +1,11 @@
+[category]
+id = testing-category-super-cool-category
+name = testing category - super cool category
+version = 4
+status = published
+difficulty = any
+creative = any
+multiplayer = any
+spot = s-a558e9927461
+antisplice = on
+amber = accepted
