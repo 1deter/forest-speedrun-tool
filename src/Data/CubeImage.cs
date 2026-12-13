@@ -17,15 +17,16 @@ namespace ForestOverlay.Data
         /// The game's swatch cube: about 45 px wide, 40 px high, turned by this many degrees.
         public const float Aspect = 45f / 40f, TiltDeg = -8f;
 
-        /// A dark tint is lifted until its strongest channel reaches this (blue and purple sat at about 2:1
-        /// against the list, forest-ux 2026-12-13, T-0722); a bright one is left as it is.
-        public const float Lift = 1f;
+        /// The closed row's boosted cube is the tint at about this brightness (forest-tester 2026-12-13: Tint 1
+        /// (0.796) shows 180, the purple row (117, 13, 178) of (0.514, 0, 0.784)); our cubes use the same, so the
+        /// list and header match the row and stay quiet (full strength read as loud blocks, T-0735).
+        public const float RowShade = 0.89f;
 
-        /// The factor a tint (r, g, b) is multiplied by: Lift / its strongest channel, never below 1.
-        public static float LiftOf(float r, float g, float b)
+        /// One channel of a tint as the closed row shows it (clamped 0..1).
+        public static float Shade(float v)
         {
-            float m = Math.Max(r, Math.Max(g, b));
-            return m <= 0f || m >= Lift ? 1f : Lift / m;
+            float s = v * RowShade;
+            return s > 0f ? (s < 1f ? s : 1f) : 0f;
         }
 
         /// The width of a cube image `height` pixels high.

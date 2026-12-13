@@ -1351,3 +1351,13 @@ The full story behind each lesson; the one-line index is split by area (`docs/ar
     the game's loader sets `fixedDeltaTime` 9 for the load, which leaves
     `maximumDeltaTime` at 9 for good. Never write the "normal" value back
     from memory. game-notes.md *The clock at control*.
+
+132. **A colour texture made for IMGUI must be created linear.** (2026-12-13,
+    T-0735; first seen at `UiKit`'s skin, where yellow came out orange.)
+    The game renders in linear colour space; a `Texture2D` made with the
+    plain constructor is sRGB, so its texels are converted on the way in
+    and come out squared on screen: the ghost tint list's cubes, written
+    at 180 / (0, 89, 178), measured 118 / (0, 26, 114) - each value
+    (v/255)^2.2. Build any texture whose colour matters with
+    `new Texture2D(w, h, format, mipmaps, true)`; white-only icons (alpha
+    masks tinted by `GUI.color`) are not affected.
