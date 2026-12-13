@@ -311,6 +311,7 @@ namespace ForestOverlay.Modules
                     string verdict = SiteProtocol.Field(answer, "verdict") ?? "?";
                     TryDelete(path);
                     TryDelete(path + HoldExt);
+                    if (held) _holdAskDue = true;   // the held count changed (T-0292)
                     AppendSent(id, verdict, held);
                     _sentThere.Add(id);
                     _attemptFailures = 0;

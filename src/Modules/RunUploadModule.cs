@@ -361,6 +361,7 @@ namespace ForestOverlay.Modules
                     _failures = 0;
                     _uploaded += added;
                     _nextTry = 0f;
+                    if (HoldBackOn) _holdAskDue = true;   // the held count changed (T-0292)
                     _state = "uploaded " + _uploaded + " run(s) this session (" + DateTime.Now.ToString("HH:mm") + ")";
                     Ctx.Log.LogInfo("Upload: " + name + " -> " + added + " new, " + existing + " already on the site" +
                                     Skipped(body) + ".");

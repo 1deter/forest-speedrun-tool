@@ -204,13 +204,12 @@ namespace ForestOverlay.Modules
                     if (v) SetHoldBack(true);
                     else
                     {
+                        // Always two clicks, as End run mode: the count can be stale (a run
+                        // finished and was sent while the tab stayed open), so a "nothing
+                        // held" shortcut could show a held run on one click.
                         int n = Math.Max(HeldTotal, 0) + HeldQueued();
-                        if (n > 0 || HeldTotal < 0)
-                        {
-                            _confirmUntil = now + 4f;   // two clicks, as End run mode
-                            _confirmText.text = SiteProtocol.HeldConfirmWords(n);
-                        }
-                        else SetHoldBack(false);
+                        _confirmUntil = now + 4f;
+                        _confirmText.text = SiteProtocol.HeldConfirmWords(n);
                     }
                 }
                 y += 22f;
