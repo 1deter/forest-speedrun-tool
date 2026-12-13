@@ -386,7 +386,7 @@ namespace ForestOverlay.Game
             }
         }
 
-        /// The swatch materials back to the game's colour (the module stopped drawing, or Uninstall).
+        /// The swatch materials back to the game's colour: Options closes (OnDisable), the module stops drawing, or Uninstall.
         private static void UnboostSwatch()
         {
             for (int j = 0; j < 2; j++)
