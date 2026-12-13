@@ -38,6 +38,34 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void CreativeEnemiesIsRecordedNotJudged()   // T-0708
+        {
+            const string Note = "Note  Enemies are on in Creative (the game's own option).";
+            RunReport r = Clean();
+            r.Difficulty = "Peaceful";
+            r.Creative = true;
+            r.CreativeEnemies = "yes";
+            Assert.Contains("creativeenemies = yes\n", r.Format());
+            Assert.Contains(Note, r.Findings());
+            Assert.True(r.Clean);
+            Assert.Equal("clean (Steam game, no other mods, no cheats)", r.Summary());
+            Assert.Equal("yes", RunReport.Parse(r.Format()).CreativeEnemies);
+
+            r.CreativeEnemies = "no";
+            Assert.Contains("creativeenemies = no\n", r.Format());
+            Assert.DoesNotContain(Note, r.Findings());
+            Assert.Equal("no", RunReport.Parse(r.Format()).CreativeEnemies);
+
+            r.CreativeEnemies = "";   // unread: no line
+            Assert.DoesNotContain("creativeenemies", r.Format());
+
+            r.CreativeEnemies = "yes";   // not Creative: no line, no note
+            r.Creative = false;
+            Assert.DoesNotContain("creativeenemies", r.Format());
+            Assert.DoesNotContain(Note, r.Findings());
+        }
+
+        [Fact]
         public void HashMatchIgnoresCase()
         {
             Assert.True(RunReport.IsKnownGame(RunReport.KnownGameHashes[0].ToUpperInvariant()));
