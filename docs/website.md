@@ -936,9 +936,9 @@ board page shows all of it.
   container cannot reach speedrun.com): the first live poll is the proof.
   The pure `SpeedrunRuns.Merge` ranks them in with the tool bests: one row
   per runner (their best), a linked runner (a lookup passed in; nobody is
-  linked until T-0653 adds the store) is one row - the tool run when it is
-  as fast (speedrun.com link kept, speedrun.com's name), else the faster
-  speedrun.com one; unlinked runners stay apart; a guest is a row by name; a
+  linked until T-0653 adds the store) is one row - the tool run
+  (speedrun.com link kept, speedrun.com's name; a faster speedrun.com time
+  winning the row instead is a parked question); unlinked runners stay apart; a guest is a row by name; a
   co-op run is a row for each player. Rows from speedrun.com carry the final
   time only (no replay, verdict or splits). **Opt-in:** `GET
   /api/categories/<id>/board?speedrun=1` (top view) returns the merged rows

@@ -147,14 +147,14 @@ public sealed class SpeedrunRunsTests : IDisposable
     [Fact]
     public void Merge_ALinkedRunner_GetsTheToolRow_WithTheSpeedrunComLinkKept_AndItsName()
     {
-        // Alpha (uAAA) is r-TOOL1; the tool run (1210 s) is slower than run1 (1201.5 s) - the faster time wins the row.
+        // Alpha (uAAA) is r-TOOL1; the tool run (1210 s) is slower than run1 (1201.5 s): still the tool row
+        // (the task's words; whether a faster speedrun.com time wins instead is parked with the author).
         string Link(string id) => id == "uAAA" ? "r-TOOL1" : null;
         var slower = SpeedrunRuns.Merge(new[] { Tool("a1", "r-TOOL1", "Tooler", 1_210_000) }, Fixture(), Link);
-        Assert.Single(slower, r => r.RunnerId == "r-TOOL1");
-        var fast = slower.Single(r => r.RunnerId == "r-TOOL1");
-        Assert.Equal(("speedrun.com", "Alpha", 1_201_500L, "run1"), (fast.Source, fast.Name, fast.TimerMs, fast.SrcRunId));
+        var kept = Assert.Single(slower, r => r.RunnerId == "r-TOOL1");
+        Assert.Equal(("tool", "a1", "Alpha", 1_210_000L, "run1"), (kept.Source, kept.AttemptId, kept.Name, kept.TimerMs, kept.SrcRunId));
 
-        // A tool run as fast or faster: the tool row, the speedrun.com link kept, speedrun.com's name.
+        // A tool run as fast: the tool row, the speedrun.com link kept, speedrun.com's name.
         var rows = SpeedrunRuns.Merge(new[] { Tool("a1", "r-TOOL1", "Tooler", 1_201_500) }, Fixture(), Link);
         var own = Assert.Single(rows, r => r.RunnerId == "r-TOOL1");
         Assert.Equal(("tool", "a1", "Alpha", "run1", "https://www.speedrun.com/the_forest/run/run1"), (own.Source, own.AttemptId, own.Name, own.SrcRunId, own.SrcUrl));

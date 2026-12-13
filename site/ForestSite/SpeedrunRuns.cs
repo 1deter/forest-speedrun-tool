@@ -242,9 +242,10 @@ CREATE INDEX IF NOT EXISTS speedrun_runs_category ON speedrun_runs (category_id)
     /// Ranks speedrun.com's runs in with the tool runs: one row per runner,
     /// their best time. A speedrun.com player linked to a tool runner (`link`:
     /// player id -> runner id, or null) is that runner: their row is the tool
-    /// run when it is as fast as their best speedrun.com run (a tie goes to
-    /// the tool), with the speedrun.com run's link kept, and the name is
-    /// speedrun.com's; a faster speedrun.com run is their row otherwise.
+    /// run, with their best speedrun.com run's link kept, and the name is
+    /// speedrun.com's (the task's words: "a runner with a tool run as well gets
+    /// the tool run's data and keeps the speedrun.com link"). Whether a faster
+    /// speedrun.com time should win the row instead is parked with the author.
     /// An unlinked speedrun.com player is a row of their own (a guest by
     /// name); a run with several players is a row for each. Ties share a rank
     /// (tool before speedrun.com, then by id).
@@ -274,12 +275,6 @@ CREATE INDEX IF NOT EXISTS speedrun_runs_category ON speedrun_runs (category_id)
                 own.SrcPlayerId = p.Id;
                 own.SrcRunId = r.Id;
                 own.SrcUrl = r.Weblink;
-                if (r.TimeMs < own.TimerMs)
-                    rows["t:" + runner] = new MergedRow
-                    {
-                        Source = "speedrun.com", RunnerId = runner, SrcPlayerId = p.Id, Name = p.Name, TimerMs = r.TimeMs, Date = r.Date,
-                        SrcRunId = r.Id, SrcUrl = r.Weblink,
-                    };
                 continue;
             }
             rows[(string.IsNullOrEmpty(runner) ? "s:" : "t:") + (string.IsNullOrEmpty(runner) ? key : runner)] = new MergedRow
