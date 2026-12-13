@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-279 prefixes from 1172 log calls.
+280 prefixes from 1179 log calls.
 
 ## `ActionReaders`
 
@@ -1379,6 +1379,19 @@ Meaning: Drawing the overlay threw; the HUD is disabled for the session.
 Written by Plugin.cs; error.
 
 - error `OnGUI() threw, HUD disabled: <ex>`
+
+## `OptionMenus`
+
+Meaning: The game's option menus' < > settings as dropdowns (T-0588): how many rows were found, a setting changed by a click, Enter or a pick from the list (`<row> -> <choice> (click / Enter / list)`), or why the menu was left as arrows.
+Written by OptionMenus.cs; info / warning.
+
+- info `OptionMenus: <..> -> <..> (<how>)`
+- warning `OptionMenus: <Status>.`
+- info `OptionMenus: <n> settings of the game's option menu are dropdowns.`
+- warning `OptionMenus: could not open a row: <ex.Message>`
+- warning `OptionMenus: could not patch the game's option menu: <ex.Message>`
+- warning `OptionMenus: could not read the option menu's rows: <ex.Message>`
+- warning `OptionMenus: could not set <..>: <ex.Message>`
 
 ## `Paint`
 

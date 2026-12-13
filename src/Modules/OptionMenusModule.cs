@@ -1,0 +1,202 @@
+using ForestOverlay.Core;
+using ForestOverlay.Data;
+using ForestOverlay.Game;
+using UnityEngine;
+
+namespace ForestOverlay.Modules
+{
+    // ------------------------------------------------------------------
+    // The game's option menus' < > settings as dropdowns (T-0588;
+    // decisions.md *Game menu < > settings become dropdowns*,
+    // docs/mocks/T-0588.html rev 3). Game/OptionMenus finds the rows and
+    // opens one on a press; this draws each row's dark box with its value
+    // centred and a caret where the right arrow was, and the open list
+    // over the box (Core/Dropdown, the fullscreen menu's look, a filter
+    // line above 6 choices). A pick sets the game's own value, exactly as
+    // an arrow would. Sets nothing the arrows could not: Core, both files.
+    // ------------------------------------------------------------------
+    public sealed class OptionMenusModule : OverlayModule
+    {
+        public override ModuleKind Kind { get { return ModuleKind.Core; } }
+        public override string Id { get { return "optionmenus"; } }
+        public override string DisplayName { get { return "Option menus"; } }
+
+        private readonly Dropdown _dd = new Dropdown();
+        private int _row = -1;                 // the row whose list is open
+        private int _openFrame = -100;
+        private DropdownItem[] _items;
+        private GUIContent[] _text = new GUIContent[0];
+        private string[] _textFor = new string[0];
+        private GUIStyle _value;
+        private static Texture2D _white;
+        private static readonly Color Dark = new Color(0.047f, 0.047f, 0.047f, 1f);
+        private static readonly Color Hover = new Color(1f, 0.93f, 0.55f, 1f);
+        private static readonly Color Line = new Color(1f, 1f, 1f, 0.28f);
+
+        public override void Initialise(ModuleContext ctx)
+        {
+            base.Initialise(ctx);
+            _dd.Configure(true);
+            _dd.FitScreen = true;
+            OptionMenus.ListIsOpen = ListIsOpen;
+            OptionMenus.Install(ctx.Log, OverlayPlugin.PluginGuid);
+        }
+
+        public override void Shutdown()
+        {
+            OptionMenus.ListIsOpen = null;
+            OptionMenus.Uninstall();
+        }
+
+        private bool ListIsOpen() { return _dd.IsOpen || OptionMenus.PendingOpen; }
+
+        public override void Tick()
+        {
+            if (OptionMenus.TakeEsc() && _dd.IsOpen) { Dropdown.CloseAll(); _row = -1; }
+            // the menu closed (BACK, a scene change) or the row went: the list goes with it
+            if (_dd.IsOpen && (!OptionMenus.MenuOpen || !OptionMenus.Shown(_row))) { Dropdown.CloseAll(); _row = -1; }
+        }
+
+        public override void DrawScreenAlways()
+        {
+            if (!OptionMenus.MenuOpen || OptionMenus.Count == 0 && !OptionMenus.PendingOpen)
+            {
+                if (_dd.IsOpen) { Dropdown.CloseAll(); _row = -1; }
+                if (!OptionMenus.MenuOpen) return;
+            }
+            if (OptionMenus.OverlayWindow) return;   // the overlay's own menu is over it
+
+            Event e = Event.current;
+            if (e == null) return;
+            float k = MenuFrame.Scale(Screen.height);
+            WinPx.K = k;
+            try
+            {
+                // the pending row opens on this frame's first pass; the press / Enter that asked for it
+                // is also an event of this frame, and is not the list's
+                if (e.type == EventType.Layout && OptionMenus.PendingOpen) OpenRow(OptionMenus.TakePending(), k);
+                bool opening = Time.frameCount <= _openFrame + 0;
+                if (opening && (e.type == EventType.MouseDown || e.type == EventType.KeyDown)) { e.Use(); return; }
+                if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape && _dd.IsOpen)
+                {
+                    Dropdown.CloseAll(); _row = -1; e.Use();
+                    return;
+                }
+                if (_dd.IsOpen) Dropdown.BeginFrame();
+                if (e.type == EventType.Repaint) DrawBoxes(k);
+                if (_dd.IsOpen) PlaceOpen(k);
+                if (_dd.IsOpen)
+                {
+                    int picked = _dd.DrawMenu(0f, Screen.height / k);
+                    if (picked >= 0) Picked(picked);
+                }
+            }
+            finally { WinPx.K = 1f; }
+        }
+
+        private void OpenRow(int row, float k)
+        {
+            if (row < 0) return;
+            System.Collections.Generic.List<string> choices = OptionMenus.Items(row);
+            if (choices == null) return;
+            _row = row;
+            _items = OptionRows.Items(choices);
+            _dd.SetItems(_items);
+            _openFrame = Time.frameCount;
+            PlaceOpen(k);
+            _dd.Open();
+        }
+
+        private void PlaceOpen(float k)
+        {
+            Rect px;
+            if (_row < 0 || !OptionMenus.BoxOf(_row, out px)) return;
+            // the list's pick row sits over the box: as high as the panel's own row
+            float rowH = DropdownMath.OverRowH;
+            float cy = (px.y + px.height * 0.5f) / k;
+            _dd.Place(new Rect(px.x / k, cy - rowH * 0.5f + 1f, px.width / k, rowH), OptionMenus.Index(_row));
+        }
+
+        private void Picked(int index)
+        {
+            int row = _row;
+            _row = -1;
+            OptionMenus.Set(row, index, "list");
+        }
+
+        // --- each row's box: the game's dark box, its value centred, a caret where the right arrow was ---
+
+        private void DrawBoxes(float k)
+        {
+            Styles();
+            if (OptionMenus.Count > _text.Length) { _text = new GUIContent[OptionMenus.Count]; _textFor = new string[OptionMenus.Count]; }
+            Vector2 m = WinPx.Mouse;
+            bool listOpen = _dd.IsOpen;
+            for (int i = 0; i < OptionMenus.Count; i++)
+            {
+                Rect px;
+                if (!OptionMenus.BoxOf(i, out px)) continue;
+                Rect r = new Rect(px.x / k, px.y / k, px.width / k, px.height / k);
+                if (listOpen && i == _row) continue;   // the open list covers its own box
+                bool hover = !listOpen && r.Contains(m);
+                Fill(r, Dark);
+                Frame(r, hover ? Hover : Line);
+                string v = OptionMenus.Value(i);
+                if (!ReferenceEquals(v, _textFor[i]))
+                {
+                    _textFor[i] = v;
+                    if (_text[i] == null) _text[i] = new GUIContent();
+                    _text[i].text = v ?? "";
+                }
+                _value.normal.textColor = hover ? Hover : Color.white;
+                WinPx.Label(new Rect(r.x + 24f, r.y, r.width - 48f, r.height), _text[i], _value);
+                Caret(r, hover ? Hover : new Color(1f, 1f, 1f, 0.7f));
+            }
+        }
+
+        private void Styles()
+        {
+            if (_white == null)
+            {
+                _white = new Texture2D(1, 1);
+                _white.SetPixel(0, 0, Color.white);
+                _white.Apply();
+            }
+            if (_value != null) return;
+            _value = UiKit.Style(GUI.skin.label);
+            _value.fontSize = 14;
+            _value.alignment = TextAnchor.MiddleCenter;
+            _value.wordWrap = false;
+            _value.richText = false;
+            _value.clipping = TextClipping.Clip;
+            _value.padding = new RectOffset(0, 0, 0, 0);
+            _value.normal.background = null; _value.hover.background = null; _value.active.background = null;
+        }
+
+        private static void Fill(Rect r, Color c)
+        {
+            Color was = GUI.color;
+            GUI.color = c;
+            WinPx.DrawTexture(r, _white);
+            GUI.color = was;
+        }
+
+        private static void Frame(Rect r, Color c)
+        {
+            Fill(new Rect(r.x, r.y, r.width, 1f), c);
+            Fill(new Rect(r.x, r.yMax - 1f, r.width, 1f), c);
+            Fill(new Rect(r.x, r.y, 1f, r.height), c);
+            Fill(new Rect(r.xMax - 1f, r.y, 1f, r.height), c);
+        }
+
+        private static void Caret(Rect box, Color c)
+        {
+            Color was = GUI.color;
+            GUI.color = c;
+            float cx = box.xMax - 14f, cy = box.y + box.height * 0.5f - 2f;
+            for (int i = 0; i < 5; i++)
+                WinPx.DrawTexture(new Rect(Mathf.Round(cx) - 4 + i, cy + i, 9 - i * 2, 1f), _white);
+            GUI.color = was;
+        }
+    }
+}

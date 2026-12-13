@@ -104,6 +104,14 @@ namespace ForestOverlay.Data
         public const float BoxH = 32f;       // the box in the fullscreen menu
         public const float OverRowH = 30f;   // the panel's rows
 
+        /// The panel's top when it must stay inside the view: where it would start, moved up by
+        /// what runs past the bottom (never above the view's top).
+        public static float FitTop(float top, float h, float viewTop, float viewBottom)
+        {
+            float t = Math.Min(top, viewBottom - h - 4f);
+            return Math.Max(t, viewTop + 4f);
+        }
+
         /// The item indexes the open panel lists under the pick, in order.
         public static int OverRows(DropdownItem[] items, int selected, int[] rows)
         {

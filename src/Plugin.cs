@@ -243,6 +243,7 @@ namespace ForestOverlay
             host.RegisterPack(pack, PackSlot.AfterGameControls);            // the zone editor, the live link (Dev)
             host.Register(ModuleKind.Core, () => new GameFixesModule());     // always on: the load-leak fixes and performance patches, moved out of Savestate / Debug views (T-0458)
             host.Register(ModuleKind.Core, () => new DisplayModeModule());   // borderless windowed in the game's Options display row (T-0587); display only, both files
+            host.Register(ModuleKind.Core, () => new OptionMenusModule());   // the game's option menus' < > settings as dropdowns (T-0588); sets what the arrows set, both files
         }
 
         // ------------------------------------------------------------------
