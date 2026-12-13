@@ -181,6 +181,15 @@ namespace ForestOverlay.Data
             return true;
         }
 
+        /// Forgets everything kept for a value (its place, text and trend colour). False when nothing was.
+        public bool Remove(string key)
+        {
+            HudWidgetLayout w = Find(key);
+            if (w == null) return false;
+            Widgets.Remove(w);
+            return true;
+        }
+
         /// The trend colour on or off for a value. False when nothing changed.
         public bool SetTrend(string key, bool on)
         {

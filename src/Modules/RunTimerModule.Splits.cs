@@ -1362,10 +1362,12 @@ namespace ForestOverlay.Modules
                 // The value keeps what it needs (never over the label); the
                 // label gets the rest, clipped (CalcSize does not allocate).
                 float valueW = Mathf.Min(w, CrispText.CalcSize(Styles.Cell, value).x + 4f);
-                if (HudLines.All[li].Label != null && !string.IsNullOrEmpty(label.text) && w - valueW > 14f)
+                if (HudLines.All[li].Label != null && !HudLines.IsItemSlot(li) && !string.IsNullOrEmpty(label.text) && w - valueW > 14f)
                     CrispText.Label(new Rect(x, y, w - valueW - 4f, RowH), label, Styles.Name);
                 int trend = hud.TrendAt(j);
-                if (trend >= 0)
+                RollingNumber roll = hud.RollAt(j);
+                if (roll != null) RollDraw.DrawLine(new Rect(x + w - valueW, y, valueW, RowH), hud.PrefixAt(j), roll, hud.SuffixAt(j), Styles.Cell, Time.unscaledTime, false);
+                else if (trend >= 0)
                 {
                     // The colour only: the glyphs (and the font's texture) stay.
                     Color normal = Styles.Cell.normal.textColor;
@@ -1787,6 +1789,12 @@ namespace ForestOverlay.Modules
                         label = new GUIContent(" " + HudLines.All[li].Name);
                         _valueLabels[li] = label;
                     }
+                    if (HudLines.IsItemSlot(li))
+                    {
+                        // A tracked item reads by its name (T-0752).
+                        string said = ItemWords.Say(Host.Hud.Settings.ItemName(li - HudLines.ItemFirst));
+                        if (label.text.Length != said.Length + 1 || string.CompareOrdinal(label.text, 1, said, 0, said.Length) != 0) label.text = " " + said;
+                    }
                     _orderLabels.Add(label);
                     _orderOn.Add(ValueShown(li));
                 }
@@ -1807,8 +1815,7 @@ namespace ForestOverlay.Modules
                     // Hidden, still in the timer's list (T-0743, the lean direction): ticked again, it shows there.
                     int li = -item - 1;
                     bool now = !ValueShown(li);
-                    if (HudLines.All[li].External) Host.Hud.Settings.SetExternalShows(now);   // the 100% totals: its module's switch
-                    else Host.Hud.Settings.SetShows(li, now);
+                    Host.Hud.Settings.SetShows(li, now);
                 }
             }
             if (from >= 0 && EditHudLayout.Move(_orderEntries, from, to))
@@ -1823,7 +1830,7 @@ namespace ForestOverlay.Modules
         private bool ValueShown(int li)
         {
             HudSettings s = Host.Hud.Settings;
-            return HudLines.All[li].External ? s.ExternalShows : s.Shows(li);
+            return s.Shows(li);
         }
 
         private Rect _panelDrawn;   // the splits panel as last drawn (virtual pixels)

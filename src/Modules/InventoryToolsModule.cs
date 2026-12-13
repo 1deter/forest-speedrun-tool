@@ -8,13 +8,14 @@ using UnityEngine;
 namespace ForestOverlay.Modules
 {
     // ------------------------------------------------------------------
-    // The Inventory tab's gameplay mods (T-0474, out of InventoryModule):
+    // The inventory's gameplay mods (T-0474, out of InventoryModule):
     // "Logs in the inventory" (Game/LogStore), item caps (Game/ItemCapPatch)
     // and fast building (Game/FastBuild). Each is off by default and marks
     // practice when on. In the practice file: the run file holds no item-cap
-    // code. The Inventory tab (InventoryModule, Core) draws these rows above
-    // its list and the Logs HUD value through Ctx.InventoryTools; without
-    // the practice file it has neither. Config section and keys unchanged
+    // code, and no Inventory tab (T-0752: the game's inventory shows what is
+    // held, tracked items are Edit HUD values). This module's tab holds the
+    // tools alone, no item list; InventoryModule shows the Logs HUD value
+    // through Ctx.InventoryTools. Config section and keys unchanged
     // ([Inventory] LogsInInventory, LogsInInventoryCap, ItemCapsOn, ItemCaps,
     // FastBuilding).
     // ------------------------------------------------------------------
@@ -24,6 +25,10 @@ namespace ForestOverlay.Modules
         public override string Id { get { return "inventorytools"; } }
         public override string DisplayName { get { return "Inventory tools"; } }
         public override bool IsPracticeOnly { get { return true; } }
+        public override bool HasTab { get { return true; } }
+        public override string TabTitle { get { return "Inventory"; } }
+        public override int TabOrder { get { return 40; } }
+        public override float MenuInset { get { return 10; } }
 
         private const float RefreshInterval = 0.25f;
         private float _nextRefresh;
@@ -101,7 +106,7 @@ namespace ForestOverlay.Modules
             ApplyCaps();
             LogStore.Init(ctx.Log, OverlayPlugin.PluginGuid);
             LogStore.Full = cap => Ctx.Notice.Show("Logs: the inventory holds " + cap + " - full", 3f);
-            ctx.InventoryTools = this;   // the Inventory tab (InventoryModule) draws these rows
+            ctx.InventoryTools = this;   // InventoryModule reads the Logs HUD value
         }
 
         public override void Shutdown()
@@ -112,6 +117,22 @@ namespace ForestOverlay.Modules
             LogStore.Shutdown();
             ItemCapPatch.Uninstall();
             FastBuild.Uninstall();
+        }
+
+        public override void RegisterHotkeys(HotkeyMap map)
+        {
+            map.Add("tab.inventory", KeyCode.None, "Open Inventory tab", OpenMyTab);
+        }
+
+        private Vector2 _tabScroll;
+        private float _tabContentH = 200f;
+
+        public override void DrawTab(Rect area)
+        {
+            Rect content = new Rect(0f, 0f, area.width - 20f, _tabContentH);
+            _tabScroll = WinPx.BeginScrollView(new Rect(0f, 0f, area.width, area.height), _tabScroll, content);
+            _tabContentH = DrawTools(4f, content.width) + 10f;
+            WinPx.EndScrollView();
         }
 
         public override void Tick()
@@ -126,7 +147,7 @@ namespace ForestOverlay.Modules
 
         public string LogsHud { get { return _logsHud; } }
 
-        public float DrawTools(float y, float tabW)
+        private float DrawTools(float y, float tabW)
         {
             return DrawFastBuild(DrawCaps(DrawLogs(y, tabW), tabW), tabW);
         }

@@ -22,6 +22,29 @@ namespace ForestOverlay.Core
         }
 
         /// The width the number takes now (the longer of its old and new while it rolls).
+        /// A line: the text before, the rolling number, the text after, left to right from r.x.
+        public static void DrawLine(Rect r, GUIContent before, RollingNumber n, GUIContent after, GUIStyle style, float now, bool outlined)
+        {
+            float x = r.x;
+            if (before != null && before.text.Length > 0)
+            {
+                float bw = CrispText.CalcSize(style, before).x;
+                Text(new Rect(x, r.y, bw, r.height), before, style, outlined);
+                x += bw;
+            }
+            float nw = Width(n, style, now);
+            Draw(new Rect(x, r.y, nw, r.height), n, style, now, outlined);
+            x += nw;
+            if (after != null && after.text.Length > 0)
+                Text(new Rect(x, r.y, Mathf.Max(0f, r.xMax - x), r.height), after, style, outlined);
+        }
+
+        private static void Text(Rect r, GUIContent c, GUIStyle style, bool outlined)
+        {
+            if (outlined) CrispText.LabelOutlined(r, c, style);
+            else CrispText.Label(r, c, style);
+        }
+
         public static float Width(RollingNumber n, GUIStyle style, float now)
         {
             int cnt = n.Fill(now, Cells);
@@ -29,7 +52,7 @@ namespace ForestOverlay.Core
         }
 
         /// `r`: the row; the number ends at r.xMax.
-        public static void Draw(Rect r, RollingNumber n, GUIStyle style, float now)
+        public static void Draw(Rect r, RollingNumber n, GUIStyle style, float now, bool outlined = false)
         {
             int cnt = n.Fill(now, Cells);
             float dw = CrispText.CalcSize(style, Digit[0]).x;
@@ -43,12 +66,12 @@ namespace ForestOverlay.Core
                 float top = rolling ? 0f : r.y;
                 if (c.Old == c.New)
                 {
-                    if (c.New >= 0) CrispText.Label(new Rect(cx, top, dw, r.height), Digit[c.New], style);
+                    if (c.New >= 0) Text(new Rect(cx, top, dw, r.height), Digit[c.New], style, outlined);
                     continue;
                 }
                 float h = r.height;
-                if (c.Old >= 0) CrispText.Label(new Rect(cx, top + c.Offset * h, dw, h), Digit[c.Old], style);
-                if (c.New >= 0) CrispText.Label(new Rect(cx, top + (c.Offset - 1f) * h, dw, h), Digit[c.New], style);
+                if (c.Old >= 0) Text(new Rect(cx, top + c.Offset * h, dw, h), Digit[c.Old], style, outlined);
+                if (c.New >= 0) Text(new Rect(cx, top + (c.Offset - 1f) * h, dw, h), Digit[c.New], style, outlined);
             }
             if (rolling) WinPx.EndGroup();
         }

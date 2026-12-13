@@ -106,6 +106,8 @@ namespace ForestOverlay.Tests
             string[] dev = { "ShowTrajectory", "ShowBoostPreview", "ShowDumps" };
             for (int i = 0; i < HudLines.All.Length; i++)
             {
+                // A tracked item's slot is never listed as a value: its rows are Edit HUD's own (T-0752).
+                if (HudLines.IsItemSlot(i)) { Assert.False(HudLines.Offered(i, true)); Assert.False(HudLines.Offered(i, false)); continue; }
                 Assert.True(HudLines.Offered(i, true), HudLines.All[i].Name);
                 bool isDev = System.Array.IndexOf(dev, HudLines.All[i].ConfigKey) >= 0;
                 Assert.Equal(!isDev, HudLines.Offered(i, false));

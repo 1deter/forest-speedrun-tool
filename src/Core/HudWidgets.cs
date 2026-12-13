@@ -168,6 +168,10 @@ namespace ForestOverlay.Core
             return lineIndex >= 0 && lineIndex < _trendOn.Length && _trendOn[lineIndex];
         }
 
+        /// The runner's text before / after a value (a rolling number is drawn between them).
+        public string BeforeOf(int lineIndex) { return lineIndex < 0 || lineIndex >= _before.Length ? "" : _before[lineIndex]; }
+        public string AfterOf(int lineIndex) { return lineIndex < 0 || lineIndex >= _after.Length ? "" : _after[lineIndex]; }
+
         /// A value as shown: the runner's text around it. Called on the HUD
         /// tick when the value changes, never in OnGUI.
         public string Decorate(int lineIndex, string value)
@@ -469,7 +473,9 @@ namespace ForestOverlay.Core
                     GUIUtility.ScaleAroundPivot(new Vector2(st.ValueScale, st.ValueScale), new Vector2(cx, cy));
                     Rect vr = new Rect(cx, cy, width / st.ValueScale, valueH / st.ValueScale);
                     int trend = hud.TrendAt(j);
-                    if (trend >= 0 && _settings != null)
+                    RollingNumber roll = hud.RollAt(j);
+                    if (roll != null) RollDraw.DrawLine(vr, hud.PrefixAt(j), roll, hud.SuffixAt(j), st.Value, Time.unscaledTime, true);
+                    else if (trend >= 0 && _settings != null)
                     {
                         // The colour only: the glyphs (and the font's texture) stay.
                         Color normal = st.Value.normal.textColor;

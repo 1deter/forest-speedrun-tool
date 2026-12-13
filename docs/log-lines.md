@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-281 prefixes from 1218 log calls.
+281 prefixes from 1221 log calls.
 
 ## `ActionRecorder`
 
@@ -522,9 +522,12 @@ Written by DumpModule.cs; error.
 
 ## `Edit HUD`
 
-Meaning: Edit HUD's list (T-0743): an element (Timer, Finish screen, Inputs) or all the values ticked on / off from the list, the column's text size stepped, or an element's page that threw and was closed back to the list.
-Written by HudWidgets.Pages.cs; info / warning.
+Meaning: Edit HUD's list (T-0743): an element (Timer, Finish screen, Inputs) or all the values ticked on / off from the list, the column's text size stepped, an element's page that threw and was closed back to the list, or a tracked item value (Values > +) added, removed or set to hide at 0 (T-0752).
+Written by HudWidgets.Items.cs, HudWidgets.Pages.cs; info / warning.
 
+- info `Edit HUD: item value <..> hide at 0 <..>.`
+- info `Edit HUD: item value <name> added.`
+- info `Edit HUD: item value <name> removed.`
 - info `Edit HUD: <_picked.ElementName.text> <..>.`
 - info `Edit HUD: <el.ElementName.text> <..>.`
 - info `Edit HUD: text size <..>.`
