@@ -1611,7 +1611,7 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   (theforest.fandom.com/wiki/Latin_Paper: Cave 1, crucifix + Latin notes
   + sinkhole sketch, also called Sinkhole Sketch) - the file's Sinkhole
   Sketch (154), which stays required under the ruling's name.
-- **100% ends when the last required thing is collected, all of it
+- **(Replaced 2026-12-13 by *100% needs both endings* below.) 100% ends when the last required thing is collected, all of it
   held** (author, 2026-12-12, T-0645 questions 7-8; "my assumption", to
   be changed if the community says otherwise): the clock stops the frame
   the ruling's list is complete - every required item in the inventory or
@@ -1667,3 +1667,16 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   lines (ALL n RUNS ON THE WEBSITE, COMPARE / WATCH) sit level whatever
   the number of splits. This replaces the category row on top, so T-0690's
   shrink-then-wrap is no longer needed once this is built.
+- **100% needs both endings and ends at the plane** (author, 2026-12-13,
+  after asking the admin on the Discord; T-0645): a 100% run does both
+  endings - the computer shutdown first (the Artifact Ball and Key come
+  after it), then the game is beaten again for the good ending, the
+  plane (saving Timmy). So the clock stops at the plane panel, by the
+  standard rule (the E prompt disappears, `end-button-crash`), with the
+  ruling's list held and the To Do List done. This replaces the entry
+  above (an assumption made before the admin's answer); "everything
+  held, a dropped item does not count" still stands. Open again: what
+  happens when the plane panel is confirmed with something missing.
+  The route order is the author's reading of the admin's answer; that
+  the plane panel can still be used after the shutdown is to be
+  confirmed from the game (rule 7).

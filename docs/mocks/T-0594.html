@@ -44,7 +44,14 @@
      okayed menu: the vertical divider between the board and the picked
      run, meeting the line above as a T; ALL n RUNS ON THE WEBSITE and
      COMPARE / WATCH on one line whatever the number of splits. The rules
-     wording is shorter. -->
+     wording is shorter.
+     Revision 4 (2026-12-13), after the author's review of rev 3 ("looks a
+     lot nicer"): the rules panel has lines only between the rules (rev 3
+     had one above the first and none under the last); on the category
+     page the gaps under CATEGORIES, under the name and under the setup
+     row are one size (24), where rev 3 had 12 / 20 / 14; DIFFICULTY,
+     PLANE SPAWN and COMPARE TO are spread across the page's width. 100%'s
+     rules follow the admins' answer (both endings). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
@@ -150,7 +157,7 @@
   #rpanel h3 { margin: 0; font-size: 20px; font-weight: 500; color: var(--yellow); }
   #rpanel .cn { font-size: 13px; color: var(--grey); letter-spacing: .06em; text-transform: uppercase; margin: 4px 0 16px; }
   #rpanel .rl { font-size: 14px; color: var(--dim); padding: 9px 0; border-top: 1px solid var(--rule); line-height: 1.4; }
-  #rpanel .rl:last-of-type { border-bottom: 1px solid var(--rule); }
+  #rpanel .cn + .rl { border-top: none; padding-top: 0; }
   #rpanel .cl { display: flex; align-items: center; gap: 12px; margin-top: 20px; font-size: 16px; font-weight: 500; color: var(--white); cursor: pointer; }
   .two { position: relative; display: flex; margin-top: 0; }
   .two > .l { width: 600px; padding: 14px 20px 0 0; } .two > .r { flex: 1; padding: 14px 0 0 20px; border-left: 1px solid var(--faint); }
@@ -164,7 +171,7 @@
 </style>
 </head>
 <body>
-<h1>Starting a run in as few clicks as possible - mock, revision 3</h1>
+<h1>Starting a run in as few clicks as possible - mock, revision 4</h1>
 <p class="sub">The Runs tab of the fullscreen menu: pick a category, see its board and info, press PLAY; the game loads you in and the timer waits for the start condition.
 Click categories and PLAY in the frame. <span class="mock">Runner names, times, run counts and the rules wording are made up; the categories are speedrun.com's ten.</span></p>
 
@@ -187,7 +194,14 @@ Click categories and PLAY in the frame. <span class="mock">Runner names, times, 
 </div></div>
 
 <div class="notes">
-<b>New in revision 3 (your review of revision 2)</b>
+<b>New in revision 4 (your review of revision 3)</b>
+<ul>
+  <li>The rules panel has lines only between the rules, none above the first or under the last.</li>
+  <li>On a category's page the gaps under CATEGORIES, under the name and under the setup row are now the same size. The gaps above (FOREST OVERLAY to the tabs, the tabs to the page) are the menu's own frame, the same on every tab, so they are left as built.</li>
+  <li>DIFFICULTY, PLANE SPAWN and COMPARE TO are spread across the page's width.</li>
+  <li>100%'s rules follow the admins' answer: both endings, the shutdown first, then the plane.</li>
+</ul>
+<b>Revision 3</b>
 <ul>
   <li><b>RULES</b> is a button beside PLAY. It opens a panel over the page with one rule a line; Esc, CLOSE or a click outside closes it, and no click reaches the page under it. The one-line rules are gone. A category with many rules just gets a taller panel.</li>
   <li>The list's headings and rows now start at the same left edge as the tabs.</li>
@@ -215,7 +229,7 @@ const CATS = [
   { n: "Any% Glitchless", g: 0, wr: "31:07.900", by: "LIZARD_TTV", my: "36:20.050", runs: 58, diff: ["NORMAL","HARD","PEACEFUL"], rules: ["Starts on your first input.", "Ends when the E prompt disappears at the end panel, as the cutscene starts.", "No glitches or out of bounds."] },
   { n: "Coop Glitchless Any%", g: 0, wr: "29:44.600", by: "YEW_ANY + STICK42", my: null, runs: 12, coop: 1, diff: ["NORMAL","HARD","PEACEFUL"], rules: ["Each player starts on their own first input. The team's time is the longest.", "Ends when your screen shows every player at the end panel (2/2).", "No glitches or out of bounds."] },
   { n: "VR%", g: 0, wr: "14:02.700", by: "SAPLINGFAN", my: null, runs: 9, no: "VR% CANNOT BE RUN WITH THE TOOL YET", diff: ["NORMAL"], rules: ["Same start and end as Any%, played in the VR version."] },
-  { n: "100%", g: 0, wr: "1:58:31.000", by: "CANNIBALMAIN", my: null, runs: 21, diff: ["NORMAL","HARD","PEACEFUL"], rules: ["Starts on your first input.", "Ends when the last required item is collected. Every item must be held, and the to-do list done.", "The list is on the 100% tab."] },
+  { n: "100%", g: 0, wr: "1:58:31.000", by: "CANNIBALMAIN", my: null, runs: 21, diff: ["NORMAL","HARD","PEACEFUL"], rules: ["Starts on your first input.", "Both endings: the shutdown first, then the plane.", "Ends when the E prompt disappears at the plane panel, as the cutscene starts.", "Every required item must be held at the end, and the to-do list done.", "The list is on the 100% tab."] },
   { n: "Bathrobe%", g: 1, wr: "0:48.250", by: "RAFT", my: "0:55.700", runs: 44, diff: ["CREATIVE","PEACEFUL","NORMAL","HARD"], rules: ["Starts on your first input.", "Ends when you put on the bathrobe."] },
   { n: "Shark%", g: 1, wr: "0:19.900", by: "DETER_OTHER", my: null, runs: 30, diff: ["CREATIVE","PEACEFUL","NORMAL","HARD"], rules: ["Starts on your first input.", "Ends when the shark ragdolls."] },
   { n: "Inbounds%", g: 1, wr: "12:20.010", by: "KELVINER", my: null, runs: 17, diff: ["NORMAL","HARD","PEACEFUL"], rules: ["Starts on your first input.", "Ends when the E prompt disappears at the end panel, as the cutscene starts.", "No out of bounds."] },
@@ -262,11 +276,11 @@ function render() {
       h += `<div class="lhead ${gi ? "second" : ""}"><b>${g}</b><span>RECORD</span><span>BY</span><span>MY BEST</span><span>RUNS</span></div><div class="board">` +
         CATS.map((x, i) => x.g === gi ? `<div class="lrow" data-c="${i}"><span>${x.n}</span><span>${x.wr}</span><span>${x.by}</span><span class="${x.my ? "mine" : "none"}">${x.my || "NO RUN YET"}</span><span>${x.runs}</span></div>` : "").join("") + `</div>`; });
   } else {
-    const n = Math.max(4, Math.floor((586 - 262) / 30)) - 1, ns = c.g === 1 ? 3 : cat % 2 ? n + 1 : 6; // splits: fewer than the board on some categories
-    h = `<div class="crumb" id="crumb">&lsaquo; CATEGORIES</div>
-      <div style="display:flex;align-items:center;gap:34px;margin-top:12px"><div class="cname" style="flex:1">${c.n}</div><span class="rbtn" id="rb">RULES</span>${playBtn(c)}</div>
-      <div style="display:flex;gap:30px;align-items:center;margin-top:20px;height:32px">${setup(c)}</div>
-      <div class="hline" style="margin-top:14px"></div>
+    const n = Math.max(4, Math.floor((586 - 296) / 30)), ns = c.g === 1 ? 3 : cat % 2 ? n + 1 : 6; // splits: fewer than the board on some categories
+    h = `<div class="crumb" id="crumb" style="line-height:16px">&lsaquo; CATEGORIES</div>
+      <div style="display:flex;align-items:center;gap:34px;margin-top:19px;height:40px"><div class="cname" style="flex:1">${c.n}</div><span class="rbtn" id="rb">RULES</span>${playBtn(c)}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:19px;height:32px">${setup(c)}</div>
+      <div class="hline" style="margin-top:24px"></div>
       <div class="two"><div class="l">${board(c, c.my ? n : n + 1, n)}</div><div class="r">${picked(c, ns, n)}</div></div>`;
   }
   $("shade").classList.toggle("on", rulesOpen);
