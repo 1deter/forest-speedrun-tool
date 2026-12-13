@@ -15,6 +15,19 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ValidRunHudShowsNoPracticeNameAndDoesNotWarn()   // T-0601
+        {
+            var p = new ForestOverlay.Core.PracticeState();
+            p.Mark("Forced logs");
+            p.SetRunText("", false);   // what RunMode.Rebuild passes for a valid run
+            Assert.Equal("", p.Label.text);
+            Assert.False(p.Warn);
+            p.SetRunText(HudLines.RunLineShown(1, "Any%", "1", new System.Collections.Generic.List<string> { "x" }, 0, 44) ?? "", true);
+            Assert.True(p.Warn);
+            Assert.Contains("NOT VALID", p.Label.text);
+        }
+
+        [Fact]
         public void RunLinesOffNeverShows()
         {
             for (int m = 0; m < 8; m++)
