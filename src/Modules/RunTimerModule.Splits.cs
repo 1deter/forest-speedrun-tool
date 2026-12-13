@@ -164,8 +164,8 @@ namespace ForestOverlay.Modules
             ConfigFile c = ctx.Config;
             _splitsPanel = c.Bind("Splits", "Panel", true, "Show the splits panel on the game screen while a timed segment is current.");
             _panelX = c.Bind("Splits", "PanelX", -1f, "Panel position from the left, in pixels (-1 = against the right edge).");
-            _panelY = c.Bind("Splits", "PanelY", 140f, "Panel position from the top, in pixels.");
-            _panelWidth = c.Bind("Splits", "PanelWidth", 300f, "Panel width in pixels.");
+            _panelY = c.Bind("Splits", "PanelY", 40f, "Panel position from the top, in pixels.");
+            _panelWidth = c.Bind("Splits", "PanelWidth", 430f, "Panel width in pixels.");
             _panelRows = c.Bind("Splits", "PanelRows", TimerLayout.DefaultShown,
                 "Splits shown at a time: the rows follow the current split, the last split pinned under them.");
             Times = new float[0];
@@ -742,7 +742,6 @@ namespace ForestOverlay.Modules
                 _cells[c0 + (int)Col.Lrt].text = _cellText.TimeOrEmpty(c0 + (int)Col.Lrt, lrt, td);
             }
             _shownRows = rows;
-            _timerColour = SplitTable.TimerColour(_rowsData, shownTimes, live, elapsed);
             // Which split the rows follow, and "n / total" beside the category
             // while the window is cut.
             _focusRow = ReplayBar.FocusRow(_rowCurrent, shownTimes, rows);
@@ -792,8 +791,10 @@ namespace ForestOverlay.Modules
         // right-aligned list, the clock alone. Every text has the HUD's dark
         // outline (CrispText), so the looks without a backdrop read over sky.
 
-        private const float RowH = 24f, TimerH = 46f, PadX = 12f, PadTop = 8f;
-        private const float TitleH = 22f, VsH = 14f, HeadingH = 16f, LineH = 20f;
+        // The mock's sizes at 1920x1080 (rev 3c CSS), where a HUD pixel is a screen pixel.
+        private const float RowH = 34f, TimerH = 56f, PadX = 17f, PadTop = 10f;
+        private const float TitleH = 30f, VsH = 18f, HeadingH = 20f, LineH = 23f;
+        private const float RightMargin = 40f;   // a panel against the right edge (mock: right 40)
         private const float MinPanelW = 160f, MaxPanelW = 900f;
         private const int MinPanelRows = 2, MaxPanelRows = 40;
         private const float EdgeGrab = 5f, CornerSize = 12f;
@@ -802,7 +803,7 @@ namespace ForestOverlay.Modules
 
         // The timer's own sizes (the shared Styles stay the replay bar's and
         // the line marks'): rebuilt when the colours change.
-        private GUIStyle _tTitle, _tTitleR, _tVsR, _tAbortedR, _tVs, _tAborted, _tCount, _tName, _tNameDim, _tCell, _tCellDim, _tHeading, _tLineLabel;
+        private GUIStyle _tTitle, _tTitleR, _tVsR, _tAbortedR, _tVs, _tAborted, _tCount, _tName, _tNameDim, _tCell, _tCellDim, _tHeading, _tLineLabel, _tLineValue;
         private GUIStyle[] _tColour, _tColourDim;
         private int _tStylesFor = -1;
         private static readonly Color AbortRed = new Color(1f, 0.3f, 0.25f, 1f);
@@ -815,9 +816,9 @@ namespace ForestOverlay.Modules
             if (_tStylesFor == Styles.ColourVersion && _tTitle != null) return;
             _tStylesFor = Styles.ColourVersion;
             _tTitle = UiKit.Style(Styles.Name);
-            _tTitle.fontSize = 17;
+            _tTitle.fontSize = 24;
             _tVs = UiKit.Style(Styles.Name);
-            _tVs.fontSize = 12;
+            _tVs.fontSize = 14;
             _tVs.normal.textColor = UiKit.DimColour;
             _tAborted = UiKit.Style(_tVs);
             _tAborted.fontStyle = FontStyle.Bold;
@@ -828,12 +829,16 @@ namespace ForestOverlay.Modules
             _tCount = UiKit.Style(_tVs);
             _tCount.alignment = TextAnchor.MiddleRight;
             _tName = UiKit.Style(Styles.Name);
+            _tName.fontSize = 17;
             _tNameDim = Faded(_tName);
             _tCell = UiKit.Style(Styles.Cell);
+            _tCell.fontSize = 17;
             _tCellDim = Faded(_tCell);
             _tHeading = UiKit.Style(_tCount);
-            _tHeading.fontSize = 11;
+            _tHeading.fontSize = 12;
             _tLineLabel = UiKit.Style(_tVs);
+            _tLineValue = UiKit.Style(Styles.Cell);
+            _tLineValue.fontSize = 14;
             _tColour = new GUIStyle[Styles.Colour.Length];
             _tColourDim = new GUIStyle[Styles.Colour.Length];
             for (int i = 0; i < _tColour.Length; i++)
@@ -889,12 +894,10 @@ namespace ForestOverlay.Modules
             get { return _splitsPanel != null && _splitsPanel.Value && (_timerInPanel.Value || Look == TimerLook.ClockOnly); }
         }
 
-        private SplitColour _timerColour;
         private readonly char[] _timerChars = new char[TimerText.MaxLength];
         private static readonly GUIContent[] TimerGlyphs = MakeTimerGlyphs();
         private const string ClockGlyphs = "0123456789:.";
         private GUIStyle _timerStyle, _timerGrey;
-        private GUIStyle[] _timerColours;
         private float _timerMeasuredAt = -1f, _digitW, _colonW, _dotW;
 
         // After the runner's abort (or a reload on death) the timer stays as
@@ -935,16 +938,11 @@ namespace ForestOverlay.Modules
         {
             if (_timerStyle != null) return;
             _timerStyle = UiKit.Style(Styles.Cell);
-            _timerStyle.fontSize = 34;
+            _timerStyle.fontSize = 44;
             _timerStyle.fontStyle = FontStyle.Bold;
             _timerStyle.alignment = TextAnchor.MiddleCenter;
             _timerStyle.padding = new RectOffset(0, 0, 0, 0);
-            _timerColours = new GUIStyle[Styles.Colour.Length];
-            for (int i = 0; i < _timerColours.Length; i++)
-            {
-                _timerColours[i] = UiKit.Style(_timerStyle);
-                _timerColours[i].normal.textColor = Styles.Colour[i].normal.textColor;
-            }
+            _timerStyle.normal.textColor = Color.white;
             _timerGrey = UiKit.Style(_timerStyle);
             _timerGrey.normal.textColor = StoppedGrey;
             _timerMeasuredAt = -1f;
@@ -984,7 +982,8 @@ namespace ForestOverlay.Modules
             int n = TimerText.Write(_timerChars, TimerSeconds(running), TimeDecimals.Value);
             float total = 0f;
             for (int i = 0; i < n; i++) total += CharW(_timerChars[i]);
-            GUIStyle st = _aborted && !running ? _timerGrey : _timerColours[(int)_timerColour];
+            // White as in the mock (the deltas carry ahead / behind); grey once aborted.
+            GUIStyle st = _aborted && !running ? _timerGrey : _timerStyle;
             float cx = x + Mathf.Max(0f, w - total);
             for (int i = 0; i < n; i++)
             {
@@ -1064,7 +1063,7 @@ namespace ForestOverlay.Modules
                 // PanelX < 0 means "against the right edge" - but only as a
                 // saved setting: a drag past the left edge must stop at 0, not
                 // read as that and jump right (author, v0.24.151, windowed).
-                x = px < 0f && !_dragging ? HudUi.VW - w - 8f : Mathf.Clamp(px, 0f, Mathf.Max(0f, HudUi.VW - w));
+                x = px < 0f && !_dragging ? HudUi.VW - w - RightMargin : Mathf.Clamp(px, 0f, Mathf.Max(0f, HudUi.VW - w));
                 y = Mathf.Clamp(py, 0f, Mathf.Max(0f, HudUi.VH - h));
             }
             Rect panel = new Rect(x, y, w, h);
@@ -1104,11 +1103,9 @@ namespace ForestOverlay.Modules
         /// The backdrop at `alpha` (opacity on the background only: the text stays solid).
         private void DrawBackdrop(Rect r, float alpha)
         {
+            // Flat black at the opacity, as the mock's rgba(0,0,0,.62).
             if (alpha <= 0.004f) return;
-            Color before = GUI.color;
-            GUI.color = new Color(before.r, before.g, before.b, Mathf.Clamp01(alpha));
-            WinPx.Box(r, GUIContent.none, Styles.Panel);
-            GUI.color = before;
+            Band(r, new Color(0f, 0f, 0f, Mathf.Clamp01(alpha)));
         }
 
         /// A flat band (the current split, separators) in `c`.
@@ -1349,7 +1346,7 @@ namespace ForestOverlay.Modules
 
             int cols = 0;
             for (int c = 0; c < ColCount; c++) if (_cols[c].Value) cols++;
-            float colW = 50f + 6f * Mathf.Max(TimeDecimals.Value, DeltaDecimals.Value);   // 62 at 2 decimals
+            float colW = 76f + 12f * Mathf.Max(TimeDecimals.Value, DeltaDecimals.Value);   // the mock's 100 at 2 decimals
             float nameW = Mathf.Max(40f, iw - cols * colW);
             float cellsX = ix + iw - cols * colW;
 
@@ -1407,7 +1404,7 @@ namespace ForestOverlay.Modules
                     CrispText.Label(new Rect(ix, y, iw - 90f, LineH), _lineLabels[i], _tLineLabel);
                     GUIStyle st = i == (int)Line.Previous
                         ? _tColour[(int)SplitTable.ColourOf(_summary.PreviousSegment, _summary.PreviousSegment, float.NaN, float.NaN)]
-                        : _tCell;
+                        : _tLineValue;
                     // The whole row, right-aligned: a long value ("100% (Congrats!)")
                     // is cut only when it meets its label, not at a fixed column.
                     CrispText.Label(new Rect(ix, y, iw, LineH), _lineValues[i], st);
