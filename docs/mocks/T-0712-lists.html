@@ -108,7 +108,8 @@
   .sec{font-size:14px;white-space:nowrap;font-weight:600;letter-spacing:.05em;color:#fff;display:flex;justify-content:space-between;border-bottom:1px solid #555;padding-bottom:5px;margin:0 0 10px;font-variant-numeric:tabular-nums}
   .grp+.sec{margin-top:18px}
   .tp .sm.l2{border-top:none;padding-top:0}
-  h3.fr{font-size:15px;color:#fff;height:26px;align-items:center;border-top:1px solid var(--line);margin:0;font-weight:500}
+  h3.fr{color:#fff;margin:0}
+  .grp.shut{margin-bottom:6px}
   h3.fr b{font-weight:600}
   .toast .was{color:var(--grey);font-weight:600;margin-left:18px;font-variant-numeric:tabular-nums}
   .toast .arr{color:var(--grey);margin:0 8px}
@@ -128,6 +129,7 @@
   <button data-s="miss">100%: MISSING</button>
   <button data-s="peek">IN A RUN: THE KEY HELD</button>
   <button data-s="fresh">KEY HELD: NOTHING FOUND YET</button>
+  <button data-s="early">KEY HELD: EARLY</button>
   <button data-s="took">PICK-UP A</button>
   <button data-s="tookB">PICK-UP B</button>
   <button data-s="tookC">PICK-UP C</button>
@@ -157,8 +159,9 @@
 var N={
  all:"The 100% list as the ruling has it, plus the game's To Do List, on one screen. Five blocks with their counts, smaller groups inside. Found is solid, missing is grey. The passengers have their own count and a seat grid under the To Do List. The Inventory tab is gone.",
  miss:"MISSING: only what is left, with the number left per group, the passengers' seats included. A finished group is gone.",
- peek:"In a run: hold a key (a row on Settings, Keys) and what is missing shows at the left; let go and it is gone. Passengers are their count only here. When too much is missing to fit, the groups show as a name and a number until they do.",
- fresh:"Nothing found yet: 152 lines do not fit, so each group is a name and its number. A group opens into its items once everything missing fits (about 70 lines).",
+ peek:"In a run: hold a key (a row on Settings, Keys) and what is missing shows at the left; let go and it is gone. Later in the run. Untouched groups are still one line (Endgame here), finished ones are gone. Passengers are their count only here.",
+ fresh:"Nothing found yet: every group is one line, its name and how many it holds.",
+ early:"A group opens into its missing items once you find the first thing in it. The others stay one line.",
  took:"Pick-up A: the name, then the total before and after. Under the clock: any block or group can be a line (ticked in Edit HUD, Timer); a finished one turns green.",
  tookB:"Pick-up B: the name and its own group, before and after. Tells you how far that group is, which is what you are working on.",
  tookN:"Several in a row: each gets its own line, newest at the bottom, older ones rise and fade after about 3 seconds each. At most four lines; the oldest drops early if a fifth comes.",
@@ -182,7 +185,7 @@ var G=[
  ["TIMMY DRAWINGS",["1 Cannibal","2 Plane taking off","3 Cave barricade","5 Red man","6 Sinkhole","8 Rebreather","9 Vault door","10 Timmy and dad"],[1,1,0,0,1,0,0,0]],
  ["CAMCORDER",["Camcorder","Tape 1 Megan's arrival","Tape 2 Lunch with Megan","Tape 3 Opening the artifact","Tape 4 Side effects","Tape 5 Armsy breakout","Tape 6 Second artifact test"],[1,1,1,0,0,0,0]],
  ["CASSETTES",["Cassette player","Cassette 1","Cassette 2","Cassette 3","Cassette 4","Cassette 5"],[1,1,1,0,1,0]],
- ["ENDGAME",["Keycard 1","Keycard 2","Artifact ball","Artifact key"],[1,0,0,0]],
+ ["ENDGAME",["Keycard 1","Keycard 2","Artifact ball","Artifact key"],[0,0,0,0]],
  ["NATURE GUIDE",0],
  ["PLANT LIFE",["Aloe","Chicory","Coneflower","Marigold","Blueberries","Twinberries","Snowberries","Blackberries","Amanita mushroom","Chanterelle mushroom","Deer mushroom","Jack mushroom","Liberty cap mushroom","Puffball mushroom","Hydnum mushroom","Horsetail","Fern","Cattail"],[1,1,1,0,1,1,1,1,0,1,1,0,1,1,0,1,1,0]],
  ["ANIMALS",["Rabbit","Deer","Boar","Raccoon","Squirrel","Lizard","Tortoise","Turtle","Crocodile","Shark","Fish","Cave fish","Bat","Seagull","Crow","Red bird","Blue bird","Goose","Duck","Oyster","Snail","Frog","Butterfly","Starfish","Crab"],[1,1,0,0,1,1,0,1,0,0,1,0,1,1,1,1,0,1,0,0,1,1,1,0,0]],
@@ -191,12 +194,15 @@ var G=[
 var SR=['1A','1C','2A','2D','3B','3C','4A','4D','5B','5C','6A','6D','7B','7C','8A','8C','9B','9D','10A','10C','11B','11D','12A','12C','13B','13D','14A','14C','15B','15D','16A','16C','17B','17D','18A','18C','19B','19D','20A','20C','21B','21D','22A'];
 var peekMode=false;
 function seats(m){var h='<div class="seats">';for(var i=0;i<SR.length;i++){var f=(i*7)%10<7;if(m&&f)continue;h+='<span'+((f||m)?'':' class="miss"')+'>'+SR[i]+'</span>'}return h+'</div>'}
-var freshMode=false;
-function groups(missOnly){var h='',tot=0,got=0,out=[];
- for(var g=0;g<G.length;g++){var a=G[g];if(!a[1]){out.push({sec:a[0],h:'',n:0,t:0});continue}
-  var n=0,r='';for(var i=0;i<a[1].length;i++){tot++;if(a[2][i]&&!freshMode){n++;got++;if(missOnly)continue}if(freshMode)continue;var nm=a[1][i],cnt='';if(nm=='Find the passengers')cnt='<span class="n">30 / 43</span>';if(nm=='Leg  x2'){nm='Leg';cnt='<span class="n">1 / 2</span>'}if(nm=='Arm  x2'){nm='Arm';cnt='<span class="n">2 / 2</span>'}r+='<div class="i'+((a[2][i]||missOnly)?'':' miss')+'"><span>'+nm+'</span>'+cnt+'</div>';if(a[1][i]=='Find the passengers'&&!peekMode)r+=seats(missOnly)}
+var freshMode=false,earlyMode=false,EARLY={"TOOLS AND WEAPONS":1,"DOCUMENTS":1,"PLANT LIFE":1},lineCount=0;
+function groups(missOnly){var h='',tot=0,got=0,out=[];lineCount=0;
+ for(var g=0;g<G.length;g++){var a=G[g];if(!a[1]){out.push({sec:a[0],h:'',n:0,t:0});lineCount++;continue}
+  var n=0,r='',rows=0;for(var i=0;i<a[1].length;i++){tot++;var f=a[2][i]&&!freshMode&&(!earlyMode||EARLY[a[0]]);if(f){n++;got++;if(missOnly)continue}
+   var nm=a[1][i],cnt='';if(nm=='Find the passengers')cnt='<span class="n">'+(freshMode?'0':earlyMode?'6':'30')+' / 43</span>';if(nm=='Leg  x2'){nm='Leg';cnt='<span class="n">'+(f?'2':'1')+' / 2</span>'}if(nm=='Arm  x2'){nm='Arm';cnt='<span class="n">2 / 2</span>'}
+   rows++;r+='<div class="i'+((f||missOnly)?'':' miss')+'"><span>'+nm+'</span>'+cnt+'</div>';if(a[1][i]=='Find the passengers'&&!peekMode)r+=seats(missOnly)}
   var S=out[out.length-1];S.n+=n;S.t+=a[1].length;if(missOnly&&n==a[1].length)continue;
-  S.h+='<div class="grp">'+(a[0]?'<h3'+(freshMode?' class="fr"':'')+'>'+a[0]+'<b'+(n==a[1].length?' class="done"':'')+'>'+(missOnly?(a[1].length-n):n+' / '+a[1].length)+'</b></h3>':'')+r+'</div>'}
+  var shut=peekMode&&n==0;if(shut)r='';lineCount+=1+(shut?0:rows);
+  S.h+='<div class="grp'+(shut?' shut':'')+'">'+(a[0]?'<h3'+(shut?' class="fr"':'')+'>'+a[0]+'<b'+(n==a[1].length?' class="done"':'')+'>'+(missOnly?(a[1].length-n):n+' / '+a[1].length)+'</b></h3>':'')+r+'</div>'}
  for(var k=0;k<out.length;k++){var S=out[k];if(missOnly&&S.n==S.t)continue;h+='<div class="sec">'+S.sec+'<span>'+(missOnly?(S.t-S.n):S.n+' / '+S.t)+'</span></div>'+S.h}
  window._secs=out;return [h,got,tot]}
 var ck=function(on,t){return '<span><span class="ckb'+(on?' on':'')+'"></span>'+t+'</span>'};
@@ -214,13 +220,13 @@ function tlines(){var r=groups(false),h='',o=window._secs||[];for(var k=0;k<o.le
 function show(s){
  if(!N[s])s='all';var q=function(i){return document.getElementById(i)};
  var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
- q('note').textContent=N[s];var ed=!!SIDE[s],tk=(s=='took'||s=='tookB'||s=='tookC'||s=='tookN'),pk=(s=='peek'||s=='fresh'),game=(pk||tk||ed);
+ q('note').textContent=N[s];var ed=!!SIDE[s],tk=(s=='took'||s=='tookB'||s=='tookC'||s=='tookN'),pk=(s=='peek'||s=='fresh'||s=='early'),game=(pk||tk||ed);
  q('menu').className=game?'hide':'';q('game').className=game?'':'hide';q('stage').className='stage'+(game?' game':'');
  q('tpl').innerHTML=(pk||tk)?tlines():'';if(s=='fresh')q('tpl').innerHTML='';q('tabs').innerHTML=['RUNS','DEATHS','100%','SETTINGS','UPDATES'].map(function(t){return '<span'+(t=='100%'?' class="sel"':'')+'>'+t+'</span>'}).join('');
  q('side').className='side'+(ed?'':' hide');q('hcol').className='hcol ol'+(ed?'':' hide');if(ed){q('side').innerHTML=SIDE[s]();q('peek').className='peek hide';q('toast').className='toast ol hide';var er=groups(false);q('tpn').textContent=er[1]+' / '+er[2];q('hcol').innerHTML='<div>7.4 m/s</div><div'+(s=='item'?' class="pk"':'')+'>Rope 7</div><div>Arrows 0</div>';return}
  if(game){q('peek').className='peek'+(pk?'':' hide');q('toast').className='toast ol'+((s=='took'||s=='tookB'||s=='tookN')?'':' hide')+(s=='tookN'?' stack':'');
-  freshMode=(s=='fresh');peekMode=true;var pr=groups(true);peekMode=false;freshMode=false;q('pbody').innerHTML=pr[0];q('pkn').textContent=pr[2]-pr[1];
-  var g0=groups(false),f=g0[1],t=g0[2];if(s=='fresh'){q('tpn').textContent='0 / '+t;return}
+  freshMode=(s=='fresh');earlyMode=(s=='early');peekMode=true;var pr=groups(true);var cols=lineCount>70?3:lineCount>32?2:1;q('pbody').innerHTML=pr[0];q('pbody').style.columnCount=cols;q('peek').style.width=(60+cols*290)+'px';q('pkn').textContent=pr[2]-pr[1];
+  var g0=groups(false),f=g0[1],t=g0[2];peekMode=false;freshMode=false;earlyMode=false;if(s=='fresh'){q('tpn').textContent='0 / '+t;return}if(s=='early'){q('tpn').textContent=f+' / '+t;q('tpl').innerHTML='';return}
   q('tpn').innerHTML=(tk?f+1:f)+' / '+t;
   if(s=='took')q('toast').innerHTML='Katana<span class="was">'+f+'</span><span class="arr">&rsaquo;</span><span class="now">'+(f+1)+' / '+t+'</span>';
   if(s=='tookB')q('toast').innerHTML='Katana<span class="grpn">TOOLS AND WEAPONS</span><span class="was" style="margin-left:10px">13</span><span class="arr">&rsaquo;</span><span class="now">14 / 17</span>';
