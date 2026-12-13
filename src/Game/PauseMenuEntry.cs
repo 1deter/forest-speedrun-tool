@@ -206,6 +206,7 @@ namespace ForestOverlay.Game
                     {
                         // F2's pause ended some other way (a cutscene, a death): the menu goes with it.
                         _back.Closed();
+                        _listWasOut = false;
                         _close();
                         _log.LogInfo("PauseEntry: the pause ended under the menu - closed it.");
                     }
