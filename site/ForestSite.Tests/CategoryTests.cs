@@ -211,6 +211,21 @@ public sealed class CategoryTests : IDisposable
     // --- T-0536: the run's start rule and end ---------------------------------------------
 
     [Fact]
+    public void ThreePublishedSaves_AreServedOnceEach_AndReadBackOnceEach()
+    {
+        var cats = New();
+        foreach (var (id, name) in new[] { ("any", "Any%"), ("bathrobe", "Bathrobe%"), ("shark", "Shark%") })
+        {
+            var c = new RunCategory { Id = id, Name = name, Status = "published" };
+            Assert.Null(cats.Save(id, c.Format(), "admin").error);
+        }
+        string text = cats.PublishedText();
+        var read = RunCategory.Parse(text);
+        Assert.Equal(new[] { "any", "bathrobe", "shark" }, read.Select(c => c.Id).ToArray());
+        Assert.Equal(3, text.Split("[category]").Length - 1);
+    }
+
+    [Fact]
     public void ClockAndEnd_SavedReadBackAndServed_DefaultsNotWritten()
     {
         var cats = New();
@@ -290,6 +305,19 @@ public sealed class CategoryTests : IDisposable
     private static RunCategory Normal(bool antiSplice = true, bool amber = true) =>
         new() { Id = "any-normal", Name = "Any% - Normal", Version = 1, Difficulty = "normal", Creative = "no", Multiplayer = "no",
                 AntiSplice = antiSplice, AmberAccepted = amber };
+
+    [Fact]
+    public void CheatsLine_ForCreative_SaysCreativeSwitchesItselfOn()
+    {
+        var allowed = new HashSet<(string, string)>();
+        var plain = new RunReport { GameHash = RunReport.KnownGameHashes[0], Difficulty = "Normal" };
+        var (_, f) = Attempts.JudgeReport(plain.Format(), allowed, null, null);
+        Assert.Contains(f, x => x.Text == "The game's own cheats were off.");
+        var creative = new RunReport { GameHash = RunReport.KnownGameHashes[0], Difficulty = "Peaceful", Creative = true };
+        (_, f) = Attempts.JudgeReport(creative.Format(), allowed, null, null);
+        Assert.DoesNotContain(f, x => x.Text == "The game's own cheats were off.");
+        Assert.Contains(f, x => x.Text == "The game's own cheats were off, apart from the ones Creative mode turns on itself.");
+    }
 
     [Fact]
     public void Judge_TheGameMustMatch_UsedFeaturesNamed()

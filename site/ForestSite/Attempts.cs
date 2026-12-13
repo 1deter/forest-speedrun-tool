@@ -1024,7 +1024,9 @@ CREATE TABLE IF NOT EXISTS allowed_code (
                                        : new("bad", "Another mod (" + owner + ") changed the game's code while it ran (" + what + ")."));
         }
 
-        if (r.Cheats.Count == 0) f.Add(new("ok", "The game's own cheats were off."));
+        if (r.Cheats.Count == 0) f.Add(new("ok", r.Creative
+            ? "The game's own cheats were off, apart from the ones Creative mode turns on itself."
+            : "The game's own cheats were off."));
         foreach (string s in r.Cheats) f.Add(new("bad", "A game cheat was on: " + s + "."));
 
         f.AddRange(Categories.Judge(r, category));
