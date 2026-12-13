@@ -1803,3 +1803,7 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   which cut the text repeating the tag ("verified on speedrun.com", the
   sentence under the time): a fact is shown once and short (ux.md 23b). His frame: tool runs are meant to become the preferred
   way to run, so speedrun.com-only rows fade out over time.
+- **Play starts Creative whether or not the story was finished** (author,
+  2026-12-13, T-0695). The game's own menu hides Creative until the game
+  was completed once; the tool does not follow that, or a new runner
+  could not play Bathrobe% and Shark%.
