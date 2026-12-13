@@ -1,0 +1,48 @@
+using System;
+
+namespace ForestOverlay.Data
+{
+    // ------------------------------------------------------------------
+    // One spacing rule for every table of rows in the menu (author,
+    // 2026-12-13, T-0594; decisions.md *One spacing rule for table
+    // columns*): a column of numbers or short facts is as wide as its
+    // longest text, heading included, plus one preset gap at its right -
+    // the last column too, so nothing touches the right edge and every gap
+    // between columns is equal. Those columns sit rightmost, the name
+    // column leftmost takes the rest. The caller measures the texts (a
+    // GUIStyle.CalcSize per table); this is the arithmetic. Pure.
+    // ------------------------------------------------------------------
+    public static class TableColumns
+    {
+        /// The preset gap at the right of every measured column (menu units).
+        public const float Gap = 28f;
+
+        /// A measured column's width: its longest text + the gap.
+        public static float Column(float longestText) { return Math.Max(0f, longestText) + Gap; }
+
+        /// The widest of `texts` (a column's cells and its heading).
+        public static float Longest(float[] texts)
+        {
+            float m = 0f;
+            if (texts != null) for (int i = 0; i < texts.Length; i++) if (texts[i] > m) m = texts[i];
+            return m;
+        }
+
+        /// The name column's width: what the measured columns leave of `total`,
+        /// never under `minName`. `columns` are the measured columns' widths (gap included).
+        public static float NameWidth(float total, float[] columns, float minName)
+        {
+            float sum = 0f;
+            if (columns != null) for (int i = 0; i < columns.Length; i++) sum += columns[i];
+            return Math.Max(minName, total - sum);
+        }
+
+        /// The left edge of measured column `i`, given the name column's width.
+        public static float EdgeOf(float nameWidth, float[] columns, int i)
+        {
+            float x = nameWidth;
+            for (int k = 0; k < i && k < columns.Length; k++) x += columns[k];
+            return x;
+        }
+    }
+}

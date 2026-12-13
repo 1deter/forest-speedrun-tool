@@ -1,0 +1,135 @@
+using System;
+using System.Collections.Generic;
+
+namespace ForestOverlay.Data
+{
+    // ------------------------------------------------------------------
+    // The Runs tab's category list and page, their pure part (T-0594;
+    // docs/mocks/T-0594.html rev 8, decisions.md *The quick run start* and
+    // *The category list, additions*): which group a category is listed
+    // under, whether and why Play cannot start it yet, the rules written
+    // out as lines, the list's text for a row and where the arrow keys go.
+    // ------------------------------------------------------------------
+    public static class CategoryList
+    {
+        public const string FullGame = "FULL GAME", Miscellaneous = "MISCELLANEOUS";
+        public static readonly string[] Groups = { FullGame, Miscellaneous };
+
+        /// What a category that cannot be run says where PLAY would be. Short, upper case.
+        public const string NotYet = "NOT IN THE TOOL YET";
+        public const string CoopNotYet = "CO-OP NOT IN THE TOOL YET";
+        public const string NeedsUpdate = "UPDATE THE TOOL TO RUN IT";
+
+        /// 0 = FULL GAME (the run ends at the end panel), 1 = MISCELLANEOUS (it ends on another event).
+        /// The site's file has no group yet (docs/mocks/T-0594.html lists Inbounds% as
+        /// miscellaneous: that one needs a `group` line, an open follow-up).
+        public static int GroupOf(RunCategory c)
+        {
+            return c == null || c.EndEvent == RunCategory.DefaultEndEvent ? 0 : 1;
+        }
+
+        /// "" = Play can start it; else why not, short (shown where PLAY would be and on the list).
+        /// Run-spot categories (T-0638) and co-op (T-0646) are later slices of T-0594.
+        public static string NotRunnable(RunCategory c)
+        {
+            if (c == null) return NotYet;
+            if (c.Refused.Count > 0) return NeedsUpdate;
+            if (c.Multiplayer == "yes") return CoopNotYet;
+            if (!c.StartsAsNewGame) return NotYet;
+            return "";
+        }
+
+        /// The button's word: HOST for a co-op category, else PLAY.
+        public static string PlayWord(RunCategory c) { return c != null && c.Multiplayer == "yes" ? "HOST" : "PLAY"; }
+
+        /// The rules panel's lines, one rule a line: the moderators' own `rule` lines when the
+        /// category has them, else written out from what the category is (never referring to another).
+        public static List<string> Rules(RunCategory c)
+        {
+            List<string> r = new List<string>();
+            if (c == null) return r;
+            if (c.Rules.Count > 0)
+            {
+                for (int i = 0; i < c.Rules.Count; i++) if (c.Rules[i].Trim().Length > 0) r.Add(c.Rules[i].Trim());
+                return r;
+            }
+            bool coop = c.Multiplayer == "yes";
+            r.Add(c.StartsAtControl ? (coop ? "Each player's clock starts when they get control." : "The clock starts when you get control.")
+                                    : (coop ? "Each player starts on their own first input." : "The clock starts on your first input."));
+            if (coop) r.Add("The team's time is the longest.");
+            r.Add(EndLine(c));
+            if (c.NeedsHundredPercent) r.Add("Every required item must be held at the end, and the to-do list done.");
+            string setup = SetupLine(c);
+            if (setup.Length > 0) r.Add(setup);
+            if (c.Banned.Count > 0) r.Add("Banned: " + string.Join("; ", c.Banned.ToArray()) + ".");
+            return r;
+        }
+
+        private static string EndLine(RunCategory c)
+        {
+            if (c.EndEvent == RunCategory.DefaultEndEvent)
+                return "Ends when the E prompt disappears at the end panel, as the cutscene starts.";
+            return "Ends on the game event " + c.EndEvent + ".";
+        }
+
+        private static string SetupLine(RunCategory c)
+        {
+            List<string> p = new List<string>();
+            if (c.Difficulty != "any") p.Add("on " + char.ToUpperInvariant(c.Difficulty[0]) + c.Difficulty.Substring(1));
+            if (c.Creative == "yes") p.Add("in Creative");
+            if (c.Creative == "no") p.Add("in survival");
+            if (c.Multiplayer == "no") p.Add("single player");
+            return p.Count == 0 ? "" : "Played " + string.Join(", ", p.ToArray()) + ".";
+        }
+
+        /// The runner's best as the list shows it: "27:41.300", or "" when no run (the caller says NO RUN YET).
+        public static string BestText(float seconds)
+        {
+            if (float.IsNaN(seconds) || seconds <= 0f) return "";
+            return RunsBoard.Time((double)seconds);
+        }
+
+        /// "#16" beside MY BEST; "" when the rank is unknown (not on the board, or uploads off).
+        public static string RankText(int rank) { return rank > 0 ? "#" + rank : ""; }
+
+        /// Up / Down in the list: the row `dir` steps from `focus` (-1: none yet, Down takes the first,
+        /// Up the last), stopping at the ends.
+        public static int MoveFocus(int focus, int dir, int count)
+        {
+            if (count <= 0) return -1;
+            if (focus < 0) return dir >= 0 ? 0 : count - 1;
+            int f = focus + (dir >= 0 ? 1 : -1);
+            return f < 0 ? 0 : f >= count ? count - 1 : f;
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Where the Runs tab is: the list or a category's page, the rules panel
+    // over it. One Esc / B steps one level back (rules, then the page).
+    // Pure.
+    // ------------------------------------------------------------------
+    public sealed class RunsPageNav
+    {
+        public bool OnList = true;
+        public bool RulesOpen;
+        /// The list row the keys are on (-1 none).
+        public int Focus = -1;
+
+        /// The tab was opened: on the remembered category's page, or the list when none.
+        public void Opened(bool hasCategory) { OnList = !hasCategory; RulesOpen = false; Focus = -1; }
+
+        public void OpenPage() { OnList = false; RulesOpen = false; Focus = -1; }
+
+        /// Something for Esc to step out of in this tab.
+        public bool LevelOpen { get { return RulesOpen || !OnList; } }
+
+        /// One step back. False when there was nothing to leave (the menu's own back then).
+        /// `pickedRow` is the list row the page was opened from: the keys land on it again.
+        public bool Back(int pickedRow)
+        {
+            if (RulesOpen) { RulesOpen = false; return true; }
+            if (!OnList) { OnList = true; Focus = pickedRow; return true; }
+            return false;
+        }
+    }
+}
