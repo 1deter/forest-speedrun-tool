@@ -169,28 +169,16 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-12 (loop R-0048, chain C-0008 run 2; v0.24.459 + .460
-  released, pre-release, .442-.460 wait for the promote):** confirmed:
-  T-0536 slices 1-2 (official runs: held key starts the clock at
-  control, end at the end button, F12 / second abort refused; site
-  judges start and end from 0.24.459), T-0649 (lit input tiles read).
-  Parked for the author: T-0517 (inventory frame cap: run file or
-  practice, default), T-0512 (dropdowns, 3 revises; code off main, on
-  branch worktree-agent-a59da84736685644b), T-0645 / T-0646 (Bathrobe /
-  Shark / 100% and co-op ends). Author's review: an official abort ends
-  the timed run until the next new game. Next: the chain's next run.
-
-- **2026-12-12 (loop R-0047, chain C-0008 run 1; v0.24.458 released,
-  pre-release, .442-.458 wait for the promote):** confirmed: T-0610
-  (milestone releases: bullets tagged New / Changed / Fixed, `promote.py
-  --since` folds pre-releases into one grouped section, Dev-build
-  evidence `Dev build of <sha>`), T-0623 (new-game start on vanilla's
-  clock, maximumDeltaTime capped during the x10; start-state hash
-  changed). Mocks parked for the author: docs/mocks/T-0512.html (filter
-  dropdowns, 7 questions), docs/mocks/T-0516.html (hold-to-reset fill, 6
-  questions). T-0555 needs the bridge. Inbox I-0053 (loop end vs a parked
-  in-progress task). Next: the author's mock reviews, then the chain's
-  next run.
+- **2026-12-13 (project mode: merge thread, batches 1-6; v0.24.461-.466
+  released, pre-release, .442-.466 wait for the promote):** checked
+  cloud PRs merge in batches (one site deploy + one release each; tags
+  pushed from the PC, standing go; post-release smoke by the tester).
+  Shipped: dropdowns (T-0512, T-0588 game option menus, T-0701), hold to
+  restart (T-0516), quick run start (T-0594), official ends incl.
+  Bathrobe / Shark / 100% / Creative (T-0645, T-0695), run marks
+  (T-0644), private attempts and sign-in (T-0650..0653), speedrun.com
+  rows (T-0639). Parked for the author: see docs/tasks.md. Next: the
+  coordinator's next runs; docs/areas/cloud.md for project mode.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the
