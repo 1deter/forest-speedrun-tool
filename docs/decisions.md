@@ -1628,3 +1628,40 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   the category's `starthash` (that save's SHA-256), set by an admin until
   T-0598's accept step sets it. Runners' captures and copies on the site
   never count; a spot category with no `starthash` counts nothing.
+- **Inventory frame cap lifted in both files, on by default; verified
+  patches lose their switch** (author, 2026-12-12, T-0517): the lift of
+  the inventory's 60 fps cap goes in the run file, so it is active with
+  and without the practice file, on by default, with its moderators' row
+  (T-0483). The general rule the author added: "once we verify patches
+  have no affect on the speedrunner's game in terms of what they do we
+  don't need to have them as toggle options, as there's no reason to
+  have them off" - a patch proved not to change the runner's game ships
+  with no switch; a switch is only for one not yet verified.
+- **A run-spot category starts from the quick start's Play** (author,
+  2026-12-12, T-0638): with the run file alone, Play on a category's page
+  (T-0594) loads the category's official run save through the game's own
+  load; no separate START RUN for run spots is built ahead of it.
+- **100% lives by the community ruling, exactly** (author, 2026-12-12,
+  T-0645 question 5; the full list as the author gave it:
+  tasks/notes/T-0645.md): the To Do List plus the "100% Unique
+  collection - With Good Ending" list. speedrun.com's extra lines (the
+  nature guide, the passenger manifest) are not the rule. What follows
+  for `collectibles/100-percent.txt`: Megan Crayons and the three keycard
+  polaroids are not required (not in the ruling); the Timmy drawings
+  required are pieces 1, 2, 3, 5, 6, 8, 9, 10. The author named the two
+  unmapped lines: "x4 Schematic" is the four build pages (by name
+  PageChurch / PageGlider / PageRollercoaster / PageTower, 308-311; ids
+  to confirm, rule 7) and "Latin Paper" is the wiki's Latin Paper
+  (theforest.fandom.com/wiki/Latin_Paper: Cave 1, crucifix + Latin notes
+  + sinkhole sketch, also called Sinkhole Sketch) - the file's Sinkhole
+  Sketch (154), which stays required under the ruling's name.
+- **100% ends when the last required thing is collected, all of it
+  held** (author, 2026-12-12, T-0645 questions 7-8; "my assumption", to
+  be changed if the community says otherwise): the clock stops the frame
+  the ruling's list is complete - every required item in the inventory or
+  held by the player at that moment, and the To Do List done. An item
+  got rid of no longer counts ("wouldn't make sense if you got rid of an
+  item and then it was considered collected"), so the 100% tab's
+  once-held latch is not the rule for the run. No end panel is the end:
+  the computer shutdown is a step in the run (the Artifact Ball and Key
+  come after it). There is no finish with something missing.

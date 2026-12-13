@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-275 prefixes from 1135 log calls.
+276 prefixes from 1139 log calls.
 
 ## `ActionReaders`
 
@@ -913,6 +913,16 @@ Written by InventoryReader.cs; warning.
 
 - warning `Inventory: _quickSelectItemIds not found - runs record no quick slots.`
 - warning `Inventory: equipment slots not found - replays record no held items.`
+
+## `Inventory frame rate`
+
+Meaning: 
+Written by InventoryFrameRate.cs; info / warning.
+
+- warning `Inventory frame rate: not patched - <..> not found; the inventory keeps the game's 60 fps cap.`
+- warning `Inventory frame rate: not patched - <e.Message>`
+- info `Inventory frame rate: the inventory runs at the runner's own frame rate setting, not the game's 60 fps cap.`
+- warning `Inventory frame rate: the runner's setting could not be put back - <e.Message>`
 
 ## `Inventory full`
 
