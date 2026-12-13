@@ -179,10 +179,10 @@ Down scroll. The live delta is its own task, T-0745.
 
 | Frame | State | Tasks, mocks |
 |---|---|---|
-| 3.1 The mode itself: dragging values and panels, corner snaps, the key list (`Core/HudWidgets`) | todo. Works; most runners want a quick setup, often just a timer | I-0031, T-0581, T-0586 |
-| 3.2 The side list: Layout, Values, Panels | todo. Old look | I-0031 |
-| 3.3 Profiles (`Core/HudWidgets.Profiles`) | todo | |
-| 3.4 Panel options: splits options, results options, input tiles | todo | I-0066, I-0062, T-0356 |
+| 3.1 The mode itself: dragging values and panels, corner snaps, the key list (`Core/HudWidgets`) | build. The picked element outlined in the accent, the others dim; SAMPLE numbers when it has nothing to show; the resize square unchanged until the author has tried it | T-0743, `docs/mocks/T-0712-edithud.html` rev 1b; I-0031, T-0581, T-0586 |
+| 3.2 The side list: Timer, Finish screen, Values, Inputs (`Core/HudWidgets.Pages`) | build. A narrow list at the left, to the right while the picked element is under it | T-0743 |
+| 3.3 Profiles (`Core/HudWidgets.Profiles`) | build. Behind the profile row: the profiles, New / Duplicate / Rename / Delete / Reset | T-0743 |
+| 3.4 Panel options: splits options, results options, input tiles | build: the Timer and Finish screen pages, a value's page (T-0743); the Inputs page with raw keys is T-0746 (today's tiles editor until then) | T-0743, T-0746; I-0066, I-0062, T-0356 |
 
 The author's direction for system 3 (2026-12-13, an idea to mock, not
 decided): the settings of a HUD element live in Edit HUD. Picking an

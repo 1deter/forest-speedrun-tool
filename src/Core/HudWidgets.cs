@@ -120,7 +120,7 @@ namespace ForestOverlay.Core
             _configDir = configDirectory;
             _dir = string.IsNullOrEmpty(configDirectory) ? null : Path.Combine(configDirectory, "hud");
             _activeCfg = config.Bind("HUD", "Profile", HudProfileNames.DefaultName,
-                "The HUD profile in use: a file in config/ForestOverlay/hud (pick it in Edit HUD layout).");
+                "The HUD profile in use: a file in config/ForestOverlay/hud (pick it in Edit HUD).");
             config.SettingChanged += OnSettingChanged;
             if (settings != null) settings.RegisterProfileEntries(this);
             Rebuild();

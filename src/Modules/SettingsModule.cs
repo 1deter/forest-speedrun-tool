@@ -80,7 +80,7 @@ namespace ForestOverlay.Modules
             "Extra keys, mouse buttons or wheel directions for the game's own actions, beside the game's bindings.");
         private static readonly GUIContent TextHud = new GUIContent("HUD");
         private static readonly GUIContent TipHud = new GUIContent(
-            "The values on screen: the HUD layout editor, the whole HUD's look and which values show.");
+            "The values on screen: Edit HUD, the whole HUD's look and which values show.");
         private static readonly GUIContent TextPaint = new GUIContent("Paint");
         private static readonly GUIContent TipPaint = new GUIContent(
             "The paint tool (practice mode only): its colour and size, undo and clear.");
@@ -132,7 +132,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent HudWideText = new GUIContent("The whole HUD");
         private static readonly GUIContent ValuesText = new GUIContent("Values");
         private static readonly GUIContent SizeTip = new GUIContent(
-            "The column of values and the practice / ON NOW warnings. A value placed on its own is sized in Edit HUD layout.");
+            "The column of values and the practice / ON NOW warnings. A value placed on its own is sized in Edit HUD.");
         private static readonly GUIContent PlaceTip = new GUIContent(
             "Where the column of values sits (top left by default). Drag it with Edit HUD on.");
         private static readonly GUIContent ResetValuesText = new GUIContent("Reset the values");
@@ -148,7 +148,7 @@ namespace ForestOverlay.Modules
         private float _valuesResetUntil = -1f;
         private static readonly GUIContent ResetValuesTip = new GUIContent(
             "Every value back to its default on / off. Look, position and widgets stay.");
-        private static readonly GUIContent EditLayoutText = new GUIContent("Edit HUD layout");
+        private static readonly GUIContent EditLayoutText = new GUIContent("Edit HUD");
         private static readonly GUIContent EditLayoutTip = new GUIContent(
             "Show / hide each value, add your own text around it, drag it out of the column to place it anywhere " +
             "and keep layouts as named profiles (files in config/ForestOverlay/hud).");
@@ -166,7 +166,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TrendTip = new GUIContent(
             "The colour of a value with Trend on while it is gaining or losing (steady uses the theme's text colour). Click a swatch or type a colour as #RRGGBB.");
         private static readonly GUIContent TrendWhere = new GUIContent(
-            "Only values with Trend on use these colours. Trend is off by default: turn it on per value in Edit HUD layout.");
+            "Only values with Trend on use these colours. Trend is off by default: turn it on on a value's page in Edit HUD.");
         private static readonly GUIContent TrendBad = new GUIContent("Not a colour: type #RRGGBB, e.g. #33DD55.");
         private static readonly TrendState[] TrendRows = { TrendState.Gaining, TrendState.Losing };
         private static readonly GUIContent[] TrendNames =
