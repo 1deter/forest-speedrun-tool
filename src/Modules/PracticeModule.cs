@@ -674,7 +674,12 @@ namespace ForestOverlay.Modules
         /// then: RunPreset.IsRunSpot).
         private void StartRun(Segment s, string cause, RestartFrom from)
         {
-            if (Ctx.RunStart == null) { _status = "Run starts are not available (see the log)."; return; }
+            if (Ctx.RunStart == null)
+            {
+                Ctx.Log.LogWarning("Run start error: no run start (its set-up failed at load; see the lines then).");
+                _status = "Run not started - run starts did not set up in this game. Restart the game; if it stays, tell the author.";
+                return;
+            }
             if (Ctx.RunStart.Busy || _savestates.Busy) { _status = "A load is still running."; return; }
             // A new game at the spot's difficulty and plane spawn (T-0595):
             // no file - the start is the game's own New Game.

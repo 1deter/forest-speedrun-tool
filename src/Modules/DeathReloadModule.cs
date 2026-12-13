@@ -226,8 +226,8 @@ namespace ForestOverlay.Modules
                 _quickLoadSlot = ReadSlot();
                 DeathDecision d = DeathPlan.Decide(Choice, Situation(kind, DeathPlan.IsSlot(_quickLoadSlot)));
                 _lastDeath = DateTime.Now.ToString("HH:mm:ss") + " (" + kind + "): " + d.Text;
-                string detail = string.IsNullOrEmpty(d.Detail) ? "" : " [" + d.Detail + "]";
-                Ctx.Log.LogInfo("Death (" + kind + ", " + Choice + "): " + d.Text + detail + ".");
+                string logText = DeathPlan.LogText(d);
+                Ctx.Log.LogInfo("Death (" + kind + ", " + Choice + "): " + logText + ".");
                 switch (d.Outcome)
                 {
                     case DeathOutcome.RestartSpot:

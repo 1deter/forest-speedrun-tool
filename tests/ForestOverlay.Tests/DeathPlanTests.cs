@@ -247,9 +247,9 @@ namespace ForestOverlay.Tests
         {
             DeathDecision d = DeathPlan.Decide(DeathChoice.RestartSpot, WithSpot(true, true));
             Assert.Equal(DeathOutcome.RestartSpot, d.Outcome);
+            Assert.Contains("Full load", DeathPlan.LogText(d));
             Assert.DoesNotContain("load of its", d.Text);   // T-0597: the mechanism is for the log
             Assert.Equal("Full load of its start state", d.Detail);
-            Assert.Equal("Quick load of its start state", DeathPlan.Decide(DeathChoice.RestartSpot, WithSpot(true, false)).Detail);
             Assert.Equal(DeathOutcome.RestartSpot, Out(DeathChoice.RestartSpot, WithSpot(true, false)));
 
             d = DeathPlan.Decide(DeathChoice.RestartSpot, WithSpot(false));
@@ -303,7 +303,7 @@ namespace ForestOverlay.Tests
             DeathSituation s = Base();
             DeathDecision d = DeathPlan.Decide(DeathChoice.RestartSpot, s);
             Assert.Equal(DeathOutcome.ReloadSave, d.Outcome);
-            Assert.Equal("reloads your save (the game's own load) - no current spot to restart (Go to or save one in Practice)", d.Text);
+            Assert.Equal("reloads your save - no current spot to restart (Go to or save one in Practice)", d.Text);
 
             d = DeathPlan.Decide(DeathChoice.ReviveAtSpot, s);
             Assert.Equal(DeathOutcome.ReloadSave, d.Outcome);
@@ -375,12 +375,31 @@ namespace ForestOverlay.Tests
         {
             DeathSituation s = Base();
             s.ReloadInPlace = true;
-            Assert.Equal("reloads your save in place (a Quick load of the slot's save; marks practice) - you chose Reload the save",
-                         DeathPlan.Decide(DeathChoice.ReloadSave, s).Text);
-            s.RunActive = true;
             DeathDecision d = DeathPlan.Decide(DeathChoice.ReloadSave, s);
+            Assert.Equal("reloads your save (marks practice) - you chose Reload the save", d.Text);
+            Assert.Contains("a Quick load of the slot's save, in place", DeathPlan.LogText(d));
+            s.RunActive = true;
+            d = DeathPlan.Decide(DeathChoice.ReloadSave, s);
             Assert.Equal(DeathOutcome.ReloadSave, d.Outcome);
-            Assert.StartsWith("reloads your save (the game's own load - run mode never reloads in place)", d.Text);
+            Assert.StartsWith("reloads your save - ", d.Text);
+            Assert.Contains("[the game's own load - run mode never reloads in place]", DeathPlan.LogText(d));
+        }
+
+        // T-0597: the next-death line names what happens, never how it loads;
+        // the load stays in the log's form.
+        [Fact]
+        public void RunnerTextNamesNoLoadTheLogDoes()
+        {
+            DeathSituation s = Base();
+            s.HasSpot = true; s.HasStartState = true; s.SpotName = "c6 drop"; s.FullLoad = true;
+            DeathDecision d = DeathPlan.Decide(DeathChoice.RestartSpot, s);
+            Assert.Equal(DeathOutcome.RestartSpot, d.Outcome);
+            Assert.Equal("restarts 'c6 drop' - you chose Reload spot on death", d.Text);
+            Assert.DoesNotContain("load of", d.Text);
+            Assert.Equal(d.Text + " [Full load of its start state]", DeathPlan.LogText(d));
+            s.FullLoad = false;
+            Assert.Contains("[Quick load of its start state]", DeathPlan.LogText(DeathPlan.Decide(DeathChoice.RestartSpot, s)));
+            Assert.Equal(DeathPlan.Decide(DeathChoice.GameDeath, s).Text, DeathPlan.LogText(DeathPlan.Decide(DeathChoice.GameDeath, s)));
         }
 
         // Slot 1's case (2026-10-04): saved in the lab, reloaded in the lab.

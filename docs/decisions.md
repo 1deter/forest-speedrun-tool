@@ -338,7 +338,11 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   first redesign's blue-grey and Catppuccin Mocha / Macchiato / Frappé
   (`Data/UiPalette`). Warm near-black is the default - the author's favourite ("a bias
   towards the soft-mocha style themes"). Customisable colours: after
-  v1.0, if this theming stays.
+  v1.0, if this theming stays. **Since T-0593** (the 2026-12-09 *Overlay
+  look* answer): the default is the mockup's look, "Plain (the mockup)" -
+  square corners, translucent black, white text, capital section headers.
+  A config still on warm (the old default) moves to it once, every other
+  pick stays (author, 2026-12-12, T-0593).
 - **HUD profiles** (author, 2026-10-11, T-0019; Momentum Mod style): a
   profile is the whole HUD - which values show, the column's place,
   Compact, Text size, placed values and their text, the splits + results
@@ -952,7 +956,9 @@ Addendum has the reasoning). The work is tasks T-0456..T-0483, titled
   fuzzy-find any setting or spot, Enter acts: "drop" finds and loads a
   spot called "c6 drop"); the search menu is part of this redesign. The
   pause-menu entry sits in the list, full size, under OPTIONS, worded
-  FOREST OVERLAY for now (a nicer name for the tool maybe later). F2
+  FOREST OVERLAY for now (a nicer name for the tool maybe later; since
+  T-0603, OVERLAY - *Answers 2026-12-09* "In game the tool is called
+  Overlay"). F2
   stays as a shortcut. Esc goes back out one level, like the game's
   Options sub-screens; a focused text box takes the first Esc (leaves
   the box), the second acts as normal. Every label in capitals. Rows at
@@ -1231,6 +1237,16 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   category, open it for its board, extra info and replays, press Play,
   loaded in and primed for the start condition - the first input unless
   the category sets another (T-0594).
+- **In game the tool is called "Overlay"** (author, T-0603): the window
+  title, the pause entry, the title-screen version, notices, the HUD
+  title and Settings say Overlay (OVERLAY in capitals); file names, log
+  lines, the DLL, BepInEx's plugin name and the website keep
+  ForestOverlay.
+- **The in-game version stays top left, larger** (author, 2026-12-12,
+  T-0602): the HUD column's title line, styled as the fullscreen menu's
+  title (OVERLAY white and larger than the values, the version smaller
+  and grey); the title screen's stays bottom right beside BUILD ID
+  (T-0604).
 
 ## Answers 2026-12-10
 

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace ForestOverlay.Data
 {
     // ------------------------------------------------------------------
-    // Where the FOREST OVERLAY entry goes in the game's pause list
+    // Where the OVERLAY entry goes in the game's pause list
     // (T-0482; docs/game-notes.md *How the pause menu is built* > Live).
     //
     // The entry sits one row (52 units) under OPTIONS; every entry lower

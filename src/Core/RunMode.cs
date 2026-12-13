@@ -191,11 +191,8 @@ namespace ForestOverlay.Core
         private void Rebuild()
         {
             if (!Active) { _practice.SetRunText(null, false); return; }
-            // A valid run prints nothing in the game's message list (T-0601: the code box names
-            // the run); a flagged one keeps its line, which carries the reason.
-            string text = HudLines.RunLineShown(Attempt, Label, Category == null ? "" : Category.Version.ToString(), _flags, _sessionFlags, GameLinesState.MaxLineChars); // T-0323, T-0535
-            // Empty, not null, for a valid run: null would let the practice marker back in.
-            _practice.SetRunText(text ?? "", _flags.Count > 0);
+            string text = HudLines.RunMarker(Attempt, Label, Category == null ? "" : Category.Version.ToString(), _flags, _sessionFlags, GameLinesState.MaxLineChars); // T-0323, T-0535, T-0601
+            _practice.SetRunText(text, _flags.Count > 0);
         }
     }
 }

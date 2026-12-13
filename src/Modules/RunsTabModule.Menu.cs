@@ -50,6 +50,7 @@ namespace ForestOverlay.Modules
         private void DrawMenuTab(Rect area)
         {
             float w = area.width, h = area.height;
+            _pageW = w;
             St(14, TextAnchor.MiddleLeft, CWhite);   // (re)builds the styles
             _ddDiff.Configure(true); _ddSpawn.Configure(true); _ddCmp.Configure(true);
             if (_runMode == null) return;

@@ -92,8 +92,10 @@ namespace ForestOverlay.Data
     {
         public DeathOutcome Outcome;
         /// "<what happens> - <why>", for "Next death: ..." and the log.
+        /// Runner words only: what happens, never how it loads (T-0597).
         public string Text;
-        /// How it loads, for the log only (T-0597: runner text names what happens, never how); "" none.
+        /// How it happens (which load), for the log only; null when the
+        /// text says it all.
         public string Detail;
     }
 
@@ -162,9 +164,9 @@ namespace ForestOverlay.Data
         private static DeathDecision Restart(DeathSituation s, string why)
         {
             // Only reached with a start state: a spot without one reloads the save.
-            DeathDecision d = Make(DeathOutcome.RestartSpot, "restarts '" + Name(s) + "'", why);
-            d.Detail = (s.FullLoad ? "Full" : "Quick") + " load of its start state";
-            return d;
+            return Make(DeathOutcome.RestartSpot,
+                        "restarts '" + Name(s) + "'", why,
+                        (s.FullLoad ? "Full" : "Quick") + " load of its start state");
         }
 
         // Step 2 and 3. `chosen` (the why) when the reload was picked
@@ -204,10 +206,11 @@ namespace ForestOverlay.Data
             string why = chosen ?? (s.ReloadForced ? lead + "the run's category forces Reload save on death"
                                                    : instead ?? "no spot applies");
             if (chosen != null) why = lead + chosen;
-            string what = !s.ReloadInPlace ? "reloads your save (the game's own load)"
-                        : s.RunActive ? "reloads your save (the game's own load - run mode never reloads in place)"
-                        : "reloads your save in place (a Quick load of the slot's save; marks practice)";
-            return Make(DeathOutcome.ReloadSave, what, why);
+            string what = !s.ReloadInPlace || s.RunActive ? "reloads your save" : "reloads your save (marks practice)";
+            string detail = !s.ReloadInPlace ? "the game's own load"
+                          : s.RunActive ? "the game's own load - run mode never reloads in place"
+                          : "a Quick load of the slot's save, in place";
+            return Make(DeathOutcome.ReloadSave, what, why, detail);
         }
 
         /// The choice in effect. Without the practice half (the Race
@@ -323,11 +326,22 @@ namespace ForestOverlay.Data
 
         private static DeathDecision Make(DeathOutcome outcome, string what, string why)
         {
+            return Make(outcome, what, why, null);
+        }
+
+        private static DeathDecision Make(DeathOutcome outcome, string what, string why, string detail)
+        {
             DeathDecision d;
             d.Outcome = outcome;
             d.Text = what + " - " + why;
-            d.Detail = "";
+            d.Detail = detail;
             return d;
+        }
+
+        /// The log's form: the runner text plus how it loads (T-0597).
+        public static string LogText(DeathDecision d)
+        {
+            return d.Detail == null ? d.Text : d.Text + " [" + d.Detail + "]";
         }
     }
 }

@@ -265,7 +265,12 @@ namespace ForestOverlay.Modules
                 Ctx.Notice.Show("Run not started - " + why, 5f);
                 return;
             }
-            if (Ctx.RunStart == null) { Ctx.Notice.Show("Run not started - starts are not available (see the log).", 6f); return; }
+            if (Ctx.RunStart == null)
+            {
+                Ctx.Log.LogWarning("Run start error: no run start (its set-up failed at load; see the lines then).");
+                Ctx.Notice.Show("Run not started - run starts did not set up in this game. Restart the game; if it stays, tell the author.", 7f);
+                return;
+            }
             if (Ctx.RunStart.Busy || _spotStarting) return;
 
             string menu = MenuClose.IfOpen();

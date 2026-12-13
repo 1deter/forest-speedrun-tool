@@ -306,7 +306,7 @@ concept before changing its feature. Where the code lives:
   pauses it the way Esc does (`PlayerInventory.TogglePauseMenu`, timeScale
   0 in single player), slides the pause list out and opens the menu; BACK,
   Esc or F2 close it and unpause (`PauseBack.PausedByUs`). From the pause
-  menu's FOREST OVERLAY entry they go back to the list instead. F2 at the
+  menu's OVERLAY entry they go back to the list instead. F2 at the
   title screen opens it, Esc closes it. An open dropdown list takes the
   first Esc, then a focused text box. EDIT HUD leaves for the HUD editor
   (the old window look) over the still-paused game and comes back. The
@@ -336,7 +336,7 @@ concept before changing its feature. Where the code lives:
   the HUD draws wherever the runner is (EDIT HUD opens from the title's
   menu too, and it edits what it shows).
 - **The title screen keeps one line: the version** (T-0604, author
-  2026-12-12): `FOREST OVERLAY V0.24.n` beside the game's own
+  2026-12-12): `OVERLAY V0.24.n` beside the game's own
   `BUILD ID: n` at the bottom right, three font sizes to its left. **The
   game's own menu draws it**: the line is a copy of the game's
   "BUILD ID:" label with the overlay's text (`Game/TitleBuildLabel`;

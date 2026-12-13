@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-279 prefixes from 1104 log calls.
+281 prefixes from 1126 log calls.
 
 ## `ActionReaders`
 
@@ -473,7 +473,7 @@ Written by DeathHooks.cs, DeathTools.cs, DeathReloadModule.cs; info / warning.
 - info `<logLine>` *(declared)*
 - warning `Death: could not cancel the hard landing: <ex.Message>`
 - info `Death: revived (practice).`
-- info `Death (<kind>, <Choice>): <d.Text><detail>.`
+- info `Death (<kind>, <Choice>): <logText>.`
 - warning `Death: deciding failed, the game's own death - <ex.Message>`
 
 ## `DeathHooks`
@@ -705,6 +705,16 @@ Written by GameSave.cs; info / warning.
 - warning `Game save: continuation failed: <ex.Message>`
 - info `Game save: saving into <_slotName> the game's own way (as at a shelter).`
 - warning `Game save: the game's save members were not all found - the spot editor cannot save.`
+
+## `Game save error`
+
+Meaning: Why a game save (Game/GameSave) failed, in full (T-0543): the runner's line only says what happened and what to do (`Not saved: ...`); the members not bound, the slot screen missing, or the exception with its stack.
+Written by GameSave.cs; warning.
+
+- warning `Game save error: <..>`
+- warning `Game save error: no slot screen (HUD <..>).`
+- warning `Game save error: the game's save members were not all bound (see the Game save: lines at load).`
+- warning `Game save error: the slot screen has no <_screenType.Name> component.`
 
 ## `GameActions`
 
@@ -1433,7 +1443,7 @@ Written by PathPoolCleanup.cs; info / warning.
 
 ## `PauseEntry`
 
-Meaning: The FOREST OVERLAY entry in the game's pause list: added once per scene (n entries moved down), opened (clicked), reopened in the overlay (the menu opened again after closing with the overlay open), back (Esc or the window's close brought the list back), Esc left the text box (the first Esc with a text box focused), or why it could not be built / Esc could not be patched.
+Meaning: The OVERLAY entry in the game's pause list: added once per scene (n entries moved down), opened (clicked), reopened in the overlay (the menu opened again after closing with the overlay open), back (Esc or the window's close brought the list back), Esc left the text box (the first Esc with a text box focused), or why it could not be built / Esc could not be patched.
 Written by PauseMenuEntry.cs; info / warning.
 
 - info `PauseEntry: <_closeBy> closed the overlay`
@@ -2004,6 +2014,22 @@ Written by RunReset.cs, RunStartLoad.cs; info / warning.
 - warning `Run start: continuation failed: <ex.Message>`
 - warning `Run start: the game's load members were not all found (Resume <..>, FinishGameLoad <..>, GameSetup <..>) - run spots cannot start.`
 
+## `Run start error`
+
+Meaning: Why a run start failed, in full (T-0543): the runner's line (`Run not started - ...`) names no exception; the game's Resume, game setup, pause menu exit or title screen exception with its stack (new-game starts too), the load's members not bound, or no run start service (its set-up failed when the plugin loaded).
+Written by NewGameStart.cs, RunStartLoad.cs, PracticeModule.cs, RunModeModule.NewGame.cs; warning.
+
+- warning `Run start error: <_pickError>`
+- warning `Run start error: <bind>`
+- warning `Run start error: <patch>`
+- warning `Run start error: the pause menu's exit refused <..>`
+- warning `Run start error: the title screen refused <..>`
+- warning `Run start error: the game setup refused <..>`
+- warning `Run start error: the game's Resume threw <..>`
+- warning `Run start error: the game's load members were not all bound (see the Run start lines at load).`
+- warning `Run start error: no run start (its set-up failed at load; see the lines then).`
+- warning `Run start error: no run start (its set-up failed at load; see the lines then).`
+
 ## `Run timer`
 
 Meaning: A practice listener of the timer of record threw (T-0467): its default answer was used, at most one warning a minute per member; the timer itself keeps running.
@@ -2025,7 +2051,7 @@ Written by CategoryBoardClient.cs; info / warning.
 ## `Runs tab`
 
 Meaning: A runner action on the run file's Runs tab (T-0545): the board filter they picked (top / recent / mine), a board run they picked in the list, the board's website link they clicked (the page address; the browser opens it), or Watch clicked while it is not available yet. A warning means the browser could not be opened. The warning "own runs not read" is the attempt files of a category failing to read on the worker (the tab then says so instead of showing none).
-Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.cs; info / warning.
+Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.SpawnMap.cs, RunsTabModule.cs; info / warning.
 
 - info `Runs tab: Watch clicked - not available yet.`
 - info `Runs tab: board filter - <view> (<cat.Id>).`
@@ -2033,6 +2059,9 @@ Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.cs; inf
 - warning `Runs tab: website board not opened - <ex.Message>`
 - info `Runs tab: website board opened - <url>.`
 - info `Runs tab: Watch clicked - not available yet.`
+- warning `Runs tab: no spawn map picture in the DLL (shipped/island-map.jpg).`
+- warning `Runs tab: the spawn map picture did not load - <ex.Message>`
+- warning `Runs tab: the spawn map picture did not load.`
 - warning `Runs tab: own runs not read - <why>.`
 
 ## `Savestate`
@@ -2250,7 +2279,7 @@ Written by BepLog.cs, SegmentLibrary.cs; info / warning.
 
 ## `Settings`
 
-Meaning: The runner reset the keys or the HUD values in Settings (after its Sure?), reset or unbound one key, rebound a key (with the key it also clashes with) or cancelled a rebind (T-0260).
+Meaning: The runner reset the keys or the HUD values in Settings (after its Sure?), reset or unbound one key, rebound a key (with the key it also clashes with) or cancelled a rebind (T-0260); once, a config still on the old default theme moved to the mockup's look (`theme warm -> mockup`, T-0593).
 Written by SettingsModule.cs; info.
 
 - info `Settings: HUD values reset to their defaults.`
@@ -2262,6 +2291,7 @@ Written by SettingsModule.cs; info.
 - info `Settings: rebind of '<target.Description>' cancelled.`
 - info `Settings: refresh lists automatically <..>.`
 - info `Settings: test versions <..>.`
+- info `Settings: theme <_theme.Value> -> <start> (the new default look).`
 
 ## `SetupHold`
 
@@ -2573,9 +2603,13 @@ Meaning: The overlay's UI mode: switched (ONE WINDOW / PANELS / SEARCH MENU), a 
 Written by MainWindowModule.Modes.cs; info.
 
 - info `UiMode: <..>`
+- info `UiMode: Edit HUD from the panels list`
 - info `UiMode: focus released (control <GUIUtility.keyboardControl>, name '<..>')`
-- info `UiMode: panel <..>`
+- info `UiMode: panel <..> opened`
+- info `UiMode: panel <tab.TabTitle> closed`
 - info `UiMode: search acts on <..>`
+- info `UiMode: search help closed`
+- info `UiMode: search help opened (<_helpKinds.Count> commands)`
 - info `UiMode: search opened (<_sLabels.Count> entries)`
 
 ## `Unity`

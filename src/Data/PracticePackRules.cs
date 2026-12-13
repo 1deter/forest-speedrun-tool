@@ -23,9 +23,9 @@ namespace ForestOverlay.Data
 
         /// Approved wording: OtherVersionNotice (author, 2026-12-04), DownloadedNotice (author, 2026-12-08).
         public const string OtherVersionNotice =
-            "ForestOverlay: the practice tools are off - their file is a different version from the overlay. Update from the Updates tab.";
+            "Overlay: the practice tools are off - their file is a different version from the overlay. Update from the Updates tab.";
         public const string DownloadedNotice =
-            "ForestOverlay: practice tools downloaded - restart the game to use them.";
+            "Overlay: practice tools downloaded - restart the game to use them.";
 
         /// Before anything is loaded, from what is on disk. Both files are
         /// built together, so only the same version can run against this

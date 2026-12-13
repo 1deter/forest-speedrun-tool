@@ -85,14 +85,27 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void Ids_AreUnique_AndFindFallsBackToWarm()
+        public void Ids_AreUnique_AndFindFallsBackToTheMockup()
         {
             HashSet<string> ids = new HashSet<string>();
             foreach (UiPalette p in UiPalette.All) Assert.True(ids.Add(p.Id), p.Id);
-            Assert.Equal("warm", UiPalette.Default.Id);
+            Assert.Equal("mockup", UiPalette.Default.Id);
+            Assert.True(UiPalette.Default.Square);
             Assert.Same(UiPalette.Default, UiPalette.Find("nonsense"));
             Assert.Same(UiPalette.Default, UiPalette.Find(null));
             Assert.Equal("warm", UiPalette.Find("warm").Id);
+        }
+
+        // T-0593: the old default moves to the mockup's look once; a pick stays.
+        [Fact]
+        public void TheOldDefaultMovesToTheMockupOnce()
+        {
+            Assert.Equal("mockup", UiPalette.AtStart("warm", false));
+            Assert.Equal("mockup", UiPalette.AtStart("", false));
+            Assert.Equal("warm", UiPalette.AtStart("warm", true));
+            Assert.Equal("black", UiPalette.AtStart("black", false));
+            Assert.Equal("catppuccin-mocha", UiPalette.AtStart("catppuccin-mocha", true));
+            Assert.Equal("mockup", UiPalette.AtStart("nonsense", true));
         }
 
         [Fact]

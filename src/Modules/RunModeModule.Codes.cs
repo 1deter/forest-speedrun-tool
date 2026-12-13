@@ -78,7 +78,9 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _codeSub = new GUIContent("");
         private int _subAttempt = -1, _subFlags = -1, _subState = -1;
         private MainWindowModule _main;
-        private GUIStyle _codeStyle, _subStyle, _boxStyle;
+        private GUIStyle _codeStyle, _subStyle, _subBadStyle, _boxStyle;
+        // An invalid run's sub-line (RUN n - NOT VALID) in red, so it stands out (T-0600).
+        private static readonly Color NotValidRed = new Color(1f, 0.3f, 0.25f, 1f);
         private int _styleSize;
         private bool _dragging;
         private Vector2 _dragOffset;
@@ -358,9 +360,6 @@ namespace ForestOverlay.Modules
             _codeSub.text = "RUN " + Ctx.Run.Attempt + " - " + state;
         }
 
-        private static readonly Color SubValid = new Color(0.85f, 0.85f, 0.85f);
-        private static readonly Color SubInvalid = new Color(1f, 0.25f, 0.25f);
-
         private void EnsureCodeStyles()
         {
             int size = Mathf.Clamp(Mathf.RoundToInt(_codeSize.Value), 16, 120);
@@ -375,10 +374,13 @@ namespace ForestOverlay.Modules
                 _codeStyle.normal.textColor = Color.white;
                 _subStyle = UiKit.Style(GUI.skin.label);
                 _subStyle.alignment = TextAnchor.MiddleCenter;
-                _subStyle.normal.textColor = SubValid;
+                _subStyle.normal.textColor = new Color(0.85f, 0.85f, 0.85f);
+                _subBadStyle = UiKit.Style(_subStyle);
+                _subBadStyle.normal.textColor = NotValidRed;
             }
             _codeStyle.fontSize = size;
             _subStyle.fontSize = Mathf.Max(11, size / 3);
+            _subBadStyle.fontSize = _subStyle.fontSize;
             if (_boxStyle == null)
             {
                 _boxStyle = UiKit.Style(UiKit.WidgetCard);   // the redesign's card
@@ -417,9 +419,8 @@ namespace ForestOverlay.Modules
             WinPx.Box(box, GUIContent.none, _boxStyle);
             if (_dragging || HudEditing) WinPx.Box(box, GUIContent.none, UiKit.Outline);
             CrispText.Label(new Rect(x, y + 2f, w, size * 1.25f), _codeText, _codeStyle);
-            // Red once the attempt is flagged, so an invalid run stands out (T-0600).
-            _subStyle.normal.textColor = _attemptOpen && Ctx.Run.Flags.Count > 0 ? SubInvalid : SubValid;
-            CrispText.Label(new Rect(x, y + size * 1.25f + 2f, w, _subStyle.fontSize * 1.6f), _codeSub, _subStyle);
+            CrispText.Label(new Rect(x, y + size * 1.25f + 2f, w, _subStyle.fontSize * 1.6f), _codeSub,
+                              _attemptOpen && Ctx.Run.Flags.Count > 0 ? _subBadStyle : _subStyle);
         }
 
         // Moved like every HUD piece: only in Edit HUD (author, 2026-10-11,

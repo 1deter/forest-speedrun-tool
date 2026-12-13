@@ -15,7 +15,7 @@ namespace ForestOverlay.Data
         public const float Height = 800f;
         /// The game's left edge: its Options rows and the pause list sit 72-76 units in.
         public const float Margin = 72f;
-        /// The title row's top (FOREST OVERLAY and EDIT HUD share it).
+        /// The title row's top (OVERLAY and EDIT HUD share it).
         public const float TitleTop = 24f;
         /// The tab row is centred on this line, so a smaller tab size keeps the space above and below even.
         public const float TabCentre = 80.5f;

@@ -52,6 +52,9 @@ namespace ForestOverlay.Game
 
         public GameSave(ManualLogSource log) { _log = log; }
 
+        private const string NotReached = "the game's save could not be reached - restart the game; if it stays, tell the author";
+        private const string NotOpened = "the game's save screen did not open - try again";
+
         public bool Busy { get { return _busy; } }
 
         /// The game's current slot, "Slot 3"; "" with none (or unbound).
@@ -127,7 +130,13 @@ namespace ForestOverlay.Game
         public string Start(Action<string> done)
         {
             Bind();
-            if (!_bound) return "saving is not available (see the log)";
+            // Runner lines say what happened and what to do; the detail
+            // goes to the log under "Game save error:" (T-0543).
+            if (!_bound)
+            {
+                _log.LogWarning("Game save error: the game's save members were not all bound (see the Game save: lines at load).");
+                return NotReached;
+            }
             if (_busy) return "the game is already saving";
             if (PlayerRef.AtTitleScreen) return "load a save first";
             try
@@ -149,18 +158,30 @@ namespace ForestOverlay.Game
 
                 object hud = _hudGui.GetValue(null);
                 GameObject go = hud != null ? _slotScreenGo.GetValue(hud) as GameObject : null;
-                if (go == null) return "saving is not available (see the log)";
+                if (go == null)
+                {
+                    _log.LogWarning("Game save error: no slot screen (HUD " + (hud == null ? "missing" : "has no slot screen object") + ").");
+                    return NotOpened;
+                }
 
                 string menu = MenuClose.IfOpen();   // JustSave toggles the pause menu
                 if (menu.Length > 0) _log.LogInfo("Game save: " + menu + ".");
                 _justSave.Invoke(stats, null);   // the pause menu + the slot screen, as at a shelter
                 Component screen = go.GetComponent(_screenType) ?? go.GetComponentInChildren(_screenType, true);
-                if (screen == null) return "saving is not available (see the log)";
+                if (screen == null)
+                {
+                    _log.LogWarning("Game save error: the slot screen has no " + _screenType.Name + " component.");
+                    return NotOpened;
+                }
                 _onSlotSelection.Invoke(screen, new[] { slot });   // the slot's button
                 GameObject confirm = _confirmPanel != null ? _confirmPanel.GetValue(screen) as GameObject : null;
                 if (confirm != null && confirm.activeSelf) _onSlotConfirmed.Invoke(screen, null);   // "overwrite?" - yes
             }
-            catch (Exception ex) { return "the save failed: " + (ex.InnerException ?? ex).Message; }
+            catch (Exception ex)
+            {
+                _log.LogWarning("Game save error: " + (ex.InnerException ?? ex));
+                return "the game could not save - try again; if it keeps failing, tell the author";
+            }
 
             _busy = true;
             _done = done;

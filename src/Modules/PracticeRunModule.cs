@@ -124,7 +124,7 @@ namespace ForestOverlay.Modules
             _showLinesCfg = ctx.Config.Bind("Runs", "RunLines", true, "Draw the run lines (yours and the comparison's).");
             _compareCfg = ctx.Config.Bind("Runs", "CompareTo", "Best",
                 "The comparison picked in the Runs tab: Best, Last, Average or BestSegments.");
-            _timer.Status = "on - go to a timed segment in Practice";
+            _timer.Status = IdleStatus;
             _showLines = _showLinesCfg.Value;
             try
             {
@@ -518,11 +518,18 @@ namespace ForestOverlay.Modules
             bool scrolls = _pageH > viewH;
             float cw = scrolls ? w - 20f : w;
             _pageScroll = WinPx.BeginScrollView(new Rect(0, top, w, viewH), _pageScroll, new Rect(0, 0, cw, Mathf.Max(_pageH, viewH)));
+            Dropdown.BeginFrame();   // the category dropdown's menu takes the clicks while open (T-0583)
 
             float y = _runsTab != null ? _runsTab.DrawModeSection(cw) : 0f;
-            y += UiText.Draw(0, y, cw, _statusText);
-            y += UiText.Draw(0, y, cw, _diagnoseText);
+            // No repeated lines (T-0583): the timer's state while a timed
+            // segment is current, and the last action's result (a click's
+            // answer: Clear times, a finish) - never the idle "go to a timed
+            // segment" line. The game events line is a developer fact: Dev builds only.
+            if (_timer.Segment != null) y += UiText.Draw(0, y, cw, _diagnoseText);
+            if (_showStatus) y += UiText.Draw(0, y, cw, _statusText);
+#if DEV
             y += UiText.Draw(0, y, cw, _eventText);
+#endif
 
             // No splits table here (author, 2026-10-10, T-0257): the splits
             // and results panels are overlays, set up in Edit HUD mode.
@@ -580,6 +587,7 @@ namespace ForestOverlay.Modules
             if (_runsTab != null) y = _runsTab.DrawUploadSection(y, cw);
 
             _pageH = y + 4f;
+            if (_runsTab != null) _runsTab.DrawModeMenu(_pageScroll.y, _pageScroll.y + viewH);   // last: over the page
             WinPx.EndScrollView();
         }
 
@@ -610,6 +618,9 @@ namespace ForestOverlay.Modules
         private float _nextTabText;
         private bool _runsTabWasShowing;
         private readonly GUIContent _segmentText = new GUIContent("");
+        // The status before any action: not shown on the page (T-0583; Data/RunsTabLines).
+        private const string IdleStatus = RunsTabLines.IdleStatus;
+        private bool _showStatus;
         private readonly GUIContent _statusText = new GUIContent("");
         private readonly GUIContent _diagnoseText = new GUIContent("");
         private readonly GUIContent _eventText = new GUIContent("");
@@ -633,12 +644,12 @@ namespace ForestOverlay.Modules
             if (_runsTab != null) _runsTab.TabShown(showing);   // the run mode and upload sections' text
             // At once: it answers a click.
             if (!ReferenceEquals(_statusText.text, _timer.Status)) _statusText.text = _timer.Status;
+            _showStatus = RunsTabLines.ShowStatus(_timer.Status, _timer.Segment != null);
             if (!showing) { _nextTabText = 0f; return; }
             if (Time.unscaledTime < _nextTabText) return;
             _nextTabText = Time.unscaledTime + TabTextInterval;
 
-            _segmentText.text = _timer.Segment != null ? "Segment: " + _timer.Segment.Name
-                                                 : "Pick a timed segment in the Practice tab";
+            _segmentText.text = _timer.Segment != null ? "Segment: " + _timer.Segment.Name : "";   // T-0583: no line repeating the status
             _diagnoseText.text = Diagnose();
             _eventText.text = _eventLine;
             RefreshReplayText();

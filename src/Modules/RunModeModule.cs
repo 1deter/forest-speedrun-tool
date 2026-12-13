@@ -443,7 +443,7 @@ namespace ForestOverlay.Modules
 
         // START RUN's blocked reason with the practice file loaded.
         private static readonly GUIContent PackBlockedText = new GUIContent(
-            "Official runs use the run tool, not the practice tools.");
+            "Official runs start from the run tool: Updates tab, Switch to the run tool (the game restarts).");
 
         // The explanations live in tooltips (author, 2026-10-05: name + toggle, the rest on hover).
         private static readonly GUIContent TipOff = new GUIContent(
@@ -457,6 +457,8 @@ namespace ForestOverlay.Modules
             float h = UiText.Draw(0, y, w, _stateText);
             UiKit.Hint(new Rect(0, y, w, h), Ctx.Run.Active ? TipOn : OfficialRunsAllowed ? TipOff : PackBlockedText);
             y += h;
+            // How to start one with the practice file loaded, on the page, not only in a tooltip (T-0583).
+            if (!Ctx.Run.Active && !OfficialRunsAllowed) y += UiText.DrawDim(0, y, w, PackBlockedText) + 2f;
             y = DrawCategories(y + 2f, w);
             bool newGame = OfficialRunsAllowed && Picked != null && Picked.StartsAsNewGame;
             if (newGame) y = DrawNewGameStart(y, w);

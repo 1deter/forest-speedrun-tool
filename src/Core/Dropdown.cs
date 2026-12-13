@@ -32,6 +32,7 @@ namespace ForestOverlay.Core
         private static Dropdown _open;
         private static bool _clickSeen;
         private static Vector2 _click;
+        private static int _clickFrame = -1;
 
         private DropdownItem[] _items = new DropdownItem[0];
         private GUIContent[] _text = new GUIContent[0], _mark = new GUIContent[0];
@@ -67,6 +68,12 @@ namespace ForestOverlay.Core
 
         /// The box's last drawn place (the page's own units).
         public Rect Box { get { return _box; } }
+
+        /// While open: the open list's place and the option under the
+        /// pointer (-1 none), as of its last draw - for a picture beside
+        /// the list (the Runs tab's spawn map, T-0605).
+        public Rect MenuRect { get; private set; }
+        public int Hot { get; private set; }
 
         /// The rows. Cheap when the list is the same array as before; the
         /// texts are upper-cased like the game's own menus.
@@ -106,8 +113,13 @@ namespace ForestOverlay.Core
             {
                 _click = WinPx.Mouse;
                 _clickSeen = true;
+                _clickFrame = Time.frameCount;
                 e.Use();
             }
+            // Called again inside the page's own scroll view (the fullscreen menu
+            // calls it before the tab; a tab with a scroll view calls it there):
+            // the click is kept in the innermost caller's units, where the menu is drawn (T-0583).
+            else if (e.type == EventType.Used && _clickSeen && _clickFrame == Time.frameCount) _click = WinPx.Mouse;
             else if (e.type == EventType.ScrollWheel) { _wheel += e.delta.y; e.Use(); }
         }
 
@@ -165,6 +177,8 @@ namespace ForestOverlay.Core
             float h = DropdownMath.MenuHeight(_items);
             float top = DropdownMath.MenuTop(_box.y, _box.height, h, viewTop, viewBottom);
             Rect menu = new Rect(_box.x - 1f, top, _menuW, h);
+            MenuRect = menu;
+            Hot = DropdownMath.HitRow(_items, menu.x, menu.y, menu.width, WinPx.Mouse.x, WinPx.Mouse.y);
             int picked = -1;
 
             if (_clickSeen)
@@ -222,6 +236,8 @@ namespace ForestOverlay.Core
             float h = DropdownMath.OverHeight(_items, _rows, n, _first, shown, pickH, rowH, headH);
             float w = Mathf.Max(_menuW, _boxW + 2f);
             Rect panel = new Rect(_box.x - 1f, top, w, h);
+            MenuRect = panel;
+            Hot = DropdownMath.HitOver(_items, _rows, n, _first, shown, panel.x, panel.y, panel.width, pickH, rowH, headH, WinPx.Mouse.x, WinPx.Mouse.y);
             int picked = -1;
 
             if (_clickSeen)

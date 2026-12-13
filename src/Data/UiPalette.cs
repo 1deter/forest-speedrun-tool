@@ -21,9 +21,26 @@ namespace ForestOverlay.Data
         /// Soft: descriptions (UiText.Dim), between the two.
         public uint Text, Dim, Soft;
         public uint Accent, AccentHover, AccentDark, OnAccent, Warn;
+        /// Square corners on every box, button and field (the mockup's look, T-0593).
+        public bool Square;
 
         public static readonly UiPalette[] All =
         {
+            // The redesign mockup's look (docs/mocks/T-0482.html; author
+            // 2026-12-09, T-0593): square corners, a plain translucent black
+            // that blends with the game, white text at the mock's 0.86, its
+            // grey at 0.5, no card fill to speak of - plain lists, not cards.
+            new UiPalette
+            {
+                Id = "mockup", Name = "Plain (the mockup)",
+                Description = "Square corners, plain black over the game, white text, yellow only for the accent.",
+                Panel = 0x000000E0, Card = 0xFFFFFF06, CardHover = 0xFFFFFF10, Border = 0xFFFFFF33,
+                ButtonBorder = 0xFFFFFF47, ButtonHoverBorder = 0xFFEE8CFF, Field = 0x00000066,
+                Widget = 0x000000B3, WidgetBorder = 0xFFFFFF2E, Tip = 0x050505F5, TipBorder = 0xFFFFFF47,
+                Text = 0xFFFFFFDB, Dim = 0xFFFFFF80, Soft = 0xFFFFFFB3,
+                Accent = Yellow, AccentHover = 0xF2D640FF, AccentDark = 0x4A3F00FF, OnAccent = 0x000000FF,
+                Warn = 0xFF8C1AFF, Square = true,
+            },
             // The site's own tokens (site/ForestSite/wwwroot/style.css): black,
             // #0D0D0D panels, #222 lines, yellow text, #8A7A1C dim.
             new UiPalette
@@ -125,8 +142,23 @@ namespace ForestOverlay.Data
             },
         };
 
-        /// Warm near-black: the author's pick (2026-10-11).
-        public static UiPalette Default { get { return Find("warm"); } }
+        /// The mockup's look: the author's pick (2026-12-09, T-0593; warm
+        /// near-black before, 2026-10-11).
+        public static UiPalette Default { get { return Find("mockup"); } }
+
+        /// The default before T-0593: a config still on it moves to the
+        /// mockup's look once (SettingsModule).
+        public const string OldDefaultId = "warm";
+
+        /// The theme to use at start: the old default (or an unknown id)
+        /// moves to the mockup's look once (`moved` false: not done yet);
+        /// any other pick, and every pick after the move, stays.
+        public static string AtStart(string stored, bool moved)
+        {
+            if (moved) return Find(stored).Id;
+            if (string.IsNullOrEmpty(stored) || stored == OldDefaultId) return Default.Id;
+            return Find(stored).Id;
+        }
 
         /// The variant with this id; Default for an unknown or empty one.
         public static UiPalette Find(string id)
@@ -136,7 +168,7 @@ namespace ForestOverlay.Data
             return All[DefaultIndex];
         }
 
-        private const int DefaultIndex = 2;   // warm
+        private const int DefaultIndex = 0;   // mockup
 
         public static float R(uint c) { return ((c >> 24) & 0xFF) / 255f; }
         public static float G(uint c) { return ((c >> 16) & 0xFF) / 255f; }

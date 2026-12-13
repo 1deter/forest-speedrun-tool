@@ -142,7 +142,11 @@ namespace ForestOverlay.Game
         private string Begin(RunPreset p)
         {
             if (_busy || _newGame.Busy) return "a run start is already loading";
-            if (!_bound) return "the game's load is not available (see the log)";
+            if (!_bound)
+            {
+                _log.LogWarning("Run start error: the game's load members were not all bound (see the Run start lines at load).");
+                return "run starts did not set up in this game - restart the game; if it stays, tell the author";
+            }
             if (p == null || !p.IsPreset) return "this spot has no game save";
             if (IsDeserializing()) return "the game is already loading";
             bool atTitle = PlayerRef.AtTitleScreen;
@@ -156,7 +160,11 @@ namespace ForestOverlay.Game
                 _setGameType.Invoke(null, new[] { Enum.Parse(_gameTypes, "Standard") });
                 _setInitType.Invoke(null, new[] { _initContinue });
             }
-            catch (Exception ex) { return "the game setup refused: " + (ex.InnerException ?? ex).Message; }
+            catch (Exception ex)
+            {
+                _log.LogWarning("Run start error: the game setup refused " + (ex.InnerException ?? ex));
+                return "the game could not start this run - try again; if it keeps failing, tell the author";
+            }
 
             // 3. The load. From here until Finish no Resume reads the
             // runner's slot (TitleLoad.RunStartLoading; one timeout: ours).
@@ -172,7 +180,12 @@ namespace ForestOverlay.Game
                     if (prefabs != null) _log.LogInfo("Run start: " + prefabs + ".");
                     RunReset.TitleOnlyClears(_log, "Run start");
                     try { _resume.Invoke(null, null); }
-                    catch (Exception ex) { error = "Resume threw: " + (ex.InnerException ?? ex).Message; }
+                    catch (Exception ex)
+                    {
+                        // The runner's line names no exception; the log has it all (T-0543).
+                        _log.LogWarning("Run start error: the game's Resume threw " + (ex.InnerException ?? ex));
+                        error = "the game could not load this save - try again; if it keeps failing, tell the author";
+                    }
                 }
             }
             if (error != null) { TitleLoad.Clear(); TitleLoad.RunStartLoading = false; return error; }

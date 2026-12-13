@@ -173,7 +173,18 @@ namespace ForestOverlay.Modules
             base.Initialise(ctx);
             // T-0258 (author, 2026-10-11): preset themes, the runner picks.
             _theme = ctx.Config.Bind("Window", "Theme", UiPalette.Default.Id,
-                "The window's colours: site, black, warm, translucent, bluegrey, catppuccin-mocha, catppuccin-macchiato or catppuccin-frappe.");
+                "The window's colours: mockup, site, black, warm, translucent, bluegrey, catppuccin-mocha, catppuccin-macchiato or catppuccin-frappe.");
+            // The mockup's look became the default (T-0593): a config still on the old
+            // default moves once; a runner's own pick stays.
+            ConfigEntry<bool> moved = ctx.Config.Bind("Window", "ThemeMoved", false,
+                "Set once by the overlay when the theme moved to the mockup's look (T-0593); leave it.");
+            string start = UiPalette.AtStart(_theme.Value, moved.Value);
+            if (!moved.Value)
+            {
+                if (start != _theme.Value) ctx.Log.LogInfo("Settings: theme " + _theme.Value + " -> " + start + " (the new default look).");
+                _theme.Value = start;
+                moved.Value = true;
+            }
             UiKit.Apply(UiPalette.Find(_theme.Value));
             int n = UiPalette.All.Length;
             _themeNames = new GUIContent[n];

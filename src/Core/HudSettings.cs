@@ -237,6 +237,10 @@ namespace ForestOverlay.Core
         /// right; Plugin applies it where the column's size is known.
         public int CornerRequest;
 
+        /// The quick snap the column sits at, set by Plugin each frame (T-0581):
+        /// 1 top left, 2 top right, 0 neither.
+        public int CornerNow;
+
         public void SetPosition(float x, float y)
         {
             if (_x.Value == x && _y.Value == y) return;
