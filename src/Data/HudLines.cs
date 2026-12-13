@@ -460,27 +460,7 @@ namespace ForestOverlay.Data
             return best;
         }
 
-        // The HUD column's title line in the fullscreen menu's style (T-0602,
-        // author 2026-12-12: kept top left, larger, like the menu): OVERLAY
-        // in white, then the version smaller and grey - the menu's 15 / 13
-        // pair, raised so it reads above the values.
-        public const string TitleWord = "OVERLAY";
-
-        public static string TitleVersion(string version) { return "V" + version; }
-
-        /// The word's size for the HUD's text size (0 = the skin's own, 13).
-        public static int TitleWordPx(int textPx)
-        {
-            int b = textPx <= 0 ? DefaultTextPx : textPx;
-            return (int)Math.Round(b * 18.0 / DefaultTextPx);
-        }
-
-        /// The version's size beside it.
-        public static int TitleVersionPx(int textPx)
-        {
-            int b = textPx <= 0 ? DefaultTextPx : textPx;
-            return (int)Math.Round(b * 15.0 / DefaultTextPx);
-        }
+        // The column's title line: Data/Watermark (T-0602, T-0709).
 
         public static float LineHeight(int textPx)
         {
