@@ -148,6 +148,12 @@ namespace ForestOverlay.Modules
             return _runMode != null ? _runMode.DrawSection(0f, w) + 4f : 0f;
         }
 
+        /// Run mode's open category list, drawn last over the page (T-0512).
+        public void DrawModeMenus(float top, float bottom)
+        {
+            if (_runMode != null) _runMode.DrawCategoryMenu(top, bottom);
+        }
+
         /// The upload section (closed behind its header until opened) from `y`;
         /// returns the y below it.
         public float DrawUploadSection(float y, float w)

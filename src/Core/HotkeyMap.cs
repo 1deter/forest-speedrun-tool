@@ -65,6 +65,13 @@ namespace ForestOverlay.Core
         private int _captureFrame = -10;
 
         public void HoldCapture() { _captureFrame = Time.frameCount; }
+
+        // A text box outside the overlay's window (the live session's reply box)
+        // re-asserts this every frame while it has the keys: no key that types
+        // fires then (Data/HotkeyGate). A frame stamp, so it lapses by itself.
+        private int _typingFrame = -10;
+
+        public void HoldTyping() { _typingFrame = Time.frameCount; }
         public void ReleaseCapture() { _captureFrame = -10; }
 
         // The key a rebind just consumed. IMGUI delivers the KeyDown event
@@ -132,8 +139,13 @@ namespace ForestOverlay.Core
             b.Red = red;
         }
 
-        public void Dispatch()
+        /// Fires the bindings pressed this frame. `windowOpen`: an overlay window is
+        /// open; `typing`: text is going into a box or a dropdown's filter line.
+        /// Which keys fire then is Data/HotkeyGate (only the window's own keys
+        /// while it is open, no key that types while typing).
+        public void Dispatch(bool windowOpen, bool typing)
         {
+            typing = typing || Time.frameCount - _typingFrame <= 1;
             if (_swallowed != KeyCode.None && !Input.GetKey(_swallowed))
                 _swallowed = KeyCode.None;
 
@@ -149,8 +161,10 @@ namespace ForestOverlay.Core
                 Binding b = _bindings[i];
                 if (b.Key == KeyCode.None) { if (b.Hold != null) b.Hold.Cancel(); continue; }
                 if (b.Key == _swallowed) { if (b.Hold != null) b.Hold.Cancel(); continue; }
+                bool allowed = Data.HotkeyGate.Allows(b.Id, windowOpen, typing, Data.HotkeyGate.TypesText((int)b.Key));
                 if (b.Hold != null)
                 {
+                    if (!allowed) { b.Hold.Cancel(); continue; }
                     bool down = Input.GetKeyDown(b.Key);
                     b.Hold.AfterSeconds = HoldAfterNow;
                     b.Hold.HoldSeconds = HoldNow;
@@ -160,6 +174,7 @@ namespace ForestOverlay.Core
                     continue;
                 }
                 if (!Input.GetKeyDown(b.Key)) continue;
+                if (!allowed) continue;
                 b.Action();
             }
         }

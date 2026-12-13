@@ -119,6 +119,7 @@ namespace ForestOverlay.Modules
             try { px = WinPx.Px(_launchRect); }
             finally { WinPx.K = 1f; }
             _launchId = windowId;
+            Dropdown.TakeKeys();   // an open list's letters, whatever panel has the focus (T-0512)
             Rect moved = GUI.Window(windowId, px, _launchFn, _title, frame);
             if (moved.x != px.x || moved.y != px.y) { _launchRect.x = moved.x / _f; _launchRect.y = moved.y / _f; }
 
@@ -253,7 +254,8 @@ namespace ForestOverlay.Modules
         /// The `/` key (any mode): a slash typed into a text box stays there.
         private void SlashPressed()
         {
-            if (!SearchRank.SlashOpens(_search, PanelOpen, GUIUtility.keyboardControl != 0)) return;   // T-0576: a stale id with the window closed is no box
+            // T-0576: a stale id with the window closed is no box; an open dropdown takes the slash as a letter (T-0512)
+            if (!SearchRank.SlashOpens(_search, PanelOpen, GUIUtility.keyboardControl != 0 || (PanelOpen && Dropdown.AnyOpen))) return;
             if (!PanelOpen) OpenWindow();   // opening resets the search view, so the search starts after
             BeginSearch();
         }

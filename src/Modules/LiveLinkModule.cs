@@ -585,6 +585,7 @@ namespace ForestOverlay.Modules
             Event e = Event.current;
             bool typing = _replyMode || GUI.GetNameOfFocusedControl() == ReplyControl;
             if (e.type != EventType.Layout) _typing = GUI.GetNameOfFocusedControl() == ReplyControl;
+            if (typing || _typing) Host.Hotkeys.HoldTyping();   // a letter typed here fires no hotkey (author, 2026-12-13)
             if (typing && e.type == EventType.KeyDown)
             {
                 if (e.keyCode == KeyCode.Escape) { LeaveReply(); e.Use(); }

@@ -21,6 +21,14 @@ namespace ForestOverlay.Core
     // that stops drawing (a tab change) closes it. The pure parts (widths,
     // where the menu opens, which row a click hit) are Data/DropdownMath.
     //
+    // A list with more than 6 choices (T-0512, docs/mocks/T-0512.html rev 2)
+    // opens as the panel over its box in either look, with a filter line
+    // under the pick: typed letters narrow it (Data/DropdownFilter), up /
+    // down move the lit row, Enter picks it, Backspace takes a letter off,
+    // Ctrl+A clears them; Esc closes it (the window's Esc path, CloseAll).
+    // Arrows and Enter work on every panel. The click is kept in screen
+    // points, so BeginFrame may run outside the page's scroll view.
+    //
     // A page:
     //     scroll = WinPx.BeginScrollView(...);  Dropdown.BeginFrame();
     //     dd.SetItems(items);  dd.Draw(x, y, selectedIndex);  ...
@@ -31,13 +39,13 @@ namespace ForestOverlay.Core
     {
         private static Dropdown _open;
         private static bool _clickSeen;
-        private static Vector2 _click;
+        private static Vector2 _clickScreen;
 
         private DropdownItem[] _items = new DropdownItem[0];
         private GUIContent[] _text = new GUIContent[0], _mark = new GUIContent[0];
         private readonly GUIContent _value = new GUIContent("");
         private float[] _tw = new float[0], _mw = new float[0];
-        private float _boxW, _menuW, _measuredK = -1f;
+        private float _boxW, _menuW, _filterW, _measuredK = -1f;
         private bool _measured;
         private Rect _box;
         private int _selected = -1;
@@ -50,6 +58,21 @@ namespace ForestOverlay.Core
         private int[] _rows = new int[0];
         private int _first;
         private static float _wheel;
+
+        // The filter line (T-0512): what is typed, the rows it leaves, the lit row.
+        private bool _filter;
+        private string _query = "", _rowsFor;
+        private int _rowsSel = -2;
+        private int _n;
+        private int[] _scores = new int[0], _pos = new int[DropdownFilter.MaxQuery];
+        private GUIContent[] _lit = new GUIContent[0], _group = new GUIContent[0];
+        private bool[] _plain = new bool[0];
+        private readonly GUIContent _queryText = new GUIContent("");
+        private int _cursor = -1;
+        private bool _enter;
+        private Vector2 _lastMouse;
+        private static readonly GUIContent FilterHint = new GUIContent("TYPE TO FILTER");
+        private static readonly GUIContent NoMatchText = new GUIContent("NO MATCH");
 
         /// Which look this dropdown draws in: the fullscreen menu's, or the old window's.
         public void Configure(bool menu)
@@ -65,6 +88,10 @@ namespace ForestOverlay.Core
         /// the pointer (hover colours, tooltips); the pages check this.
         public static bool AnyOpen { get { return _open != null; } }
 
+        /// The widest the box (and the open panel) may be, 0 = no cap: a long
+        /// choice is then cut at the edge rather than running off the page.
+        public float MaxWidth;
+
         /// The box's last drawn place (the page's own units).
         public Rect Box { get { return _box; } }
 
@@ -75,24 +102,39 @@ namespace ForestOverlay.Core
             if (ReferenceEquals(items, _items)) return;
             _items = items ?? new DropdownItem[0];
             _rows = new int[_items.Length];
+            _scores = new int[_items.Length];
             _first = 0;
             _text = new GUIContent[_items.Length];
             _mark = new GUIContent[_items.Length];
+            _lit = new GUIContent[_items.Length];
+            _plain = new bool[_items.Length];
+            _group = new GUIContent[_items.Length];
             for (int i = 0; i < _items.Length; i++)
             {
                 _text[i] = new GUIContent(_items[i].Text.ToUpperInvariant());
                 _mark[i] = new GUIContent(_items[i].Mark.ToUpperInvariant());
+                _lit[i] = new GUIContent("");
+                // while letters are typed, an option with no mark of its own shows its group in grey
+                string g = _items[i].Header || _items[i].Mark.Length > 0 ? "" : DropdownFilter.GroupOf(_items, i);
+                _group[i] = new GUIContent(g.ToUpperInvariant());
             }
+            _filter = DropdownFilter.HasFilter(_items);
+            _rowsFor = null;
             _measured = false;
             if (_selected >= _items.Length) _selected = -1;
         }
 
         /// The box's width (as wide as the longest option); needs a GUI call's context (OnGUI).
-        public float Width { get { Measure(); return _boxW; } }
+        public float Width { get { Measure(); return Capped(_boxW); } }
+
+        private float Capped(float w) { return MaxWidth > 0f ? Mathf.Min(w, MaxWidth) : w; }
         public float Height { get { return _boxH; } }
 
         /// Closes whichever menu is open (a tab or a category change).
-        public static void CloseAll() { _open = null; _clickSeen = false; }
+        public static void CloseAll() { if (_open != null) _open._query = ""; _open = null; _clickSeen = false; }
+
+        /// True when this list opens with a filter line (more than 6 choices).
+        public bool Filters { get { return _filter; } }
 
         /// Call right after the page's BeginScrollView (or at the top of a
         /// page with no scroll view): takes the clicks and wheel while a menu is open.
@@ -104,12 +146,53 @@ namespace ForestOverlay.Core
             if (e == null) return;
             if (e.type == EventType.MouseDown)
             {
-                _click = WinPx.Mouse;
+                _clickScreen = GUIUtility.GUIToScreenPoint(e.mousePosition);
                 _clickSeen = true;
                 e.Use();
             }
             else if (e.type == EventType.ScrollWheel) { _wheel += e.delta.y; e.Use(); }
+            else if (e.type == EventType.KeyDown && _open.Panel) _open.Key(e);
         }
+
+        /// The open panel's keys, read in the window module's own OnGUI before
+        /// its GUI.Window: IMGUI hands a key event to a window's function only
+        /// while that window has its focus, which the click that opened the
+        /// list does not always give (in-game check, 2026-12-13: the first
+        /// letters did nothing until a second click). Used here, so the
+        /// window's BeginFrame does not see them again.
+        public static void TakeKeys()
+        {
+            Event e = Event.current;
+            if (_open == null || e == null || e.type != EventType.KeyDown || !_open.Panel) return;
+            if (_open._drawnFrame < Time.frameCount - 1) return;   // its page is gone; BeginFrame closes it
+            _open.Key(e);
+        }
+
+        // A key while this panel is open (T-0512). Esc is left to the window
+        // (EscLeavesBox / the pause path), which closes the list with CloseAll.
+        private void Key(Event e)
+        {
+            KeyCode k = e.keyCode;
+            if (k == KeyCode.Escape) return;
+            bool ctrl = e.control || e.command;
+            if (k == KeyCode.UpArrow || k == KeyCode.DownArrow)
+            {
+                _cursor = DropdownFilter.Step(_items, _rows, _n, _cursor, k == KeyCode.UpArrow ? -1 : 1);
+                _reveal = true;
+            }
+            else if (k == KeyCode.Return || k == KeyCode.KeypadEnter) _enter = true;
+            else if (!_filter) return;   // a short list takes no letters
+            else if (k == KeyCode.Backspace) _query = DropdownFilter.Back(_query);
+            else if (ctrl && k == KeyCode.A) _query = "";
+            else if (ctrl) return;
+            else if (e.character != '\0') _query = DropdownFilter.Type(_query, e.character);
+            else if (k == KeyCode.None) return;
+            e.Use();
+        }
+        private bool _reveal;
+
+        // Drawn as the panel over its box: the fullscreen menu's look, or any list with a filter line.
+        private bool Panel { get { return _menu || _filter; } }
 
         /// The box at (x, y), showing the option `selected` (-1: none, shows
         /// `emptyText`). A click opens the menu (or closes it: the click
@@ -120,7 +203,7 @@ namespace ForestOverlay.Core
             Measure();
             _selected = selected;
             _drawnFrame = Time.frameCount;
-            _box = new Rect(x, y, _boxW, _boxH);
+            _box = new Rect(x, y, Capped(_boxW), _boxH);
             string t = selected >= 0 && selected < _text.Length ? _text[selected].text : (emptyText ?? "").ToUpperInvariant();
             if (!string.Equals(_value.text, t)) _value.text = t;
 
@@ -143,10 +226,18 @@ namespace ForestOverlay.Core
             }
             if (WinPx.Button(_box, GUIContent.none, _flat) && !open)
             {
+                if (_open != null) _open._query = "";
                 _open = this;
                 _clickSeen = false;
                 _first = 0;
                 _wheel = 0f;
+                _query = "";
+                _rowsFor = null;
+                _cursor = -1;
+                _enter = false;
+                _lastMouse = WinPx.Mouse;
+                // the letters come here, not to a text box that had the keys (T-0512)
+                if (_filter) { GUI.FocusControl(""); GUIUtility.keyboardControl = 0; }
             }
         }
 
@@ -161,7 +252,7 @@ namespace ForestOverlay.Core
             Styles();
             Measure();
             _drawnFrame = Time.frameCount;
-            if (_menu) return DrawOver(viewBottom);
+            if (Panel) return DrawOver(viewBottom);
             float h = DropdownMath.MenuHeight(_items);
             float top = DropdownMath.MenuTop(_box.y, _box.height, h, viewTop, viewBottom);
             Rect menu = new Rect(_box.x - 1f, top, _menuW, h);
@@ -170,9 +261,10 @@ namespace ForestOverlay.Core
             if (_clickSeen)
             {
                 _clickSeen = false;
-                int row = DropdownMath.HitRow(_items, menu.x, menu.y, menu.width, _click.x, _click.y);
+                Vector2 click = ClickHere();
+                int row = DropdownMath.HitRow(_items, menu.x, menu.y, menu.width, click.x, click.y);
                 if (row >= 0) { picked = row; _selected = row; _open = null; }
-                else if (!menu.Contains(_click)) _open = null;   // outside: closes; a header does nothing
+                else if (!menu.Contains(click)) _open = null;   // outside: closes; a header does nothing
             }
             if (picked >= 0 || !IsOpen) return picked;
 
@@ -203,36 +295,112 @@ namespace ForestOverlay.Core
             return -1;
         }
 
-        // The open list over its box (the fullscreen menu): one panel from the box's top.
+        // The click, in this page's units (it was kept in screen points).
+        private static Vector2 ClickHere()
+        {
+            Vector2 p = GUIUtility.ScreenToGUIPoint(_clickScreen);
+            return WinPx.K == 1f ? p : p / WinPx.K;
+        }
+
+        // The rows under the pick, rebuilt only when the letters or the pick change.
+        private void BuildRows()
+        {
+            if (ReferenceEquals(_rowsFor, _query) && _rowsSel == _selected) return;
+            bool typedNow = _query.Length > 0, typedBefore = !string.IsNullOrEmpty(_rowsFor);
+            _rowsFor = _query;
+            _rowsSel = _selected;
+            string letters = DropdownFilter.Letters(_query);
+            _n = DropdownFilter.Rows(_items, _selected, letters, _rows, _scores);
+            if (letters.Length > 0)
+                for (int k = 0; k < _n; k++)
+                {
+                    int i = _rows[k];
+                    int count = Mathf.Min(letters.Length, _pos.Length);
+                    if (letters.Length > _pos.Length || DropdownFilter.Score(_text[i].text, letters, _pos) == DropdownFilter.NoMatch) count = 0;
+                    // a choice with a '<' of its own is never rich text (a name from the site or a file could
+                    // hold markup): it shows plain, its letters not lit
+                    if (_text[i].text.IndexOf('<') >= 0) count = 0;
+                    _lit[i].text = DropdownFilter.Lit(_text[i].text, _pos, count, AccentHex());
+                    _plain[i] = count == 0;
+                }
+            _queryText.text = _query.ToUpperInvariant();
+            // the lit row starts on the first row, the best match once letters are typed
+            if (typedNow || typedBefore || _cursor < 0) { _cursor = DropdownFilter.FirstChoice(_items, _rows, _n); _first = 0; }
+            else if (_cursor >= _n) _cursor = DropdownFilter.FirstChoice(_items, _rows, _n);
+        }
+
+        private static string _accentHex;
+        private static Color _accentFor;
+        private static string AccentHex()
+        {
+            Color c = UiKit.Accent;
+            if (_accentHex != null && c == _accentFor) return _accentHex;
+            _accentFor = c;
+            _accentHex = "#" + ((int)(Mathf.Clamp01(c.r) * 255f)).ToString("x2") + ((int)(Mathf.Clamp01(c.g) * 255f)).ToString("x2") +
+                         ((int)(Mathf.Clamp01(c.b) * 255f)).ToString("x2");
+            return _accentHex;
+        }
+
+        // The open list over its box (the fullscreen menu, or a list with a filter line): one
+        // panel from the box's top - the pick, the filter line (T-0512), the rows.
         private int DrawOver(float viewBottom)
         {
             const float rowH = DropdownMath.OverRowH, headH = DropdownMath.HeaderH, pickH = DropdownMath.OverRowH;
-            int n = DropdownMath.OverRows(_items, _selected, _rows);
+            BuildRows();
+            bool typed = _query.Length > 0;
+            int n = _n;
+            float lineH = _filter ? rowH : 0f;
+            float topH = pickH + lineH;           // the pick and the filter line stay put; the rows scroll
             float top = _box.y - 1f;
-            float maxH = Mathf.Min(340f, viewBottom - top - 4f);
-            int fitAll = DropdownMath.OverFit(_items, _rows, n, 0, maxH, pickH, rowH, headH);
+            float maxH = Mathf.Min(340f + lineH, viewBottom - top - 4f);
+            int fitAll = DropdownMath.OverFit(_items, _rows, n, 0, maxH, topH, rowH, headH);
             bool scrolls = fitAll < n;
             if (_wheel != 0f)
             {
                 if (scrolls) _first = RowScroll.Wheel(_first, _wheel, n, fitAll);
                 _wheel = 0f;
             }
+            if (_reveal) { _reveal = false; if (scrolls) _first = DropdownFilter.Reveal(_first, _cursor, fitAll, n); }
             _first = RowScroll.Clamp(_first, n, scrolls ? fitAll : n);
-            int shown = DropdownMath.OverFit(_items, _rows, n, _first, maxH, pickH, rowH, headH);
-            float h = DropdownMath.OverHeight(_items, _rows, n, _first, shown, pickH, rowH, headH);
+            int shown = DropdownMath.OverFit(_items, _rows, n, _first, maxH, topH, rowH, headH);
+            float h = n == 0 ? topH + 2f + (typed ? rowH : 0f) : DropdownMath.OverHeight(_items, _rows, n, _first, shown, topH, rowH, headH);
             float w = Mathf.Max(_menuW, _boxW + 2f);
+            if (typed) w = Mathf.Max(w, _filterW);   // the panel keeps its width while typing
+            if (MaxWidth > 0f) w = Mathf.Max(_box.width + 2f, Mathf.Min(w, MaxWidth + 2f));
             Rect panel = new Rect(_box.x - 1f, top, w, h);
+            Rect line = new Rect(panel.x + 1f, panel.y + 1f + pickH, panel.width - 2f, lineH);
             int picked = -1;
 
-            if (_clickSeen)
+            if (_enter)
+            {
+                _enter = false;
+                if (_cursor >= 0 && _cursor < n && !_items[_rows[_cursor]].Header) { picked = _rows[_cursor]; _selected = picked; _query = ""; _open = null; }
+            }
+            if (picked < 0 && _clickSeen)
             {
                 _clickSeen = false;
-                int hit = DropdownMath.HitOver(_items, _rows, n, _first, shown, panel.x, panel.y, panel.width, pickH, rowH, headH, _click.x, _click.y);
-                if (hit == -2) _open = null;
-                else if (hit >= 0) { picked = hit; _selected = hit; _open = null; }
-                else if (!panel.Contains(_click)) _open = null;
+                Vector2 click = ClickHere();
+                if (_filter && line.Contains(click)) { }   // the filter line: keeps the list open
+                else
+                {
+                    // past the filter line, the rows start lineH lower: hit-test as if the pick row were that tall
+                    int hit = DropdownMath.HitOver(_items, _rows, n, _first, shown, panel.x, panel.y, panel.width, topH, rowH, headH, click.x, click.y);
+                    if (hit == -2) { _query = ""; _open = null; }
+                    else if (hit >= 0) { picked = hit; _selected = hit; _query = ""; _open = null; }
+                    else if (!panel.Contains(click)) { _query = ""; _open = null; }
+                }
             }
             if (picked >= 0 || !IsOpen) return picked;
+
+            // the mouse lights the row it moves over; the arrows light theirs
+            Vector2 m = WinPx.Mouse;
+            if (m != _lastMouse)
+            {
+                _lastMouse = m;
+                int over = DropdownMath.HitOver(_items, _rows, n, _first, shown, panel.x, panel.y, panel.width, topH, rowH, headH, m.x, m.y);
+                if (over >= 0)
+                    for (int k = _first; k < _first + shown && k < n; k++) if (_rows[k] == over) { _cursor = k; break; }
+            }
 
             Event e = Event.current;
             if (e != null && e.type == EventType.Repaint)
@@ -249,10 +417,14 @@ namespace ForestOverlay.Core
                         WinPx.Label(new Rect(mx, pick.y, Mathf.Max(0f, pick.xMax - mx), pickH), _mark[_selected], _markStyleL);
                     }
                 }
+                else WinPx.Label(new Rect(pick.x + DropdownMath.PadX, pick.y, pick.width - DropdownMath.PadX - DropdownMath.CaretW, pickH), _value, _valueStyle);
                 CaretUp(pick, UiKit.Accent);
-                int hot = DropdownMath.HitOver(_items, _rows, n, _first, shown, panel.x, panel.y, panel.width, pickH, rowH, headH, WinPx.Mouse.x, WinPx.Mouse.y);
-                float y = pick.yMax;
+                if (_filter) DrawLine(line);
+                int cur = _cursor >= 0 && _cursor < n ? _rows[_cursor] : -1;
+                float y = pick.yMax + lineH;
                 float textW = panel.width - 2f - DropdownMath.PadX * 2f - (scrolls ? 10f : 0f);
+                if (n == 0 && typed)
+                    WinPx.Label(new Rect(pick.x + DropdownMath.PadX, y, textW, rowH), NoMatchText, _markStyleLeft);
                 for (int k = _first; k < _first + shown && k < n; k++)
                 {
                     int i = _rows[k];
@@ -264,14 +436,33 @@ namespace ForestOverlay.Core
                         WinPx.Label(new Rect(row.x + DropdownMath.PadX, row.y + 4f, row.width - DropdownMath.PadX, rh - 4f), _text[i], _headerStyle);
                         continue;
                     }
-                    if (i == hot) Fill(row, new Color(1f, 1f, 1f, 0.05f));
-                    WinPx.Label(new Rect(row.x + DropdownMath.PadX, row.y, textW, rh), _text[i], i == hot ? _rowHover : _row);
-                    if (_mark[i].text.Length > 0)
-                        WinPx.Label(new Rect(row.x + DropdownMath.PadX, row.y, textW, rh), _mark[i], _markStyle);
+                    bool lit = i == cur;
+                    if (lit) Fill(row, new Color(1f, 1f, 1f, 0.05f));
+                    Rect tr = new Rect(row.x + DropdownMath.PadX, row.y, textW, rh);
+                    // the lit row: the okayed hover colour; while typing white, so the yellow letters show
+                    bool rich = typed && !_plain[i];
+                    WinPx.Label(tr, typed ? _lit[i] : _text[i], lit ? (rich ? _rowLit : _rowHover) : rich ? _rowRich : _row);
+                    GUIContent mk = _mark[i].text.Length > 0 ? _mark[i] : typed ? _group[i] : null;
+                    if (mk != null && mk.text.Length > 0) WinPx.Label(tr, mk, _markStyle);
                 }
-                if (scrolls) FlatBar.Paint(new Rect(panel.xMax - 9f, pick.yMax, 8f, h - pickH - 2f), n, shown, _first);
+                if (scrolls) FlatBar.Paint(new Rect(panel.xMax - 9f, pick.yMax + lineH, 8f, h - topH - 2f), n, shown, _first);
             }
             return -1;
+        }
+
+        // The filter line: the typed letters and a blinking caret, or grey words while nothing is typed.
+        private void DrawLine(Rect line)
+        {
+            Fill(line, new Color(1f, 1f, 1f, 0.05f));
+            Rect tr = new Rect(line.x + DropdownMath.PadX, line.y, line.width - DropdownMath.PadX * 2f, line.height);
+            float cx = tr.x;
+            if (_query.Length > 0)
+            {
+                WinPx.Label(tr, _queryText, _valueStyle);
+                cx += WinPx.CalcSize(_valueStyle, _queryText).x + 1f;
+            }
+            if (Mathf.Repeat(Time.unscaledTime, 1f) < 0.5f) Fill(new Rect(cx, line.y + (line.height - 16f) * 0.5f, 1f, 16f), Color.white);
+            if (_query.Length == 0) WinPx.Label(new Rect(cx + 4f, tr.y, tr.width - 4f, tr.height), FilterHint, _markStyleL);
         }
 
         // An up-pointing triangle, the open list's pick row.
@@ -302,6 +493,12 @@ namespace ForestOverlay.Core
             }
             _boxW = DropdownMath.BoxWidth(_items, _tw, _mw);
             _menuW = DropdownMath.MenuWidth(_items, _tw, _mw, _boxW + 2f);
+            // while typing, each choice may show its group at its right: wide enough for that too
+            _filterW = _menuW;
+            if (_filter)
+                for (int i = 0; i < _items.Length; i++)
+                    if (!_items[i].Header && _group[i].text.Length > 0)
+                        _filterW = Mathf.Max(_filterW, DropdownMath.ItemWidth(_tw[i], WinPx.CalcSize(_markStyle, _group[i]).x) + DropdownMath.PadX * 2f + 10f);
         }
 
         // --- drawing ---------------------------------------------------------------
@@ -309,7 +506,7 @@ namespace ForestOverlay.Core
         private static readonly Color LineColour = new Color(1f, 1f, 1f, 0.28f);
         private static readonly Color HoverColour = new Color(1f, 0.93f, 0.55f, 1f);
         private static Texture2D _white;
-        private static GUIStyle _valueStyle, _row, _rowCur, _rowHover, _headerStyle, _markStyle, _markStyleL, _markStyleLeft, _flat;
+        private static GUIStyle _valueStyle, _row, _rowCur, _rowHover, _rowLit, _rowRich, _headerStyle, _markStyle, _markStyleL, _markStyleLeft, _flat;
         private static object _stylesFor;
 
         private static void Styles()
@@ -326,6 +523,9 @@ namespace ForestOverlay.Core
             _row = Label(14, TextAnchor.MiddleLeft, UiKit.DimColour);
             _rowCur = Label(14, TextAnchor.MiddleLeft, UiKit.TextColour);
             _rowHover = Label(14, TextAnchor.MiddleLeft, HoverColour);
+            _rowLit = Label(14, TextAnchor.MiddleLeft, UiKit.TextColour);
+            _rowRich = Label(14, TextAnchor.MiddleLeft, UiKit.DimColour);
+            _rowRich.richText = true; _rowLit.richText = true;   // only the typed rows: their letters lit in the accent (T-0512)
             _headerStyle = Label(11, TextAnchor.MiddleLeft, UiKit.DimColour);
             _markStyle = Label(11, TextAnchor.MiddleRight, UiKit.DimColour);
             _markStyleL = Label(11, TextAnchor.MiddleLeft, UiKit.DimColour);
@@ -342,7 +542,8 @@ namespace ForestOverlay.Core
             s.fontSize = size;
             s.alignment = anchor;
             s.wordWrap = false;
-            s.clipping = TextClipping.Overflow;
+            s.richText = false;   // a name from the site or a file is never markup; only the typed rows turn it on (T-0512)
+            s.clipping = TextClipping.Clip;   // a choice longer than a capped box (MaxWidth) is cut at its edge
             s.padding = new RectOffset(0, 0, 0, 0);
             s.normal.background = null; s.hover.background = null; s.active.background = null;
             s.normal.textColor = colour; s.hover.textColor = colour; s.active.textColor = colour;

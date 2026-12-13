@@ -472,6 +472,7 @@ namespace ForestOverlay.Modules
         {
             _tabW = area.width;
             _tabH = area.height;
+            Dropdown.BeginFrame();   // before the strip above the page: an open dropdown takes the click first (T-0512)
 
             if (_rowStyle == null)
             {
@@ -519,6 +520,7 @@ namespace ForestOverlay.Modules
             bool scrolls = _pageH > viewH;
             float cw = scrolls ? w - 20f : w;
             _pageScroll = WinPx.BeginScrollView(new Rect(0, top, w, viewH), _pageScroll, new Rect(0, 0, cw, Mathf.Max(_pageH, viewH)));
+            Dropdown.BeginFrame();
 
             float y = _runsTab != null ? _runsTab.DrawModeSection(cw) : 0f;
             y += UiText.Draw(0, y, cw, _statusText);
@@ -581,6 +583,11 @@ namespace ForestOverlay.Modules
             if (_runsTab != null) y = _runsTab.DrawUploadSection(y, cw);
 
             _pageH = y + 4f;
+            // the open list (category, runner, LiveSplit) over everything, last (T-0512)
+            float vt = _pageScroll.y, vb = _pageScroll.y + viewH;
+            if (_runsTab != null) _runsTab.DrawModeMenus(vt, vb);
+            DrawRunnerMenu(vt, vb);
+            DrawLiveSplitMenus(vt, vb);
             WinPx.EndScrollView();
         }
 
