@@ -707,6 +707,23 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   placing and the mouse-movement box leave; an OBS source and mouse
   movement are ideas for after v1 (I-0084). This replaces the
   game-input default of T-0361.
+  - **No themes in 1.0** (author, 2026-12-13, UI pass system 4): "we're
+    going to drop themes for now and revisit them after 1.0 and once all
+    the UI work is done". The plain look (T-0593) is the only one; the
+    theme list leaves Settings. A config on another theme moves to plain.
+  - **Settings is pages, and says it with the design, not with words**
+    (author, 2026-12-13, mock `docs/mocks/T-0712-settings.html` rev 5a,
+    four reviews): a waiting row turns yellow, clashing rows turn red,
+    an x removes and a + adds, no box nested in a row, numbers as a
+    slider with the number, no extra word beside a key ("runners having
+    to read things for UI that could be described visually is a lot
+    more taxing"). Key remaps are key to key, never a key to a game
+    action, one target per key, any input (T-0589). Everything that
+    sends something online is in Settings > General, one switch for
+    runs and attempts, all off until ticked; a new install is asked
+    once, in one box. Deleting your runs asks for a typed phrase. The
+    name comes from the speedrun.com sign-in. In the practice file,
+    runs merge into practice (direction only, not designed).
 - **Edit HUD snapping** (author, 2026-10-11, T-0020): a dragged piece (a
   placed value, the column, the splits / results panels) snaps within ~8
   px to the screen's 25 / 50 / 75 % lines and to the other pieces' edges
@@ -1811,6 +1828,8 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   2026-12-12, T-0638): with the run file alone, Play on a category's page
   (T-0594) loads the category's official run save through the game's own
   load; no separate START RUN for run spots is built ahead of it.
+- **A number that changes by steps rolls** (author, 2026-12-13, T-0712 system 5): any single value that sits still and then steps (a found count, passengers, a tracked item's count, attempts, deaths) changes like a counter, the old number sliding down and the new one coming from above; several steps in a row roll through. Never the timer's clock. First drawn for the 100% pick-up notice (`docs/mocks/T-0712-lists.html`).
+- **100% is speedrun.com's category rules** (author, 2026-12-13, T-0712 system 5; he read them on the category page, replacing the 2026-12-12 reading that the nature guide and the passenger manifest were not the rule): Normal or Hard mode; crashing the plane; all story items, all unique items, the flashlight and the cooking pot (both non-unique); the survival book's nature guide completed; the passenger manifest completed (43 seats); the To Do List completed ("pending bugginess, but required at this point"). The item list stays the one in `collectibles/100-percent.txt`.
 - **100% lives by the community ruling, exactly** (author, 2026-12-12,
   T-0645 question 5; the full list as the author gave it:
   tasks/notes/T-0645.md): the To Do List plus the "100% Unique
