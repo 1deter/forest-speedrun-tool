@@ -942,13 +942,13 @@ namespace ForestOverlay.Modules
             // in the splits panel - and the delta its own value.
             bool running = Run.Recorder.State == RunRecorder.RunState.Running;
             if (!TimerInPanel) hud.Pair("Run", HudClock(running));
-            // Delta and Next wait for the first split (mock T-0712-hud, RUN
-            // START: before it they have nothing to show, so nothing is drawn).
+            // The live delta placed freely (T-0745): as in the split's cell,
+            // from the run's start - HasDelta holds only while it has a number.
+            if (running && HasDelta && hud.Shows(DeltaLabel)) hud.Pair(DeltaLabel, HudDelta());
+            // Next waits for the first split (mock T-0712-hud, RUN START:
+            // before it there is nothing to show, so nothing is drawn).
             if (running && Run.Splits.Count > 0)
             {
-                // The live delta placed freely (T-0745): as in the split's cell.
-                if (HasDelta && hud.Shows(DeltaLabel)) hud.Pair(DeltaLabel, HudDelta());
-
                 if (Run.Sequence.OnlyEndLeft) hud.Pair("Next", "finish");
                 else
                 {
