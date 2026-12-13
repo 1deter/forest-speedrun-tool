@@ -225,6 +225,9 @@ above that (x1.41 at 1080p, `Data/UiScale.WindowFactor`), so body text is
 
 While the window is open the player is held (`LockView`) and the game's key
 map is switched to `Menu` (`Game/GameInput`), so clicks never reach the game.
+The overlay's own hotkeys are held too (`Data/HotkeyGate`, T-0512): only the
+window's keys (`panel.*`, `tab.*`, `ui.*`) and QA mark / dump fire, and while
+text goes into a box or a filter line no key that types fires at all.
 Settings shows *Game input: blocked* when that is working.
 
 | Default | Action |
