@@ -618,6 +618,44 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   describes what ships. Still open with the author (ui-pass.md): how a
   runner is told why a run is not valid, and what a practice session
   shows in their place (rule 12 keeps a label).
+  Answers the same day (mock `docs/mocks/T-0712-hud.html`):
+  - **Practice says PRACTICE in the title, and nothing else.** Whenever
+    the practice file is installed the title line reads FOREST OVERLAY,
+    the version, then PRACTICE (so the version is still read; the run
+    file's title has no annotation - it is the main tool); the practice
+    tool shows no practice warnings (no ON NOW
+    flags, no marker lines). The run file holds no feature that could
+    cheat a run, so it needs no such flags by design; the Dev build's
+    test bridge is an edge case no runner meets. This is rule 12's
+    label from here on. Naming a switch that is on (god mode on a
+    survival spot) is not needed; a spot forcing settings from its
+    start state's conditions is an idea, not a decision (inbox).
+  - **The centre Speed value leaves the default** ("a bad habit of mine
+    from Momentum Mod"); it stays in Edit HUD.
+  - **The timer and its splits show by themselves** while a run is
+    armed or running.
+  - **Why a run is not valid: a third line in the code box** (mock rev
+    1's option B, "probably the cleanest solution"): the reason in a
+    few words under RUN n - NOT VALID, the box no wider, for the rest
+    of the run, so a runner reads it whenever there is downtime. A line
+    at the moment risked a distracting false alarm and a Forest run has
+    no pause to re-read it. The results panel lists every reason.
+  - **PLAY with a problem opens a warning box** (the author's idea):
+    the Runs page stays as it is; clicking PLAY while something would
+    invalidate the run opens a box like RULES - the run will not be
+    valid, the reason - with BACK at the left and PLAY ANYWAY at the
+    right, as the menu has them. **PLAY is never locked** ("we don't
+    want to lock runners out"; a false alarm must not stop a runner
+    playing). A run wrongly marked not valid is for an admin to review
+    and approve on the site, and such cases are what the checks learn
+    from - his meaning of "continuous learning based on runs" (T-0548;
+    how is not designed, inbox).
+  - **A placed value with nothing to show is hidden** until it has a
+    value (no dash), and a placed value can be the number alone, its
+    heading optional: the splits panel often shows the same anyway.
+  - **The timer and splits look like the replay viewer's panel**
+    (`docs/mocks/T-0545-watch.html`), which the author finds a lot
+    nicer than today's.
 - **Edit HUD snapping** (author, 2026-10-11, T-0020): a dragged piece (a
   placed value, the column, the splits / results panels) snaps within ~8
   px to the screen's 25 / 50 / 75 % lines and to the other pieces' edges
