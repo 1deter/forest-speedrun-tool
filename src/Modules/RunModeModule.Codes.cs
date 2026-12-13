@@ -213,9 +213,6 @@ namespace ForestOverlay.Modules
             _chain.Split(_clock.ElapsedMilliseconds, row, (long)Math.Round(seconds * 1000.0));
         }
 
-        /// The timed run finished during the attempt: the attempt ends with
-        /// it. Returns what the results panel shows of it (null = no attempt
-        /// was open).
         // The finishing frame, the clock still running: this frame's events go
         // in now, so the end event's mark has the final timer and reaches the
         // .run before it is saved (T-0644).
@@ -226,6 +223,9 @@ namespace ForestOverlay.Modules
             catch (Exception e) { AuditError("the finishing frame's events", e); }
         }
 
+        /// The timed run finished during the attempt: the attempt ends with
+        /// it. Returns what the results panel shows of it (null = no attempt
+        /// was open).
         private RunModeOutcome TimerFinished(Segment segment, float seconds)
         {
             if (!_attemptOpen || _chain == null) return null;
