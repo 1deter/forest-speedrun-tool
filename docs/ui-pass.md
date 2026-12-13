@@ -229,6 +229,26 @@ After v1 (I-0080): an OBS source; mouse movement.
 | 4.5 Network, the runner name | todo | |
 | 4.6 Performance, Loads and savestates, Paint (practice file's folds) | todo, with 8 | |
 
+Mock: `docs/mocks/T-0712-settings.html` rev 1a (2026-12-13, critiqued by
+forest-ux), in review. Proposed: the folds become a row of pages under
+the tab row (KEYS, GAME CONTROLS, GENERAL; the practice file adds
+PERFORMANCE, LOADS, PAINT - not drawn, 4.6); no HUD page; KEYS in two
+columns, the key at the right, a dash for none, a changed key yellow
+with its own Reset, a clash binds and warns in red on both rows (today's
+rule), HOLD on every guarded key and the guard's two numbers as rows;
+GAME CONTROLS: the extra bindings as rows, Add a binding in two steps;
+GENERAL: runner name, website sign-in, Discord switch, update switches,
+theme as a dropdown.
+
+What the HUD fold holds that neither this mock nor the Edit HUD mock
+places yet (for T-0743 to place, or the author to drop): Sizes follow
+the screen; trend colours with their hex field and presets; the "always
+shown" locked lines; the notes on why a ticked value is blank; the
+"Game input: ..." status line (show only when abnormal).
+
+Open for the author: which of today's nine themes stay (the menu and
+the title line are fixed, T-0593).
+
 ### 5. The run file's other tabs
 
 | Frame | State | Tasks, mocks |

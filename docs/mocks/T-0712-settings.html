@@ -22,6 +22,15 @@
      fold into one row. GAME CONTROLS: your extra bindings as rows, ADD A
      BINDING as two steps (the action, then the press). GENERAL: the
      runner name, the three update switches, the theme as one row.
+     Rev 1a, after forest-ux's critique: a clash still binds and warns
+     (today's rule; a shared key is sometimes meant) with a red tag on
+     both rows; the capture row names Backspace; the hold guard keeps its
+     real steps and its OFF, and "only after" stays a row; every guarded
+     key has the HOLD tag; the theme is a dropdown (nine themes today);
+     OPEN A TAB opens in place, not on another page; GENERAL keeps Post
+     my personal bests to Discord and Sign in on the website; the
+     practice group stays first when its file is loaded. What the HUD
+     fold held that Edit HUD does not show yet is listed in ui-pass.md.
      Each fact once: no describing paragraph; a row's words say what it
      does. Colours, sizes and spacing follow the frame mock. Names and
      keys are made up where the real ones do not matter. -->
@@ -55,6 +64,8 @@
   .r .rs{font-size:12px;color:var(--grey);letter-spacing:.06em;margin-right:14px;border:1px solid #333;padding:2px 7px}
   .r.cap{background:rgba(227,195,0,.14);box-shadow:inset 3px 0 0 var(--yellow);padding-left:12px;margin-left:-12px}
   .r.cap .k{color:var(--yellow);font-size:14px;letter-spacing:.05em}
+  .r .cl{font-size:12px;color:var(--red);letter-spacing:.06em;margin-right:14px;border:1px solid var(--red);padding:2px 7px}
+  .hold{color:var(--grey);font-size:13px}
   .r .more{color:var(--grey);font-size:14px;letter-spacing:.05em}
   .seg{display:flex;gap:4px}
   .seg span{border:1px solid #333;padding:5px 12px;font-size:14px;font-weight:600;letter-spacing:.04em;color:#ccc}
@@ -90,30 +101,30 @@
 </div></div>
 <script>
 var N={
- keys:"Proposed: the folds become pages under the tab row. KEYS fits one screen in two columns. A key you changed is yellow with its own RESET; a key with none shows a dash. The six 'open a tab' keys are one row that opens.",
- rebind:"Click a row and press the key. Esc cancels, Backspace clears it. If the key is taken, the row says by what and asks before it moves.",
+ keys:"Proposed: the folds become pages under the tab row. KEYS fits one screen in two columns. HOLD marks the keys the hold guard covers; its two numbers are the rows under HOLD KEYS. A key you changed is yellow with its own RESET; a key with none shows a dash. The six 'open a tab' keys are one row that opens in place.",
+ rebind:"Click a row and press the key. Esc cancels, Backspace clears it. A key already in use still binds, as today, and both rows say so in red until you change one.",
  controls:"Your extra bindings for the game's own actions (scroll to jump, and so on). One row each, REMOVE at the right; the game's own controls stay as they are.",
  add:"ADD A BINDING is two steps in place: pick the action (type to narrow), then press the key, mouse button or wheel.",
- general:"The runner name, the update switches and the theme, one row each. No HUD page: everything about the HUD is in Edit HUD, top right.",
- practice:"With the practice file loaded, its own pages join the row (and its tabs join the tab row). Shown here: KEYS gains the practice group."
+ general:"The runner name (empty means your Steam name), the website sign-in, the Discord switch, the update switches and the theme, one row each. No HUD page: everything about the HUD is in Edit HUD, top right.",
+ practice:"With the practice file loaded, its own pages join the row (and its tabs join the tab row). Shown here: KEYS gains the practice group, first."
 };
-function r(t,k,c){return '<div class="r'+(c=='cap'?' cap':'')+'"><span>'+t+'</span><span>'+(c=='ch'?'<span class="rs">RESET</span>':'')+'<span class="k'+(k=='-'?' none':'')+(c=='ch'?' ch':'')+'">'+(k=='-'?'&mdash;':k)+'</span></span></div>'}
+function r(t,k,c,cl){return '<div class="r'+(c=='cap'?' cap':'')+'"><span>'+t+'</span><span>'+(cl?'<span class="cl">ALSO '+cl+'</span>':'')+(c=='ch'?'<span class="rs">RESET</span>':'')+'<span class="k'+(k=='-'?' none':'')+(c=='ch'?' ch':'')+'">'+(k=='-'?'&mdash;':k)+'</span></span></div>'}
 function row(t,right){return '<div class="r"><span>'+t+'</span>'+right+'</div>'}
 function seg(a,on){var h='<span class="seg">';for(var i=0;i<a.length;i++)h+='<span'+(a[i]==on?' class="on"':'')+'>'+a[i]+'</span>';return h+'</span>'}
-function keys(s){var cap=s=='rebind',p=s=='practice';
- var L='<h3>RUNS</h3>'+r('Start / restart the run','F7 <span style="color:var(--grey);font-size:13px">HOLD</span>')+r('Abort run','[')+(cap?r('Manual split / finish','PRESS A KEY &middot; ESC CANCELS','cap'):r('Manual split / finish','F12'))+r('Next comparison','-')+r('Hide / show the results','F3')+r('View the run on the website','F4')+r('Replay camera','V','ch')
-  +'<h3>FREE TIMER</h3>'+r('Start / stop','F8')+r('Reset','F9')+r('Split','\\');
- var R='<h3>OVERLAY</h3>'+r('Open Forest Overlay','F2')+r('Hide / show the HUD','F5')+r('Search','/')+'<div class="r"><span>Open a tab</span><span class="more">6 KEYS, NONE SET &rsaquo;</span></div>'
-  +'<h3>HOLD TO RESTART</h3>'+row('Hold time',seg(['0.3 S','0.5 S','0.8 S','1 S'],'0.5 S'))
-  +(p?'<h3>PRACTICE</h3>'+r('Save spot here','F6')+r('Restart the selected spot','R','ch')+r('Restart from checkpoint','T','ch')+r('Freecam','NUM *')+r('Paint (hold)','MOUSE 4')+r('Erase paint (hold)','MOUSE 5')+r('Undo paint','X'):'');
- return '<div class="cols"><div>'+L+'</div><div>'+R+'</div></div>'}
+function keys(s){var cap=s=='rebind',p=s=='practice',H=' <span class="hold">HOLD</span>';
+ var runs='<h3>RUNS</h3>'+r('Start / restart the run','F7'+H)+r('Abort run','['+H)+(cap?r('Manual split / finish','PRESS A KEY &middot; ESC CANCELS &middot; BACKSPACE CLEARS','cap'):r('Manual split / finish','F12'))+(cap?r('Next comparison','/','ch','SEARCH'):r('Next comparison','-'))+r('Hide / show the results','F3')+r('View the run on the website','F4')+r('Replay camera','V','ch');
+ var free='<h3>FREE TIMER</h3>'+r('Start / stop','F8')+r('Reset','F9')+r('Split','\\');
+ var ov='<h3>OVERLAY</h3>'+r('Open Forest Overlay','F2')+r('Hide / show the HUD','F5')+(cap?r('Search','/','','NEXT COMPARISON'):r('Search','/'))+'<div class="r"><span>Open a tab</span><span class="more">6 KEYS, NONE SET &#9662;</span></div>';
+ var hold='<h3>HOLD KEYS</h3>'+row('Hold for',seg(['OFF','0.25','0.5','0.75','1','1.5','2 S'],'0.5'))+row('Only after',seg(['0','10','30','60 S'],'30'));
+ var pr='<h3>PRACTICE</h3>'+r('Save spot here','F6')+r('Restart the selected spot','R'+H,'ch')+r('Restart from checkpoint','T'+H,'ch')+r('Freecam','NUM *')+r('Paint (hold)','MOUSE 4')+r('Erase paint (hold)','MOUSE 5')+r('Undo paint','X');
+ return '<div class="cols"><div>'+(p?pr+runs:runs+free)+'</div><div>'+(p?free:'')+ov+hold+'</div></div>'}
 function controls(s){var add=s=='add';
  return '<div class="w1">'+'<h3>YOUR EXTRA BINDINGS</h3>'+row('Jump','<span><span class="k" style="font-weight:600;margin-right:18px">WHEEL DOWN</span><span class="btn">REMOVE</span></span>')+row('Crouch','<span><span class="k" style="font-weight:600;margin-right:18px">MOUSE 4</span><span class="btn">REMOVE</span></span>')
   +(add?'<div class="r cap"><span><span class="box" style="display:inline-block;width:260px;vertical-align:middle">li</span></span><span class="k" style="color:var(--yellow);font-size:14px;letter-spacing:.05em">1 PICK THE ACTION &middot; 2 PRESS THE KEY</span></div><div class="pick" style="width:290px"><div class="s">Lighter</div><div>Light fire</div><div>Climb</div></div>'
        :'<div class="r"><span></span><span class="btn">ADD A BINDING</span></div>')+'</div>'}
-function general(){return '<div class="w1"><h3>RUNNER</h3>'+row('Name','<span class="box">deter</span>')
+function general(){return '<div class="w1"><h3>RUNNER</h3>'+row('Name','<span class="box">deter</span>')+row('Website','<span><span style="color:var(--grey);font-size:14px;margin-right:16px">SIGNED IN</span><span class="btn">OPEN MY RUNS</span></span>')+row('Post my personal bests to Discord','<span class="ck on"></span>')
  +'<h3>UPDATES</h3>'+row('Check online at startup','<span class="ck on"></span>')+row('Refresh lists automatically','<span class="ck on"></span>')+row('Test versions','<span class="ck"></span>')
- +'<h3>LOOK</h3>'+row('Theme',seg(['PLAIN','WARM','MOCHA','FRAPPE'],'PLAIN'))+'</div>'}
+ +'<h3>LOOK</h3>'+row('Theme','<span class="box" style="width:220px;text-transform:uppercase;display:flex;justify-content:space-between">Plain<span style="color:var(--yellow)">&#9662;</span></span>')+'</div>'}
 function show(s){
  if(!N[s])s='keys';var q=function(i){return document.getElementById(i)};
  var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
