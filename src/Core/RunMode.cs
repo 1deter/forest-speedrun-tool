@@ -191,7 +191,9 @@ namespace ForestOverlay.Core
         private void Rebuild()
         {
             if (!Active) { _practice.SetRunText(null, false); return; }
-            string text = HudLines.RunLineFit(Attempt, Label, Category == null ? "" : Category.Version.ToString(), _flags, _sessionFlags, GameLinesState.MaxLineChars); // T-0323, T-0535
+            // A valid run prints nothing in the game's message list (T-0601: the code box names
+            // the run); a flagged one keeps its line, which carries the reason.
+            string text = _flags.Count == 0 ? null : HudLines.RunLineFit(Attempt, Label, Category == null ? "" : Category.Version.ToString(), _flags, _sessionFlags, GameLinesState.MaxLineChars); // T-0323, T-0535
             _practice.SetRunText(text, _flags.Count > 0);
         }
     }
