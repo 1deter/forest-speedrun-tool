@@ -55,7 +55,7 @@ namespace ForestOverlay.Game
         // The game's list was already out when the overlay opened (the pause menu was on its
         // OPTIONS page: opened there by F2, or reopened there after an Esc out of it). The
         // overlay then neither slides it out nor back: sliding it back in drew it over that
-        // page (T-0742).
+        // page (T-0744).
         private bool _listWasOut;
         private Component _tween;
         private Harmony _harmony;
@@ -230,7 +230,7 @@ namespace ForestOverlay.Game
             if (_slidePending)
             {
                 // Only a list that is in is slid out (and later back): the game may reopen its
-                // pause menu on the OPTIONS page, its list already out (T-0742).
+                // pause menu on the OPTIONS page, its list already out (T-0744).
                 _slidePending = false;
                 _listWasOut = ListIsOut();
                 if (!_listWasOut) ListOut();
@@ -407,7 +407,7 @@ namespace ForestOverlay.Game
 
         private bool ListIsOut() { return _panelMain != null && !_panelMain.activeSelf; }
 
-        // Back from the overlay: the list comes back only if the overlay slid it out (T-0742).
+        // Back from the overlay: the list comes back only if the overlay slid it out (T-0744).
         private void ListBackIfOurs()
         {
             if (!_listWasOut) ListBack();
