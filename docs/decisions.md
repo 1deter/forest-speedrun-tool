@@ -1675,8 +1675,10 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   standard rule (the E prompt disappears, `end-button-crash`), with the
   ruling's list held and the To Do List done. This replaces the entry
   above (an assumption made before the admin's answer); "everything
-  held, a dropped item does not count" still stands. Open again: what
-  happens when the plane panel is confirmed with something missing.
+  held, a dropped item does not count" still stands. The plane panel
+  confirmed with something missing or not held: the run finishes and is
+  judged red "not 100%" with what was missing, off the 100% board
+  (author, 2026-12-13, card).
   The route order is the author's reading of the admin's answer; that
   the plane panel can still be used after the shutdown is to be
   confirmed from the game (rule 7).
