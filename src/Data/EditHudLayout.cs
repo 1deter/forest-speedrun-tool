@@ -134,6 +134,23 @@ namespace ForestOverlay.Data
             return slot < 0 ? 0 : slot > count ? count : slot;
         }
 
+        // --- the values the Values tick turned off ([HUD] ValuesTurnedOff) ---
+
+        /// The turned-off values' keys as the profile keeps them.
+        public static string FormatKept(IList<string> keys)
+        {
+            return string.Join(",", ToArray(keys));
+        }
+
+        /// Whether `key` is in the kept text.
+        public static bool KeptHas(string kept, string key)
+        {
+            if (string.IsNullOrEmpty(kept) || string.IsNullOrEmpty(key)) return false;
+            string[] parts = kept.Split(',');
+            for (int i = 0; i < parts.Length; i++) if (string.Equals(parts[i].Trim(), key, StringComparison.Ordinal)) return true;
+            return false;
+        }
+
         // --- the list's side ------------------------------------------------
 
         /// Whether the list moves to the right of the screen: the picked

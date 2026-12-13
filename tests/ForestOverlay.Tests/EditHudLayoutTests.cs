@@ -73,6 +73,20 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheValuesTurnedOffRoundTripInAProfile()
+        {
+            string kept = EditHudLayout.FormatKept(new[] { "ShowTitle", "ShowSpeed" });
+            HudProfile p = new HudProfile();
+            p.Set("HUD.ValuesTurnedOff", kept);
+            string back = HudProfile.Parse(p.Format()).Get("HUD.ValuesTurnedOff");
+            Assert.True(EditHudLayout.KeptHas(back, "ShowSpeed"));
+            Assert.True(EditHudLayout.KeptHas(back, "ShowTitle"));
+            Assert.False(EditHudLayout.KeptHas(back, "ShowPosition"));
+            Assert.False(EditHudLayout.KeptHas("", "ShowSpeed"));
+            Assert.False(EditHudLayout.KeptHas(back, null));
+        }
+
+        [Fact]
         public void MoveIgnoresADropOnItself()
         {
             List<string> o = new List<string> { "a", "b", "c" };

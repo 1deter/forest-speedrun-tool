@@ -1724,7 +1724,7 @@ namespace ForestOverlay.Modules
                         _valueLabels[li] = label;
                     }
                     _orderLabels.Add(label);
-                    _orderOn.Add(Host.Hud.Settings.Shows(li));
+                    _orderOn.Add(ValueShown(li));
                 }
             }
             int ticked, from, to;
@@ -1742,7 +1742,9 @@ namespace ForestOverlay.Modules
                 {
                     // Hidden, still in the timer's list (T-0743, the lean direction): ticked again, it shows there.
                     int li = -item - 1;
-                    Host.Hud.Settings.SetShows(li, !Host.Hud.Settings.Shows(li));
+                    bool now = !ValueShown(li);
+                    if (HudLines.All[li].External) Host.Hud.Settings.SetExternalShows(now);   // the 100% totals: its module's switch
+                    else Host.Hud.Settings.SetShows(li, now);
                 }
             }
             if (from >= 0 && EditHudLayout.Move(_orderEntries, from, to))
@@ -1752,6 +1754,12 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogInfo("Splits panel: order under the clock " + _clockOrderCfg.Value + ".");
             }
             return y;
+        }
+
+        private bool ValueShown(int li)
+        {
+            HudSettings s = Host.Hud.Settings;
+            return HudLines.All[li].External ? s.ExternalShows : s.Shows(li);
         }
 
         private Rect _panelDrawn;   // the splits panel as last drawn (virtual pixels)

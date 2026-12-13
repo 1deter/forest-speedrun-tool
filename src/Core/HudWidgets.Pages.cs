@@ -211,14 +211,6 @@ namespace ForestOverlay.Core
             return !HudLines.All[i].Locked && HudLines.Offered(i) && !HudLines.All[i].External && HudLines.All[i].ConfigKey != null;
         }
 
-        private static bool KeptHas(string kept, string key)
-        {
-            if (string.IsNullOrEmpty(kept) || key == null) return false;
-            string[] parts = kept.Split(',');
-            for (int i = 0; i < parts.Length; i++) if (string.Equals(parts[i], key, StringComparison.Ordinal)) return true;
-            return false;
-        }
-
         private float DrawValuesRow(float y, float w, HudSettings settings)
         {
             // A tick for the values: on while any is ticked; off hides them
@@ -231,6 +223,8 @@ namespace ForestOverlay.Core
                 _valuesCountFor = n;
                 _valuesCount.text = n > 0 ? n.ToString() : "";
             }
+            // A value on again by hand: the turned-off set is history.
+            if (n > 0 && !string.IsNullOrEmpty(_valuesOffCfg.Value)) _valuesOffCfg.Value = "";
             bool ticked;
             if (EditRows.Link(ref y, w, n > 0 ? 1 : 0, ValuesRowText, _valuesCount, false, out ticked)) GoTo(Page.Values);
             if (ticked != n > 0)
@@ -245,17 +239,17 @@ namespace ForestOverlay.Core
                     _keptKeys.Clear();
                     for (int i = 0; i < HudLines.All.Length; i++)
                         if (Toggled(i) && settings.Shows(i)) _keptKeys.Add(HudLines.All[i].ConfigKey);
-                    kept = string.Join(",", _keptKeys.ToArray());
+                    kept = EditHudLayout.FormatKept(_keptKeys);
                 }
                 else
                 {
                     for (int i = 0; i < HudLines.All.Length; i++)
-                        if (Toggled(i) && KeptHas(kept, HudLines.All[i].ConfigKey)) any = true;
+                        if (Toggled(i) && EditHudLayout.KeptHas(kept, HudLines.All[i].ConfigKey)) any = true;
                 }
                 for (int i = 0; i < HudLines.All.Length; i++)
                 {
                     if (!Toggled(i)) continue;
-                    bool on = ticked && (any ? KeptHas(kept, HudLines.All[i].ConfigKey) : HudLines.All[i].ConfigKey == "ShowTitle");
+                    bool on = ticked && (any ? EditHudLayout.KeptHas(kept, HudLines.All[i].ConfigKey) : HudLines.All[i].ConfigKey == "ShowTitle");
                     if (settings.Shows(i) != on) settings.SetShows(i, on);
                 }
                 _valuesOffCfg.Value = ticked ? "" : kept;
