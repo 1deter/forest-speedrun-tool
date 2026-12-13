@@ -130,21 +130,28 @@ check 25's 18 px. Critique by forest-ux and forest-advisor the same day.
 | 2.5 Run lines, ghost and checkpoint labels in the world (practice file) | todo, with 2.1's colours | T-0388, T-0400 |
 
 **System 2 in review** (2026-12-13; mock `docs/mocks/T-0712-timer.html`
-rev 1b, critiqued by forest-ux). From the author: the replay viewer's
-look; with the backdrop at zero the current split keeps a background;
-opacity, colours and columns are the runner's settings. Proposed, not
-decided:
-- The default panel is the splits and the clock; today's summary lines
-  (previous segment, sum of best, best possible time, attempts) are one
-  setting, off by default. TIMER ONLY is one tick.
-- Rows to come are a flat grey (contrast over a bright sky); a best
-  segment is gold on the delta in both panels; the run number is in the
-  code box only.
-- After an abort the panel stays, dimmed, ABORTED as its heading, for
-  10 s or until the next run starts (I-0056).
-- The results panel has no buttons (the cursor is not free in play, Esc
-  is the game's pause): it goes when the next run starts or the menu
-  opens; the link is copied from the Runs tab.
+rev 2, critiqued by forest-ux; the runners' LiveSplit layouts the author
+sent: `docs/mocks/T-0712/livesplit-*.png`). Decided by the author:
+- The replay viewer's look; the lean default is the splits (time and
+  delta against the comparison) and the clock. The category is the
+  panel's title, VS YOUR PB under it.
+- Customising follows LiveSplit with less to learn: each summary line
+  (previous segment, sum of best, best possible time, attempts) is its
+  own setting, as are the columns, the decimals, the backdrop's opacity
+  and the colours. "People like to customize their timers."
+- With the backdrop at zero the current split keeps a background.
+- After an abort the panel stays until the next run starts.
+- The results panel as in the mock: the category alone as its heading,
+  no delta beside the time (the END row has it), best possible time and
+  attempts under the splits, and a way to open the run on the website.
+
+Open, in review:
+- How much an aborted panel is dimmed (three screens).
+- A transparent layout: the panel with no backdrop, or a compact
+  right-aligned list (runners trend to transparent timers).
+- The key for VIEW ON THE WEBSITE (proposed F8, rebindable; the cursor
+  is not free in play, so the panel has no buttons).
+- Rows to come a flat grey; a best segment gold on the delta.
 - The author's idea (I-0079): a live delta against the comparison run's
   recording, left of the clock.
 
@@ -253,4 +260,5 @@ dropped at its frame.
 - 2026-12-13 - system 1: mock rev 2 - the reason as a third line in
   the code box and the warning box on PLAY decided; empty values open.
 - 2026-12-13 - system 1: mock rev 3, design decided; build tasks filed.
-- 2026-12-13 - system 2 in review: timer mock rev 1b put to the author.
+- 2026-12-13 - system 2 in review: timer mock rev 1b put to the author;
+  rev 2 after his answers and the LiveSplit layouts.

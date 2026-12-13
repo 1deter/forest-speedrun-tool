@@ -30,6 +30,24 @@
      Rev 1b: the author's idea of 2026-12-13 as one screen, an idea and
      not a decision - a live delta against the comparison run's
      recording (where you are on its path, in time), left of the clock.
+     Revision 2 (2026-12-13), after the author's review of rev 1b and
+     five LiveSplit layouts he sent (docs/mocks/T-0712/livesplit-*.png:
+     three Forest runners', one DOORS). Decided: the lean default
+     (times and deltas against the comparison; decimals a setting); the
+     category is the panel's title with VS YOUR PB under it; after an
+     abort the panel stays until the next run starts; the results panel
+     as drawn, without the delta beside the time (the END row has it),
+     its heading the category alone (ATTEMPTS has the count), and with
+     a way to open the run on the website. The results columns are
+     named as LiveSplit names them: SPLIT TIME (the clock at the split)
+     and SEGMENT TIME (that stretch alone) - the first split's two are
+     equal by definition.
+     Each summary line is its own setting, as are the columns and the
+     decimals: LiveSplit's freedom with less to learn.
+     Open, as screens: how much an aborted panel is dimmed (three
+     versions); two transparent layouts from the runners' setups
+     (the panel with no backdrop; a compact right-aligned list like the
+     DOORS one).
      Colours keep their meaning (ux.md check 18): green ahead, red
      behind, gold a best segment. Drawn at 1920x1080 and scaled; text
      and flat boxes only; the background is a game shot with today's HUD
@@ -52,8 +70,8 @@
   .code .c{font-weight:800;font-size:34px;color:#fff;line-height:38px;letter-spacing:.02em}
   .code .s{font-weight:600;font-size:12px;color:#bdbdbd;letter-spacing:.04em;line-height:16px}
   .panel{position:absolute;right:40px;top:40px;width:430px;background:rgba(0,0,0,.62);color:var(--white)}
-  .panel .ph{padding:12px 17px 10px;border-bottom:1px solid var(--faint);font-size:14px;color:var(--grey);letter-spacing:.05em}
-  .panel .ph b{display:block;font-size:24px;color:var(--white);font-weight:500;letter-spacing:0}
+  .panel .ph{padding:11px 17px 10px;border-bottom:1px solid var(--faint);font-size:14px;color:#b9b9b9;letter-spacing:.05em}
+  .panel .ph b{display:block;font-size:24px;color:var(--white);font-weight:500;letter-spacing:0;line-height:30px}
   .pr{display:grid;grid-template-columns:1fr 100px 100px;align-items:center;padding:0 17px;height:34px;font-size:17px;text-transform:uppercase;font-weight:500}
   .pr .r{text-align:right;font-variant-numeric:tabular-nums}
   .pr.future{color:#b9b9b9}
@@ -73,7 +91,19 @@
   .panel.only{width:auto;background:rgba(0,0,0,.62)}
   .panel.only .ph,.panel.only #rows{display:none}
   .panel.only .clock{border-top:none;padding:6px 18px 8px}
-  .panel.off .pr,.panel.off .clock{opacity:.5}
+  .panel.off1 .pr,.panel.off1 .clock{opacity:.5}
+  .panel.off2 .pr{opacity:.6}
+  .panel.off2 #phs,.panel.off3 #phs{color:var(--red)}
+  .panel.off3 #clock{color:#b9b9b9}
+  /* the compact right-aligned list (after the DOORS layout) */
+  .mini{position:absolute;right:40px;top:40px;text-align:right;color:#fff}
+  .mini *{text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 2px 0 #000}
+  .mini .t{font-size:20px;font-weight:500}
+  .mini .c{font-size:13px;letter-spacing:.05em;color:#d0d0d0;margin-bottom:6px}
+  .mini .m{display:grid;grid-template-columns:150px 66px 84px;column-gap:12px;justify-content:end;font-size:17px;font-weight:500;text-transform:uppercase;line-height:30px;font-variant-numeric:tabular-nums;padding:0 10px;margin-right:-10px}
+  .mini .m.cur{background:rgba(0,0,0,.62);box-shadow:inset -3px 0 0 var(--yellow)}
+  .mini .m.future{color:#cfcfcf}
+  .mini .k{font-size:50px;font-weight:600;line-height:58px;font-variant-numeric:tabular-nums;margin-top:2px}
   .res{position:absolute;left:50%;top:150px;transform:translateX(-50%);width:640px;background:rgba(0,0,0,.86);padding:26px 30px 22px;color:var(--dim)}
   .res .k{font-size:13px;letter-spacing:.06em;color:var(--grey)}
   .res .top{display:flex;align-items:baseline;justify-content:space-between}
@@ -81,7 +111,7 @@
   .res .d{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
   .res .tag{font-size:13px;font-weight:600;letter-spacing:.08em;color:var(--gold);margin-top:2px}
   .res .tag.bad{color:var(--red)}
-  .res .hd,.res .rw{display:grid;grid-template-columns:1fr 110px 110px 110px;padding:0;font-variant-numeric:tabular-nums}
+  .res .hd,.res .rw{display:grid;grid-template-columns:1fr 120px 100px 140px;padding:0;font-variant-numeric:tabular-nums}
   .res .hd{font-size:12px;letter-spacing:.08em;color:var(--grey);margin-top:16px;padding-bottom:6px}
   .res .rw{font-size:16px;font-weight:500;text-transform:uppercase;height:32px;align-items:center;border-top:1px solid #1f1f1f;color:#fff}
   .res .r{text-align:right}
@@ -98,10 +128,16 @@
 <div class="bar"><b>SCREEN</b>
   <button data-s="run">IN A RUN</button>
   <button data-s="live">IDEA: LIVE DELTA</button>
-  <button data-s="sum">WITH SUMMARY LINES</button>
+  <button data-s="sum">WITH TWO SUMMARY LINES</button>
   <button data-s="only">TIMER ONLY</button>
-  <button data-s="clear">BACKDROP AT ZERO</button>
-  <button data-s="abort">AFTER AN ABORT</button>
+  <b style="margin-left:12px">OPEN: TRANSPARENT</b>
+  <button data-s="clear">1 PANEL, NO BACKDROP</button>
+  <button data-s="mini">2 COMPACT LIST</button>
+  <b style="margin-left:12px">OPEN: ABORTED</b>
+  <button data-s="abort1">1 ALL DIMMED</button>
+  <button data-s="abort2">2 CLOCK BRIGHT</button>
+  <button data-s="abort3">3 NOTHING DIMMED</button>
+  <b style="margin-left:12px"></b>
   <button data-s="pb">FINISHED: PERSONAL BEST</button>
   <button data-s="slow">FINISHED: SLOWER</button>
 </div>
@@ -111,38 +147,50 @@
   <div class="code" id="code"><div class="c">2DV377</div><div class="s">RUN 4</div></div>
 
   <div class="panel" id="panel">
-    <div class="ph"><span id="phs">VS YOUR PB</span><b>Any%</b></div>
+    <div class="ph"><b>Any%</b><span id="phs">VS YOUR PB</span></div>
     <div id="rows"></div>
     <div class="clock"><span class="live ahead" id="live"></span><span id="clock">7:02.18</span></div>
     <div class="sum hide" id="sum">
-      <div>PREVIOUS SEGMENT<span class="behind">+3.10</span></div>
       <div>SUM OF BEST<span>10:41.20</span></div>
       <div>BEST POSSIBLE TIME<span>11:02.84</span></div>
-      <div>ATTEMPTS<span>4 (1 FINISHED)</span></div>
     </div>
   </div>
 
+  <div class="mini hide" id="mini">
+    <div class="t">Any%</div><div class="c">VS YOUR PB</div>
+    <div class="m"><span>Plane</span><span class="ahead">-1.2</span><span>0:40.1</span></div>
+    <div class="m"><span>Cave 2</span><span class="behind">+1.9</span><span>3:05.1</span></div>
+    <div class="m"><span>Keycard</span><span class="gold">-5.6</span><span>6:41.0</span></div>
+    <div class="m cur"><span>Sinkhole</span><span></span><span>8:59.4</span></div>
+    <div class="m future"><span>End</span><span></span><span>11:20.9</span></div>
+    <div class="k">7:02.18</div>
+  </div>
+
   <div class="res hide" id="res">
-    <div class="k">ANY% &middot; RUN 4</div>
-    <div class="top"><div class="big" id="rt"></div><div class="d" id="rd"></div></div>
+    <div class="k">ANY%</div>
+    <div class="top"><div class="big" id="rt"></div></div>
     <div class="tag" id="rtag"></div>
-    <div class="hd"><span>SPLIT</span><span class="r">TIME</span><span class="r">DELTA</span><span class="r">SEGMENT</span></div>
+    <div class="hd"><span></span><span class="r">SPLIT TIME</span><span class="r">DELTA</span><span class="r">SEGMENT TIME</span></div>
     <div id="rrows"></div>
     <div class="lns">
       <div class="ln">BEST POSSIBLE TIME<span>10:52.31</span></div>
       <div class="ln">ATTEMPTS<span>4 (2 FINISHED)</span></div>
     </div>
+    <div class="act"><div></div><div><span class="key">F8</span>VIEW ON THE WEBSITE</div></div>
   </div>
 </div></div>
 <script>
 var N={
  run:"The default while a run is armed or running: the replay viewer's look. Splits done show their delta (green ahead, red behind, gold a best segment), the current one has the yellow band, what is to come is faded, the clock under them. No summary lines.",
  live:"Your idea, not decided. Left of the clock: how far ahead or behind you are right now against the comparison run's recording, from where you are on its path. One decimal, smoothed, updated a few times a second; blank while you are off its path. The split deltas above stay the exact ones.",
- sum:"The four summary lines today's panel always shows, as one setting in Edit HUD, off by default.",
+ sum:"Decided. Each summary line is its own setting in Edit HUD (previous segment, sum of best, best possible time, attempts), all off by default. Here a runner ticked two.",
  only:"One tick in Edit HUD: the clock alone, for a runner who wants only a timer.",
- clear:"Backdrop opacity at zero (a setting, default 62%). The current split keeps a dark band so it stays readable, as you asked; the rest is outlined text.",
- abort:"Proposed. After an abort the panel stays so the run can be read, dimmed, with ABORTED as its heading, for 10 seconds or until the next run starts. The code box goes at once.",
- pb:"The results panel after a finished run, in the same look: the time, the delta to your best, one tag, the splits, two lines. No buttons: the cursor is not free in play. It goes when the next run starts or the menu opens.",
+ clear:"Transparent 1. The same panel with its backdrop at zero (a setting, default 62%). The current split keeps a dark band; the rest is outlined text.",
+ mini:"Transparent 2, after the runners' layouts you sent. A compact right-aligned list with no backdrop: the name, the delta and the time close together, a band on the current split only, the clock large under it. Takes about half the width.",
+ abort1:"Aborted 1, as before: ABORTED under the title, the rows and the clock at half strength. Stays until the next run starts.",
+ abort2:"Aborted 2: ABORTED in red, the rows a little dimmed, the clock at full strength - the time you stopped at is what you read.",
+ abort3:"Aborted 3: nothing dimmed. ABORTED in red and a grey, stopped clock are the only signs.",
+ pb:"Decided, with your changes: the category alone as its heading, no delta beside the time (the END row has it), LiveSplit's column names. New: VIEW ON THE WEBSITE on a key, since the cursor is not free in play (F8 is my pick; rebindable). The panel goes when the next run starts or the menu opens.",
  slow:"The same panel for a slower run: no tag, the delta red. A run that is not valid has NOT VALID as its tag and its reasons under it (the HUD mock's RUN OVER screen)."
 };
 var SPL=[["Plane","0:40.1","-1.2","ahead"],["Cave 2","3:05.1","+1.9","behind"],["Keycard","6:41.0","-5.6","gold"],["Sinkhole","8:59.4",""],["End","11:20.9",""]];
@@ -155,15 +203,16 @@ function show(s){
   var q=function(i){return document.getElementById(i)};
   var bs=document.querySelectorAll('button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
   q('note').textContent=N[s];
-  var fin=(s=='pb'||s=='slow');
-  q('panel').className='panel'+(fin?' hide':'')+(s=='clear'?' clear':'')+(s=='only'?' only':'')+(s=='abort'?' off':'');
+  var fin=(s=='pb'||s=='slow'), ab=s.indexOf('abort')==0;
+  q('panel').className='panel'+((fin||s=='mini')?' hide':'')+(s=='clear'?' clear':'')+(s=='only'?' only':'')+(ab?' off'+s.slice(5):'');
+  q('mini').className='mini'+(s=='mini'?'':' hide');
   q('rows').innerHTML=rows(3);
-  q('phs').innerHTML=s=='abort'?'ABORTED':'VS YOUR PB';
+  q('phs').innerHTML=ab?'ABORTED':'VS YOUR PB';
   q('live').textContent=s=='live'?'-4.8':'';
   q('sum').className='sum'+(s=='sum'?'':' hide');
-  q('code').className='code'+((s=='abort'||fin)?' hide':'');
+  q('code').className='code'+((ab||fin)?' hide':'');
   q('res').className='res'+(fin?'':' hide');
-  if(fin){q('rrows').innerHTML=rrows(s);q('rt').textContent=s=='pb'?'11:08.50':'11:29.74';q('rd').textContent=s=='pb'?'-12.40':'+8.84';q('rd').className='d '+(s=='pb'?'ahead':'behind');q('rtag').textContent=s=='pb'?'PERSONAL BEST':'';}
+  if(fin){q('rrows').innerHTML=rrows(s);q('rt').textContent=s=='pb'?'11:08.50':'11:29.74';q('rtag').textContent=s=='pb'?'PERSONAL BEST':'';}
 }
 function fit(){var w=document.getElementById('wrap'),k=w.clientWidth/1920;document.getElementById('stage').style.transform='scale('+k+')';w.style.height=(1080*k)+'px'}
 var bs=document.querySelectorAll('button');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){show(this.getAttribute('data-s'))};

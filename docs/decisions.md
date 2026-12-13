@@ -656,6 +656,19 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   - **The timer and splits look like the replay viewer's panel**
     (`docs/mocks/T-0545-watch.html`), which the author finds a lot
     nicer than today's.
+  - **The timer is lean by default and customised like LiveSplit, with
+    less to learn** (author, 2026-12-13, mock
+    `docs/mocks/T-0712-timer.html`): the default is the splits with
+    times and deltas against the comparison, and the clock; the
+    category is the title with the comparison under it. Every summary
+    line is its own setting, as are columns, decimals, backdrop opacity
+    and colours ("people like to customize their timers to their
+    preferences"); runners trend to transparent timers, so that is a
+    supported look, the current split keeping a background. After an
+    abort the panel stays until the next run starts. The results panel
+    keeps best possible time and attempts, shows each fact once (no
+    delta beside the time, no run number beside the attempts count) and
+    offers the run's page on the website.
 - **Edit HUD snapping** (author, 2026-10-11, T-0020): a dragged piece (a
   placed value, the column, the splits / results panels) snaps within ~8
   px to the screen's 25 / 50 / 75 % lines and to the other pieces' edges
