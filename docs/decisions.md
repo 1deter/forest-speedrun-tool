@@ -1807,3 +1807,8 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   2026-12-13, T-0695). The game's own menu hides Creative until the game
   was completed once; the tool does not follow that, or a new runner
   could not play Bathrobe% and Shark%.
+- **A Creative run's report says whether enemies were on** (author,
+  2026-12-13, T-0695). The game's "allow enemies in Creative" option
+  (`PlayerPreferences.AllowEnemiesCreative`, off by default) is not
+  forced and not refused; the report names its value. Enemies on is not
+  the standard Creative run.
