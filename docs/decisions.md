@@ -1665,7 +1665,10 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   and rows start at the tabs' left edge; the board keeps the okayed
   menu's vertical divider (a T with the line above) and its two action
   lines (ALL n RUNS ON THE WEBSITE, COMPARE / WATCH) sit level whatever
-  the number of splits. This replaces the category row on top, so T-0690's
+  the number of splits. Revs 4-6 (same day): rule lines only between
+  rules; even gaps from RUNS down to BOARD; every table's columns
+  grouped - names leftmost, numbers together rightmost, tight and the
+  same widths; rev 6 is the design to build. This replaces the category row on top, so T-0690's
   shrink-then-wrap is no longer needed once this is built.
 - **100% needs both endings and ends at the plane** (author, 2026-12-13,
   after asking the admin on the Discord; T-0645): a 100% run does both

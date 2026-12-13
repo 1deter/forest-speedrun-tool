@@ -60,7 +60,11 @@
      higher than rev 4; the board's and the picked run's columns are
      grouped - the place and name at the left, the numbers together at the
      right in tight columns of one width - where rev 4 spread the picked
-     run's four columns across the frame. -->
+     run's four columns across the frame.
+     Revision 6 (2026-12-13), the author's review of rev 5 ("really good"):
+     the category list's columns are tightened the same way - RECORD, BY,
+     MY BEST and RUNS sit together at the right, RUNS only as wide as its
+     numbers (rev 5 left dead space right of it). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
@@ -148,7 +152,7 @@
   .crow.sel em { color: var(--dim); }
 
   /* ---- C: the category list as its own page ---- */
-  .lhead, .lrow { display: grid; grid-template-columns: 1fr 150px 190px 150px 110px; align-items: center; padding: 0; }
+  .lhead, .lrow { display: grid; grid-template-columns: 1fr 112px 196px 112px 40px; align-items: center; padding: 0; }
   .lhead { font-size: 11px; color: var(--grey); letter-spacing: .08em; height: 30px; }
   .lrow { height: 38px; font-size: 16px; font-weight: 500; color: var(--dim); border-top: 1px solid var(--rule); text-transform: uppercase; cursor: pointer; font-variant-numeric: tabular-nums; }
   .lrow:hover { background: rgba(255,255,255,0.06); color: var(--white); }
@@ -180,7 +184,7 @@
 </style>
 </head>
 <body>
-<h1>Starting a run in as few clicks as possible - mock, revision 5</h1>
+<h1>Starting a run in as few clicks as possible - mock, revision 6</h1>
 <p class="sub">The Runs tab of the fullscreen menu: pick a category, see its board and info, press PLAY; the game loads you in and the timer waits for the start condition.
 Click categories and PLAY in the frame. <span class="mock">Runner names, times, run counts and the rules wording are made up; the categories are speedrun.com's ten.</span></p>
 
@@ -203,7 +207,11 @@ Click categories and PLAY in the frame. <span class="mock">Runner names, times, 
 </div></div>
 
 <div class="notes">
-<b>New in revision 5 (your review of revision 4)</b>
+<b>New in revision 6 (your review of revision 5)</b>
+<ul>
+  <li>On the category list, RECORD, BY, MY BEST and RUNS sit together at the right in tight columns; RUNS ends at the page's right edge with no dead space.</li>
+</ul>
+<b>Revision 5</b>
 <ul>
   <li>DIFFICULTY, PLANE SPAWN and COMPARE TO sit together at the left again.</li>
   <li>The gaps from RUNS to CATEGORIES, to the category's name, to the setup row and to BOARD are the same size, measured between what you see (letter tops and bottoms, box edges).</li>
