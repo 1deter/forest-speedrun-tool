@@ -820,9 +820,10 @@ namespace ForestOverlay.Modules
         private int _tStylesFor = -1;
         private static readonly Color AbortRed = new Color(1f, 0.3f, 0.25f, 1f);
         private static readonly Color StoppedGrey = new Color(0.62f, 0.62f, 0.62f, 1f);
-        // Rows to come: the mock's #b9b9b9, solid so the outline holds over
-        // foliage (half alpha measured 1.6:1 there, ux runs 25-28 finding 2).
-        private const float FadeShade = 0.8f;   // the mock's .73 measured 2.3:1 over a lit panel at 1366 (run 30)
+        // Rows to come: 0.8 white, solid so the outline holds over foliage
+        // (half alpha measured 1.6:1 there, ux runs 25-28 finding 2; the
+        // mock's #b9b9b9 = .73 measured 2.3:1 over a lit panel at 1366, run 30).
+        private const float FadeShade = 0.8f;
 
         private void EnsureTimerStyles()
         {
@@ -1345,6 +1346,8 @@ namespace ForestOverlay.Modules
             {
                 float full = TimerBody(x, y0, w, maxRows, look, false);
                 if (look == TimerLook.Panel) DrawBackdrop(new Rect(x, y0, w, full), Opacity);
+                float under = look == TimerLook.Panel ? Mathf.Clamp01(Opacity) : 0f;
+                _deltaPad = new Color(0f, 0f, 0f, under >= DeltaPadTotal ? 0f : 1f - (1f - DeltaPadTotal) / (1f - under));
             }
             float ix = x + PadX, iw = w - 2f * PadX;
             float y = y0 + PadTop;
@@ -1457,12 +1460,18 @@ namespace ForestOverlay.Modules
         private static readonly Color SeparatorColour = new Color(1f, 1f, 1f, 0.12f);
         private static readonly Color DarkBand = new Color(0f, 0f, 0f, 0.55f);
 
+        // A dark pad behind a coloured delta: red over a sunlit patch
+        // measured 2.6-3.2:1 through the panel (tester run 32). Panel and pad
+        // together reach .85 black (about 5:1 for #FF5C5C over white), so
+        // the pad is lighter over a darker panel and darkest with none
+        // (transparent / compact looks).
+        private const float DeltaPadH = 24f;
+        private const float DeltaPadTotal = 0.85f;
+        private Color _deltaPad;
+
         /// One split: the current one on a band with the accent bar, the ones
         /// to come faded. The compact list is right-aligned and its band ends
         /// at the split's name.
-        private const float DeltaPadH = 24f;
-        private static readonly Color DeltaPad = new Color(0f, 0f, 0f, 0.6f);
-
         private void DrawTimerRow(int r, float x, float w, float ix, float iw, float y, float nameW, float cellsX, float colW, TimerLook look)
         {
             bool cur = _rowCurrent[r];
@@ -1498,13 +1507,10 @@ namespace ForestOverlay.Modules
                 if (c == (int)Col.Delta || c == (int)Col.SegmentDelta)
                 {
                     st = (future ? _tColourDim : _tColour)[(int)_rowColours[r]];
-                    // A dark pad behind a coloured delta: red over a sunlit
-                    // patch measured 2.6-3.2:1 through the panel (tester run
-                    // 32); the pad brings it past 4.5 without darkening the panel.
-                    if (cell.text.Length > 0)
+                    if (cell.text.Length > 0 && _deltaPad.a > 0f)
                     {
                         float tw = Mathf.Min(colW, CrispText.CalcSize(st, cell).x + 8f);
-                        Band(new Rect(cx + colW - tw + 1f, y + (RowH - DeltaPadH) * 0.5f, tw, DeltaPadH), DeltaPad);
+                        Band(new Rect(cx + colW - tw + 1f, y + (RowH - DeltaPadH) * 0.5f, tw, DeltaPadH), _deltaPad);
                     }
                 }
                 CrispText.Label(new Rect(cx, y, colW, RowH), cell, st);
