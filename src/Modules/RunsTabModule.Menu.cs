@@ -629,24 +629,7 @@ namespace ForestOverlay.Modules
         }
 
         // ------------------------------------------------------------------
-        // (the runner name moved to Settings; the "Website: on" line is gone)
+        // (the runner name and the two send switches moved to Settings > General, T-0748)
         // ------------------------------------------------------------------
-
-
-        // The two switches on BACK's line, at the right (MainWindowModule calls this under the tab).
-        public override void DrawMenuFooter(Rect area)
-        {
-            St(14, TextAnchor.MiddleLeft, CWhite);
-            bool up = UploadsOn;
-            ProblemModule();
-            bool pr = ProblemsOn;
-            GUIStyle ls = St(14, TextAnchor.MiddleLeft, CWhite);
-            float x2 = area.xMax - (WidthOf("SEND PROBLEM REPORTS", ls) + 12f + WidthOf(pr ? "ON" : "OFF", ls));
-            float x1 = x2 - 48f - (WidthOf("UPLOAD TO THE WEBSITE", ls) + 12f + WidthOf(up ? "ON" : "OFF", ls));
-            float y = area.y;
-            if (SwitchRow(ref y, x1, area.width, "UPLOAD TO THE WEBSITE", up, TipUploadC, ref _swUpW)) SetUploads(!up);
-            y = area.y;
-            if (_problems != null && SwitchRow(ref y, x2, area.width, "SEND PROBLEM REPORTS", pr, TipProblemsC, ref _swPrW)) SetProblems(!pr);
-        }
     }
 }

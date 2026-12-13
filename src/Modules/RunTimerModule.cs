@@ -209,6 +209,8 @@ namespace ForestOverlay.Modules
             // Held past the threshold into the attempt, red ring (T-0516).
             map.AddHeld("run.abort", KeyCode.LeftBracket, "Abort run", AbortRun, TimerMsNow, true);
             map.Add("run.cycleComparison", KeyCode.None, "Splits: next comparison", CycleComparison);
+            // Settings > Keys, TIMER's show / hide (T-0748): the timer of where you are, the splits panel.
+            map.Add("run.showTimer", KeyCode.None, "Show / hide the timer (the splits panel)", ToggleTimerShown);
         }
 
         /// The running timer in ms, -1 when none (run mode's chain).

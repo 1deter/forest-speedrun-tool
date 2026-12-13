@@ -1,0 +1,172 @@
+using System;
+using System.Globalization;
+
+namespace ForestOverlay.Data
+{
+    // ------------------------------------------------------------------
+    // The Settings tab as pages (T-0748; mock docs/mocks/T-0712-settings.html
+    // rev 5a, decisions.md *Settings is pages*). Pure: what the page draw
+    // code asks - which group a key sits in, its short label, which rows
+    // clash, the hold numbers, the one send switch, the delete phrase.
+    // ------------------------------------------------------------------
+
+    /// The pages under the tab row; the practice file's appear only when
+    /// their part is registered.
+    public static class SettingsPages
+    {
+        public const int Keys = 0, Controls = 1, General = 2, Performance = 3, Loads = 4, Paint = 5;
+
+        public static readonly string[] Titles = { "KEYS", "GAME CONTROLS", "GENERAL", "PERFORMANCE", "LOADS", "PAINT" };
+    }
+
+    /// Settings > KEYS: the runner's keys in groups, two columns.
+    public static class KeyPage
+    {
+        public const int None = -1, Runs = 0, Timer = 1, Overlay = 2, Tabs = 3, PracticeRuns = 4, Paint = 5, Other = 6;
+
+        public static readonly string[] Headings = { "RUNS", "TIMER", "OVERLAY", "OVERLAY TABS", "PRACTICE AND RUNS", "PAINT", "OTHER" };
+
+        /// Top to bottom: the left column, then the right.
+        public static readonly int[] LeftRunFile = { Runs, Timer };
+        public static readonly int[] RightRunFile = { Overlay, Tabs, Other };
+        /// With the practice file the practice and run keys are one group
+        /// (the author's direction: runs merge into practice).
+        public static readonly int[] LeftPractice = { PracticeRuns, Paint };
+        public static readonly int[] RightPractice = { Timer, Overlay, Tabs, Other };
+
+        /// The group of a key by its hotkey id; None for the developer keys
+        /// (the Developer tab's) and a key drawn beside its switch.
+        public static int Of(string id, bool practice)
+        {
+            if (string.IsNullOrEmpty(id)) return Other;
+            if (KeyGroups.IsDeveloper(id) || KeyGroups.BesideSwitch(id)) return None;
+            if (id.StartsWith("paint.", StringComparison.Ordinal)) return practice ? Paint : Other;
+            if (id.StartsWith("timer.", StringComparison.Ordinal)) return Timer;
+            if (id.StartsWith("run.", StringComparison.Ordinal) || id.StartsWith("practice.", StringComparison.Ordinal)
+                || id.StartsWith("rec.", StringComparison.Ordinal) || id == "debug.freecam")
+                return practice ? PracticeRuns : Runs;
+            if (id.StartsWith("tab.", StringComparison.Ordinal)) return Tabs;
+            if (id.StartsWith("panel.", StringComparison.Ordinal) || id.StartsWith("ui.", StringComparison.Ordinal)) return Overlay;
+            return Other;
+        }
+
+        private static readonly string[] LabelIds =
+        {
+            "run.startNewGame", "run.abort", "run.manualSplit", "run.cycleComparison", "run.closeResults",
+            "run.replayCamera", "run.restartCheckpoint", "run.showTimer",
+            "practice.goToSpot", "practice.saveSpot", "rec.toggle", "debug.freecam",
+            "paint.paint", "paint.erase", "paint.undo",
+            "panel.main", "ui.toggleAll", "ui.toggleInfo", "panel.search",
+        };
+        private static readonly string[] LabelTexts =
+        {
+            "Start / restart the run", "Abort run", "Manual split / finish", "Next comparison", "Close the results",
+            "Replay camera", "Restart from checkpoint", "Show / hide the timer",
+            "Restart", "Save spot here", "Record / done", "Freecam",
+            "Paint", "Erase", "Undo",
+            "Open Forest Overlay", "Hide / show the HUD", "Hide / show the values", "Search",
+        };
+
+        /// The row's words: short, a key's description otherwise; an
+        /// "Open X tab" key is the tab's name under OVERLAY TABS.
+        public static string Label(string id, string description)
+        {
+            for (int i = 0; i < LabelIds.Length; i++)
+                if (string.Equals(id, LabelIds[i], StringComparison.Ordinal)) return LabelTexts[i];
+            string d = description ?? "";
+            if (id != null && id.StartsWith("tab.", StringComparison.Ordinal)
+                && d.StartsWith("Open ", StringComparison.Ordinal) && d.EndsWith(" tab", StringComparison.Ordinal) && d.Length > 9)
+                return d.Substring(5, d.Length - 9);
+            return d;
+        }
+    }
+
+    /// Two rows on one key both turn red (it still binds, as before).
+    public static class KeyClash
+    {
+        /// `keys[i]` is row i's key code, 0 = none; true where another row has the same key.
+        public static bool[] Flags(int[] keys)
+        {
+            bool[] f = new bool[keys == null ? 0 : keys.Length];
+            for (int i = 0; i < f.Length; i++)
+            {
+                if (keys[i] == 0) continue;
+                for (int j = 0; j < f.Length; j++)
+                    if (j != i && keys[j] == keys[i]) { f[i] = true; break; }
+            }
+            return f;
+        }
+    }
+
+    /// The two numbers of HOLD TO RESTART OR ABORT: a slider with the
+    /// number beside it, which is clicked and typed; any value is kept.
+    public static class HoldNumbers
+    {
+        /// The slider's reach; a typed number goes past it up to the Max.
+        public const float HoldSlider = 2f, AfterSlider = 120f;
+        public const float HoldMax = 10f, AfterMax = 3600f;
+        /// The slider's step.
+        public const float HoldStep = 0.05f, AfterStep = 1f;
+
+        /// A typed number: dot or comma, no unit; false for no number or a
+        /// negative one; clamped to `max`.
+        public static bool TryParse(string text, float max, out float value)
+        {
+            value = 0f;
+            if (text == null) return false;
+            string t = text.Trim().Replace(',', '.');
+            if (t.EndsWith("s", StringComparison.OrdinalIgnoreCase)) t = t.Substring(0, t.Length - 1).Trim();
+            float v;
+            if (!float.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out v)) return false;
+            if (float.IsNaN(v) || float.IsInfinity(v) || v < 0f) return false;
+            value = v > max ? max : v;
+            return true;
+        }
+
+        /// "0.5", "30", "1.25": no unit mark.
+        public static string Format(float v)
+        {
+            return v.ToString("0.##", CultureInfo.InvariantCulture);
+        }
+
+        /// A slider value on its step.
+        public static float Snap(float v, float step)
+        {
+            if (step <= 0f) return v;
+            float s = (float)Math.Round(v / step) * step;
+            return (float)Math.Round(s, 2);
+        }
+
+        /// Where the thumb sits, 0..1 (a value past the slider's reach sits at its end).
+        public static float Fraction(float v, float reach)
+        {
+            if (reach <= 0f) return 0f;
+            float f = v / reach;
+            return f < 0f ? 0f : f > 1f ? 1f : f;
+        }
+    }
+
+    /// Settings > GENERAL's My runs: one switch for finished runs and run
+    /// attempts (author, 2026-12-13, I-0065 option a).
+    public static class SendSwitch
+    {
+        /// The switch from the two old settings: on only when both were on
+        /// (the one-time question's yes); one alone turns both off, since
+        /// nothing is sent that the runner did not tick.
+        public static bool Merged(bool runs, bool attempts) { return runs && attempts; }
+
+        /// The two old settings disagree: they are set to Merged once.
+        public static bool NeedsMerge(bool runs, bool attempts) { return runs != attempts; }
+    }
+
+    /// Delete my runs: the button works once the phrase is typed.
+    public static class DeletePhrase
+    {
+        public const string Text = "delete my runs";
+
+        public static bool Matches(string typed)
+        {
+            return typed != null && string.Equals(typed.Trim(), Text, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+}

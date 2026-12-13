@@ -131,6 +131,30 @@ namespace ForestOverlay.Modules
         /// The Lrt column is shown (the results panel's load line starts from it).
         public bool LrtColumnOn { get { return _cols[(int)Col.Lrt].Value; } }
 
+        // The show / hide key (T-0748): the splits panel's own switch, as Edit HUD's.
+        private void ToggleTimerShown()
+        {
+            if (_splitsPanel == null) return;
+            _splitsPanel.Value = !_splitsPanel.Value;
+            Ctx.Log.LogInfo("Splits panel: " + (_splitsPanel.Value ? "shown" : "hidden") + " by the show / hide key.");
+        }
+
+        /// The runner name as Settings > General shows it; null until it is read (the next frame).
+        public string RunnerNameShown
+        {
+            get { if (_runnerEdit == null) _runnerFill = true; return _runnerEdit; }
+        }
+
+        /// A name typed in Settings > General: kept as the field kept it (the Steam name or nothing is stored as "").
+        public void SetRunnerName(string typed)
+        {
+            if (typed == null || typed == _runnerEdit) return;
+            _runnerEdit = typed;
+            string t = typed.Trim();
+            _pendingName = t.Length == 0 || t == _steamName ? "" : t;
+            _writeAt = Time.unscaledTime + 0.5f;
+        }
+
         private void FlushSplitSettings()
         {
             if ((!_opacityPending && _pendingName == null) || Time.unscaledTime < _writeAt) return;

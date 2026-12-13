@@ -1003,7 +1003,6 @@ namespace ForestOverlay.Modules
 
         // --- the Runs tab's section ---------------------------------------------------
 
-        private static readonly GUIContent ToggleText = new GUIContent(" Send a report when the tool hits a problem");
         private static readonly GUIContent OfferYes = new GUIContent("Send them");
         private static readonly GUIContent OfferNo = new GUIContent("No, delete them");
         private static readonly GUIContent OfferSure = new GUIContent("Sure? Delete them");
@@ -1034,20 +1033,11 @@ namespace ForestOverlay.Modules
 
         private bool _confirmDelete;
 
-        /// The fold's body: the switch and the state.
-        public float DrawSection(float y, float w)
-        {
-            RefreshText();
-            bool on = UiKit.Toggle(new Rect(0, y, w, 20), SendOn, ToggleText);
-            if (on != SendOn) SetSend(on);
-            y += 22f;
-            y += UiText.Draw(0, y, w, _stateText);
-            return y + 4f;
-        }
+        /// The state line (RefreshText keeps it current), for Settings > General.
+        public GUIContent StatusContent { get { return _stateText; } }
 
-        /// The Problem reports switch (the fold's checkbox and the Runs
-        /// tab's switch row): a switch used by hand answers the one-time
-        /// question too.
+        /// The Problem reports switch (Settings > General, T-0748): a switch
+        /// used by hand answers the one-time question too.
         public void SetSend(bool on)
         {
             if (SendOn == on) return;

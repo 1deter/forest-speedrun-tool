@@ -76,7 +76,7 @@ says otherwise.
 | 0.2 Runs: the category list (`Modules/RunsTabModule.Quick`) | baseline. Groups, RECORD / BY / MY BEST / RUNS, LAST PLAYED tag | T-0594, `docs/mocks/T-0594.html`; gamepad T-0700 |
 | 0.3 Runs: the category page - crumb, name, RULES, PLAY, setup row, spawn map | baseline | T-0594, T-0605, `docs/mocks/T-0622-categories.html` |
 | 0.4 Runs: the board and the picked run, Compare to, SRC rows | baseline; an empty board has its own mock | T-0545, T-0639 (`docs/mocks/T-0639.html`), `docs/mocks/empty-board.html`, `docs/mocks/T-0545-watch.html` (Watch: not built) |
-| 0.5 Runs: the two switches on BACK's line, the Upload and Problem reports folds (`Modules/RunsTabModule`) | moves to Settings > GENERAL (author, 2026-12-13; system 4's mock rev 4) | I-0065, I-0058 |
+| 0.5 Runs: the two switches on BACK's line, the Upload and Problem reports folds (`Modules/RunsTabModule`) | moved to Settings > GENERAL (built T-0748; the held-reports offer stays) | I-0065, I-0058 |
 
 ### 1. The HUD in play
 
@@ -222,12 +222,12 @@ After v1 (I-0084): an OBS source; mouse movement.
 
 | Frame | State | Tasks, mocks |
 |---|---|---|
-| 4.1 Keys, with the hold-to-restart numbers | todo. Old look | T-0262, T-0589 (remaps, on hold) |
-| 4.2 Game controls (`Modules/GameControlsModule`) | todo | T-0343 |
-| 4.3 HUD: the HUD-wide options and the value list | todo; overlaps Edit HUD, decide with 3 | T-0253 |
-| 4.4 Theme | todo; the menu and title line are fixed, so what a theme still changes is a design choice | T-0593 |
-| 4.5 Network, the runner name | todo | |
-| 4.6 Performance, Loads and savestates, Paint (practice file's folds) | todo, with 8 | |
+| 4.1 Keys, with the hold-to-restart numbers | built T-0748 | T-0262, T-0589 (remaps, on hold) |
+| 4.2 Game controls (`Modules/GameControlsModule`) | its own page, old rows until T-0589 (KEY REMAPS) | T-0343 |
+| 4.3 HUD: the HUD-wide options and the value list | gone from Settings (T-0748); what is left goes to T-0743 | T-0253 |
+| 4.4 Theme | gone: no themes in 1.0 (T-0748) | T-0593 |
+| 4.5 Network, the runner name | GENERAL, built T-0748 | |
+| 4.6 Performance, Loads and savestates, Paint (practice file's folds) | pages (T-0748), contents todo with 8 | |
 
 Mock: `docs/mocks/T-0712-settings.html` rev 5a (2026-12-13; rev 1a
 critiqued by forest-ux, revs 2 to 5a are the author's reviews applied).
