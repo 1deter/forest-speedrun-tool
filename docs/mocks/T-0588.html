@@ -142,7 +142,7 @@ Click a box to open it; click a choice, or use the arrow keys and Enter; Esc or 
 <b>What to look at</b>
 <ul>
   <li><b>RESOLUTION</b> has more than 6 choices, so its open list has the filter line you okayed for the tool's own lists (type <i>19</i>). Every other list here is short and has none.</li>
-  <li><b>CONTRAST's neighbours at the bottom</b>: on GRAPHICS the last rows open their list upward when it would run off the screen.</li>
+  <li><b>A list near the bottom of the screen</b>: on GRAPHICS, open SCATTERING (the last row) - its list opens upward so it never runs off the screen.</li>
   <li><b>No click passes through</b>: with a list open, click a tab or BACK - the list closes and nothing else happens.</li>
   <li><b>Question 3</b>: move the mouse over a row (it turns yellow, the game's own focus colour) and press Left / Right.</li>
 </ul>
@@ -203,7 +203,9 @@ function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("sh
 function matches(r) { // letters in order anywhere (T-0512)
   if (!typed) return r.c.map((c, i) => i).filter(i => i !== r.v);
   const t = typed.toUpperCase();
-  return r.c.map((c, i) => i).filter(i => { let k = 0; for (const ch of r.c[i]) if (ch === t[k]) k++; return k === t.length; });
+  const m = r.c.map((c, i) => i).filter(i => { let k = 0; for (const ch of r.c[i]) if (ch === t[k]) k++; return k === t.length; });
+  const rank = i => { const at = r.c[i].indexOf(t); return at < 0 ? 99 : at; }; // best match first: the letters together, earliest
+  return m.sort((x, y) => rank(x) - rank(y) || x - y);
 }
 function render() {
   $("frame").className = "look" + Q.look;
