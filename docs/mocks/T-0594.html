@@ -76,7 +76,11 @@
      runner's rank beside MY BEST; the last-played category marked (a
      switch: a grey LAST PLAYED tag, a yellow bar, or nothing); Up / Down
      and Enter work on the list (gamepad: stick and A). Difficulty and
-     spawn are remembered per category (nothing to draw). -->
+     spawn are remembered per category (nothing to draw).
+     Revision 8 (2026-12-13), final: rev 7 okayed ("amazing"); the
+     last-played mark is the grey LAST PLAYED tag (its switch is gone);
+     every category's rules are written out in full - none refers to
+     another category's (VR% said "same start and end as Any%"). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
@@ -205,15 +209,10 @@
 </style>
 </head>
 <body>
-<h1>Starting a run in as few clicks as possible - mock, revision 7</h1>
+<h1>Starting a run in as few clicks as possible - mock, revision 8 (okayed)</h1>
 <p class="sub">The Runs tab of the fullscreen menu: pick a category, see its board and info, press PLAY; the game loads you in and the timer waits for the start condition.
 Click categories and PLAY in the frame. <span class="mock">Runner names, times, run counts and the rules wording are made up; the categories are speedrun.com's ten.</span></p>
 
-<div class="qbar"><b>The last-played category on the list</b>
-  <button data-q="last" data-v="tag" class="on">A - a grey LAST PLAYED tag</button>
-  <button data-q="last" data-v="bar">B - a yellow bar at its left</button>
-  <button data-q="last" data-v="none">C - not marked</button>
-  <span class="rec">A recommended</span></div>
 <div class="qbar"><b>Jump to</b>
   <button data-go="list">The category list</button>
   <button data-go="0">Any% (No Explosive Glitch)</button>
@@ -233,12 +232,17 @@ Click categories and PLAY in the frame. <span class="mock">Runner names, times, 
 </div></div>
 
 <div class="notes">
-<b>New in revision 7</b>
+<b>Revision 8, okayed</b>
+<ul>
+  <li>Every category's rules are written out in full; none points at another category's rules (open VR%).</li>
+  <li>The last-played category is marked with the grey LAST PLAYED tag.</li>
+</ul>
+<b>Revision 7</b>
 <ul>
   <li><b>One spacing rule for every table</b> (yours): each column of numbers or short facts is exactly as wide as its longest text, heading included, plus one fixed gap at its right. The last column gets the gap too, so nothing touches the right edge, and the space between any two columns is the same. The name column takes what is left. It is applied to the category list, the board and the picked run; the code measures it, nobody tunes widths by hand.</li>
   <li><b>A category that cannot be run yet</b> is grey on the list with NOT IN THE TOOL YET after its name (VR% here; the build does this for any category whose start or end is not built). Its page says the same where PLAY would be.</li>
   <li><b>Your rank</b> sits beside MY BEST on the list, in grey.</li>
-  <li><b>The last-played category</b> (Any% here) has a mark; the switch above compares a grey tag, a yellow bar and nothing.</li>
+  <li><b>The last-played category</b> (Any% here) has a mark; a grey LAST PLAYED tag after its name (decided; the yellow bar was hard to read as anything).</li>
   <li><b>Keyboard and gamepad</b>: Up / Down move through the list, Enter (A) opens the category, Enter (A) on its page plays, Backspace or Esc (B) goes back to the list.</li>
   <li>Difficulty and plane spawn are remembered for each category separately.</li>
 </ul>
@@ -285,7 +289,7 @@ const CATS = [
   { n: "Co-op Any%", g: 0, wr: "8:40.100", by: "TIMMYRUN + RAFT", my: null, runs: 37, coop: 1, diff: ["NORMAL","HARD","PEACEFUL"], rules: ["Each player starts on their own first input. The team's time is the longest.", "Ends when your screen shows every player at the end panel (2/2).", "Every player runs the tool."] },
   { n: "Any% Glitchless", g: 0, wr: "31:07.900", by: "LIZARD_TTV", my: "36:20.050", runs: 58, diff: ["NORMAL","HARD","PEACEFUL"], rules: ["Starts on your first input.", "Ends when the E prompt disappears at the end panel, as the cutscene starts.", "No glitches or out of bounds."] },
   { n: "Coop Glitchless Any%", g: 0, wr: "29:44.600", by: "YEW_ANY + STICK42", my: null, runs: 12, coop: 1, diff: ["NORMAL","HARD","PEACEFUL"], rules: ["Each player starts on their own first input. The team's time is the longest.", "Ends when your screen shows every player at the end panel (2/2).", "No glitches or out of bounds."] },
-  { n: "VR%", g: 0, wr: "14:02.700", by: "SAPLINGFAN", my: null, runs: 9, no: "NOT IN THE TOOL YET", diff: ["NORMAL"], rules: ["Same start and end as Any%, played in the VR version."] },
+  { n: "VR%", g: 0, wr: "14:02.700", by: "SAPLINGFAN", my: null, runs: 9, no: "NOT IN THE TOOL YET", diff: ["NORMAL"], rules: ["Starts on your first input.", "Ends when the E prompt disappears at the end panel, as the cutscene starts.", "Played in the VR version of the game.", "Every glitch allowed."] },
   { n: "100%", g: 0, wr: "1:58:31.000", by: "CANNIBALMAIN", my: null, runs: 21, diff: ["NORMAL","HARD","PEACEFUL"], rules: ["Starts on your first input.", "Both endings: the shutdown first, then the plane.", "Ends when the E prompt disappears at the plane panel, as the cutscene starts.", "Every required item must be held at the end, and the to-do list done.", "The list is on the 100% tab."] },
   { n: "Bathrobe%", g: 1, wr: "0:48.250", by: "RAFT", my: "0:55.700", runs: 44, diff: ["CREATIVE","PEACEFUL","NORMAL","HARD"], rules: ["Starts on your first input.", "Ends when you put on the bathrobe."] },
   { n: "Shark%", g: 1, wr: "0:19.900", by: "DETER_OTHER", my: null, runs: 30, diff: ["CREATIVE","PEACEFUL","NORMAL","HARD"], rules: ["Starts on your first input.", "Ends when the shark ragdolls."] },

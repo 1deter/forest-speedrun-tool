@@ -1668,7 +1668,7 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   the number of splits. Revs 4-6 (same day): rule lines only between
   rules; even gaps from RUNS down to BOARD; every table's columns
   grouped - names leftmost, numbers together rightmost, tight and the
-  same widths; rev 6 is the design to build. This replaces the category row on top, so T-0690's
+  same widths; rev 8 is the design to build (the two entries below add to it). This replaces the category row on top, so T-0690's
   shrink-then-wrap is no longer needed once this is built.
 - **100% needs both endings and ends at the plane** (author, 2026-12-13,
   after asking the admin on the Discord; T-0645): a 100% run does both
@@ -1700,4 +1700,9 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   reason and says so where PLAY would be; the runner's rank sits beside
   MY BEST; difficulty and plane spawn are remembered per category; the
   list and page work on a gamepad (Up / Down, A opens, A plays, B back).
-  How the last-played category is marked is with him on rev 7.
+  The last-played category carries a grey LAST PLAYED tag after its
+  name (a yellow bar was tried: awkward, and hard to read as anything).
+  Each category's rules are written out in full - no rule refers to
+  another category's ("it creates this referencing loop which just
+  causes useless time spent navigating UI"). `docs/mocks/T-0594.html`
+  rev 8 is the okayed design.
