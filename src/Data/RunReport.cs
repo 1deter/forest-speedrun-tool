@@ -213,7 +213,7 @@ namespace ForestOverlay.Data
             for (int i = 0; i < ForeignPatches.Count; i++) lines.Add("NOT OK  Another mod changes the game's code: " + ForeignPatches[i] + ".");
 
             if (Cheats.Count == 0) lines.Add(Creative ? "OK  The game's own cheats are off, apart from the ones Creative mode turns on itself." : "OK  The game's own cheats are off.");   // T-0697
-            if (Creative && CreativeEnemies == "yes") lines.Add("Note  Enemies are on in Creative (the game's own option).");   // T-0708
+            if (Creative && CreativeEnemies == "yes") lines.Add("Note  Enemies were on in Creative (the game's own option).");   // T-0708
             for (int i = 0; i < Cheats.Count; i++) lines.Add("NOT OK  A game cheat is on: " + Cheats[i] + ".");
 
             if (Flags.Count == 0) lines.Add("OK  No practice feature was used during the run.");

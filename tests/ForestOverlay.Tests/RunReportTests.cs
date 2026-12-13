@@ -40,7 +40,7 @@ namespace ForestOverlay.Tests
         [Fact]
         public void CreativeEnemiesIsRecordedNotJudged()   // T-0708
         {
-            const string Note = "Note  Enemies are on in Creative (the game's own option).";
+            const string Note = "Note  Enemies were on in Creative (the game's own option).";
             RunReport r = Clean();
             r.Difficulty = "Peaceful";
             r.Creative = true;
