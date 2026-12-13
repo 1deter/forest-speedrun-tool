@@ -118,6 +118,11 @@ A "no" is a finding. The source is in brackets.
     coordinates, raw numbers or sliders in a runner's first view? [author,
     2026-11-30]
 
+23b. Is each fact on screen once? Text that repeats what a tag, a
+    heading or the row already says is a finding, and so is a sentence
+    where two or three words would do: on a screen full of data runners
+    stop reading. [author, 2026-12-13]
+
 ### F. Readable and reachable
 
 24. No clipped text at the smallest supported window (1366 x 768) and

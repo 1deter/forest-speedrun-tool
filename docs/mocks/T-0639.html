@@ -18,7 +18,24 @@
      2 a runner whose speedrun.com time beats their tool time (KELVINER
        here): A the tool run always, B the faster time ranks and the
        picked run shows their tool best's splits, C the faster time only.
-     Runner names and times are made up. -->
+     Runner names and times are made up.
+     Revision 2 (2026-12-13), after the author's review of rev 1: one
+     design, no switches. Decided: the mark is the grey tag after the
+     name (a SOURCE column is too much - columns are for data a runner
+     works with; the arrow reads like the website link's arrow), cut to
+     SRC, the community's short name for speedrun.com; a row always shows
+     the runner's fastest verified time, as on speedrun.com (the tool run
+     always: "not an option"; B's mix of one time with another run's
+     splits could deceive). New: a runner ranked by a speedrun.com time
+     who also has a tool run gets a BEST WITH THE TOOL line in the picked
+     run and a SHOW TOOL RUN action that swaps the pane to that run,
+     titled as not the ranked time. New case: a tool run that is also
+     verified on speedrun.com (BIRCHWOOD) is a plain tool row with the
+     speedrun.com link in the picked run.
+     Revision 3 (2026-12-13): the author okayed the design ("seemingly
+     the best", SHOW TOOL RUN "the cleanest solution") and cut the text
+     that repeats what the row already says: no VERIFIED ON SPEEDRUN.COM
+     (the SRC tag says it), no sentence under the time. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
@@ -150,18 +167,15 @@
   .srcbody { font-size: 14px; color: var(--dim); line-height: 1.6; padding: 14px 0 0 14px; }
   .srcbody b { display: block; font-size: 30px; font-weight: 500; color: var(--white); font-variant-numeric: tabular-nums; margin-bottom: 8px; }
   .ptitle em { font-style: normal; font-size: 12px; color: var(--grey); font-weight: 400; margin-left: auto; font-variant-numeric: tabular-nums; }
+  .pacts span, .entry { cursor: pointer; }
 </style>
 </head>
 <body>
-<h1>speedrun.com runs on a category board - mock, revision 1</h1>
+<h1>speedrun.com runs on a category board - mock, revision 3 (okayed)</h1>
 <p class="sub">The category page of the Runs tab (the okayed T-0594 page). The board now also lists speedrun.com's verified runs, ranked in with runs made with the tool. Click a row to pick it.
 <span class="mock">Runner names and times are made up.</span></p>
-<div class="qbar"><b>1. The mark on a speedrun.com row</b>
-  <button data-q="mark" data-v="tag" class="on">A grey tag after the name</button><button data-q="mark" data-v="arrow">B an arrow only</button><button data-q="mark" data-v="col">C a SOURCE column</button><span class="rec">A recommended</span></div>
-<div class="qbar"><b>2. KELVINER has both, speedrun.com is faster</b>
-  <button data-q="both" data-v="tool">A the tool run always</button><button data-q="both" data-v="mix" class="on">B the faster time, with the tool run's splits</button><button data-q="both" data-v="fast">C the faster time only</button><span class="rec">B recommended</span></div>
 <div class="qbar"><b>Pick</b>
-  <button data-p="BIRCHWOOD">a tool run</button><button data-p="SAPLINGFAN">a speedrun.com run</button><button data-p="KELVINER">KELVINER (both)</button><button data-p="TIMMYRUN">TIMMYRUN (both, tool faster)</button></div>
+  <button data-p="RAFT">a tool run</button><button data-p="SAPLINGFAN">a speedrun.com run</button><button data-p="KELVINER">speedrun.com time, also has a tool run</button><button data-p="BIRCHWOOD">a tool run that is also on speedrun.com</button></div>
 <div id="fit"><div id="frame">
   <div id="brand">FOREST OVERLAY <i>V0.24.460</i></div><div id="edit">EDIT HUD</div>
   <div class="tabs"><span class="sel">RUNS</span><span>INVENTORY</span><span>100%</span><span>DEATHS</span><span>SETTINGS</span><span>UPDATES</span></div>
@@ -171,21 +185,19 @@
   <div class="toast" id="toast"></div>
 </div></div>
 <div class="notes">
-<b>What is the same in every choice</b>
-<ul><li>A speedrun.com run has a final time only. Picking one shows the time, the date and a link; there are no splits, no COMPARE and no WATCH.</li>
-<li>The DELTA column still shows your best against their final time.</li>
-<li>A runner with a tool run and a linked speedrun.com account gets one row. Their picked run has a SPEEDRUN.COM link beside COMPARE and WATCH.</li></ul>
-<b>Question 2, in words</b>
-<ul><li><b>A</b>: KELVINER's row is their tool run (25:40.200, rank 6). The board can then disagree with speedrun.com's own order.</li>
-<li><b>B</b>: the row shows the faster time (25:10.400, rank 3) with the speedrun.com mark, so the board's order matches speedrun.com. The picked run still shows their tool best's splits, with COMPARE and WATCH, and says which time is which.</li>
-<li><b>C</b>: the row is the speedrun.com run alone. Their tool run is not reachable from the board until it is their faster one.</li></ul>
+<b>How it reads</b>
+<ul><li>Every row is the runner's fastest verified time, so the order is speedrun.com's order plus tool runs.</li>
+<li><b>SRC</b> after a name means the time comes from speedrun.com and was not made with the tool: a final time only, no splits, no COMPARE, no WATCH. A row without the tag is a tool run with everything.</li>
+<li><b>KELVINER</b> is ranked by a speedrun.com time and also has a slower tool run. The picked run shows the ranked time and a BEST WITH THE TOOL line. SHOW TOOL RUN swaps the pane to that run, with a title that says it is not the ranked time. SHOW RANKED RUN goes back.</li>
+<li><b>BIRCHWOOD</b>'s tool run is also verified on speedrun.com. It is one plain tool row, and the picked run has a SPEEDRUN.COM link. This is what every row turns into as runners move to the tool.</li>
+<li>The DELTA column shows your best against the row's time in every case.</li></ul>
 </div>
 <script>
 const $ = id => document.getElementById(id);
-const Q = { mark: "tag", both: "mix" }; let pick = "BIRCHWOOD";
+let pick = "KELVINER", tool = false; // tool: the pane shows the picked runner's tool run instead of the ranked one
 const R = [ // t: tool best, s: speedrun.com best
-  { n: "BIRCHWOOD", t: "24:51.320" }, { n: "SAPLINGFAN", s: "24:58.010" }, { n: "KELVINER", t: "25:40.200", s: "25:10.400" },
-  { n: "TIMMYRUN", t: "25:22.750", s: "25:58.000" }, { n: "LIZARD_TTV", s: "25:31.900" }, { n: "RAFT", t: "25:49.000" },
+  { n: "BIRCHWOOD", t: "24:51.320", s: "24:51.320" }, { n: "SAPLINGFAN", s: "24:58.010" }, { n: "KELVINER", t: "25:40.200", s: "25:10.400" },
+  { n: "TIMMYRUN", t: "25:22.750" }, { n: "LIZARD_TTV", s: "25:31.900" }, { n: "RAFT", t: "25:49.000" },
   { n: "YEW_ANY", s: "26:02.330" }, { n: "STICK42", t: "26:15.800" }, { n: "CANNIBALMAIN", t: "26:30.120" }, { n: "DETER_OTHER", s: "26:41.000" } ];
 const MY = "27:41.300";
 function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("show"), 2600); }
@@ -193,28 +205,28 @@ function secs(t) { return t.split(":").reduce((a, x) => a * 60 + parseFloat(x), 
 function fmt(s) { const m = Math.floor(s / 60), r = (s % 60).toFixed(3).padStart(6, "0"); return m + ":" + r; }
 function rows() { // which time a runner's row shows
   return R.map(r => { const both = r.t && r.s, sFaster = both && secs(r.s) < secs(r.t);
-    const src = !r.t || (sFaster && Q.both !== "tool"); return { n: r.n, time: src ? r.s : r.t, src, r, both }; }).sort((a, b) => secs(a.time) - secs(b.time));
+    const src = !r.t || sFaster; return { n: r.n, time: src ? r.s : r.t, src, r, both }; }).sort((a, b) => secs(a.time) - secs(b.time));
 }
 function render() {
-  const rs = rows(), my = secs(MY), col = Q.mark === "col"; let h = "";
-  rs.forEach((x, i) => { const mark = !x.src ? "" : Q.mark === "tag" ? "<i>SPEEDRUN.COM</i>" : Q.mark === "arrow" ? "<i>&#8599;</i>" : "";
+  const rs = rows(), my = secs(MY), col = false; let h = "";
+  rs.forEach((x, i) => { const mark = x.src ? "<i>SRC</i>" : "";
     h += `<div class="entry ${x.n === pick ? "pk" : ""}" data-n="${x.n}"><span>${i + 1}</span><span>${x.n}${mark}</span>${col ? `<span class="src">${x.src ? "SPEEDRUN.COM" : ""}</span>` : ""}<span>${x.time}</span><span class="d">+${fmt(my - secs(x.time))}</span></div>`; });
   h += `<div class="entry you"><span>16</span><span>YOU</span>${col ? "<span></span>" : ""}<span>${MY}</span><span></span></div>`;
   const board = `<div class="sect">BOARD <span class="sel">TOP TIMES</span><span>RECENT</span><span>MY RUNS</span></div>
     <div class="tarea" style="height:${12 * 30 + 1}px"><div class="tb ${col ? "b5" : "b4"} board"><div class="head"><span>#</span><span>RUNNER</span>${col ? "<span>SOURCE</span>" : ""}<span>TIME</span><span>DELTA</span></div>${h}</div></div>
     <div class="more">ALL 214 RUNS ON THE WEBSITE &#8599;</div>`;
   const pi = rs.findIndex(x => x.n === pick), p = rs[pi]; let right;
-  const splits = p.r.t && (!p.src || Q.both === "mix");
+  const splits = p.r.t && (!p.src || tool);
   if (splits) { const a0 = secs(p.r.t); let sh = "";
     for (let i = 1; i <= 6; i++) { const a = a0 * i / 6, b = my * i / 6 * (i % 2 ? 0.97 : 1.02), d = b - a;
       sh += `<div class="split"><span>SPLIT ${i}</span><span>${fmt(a)}</span><span>${fmt(b)}</span><span class="${d < 0 ? "g" : "r"}">${(d < 0 ? "-" : "+") + fmt(Math.abs(d))}</span></div>`; }
-    const sub = p.src ? `BEST WITH THE TOOL ${p.r.t} &middot; ${p.time} ON SPEEDRUN.COM` : `2026-12-12 &middot; MADE WITH THE TOOL`;
-    right = `<div class="ptitle"><b>#${pi + 1}</b>${p.n}<i>${sub}</i></div>
+    const sub = p.src ? `BEST WITH THE TOOL &middot; NOT THE RANKED TIME` : `2026-12-12`;
+    right = `<div class="ptitle">${p.src ? "" : `<b>#${pi + 1}</b>`}${p.n}<i>${sub}</i></div>
       <div class="tarea" style="height:${12 * 30 + 1}px"><div class="tb s4 board"><div class="shead"><span>SPLIT</span><span>THEM</span><span>MY BEST</span><span>SEGMENT</span></div>${sh}</div></div>
-      <div class="pacts"><span>COMPARE</span><span>WATCH</span>${p.both ? "<span data-l='1'>SPEEDRUN.COM &#8599;</span>" : ""}</div>`;
-  } else right = `<div class="ptitle"><b>#${pi + 1}</b>${p.n}<i>2026-11-02 &middot; VERIFIED ON SPEEDRUN.COM</i></div>
-      <div class="tarea" style="height:${12 * 30 + 1}px"><div class="srcbody"><b>${p.time}</b>This run was not made with the tool, so there is a final time only.<br>No splits and no replay.</div></div>
-      <div class="pacts"><span data-l="1">OPEN ON SPEEDRUN.COM &#8599;</span></div>`;
+      <div class="pacts"><span>COMPARE</span><span>WATCH</span>${p.src ? "<span data-t='0'>SHOW RANKED RUN</span>" : p.both ? "<span data-l='1'>SPEEDRUN.COM &#8599;</span>" : ""}</div>`;
+  } else right = `<div class="ptitle"><b>#${pi + 1}</b>${p.n}<i>SRC &middot; 2026-11-02</i></div>
+      <div class="tarea" style="height:${12 * 30 + 1}px"><div class="srcbody"><b>${p.time}</b><span style="color:var(--grey);font-size:11px;letter-spacing:.08em">FINAL TIME ONLY</span>${p.r.t ? `<br><br>BEST WITH THE TOOL &nbsp;<span style="color:var(--white);font-variant-numeric:tabular-nums">${p.r.t}</span>` : ""}</div></div>
+      <div class="pacts"><span data-l="1">OPEN ON SPEEDRUN.COM &#8599;</span>${p.r.t ? "<span data-t='1'>SHOW TOOL RUN</span>" : ""}</div>`;
   $("content").innerHTML = `<div class="crumb" style="line-height:16px;margin-top:-15px;width:fit-content">&lsaquo; CATEGORIES</div>
     <div style="display:flex;align-items:center;gap:34px;margin-top:15px;height:40px"><div class="cname" style="flex:1">Any% (No Explosive Glitch)</div><span class="rbtn">RULES</span><div class="play">PLAY</div></div>
     <div style="display:flex;gap:30px;align-items:center;margin-top:18px;height:32px"><div class="field">DIFFICULTY <div class="dd">NORMAL</div></div><div class="field">PLANE SPAWN <div class="dd">GEESE LAKE<i>SUGGESTED</i></div></div><div class="field">COMPARE TO <div class="dd">MY BEST</div></div></div>
@@ -222,9 +234,9 @@ function render() {
     <div class="two"><div class="l">${board}</div><div class="r">${right}</div></div>`;
 }
 document.querySelectorAll(".qbar button").forEach(b => b.onclick = () => {
-  if (b.dataset.p) pick = b.dataset.p; else { Q[b.dataset.q] = b.dataset.v; document.querySelectorAll(`.qbar button[data-q="${b.dataset.q}"]`).forEach(x => x.classList.toggle("on", x === b)); }
-  render(); });
-$("frame").addEventListener("click", e => { const r = e.target.closest("[data-n]"); if (r) { pick = r.dataset.n; return render(); }
+  pick = b.dataset.p; tool = false; render(); });
+$("frame").addEventListener("click", e => { const r = e.target.closest("[data-n]"); if (r) { pick = r.dataset.n; tool = false; return render(); }
+  if (e.target.dataset.t) { tool = e.target.dataset.t === "1"; return render(); }
   if (e.target.dataset.l) toast("opens the run's page on speedrun.com in the browser"); });
 function fit() { const w = $("fit").parentNode.clientWidth - 34, s = Math.min(1, w / 1422); $("frame").style.zoom = s; $("fit").style.width = 1422 * s + "px"; $("fit").style.height = 800 * s + "px"; }
 addEventListener("resize", fit); fit(); render();

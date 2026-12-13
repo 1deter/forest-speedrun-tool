@@ -1788,3 +1788,18 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   moves to, or is also built into, the run file's Dev build. His wider
   point stands as the rule: anything needed only for development lives
   in the Dev builds, never in a release.
+- **speedrun.com rows on a board: the fastest verified time, tagged SRC**
+  (author, 2026-12-13, T-0639, docs/mocks/T-0639.html rev 3). A board
+  shows each runner's fastest verified time, true to speedrun.com's
+  order; showing the tool run instead when it is slower is "not an
+  option", and one row never mixes a speedrun.com time with another
+  run's splits (it could deceive). The mark is a grey tag after the
+  name, no SOURCE column (columns are for data a runner works with) and
+  no arrow (it reads like the website link's). The tag's text SRC; a
+  runner ranked by a speedrun.com time who also has a tool run gets a
+  BEST WITH THE TOOL line and a SHOW TOOL RUN action that swaps the
+  picked run to it ("the cleanest solution"); a tool run that is also
+  on speedrun.com is a plain tool row with the link. Okayed at rev 3,
+  which cut the text repeating the tag ("verified on speedrun.com", the
+  sentence under the time): a fact is shown once and short (ux.md 23b). His frame: tool runs are meant to become the preferred
+  way to run, so speedrun.com-only rows fade out over time.
