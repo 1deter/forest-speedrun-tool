@@ -100,7 +100,7 @@ namespace ForestOverlay.Modules
         // startup, one for every automatic refresh).
         private static readonly GUIContent TextNetwork = new GUIContent("Network");
         private static readonly GUIContent TipNetwork = new GUIContent(
-            "When the overlay asks the internet by itself. Uploads have their own switches in the Runs tab.");
+            "When the overlay asks the internet by itself, and what the website shows of your runs. Sending runs is switched in the Runs tab.");
         private static readonly GUIContent AtStartupText = new GUIContent(" Check online at startup");
         private static readonly GUIContent AtStartupNote = new GUIContent(
             "Updates and run categories, a few seconds after the game starts. " +
@@ -408,6 +408,9 @@ namespace ForestOverlay.Modules
                 if (post != _upload.PostPbs) _upload.PostPbs = post;   // logs itself
                 y += 24f;
                 y += UiText.Note(30, y, w - 42, PostPbsNote) + 6f;
+
+                // T-0736: Hold back in the default menu too (the legacy Runs layout keeps its own).
+                y = _upload.DrawHold(12f, y, w - 24f) + 6f;
 
                 // T-0652: the runner's browser signed in, for their private attempts.
                 GUI.enabled = _upload.CanSignIn;
