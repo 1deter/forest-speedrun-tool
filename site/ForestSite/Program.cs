@@ -358,7 +358,7 @@ api.MapGet("/spots", () => Results.Json(runs.Spots())).RequireRateLimiting("read
 // one (T-0194). Read-only.
 api.MapGet("/spots.txt", () => Results.Text(runs.SpotsText(), "text/plain; charset=utf-8")).RequireRateLimiting("read");
 
-api.MapGet("/spots/{id}/foseg", (string id, string? state) =>
+api.MapGet("/spots/{id}/foseg", (string id, string state) =>
     runs.SpotFoseg(id, state) is { } t ? Results.Text(t, "text/plain; charset=utf-8") : Problem(404, "no such spot")).RequireRateLimiting("read");
 
 api.MapGet("/spots/{id}", (string id) =>

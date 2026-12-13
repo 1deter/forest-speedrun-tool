@@ -1994,9 +1994,9 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - warning `Run mode: restart on death - no new game to restart; F7 starts the next.`
 - info `Run mode: the clock starts <..> and the run ends on the event <cat.EndEvent>.`
 - warning `Run mode: the new game did not start - no attempt: <error>`
-- info `<head> from the copy read this session.` *(declared)*
 - info `<head>; no site address set (Settings) - trying the kept copy.` *(declared)*
 - info `<head>; reading the spot from the site.` *(declared)*
+- info `<head><..>` *(declared)*
 - info `Run mode: <menu>.`
 - warning `Run mode: no run timer - the run spot's clock is not armed.`
 - warning `Run mode: run spot start (<how>) - no official save: <why>; kept copy: <keptWhy>.`

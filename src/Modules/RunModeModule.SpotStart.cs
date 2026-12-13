@@ -33,6 +33,9 @@ namespace ForestOverlay.Modules
         // "<spot>|<category version>|<hash>" read from the site this session: the kept copy is current.
         private readonly System.Collections.Generic.HashSet<string> _spotReadThisSession = new System.Collections.Generic.HashSet<string>();
 
+        // ... and the ones the site did not answer for: an open attempt's reset takes the kept copy.
+        private readonly System.Collections.Generic.HashSet<string> _spotSiteDown = new System.Collections.Generic.HashSet<string>();
+
         private static string SpotKey(RunCategory c) { return c.Spot + "|" + c.Version + "|" + c.StartHash; }
 
         private bool PickedIsSpot { get { return SpotStart.HasRunSpot(Picked); } }
@@ -63,14 +66,14 @@ namespace ForestOverlay.Modules
 
             string head = "Run mode: run spot start (" + how + ") - " + cat.Name + " v" + cat.Version + ", spot " + cat.Spot + ", start state " + cat.StartHash;
             // Read from the site this session (this version): the kept copy is that answer - no request.
-            if (_spotReadThisSession.Contains(SpotKey(cat)))
+            if (_spotReadThisSession.Contains(SpotKey(cat)) || (_attemptOpen && _spotSiteDown.Contains(SpotKey(cat))))
             {
                 Segment keptSeg;
                 string keptWhy;
                 RunPreset kept = ReadKept(cat, out keptSeg, out keptWhy);
                 if (kept != null)
                 {
-                    Ctx.Log.LogInfo(head + " from the copy read this session.");   // log: Run mode
+                    Ctx.Log.LogInfo(head + (_spotReadThisSession.Contains(SpotKey(cat)) ? " from the copy read this session." : " from the kept copy (the site did not answer this attempt)."));   // log: Run mode
                     LoadSpot(cat, keptSeg, kept);
                     return null;
                 }
@@ -142,15 +145,16 @@ namespace ForestOverlay.Modules
             if (preset != null)
             {
                 Ctx.Log.LogInfo("Run mode: the site's run spot was not used (" + why + ") - the kept copy is the official save.");
-                // The site did not answer: resets this session take the kept copy without waiting for it again.
-                if (siteText == null) _spotReadThisSession.Add(SpotKey(cat));
+                // The site did not answer: resets take the kept copy without waiting for it again
+                // (the attempt's own F7 / Restart; Play from the page asks the site again).
+                if (siteText == null) _spotSiteDown.Add(SpotKey(cat));
                 LoadSpot(cat, seg, preset);
                 return;
             }
             Ctx.Log.LogWarning("Run mode: run spot start (" + how + ") - no official save: " + why + "; kept copy: " + keptWhy + ".");
-            string shown = siteText == null
-                ? "the site could not be read (" + why + ") and this PC has no copy of the category's save"
-                : why;
+            string shown = siteError == null ? why
+                : _upload == null || string.IsNullOrEmpty(_upload.SiteUrl) ? "no site address is set (Settings) and this PC has no copy of the category's save"
+                : "the site could not be read (" + siteError + "), and this PC has no copy of the category's save";
             Ctx.Notice.Show("Run not started - " + shown + ".", 7f);
         }
 

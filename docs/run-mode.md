@@ -423,7 +423,7 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   session (a reset) take the kept copy with no request, and so does a
   start the site cannot answer (or answers with another save) while the
   copy is still the official save (a site that did not answer is not
-  asked again on that session's resets). When neither is, nothing starts
+  asked again on that attempt's resets; Play from the page asks again). When neither is, nothing starts
   and a notice says why. The site's read names the save
   (`foseg?state=<starthash>`): the newest route holding that start state,
   since an official run makes a route of its own (the category's end)
