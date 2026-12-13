@@ -1028,6 +1028,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             ? "The game's own cheats were off, apart from the ones Creative mode turns on itself."
             : "The game's own cheats were off."));
         foreach (string s in r.Cheats) f.Add(new("bad", "A game cheat was on: " + s + "."));
+        if (r.Creative && r.CreativeEnemies == "yes") f.Add(new("note", "Enemies were on in Creative (the game's own option)."));   // T-0708
 
         f.AddRange(Categories.Judge(r, category));
 

@@ -629,6 +629,38 @@ namespace ForestOverlay.Game
             catch (Exception) { return false; }
         }
 
+        // PlayerPreferences.AllowEnemiesCreative: Creative's "allow
+        // enemies" option, read by Cheats.NoEnemies (IL; read False live on
+        // the author's game, game-notes *A Creative new game*). A field or a
+        // property, whichever the type has.
+        private static FieldInfo _enemiesField;
+        private static PropertyInfo _enemiesProp;
+        private static bool _enemiesResolved;
+
+        /// Creative's "allow enemies" option: "yes", "no", or "" when it
+        /// cannot be read (T-0708).
+        public static string AllowEnemiesCreative()
+        {
+            if (!_enemiesResolved)
+            {
+                _enemiesResolved = true;
+                Type t = GameBridge.FindGameType("PlayerPreferences");
+                const BindingFlags stat = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+                if (t != null)
+                {
+                    _enemiesField = t.GetField("AllowEnemiesCreative", stat);
+                    if (_enemiesField == null) _enemiesProp = t.GetProperty("AllowEnemiesCreative", stat);
+                }
+            }
+            try
+            {
+                object v = _enemiesField != null ? _enemiesField.GetValue(null)
+                         : _enemiesProp != null ? _enemiesProp.GetValue(null, null) : null;
+                return v is bool ? ((bool)v ? "yes" : "no") : "";
+            }
+            catch (Exception) { return ""; }
+        }
+
         /// GameSetup.Difficulty ("Peaceful", "Normal", "Hard"; "" unread).
         public static string Difficulty()
         {

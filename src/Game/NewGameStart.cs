@@ -199,6 +199,8 @@ namespace ForestOverlay.Game
             {
                 // The menu's Creative button is SetGameType(Creative) + OnNewGame(Peaceful) (IL, T-0695);
                 // the cheats the mode owns come from GameMode_Creative at Activation: nothing clears them after.
+                // No AccountInfo.StoryCompleted check: the menu hides Creative until the story is done, the tool
+                // does not (author, 2026-12-13, T-0708; decisions.md *Play starts Creative ...*).
                 bool creative;
                 string load = RunPreset.LoadDifficulty(_preset.NewGameDifficulty, out creative);
                 _setGameType.Invoke(null, new[] { Enum.Parse(_gameTypes, creative ? "Creative" : "Standard") });

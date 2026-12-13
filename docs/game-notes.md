@@ -2499,7 +2499,10 @@ game's: inferred, not measured).
 **Where the mode is read back** (IL). `GameSetup.IsCreativeGame` is `Game
 == 2`; ForestOverlay's report reads that property
 (`Game/RunIntegrity.IsCreative`; `Describe` gave "Peaceful, Creative"
-live). Its readers: `Cheats.NoEnemies` (`NoEnemiesInternal`, or Peaceful
+live), and in Creative `PlayerPreferences.AllowEnemiesCreative`
+(`RunIntegrity.AllowEnemiesCreative`, T-0708; read False over the bridge
+below - whether it is a field or a property was not noted, so the plugin
+takes either). Its readers: `Cheats.NoEnemies` (`NoEnemiesInternal`, or Peaceful
 outside Creative, or Creative with `PlayerPreferences.AllowEnemiesCreative`
 off), `mutantController.RefreshMaxActiveMutants`, `MenuOptions` (`OnEnable`,
 `OnChangePreset`, `CopySettingsFromGUI`: the enemies option),
