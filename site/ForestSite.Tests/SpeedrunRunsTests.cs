@@ -84,12 +84,13 @@ public sealed class SpeedrunRunsTests : IDisposable
     {
         public readonly List<string> Urls = new();
         public bool Fail;
+        public bool Gone;   // speedrun.com no longer lists cat1
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             string url = request.RequestUri!.ToString();
             Urls.Add(url);
             if (Fail) return Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
-            string body = url.Contains("/leaderboards/") ? Leaderboard : @"{ ""data"": [
+            string body = url.Contains("/leaderboards/") ? Leaderboard : Gone ? @"{ ""data"": [] }" : @"{ ""data"": [
               { ""id"": ""cat1"", ""type"": ""per-game"", ""variables"": { ""data"": [
                 { ""id"": ""var1"", ""is-subcategory"": true, ""values"": { ""values"": { ""val1"": { ""label"": ""Normal"" } } } } ] } } ] }";
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body, Encoding.UTF8, "application/json") });
@@ -124,6 +125,25 @@ public sealed class SpeedrunRunsTests : IDisposable
         fake.Fail = true;
         await Assert.ThrowsAnyAsync<Exception>(() => src.Poll(http, categories));
         Assert.Equal(4, src.Runs("any-normal").Count);
+
+        // The category's source is gone from speedrun.com: its stored runs go, so the board stops ranking them.
+        fake.Fail = false; fake.Gone = true;
+        var gone = await src.Poll(http, categories);
+        Assert.Equal(new[] { "any-normal: not on speedrun.com any more, its runs cleared" }, gone);
+        Assert.Empty(src.Runs("any-normal"));
+    }
+
+    [Fact]
+    public void Merge_ARunnerLinkedFromTwoAccounts_KeepsTheFasterAccountsLink()
+    {
+        // uAAA (run1, 1201.5 s) and uBBB (run4, 1500.25 s) both link to r-TOOL1; Charlie stays apart.
+        string Link(string id) => id == "uAAA" || id == "uBBB" ? "r-TOOL1" : null;
+        foreach (var tool in new[] { new SpeedrunRuns.ToolRun[0], new[] { Tool("a1", "r-TOOL1", "Tooler", 1_600_000) } })
+        {
+            var rows = SpeedrunRuns.Merge(tool, Fixture(), Link);
+            var own = Assert.Single(rows, r => r.RunnerId == "r-TOOL1");
+            Assert.Equal(("run1", "Alpha"), (own.SrcRunId, own.Name));
+        }
     }
 
     private static SpeedrunRuns.ToolRun Tool(string attempt, string runner, string name, long ms) =>
@@ -189,6 +209,11 @@ public sealed class SpeedrunRunsTests : IDisposable
         Assert.All(runs, r => Assert.Equal(("speedrun.com", ""), ((string)r!["source"]!, (string)r["id"]!)));
         Assert.Equal("https://www.speedrun.com/the_forest/run/run1", (string)runs[0]!["srcUrl"]!);
         Assert.Equal("", (string)runs[0]!["verdict"]!);
+        // One difficulty's board of several: speedrun.com's runs (the whole category's) are not ranked in.
+        Assert.True(with["difficulties"]!.AsArray().Count > 1);
+        string one = (string)with["difficulties"]!.AsArray()[0]!;
+        var oneBoard = JsonNode.Parse(await http.GetStringAsync("/api/categories/any-normal/board?speedrun=1&difficulty=" + one))!;
+        Assert.DoesNotContain("speedrun.com", oneBoard.ToJsonString());
         // The plugin's text board never carries them, even asked.
         Assert.DoesNotContain("Alpha", await http.GetStringAsync("/api/categories/any-normal/board.txt?speedrun=1"));
     }

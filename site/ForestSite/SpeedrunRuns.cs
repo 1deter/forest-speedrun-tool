@@ -185,7 +185,12 @@ CREATE INDEX IF NOT EXISTS speedrun_runs_category ON speedrun_runs (category_id)
         Exception first = null;
         foreach (var cat in wanted)
         {
-            if (!targets.TryGetValue(cat.Source, out var t)) continue;
+            if (!targets.TryGetValue(cat.Source, out var t))
+            {
+                // Gone from speedrun.com's list: its stored runs go too, so the board stops ranking them.
+                if (Runs(cat.Id).Count > 0) { Store(cat.Id, new List<SrcRun>()); done.Add(cat.Id + ": not on speedrun.com any more, its runs cleared"); }
+                continue;
+            }
             try
             {
                 if (pause is { } p && done.Count > 0) await Task.Delay(p);
@@ -266,11 +271,13 @@ CREATE INDEX IF NOT EXISTS speedrun_runs_category ON speedrun_runs (category_id)
                 string key = p.Id.Length > 0 ? "u:" + p.Id : "g:" + p.Name.ToLowerInvariant();
                 if (!best.ContainsKey(key)) best[key] = (r, p);
             }
-        foreach (var (key, (r, p)) in best.OrderBy(kv => kv.Key, StringComparer.Ordinal))
+        // Fastest first, so a runner linked from two speedrun.com accounts keeps the faster one's link.
+        foreach (var (key, (r, p)) in best.OrderBy(kv => kv.Value.run.TimeMs).ThenBy(kv => kv.Key, StringComparer.Ordinal))
         {
             string runner = p.Id.Length > 0 ? link?.Invoke(p.Id) : null;
             if (!string.IsNullOrEmpty(runner) && rows.TryGetValue("t:" + runner, out var own))
             {
+                if (own.SrcRunId.Length > 0) continue;   // already linked from a faster account
                 own.Name = p.Name;
                 own.SrcPlayerId = p.Id;
                 own.SrcRunId = r.Id;
@@ -294,6 +301,4 @@ CREATE INDEX IF NOT EXISTS speedrun_runs_category ON speedrun_runs (category_id)
     /// The runs for a category's board, merged with `tool`.
     public List<MergedRow> MergedBoard(string categoryId, IEnumerable<ToolRun> tool) => Merge(tool, Runs(categoryId), _link);
 
-    public static string Iso(long ms) =>
-        DateTimeOffset.FromUnixTimeMilliseconds(ms).UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
 }

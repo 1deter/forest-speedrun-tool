@@ -562,7 +562,11 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     {
         var b = CategoryBoardOf(categoryId, difficulty, view, runner, OfficialRead);
         if (b == null) return null;
-        if (speedrun != null && b.Board.View == CategoryBoard.Top) return MergedView(b, speedrun, runner);
+        // speedrun.com's runs are the whole category's (they carry no difficulty): they rank in
+        // only on a board that holds the whole category - no difficulty picked, or a category
+        // with one difficulty - never on one difficulty's board of several (T-0639 review).
+        bool wholeCategory = string.IsNullOrEmpty(b.Board.Difficulty) || b.Offered.Length <= 1;
+        if (speedrun != null && b.Board.View == CategoryBoard.Top && wholeCategory) return MergedView(b, speedrun, runner);
         object Run(CategoryRun r) => r == null ? null : new
         {
             rank = r.Rank, id = r.AttemptId, runner = r.RunnerId, name = r.Name, timerMs = r.TimerMs, at = Iso(r.SetMs),

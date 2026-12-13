@@ -931,17 +931,21 @@ board page shows all of it.
   `categories?embed=variables` read) and replaces that category's rows in
   `speedrun_runs` (run id, category, players as JSON `{id, name}` - id `""`
   for a guest -, time ms, date, weblink). Only `verified` runs; a failed
-  read is logged and keeps the stored rows. The API shape in the code and
+  read is logged and keeps the stored rows; a source speedrun.com no longer
+  lists has its rows cleared. The API shape in the code and
   tests is from speedrun.com's docs, not a recorded response (the build
   container cannot reach speedrun.com): the first live poll is the proof.
   The pure `SpeedrunRuns.Merge` ranks them in with the tool bests: one row
   per runner (their best), a linked runner (a lookup passed in; nobody is
-  linked until T-0653 adds the store) is one row - the tool run
+  linked until T-0653 adds the store; linked from two accounts, the faster
+  account's link) is one row - the tool run
   (speedrun.com link kept, speedrun.com's name; a faster speedrun.com time
   winning the row instead is a parked question); unlinked runners stay apart; a guest is a row by name; a
   co-op run is a row for each player. Rows from speedrun.com carry the final
   time only (no replay, verdict or splits). **Opt-in:** `GET
-  /api/categories/<id>/board?speedrun=1` (top view) returns the merged rows
+  /api/categories/<id>/board?speedrun=1` (top view, and only on a board
+  holding the whole category - no difficulty picked, or a category with one
+  difficulty: speedrun.com's runs carry no difficulty) returns the merged rows
   (`source` `tool` / `speedrun.com`, `srcUrl`, `srcRun`); without it, and in
   `board.txt` always, nothing changes. The pages' row look waits for a mock.
 - Tested: `CategoryBoardTests` (format), `AttemptTests.CategoryBoard_*`
