@@ -52,10 +52,11 @@ namespace ForestOverlay.Game
         private GameObject _pause, _panelMain, _entry;
         private string _closeBy = "Esc";   // what asked the close: Esc (default, the game's key), BACK, F2
         private bool _tried, _menuWasOn, _pendingBack, _pendingLeave, _pendingCloseShown, _pendingLeaveShown, _slidePending;
-        // F2 slid the game's list out itself (it was in when F2 paused). False when the game
-        // reopened its pause menu on a sub-page (OPTIONS, left with Esc: Panel - Main is already
-        // out): sliding the list back in then drew it over that page (T-0742).
-        private bool _slidByHotkey;
+        // The game's list was already out when the overlay opened (the pause menu was on its
+        // OPTIONS page: opened there by F2, or reopened there after an Esc out of it). The
+        // overlay then neither slides it out nor back: sliding it back in drew it over that
+        // page (T-0742).
+        private bool _listWasOut;
         private Component _tween;
         private Harmony _harmony;
 
@@ -83,7 +84,8 @@ namespace ForestOverlay.Game
             if (MenuClose.PauseMenuOpen())
             {
                 _back.Open();
-                ListOut();
+                _listWasOut = ListIsOut();
+                if (!_listWasOut) ListOut();
                 _log.LogInfo("PauseEntry: opened by F2 over the pause menu");
                 _open();
                 return true;
@@ -110,8 +112,7 @@ namespace ForestOverlay.Game
         // F2's pause ends: the list slides back (so the next pause does not open with it out) and the game unpauses.
         private void EndHotkeyPause(string by)
         {
-            if (_slidByHotkey) ListBack();
-            _slidByHotkey = false;
+            ListBackIfOurs();
             MenuClose.TogglePause();
             _log.LogInfo("PauseEntry: " + by + " - back to the game");
         }
@@ -211,7 +212,7 @@ namespace ForestOverlay.Game
                     {
                         _close();
                         _log.LogInfo("PauseEntry: menu closed with the overlay open - the list comes back.");
-                        ListBack();
+                        ListBackIfOurs();
                     }
                     else if (_back.ReopenPending)
                     {
@@ -231,14 +232,14 @@ namespace ForestOverlay.Game
                 // Only a list that is in is slid out (and later back): the game may reopen its
                 // pause menu on the OPTIONS page, its list already out (T-0742).
                 _slidePending = false;
-                _slidByHotkey = _panelMain != null && _panelMain.activeSelf;
-                if (_slidByHotkey) ListOut();
+                _listWasOut = ListIsOut();
+                if (!_listWasOut) ListOut();
             }
 
             if (opening && _back.MenuOpened())
             {
                 // Closed in the overlay: back in it, the list slid out as for OPTIONS.
-                ListOut();
+                if (!_listWasOut) ListOut();
                 _open();
                 _log.LogInfo("PauseEntry: reopened in the overlay");
                 return;
@@ -262,7 +263,7 @@ namespace ForestOverlay.Game
                 else
                 {
                     _log.LogInfo("PauseEntry: back");
-                    ListBack();
+                    ListBackIfOurs();
                 }
             }
             else if (_back.OverlayOpen && !_shown())
@@ -273,7 +274,7 @@ namespace ForestOverlay.Game
                 else
                 {
                     _log.LogInfo("PauseEntry: back");
-                    ListBack();
+                    ListBackIfOurs();
                 }
             }
         }
@@ -281,7 +282,7 @@ namespace ForestOverlay.Game
         private void Forget()
         {
             _hud = null; _pause = null; _panelMain = null; _entry = null; _tween = null;
-            _tried = false; _slidByHotkey = false; _pendingBack = false; _pendingLeave = false; _pendingLeaveShown = false; _pendingCloseShown = false;
+            _tried = false; _listWasOut = false; _pendingBack = false; _pendingLeave = false; _pendingLeaveShown = false; _pendingCloseShown = false;
             _back.Closed();
         }
 
@@ -399,8 +400,18 @@ namespace ForestOverlay.Game
             PauseMenuEntry e = _active;
             if (e == null) return;
             e._back.Open();
+            e._listWasOut = false;   // clicked in the list: its own tween slides it out
             e._log.LogInfo("PauseEntry: opened");
             e._open();
+        }
+
+        private bool ListIsOut() { return _panelMain != null && !_panelMain.activeSelf; }
+
+        // Back from the overlay: the list comes back only if the overlay slid it out (T-0742).
+        private void ListBackIfOurs()
+        {
+            if (!_listWasOut) ListBack();
+            _listWasOut = false;
         }
 
         // The list slides back in, as OPTIONS' BACK does.
