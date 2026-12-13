@@ -316,6 +316,7 @@ namespace ForestOverlay.Core
         private int _resizeWidget = -1;
         private float _resizeStartScale, _resizeStartW, _resizeAspect;
         private Vector2 _resizeStartMouse;
+        private Rect _resizeStartRect;
         private int _resizeEdges;
         private int _pullLine = -1;        // a column value pressed, not yet dragged out
         private Vector2 _pullStart, _pullOffset;
@@ -506,6 +507,7 @@ namespace ForestOverlay.Core
                         _resizeStartScale = w.Scale;
                         _resizeStartW = width;
                         _resizeAspect = rect.height > 0f ? width / rect.height : 1f;
+                        _resizeStartRect = rect;
                         _resizeStartMouse = e.mousePosition;
                     }
                     else
@@ -534,6 +536,14 @@ namespace ForestOverlay.Core
                         float grow = (_resizeEdges & 1) != 0 ? d.x : (_resizeEdges & 4) != 0 ? -d.x
                                    : ((_resizeEdges & 2) != 0 ? d.y : -d.y) * _resizeAspect;
                         w.Scale = HudLayout.ScaleFromDrag(_resizeStartScale, _resizeStartW, _resizeStartW + grow);
+                        // The left or top edge follows the mouse: the opposite edge stays put.
+                        if ((_resizeEdges & 12) != 0 && _resizeStartScale > 0f)
+                        {
+                            UiScale ui = _settings.Ui;
+                            float k = w.Scale / _resizeStartScale;
+                            if ((_resizeEdges & 4) != 0) w.X = ui.ToRefX(Mathf.Max(0f, _resizeStartRect.xMax - _resizeStartRect.width * k));
+                            if ((_resizeEdges & 8) != 0) w.Y = ui.ToRefY(Mathf.Max(0f, _resizeStartRect.yMax - _resizeStartRect.height * k));
+                        }
                         e.Use();
                     }
                     break;
@@ -553,7 +563,7 @@ namespace ForestOverlay.Core
                         }
                         w.X = Mathf.Round(w.X);
                         w.Y = Mathf.Round(w.Y);
-                        Save();   // once per gesture
+                        Save();   // once per gesture (a resize from the left or top moved it too)
                         if (_log != null)
                             _log.LogInfo("HUD widget '" + HudLines.All[line].Name + "' " + (moved ? "moved to (" + Mathf.RoundToInt(w.X) + ", " + Mathf.RoundToInt(w.Y) + ")" : "scaled to " + w.Scale.ToString("0.##")) + ".");
                         e.Use();

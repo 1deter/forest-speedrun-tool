@@ -691,7 +691,10 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
     placed in the timer) is one list the runner orders. The timer stays
     on screen while the finish screen is picked. "Timer" / "Splits
     panel" and "Finish screen" / "Results panel" are the same things;
-    the name is not a concern. Not settled: the resize handle's look.
+    the name is not a concern. The resize handle (the author, later the
+    same day, mock rev 3b): no yellow square; the picked element has a
+    dashed accent frame and any edge or corner of it sizes it; elements
+    not picked have no frame.
 - **Edit HUD snapping** (author, 2026-10-11, T-0020): a dragged piece (a
   placed value, the column, the splits / results panels) snaps within ~8
   px to the screen's 25 / 50 / 75 % lines and to the other pieces' edges

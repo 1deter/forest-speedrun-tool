@@ -667,7 +667,8 @@ namespace ForestOverlay
                     widgets.ColumnLineEvent(new Rect(x, ly, _colW[i], _colH[i]), li, blocked);
                     ly += _colH[i];
                 }
-                HandleHudDrag(grip, col, s);
+                // The grip is the values' page's (T-0743: an element not picked has no frame or handle).
+                if (widgets.ValuesPicked || _hudDragging) HandleHudDrag(grip, col, s);
             }
             else if (_hudDragging) EndHudDrag(col, s);
 

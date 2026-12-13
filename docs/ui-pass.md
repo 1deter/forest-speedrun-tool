@@ -179,7 +179,7 @@ Down scroll. The live delta is its own task, T-0745.
 
 | Frame | State | Tasks, mocks |
 |---|---|---|
-| 3.1 The mode itself: dragging values and panels, corner snaps, the key list (`Core/HudWidgets`) | build. The picked element outlined in the accent, the others dim; SAMPLE numbers when it has nothing to show; the resize square unchanged until the author has tried it | T-0743, `docs/mocks/T-0712-edithud.html` rev 1b; I-0031, T-0581, T-0586 |
+| 3.1 The mode itself: dragging values and panels, corner snaps, the key list (`Core/HudWidgets`) | build. The picked element in a dashed accent frame sized from any edge or corner, the others with no frame (mock rev 3b: no resize square); SAMPLE numbers when it has nothing to show | T-0743, `docs/mocks/T-0712-edithud.html` rev 1b; I-0031, T-0581, T-0586 |
 | 3.2 The side list: Timer, Finish screen, Values, Inputs (`Core/HudWidgets.Pages`) | build. A narrow list at the left, to the right while the picked element is under it | T-0743 |
 | 3.3 Profiles (`Core/HudWidgets.Profiles`) | build. Behind the profile row: the profiles, New / Duplicate / Rename / Delete / Reset | T-0743 |
 | 3.4 Panel options: splits options, results options, input tiles | build: the Timer and Finish screen pages, a value's page (T-0743); the Inputs page with raw keys is T-0746 (today's tiles editor until then) | T-0743, T-0746; I-0066, I-0062, T-0356 |
