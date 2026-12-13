@@ -389,7 +389,7 @@ namespace ForestOverlay.Tests
             int problems = 0;
             for (int g = 0; g < zips.Count; g++)
             {
-                Assert.Equal("_p" + (g + 1), zips[g].Suffix);
+                Assert.Equal("_p" + (g + 1) + "of" + zips.Count, zips[g].Suffix);
                 Assert.Equal(1, CountNamed(zips[g], "logs/a.log"));
                 Assert.Equal(1, CountNamed(zips[g], "problems/1-" + zips[g].Meta.Problems[0].Fingerprint + "/problem.txt"));
                 Assert.True(ProblemRules.Total(zips[g].Items) <= ProblemRules.ZipCapBytes);
@@ -465,7 +465,60 @@ namespace ForestOverlay.Tests
             Assert.False(ProblemFiles.IsDone(stem, new string[0]));
             Assert.False(ProblemFiles.IsDone(stem, new string[] { "20261211_101010_001_bundle.zip", stem + ".zip.meta" }));
             Assert.True(ProblemFiles.IsDone(stem, new string[] { stem + ".zip" }));
-            Assert.True(ProblemFiles.IsDone(stem, new string[] { stem + "_p1.zip", stem + "_p2.zip" }));
+            Assert.True(ProblemFiles.IsDone(stem, new string[] { stem + "_p1of2.zip", stem + "_p2of2.zip" }));
+            Assert.True(ProblemFiles.IsDone(stem, new string[] { stem + "_p1.zip" }));   // v0.24.459 and older: no count
+        }
+
+        [Fact]
+        public void ASplitBundleStoppedBetweenTwoPartsIsMadeAgainAndItsPartsGo()
+        {
+            // T-0621: the worker wrote _p1of3 and the game quit before _p2of3.
+            string stem = "20261211_101010_000_bundle";
+            string[] pending = { stem + "_p1of3.zip", stem + "_p1of3.zip.meta", "20261211_101010_001_bundle_p2of2.zip" };
+            Assert.False(ProblemFiles.IsDone(stem, pending));
+            Assert.Equal(new List<string> { stem + "_p1of3.zip" }, ProblemFiles.StrayParts(stem, pending));
+            Assert.False(ProblemFiles.IsDone(stem, new string[] { stem + "_p1of3.zip", stem + "_p3of3.zip" }));
+            Assert.True(ProblemFiles.IsDone(stem, new string[] { stem + "_p3of3.zip", stem + "_p1of3.zip", stem + "_p2of3.zip" }));
+            Assert.False(ProblemFiles.IsDone(stem, new string[] { stem + "_pxof3.zip", stem + "_p2of1.zip" }));
+        }
+
+        [Fact]
+        public void AFailedBundlePutBackIntoAFullOneKeepsEveryProblemAndGoesInBatches()
+        {
+            // T-0621: the open bundle filled to 30 while the closing one was being made; that one failed.
+            ProblemBundle open = new ProblemBundle();
+            for (int i = 0; i < ProblemBundle.MaxProblems; i++) open.Add(Item("n" + i, "ERROR n" + i), 500.0);
+            ProblemBundle failed = new ProblemBundle();
+            for (int i = 0; i < 5; i++) failed.Add(Item("f" + i, "ERROR f" + i), 0.0);
+            failed.Add(Item("n0", "ERROR n0"), 0.0);   // in both: once
+            open.PutBack(failed, 1000.0, 1);
+            Assert.Equal(ProblemBundle.MaxProblems + 5, open.Problems.Count);
+            Assert.True(open.Due(1000.0, false));
+            Assert.False(open.Add(Item("new", "ERROR new"), 1000.0));   // a new problem still stops at full
+
+            ProblemBundle back = ProblemBundle.Parse(open.Write());   // a quit now: open.txt keeps them all
+            Assert.Equal(ProblemBundle.MaxProblems + 5, back.Problems.Count);
+
+            ProblemBundle first = open.TakeBatch();
+            Assert.Equal(ProblemBundle.MaxProblems, first.Problems.Count);
+            Assert.Equal(5, open.Problems.Count);
+            Assert.True(open.Due(1000.0, false));   // the rest is still due: it goes next
+            ProblemBundle second = open.TakeBatch();
+            Assert.Equal(5, second.Problems.Count);
+            Assert.False(open.Open);
+        }
+
+        [Fact]
+        public void ALaunchKeepsAnOpenAndAClosingBundleWhenTogetherTheyPassThirty()
+        {
+            ProblemBundle open = new ProblemBundle();
+            for (int i = 0; i < 25; i++) open.Add(Item("o" + i, "ERROR o" + i), 0.0);
+            ProblemBundle closing = new ProblemBundle();
+            for (int i = 0; i < 10; i++) closing.Add(Item("c" + i, "ERROR c" + i), 0.0);
+            ProblemBundle launch = new ProblemBundle();
+            launch.Absorb(ProblemBundle.Parse(open.Write()), 5.0);
+            Assert.Equal(10, launch.Absorb(ProblemBundle.Parse(closing.Write()), 5.0));
+            Assert.Equal(35, launch.Problems.Count);
         }
 
         [Fact]

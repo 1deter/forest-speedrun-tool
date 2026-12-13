@@ -63,7 +63,7 @@ try {
         Write-Host "Deployed the $Configuration build (run file + practice file) -> $pluginDir" -ForegroundColor Green
     }
 
-    # Shipped data (collectibles/, locations/) is embedded in the DLL and
+    # Shipped data (collectibles/) is embedded in the DLL and
     # written out by the plugin on startup - see src/Data/ShippedData.cs.
     # Nothing to sync here; a drop-in install behaves exactly like this one.
 }

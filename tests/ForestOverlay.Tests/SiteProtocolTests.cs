@@ -11,6 +11,53 @@ namespace ForestOverlay.Tests
     public class SiteProtocolTests
     {
         [Fact]
+        public void HoldBack_UrlsAndBodies()
+        {
+            Assert.Equal("https://x.test/api/held", SiteProtocol.HeldUrl("https://x.test/"));
+            Assert.Equal("https://x.test/api/held/release", SiteProtocol.ReleaseUrl("https://x.test", false));
+            Assert.Equal("https://x.test/api/held/release?discord=1", SiteProtocol.ReleaseUrl("https://x.test", true));
+            Assert.Equal("https://x.test/api/attempts/a-1/log", SiteProtocol.AttemptLogUrl("https://x.test", "a-1", false));
+            Assert.Equal("https://x.test/api/attempts/a-1/log?hold=1", SiteProtocol.AttemptLogUrl("https://x.test", "a-1", true));
+            Assert.DoesNotContain("hold", SiteProtocol.AttemptStartBody("a-1", "any", "s-1"));
+            Assert.Equal("{\"attempt\":\"a-1\",\"category\":\"any\",\"spot\":\"s-1\",\"hold\":true}",
+                SiteProtocol.AttemptStartBody("a-1", "any", "s-1", true));
+        }
+
+        [Fact]
+        public void HoldBack_ParsesTheCounts()
+        {
+            int r, a;
+            Assert.True(SiteProtocol.HeldCounts("{\"runs\":3,\"attempts\":1}", out r, out a));
+            Assert.Equal(3, r); Assert.Equal(1, a);
+            Assert.False(SiteProtocol.HeldCounts("{\"error\":\"x\"}", out r, out a));
+            Assert.False(SiteProtocol.HeldCounts(null, out r, out a));
+            Assert.Equal(0, r);
+        }
+
+        [Fact]
+        public void HoldBack_Words()
+        {
+            Assert.Equal("Held back: 3 runs on the website, not shown yet.", SiteProtocol.HeldStatusWords(3));
+            Assert.Equal("Held back: 1 run on the website, not shown yet.", SiteProtocol.HeldStatusWords(1));
+            Assert.Equal("Held back: your next runs will not be shown.", SiteProtocol.HeldStatusWords(0));
+            Assert.Equal("Click again to show 3 held runs", SiteProtocol.HeldConfirmWords(3));
+            Assert.Equal("Click again to show your held runs", SiteProtocol.HeldConfirmWords(-1));
+            Assert.Equal("Shown: 3 runs are on the website's lists now.", SiteProtocol.HeldShownWords(3));
+            Assert.Equal("Shown: 1 run is on the website's lists now.", SiteProtocol.HeldShownWords(1));
+        }
+
+        [Fact]
+        public void HoldBack_ABundleHeaderIsReadWithoutParsing()
+        {
+            var b = new SegmentBundle { Segment = new Segment { Id = "s-0123456789ab", Name = "x" }, Hold = true };
+            Assert.True(SegmentBundle.IsHeld(b.Write()));
+            Assert.True(SegmentBundle.IsHeld(b.Write().Substring(0, 120)));
+            b.Hold = false;
+            Assert.False(SegmentBundle.IsHeld(b.Write()));
+            Assert.False(SegmentBundle.IsHeld(""));
+        }
+
+        [Fact]
         public void StartStateResend_AddsOnlyTheRoutesOwnState()
         {
             var state = new SavestateFile { Name = "boost", Level = "TheForest", Data = "level data" };
@@ -80,6 +127,29 @@ namespace ForestOverlay.Tests
             string json = "{\"added\":[12,13],\"existing\":[],\"skipped\":[\"attempt 2: x\"]}";
             Assert.Equal(new long[] { 12, 13 }, SiteProtocol.Ids(json, "added").ToArray());
             Assert.Empty(SiteProtocol.Ids(json, "existing"));
+        }
+
+        [Fact]
+        public void RunsUrl_SaysDiscordOnlyWhenTheRunnerSwitchedItOn()   // T-0479
+        {
+            Assert.Equal("https://x.test/api/runs", SiteProtocol.RunsUrl("https://x.test/", false));
+            Assert.Equal("https://x.test/api/runs?discord=1", SiteProtocol.RunsUrl("https://x.test", true));
+        }
+
+        [Fact]
+        public void SignInUrl_PutsTheCodeInTheFragment_RefusesAnythingElse()   // T-0652
+        {
+            Assert.Equal("https://x.test/signin#fs_0123abcd", SiteProtocol.SignInUrl("https://x.test/", "fs_0123abcd"));
+            Assert.Null(SiteProtocol.SignInUrl("https://x.test", null));
+            Assert.Null(SiteProtocol.SignInUrl("https://x.test", "fs_"));
+            Assert.Null(SiteProtocol.SignInUrl("https://x.test", "fs_12/../admin"));
+            Assert.Null(SiteProtocol.SignInUrl("https://x.test", "ft_0123abcd"));   // a token is never put in a URL
+        }
+
+        [Fact]
+        public void RekeyBody_NamesTheNewId()   // T-0478, the site's /api/runner/rekey
+        {
+            Assert.Equal("{\"runner\":\"r-0123456789abcdef\"}", SiteProtocol.RekeyBody("r-0123456789abcdef"));
         }
 
         [Fact]

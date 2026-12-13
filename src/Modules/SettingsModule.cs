@@ -106,6 +106,18 @@ namespace ForestOverlay.Modules
             "Updates and run categories, a few seconds after the game starts. " +
             "Off: nothing is asked at startup. Takes effect at the next start.");
         private static readonly GUIContent RefreshText = new GUIContent(" Refresh lists automatically");
+        // T-0479: Discord posts of a PB are the runner's choice, off by default.
+        private static readonly GUIContent PostPbsText = new GUIContent(" Post my personal bests to Discord");
+        private static readonly GUIContent PostPbsNote = new GUIContent(
+            "When a run you upload is a new personal best, the website posts it in its Discord channel. " +
+            "Off: the run is on the website only. Needs uploads on (Runs tab).");
+        // T-0652: sign the runner's browser in on the website.
+        private static readonly GUIContent SignInText = new GUIContent("Sign in on the website");
+        private static readonly GUIContent SignInNote = new GUIContent(
+            "Opens the website in your browser, signed in as you, so your reset and unfinished attempts open there " +
+            "(they are private: only you see them). There you can link your speedrun.com account, to sign in on other browsers too.");
+        private static readonly GUIContent SignInNoteNoToken = new GUIContent(
+            "Needs uploads on (Runs tab) and one run or attempt sent, so the website knows this game.");
         // T-0475: the update channel (wording: author, 2026-12-09).
         private static readonly GUIContent TestVersionsText = new GUIContent(" Test versions");
         private static readonly GUIContent TestVersionsNote = new GUIContent(
@@ -346,6 +358,8 @@ namespace ForestOverlay.Modules
             if (map.AwaitingRebind != null) CaptureKey(map, false, false);
         }
 
+        private RunUploadModule _upload;
+
         private float DrawNetwork(float y, float w)
         {
             NetworkSwitches net = Ctx.Network;
@@ -375,6 +389,24 @@ namespace ForestOverlay.Modules
             }
             y += 24f;
             y += UiText.Note(30, y, w - 42, TestVersionsNote) + 6f;
+
+            if (_upload == null) _upload = Host.Find<RunUploadModule>();
+            if (_upload != null)
+            {
+                bool post = UiKit.Toggle(new Rect(12, y, w - 24, 22), _upload.PostPbs, PostPbsText);
+                if (post != _upload.PostPbs) _upload.PostPbs = post;   // logs itself
+                y += 24f;
+                y += UiText.Note(30, y, w - 42, PostPbsNote) + 6f;
+
+                // T-0652: the runner's browser signed in, for their private attempts.
+                GUI.enabled = _upload.CanSignIn;
+                if (WinPx.Button(new Rect(12, y, 190, 22), SignInText)) _upload.SignInOnSite();
+                GUI.enabled = true;
+                y += 26f;
+                y += UiText.Note(30, y, w - 42, _upload.CanSignIn ? SignInNote : SignInNoteNoToken);
+                // What the last click did stays on screen (a hover note would hide a failure).
+                y += UiText.Draw(30, y, w - 42, _upload.SignInStatus) + 6f;
+            }
             return y;
         }
 
@@ -400,6 +432,8 @@ namespace ForestOverlay.Modules
             // Where the click was: the prompt / result under the button.
             y = DrawPrompt(y, w, map, false, _prompt);
 
+            y = DrawHoldSettings(y, w, map);
+
             // The runner's keys under short headings (T-0263); the
             // developer keys are in the Developer tab.
             for (int o = 0; o < KeyGroups.Order.Length; o++)
@@ -411,6 +445,57 @@ namespace ForestOverlay.Modules
                 y = DrawBindRows(y, w, map, g) + 4f;
             }
             return y + 2f;
+        }
+
+        // Hold to restart (T-0516, author 2026-12-12: settings, defaults 30 s /
+        // 0.5 s). Steps, so a click writes the config once.
+        private static readonly GUIContent HoldAfterTip = new GUIContent(
+            "Past this far into an attempt, Restart, Abort run and the new-game F7 fire only when held " +
+            "(with the practice file, Restart from checkpoint too, counted from the checkpoint once you are past it), " +
+            "with a ring at the screen centre filling as you hold. Before it, a tap fires.");
+        private static readonly GUIContent HoldForTip = new GUIContent(
+            "How long to hold them. Off: a tap always fires.");
+        private readonly GUIContent _holdAfterText = new GUIContent("");
+        private readonly GUIContent _holdForText = new GUIContent("");
+        private float _holdAfterShown = -1f, _holdForShown = -1f;
+
+        private float DrawHoldSettings(float y, float w, HotkeyMap map)
+        {
+            if (map.HoldAfterSeconds == null || map.HoldSeconds == null) return y;
+            float after = map.HoldAfterSeconds.Value, hold = map.HoldSeconds.Value;
+            if (after != _holdAfterShown)
+            {
+                _holdAfterShown = after;
+                _holdAfterText.text = "Restart / Abort need a hold past " + HoldGuard.Seconds(after);
+            }
+            if (hold != _holdForShown)
+            {
+                _holdForShown = hold;
+                _holdForText.text = hold <= 0f ? "Hold for 0 s (off)" : "Hold for " + HoldGuard.Seconds(hold);
+            }
+
+            float labelW = Mathf.Max(120f, Mathf.Min(290f, w - 110f));
+            Rect r = new Rect(12f, y, labelW, 22f);
+            WinPx.Label(r, _holdAfterText);
+            UiKit.Hint(r, HoldAfterTip);
+            if (WinPx.Button(new Rect(16f + labelW, y, 30f, 22f), "-")) StepHold(map.HoldAfterSeconds, HoldGuard.AfterSteps, -1, "start after");
+            if (WinPx.Button(new Rect(50f + labelW, y, 30f, 22f), "+")) StepHold(map.HoldAfterSeconds, HoldGuard.AfterSteps, +1, "start after");
+            y += 26f;
+
+            r = new Rect(12f, y, labelW, 22f);
+            WinPx.Label(r, _holdForText);
+            UiKit.Hint(r, HoldForTip);
+            if (WinPx.Button(new Rect(16f + labelW, y, 30f, 22f), "-")) StepHold(map.HoldSeconds, HoldGuard.HoldSteps, -1, "hold length");
+            if (WinPx.Button(new Rect(50f + labelW, y, 30f, 22f), "+")) StepHold(map.HoldSeconds, HoldGuard.HoldSteps, +1, "hold length");
+            return y + 30f;
+        }
+
+        private void StepHold(ConfigEntry<float> entry, float[] steps, int dir, string what)
+        {
+            float next = HoldGuard.StepFrom(steps, entry.Value, dir);
+            if (next == entry.Value) return;
+            entry.Value = next;
+            Ctx.Log.LogInfo("Settings: hold to restart " + what + " set to " + HoldGuard.Seconds(next) + ".");
         }
 
 #if DEV

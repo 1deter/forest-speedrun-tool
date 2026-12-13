@@ -1103,6 +1103,87 @@ public sealed class ApiTests : IDisposable
         return await _http.SendAsync(msg);
     }
 
+    private async Task<HttpResponseMessage> Send(HttpMethod method, string path, string token, object json = null)
+    {
+        var msg = new HttpRequestMessage(method, path);
+        if (json != null) msg.Content = JsonContent.Create(json);
+        if (token != null) msg.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return await _http.SendAsync(msg);
+    }
+
+    // T-0478: a runner moves from the Steam-id hash to a random id; their
+    // rows and stored run texts follow, the token keeps working.
+    [Fact]
+    public async Task Rekey_MovesTheRunnersRowsAndRunTexts()
+    {
+        const string New = "r-0123456789abcdef";
+        string ta = await Register(A), tb = await Register(B);
+        var seg = TestSegment("s-eeeeeeeeeeee");
+        var up = await (await Upload(ta, Bundle(seg, RunText(seg, A, 10f, 5f)))).Content.ReadFromJsonAsync<JsonObject>();
+        long runId = up["added"][0].GetValue<long>();
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Send(HttpMethod.Post, "/api/runner/rekey", null, new { runner = New })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Send(HttpMethod.Post, "/api/runner/rekey", ta, new { runner = "76561198000000000" })).StatusCode);
+        // Someone else's id is never taken over.
+        Assert.Equal(HttpStatusCode.Conflict, (await Send(HttpMethod.Post, "/api/runner/rekey", ta, new { runner = B })).StatusCode);
+
+        var moved = await Send(HttpMethod.Post, "/api/runner/rekey", ta, new { runner = New });
+        Assert.Equal(HttpStatusCode.OK, moved.StatusCode);
+        // Again (the answer was lost): the same id is fine.
+        Assert.Equal(HttpStatusCode.OK, (await Send(HttpMethod.Post, "/api/runner/rekey", ta, new { runner = New })).StatusCode);
+
+        string file = await _http.GetStringAsync("/api/runs/" + runId + "/file");
+        Assert.Contains("runner|" + New + "|", file);
+        Assert.DoesNotContain(A, file);
+        string board = await _http.GetStringAsync(SiteBoard.Url("", seg.Id, seg.RouteFingerprint()));
+        Assert.Equal(New, Assert.Single(SiteBoard.Parse(board)).RunnerId);
+        var runners = (await Admin("/api/admin/runners")).AsArray();
+        Assert.DoesNotContain(runners, r => r["id"].GetValue<string>() == A);
+        Assert.Contains(runners, r => r["id"].GetValue<string>() == New && r["runs"].GetValue<long>() == 1);
+        // The old id is free and no longer names anyone; the log never names it.
+        var log = (await Admin("/api/admin/log")).AsArray();
+        Assert.DoesNotContain(log, l => l["admin"].GetValue<string>().Contains(A) || l["action"].GetValue<string>().Contains(A));
+
+        // The token works under the new id: uploads, the owner's rename.
+        Assert.Equal(HttpStatusCode.OK, (await Upload(ta, Bundle(seg, RunText(seg, New, 9f, 4f, 1)))).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await DeleteSpot(tb, seg.Id)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await DeleteSpot(ta, seg.Id)).StatusCode);
+    }
+
+    // T-0478: a runner deletes one of their runs, or all of them; never another's.
+    [Fact]
+    public async Task Runner_DeletesTheirOwnRuns_NotAnothers()
+    {
+        string ta = await Register(A), tb = await Register(B);
+        var mine = TestSegment("s-ffffffffffff");
+        var shared = TestSegment("s-999999999999");
+        long a1 = (await (await Upload(ta, Bundle(mine, RunText(mine, A, 10f, 5f)))).Content.ReadFromJsonAsync<JsonObject>())["added"][0].GetValue<long>();
+        await Upload(ta, Bundle(mine, RunText(mine, A, 11f, 5f, 1)));
+        await Upload(ta, Bundle(shared, RunText(shared, A, 10f, 5f)));
+        long b1 = (await (await Upload(tb, Bundle(shared, RunText(shared, B, 12f, 5f)))).Content.ReadFromJsonAsync<JsonObject>())["added"][0].GetValue<long>();
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Send(HttpMethod.Delete, "/api/runs/" + a1, null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Send(HttpMethod.Delete, "/api/runs/" + b1, ta)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _http.GetAsync("/api/runs/" + b1)).StatusCode);
+
+        Assert.Equal(HttpStatusCode.OK, (await Send(HttpMethod.Delete, "/api/runs/" + a1, ta)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/runs/" + a1)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Send(HttpMethod.Delete, "/api/runs/" + a1, ta)).StatusCode);
+
+        // All of it: the runs go, and the spot that only they ran with them;
+        // the spot B ran on stays with B's run.
+        var all = await Send(HttpMethod.Delete, "/api/runner/data", ta);
+        Assert.Equal(HttpStatusCode.OK, all.StatusCode);
+        Assert.Equal(2, (await all.Content.ReadFromJsonAsync<JsonObject>())["runs"].GetValue<int>());
+        Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/spots/" + mine.Id)).StatusCode);
+        var board = SiteBoard.Parse(await _http.GetStringAsync(SiteBoard.Url("", shared.Id, shared.RouteFingerprint())));
+        Assert.Equal(B, Assert.Single(board).RunnerId);
+        // The registration stays: the token still uploads.
+        Assert.Equal(HttpStatusCode.OK, (await Upload(ta, Bundle(mine, RunText(mine, A, 10f, 5f)))).StatusCode);
+        var log = (await Admin("/api/admin/log")).AsArray();
+        Assert.Contains(log, l => l["admin"].GetValue<string>() == "runner " + A && l["action"].GetValue<string>().StartsWith("DELETE /api/runner/data"));
+    }
+
     [Fact]
     public async Task Owner_DeletesTheirSpot_OthersCannot()
     {
@@ -1224,6 +1305,26 @@ public sealed class ApiTests : IDisposable
         _factory.Services.GetRequiredService<Store>().SeeRoute(seg.Id, seg.RouteFingerprint(), seg.Name, seg.Category, sb.ToString(), true);
     }
 
+    // A runner who switched Discord posts on (T-0479: SiteProtocol.RunsUrl, ?discord=1).
+    private Task<HttpResponseMessage> PbUpload(string token, string body) => Upload(token, body, SiteProtocol.RunsUrl("", true));
+
+    // T-0479: without the runner's yes, no post - however new the PB.
+    [Fact]
+    public async Task Webhook_PostsOnlyForARunnerWhoSwitchedPostsOn()
+    {
+        FakeWebhook();
+        var hook = _factory.Services.GetRequiredService<PbWebhook>();
+        string ta = await Register(A);
+        var seg = TestSegment("s-cccccccccccd");
+        MakeCommunity(seg);
+        Assert.Equal("/api/runs", SiteProtocol.RunsUrl("", false));
+        Assert.Equal(HttpStatusCode.OK, (await Upload(ta, Bundle(seg, RunText(seg, A, 10f, 5f, 1)))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Upload(ta, Bundle(seg, RunText(seg, A, 9f, 5f, 2)), "/api/runs?discord=0")).StatusCode);
+        Assert.Empty(hook.Recent);
+        await PbUpload(ta, Bundle(seg, RunText(seg, A, 8f, 4f, 3)));
+        Assert.Contains("new PB", Author(Assert.Single(hook.Recent)));
+    }
+
     [Fact]
     public async Task Webhook_PostsANewPbOnACommunitySpot()
     {
@@ -1235,7 +1336,7 @@ public sealed class ApiTests : IDisposable
         MakeCommunity(seg);
 
         // The first run: "finished", with the run's link.
-        await Upload(ta, Bundle(seg, RunText(seg, A, 10f, 5f, 1)));
+        await PbUpload(ta, Bundle(seg, RunText(seg, A, 10f, 5f, 1)));
         Assert.Single(hook.Recent);
         Assert.Contains("first run", Author(hook.Recent[0]));
         Assert.DoesNotContain("runner's spot", Author(hook.Recent[0]));
@@ -1250,12 +1351,12 @@ public sealed class ApiTests : IDisposable
         Assert.Null(Field(hook.Recent[0], "Spot record"));
 
         // Slower: nothing. The same attempt again: nothing.
-        await Upload(ta, Bundle(seg, RunText(seg, A, 11f, 5f, 2)));
-        await Upload(ta, Bundle(seg, RunText(seg, A, 10f, 5f, 1)));
+        await PbUpload(ta, Bundle(seg, RunText(seg, A, 11f, 5f, 2)));
+        await PbUpload(ta, Bundle(seg, RunText(seg, A, 10f, 5f, 1)));
         Assert.Single(hook.Recent);
 
         // Two new ones, one faster: the fastest, against the old PB.
-        await Upload(ta, Bundle(seg, RunText(seg, A, 9.5f, 5f, 3), RunText(seg, A, 8.75f, 4f, 4)));
+        await PbUpload(ta, Bundle(seg, RunText(seg, A, 9.5f, 5f, 3), RunText(seg, A, 8.75f, 4f, 4)));
         Assert.Equal(2, hook.Recent.Count);
         Assert.Contains("new PB", Author(hook.Recent[1]));
         Assert.Equal("**8.750**\n**1.250** faster than 10.000", Desc(hook.Recent[1]));
@@ -1278,20 +1379,151 @@ public sealed class ApiTests : IDisposable
         seg.Category = "Cave 5";
         MakeCommunity(seg);
 
-        await Upload(ta, Bundle(seg, RunText(seg, A, 10f, 5f, 1)));
+        await PbUpload(ta, Bundle(seg, RunText(seg, A, 10f, 5f, 1)));
         Assert.Equal("Cave 5", Field(hook.Recent[0], "Category"));
         // B is slower than A: rank 2 of 2, behind A's best.
-        await Upload(tb, Bundle(seg, RunText(seg, B, 12f, 5f, 2)));
+        await PbUpload(tb, Bundle(seg, RunText(seg, B, 12f, 5f, 2)));
         Assert.Equal("#2 of 2 runners", Field(hook.Recent[1], "Rank"));
         Assert.Equal("10.000 (you: +2.000)", Field(hook.Recent[1], "Spot record"));
         Assert.Null(Field(hook.Recent[1], "Next best"));
         Assert.EndsWith(" first run: " + Name(hook.Recent[1]) + " 12.000", (string)hook.Recent[1]["content"]);
         // B beats A: first, ahead of A's best.
-        await Upload(tb, Bundle(seg, RunText(seg, B, 9f, 5f, 3)));
+        await PbUpload(tb, Bundle(seg, RunText(seg, B, 9f, 5f, 3)));
         Assert.Equal("#1 of 2 runners", Field(hook.Recent[2], "Rank"));
         Assert.Equal("10.000 (+1.000)", Field(hook.Recent[2], "Next best"));
         Assert.Null(Field(hook.Recent[2], "Spot record"));
         Assert.EndsWith(" WR: " + Name(hook.Recent[2]) + " 9.000", (string)hook.Recent[2]["content"]);
+    }
+
+    // --- hold back (T-0292) ------------------------------------------------------------------
+
+    private static string HeldBundle(Segment seg, params string[] runs)
+    {
+        var b = new SegmentBundle { Segment = seg, Exported = "now", PluginVersion = "test", Hold = true };
+        b.Attempts.AddRange(runs);
+        return b.Write();
+    }
+
+    private async Task<HttpResponseMessage> AsRunner(HttpMethod method, string path, string token) => await Send(method, path, token);
+
+    [Fact]
+    public async Task HeldRun_NotOnBoardsCountsRanksOrItsPage_NoPost_ReleasePostsOnceWithItsDate()
+    {
+        FakeWebhook();
+        var hook = _factory.Services.GetRequiredService<PbWebhook>();
+        string ta = await Register(A), tb = await Register(B);
+        var seg = TestSegment("s-hhhhhhhhhhhh");
+        MakeCommunity(seg);
+
+        // An upload without the mark is as it always was: listed, posted.
+        Assert.DoesNotContain("hold", Bundle(seg, RunText(seg, A, 10f, 5f, 1)));
+        await PbUpload(ta, Bundle(seg, RunText(seg, A, 10f, 5f, 1)));
+        Assert.Single(hook.Recent);
+
+        // B holds a faster run back: stored (the answer carries its id), posted nowhere.
+        var up = await (await PbUpload(tb, HeldBundle(seg, RunText(seg, B, 8f, 4f, 2)))).Content.ReadFromJsonAsync<JsonObject>();
+        long heldId = up["added"][0].GetValue<long>();
+        Assert.Single(hook.Recent);
+
+        // Not on the spot's board, the spots list, the plugin's comparisons, its own page or file.
+        var route = (await _http.GetFromJsonAsync<JsonObject>("/api/spots/" + seg.Id))["routes"][0];
+        Assert.Equal(1, route["runs"].GetValue<int>());
+        Assert.Equal(10.0, Assert.Single(route["board"].AsArray())["duration"].GetValue<double>());
+        var listed = (await _http.GetFromJsonAsync<JsonArray>("/api/spots")).Single(x => x["id"].GetValue<string>() == seg.Id);
+        Assert.Equal((1, 1, 10.0), (listed["runs"].GetValue<int>(), listed["runners"].GetValue<int>(), listed["best"].GetValue<double>()));
+        Assert.Equal(A, Assert.Single(SiteBoard.Parse(await _http.GetStringAsync(SiteBoard.Url("", seg.Id, seg.RouteFingerprint())))).RunnerId);
+        Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/runs/" + heldId)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/runs/" + heldId + "/file")).StatusCode);
+        Assert.Empty(await _http.GetFromJsonAsync<JsonArray>("/api/spots/" + seg.Id + "/" + seg.RouteFingerprint() + "/runner/" + B));
+
+        // Another runner's PB post knows nothing of it: no rank, no record from B's time.
+        await PbUpload(ta, Bundle(seg, RunText(seg, A, 9f, 5f, 3)));
+        Assert.Equal(2, hook.Recent.Count);
+        Assert.Null(Field(hook.Recent[1], "Rank"));
+        Assert.Null(Field(hook.Recent[1], "Next best"));
+        Assert.Null(Field(hook.Recent[1], "Spot record"));
+        Assert.DoesNotContain(" WR: ", (string)hook.Recent[1]["content"]);
+
+        // The runner's count; another token's own.
+        Assert.Equal(HttpStatusCode.Unauthorized, (await AsRunner(HttpMethod.Get, "/api/held", null)).StatusCode);
+        var held = await (await AsRunner(HttpMethod.Get, "/api/held", tb)).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal((1, 0), (held["runs"].GetValue<int>(), held["attempts"].GetValue<int>()));
+        held = await (await AsRunner(HttpMethod.Get, "/api/held", ta)).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal((0, 0), (held["runs"].GetValue<int>(), held["attempts"].GetValue<int>()));
+        // A's release is A's: B's run stays held.
+        var none = await (await AsRunner(HttpMethod.Post, "/api/held/release?discord=1", ta)).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal(0, none["runs"].GetValue<int>());
+        Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/runs/" + heldId)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await AsRunner(HttpMethod.Post, "/api/held/release", null)).StatusCode);
+        Assert.Equal(2, hook.Recent.Count);
+
+        // The release: listed, with its own date; one post, the day it was run, the rank worked out now.
+        var rel = await (await AsRunner(HttpMethod.Post, "/api/held/release?discord=1", tb)).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal((1, 0), (rel["runs"].GetValue<int>(), rel["attempts"].GetValue<int>()));
+        Assert.Equal(3, hook.Recent.Count);
+        var post = hook.Recent[2];
+        Assert.Contains("held back until now", Desc(post));
+        Assert.Contains("Run on 27 Sep 2026", Desc(post));
+        Assert.Equal("2026-09-27T12:02:00Z", (string)E(post)["timestamp"]);
+        Assert.Equal("#1 of 2 runners", Field(post, "Rank"));
+        Assert.Equal("9.000 (+1.000)", Field(post, "Next best"));
+        Assert.Contains(" WR: ", (string)post["content"]);
+        Assert.Equal(HttpStatusCode.OK, (await _http.GetAsync("/api/runs/" + heldId)).StatusCode);
+        route = (await _http.GetFromJsonAsync<JsonObject>("/api/spots/" + seg.Id))["routes"][0];
+        Assert.Equal(new[] { 8.0, 9.0 }, route["board"].AsArray().Select(r => r["duration"].GetValue<double>()));
+        Assert.Equal(2, (await _http.GetFromJsonAsync<JsonArray>("/api/spots")).Single(x => x["id"].GetValue<string>() == seg.Id)["runners"].GetValue<int>());
+        Assert.Equal(2, SiteBoard.Parse(await _http.GetStringAsync(SiteBoard.Url("", seg.Id, seg.RouteFingerprint()))).Count);
+        // Again: nothing left, no second post.
+        var again = await (await AsRunner(HttpMethod.Post, "/api/held/release?discord=1", tb)).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal(0, again["runs"].GetValue<int>());
+        Assert.Equal(3, hook.Recent.Count);
+
+        // A release without the runner's yes to Discord posts nothing, but shows the run.
+        await Upload(tb, HeldBundle(seg, RunText(seg, B, 7f, 3f, 5)));
+        await AsRunner(HttpMethod.Post, "/api/held/release", tb);
+        Assert.Equal(3, hook.Recent.Count);
+        Assert.Equal(7.0, (await _http.GetFromJsonAsync<JsonObject>("/api/spots/" + seg.Id))["routes"][0]["board"][0]["duration"].GetValue<double>());
+
+        // A held run an admin hid: released but still hidden - not counted, never posted.
+        var hiddenUp = await (await Upload(tb, HeldBundle(seg, RunText(seg, B, 6f, 3f, 6)))).Content.ReadFromJsonAsync<JsonObject>();
+        long hiddenId = hiddenUp["added"][0].GetValue<long>();
+        var hide = new HttpRequestMessage(HttpMethod.Post, "/api/admin/runs/" + hiddenId + "/hide");
+        hide.Headers.Add("X-Admin-Token", "admin-secret");
+        Assert.Equal(HttpStatusCode.OK, (await _http.SendAsync(hide)).StatusCode);
+        var relHidden = await (await AsRunner(HttpMethod.Post, "/api/held/release?discord=1", tb)).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal(0, relHidden["runs"].GetValue<int>());
+        Assert.Equal(3, hook.Recent.Count);
+        Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/runs/" + hiddenId)).StatusCode);
+        var heldAfter = await (await AsRunner(HttpMethod.Get, "/api/held", tb)).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal(0, heldAfter["runs"].GetValue<int>());
+    }
+
+    [Fact]
+    public async Task HeldRun_NotInTheReviewBest_ShownToAdminsTagged_SurvivesRekeyAndTheRunnersDelete()
+    {
+        const string New = "r-0123456789abcdef";
+        var seg = TestSegment("s-iiiiiiiiiiii");
+        string ta = await Register(A), tb = await Register(B);
+        await Upload(ta, Bundle(seg, RunText(seg, A, 10f, 4f, 1), RunText(seg, A, 10.5f, 4f, 2), RunText(seg, A, 11f, 4f, 3)));
+        // B's held 5 s is far under the best: flagged for the admins, tagged held back, and no board has it.
+        var up = await (await Upload(tb, HeldBundle(seg, RunText(seg, B, 5f, 2f, 4)))).Content.ReadFromJsonAsync<JsonObject>();
+        long heldId = up["added"][0].GetValue<long>();
+        // A's 7.9 s is flagged against the public best (10), not against the held run's 5.
+        await Upload(ta, Bundle(seg, RunText(seg, A, 7.9f, 3f, 5)));
+        var flagged = (await Admin("/api/admin/flagged")).AsArray();
+        Assert.Equal(2, flagged.Count);
+        Assert.Contains(flagged, f => f["duration"].GetValue<double>() == 5.0 && f["held"].GetValue<bool>());
+        Assert.Contains(flagged, f => Math.Abs(f["duration"].GetValue<double>() - 7.9) < 0.001 && !f["held"].GetValue<bool>());
+        var board = (await _http.GetFromJsonAsync<JsonObject>("/api/spots/" + seg.Id))["routes"][0]["board"].AsArray();
+        Assert.Equal(new[] { A }, board.Select(r => r["runner"].GetValue<string>()));
+
+        // The id move and the runner's own delete work on held rows.
+        Assert.Equal(HttpStatusCode.OK, (await Send(HttpMethod.Post, "/api/runner/rekey", tb, new { runner = New })).StatusCode);
+        var held = await (await Send(HttpMethod.Get, "/api/held", tb)).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal(1, held["runs"].GetValue<int>());
+        Assert.Equal(HttpStatusCode.OK, (await Send(HttpMethod.Delete, "/api/runs/" + heldId, tb)).StatusCode);
+        held = await (await Send(HttpMethod.Get, "/api/held", tb)).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal(0, held["runs"].GetValue<int>());
     }
 
     [Fact]
@@ -1303,24 +1535,24 @@ public sealed class ApiTests : IDisposable
         // Off (no URL): nothing queued, the upload is fine.
         var com = TestSegment("s-bbbbbbbbbbbb");
         MakeCommunity(com);
-        Assert.Equal(HttpStatusCode.OK, (await Upload(ta, Bundle(com, RunText(com, A, 10f, 5f)))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await PbUpload(ta, Bundle(com, RunText(com, A, 10f, 5f)))).StatusCode);
         Assert.Empty(hook.Recent);
 
         FakeDiscord discord = FakeWebhook();
         // A runner's own practice spot is not posted (the default; /admin's PB posts tab).
         var own = TestSegment("s-aaaaaaaaaaaa");
-        await Upload(ta, Bundle(own, RunText(own, A, 10f, 5f)));
+        await PbUpload(ta, Bundle(own, RunText(own, A, 10f, 5f)));
         Assert.Empty(hook.Recent);
 
         // A run under review (far under the route's best of 3+) posts nothing.
-        await Upload(tb, Bundle(com, RunText(com, B, 10f, 5f, 1), RunText(com, B, 10.5f, 5f, 2)));
+        await PbUpload(tb, Bundle(com, RunText(com, B, 10f, 5f, 1), RunText(com, B, 10.5f, 5f, 2)));
         Assert.Single(hook.Recent);   // B's first run
-        await Upload(tb, Bundle(com, RunText(com, B, 3f, 1f, 3)));
+        await PbUpload(tb, Bundle(com, RunText(com, B, 3f, 1f, 3)));
         Assert.Single(hook.Recent);
 
         // A failing webhook never fails an upload.
         discord.Answer = _ => throw new HttpRequestException("down");
-        Assert.Equal(HttpStatusCode.OK, (await Upload(ta, Bundle(com, RunText(com, A, 9f, 5f, 4)))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await PbUpload(ta, Bundle(com, RunText(com, A, 9f, 5f, 4)))).StatusCode);
     }
 
     [Fact]
@@ -1381,12 +1613,12 @@ public sealed class ApiTests : IDisposable
         MakeCommunity(com);
 
         // Off until the owner saves it on.
-        await Upload(ta, Bundle(own, RunText(own, A, 10f, 5f, 1)));
+        await PbUpload(ta, Bundle(own, RunText(own, A, 10f, 5f, 1)));
         Assert.Empty(posts.RunnerSpots.Recent);
 
         // The same channel as community / run spot PBs - through their own sender (own caps).
         Assert.Equal(HttpStatusCode.OK, (await PutPbPosts(PbPostsJson(true, "same", ""))).StatusCode);
-        await Upload(ta, Bundle(own, RunText(own, A, 9f, 5f, 2)));
+        await PbUpload(ta, Bundle(own, RunText(own, A, 9f, 5f, 2)));
         Assert.Single(posts.RunnerSpots.Recent);
         Assert.Empty(posts.Official.Recent);
         var marked = posts.RunnerSpots.Recent[0];
@@ -1401,8 +1633,8 @@ public sealed class ApiTests : IDisposable
 
         // Their own channel: runners' spots there, community spots still in the official one.
         Assert.Equal(HttpStatusCode.OK, (await PutPbPosts(PbPostsJson(true, "own", OwnHook))).StatusCode);
-        await Upload(ta, Bundle(own, RunText(own, A, 8f, 4f, 3)));
-        await Upload(ta, Bundle(com, RunText(com, A, 10f, 5f, 4)));
+        await PbUpload(ta, Bundle(own, RunText(own, A, 8f, 4f, 3)));
+        await PbUpload(ta, Bundle(com, RunText(com, A, 10f, 5f, 4)));
         await Until(() => discord.Contents().Count >= 3);
         var ownPost = Assert.Single(discord.Contents(OwnHook));
         Assert.StartsWith("**8.000**", Desc(ownPost));
@@ -1416,7 +1648,7 @@ public sealed class ApiTests : IDisposable
 
         // Off again: nothing more; the webhook is kept for next time.
         Assert.Equal(HttpStatusCode.OK, (await PutPbPosts(PbPostsJson(false, "own", OwnHook))).StatusCode);
-        await Upload(ta, Bundle(own, RunText(own, A, 7f, 4f, 5)));
+        await PbUpload(ta, Bundle(own, RunText(own, A, 7f, 4f, 5)));
         Assert.Equal(2, posts.RunnerSpots.Recent.Count);
         var view = (await Admin("/api/admin/pbposts")).AsObject();
         Assert.False((bool)view["settings"]["runnerSpots"]);
@@ -1494,8 +1726,8 @@ public sealed class ApiTests : IDisposable
         var own = TestSegment("s-333333333333");
 
         // Nothing set on /admin (a site from before T-0294): both kinds post to the env webhook.
-        await Upload(ta, Bundle(com, RunText(com, A, 10f, 5f, 1)));
-        await Upload(ta, Bundle(run, RunText(run, A, 10f, 5f, 2)));
+        await PbUpload(ta, Bundle(com, RunText(com, A, 10f, 5f, 1)));
+        await PbUpload(ta, Bundle(run, RunText(run, A, 10f, 5f, 2)));
         await Until(() => discord.Contents().Count >= 2);
         Assert.Equal(new[] { "Community spot", "Run category" }, discord.Contents(OfficialHook).Select(Foot));
 
@@ -1505,9 +1737,9 @@ public sealed class ApiTests : IDisposable
             ["runnerSpots"] = true, ["channel"] = "same", ["webhook"] = "", ["communityWebhook"] = " " + CommunityHook + " ", ["runSpotsWebhook"] = RunSpotsHook,
         };
         Assert.Equal(HttpStatusCode.OK, (await PutPbPosts(both.ToJsonString())).StatusCode);
-        await Upload(ta, Bundle(com, RunText(com, A, 9f, 5f, 3)));
-        await Upload(ta, Bundle(run, RunText(run, A, 9f, 5f, 4)));
-        await Upload(ta, Bundle(own, RunText(own, A, 9f, 5f, 5)));
+        await PbUpload(ta, Bundle(com, RunText(com, A, 9f, 5f, 3)));
+        await PbUpload(ta, Bundle(run, RunText(run, A, 9f, 5f, 4)));
+        await PbUpload(ta, Bundle(own, RunText(own, A, 9f, 5f, 5)));
         await Until(() => discord.Contents().Count >= 5);
         Assert.Equal(2, discord.Contents(OfficialHook).Count);
         Assert.Equal(new[] { "Community spot", "Runner's spot" }, discord.Contents(CommunityHook).Select(Foot).OrderBy(f => f));
@@ -1521,7 +1753,7 @@ public sealed class ApiTests : IDisposable
         Assert.Equal(CommunityHook, _factory.Services.GetRequiredService<PbPosts>().Settings.Current.CommunityWebhook);
         both["communityWebhook"] = "";
         Assert.Equal(HttpStatusCode.OK, (await PutPbPosts(both.ToJsonString())).StatusCode);
-        await Upload(ta, Bundle(com, RunText(com, A, 8f, 4f, 6)));
+        await PbUpload(ta, Bundle(com, RunText(com, A, 8f, 4f, 6)));
         await Until(() => discord.Contents(OfficialHook).Count >= 3);
         Assert.Equal("Community spot", Foot(discord.Contents(OfficialHook)[2]));
 
@@ -1675,15 +1907,15 @@ public sealed class ApiTests : IDisposable
 
         // A sets a PB after PB: five posts, then nothing for the hour.
         for (int i = 0; i < 7; i++)
-            Assert.Equal(HttpStatusCode.OK, (await Upload(ta, Bundle(seg, RunText(seg, A, 20f - i, 5f, i)))).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await PbUpload(ta, Bundle(seg, RunText(seg, A, 20f - i, 5f, i)))).StatusCode);
         Assert.Equal(PbWebhook.PerRunnerPerHour, hook.Recent.Count);
         // Another runner still posts.
-        await Upload(tb, Bundle(seg, RunText(seg, B, 30f, 5f, 1)));
+        await PbUpload(tb, Bundle(seg, RunText(seg, B, 30f, 5f, 1)));
         Assert.Equal(PbWebhook.PerRunnerPerHour + 1, hook.Recent.Count);
         Assert.Contains("Runner 0000", Author(hook.Recent[^1]));
         // An hour on, A posts again.
         now = now.AddMinutes(61);
-        await Upload(ta, Bundle(seg, RunText(seg, A, 13f, 2f, 20)));
+        await PbUpload(ta, Bundle(seg, RunText(seg, A, 13f, 2f, 20)));
         Assert.Equal(PbWebhook.PerRunnerPerHour + 2, hook.Recent.Count);
     }
 

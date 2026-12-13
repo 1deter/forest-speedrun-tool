@@ -6716,6 +6716,55 @@ Why the tool switch's relaunch first came back without ForestOverlay
   Restart now, both directions, with Unity's "TheForest Configuration"
   dialog as on any Steam start.
 
+## The Options display mode row (IL, 2026-12-12, T-0587)
+
+**IL (Assembly-CSharp, ILScan) + bridge 2026-12-12 (PR 2 check):** the
+row's items are `ON` / `OFF` (index 0 / 1; the < > arrows run opposite to
+the index); **`CopySettingsFromGUI` calls `OnChangePreset` itself**: a postfix on
+`OnChangePreset` runs inside it, before a postfix on
+`CopySettingsFromGUI` (the pick is read in a prefix); no `LooseFocus` is live in the title scene or
+ForestMain; a windowed game resized by Win32 renders at the new size
+(`Screen.width / height` follow the window).
+
+- `MenuOptions : MonoBehaviour` holds the DISPLAY tab's popups as fields
+  `UIPopupList Fullscreen` and `UIPopupList Resolution`; also
+  `ignoreCounter`, `BeginIgnoreEvents()` / `EndIgnoreEvents()` /
+  `get_IgnoreEvents()`, `OnOff(list)` (= `items.IndexOf(value) == 0`),
+  `OffOn` (`== 1`), `PopupIndex`, `GetPopupItem(list, i)` (clamped),
+  `OnChangePreset()`, `CopySettingsFromGUI()`, `OnChange()`, `Save()`.
+- `Awake` fills `Resolution.items` from `Screen.resolutions` ("{0}x{1}",
+  no duplicates) and wires `Preset.onChange -> OnChangePreset`,
+  `Resolution.onChange` and `Fullscreen.onChange -> OnChange` with
+  `EventDelegate.Add`. No code adds the Fullscreen row's items: they are
+  serialized in the scene (read `MenuOptions.Fullscreen.items` live).
+- `OnChange`: `if (IgnoreEvents) return; CopySettingsFromGUI();`. Its tail:
+  `fs = OnOff(Fullscreen)`; `w, h` from `Resolution.value.Split('x')`
+  (else `Screen.width / height`); if any differs from the screen,
+  `Screen.SetResolution(w, h, fs)` and the parent `TweenTransform`
+  re-enabled. **The row maps by index**: 0 fullscreen, any other windowed.
+- `OnChangePreset` (returns if ignoring, else inside Begin / End ignore)
+  sets `Resolution` to "{w}x{h}" of the screen and `Fullscreen` to
+  `GetPopupItem(Fullscreen, Screen.fullScreen ? 0 : 1)`; the `Start`
+  iterator calls it after a `WaitForEndOfFrame`.
+- **The game keeps no display mode of its own**: `PlayerPreferences` has
+  no screen field; only Unity's Screenmanager player prefs (written by
+  `SetResolution`) carry it to the next launch, and no game code applies
+  it at startup. `MenuOptions.Save` is `PlayerPreferences.Save` only.
+- `Screen.SetResolution` callers: `MenuOptions.CopySettingsFromGUI`,
+  `LooseFocus.OnApplicationFocus` (`if (Started) SetResolution(800, 600,
+  false)` - **a live `LooseFocus` forces 800x600 windowed on every focus
+  change**; which scene holds one is not known), a PlayMaker action, an
+  A* example. `Screen.fullScreen` is set only by an Oculus sample.
+- `UIPopupList` (in Assembly-CSharp, not firstpass): `List<string> items`,
+  `isLocalized` (the label shows `Localization.Get(value)`, so items are
+  keys), `toUpper`, `List<EventDelegate> onChange`, `value` (get / set;
+  the setter calls `TriggerCallbacks()` every time, no same-value check),
+  `Clear()`, `AddItem(string)`, `RemoveItem`, static `isOpen`, `Close()`.
+  The < > arrows are `TheForest.UI.ToggleUIPopupListSelection`
+  (`_target`, `_direction`): `value = items[Repeat(IndexOf(value) +- 1,
+  items.Count)]`, so they cycle through an added item.
+- Used by `Game/DisplayModeOption` (borderless windowed as a third item).
+
 ## How to extend this file
 
 0. **Decompiled C#** (2026-10-03, the overnight sweep) - for reading whole

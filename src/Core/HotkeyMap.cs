@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BepInEx.Configuration;
+using ForestOverlay.Data;
 using UnityEngine;
 
 namespace ForestOverlay.Core
@@ -31,6 +32,15 @@ namespace ForestOverlay.Core
             public ConfigEntry<KeyCode> Entry;
             public KeyCode Default;
 
+            /// Hold to restart (T-0516): set for a key that throws an
+            /// attempt away. Past the settings' seconds into the attempt
+            /// it fires only once held; the ring shows the hold.
+            public HoldGuard Hold;
+            /// The attempt's clock in ms, negative when none (then a tap fires).
+            public Func<long> AttemptMs;
+            /// The ring is red (Abort run), else the accent yellow.
+            public bool Red;
+
             public KeyCode Key
             {
                 get { return Entry != null ? Entry.Value : Default; }
@@ -55,6 +65,13 @@ namespace ForestOverlay.Core
         private int _captureFrame = -10;
 
         public void HoldCapture() { _captureFrame = Time.frameCount; }
+
+        // A text box outside the overlay's window (the live session's reply box)
+        // re-asserts this every frame while it has the keys: no key that types
+        // fires then (Data/HotkeyGate). A frame stamp, so it lapses by itself.
+        private int _typingFrame = -10;
+
+        public void HoldTyping() { _typingFrame = Time.frameCount; }
         public void ReleaseCapture() { _captureFrame = -10; }
 
         // The key a rebind just consumed. IMGUI delivers the KeyDown event
@@ -72,10 +89,27 @@ namespace ForestOverlay.Core
             _swallowed = key;
         }
 
+        // Hold to restart (T-0516, author 2026-12-12): both settings, in
+        // Settings > Keys. Null without a config (the defaults hold).
+        public const float DefaultHoldAfterSeconds = 30f;
+        public const float DefaultHoldSeconds = 0.5f;
+        public readonly ConfigEntry<float> HoldAfterSeconds;
+        public readonly ConfigEntry<float> HoldSeconds;
+
         public HotkeyMap(ConfigFile config)
         {
             _config = config;
+            if (config != null)
+            {
+                HoldAfterSeconds = config.Bind("Hotkeys", "holdAfterSeconds", DefaultHoldAfterSeconds,
+                    "Hold to restart: this many seconds into an attempt (for Restart from checkpoint: after the checkpoint once it is passed), Restart, Abort run, the new-game F7 and Restart from checkpoint must be held.");
+                HoldSeconds = config.Bind("Hotkeys", "holdSeconds", DefaultHoldSeconds,
+                    "Hold to restart: how long the key must be held, in seconds (0: a tap always fires).");
+            }
         }
+
+        private float HoldAfterNow { get { return HoldAfterSeconds != null ? Mathf.Max(0f, HoldAfterSeconds.Value) : DefaultHoldAfterSeconds; } }
+        private float HoldNow { get { return HoldSeconds != null ? Mathf.Clamp(HoldSeconds.Value, 0f, 5f) : DefaultHoldSeconds; } }
 
         public void Add(string id, KeyCode defaultKey, string description, Action action)
         {
@@ -93,20 +127,84 @@ namespace ForestOverlay.Core
             _bindings.Add(b);
         }
 
-        public void Dispatch()
+        /// A key that throws an attempt away (T-0516): held past the
+        /// settings' seconds into the attempt. `attemptMs` gives the
+        /// attempt's clock (negative: none, a tap fires); `red` for Abort run.
+        public void AddHeld(string id, KeyCode defaultKey, string description, Action action, Func<long> attemptMs, bool red)
         {
+            Add(id, defaultKey, description, action);
+            Binding b = _bindings[_bindings.Count - 1];
+            b.Hold = new HoldGuard();
+            b.AttemptMs = attemptMs;
+            b.Red = red;
+        }
+
+        /// Fires the bindings pressed this frame. `windowOpen`: an overlay window is
+        /// open; `typing`: text is going into a box or a dropdown's filter line.
+        /// Which keys fire then is Data/HotkeyGate (only the window's own keys
+        /// while it is open, no key that types while typing).
+        public void Dispatch(bool windowOpen, bool typing)
+        {
+            typing = typing || Time.frameCount - _typingFrame <= 1;
             if (_swallowed != KeyCode.None && !Input.GetKey(_swallowed))
                 _swallowed = KeyCode.None;
 
-            if (AwaitingRebind != null || Time.frameCount - _captureFrame <= 1) return;
+            if (AwaitingRebind != null || Time.frameCount - _captureFrame <= 1)
+            {
+                CancelHolds();
+                return;
+            }
 
+            float dt = Time.unscaledDeltaTime;
             for (int i = 0; i < _bindings.Count; i++)
             {
                 Binding b = _bindings[i];
-                if (b.Key == KeyCode.None) continue;
-                if (b.Key == _swallowed) continue;
+                if (b.Key == KeyCode.None) { if (b.Hold != null) b.Hold.Cancel(); continue; }
+                if (b.Key == _swallowed) { if (b.Hold != null) b.Hold.Cancel(); continue; }
+                bool allowed = Data.HotkeyGate.Allows(b.Id, windowOpen, typing, Data.HotkeyGate.TypesText((int)b.Key));
+                if (b.Hold != null)
+                {
+                    if (!allowed) { b.Hold.Cancel(); continue; }
+                    bool down = Input.GetKeyDown(b.Key);
+                    b.Hold.AfterSeconds = HoldAfterNow;
+                    b.Hold.HoldSeconds = HoldNow;
+                    // The attempt's clock only when it decides (a key press).
+                    double secs = down ? AttemptSeconds(b) : -1.0;
+                    if (b.Hold.Step(down, Input.GetKey(b.Key), secs, dt)) b.Action();
+                    continue;
+                }
                 if (!Input.GetKeyDown(b.Key)) continue;
+                if (!allowed) continue;
                 b.Action();
+            }
+        }
+
+        private static double AttemptSeconds(Binding b)
+        {
+            if (b.AttemptMs == null) return -1.0;
+            long ms;
+            try { ms = b.AttemptMs(); }
+            catch (Exception) { return -1.0; }   // unknown: a tap fires, as before the guard
+            return ms < 0 ? -1.0 : ms / 1000.0;
+        }
+
+        private void CancelHolds()
+        {
+            for (int i = 0; i < _bindings.Count; i++)
+                if (_bindings[i].Hold != null) _bindings[i].Hold.Cancel();
+        }
+
+        /// The binding whose ring shows now (a hold or its drain), or null.
+        public Binding ShowingHold
+        {
+            get
+            {
+                for (int i = 0; i < _bindings.Count; i++)
+                {
+                    Binding b = _bindings[i];
+                    if (b.Hold != null && b.Hold.Progress > 0f) return b;
+                }
+                return null;
             }
         }
 

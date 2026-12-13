@@ -484,7 +484,9 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   (`.foseg`, community, later the website) are comparisons only, never in
   your PB / golds; only the same route compares.
   The id is a **hash of the Steam id** (a plain one links to the Steam
-  profile from public files); non-Steam copies get a random id. Community
+  profile from public files); non-Steam copies get a random id.
+  **Superseded (T-0478, author 2026-11-17, *Refactor and race build*):**
+  a random id per install; the site moves an existing runner's rows once. Community
   spots: **approved by the author for now**, runner-managed and hands-off
   later. Run uploads: off until the website is live, **automatic** after
   (author, 2026-09-27). Spots stay curated in the repo; runs go to the site.
@@ -649,7 +651,8 @@ working on the site - i'm pretty excited to see what can be done").
   `forestoverlay-runner|steam:<steamid64>` (`Game/RunnerIdentity`) - a
   plain Steam id would link to the profile from public files. A rename
   must never split one runner in two: show the name from their newest run.
-  Non-Steam copies carry a random `r-` id from the config.
+  Non-Steam copies carry a random `r-` id from the config. (Superseded:
+  every copy's id is random since T-0478.)
 - **Only the same route compares:** key runs on segment id + route
   fingerprint (`Segment.RouteFingerprint`). A spot edited after publishing
   gets a new fingerprint; old runs show under "older version", never mixed.
@@ -935,7 +938,8 @@ Addendum has the reasoning). The work is tasks T-0456..T-0483, titled
 - **Extra game bindings are allowed in runs** as long as one input does
   not drive several actions (T-0462); no report line.
 - **Official boards list green only**; amber by a moderator's hand.
-- **Privacy:** nothing is sent until the runner says yes once; reports are
+- **Privacy:** no run or attempt is sent until the runner says yes once
+  (the one-time id move goes out regardless, T-0651); reports are
   private until shared; Discord posts are the runner's choice, off by
   default; a runner id that cannot be traced to Steam, current data kept
   if the move is cheap.
@@ -989,7 +993,7 @@ Module kinds (T-0465):
 
 | Kind | Modules |
 |---|---|
-| Core | MainWindow, Update, Settings, RunInfo, Inventory (its item caps / logs / fast build move out in T-0470), Collectibles, RunUpload, RunMode, InputOverlay, GameControls, GameFixes (new, T-0458), RunTimer (new, T-0467), DeathReload (the Deaths tab and Reload save on death; split out in T-0554) |
+| Core | MainWindow, Update, Settings, RunInfo, Inventory (its item caps / logs / fast build move out in T-0470), Collectibles, RunUpload, RunMode, InputOverlay, GameControls, GameFixes (new, T-0458), RunTimer (new, T-0467), DeathReload (the Deaths tab and Reload save on death; split out in T-0554), DisplayMode (borderless windowed, display only, T-0587) |
 | Practice | Practice, Savestate, PracticeRun (what is left after T-0467), Deaths (DeathModule: revive, god mode, no stagger, in place - the Deaths tab's practice half), Community, Tas (built in the Dev configuration only, 2026-12-04), Map, Paint, DebugView (freecam; its trajectory preview is drawn by the Developer tab, Dev build only) |
 | Dev | Bridge, Dump, Explorer, Qa, LiveLink, Developer (with the trajectory preview and TAS, 2026-12-04), the dev profilers and census (AllocationTracker, GameProfiler, MemoryCensus, LoadTiming) - all in the Dev build only (T-0472); Bridge, Qa, LiveLink, Developer and Tas build into the practice file's Dev build, the rest into the Dev run file (T-0474). The self-measurement (PerfMonitor, StallWatch, FrameTimer) ships |
 
@@ -1341,6 +1345,11 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   runs overnight (driver on Opus, medium), with an hourly watchdog that
   resumes it after a usage-limit stop. Re-measure with `agent-cost.py`
   after a week.
+- **Fable as the advisor** (author, 2026-12-12): sessions consult
+  `forest-advisor` (Fable, high, read-only) for design decisions, UX
+  calls, architecture choices and reviews only - not for routine build /
+  fix work, and never from the unattended loop or chain. It recommends;
+  the author still decides (router rule 16).
 - **The fullscreen menu as built** (author, 2026-12-11, T-0622 mock
   revisions 1-10; `docs/mocks/T-0622.html` rev 10 okayed, with THEM
   before the pick on a board run's splits). The frame:
@@ -1481,6 +1490,14 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   list, best match first, each event's group in grey at the right (rev 2
   okayed). Event splits keep both the
   generic and the per-item events (inbox I-0054).
+- **No game hotkeys while the window is open** (author, 2026-12-13, T-0512:
+  typing T in a filter line restarted the checkpoint): with the overlay's
+  window open only its own keys fire (open / close, search, a tab, hide
+  the overlay); nothing that acts on the game or the run. While text goes
+  into a box or a filter line (the live session's reply box too, window
+  open or not), no key that types fires at all
+  (`Data/HotkeyGate`). QA mark and dump also still fire: the maker's pick
+  (they only write a note or a file), not the author's.
 - **The Runs tab's divider and an empty board** (author, 2026-12-12,
   inbox I-0025; `docs/mocks/empty-board.html` rev 3 okayed): the
   vertical divider between the board and the picked run meets the
@@ -1540,6 +1557,15 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   T-0588): baked in, no toggle (a general QoL change; runners' views
   mixed); every one of the game's option menus, not one page; no click
   passes through an open dropdown to the menu below.
+  How they look and work (author, 2026-12-13, `docs/mocks/T-0588.html`
+  rev 1 reviewed, rev 2 holds the answers): the game's own dark box and
+  centred value are kept, a small caret where the right arrow was, the
+  list over the box in the same look; a setting with two choices flips
+  on one click, no list; Left / Right do nothing - Enter (A on a
+  gamepad) opens the list, Up / Down move, Enter / A picks; the typed
+  letters are shown yellow in every match ("a nice little UI touch" he
+  liked in the tool's own dropdowns). The earlier rules apply: filter
+  line past 6 choices, the first Esc closes the list.
 - **Bot finder** (author, 2026-12-12, T-0591): it answers all of spots,
   categories, routes, runs / times and runners; built together with the
   other bot tasks when the bot work resumes; the KSF finder is studied
@@ -1559,6 +1585,32 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   speedrun.com name, so the runner name field goes for them. How the
   site proves the account is theirs is found from speedrun.com's API
   first (T-0639); it goes with the runner id rework (T-0478).
+  **Identity** (author, 2026-12-12, on Claude's proposal): the random
+  runner id (T-0478) stays the site's key for every runner; the link says
+  "this id is speedrun.com user X" and a linked runner shows under that
+  name, one row across installs; an unlinked one keeps the in-game name.
+- **Private attempts and secret runs** (author, 2026-12-12, T-0650 /
+  T-0292): a finished attempt is public as before; a reset, closed or
+  unfinished one is seen only by its runner (and admins). Secret runs
+  are the hold back switch (T-0292, its design answered 2026-10-11):
+  attempts still upload live for the evidence, stay off every list and
+  Discord until the runner releases them, with their own dates.
+- **Runner sign-in on the site** (author, 2026-12-12, T-0652; chosen over
+  a key in the link and over no browser view): a runner opens their own
+  private attempts in a browser signed in as them. Claude's pick of the
+  how: the game's Settings > Network > *Sign in on the website* opens a
+  one-time link (2 minutes), no password.
+  **Plus an optional speedrun.com key** (author, 2026-12-12, T-0653, after
+  weighing that the key acts for the runner on speedrun.com's API and that
+  speedrun.com has no OAuth): a game-signed-in browser links the account
+  by pasting the key once; any browser then signs in with the key. The
+  site checks it with speedrun.com once and never stores or logs it.
+  Later idea: automatic speedrun.com submission from the game, the key
+  kept in the runner's own settings (inbox).
+- **The id move goes out even with sending off** (author, 2026-12-12,
+  I-0059): a runner who uploaded before T-0478 and has both sends off
+  still makes the one rekey request (it carries only the new random id),
+  so their old Steam-linked id leaves the site.
 - **Unattended runs keep going** (author, 2026-12-12: "pump out as much
   work as it can while I'm away"): a round that parks a question for the
   author no longer counts toward the loop's or the chain's no-progress
@@ -1575,3 +1627,145 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   inventory and the survival book stay v1 work ("the end game tool for
   runners"). New tasks are checked against the open list before filing,
   so the list does not fill with duplicates.
+- **A run-spot category's start** (T-0453, 2026-12-12; a reading of the
+  decisions above by the design thread, *not* a new answer from the author
+  - for the author's next review): the only start a `spot =` category's
+  attempt counts from is the category's linked official run spot (a spot
+  with a run category and the game's own save, set by a signed-in admin
+  and accepted by the site; *Run starts through the game's own load*,
+  *Run spots are configured only in the run file*). The site holds it as
+  the category's `starthash` (that save's SHA-256), set by an admin until
+  T-0598's accept step sets it. Runners' captures and copies on the site
+  never count; a spot category with no `starthash` counts nothing.
+- **Inventory frame cap lifted in both files, on by default; verified
+  patches lose their switch** (author, 2026-12-12, T-0517): the lift of
+  the inventory's 60 fps cap goes in the run file, so it is active with
+  and without the practice file, on by default, with its moderators' row
+  (T-0483). The general rule the author added: "once we verify patches
+  have no affect on the speedrunner's game in terms of what they do we
+  don't need to have them as toggle options, as there's no reason to
+  have them off" - a patch proved not to change the runner's game ships
+  with no switch; a switch is only for one not yet verified.
+- **A run-spot category starts from the quick start's Play** (author,
+  2026-12-12, T-0638): with the run file alone, Play on a category's page
+  (T-0594) loads the category's official run save through the game's own
+  load; no separate START RUN for run spots is built ahead of it.
+- **100% lives by the community ruling, exactly** (author, 2026-12-12,
+  T-0645 question 5; the full list as the author gave it:
+  tasks/notes/T-0645.md): the To Do List plus the "100% Unique
+  collection - With Good Ending" list. speedrun.com's extra lines (the
+  nature guide, the passenger manifest) are not the rule. What follows
+  for `collectibles/100-percent.txt`: Megan Crayons and the three keycard
+  polaroids are not required (not in the ruling); the Timmy drawings
+  required are pieces 1, 2, 3, 5, 6, 8, 9, 10. The author named the two
+  unmapped lines: "x4 Schematic" is the four build pages (by name
+  PageChurch / PageGlider / PageRollercoaster / PageTower, 308-311; ids
+  to confirm, rule 7) and "Latin Paper" is the wiki's Latin Paper
+  (theforest.fandom.com/wiki/Latin_Paper: Cave 1, crucifix + Latin notes
+  + sinkhole sketch, also called Sinkhole Sketch) - the file's Sinkhole
+  Sketch (154), which stays required under the ruling's name.
+- **(Replaced 2026-12-13 by *100% needs both endings* below.) 100% ends when the last required thing is collected, all of it
+  held** (author, 2026-12-12, T-0645 questions 7-8; "my assumption", to
+  be changed if the community says otherwise): the clock stops the frame
+  the ruling's list is complete - every required item in the inventory or
+  held by the player at that moment, and the To Do List done. An item
+  got rid of no longer counts ("wouldn't make sense if you got rid of an
+  item and then it was considered collected"), so the 100% tab's
+  once-held latch is not the rule for the run. No end panel is the end:
+  the computer shutdown is a step in the run (the Artifact Ball and Key
+  come after it). There is no finish with something missing.
+- **VR% is in v1** (author, 2026-12-13, T-0645 question 9: "it wouldn't
+  make sense to release V1 not supporting all categories"): the tool
+  supports VR% with Any%'s start and end. First a research task proves
+  what the tool does in the game's VR binary, without a headset if that
+  can be done (the author's question; T-0691).
+- **Bathrobe% and Shark% are run in Creative** (author, 2026-12-13,
+  T-0645 question 10): Creative is the mode those categories are done in,
+  so both allow it (the category's `creative` setting on); the other
+  difficulties stay allowed ("I don't think anyone will use them").
+- **Co-op official runs: each player's own clock, the longest counts**
+  (author, 2026-12-13, T-0646 question 1): every player in the team runs
+  the tool and is timed from their own first input; the team's time is
+  the longest of the players' times (the first mover's), which is the
+  rule's "time starts when the first player starts moving" with no
+  network lateness and no reading of other players' positions. It
+  follows for the end (question 3; main's reading, not asked): each
+  plugin stamps the n/n its own screen shows.
+- **An official co-op attempt starts from Play, which hosts the game's
+  lobby** (author, 2026-12-13, T-0646 question 2): the host presses Play
+  on a co-op category (T-0594) and the tool opens the game's own lobby at
+  the category's difficulty; teammates join as usual and each player's
+  tool arms when they get control. Whether a spawn pick applies in co-op
+  is still to be looked up.
+- **Co-op is built first and checked with two players in QA after**
+  (author, 2026-12-13, T-0646 question 4): no second account is arranged
+  before the build; the two-player behaviour (the label drawn, a
+  client's count, Esc) is first seen when testers try it.
+- **The quick run start: the category list is its own page** (author,
+  2026-12-13, T-0594, `docs/mocks/T-0594.html` rev 1 option C; rev 2
+  holds it): the Runs tab opens a full-width category list - each
+  group's name the heading of its own table, per category the record,
+  who holds it, the runner's best and the number of runs - and a click
+  opens the category's page (name, PLAY, setup dropdowns, board, picked
+  run), with a way back to the list. No line under the category's name
+  repeating the record / runs / best ("typical duplicate AI verbose
+  text": the page already shows them). The rules stay plain sentences
+  and do not name the difficulty (the DIFFICULTY box does; set on the
+  website). The rules open from a RULES button beside PLAY, as a panel
+  over the page with one rule a line (author's idea on rev 2: a one-line
+  version was "more difficult to read than new lines" and had no room
+  for a category with many rules); rev 3 shows it. The list's headings
+  and rows start at the tabs' left edge; the board keeps the okayed
+  menu's vertical divider (a T with the line above) and its two action
+  lines (ALL n RUNS ON THE WEBSITE, COMPARE / WATCH) sit level whatever
+  the number of splits. Revs 4-6 (same day): rule lines only between
+  rules; even gaps from RUNS down to BOARD; every table's columns
+  grouped - names leftmost, numbers together rightmost, tight and the
+  same widths; rev 8 is the design to build (the two entries below add to it). This replaces the category row on top, so T-0690's
+  shrink-then-wrap is no longer needed once this is built.
+- **100% needs both endings and ends at the plane** (author, 2026-12-13,
+  after asking the admin on the Discord; T-0645): a 100% run does both
+  endings - the computer shutdown first (the Artifact Ball and Key come
+  after it), then the game is beaten again for the good ending, the
+  plane (saving Timmy). So the clock stops at the plane panel, by the
+  standard rule (the E prompt disappears, `end-button-crash`), with the
+  ruling's list held and the To Do List done. This replaces the entry
+  above (an assumption made before the admin's answer); "everything
+  held, a dropped item does not count" still stands. The plane panel
+  confirmed with something missing or not held: the run finishes and is
+  judged red "not 100%" with what was missing, off the 100% board
+  (author, 2026-12-13, card).
+  The route order is the author's reading of the admin's answer; that
+  the plane panel can still be used after the shutdown is to be
+  confirmed from the game (rule 7).
+- **One spacing rule for table columns** (author, 2026-12-13, T-0594 mock
+  rev 7; for every list of rows in the menu, not this page alone): "we
+  don't have a set rule, which makes things look a bit odd and
+  inconsistent" - a column of numbers or short facts is as wide as its
+  longest text, heading included, plus one preset gap at its right; the
+  last column gets the gap too, so nothing touches the right edge and
+  every gap between columns is equal. Those columns are grouped
+  rightmost, their text left-aligned; the name column is leftmost and
+  takes the rest. Widths are measured, never tuned by hand.
+- **The category list, additions** (author, 2026-12-13, T-0594, main's
+  suggestions he okayed): a category that cannot be run yet (VR%, any
+  whose start or end is not built) is grey on the list with a short
+  reason and says so where PLAY would be; the runner's rank sits beside
+  MY BEST; difficulty and plane spawn are remembered per category; the
+  list and page work on a gamepad (Up / Down, A opens, A plays, B back).
+  The last-played category carries a grey LAST PLAYED tag after its
+  name (a yellow bar was tried: awkward, and hard to read as anything).
+  Each category's rules are written out in full - no rule refers to
+  another category's ("it creates this referencing loop which just
+  causes useless time spent navigating UI"). `docs/mocks/T-0594.html`
+  rev 8 is the okayed design.
+- **A Dev build of the run file carries the bridge** (author, 2026-12-13,
+  the e2e run-mode journey, T-0471 / T-0693): official runs are tested by
+  a Dev-only build of the run file with the test bridge in it, driven
+  with the run file alone; it is never what a runner downloads. This is
+  the split that already exists (the bridge, probes and Developer tab
+  are compiled only in the Dev configuration, T-0472; Release has none
+  of them) - the bridge today sits in the practice file's Dev build and
+  moves to, or is also built into, the run file's Dev build. His wider
+  point stands as the rule: anything needed only for development lives
+  in the Dev builds, never in a release.

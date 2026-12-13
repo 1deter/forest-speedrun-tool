@@ -266,7 +266,7 @@ table.facts td { color: var(--white); overflow-wrap: anywhere; }
 .partlist li { padding: 2px 0; border: 0; display: list-item; }
 .f-note .mark { color: var(--muted); }
 .f-allowed > div, .f-note > div { color: var(--dim); }
-.search.code { max-width: 120px; text-transform: uppercase; letter-spacing: .3em; font-family: ui-monospace, Consolas, monospace; font-size: 18px; }
+.search.code { max-width: 170px; text-transform: uppercase; letter-spacing: .3em; font-family: ui-monospace, Consolas, monospace; font-size: 18px; }
 .coderesult { margin-top: 10px; max-width: 70ch; overflow-wrap: anywhere; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
 table.timeline tbody tr { cursor: default; }

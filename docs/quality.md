@@ -35,13 +35,13 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 | Practice | C | A | C | A | B | T-0046, T-0432 | 2026-12-11 |
 | Run mode | B | A | A | A | B | T-0243, T-0533, T-0644, T-0645, T-0646 | 2026-12-12 |
 | Information tabs | B | B | A | A | B | | 2026-12-08 |
-| Plugin core and UI | B | B | B | A | B | T-0302, T-0593, T-0606 | 2026-12-09 |
+| Plugin core and UI | B | B | B | A | B | T-0593, T-0606 | 2026-12-12 |
 | Performance and loads | B | B | B | A | B | T-0534 | 2026-12-12 |
 | TAS and trajectory | B | B | B | A | B | T-0088 | 2026-12-08 |
 | Dev tools | B | B | B | B | B | | 2026-12-12 |
 | Bridge, e2e and QA | B | A | B | B | B | T-0394, T-0555 | 2026-12-08 |
 | Release and updater | A | A | A | A | A | | 2026-12-12 |
-| Site app | B | A | B | A | B | T-0285, T-0304, T-0456, T-0488 | 2026-12-08 |
+| Site app | B | A | B | A | B | T-0285, T-0304, T-0456, T-0488, T-0639 | 2026-12-08 |
 | Site maps and 3D world | C | C | B | C | B | T-0061, T-0062, T-0191 | 2026-12-08 |
 | Bot | B | A | A | A | B | T-0207, T-0209 | 2026-12-08 |
 | Knowledge | C | B | A | B | C | T-0158, T-0163, T-0168 | 2026-12-08 |
@@ -117,7 +117,7 @@ LiveSplit, uploads.
 
 ### Practice
 
-Paths: `src/Modules/{PracticeModule,DeathModule,DeathReloadModule,PaintModule,ZoneEditorModule}.cs` `src/Game/{PaintDraw,SurfaceProbe}.cs` `src/Data/{PaintSet,DepthMath}.cs` `src/Modules/CommunityModule*.cs` `src/Core/PracticeState.cs` `src/Game/{AreaReport,DeathHooks,DeathTools,FastBuild,ItemCapPatch,LogStore,LogStoreTables,PlayerTeleport,SlotReload,ZonePreview}.cs` `src/Data/{DeathPlan,EditDebounce,HeldReport,ItemCaps,LocationLibrary,SafeFile,SegmentBundle,SegmentFormat,SegmentLibrary,Segments,SpotUploadStatus,StartStrip,ZoneBuilder,ZoneDisplay,ZoneEditorLegend}.cs` `locations/`
+Paths: `src/Modules/{PracticeModule,DeathModule,DeathReloadModule,PaintModule,ZoneEditorModule}.cs` `src/Game/{PaintDraw,SurfaceProbe}.cs` `src/Data/{PaintSet,DepthMath}.cs` `src/Modules/CommunityModule*.cs` `src/Core/PracticeState.cs` `src/Game/{AreaReport,DeathHooks,DeathTools,FastBuild,ItemCapPatch,LogStore,LogStoreTables,PlayerTeleport,SlotReload,ZonePreview}.cs` `src/Data/{DeathPlan,EditDebounce,HeldReport,ItemCaps,SafeFile,SegmentBundle,SegmentFormat,SegmentLibrary,Segments,SpotUploadStatus,StartStrip,ZoneBuilder,ZoneDisplay,ZoneEditorLegend}.cs`
 
 Spots and their editor, teleports, Go / Restart, death reload and revive,
 sharing and website spots, the gameplay mods ("ON NOW").
@@ -138,7 +138,7 @@ sharing and website spots, the gameplay mods ("ON NOW").
 
 ### Run mode
 
-Paths: `src/Modules/RunModeModule*.cs` `src/Modules/RunsTabModule*.cs` `src/Modules/RunUploadModule.Attempts.cs` `src/Core/{RunMode,IRunStart}.cs` `src/Game/{AuditWatch,ClipWatch,ExternalModWatch,MoveWatch,RunIntegrity,GameSave,RunReset,RunStartLoad,NewGameStart,SpeedRead}.cs` `src/Data/{SpeedCheck,RunPreset,PlaneSites,NewGamePick,PresetServe,AttemptChain,AttemptOwners,ExternalMods,MoveDetector,PlatformPatches,RunAudit,RunCategory,RunReport,RunStartCheck,SentAttempts}.cs` `tools/RedTeamProbe/` `tools/ParitySampler/` `scripts/parity-side.py` `scripts/parity-drive.py` `scripts/parity-compare.py` `docs/run-mode.md`
+Paths: `src/Modules/RunModeModule*.cs` `src/Modules/RunsTabModule*.cs` `src/Modules/RunUploadModule.Attempts.cs` `src/Modules/RunUploadModule.Hold.cs` `src/Core/{RunMode,IRunStart}.cs` `src/Game/{AuditWatch,ClipWatch,ExternalModWatch,MoveWatch,RunIntegrity,GameSave,RunReset,RunStartLoad,NewGameStart,SpeedRead}.cs` `src/Data/{SpeedCheck,RunPreset,PlaneSites,NewGamePick,PresetServe,AttemptChain,RunMarks,AttemptOwners,ExternalMods,MoveDetector,PlatformPatches,RunAudit,RunCategory,RunReport,RunStartCheck,SentAttempts}.cs` `tools/RedTeamProbe/` `tools/ParitySampler/` `scripts/parity-side.py` `scripts/parity-drive.py` `scripts/parity-compare.py` `docs/run-mode.md`
 
 - Verification **A**: MoveDetector (36 + 21 physics), RunAudit,
   RunCategory, RunReport, AttemptChain, SpeedCheck; the e2e `runmode`
@@ -181,7 +181,7 @@ the Map tab.
 
 ### Plugin core and UI
 
-Paths: `src/Plugin.cs` `src/CLAUDE.md` `tests/CLAUDE.md` `src/Core/{BepLog,CrispText,CursorController,HotkeyMap,HudBuilder,HudLineTips,HudSettings,HudWidgets,HudWidgets.Profiles,HudWidgets.Snap,IRunTimer,Lifecycle,ModuleContext,ModuleHost,ModuleProfile,ModuleServices,NetworkSwitches,Notice,TitleLineView,OverlayModule,IModulePack,PracticePack,UiKit,UiText,UiFont,WinPx,Dropdown,FlatBar}.cs` `src/Practice/` `src/Data/PracticePackRules.cs` `practice/` `src/Modules/{MainWindowModule,MainWindowModule.Modes,MainWindowModule.Menu,SettingsModule,InputOverlayModule,GameControlsModule}.cs` `src/Game/{FastField,ActionReaders,InputReroute,ExtraBindingMaps,GameActions,GameBridge,GameInput,GameMessageLines,PauseMenuEntry,MenuShield,PlayerRef,TitleBuildLabel}.cs` `src/Data/{IDataLog,FolderStamp,ExtraBindings,KeyText,KeyGroups,HudTrend,HudLayout,ActionFunctions,DropdownMath,InputActions,InputLayout,HudProfile,HudGate,TitleLine,ProfileUnits,HudSnap,WindowRects,MenuFrame,PageGrouping,TextMemo,TextOutline,TrailClip,CometPath,UiPalette,UiScale,GameLinesState,PauseBack,ClickShield,PauseMenuLayout,FuzzyFind,SearchRank,SearchLabels,UiMode}.cs` `ForestOverlay.csproj` `src/Data/ForestOverlay.Data.csproj`
+Paths: `src/Plugin.cs` `src/CLAUDE.md` `tests/CLAUDE.md` `src/Core/{BepLog,CrispText,CursorController,HoldRing,HotkeyMap,HudBuilder,HudLineTips,HudSettings,HudWidgets,HudWidgets.Profiles,HudWidgets.Snap,IRunTimer,Lifecycle,ModuleContext,ModuleHost,ModuleProfile,ModuleServices,NetworkSwitches,Notice,TitleLineView,OverlayModule,IModulePack,PracticePack,UiKit,UiText,UiFont,WinPx,Dropdown,FlatBar,GameWindow}.cs` `src/Practice/` `src/Data/PracticePackRules.cs` `practice/` `src/Modules/{MainWindowModule,MainWindowModule.Modes,MainWindowModule.Menu,SettingsModule,InputOverlayModule,GameControlsModule,DisplayModeModule}.cs` `src/Game/{FastField,ActionReaders,InputReroute,ExtraBindingMaps,GameActions,GameBridge,GameInput,GameMessageLines,PauseMenuEntry,MenuShield,DisplayModeOption,PlayerRef,TitleBuildLabel}.cs` `src/Data/{HoldGuard,RingPixels,IDataLog,FolderStamp,ExtraBindings,KeyText,KeyGroups,HudTrend,HudLayout,ActionFunctions,DropdownMath,DropdownFilter,HotkeyGate,InputActions,InputLayout,HudProfile,HudGate,TitleLine,ProfileUnits,HudSnap,WindowRects,MenuFrame,PageGrouping,TextMemo,TextOutline,TrailClip,CometPath,UiPalette,UiScale,GameLinesState,PauseBack,ClickShield,PauseMenuLayout,FuzzyFind,SearchRank,SearchLabels,UiMode,DisplayModes}.cs` `ForestOverlay.csproj` `src/Data/ForestOverlay.Data.csproj`
 
 The module host, window and tabs, hotkeys, cursor, input block, HUD
 builder, notice, settings, the reflection helpers.
@@ -194,7 +194,9 @@ builder, notice, settings, the reflection helpers.
 - Gaps **B**: the overlay redesign (T-0482, pause entry, three modes,
   search, HUD snaps) confirmed in game on real input 2026-12-09 (v0.24.444;
   not checked: run file alone, gamepad), its window-mode tab bodies still
-  open (T-0584, now the follow-up T-0593); grades unchanged. The redesign merged and released in v0.24.288 (T-0025
+  open (T-0584, now the follow-up T-0593); grades unchanged. The input
+  overlay (T-0302) confirmed by a SendInput hand test 2026-12-12 (v0.24.460);
+  overlay allocation in play ~170 KB/s filed as I-0067; grades unchanged. The redesign merged and released in v0.24.288 (T-0025
   confirmed); crisp text at 2560x1440 released in v0.24.289 (T-0333,
   waits on a non-maker check); the cursor re-check (T-0024) confirmed in game 2026-11-30, with the
   settings / Edit HUD / inventory fixes (T-0020, T-0023, T-0259..T-0264,
@@ -208,7 +210,7 @@ builder, notice, settings, the reflection helpers.
 
 ### Performance and loads
 
-Paths: `src/Modules/GameFixesModule.cs` `src/Core/{PerfMonitor,StallWatch}.cs` `src/Game/{AllocationTracker,AllocSeam,CameraTrim,FrameTimer,GameLoading,GarbagePatches,GameProfiler,LeakedThreads,LoadTiming,LoadWatcher,MemoryCensus,PathPoolCleanup,PerfPatches,RenderProbe,RestoreGarbage,StaleSubscribers}.cs` `src/Data/{FrameTimeline,MeasurePlan,OceanKeyMemo,OncePerLoad,ProfileTable,StepBytes,SweepWindow,TerrainCells}.cs` `scripts/{launch-with-args,native-callers,sample-stacks,symbolize-crash}.py` `tools/GcHammer/`
+Paths: `src/Modules/GameFixesModule.cs` `src/Game/InventoryFrameRate.cs` `src/Core/{PerfMonitor,StallWatch}.cs` `src/Game/{AllocationTracker,AllocSeam,CameraTrim,FrameTimer,GameLoading,GarbagePatches,GameProfiler,LeakedThreads,LoadTiming,LoadWatcher,MemoryCensus,PathPoolCleanup,PerfPatches,RenderProbe,RestoreGarbage,StaleSubscribers}.cs` `src/Data/{FrameTimeline,MeasurePlan,OceanKeyMemo,OncePerLoad,ProfileTable,StepBytes,SweepWindow,TerrainCells}.cs` `scripts/{launch-with-args,native-callers,sample-stacks,symbolize-crash}.py` `tools/GcHammer/`
 
 - Verification **B**: FrameTimeline, ProfileTable, LoadTimes tests; the
   `Perf` / `Frame` / `Load timing` lines read by hand; idle garbage and the

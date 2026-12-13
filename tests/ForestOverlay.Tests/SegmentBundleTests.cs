@@ -63,6 +63,19 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void HoldIsWrittenOnlyWhenSetAndReadBack()
+        {
+            SegmentBundle b = Sample();
+            Assert.False(b.Hold);
+            Assert.DoesNotContain("hold", b.Write());
+            Assert.False(RoundTrip(b).Hold);
+
+            b.Hold = true;
+            Assert.Contains("\nhold     = yes\n", b.Write());
+            Assert.True(RoundTrip(b).Hold);
+        }
+
+        [Fact]
         public void EveryPartRoundTrips()
         {
             SegmentBundle b = Sample();

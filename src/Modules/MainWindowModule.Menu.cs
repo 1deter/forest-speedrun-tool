@@ -92,6 +92,7 @@ namespace ForestOverlay.Modules
             // a menu just opened by F2 has none - the press then reaches this OnGUI alone (T-0633).
             EscLeavesBox();
             EscGoesBack();
+            Dropdown.TakeKeys();   // an open list's letters, whatever window has the focus (T-0512)
             if (_contentsFn == null) _contentsFn = DrawContentsWatched;
             GUI.Window(windowId, new Rect(0f, 0f, Screen.width, Screen.height), _contentsFn, GUIContent.none, _menuFrame);
         }

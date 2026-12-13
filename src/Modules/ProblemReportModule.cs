@@ -239,6 +239,8 @@ namespace ForestOverlay.Modules
                         string stem = ProblemFiles.StemOf(Path.GetFileName(closing[i]));
                         consumed.Add(closing[i]);
                         if (stem == null || ProblemFiles.IsDone(stem, pendingNames)) continue;   // already in pending: not sent twice
+                        // Some parts only (stopped between two): made again whole, so the parts there go (T-0621).
+                        foreach (string part in ProblemFiles.StrayParts(stem, pendingNames)) DeleteReport(Path.Combine(_pendingDir, part));
                         fromLast += merged.Absorb(ProblemBundle.Parse(File.ReadAllText(closing[i], Encoding.UTF8)), now);
                     }
                 }
@@ -297,7 +299,11 @@ namespace ForestOverlay.Modules
         private bool CloseBundle(string why, bool sync)
         {
             if (!_bundle.Open || _building) return false;
-            ProblemBundle b = _bundle;
+            // At most MaxProblems go at once; more (put back, or found at a
+            // launch) stay open, still due, and go next (T-0621).
+            ProblemBundle rest = new ProblemBundle();
+            rest.Absorb(_bundle, _bundle.OpenedAt);
+            ProblemBundle b = rest.TakeBatch();
             try
             {
                 Job j = MakeJob(b.Problems, true);
@@ -305,8 +311,8 @@ namespace ForestOverlay.Modules
                 j.Bundle = b;
                 j.ClosingFile = Path.Combine(_root, ProblemFiles.ClosingName(j.Stem));
                 File.WriteAllText(j.ClosingFile, b.Write(), new UTF8Encoding(false));
-                _bundle = new ProblemBundle();
-                SaveOpen();   // open.txt goes: the closing file holds these problems now
+                _bundle = rest;
+                SaveOpen();   // open.txt keeps only the rest: the closing file holds these problems now
                 if (sync) { RunJob(j); TakeDone(); }
                 else StartWorker(j);
                 return true;
@@ -324,7 +330,7 @@ namespace ForestOverlay.Modules
             if (!_bundle.Open) return "no open bundle (a problem opens one; problemtest <text> raises one)";
             if (!SendOn) return "reports are off - the open bundle is held, not sent";
             if (_building) return "a report is being built - try again in a moment";
-            int n = _bundle.Problems.Count;
+            int n = Math.Min(_bundle.Problems.Count, ProblemBundle.MaxProblems);
             if (!CloseBundle("the bridge", false)) return "the bundle could not be closed - see the log";
             return "closing the bundle of " + ProblemRules.Plural(n, "problem") + " - the zip is built and sent within a few seconds";
         }

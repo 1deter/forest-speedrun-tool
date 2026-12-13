@@ -1,6 +1,6 @@
 ---
 name: release
-description: Release a ForestOverlay plugin version - git fetch and check origin/main, bump.py (csproj + Plugin.PluginVersion + CHANGELOG section), build + test, commit, tag, push, wait for the DLL asset, then the handoff. Use after any plugin change (src/, patcher/, locations/, collectibles/, qa/) that builds and passes tests, or when asked to release / ship / tag. Docs-only changes need no release.
+description: Release a ForestOverlay plugin version - git fetch and check origin/main, bump.py (csproj + Plugin.PluginVersion + CHANGELOG section), build + test, commit, tag, push, wait for the DLL asset, then the handoff. Use after any plugin change (src/, patcher/, collectibles/, qa/) that builds and passes tests, or when asked to release / ship / tag. Docs-only changes need no release.
 ---
 
 # Release a plugin version

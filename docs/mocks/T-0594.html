@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ForestOverlay - starting a run in as few clicks as possible, mock (T-0594)</title>
+<!-- T-0594, revision 1 (2026-12-13): pick a category, see its board and
+     info, press Play, primed on the start condition (author 2026-12-09:
+     Momentum Mod's map select; the list lives in the Runs tab for now, the
+     page has the board, rules, spawn picker and Play).
+     The frame and every control are the okayed fullscreen menu's
+     (docs/mocks/T-0622.html rev 10): Montserrat, the pause menu's yellow,
+     the board with TOP TIMES / RECENT / MY RUNS and the picked run beside
+     it, the dropdown box, BACK and the switches on its line. Sizes are the
+     game's menu units at 16:9 (1422 x 800).
+     The categories are speedrun.com's ten (7 full-game, 3 miscellaneous).
+     Runner names, times, run counts and the rules wording are made up for
+     the mock.
+     Decided before and applied: Play starts every category - a new game,
+     a run-spot category's official save, a co-op category's lobby
+     (decisions.md 2026-12-12 / 13); the plane spawn opens on the
+     category's suggested spawn; Bathrobe% / Shark% are run in Creative.
+     Two open questions, each a switch above the frame:
+     1 where the category list lives (A the row on top, B a column on the
+       left, C its own page first);
+     2 the rules (A always shown, B behind a RULES link).
+     Revision 2 (2026-12-13), after the author's review of rev 1: the list
+     is its own page first (C: "the own page with the record, who it was
+     by, and your best with the amount of runs on it is actually really
+     nice"), so the layout switch is gone. On the list each group's name is
+     now the heading of its own table (rev 1 had a CATEGORIES heading, a
+     column line and a small group line stacked: "as if it was supposed to
+     be an element there"). The category page loses the line under its
+     name (record, runs, my best: the page already shows them). The rules
+     no longer name the difficulty (the DIFFICULTY box says it; set on the
+     website) and stay plain sentences. One open question, a switch: where
+     the rules go - A one grey line under the category's name,
+     B under the picked run, C a full-width block above the board (rev 1).
+     Revision 3 (2026-12-13), after the author's review of rev 2: the rules
+     open from a RULES button beside PLAY, as a panel over the page with
+     one rule a line (his idea; the one-liner was "more difficult to read
+     than new lines" and a category with many rules had nowhere to go), so
+     the rules switch is gone. The list's headings and rows start at the
+     tabs' left edge (rev 2 had them 14 units in). Put right against the
+     okayed menu: the vertical divider between the board and the picked
+     run, meeting the line above as a T; ALL n RUNS ON THE WEBSITE and
+     COMPARE / WATCH on one line whatever the number of splits. The rules
+     wording is shorter.
+     Revision 4 (2026-12-13), after the author's review of rev 3 ("looks a
+     lot nicer"): the rules panel has lines only between the rules (rev 3
+     had one above the first and none under the last); on the category
+     page the gaps under CATEGORIES, under the name and under the setup
+     row are one size (24), where rev 3 had 12 / 20 / 14; DIFFICULTY,
+     PLANE SPAWN and COMPARE TO are spread across the page's width. 100%'s
+     rules follow the admins' answer (both endings).
+     Revision 5 (2026-12-13), the author's review of rev 4: the dropdowns
+     go back to sitting together at the left (the spread is undone); the
+     gaps RUNS -> CATEGORIES -> the category's name -> the setup row ->
+     BOARD are one size, 30 units between what the eye sees (the letters'
+     tops and bottoms, the boxes' edges), so the page starts 15 units
+     higher than rev 4; the board's and the picked run's columns are
+     grouped - the place and name at the left, the numbers together at the
+     right in tight columns of one width - where rev 4 spread the picked
+     run's four columns across the frame.
+     Revision 6 (2026-12-13), the author's review of rev 5 ("really good"):
+     the category list's columns are tightened the same way - RECORD, BY,
+     MY BEST and RUNS sit together at the right, RUNS only as wide as its
+     numbers (rev 5 left dead space right of it).
+     Revision 7 (2026-12-13), the author's rule for every table, replacing
+     the hand-tuned widths of revs 5-6: a column of numbers / short facts
+     is exactly as wide as its longest text (heading or value) plus one
+     fixed gap (28 units) at its right - the last column too, so nothing
+     touches the right edge and every gap between columns is the same.
+     The name column takes the rest. Applied to the category list, the
+     board and the picked run. Also, from the ideas he okayed: a category
+     that cannot be run yet is grey on the list with a short reason; the
+     runner's rank beside MY BEST; the last-played category marked (a
+     switch: a grey LAST PLAYED tag, a yellow bar, or nothing); Up / Down
+     and Enter work on the list (gamepad: stick and A). Difficulty and
+     spawn are remembered per category (nothing to draw).
+     Revision 8 (2026-12-13), final: rev 7 okayed ("amazing"); the
+     last-played mark is the grey LAST PLAYED tag (its switch is gone);
+     every category's rules are written out in full - none refers to
+     another category's (VR% said "same start and end as Any%"). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: rgb(227, 195, 0); --hover: rgba(227, 195, 0, 0.86);
+    --white: #fff; --dim: rgba(255,255,255,0.86); --grey: rgba(255,255,255,0.45); --faint: rgba(255,255,255,0.12); --rule: #1f1f1f;
+    --line: rgba(255,255,255,0.28); --note: rgb(0, 200, 230); --red: rgb(235, 80, 60); --green: rgb(60, 200, 90);
+    --font: "Montserrat", "Segoe UI", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #0b0b0b; color: #ddd; font-family: var(--font); }
+  body { padding: 12px 16px 40px; }
+  h1 { font-weight: 500; font-size: 20px; margin: 0 0 4px; color: #fff; }
+  .sub { font-size: 13px; color: #999; margin: 0 0 10px; max-width: 1100px; line-height: 1.5; }
+  .mock { color: var(--note); }
+  .qbar { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 5px 0; font-size: 13px; }
+  .qbar b { color: #fff; font-weight: 500; min-width: 230px; }
+  .qbar button { font-family: var(--font); font-size: 13px; background: #1b1b1b; color: #ccc; border: 1px solid #333; padding: 5px 10px; cursor: pointer; }
+  .qbar button:hover { border-color: var(--hover); }
+  .qbar button.on { color: #000; background: var(--yellow); border-color: var(--yellow); }
+  .qbar .rec { color: var(--yellow); font-size: 12px; }
+  #clicks { font-size: 13px; color: var(--note); margin: 6px 0 0; min-height: 18px; }
+  #fit { position: relative; overflow: hidden; border: 1px solid #222; margin-top: 8px; }
+  #frame { position: absolute; left: 0; top: 0; width: 1422px; height: 800px; overflow: hidden; user-select: none; background: #000; }
+
+  /* ---- the fullscreen menu frame (T-0622) ---- */
+  #brand { position: absolute; left: 72px; top: 24px; font-size: 15px; font-weight: 500; color: var(--white); letter-spacing: .02em; }
+  #brand i { font-style: normal; color: var(--grey); font-weight: 400; font-size: 13px; margin-left: 10px; }
+  #edit { position: absolute; right: 72px; top: 24px; font-size: 14px; font-weight: 500; color: var(--white); letter-spacing: .04em; }
+  .tabs { position: absolute; left: 72px; top: 56px; display: flex; gap: 46px; font-size: 30px; font-weight: 500; white-space: nowrap; }
+  .tabs span { color: var(--dim); } .tabs span.sel { color: var(--yellow); }
+  #back { position: absolute; left: 72px; top: 730px; display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 500; color: var(--white); }
+  .key { font-size: 11px; font-weight: 500; color: var(--dim); border: 1px solid var(--line); padding: 2px 6px 1px; letter-spacing: .04em; }
+  #sw { position: absolute; right: 72px; top: 735px; display: flex; gap: 44px; font-size: 12px; font-weight: 500; color: var(--white); letter-spacing: .04em; }
+  #sw b { color: var(--yellow); margin-left: 10px; font-weight: 500; }
+  #content { position: absolute; left: 72px; top: 126px; width: 1278px; height: 586px; }
+
+  /* ---- shared pieces ---- */
+  .field { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--grey); letter-spacing: .06em; white-space: nowrap; }
+  .dd { position: relative; height: 32px; padding: 0 30px 0 12px; border: 1px solid var(--line); color: var(--white); font-size: 14px; display: flex; align-items: center; text-transform: uppercase; background: rgba(255,255,255,0.03); white-space: nowrap; }
+  .dd::after { content: ""; position: absolute; right: 12px; top: 13px; border: 5px solid transparent; border-top-color: var(--grey); }
+  .dd i { font-style: normal; color: var(--grey); font-size: 11px; letter-spacing: .06em; margin-left: 8px; }
+  .play { height: 40px; padding: 0 38px; display: flex; align-items: center; font-size: 17px; font-weight: 500; white-space: nowrap; color: var(--yellow); border: 1px solid var(--yellow); cursor: pointer; letter-spacing: .04em; }
+  .play:hover { background: rgba(227,195,0,0.12); }
+  .play.no { color: var(--grey); border-color: var(--line); cursor: default; background: none; }
+  .sect { font-weight: 500; font-size: 20px; color: var(--yellow); display: flex; align-items: baseline; gap: 22px; height: 32px; white-space: nowrap; }
+  .sect span { font-size: 13px; color: var(--grey); letter-spacing: .04em; padding-bottom: 2px; border-bottom: 2px solid transparent; }
+  .sect span.sel { color: var(--white); border-bottom-color: var(--yellow); }
+  .tb { display: grid; } .tb > * { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+  .tb > * > span { padding-right: 28px; white-space: nowrap; } /* the rule: longest text + one gap */
+  .tb.b4 { grid-template-columns: max-content 1fr max-content max-content; } .tb.s4 { grid-template-columns: 1fr max-content max-content max-content; } .tb.l5 { grid-template-columns: 1fr max-content max-content max-content max-content; }
+  .head, .entry { padding: 0 0 0 14px; }
+  .head { font-size: 11px; color: var(--grey); letter-spacing: .08em; height: 30px; }
+  .entry { height: 30px; font-size: 13px; color: var(--dim); border-top: 1px solid var(--rule); font-variant-numeric: tabular-nums; text-transform: uppercase; }
+  .entry.pk { background: rgba(255,255,255,0.08); box-shadow: inset 3px 0 0 var(--yellow); color: var(--white); }
+  .entry.you { background: rgba(227,195,0,0.10); color: var(--white); }
+  .entry .d { color: var(--red); }
+  .board { border-bottom: 1px solid var(--rule); }
+  .more { text-align: right; line-height: 18px; height: 18px; font-size: 14px; font-weight: 500; color: var(--white); letter-spacing: .04em; margin-top: 12px; }
+  .ptitle { font-size: 20px; font-weight: 500; color: var(--white); display: flex; align-items: baseline; gap: 12px; height: 32px; white-space: nowrap; }
+  .ptitle b { color: var(--yellow); font-weight: 500; } .ptitle i { font-style: normal; font-size: 12px; color: var(--grey); font-weight: 400; }
+  .shead, .split { padding: 0 0 0 14px; }
+  .shead { font-size: 11px; color: var(--grey); letter-spacing: .08em; height: 30px; }
+  .split { height: 30px; font-size: 13px; color: var(--dim); border-top: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+  .split .g { color: var(--green); } .split .r { color: var(--red); }
+  .pacts { display: flex; gap: 30px; line-height: 18px; height: 18px; font-size: 14px; font-weight: 500; color: var(--white); letter-spacing: .04em; margin-top: 12px; }
+  .rules { font-size: 13px; color: var(--dim); line-height: 1.55; }
+  .rules b { color: var(--grey); font-weight: 400; font-size: 11px; letter-spacing: .08em; display: block; margin-bottom: 2px; }
+  .ruleslink { font-size: 13px; font-weight: 500; color: var(--white); letter-spacing: .04em; cursor: pointer; white-space: nowrap; }
+  .ruleslink:hover { color: var(--hover); }
+  .cname { font-size: 24px; font-weight: 500; color: var(--white); text-transform: uppercase; white-space: nowrap; }
+  .cmeta { font-size: 12px; color: var(--grey); letter-spacing: .06em; margin-top: 2px; text-transform: uppercase; white-space: nowrap; }
+  .hline { border-top: 1px solid var(--faint); }
+
+  /* ---- A: the category row on top (today's tab, T-0690's shrink-then-wrap) ---- */
+  .rowcats { display: flex; flex-wrap: wrap; gap: 8px 34px; align-items: baseline; flex: 1; }
+  .rowcats span { font-size: 18px; font-weight: 500; color: var(--grey); text-transform: uppercase; cursor: pointer; padding-bottom: 3px; border-bottom: 2px solid transparent; white-space: nowrap; }
+  .rowcats span:hover { color: var(--hover); } .rowcats span.sel { color: var(--white); border-bottom-color: var(--yellow); }
+
+  /* ---- B: the category column on the left ---- */
+  #col { position: absolute; left: 0; top: 0; width: 350px; height: 586px; border-right: 1px solid var(--faint); padding-right: 18px; }
+  .ghead { font-size: 11px; color: var(--grey); letter-spacing: .08em; height: 26px; display: flex; align-items: center; padding: 0 12px; }
+  .crow { display: flex; align-items: center; height: 36px; padding: 0 12px; font-size: 15px; font-weight: 500; color: var(--dim); text-transform: uppercase; cursor: pointer; white-space: nowrap; }
+  .crow:hover { color: var(--hover); }
+  .crow.sel { color: var(--white); background: rgba(255,255,255,0.08); box-shadow: inset 3px 0 0 var(--yellow); }
+  .crow em { margin-left: auto; padding-left: 14px; font-style: normal; font-size: 12px; font-weight: 400; color: var(--grey); font-variant-numeric: tabular-nums; }
+  .crow.sel em { color: var(--dim); }
+
+  /* ---- C: the category list as its own page ---- */
+  .lhead, .lrow { padding: 0; }
+  .lhead { font-size: 11px; color: var(--grey); letter-spacing: .08em; height: 30px; }
+  .lrow { height: 38px; font-size: 16px; font-weight: 500; color: var(--dim); border-top: 1px solid var(--rule); text-transform: uppercase; cursor: pointer; font-variant-numeric: tabular-nums; }
+  .lrow:hover { background: rgba(255,255,255,0.06); color: var(--white); }
+  .lrow span + span { font-size: 13px; font-weight: 400; }
+  .lrow .mine { color: var(--white); } .lrow .none { color: var(--grey); }
+  .lrow i { font-style: normal; color: var(--grey); font-size: 11px; font-weight: 400; letter-spacing: .06em; margin-left: 12px; }
+  .lrow .mine i { font-size: 13px; letter-spacing: 0; margin-left: 10px; }
+  .lrow.off, .lrow.off:hover { color: var(--grey); background: none; }
+  .lrow.kf { background: rgba(255,255,255,0.06); color: var(--white); }
+  .lrow.lastbar { box-shadow: -17px 0 0 -14px var(--yellow); }
+  .l5 .board0 { border-bottom: 1px solid var(--rule); }
+  .lhead > b { padding-right: 28px; } .lhead b { font-size: 20px; font-weight: 500; color: var(--yellow); letter-spacing: 0; } .lhead { height: 40px; align-items: end; padding-bottom: 9px; } .lhead.second { margin-top: 30px; }
+  .crumb { font-size: 13px; font-weight: 500; color: var(--white); letter-spacing: .04em; cursor: pointer; white-space: nowrap; }
+  .crumb:hover { color: var(--hover); }
+
+  .rbtn { font-size: 14px; font-weight: 500; color: var(--white); letter-spacing: .04em; cursor: pointer; white-space: nowrap; }
+  .rbtn:hover { color: var(--hover); }
+  #shade { position: absolute; inset: 0; background: rgba(0,0,0,0.72); z-index: 15; display: none; }
+  #shade.on { display: block; }
+  #rpanel { position: absolute; left: 50%; top: 190px; transform: translateX(-50%); width: 620px; background: #080808; border: 1px solid var(--line); padding: 26px 30px 24px; }
+  #rpanel h3 { margin: 0; font-size: 20px; font-weight: 500; color: var(--yellow); }
+  #rpanel .cn { font-size: 13px; color: var(--grey); letter-spacing: .06em; text-transform: uppercase; margin: 4px 0 16px; }
+  #rpanel .rl { font-size: 14px; color: var(--dim); padding: 9px 0; border-top: 1px solid var(--rule); line-height: 1.4; }
+  #rpanel .cn + .rl { border-top: none; padding-top: 0; }
+  #rpanel .cl { display: flex; align-items: center; gap: 12px; margin-top: 20px; font-size: 16px; font-weight: 500; color: var(--white); cursor: pointer; }
+  .two { position: relative; display: flex; margin-top: 0; }
+  .two > .l { width: 600px; padding: 10px 20px 0 0; } .two > .r { flex: 1; padding: 10px 0 0 20px; border-left: 1px solid var(--faint); }
+  .tarea { overflow: hidden; }
+  .toast { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); font-size: 13px; color: #000; background: var(--note); padding: 3px 10px; opacity: 0; transition: opacity .4s; z-index: 30; white-space: nowrap; }
+  .toast::before { content: "MOCK: "; font-weight: 500; }
+  .toast.show { opacity: 1; }
+  .notes { max-width: 1100px; font-size: 13px; color: #bbb; line-height: 1.6; margin-top: 14px; }
+  .notes b { color: #fff; font-weight: 500; }
+  .notes ul { padding-left: 22px; margin: 4px 0 10px; } .notes li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<h1>Starting a run in as few clicks as possible - mock, revision 8 (okayed)</h1>
+<p class="sub">The Runs tab of the fullscreen menu: pick a category, see its board and info, press PLAY; the game loads you in and the timer waits for the start condition.
+Click categories and PLAY in the frame. <span class="mock">Runner names, times, run counts and the rules wording are made up; the categories are speedrun.com's ten.</span></p>
+
+<div class="qbar"><b>Jump to</b>
+  <button data-go="list">The category list</button>
+  <button data-go="0">Any% (No Explosive Glitch)</button>
+  <button data-go="2">Co-op Any%</button>
+  <button data-go="6">100%</button>
+  <button data-go="7">Bathrobe%</button>
+  <button data-go="rules">Any% (No Explosive Glitch) with RULES open</button></div>
+
+<div id="fit"><div id="frame">
+  <div id="brand">FOREST OVERLAY <i>V0.24.460</i></div><div id="edit">EDIT HUD</div>
+  <div class="tabs"><span class="sel">RUNS</span><span>INVENTORY</span><span>100%</span><span>DEATHS</span><span>SETTINGS</span><span>UPDATES</span></div>
+  <div id="content"></div>
+  <div id="back"><span class="key">ESC</span>BACK</div>
+  <div id="sw"><span>UPLOAD TO THE WEBSITE<b>ON</b></span><span>SEND PROBLEM REPORTS<b>ON</b></span></div>
+  <div id="shade"><div id="rpanel"></div></div>
+  <div class="toast" id="toast"></div>
+</div></div>
+
+<div class="notes">
+<b>Revision 8, okayed</b>
+<ul>
+  <li>Every category's rules are written out in full; none points at another category's rules (open VR%).</li>
+  <li>The last-played category is marked with the grey LAST PLAYED tag.</li>
+</ul>
+<b>Revision 7</b>
+<ul>
+  <li><b>One spacing rule for every table</b> (yours): each column of numbers or short facts is exactly as wide as its longest text, heading included, plus one fixed gap at its right. The last column gets the gap too, so nothing touches the right edge, and the space between any two columns is the same. The name column takes what is left. It is applied to the category list, the board and the picked run; the code measures it, nobody tunes widths by hand.</li>
+  <li><b>A category that cannot be run yet</b> is grey on the list with NOT IN THE TOOL YET after its name (VR% here; the build does this for any category whose start or end is not built). Its page says the same where PLAY would be.</li>
+  <li><b>Your rank</b> sits beside MY BEST on the list, in grey.</li>
+  <li><b>The last-played category</b> (Any% here) has a mark; a grey LAST PLAYED tag after its name (decided; the yellow bar was hard to read as anything).</li>
+  <li><b>Keyboard and gamepad</b>: Up / Down move through the list, Enter (A) opens the category, Enter (A) on its page plays, Backspace or Esc (B) goes back to the list.</li>
+  <li>Difficulty and plane spawn are remembered for each category separately.</li>
+</ul>
+<b>Revision 6</b>
+<ul>
+  <li>On the category list, RECORD, BY, MY BEST and RUNS sit together at the right in tight columns; RUNS ends at the page's right edge with no dead space.</li>
+</ul>
+<b>Revision 5</b>
+<ul>
+  <li>DIFFICULTY, PLANE SPAWN and COMPARE TO sit together at the left again.</li>
+  <li>The gaps from RUNS to CATEGORIES, to the category's name, to the setup row and to BOARD are the same size, measured between what you see (letter tops and bottoms, box edges).</li>
+  <li>The board's and the picked run's columns are grouped: place and name at the left, the numbers together at the right in tight columns, the same widths in both tables.</li>
+</ul>
+<b>Revision 4</b>
+<ul>
+  <li>The rules panel has lines only between the rules, none above the first or under the last.</li>
+  <li>On a category's page the gaps under CATEGORIES, under the name and under the setup row are now the same size. The gaps above (FOREST OVERLAY to the tabs, the tabs to the page) are the menu's own frame, the same on every tab, so they are left as built.</li>
+  <li>100%'s rules follow the admins' answer: both endings, the shutdown first, then the plane.</li>
+</ul>
+<b>Revision 3</b>
+<ul>
+  <li><b>RULES</b> is a button beside PLAY. It opens a panel over the page with one rule a line; Esc, CLOSE or a click outside closes it, and no click reaches the page under it. The one-line rules are gone. A category with many rules just gets a taller panel.</li>
+  <li>The list's headings and rows now start at the same left edge as the tabs.</li>
+  <li>The vertical divider between the board and the picked run is back, meeting the line above as a T.</li>
+  <li>ALL n RUNS ON THE WEBSITE and COMPARE / WATCH sit on one line whatever the number of splits (Any% (No Explosive Glitch) has 6 splits, Bathrobe% has 3, Any% fills the frame).</li>
+  <li>The rules wording is shorter.</li>
+</ul>
+<b>Decided before</b>
+<ul>
+  <li>The category list is its own page first: record, who holds it, your best, number of runs. Click a category to open its page; &lsaquo; CATEGORIES goes back.</li>
+  <li>The category page has no line under its name; the rules do not name the difficulty.</li>
+  <li>The last category you picked is remembered: opening the Runs tab lands on its page, so a run is one click (PLAY).</li>
+  <li>PLAY starts every kind of category: a new game at the picked difficulty and plane spawn, a co-op category's lobby (HOST), and a category with an official save loads that save. A category that cannot be run yet says why where PLAY would be (VR% here, until its research is done).</li>
+  <li>DIFFICULTY shows only when the category allows more than one; PLANE SPAWN opens on the suggested spawn.</li>
+  <li>The frame is drawn from the okayed menu by hand for this mock; where it still differs in small ways, the built menu wins.</li>
+</ul>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const CATS = [
+  { n: "Any% (No Explosive Glitch)", g: 0, wr: "24:51.320", by: "BIRCHWOOD", my: "27:41.300", runs: 214, diff: ["NORMAL","HARD","PEACEFUL"], rules: ["Starts on your first input.", "Ends when the E prompt disappears at the end panel, as the cutscene starts.", "No explosive glitch."] },
+  { n: "Any%", g: 0, wr: "9:12.480", by: "KELVINER", my: "11:03.900", runs: 131, diff: ["NORMAL","HARD","PEACEFUL"], rules: ["Starts on your first input.", "Ends when the E prompt disappears at the end panel, as the cutscene starts.", "Every glitch allowed."] },
+  { n: "Co-op Any%", g: 0, wr: "8:40.100", by: "TIMMYRUN + RAFT", my: null, runs: 37, coop: 1, diff: ["NORMAL","HARD","PEACEFUL"], rules: ["Each player starts on their own first input. The team's time is the longest.", "Ends when your screen shows every player at the end panel (2/2).", "Every player runs the tool."] },
+  { n: "Any% Glitchless", g: 0, wr: "31:07.900", by: "LIZARD_TTV", my: "36:20.050", runs: 58, diff: ["NORMAL","HARD","PEACEFUL"], rules: ["Starts on your first input.", "Ends when the E prompt disappears at the end panel, as the cutscene starts.", "No glitches or out of bounds."] },
+  { n: "Coop Glitchless Any%", g: 0, wr: "29:44.600", by: "YEW_ANY + STICK42", my: null, runs: 12, coop: 1, diff: ["NORMAL","HARD","PEACEFUL"], rules: ["Each player starts on their own first input. The team's time is the longest.", "Ends when your screen shows every player at the end panel (2/2).", "No glitches or out of bounds."] },
+  { n: "VR%", g: 0, wr: "14:02.700", by: "SAPLINGFAN", my: null, runs: 9, no: "NOT IN THE TOOL YET", diff: ["NORMAL"], rules: ["Starts on your first input.", "Ends when the E prompt disappears at the end panel, as the cutscene starts.", "Played in the VR version of the game.", "Every glitch allowed."] },
+  { n: "100%", g: 0, wr: "1:58:31.000", by: "CANNIBALMAIN", my: null, runs: 21, diff: ["NORMAL","HARD","PEACEFUL"], rules: ["Starts on your first input.", "Both endings: the shutdown first, then the plane.", "Ends when the E prompt disappears at the plane panel, as the cutscene starts.", "Every required item must be held at the end, and the to-do list done.", "The list is on the 100% tab."] },
+  { n: "Bathrobe%", g: 1, wr: "0:48.250", by: "RAFT", my: "0:55.700", runs: 44, diff: ["CREATIVE","PEACEFUL","NORMAL","HARD"], rules: ["Starts on your first input.", "Ends when you put on the bathrobe."] },
+  { n: "Shark%", g: 1, wr: "0:19.900", by: "DETER_OTHER", my: null, runs: 30, diff: ["CREATIVE","PEACEFUL","NORMAL","HARD"], rules: ["Starts on your first input.", "Ends when the shark ragdolls."] },
+  { n: "Inbounds%", g: 1, wr: "12:20.010", by: "KELVINER", my: null, runs: 17, diff: ["NORMAL","HARD","PEACEFUL"], rules: ["Starts on your first input.", "Ends when the E prompt disappears at the end panel, as the cutscene starts.", "No out of bounds."] },
+];
+const GROUPS = ["FULL GAME", "MISCELLANEOUS"];
+const RUNNERS = ["BIRCHWOOD","KELVINER","TIMMYRUN","CANNIBALMAIN","LIZARD_TTV","RAFT","YEW_ANY","SAPLINGFAN","STICK42"];
+const Q = { last: "tag" }; const last = 1; // the category played last (made up)
+CATS.forEach((c, i) => c.rank = [16, 23, 0, 9, 0, 0, 0, 12, 0, 0][i]);
+let cat = 0, cpage = "list", rulesOpen = false, kf = -1;
+
+function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("show"), 2600); }
+function secs(t) { return t.split(":").reduce((a, x) => a * 60 + parseFloat(x), 0); }
+function fmt(s) { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = (s % 60).toFixed(3).padStart(6, "0"); return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + r; }
+
+function board(c, rows, area) {
+  const base = secs(c.wr), my = c.my ? secs(c.my) : null; let h = "";
+  for (let i = 0; i < rows; i++) {
+    const t = base * (1 + i * 0.012), names = i === 0 ? c.by : RUNNERS[(i + cat) % RUNNERS.length] + (c.coop ? " + " + RUNNERS[(i + cat + 3) % RUNNERS.length] : "");
+    h += `<div class="entry ${i === 0 ? "pk" : ""}"><span>${i + 1}</span><span>${names}</span><span>${fmt(t)}</span><span class="d">${my ? "+" + fmt(my - t) : ""}</span></div>`;
+  }
+  if (my) h += `<div class="entry you"><span>${c.rank}</span><span>YOU</span><span>${c.my}</span><span></span></div>`;
+  return `<div class="sect">BOARD <span class="sel">TOP TIMES</span><span>RECENT</span><span>MY RUNS</span></div>
+    <div class="tarea" style="height:${(area + 2) * 30 + 1}px"><div class="tb b4 board"><div class="head"><span>#</span><span>RUNNER</span><span>TIME</span><span>DELTA</span></div>${h}</div></div>
+    <div class="more">ALL ${c.runs} RUNS ON THE WEBSITE &#8599;</div>`;
+}
+function picked(c, rows, area) {
+  const base = secs(c.wr), my = c.my ? secs(c.my) : null; let h = "";
+  for (let i = 1; i <= rows; i++) { const a = base * i / rows, b = my ? my * i / rows * (i % 2 ? 0.97 : 1.02) : null, d = b ? b - a : null;
+    h += `<div class="split"><span>SPLIT ${i}</span><span>${fmt(a)}</span><span>${b ? fmt(b) : "-"}</span><span class="${d === null ? "" : d < 0 ? "g" : "r"}">${d === null ? "" : (d < 0 ? "-" : "+") + fmt(Math.abs(d))}</span></div>`; }
+  return `<div class="ptitle"><b>#1</b>${c.by}<i>2026-12-12 &middot; #1 WHEN SET</i></div>
+    <div class="tarea" style="height:${(area + 2) * 30 + 1}px"><div class="tb s4 board"><div class="shead"><span>SPLIT</span><span>THEM</span><span>MY BEST</span><span>SEGMENT</span></div>${h}</div></div>
+    <div class="pacts"><span>COMPARE</span><span>WATCH</span></div>`;
+}
+function rules(c) { return `<div class="rules"><b>RULES</b>${c.rules.join("<br>")}</div>`; }
+function setup(c) {
+  const diff = c.diff.length > 1 ? `<div class="field">DIFFICULTY <div class="dd">${c.diff[0]}</div></div>` : "";
+  const spawn = c.g === 1 && c.diff[0] === "CREATIVE" ? "" : `<div class="field">PLANE SPAWN <div class="dd">GEESE LAKE<i>SUGGESTED</i></div></div>`;
+  return diff + spawn + `<div class="field">COMPARE TO <div class="dd">MY BEST</div></div>`;
+}
+function playBtn(c) { return c.no ? `<div class="play no">${c.no}</div>` : `<div class="play" id="play">${c.coop ? "HOST" : "PLAY"}</div>`; }
+function render() {
+  const c = CATS[cat], el = $("content"); let h = "";
+  if (cpage === "list") {
+    h = `<div class="tb l5">`;
+    GROUPS.forEach((g, gi) => {
+      h += `<div class="lhead ${gi ? "second" : ""}"><b>${g}</b><span>RECORD</span><span>BY</span><span>MY BEST</span><span>RUNS</span></div>` +
+        CATS.map((x, i) => x.g === gi ? `<div class="lrow ${x.no ? "off" : ""} ${i === kf ? "kf" : ""} ${i === last && Q.last === "bar" ? "lastbar" : ""}" data-c="${i}"><span>${x.n}${x.no ? "<i>NOT IN THE TOOL YET</i>" : i === last && Q.last === "tag" ? "<i>LAST PLAYED</i>" : ""}</span><span>${x.wr}</span><span>${x.by}</span><span class="${x.my ? "mine" : "none"}">${x.my ? x.my + "<i>#" + x.rank + "</i>" : "NO RUN YET"}</span><span>${x.runs}</span></div>` : "").join("") +
+        `<div class="board0"></div>`; });
+    h += `</div>`;
+  } else {
+    const n = Math.max(4, Math.floor((586 - 262) / 30)), ns = c.g === 1 ? 3 : cat % 2 ? n + 1 : 6; // splits: fewer than the board on some categories
+    h = `<div class="crumb" id="crumb" style="line-height:16px;margin-top:-15px;width:fit-content">&lsaquo; CATEGORIES</div>
+      <div style="display:flex;align-items:center;gap:34px;margin-top:15px;height:40px"><div class="cname" style="flex:1">${c.n}</div><span class="rbtn" id="rb">RULES</span>${playBtn(c)}</div>
+      <div style="display:flex;gap:30px;align-items:center;margin-top:18px;height:32px">${setup(c)}</div>
+      <div class="hline" style="margin-top:15px"></div>
+      <div class="two"><div class="l">${board(c, c.my ? n : n + 1, n)}</div><div class="r">${picked(c, ns, n)}</div></div>`;
+  }
+  $("shade").classList.toggle("on", rulesOpen);
+  $("rpanel").innerHTML = `<h3>RULES</h3><div class="cn">${c.n}</div>${c.rules.map(r => `<div class="rl">${r}</div>`).join("")}<div class="cl" id="rc"><span class="key">ESC</span>CLOSE</div>`;
+  el.innerHTML = h;
+}
+document.querySelectorAll(".qbar button").forEach(b => b.onclick = () => {
+  if (b.dataset.q) { Q[b.dataset.q] = b.dataset.v; cpage = "list"; document.querySelectorAll(`.qbar button[data-q="${b.dataset.q}"]`).forEach(x => x.classList.toggle("on", x === b)); return render(); }
+  const g = b.dataset.go; rulesOpen = g === "rules";
+  if (g === "list") cpage = "list"; else { cat = g === "rules" ? 0 : +g; cpage = "page"; } render();
+});
+$("frame").addEventListener("click", e => {
+  if (rulesOpen) { if (!e.target.closest("#rpanel") || e.target.closest("#rc")) { rulesOpen = false; render(); } return; } // the panel takes every click
+  if (e.target.id === "rb") { rulesOpen = true; return render(); }
+  const c = e.target.closest("[data-c]");
+  if (c) { cat = +c.dataset.c; cpage = "page"; kf = -1; return render(); }
+  if (e.target.id === "crumb") { cpage = "list"; return render(); }
+  if (e.target.id === "play") { const k = CATS[cat];
+    return toast(k.coop ? "the menu closes and the game's own lobby opens at this difficulty; each player's timer waits for their first input"
+      : "the menu closes, the game loads you in, the timer waits for " + ("your first input")); }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && rulesOpen) { rulesOpen = false; return render(); }
+  if (cpage === "list") {
+    if (e.key === "ArrowDown") kf = Math.min(CATS.length - 1, kf + 1); else if (e.key === "ArrowUp") kf = Math.max(0, kf - 1);
+    else if (e.key === "Enter" && kf >= 0) { cat = kf; cpage = "page"; } else return;
+  } else if (e.key === "Backspace" || e.key === "Escape") { cpage = "list"; kf = cat; }
+  else if (e.key === "Enter" && !CATS[cat].no) toast("PLAY (gamepad A): the menu closes and the game loads you in");
+  else return;
+  e.preventDefault(); render();
+});
+function fit() { const w = $("fit").parentNode.clientWidth - 34, s = Math.min(1, w / 1422); $("frame").style.zoom = s; $("fit").style.width = 1422 * s + "px"; $("fit").style.height = 800 * s + "px"; }
+addEventListener("resize", fit); fit(); render();
+</script>
+</body>
+</html>

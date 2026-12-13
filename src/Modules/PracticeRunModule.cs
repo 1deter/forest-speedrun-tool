@@ -170,7 +170,8 @@ namespace ForestOverlay.Modules
 
         public override void RegisterHotkeys(HotkeyMap map)
         {
-            map.Add("run.restartCheckpoint", KeyCode.None, "Restart from checkpoint (the last one used, else the latest)", RestartFromCheckpointKey);
+            // Held past the threshold counted from the checkpoint's time (T-0516, author 2026-12-12).
+            map.AddHeld("run.restartCheckpoint", KeyCode.None, "Restart from checkpoint (the last one used, else the latest)", RestartFromCheckpointKey, CheckpointKeyAttemptMs, false);
             map.Add("tab.runs", KeyCode.None, "Open Runs tab", OpenMyTab);
             map.Add("run.replayCamera", KeyCode.None, "Replay camera on / off (watch the comparison run)", ToggleReplayCamera);
             map.Add("rec.toggle", KeyCode.None, "Recordings: record / done (no spot needed)", ToggleRecording);
@@ -308,13 +309,12 @@ namespace ForestOverlay.Modules
         {
             if (!s.IsTimed) return BridgeSetup.GoldsText(s, null, 0, 0);
             string route = s.RouteFingerprint();
-            string own = _timer.RunnerIdNow();
             List<Attempt> mine = new List<Attempt>();
             List<Attempt> all = _timer.Store.LoadAll(s.Id);
             for (int i = 0; i < all.Count; i++)
             {
                 if (all[i].Route.Length > 0 && all[i].Route != route) continue;
-                if (AttemptOwners.IsOwn(all[i].RunnerId, own)) mine.Add(all[i]);
+                if (_timer.IsOwnRunner(all[i].RunnerId)) mine.Add(all[i]);
             }
             SplitStats st = SplitStats.Build(mine, s.Checkpoints.Count);
             List<PracticeSegment> segs = _timer.Store.LoadPracticeSegments(s.Id);
@@ -471,6 +471,7 @@ namespace ForestOverlay.Modules
         {
             _tabW = area.width;
             _tabH = area.height;
+            Dropdown.BeginFrame();   // before the strip above the page: an open dropdown takes the click first (T-0512)
 
             if (_rowStyle == null)
             {
@@ -518,6 +519,7 @@ namespace ForestOverlay.Modules
             bool scrolls = _pageH > viewH;
             float cw = scrolls ? w - 20f : w;
             _pageScroll = WinPx.BeginScrollView(new Rect(0, top, w, viewH), _pageScroll, new Rect(0, 0, cw, Mathf.Max(_pageH, viewH)));
+            Dropdown.BeginFrame();
 
             float y = _runsTab != null ? _runsTab.DrawModeSection(cw) : 0f;
             y += UiText.Draw(0, y, cw, _statusText);
@@ -580,6 +582,11 @@ namespace ForestOverlay.Modules
             if (_runsTab != null) y = _runsTab.DrawUploadSection(y, cw);
 
             _pageH = y + 4f;
+            // the open list (category, runner, LiveSplit) over everything, last (T-0512)
+            float vt = _pageScroll.y, vb = _pageScroll.y + viewH;
+            if (_runsTab != null) _runsTab.DrawModeMenus(vt, vb);
+            DrawRunnerMenu(vt, vb);
+            DrawLiveSplitMenus(vt, vb);
             WinPx.EndScrollView();
         }
 

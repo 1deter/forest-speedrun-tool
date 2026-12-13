@@ -104,12 +104,5 @@ namespace ForestOverlay.Core
         {
             return asm != null && (asm == typeof(PracticePack).Assembly || (Assembly != null && asm == Assembly));
         }
-
-        /// Whether `path` is the practice file this session loaded.
-        public static bool IsPackFile(string path)
-        {
-            return Assembly != null && !string.IsNullOrEmpty(path) && !string.IsNullOrEmpty(FilePath)
-                && string.Equals(Path.GetFullPath(path), Path.GetFullPath(FilePath), StringComparison.OrdinalIgnoreCase);
-        }
     }
 }
