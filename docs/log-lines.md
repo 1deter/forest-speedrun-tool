@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-278 prefixes from 1102 log calls.
+279 prefixes from 1116 log calls.
 
 ## `ActionReaders`
 
@@ -511,6 +511,26 @@ Written by RunUploadModule.cs; info / warning.
 - warning `Delete: could not clear the upload queue of '<segmentId>': <ex.Message>`
 - warning `Delete: could not remove the old uploads/deletes.txt: <ex.Message>`
 - info `Delete: removed the old retry queue uploads/deletes.txt - Practice's Delete no longer deletes from the website.`
+
+## `Display mode`
+
+Meaning: Borderless windowed (T-0587): the third item added to the game's Options display row, the runner's pick there, each time the window style is applied (again after Unity took it away), and why it could not be (no window, not Windows, the row not found).
+Written by DisplayModeOption.cs, DisplayModeModule.cs; info / warning.
+
+- warning `Display mode: <Status>.`
+- info `Display mode: added '<..>' to the game's display row ('<..>' / '<..>').`
+- warning `Display mode: could not add borderless windowed to the game's display row: <ex.Message>`
+- warning `Display mode: could not patch the game's display row: <ex.Message>`
+- warning `Display mode: could not read the game's display row: <ex.Message>`
+- warning `Display mode: could not show borderless windowed in the game's display row: <ex.Message>`
+- info `Display mode: <..> picked in the game's Options - borderless off.`
+- info `Display mode: borderless windowed applied (<Screen.width>x<Screen.height><..>`
+- info `Display mode: borderless windowed from the last launch - applied once the window is up.`
+- warning `Display mode: borderless windowed keeps being undone (<DisplayModes.MaxApplies> tries in a row) - tried again every <..> s.`
+- warning `Display mode: borderless windowed not applied - <GameWindow.Failure>.`
+- info `Display mode: borderless windowed picked in the game's Options (was <..>).`
+- info `Display mode: the game is fullscreen - made windowed for borderless.`
+- info `Display mode: the game went fullscreen (Alt+Enter or a resolution change) - borderless off.`
 
 ## `Dump failed`
 
