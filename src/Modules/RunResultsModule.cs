@@ -403,7 +403,7 @@ namespace ForestOverlay.Modules
             _resUploadVersion = version;
             string words = _upload != null ? _upload.AttemptUploadWords(_resOutcome.AttemptId) : "";
             _resLink = _upload != null && _resOutcome.SendOn && _resOutcome.AttemptId.Length > 0 ? _upload.AttemptLink(_resOutcome.AttemptId) : "";
-            _resRunMode.text = string.Join("\n", RunResults.RunModeLines(_resOutcome, words, _resLink).ToArray());
+            _resRunMode.text = string.Join("\n", RunResults.RunModeLines(_resOutcome, words, _resLink, true).ToArray());
         }
 
         // --- drawing ---------------------------------------------------------------
@@ -415,10 +415,10 @@ namespace ForestOverlay.Modules
             _resTitleStyle = UiKit.Style(s.Name);
             _resTitleStyle.fontSize = 17;
             _resVsStyle = UiKit.Style(s.Name);
-            _resVsStyle.fontSize = 11;
+            _resVsStyle.fontSize = 12;
             _resVsStyle.normal.textColor = UiKit.DimColour;
             _resHeadStyle = UiKit.Style(GUI.skin.label);
-            _resHeadStyle.fontSize = 34;
+            _resHeadStyle.fontSize = 40;   // the biggest thing on it, over the timer's 34 (mock: 56 px to 44 at 1080p)
             _resHeadStyle.fontStyle = FontStyle.Bold;
             _resHeadStyle.alignment = TextAnchor.MiddleLeft;
             _resHeadStyle.wordWrap = false;
@@ -431,7 +431,7 @@ namespace ForestOverlay.Modules
             _resTagBad = UiKit.Style(_resTagPlain);
             _resTagBad.normal.textColor = ResBadRed;
             _resHeading = UiKit.Style(_resVsStyle);
-            _resHeading.fontSize = 10;
+            _resHeading.fontSize = 11;
             _resHeading.alignment = TextAnchor.MiddleRight;
             _resLabel = UiKit.Style(_resVsStyle);
             _resBad = UiKit.Style(UiText.Plain);
@@ -440,7 +440,7 @@ namespace ForestOverlay.Modules
             _resWhen.wordWrap = false;
             _resWhen.alignment = TextAnchor.UpperRight;
             _resCap = UiKit.Style(_resVsStyle);
-            _resCap.fontSize = 10;
+            _resCap.fontSize = 11;
             _resCap.alignment = TextAnchor.MiddleCenter;
             _resCap.normal.textColor = UiKit.TextColour;
             _resKeyWords = UiKit.Style(s.Name);
@@ -464,8 +464,8 @@ namespace ForestOverlay.Modules
             y += 6f;
 
             // The time and its tag, apart from the header.
-            if (draw) CrispText.Label(new Rect(x, y, w, 44f), _resHeadline, _resHeadStyle);
-            y += 44f;
+            if (draw) CrispText.Label(new Rect(x, y, w, 50f), _resHeadline, _resHeadStyle);
+            y += 50f;
             if (_resTag.text.Length > 0)
             {
                 GUIStyle tag = _resReasons.Count > 0 ? _resTagBad : _result.NewPb ? _resTagGold : _resTagPlain;
@@ -852,6 +852,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent ResColumnsText = new GUIContent("Columns");
         private static readonly GUIContent ResLinesText = new GUIContent("Lines");
         private static readonly GUIContent ResRowsText = new GUIContent("Splits shown");
+        private static readonly GUIContent ResOptionsTitle = new GUIContent("Columns, lines, decimals, splits shown");
         private static readonly int[] RowChoices = { 5, 10, 15, 20 };
         private static readonly GUIContent[] RowChoiceText = { new GUIContent("5"), new GUIContent("10"), new GUIContent("15"), new GUIContent("20") };
 
@@ -862,7 +863,8 @@ namespace ForestOverlay.Modules
             if (results != _resultsCfg.Value) { _resultsCfg.Value = results; if (!results) CloseResults(); }
             y += 24f;
             y += UiText.Draw(indent, y, w - indent, ResultsPanelAbout, UiKit.HintStyle) + 2f;
-            if (_resultsCfg.Value)
+            // Its options behind one fold, as the timer's.
+            if (_resultsCfg.Value && UiKit.Section(indent, ref y, w - indent, "hud.resultsopts", ResOptionsTitle, false))
             {
                 float x = indent, iw = w - indent;
                 y = Flow(x, y, iw, ResColumnsText, _resColCfg, _resColOptionText);

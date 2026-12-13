@@ -156,6 +156,18 @@ namespace ForestOverlay.Tests
             Assert.Equal(3, lines.Count);
             Assert.Empty(RunResults.RunModeLines(null, "", ""));
 
+            // The finish screen (T-0742): no attempt number, label or page link (each fact once).
+            o.Online = true;
+            o.SendOn = true;
+            o.Code = "K7Q2";
+            lines = RunResults.RunModeLines(o, "", "https://site/attempt/a-1", true);
+            Assert.Equal("Last code K7Q2, online (the site has its start code).", lines[0]);
+            Assert.DoesNotContain(lines, l => l.StartsWith("Attempt page:") || l.Contains("attempt 3"));
+            o.Code = AttemptChain.NoCode;
+            o.Online = false;
+            Assert.Equal("Offline - checked by the video's codes only.", RunResults.RunModeLines(o, "", "x", true)[0]);
+            o.SendOn = false;
+
             // Not valid (T-0740): the panel lists the reasons, so the report line is not said again.
             o.Report = "NOT VALID: the game's speed was changed";
             o.Reasons.Add("Game speed changed");

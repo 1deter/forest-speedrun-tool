@@ -817,7 +817,7 @@ namespace ForestOverlay.Modules
             _tTitle = UiKit.Style(Styles.Name);
             _tTitle.fontSize = 17;
             _tVs = UiKit.Style(Styles.Name);
-            _tVs.fontSize = 11;
+            _tVs.fontSize = 12;
             _tVs.normal.textColor = UiKit.DimColour;
             _tAborted = UiKit.Style(_tVs);
             _tAborted.fontStyle = FontStyle.Bold;
@@ -832,7 +832,7 @@ namespace ForestOverlay.Modules
             _tCell = UiKit.Style(Styles.Cell);
             _tCellDim = Faded(_tCell);
             _tHeading = UiKit.Style(_tCount);
-            _tHeading.fontSize = 10;
+            _tHeading.fontSize = 11;
             _tLineLabel = UiKit.Style(_tVs);
             _tColour = new GUIStyle[Styles.Colour.Length];
             _tColourDim = new GUIStyle[Styles.Colour.Length];
@@ -1604,17 +1604,22 @@ namespace ForestOverlay.Modules
             if (dd != DeltaDecimals.Value) { DeltaDecimals.Value = dd; _splitsDirty = true; }
             y += 26f;
 
-            WinPx.Label(new Rect(x, y, labelW, 22f), BackgroundText);
-            float sliderW = Mathf.Max(60f, w - labelW - 50f);
-            float op = WinPx.HorizontalSlider(new Rect(x + labelW, y + 6f, sliderW, 16f), Opacity, 0f, 1f);
-            if (Mathf.Abs(op - Opacity) > 0.004f)
+            // The backdrop only where a look has one (the transparent and
+            // compact looks have none: a slider there would do nothing).
+            if (look == TimerLook.Panel || look == TimerLook.ClockOnly)
             {
-                _opacityNow = Mathf.Round(op * 100f) / 100f;
-                _opacityPending = true;
-                _writeAt = Time.unscaledTime + 0.5f;
+                WinPx.Label(new Rect(x, y, labelW, 22f), BackgroundText);
+                float sliderW = Mathf.Max(60f, w - labelW - 50f);
+                float op = WinPx.HorizontalSlider(new Rect(x + labelW, y + 6f, sliderW, 16f), Opacity, 0f, 1f);
+                if (Mathf.Abs(op - Opacity) > 0.004f)
+                {
+                    _opacityNow = Mathf.Round(op * 100f) / 100f;
+                    _opacityPending = true;
+                    _writeAt = Time.unscaledTime + 0.5f;
+                }
+                WinPx.Label(new Rect(x + labelW + sliderW + 6f, y, 44f, 22f), _opacityText);
+                y += 28f;
             }
-            WinPx.Label(new Rect(x + labelW + sliderW + 6f, y, 44f, 22f), _opacityText);
-            y += 28f;
             return DrawColourChoices(x, y, w);
         }
 
