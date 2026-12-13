@@ -185,9 +185,10 @@ namespace ForestOverlay.Modules
         /// The Hold back switch and its line; returns the new y. The legacy Runs
         /// layout calls it under the upload switch, Settings > Network (the
         /// default menu, T-0736) under the Discord posts switch at its left edge `x`.
-        public float DrawHold(float y, float w) { return DrawHold(0f, y, w); }
+        public float DrawHold(float y, float w) { return DrawHold(0f, 14f, y, w); }
 
-        public float DrawHold(float x, float y, float w)
+        /// `x`: the switch's left edge; `lineX`: the held line's, beside the page's notes.
+        public float DrawHold(float x, float lineX, float y, float w)
         {
             if (_hold == null) return y;
             if (Time.frameCount > _holdDrawnFrame + 2) _holdAskDue = true;   // the tab just opened: the count is asked again
@@ -218,7 +219,7 @@ namespace ForestOverlay.Modules
                 }
                 y += 22f;
             }
-            if (_holdText.text.Length > 0) y += UiText.Draw(x + 14f, y, w - 14f, _holdText) + 2f;
+            if (_holdText.text.Length > 0) y += UiText.Draw(lineX, y, w - (lineX - x), _holdText) + 2f;
             return y;
         }
 
