@@ -33,6 +33,7 @@ namespace ForestOverlay.Modules
     public sealed partial class RunModeModule
     {
         private ConfigEntry<string> _ngPicksCfg;
+        private ConfigEntry<string> _lastPlayedCfg;   // the category Play started last (T-0594: the list's LAST PLAYED tag)
         private RunPreset _newGame;            // the start being loaded / the open attempt's
         private RunCategory _ngCat;            // ... and the category it runs under
         private bool _newGameMode;             // run mode was started by a new-game start (until it ends)
@@ -65,6 +66,8 @@ namespace ForestOverlay.Modules
         {
             _ngPicksCfg = ctx.Config.Bind("RunMode", "NewGamePicks", "",
                 "The new-game start picks per category: id=Difficulty planecrashPosN, separated by ;.");
+            _lastPlayedCfg = ctx.Config.Bind("RunMode", "LastPlayed", "",
+                "The category id Play started last (the Runs tab marks it LAST PLAYED).");
         }
 
         public override void RegisterHotkeys(HotkeyMap map)
@@ -180,6 +183,9 @@ namespace ForestOverlay.Modules
         /// Run mode is on (an attempt may or may not be open).
         public bool RunModeOn { get { return Ctx.Run.Active; } }
 
+        /// The category id a run was last started under ("" none).
+        public string LastPlayedId { get { return _lastPlayedCfg != null ? _lastPlayedCfg.Value : ""; } }
+
         /// The Start / Reset click: a new game for a new-game category.
         public void StartRun()
         {
@@ -277,6 +283,7 @@ namespace ForestOverlay.Modules
             if (menu.Length > 0) Ctx.Log.LogInfo("Run mode: " + menu + ".");
             if (_attemptOpen) EndAttempt("reset - " + how + " on a new-game start", "reset");
 
+            _lastPlayedCfg.Value = cat.Id;
             StartPreset(RunPreset.NewGame(cat.Name, _ngDifficulty, _ngSpawn), cat, how);
         }
 

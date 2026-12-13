@@ -1,0 +1,532 @@
+using System;
+using System.Collections.Generic;
+using ForestOverlay.Core;
+using ForestOverlay.Data;
+using UnityEngine;
+
+namespace ForestOverlay.Modules
+{
+    // ------------------------------------------------------------------
+    // The quick run start (T-0594; the okayed mock rev 8,
+    // docs/mocks/T-0594.html; decisions.md *The quick run start*, *One
+    // spacing rule for table columns*, *The category list, additions*):
+    // the Runs tab is a category list (each group heads its own table:
+    // record, by, my best with its rank, runs); a click opens the
+    // category's page - name, RULES (a panel over the page), PLAY (HOST
+    // for co-op; the reason in its place when the category cannot be run
+    // yet), the setup dropdowns, then the board and the picked run
+    // (RunsTabModule.Menu). The last picked category is remembered and the
+    // tab opens on its page. Esc / B steps back one level (the rules
+    // panel, then the page); the list takes Up / Down / Enter, a page
+    // Enter (play) and Backspace.
+    //
+    // Table columns: each measured column is its longest text (heading
+    // included) + TableColumns.Gap, the last one too; the name column takes
+    // the rest. Everything is measured when the data changes, never per
+    // frame. Pure parts: Data/CategoryList, Data/TableColumns.
+    // ------------------------------------------------------------------
+    public sealed partial class RunsTabModule
+    {
+        private readonly RunsPageNav _nav = new RunsPageNav();
+
+        // Esc / B steps out of the rules panel, then the page (MainWindowModule asks the open tab).
+        public override bool MenuLevelOpen { get { return _nav.LevelOpen; } }
+
+        public override void LeaveMenuLevel()
+        {
+            bool rules = _nav.RulesOpen;
+            if (_nav.Back(RowOfPicked()) && Ctx != null)
+                Ctx.Log.LogInfo("Runs tab: " + (rules ? "rules closed" : "back to the category list") + " (Esc).");
+        }
+
+        private void TabOpenedNav()
+        {
+            _nav.Opened(_runMode != null && _runMode.PickedCategory != null);
+            _lPoll = 0f;
+        }
+
+        private void OpenCategory(RunCategory c)
+        {
+            if (c == null || _runMode == null) return;
+            if (!ReferenceEquals(c, _runMode.PickedCategory) && !_runMode.PickCategory(c))
+            {
+                Ctx.Notice.Show("A run is on - end it to pick another category.", 4f);
+                return;
+            }
+            _nav.OpenPage();
+            _pickedId = "";
+            _pickMsg = "";
+            Ctx.Log.LogInfo("Runs tab: category page opened - " + c.Name + ".");
+        }
+
+        private void GoToList()
+        {
+            _nav.OnList = true;
+            _nav.RulesOpen = false;
+            _nav.Focus = RowOfPicked();
+            Ctx.Log.LogInfo("Runs tab: back to the category list.");
+        }
+
+        private int RowOfPicked()
+        {
+            RunCategory p = _runMode != null ? _runMode.PickedCategory : null;
+            for (int i = 0; i < _lrows.Length; i++) if (ReferenceEquals(_lrows[i].Cat, p)) return i;
+            return -1;
+        }
+
+        // Play's button / Enter: whether a click can start the run now.
+        private bool CanPlay()
+        {
+            RunCategory cat = _runMode.PickedCategory;
+            return cat != null && CategoryList.NotRunnable(cat).Length == 0 && !_runMode.StartBusy && _runMode.StartBlockedReason.Length == 0;
+        }
+
+        private void PlayNow(string how)
+        {
+            Ctx.Log.LogInfo("Runs tab: " + how + " pressed on " + _runMode.PickedCategory.Name + ".");
+            _runMode.StartRun();
+        }
+
+        private void MenuKeys()
+        {
+            Event e = Event.current;
+            if (e == null || e.type != EventType.KeyDown || Dropdown.AnyOpen || GUIUtility.keyboardControl != 0) return;
+            KeyCode k = e.keyCode;
+            bool enter = k == KeyCode.Return || k == KeyCode.KeypadEnter;
+            if (_nav.RulesOpen)
+            {
+                if (enter || k == KeyCode.Backspace) { _nav.RulesOpen = false; e.Use(); }
+                return;
+            }
+            if (_nav.OnList)
+            {
+                if (k == KeyCode.DownArrow || k == KeyCode.UpArrow)
+                {
+                    _nav.Focus = CategoryList.MoveFocus(_nav.Focus, k == KeyCode.DownArrow ? 1 : -1, _lrows.Length);
+                    _focusShow = true;
+                    e.Use();
+                }
+                else if (enter && _nav.Focus >= 0 && _nav.Focus < _lrows.Length) { OpenCategory(_lrows[_nav.Focus].Cat); e.Use(); }
+                return;
+            }
+            if (enter) { if (CanPlay()) PlayNow("Enter"); e.Use(); }
+            else if (k == KeyCode.Backspace) { GoToList(); e.Use(); }
+        }
+
+        // ------------------------------------------------------------------
+        // the page's top: crumb, name + RULES + PLAY, the setup row
+        // ------------------------------------------------------------------
+
+        private float _mlabK = -1f, _mlabDiffW, _mlabSpawnW, _mlabCmpW;
+        private string _mNoteFor; private float _mNoteK = -1f, _mNoteW;
+
+        private const float CrumbH = 18f;
+        private static readonly string CrumbText = "< CATEGORIES";
+        private float _pgK = -1f, _crumbW, _rulesW;
+        private RunCategory _pgNameFor;
+        private float _pgRoom = -1f;
+        private string _pgName = "";
+        private Func<string, float> _w24;
+
+        private float Width24(string t) { return WidthOf(t, St(24, TextAnchor.MiddleLeft, CWhite)); }
+
+        private float DrawPageHeader(float w)
+        {
+            RunModeModule rm = _runMode;
+            bool editable = rm.StripEditable;
+            RunCategory cat = rm.PickedCategory;
+            bool newGame = rm.StripNewGame;
+            if (_pgK != WinPx.K)
+            {
+                _pgK = WinPx.K; _pgNameFor = null;
+                _crumbW = WidthOf(CrumbText, St(13, TextAnchor.MiddleLeft, CWhite)) + 4f;
+                _rulesW = WidthOf("RULES", St(14, TextAnchor.MiddleLeft, CWhite)) + 4f;
+            }
+
+            // < CATEGORIES
+            Rect cr = new Rect(0f, 0f, _crumbW, CrumbH);
+            T(cr.x, cr.y, cr.width, cr.height, CrumbText, 13, TextAnchor.MiddleLeft, Hover(cr) ? CHover : CWhite);
+            if (Click(cr)) GoToList();
+
+            // the name, RULES, PLAY (or why not)
+            float ny = CrumbH + 13f;
+            string reason = CategoryList.NotRunnable(cat);
+            bool busy = rm.StartBusy;
+            string boxText = reason.Length > 0 ? reason : busy ? "STARTING..." : rm.AttemptOpen ? "RESTART RUN" : CategoryList.PlayWord(cat);
+            float bw = StartWidth(boxText);
+            Rect box = new Rect(w - bw, ny, bw, 40f);
+            float rulesX = box.x - 34f - _rulesW;
+            float room = rulesX - 34f;
+            if (!ReferenceEquals(_pgNameFor, cat) || _pgRoom != room)
+            {
+                _pgNameFor = cat; _pgRoom = room;
+                if (_w24 == null) _w24 = Width24;
+                St(24, TextAnchor.MiddleLeft, CWhite);
+                _pgName = TextCut.Ellipsis((cat.Name ?? "").ToUpperInvariant(), room, _w24);
+            }
+            T(0f, ny, Math.Max(0f, room), 40f, _pgName, 24, TextAnchor.MiddleLeft, CWhite);
+            Rect rr = new Rect(rulesX, ny, _rulesW, 40f);
+            T(rr.x, rr.y, rr.width, rr.height, "RULES", 14, TextAnchor.MiddleLeft, Hover(rr) ? CHover : CWhite);
+            if (Click(rr)) { _nav.RulesOpen = true; Ctx.Log.LogInfo("Runs tab: rules opened - " + cat.Name + "."); }
+            if (DrawPlayBox(box, boxText, reason.Length == 0 && !busy && rm.StartBlockedReason.Length == 0, reason.Length > 0)) PlayNow("PLAY");
+
+            // the setup row: difficulty, plane spawn, compare to
+            bool guiWas = GUI.enabled;
+            if (newGame)
+            {
+                if (!ReferenceEquals(_diffFor, cat)) BuildDifficulty(cat);
+                if (_spawnItems == null || _spawnSuggested != rm.SuggestedSpawn) BuildSpawns(rm.SuggestedSpawn);
+            }
+            BuildCompareItems();
+            if (_mlabK != WinPx.K)
+            {
+                _mlabK = WinPx.K;
+                GUIStyle ls = St(13, TextAnchor.MiddleLeft, CGrey);
+                _mlabDiffW = WinPx.CalcSize(ls, LabDiff).x;
+                _mlabSpawnW = WinPx.CalcSize(ls, LabSpawn).x;
+                _mlabCmpW = WinPx.CalcSize(ls, LabCmp).x;
+            }
+            bool cmpLocked = _timer != null && _timer.ComparisonLocked;
+            float fx = 0f, fy = ny + 40f + 18f, cmpX = 0f;
+            bool wasEnabled = GUI.enabled;
+            if (newGame && _diffChoices != null && _diffChoices.Length > 1)
+            {
+                _ddDiff.SetItems(_diffItems);
+                float at = MField(ref fx, ref fy, w, _mlabDiffW + 10f + _ddDiff.Width, LabDiff, _mlabDiffW);
+                GUI.enabled = wasEnabled && editable;
+                _ddDiff.Draw(at + _mlabDiffW + 10f, fy, Array.IndexOf(_diffChoices, rm.Difficulty), "");
+                GUI.enabled = wasEnabled;
+            }
+            if (newGame)
+            {
+                _ddSpawn.SetItems(_spawnItems);
+                float at = MField(ref fx, ref fy, w, _mlabSpawnW + 10f + _ddSpawn.Width, LabSpawn, _mlabSpawnW);
+                GUI.enabled = wasEnabled && editable;
+                _ddSpawn.Draw(at + _mlabSpawnW + 10f, fy, IndexOfMarker(rm.Spawn), "");
+                GUI.enabled = wasEnabled;
+            }
+            if (_timer != null)
+            {
+                _ddCmp.SetItems(_cmpItems);
+                cmpX = MField(ref fx, ref fy, w, _mlabCmpW + 10f + _ddCmp.Width, LabCmp, _mlabCmpW);
+                GUI.enabled = wasEnabled && !cmpLocked;
+                _ddCmp.Draw(cmpX + _mlabCmpW + 10f, fy, CompareIndex(), "");
+                GUI.enabled = wasEnabled;
+            }
+
+            // The start note / the Compare to note: in the row's free space at the right.
+            string startNote = reason.Length > 0 ? "" : StartNote(rm);
+            string note = startNote.Length > 0 ? startNote
+                        : _timer == null ? ""
+                        : cmpLocked ? "Compare and Watch: after this run."
+                        : Time.unscaledTime < _cmpMsgUntil ? _cmpMsg
+                        : _timer.BoardComparisonNote ?? "";
+            float bottom = fy + DropdownMath.BoxH + 15f;
+            if (note.Length > 0)
+            {
+                if (_mNoteFor != note || _mNoteK != WinPx.K)
+                {
+                    _mNoteFor = note; _mNoteK = WinPx.K;
+                    _mNoteW = WidthOf(note, St(12, TextAnchor.MiddleRight, CDim));
+                }
+                if (TextCut.FitsBeside(_mNoteW, w - fx, 12f)) T(fx, fy, w - fx, 32f, note, 12, TextAnchor.MiddleRight, CDim);
+                else bottom += DimText(0, fy + DropdownMath.BoxH + 6f, w, note) + 6f;   // the reason never drops out (T-0626); wraps, takes the height it needs
+            }
+            if (Repaint) Fill(new Rect(0, bottom, w, Ln), Faint);
+            return bottom;
+        }
+
+        // PLAY / HOST / RESTART RUN, or the reason in its place (grey, no click).
+        private bool DrawPlayBox(Rect r, string text, bool enabled, bool reasonOnly)
+        {
+            bool hot = enabled && Hover(r);
+            if (Repaint)
+            {
+                Color c = reasonOnly || !enabled ? Col(CGrey) : (hot ? UiKit.AccentHover : UiKit.Accent);
+                float l = Ln;
+                Fill(new Rect(r.x, r.y, r.width, l), c);
+                Fill(new Rect(r.x, r.yMax - l, r.width, l), c);
+                Fill(new Rect(r.x, r.y, l, r.height), c);
+                Fill(new Rect(r.xMax - l, r.y, l, r.height), c);
+                if (hot) Fill(r, new Color(0.89f, 0.76f, 0f, 0.12f));
+            }
+            T(r.x, r.y, r.width, r.height, text, 17, TextAnchor.MiddleCenter, enabled ? (hot ? CHover : CAccent) : CGrey);
+            return enabled && Click(r);
+        }
+
+        // ------------------------------------------------------------------
+        // the category list
+        // ------------------------------------------------------------------
+
+        private sealed class ListRow
+        {
+            public RunCategory Cat; public int Group;
+            public BoardState B; public OwnRunData Own;
+            public string Name = "", Record = "", By = "", Best = "", Rank = "", Runs = "", Tag = "";
+            public bool Off;
+            public float NameW, BestW, RankW;
+        }
+
+        private ListRow[] _lrows = new ListRow[0];
+        private List<RunCategory> _lFor;
+        private int _lForCount = -1, _lForVersions = -1;
+        private float _lPoll, _lK = -1f;
+        private int _lSig = int.MinValue, _listFirst;
+        private bool _focusShow;
+        private float _lwRecord, _lwBy, _lwBest, _lwRuns, _lhRecord, _lhBy, _lhBest, _lhRuns;
+        private string _lLast = "";
+        private const float LRow = 38f, LHead = 40f, LGroupGap = 30f;
+
+        private void BuildListRows(List<RunCategory> cats)
+        {
+            int versions = 0;
+            for (int i = 0; i < cats.Count; i++) versions += cats[i].Version + 1;
+            if (ReferenceEquals(_lFor, cats) && _lForCount == cats.Count && _lForVersions == versions) return;
+            _lFor = cats; _lForCount = cats.Count; _lForVersions = versions;
+            List<ListRow> rows = new List<ListRow>();
+            for (int g = 0; g < CategoryList.Groups.Length; g++)
+                for (int i = 0; i < cats.Count; i++)
+                    if (CategoryList.GroupOf(cats[i]) == g)
+                    {
+                        ListRow r = new ListRow { Cat = cats[i], Group = g, Name = (cats[i].Name ?? "").ToUpperInvariant() };
+                        r.Tag = CategoryList.NotRunnable(cats[i]);
+                        r.Off = r.Tag.Length > 0;
+                        rows.Add(r);
+                    }
+            _lrows = rows.ToArray();
+            _lPoll = 0f; _lSig = int.MinValue;
+        }
+
+        // The boards and own numbers are read twice a second (a board's Get may start a request), not every frame.
+        private void PollList()
+        {
+            if (Time.unscaledTime < _lPoll) return;
+            _lPoll = Time.unscaledTime + 0.4f;
+            for (int i = 0; i < _lrows.Length; i++)
+            {
+                if (Boards != null) _lrows[i].B = Boards.Get(_lrows[i].Cat.Id, "", CategoryBoard.Top);
+                _lrows[i].Own = OwnRuns(_lrows[i].Cat.Id);
+            }
+        }
+
+        private void RebuildListTexts()
+        {
+            int sig = _lrows.Length;
+            string last = _runMode.LastPlayedId;
+            sig = sig * 31 + last.GetHashCode();
+            for (int i = 0; i < _lrows.Length; i++)
+            {
+                ListRow r = _lrows[i];
+                sig = sig * 31 + (r.B != null ? r.B.Version : -1);
+                sig = sig * 31 + (r.Own != null ? (int)(r.Own.Best * 100f) + r.Own.Completed : -2);
+            }
+            if (sig == _lSig && _lK == WinPx.K) return;
+            _lSig = sig; _lK = WinPx.K; _lLast = last;
+            GUIStyle nameS = St(16, TextAnchor.MiddleLeft, CDim), cellS = St(13, TextAnchor.MiddleLeft, CWhite), headS = St(11, TextAnchor.MiddleLeft, CGrey);
+            float mRec = 0f, mBy = 0f, mBest = 0f, mRuns = 0f;
+            for (int i = 0; i < _lrows.Length; i++)
+            {
+                ListRow r = _lrows[i];
+                CategoryBoardData d = r.B != null ? r.B.Data : null;
+                CategoryRun top = d != null && d.Runs.Count > 0 ? d.Runs[0] : null;
+                r.Record = top != null ? RunsBoard.Time(top.TimerMs) : "-";
+                r.By = top != null ? (top.Name ?? "").ToUpperInvariant() : "";
+                float best = r.Own != null ? r.Own.Best : float.NaN;
+                r.Best = CategoryList.BestText(best);
+                r.Rank = r.Best.Length > 0 && d != null && d.You != null ? CategoryList.RankText(d.You.Rank) : "";
+                r.Runs = d != null ? d.Runners.ToString() : "";
+                if (r.Best.Length == 0) r.Best = "NO RUN YET";
+                if (!r.Off) r.Tag = r.Cat.Id == last ? "LAST PLAYED" : "";
+                r.NameW = WidthOf(r.Name, nameS);
+                r.BestW = WidthOf(r.Best, cellS);
+                r.RankW = r.Rank.Length > 0 ? WidthOf(r.Rank, cellS) : 0f;
+                mRec = Math.Max(mRec, WidthOf(r.Record, cellS));
+                mBy = Math.Max(mBy, WidthOf(r.By, cellS));
+                mBest = Math.Max(mBest, r.BestW + (r.RankW > 0f ? 10f + r.RankW : 0f));
+                mRuns = Math.Max(mRuns, WidthOf(r.Runs, cellS));
+            }
+            _lhRecord = WidthOf("RECORD", headS); _lhBy = WidthOf("BY", headS); _lhBest = WidthOf("MY BEST", headS); _lhRuns = WidthOf("RUNS", headS);
+            _lwRecord = TableColumns.Column(Math.Max(mRec, _lhRecord));
+            _lwBy = TableColumns.Column(Math.Max(mBy, _lhBy));
+            _lwBest = TableColumns.Column(Math.Max(mBest, _lhBest));
+            _lwRuns = TableColumns.Column(Math.Max(mRuns, _lhRuns));
+        }
+
+        private void DrawCategoryList(float w, float h)
+        {
+            RunModeModule rm = _runMode;
+            List<RunCategory> cats = rm.Categories;
+            if (cats.Count == 0) { T(0, 8f, w, 24f, "No run categories yet.", 14, TextAnchor.MiddleLeft, CDim); return; }
+            BuildListRows(cats);
+            PollList();
+            RebuildListTexts();
+
+            float[] cols = { _lwRecord, _lwBy, _lwBest, _lwRuns };
+            float tw = w - FlatBar.Width;
+            float nameW = TableColumns.NameWidth(tw, cols, 120f);
+            float xRec = TableColumns.EdgeOf(nameW, cols, 0), xBy = TableColumns.EdgeOf(nameW, cols, 1),
+                  xBest = TableColumns.EdgeOf(nameW, cols, 2), xRuns = TableColumns.EdgeOf(nameW, cols, 3);
+
+            // the rows scroll a whole row at a time when they do not fit
+            int vis = Math.Max(1, (int)Math.Floor(h / LRow));
+            int total = _lrows.Length + CategoryList.Groups.Length;   // heads count as a row
+            bool scrolls = total * LRow > h;
+            if (!scrolls) _listFirst = 0;
+            if (_focusShow && scrolls)
+            {
+                int fr = _nav.Focus + 1 + (_nav.Focus >= 0 ? _lrows[_nav.Focus].Group : 0);
+                if (fr < _listFirst) _listFirst = fr;
+                else if (fr >= _listFirst + vis) _listFirst = fr - vis + 1;
+            }
+            _focusShow = false;
+            if (scrolls) _listFirst = RowScroll.Clamp(_listFirst, total, vis);
+
+            WinPx.BeginGroup(new Rect(0f, 0f, w, h));
+            float y = -_listFirst * LRow;
+            float ln = Ln;
+            int lastGroup = -1;
+            for (int i = 0; i < _lrows.Length; i++)
+            {
+                ListRow r = _lrows[i];
+                if (r.Group != lastGroup)
+                {
+                    if (lastGroup >= 0)
+                    {
+                        if (Repaint && y > -LRow && y < h) Fill(new Rect(0f, y, tw, ln), Rule);   // the table's bottom line
+                        y += LGroupGap;
+                    }
+                    lastGroup = r.Group;
+                    if (y > -LHead && y < h) DrawListHead(CategoryList.Groups[r.Group], y, xRec, xBy, xBest, xRuns);
+                    y += LRow;
+                }
+                if (y > -LRow && y < h) DrawListRow(r, i, y, tw, xRec, xBy, xBest, xRuns, nameW);
+                y += LRow;
+            }
+            if (Repaint && y > -LRow && y < h) Fill(new Rect(0f, y, tw, ln), Rule);
+            if (scrolls) _listFirst = FlatBar.Draw(3, new Rect(w - FlatBar.Width, 0f, FlatBar.Width, h), new Rect(0f, 0f, w, h), total, vis, _listFirst);
+            WinPx.EndGroup();
+        }
+
+        private void DrawListHead(string group, float y, float xRec, float xBy, float xBest, float xRuns)
+        {
+            T(0f, y + 2f, xRec - 10f, 28f, group, 20, TextAnchor.MiddleLeft, CAccent);
+            T(xRec, y + 4f, _lwRecord, 26f, "RECORD", 11, TextAnchor.MiddleLeft, CGrey);
+            T(xBy, y + 4f, _lwBy, 26f, "BY", 11, TextAnchor.MiddleLeft, CGrey);
+            T(xBest, y + 4f, _lwBest, 26f, "MY BEST", 11, TextAnchor.MiddleLeft, CGrey);
+            T(xRuns, y + 4f, _lwRuns, 26f, "RUNS", 11, TextAnchor.MiddleLeft, CGrey);
+        }
+
+        private void DrawListRow(ListRow r, int idx, float y, float tw, float xRec, float xBy, float xBest, float xRuns, float nameW)
+        {
+            Rect row = new Rect(0f, y, tw, LRow);
+            bool hot = Hover(row);
+            bool kf = idx == _nav.Focus;
+            if (Repaint)
+            {
+                if (hot || kf) Fill(new Rect(0f, y + Ln, tw, LRow - Ln), new Color(1f, 1f, 1f, 0.06f));
+                Fill(new Rect(0f, y, tw, Ln), Rule);
+            }
+            int nameCol = r.Off ? CGrey : hot || kf ? CWhite : CDim;
+            T(0f, y, nameW, LRow, r.Name, 16, TextAnchor.MiddleLeft, nameCol);
+            if (r.Tag.Length > 0) T(r.NameW + 12f, y + 1f, Math.Max(0f, nameW - r.NameW - 12f), LRow, r.Tag, 11, TextAnchor.MiddleLeft, CGrey);
+            T(xRec, y, _lwRecord, LRow, r.Record, 13, TextAnchor.MiddleLeft, r.Off ? CGrey : CDim);
+            T(xBy, y, _lwBy, LRow, r.By, 13, TextAnchor.MiddleLeft, r.Off ? CGrey : CDim);
+            bool none = r.Best == "NO RUN YET";
+            T(xBest, y, r.BestW + 4f, LRow, r.Best, 13, TextAnchor.MiddleLeft, none || r.Off ? CGrey : CWhite);
+            if (r.Rank.Length > 0) T(xBest + r.BestW + 10f, y, r.RankW + 4f, LRow, r.Rank, 13, TextAnchor.MiddleLeft, CGrey);
+            T(xRuns, y, _lwRuns, LRow, r.Runs, 13, TextAnchor.MiddleLeft, r.Off ? CGrey : CDim);
+            if (Click(row)) OpenCategory(r.Cat);
+        }
+
+        // ------------------------------------------------------------------
+        // the rules panel: over the page, one rule a line, lines only between
+        // rules; Esc (MenuLevelOpen), CLOSE and a click outside close it, and
+        // no click reaches the page under it (the page is drawn disabled).
+        // ------------------------------------------------------------------
+
+        private RunCategory _rulesFor;
+        private int _rulesVer = -1;
+        private GUIContent[] _rulesC = new GUIContent[0];
+        private float[] _rulesH = new float[0];
+        private float _rulesIw = -1f, _rulesK = -1f;
+        private string _rulesName = "";
+        private static readonly GUIContent EscKey = new GUIContent("ESC"), CloseText = new GUIContent("CLOSE");
+        private float _escW = -1f, _escK = -1f, _closeW;
+
+        private void DrawRulesPanel(float w, float h)
+        {
+            RunCategory cat = _runMode.PickedCategory;
+            if (cat == null) { _nav.RulesOpen = false; return; }
+            float pw = Math.Min(620f, w - 40f), px = Mathf.Round((w - pw) / 2f), py = 64f;
+            float pad = 30f, iw = pw - pad * 2f;
+            if (!ReferenceEquals(_rulesFor, cat) || _rulesVer != cat.Version)
+            {
+                _rulesFor = cat; _rulesVer = cat.Version; _rulesIw = -1f;
+                List<string> lines = CategoryList.Rules(cat);
+                _rulesC = new GUIContent[lines.Count];
+                for (int i = 0; i < lines.Count; i++) _rulesC[i] = new GUIContent(lines[i]);
+                _rulesName = (cat.Name ?? "").ToUpperInvariant();
+            }
+            if (_rulesIw != iw || _rulesK != WinPx.K)
+            {
+                _rulesIw = iw; _rulesK = WinPx.K;
+                _rulesH = new float[_rulesC.Length];
+                for (int i = 0; i < _rulesC.Length; i++) _rulesH[i] = UiText.Height(iw, _rulesC[i], UiText.Dim);
+            }
+            if (_escK != WinPx.K)
+            {
+                _escK = WinPx.K;
+                _escW = WinPx.CalcSize(St(11, TextAnchor.MiddleCenter, CDim), EscKey).x + 14f;
+                _closeW = WinPx.CalcSize(St(16, TextAnchor.MiddleLeft, CWhite), CloseText).x + 4f;
+            }
+            float ph = 26f + 28f + 20f + 16f;
+            for (int i = 0; i < _rulesH.Length; i++) ph += _rulesH[i] + 18f;
+            ph += 20f + 26f + 24f;
+
+            Rect panel = new Rect(px, py, pw, ph);
+            Rect close = new Rect(px + pad, py + ph - 24f - 26f, _escW + 12f + _closeW, 26f);
+            // the first control drawn under the pointer takes the click: CLOSE, then the panel (swallows), then everything else (closes)
+            bool wasEnabled = GUI.enabled;
+            GUI.enabled = true;
+            if (Repaint)
+            {
+                Fill(new Rect(0f, 0f, w, h), new Color(0f, 0f, 0f, 0.72f));
+                Fill(panel, new Color(0.031f, 0.031f, 0.031f, 1f));
+                float l = Ln;
+                Color edge = new Color(1f, 1f, 1f, 0.28f);
+                Fill(new Rect(panel.x, panel.y, panel.width, l), edge);
+                Fill(new Rect(panel.x, panel.yMax - l, panel.width, l), edge);
+                Fill(new Rect(panel.x, panel.y, l, panel.height), edge);
+                Fill(new Rect(panel.xMax - l, panel.y, l, panel.height), edge);
+            }
+            bool closeClick = Click(close);
+            Click(panel);   // swallows a click inside the panel
+            bool outside = Click(new Rect(0f, 0f, w, h));
+            float y = py + 26f;
+            T(px + pad, y, iw, 28f, "RULES", 20, TextAnchor.MiddleLeft, CAccent);
+            y += 28f;
+            T(px + pad, y + 2f, iw, 16f, _rulesName, 13, TextAnchor.MiddleLeft, CGrey);
+            y += 20f + 16f;
+            for (int i = 0; i < _rulesC.Length; i++)
+            {
+                if (i > 0 && Repaint) Fill(new Rect(px + pad, y - 9f, iw, Ln), Rule);
+                UiText.Draw(px + pad, y, iw, _rulesC[i], UiText.Dim);
+                y += _rulesH[i] + 18f;
+            }
+            // CLOSE with its key
+            float cy = close.y;
+            if (Repaint)
+            {
+                float l = Ln;
+                Rect kb = new Rect(close.x, cy + 4f, _escW, 18f);
+                Color kc = new Color(1f, 1f, 1f, 0.28f);
+                Fill(new Rect(kb.x, kb.y, kb.width, l), kc); Fill(new Rect(kb.x, kb.yMax - l, kb.width, l), kc);
+                Fill(new Rect(kb.x, kb.y, l, kb.height), kc); Fill(new Rect(kb.xMax - l, kb.y, l, kb.height), kc);
+            }
+            T(close.x, cy + 4f, _escW, 18f, "ESC", 11, TextAnchor.MiddleCenter, CDim);
+            T(close.x + _escW + 12f, cy, _closeW, 26f, "CLOSE", 16, TextAnchor.MiddleLeft, Hover(close) ? CHover : CWhite);
+            GUI.enabled = wasEnabled;
+            if (closeClick || outside) { _nav.RulesOpen = false; Ctx.Log.LogInfo("Runs tab: rules closed."); }
+        }
+    }
+}

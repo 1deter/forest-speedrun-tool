@@ -263,7 +263,16 @@ namespace ForestOverlay.Modules
         // In the search view only its own box counts (a stray keyboard control id must not eat Esc for ever).
         // The search help counts as a box too (T-0582): every Esc path (the pause
         // menu's, the game's Esc read, an injected one) leaves it first, back to the search.
-        private bool TextFocused() { return Dropdown.AnyOpen || (_search ? (_help || _boxFocused) : GUIUtility.keyboardControl != 0); }
+        private bool TextFocused() { return Dropdown.AnyOpen || (_search ? (_help || _boxFocused) : GUIUtility.keyboardControl != 0 || TabLevelOpen()); }
+
+        // The open tab of the fullscreen menu has a level of its own to step out of first (the Runs tab's
+        // rules panel and category page, T-0594): Esc / B leaves it like a focused box.
+        private bool TabLevelOpen()
+        {
+            if (!_fullscreenNow || _search) return false;
+            List<OverlayModule> tabs = Host.Tabs();
+            return _active < tabs.Count && tabs[_active].MenuLevelOpen;
+        }
         private void AskLeaveFocus() { _leaveAsked = true; }
         private void ReleaseFocusNow() { _leaveAsked = true; ReleaseFocusIfAsked(); }
 
@@ -273,6 +282,11 @@ namespace ForestOverlay.Modules
             _leaveAsked = false;
             if (_help) { CloseHelp(); return; }   // the help is the first level Esc leaves
             if (Time.frameCount - _helpClosedFrame <= 1) return;   // that Esc closed the help already
+            if (!Dropdown.AnyOpen && GUIUtility.keyboardControl == 0 && TabLevelOpen())
+            {
+                Host.Tabs()[_active].LeaveMenuLevel();   // the tab's own level goes before the menu does
+                return;
+            }
             Dropdown.CloseAll();   // an open dropdown list takes the first Esc (T-0622)
             Ctx.Log.LogInfo("UiMode: focus released (control " + GUIUtility.keyboardControl + ", name '" + GUI.GetNameOfFocusedControl() + "')");
             GUI.FocusControl("");
@@ -291,7 +305,7 @@ namespace ForestOverlay.Modules
             Event e = Event.current;
             if (e == null || e.type != EventType.KeyDown || e.keyCode != KeyCode.Escape) return;
             if (_search || (_pauseEntry != null && _pauseEntry.OverlayOpen)) return;
-            if (GUIUtility.keyboardControl == 0 && !Dropdown.AnyOpen) return;
+            if (GUIUtility.keyboardControl == 0 && !Dropdown.AnyOpen && !TabLevelOpen()) return;
             _leaveAsked = true;
             ReleaseFocusIfAsked();
             e.Use();

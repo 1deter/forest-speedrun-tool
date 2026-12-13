@@ -357,7 +357,6 @@ namespace ForestOverlay.Modules
             _catNames = new string[cats.Count];
             _catText = new GUIContent[cats.Count];
             _catW = new float[cats.Count];
-            _catRow = null;
             for (int k = 0; k < _catWs.Length; k++) _catWs[k] = new float[cats.Count];
             GUIStyle s = St(18, TextAnchor.MiddleLeft, CWhite);
             for (int i = 0; i < cats.Count; i++)
