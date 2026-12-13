@@ -142,6 +142,7 @@ namespace ForestOverlay
                 // Installed before modules so none can miss an event.
                 _events = new GameEvents(Logger);
                 _events.Install(PluginGuid);
+                InventoryFrameRate.Install(Logger, PluginGuid);   // T-0517: no 60 fps cap in the inventory
                 _worldEvents = new WorldEvents(Logger);
                 _runStart = new RunStartLoad(Logger, PluginGuid);
                 _titleLine = new TitleLineView(Logger, PluginVersion);
