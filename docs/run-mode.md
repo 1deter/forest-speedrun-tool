@@ -414,13 +414,13 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   2026-12-12, decisions.md *A run-spot category starts from the quick
   start's Play*): a category with `spot =` and `starthash =` (and no
   `start = newgame`) is runnable; Play (the page, Enter, F7, the bridge's
-  `newrun <category>`) reads the spot from the site
-  (`/api/spots/<spot>/foseg`, its route's start state) and loads the save
-  through the game's own load (`RunStartLoad`, as above) only when the
-  save's SHA-256 is the category's `starthash` (`Data/SpotStart`). The
-  site's copy is kept in `config/ForestOverlay/run-starts/<spot>.foseg`;
-  when the site cannot be read (or sends another save) the kept copy is
-  used if it is still the official save, else nothing starts and a notice
+  `newrun <category>`) loads the spot's save through the game's own load
+  (`RunStartLoad`, as above) only when the save's SHA-256 is the
+  category's `starthash` (`Data/SpotStart`). The save comes from the copy
+  kept in `config/ForestOverlay/run-starts/<spot>.foseg` while that is
+  still the official save (a reset makes no request); else from the site
+  (`/api/spots/<spot>/foseg`, its route's start state), kept for the next
+  start. When neither is the official save nothing starts and a notice
   says why. The clock: the spot's own start trigger (none or manual = the
   first input, primed at control as a new game's), the spot's checkpoints
   as splits, the category's `end`. During an attempt Play is a reset. Logs:
@@ -429,7 +429,7 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
 - **A run spot's timer** - its run start arms the timed segment (splits in the attempt log, the splits panel, the results panel). There is no practice-mode switch (T-0574): the practice file loaded *is* practice mode (timing on, always), the run file alone has no practice tool (`Data/RunTiming`).
 - **A game loaded any other way** (the menu, a new game) ends run mode.
 - **No start by hand** (author, 2026-12-12, T-0574): the run file alone runs
-  new-game categories and run-spot categories (below); Start / End run mode and the
+  new-game categories and run-spot categories (above); Start / End run mode and the
   practice-mode switch (F9) are gone. Which files are installed decides:
   run file alone = official runs with the anti-cheat checks, practice file
   loaded = practice (the report's `practicepack` line, the HUD).
