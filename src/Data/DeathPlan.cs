@@ -206,7 +206,10 @@ namespace ForestOverlay.Data
             string why = chosen ?? (s.ReloadForced ? lead + "the run's category forces Reload save on death"
                                                    : instead ?? "no spot applies");
             if (chosen != null) why = lead + chosen;
-            string what = !s.ReloadInPlace || s.RunActive ? "reloads your save" : "reloads your save (marks practice)";
+            // In place picked: a run says why it does not (T-0726), practice that it marks.
+            string what = !s.ReloadInPlace ? "reloads your save"
+                        : s.RunActive ? "reloads your save (a run never reloads in place)"
+                        : "reloads your save (marks practice)";
             string detail = !s.ReloadInPlace ? "the game's own load"
                           : s.RunActive ? "the game's own load - run mode never reloads in place"
                           : "a Quick load of the slot's save, in place";
