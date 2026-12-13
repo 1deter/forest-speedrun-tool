@@ -9,6 +9,15 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.466 - 2026-12-13
+
+- Changed: The game's option menus use crisp arrows, no white outline, and a WINDOW MODE row (Fullscreen / Windowed / Borderless); Language and Ghost building tint are dropdowns too, each tint shown large and bright.
+- Changed: Window tab close, link and check icons are sharp at any screen size.
+- Fixed: Overlay widgets such as Speed no longer draw over the game's Options page.
+- Fixed: The Updates tab no longer offers a release older than the one installed.
+- Fixed: Practice Share says when sending is off, and a website spot says why it cannot be removed.
+- Fixed: Problem reports no longer make garbage while the game is idle.
+
 ## v0.24.465 - 2026-12-13
 
 - New: Category boards, on the site and in game, list speedrun.com's verified runs ranked in with tool runs, one row per runner, marked SRC when the time comes from speedrun.com alone.
