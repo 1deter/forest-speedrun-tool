@@ -1651,6 +1651,12 @@ public sealed class AttemptTests : IDisposable
             Assert.Equal("Hard", (string)json["difficulty"]!);
             Assert.DoesNotContain("HardSurvival", json["difficulties"]!.AsArray().Select(n => (string)n!));
             Assert.Equal(0, Board("Peaceful").Runners);
+            // Creative is no chip and no board of its own (T-0695): the strip
+            // never offers it, and a link naming it reads as the whole board.
+            Assert.DoesNotContain("Creative", json["difficulties"]!.AsArray().Select(n => (string)n!));
+            var viaCreative = Board("Creative");
+            Assert.Equal("", viaCreative.Difficulty);
+            Assert.Equal(all.Runs.Select(r => r.AttemptId), viaCreative.Runs.Select(r => r.AttemptId));
 
             // Recent: the runners' bests, newest first.
             Assert.Equal(new[] { AId(3), AId(2) }, Board("Normal", "recent").Runs.Select(r => r.AttemptId));

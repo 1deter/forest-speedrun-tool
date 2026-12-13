@@ -105,7 +105,7 @@ public sealed class CategoryTests : IDisposable
         Assert.Equal("creative", cats.Current(RunCategory.Slug("Bathrobe%")).DefaultDifficulty);
         Assert.Equal("", cats.Current(RunCategory.Slug("100%")).DefaultDifficulty);
         Assert.Equal("", cats.Current(shark).DefaultDifficulty);
-        Assert.Equal(2, done.Count(d => d.StartsWith("start / end rules set")));
+        Assert.Equal(2, done.Count(d => d.StartsWith("start / end / difficulty rules set")));
         Assert.Empty(cats.Apply(seeds));
     }
 

@@ -376,9 +376,10 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
             if (row.SrcName == s.Name && row.SrcRules == s.Rules)
             {
                 // Same text from speedrun.com, but a draft nobody has edited
-                // still at the defaults picks up the clock / end / requires
-                // the rules name (T-0645: Bathrobe%, Shark%, 100% drafts made
-                // before the seeds knew them). An edited one keeps its settings.
+                // (no version by anyone but the sync) picks up the clock / end /
+                // requires / default difficulty the rules name (T-0645: Bathrobe%,
+                // Shark%, 100% drafts made before the seeds knew them; T-0695).
+                // An admin-edited one keeps its settings.
                 bool plain = !_store.Exists("SELECT 1 FROM category_versions WHERE id = $id AND by != $u", ("$id", row.Id), ("$u", SyncUser));
                 if (plain && row.PendingName == null)
                 {
@@ -388,7 +389,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
                     if (o.Format() != before)
                     {
                         Put(o, SyncUser, s.Name, s.Rules);
-                        done.Add("start / end rules set: " + o.Name);
+                        done.Add("start / end / difficulty rules set: " + o.Name);
                     }
                 }
                 continue;

@@ -632,9 +632,12 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         if (cat == null) return null;
         // Hard Survival runs count on the Hard board: it is not offered, and an
         // old link naming it reads as Hard (author, 2026-12-11).
-        string[] offered = RunsBoard.Difficulties(cat);
+        // Creative is no board of its own either (its runs read Peaceful): not
+        // offered as a chip, and a link naming it reads as the whole board,
+        // as the plugin's RunsBoard.BoardDifficulty does (T-0695).
+        string[] offered = RunsBoard.Difficulties(cat).Where(d => d != RunPreset.CreativeName).ToArray();
         string diff = "";
-        if (!string.IsNullOrEmpty(difficulty))
+        if (!string.IsNullOrEmpty(difficulty) && difficulty != RunPreset.CreativeName)
         {
             diff = PlaneSites.Difficulty(difficulty);
             if (diff == "HardSurvival") diff = "Hard";
