@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ForestOverlay - the 100% and Inventory tabs, mock (T-0712 system 5)</title>
-<!-- T-0712 system 5 (docs/ui-pass.md: 5.1 Inventory, 5.2 100%), revision 4
+<!-- T-0712 system 5 (docs/ui-pass.md: 5.1 Inventory, 5.2 100%), revision 5
      (2026-12-13), after the author's review of rev 2. A proposal.
      Inventory: the tab is gone (author: it only ever existed to put an
      item's count on the HUD; the runner has the game's inventory to see
@@ -16,7 +16,9 @@
      and no passenger manifest of their own: the passengers count only as
      the To Do List's task. Grouped as the ruling groups it: UNIQUES,
      STORY ITEMS, INVENTORY STORY ITEMS, TO DO LIST, each with smaller
-     groups inside. Found is solid, missing is grey (author, rev 4); ALL / MISSING. The passengers
+     groups inside. Rev 5 adds NATURE GUIDE (plant life, animals: the
+     game's own pages; names are read from the game, these are samples) and
+     lines under the clock for any block or group. Found is solid, missing is grey (author, rev 4); ALL / MISSING. The passengers
      (43 seats, counted by the game while the manifest is held) are the To
      Do List's task with their own count and a seat grid.
      In a run: a held key shows what is missing at the left; a pick-up
@@ -44,19 +46,20 @@
   .sub .tot{margin-left:auto;font-size:22px;color:#fff;font-variant-numeric:tabular-nums}
   .sub .tot small{color:var(--grey);font-size:13px;letter-spacing:.08em;margin-right:12px}
   .sub .flt{margin-left:auto;font-size:18px;color:#fff;text-transform:none}
-  .body{position:absolute;left:96px;top:236px;width:1728px;bottom:100px;overflow:hidden}
-  .g4{column-count:5;column-gap:44px}
+  .body{position:absolute;left:96px;top:226px;width:1728px;bottom:100px;overflow:hidden}
+  .g4{column-count:6;column-gap:34px}
   .sec{break-after:avoid}
   .g4.fill{height:100%;column-fill:auto}
   .g4.fill .i{break-inside:avoid}
-  .grp{break-inside:avoid;margin-bottom:14px}
+  .grp{margin-bottom:10px}
+  .grp h3{break-after:avoid}
   h3{margin:0 0 4px;font-size:13px;font-weight:600;letter-spacing:.09em;color:var(--grey);display:flex;justify-content:space-between}
   h3 b{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
   h3 b.done{color:var(--green)}
-  .i{height:25px;line-height:25px;font-size:15px;text-transform:uppercase;border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;display:flex;justify-content:space-between}
+  .i{height:22px;line-height:22px;font-size:14px;text-transform:uppercase;border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;display:flex;justify-content:space-between}
   .i.miss{color:#767676}
   .seats{display:flex;flex-wrap:wrap;gap:0 0;padding-top:6px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
-  .seats span{width:12.5%;height:21px;line-height:21px}
+  .seats span{width:14.28%;height:21px;line-height:21px}
   .seats .miss{color:#767676}
   .i .n{font-variant-numeric:tabular-nums;font-weight:600}
   .i.pin{color:var(--yellow)}
@@ -67,10 +70,10 @@
   .ol{text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 2px 0 #000}
   .title{position:absolute;left:10px;top:9px;font-weight:500;font-size:20px}
   .title .v{color:#b9b9b9;font-size:15px;margin-left:12px}
-  .peek{position:absolute;left:40px;top:60px;width:640px;background:rgba(0,0,0,.72);padding:18px 24px 14px}
+  .peek{position:absolute;left:40px;top:60px;width:900px;background:rgba(0,0,0,.72);padding:18px 24px 14px}
   .peek .hd{display:flex;justify-content:space-between;align-items:baseline;font-size:24px;font-weight:500;padding-bottom:12px;border-bottom:1px solid #2a2a2a;margin-bottom:16px}
   .peek .hd span{font-variant-numeric:tabular-nums}
-  .peek .g4{column-count:2;column-gap:32px}
+  .peek .g4{column-count:3;column-gap:30px}
   .toast{position:absolute;left:50%;top:860px;transform:translateX(-50%);background:rgba(0,0,0,.72);padding:8px 18px;font-size:20px;font-weight:500;text-transform:uppercase;white-space:nowrap}
   .toast b{color:var(--grey);font-weight:600;margin-left:18px;font-variant-numeric:tabular-nums}
   .tp{position:absolute;right:40px;top:40px;width:430px;background:rgba(0,0,0,.62)}
@@ -101,8 +104,9 @@
   .hcol div{padding:0 6px 0 0;display:table}
   .hcol .pk{outline:2px dashed var(--yellow);outline-offset:3px}
   .sideR{left:auto;right:500px}
-  .sec{font-size:15px;font-weight:600;letter-spacing:.08em;color:#fff;display:flex;justify-content:space-between;border-bottom:1px solid #555;padding-bottom:5px;margin:0 0 10px;font-variant-numeric:tabular-nums}
-  .grp+.sec{margin-top:26px}
+  .sec{font-size:14px;white-space:nowrap;font-weight:600;letter-spacing:.05em;color:#fff;display:flex;justify-content:space-between;border-bottom:1px solid #555;padding-bottom:5px;margin:0 0 10px;font-variant-numeric:tabular-nums}
+  .grp+.sec{margin-top:18px}
+  .tp .sm.l2{border-top:none;padding-top:0}
   .hide{display:none!important}
 </style>
 </head>
@@ -127,7 +131,7 @@
   </div>
   <div id="game" class="hide">
     <div class="title ol">FOREST OVERLAY<span class="v">V0.24.465</span></div>
-    <div class="tp"><div class="ph"><b>100%</b>VS YOUR PB</div><div class="ck">42:31.86</div><div class="sm">FOUND<span id="tpn"></span></div></div>
+    <div class="tp"><div class="ph"><b>100%</b>VS YOUR PB</div><div class="ck">42:31.86</div><div class="sm">FOUND<span id="tpn"></span></div><div id="tpl"></div></div>
     <div class="side hide" id="side"></div><div class="hcol ol hide" id="hcol"></div>
     <div class="peek hide" id="peek"><div class="hd">Missing<span id="pkn"></span></div><div class="g4" id="pbody"></div></div>
     <div class="toast ol hide" id="toast">Katana<b id="tsn"></b></div>
@@ -135,10 +139,10 @@
 </div></div>
 <script>
 var N={
- all:"The 100% list as the ruling has it, plus the game's To Do List, on one screen. Four blocks with their counts, smaller groups inside. Found is solid, missing is grey. The passengers have their own count and a seat grid under the To Do List. The Inventory tab is gone.",
+ all:"The 100% list as the ruling has it, plus the game's To Do List, on one screen. Five blocks with their counts, smaller groups inside. Found is solid, missing is grey. The passengers have their own count and a seat grid under the To Do List. The Inventory tab is gone.",
  miss:"MISSING: only what is left, with the number left per group, the passengers' seats included. A finished group is gone.",
- peek:"In a run: hold a key (a row on Settings, Keys) and what is missing shows at the left; let go and it is gone. Passengers are their count only here.",
- took:"A pick-up that counts says what it was and the new total for a moment, then goes.",
+ peek:"In a run: hold a key (a row on Settings, Keys) and what is missing shows at the left; let go and it is gone. Passengers are their count only here. When too much is missing to fit, the groups show as a name and a number until they do.",
+ took:"A pick-up that counts says what it was and the new total for a moment, then goes. Under the clock: any block or group can be a line (ticked in Edit HUD, Timer); a finished one turns green.",
  vals:"Tracking an item is a value now. Rope and Arrows sit in the list like Speed does and show in the column at the left, 0 included. The + row adds one.",
  add:"Press + and type: any item in the game, held or not. Enter adds the yellow row.",
  item:"An item is a value like the others, with one tick of its own: hide at 0. The x takes it off the list."
@@ -159,6 +163,9 @@ var G=[
  ["CAMCORDER",["Camcorder","Tape 1 Megan's arrival","Tape 2 Lunch with Megan","Tape 3 Opening the artifact","Tape 4 Side effects","Tape 5 Armsy breakout","Tape 6 Second artifact test"],[1,1,1,0,0,0,0]],
  ["CASSETTES",["Cassette player","Cassette 1","Cassette 2","Cassette 3","Cassette 4","Cassette 5"],[1,1,1,0,1,0]],
  ["ENDGAME",["Keycard 1","Keycard 2","Artifact ball","Artifact key"],[1,0,0,0]],
+ ["NATURE GUIDE",0],
+ ["PLANT LIFE",["Aloe","Chicory","Coneflower","Marigold","Blueberries","Twinberries","Snowberries","Blackberries","Amanita mushroom","Chanterelle mushroom","Deer mushroom","Jack mushroom","Liberty cap mushroom","Puffball mushroom","Hydnum mushroom","Horsetail","Fern","Cattail"],[1,1,1,0,1,1,1,1,0,1,1,0,1,1,0,1,1,0]],
+ ["ANIMALS",["Rabbit","Deer","Boar","Raccoon","Squirrel","Lizard","Tortoise","Turtle","Crocodile","Shark","Fish","Cave fish","Bat","Seagull","Crow","Red bird","Blue bird","Goose","Duck","Oyster","Snail","Frog","Butterfly","Starfish","Crab"],[1,1,0,0,1,1,0,1,0,0,1,0,1,1,1,1,0,1,0,0,1,1,1,0,0]],
  ["TO DO LIST",0],
  ["",["Find Timmy","Build a shelter","Find food","Explore cave 1","Explore cave 2","Explore cave 3","Explore cave 4","Explore cave 5","Explore cave 6","Explore cave 7","Explore cave 8","Explore cave 9","Explore cave 10","Explore the sinkhole","Find the passengers"],[0,1,1,1,1,1,0,1,0,0,1,0,0,0,0]]];
 var SR=['1A','1C','2A','2D','3B','3C','4A','4D','5B','5C','6A','6D','7B','7C','8A','8C','9B','9D','10A','10C','11B','11D','12A','12C','13B','13D','14A','14C','15B','15D','16A','16C','17B','17D','18A','18C','19B','19D','20A','20C','21B','21D','22A'];
@@ -170,7 +177,7 @@ function groups(missOnly){var h='',tot=0,got=0,out=[];
   var S=out[out.length-1];S.n+=n;S.t+=a[1].length;if(missOnly&&n==a[1].length)continue;
   S.h+='<div class="grp">'+(a[0]?'<h3>'+a[0]+'<b'+(n==a[1].length?' class="done"':'')+'>'+(missOnly?(a[1].length-n):n+' / '+a[1].length)+'</b></h3>':'')+r+'</div>'}
  for(var k=0;k<out.length;k++){var S=out[k];if(missOnly&&S.n==S.t)continue;h+='<div class="sec">'+S.sec+'<span>'+(missOnly?(S.t-S.n):S.n+' / '+S.t)+'</span></div>'+S.h}
- return [h,got,tot]}
+ window._secs=out;return [h,got,tot]}
 var ck=function(on,t){return '<span><span class="ckb'+(on?' on':'')+'"></span>'+t+'</span>'};
 var v=function(on,t,sel){return '<div class="row'+(sel?' sel':'')+'">'+ck(on,t)+'<span class="go">&rsaquo;</span></div>'};
 var opt=function(t,c){return '<div class="row"><span>'+t+'</span>'+c+'</div>'};
@@ -181,12 +188,13 @@ var SIDE={
    +'<div class="row m sel">Molotov</div><div class="row m">Modern axe</div><div class="row m">Modern bow</div><div class="row m">Modern arrows</div>'},
  item:function(){return '<h1><span class="bk">&lsaquo;</span>Rope</h1>'+opt('Place',seg(['COLUMN','FREE','IN THE TIMER'],'COLUMN'))+opt('Text before','<span style="color:var(--dim)">ROPE</span>')+'<div class="row">'+ck(0,'Hide at 0')+'</div><div class="row" style="justify-content:flex-end;color:var(--dim);font-size:20px">&times;</div>'}
 };
+function tlines(){var r=groups(false),h='',o=window._secs||[];for(var k=0;k<o.length;k++){var d=o[k].n==o[k].t;h+='<div class="sm l2">'+o[k].sec+'<span'+(d?' style="color:var(--green)"':'')+'>'+o[k].n+' / '+o[k].t+'</span></div>'}return h+'<div class="sm l2">PASSENGERS<span>30 / 43</span></div>'}
 function show(s){
  if(!N[s])s='all';var q=function(i){return document.getElementById(i)};
  var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
  q('note').textContent=N[s];var ed=!!SIDE[s],game=(s=='peek'||s=='took'||ed);
  q('menu').className=game?'hide':'';q('game').className=game?'':'hide';q('stage').className='stage'+(game?' game':'');
- q('tabs').innerHTML=['RUNS','DEATHS','100%','SETTINGS','UPDATES'].map(function(t){return '<span'+(t=='100%'?' class="sel"':'')+'>'+t+'</span>'}).join('');
+ q('tpl').innerHTML=(s=='peek'||s=='took')?tlines():'';q('tabs').innerHTML=['RUNS','DEATHS','100%','SETTINGS','UPDATES'].map(function(t){return '<span'+(t=='100%'?' class="sel"':'')+'>'+t+'</span>'}).join('');
  q('side').className='side'+(ed?'':' hide');q('hcol').className='hcol ol'+(ed?'':' hide');if(ed){q('side').innerHTML=SIDE[s]();q('peek').className='peek hide';q('toast').className='toast ol hide';var er=groups(false);q('tpn').textContent=er[1]+' / '+er[2];q('hcol').innerHTML='<div>7.4 m/s</div><div'+(s=='item'?' class="pk"':'')+'>Rope 7</div><div>Arrows 0</div>';return}
  if(game){q('peek').className='peek'+(s=='peek'?'':' hide');q('toast').className='toast ol'+(s=='took'?'':' hide');peekMode=true;var pr=groups(true);peekMode=false;q('pbody').innerHTML=pr[0];q('pkn').textContent=pr[2]-pr[1];q('tpn').textContent=(pr[1]+(s=='took'?1:0))+' / '+pr[2];q('tsn').textContent=(pr[1]+1)+' / '+pr[2];return}
  var r=groups(s=='miss');q('sub').innerHTML='<span'+(s=='all'?' class="sel"':'')+'>ALL</span><span'+(s=='miss'?' class="sel"':'')+'>MISSING</span><span class="tot"><small>'+(s=='miss'?'MISSING':'FOUND')+'</small>'+(s=='miss'?r[2]-r[1]:r[1]+' / '+r[2])+'</span>';q('body').innerHTML=r[0];
