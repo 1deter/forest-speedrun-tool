@@ -44,6 +44,43 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheLiveDeltaFillsTheCurrentRowsCell()
+        {
+            // PB 10 / 20 / 30; this run split 1 s behind and is now on row 1.
+            SplitStats st = SplitStats.Build(new List<Attempt> { Run(30f, 10f, 20f) }, 2);
+            SplitRow[] rows = new SplitRow[3];
+            SplitTable.Fill(st, st.PbSplits, Times(11f, N, N), true, 12f, rows);
+            Assert.True(float.IsNaN(rows[1].Delta));   // LiveSplit's rule: ahead and gaining shows nothing
+
+            Assert.Equal(1, SplitTable.WithLiveDelta(rows, 0.4f));
+            Assert.Equal(0.4f, rows[1].Delta);
+            Assert.True(rows[1].Live);
+            Assert.Equal(SplitColour.BehindGaining, rows[1].Colour);   // 1.0 at the split, 0.4 now
+
+            SplitTable.WithLiveDelta(rows, 1.6f);
+            Assert.Equal(SplitColour.BehindLosing, rows[1].Colour);
+            SplitTable.WithLiveDelta(rows, -0.3f);
+            Assert.Equal(SplitColour.AheadGaining, rows[1].Colour);
+
+            // Off the path: blank, no colour; the row before untouched.
+            SplitTable.WithLiveDelta(rows, N);
+            Assert.True(float.IsNaN(rows[1].Delta));
+            Assert.False(rows[1].Live);
+            Assert.Equal(SplitColour.None, rows[1].Colour);
+            Assert.Equal(1f, rows[0].Delta);
+
+            // The first row compares against the start (0).
+            SplitTable.Fill(st, st.PbSplits, Times(N, N, N), true, 3f, rows);
+            SplitTable.WithLiveDelta(rows, -0.2f);
+            Assert.Equal(SplitColour.AheadGaining, rows[0].Colour);
+
+            // No current row (finished): nothing changes.
+            SplitTable.Fill(st, st.PbSplits, Times(11f, 21f, 29f), false, 29f, rows);
+            Assert.Equal(-1, SplitTable.WithLiveDelta(rows, 5f));
+            Assert.Equal(-1f, rows[2].Delta);
+        }
+
+        [Fact]
         public void OldAttemptsWithoutSplitsCountOnlyForTheirTotal()
         {
             List<Attempt> runs = new List<Attempt> { Run(25f), Run(30f, 10f, 20f) };

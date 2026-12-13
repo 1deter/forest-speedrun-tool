@@ -233,10 +233,8 @@ namespace ForestOverlay.Modules
             ReplayRunStarted();
             _timer.ResetSplits();
             for (int i = 0; i < st.Splits.Length && i < _timer.Times.Length; i++) { _timer.Times[i] = st.Splits[i]; _timer.LoadsAt[i] = 0f; }
-            // The delta's search starts where the comparison was at this time.
-            _timer.DeltaHint = 0;
-            if (_timer.ReferenceAttempt != null)
-                while (_timer.DeltaHint + 1 < _timer.ReferenceAttempt.Samples.Count && _timer.ReferenceAttempt.Samples[_timer.DeltaHint + 1].T <= st.ResumeAt) _timer.DeltaHint++;
+            // The live delta goes on from where the comparison reached this checkpoint.
+            _timer.AnchorDelta(st.Index);
             _ghostHint = 0;
 
             BeginRestartHold("checkpoint " + (st.Index + 1), true);

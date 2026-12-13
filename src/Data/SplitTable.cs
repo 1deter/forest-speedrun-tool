@@ -252,6 +252,28 @@ namespace ForestOverlay.Data
             return sum;
         }
 
+        /// The live positional delta (T-0745, Data/LiveDelta) in the current
+        /// row's delta cell: `live` seconds behind (ahead if negative), NaN =
+        /// off the comparison's path (the cell is blank). Coloured as a
+        /// running delta, gaining or losing against the last split's delta.
+        /// Returns the current row's index, -1 when no row is current.
+        public static int WithLiveDelta(SplitRow[] rows, float live)
+        {
+            if (rows == null) return -1;
+            for (int i = 0; i < rows.Length; i++)
+            {
+                if (!rows[i].Current) continue;
+                float before = 0f;
+                for (int j = i - 1; j >= 0; j--)
+                    if (!float.IsNaN(rows[j].Delta)) { before = rows[j].Delta; break; }
+                rows[i].Delta = live;
+                rows[i].Live = !float.IsNaN(live);
+                rows[i].Colour = float.IsNaN(live) ? SplitColour.None : ColourOf(live, live - before, float.NaN, float.NaN);
+                return i;
+            }
+            return -1;
+        }
+
         public static SplitColour ColourOf(float delta, float segmentDelta, float segment, float bestSegment)
         {
             if (float.IsNaN(delta)) return SplitColour.None;
