@@ -887,11 +887,9 @@ namespace ForestOverlay.Modules
         {
             if (!Timing) return;
 
-            if (Segment == null)
-            {
-                hud.Pair("Run", "no timed segment selected");   // why there is no timer (no splits panel either)
-                return;
-            }
+            // No timed segment: nothing (author, 2026-12-13, T-0739: no HUD
+            // line explains an absence).
+            if (Segment == null) return;
 
             // One number, one value, nothing appended (author, 2026-10-14,
             // T-0336): the clock is the Run timer - here only when it is not

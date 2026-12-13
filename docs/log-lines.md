@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-280 prefixes from 1202 log calls.
+279 prefixes from 1200 log calls.
 
 ## `ActionReaders`
 
@@ -754,14 +754,6 @@ Written by GameInput.cs; info / warning.
 
 - warning `GameInput: <Status>` (x3)
 - info `GameInput: Input.SetState(Menu) bound.`
-
-## `GameMessageLines`
-
-Meaning: The always-on lines (ON NOW, practice marker) could not go into the game's bottom-left messages (HudGui.Grid members missing, or a failure): once per launch; the overlay draws them instead.
-Written by GameMessageLines.cs; warning.
-
-- warning `<message>` *(declared)*
-- warning `GameMessageLines: <ex.Message> - rebinding to the game's grid.`
 
 ## `GetTypes failed`
 

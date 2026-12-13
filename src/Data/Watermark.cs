@@ -14,6 +14,10 @@ namespace ForestOverlay.Data
         /// pause menu's, beside CONTINUE / OPTIONS) stays OVERLAY.
         public const string Word = "FOREST OVERLAY";
 
+        /// After the version while the practice file is loaded (author,
+        /// 2026-12-13, T-0739), at the word's size and colour.
+        public const string Practice = "PRACTICE";
+
         /// The menu title's two sizes, in window units (MainWindowModule.Menu).
         public const int WordUnits = 15, VersionUnits = 13;
 
