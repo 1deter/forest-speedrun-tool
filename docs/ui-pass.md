@@ -89,6 +89,30 @@ says otherwise.
 | 1.5 The run code box | todo | T-0600 |
 | 1.6 The input overlay: key, mouse and wheel tiles (`Modules/InputOverlayModule`) | todo. Labels at three sizes, the long ones unreadable | I-0062, T-0302 |
 
+**The author's direction for this system** (2026-12-13; decisions.md
+*A lean HUD by default*). Decided: functional minimalism - by default
+the HUD is the title line and the rest of the screen is vanilla; extra
+values are a runner's own choice in Edit HUD; the orange lines in the
+game's bottom-left messages (1.4) are sunset; the small status text
+under the title ("no timed segment selected") goes. Open, in review
+with the author:
+- How a runner learns why a run is not valid. Proposed: the reason as
+  a notice at the moment the run turns invalid (and at the start for a
+  cause known then, e.g. ModAPI), "RUN n - NOT VALID" staying at the
+  top, every reason on the results panel and in the report. Where a
+  category draws no code box, the NOT VALID line is drawn alone.
+- What practice shows once the lines are gone. Proposed: one tag after
+  the title's version (PRACTICE), drawn even when the HUD is hidden;
+  a switch that changes the game (god mode, item caps) named beside it
+  only while it is on.
+- Whether the default keeps the centre Speed value, and whether the
+  timer / splits show by themselves while a run is armed or running.
+- A value a runner placed that has nothing to show: a dash, not gone.
+Measured on the 2026-12-13 shots (`tasks/notes/shots/2026-12-13-t0712-hud-*`
+on branch claude/project-thread-rd5sbl): title capitals 14 px at 1080p
+(10 px at 1366x768); the status text about 9 px (5-6 px), half of ux.md
+check 25's 18 px. Critique by forest-ux and forest-advisor the same day.
+
 ### 2. Timer, splits and the results panel
 
 | Frame | State | Tasks, mocks |
@@ -197,3 +221,5 @@ dropped at its frame.
 
 - 2026-12-13 - written (T-0712). Nothing reviewed yet; next: 0, a short
   re-look, then 1.1.
+- 2026-12-13 - system 1 in review: the author's direction recorded
+  above its table, options put to him.

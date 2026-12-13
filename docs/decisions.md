@@ -603,6 +603,21 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   readability). An icon makes them distinct from the game's messages
   (author's ask; builder's pick: the game's "cog" on ON NOW flags,
   "Rewind" on the marker).
+- **A lean HUD by default; the bottom-left lines are sunset** (author,
+  2026-12-13, the UI polish pass, docs/ui-pass.md system 1). Functional
+  minimalism: by default the HUD is the FOREST OVERLAY title line top
+  left and everything else is vanilla; more values are the runner's
+  choice in Edit HUD. The orange / yellow lines in the game's
+  bottom-left message list (ON NOW flags, the practice marker, run
+  mode's NOT VALID line) go: "it just adds more to the screen, but it
+  doesn't really serve that great of a purpose" - they began as a flag
+  on the session, and the run report and the NOT VALID mark at the top
+  now carry that. The small multi-line status text under the title goes
+  too. This replaces *Always-on HUD lines look like the game's own
+  messages* above once the new design is built; until then that entry
+  describes what ships. Still open with the author (ui-pass.md): how a
+  runner is told why a run is not valid, and what a practice session
+  shows in their place (rule 12 keeps a label).
 - **Edit HUD snapping** (author, 2026-10-11, T-0020): a dragged piece (a
   placed value, the column, the splits / results panels) snaps within ~8
   px to the screen's 25 / 50 / 75 % lines and to the other pieces' edges
