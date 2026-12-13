@@ -702,6 +702,10 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
     once and configuring is neat (few rows; a key is added by pressing
     it). Action names are a tick, off. An OBS source and mouse movement
     are ideas for after v1 (I-0084).
+  - **No themes in 1.0** (author, 2026-12-13, UI pass system 4): "we're
+    going to drop themes for now and revisit them after 1.0 and once all
+    the UI work is done". The plain look (T-0593) is the only one; the
+    theme list leaves Settings. A config on another theme moves to plain.
 - **Edit HUD snapping** (author, 2026-10-11, T-0020): a dragged piece (a
   placed value, the column, the splits / results panels) snaps within ~8
   px to the screen's 25 / 50 / 75 % lines and to the other pieces' edges

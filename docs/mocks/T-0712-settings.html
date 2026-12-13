@@ -31,6 +31,8 @@
      my personal bests to Discord and Sign in on the website; the
      practice group stays first when its file is loaded. What the HUD
      fold held that Edit HUD does not show yet is listed in ui-pass.md.
+     Rev 1b (author, 2026-12-13): themes are dropped for now, revisited
+     after 1.0 once the UI work is done; no theme row, the plain look only.
      Each fact once: no describing paragraph; a row's words say what it
      does. Colours, sizes and spacing follow the frame mock. Names and
      keys are made up where the real ones do not matter. -->
@@ -105,7 +107,7 @@ var N={
  rebind:"Click a row and press the key. Esc cancels, Backspace clears it. A key already in use still binds, as today, and both rows say so in red until you change one.",
  controls:"Your extra bindings for the game's own actions (scroll to jump, and so on). One row each, REMOVE at the right; the game's own controls stay as they are.",
  add:"ADD A BINDING is two steps in place: pick the action (type to narrow), then press the key, mouse button or wheel.",
- general:"The runner name (empty means your Steam name), the website sign-in, the Discord switch, the update switches and the theme, one row each. No HUD page: everything about the HUD is in Edit HUD, top right.",
+ general:"The runner name (empty means your Steam name), the website sign-in, the Discord switch, and the update switches, one row each. Themes are dropped for 1.0. No HUD page: everything about the HUD is in Edit HUD, top right.",
  practice:"With the practice file loaded, its own pages join the row (and its tabs join the tab row). Shown here: KEYS gains the practice group, first."
 };
 function r(t,k,c,cl){return '<div class="r'+(c=='cap'?' cap':'')+'"><span>'+t+'</span><span>'+(cl?'<span class="cl">ALSO '+cl+'</span>':'')+(c=='ch'?'<span class="rs">RESET</span>':'')+'<span class="k'+(k=='-'?' none':'')+(c=='ch'?' ch':'')+'">'+(k=='-'?'&mdash;':k)+'</span></span></div>'}
@@ -123,8 +125,7 @@ function controls(s){var add=s=='add';
   +(add?'<div class="r cap"><span><span class="box" style="display:inline-block;width:260px;vertical-align:middle">li</span></span><span class="k" style="color:var(--yellow);font-size:14px;letter-spacing:.05em">1 PICK THE ACTION &middot; 2 PRESS THE KEY</span></div><div class="pick" style="width:290px"><div class="s">Lighter</div><div>Light fire</div><div>Climb</div></div>'
        :'<div class="r"><span></span><span class="btn">ADD A BINDING</span></div>')+'</div>'}
 function general(){return '<div class="w1"><h3>RUNNER</h3>'+row('Name','<span class="box">deter</span>')+row('Website','<span><span style="color:var(--grey);font-size:14px;margin-right:16px">SIGNED IN</span><span class="btn">OPEN MY RUNS</span></span>')+row('Post my personal bests to Discord','<span class="ck on"></span>')
- +'<h3>UPDATES</h3>'+row('Check online at startup','<span class="ck on"></span>')+row('Refresh lists automatically','<span class="ck on"></span>')+row('Test versions','<span class="ck"></span>')
- +'<h3>LOOK</h3>'+row('Theme','<span class="box" style="width:220px;text-transform:uppercase;display:flex;justify-content:space-between">Plain<span style="color:var(--yellow)">&#9662;</span></span>')+'</div>'}
+ +'<h3>UPDATES</h3>'+row('Check online at startup','<span class="ck on"></span>')+row('Refresh lists automatically','<span class="ck on"></span>')+row('Test versions','<span class="ck"></span>')+'</div>'}
 function show(s){
  if(!N[s])s='keys';var q=function(i){return document.getElementById(i)};
  var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
