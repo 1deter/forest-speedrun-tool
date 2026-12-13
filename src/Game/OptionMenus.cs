@@ -289,6 +289,7 @@ namespace ForestOverlay.Game
                     if (go == null) continue;
                     for (int i = 0; i < Rows.Count; i++)
                         if (Rows[i].Holder != null && go.transform.IsChildOf(Rows[i].Holder)) return i;
+                    if (k == 0) return -1;   // the key focus is on something else (a row left to the game, a slider): the pointer does not count
                 }
             }
             catch (Exception) { }
