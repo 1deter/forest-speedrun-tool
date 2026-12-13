@@ -416,12 +416,14 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   `start = newgame`) is runnable; Play (the page, Enter, F7, the bridge's
   `newrun <category>`) loads the spot's save through the game's own load
   (`RunStartLoad`, as above) only when the save's SHA-256 is the
-  category's `starthash` (`Data/SpotStart`). The save comes from the copy
-  kept in `config/ForestOverlay/run-starts/<spot>.foseg` while that is
-  still the official save (a reset makes no request); else from the site
-  (`/api/spots/<spot>/foseg`, its route's start state), kept for the next
-  start. When neither is the official save nothing starts and a notice
-  says why. The clock: the spot's own start trigger (none or manual = the
+  category's `starthash` (`Data/SpotStart`). The spot is read from the
+  site (`/api/spots/<spot>/foseg`, its route's start state) once a session
+  per category version and kept in
+  `config/ForestOverlay/run-starts/<spot>.foseg`; later starts that
+  session (a reset) take the kept copy with no request, and so does a
+  start the site cannot answer (or answers with another save) while the
+  copy is still the official save. When neither is, nothing starts and a
+  notice says why. The clock: the spot's own start trigger (none or manual = the
   first input, primed at control as a new game's), the spot's checkpoints
   as splits, the category's `end`. During an attempt Play is a reset. Logs:
   `Run mode: run spot start (<how>) - ...`, `the clock starts on the spot's

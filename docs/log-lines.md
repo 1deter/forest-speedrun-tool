@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-280 prefixes from 1189 log calls.
+280 prefixes from 1191 log calls.
 
 ## `ActionReaders`
 
@@ -1994,15 +1994,17 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - warning `Run mode: restart on death - no new game to restart; F7 starts the next.`
 - info `Run mode: the clock starts <..> and the run ends on the event <cat.EndEvent>.`
 - warning `Run mode: the new game did not start - no attempt: <error>`
+- info `<head> from the copy read this session.` *(declared)*
+- info `<head>; no site address set (Settings) - trying the kept copy.` *(declared)*
+- info `<head>; reading the spot from the site.` *(declared)*
 - info `Run mode: <menu>.`
 - warning `Run mode: no run timer - the run spot's clock is not armed.`
-- info `Run mode: run spot start (<how>) - <cat.Name> v<cat.Version>, spot <cat.Spot>, start state <cat.StartHash> from the kept copy.`
-- info `Run mode: run spot start (<how>) - <cat.Name> v<cat.Version>, spot <cat.Spot>, start state <cat.StartHash>; reading the spot from <..>.`
 - warning `Run mode: run spot start (<how>) - no official save: <why>; kept copy: <keptWhy>.`
 - info `Run mode: run spot start - <cat.Name> not loaded: another start is already running.`
 - info `Run mode: run spot start refused - the practice pack is loaded.`
 - info `Run mode: the clock starts on the spot's start (<..>) and the run ends on the event <cat.EndEvent>.`
 - warning `Run mode: the run spot's copy was not kept - <ex.Message>`
+- info `Run mode: the site's run spot was not used (<why>) - the kept copy is the official save.`
 - info `Run mode: '<s.Name>' (<s.RunCategory>) - starting a run.`
 - info `Run mode: '<s.Name>' loads as practice - no official run while the practice pack is loaded.`
 - warning `Run mode: <codeChange>.`
