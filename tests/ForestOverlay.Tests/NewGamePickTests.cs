@@ -70,5 +70,32 @@ namespace ForestOverlay.Tests
             Assert.Equal("Main Village Southwest", NewGamePick.SpawnLabel(PlaneSites.All.Length - 1));   // planecrashPos9
             Assert.Equal("newgame Normal planecrashPos2", NewGamePick.ChainSpot("Normal", "planecrashPos2"));
         }
+
+        [Theory]
+        [InlineData("", "", "", "")]
+        [InlineData("Any%", "Any%", "", "")]
+        [InlineData("Any% Hard", "Any%", "Hard", "")]
+        [InlineData("bathrobe creative planecrashPos2", "bathrobe", "Creative", "planecrashPos2")]
+        [InlineData("Any% Yacht Peaceful", "Any%", "Peaceful", "planecrashPos8")]
+        [InlineData("100% Main Village South", "100%", "", "planecrashPos1")]
+        [InlineData("Shark% Hard planecrashPos9 Normal", "", "", "")]
+        [InlineData("Any% Hard Survival", "Any%", "HardSurvival", "")]
+        [InlineData("Nothing Like It", "Nothing Like It", "", "")]
+        public void BridgeArgs_PeelTheDifficultyAndSpawn_OffTheEnd(string args, string cat, string diff, string spawn)
+        {
+            string c, d, s;
+            NewGamePick.ParseBridgeArgs(args, out c, out d, out s);
+            // "Shark% Hard planecrashPos9 Normal": the first word peeled from the end (Normal) wins, the second difficulty stays in the name
+            if (args.StartsWith("Shark%"))
+            {
+                Assert.Equal("Normal", d);
+                Assert.Equal("planecrashPos9", s);
+                Assert.Equal("Shark% Hard", c);
+                return;
+            }
+            Assert.Equal(cat, c);
+            Assert.Equal(diff, d);
+            Assert.Equal(spawn, s);
+        }
     }
 }

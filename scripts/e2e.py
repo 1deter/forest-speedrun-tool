@@ -325,11 +325,12 @@ def load_slot(t, slot=SLOT, timeout=150):
         raise Fail("no TitleScreen on screen: %s" % lines)
     h = "#" + m.group(1)
     g.run("call %s TitleScreen.OnLoad" % h, "wait 1", "call %s TitleScreen.OnSlotSelection %d" % (h, slot))
-    t.log.wait(r"Load \d+ finished", mark, timeout, "slot %d loading" % slot)
-    end = time.time() + 60
+    # The scene and the player, not a log line: "Load n finished" is the practice file's SavestateModule's
+    # alone, and the run file runs this too (T-0694).
+    end = time.time() + timeout
     while not in_game(g):
         if time.time() > end:
-            raise Fail("slot %d loaded but no player in ForestMain" % slot)
+            raise Fail("slot %d loaded but no player in ForestMain within %d s" % (slot, timeout))
         time.sleep(1)
     t.ok("slot %d loaded in %.0f s" % (slot, time.time() - t.started))
 

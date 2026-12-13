@@ -211,13 +211,13 @@ namespace ForestOverlay.Modules
         public RunCategory PickedCategory { get { return Picked; } }
 
         /// The strip can change the category and its picks: not while run mode is on.
-        public bool StripEditable { get { return !Ctx.Run.Active; } }
+        public bool StripEditable { get { return !Ctx.Run.AttemptOpen; } }
 
         /// Picks the category Start uses. False (nothing changes) while run
         /// mode is on or when `cat` is not one of Categories.
         public bool PickCategory(RunCategory cat)
         {
-            if (cat == null || Ctx.Run.Active || !_categories.Contains(cat)) return false;
+            if (cat == null || Ctx.Run.AttemptOpen || !_categories.Contains(cat)) return false;
             SetPicked(cat);
             return true;
         }
@@ -288,8 +288,8 @@ namespace ForestOverlay.Modules
 
         private void RebuildCategoryText()
         {
-            RunCategory shown = Ctx.Run.Active ? Ctx.Run.Category : Picked;
-            bool active = Ctx.Run.Active;
+            RunCategory shown = Ctx.Run.AttemptOpen ? Ctx.Run.Category : Picked;
+            bool active = Ctx.Run.AttemptOpen;
             int version = shown != null ? shown.Version : 0;
             if (_catBuilt && active == _catBuiltActive && ReferenceEquals(shown, _catBuiltShown) && version == _catBuiltVersion &&
                 _categories.Count == _catBuiltCount && string.Equals(_catStatus, _catBuiltStatus)) return;
@@ -300,7 +300,7 @@ namespace ForestOverlay.Modules
             _catBuiltCount = _categories.Count;
             _catBuiltStatus = _catStatus;
             // Short (T-0583): what the category allows is its tooltip.
-            if (Ctx.Run.Active)
+            if (Ctx.Run.AttemptOpen)
                 _catText.text = shown != null ? "Category: " + shown.Label + "."
                                               : "Category: none the site knows - every practice feature is locked, Reload save on death is yours.";
             else
@@ -327,7 +327,7 @@ namespace ForestOverlay.Modules
         /// The open category list, drawn last over the page (T-0512).
         public void DrawCategoryMenu(float top, float bottom)
         {
-            if (Ctx.Run.Active) { if (_catDd.IsOpen) Dropdown.CloseAll(); return; }
+            if (Ctx.Run.AttemptOpen) { if (_catDd.IsOpen) Dropdown.CloseAll(); return; }
             int p = _catDd.DrawMenu(top, bottom);
             if (p >= 0 && p < _categories.Count) SetPicked(_categories[p]);
         }
@@ -351,7 +351,7 @@ namespace ForestOverlay.Modules
 
         private float DrawCategories(float y, float w)
         {
-            if (!Ctx.Run.Active)
+            if (!Ctx.Run.AttemptOpen)
             {
                 // One dropdown of the categories (T-0512, inbox I-0051; T-0583's label and tip), Check now after it.
                 float lw = WinPx.CalcSize(GUI.skin.label, CategoryLabel).x + 8f;
@@ -381,11 +381,11 @@ namespace ForestOverlay.Modules
             if (_catText.text.Length > 0)
             {
                 float h = UiText.Draw(0, y, w, _catText) + 2f;
-                if (Ctx.Run.Active) UiKit.Hint(new Rect(0, y, w, h), _catTip);
+                if (Ctx.Run.AttemptOpen) UiKit.Hint(new Rect(0, y, w, h), _catTip);
                 y += h;
             }
             // The site check only when it failed (a check that worked is not news, author 2026-12-12).
-            if (!Ctx.Run.Active && CategoryProblem && _catStatusText.text.Length > 0) y += UiText.DrawDim(0, y, w, _catStatusText) + 4f;
+            if (!Ctx.Run.AttemptOpen && CategoryProblem && _catStatusText.text.Length > 0) y += UiText.DrawDim(0, y, w, _catStatusText) + 4f;
             return y;
         }
     }

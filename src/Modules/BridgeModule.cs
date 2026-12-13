@@ -634,7 +634,7 @@ namespace ForestOverlay.Modules
             "hold <action> [seconds] | release <action|all> | axis <name> <value> [seconds] | axis <name> off   - held until released / timed, no wait",
             "fsm <target> [path] [children]   - PlayMaker FSMs as text (states, transitions, actions' fields) into bridge/fsm/; target a PlayMakerFSM, a Fsm or a GameObject",
             "dump   - write the game dumps (the dump module) into the dumps folder",
-            "newrun [category]   - start an official new-game run of that category (id or name; none = the picked one) as the Runs tab's START RUN does; refused with the practice file loaded; the Runs tab's difficulty and spawn picks apply",
+            "newrun [category] [difficulty] [spawn]   - start an official new-game run of that category (id or name; none = the picked one) as the Runs tab's START RUN does; difficulty Peaceful / Normal / Hard / HardSurvival, spawn a marker or site name; what is not named is the category's remembered or suggested pick (no spawn at all: the first site); refused with the practice file loaded or an attempt open",
             "input | input seen [clear]   - what is held; the action / axis names the game has read since the first input command",
         };
 

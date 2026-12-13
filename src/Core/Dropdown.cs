@@ -38,7 +38,7 @@ namespace ForestOverlay.Core
     public sealed class Dropdown
     {
         private static Dropdown _open;
-        private static bool _clickSeen;
+        private static bool _clickSeen, _wasOpen;
         private static Vector2 _clickScreen;
 
         private DropdownItem[] _items = new DropdownItem[0];
@@ -137,7 +137,7 @@ namespace ForestOverlay.Core
         public float Height { get { return _boxH; } }
 
         /// Closes whichever menu is open (a tab or a category change).
-        public static void CloseAll() { if (_open != null) _open._query = ""; _open = null; _clickSeen = false; }
+        public static void CloseAll() { if (_open != null) { _open._query = ""; GUI.FocusControl(""); GUIUtility.keyboardControl = 0; } _open = null; _clickSeen = false; _wasOpen = false; }
 
         /// True when this list opens with a filter line (more than 6 choices).
         public bool Filters { get { return _filter; } }
@@ -146,7 +146,13 @@ namespace ForestOverlay.Core
         /// page with no scroll view): takes the clicks and wheel while a menu is open.
         public static void BeginFrame()
         {
-            if (_open == null) return;
+            // a list that just closed leaves no focus on its box: the page's arrows and Enter work again
+            if (_open == null)
+            {
+                if (_wasOpen) { _wasOpen = false; GUI.FocusControl(""); GUIUtility.keyboardControl = 0; }
+                return;
+            }
+            _wasOpen = true;
             if (_open._drawnFrame < Time.frameCount - 1) { CloseAll(); return; }   // its page is gone
             Event e = Event.current;
             if (e == null) return;
@@ -158,7 +164,7 @@ namespace ForestOverlay.Core
                 e.Use();
             }
             else if (e.type == EventType.ScrollWheel) { _wheel += e.delta.y; e.Use(); }
-            else if (e.type == EventType.KeyDown && _open.Panel) _open.Key(e);
+            else if (e.type == EventType.KeyDown) _open.Key(e);
         }
 
         /// The open panel's keys, read in the window module's own OnGUI before
@@ -170,7 +176,7 @@ namespace ForestOverlay.Core
         public static void TakeKeys()
         {
             Event e = Event.current;
-            if (_open == null || e == null || e.type != EventType.KeyDown || !_open.Panel) return;
+            if (_open == null || e == null || e.type != EventType.KeyDown) return;
             if (_open._drawnFrame < Time.frameCount - 1) return;   // its page is gone; BeginFrame closes it
             _open.Key(e);
         }
@@ -181,6 +187,7 @@ namespace ForestOverlay.Core
         {
             KeyCode k = e.keyCode;
             if (k == KeyCode.Escape) return;
+            if (!Panel) { ListKey(e); return; }
             bool ctrl = e.control || e.command;
             if (k == KeyCode.UpArrow || k == KeyCode.DownArrow)
             {
@@ -197,6 +204,23 @@ namespace ForestOverlay.Core
             e.Use();
         }
         private bool _reveal;
+
+        // The window look's short list: Up / Down light the next choice (headers skipped), Enter picks it.
+        private void ListKey(Event e)
+        {
+            KeyCode k = e.keyCode;
+            if (k == KeyCode.UpArrow || k == KeyCode.DownArrow)
+            {
+                int dir = k == KeyCode.UpArrow ? -1 : 1;
+                int from = _cursor >= 0 ? _cursor : _selected >= 0 ? _selected : dir > 0 ? -1 : _items.Length;
+                int to = from;
+                for (int i = from + dir; i >= 0 && i < _items.Length; i += dir)
+                    if (!_items[i].Header) { to = i; break; }
+                if (to >= 0 && to < _items.Length) _cursor = to;
+                e.Use();
+            }
+            else if (k == KeyCode.Return || k == KeyCode.KeypadEnter) { _enter = true; e.Use(); }
+        }
 
         // Drawn as the panel over its box: the fullscreen menu's look, or any list with a filter line.
         private bool Panel { get { return _menu || _filter; } }
@@ -244,7 +268,7 @@ namespace ForestOverlay.Core
                 _enter = false;
                 _lastMouse = WinPx.Mouse;
                 // the letters come here, not to a text box that had the keys (T-0512)
-                if (_filter) { GUI.FocusControl(""); GUIUtility.keyboardControl = 0; }
+                GUI.FocusControl(""); GUIUtility.keyboardControl = 0;
             }
         }
 
@@ -267,12 +291,22 @@ namespace ForestOverlay.Core
             Hot = DropdownMath.HitRow(_items, menu.x, menu.y, menu.width, WinPx.Mouse.x, WinPx.Mouse.y);
             int picked = -1;
 
-            if (_clickSeen)
+            if (_enter)
+            {
+                _enter = false;
+                if (_cursor >= 0 && _cursor < _items.Length && !_items[_cursor].Header) { picked = _cursor; _selected = picked; _open = null; _cursor = -1; }
+            }
+            if (picked < 0 && WinPx.Mouse != _lastMouse)
+            {
+                _lastMouse = WinPx.Mouse;
+                if (Hot >= 0) _cursor = Hot;   // the mouse lights the row it moves over; the arrows light theirs
+            }
+            if (picked < 0 && _clickSeen)
             {
                 _clickSeen = false;
                 Vector2 click = ClickHere();
                 int row = DropdownMath.HitRow(_items, menu.x, menu.y, menu.width, click.x, click.y);
-                if (row >= 0) { picked = row; _selected = row; _open = null; }
+                if (row >= 0) { picked = row; _selected = row; _open = null; _cursor = -1; }
                 else if (!menu.Contains(click)) _open = null;   // outside: closes; a header does nothing
             }
             if (picked >= 0 || !IsOpen) return picked;
@@ -282,7 +316,7 @@ namespace ForestOverlay.Core
             {
                 Fill(menu, new Color(0.055f, 0.055f, 0.055f, 1f));
                 Frame(menu, UiKit.Accent);
-                int hot = DropdownMath.HitRow(_items, menu.x, menu.y, menu.width, WinPx.Mouse.x, WinPx.Mouse.y);
+                int hot = _cursor;
                 for (int i = 0; i < _items.Length; i++)
                 {
                     float rowTop = menu.y + DropdownMath.RowTop(_items, i);

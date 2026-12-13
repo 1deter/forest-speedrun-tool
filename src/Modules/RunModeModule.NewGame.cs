@@ -143,7 +143,7 @@ namespace ForestOverlay.Modules
         public bool SetDifficulty(string difficulty)
         {
             RunCategory cat = Picked;
-            if (cat == null || !cat.StartsAsNewGame || Ctx.Run.Active) return false;
+            if (cat == null || !cat.StartsAsNewGame || Ctx.Run.AttemptOpen) return false;
             if (Array.IndexOf(RunsBoard.Difficulties(cat), difficulty) < 0) return false;
             RefreshNewGamePick();
             if (difficulty == _ngDifficulty) return true;
@@ -164,7 +164,7 @@ namespace ForestOverlay.Modules
         public bool SetSpawn(string marker)
         {
             RunCategory cat = Picked;
-            if (cat == null || !cat.StartsAsNewGame || Ctx.Run.Active || PlaneSites.Find(marker) == null) return false;
+            if (cat == null || !cat.StartsAsNewGame || Ctx.Run.AttemptOpen || PlaneSites.Find(marker) == null) return false;
             RefreshNewGamePick();
             if (marker == _ngSpawn) return true;
             SetPick(cat, _ngDifficulty, marker);
@@ -267,13 +267,24 @@ namespace ForestOverlay.Modules
         /// The test bridge's `newrun`: picks the category and starts it through
         /// exactly the button's path (StartNewGame). Null when asked, else why not.
 #if DEV
-        public string StartNewGameFromBridge(string idOrName)
+        public string StartNewGameFromBridge(string words)
         {
             if (!OfficialRunsAllowed) return "refused: the practice file is loaded (no official run)";
-            RunCategory cat = string.IsNullOrEmpty(idOrName) ? Picked : RunCategory.Find(_categories, idOrName);
+            string idOrName, difficulty, spawn;
+            NewGamePick.ParseBridgeArgs(words, out idOrName, out difficulty, out spawn);
+            RunCategory cat = idOrName.Length == 0 ? Picked : RunCategory.Find(_categories, idOrName);
             if (cat == null) return "no category '" + idOrName + "'";
             if (!cat.StartsAsNewGame) return "'" + cat.Name + "' does not start as a new game";
-            if (!PickCategory(cat)) return "cannot pick '" + cat.Name + "' (a run is on)";
+            if (!PickCategory(cat)) return "cannot pick '" + cat.Name + "' (an attempt is open - abort or finish it first)";
+            // the category's remembered / suggested pick stands for what is not named; a spawn nobody picked gets the first site
+            if (spawn.Length > 0 && !SetSpawn(spawn)) return "cannot set the spawn '" + spawn + "'";
+            if (difficulty.Length > 0)
+            {
+                // Creative is a game type, not a difficulty: the new-game start has no way to set it yet (T-0694 question)
+                if (difficulty == "Creative") return "refused: the new-game start does not set Creative yet";
+                if (!SetDifficulty(difficulty)) return "'" + cat.Name + "' does not allow " + difficulty + " (" + string.Join(", ", cat.NewGameDifficulties()) + ")";
+            }
+            if (Spawn.Length == 0) SetSpawn(PlaneSites.All[0].Marker);
             return StartNewGame("bridge");
         }
 #endif

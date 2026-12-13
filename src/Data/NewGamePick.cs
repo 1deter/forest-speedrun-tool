@@ -93,6 +93,42 @@ namespace ForestOverlay.Data
             return null;
         }
 
+        /// The test bridge's `newrun` words: "[category] [difficulty] [spawn]". The
+        /// difficulty and the spawn (a marker, or a site's name) are peeled off
+        /// the end in either order; what is left is the category (id or name,
+        /// "" = the picked one). A word that is neither stays in the category
+        /// so it answers "no category".
+        public static void ParseBridgeArgs(string args, out string category, out string difficulty, out string spawn)
+        {
+            category = difficulty = spawn = "";
+            List<string> w = new List<string>((args ?? "").Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries));
+            while (w.Count > 0)
+            {
+                bool took = false;
+                for (int len = Math.Min(4, w.Count); len >= 1 && !took; len--)
+                {
+                    string tail = string.Join(" ", w.GetRange(w.Count - len, len).ToArray());
+                    string d = string.Equals(tail, "Creative", StringComparison.OrdinalIgnoreCase) ? "Creative" : PlaneSites.Difficulty(tail.Replace(" ", ""));
+                    string m = SiteMarker(tail);
+                    if (d != null && difficulty.Length == 0) difficulty = d;
+                    else if (m.Length > 0 && spawn.Length == 0) spawn = m;
+                    else continue;
+                    w.RemoveRange(w.Count - len, len);
+                    took = true;
+                }
+                if (!took) break;
+            }
+            category = string.Join(" ", w.ToArray());
+        }
+
+        private static string SiteMarker(string text)
+        {
+            if (PlaneSites.Find(text) != null) return text;
+            for (int i = 0; i < PlaneSites.All.Length; i++)
+                if (string.Equals(PlaneSites.All[i].Name, text, StringComparison.OrdinalIgnoreCase)) return PlaneSites.All[i].Marker;
+            return "";
+        }
+
         /// The chain header's spot field for a new-game attempt: names the difficulty and spawn.
         public static string ChainSpot(string difficulty, string spawn) { return "newgame " + difficulty + " " + spawn; }
     }
