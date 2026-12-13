@@ -30,7 +30,7 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 
 | Area | Grade | Verification | Legibility | Stability | Gaps | Tasks | Reviewed |
 |---|---|---|---|---|---|---|---|
-| Savestates | C | A | C | A | C | T-0046, T-0058, T-0424, T-0426, T-0429, T-0450, T-0532 | 2026-12-08 |
+| Savestates | C | A | C | A | C | T-0046, T-0424, T-0426, T-0429, T-0450, T-0532 | 2026-12-13 |
 | Timed runs | B | B | B | A | B | | 2026-12-08 |
 | Practice | C | A | C | A | B | T-0046, T-0432 | 2026-12-11 |
 | Run mode | B | A | A | A | B | T-0243, T-0533, T-0644, T-0645, T-0646 | 2026-12-12 |
@@ -79,7 +79,7 @@ Paths: `src/Modules/SavestateModule.cs` `src/Game/SavestateBridge.cs` `src/Game/
 - Stability **A**: unit tests in CI; the e2e journey ran clean twice in a
   row (T-0010).
 - Gaps **C**: native crashes on F7 in the vault door / Megan pickup
-  cutscenes (T-0058, blocked on Tom);
+  cutscenes (T-0058, dismissed 2026-12-13, never reproduced);
   item drift after restores
   (T-0066, causes found, build plan parked for the author); a hang after ~30 Quick loads + a Full load (runner, v0.22.6) did not
   reproduce on v0.24.344 (T-0056), cause unknown; copies that despawned

@@ -148,7 +148,7 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 | [`docs/decisions.md`](docs/decisions.md) | Before any design choice: everything the author decided, with who and when |
 | [`src/CLAUDE.md`](src/CLAUDE.md), [`tests/CLAUDE.md`](tests/CLAUDE.md) | Any plugin code / test change: the module rules, the test shim (they load by themselves in that folder) |
 | [`docs/areas/plugin.md`](docs/areas/plugin.md) | Plugin work: feature -> files, UI and hotkeys, what works, the plugin's gotchas |
-| [`docs/ux.md`](docs/ux.md) | Before building or reviewing any UI (plugin, site, bot messages): the checks, severity, how forest-ux reviews |
+| [`docs/ux.md`](docs/ux.md), [`ui-pass.md`](docs/ui-pass.md) | Before building or reviewing any UI (plugin, site, bot messages): the checks, severity, how forest-ux reviews. The v1 polish pass, frame by frame: ui-pass.md |
 | [`docs/areas/plugin-concepts.md`](docs/areas/plugin-concepts.md) | How a plugin feature behaves (spots, triggers, splits, deaths, savestates, runs, loads) |
 | [`docs/areas/release.md`](docs/areas/release.md) | Releasing, the updater, the patcher, runners' update problems |
 | [`docs/areas/site.md`](docs/areas/site.md) | The website (then the section of `docs/website.md` it names) |

@@ -1,0 +1,195 @@
+# The UI polish pass: every frame, one at a time
+
+The v1 UI/UX design pass (decisions.md *The way back to v1*, step 4) as
+the author set it on 2026-12-13: every UI frame of the **default
+overlay** (the fullscreen menu and the HUD) is reviewed and polished one
+at a time, to a high standard, before the next one starts. The search
+menu and the panels mode wait until after 1.0 (T-0713). Tracker: T-0712.
+
+This file is the list of frames, what state each is in, and the order.
+It is the one home for the order and each frame's status; the rules a
+frame is judged by are `docs/ux.md`, the style is the fullscreen menu
+(decisions.md *The fullscreen menu as built*, `docs/mocks/T-0622.html`).
+
+## How one frame goes
+
+1. **Look**: screenshots of the frame as it is today, every state
+   (empty, full, long text, 1366x768 and 1080p), from the game tester.
+2. **Review** with the author in a design thread: what stays, what
+   goes, what changes. A mock (`docs/mocks/`) where the design changes;
+   one clean design, no switches for rejected options. Wording is not
+   asked.
+3. **Build** it as a task (filed at this point, linked in the table),
+   checker, then the tester compares the game to the mock (ux.md *A
+   mock and the game*).
+4. **Mark it** here: status `done`, the mock, the task.
+
+The bar for every frame (ux.md, memory of the author's reviews): each
+fact once and short (check 23b); values readable at a glance (25, 30);
+every action answers where it was clicked (11, 13); the fullscreen
+menu's look - black, capitals for lists, no cards, square corners, flat
+bars; nothing a runner does not need on the first view (1, 33).
+
+Status words: `baseline` (okayed and built, the reference), `todo`,
+`review` (with the author), `build`, `done`.
+
+## The order
+
+One system at a time, the run file's frames first (what every runner
+sees), then the practice file's, then the site.
+
+| # | System | Why here |
+|---|---|---|
+| 0 | The fullscreen menu frame and the run file's Runs tab | Already okayed and built: the reference for the rest, a short re-look only |
+| 1 | The HUD in play | On screen the whole run; the author named it first ("too small today", I-0047) |
+| 2 | Timer, splits and the results panel | The rest of what a runner reads during and after a run |
+| 3 | Edit HUD | Sets up 1 and 2, so it follows their design (I-0031) |
+| 4 | Settings | The largest run-file tab still in the old look |
+| 5 | Inventory, 100%, Deaths, Updates | The run file's remaining tabs |
+| 6 | Dialogs and notices | One-time questions, on-screen messages, the hold ring |
+| 7 | The game's own screens | Pause entry, title line, option dropdowns: mostly built to okayed mocks |
+| 8 | The practice file's tabs | Practice, Runs (practice), Map, Views |
+| 9 | In-world modes | Zone editor, replay, freecam, paint: key lists and mouse-first controls |
+| 10 | The site | Runner pages, then admin (T-0607) |
+
+Out of the pass: the QA and Developer tabs, the type explorer and the
+live session panel (Dev build only; the QA tab goes at the public
+release, T-0241 / I-0055); the search menu and panels mode (T-0713,
+after v1); the bot's messages (bot paused).
+
+## The frames
+
+"Old look" = the redesign released in v0.24.288 plus T-0593 slice 1
+(the mock's palette, square corners, capital headers): cards, folds and
+sentence text are still there. Files are under `src/` unless a path
+says otherwise.
+
+### 0. The fullscreen menu frame and the run file's Runs tab
+
+| Frame | State | Tasks, mocks |
+|---|---|---|
+| 0.1 The frame: title row, tab row, BACK + ESC, footer line, scroll bars (`Modules/MainWindowModule.Menu`) | baseline. Built to the mock, reviewed in game at 1920x1080 and 1024x768 | T-0622, `docs/mocks/T-0622.html` rev 10 |
+| 0.2 Runs: the category list (`Modules/RunsTabModule.Quick`) | baseline. Groups, RECORD / BY / MY BEST / RUNS, LAST PLAYED tag | T-0594, `docs/mocks/T-0594.html`; gamepad T-0700 |
+| 0.3 Runs: the category page - crumb, name, RULES, PLAY, setup row, spawn map | baseline | T-0594, T-0605, `docs/mocks/T-0622-categories.html` |
+| 0.4 Runs: the board and the picked run, Compare to, SRC rows | baseline; an empty board has its own mock | T-0545, T-0639 (`docs/mocks/T-0639.html`), `docs/mocks/empty-board.html`, `docs/mocks/T-0545-watch.html` (Watch: not built) |
+| 0.5 Runs: the two switches on BACK's line, the Upload and Problem reports folds (`Modules/RunsTabModule`) | todo. Two "send to the website" switches that can disagree | I-0065, I-0058 |
+
+### 1. The HUD in play
+
+| Frame | State | Tasks, mocks |
+|---|---|---|
+| 1.1 The title line, top left: FOREST OVERLAY + version (`Plugin.DrawTitleLine`) | Fixed look at the menu title's size since v0.24.465; not yet looked at beside the rest | T-0709, T-0602 |
+| 1.2 The values column: Speed, Total speed, Velocity, Position, Passengers, Loads, Items, Logs, Pinned items, 100% totals, Spot, Practice messages, Update (`Data/HudLines`, `Core/HudBuilder`) | todo. Old look, small; text rough at low resolutions | I-0047, T-0522, T-0293 (icons, after v1) |
+| 1.3 The run values: Run timer, Delta, LRT, Next split, Last time (popped out of the splits panel) | todo, designed with 2.1 | T-0336 |
+| 1.4 Always-on lines in the game's bottom-left messages: ON NOW flags, the practice marker, NOT VALID (`Game/GameMessageLines`) | todo. Uses the game's own message rows | T-0601, T-0600, T-0438 |
+| 1.5 The run code box | todo | T-0600 |
+| 1.6 The input overlay: key, mouse and wheel tiles (`Modules/InputOverlayModule`) | todo. Labels at three sizes, the long ones unreadable | I-0062, T-0302 |
+
+### 2. Timer, splits and the results panel
+
+| Frame | State | Tasks, mocks |
+|---|---|---|
+| 2.1 The splits panel: rows, timer, docked HUD rows (`Modules/RunTimerModule.Splits`) | todo. Old look | T-0338, I-0054 |
+| 2.2 After an abort or a finish: what stays on screen and when it clears | todo, a design choice | I-0056 |
+| 2.3 The results panel after a finished run (`Modules/RunResultsModule`) | todo. Old look | T-0526, I-0066 |
+| 2.4 The hold-to-restart ring at the screen centre (`Core/HoldRing`) | Built to an okayed mock; a re-look only | T-0516, `docs/mocks/T-0516.html` |
+| 2.5 Run lines, ghost and checkpoint labels in the world (practice file) | todo, with 2.1's colours | T-0388, T-0400 |
+
+### 3. Edit HUD
+
+| Frame | State | Tasks, mocks |
+|---|---|---|
+| 3.1 The mode itself: dragging values and panels, corner snaps, the key list (`Core/HudWidgets`) | todo. Works; most runners want a quick setup, often just a timer | I-0031, T-0581, T-0586 |
+| 3.2 The side list: Layout, Values, Panels | todo. Old look | I-0031 |
+| 3.3 Profiles (`Core/HudWidgets.Profiles`) | todo | |
+| 3.4 Panel options: splits options, results options, input tiles | todo | I-0066, I-0062, T-0356 |
+
+### 4. Settings (`Modules/SettingsModule`, one page of folds)
+
+| Frame | State | Tasks, mocks |
+|---|---|---|
+| 4.1 Keys, with the hold-to-restart numbers | todo. Old look | T-0262, T-0589 (remaps, on hold) |
+| 4.2 Game controls (`Modules/GameControlsModule`) | todo | T-0343 |
+| 4.3 HUD: the HUD-wide options and the value list | todo; overlaps Edit HUD, decide with 3 | T-0253 |
+| 4.4 Theme | todo; the menu and title line are fixed, so what a theme still changes is a design choice | T-0593 |
+| 4.5 Network, the runner name | todo | |
+| 4.6 Performance, Loads and savestates, Paint (practice file's folds) | todo, with 8 | |
+
+### 5. The run file's other tabs
+
+| Frame | State | Tasks, mocks |
+|---|---|---|
+| 5.1 Inventory (`Modules/InventoryModule`) | todo. Old look | I-0033 |
+| 5.2 100% (`Modules/CollectiblesModule`) | todo. A 100% runner has to open the menu mid-run | I-0033 |
+| 5.3 Deaths (`Modules/DeathReloadModule`) | todo | I-0068, T-0597 |
+| 5.4 Updates (`Modules/UpdateModule`) | todo. A Dev build newer than stable shows a greyed older download | I-0050 |
+
+### 6. Dialogs and notices
+
+| Frame | State | Tasks, mocks |
+|---|---|---|
+| 6.1 The one-time send question and the problem-report question (`Modules/RunUploadModule`, `Modules/ProblemReportModule`) | todo. The send question is a compact dialog in the menu's style | T-0498, T-0457, T-0549, I-0065 |
+| 6.2 On-screen notices (`Core/Notice`) | todo; every action answers where it was clicked | T-0513 |
+| 6.3 The update notice and the practice-file version notice | todo | |
+| 6.4 Run start errors | todo | T-0543 |
+
+### 7. The game's own screens
+
+| Frame | State | Tasks, mocks |
+|---|---|---|
+| 7.1 The pause menu's OVERLAY entry (`Game/PauseMenuEntry`) | Built, reviewed in game | T-0482 |
+| 7.2 The title screen: the version line beside BUILD ID; F2 opens the menu (an entry in the title list: later) | Built | T-0604 |
+| 7.3 The game's Options rows as dropdowns, borderless windowed (`Game/OptionMenus`) | Built to the mock; two rows open | T-0588 (`docs/mocks/T-0588.html` rev 3), T-0698 (question), T-0700 (gamepad), T-0587 |
+| 7.4 Our dropdown with a filter line (`Core/Dropdown`) | Built to the mock; the chevron is a texture | T-0512, `docs/mocks/T-0512.html` |
+
+### 8. The practice file's tabs
+
+| Frame | State | Tasks, mocks |
+|---|---|---|
+| 8.1 Practice: the spot list, the start strip (`Modules/PracticeModule`) | todo. Old look; Go buttons | T-0511, T-0510, T-0593 |
+| 8.2 Practice: the spot editor - a timed segment's zones, Run row, Save game here | todo | T-0519, T-0469 |
+| 8.3 Practice: Share (`Modules/CommunityModule`) | todo. Two buttons that do nothing without saying why | I-0063, I-0064 |
+| 8.4 Runs (practice): attempts, checkpoints, sources, run options, graph, recordings, replay (`Modules/PracticeRunModule`) | todo. Seven folds; a "Run mode: off" line that says nothing | I-0049, T-0583, T-0388 |
+| 8.5 Map (`Modules/MapModule`) | todo | T-0255 |
+| 8.6 Views (`Modules/DebugViewModule`) | todo | |
+| 8.7 Inventory's practice rows (logs, item caps, fast build), Settings' practice folds (4.6) | todo | |
+| 8.8 First open: a bare-bones default and a pick of features | todo, a design choice | T-0510, T-0309, I-0002 |
+
+### 9. In-world modes
+
+| Frame | State | Tasks, mocks |
+|---|---|---|
+| 9.1 The zone editor (`Modules/ZoneEditorModule`) | Controls decided (scroll turns, right click undoes), not built | T-0523 |
+| 9.2 The replay bar and replay camera (`Modules/PracticeRunModule.ReplayBar`) | todo, the same minimal pass | T-0524, I-0011 |
+| 9.3 Freecam, the collision and debug views | todo | |
+| 9.4 Paint (`Modules/PaintModule`) | todo. A refusal that vanished, a click with no result | T-0513 |
+
+### 10. The site (forest.deter.cloud)
+
+After the plugin (decisions.md *The tool first*). Pages: the map and
+spot list (`index.html`, `app.js`, `map.js`), the 3D world, a category's
+board (`category.js`), the attempt page (`attempt.js`), compare
+(`compare.js`), admin (`admin.js`).
+
+| Frame | State | Tasks, mocks |
+|---|---|---|
+| 10.1 Category board | Built to the same mock as the game's board | T-0639, T-0223 |
+| 10.2 Attempt page and its replay | todo; the replay shows too many values | I-0012, T-0436, T-0479 |
+| 10.3 Map and spot list | todo; a Community spots group nothing fills | I-0029, T-0061, T-0082 |
+| 10.4 Compare | todo | T-0037 |
+| 10.5 Admin: categories set by configuration | todo, held `ui design pass` | T-0607, T-0484 |
+
+## Tasks waiting for their frame
+
+Held `ui design pass` (`tasks.py list --held "ui design pass"`): T-0510
+(8.8), T-0511 (8.1), T-0513 (6.2, 9.4), T-0524 (9.2), T-0593 (every tab
+body: slice 1 shipped, the rest is this pass), T-0309 (8.8), T-0607
+(10.5). T-0548 waits for the run flow and this pass. A frame gets its
+own task when its review starts, not before (the open-work limit,
+workflow.md *The inbox*); an inbox item named above is promoted or
+dropped at its frame.
+
+## Log
+
+- 2026-12-13 - written (T-0712). Nothing reviewed yet; next: 0, a short
+  re-look, then 1.1.

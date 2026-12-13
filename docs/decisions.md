@@ -73,6 +73,25 @@ T-0608): progress is work confirmed in game *and* built with quality in
 mind - the cause fixed rather than a quick patch that merely passes, the
 code left cleaner than found; a shortcut is put to the author, never
 taken quietly.
+**The UI pass is a frame-by-frame polish of the default overlay**
+(author, 2026-12-13): step 4 is done as a review of every single UI
+frame of the one default overlay (the fullscreen menu and the HUD), one
+at a time, each polished to a high standard before the next - "focus on
+getting one thing done at a really nice detail and high quality, and
+then we can build off that". The frames, their state and the order:
+[`docs/ui-pass.md`](ui-pass.md) (tracker T-0712). **The search menu and
+the panels mode (the mod-menu style windows) wait until after 1.0**
+(T-0713, held `after v1`; the MODE picker stays hidden, *The fullscreen
+menu as built*): they are built on the polished overlay later.
+**The testing goal** (author, same day, for the exhaustive test T-0227
+and all QA before 1.0): everything sound and bulletproof - reliable
+systems that never change gameplay for the worse against vanilla; the
+tool only adds performance patches and a better speedrunning experience.
+**Dismissed until testing says otherwise** (author, same day): T-0058
+(Tom's native crashes - Tom no longer runs the game, so no feedback
+will come) and T-0029 (Quick load physics parity - maks thought it was
+probably placebo) are closed as wontfix; either is reopened only if the
+exhaustive testing turns something up.
 **Releases by milestone** (author, same day, T-0610; built 2026-12-12 -
 docs/areas/release.md *Milestones*): work is confirmed on Dev builds of main;
 a release is cut at a milestone (the first: the refactor done) as 0.25,
@@ -84,7 +103,8 @@ ideas go to an inbox with a limit on open work (T-0609).
 **After v1:** the bot and knowledge work (paused), T-0046 (maintainability,
 a lighter repo), T-0291 (a light build without the practice tools), T-0293
 (icons for the HUD flags, author 2026-10-11), T-0298 (the overlay built
-into the game's own menus / status, an experiment, author 2026-10-11) and
+into the game's own menus / status, an experiment, author 2026-10-11),
+T-0713 (the search menu and the panels mode, author 2026-12-13) and
 the P4 idea list (TAS, route optimiser, 1v1, the exact
 3D world, research cards).
 
@@ -1383,7 +1403,8 @@ never used a mod loader), so the install becomes one command. Task T-0529.
     name + version at the left, EDIT HUD at the right in the same size,
     weight and baseline, both 72 units in from their edge.
   - No MODE picker: only the one window until the panels and the search
-    menu are redesigned (inbox I-0032).
+    menu are redesigned - after 1.0 (author, 2026-12-13; T-0713, was
+    inbox I-0032).
   - Tabs at the game's tab size, stepping down when the row does not fit
     (the practice file); the row is centred on a fixed line so the space
     above and below stays even.
