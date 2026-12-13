@@ -91,6 +91,15 @@ namespace ForestOverlay.Data
             return nowFrame - stampFrame >= 0 && nowFrame - stampFrame <= lapse;
         }
 
+        /// The game's own title of a renamed row: the first text read that is not ours, kept for good
+        /// (a later read may be our own name, which Uninstall must never put back).
+        public static string GameTitle(string captured, string read, string ours)
+        {
+            if (captured != null) return captured;
+            if (read == null || string.Equals(read, ours)) return null;
+            return read;
+        }
+
         /// Whether the game's choices are still the ones the list was opened with (a language change replaces them).
         public static bool SameChoices(IList<string> now, string[] was)
         {

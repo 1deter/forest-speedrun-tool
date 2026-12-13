@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-280 prefixes from 1192 log calls.
+280 prefixes from 1193 log calls.
 
 ## `ActionReaders`
 
@@ -1388,6 +1388,7 @@ Written by OptionMenus.cs; info / warning.
 - info `OptionMenus: <..> -> <..> (<how>)`
 - warning `OptionMenus: <Status>.`
 - info `OptionMenus: <n> settings of the game's option menu are dropdowns.`
+- info `OptionMenus: <r.Name> has no Bwd / Fwd arrow found, its look is left to the game.`
 - warning `OptionMenus: could not open a row: <ex.Message>`
 - warning `OptionMenus: could not patch the game's option menu: <ex.Message>`
 - warning `OptionMenus: could not read the option menu's rows: <ex.Message>`

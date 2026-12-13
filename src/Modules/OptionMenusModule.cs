@@ -148,13 +148,15 @@ namespace ForestOverlay.Modules
                 bool hover = !listOpen && r.Contains(m);
                 if (OptionMenus.Swatch(i))
                 {
-                    // the colour swatch sits in the middle of the box: our dark ends cover the game's < > arrows
-                    // either side of it (a square as high as the box is left clear), a chevron on the right (T-0701)
-                    float half = r.height * 0.5f, mid = r.x + r.width * 0.5f;
-                    Fill(new Rect(r.x, r.y, mid - half - r.x, r.height), Dark);
-                    Rect right = new Rect(mid + half, r.y, r.xMax - mid - half, r.height);
-                    Fill(right, Dark);
-                    Chevron.InBox(right, Mathf.Min(28f, right.width), hover ? Hover : new Color(1f, 1f, 1f, 0.7f), ChevronDir.Down);
+                    // the colour swatch sits between the game's own < > arrows: our dark box covers only those two
+                    // sprites' rects (measured), a chevron in the right one; the swatch is left untouched (T-0701)
+                    Rect bw, fw;
+                    if (!OptionMenus.ArrowsOf(i, out bw, out fw)) continue;
+                    Rect bk = new Rect(bw.x / k, bw.y / k, bw.width / k, bw.height / k);
+                    Rect fk = new Rect(fw.x / k, fw.y / k, fw.width / k, fw.height / k);
+                    Fill(bk, Dark);
+                    Fill(fk, Dark);
+                    Chevron.InBox(fk, Mathf.Min(28f, Mathf.Min(fk.width, fk.height)), hover ? Hover : new Color(1f, 1f, 1f, 0.7f), ChevronDir.Down);
                     continue;
                 }
                 Fill(r, Dark);   // the game's own dark box, no outline of ours

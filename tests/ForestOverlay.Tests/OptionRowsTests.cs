@@ -90,6 +90,15 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheGamesTitleIsCapturedOnceAndNeverOurs()
+        {
+            Assert.Equal("FULLSCREEN", OptionRows.GameTitle(null, "FULLSCREEN", "WINDOW MODE"));
+            Assert.Null(OptionRows.GameTitle(null, "WINDOW MODE", "WINDOW MODE"));
+            Assert.Equal("FULLSCREEN", OptionRows.GameTitle("FULLSCREEN", "WINDOW MODE", "WINDOW MODE"));
+            Assert.Equal("FULLSCREEN", OptionRows.GameTitle("FULLSCREEN", "Other", "WINDOW MODE"));
+        }
+
+        [Fact]
         public void ADeadModuleNeverHoldsAPress()
         {
             Assert.True(OptionRows.Fresh(100, 100, 3));

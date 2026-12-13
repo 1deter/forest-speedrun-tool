@@ -45,6 +45,8 @@ namespace ForestOverlay.Game
             public bool Swatch;
             public Component Label;      // the row's name label (a UILabel), when the row is renamed
             public string OriginalTitle; // the game's text of that label, put back on Uninstall
+            public Component Bwd, Fwd;   // the arrow widgets (UITexture), null when the row has none
+            public bool ArrowsLogged;
             public string LastSeen;      // the label text last read, the reference compared (no string compare per frame)
         }
 
@@ -68,6 +70,9 @@ namespace ForestOverlay.Game
         private static bool[] _on = new bool[0];
         private static Component _camHandler;
         private static Camera _cam;
+        private static bool _titlesOn;
+        // the game's title per row name, captured once and never overwritten (the menu's rows are rebuilt on each open)
+        private static readonly Dictionary<string, string> KeptTitles = new Dictionary<string, string>();
         private static int _pending = -1, _pendingFrame = -100, _escFrame = -100, _escClosed = -100, _rowsTried = -100;
         private static Func<bool> _popupOpen;   // UIPopupList.isOpen, bound once (no boxing per frame)
         private static bool _escAsked;
@@ -95,6 +100,12 @@ namespace ForestOverlay.Game
         {
             bool alive = OptionRows.Fresh(_alive, Time.frameCount, 3);
             if (alive != _shutOn && _shut.Count > 0) SyncShut(alive);
+            if (alive != _titlesOn)
+            {
+                // the module stopped drawing: the game's own row titles show (and its ON / OFF choices); drawing again renames them
+                _titlesOn = alive;
+                if (!alive) for (int i = 0; i < Rows.Count; i++) { RestoreTitle(Rows[i]); Rows[i].LastSeen = null; }
+            }
             return alive;
         }
 
@@ -221,6 +232,7 @@ namespace ForestOverlay.Game
             _shut.RemoveAll(IsGone);   // a menu instance that was destroyed took its collider with it
             try
             {
+                string kept;
                 Component[] arrows = _menu.GetComponentsInChildren(_toggleType, true);
                 for (int a = 0; a < arrows.Length; a++)
                 {
@@ -240,8 +252,14 @@ namespace ForestOverlay.Game
                     {
                         Transform lt = holder.Find("Label");
                         row.Label = lt == null ? null : lt.GetComponent(_labelType);
-                        if (row.Label != null) row.OriginalTitle = _getLabel(row.Label);
+                        if (row.Label != null) row.OriginalTitle = OptionRows.GameTitle(KeptTitles.TryGetValue(row.Name, out kept) ? kept : null, _getLabel(row.Label), row.Title);
+                        if (row.OriginalTitle != null) KeptTitles[row.Name] = row.OriginalTitle;
                     }
+                    // the arrows the game draws either side of the value: only these are covered on a swatch row
+                    Transform bt = holder.Find("Bwd"), ft = holder.Find("Fwd");
+                    Type wt = _corners == null ? null : _corners.DeclaringType;
+                    row.Bwd = bt == null || wt == null ? null : bt.GetComponent(wt);
+                    row.Fwd = ft == null || wt == null ? null : ft.GetComponent(wt);
                     // LANGUAGE's own Popup List has its collider on (NGUI's list): ours owns the row, so it is off (T-0701)
                     if (string.Equals(row.Name, "Language", StringComparison.OrdinalIgnoreCase))
                     {
@@ -294,6 +312,35 @@ namespace ForestOverlay.Game
             }
             catch (Exception) { }
             return _cam;
+        }
+
+        /// The screen rects (IMGUI pixels) of row i's own < and > arrow widgets. False when the row has none
+        /// or they are not shown: nothing is drawn over the row then (logged once).
+        public static bool ArrowsOf(int i, out Rect bwd, out Rect fwd)
+        {
+            bwd = new Rect(); fwd = new Rect();
+            if (!Shown(i)) return false;
+            Row r = Rows[i];
+            Camera cam = Cam();
+            if (cam == null) return false;
+            if (r.Bwd == null || r.Fwd == null)
+            {
+                if (!r.ArrowsLogged) { r.ArrowsLogged = true; _log.LogInfo("OptionMenus: " + r.Name + " has no Bwd / Fwd arrow found, its look is left to the game."); }
+                return false;
+            }
+            if (!r.Bwd.gameObject.activeInHierarchy || !r.Fwd.gameObject.activeInHierarchy) return false;
+            return RectOf(cam, r.Bwd, out bwd) && RectOf(cam, r.Fwd, out fwd);
+        }
+
+        private static bool RectOf(Camera cam, Component w, out Rect box)
+        {
+            box = new Rect();
+            Vector3[] c = _getCorners(w);
+            if (c == null || c.Length < 3) return false;
+            Vector3 a = cam.WorldToScreenPoint(c[0]), b = cam.WorldToScreenPoint(c[2]);
+            float x0 = Mathf.Min(a.x, b.x), x1 = Mathf.Max(a.x, b.x), y0 = Mathf.Min(a.y, b.y), y1 = Mathf.Max(a.y, b.y);
+            box = new Rect(x0, Screen.height - y1, x1 - x0, y1 - y0);
+            return true;
         }
 
         /// Whether row i shows a colour swatch under its value (our box stays off it).
