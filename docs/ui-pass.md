@@ -15,14 +15,18 @@ frame is judged by are `docs/ux.md`, the style is the fullscreen menu
 
 1. **Look**: screenshots of the frame as it is today, every state
    (empty, full, long text, 1366x768 and 1080p), from the game tester.
-2. **Review** with the author in a design thread: what stays, what
-   goes, what changes. A mock (`docs/mocks/`) where the design changes;
-   one clean design, no switches for rejected options. Wording is not
-   asked.
-3. **Build** it as a task (filed at this point, linked in the table),
-   checker, then the tester compares the game to the mock (ux.md *A
-   mock and the game*).
-4. **Mark it** here: status `done`, the mock, the task.
+2. **Critique**: `forest-ux` reviews the frame against `docs/ux.md`
+   (in game on the PC, or from the shots and the code) and lists its
+   findings; `forest-advisor` gives a second opinion where a real
+   design choice comes up (rule 16).
+3. **Review** with the author in a design thread, findings in hand:
+   what stays, what goes, what changes. A mock (`docs/mocks/`) where
+   the design changes; one clean design, no switches for rejected
+   options. Wording is not asked.
+4. **Build** it as a task (filed at this point, linked in the table):
+   `forest-checker`, then `forest-tester` and `forest-ux` compare the
+   game to the mock (ux.md *A mock and the game*).
+5. **Mark it** here: status `done`, the mock, the task.
 
 The bar for every frame (ux.md, memory of the author's reviews): each
 fact once and short (check 23b); values readable at a glance (25, 30);

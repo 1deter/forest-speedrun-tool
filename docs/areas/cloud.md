@@ -19,6 +19,25 @@ report with a pointer here.
 The author does no reviews (2026-12-13): nothing waits for them except a
 real design or scope choice, parked as below.
 
+## Which agents each role uses
+
+The project agents (`.claude/agents/`, [`workflow.md`](workflow.md)
+*Subagents*) are part of project mode; a thread that skips one skips a
+check (author's question, 2026-12-13). Agents that need the game or the
+QA Discord (`forest` MCP) run only on the PC.
+
+| Role | Must use | May use | Never |
+|---|---|---|---|
+| **Run thread** | `forest-checker` (`Check T-n`) on every behaviour change | `forest-dev`, `forest-site`, `forest-knowledge` to build, one at a time in the checkout; `forest-ux` (`Review T-n`) from the code and the mock for a UI task | `forest-advisor` (rule 16), `forest-tester`, `forest-researcher`'s live work |
+| **Design thread** | `forest-ux` for each frame's or mock's critique against `docs/ux.md` before the author sees it; `forest-advisor` on a design, UX or architecture call (rule 16) | `forest-checker` when the thread also builds | the builders for anything not yet decided |
+| **Game tester** (PC) | `forest-tester` for every in-game check, with the e2e journeys the change touches (`scripts/e2e.py --evidence`) on each check and the smoke (`e2e.py --smoke --release vX`) after each release; `forest-ux` in game for every UI task (a screenshot beside the mock) | `forest-researcher` for an IL question or a bug that needs live proof; `forest-qa` for the QA Discord | editing code |
+| **Merge thread** | `forest-integrator` for two or more branches or one with conflicts; then the tester's smoke after the batch's release | `forest-checker` on a conflict resolution that changed behaviour | merging a task with no checker accept, or a game task with no tester pass |
+| **Coordinator** | none itself: it names the agents in each thread's brief | | |
+
+A docs-only or task-file-only change needs no agent (the lints are its
+check). The UI polish pass's steps: [`docs/ui-pass.md`](../ui-pass.md)
+*How one frame goes*.
+
 ## What a cloud thread keeps from the harness
 
 Measured, not assumed: on 2026-12-12 / 13 the cloud threads' work went
