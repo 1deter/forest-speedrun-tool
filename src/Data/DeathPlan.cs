@@ -93,6 +93,8 @@ namespace ForestOverlay.Data
         public DeathOutcome Outcome;
         /// "<what happens> - <why>", for "Next death: ..." and the log.
         public string Text;
+        /// How it loads, for the log only (T-0597: runner text names what happens, never how); "" none.
+        public string Detail;
     }
 
     // ------------------------------------------------------------------
@@ -160,8 +162,9 @@ namespace ForestOverlay.Data
         private static DeathDecision Restart(DeathSituation s, string why)
         {
             // Only reached with a start state: a spot without one reloads the save.
-            return Make(DeathOutcome.RestartSpot,
-                        "restarts '" + Name(s) + "' (" + (s.FullLoad ? "Full" : "Quick") + " load of its start state)", why);
+            DeathDecision d = Make(DeathOutcome.RestartSpot, "restarts '" + Name(s) + "'", why);
+            d.Detail = (s.FullLoad ? "Full" : "Quick") + " load of its start state";
+            return d;
         }
 
         // Step 2 and 3. `chosen` (the why) when the reload was picked
@@ -323,6 +326,7 @@ namespace ForestOverlay.Data
             DeathDecision d;
             d.Outcome = outcome;
             d.Text = what + " - " + why;
+            d.Detail = "";
             return d;
         }
     }

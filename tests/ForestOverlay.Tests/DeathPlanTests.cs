@@ -247,7 +247,9 @@ namespace ForestOverlay.Tests
         {
             DeathDecision d = DeathPlan.Decide(DeathChoice.RestartSpot, WithSpot(true, true));
             Assert.Equal(DeathOutcome.RestartSpot, d.Outcome);
-            Assert.Contains("Full load", d.Text);
+            Assert.DoesNotContain("load of its", d.Text);   // T-0597: the mechanism is for the log
+            Assert.Equal("Full load of its start state", d.Detail);
+            Assert.Equal("Quick load of its start state", DeathPlan.Decide(DeathChoice.RestartSpot, WithSpot(true, false)).Detail);
             Assert.Equal(DeathOutcome.RestartSpot, Out(DeathChoice.RestartSpot, WithSpot(true, false)));
 
             d = DeathPlan.Decide(DeathChoice.RestartSpot, WithSpot(false));
