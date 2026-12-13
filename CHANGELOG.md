@@ -9,6 +9,10 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.467 - 2026-12-13
+
+- Fixed: The Ghost building tint list and its header show each tint at the same brightness as the closed row, no longer washed out or too loud.
+
 ## v0.24.466 - 2026-12-13
 
 - Changed: The game's option menus use crisp arrows, no white outline, and a WINDOW MODE row (Fullscreen / Windowed / Borderless); Language and Ghost building tint are dropdowns too, each tint shown large and bright.
