@@ -166,8 +166,9 @@ sent: `docs/mocks/T-0712/livesplit-*.png`). Decided by the author:
 
 Open, in review (rev 3b):
 - Which keys: VIEW ON THE WEBSITE, hide / show. Scroll is the up /
-  down arrows (author: small keyboards have no page keys; the build
-  checks what the game binds to them). The keys in the mock are placeholders: F8, drawn in rev 2,
+  down arrows, and holding one keeps scrolling (author: small
+  keyboards have no page keys, and pressing per row is "really
+  annoying"; the build checks what the game binds to them). The keys in the mock are placeholders: F8, drawn in rev 2,
   is `timer.toggle`.
 - A long split list (100%; the author: the panel must not fill the
   screen, and the cursor stays locked in play, so no dragging a corner
