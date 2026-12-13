@@ -307,9 +307,10 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
     run going - nothing aborted` (`RunTiming.AfterAbort`: Ended / Over,
     T-0647).
     `RunTimerModule.ArmRun` asks `CanArm` too, so no other path arms it
-    (log `not armed after <cause>`). Run mode's attempt stays open until
-    F7 or the title screen ends it as a reset; the next official run only
-    comes from a new-game start. An armed run that has not started stays
+    (log `not armed after <cause>`). The abort ends run mode's attempt
+    with reason "aborted" (`IRunTimer.Aborted` -> `EndAttempt`, T-0694),
+    so the Runs tab and `newrun` can start the next one; the next official
+    run only comes from a new-game start. An armed run that has not started stays
     armed through `[`; practice's abort arms its spot again as before.
   - **The site** (`Attempts.StartEnd`, tested): a finished attempt of a
     `start = newgame` category from plugin v0.24.459 on
