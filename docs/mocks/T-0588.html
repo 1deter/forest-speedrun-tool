@@ -26,7 +26,9 @@
      1 the game's dark box, kept; 2 a two-choice setting flips on one
      click; 3 Left / Right do nothing, Enter (A on a gamepad) opens the
      list, Up / Down move, Enter picks. Added on his ask: the typed letters
-     are shown yellow in every match, as in the tool's own dropdowns. -->
+     are shown yellow in every match, as in the tool's own dropdowns.
+     Revision 3 (2026-12-13): okayed ("seems to all look great"); TYPE TO
+     FILTER was smaller than everything else - now the choices' size. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
@@ -93,7 +95,7 @@
   .menu .mh { color: var(--white); cursor: pointer; }
   .menu .mh::after { content: ""; position: absolute; right: 10px; top: 50%; margin-top: -8px; border: 5px solid transparent; border-bottom-color: var(--yellow); }
   .menu .fl { background: rgba(255,255,255,0.05); color: var(--white); }
-  .menu .fl .ph { color: var(--grey); font-size: 11px; letter-spacing: .08em; }
+  .menu .fl .ph { color: var(--grey); font-size: inherit; letter-spacing: 0; } /* rev 3: the same size as the choices */
   .menu .fl .tc { display: inline-block; width: 1px; height: 14px; background: var(--white); margin-left: 2px; animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
   .menu .rows { overflow-y: auto; scroll-snap-type: y mandatory; max-height: 240px; }
@@ -115,7 +117,7 @@
 </style>
 </head>
 <body>
-<h1>The game's own options: &lt; &gt; settings as dropdowns - mock, revision 2</h1>
+<h1>The game's own options: &lt; &gt; settings as dropdowns - mock, revision 3 (okayed)</h1>
 <p class="sub">The game's Options screen as it is in game, with every setting that cycles with &lt; &gt; arrows turned into a dropdown that lists every choice.
 Click a box to open it; click a choice, or use the arrow keys and Enter; Esc or a click anywhere else closes it. Sliders stay as they are.
 <span class="mock">The DISPLAY rows and their values are the real ones; every choice list and the other tabs' rows are made up for the mock (the build shows exactly what the game's arrows cycle through).</span></p>
