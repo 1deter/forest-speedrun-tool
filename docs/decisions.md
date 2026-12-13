@@ -1612,3 +1612,8 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   once-held latch is not the rule for the run. No end panel is the end:
   the computer shutdown is a step in the run (the Artifact Ball and Key
   come after it). There is no finish with something missing.
+- **VR% is in v1** (author, 2026-12-13, T-0645 question 9: "it wouldn't
+  make sense to release V1 not supporting all categories"): the tool
+  supports VR% with Any%'s start and end. First a research task proves
+  what the tool does in the game's VR binary, without a headset if that
+  can be done (the author's question; T-0651).
