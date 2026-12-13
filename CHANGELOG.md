@@ -9,6 +9,19 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.462 - 2026-12-13
+
+- New: The Runs tab starts a run in a few clicks: a list of categories with each one's record, your best and rank, then the category's page with its rules and a Play button.
+- New: Bathrobe%, Shark% and 100% official runs end on their own events. 100% needs the community ruling's list, all of it held, and ends at the plane.
+- Changed: In game the tool is called Overlay, and the window uses the new mockup look: square corners and capital headers.
+- Changed: The Runs tab picks a category from a dropdown and shows a small island map beside the spawn list.
+- Changed: The search menu lists every command with one line each and shows your key names.
+- Changed: New panels open on screen, clear of open ones, and Edit HUD's corner buttons show their state.
+- Changed: A valid official run no longer shows a run line in the game's message list. A run that is not valid says NOT VALID in red.
+- Changed: Death reload and restart lines and run start errors say what happens and what to do. The details go to the log.
+- Fixed: Dropdowns in the window take the arrow keys and Enter, also after Esc from another list.
+- Fixed: A new run starts again after an official run was aborted or finished.
+
 ## v0.24.461 - 2026-12-13
 
 - New: Borderless Windowed is a third choice in the game's Options > Display mode. It applies at once and is kept across restarts.
