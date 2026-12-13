@@ -116,6 +116,8 @@
   .toast .grpn{color:var(--grey);font-size:14px;letter-spacing:.06em;margin-left:18px}
   .tp .new{padding:6px 17px 8px;display:flex;justify-content:space-between;font-size:17px;font-weight:500;text-transform:uppercase;border-top:1px solid rgba(255,255,255,.12)}
   .tp .new span{color:var(--green);font-weight:600}
+  .toast.stack{top:auto;bottom:182px;background:none;padding:0;text-align:center}
+  .toast.stack div{background:rgba(0,0,0,.72);padding:6px 18px;margin-top:4px;display:table;margin-left:auto;margin-right:auto}
   .hl{color:var(--yellow)}
   .hide{display:none!important}
 </style>
@@ -129,6 +131,7 @@
   <button data-s="took">PICK-UP A</button>
   <button data-s="tookB">PICK-UP B</button>
   <button data-s="tookC">PICK-UP C</button>
+  <button data-s="tookN">PICK-UPS IN A ROW</button>
   <button data-s="vals">EDIT HUD: VALUES</button>
   <button data-s="add">EDIT HUD: ADD AN ITEM</button>
   <button data-s="item">EDIT HUD: ONE ITEM</button>
@@ -158,6 +161,7 @@ var N={
  fresh:"Nothing found yet: 152 lines do not fit, so each group is a name and its number. A group opens into its items once everything missing fits (about 70 lines).",
  took:"Pick-up A: the name, then the total before and after. Under the clock: any block or group can be a line (ticked in Edit HUD, Timer); a finished one turns green.",
  tookB:"Pick-up B: the name and its own group, before and after. Tells you how far that group is, which is what you are working on.",
+ tookN:"Several in a row: each gets its own line, newest at the bottom, older ones rise and fade after about 3 seconds each. At most four lines; the oldest drops early if a fifth comes.",
  tookC:"Pick-up C: nothing in the middle of the view. The item shows as a line under the clock with +1 for a moment, beside the counts that just moved.",
  vals:"Tracking an item is a value now. Rope and Arrows sit in the list like Speed does and show in the column at the left, 0 included. The + row adds one.",
  add:"Press + and type: any item in the game, held or not. Letters match in order and show yellow, as in search. Enter adds the picked row.",
@@ -210,16 +214,17 @@ function tlines(){var r=groups(false),h='',o=window._secs||[];for(var k=0;k<o.le
 function show(s){
  if(!N[s])s='all';var q=function(i){return document.getElementById(i)};
  var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
- q('note').textContent=N[s];var ed=!!SIDE[s],tk=(s=='took'||s=='tookB'||s=='tookC'),pk=(s=='peek'||s=='fresh'),game=(pk||tk||ed);
+ q('note').textContent=N[s];var ed=!!SIDE[s],tk=(s=='took'||s=='tookB'||s=='tookC'||s=='tookN'),pk=(s=='peek'||s=='fresh'),game=(pk||tk||ed);
  q('menu').className=game?'hide':'';q('game').className=game?'':'hide';q('stage').className='stage'+(game?' game':'');
  q('tpl').innerHTML=(pk||tk)?tlines():'';if(s=='fresh')q('tpl').innerHTML='';q('tabs').innerHTML=['RUNS','DEATHS','100%','SETTINGS','UPDATES'].map(function(t){return '<span'+(t=='100%'?' class="sel"':'')+'>'+t+'</span>'}).join('');
  q('side').className='side'+(ed?'':' hide');q('hcol').className='hcol ol'+(ed?'':' hide');if(ed){q('side').innerHTML=SIDE[s]();q('peek').className='peek hide';q('toast').className='toast ol hide';var er=groups(false);q('tpn').textContent=er[1]+' / '+er[2];q('hcol').innerHTML='<div>7.4 m/s</div><div'+(s=='item'?' class="pk"':'')+'>Rope 7</div><div>Arrows 0</div>';return}
- if(game){q('peek').className='peek'+(pk?'':' hide');q('toast').className='toast ol'+((s=='took'||s=='tookB')?'':' hide');
+ if(game){q('peek').className='peek'+(pk?'':' hide');q('toast').className='toast ol'+((s=='took'||s=='tookB'||s=='tookN')?'':' hide')+(s=='tookN'?' stack':'');
   freshMode=(s=='fresh');peekMode=true;var pr=groups(true);peekMode=false;freshMode=false;q('pbody').innerHTML=pr[0];q('pkn').textContent=pr[2]-pr[1];
   var g0=groups(false),f=g0[1],t=g0[2];if(s=='fresh'){q('tpn').textContent='0 / '+t;return}
   q('tpn').innerHTML=(tk?f+1:f)+' / '+t;
   if(s=='took')q('toast').innerHTML='Katana<span class="was">'+f+'</span><span class="arr">&rsaquo;</span><span class="now">'+(f+1)+' / '+t+'</span>';
   if(s=='tookB')q('toast').innerHTML='Katana<span class="grpn">TOOLS AND WEAPONS</span><span class="was" style="margin-left:10px">13</span><span class="arr">&rsaquo;</span><span class="now">14 / 17</span>';
+  if(s=='tookN'){q('tpn').innerHTML=(f+4)+' / '+t;q('toast').innerHTML='<div style="opacity:.35">Tape 3 opening the artifact<span class="now" style="margin-left:18px">'+(f+1)+'</span></div><div style="opacity:.7">Cassette 3<span class="now" style="margin-left:18px">'+(f+2)+'</span></div><div>Keycard 2<span class="now" style="margin-left:18px">'+(f+3)+'</span></div><div>Katana<span class="was">'+(f+3)+'</span><span class="arr">&rsaquo;</span><span class="now">'+(f+4)+' / '+t+'</span></div>'}
   if(s=='tookC'){q('tpl').innerHTML='<div class="new">Katana<span>+1</span></div>'+q('tpl').innerHTML}
   return}
  var r=groups(s=='miss');q('sub').innerHTML='<span'+(s=='all'?' class="sel"':'')+'>ALL</span><span'+(s=='miss'?' class="sel"':'')+'>MISSING</span><span class="tot"><small>'+(s=='miss'?'MISSING':'FOUND')+'</small>'+(s=='miss'?r[2]-r[1]:r[1]+' / '+r[2])+'</span>';q('body').innerHTML=r[0];
