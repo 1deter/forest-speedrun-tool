@@ -311,6 +311,35 @@ public sealed class ApiTests : IDisposable
         Assert.Empty(Directory.GetFiles(Path.Combine(_data, "startstates")));
     }
 
+    // T-0638: a run file's official run on a spot makes a route of its own
+    // (the category's end, no state kept); ?state= still finds the save.
+    [Fact]
+    public async Task Foseg_ByState_FindsTheRouteThatHoldsIt()
+    {
+        var state = new SavestateFile { Name = "boost", Level = "TheForest", Data = "level data 1" };
+        string stateText = state.Write();
+        Segment seg = TestSegment();
+        seg.StartState = Segment.HashText(state.Data);
+        string ta = await Register(A);
+        var b = new SegmentBundle { Segment = seg, Exported = "now", PluginVersion = "test", StartState = stateText };
+        b.Attempts.Add(RunText(seg, A, 10f, 4f, 1));
+        await Upload(ta, b.Write());
+
+        Segment run = TestSegment();
+        run.StartState = seg.StartState;
+        TriggerParser.Parse("event end-button", out run.End);
+        Assert.NotEqual(seg.RouteFingerprint(), run.RouteFingerprint());
+        await Upload(ta, Bundle(run, RunText(run, A, 12f, 4f, 2)));
+
+        // The newest route has no state: the plain read has none, ?state= has it.
+        Assert.Null(SegmentBundle.Parse(await _http.GetStringAsync(SiteSpots.FileUrl("", seg.Id)), out _, null).StartState);
+        SegmentBundle got = SegmentBundle.Parse(await _http.GetStringAsync(SiteSpots.FileUrl("", seg.Id, seg.StartState)), out _, null);
+        Assert.Equal(stateText, got.StartState);
+        Assert.Equal(seg.RouteFingerprint(), got.Segment.RouteFingerprint());
+        // Another hash: the current route, as without it.
+        Assert.Null(SegmentBundle.Parse(await _http.GetStringAsync(SiteSpots.FileUrl("", seg.Id, new string('0', 64))), out _, null).StartState);
+    }
+
     [Fact]
     public async Task OwnersRenameReachesTheSite_OthersDoNot()
     {

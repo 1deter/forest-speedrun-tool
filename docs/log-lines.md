@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-280 prefixes from 1179 log calls.
+280 prefixes from 1191 log calls.
 
 ## `ActionReaders`
 
@@ -1959,7 +1959,7 @@ Written by PracticeRunModule.ExtraLines.cs, PracticeRunModule.Lines.cs; info.
 ## `Run mode`
 
 Meaning: Run mode: on / off, an attempt flagged or a practice feature it used, categories and codes.
-Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModule.Codes.cs, RunModeModule.NewGame.cs, RunModeModule.cs; info / warning.
+Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModule.Codes.cs, RunModeModule.NewGame.cs, RunModeModule.SpotStart.cs, RunModeModule.cs; info / warning.
 
 - warning `Run mode: attempt <Attempt> flagged - <why>.`
 - info `Run mode: attempt <Attempt> used <feature> (allowed by the category).`
@@ -1994,6 +1994,17 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - warning `Run mode: restart on death - no new game to restart; F7 starts the next.`
 - info `Run mode: the clock starts <..> and the run ends on the event <cat.EndEvent>.`
 - warning `Run mode: the new game did not start - no attempt: <error>`
+- info `<head>; no site address set (Settings) - trying the kept copy.` *(declared)*
+- info `<head>; reading the spot from the site.` *(declared)*
+- info `<head><..>` *(declared)*
+- info `Run mode: <menu>.`
+- warning `Run mode: no run timer - the run spot's clock is not armed.`
+- warning `Run mode: run spot start (<how>) - no official save: <why>; kept copy: <keptWhy>.`
+- info `Run mode: run spot start - <cat.Name> not loaded: another start is already running.`
+- info `Run mode: run spot start refused - the practice pack is loaded.`
+- info `Run mode: the clock starts on the spot's start (<..>) and the run ends on the event <cat.EndEvent>.`
+- warning `Run mode: the run spot's copy was not kept - <ex.Message>`
+- info `Run mode: the site's run spot was not used (<why>) - the kept copy is the official save.`
 - info `Run mode: '<s.Name>' (<s.RunCategory>) - starting a run.`
 - info `Run mode: '<s.Name>' loads as practice - no official run while the practice pack is loaded.`
 - warning `Run mode: <codeChange>.`
@@ -2039,7 +2050,7 @@ Written by RunReset.cs, RunStartLoad.cs; info / warning.
 ## `Run start error`
 
 Meaning: Why a run start failed, in full (T-0543): the runner's line (`Run not started - ...`) names no exception; the game's Resume, game setup, pause menu exit or title screen exception with its stack (new-game starts too), the load's members not bound, or no run start service (its set-up failed when the plugin loaded).
-Written by NewGameStart.cs, RunStartLoad.cs, PracticeModule.cs, RunModeModule.NewGame.cs; warning.
+Written by NewGameStart.cs, RunStartLoad.cs, PracticeModule.cs, RunModeModule.NewGame.cs, RunModeModule.SpotStart.cs; warning.
 
 - warning `Run start error: <_pickError>`
 - warning `Run start error: <bind>`
@@ -2049,6 +2060,7 @@ Written by NewGameStart.cs, RunStartLoad.cs, PracticeModule.cs, RunModeModule.Ne
 - warning `Run start error: the game setup refused <..>`
 - warning `Run start error: the game's Resume threw <..>`
 - warning `Run start error: the game's load members were not all bound (see the Run start lines at load).`
+- warning `Run start error: no run start (its set-up failed at load; see the lines then).`
 - warning `Run start error: no run start (its set-up failed at load; see the lines then).`
 - warning `Run start error: no run start (its set-up failed at load; see the lines then).`
 

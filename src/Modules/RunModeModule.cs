@@ -52,6 +52,7 @@ namespace ForestOverlay.Modules
         private bool _loaded;               // last frame: in a loaded game
         private bool _attemptOpen;          // an attempt is running (not reset yet)
         private bool _spotStarting;         // a run spot's load is under way
+        private bool _spotIsCategorys;      // ... and it is a category's official spot (T-0638: the log says community)
         private string _startHash = "";     // the start state the run spot really loaded (T-0414 F4)
         private RunReport _report;
         private string _reportPath;
@@ -222,6 +223,7 @@ namespace ForestOverlay.Modules
             }
             if (_attemptOpen) EndAttempt("reset - Restart on the run's spot", "reset");
             _spotStarting = true;
+            _spotIsCategorys = false;
             CheckCategoriesSoon();   // usually back before the restore ends
             Ctx.Log.LogInfo("Run mode: '" + s.Name + "' (" + s.RunCategory + ") - starting a run.");
         }
@@ -244,7 +246,7 @@ namespace ForestOverlay.Modules
             // The state the spot really loaded, not the one it names (T-0414 F4).
             _startHash = loaded != null ? loaded.Hash : "";
             string from = s.RunCategory + " from '" + s.Name + "' (" +
-                          (SegmentLibrary.IsCommunity(s) ? "community" : "own") + " spot " + s.Id +
+                          (SegmentLibrary.IsCommunity(s) || _spotIsCategorys ? "community" : "own") + " spot " + s.Id +
                           ", start state " + (_startHash.Length > 0 ? _startHash : "not hashed") +
                           (loaded != null && loaded.IsNewGame ? ", a new game: " + loaded.NewGameDifficulty + ", plane spawn " + loaded.NewGameSpawn : ", a preset save") + ")";
             RunCategory cat = CategoryFor(s);

@@ -580,7 +580,7 @@ namespace ForestOverlay.Modules
                     if (rm == null) return "no run mode module";
                     string err = rm.StartNewGameFromBridge(string.Join(" ", a.ToArray()));
                     if (err != null) return err;
-                    o.Add("new-game run requested (the attempt-started line follows in the log)");
+                    o.Add("run requested (the attempt-started line follows in the log)");
                     return null;
                 }
                 case "dump":

@@ -1,0 +1,168 @@
+# T-0700: which read sees the gamepad's A, B and D-pad while the overlay window is open.
+# Run with a pad connected and the Dev build in the game (title screen or in a save):
+#   forest `run` tool, file = this file (about 75 s). The author holds each button while its notice is up.
+# Every sample block reads: the game's wrapper (TheForest.Utils.Input.GetButton / GetAxis),
+# Rewired's player 0 (Input.player), Rewired's controllers, Unity's Input (joystick button 0 = A,
+# 1 = B on an XInput pad; Vertical / Horizontal are Unity's default axes), and IsGamePad.
+# A read that is True / non-zero only in the block of its button is the one to build on.
+# The lines on Joysticks[0] answer an error while no pad is connected (index past the end).
+# Not run with a pad yet (2026-12-13: none connected); each line's form was run once without one.
+
+# 1. Is a pad there at all?
+call static:UnityEngine.Input GetJoystickNames
+get static:Rewired.ReInput controllers.joystickCount
+get static:TheForest.Utils.Input player.controllers.joystickCount
+get static:Rewired.ReInput controllers.Joysticks[0].name
+get static:Rewired.ReInput controllers.Joysticks[0].hardwareTypeGuid
+get static:Rewired.ReInput controllers.Joysticks[0].buttonCount
+get static:Rewired.ReInput controllers.Joysticks[0].axisCount
+get static:TheForest.Utils.Input IsGamePad
+
+# 2. The overlay window open: the plugin holds the Menu input state.
+tab Runs
+wait 1
+call static:TheForest.Utils.Input GetState Menu
+echo --- baseline, nothing held
+call static:TheForest.Utils.Input GetButton Take
+call static:TheForest.Utils.Input GetButton Back
+call static:TheForest.Utils.Input GetAxis Vertical
+call static:TheForest.Utils.Input GetAxis SetOption
+call static:TheForest.Utils.Input player.GetButton Take
+call static:TheForest.Utils.Input player.GetButton Back
+call static:TheForest.Utils.Input player.GetAxisRaw Vertical
+call static:TheForest.Utils.Input player.GetAnyButton
+call static:Rewired.ReInput controllers.GetAnyButton
+call static:Rewired.ReInput controllers.Joysticks[0].GetAnyButton
+call static:UnityEngine.Input GetKey "joystick button 0"
+call static:UnityEngine.Input GetKey "joystick button 1"
+call static:UnityEngine.Input GetAxisRaw Vertical
+call static:UnityEngine.Input GetAxisRaw Horizontal
+get static:TheForest.Utils.Input IsGamePad
+
+notice 9 HOLD A on the gamepad (keep it held)
+wait 4
+echo --- holding A
+call static:TheForest.Utils.Input GetButton Take
+call static:TheForest.Utils.Input GetButton Back
+call static:TheForest.Utils.Input GetAxis Vertical
+call static:TheForest.Utils.Input GetAxis SetOption
+call static:TheForest.Utils.Input player.GetButton Take
+call static:TheForest.Utils.Input player.GetButton Back
+call static:TheForest.Utils.Input player.GetAxisRaw Vertical
+call static:TheForest.Utils.Input player.GetAnyButton
+call static:Rewired.ReInput controllers.GetAnyButton
+call static:Rewired.ReInput controllers.Joysticks[0].GetAnyButton
+call static:UnityEngine.Input GetKey "joystick button 0"
+call static:UnityEngine.Input GetKey "joystick button 1"
+call static:UnityEngine.Input GetAxisRaw Vertical
+call static:UnityEngine.Input GetAxisRaw Horizontal
+get static:TheForest.Utils.Input IsGamePad
+notice 4 Release
+wait 4
+
+notice 9 HOLD B on the gamepad (keep it held)
+wait 4
+echo --- holding B
+call static:TheForest.Utils.Input GetButton Take
+call static:TheForest.Utils.Input GetButton Back
+call static:TheForest.Utils.Input GetAxis Vertical
+call static:TheForest.Utils.Input GetAxis SetOption
+call static:TheForest.Utils.Input player.GetButton Take
+call static:TheForest.Utils.Input player.GetButton Back
+call static:TheForest.Utils.Input player.GetAxisRaw Vertical
+call static:TheForest.Utils.Input player.GetAnyButton
+call static:Rewired.ReInput controllers.GetAnyButton
+call static:Rewired.ReInput controllers.Joysticks[0].GetAnyButton
+call static:UnityEngine.Input GetKey "joystick button 0"
+call static:UnityEngine.Input GetKey "joystick button 1"
+call static:UnityEngine.Input GetAxisRaw Vertical
+call static:UnityEngine.Input GetAxisRaw Horizontal
+get static:TheForest.Utils.Input IsGamePad
+notice 4 Release
+wait 4
+
+notice 9 HOLD D-pad UP (keep it held)
+wait 4
+echo --- holding D-pad UP
+call static:TheForest.Utils.Input GetButton Take
+call static:TheForest.Utils.Input GetButton Back
+call static:TheForest.Utils.Input GetAxis Vertical
+call static:TheForest.Utils.Input GetAxis SetOption
+call static:TheForest.Utils.Input player.GetButton Take
+call static:TheForest.Utils.Input player.GetButton Back
+call static:TheForest.Utils.Input player.GetAxisRaw Vertical
+call static:TheForest.Utils.Input player.GetAnyButton
+call static:Rewired.ReInput controllers.GetAnyButton
+call static:Rewired.ReInput controllers.Joysticks[0].GetAnyButton
+call static:UnityEngine.Input GetKey "joystick button 0"
+call static:UnityEngine.Input GetKey "joystick button 1"
+call static:UnityEngine.Input GetAxisRaw Vertical
+call static:UnityEngine.Input GetAxisRaw Horizontal
+get static:TheForest.Utils.Input IsGamePad
+notice 4 Release
+wait 4
+
+notice 9 HOLD D-pad DOWN (keep it held)
+wait 4
+echo --- holding D-pad DOWN
+call static:TheForest.Utils.Input GetButton Take
+call static:TheForest.Utils.Input GetButton Back
+call static:TheForest.Utils.Input GetAxis Vertical
+call static:TheForest.Utils.Input GetAxis SetOption
+call static:TheForest.Utils.Input player.GetButton Take
+call static:TheForest.Utils.Input player.GetButton Back
+call static:TheForest.Utils.Input player.GetAxisRaw Vertical
+call static:TheForest.Utils.Input player.GetAnyButton
+call static:Rewired.ReInput controllers.GetAnyButton
+call static:Rewired.ReInput controllers.Joysticks[0].GetAnyButton
+call static:UnityEngine.Input GetKey "joystick button 0"
+call static:UnityEngine.Input GetKey "joystick button 1"
+call static:UnityEngine.Input GetAxisRaw Vertical
+call static:UnityEngine.Input GetAxisRaw Horizontal
+get static:TheForest.Utils.Input IsGamePad
+notice 4 Release
+wait 4
+
+notice 9 HOLD the LEFT STICK UP (keep it held)
+wait 4
+echo --- holding left stick UP
+call static:TheForest.Utils.Input GetButton Take
+call static:TheForest.Utils.Input GetButton Back
+call static:TheForest.Utils.Input GetAxis Vertical
+call static:TheForest.Utils.Input GetAxis SetOption
+call static:TheForest.Utils.Input player.GetButton Take
+call static:TheForest.Utils.Input player.GetButton Back
+call static:TheForest.Utils.Input player.GetAxisRaw Vertical
+call static:TheForest.Utils.Input player.GetAnyButton
+call static:Rewired.ReInput controllers.GetAnyButton
+call static:Rewired.ReInput controllers.Joysticks[0].GetAnyButton
+call static:UnityEngine.Input GetKey "joystick button 0"
+call static:UnityEngine.Input GetKey "joystick button 1"
+call static:UnityEngine.Input GetAxisRaw Vertical
+call static:UnityEngine.Input GetAxisRaw Horizontal
+get static:TheForest.Utils.Input IsGamePad
+notice 4 Release
+wait 4
+
+# 3. The same with the window closed (the game's own maps), for the difference.
+tab close
+wait 1
+notice 9 HOLD A on the gamepad (keep it held)
+wait 4
+echo --- window closed, holding A
+call static:TheForest.Utils.Input GetButton Take
+call static:TheForest.Utils.Input GetButton Back
+call static:TheForest.Utils.Input GetAxis Vertical
+call static:TheForest.Utils.Input GetAxis SetOption
+call static:TheForest.Utils.Input player.GetButton Take
+call static:TheForest.Utils.Input player.GetButton Back
+call static:TheForest.Utils.Input player.GetAxisRaw Vertical
+call static:TheForest.Utils.Input player.GetAnyButton
+call static:Rewired.ReInput controllers.GetAnyButton
+call static:Rewired.ReInput controllers.Joysticks[0].GetAnyButton
+call static:UnityEngine.Input GetKey "joystick button 0"
+call static:UnityEngine.Input GetKey "joystick button 1"
+call static:UnityEngine.Input GetAxisRaw Vertical
+call static:UnityEngine.Input GetAxisRaw Horizontal
+get static:TheForest.Utils.Input IsGamePad
+notice 4 Release - done, thank you

@@ -12,8 +12,10 @@ namespace ForestOverlay.Data
     //
     //   GET /api/spots.txt               the list (runners' spots, not community)
     //   GET /api/spots/{id}/foseg        one spot: its current route as a .foseg
-    //                                    (the segment; no start state - the site
-    //                                    does not keep them - and no attempts)
+    //                                    (the segment, its start state when the
+    //                                    site keeps one - T-0194 - and no attempts)
+    //       ?state=<sha-256>             the newest route holding that start state
+    //                                    (a run-spot category's save, T-0638)
     //
     //   forest-spots 1
     //   spot|<id>|<runs>|<best s or ->|<by>|<name>
@@ -46,6 +48,13 @@ namespace ForestOverlay.Data
         public static string ListUrl(string baseUrl)
         {
             return SiteProtocol.TrimUrl(baseUrl) + "/api/spots.txt";
+        }
+
+        /// `state`: a run-spot category's `starthash` - the route that holds that
+        /// start state, not the newest (T-0638).
+        public static string FileUrl(string baseUrl, string segmentId, string state)
+        {
+            return FileUrl(baseUrl, segmentId) + (string.IsNullOrEmpty(state) ? "" : "?state=" + Uri.EscapeDataString(state));
         }
 
         public static string FileUrl(string baseUrl, string segmentId)

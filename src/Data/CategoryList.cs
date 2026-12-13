@@ -29,13 +29,14 @@ namespace ForestOverlay.Data
         }
 
         /// "" = Play can start it; else why not, short (shown where PLAY would be and on the list).
-        /// Run-spot categories (T-0638) and co-op (T-0646) are later slices of T-0594.
+        /// A run-spot category starts when it names its spot and the save's hash (T-0638);
+        /// co-op (T-0646) is a later slice of T-0594.
         public static string NotRunnable(RunCategory c)
         {
             if (c == null) return NotYet;
             if (c.Refused.Count > 0) return NeedsUpdate;
             if (c.Multiplayer == "yes") return CoopNotYet;
-            if (!c.StartsAsNewGame) return NotYet;
+            if (!c.StartsAsNewGame && !SpotStart.HasRunSpot(c)) return NotYet;   // T-0638: a run spot with its save's hash starts
             return "";
         }
 
