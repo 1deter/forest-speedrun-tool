@@ -34,7 +34,7 @@ namespace ForestOverlay.Tests
         [InlineData("12 s", 3600f, 12f)]
         [InlineData("0", 10f, 0f)]
         [InlineData("1.37", 10f, 1.37f)]
-        [InlineData("99", 10f, 10f)]       // past the most: the most
+        [InlineData("99", HoldNumbers.HoldMax, 5f)]   // past the most: the most (the hold guard's own cap)
         [InlineData("500", 3600f, 500f)]   // past the slider's reach: kept
         public void AHoldNumberIsReadAsTyped(string text, float max, float expected)
         {
@@ -87,6 +87,8 @@ namespace ForestOverlay.Tests
         [InlineData("debug.freecam", true, KeyPage.PracticeRuns)]
         [InlineData("paint.undo", true, KeyPage.Paint)]
         [InlineData("timer.toggle", false, KeyPage.Timer)]
+        [InlineData("run.showTimer", false, KeyPage.Timer)]
+        [InlineData("run.showTimer", true, KeyPage.Timer)]
         [InlineData("panel.main", false, KeyPage.Overlay)]
         [InlineData("ui.toggleAll", false, KeyPage.Overlay)]
         [InlineData("panel.search", false, KeyPage.Overlay)]

@@ -450,15 +450,19 @@ namespace ForestOverlay.Modules
             return 30f + 36f + rows * BoxRow + 18f + 26f + Pad * 2f;
         }
 
+        // The ticks' first values: before any draw or answer (an Enter can come before the first draw).
+        private void BoxReady()
+        {
+            if (_boxReady) return;
+            _boxReady = true;
+            _boxRuns = false;
+            _boxProblems = false;
+            _boxUpdates = Ctx.Network.AtStartup.Value;
+        }
+
         private void DrawSendQuestion()
         {
-            if (!_boxReady)
-            {
-                _boxReady = true;
-                _boxRuns = false;
-                _boxProblems = false;
-                _boxUpdates = Ctx.Network.AtStartup.Value;
-            }
+            BoxReady();
             float x = Pad * 2f, w = _windowRect.width - x * 2f, right = x + w;
             MenuRows.Fill(new Rect(0f, 22f, _windowRect.width, _windowRect.height - 22f), MenuRows.BoxBg);
             float y = 30f;
@@ -507,6 +511,7 @@ namespace ForestOverlay.Modules
 
         private void AnswerBox(string by)
         {
+            BoxReady();
             bool askRuns = AskRuns, askProblems = AskProblems;
             Ctx.Log.LogInfo("Settings: first-start box answered (" + by + ")" + (askRuns ? ", my runs " + (_boxRuns ? "on" : "off") + ", updates at startup " + (_boxUpdates ? "on" : "off") : "")
                             + (askProblems ? ", problem reports " + (_boxProblems ? "on" : "off") : "") + ".");

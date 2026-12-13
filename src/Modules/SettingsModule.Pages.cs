@@ -328,7 +328,7 @@ namespace ForestOverlay.Modules
         {
             _rowsDrawnFrame[0] = Time.frameCount;
             SyncKeys(map);
-            bool two = w >= 760f;
+            bool two = w >= 900f;   // 4:3 (about 920 units) is one column, so the hold rows keep their slider
             float colW = two ? Mathf.Floor((w - ColGap) * 0.5f) : w;
             int[] left = _kPractice ? KeyPage.LeftPractice : KeyPage.LeftRunFile;
             int[] right = _kPractice ? KeyPage.RightPractice : KeyPage.RightRunFile;
@@ -394,7 +394,9 @@ namespace ForestOverlay.Modules
         // The hold guard (T-0516): any number; the slider reaches 2 s / 120 s, a typed number goes past.
         private int _dragging;   // 0 none, EditHold, EditAfter
         private float _dragValue;
-        private readonly GUIContent _numText = new GUIContent("");
+        private readonly GUIContent[] _numText = { new GUIContent(""), new GUIContent("") };
+        private readonly float[] _numFor = { float.NaN, float.NaN };
+        private readonly string[] _numTyped = new string[2];
 
         private float DrawHoldGroup(float x, float y, float w, HotkeyMap map)
         {
@@ -414,13 +416,16 @@ namespace ForestOverlay.Modules
             // the number: clicked, it is typed in place (yellow while typing, the bar is the caret)
             Rect num = new Rect(x + w - SlotW - 64f, y, 64f, RowH);
             bool typing = _edit == kind;
-            string shown = typing ? _editText : HoldNumbers.Format(value);
-            if (_numText.text != shown) _numText.text = shown;
+            // the text is built when the value (or the typed text) changes, not per draw
+            int slotI = kind == EditHold ? 0 : 1;
+            GUIContent numC = _numText[slotI];
+            if (typing) { if (!ReferenceEquals(_numTyped[slotI], _editText)) { _numTyped[slotI] = _editText; numC.text = _editText; _numFor[slotI] = float.NaN; } }
+            else if (_numFor[slotI] != value || _numTyped[slotI] != null) { _numFor[slotI] = value; _numTyped[slotI] = null; numC.text = HoldNumbers.Format(value); }
             bool nh = MenuRows.Hot(num);
-            MenuRows.Text(new Rect(num.x, y, num.width - (typing ? 6f : 0f), RowH), _numText, RowSize, TextAnchor.MiddleRight,
+            MenuRows.Text(new Rect(num.x, y, num.width - (typing ? 6f : 0f), RowH), numC, RowSize, TextAnchor.MiddleRight,
                           typing ? MenuRows.Yellow : nh ? MenuRows.Hover : MenuRows.White, true);
             if (typing) MenuRows.Fill(new Rect(num.xMax - 3f, y + 7f, 2f, RowH - 14f), MenuRows.Yellow);
-            if (MenuRows.Click(num) && !typing) BeginEdit(kind, HoldNumbers.Format(value));
+            if (MenuRows.Click(num) && !typing) BeginEdit(kind, numC.text);
 
             // the slider: a grey track, yellow up to the thumb
             Rect track = new Rect(num.x - 24f - 150f, y, 150f, RowH);
@@ -481,7 +486,7 @@ namespace ForestOverlay.Modules
 
         private float DrawGeneralPage(float y, float w)
         {
-            float cw = Mathf.Min(w, w >= 760f ? Mathf.Floor((w - ColGap) * 0.5f) : w);
+            float cw = Mathf.Min(w, w >= 900f ? Mathf.Floor((w - ColGap) * 0.5f) : w);
             NetworkSwitches net = Ctx.Network;
 
             y = DrawHeading(0f, y, cw, RunnerHead);

@@ -18,7 +18,7 @@ namespace ForestOverlay.Modules
     // and the picked run's breakdown are built into arrays when their
     // inputs change (a new answer, another pick, the delta decimals).
     // Only the run file's DrawTab comes here; DrawModeSection /
-    // DrawUploadSection stay for the practice file's Runs tab.
+    // DrawProblemOffer stay for the practice file's Runs tab.
     // ------------------------------------------------------------------
     public sealed partial class RunsTabModule
     {

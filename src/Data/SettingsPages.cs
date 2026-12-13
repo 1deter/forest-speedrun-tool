@@ -11,7 +11,8 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
 
     /// The pages under the tab row; the practice file's appear only when
-    /// their part is registered.
+    /// their part is registered. GAME CONTROLS (the extra bindings) holds the
+    /// mock's KEY REMAPS place until T-0589 ships key-to-key remaps.
     public static class SettingsPages
     {
         public const int Keys = 0, Controls = 1, General = 2, Performance = 3, Loads = 4, Paint = 5;
@@ -41,7 +42,7 @@ namespace ForestOverlay.Data
             if (string.IsNullOrEmpty(id)) return Other;
             if (KeyGroups.IsDeveloper(id) || KeyGroups.BesideSwitch(id)) return None;
             if (id.StartsWith("paint.", StringComparison.Ordinal)) return practice ? Paint : Other;
-            if (id.StartsWith("timer.", StringComparison.Ordinal)) return Timer;
+            if (id.StartsWith("timer.", StringComparison.Ordinal) || id == "run.showTimer") return Timer;
             if (id.StartsWith("run.", StringComparison.Ordinal) || id.StartsWith("practice.", StringComparison.Ordinal)
                 || id.StartsWith("rec.", StringComparison.Ordinal) || id == "debug.freecam")
                 return practice ? PracticeRuns : Runs;
@@ -104,7 +105,7 @@ namespace ForestOverlay.Data
     {
         /// The slider's reach; a typed number goes past it up to the Max.
         public const float HoldSlider = 2f, AfterSlider = 120f;
-        public const float HoldMax = 10f, AfterMax = 3600f;
+        public const float HoldMax = 5f, AfterMax = 3600f;   // HoldMax: HotkeyMap.HoldNow's own cap
         /// The slider's step.
         public const float HoldStep = 0.05f, AfterStep = 1f;
 

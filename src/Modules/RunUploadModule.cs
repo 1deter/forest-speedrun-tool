@@ -126,6 +126,7 @@ namespace ForestOverlay.Modules
                 _enabled.Value = merged;
                 _attemptsOn.Value = merged;
                 _state = merged ? "on" : "off";
+                if (ctx.Notice != null) ctx.Notice.Show("Sending my runs is off: runs and attempts are one switch now (Settings > General).", 10f);
             }
         }
 
@@ -154,15 +155,6 @@ namespace ForestOverlay.Modules
             List<string> one = new List<string>(1);
             one.Add(runText);
             Write(segment, one, runnerId, runnerName);
-        }
-
-        /// Every saved run of the current segment (the Runs tab's button).
-        public void EnqueueSaved()
-        {
-            Segment seg = CurrentSegment != null ? CurrentSegment() : null;
-            List<string> texts = SavedRunTexts != null ? SavedRunTexts() : null;
-            _state = EnqueueSavedFor(seg, texts);
-            _nextText = 0f;
         }
 
         /// Every saved run of `seg` (`texts`: the runner's own, named), queued
