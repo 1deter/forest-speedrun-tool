@@ -34,7 +34,7 @@ namespace ForestOverlay.Data
         /// What the row's choice `index` (the game's text `item`) is called on screen. WINDOW MODE:
         /// the display row maps by index (0 fullscreen, 1 windowed, 2 the added borderless; its own
         /// items read ON / OFF). GHOST BUILDING TINT: its items are 0-3, shown as TINT 1-4 (the
-        /// colours are not known to the plugin, T-0699). Every other row: the game's text.
+        /// colours are not known to the plugin, T-0701). Every other row: the game's text.
         public static string DisplayText(string rowName, int index, string item)
         {
             if (IsDisplayRow(rowName))

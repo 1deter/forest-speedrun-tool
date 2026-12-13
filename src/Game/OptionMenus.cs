@@ -44,6 +44,8 @@ namespace ForestOverlay.Game
             public string Name, Title;
             public bool Swatch;
             public Component Label;      // the row's name label (a UILabel), when the row is renamed
+            public string OriginalTitle; // the game's text of that label, put back on Uninstall
+            public string LastSeen;      // the label text last read, the reference compared (no string compare per frame)
         }
 
         private static Harmony _harmony;
@@ -51,10 +53,13 @@ namespace ForestOverlay.Game
         private static Type _toggleType, _spriteType, _camType, _labelType;
         private static FieldInfo _target, _items;
         private static PropertyInfo _value, _corners, _labelText;
+        private static Func<object, string> _getLabel;
+        private static Action<object, string> _setLabel;
         private static readonly List<Collider> _shut = new List<Collider>();   // the Language list's collider, off while ours owns the row
         private static Func<object, List<string>> _getItems;
         private static Func<object, string> _getValue;
         private static Func<object, Vector3[]> _getCorners;
+        private static bool _shutOn;
         private static int _alive = -100;
         private static MemberInfo _hovered, _selected;
         private static Component _menu;
@@ -86,7 +91,20 @@ namespace ForestOverlay.Game
         /// Called by the module on every draw: the proof it is alive (a module that threw is disabled without Shutdown).
         public static void Heartbeat() { _alive = Time.frameCount; }
 
-        private static bool Alive() { return OptionRows.Fresh(_alive, Time.frameCount, 3); }
+        private static bool Alive()
+        {
+            bool alive = OptionRows.Fresh(_alive, Time.frameCount, 3);
+            if (alive != _shutOn && _shut.Count > 0) SyncShut(alive);
+            return alive;
+        }
+
+        // The Language list's collider follows the module: off while ours draws the row, on again when
+        // it stops (a stale heartbeat), so the game's own list works then.
+        private static void SyncShut(bool alive)
+        {
+            _shutOn = alive;
+            for (int i = 0; i < _shut.Count; i++) if (_shut[i] != null) _shut[i].enabled = !alive;
+        }
 
         /// True while an overlay window is open (set by MenuShield): the option menus under it are left alone.
         public static bool OverlayWindow;
@@ -109,6 +127,11 @@ namespace ForestOverlay.Game
                 _camType = GameBridge.FindGameType("UICamera");
                 _labelType = GameBridge.FindGameType("UILabel");
                 _labelText = _labelType == null ? null : _labelType.GetProperty("text", Any);
+                if (_labelText != null && _labelText.CanRead && _labelText.CanWrite)
+                {
+                    _getLabel = FastField.InstanceProperty<string>(_labelText);
+                    _setLabel = FastField.InstancePropertySetter<string>(_labelText);
+                }
                 MethodInfo on = menu == null ? null : menu.GetMethod("OnEnable", Any, null, Type.EmptyTypes, null);
                 MethodInfo off = menu == null ? null : menu.GetMethod("OnDisable", Any, null, Type.EmptyTypes, null);
                 _target = _toggleType == null ? null : _toggleType.GetField("_target", Any);
@@ -150,9 +173,23 @@ namespace ForestOverlay.Game
             catch (Exception) { }
             _harmony = null;
             _menu = null;
+            for (int i = 0; i < Rows.Count; i++) RestoreTitle(Rows[i]);
             Rows.Clear();
+            OpenShut();
+        }
+
+        /// The Language list's collider back on: the game's own list works again.
+        private static void OpenShut()
+        {
             for (int i = 0; i < _shut.Count; i++) if (_shut[i] != null) _shut[i].enabled = true;
             _shut.Clear();
+            _shutOn = false;
+        }
+
+        private static void RestoreTitle(Row r)
+        {
+            if (r.Title == null || r.Label == null || r.OriginalTitle == null || _setLabel == null) return;
+            try { _setLabel(r.Label, r.OriginalTitle); } catch (Exception) { }
         }
 
         private static HarmonyMethod Hook(string name)
@@ -181,6 +218,7 @@ namespace ForestOverlay.Game
         {
             if (_menu == null || Rows.Count > 0 || _rowsTried == Time.frameCount) return;
             _rowsTried = Time.frameCount;
+            _shut.RemoveAll(IsGone);   // a menu instance that was destroyed took its collider with it
             try
             {
                 Component[] arrows = _menu.GetComponentsInChildren(_toggleType, true);
@@ -198,16 +236,17 @@ namespace ForestOverlay.Game
                     Row row = new Row { Popup = popup, Box = box, Holder = holder, Name = OptionRows.Name(holder.name) };
                     row.Swatch = OptionRows.IsSwatchRow(holder.name, holder.Find("Cube") != null);
                     row.Title = OptionRows.Title(holder.name);
-                    if (row.Title != null && _labelText != null)
+                    if (row.Title != null && _getLabel != null)
                     {
                         Transform lt = holder.Find("Label");
                         row.Label = lt == null ? null : lt.GetComponent(_labelType);
+                        if (row.Label != null) row.OriginalTitle = _getLabel(row.Label);
                     }
-                    // LANGUAGE's own Popup List has its collider on (NGUI's list): ours owns the row, so it is off (T-0699)
+                    // LANGUAGE's own Popup List has its collider on (NGUI's list): ours owns the row, so it is off (T-0701)
                     if (string.Equals(row.Name, "Language", StringComparison.OrdinalIgnoreCase))
                     {
                         Collider c = popup.GetComponent<Collider>();
-                        if (c != null && c.enabled) { c.enabled = false; _shut.Add(c); }
+                        if (c != null && c.enabled) { c.enabled = false; if (!_shut.Contains(c)) _shut.Add(c); _shutOn = true; }
                     }
                     Rows.Add(row);
                 }
@@ -217,6 +256,8 @@ namespace ForestOverlay.Game
             }
             catch (Exception ex) { _log.LogWarning("OptionMenus: could not read the option menu's rows: " + ex.Message); }
         }
+
+        private static bool IsGone(Collider c) { return c == null; }
 
         /// Whether row i is on screen now.
         public static bool Shown(int i)
@@ -265,11 +306,14 @@ namespace ForestOverlay.Game
         {
             if (i < 0 || i >= Rows.Count) return;
             Row r = Rows[i];
-            if (r.Title == null || r.Label == null) return;
+            if (r.Title == null || r.Label == null || _getLabel == null) return;
             try
             {
-                if (!string.Equals(_labelText.GetValue(r.Label, null) as string, r.Title))
-                    _labelText.SetValue(r.Label, r.Title, null);
+                // a bound getter, no reflection per repaint; the label's text only changes when the game rewrites it
+                string now = _getLabel(r.Label);
+                if (ReferenceEquals(now, r.LastSeen) || string.Equals(now, r.Title)) { r.LastSeen = now; return; }
+                _setLabel(r.Label, r.Title);
+                r.LastSeen = r.Title;
             }
             catch (Exception ex) { _log.LogWarning("OptionMenus: could not rename " + r.Name + ": " + ex.Message); r.Title = null; }
         }

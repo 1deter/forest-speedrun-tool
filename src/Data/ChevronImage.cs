@@ -3,12 +3,13 @@ using System;
 namespace ForestOverlay.Data
 {
     // ------------------------------------------------------------------
-    // The one chevron the UI draws (T-0699): per-pixel coverage of a "v"
+    // The one chevron the UI draws (T-0701): per-pixel coverage of a "v"
     // stroke, computed analytically from the distance to its two segments
     // (a round-capped line), so the edge is anti-aliased at any size. The
     // old caret was five stacked 1-px strips that landed on fractional
     // pixels under WinPx scaling (author, 2026-12-13: "lines through the
-    // chevrons"). Core/Chevron turns this into a texture once.
+    // chevrons"). Core/Icons rasterises this at the exact device-pixel size
+    // it is drawn at (one texel = one screen pixel), once per size.
     // ------------------------------------------------------------------
     public enum ChevronDir { Down, Up, Right, Left }
 
@@ -28,7 +29,8 @@ namespace ForestOverlay.Data
             else if (dir == ChevronDir.Right) { x = sy; y = sx; }
             else if (dir == ChevronDir.Left) { x = sy; y = 1f - sx; }
             float d = Math.Min(Segment(x, y, TipX, TipY, 0.5f, PointY), Segment(x, y, 0.5f, PointY, 1f - TipX, TipY));
-            float c = 0.5f - (d - Half) * size;   // one pixel wide edge ramp
+            float half = Math.Max(Half, 1f / size);   // never thinner than 2 px, or a small one has no solid core
+            float c = 0.5f - (d - half) * size;   // one pixel wide edge ramp
             return c < 0f ? 0f : c > 1f ? 1f : c;
         }
 
@@ -42,15 +44,15 @@ namespace ForestOverlay.Data
             return a;
         }
 
-        /// Side of the square a chevron is drawn in, for a row `height` high: a whole pixel count
-        /// so the image lands on pixel edges.
+        /// Side of the square a chevron is drawn in, for a row `height` high (device pixels): a whole
+        /// pixel count, which Core/Icons draws at a whole pixel position (one texel per screen pixel).
         public static float Side(float height)
         {
             float s = (float)Math.Round(height * 0.45f);
             return s < 10f ? 10f : s > 22f ? 22f : s;
         }
 
-        private static float Segment(float x, float y, float ax, float ay, float bx, float by)
+        public static float Segment(float x, float y, float ax, float ay, float bx, float by)
         {
             float dx = bx - ax, dy = by - ay;
             float t = ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy);

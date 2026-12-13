@@ -3,7 +3,7 @@ using Xunit;
 
 namespace ForestOverlay.Tests
 {
-    // The one anti-aliased chevron (T-0699): its coverage per pixel.
+    // The one anti-aliased chevron (T-0701): its coverage per pixel.
     public class ChevronImageTests
     {
         [Fact]
@@ -49,6 +49,36 @@ namespace ForestOverlay.Tests
             Assert.Equal(22f, ChevronImage.Side(200f));
             Assert.Equal(Math_Round(40f * 0.45f), ChevronImage.Side(40f));
             Assert.Equal(64 * 64, ChevronImage.Alpha(64, ChevronDir.Down).Length);
+        }
+
+        [Fact]
+        public void AtTwelvePixelsTheEdgesArePartialTheCoreIsFullAndItIsSymmetric()
+        {
+            int full = 0, partial = 0, empty = 0;
+            for (int y = 0; y < 12; y++)
+                for (int x = 0; x < 12; x++)
+                {
+                    float c = ChevronImage.Coverage(12, x, y, ChevronDir.Down);
+                    Assert.Equal(c, ChevronImage.Coverage(12, 11 - x, y, ChevronDir.Down), 4);   // left-right mirror
+                    if (c >= 0.999f) full++; else if (c <= 0.001f) empty++; else partial++;
+                }
+            Assert.True(full >= 3, "core pixels full: " + full);
+            Assert.True(partial >= 8, "edge pixels partial: " + partial);
+            Assert.True(empty > 60, "most of the square is clear: " + empty);
+            // the same shape at 12 px and the bytes drawn: partial alpha exists, nothing but 0..255
+            byte[] a = ChevronImage.Alpha(12, ChevronDir.Down);
+            Assert.Contains(a, b => b > 20 && b < 235);
+        }
+
+        [Fact]
+        public void EverySmallSizeKeepsItsAntiAliasing()
+        {
+            for (int size = 10; size <= 24; size += 2)
+            {
+                byte[] a = ChevronImage.Alpha(size, ChevronDir.Right);
+                Assert.Contains(a, b => b == 255);
+                Assert.Contains(a, b => b > 20 && b < 235);
+            }
         }
 
         private static float Math_Round(float v) { return (float)System.Math.Round(v); }

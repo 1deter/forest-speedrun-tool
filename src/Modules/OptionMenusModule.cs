@@ -145,8 +145,18 @@ namespace ForestOverlay.Modules
                 Rect r = new Rect(px.x / k, px.y / k, px.width / k, px.height / k);
                 if (listOpen && i == _row) continue;   // the open list covers its own box
                 OptionMenus.KeepTitle(i);
-                if (OptionMenus.Swatch(i)) continue;   // the colour swatch shows through: nothing of ours over it (T-0699)
                 bool hover = !listOpen && r.Contains(m);
+                if (OptionMenus.Swatch(i))
+                {
+                    // the colour swatch sits in the middle of the box: our dark ends cover the game's < > arrows
+                    // either side of it (a square as high as the box is left clear), a chevron on the right (T-0701)
+                    float half = r.height * 0.5f, mid = r.x + r.width * 0.5f;
+                    Fill(new Rect(r.x, r.y, mid - half - r.x, r.height), Dark);
+                    Rect right = new Rect(mid + half, r.y, r.xMax - mid - half, r.height);
+                    Fill(right, Dark);
+                    Chevron.InBox(right, Mathf.Min(28f, right.width), hover ? Hover : new Color(1f, 1f, 1f, 0.7f), ChevronDir.Down);
+                    continue;
+                }
                 Fill(r, Dark);   // the game's own dark box, no outline of ours
                 string v = OptionMenus.Value(i);
                 float room = r.width - 48f;

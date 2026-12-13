@@ -115,6 +115,29 @@ namespace ForestOverlay.Game
             return delegate(object o) { return (T)Unbox(p.GetValue(o, null), typeof(T)); };
         }
 
+        /// An instance property's setter as a delegate (same shape as InstanceSetter); null when missing.
+        public static Action<object, T> InstancePropertySetter<T>(PropertyInfo p)
+        {
+            MethodInfo set = p != null ? p.GetSetMethod(true) : null;
+            if (set == null || set.IsStatic) return null;
+            if (Compatible<T>(p.PropertyType) && !set.DeclaringType.IsValueType)
+            {
+                try
+                {
+                    DynamicMethod dm = new DynamicMethod("SetP_" + p.Name, typeof(void), new[] { typeof(object), typeof(T) }, typeof(FastField).Module, true);
+                    ILGenerator il = dm.GetILGenerator();
+                    il.Emit(OpCodes.Ldarg_0);
+                    il.Emit(OpCodes.Castclass, set.DeclaringType);
+                    il.Emit(OpCodes.Ldarg_1);
+                    il.Emit(OpCodes.Callvirt, set);
+                    il.Emit(OpCodes.Ret);
+                    return (Action<object, T>)dm.CreateDelegate(typeof(Action<object, T>));
+                }
+                catch (Exception) { }
+            }
+            return delegate(object o, T v) { p.SetValue(o, v, null); };
+        }
+
         /// A static property's getter as a delegate; null when missing.
         public static Func<T> StaticProperty<T>(PropertyInfo p)
         {
