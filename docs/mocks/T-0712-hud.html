@@ -29,6 +29,9 @@
      at the right; PLAY is never locked. A placed value with nothing to
      show is hidden until it has one (the dash screens are gone), and a
      placed value can be the number alone, its heading optional.
+     Rev 3a (2026-12-13): one more screen for the author to compare, not
+     a decision - the timer and splits with no backdrop (text with a
+     dark outline only), as a look ahead to system 2.
      Drawn at 1920x1080 and scaled to the page. Everything here is text
      and flat boxes the game's IMGUI can draw; the background is a game
      shot with today's HUD painted out (a sketch, not part of the
@@ -62,6 +65,12 @@
   .pr.future{opacity:.45}
   .pr.cur{background:rgba(227,195,0,.14);box-shadow:inset 3px 0 0 var(--yellow)}
   .ahead{color:var(--green)}
+  .panel.clear{background:none}
+  .panel.clear .ph,.panel.clear .clock{border-color:transparent}
+  .panel.clear,.panel.clear .ph{color:#e6e6e6}
+  .panel.clear *{text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 2px 0 #000}
+  .panel.clear .pr.future{opacity:.7}
+  .panel.clear .pr.cur{background:none;box-shadow:inset 3px 0 0 var(--yellow);color:var(--yellow)}
   .panel .clock{padding:6px 17px 10px;border-top:1px solid var(--faint);text-align:right;font-size:44px;font-weight:600;font-variant-numeric:tabular-nums;line-height:52px}
   .vals{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);display:flex;gap:64px}
   .val{text-align:center;min-width:150px}
@@ -103,6 +112,7 @@
   <button data-s="default">DEFAULT</button>
   <button data-s="practice">PRACTICE FILE</button>
   <button data-s="run">IN A RUN</button>
+  <button data-s="clear">IN A RUN, TRANSPARENT TIMER</button>
   <button data-s="bad">RUN NOT VALID</button>
   <button data-s="pre">PLAY WITH A PROBLEM</button>
   <button data-s="end">RUN OVER</button>
@@ -156,6 +166,7 @@ var N={
  default:"Decided. The run file with no run going: the title line and nothing else.",
  practice:"Decided. With the practice file installed: the title, the version, then PRACTICE. Always shown, also with the HUD hidden. No other practice warnings.",
  run:"Decided. In a run the code box and the timer with its splits show by themselves, drawn like the replay viewer's panel. A valid run says only RUN 1.",
+ clear:"To compare, not decided. The same timer and splits with no backdrop: text with a dark outline only. Lighter on screen, harder to read over bright sky and leaves. Backdrop opacity could be a setting.",
  bad:"Decided (B). The reason is a small third line inside the code box, same width as today, for the rest of the run. Nothing pops up or moves.",
  pre:"Decided. PLAY clicked while something would invalidate the run: a box like RULES says why and what fixes it. PLAY ANYWAY starts the run, which then shows NOT VALID from the start; nothing is locked.",
  end:"The results panel lists every reason and when it happened; the report has the same.",
@@ -171,10 +182,10 @@ function show(s){
   var q=function(i){return document.getElementById(i)};
   var bs=document.querySelectorAll('button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
   q('note').textContent=N[s];
-  var early=(s=='hidden'), run=(s=='run'||s=='bad'||s=='filled'||s=='bare'||early), bad=(s=='bad');
+  var early=(s=='hidden'), run=(s=='run'||s=='clear'||s=='bad'||s=='filled'||s=='bare'||early), bad=(s=='bad');
   q('prac').className='p'+(s=='practice'?'':' hide');
   q('code').className='code'+(run?'':' hide');
-  q('panel').className='panel'+(run?'':' hide');
+  q('panel').className='panel'+(run?'':' hide')+(s=='clear'?' clear':'');
   q('rows').innerHTML=rows(early?0:1); q('clock').textContent=early?'0:12.80':'1:27.40';
   q('sub').className='s'+(bad?' bad':''); q('sub').textContent=bad?'RUN 1 - NOT VALID':'RUN 1';
   q('why').className='why'+(bad?'':' hide');

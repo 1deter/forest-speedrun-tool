@@ -123,11 +123,54 @@ check 25's 18 px. Critique by forest-ux and forest-advisor the same day.
 
 | Frame | State | Tasks, mocks |
 |---|---|---|
-| 2.1 The splits panel: rows, timer, docked HUD rows (`Modules/RunTimerModule.Splits`) | todo. Old look | T-0338, I-0054 |
+| 2.1 The splits panel: rows, timer, docked HUD rows (`Modules/RunTimerModule.Splits`) | todo. Old look. Direction (author, 2026-12-13): the replay viewer's panel (`docs/mocks/T-0545-watch.html`); a transparent version is in `docs/mocks/T-0712-hud.html` rev 3a to compare; backdrop opacity, colours and columns are to be the runner's settings | T-0338, I-0054 |
 | 2.2 After an abort or a finish: what stays on screen and when it clears | todo, a design choice | I-0056 |
 | 2.3 The results panel after a finished run (`Modules/RunResultsModule`) | todo. Old look | T-0526, I-0066 |
 | 2.4 The hold-to-restart ring at the screen centre (`Core/HoldRing`) | Built to an okayed mock; a re-look only | T-0516, `docs/mocks/T-0516.html` |
 | 2.5 Run lines, ghost and checkpoint labels in the world (practice file) | todo, with 2.1's colours | T-0388, T-0400 |
+
+**System 2 decided** (2026-12-13; mock `docs/mocks/T-0712-timer.html`
+rev 3c, rev 2 critiqued by forest-ux; the runners' LiveSplit layouts the author
+sent: `docs/mocks/T-0712/livesplit-*.png`). Decided by the author:
+- The replay viewer's look; the lean default is the splits (time and
+  delta against the comparison) and the clock. The category is the
+  panel's title, VS YOUR PB under it.
+- Customising follows LiveSplit with less to learn: each summary line
+  (previous segment, sum of best, best possible time, attempts) is its
+  own setting, as are the columns, the decimals, the backdrop's opacity
+  and the colours. "People like to customize their timers."
+- With the backdrop at zero the current split keeps a background.
+- After an abort the panel stays until the next run starts.
+- The results panel as in the mock: the category alone as its heading,
+  no delta beside the time (the END row has it), best possible time and
+  attempts under the splits, and a way to open the run on the website.
+
+- An aborted panel is not dimmed: ABORTED in red and a grey, stopped
+  clock.
+- Two transparent layouts a runner picks: the panel with no backdrop,
+  and the compact right-aligned list (its band ends at the split's
+  name; "a lot nicer than the transparent LiveSplit" for the outline).
+- The results panel is customised like the timer: every column and line
+  is its own setting, and it names what its deltas compare against
+  (the author read SEGMENT TIME as cumulative and could not tell the
+  comparison).
+- The results panel's default is lean: split time and delta, best
+  possible time and attempts; the rest are ticks. Its header (category,
+  comparison) sits apart from the time and its tag. A key hides and
+  shows it again ("I suppose that's okay").
+- The live delta (I-0083, if it is built) sits in the current split's
+  delta cell ("the most sensible place to put it"); a runner may place
+  it freely as a HUD value instead.
+- A runner chooses how many splits the timer shows at a time, so a long
+  list does not grow it.
+- The timer's columns can have headings: an option, off by default.
+- The author's later answers are in decisions.md *The timer is lean by
+  default* (splits shown, headings, arrows held to scroll, hide / show).
+
+Left to the build (rule 5, wording and keys are not asked per change):
+the default keys for VIEW ON THE WEBSITE and hide / show (F8 is
+`timer.toggle`; the mock's F3 / F4 are placeholders), and what the game
+binds to the arrows. Build: T-0742.
 
 ### 3. Edit HUD
 
@@ -137,6 +180,26 @@ check 25's 18 px. Critique by forest-ux and forest-advisor the same day.
 | 3.2 The side list: Layout, Values, Panels | todo. Old look | I-0031 |
 | 3.3 Profiles (`Core/HudWidgets.Profiles`) | todo | |
 | 3.4 Panel options: splits options, results options, input tiles | todo | I-0066, I-0062, T-0356 |
+
+The author's direction for system 3 (2026-12-13, an idea to mock, not
+decided): the settings of a HUD element live in Edit HUD. Picking an
+element there (the timer, the results panel, a value) opens its options
+at the left while the element itself is live where it is placed, so a
+runner tunes it with instant feedback. Size and row count are set here
+too, since the cursor is free.
+
+Mock: `docs/mocks/T-0712-edithud.html` rev 1b (2026-12-13, critiqued by
+forest-ux). **Accepted by the author as the design to build** (decisions.md
+*Edit HUD is a list beside the live element*), to be tuned once he has
+used it: a narrow list at the left (Timer, Finish screen, Values,
+Inputs, each with its tick; the profile row; Done), the game not
+darkened; a row opens that element's options, one flat page, one row per
+option; an element with nothing to show is drawn with sample numbers and
+says SAMPLE; a ticked value lands in the column (T-0018) and has its own
+page (place, text before / after); what is under the timer's clock is
+one list ordered by dragging; a layout hides the options it does not
+use. Not settled: the resize handle's look. Not drawn yet: the input
+overlay's page (3.4). Build: T-0743 (after T-0742).
 
 ### 4. Settings (`Modules/SettingsModule`, one page of folds)
 
@@ -234,3 +297,5 @@ dropped at its frame.
 - 2026-12-13 - system 1: mock rev 2 - the reason as a third line in
   the code box and the warning box on PLAY decided; empty values open.
 - 2026-12-13 - system 1: mock rev 3, design decided; build tasks filed.
+- 2026-12-13 - system 2 in review: timer mock rev 1b put to the author;
+  rev 2 after his answers and the LiveSplit layouts.
