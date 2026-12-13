@@ -250,8 +250,6 @@ namespace ForestOverlay.Core
 
         // --- build ---------------------------------------------------------------
 
-        /// Paints every texture in the current colours, reusing the ones
-        /// already made (Apply calls it again on a switch).
         // The corner radius: none in a square palette (the mockup's look, T-0593).
         private static int R(int radius) { return Palette != null && Palette.Square ? 0 : radius; }
 
@@ -273,6 +271,8 @@ namespace ForestOverlay.Core
             _tCheckOnHover = Check(_tCheckOnHover, true, true, n);
         }
 
+        /// Paints every texture in the current colours, reusing the ones
+        /// already made (Apply calls it again on a switch).
         private static void BuildTextures()
         {
             _tPanel = Rounded(_tPanel, 32, R(8), PanelBg, Border, 1);
