@@ -3,29 +3,23 @@
 <head>
 <meta charset="utf-8">
 <title>ForestOverlay - the 100% and Inventory tabs, mock (T-0712 system 5)</title>
-<!-- T-0712 system 5 (docs/ui-pass.md: 5.1 Inventory, 5.2 100%), revision 2
-     (2026-12-13). A proposal, nothing decided. In the fullscreen menu's
-     frame (docs/mocks/T-0622.html rev 10) and by the rules the author set
-     in this pass: say it with the design, each fact once, no box in a row,
-     no extra words, the cursor never unlocked in play.
-     Today: 100% is one long scrolling list in a narrow column with two
-     "collected / missing" ticks and a "show totals on the HUD" tick;
-     Inventory is one long list of internal names with their ids ("AxeCrafted
-     x1 (id 87)"), a boxed filter, "hide phantoms" and "show x0".
-     Proposed, 100%: the whole list on one screen, its groups side by side,
-     each with its count; what you have is dim, what is missing is white;
-     one switch, ALL / MISSING. No HUD tick here (the totals are a value in
-     Edit HUD). For the run itself (the author's I-0033: a 100% runner
-     should not need the menu): a key held shows what is still missing over
-     the game, like a scoreboard, and lets go of it; and a pick-up says
-     what it was and the new count for a moment. Nothing is clicked.
-     Proposed, Inventory: the items you hold in columns, name and count,
-     the game's item names as runners say them, no ids; a row you clicked
-     is on the HUD and shows a yellow tick; typing filters, no box; HELD /
-     ALL replaces the two ticks (ALL adds the items you do not hold, dim,
-     so one can be put on the HUD before it is picked up).
-     Names, counts and groups follow collectibles/100-percent.txt; which
-     are found is made up. -->
+<!-- T-0712 system 5 (docs/ui-pass.md: 5.1 Inventory, 5.2 100%), revision 3
+     (2026-12-13), after the author's review of rev 2. A proposal.
+     Inventory: the tab is gone (author: it only ever existed to put an
+     item's count on the HUD; the runner has the game's inventory to see
+     what they hold). Tracking an item is now a value in Edit HUD: VALUES
+     has a + row, typing finds any item, and the item is a value like the
+     others (place, text), with one tick of its own: hide at 0.
+     100%: the list is the community ruling exactly (decisions.md *100%
+     lives by the community ruling*; collectibles/100-percent.txt) plus the
+     game's To Do List, read live from the survival book. No nature guide
+     and no passenger manifest of their own: the passengers count only as
+     the To Do List's task. Grouped as the ruling groups it: UNIQUES,
+     STORY ITEMS, INVENTORY STORY ITEMS, TO DO LIST, each with smaller
+     groups inside. Found is dim, missing is white; ALL / MISSING.
+     In a run: a held key shows what is missing at the left; a pick-up
+     says what it was and the new total. Which are found is made up; the
+     To Do List's wording is the game's, shown here from its task names. -->
 <style>
   :root{--yellow:rgb(227,195,0);--white:#fff;--dim:#c9c9c9;--grey:#7d7d7d;--line:#262626;--red:rgb(235,80,60);--green:rgb(60,200,90)}
   html,body{margin:0;background:#111;color:#ddd;font-family:Montserrat,"Segoe UI",Arial,sans-serif}
@@ -50,13 +44,14 @@
   .sub .flt{margin-left:auto;font-size:18px;color:#fff;text-transform:none}
   .body{position:absolute;left:96px;top:236px;width:1728px;bottom:100px;overflow:hidden}
   .g4{column-count:5;column-gap:44px}
+  .sec{break-after:avoid}
   .g4.fill{height:100%;column-fill:auto}
   .g4.fill .i{break-inside:avoid}
-  .grp{break-inside:avoid;margin-bottom:18px}
+  .grp{break-inside:avoid;margin-bottom:14px}
   h3{margin:0 0 4px;font-size:13px;font-weight:600;letter-spacing:.09em;color:var(--grey);display:flex;justify-content:space-between}
   h3 b{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
   h3 b.done{color:var(--green)}
-  .i{height:27px;line-height:27px;font-size:16px;text-transform:uppercase;border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;display:flex;justify-content:space-between}
+  .i{height:25px;line-height:25px;font-size:15px;text-transform:uppercase;border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;display:flex;justify-content:space-between}
   .i.got{color:#767676}
   .i .n{font-variant-numeric:tabular-nums;font-weight:600}
   .i.pin{color:var(--yellow)}
@@ -67,7 +62,7 @@
   .ol{text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 2px 0 #000}
   .title{position:absolute;left:10px;top:9px;font-weight:500;font-size:20px}
   .title .v{color:#b9b9b9;font-size:15px;margin-left:12px}
-  .peek{position:absolute;left:40px;top:110px;width:600px;background:rgba(0,0,0,.72);padding:18px 24px 14px}
+  .peek{position:absolute;left:40px;top:60px;width:640px;background:rgba(0,0,0,.72);padding:18px 24px 14px}
   .peek .hd{display:flex;justify-content:space-between;align-items:baseline;font-size:24px;font-weight:500;padding-bottom:12px;border-bottom:1px solid #2a2a2a;margin-bottom:16px}
   .peek .hd span{font-variant-numeric:tabular-nums}
   .peek .g4{column-count:2;column-gap:32px}
@@ -79,6 +74,30 @@
   .tp .ck{padding:6px 17px 8px;text-align:right;font-size:44px;font-weight:600;font-variant-numeric:tabular-nums}
   .tp .sm{border-top:1px solid rgba(255,255,255,.12);padding:7px 17px 9px;font-size:14px;color:rgba(255,255,255,.45);letter-spacing:.04em;display:flex;justify-content:space-between}
   .tp .sm span{color:rgba(255,255,255,.86)}
+  .side{position:absolute;left:40px;top:150px;width:400px;background:rgba(0,0,0,.86);color:#fff;padding:20px 22px 18px}
+  .side h1{margin:0 0 14px;font-size:24px;font-weight:500}
+  .side h1 .bk{color:var(--grey);margin-right:10px}
+  .side h2{margin:18px 0 6px;font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--grey)}
+  .row{display:flex;align-items:center;justify-content:space-between;height:34px;font-size:16px;font-weight:500}
+  .row .go{color:var(--grey);font-size:14px}
+  .row.sel{box-shadow:inset 3px 0 0 var(--yellow);background:rgba(227,195,0,.14);margin:0 -22px;padding:0 22px}
+  .row.plus{justify-content:center;font-size:22px;color:var(--dim);border-bottom:1px solid #2a2a2a;height:38px}
+  .row.type{color:#fff;border-bottom:1px solid var(--yellow);text-transform:none}
+  .row.m{color:var(--dim);text-transform:uppercase;font-size:15px;height:30px}
+  .row.m.sel{color:#fff}
+  .ckb{display:inline-block;width:18px;height:18px;border:1px solid #555;margin-right:12px;vertical-align:-3px}
+  .ckb.on{background:var(--yellow);border-color:var(--yellow)}
+  .seg{display:flex;gap:4px}
+  .seg span{border:1px solid #333;padding:4px 10px;font-size:13px;font-weight:600;letter-spacing:.04em;color:#ccc}
+  .seg span.on{background:var(--yellow);border-color:var(--yellow);color:#000}
+  .foot{display:flex;justify-content:flex-end;margin-top:20px}
+  .foot span{background:var(--yellow);color:#000;padding:8px 22px;font-weight:600;font-size:16px}
+  .hcol{position:absolute;left:10px;top:40px;font-size:20px;font-weight:500;line-height:28px;text-transform:uppercase}
+  .hcol div{padding:0 6px 0 0;display:table}
+  .hcol .pk{outline:2px dashed var(--yellow);outline-offset:3px}
+  .sideR{left:auto;right:500px}
+  .sec{font-size:15px;font-weight:600;letter-spacing:.08em;color:#fff;display:flex;justify-content:space-between;border-bottom:1px solid #555;padding-bottom:5px;margin:0 0 10px;font-variant-numeric:tabular-nums}
+  .grp+.sec{margin-top:26px}
   .hide{display:none!important}
 </style>
 </head>
@@ -88,8 +107,9 @@
   <button data-s="miss">100%: MISSING</button>
   <button data-s="peek">IN A RUN: THE KEY HELD</button>
   <button data-s="took">IN A RUN: A PICK-UP</button>
-  <button data-s="inv">INVENTORY</button>
-  <button data-s="invall">INVENTORY: ALL, TYPING</button>
+  <button data-s="vals">EDIT HUD: VALUES</button>
+  <button data-s="add">EDIT HUD: ADD AN ITEM</button>
+  <button data-s="item">EDIT HUD: ONE ITEM</button>
 </div>
 <div class="note" id="note"></div>
 <div class="wrap" id="wrap"><div class="stage" id="stage">
@@ -103,43 +123,64 @@
   <div id="game" class="hide">
     <div class="title ol">FOREST OVERLAY<span class="v">V0.24.465</span></div>
     <div class="tp"><div class="ph"><b>100%</b>VS YOUR PB</div><div class="ck">42:31.86</div><div class="sm">FOUND<span id="tpn"></span></div></div>
+    <div class="side hide" id="side"></div><div class="hcol ol hide" id="hcol"></div>
     <div class="peek hide" id="peek"><div class="hd">Missing<span id="pkn"></span></div><div class="g4" id="pbody"></div></div>
     <div class="toast ol hide" id="toast">Katana<b id="tsn"></b></div>
   </div>
 </div></div>
 <script>
 var N={
- all:"Proposed: the whole 100% list on one screen, groups side by side with their counts. What you have is dim, what is missing is white. A finished group's count is green. One switch at the top: ALL or MISSING.",
- miss:"MISSING: only what is left, so the groups shrink as you go. A finished group is gone.",
- peek:"For the run itself, so a 100% runner never opens the menu: hold a key (a row on Settings, Keys: Missing list) and what is still missing shows at the left, the middle of the view left clear; let go and it is gone. Nothing to click. The total sits under the clock as a line you tick in Edit HUD.",
+ all:"The 100% list as the ruling has it, plus the game's To Do List, on one screen. Four blocks with their counts, smaller groups inside. Found is dim, missing is white. The Inventory tab is gone.",
+ miss:"MISSING: only what is left, with the number left per group. A finished group is gone.",
+ peek:"In a run: hold a key (a row on Settings, Keys) and what is missing shows at the left; let go and it is gone. Nothing to click.",
  took:"A pick-up that counts says what it was and the new total for a moment, then goes.",
- inv:"Proposed: what you hold, in columns, name and count, in the game's own item names with no ids. Click an item and it is on the HUD, marked with a yellow square. HELD or ALL replaces today's two ticks.",
- invall:"ALL adds the items you do not hold, dim, so one can be put on the HUD before you pick it up. Typing filters as you type, no box (here: ax); Esc clears it first."
+ vals:"Tracking an item is a value now. Rope and Arrows sit in the list like Speed does and show in the column at the left, 0 included. The + row adds one.",
+ add:"Press + and type: any item in the game, held or not. Enter adds the yellow row.",
+ item:"An item is a value like the others, with one tick of its own: hide at 0. The x takes it off the list."
 };
-var G=[["TOOLS AND WEAPONS",["Plane axe","Rusty axe","Modern axe","Climbing axe","Machete","Katana","Tennis racket","Chainsaw","Modern bow","Flare gun","Crossbow","Flintlock pistol","Compass","Map","Pedometer","Rebreather","Flashlight","Cooking pot"],[1,1,1,1,0,0,1,0,1,1,0,0,1,1,1,1,1,1]],
- ["FLINTLOCK PARTS",["Part 1","Part 2","Part 3","Part 4","Part 5","Part 6","Part 7","Part 8"],[1,1,1,0,0,1,0,0]],
- ["STORY DOCUMENTS",["Autopsy report","Bible page 1","Bible page 2","Cargo manifest","Plane email","Megan email","Termination notice","Fortune","Restraining order"],[1,1,0,1,0,0,1,1,0]],
+var G=[
+ ["UNIQUES",0],
+ ["TOOLS AND WEAPONS",["Plane axe","Rusty axe","Modern axe","Climbing axe","Machete","Katana","Tennis racket","Chainsaw","Modern bow","Flare gun","Crossbow","Compass","Map","Pedometer","Rebreather","Flashlight","Cooking pot"],[1,1,1,1,0,0,1,0,1,1,0,1,1,1,1,1,1]],
+ ["FLINTLOCK PISTOL",["Gun part 1","Gun part 2","Gun part 3","Gun part 4","Gun part 5","Gun part 6","Gun part 7","Gun part 8","Flintlock pistol"],[1,1,1,0,0,1,0,0,0]],
+ ["STORY ITEMS",0],
+ ["DOCUMENTS",["Autopsy report","Bible page 1","Bible page 2","Cargo manifest","Bring down a plane email","Megan email","Termination notice","Fortune","Restraining order","Latin paper"],[1,1,0,1,0,0,1,1,0,1]],
  ["MEGAN DRAWINGS",["Daddy","Dinosaur","Flower","Unicorn"],[1,1,1,1]],
  ["MAGAZINES",["Beneath the limestone","Ethical scientist","The practical caver","Real!","Yacht"],[1,0,1,0,1]],
- ["PHOTOS AND SKETCHES",["Church page","Glider page","Rollercoaster page","Tower page","Cache photo 1","Cache photo 2","Cache photo 3","Cache photo 4","Cache photo 5","Cache photo 6","Cache photo 7","Cache photo 8","School photo","Obelisk photo","Virginia photo","Yacht photo","Obelisk sketch","Obelisk drawing","Virginia sketch","Latin paper"],[1,0,0,1,1,1,1,0,0,1,0,0,1,0,1,1,0,0,1,1]],
- ["TIMMY DRAWINGS",["Drawing 1","Drawing 2","Drawing 3","Drawing 4","Drawing 5","Drawing 6"],[1,1,0,0,1,0]],
- ["PASSENGERS",["Seat 1A","Seat 3C","Seat 7F","Seat 12B","Seat 14D","Seat 19A","Seat 22E","Seat 27C"],[1,1,1,0,0,1,0,0]],
- ["TO DO LIST",["Find Timmy","Explore cave 1","Explore cave 2","Explore cave 3","Find climbing axe","Find rebreather","Find keycard","Enter the lab","Reach the end"],[1,1,1,0,1,1,0,0,0]],
- ["NATURE GUIDE",["Aloe","Blueberry","Chicory","Coneflower","Marigold","Deer","Rabbit","Lizard","Boar","Raccoon","Squirrel","Tortoise","Turtle","Crocodile","Shark","Goose","Seagull","Oyster","Fish","Twinberry","Snowberry","Blackberry","Mushrooms","Bats"],[1,1,1,0,1,1,1,1,0,0,1,0,1,0,0,1,1,0,1,0,1,1,0,0]]];
-function groups(missOnly){var h='',tot=0,got=0;for(var g=0;g<G.length;g++){var a=G[g],n=0,r='';for(var i=0;i<a[1].length;i++){tot++;if(a[2][i]){n++;got++;if(missOnly)continue}r+='<div class="i'+(a[2][i]?' got':'')+'">'+a[1][i]+'</div>'}
-  if(missOnly&&n==a[1].length)continue;h+='<div class="grp"><h3>'+a[0]+'<b'+(n==a[1].length?' class="done"':'')+'>'+(missOnly?(a[1].length-n):n+' / '+a[1].length)+'</b></h3>'+r+'</div>'}return [h,got,tot]}
-var INV=[["Aloe",10],["Arrows",50],["Battery",17],["Bible",1],["Blackberry",30],["Blueberry",30],["Boar skin",1],["Bomb",4],["Bone",15],["Bone armor",10],["Booze",4],["Circuit board",3],["Cloth",12],["Coins",40],["Deer skin",2],["Dynamite",6],["Feather",28],["Flare",9],["Leaf",120],["Lizard skin",3],["Meds",5],["Molotov",4],["Rabbit fur",2],["Rock",5],["Rope",7],["Sap",9],["Skull",6],["Soda",3],["Stick",8],["Tooth",40],["Turtle shell",1],["Watch",4],["Plane axe",1],["Modern axe",1],["Katana",1],["Flashlight",1],["Lighter",1],["Walkman",1],["Cassette 1",1],["Pot",1]];
-var AX=[["Plane axe",1],["Modern axe",1],["Rusty axe",0],["Climbing axe",0],["Crafted axe",0]];
-function inv(all){var a=(all?AX:INV).slice().sort(function(x,y){return x[0]<y[0]?-1:1}),h='';for(var i=0;i<a.length;i++){var pin=(a[i][0]=='Arrows'||a[i][0]=='Rope'||a[i][0]=='Climbing axe');h+='<div class="i'+(pin?' pin':'')+(a[i][1]==0&&!pin?' got':'')+'"><span>'+a[i][0]+'</span><span class="n">'+(a[i][1]||'')+'</span></div>'}return h}
+ ["PHOTOS",["Cache 1","Cache 2","Cache 3","Cache 4","Cache 5","Cache 6","Cache 7","Cache 8","Megan's school photo","Obelisk photo","Virginia photo","Yacht photo"],[1,1,1,0,0,1,0,0,1,0,1,1]],
+ ["SKETCHES AND SCHEMATICS",["Obelisk sketch","Obelisk drawing","Virginia sketch","Church","Glider","Rollercoaster","Tower"],[0,0,1,1,0,0,1]],
+ ["INVENTORY STORY ITEMS",0],
+ ["TOY",["Torso","Head","Arm  x2","Leg  x2","Assembled toy"],[1,1,1,0,0]],
+ ["TIMMY DRAWINGS",["1 Cannibal","2 Plane taking off","3 Cave barricade","5 Red man","6 Sinkhole","8 Rebreather","9 Vault door","10 Timmy and dad"],[1,1,0,0,1,0,0,0]],
+ ["CAMCORDER",["Camcorder","Tape 1 Megan's arrival","Tape 2 Lunch with Megan","Tape 3 Opening the artifact","Tape 4 Side effects","Tape 5 Armsy breakout","Tape 6 Second artifact test"],[1,1,1,0,0,0,0]],
+ ["CASSETTES",["Cassette player","Cassette 1","Cassette 2","Cassette 3","Cassette 4","Cassette 5"],[1,1,1,0,1,0]],
+ ["ENDGAME",["Keycard 1","Keycard 2","Artifact ball","Artifact key"],[1,0,0,0]],
+ ["TO DO LIST",0],
+ ["",["Find Timmy","Build a shelter","Find food","Explore cave 1","Explore cave 2","Explore cave 3","Explore cave 4","Explore cave 5","Explore cave 6","Explore cave 7","Explore cave 8","Explore cave 9","Explore cave 10","Explore the sinkhole","Find the passengers"],[0,1,1,1,1,1,0,1,0,0,1,0,0,0,0]]];
+function groups(missOnly){var h='',tot=0,got=0,out=[];
+ for(var g=0;g<G.length;g++){var a=G[g];if(!a[1]){out.push({sec:a[0],h:'',n:0,t:0});continue}
+  var n=0,r='';for(var i=0;i<a[1].length;i++){tot++;if(a[2][i]){n++;got++;if(missOnly)continue}r+='<div class="i'+(a[2][i]?' got':'')+'">'+a[1][i]+'</div>'}
+  var S=out[out.length-1];S.n+=n;S.t+=a[1].length;if(missOnly&&n==a[1].length)continue;
+  S.h+='<div class="grp">'+(a[0]?'<h3>'+a[0]+'<b'+(n==a[1].length?' class="done"':'')+'>'+(missOnly?(a[1].length-n):n+' / '+a[1].length)+'</b></h3>':'')+r+'</div>'}
+ for(var k=0;k<out.length;k++){var S=out[k];if(missOnly&&S.n==S.t)continue;h+='<div class="sec">'+S.sec+'<span>'+(missOnly?(S.t-S.n):S.n+' / '+S.t)+'</span></div>'+S.h}
+ return [h,got,tot]}
+var ck=function(on,t){return '<span><span class="ckb'+(on?' on':'')+'"></span>'+t+'</span>'};
+var v=function(on,t,sel){return '<div class="row'+(sel?' sel':'')+'">'+ck(on,t)+'<span class="go">&rsaquo;</span></div>'};
+var opt=function(t,c){return '<div class="row"><span>'+t+'</span>'+c+'</div>'};
+var seg=function(a,on){return '<span class="seg">'+a.map(function(x){return '<span'+(x==on?' class="on"':'')+'>'+x+'</span>'}).join('')+'</span>'};
+var SIDE={
+ vals:function(){return '<h1><span class="bk">&lsaquo;</span>Values</h1>'+v(1,'Speed')+v(0,'Position')+v(0,'Game time')+v(0,'Frame rate')+v(0,'100% found')+v(1,'Rope')+v(1,'Arrows')+'<div class="row plus">+</div><div class="foot"><span>DONE</span></div>'},
+ add:function(){return '<h1><span class="bk">&lsaquo;</span>Values</h1>'+v(1,'Speed')+v(0,'Position')+v(0,'Game time')+v(0,'Frame rate')+v(0,'100% found')+v(1,'Rope')+v(1,'Arrows')+'<div class="row type">mo<span style="color:var(--yellow)">|</span></div>'
+   +'<div class="row m sel">Molotov</div><div class="row m">Modern axe</div><div class="row m">Modern bow</div><div class="row m">Modern arrows</div>'},
+ item:function(){return '<h1><span class="bk">&lsaquo;</span>Rope</h1>'+opt('Place',seg(['COLUMN','FREE','IN THE TIMER'],'COLUMN'))+opt('Text before','<span style="color:var(--dim)">ROPE</span>')+'<div class="row">'+ck(0,'Hide at 0')+'</div><div class="row" style="justify-content:flex-end;color:var(--dim);font-size:20px">&times;</div>'}
+};
 function show(s){
  if(!N[s])s='all';var q=function(i){return document.getElementById(i)};
  var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
- q('note').textContent=N[s];var game=(s=='peek'||s=='took'),iv=(s=='inv'||s=='invall');
+ q('note').textContent=N[s];var ed=!!SIDE[s],game=(s=='peek'||s=='took'||ed);
  q('menu').className=game?'hide':'';q('game').className=game?'':'hide';q('stage').className='stage'+(game?' game':'');
- q('tabs').innerHTML=['RUNS','INVENTORY','100%','DEATHS','SETTINGS','UPDATES'].map(function(t){return '<span'+(t==(iv?'INVENTORY':'100%')?' class="sel"':'')+'>'+t+'</span>'}).join('');
+ q('tabs').innerHTML=['RUNS','100%','DEATHS','SETTINGS','UPDATES'].map(function(t){return '<span'+(t=='100%'?' class="sel"':'')+'>'+t+'</span>'}).join('');
+ q('side').className='side'+(ed?'':' hide');q('hcol').className='hcol ol'+(ed?'':' hide');if(ed){q('side').innerHTML=SIDE[s]();q('peek').className='peek hide';q('toast').className='toast ol hide';var er=groups(false);q('tpn').textContent=er[1]+' / '+er[2];q('hcol').innerHTML='<div>7.4 m/s</div><div'+(s=='item'?' class="pk"':'')+'>Rope 7</div><div>Arrows 0</div>';return}
  if(game){q('peek').className='peek'+(s=='peek'?'':' hide');q('toast').className='toast ol'+(s=='took'?'':' hide');var pr=groups(true);q('pbody').innerHTML=pr[0];q('pkn').textContent=pr[2]-pr[1];q('tpn').textContent=(pr[1]+(s=='took'?1:0))+' / '+pr[2];q('tsn').textContent=(pr[1]+1)+' / '+pr[2];return}
- if(iv){q('sub').innerHTML='<span'+(s=='inv'?' class="sel"':'')+'>HELD</span><span'+(s=='invall'?' class="sel"':'')+'>ALL</span><span class="flt'+(s=='invall'?'':' empty')+'">'+(s=='invall'?'ax<span style="color:var(--yellow)">|</span>':'&#9906;')+'</span>';q('body').className='g4 fill';q('body').innerHTML=inv(s=='invall');return}
- q('body').className='g4';
  var r=groups(s=='miss');q('sub').innerHTML='<span'+(s=='all'?' class="sel"':'')+'>ALL</span><span'+(s=='miss'?' class="sel"':'')+'>MISSING</span><span class="tot"><small>'+(s=='miss'?'MISSING':'FOUND')+'</small>'+(s=='miss'?r[2]-r[1]:r[1]+' / '+r[2])+'</span>';q('body').innerHTML=r[0];
 }
 function fit(){var w=document.getElementById('wrap'),k=w.clientWidth/1920;document.getElementById('stage').style.transform='scale('+k+')';w.style.height=(1080*k)+'px'}
