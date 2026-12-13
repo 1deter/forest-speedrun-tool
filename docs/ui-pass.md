@@ -229,15 +229,37 @@ After v1 (I-0084): an OBS source; mouse movement.
 | 4.5 Network, the runner name | todo | |
 | 4.6 Performance, Loads and savestates, Paint (practice file's folds) | todo, with 8 | |
 
-Mock: `docs/mocks/T-0712-settings.html` rev 1b (2026-12-13, critiqued by
-forest-ux), in review. Proposed: the folds become a row of pages under
-the tab row (KEYS, GAME CONTROLS, GENERAL; the practice file adds
-PERFORMANCE, LOADS, PAINT - not drawn, 4.6); no HUD page; KEYS in two
-columns, the key at the right, a dash for none, a changed key yellow
-with its own Reset, a clash binds and warns in red on both rows (today's
-rule), HOLD on every guarded key and the guard's two numbers as rows;
-GAME CONTROLS: the extra bindings as rows, Add a binding in two steps;
-GENERAL: runner name, website sign-in, Discord switch, update switches.
+Mock: `docs/mocks/T-0712-settings.html` rev 2 (2026-12-13; rev 1a
+critiqued by forest-ux, rev 2 is the author's review applied), in review.
+The folds become a row of pages under the tab row (KEYS, KEY REMAPS,
+GENERAL; the practice file adds PERFORMANCE, LOADS, PAINT - not drawn,
+4.6); no HUD page.
+
+The author's review of rev 1b (2026-12-13), applied in rev 2:
+- No extra word beside a key ("it's just a given bind"): no HOLD tag.
+- He likes a reset per changed key, was unsure of its place: now a small
+  mark in its own slot at the row's end. Still his to confirm.
+- "Hold keys" was ambiguous: the group is HOLD TO RESTART OR ABORT, its
+  two numbers a slider with a field, not buttons (buttons limit the
+  runner and clutter), no unit mark.
+- The open-a-tab keys are a subheading, OVERLAY TABS, not a row that
+  opens.
+- The free timer gets Undo split (start / stop is the pause). Not built.
+- Game controls: a raw remap, key to key, never a key to a game action,
+  and a key has one target (Q cannot act as E and R). This is T-0589;
+  the page is KEY REMAPS. The add step is drawn two ways (in the row;
+  a small box) for him to pick; not gold with yellow text.
+- The runner name comes from the speedrun.com sign-in; typed only when
+  not signed in; runs hang on the runner's id so a rename follows.
+- He likes the square ticks.
+- **Runs merge into practice in the practice file** (his direction, "not
+  sure exactly how it will work yet"): a run spot loads as the official
+  run would (same spawn), still with checkpoints and zones free; no
+  proper distinction between practice and runs there, so restarting a
+  run is restarting the spot, and the settings shrink. The mock shows
+  only the keys as one group. The merge itself is not designed.
+- Not yet reviewed by him: nothing else; he reviews the other screens
+  later.
 
 What the HUD fold holds that neither this mock nor the Edit HUD mock
 places yet (for T-0743 to place, or the author to drop): Sizes follow
