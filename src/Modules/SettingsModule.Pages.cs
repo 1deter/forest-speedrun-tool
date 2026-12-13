@@ -488,6 +488,8 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent MyRunsText = new GUIContent("MY RUNS");
         private static readonly GUIContent ProblemsText = new GUIContent("PROBLEM REPORTS");
         private static readonly GUIContent HoldBackText = new GUIContent("HOLD BACK MY RUNS");
+        // T-0736's note, kept short: what holding back does.
+        private const string HoldBackNote = "Still sent, kept off the lists and Discord.";
         private static readonly GUIContent PbsText = new GUIContent("MY PERSONAL BESTS TO DISCORD");
         private static readonly GUIContent DeleteRowText = new GUIContent("DELETE MY RUNS FROM THE WEBSITE");
         private static readonly GUIContent DeleteText = new GUIContent("DELETE");
@@ -526,7 +528,8 @@ namespace ForestOverlay.Modules
                     _upload.HoldShown();
                     bool confirming = _upload.HoldConfirming;
                     if (TickRow(ref y, cw, confirming ? _upload.HoldConfirmText : HoldBackText, _upload.HoldBackOn, confirming)) _upload.HoldClicked();
-                    y = Note(y, cw, _upload.HoldLine.text);
+                    string held = _upload.HoldLine.text;
+                    y = Note(y, cw, held.Length > 0 ? held : HoldBackNote);
                 }
             }
             if (_problems != null)

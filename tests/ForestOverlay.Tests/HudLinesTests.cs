@@ -11,7 +11,7 @@ namespace ForestOverlay.Tests
         [Fact]
         public void RunMarkerIsEmptyWhileTheRunIsValid()
         {
-            int max = GameLinesState.MaxLineChars;
+            int max = HudLines.MaxLineChars;
             Assert.Equal("", HudLines.RunMarker(1, "Any%", "1", new List<string>(), 0, max));
             Assert.Equal("", HudLines.RunMarker(1, "Any%", "1", null, 0, max));
             Assert.Equal("", HudLines.Marker(false, "", HudLines.RunMarker(1, "Any%", "1", null, 0, max), "teleport"));
@@ -25,7 +25,7 @@ namespace ForestOverlay.Tests
         {
             string M = AttemptFormat.ModApiFlag;
             Assert.Equal("H", HudLines.RunLine("H", new List<string>(), 0));
-            int max = GameLinesState.MaxLineChars;
+            int max = HudLines.MaxLineChars;
             var worst = new List<string> { M, "Mods", "the test bridge is on", "practice action during the run: teleport" };
             string w = HudLines.RunLineFit(12, "a very long category label here", "1.2", worst, 2, max);
             Assert.True(w.Length <= max);
@@ -41,7 +41,7 @@ namespace ForestOverlay.Tests
                 HudLines.RunLineFit(1, "Any%", "1.0", new List<string> { "the test bridge is on" }, 0, 60));
             string one = HudLines.RunLine("RUN MODE #1 (Any%)", new List<string> { "the test bridge is on" }, 0);
             Assert.Equal("RUN MODE #1 (Any%) - NOT VALID: test bridge", one);
-            Assert.True(one.Length <= GameLinesState.MaxLineChars);
+            Assert.True(one.Length <= HudLines.MaxLineChars);
             Assert.Equal("H - NOT VALID: ModAPI Detected", HudLines.RunLine("H", new List<string> { M }, 1));
             Assert.Equal("H - NOT VALID: tp, ModAPI", HudLines.RunLine("H", new List<string> { M, "tp" }, 1));
             Assert.Equal("H - NOT VALID: b, ModAPI +1", HudLines.RunLine("H", new List<string> { M, "a", "b" }, 1));
@@ -102,14 +102,14 @@ namespace ForestOverlay.Tests
                 Assert.Null(l.ConfigKey);
                 Assert.Contains("Always shown", l.Description);
             }
-            Assert.Equal(3, locked);   // ON NOW, the practice marker, run mode's code
+            Assert.Equal(1, locked);   // run mode's code (ON NOW and the practice marker went, T-0739)
             // A Pair can never land on a locked line.
             Assert.Equal(-1, HudLines.Find(HudLines.PluginModule, null));
         }
 
         private static readonly string[] LeanOff =
         {
-            "ShowUpdate", "ShowTotalSpeed", "ShowVelocity", "ShowPosition", "ShowItems",
+            "ShowUpdate", "ShowSpeed", "ShowSpot", "ShowTotalSpeed", "ShowVelocity", "ShowPosition", "ShowItems",
             "ShowPracticeStatus", "ShowRunDelta", "ShowLoadRemoved", "ShowNextSplit", "ShowLastTime", "ShowPassengers", "ShowLoads",
         };
 
@@ -187,6 +187,31 @@ namespace ForestOverlay.Tests
             Assert.Equal("v2 available (you have 1)", HudLines.Update("v2 available (you have 1)", true));
             Assert.Equal("Forest Overlay v1", HudLines.Title("1", false));
             Assert.Equal("Forest Overlay v1", HudLines.Title("1", true));
+            Assert.Equal("Forest Overlay v1", HudLines.Title("1", false, false));
+            Assert.Equal("Forest Overlay v1 PRACTICE", HudLines.Title("1", false, true));
+            Assert.Equal("Forest Overlay v1 PRACTICE", HudLines.Title("1", true, true));
+        }
+
+        // The lean default (author, 2026-12-13, T-0739): a new profile shows
+        // the title line and otherwise only values that appear on their own
+        // when something is on (a hold warning, logs carried, pinned items,
+        // freecam, the Dev previews and dumps, the timer when popped out).
+        private static readonly string[] OnByDefault =
+        {
+            "ShowTitle", "ShowLockWarning", "ShowLogs", "ShowPinnedItems", "ShowFreecam",
+            "ShowTrajectory", "ShowBoostPreview", "ShowDumps", "ShowRunTimer",
+        };
+
+        [Fact]
+        public void ANewProfileShowsTheTitleAndOnlyValuesThatComeAndGo()
+        {
+            foreach (HudLine l in HudLines.All)
+            {
+                if (!l.Switchable) continue;
+                Assert.True(l.DefaultOn == (System.Array.IndexOf(OnByDefault, l.ConfigKey) >= 0), l.ConfigKey);
+            }
+            Assert.False(HudLines.All[HudLines.IndexOfKey("ShowSpeed")].DefaultOn);
+            Assert.Equal("PRACTICE", Watermark.Practice);
         }
 
         [Fact]

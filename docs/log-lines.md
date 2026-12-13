@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-278 prefixes from 1209 log calls.
+277 prefixes from 1221 log calls.
 
 ## `ActionReaders`
 
@@ -755,14 +755,6 @@ Written by GameInput.cs; info / warning.
 - warning `GameInput: <Status>` (x3)
 - info `GameInput: Input.SetState(Menu) bound.`
 
-## `GameMessageLines`
-
-Meaning: The always-on lines (ON NOW, practice marker) could not go into the game's bottom-left messages (HudGui.Grid members missing, or a failure): once per launch; the overlay draws them instead.
-Written by GameMessageLines.cs; warning.
-
-- warning `<message>` *(declared)*
-- warning `GameMessageLines: <ex.Message> - rebinding to the game's grid.`
-
 ## `GetTypes failed`
 
 Meaning: The dumper could not list an assembly's types (dev).
@@ -1316,7 +1308,7 @@ Written by NatureKeeper.cs; info / warning.
 
 ## `Network`
 
-Meaning: The two network switches (Settings > General, UPDATES) at startup (check online at startup, refresh lists automatically) and the old Community.UpdateOnStartup carried over (T-0326).
+Meaning: The two Settings > Network switches at startup (check online at startup, refresh lists automatically) and the old Community.UpdateOnStartup carried over (T-0326).
 Written by NetworkSwitches.cs; info.
 
 - info `Network: Community.UpdateOnStartup was off - Network.CheckAtStartup is off too.`
@@ -1854,10 +1846,16 @@ Written by PracticeModule.cs, SavestateModule.cs; info / warning.
 
 ## `Results panel`
 
-Meaning: A finished run's results panel: headline and verdict.
-Written by RunResultsModule.cs; info.
+Meaning: The finish screen (results panel): a finished run's headline and verdict, its key hiding / showing it, how many splits it shows, opening the run's page on the website.
+Written by RunResultsModule.cs; info / warning.
 
+- info `Results panel: <..> (key).`
+- info `Results panel: <..> splits shown.`
 - info `Results panel: <_result.Headline> - <_result.Verdict><..>`
+- info `Results panel: hidden (button).`
+- info `Results panel: no page to open - <why>`
+- info `Results panel: opened the run's page on the website.`
+- warning `Results panel: the run's page not opened - <ex.Message>`
 
 ## `Results panel moved to`
 
@@ -1993,6 +1991,7 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - info `Run mode: restart on death - <cat.Name>, <again.NewGameDifficulty>, <again.NewGameSpawn>.`
 - warning `Run mode: restart on death - no new game to restart; F7 starts the next.`
 - info `Run mode: the clock starts <..> and the run ends on the event <cat.EndEvent>.`
+- warning `Run mode: the game's cheats were not read for PLAY's warning: <ex.Message>`
 - warning `Run mode: the new game did not start - no attempt: <error>`
 - info `<head>; no site address set (Settings) - trying the kept copy.` *(declared)*
 - info `<head>; reading the spot from the site.` *(declared)*
@@ -2100,8 +2099,11 @@ Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.Quick.c
 - info `Runs tab: Watch clicked - not available yet.`
 - info `Runs tab: <..> (Esc).`
 - info `Runs tab: <how> pressed on <_runMode.PickedCategory.Name>.`
+- info `Runs tab: PLAY ANYWAY (<how>) - the run starts not valid.`
 - info `Runs tab: back to the category list.`
 - info `Runs tab: category page opened - <c.Name>.`
+- info `Runs tab: not-valid warning closed, no run.` (x2)
+- info `Runs tab: not-valid warning shown - <..>.`
 - info `Runs tab: rules closed.` (x2)
 - info `Runs tab: rules opened - <cat.Name>.`
 - warning `Runs tab: no spawn map picture in the DLL (shipped/island-map.jpg).`
@@ -2436,10 +2438,13 @@ Written by FrameTimer.cs; info.
 
 ## `Splits panel`
 
-Meaning: The runner picked where the run timer shows in Edit HUD (T-0336): inside the splits panel, or on its own as the HUD's Run timer value (placed under the panel); or the show / hide key (Settings > Keys, T-0748) showed or hid the panel.
+Meaning: The runner set up the timer (splits panel) in Edit HUD: where the run timer shows (T-0336: inside the panel, or on its own as the HUD's Run timer value), its look and its colours (T-0742).
 Written by RunTimerModule.Splits.cs; info.
 
 - info `Splits panel: <..> by the show / hide key.`
+- info `Splits panel: <..> colour <..>.`
+- info `Splits panel: live delta <..>.`
+- info `Splits panel: look <..>.`
 - info `Splits panel: run timer in the panel.`
 - info `Splits panel: run timer on its own (the HUD's Run timer value).`
 

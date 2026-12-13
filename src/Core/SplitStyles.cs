@@ -26,6 +26,24 @@ namespace ForestOverlay.Core
         /// One cell style per Palette colour.
         public GUIStyle[] Colour;
 
+        /// Bumped when the runner's colours change (T-0742): styles copied
+        /// from Colour (the timer's, the results') take the new ones.
+        public int ColourVersion { get; private set; }
+
+        /// The runner's three colours as the palette (Data/SplitColours,
+        /// 0xRRGGBBAA by SplitColour): written into Palette, which the line
+        /// marks read, and into the built styles.
+        public void SetColours(uint[] palette)
+        {
+            for (int i = 0; i < Palette.Length && i < palette.Length; i++)
+            {
+                uint c = palette[i];
+                Palette[i] = new Color(((c >> 24) & 0xFF) / 255f, ((c >> 16) & 0xFF) / 255f, ((c >> 8) & 0xFF) / 255f, 1f);
+                if (Colour != null) Colour[i].normal.textColor = Palette[i];
+            }
+            ColourVersion++;
+        }
+
         /// Built on first use (inside OnGUI: the skin exists then).
         public void Ensure()
         {

@@ -156,6 +156,21 @@ namespace ForestOverlay.Core
             Restore(s);
         }
 
+        /// Keeps `chars` in the dynamic font's texture at the size `s` draws
+        /// at now (gotcha 107: a large size whose glyphs change, the timer's
+        /// clock, rebuilds the texture when one was not asked for lately).
+        /// On Repaint only; nothing allocates.
+        public static void Keep(GUIStyle s, string chars)
+        {
+            Event e = Event.current;
+            if (e == null || e.type != EventType.Repaint || s == null) return;
+            Font font = s.font != null ? s.font : GUI.skin.font;
+            if (font == null || !font.dynamic) return;
+            int real = RealSize(s, Scale());
+            int size = real > 0 ? real : BaseSize(s);
+            if (size > 0) font.RequestCharactersInTexture(chars, size, s.fontStyle);
+        }
+
         public static Vector2 CalcSize(GUIStyle s, GUIContent c)
         {
             if (WinPx.K != 1f) return WinPx.CalcSize(s, c);
