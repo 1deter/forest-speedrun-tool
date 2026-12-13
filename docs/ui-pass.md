@@ -87,7 +87,7 @@ says otherwise.
 | 1.3 The run values: Run timer, Delta, LRT, Next split, Last time (popped out of the splits panel) | todo, designed with 2.1 | T-0336 |
 | 1.4 Always-on lines in the game's bottom-left messages: ON NOW flags, the practice marker, NOT VALID | build. Removed; PRACTICE in the title, NOT VALID in the code box | T-0739, T-0740, T-0601, T-0600, T-0438 |
 | 1.5 The run code box | build. RUN n only while valid; NOT VALID and the newest reason under it (T-0740) | T-0600, T-0740 |
-| 1.6 The input overlay: key, mouse and wheel tiles (`Modules/InputOverlayModule`) | todo. Labels at three sizes, the long ones unreadable | I-0062, T-0302 |
+| 1.6 The input overlay: now one keyboard-shaped block of raw keys (T-0746); was key, mouse and wheel tiles (`Modules/InputOverlayModule`) | todo. Labels at three sizes, the long ones unreadable | I-0062, T-0302 |
 
 **The author's direction for this system** (2026-12-13; decisions.md
 *A lean HUD by default*; mock `docs/mocks/T-0712-hud.html`). Decided:

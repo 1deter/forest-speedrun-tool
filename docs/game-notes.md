@@ -334,7 +334,7 @@ T-0344; in mapping order `MenuToggle` first, `Jump` index 5, `ItemSlot1`
 27); polling each by id on `Input.player` (`GetButton(int)` /
 `GetNegativeButton(int)`, no patch) is how to record what was held. A
 bridge `hold` reaches only the patched `TheForest.Utils.Input` reads, so
-a poll sees it only through `Game/GameActions.Held`, which ORs in the
+a poll sees it only through `Game/GameActions.Held` (now `HeldAll`, T-0746), which ORs in the
 bridge's injected state (bridge: `Held(5, 1)` false, after `hold Jump`
 true; `hold ItemSlot1` -> `Held(27, 1)` true).
 
