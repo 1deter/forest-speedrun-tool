@@ -1999,16 +1999,14 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   report and the NOT VALID line already say it) is designed in the pass
   with the author. The small multi-line status text under the title line
   ("no spot selected" ...) is to be reworked there too.
-- **Boards are split by category and difficulty** (author, 2026-12-13,
-  T-0738, with speedrun.com's board as the example: a category, then
-  Peaceful / Normal / Hardmode / Creative): the in-game board of a
-  category with several difficulties is the picked difficulty's, a
-  speedrun.com-linked one too, never one board of every difficulty. The
-  site's categories that speedrun.com splits by difficulty are seeded one
-  per difficulty board (`Categories.Seeds`), so their speedrun.com rows
-  show on that board. **Follow speedrun.com exactly** (author, 2026-12-13,
-  decision card): a category speedrun.com does not split (Any% Bombs,
-  Bathrobe%, ...; seeded as any difficulty) has one board for every
-  difficulty in game, as on speedrun.com, with its speedrun.com rows; a
-  category with no speedrun.com source stays split by the picked
-  difficulty (`RunsBoard.BoardDifficulty`).
+- **Boards follow speedrun.com's split** (author, 2026-12-13, T-0738:
+  "make sure boards are split correctly based on selected category and
+  difficulty", with speedrun.com's page as the example; then "Follow
+  speedrun.com exactly" on the decision card). Where speedrun.com splits a
+  category by difficulty (Peaceful / Normal / Hardmode / Creative), the
+  site seeds one category per difficulty board (`Categories.Seeds`), each
+  with its own board and speedrun.com rows. A category speedrun.com does
+  not split (Any% Bombs, Bathrobe%, ...; seeded as any difficulty) has one
+  board for every difficulty in game, as on speedrun.com, with its
+  speedrun.com rows. A category with no speedrun.com source stays split
+  by the picked difficulty (`RunsBoard.BoardDifficulty`).
