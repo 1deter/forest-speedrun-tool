@@ -161,11 +161,15 @@ namespace ForestOverlay.Data
 
         /// The board to read for the strip's pick: the picked difficulty
         /// when the category offers more than one, else the category's
-        /// whole board ("": every difficulty it has).
+        /// whole board ("": every difficulty it has). A category that
+        /// follows speedrun.com (its src line) always reads the whole
+        /// board: speedrun.com ranks its difficulties together and its runs
+        /// carry none, so the site ranks them in only there (T-0738).
         public static string BoardDifficulty(RunCategory cat, string picked)
         {
             // Creative is no board of its own: its runs read Peaceful (T-0695)
             if (picked == RunPreset.CreativeName) return "";
+            if (cat != null && cat.Source.Length > 0) return "";
             return Difficulties(cat).Length > 1 ? (picked ?? "") : "";
         }
 
