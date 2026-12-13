@@ -34,6 +34,7 @@ namespace ForestOverlay.Core
         private float _nextHudRefresh;
         private static readonly string TitleFull = HudLines.Title(OverlayPlugin.PluginVersion, false);
         private static readonly string TitleCompact = HudLines.Title(OverlayPlugin.PluginVersion, true);
+        private static readonly string TitlePractice = HudLines.Title(OverlayPlugin.PluginVersion, false, true);
 
         // Stutter watch. A module that takes longer than this in one Tick
         // is logged by name, at most once per interval per module, so a
@@ -561,7 +562,9 @@ namespace ForestOverlay.Core
             _hud.Begin();
             // The title, first in the column as in the pre-overhaul box (T-0018).
             _hud.Source = HudLines.PluginModule;
-            _hud.Pair(HudLines.TitleLabel, _hud.Compact ? TitleCompact : TitleFull);
+            // With the practice file the title is its label: shown whatever the switch (T-0739).
+            if (PracticePack.Loaded) _hud.PairAlways(HudLines.TitleLabel, TitlePractice);
+            else _hud.Pair(HudLines.TitleLabel, _hud.Compact ? TitleCompact : TitleFull);
             bool measure = MeasurePlan.PerModule(_measure, ForestOverlay.Game.AllocSeam.Counting);
             if (!measure) StallWatch.At(StallWatch.Hook.Hud, -1);   // hook-level only
             for (int i = 0; i < _modules.Count; i++)

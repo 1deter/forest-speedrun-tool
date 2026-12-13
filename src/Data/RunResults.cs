@@ -62,6 +62,10 @@ namespace ForestOverlay.Data
         public bool SendOn;              // [Site] SendRunAttempts
         public bool AntiSplice = true;   // the category shows codes on screen
         public string Report = "";       // RunReport.Summary()
+        /// Why it is not valid, a few words each, and when (T-0740;
+        /// Data/NotValidWords): the panel lists them; empty = valid.
+        public readonly List<string> Reasons = new List<string>();
+        public readonly List<string> ReasonsWhen = new List<string>();
     }
 
     /// What became of an attempt's log on its way to the site.
@@ -278,7 +282,8 @@ namespace ForestOverlay.Data
             lines.Add("Run mode attempt " + o.Attempt + (o.Label.Length > 0 ? " (" + o.Label + ")" : "") +
                       (o.Code.Length > 0 && o.Code != AttemptChain.NoCode ? " - last code " + o.Code : "") +
                       (o.Online ? ", online (the site has its start code)." : ", offline - checked by the video's codes only."));
-            if (o.Report.Length > 0) lines.Add("Report: " + o.Report + ".");
+            // A run not valid lists its reasons above (T-0740: said once); the report file has the full text.
+            if (o.Report.Length > 0 && o.Reasons.Count == 0) lines.Add("Report: " + o.Report + ".");
             if (!o.SendOn)
                 lines.Add("Receipt: not sent - sending attempts is off (the log is in run-reports).");
             else

@@ -584,7 +584,8 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   communicated"). `Community.UpdateOnStartup` off = nothing fetched at
   startup.
 - **Always-on HUD lines look like the game's own messages** (author,
-  2026-10-11, T-0325): ON NOW, the practice marker and the run code move
+  2026-10-11, T-0325; *replaced* 2026-12-13 by *A lean HUD by default*
+  below, built in T-0739 - the lines are gone): ON NOW, the practice marker and the run code move
   toward the game's bottom-left pickup-message style, reusing the game's
   code, rather than orange overlay text. Feedback adds no clutter (T-0321:
   a short result line, not a panel); text sizes follow docs/ux.md check 25
@@ -614,8 +615,7 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   on the session, and the run report and the NOT VALID mark at the top
   now carry that. The small multi-line status text under the title goes
   too. This replaces *Always-on HUD lines look like the game's own
-  messages* above once the new design is built; until then that entry
-  describes what ships. Still open with the author (ui-pass.md): how a
+  messages* above (built: T-0739, T-0740). Still open with the author (ui-pass.md): how a
   runner is told why a run is not valid, and what a practice session
   shows in their place (rule 12 keeps a label).
   Answers the same day (mock `docs/mocks/T-0712-hud.html`):

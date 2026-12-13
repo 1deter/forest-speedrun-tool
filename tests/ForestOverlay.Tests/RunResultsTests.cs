@@ -151,6 +151,14 @@ namespace ForestOverlay.Tests
             Assert.Equal("Receipt: not sent - sending attempts is off (the log is in run-reports).", lines[2]);
             Assert.Equal(3, lines.Count);
             Assert.Empty(RunResults.RunModeLines(null, "", ""));
+
+            // Not valid (T-0740): the panel lists the reasons, so the report line is not said again.
+            o.Report = "NOT VALID: the game's speed was changed";
+            o.Reasons.Add("Game speed changed");
+            o.ReasonsWhen.Add("AT 1:27");
+            lines = RunResults.RunModeLines(o, "", "x");
+            Assert.Equal(2, lines.Count);
+            Assert.DoesNotContain(lines, l => l.StartsWith("Report:"));
         }
 
         // A run resumed from checkpoint 1 (T-0036): the Cave row is the

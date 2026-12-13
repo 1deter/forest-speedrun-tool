@@ -107,8 +107,10 @@ namespace ForestOverlay.Data
             // A newer version also opens the Updates tab with a notice.
             Off("update", "Update", "ShowUpdate", "Update check",
               "Whether a newer version is out (or that the check worked)."),
+            // Off in the lean default (author, 2026-12-13, T-0739: the title
+            // line alone; "a bad habit of mine from Momentum Mod").
             new HudLine("runinfo", "Speed", "ShowSpeed", "Speed",
-              "Horizontal speed (u/s).", true, false, false, trend: true),
+              "Horizontal speed (u/s).", false, false, false, trend: true),
             // One value per line (author, 2026-10-05: no "(tot x)" inside the speed).
             new HudLine("runinfo", "Total", "ShowTotalSpeed", "Total speed",
               "Speed including falling and jumping (u/s).", false, false, false, trend: true),
@@ -141,15 +143,15 @@ namespace ForestOverlay.Data
             K("dumps", "Dump", "ShowDumps", "Dump status",
               "What the " + KeyText.Slot + " dumps are doing.", "dump.write",
               "What the dumps are doing."),
-            K("practice", "Spot", "ShowSpot", "Current spot",
-              "The spot " + KeyText.Slot + " restarts.", "practice.goToSpot",
+            new HudLine("practice", "Spot", "ShowSpot", "Current spot",
+              "The spot " + KeyText.Slot + " restarts.", false, false, false, "practice.goToSpot",
               "The spot the Practice tab's Restart restarts."),
             Off("practice", "Prac", "ShowPracticeStatus", "Practice messages",
               "The last practice action's result (teleport, restart, save)."),
             // The clock only (author, 2026-10-14, T-0336): it sits in the
             // splits panel by default and shows here when popped out.
             L("runtimer", "Run", "ShowRunTimer", "Run timer",
-              "The run's clock, when it is not in the splits panel (Edit HUD: Splits panel, Run timer); or why there is no timer."),
+              "The run's clock, when it is not in the splits panel (Edit HUD: Splits panel, Run timer)."),
             Off("runtimer", "Delta", "ShowRunDelta", "Delta",
               "How far ahead (-) or behind (+) the comparison you are, while a run is on."),
             // Off until ticked (added after the HUD settings: the old look stays).
@@ -160,10 +162,6 @@ namespace ForestOverlay.Data
               "The next checkpoint while a run is on."),
             Off("runtimer", "Last", "ShowLastTime", "Last time",
               "Your previous time on the segment."),
-            Always("ON NOW",
-              "Always shown while on: what changes the game right now (god mode, item caps...), one orange name each. A recording must show it."),
-            Always("Practice marker",
-              "Always shown once a practice tool was used: its name, orange (nothing while clean); or the run line. A recording must show it."),
             Always("Run code",
               "Always shown during a run, even with every overlay hidden (run mode's anti-splice code)."),
         };
@@ -289,6 +287,15 @@ namespace ForestOverlay.Data
             return "Forest Overlay v" + version;
         }
 
+        /// With the practice file loaded the title ends in PRACTICE (author,
+        /// 2026-12-13, T-0739: rule 12's label from here on; the run file's
+        /// title has none).
+        public static string Title(string version, bool compact, bool practice)
+        {
+            string t = Title(version, compact);
+            return practice ? t + " " + Watermark.Practice : t;
+        }
+
         public static string Speed(float speed, bool compact)
         {
             return F(speed, 2);   // the number only (author, 2026-10-05: no units on a run screen)
@@ -322,6 +329,11 @@ namespace ForestOverlay.Data
         /// The short flag of a session with ModAPI loaded (T-0295; the
         /// author's word, 2026-10-10).
         public const string ModApiFlag = "ModAPI";
+
+        /// Run mode's NOT VALID line's length cap (T-0362: the game's
+        /// bottom-left cells once held it; the report and the bridge read it
+        /// still).
+        public const int MaxLineChars = 44;
 
         /// The practice marker: run mode's line when there is one (it names
         /// "ModAPI Detected" itself - said once, author 2026-10-11), else the
