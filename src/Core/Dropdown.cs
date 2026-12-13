@@ -570,20 +570,18 @@ namespace ForestOverlay.Core
 
         // --- drawing ---------------------------------------------------------------
 
-        // An item with a picture (the ghost tint list, T-0710): the game's own swatch material, drawn through
-        // its shader with that tint, so it looks like the row's cube and not a flat chip.
-        private const float ChipW = 30f, ChipH = 24f, ChipGap = 8f;
+        // An item with a picture (the ghost tint list, T-0710): a shaded cube in the tint's colour, drawn by
+        // Core/CubeIcon (the game's ghost shader on a GUI quad gave flat, lighting-dependent squares).
+        private const float ChipW = 22f, ChipH = 24f, ChipGap = 8f;
 
-        private float ChipRoom(int i) { return _items[i].Art != null ? ChipW + ChipGap : 0f; }
+        private float ChipRoom(int i) { return _items[i].Art is Color ? ChipW + ChipGap : 0f; }
 
         // Item i's picture at x, centred in a row of height h; returns where its text starts.
         private float Chip(int i, float x, float y, float h)
         {
-            Material m = _items[i].Art as Material;
-            if (m == null) return x;
-            Event e = Event.current;
-            if (e != null && e.type == EventType.Repaint)
-                Graphics.DrawTexture(WinPx.Px(new Rect(x, Mathf.Round(y + (h - ChipH) * 0.5f), ChipW, ChipH)), Texture2D.whiteTexture, m);
+            object art = _items[i].Art;
+            if (!(art is Color)) return x;
+            CubeIcon.Draw(x, y + h * 0.5f, ChipH, (Color)art);
             return x + ChipW + ChipGap;
         }
 

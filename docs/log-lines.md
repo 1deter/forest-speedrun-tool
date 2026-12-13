@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-280 prefixes from 1200 log calls.
+280 prefixes from 1198 log calls.
 
 ## `ActionReaders`
 
@@ -1389,7 +1389,6 @@ Written by OptionMenus.cs; info / warning.
 - warning `OptionMenus: <Status>.`
 - info `OptionMenus: <n> settings of the game's option menu are dropdowns.`
 - info `OptionMenus: <r.Name> has no Bwd / Fwd arrow found, its look is left to the game.`
-- warning `OptionMenus: copying the swatch material failed: <ex.Message>`
 - warning `OptionMenus: could not open a row: <ex.Message>`
 - warning `OptionMenus: could not patch the game's option menu: <ex.Message>`
 - warning `OptionMenus: could not read the option menu's rows: <ex.Message>`
@@ -1400,7 +1399,6 @@ Written by OptionMenus.cs; info / warning.
 - warning `OptionMenus: reading the ghost tint colours failed: <ex.Message>`
 - info `OptionMenus: the ghost tint colours could not be read yet; the tint list shows TINT 1-4.`
 - info `OptionMenus: the ghost tint swatch has no _TintColor material, left as the game draws it.`
-- info `OptionMenus: the tint list draws the game's swatch material (<art.Length> tints).`
 
 ## `Paint`
 
