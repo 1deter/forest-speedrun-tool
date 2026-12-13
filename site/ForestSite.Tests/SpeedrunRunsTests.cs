@@ -1,0 +1,195 @@
+using System.Net;
+using System.Text;
+using System.Text.Json.Nodes;
+using ForestOverlay.Data;
+using Xunit;
+
+namespace ForestSite.Tests;
+
+// speedrun.com's verified runs (T-0639 slice 1): the API parse, the stored
+// poll over a fake handler, and the merge. The fixture is built in the shape
+// speedrun.com's API docs give for /leaderboards/{game}/category/{category}
+// ?embed=players - it is not a recorded response (the container cannot reach
+// speedrun.com).
+[Collection("site")]
+public sealed class SpeedrunRunsTests : IDisposable
+{
+    private readonly string _data;
+    private readonly Store _store;
+
+    public SpeedrunRunsTests()
+    {
+        _data = Path.Combine(Path.GetTempPath(), "forest-site-test-" + Guid.NewGuid().ToString("N"));
+        _store = new Store(_data);
+    }
+
+    public void Dispose()
+    {
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        try { Directory.Delete(_data, true); } catch { }
+    }
+
+    internal const string Leaderboard = @"{ ""data"": {
+  ""weblink"": ""https://www.speedrun.com/the_forest"",
+  ""runs"": [
+    { ""place"": 1, ""run"": { ""id"": ""run1"", ""weblink"": ""https://www.speedrun.com/the_forest/run/run1"", ""date"": ""2026-01-05"",
+        ""status"": { ""status"": ""verified"" }, ""players"": [ { ""rel"": ""user"", ""id"": ""uAAA"" } ],
+        ""times"": { ""primary"": ""PT20M1.5S"", ""primary_t"": 1201.5 } } },
+    { ""place"": 2, ""run"": { ""id"": ""run2"", ""weblink"": ""https://www.speedrun.com/the_forest/run/run2"", ""date"": ""2026-02-01"",
+        ""status"": { ""status"": ""verified"" }, ""players"": [ { ""rel"": ""guest"", ""name"": ""Wanderer"" } ],
+        ""times"": { ""primary_t"": 1300 } } },
+    { ""place"": 3, ""run"": { ""id"": ""run3"", ""weblink"": ""https://www.speedrun.com/the_forest/run/run3"", ""date"": ""2026-03-01"",
+        ""status"": { ""status"": ""verified"" }, ""players"": [ { ""rel"": ""user"", ""id"": ""uAAA"" } ],
+        ""times"": { ""primary_t"": 1400 } } },
+    { ""place"": 4, ""run"": { ""id"": ""run4"", ""weblink"": ""https://www.speedrun.com/the_forest/run/run4"", ""date"": ""2026-03-02"",
+        ""status"": { ""status"": ""verified"" }, ""players"": [ { ""rel"": ""user"", ""id"": ""uBBB"" }, { ""rel"": ""user"", ""id"": ""uCCC"" } ],
+        ""times"": { ""primary_t"": 1500.25 } } },
+    { ""place"": 5, ""run"": { ""id"": ""rejected"", ""status"": { ""status"": ""rejected"" }, ""players"": [ { ""rel"": ""user"", ""id"": ""uBBB"" } ],
+        ""times"": { ""primary_t"": 10 } } }
+  ],
+  ""players"": { ""data"": [
+    { ""rel"": ""user"", ""id"": ""uAAA"", ""names"": { ""international"": ""Alpha"" } },
+    { ""rel"": ""user"", ""id"": ""uBBB"", ""names"": { ""international"": ""Bravo"" } },
+    { ""rel"": ""user"", ""id"": ""uCCC"", ""names"": { ""international"": ""Charlie"" } } ] } } }";
+
+    private static List<SpeedrunRuns.SrcRun> Fixture() => SpeedrunRuns.Parse(JsonNode.Parse(Leaderboard), "any-normal");
+
+    [Fact]
+    public void Parse_VerifiedRuns_TimesInMs_PlayersNamed_AGuestHasNoId_RejectedSkipped()
+    {
+        var runs = Fixture();
+        Assert.Equal(new[] { "run1", "run2", "run3", "run4" }, runs.Select(r => r.Id));
+        Assert.Equal((1_201_500L, "2026-01-05", "https://www.speedrun.com/the_forest/run/run1"), (runs[0].TimeMs, runs[0].Date, runs[0].Weblink));
+        Assert.Equal(("uAAA", "Alpha"), (runs[0].Players[0].Id, runs[0].Players[0].Name));
+        Assert.Equal(("", "Wanderer"), (runs[1].Players[0].Id, runs[1].Players[0].Name));
+        Assert.Equal(new[] { "Bravo", "Charlie" }, runs[3].Players.Select(p => p.Name));
+        Assert.Equal(1_500_250L, runs[3].TimeMs);
+    }
+
+    [Fact]
+    public void Targets_AVariableValueNamesTheVariable()
+    {
+        var json = JsonNode.Parse(@"{ ""data"": [
+          { ""id"": ""cat1"", ""type"": ""per-game"", ""variables"": { ""data"": [
+              { ""id"": ""var1"", ""is-subcategory"": true, ""values"": { ""values"": { ""val1"": { ""label"": ""Normal"" }, ""val2"": { ""label"": ""Hardmode"" } } } } ] } },
+          { ""id"": ""cat2"", ""type"": ""per-game"", ""variables"": { ""data"": [] } },
+          { ""id"": ""cat3"", ""type"": ""per-level"" } ] }");
+        var t = SpeedrunRuns.Targets(json);
+        Assert.Equal(new[] { "cat1/val1", "cat1/val2", "cat2" }, t.Select(x => x.Src));
+        Assert.Equal(("cat1", "var1", "val2"), (t[1].Category, t[1].Variable, t[1].Value));
+        Assert.Equal(("cat2", null, null), (t[2].Category, t[2].Variable, t[2].Value));
+    }
+
+    private sealed class FakeSrc : HttpMessageHandler
+    {
+        public readonly List<string> Urls = new();
+        public bool Fail;
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            string url = request.RequestUri!.ToString();
+            Urls.Add(url);
+            if (Fail) return Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
+            string body = url.Contains("/leaderboards/") ? Leaderboard : @"{ ""data"": [
+              { ""id"": ""cat1"", ""type"": ""per-game"", ""variables"": { ""data"": [
+                { ""id"": ""var1"", ""is-subcategory"": true, ""values"": { ""values"": { ""val1"": { ""label"": ""Normal"" } } } } ] } } ] }";
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body, Encoding.UTF8, "application/json") });
+        }
+    }
+
+    private Categories PublishedCategory()
+    {
+        var categories = new Categories(_store);
+        var c = new RunCategory { Id = "any-normal", Name = "Any% - Normal", Status = "published", Source = "cat1/val1" };
+        Assert.Null(categories.Save("any-normal", c.Format(), "admin").error);
+        // A published category that does not follow speedrun.com is not read.
+        Assert.Null(categories.Save("mine", new RunCategory { Id = "mine", Name = "Mine", Status = "published" }.Format(), "admin").error);
+        return categories;
+    }
+
+    [Fact]
+    public async Task Poll_StoresTheRuns_AskingTheVariableValue_AndAFailureKeepsThem()
+    {
+        var categories = PublishedCategory();
+        var src = new SpeedrunRuns(_store);
+        var fake = new FakeSrc();
+        using var http = new HttpClient(fake);
+        var done = await src.Poll(http, categories);
+        Assert.Equal(new[] { "any-normal: 4 run(s)" }, done);
+        Assert.Contains(fake.Urls, u => u.Contains("/leaderboards/" + Categories.SpeedrunGame + "/category/cat1?embed=players") && u.Contains("&var-var1=val1"));
+        Assert.Equal(1, fake.Urls.Count(u => u.Contains("/leaderboards/")));   // "mine" has no source: not read
+        Assert.Equal(new[] { "run1", "run2", "run3", "run4" }, src.Runs("any-normal").Select(r => r.Id));
+        Assert.Equal(new[] { "Bravo", "Charlie" }, src.Runs("any-normal")[3].Players.Select(p => p.Name));
+
+        // The network fails: logged by the caller (it throws), the stored runs stay.
+        fake.Fail = true;
+        await Assert.ThrowsAnyAsync<Exception>(() => src.Poll(http, categories));
+        Assert.Equal(4, src.Runs("any-normal").Count);
+    }
+
+    private static SpeedrunRuns.ToolRun Tool(string attempt, string runner, string name, long ms) =>
+        new(attempt, runner, name, ms, 1_000_000, "green", 1, new long[0]);
+
+    [Fact]
+    public void Merge_OneRowPerRunner_TheirBest_RankedAcrossSources_NoReplayOrVerdictOnSpeedrunComRows()
+    {
+        var tool = new[] { Tool("a1", "r-TOOL1", "Tooler", 1_250_000), Tool("a2", "r-TOOL2", "Other", 1_450_000) };
+        var rows = SpeedrunRuns.Merge(tool, Fixture(), _ => null);
+        // Alpha's best is run1 (run3 is slower), Wanderer a guest, Bravo and Charlie each their own row of the shared run.
+        Assert.Equal(new[] { "Alpha", "Tooler", "Wanderer", "Other", "Bravo", "Charlie" }, rows.Select(r => r.Name));
+        Assert.Equal(new[] { 1, 2, 3, 4, 5, 5 }, rows.Select(r => r.Rank));
+        Assert.Equal(new[] { "speedrun.com", "tool", "speedrun.com", "tool", "speedrun.com", "speedrun.com" }, rows.Select(r => r.Source));
+        var a = rows[0];
+        Assert.Equal(("", "", "run1", 1_201_500L), (a.AttemptId, a.Verdict, a.SrcRunId, a.TimerMs));
+        Assert.Empty(a.SplitsMs);
+        Assert.Equal("", rows[2].SrcPlayerId);   // the guest
+    }
+
+    [Fact]
+    public void Merge_ALinkedRunner_GetsTheToolRow_WithTheSpeedrunComLinkKept_AndItsName()
+    {
+        // Alpha (uAAA) is r-TOOL1; the tool run (1210 s) is slower than run1 (1201.5 s) - the faster time wins the row.
+        string Link(string id) => id == "uAAA" ? "r-TOOL1" : null;
+        var slower = SpeedrunRuns.Merge(new[] { Tool("a1", "r-TOOL1", "Tooler", 1_210_000) }, Fixture(), Link);
+        Assert.Single(slower, r => r.RunnerId == "r-TOOL1");
+        var fast = slower.Single(r => r.RunnerId == "r-TOOL1");
+        Assert.Equal(("speedrun.com", "Alpha", 1_201_500L, "run1"), (fast.Source, fast.Name, fast.TimerMs, fast.SrcRunId));
+
+        // A tool run as fast or faster: the tool row, the speedrun.com link kept, speedrun.com's name.
+        var rows = SpeedrunRuns.Merge(new[] { Tool("a1", "r-TOOL1", "Tooler", 1_201_500) }, Fixture(), Link);
+        var own = Assert.Single(rows, r => r.RunnerId == "r-TOOL1");
+        Assert.Equal(("tool", "a1", "Alpha", "run1", "https://www.speedrun.com/the_forest/run/run1"), (own.Source, own.AttemptId, own.Name, own.SrcRunId, own.SrcUrl));
+        Assert.Equal(1, own.Rank);
+        Assert.Equal(4, rows.Count);   // Alpha / Tooler is one row, not two
+
+        // Unlinked: the same runner appears twice, apart.
+        var apart = SpeedrunRuns.Merge(new[] { Tool("a1", "r-TOOL1", "Alpha", 1_201_500) }, Fixture(), _ => null);
+        Assert.Equal(2, apart.Count(r => r.Name == "Alpha"));
+    }
+
+    [Fact]
+    public async Task BoardApi_ListsSpeedrunComRowsOnlyWhenAsked()
+    {
+        var categories = PublishedCategory();
+        new SpeedrunRuns(_store).Store("any-normal", Fixture());
+        // The site (a factory) reads the same data dir.
+        Environment.SetEnvironmentVariable("FOREST_DATA", _data);
+        Environment.SetEnvironmentVariable("FOREST_SRC_SYNC", "off");
+        using var factory = new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<Program>();
+        using var http = factory.CreateClient();
+        var plain = JsonNode.Parse(await http.GetStringAsync("/api/categories/any-normal/board"))!;
+        Assert.Empty(plain["runs"]!.AsArray());
+        Assert.Equal(0, (int)plain["runners"]!);
+        Assert.DoesNotContain("speedrun.com", plain.ToJsonString());
+        var text = await http.GetStringAsync("/api/categories/any-normal/board.txt");
+        Assert.DoesNotContain("Alpha", text);
+
+        var with = JsonNode.Parse(await http.GetStringAsync("/api/categories/any-normal/board?speedrun=1"))!;
+        var runs = with["runs"]!.AsArray();
+        Assert.Equal(new[] { "Alpha", "Wanderer", "Bravo", "Charlie" }, runs.Select(r => (string)r!["name"]!));
+        Assert.All(runs, r => Assert.Equal(("speedrun.com", ""), ((string)r!["source"]!, (string)r["id"]!)));
+        Assert.Equal("https://www.speedrun.com/the_forest/run/run1", (string)runs[0]!["srcUrl"]!);
+        Assert.Equal("", (string)runs[0]!["verdict"]!);
+        // The plugin's text board never carries them, even asked.
+        Assert.DoesNotContain("Alpha", await http.GetStringAsync("/api/categories/any-normal/board.txt?speedrun=1"));
+    }
+}

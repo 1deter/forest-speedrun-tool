@@ -1,0 +1,304 @@
+using System.Globalization;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using ForestOverlay.Data;
+
+namespace ForestSite;
+
+// ------------------------------------------------------------------
+// speedrun.com's verified runs (T-0639, slice 1: the backend).
+//
+// The site polls speedrun.com's public API on a schedule (never per
+// request) for each published category that follows a speedrun.com one
+// (RunCategory.Source: "<category id>" or "<category id>/<value id>"), keeps
+// the verified runs in their own table, and a pure merge ranks them in with
+// the board's tool runs. speedrun.com rows carry the final time only: no
+// replay, no green / amber state, no split deltas.
+//
+// The API shape here (GET /api/v1/leaderboards/{game}/category/{category}
+// ?embed=players[&var-<variable>=<value>]) is from speedrun.com's API docs,
+// not from a recorded response: data.runs[].{place, run}, run.{id, weblink,
+// date, status, players[], times.primary_t} (seconds), and data.players.data
+// [] with {rel: "user", id, names.international} or {rel: "guest", name}.
+// ------------------------------------------------------------------
+public sealed class SpeedrunRuns
+{
+    private readonly Store _store;
+    private readonly Func<long> _now;
+    private readonly Func<string, string> _link;
+
+    /// `link`: a speedrun.com player id -> the tool runner id linked to that
+    /// account, or null. No link store exists on this branch (T-0653 adds
+    /// it); until then nobody is linked.
+    public SpeedrunRuns(Store store, Func<string, string> link = null, Func<long> nowMs = null)
+    {
+        _store = store;
+        _link = link ?? (_ => null);
+        _now = nowMs ?? (() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+        using var c = store.Open();
+        using var cmd = c.CreateCommand();
+        // players: a JSON array of { id, name } (id "" = a guest).
+        cmd.CommandText = @"
+CREATE TABLE IF NOT EXISTS speedrun_runs (
+  src_run_id TEXT PRIMARY KEY, category_id TEXT NOT NULL, players TEXT NOT NULL,
+  time_ms INTEGER NOT NULL, date TEXT NOT NULL, weblink TEXT NOT NULL, synced INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS speedrun_runs_category ON speedrun_runs (category_id);";
+        cmd.ExecuteNonQuery();
+    }
+
+    public sealed record Player(string Id, string Name);   // Id "" = a guest
+
+    public sealed record SrcRun(string Id, string CategoryId, List<Player> Players, long TimeMs, string Date, string Weblink);
+
+    /// Where a local category's runs are read: the speedrun.com category,
+    /// and the variable value when the category is one value of a subcategory.
+    public sealed record Target(string Src, string Category, string Variable, string Value);
+
+    // --- parsing (pure) ----------------------------------------------------------
+
+    /// `/games/<id>/categories?embed=variables` -> the target of each
+    /// Source key Categories.Seeds makes.
+    public static List<Target> Targets(JsonNode json)
+    {
+        var list = new List<Target>();
+        if (json?["data"] is not JsonArray cats) return list;
+        foreach (var cat in cats)
+        {
+            if ((string)cat?["type"] != "per-game") continue;
+            string id = (string)cat["id"] ?? "";
+            string varId = null; JsonObject values = null;
+            if (cat["variables"]?["data"] is JsonArray vars)
+                foreach (var v in vars)
+                    if (v?["is-subcategory"]?.GetValue<bool>() == true) { varId = (string)v["id"]; values = v["values"]?["values"] as JsonObject; break; }
+            if (values == null || values.Count == 0) { list.Add(new Target(id, id, null, null)); continue; }
+            foreach (var (valueId, _) in values) list.Add(new Target(id + "/" + valueId, id, varId, valueId));
+        }
+        return list;
+    }
+
+    /// A leaderboard answer -> its verified runs, as `categoryId` (the
+    /// local category) has them. Runs without a time or an id are skipped.
+    public static List<SrcRun> Parse(JsonNode json, string categoryId)
+    {
+        var list = new List<SrcRun>();
+        var data = json?["data"];
+        if (data?["runs"] is not JsonArray runs) return list;
+        // Embedded players, by id (a user) - the run's own entry has only the id.
+        var users = new Dictionary<string, string>();
+        var embedded = data["players"]?["data"] as JsonArray ?? data["players"] as JsonArray;
+        if (embedded != null)
+            foreach (var p in embedded)
+            {
+                string pid = (string)p?["id"];
+                if (pid != null) users[pid] = ((string)p["names"]?["international"] ?? (string)p["name"] ?? pid).Trim();
+            }
+        foreach (var entry in runs)
+        {
+            var run = entry?["run"];
+            string id = (string)run?["id"];
+            if (string.IsNullOrEmpty(id)) continue;
+            string status = (string)run["status"]?["status"];
+            if (status != null && status != "verified") continue;
+            double? secs = run["times"]?["primary_t"]?.GetValue<double>();
+            if (secs == null || secs <= 0) continue;
+            var players = new List<Player>();
+            if (run["players"] is JsonArray ps)
+                foreach (var p in ps)
+                {
+                    if ((string)p?["rel"] == "guest")
+                    {
+                        string gn = ((string)p["name"] ?? "").Trim();
+                        if (gn.Length > 0) players.Add(new Player("", gn));
+                    }
+                    else if ((string)p?["id"] is { Length: > 0 } uid)
+                        players.Add(new Player(uid, users.TryGetValue(uid, out string n) ? n : uid));
+                }
+            if (players.Count == 0) continue;
+            list.Add(new SrcRun(id, categoryId, players, (long)Math.Round(secs.Value * 1000), ((string)run["date"] ?? "").Trim(),
+                                ((string)run["weblink"] ?? "").Trim()));
+        }
+        return list;
+    }
+
+    // --- storage ------------------------------------------------------------------
+
+    /// Replaces a category's stored runs with `runs` (one transaction).
+    public void Store(string categoryId, IEnumerable<SrcRun> runs)
+    {
+        using var c = _store.Open();
+        using var tx = c.BeginTransaction();
+        using (var del = c.CreateCommand())
+        {
+            del.Transaction = tx;
+            del.CommandText = "DELETE FROM speedrun_runs WHERE category_id = $c";
+            del.Parameters.AddWithValue("$c", categoryId);
+            del.ExecuteNonQuery();
+        }
+        foreach (var r in runs)
+        {
+            using var ins = c.CreateCommand();
+            ins.Transaction = tx;
+            ins.CommandText = @"INSERT OR REPLACE INTO speedrun_runs (src_run_id, category_id, players, time_ms, date, weblink, synced)
+                                VALUES ($i, $c, $p, $t, $d, $w, $s)";
+            ins.Parameters.AddWithValue("$i", r.Id);
+            ins.Parameters.AddWithValue("$c", categoryId);
+            ins.Parameters.AddWithValue("$p", JsonSerializer.Serialize(r.Players.Select(p => new { id = p.Id, name = p.Name })));
+            ins.Parameters.AddWithValue("$t", r.TimeMs);
+            ins.Parameters.AddWithValue("$d", r.Date);
+            ins.Parameters.AddWithValue("$w", r.Weblink);
+            ins.Parameters.AddWithValue("$s", _now());
+            ins.ExecuteNonQuery();
+        }
+        tx.Commit();
+    }
+
+    public List<SrcRun> Runs(string categoryId)
+    {
+        var list = new List<SrcRun>();
+        using var c = _store.Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT src_run_id, players, time_ms, date, weblink FROM speedrun_runs WHERE category_id = $c ORDER BY time_ms, src_run_id";
+        cmd.Parameters.AddWithValue("$c", categoryId ?? "");
+        using var r = cmd.ExecuteReader();
+        while (r.Read())
+        {
+            var players = new List<Player>();
+            foreach (var p in JsonNode.Parse(r.GetString(1)) as JsonArray ?? new JsonArray())
+                players.Add(new Player((string)p["id"] ?? "", (string)p["name"] ?? ""));
+            list.Add(new SrcRun(r.GetString(0), categoryId, players, r.GetInt64(2), r.GetString(3), r.GetString(4)));
+        }
+        return list;
+    }
+
+    // --- the poll -----------------------------------------------------------------
+
+    /// Reads every published category that follows speedrun.com and stores
+    /// its runs. A category whose read fails keeps what it had; the first
+    /// error is rethrown after the others are done. Returns what it did.
+    public async Task<List<string>> Poll(HttpClient http, Categories categories, TimeSpan? pause = null)
+    {
+        var done = new List<string>();
+        var wanted = categories.Published().Where(c => c.Source.Length > 0).ToList();
+        if (wanted.Count == 0) return done;
+        var targets = Targets(await Get(http, "https://www.speedrun.com/api/v1/games/" + Categories.SpeedrunGame + "/categories?embed=variables"))
+            .ToDictionary(t => t.Src, t => t);
+        Exception first = null;
+        foreach (var cat in wanted)
+        {
+            if (!targets.TryGetValue(cat.Source, out var t)) continue;
+            try
+            {
+                if (pause is { } p && done.Count > 0) await Task.Delay(p);
+                string url = "https://www.speedrun.com/api/v1/leaderboards/" + Categories.SpeedrunGame + "/category/" + Uri.EscapeDataString(t.Category) +
+                             "?embed=players&top=" + TopRanks + (t.Variable != null ? "&var-" + Uri.EscapeDataString(t.Variable) + "=" + Uri.EscapeDataString(t.Value) : "");
+                var runs = Parse(await Get(http, url), cat.Id);
+                Store(cat.Id, runs);
+                done.Add(cat.Id + ": " + runs.Count + " run(s)");
+            }
+            catch (Exception ex) { first ??= ex; }
+        }
+        if (first != null) throw new InvalidOperationException("speedrun.com runs: " + first.Message + " (" + done.Count + " read)", first);
+        return done;
+    }
+
+    /// How many places a leaderboard read asks for (the API's default is 3).
+    public const int TopRanks = 1000;
+
+    private static async Task<JsonNode> Get(HttpClient http, string url)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, url);
+        req.Headers.UserAgent.ParseAdd("ForestSite/1.0 (+https://forest.deter.cloud)");
+        using var res = await http.SendAsync(req);
+        res.EnsureSuccessStatusCode();
+        return JsonNode.Parse(await res.Content.ReadAsStringAsync());
+    }
+
+    // --- the merge (pure) ---------------------------------------------------------
+
+    /// One row of a merged board. Source: "tool" (a tool run, with its
+    /// AttemptId; SrcUrl set when the runner has a verified speedrun.com run
+    /// too) or "speedrun.com" (final time only).
+    public sealed class MergedRow
+    {
+        public int Rank;
+        public string Source = "tool";
+        public string AttemptId = "";
+        public string RunnerId = "";     // the tool runner, "" for an unlinked speedrun.com one
+        public string SrcPlayerId = "";
+        public string Name = "";
+        public long TimerMs;
+        public long SetMs;               // unix ms (tool runs); 0 for speedrun.com
+        public string Date = "";         // speedrun.com's date
+        public string SrcRunId = "";
+        public string SrcUrl = "";
+        public string Verdict = "";
+        public int RankWhenSet;
+        public long[] SplitsMs = new long[0];
+    }
+
+    /// A tool run of a board (its best per runner).
+    public sealed record ToolRun(string AttemptId, string RunnerId, string Name, long TimerMs, long SetMs, string Verdict, int RankWhenSet, long[] SplitsMs);
+
+    /// Ranks speedrun.com's runs in with the tool runs: one row per runner,
+    /// their best time. A speedrun.com player linked to a tool runner (`link`:
+    /// player id -> runner id, or null) is that runner: their row is the tool
+    /// run when it is as fast as their best speedrun.com run (a tie goes to
+    /// the tool), with the speedrun.com run's link kept, and the name is
+    /// speedrun.com's; a faster speedrun.com run is their row otherwise.
+    /// An unlinked speedrun.com player is a row of their own (a guest by
+    /// name); a run with several players is a row for each. Ties share a rank
+    /// (tool before speedrun.com, then by id).
+    public static List<MergedRow> Merge(IEnumerable<ToolRun> tool, IEnumerable<SrcRun> src, Func<string, string> link)
+    {
+        var rows = new Dictionary<string, MergedRow>();
+        foreach (var t in tool)
+            rows["t:" + t.RunnerId] = new MergedRow
+            {
+                Source = "tool", AttemptId = t.AttemptId, RunnerId = t.RunnerId, Name = t.Name, TimerMs = t.TimerMs, SetMs = t.SetMs,
+                Verdict = t.Verdict, RankWhenSet = t.RankWhenSet, SplitsMs = t.SplitsMs,
+            };
+        // Each speedrun.com player's best run (by time, then run id).
+        var best = new Dictionary<string, (SrcRun run, Player player)>();
+        foreach (var r in src.OrderBy(r => r.TimeMs).ThenBy(r => r.Id, StringComparer.Ordinal))
+            foreach (var p in r.Players)
+            {
+                string key = p.Id.Length > 0 ? "u:" + p.Id : "g:" + p.Name.ToLowerInvariant();
+                if (!best.ContainsKey(key)) best[key] = (r, p);
+            }
+        foreach (var (key, (r, p)) in best.OrderBy(kv => kv.Key, StringComparer.Ordinal))
+        {
+            string runner = p.Id.Length > 0 ? link?.Invoke(p.Id) : null;
+            if (!string.IsNullOrEmpty(runner) && rows.TryGetValue("t:" + runner, out var own))
+            {
+                own.Name = p.Name;
+                own.SrcPlayerId = p.Id;
+                own.SrcRunId = r.Id;
+                own.SrcUrl = r.Weblink;
+                if (r.TimeMs < own.TimerMs)
+                    rows["t:" + runner] = new MergedRow
+                    {
+                        Source = "speedrun.com", RunnerId = runner, SrcPlayerId = p.Id, Name = p.Name, TimerMs = r.TimeMs, Date = r.Date,
+                        SrcRunId = r.Id, SrcUrl = r.Weblink,
+                    };
+                continue;
+            }
+            rows[(string.IsNullOrEmpty(runner) ? "s:" : "t:") + (string.IsNullOrEmpty(runner) ? key : runner)] = new MergedRow
+            {
+                Source = "speedrun.com", RunnerId = runner ?? "", SrcPlayerId = p.Id, Name = p.Name, TimerMs = r.TimeMs, Date = r.Date,
+                SrcRunId = r.Id, SrcUrl = r.Weblink,
+            };
+        }
+        var list = rows.Values
+            .OrderBy(r => r.TimerMs).ThenBy(r => r.Source == "tool" ? 0 : 1)
+            .ThenBy(r => r.Source == "tool" ? r.AttemptId : r.SrcRunId, StringComparer.Ordinal).ToList();
+        for (int i = 0; i < list.Count; i++)
+            list[i].Rank = i > 0 && list[i].TimerMs == list[i - 1].TimerMs ? list[i - 1].Rank : i + 1;
+        return list;
+    }
+
+    /// The runs for a category's board, merged with `tool`.
+    public List<MergedRow> MergedBoard(string categoryId, IEnumerable<ToolRun> tool) => Merge(tool, Runs(categoryId), _link);
+
+    public static string Iso(long ms) =>
+        DateTimeOffset.FromUnixTimeMilliseconds(ms).UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
+}

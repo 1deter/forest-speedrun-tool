@@ -554,10 +554,15 @@ CREATE TABLE IF NOT EXISTS allowed_code (
 
     /// The same board for the site's /category page: every runner (up to
     /// OfficialRead runs read), the category's name and difficulties.
-    public object CategoryBoardView(string categoryId, string difficulty, string view, string runner)
+    ///
+    /// `speedrun` (T-0639, opt-in): the best view also lists speedrun.com's
+    /// verified runs, ranked in with the tool runs (one row per runner); null
+    /// = the board as it was.
+    public object CategoryBoardView(string categoryId, string difficulty, string view, string runner, SpeedrunRuns speedrun = null)
     {
         var b = CategoryBoardOf(categoryId, difficulty, view, runner, OfficialRead);
         if (b == null) return null;
+        if (speedrun != null && b.Board.View == CategoryBoard.Top) return MergedView(b, speedrun, runner);
         object Run(CategoryRun r) => r == null ? null : new
         {
             rank = r.Rank, id = r.AttemptId, runner = r.RunnerId, name = r.Name, timerMs = r.TimerMs, at = Iso(r.SetMs),
@@ -569,6 +574,31 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             id = d.CategoryId, name = b.Category.Name, difficulty = d.Difficulty, difficulties = b.Offered, view = d.View,
             runners = d.Runners, spawn = d.SuggestedSpawn, spawnName = d.SuggestedSpawn.Length > 0 ? PlaneSites.NameOf(d.SuggestedSpawn) : "",
             you = Run(d.You), runs = d.Runs.Select(Run).ToList(),
+        };
+    }
+
+    private object MergedView(BoardOf b, SpeedrunRuns speedrun, string runner)
+    {
+        var d = b.Board;
+        var tool = d.Runs.Select(r => new SpeedrunRuns.ToolRun(r.AttemptId, r.RunnerId, r.Name, r.TimerMs, r.SetMs, r.Verdict, r.RankWhenSet, r.SplitsMs));
+        var rows = speedrun.MergedBoard(d.CategoryId, tool);
+        object Row(SpeedrunRuns.MergedRow r) => r == null ? null : r.Source == "tool"
+            ? new
+            {
+                rank = r.Rank, source = r.Source, id = r.AttemptId, runner = r.RunnerId, name = r.Name, timerMs = r.TimerMs, at = Iso(r.SetMs),
+                rankWhenSet = r.RankWhenSet, verdict = r.Verdict, srcRun = r.SrcRunId, srcUrl = r.SrcUrl,
+            }
+            // speedrun.com's: the final time only - no replay, verdict or splits.
+            : new
+            {
+                rank = r.Rank, source = r.Source, id = "", runner = r.RunnerId, name = r.Name, timerMs = r.TimerMs, at = r.Date,
+                rankWhenSet = 0, verdict = "", srcRun = r.SrcRunId, srcUrl = r.SrcUrl,
+            };
+        return new
+        {
+            id = d.CategoryId, name = b.Category.Name, difficulty = d.Difficulty, difficulties = b.Offered, view = d.View,
+            runners = rows.Count, spawn = d.SuggestedSpawn, spawnName = d.SuggestedSpawn.Length > 0 ? PlaneSites.NameOf(d.SuggestedSpawn) : "",
+            you = Row(runner == null ? null : rows.FirstOrDefault(r => r.RunnerId == runner)), runs = rows.Select(Row).ToList(),
         };
     }
 

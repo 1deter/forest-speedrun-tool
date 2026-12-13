@@ -45,6 +45,8 @@ string adminToken = Environment.GetEnvironmentVariable("FOREST_ADMIN_TOKEN") ?? 
 string originSecret = Environment.GetEnvironmentVariable("FOREST_ORIGIN_SECRET") ?? "";
 var store = new Store(dataDir);
 var categories = new Categories(store);
+// speedrun.com's verified runs (T-0639). No link store yet (T-0653): nobody is linked.
+var speedrunRuns = new SpeedrunRuns(store, _ => null);
 var bot = new BotSettings(store);
 string botToken = Environment.GetEnvironmentVariable("FOREST_BOT_TOKEN") ?? "";
 var runs = new Runs(store, c => categories.IsPublished(c));
@@ -264,6 +266,22 @@ if (Environment.GetEnvironmentVariable("FOREST_SRC_SYNC") != "off")
             }
             catch (Exception ex) { app.Logger.LogWarning("speedrun.com sync failed: {m}", ex.Message); }
             await Task.Delay(TimeSpan.FromDays(1));
+        }
+    });
+    // speedrun.com's verified runs (T-0639): a minute after start, then every 6 h.
+    // A network error is logged and the stored runs stay.
+    _ = Task.Run(async () =>
+    {
+        await Task.Delay(TimeSpan.FromMinutes(1));
+        while (true)
+        {
+            try
+            {
+                var done = await speedrunRuns.Poll(srcHttp, categories, TimeSpan.FromSeconds(1));
+                app.Logger.LogInformation("speedrun.com runs: {d}", done.Count == 0 ? "none to read" : string.Join("; ", done));
+            }
+            catch (Exception ex) { app.Logger.LogWarning("speedrun.com runs failed: {m}", ex.Message); }
+            await Task.Delay(TimeSpan.FromHours(6));
         }
     });
 }
@@ -532,8 +550,9 @@ api.MapGet("/categories/{id}/board.txt", (HttpContext c, string id, string diffi
     if (Categories.Unchanged(c.Request.Headers.IfNoneMatch.ToString(), etag)) return Results.StatusCode(304);
     return Results.Text(text, "text/plain; charset=utf-8");
 }).RequireRateLimiting("read");
-api.MapGet("/categories/{id}/board", (string id, string difficulty, string view, string runner) =>
-    attempts.CategoryBoardView(id, difficulty, view, runner) is { } b ? Results.Json(b) : Problem(404, "no such board")).RequireRateLimiting("read");
+// ?speedrun=1 (opt-in, T-0639): speedrun.com's verified runs ranked in; without it the board is as it was.
+api.MapGet("/categories/{id}/board", (string id, string difficulty, string view, string runner, string speedrun) =>
+    attempts.CategoryBoardView(id, difficulty, view, runner, speedrun == "1" ? speedrunRuns : null) is { } b ? Results.Json(b) : Problem(404, "no such board")).RequireRateLimiting("read");
 api.MapGet("/categories/{id}/{version:int}", (string id, int version) =>
     Categories.View(categories.PublishedVersion(id, version)) is { } v ? Results.Json(v) : Problem(404, "no such category version")).RequireRateLimiting("read");
 
