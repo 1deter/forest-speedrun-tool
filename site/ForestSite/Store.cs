@@ -281,6 +281,12 @@ ON CONFLICT(id) DO UPDATE SET token_hash = $hash, name = $name WHERE runners.tok
     public string SrcName(string srcId) =>
         string.IsNullOrEmpty(srcId) ? "" : Scalar("SELECT src_name FROM src_links WHERE src_id = $s ORDER BY linked DESC LIMIT 1", ("$s", srcId)) as string ?? "";
 
+    /// The runner id a speedrun.com account is linked to, for the board's
+    /// merge (T-0639): the latest link of a runner not banned; null for none.
+    public string RunnerOfSrc(string srcId) =>
+        string.IsNullOrEmpty(srcId) ? null : Scalar(@"SELECT l.runner_id FROM src_links l JOIN runners r ON r.id = l.runner_id
+            WHERE l.src_id = $s AND r.banned = 0 ORDER BY l.linked DESC, l.runner_id LIMIT 1", ("$s", srcId)) as string;
+
     /// Whether any runner id is linked to the account.
     public bool SrcLinked(string srcId) => Exists("SELECT 1 FROM src_links WHERE src_id = $s", ("$s", srcId));
 
