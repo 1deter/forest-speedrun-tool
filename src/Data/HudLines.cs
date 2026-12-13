@@ -396,15 +396,6 @@ namespace ForestOverlay.Data
             return line.Length <= max ? line : line.Substring(0, max - 2) + "..";
         }
 
-        /// The line the game's message list shows (T-0601): nothing (null) for a
-        /// valid run - the code box names it - and the fitted line, with its
-        /// reason, once the run is flagged.
-        public static string RunLineShown(int attempt, string label, string version,
-            System.Collections.Generic.IList<string> flags, int sessionFlags, int max)
-        {
-            if (flags == null || flags.Count == 0) return null;
-            return RunLineFit(attempt, label, version, flags, sessionFlags, max);
-        }
 
         /// A flag cut for the HUD line, which must stay one grid cell
         /// (44 characters, T-0535): "the test bridge is on" -> "test bridge".
