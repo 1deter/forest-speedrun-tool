@@ -154,6 +154,20 @@ namespace ForestOverlay.Core
             else if (e.type == EventType.KeyDown && _open.Panel) _open.Key(e);
         }
 
+        /// The open panel's keys, read in the window module's own OnGUI before
+        /// its GUI.Window: IMGUI hands a key event to a window's function only
+        /// while that window has its focus, which the click that opened the
+        /// list does not always give (in-game check, 2026-12-13: the first
+        /// letters did nothing until a second click). Used here, so the
+        /// window's BeginFrame does not see them again.
+        public static void TakeKeys()
+        {
+            Event e = Event.current;
+            if (_open == null || e == null || e.type != EventType.KeyDown || !_open.Panel) return;
+            if (_open._drawnFrame < Time.frameCount - 1) return;   // its page is gone; BeginFrame closes it
+            _open.Key(e);
+        }
+
         // A key while this panel is open (T-0512). Esc is left to the window
         // (EscLeavesBox / the pause path), which closes the list with CloseAll.
         private void Key(Event e)

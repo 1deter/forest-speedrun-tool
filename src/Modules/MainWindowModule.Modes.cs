@@ -119,6 +119,7 @@ namespace ForestOverlay.Modules
             try { px = WinPx.Px(_launchRect); }
             finally { WinPx.K = 1f; }
             _launchId = windowId;
+            Dropdown.TakeKeys();   // an open list's letters, whatever panel has the focus (T-0512)
             Rect moved = GUI.Window(windowId, px, _launchFn, _title, frame);
             if (moved.x != px.x || moved.y != px.y) { _launchRect.x = moved.x / _f; _launchRect.y = moved.y / _f; }
 
