@@ -55,6 +55,17 @@
      an arrow; the add step is the in-place row only. No box inside a
      row: the name, the hold numbers, SIGN IN and OPEN are plain text at
      the right that you click. He likes the reset arrows.
+     Revision 4 (2026-12-13), the author's third review: Search stays;
+     everything that sends something online is on GENERAL, in one group
+     (the Runs tab's send switch(es), problem reports, the Discord post,
+     and deleting your data, I-0058) so it is clear in one place; a new
+     install is walked through those once, in one box with a tick each,
+     all off (today: two yes / no questions; every send setting already
+     defaults to off). KEY REMAPS: no heading (implicit); the + is a row
+     of its own with a line under it.
+     Proposed here, not his words: one switch for runs and attempts
+     (I-0065 option a). Not in the mock: "usage data" - the tool collects
+     none today, so there is nothing to offer a tick for.
      Each fact once: no describing paragraph; a row's words say what it
      does. Colours, sizes and spacing follow the frame mock. Names and
      keys are made up where the real ones do not matter. -->
@@ -109,6 +120,7 @@
   .lnk{font-weight:600}
   .x{display:inline-block;width:34px;text-align:right;color:var(--grey);font-size:20px;font-weight:400}
   .arr{color:var(--grey);margin:0 22px}
+  .tag{color:var(--grey);font-size:13px;letter-spacing:.05em;margin-left:14px;text-transform:uppercase}
   .r .more{color:var(--grey);font-size:14px;letter-spacing:.05em}
   .seg{display:flex;gap:4px}
   .seg span{border:1px solid #333;padding:5px 12px;font-size:14px;font-weight:600;letter-spacing:.04em;color:#ccc}
@@ -133,6 +145,7 @@
   <button data-s="addA">REMAPS: ADDING</button>
   <button data-s="general">GENERAL</button>
   <button data-s="signedout">GENERAL: NOT SIGNED IN</button>
+  <button data-s="first">FIRST START</button>
   <button data-s="practice">WITH THE PRACTICE FILE</button>
 </div>
 <div class="note" id="note"></div>
@@ -147,9 +160,10 @@
 var N={
  keys:"Revised. No HOLD word beside a key. A key you changed is yellow, and its reset is the small mark at the end of its row. The open-a-tab keys are their own subheading. The guard against restarting by accident says what it is and takes any number: a slider with a field. The free timer has UNDO SPLIT; START / STOP is the pause.",
  rebind:"Click a row and it turns yellow until you press the key; Esc leaves. No box, no words. Two rows on the same key turn red (here Next comparison and Search, both on /), and the arrow puts yours back.",
- controls:"KEY REMAPS: a key acts as another key, shown as an arrow. The x removes one, the + adds one.",
+ controls:"KEY REMAPS: no heading. The arrow reads as acts as; the x removes one; the + is its own row at the end, with a line under it. Any input works on either side: keys, mouse buttons, the wheel.",
  addA:"Adding: the + becomes a new row, yellow while it waits. Press the key, then the key it should act as.",
- general:"Signed in with speedrun.com: the name comes from there and follows a rename. No boxes inside rows; OPEN is text you click.",
+ general:"Everything that sends something online is here, in one group, moved from the Runs tab. All of it is off until you tick it. Signed in, the name comes from speedrun.com.",
+ first:"The first start of a new install: one box, a tick per thing it could send, all off, with what each one holds in grey. CONTINUE with nothing ticked sends nothing. Today this is two yes / no questions.",
  signedout:"Not signed in: click the name and type, the text grows from the right (the yellow bar is the caret). SIGN IN is text you click.",
  practice:"With the practice file, as you described: runs merge into practice, so there is one group and one Restart (a run restarts the way its spot does). How the merge itself works is still yours to design; this only shows the keys."
 };
@@ -171,14 +185,19 @@ function keys(s){var cap=s=='rebind',p=s=='practice';
  return '<div class="cols"><div>'+(p?pr+hold:runs+free+hold)+'</div><div>'+(p?free+ov+tabs:ov+tabs)+'</div></div>'}
 function controls(s){
  var rm=function(a,b){return row('<span><b style="font-weight:600">'+a+'</b><span class="arr">&rarr;</span><b style="font-weight:600">'+b+'</b></span>','<span class="x">&times;</span>')};
- var rows='<h3>A KEY ACTS AS ANOTHER KEY</h3>'+rm('WHEEL DOWN','SPACE')+rm('MOUSE 4','C');
- var add=s=='addA'?'<div class="r wait"><span><b style="font-weight:600">Q</b><span class="arr" style="color:var(--yellow)">&rarr;</span><b style="font-weight:600">&hellip;</b></span><span class="x"></span></div>':'<div class="r"><span></span><span class="x" style="color:#fff;font-size:24px">+</span></div>';
- return '<div class="w1">'+rows+add+'</div>'}
-function general(s){var out=s=='signedout';
- return '<div class="w1"><h3>RUNNER</h3>'+(out?row('Name','<span class="lnk" style="text-transform:none">deter<span style="color:var(--yellow)">|</span></span>')+row('speedrun.com','<span class="lnk">SIGN IN</span>')
+ var rows=rm('WHEEL DOWN','SPACE')+rm('MOUSE 4','C');
+ var add=s=='addA'?'<div class="r wait"><span><b style="font-weight:600">Q</b><span class="arr" style="color:var(--yellow)">&rarr;</span><b style="font-weight:600">&hellip;</b></span><span class="x"></span></div>':'<div class="r" style="justify-content:center"><span style="font-size:24px;font-weight:400">+</span></div>';
+ return '<div class="w1" style="border-bottom:1px solid var(--line)">'+rows+add+'</div>'}
+function general(s){var out=(s=='signedout'||s=='first');
+ var h='<div class="w1"><h3>RUNNER</h3>'+(out?row('Name','<span class="lnk" style="text-transform:none">deter<span style="color:var(--yellow)">|</span></span>')+row('speedrun.com','<span class="lnk">SIGN IN</span>')
    :row('Name','<span><span style="color:var(--grey);font-size:13px;letter-spacing:.06em;margin-right:16px">SPEEDRUN.COM</span><span class="lnk" style="text-transform:none">deter</span></span>')+row('My runs on the website','<span class="lnk">OPEN</span>'))
- +row('Post my personal bests to Discord','<span class="ck on"></span>')
- +'<h3>UPDATES</h3>'+row('Check online at startup','<span class="ck on"></span>')+row('Refresh lists automatically','<span class="ck on"></span>')+row('Test versions','<span class="ck"></span>')+'</div>'}
+ +'<h3>SENDS TO THE WEBSITE</h3>'+row('My runs','<span class="ck'+(out?'':' on')+'"></span>')+row('Problem reports','<span class="ck'+(out?'':' on')+'"></span>')+row('My personal bests to Discord','<span class="ck"></span>')+row('Delete my runs from the website','<span class="lnk">DELETE</span>')
+ +'<h3>UPDATES</h3>'+row('Check online at startup','<span class="ck on"></span>')+row('Refresh lists automatically','<span class="ck on"></span>')+row('Test versions','<span class="ck"></span>')+'</div>';
+ if(s=='first')h+='<div class="dlg" style="top:250px;width:760px"><h4>Send to the website?</h4>'
+  +'<div class="r" style="border-top:none"><span>My runs<span class="tag">OTHERS SEE YOUR NAME, TIMES, ROUTE</span></span><span class="ck"></span></div>'
+  +'<div class="r"><span>Problem reports<span class="tag">LOGS, SETTINGS, NAME. NO SAVE FILES</span></span><span class="ck"></span></div>'
+  +'<div class="ft"><span style="color:var(--grey);font-size:14px;letter-spacing:.05em">CHANGE LATER: SETTINGS, GENERAL</span><span>CONTINUE</span></div></div>';
+ return h}
 function show(s){
  if(!N[s])s='keys';var q=function(i){return document.getElementById(i)};
  var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
@@ -187,7 +206,7 @@ function show(s){
  q('tabs').style.fontSize=p?'30px':'40px';q('tabs').style.gap=p?'34px':'52px';
  q('tabs').innerHTML=T.map(function(t){return '<span'+(t=='SETTINGS'?' class="sel"':'')+'>'+t+'</span>'}).join('');
  var P=['KEYS','KEY REMAPS','GENERAL'];if(p)P=P.concat(['PERFORMANCE','LOADS','PAINT']);
- var cur=(s=='controls'||s=='addA'||s=='addB')?'KEY REMAPS':(s=='general'||s=='signedout')?'GENERAL':'KEYS';
+ var cur=(s=='controls'||s=='addA'||s=='addB')?'KEY REMAPS':(s=='general'||s=='signedout'||s=='first')?'GENERAL':'KEYS';
  q('sub').innerHTML=P.map(function(t){return '<span'+(t==cur?' class="sel"':'')+'>'+t+'</span>'}).join('')+(cur=='KEYS'?'<span class="rt">RESET ALL KEYS</span>':'');
  q('body').innerHTML=cur=='KEYS'?keys(s):cur=='GENERAL'?general(s):controls(s);
 }

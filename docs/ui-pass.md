@@ -76,7 +76,7 @@ says otherwise.
 | 0.2 Runs: the category list (`Modules/RunsTabModule.Quick`) | baseline. Groups, RECORD / BY / MY BEST / RUNS, LAST PLAYED tag | T-0594, `docs/mocks/T-0594.html`; gamepad T-0700 |
 | 0.3 Runs: the category page - crumb, name, RULES, PLAY, setup row, spawn map | baseline | T-0594, T-0605, `docs/mocks/T-0622-categories.html` |
 | 0.4 Runs: the board and the picked run, Compare to, SRC rows | baseline; an empty board has its own mock | T-0545, T-0639 (`docs/mocks/T-0639.html`), `docs/mocks/empty-board.html`, `docs/mocks/T-0545-watch.html` (Watch: not built) |
-| 0.5 Runs: the two switches on BACK's line, the Upload and Problem reports folds (`Modules/RunsTabModule`) | todo. Two "send to the website" switches that can disagree | I-0065, I-0058 |
+| 0.5 Runs: the two switches on BACK's line, the Upload and Problem reports folds (`Modules/RunsTabModule`) | moves to Settings > GENERAL (author, 2026-12-13; system 4's mock rev 4) | I-0065, I-0058 |
 
 ### 1. The HUD in play
 
@@ -229,8 +229,8 @@ After v1 (I-0084): an OBS source; mouse movement.
 | 4.5 Network, the runner name | todo | |
 | 4.6 Performance, Loads and savestates, Paint (practice file's folds) | todo, with 8 | |
 
-Mock: `docs/mocks/T-0712-settings.html` rev 3 (2026-12-13; rev 1a
-critiqued by forest-ux, revs 2 and 3 are the author's reviews applied),
+Mock: `docs/mocks/T-0712-settings.html` rev 4 (2026-12-13; rev 1a
+critiqued by forest-ux, revs 2 to 4 are the author's reviews applied),
 in review.
 The folds become a row of pages under the tab row (KEYS, KEY REMAPS,
 GENERAL; the practice file adds PERFORMANCE, LOADS, PAINT - not drawn,
@@ -270,7 +270,26 @@ amount of text on the screen and convey it through the design":
 - No box nested in a row: the name, the hold numbers, SIGN IN and OPEN
   are plain text at the right that is clicked (the name fills from the
   right as it is typed).
+
+His third review (2026-12-13), applied in rev 4:
+- Search stays (a runner who cannot find a feature searches for it).
+- Everything that sends something online is in one place, GENERAL: the
+  Runs tab's send switches, problem reports and what else was there move
+  here (frame 0.5), beside the update checks, "so it's clear".
+- A new install is walked through those options once, in one box, a
+  tick for each, all off by default ("disabled by default is best
+  practice"; he named GDPR and is unsure how the data side works).
+  Checked in the code: SendRuns, SendRunAttempts, SendProblems and
+  PostPbsToDiscord already default to off and are asked once (T-0457),
+  as two yes / no questions; CheckAtStartup and RefreshAutomatically
+  default to on and only fetch. The tool collects no usage data.
+- KEY REMAPS: no heading (implicit); the + is a row with a line under
+  it; every input can be remapped (keys, mouse buttons, the wheel).
 - More feedback on other frames to come.
+
+Proposed in rev 4, not his words: one switch for runs and attempts
+(I-0065, option a); a Delete my runs row (I-0058). Open: whether he
+wants usage data collected at all (it would be a new feature).
 
 What the HUD fold holds that neither this mock nor the Edit HUD mock
 places yet (for T-0743 to place, or the author to drop): Sizes follow
