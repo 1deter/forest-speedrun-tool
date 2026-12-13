@@ -86,7 +86,7 @@ namespace ForestOverlay.Modules
         {
             if (!OfficialRunsAllowed) return -1;
             RunCategory cat = Picked;
-            if (cat == null || !cat.StartsAsNewGame) return -1;
+            if (cat == null || (!cat.StartsAsNewGame && !SpotStart.HasRunSpot(cat))) return -1;
             return TimerMs();
         }
 
@@ -94,6 +94,7 @@ namespace ForestOverlay.Modules
         {
             if (!OfficialRunsAllowed) return;   // the practice file's own F7 acts then
             RunCategory cat = Picked;
+            if (SpotStart.HasRunSpot(cat)) { StartSpotCategory("F7"); return; }   // T-0638
             if (cat == null || !cat.StartsAsNewGame) return;
             StartNewGame("F7");
         }
@@ -179,6 +180,7 @@ namespace ForestOverlay.Modules
                 if (!OfficialRunsAllowed) return PackBlockedText.text;
                 RunCategory cat = Picked;
                 if (cat == null) return "Pick a category first.";
+                if (SpotStart.HasRunSpot(cat)) return "";   // T-0638: Play loads its official run save
                 if (!cat.StartsAsNewGame) return NewGamePick.NoNewGame;
                 RefreshNewGamePick();
                 return NewGamePick.BlockedReason(cat, _ngDifficulty, _ngSpawn) ?? "";
@@ -186,7 +188,7 @@ namespace ForestOverlay.Modules
         }
 
         /// A start's load is under way (Start is greyed).
-        public bool StartBusy { get { return (Ctx.RunStart != null && Ctx.RunStart.Busy) || _spotStarting; } }
+        public bool StartBusy { get { return (Ctx.RunStart != null && Ctx.RunStart.Busy) || _spotStarting || _spotFetching; } }
 
         /// An attempt is open (Start reads Reset; the comparison is locked).
         public bool AttemptOpen { get { return _attemptOpen; } }
@@ -202,6 +204,7 @@ namespace ForestOverlay.Modules
         {
             RunCategory cat = Picked;
             if (cat != null && cat.StartsAsNewGame) StartNewGame("button");
+            else if (SpotStart.HasRunSpot(cat)) StartSpotCategory("button");   // T-0638
         }
 
         /// The last attempt's report: only its NOT OK findings, one line each
@@ -274,6 +277,13 @@ namespace ForestOverlay.Modules
             NewGamePick.ParseBridgeArgs(words, out idOrName, out difficulty, out spawn);
             RunCategory cat = idOrName.Length == 0 ? Picked : RunCategory.Find(_categories, idOrName);
             if (cat == null) return "no category '" + idOrName + "'";
+            if (SpotStart.HasRunSpot(cat))
+            {
+                // T-0638: a run-spot category takes no difficulty or spawn - its save sets both.
+                if (difficulty.Length > 0 || spawn.Length > 0) return "'" + cat.Name + "' starts from its run spot's save - no difficulty or spawn";
+                if (!PickCategory(cat)) return "cannot pick '" + cat.Name + "' (an attempt is open - abort or finish it first)";
+                return StartSpotCategory("bridge");
+            }
             if (!cat.StartsAsNewGame) return "'" + cat.Name + "' does not start as a new game";
             if (!PickCategory(cat)) return "cannot pick '" + cat.Name + "' (an attempt is open - abort or finish it first)";
             // The bridge is not the runner: what it names (and the first site, when nothing is picked) is used
@@ -318,7 +328,7 @@ namespace ForestOverlay.Modules
                 Ctx.Notice.Show("Run not started - run starts did not set up in this game. Restart the game; if it stays, tell the author.", 7f);
                 return "refused: run starts did not set up in this game";
             }
-            if (Ctx.RunStart.Busy || _spotStarting) return "refused: a start is already running";
+            if (Ctx.RunStart.Busy || _spotStarting || _spotFetching) return "refused: a start is already running";
 
             string menu = MenuClose.IfOpen();
             if (menu.Length > 0) Ctx.Log.LogInfo("Run mode: " + menu + ".");

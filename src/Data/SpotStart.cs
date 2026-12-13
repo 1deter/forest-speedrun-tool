@@ -1,0 +1,87 @@
+using System;
+using System.Collections.Generic;
+
+namespace ForestOverlay.Data
+{
+    // ------------------------------------------------------------------
+    // A run-spot category's start with the run file alone (T-0638; author
+    // 2026-12-12, decisions.md *A run-spot category starts from the quick
+    // start's Play*): Play loads the category's official run save through
+    // the game's own load. The save comes from the site's copy of the
+    // category's community run spot (GET /api/spots/<spot>/foseg, a
+    // SegmentBundle with the route's start state), kept on disk for the
+    // next start, and is used only when its SHA-256 is the category's
+    // `starthash` - the same check the site makes on the attempt's chain.
+    //
+    // The run is timed as a run spot always was (docs/run-mode.md *A run
+    // spot's timer*): the spot's own start trigger (none or a manual one =
+    // the first input) and its checkpoints as splits; the category's `end`
+    // ends it, as for every official run (T-0536). Pure, tested.
+    // ------------------------------------------------------------------
+    public static class SpotStart
+    {
+        /// The category can start from its official run spot: it names the
+        /// spot and the start state's hash.
+        public static bool HasRunSpot(RunCategory c)
+        {
+            return c != null && !c.StartsAsNewGame && c.Spot.Length > 0 && c.StartHash.Length > 0;
+        }
+
+        /// The cache file's name for a category's spot (under run-starts/).
+        public static string CacheName(RunCategory c)
+        {
+            string id = c != null ? c.Spot : "";
+            System.Text.StringBuilder sb = new System.Text.StringBuilder();
+            for (int i = 0; i < id.Length; i++)
+            {
+                char ch = id[i];
+                sb.Append(char.IsLetterOrDigit(ch) || ch == '-' || ch == '_' ? ch : '_');
+            }
+            return (sb.Length > 0 ? sb.ToString() : "spot") + SegmentBundle.Extension;
+        }
+
+        /// From a .foseg as the site serves it: the preset to load and the
+        /// segment the run is timed by. Null, with `error` (runner-facing,
+        /// no full stop), when it is not the category's official save.
+        public static RunPreset Read(string bundleText, RunCategory c, out Segment seg, out string error)
+        {
+            seg = null;
+            error = null;
+            if (!HasRunSpot(c)) { error = "this category has no official run spot"; return null; }
+            string why;
+            SegmentBundle b = SegmentBundle.Parse(bundleText, out why, new List<string>());
+            if (b == null || b.Segment == null) { error = "the site's copy of the run spot could not be read (" + (why ?? "no segment") + ")"; return null; }
+            if (string.IsNullOrEmpty(b.StartState)) { error = "the site has no game save for this category's run spot yet"; return null; }
+            SavestateFile f = SavestateFile.Parse(b.StartState, out why);
+            if (f == null) { error = "the run spot's game save could not be read (" + why + ")"; return null; }
+            if (!f.IsPreset) { error = "the run spot's start is not a game save"; return null; }
+            RunPreset p = RunPreset.From(f);
+            if (!string.Equals(p.Hash, c.StartHash, StringComparison.OrdinalIgnoreCase))
+            {
+                error = "the site's game save for this category is not its official one (" + Short(p.Hash) + ", the category names " + Short(c.StartHash) + ")";
+                return null;
+            }
+            seg = Timed(b.Segment, c);
+            p.Name = c.Name;
+            return p;
+        }
+
+        /// The segment the run is timed by: the spot's start (none or manual =
+        /// the first input), its checkpoints, the category's end; named after the
+        /// category and the spot's id, its start state the category's hash.
+        public static Segment Timed(Segment spot, RunCategory c)
+        {
+            Segment s = spot ?? new Segment();
+            s.Id = c.Spot;
+            if (s.Name.Length == 0) s.Name = c.Name;
+            s.RunCategory = c.Name;
+            s.StartState = c.StartHash;
+            if (!s.Start.IsSet || s.Start.Kind == TriggerKind.Manual)
+                TriggerParser.Parse("event " + TriggerParser.FirstInput, out s.Start);
+            TriggerParser.Parse(c.EndTrigger, out s.End);
+            return s;
+        }
+
+        private static string Short(string h) { return string.IsNullOrEmpty(h) ? "none" : h.Substring(0, Math.Min(12, h.Length)); }
+    }
+}
