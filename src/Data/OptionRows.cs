@@ -21,14 +21,96 @@ namespace ForestOverlay.Data
             return count == 2 ? 1 - index : index;
         }
 
-        /// The game's choices as the dropdown's rows, in the game's own order.
-        public static DropdownItem[] Items(IList<string> choices)
+        /// The game's choices as the dropdown's rows, in the game's own order, named for the row
+        /// (DisplayText); the game's strings and indexes are not touched.
+        public static DropdownItem[] Items(string rowName, IList<string> choices)
+        {
+            return Items(rowName, choices, null);
+        }
+
+        /// The list's items; `art` (by index, may be shorter or null) gives a choice a picture in place of
+        /// its text (the ghost tint list: a shaded cube of ours in the tint colour, T-0710; TINT n without one).
+        public static DropdownItem[] Items(string rowName, IList<string> choices, object[] art)
         {
             if (choices == null) return new DropdownItem[0];
             DropdownItem[] items = new DropdownItem[choices.Count];
-            for (int i = 0; i < items.Length; i++) items[i] = DropdownItem.Option(choices[i] ?? "");
+            for (int i = 0; i < items.Length; i++)
+            {
+                bool sw = art != null && i < art.Length && art[i] != null;
+                items[i] = DropdownItem.Option(sw ? "" : DisplayText(rowName, i, choices[i]));
+                if (sw) items[i].Art = art[i];
+            }
             return items;
         }
+
+        /// A colour (0-1 channels, clamped) as 0xRRGGBB.
+        public static int Rgb(float r, float g, float b)
+        {
+            return (Byte(r) << 16) | (Byte(g) << 8) | Byte(b);
+        }
+
+        private static int Byte(float v)
+        {
+            if (!(v > 0f)) return 0;   // NaN too
+            if (v >= 1f) return 255;
+            return (int)System.Math.Round(v * 255f);
+        }
+
+        /// How much the ghost tint swatch's _TintColor is raised: the game's shader draws it about ten
+        /// times darker than the setting's colour (game-notes, T-0710); the author wants the game's own
+        /// image, just clearer.
+        public const float SwatchBoost = 3f;
+
+        /// One colour channel of the swatch raised by SwatchBoost (0 and below stay 0; NaN reads 0).
+        public static float Boost(float v)
+        {
+            return v > 0f ? v * SwatchBoost : 0f;
+        }
+
+        /// What the row's choice `index` (the game's text `item`) is called on screen. WINDOW MODE:
+        /// the display row maps by index (0 fullscreen, 1 windowed, 2 the added borderless; its own
+        /// items read ON / OFF). GHOST BUILDING TINT: its items are 0-3, shown as TINT 1-4 (the
+        /// colours are not known to the plugin, T-0701). Every other row: the game's text.
+        public static string DisplayText(string rowName, int index, string item)
+        {
+            if (IsDisplayRow(rowName))
+            {
+                if (index == 0) return "FULLSCREEN";
+                if (index == 1) return "WINDOWED";
+                if (index == 2) return "BORDERLESS";
+            }
+            else if (IsTintRow(rowName) && index >= 0) return "TINT " + (index + 1);
+            return item ?? "";
+        }
+
+        /// The display mode row (object "Option - Fullscreen").
+        public static bool IsDisplayRow(string rowName)
+        {
+            return string.Equals(Name(rowName), "Fullscreen", System.StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// The ghost building tint row (object "Option - Ghost Tint").
+        public static bool IsTintRow(string rowName)
+        {
+            return string.Equals(Name(rowName), "Ghost Tint", System.StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// The row's name label as we show it, null to leave the game's: the display row is
+        /// WINDOW MODE (it offers three modes, not ON / OFF).
+        public static string Title(string rowName)
+        {
+            return IsDisplayRow(rowName) ? "WINDOW MODE" : null;
+        }
+
+        /// A row that shows a colour swatch under its value: our box is not drawn over it
+        /// (the object's swatch children, or the tint row by name).
+        public static bool IsSwatchRow(string rowName, bool hasSwatchChild)
+        {
+            return hasSwatchChild || IsTintRow(rowName);
+        }
+
+        /// Whether the row's box shows a caret: a two-choice row is a button, it flips on a click.
+        public static bool HasCaret(int count) { return count > 2; }
 
         /// The row whose box holds (px, py), -1 for none; boxes are x / y / w / h, rows not
         /// shown are skipped. The first match wins.
@@ -39,21 +121,19 @@ namespace ForestOverlay.Data
             return -1;
         }
 
-        /// Rows the game keeps as it has them until T-0698 is answered: the colour swatch row
-        /// (object "Option - Ghost Tint", items 0-3, two swatch Cube children) and Language
-        /// (NGUI's own list, no arrows). Named by the confirmed object name, or the swatch child.
-        public static bool LeftToTheGame(string objectName, bool hasSwatchChild)
-        {
-            if (hasSwatchChild) return true;
-            string n = Name(objectName);
-            return string.Equals(n, "Ghost Tint", System.StringComparison.OrdinalIgnoreCase)
-                || string.Equals(n, "Language", System.StringComparison.OrdinalIgnoreCase);
-        }
-
         /// True when the module has drawn within `lapse` frames: only then may it hold a press or a list.
         public static bool Fresh(int stampFrame, int nowFrame, int lapse)
         {
             return nowFrame - stampFrame >= 0 && nowFrame - stampFrame <= lapse;
+        }
+
+        /// The game's own title of a renamed row: the first text read that is not ours, kept for good
+        /// (a later read may be our own name, which Uninstall must never put back).
+        public static string GameTitle(string captured, string read, string ours)
+        {
+            if (captured != null) return captured;
+            if (read == null || string.Equals(read, ours)) return null;
+            return read;
         }
 
         /// Whether the game's choices are still the ones the list was opened with (a language change replaces them).

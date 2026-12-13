@@ -539,7 +539,7 @@ namespace ForestOverlay.Modules
             float ax = 0f;
             if (!v.IsOwn)
             {
-                string cl = comparing ? "COMPARING ✓" : "COMPARE";
+                string cl = comparing ? "COMPARING" : "COMPARE";
                 float cwid = WidthOf(cl, St(14, TextAnchor.MiddleLeft, CWhite)) + 4f;
                 bool was = GUI.enabled;
                 GUI.enabled = was && !cmpLocked;

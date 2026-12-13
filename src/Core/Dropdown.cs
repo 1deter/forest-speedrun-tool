@@ -355,7 +355,8 @@ namespace ForestOverlay.Core
                     bool cur = i == _selected;
                     if (i == hot) Fill(row, new Color(1f, 1f, 1f, 0.06f));
                     if (cur) Fill(new Rect(row.x, row.y + 3f, 3f, row.height - 6f), UiKit.Accent);
-                    WinPx.Label(new Rect(row.x + DropdownMath.PadX, row.y, row.width - DropdownMath.PadX * 2f, row.height), _text[i],
+                    float cx = Chip(i, row.x + DropdownMath.PadX, row.y, row.height);
+                    WinPx.Label(new Rect(cx, row.y, row.xMax - DropdownMath.PadX - cx, row.height), _text[i],
                                 i == hot ? _rowHover : cur ? _rowCur : _row);
                     if (_mark[i].text.Length > 0)
                         WinPx.Label(new Rect(row.x + DropdownMath.PadX, row.y, row.width - DropdownMath.PadX * 2f, row.height), _mark[i], _markStyle);
@@ -482,7 +483,8 @@ namespace ForestOverlay.Core
                 Rect pick = new Rect(panel.x + 1f, panel.y + 1f, panel.width - 2f, pickH);
                 if (_selected >= 0 && _selected < _text.Length)
                 {
-                    WinPx.Label(new Rect(pick.x + DropdownMath.PadX, pick.y, pick.width - DropdownMath.PadX - DropdownMath.CaretW, pickH), _text[_selected], _valueStyle);
+                    float cx = Chip(_selected, pick.x + DropdownMath.PadX, pick.y, pickH);
+                    WinPx.Label(new Rect(cx, pick.y, pick.xMax - DropdownMath.CaretW - cx, pickH), _text[_selected], _valueStyle);
                     if (_mark[_selected].text.Length > 0 && _selected < _tw.Length)
                     {
                         float mx = pick.x + DropdownMath.PadX + _tw[_selected] + DropdownMath.Gap;
@@ -510,7 +512,8 @@ namespace ForestOverlay.Core
                     }
                     bool lit = i == cur;
                     if (lit) Fill(row, new Color(1f, 1f, 1f, 0.05f));
-                    Rect tr = new Rect(row.x + DropdownMath.PadX, row.y, textW, rh);
+                    float cx = Chip(i, row.x + DropdownMath.PadX, row.y, rh);
+                    Rect tr = new Rect(cx, row.y, textW - (cx - row.x - DropdownMath.PadX), rh);
                     // the lit row: the okayed hover colour; while typing white, so the yellow letters show
                     bool rich = typed && !_plain[i];
                     WinPx.Label(tr, typed ? _lit[i] : _text[i], lit ? (rich ? _rowLit : _rowHover) : rich ? _rowRich : _row);
@@ -537,16 +540,8 @@ namespace ForestOverlay.Core
             if (_query.Length == 0) WinPx.Label(new Rect(cx + 4f, tr.y, tr.width - 4f, tr.height), FilterHint, _markStyleL);
         }
 
-        // An up-pointing triangle, the open list's pick row.
-        private static void CaretUp(Rect box, Color c)
-        {
-            Color was = GUI.color;
-            GUI.color = c;
-            float cx = box.xMax - DropdownMath.CaretW * 0.5f - 1f, cy = box.y + box.height * 0.5f - 2f;
-            for (int i = 0; i < 5; i++)
-                WinPx.DrawTexture(new Rect(Mathf.Round(cx) - i, cy + i, i * 2 + 1, 1f), _white);
-            GUI.color = was;
-        }
+        // An up-pointing chevron, the open list's pick row (Core/Chevron).
+        private static void CaretUp(Rect box, Color c) { Chevron.InBox(box, DropdownMath.CaretW, c, ChevronDir.Up); }
 
         // --- measuring ---------------------------------------------------------
 
@@ -560,7 +555,7 @@ namespace ForestOverlay.Core
             _mw = new float[_items.Length];
             for (int i = 0; i < _items.Length; i++)
             {
-                _tw[i] = WinPx.CalcSize(_items[i].Header ? _headerStyle : _row, _text[i]).x;
+                _tw[i] = WinPx.CalcSize(_items[i].Header ? _headerStyle : _row, _text[i]).x + ChipRoom(i);
                 _mw[i] = _mark[i].text.Length > 0 ? WinPx.CalcSize(_markStyle, _mark[i]).x : 0f;
             }
             _boxW = DropdownMath.BoxWidth(_items, _tw, _mw);
@@ -574,6 +569,21 @@ namespace ForestOverlay.Core
         }
 
         // --- drawing ---------------------------------------------------------------
+
+        // An item with a picture (the ghost tint list, T-0710): a shaded cube in the tint's colour, drawn by
+        // Core/CubeIcon (the game's ghost shader on a GUI quad gave flat, lighting-dependent squares).
+        private const float ChipW = 22f, ChipH = 24f, ChipGap = 8f;
+
+        private float ChipRoom(int i) { return _items[i].Art is Color ? ChipW + ChipGap : 0f; }
+
+        // Item i's picture at x, centred in a row of height h; returns where its text starts.
+        private float Chip(int i, float x, float y, float h)
+        {
+            object art = _items[i].Art;
+            if (!(art is Color)) return x;
+            CubeIcon.Draw(x, y + h * 0.5f, ChipH, (Color)art);
+            return x + ChipW + ChipGap;
+        }
 
         private static readonly Color LineColour = new Color(1f, 1f, 1f, 0.28f);
         private static readonly Color HoverColour = new Color(1f, 0.93f, 0.55f, 1f);
@@ -641,15 +651,7 @@ namespace ForestOverlay.Core
             GUI.color = was;
         }
 
-        // A down-pointing triangle from five 1-unit rows (no glyph: the font may lack one).
-        private static void Caret(Rect box, Color c)
-        {
-            Color was = GUI.color;
-            GUI.color = c;
-            float cx = box.xMax - DropdownMath.CaretW * 0.5f - 1f, cy = box.y + box.height * 0.5f - 2f;
-            for (int i = 0; i < 5; i++)
-                WinPx.DrawTexture(new Rect(Mathf.Round(cx) - (4 - i), cy + i, (4 - i) * 2 + 1, 1f), _white);
-            GUI.color = was;
-        }
+        // A down-pointing chevron (Core/Chevron: anti-aliased, no strips).
+        private static void Caret(Rect box, Color c) { Chevron.InBox(box, DropdownMath.CaretW, c, ChevronDir.Down); }
     }
 }

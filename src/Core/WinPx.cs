@@ -296,6 +296,12 @@ namespace ForestOverlay.Core
         }
 
         public static void DrawTexture(Rect r, Texture t) { GUI.DrawTexture(Px(r), t); }
+
+        /// A texture at a rect already in screen pixels (whole numbers: one texel is one screen pixel, T-0593).
+        public static void DrawTexturePx(Rect px, Texture t) { GUI.DrawTexture(px, t); }
+
+        /// The screen pixel the window-unit coordinate lands on.
+        public static float PxOf(float units) { return UiScale.WindowPx(units, K); }
         public static void DrawTexture(Rect r, Texture t, ScaleMode mode) { GUI.DrawTexture(Px(r), t, mode); }
         public static void DrawTexture(Rect r, Texture t, ScaleMode mode, bool alphaBlend) { GUI.DrawTexture(Px(r), t, mode, alphaBlend); }
         public static void DrawTexture(Rect r, Texture t, ScaleMode mode, bool alphaBlend, float aspect) { GUI.DrawTexture(Px(r), t, mode, alphaBlend, aspect); }

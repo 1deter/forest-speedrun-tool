@@ -779,9 +779,7 @@ namespace ForestOverlay.Modules
         // A 9-unit arrow pointing up and right, at the text's cap height.
         private static void ArrowUpRight(float x, float y, Color c)
         {
-            for (int i = 0; i < 9; i++) Fill(new Rect(x + i, y + 8 - i, 2f, 1f), c);
-            Fill(new Rect(x + 2f, y, 7f, 1.5f), c);
-            Fill(new Rect(x + 7.5f, y, 1.5f, 7f), c);
+            Icons.Draw(IconKind.ArrowUpRight, x + 4.5f, y + 4.5f, 10f, c);   // rasterised at device pixels (T-0593)
         }
 
         private void DrawRow(float x, float y, float w, int i, CategoryRun r, BoardState b)
@@ -986,7 +984,7 @@ namespace ForestOverlay.Modules
             float ax = 0f;
             if (!v.IsOwn)
             {
-                string cl = comparing ? "COMPARING ✓" : "COMPARE";
+                string cl = comparing ? "COMPARING" : "COMPARE";
                 float cwid = WidthOf(cl, St(15, TextAnchor.MiddleLeft, CWhite)) + 4f;
                 bool was = GUI.enabled;
                 GUI.enabled = was && !cmpLocked;
