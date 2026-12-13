@@ -1602,3 +1602,13 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   (theforest.fandom.com/wiki/Latin_Paper: Cave 1, crucifix + Latin notes
   + sinkhole sketch, also called Sinkhole Sketch) - the file's Sinkhole
   Sketch (154), which stays required under the ruling's name.
+- **100% ends when the last required thing is collected, all of it
+  held** (author, 2026-12-12, T-0645 questions 7-8; "my assumption", to
+  be changed if the community says otherwise): the clock stops the frame
+  the ruling's list is complete - every required item in the inventory or
+  held by the player at that moment, and the To Do List done. An item
+  got rid of no longer counts ("wouldn't make sense if you got rid of an
+  item and then it was considered collected"), so the 100% tab's
+  once-held latch is not the rule for the run. No end panel is the end:
+  the computer shutdown is a step in the run (the Artifact Ball and Key
+  come after it). There is no finish with something missing.
