@@ -130,7 +130,7 @@ check 25's 18 px. Critique by forest-ux and forest-advisor the same day.
 | 2.5 Run lines, ghost and checkpoint labels in the world (practice file) | todo, with 2.1's colours | T-0388, T-0400 |
 
 **System 2 in review** (2026-12-13; mock `docs/mocks/T-0712-timer.html`
-rev 2, critiqued by forest-ux; the runners' LiveSplit layouts the author
+rev 3, rev 2 critiqued by forest-ux; the runners' LiveSplit layouts the author
 sent: `docs/mocks/T-0712/livesplit-*.png`). Decided by the author:
 - The replay viewer's look; the lean default is the splits (time and
   delta against the comparison) and the clock. The category is the
@@ -145,15 +145,28 @@ sent: `docs/mocks/T-0712/livesplit-*.png`). Decided by the author:
   no delta beside the time (the END row has it), best possible time and
   attempts under the splits, and a way to open the run on the website.
 
-Open, in review:
-- How much an aborted panel is dimmed (three screens).
-- A transparent layout: the panel with no backdrop, or a compact
-  right-aligned list (runners trend to transparent timers).
-- The key for VIEW ON THE WEBSITE (proposed F8, rebindable; the cursor
-  is not free in play, so the panel has no buttons).
+- An aborted panel is not dimmed: ABORTED in red and a grey, stopped
+  clock.
+- Two transparent layouts a runner picks: the panel with no backdrop,
+  and the compact right-aligned list (its band ends at the split's
+  name; "a lot nicer than the transparent LiveSplit" for the outline).
+- The results panel is customised like the timer: every column and line
+  is its own setting, and it names what its deltas compare against
+  (the author read SEGMENT TIME as cumulative and could not tell the
+  comparison).
+
+Open, in review (rev 3):
+- The results panel's default: split time and delta, best possible time
+  and attempts (the lean pick; segment time, best segment, saved / lost,
+  sum of best, PB chance, total playtime are ticks).
+- VIEW ON THE WEBSITE on a key, and one key that hides / shows the last
+  results until the next run starts (the author: "what if they want to
+  reopen it"). The keys in the mock are placeholders: F8, drawn in rev 2,
+  is `timer.toggle`.
 - Rows to come a flat grey; a best segment gold on the delta.
 - The author's idea (I-0079): a live delta against the comparison run's
-  recording, left of the clock.
+  recording. He pictured it on screen, not beside the clock: drawn as a
+  placed HUD value, and as the current split's delta cell.
 
 ### 3. Edit HUD
 
