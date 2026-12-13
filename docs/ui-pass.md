@@ -158,6 +158,11 @@ sent: `docs/mocks/T-0712/livesplit-*.png`). Decided by the author:
   possible time and attempts; the rest are ticks. Its header (category,
   comparison) sits apart from the time and its tag. A key hides and
   shows it again ("I suppose that's okay").
+- The live delta (I-0079, if it is built) sits in the current split's
+  delta cell ("the most sensible place to put it"); a runner may place
+  it freely as a HUD value instead.
+- A runner chooses how many splits the timer shows at a time, so a long
+  list does not grow it.
 
 Open, in review (rev 3b):
 - Which keys: VIEW ON THE WEBSITE, hide / show, scroll. The keys in the mock are placeholders: F8, drawn in rev 2,
@@ -169,9 +174,6 @@ Open, in review (rev 3b):
   rows and scrolls on two keys with a position bar. Size and row count
   are set in Edit HUD.
 - Rows to come a flat grey; a best segment gold on the delta.
-- The author's idea (I-0079): a live delta against the comparison run's
-  recording. He pictured it on screen, not beside the clock: drawn as a
-  placed HUD value, and as the current split's delta cell.
 
 ### 3. Edit HUD
 
@@ -188,6 +190,18 @@ element there (the timer, the results panel, a value) opens its options
 at the left while the element itself is live where it is placed, so a
 runner tunes it with instant feedback. Size and row count are set here
 too, since the cursor is free.
+
+Mock: `docs/mocks/T-0712-edithud.html` rev 1a (2026-12-13, critiqued by
+forest-ux), in review. Proposed: a narrow list at the left (Timer,
+Finish screen, Values, Inputs, each with its tick; the profile row; Done),
+the game not darkened; a row opens that element's options, one row per
+option; an element with nothing to show is drawn with sample numbers and
+says SAMPLE; a ticked value lands in the column (T-0018) and has its own
+page (place, text before / after); a layout hides the options it does
+not use. Open for the author: the names Timer / Finish screen for the
+splits / results panels; one flat options page or a lean page with a
+fold; a backdrop slider or steps. Not drawn yet: the input overlay's
+page.
 
 ### 4. Settings (`Modules/SettingsModule`, one page of folds)
 
