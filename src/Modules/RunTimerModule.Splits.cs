@@ -205,7 +205,7 @@ namespace ForestOverlay.Modules
             _clockColourCfg = c.Bind("Splits", "ClockColoured", false,
                 "The clock coloured ahead / behind as LiveSplit's (T-0336); off: white, as the T-0712 mock (the deltas carry it).");
             _liveDeltaCfg = c.Bind("Splits", "LiveDelta", true,
-                "The current split's delta follows where you are on the comparison's recorded path (personal best, last run, a runner's run): ahead or behind right now, blank off the path. Off: the running delta shows once you are behind, as LiveSplit's.");
+                "The current split's delta follows where you are on the comparison's recorded path (personal best, last run, a runner's run): ahead or behind right now, a dash off the path. Off: the running delta shows once you are behind, as LiveSplit's.");
             _aheadCfg = c.Bind("Splits", "ColourAhead", HudTrend.Format(SplitColours.DefaultAhead), "Timer and finish screen: ahead of the comparison (#RRGGBB).");
             _behindCfg = c.Bind("Splits", "ColourBehind", HudTrend.Format(SplitColours.DefaultBehind), "Timer and finish screen: behind the comparison (#RRGGBB).");
             _goldCfg = c.Bind("Splits", "ColourGold", HudTrend.Format(SplitColours.DefaultGold), "Timer and finish screen: a best segment (#RRGGBB).");
@@ -490,6 +490,9 @@ namespace ForestOverlay.Modules
 
         /// The live delta goes in the current split's cell: switched on, and
         /// the splits compare against the very recording it follows.
+        /// The live delta with no number: off the comparison's path, or before its first match (T-0758).
+        public const string OffPathText = "-";
+
         private bool LiveDeltaInSplits
         {
             get { return _liveDeltaCfg != null && _liveDeltaCfg.Value && LiveDelta.Fits(ReferenceKind); }
@@ -755,7 +758,10 @@ namespace ForestOverlay.Modules
                 // and segment columns, as LiveSplit does.
                 int td = TimeDecimals.Value, dd = DeltaDecimals.Value;
                 int c0 = r * ColCount;
-                _cells[c0 + (int)Col.Delta].text = _cellText.Delta(c0 + (int)Col.Delta, d.Delta, r == liveRow ? 1 : dd);
+                // Off the comparison's path the live cell is a dash, not a
+                // blank: the live delta is on, it has no number here (T-0758).
+                _cells[c0 + (int)Col.Delta].text = r == liveRow && float.IsNaN(d.Delta) ? OffPathText
+                    : _cellText.Delta(c0 + (int)Col.Delta, d.Delta, r == liveRow ? 1 : dd);
                 _cells[c0 + (int)Col.SplitTime].text = _cellText.Time(c0 + (int)Col.SplitTime, reached ? d.Time : d.Compare, td);
                 _cells[c0 + (int)Col.SegmentTime].text = _cellText.Time(c0 + (int)Col.SegmentTime, reached ? d.Segment : d.CompareSegment, td);
                 _cells[c0 + (int)Col.SegmentDelta].text = _cellText.Delta(c0 + (int)Col.SegmentDelta, d.SegmentDelta, dd);
@@ -1555,7 +1561,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent ClockColourText = new GUIContent(" Clock coloured ahead / behind");
         private static readonly GUIContent LiveDeltaText = new GUIContent(" Live delta");
         private static readonly GUIContent LiveDeltaTip = new GUIContent(
-            "Ahead or behind right now, from your place on the comparison's path. Blank off it.");
+            "Ahead or behind right now, from your place on the comparison's path. A dash off it.");
         private static readonly GUIContent LiveDeltaNeedsText = new GUIContent("Needs a recording: PB, last run or a runner");
         private static readonly GUIContent ColoursText = new GUIContent("Colours");
         private static readonly GUIContent[] ColourNames = { new GUIContent("Ahead"), new GUIContent("Behind"), new GUIContent("Best segment") };
