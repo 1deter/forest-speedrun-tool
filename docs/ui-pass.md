@@ -326,8 +326,8 @@ after 1.0, once the UI work is done; no theme row, the plain look only
 
 | Frame | State | Tasks, mocks |
 |---|---|---|
-| 5.1 Inventory (`Modules/InventoryModule`) | todo. Old look | I-0033 |
-| 5.2 100% (`Modules/CollectiblesModule`) | todo. A 100% runner has to open the menu mid-run | I-0033 |
+| 5.1 Inventory (`Modules/InventoryModule`) | mock rev 2 with the author (`docs/mocks/T-0712-lists.html`): columns of name and count, no ids, alphabetical; HELD / ALL replaces *hide phantoms* and *show x0* (ALL never lists phantoms); typing filters with no box, Esc clears it first; a clicked row is on the HUD, yellow with a square | I-0033 |
+| 5.2 100% (`Modules/CollectiblesModule`) | mock rev 2 with the author (same file): the whole list on one screen, groups side by side with counts, found dim, missing white, ALL / MISSING (no *collected only*); in a run a held key (a Keys row, *Missing list*) shows what is missing at the left, cursor never unlocked, and a pick-up shows its name and the new total; the total is a line under the clock (Edit HUD). Forest-ux review 2026-12-13 applied (peek off the centre, numbers left in MISSING, dim at 4.5:1, pin mark). For the build: keep a state line when the to-do list or book was not read, scroll for custom `.txt` groups, same group order in menu and peek | I-0033 |
 | 5.3 Deaths (`Modules/DeathReloadModule`) | todo | I-0068, T-0597 |
 | 5.4 Updates (`Modules/UpdateModule`) | todo. A Dev build newer than stable shows a greyed older download | I-0050 |
 
