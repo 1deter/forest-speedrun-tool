@@ -201,8 +201,24 @@ option; an element with nothing to show is drawn with sample numbers and
 says SAMPLE; a ticked value lands in the column (T-0018) and has its own
 page (place, text before / after); what is under the timer's clock is
 one list ordered by dragging; a layout hides the options it does not
-use. Not settled: the resize handle's look. Not drawn yet: the input
-overlay's page (3.4). Build: T-0743 (after T-0742).
+use. Not settled: the resize handle's look. Build: T-0743 (after T-0742).
+
+3.4, the input overlay's page (mock rev 3a). **Accepted by the author**
+(2026-12-13: "I like this approach"; rev 2 critiqued by forest-ux, rev 3
+by the author directly; in T-0743). His reference: the look and the
+configurator of github.com/girlglock/input-overlay
+(`docs/mocks/T-0712/input-ref-*.png`). Decided: the true inputs (keys),
+not the game's action words ("a little bit difficult to process"), in
+the replay viewer's style - one block shaped like the keyboard, faint
+keys bright while held; the mouse buttons are square tiles the keys'
+size, stacked (M1, M3, M2) flush against the keys, no dead space; ADD
+KEY is one press and the key lands where it sits on a keyboard; the
+block moves and sizes as one piece; rows for size, opacity, pressed
+colour, action names inside the keys (off by default), mouse buttons,
+only while pressed; a key picked on screen shows Remove; Default keys.
+Dropped from the page, the author not objecting: lighting by game
+action (T-0361, T-0409), per-tile placing, the mouse-movement box.
+After v1 (I-0084): an OBS source; mouse movement.
 
 ### 4. Settings (`Modules/SettingsModule`, one page of folds)
 
