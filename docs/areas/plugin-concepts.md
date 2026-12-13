@@ -351,7 +351,7 @@ concept before changing its feature. Where the code lives:
   the HUD draws wherever the runner is (EDIT HUD opens from the title's
   menu too, and it edits what it shows).
 - **The title screen keeps one line: the version** (T-0604, author
-  2026-12-12): `OVERLAY V0.24.n` beside the game's own
+  2026-12-12; T-0709): `FOREST OVERLAY V0.24.n` beside the game's own
   `BUILD ID: n` at the bottom right, three font sizes to its left. **The
   game's own menu draws it**: the line is a copy of the game's
   "BUILD ID:" label with the overlay's text (`Game/TitleBuildLabel`;

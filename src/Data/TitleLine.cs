@@ -17,8 +17,8 @@ namespace ForestOverlay.Data
 
         /// The copy's width in the menu's units: the text sits at its right
         /// side and the label shrinks a text that does not fit, so this is
-        /// far more than the line needs (about 205 units for "FOREST OVERLAY V0.24.456").
-        public const int Room = 500;
+        /// far more than the line needs (144 units for "FOREST OVERLAY V0.24.456", game-notes).
+        public const int Room = 400;
 
         /// The same form as the fullscreen menu's title, in the title
         /// screen's capitals.

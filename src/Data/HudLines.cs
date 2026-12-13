@@ -103,7 +103,7 @@ namespace ForestOverlay.Data
         public static readonly HudLine[] All =
         {
             L(PluginModule, TitleLabel, "ShowTitle", "Title",
-              "The box's title: Overlay and its version."),
+              "The box's title: Forest Overlay and its version."),
             // A newer version also opens the Updates tab with a notice.
             Off("update", "Update", "ShowUpdate", "Update check",
               "Whether a newer version is out (or that the check worked)."),

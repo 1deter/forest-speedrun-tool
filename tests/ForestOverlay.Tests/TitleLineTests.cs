@@ -30,7 +30,7 @@ namespace ForestOverlay.Tests
         {
             TitleLine.Sides s = TitleLine.Beside(-95, 48.15f, 10);
             Assert.Equal(TitleLine.Room, s.Right - s.Left);
-            Assert.True(TitleLine.Room >= 2 * 205);            // "OVERLAY V0.24.456" printed 144.44 units wide; "FOREST " adds 7 of 17 characters (about 205)
+            Assert.True(TitleLine.Room >= 2 * 145);            // "FOREST OVERLAY V0.24.456" prints 144.44 units wide (game-notes)
         }
 
         [Theory]

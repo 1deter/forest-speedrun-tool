@@ -243,7 +243,7 @@ Settings shows *Game input: blocked* when that is working.
 
 | Default | Action |
 |---|---|
-| `F2` | Open the ForestOverlay window |
+| `F2` | Open Forest Overlay |
 | `F5` | Show / hide **all** overlay UI |
 | `F6` | Save spot here |
 | `F7` | Restart the selected spot (restores its start state, if it has one; a timed segment arms its run). Run file alone: start / restart a new-game run |
