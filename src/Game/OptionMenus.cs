@@ -397,6 +397,59 @@ namespace ForestOverlay.Game
             }
         }
 
+        private static int[] _tints;          // the four ghost tints as 0xRRGGBB, once read
+        private static int _tintTried = -999; // the frame of the last failed read (tried again a second later)
+        private static bool _tintLogged;
+
+        /// The game's ghost building tints as 0xRRGGBB by GhostTint index, or null while unknown (T-0710).
+        /// PlayerPreferences.Instance.Prefabs.GhostTints (fallback the static Prefabs.Instance), a Color[]:
+        /// what SetGhostTint puts on the swatch cubes' _TintColor, which the ghost shader draws about ten
+        /// times darker (IL + live, 2026-12-13, game-notes). Read once; reflection only until it succeeds.
+        public static int[] TintColours()
+        {
+            if (_tints != null) return _tints;
+            if (Time.frameCount - _tintTried < 60) return null;
+            _tintTried = Time.frameCount;
+            try
+            {
+                object prefabs = null;
+                Type prefs = GameBridge.FindGameType("PlayerPreferences");
+                object inst = prefs == null ? null : MemberValue(prefs, null, "Instance");
+                if (inst != null) prefabs = MemberValue(inst.GetType(), inst, "Prefabs");
+                if (prefabs == null)
+                {
+                    Type pt = GameBridge.FindGameType("TheForest.Utils.Prefabs");
+                    prefabs = pt == null ? null : MemberValue(pt, null, "Instance");
+                }
+                Color[] c = prefabs == null ? null : MemberValue(prefabs.GetType(), prefabs, "GhostTints") as Color[];
+                if (c == null || c.Length == 0)
+                {
+                    if (!_tintLogged) { _tintLogged = true; _log.LogInfo("OptionMenus: the ghost tint colours could not be read yet; the game's own swatch shows."); }
+                    return null;
+                }
+                int[] rgb = new int[c.Length];
+                for (int i = 0; i < c.Length; i++) rgb[i] = OptionRows.Rgb(c[i].r, c[i].g, c[i].b);
+                _tints = rgb;
+                _log.LogInfo("OptionMenus: ghost tint colours read (" + rgb.Length + "), shown in the tint list.");
+                return _tints;
+            }
+            catch (Exception ex)
+            {
+                if (!_tintLogged) { _tintLogged = true; _log.LogWarning("OptionMenus: reading the ghost tint colours failed: " + ex.Message); }
+                return null;
+            }
+        }
+
+        // A field or property by name (instance when obj is set, else static); null when there is none.
+        private static object MemberValue(Type t, object obj, string name)
+        {
+            BindingFlags f = (obj == null ? BindingFlags.Static : BindingFlags.Instance) | BindingFlags.Public | BindingFlags.NonPublic;
+            FieldInfo fi = t.GetField(name, f);
+            if (fi != null) return fi.GetValue(obj);
+            PropertyInfo pi = t.GetProperty(name, f);
+            return pi != null && pi.GetIndexParameters().Length == 0 ? pi.GetValue(obj, null) : null;
+        }
+
         /// Keeps a renamed row's name label (WINDOW MODE) as ours: the game's translation puts its own text
         /// back on a language change or when the menu is enabled, so this is checked while the row is drawn
         /// and set again when it differs (a string compare, no allocation while it holds).

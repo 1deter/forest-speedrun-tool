@@ -25,10 +25,35 @@ namespace ForestOverlay.Data
         /// (DisplayText); the game's strings and indexes are not touched.
         public static DropdownItem[] Items(string rowName, IList<string> choices)
         {
+            return Items(rowName, choices, null);
+        }
+
+        /// The list's items; `swatches` (0xRRGGBB by index, may be shorter or null) gives a choice the
+        /// game's swatch look in place of its text (the ghost tint list, T-0710; TINT n without one).
+        public static DropdownItem[] Items(string rowName, IList<string> choices, int[] swatches)
+        {
             if (choices == null) return new DropdownItem[0];
             DropdownItem[] items = new DropdownItem[choices.Count];
-            for (int i = 0; i < items.Length; i++) items[i] = DropdownItem.Option(DisplayText(rowName, i, choices[i]));
+            for (int i = 0; i < items.Length; i++)
+            {
+                bool sw = swatches != null && i < swatches.Length;
+                items[i] = DropdownItem.Option(sw ? "" : DisplayText(rowName, i, choices[i]));
+                if (sw) items[i].Swatch = swatches[i];
+            }
             return items;
+        }
+
+        /// A colour (0-1 channels, clamped) as 0xRRGGBB.
+        public static int Rgb(float r, float g, float b)
+        {
+            return (Byte(r) << 16) | (Byte(g) << 8) | Byte(b);
+        }
+
+        private static int Byte(float v)
+        {
+            if (!(v > 0f)) return 0;   // NaN too
+            if (v >= 1f) return 255;
+            return (int)System.Math.Round(v * 255f);
         }
 
         /// How much the ghost tint swatch's _TintColor is raised: the game's shader draws it about ten

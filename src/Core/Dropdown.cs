@@ -355,7 +355,8 @@ namespace ForestOverlay.Core
                     bool cur = i == _selected;
                     if (i == hot) Fill(row, new Color(1f, 1f, 1f, 0.06f));
                     if (cur) Fill(new Rect(row.x, row.y + 3f, 3f, row.height - 6f), UiKit.Accent);
-                    WinPx.Label(new Rect(row.x + DropdownMath.PadX, row.y, row.width - DropdownMath.PadX * 2f, row.height), _text[i],
+                    float cx = Chip(i, row.x + DropdownMath.PadX, row.y, row.height);
+                    WinPx.Label(new Rect(cx, row.y, row.xMax - DropdownMath.PadX - cx, row.height), _text[i],
                                 i == hot ? _rowHover : cur ? _rowCur : _row);
                     if (_mark[i].text.Length > 0)
                         WinPx.Label(new Rect(row.x + DropdownMath.PadX, row.y, row.width - DropdownMath.PadX * 2f, row.height), _mark[i], _markStyle);
@@ -482,7 +483,8 @@ namespace ForestOverlay.Core
                 Rect pick = new Rect(panel.x + 1f, panel.y + 1f, panel.width - 2f, pickH);
                 if (_selected >= 0 && _selected < _text.Length)
                 {
-                    WinPx.Label(new Rect(pick.x + DropdownMath.PadX, pick.y, pick.width - DropdownMath.PadX - DropdownMath.CaretW, pickH), _text[_selected], _valueStyle);
+                    float cx = Chip(_selected, pick.x + DropdownMath.PadX, pick.y, pickH);
+                    WinPx.Label(new Rect(cx, pick.y, pick.xMax - DropdownMath.CaretW - cx, pickH), _text[_selected], _valueStyle);
                     if (_mark[_selected].text.Length > 0 && _selected < _tw.Length)
                     {
                         float mx = pick.x + DropdownMath.PadX + _tw[_selected] + DropdownMath.Gap;
@@ -510,7 +512,8 @@ namespace ForestOverlay.Core
                     }
                     bool lit = i == cur;
                     if (lit) Fill(row, new Color(1f, 1f, 1f, 0.05f));
-                    Rect tr = new Rect(row.x + DropdownMath.PadX, row.y, textW, rh);
+                    float cx = Chip(i, row.x + DropdownMath.PadX, row.y, rh);
+                    Rect tr = new Rect(cx, row.y, textW - (cx - row.x - DropdownMath.PadX), rh);
                     // the lit row: the okayed hover colour; while typing white, so the yellow letters show
                     bool rich = typed && !_plain[i];
                     WinPx.Label(tr, typed ? _lit[i] : _text[i], lit ? (rich ? _rowLit : _rowHover) : rich ? _rowRich : _row);
@@ -552,7 +555,7 @@ namespace ForestOverlay.Core
             _mw = new float[_items.Length];
             for (int i = 0; i < _items.Length; i++)
             {
-                _tw[i] = WinPx.CalcSize(_items[i].Header ? _headerStyle : _row, _text[i]).x;
+                _tw[i] = WinPx.CalcSize(_items[i].Header ? _headerStyle : _row, _text[i]).x + ChipRoom(i);
                 _mw[i] = _mark[i].text.Length > 0 ? WinPx.CalcSize(_markStyle, _mark[i]).x : 0f;
             }
             _boxW = DropdownMath.BoxWidth(_items, _tw, _mw);
@@ -566,6 +569,25 @@ namespace ForestOverlay.Core
         }
 
         // --- drawing ---------------------------------------------------------------
+
+        // A swatch item (the ghost tint list, T-0710) draws the game's swatch as it looks on the row: two
+        // squares side by side, the tint and the same tint half see-through (the game's opacity cube).
+        private const float ChipSide = 14f, ChipGap = 8f, ChipW = ChipSide * 2f + 4f;
+
+        private float ChipRoom(int i) { return _items[i].Swatch >= 0 ? ChipW + ChipGap : 0f; }
+
+        // Item i's swatch at x, centred in a row of height h; returns where its text starts.
+        private float Chip(int i, float x, float y, float h)
+        {
+            int c = _items[i].Swatch;
+            if (c < 0) return x;
+            Color col = new Color(((c >> 16) & 255) / 255f, ((c >> 8) & 255) / 255f, (c & 255) / 255f, 1f);
+            float top = Mathf.Round(y + (h - ChipSide) * 0.5f);
+            Fill(new Rect(x, top, ChipSide, ChipSide), col);
+            col.a = 0.5f;
+            Fill(new Rect(x + ChipSide + 4f, top, ChipSide, ChipSide), col);
+            return x + ChipW + ChipGap;
+        }
 
         private static readonly Color LineColour = new Color(1f, 1f, 1f, 0.28f);
         private static readonly Color HoverColour = new Color(1f, 0.93f, 0.55f, 1f);
