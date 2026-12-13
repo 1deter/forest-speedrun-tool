@@ -19,6 +19,14 @@ namespace ForestOverlay.Data
         RunMode     // a run spot's run start
     }
 
+    /// What the runner's abort key did (RunTiming.AfterAbort, T-0647).
+    public enum AbortOutcome
+    {
+        Rearm,   // practice, or an official run not started yet: armed again
+        Ended,   // an official run's running clock stopped: the timed run is over
+        Over     // an official run with nothing running (finished, or aborted before)
+    }
+
     public static class RunTiming
     {
         /// Who arms a placement at a spot: a run spot's run start is run
@@ -61,6 +69,17 @@ namespace ForestOverlay.Data
         public static bool RearmAfterAbort(bool official, bool clockRan)
         {
             return !(official && clockRan);
+        }
+
+        /// What the runner's abort did (RunTimer.AbortByRunner, T-0647):
+        /// armed again when it may be (`rearm`, RearmAfterAbort); else an
+        /// official run's clock that was running stopped (Ended), or there
+        /// was nothing to stop - the run had finished or was aborted before
+        /// (Over), so the runner is not told a run was aborted.
+        public static AbortOutcome AfterAbort(bool rearm, bool wasRunning)
+        {
+            if (rearm) return AbortOutcome.Rearm;
+            return wasRunning ? AbortOutcome.Ended : AbortOutcome.Over;
         }
 
         /// Run mode has ended under a run mode run: dropped unless practice

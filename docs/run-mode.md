@@ -278,8 +278,12 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
     So the first `[` (held 0.5 s past 30 s into the run, T-0516) stops the timed run (kept as an unfinished attempt,
     the notice says "Run aborted. The next run starts with a new game.")
     and **a second `[`, or any number more, does the same nothing**: the
-    notice again, the timer stays stopped, no input and no end button
-    starts or finishes anything; the same after a finished run.
+    timer stays stopped, no input and no end button starts or finishes
+    anything; the same after a finished run. With nothing running (a
+    second `[`, or one after the finish) the notice says "The run is over.
+    The next run starts with a new game." and the log `abort key with no
+    run going - nothing aborted` (`RunTiming.AfterAbort`: Ended / Over,
+    T-0647).
     `RunTimerModule.ArmRun` asks `CanArm` too, so no other path arms it
     (log `not armed after <cause>`). Run mode's attempt stays open until
     F7 or the title screen ends it as a reset; the next official run only
@@ -856,7 +860,7 @@ naming the method. The build plan for the gaps: `tasks/notes/T-0414.md`.
 | Savestate capture / restore, Go, `go` / `restart` over the bridge | locked | "Savestate capture is locked during a run", "Go is locked during a run" | - |
 | Splice of two attempts | yes (site) | attempt A's code `YQZW` found in A's log (step 34), not in B's; B's `VAD7` in B's | - |
 | Edited start state behind a run spot (the spot names one hash, the file is another) | **built, live check pending** (F4) | the log warns "the start state file ... is not the one the segment expects (12345678)", the attempt starts and reports `start state 12345678` | the report and the chain name the state loaded; a mismatch is a flag. Start states are named by SHA-256 now (author, D4) |
-| An own run spot anywhere (`run = Any%` on any spot) | site task | the report names "own spot", the site does not compare it with the category's `spot =` | red and rejected for a category that names another spot (author, D2): T-0453 |
+| An own run spot anywhere (`run = Any%` on any spot) | yes (site, T-0453) | the chain's `spot|<id>|<state>` line is compared with the category's `spot =` and its `starthash` (the official run spot's SHA-256) | red and rejected for a category that names another spot or another start state, or has no `starthash` yet (author, D2); docs/website.md *The category's spot* |
 | Practice, then *Start run mode* by hand at a late point | gone (T-0574: no start by hand) | - | - |
 | BepInEx plugin (explorer tools: UnityExplorer, RuntimeUnityEditor are plugins) | yes | "Mods Detected: RedTeam Probe" on every attempt | - |
 | Foreign Harmony patch mid-attempt | yes | "another mod patched the game during the attempt: ItemDatabase.ItemIdByName (by redteam.cheat)" | - |

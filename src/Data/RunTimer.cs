@@ -147,14 +147,17 @@ namespace ForestOverlay.Data
             return RunTiming.RearmAfterAbort(Official(practiceOn), _clockRan);
         }
 
-        /// The runner's abort ([): the run stops. True when the caller is to
+        /// The runner's abort ([): the run stops. Rearm when the caller is to
         /// arm the segment again (practice; an official run that has not
-        /// started) - false for an official run whose clock ran, however
-        /// often it is pressed.
-        public bool AbortByRunner(bool practiceOn)
+        /// started); for an official run whose clock ran, however often it
+        /// is pressed, Ended when this press stopped its running clock and
+        /// Over when nothing was running (finished, or aborted before:
+        /// T-0647).
+        public AbortOutcome AbortByRunner(bool practiceOn)
         {
+            bool running = Recorder.State == RunRecorder.RunState.Running;
             Recorder.Abort();
-            return CanArm(practiceOn);
+            return RunTiming.AfterAbort(CanArm(practiceOn), running);
         }
 
         /// Run mode ended: true when it timed the run and practice mode is off

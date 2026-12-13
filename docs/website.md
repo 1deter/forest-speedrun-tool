@@ -784,6 +784,22 @@ section**, apart from the runners' spots.
   end*. `scripts/site-smoke.py` saves a category with both fields, reads
   them back from `/api/categories.txt` and checks a zone end is refused.
 
+- **The category's spot** (T-0453; author 2026-10-21, T-0414 D2: rejected,
+  so the runner sees why): a category that names a spot (`spot = <id>`,
+  its official run spot) and is not `start = newgame` judges every
+  attempt (finished or not) by `Attempts.SpotRule` (pure, tested; with
+  StartEnd into `Overall`'s `offRule` through `Attempts.OffRule`, at the
+  log's arrival and on every view): **red**, with the reason on the page,
+  when the log's `spot|<id>|<state>` line names another spot, no start
+  state, or a state that is not the category's `starthash` - the SHA-256
+  of the official run spot's start state, set by an admin (/admin's
+  category form, *Start hash*; `RunCategory.StartHash`, a value that is
+  not 64 hex digits is refused). A spot category with no `starthash` has
+  no official start yet: every attempt is red ("has no official start
+  yet"). The site's `routes` (runners' captures and copies, any state)
+  never count, and an old 8-digit FNV-1a hash never matches (T-0414 D4).
+  Red is never on a board, so the attempt does not count for the category.
+
 - **What counts**: a run mode attempt (`attempts`, docs/run-mode.md) whose
   category names a *published* category - by id, or by name as a run
   spot's `run = ` can (`Categories.IsPublished` reads it the same way) -

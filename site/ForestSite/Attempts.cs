@@ -189,7 +189,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             _store.Update("INSERT INTO attempt_items (attempt_id, kind, text) VALUES ($id, $k, $t) ON CONFLICT DO NOTHING",
                 ("$id", id), ("$k", kind), ("$t", Short(item, 200)));
         var category = CategoryOf(report);
-        var (overall, all) = Overall(verdict, why, r.Report, Allowed(), category, Texts(Implausibles(r)), StartEnd(r, category));
+        var (overall, all) = Overall(verdict, why, r.Report, Allowed(), category, Texts(Implausibles(r)), OffRule(r, category));
         return new(200, new { verdict = overall, why = all });
     }
 
@@ -735,7 +735,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         }).ToList();
         var eventGroups = EventGroups(notes).Select(g => new { id = g.Id, label = g.Label, count = g.Count }).ToList();
         var implausible = Implausibles(replay);
-        var (verdict, all) = Overall(row.Verdict, why, report, allowed, cat, Texts(implausible), StartEnd(replay, cat));
+        var (verdict, all) = Overall(row.Verdict, why, report, allowed, cat, Texts(implausible), OffRule(replay, cat));
         var (_, list) = JudgeReport(report, allowed, null, cat);
         var j = new Judged(row.LogMs.Value, allowedVersion, parsed.Category ?? "", parsed.CategoryVersion, cat != null, text.Length,
             replay.Plugin, replay.Started, parsed.StartedAt, parsed.Started, replay.Flags.Count, Categories.View(cat), moves,
@@ -1428,6 +1428,45 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
             bad.Add("The clock did not start at the category's start (" + rule + "): it started " + Tenths(off) + " s later.");
         else if (off < -StartEarlyMs)
             bad.Add("The clock did not start at the category's start (" + rule + "): it started " + Tenths(-off) + " s earlier.");
+        return bad;
+    }
+
+    /// Everything that makes an attempt red against its category's rules,
+    /// codes or not: where the clock started and ended (StartEnd), and the
+    /// start it ran from (SpotRule, T-0453).
+    private static List<string> OffRule(AttemptChain.Replay r, RunCategory category)
+    {
+        var bad = StartEnd(r, category);
+        bad.AddRange(SpotRule(r, category));
+        return bad;
+    }
+
+    /// Why an attempt of a category that names a spot (`spot = <id>`, its
+    /// official run spot) does not count for it (red, T-0453; author
+    /// 2026-10-21, T-0414 D2: rejected, so the runner sees why); empty when
+    /// it started from that spot with the category's start state, or when
+    /// the category names no spot or starts as a new game. The only trusted
+    /// start is the category's own `starthash` (SHA-256 of the official run
+    /// spot's save, set by an admin): the site's routes hold runners'
+    /// captures and copies, which prove nothing (decisions.md *A run-spot
+    /// category's start*). A spot category with no `starthash` has no
+    /// official start yet, so nothing counts for it.
+    public static List<string> SpotRule(AttemptChain.Replay r, RunCategory category)
+    {
+        var bad = new List<string>();
+        if (r == null || r.Error != null || category == null || category.Spot.Length == 0 || category.StartsAsNewGame) return bad;
+        if (r.SpotId != category.Spot)
+        {
+            bad.Add("The attempt did not start from " + category.Name + "'s spot (it started from " +
+                    (r.SpotId.Length > 0 ? "spot " + r.SpotId : "no spot") + "), so it does not count for " + category.Name + ".");
+            return bad;
+        }
+        if (category.StartHash.Length == 0)
+            bad.Add(category.Name + " has no official start yet, so no attempt counts for it.");
+        else if (r.SpotState.Length == 0)
+            bad.Add("The log does not say which start state the spot loaded, so it cannot count for " + category.Name + ".");
+        else if (!string.Equals(r.SpotState, category.StartHash, StringComparison.OrdinalIgnoreCase))
+            bad.Add("The spot loaded a start state that is not " + category.Name + "'s, so the attempt does not count for it.");
         return bad;
     }
 
