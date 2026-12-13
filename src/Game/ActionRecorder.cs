@@ -7,7 +7,7 @@ namespace ForestOverlay.Game
 {
     // ------------------------------------------------------------------
     // The recorder's input source (T-0344, build plan tasks/notes/T-0344.md):
-    // which of the game's actions are held, read through GameActions.Held
+    // which of the game's actions are held, read through GameActions.HeldAll
     // (the action whatever key it is bound to, plus the bridge's injected
     // input and a TAS replay; no patch). GameActions binds only when asked,
     // so Names calls Ensure. Never through InputInject / TasInput's hooks:

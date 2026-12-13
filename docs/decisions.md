@@ -695,6 +695,16 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
     same day, mock rev 3b): no yellow square; the picked element has a
     dashed accent frame and any edge or corner of it sizes it; elements
     not picked have no frame.
+- **The input overlay shows the real keys** (author, 2026-12-13, mock
+  `docs/mocks/T-0712-edithud.html` rev 3-3b, T-0746): the keys as one
+  keyboard-shaped block, faint until held (the replay viewer's style),
+  not the game's action words ("hard to process"); a new runner should
+  read it at once and configuring should be neat. The mouse is square
+  tiles the keys' size (M1, M3, M2) stacked flush beside the keys; the
+  game's action in small text under a key is an option, off by default.
+  Lighting by game action, per-tile placing and the mouse-movement box
+  leave; an OBS source and mouse movement are ideas. This replaces the
+  game-input default of T-0361.
 - **Edit HUD snapping** (author, 2026-10-11, T-0020): a dragged piece (a
   placed value, the column, the splits / results panels) snaps within ~8
   px to the screen's 25 / 50 / 75 % lines and to the other pieces' edges
