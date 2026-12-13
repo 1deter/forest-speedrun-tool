@@ -21,6 +21,11 @@ def task(tid, **kw):
     return t
 
 
+def branch(tasks, shared=(), age=0.0):
+    """One entry of tasks.branch_tasks(): another branch's task file, the ids it shared at the fork, its age."""
+    return {"tasks": tasks, "shared": set(shared), "age": age}
+
+
 class ParseDump(unittest.TestCase):
     def test_round_trip_sorted_by_number(self):
         ts = [task("T-0010"), task("T-0002")]
@@ -42,31 +47,91 @@ class ParseDump(unittest.TestCase):
 
     def test_ids_clear_the_other_branches(self):
         # parallel branches each took max + 1 of their own file and collided (2026-12-13)
-        elsewhere = {"origin/a": {"T-0009": task("T-0009")}, "origin/b": {"T-0004": task("T-0004")}}
-        self.assertEqual(T.branch_floor(elsewhere), 9)
+        elsewhere = {"origin/a": branch({"T-0009": task("T-0009")}),
+                     "origin/old": branch({"T-0011": task("T-0011")}, age=90)}  # abandoned: still counts
+        self.assertEqual(T.branch_floor(elsewhere), 11)
         self.assertEqual(T.branch_floor({}), 0)
-        self.assertEqual(T.new_id([task("T-0007")], T.branch_floor(elsewhere)), "T-0010")
+        self.assertEqual(T.new_id([task("T-0007")], T.branch_floor(elsewhere)), "T-0012")
         self.assertEqual(T.new_id([task("T-0012")], 9), "T-0013")
 
     def test_a_task_worked_on_another_branch_is_not_started_again(self):
         ts = [task("T-0001"), task("T-0002")]
-        elsewhere = {"origin/a": {"T-0001": task("T-0001", status="built", owner="main"),
-                                  "T-0002": task("T-0002", title="another task", status="built")},
-                     "origin/b": {"T-0001": task("T-0001")}}
+        elsewhere = {
+            # T-0001 was in the file at the fork: the same task, even retitled there (set --title)
+            "origin/a": branch({"T-0001": task("T-0001", title="renamed since", status="built", owner="main"),
+                                # T-0002 was filed on each side after the fork: two tasks, even with one title
+                                "T-0002": task("T-0002", status="built")}, shared=["T-0001"]),
+            "origin/b": branch({"T-0001": task("T-0001")}, shared=["T-0001"]),
+            "origin/old": branch({"T-0001": task("T-0001", status="built")}, shared=["T-0001"],
+                                 age=T.BRANCH_DAYS + 1)}
         self.assertEqual(T.taken_elsewhere(ts[0], elsewhere), [("origin/a", "built", "main")])
-        self.assertEqual(T.taken_elsewhere(ts[1], elsewhere), [])  # the same id, a different task
+        self.assertEqual(T.same_id_elsewhere(ts[0], elsewhere), [])
+        self.assertEqual(T.taken_elsewhere(ts[1], elsewhere), [])
         self.assertEqual(T.same_id_elsewhere(ts[1], elsewhere), ["origin/a"])
         self.assertEqual(T.taken_elsewhere(task("T-0001", status="built"), elsewhere), [])
+        unknown = {"origin/c": {"tasks": {"T-0001": task("T-0001", status="built")}, "shared": None, "age": 0.0}}
+        self.assertEqual((T.taken_elsewhere(ts[0], unknown), T.same_id_elsewhere(ts[0], unknown)), ([], []))
         a = argparse.Namespace(id="T-0001", tier=None, route=None, by="main", behavior=None, scope=None,
                                keep=None, verify=None, elsewhere=elsewhere, taken_ok=None)
         with self.assertRaises(T.TaskError) as e:
             T.cmd_start(ts, a)
         self.assertIn("origin/a", str(e.exception))
+        self.assertNotIn("origin/old", str(e.exception))  # an abandoned branch never blocks
         self.assertEqual(ts[0]["status"], "todo")
         a.taken_ok = "branch a is abandoned"
         T.cmd_start(ts, a)
         self.assertEqual(ts[0]["status"], "in-progress")
         self.assertIn("branch a is abandoned", ts[0]["notes"])
+
+    def test_the_look_is_off_in_tests_unless_forced(self):
+        self.assertFalse(T.branches_on({}))  # under unittest
+        self.assertTrue(T.branches_on({"FOREST_TASKS_BRANCHES": "1"}))
+        self.assertFalse(T.branches_on({"FOREST_TASKS_BRANCHES": "0"}))
+
+    def test_add_start_and_promote_take_the_look_before_the_lock(self):
+        order, seen = [], []
+        elsewhere = {"origin/a": branch({"T-0009": task("T-0009")})}
+
+        class Lock(object):
+            def __enter__(self):
+                order.append("lock")
+
+            def __exit__(self, *a):
+                return False
+        saved = (T.run, T.locked, T.branch_tasks, os.environ.get("FOREST_TASKS_BRANCHES"))
+        T.run = lambda a: seen.append(a) or 0
+        T.locked = lambda *a, **k: Lock()
+        T.branch_tasks = lambda *a, **k: order.append("look") or elsewhere
+        try:
+            os.environ["FOREST_TASKS_BRANCHES"] = "1"
+            self.assertEqual(T.main(["add", "x", "--area", "site"]), 0)
+            self.assertEqual(T.main(["start", "T-0001", "--by", "main", "--taken-ok", "gone"]), 0)
+            self.assertEqual(T.main(["inbox", "promote", "I-0001", "--by", "main"]), 0)
+            self.assertEqual(T.main(["set", "T-0001", "--title", "y"]), 0)
+            self.assertEqual(order, ["look", "lock", "look", "lock", "look", "lock", "lock", "lock"])
+            self.assertTrue(all(a.elsewhere is elsewhere for a in seen[:3]))
+            self.assertEqual(seen[1].taken_ok, "gone")
+            self.assertFalse(hasattr(seen[3], "elsewhere"))
+            os.environ["FOREST_TASKS_BRANCHES"] = "0"
+            del order[:]
+            self.assertEqual(T.main(["add", "x", "--area", "site"]), 0)
+            self.assertEqual(order, ["lock"])
+            self.assertFalse(hasattr(seen[4], "elsewhere"))
+        finally:
+            T.run, T.locked, T.branch_tasks = saved[:3]
+            if saved[3] is None:
+                os.environ.pop("FOREST_TASKS_BRANCHES", None)
+            else:
+                os.environ["FOREST_TASKS_BRANCHES"] = saved[3]
+
+    def test_cmd_add_numbers_above_the_other_branches(self):
+        ts = [task("T-0003")]
+        a = argparse.Namespace(title="new one", area="harness", priority=3, needs="none", question=None,
+                               behavior="b", scope=None, verify=None, keep=None, qa=None, checker=None,
+                               source="test", blocked_by=None, notes=None, fixes=None, tier=None, route=None,
+                               hold=None, over_limit=None, fault=None,
+                               elsewhere={"origin/a": branch({"T-0009": task("T-0009")})})
+        self.assertEqual(T.cmd_add(ts, a)["id"], "T-0010")
 
 
 class Validate(unittest.TestCase):

@@ -306,59 +306,84 @@ def new_id(tasks, floor=0):
 # ---------------------------------------------------------------- other branches
 
 AHEAD = ("in-progress", "built", "released", "confirmed", "wontfix")
+BRANCH_DAYS = 14  # an unmerged branch whose last commit is older is abandoned: it never blocks a start
 
 
-def branches_on():
-    # Off in the unit tests (they run inside the real checkout) and by FOREST_TASKS_BRANCHES=0.
-    return os.environ.get("FOREST_TASKS_BRANCHES") != "0" and "unittest" not in sys.modules
+def branches_on(env=None):
+    """FOREST_TASKS_BRANCHES=0 turns the look off, =1 forces it on; unset, it is on except in the
+    unit tests (they run inside the real checkout and would fetch)."""
+    v = (os.environ if env is None else env).get("FOREST_TASKS_BRANCHES")
+    return v != "0" and (v == "1" or "unittest" not in sys.modules)
 
 
-def branch_tasks(fetch=True):
-    """{branch: {id: task}} from tasks/tasks.jsonl on every origin branch not merged into HEAD.
-    Parallel sessions (project threads, worktrees) each work a copy of the task file; this is
-    the look across them. Best effort: no git, no remote or a broken file gives less, never an error."""
+def _git_bytes(args):
+    r = subprocess.run(["git"] + args, cwd=ROOT, capture_output=True, stdin=subprocess.DEVNULL, timeout=20)
+    return r.stdout if r.returncode == 0 else None
+
+
+def _ids_at(rev):
+    out = _git_bytes(["show", rev + ":tasks/tasks.jsonl"])
+    try:
+        return {t["id"]: t for t in parse(out.decode("utf-8-sig", "replace"))} if out else {}
+    except (TaskError, KeyError, TypeError):
+        return {}
+
+
+def branch_tasks(fetch=True, now=None):
+    """{branch: {"tasks": {id: task}, "shared": ids both sides had at the fork, "age": days}} from
+    tasks/tasks.jsonl on every origin branch not merged into HEAD. Parallel sessions (project
+    threads, worktrees) each work a copy of the task file; this is the look across them.
+    `shared` is what tells one task from two that took the same number: an id in the file at the
+    merge base is the same task on both sides (whatever its title is now), an id filed after the
+    fork on each side is two tasks; None when there is no merge base to read, and then the branch
+    says nothing about either. Best effort: no git or no remote gives less, never an error."""
     out = {}
+    now = time.time() if now is None else now
     try:
         if fetch:
             subprocess.run(["git", "fetch", "-q", "origin"], cwd=ROOT, capture_output=True,
                            stdin=subprocess.DEVNULL, timeout=20)
-        refs = subprocess.run(["git", "for-each-ref", "--no-merged", "HEAD", "--format=%(refname:short)",
-                               "refs/remotes/origin"], cwd=ROOT, capture_output=True, text=True,
-                              stdin=subprocess.DEVNULL, timeout=20).stdout.split()
-        for ref in refs:
-            if ref.endswith("/HEAD"):
+        refs = _git_bytes(["for-each-ref", "--no-merged", "HEAD", "--format=%(refname:short) %(committerdate:unix)",
+                           "refs/remotes/origin"])
+        for row in (refs or b"").decode("utf-8", "replace").splitlines():
+            ref, _, when = row.partition(" ")
+            if not ref or ref.endswith("/HEAD"):
                 continue
-            r = subprocess.run(["git", "show", ref + ":tasks/tasks.jsonl"], cwd=ROOT, capture_output=True,
-                               stdin=subprocess.DEVNULL, timeout=20)
-            if r.returncode != 0:
+            theirs = _ids_at(ref)
+            if not theirs:
                 continue
-            try:
-                out[ref] = {t["id"]: t for t in parse(r.stdout.decode("utf-8-sig", "replace"))}
-            except (TaskError, KeyError, TypeError):
-                continue
+            base = (_git_bytes(["merge-base", "HEAD", ref]) or b"").decode().strip()
+            # no merge base (a shallow clone, an unrelated history): which ids are shared is unknown
+            out[ref] = {"tasks": theirs, "shared": set(_ids_at(base)) if base else None,
+                        "age": (now - int(when)) / 86400.0 if when.strip().isdigit() else 0.0}
     except (OSError, subprocess.SubprocessError):
         pass
     return out
 
 
 def branch_floor(elsewhere):
-    return max([id_num(i) for ts in elsewhere.values() for i in ts if id_num(i) < 10 ** 9] or [0])
+    """The highest id on any other branch, abandoned ones too (a number is cheap)."""
+    return max([id_num(i) for b in elsewhere.values() for i in b["tasks"] if id_num(i) < 10 ** 9] or [0])
 
 
 def taken_elsewhere(t, elsewhere):
-    """Branches where this task is further along than here: [(branch, status, owner)]."""
+    """Live branches where this task (the same one: its id was in the file at the fork) is
+    further along than here: [(branch, status, owner)]."""
     if t["status"] in AHEAD:
         return []
-    return [(b, ts[t["id"]]["status"], ts[t["id"]].get("owner") or ts[t["id"]].get("maker") or "?")
-            for b, ts in sorted(elsewhere.items())
-            if t["id"] in ts and ts[t["id"]].get("status") in AHEAD
-            and ts[t["id"]].get("title") == t.get("title")]
+    out = []
+    for b, e in sorted(elsewhere.items()):
+        o = e["tasks"].get(t["id"])
+        if o and e["shared"] and t["id"] in e["shared"] and e["age"] <= BRANCH_DAYS and o.get("status") in AHEAD:
+            out.append((b, o["status"], o.get("owner") or o.get("maker") or "?"))
+    return out
 
 
 def same_id_elsewhere(t, elsewhere):
-    """Branches where this id is a different task (two branches filed at once)."""
-    return [b for b, ts in sorted(elsewhere.items())
-            if t["id"] in ts and ts[t["id"]].get("title") != t.get("title")]
+    """Live branches where this id is another task: filed on each side after the fork."""
+    return [b for b, e in sorted(elsewhere.items())
+            if t["id"] in e["tasks"] and e["shared"] is not None and t["id"] not in e["shared"]
+            and e["age"] <= BRANCH_DAYS]
 
 
 # ---------------------------------------------------------------- rules
@@ -373,8 +398,9 @@ def validate(tasks):
         if tid in seen:
             raise TaskError("two tasks share id %s" % tid,
                             "two sessions added a task at once and git merged both lines",
-                            "edit the newer line's id by hand to %s (the next free one), then "
-                            "`tasks.py check`" % new_id(tasks))
+                            "edit the newer line's id by hand to %s (the next free one, above "
+                            "every unmerged branch's too), then `tasks.py check`"
+                            % new_id(tasks, branch_floor(branch_tasks(fetch=False)) if branches_on() else 0))
         seen.add(tid)
         for field, allowed in (("status", STATUSES), ("needs", NEEDS), ("area", AREAS)):
             if t.get(field) not in allowed:
@@ -1854,7 +1880,8 @@ def run(a):
                 for b, st, who in taken_elsewhere(t, elsewhere):
                     print("elsewhere: %s on %s (%s)" % (st, b, who))
                 for b in same_id_elsewhere(t, elsewhere):
-                    print("elsewhere: %s is a different task on %s (%s)" % (t["id"], b, elsewhere[b][t["id"]].get("title")))
+                    print("elsewhere: %s is a different task on %s (%s)"
+                          % (t["id"], b, elsewhere[b]["tasks"][t["id"]].get("title")))
         elif a.cmd == "brief":
             print(brief([find(tasks, i) for i in a.ids]))
         elif a.cmd == "precheck":

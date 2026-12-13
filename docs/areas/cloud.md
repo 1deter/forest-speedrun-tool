@@ -75,15 +75,16 @@ the job, or it has none here):
 ## Ids and tasks across parallel branches
 
 Every branch carries its own copy of `tasks/tasks.jsonl` until it merges.
-`tasks.py` looks across the unmerged `origin/*` branches (it fetches
-first; `FOREST_TASKS_BRANCHES=0` turns the look off):
+`tasks.py` looks across the unmerged `origin/*` branches (the mechanics:
+[`workflow.md`](workflow.md) *Other branches*):
 - `add` and `inbox promote` number a new task above the highest id on any
   of them (before: max + 1 of this branch, and T-0650..0653 were two
   different sets of tasks).
-- `start` refuses a task that another branch already has in progress,
-  built, released or closed, naming the branch (T-0597 / 0600 / 0601 were
-  built twice on 2026-12-13); `--taken-ok "<why>"` when that branch is
-  abandoned. `show T-n` lists the same under `elsewhere:`.
+- `start` refuses a task that a branch with a commit in the last 14 days
+  already has in progress, built, released or closed, naming the branch
+  (T-0597 / 0600 / 0601 were built twice on 2026-12-13); `--taken-ok
+  "<why>"` when that work was dropped. `show T-n` lists the same under
+  `elsewhere:`.
 - So that the look works for the others: **commit and push the task file
   as soon as a task is filed or started**, before the work.
 - Before building, also check the work is not already done under another

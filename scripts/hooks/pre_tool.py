@@ -285,6 +285,14 @@ def context_cap(payload, state_dir=None):
                     "end the session: tell the author to continue in a fresh one." % (tokens // 1000, CONTEXT_CAP // 1000))
 
 
+def is_cloud(env=None):
+    """A cloud project thread (the same test as session-start.py's): it compacts by itself and its
+    coordinator starts the next one, so the context cap - the PC sessions' cost lever, T-0319 - is
+    left off there; it told threads to stop half way. FOREST_SESSION=local keeps the PC behaviour."""
+    env = os.environ if env is None else env
+    return env.get("CLAUDE_CODE_REMOTE") == "true" and env.get("FOREST_SESSION") != "local"
+
+
 def loop_open(path=None):
     """True while a loop run is open (tasks/loop.jsonl: a begin with no stop
     after it). Nobody is there to answer an ask then."""
@@ -320,10 +328,7 @@ def answer(decision, unattended=False):
 def main():
     try:
         payload = json.load(sys.stdin)
-        # A cloud project thread compacts by itself and its coordinator starts the next one: the
-        # cap is the PC sessions' cost lever (T-0319), and there it told threads to stop half way.
-        cloud = os.environ.get("CLAUDE_CODE_REMOTE") == "true"
-        d = decide(payload, install_root()) or (None if cloud else context_cap(payload))
+        d = decide(payload, install_root()) or (None if is_cloud() else context_cap(payload))
     except Exception:
         return 0
     if d:

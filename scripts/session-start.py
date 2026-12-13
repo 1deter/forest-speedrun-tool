@@ -486,9 +486,10 @@ def cloud_report(t0):
         lines.append("tasks (this branch's copy): " + ", ".join("%d %s" % (counts[s_], s_) for s_ in T.STATUSES if counts.get(s_)))
         elsewhere = T.branch_tasks(fetch=False)
         taken = sorted(set(t["id"] for t in ts if T.taken_elsewhere(t, elsewhere)))
+        live = [b for b, e in elsewhere.items() if e["age"] <= T.BRANCH_DAYS]
         if elsewhere:
-            lines.append("  %d unmerged branch(es) hold their own copy; highest id on them T-%04d%s"
-                         % (len(elsewhere), T.branch_floor(elsewhere),
+            lines.append("  %d unmerged branch(es) in the last %d days hold their own copy; highest id on any branch T-%04d%s"
+                         % (len(live), T.BRANCH_DAYS, T.branch_floor(elsewhere),
                             "; worked there, not to be built again: " + ", ".join(taken) if taken else ""))
         for t in ts:
             if t["status"] == "in-progress":
