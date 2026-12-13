@@ -192,12 +192,6 @@ namespace ForestOverlay.Data
             return narrow ? new[] { 90f, 140f, 90f } : new[] { 120f, 170f, 120f };
         }
 
-        /// The board list: #, RUNNER (flexible), TIME, DELTA.
-        public static float[] Board(bool narrow)
-        {
-            return narrow ? new[] { 38f, 96f, 76f } : new[] { 46f, 110f, 90f };
-        }
-
         /// 4:3 drops the BEST SEGMENT column.
         public static bool ShowBestSegment(bool narrow) { return !narrow; }
 

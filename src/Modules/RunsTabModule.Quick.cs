@@ -95,7 +95,7 @@ namespace ForestOverlay.Modules
             bool enter = k == KeyCode.Return || k == KeyCode.KeypadEnter;
             if (_nav.RulesOpen)
             {
-                if (enter || k == KeyCode.Backspace) { _nav.RulesOpen = false; e.Use(); }
+                if (enter || k == KeyCode.Backspace) { _nav.RulesOpen = false; Ctx.Log.LogInfo("Runs tab: rules closed."); e.Use(); }
                 return;
             }
             if (_nav.OnList)
@@ -109,7 +109,7 @@ namespace ForestOverlay.Modules
                 else if (enter && _nav.Focus >= 0 && _nav.Focus < _lrows.Length) { OpenCategory(_lrows[_nav.Focus].Cat); e.Use(); }
                 return;
             }
-            if (enter) { if (CanPlay()) PlayNow("Enter"); e.Use(); }
+            if (enter) { if (!_runMode.AttemptOpen && CanPlay()) PlayNow("Enter"); e.Use(); }
             else if (k == KeyCode.Backspace) { GoToList(); e.Use(); }
         }
 
@@ -264,7 +264,7 @@ namespace ForestOverlay.Modules
             public BoardState B; public OwnRunData Own;
             public string Name = "", Record = "", By = "", Best = "", Rank = "", Runs = "", Tag = "";
             public bool Off;
-            public float NameW, BestW, RankW;
+            public float NameW, BestW, RankW, Top;
         }
 
         private ListRow[] _lrows = new ListRow[0];
@@ -273,6 +273,8 @@ namespace ForestOverlay.Modules
         private float _lPoll, _lK = -1f;
         private int _lSig = int.MinValue, _listFirst;
         private bool _focusShow;
+        private readonly float[] _lcols = new float[4];
+        private float _lContentH;
         private float _lwRecord, _lwBy, _lwBest, _lwRuns, _lhRecord, _lhBy, _lhBest, _lhRuns;
         private string _lLast = "";
         private const float LRow = 38f, LHead = 40f, LGroupGap = 30f;
@@ -294,6 +296,13 @@ namespace ForestOverlay.Modules
                         rows.Add(r);
                     }
             _lrows = rows.ToArray();
+            int heads = 0, lastG = -1; float yy = 0f;
+            for (int i = 0; i < _lrows.Length; i++)
+            {
+                if (_lrows[i].Group != lastG) { if (lastG >= 0) yy += LGroupGap; lastG = _lrows[i].Group; heads++; yy += LRow; }
+                _lrows[i].Top = yy; yy += LRow;
+            }
+            _lContentH = CategoryList.ContentHeight(_lrows.Length, heads, LRow, LGroupGap);
             _lPoll = 0f; _lSig = int.MinValue;
         }
 
@@ -361,7 +370,8 @@ namespace ForestOverlay.Modules
             PollList();
             RebuildListTexts();
 
-            float[] cols = { _lwRecord, _lwBy, _lwBest, _lwRuns };
+            float[] cols = _lcols;
+            cols[0] = _lwRecord; cols[1] = _lwBy; cols[2] = _lwBest; cols[3] = _lwRuns;
             float tw = w - FlatBar.Width;
             float nameW = TableColumns.NameWidth(tw, cols, 120f);
             float xRec = TableColumns.EdgeOf(nameW, cols, 0), xBy = TableColumns.EdgeOf(nameW, cols, 1),
@@ -369,14 +379,13 @@ namespace ForestOverlay.Modules
 
             // the rows scroll a whole row at a time when they do not fit
             int vis = Math.Max(1, (int)Math.Floor(h / LRow));
-            int total = _lrows.Length + CategoryList.Groups.Length;   // heads count as a row
-            bool scrolls = total * LRow > h;
+            int total = CategoryList.ScrollUnits(_lContentH, LRow);
+            bool scrolls = _lContentH > h;
             if (!scrolls) _listFirst = 0;
             if (_focusShow && scrolls)
             {
-                int fr = _nav.Focus + 1 + (_nav.Focus >= 0 ? _lrows[_nav.Focus].Group : 0);
-                if (fr < _listFirst) _listFirst = fr;
-                else if (fr >= _listFirst + vis) _listFirst = fr - vis + 1;
+                if (_nav.Focus >= 0 && _nav.Focus < _lrows.Length)
+                    _listFirst = CategoryList.FirstToShow(_listFirst, _lrows[_nav.Focus].Top, LRow, h);
             }
             _focusShow = false;
             if (scrolls) _listFirst = RowScroll.Clamp(_listFirst, total, vis);

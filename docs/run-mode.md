@@ -319,8 +319,8 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
     Shark% and 100% checked live.
 - **A new-game category in the run file** (T-0539; author 2026-12-09:
   standard categories start as the game's own new game). A category with
-  `start = newgame` (`RunCategory.Start`) needs no run spot: under the
-  category pick the Runs tab shows a **Difficulty** pick (only when
+  `start = newgame` (`RunCategory.Start`) needs no run spot: on the
+  category's page the Runs tab shows a **Difficulty** pick (only when
   `NewGameDifficulties()` gives more than one; default Normal when
   allowed, else the category's first), a **Plane spawn** pick of the 12
   (`PlaneSites.All`, shown by the runners' names in name order - Yacht,

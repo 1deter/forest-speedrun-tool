@@ -314,6 +314,10 @@ concept before changing its feature. Where the code lives:
   every mode; the game's own menus (title screen, pause menu) read no
   click, key or pad either, until the click that closed the window is
   over (`Game/MenuShield`). Panels and Search modes keep the old window.
+- **The Runs tab opens on a category list** (T-0594): a click or Enter opens
+  that category's page (the setup, the board); PLAY starts it, Enter starts
+  only when no attempt is open (a restart is a click), Esc / Backspace step
+  out of the rules panel, then the page; the tab reopens on the last page.
 - **The Runs tab keeps only what the mock shows**: the runner name is in
   Settings; no "Website: on" line; no status lines between the setup and
   the board (run mode, the site's category check, a NOT OK finding: the

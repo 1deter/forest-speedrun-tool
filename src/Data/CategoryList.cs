@@ -101,6 +101,26 @@ namespace ForestOverlay.Data
             int f = focus + (dir >= 0 ? 1 : -1);
             return f < 0 ? 0 : f >= count ? count - 1 : f;
         }
+
+        /// Height of the list's content in px: every row, a head per non-empty group, a gap between groups.
+        public static float ContentHeight(int rows, int heads, float rowH, float gap)
+        {
+            return (rows + heads) * rowH + Math.Max(0, heads - 1) * gap;
+        }
+
+        /// Scroll units (one row each) that cover the content, so the last row can reach the bottom.
+        public static int ScrollUnits(float content, float rowH)
+        {
+            return (int)Math.Ceiling(content / rowH - 0.0001f);
+        }
+
+        /// The first scroll unit that shows a row spanning top..top+rowH in a view `viewH` tall.
+        public static int FirstToShow(int first, float top, float rowH, float viewH)
+        {
+            if (top < first * rowH) return (int)Math.Floor(top / rowH);
+            if (top + rowH > first * rowH + viewH) return (int)Math.Ceiling((top + rowH - viewH) / rowH - 0.0001f);
+            return first;
+        }
     }
 
     // ------------------------------------------------------------------

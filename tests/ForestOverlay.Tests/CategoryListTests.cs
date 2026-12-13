@@ -125,5 +125,23 @@ namespace ForestOverlay.Tests
             Assert.Equal(3, n.Focus);
             Assert.False(n.Back(3));         // nothing left: the menu's own back
         }
+
+        [Fact]
+        public void ListHeight_CountsHeadsAndTheGroupGap()
+        {
+            Assert.Equal(38f * 5 + 30f, CategoryList.ContentHeight(3, 2, 38f, 30f));
+            Assert.Equal(38f * 3, CategoryList.ContentHeight(2, 1, 38f, 30f));
+            Assert.Equal(0f, CategoryList.ContentHeight(0, 0, 38f, 30f));
+            // 5 rows of 38 + 30 gap = 220 in a 200 view: it scrolls, 6 units reach the bottom
+            Assert.Equal(6, CategoryList.ScrollUnits(220f, 38f));
+        }
+
+        [Fact]
+        public void ListFocus_ScrollsTheRowIntoView()
+        {
+            Assert.Equal(0, CategoryList.FirstToShow(0, 0f, 38f, 200f));
+            Assert.Equal(1, CategoryList.FirstToShow(3, 38f, 38f, 200f));
+            Assert.Equal(2, CategoryList.FirstToShow(0, 230f, 38f, 200f));
+        }
     }
 }
