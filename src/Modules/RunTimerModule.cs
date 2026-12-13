@@ -396,11 +396,14 @@ namespace ForestOverlay.Modules
         /// next starts with a new game.
         public void AbortRun()
         {
+            bool wasRunning = Run.Recorder.State == RunRecorder.RunState.Running;
+            float at = Run.Recorder.Elapsed;
             _l.Dropping(DropKind.Abort);
             RecordUnfinished("aborted");
             AbortOutcome outcome = Run.AbortByRunner(_l.PracticeOn);
             HasDelta = false;
             _l.Dropped(DropKind.Abort);
+            MarkAborted(wasRunning, at);
             Status = "aborted";
 
             if (outcome == AbortOutcome.Ended)
@@ -433,12 +436,14 @@ namespace ForestOverlay.Modules
         public bool EndAttemptForReload(string cause)
         {
             if (Run.Recorder.State != RunRecorder.RunState.Running) return false;
+            float at = Run.Recorder.Elapsed;
             Ctx.Log.LogInfo("Run '" + (Segment != null ? Segment.Id : "?") + "': aborted - " + cause + ".");
             _l.Dropping(DropKind.Abort);
             RecordUnfinished(cause);
             Run.Abort();
             HasDelta = false;
             _l.Dropped(DropKind.Abort);
+            MarkAborted(true, at);
             Status = cause;
             if (Segment != null) ArmRun("reload");
             return true;
@@ -868,10 +873,12 @@ namespace ForestOverlay.Modules
         }
 
         /// "23 attempts (9 finished)", or "9 attempts" when every one finished.
-        public string AttemptsText()
+        /// The attempts line's value: started runs, the finished ones in
+        /// brackets when they differ ("4 (2 finished)"; its label says ATTEMPTS).
+        public string AttemptsValue()
         {
             int started = Mathf.Max(Started, Attempts.Count);
-            return started + " attempts" + (started > Attempts.Count ? " (" + Attempts.Count + " finished)" : "");
+            return started + (started > Attempts.Count ? " (" + Attempts.Count + " finished)" : "");
         }
 
         public static string Format(float seconds)
@@ -887,11 +894,9 @@ namespace ForestOverlay.Modules
         {
             if (!Timing) return;
 
-            if (Segment == null)
-            {
-                hud.Pair("Run", "no timed segment selected");   // why there is no timer (no splits panel either)
-                return;
-            }
+            // No timed segment: nothing (author, 2026-12-13, T-0739: no HUD
+            // line explains an absence).
+            if (Segment == null) return;
 
             // One number, one value, nothing appended (author, 2026-10-14,
             // T-0336): the clock is the Run timer - here only when it is not

@@ -72,6 +72,10 @@ namespace ForestOverlay.Core
         /// Why the current attempt is not valid; empty when it is.
         public IList<string> Flags { get { return _flags; } }
 
+        /// Flags before this index came with the session at Begin (ModAPI,
+        /// other mods): from the start, not something the runner did.
+        public int SessionFlags { get { return _sessionFlags; } }
+
         /// The run's category (null: none known - the defaults apply).
         public RunCategory Category { get; private set; }
 
@@ -184,14 +188,14 @@ namespace ForestOverlay.Core
             RunCategory.Feature f = RunCategory.FeatureOfMark(reason);
             if (f != null && !Policies.IsLocked(f.Key)) { Use(f.Key); return; }
             // Every bridge command marks; one flag says it.
-            if (reason.StartsWith("test bridge")) Flag("the test bridge is on");
-            else Flag("practice action during the run: " + reason);
+            if (reason.StartsWith("test bridge")) Flag(NotValidWords.BridgeFlag);
+            else Flag(NotValidWords.PracticeFlag(reason));
         }
 
         private void Rebuild()
         {
             if (!Active) { _practice.SetRunText(null, false); return; }
-            string text = HudLines.RunMarker(Attempt, Label, Category == null ? "" : Category.Version.ToString(), _flags, _sessionFlags, GameLinesState.MaxLineChars); // T-0323, T-0535, T-0601
+            string text = HudLines.RunMarker(Attempt, Label, Category == null ? "" : Category.Version.ToString(), _flags, _sessionFlags, HudLines.MaxLineChars); // T-0323, T-0535, T-0601
             _practice.SetRunText(text, _flags.Count > 0);
         }
     }

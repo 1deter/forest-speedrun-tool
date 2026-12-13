@@ -24,6 +24,7 @@ namespace ForestOverlay.Data
         public string Delta;         // vs the comparison
         public string Segment;       // this row alone
         public string SavedLost;     // "saved 0.40" / "lost 1.20" / "even" / ""
+        public string BestSegment;   // the best time for this row alone, this run's counted (T-0742)
         public SplitColour Colour;   // the delta's colour (Gold for a gold)
         public bool Gold;
         public bool Saved;           // SavedLost is a saving
@@ -62,6 +63,10 @@ namespace ForestOverlay.Data
         public bool SendOn;              // [Site] SendRunAttempts
         public bool AntiSplice = true;   // the category shows codes on screen
         public string Report = "";       // RunReport.Summary()
+        /// Why it is not valid, a few words each, and when (T-0740;
+        /// Data/NotValidWords): the panel lists them; empty = valid.
+        public readonly List<string> Reasons = new List<string>();
+        public readonly List<string> ReasonsWhen = new List<string>();
     }
 
     /// What became of an attempt's log on its way to the site.
@@ -112,6 +117,8 @@ namespace ForestOverlay.Data
                 r.Delta = SplitTable.Delta(d.Delta, deltaDecimals);
                 r.Segment = SplitTable.Time(d.Segment, timeDecimals);
                 r.SavedLost = SavedLost(d.SegmentDelta, deltaDecimals);
+                float bestSeg = before.BestSegments != null && i < before.BestSegments.Length ? before.BestSegments[i] : float.NaN;
+                r.BestSegment = SplitTable.Time(float.IsNaN(bestSeg) ? d.Segment : float.IsNaN(d.Segment) ? bestSeg : Math.Min(bestSeg, d.Segment), timeDecimals);
                 r.Saved = !float.IsNaN(d.SegmentDelta) && d.SegmentDelta < -Epsilon;
                 r.Lost = !float.IsNaN(d.SegmentDelta) && d.SegmentDelta > Epsilon;
                 r.Colour = d.Colour;
@@ -273,18 +280,32 @@ namespace ForestOverlay.Data
         /// heard of yet); the link is the caller's (it knows the site).
         public static List<string> RunModeLines(RunModeOutcome o, string upload, string link)
         {
+            return RunModeLines(o, upload, link, false);
+        }
+
+        /// `finishScreen` (T-0742): each fact once - the header names the
+        /// category, the attempts line counts the runs and the website key
+        /// opens the page, so no attempt number, label or page link here.
+        public static List<string> RunModeLines(RunModeOutcome o, string upload, string link, bool finishScreen)
+        {
             List<string> lines = new List<string>();
             if (o == null) return lines;
-            lines.Add("Run mode attempt " + o.Attempt + (o.Label.Length > 0 ? " (" + o.Label + ")" : "") +
-                      (o.Code.Length > 0 && o.Code != AttemptChain.NoCode ? " - last code " + o.Code : "") +
-                      (o.Online ? ", online (the site has its start code)." : ", offline - checked by the video's codes only."));
-            if (o.Report.Length > 0) lines.Add("Report: " + o.Report + ".");
+            bool code = o.Code.Length > 0 && o.Code != AttemptChain.NoCode;
+            if (finishScreen)
+                lines.Add((code ? "Last code " + o.Code + ", " : "") +
+                          (o.Online ? (code ? "online" : "Online") + " (the site has its start code)." : (code ? "offline" : "Offline") + " - checked by the video's codes only."));
+            else
+                lines.Add("Run mode attempt " + o.Attempt + (o.Label.Length > 0 ? " (" + o.Label + ")" : "") +
+                          (code ? " - last code " + o.Code : "") +
+                          (o.Online ? ", online (the site has its start code)." : ", offline - checked by the video's codes only."));
+            // A run not valid lists its reasons above (T-0740: said once); the report file has the full text.
+            if (o.Report.Length > 0 && o.Reasons.Count == 0) lines.Add("Report: " + o.Report + ".");
             if (!o.SendOn)
                 lines.Add("Receipt: not sent - sending attempts is off (the log is in run-reports).");
             else
             {
                 lines.Add("Receipt: " + (string.IsNullOrEmpty(upload) ? UploadWords(AttemptUpload.Waiting, null) : upload) + ".");
-                if (!string.IsNullOrEmpty(link)) lines.Add("Attempt page: " + link);
+                if (!finishScreen && !string.IsNullOrEmpty(link)) lines.Add("Attempt page: " + link);
             }
             return lines;
         }
