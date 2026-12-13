@@ -9,6 +9,12 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.465 - 2026-12-13
+
+- New: Category boards, on the site and in game, list speedrun.com's verified runs ranked in with tool runs, one row per runner, marked SRC when the time comes from speedrun.com alone.
+- New: A Creative run's report says whether the game's Allow enemies option was on, and Play allows Creative before the story is finished.
+- Changed: The in-game title line reads FOREST OVERLAY at the menu title's size, with a clean outline that no theme or text size changes.
+
 ## v0.24.464 - 2026-12-13
 
 - New: With only the run file, Play on a run-spot category loads the category's official save from the site and times the run from the spot's start. Without the site it uses the copy kept on this PC.
