@@ -1557,6 +1557,15 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   T-0588): baked in, no toggle (a general QoL change; runners' views
   mixed); every one of the game's option menus, not one page; no click
   passes through an open dropdown to the menu below.
+  How they look and work (author, 2026-12-13, `docs/mocks/T-0588.html`
+  rev 1 reviewed, rev 2 holds the answers): the game's own dark box and
+  centred value are kept, a small caret where the right arrow was, the
+  list over the box in the same look; a setting with two choices flips
+  on one click, no list; Left / Right do nothing - Enter (A on a
+  gamepad) opens the list, Up / Down move, Enter / A picks; the typed
+  letters are shown yellow in every match ("a nice little UI touch" he
+  liked in the tool's own dropdowns). The earlier rules apply: filter
+  line past 6 choices, the first Esc closes the list.
 - **Bot finder** (author, 2026-12-12, T-0591): it answers all of spots,
   categories, routes, runs / times and runners; built together with the
   other bot tasks when the bot work resumes; the KSF finder is studied
@@ -1655,7 +1664,7 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   (theforest.fandom.com/wiki/Latin_Paper: Cave 1, crucifix + Latin notes
   + sinkhole sketch, also called Sinkhole Sketch) - the file's Sinkhole
   Sketch (154), which stays required under the ruling's name.
-- **100% ends when the last required thing is collected, all of it
+- **(Replaced 2026-12-13 by *100% needs both endings* below.) 100% ends when the last required thing is collected, all of it
   held** (author, 2026-12-12, T-0645 questions 7-8; "my assumption", to
   be changed if the community says otherwise): the clock stops the frame
   the ruling's list is complete - every required item in the inventory or
@@ -1682,3 +1691,81 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   network lateness and no reading of other players' positions. It
   follows for the end (question 3; main's reading, not asked): each
   plugin stamps the n/n its own screen shows.
+- **An official co-op attempt starts from Play, which hosts the game's
+  lobby** (author, 2026-12-13, T-0646 question 2): the host presses Play
+  on a co-op category (T-0594) and the tool opens the game's own lobby at
+  the category's difficulty; teammates join as usual and each player's
+  tool arms when they get control. Whether a spawn pick applies in co-op
+  is still to be looked up.
+- **Co-op is built first and checked with two players in QA after**
+  (author, 2026-12-13, T-0646 question 4): no second account is arranged
+  before the build; the two-player behaviour (the label drawn, a
+  client's count, Esc) is first seen when testers try it.
+- **The quick run start: the category list is its own page** (author,
+  2026-12-13, T-0594, `docs/mocks/T-0594.html` rev 1 option C; rev 2
+  holds it): the Runs tab opens a full-width category list - each
+  group's name the heading of its own table, per category the record,
+  who holds it, the runner's best and the number of runs - and a click
+  opens the category's page (name, PLAY, setup dropdowns, board, picked
+  run), with a way back to the list. No line under the category's name
+  repeating the record / runs / best ("typical duplicate AI verbose
+  text": the page already shows them). The rules stay plain sentences
+  and do not name the difficulty (the DIFFICULTY box does; set on the
+  website). The rules open from a RULES button beside PLAY, as a panel
+  over the page with one rule a line (author's idea on rev 2: a one-line
+  version was "more difficult to read than new lines" and had no room
+  for a category with many rules); rev 3 shows it. The list's headings
+  and rows start at the tabs' left edge; the board keeps the okayed
+  menu's vertical divider (a T with the line above) and its two action
+  lines (ALL n RUNS ON THE WEBSITE, COMPARE / WATCH) sit level whatever
+  the number of splits. Revs 4-6 (same day): rule lines only between
+  rules; even gaps from RUNS down to BOARD; every table's columns
+  grouped - names leftmost, numbers together rightmost, tight and the
+  same widths; rev 8 is the design to build (the two entries below add to it). This replaces the category row on top, so T-0690's
+  shrink-then-wrap is no longer needed once this is built.
+- **100% needs both endings and ends at the plane** (author, 2026-12-13,
+  after asking the admin on the Discord; T-0645): a 100% run does both
+  endings - the computer shutdown first (the Artifact Ball and Key come
+  after it), then the game is beaten again for the good ending, the
+  plane (saving Timmy). So the clock stops at the plane panel, by the
+  standard rule (the E prompt disappears, `end-button-crash`), with the
+  ruling's list held and the To Do List done. This replaces the entry
+  above (an assumption made before the admin's answer); "everything
+  held, a dropped item does not count" still stands. The plane panel
+  confirmed with something missing or not held: the run finishes and is
+  judged red "not 100%" with what was missing, off the 100% board
+  (author, 2026-12-13, card).
+  The route order is the author's reading of the admin's answer; that
+  the plane panel can still be used after the shutdown is to be
+  confirmed from the game (rule 7).
+- **One spacing rule for table columns** (author, 2026-12-13, T-0594 mock
+  rev 7; for every list of rows in the menu, not this page alone): "we
+  don't have a set rule, which makes things look a bit odd and
+  inconsistent" - a column of numbers or short facts is as wide as its
+  longest text, heading included, plus one preset gap at its right; the
+  last column gets the gap too, so nothing touches the right edge and
+  every gap between columns is equal. Those columns are grouped
+  rightmost, their text left-aligned; the name column is leftmost and
+  takes the rest. Widths are measured, never tuned by hand.
+- **The category list, additions** (author, 2026-12-13, T-0594, main's
+  suggestions he okayed): a category that cannot be run yet (VR%, any
+  whose start or end is not built) is grey on the list with a short
+  reason and says so where PLAY would be; the runner's rank sits beside
+  MY BEST; difficulty and plane spawn are remembered per category; the
+  list and page work on a gamepad (Up / Down, A opens, A plays, B back).
+  The last-played category carries a grey LAST PLAYED tag after its
+  name (a yellow bar was tried: awkward, and hard to read as anything).
+  Each category's rules are written out in full - no rule refers to
+  another category's ("it creates this referencing loop which just
+  causes useless time spent navigating UI"). `docs/mocks/T-0594.html`
+  rev 8 is the okayed design.
+- **A Dev build of the run file carries the bridge** (author, 2026-12-13,
+  the e2e run-mode journey, T-0471 / T-0693): official runs are tested by
+  a Dev-only build of the run file with the test bridge in it, driven
+  with the run file alone; it is never what a runner downloads. This is
+  the split that already exists (the bridge, probes and Developer tab
+  are compiled only in the Dev configuration, T-0472; Release has none
+  of them) - the bridge today sits in the practice file's Dev build and
+  moves to, or is also built into, the run file's Dev build. His wider
+  point stands as the rule: anything needed only for development lives
+  in the Dev builds, never in a release.

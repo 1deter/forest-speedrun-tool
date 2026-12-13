@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ForestOverlay - the game's own options: < > settings as dropdowns, mock (T-0588)</title>
+<!-- T-0588, revision 1 (2026-12-13): every setting in the game's own option
+     menus that cycles with < > arrows becomes a dropdown listing every
+     choice (decisions.md *Game menu < > settings become dropdowns*: baked
+     in, no toggle, every option menu, no click passes through an open
+     list). The frame is the game's Options screen as shot in game
+     (docs/mocks/T-0622/game-options.jpg; docs/game-notes.md *Options
+     screen*: tabs Montserrat-Medium 30, headings 20 yellow, rows a
+     Regular 12 label and a dark box). Sizes are the game's menu units at
+     16:9 (the screen is 1422 x 800).
+     The DISPLAY rows and their current values are the real ones from the
+     shot. Every choice list, and the GRAPHICS / GAMEPLAY rows, are made up
+     for the mock: the build reads each list from the game's own
+     UIPopupList, so it shows exactly what the arrows cycle through.
+     Already decided and applied here, not asked again: the open list is
+     drawn over its box as one panel with the pick on top (T-0622); a
+     filter line only for more than 6 choices (T-0512); the first Esc
+     closes an open list; flat square scroll bars, rows snap.
+     Three open questions, each a switch above the frame.
+     Revision 2 (2026-12-13), after the author's review of rev 1: the
+     answers are now the mock's only behaviour and their switches are gone -
+     1 the game's dark box, kept; 2 a two-choice setting flips on one
+     click; 3 Left / Right do nothing, Enter (A on a gamepad) opens the
+     list, Up / Down move, Enter picks. Added on his ask: the typed letters
+     are shown yellow in every match, as in the tool's own dropdowns.
+     Revision 3 (2026-12-13): okayed ("seems to all look great"); TYPE TO
+     FILTER was smaller than everything else - now the choices' size. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: rgb(227, 195, 0); --hover: rgba(227, 195, 0, 0.86);
+    --white: #fff; --dim: rgba(255,255,255,0.86); --grey: rgba(255,255,255,0.45); --faint: rgba(255,255,255,0.12);
+    --line: rgba(255,255,255,0.28); --note: rgb(0, 200, 230);
+    --box: rgb(24, 24, 24); --box2: rgb(15, 15, 15);
+    --font: "Montserrat", "Segoe UI", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #0b0b0b; color: #ddd; font-family: var(--font); }
+  body { padding: 12px 16px 40px; }
+  h1 { font-weight: 500; font-size: 20px; margin: 0 0 4px; color: #fff; }
+  .sub { font-size: 13px; color: #999; margin: 0 0 10px; max-width: 1100px; line-height: 1.5; }
+  .sub .mock, .notes .mock { color: var(--note); }
+  .qbar { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 5px 0; font-size: 13px; }
+  .qbar b { color: #fff; font-weight: 500; min-width: 250px; }
+  .qbar button { font-family: var(--font); font-size: 13px; background: #1b1b1b; color: #ccc; border: 1px solid #333; padding: 5px 10px; cursor: pointer; }
+  .qbar button:hover { border-color: var(--hover); }
+  .qbar button.on { color: #000; background: var(--yellow); border-color: var(--yellow); }
+  .qbar .rec { color: var(--yellow); font-size: 12px; }
+  #fit { position: relative; overflow: hidden; border: 1px solid #222; margin-top: 8px; }
+  #frame { position: absolute; left: 0; top: 0; width: 1422px; height: 800px; overflow: hidden; user-select: none; background: #000; }
+
+  /* ---- The game's Options screen (game-options.jpg) ---- */
+  .tabs { position: absolute; left: 70px; top: 76px; display: flex; gap: 46px; font-size: 30px; font-weight: 500; white-space: nowrap; }
+  .tab { color: var(--dim); cursor: pointer; } .tab:hover { color: var(--hover); } .tab.sel { color: var(--yellow); }
+  #head { position: absolute; left: 73px; top: 138px; font-size: 20px; font-weight: 500; color: var(--yellow); }
+  #rows { position: absolute; left: 73px; top: 186px; }
+  .row { display: flex; align-items: center; height: 39px; }
+  .row .lab { width: 270px; font-size: 12px; font-weight: 500; color: var(--white); text-transform: uppercase; }
+  .row.foc .lab { color: var(--yellow); }
+  .ctl { position: relative; width: 198px; height: 37px; background: var(--box); border-bottom: 2px solid var(--box2); display: flex; align-items: center; justify-content: center;
+         font-size: 12px; font-weight: 500; color: var(--white); text-transform: uppercase; cursor: pointer; }
+  /* today's arrows */
+  .arr { position: absolute; top: 12px; border: 6px solid transparent; }
+  .arr.l { left: 4px; border-right-color: var(--white); } .arr.r { right: 4px; border-left-color: var(--white); }
+  .arr.off { opacity: .35; }
+  /* the slider rows stay as they are */
+  .sl { width: 198px; height: 37px; background: var(--box); border-bottom: 2px solid var(--box2); position: relative; }
+  .sl::before { content: ""; position: absolute; left: 12px; right: 30px; top: 15px; height: 7px; background: var(--yellow); }
+  .sl.full::before { right: 12px; } .sl i { position: absolute; top: 9px; width: 2px; height: 19px; background: #fff; }
+  .sl span { position: absolute; right: 8px; top: 11px; font-size: 12px; font-weight: 500; color: #fff; }
+  #back { position: absolute; left: 76px; top: 733px; font-size: 18px; font-weight: 500; color: var(--white); cursor: pointer; }
+
+  /* ---- Look A: the game's dark box kept, a caret where the right arrow was ---- */
+  .lookA .ctl.dd::after { content: ""; position: absolute; right: 10px; top: 16px; border: 5px solid transparent; border-top-color: var(--grey); }
+  .lookA .ctl.dd:hover { color: var(--yellow); } .lookA .ctl.dd:hover::after { border-top-color: var(--hover); }
+  .lookA .menu { left: 0; top: 0; width: 100%; background: var(--box); border: 1px solid var(--yellow); }
+  .lookA .menu .mh, .lookA .menu .o, .lookA .menu .fl { justify-content: center; padding: 0 24px; font-size: 12px; font-weight: 500; }
+  .lookA .menu .mh { height: 36px; } .lookA .menu .o { height: 30px; }
+  /* ---- Look B: the tool's okayed dropdown box (T-0622) ---- */
+  .lookB .ctl.dd { background: rgba(255,255,255,0.03); border: 1px solid var(--line); height: 32px; justify-content: flex-start; padding: 0 30px 0 12px; font-size: 14px; font-weight: 400; }
+  .lookB .ctl.dd::after { content: ""; position: absolute; right: 12px; top: 13px; border: 5px solid transparent; border-top-color: var(--grey); }
+  .lookB .ctl.dd:hover { border-color: var(--hover); }
+  .lookB .menu { left: -1px; top: -1px; width: calc(100% + 2px); background: #080808; border: 1px solid var(--yellow); }
+  .lookB .menu .mh, .lookB .menu .o, .lookB .menu .fl { padding: 0 30px 0 12px; font-size: 14px; font-weight: 400; height: 30px; }
+
+  .menu { position: absolute; z-index: 9; display: none; cursor: default; }
+  .dd.open { z-index: 20; } .dd.open .menu { display: block; }
+  .menu .mh, .menu .o, .menu .fl { display: flex; align-items: center; white-space: nowrap; position: relative; }
+  .menu .mh { color: var(--white); cursor: pointer; }
+  .menu .mh::after { content: ""; position: absolute; right: 10px; top: 50%; margin-top: -8px; border: 5px solid transparent; border-bottom-color: var(--yellow); }
+  .menu .fl { background: rgba(255,255,255,0.05); color: var(--white); }
+  .menu .fl .ph { color: var(--grey); font-size: inherit; letter-spacing: 0; } /* rev 3: the same size as the choices */
+  .menu .fl .tc { display: inline-block; width: 1px; height: 14px; background: var(--white); margin-left: 2px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .menu .rows { overflow-y: auto; scroll-snap-type: y mandatory; max-height: 240px; }
+  .menu .o { color: var(--dim); cursor: pointer; scroll-snap-align: start; }
+  .menu .o.cur { background: rgba(255,255,255,0.08); color: var(--white); }
+  .menu .o b { color: var(--yellow); font-weight: 500; }
+  .menu .none { height: 30px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--grey); }
+  .rows::-webkit-scrollbar { width: 8px; }
+  .rows::-webkit-scrollbar-track { background: rgba(255,255,255,0.06); }
+  .rows::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.40); border-radius: 0; }
+  .rows::-webkit-scrollbar-button { display: none; }
+
+  .toast { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); font-size: 13px; color: #000; background: var(--note); padding: 3px 10px; opacity: 0; transition: opacity .4s; z-index: 30; white-space: nowrap; }
+  .toast::before { content: "MOCK: "; font-weight: 500; }
+  .toast.show { opacity: 1; }
+  .notes { max-width: 1100px; font-size: 13px; color: #bbb; line-height: 1.6; margin-top: 14px; }
+  .notes b { color: #fff; font-weight: 500; }
+  .notes ul { padding-left: 22px; margin: 4px 0 10px; } .notes li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<h1>The game's own options: &lt; &gt; settings as dropdowns - mock, revision 3 (okayed)</h1>
+<p class="sub">The game's Options screen as it is in game, with every setting that cycles with &lt; &gt; arrows turned into a dropdown that lists every choice.
+Click a box to open it; click a choice, or use the arrow keys and Enter; Esc or a click anywhere else closes it. Sliders stay as they are.
+<span class="mock">The DISPLAY rows and their values are the real ones; every choice list and the other tabs' rows are made up for the mock (the build shows exactly what the game's arrows cycle through).</span></p>
+
+<div class="qbar"><b>Compare with</b>
+  <button data-q="when" data-v="new" class="on">With dropdowns</button>
+  <button data-q="when" data-v="today">Today (&lt; &gt; arrows)</button></div>
+
+<div id="fit"><div id="frame" class="lookA">
+  <div class="tabs" id="tabs"></div>
+  <div id="head"></div>
+  <div id="rows"></div>
+  <div id="back">BACK</div>
+  <div class="toast" id="toast"></div>
+</div></div>
+
+<div class="notes">
+<b>Decided (your review of revision 1)</b>
+<ul>
+  <li><b>The look</b>: the game's own dark box and centred value, a small caret where the right arrow was; the list opens over it in the same look.</li>
+  <li><b>Two choices</b> (ON / OFF and the like): one click flips it, no list.</li>
+  <li><b>Keyboard and gamepad</b>: Left / Right do nothing. Enter (A on a gamepad) opens the list, Up / Down move through it, Enter (A) picks, Esc (B) closes. Move the mouse over a row to give it the focus here.</li>
+  <li><b>Typed letters are shown yellow in every match</b>: open RESOLUTION and type <i>19</i> or <i>88</i>.</li>
+</ul>
+<b>Already decided before, applied here</b>
+<ul>
+  <li>A list with more than 6 choices has the filter line; shorter lists have none.</li>
+  <li>A list near the bottom of the screen opens upward (GRAPHICS, the last row).</li>
+  <li>No click passes through an open list: click a tab or BACK with one open - it only closes.</li>
+</ul>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const RES = ["640x480","800x600","1024x768","1152x864","1280x720","1280x800","1280x960","1280x1024","1360x768","1366x768","1440x900","1600x900","1600x1200","1680x1050","1920x1080","1920x1200","2560x1440","3440x1440","3840x2160"];
+const ONOFF = ["OFF","ON"];
+const PAGES = {
+  "DISPLAY": { head: "DISPLAY SETTINGS", rows: [
+    { l: "Resolution", c: RES, v: 14 },
+    { l: "Preset", c: ["FASTEST","FAST","LOW","MEDIUM","HIGH","ULTRA","CUSTOM"], v: 6 },
+    { l: "Eye adaptation", c: ["OFF","DX9","DX11"], v: 2 },
+    { l: "Field of view", s: "val", n: 95 },
+    { l: "V-Sync", c: ONOFF, v: 0 },
+    { l: "Fullscreen", c: ONOFF, v: 0 },
+    { l: "Max frame rate", c: ["30","60","120","144","NO LIMIT"], v: 4 },
+    { l: "World and day brightness", s: 62 },
+    { l: "Caves and night brightness", s: 2 },
+    { l: "Contrast", s: 40 } ] },
+  "GRAPHICS": { head: "GRAPHIC SETTINGS", rows: [
+    { l: "Shadows", c: ["OFF","FASTEST","FAST","LOW","MEDIUM","HIGH","ULTRA"], v: 3 },
+    { l: "Draw distance", c: ["ULTRA LOW","VERY LOW","LOW","MEDIUM","HIGH","VERY HIGH"], v: 3 },
+    { l: "Grass", c: ["OFF","LOW","MEDIUM","HIGH"], v: 2 },
+    { l: "Anti-aliasing", c: ["OFF","FXAA","SMAA","TAA"], v: 1 },
+    { l: "Motion blur", c: ["OFF","LOW","MEDIUM","HIGH"], v: 0 },
+    { l: "Bloom", c: ONOFF, v: 1 },
+    { l: "Film grain", c: ONOFF, v: 0 },
+    { l: "Ocean quality", c: ["FLAT","LOW","HIGH"], v: 1 },
+    { l: "Texture quality", c: ["QUARTER","HALF","FULL"], v: 2 },
+    { l: "Volumetric clouds", c: ONOFF, v: 0 },
+    { l: "Reflections", c: ["OFF","LOW","MEDIUM","HIGH"], v: 1 },
+    { l: "Terrain parallax", c: ONOFF, v: 0 },
+    { l: "Scattering", c: ["OFF","LOW","MEDIUM","HIGH","ULTRA"], v: 2 } ] },
+  "GAMEPLAY": { head: "RULES", rows: [
+    { l: "Language", c: ["ENGLISH","FRANCAIS","DEUTSCH","ESPANOL","ITALIANO","PORTUGUES","POLSKI","RUSSKIY","TURKCE","NIHONGO","HANGUGEO","ZHONGWEN"], v: 0 },
+    { l: "Show HUD", c: ONOFF, v: 1 },
+    { l: "Show overlay icons", c: ONOFF, v: 1 },
+    { l: "Show player names", c: ONOFF, v: 1 },
+    { l: "Crouch mode", c: ["HOLD","TOGGLE"], v: 0 } ] },
+  "CONTROLS": { head: "INPUT", rows: [
+    { l: "Mouse invert", c: ONOFF, v: 0 },
+    { l: "Mouse sensitivity", s: 35 },
+    { l: "Gamepad", c: ["AUTO","XBOX","PLAYSTATION"], v: 0 } ] },
+  "KEY BINDING": { head: "KEY BINDING", rows: [] },
+};
+const Q = { when: "new", look: "A", two: "flip", keys: "none" };
+let page = "DISPLAY", open = -1, cur = 0, typed = "", foc = -1;
+
+function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("show"), 2200); }
+function matches(r) { // letters in order anywhere (T-0512)
+  if (!typed) return r.c.map((c, i) => i).filter(i => i !== r.v);
+  const t = typed.toUpperCase();
+  const m = r.c.map((c, i) => i).filter(i => { let k = 0; for (const ch of r.c[i]) if (ch === t[k]) k++; return k === t.length; });
+  const rank = i => { const at = r.c[i].indexOf(t); return at < 0 ? 99 : at; }; // best match first: the letters together, earliest
+  return m.sort((x, y) => rank(x) - rank(y) || x - y);
+}
+function mark(text) { // the typed letters, yellow, where they matched (in order)
+  if (!typed) return text; const t = typed.toUpperCase(); let k = 0, out = "";
+  const at = text.indexOf(t); // together if they appear together, else one by one
+  if (at >= 0) return text.slice(0, at) + "<b>" + t + "</b>" + text.slice(at + t.length);
+  for (const ch of text) { if (k < t.length && ch === t[k]) { out += "<b>" + ch + "</b>"; k++; } else out += ch; }
+  return out;
+}
+function render() {
+  $("frame").className = "look" + Q.look;
+  $("tabs").innerHTML = Object.keys(PAGES).map(p => `<div class="tab ${p === page ? "sel" : ""}" data-p="${p}">${p}</div>`).join("");
+  const P = PAGES[page]; $("head").textContent = P.head;
+  $("rows").innerHTML = P.rows.map((r, i) => {
+    let ctl;
+    if (r.s !== undefined) ctl = r.s === "val" ? `<div class="sl"><span>${r.n}</span></div>` : `<div class="sl full"><i style="left:${12 + r.s * 1.72}px"></i></div>`;
+    else if (Q.when === "today") ctl = `<div class="ctl" data-i="${i}"><span class="arr l ${r.v === 0 ? "off" : ""}" data-d="-1"></span>${r.c[r.v]}<span class="arr r ${r.v === r.c.length - 1 ? "off" : ""}" data-d="1"></span></div>`;
+    else if (r.c.length === 2 && Q.two === "flip") ctl = `<div class="ctl flip" data-i="${i}">${r.c[r.v]}</div>`;
+    else {
+      let menu = "";
+      if (open === i) {
+        const m = matches(r), up = i * 39 + 36 + Math.min(m.length, 8) * 30 + (r.c.length > 6 ? 30 : 0) > 540;
+        const fl = r.c.length > 6 ? `<div class="fl">${typed ? typed.toUpperCase() : '<span class="ph">TYPE TO FILTER</span>'}<span class="tc"></span></div>` : "";
+        const rows = m.length ? m.map((ci, k) => `<div class="o ${k === cur ? "cur" : ""}" data-c="${ci}">${mark(r.c[ci])}</div>`).join("") : `<div class="none">NOTHING MATCHES</div>`;
+        const mh = `<div class="mh">${r.c[r.v]}</div>`;
+        menu = `<div class="menu" style="${up ? "top:auto;bottom:0" : ""}">${up ? `${fl}<div class="rows">${rows}</div>${mh}` : `${mh}${fl}<div class="rows">${rows}</div>`}</div>`;
+      }
+      ctl = `<div class="ctl dd ${open === i ? "open" : ""}" data-i="${i}">${r.c[r.v]}${menu}</div>`;
+    }
+    return `<div class="row ${foc === i ? "foc" : ""}" data-r="${i}"><div class="lab">${r.l}</div>${ctl}</div>`;
+  }).join("") || `<div style="color:var(--grey);font-size:13px">(the key list has no &lt; &gt; settings)</div>`;
+  const c = document.querySelector(".menu .o.cur"); if (c) c.scrollIntoView({ block: "nearest" });
+}
+function close() { open = -1; typed = ""; cur = 0; }
+function step(i, d) { const r = PAGES[page].rows[i]; const n = Math.max(0, Math.min(r.c.length - 1, r.v + d)); r.v = n; }
+
+document.querySelectorAll(".qbar button").forEach(b => b.onclick = () => {
+  Q[b.dataset.q] = b.dataset.v; close();
+  document.querySelectorAll(`.qbar button[data-q="${b.dataset.q}"]`).forEach(x => x.classList.toggle("on", x === b)); render();
+});
+$("frame").addEventListener("mousemove", e => { const r = e.target.closest(".row"); const n = r ? +r.dataset.r : -1; if (n !== foc && open < 0) { foc = n; render(); } });
+$("frame").addEventListener("click", e => {
+  const o = e.target.closest(".o"), ctl = e.target.closest(".ctl"), arr = e.target.closest(".arr"), tab = e.target.closest(".tab");
+  if (open >= 0) { // an open list takes every click
+    if (o) { PAGES[page].rows[open].v = +o.dataset.c; close(); }
+    else if (e.target.closest(".fl")) return;
+    else { const inBox = ctl && +ctl.dataset.i === open; close(); if (!inBox) toast("the click only closed the list; it did not reach " + (tab ? "the tab" : e.target.id === "back" ? "BACK" : "the menu")); }
+    return render();
+  }
+  if (tab) { page = tab.dataset.p; foc = -1; return render(); }
+  if (arr) { step(+arr.parentNode.dataset.i, +arr.dataset.d); return render(); }
+  if (ctl && ctl.classList.contains("flip")) { const r = PAGES[page].rows[+ctl.dataset.i]; r.v = 1 - r.v; return render(); }
+  if (ctl && ctl.classList.contains("dd")) { open = +ctl.dataset.i; cur = 0; typed = ""; return render(); }
+});
+document.addEventListener("keydown", e => {
+  const P = PAGES[page];
+  if (open >= 0) {
+    const r = P.rows[open], m = matches(r);
+    if (e.key === "Escape") close();
+    else if (e.key === "ArrowDown") cur = Math.min(m.length - 1, cur + 1);
+    else if (e.key === "ArrowUp") cur = Math.max(0, cur - 1);
+    else if (e.key === "Enter") { if (m.length) r.v = m[cur]; close(); }
+    else if (e.key === "Backspace" && r.c.length > 6) { typed = typed.slice(0, -1); cur = 0; }
+    else if (e.key.length === 1 && r.c.length > 6) { typed += e.key; cur = 0; }
+    else return;
+    e.preventDefault(); return render();
+  }
+  if (foc < 0 || P.rows[foc].c === undefined || Q.when === "today") return;
+  const r = P.rows[foc];
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+    if (Q.keys === "step") step(foc, e.key === "ArrowLeft" ? -1 : 1); else toast("Left / Right do nothing; Enter (A on a gamepad) opens the list");
+    e.preventDefault(); render();
+  } else if (e.key === "Enter") {
+    if (r.c.length === 2 && Q.two === "flip") r.v = 1 - r.v; else { open = foc; cur = 0; typed = ""; }
+    e.preventDefault(); render();
+  }
+});
+function fit() { const w = $("fit").parentNode.clientWidth - 34, s = Math.min(1, w / 1422); $("frame").style.zoom = s; $("fit").style.width = 1422 * s + "px"; $("fit").style.height = 800 * s + "px"; }
+addEventListener("resize", fit); fit(); render();
+</script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ForestOverlay - speedrun.com runs on a category board, mock (T-0639)</title>
+<!-- T-0639, revision 1 (2026-12-13): how a speedrun.com verified run looks
+     on a category board, and which row a runner with both kinds gets.
+     The frame is the okayed category page (docs/mocks/T-0594.html rev 8)
+     and nothing on it changes but the board rows and the picked run.
+     Decided before and applied (decisions.md *Answers 2026-12-12*, the
+     task's behaviour): speedrun.com runs are ranked in with tool runs,
+     marked, linked, final time only, no replay and no split deltas; one
+     row per runner; the runner links their own speedrun.com account.
+     The website's board uses the same mark and the same rule.
+     Two open questions, each a switch above the frame:
+     1 the mark (A a grey tag after the name, B an arrow only, C a SOURCE
+       column);
+     2 a runner whose speedrun.com time beats their tool time (KELVINER
+       here): A the tool run always, B the faster time ranks and the
+       picked run shows their tool best's splits, C the faster time only.
+     Runner names and times are made up. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: rgb(227, 195, 0); --hover: rgba(227, 195, 0, 0.86);
+    --white: #fff; --dim: rgba(255,255,255,0.86); --grey: rgba(255,255,255,0.45); --faint: rgba(255,255,255,0.12); --rule: #1f1f1f;
+    --line: rgba(255,255,255,0.28); --note: rgb(0, 200, 230); --red: rgb(235, 80, 60); --green: rgb(60, 200, 90);
+    --font: "Montserrat", "Segoe UI", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #0b0b0b; color: #ddd; font-family: var(--font); }
+  body { padding: 12px 16px 40px; }
+  h1 { font-weight: 500; font-size: 20px; margin: 0 0 4px; color: #fff; }
+  .sub { font-size: 13px; color: #999; margin: 0 0 10px; max-width: 1100px; line-height: 1.5; }
+  .mock { color: var(--note); }
+  .qbar { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 5px 0; font-size: 13px; }
+  .qbar b { color: #fff; font-weight: 500; min-width: 230px; }
+  .qbar button { font-family: var(--font); font-size: 13px; background: #1b1b1b; color: #ccc; border: 1px solid #333; padding: 5px 10px; cursor: pointer; }
+  .qbar button:hover { border-color: var(--hover); }
+  .qbar button.on { color: #000; background: var(--yellow); border-color: var(--yellow); }
+  .qbar .rec { color: var(--yellow); font-size: 12px; }
+  #clicks { font-size: 13px; color: var(--note); margin: 6px 0 0; min-height: 18px; }
+  #fit { position: relative; overflow: hidden; border: 1px solid #222; margin-top: 8px; }
+  #frame { position: absolute; left: 0; top: 0; width: 1422px; height: 800px; overflow: hidden; user-select: none; background: #000; }
+
+  /* ---- the fullscreen menu frame (T-0622) ---- */
+  #brand { position: absolute; left: 72px; top: 24px; font-size: 15px; font-weight: 500; color: var(--white); letter-spacing: .02em; }
+  #brand i { font-style: normal; color: var(--grey); font-weight: 400; font-size: 13px; margin-left: 10px; }
+  #edit { position: absolute; right: 72px; top: 24px; font-size: 14px; font-weight: 500; color: var(--white); letter-spacing: .04em; }
+  .tabs { position: absolute; left: 72px; top: 56px; display: flex; gap: 46px; font-size: 30px; font-weight: 500; white-space: nowrap; }
+  .tabs span { color: var(--dim); } .tabs span.sel { color: var(--yellow); }
+  #back { position: absolute; left: 72px; top: 730px; display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 500; color: var(--white); }
+  .key { font-size: 11px; font-weight: 500; color: var(--dim); border: 1px solid var(--line); padding: 2px 6px 1px; letter-spacing: .04em; }
+  #sw { position: absolute; right: 72px; top: 735px; display: flex; gap: 44px; font-size: 12px; font-weight: 500; color: var(--white); letter-spacing: .04em; }
+  #sw b { color: var(--yellow); margin-left: 10px; font-weight: 500; }
+  #content { position: absolute; left: 72px; top: 126px; width: 1278px; height: 586px; }
+
+  /* ---- shared pieces ---- */
+  .field { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--grey); letter-spacing: .06em; white-space: nowrap; }
+  .dd { position: relative; height: 32px; padding: 0 30px 0 12px; border: 1px solid var(--line); color: var(--white); font-size: 14px; display: flex; align-items: center; text-transform: uppercase; background: rgba(255,255,255,0.03); white-space: nowrap; }
+  .dd::after { content: ""; position: absolute; right: 12px; top: 13px; border: 5px solid transparent; border-top-color: var(--grey); }
+  .dd i { font-style: normal; color: var(--grey); font-size: 11px; letter-spacing: .06em; margin-left: 8px; }
+  .play { height: 40px; padding: 0 38px; display: flex; align-items: center; font-size: 17px; font-weight: 500; white-space: nowrap; color: var(--yellow); border: 1px solid var(--yellow); cursor: pointer; letter-spacing: .04em; }
+  .play:hover { background: rgba(227,195,0,0.12); }
+  .play.no { color: var(--grey); border-color: var(--line); cursor: default; background: none; }
+  .sect { font-weight: 500; font-size: 20px; color: var(--yellow); display: flex; align-items: baseline; gap: 22px; height: 32px; white-space: nowrap; }
+  .sect span { font-size: 13px; color: var(--grey); letter-spacing: .04em; padding-bottom: 2px; border-bottom: 2px solid transparent; }
+  .sect span.sel { color: var(--white); border-bottom-color: var(--yellow); }
+  .tb { display: grid; } .tb > * { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+  .tb > * > span { padding-right: 28px; white-space: nowrap; } /* the rule: longest text + one gap */
+  .tb.b4 { grid-template-columns: max-content 1fr max-content max-content; } .tb.s4 { grid-template-columns: 1fr max-content max-content max-content; } .tb.l5 { grid-template-columns: 1fr max-content max-content max-content max-content; }
+  .head, .entry { padding: 0 0 0 14px; }
+  .head { font-size: 11px; color: var(--grey); letter-spacing: .08em; height: 30px; }
+  .entry { height: 30px; font-size: 13px; color: var(--dim); border-top: 1px solid var(--rule); font-variant-numeric: tabular-nums; text-transform: uppercase; }
+  .entry.pk { background: rgba(255,255,255,0.08); box-shadow: inset 3px 0 0 var(--yellow); color: var(--white); }
+  .entry.you { background: rgba(227,195,0,0.10); color: var(--white); }
+  .entry .d { color: var(--red); }
+  .board { border-bottom: 1px solid var(--rule); }
+  .more { text-align: right; line-height: 18px; height: 18px; font-size: 14px; font-weight: 500; color: var(--white); letter-spacing: .04em; margin-top: 12px; }
+  .ptitle { font-size: 20px; font-weight: 500; color: var(--white); display: flex; align-items: baseline; gap: 12px; height: 32px; white-space: nowrap; }
+  .ptitle b { color: var(--yellow); font-weight: 500; } .ptitle i { font-style: normal; font-size: 12px; color: var(--grey); font-weight: 400; }
+  .shead, .split { padding: 0 0 0 14px; }
+  .shead { font-size: 11px; color: var(--grey); letter-spacing: .08em; height: 30px; }
+  .split { height: 30px; font-size: 13px; color: var(--dim); border-top: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+  .split .g { color: var(--green); } .split .r { color: var(--red); }
+  .pacts { display: flex; gap: 30px; line-height: 18px; height: 18px; font-size: 14px; font-weight: 500; color: var(--white); letter-spacing: .04em; margin-top: 12px; }
+  .rules { font-size: 13px; color: var(--dim); line-height: 1.55; }
+  .rules b { color: var(--grey); font-weight: 400; font-size: 11px; letter-spacing: .08em; display: block; margin-bottom: 2px; }
+  .ruleslink { font-size: 13px; font-weight: 500; color: var(--white); letter-spacing: .04em; cursor: pointer; white-space: nowrap; }
+  .ruleslink:hover { color: var(--hover); }
+  .cname { font-size: 24px; font-weight: 500; color: var(--white); text-transform: uppercase; white-space: nowrap; }
+  .cmeta { font-size: 12px; color: var(--grey); letter-spacing: .06em; margin-top: 2px; text-transform: uppercase; white-space: nowrap; }
+  .hline { border-top: 1px solid var(--faint); }
+
+  /* ---- A: the category row on top (today's tab, T-0690's shrink-then-wrap) ---- */
+  .rowcats { display: flex; flex-wrap: wrap; gap: 8px 34px; align-items: baseline; flex: 1; }
+  .rowcats span { font-size: 18px; font-weight: 500; color: var(--grey); text-transform: uppercase; cursor: pointer; padding-bottom: 3px; border-bottom: 2px solid transparent; white-space: nowrap; }
+  .rowcats span:hover { color: var(--hover); } .rowcats span.sel { color: var(--white); border-bottom-color: var(--yellow); }
+
+  /* ---- B: the category column on the left ---- */
+  #col { position: absolute; left: 0; top: 0; width: 350px; height: 586px; border-right: 1px solid var(--faint); padding-right: 18px; }
+  .ghead { font-size: 11px; color: var(--grey); letter-spacing: .08em; height: 26px; display: flex; align-items: center; padding: 0 12px; }
+  .crow { display: flex; align-items: center; height: 36px; padding: 0 12px; font-size: 15px; font-weight: 500; color: var(--dim); text-transform: uppercase; cursor: pointer; white-space: nowrap; }
+  .crow:hover { color: var(--hover); }
+  .crow.sel { color: var(--white); background: rgba(255,255,255,0.08); box-shadow: inset 3px 0 0 var(--yellow); }
+  .crow em { margin-left: auto; padding-left: 14px; font-style: normal; font-size: 12px; font-weight: 400; color: var(--grey); font-variant-numeric: tabular-nums; }
+  .crow.sel em { color: var(--dim); }
+
+  /* ---- C: the category list as its own page ---- */
+  .lhead, .lrow { padding: 0; }
+  .lhead { font-size: 11px; color: var(--grey); letter-spacing: .08em; height: 30px; }
+  .lrow { height: 38px; font-size: 16px; font-weight: 500; color: var(--dim); border-top: 1px solid var(--rule); text-transform: uppercase; cursor: pointer; font-variant-numeric: tabular-nums; }
+  .lrow:hover { background: rgba(255,255,255,0.06); color: var(--white); }
+  .lrow span + span { font-size: 13px; font-weight: 400; }
+  .lrow .mine { color: var(--white); } .lrow .none { color: var(--grey); }
+  .lrow i { font-style: normal; color: var(--grey); font-size: 11px; font-weight: 400; letter-spacing: .06em; margin-left: 12px; }
+  .lrow .mine i { font-size: 13px; letter-spacing: 0; margin-left: 10px; }
+  .lrow.off, .lrow.off:hover { color: var(--grey); background: none; }
+  .lrow.kf { background: rgba(255,255,255,0.06); color: var(--white); }
+  .lrow.lastbar { box-shadow: -17px 0 0 -14px var(--yellow); }
+  .l5 .board0 { border-bottom: 1px solid var(--rule); }
+  .lhead > b { padding-right: 28px; } .lhead b { font-size: 20px; font-weight: 500; color: var(--yellow); letter-spacing: 0; } .lhead { height: 40px; align-items: end; padding-bottom: 9px; } .lhead.second { margin-top: 30px; }
+  .crumb { font-size: 13px; font-weight: 500; color: var(--white); letter-spacing: .04em; cursor: pointer; white-space: nowrap; }
+  .crumb:hover { color: var(--hover); }
+
+  .rbtn { font-size: 14px; font-weight: 500; color: var(--white); letter-spacing: .04em; cursor: pointer; white-space: nowrap; }
+  .rbtn:hover { color: var(--hover); }
+  #shade { position: absolute; inset: 0; background: rgba(0,0,0,0.72); z-index: 15; display: none; }
+  #shade.on { display: block; }
+  #rpanel { position: absolute; left: 50%; top: 190px; transform: translateX(-50%); width: 620px; background: #080808; border: 1px solid var(--line); padding: 26px 30px 24px; }
+  #rpanel h3 { margin: 0; font-size: 20px; font-weight: 500; color: var(--yellow); }
+  #rpanel .cn { font-size: 13px; color: var(--grey); letter-spacing: .06em; text-transform: uppercase; margin: 4px 0 16px; }
+  #rpanel .rl { font-size: 14px; color: var(--dim); padding: 9px 0; border-top: 1px solid var(--rule); line-height: 1.4; }
+  #rpanel .cn + .rl { border-top: none; padding-top: 0; }
+  #rpanel .cl { display: flex; align-items: center; gap: 12px; margin-top: 20px; font-size: 16px; font-weight: 500; color: var(--white); cursor: pointer; }
+  .two { position: relative; display: flex; margin-top: 0; }
+  .two > .l { width: 600px; padding: 10px 20px 0 0; } .two > .r { flex: 1; padding: 10px 0 0 20px; border-left: 1px solid var(--faint); }
+  .tarea { overflow: hidden; }
+  .toast { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); font-size: 13px; color: #000; background: var(--note); padding: 3px 10px; opacity: 0; transition: opacity .4s; z-index: 30; white-space: nowrap; }
+  .toast::before { content: "MOCK: "; font-weight: 500; }
+  .toast.show { opacity: 1; }
+  .notes { max-width: 1100px; font-size: 13px; color: #bbb; line-height: 1.6; margin-top: 14px; }
+  .notes b { color: #fff; font-weight: 500; }
+  .notes ul { padding-left: 22px; margin: 4px 0 10px; } .notes li { margin-bottom: 5px; }
+  .entry { cursor: pointer; } .entry:hover { color: var(--white); }
+  .entry i { font-style: normal; color: var(--grey); font-size: 11px; letter-spacing: .06em; margin-left: 12px; }
+  .tb.b5 { grid-template-columns: max-content 1fr max-content max-content max-content; }
+  .entry .src { color: var(--grey); font-size: 11px; letter-spacing: .06em; }
+  .srcbody { font-size: 14px; color: var(--dim); line-height: 1.6; padding: 14px 0 0 14px; }
+  .srcbody b { display: block; font-size: 30px; font-weight: 500; color: var(--white); font-variant-numeric: tabular-nums; margin-bottom: 8px; }
+  .ptitle em { font-style: normal; font-size: 12px; color: var(--grey); font-weight: 400; margin-left: auto; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<h1>speedrun.com runs on a category board - mock, revision 1</h1>
+<p class="sub">The category page of the Runs tab (the okayed T-0594 page). The board now also lists speedrun.com's verified runs, ranked in with runs made with the tool. Click a row to pick it.
+<span class="mock">Runner names and times are made up.</span></p>
+<div class="qbar"><b>1. The mark on a speedrun.com row</b>
+  <button data-q="mark" data-v="tag" class="on">A grey tag after the name</button><button data-q="mark" data-v="arrow">B an arrow only</button><button data-q="mark" data-v="col">C a SOURCE column</button><span class="rec">A recommended</span></div>
+<div class="qbar"><b>2. KELVINER has both, speedrun.com is faster</b>
+  <button data-q="both" data-v="tool">A the tool run always</button><button data-q="both" data-v="mix" class="on">B the faster time, with the tool run's splits</button><button data-q="both" data-v="fast">C the faster time only</button><span class="rec">B recommended</span></div>
+<div class="qbar"><b>Pick</b>
+  <button data-p="BIRCHWOOD">a tool run</button><button data-p="SAPLINGFAN">a speedrun.com run</button><button data-p="KELVINER">KELVINER (both)</button><button data-p="TIMMYRUN">TIMMYRUN (both, tool faster)</button></div>
+<div id="fit"><div id="frame">
+  <div id="brand">FOREST OVERLAY <i>V0.24.460</i></div><div id="edit">EDIT HUD</div>
+  <div class="tabs"><span class="sel">RUNS</span><span>INVENTORY</span><span>100%</span><span>DEATHS</span><span>SETTINGS</span><span>UPDATES</span></div>
+  <div id="content"></div>
+  <div id="back"><span class="key">ESC</span>BACK</div>
+  <div id="sw"><span>UPLOAD TO THE WEBSITE<b>ON</b></span><span>SEND PROBLEM REPORTS<b>ON</b></span></div>
+  <div class="toast" id="toast"></div>
+</div></div>
+<div class="notes">
+<b>What is the same in every choice</b>
+<ul><li>A speedrun.com run has a final time only. Picking one shows the time, the date and a link; there are no splits, no COMPARE and no WATCH.</li>
+<li>The DELTA column still shows your best against their final time.</li>
+<li>A runner with a tool run and a linked speedrun.com account gets one row. Their picked run has a SPEEDRUN.COM link beside COMPARE and WATCH.</li></ul>
+<b>Question 2, in words</b>
+<ul><li><b>A</b>: KELVINER's row is their tool run (25:40.200, rank 6). The board can then disagree with speedrun.com's own order.</li>
+<li><b>B</b>: the row shows the faster time (25:10.400, rank 3) with the speedrun.com mark, so the board's order matches speedrun.com. The picked run still shows their tool best's splits, with COMPARE and WATCH, and says which time is which.</li>
+<li><b>C</b>: the row is the speedrun.com run alone. Their tool run is not reachable from the board until it is their faster one.</li></ul>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const Q = { mark: "tag", both: "mix" }; let pick = "BIRCHWOOD";
+const R = [ // t: tool best, s: speedrun.com best
+  { n: "BIRCHWOOD", t: "24:51.320" }, { n: "SAPLINGFAN", s: "24:58.010" }, { n: "KELVINER", t: "25:40.200", s: "25:10.400" },
+  { n: "TIMMYRUN", t: "25:22.750", s: "25:58.000" }, { n: "LIZARD_TTV", s: "25:31.900" }, { n: "RAFT", t: "25:49.000" },
+  { n: "YEW_ANY", s: "26:02.330" }, { n: "STICK42", t: "26:15.800" }, { n: "CANNIBALMAIN", t: "26:30.120" }, { n: "DETER_OTHER", s: "26:41.000" } ];
+const MY = "27:41.300";
+function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("show"), 2600); }
+function secs(t) { return t.split(":").reduce((a, x) => a * 60 + parseFloat(x), 0); }
+function fmt(s) { const m = Math.floor(s / 60), r = (s % 60).toFixed(3).padStart(6, "0"); return m + ":" + r; }
+function rows() { // which time a runner's row shows
+  return R.map(r => { const both = r.t && r.s, sFaster = both && secs(r.s) < secs(r.t);
+    const src = !r.t || (sFaster && Q.both !== "tool"); return { n: r.n, time: src ? r.s : r.t, src, r, both }; }).sort((a, b) => secs(a.time) - secs(b.time));
+}
+function render() {
+  const rs = rows(), my = secs(MY), col = Q.mark === "col"; let h = "";
+  rs.forEach((x, i) => { const mark = !x.src ? "" : Q.mark === "tag" ? "<i>SPEEDRUN.COM</i>" : Q.mark === "arrow" ? "<i>&#8599;</i>" : "";
+    h += `<div class="entry ${x.n === pick ? "pk" : ""}" data-n="${x.n}"><span>${i + 1}</span><span>${x.n}${mark}</span>${col ? `<span class="src">${x.src ? "SPEEDRUN.COM" : ""}</span>` : ""}<span>${x.time}</span><span class="d">+${fmt(my - secs(x.time))}</span></div>`; });
+  h += `<div class="entry you"><span>16</span><span>YOU</span>${col ? "<span></span>" : ""}<span>${MY}</span><span></span></div>`;
+  const board = `<div class="sect">BOARD <span class="sel">TOP TIMES</span><span>RECENT</span><span>MY RUNS</span></div>
+    <div class="tarea" style="height:${12 * 30 + 1}px"><div class="tb ${col ? "b5" : "b4"} board"><div class="head"><span>#</span><span>RUNNER</span>${col ? "<span>SOURCE</span>" : ""}<span>TIME</span><span>DELTA</span></div>${h}</div></div>
+    <div class="more">ALL 214 RUNS ON THE WEBSITE &#8599;</div>`;
+  const pi = rs.findIndex(x => x.n === pick), p = rs[pi]; let right;
+  const splits = p.r.t && (!p.src || Q.both === "mix");
+  if (splits) { const a0 = secs(p.r.t); let sh = "";
+    for (let i = 1; i <= 6; i++) { const a = a0 * i / 6, b = my * i / 6 * (i % 2 ? 0.97 : 1.02), d = b - a;
+      sh += `<div class="split"><span>SPLIT ${i}</span><span>${fmt(a)}</span><span>${fmt(b)}</span><span class="${d < 0 ? "g" : "r"}">${(d < 0 ? "-" : "+") + fmt(Math.abs(d))}</span></div>`; }
+    const sub = p.src ? `BEST WITH THE TOOL ${p.r.t} &middot; ${p.time} ON SPEEDRUN.COM` : `2026-12-12 &middot; MADE WITH THE TOOL`;
+    right = `<div class="ptitle"><b>#${pi + 1}</b>${p.n}<i>${sub}</i></div>
+      <div class="tarea" style="height:${12 * 30 + 1}px"><div class="tb s4 board"><div class="shead"><span>SPLIT</span><span>THEM</span><span>MY BEST</span><span>SEGMENT</span></div>${sh}</div></div>
+      <div class="pacts"><span>COMPARE</span><span>WATCH</span>${p.both ? "<span data-l='1'>SPEEDRUN.COM &#8599;</span>" : ""}</div>`;
+  } else right = `<div class="ptitle"><b>#${pi + 1}</b>${p.n}<i>2026-11-02 &middot; VERIFIED ON SPEEDRUN.COM</i></div>
+      <div class="tarea" style="height:${12 * 30 + 1}px"><div class="srcbody"><b>${p.time}</b>This run was not made with the tool, so there is a final time only.<br>No splits and no replay.</div></div>
+      <div class="pacts"><span data-l="1">OPEN ON SPEEDRUN.COM &#8599;</span></div>`;
+  $("content").innerHTML = `<div class="crumb" style="line-height:16px;margin-top:-15px;width:fit-content">&lsaquo; CATEGORIES</div>
+    <div style="display:flex;align-items:center;gap:34px;margin-top:15px;height:40px"><div class="cname" style="flex:1">Any% (No Explosive Glitch)</div><span class="rbtn">RULES</span><div class="play">PLAY</div></div>
+    <div style="display:flex;gap:30px;align-items:center;margin-top:18px;height:32px"><div class="field">DIFFICULTY <div class="dd">NORMAL</div></div><div class="field">PLANE SPAWN <div class="dd">GEESE LAKE<i>SUGGESTED</i></div></div><div class="field">COMPARE TO <div class="dd">MY BEST</div></div></div>
+    <div class="hline" style="margin-top:15px"></div>
+    <div class="two"><div class="l">${board}</div><div class="r">${right}</div></div>`;
+}
+document.querySelectorAll(".qbar button").forEach(b => b.onclick = () => {
+  if (b.dataset.p) pick = b.dataset.p; else { Q[b.dataset.q] = b.dataset.v; document.querySelectorAll(`.qbar button[data-q="${b.dataset.q}"]`).forEach(x => x.classList.toggle("on", x === b)); }
+  render(); });
+$("frame").addEventListener("click", e => { const r = e.target.closest("[data-n]"); if (r) { pick = r.dataset.n; return render(); }
+  if (e.target.dataset.l) toast("opens the run's page on speedrun.com in the browser"); });
+function fit() { const w = $("fit").parentNode.clientWidth - 34, s = Math.min(1, w / 1422); $("frame").style.zoom = s; $("fit").style.width = 1422 * s + "px"; $("fit").style.height = 800 * s + "px"; }
+addEventListener("resize", fit); fit(); render();
+</script>
+</body>
+</html>
