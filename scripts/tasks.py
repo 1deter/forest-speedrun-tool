@@ -71,6 +71,14 @@ ROUTE_MODELS = ["haiku", "sonnet", "opus", "fable"]
 ROUTE_EFFORTS = ["low", "medium", "high", "xhigh", "max"]
 # Areas whose behaviour changes get a fresh-context checker (author, 2026-10-07).
 CHECKED_AREAS = ("plugin", "site", "bot")
+# A harness task that changes a gate - a hook, a lint, the task file's own rules, a workflow, an
+# agent brief or a skill - gets the checker too (author, 2026-12-13, T-0715: in project mode these
+# gate unattended work and nothing else reviews a change to them). Decided from its commits, so
+# it is known when the task is built; `--no-checker` on the same call says no.
+GATE_PATHS = ("scripts/hooks/", ".githooks/", ".github/workflows/", ".claude/agents/", ".claude/skills/",
+              ".claude/settings.json", "scripts/tasks.py", "scripts/lint.py", "scripts/prepush.py",
+              "scripts/thread-check.py", "scripts/bump.py", "scripts/loop.py", "scripts/e2e.py",
+              "scripts/session-start.py")
 # Plugin behaviour needs the game (the system layer, docs/harness.md 7e): the checker's
 # accept gates the release, in-game evidence from one of these confirms (author, 2026-10-07).
 IN_GAME_BY = ("forest-tester", "e2e", "author")  # and "qa:<tester>"
@@ -760,6 +768,20 @@ def commit_files(sha):
     except (OSError, subprocess.TimeoutExpired):
         return None
     return [f for f in r.stdout.split("\0") if f.strip()] if r.returncode == 0 else None
+
+
+def gate_files(commits, files_of=None):
+    """The gate files (GATE_PATHS) the commits touch. A commit git cannot read here counts as one
+    (fail closed, like touches_plugin): it is named as `<sha>?`."""
+    files_of = files_of or commit_files
+    out = set()
+    for c in commits:
+        files = files_of(c)
+        if files is None:
+            out.add(c[:8] + "?")
+        else:
+            out.update(f for f in files if f.startswith(GATE_PATHS))
+    return sorted(out)
 
 
 def touches_plugin(commits, files_of=None):
@@ -1467,6 +1489,13 @@ def cmd_set(tasks, a):
             t.pop("fixes", None)
     if a.checker is not None:
         t["checker"] = a.checker
+    elif t.get("area") == "harness" and not t.get("checker") and (a.commit or a.status == "built"):
+        gates = gate_files(t.get("commits") or [], getattr(a, "files_of", None))
+        if gates:
+            t["checker"] = True
+            print("%s changes a gate (%s%s): checker turned on - spawn forest-checker with \"Check %s\" at built "
+                  "(T-0715; `--no-checker` on the call that sets built to say it is not a behaviour change)"
+                  % (t["id"], gates[0], ", ..." if len(gates) > 1 else "", t["id"]), file=sys.stderr)
     set_routing(t, a)
     set_hold(t, a)
     if a.question:

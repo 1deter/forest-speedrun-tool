@@ -393,7 +393,7 @@ exports the bot reads.
 
 ### Harness
 
-Paths: `scripts/{agent-cost,audit,cleanup,lint,log-catalogue,loop,merge-keepboth,prepush,session-start,tasks,watch-deploy}.py` `scripts/lint-baseline.txt` `scripts/audit-ignore.txt` `scripts/hooks/` `.claude/` `.githooks/` `.mcp.json` `CLAUDE.md` `docs/harness.md` `docs/quality.md` `docs/areas/workflow.md` `docs/areas/cloud.md`
+Paths: `scripts/{agent-cost,audit,cleanup,lint,log-catalogue,loop,merge-keepboth,prepush,session-start,tasks,thread-check,watch-deploy}.py` `scripts/lint-baseline.txt` `scripts/audit-ignore.txt` `scripts/hooks/` `.claude/` `.githooks/` `.mcp.json` `CLAUDE.md` `docs/harness.md` `docs/quality.md` `docs/areas/workflow.md` `docs/areas/cloud.md`
 
 The task file, the loop, lints, hooks, skills, agents, session start, cleanup.
 - Verification **A**: tasks, loop, lint, hooks, session and log
@@ -435,7 +435,12 @@ re-graded. `session-start.py` says it is due 7 days after the last row.
 
 ## Simplification log
 
-The monthly harness review (docs/harness.md 12d, skill `harness-review`):
+The monthly harness review (docs/harness.md 12d, skill `harness-review`).
+Since 2026-12-13 (author, T-0716) it is a read: the month's `tasks.py
+stats` against the month before, cloud.md's *Every harness system* row
+by row, one component named for removal; its row's *Decision* is `read:
+parked T-n`, then `read: keep` / `removed` / `changed: ...`. The
+switch-off trial, when the author wants a case measured:
 one component switched off for the next 5 finished tasks, then
 `tasks.py stats --since/--until` before and after (docs/harness.md
 *Measuring the harness*); the author decides keep or remove. Never the

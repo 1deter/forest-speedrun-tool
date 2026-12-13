@@ -1,6 +1,6 @@
 ---
 name: harness-review
-description: The monthly harness review (docs/harness.md 12d, T-0014) - pick one harness component (a lint check, a hook check, a rule, a skill step, an agent brief line), switch it off for the next 5 finished tasks, compare tasks.py stats before and after, and give the author a keep / remove recommendation; logged in docs/quality.md's Simplification log. Use when the session-start report says "harness review ... due" or "compare and decide", or when asked to review / simplify the harness.
+description: The monthly harness review (docs/harness.md 12d, T-0014; a read since T-0716) - compare the month's tasks.py stats with the month before, walk the system inventory in docs/areas/cloud.md, name one harness component (a lint check, a hook check, a rule, a skill step, an agent brief line) to remove, and give the author a keep / remove recommendation; logged in docs/quality.md's Simplification log. The switch-off trial (one component off for 5 finished tasks) only when the author wants a case measured. Use when the session-start report says "harness review ... due" or "compare and decide", or when asked to review / simplify the harness.
 ---
 
 # The monthly harness review
@@ -20,7 +20,36 @@ ask were retired 2026-10-10). They guard rare, costly events that five tasks of
 stats cannot measure (Claude's call, the author left it open,
 2026-10-07). Everything else can be picked.
 
-## Start a review (`due`)
+## The monthly read (`due`; author, 2026-12-13, T-0716)
+
+Project mode runs threads side by side, so five tasks before and after a
+switch-off say little. The review is a read, done by the PC upkeep thread
+(or any session the author asks):
+
+a. **The numbers**: `python scripts/tasks.py stats --since <30 days ago>`
+   against `--since <60 days ago> --until <30 days ago>`: first-check
+   accepts, reviews per task, failures by layer, released and not
+   confirmed. Say what moved and how sure a month's sample is.
+b. **The inventory**: docs/areas/cloud.md *Every harness system*, row by
+   row - did its owner run it this month (the task file, git and
+   `python scripts/thread-check.py --upkeep` show it)? A row nobody ran
+   is a finding, like the audit of 2026-12-13.
+c. **One component to remove**: the least proven one (step 1 below), with
+   its reason. A harness only grows unless each review names one.
+d. **Log the read the same day**, so session-start stops saying `due`:
+   a row in the *Simplification log*, `| YYYY-MM-DD | <component named>
+   | - (a read: nothing switched off) | <what the numbers and the
+   inventory showed> | read: parked T-n |` (never `open`: that word
+   starts the trial's count).
+e. **The author decides**: park it with the question (`tasks.py add
+   "..." --area harness --needs author-decision --question "<the
+   component, why, keep / remove / change>"`). On the answer, do it
+   (step 7) and replace the row's `read: parked T-n` with `read: keep`,
+   `removed` or `changed: ...`, with "(author)".
+
+The switch-off trial below is for a component the author wants measured.
+
+## Start a switch-off trial
 
 1. **Pick one component** whose value is least proven: no failure it
    caught in `docs/gotchas.md` / the checker's faults / `tasks.py stats`

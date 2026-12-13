@@ -1858,3 +1858,23 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   (`PlayerPreferences.AllowEnemiesCreative`, off by default) is not
   forced and not refused; the report names its value. Enemies on is not
   the standard Creative run.
+- **A harness task that changes a gate gets the checker** (author,
+  2026-12-13, T-0715; changes harness.md *Decisions* 2, which left harness
+  tasks to the machine gates). In project mode the hooks, lints, the task
+  file's rules, the workflows, the agent briefs and the skills gate
+  unattended work, and nothing reviewed a change to them. `tasks.py` turns
+  `checker` on when a harness task's commits touch one (`GATE_PATHS`);
+  other harness and docs tasks stay on the machine gates.
+- **The monthly harness review is a read, not a switch-off** (author,
+  2026-12-13, T-0716; changes harness.md 12d). With parallel threads the
+  before / after of five tasks is noise. Each month: `tasks.py stats` for
+  the month against the one before, cloud.md's *Every harness system*
+  walked row by row, and one component named for removal with its reason;
+  the author decides. The switch-off trial stays for a case the author
+  wants measured.
+- **A PC upkeep thread** (author, 2026-12-13: "fine as long as it doesn't
+  interfere with anything the game tester does"). The PC work that needs
+  no game (the full session report, deploy-watch's look, the QA Discord
+  read, the weekly cleanup, the monthly review) has its own thread; it
+  never touches the game, the game's files, the bridge or the tester's
+  checkout (cloud.md *The PC upkeep thread and the tester*).
