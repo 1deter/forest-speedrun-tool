@@ -4,7 +4,7 @@ Six tasks, all checker-accepted (2026-12-13). Install a Dev build of this
 branch (`deploy.ps1`, both files) unless a step says the run file alone.
 Back up the save slot first; uploads off unless a step needs the local site.
 
-## T-0701 (site) - a plain spot read carries the start save
+## T-0722 (site) - a plain spot read carries the start save
 Already proved by the site tests; the live repeat of run 4's FAIL:
 1. Local site, a run-spot category with a published `starthash`, finish one
    official run on it with the run file alone (a new route, end = the
