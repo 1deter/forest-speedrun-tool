@@ -1921,6 +1921,8 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   Peaceful / Normal / Hardmode / Creative): the in-game board of a
   category with several difficulties is the picked difficulty's, a
   speedrun.com-linked one too, never one board of every difficulty. The
-  site's categories follow speedrun.com's split (one per difficulty
-  board, `Categories.Seeds`), so their speedrun.com rows show on that
-  difficulty's board.
+  site's categories that speedrun.com splits by difficulty are seeded one
+  per difficulty board (`Categories.Seeds`), so their speedrun.com rows
+  show on that board. Open (asked 2026-12-13): the categories speedrun.com
+  does not split (Any% Bombs, Bathrobe%, ...) seed as any difficulty, and
+  their speedrun.com rows show on no single difficulty's board.
