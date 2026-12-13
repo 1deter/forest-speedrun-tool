@@ -133,7 +133,7 @@ namespace ForestOverlay.Core
         public void PairRoll(string label, string name, string value, int number)
         {
             int idx = HudLines.Find(Source, label);
-            if (Settings != null && !Settings.Shows(idx)) return;
+            if (Settings != null && !Settings.Shows(idx)) { if (idx >= 0) _rollSeen[idx] = false; return; }   // ticked again: the current number at once
             int slot = PairAt(idx, label, value);
             if (idx < 0) return;
             RollingNumber r = _rolls[idx];

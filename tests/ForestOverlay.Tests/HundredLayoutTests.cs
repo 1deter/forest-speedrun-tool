@@ -240,7 +240,7 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void Peek_CompleteBlocksAreGone_AndLeaveNoEmptyColumn()
+        public void Peek_CompleteBlocksAreGone_AndKeepEachBlocksColumn()
         {
             var v = HundredLayout.Build(new[]
             {
@@ -250,9 +250,9 @@ namespace ForestOverlay.Tests
             }, HundredMode.Peek, 400);
             Assert.Equal(2, v.Blocks.Count);
             Assert.Equal("B", v.Blocks[0].Name);
-            Assert.Equal(0, v.Blocks[0].Col);
-            Assert.Equal(1, v.Blocks[1].Col);
-            Assert.Equal(2, v.Columns);
+            Assert.Equal(1, v.Blocks[0].Col);   // A's slot stays empty, as in MISSING
+            Assert.Equal(2, v.Blocks[1].Col);
+            Assert.Equal(3, v.Columns);
             Assert.Equal(6, v.Total);
             Assert.Equal(3, v.Found);
             Assert.Equal(3, v.Left);

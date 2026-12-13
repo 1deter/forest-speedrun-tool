@@ -213,7 +213,7 @@ identity.
 scale. Per-feature keys still exist and are rebindable, but they open the
 window on that tab and are **unbound by default**.
 
-Tabs: Practice, Map, Runs, Inventory (practice file only: its tools), 100%, Deaths, Views, Settings,
+Tabs, in order: Practice, Map (practice file), Runs, Inventory tools (practice file only), Deaths, 100%, Views, Settings,
 QA, Updates, Developer (QA and Developer: Dev build only, T-0472). **Developer** (`Modules/DeveloperModule`, last) holds
 what a run never needs - test bridge, benchmarks, experimental features,
 TAS, memory census, dumps, and the developer-only keys (dumps, type

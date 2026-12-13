@@ -96,7 +96,13 @@ namespace ForestOverlay.Modules
         private float _peekAt;
         private readonly PickupNotice _notice = new PickupNotice();
         private readonly PickupGate _gate = new PickupGate();
-        private bool[] _listPrev = new bool[0], _naturePrev = new bool[0], _seatPrev = new bool[0], _todoPrev = new bool[0];
+        // Each source its own silent baseline (Data/PickupSource).
+        private readonly PickupSource _listSrc = new PickupSource(), _natureSrc = new PickupSource(),
+                                      _seatSrc = new PickupSource(), _todoSrc = new PickupSource();
+        // The blocks, built again only when a count changed (no per-second garbage).
+        private List<HundredBlock> _blocks;
+        private int _sigFound, _sigEntries, _sigTotal, _sigNature, _sigSeats, _sigTodo, _sigDrawings;
+        private int _blocksVersion, _peekVersion = -1;
         private int _drawingsPrev = -1;
         private bool _ready;
         private readonly List<string> _rises = new List<string>();
@@ -132,7 +138,8 @@ namespace ForestOverlay.Modules
         private const float ColGap = 20f;
         private static readonly Color Found = new Color(1f, 1f, 1f, 1f);
         private static readonly Color Missing = new Color(0.478f, 0.478f, 0.478f, 1f);
-        private static readonly Color Green = new Color(0.4f, 0.85f, 0.45f, 1f);
+        // The timer's ahead green (SplitStyles.Palette), one green everywhere.
+        private static readonly Color Green = SplitStyles.Palette[(int)SplitColour.AheadGaining];
         private static readonly Color Band = new Color(1f, 1f, 1f, 0.09f);
         private static readonly Color Line = new Color(1f, 1f, 1f, 0.10f);
         private static readonly Color Yellow = new Color(0.89f, 0.765f, 0f, 1f);
@@ -157,6 +164,8 @@ namespace ForestOverlay.Modules
                 _timerLinesCfg.Value = (string)v;
                 _timerKeys.Clear();
                 _timerKeys.AddRange(HundredTimerLines.Parse(_timerLinesCfg.Value));
+                _timerLines.Clear();   // the lines of the old profile go at once
+                _nextRefresh = 0f;
             });
 
             _book = new SurvivalBookReader(ctx.Log);
@@ -186,7 +195,7 @@ namespace ForestOverlay.Modules
             bool held = PeekHeld;
             if (held && !_peeking) _nextRefresh = 0f;   // the freshest reading at the press
             bool refreshed = TickRefresh(now);
-            if (held && (!_peeking || refreshed)) BuildPeekView();
+            if (held && (!_peeking || (refreshed && _blocksVersion != _peekVersion))) BuildPeekView();
             if (!held) _peekView = null;
             _peeking = held;
         }
@@ -217,6 +226,8 @@ namespace ForestOverlay.Modules
             {
                 _list.Reload();   // keeps what was collected (CollectionList)
                 _resolved = false;
+                _listSrc.Reset();   // the reloaded list reads silent once
+                _blocks = null;
                 _nextRefresh = 0f;
             }
 
@@ -236,13 +247,14 @@ namespace ForestOverlay.Modules
                 {
                     _list.Resolve(FindItemId);
                     _resolved = true;
+                    _blocks = null;
                 }
             }
 
             UpdateSeen();
             DetectPickups(now);
             if (showing) RebuildRows();
-            else if (_timerKeys.Count > 0 || now < _choicesUntil) UpdateTimerLines(BuildBlocks(), now);
+            else if (_timerKeys.Count > 0 || _timerLines.Count > 0 || now < _choicesUntil) UpdateTimerLines(BuildBlocks(), now);
             return true;
         }
 
@@ -325,7 +337,7 @@ namespace ForestOverlay.Modules
             _nature.Refresh();
             _passengers.Refresh();
             Ctx.Inventory.BuildCatalog();
-            if (!_resolved && Ctx.Inventory.Catalog.Count > 0) { _list.Resolve(FindItemId); _resolved = true; }
+            if (!_resolved && Ctx.Inventory.Catalog.Count > 0) { _list.Resolve(FindItemId); _resolved = true; _listSrc.Reset(); _blocks = null; }
             Ctx.Inventory.Resolve();
             Ctx.Inventory.Refresh();
             // The ruling is the list embedded in the DLL, never the config
@@ -377,6 +389,7 @@ namespace ForestOverlay.Modules
         private void UpdateTimerLines(List<HundredBlock> blocks, float now)
         {
             _timerLines.Clear();
+            if (_timerKeys.Count == 0 && now >= _choicesUntil) return;
             for (int i = 0; i < _timerKeys.Count; i++)
             {
                 string label; int found, total;
@@ -403,13 +416,6 @@ namespace ForestOverlay.Modules
         // to-do task newly found while playing. Not on a load, a restore or
         // the first reading after a save loads (Data/PickupGate): those only
         // take the baseline.
-        private static bool Fit(ref bool[] prev, int n)
-        {
-            if (prev.Length == n) return false;
-            prev = new bool[n];
-            return true;
-        }
-
         private static bool IsDrawings(CollectionEntry e)
         {
             return string.Equals(e.Category, "Timmy drawings", System.StringComparison.OrdinalIgnoreCase);
@@ -422,34 +428,19 @@ namespace ForestOverlay.Modules
             _rises.Clear();
 
             IList<CollectionEntry> entries = _list.Entries;
-            bool fresh = Fit(ref _listPrev, entries.Count);
-            for (int i = 0; i < entries.Count; i++)
-            {
-                bool seen = entries[i].Seen && !IsDrawings(entries[i]);
-                if (_ready && !fresh && seen && !_listPrev[i]) _rises.Add(entries[i].Name);
-                _listPrev[i] = seen;
-            }
-            fresh = Fit(ref _naturePrev, _nature.Entries.Count);
+            // The list reads only once its names resolved: before, nothing can be seen.
+            bool allow = _listSrc.Begin(_resolved ? entries.Count : 0, _ready);
+            for (int i = 0; _resolved && i < entries.Count; i++)
+                if (_listSrc.Step(i, entries[i].Seen && !IsDrawings(entries[i]), allow)) _rises.Add(entries[i].Name);
+            allow = _natureSrc.Begin(_nature.Entries.Count, _ready);
             for (int i = 0; i < _nature.Entries.Count; i++)
-            {
-                bool on = _nature.Entries[i].Ticked;
-                if (_ready && !fresh && on && !_naturePrev[i]) _rises.Add(_nature.Entries[i].Name);
-                _naturePrev[i] = on;
-            }
-            fresh = Fit(ref _seatPrev, _passengers.Seats.Count);
+                if (_natureSrc.Step(i, _nature.Entries[i].Ticked, allow)) _rises.Add(_nature.Entries[i].Name);
+            allow = _seatSrc.Begin(_passengers.Seats.Count, _ready);
             for (int i = 0; i < _passengers.Seats.Count; i++)
-            {
-                bool on = _passengers.Seats[i].Found;
-                if (_ready && !fresh && on && !_seatPrev[i]) _rises.Add("Passenger " + _passengers.Seats[i].Seat);
-                _seatPrev[i] = on;
-            }
-            fresh = Fit(ref _todoPrev, _book.Todo.Count);
+                if (_seatSrc.Step(i, _passengers.Seats[i].Found, allow)) _rises.Add("Passenger " + _passengers.Seats[i].Seat);
+            allow = _todoSrc.Begin(_book.Todo.Count, _ready);
             for (int i = 0; i < _book.Todo.Count; i++)
-            {
-                bool on = _book.Todo[i].Done;
-                if (_ready && !fresh && on && !_todoPrev[i]) _rises.Add(_book.Todo[i].Name);
-                _todoPrev[i] = on;
-            }
+                if (_todoSrc.Step(i, _book.Todo[i].Done, allow)) _rises.Add(_book.Todo[i].Name);
             int drawings = _drawingsShown.Length;
             if (_ready && _drawingsPrev >= 0)
                 for (int i = _drawingsPrev; i < drawings; i++) _rises.Add("Timmy drawing");
@@ -475,6 +466,20 @@ namespace ForestOverlay.Modules
         // The blocks the game gives (nature guide, passengers, to do list)
         // and the list's own, laid out by Data/HundredLayout.
         private List<HundredBlock> BuildBlocks()
+        {
+            // Rebuilt only when a count moved (or the list was reloaded / resolved).
+            if (_blocks != null && FoundNow() == _sigFound && _list.Entries.Count == _sigEntries && _list.Total == _sigTotal
+                && _nature.Entries.Count == _sigNature && _passengers.Seats.Count == _sigSeats
+                && _book.Todo.Count == _sigTodo && _drawingsShown.Length == _sigDrawings) return _blocks;
+            _sigFound = FoundNow(); _sigEntries = _list.Entries.Count; _sigTotal = _list.Total;
+            _sigNature = _nature.Entries.Count; _sigSeats = _passengers.Seats.Count;
+            _sigTodo = _book.Todo.Count; _sigDrawings = _drawingsShown.Length;
+            _blocksVersion++;
+            _blocks = BuildBlocksNow();
+            return _blocks;
+        }
+
+        private List<HundredBlock> BuildBlocksNow()
         {
             HundredBlock nature = new HundredBlock { Name = "NATURE GUIDE" };
             IList<NaturePage> pages = _nature.Pages;
@@ -531,6 +536,7 @@ namespace ForestOverlay.Modules
         private void BuildPeekView()
         {
             _peekView = HundredLayout.BuildPeek(BuildBlocks(), 300);
+            _peekVersion = _blocksVersion;
             _peekNum.text = _peekView.Left.ToString();
         }
 

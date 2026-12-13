@@ -60,6 +60,34 @@ namespace ForestOverlay.Data
     /// first reading after a save loads (T-0752): the player must have been
     /// in the world for Settle seconds and no restore ended within RestoreQuiet.
     /// Until then the module only takes its baseline.
+    public sealed class PickupSource
+    {
+        private bool[] _prev = new bool[0];
+        private bool _primed;
+
+        /// Forget the baseline: the next reading is silent (a list resolved or reloaded, a reader back after a load).
+        public void Reset() { _prev = new bool[0]; _primed = false; }
+
+        /// A reading of `n` flags starts. True when rises may be reported: a
+        /// baseline exists, the count is the same as before and the gate is ready.
+        public bool Begin(int n, bool ready)
+        {
+            if (n <= 0) { Reset(); return false; }
+            bool baseline = !_primed || _prev.Length != n;
+            if (_prev.Length != n) _prev = new bool[n];
+            _primed = true;
+            return !baseline && ready;
+        }
+
+        /// Flag `i` now reads `on`; true when it just rose and `allow` (Begin's answer).
+        public bool Step(int i, bool on, bool allow)
+        {
+            bool rose = allow && on && !_prev[i];
+            _prev[i] = on;
+            return rose;
+        }
+    }
+
     public sealed class PickupGate
     {
         public const float Settle = 5f;

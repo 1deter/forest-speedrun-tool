@@ -136,6 +136,48 @@ namespace ForestOverlay.Tests
         }
     }
 
+    public class PickupSourceTests
+    {
+        [Fact]
+        public void FirstReadingIsSilent_ThenARiseIsReported()
+        {
+            var s = new PickupSource();
+            bool allow = s.Begin(3, true);
+            Assert.False(allow);
+            Assert.False(s.Step(0, true, allow));   // all held at once: baseline
+            allow = s.Begin(3, true);
+            Assert.True(allow);
+            Assert.False(s.Step(0, true, allow));
+            Assert.True(s.Step(1, true, allow));
+        }
+
+        [Fact]
+        public void ResetOrAReaderGoneMakesTheNextReadingABaseline()
+        {
+            var s = new PickupSource();
+            s.Begin(2, true); s.Step(0, false, false); s.Step(1, false, false);
+            s.Reset();
+            bool allow = s.Begin(2, true);
+            Assert.False(allow);
+            Assert.False(s.Step(0, true, allow));
+            Assert.False(s.Begin(0, true));   // the reader is gone (a load)
+            allow = s.Begin(2, true);
+            Assert.False(allow);
+        }
+
+        [Fact]
+        public void NotReady_StaysBaseline()
+        {
+            var s = new PickupSource();
+            s.Begin(1, false);
+            bool allow = s.Begin(1, false);
+            Assert.False(allow);
+            Assert.False(s.Step(0, true, allow));
+            allow = s.Begin(1, true);
+            Assert.False(s.Step(0, true, allow));   // already latched while not ready
+        }
+    }
+
     public class PickupGateTests
     {
         [Fact]

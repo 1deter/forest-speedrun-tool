@@ -202,52 +202,17 @@ namespace ForestOverlay.Data
             for (int i = 0; i < total; i++) if (group.Items[i].Found) found++;
         }
 
-        /// The held key's panel: only blocks with something left, laid out
-        /// compactly (a block that is gone leaves no empty column), a group
-        /// nothing was found in yet shut to one line (`cap` as for Build).
+        /// The held key's panel: only blocks with something left, each in its
+        /// ALL / MISSING place (a complete block leaves its slot empty), a
+        /// group nothing was found in yet shut to one line (`cap` as for Build).
         public static HundredView BuildPeek(IList<HundredBlock> blocks, int cap)
         {
-            HundredView view = new HundredView();
-            if (cap < ItemCost * 3) cap = ItemCost * 3;
-            int col = 0;
-            HundredBlockView prev = null;
-            for (int b = 0; b < blocks.Count; b++)
-            {
-                HundredBlock block = blocks[b];
-                int found, total;
-                Tally(block, out found, out total);
-                if (total == 0) continue;
-                view.Found += found;
-                view.Total += total;
-                if (found == total) { prev = null; continue; }
-
-                bool stacked = block.StackBelow && prev != null;
-                int bodyCap = cap - BlockHeadCost;
-                if (stacked) bodyCap = Math.Max(ItemCost * 3, cap - prev.Cost - BlockHeadCost);
-                List<List<HundredLine>> cols = Split(Lines(block, HundredMode.Peek), bodyCap, stacked ? prev.Span : int.MaxValue);
-                HundredBlockView v = new HundredBlockView
-                {
-                    Name = block.Name, StackBelow = stacked, Count = (total - found).ToString(),
-                    Span = stacked ? prev.Span : cols.Count, Col = stacked ? prev.Col : col,
-                };
-                v.Cols.AddRange(cols);
-                int tall = 0;
-                for (int c = 0; c < cols.Count; c++) tall = Math.Max(tall, Cost(cols[c]));
-                v.Top = stacked ? prev.Cost + 8 : 0;
-                v.Cost = v.Top + tall + BlockHeadCost;
-                if (!stacked) col += v.Span;
-                view.Blocks.Add(v);
-                prev = v;
-                view.Height = Math.Max(view.Height, v.Cost);
-            }
-            view.Columns = col;
-            return view;
+            return Build(blocks, HundredMode.Peek, cap);
         }
 
         public static HundredView Build(IList<HundredBlock> blocks, HundredMode mode, int cap)
         {
-            if (mode == HundredMode.Peek) return BuildPeek(blocks, cap);
-            bool missingOnly = mode == HundredMode.Missing;
+            bool missingOnly = mode != HundredMode.All;
             HundredView view = new HundredView();
             if (cap < ItemCost * 3) cap = ItemCost * 3;
             int col = 0;
@@ -290,7 +255,7 @@ namespace ForestOverlay.Data
                 HundredBlockView v = new HundredBlockView { Name = block.Name, StackBelow = under, Span = span, Col = myCol };
                 v.Complete = found == total;
                 v.Count = missingOnly ? (total - found).ToString() : found + " / " + total;
-                v.Cols.AddRange(missingOnly ? Split(Lines(block, true), bodyCap, span) : all);
+                v.Cols.AddRange(missingOnly ? Split(Lines(block, mode), bodyCap, span) : all);
                 int tall = 0;
                 for (int c = 0; c < v.Cols.Count; c++) tall = Math.Max(tall, Cost(v.Cols[c]));
                 v.Top = under ? before.Cost + 8 : 0;
