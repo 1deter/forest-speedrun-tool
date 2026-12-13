@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-279 prefixes from 1213 log calls.
+280 prefixes from 1220 log calls.
 
 ## `ActionReaders`
 
@@ -528,6 +528,16 @@ Meaning: A dev dump (F-key dumper) failed.
 Written by DumpModule.cs; error.
 
 - error `Dump failed: <ex>`
+
+## `Edit HUD`
+
+Meaning: Edit HUD's list (T-0743): an element (Timer, Finish screen, Inputs) or all the values ticked on / off from the list, the column's text size stepped, or an element's page that threw and was closed back to the list.
+Written by HudWidgets.Pages.cs; info / warning.
+
+- info `Edit HUD: <el.ElementName.text> <..>.`
+- info `Edit HUD: text size <..>.`
+- warning `Edit HUD: the <_picked.ElementName.text> page failed (<ex.Message>) - back to the list.`
+- info `Edit HUD: values <..>.`
 
 ## `ElevatorKeeper`
 
@@ -1857,8 +1867,9 @@ Meaning: The finish screen (results panel): a finished run's headline and verdic
 Written by RunResultsModule.cs; info / warning.
 
 - info `Results panel: <..> (key).`
-- info `Results panel: <..> splits shown.`
+- info `Results panel: <_resRowsCfg.Value> splits shown.`
 - info `Results panel: <_result.Headline> - <_result.Verdict><..>`
+- info `Results panel: backdrop <..>%.`
 - info `Results panel: hidden (button).`
 - info `Results panel: no page to open - <why>`
 - info `Results panel: opened the run's page on the website.`
@@ -2444,7 +2455,9 @@ Meaning: The runner set up the timer (splits panel) in Edit HUD: where the run t
 Written by RunTimerModule.Splits.cs; info.
 
 - info `Splits panel: <..> colour <..>.`
+- info `Splits panel: <_panelRows.Value> splits shown.`
 - info `Splits panel: look <..>.`
+- info `Splits panel: order under the clock <_clockOrderCfg.Value>.`
 - info `Splits panel: run timer in the panel.`
 - info `Splits panel: run timer on its own (the HUD's Run timer value).`
 

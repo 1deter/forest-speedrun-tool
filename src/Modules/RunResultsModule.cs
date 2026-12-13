@@ -33,7 +33,7 @@ namespace ForestOverlay.Modules
     // rebuilt, in Tick, when the upload's state moves on. Dragged and
     // sized in Edit HUD only (T-0317).
     // ------------------------------------------------------------------
-    public sealed class RunResultsModule : OverlayModule
+    public sealed class RunResultsModule : OverlayModule, IHudElement
     {
         public override ModuleKind Kind { get { return ModuleKind.Core; } }
         public override string Id { get { return "runresults"; } }
@@ -69,6 +69,10 @@ namespace ForestOverlay.Modules
         private ConfigEntry<bool> _resultsCfg, _resLoadAlways;
         private ConfigEntry<float> _resX, _resY, _resWidth;
         private ConfigEntry<int> _resDecimals, _resRowsCfg;
+        private ConfigEntry<float> _resOpacity;
+        private float _resOpNow = -1f, _resOpWriteAt;
+        private bool _resOpPending;
+        private float ResOpacity { get { return _resOpNow >= 0f ? _resOpNow : _resOpacity.Value; } }
         private readonly ConfigEntry<bool>[] _resColCfg = new ConfigEntry<bool>[ResCols];
         private readonly ConfigEntry<bool>[] _resLineCfg = new ConfigEntry<bool>[ResLines];
         private int _resShownDecimals = 3;   // the open panel's, for its column width
@@ -174,6 +178,11 @@ namespace ForestOverlay.Modules
             _resRowsCfg = c.Bind("Splits", "ResultsRows", TimerLayout.DefaultResultRows,
                 "Results panel: splits shown at once; a longer run scrolls on the up / down keys.");
             profiles.RegisterProfileEntry(_resRowsCfg, null);
+            // T-0743: its own backdrop (it followed the timer's, at least 85%).
+            _resOpacity = c.Bind("Splits", "ResultsOpacity", TimerLayout.DefaultResultOpacity,
+                "Results panel: opacity of its background, 0 (none) to 1 (solid). The text stays solid.");
+            profiles.RegisterProfileEntry(_resOpacity, delegate (object v) { _resOpPending = false; _resOpNow = -1f; _resOpacity.Value = (float)v; });
+            profiles.AddElement(this);
         }
 
         public override void RegisterHotkeys(HotkeyMap map)
@@ -281,6 +290,7 @@ namespace ForestOverlay.Modules
                 ? RunResults.BuildPractice(_timer.Stats, compare, compareIsPb, compareName, _timer.Times, names, resumedFrom, p, p)
                 : RunResults.Build(_timer.Stats, compare, compareIsPb, compareName, _timer.Times, names, p, p);
             _resOutcome = outcome;
+            _resSample = false;
             _resReasons.Clear();
             _resReasonsWhen.Clear();
             if (outcome != null)
@@ -353,6 +363,14 @@ namespace ForestOverlay.Modules
 
         public override void Tick()
         {
+            // The backdrop slider is written once, half a second after it stops (a config write saves the file).
+            if (_resOpPending && Time.unscaledTime >= _resOpWriteAt)
+            {
+                _resOpPending = false;
+                _resOpacity.Value = _resOpNow;
+                _resOpNow = -1f;
+                Ctx.Log.LogInfo("Results panel: backdrop " + Mathf.RoundToInt(_resOpacity.Value * 100f) + "%.");
+            }
             if (!_resultsOpen) return;
             RefreshResultsRunMode();
             RefreshKeyCaps();
@@ -560,7 +578,7 @@ namespace ForestOverlay.Modules
             }
 
             y += 10f;
-            if (_resClickable)
+            if (_resClickable && !_resSample)
             {
                 // The cursor is the runner's: the keys as buttons.
                 if (draw)
@@ -673,20 +691,21 @@ namespace ForestOverlay.Modules
             }
         }
 
-        private static readonly GUIContent ResultsPlaceholder = new GUIContent(
-            "Pops up here when a timed run finishes. Drag it to move, its right edge for the width.");
-
-        /// `editing`: Edit HUD mode - the panel shows (a placeholder when no
-        /// run has finished), moves by its body and sizes by its right edge.
+        /// `editing`: Edit HUD mode - the panel shows while its page is open
+        /// (the timer stays on screen; T-0743), with sample numbers when no
+        /// run has finished; it moves by its body and sizes by its right edge.
         private void DrawResults(bool editing)
         {
             bool real = Showing;
+            bool picked = editing && _resultsCfg.Value && Host.Hud.Widgets.IsPicked(this);
             if (!editing && _resResizing) EndResultsResize();
-            if (!real && !(editing && _resultsCfg.Value))
+            if (!real && !picked)
             {
                 if (_resDragging) EndResultsDrag();   // hidden mid-drag (the edit ended)
                 return;
             }
+            // Picked with no finished run up (a hidden one shows): the sample.
+            if (!real && !Finished) FillResultSample();
             _timer.Styles.Ensure();
             EnsureResultStyles();
             // The time's digits kept in the font's texture at its size (gotcha 107).
@@ -694,8 +713,7 @@ namespace ForestOverlay.Modules
 
             float w = Mathf.Clamp(_resResizing ? _resLiveW : _resWidth.Value, 300f, Mathf.Max(300f, HudUi.VW - 16f));
             float inner = w - 2f * PadX;
-            float h = real ? ResultsBody(0f, 0f, inner, false, false) + 2f * PadY
-                           : PadY + 22f + UiText.Height(inner, ResultsPlaceholder, _timer.Styles.Placeholder) + PadY;
+            float h = ResultsBody(0f, 0f, inner, false, false) + 2f * PadY;
             float x, y;
             if (_resResizing) { x = _resResizeX; y = _resResizeY; }
             else
@@ -706,6 +724,7 @@ namespace ForestOverlay.Modules
                 y = Mathf.Clamp(py, 0f, Mathf.Max(0f, HudUi.VH - h));
             }
             Rect panel = new Rect(x, y, w, h);
+            _resDrawn = panel;
             if (editing) Host.Hud.Widgets.ReportPiece(ResultsPiece, panel);   // the others snap to it (T-0020)
 
             MainWindowModule main = Host != null ? Host.Find<MainWindowModule>() : null;
@@ -717,18 +736,88 @@ namespace ForestOverlay.Modules
             if (!_resResizing) HandleResultsDrag(panel, overWindow, editing);
 
             Color before = GUI.color;
-            GUI.color = new Color(before.r, before.g, before.b, Mathf.Clamp01(Mathf.Max(_timer.Opacity, 0.85f)));
-            WinPx.Box(panel, GUIContent.none, _timer.Styles.Panel);
+            GUI.color = new Color(before.r, before.g, before.b, Mathf.Clamp01(ResOpacity));
+            if (ResOpacity > 0.004f) WinPx.Box(panel, GUIContent.none, _timer.Styles.Panel);
             GUI.color = before;
-            if (_resDragging || editing) WinPx.Box(panel, GUIContent.none, UiKit.Outline);
-            if (real) ResultsBody(x + PadX, y + PadY, inner, true, overWindow);
-            else
-            {
-                CrispText.Label(new Rect(x + PadX, y + PadY, inner, 22f), ResultsPanelText, _resTitleStyle);
-                UiText.Draw(x + PadX, y + PadY + 22f, inner, ResultsPlaceholder, _timer.Styles.Placeholder);
-            }
+            if (_resDragging) WinPx.Box(panel, GUIContent.none, UiKit.Outline);
+            else if (editing) WinPx.Box(panel, GUIContent.none, HudWidgets.OutlineFor(picked));
+            ResultsBody(x + PadX, y + PadY, inner, true, overWindow);
+            if (editing && _resSample) DrawSampleTag(panel);
             // The right edge's grip.
             if (editing) WinPx.Box(new Rect(panel.xMax - 5f, panel.y + panel.height * 0.5f - 12f, 5f, 24f), GUIContent.none, UiKit.Handle);
+        }
+
+        // --- sample numbers (Edit HUD with no finished run, T-0743) ----------------------
+
+        private bool _resSample;
+        private Rect _resDrawn;
+        private static readonly string[] SampleNames = { "PLANE", "CAVE 2", "KEYCARD", "SINKHOLE", "END" };
+        private static readonly string[] SampleSplit = { "0:40.100", "3:05.100", "6:41.000", "8:50.200", "11:08.497" };
+        private static readonly string[] SampleDelta = { "-1.200", "+1.900", "-5.600", "-9.200", "-12.403" };
+        private static readonly string[] SampleSegment = { "0:40.100", "2:25.000", "3:35.900", "2:09.200", "2:18.297" };
+        private static readonly string[] SampleSavedLost = { "1.200 SAVED", "3.100 LOST", "7.500 SAVED", "3.600 SAVED", "3.203 SAVED" };
+        private static readonly SplitColour[] SampleColour = { SplitColour.AheadGaining, SplitColour.BehindLosing, SplitColour.Gold, SplitColour.Gold, SplitColour.AheadGaining };
+        private static readonly string[] SampleLines = { "10:52.310", "4 (2 FINISHED)", "38%", "2:14:05", "2" };
+        private static readonly GUIContent SampleText = new GUIContent("SAMPLE");
+        private GUIStyle _resSampleStyle;
+
+        /// Made-up numbers in the fields the panel draws from, while no
+        /// finished run is up (a real finish writes over them: Show).
+        private void FillResultSample()
+        {
+            if (_resSample) return;
+            _resSample = true;
+            int shown = SampleNames.Length;
+            _result = new RunResult { Headline = SampleSplit[shown - 1], NewPb = true, Golds = 2 };
+            _resOutcome = null;
+            _resReasons.Clear();
+            _resReasonsWhen.Clear();
+            _resTitle.text = "Any%";
+            _resVs.text = TimerLayout.VsLine("", true);
+            _resHeadline.text = _result.Headline;
+            _resTag.text = PbTag.text;
+            _resLoadValue.text = "";
+            _resRunMode.text = "";
+            _resLink = "";
+            _resShownDecimals = 3;
+            _resRows = shown;
+            _resScroll = 0;
+            while (_resNames.Count < shown) _resNames.Add(new GUIContent(""));
+            while (_resCells.Count < shown * ResCols) _resCells.Add(new GUIContent(""));
+            if (_resDeltaColour.Length != shown)
+            {
+                _resDeltaColour = new SplitColour[shown];
+                _resSavedLost = new int[shown];
+                _resGold = new bool[shown];
+            }
+            for (int r = 0; r < shown; r++)
+            {
+                _resNames[r].text = SampleNames[r];
+                _resCells[r * ResCols + ColSplit].text = SampleSplit[r];
+                _resCells[r * ResCols + ColDelta].text = SampleDelta[r];
+                _resCells[r * ResCols + ColSegment].text = SampleSegment[r];
+                _resCells[r * ResCols + ColBest].text = SampleSegment[r];
+                _resCells[r * ResCols + ColSavedLost].text = SampleSavedLost[r];
+                _resDeltaColour[r] = SampleColour[r];
+                _resSavedLost[r] = r == 1 ? 1 : -1;
+                _resGold[r] = SampleColour[r] == SplitColour.Gold;
+            }
+            for (int i = 0; i < ResLines && i < SampleLines.Length; i++) _resLineValues[i].text = SampleLines[i];
+        }
+
+        private void DrawSampleTag(Rect panel)
+        {
+            if (_resSampleStyle == null)
+            {
+                _resSampleStyle = UiKit.Style(_resVsStyle);
+                _resSampleStyle.fontStyle = FontStyle.Bold;
+                _resSampleStyle.alignment = TextAnchor.MiddleCenter;
+                _resSampleStyle.normal.textColor = UiKit.TextColour;
+            }
+            float tw = CrispText.CalcSize(_resSampleStyle, SampleText).x + 12f;
+            Rect r = new Rect(panel.xMax - tw, panel.y - 18f, tw, 16f);
+            Band(r, new Color(0f, 0f, 0f, 0.7f));
+            CrispText.Label(r, SampleText, _resSampleStyle);
         }
 
         // Edit HUD mode: the right edge sets the width, written on release.
@@ -839,82 +928,77 @@ namespace ForestOverlay.Modules
             finally { GUI.matrix = outer; }
         }
 
-        private static readonly GUIContent ResultsPanelText = new GUIContent("Finish screen");
-        private static readonly GUIContent ResultsPanelAbout = new GUIContent(
-            "Pops up when a timed run finishes: your time, every split against the comparison it names, and the lines you tick. " +
-            "It stays until the next run starts; its key hides it and shows it again. On screen: drag it to move, its right edge for the width.");
-        private static readonly GUIContent ResLoadAlwaysText = new GUIContent(" Show load-removed time even when the run had no loads");
-        private static readonly GUIContent ResLoadAlwaysTip = new GUIContent(
-            "A run with loads always shows its time without them; this adds the line after a load-free run. The LRT column is the splits' own.");
-        private static readonly GUIContent ResDecimalsText = new GUIContent("Decimals");
-        private static readonly GUIContent ResDecimalsTip = new GUIContent(
-            "The results panel's times and deltas, from the next finished run. The splits panel's decimals are its own.");
-        private static readonly GUIContent ResColumnsText = new GUIContent("Columns");
-        private static readonly GUIContent ResLinesText = new GUIContent("Lines");
-        private static readonly GUIContent ResRowsText = new GUIContent("Splits shown");
-        private static readonly GUIContent ResOptionsTitle = new GUIContent("Columns, lines, decimals, splits shown");
-        private static readonly int[] RowChoices = { 5, 10, 15, 20 };
-        private static readonly GUIContent[] RowChoiceText = { new GUIContent("5"), new GUIContent("10"), new GUIContent("15"), new GUIContent("20") };
+        // --- Edit HUD's Finish screen page (T-0743) --------------------------------------
 
-        public override float DrawHudEditor(float y, float w)
+        private static readonly GUIContent ResultsPanelText = new GUIContent("Finish screen");
+        private static readonly GUIContent ResRowsText = new GUIContent("Rows before it scrolls");
+        private readonly GUIContent _resRowsShown = new GUIContent("");
+        private int _resRowsShownFor = -1;
+        private static readonly GUIContent ResDecimalsText = new GUIContent("Decimals");
+        private static readonly GUIContent[] DecimalChoices = { new GUIContent("0"), new GUIContent("1"), new GUIContent("2"), new GUIContent("3") };
+        private static readonly GUIContent BackdropText = new GUIContent("Backdrop");
+        private readonly GUIContent _resOpText = new GUIContent("");
+        private int _resOpShown = -1;
+        private static readonly GUIContent ColumnsHead = new GUIContent("COLUMNS");
+        private static readonly GUIContent LinesHead = new GUIContent("LINES");
+        private static readonly GUIContent ResLoadText = new GUIContent(" Load-removed time");
+        private static readonly GUIContent ResLoadTip = new GUIContent(
+            "After a run with no loads too: a run with loads always shows its time without them.");
+        private const int MinResRows = 3, MaxResRows = 40;
+
+        public int ElementOrder { get { return 1; } }
+        public GUIContent ElementName { get { return ResultsPanelText; } }
+        public bool ElementOn { get { return _resultsCfg.Value; } }
+        public GUIContent ElementSummary { get { return GUIContent.none; } }
+        public Rect ElementRect { get { return _resDrawn; } }
+
+        public void SetElementOn(bool on)
         {
-            const float indent = 20f;
-            bool results = UiKit.Toggle(new Rect(0f, y, w, 22f), _resultsCfg.Value, ResultsPanelText);
-            if (results != _resultsCfg.Value) { _resultsCfg.Value = results; if (!results) CloseResults(); }
-            y += 24f;
-            y += UiText.Draw(indent, y, w - indent, ResultsPanelAbout, UiKit.HintStyle) + 2f;
-            // Its options behind one fold, as the timer's.
-            if (_resultsCfg.Value && UiKit.Section(indent, ref y, w - indent, "hud.resultsopts", ResOptionsTitle, false))
-            {
-                float x = indent, iw = w - indent;
-                y = Flow(x, y, iw, ResColumnsText, _resColCfg, _resColOptionText);
-                y = Flow(x, y, iw, ResLinesText, _resLineCfg, _resLineOptionText);
-                Rect loadR = new Rect(x, y, iw, 22f);
-                bool always = UiKit.Toggle(loadR, _resLoadAlways.Value, ResLoadAlwaysText);
-                if (always != _resLoadAlways.Value) _resLoadAlways.Value = always;
-                UiKit.Hint(loadR, ResLoadAlwaysTip);
-                y += 24f;
-                const float labelW = 110f;
-                float barW = Mathf.Min(160f, iw - labelW - 4f);
-                Rect decR = new Rect(x + labelW, y, barW, 22f);
-                WinPx.Label(new Rect(x, y, labelW, 22f), ResDecimalsText);
-                int rd = RunTimerModule.DecimalChoice(decR, _resDecimals.Value);
-                if (rd != _resDecimals.Value) _resDecimals.Value = rd;
-                UiKit.Hint(decR, ResDecimalsTip);
-                y += 26f;
-                // How many splits show before it scrolls.
-                WinPx.Label(new Rect(x, y, labelW, 22f), ResRowsText);
-                float bw = (barW - 6f) / 4f;
-                for (int i = 0; i < RowChoices.Length; i++)
-                {
-                    bool on = _resRowsCfg.Value == RowChoices[i];
-                    if (UiKit.Toggle(new Rect(x + labelW + i * (bw + 2f), y, bw, 22f), on, RowChoiceText[i], GUI.skin.button) && !on)
-                    {
-                        _resRowsCfg.Value = RowChoices[i];
-                        _resScroll = TimerLayout.ClampScroll(_resScroll, _resRows, _resRowsCfg.Value);
-                        Ctx.Log.LogInfo("Results panel: " + RowChoices[i] + " splits shown.");
-                    }
-                }
-                y += 26f;
-            }
-            return y + 4f;
+            if (_resultsCfg.Value == on) return;
+            _resultsCfg.Value = on;
+            if (!on) CloseResults();
         }
 
-        // Toggles left to right, each as wide as its words, wrapping at the width.
-        private static float Flow(float x0, float y, float w, GUIContent title, ConfigEntry<bool>[] entries, GUIContent[] labels)
+        public float DrawElementPage(float y, float w)
         {
-            y += UiText.Draw(x0, y, w, title);
-            float x = x0;
-            GUIStyle toggle = GUI.skin.toggle;
-            for (int i = 0; i < entries.Length; i++)
+            int rows = _resRowsCfg.Value;
+            if (rows != _resRowsShownFor) { _resRowsShownFor = rows; _resRowsShown.text = rows.ToString(); }
+            int step = EditRows.Stepper(ref y, w, ResRowsText, _resRowsShown, rows > MinResRows, rows < MaxResRows);
+            if (step != 0)
             {
-                float tw = Mathf.Min(w, WinPx.CalcSize(toggle, labels[i]).x + 8f);
-                if (x + tw > x0 + w && x > x0) { x = x0; y += 22f; }
-                bool v = UiKit.Toggle(new Rect(x, y, tw, 20f), entries[i].Value, labels[i]);
-                if (v != entries[i].Value) entries[i].Value = v;
-                x += tw + 6f;
+                _resRowsCfg.Value = Mathf.Clamp(rows + step, MinResRows, MaxResRows);
+                _resScroll = TimerLayout.ClampScroll(_resScroll, _resRows, _resRowsCfg.Value);
+                Ctx.Log.LogInfo("Results panel: " + _resRowsCfg.Value + " splits shown.");
             }
-            return y + 26f;
+            int rd = EditRows.Choice(ref y, w, ResDecimalsText, DecimalChoices, Mathf.Clamp(_resDecimals.Value, 0, 3));
+            if (rd != _resDecimals.Value) _resDecimals.Value = rd;
+            int op = Mathf.RoundToInt(ResOpacity * 100f);
+            if (op != _resOpShown) { _resOpShown = op; _resOpText.text = op + "%"; }
+            float v = EditRows.Slider(ref y, w, BackdropText, ResOpacity, _resOpText);
+            if (Mathf.Abs(v - ResOpacity) > 0.004f)
+            {
+                _resOpNow = Mathf.Round(v * 100f) / 100f;
+                _resOpPending = true;
+                _resOpWriteAt = Time.unscaledTime + 0.5f;
+            }
+
+            EditRows.Heading(ref y, w, ColumnsHead);
+            for (int c = 0; c < ResCols; c++)
+            {
+                bool on = EditRows.Tick(ref y, w, _resColCfg[c].Value, _resColOptionText[c]);
+                if (on != _resColCfg[c].Value) _resColCfg[c].Value = on;
+            }
+            EditRows.Heading(ref y, w, LinesHead);
+            for (int i = 0; i < ResLines; i++)
+            {
+                bool on = EditRows.Tick(ref y, w, _resLineCfg[i].Value, _resLineOptionText[i]);
+                if (on != _resLineCfg[i].Value) _resLineCfg[i].Value = on;
+            }
+            float ly = y;
+            bool always = EditRows.Tick(ref y, w, _resLoadAlways.Value, ResLoadText);
+            if (always != _resLoadAlways.Value) _resLoadAlways.Value = always;
+            UiKit.Hint(new Rect(0f, ly, w, EditRows.RowH - 4f), ResLoadTip);
+            return y;
         }
     }
 }

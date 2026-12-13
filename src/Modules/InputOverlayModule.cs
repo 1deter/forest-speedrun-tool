@@ -32,7 +32,7 @@ namespace ForestOverlay.Modules
     //
     // Writes no game state: not practice-only, available in run mode.
     // ------------------------------------------------------------------
-    public sealed class InputOverlayModule : OverlayModule
+    public sealed class InputOverlayModule : OverlayModule, IHudElement
     {
         public override ModuleKind Kind { get { return ModuleKind.Core; } }
 
@@ -135,6 +135,7 @@ namespace ForestOverlay.Modules
             _layoutCfg = ctx.Config.Bind("Inputs", "Layout", DefaultLayout().Format(),
                 "The input overlay's tiles: key, x, y, size, shown (1/0) and, for a key's further game actions, the action name, separated by ';'; a trailing !split says those tiles were added. Set up in Edit HUD.");
             HudWidgets widgets = Host.Hud.Widgets;
+            widgets.AddElement(this);
             widgets.RegisterProfileEntry(_on, null);
             widgets.RegisterProfileEntry(_onlyPressed, null);
             widgets.RegisterProfileEntry(_source, null);
@@ -1122,18 +1123,38 @@ namespace ForestOverlay.Modules
         private TileState _removeSure;   // the row whose x was clicked once: the next click removes it
         private float _removeSureUntil;
 
-        public override float DrawHudEditor(float y, float w)
+        // Edit HUD's Inputs row (T-0743): its page is today's editor, moved
+        // as it is (the raw-key page is its own task).
+        public int ElementOrder { get { return 3; } }
+        public GUIContent ElementName { get { return ElementTitle; } }
+        public bool ElementOn { get { return _on.Value; } }
+        public GUIContent ElementSummary { get { return GUIContent.none; } }
+        public Rect ElementRect
+        {
+            get
+            {
+                Rect all = new Rect();
+                for (int i = 0; i < _states.Count; i++)
+                {
+                    Rect r = _states[i].Rect;
+                    if (r.width <= 0f) continue;
+                    all = all.width <= 0f ? r : Rect.MinMaxRect(Mathf.Min(all.xMin, r.xMin), Mathf.Min(all.yMin, r.yMin), Mathf.Max(all.xMax, r.xMax), Mathf.Max(all.yMax, r.yMax));
+                }
+                return all;
+            }
+        }
+        private static readonly GUIContent ElementTitle = new GUIContent("Inputs");
+
+        public void SetElementOn(bool on)
+        {
+            if (_on.Value == on) return;
+            _on.Value = on;
+            Ctx.Log.LogInfo("Inputs: " + (on ? "on" : "off") + ".");
+        }
+
+        public float DrawElementPage(float y, float w)
         {
             const float indent = 20f;
-            Rect onR = new Rect(0f, y, w, 22f);
-            bool on = UiKit.Toggle(onR, _on.Value, InputsText);
-            UiKit.Hint(onR, About);
-            if (on != _on.Value)
-            {
-                _on.Value = on;
-                Ctx.Log.LogInfo("Inputs: " + (on ? "on" : "off") + ".");
-            }
-            y += 24f;
             if (!_on.Value) return y + 8f;
 
             y = DrawSourceChoice(y, w, indent);

@@ -153,12 +153,6 @@ namespace ForestOverlay.Core
         /// what a recording must show (run mode's code).
         public virtual void DrawScreenAlways() { }
 
-        /// The rows this module's on-screen panels add to the Edit HUD list
-        /// (the splits and results panels: author, 2026-10-10 - an overlay
-        /// is set up where it is shown). Draws from (0, y), `w` wide, inside
-        /// the list's scroll view; returns the y after its rows.
-        public virtual float DrawHudEditor(float y, float w) { return y; }
-
         /// Why this module's HUD value `label` (HudLines' Label) shows
         /// nothing right now though ticked, or null (T-0322: Flight / Boost
         /// while the trajectory preview is off). Read in OnGUI by the HUD

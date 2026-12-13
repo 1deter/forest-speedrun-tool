@@ -18,8 +18,9 @@ namespace ForestOverlay.Core
     // profile (HudWidgets.Profiles, `config/ForestOverlay/hud/<name>.txt`;
     // Data/HudLayout + HudProfile, tested); an empty file is the default look.
     //
-    // EDIT MODE (Editing): the main window turns into a value list
-    // (DrawEditor) and the screen shows an outline on every value. Drag a
+    // EDIT MODE (Editing): the main window turns into Edit HUD's list
+    // (HudWidgets.Pages, T-0743) and the screen shows an outline on every
+    // value (the accent while the values' page is open). Drag a
     // value out of the column to place it; drag a placed value to move it,
     // its corner to resize it; right-click (or its "to column" button) puts
     // it back. The column moves by its grip.
@@ -478,7 +479,7 @@ namespace ForestOverlay.Core
 
             if (Editing)
             {
-                WinPx.Box(rect, GUIContent.none, UiKit.Outline);
+                WinPx.Box(rect, GUIContent.none, OutlineFor(ValuesPicked));
                 WinPx.Box(new Rect(rect.xMax - HandleSize, rect.yMax - HandleSize, HandleSize, HandleSize), GUIContent.none, UiKit.Handle);
             }
         }
@@ -564,6 +565,7 @@ namespace ForestOverlay.Core
             Editing = false;
             _scannedForEdit = false;
             _renaming = false;
+            ResetPages();
             _dragWidget = -1;
             _resizeWidget = -1;
             _pullLine = -1;
@@ -605,277 +607,12 @@ namespace ForestOverlay.Core
             _textDirty = true;
         }
 
-        // --- the editor (in the F2 window) ------------------------------------------------------
+        // --- the editor's words (the pages: HudWidgets.Pages) ---------------------------------
 
-        // Edit HUD's mouse and keys (T-0586: was a five-line paragraph).
-        // Dragged pieces snap to the screen's centre and quarters and to each
-        // other; Alt places freely.
-        private static readonly KeyList EditKeys = new KeyList(
-            "Drag", "a value: place it", "Drag grip", "move the column", "Drag corner", "resize",
-            "Right-click", "back to the column", "Alt", "no snapping");
-        // The top row's buttons: widths, x and line (Data/KeyListLayout).
-        private readonly float[] _rowW = new float[4], _rowX = new float[4];
-        private readonly int[] _rowLine = new int[4];
-
-        private Rect RowRect(int i, float y) { return new Rect(_rowX[i], y + _rowLine[i] * 30f, _rowW[i], 26f); }
-        private static readonly GUIContent LockedNote = new GUIContent(
-            "The run code shows in every run, also with the overlay hidden.");
         private static readonly GUIContent DoneText = new GUIContent("Done");
-        private static readonly GUIContent ResetText = new GUIContent("Reset profile");
         private static readonly GUIContent ResetSureText = new GUIContent("Sure?");
         private static readonly GUIContent ResetTip = new GUIContent(
             "This profile back to the default HUD: the title line alone, the panels, Compact and Text size. " +
             "Click twice; there is no undo.");
-        private static readonly GUIContent TextText = new GUIContent("Text");
-        private static readonly GUIContent TextTip = new GUIContent("Your own text before and after the value, e.g. \"Speed \" or \" u/s\".");
-        private static readonly GUIContent BeforeText = new GUIContent("Before");
-        private static readonly GUIContent AfterText = new GUIContent("After");
-        // Trend colour toggle (T-0023).
-        private static readonly GUIContent TrendText = new GUIContent("Trend");
-        private static readonly GUIContent TrendTip = new GUIContent(
-            "Colour the value by its trend: gaining, losing or steady. The colours are in Settings -> HUD.");
-        private static readonly GUIContent PanelText = new GUIContent("In panel");
-        private static readonly GUIContent PanelTip = new GUIContent(
-            "Make this value a row of the splits panel, under its lines, as a LiveSplit component. It shows there while the panel does.");
-        private static readonly GUIContent UndockTip = new GUIContent("Take this value out of the splits panel, back into the column.");
-        private static readonly GUIContent ColumnText = new GUIContent("To column");
-        private static readonly GUIContent ColumnTip = new GUIContent("Put this value back in the column.");
-        private static readonly GUIContent SmallerText = new GUIContent("-");
-        private static readonly GUIContent BiggerText = new GUIContent("+");
-        private GUIContent[] _descriptions;
-        private GUIContent[] _toggleNames;
-        private readonly GUIContent[] _scaleTexts = new GUIContent[(int)(HudLayout.MaxScale * 4f) + 1];
-        private Vector2 _scroll;
-        private float _panelsH;
-        private float _idleH;   // the reasons under blank values (T-0322), last pass
-        private static readonly GUIContent PanelsTitle = new GUIContent("Panels");
-        private static readonly GUIContent CornerLeftText = new GUIContent("Top left");
-        private static readonly GUIContent CornerRightText = new GUIContent("Top right");
-        private static readonly GUIContent ValuesTitle = new GUIContent("Values");
-
-        private const float RowH = 26f, TextRowH = 28f, HeadH = 24f;
-        private GUIStyle _headStyle;
-        private object _headFor;
-
-        /// The value list in the window's body; true when Done was pressed.
-        public bool DrawEditor(Rect area, HudSettings settings, Rect windowRect, ModuleHost host)
-        {
-            if (_toggleNames == null)
-            {
-                _toggleNames = new GUIContent[HudLines.All.Length];
-                for (int i = 0; i < _toggleNames.Length; i++)
-                    _toggleNames[i] = new GUIContent(HudLines.All[i].Name);
-            }
-            // The tips name the runner's keys (T-0262).
-            _descriptions = HudLineTips.Get(host != null ? host.Hotkeys : null);
-
-            bool done = false;
-            float w = area.width;
-            float y = 0f;
-            // The controls first, laid out from the width so none is cut
-            // (T-0581); the corner in use shows pressed.
-            bool resetArmed = Time.unscaledTime <= _resetArmedUntil;
-            GUIContent resetText = resetArmed ? ResetSureText : ResetText;
-            _rowW[0] = 100f;
-            _rowW[1] = Mathf.Max(90f, WinPx.CalcSize(GUI.skin.button, resetText).x + 16f);
-            _rowW[2] = Mathf.Max(80f, WinPx.CalcSize(GUI.skin.button, CornerLeftText).x + 16f);
-            _rowW[3] = Mathf.Max(80f, WinPx.CalcSize(GUI.skin.button, CornerRightText).x + 16f);
-            int lines = KeyListLayout.Place(_rowW, 4, w, 6f, _rowX, _rowLine);
-            if (UiKit.PrimaryButton(RowRect(0, y), DoneText)) done = true;
-            Rect resetR = RowRect(1, y);
-            if (WinPx.Button(resetR, resetText)) ResetProfile();
-            UiKit.Hint(resetR, ResetTip);
-            int corner = settings.CornerNow;
-            if (UiKit.Toggle(RowRect(2, y), corner == 1, CornerLeftText, GUI.skin.button) != (corner == 1) && corner != 1) settings.CornerRequest = 1;
-            if (UiKit.Toggle(RowRect(3, y), corner == 2, CornerRightText, GUI.skin.button) != (corner == 2) && corner != 2) settings.CornerRequest = 2;
-            y += lines * 30f;
-            // One short line under the buttons (T-0321): what Reset wipes while armed, then that it was done.
-            if (resetArmed) y += UiText.Draw(0f, y, w, ResetArmedNote, UiKit.HintStyle) + 2f;
-            else if (Time.unscaledTime <= _resetDoneUntil) y += UiText.Draw(0f, y, w, _resetDoneNote, UiKit.HintStyle) + 2f;
-            // The mouse and keys as a short key list, not a paragraph (T-0586; ux.md 42).
-            y += EditKeys.Draw(0f, y + 2f, w) + 6f;
-
-            int rows = 0;
-            for (int i = 0; i < HudLines.All.Length; i++) if (!HudLines.All[i].Locked && HudLines.Offered(i)) rows++;
-            float noteH = UiText.Height(w - 20f, LockedNote, UiKit.HintStyle);
-            // The panels' rows (the modules') are as tall as their open
-            // folds: last pass's height sizes the scroll view.
-            int heads = 0;
-            for (int i = 0; i < HudLines.All.Length; i++)
-                if (!HudLines.All[i].Locked && HudLines.HeadingAt(i) != null) heads++;
-            int placed = 0;   // a placed value's row has a second line (In panel)
-            for (int i = 0; i < HudLines.All.Length; i++) if (!HudLines.All[i].Locked && HudLines.Offered(i) && IsFree(i)) placed++;
-            float contentH = _panelsH + (rows + placed) * RowH + heads * HeadH + (_textLine >= 0 ? TextRowH : 0f) + _idleH + noteH + 8f;
-            if (_headStyle == null || !ReferenceEquals(_headFor, UiKit.Palette))
-            {
-                _headFor = UiKit.Palette;
-                _headStyle = UiKit.Style(GUI.skin.label);
-                _headStyle.fontStyle = FontStyle.Bold;
-                _headStyle.normal.textColor = UiKit.SoftColour;
-            }
-            float viewH = area.height - y;
-            bool scrolls = contentH > viewH;
-            float cw = scrolls ? w - 18f : w;
-            _scroll = WinPx.BeginScrollView(new Rect(0f, y, w, viewH), _scroll, new Rect(0f, 0f, cw, contentH));
-            // Profiles and the trend colour are practice tooling (T-0482, rule 12): only with the practice file.
-            float ry = PracticePack.Loaded ? DrawProfiles(0f, cw) : 0f;
-            // The on-screen panels first (author, 2026-10-10: set up where
-            // they are shown, and visible - not under 24 value rows).
-            if (host != null)
-            {
-                WinPx.Label(new Rect(0f, ry, cw, 22f), PanelsTitle, UiKit.Title);
-                float after = host.DrawHudEditors(ry + 24f, cw);
-                WinPx.Label(new Rect(0f, after + 4f, cw, 22f), ValuesTitle, UiKit.Title);
-                ry = after + 30f;
-            }
-            _panelsH = ry;
-            float idleH = 0f;
-            for (int i = 0; i < HudLines.All.Length; i++)
-            {
-                HudLine l = HudLines.All[i];
-                if (l.Locked || !HudLines.Offered(i)) continue;   // Dev-only lines in a Release build (T-0557)
-                // The same headings as Settings > HUD's list (T-0263).
-                string heading = HudLines.HeadingAt(i);
-                if (heading != null)
-                {
-                    WinPx.Label(new Rect(0f, ry + 2f, cw, 22f), heading, _headStyle);
-                    ry += HeadH;
-                }
-                ry = DrawRow(i, ry, cw, settings);
-                // Ticked but blank right now: why, under its row (T-0322).
-                if (host != null && (l.External ? settings.ExternalShows : settings.Shows(i)))
-                {
-                    GUIContent idle = host.HudLineIdle(l.Module, l.Label);
-                    if (idle != null)
-                    {
-                        float ih = UiText.Draw(20f, ry, cw - 24f, idle, UiKit.HintStyle) + 2f;
-                        ry += ih;
-                        idleH += ih;
-                    }
-                }
-            }
-            _idleH = idleH;   // sizes the next pass's scroll view
-            UiText.Draw(0f, ry + 4f, cw - 4f, LockedNote, UiKit.HintStyle);
-            WinPx.EndScrollView();
-            return done;
-        }
-
-        private const float TextW = 56f, TrendW = 54f, Gap = 6f, StepW = 26f, ScaleW = 40f, ColumnW = 84f, PanelW = 66f;
-        private GUIStyle _centred;
-
-        // name toggle ... (placed:) [-] 1x [+] [To column] [Trend] [Text] -
-        // right-aligned, Text always in the same place, Trend on the values
-        // that offer it; then the text fields when open.
-        private float DrawRow(int i, float ry, float cw, HudSettings settings)
-        {
-            if (_centred == null)
-            {
-                _centred = UiKit.Style(GUI.skin.label);
-                _centred.alignment = TextAnchor.MiddleCenter;
-            }
-            float h = RowH - 4f;
-            float x = cw - TextW;
-            Rect textR = new Rect(x, ry, TextW, h);
-            bool open = _textLine == i;
-            if (UiKit.Toggle(textR, open, TextText, GUI.skin.button) != open)
-            {
-                if (open) CloseText();
-                else OpenText(i);
-            }
-            UiKit.Hint(textR, TextTip);
-
-            if (PracticePack.Loaded && HudLines.All[i].Trend)
-            {
-                x -= Gap + TrendW;
-                Rect trendR = new Rect(x, ry, TrendW, h);
-                bool on = _trendOn[i];
-                if (UiKit.Toggle(trendR, on, TrendText, GUI.skin.button) != on) SetTrend(i, !on);
-                UiKit.Hint(trendR, TrendTip);
-            }
-
-            HudWidgetLayout wl = WidgetOf(i);
-            // One button for the docking on this line: In panel, or To column.
-            // A placed value's row is full: its In panel is on a line under it.
-            if (wl == null || !wl.Free && !wl.Docked)
-            {
-                x -= Gap + PanelW;
-                Rect dockR = new Rect(x, ry, PanelW, h);
-                if (WinPx.Button(dockR, PanelText)) Dock(i);
-                UiKit.Hint(dockR, PanelTip);
-            }
-            if (wl != null && wl.Docked)
-            {
-                x -= Gap + ColumnW;
-                Rect undockR = new Rect(x, ry, ColumnW, h);
-                if (WinPx.Button(undockR, ColumnText)) Attach(i);
-                UiKit.Hint(undockR, UndockTip);
-            }
-            if (wl != null && wl.Free)
-            {
-                x -= Gap + ColumnW;
-                Rect backR = new Rect(x, ry, ColumnW, h);
-                if (WinPx.Button(backR, ColumnText)) Attach(i);
-                UiKit.Hint(backR, ColumnTip);
-                x -= Gap + StepW;
-                if (WinPx.Button(new Rect(x, ry, StepW, h), BiggerText)) SetScale(wl, wl.Scale + 0.25f);
-                x -= ScaleW;
-                WinPx.Label(new Rect(x, ry, ScaleW, h), ScaleText(wl.Scale), _centred);
-                x -= StepW;
-                if (WinPx.Button(new Rect(x, ry, StepW, h), SmallerText)) SetScale(wl, wl.Scale - 0.25f);
-            }
-
-            // The 100% totals: its own module's switch (HudLines External).
-            bool external = HudLines.All[i].External;
-            bool shown = external ? settings.ExternalShows : settings.Shows(i);
-            Rect nameR = new Rect(0f, ry, x - Gap, h);
-            bool now = UiKit.Toggle(nameR, shown, _toggleNames[i]);
-            if (now != shown)
-            {
-                if (external) settings.SetExternalShows(now);
-                else settings.SetShows(i, now);
-            }
-            UiKit.Hint(nameR, _descriptions[i]);
-            ry += RowH;
-
-            if (wl != null && wl.Free)
-            {
-                Rect dockR = new Rect(cw - PanelW, ry, PanelW, h);
-                if (WinPx.Button(dockR, PanelText)) Dock(i);
-                UiKit.Hint(dockR, PanelTip);
-                ry += RowH;
-            }
-
-            if (_textLine == i)
-            {
-                float half = (cw - 8f) * 0.5f;
-                WinPx.Label(new Rect(8f, ry, 46f, h), BeforeText);
-                string b = WinPx.TextField(new Rect(54f, ry, half - 54f, h), _beforeEdit, HudLayout.MaxText);
-                WinPx.Label(new Rect(half + 8f, ry, 40f, h), AfterText);
-                string a = WinPx.TextField(new Rect(half + 48f, ry, cw - half - 48f, h), _afterEdit, HudLayout.MaxText);
-                if (!string.Equals(b, _beforeEdit) || !string.Equals(a, _afterEdit))
-                {
-                    _beforeEdit = b;
-                    _afterEdit = a;
-                    ApplyText();
-                }
-                ry += TextRowH;
-            }
-            return ry;
-        }
-
-        private void SetScale(HudWidgetLayout wl, float scale)
-        {
-            float s = HudLayout.ClampScale(scale);
-            if (s == wl.Scale) return;
-            wl.Scale = s;
-            Save();
-        }
-
-        private GUIContent ScaleText(float scale)
-        {
-            int k = Mathf.Clamp(Mathf.RoundToInt(scale * 4f), 0, _scaleTexts.Length - 1);
-            if (_scaleTexts[k] == null) _scaleTexts[k] = new GUIContent((k / 4f).ToString("0.##") + "x");
-            return _scaleTexts[k];
-        }
     }
 }

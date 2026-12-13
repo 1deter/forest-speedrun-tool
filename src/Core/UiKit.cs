@@ -159,8 +159,8 @@ namespace ForestOverlay.Core
         private static bool _built;
         private static GUISkin _skin;
         private static GUIStyle _tab, _tabActive, _header, _headerSummary, _card, _widgetCard,
-                                _outline, _handle, _tip, _primary, _hint, _title;
-        private static Texture2D _tAccentFlat;
+                                _outline, _outlineDim, _handle, _tip, _primary, _hint, _title;
+        private static Texture2D _tAccentFlat, _tOutlineDim;
         private static Texture2D _tPanel, _tCard, _tCardHover, _tWidget, _tButton, _tButtonHover, _tButtonOn,
                                  _tPrimary, _tPrimaryHover, _tField, _tCheckOff, _tCheckOn, _tCheckOffHover,
                                  _tCheckOnHover, _tOutline, _tHandle, _tTip, _tTab, _tTabActive;
@@ -287,6 +287,8 @@ namespace ForestOverlay.Core
             _tField = Rounded(_tField, 24, R(4), _field, _buttonBorder, 1);
             BuildChecks(_checkN);
             _tOutline = Rounded(_tOutline, 24, R(4), new Color(0f, 0f, 0f, 0f), Accent, 2);
+            // Edit HUD: an element that is not picked (T-0743; the mock's dim outline).
+            _tOutlineDim = Rounded(_tOutlineDim, 24, R(4), new Color(0f, 0f, 0f, 0f), new Color(1f, 1f, 1f, 0.35f), 1);
             _tHandle = Rounded(_tHandle, 16, R(4), Accent, Accent, 0);
             _tTip = Rounded(_tTip, 24, R(5), _tipBg, _tipBorder, 1);
             _tTab = Flat(_tTab, new Color(0f, 0f, 0f, 0f));
@@ -481,6 +483,10 @@ namespace ForestOverlay.Core
             StyleState(_outline.normal, _tOutline, TextColour);
             _outline.border = new RectOffset(6, 6, 6, 6);
 
+            _outlineDim = new GUIStyle(_skin.box);
+            StyleState(_outlineDim.normal, _tOutlineDim, TextColour);
+            _outlineDim.border = new RectOffset(6, 6, 6, 6);
+
             _handle = new GUIStyle(_skin.box);
             StyleState(_handle.normal, _tHandle, TextColour);
             _handle.border = new RectOffset(5, 5, 5, 5);
@@ -520,6 +526,7 @@ namespace ForestOverlay.Core
         public static GUIStyle Card { get { Ensure(); return _card; } }
         public static GUIStyle WidgetCard { get { Ensure(); return _widgetCard; } }
         public static GUIStyle Outline { get { Ensure(); return _outline; } }
+        public static GUIStyle OutlineDim { get { Ensure(); return _outlineDim; } }
         public static GUIStyle Handle { get { Ensure(); return _handle; } }
         public static GUIStyle Primary { get { Ensure(); return _primary; } }
         public static GUIStyle HintStyle { get { Ensure(); return _hint; } }

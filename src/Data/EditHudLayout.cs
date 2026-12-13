@@ -1,0 +1,154 @@
+using System;
+using System.Collections.Generic;
+
+namespace ForestOverlay.Data
+{
+    // ------------------------------------------------------------------
+    // Edit HUD as a list beside the live element (T-0743; mock
+    // docs/mocks/T-0712-edithud.html rev 1b; decisions.md *Edit HUD is a
+    // list beside the live element*). Pure: which options a timer layout
+    // uses, the one ordered list under the timer's clock (its summary
+    // lines and the HUD values placed in it), and which side of the
+    // screen the list sits on.
+    // ------------------------------------------------------------------
+
+    /// The timer page's option groups a layout may not use.
+    public enum TimerOption { SplitsShown, Backdrop, Columns, Headings, UnderTheClock, Colours }
+
+    public static class EditHudLayout
+    {
+        /// Whether layout `look` uses `option`: a layout hides what it does
+        /// not draw and never rewrites it (the setting keeps its value). The
+        /// transparent and compact layouts have no backdrop; the clock alone
+        /// has no splits, columns or lines under it.
+        public static bool Uses(TimerLook look, TimerOption option)
+        {
+            switch (option)
+            {
+                case TimerOption.Backdrop:
+                    return look == TimerLook.Panel || look == TimerLook.ClockOnly;
+                case TimerOption.SplitsShown:
+                case TimerOption.Columns:
+                case TimerOption.Headings:
+                case TimerOption.UnderTheClock:
+                    return look != TimerLook.ClockOnly;
+                default:
+                    return true;
+            }
+        }
+
+        // --- under the clock: one list, the runner's order ------------------
+
+        /// A summary line's entry ("L:SumOfBest") and a placed value's
+        /// ("V:ShowSpeed", its HUD config key).
+        public const string LinePrefix = "L:", ValuePrefix = "V:";
+
+        public static string LineEntry(string lineKey) { return LinePrefix + lineKey; }
+        public static string ValueEntry(string valueKey) { return ValuePrefix + valueKey; }
+
+        public static bool IsLine(string entry) { return entry != null && entry.StartsWith(LinePrefix, StringComparison.Ordinal); }
+        public static bool IsValue(string entry) { return entry != null && entry.StartsWith(ValuePrefix, StringComparison.Ordinal); }
+        public static string KeyOf(string entry) { return entry == null || entry.Length < 2 ? "" : entry.Substring(2); }
+
+        /// The saved order ("L:Previous,V:ShowSpeed,...") made whole: every
+        /// summary line once (`lineKeys`, in their own order where the saved
+        /// text does not place them) and every value placed in the timer
+        /// (`valueKeys`, in the order they were placed), a value no longer
+        /// placed there dropped, an unknown or repeated entry dropped. An
+        /// empty text is today's order: the lines, then the values.
+        public static List<string> ClockOrder(string saved, IList<string> lineKeys, IList<string> valueKeys)
+        {
+            List<string> order = new List<string>();
+            if (!string.IsNullOrEmpty(saved))
+            {
+                string[] parts = saved.Split(',');
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    string e = parts[i].Trim();
+                    if (order.Contains(e)) continue;
+                    if (IsLine(e) && Contains(lineKeys, KeyOf(e))) order.Add(e);
+                    else if (IsValue(e) && Contains(valueKeys, KeyOf(e))) order.Add(e);
+                }
+            }
+            // A line missing from the text goes after the line before it in
+            // the default order, so a new line lands near its neighbours.
+            for (int i = 0; i < lineKeys.Count; i++)
+            {
+                string e = LineEntry(lineKeys[i]);
+                if (order.Contains(e)) continue;
+                int at = 0;
+                for (int j = i - 1; j >= 0; j--)
+                {
+                    int k = order.IndexOf(LineEntry(lineKeys[j]));
+                    if (k >= 0) { at = k + 1; break; }
+                }
+                order.Insert(at, e);
+            }
+            for (int i = 0; i < valueKeys.Count; i++)
+            {
+                string e = ValueEntry(valueKeys[i]);
+                if (!order.Contains(e)) order.Add(e);
+            }
+            return order;
+        }
+
+        private static bool Contains(IList<string> list, string key)
+        {
+            for (int i = 0; i < list.Count; i++) if (string.Equals(list[i], key, StringComparison.Ordinal)) return true;
+            return false;
+        }
+
+        public static string Format(IList<string> order)
+        {
+            return string.Join(",", ToArray(order));
+        }
+
+        private static string[] ToArray(IList<string> list)
+        {
+            string[] a = new string[list.Count];
+            for (int i = 0; i < a.Length; i++) a[i] = list[i];
+            return a;
+        }
+
+        /// The entry at `from` moved to slot `to` (the drop slot between
+        /// rows, 0..Count: the slot after the last row is Count). True when
+        /// the order changed.
+        public static bool Move(List<string> order, int from, int to)
+        {
+            if (from < 0 || from >= order.Count) return false;
+            if (to < 0) to = 0;
+            if (to > order.Count) to = order.Count;
+            if (to == from || to == from + 1) return false;
+            string e = order[from];
+            order.RemoveAt(from);
+            if (to > from) to--;
+            order.Insert(to, e);
+            return true;
+        }
+
+        /// The drop slot for a row dragged to `y`, rows `rowH` tall from `top`.
+        public static int SlotAt(float y, float top, float rowH, int count)
+        {
+            if (rowH <= 0f) return 0;
+            int slot = (int)Math.Floor((y - top) / rowH + 0.5f);
+            return slot < 0 ? 0 : slot > count ? count : slot;
+        }
+
+        // --- the list's side ------------------------------------------------
+
+        /// Whether the list moves to the right of the screen: the picked
+        /// element (`ex`..`ex + ew`, `ey`..`ey + eh`) is under it where it
+        /// sits at the left (`lx`, `lw`, `ly`, `lh`), and the right has room.
+        /// Width 0 = nothing picked.
+        public static bool ListOnRight(float lx, float ly, float lw, float lh, float ex, float ey, float ew, float eh, float screenW)
+        {
+            if (ew <= 0f || eh <= 0f) return false;
+            bool under = ex < lx + lw && ex + ew > lx && ey < ly + lh && ey + eh > ly;
+            if (!under) return false;
+            // On the right it must not cover the element too (a very wide one).
+            float rx = screenW - lw - lx;
+            bool underRight = ex < rx + lw && ex + ew > rx;
+            return !underRight || ex + ew * 0.5f < screenW * 0.5f;
+        }
+    }
+}

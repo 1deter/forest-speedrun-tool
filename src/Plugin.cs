@@ -674,7 +674,8 @@ namespace ForestOverlay
             // A placed value dragged over the column: dropping it puts it back.
             if (editing && widgets.DropOnColumn) GUI.Box(new Rect(col.x - 4f, col.y - 2f, col.width + 8f, col.height + 4f), GUIContent.none, UiKit.WidgetCard);
             if (editing || _hudDragging)
-                GUI.Box(new Rect(col.x - 4f, col.y - 2f, col.width + 8f, col.height + 4f), GUIContent.none, UiKit.Outline);
+                GUI.Box(new Rect(col.x - 4f, col.y - 2f, col.width + 8f, col.height + 4f), GUIContent.none,
+                        _hudDragging ? UiKit.Outline : HudWidgets.OutlineFor(widgets.ValuesPicked));
             if (editing) GUI.Box(grip, GUIContent.none, UiKit.Handle);
 
             float yy = y;
