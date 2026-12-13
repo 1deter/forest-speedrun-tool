@@ -691,7 +691,8 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
     placed in the timer) is one list the runner orders. The timer stays
     on screen while the finish screen is picked. "Timer" / "Splits
     panel" and "Finish screen" / "Results panel" are the same things;
-    the name is not a concern. Not settled: the resize handle's look.
+    the name is not a concern. Sizing: no yellow square; the picked
+    element has a dashed frame, dragged by any edge or corner.
   - **The input overlay shows the real keys, laid out like the keyboard**
     (author, 2026-12-13, mock `docs/mocks/T-0712-edithud.html` rev 3a;
     his reference: github.com/girlglock/input-overlay): keys, not the
