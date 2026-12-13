@@ -4,7 +4,6 @@ using System.Reflection;
 using BepInEx.Logging;
 using ForestOverlay.Data;
 using HarmonyLib;
-using UnityEngine;
 
 namespace ForestOverlay.Game
 {
@@ -22,8 +21,11 @@ namespace ForestOverlay.Game
     //     from Screen.fullScreen: GetPopupItem(Fullscreen, fs ? 0 : 1).
     //   * The < > arrows (ToggleUIPopupListSelection) cycle every item.
     // So an item added at index 2 reads as windowed to the game (its
-    // SetResolution leaves fullscreen when needed); a postfix on
-    // CopySettingsFromGUI tells the module which of the three was picked,
+    // SetResolution leaves fullscreen when needed); a prefix on
+    // CopySettingsFromGUI tells the module which of the three was picked
+    // (a prefix: CopySettingsFromGUI calls OnChangePreset itself, which
+    // sets the row back from the screen before a postfix could read it -
+    // in-game check 2026-12-12),
     // and one on OnChangePreset shows the third again while borderless is
     // in force. The row's own item texts are scene data (not in the IL):
     // the third is cased like them (Data/DisplayModes.BorderlessItem).
@@ -74,7 +76,7 @@ namespace ForestOverlay.Game
                 }
                 _harmony = new Harmony(harmonyId + ".displaymode");
                 _harmony.Patch(awake, postfix: Hook("AwakePostfix"));
-                _harmony.Patch(copy, postfix: Hook("CopyPostfix"));
+                _harmony.Patch(copy, prefix: Hook("CopyPrefix"));
                 _harmony.Patch(preset, postfix: Hook("PresetPostfix"));
                 Status = "on";
             }
@@ -116,8 +118,9 @@ namespace ForestOverlay.Game
             catch (Exception ex) { _log.LogWarning("Display mode: could not add borderless windowed to the game's display row: " + ex.Message); }
         }
 
-        // A change in the Options was applied: which of the three the row holds.
-        private static void CopyPostfix(object __instance)
+        // A change in the Options is about to be applied: which of the three the row holds,
+        // read before the game's own OnChangePreset (called from inside) sets it back.
+        private static void CopyPrefix(object __instance)
         {
             try
             {
@@ -141,7 +144,7 @@ namespace ForestOverlay.Game
                 List<string> items = Items(row);
                 if (items == null || items.Count < 3) return;
                 _seen = items.IndexOf(_value.GetValue(row, null) as string);   // the game's own 0 / 1
-                if (Borderless == null || !Borderless() || Screen.fullScreen) return;
+                if (Borderless == null || !Borderless()) return;   // also while the module is still leaving fullscreen
                 _seen = 2;
                 if (_begin != null) _begin.Invoke(__instance, null);
                 try { _value.SetValue(row, items[2], null); }

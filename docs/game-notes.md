@@ -6718,8 +6718,13 @@ Why the tool switch's relaunch first came back without ForestOverlay
 
 ## The Options display mode row (IL, 2026-12-12, T-0587)
 
-**IL only (Assembly-CSharp, ILScan); the scene-side item texts and a live
-`LooseFocus` are not seen yet - prove live before relying on them.**
+**IL (Assembly-CSharp, ILScan) + bridge 2026-12-12 (PR 2 check):** the
+row's items are `ON` / `OFF` (index 0 / 1; the < > arrows run opposite to
+the index); **`CopySettingsFromGUI` calls `OnChangePreset` itself**, so the
+row is set back from the screen before a postfix on it can read the pick
+(read it in a prefix); no `LooseFocus` is live in the title scene or
+ForestMain; a windowed game resized by Win32 renders at the new size
+(`Screen.width / height` follow the window).
 
 - `MenuOptions : MonoBehaviour` holds the DISPLAY tab's popups as fields
   `UIPopupList Fullscreen` and `UIPopupList Resolution`; also
