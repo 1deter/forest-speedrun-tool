@@ -11,6 +11,20 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public static class SpotUploadStatus
     {
+        /// The Share row's upload button: it says when there is nothing to
+        /// send instead of sitting live (I-0064 / T-0728, a website spot
+        /// of someone else's with no saved run of it).
+        public static string UploadSavedLabel(int savedRuns)
+        {
+            return savedRuns > 0 ? "Upload this spot's saved runs" : "No saved runs to upload";
+        }
+
+        /// The button is live for a saved, timed spot with a saved run.
+        public static bool CanUploadSaved(bool saved, bool timed, int savedRuns)
+        {
+            return saved && timed && savedRuns > 0;
+        }
+
         /// onSite: the website's list entry for this spot, null when it is
         /// not listed. listKnown false: the list has not been read (yet).
         /// pending: queued upload files of this spot. savedRuns: the

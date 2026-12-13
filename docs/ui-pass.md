@@ -85,8 +85,8 @@ says otherwise.
 | 1.1 The title line, top left: FOREST OVERLAY + version (`Plugin.DrawTitleLine`) | Fixed look at the menu title's size since v0.24.465; not yet looked at beside the rest | T-0709, T-0602 |
 | 1.2 The values column: Speed, Total speed, Velocity, Position, Passengers, Loads, Items, Logs, Pinned items, 100% totals, Spot, Practice messages, Update (`Data/HudLines`, `Core/HudBuilder`) | todo. Old look, small; text rough at low resolutions | T-0739, I-0047, T-0522, T-0293 (icons, after v1) |
 | 1.3 The run values: Run timer, Delta, LRT, Next split, Last time (popped out of the splits panel) | todo, designed with 2.1 | T-0336 |
-| 1.4 Always-on lines in the game's bottom-left messages: ON NOW flags, the practice marker, NOT VALID (`Game/GameMessageLines`) | todo. Uses the game's own message rows | T-0739, T-0740, T-0601, T-0600, T-0438 |
-| 1.5 The run code box | todo | T-0600 |
+| 1.4 Always-on lines in the game's bottom-left messages: ON NOW flags, the practice marker, NOT VALID | build. Removed; PRACTICE in the title, NOT VALID in the code box | T-0739, T-0740, T-0601, T-0600, T-0438 |
+| 1.5 The run code box | build. RUN n only while valid; NOT VALID and the newest reason under it (T-0740) | T-0600, T-0740 |
 | 1.6 The input overlay: key, mouse and wheel tiles (`Modules/InputOverlayModule`) | todo. Labels at three sizes, the long ones unreadable | I-0062, T-0302 |
 
 **The author's direction for this system** (2026-12-13; decisions.md
@@ -123,9 +123,9 @@ check 25's 18 px. Critique by forest-ux and forest-advisor the same day.
 
 | Frame | State | Tasks, mocks |
 |---|---|---|
-| 2.1 The splits panel: rows, timer, docked HUD rows (`Modules/RunTimerModule.Splits`) | todo. Old look. Direction (author, 2026-12-13): the replay viewer's panel (`docs/mocks/T-0545-watch.html`); a transparent version is in `docs/mocks/T-0712-hud.html` rev 3a to compare; backdrop opacity, colours and columns are to be the runner's settings | T-0338, I-0054 |
-| 2.2 After an abort or a finish: what stays on screen and when it clears | todo, a design choice | I-0056 |
-| 2.3 The results panel after a finished run (`Modules/RunResultsModule`) | todo. Old look | T-0526, I-0066 |
+| 2.1 The splits panel: rows, timer, docked HUD rows (`Modules/RunTimerModule.Splits`) | built to mock rev 3c (T-0742), its in-game check next. Direction (author, 2026-12-13): the replay viewer's panel (`docs/mocks/T-0545-watch.html`); a transparent version is in `docs/mocks/T-0712-hud.html` rev 3a to compare; backdrop opacity, colours and columns are to be the runner's settings | T-0338, I-0054 |
+| 2.2 After an abort or a finish: what stays on screen and when it clears | decided (stays until the next run starts; aborted: ABORTED in red, grey clock), built in T-0742 | I-0056, T-0742 |
+| 2.3 The results panel after a finished run (`Modules/RunResultsModule`) | built to mock rev 3c (T-0742), its in-game check next | T-0526, I-0066, T-0742 |
 | 2.4 The hold-to-restart ring at the screen centre (`Core/HoldRing`) | Built to an okayed mock; a re-look only | T-0516, `docs/mocks/T-0516.html` |
 | 2.5 Run lines, ghost and checkpoint labels in the world (practice file) | todo, with 2.1's colours | T-0388, T-0400 |
 
@@ -170,7 +170,12 @@ sent: `docs/mocks/T-0712/livesplit-*.png`). Decided by the author:
 Left to the build (rule 5, wording and keys are not asked per change):
 the default keys for VIEW ON THE WEBSITE and hide / show (F8 is
 `timer.toggle`; the mock's F3 / F4 are placeholders), and what the game
-binds to the arrows. Build: T-0742.
+binds to the arrows. Build: T-0742 (built 2026-12-13): F3 hides / shows
+and F4 opens the website, both free in the game's maps and ours; the game
+binds no arrow key (docs/game-notes.md *The default bindings*), so Up /
+Down scroll. The live delta is its own task, T-0745 (built 2026-12-13:
+in the current split's delta cell, setting `LiveDelta`, and the HUD's
+Delta value; docs/areas/plugin-concepts.md *The live delta*).
 
 ### 3. Edit HUD
 

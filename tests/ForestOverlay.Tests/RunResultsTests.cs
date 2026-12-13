@@ -56,6 +56,10 @@ namespace ForestOverlay.Tests
             Assert.Equal("lost 0.50", r.Rows[2].SavedLost); // 9.5 vs the PB's 9
             Assert.True(r.Rows[2].Lost);
             Assert.False(r.Rows[2].Gold);
+            // Best segment, this run's counted (T-0742): 9, the new gold 6, 9.
+            Assert.Equal("9.00", r.Rows[0].BestSegment);
+            Assert.Equal("6.00", r.Rows[1].BestSegment);
+            Assert.Equal("9.00", r.Rows[2].BestSegment);
         }
 
         [Fact]
@@ -151,6 +155,26 @@ namespace ForestOverlay.Tests
             Assert.Equal("Receipt: not sent - sending attempts is off (the log is in run-reports).", lines[2]);
             Assert.Equal(3, lines.Count);
             Assert.Empty(RunResults.RunModeLines(null, "", ""));
+
+            // The finish screen (T-0742, the mock's RUN OVER): only a receipt that went wrong.
+            o.SendOn = true;
+            Assert.Empty(RunResults.RunModeLines(o, "", "https://site/attempt/a-1", true));
+            Assert.Empty(RunResults.RunModeLines(o, "waiting - the site is not reachable", "x", true));
+            Assert.Empty(RunResults.RunModeLines(o, "sent - green: checked online", "x", true));
+            Assert.Equal(new[] { RunResults.FinishRefused },
+                RunResults.RunModeLines(o, RunResults.UploadWords(AttemptUpload.Refused, "HTTP 409"), "x", true).ToArray());
+            Assert.Equal(new[] { RunResults.FinishTokenBad },
+                RunResults.RunModeLines(o, RunResults.UploadWords(AttemptUpload.TokenBad, null), "x", true).ToArray());
+            o.SendOn = false;
+            Assert.Empty(RunResults.RunModeLines(o, RunResults.UploadWords(AttemptUpload.Refused, "HTTP 409"), "x", true));
+
+            // Not valid (T-0740): the panel lists the reasons, so the report line is not said again.
+            o.Report = "NOT VALID: the game's speed was changed";
+            o.Reasons.Add("Game speed changed");
+            o.ReasonsWhen.Add("AT 1:27");
+            lines = RunResults.RunModeLines(o, "", "x");
+            Assert.Equal(2, lines.Count);
+            Assert.DoesNotContain(lines, l => l.StartsWith("Report:"));
         }
 
         // A run resumed from checkpoint 1 (T-0036): the Cave row is the

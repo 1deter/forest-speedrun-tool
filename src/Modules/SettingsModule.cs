@@ -100,7 +100,7 @@ namespace ForestOverlay.Modules
         // startup, one for every automatic refresh).
         private static readonly GUIContent TextNetwork = new GUIContent("Network");
         private static readonly GUIContent TipNetwork = new GUIContent(
-            "When the overlay asks the internet by itself. Uploads have their own switches in the Runs tab.");
+            "When the overlay asks the internet by itself, and what the website shows of your runs. Uploads: the Runs tab.");
         private static readonly GUIContent AtStartupText = new GUIContent(" Check online at startup");
         private static readonly GUIContent AtStartupNote = new GUIContent(
             "Updates and run categories, a few seconds after the game starts. " +
@@ -111,6 +111,9 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent PostPbsNote = new GUIContent(
             "When a run you upload is a new personal best, the website posts it in its Discord channel. " +
             "Off: the run is on the website only. Needs uploads on (Runs tab).");
+        // T-0736: Hold back's note, as the other switches here have one.
+        private static readonly GUIContent HoldNote = new GUIContent(
+            "Your runs still upload, but stay off the website's lists and Discord until you turn this off. Needs uploads on (Runs tab).");
         // T-0652: sign the runner's browser in on the website.
         private static readonly GUIContent SignInText = new GUIContent("Sign in on the website");
         private static readonly GUIContent SignInNote = new GUIContent(
@@ -247,6 +250,9 @@ namespace ForestOverlay.Modules
             // The HUD view's changing text, built here (not in OnGUI) and
             // only when it changed.
             if (!TabShowing) return;
+            // Network's Hold back line (T-0736): kept current here as the Runs tab does (throttled, outside OnGUI).
+            if (_upload == null) _upload = Host.Find<RunUploadModule>();
+            if (_upload != null) _upload.RefreshText();
             HudSettings s = Host.Hud.Settings;
             if (s.TextSize != _sizeShown)
             {
@@ -408,6 +414,10 @@ namespace ForestOverlay.Modules
                 if (post != _upload.PostPbs) _upload.PostPbs = post;   // logs itself
                 y += 24f;
                 y += UiText.Note(30, y, w - 42, PostPbsNote) + 6f;
+
+                // T-0736: Hold back in the default menu too (the legacy Runs layout keeps its own).
+                y = _upload.DrawHold(12f, 30f, y, w - 24f);
+                y += UiText.Note(30, y, w - 42, HoldNote) + 6f;
 
                 // T-0652: the runner's browser signed in, for their private attempts.
                 GUI.enabled = _upload.CanSignIn;
