@@ -48,6 +48,13 @@
      only when not signed in. With the practice file: runs merge into
      practice (the author's direction, not designed yet), so its keys
      are one group and restarting a run is restarting the spot.
+     Revision 3 (2026-12-13), the author's second review: say it with the
+     design, not with words. A row waiting for a key turns yellow, no box
+     and no "press a key"; Esc leaves. Two rows that clash turn red, no
+     tag. A remap is removed with an x and added with a +; "acts as" is
+     an arrow; the add step is the in-place row only. No box inside a
+     row: the name, the hold numbers, SIGN IN and OPEN are plain text at
+     the right that you click. He likes the reset arrows.
      Each fact once: no describing paragraph; a row's words say what it
      does. Colours, sizes and spacing follow the frame mock. Names and
      keys are made up where the real ones do not matter. -->
@@ -97,6 +104,11 @@
   .dlg h4{margin:0 0 18px;font-size:24px;font-weight:500}
   .dlg .st{display:flex;align-items:center;gap:18px;font-size:18px;text-transform:uppercase}
   .dlg .ft{display:flex;justify-content:space-between;margin-top:26px;font-size:18px;font-weight:500}
+  .r.wait,.r.wait .k{color:var(--yellow)}
+  .r.clash,.r.clash .k{color:var(--red)}
+  .lnk{font-weight:600}
+  .x{display:inline-block;width:34px;text-align:right;color:var(--grey);font-size:20px;font-weight:400}
+  .arr{color:var(--grey);margin:0 22px}
   .r .more{color:var(--grey);font-size:14px;letter-spacing:.05em}
   .seg{display:flex;gap:4px}
   .seg span{border:1px solid #333;padding:5px 12px;font-size:14px;font-weight:600;letter-spacing:.04em;color:#ccc}
@@ -118,8 +130,7 @@
   <button data-s="keys">KEYS</button>
   <button data-s="rebind">KEYS: REBINDING</button>
   <button data-s="controls">KEY REMAPS</button>
-  <button data-s="addA">REMAPS: ADDING, VERSION A</button>
-  <button data-s="addB">REMAPS: ADDING, VERSION B</button>
+  <button data-s="addA">REMAPS: ADDING</button>
   <button data-s="general">GENERAL</button>
   <button data-s="signedout">GENERAL: NOT SIGNED IN</button>
   <button data-s="practice">WITH THE PRACTICE FILE</button>
@@ -135,39 +146,37 @@
 <script>
 var N={
  keys:"Revised. No HOLD word beside a key. A key you changed is yellow, and its reset is the small mark at the end of its row. The open-a-tab keys are their own subheading. The guard against restarting by accident says what it is and takes any number: a slider with a field. The free timer has UNDO SPLIT; START / STOP is the pause.",
- rebind:"Click a row and its key becomes a box waiting for the press. The keys that work meanwhile are beside BACK. A key already in use still binds and both rows say so in red.",
- controls:"Revised to what you described: KEY REMAPS. A key acts as another key, never a key to a game action. A key has one target, so Q cannot act as E and R at once.",
- addA:"Adding, version A, in place: a new row, press the key, then press the key it should act as. The waiting box has a yellow edge; nothing is filled gold.",
- addB:"Adding, version B, a small box over the page in the look of the run rules box: the same two presses, BACK at the left, ADD at the right once both are in.",
- general:"Signed in with speedrun.com: the name comes from there and follows a rename, since runs hang on your id, not the name. Nothing to type.",
- signedout:"Not signed in: the name can be typed (empty means your Steam name), and SIGN IN is the row under it.",
+ rebind:"Click a row and it turns yellow until you press the key; Esc leaves. No box, no words. Two rows on the same key turn red (here Next comparison and Search, both on /), and the arrow puts yours back.",
+ controls:"KEY REMAPS: a key acts as another key, shown as an arrow. The x removes one, the + adds one.",
+ addA:"Adding: the + becomes a new row, yellow while it waits. Press the key, then the key it should act as.",
+ general:"Signed in with speedrun.com: the name comes from there and follows a rename. No boxes inside rows; OPEN is text you click.",
+ signedout:"Not signed in: click the name and type, the text grows from the right (the yellow bar is the caret). SIGN IN is text you click.",
  practice:"With the practice file, as you described: runs merge into practice, so there is one group and one Restart (a run restarts the way its spot does). How the merge itself works is still yours to design; this only shows the keys."
 };
-function r(t,k,c,cl){var key=c=='cap'?'<span class="kbox">PRESS A KEY</span>':'<span class="k'+(k=='-'?' none':'')+(c=='ch'?' ch':'')+'">'+(k=='-'?'&mdash;':k)+'</span>';
- return '<div class="r"><span>'+t+'</span><span>'+(cl?'<span class="cl">ALSO '+cl+'</span>':'')+key+'<span class="slot">'+(c=='ch'?'&#8634;':'')+'</span></span></div>'}
-function num(p,v){return '<span><span class="sl"><i style="width:'+p+'%"></i><b style="left:'+p+'%"></b></span><span class="num">'+v+'</span><span class="slot"></span></span>'}
+function r(t,k,c,cl){var key='<span class="k'+(k=='-'?' none':'')+(c=='ch'?' ch':'')+'">'+(c=='cap'?'&hellip;':k=='-'?'&mdash;':k)+'</span>';
+ return '<div class="r'+(c=='cap'?' wait':'')+(cl?' clash':'')+'"><span>'+t+'</span><span>'+key+'<span class="slot">'+((c=='ch'||cl=='ch')?'&#8634;':'')+'</span></span></div>'}
+function num(p,v){return '<span><span class="sl"><i style="width:'+p+'%"></i><b style="left:'+p+'%"></b></span><span class="k" style="min-width:70px">'+v+'</span><span class="slot"></span></span>'}
 function row(t,right){return '<div class="r"><span>'+t+'</span>'+right+'</div>'}
 function seg(a,on){var h='<span class="seg">';for(var i=0;i<a.length;i++)h+='<span'+(a[i]==on?' class="on"':'')+'>'+a[i]+'</span>';return h+'</span>'}
 function keys(s){var cap=s=='rebind',p=s=='practice';
  var split=cap?r('Manual split / finish','','cap'):r('Manual split / finish','F12');
- var cmp=cap?r('Next comparison','/','ch','SEARCH'):r('Next comparison','-');
+ var cmp=cap?r('Next comparison','/','','ch'):r('Next comparison','-');
  var runs='<h3>RUNS</h3>'+r('Start / restart the run','F7')+r('Abort run','[')+split+cmp+r('Hide / show the results','F3')+r('View the run on the website','F4')+r('Replay camera','V','ch');
  var free='<h3>FREE TIMER</h3>'+r('Start / stop','F8')+r('Reset','F9')+r('Split','\\')+r('Undo split','-');
- var ov='<h3>OVERLAY</h3>'+r('Open Forest Overlay','F2')+r('Hide / show the HUD','F5')+(cap?r('Search','/','','NEXT COMPARISON'):r('Search','/'));
+ var ov='<h3>OVERLAY</h3>'+r('Open Forest Overlay','F2')+r('Hide / show the HUD','F5')+(cap?r('Search','/','','1'):r('Search','/'));
  var tabs='<h3>OVERLAY TABS</h3>'+(p?r('Practice','-')+r('Map','-'):'')+r('Runs','-')+r('Inventory','-')+r('100%','-')+r('Deaths','-')+r('Settings','-')+r('Updates','-');
  var hold='<h3>HOLD TO RESTART OR ABORT</h3>'+row('Seconds to hold',num(25,'0.5'))+row('Only once a run is past, seconds',num(50,'30'));
  var pr='<h3>PRACTICE AND RUNS</h3>'+r('Restart','R','ch')+r('Restart from checkpoint','T','ch')+r('Save spot here','F6')+r('Abort','[')+r('Manual split / finish','F12')+r('Next comparison','-')+r('Hide / show the results','F3')+r('View the run on the website','F4')+r('Replay camera','-')+r('Freecam','NUM *')
    +'<h3>PAINT</h3>'+r('Paint','MOUSE 4')+r('Erase','MOUSE 5')+r('Undo','X');
  return '<div class="cols"><div>'+(p?pr+hold:runs+free+hold)+'</div><div>'+(p?free+ov+tabs:ov+tabs)+'</div></div>'}
 function controls(s){
- var rows='<h3>A KEY ACTS AS ANOTHER KEY</h3>'+row('<b style="font-weight:600">WHEEL DOWN</b>','<span><span style="color:var(--grey);margin-right:18px">ACTS AS</span><span class="k" style="font-weight:600;margin-right:18px;min-width:90px">SPACE</span><span class="btn">REMOVE</span></span>')+row('<b style="font-weight:600">MOUSE 4</b>','<span><span style="color:var(--grey);margin-right:18px">ACTS AS</span><span class="k" style="font-weight:600;margin-right:18px;min-width:90px">C</span><span class="btn">REMOVE</span></span>');
- var addA='<div class="r"><span><span class="kbox w" style="color:#fff;border-color:#444">Q</span></span><span><span style="color:var(--grey);margin-right:18px">ACTS AS</span><span class="kbox" style="margin-right:18px">PRESS A KEY</span><span class="btn" style="visibility:hidden">REMOVE</span></span></div>';
- var btn='<div class="r"><span></span><span class="btn">ADD A REMAP</span></div>';
- var dlg='<div class="dlg"><h4>New remap</h4><div class="st"><span class="kbox w" style="color:#fff;border-color:#444;font-size:18px">Q</span><span style="color:var(--grey)">ACTS AS</span><span class="kbox" style="font-size:18px">PRESS A KEY</span></div><div class="ft"><span>BACK</span><span style="color:var(--grey)">ADD</span></div></div>';
- return '<div class="w1">'+rows+(s=='addA'?addA:btn)+'</div>'+(s=='addB'?dlg:'')}
+ var rm=function(a,b){return row('<span><b style="font-weight:600">'+a+'</b><span class="arr">&rarr;</span><b style="font-weight:600">'+b+'</b></span>','<span class="x">&times;</span>')};
+ var rows='<h3>A KEY ACTS AS ANOTHER KEY</h3>'+rm('WHEEL DOWN','SPACE')+rm('MOUSE 4','C');
+ var add=s=='addA'?'<div class="r wait"><span><b style="font-weight:600">Q</b><span class="arr" style="color:var(--yellow)">&rarr;</span><b style="font-weight:600">&hellip;</b></span><span class="x"></span></div>':'<div class="r"><span></span><span class="x" style="color:#fff;font-size:24px">+</span></div>';
+ return '<div class="w1">'+rows+add+'</div>'}
 function general(s){var out=s=='signedout';
- return '<div class="w1"><h3>RUNNER</h3>'+(out?row('Name','<span class="box">deter</span>')+row('speedrun.com','<span class="btn">SIGN IN</span>')
-   :row('Name','<span><span style="font-weight:600;text-transform:none;margin-right:16px">deter</span><span style="color:var(--grey);font-size:13px;letter-spacing:.06em">SPEEDRUN.COM</span></span>')+row('My runs on the website','<span class="btn">OPEN</span>'))
+ return '<div class="w1"><h3>RUNNER</h3>'+(out?row('Name','<span class="lnk" style="text-transform:none">deter<span style="color:var(--yellow)">|</span></span>')+row('speedrun.com','<span class="lnk">SIGN IN</span>')
+   :row('Name','<span><span style="color:var(--grey);font-size:13px;letter-spacing:.06em;margin-right:16px">SPEEDRUN.COM</span><span class="lnk" style="text-transform:none">deter</span></span>')+row('My runs on the website','<span class="lnk">OPEN</span>'))
  +row('Post my personal bests to Discord','<span class="ck on"></span>')
  +'<h3>UPDATES</h3>'+row('Check online at startup','<span class="ck on"></span>')+row('Refresh lists automatically','<span class="ck on"></span>')+row('Test versions','<span class="ck"></span>')+'</div>'}
 function show(s){
@@ -178,7 +187,7 @@ function show(s){
  q('tabs').style.fontSize=p?'30px':'40px';q('tabs').style.gap=p?'34px':'52px';
  q('tabs').innerHTML=T.map(function(t){return '<span'+(t=='SETTINGS'?' class="sel"':'')+'>'+t+'</span>'}).join('');
  var P=['KEYS','KEY REMAPS','GENERAL'];if(p)P=P.concat(['PERFORMANCE','LOADS','PAINT']);
- var cur=(s=='controls'||s=='addA'||s=='addB')?'KEY REMAPS':(s=='general'||s=='signedout')?'GENERAL':'KEYS';q('hint').innerHTML=(s=='rebind'||s=='addA')?'<span>ESC</span>CANCEL'+(s=='rebind'?'<span>BACKSPACE</span>NO KEY':''):'';
+ var cur=(s=='controls'||s=='addA'||s=='addB')?'KEY REMAPS':(s=='general'||s=='signedout')?'GENERAL':'KEYS';
  q('sub').innerHTML=P.map(function(t){return '<span'+(t==cur?' class="sel"':'')+'>'+t+'</span>'}).join('')+(cur=='KEYS'?'<span class="rt">RESET ALL KEYS</span>':'');
  q('body').innerHTML=cur=='KEYS'?keys(s):cur=='GENERAL'?general(s):controls(s);
 }

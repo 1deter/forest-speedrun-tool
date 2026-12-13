@@ -229,8 +229,9 @@ After v1 (I-0084): an OBS source; mouse movement.
 | 4.5 Network, the runner name | todo | |
 | 4.6 Performance, Loads and savestates, Paint (practice file's folds) | todo, with 8 | |
 
-Mock: `docs/mocks/T-0712-settings.html` rev 2 (2026-12-13; rev 1a
-critiqued by forest-ux, rev 2 is the author's review applied), in review.
+Mock: `docs/mocks/T-0712-settings.html` rev 3 (2026-12-13; rev 1a
+critiqued by forest-ux, revs 2 and 3 are the author's reviews applied),
+in review.
 The folds become a row of pages under the tab row (KEYS, KEY REMAPS,
 GENERAL; the practice file adds PERFORMANCE, LOADS, PAINT - not drawn,
 4.6); no HUD page.
@@ -258,8 +259,18 @@ The author's review of rev 1b (2026-12-13), applied in rev 2:
   proper distinction between practice and runs there, so restarting a
   run is restarting the spot, and the settings shrink. The mock shows
   only the keys as one group. The merge itself is not designed.
-- Not yet reviewed by him: nothing else; he reviews the other screens
-  later.
+
+His second review (2026-12-13), applied in rev 3 - "try and reduce the
+amount of text on the screen and convey it through the design":
+- A row waiting for a key turns yellow; no box, no "press a key"; Esc
+  leaves. Two rows that clash turn red, no tag. He likes the reset
+  arrows.
+- A remap is removed with an x and added with a +; "acts as" is an
+  arrow; the add step is the in-place row.
+- No box nested in a row: the name, the hold numbers, SIGN IN and OPEN
+  are plain text at the right that is clicked (the name fills from the
+  right as it is typed).
+- More feedback on other frames to come.
 
 What the HUD fold holds that neither this mock nor the Edit HUD mock
 places yet (for T-0743 to place, or the author to drop): Sizes follow
