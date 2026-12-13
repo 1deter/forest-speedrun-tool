@@ -195,6 +195,47 @@ with `get static:Rewired.ReInput UserData.keyboardMaps[i].actionElementMaps[j].k
 (mouse: `.elementIdentifierId`); a runner's own rebinds live in their
 saved maps, not here.
 
+**Gamepad maps (bridge, 2026-12-13, T-0700; read from Rewired's data, no
+pad was connected).** `ReInput.UserData.joystickMaps` holds 8 maps for
+two hardware GUIDs. `83b427e4-086f-47f3-bb06-be266abd1ca5` is the
+`Dual Analog Gamepad` template (`InputManager.dataFiles
+.joystickTemplates[0]`, 80 joysticks under it; the manager object is
+`Rewired Input Manager XInput(Clone)`): maps for Default (35 elements),
+Menu (15), Inventory (15) and Book (12). `cd9718bf-a87a-44bc-8716
+-60a0def28a9f` (name not read) has Default (36), Menu (13), Inventory
+(15), Book (12). No joystick map for Chat. The template's element ids: 0 /
+1 Left Stick X / Y, 2 / 3 Right Stick X / Y, 4-6 Action Bottom Row 1-3,
+7-9 Action Top Row 1-3, 10 / 11 Left Shoulder 1 / 2, 12 / 13 Right
+Shoulder 1 / 2, 14-16 Center 1-3, 17 / 18 the stick buttons, 19 D-Pad Up,
+20 Right, 21 Down, 22 Left.
+
+The template's Menu map (map category id 2):
+
+| element | action (id) |
+|---|---|
+| Action Bottom Row 1 (4; A on an Xbox pad, by the template's layout) | `Take` (17), `Rebind` (53) |
+| Action Bottom Row 2 (5; B) | `Back` (43) |
+| Left Stick Y (1), D-Pad Up (19, positive), D-Pad Down (21, negative) | `Vertical` (8) |
+| Left Stick X (0), D-Pad Right (20, positive), D-Pad Left (22, negative) | `SetOption` (54) |
+| Right Stick Y (3) / X (2) | `ScrollY` (47) / `ScrollX` (52) |
+| Left Shoulder 1 (10) / Right Shoulder 1 (12) | `PreviousPage` (40) / `NextPage` (42) |
+| Action Top Row 1 (7) / 2 (8) | `RestoreDefaults` (55) / `SaveBindings` (56) |
+
+Other action ids: `MenuToggle` 2, `Esc` 3, `Submit` 33, `Skip` 57,
+`Select` 58. `ReInput.configuration.useXInput` is True (primary source
+DirectInput, `ignoreInputWhenAppNotInFocus` True). `Input
+.SetMappingExclusive` (IL) switches every map category on or off for an
+array of 3 `Rewired.ControllerType` values (not decoded; a joystick's
+maps would follow the same `Menu` state as the keyboard's). With no pad:
+`UnityEngine.Input.GetJoystickNames()` is empty,
+`ReInput.controllers.joystickCount` and
+`Input.player.controllers.joystickCount` are 0, `Input.IsGamePad` False.
+**Not proved**: any read with a real pad - that Rewired gives the pad to
+player 0 with these maps, and which read (`Input.player.GetButton("Take")`
+/ `"Back"` / `GetAxis("Vertical")`, the joystick itself, or Unity's
+`Input.GetKey("joystick button 0")`) sees A, B and the D-pad while the
+plugin's window holds `Menu`. The probe: tasks/notes/T-0700-pad-probe.txt.
+
 **Keys with two actions, and runners' rebinds (bridge + SendInput,
 2026-10-16, T-0361).** The shipped Default keyboard map binds some keys
 to two actions: E = Take + Build, C = Save + Craft, Left Ctrl = Crouch +
@@ -717,6 +758,59 @@ then on its `UI Root` `CoopSteamNGUI.OnHostLobbySetup` (reads the lobby
 screen's name / player count / friends-only inputs; ~6 s to `_currentScreen
 = Lobby`) and `OnHostStartGame` (~45 s); the host sits in the plane
 (`PlayerViews.PlaneCrash`) until Jump.
+
+**The host's lobby screen and the crash site in a hosted game (IL + bridge,
+2026-12-13, T-0646).** Each line says how it is known.
+
+- *Live.* `TitleScreen.OnCoOp`, `OnMpHost`, then a difficulty button
+  (`OnNewNormalGame` here) load `SteamStartSceneNGUI` with
+  `GameSetup.IsMultiplayer` True, `MpType` `Server`, `Init` `New`,
+  `Difficulty` `Normal`, `Game` `Standard`: the difficulty is picked as in
+  single player, before the lobby.
+- *Live.* `CoopSteamNGUI` (on `UI Root`) starts on `_currentScreen` =
+  `LobbySetup`, the HOST GAME screen: NAME =
+  `_lobbySetupScreen._gameNameInput` (`UIInput`, "The Forest Game"),
+  PLAYERS (2 - 8) = `_playerCountInput` (a `UIPopupList` drawn as a < >
+  row; `items` "2" .. "8", `value` "4"), PRIVATE = `_privateOnlyToggle`
+  (`UIToggle`, on), then CREATE LOBBY and BACK. `set
+  ..._playerCountInput.value 2` changes the count.
+- *IL.* `OnHostLobbySetup` copies the three into `_hostGameName`,
+  `_hostMaxPlayers`, `_hostFriendsOnly`, stores PlayerPrefs `MpGameName`,
+  `MpGamePlayerCount` (`GetHostPlayersMax`: `int.Parse` clamped 2..8, 4
+  when it does not parse) and `MpGameFriendsOnly` (1 / 0), then
+  `CoopSteamServer.Start`; its success callback calls
+  `CoopLobbyManager.Create(name, max, friendsOnly, ...)`, which is
+  `SteamMatchmaking.CreateLobby(friendsOnly ? k_ELobbyTypeFriendsOnly (1)
+  : k_ELobbyTypePublic (2), max)`. PRIVATE on is a friends-only Steam
+  lobby, off a public one; the game never makes a private (0) lobby.
+- *Live* (count 2, PRIVATE on): 8 s after `OnHostLobbySetup`
+  `_currentScreen` = `Lobby`, `_hostFriendsOnly` True,
+  `GetHostPlayersMax()` 2, PlayerPrefs 2 and 1, `CoopLobby.IsInLobby`
+  True, `CoopLobby.Instance.Info`: `Name` "<game name> (<Steam name>)",
+  `MemberLimit` 2, `IsOwner` True, `Joinable` True; `Instance.MemberCount`
+  1. Closing the game ends the lobby.
+- *IL.* `OnHostStartGame` calls `PlaneCrashAudioState.Spawn()` when
+  `GameSetup.IsNewGame` and adds a `CoopSteamServerStarter`.
+  `planeCrashHeight.setPlanePosition` has two callers: `beginPlaneCrash`
+  (from `TriggerCutScene.beginPlaneCrash`, started by name in
+  `PlaneCrashController.InitPlaneCrashSequence`, which has no multiplayer
+  branch) and `TriggerCutScene.DedicatedServerPlaneInit`. After the site
+  pick (the override or the random draw, *A new game: the plane crash
+  site*) it ends with: when `BoltNetwork.isServer`,
+  `CoopServerInfo.Instance.state.PlanePosition` / `PlaneRotation` =
+  `PlaneCrashLocations.finalPositions[crashSite]`'s position / rotation.
+  The readers of `PlanePosition` are `PlaneCrashController
+  .SetupCrashedPlane_MP` and `TriggerCutScene.FinalizePlanePosition`: a
+  client places the wreck where the host's state says (not seen live).
+- *Live, one sample.* A hosted Normal new game with `overrideCrashSite`
+  true and `setCrashSite` 5 set on `planecrash_ANIM_crash/HullTop/Hull`
+  during the load (the object answered roughly 10 s after `OnHostStartGame`;
+  a bridge script set both every 0.25 s): `PlaneCrashLocations.crashSite`
+  5, `state.PlanePosition` (239.32, 69.85, 849.33) = index 5's `HullRef`,
+  `BoltNetwork.isServer` True, `allPlayerEntities.Count` 0, the host in
+  view `PlaneCrash`; after `press Jump 3` view `World` at (239.74, 72.78,
+  851.19), the single-player result for site 5. A chance draw of 5 is 1
+  in 12. So the game's own override pins the host's site in co-op too.
 
 **Keypad doors and the red elevator share one action.**
 `activateKeypadDoor.DoActorAnimation` sends `setKeycardId(_keycardId)`,
