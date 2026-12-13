@@ -194,7 +194,7 @@ var S={
   +opt('Splits shown','<span class="seg"><span>-</span><span class="val" style="border:none">8</span><span>+</span></span>')
   +opt('Decimals',seg(['0','1','2','3'],c?'1':'2'))
   +(c?'':opt('Backdrop',sl(62)))
-  +'<h2>COLUMNS</h2>'+tick(1,'Delta')+tick(0,'Live delta')+tick(1,'Split time')+tick(0,'Segment time')
+  +'<h2>COLUMNS</h2>'+tick(1,'Delta')+tick(0,'Live delta')+tick(1,'Split time')+tick(0,'Segment time')+tick(0,'Headings')
   +'<h2>LINES</h2>'+tick(0,'Previous segment')+tick(c,'Sum of best')+tick(0,'Best possible time')+tick(0,'Attempts')
   +'<h2>COLOURS</h2>'+opt('Ahead','<span class="sw" style="background:var(--green)"></span>')+opt('Behind','<span class="sw" style="background:var(--red)"></span>')+opt('Best segment','<span class="sw" style="background:var(--gold)"></span>')},
  finish:function(){return head('Finish screen',1)

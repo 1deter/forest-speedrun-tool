@@ -163,6 +163,7 @@ sent: `docs/mocks/T-0712/livesplit-*.png`). Decided by the author:
   it freely as a HUD value instead.
 - A runner chooses how many splits the timer shows at a time, so a long
   list does not grow it.
+- The timer's columns can have headings: an option, off by default.
 
 Open, in review (rev 3b):
 - Which keys: VIEW ON THE WEBSITE, hide / show. Scroll is the up /
