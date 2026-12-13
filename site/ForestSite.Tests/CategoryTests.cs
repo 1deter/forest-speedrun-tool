@@ -62,6 +62,9 @@ public sealed class CategoryTests : IDisposable
         Assert.Equal((RunCategory.ClockControl, "shark-ragdoll", "any"), (shark.Clock, shark.EndEvent, shark.Creative));
         var hundred = Categories.Draft(new Categories.Seed("x/z", "100%", "rules", "any", "any", "no"));
         Assert.Equal((RunCategory.ClockFirstInput, "end-button-crash", true), (hundred.Clock, hundred.EndEvent, hundred.NeedsHundredPercent));
+        // Bathrobe% and Shark% default to Creative (T-0695); the others do not.
+        Assert.Equal(("creative", "creative", ""), (bathrobe.DefaultDifficulty, shark.DefaultDifficulty, hundred.DefaultDifficulty));
+        Assert.Equal("creative", RunCategory.Parse(bathrobe.Format())[0].DefaultDifficulty);
         // What a draft says survives the published text.
         Assert.Contains("requires = 100-percent\n", hundred.Format());
         Assert.True(RunCategory.Parse(hundred.Format())[0].NeedsHundredPercent);
@@ -86,19 +89,22 @@ public sealed class CategoryTests : IDisposable
         {
             string id = RunCategory.Slug(name);
             var c = cats.Current(id);
-            c.Clock = RunCategory.ClockFirstInput; c.EndEvent = RunCategory.DefaultEndEvent; c.Requires = "";
+            c.Clock = RunCategory.ClockFirstInput; c.EndEvent = RunCategory.DefaultEndEvent; c.Requires = ""; c.DefaultDifficulty = "";
             Assert.Null(cats.Save(id, c.Format(), Categories.SyncUser).error);
         }
         // A moderator edited Shark%'s draft (still the defaults, but theirs).
         string shark = RunCategory.Slug("Shark%");
         var s2 = cats.Current(shark);
-        s2.Clock = RunCategory.ClockFirstInput; s2.EndEvent = RunCategory.DefaultEndEvent; s2.Requires = "";
+        s2.Clock = RunCategory.ClockFirstInput; s2.EndEvent = RunCategory.DefaultEndEvent; s2.Requires = ""; s2.DefaultDifficulty = "";
         Assert.Null(cats.Save(shark, s2.Format(), "maks").error);
 
         var done = cats.Apply(seeds);
         Assert.Equal("clothing-30", cats.Current(RunCategory.Slug("Bathrobe%")).EndEvent);
         Assert.True(cats.Current(RunCategory.Slug("100%")).NeedsHundredPercent);
         Assert.Equal(RunCategory.DefaultEndEvent, cats.Current(shark).EndEvent);
+        Assert.Equal("creative", cats.Current(RunCategory.Slug("Bathrobe%")).DefaultDifficulty);
+        Assert.Equal("", cats.Current(RunCategory.Slug("100%")).DefaultDifficulty);
+        Assert.Equal("", cats.Current(shark).DefaultDifficulty);
         Assert.Equal(2, done.Count(d => d.StartsWith("start / end rules set")));
         Assert.Empty(cats.Apply(seeds));
     }

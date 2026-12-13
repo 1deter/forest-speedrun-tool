@@ -237,7 +237,11 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   and `end = event <name>` - the game event that ends it (default `event
   end-button`); a third, `requires = 100-percent` (T-0645), makes a
   finished run red "not 100%" unless its log's `hundred` line says
-  nothing is missing. Only `event` reads, and only a name the tool records
+  nothing is missing; a fourth, `difficulty default = creative | peaceful |
+  normal | hard` (T-0695), is the difficulty the Runs tab and `newrun`
+  offer first (Bathrobe%, Shark%: creative; the others stay allowed; the
+  runner's remembered pick for the category wins, and a default the
+  category does not allow is ignored). Only `event` reads, and only a name the tool records
   (`Data/EventNames.IsKnown`, tested: the endgame's, the autosplitter's,
   the event bus's, with the patterns `clothing-<id>`,
   `cave-enter-<cave>`, `kill-<animal>`, `built-<structure>` ...): a zone,

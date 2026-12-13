@@ -38,11 +38,14 @@ namespace ForestOverlay.Data
             spawn = PlaneSites.Find(m) != null ? m : (cat != null && PlaneSites.Find(cat.Spawn) != null ? cat.Spawn : "");
         }
 
-        /// The difficulty to start at: `want` when the category allows it, else Normal when it does, else the first it allows.
+        /// The difficulty to start at: `want` when the category allows it, else the category's
+        /// default (`difficulty default`, T-0695), else Normal when it allows it, else the first it allows.
         public static string Difficulty(RunCategory cat, string want)
         {
             string[] list = cat != null ? cat.NewGameDifficulties() : PlaneSites.Difficulties;
             if (!string.IsNullOrEmpty(want) && Array.IndexOf(list, want) >= 0) return want;
+            string def = cat != null ? cat.DefaultNewGameDifficulty : "";
+            if (def.Length > 0) return def;
             if (Array.IndexOf(list, "Normal") >= 0) return "Normal";
             return list[0];
         }

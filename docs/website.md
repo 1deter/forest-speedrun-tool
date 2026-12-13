@@ -811,7 +811,10 @@ section**, apart from the runners' spots.
   **Clock starts** (The first input / When control arrives -> `clock =
   control`; the default writes nothing) and **Run ends on** (a game
   event's name; empty = `end-button`, written as `end = event <name>`
-  otherwise). `Categories.Save` refuses a clock that is neither and an end
+  otherwise); **New game starts as** writes `difficulty default = <creative |
+  peaceful | normal | hard>` (T-0695; empty writes nothing), which
+  `Categories.ApplyOfficial` seeds as creative for Bathrobe% and Shark%
+  (untouched drafts too). `Categories.Save` refuses a clock that is neither and an end
   that is not a game event the tool records - a zone, an item count, a
   manual end, a name `Data/EventNames.IsKnown` does not know (a typo) -
   with the reason (400, shown under the form; `RunCategory.Refused`).

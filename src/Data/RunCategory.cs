@@ -60,6 +60,14 @@ namespace ForestOverlay.Data
     //                                 100-percent: the community ruling's items
     //                                 and the To Do List (Data/HundredPercent);
     //                                 a finished run missing any is red
+    //   difficulty default = creative the difficulty a new-game start offers
+    //                                 first (T-0695; the default, not written:
+    //                                 Normal where allowed). creative / peaceful
+    //                                 / normal / hard; the others the category
+    //                                 allows stay offered, and a runner's own
+    //                                 pick for the category wins. One the
+    //                                 category does not allow is ignored
+    //                                 (Bathrobe%, Shark%: creative)
     //   antisplice = on
     //   amber = accepted              accepted / not accepted
     //   feature godmode = locked      one line per feature not at its default
@@ -164,6 +172,24 @@ namespace ForestOverlay.Data
         /// What the run must also hold at its end: "" (nothing) or
         /// RequiresHundred (T-0645).
         public string Requires = "";
+        /// The new-game difficulty offered first (T-0695): "" (Normal where
+        /// allowed) or one of DefaultDifficulties. A runner's remembered pick
+        /// wins; a value the category does not allow is ignored.
+        public string DefaultDifficulty = "";
+        public static readonly string[] DefaultDifficulties = { "creative", "peaceful", "normal", "hard" };
+        /// The default as the game's start name ("Creative", "Hard"), "" when none
+        /// or not one NewGameDifficulties offers.
+        public string DefaultNewGameDifficulty
+        {
+            get
+            {
+                if (DefaultDifficulty.Length == 0) return "";
+                string[] list = NewGameDifficulties();
+                for (int i = 0; i < list.Length; i++)
+                    if (string.Equals(list[i], DefaultDifficulty, StringComparison.OrdinalIgnoreCase)) return list[i];
+                return "";
+            }
+        }
         public bool NeedsHundredPercent { get { return Requires == RequiresHundred; } }
         /// `clock` / `end` lines the reader refused, in plain words (a zone
         /// as the end, an unknown clock): the field keeps its default, and
@@ -419,6 +445,13 @@ namespace ForestOverlay.Data
                         else c.Refused.Add("requires: '" + OneLine(value ?? "").Trim() + "' is not a requirement - 100-percent");
                         break;
                     }
+                    case "difficulty default":
+                    {
+                        string v = value.Trim().ToLowerInvariant();
+                        if (Array.IndexOf(DefaultDifficulties, v) >= 0) c.DefaultDifficulty = v;
+                        else if (v.Length > 0) c.Refused.Add("difficulty default: '" + OneLine(value ?? "").Trim() + "' is not a difficulty - creative, peaceful, normal or hard");
+                        break;
+                    }
                     case "antisplice": c.AntiSplice = value.Trim() != "off"; break;
                     case "amber": c.AmberAccepted = value.Trim() != "not accepted"; break;
                     case "src": c.Source = value.Trim(); break;
@@ -462,6 +495,7 @@ namespace ForestOverlay.Data
             Line(sb, "status", Status);
             Line(sb, "difficulty", Difficulty);
             Line(sb, "creative", Creative);
+            if (DefaultDifficulty.Length > 0) Line(sb, "difficulty default", DefaultDifficulty);
             Line(sb, "multiplayer", Multiplayer);
             if (Spot.Length > 0) Line(sb, "spot", Spot);
             if (StartHash.Length > 0) Line(sb, "starthash", StartHash);
