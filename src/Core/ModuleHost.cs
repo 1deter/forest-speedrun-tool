@@ -367,6 +367,8 @@ namespace ForestOverlay.Core
         {
             long allocStart = _perf.BeginAlloc();
             // A window open holds every key that acts on the game or the run (author, 2026-12-13).
+            // keyboardControl counts only with the window open: a stale id with it closed is no box (T-0576);
+            // a box outside the window says it is typing itself (HotkeyMap.HoldTyping).
             bool windowOpen = AnyPanelOpen();
             _hotkeys.Dispatch(windowOpen, windowOpen && (GUIUtility.keyboardControl != 0 || Dropdown.AnyOpen));
 
