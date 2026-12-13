@@ -28,8 +28,7 @@ public sealed class SpeedrunRuns
     private readonly Func<string, string> _link;
 
     /// `link`: a speedrun.com player id -> the tool runner id linked to that
-    /// account, or null. No link store exists on this branch (T-0653 adds
-    /// it); until then nobody is linked.
+    /// account (Store.RunnerOfSrc, T-0653), or null.
     public SpeedrunRuns(Store store, Func<string, string> link = null, Func<long> nowMs = null)
     {
         _store = store;
@@ -222,9 +221,13 @@ CREATE INDEX IF NOT EXISTS speedrun_runs_category ON speedrun_runs (category_id)
 
     // --- the merge (pure) ---------------------------------------------------------
 
-    /// One row of a merged board. Source: "tool" (a tool run, with its
-    /// AttemptId; SrcUrl set when the runner has a verified speedrun.com run
-    /// too) or "speedrun.com" (final time only).
+    /// One row of a merged board: each runner's fastest verified time
+    /// (decisions.md *speedrun.com rows on a board*, T-0639 rev 3).
+    /// Source "tool": a tool run, with its AttemptId; SrcRunId / SrcUrl set
+    /// only when that same run is verified on speedrun.com (SameRun). Source
+    /// "speedrun.com": the final time only; Tool is the runner's (slower)
+    /// tool run when their account is linked to one - never mixed into the
+    /// row, shown apart (BEST WITH THE TOOL).
     public sealed class MergedRow
     {
         public int Rank;
@@ -241,21 +244,38 @@ CREATE INDEX IF NOT EXISTS speedrun_runs_category ON speedrun_runs (category_id)
         public string Verdict = "";
         public int RankWhenSet;
         public long[] SplitsMs = new long[0];
+        public MergedRow Tool;           // a speedrun.com row's tool run (Source "tool", Rank 0), or null
     }
 
     /// A tool run of a board (its best per runner).
     public sealed record ToolRun(string AttemptId, string RunnerId, string Name, long TimerMs, long SetMs, string Verdict, int RankWhenSet, long[] SplitsMs);
 
+    /// Whether a speedrun.com time and a tool time of one linked runner are
+    /// the same run. speedrun.com has no tool run id (submission from the
+    /// tool is not built), so the match is the linked account plus the time:
+    /// equal to the precision the runner typed it in on speedrun.com (whole
+    /// seconds, tenths, hundredths or ms, read from the stored value), within
+    /// one such unit either way (they may have cut or rounded the tool's time).
+    public static bool SameRun(long srcMs, long toolMs)
+    {
+        long unit = srcMs % 1000 == 0 ? 1000 : srcMs % 100 == 0 ? 100 : srcMs % 10 == 0 ? 10 : 1;
+        return Math.Abs(srcMs - toolMs) < unit;
+    }
+
     /// Ranks speedrun.com's runs in with the tool runs: one row per runner,
-    /// their best time. A speedrun.com player linked to a tool runner (`link`:
-    /// player id -> runner id, or null) is that runner: their row is the tool
-    /// run, with their best speedrun.com run's link kept, and the name is
-    /// speedrun.com's (the task's words: "a runner with a tool run as well gets
-    /// the tool run's data and keeps the speedrun.com link"). Whether a faster
-    /// speedrun.com time should win the row instead is parked with the author.
-    /// An unlinked speedrun.com player is a row of their own (a guest by
-    /// name); a run with several players is a row for each. Ties share a rank
-    /// (tool before speedrun.com, then by id).
+    /// their fastest verified time. A speedrun.com player linked to a tool
+    /// runner (`link`: player id -> runner id, or null) is that runner:
+    /// - their best speedrun.com run is their tool run (SameRun): the tool row,
+    ///   with the speedrun.com link;
+    /// - the speedrun.com time is faster: a speedrun.com row, ranked by it,
+    ///   the tool run attached as Tool;
+    /// - the tool run is faster: the tool row, no link (the speedrun.com run
+    ///   is another, slower run).
+    /// The row's name is speedrun.com's for a linked runner. Two accounts
+    /// linked to one runner: the faster account decides. An unlinked
+    /// speedrun.com player is a row of their own (a guest by name); a run
+    /// with several players is a row for each. Ties share a rank (tool before
+    /// speedrun.com, then by id).
     public static List<MergedRow> Merge(IEnumerable<ToolRun> tool, IEnumerable<SrcRun> src, Func<string, string> link)
     {
         var rows = new Dictionary<string, MergedRow>();
@@ -273,24 +293,27 @@ CREATE INDEX IF NOT EXISTS speedrun_runs_category ON speedrun_runs (category_id)
                 string key = p.Id.Length > 0 ? "u:" + p.Id : "g:" + p.Name.ToLowerInvariant();
                 if (!best.ContainsKey(key)) best[key] = (r, p);
             }
-        // Fastest first, so a runner linked from two speedrun.com accounts keeps the faster one's link.
+        var decided = new HashSet<string>();   // linked runners an account already decided (the faster one)
         foreach (var (key, (r, p)) in best.OrderBy(kv => kv.Value.run.TimeMs).ThenBy(kv => kv.Key, StringComparer.Ordinal))
         {
             string runner = p.Id.Length > 0 ? link?.Invoke(p.Id) : null;
-            if (!string.IsNullOrEmpty(runner) && rows.TryGetValue("t:" + runner, out var own))
+            if (string.IsNullOrEmpty(runner))
             {
-                if (own.SrcRunId.Length > 0) continue;   // already linked from a faster account
-                own.Name = p.Name;
-                own.SrcPlayerId = p.Id;
-                own.SrcRunId = r.Id;
-                own.SrcUrl = r.Weblink;
+                rows["s:" + key] = SrcRow(r, p, "");
                 continue;
             }
-            rows[(string.IsNullOrEmpty(runner) ? "s:" : "t:") + (string.IsNullOrEmpty(runner) ? key : runner)] = new MergedRow
+            if (!decided.Add(runner)) continue;
+            if (!rows.TryGetValue("t:" + runner, out var own)) { rows["t:" + runner] = SrcRow(r, p, runner); continue; }
+            own.Name = p.Name;
+            own.SrcPlayerId = p.Id;
+            if (SameRun(r.TimeMs, own.TimerMs)) { own.SrcRunId = r.Id; own.SrcUrl = r.Weblink; }
+            else if (r.TimeMs < own.TimerMs)
             {
-                Source = "speedrun.com", RunnerId = runner ?? "", SrcPlayerId = p.Id, Name = p.Name, TimerMs = r.TimeMs, Date = r.Date,
-                SrcRunId = r.Id, SrcUrl = r.Weblink,
-            };
+                var row = SrcRow(r, p, runner);
+                row.Tool = own;
+                rows["t:" + runner] = row;
+            }
+            // else: the tool run is faster, a plain tool row
         }
         var list = rows.Values
             .OrderBy(r => r.TimerMs).ThenBy(r => r.Source == "tool" ? 0 : 1)
@@ -299,6 +322,12 @@ CREATE INDEX IF NOT EXISTS speedrun_runs_category ON speedrun_runs (category_id)
             list[i].Rank = i > 0 && list[i].TimerMs == list[i - 1].TimerMs ? list[i - 1].Rank : i + 1;
         return list;
     }
+
+    private static MergedRow SrcRow(SrcRun r, Player p, string runner) => new()
+    {
+        Source = "speedrun.com", RunnerId = runner, SrcPlayerId = p.Id, Name = p.Name, TimerMs = r.TimeMs, Date = r.Date,
+        SrcRunId = r.Id, SrcUrl = r.Weblink,
+    };
 
     /// The runs for a category's board, merged with `tool`.
     public List<MergedRow> MergedBoard(string categoryId, IEnumerable<ToolRun> tool) => Merge(tool, Runs(categoryId), _link);
