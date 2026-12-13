@@ -123,6 +123,10 @@ namespace ForestOverlay.Core
                 "The HUD profile in use: a file in config/ForestOverlay/hud (pick it in Edit HUD).");
             config.SettingChanged += OnSettingChanged;
             if (settings != null) settings.RegisterProfileEntries(this);
+            // The values Edit HUD's Values tick turned off, to bring back (T-0743): in the profile.
+            _valuesOffCfg = config.Bind("HUD", "ValuesTurnedOff", "",
+                "The values Edit HUD's Values tick turned off (their keys, comma-separated): ticking it again brings them back.");
+            RegisterProfileEntry(_valuesOffCfg, null);
             Rebuild();
         }
 

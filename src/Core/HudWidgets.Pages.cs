@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BepInEx.Configuration;
 using ForestOverlay.Data;
 using UnityEngine;
 
@@ -201,7 +202,22 @@ namespace ForestOverlay.Core
             return y;
         }
 
-        private bool[] _valuesKept;
+        private ConfigEntry<string> _valuesOffCfg;
+        private readonly List<string> _keptKeys = new List<string>();
+
+        // A value the Values tick switches: offered, not locked, not another module's.
+        private static bool Toggled(int i)
+        {
+            return !HudLines.All[i].Locked && HudLines.Offered(i) && !HudLines.All[i].External && HudLines.All[i].ConfigKey != null;
+        }
+
+        private static bool KeptHas(string kept, string key)
+        {
+            if (string.IsNullOrEmpty(kept) || key == null) return false;
+            string[] parts = kept.Split(',');
+            for (int i = 0; i < parts.Length; i++) if (string.Equals(parts[i], key, StringComparison.Ordinal)) return true;
+            return false;
+        }
 
         private float DrawValuesRow(float y, float w, HudSettings settings)
         {
@@ -219,23 +235,31 @@ namespace ForestOverlay.Core
             if (EditRows.Link(ref y, w, n > 0 ? 1 : 0, ValuesRowText, _valuesCount, false, out ticked)) GoTo(Page.Values);
             if (ticked != n > 0)
             {
-                // Off keeps the set the runner had (until the game closes); on
-                // brings it back, or the title line when there is none.
-                if (_valuesKept == null) _valuesKept = new bool[HudLines.All.Length];
-                bool kept = false;
-                for (int i = 0; i < HudLines.All.Length; i++)
+                // Off keeps the set the runner had (in the profile, so it
+                // survives a restart); on brings it back, or the title line
+                // when there is none.
+                string kept = _valuesOffCfg.Value ?? "";
+                bool any = false;
+                if (!ticked)
                 {
-                    if (HudLines.All[i].Locked || !HudLines.Offered(i) || HudLines.All[i].External) continue;
-                    if (!ticked) _valuesKept[i] = settings.Shows(i);
-                    else kept |= _valuesKept[i];
+                    _keptKeys.Clear();
+                    for (int i = 0; i < HudLines.All.Length; i++)
+                        if (Toggled(i) && settings.Shows(i)) _keptKeys.Add(HudLines.All[i].ConfigKey);
+                    kept = string.Join(",", _keptKeys.ToArray());
+                }
+                else
+                {
+                    for (int i = 0; i < HudLines.All.Length; i++)
+                        if (Toggled(i) && KeptHas(kept, HudLines.All[i].ConfigKey)) any = true;
                 }
                 for (int i = 0; i < HudLines.All.Length; i++)
                 {
-                    if (HudLines.All[i].Locked || !HudLines.Offered(i) || HudLines.All[i].External) continue;
-                    bool on = ticked && (kept ? _valuesKept[i] : HudLines.All[i].ConfigKey == "ShowTitle");
+                    if (!Toggled(i)) continue;
+                    bool on = ticked && (any ? KeptHas(kept, HudLines.All[i].ConfigKey) : HudLines.All[i].ConfigKey == "ShowTitle");
                     if (settings.Shows(i) != on) settings.SetShows(i, on);
                 }
-                if (_log != null) _log.LogInfo("Edit HUD: values " + (ticked ? (kept ? "on again (the ones shown before)" : "on (the title line)") : "off") + ".");
+                _valuesOffCfg.Value = ticked ? "" : kept;
+                if (_log != null) _log.LogInfo("Edit HUD: values " + (ticked ? (any ? "on again (the ones shown before)" : "on (the title line)") : "off") + ".");
             }
             return y;
         }

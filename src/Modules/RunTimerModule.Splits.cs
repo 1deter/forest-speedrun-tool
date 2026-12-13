@@ -1699,8 +1699,8 @@ namespace ForestOverlay.Modules
         }
 
         /// The lines under the clock and the values placed in the timer, one
-        /// list: a tick shows or hides a line (a value's tick takes it back
-        /// to the column), the grip drags a row to a new place.
+        /// list: a tick shows or hides a line or a value (a hidden value keeps
+        /// its place in the timer), the grip drags a row to a new place.
         private float DrawClockOrder(float y, float w)
         {
             RefreshClockOrder();
@@ -1724,7 +1724,7 @@ namespace ForestOverlay.Modules
                         _valueLabels[li] = label;
                     }
                     _orderLabels.Add(label);
-                    _orderOn.Add(true);
+                    _orderOn.Add(Host.Hud.Settings.Shows(li));
                 }
             }
             int ticked, from, to;
@@ -1738,7 +1738,12 @@ namespace ForestOverlay.Modules
                     _splitsDirty = true;
                     _playtimeShown = -1;
                 }
-                else Host.Hud.Widgets.Attach(-item - 1);   // out of the timer, back to the column
+                else
+                {
+                    // Hidden, still in the timer's list (T-0743, the lean direction): ticked again, it shows there.
+                    int li = -item - 1;
+                    Host.Hud.Settings.SetShows(li, !Host.Hud.Settings.Shows(li));
+                }
             }
             if (from >= 0 && EditHudLayout.Move(_orderEntries, from, to))
             {
