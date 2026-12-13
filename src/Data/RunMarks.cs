@@ -71,7 +71,7 @@ namespace ForestOverlay.Data
         private static readonly string[] Exact =
         {
             "red-elevator", "timmy-pickup", "megan-transform", "megan-pickup", "megan-to-machine",
-            "end-button-crash", "end-button-shutdown", "shark-ragdoll",
+            "end-button", "end-button-crash", "end-button-shutdown", "shark-ragdoll",
         };
 
         // Names that are a mark with something after the dash.

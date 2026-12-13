@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-278 prefixes from 1103 log calls.
+278 prefixes from 1104 log calls.
 
 ## `ActionReaders`
 
@@ -2004,6 +2004,7 @@ Written by IRunTimerListener.cs, RunTimerModule.cs; warning.
 
 - warning `Run timer: the practice listener failed in <what> (its default answer is used; warned once a minute): <e>`
 - warning `Run timer: closing the results panel failed: <e>`
+- warning `Run timer: the before-finish listener failed: <e.Message>`
 - warning `Run timer: the results panel failed (the run is saved): <e>`
 
 ## `Runs board`

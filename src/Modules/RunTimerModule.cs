@@ -143,6 +143,8 @@ namespace ForestOverlay.Modules
             Attempt cur = Run.Recorder.Current;
             if (Run.Recorder.State == RunRecorder.RunState.Running && cur != null && cur.Marks.Count < RunMarkLog.Cap) cur.Marks.Add(mark);
         }
+        private System.Action _beforeFinish;
+        System.Action IRunTimer.BeforeFinish { get { return _beforeFinish; } set { _beforeFinish = value; } }
         System.Action<int, float> IRunTimer.SplitReached { get { return _splitReached; } set { _splitReached = value; } }
         System.Func<Segment, float, RunModeOutcome> IRunTimer.Finished { get { return _finished; } set { _finished = value; } }
 
@@ -710,6 +712,11 @@ namespace ForestOverlay.Modules
 
         private void FinishRun()
         {
+            if (_beforeFinish != null && Run.Recorder.State == RunRecorder.RunState.Running)
+            {
+                try { _beforeFinish(); }
+                catch (System.Exception e) { Ctx.Log.LogWarning("Run timer: the before-finish listener failed: " + e.Message); }
+            }
             Attempt done = Run.Finish();
             if (done == null) { Status = "no run in progress"; return; }
             _l.RunFinishing(done);

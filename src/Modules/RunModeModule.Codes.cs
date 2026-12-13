@@ -61,6 +61,7 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogWarning("Run mode: the run timer already has a split / finish listener; replacing it.");
             t.SplitReached = TimerSplit;
             t.Finished = TimerFinished;
+            t.BeforeFinish = TimerFinishing;
             _hooked = t;
         }
 
@@ -215,6 +216,16 @@ namespace ForestOverlay.Modules
         /// The timed run finished during the attempt: the attempt ends with
         /// it. Returns what the results panel shows of it (null = no attempt
         /// was open).
+        // The finishing frame, the clock still running: this frame's events go
+        // in now, so the end event's mark has the final timer and reaches the
+        // .run before it is saved (T-0644).
+        private void TimerFinishing()
+        {
+            if (!AuditOpen) return;
+            try { TakeGameEvents(_clock.ElapsedMilliseconds); }
+            catch (Exception e) { AuditError("the finishing frame's events", e); }
+        }
+
         private RunModeOutcome TimerFinished(Segment segment, float seconds)
         {
             if (!_attemptOpen || _chain == null) return null;

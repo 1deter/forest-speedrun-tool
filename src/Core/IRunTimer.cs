@@ -33,6 +33,11 @@ namespace ForestOverlay.Core
         /// attempt the recorder is keeping, for its .run file.
         void RecordMark(RunMark mark);
 
+        /// Called in the finishing frame while the clock still runs, before the
+        /// attempt is saved: run mode takes that frame's events (the end
+        /// event's mark) with the running timer (T-0644).
+        Action BeforeFinish { get; set; }
+
         /// Called when a split is reached: the row and the time in seconds.
         Action<int, float> SplitReached { get; set; }
 
