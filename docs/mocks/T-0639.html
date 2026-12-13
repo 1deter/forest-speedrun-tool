@@ -31,7 +31,11 @@
      run and a SHOW TOOL RUN action that swaps the pane to that run,
      titled as not the ranked time. New case: a tool run that is also
      verified on speedrun.com (BIRCHWOOD) is a plain tool row with the
-     speedrun.com link in the picked run. -->
+     speedrun.com link in the picked run.
+     Revision 3 (2026-12-13): the author okayed the design ("seemingly
+     the best", SHOW TOOL RUN "the cleanest solution") and cut the text
+     that repeats what the row already says: no VERIFIED ON SPEEDRUN.COM
+     (the SRC tag says it), no sentence under the time. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
@@ -167,7 +171,7 @@
 </style>
 </head>
 <body>
-<h1>speedrun.com runs on a category board - mock, revision 2</h1>
+<h1>speedrun.com runs on a category board - mock, revision 3 (okayed)</h1>
 <p class="sub">The category page of the Runs tab (the okayed T-0594 page). The board now also lists speedrun.com's verified runs, ranked in with runs made with the tool. Click a row to pick it.
 <span class="mock">Runner names and times are made up.</span></p>
 <div class="qbar"><b>Pick</b>
@@ -184,7 +188,7 @@
 <b>How it reads</b>
 <ul><li>Every row is the runner's fastest verified time, so the order is speedrun.com's order plus tool runs.</li>
 <li><b>SRC</b> after a name means the time comes from speedrun.com and was not made with the tool: a final time only, no splits, no COMPARE, no WATCH. A row without the tag is a tool run with everything.</li>
-<li><b>KELVINER</b> is ranked by a speedrun.com time and also has a slower tool run. The picked run shows the ranked time, then a BEST WITH THE TOOL line. SHOW TOOL RUN swaps the pane to that run, with a title that says it is not the ranked time. SHOW RANKED RUN goes back.</li>
+<li><b>KELVINER</b> is ranked by a speedrun.com time and also has a slower tool run. The picked run shows the ranked time and a BEST WITH THE TOOL line. SHOW TOOL RUN swaps the pane to that run, with a title that says it is not the ranked time. SHOW RANKED RUN goes back.</li>
 <li><b>BIRCHWOOD</b>'s tool run is also verified on speedrun.com. It is one plain tool row, and the picked run has a SPEEDRUN.COM link. This is what every row turns into as runners move to the tool.</li>
 <li>The DELTA column shows your best against the row's time in every case.</li></ul>
 </div>
@@ -216,12 +220,12 @@ function render() {
   if (splits) { const a0 = secs(p.r.t); let sh = "";
     for (let i = 1; i <= 6; i++) { const a = a0 * i / 6, b = my * i / 6 * (i % 2 ? 0.97 : 1.02), d = b - a;
       sh += `<div class="split"><span>SPLIT ${i}</span><span>${fmt(a)}</span><span>${fmt(b)}</span><span class="${d < 0 ? "g" : "r"}">${(d < 0 ? "-" : "+") + fmt(Math.abs(d))}</span></div>`; }
-    const sub = p.src ? `BEST WITH THE TOOL ${p.r.t} &middot; NOT THE RANKED TIME` : `2026-12-12` + (p.both ? ` &middot; VERIFIED ON SPEEDRUN.COM` : ``);
+    const sub = p.src ? `BEST WITH THE TOOL &middot; NOT THE RANKED TIME` : `2026-12-12`;
     right = `<div class="ptitle">${p.src ? "" : `<b>#${pi + 1}</b>`}${p.n}<i>${sub}</i></div>
       <div class="tarea" style="height:${12 * 30 + 1}px"><div class="tb s4 board"><div class="shead"><span>SPLIT</span><span>THEM</span><span>MY BEST</span><span>SEGMENT</span></div>${sh}</div></div>
       <div class="pacts"><span>COMPARE</span><span>WATCH</span>${p.src ? "<span data-t='0'>SHOW RANKED RUN</span>" : p.both ? "<span data-l='1'>SPEEDRUN.COM &#8599;</span>" : ""}</div>`;
-  } else right = `<div class="ptitle"><b>#${pi + 1}</b>${p.n}<i>2026-11-02 &middot; VERIFIED ON SPEEDRUN.COM</i></div>
-      <div class="tarea" style="height:${12 * 30 + 1}px"><div class="srcbody"><b>${p.time}</b>This run was not made with the tool, so there is a final time only.<br>No splits and no replay.${p.r.t ? `<br><br>BEST WITH THE TOOL &nbsp;<span style="color:var(--white);font-variant-numeric:tabular-nums">${p.r.t}</span>` : ""}</div></div>
+  } else right = `<div class="ptitle"><b>#${pi + 1}</b>${p.n}<i>SRC &middot; 2026-11-02</i></div>
+      <div class="tarea" style="height:${12 * 30 + 1}px"><div class="srcbody"><b>${p.time}</b><span style="color:var(--grey);font-size:11px;letter-spacing:.08em">FINAL TIME ONLY</span>${p.r.t ? `<br><br>BEST WITH THE TOOL &nbsp;<span style="color:var(--white);font-variant-numeric:tabular-nums">${p.r.t}</span>` : ""}</div></div>
       <div class="pacts"><span data-l="1">OPEN ON SPEEDRUN.COM &#8599;</span>${p.r.t ? "<span data-t='1'>SHOW TOOL RUN</span>" : ""}</div>`;
   $("content").innerHTML = `<div class="crumb" style="line-height:16px;margin-top:-15px;width:fit-content">&lsaquo; CATEGORIES</div>
     <div style="display:flex;align-items:center;gap:34px;margin-top:15px;height:40px"><div class="cname" style="flex:1">Any% (No Explosive Glitch)</div><span class="rbtn">RULES</span><div class="play">PLAY</div></div>
