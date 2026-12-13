@@ -229,8 +229,8 @@ After v1 (I-0084): an OBS source; mouse movement.
 | 4.5 Network, the runner name | todo | |
 | 4.6 Performance, Loads and savestates, Paint (practice file's folds) | todo, with 8 | |
 
-Mock: `docs/mocks/T-0712-settings.html` rev 4 (2026-12-13; rev 1a
-critiqued by forest-ux, revs 2 to 4 are the author's reviews applied),
+Mock: `docs/mocks/T-0712-settings.html` rev 5 (2026-12-13; rev 1a
+critiqued by forest-ux, revs 2 to 5 are the author's reviews applied),
 in review.
 The folds become a row of pages under the tab row (KEYS, KEY REMAPS,
 GENERAL; the practice file adds PERFORMANCE, LOADS, PAINT - not drawn,
@@ -287,9 +287,28 @@ His third review (2026-12-13), applied in rev 4:
   it; every input can be remapped (keys, mouse buttons, the wheel).
 - More feedback on other frames to come.
 
-Proposed in rev 4, not his words: one switch for runs and attempts
-(I-0065, option a); a Delete my runs row (I-0058). Open: whether he
-wants usage data collected at all (it would be a new feature).
+His fourth review (2026-12-13), applied in rev 5, which he will give a
+final look ("then we'll consider it done"):
+- One switch for runs and attempts (I-0065 decided: option a; two
+  "just makes things more complicated, but no real benefit").
+- A key to show / hide the timer, acting on the timer of the context:
+  with a spot or run loaded, the automatic timer; otherwise the free
+  timer. One key, not two.
+- Delete my runs: a box asks, and a phrase is typed before the button
+  works (grey until then). Wording left to us (rule 5). Open, not ours
+  to settle: what deleting a run on the site means for a run already
+  verified on speedrun.com (his thought: fine once verified, while the
+  video stands) - a question for the moderators.
+- "Check online at startup" is ambiguous: it reads "Check for updates at
+  startup".
+- The first-start box offers three ticks - my runs, problem reports,
+  the update check - once, and one short line on where the rest is.
+- Keys rebinding, key remaps, adding a remap, not signed in, with the
+  practice file: no further comments.
+
+Proposed in rev 5, not his words: the update check is drawn ticked in
+the first-start box, as it is on today and only fetches. Unanswered:
+whether he wants usage data collected at all (a new feature).
 
 What the HUD fold holds that neither this mock nor the Edit HUD mock
 places yet (for T-0743 to place, or the author to drop): Sizes follow

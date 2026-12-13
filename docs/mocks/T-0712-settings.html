@@ -66,6 +66,15 @@
      Proposed here, not his words: one switch for runs and attempts
      (I-0065 option a). Not in the mock: "usage data" - the tool collects
      none today, so there is nothing to offer a tick for.
+     Revision 5 (2026-12-13), the author's fourth review, for his final
+     look: one switch for runs and attempts (decided); SHOW / HIDE THE
+     TIMER, one key that acts on the timer of where you are (the run's or
+     spot's own timer; the free timer otherwise), the free timer's keys
+     now under TIMER; "Check online at startup" reads CHECK FOR UPDATES AT
+     STARTUP; the first-start box offers three ticks (my runs, problem
+     reports, the update check) and one line on where the rest is; DELETE
+     opens a box where a phrase is typed before the button works.
+     Kept as today, drawn pre-ticked: the update check (it only fetches).
      Each fact once: no describing paragraph; a row's words say what it
      does. Colours, sizes and spacing follow the frame mock. Names and
      keys are made up where the real ones do not matter. -->
@@ -145,6 +154,8 @@
   <button data-s="addA">REMAPS: ADDING</button>
   <button data-s="general">GENERAL</button>
   <button data-s="signedout">GENERAL: NOT SIGNED IN</button>
+  <button data-s="del1">DELETE: ASKING</button>
+  <button data-s="del2">DELETE: TYPED</button>
   <button data-s="first">FIRST START</button>
   <button data-s="practice">WITH THE PRACTICE FILE</button>
 </div>
@@ -158,12 +169,14 @@
 </div></div>
 <script>
 var N={
- keys:"Revised. No HOLD word beside a key. A key you changed is yellow, and its reset is the small mark at the end of its row. The open-a-tab keys are their own subheading. The guard against restarting by accident says what it is and takes any number: a slider with a field. The free timer has UNDO SPLIT; START / STOP is the pause.",
+ keys:"Revised. No HOLD word beside a key. A key you changed is yellow, and its reset is the small mark at the end of its row. The open-a-tab keys are their own subheading. The guard against restarting by accident says what it is and takes any number: a slider with a field. TIMER has SHOW / HIDE: one key for the timer of where you are (your run's or spot's own timer, else the free timer), and UNDO SPLIT.",
  rebind:"Click a row and it turns yellow until you press the key; Esc leaves. No box, no words. Two rows on the same key turn red (here Next comparison and Search, both on /), and the arrow puts yours back.",
  controls:"KEY REMAPS: no heading. The arrow reads as acts as; the x removes one; the + is its own row at the end, with a line under it. Any input works on either side: keys, mouse buttons, the wheel.",
  addA:"Adding: the + becomes a new row, yellow while it waits. Press the key, then the key it should act as.",
  general:"Everything that sends something online is here, in one group, moved from the Runs tab. All of it is off until you tick it. Signed in, the name comes from speedrun.com.",
- first:"The first start of a new install: one box, a tick per thing it could send, all off, with what each one holds in grey. CONTINUE with nothing ticked sends nothing. Today this is two yes / no questions.",
+ first:"The first start of a new install, once: three ticks and one line on where the rest is. The two that send something are off; the update check is drawn ticked because it is on today and only downloads.",
+ del1:"DELETE opens this box. The button stays grey until the phrase is typed.",
+ del2:"Typed in full: DELETE turns red and one click removes the runs.",
  signedout:"Not signed in: click the name and type, the text grows from the right (the yellow bar is the caret). SIGN IN is text you click.",
  practice:"With the practice file, as you described: runs merge into practice, so there is one group and one Restart (a run restarts the way its spot does). How the merge itself works is still yours to design; this only shows the keys."
 };
@@ -176,7 +189,7 @@ function keys(s){var cap=s=='rebind',p=s=='practice';
  var split=cap?r('Manual split / finish','','cap'):r('Manual split / finish','F12');
  var cmp=cap?r('Next comparison','/','','ch'):r('Next comparison','-');
  var runs='<h3>RUNS</h3>'+r('Start / restart the run','F7')+r('Abort run','[')+split+cmp+r('Hide / show the results','F3')+r('View the run on the website','F4')+r('Replay camera','V','ch');
- var free='<h3>FREE TIMER</h3>'+r('Start / stop','F8')+r('Reset','F9')+r('Split','\\')+r('Undo split','-');
+ var free='<h3>TIMER</h3>'+r('Show / hide','-')+r('Start / stop','F8')+r('Reset','F9')+r('Split','\\')+r('Undo split','-');
  var ov='<h3>OVERLAY</h3>'+r('Open Forest Overlay','F2')+r('Hide / show the HUD','F5')+(cap?r('Search','/','','1'):r('Search','/'));
  var tabs='<h3>OVERLAY TABS</h3>'+(p?r('Practice','-')+r('Map','-'):'')+r('Runs','-')+r('Inventory','-')+r('100%','-')+r('Deaths','-')+r('Settings','-')+r('Updates','-');
  var hold='<h3>HOLD TO RESTART OR ABORT</h3>'+row('Seconds to hold',num(25,'0.5'))+row('Only once a run is past, seconds',num(50,'30'));
@@ -188,15 +201,20 @@ function controls(s){
  var rows=rm('WHEEL DOWN','SPACE')+rm('MOUSE 4','C');
  var add=s=='addA'?'<div class="r wait"><span><b style="font-weight:600">Q</b><span class="arr" style="color:var(--yellow)">&rarr;</span><b style="font-weight:600">&hellip;</b></span><span class="x"></span></div>':'<div class="r" style="justify-content:center"><span style="font-size:24px;font-weight:400">+</span></div>';
  return '<div class="w1" style="border-bottom:1px solid var(--line)">'+rows+add+'</div>'}
-function general(s){var out=(s=='signedout'||s=='first');
+function general(s){var out=(s=='signedout'||s=='first'),del=(s=='del1'||s=='del2');
  var h='<div class="w1"><h3>RUNNER</h3>'+(out?row('Name','<span class="lnk" style="text-transform:none">deter<span style="color:var(--yellow)">|</span></span>')+row('speedrun.com','<span class="lnk">SIGN IN</span>')
    :row('Name','<span><span style="color:var(--grey);font-size:13px;letter-spacing:.06em;margin-right:16px">SPEEDRUN.COM</span><span class="lnk" style="text-transform:none">deter</span></span>')+row('My runs on the website','<span class="lnk">OPEN</span>'))
  +'<h3>SENDS TO THE WEBSITE</h3>'+row('My runs','<span class="ck'+(out?'':' on')+'"></span>')+row('Problem reports','<span class="ck'+(out?'':' on')+'"></span>')+row('My personal bests to Discord','<span class="ck"></span>')+row('Delete my runs from the website','<span class="lnk">DELETE</span>')
- +'<h3>UPDATES</h3>'+row('Check online at startup','<span class="ck on"></span>')+row('Refresh lists automatically','<span class="ck on"></span>')+row('Test versions','<span class="ck"></span>')+'</div>';
- if(s=='first')h+='<div class="dlg" style="top:250px;width:760px"><h4>Send to the website?</h4>'
+ +'<h3>UPDATES</h3>'+row('Check for updates at startup','<span class="ck on"></span>')+row('Refresh lists automatically','<span class="ck on"></span>')+row('Test versions','<span class="ck"></span>')+'</div>';
+ if(s=='first')h+='<div class="dlg" style="top:250px;width:760px"><h4>Online</h4>'
   +'<div class="r" style="border-top:none"><span>My runs<span class="tag">OTHERS SEE YOUR NAME, TIMES, ROUTE</span></span><span class="ck"></span></div>'
   +'<div class="r"><span>Problem reports<span class="tag">LOGS, SETTINGS, NAME. NO SAVE FILES</span></span><span class="ck"></span></div>'
-  +'<div class="ft"><span style="color:var(--grey);font-size:14px;letter-spacing:.05em">CHANGE LATER: SETTINGS, GENERAL</span><span>CONTINUE</span></div></div>';
+  +'<div class="r"><span>Check for updates at startup</span><span class="ck on"></span></div>'
+  +'<div class="ft"><span style="color:var(--grey);font-size:14px;letter-spacing:.05em">MORE IN SETTINGS, GENERAL</span><span>CONTINUE</span></div></div>';
+ if(del)h+='<div class="dlg" style="top:270px;width:760px"><h4>Delete my runs from the website?</h4>'
+  +'<div style="font-size:16px;color:var(--dim);line-height:24px">Every run and attempt of yours on forest.deter.cloud is removed. This cannot be undone.</div>'
+  +'<div class="r" style="margin-top:14px"><span style="color:var(--grey)">Type: delete my runs</span><span class="lnk" style="text-transform:none">'+(s=='del2'?'delete my runs':'delete my')+'<span style="color:var(--yellow)">|</span></span></div>'
+  +'<div class="ft"><span>BACK</span><span style="color:'+(s=='del2'?'var(--red)':'#555')+'">DELETE</span></div></div>';
  return h}
 function show(s){
  if(!N[s])s='keys';var q=function(i){return document.getElementById(i)};
@@ -206,7 +224,7 @@ function show(s){
  q('tabs').style.fontSize=p?'30px':'40px';q('tabs').style.gap=p?'34px':'52px';
  q('tabs').innerHTML=T.map(function(t){return '<span'+(t=='SETTINGS'?' class="sel"':'')+'>'+t+'</span>'}).join('');
  var P=['KEYS','KEY REMAPS','GENERAL'];if(p)P=P.concat(['PERFORMANCE','LOADS','PAINT']);
- var cur=(s=='controls'||s=='addA'||s=='addB')?'KEY REMAPS':(s=='general'||s=='signedout'||s=='first')?'GENERAL':'KEYS';
+ var cur=(s=='controls'||s=='addA'||s=='addB')?'KEY REMAPS':(s=='general'||s=='signedout'||s=='first'||s=='del1'||s=='del2')?'GENERAL':'KEYS';
  q('sub').innerHTML=P.map(function(t){return '<span'+(t==cur?' class="sel"':'')+'>'+t+'</span>'}).join('')+(cur=='KEYS'?'<span class="rt">RESET ALL KEYS</span>':'');
  q('body').innerHTML=cur=='KEYS'?keys(s):cur=='GENERAL'?general(s):controls(s);
 }
