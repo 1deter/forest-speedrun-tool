@@ -196,7 +196,11 @@ for it first - the migration copied lists that were partly stale.
 
 ## The checker (docs/harness.md 7d, 9d; T-0006)
 
-Every behaviour change (`checker: true`: plugin, site, bot tasks) is
+Every behaviour change (`checker: true`: plugin, site, bot tasks, and a
+harness task whose commits touch a gate - a hook, a lint, `tasks.py`, a
+workflow, an agent brief, a skill: `GATE_PATHS`, turned on by `set
+--commit` / `--status built`, `--no-checker` to refuse; author,
+2026-12-13, T-0715) is
 reviewed by **`forest-checker`** (Opus, read + Bash, never edits) once
 it is built and **before it is pushed or released** (author,
 2026-10-07). Spawn it with only `Check T-n` - or `Check T-a T-b ...`

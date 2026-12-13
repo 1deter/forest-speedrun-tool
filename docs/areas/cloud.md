@@ -163,14 +163,37 @@ being neglected", the redundant ones decided by a Fable second opinion,
 | Router *Where we are*, `docs/session-log.md` (rule 11) | **stale**: it named v0.24.459 at v0.24.465 | merge thread per batch, short (the release, what waits for the game, what is parked); `--merge` gates it |
 | `docs/quality.md` re-grade | partly: threads edited rows, 15 are stale | the thread for the rows its change makes false; the rest at the weekly cleanup |
 | Skill `weekly-cleanup` (`audit.py`, inbox, `cleanup.py`) | **nobody**; due 2026-12-15, 34 inbox items, 20 merged branches | PC upkeep thread when `--upkeep` says DUE |
-| Skill `harness-review` (monthly) | **nobody**; due 2027-01-01 | PC upkeep thread reports it due; the author decides (its switch-off method fits parallel threads badly: parked question on T-0716) |
+| Skill `harness-review` (monthly) | **nobody**; due 2027-01-01 | PC upkeep thread: a monthly read of `tasks.py stats` and of this table that names one component to remove (author, 2026-12-13, T-0716); the author decides |
 | `tasks.py stats`, `loop.py report` | stats kept (it reads reviews); the loop's report has no runs to read | PC upkeep thread quotes `tasks.py stats` at the weekly cleanup |
 | `agent-cost.py` | PC transcripts only; cloud threads cannot be measured | PC upkeep thread, for the re-measure decisions.md *Models on the Max plan* asks for |
 | Skill `bridge-test`, save backups, uploads off (rules 13, 15) | kept | game tester |
 | Skill `bot-review` | paused (decisions.md *Knowledge bot*) | - |
 | `read-report.py`, crash and stack tools, parity scripts | on demand | game tester or PC upkeep thread |
 | `isolation: worktree` on builders | refused here | - |
-| Harness tasks have `checker: false` (harness.md *Decisions* 2) | a gap the audit found: scripts and hooks now gate unattended work and nothing reviews them | parked for the author on T-0715; until answered, a thread may file a gate-changing harness task with `--checker` |
+| Harness tasks had `checker: false` (harness.md *Decisions* 2) | a gap the audit found: scripts and hooks gate unattended work and nothing reviewed them | fixed (author, 2026-12-13, T-0715): `tasks.py` turns the checker on when a harness task's commits touch a gate |
+
+## The PC upkeep thread and the tester
+
+The author agreed to the upkeep thread "as long as it doesn't interfere
+with anything the game tester does" (2026-12-13). Both run on the same
+PC and the same clone, so the upkeep thread:
+- **works in its own worktree** (`git worktree add ../forest-upkeep
+  origin/main`, removed when it ends) and never checks out, pulls or
+  stashes in the main checkout: the tester has a tag or a pull request's
+  branch checked out there for its Dev build;
+- **never touches the game**: no launch, no `deploy.ps1`, no
+  `update_game`, no `e2e.py`, no bridge call (`mcp__forest__*` other than
+  the `qa_*` tools), no `build-mcp.py` (it swaps the server the tester is
+  using), nothing under the game's folder or its saves;
+- **never takes the `game` or `release` lock**, and leaves `cleanup.py`'s
+  worktree and branch removal for a moment the tester has no check
+  running (`loop.py lock status` shows the game lock; a dirty or locked
+  worktree is never removed);
+- is the only reader of `qa_read new_only`; the tester reads the QA
+  channel only for a named report (`qa_read` without `new_only`,
+  `qa_download`);
+- if a step would need any of the above, it stops and says so in its
+  last message; the coordinator gives it to the tester.
 
 ## Ids and tasks across parallel branches
 

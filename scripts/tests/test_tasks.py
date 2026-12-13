@@ -939,6 +939,48 @@ class AtomicSave(unittest.TestCase):
             self.assertEqual(os.listdir(d), ["f.txt"])
 
 
+class GateChecker(unittest.TestCase):
+    """A harness task whose commits change a gate gets the checker (T-0715, author 2026-12-13)."""
+
+    def set_args(self, *argv):
+        seen = []
+        saved = (T.run, T.locked)
+        T.run, T.locked = (lambda a: seen.append(a) or 0), (lambda *a, **k: _Null())
+        try:
+            self.assertEqual(T.main(["set", "T-0001"] + list(argv)), 0)
+        finally:
+            T.run, T.locked = saved
+        return seen[0]
+
+    def run_set(self, files, *argv, **kw):
+        t = task("T-0001", area="harness", checker=False, status="in-progress", **kw)
+        a = self.set_args(*argv)
+        a.files_of = lambda c: list(files)
+        T.cmd_set([t], a)
+        return t
+
+    def test_a_hook_commit_turns_the_checker_on(self):
+        self.assertTrue(self.run_set(["scripts/hooks/stop.py", "docs/x.md"], "--commit", "abc")["checker"])
+        self.assertTrue(self.run_set([".claude/agents/forest-ux.md"], "--commit", "abc")["checker"])
+
+    def test_docs_and_plain_scripts_stay_on_the_machine_gates(self):
+        self.assertFalse(self.run_set(["docs/harness.md", "scripts/audit.py"], "--commit", "abc")["checker"])
+        self.assertFalse(self.run_set([], "--commit", "abc")["checker"])
+
+    def test_no_checker_on_the_call_wins_and_other_areas_are_untouched(self):
+        self.assertFalse(self.run_set(["scripts/lint.py"], "--commit", "abc", "--no-checker")["checker"])
+        t = task("T-0001", area="docs", checker=False, status="in-progress")
+        a = self.set_args("--commit", "abc")
+        a.files_of = lambda c: ["scripts/lint.py"]
+        T.cmd_set([t], a)
+        self.assertFalse(t["checker"])
+
+    def test_gate_files(self):
+        self.assertEqual(T.gate_files(["a"], lambda c: [".githooks/pre-push", "src/X.cs", "scripts/tasks.py"]),
+                         [".githooks/pre-push", "scripts/tasks.py"])
+        self.assertEqual(T.gate_files(["a"], lambda c: None), [])
+
+
 class CapAndInbox(unittest.TestCase):
     """Filing has a cost (T-0609): the per-area cap and the inbox."""
 

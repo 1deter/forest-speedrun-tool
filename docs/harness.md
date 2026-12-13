@@ -658,7 +658,11 @@ transcript.
   **Built** (T-0014): skill `harness-review`; `tasks.py stats --since /
   --until` compares a window of finished tasks; session-start says when
   a review is due (30 days) and counts an open one's tasks (n/5) -
-  decision 8.
+  decision 8. **Changed** (author, 2026-12-13, T-0716): the review is a
+  monthly read - the month's `tasks.py stats` against the month before,
+  cloud.md's *Every harness system* row by row, one component named for
+  removal - because parallel threads make a five-task before / after
+  noise; the switch-off trial stays for a case the author wants measured.
 
 **What stays human, by design:**
 - New feature direction.
@@ -871,7 +875,9 @@ Asked after the deeper pass; each replaces an "open question" above.
    (plugin, site, bot) gets a lean fresh-context checker - Sonnet, given
    only the task record and the diff, told to find faults; in-game
    behaviour goes through the e2e script or `forest-tester`. Docs and
-   harness tasks rely on the machine gates.
+   harness tasks rely on the machine gates - **except a harness task that
+   changes a gate** (author, 2026-12-13, T-0715: `tasks.py` `GATE_PATHS`,
+   decisions.md, the 2026-12-13 entries).
    **How it runs** (author, 2026-10-07, T-0006): at `built`, **before**
    the push or release; *revise* hands the task back to its maker,
    *block* parks it with the checker's question. A plugin *accept* is a
@@ -1140,3 +1146,7 @@ Asked after the deeper pass; each replaces an "open question" above.
   gates and upkeep read) and the hook's cloud case. A PC upkeep thread
   owns the non-game PC work. Parked: T-0715 (checker on gate-changing
   harness tasks), T-0716 (the monthly review's method).
+- 2026-12-13: the author's answers built (T-0715, T-0716): `tasks.py`
+  turns the checker on for a harness task whose commits touch a gate;
+  skill `harness-review` is the monthly read. The PC upkeep thread is
+  agreed, on the condition that it never gets in the game tester's way.
