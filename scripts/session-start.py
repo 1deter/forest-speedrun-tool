@@ -459,7 +459,8 @@ def is_cloud(env=None):
 CLOUD_LINE = ("cloud thread: docs/areas/cloud.md is the way of working here (your thread's task, this branch, "
               "a pull request; never main). Not checked from here: CI badges, the release asset, the site, the "
               "VPS, the bridge, the QA Discord. The loop / chain, the due reviews and the handoff block are "
-              "the PC sessions' and the merge thread's.")
+              "the PC sessions' and the merge thread's. Before your last message: "
+              "`python scripts/thread-check.py` (what is left before the pull request is ready).")
 
 
 def cloud_report(t0):

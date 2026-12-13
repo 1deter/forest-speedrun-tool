@@ -74,7 +74,9 @@ Every failure says WHAT / WHY / FIX; follow the FIX line.
 - **Stop** (`scripts/hooks/stop.py`): at the end of a turn, lists
   uncommitted / unpushed work, a csproj version with no (pushed) tag,
   in-progress tasks with no `tasks/notes/` file, and an unpushed changelog
-  line with a number and no "measured" (gotcha 44). It blocks the stop
+  line with a number and no "measured" (gotcha 44), and a checker task
+  with an unpushed commit and no accept (in a cloud thread: any commit of
+  the branch, T-0714). It blocks the stop
   once; finish them, or end the turn saying why each one stays.
 
 ## The task file
@@ -516,6 +518,7 @@ python scripts/merge-keepboth.py <files>          # resolve add/add merge confli
 python scripts/cleanup.py [--dry-run]           # merged worktrees / branches (local + origin), __pycache__, scratch > 7 days
 python scripts/loop.py begin                    # the assisted loop (skill work-loop): next / end / intervene / report; tests: test_loop.py
 python scripts/promote.py 0.24.N [--check|--notes] [--since 0.24.M]  # the author moves the stable channel (GitHub latest) to a release after checking its SHA-256s, writing the milestone changelog (T-0475, T-0610; only on their word; --since names the last stable release when no section is grouped yet)
+python scripts/thread-check.py [--merge|--upkeep]  # project mode (cloud.md *Before a thread says done*): what a thread owes before its pull request is ready; the merge thread's gates and upkeep read
 python scripts/audit.py [--file]                # the weekly cleanup's finder: dead paths / code / files (skill weekly-cleanup)
 python scripts/read-report.py <zip> [--full]  # a tester's report zip in ~50 lines: header, errors, slow ticks, perf, last actions
 python scripts/log-catalogue.py                 # after changing a log line: rewrites docs/log-lines.md (every prefix + meaning; --check in lint.py)

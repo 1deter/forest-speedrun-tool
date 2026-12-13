@@ -834,6 +834,7 @@ gate: the environment, as the paper recommends) or only prose.
 | Stop hook: handoff *Next:* names a task that asks nothing | workflow | hook | main | T-0439 |
 | git pre-commit (tasks check, lint), pre-push (tag check, prepush CI) | guardrail | git hooks | all | machine |
 | loop.py stop conditions, tasks.py gates | guardrail | scripts | main | machine |
+| `thread-check.py` (T-0714) | guardrail | script (run by the thread; the Stop hook backs its checker gate) | cloud threads, merge thread | project mode's `loop.py next`; each system's project-mode owner: cloud.md *Every harness system* |
 
 **Review queue** (12d; one a month, biggest first, each switched off
 or shrunk the one-edit way the skill says; the author decides each):
@@ -1128,3 +1129,14 @@ Asked after the deeper pass; each replaces an "open question" above.
   (`--fault` and `--over-limit` pass it); session start shows filed vs
   confirmed this week and the inbox. Before: W50 to 2026-12-11, 60 filed,
   24 confirmed; plugin 157 open. Mechanics: workflow.md *The inbox*.
+- 2026-12-13: project-mode audit (T-0714; author: no system neglected,
+  a Fable second opinion on what is redundant). Every system has an owner
+  or a reason in cloud.md *Every harness system*. Found with nobody: the
+  post-release smoke (.461-.465), the handoff block (six releases old),
+  deploy-watch's look (9 site tasks live and `built`), the weekly cleanup,
+  the QA Discord read, the red-first health lines; the Stop hook's
+  no-accept line could not fire in a thread that pushes as it goes. Built:
+  `scripts/thread-check.py` (a thread's done check, the merge thread's
+  gates and upkeep read) and the hook's cloud case. A PC upkeep thread
+  owns the non-game PC work. Parked: T-0715 (checker on gate-changing
+  harness tasks), T-0716 (the monthly review's method).
