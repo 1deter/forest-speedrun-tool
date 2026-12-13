@@ -9,6 +9,10 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.464 - 2026-12-13
+
+- New: With only the run file, Play on a run-spot category loads the category's official save from the site and times the run from the spot's start. Without the site it uses the copy kept on this PC.
+
 ## v0.24.463 - 2026-12-13
 
 - New: The settings in the game's own option menus are dropdowns: a click opens the list, two-choice settings flip on one click, and long lists have a filter line. Ghost building tint and Language stay as the game has them.
