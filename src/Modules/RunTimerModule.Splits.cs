@@ -1460,6 +1460,9 @@ namespace ForestOverlay.Modules
         /// One split: the current one on a band with the accent bar, the ones
         /// to come faded. The compact list is right-aligned and its band ends
         /// at the split's name.
+        private const float DeltaPadH = 24f;
+        private static readonly Color DeltaPad = new Color(0f, 0f, 0f, 0.6f);
+
         private void DrawTimerRow(int r, float x, float w, float ix, float iw, float y, float nameW, float cellsX, float colW, TimerLook look)
         {
             bool cur = _rowCurrent[r];
@@ -1491,9 +1494,20 @@ namespace ForestOverlay.Modules
             {
                 if (!_cols[c].Value) continue;
                 GUIStyle st = future ? _tCellDim : _tCell;
+                GUIContent cell = _cells[r * ColCount + c];
                 if (c == (int)Col.Delta || c == (int)Col.SegmentDelta)
+                {
                     st = (future ? _tColourDim : _tColour)[(int)_rowColours[r]];
-                CrispText.Label(new Rect(cx, y, colW, RowH), _cells[r * ColCount + c], st);
+                    // A dark pad behind a coloured delta: red over a sunlit
+                    // patch measured 2.6-3.2:1 through the panel (tester run
+                    // 32); the pad brings it past 4.5 without darkening the panel.
+                    if (cell.text.Length > 0)
+                    {
+                        float tw = Mathf.Min(colW, CrispText.CalcSize(st, cell).x + 8f);
+                        Band(new Rect(cx + colW - tw + 1f, y + (RowH - DeltaPadH) * 0.5f, tw, DeltaPadH), DeltaPad);
+                    }
+                }
+                CrispText.Label(new Rect(cx, y, colW, RowH), cell, st);
                 cx += colW;
             }
         }
