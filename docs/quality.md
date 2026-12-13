@@ -435,7 +435,12 @@ re-graded. `session-start.py` says it is due 7 days after the last row.
 
 ## Simplification log
 
-The monthly harness review (docs/harness.md 12d, skill `harness-review`):
+The monthly harness review (docs/harness.md 12d, skill `harness-review`).
+Since 2026-12-13 (author, T-0716) it is a read: the month's `tasks.py
+stats` against the month before, cloud.md's *Every harness system* row
+by row, one component named for removal; its row's *Decision* is `read:
+parked T-n`, then `read: keep` / `removed` / `changed: ...`. The
+switch-off trial, when the author wants a case measured:
 one component switched off for the next 5 finished tasks, then
 `tasks.py stats --since/--until` before and after (docs/harness.md
 *Measuring the harness*); the author decides keep or remove. Never the
