@@ -282,11 +282,11 @@ namespace ForestOverlay.Data
             return label + " " + value.Trim();
         }
 
-        /// The same in both forms since T-0603: "Overlay" is already short
-        /// (Compact had "FO v", a name the author dropped).
+        /// The same in both forms since T-0603 (Compact had "FO v", a name
+        /// the author dropped); the tool's full name since T-0709.
         public static string Title(string version, bool compact)
         {
-            return "Overlay v" + version;
+            return "Forest Overlay v" + version;
         }
 
         public static string Speed(float speed, bool compact)

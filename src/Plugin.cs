@@ -611,7 +611,7 @@ namespace ForestOverlay
                 if (hud.LineIndex(i) == TitleLineIndex)
                 {
                     MeasureTitle();
-                    _colW[i] = Mathf.Min(wrapW, _hudTitleW);
+                    _colW[i] = _hudTitleW;   // a fixed size, not the text size's wrap width: the box fits it
                     _colH[i] = Mathf.Max(lineHeight, _hudTitleH);
                     colW = Mathf.Max(colW, _colW[i]);
                     colH += _colH[i];

@@ -261,7 +261,7 @@ namespace ForestOverlay.Modules
             if (!_titleBuilt)
             {
                 _titleBuilt = true;
-                _title.text = "OVERLAY  V" + OverlayPlugin.PluginVersion;
+                _title.text = Watermark.Word + "  V" + OverlayPlugin.PluginVersion;
             }
             if (_tabStyle != null) return;
 
