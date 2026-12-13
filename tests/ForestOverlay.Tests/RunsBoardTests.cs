@@ -110,6 +110,16 @@ namespace ForestOverlay.Tests
             Assert.Equal("Peaceful", RunsBoard.BoardDifficulty(new RunCategory { Difficulty = "any" }, "Peaceful"));
         }
 
+        // T-0738 (author, 2026-12-13): boards are split by the picked category and difficulty,
+        // a speedrun.com-linked category too - never one board of every difficulty.
+        [Fact]
+        public void BoardDifficulty_SpeedrunLinkedCategoryStaysSplitByDifficulty()
+        {
+            RunCategory src = new RunCategory { Difficulty = "any", Source = "xk9jypgd/21g92n6q" };
+            Assert.Equal("Normal", RunsBoard.BoardDifficulty(src, "Normal"));
+            Assert.Equal("Hard", RunsBoard.BoardDifficulty(src, "Hard"));
+        }
+
         [Fact]
         public void Words()
         {

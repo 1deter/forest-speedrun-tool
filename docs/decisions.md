@@ -1916,3 +1916,11 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   report and the NOT VALID line already say it) is designed in the pass
   with the author. The small multi-line status text under the title line
   ("no spot selected" ...) is to be reworked there too.
+- **Boards are split by category and difficulty** (author, 2026-12-13,
+  T-0738, with speedrun.com's board as the example: a category, then
+  Peaceful / Normal / Hardmode / Creative): the in-game board of a
+  category with several difficulties is the picked difficulty's, a
+  speedrun.com-linked one too, never one board of every difficulty. The
+  site's categories follow speedrun.com's split (one per difficulty
+  board, `Categories.Seeds`), so their speedrun.com rows show on that
+  difficulty's board.
