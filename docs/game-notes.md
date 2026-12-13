@@ -3226,6 +3226,12 @@ section.
     Options' BACK (`Icons/Button - Back`) does the same in reverse
     (both tweens `Reverse`, `EnableThenPlay`) and carries
     `ActionTriggerEvent` Back.
+  - **Timing and the reopen** (bridge, run 22, 2026-12-13, T-0744): on
+    OPTIONS' click `Panel - Options` is active on the next frame while
+    `Panel - Main` stays active until its slide ends (about 1 s later it
+    is off); after Options' BACK `Panel - Options` is off again and
+    `Panel - Main` on. An Esc out of OPTIONS closes the menu, and the next
+    pause reopens on the Options page with `Panel - Main` already off.
   - **Esc and Back**: the injected `Esc` in OPTIONS closed the **whole**
     menu (view World, both panels off; `PlayerInventory.Update`: Esc
     with view Pause -> `TogglePauseMenu`), and the next Esc reopened it
