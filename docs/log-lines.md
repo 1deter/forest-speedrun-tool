@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-280 prefixes from 1220 log calls.
+280 prefixes from 1221 log calls.
 
 ## `ActionReaders`
 
@@ -534,6 +534,7 @@ Written by DumpModule.cs; error.
 Meaning: Edit HUD's list (T-0743): an element (Timer, Finish screen, Inputs) or all the values ticked on / off from the list, the column's text size stepped, or an element's page that threw and was closed back to the list.
 Written by HudWidgets.Pages.cs; info / warning.
 
+- info `Edit HUD: <_picked.ElementName.text> <..>.`
 - info `Edit HUD: <el.ElementName.text> <..>.`
 - info `Edit HUD: text size <..>.`
 - warning `Edit HUD: the <_picked.ElementName.text> page failed (<ex.Message>) - back to the list.`
@@ -1887,7 +1888,7 @@ Written by RunResultsModule.cs; info.
 Meaning: The runner dragged the results panel's right edge in Edit HUD mode; its new width.
 Written by RunResultsModule.cs; info.
 
-- info `Results panel resized to <..> px wide.`
+- info `Results panel resized to <..> px wide, <_resRowsCfg.Value> rows.`
 
 ## `Run`
 

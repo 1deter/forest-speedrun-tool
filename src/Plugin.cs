@@ -673,10 +673,10 @@ namespace ForestOverlay
 
             // A placed value dragged over the column: dropping it puts it back.
             if (editing && widgets.DropOnColumn) GUI.Box(new Rect(col.x - 4f, col.y - 2f, col.width + 8f, col.height + 4f), GUIContent.none, UiKit.WidgetCard);
-            if (editing || _hudDragging)
-                GUI.Box(new Rect(col.x - 4f, col.y - 2f, col.width + 8f, col.height + 4f), GUIContent.none,
-                        _hudDragging ? UiKit.Outline : HudWidgets.OutlineFor(widgets.ValuesPicked));
-            if (editing) GUI.Box(grip, GUIContent.none, UiKit.Handle);
+            // T-0743 (mock rev 3b): the column's dashed frame and its grip while the values' page is open.
+            bool valuesPicked = editing && widgets.ValuesPicked;
+            if (_hudDragging || valuesPicked) EditRows.DashedFrame(new Rect(col.x - 4f, col.y - 2f, col.width + 8f, col.height + 4f));
+            if (valuesPicked) GUI.Box(grip, GUIContent.none, UiKit.Handle);
 
             float yy = y;
             for (int i = 0; i < lines; i++)

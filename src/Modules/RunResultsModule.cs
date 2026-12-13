@@ -44,7 +44,7 @@ namespace ForestOverlay.Modules
 
         // The results panel's name as an Edit HUD piece (snapping, T-0020).
         private const string ResultsPiece = "results";
-        private const float EdgeGrab = 5f;   // its resize grab
+        private const float EdgeGrab = 6f;   // its frame's resize grab
 
         private UiScale HudUi { get { return Host.Hud.Settings.Scale(); } }
 
@@ -505,7 +505,7 @@ namespace ForestOverlay.Modules
             int cols = 0;
             float colsW = 0f;
             for (int c = 0; c < ResCols; c++) if (_resColCfg[c].Value) { cols++; colsW += ColWidth(c); }
-            float barW = TimerLayout.MaxScroll(_resRows, _resRowsCfg.Value) > 0 ? 8f : 0f;
+            float barW = TimerLayout.MaxScroll(_resRows, ResRowsNow) > 0 ? 8f : 0f;
             float cellsX = x + w - barW - colsW;
             float nameW = Mathf.Max(40f, cellsX - x);
             if (cols > 0)
@@ -522,8 +522,8 @@ namespace ForestOverlay.Modules
                 }
                 y += 18f;
             }
-            int visible = TimerLayout.ResultRowsShown(_resRows, _resRowsCfg.Value);
-            int first = TimerLayout.ClampScroll(_resScroll, _resRows, _resRowsCfg.Value);
+            int visible = TimerLayout.ResultRowsShown(_resRows, ResRowsNow);
+            int first = TimerLayout.ClampScroll(_resScroll, _resRows, ResRowsNow);
             float rowsTop = y;
             for (int k = 0; k < visible; k++)
             {
@@ -551,7 +551,7 @@ namespace ForestOverlay.Modules
             if (draw && barW > 0f)
             {
                 float top, th;
-                TimerLayout.ScrollBar(y - rowsTop, _resRows, _resRowsCfg.Value, first, out top, out th);
+                TimerLayout.ScrollBar(y - rowsTop, _resRows, ResRowsNow, first, out top, out th);
                 Band(new Rect(x + w - 3f, rowsTop, 2f, y - rowsTop), Separator);
                 Band(new Rect(x + w - 3f, rowsTop + top, 2f, th), UiKit.TextColour);
             }
@@ -698,7 +698,7 @@ namespace ForestOverlay.Modules
         {
             bool real = Showing;
             bool picked = editing && _resultsCfg.Value && Host.Hud.Widgets.IsPicked(this);
-            if (!editing && _resResizing) EndResultsResize();
+            if (!editing && _resResizing != 0) EndResultsResize();
             if (!real && !picked)
             {
                 if (_resDragging) EndResultsDrag();   // hidden mid-drag (the edit ended)
@@ -711,11 +711,11 @@ namespace ForestOverlay.Modules
             // The time's digits kept in the font's texture at its size (gotcha 107).
             CrispText.Keep(_resHeadStyle, "0123456789:.");
 
-            float w = Mathf.Clamp(_resResizing ? _resLiveW : _resWidth.Value, 300f, Mathf.Max(300f, HudUi.VW - 16f));
+            float w = Mathf.Clamp(_resResizing != 0 ? _resLiveW : _resWidth.Value, 300f, Mathf.Max(300f, HudUi.VW - 16f));
             float inner = w - 2f * PadX;
             float h = ResultsBody(0f, 0f, inner, false, false) + 2f * PadY;
             float x, y;
-            if (_resResizing) { x = _resResizeX; y = _resResizeY; }
+            if (_resResizing != 0) { x = _resResizeX; y = _resResizeY; }
             else
             {
                 float px = _resDragging ? _resDragX : HudUi.PosX(_resX.Value);
@@ -730,21 +730,20 @@ namespace ForestOverlay.Modules
             MainWindowModule main = Host != null ? Host.Find<MainWindowModule>() : null;
             Event e = Event.current;
             bool overWindow = main != null && e != null && Host.Hud.Settings.Virtual(main.ScreenRect).Contains(e.mousePosition);
-            if (editing) HandleResultsResize(panel, overWindow);
+            if (editing) HandleResultsResize(panel, overWindow, picked);
             // Edit HUD only: the F2 window or the pause menu alone is not a
             // drag mode (author, 2026-10-11, T-0317); the buttons stay live.
-            if (!_resResizing) HandleResultsDrag(panel, overWindow, editing);
+            if (_resResizing == 0) HandleResultsDrag(panel, overWindow, editing);
 
             Color before = GUI.color;
             GUI.color = new Color(before.r, before.g, before.b, Mathf.Clamp01(ResOpacity));
             if (ResOpacity > 0.004f) WinPx.Box(panel, GUIContent.none, _timer.Styles.Panel);
             GUI.color = before;
-            if (_resDragging) WinPx.Box(panel, GUIContent.none, UiKit.Outline);
-            else if (editing) WinPx.Box(panel, GUIContent.none, HudWidgets.OutlineFor(picked));
+            // The picked finish screen has a dashed frame, sized from any edge
+            // or corner; the others have none (T-0743, mock rev 3b).
+            if (picked || _resDragging) EditRows.DashedFrame(panel);
             ResultsBody(x + PadX, y + PadY, inner, true, overWindow);
             if (editing && _resSample) DrawSampleTag(panel);
-            // The right edge's grip.
-            if (editing) WinPx.Box(new Rect(panel.xMax - 5f, panel.y + panel.height * 0.5f - 12f, 5f, 24f), GUIContent.none, UiKit.Handle);
         }
 
         // --- sample numbers (Edit HUD with no finished run, T-0743) ----------------------
@@ -815,16 +814,21 @@ namespace ForestOverlay.Modules
                 _resSampleStyle.normal.textColor = UiKit.TextColour;
             }
             float tw = CrispText.CalcSize(_resSampleStyle, SampleText).x + 12f;
-            Rect r = new Rect(panel.xMax - tw, panel.y - 18f, tw, 16f);
+            Rect r = new Rect(panel.xMax - tw, panel.y - 22f, tw, 16f);
             Band(r, new Color(0f, 0f, 0f, 0.7f));
             CrispText.Label(r, SampleText, _resSampleStyle);
         }
 
-        // Edit HUD mode: the right edge sets the width, written on release.
-        private bool _resResizing;
-        private float _resResizeX, _resResizeY, _resLiveW, _resResizeStartW, _resResizeStartMouse;
+        // Edit HUD, the picked finish screen (T-0743, mock rev 3b): any edge
+        // or corner of its dashed frame sizes it - the sides its width, the
+        // top and bottom how many rows show before it scrolls. Written on release.
+        private int _resResizing;   // EditRows.FrameEdges: 1 right, 4 left, 2 bottom, 8 top
+        private float _resResizeX, _resResizeY, _resLiveW, _resResizeStartW, _resResizeStartX, _resResizeStartY;
+        private Vector2 _resResizeStart;
+        private int _resLiveRows, _resResizeStartRows;
+        private int ResRowsNow { get { return (_resResizing & 10) != 0 ? _resLiveRows : _resRowsCfg.Value; } }
 
-        private void HandleResultsResize(Rect panel, bool overWindow)
+        private void HandleResultsResize(Rect panel, bool overWindow, bool picked)
         {
             Event e = Event.current;
             if (e == null) return;
@@ -832,42 +836,61 @@ namespace ForestOverlay.Modules
             switch (e.type)
             {
                 case EventType.MouseDown:
-                    if (e.button != 0 || _resDragging || overWindow) return;
-                    if (m.x < panel.xMax - EdgeGrab || m.x > panel.xMax + EdgeGrab || m.y < panel.y || m.y > panel.yMax) return;
-                    _resResizing = true;
-                    _resResizeX = panel.x;
-                    _resResizeY = panel.y;
+                    if (e.button != 0 || _resDragging || overWindow || !picked || _resResizing != 0) return;
+                    int edges = EditRows.FrameEdges(panel, m, EdgeGrab);
+                    if (edges == 0) return;
+                    _resResizing = edges;
+                    _resResizeStart = m;
+                    _resResizeX = _resResizeStartX = panel.x;
+                    _resResizeY = _resResizeStartY = panel.y;
                     _resLiveW = _resResizeStartW = panel.width;
-                    _resResizeStartMouse = m.x;
+                    _resLiveRows = _resResizeStartRows = Mathf.Clamp(_resRowsCfg.Value, MinResRows, MaxResRows);
                     e.Use();
                     break;
                 case EventType.MouseDrag:
-                    if (!_resResizing) return;
-                    _resLiveW = Mathf.Clamp(Mathf.Round(_resResizeStartW + m.x - _resResizeStartMouse), 300f,
-                                            Mathf.Max(300f, HudUi.VW - _resResizeX));
+                    if (_resResizing == 0) return;
+                    float dx = m.x - _resResizeStart.x;
+                    if ((_resResizing & 1) != 0)
+                        _resLiveW = Mathf.Clamp(Mathf.Round(_resResizeStartW + dx), 300f, Mathf.Max(300f, HudUi.VW - _resResizeX));
+                    if ((_resResizing & 4) != 0)
+                    {
+                        float right = _resResizeStartX + _resResizeStartW;   // the right edge stays put
+                        _resLiveW = Mathf.Clamp(Mathf.Round(_resResizeStartW - dx), 300f, Mathf.Max(300f, right));
+                        _resResizeX = right - _resLiveW;
+                    }
+                    int dr = Mathf.RoundToInt((m.y - _resResizeStart.y) / ResRowH);
+                    if ((_resResizing & 2) != 0) _resLiveRows = Mathf.Clamp(_resResizeStartRows + dr, MinResRows, MaxResRows);
+                    if ((_resResizing & 8) != 0)
+                    {
+                        _resLiveRows = Mathf.Clamp(_resResizeStartRows - dr, MinResRows, MaxResRows);
+                        _resResizeY = Mathf.Max(0f, _resResizeStartY - (_resLiveRows - _resResizeStartRows) * ResRowH);
+                    }
                     e.Use();
                     break;
                 case EventType.MouseUp:
-                    if (!_resResizing) return;
+                    if (_resResizing == 0) return;
                     EndResultsResize();
                     e.Use();
                     break;
             }
         }
 
-        // One file write for the three values.
+        // One file write for the values.
         private void EndResultsResize()
         {
-            _resResizing = false;
+            int edges = _resResizing;
+            _resResizing = 0;
             ConfigFile c = Ctx.Config;
             bool saveEach = c.SaveOnConfigSet;
             c.SaveOnConfigSet = false;
             _resX.Value = Mathf.Round(HudUi.ToRefX(_resResizeX));   // saved in reference pixels (T-0318)
             _resY.Value = Mathf.Round(HudUi.ToRefY(_resResizeY));
             _resWidth.Value = _resLiveW;
+            if ((edges & 10) != 0) _resRowsCfg.Value = _resLiveRows;
             c.SaveOnConfigSet = saveEach;
             c.Save();
-            Ctx.Log.LogInfo("Results panel resized to " + Mathf.RoundToInt(_resLiveW) + " px wide.");
+            _resScroll = TimerLayout.ClampScroll(_resScroll, _resRows, _resRowsCfg.Value);
+            Ctx.Log.LogInfo("Results panel resized to " + Mathf.RoundToInt(_resLiveW) + " px wide, " + _resRowsCfg.Value + " rows.");
         }
 
         private void HandleResultsDrag(Rect title, bool overWindow, bool allowed)

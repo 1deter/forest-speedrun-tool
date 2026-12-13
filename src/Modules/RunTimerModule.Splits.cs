@@ -116,7 +116,7 @@ namespace ForestOverlay.Modules
         // The live size is kept here and written once, on release.
         private int _resizeMode;
         private Vector2 _resizeStart;
-        private float _resizeStartW, _resizeStartX, _resizeX, _resizeY, _liveW;
+        private float _resizeStartW, _resizeStartX, _resizeStartY, _resizeX, _resizeY, _liveW;
         private bool _resizeDocked;
         private int _resizeStartRows, _liveRows;
 
@@ -804,7 +804,7 @@ namespace ForestOverlay.Modules
         private const float TitleH = 22f, VsH = 14f, HeadingH = 16f, LineH = 20f;
         private const float MinPanelW = 160f, MaxPanelW = 900f;
         private const int MinPanelRows = 2, MaxPanelRows = 40;
-        private const float EdgeGrab = 5f, CornerSize = 12f;
+        private const float EdgeGrab = 6f;
 
         private TimerLook Look { get { return TimerLayout.ParseLook(_lookCfg != null ? _lookCfg.Value : null); } }
 
@@ -1089,16 +1089,13 @@ namespace ForestOverlay.Modules
 
             TimerBody(x, y, w, rows, look, true);
 
+            // The picked timer has a dashed frame, sized from any edge or
+            // corner; the others have none (T-0743, mock rev 3b).
             bool picked = editing && Host.Hud.Widgets.IsPicked(this);
-            if (_dragging) WinPx.Box(panel, GUIContent.none, UiKit.Outline);
-            else if (editing) WinPx.Box(panel, GUIContent.none, HudWidgets.OutlineFor(picked));
-            if (editing && _sample && picked) DrawSampleTag(panel);
-            if (editing)
-            {
-                WinPx.Box(new Rect(panel.xMax - CornerSize, panel.yMax - CornerSize, CornerSize, CornerSize), GUIContent.none, UiKit.Handle);
-                // The size while it changes, under the panel.
-                if (_resizeMode != 0) CrispText.Label(new Rect(x, panel.yMax + 2f, w, RowH), _panelSizeText, Styles.Title);
-            }
+            if (picked || _dragging) EditRows.DashedFrame(panel);
+            if (editing && _sample) DrawSampleTag(panel);
+            // The size while it changes, under the panel.
+            if (editing && _resizeMode != 0) CrispText.Label(new Rect(x, panel.yMax + 6f, w, RowH), _panelSizeText, Styles.Title);
         }
 
         // --- sample numbers (Edit HUD with no run, T-0743) ------------------------------
@@ -1183,7 +1180,7 @@ namespace ForestOverlay.Modules
                 _tSample.normal.textColor = UiKit.TextColour;
             }
             float tw = CrispText.CalcSize(_tSample, SampleText).x + 12f;
-            Rect r = new Rect(panel.xMax - tw, panel.y - 18f, tw, 16f);
+            Rect r = new Rect(panel.xMax - tw, panel.y - 22f, tw, 16f);
             Band(r, DarkBand);
             CrispText.Label(r, SampleText, _tSample);
         }
@@ -1272,21 +1269,18 @@ namespace ForestOverlay.Modules
             {
                 case EventType.MouseDown:
                     if (e.button != 0 || _resizeMode != 0 || _dragging) return;
+                    // Only the picked timer has its frame to size it by (T-0743, mock rev 3b).
+                    if (!Host.Hud.Widgets.IsPicked(this)) return;
                     MainWindowModule main = Host != null ? Host.Find<MainWindowModule>() : null;
                     if (main != null && Host.Hud.Settings.Virtual(main.ScreenRect).Contains(m)) return;
-                    bool corner = m.x >= panel.xMax - CornerSize && m.x <= panel.xMax + EdgeGrab &&
-                                  m.y >= panel.yMax - CornerSize && m.y <= panel.yMax + EdgeGrab;
-                    bool right = m.x >= panel.xMax - EdgeGrab && m.x <= panel.xMax + EdgeGrab && m.y >= panel.y && m.y <= panel.yMax;
-                    bool left = m.x >= panel.x - EdgeGrab && m.x <= panel.x + EdgeGrab && m.y >= panel.y && m.y <= panel.yMax;
-                    bool bottom = m.y >= panel.yMax - EdgeGrab && m.y <= panel.yMax + EdgeGrab && m.x >= panel.x && m.x <= panel.xMax;
                     // 1 right edge, 4 left edge (a panel against the right edge
-                    // widens from there), 2 bottom; the corner is 1 + 2.
-                    int mode = corner ? 3 : (right ? 1 : left ? 4 : 0) | (bottom ? 2 : 0);
+                    // widens from there), 2 bottom, 8 top (the rows); a corner is two.
+                    int mode = EditRows.FrameEdges(panel, m, EdgeGrab);
                     if (mode == 0) return;
                     _resizeMode = mode;
                     _resizeStart = m;
                     _resizeX = _resizeStartX = panel.x;
-                    _resizeY = panel.y;
+                    _resizeY = _resizeStartY = panel.y;
                     _resizeDocked = _panelX.Value < 0f;
                     _liveW = _resizeStartW = panel.width;
                     _liveRows = _resizeStartRows = Mathf.Clamp(_panelRows.Value, MinPanelRows, MaxPanelRows);
@@ -1308,6 +1302,12 @@ namespace ForestOverlay.Modules
                     }
                     if ((_resizeMode & 2) != 0)
                         _liveRows = Mathf.Clamp(_resizeStartRows + Mathf.RoundToInt((m.y - _resizeStart.y) / RowH), MinPanelRows, MaxPanelRows);
+                    if ((_resizeMode & 8) != 0)
+                    {
+                        // The bottom edge stays put.
+                        _liveRows = Mathf.Clamp(_resizeStartRows - Mathf.RoundToInt((m.y - _resizeStart.y) / RowH), MinPanelRows, MaxPanelRows);
+                        _resizeY = Mathf.Max(0f, _resizeStartY - (_liveRows - _resizeStartRows) * RowH);
+                    }
                     _splitsDirty = true;
                     e.Use();
                     break;

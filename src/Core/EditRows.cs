@@ -137,11 +137,13 @@ namespace ForestOverlay.Core
                 y += RowH;
                 bx = Mathf.Max(0f, w - bw);
             }
+            // Wider than the page: the buttons share the width.
+            bool fit = bw > w;
             int now = picked;
-            float x = bx;
+            float x = fit ? 0f : bx;
             for (int i = 0; i < choices.Length; i++)
             {
-                float cw = ButtonW(choices[i]);
+                float cw = fit ? (w - 2f * (choices.Length - 1)) / choices.Length : ButtonW(choices[i]);
                 if (UiKit.Toggle(new Rect(x, y, cw, RowH - 4f), i == picked, choices[i], GUI.skin.button) && i != picked) now = i;
                 x += cw + 2f;
             }
@@ -202,6 +204,50 @@ namespace ForestOverlay.Core
         }
 
         private static readonly GUIContent GripMark = new GUIContent("≡");
+
+        // --- the picked element's frame on screen (mock rev 3b) -----------------------
+
+        private const float Dash = 7f, DashGap = 5f, FrameOff = 3f, FrameW = 2f;
+
+        /// The picked element's dashed accent frame, 3 px outside `r` (the
+        /// mock's rev 3b: no resize square; any edge or corner sizes it).
+        /// Elements not picked have no frame. Repaint only, no allocation.
+        public static void DashedFrame(Rect r)
+        {
+            Event e = Event.current;
+            if (e == null || e.type != EventType.Repaint) return;
+            Rect f = new Rect(r.x - FrameOff, r.y - FrameOff, r.width + 2f * FrameOff, r.height + 2f * FrameOff);
+            Color keep = GUI.color;
+            GUI.color = UiKit.Accent;
+            for (float x = f.x; x < f.xMax; x += Dash + DashGap)
+            {
+                float len = Mathf.Min(Dash, f.xMax - x);
+                WinPx.DrawTexture(new Rect(x, f.y, len, FrameW), Texture2D.whiteTexture);
+                WinPx.DrawTexture(new Rect(x, f.yMax - FrameW, len, FrameW), Texture2D.whiteTexture);
+            }
+            for (float y = f.y; y < f.yMax; y += Dash + DashGap)
+            {
+                float len = Mathf.Min(Dash, f.yMax - y);
+                WinPx.DrawTexture(new Rect(f.x, y, FrameW, len), Texture2D.whiteTexture);
+                WinPx.DrawTexture(new Rect(f.xMax - FrameW, y, FrameW, len), Texture2D.whiteTexture);
+            }
+            GUI.color = keep;
+        }
+
+        /// Which edges of the frame around `r` the point `m` is on, `grab`
+        /// either side of the dashed line: 1 right, 4 left, 2 bottom, 8 top
+        /// (a corner is two); 0 = none.
+        public static int FrameEdges(Rect r, Vector2 m, float grab)
+        {
+            Rect f = new Rect(r.x - FrameOff, r.y - FrameOff, r.width + 2f * FrameOff, r.height + 2f * FrameOff);
+            if (m.x < f.x - grab || m.x > f.xMax + grab || m.y < f.y - grab || m.y > f.yMax + grab) return 0;
+            int edges = 0;
+            if (Mathf.Abs(m.x - f.xMax) <= grab) edges |= 1;
+            else if (Mathf.Abs(m.x - f.x) <= grab) edges |= 4;
+            if (Mathf.Abs(m.y - f.yMax) <= grab) edges |= 2;
+            else if (Mathf.Abs(m.y - f.y) <= grab) edges |= 8;
+            return edges;
+        }
 
         /// A thin accent line where a dragged row will land.
         public static void DropLine(float y, float w)

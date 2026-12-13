@@ -11,9 +11,10 @@ namespace ForestOverlay.Core
     // window becomes a narrow list at the side of the screen, the game not
     // darkened: Timer, Finish screen, Values, Inputs, each with its on /
     // off tick; the profile row; Done. A row opens that element's options
-    // as one flat page while the element is live where it sits, marked
-    // (its outline in the accent; the others dim) - the module draws it
-    // with sample numbers while picked when it has nothing to show.
+    // as one flat page while the element is live where it sits, in a
+    // dashed accent frame sized from any edge or corner (the others have
+    // no frame; mock rev 3b) - with sample numbers, marked SAMPLE, when it
+    // has nothing to show.
     //
     // - Values: a ticked value lands in the column (T-0018) and has its
     //   own page: its place (the column, free, or a row in the timer,
@@ -51,9 +52,6 @@ namespace ForestOverlay.Core
 
         /// Whether the values' pages are open (the column and the placed values are marked).
         public bool ValuesPicked { get { return Editing && (_page == Page.Values || _page == Page.Value); } }
-
-        /// The outline for an element in Edit HUD: the accent while picked, dim otherwise.
-        public static GUIStyle OutlineFor(bool picked) { return picked ? UiKit.Outline : UiKit.OutlineDim; }
 
         /// The picked element's rect in the HUD's virtual pixels (width 0: none).
         public Rect PickedRect
@@ -122,7 +120,7 @@ namespace ForestOverlay.Core
 
         // Edit HUD's mouse and keys (T-0586): a short key list under Done.
         private static readonly KeyList EditKeys = new KeyList(
-            "Drag", "move", "Drag corner", "size", "Right-click", "back to the column", "Alt", "no snapping");
+            "Drag", "move", "Drag edge", "size", "Drag grip", "move the column", "Right-click", "back to the column", "Alt", "no snapping");
 
         // --- the list ---------------------------------------------------------------
 
@@ -203,6 +201,8 @@ namespace ForestOverlay.Core
             return y;
         }
 
+        private bool[] _valuesKept;
+
         private float DrawValuesRow(float y, float w, HudSettings settings)
         {
             // A tick for the values: on while any is ticked; off hides them
@@ -219,13 +219,23 @@ namespace ForestOverlay.Core
             if (EditRows.Link(ref y, w, n > 0 ? 1 : 0, ValuesRowText, _valuesCount, false, out ticked)) GoTo(Page.Values);
             if (ticked != n > 0)
             {
+                // Off keeps the set the runner had (until the game closes); on
+                // brings it back, or the title line when there is none.
+                if (_valuesKept == null) _valuesKept = new bool[HudLines.All.Length];
+                bool kept = false;
                 for (int i = 0; i < HudLines.All.Length; i++)
                 {
                     if (HudLines.All[i].Locked || !HudLines.Offered(i) || HudLines.All[i].External) continue;
-                    bool on = ticked && HudLines.All[i].ConfigKey == "ShowTitle";
+                    if (!ticked) _valuesKept[i] = settings.Shows(i);
+                    else kept |= _valuesKept[i];
+                }
+                for (int i = 0; i < HudLines.All.Length; i++)
+                {
+                    if (HudLines.All[i].Locked || !HudLines.Offered(i) || HudLines.All[i].External) continue;
+                    bool on = ticked && (kept ? _valuesKept[i] : HudLines.All[i].ConfigKey == "ShowTitle");
                     if (settings.Shows(i) != on) settings.SetShows(i, on);
                 }
-                if (_log != null) _log.LogInfo("Edit HUD: values " + (ticked ? "on (the title line)" : "off") + ".");
+                if (_log != null) _log.LogInfo("Edit HUD: values " + (ticked ? (kept ? "on again (the ones shown before)" : "on (the title line)") : "off") + ".");
             }
             return y;
         }
@@ -235,6 +245,14 @@ namespace ForestOverlay.Core
         private float DrawElement(float y, float w)
         {
             if (EditRows.Title(ref y, w, _picked.ElementName, true)) { GoTo(Page.List); _picked = null; return y; }
+            // Its tick again here: an element that is off shows nothing to tune.
+            bool on = _picked.ElementOn;
+            if (EditRows.Tick(ref y, w, on, ShowText) != on)
+            {
+                _picked.SetElementOn(!on);
+                if (_log != null) _log.LogInfo("Edit HUD: " + _picked.ElementName.text + " " + (!on ? "on" : "off") + ".");
+            }
+            if (!_picked.ElementOn) return y;
             try { return _picked.DrawElementPage(y, w); }
             catch (Exception ex)
             {
@@ -502,25 +520,34 @@ namespace ForestOverlay.Core
                 Rect grip;
                 bool now = EditRows.GripRow(y, w, on[i], labels[i], out grip);
                 if (now != on[i]) ticked = i;
-                if (e != null && e.type == EventType.MouseDown && e.button == 0 && _orderDrag < 0 && grip.Contains(e.mousePosition))
+                // The mouse in window units (the F2 window draws at its scale: WinPx).
+                if (e != null && e.type == EventType.MouseDown && e.button == 0 && _orderDrag < 0 && grip.Contains(WinPx.Mouse))
                 {
                     _orderDrag = i;
-                    _orderDragY = e.mousePosition.y;
+                    _orderDragY = WinPx.Mouse.y;
                     e.Use();
+                }
+                if (i == _orderDrag && e != null && e.type == EventType.Repaint)
+                {
+                    Color keep = GUI.color;
+                    GUI.color = new Color(UiKit.Accent.r, UiKit.Accent.g, UiKit.Accent.b, 0.18f);
+                    WinPx.DrawTexture(new Rect(0f, y - 2f, w, EditRows.RowH), Texture2D.whiteTexture);
+                    GUI.color = keep;
                 }
                 y += EditRows.RowH;
             }
             if (_orderDrag >= 0 && e != null)
             {
-                if (e.type == EventType.MouseDrag) { _orderDragY = e.mousePosition.y; e.Use(); }
+                if (e.type == EventType.MouseDrag) { _orderDragY = WinPx.Mouse.y; e.Use(); }
                 int slot = EditHudLayout.SlotAt(_orderDragY - EditRows.RowH * 0.5f, top, EditRows.RowH, n);
                 if (e.type == EventType.Repaint && slot != _orderDrag && slot != _orderDrag + 1) EditRows.DropLine(top + slot * EditRows.RowH - 2f, w);
-                if (e.type == EventType.MouseUp)
+                // Released anywhere, inside the window or not, the row lands.
+                if (e.type == EventType.MouseUp || (e.type == EventType.Repaint && !Input.GetMouseButton(0)))
                 {
                     movedFrom = _orderDrag;
                     movedTo = slot;
                     _orderDrag = -1;
-                    e.Use();
+                    if (e.type == EventType.MouseUp) e.Use();
                 }
             }
             return y;

@@ -42,7 +42,7 @@ namespace ForestOverlay.Core
     public sealed partial class HudWidgets
     {
         private const float CardPad = 8f;
-        private const float HandleSize = 12f;
+        private const float EdgeGrab = 6f;   // the picked frame's resize grab (T-0743)
         private const float ValueBase = 16f, LabelBase = 11f;
         // Widget values render at one of THREE font sizes - the smallest at or
         // above the value's size - and are scaled down by GUI.matrix, so a
@@ -314,7 +314,9 @@ namespace ForestOverlay.Core
         private int _dragWidget = -1;      // index into the layout's widgets
         private Vector2 _dragOffset;
         private int _resizeWidget = -1;
-        private float _resizeStartScale, _resizeStartW, _resizeStartMouseX;
+        private float _resizeStartScale, _resizeStartW, _resizeAspect;
+        private Vector2 _resizeStartMouse;
+        private int _resizeEdges;
         private int _pullLine = -1;        // a column value pressed, not yet dragged out
         private Vector2 _pullStart, _pullOffset;
         private Rect[] _rects = new Rect[0];   // each placed value's rect as last drawn
@@ -355,7 +357,7 @@ namespace ForestOverlay.Core
             e.Use();
         }
 
-        /// Draws every placed value; in edit mode also its outline and handle,
+        /// Draws every placed value; in edit mode also its frame while picked,
         /// and takes the mouse. `blocked`: where the F2 window is (clicks there are its).
         public void Draw(HudBuilder hud, Rect blocked)
         {
@@ -447,7 +449,6 @@ namespace ForestOverlay.Core
             // No card (author, 2026-10-05: transparent, like Momentum Mod) and no
             // text shadow (author, 2026-10-11, T-0022); the text gets the game's own
             // dark outline instead (T-0335, CrispText.LabelOutlined).
-            if (Editing) WinPx.Box(rect, GUIContent.none, UiKit.WidgetCard);
             float cy = rect.y + CardPad - 1f;
             float cx = rect.x + CardPad;
             if (slots == 0)
@@ -477,21 +478,20 @@ namespace ForestOverlay.Core
                 }
             }
 
-            if (Editing)
-            {
-                WinPx.Box(rect, GUIContent.none, OutlineFor(ValuesPicked));
-                WinPx.Box(new Rect(rect.xMax - HandleSize, rect.yMax - HandleSize, HandleSize, HandleSize), GUIContent.none, UiKit.Handle);
-            }
+            // The values' page open: a dashed frame, sized from any edge or
+            // corner; otherwise no frame (T-0743, mock rev 3b).
+            if (Editing && (ValuesPicked || _dragWidget == i)) EditRows.DashedFrame(rect);
         }
 
         private void HandleEditEvents(int i, int line, Rect rect, float width, Rect blocked, Event e)
         {
             HudWidgetLayout w = _layout.Widgets[i];
-            Rect handle = new Rect(rect.xMax - HandleSize - 2f, rect.yMax - HandleSize - 2f, HandleSize + 4f, HandleSize + 4f);
+            int edges = ValuesPicked ? EditRows.FrameEdges(rect, e.mousePosition, EdgeGrab) : 0;
             switch (e.type)
             {
                 case EventType.MouseDown:
-                    if (_dragWidget >= 0 || _resizeWidget >= 0 || !rect.Contains(e.mousePosition) || blocked.Contains(e.mousePosition)) return;
+                    if (_dragWidget >= 0 || _resizeWidget >= 0 || blocked.Contains(e.mousePosition)) return;
+                    if (!rect.Contains(e.mousePosition) && edges == 0) return;
                     if (e.button == 1)
                     {
                         Attach(line);
@@ -499,12 +499,14 @@ namespace ForestOverlay.Core
                         return;
                     }
                     if (e.button != 0) return;
-                    if (handle.Contains(e.mousePosition))
+                    if (edges != 0)
                     {
                         _resizeWidget = i;
+                        _resizeEdges = edges;
                         _resizeStartScale = w.Scale;
                         _resizeStartW = width;
-                        _resizeStartMouseX = e.mousePosition.x;
+                        _resizeAspect = rect.height > 0f ? width / rect.height : 1f;
+                        _resizeStartMouse = e.mousePosition;
                     }
                     else
                     {
@@ -527,8 +529,11 @@ namespace ForestOverlay.Core
                     }
                     else if (_resizeWidget == i)
                     {
-                        w.Scale = HudLayout.ScaleFromDrag(_resizeStartScale, _resizeStartW,
-                                                          _resizeStartW + (e.mousePosition.x - _resizeStartMouseX));
+                        // A side edge sizes by the width, the top or bottom by the height.
+                        Vector2 d = e.mousePosition - _resizeStartMouse;
+                        float grow = (_resizeEdges & 1) != 0 ? d.x : (_resizeEdges & 4) != 0 ? -d.x
+                                   : ((_resizeEdges & 2) != 0 ? d.y : -d.y) * _resizeAspect;
+                        w.Scale = HudLayout.ScaleFromDrag(_resizeStartScale, _resizeStartW, _resizeStartW + grow);
                         e.Use();
                     }
                     break;

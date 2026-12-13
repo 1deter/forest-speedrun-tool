@@ -25,7 +25,7 @@ namespace ForestOverlay.Modules
     // - Nothing is drawn while a cursor shows (menus, inventory, the F2
     //   window) - except in Edit HUD, where the tiles can be placed and
     //   light up for trying.
-    // - Set up where it is shown (Edit HUD > Panels), saved in the HUD
+    // - Set up where it is shown (Edit HUD > Inputs), saved in the HUD
     //   profile (@Inputs.On, @Inputs.Layout).
     // - Sampled in Tick (one Input.GetKey per tile, no allocation), drawn on
     //   Repaint only from cached contents. Off = nothing sampled or drawn.
