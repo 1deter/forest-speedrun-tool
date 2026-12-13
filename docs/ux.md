@@ -199,6 +199,26 @@ no sideways scroll), plus:
 40. Does every field label say what its value is, and does a field with a default or empty value stay out (a plugin default like "My spots" is no information)?
 41. Are the kind words the site's own (Community spots, Runners' spots, run spot), and is one word never used for two things ("Category" field vs "Main category" footer)? Judge from the expected JSON in the tests when Discord cannot be rendered, and say so.
 
+## A mock and the game
+
+A mock in `docs/mocks/` is HTML; the plugin draws with Unity 5.6 IMGUI.
+What a browser gives for free and IMGUI does not: smooth diagonal lines
+and curves (a shape drawn from rotated quads has stepped edges at small
+sizes), letter spacing, font weights other than the font's own, glyphs
+outside the game font (arrows, triangles, check marks), shadows,
+gradients, sub-pixel positions, transitions. So:
+- **The builder names the gaps**: a UI task's evidence lists what the
+  mock shows that IMGUI cannot draw the same way and what was drawn
+  instead. A small shape (a chevron, an arrow, a ring) is a texture made
+  once at the size it is shown, not lines rotated every frame.
+- **The tester compares**: an in-game check of a UI task is a screenshot
+  next to the mock at the same size; a difference a runner would notice
+  is a fault on the task, not a new idea for the inbox.
+- **The mock says so**: a new mock keeps to what the game can draw, or
+  marks the part that is a sketch.
+(From the author's review of the dropdown and menu builds, 2026-12-13:
+the mock looked right and the built chevrons did not.)
+
 ## Severity
 
 [Nielsen's severity scale]: **4** blocks a task or loses work; **3** a
