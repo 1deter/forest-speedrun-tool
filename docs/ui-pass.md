@@ -198,7 +198,8 @@ option; an element with nothing to show is drawn with sample numbers and
 says SAMPLE; a ticked value lands in the column (T-0018) and has its own
 page (place, text before / after); what is under the timer's clock is
 one list ordered by dragging; a layout hides the options it does not
-use. Not settled: the resize handle's look. Build: T-0743 (after T-0742).
+use. Sizing (author, rev 3b): no yellow square; the picked element has
+a dashed frame and any edge or corner of it is dragged. Build: T-0743 (after T-0742).
 
 3.4, the input overlay's page (mock rev 3a). **Accepted by the author**
 (2026-12-13: "I like this approach"; rev 2 critiqued by forest-ux, rev 3

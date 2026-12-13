@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ForestOverlay - the Settings tab, mock (T-0712 system 4)</title>
+<!-- T-0712 system 4 (docs/ui-pass.md: 4.1 keys, 4.2 game controls, 4.3 HUD,
+     4.4 theme, 4.5 network and the runner name), revision 1 (2026-12-13).
+     A proposal, nothing decided. The run file's Settings tab, in the
+     fullscreen menu's frame (docs/mocks/T-0622.html rev 10).
+     Today: one scrolling page of folds (Keys open, about 30 key rows each
+     with a "def" button, most "unbound"), a HUD fold that repeats Edit HUD,
+     a theme list with a paragraph per theme.
+     Proposed: the folds become a row of pages under the tab row, the way
+     the Runs tab shows its categories - KEYS, GAME CONTROLS, GENERAL (the
+     practice file adds its own: PERFORMANCE, LOADS, PAINT). No HUD page:
+     everything about the HUD is in Edit HUD now (decisions.md *Edit HUD
+     is a list beside the live element*), and EDIT HUD is already in the
+     frame's top right. KEYS: one row per action, the key at the right;
+     a key that has none shows a dash; a key you changed is yellow with
+     its own reset (no "def" button on every row); click a row and press
+     the key. The "Open ... tab" keys (six rows, all unbound by default)
+     fold into one row. GAME CONTROLS: your extra bindings as rows, ADD A
+     BINDING as two steps (the action, then the press). GENERAL: the
+     runner name, the three update switches, the theme as one row.
+     Each fact once: no describing paragraph; a row's words say what it
+     does. Colours, sizes and spacing follow the frame mock. Names and
+     keys are made up where the real ones do not matter. -->
+<style>
+  :root{--yellow:rgb(227,195,0);--white:#fff;--dim:#c9c9c9;--grey:#7d7d7d;--line:#262626;--red:rgb(235,80,60)}
+  html,body{margin:0;background:#111;color:#ddd;font-family:Montserrat,"Segoe UI",Arial,sans-serif}
+  .bar{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;align-items:center}
+  .bar b{font-size:12px;letter-spacing:.08em;color:#888;margin-right:6px}
+  .bar button{background:#1c1c1c;color:#ccc;border:1px solid #333;padding:7px 11px;font:600 12px Montserrat,"Segoe UI",Arial,sans-serif;letter-spacing:.06em;cursor:pointer}
+  .bar button.on{background:var(--yellow);color:#000;border-color:var(--yellow)}
+  .note{padding:0 12px 10px;font-size:13px;color:#aaa;max-width:1100px;line-height:1.45;min-height:38px}
+  .wrap{position:relative;width:100%;overflow:hidden}
+  .stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#000;overflow:hidden;color:#fff}
+  .stage *{box-sizing:border-box}
+  .tt{position:absolute;left:96px;top:44px;font-size:19px;font-weight:500}
+  .tt span{color:var(--grey);font-size:15px;margin-left:12px}
+  .eh{position:absolute;right:96px;top:44px;font-size:19px;font-weight:500}
+  .tabs{position:absolute;left:96px;top:88px;display:flex;gap:52px;font-size:40px;font-weight:500;color:var(--dim)}
+  .tabs .sel{color:var(--yellow)}
+  .sub{position:absolute;left:96px;right:96px;top:176px;display:flex;gap:26px;font-size:22px;font-weight:500;color:var(--grey);align-items:center}
+  .sub .sel{color:#fff;border-bottom:2px solid var(--yellow);padding-bottom:3px}
+  .sub .rt{margin-left:auto;font-size:16px;color:var(--dim);border:1px solid #444;padding:7px 16px;letter-spacing:.04em}
+  .body{position:absolute;left:96px;top:240px;width:1728px;bottom:110px;overflow:hidden}
+  .cols{display:grid;grid-template-columns:1fr 1fr;column-gap:96px}
+  h3{margin:22px 0 6px;font-size:13px;font-weight:600;letter-spacing:.09em;color:var(--grey)}
+  h3:first-child{margin-top:0}
+  .r{display:flex;justify-content:space-between;align-items:center;height:38px;border-top:1px solid var(--line);font-size:18px;text-transform:uppercase}
+  .r .k{font-weight:600;min-width:120px;text-align:right}
+  .r .k.none{color:#555}
+  .r .k.ch{color:var(--yellow)}
+  .r .rs{font-size:12px;color:var(--grey);letter-spacing:.06em;margin-right:14px;border:1px solid #333;padding:2px 7px}
+  .r.cap{background:rgba(227,195,0,.14);box-shadow:inset 3px 0 0 var(--yellow);padding-left:12px;margin-left:-12px}
+  .r.cap .k{color:var(--yellow);font-size:14px;letter-spacing:.05em}
+  .r .more{color:var(--grey);font-size:14px;letter-spacing:.05em}
+  .seg{display:flex;gap:4px}
+  .seg span{border:1px solid #333;padding:5px 12px;font-size:14px;font-weight:600;letter-spacing:.04em;color:#ccc}
+  .seg span.on{background:var(--yellow);border-color:var(--yellow);color:#000}
+  .ck{display:inline-block;width:18px;height:18px;border:1px solid #555}
+  .ck.on{background:var(--yellow);border-color:var(--yellow)}
+  .box{border:1px solid #444;width:300px;height:30px;line-height:28px;padding:0 10px;font-size:16px;text-transform:none}
+  .btn{border:1px solid #444;padding:6px 14px;font-size:14px;font-weight:600;letter-spacing:.05em;color:#fff}
+  .w1{max-width:816px}
+  .back{position:absolute;left:96px;bottom:44px;font-size:24px;font-weight:500}
+  .back span{border:1px solid #666;font-size:12px;padding:3px 7px;margin-right:16px;color:var(--dim);vertical-align:3px}
+  .pick{border:1px solid var(--yellow);background:#080808;margin-top:6px}
+  .pick div{height:34px;line-height:34px;padding:0 12px;font-size:16px;text-transform:uppercase;color:var(--dim)}
+  .pick div.s{color:#fff;background:rgba(255,255,255,.06)}
+</style>
+</head>
+<body>
+<div class="bar"><b>SCREEN</b>
+  <button data-s="keys">KEYS</button>
+  <button data-s="rebind">KEYS: REBINDING</button>
+  <button data-s="controls">GAME CONTROLS</button>
+  <button data-s="add">GAME CONTROLS: ADDING</button>
+  <button data-s="general">GENERAL</button>
+  <button data-s="practice">WITH THE PRACTICE FILE</button>
+</div>
+<div class="note" id="note"></div>
+<div class="wrap" id="wrap"><div class="stage" id="stage">
+  <div class="tt">FOREST OVERLAY<span>V0.24.465</span></div><div class="eh">EDIT HUD</div>
+  <div class="tabs" id="tabs"></div>
+  <div class="sub" id="sub"></div>
+  <div class="body" id="body"></div>
+  <div class="back"><span>ESC</span>BACK</div>
+</div></div>
+<script>
+var N={
+ keys:"Proposed: the folds become pages under the tab row. KEYS fits one screen in two columns. A key you changed is yellow with its own RESET; a key with none shows a dash. The six 'open a tab' keys are one row that opens.",
+ rebind:"Click a row and press the key. Esc cancels, Backspace clears it. If the key is taken, the row says by what and asks before it moves.",
+ controls:"Your extra bindings for the game's own actions (scroll to jump, and so on). One row each, REMOVE at the right; the game's own controls stay as they are.",
+ add:"ADD A BINDING is two steps in place: pick the action (type to narrow), then press the key, mouse button or wheel.",
+ general:"The runner name, the update switches and the theme, one row each. No HUD page: everything about the HUD is in Edit HUD, top right.",
+ practice:"With the practice file loaded, its own pages join the row (and its tabs join the tab row). Shown here: KEYS gains the practice group."
+};
+function r(t,k,c){return '<div class="r'+(c=='cap'?' cap':'')+'"><span>'+t+'</span><span>'+(c=='ch'?'<span class="rs">RESET</span>':'')+'<span class="k'+(k=='-'?' none':'')+(c=='ch'?' ch':'')+'">'+(k=='-'?'&mdash;':k)+'</span></span></div>'}
+function row(t,right){return '<div class="r"><span>'+t+'</span>'+right+'</div>'}
+function seg(a,on){var h='<span class="seg">';for(var i=0;i<a.length;i++)h+='<span'+(a[i]==on?' class="on"':'')+'>'+a[i]+'</span>';return h+'</span>'}
+function keys(s){var cap=s=='rebind',p=s=='practice';
+ var L='<h3>RUNS</h3>'+r('Start / restart the run','F7 <span style="color:var(--grey);font-size:13px">HOLD</span>')+r('Abort run','[')+(cap?r('Manual split / finish','PRESS A KEY &middot; ESC CANCELS','cap'):r('Manual split / finish','F12'))+r('Next comparison','-')+r('Hide / show the results','F3')+r('View the run on the website','F4')+r('Replay camera','V','ch')
+  +'<h3>FREE TIMER</h3>'+r('Start / stop','F8')+r('Reset','F9')+r('Split','\\');
+ var R='<h3>OVERLAY</h3>'+r('Open Forest Overlay','F2')+r('Hide / show the HUD','F5')+r('Search','/')+'<div class="r"><span>Open a tab</span><span class="more">6 KEYS, NONE SET &rsaquo;</span></div>'
+  +'<h3>HOLD TO RESTART</h3>'+row('Hold time',seg(['0.3 S','0.5 S','0.8 S','1 S'],'0.5 S'))
+  +(p?'<h3>PRACTICE</h3>'+r('Save spot here','F6')+r('Restart the selected spot','R','ch')+r('Restart from checkpoint','T','ch')+r('Freecam','NUM *')+r('Paint (hold)','MOUSE 4')+r('Erase paint (hold)','MOUSE 5')+r('Undo paint','X'):'');
+ return '<div class="cols"><div>'+L+'</div><div>'+R+'</div></div>'}
+function controls(s){var add=s=='add';
+ return '<div class="w1">'+'<h3>YOUR EXTRA BINDINGS</h3>'+row('Jump','<span><span class="k" style="font-weight:600;margin-right:18px">WHEEL DOWN</span><span class="btn">REMOVE</span></span>')+row('Crouch','<span><span class="k" style="font-weight:600;margin-right:18px">MOUSE 4</span><span class="btn">REMOVE</span></span>')
+  +(add?'<div class="r cap"><span><span class="box" style="display:inline-block;width:260px;vertical-align:middle">li</span></span><span class="k" style="color:var(--yellow);font-size:14px;letter-spacing:.05em">1 PICK THE ACTION &middot; 2 PRESS THE KEY</span></div><div class="pick" style="width:290px"><div class="s">Lighter</div><div>Light fire</div><div>Climb</div></div>'
+       :'<div class="r"><span></span><span class="btn">ADD A BINDING</span></div>')+'</div>'}
+function general(){return '<div class="w1"><h3>RUNNER</h3>'+row('Name','<span class="box">deter</span>')
+ +'<h3>UPDATES</h3>'+row('Check online at startup','<span class="ck on"></span>')+row('Refresh lists automatically','<span class="ck on"></span>')+row('Test versions','<span class="ck"></span>')
+ +'<h3>LOOK</h3>'+row('Theme',seg(['PLAIN','WARM','MOCHA','FRAPPE'],'PLAIN'))+'</div>'}
+function show(s){
+ if(!N[s])s='keys';var q=function(i){return document.getElementById(i)};
+ var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
+ q('note').textContent=N[s];var p=s=='practice';
+ var T=p?['PRACTICE','MAP','RUNS','INVENTORY','100%','DEATHS','VIEWS','SETTINGS','UPDATES']:['RUNS','INVENTORY','100%','DEATHS','SETTINGS','UPDATES'];
+ q('tabs').style.fontSize=p?'30px':'40px';q('tabs').style.gap=p?'34px':'52px';
+ q('tabs').innerHTML=T.map(function(t){return '<span'+(t=='SETTINGS'?' class="sel"':'')+'>'+t+'</span>'}).join('');
+ var P=['KEYS','GAME CONTROLS','GENERAL'];if(p)P=P.concat(['PERFORMANCE','LOADS','PAINT']);
+ var cur=(s=='controls'||s=='add')?'GAME CONTROLS':s=='general'?'GENERAL':'KEYS';
+ q('sub').innerHTML=P.map(function(t){return '<span'+(t==cur?' class="sel"':'')+'>'+t+'</span>'}).join('')+(cur=='KEYS'?'<span class="rt">RESET ALL KEYS</span>':'');
+ q('body').innerHTML=cur=='KEYS'?keys(s):cur=='GENERAL'?general():controls(s);
+}
+function fit(){var w=document.getElementById('wrap'),k=w.clientWidth/1920;document.getElementById('stage').style.transform='scale('+k+')';w.style.height=(1080*k)+'px'}
+var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){show(this.getAttribute('data-s'))};
+window.onhashchange=function(){show(location.hash.slice(1))};window.onresize=fit;fit();show(location.hash?location.hash.slice(1):'keys');
+</script>
+</body>
+</html>
