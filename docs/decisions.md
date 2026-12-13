@@ -618,6 +618,24 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   describes what ships. Still open with the author (ui-pass.md): how a
   runner is told why a run is not valid, and what a practice session
   shows in their place (rule 12 keeps a label).
+  Answers the same day (mock `docs/mocks/T-0712-hud.html`):
+  - **Practice says PRACTICE in the title, and nothing else.** Whenever
+    the practice file is installed the title line reads FOREST OVERLAY
+    PRACTICE; the practice tool shows no practice warnings (no ON NOW
+    flags, no marker lines). The run file holds no feature that could
+    cheat a run, so it needs no such flags by design; the Dev build's
+    test bridge is an edge case no runner meets. This is rule 12's
+    label from here on. Naming a switch that is on (god mode on a
+    survival spot) is not needed; a spot forcing settings from its
+    start state's conditions is an idea, not a decision (inbox).
+  - **The centre Speed value leaves the default** ("a bad habit of mine
+    from Momentum Mod"); it stays in Edit HUD.
+  - **The timer and its splits show by themselves** while a run is
+    armed or running.
+  - **Why a run is not valid: undecided.** A line at the moment risks
+    a distracting false alarm, a pause to re-read it does not exist in
+    a Forest run, and a wider code box for the whole run is not wanted
+    either; the mock shows the options.
 - **Edit HUD snapping** (author, 2026-10-11, T-0020): a dragged piece (a
   placed value, the column, the splits / results panels) snaps within ~8
   px to the screen's 25 / 50 / 75 % lines and to the other pieces' edges

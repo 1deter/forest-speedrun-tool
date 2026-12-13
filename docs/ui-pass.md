@@ -90,24 +90,26 @@ says otherwise.
 | 1.6 The input overlay: key, mouse and wheel tiles (`Modules/InputOverlayModule`) | todo. Labels at three sizes, the long ones unreadable | I-0062, T-0302 |
 
 **The author's direction for this system** (2026-12-13; decisions.md
-*A lean HUD by default*). Decided: functional minimalism - by default
-the HUD is the title line and the rest of the screen is vanilla; extra
-values are a runner's own choice in Edit HUD; the orange lines in the
-game's bottom-left messages (1.4) are sunset; the small status text
-under the title ("no timed segment selected") goes. Open, in review
-with the author:
-- How a runner learns why a run is not valid. Proposed: the reason as
-  a notice at the moment the run turns invalid (and at the start for a
-  cause known then, e.g. ModAPI), "RUN n - NOT VALID" staying at the
-  top, every reason on the results panel and in the report. Where a
-  category draws no code box, the NOT VALID line is drawn alone.
-- What practice shows once the lines are gone. Proposed: one tag after
-  the title's version (PRACTICE), drawn even when the HUD is hidden;
-  a switch that changes the game (god mode, item caps) named beside it
-  only while it is on.
-- Whether the default keeps the centre Speed value, and whether the
-  timer / splits show by themselves while a run is armed or running.
-- A value a runner placed that has nothing to show: a dash, not gone.
+*A lean HUD by default*; mock `docs/mocks/T-0712-hud.html`). Decided:
+- By default the HUD is the title line; the rest of the screen is
+  vanilla. No centre Speed, no status text under the title ("no timed
+  segment selected"). More values are the runner's choice in Edit HUD.
+- The orange lines in the game's bottom-left messages (1.4) go.
+- With the practice file installed the title reads FOREST OVERLAY
+  PRACTICE; practice shows no other warnings.
+- The timer and splits show by themselves while a run is armed or
+  running.
+
+Open, in review with the author:
+- How a runner learns why a run is not valid: the mock's options A
+  (told once, 5 s), B (a small third line inside the code box, same
+  width, for the rest of the run), C (only NOT VALID in play). In all
+  three a cause known before the run is said beside PLAY and the
+  results panel lists every reason. Where a category draws no code
+  box, the NOT VALID lines are drawn alone.
+- A value a runner placed in Edit HUD that has nothing to show (Delta
+  before the first split): a dash, or hidden until it has a value.
+
 Measured on the 2026-12-13 shots (`tasks/notes/shots/2026-12-13-t0712-hud-*`
 on branch claude/project-thread-rd5sbl): title capitals 14 px at 1080p
 (10 px at 1366x768); the status text about 9 px (5-6 px), half of ux.md
@@ -223,3 +225,5 @@ dropped at its frame.
   re-look, then 1.1.
 - 2026-12-13 - system 1 in review: the author's direction recorded
   above its table, options put to him.
+- 2026-12-13 - system 1: practice title, default without Speed, timer
+  by itself decided; mock rev 1 for the not-valid reason.
