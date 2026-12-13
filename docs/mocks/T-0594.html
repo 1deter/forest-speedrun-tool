@@ -64,7 +64,23 @@
      Revision 6 (2026-12-13), the author's review of rev 5 ("really good"):
      the category list's columns are tightened the same way - RECORD, BY,
      MY BEST and RUNS sit together at the right, RUNS only as wide as its
-     numbers (rev 5 left dead space right of it). -->
+     numbers (rev 5 left dead space right of it).
+     Revision 7 (2026-12-13), the author's rule for every table, replacing
+     the hand-tuned widths of revs 5-6: a column of numbers / short facts
+     is exactly as wide as its longest text (heading or value) plus one
+     fixed gap (28 units) at its right - the last column too, so nothing
+     touches the right edge and every gap between columns is the same.
+     The name column takes the rest. Applied to the category list, the
+     board and the picked run. Also, from the ideas he okayed: a category
+     that cannot be run yet is grey on the list with a short reason; the
+     runner's rank beside MY BEST; the last-played category marked (a
+     switch: a grey LAST PLAYED tag, a yellow bar, or nothing); Up / Down
+     and Enter work on the list (gamepad: stick and A). Difficulty and
+     spawn are remembered per category (nothing to draw).
+     Revision 8 (2026-12-13), final: rev 7 okayed ("amazing"); the
+     last-played mark is the grey LAST PLAYED tag (its switch is gone);
+     every category's rules are written out in full - none refers to
+     another category's (VR% said "same start and end as Any%"). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
@@ -114,21 +130,24 @@
   .sect { font-weight: 500; font-size: 20px; color: var(--yellow); display: flex; align-items: baseline; gap: 22px; height: 32px; white-space: nowrap; }
   .sect span { font-size: 13px; color: var(--grey); letter-spacing: .04em; padding-bottom: 2px; border-bottom: 2px solid transparent; }
   .sect span.sel { color: var(--white); border-bottom-color: var(--yellow); }
-  .head, .entry { display: grid; grid-template-columns: 40px 1fr 104px 84px; align-items: center; padding: 0 14px; }
+  .tb { display: grid; } .tb > * { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+  .tb > * > span { padding-right: 28px; white-space: nowrap; } /* the rule: longest text + one gap */
+  .tb.b4 { grid-template-columns: max-content 1fr max-content max-content; } .tb.s4 { grid-template-columns: 1fr max-content max-content max-content; } .tb.l5 { grid-template-columns: 1fr max-content max-content max-content max-content; }
+  .head, .entry { padding: 0 0 0 14px; }
   .head { font-size: 11px; color: var(--grey); letter-spacing: .08em; height: 30px; }
   .entry { height: 30px; font-size: 13px; color: var(--dim); border-top: 1px solid var(--rule); font-variant-numeric: tabular-nums; text-transform: uppercase; }
   .entry.pk { background: rgba(255,255,255,0.08); box-shadow: inset 3px 0 0 var(--yellow); color: var(--white); }
   .entry.you { background: rgba(227,195,0,0.10); color: var(--white); }
   .entry .d { color: var(--red); }
   .board { border-bottom: 1px solid var(--rule); }
-  .more { text-align: right; font-size: 14px; font-weight: 500; color: var(--white); letter-spacing: .04em; margin-top: 12px; }
+  .more { text-align: right; line-height: 18px; height: 18px; font-size: 14px; font-weight: 500; color: var(--white); letter-spacing: .04em; margin-top: 12px; }
   .ptitle { font-size: 20px; font-weight: 500; color: var(--white); display: flex; align-items: baseline; gap: 12px; height: 32px; white-space: nowrap; }
   .ptitle b { color: var(--yellow); font-weight: 500; } .ptitle i { font-style: normal; font-size: 12px; color: var(--grey); font-weight: 400; }
-  .shead, .split { display: grid; grid-template-columns: 1fr 104px 104px 84px; align-items: center; padding: 0 14px; }
+  .shead, .split { padding: 0 0 0 14px; }
   .shead { font-size: 11px; color: var(--grey); letter-spacing: .08em; height: 30px; }
   .split { height: 30px; font-size: 13px; color: var(--dim); border-top: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
   .split .g { color: var(--green); } .split .r { color: var(--red); }
-  .pacts { display: flex; gap: 30px; font-size: 14px; font-weight: 500; color: var(--white); letter-spacing: .04em; margin-top: 12px; }
+  .pacts { display: flex; gap: 30px; line-height: 18px; height: 18px; font-size: 14px; font-weight: 500; color: var(--white); letter-spacing: .04em; margin-top: 12px; }
   .rules { font-size: 13px; color: var(--dim); line-height: 1.55; }
   .rules b { color: var(--grey); font-weight: 400; font-size: 11px; letter-spacing: .08em; display: block; margin-bottom: 2px; }
   .ruleslink { font-size: 13px; font-weight: 500; color: var(--white); letter-spacing: .04em; cursor: pointer; white-space: nowrap; }
@@ -152,13 +171,19 @@
   .crow.sel em { color: var(--dim); }
 
   /* ---- C: the category list as its own page ---- */
-  .lhead, .lrow { display: grid; grid-template-columns: 1fr 112px 196px 112px 40px; align-items: center; padding: 0; }
+  .lhead, .lrow { padding: 0; }
   .lhead { font-size: 11px; color: var(--grey); letter-spacing: .08em; height: 30px; }
   .lrow { height: 38px; font-size: 16px; font-weight: 500; color: var(--dim); border-top: 1px solid var(--rule); text-transform: uppercase; cursor: pointer; font-variant-numeric: tabular-nums; }
   .lrow:hover { background: rgba(255,255,255,0.06); color: var(--white); }
   .lrow span + span { font-size: 13px; font-weight: 400; }
   .lrow .mine { color: var(--white); } .lrow .none { color: var(--grey); }
-  .lhead b { font-size: 20px; font-weight: 500; color: var(--yellow); letter-spacing: 0; } .lhead { height: 40px; align-items: end; padding-bottom: 9px; } .lhead.second { margin-top: 30px; }
+  .lrow i { font-style: normal; color: var(--grey); font-size: 11px; font-weight: 400; letter-spacing: .06em; margin-left: 12px; }
+  .lrow .mine i { font-size: 13px; letter-spacing: 0; margin-left: 10px; }
+  .lrow.off, .lrow.off:hover { color: var(--grey); background: none; }
+  .lrow.kf { background: rgba(255,255,255,0.06); color: var(--white); }
+  .lrow.lastbar { box-shadow: -17px 0 0 -14px var(--yellow); }
+  .l5 .board0 { border-bottom: 1px solid var(--rule); }
+  .lhead > b { padding-right: 28px; } .lhead b { font-size: 20px; font-weight: 500; color: var(--yellow); letter-spacing: 0; } .lhead { height: 40px; align-items: end; padding-bottom: 9px; } .lhead.second { margin-top: 30px; }
   .crumb { font-size: 13px; font-weight: 500; color: var(--white); letter-spacing: .04em; cursor: pointer; white-space: nowrap; }
   .crumb:hover { color: var(--hover); }
 
@@ -184,7 +209,7 @@
 </style>
 </head>
 <body>
-<h1>Starting a run in as few clicks as possible - mock, revision 6</h1>
+<h1>Starting a run in as few clicks as possible - mock, revision 8 (okayed)</h1>
 <p class="sub">The Runs tab of the fullscreen menu: pick a category, see its board and info, press PLAY; the game loads you in and the timer waits for the start condition.
 Click categories and PLAY in the frame. <span class="mock">Runner names, times, run counts and the rules wording are made up; the categories are speedrun.com's ten.</span></p>
 
@@ -207,7 +232,21 @@ Click categories and PLAY in the frame. <span class="mock">Runner names, times, 
 </div></div>
 
 <div class="notes">
-<b>New in revision 6 (your review of revision 5)</b>
+<b>Revision 8, okayed</b>
+<ul>
+  <li>Every category's rules are written out in full; none points at another category's rules (open VR%).</li>
+  <li>The last-played category is marked with the grey LAST PLAYED tag.</li>
+</ul>
+<b>Revision 7</b>
+<ul>
+  <li><b>One spacing rule for every table</b> (yours): each column of numbers or short facts is exactly as wide as its longest text, heading included, plus one fixed gap at its right. The last column gets the gap too, so nothing touches the right edge, and the space between any two columns is the same. The name column takes what is left. It is applied to the category list, the board and the picked run; the code measures it, nobody tunes widths by hand.</li>
+  <li><b>A category that cannot be run yet</b> is grey on the list with NOT IN THE TOOL YET after its name (VR% here; the build does this for any category whose start or end is not built). Its page says the same where PLAY would be.</li>
+  <li><b>Your rank</b> sits beside MY BEST on the list, in grey.</li>
+  <li><b>The last-played category</b> (Any% here) has a mark; a grey LAST PLAYED tag after its name (decided; the yellow bar was hard to read as anything).</li>
+  <li><b>Keyboard and gamepad</b>: Up / Down move through the list, Enter (A) opens the category, Enter (A) on its page plays, Backspace or Esc (B) goes back to the list.</li>
+  <li>Difficulty and plane spawn are remembered for each category separately.</li>
+</ul>
+<b>Revision 6</b>
 <ul>
   <li>On the category list, RECORD, BY, MY BEST and RUNS sit together at the right in tight columns; RUNS ends at the page's right edge with no dead space.</li>
 </ul>
@@ -250,7 +289,7 @@ const CATS = [
   { n: "Co-op Any%", g: 0, wr: "8:40.100", by: "TIMMYRUN + RAFT", my: null, runs: 37, coop: 1, diff: ["NORMAL","HARD","PEACEFUL"], rules: ["Each player starts on their own first input. The team's time is the longest.", "Ends when your screen shows every player at the end panel (2/2).", "Every player runs the tool."] },
   { n: "Any% Glitchless", g: 0, wr: "31:07.900", by: "LIZARD_TTV", my: "36:20.050", runs: 58, diff: ["NORMAL","HARD","PEACEFUL"], rules: ["Starts on your first input.", "Ends when the E prompt disappears at the end panel, as the cutscene starts.", "No glitches or out of bounds."] },
   { n: "Coop Glitchless Any%", g: 0, wr: "29:44.600", by: "YEW_ANY + STICK42", my: null, runs: 12, coop: 1, diff: ["NORMAL","HARD","PEACEFUL"], rules: ["Each player starts on their own first input. The team's time is the longest.", "Ends when your screen shows every player at the end panel (2/2).", "No glitches or out of bounds."] },
-  { n: "VR%", g: 0, wr: "14:02.700", by: "SAPLINGFAN", my: null, runs: 9, no: "VR% CANNOT BE RUN WITH THE TOOL YET", diff: ["NORMAL"], rules: ["Same start and end as Any%, played in the VR version."] },
+  { n: "VR%", g: 0, wr: "14:02.700", by: "SAPLINGFAN", my: null, runs: 9, no: "NOT IN THE TOOL YET", diff: ["NORMAL"], rules: ["Starts on your first input.", "Ends when the E prompt disappears at the end panel, as the cutscene starts.", "Played in the VR version of the game.", "Every glitch allowed."] },
   { n: "100%", g: 0, wr: "1:58:31.000", by: "CANNIBALMAIN", my: null, runs: 21, diff: ["NORMAL","HARD","PEACEFUL"], rules: ["Starts on your first input.", "Both endings: the shutdown first, then the plane.", "Ends when the E prompt disappears at the plane panel, as the cutscene starts.", "Every required item must be held at the end, and the to-do list done.", "The list is on the 100% tab."] },
   { n: "Bathrobe%", g: 1, wr: "0:48.250", by: "RAFT", my: "0:55.700", runs: 44, diff: ["CREATIVE","PEACEFUL","NORMAL","HARD"], rules: ["Starts on your first input.", "Ends when you put on the bathrobe."] },
   { n: "Shark%", g: 1, wr: "0:19.900", by: "DETER_OTHER", my: null, runs: 30, diff: ["CREATIVE","PEACEFUL","NORMAL","HARD"], rules: ["Starts on your first input.", "Ends when the shark ragdolls."] },
@@ -258,8 +297,9 @@ const CATS = [
 ];
 const GROUPS = ["FULL GAME", "MISCELLANEOUS"];
 const RUNNERS = ["BIRCHWOOD","KELVINER","TIMMYRUN","CANNIBALMAIN","LIZARD_TTV","RAFT","YEW_ANY","SAPLINGFAN","STICK42"];
-const Q = {};
-let cat = 0, cpage = "list", rulesOpen = false;
+const Q = { last: "tag" }; const last = 1; // the category played last (made up)
+CATS.forEach((c, i) => c.rank = [16, 23, 0, 9, 0, 0, 0, 12, 0, 0][i]);
+let cat = 0, cpage = "list", rulesOpen = false, kf = -1;
 
 function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("show"), 2600); }
 function secs(t) { return t.split(":").reduce((a, x) => a * 60 + parseFloat(x), 0); }
@@ -271,9 +311,9 @@ function board(c, rows, area) {
     const t = base * (1 + i * 0.012), names = i === 0 ? c.by : RUNNERS[(i + cat) % RUNNERS.length] + (c.coop ? " + " + RUNNERS[(i + cat + 3) % RUNNERS.length] : "");
     h += `<div class="entry ${i === 0 ? "pk" : ""}"><span>${i + 1}</span><span>${names}</span><span>${fmt(t)}</span><span class="d">${my ? "+" + fmt(my - t) : ""}</span></div>`;
   }
-  if (my) h += `<div class="entry you"><span>${rows + 7}</span><span>YOU</span><span>${c.my}</span><span></span></div>`;
+  if (my) h += `<div class="entry you"><span>${c.rank}</span><span>YOU</span><span>${c.my}</span><span></span></div>`;
   return `<div class="sect">BOARD <span class="sel">TOP TIMES</span><span>RECENT</span><span>MY RUNS</span></div>
-    <div class="tarea" style="height:${(area + 2) * 30 + 1}px"><div class="head"><span>#</span><span>RUNNER</span><span>TIME</span><span>DELTA</span></div><div class="board">${h}</div></div>
+    <div class="tarea" style="height:${(area + 2) * 30 + 1}px"><div class="tb b4 board"><div class="head"><span>#</span><span>RUNNER</span><span>TIME</span><span>DELTA</span></div>${h}</div></div>
     <div class="more">ALL ${c.runs} RUNS ON THE WEBSITE &#8599;</div>`;
 }
 function picked(c, rows, area) {
@@ -281,7 +321,7 @@ function picked(c, rows, area) {
   for (let i = 1; i <= rows; i++) { const a = base * i / rows, b = my ? my * i / rows * (i % 2 ? 0.97 : 1.02) : null, d = b ? b - a : null;
     h += `<div class="split"><span>SPLIT ${i}</span><span>${fmt(a)}</span><span>${b ? fmt(b) : "-"}</span><span class="${d === null ? "" : d < 0 ? "g" : "r"}">${d === null ? "" : (d < 0 ? "-" : "+") + fmt(Math.abs(d))}</span></div>`; }
   return `<div class="ptitle"><b>#1</b>${c.by}<i>2026-12-12 &middot; #1 WHEN SET</i></div>
-    <div class="tarea" style="height:${(area + 2) * 30 + 1}px"><div class="shead"><span>SPLIT</span><span>THEM</span><span>MY BEST</span><span>SEGMENT</span></div><div class="board">${h}</div></div>
+    <div class="tarea" style="height:${(area + 2) * 30 + 1}px"><div class="tb s4 board"><div class="shead"><span>SPLIT</span><span>THEM</span><span>MY BEST</span><span>SEGMENT</span></div>${h}</div></div>
     <div class="pacts"><span>COMPARE</span><span>WATCH</span></div>`;
 }
 function rules(c) { return `<div class="rules"><b>RULES</b>${c.rules.join("<br>")}</div>`; }
@@ -294,9 +334,12 @@ function playBtn(c) { return c.no ? `<div class="play no">${c.no}</div>` : `<div
 function render() {
   const c = CATS[cat], el = $("content"); let h = "";
   if (cpage === "list") {
+    h = `<div class="tb l5">`;
     GROUPS.forEach((g, gi) => {
-      h += `<div class="lhead ${gi ? "second" : ""}"><b>${g}</b><span>RECORD</span><span>BY</span><span>MY BEST</span><span>RUNS</span></div><div class="board">` +
-        CATS.map((x, i) => x.g === gi ? `<div class="lrow" data-c="${i}"><span>${x.n}</span><span>${x.wr}</span><span>${x.by}</span><span class="${x.my ? "mine" : "none"}">${x.my || "NO RUN YET"}</span><span>${x.runs}</span></div>` : "").join("") + `</div>`; });
+      h += `<div class="lhead ${gi ? "second" : ""}"><b>${g}</b><span>RECORD</span><span>BY</span><span>MY BEST</span><span>RUNS</span></div>` +
+        CATS.map((x, i) => x.g === gi ? `<div class="lrow ${x.no ? "off" : ""} ${i === kf ? "kf" : ""} ${i === last && Q.last === "bar" ? "lastbar" : ""}" data-c="${i}"><span>${x.n}${x.no ? "<i>NOT IN THE TOOL YET</i>" : i === last && Q.last === "tag" ? "<i>LAST PLAYED</i>" : ""}</span><span>${x.wr}</span><span>${x.by}</span><span class="${x.my ? "mine" : "none"}">${x.my ? x.my + "<i>#" + x.rank + "</i>" : "NO RUN YET"}</span><span>${x.runs}</span></div>` : "").join("") +
+        `<div class="board0"></div>`; });
+    h += `</div>`;
   } else {
     const n = Math.max(4, Math.floor((586 - 262) / 30)), ns = c.g === 1 ? 3 : cat % 2 ? n + 1 : 6; // splits: fewer than the board on some categories
     h = `<div class="crumb" id="crumb" style="line-height:16px;margin-top:-15px;width:fit-content">&lsaquo; CATEGORIES</div>
@@ -310,6 +353,7 @@ function render() {
   el.innerHTML = h;
 }
 document.querySelectorAll(".qbar button").forEach(b => b.onclick = () => {
+  if (b.dataset.q) { Q[b.dataset.q] = b.dataset.v; cpage = "list"; document.querySelectorAll(`.qbar button[data-q="${b.dataset.q}"]`).forEach(x => x.classList.toggle("on", x === b)); return render(); }
   const g = b.dataset.go; rulesOpen = g === "rules";
   if (g === "list") cpage = "list"; else { cat = g === "rules" ? 0 : +g; cpage = "page"; } render();
 });
@@ -317,13 +361,22 @@ $("frame").addEventListener("click", e => {
   if (rulesOpen) { if (!e.target.closest("#rpanel") || e.target.closest("#rc")) { rulesOpen = false; render(); } return; } // the panel takes every click
   if (e.target.id === "rb") { rulesOpen = true; return render(); }
   const c = e.target.closest("[data-c]");
-  if (c) { cat = +c.dataset.c; cpage = "page"; return render(); }
+  if (c) { cat = +c.dataset.c; cpage = "page"; kf = -1; return render(); }
   if (e.target.id === "crumb") { cpage = "list"; return render(); }
   if (e.target.id === "play") { const k = CATS[cat];
     return toast(k.coop ? "the menu closes and the game's own lobby opens at this difficulty; each player's timer waits for their first input"
       : "the menu closes, the game loads you in, the timer waits for " + ("your first input")); }
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && rulesOpen) { rulesOpen = false; render(); } });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && rulesOpen) { rulesOpen = false; return render(); }
+  if (cpage === "list") {
+    if (e.key === "ArrowDown") kf = Math.min(CATS.length - 1, kf + 1); else if (e.key === "ArrowUp") kf = Math.max(0, kf - 1);
+    else if (e.key === "Enter" && kf >= 0) { cat = kf; cpage = "page"; } else return;
+  } else if (e.key === "Backspace" || e.key === "Escape") { cpage = "list"; kf = cat; }
+  else if (e.key === "Enter" && !CATS[cat].no) toast("PLAY (gamepad A): the menu closes and the game loads you in");
+  else return;
+  e.preventDefault(); render();
+});
 function fit() { const w = $("fit").parentNode.clientWidth - 34, s = Math.min(1, w / 1422); $("frame").style.zoom = s; $("fit").style.width = 1422 * s + "px"; $("fit").style.height = 800 * s + "px"; }
 addEventListener("resize", fit); fit(); render();
 </script>
