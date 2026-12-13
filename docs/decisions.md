@@ -1665,7 +1665,10 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   and rows start at the tabs' left edge; the board keeps the okayed
   menu's vertical divider (a T with the line above) and its two action
   lines (ALL n RUNS ON THE WEBSITE, COMPARE / WATCH) sit level whatever
-  the number of splits. This replaces the category row on top, so T-0690's
+  the number of splits. Revs 4-6 (same day): rule lines only between
+  rules; even gaps from RUNS down to BOARD; every table's columns
+  grouped - names leftmost, numbers together rightmost, tight and the
+  same widths; rev 6 is the design to build. This replaces the category row on top, so T-0690's
   shrink-then-wrap is no longer needed once this is built.
 - **100% needs both endings and ends at the plane** (author, 2026-12-13,
   after asking the admin on the Discord; T-0645): a 100% run does both
@@ -1675,8 +1678,10 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   standard rule (the E prompt disappears, `end-button-crash`), with the
   ruling's list held and the To Do List done. This replaces the entry
   above (an assumption made before the admin's answer); "everything
-  held, a dropped item does not count" still stands. Open again: what
-  happens when the plane panel is confirmed with something missing.
+  held, a dropped item does not count" still stands. The plane panel
+  confirmed with something missing or not held: the run finishes and is
+  judged red "not 100%" with what was missing, off the 100% board
+  (author, 2026-12-13, card).
   The route order is the author's reading of the admin's answer; that
   the plane panel can still be used after the shutdown is to be
   confirmed from the game (rule 7).
