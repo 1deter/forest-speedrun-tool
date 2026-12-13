@@ -932,7 +932,8 @@ board page shows all of it.
   `speedrun_runs` (run id, category, players as JSON `{id, name}` - id `""`
   for a guest -, time ms, date, weblink). Only `verified` runs; a failed
   read is logged and keeps the stored rows; a source speedrun.com no longer
-  lists has its rows cleared. The API shape in the code and
+  lists has its rows cleared (an empty list is a failed read and clears
+  nothing); a category whose `src =` source is removed ranks none in. The API shape in the code and
   tests is from speedrun.com's docs, not a recorded response (the build
   container cannot reach speedrun.com): the first live poll is the proof.
   The pure `SpeedrunRuns.Merge` ranks them in with the tool bests: one row

@@ -182,6 +182,8 @@ CREATE INDEX IF NOT EXISTS speedrun_runs_category ON speedrun_runs (category_id)
         if (wanted.Count == 0) return done;
         var targets = Targets(await Get(http, "https://www.speedrun.com/api/v1/games/" + Categories.SpeedrunGame + "/categories?embed=variables"))
             .ToDictionary(t => t.Src, t => t);
+        // An empty list is a broken read, not every category gone: keep the stored runs.
+        if (targets.Count == 0) throw new InvalidDataException("speedrun.com listed no categories");
         Exception first = null;
         foreach (var cat in wanted)
         {

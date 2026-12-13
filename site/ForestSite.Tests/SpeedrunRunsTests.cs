@@ -84,13 +84,13 @@ public sealed class SpeedrunRunsTests : IDisposable
     {
         public readonly List<string> Urls = new();
         public bool Fail;
-        public bool Gone;   // speedrun.com no longer lists cat1
+        public bool Gone, Empty;   // speedrun.com no longer lists cat1
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             string url = request.RequestUri!.ToString();
             Urls.Add(url);
             if (Fail) return Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
-            string body = url.Contains("/leaderboards/") ? Leaderboard : Gone ? @"{ ""data"": [] }" : @"{ ""data"": [
+            string body = url.Contains("/leaderboards/") ? Leaderboard : Empty ? @"{ ""data"": [] }" : Gone ? @"{ ""data"": [ { ""id"": ""cat9"", ""type"": ""per-game"", ""variables"": { ""data"": [] } } ] }" : @"{ ""data"": [
               { ""id"": ""cat1"", ""type"": ""per-game"", ""variables"": { ""data"": [
                 { ""id"": ""var1"", ""is-subcategory"": true, ""values"": { ""values"": { ""val1"": { ""label"": ""Normal"" } } } } ] } } ] }";
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body, Encoding.UTF8, "application/json") });
@@ -131,6 +131,12 @@ public sealed class SpeedrunRunsTests : IDisposable
         var gone = await src.Poll(http, categories);
         Assert.Equal(new[] { "any-normal: not on speedrun.com any more, its runs cleared" }, gone);
         Assert.Empty(src.Runs("any-normal"));
+
+        // An empty category list is a broken read: it throws and nothing is cleared.
+        src.Store("any-normal", Fixture());
+        fake.Empty = true;
+        await Assert.ThrowsAnyAsync<Exception>(() => src.Poll(http, categories));
+        Assert.Equal(4, src.Runs("any-normal").Count);
     }
 
     [Fact]
