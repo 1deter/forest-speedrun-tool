@@ -283,12 +283,14 @@ namespace ForestOverlay.Data
             return RunModeLines(o, upload, link, false);
         }
 
+        /// The finish screen's words for an upload that went wrong.
+        public const string FinishRefused = "Not uploaded: the site refused this run.";
+        public const string FinishTokenBad = "Not uploaded: the site does not know this install. Clear [Site] Token in the overlay's config.";
+
         /// `finishScreen` (T-0742, the mock's RUN OVER): only what went wrong
         /// with the receipt (refused, the token unknown) - the code box
         /// showed the codes, the attempts line counts the runs, the website
         /// key opens the page, and a run still being sent needs nothing.
-        public const string FinishRefused = "Not uploaded: the site refused this run.";
-        public const string FinishTokenBad = "Not uploaded: the site does not know this install. Clear Token in the config.";
 
         public static List<string> RunModeLines(RunModeOutcome o, string upload, string link, bool finishScreen)
         {

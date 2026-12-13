@@ -482,10 +482,10 @@ namespace ForestOverlay.Modules
 
         // The mock's 130 (split time) and 110 (delta) at 3 decimals.
         private float ResColW { get { return 92f + 6f * _resShownDecimals; } }
-        private float _colFit = 1f;
+        private float _colFit = 1f;   // < 1 when every column does not fit (ResultsBody)
         private bool _resHasCompare;
         private bool ColOn(int c) { return _resColCfg[c].Value && (c != ColDelta || _resHasCompare); }
-        private bool TableShown { get { return _resRows > 1 || _resHasCompare; } }   // < 1 when every column does not fit (ResultsBody)
+        private bool TableShown { get { return _resRows > 1 || _resHasCompare; } }
         private float ColWidth(int c) { return _colFit * (c == ColSavedLost ? ResColW + 40f : c == ColDelta ? ResColW : ResColW + 20f); }
 
         /// Lays the panel out at (x, y), `w` wide, and returns its height;
