@@ -62,6 +62,9 @@ public sealed class CategoryTests : IDisposable
         Assert.Equal((RunCategory.ClockControl, "shark-ragdoll", "any"), (shark.Clock, shark.EndEvent, shark.Creative));
         var hundred = Categories.Draft(new Categories.Seed("x/z", "100%", "rules", "any", "any", "no"));
         Assert.Equal((RunCategory.ClockFirstInput, "end-button-crash", true), (hundred.Clock, hundred.EndEvent, hundred.NeedsHundredPercent));
+        // Bathrobe% and Shark% default to Creative (T-0695); the others do not.
+        Assert.Equal(("creative", "creative", ""), (bathrobe.DefaultDifficulty, shark.DefaultDifficulty, hundred.DefaultDifficulty));
+        Assert.Equal("creative", RunCategory.Parse(bathrobe.Format())[0].DefaultDifficulty);
         // What a draft says survives the published text.
         Assert.Contains("requires = 100-percent\n", hundred.Format());
         Assert.True(RunCategory.Parse(hundred.Format())[0].NeedsHundredPercent);
@@ -86,20 +89,23 @@ public sealed class CategoryTests : IDisposable
         {
             string id = RunCategory.Slug(name);
             var c = cats.Current(id);
-            c.Clock = RunCategory.ClockFirstInput; c.EndEvent = RunCategory.DefaultEndEvent; c.Requires = "";
+            c.Clock = RunCategory.ClockFirstInput; c.EndEvent = RunCategory.DefaultEndEvent; c.Requires = ""; c.DefaultDifficulty = "";
             Assert.Null(cats.Save(id, c.Format(), Categories.SyncUser).error);
         }
         // A moderator edited Shark%'s draft (still the defaults, but theirs).
         string shark = RunCategory.Slug("Shark%");
         var s2 = cats.Current(shark);
-        s2.Clock = RunCategory.ClockFirstInput; s2.EndEvent = RunCategory.DefaultEndEvent; s2.Requires = "";
+        s2.Clock = RunCategory.ClockFirstInput; s2.EndEvent = RunCategory.DefaultEndEvent; s2.Requires = ""; s2.DefaultDifficulty = "";
         Assert.Null(cats.Save(shark, s2.Format(), "maks").error);
 
         var done = cats.Apply(seeds);
         Assert.Equal("clothing-30", cats.Current(RunCategory.Slug("Bathrobe%")).EndEvent);
         Assert.True(cats.Current(RunCategory.Slug("100%")).NeedsHundredPercent);
         Assert.Equal(RunCategory.DefaultEndEvent, cats.Current(shark).EndEvent);
-        Assert.Equal(2, done.Count(d => d.StartsWith("start / end rules set")));
+        Assert.Equal("creative", cats.Current(RunCategory.Slug("Bathrobe%")).DefaultDifficulty);
+        Assert.Equal("", cats.Current(RunCategory.Slug("100%")).DefaultDifficulty);
+        Assert.Equal("", cats.Current(shark).DefaultDifficulty);
+        Assert.Equal(2, done.Count(d => d.StartsWith("start / end / difficulty rules set")));
         Assert.Empty(cats.Apply(seeds));
     }
 
@@ -205,6 +211,21 @@ public sealed class CategoryTests : IDisposable
     // --- T-0536: the run's start rule and end ---------------------------------------------
 
     [Fact]
+    public void ThreePublishedSaves_AreServedOnceEach_AndReadBackOnceEach()
+    {
+        var cats = New();
+        foreach (var (id, name) in new[] { ("any", "Any%"), ("bathrobe", "Bathrobe%"), ("shark", "Shark%") })
+        {
+            var c = new RunCategory { Id = id, Name = name, Status = "published" };
+            Assert.Null(cats.Save(id, c.Format(), "admin").error);
+        }
+        string text = cats.PublishedText();
+        var read = RunCategory.Parse(text);
+        Assert.Equal(new[] { "any", "bathrobe", "shark" }, read.Select(c => c.Id).ToArray());
+        Assert.Equal(3, text.Split("[category]").Length - 1);
+    }
+
+    [Fact]
     public void ClockAndEnd_SavedReadBackAndServed_DefaultsNotWritten()
     {
         var cats = New();
@@ -284,6 +305,19 @@ public sealed class CategoryTests : IDisposable
     private static RunCategory Normal(bool antiSplice = true, bool amber = true) =>
         new() { Id = "any-normal", Name = "Any% - Normal", Version = 1, Difficulty = "normal", Creative = "no", Multiplayer = "no",
                 AntiSplice = antiSplice, AmberAccepted = amber };
+
+    [Fact]
+    public void CheatsLine_ForCreative_SaysCreativeSwitchesItselfOn()
+    {
+        var allowed = new HashSet<(string, string)>();
+        var plain = new RunReport { GameHash = RunReport.KnownGameHashes[0], Difficulty = "Normal" };
+        var (_, f) = Attempts.JudgeReport(plain.Format(), allowed, null, null);
+        Assert.Contains(f, x => x.Text == "The game's own cheats were off.");
+        var creative = new RunReport { GameHash = RunReport.KnownGameHashes[0], Difficulty = "Peaceful", Creative = true };
+        (_, f) = Attempts.JudgeReport(creative.Format(), allowed, null, null);
+        Assert.DoesNotContain(f, x => x.Text == "The game's own cheats were off.");
+        Assert.Contains(f, x => x.Text == "The game's own cheats were off, apart from the ones Creative mode turns on itself.");
+    }
 
     [Fact]
     public void Judge_TheGameMustMatch_UsedFeaturesNamed()

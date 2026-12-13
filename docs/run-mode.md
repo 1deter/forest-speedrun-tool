@@ -177,7 +177,9 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   routed by `RunStartLoad`): cheats off; in game the pause menu's own
   exit to the title (`MenuMain.OnExitMenu`), then the title's own New
   Game at the difficulty (`TitleScreen.OnSinglePlayer` +
-  `OnNewGame(D)`); the game's own crash-site override set to the
+  `OnNewGame(D)`; Creative (T-0695) is `GameSetup.SetGameType(Creative)`
+  + `OnNewGame(Peaceful)`, named `Creative` in the log, the report and
+  the hash, never cleared after Activation); the game's own crash-site override set to the
   marker's index in the live list (resolved by name, so an update cannot
   move it) in a prefix on `planeCrashHeight.setPlanePosition`, the
   skipped `Random.Range` draw made in the postfix (the stream is
@@ -235,7 +237,11 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   and `end = event <name>` - the game event that ends it (default `event
   end-button`); a third, `requires = 100-percent` (T-0645), makes a
   finished run red "not 100%" unless its log's `hundred` line says
-  nothing is missing. Only `event` reads, and only a name the tool records
+  nothing is missing; a fourth, `difficulty default = creative | peaceful |
+  normal | hard` (T-0695), is the difficulty the Runs tab and `newrun`
+  offer first (Bathrobe%, Shark%: creative; the others stay allowed; the
+  runner's remembered pick for the category wins, and a default the
+  category does not allow is ignored). Only `event` reads, and only a name the tool records
   (`Data/EventNames.IsKnown`, tested: the endgame's, the autosplitter's,
   the event bus's, with the patterns `clothing-<id>`,
   `cave-enter-<cave>`, `kill-<animal>`, `built-<structure>` ...): a zone,

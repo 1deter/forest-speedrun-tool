@@ -28,6 +28,16 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void CreativeSaysItsOwnSwitchesAreOn()   // T-0697
+        {
+            RunReport r = Clean();
+            r.Creative = true;
+            Assert.Contains("OK  The game's own cheats are off, apart from the ones Creative mode turns on itself.", r.Findings());
+            r.Creative = false;
+            Assert.Contains("OK  The game's own cheats are off.", r.Findings());
+        }
+
+        [Fact]
         public void HashMatchIgnoresCase()
         {
             Assert.True(RunReport.IsKnownGame(RunReport.KnownGameHashes[0].ToUpperInvariant()));

@@ -93,6 +93,10 @@ namespace ForestOverlay.Core
         /// choice is then cut at the edge rather than running off the page.
         public float MaxWidth;
 
+        /// The open panel slides up to stay inside the view instead of scrolling when it
+        /// would run past the bottom (the game's option menus, T-0588).
+        public bool FitScreen;
+
         /// The box's last drawn place (the page's own units).
         public Rect Box { get { return _box; } }
 
@@ -257,21 +261,40 @@ namespace ForestOverlay.Core
                 float mx = textR.x + _tw[selected] + DropdownMath.Gap;
                 WinPx.Label(new Rect(mx, _box.y, Mathf.Max(0f, textR.xMax - mx), _box.height), _mark[selected], _markStyleL);
             }
-            if (WinPx.Button(_box, GUIContent.none, _flat) && !open)
-            {
-                if (_open != null) _open._query = "";
-                _open = this;
-                _clickSeen = false;
-                _first = 0;
-                _wheel = 0f;
-                _query = "";
-                _rowsFor = null;
-                _cursor = -1;
-                _enter = false;
-                _lastMouse = WinPx.Mouse;
-                // the letters come here, not to a text box that had the keys (T-0512)
-                GUI.FocusControl(""); GUIUtility.keyboardControl = 0;
-            }
+            if (WinPx.Button(_box, GUIContent.none, _flat) && !open) Open();
+        }
+
+        /// Opens this list now (what a click on its box does); the caller drew the box
+        /// itself and called Place this frame.
+        public void Open()
+        {
+            if (IsOpen) return;
+            if (_open != null) _open._query = "";
+            _open = this;
+            _clickSeen = false;
+            _first = 0;
+            _wheel = 0f;
+            _query = "";
+            _rowsFor = null;
+            _cursor = -1;
+            _enter = false;
+            _lastMouse = WinPx.Mouse;
+            // the letters come here, not to a text box that had the keys (T-0512)
+            GUI.FocusControl(""); GUIUtility.keyboardControl = 0;
+        }
+
+        /// Where the box is and which option it shows, for a box the caller draws itself
+        /// (the game's own option row, T-0588): draws nothing, takes no click. Call it every
+        /// frame the list may be open.
+        public void Place(Rect box, int selected)
+        {
+            Styles();
+            Measure();
+            _selected = selected;
+            _drawnFrame = Time.frameCount;
+            _box = box;
+            string t = selected >= 0 && selected < _text.Length ? _text[selected].text : "";
+            if (!string.Equals(_value.text, t)) _value.text = t;
         }
 
         /// The menu, drawn over everything (call it last on the page).
@@ -285,7 +308,7 @@ namespace ForestOverlay.Core
             Styles();
             Measure();
             _drawnFrame = Time.frameCount;
-            if (Panel) return DrawOver(viewBottom);
+            if (Panel) return DrawOver(viewTop, viewBottom);
             float h = DropdownMath.MenuHeight(_items);
             float top = DropdownMath.MenuTop(_box.y, _box.height, h, viewTop, viewBottom);
             Rect menu = new Rect(_box.x - 1f, top, _menuW, h);
@@ -389,7 +412,7 @@ namespace ForestOverlay.Core
 
         // The open list over its box (the fullscreen menu, or a list with a filter line): one
         // panel from the box's top - the pick, the filter line (T-0512), the rows.
-        private int DrawOver(float viewBottom)
+        private int DrawOver(float viewTop, float viewBottom)
         {
             const float rowH = DropdownMath.OverRowH, headH = DropdownMath.HeaderH, pickH = DropdownMath.OverRowH;
             BuildRows();
@@ -398,7 +421,7 @@ namespace ForestOverlay.Core
             float lineH = _filter ? rowH : 0f;
             float topH = pickH + lineH;           // the pick and the filter line stay put; the rows scroll
             float top = _box.y - 1f;
-            float maxH = Mathf.Min(340f + lineH, viewBottom - top - 4f);
+            float maxH = Mathf.Min(340f + lineH, FitScreen ? viewBottom - viewTop - 8f : viewBottom - top - 4f);
             int fitAll = DropdownMath.OverFit(_items, _rows, n, 0, maxH, topH, rowH, headH);
             bool scrolls = fitAll < n;
             if (_wheel != 0f)
@@ -410,7 +433,8 @@ namespace ForestOverlay.Core
             _first = RowScroll.Clamp(_first, n, scrolls ? fitAll : n);
             int shown = DropdownMath.OverFit(_items, _rows, n, _first, maxH, topH, rowH, headH);
             float h = n == 0 ? topH + 2f + (typed ? rowH : 0f) : DropdownMath.OverHeight(_items, _rows, n, _first, shown, topH, rowH, headH);
-            float w = Mathf.Max(_menuW, _boxW + 2f);
+            if (FitScreen) top = DropdownMath.FitTop(top, h, viewTop, viewBottom);
+            float w = Mathf.Max(_menuW, Mathf.Max(_boxW, _box.width) + 2f);
             if (typed) w = Mathf.Max(w, _filterW);   // the panel keeps its width while typing
             if (MaxWidth > 0f) w = Mathf.Max(_box.width + 2f, Mathf.Min(w, MaxWidth + 2f));
             Rect panel = new Rect(_box.x - 1f, top, w, h);

@@ -67,6 +67,8 @@ namespace ForestOverlay.Game
         public static void WindowOpen(bool open)
         {
             _tickFrame = Time.frameCount;
+            OptionMenus.OverlayWindow = open;
+            if (OptionMenus.ListOpen) open = true;   // an option menu's dropdown is open (T-0588)
             if (!open && !Shield.Armed) { _blocked = false; return; }   // the usual frame
             bool held = UnityEngine.Input.GetMouseButton(0) || UnityEngine.Input.GetMouseButton(1) || UnityEngine.Input.GetMouseButton(2);
             bool released = UnityEngine.Input.GetMouseButtonUp(0) || UnityEngine.Input.GetMouseButtonUp(1) || UnityEngine.Input.GetMouseButtonUp(2);
@@ -81,6 +83,15 @@ namespace ForestOverlay.Game
         // The game's menu input for this frame: skipped while shielded.
         private static bool UpdatePrefix()
         {
+            if (!_blocked && OptionMenus.PressBeforeUi())
+            {
+                // this frame's press / Enter opened an option row: the game never sees it, nor the
+                // release after it (the shield holds until the buttons are up)
+                _tickFrame = Time.frameCount;
+                _blocked = Shield.Frame(true, true, false);
+                Skipped++;
+                return false;
+            }
             if (!_blocked) return true;
             if (Time.frameCount - _tickFrame > LapseFrames) return true;   // the host stopped ticking: let go
             Skipped++;

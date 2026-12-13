@@ -60,6 +60,14 @@ namespace ForestOverlay.Data
     //                                 100-percent: the community ruling's items
     //                                 and the To Do List (Data/HundredPercent);
     //                                 a finished run missing any is red
+    //   difficulty default = creative the difficulty a new-game start offers
+    //                                 first (T-0695; the default, not written:
+    //                                 Normal where allowed). creative / peaceful
+    //                                 / normal / hard; the others the category
+    //                                 allows stay offered, and a runner's own
+    //                                 pick for the category wins. One the
+    //                                 category does not allow is ignored
+    //                                 (Bathrobe%, Shark%: creative)
     //   antisplice = on
     //   amber = accepted              accepted / not accepted
     //   feature godmode = locked      one line per feature not at its default
@@ -164,6 +172,24 @@ namespace ForestOverlay.Data
         /// What the run must also hold at its end: "" (nothing) or
         /// RequiresHundred (T-0645).
         public string Requires = "";
+        /// The new-game difficulty offered first (T-0695): "" (Normal where
+        /// allowed) or one of DefaultDifficulties. A runner's remembered pick
+        /// wins; a value the category does not allow is ignored.
+        public string DefaultDifficulty = "";
+        public static readonly string[] DefaultDifficulties = { "creative", "peaceful", "normal", "hard" };
+        /// The default as the game's start name ("Creative", "Hard"), "" when none
+        /// or not one NewGameDifficulties offers.
+        public string DefaultNewGameDifficulty
+        {
+            get
+            {
+                if (DefaultDifficulty.Length == 0) return "";
+                string[] list = NewGameDifficulties();
+                for (int i = 0; i < list.Length; i++)
+                    if (string.Equals(list[i], DefaultDifficulty, StringComparison.OrdinalIgnoreCase)) return list[i];
+                return "";
+            }
+        }
         public bool NeedsHundredPercent { get { return Requires == RequiresHundred; } }
         /// `clock` / `end` lines the reader refused, in plain words (a zone
         /// as the end, an unknown clock): the field keeps its default, and
@@ -308,16 +334,38 @@ namespace ForestOverlay.Data
         /// The game's difficulties (Game/NewGameStart's names) a new-game
         /// start may pick for this category, in the title screen's order -
         /// the same ones GameMismatch accepts (Hard takes Hard Survival).
+        ///
+        /// "Creative" (T-0695) is a game type the game starts as Peaceful
+        /// (RunPreset.LoadDifficulty): `creative = yes` offers only it,
+        /// `any` adds it where Peaceful is allowed, `no` never. A Creative
+        /// category whose difficulty is Normal or Hard can never match
+        /// (CreativeUnmeetable), so it keeps its difficulty list and
+        /// NewGamePick.BlockedReason stops the start.
         public string[] NewGameDifficulties()
         {
+            bool peacefulOk = Difficulty == "any" || Difficulty == "peaceful";
+            if (Creative == "yes" && peacefulOk) return new[] { "Creative" };
+            string[] list;
             switch (Difficulty)
             {
-                case "peaceful": return new[] { "Peaceful" };
-                case "normal": return new[] { "Normal" };
-                case "hard": return new[] { "Hard", "HardSurvival" };
-                default: return new[] { "Peaceful", "Normal", "Hard", "HardSurvival" };
+                case "peaceful": list = new[] { "Peaceful" }; break;
+                case "normal": list = new[] { "Normal" }; break;
+                case "hard": list = new[] { "Hard", "HardSurvival" }; break;
+                default: list = new[] { "Peaceful", "Normal", "Hard", "HardSurvival" }; break;
             }
+            if (Creative == "any" && peacefulOk)
+            {
+                string[] more = new string[list.Length + 1];
+                list.CopyTo(more, 0);
+                more[list.Length] = "Creative";
+                return more;
+            }
+            return list;
         }
+
+        /// A Creative game always reads Peaceful, so a category played in
+        /// Creative on Normal or Hard cannot be met by any start.
+        public bool CreativeUnmeetable { get { return Creative == "yes" && Difficulty != "any" && Difficulty != "peaceful"; } }
 
         private static bool SameDifficulty(string category, string game)
         {
@@ -397,6 +445,13 @@ namespace ForestOverlay.Data
                         else c.Refused.Add("requires: '" + OneLine(value ?? "").Trim() + "' is not a requirement - 100-percent");
                         break;
                     }
+                    case "difficulty default":
+                    {
+                        string v = value.Trim().ToLowerInvariant();
+                        if (Array.IndexOf(DefaultDifficulties, v) >= 0) c.DefaultDifficulty = v;
+                        else if (v.Length > 0) c.Refused.Add("difficulty default: '" + OneLine(value ?? "").Trim() + "' is not a difficulty - creative, peaceful, normal or hard");
+                        break;
+                    }
                     case "antisplice": c.AntiSplice = value.Trim() != "off"; break;
                     case "amber": c.AmberAccepted = value.Trim() != "not accepted"; break;
                     case "src": c.Source = value.Trim(); break;
@@ -440,6 +495,7 @@ namespace ForestOverlay.Data
             Line(sb, "status", Status);
             Line(sb, "difficulty", Difficulty);
             Line(sb, "creative", Creative);
+            if (DefaultDifficulty.Length > 0) Line(sb, "difficulty default", DefaultDifficulty);
             Line(sb, "multiplayer", Multiplayer);
             if (Spot.Length > 0) Line(sb, "spot", Spot);
             if (StartHash.Length > 0) Line(sb, "starthash", StartHash);

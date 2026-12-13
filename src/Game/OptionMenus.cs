@@ -1,0 +1,400 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using BepInEx.Logging;
+using ForestOverlay.Data;
+using HarmonyLib;
+using UnityEngine;
+
+namespace ForestOverlay.Game
+{
+    // ------------------------------------------------------------------
+    // The game's own option menus: every < > setting as a dropdown
+    // (T-0588; decisions.md *Game menu < > settings become dropdowns*,
+    // docs/mocks/T-0588.html rev 3; the facts: docs/game-notes.md *The
+    // game's option menus*, IL + bridge 2026-12-13).
+    //
+    // WHICH ROWS: every UIPopupList that a TheForest.UI.ToggleUIPopupList-
+    // Selection (the arrows) targets, under the MenuOptions instance that
+    // is enabled (one prefab, in the title screen and in the pause menu;
+    // Postfixes on MenuOptions.OnEnable / OnDisable hold it). A row's box
+    // is its child "BG" (a UISprite): its worldCorners through the UI
+    // camera give the screen rect.
+    //
+    // OPEN: a press on a row's box, or Enter on the row the pointer or
+    // the key navigation is on, read in the UICamera.Update prefix
+    // (Game/MenuShield calls PressBeforeUi first), so the game never sees
+    // that press: a two-choice row flips on the spot, the others ask the
+    // module (Modules/OptionMenusModule) to open its list at the box.
+    // PICK: UIPopupList.value = a string taken from items - the arrows'
+    // own path (onChange -> MenuOptions.OnChange; saved at BACK).
+    // While the list is open MenuShield shields the game's menus
+    // (ListOpen). Esc / the pad's Back close the list first (EscTaken).
+    // NOT CONFIRMED (a bridge check, not built on): the gamepad's A for
+    // open / pick - Up / Down / Enter / Esc work from the keyboard.
+    // ------------------------------------------------------------------
+    public static class OptionMenus
+    {
+        private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+
+        private sealed class Row
+        {
+            public Component Popup, Box;
+            public Transform Holder;
+            public string Name;
+        }
+
+        private static Harmony _harmony;
+        private static ManualLogSource _log;
+        private static Type _toggleType, _spriteType, _camType;
+        private static FieldInfo _target, _items;
+        private static PropertyInfo _value, _corners;
+        private static Func<object, List<string>> _getItems;
+        private static Func<object, string> _getValue;
+        private static Func<object, Vector3[]> _getCorners;
+        private static int _alive = -100;
+        private static MemberInfo _hovered, _selected;
+        private static Component _menu;
+        private static readonly List<Row> Rows = new List<Row>();
+        private static float[] _x = new float[0], _y = new float[0], _w = new float[0], _h = new float[0];
+        private static bool[] _on = new bool[0];
+        private static Component _camHandler;
+        private static Camera _cam;
+        private static int _pending = -1, _pendingFrame = -100, _escFrame = -100, _escClosed = -100, _rowsTried = -100;
+        private static Func<bool> _popupOpen;   // UIPopupList.isOpen, bound once (no boxing per frame)
+        private static bool _escAsked;
+
+        /// "on" / why not (the bridge reads it).
+        public static string Status = "not installed";
+
+        /// Set by the module: whether its list is open (or about to open).
+        public static Func<bool> ListIsOpen;
+
+        /// True while a list is open: MenuShield keeps the game's menus shut.
+        public static bool ListOpen
+        {
+            get
+            {
+                if (!Alive()) { _pending = -1; return false; }   // a dead module must never leave the shield up
+                return ListIsOpen != null && ListIsOpen();
+            }
+        }
+
+        /// Called by the module on every draw: the proof it is alive (a module that threw is disabled without Shutdown).
+        public static void Heartbeat() { _alive = Time.frameCount; }
+
+        private static bool Alive() { return OptionRows.Fresh(_alive, Time.frameCount, 3); }
+
+        /// True while an overlay window is open (set by MenuShield): the option menus under it are left alone.
+        public static bool OverlayWindow;
+
+        /// True while an option menu is enabled (title or pause menu).
+        public static bool MenuOpen { get { return _menu != null; } }
+
+        public static int Count { get { EnsureRows(); return Rows.Count; } }
+
+        public static void Install(ManualLogSource log, string harmonyId)
+        {
+            if (_harmony != null) return;
+            _log = log;
+            try
+            {
+                Type menu = GameBridge.FindGameType("MenuOptions");
+                Type popup = GameBridge.FindGameType("UIPopupList");
+                _toggleType = GameBridge.FindGameType("TheForest.UI.ToggleUIPopupListSelection");
+                _spriteType = GameBridge.FindGameType("UISprite");
+                _camType = GameBridge.FindGameType("UICamera");
+                MethodInfo on = menu == null ? null : menu.GetMethod("OnEnable", Any, null, Type.EmptyTypes, null);
+                MethodInfo off = menu == null ? null : menu.GetMethod("OnDisable", Any, null, Type.EmptyTypes, null);
+                _target = _toggleType == null ? null : _toggleType.GetField("_target", Any);
+                _items = popup == null ? null : popup.GetField("items", Any);
+                _value = popup == null ? null : popup.GetProperty("value", Any);
+                if (popup != null)
+                {
+                    FieldInfo openF = popup.GetField("isOpen", Any);
+                    PropertyInfo openP = openF == null ? popup.GetProperty("isOpen", Any) : null;
+                    if (openF != null && openF.IsStatic && openF.FieldType == typeof(bool)) _popupOpen = FastField.Static<bool>(openF);
+                    else if (openP != null && openP.PropertyType == typeof(bool)) _popupOpen = FastField.StaticProperty<bool>(openP);
+                }
+                _corners = _spriteType == null ? null : _spriteType.GetProperty("worldCorners", Any);
+                if (_camType != null)
+                {
+                    _hovered = (MemberInfo)_camType.GetProperty("hoveredObject", Any) ?? _camType.GetField("hoveredObject", Any);
+                    _selected = (MemberInfo)_camType.GetProperty("selectedObject", Any) ?? _camType.GetField("selectedObject", Any);
+                }
+                if (on == null || off == null || _target == null || _items == null || _value == null || _corners == null || _camType == null)
+                {
+                    Status = "the game's option menu members not found - the < > settings stay arrows";
+                    log.LogWarning("OptionMenus: " + Status + ".");
+                    return;
+                }
+                _getItems = FastField.Instance<List<string>>(_items);
+                _getValue = FastField.InstanceProperty<string>(_value);
+                _getCorners = FastField.InstanceProperty<Vector3[]>(_corners);
+                _harmony = new Harmony(harmonyId + ".optionmenus");
+                _harmony.Patch(on, postfix: Hook("EnablePostfix"));
+                _harmony.Patch(off, postfix: Hook("DisablePostfix"));
+                Status = "on";
+            }
+            catch (Exception ex) { Status = "could not patch: " + ex.Message; log.LogWarning("OptionMenus: could not patch the game's option menu: " + ex.Message); }
+        }
+
+        public static void Uninstall()
+        {
+            try { if (_harmony != null) _harmony.UnpatchSelf(); }
+            catch (Exception) { }
+            _harmony = null;
+            _menu = null;
+            Rows.Clear();
+        }
+
+        private static HarmonyMethod Hook(string name)
+        {
+            return new HarmonyMethod(typeof(OptionMenus).GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic));
+        }
+
+        private static void EnablePostfix(object __instance)
+        {
+            _menu = __instance as Component;
+            Rows.Clear();
+            _rowsTried = -100;
+            _pending = -1;
+        }
+
+        private static void DisablePostfix(object __instance)
+        {
+            if (!ReferenceEquals(_menu, __instance)) return;
+            _menu = null;
+            Rows.Clear();
+            _pending = -1;
+        }
+
+        // The rows, found once per menu (the menu's children exist by OnEnable; a miss is tried again next frame).
+        private static void EnsureRows()
+        {
+            if (_menu == null || Rows.Count > 0 || _rowsTried == Time.frameCount) return;
+            _rowsTried = Time.frameCount;
+            try
+            {
+                Component[] arrows = _menu.GetComponentsInChildren(_toggleType, true);
+                for (int a = 0; a < arrows.Length; a++)
+                {
+                    Component popup = _target.GetValue(arrows[a]) as Component;
+                    if (popup == null) continue;
+                    bool dup = false;
+                    for (int r = 0; r < Rows.Count; r++) if (ReferenceEquals(Rows[r].Popup, popup)) { dup = true; break; }
+                    if (dup) continue;
+                    Transform holder = popup.transform.parent;
+                    Transform bg = holder == null ? null : holder.Find("BG");
+                    Component box = bg == null ? null : bg.GetComponent(_spriteType);
+                    if (box == null) continue;
+                    // the swatch row and Language wait on T-0698: the game's own arrows / list
+                    if (OptionRows.LeftToTheGame(holder.name, holder.Find("Cube") != null)) continue;
+                    Rows.Add(new Row { Popup = popup, Box = box, Holder = holder, Name = OptionRows.Name(holder.name) });
+                }
+                int n = Rows.Count;
+                _x = new float[n]; _y = new float[n]; _w = new float[n]; _h = new float[n]; _on = new bool[n];
+                if (n > 0) _log.LogInfo("OptionMenus: " + n + " settings of the game's option menu are dropdowns.");
+            }
+            catch (Exception ex) { _log.LogWarning("OptionMenus: could not read the option menu's rows: " + ex.Message); }
+        }
+
+        /// Whether row i is on screen now.
+        public static bool Shown(int i)
+        {
+            if (i < 0 || i >= Rows.Count) return false;
+            Row r = Rows[i];
+            return r.Popup != null && r.Box != null && r.Popup.gameObject.activeInHierarchy && r.Box.gameObject.activeInHierarchy;
+        }
+
+        /// Row i's box on screen, in IMGUI pixels (top left). False when it has none now.
+        public static bool BoxOf(int i, out Rect box)
+        {
+            box = new Rect();
+            if (!Shown(i)) return false;
+            Camera cam = Cam();
+            if (cam == null) return false;
+            Vector3[] c = _getCorners(Rows[i].Box);
+            if (c == null || c.Length < 3) return false;
+            Vector3 a = cam.WorldToScreenPoint(c[0]), b = cam.WorldToScreenPoint(c[2]);
+            float x0 = Mathf.Min(a.x, b.x), x1 = Mathf.Max(a.x, b.x), y0 = Mathf.Min(a.y, b.y), y1 = Mathf.Max(a.y, b.y);
+            box = new Rect(x0, Screen.height - y1, x1 - x0, y1 - y0);
+            return true;
+        }
+
+        private static Camera Cam()
+        {
+            if (_cam != null) return _cam;
+            try
+            {
+                Component handler = _camType.GetProperty("eventHandler", Any) == null ? null : _camType.GetProperty("eventHandler", Any).GetValue(null, null) as Component;
+                if (handler == null) return null;
+                _camHandler = handler;
+                _cam = handler.GetComponent<Camera>();
+            }
+            catch (Exception) { }
+            return _cam;
+        }
+
+        public static string Name(int i) { return i >= 0 && i < Rows.Count ? Rows[i].Name : "?"; }
+
+        public static List<string> Items(int i)
+        {
+            return i >= 0 && i < Rows.Count ? _getItems(Rows[i].Popup) : null;
+        }
+
+        /// The row's current choice (the game's text), null when none.
+        public static string Value(int i)
+        {
+            return i >= 0 && i < Rows.Count ? _getValue(Rows[i].Popup) : null;
+        }
+
+        /// The row's current choice's index in its list, -1 for none.
+        public static int Index(int i)
+        {
+            List<string> items = Items(i);
+            string v = Value(i);
+            return items == null || v == null ? -1 : items.IndexOf(v);
+        }
+
+        /// Picks a choice of the row's own list - what an arrow click sets.
+        public static bool Set(int i, int index, string how)
+        {
+            List<string> items = Items(i);
+            if (items == null || index < 0 || index >= items.Count) return false;
+            if (index == Index(i)) return false;
+            try { _value.SetValue(Rows[i].Popup, items[index], null); }
+            catch (Exception ex) { _log.LogWarning("OptionMenus: could not set " + Rows[i].Name + ": " + ex.Message); return false; }
+            _log.LogInfo("OptionMenus: " + Rows[i].Name + " -> " + items[index] + " (" + how + ")");
+            return true;
+        }
+
+        /// The row a point (IMGUI pixels) is on, -1 for none.
+        public static int RowAt(float px, float py)
+        {
+            EnsureRows();
+            int n = Rows.Count;
+            for (int i = 0; i < n; i++)
+            {
+                Rect b;
+                bool ok = BoxOf(i, out b);
+                _on[i] = ok; _x[i] = b.x; _y[i] = b.y; _w[i] = b.width; _h[i] = b.height;
+            }
+            return OptionRows.RowAt(_x, _y, _w, _h, _on, n, px, py);
+        }
+
+        /// The row the key navigation (or the pointer) is on, -1 for none (unproved over the bridge: a miss only means Enter does nothing).
+        private static int FocusedRow()
+        {
+            try
+            {
+                for (int k = 0; k < 2; k++)
+                {
+                    MemberInfo m = k == 0 ? _selected : _hovered;
+                    if (m == null) continue;
+                    object o = m is PropertyInfo ? ((PropertyInfo)m).GetValue(null, null) : ((FieldInfo)m).GetValue(null);
+                    GameObject go = o as GameObject;
+                    if (go == null) continue;
+                    for (int i = 0; i < Rows.Count; i++)
+                        if (Rows[i].Holder != null && go.transform.IsChildOf(Rows[i].Holder)) return i;
+                    if (k == 0) return -1;   // the key focus is on something else (a row left to the game, a slider): the pointer does not count
+                }
+            }
+            catch (Exception) { }
+            return -1;
+        }
+
+        /// Called first in UICamera.Update (Game/MenuShield) while the game's menus are not shielded:
+        /// true when this frame's press / Enter opened a row, so the game never sees it.
+        public static bool PressBeforeUi()
+        {
+            if (_menu == null) return false;
+            if (!Alive()) { _pending = -1; return false; }   // the module is not drawing: the game gets every press
+            bool left = UnityEngine.Input.GetKeyDown(KeyCode.LeftArrow) || UnityEngine.Input.GetKeyDown(KeyCode.RightArrow);
+            if (left)
+            {
+                // Left / Right do nothing on a row we own (decisions.md); the pad is left as it is (unconfirmed)
+                try { EnsureRows(); if (FocusedRow() >= 0) return true; }
+                catch (Exception) { }
+                return false;
+            }
+            bool press = UnityEngine.Input.GetMouseButtonDown(0);
+            bool enter = !press && (UnityEngine.Input.GetKeyDown(KeyCode.Return) || UnityEngine.Input.GetKeyDown(KeyCode.KeypadEnter));
+            if (!press && !enter) return false;
+            if (NguiPopupOpen()) return false;   // NGUI's own list (LANGUAGE) is over the rows: the press is its own
+            try
+            {
+                EnsureRows();
+                if (Rows.Count == 0) return false;
+                int i = press ? RowAt(UnityEngine.Input.mousePosition.x, Screen.height - UnityEngine.Input.mousePosition.y) : FocusedRow();
+                if (i < 0 || !Shown(i)) return false;
+                List<string> items = Items(i);
+                if (items == null || items.Count < 2) return false;
+                if (OptionRows.IsFlip(items.Count)) Set(i, OptionRows.Flipped(Index(i), items.Count), press ? "click" : "Enter");
+                else { _pending = i; _pendingFrame = Time.frameCount; }
+                return true;
+            }
+            catch (Exception ex) { _log.LogWarning("OptionMenus: could not open a row: " + ex.Message); return false; }
+        }
+
+        /// The row waiting for its list (set by PressBeforeUi); read once.
+        public static int TakePending()
+        {
+            int i = _pending;
+            _pending = -1;
+            return i;
+        }
+
+        /// True while a list is waiting to open this frame (the shield stays up).
+        public static bool PendingOpen
+        {
+            get
+            {
+                if (_pending < 0) return false;
+                // a press nobody served within a frame or two is dropped: never a dead menu (the shield goes with it)
+                if (!Alive() || !OptionRows.Fresh(_pendingFrame, Time.frameCount, 2)) { _pending = -1; return false; }
+                return true;
+            }
+        }
+
+        /// True while NGUI's own popup list (the LANGUAGE row) is open: our boxes are not drawn over it.
+        public static bool NguiPopupOpen()
+        {
+            try
+            {
+                return _popupOpen != null && _popupOpen();
+            }
+            catch (Exception) { return false; }
+        }
+
+        /// The module closed its list on an Esc key event: the game reads the same Esc a frame later
+        /// (the pause menu's read follows Rewired), and must not take it for its own.
+        public static void NoteEscClosed() { _escClosed = Time.frameCount; }
+
+        /// Esc / Back while a list is open belongs to the list: the game's own read says no.
+        public static bool EscTaken()
+        {
+            if (!ListOpen && _escFrame != Time.frameCount && !OptionRows.Fresh(_escClosed, Time.frameCount, 2)) return false;
+            _escClosed = -100;
+            _escFrame = Time.frameCount;
+            _escAsked = true;
+            return true;
+        }
+
+        /// Read once by the module: Esc asked the list to close.
+        public static bool TakeEsc()
+        {
+            bool a = _escAsked;
+            _escAsked = false;
+            return a;
+        }
+
+        /// The rows' count and visible count for the bridge.
+        public static string Describe()
+        {
+            int shown = 0;
+            for (int i = 0; i < Rows.Count; i++) if (Shown(i)) shown++;
+            return Status + "; menu " + (_menu != null ? "open" : "closed") + "; " + Rows.Count + " rows, " + shown + " shown";
+        }
+    }
+}

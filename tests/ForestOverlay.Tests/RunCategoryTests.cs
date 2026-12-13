@@ -63,8 +63,23 @@ namespace ForestOverlay.Tests
             Assert.False(list[0].StartsAsNewGame);
             Assert.False(list[1].StartsAsNewGame);   // an unknown value falls back to by hand
             Assert.DoesNotContain("start =", list[1].Format());
-            Assert.Equal(new[] { "Peaceful", "Normal", "Hard", "HardSurvival" }, list[0].NewGameDifficulties());
+            Assert.Equal(new[] { "Peaceful", "Normal", "Hard", "HardSurvival", "Creative" }, list[0].NewGameDifficulties());
             Assert.Equal(new[] { "Normal" }, new RunCategory { Difficulty = "normal" }.NewGameDifficulties());
+        }
+
+        [Fact]
+        public void NewGameDifficulties_Creative_FollowsTheCategorysCreativeField()
+        {
+            Assert.Equal(new[] { "Creative" }, new RunCategory { Creative = "yes" }.NewGameDifficulties());
+            Assert.Equal(new[] { "Creative" }, new RunCategory { Creative = "yes", Difficulty = "peaceful" }.NewGameDifficulties());
+            Assert.Equal(new[] { "Peaceful", "Normal", "Hard", "HardSurvival" }, new RunCategory { Creative = "no" }.NewGameDifficulties());
+            Assert.Equal(new[] { "Peaceful", "Creative" }, new RunCategory { Creative = "any", Difficulty = "peaceful" }.NewGameDifficulties());
+            Assert.Equal(new[] { "Normal" }, new RunCategory { Creative = "any", Difficulty = "normal" }.NewGameDifficulties());
+            // Creative reads Peaceful: Creative on Normal can never match
+            RunCategory bad = new RunCategory { Creative = "yes", Difficulty = "normal" };
+            Assert.True(bad.CreativeUnmeetable);
+            Assert.False(new RunCategory { Creative = "yes" }.CreativeUnmeetable);
+            Assert.Empty(new RunCategory { Creative = "yes" }.GameMismatch("Peaceful", true, false));
         }
 
         // --- the run's start rule and end (T-0536) -----------------------------------------

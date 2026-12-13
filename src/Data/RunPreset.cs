@@ -56,6 +56,12 @@ namespace ForestOverlay.Data
         /// later).
         public const int NewGameMechanism = 2;
 
+        /// A new-game start at Creative (T-0695): the game type, named as a
+        /// difficulty in the log, the report and the hash (the save-name form
+        /// LoadDifficulty reads). The game starts it as Peaceful under the
+        /// Creative game type.
+        public const string CreativeName = "Creative";
+
         /// The game's own save text (a slot's `__RESUME__`).
         public string Save = "";
 

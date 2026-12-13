@@ -133,7 +133,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     public static object View(RunCategory c) => c == null ? null : new
     {
         id = c.Id, name = c.Name, version = c.Version, status = c.Status, difficulty = c.Difficulty, creative = c.Creative,
-        multiplayer = c.Multiplayer, start = c.Start, clock = c.Clock, end = c.EndEvent, requires = c.Requires, spot = c.Spot, startHash = c.StartHash, spawn = c.Spawn,
+        multiplayer = c.Multiplayer, start = c.Start, clock = c.Clock, end = c.EndEvent, requires = c.Requires, defaultDifficulty = c.DefaultDifficulty, spot = c.Spot, startHash = c.StartHash, spawn = c.Spawn,
         antisplice = c.AntiSplice, amber = c.AmberAccepted,
         banned = c.Banned, rules = c.Rules, src = c.Source, logcap = c.LogCap,
         caps = c.ItemCaps.Select(k => new { name = k.Key, cap = k.Value }).ToList(),
@@ -318,9 +318,9 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     /// worn (clothing-30), Shark% from control to the shark's ragdoll, 100%
     /// from the first input to the plane panel with the community ruling's
     /// list held (`requires`). Other categories keep the defaults (first
-    /// input, end-button). Creative is not set here: speedrun.com gives
-    /// these no difficulty, so the seed leaves it open - Bathrobe% and
-    /// Shark% are run in Creative (author, 2026-12-13).
+    /// input, end-button). Creative stays open in the seed (speedrun.com gives these no
+    /// difficulty), but Bathrobe% and Shark% default to it (`difficulty
+    /// default = creative`, T-0695; author 2026-12-13): the others stay allowed.
     public static void ApplyOfficial(RunCategory c)
     {
         string n = (c.Name ?? "").Trim();
@@ -331,6 +331,8 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         { c.Clock = RunCategory.ClockControl; c.EndEvent = EndgameEvents.SharkRagdoll; }
         else if (string.Equals(head, "100%", StringComparison.OrdinalIgnoreCase))
         { c.EndEvent = EndgameEvents.EndButtonCrash; c.Requires = RunCategory.RequiresHundred; }
+        if (string.Equals(head, "Bathrobe%", StringComparison.OrdinalIgnoreCase) || string.Equals(head, "Shark%", StringComparison.OrdinalIgnoreCase))
+            c.DefaultDifficulty = "creative";
     }
 
     /// A new draft from speedrun.com.
@@ -374,22 +376,20 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
             if (row.SrcName == s.Name && row.SrcRules == s.Rules)
             {
                 // Same text from speedrun.com, but a draft nobody has edited
-                // still at the defaults picks up the clock / end / requires
-                // the rules name (T-0645: Bathrobe%, Shark%, 100% drafts made
-                // before the seeds knew them). An edited one keeps its settings.
+                // (no version by anyone but the sync) picks up the clock / end /
+                // requires / default difficulty the rules name (T-0645: Bathrobe%,
+                // Shark%, 100% drafts made before the seeds knew them; T-0695).
+                // An admin-edited one keeps its settings.
                 bool plain = !_store.Exists("SELECT 1 FROM category_versions WHERE id = $id AND by != $u", ("$id", row.Id), ("$u", SyncUser));
                 if (plain && row.PendingName == null)
                 {
                     var o = Read(row.Text);
-                    if (o.EndEvent == RunCategory.DefaultEndEvent && o.Clock == RunCategory.ClockFirstInput && o.Requires.Length == 0)
+                    string before = o.Format();
+                    ApplyOfficial(o);
+                    if (o.Format() != before)
                     {
-                        string before = o.Format();
-                        ApplyOfficial(o);
-                        if (o.Format() != before)
-                        {
-                            Put(o, SyncUser, s.Name, s.Rules);
-                            done.Add("start / end rules set: " + o.Name);
-                        }
+                        Put(o, SyncUser, s.Name, s.Rules);
+                        done.Add("start / end / difficulty rules set: " + o.Name);
                     }
                 }
                 continue;
@@ -404,7 +404,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
                 c.Rules.AddRange(SplitRules(s.Rules));
                 c.Banned.Clear();
                 c.Banned.AddRange(BannedOf(c.Rules));
-                if (c.EndEvent == RunCategory.DefaultEndEvent && c.Clock == RunCategory.ClockFirstInput && c.Requires.Length == 0) ApplyOfficial(c);
+                ApplyOfficial(c);
                 Put(c, SyncUser, s.Name, s.Rules, true);
                 done.Add("followed speedrun.com: " + s.Name);
             }

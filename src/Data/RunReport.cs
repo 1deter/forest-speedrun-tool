@@ -86,7 +86,7 @@ namespace ForestOverlay.Data
         public string ExpectedNewGameHash()
         {
             if (PlaneSites.Find(NewGameSpawn) == null) return null;
-            if (System.Array.IndexOf(PlaneSites.Difficulties, NewGameDifficulty) < 0) return null;
+            if (System.Array.IndexOf(PlaneSites.Difficulties, NewGameDifficulty) < 0 && NewGameDifficulty != RunPreset.CreativeName) return null;
             return Segment.StateHash(RunPreset.NewGameIdentity(NewGameDifficulty, NewGameSpawn));
         }
 
@@ -206,7 +206,7 @@ namespace ForestOverlay.Data
             if (ForeignPatches.Count == 0) lines.Add("OK  Nothing else changes the game's code while it runs.");
             for (int i = 0; i < ForeignPatches.Count; i++) lines.Add("NOT OK  Another mod changes the game's code: " + ForeignPatches[i] + ".");
 
-            if (Cheats.Count == 0) lines.Add("OK  The game's own cheats are off.");
+            if (Cheats.Count == 0) lines.Add(Creative ? "OK  The game's own cheats are off, apart from the ones Creative mode turns on itself." : "OK  The game's own cheats are off.");   // T-0697
             for (int i = 0; i < Cheats.Count; i++) lines.Add("NOT OK  A game cheat is on: " + Cheats[i] + ".");
 
             if (Flags.Count == 0) lines.Add("OK  No practice feature was used during the run.");

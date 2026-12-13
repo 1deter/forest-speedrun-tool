@@ -1699,6 +1699,9 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   T-0645 question 10): Creative is the mode those categories are done in,
   so both allow it (the category's `creative` setting on); the other
   difficulties stay allowed ("I don't think anyone will use them").
+  Default: a category line `difficulty default = creative` (T-0695; the
+  mechanism is the maker's pick), seeded for both; the runner's remembered
+  difficulty still wins.
 - **Co-op official runs: each player's own clock, the longest counts**
   (author, 2026-12-13, T-0646 question 1): every player in the team runs
   the tool and is timed from their own first input; the team's time is

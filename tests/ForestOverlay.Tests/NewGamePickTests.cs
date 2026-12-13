@@ -90,5 +90,71 @@ namespace ForestOverlay.Tests
             Assert.Equal(diff, d);
             Assert.Equal(spawn, s);
         }
+
+        [Fact]
+        public void Creative_IsTheOnlyAndDefaultPick_OfACreativeCategory()
+        {
+            RunCategory c = new RunCategory { Id = "bathrobe", Creative = "yes", Start = RunCategory.StartNewGame };
+            Assert.Equal("Creative", NewGamePick.Difficulty(c, ""));
+            Assert.Equal("Creative", NewGamePick.Difficulty(c, "Normal"));
+            Assert.Null(NewGamePick.BlockedReason(c, "Creative", "planecrashPos3"));
+            Assert.Equal(new[] { "Creative" }, RunsBoard.Difficulties(c));
+        }
+
+        [Fact]
+        public void DefaultDifficulty_ParsesAndRoundTrips_AndIsRefusedWhenUnknown()
+        {
+            RunCategory c = RunCategory.Parse("[category]\nid = b\nname = B\ndifficulty default = creative\n")[0];
+            Assert.Equal("creative", c.DefaultDifficulty);
+            Assert.Contains("difficulty default = creative\n", c.Format());
+            Assert.Equal("creative", RunCategory.Parse(c.Format())[0].DefaultDifficulty);
+            Assert.DoesNotContain("difficulty default", new RunCategory().Format());
+            RunCategory bad = RunCategory.Parse("[category]\nid = b\nname = B\ndifficulty default = easy\n")[0];
+            Assert.Equal("", bad.DefaultDifficulty);
+            Assert.Single(bad.Refused);
+        }
+
+        [Fact]
+        public void DefaultDifficulty_IsOfferedFirst_OthersStayAllowed_RememberedPickWins()
+        {
+            RunCategory c = new RunCategory { Id = "bathrobe", Creative = "any", Start = RunCategory.StartNewGame, DefaultDifficulty = "creative" };
+            Assert.Equal("Creative", NewGamePick.Difficulty(c, ""));
+            Assert.Equal("Normal", NewGamePick.Difficulty(c, "Normal"));
+            string d, s;
+            NewGamePick.Get("", c, out d, out s);
+            Assert.Equal("Creative", d);
+            NewGamePick.Get(NewGamePick.Set("", "bathrobe", "Hard", "planecrashPos3"), c, out d, out s);
+            Assert.Equal("Hard", d);
+            Assert.Contains("Normal", c.NewGameDifficulties());
+            Assert.Null(NewGamePick.BlockedReason(c, "Normal", "planecrashPos3"));
+        }
+
+        [Fact]
+        public void DefaultDifficulty_NotAllowedByTheCategory_IsIgnored()
+        {
+            RunCategory c = new RunCategory { Id = "x", Creative = "no", Start = RunCategory.StartNewGame, DefaultDifficulty = "creative" };
+            Assert.Equal("Normal", NewGamePick.Difficulty(c, ""));
+        }
+
+        [Fact]
+        public void Creative_OnNormal_CannotStart()
+        {
+            RunCategory c = new RunCategory { Id = "x", Creative = "yes", Difficulty = "normal", Start = RunCategory.StartNewGame };
+            Assert.Contains("no start can match", NewGamePick.BlockedReason(c, "Normal", "planecrashPos3"));
+        }
+
+        [Fact]
+        public void Creative_AnyCategory_OffersItAndTheBridgeNamesIt()
+        {
+            RunCategory c = new RunCategory { Id = "x", Start = RunCategory.StartNewGame };
+            Assert.Contains("Creative", RunsBoard.Difficulties(c));
+            Assert.Null(NewGamePick.BlockedReason(c, "Creative", "planecrashPos3"));
+            string cat, d, s;
+            NewGamePick.ParseBridgeArgs("bathrobe Creative planecrashPos3", out cat, out d, out s);
+            Assert.Equal("bathrobe", cat);
+            Assert.Equal("Creative", d);
+            Assert.Equal("planecrashPos3", s);
+            Assert.Equal("", RunsBoard.BoardDifficulty(c, "Creative"));
+        }
     }
 }

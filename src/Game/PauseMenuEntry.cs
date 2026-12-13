@@ -137,6 +137,7 @@ namespace ForestOverlay.Game
         private static void DownPostfix(string button, ref bool __result)
         {
             PauseMenuEntry e = _active;
+            if (__result && (button == "Esc" || button == "Back") && OptionMenus.EscTaken()) { __result = false; return; }   // an option dropdown closes first (T-0588)
             if (!__result || e == null || (button != "Esc" && button != "Back")) return;
             int f = Time.frameCount;
             if (f != _handledFrame)

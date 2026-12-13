@@ -1,0 +1,96 @@
+using System.Collections.Generic;
+using ForestOverlay.Data;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    // The game's option menus as dropdowns: the pure parts (T-0588, docs/mocks/T-0588.html rev 3).
+    public class OptionRowsTests
+    {
+        [Fact]
+        public void OnlyATwoChoiceSettingFlips()
+        {
+            Assert.True(OptionRows.IsFlip(2));
+            Assert.False(OptionRows.IsFlip(1));
+            Assert.False(OptionRows.IsFlip(3));
+            Assert.False(OptionRows.IsFlip(13));
+        }
+
+        [Fact]
+        public void AFlipGoesToTheOtherChoiceAndAStrayValueToTheFirst()
+        {
+            Assert.Equal(1, OptionRows.Flipped(0, 2));
+            Assert.Equal(0, OptionRows.Flipped(1, 2));
+            Assert.Equal(0, OptionRows.Flipped(-1, 2));
+            Assert.Equal(-1, OptionRows.Flipped(0, 0));
+        }
+
+        [Fact]
+        public void TheListKeepsTheGamesOrderAndNeverHasHeaders()
+        {
+            DropdownItem[] items = OptionRows.Items(new[] { "ON", "OFF", "AUTO" });
+            Assert.Equal(3, items.Length);
+            Assert.Equal("ON", items[0].Text);
+            Assert.Equal("AUTO", items[2].Text);
+            Assert.False(items[1].Header);
+            Assert.Empty(OptionRows.Items(null));
+        }
+
+        [Fact]
+        public void TheRowUnderThePointIsFoundAndHiddenRowsAreSkipped()
+        {
+            float[] x = { 0, 0, 0 }, y = { 0, 40, 40 }, w = { 100, 100, 100 }, h = { 30, 30, 30 };
+            bool[] shown = { true, false, true };
+            Assert.Equal(0, OptionRows.RowAt(x, y, w, h, shown, 3, 50, 10));
+            Assert.Equal(2, OptionRows.RowAt(x, y, w, h, shown, 3, 50, 50));   // row 1 is hidden: the one under it
+            Assert.Equal(-1, OptionRows.RowAt(x, y, w, h, shown, 3, 50, 35));
+            Assert.Equal(-1, OptionRows.RowAt(x, y, w, h, shown, 3, 100, 10));
+        }
+
+        [Fact]
+        public void ANearTheBottomPanelSlidesUpAndStaysInTheView()
+        {
+            Assert.Equal(100f, DropdownMath.FitTop(100f, 200f, 0f, 800f));
+            Assert.Equal(596f, DropdownMath.FitTop(700f, 200f, 0f, 800f), 3);
+            Assert.Equal(4f, DropdownMath.FitTop(700f, 900f, 0f, 800f), 3);
+        }
+
+        [Fact]
+        public void TheSwatchAndLanguageRowsAreLeftToTheGame()
+        {
+            Assert.True(OptionRows.LeftToTheGame("Option - Ghost Tint", false));
+            Assert.True(OptionRows.LeftToTheGame("Option - Language", false));
+            Assert.True(OptionRows.LeftToTheGame("Option - Anything", true));
+            Assert.False(OptionRows.LeftToTheGame("Option - Vsync", false));
+            Assert.False(OptionRows.LeftToTheGame(null, false));
+        }
+
+        [Fact]
+        public void ADeadModuleNeverHoldsAPress()
+        {
+            Assert.True(OptionRows.Fresh(100, 100, 3));
+            Assert.True(OptionRows.Fresh(100, 103, 3));
+            Assert.False(OptionRows.Fresh(100, 104, 3));
+            Assert.False(OptionRows.Fresh(-100, 5, 3));
+            Assert.False(OptionRows.Fresh(200, 100, 3));   // a scene reload reset the counter
+        }
+
+        [Fact]
+        public void AListGoesStaleWhenTheGamesChoicesChange()
+        {
+            string[] was = { "ON", "OFF", "AUTO" };
+            Assert.True(OptionRows.SameChoices(new List<string> { "ON", "OFF", "AUTO" }, was));
+            Assert.False(OptionRows.SameChoices(new List<string> { "AN", "AUS", "AUTO" }, was));   // LANGUAGE replaced the items
+            Assert.False(OptionRows.SameChoices(new List<string> { "ON", "OFF" }, was));
+            Assert.False(OptionRows.SameChoices(null, was));
+        }
+
+        [Fact]
+        public void TheRowNameLosesTheGamesPrefix()
+        {
+            Assert.Equal("Vsync", OptionRows.Name("Option - Vsync"));
+            Assert.Equal("Other", OptionRows.Name("Other"));
+            Assert.Equal("?", OptionRows.Name(null));
+        }
+    }
+}
