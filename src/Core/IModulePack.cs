@@ -17,5 +17,9 @@ namespace ForestOverlay.Core
     public interface IModulePack
     {
         void Register(ModuleHost host, PackSlot slot);
+
+        /// True when this build of the practice file registers the test bridge
+        /// (its Dev build): the run file then leaves its own out (T-0693).
+        bool BringsBridge { get; }
     }
 }

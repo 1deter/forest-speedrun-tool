@@ -186,7 +186,7 @@ namespace ForestOverlay.Modules
                     RebuildStatus();
                 }
                 TickMore();
-            InputInject.Tick();
+                InputInject.Tick();
                 return;
             }
 
@@ -202,6 +202,7 @@ namespace ForestOverlay.Modules
             }
 
             InputInject.Tick();
+            TickMore();
 
             if (_pendingId != 0) { TickPending(); return; }
 
@@ -574,6 +575,15 @@ namespace ForestOverlay.Modules
                     return null;
                 }
                 case "log": return LogCommand(a, o);
+                case "newrun":
+                {
+                    RunModeModule rm = Host.Find<RunModeModule>();
+                    if (rm == null) return "no run mode module";
+                    string err = rm.StartNewGameFromBridge(string.Join(" ", a.ToArray()));
+                    if (err != null) return err;
+                    o.Add("new-game run requested (the attempt-started line follows in the log)");
+                    return null;
+                }
                 case "dump":
                 {
                     DumpModule d = Host.Find<DumpModule>();
@@ -624,6 +634,8 @@ namespace ForestOverlay.Modules
             "press <action> [frames]   - the game's own input (Jump, Run, Crouch, Take, Fire1, Esc, ...): down next frame, held N frames (1), waits until released",
             "hold <action> [seconds] | release <action|all> | axis <name> <value> [seconds] | axis <name> off   - held until released / timed, no wait",
             "fsm <target> [path] [children]   - PlayMaker FSMs as text (states, transitions, actions' fields) into bridge/fsm/; target a PlayMakerFSM, a Fsm or a GameObject",
+            "dump   - write the game dumps (the dump module) into the dumps folder",
+            "newrun [category]   - start an official new-game run of that category (id or name; none = the picked one) as the Runs tab's START RUN does; refused with the practice file loaded; the Runs tab's difficulty and spawn picks apply",
             "input | input seen [clear]   - what is held; the action / axis names the game has read since the first input command",
         };
 

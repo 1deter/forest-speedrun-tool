@@ -253,6 +253,19 @@ namespace ForestOverlay.Modules
             return y;
         }
 
+        /// The test bridge's `newrun`: picks the category and starts it through
+        /// exactly the button's path (StartNewGame). Null when asked, else why not.
+        public string StartNewGameFromBridge(string idOrName)
+        {
+            if (!OfficialRunsAllowed) return "refused: the practice file is loaded (no official run)";
+            RunCategory cat = string.IsNullOrEmpty(idOrName) ? Picked : RunCategory.Find(_categories, idOrName);
+            if (cat == null) return "no category '" + idOrName + "'";
+            if (!cat.StartsAsNewGame) return "'" + cat.Name + "' does not start as a new game";
+            if (!PickCategory(cat)) return "cannot pick '" + cat.Name + "' (a run is on)";
+            StartNewGame("bridge");
+            return null;
+        }
+
         /// Start the picked new game (the button / F7); an open attempt is a reset first.
         private void StartNewGame(string how)
         {

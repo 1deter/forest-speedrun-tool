@@ -9,9 +9,10 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public static class BridgeChoice
     {
-        public static bool RunFileRegistersBridge(bool practiceFileLoaded)
+        public static bool RunFileRegistersBridge(bool practiceFileBringsBridge)
         {
-            return !practiceFileLoaded;
+            // A loaded Release practice file brings none: the run file's own then runs.
+            return !practiceFileBringsBridge;
         }
     }
 }

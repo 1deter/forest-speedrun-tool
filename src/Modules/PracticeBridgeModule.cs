@@ -53,7 +53,7 @@ namespace ForestOverlay.Modules
         {
             "anim | anim watch <seconds> | anim reset   - the player's animator: layers, states (tags), clips, parameters; watch: every change, in the background; reset: what a restart does to an action",
             "savestates | capture <name> | restore <name> [load]   (capture / restore wait until done)",
-            "spots [filter] | go <id> | select <id> (as a row click) | restart [id] (waits until idle) | tp x y z [yaw] | dump",
+            "spots [filter] | go <id> | select <id> (as a row click) | restart [id] (waits until idle) | tp x y z [yaw]",
             "mark <target> | mark x y z | mark clear   - a magenta beacon on it for the player to find (max 16)",
             "steps <a> | <b> ~ Yes,No  - live session: a numbered steps panel under the banner (buttons default Done,Can't,Help); step <n> = current, stepsoff = close; the runner's answers come back as 'reply ...' lines",
             "newspot [name]   - a timed test spot where the player stands (start and end zones at the feet), selected and current; answers its id (practice, refused in run mode)",

@@ -3,7 +3,7 @@
 the run file carries the bridge*). Reads the .NET metadata strings of each DLL
 given (default: bin/Release/net35/ForestOverlay*.dll) and fails when a type of
 the dev tooling is named there. `--dev` checks the other way: the run file's
-Dev build must carry the bridge. Needs a build first."""
+Dev build must carry BridgeModule and the practice file's PracticeBridgeModule. Needs a build first."""
 import sys, pathlib
 
 TYPES = ["BridgeModule", "PracticeBridgeModule", "BridgeChoice", "BridgeCommand",
@@ -27,7 +27,9 @@ def main(argv):
     for p in paths:
         found = hits(p)
         if dev:
-            ok = p.endswith("ForestOverlay.dll") and "BridgeModule" in found or not p.endswith("ForestOverlay.dll")
+            # The run file's Dev build carries the bridge; the practice file's, its practice commands.
+            want = "PracticeBridgeModule" if p.endswith("ForestOverlay.Practice.dll") else "BridgeModule"
+            ok = want in found
             print(("ok   " if ok else "FAIL ") + p + ": " + (", ".join(found) or "none"))
             bad += 0 if ok else 1
         else:

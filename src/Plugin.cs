@@ -229,7 +229,7 @@ namespace ForestOverlay
             host.Register(ModuleKind.Core, () => new DeathReloadModule());  // the Deaths tab: Reload save on death (Race: Automatically restart attempt on death)
 #if DEV
             // The test bridge: this file's own alone, or the practice file's with its commands (T-0693; Data/BridgeChoice).
-            if (BridgeChoice.RunFileRegistersBridge(pack != null)) host.Register(ModuleKind.Dev, () => new BridgeModule()); // dev tool, off by default
+            if (BridgeChoice.RunFileRegistersBridge(pack != null && pack.BringsBridge)) host.Register(ModuleKind.Dev, () => new BridgeModule()); // dev tool, off by default
 #endif
             host.RegisterPack(pack, PackSlot.AfterDeathReload);             // the Deaths tab's practice half, QA and bridge (Dev), community
             host.Register(ModuleKind.Core, () => new RunUploadModule());    // finished runs to forest.deter.cloud (drawn in the Runs tab)

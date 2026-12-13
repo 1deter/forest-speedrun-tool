@@ -17,6 +17,12 @@ namespace ForestOverlay.Practice
     // ------------------------------------------------------------------
     public sealed class Pack : IModulePack
     {
+#if DEV
+        public bool BringsBridge { get { return true; } }    // PracticeBridgeModule below
+#else
+        public bool BringsBridge { get { return false; } }
+#endif
+
         public void Register(ModuleHost host, PackSlot slot)
         {
             switch (slot)
