@@ -49,9 +49,10 @@ namespace ForestOverlay.Core
             }
             float[] a = new float[w * h];
             CubeImage.Pixels(w, h, a);
-            float lift = CubeImage.LiftOf(tint.r, tint.g, tint.b);
-            tint = new Color(tint.r * lift, tint.g * lift, tint.b * lift, tint.a);
-            Texture2D t = new Texture2D(w, h, TextureFormat.ARGB32, false);
+            tint = new Color(CubeImage.Shade(tint.r), CubeImage.Shade(tint.g), CubeImage.Shade(tint.b), tint.a);   // the row's brightness (T-0735)
+            // linear: the texels are the colour as is. As sRGB the game's pipeline squared them (gamma 2.2: Tint 1 180
+            // came out 118, blue 89 -> 26; forest-tester run 20, T-0735)
+            Texture2D t = new Texture2D(w, h, TextureFormat.ARGB32, false, true);
             t.hideFlags = HideFlags.HideAndDontSave;
             t.wrapMode = TextureWrapMode.Clamp;
             t.filterMode = FilterMode.Point;

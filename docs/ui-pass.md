@@ -83,31 +83,37 @@ says otherwise.
 | Frame | State | Tasks, mocks |
 |---|---|---|
 | 1.1 The title line, top left: FOREST OVERLAY + version (`Plugin.DrawTitleLine`) | Fixed look at the menu title's size since v0.24.465; not yet looked at beside the rest | T-0709, T-0602 |
-| 1.2 The values column: Speed, Total speed, Velocity, Position, Passengers, Loads, Items, Logs, Pinned items, 100% totals, Spot, Practice messages, Update (`Data/HudLines`, `Core/HudBuilder`) | todo. Old look, small; text rough at low resolutions | I-0047, T-0522, T-0293 (icons, after v1) |
+| 1.2 The values column: Speed, Total speed, Velocity, Position, Passengers, Loads, Items, Logs, Pinned items, 100% totals, Spot, Practice messages, Update (`Data/HudLines`, `Core/HudBuilder`) | todo. Old look, small; text rough at low resolutions | T-0739, I-0047, T-0522, T-0293 (icons, after v1) |
 | 1.3 The run values: Run timer, Delta, LRT, Next split, Last time (popped out of the splits panel) | todo, designed with 2.1 | T-0336 |
-| 1.4 Always-on lines in the game's bottom-left messages: ON NOW flags, the practice marker, NOT VALID (`Game/GameMessageLines`) | todo. Uses the game's own message rows | T-0601, T-0600, T-0438 |
+| 1.4 Always-on lines in the game's bottom-left messages: ON NOW flags, the practice marker, NOT VALID (`Game/GameMessageLines`) | todo. Uses the game's own message rows | T-0739, T-0740, T-0601, T-0600, T-0438 |
 | 1.5 The run code box | todo | T-0600 |
 | 1.6 The input overlay: key, mouse and wheel tiles (`Modules/InputOverlayModule`) | todo. Labels at three sizes, the long ones unreadable | I-0062, T-0302 |
 
 **The author's direction for this system** (2026-12-13; decisions.md
-*A lean HUD by default*). Decided: functional minimalism - by default
-the HUD is the title line and the rest of the screen is vanilla; extra
-values are a runner's own choice in Edit HUD; the orange lines in the
-game's bottom-left messages (1.4) are sunset; the small status text
-under the title ("no timed segment selected") goes. Open, in review
-with the author:
-- How a runner learns why a run is not valid. Proposed: the reason as
-  a notice at the moment the run turns invalid (and at the start for a
-  cause known then, e.g. ModAPI), "RUN n - NOT VALID" staying at the
-  top, every reason on the results panel and in the report. Where a
-  category draws no code box, the NOT VALID line is drawn alone.
-- What practice shows once the lines are gone. Proposed: one tag after
-  the title's version (PRACTICE), drawn even when the HUD is hidden;
-  a switch that changes the game (god mode, item caps) named beside it
-  only while it is on.
-- Whether the default keeps the centre Speed value, and whether the
-  timer / splits show by themselves while a run is armed or running.
-- A value a runner placed that has nothing to show: a dash, not gone.
+*A lean HUD by default*; mock `docs/mocks/T-0712-hud.html`). Decided:
+- By default the HUD is the title line; the rest of the screen is
+  vanilla. No centre Speed, no status text under the title ("no timed
+  segment selected"). More values are the runner's choice in Edit HUD.
+- The orange lines in the game's bottom-left messages (1.4) go.
+- With the practice file installed the title reads FOREST OVERLAY,
+  the version, PRACTICE; practice shows no other warnings.
+- The timer and splits show by themselves while a run is armed or
+  running, drawn like the replay viewer's panel
+  (`docs/mocks/T-0545-watch.html`).
+- Why a run is not valid: a small third line inside the code box, the
+  box no wider, for the rest of the run; every reason on the results
+  panel. Where a category draws no code box, the NOT VALID lines are
+  drawn alone.
+- PLAY clicked with a cause already known (mods loaded) opens a
+  warning box like RULES: BACK left, PLAY ANYWAY right. PLAY is never
+  locked.
+- A value a runner placed that has nothing to show yet is hidden until
+  it has a value; a placed value's heading is optional.
+
+Mock rev 3 is the design; built by T-0739 (the lean HUD) and T-0740
+(the not-valid reason and the warning box). The timer and splits
+panel's own look is system 2.
+
 Measured on the 2026-12-13 shots (`tasks/notes/shots/2026-12-13-t0712-hud-*`
 on branch claude/project-thread-rd5sbl): title capitals 14 px at 1080p
 (10 px at 1366x768); the status text about 9 px (5-6 px), half of ux.md
@@ -117,11 +123,54 @@ check 25's 18 px. Critique by forest-ux and forest-advisor the same day.
 
 | Frame | State | Tasks, mocks |
 |---|---|---|
-| 2.1 The splits panel: rows, timer, docked HUD rows (`Modules/RunTimerModule.Splits`) | todo. Old look | T-0338, I-0054 |
+| 2.1 The splits panel: rows, timer, docked HUD rows (`Modules/RunTimerModule.Splits`) | todo. Old look. Direction (author, 2026-12-13): the replay viewer's panel (`docs/mocks/T-0545-watch.html`); a transparent version is in `docs/mocks/T-0712-hud.html` rev 3a to compare; backdrop opacity, colours and columns are to be the runner's settings | T-0338, I-0054 |
 | 2.2 After an abort or a finish: what stays on screen and when it clears | todo, a design choice | I-0056 |
 | 2.3 The results panel after a finished run (`Modules/RunResultsModule`) | todo. Old look | T-0526, I-0066 |
 | 2.4 The hold-to-restart ring at the screen centre (`Core/HoldRing`) | Built to an okayed mock; a re-look only | T-0516, `docs/mocks/T-0516.html` |
 | 2.5 Run lines, ghost and checkpoint labels in the world (practice file) | todo, with 2.1's colours | T-0388, T-0400 |
+
+**System 2 decided** (2026-12-13; mock `docs/mocks/T-0712-timer.html`
+rev 3c, rev 2 critiqued by forest-ux; the runners' LiveSplit layouts the author
+sent: `docs/mocks/T-0712/livesplit-*.png`). Decided by the author:
+- The replay viewer's look; the lean default is the splits (time and
+  delta against the comparison) and the clock. The category is the
+  panel's title, VS YOUR PB under it.
+- Customising follows LiveSplit with less to learn: each summary line
+  (previous segment, sum of best, best possible time, attempts) is its
+  own setting, as are the columns, the decimals, the backdrop's opacity
+  and the colours. "People like to customize their timers."
+- With the backdrop at zero the current split keeps a background.
+- After an abort the panel stays until the next run starts.
+- The results panel as in the mock: the category alone as its heading,
+  no delta beside the time (the END row has it), best possible time and
+  attempts under the splits, and a way to open the run on the website.
+
+- An aborted panel is not dimmed: ABORTED in red and a grey, stopped
+  clock.
+- Two transparent layouts a runner picks: the panel with no backdrop,
+  and the compact right-aligned list (its band ends at the split's
+  name; "a lot nicer than the transparent LiveSplit" for the outline).
+- The results panel is customised like the timer: every column and line
+  is its own setting, and it names what its deltas compare against
+  (the author read SEGMENT TIME as cumulative and could not tell the
+  comparison).
+- The results panel's default is lean: split time and delta, best
+  possible time and attempts; the rest are ticks. Its header (category,
+  comparison) sits apart from the time and its tag. A key hides and
+  shows it again ("I suppose that's okay").
+- The live delta (I-0083, if it is built) sits in the current split's
+  delta cell ("the most sensible place to put it"); a runner may place
+  it freely as a HUD value instead.
+- A runner chooses how many splits the timer shows at a time, so a long
+  list does not grow it.
+- The timer's columns can have headings: an option, off by default.
+- The author's later answers are in decisions.md *The timer is lean by
+  default* (splits shown, headings, arrows held to scroll, hide / show).
+
+Left to the build (rule 5, wording and keys are not asked per change):
+the default keys for VIEW ON THE WEBSITE and hide / show (F8 is
+`timer.toggle`; the mock's F3 / F4 are placeholders), and what the game
+binds to the arrows. Build: T-0742.
 
 ### 3. Edit HUD
 
@@ -131,6 +180,42 @@ check 25's 18 px. Critique by forest-ux and forest-advisor the same day.
 | 3.2 The side list: Layout, Values, Panels | todo. Old look | I-0031 |
 | 3.3 Profiles (`Core/HudWidgets.Profiles`) | todo | |
 | 3.4 Panel options: splits options, results options, input tiles | todo | I-0066, I-0062, T-0356 |
+
+The author's direction for system 3 (2026-12-13, an idea to mock, not
+decided): the settings of a HUD element live in Edit HUD. Picking an
+element there (the timer, the results panel, a value) opens its options
+at the left while the element itself is live where it is placed, so a
+runner tunes it with instant feedback. Size and row count are set here
+too, since the cursor is free.
+
+Mock: `docs/mocks/T-0712-edithud.html` rev 1b (2026-12-13, critiqued by
+forest-ux). **Accepted by the author as the design to build** (decisions.md
+*Edit HUD is a list beside the live element*), to be tuned once he has
+used it: a narrow list at the left (Timer, Finish screen, Values,
+Inputs, each with its tick; the profile row; Done), the game not
+darkened; a row opens that element's options, one flat page, one row per
+option; an element with nothing to show is drawn with sample numbers and
+says SAMPLE; a ticked value lands in the column (T-0018) and has its own
+page (place, text before / after); what is under the timer's clock is
+one list ordered by dragging; a layout hides the options it does not
+use. Not settled: the resize handle's look. Build: T-0743 (after T-0742).
+
+3.4, the input overlay's page (mock rev 3a). **Accepted by the author**
+(2026-12-13: "I like this approach"; rev 2 critiqued by forest-ux, rev 3
+by the author directly; in T-0743). His reference: the look and the
+configurator of github.com/girlglock/input-overlay
+(`docs/mocks/T-0712/input-ref-*.png`). Decided: the true inputs (keys),
+not the game's action words ("a little bit difficult to process"), in
+the replay viewer's style - one block shaped like the keyboard, faint
+keys bright while held; the mouse buttons are square tiles the keys'
+size, stacked (M1, M3, M2) flush against the keys, no dead space; ADD
+KEY is one press and the key lands where it sits on a keyboard; the
+block moves and sizes as one piece; rows for size, opacity, pressed
+colour, action names inside the keys (off by default), mouse buttons,
+only while pressed; a key picked on screen shows Remove; Default keys.
+Dropped from the page, the author not objecting: lighting by game
+action (T-0361, T-0409), per-tile placing, the mouse-movement box.
+After v1 (I-0084): an OBS source; mouse movement.
 
 ### 4. Settings (`Modules/SettingsModule`, one page of folds)
 
@@ -223,3 +308,10 @@ dropped at its frame.
   re-look, then 1.1.
 - 2026-12-13 - system 1 in review: the author's direction recorded
   above its table, options put to him.
+- 2026-12-13 - system 1: practice title, default without Speed, timer
+  by itself decided; mock rev 1 for the not-valid reason.
+- 2026-12-13 - system 1: mock rev 2 - the reason as a third line in
+  the code box and the warning box on PLAY decided; empty values open.
+- 2026-12-13 - system 1: mock rev 3, design decided; build tasks filed.
+- 2026-12-13 - system 2 in review: timer mock rev 1b put to the author;
+  rev 2 after his answers and the LiveSplit layouts.

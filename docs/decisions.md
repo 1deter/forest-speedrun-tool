@@ -618,6 +618,89 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   describes what ships. Still open with the author (ui-pass.md): how a
   runner is told why a run is not valid, and what a practice session
   shows in their place (rule 12 keeps a label).
+  Answers the same day (mock `docs/mocks/T-0712-hud.html`):
+  - **Practice says PRACTICE in the title, and nothing else.** Whenever
+    the practice file is installed the title line reads FOREST OVERLAY,
+    the version, then PRACTICE (so the version is still read; the run
+    file's title has no annotation - it is the main tool); the practice
+    tool shows no practice warnings (no ON NOW
+    flags, no marker lines). The run file holds no feature that could
+    cheat a run, so it needs no such flags by design; the Dev build's
+    test bridge is an edge case no runner meets. This is rule 12's
+    label from here on. Naming a switch that is on (god mode on a
+    survival spot) is not needed; a spot forcing settings from its
+    start state's conditions is an idea, not a decision (inbox).
+  - **The centre Speed value leaves the default** ("a bad habit of mine
+    from Momentum Mod"); it stays in Edit HUD.
+  - **The timer and its splits show by themselves** while a run is
+    armed or running.
+  - **Why a run is not valid: a third line in the code box** (mock rev
+    1's option B, "probably the cleanest solution"): the reason in a
+    few words under RUN n - NOT VALID, the box no wider, for the rest
+    of the run, so a runner reads it whenever there is downtime. A line
+    at the moment risked a distracting false alarm and a Forest run has
+    no pause to re-read it. The results panel lists every reason.
+  - **PLAY with a problem opens a warning box** (the author's idea):
+    the Runs page stays as it is; clicking PLAY while something would
+    invalidate the run opens a box like RULES - the run will not be
+    valid, the reason - with BACK at the left and PLAY ANYWAY at the
+    right, as the menu has them. **PLAY is never locked** ("we don't
+    want to lock runners out"; a false alarm must not stop a runner
+    playing). A run wrongly marked not valid is for an admin to review
+    and approve on the site, and such cases are what the checks learn
+    from - his meaning of "continuous learning based on runs" (T-0548;
+    how is not designed, inbox).
+  - **A placed value with nothing to show is hidden** until it has a
+    value (no dash), and a placed value can be the number alone, its
+    heading optional: the splits panel often shows the same anyway.
+  - **The timer and splits look like the replay viewer's panel**
+    (`docs/mocks/T-0545-watch.html`), which the author finds a lot
+    nicer than today's.
+  - **The timer is lean by default and customised like LiveSplit, with
+    less to learn** (author, 2026-12-13, mock
+    `docs/mocks/T-0712-timer.html`): the default is the splits with
+    times and deltas against the comparison, and the clock; the
+    category is the title with the comparison under it. Every summary
+    line is its own setting, as are columns, decimals, backdrop opacity
+    and colours ("people like to customize their timers to their
+    preferences"); runners trend to transparent timers, so that is a
+    supported look, the current split keeping a background. After an
+    abort the panel stays until the next run starts. The results panel
+    keeps best possible time and attempts, shows each fact once (no
+    delta beside the time, no run number beside the attempts count) and
+    offers the run's page on the website.
+    Later the same day (mock rev 3c): an aborted panel is not dimmed
+    (ABORTED in red, a grey stopped clock); two transparent layouts a
+    runner picks, the panel with no backdrop and a compact right-aligned
+    list; the runner sets how many splits show at a time (the rows
+    follow the current split, the last split pinned), and column
+    headings are an option. The results panel is customised the same
+    way, names what its deltas compare against, defaults to split time
+    and delta, never fills the screen (it scrolls on the up / down
+    arrows, held to keep scrolling: "a lot of people nowadays have
+    TKLs") and can be hidden and shown again on a key. The cursor is not
+    unlocked in play for any of it. A live delta (I-0083), if built,
+    sits in the current split's delta cell, or is placed freely.
+  - **Edit HUD is a list beside the live element** (author, 2026-12-13,
+    mock `docs/mocks/T-0712-edithud.html` rev 1b: "nowhere near as much
+    bloat as the current one"; kept "for now", more feedback once he has
+    used it): a HUD element's settings live in Edit HUD; picking the
+    element opens its options at the left while it is live where it is
+    placed, "so runners can tweak and tune it visually with instant
+    feedback". What sits under the timer's clock (summary lines, values
+    placed in the timer) is one list the runner orders. The timer stays
+    on screen while the finish screen is picked. "Timer" / "Splits
+    panel" and "Finish screen" / "Results panel" are the same things;
+    the name is not a concern. Not settled: the resize handle's look.
+  - **The input overlay shows the real keys, laid out like the keyboard**
+    (author, 2026-12-13, mock `docs/mocks/T-0712-edithud.html` rev 3a;
+    his reference: github.com/girlglock/input-overlay): keys, not the
+    game's action words, which are "difficult to process"; the replay
+    viewer's style (faint, bright while held); mouse buttons as square
+    tiles stacked flush against the keys; a new runner reads it at
+    once and configuring is neat (few rows; a key is added by pressing
+    it). Action names are a tick, off. An OBS source and mouse movement
+    are ideas for after v1 (I-0084).
 - **Edit HUD snapping** (author, 2026-10-11, T-0020): a dragged piece (a
   placed value, the column, the splits / results panels) snaps within ~8
   px to the screen's 25 / 50 / 75 % lines and to the other pieces' edges
