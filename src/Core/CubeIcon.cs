@@ -49,8 +49,7 @@ namespace ForestOverlay.Core
             }
             float[] a = new float[w * h];
             CubeImage.Pixels(w, h, a);
-            float lift = CubeImage.LiftOf(tint.r, tint.g, tint.b);
-            tint = new Color(tint.r * lift, tint.g * lift, tint.b * lift, tint.a);
+            tint = new Color(CubeImage.Shade(tint.r), CubeImage.Shade(tint.g), CubeImage.Shade(tint.b), tint.a);   // the row's brightness (T-0735)
             Texture2D t = new Texture2D(w, h, TextureFormat.ARGB32, false);
             t.hideFlags = HideFlags.HideAndDontSave;
             t.wrapMode = TextureWrapMode.Clamp;

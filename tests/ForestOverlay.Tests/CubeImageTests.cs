@@ -33,12 +33,14 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void ADarkTintIsLiftedABrightOneIsNot()
+        public void TheCubesAreAsBrightAsTheClosedRow()
         {
-            Assert.Equal(CubeImage.Lift, 0.784f * CubeImage.LiftOf(0f, 0.392f, 0.784f), 3);
-            Assert.Equal(CubeImage.Lift, 0.784f * CubeImage.LiftOf(0.514f, 0f, 0.784f), 3);
-            Assert.Equal(1f, CubeImage.LiftOf(1f, 1f, 1f));
-            Assert.Equal(1f, CubeImage.LiftOf(0f, 0f, 0f));
+            // Tint 1 (0.796) shows 180 on the closed row; the purple row (117, 13, 178) of (0.514, 0, 0.784)
+            Assert.InRange(CubeImage.Shade(0.796f) * 255f, 175f, 185f);
+            Assert.InRange(CubeImage.Shade(0.514f) * 255f, 112f, 122f);
+            Assert.InRange(CubeImage.Shade(0.784f) * 255f, 173f, 183f);
+            Assert.Equal(0f, CubeImage.Shade(-1f));
+            Assert.Equal(1f, CubeImage.Shade(5f));
         }
 
         [Fact]
