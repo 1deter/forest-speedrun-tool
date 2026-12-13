@@ -427,7 +427,7 @@ namespace ForestOverlay.Modules
             MenuRows.Text(new Rect(num.x, y, num.width - (typing ? 6f : 0f), RowH), numC, RowSize, TextAnchor.MiddleRight,
                           typing ? MenuRows.Yellow : nh ? MenuRows.Hover : MenuRows.White, true);
             if (typing) MenuRows.Fill(new Rect(num.xMax - 3f, y + 7f, 2f, RowH - 14f), MenuRows.Yellow);
-            if (MenuRows.Click(num) && !typing) BeginEdit(kind, numC.text);
+            if (MenuRows.Click(num) && !typing) BeginEdit(kind, "");   // what is typed replaces the number; Enter on nothing keeps it
 
             // the slider: a grey track, yellow up to the thumb; the label has what is left of the row
             Rect track = new Rect(num.x - 24f - 150f, y, 150f, RowH);
@@ -445,9 +445,11 @@ namespace ForestOverlay.Modules
                 {
                     if (_edit != EditNone) CommitEdit();
                     _dragging = kind;
+                    // a click with no drag sets the value where it lands (the down event carries it)
+                    _dragValue = HoldNumbers.Snap(Mathf.Clamp01((m.x - track.x) / track.width) * reach, step);
                     e.Use();
                 }
-                if (_dragging == kind && (e.type == EventType.MouseDown || e.type == EventType.MouseDrag))
+                else if (_dragging == kind && e.type == EventType.MouseDrag)
                 {
                     _dragValue = HoldNumbers.Snap(Mathf.Clamp01((m.x - track.x) / track.width) * reach, step);
                     e.Use();
@@ -457,6 +459,14 @@ namespace ForestOverlay.Modules
                     _dragging = 0;
                     SetHold(entry, _dragValue, what);   // one write per drag (gotcha 60)
                 }
+            }
+            // changed from its default: the reset mark in its own slot, as a key's
+            float def = entry.DefaultValue is float ? (float)entry.DefaultValue : entry.Value;
+            if (entry.Value != def && _dragging != kind && !typing)
+            {
+                Rect slot = new Rect(x + w - SlotW, y, SlotW, RowH);
+                Icons.Draw(IconKind.Reset, slot.center.x + 2f, slot.center.y, 12f, MenuRows.Hot(slot) ? MenuRows.Hover : MenuRows.Grey);
+                if (MenuRows.Click(slot)) SetHold(entry, def, what);
             }
             return y + RowH;
         }
@@ -477,6 +487,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent SendsHead = new GUIContent("SENDS TO THE WEBSITE");
         private static readonly GUIContent MyRunsText = new GUIContent("MY RUNS");
         private static readonly GUIContent ProblemsText = new GUIContent("PROBLEM REPORTS");
+        private static readonly GUIContent HoldBackText = new GUIContent("HOLD BACK MY RUNS");
         private static readonly GUIContent PbsText = new GUIContent("MY PERSONAL BESTS TO DISCORD");
         private static readonly GUIContent DeleteRowText = new GUIContent("DELETE MY RUNS FROM THE WEBSITE");
         private static readonly GUIContent DeleteText = new GUIContent("DELETE");
@@ -511,7 +522,11 @@ namespace ForestOverlay.Modules
                     // what is queued or held, only when there is something to say
                     string st = _upload.StatusContent.text;
                     if (!string.Equals(st, "Website: on")) y = Note(y, cw, st);
-                    y = _upload.DrawHold(y + 2f, cw) + 4f;
+                    // hold back: on at once, off on a second click that says how many runs it shows
+                    _upload.HoldShown();
+                    bool confirming = _upload.HoldConfirming;
+                    if (TickRow(ref y, cw, confirming ? _upload.HoldConfirmText : HoldBackText, _upload.HoldBackOn, confirming)) _upload.HoldClicked();
+                    y = Note(y, cw, _upload.HoldLine.text);
                 }
             }
             if (_problems != null)
@@ -567,13 +582,15 @@ namespace ForestOverlay.Modules
             return y + RowH;
         }
 
-        // A row with a tick at the right; the row is the click.
-        private bool TickRow(ref float y, float w, GUIContent label, bool on)
+        // A row with a tick at the right; the row is the click. `waiting`: yellow, a second click is wanted.
+        private bool TickRow(ref float y, float w, GUIContent label, bool on) { return TickRow(ref y, w, label, on, false); }
+
+        private bool TickRow(ref float y, float w, GUIContent label, bool on, bool waiting)
         {
             Rect r = new Rect(0f, y, w, RowH);
             MenuRows.RowLine(0f, y, w);
             bool hot = MenuRows.Hot(r);
-            MenuRows.Text(new Rect(0f, y, w - 30f, RowH), label, RowSize, TextAnchor.MiddleLeft, hot ? MenuRows.Hover : MenuRows.White, false);
+            MenuRows.Text(new Rect(0f, y, w - 30f, RowH), label, RowSize, TextAnchor.MiddleLeft, waiting ? MenuRows.Yellow : hot ? MenuRows.Hover : MenuRows.White, false);
             MenuRows.Tick(w, y + RowH * 0.5f, on, hot);
             y += RowH;
             return MenuRows.Click(r);
