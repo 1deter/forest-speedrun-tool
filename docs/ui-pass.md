@@ -129,6 +129,25 @@ check 25's 18 px. Critique by forest-ux and forest-advisor the same day.
 | 2.4 The hold-to-restart ring at the screen centre (`Core/HoldRing`) | Built to an okayed mock; a re-look only | T-0516, `docs/mocks/T-0516.html` |
 | 2.5 Run lines, ghost and checkpoint labels in the world (practice file) | todo, with 2.1's colours | T-0388, T-0400 |
 
+**System 2 in review** (2026-12-13; mock `docs/mocks/T-0712-timer.html`
+rev 1b, critiqued by forest-ux). From the author: the replay viewer's
+look; with the backdrop at zero the current split keeps a background;
+opacity, colours and columns are the runner's settings. Proposed, not
+decided:
+- The default panel is the splits and the clock; today's summary lines
+  (previous segment, sum of best, best possible time, attempts) are one
+  setting, off by default. TIMER ONLY is one tick.
+- Rows to come are a flat grey (contrast over a bright sky); a best
+  segment is gold on the delta in both panels; the run number is in the
+  code box only.
+- After an abort the panel stays, dimmed, ABORTED as its heading, for
+  10 s or until the next run starts (I-0056).
+- The results panel has no buttons (the cursor is not free in play, Esc
+  is the game's pause): it goes when the next run starts or the menu
+  opens; the link is copied from the Runs tab.
+- The author's idea (I-0079): a live delta against the comparison run's
+  recording, left of the clock.
+
 ### 3. Edit HUD
 
 | Frame | State | Tasks, mocks |
@@ -234,3 +253,4 @@ dropped at its frame.
 - 2026-12-13 - system 1: mock rev 2 - the reason as a third line in
   the code box and the warning box on PLAY decided; empty values open.
 - 2026-12-13 - system 1: mock rev 3, design decided; build tasks filed.
+- 2026-12-13 - system 2 in review: timer mock rev 1b put to the author.
