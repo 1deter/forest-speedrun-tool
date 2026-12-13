@@ -150,7 +150,7 @@ namespace ForestOverlay.Modules
                 {
                     OptionMenus.BoostSwatch(i);   // the game's cubes, their tint raised (T-0710)
                     // the colour swatch sits between the game's own < > arrows: our dark box covers only those two
-                    // sprites' rects (measured), a chevron in the right one; the swatch is left untouched (T-0701)
+                    // sprites' rects (measured), a chevron in the right one; the swatch itself stays the game's (T-0701)
                     Rect bw, fw;
                     if (!OptionMenus.ArrowsOf(i, out bw, out fw)) continue;
                     // whole device pixels, 2 px wider each way: the sprites' anti-aliased edges left white dashes
