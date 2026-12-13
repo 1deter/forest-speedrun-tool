@@ -677,6 +677,7 @@ namespace ForestOverlay.Modules
                 _shownRows = 0;
                 _catTitle.text = "";
                 _titleFor = null;   // set again when the table comes back
+                _timerColour = SplitColour.None;   // no comparison: no colour left from the last run
                 return;
             }
 
@@ -812,7 +813,9 @@ namespace ForestOverlay.Modules
         private int _tStylesFor = -1;
         private static readonly Color AbortRed = new Color(1f, 0.3f, 0.25f, 1f);
         private static readonly Color StoppedGrey = new Color(0.62f, 0.62f, 0.62f, 1f);
-        private const float FadeAlpha = 0.5f;
+        // Rows to come: the mock's #b9b9b9, solid so the outline holds over
+        // foliage (half alpha measured 1.6:1 there, ux runs 25-28 finding 2).
+        private const float FadeShade = 0.73f;
 
         private void EnsureTimerStyles()
         {
@@ -823,7 +826,7 @@ namespace ForestOverlay.Modules
             _tTitle.fontSize = 24;
             _tVs = UiKit.Style(Styles.Name);
             _tVs.fontSize = 14;
-            _tVs.normal.textColor = UiKit.DimColour;
+            _tVs.normal.textColor = UiKit.HudDim;
             _tAborted = UiKit.Style(_tVs);
             _tAborted.fontStyle = FontStyle.Bold;
             _tAborted.normal.textColor = AbortRed;
@@ -866,7 +869,7 @@ namespace ForestOverlay.Modules
         {
             GUIStyle f = UiKit.Style(s);
             Color c = s.normal.textColor;
-            f.normal.textColor = new Color(c.r, c.g, c.b, c.a * FadeAlpha);
+            f.normal.textColor = new Color(c.r * FadeShade, c.g * FadeShade, c.b * FadeShade, c.a);
             return f;
         }
 

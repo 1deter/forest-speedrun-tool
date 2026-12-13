@@ -161,9 +161,10 @@ namespace ForestOverlay.Tests
             Assert.Empty(RunResults.RunModeLines(o, "", "https://site/attempt/a-1", true));
             Assert.Empty(RunResults.RunModeLines(o, "waiting - the site is not reachable", "x", true));
             Assert.Empty(RunResults.RunModeLines(o, "sent - green: checked online", "x", true));
-            Assert.Equal(new[] { "Receipt: refused by the site: HTTP 409." },
+            Assert.Equal(new[] { RunResults.FinishRefused },
                 RunResults.RunModeLines(o, RunResults.UploadWords(AttemptUpload.Refused, "HTTP 409"), "x", true).ToArray());
-            Assert.Single(RunResults.RunModeLines(o, RunResults.UploadWords(AttemptUpload.TokenBad, null), "x", true));
+            Assert.Equal(new[] { RunResults.FinishTokenBad },
+                RunResults.RunModeLines(o, RunResults.UploadWords(AttemptUpload.TokenBad, null), "x", true).ToArray());
             o.SendOn = false;
             Assert.Empty(RunResults.RunModeLines(o, RunResults.UploadWords(AttemptUpload.Refused, "HTTP 409"), "x", true));
 

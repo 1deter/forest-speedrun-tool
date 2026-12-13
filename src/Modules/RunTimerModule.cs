@@ -903,11 +903,11 @@ namespace ForestOverlay.Modules
             // in the splits panel - and the delta its own value.
             bool running = Run.Recorder.State == RunRecorder.RunState.Running;
             if (!TimerInPanel) hud.Pair("Run", HudClock(running));
-            if (running)
+            // Delta and Next wait for the first split (mock T-0712-hud, RUN
+            // START: before it they have nothing to show, so nothing is drawn).
+            if (running && Run.Splits.Count > 0)
             {
                 if (HasDelta && hud.Shows(DeltaLabel)) hud.Pair(DeltaLabel, ClockText.Signed(_delta));
-                // Built only when shown (off by default): a string a refresh.
-                if (hud.Shows(LrtLabel)) hud.Pair(LrtLabel, ClockText.Clock(Run.Recorder.Lrt));
 
                 if (Run.Sequence.OnlyEndLeft) hud.Pair("Next", "finish");
                 else
@@ -917,11 +917,13 @@ namespace ForestOverlay.Modules
                     {
                         _hudNextAt = next;
                         _hudNextOf = of;
-                        _hudNext = "checkpoint " + (next + 1) + "/" + of;
+                        _hudNext = (next + 1) + "/" + of;   // the number alone: "Next" is the heading (T-0739)
                     }
                     hud.Pair("Next", _hudNext);
                 }
             }
+            // Built only when shown (off by default): a string a refresh.
+            if (running) { if (hud.Shows(LrtLabel)) hud.Pair(LrtLabel, ClockText.Clock(Run.Recorder.Lrt)); }
             else if (Attempts.Count > 0 && hud.Shows(LrtLabel)) hud.Pair(LrtLabel, HudLastLrt());
             // The previous time stays in view while the next one runs
             // (runners: the HUD showed only the current one).

@@ -287,6 +287,9 @@ namespace ForestOverlay.Data
         /// with the receipt (refused, the token unknown) - the code box
         /// showed the codes, the attempts line counts the runs, the website
         /// key opens the page, and a run still being sent needs nothing.
+        public const string FinishRefused = "Not uploaded: the site refused this run.";
+        public const string FinishTokenBad = "Not uploaded: the site does not know this install. Clear Token in the config.";
+
         public static List<string> RunModeLines(RunModeOutcome o, string upload, string link, bool finishScreen)
         {
             List<string> lines = new List<string>();
@@ -294,10 +297,13 @@ namespace ForestOverlay.Data
             bool code = o.Code.Length > 0 && o.Code != AttemptChain.NoCode;
             if (finishScreen)
             {
-                if (o.SendOn && !string.IsNullOrEmpty(upload) &&
-                    (upload.StartsWith(UploadWords(AttemptUpload.Refused, null), StringComparison.Ordinal) ||
-                     upload == UploadWords(AttemptUpload.TokenBad, null)))
-                    lines.Add("Receipt: " + upload + ".");
+                // Plain words, no mechanism (ux runs 25-28, finding 3); the
+                // site's reason is in the log.
+                if (!o.SendOn || string.IsNullOrEmpty(upload)) return lines;
+                if (upload.StartsWith(UploadWords(AttemptUpload.Refused, null), StringComparison.Ordinal))
+                    lines.Add(FinishRefused);
+                else if (upload == UploadWords(AttemptUpload.TokenBad, null))
+                    lines.Add(FinishTokenBad);
                 return lines;
             }
             lines.Add("Run mode attempt " + o.Attempt + (o.Label.Length > 0 ? " (" + o.Label + ")" : "") +
