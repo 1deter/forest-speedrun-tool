@@ -569,7 +569,9 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     /// and reads the board as it was.
     public string CategoryBoardText(string categoryId, string difficulty, string view, string runner, SpeedrunRuns speedrun = null)
     {
-        var b = CategoryBoardOf(categoryId, difficulty, view, runner, speedrun != null ? OfficialRead : CategoryBoard.Max);
+        // only a top view can merge: the others read the 50 they send
+        bool mayMerge = speedrun != null && CategoryBoard.ViewOf(view) == CategoryBoard.Top;
+        var b = CategoryBoardOf(categoryId, difficulty, view, runner, mayMerge ? OfficialRead : CategoryBoard.Max);
         if (b == null) return null;
         if (speedrun == null || !Merges(b)) return CategoryBoard.Write(Cut(b.Board));
         var d = b.Board;

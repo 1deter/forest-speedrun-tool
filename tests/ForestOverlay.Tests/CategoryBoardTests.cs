@@ -86,7 +86,8 @@ namespace ForestOverlay.Tests
             Assert.Equal("", RunCategory.Parse("[category]\nid = any\nspawn = planecrashPos99\n")[0].Spawn);
             Assert.DoesNotContain("spawn", new RunCategory { Id = "any" }.Format());
         }
-            // T-0639: speedrun.com rows - the runner's fastest verified time, its tool run apart, a tool run's link.
+
+        // T-0639: speedrun.com rows - the runner's fastest verified time, its tool run apart, a tool run's link.
         [Fact]
         public void SpeedrunComRows_RoundTrip_InBoardOrder_WithTheToolRunAndTheLink()
         {
