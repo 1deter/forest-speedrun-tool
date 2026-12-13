@@ -62,6 +62,14 @@
      Rev 3a: the live delta idea redrawn after the author's note (it was
      not aligned beside the clock; he pictured an on-screen value): a
      placed HUD value, or the current split's delta cell.
+     Rev 3b, after the author's review: in the results panel the header
+     (category, comparison) sits apart from the time and its tag. New
+     screens for a long split list (100%: 23 splits made up here): the
+     timer shows a window of rows that follows the current split with
+     the last split pinned under it (LiveSplit's way; the row count is a
+     setting, sized in Edit HUD where the cursor is free); the results
+     panel caps its rows and scrolls on keys, with a position bar - no
+     cursor in play. Proposed, not decided.
      Colours keep their meaning (ux.md check 18): green ahead, red
      behind, gold a best segment. Drawn at 1920x1080 and scaled; text
      and flat boxes only; the background is a game shot with today's HUD
@@ -117,9 +125,9 @@
   .mini .m.future{color:#cfcfcf}
   .mini .k{font-size:50px;font-weight:600;line-height:58px;font-variant-numeric:tabular-nums;margin-top:2px}
   .res{position:absolute;left:50%;top:150px;transform:translateX(-50%);width:640px;background:rgba(0,0,0,.86);padding:26px 30px 22px;color:var(--dim)}
-  .res .k{font-size:13px;letter-spacing:.06em;color:var(--grey)}
+  .res .k{font-size:13px;letter-spacing:.06em;color:var(--grey);padding-bottom:14px;border-bottom:1px solid #2a2a2a}
   .res .k b{display:block;font-size:24px;color:#fff;font-weight:500;letter-spacing:0;line-height:30px}
-  .res .top{display:flex;align-items:baseline;justify-content:space-between}
+  .res .top{margin-top:20px;display:flex;align-items:baseline;justify-content:space-between}
   .res .big{font-weight:600;font-size:56px;color:#fff;line-height:66px;font-variant-numeric:tabular-nums}
   .res .d{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
   .res .tag{font-size:13px;font-weight:600;letter-spacing:.08em;color:var(--gold);margin-top:2px}
@@ -139,6 +147,11 @@
   .res .act .rt{display:flex;gap:34px;align-items:center}
   .key{display:inline-block;border:1px solid var(--line);font-size:11px;padding:2px 6px;margin-right:10px;color:var(--dim);letter-spacing:.06em}
   .lv{position:absolute;left:50%;top:640px;transform:translateX(-50%);font-size:34px;font-weight:600;font-variant-numeric:tabular-nums}
+  .pr.last{border-top:1px solid var(--line)}
+  .pcount{float:right;font-size:14px;color:#b9b9b9;line-height:30px;letter-spacing:.05em}
+  #rwrap{position:relative}
+  .sbar{position:absolute;right:-14px;top:4px;bottom:4px;width:3px;background:#2a2a2a}
+  .sbar i{position:absolute;left:0;right:0;top:0;height:43%;background:#b9b9b9}
   .hide{display:none}
 </style>
 </head>
@@ -152,8 +165,10 @@
   <button data-s="clear">LAYOUT: TRANSPARENT PANEL</button>
   <button data-s="mini">LAYOUT: COMPACT LIST</button>
   <button data-s="abort">ABORTED</button>
+  <button data-s="many">MANY SPLITS: TIMER</button>
   <button data-s="pb">FINISHED: PERSONAL BEST</button>
   <button data-s="slow">FINISHED: SLOWER</button>
+  <button data-s="manyr">MANY SPLITS: FINISHED</button>
   <button data-s="cust">FINISHED: CUSTOMISED</button>
 </div>
 <div class="note" id="note"></div>
@@ -162,7 +177,7 @@
   <div class="code" id="code"><div class="c">2DV377</div><div class="s">RUN 4</div></div>
 
   <div class="panel" id="panel">
-    <div class="ph"><b>Any%</b><span id="phs">VS YOUR PB</span></div>
+    <div class="ph"><span class="pcount hide" id="pcount">11 / 23</span><b id="pcat">Any%</b><span id="phs">VS YOUR PB</span></div>
     <div id="rows"></div>
     <div class="clock"><span></span><span id="clock">7:02.18</span></div>
     <div class="sum hide" id="sum">
@@ -184,19 +199,19 @@
   </div>
 
   <div class="res hide" id="res">
-    <div class="k"><b>Any%</b><span id="rvs">VS YOUR PB</span></div>
+    <div class="k"><b id="rcat">Any%</b><span id="rvs">VS YOUR PB</span></div>
     <div class="top"><div class="big" id="rt"></div></div>
     <div class="tag" id="rtag"></div>
     <div class="hd"><span></span><span class="r">SPLIT TIME</span><span class="r">DELTA</span><span class="r x">SEGMENT TIME</span><span class="r x">BEST SEGMENT</span><span class="r x">SAVED / LOST</span></div>
-    <div id="rrows"></div>
+    <div id="rwrap"><div id="rrows"></div><div class="sbar hide" id="sbar"><i></i></div></div>
     <div class="lns">
       <div class="ln x">SUM OF BEST<span>10:41.20</span></div>
-      <div class="ln">BEST POSSIBLE TIME<span>10:52.31</span></div>
+      <div class="ln">BEST POSSIBLE TIME<span id="bpt">10:52.31</span></div>
       <div class="ln x">PB CHANCE AT THE LAST SPLIT<span>71%</span></div>
       <div class="ln">ATTEMPTS<span>4 (2 FINISHED)</span></div>
       <div class="ln x">TOTAL PLAYTIME<span>1:12:40</span></div>
     </div>
-    <div class="act"><div><span class="key">F3</span>HIDE</div><div><span class="key">F4</span>VIEW ON THE WEBSITE</div></div>
+    <div class="act"><div><span class="key">F3</span>HIDE<span id="scr" class="hide" style="margin-left:34px"><span class="key">PGUP</span><span class="key">PGDN</span>SCROLL</span></div><div><span class="key">F4</span>VIEW ON THE WEBSITE</div></div>
   </div>
 </div></div>
 <script>
@@ -211,6 +226,8 @@ var N={
  abort:"Decided: nothing dimmed. ABORTED in red and a grey, stopped clock are the only signs. Stays until the next run starts.",
  pb:"The default results panel. New: the comparison is named under the category, as in the timer, so the deltas read by themselves. Lean by default: split time (the clock at the split) and delta; best possible time and attempts. Proposed: one key hides it and shows it again until the next run starts; the keys drawn are placeholders.",
  slow:"The same panel for a slower run: no tag, the deltas red. A run that is not valid has NOT VALID as its tag and its reasons under it (the HUD mock's RUN OVER screen).",
+ many:"Proposed for a long list (100% here, 23 splits): the panel shows a set number of rows (a setting, default 8) that follow the current split, with the last split pinned under a line, as LiveSplit does. The count sits beside the category. Size and rows are set in Edit HUD, where the cursor is already free, so nothing is dragged in play.",
+ manyr:"Proposed: the finish screen caps at 10 rows and never grows past that. Two keys scroll it and the bar at the right shows where you are; no cursor needed. The whole list is always on the website and in the Runs tab.",
  cust:"Customised like the timer: every column and every line is its own setting in Edit HUD. Here a runner ticked segment time, best segment, saved / lost and three more lines."
 };
 var SPL=[["Plane","0:40.1","-1.2","ahead"],["Cave 2","3:05.1","+1.9","behind"],["Keycard","6:41.0","-5.6","gold"],["Sinkhole","8:59.4",""],["End","11:20.9",""]];
@@ -218,21 +235,24 @@ function rows(cur,lv){var h='';for(var i=0;i<SPL.length;i++){var c=i<cur?'':(i==
 var R={pb:[["Plane","0:40.1","-1.2","0:40.1","ahead","","0:39.6","-1.2","ahead"],["Cave 2","3:05.1","+1.9","2:25.0","behind","","2:21.9","+3.1","behind"],["Keycard","6:41.0","-5.6","3:35.9","gold","","3:35.9","-7.5","gold"],["Sinkhole","8:50.2","-9.2","2:09.2","gold","","2:09.2","-3.6","gold"],["End","11:08.50","-12.40","2:18.3","ahead","","2:14.6","-3.2","ahead"]],
  slow:[["Plane","0:43.0","+1.7","0:43.0","behind","","0:39.6","+1.7","behind"],["Cave 2","3:11.4","+8.2","2:28.4","behind","","2:21.9","+6.5","behind"],["Keycard","6:58.9","+12.3","3:47.5","behind","","3:35.9","+4.1","behind"],["Sinkhole","9:10.0","+10.6","2:11.1","behind","","2:09.2","-1.7","ahead"],["End","11:29.74","+8.84","2:19.7","behind","","2:14.6","-1.8","ahead"]]};
 function rrows(k){var h='',a=R[k];for(var i=0;i<a.length;i++)h+='<div class="rw"><span>'+a[i][0]+'</span><span class="r">'+a[i][1]+'</span><span class="r '+a[i][4]+'">'+a[i][2]+'</span><span class="r x">'+a[i][3]+'</span><span class="r x">'+a[i][6]+'</span><span class="r x '+a[i][8]+'">'+a[i][7]+'</span></div>';return h}
+var MANY=[["Cave 4 cassette","31:02.4","-3.1","ahead"],["Rebreather","33:40.9","+0.8","behind"],["Cave 5 map","36:11.3","-2.2","ahead"],["Flintlock part 6","38:55.0","-6.4","gold"],["Modern axe","41:20.7","-4.9","ahead"],["Cave 7 photo","44:03.1",""],["Chainsaw","46:48.5",""]];
+var MANYR=[["Plane","0:40.1","-1.2","","ahead","","","",""],["Yacht cassette","3:12.6","+0.9","","behind","","","",""],["Cave 1 map","5:50.2","-2.0","","ahead","","","",""],["Flintlock part 1","8:14.9","-3.3","","gold","","","",""],["Camcorder","10:41.0","-1.8","","ahead","","","",""],["Cave 2 tape","13:22.7","+2.4","","behind","","","",""],["Katana","16:05.3","+0.6","","behind","","","",""],["Flintlock part 3","18:47.8","-1.1","","ahead","","","",""],["Cave 3 photo","21:30.4","-4.0","","gold","","","",""],["Keycard","24:02.9","-2.7","","ahead","","","",""]];
+function mrows(){var h='';for(var i=0;i<MANY.length;i++){var c=i<5?'':(i==5?' cur':' future');h+='<div class="pr'+c+'"><span>'+MANY[i][0]+'</span><span class="r '+(MANY[i][3]||'')+'">'+MANY[i][2]+'</span><span class="r">'+MANY[i][1]+'</span></div>'}return h+'<div class="pr future last"><span>End</span><span class="r"></span><span class="r">1:42:10.0</span></div>'}
 function show(s){
   if(!N[s])s='run';
   var q=function(i){return document.getElementById(i)};
   var bs=document.querySelectorAll('button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
   q('note').textContent=N[s];
-  var fin=(s=='pb'||s=='slow'||s=='cust'), ab=s=='abort';
+  var fin=(s=='pb'||s=='slow'||s=='cust'||s=='manyr'), ab=s=='abort';
   q('panel').className='panel'+((fin||s=='mini')?' hide':'')+(s=='clear'?' clear':'')+(s=='only'?' only':'')+(ab?' off':'');
   q('mini').className='mini'+(s=='mini'?'':' hide');
-  q('rows').innerHTML=rows(3,s=='live2');
+  q('rows').innerHTML=s=='many'?mrows():rows(3,s=='live2');var m=s=='many';q('pcat').textContent=m?'100%':'Any%';q('pcount').className='pcount'+(m?'':' hide');q('clock').textContent=m?'42:31.86':'7:02.18';
   q('phs').innerHTML=ab?'ABORTED':'VS YOUR PB';
   q('lv').className='lv ol'+(s=='live'?'':' hide');
   q('sum').className='sum'+(s=='sum'?'':' hide');
   q('code').className='code'+((ab||fin)?' hide':'');
   q('res').className='res'+(fin?'':' hide')+(s=='cust'?' wide':'');
-  if(fin){var k=s=='slow'?'slow':'pb';q('rrows').innerHTML=rrows(k);q('rt').textContent=k=='pb'?'11:08.50':'11:29.74';q('rtag').textContent=k=='pb'?'PERSONAL BEST':'';q('rvs').textContent=k=='pb'?'VS YOUR PREVIOUS PB':'VS YOUR PB';}
+  if(fin){var k=s=='slow'?'slow':'pb',mr=s=='manyr';if(mr)R.m=MANYR;q('rrows').innerHTML=rrows(mr?'m':k);q('rcat').textContent=mr?'100%':'Any%';q('bpt').textContent=mr?'1:39:14.80':'10:52.31';q('sbar').className='sbar'+(mr?'':' hide');q('scr').className=mr?'':'hide';q('rt').textContent=mr?'1:41:52.30':k=='pb'?'11:08.50':'11:29.74';q('rtag').textContent=k=='pb'?'PERSONAL BEST':'';q('rvs').textContent=k=='pb'?'VS YOUR PREVIOUS PB':'VS YOUR PB';}
 }
 function fit(){var w=document.getElementById('wrap'),k=w.clientWidth/1920;document.getElementById('stage').style.transform='scale('+k+')';w.style.height=(1080*k)+'px'}
 var bs=document.querySelectorAll('button');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){show(this.getAttribute('data-s'))};

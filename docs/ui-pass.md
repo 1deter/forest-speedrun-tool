@@ -154,15 +154,20 @@ sent: `docs/mocks/T-0712/livesplit-*.png`). Decided by the author:
   is its own setting, and it names what its deltas compare against
   (the author read SEGMENT TIME as cumulative and could not tell the
   comparison).
+- The results panel's default is lean: split time and delta, best
+  possible time and attempts; the rest are ticks. Its header (category,
+  comparison) sits apart from the time and its tag. A key hides and
+  shows it again ("I suppose that's okay").
 
-Open, in review (rev 3):
-- The results panel's default: split time and delta, best possible time
-  and attempts (the lean pick; segment time, best segment, saved / lost,
-  sum of best, PB chance, total playtime are ticks).
-- VIEW ON THE WEBSITE on a key, and one key that hides / shows the last
-  results until the next run starts (the author: "what if they want to
-  reopen it"). The keys in the mock are placeholders: F8, drawn in rev 2,
+Open, in review (rev 3b):
+- Which keys: VIEW ON THE WEBSITE, hide / show, scroll. The keys in the mock are placeholders: F8, drawn in rev 2,
   is `timer.toggle`.
+- A long split list (100%; the author: the panel must not fill the
+  screen, and the cursor stays locked in play, so no dragging a corner
+  there): the timer shows a set number of rows that follow the current
+  split, the last split pinned under it; the results panel caps its
+  rows and scrolls on two keys with a position bar. Size and row count
+  are set in Edit HUD.
 - Rows to come a flat grey; a best segment gold on the delta.
 - The author's idea (I-0079): a live delta against the comparison run's
   recording. He pictured it on screen, not beside the clock: drawn as a
