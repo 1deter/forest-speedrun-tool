@@ -142,5 +142,27 @@ namespace ForestOverlay.Tests
             Assert.Equal("VS MAKS 1:02:03", TimerLayout.VsLine("maks 1:02:03", false));
             Assert.Equal("VS YOUR PB", TimerLayout.VsLine(null, false));
         }
+
+        [Fact]
+        public void ASavedProfileKeepsItsTimerSettingsOverTheNewDefaults()
+        {
+            // A profile saved before the lean defaults (12 rows, 82%, the old
+            // summary lines on): HudWidgets.ApplyProfile takes the stored text
+            // and a key's default only when the profile has no line for it.
+            HudProfile old = new HudProfile();
+            old.Set("Splits.PanelRows", "12");
+            old.Set("Splits.PanelOpacity", "0.82");
+            old.Set("Splits.ShowSumOfBest", "true");
+            old.Set("Splits.ShowAttempts", "true");
+            HudProfile p = HudProfile.Parse(old.Format());
+            Assert.Equal("12", p.Get("Splits.PanelRows").Trim());
+            Assert.Equal("0.82", p.Get("Splits.PanelOpacity").Trim());
+            Assert.Equal("true", p.Get("Splits.ShowSumOfBest").Trim());
+            Assert.Equal("true", p.Get("Splits.ShowAttempts").Trim());
+            // The settings it never had (the look, headings, colours) take their defaults.
+            Assert.Null(p.Get("Splits.Look"));
+            Assert.Null(p.Get("Splits.ColumnHeadings"));
+            Assert.Equal(TimerLook.Panel, TimerLayout.ParseLook(p.Get("Splits.Look")));
+        }
     }
 }

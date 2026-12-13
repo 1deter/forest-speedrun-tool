@@ -655,6 +655,9 @@ namespace ForestOverlay.Modules
         {
             FlushSplitSettings();
             RefreshEditTexts();
+            // Every Tick (a reference compare): a colour typed into the config
+            // shows at once, on the timer and the finish screen alike.
+            RefreshColours();
             bool running = Run.Recorder.State == RunRecorder.RunState.Running;
             // Watching the comparison run, the panel shows ITS splits as its
             // clock reaches them (author, 2026-10-16), as a live run would.
@@ -666,7 +669,6 @@ namespace ForestOverlay.Modules
 
             int rows = SplitRows;
             float[] compare = ComparisonSplits();
-            RefreshColours();
             if (Segment == null || Stats == null || compare == null || rows != Times.Length || rows != Stats.Rows)
             {
                 _shownRows = 0;
