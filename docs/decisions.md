@@ -1635,3 +1635,7 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   the category's difficulty; teammates join as usual and each player's
   tool arms when they get control. Whether a spawn pick applies in co-op
   is still to be looked up.
+- **Co-op is built first and checked with two players in QA after**
+  (author, 2026-12-13, T-0646 question 4): no second account is arranged
+  before the build; the two-player behaviour (the label drawn, a
+  client's count, Esc) is first seen when testers try it.
