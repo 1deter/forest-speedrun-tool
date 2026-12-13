@@ -104,7 +104,7 @@ namespace ForestOverlay.Modules
             System.Collections.Generic.List<string> choices = OptionMenus.Items(row);
             if (choices == null) return;
             _row = row;
-            _items = OptionRows.Items(OptionMenus.Name(row), choices);
+            _items = OptionRows.Items(OptionMenus.Name(row), choices, OptionMenus.Swatch(row) ? OptionMenus.TintColours() : null);
             _openChoices = new string[choices.Count];
             choices.CopyTo(_openChoices);
             _dd.SetItems(_items);
@@ -146,6 +146,18 @@ namespace ForestOverlay.Modules
                 if (listOpen && i == _row) continue;   // the open list covers its own box
                 OptionMenus.KeepTitle(i);
                 bool hover = !listOpen && r.Contains(m);
+                int[] tints = OptionMenus.Swatch(i) ? OptionMenus.TintColours() : null;
+                int ti = OptionMenus.Index(i);
+                if (tints != null && ti >= 0 && ti < tints.Length)
+                {
+                    // the game's swatch draws its tint about ten times darker (game-notes): our box covers the row
+                    // and shows the tint's own colour as a wide chip, the chevron where every row has it (T-0710)
+                    Fill(r, Dark);
+                    float cw = Mathf.Min(120f, r.width - 96f), ch = Mathf.Max(6f, r.height - 18f);
+                    Fill(new Rect(Mathf.Round(r.center.x - cw * 0.5f), Mathf.Round(r.center.y - ch * 0.5f), Mathf.Round(cw), Mathf.Round(ch)), Rgb(tints[ti]));
+                    Chevron.InBox(r, 28f, hover ? Hover : new Color(1f, 1f, 1f, 0.7f), ChevronDir.Down);
+                    continue;
+                }
                 if (OptionMenus.Swatch(i))
                 {
                     // the colour swatch sits between the game's own < > arrows: our dark box covers only those two
@@ -155,9 +167,11 @@ namespace ForestOverlay.Modules
                     // whole device pixels, 2 px wider each way: the sprites' anti-aliased edges left white dashes
                     Rect bk = Cover(bw, k), fk = Cover(fw, k);
                     Fill(bk, Dark);
-                    Fill(fk, Dark);
-                    // the chevron is sized from the row's height like every other row's, centred on the > arrow
-                    Chevron.InBox(new Rect(fk.x, r.y, fk.width, r.height), fk.width, hover ? Hover : new Color(1f, 1f, 1f, 0.7f), ChevronDir.Down);
+                    // the chevron sits where every other row's does (28 units in from the box's right edge), so the
+                    // > cover reaches that slot too
+                    float sx = Mathf.Min(fk.x, r.xMax - 28f);
+                    Fill(new Rect(sx, fk.y, Mathf.Max(fk.xMax, r.xMax) - sx, fk.height), Dark);
+                    Chevron.InBox(r, 28f, hover ? Hover : new Color(1f, 1f, 1f, 0.7f), ChevronDir.Down);
                     continue;
                 }
                 Fill(r, Dark);   // the game's own dark box, no outline of ours
@@ -209,6 +223,11 @@ namespace ForestOverlay.Modules
             float x0 = Mathf.Floor(px.x) - 2f, y0 = Mathf.Floor(px.y) - 2f;
             float x1 = Mathf.Ceil(px.xMax) + 2f, y1 = Mathf.Ceil(px.yMax) + 2f;
             return new Rect(x0 / k, y0 / k, (x1 - x0) / k, (y1 - y0) / k);
+        }
+
+        private static Color Rgb(int rgb)
+        {
+            return new Color(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f, 1f);
         }
 
         private static void Fill(Rect r, Color c)
