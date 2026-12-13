@@ -570,22 +570,20 @@ namespace ForestOverlay.Core
 
         // --- drawing ---------------------------------------------------------------
 
-        // A swatch item (the ghost tint list, T-0710) draws the game's swatch as it looks on the row: two
-        // squares side by side, the tint and the same tint half see-through (the game's opacity cube).
-        private const float ChipSide = 14f, ChipGap = 8f, ChipW = ChipSide * 2f + 4f;
+        // An item with a picture (the ghost tint list, T-0710): the game's own swatch material, drawn through
+        // its shader with that tint, so it looks like the row's cube and not a flat chip.
+        private const float ChipW = 30f, ChipH = 24f, ChipGap = 8f;
 
-        private float ChipRoom(int i) { return _items[i].Swatch >= 0 ? ChipW + ChipGap : 0f; }
+        private float ChipRoom(int i) { return _items[i].Art != null ? ChipW + ChipGap : 0f; }
 
-        // Item i's swatch at x, centred in a row of height h; returns where its text starts.
+        // Item i's picture at x, centred in a row of height h; returns where its text starts.
         private float Chip(int i, float x, float y, float h)
         {
-            int c = _items[i].Swatch;
-            if (c < 0) return x;
-            Color col = new Color(((c >> 16) & 255) / 255f, ((c >> 8) & 255) / 255f, (c & 255) / 255f, 1f);
-            float top = Mathf.Round(y + (h - ChipSide) * 0.5f);
-            Fill(new Rect(x, top, ChipSide, ChipSide), col);
-            col.a = 0.5f;
-            Fill(new Rect(x + ChipSide + 4f, top, ChipSide, ChipSide), col);
+            Material m = _items[i].Art as Material;
+            if (m == null) return x;
+            Event e = Event.current;
+            if (e != null && e.type == EventType.Repaint)
+                Graphics.DrawTexture(WinPx.Px(new Rect(x, Mathf.Round(y + (h - ChipH) * 0.5f), ChipW, ChipH)), Texture2D.whiteTexture, m);
             return x + ChipW + ChipGap;
         }
 

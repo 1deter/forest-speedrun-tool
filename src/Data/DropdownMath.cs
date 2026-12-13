@@ -9,8 +9,8 @@ namespace ForestOverlay.Data
         public string Text = "";
         public string Mark = "";
         public bool Header;
-        /// A colour chip drawn before the text, 0xRRGGBB; -1 for none (the ghost tint list, T-0710).
-        public int Swatch = -1;
+        /// A picture drawn in place of the text (the ghost tint list: the game's swatch material, T-0710); null for none.
+        public object Art;
 
         public static DropdownItem Option(string text) { return new DropdownItem { Text = text }; }
         public static DropdownItem Option(string text, string mark) { return new DropdownItem { Text = text, Mark = mark ?? "" }; }

@@ -28,17 +28,17 @@ namespace ForestOverlay.Data
             return Items(rowName, choices, null);
         }
 
-        /// The list's items; `swatches` (0xRRGGBB by index, may be shorter or null) gives a choice the
-        /// game's swatch look in place of its text (the ghost tint list, T-0710; TINT n without one).
-        public static DropdownItem[] Items(string rowName, IList<string> choices, int[] swatches)
+        /// The list's items; `art` (by index, may be shorter or null) gives a choice a picture in place of
+        /// its text (the ghost tint list: the game's swatch, T-0710; TINT n without one).
+        public static DropdownItem[] Items(string rowName, IList<string> choices, object[] art)
         {
             if (choices == null) return new DropdownItem[0];
             DropdownItem[] items = new DropdownItem[choices.Count];
             for (int i = 0; i < items.Length; i++)
             {
-                bool sw = swatches != null && i < swatches.Length;
+                bool sw = art != null && i < art.Length && art[i] != null;
                 items[i] = DropdownItem.Option(sw ? "" : DisplayText(rowName, i, choices[i]));
-                if (sw) items[i].Swatch = swatches[i];
+                if (sw) items[i].Art = art[i];
             }
             return items;
         }

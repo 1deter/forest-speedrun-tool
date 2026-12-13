@@ -129,22 +129,22 @@ namespace ForestOverlay.Tests
         [Fact]
         public void TheTintListShowsEachTintsSwatch()
         {
-            // the game's four GhostTints, read live 2026-12-13 (T-0710)
-            int[] rgb = { OptionRows.Rgb(0.796f, 0.796f, 0.796f), OptionRows.Rgb(0f, 0.392f, 0.784f),
-                          OptionRows.Rgb(0.514f, 0f, 0.784f), OptionRows.Rgb(0.254f, 0.784f, 0f) };
-            Assert.Equal(0xCBCBCB, rgb[0]);
-            Assert.Equal(0x0064C8, rgb[1]);
-            DropdownItem[] items = OptionRows.Items("Option - Ghost Tint", new List<string> { "0", "1", "2", "3" }, rgb);
-            Assert.Equal("", items[1].Text);          // the swatch in place of TINT 2
-            Assert.Equal(0x0064C8, items[1].Swatch);
-            Assert.Equal(rgb[3], items[3].Swatch);
-            // colours unknown, or fewer than the choices: TINT n and no swatch
+            // the game's four GhostTints, read live 2026-12-13 (T-0710), as 0xRRGGBB
+            Assert.Equal(0xCBCBCB, OptionRows.Rgb(0.796f, 0.796f, 0.796f));
+            Assert.Equal(0x0064C8, OptionRows.Rgb(0f, 0.392f, 0.784f));
+            // a picture per tint (in game: the swatch material) takes the place of TINT n
+            object[] art = { "p0", "p1", "p2", "p3" };
+            DropdownItem[] items = OptionRows.Items("Option - Ghost Tint", new List<string> { "0", "1", "2", "3" }, art);
+            Assert.Equal("", items[1].Text);
+            Assert.Same(art[1], items[1].Art);
+            Assert.Same(art[3], items[3].Art);
+            // pictures unknown, or fewer than the choices: TINT n and no picture
             DropdownItem[] none = OptionRows.Items("Option - Ghost Tint", new List<string> { "0", "1" }, null);
             Assert.Equal("TINT 1", none[0].Text);
-            Assert.Equal(-1, none[0].Swatch);
-            DropdownItem[] part = OptionRows.Items("Option - Ghost Tint", new List<string> { "0", "1" }, new[] { 0xFF0000 });
+            Assert.Null(none[0].Art);
+            DropdownItem[] part = OptionRows.Items("Option - Ghost Tint", new List<string> { "0", "1" }, new object[] { "p0" });
             Assert.Equal("TINT 2", part[1].Text);
-            Assert.Equal(-1, part[1].Swatch);
+            Assert.Null(part[1].Art);
         }
 
         [Fact]

@@ -104,7 +104,7 @@ namespace ForestOverlay.Modules
             System.Collections.Generic.List<string> choices = OptionMenus.Items(row);
             if (choices == null) return;
             _row = row;
-            _items = OptionRows.Items(OptionMenus.Name(row), choices, OptionMenus.Swatch(row) ? OptionMenus.TintColours() : null);
+            _items = OptionRows.Items(OptionMenus.Name(row), choices, OptionMenus.Swatch(row) ? OptionMenus.TintArt() : null);
             _openChoices = new string[choices.Count];
             choices.CopyTo(_openChoices);
             _dd.SetItems(_items);

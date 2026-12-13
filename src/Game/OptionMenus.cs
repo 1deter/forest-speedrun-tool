@@ -375,6 +375,7 @@ namespace ForestOverlay.Game
                         continue;
                     }
                     _swMat[j] = m;
+                    if (j == 0) _swBase = m;
                     _swSet[j] = new Color(-1f, -1f, -1f, -1f);
                 }
                 Color now = _swMat[j].GetColor(TintId);
@@ -396,6 +397,34 @@ namespace ForestOverlay.Game
                 if (m == null) continue;
                 try { if (m.GetColor(TintId) == _swSet[j]) m.SetColor(TintId, _swWas[j]); } catch (Exception) { }
             }
+        }
+
+        private static Material _swBase;       // GhostClearColorMenu, the row cube's material
+        private static object[] _tintArt;      // one copy of it per tint, its _TintColor raised like the row's
+
+        /// The tint list's pictures: per GhostTint index a copy of the row cube's material with that tint raised
+        /// by OptionRows.SwatchBoost (made once, kept); null while the colours or the material are unknown.
+        public static object[] TintArt()
+        {
+            if (_tintArt != null) return _tintArt;
+            int[] rgb = TintColours();
+            if (rgb == null || _swBase == null) return null;
+            try
+            {
+                object[] art = new object[rgb.Length];
+                for (int i = 0; i < rgb.Length; i++)
+                {
+                    Material m = new Material(_swBase);
+                    m.hideFlags = HideFlags.HideAndDontSave;
+                    float r = ((rgb[i] >> 16) & 255) / 255f, g = ((rgb[i] >> 8) & 255) / 255f, b = (rgb[i] & 255) / 255f;
+                    m.SetColor(TintId, new Color(OptionRows.Boost(r), OptionRows.Boost(g), OptionRows.Boost(b), 1f));
+                    art[i] = m;
+                }
+                _tintArt = art;
+                _log.LogInfo("OptionMenus: the tint list draws the game's swatch material (" + art.Length + " tints).");
+            }
+            catch (Exception ex) { _log.LogWarning("OptionMenus: copying the swatch material failed: " + ex.Message); _tintArt = null; }
+            return _tintArt;
         }
 
         private static int[] _tints;          // the four ghost tints as 0xRRGGBB, once read
@@ -431,7 +460,7 @@ namespace ForestOverlay.Game
                 int[] rgb = new int[c.Length];
                 for (int i = 0; i < c.Length; i++) rgb[i] = OptionRows.Rgb(c[i].r, c[i].g, c[i].b);
                 _tints = rgb;
-                _log.LogInfo("OptionMenus: ghost tint colours read (" + rgb.Length + "), shown in the tint list.");
+                _log.LogInfo("OptionMenus: ghost tint colours read (" + rgb.Length + ").");
                 return _tints;
             }
             catch (Exception ex)
