@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-279 prefixes from 1213 log calls.
+279 prefixes from 1214 log calls.
 
 ## `ActionReaders`
 
@@ -2444,6 +2444,7 @@ Meaning: The runner set up the timer (splits panel) in Edit HUD: where the run t
 Written by RunTimerModule.Splits.cs; info.
 
 - info `Splits panel: <..> colour <..>.`
+- info `Splits panel: live delta <..>.`
 - info `Splits panel: look <..>.`
 - info `Splits panel: run timer in the panel.`
 - info `Splits panel: run timer on its own (the HUD's Run timer value).`

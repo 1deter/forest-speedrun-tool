@@ -46,7 +46,7 @@ namespace ForestOverlay.Modules
         private ConfigEntry<int> _panelRows;
         // T-0742 (mock T-0712-timer rev 3c): the look, column headings, the three colours.
         private ConfigEntry<string> _lookCfg, _aheadCfg, _behindCfg, _goldCfg;
-        private ConfigEntry<bool> _headingsCfg, _clockColourCfg;
+        private ConfigEntry<bool> _headingsCfg, _clockColourCfg, _liveDeltaCfg;
         public ConfigEntry<int> TimeDecimals { get; private set; }
         public ConfigEntry<int> DeltaDecimals { get; private set; }
         private readonly ConfigEntry<bool>[] _cols = new ConfigEntry<bool>[ColCount];
@@ -173,7 +173,7 @@ namespace ForestOverlay.Modules
             LoadsAt = new float[0];
             Unfinished = new List<UnfinishedAttempt>();
             TimeDecimals = c.Bind("Splits", "TimeDecimals", 2, "Decimal places for split times (0-3). Attempts always save milliseconds.");
-            DeltaDecimals = c.Bind("Splits", "DeltaDecimals", 2, "Decimal places for deltas (0-3).");
+            DeltaDecimals = c.Bind("Splits", "DeltaDecimals", 2, "Decimal places for deltas (0-3). The live delta keeps one.");
             // The own pick of Compare to is kept across launches (the practice file's tab shares the entry);
             // a board run is not: it is never written, a launch starts on the saved own pick.
             _compareCfg = c.Bind("Runs", "CompareTo", "Best",
@@ -204,6 +204,8 @@ namespace ForestOverlay.Modules
             _headingsCfg = c.Bind("Splits", "ColumnHeadings", false, "Headings over the timer's columns.");
             _clockColourCfg = c.Bind("Splits", "ClockColoured", false,
                 "The clock coloured ahead / behind as LiveSplit's (T-0336); off: white, as the T-0712 mock (the deltas carry it).");
+            _liveDeltaCfg = c.Bind("Splits", "LiveDelta", true,
+                "The current split's delta follows where you are on the comparison's recorded path (personal best, last run, a runner's run): ahead or behind right now, blank off the path. Off: the running delta shows once you are behind, as LiveSplit's.");
             _aheadCfg = c.Bind("Splits", "ColourAhead", HudTrend.Format(SplitColours.DefaultAhead), "Timer and finish screen: ahead of the comparison (#RRGGBB).");
             _behindCfg = c.Bind("Splits", "ColourBehind", HudTrend.Format(SplitColours.DefaultBehind), "Timer and finish screen: behind the comparison (#RRGGBB).");
             _goldCfg = c.Bind("Splits", "ColourGold", HudTrend.Format(SplitColours.DefaultGold), "Timer and finish screen: a best segment (#RRGGBB).");
@@ -232,6 +234,7 @@ namespace ForestOverlay.Modules
             profiles.RegisterProfileEntry(_lookCfg, SplitsOptionApplier(_lookCfg));
             profiles.RegisterProfileEntry(_headingsCfg, SplitsOptionApplier(_headingsCfg));
             profiles.RegisterProfileEntry(_clockColourCfg, SplitsOptionApplier(_clockColourCfg));
+            profiles.RegisterProfileEntry(_liveDeltaCfg, SplitsOptionApplier(_liveDeltaCfg));
             profiles.RegisterProfileEntry(_aheadCfg, SplitsOptionApplier(_aheadCfg));
             profiles.RegisterProfileEntry(_behindCfg, SplitsOptionApplier(_behindCfg));
             profiles.RegisterProfileEntry(_goldCfg, SplitsOptionApplier(_goldCfg));
@@ -374,6 +377,7 @@ namespace ForestOverlay.Modules
             if (_splitReached != null) _splitReached(row, t);
             if (row >= 0 && row < Times.Length) Times[row] = t;
             if (row >= 0 && row < LoadsAt.Length) LoadsAt[row] = Run.Recorder.LoadClock.LoadTime;
+            AnchorDelta(row);   // the live delta goes on from the comparison's split here
             _splitsDirty = true;
             _pbChanceDirty = true;
         }
@@ -482,6 +486,13 @@ namespace ForestOverlay.Modules
                     _lineValues[(int)Line.Playtime].text = Playtime.Format(total);
                 }
             }
+        }
+
+        /// The live delta goes in the current split's cell: switched on, and
+        /// the splits compare against the very recording it follows.
+        private bool LiveDeltaInSplits
+        {
+            get { return _liveDeltaCfg != null && _liveDeltaCfg.Value && LiveDelta.Fits(ReferenceKind); }
         }
 
         public float[] ComparisonSplits()
@@ -693,6 +704,8 @@ namespace ForestOverlay.Modules
             }
             bool live = running || watching;
             _summary = SplitTable.Fill(Stats, compare, shownTimes, live, elapsed, _rowsData);
+            // The live delta in the current split's cell (T-0745), one decimal.
+            int liveRow = running && !watching && LiveDeltaInSplits ? SplitTable.WithLiveDelta(_rowsData, LiveDeltaNow) : -1;
             string compareName = ComparisonName();
             // A run resumed from a checkpoint says so here (it was appended
             // to the HUD's clock before T-0336).
@@ -742,7 +755,7 @@ namespace ForestOverlay.Modules
                 // and segment columns, as LiveSplit does.
                 int td = TimeDecimals.Value, dd = DeltaDecimals.Value;
                 int c0 = r * ColCount;
-                _cells[c0 + (int)Col.Delta].text = _cellText.Delta(c0 + (int)Col.Delta, d.Delta, dd);
+                _cells[c0 + (int)Col.Delta].text = _cellText.Delta(c0 + (int)Col.Delta, d.Delta, r == liveRow ? 1 : dd);
                 _cells[c0 + (int)Col.SplitTime].text = _cellText.Time(c0 + (int)Col.SplitTime, reached ? d.Time : d.Compare, td);
                 _cells[c0 + (int)Col.SegmentTime].text = _cellText.Time(c0 + (int)Col.SegmentTime, reached ? d.Segment : d.CompareSegment, td);
                 _cells[c0 + (int)Col.SegmentDelta].text = _cellText.Delta(c0 + (int)Col.SegmentDelta, d.SegmentDelta, dd);
@@ -1540,6 +1553,10 @@ namespace ForestOverlay.Modules
         };
         private static readonly GUIContent HeadingsText = new GUIContent(" Column headings");
         private static readonly GUIContent ClockColourText = new GUIContent(" Clock coloured ahead / behind");
+        private static readonly GUIContent LiveDeltaText = new GUIContent(" Live delta");
+        private static readonly GUIContent LiveDeltaTip = new GUIContent(
+            "Ahead or behind right now, from your place on the comparison's path. Blank off it.");
+        private static readonly GUIContent LiveDeltaNeedsText = new GUIContent("Needs a recording: PB, last run or a runner");
         private static readonly GUIContent ColoursText = new GUIContent("Colours");
         private static readonly GUIContent[] ColourNames = { new GUIContent("Ahead"), new GUIContent("Behind"), new GUIContent("Best segment") };
         private static readonly GUIContent TimerTitle = new GUIContent("Run timer");
@@ -1642,6 +1659,22 @@ namespace ForestOverlay.Modules
             y += 22f;
             bool clockColour = UiKit.Toggle(new Rect(x, y - 4f, w, 20f), _clockColourCfg.Value, ClockColourText);
             if (clockColour != _clockColourCfg.Value) _clockColourCfg.Value = clockColour;
+            y += 22f;
+            // A times-only comparison has no path: the row says so, greyed.
+            bool fits = LiveDelta.Fits(ReferenceKind);
+            Rect lr = new Rect(x, y - 4f, w, 20f);
+            bool wasEnabled = GUI.enabled;
+            if (!fits) GUI.enabled = false;
+            bool liveDelta = UiKit.Toggle(lr, _liveDeltaCfg.Value, LiveDeltaText);
+            GUI.enabled = wasEnabled;
+            UiKit.Hint(lr, LiveDeltaTip);
+            if (!fits) y += UiText.Draw(x + 18f, y + 16f, w - 18f, LiveDeltaNeedsText);
+            if (liveDelta != _liveDeltaCfg.Value)
+            {
+                _liveDeltaCfg.Value = liveDelta;
+                _splitsDirty = true;
+                Ctx.Log.LogInfo("Splits panel: live delta " + (liveDelta ? "on" : "off") + ".");
+            }
             y += 22f;
             y = FlowToggles(x, y, w, LinesText, _lines2, _lineOptionText);
 

@@ -173,7 +173,9 @@ the default keys for VIEW ON THE WEBSITE and hide / show (F8 is
 binds to the arrows. Build: T-0742 (built 2026-12-13): F3 hides / shows
 and F4 opens the website, both free in the game's maps and ours; the game
 binds no arrow key (docs/game-notes.md *The default bindings*), so Up /
-Down scroll. The live delta is its own task, T-0745.
+Down scroll. The live delta is its own task, T-0745 (built 2026-12-13:
+in the current split's delta cell, setting `LiveDelta`, and the HUD's
+Delta value; docs/areas/plugin-concepts.md *The live delta*).
 
 ### 3. Edit HUD
 
