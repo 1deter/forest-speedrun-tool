@@ -669,6 +669,29 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
     keeps best possible time and attempts, shows each fact once (no
     delta beside the time, no run number beside the attempts count) and
     offers the run's page on the website.
+    Later the same day (mock rev 3c): an aborted panel is not dimmed
+    (ABORTED in red, a grey stopped clock); two transparent layouts a
+    runner picks, the panel with no backdrop and a compact right-aligned
+    list; the runner sets how many splits show at a time (the rows
+    follow the current split, the last split pinned), and column
+    headings are an option. The results panel is customised the same
+    way, names what its deltas compare against, defaults to split time
+    and delta, never fills the screen (it scrolls on the up / down
+    arrows, held to keep scrolling: "a lot of people nowadays have
+    TKLs") and can be hidden and shown again on a key. The cursor is not
+    unlocked in play for any of it. A live delta (I-0079), if built,
+    sits in the current split's delta cell, or is placed freely.
+  - **Edit HUD is a list beside the live element** (author, 2026-12-13,
+    mock `docs/mocks/T-0712-edithud.html` rev 1b: "nowhere near as much
+    bloat as the current one"; kept "for now", more feedback once he has
+    used it): a HUD element's settings live in Edit HUD; picking the
+    element opens its options at the left while it is live where it is
+    placed, "so runners can tweak and tune it visually with instant
+    feedback". What sits under the timer's clock (summary lines, values
+    placed in the timer) is one list the runner orders. The timer stays
+    on screen while the finish screen is picked. "Timer" / "Splits
+    panel" and "Finish screen" / "Results panel" are the same things;
+    the name is not a concern. Not settled: the resize handle's look.
 - **Edit HUD snapping** (author, 2026-10-11, T-0020): a dragged piece (a
   placed value, the column, the splits / results panels) snaps within ~8
   px to the screen's 25 / 50 / 75 % lines and to the other pieces' edges

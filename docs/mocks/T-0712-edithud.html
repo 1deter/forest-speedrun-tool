@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <title>ForestOverlay - Edit HUD, mock (T-0712 system 3)</title>
 <!-- T-0712 system 3 (docs/ui-pass.md: 3.1 the mode, 3.2 the side list,
-     3.4 panel options), revision 1 (2026-12-13). A proposal; nothing here
-     is decided except its direction.
+     3.4 panel options), revision 1b (2026-12-13). Accepted by the author as the
+     design to build, to be tuned once he has used it.
      The author's direction (2026-12-13): the settings of a HUD element
      live in Edit HUD; picking an element opens its options at the left
      while the element itself is live where it is placed, so a runner
@@ -33,6 +33,14 @@
      Rename / Delete / Reset sit behind the profile row; the list moves
      to the other side when the picked element is under it. Not drawn
      yet: the input overlay's page (3.4, its own mock).
+     Rev 1b, after the author's review (2026-12-13: "the design is
+     pretty good ... keep the design for now", more feedback once he has
+     used it): what sits under the clock is one list - the summary lines
+     and any value placed in the timer - and its rows are dragged by a
+     grip into the order the runner wants; column headings are a tick.
+     Kept as drawn: the timer stays on screen while the finish screen is
+     picked. He is unsure of the yellow resize square; it stays until he
+     has tried it.
      The timer and finish screen options are the ones the timer mock
      settled (docs/mocks/T-0712-timer.html rev 3b).
      What the game cannot draw as shown (ux.md *A mock and the game*):
@@ -154,6 +162,7 @@
     <div class="m future"><span>End</span><span></span><span>11:20.9</span></div>
     <div class="k">7:02.2</div>
     <div class="sm">SUM OF BEST &nbsp; 10:41.2</div>
+    <div class="sm">SPEED &nbsp; 7.4 m/s</div>
   </div>
   <div class="res hide" id="res"><span class="smp">SAMPLE</span>
     <div class="k"><b>Any%</b>VS YOUR PREVIOUS PB</div>
@@ -173,7 +182,7 @@
 var N={
  list:"Proposed first view: four rows at the left, nothing over the middle, the game not darkened. A tick turns an element on or off; the row opens its options. Everything that is on is drawn where it sits, with sample numbers when there is no run. The quick setup most runners want is this screen alone.",
  timer:"Pick TIMER: its options replace the list and the timer is marked on screen. Each option is one row and the timer redraws as you change it. Dragging its bottom edge sets the rows; ROWS here is the same number.",
- timer2:"The same screen after three clicks: layout COMPACT, decimals 1, SUM OF BEST ticked. The timer on the right is already what you will see in a run.",
+ timer2:"The same screen after a few clicks: layout COMPACT, decimals 1, SUM OF BEST ticked, and the Speed value placed in the timer. Everything under the clock is one list; drag a row by its grip to change the order.",
  finish:"Pick FINISH SCREEN: it is drawn with sample numbers at its place while picked, since there is no finished run to show. Same kinds of rows as the timer.",
  values:"Pick VALUES: a ticked value lands in the column under the title, as today, and you drag it out to place it anywhere. Speed is in the column here and the live delta was dragged under the crosshair.",
  value:"A value's row opens its own small page: where it sits (the column, free, or a row inside the timer) and your own text before and after it.",
@@ -183,6 +192,7 @@ function ck(on,t){return '<span><span class="ck'+(on?' on':'')+'"></span>'+t+'</
 function row(on,t,go,first,sel){return '<div class="row'+(first?' first':'')+(sel?' sel':'')+'">'+ck(on,t)+'<span class="go">'+go+' &rsaquo;</span></div>'}
 function opt(t,r){return '<div class="opt"><span>'+t+'</span>'+r+'</div>'}
 function seg(a,on){var h='<span class="seg">';for(var i=0;i<a.length;i++)h+='<span'+(a[i]==on?' class="on"':'')+'>'+a[i]+'</span>';return h+'</span>'}
+function ln(on,t){return '<div class="opt">'+ck(on,t)+'<span class="go" style="color:var(--grey);font-size:18px">&#8801;</span></div>'}
 function tick(on,t){return '<div class="opt">'+ck(on,t)+'</div>'}
 function sl(p){return '<span><span class="sl"><i style="width:'+p+'%"></i><b style="left:'+p+'%"></b></span><span class="val">'+p+'%</span></span>'}
 var FOOT='<div class="foot"><span class="pf"><small>PROFILE</small>Default &#9662;</span><span class="done">DONE</span></div>';
@@ -195,7 +205,7 @@ var S={
   +opt('Decimals',seg(['0','1','2','3'],c?'1':'2'))
   +(c?'':opt('Backdrop',sl(62)))
   +'<h2>COLUMNS</h2>'+tick(1,'Delta')+tick(0,'Live delta')+tick(1,'Split time')+tick(0,'Segment time')+tick(0,'Headings')
-  +'<h2>LINES</h2>'+tick(0,'Previous segment')+tick(c,'Sum of best')+tick(0,'Best possible time')+tick(0,'Attempts')
+  +'<h2>UNDER THE CLOCK</h2>'+ln(0,'Previous segment')+ln(c,'Sum of best')+ln(0,'Best possible time')+ln(0,'Attempts')+(c?ln(1,'Speed'):'')
   +'<h2>COLOURS</h2>'+opt('Ahead','<span class="sw" style="background:var(--green)"></span>')+opt('Behind','<span class="sw" style="background:var(--red)"></span>')+opt('Best segment','<span class="sw" style="background:var(--gold)"></span>')},
  finish:function(){return head('Finish screen',1)
   +opt('Rows before it scrolls','<span class="seg"><span>-</span><span class="val" style="border:none">10</span><span>+</span></span>')

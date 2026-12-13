@@ -129,8 +129,8 @@ check 25's 18 px. Critique by forest-ux and forest-advisor the same day.
 | 2.4 The hold-to-restart ring at the screen centre (`Core/HoldRing`) | Built to an okayed mock; a re-look only | T-0516, `docs/mocks/T-0516.html` |
 | 2.5 Run lines, ghost and checkpoint labels in the world (practice file) | todo, with 2.1's colours | T-0388, T-0400 |
 
-**System 2 in review** (2026-12-13; mock `docs/mocks/T-0712-timer.html`
-rev 3, rev 2 critiqued by forest-ux; the runners' LiveSplit layouts the author
+**System 2 decided** (2026-12-13; mock `docs/mocks/T-0712-timer.html`
+rev 3c, rev 2 critiqued by forest-ux; the runners' LiveSplit layouts the author
 sent: `docs/mocks/T-0712/livesplit-*.png`). Decided by the author:
 - The replay viewer's look; the lean default is the splits (time and
   delta against the comparison) and the clock. The category is the
@@ -164,20 +164,13 @@ sent: `docs/mocks/T-0712/livesplit-*.png`). Decided by the author:
 - A runner chooses how many splits the timer shows at a time, so a long
   list does not grow it.
 - The timer's columns can have headings: an option, off by default.
+- The author's later answers are in decisions.md *The timer is lean by
+  default* (splits shown, headings, arrows held to scroll, hide / show).
 
-Open, in review (rev 3b):
-- Which keys: VIEW ON THE WEBSITE, hide / show. Scroll is the up /
-  down arrows, and holding one keeps scrolling (author: small
-  keyboards have no page keys, and pressing per row is "really
-  annoying"; the build checks what the game binds to them). The keys in the mock are placeholders: F8, drawn in rev 2,
-  is `timer.toggle`.
-- A long split list (100%; the author: the panel must not fill the
-  screen, and the cursor stays locked in play, so no dragging a corner
-  there): the timer shows a set number of rows that follow the current
-  split, the last split pinned under it; the results panel caps its
-  rows and scrolls on two keys with a position bar. Size and row count
-  are set in Edit HUD.
-- Rows to come a flat grey; a best segment gold on the delta.
+Left to the build (rule 5, wording and keys are not asked per change):
+the default keys for VIEW ON THE WEBSITE and hide / show (F8 is
+`timer.toggle`; the mock's F3 / F4 are placeholders), and what the game
+binds to the arrows. Build: T-0742.
 
 ### 3. Edit HUD
 
@@ -195,17 +188,18 @@ at the left while the element itself is live where it is placed, so a
 runner tunes it with instant feedback. Size and row count are set here
 too, since the cursor is free.
 
-Mock: `docs/mocks/T-0712-edithud.html` rev 1a (2026-12-13, critiqued by
-forest-ux), in review. Proposed: a narrow list at the left (Timer,
-Finish screen, Values, Inputs, each with its tick; the profile row; Done),
-the game not darkened; a row opens that element's options, one row per
+Mock: `docs/mocks/T-0712-edithud.html` rev 1b (2026-12-13, critiqued by
+forest-ux). **Accepted by the author as the design to build** (decisions.md
+*Edit HUD is a list beside the live element*), to be tuned once he has
+used it: a narrow list at the left (Timer, Finish screen, Values,
+Inputs, each with its tick; the profile row; Done), the game not
+darkened; a row opens that element's options, one flat page, one row per
 option; an element with nothing to show is drawn with sample numbers and
 says SAMPLE; a ticked value lands in the column (T-0018) and has its own
-page (place, text before / after); a layout hides the options it does
-not use. Open for the author: the names Timer / Finish screen for the
-splits / results panels; one flat options page or a lean page with a
-fold; a backdrop slider or steps. Not drawn yet: the input overlay's
-page.
+page (place, text before / after); what is under the timer's clock is
+one list ordered by dragging; a layout hides the options it does not
+use. Not settled: the resize handle's look. Not drawn yet: the input
+overlay's page (3.4). Build: T-0743 (after T-0742).
 
 ### 4. Settings (`Modules/SettingsModule`, one page of folds)
 
