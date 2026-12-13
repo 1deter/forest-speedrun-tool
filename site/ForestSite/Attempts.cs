@@ -1112,6 +1112,24 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
         return had;
     }
 
+    /// The run marks of a finished attempt as marks.txt text (T-0644,
+    /// src/Data/RunMarks), from the stored log. Null (a 404) for an attempt
+    /// that is not there, is not finished, or is not accepted as the boards
+    /// accept one: green, or amber once a moderator approved it. A log from
+    /// before run marks gives the header alone.
+    public string MarksText(string id)
+    {
+        if (!AttemptChain.IsAttemptId(id)) return null;
+        var row = Row(id);
+        if (row?.LogMs == null || row.EndReason != "finished" || OfficialRefusal(row.Nonce, row.EndMs, row.FinalTimerMs) != null) return null;
+        bool ok = VerdictOf(id, row) switch { "green" => true, "amber" => row.ApprovedBy != null, _ => false };
+        if (!ok) return null;
+        string text = LogText(id);
+        if (text == null) return null;
+        var replay = AttemptChain.Read(text);
+        return replay.Error != null ? null : RunMarks.Format(replay.Marks);
+    }
+
     public string LogText(string id)
     {
         string path = Path.Combine(_dir, id + ".log.gz");

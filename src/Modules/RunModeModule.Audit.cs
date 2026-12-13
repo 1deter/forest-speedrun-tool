@@ -48,6 +48,11 @@ namespace ForestOverlay.Modules
         private readonly RunAudit.Burst _trees = new RunAudit.Burst(RunAudit.Tree, "tree cut down", "trees cut down");
         private readonly RunAudit.Burst _hits = new RunAudit.Burst(RunAudit.Hit, "hit", "hits");
 
+        // The run's marks (T-0644, Data/RunMarks): each named event with the
+        // timer at its frame, in the log's `mark` lines and the .run.
+        private readonly RunMarkLog _marks = new RunMarkLog();
+        private bool _marksCapLogged;
+
         private readonly List<AttemptChain.EventInfo> _attemptEvents = new List<AttemptChain.EventInfo>();
         private readonly List<string> _auditLast = new List<string>();
         private readonly GUIContent _auditText = new GUIContent("");
@@ -83,6 +88,8 @@ namespace ForestOverlay.Modules
             _trees.Take(0, true);
             _hits.Take(0, true);
             _attemptEvents.Clear();
+            _marks.Clear();
+            _marksCapLogged = false;
             _auditLast.Clear();
             _auditBuiltFor = -1;
             _settleUntil = Time.unscaledTime + SettleAfterLoad;
@@ -150,6 +157,7 @@ namespace ForestOverlay.Modules
             {
                 string name = ev.NameAt(i);
                 string detail = ev.DetailAt(i);
+                TakeMark(ms, name);
                 if (end != null && name == end)
                 {
                     WriteEnd(ms, name, detail);
@@ -199,6 +207,27 @@ namespace ForestOverlay.Modules
                 // run start trigger (first-input, hold-interact).
             }
             _eventsSeen = count;
+        }
+
+        // A run mark for a specific event name while the official clock runs
+        // (not before the start, not after the finish): one `mark` line in
+        // the log and one in the .run, the timer read in the event's frame.
+        private void TakeMark(long ms, string name)
+        {
+            if (!RunMarks.IsMark(name)) return;
+            long timer = TimerMs();
+            RunMark m;
+            if (!_marks.Add(ms < _chain.LastMs ? _chain.LastMs : ms, timer, name, out m))
+            {
+                if (_marks.Dropped > 0 && !_marksCapLogged)
+                {
+                    _marksCapLogged = true;
+                    Ctx.Log.LogInfo("Run audit: " + RunMarkLog.Cap + " run marks in " + _attemptId + "; the rest are not kept.");
+                }
+                return;
+            }
+            _chain.Mark(m.RealMs, m.TimerMs, m.Name, m.N);
+            if (Ctx.Timer != null) Ctx.Timer.RecordMark(m);
         }
 
         // The names TakeGameEvents writes as their own kind.

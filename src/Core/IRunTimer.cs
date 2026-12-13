@@ -29,6 +29,10 @@ namespace ForestOverlay.Core
         /// board of another category ends (back to Best, with a note).
         void CategoryChanged(string categoryId);
 
+        /// An official run's mark (T-0644, Data/RunMarks) goes into the
+        /// attempt the recorder is keeping, for its .run file.
+        void RecordMark(RunMark mark);
+
         /// Called when a split is reached: the row and the time in seconds.
         Action<int, float> SplitReached { get; set; }
 

@@ -54,6 +54,9 @@ namespace ForestOverlay.Data
     //                               timer counted - the final timer minus the
     //                               loads' timer ms is the load-removed time.
     //                               Logs from before load-removed time have none.
+    //   mark|<real ms>|<timer ms>|<name>|<n>   a run mark (Data/RunMarks): a named
+    //                               game event, the n-th time, with the timer at
+    //                               its frame. Logs from before have none.
     //   end|<real ms>|<reason>|<final timer ms or ->
     //   [report]                    the run report, not folded (a claim)
     // ------------------------------------------------------------------
@@ -193,6 +196,14 @@ namespace ForestOverlay.Data
             LastMs = realMs;
             Add("event|" + realMs.ToString(CultureInfo.InvariantCulture) + "|" + Ms(timerMs) + "|" + Dash(kind) + "|" +
                 (hasPos ? Cm(x) + "|" + Cm(y) + "|" + Cm(z) : "-|-|-") + "|" + Clean(detail));
+        }
+
+        /// A run mark (Data/RunMarks): the n-th `name` at this frame.
+        public void Mark(long realMs, long timerMs, string name, int n)
+        {
+            LastMs = realMs;
+            Add("mark|" + realMs.ToString(CultureInfo.InvariantCulture) + "|" + Ms(timerMs) + "|" + Clean(name) + "|" +
+                n.ToString(CultureInfo.InvariantCulture));
         }
 
         /// A load that ended at `realMs`: `lengthMs` of real time, `timedMs`
@@ -375,6 +386,10 @@ namespace ForestOverlay.Data
             /// Real time the log covers: its last record.
             public long LastMs;
 
+            /// The run marks (`mark` lines), in order. None in a log from
+            /// before run marks - it still reads.
+            public readonly List<RunMark> Marks = new List<RunMark>();
+
             /// The loads (`load` lines), in order. None in a log from before
             /// load-removed time - it still reads.
             public readonly List<LoadInfo> Loads = new List<LoadInfo>();
@@ -499,6 +514,19 @@ namespace ForestOverlay.Data
                             ev.HasPos = p[4] != "-" && p[5] != "-" && p[6] != "-";
                             if (ev.HasPos) { ev.X = Metres(p[4]); ev.Y = Metres(p[5]); ev.Z = Metres(p[6]); }
                             r.Events.Add(ev);
+                            break;
+                        }
+                        case "mark":
+                        {
+                            long timer; int n;
+                            if (p.Length != 5 || !Long(p[1], out ms) || !Long(p[2], out timer) || p[3].Length == 0 ||
+                                !int.TryParse(p[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out n) || n < 1)
+                            { r.Error = "bad mark line at line " + (i + 1); return r; }
+                            if (ms < last) { r.Error = "time goes backwards at a mark (line " + (i + 1) + ")"; return r; }
+                            last = ms;
+                            RunMark mk;
+                            mk.RealMs = ms; mk.TimerMs = timer; mk.Name = p[3]; mk.N = n;
+                            r.Marks.Add(mk);
                             break;
                         }
                         case "load":

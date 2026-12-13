@@ -163,6 +163,11 @@ namespace ForestOverlay.Data
         /// runs recorded before the replay track.
         public readonly List<RunEvent> Events = new List<RunEvent>();
 
+        /// Run marks (T-0644, Data/RunMarks): an official run's named game
+        /// events with the run timer at each. Empty for every other attempt
+        /// and for runs recorded before.
+        public readonly List<RunMark> Marks = new List<RunMark>();
+
         /// Structures placed / finished, in time order (see RunBuilding).
         public readonly List<RunBuilding> Buildings = new List<RunBuilding>();
 

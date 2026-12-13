@@ -486,6 +486,19 @@ api.MapGet("/attempts/{id}/log", (string id) =>
     ForestOverlay.Data.AttemptChain.IsAttemptId(id) && attempts.LogText(id) is { } t
         ? Results.Text(t, "text/plain; charset=utf-8") : Problem(404, "no log for this attempt")).RequireRateLimiting("read");
 
+// The run marks of a finished green or approved attempt (T-0644, src/Data/RunMarks):
+// every named game event with the run timer at its frame. Plain text, ETag / 304.
+api.MapGet("/attempts/{id}/marks.txt", (HttpContext c, string id) =>
+{
+    string text = attempts.MarksText(id);
+    if (text == null) return Problem(404, "no marks for this attempt");
+    string etag = Categories.ETag(text);
+    c.Response.Headers.ETag = etag;
+    c.Response.Headers.CacheControl = "no-cache";
+    if (Categories.Unchanged(c.Request.Headers.IfNoneMatch.ToString(), etag)) return Results.StatusCode(304);
+    return Results.Text(text, "text/plain; charset=utf-8");
+}).RequireRateLimiting("read");
+
 // The official runs (T-0223): finished attempts per published category; [] while none is published.
 api.MapGet("/official", () => Results.Json(attempts.Official())).RequireRateLimiting("read");
 

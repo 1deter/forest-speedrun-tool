@@ -138,6 +138,11 @@ namespace ForestOverlay.Modules
         private System.Func<Segment, float, RunModeOutcome> _finished;
         long IRunTimer.TimerMs() { return TimerMsNow(); }
         long IRunTimer.TimedLoadMs() { return TimedLoadMsNow(); }
+        void IRunTimer.RecordMark(RunMark mark)
+        {
+            Attempt cur = Run.Recorder.Current;
+            if (Run.Recorder.State == RunRecorder.RunState.Running && cur != null && cur.Marks.Count < RunMarkLog.Cap) cur.Marks.Add(mark);
+        }
         System.Action<int, float> IRunTimer.SplitReached { get { return _splitReached; } set { _splitReached = value; } }
         System.Func<Segment, float, RunModeOutcome> IRunTimer.Finished { get { return _finished; } set { _finished = value; } }
 
