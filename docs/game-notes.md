@@ -2354,6 +2354,127 @@ Esc during the fast-forward does not open the pause menu (`timeScale`
 stayed 10, the start went on to control); the pause menu forced open
 (`HudGui.TogglePauseMenu(true)`) sets `timeScale` 0.
 
+### A Creative new game (IL + bridge, 2026-12-13, T-0695)
+
+**What the menu's button does** (IL; the button's wiring read live).
+New Game's difficulty panel (`TitleSceneMain/TitleScreen/Menu/Panel - SP
+NewGame Difficulty/SubTween`) holds `Button - New Game - Creative`; its
+one `UIButton.onClick` is `TitleScreen.OnNewCreativeGame` (live). That
+method is two calls: `GameSetup.SetGameType(GameTypes.Creative)` (2), then
+`OnNewGame(DifficultyModes.Peaceful)` (0). The Peaceful / Normal / Hard /
+Hard Survival buttons call `OnNewGame(0 / 1 / 2 / 3)` alone and write no
+game type: they rely on `TitleScreen.Awake`, which sets `Init` New, `Game`
+Standard and `Difficulty` Normal each time the title loads
+(`MenuMain.OnExitMenu` writes Init New and Standard too, before it loads
+`TitleSceneLoader`). `OnNewGame(d)` is `SetDifficulty(d)`,
+`SetInitType(New)` and, in single player, `PlaneCrashAudioState.Spawn()`,
+`LoadSave.ShouldLoad = false`, `MyLoader.SetActive(true)` (the load of
+`ForestMain_v08`) and the menu root off. So a Creative new game differs
+from a Peaceful one by one static, `GameSetup.Game`: the same scene, the
+same loader, the same plane. `SetGameType` is `Game = value` plus a
+`TfEvent.GameTypeSet` publish that nothing in Assembly-CSharp subscribes
+to.
+
+**The unlock is in the menu only** (IL + live). The Creative button's
+child `StoryCompletedTester` (`PlayerCompletedStoryTester`, run on enable
+by an `OnEnableProxy`) invokes `_notCompletedCallback` when
+`TheForest.Player.AccountInfo.StoryCompleted` is false: two persistent
+`GameObject.SetActive` calls, on the Peaceful and the Creative button
+(their arguments were not read); `_completedCallback` is empty.
+`OnNewCreativeGame` checks nothing itself. On the author's account
+`StoryCompleted` read True and both buttons `activeSelf`. Not seen: an
+account that has not finished the story.
+
+**Where the mode is applied** (IL + live). `LoadSave.Activation` step 4
+("Initalize Game Mode", not on a client): when
+`Prefabs.Instance.GameModePrefabs[(int)GameSetup.Game]` or
+`GameModeStarter.Prefab` exists it instantiates that, else it waits 0.5 s.
+Live the array is `[0]` null, `[1]` `GameMode_Mod`, `[2]`
+`GameMode_Creative`, and `GameModeStarter.Prefab` null.
+`GameMode_Creative.Awake` -> `RestoreSettings` sets `Cheats.NoSurvival`,
+`Creative`, `GodMode` and `InfiniteEnergy`; its `OnDestroy` clears the
+four. Live: `GodMode` False 2.3 s after the click (still loading), True at
+the first read with `Clock.planecrash` true (3.3 s), and
+`GameMode_Creative(Clone)` in the scene. The plugin's activation timing
+had the `0.5 s wait` step (524 ms) in the Normal start and not in the
+Creative ones (`Activation` 2.43 / 2.57 s against 2.76 s): a Creative new
+game reaches the plane about half a second sooner (so its
+`timeSinceLevelLoad` at control should be that much lower than a Standard
+game's: inferred, not measured).
+
+**Where the mode is read back** (IL). `GameSetup.IsCreativeGame` is `Game
+== 2`; ForestOverlay's report reads that property
+(`Game/RunIntegrity.IsCreative`; `Describe` gave "Peaceful, Creative"
+live). Its readers: `Cheats.NoEnemies` (`NoEnemiesInternal`, or Peaceful
+outside Creative, or Creative with `PlayerPreferences.AllowEnemiesCreative`
+off), `mutantController.RefreshMaxActiveMutants`, `MenuOptions` (`OnEnable`,
+`OnChangePreset`, `CopySettingsFromGUI`: the enemies option),
+`SaveSlotUtils.SaveGameDifficulty` and `LevelSerializer.Checkpoint` (the
+save's name "Creative"). `GameSetup.Game` itself is read by
+`LoadSave.Activation` (the prefab above), the debug console and the
+dedicated server; `IsStandardGame` by nothing. `Cheats.Creative` is read
+by `Craft_Structure.Update` / `AddIngredient` / `AddIngrendient_Actual`
+(building takes no items), `Cheats.NoSurvival` by `PlayerStats.Update`.
+None of these readers is inventory, plane-crash or opening code.
+
+**Proved live** (v0.24.460 Dev, one process, bridge calls; three Creative
+new games and a Normal one between them):
+
+1. Title, `TitleScreen.OnSinglePlayer` then `OnNewCreativeGame`: at once
+   `Game` Creative, `Difficulty` Peaceful, `Init` New, `LoadSave.ShouldLoad`
+   False; then `ForestMain_v08`, the player in the plane with PRESS SPACE
+   TO SKIP (shot `tasks/notes/shots/2026-12-13-T-0695-creative-plane.jpg`),
+   `IsNewGame` True, the four cheats True, `Cheats.NoEnemies` True
+   (`AllowEnemiesCreative` False here). Jump skipped the opening; control
+   at site 7, (817.92, 91.26, 620.59), yaw 121.14 - where a Normal game
+   stands at that site.
+2. `MenuMain.OnExitMenu` from that game: `Game` Standard and `GodMode`
+   False on the next frame; at the title Standard / Normal / New, the four
+   cheats False, no `GameMode_Creative`. Then the three calls a tool would
+   make - `GameSetup.SetGameType(Creative)`, `OnSinglePlayer`,
+   `OnNewGame(Peaceful)`: the plane between 2.3 and 3.3 s later, the same
+   Creative state, control at site 6, (441.29, 71.94, 643.14), yaw
+   240.64.
+3. Exit again, `OnSinglePlayer` + `OnNewGame(Normal)` with no game type
+   write: Standard, Normal, the cheats False, no mode object, `Describe`
+   "Normal".
+4. Exit again, the three calls of 2, Jump at the plane and
+   `Time.timeScale` 10: control within 3 s, the same Creative state (site
+   2, (-928.33, 133.5, 999.7), yaw 31.05).
+
+| At control | Creative (3 games) | Normal (1 game) |
+|---|---|---|
+| `GameSetup.Game` / `Difficulty` / `Init` | Creative / Peaceful / New | Standard / Normal / New |
+| `Cheats` GodMode, InfiniteEnergy, NoSurvival, Creative | True | False |
+| `Cheats.NoEnemies` | True | False |
+| Health / Energy / Stamina / Fullness | 100 / 100 / 100 / 1 | 28 / 10 / 10 / 0.19 |
+| `Stats.IsBloody`, `Clock.Day` | True, 0 | True, 0 |
+| `Inventory._possessedItems` | 4: ids 48, 74, 122, 302 | the same 4 |
+| `mutantController.currentMaxActiveMutants` | 0 | 15 |
+| `mutantAI` objects | 0 | not read |
+
+So Creative changes nothing in the opening, the site pick, the inventory
+or where the player stands; the first-day stats (`setupFirstDayConditions`:
+Health 28 and so on) do not show because the mode's cheats hold the stats
+full, and no enemy is active while `AllowEnemiesCreative` is off.
+
+**The minimal start from code.** At the title, after its `Awake` (a game
+type written earlier is overwritten: `Awake` and `OnExitMenu` both write
+Standard): `GameSetup.SetGameType(Creative)`, `TitleScreen.OnSinglePlayer()`,
+`TitleScreen.OnNewGame(Peaceful)` - or `OnNewCreativeGame()` for the first
+and third. Nothing else has to be set: the mode object, its cheats, the
+enemies and the free building all follow from that static at Activation
+step 4. What a start must not do is clear the mode's cheats after step 4
+(clearing them before the click is harmless), or skip the title's own exit
+on the way out of a Creative game (`GameMode_Creative.OnDestroy` is what
+puts them back).
+
+Not tested: Creative over another difficulty (`SetGameType(Creative)` +
+`OnNewGame(Normal)` - the menu cannot make one, and a save of it would be
+named "Creative" and load back Peaceful), `AllowEnemiesCreative` on,
+multiplayer (`Button - New Game - Creative` exists under `Panel - MP
+NewGame Difficulty` too).
+
 ## The plane wreck across an in-place restore (bridge + IL, 2026-09-24)
 
 `PlaneCrashController.OnDeserialized` does `Invoke("setupCrashedPlane",
