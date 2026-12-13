@@ -24,7 +24,7 @@ namespace ForestOverlay.Data
         /// screen's capitals.
         public static string Text(string version)
         {
-            return "FOREST OVERLAY V" + version;
+            return "OVERLAY V" + version;
         }
 
         /// A label's two side anchors: units from the screen's right edge

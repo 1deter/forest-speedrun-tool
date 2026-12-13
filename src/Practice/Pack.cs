@@ -17,6 +17,12 @@ namespace ForestOverlay.Practice
     // ------------------------------------------------------------------
     public sealed class Pack : IModulePack
     {
+#if DEV
+        public bool BringsBridge { get { return true; } }    // PracticeBridgeModule below
+#else
+        public bool BringsBridge { get { return false; } }
+#endif
+
         public void Register(ModuleHost host, PackSlot slot)
         {
             switch (slot)
@@ -38,7 +44,7 @@ namespace ForestOverlay.Practice
                     host.Register(ModuleKind.Practice, () => new DeathModule());        // the Deaths tab's practice half: revive, in place, god mode (T-0554)
 #if DEV
                     host.Register(ModuleKind.Dev, () => new QaModule());           // info-only (QA team: test list, marks, report)
-                    host.Register(ModuleKind.Dev, () => new BridgeModule());       // dev tool, off by default (live test bridge)
+                    host.Register(ModuleKind.Dev, () => new PracticeBridgeModule());       // dev tool, off by default (live test bridge)
 #endif
                     host.Register(ModuleKind.Practice, () => new CommunityModule());    // community spots / segments (downloads, never the runner's own file)
                     break;

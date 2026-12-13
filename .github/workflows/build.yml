@@ -36,11 +36,19 @@ jobs:
       - name: Build
         run: dotnet build ForestOverlay.csproj -c Release --no-restore
 
+      # No release DLL names a test bridge or other dev type (T-0693).
+      - name: No bridge in the Release DLLs
+        run: python3 scripts/check-no-bridge.py
+
       # Dev adds the dev tooling (the bridge e2e and the agents drive);
       # built here so shipped code that names a dev type outside #if DEV,
       # or a dev file that no longer builds, fails CI.
       - name: Build (Dev)
         run: dotnet build ForestOverlay.csproj -c Dev --no-restore
+
+      # ... and the Dev files carry it: BridgeModule in the run file, PracticeBridgeModule in the practice file.
+      - name: Bridge in the Dev DLLs
+        run: python3 scripts/check-no-bridge.py --dev
 
       # Tests cover the pure logic (run comparison, the recorder state
       # machine) by linking those sources against a tiny UnityEngine shim,

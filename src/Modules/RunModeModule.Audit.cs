@@ -161,6 +161,7 @@ namespace ForestOverlay.Modules
                 if (end != null && name == end)
                 {
                     WriteEnd(ms, name, detail);
+                    if (_ngCat.NeedsHundredPercent) WriteHundred(ms);
                     if (WrittenAsItself(name)) continue;   // else its general line follows (clothing)
                 }
                 if (name == GameEvents.AnyCutscene)
@@ -402,6 +403,27 @@ namespace ForestOverlay.Modules
             Vector3 p;
             bool has = PlayerPos(out p);
             WriteAt(ms, TimerMs(), kind, has, p.x, p.y, p.z, detail);
+        }
+
+        // A 100% category's end: what the player holds and the to-do list,
+        // as one `hundred` line right after the end event (T-0645; the site
+        // judges it, Data/HundredPercent).
+        private void WriteHundred(long ms)
+        {
+            string text;
+            try
+            {
+                CollectiblesModule c = Host.Find<CollectiblesModule>();
+                text = c != null ? c.HundredPercentNow() : "1 missing: the 100% list is not loaded";
+            }
+            catch (Exception e)
+            {
+                Ctx.Log.LogWarning("Run audit: the 100% check failed: " + e.Message);
+                text = "1 missing: the 100% check failed";
+            }
+            Vector3 p;
+            bool has = PlayerPos(out p);
+            WriteAt(ms, TimerMs(), HundredPercent.EventKind, has, p.x, p.y, p.z, text, true);
         }
 
         // The run's end event: written whatever the line budget says.

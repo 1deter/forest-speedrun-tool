@@ -134,7 +134,7 @@ namespace ForestOverlay.Modules
         /// the two sections is built only then, and at once when the tab opens.
         public void TabShown(bool showing)
         {
-            if (showing && !_wasShowing) { _pickMsg = ""; _cmpMsgUntil = 0f; ForgetYou(); ForgetHeldHeights(); }   // a stale line from last time is not shown again
+            if (showing && !_wasShowing) { _pickMsg = ""; _cmpMsgUntil = 0f; ForgetYou(); ForgetHeldHeights(); TabOpenedNav(); }   // a stale line from last time is not shown again
             if (showing && !_wasShowing && _own != null) _own.Invalidate();   // read the attempt files again
             if (showing && !_wasShowing && _runMode != null) _runMode.RunsTabOpened();
             _wasShowing = showing;
@@ -148,7 +148,7 @@ namespace ForestOverlay.Modules
             return _runMode != null ? _runMode.DrawSection(0f, w) + 4f : 0f;
         }
 
-        /// Run mode's open category list, drawn last over the page (T-0512).
+        /// Run mode's open category list, drawn last over the page (T-0512, T-0583).
         public void DrawModeMenus(float top, float bottom)
         {
             if (_runMode != null) _runMode.DrawCategoryMenu(top, bottom);

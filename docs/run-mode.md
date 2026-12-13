@@ -233,7 +233,9 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   not the default (`Data/RunCategory`, tested):
   `clock = first-input | control` - when a new-game run's clock starts -
   and `end = event <name>` - the game event that ends it (default `event
-  end-button`). Only `event` reads, and only a name the tool records
+  end-button`); a third, `requires = 100-percent` (T-0645), makes a
+  finished run red "not 100%" unless its log's `hundred` line says
+  nothing is missing. Only `event` reads, and only a name the tool records
   (`Data/EventNames.IsKnown`, tested: the endgame's, the autosplitter's,
   the event bus's, with the patterns `clothing-<id>`,
   `cave-enter-<cave>`, `kill-<animal>`, `built-<structure>` ...): a zone,
@@ -252,6 +254,17 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
     (game-notes *Endgame splits*), so practice segments and LiveSplit
     comparisons keep their times. The audit log holds the run's end event
     under its own name, past the line budget too.
+  - **`end-button-crash` / `end-button-shutdown`** (T-0645): the same
+    postfix, one event per ending, recorded just before `end-button`; 100%
+    ends on `end-button-crash` (the plane panel). `shark-ragdoll`
+    (`Fish.doRagDoll`, 3.3 s after `kill-animal` shark) ends Shark%;
+    `clothing-30` (the bathrobe worn) ends Bathrobe%. Both clocks start at
+    control. The 100% check (`Data/HundredPercent`, ruling embedded in the
+    DLL, never the config folder's lists) writes one `hundred` line at the
+    end: `<n> missing[: names][; not checked: ...]`, or `cannot check:
+    <why>` when the list or the book did not read (the site judges that
+    red). Toy pieces, flintlock parts and Timmy drawings are "not
+    checked" (rule 7).
   - **The start.** `first-input`: the first gameplay input
     (`Data/FirstInputGate`, tested: the rising edge after 0.25 s still).
     A key held when control arrives starts the clock at control:
@@ -294,9 +307,10 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
     run going - nothing aborted` (`RunTiming.AfterAbort`: Ended / Over,
     T-0647).
     `RunTimerModule.ArmRun` asks `CanArm` too, so no other path arms it
-    (log `not armed after <cause>`). Run mode's attempt stays open until
-    F7 or the title screen ends it as a reset; the next official run only
-    comes from a new-game start. An armed run that has not started stays
+    (log `not armed after <cause>`). The abort ends run mode's attempt
+    with reason "aborted" (`IRunTimer.Aborted` -> `EndAttempt`, T-0694),
+    so the Runs tab and `newrun` can start the next one; the next official
+    run only comes from a new-game start. An armed run that has not started stays
     armed through `[`; practice's abort arms its spot again as before.
   - **The site** (`Attempts.StartEnd`, tested): a finished attempt of a
     `start = newgame` category from plugin v0.24.459 on
@@ -319,8 +333,8 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
     Shark% and 100% checked live.
 - **A new-game category in the run file** (T-0539; author 2026-12-09:
   standard categories start as the game's own new game). A category with
-  `start = newgame` (`RunCategory.Start`) needs no run spot: under the
-  category pick the Runs tab shows a **Difficulty** pick (only when
+  `start = newgame` (`RunCategory.Start`) needs no run spot: on the
+  category's page the Runs tab shows a **Difficulty** pick (only when
   `NewGameDifficulties()` gives more than one; default Normal when
   allowed, else the category's first), a **Plane spawn** pick of the 12
   (`PlaneSites.All`, shown by the runners' names in name order - Yacht,

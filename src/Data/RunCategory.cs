@@ -55,6 +55,11 @@ namespace ForestOverlay.Data
     //                                 records (Data/EventNames): a zone, an
     //                                 item count, a manual end or an unknown
     //                                 name is refused
+    //   requires = 100-percent        what the run must also hold at its end
+    //                                 (T-0645; the default, not written: nothing).
+    //                                 100-percent: the community ruling's items
+    //                                 and the To Do List (Data/HundredPercent);
+    //                                 a finished run missing any is red
     //   antisplice = on
     //   amber = accepted              accepted / not accepted
     //   feature godmode = locked      one line per feature not at its default
@@ -155,6 +160,11 @@ namespace ForestOverlay.Data
         /// The game event that ends the run (T-0536): official runs have no
         /// zones and no manual end, so this is always an event's name.
         public string EndEvent = DefaultEndEvent;
+        public const string RequiresHundred = "100-percent";
+        /// What the run must also hold at its end: "" (nothing) or
+        /// RequiresHundred (T-0645).
+        public string Requires = "";
+        public bool NeedsHundredPercent { get { return Requires == RequiresHundred; } }
         /// `clock` / `end` lines the reader refused, in plain words (a zone
         /// as the end, an unknown clock): the field keeps its default, and
         /// the site's save answers with these instead of saving, and the
@@ -380,6 +390,13 @@ namespace ForestOverlay.Data
                         if (ParseEnd(value, out end, out why)) c.EndEvent = end; else c.Refused.Add(why);
                         break;
                     }
+                    case "requires":
+                    {
+                        string v = value.Trim().ToLowerInvariant();
+                        if (v == RequiresHundred) c.Requires = v;
+                        else c.Refused.Add("requires: '" + OneLine(value ?? "").Trim() + "' is not a requirement - 100-percent");
+                        break;
+                    }
                     case "antisplice": c.AntiSplice = value.Trim() != "off"; break;
                     case "amber": c.AmberAccepted = value.Trim() != "not accepted"; break;
                     case "src": c.Source = value.Trim(); break;
@@ -430,6 +447,7 @@ namespace ForestOverlay.Data
             if (Start != StartByHand) Line(sb, "start", Start);
             if (Clock != ClockFirstInput) Line(sb, "clock", Clock);
             if (EndEvent != DefaultEndEvent) Line(sb, "end", EndTrigger);
+            if (Requires.Length > 0) Line(sb, "requires", Requires);
             Line(sb, "antisplice", AntiSplice ? "on" : "off");
             Line(sb, "amber", AmberAccepted ? "accepted" : "not accepted");
             for (int i = 0; i < Features.Length; i++)

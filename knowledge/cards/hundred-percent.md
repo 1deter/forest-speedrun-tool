@@ -45,14 +45,15 @@ names onto the game's item ids (`collectibles/100-percent.txt`) [code]:
 - **Story documents (9)**: autopsy report, bible pages 1 and 2, cargo
   manifest, "bring down a plane" email, Megan email, termination notice,
   fortune, restraining order.
-- **Megan's drawings (5)**: Daddy, Dinosaur, Flower, Unicorn, and Megan's
-  crayons.
+- **Megan's drawings (4)**: Daddy, Dinosaur, Flower, Unicorn. Megan's
+  crayons are not on the community ruling's list.
 - **Magazines (5)**: Beneath the Limestone, Ethical Scientist, The
   Practical Caver, Real!, Yacht.
 - **Photos and sketches (16)**: cache photos 1-8, Megan's school photo,
   obelisk photo, Virginia photo, yacht photo, obelisk sketch, obelisk
   drawing, Virginia sketch, sinkhole sketch.
-- **Keycard polaroids (3).**
+- **Not on the list:** the three keycard polaroids (the community ruling
+  leaves them out).
 - **Toy pieces**: torso, head, 2 arms, 2 legs, and the assembled toy.
 - **Timmy's drawings**: one item holding the drawings as pieces (like the
   map pieces).

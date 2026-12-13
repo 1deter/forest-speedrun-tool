@@ -118,7 +118,10 @@ concept before changing its feature. Where the code lives:
   (Megan into the artifact), `gold-door`, `red-elevator`, `end-button`
   (the frame the end button's second press starts either ending - an
   official run's end, T-0536), `game-end`
-  (`end-crash` / `end-shutdown`). Also `endgame-cutscene` (every cutscene —
+  (`end-crash` / `end-shutdown`). Official runs add `end-button-crash` /
+  `end-button-shutdown` (the same moment, one per ending; 100% ends on the
+  crash one) and `shark-ragdoll` (the shark's ragdoll, Shark%'s end; T-0645,
+  `docs/run-mode.md`). Also `endgame-cutscene` (every cutscene —
   the old autosplitter's behaviour), `keycard-door`, `keycard-door-<itemId>`,
   `timmy-goodbye`, `raft-out-of-world`. Each but `end-button` fires on the
   rising edge of `endGameCutScene`, so split times are **frame-identical to
@@ -314,7 +317,7 @@ concept before changing its feature. Where the code lives:
   pauses it the way Esc does (`PlayerInventory.TogglePauseMenu`, timeScale
   0 in single player), slides the pause list out and opens the menu; BACK,
   Esc or F2 close it and unpause (`PauseBack.PausedByUs`). From the pause
-  menu's FOREST OVERLAY entry they go back to the list instead. F2 at the
+  menu's OVERLAY entry they go back to the list instead. F2 at the
   title screen opens it, Esc closes it. An open dropdown list takes the
   first Esc, then a focused text box. EDIT HUD leaves for the HUD editor
   (the old window look) over the still-paused game and comes back. The
@@ -322,6 +325,10 @@ concept before changing its feature. Where the code lives:
   every mode; the game's own menus (title screen, pause menu) read no
   click, key or pad either, until the click that closed the window is
   over (`Game/MenuShield`). Panels and Search modes keep the old window.
+- **The Runs tab opens on a category list** (T-0594): a click or Enter opens
+  that category's page (the setup, the board); PLAY starts it, Enter starts
+  only when no attempt is open (a restart is a click), Esc / Backspace step
+  out of the rules panel, then the page; the tab reopens on the last page.
 - **The Runs tab keeps only what the mock shows**: the runner name is in
   Settings; no "Website: on" line; no status lines between the setup and
   the board (run mode, the site's category check, a NOT OK finding: the
@@ -344,7 +351,7 @@ concept before changing its feature. Where the code lives:
   the HUD draws wherever the runner is (EDIT HUD opens from the title's
   menu too, and it edits what it shows).
 - **The title screen keeps one line: the version** (T-0604, author
-  2026-12-12): `FOREST OVERLAY V0.24.n` beside the game's own
+  2026-12-12): `OVERLAY V0.24.n` beside the game's own
   `BUILD ID: n` at the bottom right, three font sizes to its left. **The
   game's own menu draws it**: the line is a copy of the game's
   "BUILD ID:" label with the overlay's text (`Game/TitleBuildLabel`;

@@ -33,6 +33,7 @@ namespace ForestOverlay.Modules
     public sealed partial class RunModeModule
     {
         private ConfigEntry<string> _ngPicksCfg;
+        private ConfigEntry<string> _lastPlayedCfg;   // the category Play started last (T-0594: the list's LAST PLAYED tag)
         private RunPreset _newGame;            // the start being loaded / the open attempt's
         private RunCategory _ngCat;            // ... and the category it runs under
         private bool _newGameMode;             // run mode was started by a new-game start (until it ends)
@@ -65,6 +66,8 @@ namespace ForestOverlay.Modules
         {
             _ngPicksCfg = ctx.Config.Bind("RunMode", "NewGamePicks", "",
                 "The new-game start picks per category: id=Difficulty planecrashPosN, separated by ;.");
+            _lastPlayedCfg = ctx.Config.Bind("RunMode", "LastPlayed", "",
+                "The category id Play started last (the Runs tab marks it LAST PLAYED).");
         }
 
         public override void RegisterHotkeys(HotkeyMap map)
@@ -140,7 +143,7 @@ namespace ForestOverlay.Modules
         public bool SetDifficulty(string difficulty)
         {
             RunCategory cat = Picked;
-            if (cat == null || !cat.StartsAsNewGame || Ctx.Run.Active) return false;
+            if (cat == null || !cat.StartsAsNewGame || Ctx.Run.AttemptOpen) return false;
             if (Array.IndexOf(RunsBoard.Difficulties(cat), difficulty) < 0) return false;
             RefreshNewGamePick();
             if (difficulty == _ngDifficulty) return true;
@@ -161,7 +164,7 @@ namespace ForestOverlay.Modules
         public bool SetSpawn(string marker)
         {
             RunCategory cat = Picked;
-            if (cat == null || !cat.StartsAsNewGame || Ctx.Run.Active || PlaneSites.Find(marker) == null) return false;
+            if (cat == null || !cat.StartsAsNewGame || Ctx.Run.AttemptOpen || PlaneSites.Find(marker) == null) return false;
             RefreshNewGamePick();
             if (marker == _ngSpawn) return true;
             SetPick(cat, _ngDifficulty, marker);
@@ -190,6 +193,9 @@ namespace ForestOverlay.Modules
 
         /// Run mode is on (an attempt may or may not be open).
         public bool RunModeOn { get { return Ctx.Run.Active; } }
+
+        /// The category id a run was last started under ("" none).
+        public string LastPlayedId { get { return _lastPlayedCfg != null ? _lastPlayedCfg.Value : ""; } }
 
         /// The Start / Reset click: a new game for a new-game category.
         public void StartRun()
@@ -258,32 +264,71 @@ namespace ForestOverlay.Modules
             return y;
         }
 
+        /// The test bridge's `newrun`: picks the category and starts it through
+        /// exactly the button's path (StartNewGame). Null when asked, else why not.
+#if DEV
+        public string StartNewGameFromBridge(string words)
+        {
+            if (!OfficialRunsAllowed) return "refused: the practice file is loaded (no official run)";
+            string idOrName, difficulty, spawn;
+            NewGamePick.ParseBridgeArgs(words, out idOrName, out difficulty, out spawn);
+            RunCategory cat = idOrName.Length == 0 ? Picked : RunCategory.Find(_categories, idOrName);
+            if (cat == null) return "no category '" + idOrName + "'";
+            if (!cat.StartsAsNewGame) return "'" + cat.Name + "' does not start as a new game";
+            if (!PickCategory(cat)) return "cannot pick '" + cat.Name + "' (an attempt is open - abort or finish it first)";
+            // The bridge is not the runner: what it names (and the first site, when nothing is picked) is used
+            // for this start only; the category's remembered pick is not touched, a refused call saves nothing.
+            if (spawn.Length > 0 && PlaneSites.Find(spawn) == null) return "cannot set the spawn '" + spawn + "'";
+            if (difficulty.Length > 0)
+            {
+                // Creative is a game type, not a difficulty: the new-game start has no way to set it yet (T-0695)
+                if (difficulty == "Creative") return "refused: the new-game start does not set Creative yet";
+                if (Array.IndexOf(RunsBoard.Difficulties(cat), difficulty) < 0) return "'" + cat.Name + "' does not allow " + difficulty + " (" + string.Join(", ", cat.NewGameDifficulties()) + ")";
+            }
+            return StartNewGame("bridge", difficulty, spawn);
+        }
+#endif
+
         /// Start the picked new game (the button / F7); an open attempt is a reset first.
-        private void StartNewGame(string how)
+        /// Null when the load began, else why it did not (the bridge answers with it).
+        private string StartNewGame(string how) { return StartNewGame(how, "", ""); }
+
+        /// `useDifficulty` / `useSpawn` ("" = the category's pick): this start only, never saved (the bridge).
+        private string StartNewGame(string how, string useDifficulty, string useSpawn)
         {
             RunCategory cat = Picked;
             if (!OfficialRunsAllowed)
             {
                 Ctx.Log.LogInfo("Run mode: new game start refused - the practice pack is loaded.");
-                return;
+                return "refused: the practice file is loaded (no official run)";
             }
             _ngDirty = true;
             RefreshNewGamePick();
-            string why = cat == null ? "no category" : NewGamePick.BlockedReason(cat, _ngDifficulty, _ngSpawn);
+            string diff = useDifficulty.Length > 0 ? useDifficulty : _ngDifficulty;
+            string spawnMarker = useSpawn.Length > 0 ? useSpawn : _ngSpawn;
+            if (how == "bridge" && spawnMarker.Length == 0) spawnMarker = PlaneSites.All[0].Marker;
+            string why = cat == null ? "no category" : NewGamePick.BlockedReason(cat, diff, spawnMarker);
             if (why != null)
             {
                 Ctx.Log.LogInfo("Run mode: new game start (" + how + ") refused - " + why);
                 Ctx.Notice.Show("Run not started - " + why, 5f);
-                return;
+                return "refused: " + why;
             }
-            if (Ctx.RunStart == null) { Ctx.Notice.Show("Run not started - starts are not available (see the log).", 6f); return; }
-            if (Ctx.RunStart.Busy || _spotStarting) return;
+            if (Ctx.RunStart == null)
+            {
+                Ctx.Log.LogWarning("Run start error: no run start (its set-up failed at load; see the lines then).");
+                Ctx.Notice.Show("Run not started - run starts did not set up in this game. Restart the game; if it stays, tell the author.", 7f);
+                return "refused: run starts did not set up in this game";
+            }
+            if (Ctx.RunStart.Busy || _spotStarting) return "refused: a start is already running";
 
             string menu = MenuClose.IfOpen();
             if (menu.Length > 0) Ctx.Log.LogInfo("Run mode: " + menu + ".");
             if (_attemptOpen) EndAttempt("reset - " + how + " on a new-game start", "reset");
 
-            StartPreset(RunPreset.NewGame(cat.Name, _ngDifficulty, _ngSpawn), cat, how);
+            _lastPlayedCfg.Value = cat.Id;
+            StartPreset(RunPreset.NewGame(cat.Name, diff, spawnMarker), cat, how);
+            return null;
         }
 
         /// The load of a new-game start (StartNewGame, and the restart on

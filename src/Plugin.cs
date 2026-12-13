@@ -33,15 +33,15 @@ namespace ForestOverlay
     {
         public const string PluginGuid = "com.deter.forestoverlay";
         public const string PluginName = "ForestOverlay";
-        public const string PluginVersion = "0.24.461";
+        public const string PluginVersion = "0.24.462";
 
         private const KeyCode ToggleHudKeyDefault = KeyCode.F5;
 
         // Wording: the author (T-0246, 2026-10-10).
         private const string ModApiRestartNotice =
-            "ForestOverlay: ModAPI found. Restart the game once to turn the overlay on.";
+            "Overlay: ModAPI found. Restart the game once to turn the overlay on.";
         private const string ModApiFailedNotice =
-            "ForestOverlay: could not fix ModAPI's game files, so the overlay is off. Please send us your log.";
+            "Overlay: could not fix ModAPI's game files, so the overlay is off. Please send us your log.";
 
         private ModuleHost _host;
         private PlayerRef _player;
@@ -228,6 +228,10 @@ namespace ForestOverlay
             host.Register(ModuleKind.Core, () => new RunResultsModule());   // the results panel after a run (Core, T-0526; its Restart button is practice's)
             host.RegisterPack(pack, PackSlot.AfterRunResults);              // practice runs
             host.Register(ModuleKind.Core, () => new DeathReloadModule());  // the Deaths tab: Reload save on death (Race: Automatically restart attempt on death)
+#if DEV
+            // The test bridge: this file's own alone, or the practice file's with its commands (T-0693; Data/BridgeChoice).
+            if (BridgeChoice.RunFileRegistersBridge(pack != null && pack.BringsBridge)) host.Register(ModuleKind.Dev, () => new BridgeModule()); // dev tool, off by default
+#endif
             host.RegisterPack(pack, PackSlot.AfterDeathReload);             // the Deaths tab's practice half, QA and bridge (Dev), community
             host.Register(ModuleKind.Core, () => new RunUploadModule());    // finished runs to forest.deter.cloud (drawn in the Runs tab)
             host.Register(ModuleKind.Core, () => new ProblemReportModule()); // automatic problem reports to forest.deter.cloud (T-0549; drawn in the Runs tab's upload section)
@@ -457,6 +461,43 @@ namespace ForestOverlay
             int px = s.TextSize;
             _hudLabelStyle.fontSize = px;
             _warnStyle.fontSize = px;
+            if (_hudTitleStyle == null)
+            {
+                _hudTitleStyle = UiKit.StylePlain(_hudLabelStyle);
+                _hudTitleStyle.wordWrap = false;
+                _hudTitleStyle.alignment = TextAnchor.LowerLeft;
+                _hudTitleStyle.normal.textColor = Color.white;
+                _hudVersionStyle = UiKit.StylePlain(_hudTitleStyle);
+                _hudVersionStyle.normal.textColor = new Color(1f, 1f, 1f, 0.45f);   // the menu's grey
+            }
+            _hudTitleStyle.fontSize = HudLines.TitleWordPx(px);
+            _hudVersionStyle.fontSize = HudLines.TitleVersionPx(px);
+            _hudTitleW = -1f;
+        }
+
+        // The column's title line, as the fullscreen menu's title (T-0602):
+        // OVERLAY large and white, the version smaller and grey beside it.
+        private static readonly int TitleLineIndex = HudLines.IndexOfKey("ShowTitle");
+        private static readonly GUIContent TitleWordText = new GUIContent(HudLines.TitleWord);
+        private static readonly GUIContent TitleVersionText = new GUIContent(HudLines.TitleVersion(PluginVersion));
+        private GUIStyle _hudTitleStyle, _hudVersionStyle;
+        private float _hudTitleW = -1f, _hudTitleWordW, _hudTitleH;
+        private const float TitleGap = 8f;
+
+        private void MeasureTitle()
+        {
+            if (_hudTitleW >= 0f) return;
+            Vector2 word = CrispText.CalcSize(_hudTitleStyle, TitleWordText);
+            Vector2 ver = CrispText.CalcSize(_hudVersionStyle, TitleVersionText);
+            _hudTitleWordW = word.x;
+            _hudTitleW = word.x + TitleGap + ver.x;
+            _hudTitleH = Mathf.Max(word.y, ver.y) + 2f;
+        }
+
+        private void DrawTitleLine(float x, float y, float h)
+        {
+            CrispText.Label(new Rect(x, y, _hudTitleWordW + 2f, h), TitleWordText, _hudTitleStyle);
+            CrispText.Label(new Rect(x + _hudTitleWordW + TitleGap, y - 1f, _hudTitleW - _hudTitleWordW, h), TitleVersionText, _hudVersionStyle);
         }
 
         // The HUD (T-0018): every ticked value, in the COLUMN at the HUD
@@ -506,6 +547,15 @@ namespace ForestOverlay
             for (int i = 0; i < lines; i++)
             {
                 if (widgets != null && widgets.LeavesColumn(hud.LineIndex(i))) continue;
+                if (hud.LineIndex(i) == TitleLineIndex)
+                {
+                    MeasureTitle();
+                    _colW[i] = Mathf.Min(wrapW, _hudTitleW);
+                    _colH[i] = Mathf.Max(lineHeight, _hudTitleH);
+                    colW = Mathf.Max(colW, _colW[i]);
+                    colH += _colH[i];
+                    continue;
+                }
                 GUIContent c = hud.ValueAt(i);
                 float cw = Mathf.Min(wrapW, CrispText.CalcSize(_hudLabelStyle, c).x);
                 float ch = Mathf.Max(lineHeight, CrispText.CalcHeight(_hudLabelStyle, c, wrapW));
@@ -532,6 +582,7 @@ namespace ForestOverlay
             float x = HudLines.Clamp(_hudDragging ? _hudDragX : ui.PosX(s.X), colW, ui.VW);
             float y = HudLines.Clamp(_hudDragging ? _hudDragY : ui.PosY(s.Y), colH, ui.VH);
             Rect col = new Rect(x, y, colW, colH);
+            s.CornerNow = HudSnap.CornerAt(x, y, colW, ui.VW, 8f);
 
             if (_mainWindow == null) _mainWindow = _host.Find<MainWindowModule>();
             Rect blocked = _mainWindow != null ? s.Virtual(_mainWindow.ScreenRect) : new Rect();
@@ -565,6 +616,7 @@ namespace ForestOverlay
             for (int i = 0; i < lines; i++)
             {
                 if (widgets != null && widgets.LeavesColumn(hud.LineIndex(i))) continue;
+                if (hud.LineIndex(i) == TitleLineIndex) { DrawTitleLine(x, yy, _colH[i]); yy += _colH[i]; continue; }
                 int trend = hud.TrendAt(i);
                 if (trend >= 0)
                 {

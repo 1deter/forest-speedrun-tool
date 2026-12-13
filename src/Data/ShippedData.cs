@@ -25,6 +25,23 @@ namespace ForestOverlay.Data
         /// Resource names are "shipped/<folder>/<file>", set in the csproj.
         private const string Prefix = "shipped/";
 
+        /// The text of a shipped file as embedded in the DLL (not the copy
+        /// in the config folder, which a runner may edit); null when it is
+        /// not there or cannot be read.
+        public static string ReadEmbedded(string relative)
+        {
+            try
+            {
+                Assembly asm = Assembly.GetExecutingAssembly();
+                using (Stream s = asm.GetManifestResourceStream(Prefix + relative.Replace('\\', '/')))
+                {
+                    if (s == null) return null;
+                    using (StreamReader r = new StreamReader(s, Encoding.UTF8)) return r.ReadToEnd();
+                }
+            }
+            catch (Exception) { return null; }
+        }
+
         /// Files the plugin once shipped and no longer does (the author,
         /// 2026-12-12: the shared spot files contributed by pull request
         /// went). Removed from the config folder when they hold nothing

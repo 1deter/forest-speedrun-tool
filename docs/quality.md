@@ -93,7 +93,7 @@ Paths: `src/Modules/SavestateModule.cs` `src/Game/SavestateBridge.cs` `src/Game/
 
 ### Timed runs
 
-Paths: `src/Modules/PracticeRunModule*.cs` `src/Modules/RunTimerModule*.cs` `src/Modules/RunResultsModule.cs` `src/Core/{IRunTimerListener,SplitStyles}.cs` `src/Modules/{RunUploadModule,TimerModule,CategoryBoardClient,OwnRunsReader}.cs` `src/Game/{ActionRecorder,AnimReader,ArmsReplica,BuildWatch,GameEvents,ItemCounter,ItemCounts,LatePass,PlayerStateReader,ReplayDraw,RibbonMesh,RunnerIdentity,WorldEvents}.cs` `src/Data/{AnimTrack,ArmCause,AttemptFormat,AttemptStore,BusEvents,ClockText,EndgameEvents,EventNames,FirstInputGate,InputTracks,LineBuffer,LoadTimes,LssAutoSplit,LssFile,ReplayCamera,CheckpointMarks,MarkLabels,ItemSnapshot,ItemWords,ExtraLines,ReplayLabels,ReplayMarks,ReplayStats,ReplayValues,RestartHold,RibbonPath,RunHistory,RunLineRules,RunRecorder,RunResults,RunTimer,RunTiming,BoardComparison,CategoryBoard,OwnRunData,RunsBoard,SiteBoard,SiteProtocol,SiteSpots,SpeedGraph,SpeedRamp,SplitSequence,SplitTable,TimerText}.cs`
+Paths: `src/Modules/PracticeRunModule*.cs` `src/Modules/RunTimerModule*.cs` `src/Modules/RunResultsModule.cs` `src/Core/{IRunTimerListener,SplitStyles}.cs` `src/Modules/{RunUploadModule,TimerModule,CategoryBoardClient,OwnRunsReader}.cs` `src/Game/{ActionRecorder,AnimReader,ArmsReplica,BuildWatch,GameEvents,ItemCounter,ItemCounts,LatePass,PlayerStateReader,ReplayDraw,RibbonMesh,RunnerIdentity,WorldEvents}.cs` `src/Data/{AnimTrack,ArmCause,AttemptFormat,AttemptStore,BusEvents,ClockText,EndgameEvents,EventNames,FirstInputGate,InputTracks,LineBuffer,LoadTimes,LssAutoSplit,LssFile,ReplayCamera,CheckpointMarks,MarkLabels,ItemSnapshot,ItemWords,ExtraLines,ReplayLabels,ReplayMarks,ReplayStats,ReplayValues,RestartHold,RibbonPath,RunHistory,RunLineRules,RunRecorder,RunResults,RunTimer,RunTiming,BoardComparison,CategoryBoard,OwnRunData,RunsBoard,CategoryList,TableColumns,SiteBoard,SiteProtocol,SiteSpots,SpeedGraph,SpeedRamp,SplitSequence,SplitTable,TimerText}.cs`
 
 Segments, checkpoints, splits, ghosts, run lines, replays, results,
 LiveSplit, uploads.
@@ -138,7 +138,7 @@ sharing and website spots, the gameplay mods ("ON NOW").
 
 ### Run mode
 
-Paths: `src/Modules/RunModeModule*.cs` `src/Modules/RunsTabModule*.cs` `src/Modules/RunUploadModule.Attempts.cs` `src/Modules/RunUploadModule.Hold.cs` `src/Core/{RunMode,IRunStart}.cs` `src/Game/{AuditWatch,ClipWatch,ExternalModWatch,MoveWatch,RunIntegrity,GameSave,RunReset,RunStartLoad,NewGameStart,SpeedRead}.cs` `src/Data/{SpeedCheck,RunPreset,PlaneSites,NewGamePick,PresetServe,AttemptChain,RunMarks,AttemptOwners,ExternalMods,MoveDetector,PlatformPatches,RunAudit,RunCategory,RunReport,RunStartCheck,SentAttempts}.cs` `tools/RedTeamProbe/` `tools/ParitySampler/` `scripts/parity-side.py` `scripts/parity-drive.py` `scripts/parity-compare.py` `docs/run-mode.md`
+Paths: `src/Modules/RunModeModule*.cs` `src/Modules/RunsTabModule*.cs` `src/Modules/RunUploadModule.Attempts.cs` `src/Core/{RunMode,IRunStart}.cs` `src/Game/{AuditWatch,ClipWatch,ExternalModWatch,MoveWatch,RunIntegrity,GameSave,RunReset,RunStartLoad,NewGameStart,SpeedRead}.cs` `src/Data/{SpeedCheck,RunPreset,PlaneSites,NewGamePick,PresetServe,AttemptChain,AttemptOwners,ExternalMods,MoveDetector,PlatformPatches,RunAudit,RunCategory,RunReport,RunStartCheck,SentAttempts,SpawnMap,RunsTabLines,RunMarks}.cs` `tools/RedTeamProbe/` `tools/ParitySampler/` `scripts/parity-side.py` `scripts/parity-drive.py` `scripts/parity-compare.py` `docs/run-mode.md` `src/Modules/RunUploadModule.Hold.cs`
 
 - Verification **A**: MoveDetector (36 + 21 physics), RunAudit,
   RunCategory, RunReport, AttemptChain, SpeedCheck; the e2e `runmode`
@@ -162,7 +162,7 @@ Paths: `src/Modules/RunModeModule*.cs` `src/Modules/RunsTabModule*.cs` `src/Modu
 
 ### Information tabs
 
-Paths: `src/Modules/{CollectiblesModule,InventoryModule,InventoryToolsModule,MapModule,RunInfoModule}.cs` `src/Game/{AslValues,DrawingsReader,InventoryReader,MapRelief,NatureGuideReader,PassengerReader,PlaneSite,SurvivalBookReader}.cs` `src/Data/{CollectionList,HudLines,InventoryFilter,MapView,ReliefImage}.cs` `collectibles/`
+Paths: `src/Modules/{CollectiblesModule,InventoryModule,InventoryToolsModule,MapModule,RunInfoModule}.cs` `src/Game/{AslValues,DrawingsReader,InventoryReader,MapRelief,NatureGuideReader,PassengerReader,PlaneSite,SurvivalBookReader}.cs` `src/Data/{CollectionList,HudLines,HundredPercent,InventoryFilter,MapView,ReliefImage}.cs` `collectibles/` `src/Assets/` `scripts/bake-spawn-map.py`
 
 HUD readouts, inventory, the 100% checklist, nature guide, To Do list,
 the Map tab.
@@ -181,7 +181,7 @@ the Map tab.
 
 ### Plugin core and UI
 
-Paths: `src/Plugin.cs` `src/CLAUDE.md` `tests/CLAUDE.md` `src/Core/{BepLog,CrispText,CursorController,HoldRing,HotkeyMap,HudBuilder,HudLineTips,HudSettings,HudWidgets,HudWidgets.Profiles,HudWidgets.Snap,IRunTimer,Lifecycle,ModuleContext,ModuleHost,ModuleProfile,ModuleServices,NetworkSwitches,Notice,TitleLineView,OverlayModule,IModulePack,PracticePack,UiKit,UiText,UiFont,WinPx,Dropdown,FlatBar,GameWindow}.cs` `src/Practice/` `src/Data/PracticePackRules.cs` `practice/` `src/Modules/{MainWindowModule,MainWindowModule.Modes,MainWindowModule.Menu,SettingsModule,InputOverlayModule,GameControlsModule,DisplayModeModule}.cs` `src/Game/{FastField,ActionReaders,InputReroute,ExtraBindingMaps,GameActions,GameBridge,GameInput,GameMessageLines,PauseMenuEntry,MenuShield,DisplayModeOption,PlayerRef,TitleBuildLabel}.cs` `src/Data/{HoldGuard,RingPixels,IDataLog,FolderStamp,ExtraBindings,KeyText,KeyGroups,HudTrend,HudLayout,ActionFunctions,DropdownMath,DropdownFilter,HotkeyGate,InputActions,InputLayout,HudProfile,HudGate,TitleLine,ProfileUnits,HudSnap,WindowRects,MenuFrame,PageGrouping,TextMemo,TextOutline,TrailClip,CometPath,UiPalette,UiScale,GameLinesState,PauseBack,ClickShield,PauseMenuLayout,FuzzyFind,SearchRank,SearchLabels,UiMode,DisplayModes}.cs` `ForestOverlay.csproj` `src/Data/ForestOverlay.Data.csproj`
+Paths: `src/Plugin.cs` `src/CLAUDE.md` `tests/CLAUDE.md` `src/Core/{BepLog,CrispText,CursorController,HotkeyMap,HudBuilder,HudLineTips,HudSettings,HudWidgets,HudWidgets.Profiles,HudWidgets.Snap,IRunTimer,Lifecycle,ModuleContext,ModuleHost,ModuleProfile,ModuleServices,NetworkSwitches,Notice,TitleLineView,OverlayModule,IModulePack,PracticePack,UiKit,UiText,UiFont,WinPx,Dropdown,FlatBar,KeyList,HoldRing,GameWindow}.cs` `src/Practice/` `src/Data/PracticePackRules.cs` `practice/` `src/Modules/{MainWindowModule,MainWindowModule.Modes,MainWindowModule.Menu,SettingsModule,InputOverlayModule,GameControlsModule,DisplayModeModule}.cs` `src/Game/{FastField,ActionReaders,InputReroute,ExtraBindingMaps,GameActions,GameBridge,GameInput,GameMessageLines,PauseMenuEntry,MenuShield,PlayerRef,TitleBuildLabel,DisplayModeOption}.cs` `src/Data/{IDataLog,FolderStamp,ExtraBindings,KeyText,KeyGroups,HudTrend,HudLayout,ActionFunctions,DropdownMath,InputActions,InputLayout,HudProfile,HudGate,TitleLine,ProfileUnits,HudSnap,WindowRects,MenuFrame,PageGrouping,TextMemo,TextOutline,TrailClip,CometPath,UiPalette,UiScale,GameLinesState,PauseBack,ClickShield,PauseMenuLayout,FuzzyFind,SearchRank,SearchLabels,UiMode,KeyNames,KeyListLayout,PanelPlace,HoldGuard,RingPixels,DropdownFilter,HotkeyGate,DisplayModes}.cs` `ForestOverlay.csproj` `src/Data/ForestOverlay.Data.csproj`
 
 The module host, window and tabs, hotkeys, cursor, input block, HUD
 builder, notice, settings, the reflection helpers.
@@ -280,7 +280,7 @@ exports, the offline IL scanner.
 
 ### Bridge, e2e and QA
 
-Paths: `src/Modules/{BridgeModule,LiveLinkModule,ProblemReportModule,QaModule}.cs` `src/Game/{InputInject,InputSeam,ObjectProbe}.cs` `src/Core/{LogKeeper,ReportFiles,UnityErrorLog}.cs` `src/Data/{BridgeCommand,BridgeSetup,CrashFolders,InjectedInputs,LiveGuard,LiveLink,LiveSteps,LogArchive,ProblemReports,ProblemZips,QaList,UnityLogFilter,ZipReader,ZipWriter}.cs` `tools/BridgeMcp/` `tests/e2e/` `scripts/{build-mcp,e2e,read-report,sendinput}.py` `scripts/bridge.sh` `qa/` `docs/bridge.md`
+Paths: `src/Modules/{BridgeModule,PracticeBridgeModule,LiveLinkModule,ProblemReportModule,QaModule}.cs` `src/Game/{InputInject,InputSeam,ObjectProbe}.cs` `src/Core/{LogKeeper,ReportFiles,UnityErrorLog}.cs` `src/Data/{BridgeChoice,BridgeCommand,BridgeSetup,CrashFolders,InjectedInputs,LiveGuard,LiveLink,LiveSteps,LogArchive,ProblemReports,ProblemZips,QaList,UnityLogFilter,ZipReader,ZipWriter}.cs` `tools/BridgeMcp/` `tests/e2e/` `scripts/{build-mcp,check-no-bridge,e2e,read-report,sendinput}.py` `scripts/bridge.sh` `qa/` `docs/bridge.md`
 
 - Verification **A**: BridgeCommand, BridgeMcp, GpuFault, InjectedInputs, QaList,
   ZipWriter, LogArchive tests; the bridge drives every in-game test and the

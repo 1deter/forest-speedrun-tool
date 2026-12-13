@@ -153,6 +153,7 @@ namespace ForestOverlay.Modules
             float w = area.width, h = area.height;
             bool scrolls = _pageH > h;
             float cw = scrolls ? w - 20f : w;
+            _pageW = cw;
             _scroll = WinPx.BeginScrollView(new Rect(0, 0, w, h), _scroll, new Rect(0, 0, cw, Mathf.Max(_pageH, h)));
             Dropdown.BeginFrame();
             St(14, TextAnchor.MiddleLeft, CWhite);   // (re)builds the styles
@@ -183,6 +184,7 @@ namespace ForestOverlay.Modules
             if (p >= 0 && _diffChoices != null && p < _diffChoices.Length) _runMode.SetDifficulty(_diffChoices[p]);
             p = _ddSpawn.DrawMenu(top, bottom);
             if (p >= 0 && p < SpawnMarkers.Length) _runMode.SetSpawn(SpawnMarkers[p]);
+            DrawSpawnMap(top, bottom, _pageW);   // beside the open spawn list (T-0605)
             p = _ddCmp.DrawMenu(top, bottom);
             if (p >= 0) PickCompare(p);
         }
@@ -195,7 +197,6 @@ namespace ForestOverlay.Modules
         private string[] _catNames = new string[0];
         private float[] _catW = new float[0];
         private float _catK = -1f;
-        private float[][] _catWs = new float[CategoryRowLayout.Sizes.Length][];   // widths at each step's size (the menu's row)
 
         private RunCategory _diffFor;
         private string[] _diffChoices;
@@ -355,19 +356,12 @@ namespace ForestOverlay.Modules
             _catNames = new string[cats.Count];
             _catText = new GUIContent[cats.Count];
             _catW = new float[cats.Count];
-            _catRow = null;
-            for (int k = 0; k < _catWs.Length; k++) _catWs[k] = new float[cats.Count];
             GUIStyle s = St(18, TextAnchor.MiddleLeft, CWhite);
             for (int i = 0; i < cats.Count; i++)
             {
                 _catNames[i] = cats[i].Name;
                 _catText[i] = new GUIContent((cats[i].Name ?? "").ToUpperInvariant());
                 _catW[i] = WinPx.CalcSize(s, _catText[i]).x + 2f;
-            }
-            for (int k = 0; k < _catWs.Length; k++)
-            {
-                GUIStyle sk = St(CategoryRowLayout.Sizes[k], TextAnchor.MiddleLeft, CWhite);
-                for (int i = 0; i < cats.Count; i++) _catWs[k][i] = WinPx.CalcSize(sk, _catText[i]).x + 2f;
             }
         }
 

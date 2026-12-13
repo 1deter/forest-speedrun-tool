@@ -38,6 +38,9 @@ namespace ForestOverlay.Tests
             // The second argument: the clock ran at any time since the run
             // was placed - not "is running now" (a second abort, or one after
             // the finish, is refused like the first).
+            Assert.True(RunTiming.AbortEndsAttempt(AbortOutcome.Ended));
+            Assert.True(RunTiming.AbortEndsAttempt(AbortOutcome.Over));
+            Assert.False(RunTiming.AbortEndsAttempt(AbortOutcome.Rearm));
             Assert.False(RunTiming.RearmAfterAbort(true, true));
             Assert.True(RunTiming.RearmAfterAbort(true, false));    // not started yet: its start is still ahead
             Assert.True(RunTiming.RearmAfterAbort(false, true));    // practice: the spot is armed again, as before

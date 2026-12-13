@@ -52,7 +52,7 @@ namespace ForestOverlay.Tests
         {
             // A newer site names an end event this version does not record
             // (T-0536): the run would end by the wrong rule, so it does not start.
-            RunCategory newer = RunCategory.Parse("[category]\nid = shark\nstart = newgame\nclock = control\nend = event shark-ragdoll\n")[0];
+            RunCategory newer = RunCategory.Parse("[category]\nid = shark\nstart = newgame\nclock = control\nend = event shark-eaten\n")[0];
             Assert.Single(newer.Refused);
             Assert.Equal(NewGamePick.NeedsUpdate, NewGamePick.BlockedReason(newer, "Normal", "planecrashPos1"));
             RunCategory oddClock = RunCategory.Parse("[category]\nid = odd\nstart = newgame\nclock = first-jump\n")[0];
@@ -69,6 +69,26 @@ namespace ForestOverlay.Tests
             Assert.Equal("Main Village South", NewGamePick.SpawnLabel(0));                  // planecrashPos1
             Assert.Equal("Main Village Southwest", NewGamePick.SpawnLabel(PlaneSites.All.Length - 1));   // planecrashPos9
             Assert.Equal("newgame Normal planecrashPos2", NewGamePick.ChainSpot("Normal", "planecrashPos2"));
+        }
+
+        [Theory]
+        [InlineData("", "", "", "")]
+        [InlineData("Any%", "Any%", "", "")]
+        [InlineData("Any% Hard", "Any%", "Hard", "")]
+        [InlineData("bathrobe creative planecrashPos2", "bathrobe", "Creative", "planecrashPos2")]
+        [InlineData("Any% Yacht Peaceful", "Any%", "Peaceful", "planecrashPos8")]
+        [InlineData("100% Main Village South", "100%", "", "planecrashPos1")]
+        // the first word peeled from the end (Normal) wins, the second difficulty stays in the name
+        [InlineData("Shark% Hard planecrashPos9 Normal", "Shark% Hard", "Normal", "planecrashPos9")]
+        [InlineData("Any% Hard Survival", "Any%", "HardSurvival", "")]
+        [InlineData("Nothing Like It", "Nothing Like It", "", "")]
+        public void BridgeArgs_PeelTheDifficultyAndSpawn_OffTheEnd(string args, string cat, string diff, string spawn)
+        {
+            string c, d, s;
+            NewGamePick.ParseBridgeArgs(args, out c, out d, out s);
+            Assert.Equal(cat, c);
+            Assert.Equal(diff, d);
+            Assert.Equal(spawn, s);
         }
     }
 }

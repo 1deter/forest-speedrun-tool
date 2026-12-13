@@ -38,7 +38,7 @@ namespace ForestOverlay.Core
     public sealed class Dropdown
     {
         private static Dropdown _open;
-        private static bool _clickSeen;
+        private static bool _clickSeen, _wasOpen;
         private static Vector2 _clickScreen;
 
         private DropdownItem[] _items = new DropdownItem[0];
@@ -69,6 +69,7 @@ namespace ForestOverlay.Core
         private bool[] _plain = new bool[0];
         private readonly GUIContent _queryText = new GUIContent("");
         private int _cursor = -1;
+        private bool _mouseLit;      // the lit row came from the mouse (it goes when the mouse leaves the list); keys' stays
         private bool _enter;
         private Vector2 _lastMouse;
         private static readonly GUIContent FilterHint = new GUIContent("TYPE TO FILTER");
@@ -94,6 +95,12 @@ namespace ForestOverlay.Core
 
         /// The box's last drawn place (the page's own units).
         public Rect Box { get { return _box; } }
+
+        /// While open: the open list's place and the option under the
+        /// pointer (-1 none), as of its last draw - for a picture beside
+        /// the list (the Runs tab's spawn map, T-0605).
+        public Rect MenuRect { get; private set; }
+        public int Hot { get; private set; }
 
         /// The rows. Cheap when the list is the same array as before; the
         /// texts are upper-cased like the game's own menus.
@@ -131,7 +138,7 @@ namespace ForestOverlay.Core
         public float Height { get { return _boxH; } }
 
         /// Closes whichever menu is open (a tab or a category change).
-        public static void CloseAll() { if (_open != null) _open._query = ""; _open = null; _clickSeen = false; }
+        public static void CloseAll() { if (_open != null) { _open._query = ""; GUI.FocusControl(""); GUIUtility.keyboardControl = 0; } _open = null; _clickSeen = false; _wasOpen = false; }
 
         /// True when this list opens with a filter line (more than 6 choices).
         public bool Filters { get { return _filter; } }
@@ -140,18 +147,25 @@ namespace ForestOverlay.Core
         /// page with no scroll view): takes the clicks and wheel while a menu is open.
         public static void BeginFrame()
         {
-            if (_open == null) return;
+            // a list that just closed leaves no focus on its box: the page's arrows and Enter work again
+            if (_open == null)
+            {
+                if (_wasOpen) { _wasOpen = false; GUI.FocusControl(""); GUIUtility.keyboardControl = 0; }
+                return;
+            }
+            _wasOpen = true;
             if (_open._drawnFrame < Time.frameCount - 1) { CloseAll(); return; }   // its page is gone
             Event e = Event.current;
             if (e == null) return;
             if (e.type == EventType.MouseDown)
             {
+                // kept in screen points: read where the menu is drawn (ClickHere), inside a scroll view too (T-0583)
                 _clickScreen = GUIUtility.GUIToScreenPoint(e.mousePosition);
                 _clickSeen = true;
                 e.Use();
             }
             else if (e.type == EventType.ScrollWheel) { _wheel += e.delta.y; e.Use(); }
-            else if (e.type == EventType.KeyDown && _open.Panel) _open.Key(e);
+            else if (e.type == EventType.KeyDown) _open.Key(e);
         }
 
         /// The open panel's keys, read in the window module's own OnGUI before
@@ -163,7 +177,7 @@ namespace ForestOverlay.Core
         public static void TakeKeys()
         {
             Event e = Event.current;
-            if (_open == null || e == null || e.type != EventType.KeyDown || !_open.Panel) return;
+            if (_open == null || e == null || e.type != EventType.KeyDown) return;
             if (_open._drawnFrame < Time.frameCount - 1) return;   // its page is gone; BeginFrame closes it
             _open.Key(e);
         }
@@ -174,10 +188,12 @@ namespace ForestOverlay.Core
         {
             KeyCode k = e.keyCode;
             if (k == KeyCode.Escape) return;
+            if (!Panel) { ListKey(e); return; }
             bool ctrl = e.control || e.command;
             if (k == KeyCode.UpArrow || k == KeyCode.DownArrow)
             {
                 _cursor = DropdownFilter.Step(_items, _rows, _n, _cursor, k == KeyCode.UpArrow ? -1 : 1);
+                _mouseLit = false;
                 _reveal = true;
             }
             else if (k == KeyCode.Return || k == KeyCode.KeypadEnter) _enter = true;
@@ -190,6 +206,23 @@ namespace ForestOverlay.Core
             e.Use();
         }
         private bool _reveal;
+
+        // The window look's short list: Up / Down light the next choice (headers skipped), Enter picks it.
+        private void ListKey(Event e)
+        {
+            KeyCode k = e.keyCode;
+            if (k == KeyCode.UpArrow || k == KeyCode.DownArrow)
+            {
+                int dir = k == KeyCode.UpArrow ? -1 : 1;
+                int from = _cursor >= 0 ? _cursor : _selected >= 0 ? _selected : dir > 0 ? -1 : _items.Length;
+                int to = from;
+                for (int i = from + dir; i >= 0 && i < _items.Length; i += dir)
+                    if (!_items[i].Header) { to = i; break; }
+                if (to >= 0 && to < _items.Length) { _cursor = to; _mouseLit = false; }
+                e.Use();
+            }
+            else if (k == KeyCode.Return || k == KeyCode.KeypadEnter) { _enter = true; e.Use(); }
+        }
 
         // Drawn as the panel over its box: the fullscreen menu's look, or any list with a filter line.
         private bool Panel { get { return _menu || _filter; } }
@@ -237,7 +270,7 @@ namespace ForestOverlay.Core
                 _enter = false;
                 _lastMouse = WinPx.Mouse;
                 // the letters come here, not to a text box that had the keys (T-0512)
-                if (_filter) { GUI.FocusControl(""); GUIUtility.keyboardControl = 0; }
+                GUI.FocusControl(""); GUIUtility.keyboardControl = 0;
             }
         }
 
@@ -256,14 +289,27 @@ namespace ForestOverlay.Core
             float h = DropdownMath.MenuHeight(_items);
             float top = DropdownMath.MenuTop(_box.y, _box.height, h, viewTop, viewBottom);
             Rect menu = new Rect(_box.x - 1f, top, _menuW, h);
+            MenuRect = menu;
+            Hot = DropdownMath.HitRow(_items, menu.x, menu.y, menu.width, WinPx.Mouse.x, WinPx.Mouse.y);
             int picked = -1;
 
-            if (_clickSeen)
+            if (_enter)
+            {
+                _enter = false;
+                if (_cursor >= 0 && _cursor < _items.Length && !_items[_cursor].Header) { picked = _cursor; _selected = picked; _open = null; _cursor = -1; }
+            }
+            if (picked < 0 && WinPx.Mouse != _lastMouse)
+            {
+                _lastMouse = WinPx.Mouse;
+                if (Hot >= 0) { _cursor = Hot; _mouseLit = true; }   // the mouse lights the row it moves over; the arrows light theirs
+                else if (_mouseLit) { _cursor = -1; _mouseLit = false; }   // and it goes out when the mouse leaves the list
+            }
+            if (picked < 0 && _clickSeen)
             {
                 _clickSeen = false;
                 Vector2 click = ClickHere();
                 int row = DropdownMath.HitRow(_items, menu.x, menu.y, menu.width, click.x, click.y);
-                if (row >= 0) { picked = row; _selected = row; _open = null; }
+                if (row >= 0) { picked = row; _selected = row; _open = null; _cursor = -1; }
                 else if (!menu.Contains(click)) _open = null;   // outside: closes; a header does nothing
             }
             if (picked >= 0 || !IsOpen) return picked;
@@ -273,7 +319,7 @@ namespace ForestOverlay.Core
             {
                 Fill(menu, new Color(0.055f, 0.055f, 0.055f, 1f));
                 Frame(menu, UiKit.Accent);
-                int hot = DropdownMath.HitRow(_items, menu.x, menu.y, menu.width, WinPx.Mouse.x, WinPx.Mouse.y);
+                int hot = _cursor;
                 for (int i = 0; i < _items.Length; i++)
                 {
                     float rowTop = menu.y + DropdownMath.RowTop(_items, i);
@@ -368,6 +414,8 @@ namespace ForestOverlay.Core
             if (typed) w = Mathf.Max(w, _filterW);   // the panel keeps its width while typing
             if (MaxWidth > 0f) w = Mathf.Max(_box.width + 2f, Mathf.Min(w, MaxWidth + 2f));
             Rect panel = new Rect(_box.x - 1f, top, w, h);
+            MenuRect = panel;
+            Hot = DropdownMath.HitOver(_items, _rows, n, _first, shown, panel.x, panel.y, panel.width, topH, rowH, headH, WinPx.Mouse.x, WinPx.Mouse.y);
             Rect line = new Rect(panel.x + 1f, panel.y + 1f + pickH, panel.width - 2f, lineH);
             int picked = -1;
 

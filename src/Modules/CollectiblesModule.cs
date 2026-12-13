@@ -225,6 +225,39 @@ namespace ForestOverlay.Modules
             }
         }
 
+        /// The 100% rule's check as the player stands now (T-0645): what the
+        /// inventory holds at this moment, not the tab's once-seen latch,
+        /// and the To Do List's open tasks. Read fresh (the book and the
+        /// bag), so it is right in the frame it is asked for. The text for
+        /// the run log's `hundred` line (Data/HundredPercent.Detail).
+        public string HundredPercentNow()
+        {
+            _book.Refresh();
+            Ctx.Inventory.BuildCatalog();
+            if (!_resolved && Ctx.Inventory.Catalog.Count > 0) { _list.Resolve(FindItemId); _resolved = true; }
+            Ctx.Inventory.Resolve();
+            Ctx.Inventory.Refresh();
+            // The ruling is the list embedded in the DLL, never the config
+            // folder's files: a runner's own list or an edit of
+            // 100-percent.txt must not change an official run's verdict.
+            CollectionList ruling = CollectionList.FromText(new Core.BepLog(Ctx.Log), ShippedData.ReadEmbedded("collectibles/100-percent.txt"));
+            if (Ctx.Inventory.Catalog.Count > 0) ruling.Resolve(FindItemId);
+            IList<ItemStack> stacks = Ctx.Inventory.Stacks;
+            List<string> open = new List<string>();
+            for (int i = 0; i < _book.Todo.Count; i++)
+                if (!_book.Todo[i].Done) open.Add(_book.Todo[i].Name);
+            HundredPercent.Result r = HundredPercent.Evaluate(ruling.Entries, delegate(int id)
+            {
+                int held = 0;
+                for (int s = 0; s < stacks.Count; s++)
+                    if (stacks[s].Id == id) held += stacks[s].Amount;
+                return held;
+            }, _book.Todo.Count, open);
+            string detail = HundredPercent.Detail(r);
+            Ctx.Log.LogInfo("Hundred percent: " + detail);
+            return detail;
+        }
+
         /// The 100% totals on the HUD: this tab's switch, also in Settings -> HUD.
         public bool TotalsOnHud
         {

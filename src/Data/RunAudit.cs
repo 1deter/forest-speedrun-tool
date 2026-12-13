@@ -92,11 +92,11 @@ namespace ForestOverlay.Data
                 case "cave-enter": case "cave-exit": return "caves";
                 case Items: case Crafted: case Used: case "clothing": return "items";
                 case Built: case Tree: return "building";
-                case Kill: case Animal: case Hit: case Bomb: return "fights";
+                case Kill: case Animal: case Hit: case Bomb: case "shark-ragdoll": return "fights";
                 case Death: case Reload: return "deaths";
                 case RideStart: case RideEnd: case "rope-grab": case "rope-leave": case "first-input": return "movement";
                 case PauseOpen: case PauseClose: return "menu";
-                case Story: case Endgame: case "passenger": case "red-elevator": case "endgame-cutscene": case "end-button":
+                case Story: case Endgame: case "passenger": case "red-elevator": case "endgame-cutscene": case "end-button": case "hundred":
                 case "timmy-goodbye": case "raft-out-of-world": return "progress";
             }
             if (kind.StartsWith("keycard-door", StringComparison.Ordinal) || kind.StartsWith("timmy-", StringComparison.Ordinal) ||
@@ -123,6 +123,10 @@ namespace ForestOverlay.Data
                 case "megan-pickup": return "Picked Megan up";
                 case "megan-to-machine": return "Megan into the artifact";
                 case "end-button": return "End button pressed";
+                case "end-button-crash": return "End button pressed: the plane crash";
+                case "end-button-shutdown": return "End button pressed: the computer shutdown";
+                case "hundred": return "100% list checked";
+                case "shark-ragdoll": return "Shark ragdolls";
                 case "end-crash": return "Ending: plane crash";
                 case "end-shutdown": return "Ending: artifact shut down";
                 case "timmy-goodbye": return "Goodbye Timmy";

@@ -103,7 +103,7 @@ namespace ForestOverlay.Data
         public static readonly HudLine[] All =
         {
             L(PluginModule, TitleLabel, "ShowTitle", "Title",
-              "The box's title: Forest Overlay and its version."),
+              "The box's title: Overlay and its version."),
             // A newer version also opens the Updates tab with a notice.
             Off("update", "Update", "ShowUpdate", "Update check",
               "Whether a newer version is out (or that the check worked)."),
@@ -282,9 +282,11 @@ namespace ForestOverlay.Data
             return label + " " + value.Trim();
         }
 
+        /// The same in both forms since T-0603: "Overlay" is already short
+        /// (Compact had "FO v", a name the author dropped).
         public static string Title(string version, bool compact)
         {
-            return compact ? "FO v" + version : "Forest Overlay v" + version;
+            return "Overlay v" + version;
         }
 
         public static string Speed(float speed, bool compact)
@@ -361,6 +363,18 @@ namespace ForestOverlay.Data
             return head + " - NOT VALID: " + why + more;
         }
 
+        /// Run mode's line in the game's bottom-left messages: nothing while
+        /// the run is valid (author 2026-12-09, T-0601: the "RUN MODE #n
+        /// (category) vN" line was too verbose; the code box names the run),
+        /// the NOT VALID line once a flag is up. "" (not null) so the
+        /// practice marker's short reason stays hidden during a run.
+        public static string RunMarker(int attempt, string label, string version,
+            System.Collections.Generic.IList<string> flags, int sessionFlags, int max)
+        {
+            if (flags == null || flags.Count == 0) return "";
+            return RunLineFit(attempt, label, version, flags, sessionFlags, max);
+        }
+
         /// The same line, never longer than max characters (T-0535): the
         /// head gives way first (version, then label, then "RUN MODE" ->
         /// "RUN"), the not-valid reason last, cut with "..".
@@ -381,6 +395,7 @@ namespace ForestOverlay.Data
             line = RunLineCore("RUN " + n, flags, sessionFlags, false);
             return line.Length <= max ? line : line.Substring(0, max - 2) + "..";
         }
+
 
         /// A flag cut for the HUD line, which must stay one grid cell
         /// (44 characters, T-0535): "the test bridge is on" -> "test bridge".
@@ -443,6 +458,28 @@ namespace ForestOverlay.Data
             for (int i = 1; i < TextSizes.Length; i++)
                 if (Math.Abs(TextSizes[i] - px) < Math.Abs(TextSizes[best] - px)) best = i;
             return best;
+        }
+
+        // The HUD column's title line in the fullscreen menu's style (T-0602,
+        // author 2026-12-12: kept top left, larger, like the menu): OVERLAY
+        // in white, then the version smaller and grey - the menu's 15 / 13
+        // pair, raised so it reads above the values.
+        public const string TitleWord = "OVERLAY";
+
+        public static string TitleVersion(string version) { return "V" + version; }
+
+        /// The word's size for the HUD's text size (0 = the skin's own, 13).
+        public static int TitleWordPx(int textPx)
+        {
+            int b = textPx <= 0 ? DefaultTextPx : textPx;
+            return (int)Math.Round(b * 18.0 / DefaultTextPx);
+        }
+
+        /// The version's size beside it.
+        public static int TitleVersionPx(int textPx)
+        {
+            int b = textPx <= 0 ? DefaultTextPx : textPx;
+            return (int)Math.Round(b * 15.0 / DefaultTextPx);
         }
 
         public static float LineHeight(int textPx)

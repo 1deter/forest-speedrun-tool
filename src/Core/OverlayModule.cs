@@ -46,6 +46,18 @@ namespace ForestOverlay.Core
         /// the host has opened a GUI group - so draw from 0,0.
         public virtual void DrawTab(Rect area) { }
 
+        /// The fullscreen menu: this tab has a level Esc / B steps out of before the menu goes
+        /// back (a panel over the page, a page under a list). Checked every frame while it is the open tab.
+        public virtual bool MenuLevelOpen { get { return false; } }
+
+        /// Steps out of that level (called when MenuLevelOpen was true and Esc / B was pressed).
+        public virtual void LeaveMenuLevel() { }
+
+        /// The fullscreen menu: the open tab's own keys, read in the OnGUI that declares the menu's
+        /// GUI.Window as well as inside it - IMGUI hands a key to a window's function only while that
+        /// window has the focus, which it can lose until a click (T-0696). A key the tab takes is Used.
+        public virtual void MenuKeysOutsideWindow() { }
+
         /// True when this module writes game state and so must not be used
         /// in a submitted run. Surfaced to the user by the HUD.
         public virtual bool IsPracticeOnly { get { return false; } }

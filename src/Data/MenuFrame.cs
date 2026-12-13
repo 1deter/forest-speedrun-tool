@@ -15,7 +15,7 @@ namespace ForestOverlay.Data
         public const float Height = 800f;
         /// The game's left edge: its Options rows and the pause list sit 72-76 units in.
         public const float Margin = 72f;
-        /// The title row's top (FOREST OVERLAY and EDIT HUD share it).
+        /// The title row's top (OVERLAY and EDIT HUD share it).
         public const float TitleTop = 24f;
         /// The tab row is centred on this line, so a smaller tab size keeps the space above and below even.
         public const float TabCentre = 80.5f;
@@ -190,12 +190,6 @@ namespace ForestOverlay.Data
         public static float[] Them(bool narrow)
         {
             return narrow ? new[] { 90f, 140f, 90f } : new[] { 120f, 170f, 120f };
-        }
-
-        /// The board list: #, RUNNER (flexible), TIME, DELTA.
-        public static float[] Board(bool narrow)
-        {
-            return narrow ? new[] { 38f, 96f, 76f } : new[] { 46f, 110f, 90f };
         }
 
         /// 4:3 drops the BEST SEGMENT column.

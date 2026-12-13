@@ -58,8 +58,43 @@ def attempt(t, spot, mode):
     t.check(not bad, "%s: no NOT OK but the bridge's flag" % mode, "; ".join(bad))
 
 
+def attempt_run_file(t):
+    """The run file alone (no practice file: no spots, no savestates): `newrun` starts an
+    official new-game run of the picked category through the Runs tab's own start (T-0693),
+    and its integrity report is read the same way."""
+    g = t.game
+    rm = g.mod("runmode")
+    # a finished or aborted run has ended its attempt (T-0694), so newrun needs no clean-up first
+    mark = t.log.mark()
+    g.run("newrun", timeout=240)
+    started_line = t.log.wait(r"Run mode: attempt \d+ started.*", mark, 240, "the run file's new-game start").group(0)
+    t.check(bool(g.get(e2e.PLUGIN, rm + "._report.NewGameHash")), "run file: the run started as a new game", started_line)
+    m = t.log.wait(r"Run mode: attempt \d+ is (\S+?) \(", mark, 60, "the site's attempt id")
+    t.attempts.append(m.group(1))
+    t.ok("run file: attempt %s" % m.group(1))
+    end = time.time() + 120
+    while not g.get(e2e.PLUGIN, rm + "._report.GameHash"):
+        if time.time() > end:
+            raise e2e.Fail("run file: the game's code was not hashed within 120 s")
+        time.sleep(2)
+    time.sleep(5)
+    bad = []
+    for name in LISTS:
+        for v in e2e.parse_items(g.run("get %s %s._report.%s" % (e2e.PLUGIN, rm, name))[0].lines):
+            if not (name == "Flags" and "test bridge" in v):
+                bad.append("%s: %s" % (name, v))
+    t.check(not bad, "run file: no NOT OK but the bridge's flag", "; ".join(bad))
+
+
 def run(t):
     g = t.game
+    if g.get("static:ForestOverlay.Core.PracticePack", "Loaded").lower() != "true":
+        try:
+            attempt_run_file(t)
+        finally:
+            e2e.to_title(t)
+            e2e.load_slot(t)
+        return
     for spot, mode, state in SPOTS:
         shutil.copyfile(state, e2e.CONFIG / "savestates" / "segments" / (spot + ".fosave"))
         e2e.segments(t, """

@@ -10,7 +10,7 @@ using UnityEngine;
 namespace ForestOverlay.Game
 {
     // ------------------------------------------------------------------
-    // The FOREST OVERLAY entry in the game's pause menu list, under
+    // The OVERLAY entry in the game's pause menu list, under
     // OPTIONS (T-0482; docs/game-notes.md *How the pause menu is built*
     // > Live, proved over the bridge 2026-12-09).
     //
@@ -339,7 +339,7 @@ namespace ForestOverlay.Game
                 if (label != null)
                 {
                     PropertyInfo text = labelT.GetProperty("text", Any);
-                    if (text != null) text.SetValue(label, "FOREST OVERLAY", null);
+                    if (text != null) text.SetValue(label, "OVERLAY", null);
                     object ps = ReadMember(label, "printedSize");
                     if (ps is Vector2) printed = ((Vector2)ps).x;
                 }

@@ -135,10 +135,11 @@ namespace ForestOverlay.Game
             if (Busy) return "a run start is already loading";
             if (p == null || !p.IsNewGame) return "this spot has no new game start";
             if (PlaneSites.Find(p.NewGameSpawn) == null) return "unknown plane spawn " + p.NewGameSpawn;
+            // The runner gets what to do; the log keeps the members or the exception (T-0543).
             string bind = Bind();
-            if (bind != null) return bind;
+            if (bind != null) { _log.LogWarning("Run start error: " + bind); return NotSetUp; }
             string patch = Install();
-            if (patch != null) return patch;
+            if (patch != null) { _log.LogWarning("Run start error: " + patch); return NotSetUp; }
             object difficulty;
             try { difficulty = Enum.Parse(_difficultyType, p.NewGameDifficulty); }
             catch (Exception) { return "unknown difficulty " + p.NewGameDifficulty; }
@@ -161,7 +162,12 @@ namespace ForestOverlay.Game
                 UnityEngine.Object menu = FindMenuMain();
                 if (menu == null) { Disarm(); return "the pause menu's exit was not found"; }
                 try { _onExitMenu.Invoke(menu, null); }
-                catch (Exception ex) { Disarm(); return "the pause menu's exit refused: " + (ex.InnerException ?? ex).Message; }
+                catch (Exception ex)
+                {
+                    Disarm();
+                    _log.LogWarning("Run start error: the pause menu's exit refused " + (ex.InnerException ?? ex));   // T-0543
+                    return "the game could not start this run - try again; if it keeps failing, tell the author";
+                }
                 Enter(Phase.ToTitle);
             }
             else
@@ -193,7 +199,11 @@ namespace ForestOverlay.Game
                 _onSinglePlayer.Invoke(title, null);
                 _onNewGame.Invoke(title, new[] { Enum.Parse(_difficultyType, _preset.NewGameDifficulty) });
             }
-            catch (Exception ex) { return "the title screen refused: " + (ex.InnerException ?? ex).Message; }
+            catch (Exception ex)
+            {
+                _log.LogWarning("Run start error: the title screen refused " + (ex.InnerException ?? ex));   // T-0543
+                return "the game could not start this run - try again; if it keeps failing, tell the author";
+            }
             Enter(Phase.Loading);
             return null;
         }
@@ -308,7 +318,12 @@ namespace ForestOverlay.Game
                 if (fp != null) at = fp.transform.position;
             }
             catch (Exception) { }
-            string error = _pickError;
+            string error = null;
+            if (_pickError != null)
+            {
+                _log.LogWarning("Run start error: " + _pickError);
+                error = PickFailed;
+            }
             _slotNote = SlotToNone();
             float day = TimeOfDay();
             _log.LogInfo("New game start: " + _preset.NewGameDifficulty + ", site " + _preset.NewGameSpawn + " " + _pickNote +
@@ -354,6 +369,10 @@ namespace ForestOverlay.Game
         // ------------------------------------------------------------------
         // The patches: installed on the first new-game start, never before.
 
+        // Runner lines (T-0543): what happened and what to do, never a member name or an exception.
+        private const string NotSetUp = "run starts did not set up in this game - restart the game; if it stays, tell the author";
+        private const string PickFailed = "the start spot could not be set, so the game picked its own - restart the spot; if it keeps happening, tell the author";
+
         private string Install()
         {
             if (_harmony != null) return null;
@@ -364,7 +383,7 @@ namespace ForestOverlay.Game
                 Type input = GameBridge.FindGameType("TheForest.Utils.Input");
                 MethodInfo down = input != null ? input.GetMethod("GetButtonDown", Stat, null, new[] { typeof(string) }, null) : null;
                 if (set == null || down == null || down.ReturnType != typeof(bool))
-                    return "the game's plane pick or skip input was not found (see the log)";
+                    return "the game's plane pick or skip input was not found";
                 CutsceneAudio.Install(_log, _harmonyId);
                 Harmony h = new Harmony(_harmonyId + ".newgame");
                 h.Patch(set, prefix: new HarmonyMethod(typeof(NewGameStart).GetMethod("PickPrefix", Stat)),
@@ -377,7 +396,7 @@ namespace ForestOverlay.Game
             catch (Exception ex)
             {
                 _log.LogWarning("New game start: could not patch: " + ex);
-                return "the game's plane pick could not be patched (see the log)";
+                return "the game's plane pick could not be patched: " + ex.Message;
             }
         }
 

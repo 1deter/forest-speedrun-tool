@@ -28,6 +28,13 @@ namespace ForestOverlay.Data
         public const string KeycardDoor = "keycard-door";
         public const string RedElevator = "red-elevator";
         public const string EndButton = "end-button";
+        /// The end button's name for each ending (T-0645): the specific name
+        /// first, end-button its companion in the same frame - so 100% can
+        /// ask for the plane's button alone, every other category for either.
+        public const string EndButtonCrash = "end-button-crash";
+        public const string EndButtonShutdown = "end-button-shutdown";
+        /// The shark's ragdoll, 3.3 s after its kill (Shark%'s end, T-0645).
+        public const string SharkRagdoll = "shark-ragdoll";
         public const string EndCrash = "end-crash";
         public const string EndShutdown = "end-shutdown";
 
@@ -36,8 +43,8 @@ namespace ForestOverlay.Data
         public static readonly string[] RouteOrder =
         {
             "vault-door", "timmy-pickup", "megan-transform", "megan-pickup", "megan-to-machine",
-            "gold-door", RedElevator, EndButton, GameEnd, EndCrash, EndShutdown,
-            AnyCutscene, KeycardDoor, "timmy-goodbye", "raft-out-of-world",
+            "gold-door", RedElevator, EndButton, EndButtonCrash, EndButtonShutdown, GameEnd, EndCrash, EndShutdown,
+            AnyCutscene, KeycardDoor, "timmy-goodbye", "raft-out-of-world", SharkRagdoll,
         };
 
         /// Which ending an end routine's event starts, as end-button's
@@ -46,6 +53,15 @@ namespace ForestOverlay.Data
         {
             if (evt == EndCrash) return "crash";
             if (evt == EndShutdown) return "shutdown";
+            return null;
+        }
+
+        /// The specific end-button name of an ending ("crash" / "shutdown"),
+        /// null for anything else.
+        public static string EndButtonOf(string ending)
+        {
+            if (ending == "crash") return EndButtonCrash;
+            if (ending == "shutdown") return EndButtonShutdown;
             return null;
         }
 
@@ -58,6 +74,10 @@ namespace ForestOverlay.Data
                 return "Any endgame cutscene (what the autosplitter used)";
             if (string.Equals(evt, EndButton, StringComparison.OrdinalIgnoreCase))
                 return "End button pressed (either ending)";
+            if (string.Equals(evt, EndButtonCrash, StringComparison.OrdinalIgnoreCase))
+                return "End button pressed: the plane crash";
+            if (string.Equals(evt, EndButtonShutdown, StringComparison.OrdinalIgnoreCase))
+                return "End button pressed: the computer shutdown";
             if (string.Equals(evt, GameEnd, StringComparison.OrdinalIgnoreCase))
                 return "Game end (either ending)";
             if (string.Equals(evt, RedElevator, StringComparison.OrdinalIgnoreCase))

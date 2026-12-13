@@ -5,6 +5,73 @@ namespace ForestOverlay.Data
     // Runner-facing words for the search menu's rows (T-0482).
     public static class SearchLabels
     {
+        // The search menu's row kinds (T-0582): what Enter does on the row.
+        public const int KindTab = 0, KindKey = 1, KindHud = 2, KindSetting = 3, KindAction = 4, KindHelp = 5;
+
+        /// The small tag at a row's right: whether Enter opens a tab, does
+        /// what a key does, shows / hides a HUD value, opens a setting or
+        /// runs an action.
+        public static string Tag(int kind)
+        {
+            switch (kind)
+            {
+                case KindTab: return "TAB";
+                case KindKey: return "KEY";
+                case KindHud: return "HUD";
+                case KindSetting: return "SETTING";
+                case KindAction: return "ACTION";
+                case KindHelp: return "HELP";
+            }
+            return "";
+        }
+
+        /// The help's line for a tag: what Enter does on such a row.
+        public static string TagMeaning(int kind)
+        {
+            switch (kind)
+            {
+                case KindTab: return "opens the tab";
+                case KindKey: return "does what the key does";
+                case KindHud: return "shows or hides the value on the HUD";
+                case KindSetting: return "opens the tab where it is set";
+                case KindAction: return "does it";
+                case KindHelp: return "this list";
+            }
+            return "";
+        }
+
+        /// A tab row's line in the help.
+        public static string TabLine(string title) { return "Opens the " + title + " tab."; }
+
+        /// A key's row: what it does, then its key after a dash (a bracket
+        /// key in brackets read "[[]"); `keyName` "" when no key is set.
+        public static string KeyRow(string description, string keyName)
+        {
+            string label = StripParentheses(description);
+            return string.IsNullOrEmpty(keyName) ? label : label + " - " + keyName;
+        }
+
+        /// A key row's line in the help: where it works.
+        public static string KeyLine(string keyName)
+        {
+            return string.IsNullOrEmpty(keyName) ? "No key set - Enter here does it." : "Its key: " + keyName + " (or Enter here).";
+        }
+
+        /// A description cut to its first sentence and at most `max`
+        /// characters ("..", at a word where it can), for the help's one
+        /// line per command - never a wall of text.
+        public static string OneLine(string text, int max)
+        {
+            if (string.IsNullOrEmpty(text)) return "";
+            string t = text.Replace('\n', ' ').Trim();
+            int dot = t.IndexOf(". ", System.StringComparison.Ordinal);
+            if (dot > 0) t = t.Substring(0, dot + 1);
+            if (t.Length <= max) return t;
+            int cut = t.LastIndexOf(' ', System.Math.Max(0, max - 2));
+            if (cut < max / 2) cut = max - 2;
+            return t.Substring(0, cut).TrimEnd(',', ';', ':', ' ') + "..";
+        }
+
         /// "ShowTotalSpeed" -> "Show Total Speed".
         public static string SplitCamel(string key)
         {

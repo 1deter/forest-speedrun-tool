@@ -50,144 +50,54 @@ namespace ForestOverlay.Modules
         private void DrawMenuTab(Rect area)
         {
             float w = area.width, h = area.height;
+            _pageW = w;
             St(14, TextAnchor.MiddleLeft, CWhite);   // (re)builds the styles
             _ddDiff.Configure(true); _ddSpawn.Configure(true); _ddCmp.Configure(true);
             if (_runMode == null) return;
             bool narrow = MenuFrame.Narrow(w);
-
-            float y = DrawMenuStrip(w);
+            RunCategory cat = _runMode.PickedCategory;
+            if (cat == null) _nav.OnList = true;   // nothing to open a page for
 
             ProblemModule();
             bool offer = _problems != null && _problems.OfferOpen;
             float extraH = offer ? 74f : 0f;
-            RunCategory cat = _runMode.PickedCategory;
-            float colTop = y + 12f, colH = h - extraH - 4f - colTop;
-            if (cat != null && Boards != null && colH > 200f)
+
+            MenuKeys();
+            bool guiWas = GUI.enabled;
+            if (_nav.RulesOpen) { Dropdown.CloseAll(); GUI.enabled = false; }   // the page under the panel takes no click and no hover
+
+            if (_nav.OnList) DrawCategoryList(w, h - extraH - 4f);
+            else
             {
-                string diff = _runMode.StripNewGame ? RunsBoard.BoardDifficulty(cat, _runMode.Difficulty) : "";
-                BoardState b = Boards.Get(cat.Id, diff, _view);
-                // the status under the list is one line; the Upload hint may wrap onto a second (4:3), so it keeps room above BACK
-                int rows = Math.Max(4, (int)Math.Floor((colH - 32f - 30f - 30f - 1f - 34f - 26f - (b.NeedsUploads ? 16f : 0f)) / MRow));
-                _board = b;
-                if (!string.Equals(b.Key, _lastBoardKey)) { _lastBoardKey = b.Key; _boardFirst = 0; }
-                YouOf(b);
-                _pickedRun = PickedRunOf(b);
-                float lw = narrow ? Mathf.Round(w * 0.47f) : Mathf.Round((w - 40f) / 2f);
-                float rw = w - lw - 40f;
-                DrawMenuBoard(lw, colTop, rows, narrow, b, cat, diff);
-                DrawMenuPicked(lw + 40f, rw, colTop, rows, narrow, b, cat);
-                // the divider meets the setup's line above it as a T
-                if (Repaint) Fill(new Rect(lw + 20f, y, Ln, colTop + colH - y), Faint);
+                float y = DrawPageHeader(w);
+                float colTop = y + 12f, colH = h - extraH - 4f - colTop;
+                if (Boards != null && colH > 200f)
+                {
+                    string diff = _runMode.StripNewGame ? RunsBoard.BoardDifficulty(cat, _runMode.Difficulty) : "";
+                    BoardState b = Boards.Get(cat.Id, diff, _view);
+                    // the status under the list is one line; the Upload hint may wrap onto a second (4:3), so it keeps room above BACK
+                    int rows = Math.Max(4, (int)Math.Floor((colH - 32f - 30f - 30f - 1f - 34f - 26f - (b.NeedsUploads ? 16f : 0f)) / MRow));
+                    _board = b;
+                    if (!string.Equals(b.Key, _lastBoardKey)) { _lastBoardKey = b.Key; _boardFirst = 0; }
+                    YouOf(b);
+                    _pickedRun = PickedRunOf(b);
+                    float lw = narrow ? Mathf.Round(w * 0.47f) : Mathf.Round((w - 40f) / 2f);
+                    float rw = w - lw - 40f;
+                    DrawMenuBoard(lw, colTop, rows, narrow, b, cat, diff);
+                    DrawMenuPicked(lw + 40f, rw, colTop, rows, narrow, b, cat);
+                    // the divider meets the setup's line above it as a T
+                    if (Repaint) Fill(new Rect(lw + 20f, y, Ln, colTop + colH - y), Faint);
+                }
             }
+            GUI.enabled = guiWas;
 
             // The held-reports offer is a consent: it stays, above the tab's bottom edge, only while it is open.
-            if (offer) _problems.DrawOffer(h - extraH, w);
+            if (offer && !_nav.RulesOpen) _problems.DrawOffer(h - extraH, w);
 
             DrawMenus(0f, h);
+            if (_nav.RulesOpen) DrawRulesPanel(w, h);   // over everything of the tab
         }
 
-        // ------------------------------------------------------------------
-        // the run setup: two rows
-        // ------------------------------------------------------------------
-
-        private float _mlabK = -1f, _mlabDiffW, _mlabSpawnW, _mlabCmpW;
-        private string _mNoteFor; private float _mNoteK = -1f, _mNoteW;
-
-        private float DrawMenuStrip(float w)
-        {
-            RunModeModule rm = _runMode;
-            bool editable = rm.StripEditable;
-            RunCategory cat = rm.PickedCategory;
-            bool newGame = rm.StripNewGame;
-            bool guiWas = GUI.enabled;
-
-            // --- row 1: the categories, on START RUN's centre line (y 20), even gaps ---
-            List<RunCategory> cats = rm.Categories;
-            SyncCategoryText(cats);
-            if (cats.Count == 0) T(0, 8f, w, 24f, "No run categories yet.", 14, TextAnchor.MiddleLeft, CDim);
-            string startLabel = StartLabel(rm);
-            float bw = StartWidth(startLabel);
-            CategoryRowLayout row = CategoryRowOf(cats, w - bw - CategoryRowLayout.StartGap);
-            for (int i = 0; i < cats.Count; i++)
-            {
-                bool sel = cats[i] == cat;
-                float x = row.X[i], tw = row.W[i], top = row.LineTop(row.Line[i]);
-                Rect r = new Rect(x, top + CategoryRowLayout.TextTop, tw, CategoryRowLayout.TextH);
-                bool hot = Hover(r) && editable;
-                GUI.enabled = guiWas && editable;
-                WinPx.Label(r, row.Cut[i] ? _catCut[i] : _catText[i], St(row.Size, TextAnchor.MiddleLeft, sel ? CWhite : hot ? CHover : CGrey));
-                if (sel && Repaint) Fill(new Rect(x, top + 34f, tw, 2f), UiKit.Accent);
-                if (Click(r) && !sel) rm.PickCategory(cats[i]);
-                GUI.enabled = guiWas;
-            }
-            DrawStartMenu(w, rm, startLabel, bw);
-
-            // --- row 2: difficulty, plane spawn, compare to ---
-            if (newGame)
-            {
-                if (!ReferenceEquals(_diffFor, cat)) BuildDifficulty(cat);
-                if (_spawnItems == null || _spawnSuggested != rm.SuggestedSpawn) BuildSpawns(rm.SuggestedSpawn);
-            }
-            BuildCompareItems();
-            if (_mlabK != WinPx.K)
-            {
-                _mlabK = WinPx.K;
-                GUIStyle ls = St(13, TextAnchor.MiddleLeft, CGrey);
-                _mlabDiffW = WinPx.CalcSize(ls, LabDiff).x;
-                _mlabSpawnW = WinPx.CalcSize(ls, LabSpawn).x;
-                _mlabCmpW = WinPx.CalcSize(ls, LabCmp).x;
-            }
-            bool cmpLocked = _timer != null && _timer.ComparisonLocked;
-            float fx = 0f, fy = CategoryRowLayout.DropdownTop(row.Lines, _window.MenuTabSize, row.Size), cmpX = 0f;   // the gap below the last line = the gap above the first
-            bool wasEnabled = GUI.enabled;
-            if (newGame && _diffChoices != null && _diffChoices.Length > 1)
-            {
-                _ddDiff.SetItems(_diffItems);
-                float at = MField(ref fx, ref fy, w, _mlabDiffW + 10f + _ddDiff.Width, LabDiff, _mlabDiffW);
-                GUI.enabled = wasEnabled && editable;
-                _ddDiff.Draw(at + _mlabDiffW + 10f, fy, Array.IndexOf(_diffChoices, rm.Difficulty), "");
-                GUI.enabled = wasEnabled;
-            }
-            if (newGame)
-            {
-                _ddSpawn.SetItems(_spawnItems);
-                float at = MField(ref fx, ref fy, w, _mlabSpawnW + 10f + _ddSpawn.Width, LabSpawn, _mlabSpawnW);
-                GUI.enabled = wasEnabled && editable;
-                _ddSpawn.Draw(at + _mlabSpawnW + 10f, fy, IndexOfMarker(rm.Spawn), "");
-                GUI.enabled = wasEnabled;
-            }
-            if (_timer != null)
-            {
-                _ddCmp.SetItems(_cmpItems);
-                cmpX = MField(ref fx, ref fy, w, _mlabCmpW + 10f + _ddCmp.Width, LabCmp, _mlabCmpW);
-                GUI.enabled = wasEnabled && !cmpLocked;
-                _ddCmp.Draw(cmpX + _mlabCmpW + 10f, fy, CompareIndex(), "");
-                GUI.enabled = wasEnabled;
-            }
-
-            // The start note / the Compare to note: in the row's free space at the right.
-            string startNote = StartNote(rm);
-            string note = startNote.Length > 0 ? startNote
-                        : _timer == null ? ""
-                        : cmpLocked ? "Compare and Watch: after this run."
-                        : Time.unscaledTime < _cmpMsgUntil ? _cmpMsg
-                        : _timer.BoardComparisonNote ?? "";
-            float bottom = fy + DropdownMath.BoxH + 14f;
-            if (note.Length > 0)
-            {
-                if (_mNoteFor != note || _mNoteK != WinPx.K)
-                {
-                    _mNoteFor = note; _mNoteK = WinPx.K;
-                    _mNoteW = WidthOf(note, St(12, TextAnchor.MiddleRight, CDim));
-                }
-                if (TextCut.FitsBeside(_mNoteW, w - fx, 12f)) T(fx, fy, w - fx, 32f, note, 12, TextAnchor.MiddleRight, CDim);
-                else bottom += DimText(0, fy + DropdownMath.BoxH + 6f, w, note) + 6f;   // the reason never drops out (T-0626); wraps, takes the height it needs
-            }
-            if (Repaint) Fill(new Rect(0, bottom, w, Ln), Faint);
-            // No status lines under it (run mode, the category check, a NOT OK finding): failures go to the log
-            // only (author, 2026-12-12), so the board starts right under this line.
-            return bottom;
-        }
 
         // A field's label and place; wraps to a new row when it would overflow (the boxes are 32 high, 12 apart).
         private float MField(ref float x, ref float y, float w, float fw, GUIContent label, float labelW)
@@ -199,60 +109,15 @@ namespace ForestOverlay.Modules
             return at;
         }
 
-        private string StartLabel(RunModeModule rm)
-        {
-            return rm.StartBusy ? "STARTING..." : rm.AttemptOpen ? "RESTART RUN" : "START RUN";
-        }
-
         private string _startW_for; private float _startW_k = -1f, _startW;
         private float StartWidth(string label)
         {
             if (_startW_for != label || _startW_k != WinPx.K)
             {
                 _startW_for = label; _startW_k = WinPx.K;
-                _startW = WidthOf(label, St(17, TextAnchor.MiddleCenter, CAccent)) + 60f;
+                _startW = WidthOf(label, St(17, TextAnchor.MiddleCenter, CAccent)) + 76f;
             }
             return _startW;
-        }
-
-        // The categories' layout (CategoryRowLayout: shrink 18 -> 16 -> 14, else wrap), cached until the names, the
-        // scale or the room beside START RUN change; a name wider than the room is cut once, here.
-        private CategoryRowLayout _catRow;
-        private float _catRowAvail = -1f, _catRowK = -1f;
-        private GUIContent[] _catCut = new GUIContent[0];
-
-        private CategoryRowLayout CategoryRowOf(List<RunCategory> cats, float avail)
-        {
-            if (_catRow != null && _catRowAvail == avail && _catRowK == WinPx.K) return _catRow;
-            _catRowAvail = avail; _catRowK = WinPx.K;
-            _catRow = CategoryRowLayout.Compute(_catWs, cats.Count, avail);
-            _catCut = new GUIContent[cats.Count];
-            GUIStyle s = St(_catRow.Size, TextAnchor.MiddleLeft, CWhite);
-            for (int i = 0; i < cats.Count; i++)
-                if (_catRow.Cut[i])
-                    _catCut[i] = new GUIContent(TextCut.Ellipsis(_catText[i].text, avail - 2f, delegate(string t) { return WidthOf(t, s); }));
-            return _catRow;
-        }
-
-        private void DrawStartMenu(float w, RunModeModule rm, string label, float bw)
-        {
-            bool busy = rm.StartBusy;
-            string why = rm.StartBlockedReason;
-            bool enabled = !busy && why.Length == 0;
-            Rect r = new Rect(w - bw, 0f, bw, 40f);
-            bool hot = enabled && Hover(r);
-            if (Repaint)
-            {
-                Color c = enabled ? (hot ? UiKit.AccentHover : UiKit.Accent) : Col(CGrey);
-                float l = Ln;
-                Fill(new Rect(r.x, r.y, r.width, l), c);
-                Fill(new Rect(r.x, r.yMax - l, r.width, l), c);
-                Fill(new Rect(r.x, r.y, l, r.height), c);
-                Fill(new Rect(r.xMax - l, r.y, l, r.height), c);
-                if (hot) Fill(r, new Color(0.89f, 0.76f, 0f, 0.12f));
-            }
-            T(r.x, r.y, r.width, r.height, label, 17, TextAnchor.MiddleCenter, enabled ? (hot ? CHover : CAccent) : CGrey);
-            if (Click(r) && enabled) rm.StartRun();
         }
 
         // ------------------------------------------------------------------
@@ -319,6 +184,30 @@ namespace ForestOverlay.Modules
             else _mLink = b.View == CategoryBoard.Mine ? "ON THE WEBSITE" : "ALL " + runners + " ON THE WEBSITE";
             _mLinkW = -1f;
             _mCutW = -1f;
+            _mRowsStamp++;
+        }
+
+        // The board's columns by the one rule (Data/TableColumns): # / TIME / DELTA are each as wide as their
+        // longest text, heading included, plus the gap; RUNNER takes the rest. Measured when the rows or the
+        // scale change, never per frame.
+        private int _mRowsStamp, _mColStamp = -1;
+        private float _mColK = -1f;
+        private readonly float[] _mCols = new float[3];
+
+        private float[] BoardColumns()
+        {
+            if (_mColStamp == _mRowsStamp && _mColK == WinPx.K) return _mCols;
+            _mColStamp = _mRowsStamp; _mColK = WinPx.K;
+            GUIStyle cell = St(14, TextAnchor.MiddleLeft, CWhite), head = St(11, TextAnchor.MiddleLeft, CGrey);
+            float rank = WidthOf("#", head), time = WidthOf("TIME", head), delta = WidthOf("DELTA", head);
+            for (int i = 0; i < _mCount; i++)
+            {
+                rank = Math.Max(rank, WidthOf(_mRank[i], cell));
+                time = Math.Max(time, WidthOf(_mTime[i], cell));
+                delta = Math.Max(delta, WidthOf(_mDelta[i], cell));
+            }
+            _mCols[0] = TableColumns.Column(rank); _mCols[1] = TableColumns.Column(time); _mCols[2] = TableColumns.Column(delta);
+            return _mCols;
         }
 
         // A long runner name ends in "..." before the TIME column, with a gap (T-0624).
@@ -336,7 +225,7 @@ namespace ForestOverlay.Modules
             _mShown = new string[_mCount];
             _nameStyle = St(14, TextAnchor.MiddleLeft, CWhite);
             if (_nameMeasure == null) _nameMeasure = NameWidth;
-            float room = nameW - 14f;
+            float room = nameW - TableColumns.Gap;
             for (int i = 0; i < _mCount; i++)
             {
                 _mShown[i] = TextCut.Ellipsis(_mName[i], room, _nameMeasure);
@@ -374,9 +263,8 @@ namespace ForestOverlay.Modules
             bool empty = b.Data != null && b.Data.Runs.Count == 0;
 
             // the heading row: no line of its own (the first row's top line is the line under it)
-            float[] fixedW = MenuColumns.Board(narrow);
-            float innerRight = lw - 14f - MGut;
-            float nameW = innerRight - 14f - fixedW[0] - fixedW[1] - fixedW[2];
+            float[] fixedW = BoardColumns();
+            float nameW = TableColumns.NameWidth(lw - MGut - 14f, fixedW, 60f);
             CutNames(nameW);
             float xRank = 14f, xName = xRank + fixedW[0], xTime = xName + nameW, xDelta = xTime + fixedW[1];
             if (empty) DimText(0, 40f, lw, "NO RUNS YET.");
@@ -473,7 +361,20 @@ namespace ForestOverlay.Modules
             public int[][] Col;
             public float[] Fixed;
             public int Rows;           // every row, TOTAL last
-            public float HeadK = -1f, H1W, NameW;
+            public float HeadK = -1f, H1W, NameW, MeasK = -1f;
+        }
+
+        // The picked run's columns by the one rule: each is its longest text (heading included) + the gap.
+        private void MeasurePick(MenuPick v)
+        {
+            v.MeasK = WinPx.K;
+            GUIStyle cell = St(14, TextAnchor.MiddleLeft, CWhite), head = St(11, TextAnchor.MiddleLeft, CGrey);
+            for (int c = 0; c < v.Fixed.Length; c++)
+            {
+                float m = WidthOf(v.Heads[c + 1], head);
+                for (int i = 0; i < v.Rows; i++) m = Math.Max(m, WidthOf(v.Cell[i][c], cell));
+                v.Fixed[c] = TableColumns.Column(m);
+            }
         }
 
         private MenuPick _mp;
@@ -579,6 +480,7 @@ namespace ForestOverlay.Modules
                 v.H1W = WidthOf(v.Head1, St(20, TextAnchor.MiddleLeft, CAccent));
                 v.NameW = v.Name.Length > 0 ? WidthOf(v.Name, St(20, TextAnchor.MiddleLeft, CWhite)) : 0f;
             }
+            if (v.MeasK != WinPx.K) MeasurePick(v);
             float ln = Ln;
 
             // one line: #rank NAME date (YOUR BEST date for your own)
@@ -596,7 +498,7 @@ namespace ForestOverlay.Modules
             {
                 float cx = c == 0 ? 0f : firstW + SumTo(v.Fixed, c - 1);
                 float cwid = c == 0 ? firstW : v.Fixed[c - 1];
-                T(cx, 32f, cwid - 4f, 30f, v.Heads[c], 11, TextAnchor.MiddleLeft, CGrey);
+                T(cx, 32f, c == 0 ? cwid - TableColumns.Gap : cwid, 30f, v.Heads[c], 11, TextAnchor.MiddleLeft, CGrey);
             }
 
             int n = v.Rows > 1 ? v.Rows - 1 : 0;       // the splits; TOTAL is under the list
@@ -660,11 +562,11 @@ namespace ForestOverlay.Modules
             float ln = Ln;
             if (topLine && Repaint) Fill(new Rect(0f, y, w, ln), Rule);
             bool tot = i == v.Rows - 1;
-            T(0f, y, firstW - 4f, MRow, v.Names[i], 14, TextAnchor.MiddleLeft, CWhite);
+            T(0f, y, firstW - TableColumns.Gap, MRow, v.Names[i], 14, TextAnchor.MiddleLeft, CWhite);
             float cx = firstW;
             for (int c = 0; c < v.Fixed.Length; c++)
             {
-                T(cx, y, v.Fixed[c] - 4f, MRow, v.Cell[i][c], 14, TextAnchor.MiddleLeft, v.Col[i][c]);
+                T(cx, y, v.Fixed[c], MRow, v.Cell[i][c], 14, TextAnchor.MiddleLeft, v.Col[i][c]);
                 cx += v.Fixed[c];
             }
         }

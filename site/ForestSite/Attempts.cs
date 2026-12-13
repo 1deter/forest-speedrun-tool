@@ -1496,6 +1496,41 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
     /// the clock was not started by the category's rule at all.
     public const long StartEarlyMs = TimerOverSpanMs;
 
+    /// Everything that makes an attempt red against its category's rules,
+    /// codes or not: where the clock started and ended (StartEnd), the 100%
+    /// check (Hundred), and the start it ran from (SpotRule, T-0453).
+    public static List<string> OffRule(AttemptChain.Replay r, RunCategory category)
+    {
+        var bad = StartEnd(r, category);
+        bad.AddRange(Hundred(r, category));
+        bad.AddRange(SpotRule(r, category));
+        return bad;
+    }
+
+    /// A finished run of a category that `requires = 100-percent` carries the
+    /// plugin's `hundred` line from its end (Data/HundredPercent): one with
+    /// something missing is red "not 100%" with the list; one without the
+    /// line is red too (a 100% finish nobody checked). Not judged: an
+    /// unfinished run, or a plugin older than the start / end rules.
+    public static List<string> Hundred(AttemptChain.Replay r, RunCategory category)
+    {
+        var bad = new List<string>();
+        if (r == null || r.Error != null || category == null || !category.NeedsHundredPercent) return bad;
+        if (!r.Ended || r.EndReason != "finished") return bad;
+        if (!Version.TryParse(r.Plugin, out var v) || v < StartEndSince) return bad;
+        var line = r.Events.LastOrDefault(e => e.Kind == HundredPercent.EventKind && e.RealMs <= r.EndMs);
+        if (line == null)
+        {
+            bad.Add("Not 100%: the log has no check of the 100% list at the end.");
+            return bad;
+        }
+        if (!HundredPercent.Parse(line.Detail, out int missing, out string rest))
+            bad.Add("Not 100%: the log's 100% check cannot be read.");
+        else if (missing > 0)
+            bad.Add("Not 100%: " + missing + " missing" + (rest.Length > 0 ? " - " + rest : "") + ".");
+        return bad;
+    }
+
     /// Why a finished run did not start or end where its category says
     /// (red); empty when it did, or when the attempt is not one this judges.
     ///  - The end: an `event` line of the category's end event at most
@@ -1551,16 +1586,6 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
             bad.Add("The clock did not start at the category's start (" + rule + "): it started " + Tenths(off) + " s later.");
         else if (off < -StartEarlyMs)
             bad.Add("The clock did not start at the category's start (" + rule + "): it started " + Tenths(-off) + " s earlier.");
-        return bad;
-    }
-
-    /// Everything that makes an attempt red against its category's rules,
-    /// codes or not: where the clock started and ended (StartEnd), and the
-    /// start it ran from (SpotRule, T-0453).
-    private static List<string> OffRule(AttemptChain.Replay r, RunCategory category)
-    {
-        var bad = StartEnd(r, category);
-        bad.AddRange(SpotRule(r, category));
         return bad;
     }
 

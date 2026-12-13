@@ -82,6 +82,14 @@ namespace ForestOverlay.Data
             return wasRunning ? AbortOutcome.Ended : AbortOutcome.Over;
         }
 
+        /// Does the abort end the open run mode attempt (T-0694, author
+        /// 2026-12-12: an official abort ends the timed run until the next
+        /// new game)? Yes whenever it was not armed again (Ended, Over).
+        public static bool AbortEndsAttempt(AbortOutcome outcome)
+        {
+            return outcome != AbortOutcome.Rearm;
+        }
+
         /// Run mode has ended under a run mode run: dropped unless practice
         /// mode is on (the practice file loaded; then it is practice's from here).
         public static bool DropOnRunModeEnd(bool practiceOn, ArmSource source)

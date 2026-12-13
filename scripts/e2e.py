@@ -325,11 +325,14 @@ def load_slot(t, slot=SLOT, timeout=150):
         raise Fail("no TitleScreen on screen: %s" % lines)
     h = "#" + m.group(1)
     g.run("call %s TitleScreen.OnLoad" % h, "wait 1", "call %s TitleScreen.OnSlotSelection %d" % (h, slot))
-    t.log.wait(r"Load \d+ finished", mark, timeout, "slot %d loading" % slot)
-    end = time.time() + 60
+    # With the practice file loaded its SavestateModule logs "Load n finished"; the run file alone
+    # never does, so there only the scene and the player count (T-0694).
+    if g.get("static:ForestOverlay.Core.PracticePack", "Loaded").lower() == "true":
+        t.log.wait(r"Load \d+ finished", mark, timeout, "slot %d loading" % slot)
+    end = time.time() + timeout
     while not in_game(g):
         if time.time() > end:
-            raise Fail("slot %d loaded but no player in ForestMain" % slot)
+            raise Fail("slot %d loaded but no player in ForestMain within %d s" % (slot, timeout))
         time.sleep(1)
     t.ok("slot %d loaded in %.0f s" % (slot, time.time() - t.started))
 
@@ -556,7 +559,9 @@ class Hygiene:
         g = self.g
         remove(own_files())
         try:
-            if in_game(g):
+            # The spots list is the practice file's: with the run file alone there is no practice
+            # module to reload, and the rest below must still be put back (T-0693).
+            if in_game(g) and g.get("static:ForestOverlay.Core.PracticePack", "Loaded").lower() == "true":
                 g.run("call %s %s.Reload" % (PLUGIN, g.mod("practice")))
             g.run("set %s %s._enabled.Value %s" % (PLUGIN, g.mod("upload"), self.uploads.lower()))
             g.run("set %s %s._asked.Value %s" % (PLUGIN, g.mod("upload"), self.asked.lower()))

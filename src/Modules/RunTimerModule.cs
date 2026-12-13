@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
@@ -385,6 +386,8 @@ namespace ForestOverlay.Modules
             }
         }
 
+        public Action<string> Aborted { get; set; }
+
         /// The runner's abort ([): kept as an unfinished attempt, the spot
         /// armed again - but never an official run whose clock has run
         /// (RunTimer.AbortByRunner / CanArm, RunTiming.RearmAfterAbort,
@@ -406,6 +409,7 @@ namespace ForestOverlay.Modules
                 Ctx.Notice.Show(OfficialAbortedText, 6f);
                 Ctx.Log.LogInfo("Run '" + (Segment != null ? Segment.Id : "?") + "': aborted by the runner - an official run's clock " +
                                 "is not armed again; a new game starts the next run.");
+                if (Aborted != null) Aborted("the clock had run");
                 return;
             }
             if (outcome == AbortOutcome.Over)
@@ -415,6 +419,7 @@ namespace ForestOverlay.Modules
                 Ctx.Notice.Show(OfficialOverText, 6f);
                 Ctx.Log.LogInfo("Run '" + (Segment != null ? Segment.Id : "?") + "': abort key with no run going - nothing aborted; " +
                                 "a new game starts the next run.");
+                if (Aborted != null) Aborted("no run going");
                 return;
             }
             if (Segment != null) ArmRun("abort");

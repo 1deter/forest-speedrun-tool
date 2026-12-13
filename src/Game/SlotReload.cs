@@ -96,7 +96,8 @@ namespace ForestOverlay.Game
             {
                 Exception inner = ex.InnerException ?? ex;
                 _log.LogWarning("Savestate slot load: " + inner);
-                return "Resume threw: " + inner.Message;
+                // Its caller logs this reason (the Quick-load line); the exception is in the line above.
+                return "the game could not load this save - try again";
             }
         }
     }

@@ -1,0 +1,147 @@
+using ForestOverlay.Data;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    // The quick run start's pure part (T-0594): the column rule, which categories can be
+    // run, their rules, the list's keys and the page's back steps.
+    public class CategoryListTests
+    {
+        private static RunCategory NewGame(string end = "end-button", string mp = "any")
+        {
+            RunCategory c = new RunCategory { Id = "x", Name = "X", Start = RunCategory.StartNewGame, Multiplayer = mp };
+            c.EndEvent = end;
+            return c;
+        }
+
+        [Fact]
+        public void Column_IsLongestPlusOneGap_LastColumnToo()
+        {
+            Assert.Equal(100f + TableColumns.Gap, TableColumns.Column(100f));
+            Assert.Equal(TableColumns.Gap, TableColumns.Column(-5f));
+            Assert.Equal(90f, TableColumns.Longest(new[] { 40f, 90f, 12f }));
+        }
+
+        [Fact]
+        public void NameColumn_TakesTheRest_WithAFloor()
+        {
+            float[] cols = { 100f, 120f };
+            Assert.Equal(380f, TableColumns.NameWidth(600f, cols, 70f));
+            Assert.Equal(70f, TableColumns.NameWidth(250f, cols, 70f));
+            Assert.Equal(380f + 100f, TableColumns.EdgeOf(380f, cols, 1));
+            Assert.Equal(380f, TableColumns.EdgeOf(380f, cols, 0));
+        }
+
+        [Fact]
+        public void Runnable_NewGameOnly_WithReasons()
+        {
+            Assert.Equal("", CategoryList.NotRunnable(NewGame()));
+            RunCategory hand = new RunCategory { Id = "h", Name = "H" };
+            Assert.Equal(CategoryList.NotYet, CategoryList.NotRunnable(hand));
+            Assert.Equal(CategoryList.CoopNotYet, CategoryList.NotRunnable(NewGame(mp: "yes")));
+            RunCategory refused = NewGame();
+            refused.Refused.Add("clock: x");
+            Assert.Equal(CategoryList.NeedsUpdate, CategoryList.NotRunnable(refused));
+            Assert.Equal(CategoryList.NotYet, CategoryList.NotRunnable(null));
+        }
+
+        [Fact]
+        public void PlayWord_HostForCoop()
+        {
+            Assert.Equal("PLAY", CategoryList.PlayWord(NewGame()));
+            Assert.Equal("HOST", CategoryList.PlayWord(NewGame(mp: "yes")));
+        }
+
+        [Fact]
+        public void Group_ByTheEnd()
+        {
+            Assert.Equal(0, CategoryList.GroupOf(NewGame()));
+            Assert.Equal(1, CategoryList.GroupOf(NewGame("clothing-bathrobe")));
+        }
+
+        [Fact]
+        public void Rules_AreTheModeratorsLines_Else_WrittenOut()
+        {
+            RunCategory own = NewGame();
+            own.Rules.Add("  One.  ");
+            own.Rules.Add("");
+            own.Rules.Add("Two.");
+            Assert.Equal(new[] { "One.", "Two." }, CategoryList.Rules(own).ToArray());
+
+            var r = CategoryList.Rules(NewGame());
+            Assert.Equal("The clock starts on your first input.", r[0]);
+            Assert.Contains("end panel", r[1]);
+
+            RunCategory hundred = NewGame();
+            hundred.Requires = RunCategory.RequiresHundred;
+            hundred.Difficulty = "hard";
+            var h = CategoryList.Rules(hundred);
+            Assert.Contains(h, l => l.StartsWith("Every required item"));
+            Assert.Contains(h, l => l == "Played on Hard.");
+
+            RunCategory coop = NewGame(mp: "yes");
+            var c = CategoryList.Rules(coop);
+            Assert.Contains(c, l => l.Contains("longest"));
+            Assert.DoesNotContain(c, l => l.ToLowerInvariant().Contains("see "));
+        }
+
+        [Fact]
+        public void BestAndRankText()
+        {
+            Assert.Equal("", CategoryList.BestText(float.NaN));
+            Assert.Equal("27:41.300", CategoryList.BestText(1661.3f));
+            Assert.Equal("#16", CategoryList.RankText(16));
+            Assert.Equal("", CategoryList.RankText(0));
+        }
+
+        [Fact]
+        public void MoveFocus_StopsAtTheEnds()
+        {
+            Assert.Equal(0, CategoryList.MoveFocus(-1, 1, 5));
+            Assert.Equal(4, CategoryList.MoveFocus(-1, -1, 5));
+            Assert.Equal(4, CategoryList.MoveFocus(4, 1, 5));
+            Assert.Equal(0, CategoryList.MoveFocus(0, -1, 5));
+            Assert.Equal(3, CategoryList.MoveFocus(2, 1, 5));
+            Assert.Equal(-1, CategoryList.MoveFocus(0, 1, 0));
+        }
+
+        [Fact]
+        public void Nav_OpensOnThePage_AndBackStepsOneLevel()
+        {
+            RunsPageNav n = new RunsPageNav();
+            n.Opened(false);
+            Assert.True(n.OnList);
+            Assert.False(n.LevelOpen);
+            Assert.False(n.Back(0));
+
+            n.Opened(true);
+            Assert.False(n.OnList);
+            n.RulesOpen = true;
+            Assert.True(n.LevelOpen);
+            Assert.True(n.Back(3));          // the panel closes first
+            Assert.False(n.OnList);
+            Assert.True(n.Back(3));          // then the page goes back to the list
+            Assert.True(n.OnList);
+            Assert.Equal(3, n.Focus);
+            Assert.False(n.Back(3));         // nothing left: the menu's own back
+        }
+
+        [Fact]
+        public void ListHeight_CountsHeadsAndTheGroupGap()
+        {
+            Assert.Equal(38f * 5 + 30f, CategoryList.ContentHeight(3, 2, 38f, 30f));
+            Assert.Equal(38f * 3, CategoryList.ContentHeight(2, 1, 38f, 30f));
+            Assert.Equal(0f, CategoryList.ContentHeight(0, 0, 38f, 30f));
+            // 5 rows of 38 + 30 gap = 220 in a 200 view: it scrolls, 6 units reach the bottom
+            Assert.Equal(6, CategoryList.ScrollUnits(220f, 38f));
+        }
+
+        [Fact]
+        public void ListFocus_ScrollsTheRowIntoView()
+        {
+            Assert.Equal(0, CategoryList.FirstToShow(0, 0f, 38f, 200f));
+            Assert.Equal(1, CategoryList.FirstToShow(3, 38f, 38f, 200f));
+            Assert.Equal(2, CategoryList.FirstToShow(0, 230f, 38f, 200f));
+        }
+    }
+}

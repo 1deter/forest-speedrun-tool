@@ -27,12 +27,19 @@ deploys the Dev build (`-Release` deploys the runners' one; close the game
 first). A release installed by `update_game` or the Updates tab has no
 bridge: every tool then answers that the installed DLL has no test bridge
 (LogOutput.log's `module ready:` lines hold no `bridge`; the Race profile
-reads the same) until the Dev build is deployed again. Since T-0474 the
-bridge, QA, the live session and the Developer tab with TAS are in the
-**practice file's** Dev build (`ForestOverlay.Practice.dll`; the dumpers,
-probes and profilers stay in the Dev run file): the bridge needs both Dev
-files and the Practice profile - `deploy.ps1 -NoPractice` (the run file
-alone) has no bridge either.
+reads the same) until the Dev build is deployed again. Since T-0693 the
+**run file's** Dev build (`ForestOverlay.dll`) carries the bridge itself (the
+generic commands: probe, input, tab, notice, uploads, asked, problems, log,
+shot, fsm, wait), so `deploy.ps1 -NoPractice` (the run file alone) can drive
+an official run - turn it on with `[Diagnostics] TestBridge = true` (the
+Developer tab is the practice file's). With the practice file's Dev build
+loaded too, its `PracticeBridgeModule` is the one bridge that runs (the run
+file registers its plain one only when no practice file is loaded,
+`Data/BridgeChoice`) and adds the practice commands: savestates, capture,
+restore, spots, go, select, restart, tp, mark, anim, steps, newspot, addcp,
+setend, delspot, golds. QA, the live session and TAS stay in the practice
+file's Dev build. `python scripts/check-no-bridge.py` fails when a Release
+DLL names a bridge type (`--dev` checks the Dev run file has it).
 
 Dynamic analysis: the running game answers questions from here. Off by
 default; the author ticks **Developer -> Test bridge** (or
@@ -59,7 +66,7 @@ inactive too, `max=N`, nearest first), `roots`, `types`, `members`
 `destroy` (mark practice; an `IEnumerator` method is started as a
 coroutine), and the overlay's own actions: `savestates`, `capture`,
 `restore <name> [load]` (wait until done), `spots`, `go`, `select`, `restart`
-(waits until idle), `tp` (refused in a run, like `go`: T-0414), `dump`, plus `wait` / `waitidle`; since
+(waits until idle), `tp` (refused in a run, like `go`: T-0414), `dump`, `newrun [category] [difficulty] [spawn]` (run file alone: an official new-game run through START RUN's own path, refused with the practice file loaded; T-0693, T-0694), plus `wait` / `waitidle`; since
 v0.24.27-0.24.31 also `mark` (a magenta beacon through walls), `shot`
 (a screenshot into the bridge folder), `anim` / `anim watch N`
 (background) / `anim reset` (the player's animator); since v0.24.223-225

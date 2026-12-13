@@ -191,7 +191,7 @@ namespace ForestOverlay.Core
         private void Rebuild()
         {
             if (!Active) { _practice.SetRunText(null, false); return; }
-            string text = HudLines.RunLineFit(Attempt, Label, Category == null ? "" : Category.Version.ToString(), _flags, _sessionFlags, GameLinesState.MaxLineChars); // T-0323, T-0535
+            string text = HudLines.RunMarker(Attempt, Label, Category == null ? "" : Category.Version.ToString(), _flags, _sessionFlags, GameLinesState.MaxLineChars); // T-0323, T-0535, T-0601
             _practice.SetRunText(text, _flags.Count > 0);
         }
     }

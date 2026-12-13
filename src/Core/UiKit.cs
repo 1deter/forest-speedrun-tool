@@ -221,7 +221,8 @@ namespace ForestOverlay.Core
         /// outline when off, a solid yellow square when on (author, 2026-10-11).
         private static Texture2D Check(Texture2D reuse, bool on, bool hover)
         {
-            const int w = CheckSize, r = 3;
+            const int w = CheckSize;
+            int r = R(3);
             Texture2D t = Tex(reuse, w);
             Color fill = on ? (hover ? AccentHover : Accent) : (hover ? new Color(1f, 1f, 1f, 0.06f) : new Color(0f, 0f, 0f, 0f));
             Color edge = on ? (hover ? AccentHover : Accent) : (hover ? TextColour : DimColour);
@@ -251,28 +252,31 @@ namespace ForestOverlay.Core
 
         /// Paints every texture in the current colours, reusing the ones
         /// already made (Apply calls it again on a switch).
+        // The corner radius: none in a square palette (the mockup's look, T-0593).
+        private static int R(int radius) { return Palette != null && Palette.Square ? 0 : radius; }
+
         private static void BuildTextures()
         {
-            _tPanel = Rounded(_tPanel, 32, 8, PanelBg, Border, 1);
-            _tCard = Rounded(_tCard, 24, 5, CardBg, CardBg, 0);
-            _tCardHover = Rounded(_tCardHover, 24, 5, CardHover, CardHover, 0);
-            _tWidget = Rounded(_tWidget, 24, 6, _widget, _widgetBorder, 1);
-            _tButton = Rounded(_tButton, 24, 5, CardBg, _buttonBorder, 1);
-            _tButtonHover = Rounded(_tButtonHover, 24, 5, CardHover, _buttonHoverBorder, 1);
-            _tButtonOn = Rounded(_tButtonOn, 24, 5, AccentDark, Accent, 1);
-            _tPrimary = Rounded(_tPrimary, 24, 5, Accent, Accent, 0);
-            _tPrimaryHover = Rounded(_tPrimaryHover, 24, 5, AccentHover, Accent, 0);
-            _tField = Rounded(_tField, 24, 4, _field, _buttonBorder, 1);
+            _tPanel = Rounded(_tPanel, 32, R(8), PanelBg, Border, 1);
+            _tCard = Rounded(_tCard, 24, R(5), CardBg, CardBg, 0);
+            _tCardHover = Rounded(_tCardHover, 24, R(5), CardHover, CardHover, 0);
+            _tWidget = Rounded(_tWidget, 24, R(6), _widget, _widgetBorder, 1);
+            _tButton = Rounded(_tButton, 24, R(5), CardBg, _buttonBorder, 1);
+            _tButtonHover = Rounded(_tButtonHover, 24, R(5), CardHover, _buttonHoverBorder, 1);
+            _tButtonOn = Rounded(_tButtonOn, 24, R(5), AccentDark, Accent, 1);
+            _tPrimary = Rounded(_tPrimary, 24, R(5), Accent, Accent, 0);
+            _tPrimaryHover = Rounded(_tPrimaryHover, 24, R(5), AccentHover, Accent, 0);
+            _tField = Rounded(_tField, 24, R(4), _field, _buttonBorder, 1);
             _tCheckOff = Check(_tCheckOff, false, false);
             _tCheckOffHover = Check(_tCheckOffHover, false, true);
             _tCheckOn = Check(_tCheckOn, true, false);
             _tCheckOnHover = Check(_tCheckOnHover, true, true);
-            _tOutline = Rounded(_tOutline, 24, 4, new Color(0f, 0f, 0f, 0f), Accent, 2);
-            _tHandle = Rounded(_tHandle, 16, 4, Accent, Accent, 0);
-            _tTip = Rounded(_tTip, 24, 5, _tipBg, _tipBorder, 1);
+            _tOutline = Rounded(_tOutline, 24, R(4), new Color(0f, 0f, 0f, 0f), Accent, 2);
+            _tHandle = Rounded(_tHandle, 16, R(4), Accent, Accent, 0);
+            _tTip = Rounded(_tTip, 24, R(5), _tipBg, _tipBorder, 1);
             _tTab = Flat(_tTab, new Color(0f, 0f, 0f, 0f));
             _tAccentFlat = Flat(_tAccentFlat, Accent);
-            _tTabActive = Rounded(_tTabActive, 24, 5, CardBg, Accent, 1);
+            _tTabActive = Rounded(_tTabActive, 24, R(5), CardBg, Accent, 1);
         }
 
         private static void StyleState(GUIStyleState s, Texture2D bg, Color text)
@@ -596,7 +600,8 @@ namespace ForestOverlay.Core
             Ensure();
             bool open = IsOpen(id, defaultOpen);
             Rect r = new Rect(x, y, w, HeaderH);
-            if (WinPx.Button(r, title, _header)) { open = !open; Open[id] = open; }
+            // Headers in capitals like the game's menus (the mockup's look, T-0593).
+            if (WinPx.Button(r, Capitals(title), _header)) { open = !open; Open[id] = open; }
 
             // The chevron: accent, drawn by hand (a text glyph may be missing from the font).
             DrawChevron(r.x + 10f, r.y + HeaderH * 0.5f, open);
@@ -605,6 +610,23 @@ namespace ForestOverlay.Core
             if (tip != null) Hint(r, tip);
             y += HeaderH + 4f;
             return open;
+        }
+
+        // Each header's capital form, made once per header (titles are cached GUIContents).
+        private static readonly Dictionary<GUIContent, GUIContent> Caps = new Dictionary<GUIContent, GUIContent>();
+        private static readonly Dictionary<GUIContent, string> CapsFor = new Dictionary<GUIContent, string>();
+
+        private static GUIContent Capitals(GUIContent title)
+        {
+            if (title == null || Palette == null || !Palette.Square) return title;
+            GUIContent c;
+            string was;
+            if (Caps.TryGetValue(title, out c) && CapsFor.TryGetValue(title, out was) && ReferenceEquals(was, title.text)) return c;
+            if (c == null) { c = new GUIContent(""); Caps[title] = c; }
+            c.text = (title.text ?? "").ToUpperInvariant();
+            c.tooltip = title.tooltip;
+            CapsFor[title] = title.text;
+            return c;
         }
 
         public static bool Section(float x, ref float y, float w, string id, GUIContent title, bool defaultOpen)

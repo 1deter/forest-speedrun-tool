@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using BepInEx.Configuration;
 using ForestOverlay.Data;
 using UnityEngine;
+using ForestOverlay.Data;
 
 namespace ForestOverlay.Core
 {
@@ -240,17 +241,8 @@ namespace ForestOverlay.Core
         /// (Unity's Mouse3 is the 4th button, the thumb "back" one).
         public static string KeyName(KeyCode key)
         {
-            switch (key)
-            {
-                case KeyCode.Mouse0: return "Left mouse";
-                case KeyCode.Mouse1: return "Right mouse";
-                case KeyCode.Mouse2: return "Middle mouse";
-                case KeyCode.Mouse3: return "Mouse 4";
-                case KeyCode.Mouse4: return "Mouse 5";
-                case KeyCode.Mouse5: return "Mouse 6";
-                case KeyCode.Mouse6: return "Mouse 7";
-                default: return key.ToString();
-            }
+            // As a runner says it: "Keypad *", "[", "1" (T-0582; Data/KeyNames).
+            return KeyNames.Runner(key.ToString());
         }
 
         public string Describe()

@@ -12,7 +12,7 @@ namespace ForestOverlay.Modules
     //
     // Opaque black over the whole screen, laid out in the game's menu units
     // (800 high at every resolution, Data/MenuFrame): a small title row
-    // (FOREST OVERLAY + version at the left, EDIT HUD at the right), the tab
+    // (OVERLAY + version at the left, EDIT HUD at the right), the tab
     // row at the game's tab size (stepping down when it does not fit, always
     // centred on one line), the tab's area, BACK with its ESC key at the
     // bottom left and the tab's footer (the Runs tab's two switches) on the
@@ -22,7 +22,7 @@ namespace ForestOverlay.Modules
     // editor and the one-time question keep their own looks (a window over
     // the game). F2 pauses the game first (Game/PauseMenuEntry.OpenByHotkey)
     // so no click reaches the game; BACK / Esc / F2 close the menu and
-    // unpause, or - opened from the pause menu's FOREST OVERLAY entry - go
+    // unpause, or - opened from the pause menu's OVERLAY entry - go
     // back to its list.
     // ------------------------------------------------------------------
     public sealed partial class MainWindowModule
@@ -93,6 +93,11 @@ namespace ForestOverlay.Modules
             EscLeavesBox();
             EscGoesBack();
             Dropdown.TakeKeys();   // an open list's letters, whatever window has the focus (T-0512)
+            if (!_search)   // the open tab's own keys too, whatever window has the focus (T-0696)
+            {
+                List<OverlayModule> tabs = Host.Tabs();
+                if (_active < tabs.Count) tabs[_active].MenuKeysOutsideWindow();
+            }
             if (_contentsFn == null) _contentsFn = DrawContentsWatched;
             GUI.Window(windowId, new Rect(0f, 0f, Screen.width, Screen.height), _contentsFn, GUIContent.none, _menuFrame);
         }
@@ -209,7 +214,7 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < count; i++) { _tabX[i] = x; x += _tabW[_tabStep][i] + MenuTabs.Gaps[_tabStep]; }
         }
 
-        private static readonly GUIContent MTitle = new GUIContent("FOREST OVERLAY");
+        private static readonly GUIContent MTitle = new GUIContent("OVERLAY");
         private static readonly GUIContent MVersion = new GUIContent("V" + OverlayPlugin.PluginVersion);
         private static readonly GUIContent MMultiplayer = new GUIContent("MULTIPLAYER: THE GAME IS ");
         private static readonly GUIContent MNotPaused = new GUIContent("NOT PAUSED");
@@ -238,7 +243,7 @@ namespace ForestOverlay.Modules
                 _mBackW = WinPx.CalcSize(MStyle(18, TextAnchor.MiddleLeft), MBack).x;
             }
 
-            // --- title row: FOREST OVERLAY + version at the left, EDIT HUD at the right, one baseline ---
+            // --- title row: OVERLAY + version at the left, EDIT HUD at the right, one baseline ---
             float ty = MenuFrame.TitleTop;
             MLabel(new Rect(L, ty, _mTitleW + 4f, 18f), MTitle, 15, TextAnchor.MiddleLeft, Color.white);
             MLabel(new Rect(L + _mTitleW + 12f, ty + 1f, _mVersionW + 4f, 18f), MVersion, 13, TextAnchor.MiddleLeft, MGrey);
