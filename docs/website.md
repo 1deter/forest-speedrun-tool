@@ -142,9 +142,10 @@ go to decisions.md; feature detail goes here.
 
 The plugin side is done (v0.24.153-154, `Modules/RunUploadModule`):
 each finished timed run is queued on disk and uploaded, once the runner
-says yes to the F2 window's one-time question (off until then, T-0457);
-the Runs tab's Website section has the switch, the state, "Upload this
-spot's saved runs" and "Open on the website".
+ticks My runs (the first-start box or Settings > General, off until then,
+T-0457 / T-0748: one switch for runs and attempts); Settings > General
+also holds the queue's state and Delete my runs (DELETE
+/api/runner/data); a spot's saved runs are sent from Practice's Share row.
 
 ## How spots get onto the site (2026-09-27)
 

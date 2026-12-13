@@ -90,7 +90,7 @@ advantage.
   before submitting; anyone can double-check). **A reset, death, closed
   game or one still running is private** (author, 2026-12-12, T-0650):
   it answers 404 to anyone but its runner - the game's token, or a
-  browser signed in from the game (Settings > Network, T-0652) - and the
+  browser signed in from the game (Settings > General, T-0652) - and the
   admins (`Attempts.MaySee`). Admins can verify or reject (in the admin
   log), but nobody can edit a receipt or a report; a runner can delete
   their own (T-0478). Secret finished runs are the hold back switch

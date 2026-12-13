@@ -1316,7 +1316,7 @@ Written by NatureKeeper.cs; info / warning.
 
 ## `Network`
 
-Meaning: The two Settings > Network switches at startup (check online at startup, refresh lists automatically) and the old Community.UpdateOnStartup carried over (T-0326).
+Meaning: The two network switches (Settings > General, UPDATES) at startup (check online at startup, refresh lists automatically) and the old Community.UpdateOnStartup carried over (T-0326).
 Written by NetworkSwitches.cs; info.
 
 - info `Network: Community.UpdateOnStartup was off - Network.CheckAtStartup is off too.`
