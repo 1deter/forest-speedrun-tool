@@ -156,17 +156,16 @@ namespace ForestOverlay.Tests
             Assert.Equal(3, lines.Count);
             Assert.Empty(RunResults.RunModeLines(null, "", ""));
 
-            // The finish screen (T-0742): no attempt number, label or page link (each fact once).
-            o.Online = true;
+            // The finish screen (T-0742, the mock's RUN OVER): only a receipt that went wrong.
             o.SendOn = true;
-            o.Code = "K7Q2";
-            lines = RunResults.RunModeLines(o, "", "https://site/attempt/a-1", true);
-            Assert.Equal("Last code K7Q2, online (the site has its start code).", lines[0]);
-            Assert.DoesNotContain(lines, l => l.StartsWith("Attempt page:") || l.Contains("attempt 3"));
-            o.Code = AttemptChain.NoCode;
-            o.Online = false;
-            Assert.Equal("Offline - checked by the video's codes only.", RunResults.RunModeLines(o, "", "x", true)[0]);
+            Assert.Empty(RunResults.RunModeLines(o, "", "https://site/attempt/a-1", true));
+            Assert.Empty(RunResults.RunModeLines(o, "waiting - the site is not reachable", "x", true));
+            Assert.Empty(RunResults.RunModeLines(o, "sent - green: checked online", "x", true));
+            Assert.Equal(new[] { "Receipt: refused by the site: HTTP 409." },
+                RunResults.RunModeLines(o, RunResults.UploadWords(AttemptUpload.Refused, "HTTP 409"), "x", true).ToArray());
+            Assert.Single(RunResults.RunModeLines(o, RunResults.UploadWords(AttemptUpload.TokenBad, null), "x", true));
             o.SendOn = false;
+            Assert.Empty(RunResults.RunModeLines(o, RunResults.UploadWords(AttemptUpload.Refused, "HTTP 409"), "x", true));
 
             // Not valid (T-0740): the panel lists the reasons, so the report line is not said again.
             o.Report = "NOT VALID: the game's speed was changed";

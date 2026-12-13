@@ -308,7 +308,7 @@ namespace ForestOverlay.Modules
             if (outcome != null)
                 for (int i = 0; i < outcome.Reasons.Count; i++)
                 {
-                    _resReasons.Add(new GUIContent(outcome.Reasons[i]));
+                    _resReasons.Add(new GUIContent(outcome.Reasons[i].ToUpperInvariant()));   // the mock's RUN OVER: in capitals
                     _resReasonsWhen.Add(new GUIContent(i < outcome.ReasonsWhen.Count ? outcome.ReasonsWhen[i] : ""));
                 }
 
@@ -475,7 +475,8 @@ namespace ForestOverlay.Modules
 
         // The mock's 130 (split time) and 110 (delta) at 3 decimals.
         private float ResColW { get { return 92f + 6f * _resShownDecimals; } }
-        private float ColWidth(int c) { return c == ColSavedLost ? ResColW + 40f : c == ColDelta ? ResColW : ResColW + 20f; }
+        private float _colFit = 1f;   // < 1 when every column does not fit (ResultsBody)
+        private float ColWidth(int c) { return _colFit * (c == ColSavedLost ? ResColW + 40f : c == ColDelta ? ResColW : ResColW + 20f); }
 
         /// Lays the panel out at (x, y), `w` wide, and returns its height;
         /// draws only when `draw` (the first pass measures for the background).
@@ -513,7 +514,15 @@ namespace ForestOverlay.Modules
             // The splits, with the columns ticked; headings over them.
             int cols = 0;
             float colsW = 0f;
+            _colFit = 1f;
             for (int c = 0; c < ResCols; c++) if (_resColCfg[c].Value) { cols++; colsW += ColWidth(c); }
+            float barReserve = TimerLayout.MaxScroll(_resRows, _resRowsCfg.Value) > 0 ? 8f : 0f;
+            // Every column on: they share what the names leave (at least 120 px).
+            if (colsW > w - barReserve - 120f && colsW > 0f)
+            {
+                _colFit = Mathf.Max(0.4f, (w - barReserve - 120f) / colsW);
+                colsW *= _colFit;
+            }
             float barW = TimerLayout.MaxScroll(_resRows, _resRowsCfg.Value) > 0 ? 8f : 0f;
             float cellsX = x + w - barW - colsW;
             float nameW = Mathf.Max(40f, cellsX - x);
