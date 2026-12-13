@@ -95,20 +95,23 @@ says otherwise.
   vanilla. No centre Speed, no status text under the title ("no timed
   segment selected"). More values are the runner's choice in Edit HUD.
 - The orange lines in the game's bottom-left messages (1.4) go.
-- With the practice file installed the title reads FOREST OVERLAY
-  PRACTICE; practice shows no other warnings.
+- With the practice file installed the title reads FOREST OVERLAY,
+  the version, PRACTICE; practice shows no other warnings.
 - The timer and splits show by themselves while a run is armed or
-  running.
+  running, drawn like the replay viewer's panel
+  (`docs/mocks/T-0545-watch.html`).
+- Why a run is not valid: a small third line inside the code box, the
+  box no wider, for the rest of the run; every reason on the results
+  panel. Where a category draws no code box, the NOT VALID lines are
+  drawn alone.
+- PLAY clicked with a cause already known (mods loaded) opens a
+  warning box like RULES, with PLAY ANYWAY.
 
 Open, in review with the author:
-- How a runner learns why a run is not valid: the mock's options A
-  (told once, 5 s), B (a small third line inside the code box, same
-  width, for the rest of the run), C (only NOT VALID in play). In all
-  three a cause known before the run is said beside PLAY and the
-  results panel lists every reason. Where a category draws no code
-  box, the NOT VALID lines are drawn alone.
 - A value a runner placed in Edit HUD that has nothing to show (Delta
-  before the first split): a dash, or hidden until it has a value.
+  before the first split): a dash, or hidden until it has a value (two
+  screens in the mock).
+- Whether PLAY is ever locked until the cause is fixed (proposed: no).
 
 Measured on the 2026-12-13 shots (`tasks/notes/shots/2026-12-13-t0712-hud-*`
 on branch claude/project-thread-rd5sbl): title capitals 14 px at 1080p
@@ -227,3 +230,5 @@ dropped at its frame.
   above its table, options put to him.
 - 2026-12-13 - system 1: practice title, default without Speed, timer
   by itself decided; mock rev 1 for the not-valid reason.
+- 2026-12-13 - system 1: mock rev 2 - the reason as a third line in
+  the code box and the warning box on PLAY decided; empty values open.
