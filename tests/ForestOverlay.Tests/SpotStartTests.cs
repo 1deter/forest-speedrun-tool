@@ -124,6 +124,13 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void FileUrl_NamesTheState()
+        {
+            Assert.Equal("https://x/api/spots/s-1/foseg", SiteSpots.FileUrl("https://x/", "s-1", ""));
+            Assert.Equal("https://x/api/spots/s-1/foseg?state=ab12", SiteSpots.FileUrl("https://x/", "s-1", "ab12"));
+        }
+
+        [Fact]
         public void CacheName_IsAFileName()
         {
             Assert.Equal("s-0123456789ab.foseg", SpotStart.CacheName(Cat()));

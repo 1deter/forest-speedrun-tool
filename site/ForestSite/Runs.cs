@@ -441,17 +441,33 @@ public sealed class Runs
 
     /// One spot's current route as a .foseg (the segment and its start
     /// state when the site has one), or null.
-    public string SpotFoseg(string segmentId)
+    /// `state` (a run-spot category's `starthash`, T-0638): the newest route
+    /// that names that start state and has it kept here - a run file's
+    /// official run makes a route of its own (the category's end) with no
+    /// state, which must not hide the one that has it. None such, or no
+    /// `state`: the current route, as before.
+    public string SpotFoseg(string segmentId, string state = null)
     {
         List<RouteRow> routes = Routes(segmentId);
         if (routes.Count == 0) return null;
         routes.Sort((a, b) => Newer(a, b) ? -1 : Newer(b, a) ? 1 : 0);
-        Segment seg = ParseBlock(routes[0].Block);
-        seg.Name = routes[0].Name;
-        seg.Category = routes[0].Category;
+        RouteRow pick = routes[0];
+        if (!string.IsNullOrEmpty(state))
+        {
+            foreach (RouteRow r in routes)
+            {
+                if (!string.Equals(ParseBlock(r.Block).StartState, state, StringComparison.OrdinalIgnoreCase)) continue;
+                if (!_store.HasStartState(segmentId, r.Route)) continue;
+                pick = r;
+                break;
+            }
+        }
+        Segment seg = ParseBlock(pick.Block);
+        seg.Name = pick.Name;
+        seg.Category = pick.Category;
         return new SegmentBundle
         {
-            Segment = seg, StartState = _store.StartStateText(segmentId, routes[0].Route),
+            Segment = seg, StartState = _store.StartStateText(segmentId, pick.Route),
             Exported = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss"), PluginVersion = "website",
         }.Write();
     }

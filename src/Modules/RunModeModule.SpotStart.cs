@@ -85,7 +85,7 @@ namespace ForestOverlay.Modules
             else
             {
                 Ctx.Log.LogInfo(head + "; reading the spot from the site.");   // log: Run mode
-                Ctx.Runner.StartCoroutine(FetchSpot(cat, how, SiteSpots.FileUrl(site, cat.Spot)));
+                Ctx.Runner.StartCoroutine(FetchSpot(cat, how, SiteSpots.FileUrl(site, cat.Spot, cat.StartHash)));
             }
             return null;
         }
@@ -142,11 +142,16 @@ namespace ForestOverlay.Modules
             if (preset != null)
             {
                 Ctx.Log.LogInfo("Run mode: the site's run spot was not used (" + why + ") - the kept copy is the official save.");
+                // The site did not answer: resets this session take the kept copy without waiting for it again.
+                if (siteText == null) _spotReadThisSession.Add(SpotKey(cat));
                 LoadSpot(cat, seg, preset);
                 return;
             }
             Ctx.Log.LogWarning("Run mode: run spot start (" + how + ") - no official save: " + why + "; kept copy: " + keptWhy + ".");
-            Ctx.Notice.Show("Run not started - " + why + ".", 7f);
+            string shown = siteText == null
+                ? "the site could not be read (" + why + ") and this PC has no copy of the category's save"
+                : why;
+            Ctx.Notice.Show("Run not started - " + shown + ".", 7f);
         }
 
         private void LoadSpot(RunCategory cat, Segment seg, RunPreset preset)
@@ -164,6 +169,7 @@ namespace ForestOverlay.Modules
             _newGameMode = false;
             _lastPlayedCfg.Value = cat.Id;
             SpotRunStarting(seg);   // an open attempt ends here (a reset)
+            _spotIsCategorys = true;
             Ctx.RunStart.Start(preset, delegate(string error) { SpotCategoryLoaded(seg, preset, cat, error); });
         }
 

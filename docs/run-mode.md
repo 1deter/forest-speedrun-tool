@@ -422,8 +422,12 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   `config/ForestOverlay/run-starts/<spot>.foseg`; later starts that
   session (a reset) take the kept copy with no request, and so does a
   start the site cannot answer (or answers with another save) while the
-  copy is still the official save. When neither is, nothing starts and a
-  notice says why. The clock: the spot's own start trigger (none or manual = the
+  copy is still the official save (a site that did not answer is not
+  asked again on that session's resets). When neither is, nothing starts
+  and a notice says why. The site's read names the save
+  (`foseg?state=<starthash>`): the newest route holding that start state,
+  since an official run makes a route of its own (the category's end)
+  with no state kept. The clock: the spot's own start trigger (none or manual = the
   first input, primed at control as a new game's), the spot's checkpoints
   as splits, the category's `end`. During an attempt Play is a reset. Logs:
   `Run mode: run spot start (<how>) - ...`, `the clock starts on the spot's
