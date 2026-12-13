@@ -657,6 +657,7 @@ namespace ForestOverlay.Modules
             }
             if (j == null) return;
             _building = false;
+            _heldChecked = 0f;   // a held report, a merge or a put-back may have changed the held folder
             _nextBuild = Time.unscaledTime + BuildGap;
             if (j.Error != null)
             {
@@ -773,7 +774,9 @@ namespace ForestOverlay.Modules
         // --- held reports and the offer -------------------------------------------------
 
         private readonly List<ProblemMeta> _held = new List<ProblemMeta>();
-        private float _heldChecked;
+        private float _heldChecked;   // 0 = read the held reports again now (set by whatever changes them)
+        private float _heldListed;    // the next cheap look: the zips counted, their metas read only when the count moved
+        private const float HeldListGap = 60f;
         private int _heldShown = -1;
         private readonly GUIContent _offerText = new GUIContent("");
         private bool _heldNoticed;
@@ -783,11 +786,17 @@ namespace ForestOverlay.Modules
         /// A held report waits and the offer has not been answered.
         public bool OfferOpen { get { return SendOn && !_offered.Value && _held.Count > 0; } }
 
+        // Only this module writes the held folder, and each change sets
+        // _heldChecked = 0; reading every meta every 5 s (I-0057) was the likely bulk of
+        // the overlay's idle garbage. A slow cheap count catches a hand edit.
         private void TickHeld(float now)
         {
-            if (now < _heldChecked) return;
-            _heldChecked = now + 5f;
-            ReadHeld();
+            if (_heldChecked == 0f) { _heldChecked = 1f; _heldListed = now + HeldListGap; ReadHeld(); }
+            else if (now >= _heldListed)
+            {
+                _heldListed = now + HeldListGap;
+                if (HeldZipCount() != _held.Count) ReadHeld();
+            }
             if (_held.Count != _heldShown)
             {
                 _heldShown = _held.Count;
@@ -805,6 +814,12 @@ namespace ForestOverlay.Modules
             if (_held.Count == 0 || _offered.Value || _heldNoticed || Ctx.Notice == null) return;
             _heldNoticed = true;
             Ctx.Notice.Show(ProblemRules.Plural(_held.Count, "earlier problem report") + (_held.Count == 1 ? " is" : " are") + " held - open the Runs tab (F2) to send " + (_held.Count == 1 ? "it" : "them") + " or not.", 8f);
+        }
+
+        private int HeldZipCount()
+        {
+            try { return Directory.Exists(_heldDir) ? Directory.GetFiles(_heldDir, "*.zip").Length : 0; }
+            catch (Exception) { return _held.Count; }
         }
 
         private void ReadHeld()
@@ -1140,6 +1155,9 @@ namespace ForestOverlay.Modules
                 try
                 {
                     string source = e.Source != null ? e.Source.SourceName : "";
+                    // Every problem is the overlay's own line (ProblemRules.IsProblem):
+                    // the game's and other mods' lines cost no string here (I-0057).
+                    if (source != OverlayPlugin.PluginName) return;
                     string text = e.Data.ToString();
                     string level = e.Level.ToString();
                     if (!ProblemRules.IsProblem(level, source, OverlayPlugin.PluginName, text)) return;

@@ -45,6 +45,18 @@ namespace ForestOverlay.Data
 
     public static class SiteProtocol
     {
+        /// Why nothing goes up, with where to change it (the run file's and
+        /// the practice file's upload lines).
+        public const string SendingOff = "sending to the website is off (switch it on in the Runs tab)";
+
+        /// The answer to "Upload this spot's saved runs" once `count` runs
+        /// are queued (I-0063: with sending off they wait, and it says so).
+        public static string SavedRunsQueued(int count, string spotName, bool sendOn)
+        {
+            string s = count.ToString(CultureInfo.InvariantCulture) + " saved run" + (count == 1 ? "" : "s") + " of '" + spotName + "' queued";
+            return sendOn ? s : s + ", but " + SendingOff;
+        }
+
         public const string DefaultUrl = "https://forest.deter.cloud";
 
         /// What to do with a pending upload after this answer. `code` 0 =

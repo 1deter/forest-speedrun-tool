@@ -170,7 +170,7 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("UiMode: panel " + tab.TabTitle + " closed");
         }
 
-        private static readonly GUIContent CloseText = new GUIContent("X");
+        private static readonly GUIContent CloseText = new GUIContent("");   // the X is an icon drawn over the button (T-0593)
         private GUIStyle _closeStyle;
         private GUIStyle CloseStyle()
         {
@@ -248,6 +248,9 @@ namespace ForestOverlay.Modules
                     // Its glyph at every UI scale (T-0579): no padding to clip the X away.
                     Rect close = new Rect(r.width - 26f, 3f, 22f, 19f);
                     if (WinPx.Button(close, CloseText, CloseStyle())) ClosePanel(i, tabs[i]);
+                    if (Event.current != null && Event.current.type == EventType.Repaint)
+                        Icons.Draw(IconKind.Cross, close.x + close.width * 0.5f, close.y + close.height * 0.5f, 12f,
+                                   close.Contains(WinPx.Mouse) ? Color.white : UiKit.DimColour);
                     UiKit.DrawTip(new Rect(0f, 0f, r.width, r.height));
                 }
                 WinPx.DragWindow(new Rect(0f, 0f, 400f, 22f));

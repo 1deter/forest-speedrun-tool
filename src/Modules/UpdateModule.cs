@@ -33,6 +33,9 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _statusText = new GUIContent("");
         private readonly GUIContent _downloadText = new GUIContent("Download");
         private string _messageShown, _latestShown;
+        // The latest release is this build or older (a Dev build ahead of
+        // stable): no greyed "Download <older>" button (I-0050).
+        private bool _nothingNewer;
 
         // The latest release's changelog: what an update brings, or - once
         // installed - what this version changed (author's request).
@@ -139,6 +142,7 @@ namespace ForestOverlay.Modules
 
                 bool installed = _latestShown != null &&
                                  Data.ReleaseJson.CompareVersions(_latestShown, OverlayPlugin.PluginVersion) <= 0;
+                _nothingNewer = installed;
                 _notesHeading.text = _latestShown == null ? ""
                     : installed ? "What's new in v" + _latestShown + " (installed)"
                                 : "What's new in v" + _latestShown;
@@ -368,23 +372,28 @@ namespace ForestOverlay.Modules
             bool canDownload = _checker.State == UpdateChecker.Status.UpdateAvailable ||
                                _checker.State == UpdateChecker.Status.DownloadRetry;
 
-            GUI.enabled = canDownload;
-            if (WinPx.Button(new Rect(12, y, 190, 26), _downloadText))
+            float checkX = 12f;
+            if (canDownload || !_nothingNewer)
             {
-                if (Ctx.Runner != null)
+                GUI.enabled = canDownload;
+                if (WinPx.Button(new Rect(12, y, 190, 26), _downloadText))
                 {
-                    _downloadRetries = 0;
-                    _nextDownloadRetry = 0f;
-                    Ctx.Runner.StartCoroutine(_checker.Download(Ctx.PluginPath));
+                    if (Ctx.Runner != null)
+                    {
+                        _downloadRetries = 0;
+                        _nextDownloadRetry = 0f;
+                        Ctx.Runner.StartCoroutine(_checker.Download(Ctx.PluginPath));
+                    }
                 }
+                GUI.enabled = true;
+                checkX = 210f;
             }
-            GUI.enabled = true;
 
             // Kept (T-0254, unlike the other lists' buttons): the check reads
             // api.github.com's latest release - 60 calls an hour per IP - so
             // nothing re-asks it by itself beyond the startup check and the
             // mid-publish retries; a re-check is the runner's click.
-            if (WinPx.Button(new Rect(210, y, 130, 26), "Check again"))
+            if (WinPx.Button(new Rect(checkX, y, 130, 26), "Check again"))
             {
                 if (Ctx.Runner != null) Ctx.Runner.StartCoroutine(StartCheck());
             }

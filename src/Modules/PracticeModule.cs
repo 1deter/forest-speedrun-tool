@@ -2877,12 +2877,20 @@ namespace ForestOverlay.Modules
                 }
                 GUI.enabled = true;
                 y += 26f;
-                GUI.enabled = s.Id.Length > 0 && !_upload.Deleting && !SegmentLibrary.IsCommunity(s);
-                if (WinPx.Button(new Rect(80, y - 2, 170, 22),
-                               Time.unscaledTime <= _deleteSiteArmedUntil && ReferenceEquals(_deleteSiteFor, s) ? "Sure? Click again"
-                               : "Delete from the website")) DeleteFromSite(s);
-                GUI.enabled = true;
-                y += 26f;
+                if (SegmentLibrary.IsCommunity(s))
+                {
+                    // I-0064: a website spot is not the runner's to remove - say so, no greyed button.
+                    y += UiText.DrawDim(80, y, cw - 90, NotYourSpotText) + 4f;
+                }
+                else
+                {
+                    GUI.enabled = s.Id.Length > 0 && !_upload.Deleting;
+                    if (WinPx.Button(new Rect(80, y - 2, 170, 22),
+                                   Time.unscaledTime <= _deleteSiteArmedUntil && ReferenceEquals(_deleteSiteFor, s) ? "Sure? Click again"
+                                   : "Delete from the website")) DeleteFromSite(s);
+                    GUI.enabled = true;
+                    y += 26f;
+                }
                 RefreshSiteStatus(s);
                 y += UiText.Draw(80, y, cw - 90, _siteStatus);
             }
@@ -3019,6 +3027,7 @@ namespace ForestOverlay.Modules
             _siteCountNext = 0f;
         }
 
+        private static readonly GUIContent NotYourSpotText = new GUIContent("A website spot: only its owner can remove it from the website.");
         private const string DeleteSitePrompt = "Removes this spot and all its runs from the website (not from the game). Click again within 3 s.";
 
         /// Takes the runner's own spot off the website (its runs too); a

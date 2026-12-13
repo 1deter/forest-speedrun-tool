@@ -39,12 +39,13 @@ namespace ForestOverlay.Data
                 if (SiteSpots.IsOwner(onSite, runnerId)) s += " (yours)";
                 s += ", " + onSite.Runs.ToString(CultureInfo.InvariantCulture) + (onSite.Runs == 1 ? " run" : " runs");
                 if (pending > 0) s += "; " + pending + " upload file" + (pending == 1 ? "" : "s") + " waiting";
+                if (!sendOn) s += " - " + SiteProtocol.SendingOff;   // I-0063: nothing new goes up, and the line says so
                 return s + ".";
             }
 
             string head = listKnown ? "Not on the website yet: " : "Could not check the website; if it is not there yet: ";
             if (!timed) return head + "this spot has no start and end, and only a timed spot's runs are uploaded. Set both in the editor.";
-            if (!sendOn) return head + "sending to the website is off (switch it on in the Runs tab).";
+            if (!sendOn) return head + SiteProtocol.SendingOff + ".";
             if (tokenBad) return head + "the website refused this install's token, so uploads are paused. The site's admin can reset it.";
             if (pending > 0) return head + pending + " upload file" + (pending == 1 ? "" : "s") + " waiting to send.";
             if (savedRuns > 0) return head + savedRuns + " saved run" + (savedRuns == 1 ? "" : "s") + " not uploaded yet. Press Upload saved runs.";

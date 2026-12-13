@@ -603,6 +603,21 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   readability). An icon makes them distinct from the game's messages
   (author's ask; builder's pick: the game's "cog" on ON NOW flags,
   "Rewind" on the marker).
+- **A lean HUD by default; the bottom-left lines are sunset** (author,
+  2026-12-13, the UI polish pass, docs/ui-pass.md system 1). Functional
+  minimalism: by default the HUD is the FOREST OVERLAY title line top
+  left and everything else is vanilla; more values are the runner's
+  choice in Edit HUD. The orange / yellow lines in the game's
+  bottom-left message list (ON NOW flags, the practice marker, run
+  mode's NOT VALID line) go: "it just adds more to the screen, but it
+  doesn't really serve that great of a purpose" - they began as a flag
+  on the session, and the run report and the NOT VALID mark at the top
+  now carry that. The small multi-line status text under the title goes
+  too. This replaces *Always-on HUD lines look like the game's own
+  messages* above once the new design is built; until then that entry
+  describes what ships. Still open with the author (ui-pass.md): how a
+  runner is told why a run is not valid, and what a practice session
+  shows in their place (rule 12 keeps a label).
 - **Edit HUD snapping** (author, 2026-10-11, T-0020): a dragged piece (a
   placed value, the column, the splits / results panels) snaps within ~8
   px to the screen's 25 / 50 / 75 % lines and to the other pieces' edges
@@ -1613,6 +1628,16 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   letters are shown yellow in every match ("a nice little UI touch" he
   liked in the tool's own dropdowns). The earlier rules apply: filter
   line past 6 choices, the first Esc closes the list.
+  Review in game (author, 2026-12-13, T-0701): the chevrons look rough
+  ("lines through them", seen throughout the UI) - one anti-aliased
+  chevron everywhere; an on / off row is a button, so no chevron; keep
+  the game's own rows - no white outline of ours, hover tints the value
+  text only; the display row reads WINDOW MODE with FULLSCREEN /
+  WINDOWED / BORDERLESS (display only, the game's items and indexes stay);
+  T-0698 answered: GHOST BUILDING TINT and LANGUAGE become our dropdowns
+  too (the tint list shows names until the colours are read from the
+  game, never our box over its swatch); the tint's preview colour reads
+  dim since our changes - investigated in T-0701.
 - **Bot finder** (author, 2026-12-12, T-0591): it answers all of spots,
   categories, routes, runs / times and runners; built together with the
   other bot tasks when the bot work resumes; the KSF finder is studied

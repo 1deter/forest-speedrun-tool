@@ -34,7 +34,6 @@ namespace ForestOverlay.Modules
         private static Texture2D _white;
         private static readonly Color Dark = new Color(0.047f, 0.047f, 0.047f, 1f);
         private static readonly Color Hover = new Color(1f, 0.93f, 0.55f, 1f);
-        private static readonly Color Line = new Color(1f, 1f, 1f, 0.28f);
 
         public override void Initialise(ModuleContext ctx)
         {
@@ -105,7 +104,7 @@ namespace ForestOverlay.Modules
             System.Collections.Generic.List<string> choices = OptionMenus.Items(row);
             if (choices == null) return;
             _row = row;
-            _items = OptionRows.Items(choices);
+            _items = OptionRows.Items(OptionMenus.Name(row), choices, OptionMenus.Swatch(row) ? OptionMenus.TintArt() : null);
             _openChoices = new string[choices.Count];
             choices.CopyTo(_openChoices);
             _dd.SetItems(_items);
@@ -144,10 +143,32 @@ namespace ForestOverlay.Modules
                 Rect px;
                 if (!OptionMenus.BoxOf(i, out px)) continue;
                 Rect r = new Rect(px.x / k, px.y / k, px.width / k, px.height / k);
-                if (listOpen && i == _row) continue;   // the open list covers its own box
+                // the open list is shorter than the game's row: our dark box stays under it, or a band of the
+                // lit game row shows above and below the list (forest-ux run 14, T-0722)
+                if (listOpen && i == _row) { Fill(r, Dark); continue; }
+                OptionMenus.KeepTitle(i);
                 bool hover = !listOpen && r.Contains(m);
-                Fill(r, Dark);
-                Frame(r, hover ? Hover : Line);
+                if (OptionMenus.Swatch(i))
+                {
+                    OptionMenus.BoostSwatch(i);   // the game's cubes, their tint raised (T-0710)
+                    // the colour swatch sits between the game's own < > arrows: our dark box covers only those two
+                    // sprites' rects (measured), a chevron in the right one; the swatch itself stays the game's (T-0701)
+                    Rect bw, fw;
+                    if (!OptionMenus.ArrowsOf(i, out bw, out fw)) continue;
+                    // whole device pixels, 2 px wider each way: the sprites' anti-aliased edges left white dashes
+                    Rect bk = Cover(bw, k), fk = Cover(fw, k);
+                    // hovered, the game lights the row's middle grey: our covers take the same grey so the row
+                    // stays one box (forest-ux 2026-12-13, measured (56,56,56); T-0722)
+                    Color cover = hover ? SwatchHover : Dark;
+                    Fill(bk, cover);
+                    // the chevron sits where every other row's does (28 units in from the box's right edge), so the
+                    // > cover reaches that slot too
+                    float sx = Mathf.Min(fk.x, r.xMax - 28f);
+                    Fill(new Rect(sx, fk.y, Mathf.Max(fk.xMax, r.xMax) - sx, fk.height), cover);
+                    Chevron.InBox(r, 28f, hover ? Hover : new Color(1f, 1f, 1f, 0.7f), ChevronDir.Down);
+                    continue;
+                }
+                Fill(r, Dark);   // the game's own dark box, no outline of ours
                 string v = OptionMenus.Value(i);
                 float room = r.width - 48f;
                 if (!ReferenceEquals(v, _textFor[i]) || _roomFor[i] != room)
@@ -156,11 +177,12 @@ namespace ForestOverlay.Modules
                     _textFor[i] = v;
                     _roomFor[i] = room;
                     if (_text[i] == null) _text[i] = new GUIContent();
-                    _text[i].text = TextCut.Ellipsis(v ?? "", room, Measure);
+                    _text[i].text = TextCut.Ellipsis(OptionRows.DisplayText(OptionMenus.Name(i), OptionMenus.Index(i), v), room, Measure);
                 }
                 _value.normal.textColor = hover ? Hover : Color.white;
                 WinPx.Label(new Rect(r.x + 24f, r.y, r.width - 48f, r.height), _text[i], _value);
-                Caret(r, hover ? Hover : new Color(1f, 1f, 1f, 0.7f));
+                // a two-choice row is a button: it flips on a click, no chevron
+                if (OptionRows.HasCaret(OptionMenus.ChoiceCount(i))) Chevron.InBox(r, 28f, hover ? Hover : new Color(1f, 1f, 1f, 0.7f), ChevronDir.Down);
             }
         }
 
@@ -189,29 +211,21 @@ namespace ForestOverlay.Modules
             _value.normal.background = null; _value.hover.background = null; _value.active.background = null;
         }
 
+        // A sprite's measured screen rect (device pixels) widened to whole pixels plus 2 each side, in IMGUI units.
+        private static Rect Cover(Rect px, float k)
+        {
+            float x0 = Mathf.Floor(px.x) - 2f, y0 = Mathf.Floor(px.y) - 2f;
+            float x1 = Mathf.Ceil(px.xMax) + 2f, y1 = Mathf.Ceil(px.yMax) + 2f;
+            return new Rect(x0 / k, y0 / k, (x1 - x0) / k, (y1 - y0) / k);
+        }
+
+        private static readonly Color SwatchHover = new Color(0.22f, 0.22f, 0.22f, 1f);
+
         private static void Fill(Rect r, Color c)
         {
             Color was = GUI.color;
             GUI.color = c;
             WinPx.DrawTexture(r, _white);
-            GUI.color = was;
-        }
-
-        private static void Frame(Rect r, Color c)
-        {
-            Fill(new Rect(r.x, r.y, r.width, 1f), c);
-            Fill(new Rect(r.x, r.yMax - 1f, r.width, 1f), c);
-            Fill(new Rect(r.x, r.y, 1f, r.height), c);
-            Fill(new Rect(r.xMax - 1f, r.y, 1f, r.height), c);
-        }
-
-        private static void Caret(Rect box, Color c)
-        {
-            Color was = GUI.color;
-            GUI.color = c;
-            float cx = box.xMax - 14f, cy = box.y + box.height * 0.5f - 2f;
-            for (int i = 0; i < 5; i++)
-                WinPx.DrawTexture(new Rect(Mathf.Round(cx) - 4 + i, cy + i, 9 - i * 2, 1f), _white);
             GUI.color = was;
         }
     }

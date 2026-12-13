@@ -219,10 +219,10 @@ namespace ForestOverlay.Core
         /// its row by Toggle (T-0021: drawn by the toggle style it was stretched
         /// to the row's 20 / 22 px, so boxes came out wider than tall). An
         /// outline when off, a solid yellow square when on (author, 2026-10-11).
-        private static Texture2D Check(Texture2D reuse, bool on, bool hover)
+        private static Texture2D Check(Texture2D reuse, bool on, bool hover, int w)
         {
-            const int w = CheckSize;
-            int r = R(3);
+            float sc = w / (float)CheckSize;   // drawn at the device-pixel size (T-0593), the shape scaled with it
+            float r = R(3) * sc;
             Texture2D t = Tex(reuse, w);
             Color fill = on ? (hover ? AccentHover : Accent) : (hover ? new Color(1f, 1f, 1f, 0.06f) : new Color(0f, 0f, 0f, 0f));
             Color edge = on ? (hover ? AccentHover : Accent) : (hover ? TextColour : DimColour);
@@ -237,7 +237,7 @@ namespace ForestOverlay.Core
                     float sd = Mathf.Sqrt(Mathf.Max(qx, 0f) * Mathf.Max(qx, 0f) + Mathf.Max(qy, 0f) * Mathf.Max(qy, 0f))
                                + Mathf.Min(Mathf.Max(qx, qy), 0f) - r;
                     float cover = Mathf.Clamp01(0.5f - sd);
-                    float fa = Mathf.Clamp01(0.5f - (sd + 1.5f));
+                    float fa = Mathf.Clamp01(0.5f - (sd + 1.5f * sc));
                     Color c = Color.Lerp(edge, fill, fa);
                     c.a *= cover;
                     px[y * w + x] = c;
@@ -250,11 +250,29 @@ namespace ForestOverlay.Core
 
         // --- build ---------------------------------------------------------------
 
-        /// Paints every texture in the current colours, reusing the ones
-        /// already made (Apply calls it again on a switch).
         // The corner radius: none in a square palette (the mockup's look, T-0593).
         private static int R(int radius) { return Palette != null && Palette.Square ? 0 : radius; }
 
+        private static int _checkN = CheckSize;   // the check boxes' side in device pixels now
+
+        // The four check box images at `n` device pixels: one texel is one screen pixel (T-0593).
+        private static void BuildChecks(int n)
+        {
+            if (_tCheckOff != null && _tCheckOff.width != n)
+            {
+                UnityEngine.Object.Destroy(_tCheckOff); UnityEngine.Object.Destroy(_tCheckOffHover);
+                UnityEngine.Object.Destroy(_tCheckOn); UnityEngine.Object.Destroy(_tCheckOnHover);
+                _tCheckOff = _tCheckOffHover = _tCheckOn = _tCheckOnHover = null;
+            }
+            _checkN = n;
+            _tCheckOff = Check(_tCheckOff, false, false, n);
+            _tCheckOffHover = Check(_tCheckOffHover, false, true, n);
+            _tCheckOn = Check(_tCheckOn, true, false, n);
+            _tCheckOnHover = Check(_tCheckOnHover, true, true, n);
+        }
+
+        /// Paints every texture in the current colours, reusing the ones
+        /// already made (Apply calls it again on a switch).
         private static void BuildTextures()
         {
             _tPanel = Rounded(_tPanel, 32, R(8), PanelBg, Border, 1);
@@ -267,10 +285,7 @@ namespace ForestOverlay.Core
             _tPrimary = Rounded(_tPrimary, 24, R(5), Accent, Accent, 0);
             _tPrimaryHover = Rounded(_tPrimaryHover, 24, R(5), AccentHover, Accent, 0);
             _tField = Rounded(_tField, 24, R(4), _field, _buttonBorder, 1);
-            _tCheckOff = Check(_tCheckOff, false, false);
-            _tCheckOffHover = Check(_tCheckOffHover, false, true);
-            _tCheckOn = Check(_tCheckOn, true, false);
-            _tCheckOnHover = Check(_tCheckOnHover, true, true);
+            BuildChecks(_checkN);
             _tOutline = Rounded(_tOutline, 24, R(4), new Color(0f, 0f, 0f, 0f), Accent, 2);
             _tHandle = Rounded(_tHandle, 16, R(4), Accent, Accent, 0);
             _tTip = Rounded(_tTip, 24, R(5), _tipBg, _tipBorder, 1);
@@ -556,10 +571,13 @@ namespace ForestOverlay.Core
             Event e = Event.current;
             if (e == null || e.type != EventType.Repaint) return now;
             bool hover = GUI.enabled && r.Contains(WinPx.Mouse);
+            int n = IconImage.PixelSide(CheckSize, WinPx.K, 12);
+            if (n != _checkN) BuildChecks(n);
             Texture2D box = now ? (hover ? _tCheckOnHover : _tCheckOn) : (hover ? _tCheckOffHover : _tCheckOff);
             Color old = GUI.color;
             if (!GUI.enabled) GUI.color = new Color(old.r, old.g, old.b, old.a * 0.5f);
-            WinPx.DrawTexture(new Rect(r.x + CheckLeft, Mathf.Round(r.y + (r.height - CheckSize) * 0.5f), CheckSize, CheckSize), box);
+            float k = WinPx.K;
+            WinPx.DrawTexturePx(new Rect(WinPx.PxOf(r.x + CheckLeft), Mathf.Floor((r.y + r.height * 0.5f) * k - n * 0.5f + 0.5f), n, n), box);
             GUI.color = old;
             return now;
         }
@@ -637,22 +655,7 @@ namespace ForestOverlay.Core
         private static void DrawChevron(float cx, float cy, bool open)
         {
             if (Event.current == null || Event.current.type != EventType.Repaint) return;
-            Color before = GUI.color;
-            GUI.color = Accent;
-            // Three stacked bars shrinking to a point: a triangle with no texture.
-            if (open)
-            {
-                WinPx.DrawTexture(new Rect(cx - 4f, cy - 2f, 8f, 2f), Texture2D.whiteTexture);
-                WinPx.DrawTexture(new Rect(cx - 3f, cy, 6f, 2f), Texture2D.whiteTexture);
-                WinPx.DrawTexture(new Rect(cx - 1f, cy + 2f, 2f, 2f), Texture2D.whiteTexture);
-            }
-            else
-            {
-                WinPx.DrawTexture(new Rect(cx - 2f, cy - 4f, 2f, 8f), Texture2D.whiteTexture);
-                WinPx.DrawTexture(new Rect(cx, cy - 3f, 2f, 6f), Texture2D.whiteTexture);
-                WinPx.DrawTexture(new Rect(cx + 2f, cy - 1f, 2f, 2f), Texture2D.whiteTexture);
-            }
-            GUI.color = before;
+            Chevron.Draw(cx, cy, 12f, Accent, open ? ChevronDir.Down : ChevronDir.Right);   // anti-aliased (T-0701)
         }
 
         // --- hover tooltip ----------------------------------------------------------

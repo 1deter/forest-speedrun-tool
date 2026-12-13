@@ -28,12 +28,12 @@ namespace ForestOverlay.Tests
         [Fact]
         public void TheListKeepsTheGamesOrderAndNeverHasHeaders()
         {
-            DropdownItem[] items = OptionRows.Items(new[] { "ON", "OFF", "AUTO" });
+            DropdownItem[] items = OptionRows.Items("Vsync", new[] { "ON", "OFF", "AUTO" });
             Assert.Equal(3, items.Length);
             Assert.Equal("ON", items[0].Text);
             Assert.Equal("AUTO", items[2].Text);
             Assert.False(items[1].Header);
-            Assert.Empty(OptionRows.Items(null));
+            Assert.Empty(OptionRows.Items("Vsync", null));
         }
 
         [Fact]
@@ -56,13 +56,46 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void TheSwatchAndLanguageRowsAreLeftToTheGame()
+        public void TheDisplayRowIsWindowModeWithThreeNamedModesByIndex()
         {
-            Assert.True(OptionRows.LeftToTheGame("Option - Ghost Tint", false));
-            Assert.True(OptionRows.LeftToTheGame("Option - Language", false));
-            Assert.True(OptionRows.LeftToTheGame("Option - Anything", true));
-            Assert.False(OptionRows.LeftToTheGame("Option - Vsync", false));
-            Assert.False(OptionRows.LeftToTheGame(null, false));
+            Assert.True(OptionRows.IsDisplayRow("Option - Fullscreen"));
+            Assert.False(OptionRows.IsDisplayRow("Option - Vsync"));
+            Assert.Equal("WINDOW MODE", OptionRows.Title("Option - Fullscreen"));
+            Assert.Null(OptionRows.Title("Option - Vsync"));
+            DropdownItem[] items = OptionRows.Items("Fullscreen", new[] { "ON", "OFF", "BORDERLESS WINDOWED" });
+            Assert.Equal("FULLSCREEN", items[0].Text);
+            Assert.Equal("WINDOWED", items[1].Text);
+            Assert.Equal("BORDERLESS", items[2].Text);
+            Assert.Equal("ON", OptionRows.DisplayText("Vsync", 0, "ON"));   // other rows keep the game's text
+        }
+
+        [Fact]
+        public void TheTintRowIsNamedTintOneToFourAndLeavesItsSwatchAlone()
+        {
+            Assert.Equal("TINT 1", OptionRows.DisplayText("Ghost Tint", 0, "0"));
+            Assert.Equal("TINT 4", OptionRows.DisplayText("Ghost Tint", 3, "3"));
+            Assert.True(OptionRows.IsSwatchRow("Option - Ghost Tint", false));
+            Assert.True(OptionRows.IsSwatchRow("Option - Anything", true));
+            Assert.False(OptionRows.IsSwatchRow("Option - Language", false));
+            Assert.False(OptionRows.IsSwatchRow(null, false));
+        }
+
+        [Fact]
+        public void OnlyRowsWithMoreThanTwoChoicesShowAChevron()
+        {
+            Assert.False(OptionRows.HasCaret(2));
+            Assert.False(OptionRows.HasCaret(0));
+            Assert.True(OptionRows.HasCaret(3));
+            Assert.True(OptionRows.HasCaret(16));
+        }
+
+        [Fact]
+        public void TheGamesTitleIsCapturedOnceAndNeverOurs()
+        {
+            Assert.Equal("FULLSCREEN", OptionRows.GameTitle(null, "FULLSCREEN", "WINDOW MODE"));
+            Assert.Null(OptionRows.GameTitle(null, "WINDOW MODE", "WINDOW MODE"));
+            Assert.Equal("FULLSCREEN", OptionRows.GameTitle("FULLSCREEN", "WINDOW MODE", "WINDOW MODE"));
+            Assert.Equal("FULLSCREEN", OptionRows.GameTitle("FULLSCREEN", "Other", "WINDOW MODE"));
         }
 
         [Fact]
@@ -91,6 +124,45 @@ namespace ForestOverlay.Tests
             Assert.Equal("Vsync", OptionRows.Name("Option - Vsync"));
             Assert.Equal("Other", OptionRows.Name("Other"));
             Assert.Equal("?", OptionRows.Name(null));
+        }
+
+        [Fact]
+        public void TheTintListShowsEachTintsSwatch()
+        {
+            // the game's four GhostTints, read live 2026-12-13 (T-0710), as 0xRRGGBB
+            Assert.Equal(0xCBCBCB, OptionRows.Rgb(0.796f, 0.796f, 0.796f));
+            Assert.Equal(0x0064C8, OptionRows.Rgb(0f, 0.392f, 0.784f));
+            // a picture per tint (in game: the swatch material) takes the place of TINT n
+            object[] art = { "p0", "p1", "p2", "p3" };
+            DropdownItem[] items = OptionRows.Items("Option - Ghost Tint", new List<string> { "0", "1", "2", "3" }, art);
+            Assert.Equal("", items[1].Text);
+            Assert.Same(art[1], items[1].Art);
+            Assert.Same(art[3], items[3].Art);
+            // pictures unknown, or fewer than the choices: TINT n and no picture
+            DropdownItem[] none = OptionRows.Items("Option - Ghost Tint", new List<string> { "0", "1" }, null);
+            Assert.Equal("TINT 1", none[0].Text);
+            Assert.Null(none[0].Art);
+            DropdownItem[] part = OptionRows.Items("Option - Ghost Tint", new List<string> { "0", "1" }, new object[] { "p0" });
+            Assert.Equal("TINT 2", part[1].Text);
+            Assert.Null(part[1].Art);
+        }
+
+        [Fact]
+        public void AColourByteIsClamped()
+        {
+            Assert.Equal(0xFF0000, OptionRows.Rgb(2f, -1f, float.NaN));
+            Assert.Equal(0x000080, OptionRows.Rgb(0f, 0f, 0.5f));
+        }
+
+        [Fact]
+        public void TheTintSwatchIsRaisedNotReplaced()
+        {
+            // Tint 2's blue (0, 0.392, 0.784): every channel scales by the same factor, so the hue stays (T-0710)
+            Assert.Equal(0f, OptionRows.Boost(0f));
+            Assert.Equal(0.392f * OptionRows.SwatchBoost, OptionRows.Boost(0.392f), 4);
+            Assert.Equal(0f, OptionRows.Boost(float.NaN));
+            Assert.Equal(0f, OptionRows.Boost(-0.5f));
+            Assert.True(OptionRows.SwatchBoost > 1f);
         }
     }
 }
