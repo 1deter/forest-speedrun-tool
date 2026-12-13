@@ -41,17 +41,27 @@ namespace ForestOverlay.Game
         {
             public Component Popup, Box;
             public Transform Holder;
-            public string Name;
+            public string Name, Title;
+            public bool Swatch;
+            public Component Label;      // the row's name label (a UILabel), when the row is renamed
+            public string OriginalTitle; // the game's text of that label, put back on Uninstall
+            public Component Bwd, Fwd;   // the arrow widgets (UITexture), null when the row has none
+            public bool ArrowsLogged;
+            public string LastSeen;      // the label text last read, the reference compared (no string compare per frame)
         }
 
         private static Harmony _harmony;
         private static ManualLogSource _log;
-        private static Type _toggleType, _spriteType, _camType;
+        private static Type _toggleType, _spriteType, _camType, _labelType;
         private static FieldInfo _target, _items;
-        private static PropertyInfo _value, _corners;
+        private static PropertyInfo _value, _corners, _labelText;
+        private static Func<object, string> _getLabel;
+        private static Action<object, string> _setLabel;
+        private static readonly List<Collider> _shut = new List<Collider>();   // the Language list's collider, off while ours owns the row
         private static Func<object, List<string>> _getItems;
         private static Func<object, string> _getValue;
         private static Func<object, Vector3[]> _getCorners;
+        private static bool _shutOn;
         private static int _alive = -100;
         private static MemberInfo _hovered, _selected;
         private static Component _menu;
@@ -60,6 +70,9 @@ namespace ForestOverlay.Game
         private static bool[] _on = new bool[0];
         private static Component _camHandler;
         private static Camera _cam;
+        private static bool _titlesOn;
+        // the game's title per row name, captured once and never overwritten (the menu's rows are rebuilt on each open)
+        private static readonly Dictionary<string, string> KeptTitles = new Dictionary<string, string>();
         private static int _pending = -1, _pendingFrame = -100, _escFrame = -100, _escClosed = -100, _rowsTried = -100;
         private static Func<bool> _popupOpen;   // UIPopupList.isOpen, bound once (no boxing per frame)
         private static bool _escAsked;
@@ -83,7 +96,26 @@ namespace ForestOverlay.Game
         /// Called by the module on every draw: the proof it is alive (a module that threw is disabled without Shutdown).
         public static void Heartbeat() { _alive = Time.frameCount; }
 
-        private static bool Alive() { return OptionRows.Fresh(_alive, Time.frameCount, 3); }
+        private static bool Alive()
+        {
+            bool alive = OptionRows.Fresh(_alive, Time.frameCount, 3);
+            if (alive != _shutOn && _shut.Count > 0) SyncShut(alive);
+            if (alive != _titlesOn)
+            {
+                // the module stopped drawing: the game's own row titles show (and its ON / OFF choices); drawing again renames them
+                _titlesOn = alive;
+                if (!alive) { for (int i = 0; i < Rows.Count; i++) { RestoreTitle(Rows[i]); Rows[i].LastSeen = null; } UnboostSwatch(); }
+            }
+            return alive;
+        }
+
+        // The Language list's collider follows the module: off while ours draws the row, on again when
+        // it stops (a stale heartbeat), so the game's own list works then.
+        private static void SyncShut(bool alive)
+        {
+            _shutOn = alive;
+            for (int i = 0; i < _shut.Count; i++) if (_shut[i] != null) _shut[i].enabled = !alive;
+        }
 
         /// True while an overlay window is open (set by MenuShield): the option menus under it are left alone.
         public static bool OverlayWindow;
@@ -104,6 +136,13 @@ namespace ForestOverlay.Game
                 _toggleType = GameBridge.FindGameType("TheForest.UI.ToggleUIPopupListSelection");
                 _spriteType = GameBridge.FindGameType("UISprite");
                 _camType = GameBridge.FindGameType("UICamera");
+                _labelType = GameBridge.FindGameType("UILabel");
+                _labelText = _labelType == null ? null : _labelType.GetProperty("text", Any);
+                if (_labelText != null && _labelText.CanRead && _labelText.CanWrite)
+                {
+                    _getLabel = FastField.InstanceProperty<string>(_labelText);
+                    _setLabel = FastField.InstancePropertySetter<string>(_labelText);
+                }
                 MethodInfo on = menu == null ? null : menu.GetMethod("OnEnable", Any, null, Type.EmptyTypes, null);
                 MethodInfo off = menu == null ? null : menu.GetMethod("OnDisable", Any, null, Type.EmptyTypes, null);
                 _target = _toggleType == null ? null : _toggleType.GetField("_target", Any);
@@ -145,7 +184,24 @@ namespace ForestOverlay.Game
             catch (Exception) { }
             _harmony = null;
             _menu = null;
+            for (int i = 0; i < Rows.Count; i++) RestoreTitle(Rows[i]);
+            UnboostSwatch();
             Rows.Clear();
+            OpenShut();
+        }
+
+        /// The Language list's collider back on: the game's own list works again.
+        private static void OpenShut()
+        {
+            for (int i = 0; i < _shut.Count; i++) if (_shut[i] != null) _shut[i].enabled = true;
+            _shut.Clear();
+            _shutOn = false;
+        }
+
+        private static void RestoreTitle(Row r)
+        {
+            if (r.Title == null || r.Label == null || r.OriginalTitle == null || _setLabel == null) return;
+            try { _setLabel(r.Label, r.OriginalTitle); } catch (Exception) { }
         }
 
         private static HarmonyMethod Hook(string name)
@@ -165,6 +221,7 @@ namespace ForestOverlay.Game
         {
             if (!ReferenceEquals(_menu, __instance)) return;
             _menu = null;
+            UnboostSwatch();   // the swatch's colour is the game's again once Options closes
             Rows.Clear();
             _pending = -1;
         }
@@ -174,8 +231,10 @@ namespace ForestOverlay.Game
         {
             if (_menu == null || Rows.Count > 0 || _rowsTried == Time.frameCount) return;
             _rowsTried = Time.frameCount;
+            _shut.RemoveAll(IsGone);   // a menu instance that was destroyed took its collider with it
             try
             {
+                string kept;
                 Component[] arrows = _menu.GetComponentsInChildren(_toggleType, true);
                 for (int a = 0; a < arrows.Length; a++)
                 {
@@ -188,9 +247,28 @@ namespace ForestOverlay.Game
                     Transform bg = holder == null ? null : holder.Find("BG");
                     Component box = bg == null ? null : bg.GetComponent(_spriteType);
                     if (box == null) continue;
-                    // the swatch row and Language wait on T-0698: the game's own arrows / list
-                    if (OptionRows.LeftToTheGame(holder.name, holder.Find("Cube") != null)) continue;
-                    Rows.Add(new Row { Popup = popup, Box = box, Holder = holder, Name = OptionRows.Name(holder.name) });
+                    Row row = new Row { Popup = popup, Box = box, Holder = holder, Name = OptionRows.Name(holder.name) };
+                    row.Swatch = OptionRows.IsSwatchRow(holder.name, holder.Find("Cube") != null);
+                    row.Title = OptionRows.Title(holder.name);
+                    if (row.Title != null && _getLabel != null)
+                    {
+                        Transform lt = holder.Find("Label");
+                        row.Label = lt == null ? null : lt.GetComponent(_labelType);
+                        if (row.Label != null) row.OriginalTitle = OptionRows.GameTitle(KeptTitles.TryGetValue(row.Name, out kept) ? kept : null, _getLabel(row.Label), row.Title);
+                        if (row.OriginalTitle != null) KeptTitles[row.Name] = row.OriginalTitle;
+                    }
+                    // the arrows the game draws either side of the value: only these are covered on a swatch row
+                    Transform bt = holder.Find("Bwd"), ft = holder.Find("Fwd");
+                    Type wt = _corners == null ? null : _corners.DeclaringType;
+                    row.Bwd = bt == null || wt == null ? null : bt.GetComponent(wt);
+                    row.Fwd = ft == null || wt == null ? null : ft.GetComponent(wt);
+                    // LANGUAGE's own Popup List has its collider on (NGUI's list): ours owns the row, so it is off (T-0701)
+                    if (string.Equals(row.Name, "Language", StringComparison.OrdinalIgnoreCase))
+                    {
+                        Collider c = popup.GetComponent<Collider>();
+                        if (c != null && c.enabled) { c.enabled = false; if (!_shut.Contains(c)) _shut.Add(c); _shutOn = true; }
+                    }
+                    Rows.Add(row);
                 }
                 int n = Rows.Count;
                 _x = new float[n]; _y = new float[n]; _w = new float[n]; _h = new float[n]; _on = new bool[n];
@@ -198,6 +276,8 @@ namespace ForestOverlay.Game
             }
             catch (Exception ex) { _log.LogWarning("OptionMenus: could not read the option menu's rows: " + ex.Message); }
         }
+
+        private static bool IsGone(Collider c) { return c == null; }
 
         /// Whether row i is on screen now.
         public static bool Shown(int i)
@@ -236,12 +316,184 @@ namespace ForestOverlay.Game
             return _cam;
         }
 
+        /// The screen rects (IMGUI pixels) of row i's own < and > arrow widgets. False when the row has none
+        /// or they are not shown: nothing is drawn over the row then (logged once).
+        public static bool ArrowsOf(int i, out Rect bwd, out Rect fwd)
+        {
+            bwd = new Rect(); fwd = new Rect();
+            if (!Shown(i)) return false;
+            Row r = Rows[i];
+            Camera cam = Cam();
+            if (cam == null) return false;
+            if (r.Bwd == null || r.Fwd == null)
+            {
+                if (!r.ArrowsLogged) { r.ArrowsLogged = true; _log.LogInfo("OptionMenus: " + r.Name + " has no Bwd / Fwd arrow found, its look is left to the game."); }
+                return false;
+            }
+            if (!r.Bwd.gameObject.activeInHierarchy || !r.Fwd.gameObject.activeInHierarchy) return false;
+            return RectOf(cam, r.Bwd, out bwd) && RectOf(cam, r.Fwd, out fwd);
+        }
+
+        private static bool RectOf(Camera cam, Component w, out Rect box)
+        {
+            box = new Rect();
+            Vector3[] c = _getCorners(w);
+            if (c == null || c.Length < 3) return false;
+            Vector3 a = cam.WorldToScreenPoint(c[0]), b = cam.WorldToScreenPoint(c[2]);
+            float x0 = Mathf.Min(a.x, b.x), x1 = Mathf.Max(a.x, b.x), y0 = Mathf.Min(a.y, b.y), y1 = Mathf.Max(a.y, b.y);
+            box = new Rect(x0, Screen.height - y1, x1 - x0, y1 - y0);
+            return true;
+        }
+
+        /// Whether row i shows a colour swatch under its value (our box stays off it).
+        public static bool Swatch(int i) { return i >= 0 && i < Rows.Count && Rows[i].Swatch; }
+
+        // The ghost tint swatch's two menu-only materials (GhostClearColorMenu on Cube, GhostClearAlphaMenu on
+        // Cube (1)): the ghost shader draws their _TintColor about ten times darker (game-notes), so while our
+        // module draws the menu their colour is raised by OptionRows.SwatchBoost and put back after (T-0710).
+        private static readonly int TintId = Shader.PropertyToID("_TintColor");
+        private static readonly Material[] _swMat = new Material[2];
+        private static readonly Color[] _swWas = new Color[2], _swSet = new Color[2];
+        private static bool _swLogged;
+
+        /// Raises row i's swatch cubes' tint (a swatch row only; called while the row is drawn). The game's own
+        /// SetGhostTint writes the plain colour on a pick: that is seen as a change and boosted again.
+        public static void BoostSwatch(int i)
+        {
+            if (i < 0 || i >= Rows.Count || !Rows[i].Swatch || Rows[i].Holder == null) return;
+            Transform h = Rows[i].Holder;
+            for (int j = 0; j < 2; j++)
+            {
+                if (_swMat[j] == null)
+                {
+                    Transform t = h.Find(j == 0 ? "Cube" : "Cube (1)");
+                    Renderer rd = t == null ? null : t.GetComponent<Renderer>();
+                    Material m = rd == null ? null : rd.sharedMaterial;
+                    if (m == null || !m.HasProperty(TintId))
+                    {
+                        if (!_swLogged) { _swLogged = true; _log.LogInfo("OptionMenus: the ghost tint swatch has no _TintColor material, left as the game draws it."); }
+                        continue;
+                    }
+                    _swMat[j] = m;
+                    _swSet[j] = new Color(-1f, -1f, -1f, -1f);
+                }
+                Color now = _swMat[j].GetColor(TintId);
+                if (now == _swSet[j]) continue;
+                _swWas[j] = now;
+                _swSet[j] = new Color(OptionRows.Boost(now.r), OptionRows.Boost(now.g), OptionRows.Boost(now.b), now.a);
+                _swMat[j].SetColor(TintId, _swSet[j]);
+                if (j == 0) _log.LogInfo("OptionMenus: ghost tint swatch raised x" + OptionRows.SwatchBoost + " (" + now + " -> " + _swSet[j] + ").");
+            }
+        }
+
+        /// The swatch materials back to the game's colour: Options closes (OnDisable), the module stops drawing, or Uninstall.
+        private static void UnboostSwatch()
+        {
+            for (int j = 0; j < 2; j++)
+            {
+                Material m = _swMat[j];
+                _swMat[j] = null;
+                if (m == null) continue;
+                try { if (m.GetColor(TintId) == _swSet[j]) m.SetColor(TintId, _swWas[j]); } catch (Exception) { }
+            }
+        }
+
+        private static object[] _tintArt;      // the tint list's pictures: each tint's Color, boxed once
+
+        /// The tint list's pictures: per GhostTint index the tint's colour (Core/CubeIcon draws the game's flat tilted cube
+        /// in it, T-0710); null while the colours are unknown.
+        public static object[] TintArt()
+        {
+            if (_tintArt != null) return _tintArt;
+            int[] rgb = TintColours();
+            if (rgb == null) return null;
+            object[] art = new object[rgb.Length];
+            for (int i = 0; i < rgb.Length; i++)
+                art[i] = new Color(((rgb[i] >> 16) & 255) / 255f, ((rgb[i] >> 8) & 255) / 255f, (rgb[i] & 255) / 255f, 1f);
+            _tintArt = art;
+            return _tintArt;
+        }
+
+        private static int[] _tints;          // the four ghost tints as 0xRRGGBB, once read
+        private static int _tintTried = -999; // the frame of the last failed read (tried again a second later)
+        private static bool _tintLogged;
+
+        /// The game's ghost building tints as 0xRRGGBB by GhostTint index, or null while unknown (T-0710).
+        /// PlayerPreferences.Instance.Prefabs.GhostTints (fallback the static Prefabs.Instance), a Color[]:
+        /// what SetGhostTint puts on the swatch cubes' _TintColor, which the ghost shader draws about ten
+        /// times darker (IL + live, 2026-12-13, game-notes). Read once; reflection only until it succeeds.
+        public static int[] TintColours()
+        {
+            if (_tints != null) return _tints;
+            if (Time.frameCount - _tintTried < 60) return null;
+            _tintTried = Time.frameCount;
+            try
+            {
+                object prefabs = null;
+                Type prefs = GameBridge.FindGameType("PlayerPreferences");
+                object inst = prefs == null ? null : MemberValue(prefs, null, "Instance");
+                if (inst != null) prefabs = MemberValue(inst.GetType(), inst, "Prefabs");
+                if (prefabs == null)
+                {
+                    Type pt = GameBridge.FindGameType("TheForest.Utils.Prefabs");
+                    prefabs = pt == null ? null : MemberValue(pt, null, "Instance");
+                }
+                Color[] c = prefabs == null ? null : MemberValue(prefabs.GetType(), prefabs, "GhostTints") as Color[];
+                if (c == null || c.Length == 0)
+                {
+                    if (!_tintLogged) { _tintLogged = true; _log.LogInfo("OptionMenus: the ghost tint colours could not be read yet; the tint list shows TINT 1-4."); }
+                    return null;
+                }
+                int[] rgb = new int[c.Length];
+                for (int i = 0; i < c.Length; i++) rgb[i] = OptionRows.Rgb(c[i].r, c[i].g, c[i].b);
+                _tints = rgb;
+                _log.LogInfo("OptionMenus: ghost tint colours read (" + rgb.Length + ").");
+                return _tints;
+            }
+            catch (Exception ex)
+            {
+                if (!_tintLogged) { _tintLogged = true; _log.LogWarning("OptionMenus: reading the ghost tint colours failed: " + ex.Message); }
+                return null;
+            }
+        }
+
+        // A field or property by name (instance when obj is set, else static); null when there is none.
+        private static object MemberValue(Type t, object obj, string name)
+        {
+            BindingFlags f = (obj == null ? BindingFlags.Static : BindingFlags.Instance) | BindingFlags.Public | BindingFlags.NonPublic;
+            FieldInfo fi = t.GetField(name, f);
+            if (fi != null) return fi.GetValue(obj);
+            PropertyInfo pi = t.GetProperty(name, f);
+            return pi != null && pi.GetIndexParameters().Length == 0 ? pi.GetValue(obj, null) : null;
+        }
+
+        /// Keeps a renamed row's name label (WINDOW MODE) as ours: the game's translation puts its own text
+        /// back on a language change or when the menu is enabled, so this is checked while the row is drawn
+        /// and set again when it differs (a string compare, no allocation while it holds).
+        public static void KeepTitle(int i)
+        {
+            if (i < 0 || i >= Rows.Count) return;
+            Row r = Rows[i];
+            if (r.Title == null || r.Label == null || _getLabel == null) return;
+            try
+            {
+                // a bound getter, no reflection per repaint; the label's text only changes when the game rewrites it
+                string now = _getLabel(r.Label);
+                if (ReferenceEquals(now, r.LastSeen) || string.Equals(now, r.Title)) { r.LastSeen = now; return; }
+                _setLabel(r.Label, r.Title);
+                r.LastSeen = r.Title;
+            }
+            catch (Exception ex) { _log.LogWarning("OptionMenus: could not rename " + r.Name + ": " + ex.Message); r.Title = null; }
+        }
+
         public static string Name(int i) { return i >= 0 && i < Rows.Count ? Rows[i].Name : "?"; }
 
         public static List<string> Items(int i)
         {
             return i >= 0 && i < Rows.Count ? _getItems(Rows[i].Popup) : null;
         }
+
+        public static int ChoiceCount(int i) { List<string> l = Items(i); return l == null ? 0 : l.Count; }
 
         /// The row's current choice (the game's text), null when none.
         public static string Value(int i)

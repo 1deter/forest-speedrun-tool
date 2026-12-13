@@ -265,6 +265,14 @@ class StopFindings(unittest.TestCase):
         out = S.findings("r", [], None, None, None, [], ["T-0009"])
         self.assertEqual(len(out), 1)
         self.assertIn("forest-checker", out[0])
+        self.assertIn("before pushing", out[0])
+
+    def test_cloud_thread_gate_is_the_pull_request(self):
+        # a cloud thread pushes as it goes: the finding must not wait for an unpushed commit (T-0714)
+        out = S.findings("r", [], None, None, None, [], ["T-0009"], (), True)
+        self.assertIn("before the pull request", out[0])
+        self.assertTrue(S.is_cloud({"CLAUDE_CODE_REMOTE": "true"}))
+        self.assertFalse(S.is_cloud({"CLAUDE_CODE_REMOTE": "true", "FOREST_SESSION": "local"}))
 
 
 class CloudThread(unittest.TestCase):

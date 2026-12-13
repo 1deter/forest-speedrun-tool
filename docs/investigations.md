@@ -59,6 +59,10 @@ Needs hands (no bridge call):
 
 ## Tom's native crashes - paused until Tom answers (author)
 
+**Dismissed 2026-12-13 (author):** Tom no longer runs the game; T-0058
+is wontfix and reopens only if the exhaustive test (T-0227) or QA finds
+a native crash. What follows is the record.
+
 QA `1554188909246681119`, v0.24.173; reports in
 `Downloads\qa-reports\tomyoshi_i\`. "Reload while in a cutscene" /
 "reload as you die": native crashes, no dumps sent yet (asked for the
@@ -103,6 +107,10 @@ held him next time - ask for it. Options -> Graphics with F7 untested.
   loads (each forces ~1 collection + two ~520 ms streamed-scene hitches).
 
 ## Quick load physics parity (maks; his call)
+
+**Dismissed 2026-12-13 (author):** maks thought it was probably
+placebo; T-0029 is wontfix and reopens only if the exhaustive test
+(T-0227) or QA shows a Quick load behaving unlike a real run.
 
 Author: "no conclusive evidence and current issues are mainly
 anecdotal"; gone after a game restart for maks. Author, 2026-10-03:

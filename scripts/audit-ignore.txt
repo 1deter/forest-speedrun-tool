@@ -1,8 +1,6 @@
 # scripts/audit.py: findings checked and kept on purpose (the weekly cleanup, T-0014).
 # kind<TAB>file<TAB>name<TAB>reason - name * = the whole file. A line that matches nothing any more is reported (kind ignore).
 doc-path	README.md	../../releases/latest	GitHub resolves it against the repo page (the Releases tab), not a file
-doc-path	docs/areas/release.md	locations/my-spots.txt	a path under a runner's BepInEx/config, not in the repo
-cs-unused	src/Modules/QaModule.cs	LogEvent	BepInEx ILogListener interface method (the interface is outside the repo)
 cs-unused	src/Modules/DebugViewModule.cs	AerialStop	the bridge-driven aerial bake's stop (AerialStart is called by name from scripts/aerial-bake.py) - T-0180
 cs-unused	src/Modules/PracticeModule.cs	ImportLiveSplitFile	the bridge's way in for a LiveSplit import (a click the bridge cannot make) - T-0181
 doc-path	.claude/agents/forest-dev.md	tasks/notes/T-n.md	a pattern (T-n = the task id); tasks/notes/ holds one file per researched task
@@ -22,5 +20,10 @@ cs-unused	tools/RedTeamProbe/Probe.cs	UnpatchAs	called by name over the bridge i
 cs-unused	tools/RedTeamProbe/Probe.cs	LoadManaged	called by name over the bridge in the T-0414 red team (tasks/notes/T-0414.md)
 orphan	tools/ParitySampler/fixtures/about-to-die.fosave	about-to-die.fosave	loaded by built name (stem) in scripts/tests/test_parity_drive.py and parity-drive.py --fixture
 orphan	tools/ParitySampler/fixtures/vault-door.fosave	vault-door.fosave	loaded by built name (stem) in scripts/tests/test_parity_drive.py and parity-drive.py --fixture
-py-unused	scripts/tests/test_lanes.py	setUpModule	unittest module hook, called by the runner
-py-unused	scripts/tests/test_lanes.py	tearDownModule	unittest module hook, called by the runner
+doc-path	.claude/skills/release/SKILL.md	tests/e2e/reports/	written by scripts/e2e.py at run time, gitignored
+doc-path	docs/harness.md	tests/e2e/reports/	written by scripts/e2e.py at run time, gitignored
+doc-path	docs/areas/workflow.md	.claude/worktrees/	created by Claude Code for worktree sessions, not in git
+doc-path	docs/bridge.md	tools/BridgeMcp/bin/cli	build output of scripts/build-mcp.py, gitignored
+doc-path	docs/save-editor.md	src/Data/StartDiff.cs	planned file of custom starts 1/5 (inbox I-0034), not built yet
+doc-path	docs/save-editor.md	src/Data/StartSheet.cs	planned file of custom starts 1/5 (inbox I-0034), not built yet
+doc-path	docs/website.md	site/ForestSite/bin/Debug/net10.0/data/world	a build output the doc describes, gitignored (bin/)

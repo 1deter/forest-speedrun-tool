@@ -7163,7 +7163,21 @@ widget from the settings.
 | CONTROLS | ADVANCED CONTROLLER SUPPORT (XINPUT) | `Xinput` | `UseXInput` | ON, OFF | index - 1 |
 
 `GHOST BUILDING TINT` shows a colour swatch (`Cube`, `Cube (1)`), not
-its item text `0`-`3`. `LANGUAGE` is the one row whose `Popup List`
+its item text `0`-`3`. **The swatch (IL + live, forest-tester 2026-12-13, T-0710):** `Cube` /
+`Cube (1)` (layer TransparentFX, MeshRenderer) use the materials
+`GhostClearColorMenu` / `GhostClearAlphaMenu`, shader `Custom/Ghost
+Object`. `PlayerPreferences.SetGhostTint(int, float)`: `GhostTintNum` =
+`Max(n, 0)` (0 when past the array), `GhostTintOpacity` = `Clamp(op,
+0.0784, 0.75)`; c = `Prefabs.GhostTints[GhostTintNum]`
+(`PlayerPreferences.Instance.Prefabs`, else the static `Prefabs.Instance`,
+null on the title screen); `_TintColor` = c on GhostClearColorMenu, c with
+a = opacity on GhostClearAlphaMenu, GhostClear and GhostClearGround.
+Called from `MenuOptions.CopySettingsFromGUI` and `PlayerPreferences.Load`.
+Live `GhostTints` (Color[4]): (0.796, 0.796, 0.796), (0, 0.392, 0.784),
+(0.514, 0, 0.784), (0.254, 0.784, 0). The shader draws them about ten
+times darker (Tint 2 at 66%: pixels ~(15,17,25) on a ~(13,13,13) row), the
+same with the plugin uninstalled; `Cube (1)` previews the opacity, not a
+second colour. `LANGUAGE` is the one row whose `Popup List`
 collider is already on: a click on its value opens NGUI's own dropdown,
 and it has arrows too. Not shown here: `Low Quality Physics`,
 `Reflection Mode` (no arrows), `VolumetricType` (twice), `DOF`, `Grass

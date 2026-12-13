@@ -6,7 +6,9 @@
 - a csproj version with no tag, or a tag not pushed (a bump left half-done),
 - (tasks in progress with no running note: removed by the harness review
   2026-12-03 - nothing got worse in 13 tasks without it),
-- a checker task with a commit not yet pushed and no accept review (docs/harness.md 7d),
+- a checker task with a commit not yet pushed and no accept review (docs/harness.md 7d); in a
+  cloud project thread every commit of the branch counts, pushed or not: a thread pushes as it
+  goes, and its gate is the pull request, not the push (docs/areas/cloud.md, T-0714),
 - a changelog line not yet pushed that claims a number with no measurement (gotcha 44),
 - a CLAUDE.md handoff whose **Next:** says to answer a task that no longer asks anything (T-0439).
 
@@ -130,7 +132,7 @@ def claims(diff):
     return out
 
 
-def findings(root, status, version, local_tag, remote_tag, claim_lines, unreviewed=(), stale=()):
+def findings(root, status, version, local_tag, remote_tag, claim_lines, unreviewed=(), stale=(), cloud=False):
     """The list shown to the model; every input is already fetched, so it is testable."""
     out = []
     if status:
@@ -143,6 +145,11 @@ def findings(root, status, version, local_tag, remote_tag, claim_lines, unreview
     elif version and local_tag and remote_tag is False:
         out.append("tag v%s is not pushed - git push origin v%s (CI publishes the DLL from it)" % (version, version))
     for tid in unreviewed:
+        if cloud:
+            out.append("%s is built on this branch with no accept review - spawn forest-checker with \"Check %s\" "
+                       "before the pull request is called ready (`python scripts/thread-check.py` lists the rest)"
+                       % (tid, tid))
+            continue
         out.append("%s has unpushed commits and no accept review - spawn forest-checker with \"Check %s\" "
                    "before pushing" % (tid, tid))
     for c in claim_lines:
@@ -153,7 +160,13 @@ def findings(root, status, version, local_tag, remote_tag, claim_lines, unreview
     return out
 
 
-def collect(cwd):
+def is_cloud(env=None):
+    """A cloud project thread (the same test as session-start.py's and pre_tool.py's)."""
+    env = os.environ if env is None else env
+    return env.get("CLAUDE_CODE_REMOTE") == "true" and env.get("FOREST_SESSION") != "local"
+
+
+def collect(cwd, cloud=None):
     root = (try_git(["rev-parse", "--show-toplevel"], cwd) or "").strip()
     if not root:
         return []
@@ -168,13 +181,16 @@ def collect(cwd):
             remote_tag = None if out is None else bool(out.strip())
     diff = try_git(["diff", upstream or "HEAD", "--", "CHANGELOG.md"], root) or ""
     unpushed = (try_git(["rev-list", "@{u}..HEAD"], root) or "").split() if upstream else []
+    cloud = is_cloud() if cloud is None else cloud
+    if cloud:  # the branch's own commits: pushed ones too (the gate is the pull request)
+        unpushed = (try_git(["rev-list", "origin/main..HEAD"], root) or "").split() or unpushed
     try:
         with open(os.path.join(root, "CLAUDE.md"), encoding="utf-8-sig") as f:
             stale = stale_handoff(f.read(), read_tasks(root))
     except OSError:
         stale = []
     return findings(root, status, version, local_tag, remote_tag, claims(diff),
-                    unreviewed_tasks(root, unpushed), stale)
+                    unreviewed_tasks(root, unpushed), stale, cloud)
 
 
 def main():

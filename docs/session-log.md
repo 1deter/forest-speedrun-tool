@@ -2,6 +2,31 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-13 (merge thread, batch 6)
+
+- **2026-12-12 (loop R-0048, chain C-0008 run 2; v0.24.459 + .460
+  released, pre-release, .442-.460 wait for the promote):** confirmed:
+  T-0536 slices 1-2 (official runs: held key starts the clock at
+  control, end at the end button, F12 / second abort refused; site
+  judges start and end from 0.24.459), T-0649 (lit input tiles read).
+  Parked for the author: T-0517 (inventory frame cap: run file or
+  practice, default), T-0512 (dropdowns, 3 revises; code off main, on
+  branch worktree-agent-a59da84736685644b), T-0645 / T-0646 (Bathrobe /
+  Shark / 100% and co-op ends). Author's review: an official abort ends
+  the timed run until the next new game. Next: the chain's next run.
+
+- **2026-12-12 (loop R-0047, chain C-0008 run 1; v0.24.458 released,
+  pre-release, .442-.458 wait for the promote):** confirmed: T-0610
+  (milestone releases: bullets tagged New / Changed / Fixed, `promote.py
+  --since` folds pre-releases into one grouped section, Dev-build
+  evidence `Dev build of <sha>`), T-0623 (new-game start on vanilla's
+  clock, maximumDeltaTime capped during the x10; start-state hash
+  changed). Mocks parked for the author: docs/mocks/T-0512.html (filter
+  dropdowns, 7 questions), docs/mocks/T-0516.html (hold-to-reset fill, 6
+  questions). T-0555 needs the bridge. Inbox I-0053 (loop end vs a parked
+  in-progress task). Next: the author's mock reviews, then the chain's
+  next run.
+
 ## Moved out 2026-12-12 (R-0047 handoff)
 
 - **2026-12-11 (loops R-0044 + R-0045, chain C-0007 runs 1-2; v0.24.456

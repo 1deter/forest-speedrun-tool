@@ -73,6 +73,25 @@ T-0608): progress is work confirmed in game *and* built with quality in
 mind - the cause fixed rather than a quick patch that merely passes, the
 code left cleaner than found; a shortcut is put to the author, never
 taken quietly.
+**The UI pass is a frame-by-frame polish of the default overlay**
+(author, 2026-12-13): step 4 is done as a review of every single UI
+frame of the one default overlay (the fullscreen menu and the HUD), one
+at a time, each polished to a high standard before the next - "focus on
+getting one thing done at a really nice detail and high quality, and
+then we can build off that". The frames, their state and the order:
+[`docs/ui-pass.md`](ui-pass.md) (tracker T-0712). **The search menu and
+the panels mode (the mod-menu style windows) wait until after 1.0**
+(T-0713, held `after v1`; the MODE picker stays hidden, *The fullscreen
+menu as built*): they are built on the polished overlay later.
+**The testing goal** (author, same day, for the exhaustive test T-0227
+and all QA before 1.0): everything sound and bulletproof - reliable
+systems that never change gameplay for the worse against vanilla; the
+tool only adds performance patches and a better speedrunning experience.
+**Dismissed until testing says otherwise** (author, same day): T-0058
+(Tom's native crashes - Tom no longer runs the game, so no feedback
+will come) and T-0029 (Quick load physics parity - maks thought it was
+probably placebo) are closed as wontfix; either is reopened only if the
+exhaustive testing turns something up.
 **Releases by milestone** (author, same day, T-0610; built 2026-12-12 -
 docs/areas/release.md *Milestones*): work is confirmed on Dev builds of main;
 a release is cut at a milestone (the first: the refactor done) as 0.25,
@@ -84,7 +103,8 @@ ideas go to an inbox with a limit on open work (T-0609).
 **After v1:** the bot and knowledge work (paused), T-0046 (maintainability,
 a lighter repo), T-0291 (a light build without the practice tools), T-0293
 (icons for the HUD flags, author 2026-10-11), T-0298 (the overlay built
-into the game's own menus / status, an experiment, author 2026-10-11) and
+into the game's own menus / status, an experiment, author 2026-10-11),
+T-0713 (the search menu and the panels mode, author 2026-12-13) and
 the P4 idea list (TAS, route optimiser, 1v1, the exact
 3D world, research cards).
 
@@ -583,6 +603,21 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   readability). An icon makes them distinct from the game's messages
   (author's ask; builder's pick: the game's "cog" on ON NOW flags,
   "Rewind" on the marker).
+- **A lean HUD by default; the bottom-left lines are sunset** (author,
+  2026-12-13, the UI polish pass, docs/ui-pass.md system 1). Functional
+  minimalism: by default the HUD is the FOREST OVERLAY title line top
+  left and everything else is vanilla; more values are the runner's
+  choice in Edit HUD. The orange / yellow lines in the game's
+  bottom-left message list (ON NOW flags, the practice marker, run
+  mode's NOT VALID line) go: "it just adds more to the screen, but it
+  doesn't really serve that great of a purpose" - they began as a flag
+  on the session, and the run report and the NOT VALID mark at the top
+  now carry that. The small multi-line status text under the title goes
+  too. This replaces *Always-on HUD lines look like the game's own
+  messages* above once the new design is built; until then that entry
+  describes what ships. Still open with the author (ui-pass.md): how a
+  runner is told why a run is not valid, and what a practice session
+  shows in their place (rule 12 keeps a label).
 - **Edit HUD snapping** (author, 2026-10-11, T-0020): a dragged piece (a
   placed value, the column, the splits / results panels) snaps within ~8
   px to the screen's 25 / 50 / 75 % lines and to the other pieces' edges
@@ -1383,7 +1418,8 @@ never used a mod loader), so the install becomes one command. Task T-0529.
     name + version at the left, EDIT HUD at the right in the same size,
     weight and baseline, both 72 units in from their edge.
   - No MODE picker: only the one window until the panels and the search
-    menu are redesigned (inbox I-0032).
+    menu are redesigned - after 1.0 (author, 2026-12-13; T-0713, was
+    inbox I-0032).
   - Tabs at the game's tab size, stepping down when the row does not fit
     (the practice file); the row is centred on a fixed line so the space
     above and below stays even.
@@ -1592,6 +1628,16 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   letters are shown yellow in every match ("a nice little UI touch" he
   liked in the tool's own dropdowns). The earlier rules apply: filter
   line past 6 choices, the first Esc closes the list.
+  Review in game (author, 2026-12-13, T-0701): the chevrons look rough
+  ("lines through them", seen throughout the UI) - one anti-aliased
+  chevron everywhere; an on / off row is a button, so no chevron; keep
+  the game's own rows - no white outline of ours, hover tints the value
+  text only; the display row reads WINDOW MODE with FULLSCREEN /
+  WINDOWED / BORDERLESS (display only, the game's items and indexes stay);
+  T-0698 answered: GHOST BUILDING TINT and LANGUAGE become our dropdowns
+  too (the tint list shows names until the colours are read from the
+  game, never our box over its swatch); the tint's preview colour reads
+  dim since our changes - investigated in T-0701.
 - **Bot finder** (author, 2026-12-12, T-0591): it answers all of spots,
   categories, routes, runs / times and runners; built together with the
   other bot tasks when the bot work resumes; the KSF finder is studied
@@ -1822,3 +1868,23 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   (`PlayerPreferences.AllowEnemiesCreative`, off by default) is not
   forced and not refused; the report names its value. Enemies on is not
   the standard Creative run.
+- **A harness task that changes a gate gets the checker** (author,
+  2026-12-13, T-0715; changes harness.md *Decisions* 2, which left harness
+  tasks to the machine gates). In project mode the hooks, lints, the task
+  file's rules, the workflows, the agent briefs and the skills gate
+  unattended work, and nothing reviewed a change to them. `tasks.py` turns
+  `checker` on when a harness task's commits touch one (`GATE_PATHS`);
+  other harness and docs tasks stay on the machine gates.
+- **The monthly harness review is a read, not a switch-off** (author,
+  2026-12-13, T-0716; changes harness.md 12d). With parallel threads the
+  before / after of five tasks is noise. Each month: `tasks.py stats` for
+  the month against the one before, cloud.md's *Every harness system*
+  walked row by row, and one component named for removal with its reason;
+  the author decides. The switch-off trial stays for a case the author
+  wants measured.
+- **A PC upkeep thread** (author, 2026-12-13: "fine as long as it doesn't
+  interfere with anything the game tester does"). The PC work that needs
+  no game (the full session report, deploy-watch's look, the QA Discord
+  read, the weekly cleanup, the monthly review) has its own thread; it
+  never touches the game, the game's files, the bridge or the tester's
+  checkout (cloud.md *The PC upkeep thread and the tester*).
