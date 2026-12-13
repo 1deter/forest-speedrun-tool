@@ -104,7 +104,7 @@ namespace ForestOverlay.Game
             {
                 // the module stopped drawing: the game's own row titles show (and its ON / OFF choices); drawing again renames them
                 _titlesOn = alive;
-                if (!alive) for (int i = 0; i < Rows.Count; i++) { RestoreTitle(Rows[i]); Rows[i].LastSeen = null; }
+                if (!alive) { for (int i = 0; i < Rows.Count; i++) { RestoreTitle(Rows[i]); Rows[i].LastSeen = null; } UnboostSwatch(); }
             }
             return alive;
         }
@@ -185,6 +185,7 @@ namespace ForestOverlay.Game
             _harmony = null;
             _menu = null;
             for (int i = 0; i < Rows.Count; i++) RestoreTitle(Rows[i]);
+            UnboostSwatch();
             Rows.Clear();
             OpenShut();
         }
@@ -346,57 +347,54 @@ namespace ForestOverlay.Game
         /// Whether row i shows a colour swatch under its value (our box stays off it).
         public static bool Swatch(int i) { return i >= 0 && i < Rows.Count && Rows[i].Swatch; }
 
-        private static int[] _tints;          // the four ghost tints as 0xRRGGBB, once read
-        private static int _tintTried = -999; // the frame of the last failed read (tried again a second later)
-        private static bool _tintLogged;
+        // The ghost tint swatch's two menu-only materials (GhostClearColorMenu on Cube, GhostClearAlphaMenu on
+        // Cube (1)): the ghost shader draws their _TintColor about ten times darker (game-notes), so while our
+        // module draws the menu their colour is raised by OptionRows.SwatchBoost and put back after (T-0710).
+        private static readonly int TintId = Shader.PropertyToID("_TintColor");
+        private static readonly Material[] _swMat = new Material[2];
+        private static readonly Color[] _swWas = new Color[2], _swSet = new Color[2];
+        private static bool _swLogged;
 
-        /// The game's ghost building tints as 0xRRGGBB by GhostTint index, or null while unknown (T-0710).
-        /// PlayerPreferences.Instance.Prefabs.GhostTints (fallback the static Prefabs.Instance), a Color[]:
-        /// what SetGhostTint puts on the swatch cubes' _TintColor, which the ghost shader draws about ten
-        /// times darker (IL + live, 2026-12-13, game-notes). Read once; reflection only until it succeeds.
-        public static int[] TintColours()
+        /// Raises row i's swatch cubes' tint (a swatch row only; called while the row is drawn). The game's own
+        /// SetGhostTint writes the plain colour on a pick: that is seen as a change and boosted again.
+        public static void BoostSwatch(int i)
         {
-            if (_tints != null) return _tints;
-            if (Time.frameCount - _tintTried < 60) return null;
-            _tintTried = Time.frameCount;
-            try
+            if (i < 0 || i >= Rows.Count || !Rows[i].Swatch || Rows[i].Holder == null) return;
+            Transform h = Rows[i].Holder;
+            for (int j = 0; j < 2; j++)
             {
-                object prefabs = null;
-                Type prefs = GameBridge.FindGameType("PlayerPreferences");
-                object inst = prefs == null ? null : MemberValue(prefs, null, "Instance");
-                if (inst != null) prefabs = MemberValue(inst.GetType(), inst, "Prefabs");
-                if (prefabs == null)
+                if (_swMat[j] == null)
                 {
-                    Type pt = GameBridge.FindGameType("TheForest.Utils.Prefabs");
-                    prefabs = pt == null ? null : MemberValue(pt, null, "Instance");
+                    Transform t = h.Find(j == 0 ? "Cube" : "Cube (1)");
+                    Renderer rd = t == null ? null : t.GetComponent<Renderer>();
+                    Material m = rd == null ? null : rd.sharedMaterial;
+                    if (m == null || !m.HasProperty(TintId))
+                    {
+                        if (!_swLogged) { _swLogged = true; _log.LogInfo("OptionMenus: the ghost tint swatch has no _TintColor material, left as the game draws it."); }
+                        continue;
+                    }
+                    _swMat[j] = m;
+                    _swSet[j] = new Color(-1f, -1f, -1f, -1f);
                 }
-                Color[] c = prefabs == null ? null : MemberValue(prefabs.GetType(), prefabs, "GhostTints") as Color[];
-                if (c == null || c.Length == 0)
-                {
-                    if (!_tintLogged) { _tintLogged = true; _log.LogInfo("OptionMenus: the ghost tint colours could not be read yet; the game's own swatch shows."); }
-                    return null;
-                }
-                int[] rgb = new int[c.Length];
-                for (int i = 0; i < c.Length; i++) rgb[i] = OptionRows.Rgb(c[i].r, c[i].g, c[i].b);
-                _tints = rgb;
-                _log.LogInfo("OptionMenus: ghost tint colours read (" + rgb.Length + "), drawn as our own swatch.");
-                return _tints;
-            }
-            catch (Exception ex)
-            {
-                if (!_tintLogged) { _tintLogged = true; _log.LogWarning("OptionMenus: reading the ghost tint colours failed: " + ex.Message); }
-                return null;
+                Color now = _swMat[j].GetColor(TintId);
+                if (now == _swSet[j]) continue;
+                _swWas[j] = now;
+                _swSet[j] = new Color(OptionRows.Boost(now.r), OptionRows.Boost(now.g), OptionRows.Boost(now.b), now.a);
+                _swMat[j].SetColor(TintId, _swSet[j]);
+                if (j == 0) _log.LogInfo("OptionMenus: ghost tint swatch raised x" + OptionRows.SwatchBoost + " (" + now + " -> " + _swSet[j] + ").");
             }
         }
 
-        // A field or property by name (instance when obj is set, else static); null when there is none.
-        private static object MemberValue(Type t, object obj, string name)
+        /// The swatch materials back to the game's colour (the module stopped drawing, or Uninstall).
+        private static void UnboostSwatch()
         {
-            BindingFlags f = (obj == null ? BindingFlags.Static : BindingFlags.Instance) | BindingFlags.Public | BindingFlags.NonPublic;
-            FieldInfo fi = t.GetField(name, f);
-            if (fi != null) return fi.GetValue(obj);
-            PropertyInfo pi = t.GetProperty(name, f);
-            return pi != null && pi.GetIndexParameters().Length == 0 ? pi.GetValue(obj, null) : null;
+            for (int j = 0; j < 2; j++)
+            {
+                Material m = _swMat[j];
+                _swMat[j] = null;
+                if (m == null) continue;
+                try { if (m.GetColor(TintId) == _swSet[j]) m.SetColor(TintId, _swWas[j]); } catch (Exception) { }
+            }
         }
 
         /// Keeps a renamed row's name label (WINDOW MODE) as ours: the game's translation puts its own text

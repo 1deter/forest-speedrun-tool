@@ -127,27 +127,14 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void TheTintListCarriesEachTintsColour()
+        public void TheTintSwatchIsRaisedNotReplaced()
         {
-            // the game's four GhostTints, read live 2026-12-13 (T-0710)
-            int[] rgb = { OptionRows.Rgb(0.796f, 0.796f, 0.796f), OptionRows.Rgb(0f, 0.392f, 0.784f),
-                          OptionRows.Rgb(0.514f, 0f, 0.784f), OptionRows.Rgb(0.254f, 0.784f, 0f) };
-            Assert.Equal(0xCBCBCB, rgb[0]);
-            Assert.Equal(0x0064C8, rgb[1]);
-            DropdownItem[] items = OptionRows.Items("Option - Ghost Tint", new List<string> { "0", "1", "2", "3" }, rgb);
-            Assert.Equal("TINT 2", items[1].Text);
-            Assert.Equal(0x0064C8, items[1].Swatch);
-            Assert.Equal(rgb[3], items[3].Swatch);
-            // unknown colours, or fewer than the choices: no chip
-            Assert.Equal(-1, OptionRows.Items("Option - Ghost Tint", new List<string> { "0", "1" }, null)[0].Swatch);
-            Assert.Equal(-1, OptionRows.Items("Option - Ghost Tint", new List<string> { "0", "1" }, new[] { 0xFF0000 })[1].Swatch);
-        }
-
-        [Fact]
-        public void AColourByteIsClamped()
-        {
-            Assert.Equal(0xFF0000, OptionRows.Rgb(2f, -1f, float.NaN));
-            Assert.Equal(0x000080, OptionRows.Rgb(0f, 0f, 0.5f));
+            // Tint 2's blue (0, 0.392, 0.784): every channel scales by the same factor, so the hue stays (T-0710)
+            Assert.Equal(0f, OptionRows.Boost(0f));
+            Assert.Equal(0.392f * OptionRows.SwatchBoost, OptionRows.Boost(0.392f), 4);
+            Assert.Equal(0f, OptionRows.Boost(float.NaN));
+            Assert.Equal(0f, OptionRows.Boost(-0.5f));
+            Assert.True(OptionRows.SwatchBoost > 1f);
         }
     }
 }

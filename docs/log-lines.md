@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-280 prefixes from 1196 log calls.
+280 prefixes from 1195 log calls.
 
 ## `ActionReaders`
 
@@ -1394,9 +1394,8 @@ Written by OptionMenus.cs; info / warning.
 - warning `OptionMenus: could not read the option menu's rows: <ex.Message>`
 - warning `OptionMenus: could not rename <r.Name>: <ex.Message>`
 - warning `OptionMenus: could not set <..>: <ex.Message>`
-- info `OptionMenus: ghost tint colours read (<rgb.Length>), drawn as our own swatch.`
-- warning `OptionMenus: reading the ghost tint colours failed: <ex.Message>`
-- info `OptionMenus: the ghost tint colours could not be read yet; the game's own swatch shows.`
+- info `OptionMenus: ghost tint swatch raised x<OptionRows.SwatchBoost> (<now> -> <..>).`
+- info `OptionMenus: the ghost tint swatch has no _TintColor material, left as the game draws it.`
 
 ## `Paint`
 

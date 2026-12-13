@@ -25,40 +25,27 @@ namespace ForestOverlay.Data
         /// (DisplayText); the game's strings and indexes are not touched.
         public static DropdownItem[] Items(string rowName, IList<string> choices)
         {
-            return Items(rowName, choices, null);
-        }
-
-        /// The list's items; `swatches` (0xRRGGBB by index, may be shorter or null) puts a colour chip
-        /// before each choice that has one (the ghost tint row, T-0710).
-        public static DropdownItem[] Items(string rowName, IList<string> choices, int[] swatches)
-        {
             if (choices == null) return new DropdownItem[0];
             DropdownItem[] items = new DropdownItem[choices.Count];
-            for (int i = 0; i < items.Length; i++)
-            {
-                items[i] = DropdownItem.Option(DisplayText(rowName, i, choices[i]));
-                if (swatches != null && i < swatches.Length) items[i].Swatch = swatches[i];
-            }
+            for (int i = 0; i < items.Length; i++) items[i] = DropdownItem.Option(DisplayText(rowName, i, choices[i]));
             return items;
         }
 
-        /// A colour (0-1 channels, clamped) as 0xRRGGBB.
-        public static int Rgb(float r, float g, float b)
-        {
-            return (Byte(r) << 16) | (Byte(g) << 8) | Byte(b);
-        }
+        /// How much the ghost tint swatch's _TintColor is raised: the game's shader draws it about ten
+        /// times darker than the setting's colour (game-notes, T-0710); the author wants the game's own
+        /// image, just clearer.
+        public const float SwatchBoost = 3f;
 
-        private static int Byte(float v)
+        /// One colour channel of the swatch raised by SwatchBoost (0 and below stay 0; NaN reads 0).
+        public static float Boost(float v)
         {
-            if (!(v > 0f)) return 0;   // NaN too
-            if (v >= 1f) return 255;
-            return (int)System.Math.Round(v * 255f);
+            return v > 0f ? v * SwatchBoost : 0f;
         }
 
         /// What the row's choice `index` (the game's text `item`) is called on screen. WINDOW MODE:
         /// the display row maps by index (0 fullscreen, 1 windowed, 2 the added borderless; its own
-        /// items read ON / OFF). GHOST BUILDING TINT: its items are 0-3, shown as TINT 1-4 beside a
-        /// chip of the tint's colour when the game's colours were read (T-0710). Every other row: the game's text.
+        /// items read ON / OFF). GHOST BUILDING TINT: its items are 0-3, shown as TINT 1-4 (the
+        /// colours are not known to the plugin, T-0701). Every other row: the game's text.
         public static string DisplayText(string rowName, int index, string item)
         {
             if (IsDisplayRow(rowName))
