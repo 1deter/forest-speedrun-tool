@@ -1621,3 +1621,11 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   T-0645 question 10): Creative is the mode those categories are done in,
   so both allow it (the category's `creative` setting on); the other
   difficulties stay allowed ("I don't think anyone will use them").
+- **Co-op official runs: each player's own clock, the longest counts**
+  (author, 2026-12-13, T-0646 question 1): every player in the team runs
+  the tool and is timed from their own first input; the team's time is
+  the longest of the players' times (the first mover's), which is the
+  rule's "time starts when the first player starts moving" with no
+  network lateness and no reading of other players' positions. It
+  follows for the end (question 3; main's reading, not asked): each
+  plugin stamps the n/n its own screen shows.
