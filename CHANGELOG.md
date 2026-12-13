@@ -9,6 +9,16 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.469 - 2026-12-13
+
+- Changed: The HUD is lean by default: just the title line until you add values in Edit HUD, and practice shows PRACTICE in the title.
+- New: A run that is not valid says why under the run code, PLAY warns you first when something would invalidate the run, and the results list every reason.
+- Changed: The timer is leaner by default and has looks (panel, transparent, compact, clock only); the finish screen names its comparison and scrolls with the arrow keys.
+- New: The current split's delta moves as you run: ahead or behind right now against the comparison's recorded path, blank when you leave it.
+- New: Hold back runs can be switched on from the default menu.
+- Fixed: Boards of speedrun.com-linked categories with several difficulties show their speedrun.com rows again.
+- Fixed: The Deaths tab and Practice Share explain greyed choices.
+
 ## v0.24.468 - 2026-12-13
 
 - Fixed: Closing the overlay with F2 while the game's Options page is open no longer draws the pause menu over it.
