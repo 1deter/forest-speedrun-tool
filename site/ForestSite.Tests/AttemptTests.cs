@@ -1081,7 +1081,7 @@ public sealed class AttemptTests : IDisposable
 
         // The key is nowhere in the database or the admin log.
         foreach (string f in Directory.GetFiles(_data, "forest.db*"))
-            Assert.DoesNotContain("goodkey1", Encoding.Latin1.GetString(File.ReadAllBytes(f)));
+            Assert.DoesNotContain("goodkey1", Encoding.Latin1.GetString(ReadShared(f)));
 
         // Unlinked: the speedrun.com browser loses the runner, and the key no longer signs in.
         Assert.Equal(HttpStatusCode.OK, (await SendWithCookie(HttpMethod.Delete, "/api/src/link", game, null)).StatusCode);
@@ -1093,6 +1093,15 @@ public sealed class AttemptTests : IDisposable
         fake.Down = true;
         Assert.Equal(HttpStatusCode.BadGateway, (await Bare().PostAsJsonAsync("/api/src/signin", new { key = "goodkey1" })).StatusCode);
         Assert.All(fake.Keys, k => Assert.Matches("^(goodkey1|goodkey2|badkey)$", k));
+    }
+
+    /// The database file read while the site still holds it open (Windows: File.ReadAllBytes shares read only and throws IOException on a file a connection has open).
+    private static byte[] ReadShared(string path)
+    {
+        using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        using var ms = new MemoryStream();
+        fs.CopyTo(ms);
+        return ms.ToArray();
     }
 
     /// speedrun.com's /api/v1/profile: goodkey1 = Denis, goodkey2 = Other, anything else 403.

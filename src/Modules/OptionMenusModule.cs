@@ -28,6 +28,8 @@ namespace ForestOverlay.Modules
         private DropdownItem[] _items;
         private GUIContent[] _text = new GUIContent[0];
         private string[] _textFor = new string[0];
+        private float[] _roomFor = new float[0];
+        private readonly GUIContent _probe = new GUIContent();
         private GUIStyle _value;
         private static Texture2D _white;
         private static readonly Color Dark = new Color(0.047f, 0.047f, 0.047f, 1f);
@@ -74,18 +76,19 @@ namespace ForestOverlay.Modules
             WinPx.K = k;
             try
             {
-                // the pending row opens on this frame's first pass; the press / Enter that asked for it
+                // the pending row opens on this frame's first event (no Layout comes while the overlay
+                // skips its layout pass, T-0698); the pending open also lapses by itself in a frame or two; the press / Enter that asked for it
                 // is also an event of this frame, and is not the list's
-                if (e.type == EventType.Layout && OptionMenus.PendingOpen) OpenRow(OptionMenus.TakePending(), k);
+                if (OptionMenus.PendingOpen) OpenRow(OptionMenus.TakePending(), k);
                 bool opening = Time.frameCount == _openFrame;
                 if (opening && (e.type == EventType.MouseDown || e.type == EventType.KeyDown)) { e.Use(); return; }
                 if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape && _dd.IsOpen)
                 {
-                    Dropdown.CloseAll(); _row = -1; e.Use();
+                    Dropdown.CloseAll(); _row = -1; OptionMenus.NoteEscClosed(); e.Use();
                     return;
                 }
                 if (_dd.IsOpen) Dropdown.BeginFrame();
-                if (e.type == EventType.Repaint) DrawBoxes(k);
+                if (e.type == EventType.Repaint && !OptionMenus.NguiPopupOpen()) DrawBoxes(k);
                 if (_dd.IsOpen) PlaceOpen(k);
                 if (_dd.IsOpen)
                 {
@@ -133,7 +136,7 @@ namespace ForestOverlay.Modules
         private void DrawBoxes(float k)
         {
             Styles();
-            if (OptionMenus.Count > _text.Length) { _text = new GUIContent[OptionMenus.Count]; _textFor = new string[OptionMenus.Count]; }
+            if (OptionMenus.Count > _text.Length) { _text = new GUIContent[OptionMenus.Count]; _textFor = new string[OptionMenus.Count]; _roomFor = new float[OptionMenus.Count]; }
             Vector2 m = WinPx.Mouse;
             bool listOpen = _dd.IsOpen;
             for (int i = 0; i < OptionMenus.Count; i++)
@@ -146,16 +149,25 @@ namespace ForestOverlay.Modules
                 Fill(r, Dark);
                 Frame(r, hover ? Hover : Line);
                 string v = OptionMenus.Value(i);
-                if (!ReferenceEquals(v, _textFor[i]))
+                float room = r.width - 48f;
+                if (!ReferenceEquals(v, _textFor[i]) || _roomFor[i] != room)
                 {
+                    // measured once per value change: a long value ends in "..." inside its box
                     _textFor[i] = v;
+                    _roomFor[i] = room;
                     if (_text[i] == null) _text[i] = new GUIContent();
-                    _text[i].text = v ?? "";
+                    _text[i].text = TextCut.Ellipsis(v ?? "", room, Measure);
                 }
                 _value.normal.textColor = hover ? Hover : Color.white;
                 WinPx.Label(new Rect(r.x + 24f, r.y, r.width - 48f, r.height), _text[i], _value);
                 Caret(r, hover ? Hover : new Color(1f, 1f, 1f, 0.7f));
             }
+        }
+
+        private float Measure(string t)
+        {
+            _probe.text = t;
+            return WinPx.CalcSize(_value, _probe).x;
         }
 
         private void Styles()

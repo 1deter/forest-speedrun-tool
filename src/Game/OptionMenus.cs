@@ -60,7 +60,8 @@ namespace ForestOverlay.Game
         private static bool[] _on = new bool[0];
         private static Component _camHandler;
         private static Camera _cam;
-        private static int _pending = -1, _escFrame = -100, _rowsTried = -100;
+        private static int _pending = -1, _pendingFrame = -100, _escFrame = -100, _escClosed = -100, _rowsTried = -100;
+        private static MemberInfo _popupOpen;
         private static bool _escAsked;
 
         /// "on" / why not (the bridge reads it).
@@ -108,6 +109,7 @@ namespace ForestOverlay.Game
                 _target = _toggleType == null ? null : _toggleType.GetField("_target", Any);
                 _items = popup == null ? null : popup.GetField("items", Any);
                 _value = popup == null ? null : popup.GetProperty("value", Any);
+                if (popup != null) _popupOpen = (MemberInfo)popup.GetField("isOpen", Any) ?? popup.GetProperty("isOpen", Any);
                 _corners = _spriteType == null ? null : _spriteType.GetProperty("worldCorners", Any);
                 if (_camType != null)
                 {
@@ -322,7 +324,7 @@ namespace ForestOverlay.Game
                 List<string> items = Items(i);
                 if (items == null || items.Count < 2) return false;
                 if (OptionRows.IsFlip(items.Count)) Set(i, OptionRows.Flipped(Index(i), items.Count), press ? "click" : "Enter");
-                else _pending = i;
+                else { _pending = i; _pendingFrame = Time.frameCount; }
                 return true;
             }
             catch (Exception ex) { _log.LogWarning("OptionMenus: could not open a row: " + ex.Message); return false; }
@@ -337,12 +339,38 @@ namespace ForestOverlay.Game
         }
 
         /// True while a list is waiting to open this frame (the shield stays up).
-        public static bool PendingOpen { get { return _pending >= 0 && Alive(); } }
+        public static bool PendingOpen
+        {
+            get
+            {
+                if (_pending < 0) return false;
+                // a press nobody served within a frame or two is dropped: never a dead menu (the shield goes with it)
+                if (!Alive() || !OptionRows.Fresh(_pendingFrame, Time.frameCount, 2)) { _pending = -1; return false; }
+                return true;
+            }
+        }
+
+        /// True while NGUI's own popup list (the LANGUAGE row) is open: our boxes are not drawn over it.
+        public static bool NguiPopupOpen()
+        {
+            try
+            {
+                if (_popupOpen == null) return false;
+                object v = _popupOpen is FieldInfo ? ((FieldInfo)_popupOpen).GetValue(null) : ((PropertyInfo)_popupOpen).GetValue(null, null);
+                return v is bool && (bool)v;
+            }
+            catch (Exception) { return false; }
+        }
+
+        /// The module closed its list on an Esc key event: the game reads the same Esc a frame later
+        /// (the pause menu's read follows Rewired), and must not take it for its own.
+        public static void NoteEscClosed() { _escClosed = Time.frameCount; }
 
         /// Esc / Back while a list is open belongs to the list: the game's own read says no.
         public static bool EscTaken()
         {
-            if (!ListOpen && _escFrame != Time.frameCount) return false;
+            if (!ListOpen && _escFrame != Time.frameCount && !OptionRows.Fresh(_escClosed, Time.frameCount, 2)) return false;
+            _escClosed = -100;
             _escFrame = Time.frameCount;
             _escAsked = true;
             return true;
