@@ -1134,11 +1134,26 @@ public sealed class AttemptTests : IDisposable
         Assert.Equal("amber", (string)(await AdminGet("/api/attempts/" + AId(10)))["verdict"]);
         string Ids(JsonNode n) => string.Join(",", n.AsArray()[0]!["runs"]!.AsArray().Select(r => (string)r!["id"]));
         Assert.Equal(AId(2) + "," + AId(7), Ids(JsonNode.Parse(await _http.GetStringAsync("/api/official"))!));
+        // T-0484: the admin page lists the amber attempt to approve - not the green or red ones, nor
+        // the two the boards refuse (8, 9) - and the list is the admins' only.
+        var approvals = (await AdminGet("/api/admin/attempts/approvals"))!.AsArray();
+        var a10 = Assert.Single(approvals)!;
+        Assert.Equal((AId(10), "amber", false, "any-normal", 600L), ((string)a10["id"], (string)a10["verdict"], (bool)a10["approved"],
+                                                                     (string)a10["category"], (long)a10["finalTimerMs"]));
+        Assert.Null(a10["approvedBy"]);
+        Assert.Equal("Any% - Normal", (string)a10["categoryName"]);
+        Assert.Equal(HttpStatusCode.Forbidden, (await _http.GetAsync("/api/admin/attempts/approvals")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, await AdminCall(HttpMethod.Post, "/api/admin/attempts/" + AId(10) + "/approve"));
         Assert.True((bool)(await AdminGet("/api/attempts/" + AId(10)))["approved"]);
         Assert.Equal(AId(10) + "," + AId(2), Ids(JsonNode.Parse(await _http.GetStringAsync("/api/official"))!));
+        // Approved: listed as such, with who and when.
+        a10 = Assert.Single((await AdminGet("/api/admin/attempts/approvals"))!.AsArray())!;
+        Assert.True((bool)a10["approved"]);
+        Assert.False(string.IsNullOrEmpty((string)a10["approvedBy"]));
+        Assert.EndsWith("Z", (string)a10["approvedAt"]);
         Assert.Equal(HttpStatusCode.OK, await AdminCall(HttpMethod.Delete, "/api/admin/attempts/" + AId(10) + "/approve"));
         Assert.Equal(AId(2) + "," + AId(7), Ids(JsonNode.Parse(await _http.GetStringAsync("/api/official"))!));
+        Assert.False((bool)Assert.Single((await AdminGet("/api/admin/attempts/approvals"))!.AsArray())!["approved"]);
         // A green one is not approved by hand (it needs none), a red one never.
         Assert.Equal(HttpStatusCode.Conflict, await AdminCall(HttpMethod.Post, "/api/admin/attempts/" + AId(2) + "/approve"));
         Assert.Equal(HttpStatusCode.Conflict, await AdminCall(HttpMethod.Post, "/api/admin/attempts/" + AId(6) + "/approve"));
@@ -1153,6 +1168,39 @@ public sealed class AttemptTests : IDisposable
         // Back to a draft: gone again.
         await PutCategory("any-normal", "Any% - Normal", "draft");
         Assert.Equal("[]", await _http.GetStringAsync("/api/official"));
+    }
+
+    // T-0484 (checker revise): an approved attempt stays on the admin list however many newer runs
+    // came after it, so it can always be taken back.
+    [Fact]
+    public void ForApproval_KeepsAnOldApprovedAttempt_PastTheWindow()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "forest-site-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            long now = Issued;
+            var a = new Attempts(new Store(dir), dir, () => now) { ApprovalRead = 1 };
+            // Online with a late start code: amber, approvable.
+            string n1 = StartOnline(a, Runner, AId(1));
+            Assert.Equal(200, a.Log(Runner, AId(1), FinishedLog(AId(1), "any-normal", 600, nonce: n1, nonceMs: 31_000, endMs: 31_100)).Status);
+            Assert.True(a.Approve(AId(1), "mod").ok);
+            // Two newer amber runs: the window of one holds only the newest.
+            for (int i = 2; i <= 3; i++)
+            {
+                now += 1000;
+                string n = StartOnline(a, Runner, AId(i));
+                Assert.Equal(200, a.Log(Runner, AId(i), FinishedLog(AId(i), "any-normal", 600, nonce: n, nonceMs: 31_000, endMs: 31_100)).Status);
+            }
+            var list = System.Text.Json.JsonSerializer.SerializeToNode(a.ForApproval())!.AsArray();
+            Assert.Equal(new[] { AId(3), AId(1) }, list.Select(x => (string)x!["id"]));
+            Assert.True((bool)list[1]!["approved"]);
+            Assert.Equal("mod", (string)list[1]!["approvedBy"]);
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            try { Directory.Delete(dir, true); } catch { }
+        }
     }
 
     // --- a category's board (T-0545) ------------------------------------------------
