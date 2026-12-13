@@ -708,8 +708,9 @@ namespace ForestOverlay
         // the practice marker and run mode's NOT VALID line "just add more to
         // the screen"; the orange line also sat over the game's BACK button).
         // The practice file's label is PRACTICE in the title (rule 12), drawn
-        // here at the column's corner whenever the HUD does not draw the
-        // title itself: the HUD or all UI hidden, the title value off.
+        // here at the column's corner whenever the HUD is not drawn (the HUD
+        // or all UI hidden); with the HUD up it is always in it
+        // (ModuleHost: PairAlways, whatever the Title switch).
         private bool HudHasTitle()
         {
             HudBuilder hud = _host.Hud;

@@ -619,12 +619,12 @@ namespace ForestOverlay.Core
 
         private Rect RowRect(int i, float y) { return new Rect(_rowX[i], y + _rowLine[i] * 30f, _rowW[i], 26f); }
         private static readonly GUIContent LockedNote = new GUIContent(
-            "Always shown under the column: ON NOW and the practice marker (a recording must show them).");
+            "The run code shows in every run, also with the overlay hidden.");
         private static readonly GUIContent DoneText = new GUIContent("Done");
         private static readonly GUIContent ResetText = new GUIContent("Reset profile");
         private static readonly GUIContent ResetSureText = new GUIContent("Sure?");
         private static readonly GUIContent ResetTip = new GUIContent(
-            "This profile back to the default HUD: every value in the column with its label, the panels, Compact and Text size. " +
+            "This profile back to the default HUD: the title line alone, the panels, Compact and Text size. " +
             "Click twice; there is no undo.");
         private static readonly GUIContent TextText = new GUIContent("Text");
         private static readonly GUIContent TextTip = new GUIContent("Your own text before and after the value, e.g. \"Speed \" or \" u/s\".");

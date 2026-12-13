@@ -108,6 +108,13 @@ namespace ForestOverlay.Core
             PairAt(idx, label, value);
         }
 
+        /// A value shown whatever the runner's switch: the practice file's
+        /// title (T-0739, rule 12's label - always in the HUD).
+        public void PairAlways(string label, string value)
+        {
+            PairAt(HudLines.Find(Source, label), label, value);
+        }
+
         /// A value that rises and falls, with the number it shows: coloured
         /// by its trend when the runner switched that on (T-0023).
         public void Pair(string label, string value, float number)
