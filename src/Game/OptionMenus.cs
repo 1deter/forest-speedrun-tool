@@ -61,7 +61,7 @@ namespace ForestOverlay.Game
         private static Component _camHandler;
         private static Camera _cam;
         private static int _pending = -1, _pendingFrame = -100, _escFrame = -100, _escClosed = -100, _rowsTried = -100;
-        private static MemberInfo _popupOpen;
+        private static Func<bool> _popupOpen;   // UIPopupList.isOpen, bound once (no boxing per frame)
         private static bool _escAsked;
 
         /// "on" / why not (the bridge reads it).
@@ -109,7 +109,13 @@ namespace ForestOverlay.Game
                 _target = _toggleType == null ? null : _toggleType.GetField("_target", Any);
                 _items = popup == null ? null : popup.GetField("items", Any);
                 _value = popup == null ? null : popup.GetProperty("value", Any);
-                if (popup != null) _popupOpen = (MemberInfo)popup.GetField("isOpen", Any) ?? popup.GetProperty("isOpen", Any);
+                if (popup != null)
+                {
+                    FieldInfo openF = popup.GetField("isOpen", Any);
+                    PropertyInfo openP = openF == null ? popup.GetProperty("isOpen", Any) : null;
+                    if (openF != null && openF.IsStatic && openF.FieldType == typeof(bool)) _popupOpen = FastField.Static<bool>(openF);
+                    else if (openP != null && openP.PropertyType == typeof(bool)) _popupOpen = FastField.StaticProperty<bool>(openP);
+                }
                 _corners = _spriteType == null ? null : _spriteType.GetProperty("worldCorners", Any);
                 if (_camType != null)
                 {
@@ -315,6 +321,7 @@ namespace ForestOverlay.Game
             bool press = UnityEngine.Input.GetMouseButtonDown(0);
             bool enter = !press && (UnityEngine.Input.GetKeyDown(KeyCode.Return) || UnityEngine.Input.GetKeyDown(KeyCode.KeypadEnter));
             if (!press && !enter) return false;
+            if (NguiPopupOpen()) return false;   // NGUI's own list (LANGUAGE) is over the rows: the press is its own
             try
             {
                 EnsureRows();
@@ -355,9 +362,7 @@ namespace ForestOverlay.Game
         {
             try
             {
-                if (_popupOpen == null) return false;
-                object v = _popupOpen is FieldInfo ? ((FieldInfo)_popupOpen).GetValue(null) : ((PropertyInfo)_popupOpen).GetValue(null, null);
-                return v is bool && (bool)v;
+                return _popupOpen != null && _popupOpen();
             }
             catch (Exception) { return false; }
         }
