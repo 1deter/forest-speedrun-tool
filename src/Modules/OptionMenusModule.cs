@@ -153,7 +153,10 @@ namespace ForestOverlay.Modules
                     // the game's swatch draws its tint about ten times darker (game-notes): our box covers the row
                     // and shows the tint's own colour as a wide chip, the chevron where every row has it (T-0710)
                     Fill(r, Dark);
-                    float cw = Mathf.Min(120f, r.width - 96f), ch = Mathf.Max(6f, r.height - 18f);
+                    // the game's < > sprites may reach past the box: cover them too (whole pixels, as below)
+                    Rect tb, tf;
+                    if (OptionMenus.ArrowsOf(i, out tb, out tf)) { Fill(Cover(tb, k), Dark); Fill(Cover(tf, k), Dark); }
+                    float cw = Mathf.Clamp(r.width - 96f, r.width * 0.4f, 120f), ch = Mathf.Max(6f, r.height - 18f);
                     Fill(new Rect(Mathf.Round(r.center.x - cw * 0.5f), Mathf.Round(r.center.y - ch * 0.5f), Mathf.Round(cw), Mathf.Round(ch)), Rgb(tints[ti]));
                     Chevron.InBox(r, 28f, hover ? Hover : new Color(1f, 1f, 1f, 0.7f), ChevronDir.Down);
                     continue;

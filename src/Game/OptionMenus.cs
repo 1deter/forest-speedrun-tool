@@ -367,7 +367,7 @@ namespace ForestOverlay.Game
                 if (inst != null) prefabs = MemberValue(inst.GetType(), inst, "Prefabs");
                 if (prefabs == null)
                 {
-                    Type pt = GameBridge.FindGameType("Prefabs");
+                    Type pt = GameBridge.FindGameType("TheForest.Utils.Prefabs");
                     prefabs = pt == null ? null : MemberValue(pt, null, "Instance");
                 }
                 Color[] c = prefabs == null ? null : MemberValue(prefabs.GetType(), prefabs, "GhostTints") as Color[];
