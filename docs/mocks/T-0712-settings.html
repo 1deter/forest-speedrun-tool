@@ -75,6 +75,9 @@
      reports, the update check) and one line on where the rest is; DELETE
      opens a box where a phrase is typed before the button works.
      Kept as today, drawn pre-ticked: the update check (it only fetches).
+     Rev 5a (author): a box names its keys - ESC beside BACK, ENTER
+     beside its action. With that he calls the page mostly done; touches
+     later from runners' feedback.
      Each fact once: no describing paragraph; a row's words say what it
      does. Colours, sizes and spacing follow the frame mock. Names and
      keys are made up where the real ones do not matter. -->
@@ -123,6 +126,7 @@
   .dlg{position:absolute;left:50%;top:330px;transform:translateX(-50%);width:620px;background:#0b0b0b;border:1px solid #333;padding:28px 32px 24px}
   .dlg h4{margin:0 0 18px;font-size:24px;font-weight:500}
   .dlg .st{display:flex;align-items:center;gap:18px;font-size:18px;text-transform:uppercase}
+  .cap{border:1px solid #666;font-size:12px;padding:3px 7px;margin-right:12px;color:var(--dim);vertical-align:2px;font-weight:500}
   .dlg .ft{display:flex;justify-content:space-between;margin-top:26px;font-size:18px;font-weight:500}
   .r.wait,.r.wait .k{color:var(--yellow)}
   .r.clash,.r.clash .k{color:var(--red)}
@@ -210,11 +214,11 @@ function general(s){var out=(s=='signedout'||s=='first'),del=(s=='del1'||s=='del
   +'<div class="r" style="border-top:none"><span>My runs<span class="tag">OTHERS SEE YOUR NAME, TIMES, ROUTE</span></span><span class="ck"></span></div>'
   +'<div class="r"><span>Problem reports<span class="tag">LOGS, SETTINGS, NAME. NO SAVE FILES</span></span><span class="ck"></span></div>'
   +'<div class="r"><span>Check for updates at startup</span><span class="ck on"></span></div>'
-  +'<div class="ft"><span style="color:var(--grey);font-size:14px;letter-spacing:.05em">MORE IN SETTINGS, GENERAL</span><span>CONTINUE</span></div></div>';
+  +'<div class="ft"><span style="color:var(--grey);font-size:14px;letter-spacing:.05em">MORE IN SETTINGS, GENERAL</span><span><span class="cap">ENTER</span>CONTINUE</span></div></div>';
  if(del)h+='<div class="dlg" style="top:270px;width:760px"><h4>Delete my runs from the website?</h4>'
   +'<div style="font-size:16px;color:var(--dim);line-height:24px">Every run and attempt of yours on forest.deter.cloud is removed. This cannot be undone.</div>'
   +'<div class="r" style="margin-top:14px"><span style="color:var(--grey)">Type: delete my runs</span><span class="lnk" style="text-transform:none">'+(s=='del2'?'delete my runs':'delete my')+'<span style="color:var(--yellow)">|</span></span></div>'
-  +'<div class="ft"><span>BACK</span><span style="color:'+(s=='del2'?'var(--red)':'#555')+'">DELETE</span></div></div>';
+  +'<div class="ft"><span><span class="cap">ESC</span>BACK</span><span style="color:'+(s=='del2'?'var(--red)':'#555')+'"><span class="cap"'+(s=='del2'?'':' style="color:#555;border-color:#333"')+'>ENTER</span>DELETE</span></div></div>';
  return h}
 function show(s){
  if(!N[s])s='keys';var q=function(i){return document.getElementById(i)};
