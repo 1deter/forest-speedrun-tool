@@ -377,6 +377,9 @@ namespace ForestOverlay.Core
                 }
             }
 
+            // the game's own Options page is open (title or pause menu): a free widget would sit over its rows,
+            // so they wait until it closes (T-0711; the docked HUD stays in its corner)
+            if (!Editing && ForestOverlay.Game.OptionMenus.MenuOpen) { DrawGuides(e); return; }
             bool any = false;
             for (int i = 0; i < _layout.Widgets.Count; i++)
             {
