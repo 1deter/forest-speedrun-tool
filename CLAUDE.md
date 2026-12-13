@@ -169,8 +169,8 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-13 (project mode: merge thread, batches 1-6; v0.24.466 and
-  .461-.465 released, pre-release, .442-.466 wait for the promote):** checked
+- **2026-12-13 (project mode: merge thread, batches 1-7; v0.24.467 and
+  .461-.466 released, pre-release, .442-.467 wait for the promote):** checked
   cloud PRs merge in batches (one site deploy + one release each; tags
   pushed from the PC, standing go; post-release smoke by the tester).
   Shipped: dropdowns (T-0512, T-0588 game option menus, T-0701), hold to
