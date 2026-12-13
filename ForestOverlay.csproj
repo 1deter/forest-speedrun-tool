@@ -43,6 +43,7 @@
     <DevSources>
       src/GameDumper.cs;
       src/TypeExplorer.cs;
+      src/Data/BridgeChoice.cs;
       src/Data/BridgeCommand.cs;
       src/Data/DumpText.cs;
       src/Data/LiveGuard.cs;
@@ -52,7 +53,11 @@
       src/Data/QaList.cs;
       src/Game/AerialCapture.cs;
       src/Game/AllocationTracker.cs;
-      src/Game/AnimProbe.cs;
+      src/Game/InputInject.cs;
+      src/Game/InputSeam.cs;
+      src/Data/InjectedInputs.cs;
+      src/Data/TasRecording.cs;
+      src/Game/TasInput.cs;
       src/Game/FsmExport.cs;
       src/Game/GameProfiler.cs;
       src/Game/LoadTiming.cs;

@@ -185,7 +185,7 @@ Written by BridgeModule.cs; info.
 ## `Bridge setup`
 
 Meaning: A practice-setup bridge command acted (T-0500): a test spot made, a checkpoint / end set where the player stands, a bridge-made spot and its saved runs deleted, the F2 window opened on a tab or closed.
-Written by BridgeModule.cs, PracticeModule.cs; info.
+Written by BridgeModule.cs, PracticeBridgeModule.cs, PracticeModule.cs; info.
 
 - info `Bridge setup: closed the window.`
 - info `Bridge setup: opened the <..> tab.`
