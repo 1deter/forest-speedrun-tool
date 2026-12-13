@@ -22,7 +22,19 @@
      Two open questions, each a switch above the frame:
      1 where the category list lives (A the row on top, B a column on the
        left, C its own page first);
-     2 the rules (A always shown, B behind a RULES link). -->
+     2 the rules (A always shown, B behind a RULES link).
+     Revision 2 (2026-12-13), after the author's review of rev 1: the list
+     is its own page first (C: "the own page with the record, who it was
+     by, and your best with the amount of runs on it is actually really
+     nice"), so the layout switch is gone. On the list each group's name is
+     now the heading of its own table (rev 1 had a CATEGORIES heading, a
+     column line and a small group line stacked: "as if it was supposed to
+     be an element there"). The category page loses the line under its
+     name (record, runs, my best: the page already shows them). The rules
+     no longer name the difficulty (the DIFFICULTY box says it; set on the
+     website) and stay plain sentences. One open question, a switch: where
+     the rules go - A one grey line under the category's name,
+     B under the picked run, C a full-width block above the board (rev 1). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
@@ -116,7 +128,7 @@
   .lrow:hover { background: rgba(255,255,255,0.06); color: var(--white); }
   .lrow span + span { font-size: 13px; font-weight: 400; }
   .lrow .mine { color: var(--white); } .lrow .none { color: var(--grey); }
-  .lgroup { font-size: 11px; color: var(--grey); letter-spacing: .08em; height: 34px; display: flex; align-items: flex-end; padding: 0 14px 7px; border-top: 1px solid var(--rule); }
+  .lhead b { font-size: 20px; font-weight: 500; color: var(--yellow); letter-spacing: 0; } .lhead { height: 40px; align-items: end; padding-bottom: 9px; } .lhead.second { margin-top: 30px; }
   .crumb { font-size: 13px; font-weight: 500; color: var(--white); letter-spacing: .04em; cursor: pointer; white-space: nowrap; }
   .crumb:hover { color: var(--hover); }
 
@@ -129,20 +141,21 @@
 </style>
 </head>
 <body>
-<h1>Starting a run in as few clicks as possible - mock, revision 1</h1>
+<h1>Starting a run in as few clicks as possible - mock, revision 2</h1>
 <p class="sub">The Runs tab of the fullscreen menu: pick a category, see its board and info, press PLAY; the game loads you in and the timer waits for the start condition.
 Click categories and PLAY in the frame. <span class="mock">Runner names, times, run counts and the rules wording are made up; the categories are speedrun.com's ten.</span></p>
 
-<div class="qbar"><b>1. Where the category list lives</b>
-  <button data-q="lay" data-v="A">A - the row on top (today)</button>
-  <button data-q="lay" data-v="B" class="on">B - a column on the left</button>
-  <button data-q="lay" data-v="C">C - its own page first</button>
-  <span class="rec">B recommended</span></div>
-<div class="qbar"><b>2. The category's rules</b>
-  <button data-q="rules" data-v="shown" class="on">A - always shown</button>
-  <button data-q="rules" data-v="link">B - behind a RULES link</button>
+<div class="qbar"><b>Where the category's rules go</b>
+  <button data-q="rules" data-v="top" class="on">A - one line under the name</button>
+  <button data-q="rules" data-v="right">B - under the picked run</button>
+  <button data-q="rules" data-v="band">C - their own block above the board (revision 1)</button>
   <span class="rec">A recommended</span></div>
-<div id="clicks"></div>
+<div class="qbar"><b>Jump to</b>
+  <button data-go="list">The category list</button>
+  <button data-go="0">Any% (No Explosive Glitch)</button>
+  <button data-go="2">Co-op Any%</button>
+  <button data-go="6">100%</button>
+  <button data-go="7">Bathrobe%</button></div>
 
 <div id="fit"><div id="frame">
   <div id="brand">FOREST OVERLAY <i>V0.24.460</i></div><div id="edit">EDIT HUD</div>
@@ -154,29 +167,34 @@ Click categories and PLAY in the frame. <span class="mock">Runner names, times, 
 </div></div>
 
 <div class="notes">
-<b>The two questions</b>
+<b>Decided (your review of revision 1)</b>
 <ul>
-  <li><b>1. Where the list lives.</b>
-    <b>A</b> is today's tab: the categories as a row of words on top. One click on a category, one on PLAY. With ten categories the row wraps to two lines and has no room for your best time beside each name.
-    <b>B</b> puts the categories in a column on the left, grouped FULL GAME / MISCELLANEOUS, each with your best time; the picked category's page fills the rest. Still one click and PLAY, every category and your times are visible at once, and long names or more categories never push the page around.
-    <b>C</b> is Momentum Mod's shape: a full-width list first (record, your best, number of runs), click one to open its page. It shows the most per category but costs a click more each time you change category, and the board is hidden until you pick.</li>
-  <li><b>2. The rules.</b> <b>A</b> shows the category's start, end and restrictions in a few lines on its page, so a new runner reads them without looking. <b>B</b> keeps the page lighter and opens them from a RULES link.</li>
+  <li>The category list is its own page first: record, who holds it, your best, number of runs. Click a category to open its page; &lsaquo; CATEGORIES goes back.</li>
+  <li>On the list, each group's name is now the heading of its own table, so nothing small and grey is stacked under the column line.</li>
+  <li>The category page has no line under its name; the board already shows the record and your best.</li>
+  <li>The rules stay plain sentences and no longer name the difficulty (the DIFFICULTY box does; it is set on the website).</li>
 </ul>
-<b>The same in every layout</b>
+<b>The open question: where the rules go</b>
 <ul>
-  <li>The last category you picked is remembered, so from opening the menu a run is one click: PLAY.</li>
-  <li>PLAY starts every kind of category: a new game at the picked difficulty and plane spawn, a co-op category's lobby (HOST), and a category with an official save loads that save. A category that cannot be run yet says why where PLAY would be (VR% here, as an example).</li>
+  <li><b>A - one line under the name.</b> The rules run as one grey line right under the category's name: always visible, and they cost the board a single row.</li>
+  <li><b>B - under the picked run.</b> The top stays as light as it can be; the rules are always visible but lower, and the picked run shows fewer splits before it scrolls.</li>
+  <li><b>C - their own block above the board</b> (revision 1). The most prominent, and it costs the board about three rows.</li>
+</ul>
+<b>The same in every version</b>
+<ul>
+  <li>The last category you picked is remembered: opening the Runs tab lands on its page, so a run is one click (PLAY). The list is one click away.</li>
+  <li>PLAY starts every kind of category: a new game at the picked difficulty and plane spawn, a co-op category's lobby (HOST), and a category with an official save loads that save. A category that cannot be run yet says why where PLAY would be (VR% here, as an example, until its research is done).</li>
   <li>DIFFICULTY shows only when the category allows more than one; PLANE SPAWN opens on the suggested spawn.</li>
-  <li>WATCH on the picked run plays its replay; COMPARE sets it as what you race against.</li>
-  <li>After PLAY the menu closes, the game loads, and the timer starts on the category's start condition (the first input unless the category says otherwise).</li>
+  <li>After PLAY the menu closes, the game loads, and the timer starts on the category's start condition.</li>
+  <li>The frame is drawn from the okayed menu by hand for this mock; where it differs from the built menu in small ways, the built menu wins.</li>
 </ul>
 </div>
 
 <script>
 const $ = id => document.getElementById(id);
 const CATS = [
-  { n: "Any% (No Explosive Glitch)", g: 0, wr: "24:51.320", by: "BIRCHWOOD", my: "27:41.300", runs: 214, diff: ["NORMAL","HARD","PEACEFUL"], rules: ["Starts on your first input after the plane crash.", "Ends when the E prompt disappears at the end panel.", "No explosive glitch. Any difficulty except Creative."] },
-  { n: "Any%", g: 0, wr: "9:12.480", by: "KELVINER", my: "11:03.900", runs: 131, diff: ["NORMAL","HARD","PEACEFUL"], rules: ["Starts on your first input after the plane crash.", "Ends when the E prompt disappears at the end panel.", "Every glitch allowed. Any difficulty except Creative."] },
+  { n: "Any% (No Explosive Glitch)", g: 0, wr: "24:51.320", by: "BIRCHWOOD", my: "27:41.300", runs: 214, diff: ["NORMAL","HARD","PEACEFUL"], rules: ["Starts on your first input after the plane crash.", "Ends when the E prompt disappears at the end panel.", "No explosive glitch."] },
+  { n: "Any%", g: 0, wr: "9:12.480", by: "KELVINER", my: "11:03.900", runs: 131, diff: ["NORMAL","HARD","PEACEFUL"], rules: ["Starts on your first input after the plane crash.", "Ends when the E prompt disappears at the end panel.", "Every glitch allowed."] },
   { n: "Co-op Any%", g: 0, wr: "8:40.100", by: "TIMMYRUN + RAFT", my: null, runs: 37, coop: 1, diff: ["NORMAL","HARD","PEACEFUL"], rules: ["Each player is timed from their own first input; the team's time is the longest.", "Ends when your screen shows every player at the end panel (2/2).", "Every player runs the tool."] },
   { n: "Any% Glitchless", g: 0, wr: "31:07.900", by: "LIZARD_TTV", my: "36:20.050", runs: 58, diff: ["NORMAL","HARD","PEACEFUL"], rules: ["Starts on your first input after the plane crash.", "Ends when the E prompt disappears at the end panel.", "No glitches or out of bounds."] },
   { n: "Coop Glitchless Any%", g: 0, wr: "29:44.600", by: "YEW_ANY + STICK42", my: null, runs: 12, coop: 1, diff: ["NORMAL","HARD","PEACEFUL"], rules: ["Each player is timed from their own first input; the team's time is the longest.", "Ends when your screen shows every player at the end panel (2/2).", "No glitches or out of bounds."] },
@@ -188,8 +206,8 @@ const CATS = [
 ];
 const GROUPS = ["FULL GAME", "MISCELLANEOUS"];
 const RUNNERS = ["BIRCHWOOD","KELVINER","TIMMYRUN","CANNIBALMAIN","LIZARD_TTV","RAFT","YEW_ANY","SAPLINGFAN","STICK42"];
-const Q = { lay: "B", rules: "shown" };
-let cat = 0, cpage = "list", rulesOpen = false, clicks = 0;
+const Q = { rules: "top" };
+let cat = 0, cpage = "list";
 
 function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("show"), 2600); }
 function secs(t) { return t.split(":").reduce((a, x) => a * 60 + parseFloat(x), 0); }
@@ -221,57 +239,34 @@ function setup(c) {
   return diff + spawn + `<div class="field">COMPARE TO <div class="dd">MY BEST</div></div>`;
 }
 function playBtn(c) { return c.no ? `<div class="play no">${c.no}</div>` : `<div class="play" id="play">${c.coop ? "HOST" : "PLAY"}</div>`; }
-function rulesBit(c, w) { // the rules by question 2
-  if (Q.rules === "shown") return `<div style="width:${w}px">${rules(c)}</div>`;
-  return `<div style="width:${w}px"><span class="ruleslink" id="rl">RULES ${rulesOpen ? "&#9652;" : "&#9662;"}</span>${rulesOpen ? `<div style="margin-top:8px">${rules(c)}</div>` : ""}</div>`;
-}
-
 function render() {
   const c = CATS[cat], el = $("content"); let h = "";
-  const rh = Q.rules === "shown" || rulesOpen ? c.rules.length * 20 + 22 : 22; // the rules block's height
-  if (Q.lay === "A") {
-    const top = 40 + 40 + 24 + 32 + 14 + rh + 18;
-    h = `<div style="display:flex;gap:34px;align-items:flex-start;min-height:40px"><div class="rowcats">${CATS.map((x, i) => `<span class="${i === cat ? "sel" : ""}" data-c="${i}">${x.n}</span>`).join("")}</div>${playBtn(c)}</div>
-      <div style="display:flex;gap:30px;align-items:center;margin-top:24px;height:32px">${setup(c)}</div>
-      <div style="margin-top:14px">${rulesBit(c, 1278)}</div>
-      <div class="hline" style="margin-top:14px"></div>
-      <div style="display:flex;gap:40px;margin-top:14px"><div style="width:600px">${board(c, Math.max(3, Math.floor((586 - top - 150) / 30)))}</div><div style="flex:1">${picked(c, Math.max(3, Math.floor((586 - top - 150) / 30)))}</div></div>`;
-  } else if (Q.lay === "B") {
-    let col = ""; GROUPS.forEach((g, gi) => { col += `<div class="ghead" style="${gi ? "margin-top:14px" : ""}">${g}</div>` + CATS.map((x, i) => x.g === gi ? `<div class="crow ${i === cat ? "sel" : ""}" data-c="${i}">${x.n}<em>${x.my || ""}</em></div>` : "").join(""); });
-    const n = Math.max(4, Math.floor((586 - 60 - 24 - 32 - 14 - rh - 30 - 150) / 30));
-    h = `<div id="col">${col}</div>
-      <div style="position:absolute;left:380px;top:0;width:898px">
-        <div style="display:flex;align-items:center;gap:30px"><div style="flex:1;min-width:0"><div class="cname">${c.n}</div><div class="cmeta">RECORD ${c.wr} BY ${c.by} &middot; ${c.runs} RUNS${c.my ? " &middot; MY BEST " + c.my : ""}</div></div>${playBtn(c)}</div>
-        <div style="display:flex;gap:30px;align-items:center;margin-top:20px;height:32px">${setup(c)}</div>
-        <div style="margin-top:14px">${rulesBit(c, 898)}</div>
-        <div class="hline" style="margin-top:14px"></div>
-        <div style="display:flex;gap:36px;margin-top:14px"><div style="width:440px">${board(c, n)}</div><div style="flex:1">${picked(c, n)}</div></div>
-      </div>`;
-  } else if (cpage === "list") {
-    let rows = ""; GROUPS.forEach((g, gi) => { rows += `<div class="lgroup">${g}</div>` + CATS.map((x, i) => x.g === gi ? `<div class="lrow" data-c="${i}"><span>${x.n}</span><span>${x.wr}</span><span>${x.by}</span><span class="${x.my ? "mine" : "none"}">${x.my || "NO RUN YET"}</span><span>${x.runs}</span></div>` : "").join(""); });
-    h = `<div class="sect">CATEGORIES</div><div class="lhead"><span>CATEGORY</span><span>RECORD</span><span>BY</span><span>MY BEST</span><span>RUNS</span></div><div class="board">${rows}</div>`;
+  if (cpage === "list") {
+    GROUPS.forEach((g, gi) => {
+      h += `<div class="lhead ${gi ? "second" : ""}"><b>${g}</b><span>RECORD</span><span>BY</span><span>MY BEST</span><span>RUNS</span></div><div class="board">` +
+        CATS.map((x, i) => x.g === gi ? `<div class="lrow" data-c="${i}"><span>${x.n}</span><span>${x.wr}</span><span>${x.by}</span><span class="${x.my ? "mine" : "none"}">${x.my || "NO RUN YET"}</span><span>${x.runs}</span></div>` : "").join("") + `</div>`; });
   } else {
-    const n = Math.max(4, Math.floor((586 - 30 - 60 - 24 - 32 - 14 - rh - 30 - 150) / 30));
-    h = `<div class="crumb" id="crumb">&lsaquo; CATEGORIES</div>
-      <div style="display:flex;align-items:center;gap:30px;margin-top:12px"><div style="flex:1;min-width:0"><div class="cname">${c.n}</div><div class="cmeta">RECORD ${c.wr} BY ${c.by} &middot; ${c.runs} RUNS${c.my ? " &middot; MY BEST " + c.my : ""}</div></div>${playBtn(c)}</div>
-      <div style="display:flex;gap:30px;align-items:center;margin-top:20px;height:32px">${setup(c)}</div>
-      <div style="margin-top:14px">${rulesBit(c, 1278)}</div>
+    const R = Q.rules, rh = c.rules.length * 20 + 22;
+    const top = `<div style="display:flex;align-items:center;gap:30px;margin-top:12px"><div style="flex:1;min-width:0"><div class="cname">${c.n}</div>${R === "top" ? `<div class="rules" style="margin-top:6px;color:var(--grey)">${c.rules.join(" ")}</div>` : ""}</div>${playBtn(c)}</div>
+         <div style="display:flex;gap:30px;align-items:center;margin-top:20px;height:32px">${setup(c)}</div>` + (R === "band" ? `<div style="margin-top:14px">${rules(c)}</div>` : "");
+    const used = 262 + (R === "top" ? 26 : 0) + (R === "band" ? 14 + rh : 0);
+    const n = Math.max(4, Math.floor((586 - used) / 30)), nr = R === "right" ? Math.max(3, n - Math.ceil((rh + 34) / 30)) : n;
+    h = `<div class="crumb" id="crumb">&lsaquo; CATEGORIES</div>${top}
       <div class="hline" style="margin-top:14px"></div>
-      <div style="display:flex;gap:40px;margin-top:14px"><div style="width:600px">${board(c, n)}</div><div style="flex:1">${picked(c, n)}</div></div>`;
+      <div style="display:flex;gap:40px;margin-top:14px"><div style="width:600px">${board(c, n)}</div><div style="flex:1">${picked(c, nr)}${R === "right" ? `<div class="hline" style="margin:18px 0 14px"></div>${rules(c)}` : ""}</div></div>`;
   }
   el.innerHTML = h;
-  $("clicks").textContent = clicks ? `Clicks since you changed the layout: ${clicks}` : "Clicks are counted here as you go, so the layouts can be compared.";
 }
 document.querySelectorAll(".qbar button").forEach(b => b.onclick = () => {
-  Q[b.dataset.q] = b.dataset.v; if (b.dataset.q === "lay") { clicks = 0; cpage = "list"; } rulesOpen = false;
+  if (b.dataset.go !== undefined) { if (b.dataset.go === "list") cpage = "list"; else { cat = +b.dataset.go; cpage = "page"; } return render(); }
+  Q[b.dataset.q] = b.dataset.v; if (cpage === "list") { cpage = "page"; }
   document.querySelectorAll(`.qbar button[data-q="${b.dataset.q}"]`).forEach(x => x.classList.toggle("on", x === b)); render();
 });
 $("frame").addEventListener("click", e => {
   const c = e.target.closest("[data-c]");
-  if (c) { cat = +c.dataset.c; cpage = "page"; rulesOpen = false; clicks++; return render(); }
-  if (e.target.id === "crumb") { cpage = "list"; clicks++; return render(); }
-  if (e.target.id === "rl") { rulesOpen = !rulesOpen; clicks++; return render(); }
-  if (e.target.id === "play") { clicks++; render(); const k = CATS[cat];
+  if (c) { cat = +c.dataset.c; cpage = "page"; return render(); }
+  if (e.target.id === "crumb") { cpage = "list"; return render(); }
+  if (e.target.id === "play") { const k = CATS[cat];
     return toast(k.coop ? "the menu closes and the game's own lobby opens at this difficulty; each player's timer waits for their first input"
       : "the menu closes, the game loads you in, the timer waits for " + (k.rules[0].toLowerCase().includes("first input") ? "your first input" : "the start")); }
 });

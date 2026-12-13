@@ -1648,3 +1648,16 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   (author, 2026-12-13, T-0646 question 4): no second account is arranged
   before the build; the two-player behaviour (the label drawn, a
   client's count, Esc) is first seen when testers try it.
+- **The quick run start: the category list is its own page** (author,
+  2026-12-13, T-0594, `docs/mocks/T-0594.html` rev 1 option C; rev 2
+  holds it): the Runs tab opens a full-width category list - each
+  group's name the heading of its own table, per category the record,
+  who holds it, the runner's best and the number of runs - and a click
+  opens the category's page (name, PLAY, setup dropdowns, board, picked
+  run), with a way back to the list. No line under the category's name
+  repeating the record / runs / best ("typical duplicate AI verbose
+  text": the page already shows them). The rules stay plain sentences
+  and do not name the difficulty (the DIFFICULTY box does; set on the
+  website). Where the rules sit on the page is still open (rev 2's
+  switch). This replaces the category row on top, so T-0690's
+  shrink-then-wrap is no longer needed once this is built.
