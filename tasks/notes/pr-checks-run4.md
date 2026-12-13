@@ -74,3 +74,19 @@ The branch has no T-0646 steps in this note; its tasks/notes/T-0646.md asks for 
 - IL only: a client places the wreck from the host's `PlanePosition` (`SetupCrashedPlane_MP`, `FinalizePlanePosition`). Not seen: a client, the n/n label with two players.
 
 Put back: game closed (no TheForest process), local site stopped by its PIDs, BepInEx/config restored from the full copy (`diff -rq` empty: cfg Url back to forest.deter.cloud, categories.txt, the 3 queued attempts, bridge shots, no run-starts folder), save folder restored (`diff -rq` empty; Slot 3 had been written by the preset save), `HKCU\Software\SKS` imported back (export equal to the backup), Dev build of main (da5a4b8a, both files) redeployed, the game lock freed, the temp worktree removed.
+
+## T-0638 re-check after the fixes (commits 7103b396..dd2928ae, checker accepted)
+
+1. The FAIL: finish one official run on the run-spot category (its run makes
+   the new route), delete `config/ForestOverlay/run-starts/`, restart the
+   game, PLAY: the site's read is `foseg?state=<starthash>` and the save
+   loads (`curl .../api/spots/<id>/foseg?state=<hash>` shows `[startstate]`).
+2. The log's `attempt n started (... (community spot <id>, ...)`.
+3. Site down, no kept copy: the notice reads "Run not started - the site
+   could not be read (...), and this PC has no copy of the category's save."
+4. Site down with a kept copy, during an attempt: F7 resets with
+   `... from the kept copy (the site did not answer this attempt).` and no
+   second wait; PLAY from the page asks the site again.
+5. The bridge's answer to `newrun <run-spot category>` reads "run requested".
+Not changed: the notice drawn over the run code box is the toast's general
+place (upper middle) - every run notice does it; not T-0638's.
