@@ -1582,6 +1582,16 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   letters are shown yellow in every match ("a nice little UI touch" he
   liked in the tool's own dropdowns). The earlier rules apply: filter
   line past 6 choices, the first Esc closes the list.
+  Review in game (author, 2026-12-13, T-0701): the chevrons look rough
+  ("lines through them", seen throughout the UI) - one anti-aliased
+  chevron everywhere; an on / off row is a button, so no chevron; keep
+  the game's own rows - no white outline of ours, hover tints the value
+  text only; the display row reads WINDOW MODE with FULLSCREEN /
+  WINDOWED / BORDERLESS (display only, the game's items and indexes stay);
+  T-0698 answered: GHOST BUILDING TINT and LANGUAGE become our dropdowns
+  too (the tint list shows names until the colours are read from the
+  game, never our box over its swatch); the tint's preview colour reads
+  dim since our changes - investigated in T-0701.
 - **Bot finder** (author, 2026-12-12, T-0591): it answers all of spots,
   categories, routes, runs / times and runners; built together with the
   other bot tasks when the bot work resumes; the KSF finder is studied

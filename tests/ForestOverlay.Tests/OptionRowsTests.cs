@@ -28,12 +28,12 @@ namespace ForestOverlay.Tests
         [Fact]
         public void TheListKeepsTheGamesOrderAndNeverHasHeaders()
         {
-            DropdownItem[] items = OptionRows.Items(new[] { "ON", "OFF", "AUTO" });
+            DropdownItem[] items = OptionRows.Items("Vsync", new[] { "ON", "OFF", "AUTO" });
             Assert.Equal(3, items.Length);
             Assert.Equal("ON", items[0].Text);
             Assert.Equal("AUTO", items[2].Text);
             Assert.False(items[1].Header);
-            Assert.Empty(OptionRows.Items(null));
+            Assert.Empty(OptionRows.Items("Vsync", null));
         }
 
         [Fact]
@@ -56,13 +56,37 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void TheSwatchAndLanguageRowsAreLeftToTheGame()
+        public void TheDisplayRowIsWindowModeWithThreeNamedModesByIndex()
         {
-            Assert.True(OptionRows.LeftToTheGame("Option - Ghost Tint", false));
-            Assert.True(OptionRows.LeftToTheGame("Option - Language", false));
-            Assert.True(OptionRows.LeftToTheGame("Option - Anything", true));
-            Assert.False(OptionRows.LeftToTheGame("Option - Vsync", false));
-            Assert.False(OptionRows.LeftToTheGame(null, false));
+            Assert.True(OptionRows.IsDisplayRow("Option - Fullscreen"));
+            Assert.False(OptionRows.IsDisplayRow("Option - Vsync"));
+            Assert.Equal("WINDOW MODE", OptionRows.Title("Option - Fullscreen"));
+            Assert.Null(OptionRows.Title("Option - Vsync"));
+            DropdownItem[] items = OptionRows.Items("Fullscreen", new[] { "ON", "OFF", "BORDERLESS WINDOWED" });
+            Assert.Equal("FULLSCREEN", items[0].Text);
+            Assert.Equal("WINDOWED", items[1].Text);
+            Assert.Equal("BORDERLESS", items[2].Text);
+            Assert.Equal("ON", OptionRows.DisplayText("Vsync", 0, "ON"));   // other rows keep the game's text
+        }
+
+        [Fact]
+        public void TheTintRowIsNamedTintOneToFourAndLeavesItsSwatchAlone()
+        {
+            Assert.Equal("TINT 1", OptionRows.DisplayText("Ghost Tint", 0, "0"));
+            Assert.Equal("TINT 4", OptionRows.DisplayText("Ghost Tint", 3, "3"));
+            Assert.True(OptionRows.IsSwatchRow("Option - Ghost Tint", false));
+            Assert.True(OptionRows.IsSwatchRow("Option - Anything", true));
+            Assert.False(OptionRows.IsSwatchRow("Option - Language", false));
+            Assert.False(OptionRows.IsSwatchRow(null, false));
+        }
+
+        [Fact]
+        public void OnlyRowsWithMoreThanTwoChoicesShowAChevron()
+        {
+            Assert.False(OptionRows.HasCaret(2));
+            Assert.False(OptionRows.HasCaret(0));
+            Assert.True(OptionRows.HasCaret(3));
+            Assert.True(OptionRows.HasCaret(16));
         }
 
         [Fact]

@@ -34,7 +34,6 @@ namespace ForestOverlay.Modules
         private static Texture2D _white;
         private static readonly Color Dark = new Color(0.047f, 0.047f, 0.047f, 1f);
         private static readonly Color Hover = new Color(1f, 0.93f, 0.55f, 1f);
-        private static readonly Color Line = new Color(1f, 1f, 1f, 0.28f);
 
         public override void Initialise(ModuleContext ctx)
         {
@@ -105,7 +104,7 @@ namespace ForestOverlay.Modules
             System.Collections.Generic.List<string> choices = OptionMenus.Items(row);
             if (choices == null) return;
             _row = row;
-            _items = OptionRows.Items(choices);
+            _items = OptionRows.Items(OptionMenus.Name(row), choices);
             _openChoices = new string[choices.Count];
             choices.CopyTo(_openChoices);
             _dd.SetItems(_items);
@@ -145,9 +144,10 @@ namespace ForestOverlay.Modules
                 if (!OptionMenus.BoxOf(i, out px)) continue;
                 Rect r = new Rect(px.x / k, px.y / k, px.width / k, px.height / k);
                 if (listOpen && i == _row) continue;   // the open list covers its own box
+                OptionMenus.KeepTitle(i);
+                if (OptionMenus.Swatch(i)) continue;   // the colour swatch shows through: nothing of ours over it (T-0699)
                 bool hover = !listOpen && r.Contains(m);
-                Fill(r, Dark);
-                Frame(r, hover ? Hover : Line);
+                Fill(r, Dark);   // the game's own dark box, no outline of ours
                 string v = OptionMenus.Value(i);
                 float room = r.width - 48f;
                 if (!ReferenceEquals(v, _textFor[i]) || _roomFor[i] != room)
@@ -156,11 +156,12 @@ namespace ForestOverlay.Modules
                     _textFor[i] = v;
                     _roomFor[i] = room;
                     if (_text[i] == null) _text[i] = new GUIContent();
-                    _text[i].text = TextCut.Ellipsis(v ?? "", room, Measure);
+                    _text[i].text = TextCut.Ellipsis(OptionRows.DisplayText(OptionMenus.Name(i), OptionMenus.Index(i), v), room, Measure);
                 }
                 _value.normal.textColor = hover ? Hover : Color.white;
                 WinPx.Label(new Rect(r.x + 24f, r.y, r.width - 48f, r.height), _text[i], _value);
-                Caret(r, hover ? Hover : new Color(1f, 1f, 1f, 0.7f));
+                // a two-choice row is a button: it flips on a click, no chevron
+                if (OptionRows.HasCaret(OptionMenus.ChoiceCount(i))) Chevron.InBox(r, 28f, hover ? Hover : new Color(1f, 1f, 1f, 0.7f), ChevronDir.Down);
             }
         }
 
@@ -194,24 +195,6 @@ namespace ForestOverlay.Modules
             Color was = GUI.color;
             GUI.color = c;
             WinPx.DrawTexture(r, _white);
-            GUI.color = was;
-        }
-
-        private static void Frame(Rect r, Color c)
-        {
-            Fill(new Rect(r.x, r.y, r.width, 1f), c);
-            Fill(new Rect(r.x, r.yMax - 1f, r.width, 1f), c);
-            Fill(new Rect(r.x, r.y, 1f, r.height), c);
-            Fill(new Rect(r.xMax - 1f, r.y, 1f, r.height), c);
-        }
-
-        private static void Caret(Rect box, Color c)
-        {
-            Color was = GUI.color;
-            GUI.color = c;
-            float cx = box.xMax - 14f, cy = box.y + box.height * 0.5f - 2f;
-            for (int i = 0; i < 5; i++)
-                WinPx.DrawTexture(new Rect(Mathf.Round(cx) - 4 + i, cy + i, 9 - i * 2, 1f), _white);
             GUI.color = was;
         }
     }

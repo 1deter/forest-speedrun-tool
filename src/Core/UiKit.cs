@@ -637,22 +637,7 @@ namespace ForestOverlay.Core
         private static void DrawChevron(float cx, float cy, bool open)
         {
             if (Event.current == null || Event.current.type != EventType.Repaint) return;
-            Color before = GUI.color;
-            GUI.color = Accent;
-            // Three stacked bars shrinking to a point: a triangle with no texture.
-            if (open)
-            {
-                WinPx.DrawTexture(new Rect(cx - 4f, cy - 2f, 8f, 2f), Texture2D.whiteTexture);
-                WinPx.DrawTexture(new Rect(cx - 3f, cy, 6f, 2f), Texture2D.whiteTexture);
-                WinPx.DrawTexture(new Rect(cx - 1f, cy + 2f, 2f, 2f), Texture2D.whiteTexture);
-            }
-            else
-            {
-                WinPx.DrawTexture(new Rect(cx - 2f, cy - 4f, 2f, 8f), Texture2D.whiteTexture);
-                WinPx.DrawTexture(new Rect(cx, cy - 3f, 2f, 6f), Texture2D.whiteTexture);
-                WinPx.DrawTexture(new Rect(cx + 2f, cy - 1f, 2f, 2f), Texture2D.whiteTexture);
-            }
-            GUI.color = before;
+            Chevron.Draw(cx, cy, 12f, Accent, open ? ChevronDir.Down : ChevronDir.Right);   // anti-aliased (T-0699)
         }
 
         // --- hover tooltip ----------------------------------------------------------

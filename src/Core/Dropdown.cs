@@ -537,16 +537,8 @@ namespace ForestOverlay.Core
             if (_query.Length == 0) WinPx.Label(new Rect(cx + 4f, tr.y, tr.width - 4f, tr.height), FilterHint, _markStyleL);
         }
 
-        // An up-pointing triangle, the open list's pick row.
-        private static void CaretUp(Rect box, Color c)
-        {
-            Color was = GUI.color;
-            GUI.color = c;
-            float cx = box.xMax - DropdownMath.CaretW * 0.5f - 1f, cy = box.y + box.height * 0.5f - 2f;
-            for (int i = 0; i < 5; i++)
-                WinPx.DrawTexture(new Rect(Mathf.Round(cx) - i, cy + i, i * 2 + 1, 1f), _white);
-            GUI.color = was;
-        }
+        // An up-pointing chevron, the open list's pick row (Core/Chevron).
+        private static void CaretUp(Rect box, Color c) { Chevron.InBox(box, DropdownMath.CaretW, c, ChevronDir.Up); }
 
         // --- measuring ---------------------------------------------------------
 
@@ -641,15 +633,7 @@ namespace ForestOverlay.Core
             GUI.color = was;
         }
 
-        // A down-pointing triangle from five 1-unit rows (no glyph: the font may lack one).
-        private static void Caret(Rect box, Color c)
-        {
-            Color was = GUI.color;
-            GUI.color = c;
-            float cx = box.xMax - DropdownMath.CaretW * 0.5f - 1f, cy = box.y + box.height * 0.5f - 2f;
-            for (int i = 0; i < 5; i++)
-                WinPx.DrawTexture(new Rect(Mathf.Round(cx) - (4 - i), cy + i, (4 - i) * 2 + 1, 1f), _white);
-            GUI.color = was;
-        }
+        // A down-pointing chevron (Core/Chevron: anti-aliased, no strips).
+        private static void Caret(Rect box, Color c) { Chevron.InBox(box, DropdownMath.CaretW, c, ChevronDir.Down); }
     }
 }

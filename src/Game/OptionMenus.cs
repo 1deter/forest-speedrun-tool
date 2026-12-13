@@ -41,14 +41,17 @@ namespace ForestOverlay.Game
         {
             public Component Popup, Box;
             public Transform Holder;
-            public string Name;
+            public string Name, Title;
+            public bool Swatch;
+            public Component Label;      // the row's name label (a UILabel), when the row is renamed
         }
 
         private static Harmony _harmony;
         private static ManualLogSource _log;
-        private static Type _toggleType, _spriteType, _camType;
+        private static Type _toggleType, _spriteType, _camType, _labelType;
         private static FieldInfo _target, _items;
-        private static PropertyInfo _value, _corners;
+        private static PropertyInfo _value, _corners, _labelText;
+        private static readonly List<Collider> _shut = new List<Collider>();   // the Language list's collider, off while ours owns the row
         private static Func<object, List<string>> _getItems;
         private static Func<object, string> _getValue;
         private static Func<object, Vector3[]> _getCorners;
@@ -104,6 +107,8 @@ namespace ForestOverlay.Game
                 _toggleType = GameBridge.FindGameType("TheForest.UI.ToggleUIPopupListSelection");
                 _spriteType = GameBridge.FindGameType("UISprite");
                 _camType = GameBridge.FindGameType("UICamera");
+                _labelType = GameBridge.FindGameType("UILabel");
+                _labelText = _labelType == null ? null : _labelType.GetProperty("text", Any);
                 MethodInfo on = menu == null ? null : menu.GetMethod("OnEnable", Any, null, Type.EmptyTypes, null);
                 MethodInfo off = menu == null ? null : menu.GetMethod("OnDisable", Any, null, Type.EmptyTypes, null);
                 _target = _toggleType == null ? null : _toggleType.GetField("_target", Any);
@@ -146,6 +151,8 @@ namespace ForestOverlay.Game
             _harmony = null;
             _menu = null;
             Rows.Clear();
+            for (int i = 0; i < _shut.Count; i++) if (_shut[i] != null) _shut[i].enabled = true;
+            _shut.Clear();
         }
 
         private static HarmonyMethod Hook(string name)
@@ -188,9 +195,21 @@ namespace ForestOverlay.Game
                     Transform bg = holder == null ? null : holder.Find("BG");
                     Component box = bg == null ? null : bg.GetComponent(_spriteType);
                     if (box == null) continue;
-                    // the swatch row and Language wait on T-0698: the game's own arrows / list
-                    if (OptionRows.LeftToTheGame(holder.name, holder.Find("Cube") != null)) continue;
-                    Rows.Add(new Row { Popup = popup, Box = box, Holder = holder, Name = OptionRows.Name(holder.name) });
+                    Row row = new Row { Popup = popup, Box = box, Holder = holder, Name = OptionRows.Name(holder.name) };
+                    row.Swatch = OptionRows.IsSwatchRow(holder.name, holder.Find("Cube") != null);
+                    row.Title = OptionRows.Title(holder.name);
+                    if (row.Title != null && _labelText != null)
+                    {
+                        Transform lt = holder.Find("Label");
+                        row.Label = lt == null ? null : lt.GetComponent(_labelType);
+                    }
+                    // LANGUAGE's own Popup List has its collider on (NGUI's list): ours owns the row, so it is off (T-0699)
+                    if (string.Equals(row.Name, "Language", StringComparison.OrdinalIgnoreCase))
+                    {
+                        Collider c = popup.GetComponent<Collider>();
+                        if (c != null && c.enabled) { c.enabled = false; _shut.Add(c); }
+                    }
+                    Rows.Add(row);
                 }
                 int n = Rows.Count;
                 _x = new float[n]; _y = new float[n]; _w = new float[n]; _h = new float[n]; _on = new bool[n];
@@ -236,12 +255,33 @@ namespace ForestOverlay.Game
             return _cam;
         }
 
+        /// Whether row i shows a colour swatch under its value (our box stays off it).
+        public static bool Swatch(int i) { return i >= 0 && i < Rows.Count && Rows[i].Swatch; }
+
+        /// Keeps a renamed row's name label (WINDOW MODE) as ours: the game's translation puts its own text
+        /// back on a language change or when the menu is enabled, so this is checked while the row is drawn
+        /// and set again when it differs (a string compare, no allocation while it holds).
+        public static void KeepTitle(int i)
+        {
+            if (i < 0 || i >= Rows.Count) return;
+            Row r = Rows[i];
+            if (r.Title == null || r.Label == null) return;
+            try
+            {
+                if (!string.Equals(_labelText.GetValue(r.Label, null) as string, r.Title))
+                    _labelText.SetValue(r.Label, r.Title, null);
+            }
+            catch (Exception ex) { _log.LogWarning("OptionMenus: could not rename " + r.Name + ": " + ex.Message); r.Title = null; }
+        }
+
         public static string Name(int i) { return i >= 0 && i < Rows.Count ? Rows[i].Name : "?"; }
 
         public static List<string> Items(int i)
         {
             return i >= 0 && i < Rows.Count ? _getItems(Rows[i].Popup) : null;
         }
+
+        public static int ChoiceCount(int i) { List<string> l = Items(i); return l == null ? 0 : l.Count; }
 
         /// The row's current choice (the game's text), null when none.
         public static string Value(int i)
