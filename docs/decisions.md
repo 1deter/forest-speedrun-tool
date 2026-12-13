@@ -1485,7 +1485,8 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   typing T in a filter line restarted the checkpoint): with the overlay's
   window open only its own keys fire (open / close, search, a tab, hide
   the overlay); nothing that acts on the game or the run. While text goes
-  into a box or a filter line, no key that types fires at all
+  into a box or a filter line (the live session's reply box too, window
+  open or not), no key that types fires at all
   (`Data/HotkeyGate`). QA mark and dump also still fire: the maker's pick
   (they only write a note or a file), not the author's.
 - **The Runs tab's divider and an empty board** (author, 2026-12-12,

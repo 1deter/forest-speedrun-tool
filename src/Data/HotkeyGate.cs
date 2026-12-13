@@ -8,7 +8,8 @@ namespace ForestOverlay.Data
     // checkpoint; "keybinds don't work in the run menu ... probably not at
     // all"). Pure; Core/HotkeyMap asks it for every key press.
     //
-    //   - window closed: every key, as before;
+    //   - window closed: every key, as before, unless text goes into a box
+    //     (the live session's reply box);
     //   - window open: only the window's own keys (open / close it, search,
     //     open a tab, hide the overlay) and the two that only write a note
     //     or a file (QA mark, dump) - never a key that acts on the game or
@@ -37,9 +38,8 @@ namespace ForestOverlay.Data
         /// May the binding `id` (on a key that types text when `typesText`) fire now?
         public static bool Allows(string id, bool windowOpen, bool typing, bool typesText)
         {
-            if (!windowOpen) return true;
             if (typing && typesText) return false;
-            return WorksWhileOpen(id);
+            return !windowOpen || WorksWhileOpen(id);
         }
 
         /// Unity's KeyCode values (as ints, so this stays pure) of the keys

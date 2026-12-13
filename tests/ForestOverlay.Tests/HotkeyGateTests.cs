@@ -12,7 +12,15 @@ namespace ForestOverlay.Tests
         public void WithTheWindowClosedEveryKeyFires()
         {
             Assert.True(HotkeyGate.Allows("run.restartCheckpoint", false, false, true));
-            Assert.True(HotkeyGate.Allows("run.abort", false, true, true));   // a stale typing flag counts for nothing when closed
+            Assert.True(HotkeyGate.Allows("run.abort", false, false, false));
+        }
+
+        [Fact]
+        public void TypingInABoxOutsideTheWindowHoldsTheKeysThatType()
+        {
+            // the live session's reply box: the window is closed, a letter typed there fires nothing
+            Assert.False(HotkeyGate.Allows("run.restartCheckpoint", false, true, true));
+            Assert.True(HotkeyGate.Allows("run.manualSplit", false, true, false));   // an F-key still works
         }
 
         [Fact]

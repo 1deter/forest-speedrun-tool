@@ -55,6 +55,13 @@ namespace ForestOverlay.Core
         private int _captureFrame = -10;
 
         public void HoldCapture() { _captureFrame = Time.frameCount; }
+
+        // A text box outside the overlay's window (the live session's reply box)
+        // re-asserts this every frame while it has the keys: no key that types
+        // fires then (Data/HotkeyGate). A frame stamp, so it lapses by itself.
+        private int _typingFrame = -10;
+
+        public void HoldTyping() { _typingFrame = Time.frameCount; }
         public void ReleaseCapture() { _captureFrame = -10; }
 
         // The key a rebind just consumed. IMGUI delivers the KeyDown event
@@ -99,6 +106,7 @@ namespace ForestOverlay.Core
         /// while it is open, no key that types while typing).
         public void Dispatch(bool windowOpen, bool typing)
         {
+            typing = typing || Time.frameCount - _typingFrame <= 1;
             if (_swallowed != KeyCode.None && !Input.GetKey(_swallowed))
                 _swallowed = KeyCode.None;
 
