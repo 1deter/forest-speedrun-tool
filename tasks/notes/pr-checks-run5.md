@@ -142,3 +142,30 @@ Set-up needed: the site was dead, so I added two published categories to categor
 
 ## Put back
 Game closed, config / saves mirrored back from the backup (`diff -rq` empty; cfg Url back to forest.deter.cloud, categories.txt, the 3 queued attempts), `HKCU\Software\SKS` imported back (export equal), Dev build of origin/main 1984e296 (both files) deployed, temp worktrees removed, game lock freed.
+
+# Results run 7 (forest-tester, 2026-12-13): PR 21 (T-0639) and PR 22 (T-0709)
+
+Heads tested: PR 21 at 5d588f69 (branch claude/project-thread-hxfhev), PR 22 at 70d66638 (claude/project-thread-72dcfg); both Dev builds report v0.24.464. Set-up: backups first in `%LOCALAPPDATA%\ForestOverlay\backup-run7` (whole BepInEx/config with sent.txt and categories.txt, the saves, the plugins, an `HKCU\Software\SKS` export); the 3 queued attempts (6 files in refused) moved aside; game lock taken. Branch site (Release) on 127.0.0.1:5099, scratch FOREST_DATA, token local-admin (PID 24684, stopped). `[Site] Url` = local site; upload token never read or set. `forest.deter.cloud` lines: 0 in both game logs and both site logs. At the end: game closed, config / saves / registry export restored (`diff -rq` empty, reg export identical, the 6 queued files back), Dev build of origin/main 1984e296 (v0.24.464) deployed, the three temp worktrees removed. Shots: tasks/notes/shots/2026-12-13-run7-*.
+
+Steam: the first launch (PR 21 build) was clean (launcher "Play!" pressed by the tool, bridge up after 15 s). After `game close` Steam kept tracking the dead PID 25984 (gameprocess_log: no "no longer tracking"; LaunchApp failed AppError_16 on 3 tries over ~3 min), so the second launch (PR 22 build) used the EXE FALLBACK (launcher "Play!" pressed, bridge up after 14 s). Steam may still show the game as running; a Steam restart clears it.
+
+## PR 21, T-0639 speedrun.com rows: PASS (steps 1, 2, 5 partly; 3, 4, 6 NOT CHECKED)
+
+- Live poll from this PC (read-only GETs, the site's own): after a minute the site log said `speedrun.com runs: 100: 0 run(s); any-creative: 3 run(s); any-glitchless-creative: 42 run(s); bathrobe: 15 run(s); shark: 11 run(s)` (the 5 categories I published locally; their `src` came from the site's own sync of the presets). The API shape written from the docs held.
+- `board.txt?speedrun=1` of any-glitchless-creative: `board|...|top|42`, `src|1|-|909733|2026-05-31|ydpojxvy|https://www.speedrun.com/the_forest/runs/ydpojxvy|yirequ`, then 909783 sxczurass, 914467 Cheesecake404 ... Bathrobe% and Shark% likewise.
+- Spot check by curl against speedrun.com: `/api/v1/runs/ydpojxvy` = 909.733 s, 2026-05-31, verified, player yirequ, weblink as above; the leaderboard `/leaderboards/w6j5341j/category/02q88072` top 2 = ydpojxvy 909.733, ywoq173m 909.783 = the site's rows 1 and 2 (the LibreWolf window was left on the run's page by the OPEN click).
+- Step 1 (shot run7-pr21-page): Runs tab > ANY% GLITCHLESS - CREATIVE > TOP TIMES: 42 rows, grey SRC after each name, TIME column clear. The category list shows record 15:09.733 by YIREQU, runs 42 (shot -runs). Short names only, so the "..." truncation was not seen.
+- Step 2: picked row heading `#1 YIREQU 2026-05-31` (no SRC there), `15:09.733` large with FINAL TIME ONLY beside, no split table, no COMPARE / WATCH; a real click on OPEN ON SPEEDRUN.COM -> log `Runs tab: speedrun.com run opened - https://www.speedrun.com/the_forest/runs/ydpojxvy.` Not compared: the actions' height against a tool row (no tool row existed).
+- Step 5: RECENT shows `NO RUNS YET.` (no SRC rows; shot -recent). MY RUNS and a several-difficulty category not looked at.
+- Steps 3, 4 (linked runner, SHOW TOOL RUN / SPEEDRUN.COM link) NOT CHECKED: no linked account; and no site run sat beside the SRC rows (the bridge flags attempts, so a tool run would not count) - the site tests cover them. Step 6 (Panels / Search window mode) NOT CHECKED.
+- Note: all 5 categories show as grey NOT IN THE TOOL YET (my minimal PUT had no start / clock keys); the page and board still work.
+
+## PR 22, T-0709 watermark: PASS with one measured difference
+
+Run: Slot 1 loaded through the title screen (OnSlotSelection), PR 22 Dev build, 1920x1080.
+1. PASS: HUD top left reads `FOREST OVERLAY` white, `V0.24.464` grey, one baseline, solid black stroke (shot run7-wm-1-hud). Measured against the F2 title row (run7-wm-1-f2): cap height 13 px in both; but the HUD word is 184 px wide, the F2 title 173 px (about 6 % wider; same font size by height, likely letter spacing). Over bush / forest ground only: sky, snow and cave backgrounds not driven.
+2. PASS: TextSize 10, 16, 24 (shots run7-wm-2-s10 / -s24, montage in the resolutions shot's sibling): the title line stays the same size, the "no timed segment selected" line grows. At size 10 in Edit HUD (shot run7-wm-2-edit10) the outline contains the whole title; the yellow grip sits beside the version, not on it.
+3. PASS: theme Catppuccin Frappe picked by real clicks (window turns blue-violet); with the window closed the title is still white / grey (shot run7-wm-3-frappe-hud).
+4. PASS: `Screen.SetResolution` 1280x720, 1366x768, 2560x1440, 1920x1080: the line is crisp with a ring at each, scaled with the resolution (shots -wm-4-720 / -768 / -1440, montage run7-wm-resolutions-montage). F2 title size at 720 / 768 / 1440 not measured (only 1080).
+5. PASS: F2 title row `FOREST OVERLAY V0.24.464`; key list `Open Forest Overlay` on F2; pause menu entry still `OVERLAY` (shot run7-wm-5-pause); title screen beside BUILD ID reads `FOREST OVERLAY V0.24.464   BUILD ID: 20229486`, not shrunk or overlapping (shot run7-wm-5-title-zoom).
+6. NOT CHECKED: a title line taken out of the column in Edit HUD.
