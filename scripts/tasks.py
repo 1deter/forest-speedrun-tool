@@ -771,9 +771,17 @@ def commit_files(sha):
 
 
 def gate_files(commits, files_of=None):
-    """The gate files (GATE_PATHS) the commits touch; unknown commits touch none."""
+    """The gate files (GATE_PATHS) the commits touch. A commit git cannot read here counts as one
+    (fail closed, like touches_plugin): it is named as `<sha>?`."""
     files_of = files_of or commit_files
-    return sorted(set(f for c in commits for f in (files_of(c) or []) if f.startswith(GATE_PATHS)))
+    out = set()
+    for c in commits:
+        files = files_of(c)
+        if files is None:
+            out.add(c[:8] + "?")
+        else:
+            out.update(f for f in files if f.startswith(GATE_PATHS))
+    return sorted(out)
 
 
 def touches_plugin(commits, files_of=None):
@@ -1486,7 +1494,7 @@ def cmd_set(tasks, a):
         if gates:
             t["checker"] = True
             print("%s changes a gate (%s%s): checker turned on - spawn forest-checker with \"Check %s\" at built "
-                  "(T-0715; `--no-checker` to say it is not a behaviour change)"
+                  "(T-0715; `--no-checker` on the call that sets built to say it is not a behaviour change)"
                   % (t["id"], gates[0], ", ..." if len(gates) > 1 else "", t["id"]), file=sys.stderr)
     set_routing(t, a)
     set_hold(t, a)

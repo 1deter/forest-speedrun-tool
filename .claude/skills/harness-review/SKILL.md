@@ -36,9 +36,16 @@ b. **The inventory**: docs/areas/cloud.md *Every harness system*, row by
    is a finding, like the audit of 2026-12-13.
 c. **One component to remove**: the least proven one (step 1 below), with
    its reason. A harness only grows unless each review names one.
-d. **The author decides** (park it: `tasks.py add ... --needs
-   author-decision`); then step 7's log row, with the decision in place
-   of `open` (`read: keep`, `removed`, `changed: ...`).
+d. **Log the read the same day**, so session-start stops saying `due`:
+   a row in the *Simplification log*, `| YYYY-MM-DD | <component named>
+   | - (a read: nothing switched off) | <what the numbers and the
+   inventory showed> | read: parked T-n |` (never `open`: that word
+   starts the trial's count).
+e. **The author decides**: park it with the question (`tasks.py add
+   "..." --area harness --needs author-decision --question "<the
+   component, why, keep / remove / change>"`). On the answer, do it
+   (step 7) and replace the row's `read: parked T-n` with `read: keep`,
+   `removed` or `changed: ...`, with "(author)".
 
 The switch-off trial below is for a component the author wants measured.
 

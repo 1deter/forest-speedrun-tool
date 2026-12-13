@@ -978,7 +978,14 @@ class GateChecker(unittest.TestCase):
     def test_gate_files(self):
         self.assertEqual(T.gate_files(["a"], lambda c: [".githooks/pre-push", "src/X.cs", "scripts/tasks.py"]),
                          [".githooks/pre-push", "scripts/tasks.py"])
-        self.assertEqual(T.gate_files(["a"], lambda c: None), [])
+        self.assertEqual(T.gate_files(["abcdef0123"], lambda c: None), ["abcdef01?"])  # unknown: fail closed
+
+    def test_built_is_a_trigger_too_and_a_refusal_goes_with_it(self):
+        # the commit was recorded earlier with --no-checker: built looks again unless told on that call
+        self.assertTrue(self.run_set(["scripts/lint.py"], "--status", "built", "--precheck-skip", "test",
+                                     commits=["abc"], evidence=[{"by": "x", "what": "y"}])["checker"])
+        self.assertFalse(self.run_set(["scripts/lint.py"], "--status", "built", "--precheck-skip", "test",
+                                      "--no-checker", commits=["abc"], evidence=[{"by": "x", "what": "y"}])["checker"])
 
 
 class CapAndInbox(unittest.TestCase):
