@@ -857,6 +857,16 @@ section**, apart from the runners' spots.
   the allow-list or an approval changes or two minutes pass (at most 2000 finished runs
   read per category). Tested: `AttemptTests.Official_OnlyPublished_...`;
   the smoke checks the empty answer. Index `attempts_category`.
+- **`GET /api/attempts/<id>/marks.txt`** (T-0644, `Attempts.MarksText`,
+  rate limit `read`, plain text, ETag / 304): the run marks of a finished
+  attempt that is green, or amber and approved (the boards' rule, and not
+  `OfficialRefusal`) - `forest-marks 1`, then `<event name>|<n>|<timer ms>`
+  per mark (`Data/RunMarks`, parsed with the same code). The marks are the
+  log's `mark` lines (`AttemptChain`); a log from before them answers the
+  header alone. Anything else (unknown, unfinished, red, unapproved amber,
+  offline): 404. The parser refuses a line it does not know, so this site
+  deploys before the plugin version that writes `mark` lines. Tested:
+  `AttemptTests.MarksTxt_...`.
 - **The home page** (`app.js` `renderOfficial`): *Official runs* above the
   spots' search (author: placement stays above the spots), one fold per
   category, each row the runner, the date and the best timer, linking to

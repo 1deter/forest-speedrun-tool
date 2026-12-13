@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-278 prefixes from 1102 log calls.
+278 prefixes from 1103 log calls.
 
 ## `ActionReaders`
 
@@ -1880,6 +1880,7 @@ Written by AuditWatch.cs, RunModeModule.Audit.cs; info / warning.
 
 - info `Run audit: <Status>.`
 - warning `Run audit: <t.Name>.<m.Name> not watched: <e.Message>`
+- info `Run audit: <RunMarkLog.Cap> run marks in <_attemptId>; the rest are not kept.`
 - info `Run audit: <_attemptEvents.Count> event line(s) in <_attemptId>'s log.`
 - warning `Run audit: <what> skipped this frame: <e.Message>`
 - info `Run audit: the log was full - <_auditSkipped> event(s) not written.`

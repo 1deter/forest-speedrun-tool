@@ -1030,7 +1030,7 @@ public sealed class AttemptTests : IDisposable
             c.Step(s * 1000L, s * 1000L, true, s, 0, 0);
         }
         if (nonce != null) c.Nonce(nonceMs, nonce);
-        if (marks) { c.Mark(2500, 2400, "cave-enter-cave06", 1); c.Mark(2900, 2800, "cave-exit-cave06", 1); c.Mark(3000, 2900, "cave-enter-cave06", 2); }
+        if (marks) { c.Mark(3010, 2400, "cave-enter-cave06", 1); c.Mark(3020, 2800, "cave-exit-cave06", 1); c.Mark(3030, 2900, "cave-enter-cave06", 2); }
         c.End(endMs, reason, timerMs);
         return c.Text + AttemptChain.ReportMarker + "\n" + (report ?? Report());   // a clean report unless given one
     }
