@@ -1823,7 +1823,7 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   2026-12-12, T-0638): with the run file alone, Play on a category's page
   (T-0594) loads the category's official run save through the game's own
   load; no separate START RUN for run spots is built ahead of it.
-- **100% counts the nature guide for now** (author, 2026-12-13, T-0712 system 5): the list he gave may be an outdated one from the Discord's resources channel, the record holder did the nature guide in practice, and he asked the official Discord. Build with the nature guide counted beside the ruling's list and the To Do List; take it out if the community says it is not required. The passengers are a counter of their own (43 seats), the To Do List's task.
+- **100% is speedrun.com's category rules** (author, 2026-12-13, T-0712 system 5; he read them on the category page, replacing the 2026-12-12 reading that the nature guide and the passenger manifest were not the rule): Normal or Hard mode; crashing the plane; all story items, all unique items, the flashlight and the cooking pot (both non-unique); the survival book's nature guide completed; the passenger manifest completed (43 seats); the To Do List completed ("pending bugginess, but required at this point"). The item list stays the one in `collectibles/100-percent.txt`.
 - **100% lives by the community ruling, exactly** (author, 2026-12-12,
   T-0645 question 5; the full list as the author gave it:
   tasks/notes/T-0645.md): the To Do List plus the "100% Unique
