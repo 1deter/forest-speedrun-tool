@@ -382,7 +382,10 @@ over the bridge, writes docs/confirmed.md), `forest-site` (Sonnet: site/),
 `forest-knowledge` (Sonnet: bot cards + the 👎 queue), `forest-qa` (Haiku:
 the QA Discord), `forest-checker` (Opus, high - author, 2026-10-07; Opus 2026-12-11: the
 only independent review; reviews a built task, *The checker* above),
-`forest-ux` (Sonnet, high; Opus for a full audit, set at spawn - T-0252:
+`forest-advisor` (Fable, high - author 2026-12-12: a read-only second
+opinion on a design decision, a UX call, an architecture choice or a
+review; never for routine build / fix work, never from the loop or chain;
+the author still decides), `forest-ux` (Sonnet, high; Opus for a full audit, set at spawn - T-0252:
 the UX review against `docs/ux.md`; it tours each tab scrolled to its end
 with `open_tab` `scroll_tour`, files findings as tasks and parks design
 choices; never edits code). **Spawn `forest-ux` with "Review T-n" for

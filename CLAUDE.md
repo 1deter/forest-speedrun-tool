@@ -70,6 +70,10 @@ Each with its source and when it can go (rule hygiene, docs/harness.md 3f).
     (`SlotN.deter-backup`) before a test changes it and put it back;
     testers' saves in Downloads are theirs. *(author, 2026-09-25; during
     development)*
+16. **Fable advises on judgement calls only** - a design decision, a UX
+    call, an architecture choice or a review goes to `forest-advisor` (Fable)
+    for a second opinion; routine build / fix work and the unattended loop
+    never call it. The author still decides (rule 5). *(author, 2026-12-12)*
 
 ## Hard runtime facts (do not re-derive)
 
@@ -134,7 +138,7 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 - `harness-review` - monthly, when due: one harness component off for 5 tasks, stats before / after, the author decides.
 
 ## Agents (`.claude/agents/`; when and how: docs/areas/workflow.md *Subagents*)
-`forest-dev`, `forest-researcher` (game internals), `forest-site`, `forest-knowledge` build in their own worktree; `forest-tester` checks in game; `forest-checker` reviews a built task (`Check T-n`); `forest-ux` reviews what a runner sees (`Review T-n`, every UI task; `docs/ux.md`); `forest-qa` the QA Discord; `forest-integrator` merges a batch of branches (`Integrate <branches> onto <target>`). What each costs: `python scripts/agent-cost.py`.
+`forest-dev`, `forest-researcher` (game internals), `forest-site`, `forest-knowledge` build in their own worktree; `forest-tester` checks in game; `forest-checker` reviews a built task (`Check T-n`); `forest-advisor` (Fable) gives a second opinion on a design / UX call or a review (rule 16); `forest-ux` reviews what a runner sees (`Review T-n`, every UI task; `docs/ux.md`); `forest-qa` the QA Discord; `forest-integrator` merges a batch of branches (`Integrate <branches> onto <target>`). What each costs: `python scripts/agent-cost.py`.
 
 ## Where everything else lives
 

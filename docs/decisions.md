@@ -1341,6 +1341,11 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   runs overnight (driver on Opus, medium), with an hourly watchdog that
   resumes it after a usage-limit stop. Re-measure with `agent-cost.py`
   after a week.
+- **Fable as the advisor** (author, 2026-12-12): sessions consult
+  `forest-advisor` (Fable, high, read-only) for design decisions, UX
+  calls, architecture choices and reviews only - not for routine build /
+  fix work, and never from the unattended loop or chain. It recommends;
+  the author still decides (router rule 16).
 - **The fullscreen menu as built** (author, 2026-12-11, T-0622 mock
   revisions 1-10; `docs/mocks/T-0622.html` rev 10 okayed, with THEM
   before the pick on a board run's splits). The frame:
