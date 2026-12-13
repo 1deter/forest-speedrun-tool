@@ -58,6 +58,10 @@ namespace ForestOverlay.Modules
         private const int ColSplit = 0, ColDelta = 1, ColSegment = 2, ColBest = 3, ColSavedLost = 4;
         private static readonly string[] ResColKeys = { "SplitTime", "Delta", "Segment", "BestSegment", "SavedLost" };
         private static readonly string[] ResColNames = { "Split time", "Delta", "Segment time", "Best segment", "Saved / lost" };
+        // A heading wider than its column (every column on, a narrow panel)
+        // takes the short word instead of running into the next (tester run 30).
+        private static readonly string[] ResColShort = { "SPLIT", "DELTA", "SEG", "BEST", "+/-" };
+        private readonly GUIContent[] _resColShort = new GUIContent[ResCols];
         // Lines: best possible time, attempts, PB chance, total playtime, golds.
         private const int ResLines = 5;
         private const int LineGolds = 4;
@@ -182,6 +186,7 @@ namespace ForestOverlay.Modules
                     "Results panel column: " + ResColNames[i] + ".");
                 profiles.RegisterProfileEntry(_resColCfg[i], null);
                 _resColTitles[i] = new GUIContent(ResColNames[i].ToUpperInvariant());
+                _resColShort[i] = new GUIContent(ResColShort[i]);
                 _resColOptionText[i] = new GUIContent(" " + ResColNames[i]);
             }
             for (int i = 0; i < ResLines; i++)
@@ -548,7 +553,8 @@ namespace ForestOverlay.Modules
                     for (int c = 0; c < ResCols; c++)
                     {
                         if (!ColOn(c)) continue;
-                        CrispText.Label(new Rect(cx, y, ColWidth(c), 20f), _resColTitles[c], _resHeading);
+                        GUIContent head = CrispText.CalcSize(_resHeading, _resColTitles[c]).x > ColWidth(c) - 8f ? _resColShort[c] : _resColTitles[c];
+                        CrispText.Label(new Rect(cx, y, ColWidth(c), 20f), head, _resHeading);
                         cx += ColWidth(c);
                     }
                 }

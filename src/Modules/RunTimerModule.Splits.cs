@@ -151,6 +151,7 @@ namespace ForestOverlay.Modules
         private readonly TextMemo _lineText = new TextMemo();
         private string _titleFor, _titleVs, _previousFor;
         private int _titleFrom = -1;
+        private bool _titleHasCompare;
         private bool _previousLive;
         private int _attemptsLineStarted = -1, _attemptsLineCount = -1;
         private int _shownRows;
@@ -697,13 +698,19 @@ namespace ForestOverlay.Modules
             // to the HUD's clock before T-0336).
             int from = running && Run.ResumedFrom >= 0 ? Run.ResumedFrom : -1;
             // The category is the title, the comparison under it (T-0742).
-            if (!ReferenceEquals(Segment.Name, _titleFor) || !string.Equals(compareName, _titleVs) || from != _titleFrom)
+            // Nothing to compare against (a first run): no VS words (tester run 30).
+            bool hasCompare = false;
+            for (int i = 0; i < compare.Length; i++) if (!float.IsNaN(compare[i])) { hasCompare = true; break; }
+            if (!ReferenceEquals(Segment.Name, _titleFor) || !string.Equals(compareName, _titleVs) || from != _titleFrom || hasCompare != _titleHasCompare)
             {
                 _titleFor = Segment.Name;
                 _titleVs = compareName;
                 _titleFrom = from;
+                _titleHasCompare = hasCompare;
                 _catTitle.text = Segment.Name;
-                _vsText.text = TimerLayout.VsLine(compareName, false) + (from >= 0 ? ", FROM CHECKPOINT " + (from + 1) : "");
+                string vs = hasCompare ? TimerLayout.VsLine(compareName, false) : "";
+                string fromText = from >= 0 ? "FROM CHECKPOINT " + (from + 1) : "";
+                _vsText.text = vs.Length > 0 && fromText.Length > 0 ? vs + ", " + fromText : vs + fromText;
             }
             if (_rowColours.Length != rows)
             {
@@ -815,7 +822,7 @@ namespace ForestOverlay.Modules
         private static readonly Color StoppedGrey = new Color(0.62f, 0.62f, 0.62f, 1f);
         // Rows to come: the mock's #b9b9b9, solid so the outline holds over
         // foliage (half alpha measured 1.6:1 there, ux runs 25-28 finding 2).
-        private const float FadeShade = 0.73f;
+        private const float FadeShade = 0.8f;   // the mock's .73 measured 2.3:1 over a lit panel at 1366 (run 30)
 
         private void EnsureTimerStyles()
         {
