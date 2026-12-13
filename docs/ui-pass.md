@@ -123,9 +123,9 @@ check 25's 18 px. Critique by forest-ux and forest-advisor the same day.
 
 | Frame | State | Tasks, mocks |
 |---|---|---|
-| 2.1 The splits panel: rows, timer, docked HUD rows (`Modules/RunTimerModule.Splits`) | todo. Old look. Direction (author, 2026-12-13): the replay viewer's panel (`docs/mocks/T-0545-watch.html`); a transparent version is in `docs/mocks/T-0712-hud.html` rev 3a to compare; backdrop opacity, colours and columns are to be the runner's settings | T-0338, I-0054 |
-| 2.2 After an abort or a finish: what stays on screen and when it clears | todo, a design choice | I-0056 |
-| 2.3 The results panel after a finished run (`Modules/RunResultsModule`) | todo. Old look | T-0526, I-0066 |
+| 2.1 The splits panel: rows, timer, docked HUD rows (`Modules/RunTimerModule.Splits`) | built to mock rev 3c (T-0742), its in-game check next. Direction (author, 2026-12-13): the replay viewer's panel (`docs/mocks/T-0545-watch.html`); a transparent version is in `docs/mocks/T-0712-hud.html` rev 3a to compare; backdrop opacity, colours and columns are to be the runner's settings | T-0338, I-0054 |
+| 2.2 After an abort or a finish: what stays on screen and when it clears | decided (stays until the next run starts; aborted: ABORTED in red, grey clock), built in T-0742 | I-0056, T-0742 |
+| 2.3 The results panel after a finished run (`Modules/RunResultsModule`) | built to mock rev 3c (T-0742), its in-game check next | T-0526, I-0066, T-0742 |
 | 2.4 The hold-to-restart ring at the screen centre (`Core/HoldRing`) | Built to an okayed mock; a re-look only | T-0516, `docs/mocks/T-0516.html` |
 | 2.5 Run lines, ghost and checkpoint labels in the world (practice file) | todo, with 2.1's colours | T-0388, T-0400 |
 
@@ -170,7 +170,10 @@ sent: `docs/mocks/T-0712/livesplit-*.png`). Decided by the author:
 Left to the build (rule 5, wording and keys are not asked per change):
 the default keys for VIEW ON THE WEBSITE and hide / show (F8 is
 `timer.toggle`; the mock's F3 / F4 are placeholders), and what the game
-binds to the arrows. Build: T-0742.
+binds to the arrows. Build: T-0742 (built 2026-12-13): F3 hides / shows
+and F4 opens the website, both free in the game's maps and ours; the game
+binds no arrow key (docs/game-notes.md *The default bindings*), so Up /
+Down scroll. The live delta is its own task, T-0745.
 
 ### 3. Edit HUD
 

@@ -24,6 +24,7 @@ namespace ForestOverlay.Data
         public string Delta;         // vs the comparison
         public string Segment;       // this row alone
         public string SavedLost;     // "saved 0.40" / "lost 1.20" / "even" / ""
+        public string BestSegment;   // the best time for this row alone, this run's counted (T-0742)
         public SplitColour Colour;   // the delta's colour (Gold for a gold)
         public bool Gold;
         public bool Saved;           // SavedLost is a saving
@@ -116,6 +117,8 @@ namespace ForestOverlay.Data
                 r.Delta = SplitTable.Delta(d.Delta, deltaDecimals);
                 r.Segment = SplitTable.Time(d.Segment, timeDecimals);
                 r.SavedLost = SavedLost(d.SegmentDelta, deltaDecimals);
+                float bestSeg = before.BestSegments != null && i < before.BestSegments.Length ? before.BestSegments[i] : float.NaN;
+                r.BestSegment = SplitTable.Time(float.IsNaN(bestSeg) ? d.Segment : float.IsNaN(d.Segment) ? bestSeg : Math.Min(bestSeg, d.Segment), timeDecimals);
                 r.Saved = !float.IsNaN(d.SegmentDelta) && d.SegmentDelta < -Epsilon;
                 r.Lost = !float.IsNaN(d.SegmentDelta) && d.SegmentDelta > Epsilon;
                 r.Colour = d.Colour;

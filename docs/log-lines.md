@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-279 prefixes from 1205 log calls.
+279 prefixes from 1213 log calls.
 
 ## `ActionReaders`
 
@@ -1853,10 +1853,16 @@ Written by PracticeModule.cs, SavestateModule.cs; info / warning.
 
 ## `Results panel`
 
-Meaning: A finished run's results panel: headline and verdict.
-Written by RunResultsModule.cs; info.
+Meaning: The finish screen (results panel): a finished run's headline and verdict, its key hiding / showing it, how many splits it shows, opening the run's page on the website.
+Written by RunResultsModule.cs; info / warning.
 
+- info `Results panel: <..> (key).`
+- info `Results panel: <..> splits shown.`
 - info `Results panel: <_result.Headline> - <_result.Verdict><..>`
+- info `Results panel: hidden (button).`
+- info `Results panel: no page to open - <why>`
+- info `Results panel: opened the run's page on the website.`
+- warning `Results panel: the run's page not opened - <ex.Message>`
 
 ## `Results panel moved to`
 
@@ -2434,9 +2440,11 @@ Written by FrameTimer.cs; info.
 
 ## `Splits panel`
 
-Meaning: The runner picked where the run timer shows in Edit HUD (T-0336): inside the splits panel, or on its own as the HUD's Run timer value (placed under the panel).
+Meaning: The runner set up the timer (splits panel) in Edit HUD: where the run timer shows (T-0336: inside the panel, or on its own as the HUD's Run timer value), its look and its colours (T-0742).
 Written by RunTimerModule.Splits.cs; info.
 
+- info `Splits panel: <..> colour <..>.`
+- info `Splits panel: look <..>.`
 - info `Splits panel: run timer in the panel.`
 - info `Splits panel: run timer on its own (the HUD's Run timer value).`
 

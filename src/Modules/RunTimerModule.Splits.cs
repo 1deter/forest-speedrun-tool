@@ -26,7 +26,7 @@ namespace ForestOverlay.Modules
     {
         private enum Col { Delta, SplitTime, SegmentTime, SegmentDelta, BestSegment, TimeSave, Lrt }
         private const int ColCount = 7;
-        private static readonly string[] ColTitles = { "Delta", "Split", "Segment", "Seg +/-", "Best seg", "Save", "LRT" };
+        private static readonly string[] ColTitles = { "Delta", "Split time", "Segment", "Seg +/-", "Best seg", "Save", "LRT" };
         private static readonly string[] ColOptions =
         {
             "Delta", "Split time", "Segment time", "Segment delta", "Best segment", "Possible time save",
@@ -44,6 +44,9 @@ namespace ForestOverlay.Modules
         private ConfigEntry<bool> _splitsPanel, _timerInPanel;
         private ConfigEntry<float> _panelX, _panelY, _panelWidth, _panelOpacity;
         private ConfigEntry<int> _panelRows;
+        // T-0742 (mock T-0712-timer rev 3c): the look, column headings, the three colours.
+        private ConfigEntry<string> _lookCfg, _aheadCfg, _behindCfg, _goldCfg;
+        private ConfigEntry<bool> _headingsCfg;
         public ConfigEntry<int> TimeDecimals { get; private set; }
         public ConfigEntry<int> DeltaDecimals { get; private set; }
         private readonly ConfigEntry<bool>[] _cols = new ConfigEntry<bool>[ColCount];
@@ -86,7 +89,13 @@ namespace ForestOverlay.Modules
         private readonly GUIContent[] _colTitles = new GUIContent[ColCount];
         private readonly GUIContent[] _colOptionText = new GUIContent[ColCount];
         private readonly GUIContent[] _lineOptionText = new GUIContent[LineCount];
-        private readonly GUIContent _compareTitle = new GUIContent("");
+        // The header (T-0742): the category, the comparison under it, n / total.
+        private readonly GUIContent _catTitle = new GUIContent("");
+        private readonly GUIContent _vsText = new GUIContent("");
+        private readonly GUIContent _countText = new GUIContent("");
+        private int _focusRow, _countFocus = -1, _countRows = -1;
+        private bool[] _rowReached = new bool[0];
+        private string[] _rowNameFrom = new string[0];
         private readonly GUIContent _panelSizeText = new GUIContent("");
         private readonly GUIContent _opacityText = new GUIContent("");
         private int _opacityShown = -1, _sizeShownW = -1, _sizeShownRows = -1;
@@ -157,7 +166,8 @@ namespace ForestOverlay.Modules
             _panelX = c.Bind("Splits", "PanelX", -1f, "Panel position from the left, in pixels (-1 = against the right edge).");
             _panelY = c.Bind("Splits", "PanelY", 140f, "Panel position from the top, in pixels.");
             _panelWidth = c.Bind("Splits", "PanelWidth", 300f, "Panel width in pixels.");
-            _panelRows = c.Bind("Splits", "PanelRows", 12, "Most split rows the panel shows at once (the end is always shown).");
+            _panelRows = c.Bind("Splits", "PanelRows", TimerLayout.DefaultShown,
+                "Splits shown at a time: the rows follow the current split, the last split pinned under them.");
             Times = new float[0];
             LoadsAt = new float[0];
             Unfinished = new List<UnfinishedAttempt>();
@@ -169,26 +179,31 @@ namespace ForestOverlay.Modules
                 "The comparison picked in the Runs tab: Best, Last, Average or BestSegments.");
             Reference savedCmp;
             if (RunsBoard.ParseOwnKind(_compareCfg.Value, out savedCmp)) { ReferenceKind = savedCmp; _prevOwn = savedCmp; }
-            _panelOpacity = c.Bind("Splits", "PanelOpacity", 0.82f, "Opacity of the panel's background, 0 (none) to 1 (solid). The text stays solid.");
+            _panelOpacity = c.Bind("Splits", "PanelOpacity", TimerLayout.DefaultOpacity, "Opacity of the panel's background, 0 (none) to 1 (solid). The text stays solid.");
             _timerInPanel = c.Bind("Splits", "TimerInPanel", true,
                 "The run timer inside the splits panel, as in LiveSplit (false: on its own - the HUD's Run timer value).");
-            bool[] colDefaults = { true, true, false, false, false, false, false };
+            bool[] colDefaults = TimerLayout.ColumnDefaults;
             for (int i = 0; i < ColCount; i++)
             {
                 _cols[i] = c.Bind("Splits", "Column" + (Col)i, colDefaults[i], "Splits column: " + ColOptions[i] + ".");
-                _colTitles[i] = new GUIContent(ColTitles[i]);
+                _colTitles[i] = new GUIContent(ColTitles[i].ToUpperInvariant());
                 _colOptionText[i] = new GUIContent(" " + ColOptions[i]);
             }
-            // PB chance and total playtime are LiveSplit add-ons, not in its
-            // default layout: off until ticked.
-            bool[] lineDefaults = { true, true, true, false, false, false, true, false, false };
+            // The lean default (author, 2026-12-13): no summary line until ticked.
+            bool[] lineDefaults = TimerLayout.LineDefaults;
             for (int i = 0; i < LineCount; i++)
             {
                 _lines2[i] = c.Bind("Splits", "Show" + (Line)i, lineDefaults[i], "Splits summary line: " + LineOptions[i] + ".");
-                _lineLabels[i] = new GUIContent(LineOptions[i]);
+                _lineLabels[i] = new GUIContent(LineOptions[i].ToUpperInvariant());
                 _lineValues[i] = new GUIContent("");
                 _lineOptionText[i] = new GUIContent(" " + LineOptions[i]);
             }
+            _lookCfg = c.Bind("Splits", "Look", "Panel",
+                "The timer's look: Panel (dark backdrop), Transparent (no backdrop, the current split keeps a band), Compact (a right-aligned list) or ClockOnly.");
+            _headingsCfg = c.Bind("Splits", "ColumnHeadings", false, "Headings over the timer's columns.");
+            _aheadCfg = c.Bind("Splits", "ColourAhead", HudTrend.Format(SplitColours.DefaultAhead), "Timer and finish screen: ahead of the comparison (#RRGGBB).");
+            _behindCfg = c.Bind("Splits", "ColourBehind", HudTrend.Format(SplitColours.DefaultBehind), "Timer and finish screen: behind the comparison (#RRGGBB).");
+            _goldCfg = c.Bind("Splits", "ColourGold", HudTrend.Format(SplitColours.DefaultGold), "Timer and finish screen: a best segment (#RRGGBB).");
             RegisterSplitsProfile();
             _runnerName = c.Bind("Runs", "RunnerName", "", "Your name on recorded attempts. Empty = your Steam name.");
             _localRunnerId = c.Bind("Runs", "LocalRunnerId", "", "Your runner id on the website: random, made once, not tied to your Steam account.");
@@ -211,6 +226,11 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < LineCount; i++) profiles.RegisterProfileEntry(_lines2[i], SplitsOptionApplier(_lines2[i]));
             profiles.RegisterProfileEntry(TimeDecimals, SplitsOptionApplier(TimeDecimals));
             profiles.RegisterProfileEntry(DeltaDecimals, SplitsOptionApplier(DeltaDecimals));
+            profiles.RegisterProfileEntry(_lookCfg, SplitsOptionApplier(_lookCfg));
+            profiles.RegisterProfileEntry(_headingsCfg, SplitsOptionApplier(_headingsCfg));
+            profiles.RegisterProfileEntry(_aheadCfg, SplitsOptionApplier(_aheadCfg));
+            profiles.RegisterProfileEntry(_behindCfg, SplitsOptionApplier(_behindCfg));
+            profiles.RegisterProfileEntry(_goldCfg, SplitsOptionApplier(_goldCfg));
             profiles.RegisterProfileEntry(_panelOpacity, delegate (object v)
             {
                 _opacityPending = false;
@@ -341,6 +361,7 @@ namespace ForestOverlay.Modules
             if (_rowsData.Length != rows) _rowsData = new SplitRow[rows];
             _splitsDirty = true;
             _pbChanceDirty = true;
+            _aborted = false;   // the next run started: ABORTED and the stopped clock go
             CloseResults();   // the next run started, or another segment / route
         }
 
@@ -626,7 +647,7 @@ namespace ForestOverlay.Modules
             {
                 _sizeShownW = pw;
                 _sizeShownRows = pr;
-                _panelSizeText.text = pw + " px wide, up to " + pr + " rows";
+                _panelSizeText.text = pw + " px wide, " + pr + " splits shown";
             }
         }
 
@@ -645,10 +666,11 @@ namespace ForestOverlay.Modules
 
             int rows = SplitRows;
             float[] compare = ComparisonSplits();
+            RefreshColours();
             if (Segment == null || Stats == null || compare == null || rows != Times.Length || rows != Stats.Rows)
             {
                 _shownRows = 0;
-                _compareTitle.text = "";
+                _catTitle.text = "";
                 _titleFor = null;   // set again when the table comes back
                 return;
             }
@@ -668,14 +690,22 @@ namespace ForestOverlay.Modules
             // A run resumed from a checkpoint says so here (it was appended
             // to the HUD's clock before T-0336).
             int from = running && Run.ResumedFrom >= 0 ? Run.ResumedFrom : -1;
+            // The category is the title, the comparison under it (T-0742).
             if (!ReferenceEquals(Segment.Name, _titleFor) || !string.Equals(compareName, _titleVs) || from != _titleFrom)
             {
                 _titleFor = Segment.Name;
                 _titleVs = compareName;
                 _titleFrom = from;
-                _compareTitle.text = Segment.Name + "  -  vs " + compareName + (from >= 0 ? "  -  from checkpoint " + (from + 1) : "");
+                _catTitle.text = Segment.Name;
+                _vsText.text = TimerLayout.VsLine(compareName, false) + (from >= 0 ? ", FROM CHECKPOINT " + (from + 1) : "");
             }
-            if (_rowColours.Length != rows) { _rowColours = new SplitColour[rows]; _rowCurrent = new bool[rows]; }
+            if (_rowColours.Length != rows)
+            {
+                _rowColours = new SplitColour[rows];
+                _rowCurrent = new bool[rows];
+                _rowReached = new bool[rows];
+                _rowNameFrom = new string[rows];
+            }
             while (_rowNames.Count < rows) _rowNames.Add(new GUIContent(""));
             while (_cells.Count < rows * ColCount) _cells.Add(new GUIContent(""));
 
@@ -684,11 +714,17 @@ namespace ForestOverlay.Modules
             for (int r = 0; r < rows; r++)
             {
                 SplitRow d = _rowsData[r];
+                // Names in capitals, as the replay viewer's (made only when the name changes).
                 string rowName = Segment.SplitName(r);
-                if (!string.Equals(_rowNames[r].text, rowName)) _rowNames[r].text = rowName;
+                if (!string.Equals(_rowNameFrom[r], rowName))
+                {
+                    _rowNameFrom[r] = rowName;
+                    _rowNames[r].text = rowName != null ? rowName.ToUpperInvariant() : "";
+                }
                 _rowColours[r] = d.Colour;
                 _rowCurrent[r] = d.Current;
                 bool reached = !float.IsNaN(d.Time);
+                _rowReached[r] = reached;
                 // A row not reached shows the comparison's time in its split
                 // and segment columns, as LiveSplit does.
                 int td = TimeDecimals.Value, dd = DeltaDecimals.Value;
@@ -705,6 +741,15 @@ namespace ForestOverlay.Modules
             }
             _shownRows = rows;
             _timerColour = SplitTable.TimerColour(_rowsData, shownTimes, live, elapsed);
+            // Which split the rows follow, and "n / total" beside the category
+            // while the window is cut.
+            _focusRow = ReplayBar.FocusRow(_rowCurrent, shownTimes, rows);
+            if (_focusRow != _countFocus || rows != _countRows)
+            {
+                _countFocus = _focusRow;
+                _countRows = rows;
+                _countText.text = (_focusRow + 1) + " / " + rows;
+            }
 
             int tdl = TimeDecimals.Value, ddl = DeltaDecimals.Value;
             string previous = _lineText.Delta(0, _summary.PreviousSegment, ddl);
@@ -715,7 +760,7 @@ namespace ForestOverlay.Modules
                 // The label says "Live segment"; the number carries nothing (T-0336).
                 _lineValues[(int)Line.Previous].text = previous;
             }
-            _lineLabels[(int)Line.Previous].text = _summary.PreviousLive ? "Live segment" : "Previous segment";
+            _lineLabels[(int)Line.Previous].text = _summary.PreviousLive ? "LIVE SEGMENT" : "PREVIOUS SEGMENT";
             _lineValues[(int)Line.SumOfBest].text = _lineText.Time(1, _summary.SumOfBest, tdl);
             _lineValues[(int)Line.BestPossible].text = _lineText.Time(2, _summary.BestPossible, tdl);
             _lineValues[(int)Line.Pace].text = _lineText.Time(3, _summary.CurrentPace, tdl);
@@ -735,11 +780,98 @@ namespace ForestOverlay.Modules
         }
 
         // --- drawing ---------------------------------------------------------------
+        //
+        // The timer as in the mock (T-0742, docs/mocks/T-0712-timer.html rev
+        // 3c): the category as the title with the comparison under it, the
+        // splits (names in capitals, the current one on a band, the ones to
+        // come faded), the clock under them, then the summary lines the
+        // runner ticked. Four looks (TimerLook): the dark panel, the same
+        // with no backdrop (the current split keeps a dark band), a compact
+        // right-aligned list, the clock alone. Every text has the HUD's dark
+        // outline (CrispText), so the looks without a backdrop read over sky.
 
-        private const float RowH = 18f, TimerH = 34f;
+        private const float RowH = 24f, TimerH = 46f, PadX = 12f, PadTop = 8f;
+        private const float TitleH = 22f, VsH = 14f, HeadingH = 16f, LineH = 20f;
         private const float MinPanelW = 160f, MaxPanelW = 900f;
-        private const int MinPanelRows = 3, MaxPanelRows = 40;
+        private const int MinPanelRows = 2, MaxPanelRows = 40;
         private const float EdgeGrab = 5f, CornerSize = 12f;
+
+        private TimerLook Look { get { return TimerLayout.ParseLook(_lookCfg != null ? _lookCfg.Value : null); } }
+
+        // The timer's own sizes (the shared Styles stay the replay bar's and
+        // the line marks'): rebuilt when the colours change.
+        private GUIStyle _tTitle, _tTitleR, _tVsR, _tAbortedR, _tVs, _tAborted, _tCount, _tName, _tNameDim, _tCell, _tCellDim, _tHeading, _tLineLabel;
+        private GUIStyle[] _tColour, _tColourDim;
+        private int _tStylesFor = -1;
+        private static readonly Color AbortRed = new Color(1f, 0.3f, 0.25f, 1f);
+        private static readonly Color StoppedGrey = new Color(0.62f, 0.62f, 0.62f, 1f);
+        private const float FadeAlpha = 0.5f;
+
+        private void EnsureTimerStyles()
+        {
+            Styles.Ensure();
+            if (_tStylesFor == Styles.ColourVersion && _tTitle != null) return;
+            _tStylesFor = Styles.ColourVersion;
+            _tTitle = UiKit.Style(Styles.Name);
+            _tTitle.fontSize = 17;
+            _tVs = UiKit.Style(Styles.Name);
+            _tVs.fontSize = 11;
+            _tVs.normal.textColor = UiKit.DimColour;
+            _tAborted = UiKit.Style(_tVs);
+            _tAborted.fontStyle = FontStyle.Bold;
+            _tAborted.normal.textColor = AbortRed;
+            _tTitleR = Right(_tTitle);
+            _tVsR = Right(_tVs);
+            _tAbortedR = Right(_tAborted);
+            _tCount = UiKit.Style(_tVs);
+            _tCount.alignment = TextAnchor.MiddleRight;
+            _tName = UiKit.Style(Styles.Name);
+            _tNameDim = Faded(_tName);
+            _tCell = UiKit.Style(Styles.Cell);
+            _tCellDim = Faded(_tCell);
+            _tHeading = UiKit.Style(_tCount);
+            _tHeading.fontSize = 10;
+            _tLineLabel = UiKit.Style(_tVs);
+            _tColour = new GUIStyle[Styles.Colour.Length];
+            _tColourDim = new GUIStyle[Styles.Colour.Length];
+            for (int i = 0; i < _tColour.Length; i++)
+            {
+                _tColour[i] = UiKit.Style(_tCell);
+                _tColour[i].normal.textColor = Styles.Colour[i].normal.textColor;
+                _tColourDim[i] = Faded(_tColour[i]);
+            }
+            _timerStyle = null;   // the clock's colours too
+        }
+
+        private static GUIStyle Right(GUIStyle s)
+        {
+            GUIStyle r = UiKit.Style(s);
+            r.alignment = TextAnchor.MiddleRight;
+            return r;
+        }
+
+        private static GUIStyle Faded(GUIStyle s)
+        {
+            GUIStyle f = UiKit.Style(s);
+            Color c = s.normal.textColor;
+            f.normal.textColor = new Color(c.r, c.g, c.b, c.a * FadeAlpha);
+            return f;
+        }
+
+        // The runner's colours, read again only when a setting changed.
+        private string _aheadSeen, _behindSeen, _goldSeen;
+
+        private void RefreshColours()
+        {
+            if (_aheadCfg == null) return;
+            string a = _aheadCfg.Value, b = _behindCfg.Value, g = _goldCfg.Value;
+            if (ReferenceEquals(a, _aheadSeen) && ReferenceEquals(b, _behindSeen) && ReferenceEquals(g, _goldSeen)) return;
+            _aheadSeen = a;
+            _behindSeen = b;
+            _goldSeen = g;
+            Styles.SetColours(SplitColours.Palette(HudTrend.ParseOr(a, SplitColours.DefaultAhead),
+                HudTrend.ParseOr(b, SplitColours.DefaultBehind), HudTrend.ParseOr(g, SplitColours.DefaultGold)));
+        }
 
         // --- the timer (T-0336) ------------------------------------------------------------
         //
@@ -752,70 +884,105 @@ namespace ForestOverlay.Modules
         /// The clock is drawn in the splits panel (else the HUD's Run timer shows it).
         public bool TimerInPanel
         {
-            get { return _splitsPanel != null && _splitsPanel.Value && _timerInPanel.Value; }
+            get { return _splitsPanel != null && _splitsPanel.Value && (_timerInPanel.Value || Look == TimerLook.ClockOnly); }
         }
 
         private SplitColour _timerColour;
         private readonly char[] _timerChars = new char[TimerText.MaxLength];
         private static readonly GUIContent[] TimerGlyphs = MakeTimerGlyphs();
-        private GUIStyle _timerStyle;
+        private const string ClockGlyphs = "0123456789:.";
+        private GUIStyle _timerStyle, _timerGrey;
         private GUIStyle[] _timerColours;
         private float _timerMeasuredAt = -1f, _digitW, _colonW, _dotW;
+
+        // After the runner's abort (or a reload on death) the timer stays as
+        // it was, undimmed, until the next run starts: ABORTED in red under
+        // the category and the clock stopped, grey, at the abort (author,
+        // 2026-12-13, mock rev 3c).
+        private bool _aborted;
+        private float _abortedAt;
+
+        private void MarkAborted(bool wasRunning, float at)
+        {
+            if (!wasRunning) return;
+            _aborted = true;
+            _abortedAt = at;
+            _splitsDirty = true;
+        }
 
         private static GUIContent[] MakeTimerGlyphs()
         {
             GUIContent[] g = new GUIContent[128];
-            const string chars = "0123456789:.";
-            for (int i = 0; i < chars.Length; i++) g[chars[i]] = new GUIContent(chars[i].ToString());
+            for (int i = 0; i < ClockGlyphs.Length; i++) g[ClockGlyphs[i]] = new GUIContent(ClockGlyphs[i].ToString());
             return g;
         }
 
         /// What the timer shows: the running clock; between runs the time
-        /// of the run whose splits the panel still shows (it finished), as
-        /// LiveSplit keeps it until a reset; else 0.
+        /// of the run whose splits the panel still shows (it finished, or
+        /// was aborted), as LiveSplit keeps it until a reset; else 0.
         public float TimerSeconds(bool running)
         {
             if (_l.WatchingComparison) return _l.WatchClock;   // watching a replay: its time (author, 2026-10-16)
             if (running) return Run.Recorder.Elapsed;
+            if (_aborted) return _abortedAt;
             int n = Times.Length;
             return n > 0 && !float.IsNaN(Times[n - 1]) ? Times[n - 1] : 0f;
+        }
+
+        private void EnsureClockStyle()
+        {
+            if (_timerStyle != null) return;
+            _timerStyle = UiKit.Style(Styles.Cell);
+            _timerStyle.fontSize = 34;
+            _timerStyle.fontStyle = FontStyle.Bold;
+            _timerStyle.alignment = TextAnchor.MiddleCenter;
+            _timerStyle.padding = new RectOffset(0, 0, 0, 0);
+            _timerColours = new GUIStyle[Styles.Colour.Length];
+            for (int i = 0; i < _timerColours.Length; i++)
+            {
+                _timerColours[i] = UiKit.Style(_timerStyle);
+                _timerColours[i].normal.textColor = Styles.Colour[i].normal.textColor;
+            }
+            _timerGrey = UiKit.Style(_timerStyle);
+            _timerGrey.normal.textColor = StoppedGrey;
+            _timerMeasuredAt = -1f;
+        }
+
+        /// The clock's width now (digits in equal cells).
+        private float ClockWidth()
+        {
+            MeasureClock();
+            bool running = Run.Recorder.State == RunRecorder.RunState.Running;
+            int n = TimerText.Write(_timerChars, TimerSeconds(running), TimeDecimals.Value);
+            float total = 0f;
+            for (int i = 0; i < n; i++) total += CharW(_timerChars[i]);
+            return total;
+        }
+
+        private void MeasureClock()
+        {
+            EnsureClockStyle();
+            float f = GUI.matrix.m00;
+            if (f == _timerMeasuredAt) return;
+            _timerMeasuredAt = f;
+            _digitW = 0f;
+            for (char c = '0'; c <= '9'; c++) _digitW = Mathf.Max(_digitW, CrispText.CalcSize(_timerStyle, TimerGlyphs[c]).x);
+            _colonW = CrispText.CalcSize(_timerStyle, TimerGlyphs[':']).x;
+            _dotW = CrispText.CalcSize(_timerStyle, TimerGlyphs['.']).x;
         }
 
         /// The timer right-aligned in (x, y, w): digits in equal cells so
         /// they never shift while it runs.
         private void DrawTimer(float x, float y, float w)
         {
-            if (_timerStyle == null)
-            {
-                // The results panel's headline size: no new size of the
-                // shared font (gotcha 107).
-                _timerStyle = UiKit.Style(Styles.Cell);
-                _timerStyle.fontSize = 26;
-                _timerStyle.fontStyle = FontStyle.Bold;
-                _timerStyle.alignment = TextAnchor.MiddleCenter;
-                _timerStyle.padding = new RectOffset(0, 0, 0, 0);
-                _timerColours = new GUIStyle[Styles.Colour.Length];
-                for (int i = 0; i < _timerColours.Length; i++)
-                {
-                    _timerColours[i] = UiKit.Style(_timerStyle);
-                    _timerColours[i].normal.textColor = Styles.Colour[i].normal.textColor;
-                }
-            }
-            float f = GUI.matrix.m00;
-            if (f != _timerMeasuredAt)
-            {
-                _timerMeasuredAt = f;
-                _digitW = 0f;
-                for (char c = '0'; c <= '9'; c++) _digitW = Mathf.Max(_digitW, CrispText.CalcSize(_timerStyle, TimerGlyphs[c]).x);
-                _colonW = CrispText.CalcSize(_timerStyle, TimerGlyphs[':']).x;
-                _dotW = CrispText.CalcSize(_timerStyle, TimerGlyphs['.']).x;
-            }
-
+            MeasureClock();
+            // Every digit kept in the font's texture at this size (gotcha 107).
+            CrispText.Keep(_timerStyle, ClockGlyphs);
             bool running = Run.Recorder.State == RunRecorder.RunState.Running;
             int n = TimerText.Write(_timerChars, TimerSeconds(running), TimeDecimals.Value);
             float total = 0f;
             for (int i = 0; i < n; i++) total += CharW(_timerChars[i]);
-            GUIStyle st = _timerColours[(int)_timerColour];
+            GUIStyle st = _aborted && !running ? _timerGrey : _timerColours[(int)_timerColour];
             float cx = x + Mathf.Max(0f, w - total);
             for (int i = 0; i < n; i++)
             {
@@ -878,15 +1045,14 @@ namespace ForestOverlay.Modules
                 if (_dragging) EndDrag();   // hidden mid-drag (the edit ended)
                 return;
             }
-            Styles.Ensure();
+            EnsureTimerStyles();
             // Docked HUD values show here while the panel does (T-0338).
             if (Host.Hud.Widgets != null) Host.Hud.Widgets.DockHostFrame = Time.frameCount;
 
+            TimerLook look = Look;
             float w = Mathf.Clamp(PanelWidthNow, MinPanelW, HudUi.VW);
             int rows = PanelRowsNow;
-            // In edit mode the outline is the most rows it will show, so the
-            // bottom edge visibly moves while it is dragged.
-            float h = PanelHeight(rows, editing);
+            float h = real ? TimerBody(0f, 0f, w, rows, look, false) : PlaceholderHeight(w);
             float x, y;
             if (_resizeMode != 0) { x = _resizeX; y = _resizeY; }
             else
@@ -906,19 +1072,15 @@ namespace ForestOverlay.Modules
             if (editing) HandleResize(panel);
             if (_resizeMode == 0) HandleDrag(panel);
 
-            // Opacity on the background only: the text stays readable.
-            Color before = GUI.color;
-            GUI.color = new Color(before.r, before.g, before.b, Mathf.Clamp01(Opacity));
-            WinPx.Box(panel, GUIContent.none, Styles.Panel);
-            GUI.color = before;
-            if (real) DrawSplitsTable(x + 6f, y + 4f, w - 12f, rows, true);
+            if (real) TimerBody(x, y, w, rows, look, true);
             else
             {
-                CrispText.Label(new Rect(x + 6f, y + 4f, w - 12f, RowH), SplitsPanelText, Styles.Title);
-                UiText.Draw(x + 6f, y + 4f + RowH, w - 12f, SplitsPlaceholder, Styles.Placeholder);
+                DrawBackdrop(panel, Opacity);
+                CrispText.Label(new Rect(x + PadX, y + PadTop, w - 2f * PadX, TitleH), SplitsPanelText, _tTitle);
+                UiText.Draw(x + PadX, y + PadTop + TitleH, w - 2f * PadX, SplitsPlaceholder, Styles.Placeholder);
                 // The docked rows sit at the bottom, where a run puts them.
                 int dockedN = DockedRows();
-                if (dockedN > 0) DrawDockedRows(x + 6f, panel.yMax - 4f - dockedN * RowH - 4f, w - 12f);
+                if (dockedN > 0) DrawDockedRows(x + PadX, panel.yMax - 4f - dockedN * RowH - 4f, w - 2f * PadX);
             }
 
             if (editing || _dragging) WinPx.Box(panel, GUIContent.none, UiKit.Outline);
@@ -930,6 +1092,32 @@ namespace ForestOverlay.Modules
             }
         }
 
+        private float PlaceholderHeight(float w)
+        {
+            int docked = DockedRows();
+            return PadTop + TitleH + UiText.Height(w - 2f * PadX, SplitsPlaceholder, Styles.Placeholder) + 8f
+                   + (docked > 0 ? 8f + docked * RowH : 0f);
+        }
+
+        /// The backdrop at `alpha` (opacity on the background only: the text stays solid).
+        private void DrawBackdrop(Rect r, float alpha)
+        {
+            if (alpha <= 0.004f) return;
+            Color before = GUI.color;
+            GUI.color = new Color(before.r, before.g, before.b, Mathf.Clamp01(alpha));
+            WinPx.Box(r, GUIContent.none, Styles.Panel);
+            GUI.color = before;
+        }
+
+        /// A flat band (the current split, separators) in `c`.
+        private static void Band(Rect r, Color c)
+        {
+            if (Event.current == null || Event.current.type != EventType.Repaint) return;
+            Color before = GUI.color;
+            GUI.color = c;
+            WinPx.DrawTexture(r, Texture2D.whiteTexture);
+            GUI.color = before;
+        }
         private void HandleDrag(Rect panel)
         {
             Event e = Event.current;
@@ -1062,25 +1250,6 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Splits panel resized to " + Mathf.RoundToInt(_liveW) + " px, " + _liveRows + " rows.");
         }
 
-        private int VisibleRows(int maxRows)
-        {
-            return maxRows <= 1 || _shownRows <= maxRows ? _shownRows : maxRows;
-        }
-
-        /// `full`: as tall as `maxRows` rows (edit mode), not only the ones
-        /// the current segment has.
-        private float PanelHeight(int maxRows, bool full)
-        {
-            int lines = 0;
-            for (int i = 0; i < LineCount; i++) if (_lines2[i].Value) lines++;
-            int cols = 0;
-            for (int c = 0; c < ColCount; c++) if (_cols[c].Value) cols++;
-            int rows = full ? Mathf.Max(maxRows, VisibleRows(maxRows)) : VisibleRows(maxRows);
-            int docked = DockedRows();
-            return 8f + RowH + (cols > 0 ? RowH : 0f) + rows * RowH + (TimerInPanel ? TimerH : 0f) + (lines > 0 ? 4f + lines * RowH : 0f)
-                   + (docked > 0 ? 4f + docked * RowH : 0f);
-        }
-
         /// How many HUD values the runner docked in the panel (T-0338) that
         /// have something to show now.
         private int DockedRows()
@@ -1132,76 +1301,92 @@ namespace ForestOverlay.Modules
             return y - y0;
         }
 
-        /// The table at (x, y), `w` wide; returns its height. `header` adds
-        /// the column titles.
-        private float DrawSplitsTable(float x, float y, float w, int maxRows, bool header)
+        /// Lays the timer out at (x, y), `w` wide, and returns its height;
+        /// draws only when `draw` (a first pass measures it for the backdrop).
+        private float TimerBody(float x, float y0, float w, int maxRows, TimerLook look, bool draw)
         {
-            float colW = 50f + 6f * Mathf.Max(TimeDecimals.Value, DeltaDecimals.Value);   // 62 at 2 decimals
-            float y0 = y;
+            if (look == TimerLook.ClockOnly)
+            {
+                // The clock alone, in a box as wide as it needs at the panel's right.
+                float bw = Mathf.Min(w, ClockWidth() + 2f * PadX), bh = TimerH + 8f;
+                if (draw)
+                {
+                    Rect box = new Rect(x + w - bw, y0, bw, bh);
+                    DrawBackdrop(box, Opacity);
+                    DrawTimer(box.x + PadX, y0 + 4f, bw - 2f * PadX);
+                }
+                return bh;
+            }
+            bool compact = look == TimerLook.Compact;
+            if (draw)
+            {
+                float full = TimerBody(x, y0, w, maxRows, look, false);
+                if (look == TimerLook.Panel) DrawBackdrop(new Rect(x, y0, w, full), Opacity);
+            }
+            float ix = x + PadX, iw = w - 2f * PadX;
+            float y = y0 + PadTop;
+            int total = _shownRows;
+            int shown = TimerLayout.Shown(maxRows, total);
+            bool windowed = shown < total;
+
+            // The category, the comparison (or ABORTED) under it, n / total while cut.
+            if (draw)
+            {
+                CrispText.Label(new Rect(ix, y, iw, TitleH), _catTitle, compact ? _tTitleR : _tTitle);
+                if (windowed && !compact) CrispText.Label(new Rect(ix, y, iw, TitleH), _countText, _tCount);
+            }
+            y += TitleH;
+            if (draw)
+            {
+                GUIStyle vs = _aborted ? (compact ? _tAbortedR : _tAborted) : (compact ? _tVsR : _tVs);
+                CrispText.Label(new Rect(ix, y, iw, VsH), _aborted ? AbortedText : _vsText, vs);
+                if (windowed && compact) CrispText.Label(new Rect(ix, y, iw, VsH), _countText, _tVs);
+            }
+            y += VsH + 6f;
+            if (draw && !compact) Band(new Rect(x, y - 3f, w, 1f), SeparatorColour);
+
             int cols = 0;
             for (int c = 0; c < ColCount; c++) if (_cols[c].Value) cols++;
-            float nameW = Mathf.Max(60f, w - cols * colW);
+            float colW = 50f + 6f * Mathf.Max(TimeDecimals.Value, DeltaDecimals.Value);   // 62 at 2 decimals
+            float nameW = Mathf.Max(40f, iw - cols * colW);
+            float cellsX = ix + iw - cols * colW;
 
-            CrispText.Label(new Rect(x, y, w, RowH), _compareTitle, Styles.Title);
-            y += RowH;
-
-            if (header && cols > 0)
+            if (_headingsCfg.Value && cols > 0)
             {
-                float cx = x + nameW;
-                for (int c = 0; c < ColCount; c++)
+                if (draw)
                 {
-                    if (!_cols[c].Value) continue;
-                    CrispText.Label(new Rect(cx, y, colW, RowH), _colTitles[c], Styles.Cell);
-                    cx += colW;
+                    float cx = cellsX;
+                    for (int c = 0; c < ColCount; c++)
+                    {
+                        if (!_cols[c].Value) continue;
+                        CrispText.Label(new Rect(cx, y, colW, HeadingH), _colTitles[c], _tHeading);
+                        cx += colW;
+                    }
                 }
+                y += HeadingH;
+            }
+
+            int start = TimerLayout.WindowStart(_focusRow, shown, total);
+            for (int k = 0; k < shown; k++)
+            {
+                int r = TimerLayout.RowAt(k, start, shown, total);
+                if (windowed && k == shown - 1)
+                {
+                    // The last split, pinned under a line.
+                    if (draw && !compact) Band(new Rect(x, y + 1f, w, 1f), SeparatorColour);
+                    y += 3f;
+                }
+                if (draw && r >= 0 && r < total) DrawTimerRow(r, x, w, ix, iw, y, nameW, cellsX, colW, look);
                 y += RowH;
             }
-
-            // Which rows: all, or a window around the current one with the
-            // end always last.
-            int visible = VisibleRows(maxRows);
-            int start = 0;
-            if (visible < _shownRows)
-            {
-                // Watching a replay, the watched run's rows (not the live run's).
-                float[] focusTimes = _l.WatchingComparison && _watchTimes.Length >= _shownRows ? _watchTimes : Times;
-                int focus = ReplayBar.FocusRow(_rowCurrent, focusTimes, _shownRows);
-                start = Mathf.Clamp(focus - (visible - 2), 0, _shownRows - visible);
-            }
-
-            for (int k = 0; k < visible; k++)
-            {
-                int r = start + k;
-                if (visible < _shownRows && k == visible - 1) r = _shownRows - 1;
-                // LiveSplit's current-split highlight: a bar across the row.
-                if (_rowCurrent[r])
-                {
-                    Color before = GUI.color;
-                    GUI.color = new Color(UiKit.Accent.r, UiKit.Accent.g, UiKit.Accent.b, 0.4f);
-                    WinPx.DrawTexture(new Rect(x - 3f, y, w + 6f, RowH), UiKit.AccentTexture);
-                    GUI.color = before;
-                }
-                GUIStyle nameStyle = _rowCurrent[r] ? Styles.Title : Styles.Name;
-                CrispText.Label(new Rect(x, y, nameW, RowH), _rowNames[r], nameStyle);
-                float cx = x + nameW;
-                for (int c = 0; c < ColCount; c++)
-                {
-                    if (!_cols[c].Value) continue;
-                    GUIStyle st = Styles.Cell;
-                    if (c == (int)Col.Delta || c == (int)Col.SegmentDelta) st = Styles.Colour[(int)_rowColours[r]];
-                    CrispText.Label(new Rect(cx, y, colW, RowH), _cells[r * ColCount + c], st);
-                    cx += colW;
-                }
-                y += RowH;
-            }
-            // Edit mode: the rows the panel has room for but this segment
-            // does not fill stay empty, so the lines sit where they will.
-            if (HudEditing && maxRows > visible) y += (maxRows - visible) * RowH;
+            // Edit mode: the rows the setting has room for but this run does
+            // not fill stay empty, so the bottom edge shows the setting.
+            if (HudEditing && maxRows > shown) y += (maxRows - shown) * RowH;
 
             // LiveSplit's order: the splits, the timer, then the summary lines.
             if (TimerInPanel)
             {
-                DrawTimer(x, y, w);
+                if (draw) DrawTimer(ix, y, iw);
                 y += TimerH;
             }
 
@@ -1209,19 +1394,79 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < LineCount; i++)
             {
                 if (!_lines2[i].Value) continue;
-                if (!any) { y += 4f; any = true; }
-                CrispText.Label(new Rect(x, y, w - 90f, RowH), _lineLabels[i], Styles.Name);
-                GUIStyle st = i == (int)Line.Previous ? Styles.Colour[(int)SplitTable.ColourOf(_summary.PreviousSegment, _summary.PreviousSegment, float.NaN, float.NaN)] : Styles.Cell;
-                // The whole row, right-aligned: a long value ("100% (Congrats!)")
-                // is cut only when it meets its label, not at a fixed column.
-                CrispText.Label(new Rect(x, y, w, RowH), _lineValues[i], st);
-                y += RowH;
+                if (!any)
+                {
+                    y += 6f;
+                    if (draw && !compact) Band(new Rect(x, y - 3f, w, 1f), SeparatorColour);
+                    any = true;
+                }
+                if (draw)
+                {
+                    CrispText.Label(new Rect(ix, y, iw - 90f, LineH), _lineLabels[i], _tLineLabel);
+                    GUIStyle st = i == (int)Line.Previous
+                        ? _tColour[(int)SplitTable.ColourOf(_summary.PreviousSegment, _summary.PreviousSegment, float.NaN, float.NaN)]
+                        : _tCell;
+                    // The whole row, right-aligned: a long value ("100% (Congrats!)")
+                    // is cut only when it meets its label, not at a fixed column.
+                    CrispText.Label(new Rect(ix, y, iw, LineH), _lineValues[i], st);
+                }
+                y += LineH;
             }
 
             // The HUD values docked here (T-0338): LiveSplit's extra components,
             // a name left and its value right, under the summary lines.
-            y += DrawDockedRows(x, y, w);
-            return y - y0;
+            if (draw) y += DrawDockedRows(ix, y, iw);
+            else
+            {
+                int docked = DockedRows();
+                if (docked > 0) y += 4f + docked * RowH;
+            }
+            return y + 6f - y0;
+        }
+
+        private static readonly GUIContent AbortedText = new GUIContent("ABORTED");
+        private static readonly Color SeparatorColour = new Color(1f, 1f, 1f, 0.12f);
+        private static readonly Color DarkBand = new Color(0f, 0f, 0f, 0.55f);
+
+        /// One split: the current one on a band with the accent bar, the ones
+        /// to come faded. The compact list is right-aligned and its band ends
+        /// at the split's name.
+        private void DrawTimerRow(int r, float x, float w, float ix, float iw, float y, float nameW, float cellsX, float colW, TimerLook look)
+        {
+            bool cur = _rowCurrent[r];
+            bool future = !cur && !_rowReached[r];
+            GUIStyle nameSt = future ? _tNameDim : _tName;
+            if (look == TimerLook.Compact)
+            {
+                float nw = CrispText.CalcSize(_tName, _rowNames[r]).x;
+                float nx = Mathf.Max(ix, cellsX - nw - 8f);
+                if (cur)
+                {
+                    Band(new Rect(nx - 6f, y, x + w - (nx - 6f), RowH), DarkBand);
+                    Band(new Rect(x + w - 3f, y, 3f, RowH), UiKit.Accent);
+                }
+                CrispText.Label(new Rect(nx, y, cellsX - nx, RowH), _rowNames[r], nameSt);
+            }
+            else
+            {
+                if (cur)
+                {
+                    Color band = look == TimerLook.Panel ? new Color(UiKit.Accent.r, UiKit.Accent.g, UiKit.Accent.b, 0.22f) : DarkBand;
+                    Band(new Rect(x, y, w, RowH), band);
+                    Band(new Rect(x, y, 3f, RowH), UiKit.Accent);
+                }
+                CrispText.Label(new Rect(ix, y, nameW, RowH), _rowNames[r], nameSt);
+            }
+            float cx = cellsX;
+            for (int c = 0; c < ColCount; c++)
+            {
+                if (!_cols[c].Value) continue;
+                GUIStyle st = future ? _tCellDim : _tCell;
+                if (c == (int)Col.Delta || c == (int)Col.SegmentDelta)
+                    st = (future ? _tColourDim : _tColour)[(int)_rowColours[r]];
+                CrispText.Label(new Rect(cx, y, colW, RowH), _cells[r * ColCount + c], st);
+                cx += colW;
+            }
         }
 
         // --- Edit HUD rows (T-0257) -----------------------------------------------------
@@ -1232,13 +1477,21 @@ namespace ForestOverlay.Modules
         // line that is always on the page (a runner who does not know the
         // results panel would otherwise leave it off out of doubt).
 
-        private static readonly GUIContent SplitsPanelText = new GUIContent("Splits panel");
+        private static readonly GUIContent SplitsPanelText = new GUIContent("Timer");
         private static readonly GUIContent SplitsPanelAbout = new GUIContent(
-            "Your splits against the comparison, as in LiveSplit, while a timed segment is on. " +
-            "On screen: drag it to move, a side edge for the width, its bottom edge for the rows.");
+            "Your splits against the comparison and the clock, as in LiveSplit, while a run is on. " +
+            "On screen: drag it to move, a side edge for the width, its bottom edge for how many splits show.");
         private static readonly GUIContent SplitsPlaceholder = new GUIContent(
             "Shows here while a timed segment is on. Drag the edges to size it.");
-        private static readonly GUIContent SplitsOptionsTitle = new GUIContent("Columns, lines, decimals, background");
+        private static readonly GUIContent SplitsOptionsTitle = new GUIContent("Look, columns, lines, decimals, colours");
+        private static readonly GUIContent LookText = new GUIContent("Look");
+        private static readonly GUIContent[] LookChoices =
+        {
+            new GUIContent("Panel"), new GUIContent("Transparent"), new GUIContent("Compact"), new GUIContent("Clock only")
+        };
+        private static readonly GUIContent HeadingsText = new GUIContent(" Column headings");
+        private static readonly GUIContent ColoursText = new GUIContent("Colours");
+        private static readonly GUIContent[] ColourNames = { new GUIContent("Ahead"), new GUIContent("Behind"), new GUIContent("Best segment") };
         private static readonly GUIContent TimerTitle = new GUIContent("Run timer");
         private static readonly GUIContent TimerInText = new GUIContent("In the panel");
         private static readonly GUIContent TimerOutText = new GUIContent("On its own");
@@ -1315,10 +1568,30 @@ namespace ForestOverlay.Modules
 
         private float DrawSplitsOptions(float x, float y, float w)
         {
+            const float labelW = 110f;
+            // The look: one of four (a choice, never two at once).
+            WinPx.Label(new Rect(x, y, labelW, 22f), LookText);
+            TimerLook look = Look;
+            float lw = Mathf.Max(50f, (w - labelW - 6f) / 2f);
+            for (int i = 0; i < LookChoices.Length; i++)
+            {
+                Rect r = new Rect(x + labelW + (i % 2) * (lw + 2f), y + (i / 2) * 24f, lw, 22f);
+                if (UiKit.Toggle(r, (int)look == i, LookChoices[i], GUI.skin.button) && (int)look != i)
+                {
+                    _lookCfg.Value = TimerLayout.LookNames[i];
+                    _splitsDirty = true;
+                    Ctx.Log.LogInfo("Splits panel: look " + TimerLayout.LookNames[i] + ".");
+                }
+            }
+            y += 52f;
+
             y = FlowToggles(x, y, w, ColumnsText, _cols, _colOptionText);
+            Rect hr = new Rect(x, y - 4f, w, 20f);
+            bool headings = UiKit.Toggle(hr, _headingsCfg.Value, HeadingsText);
+            if (headings != _headingsCfg.Value) _headingsCfg.Value = headings;
+            y += 22f;
             y = FlowToggles(x, y, w, LinesText, _lines2, _lineOptionText);
 
-            const float labelW = 110f;
             float barW = Mathf.Min(160f, w - labelW - 4f);
             WinPx.Label(new Rect(x, y, labelW, 22f), TimeDecimalsText);
             int td = DecimalChoice(new Rect(x + labelW, y, barW, 22f), TimeDecimals.Value);
@@ -1339,8 +1612,59 @@ namespace ForestOverlay.Modules
                 _writeAt = Time.unscaledTime + 0.5f;
             }
             WinPx.Label(new Rect(x + labelW + sliderW + 6f, y, 44f, 22f), _opacityText);
-            return y + 28f;
+            y += 28f;
+            return DrawColourChoices(x, y, w);
         }
+
+        // The three colours (ahead, behind, a best segment): a row of swatches
+        // each, one click sets it; any other colour is typed in the config
+        // (#RRGGBB). The current one has a ring.
+        private float DrawColourChoices(float x, float y, float w)
+        {
+            y += UiText.Draw(x, y, w, ColoursText);
+            if (_colourEntries == null) _colourEntries = new[] { _aheadCfg, _behindCfg, _goldCfg };
+            ConfigEntry<string>[] entries = _colourEntries;
+            uint[] defaults = ColourDefaults;
+            const float labelW = 110f;
+            for (int r = 0; r < entries.Length; r++)
+            {
+                WinPx.Label(new Rect(x, y, labelW, 22f), ColourNames[r]);
+                uint current = HudTrend.ParseOr(entries[r].Value, defaults[r]);
+                float sx = x + labelW;
+                for (int k = 0; k < ColourPresets.Length && sx + 20f <= x + w; k++)
+                {
+                    uint pc = k == 0 ? defaults[r] : ColourPresets[k];
+                    Rect sw = new Rect(sx, y + 2f, 18f, 18f);
+                    Color keep = GUI.color;
+                    if (pc == current)
+                    {
+                        GUI.color = UiKit.TextColour;
+                        WinPx.DrawTexture(new Rect(sw.x - 2f, sw.y - 2f, sw.width + 4f, sw.height + 4f), Texture2D.whiteTexture);
+                    }
+                    GUI.color = new Color(UiPalette.R(pc), UiPalette.G(pc), UiPalette.B(pc), 1f);
+                    WinPx.DrawTexture(sw, Texture2D.whiteTexture);
+                    GUI.color = keep;
+                    if (WinPx.Button(sw, GUIContent.none, GUIStyle.none) && pc != current)
+                    {
+                        entries[r].Value = HudTrend.Format(pc);
+                        _splitsDirty = true;
+                        Ctx.Log.LogInfo("Splits panel: " + ColourNames[r].text.ToLowerInvariant() + " colour " + entries[r].Value + ".");
+                    }
+                    sx += 24f;
+                }
+                y += 24f;
+            }
+            return y + 4f;
+        }
+
+        private ConfigEntry<string>[] _colourEntries;
+        private static readonly uint[] ColourDefaults = { SplitColours.DefaultAhead, SplitColours.DefaultBehind, SplitColours.DefaultGold };
+
+        // The swatches after each colour's own default (the first).
+        private static readonly uint[] ColourPresets =
+        {
+            0, 0x33DD55FF, 0xFF4444FF, 0x3399FFFF, 0xFFDD33FF, 0xFF9933FF, 0x33DDDDFF, 0xDD55DDFF, 0xFFFFFFFF
+        };
 
         // 0-3 as four buttons, the current one pressed (GUI.Toolbar builds
         // style names as strings on every call).

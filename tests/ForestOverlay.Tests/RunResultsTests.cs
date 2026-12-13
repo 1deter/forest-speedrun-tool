@@ -56,6 +56,10 @@ namespace ForestOverlay.Tests
             Assert.Equal("lost 0.50", r.Rows[2].SavedLost); // 9.5 vs the PB's 9
             Assert.True(r.Rows[2].Lost);
             Assert.False(r.Rows[2].Gold);
+            // Best segment, this run's counted (T-0742): 9, the new gold 6, 9.
+            Assert.Equal("9.00", r.Rows[0].BestSegment);
+            Assert.Equal("6.00", r.Rows[1].BestSegment);
+            Assert.Equal("9.00", r.Rows[2].BestSegment);
         }
 
         [Fact]
