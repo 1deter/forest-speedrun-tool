@@ -90,7 +90,15 @@ namespace ForestOverlay.Modules
         private void MenuKeys()
         {
             Event e = Event.current;
-            if (e == null || e.type != EventType.KeyDown || Dropdown.AnyOpen || GUIUtility.keyboardControl != 0) return;
+            if (e == null || e.type != EventType.KeyDown || Dropdown.AnyOpen) return;
+            // A named control is a text box (the search box): it keeps its keys. An unnamed one is a
+            // stray focus a closed dropdown or a clicked button left behind (PR 13 recheck: after the
+            // spawn list and Esc, the list's keys did nothing until a click) - the page takes the keys back.
+            if (GUIUtility.keyboardControl != 0)
+            {
+                if (GUI.GetNameOfFocusedControl().Length > 0) return;
+                GUIUtility.keyboardControl = 0;
+            }
             KeyCode k = e.keyCode;
             bool enter = k == KeyCode.Return || k == KeyCode.KeypadEnter;
             if (_nav.RulesOpen)
