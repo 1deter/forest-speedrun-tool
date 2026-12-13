@@ -226,7 +226,7 @@ After v1 (I-0084): an OBS source; mouse movement.
 | 4.2 Game controls (`Modules/GameControlsModule`) | its own page, old rows until T-0589 (KEY REMAPS) | T-0343 |
 | 4.3 HUD: the HUD-wide options and the value list | gone from Settings (T-0748); what is left goes to T-0743 | T-0253 |
 | 4.4 Theme | gone: no themes in 1.0 (T-0748) | T-0593 |
-| 4.5 Network, the runner name | GENERAL, built T-0748 | |
+| 4.5 Network, the runner name | GENERAL, built T-0748; HOLD BACK MY RUNS (T-0292) is a row under MY RUNS while it is on, not in mock rev 5a, for forest-ux to look at | |
 | 4.6 Performance, Loads and savestates, Paint (practice file's folds) | pages (T-0748), contents todo with 8 | |
 
 Mock: `docs/mocks/T-0712-settings.html` rev 5a (2026-12-13; rev 1a
