@@ -191,7 +191,7 @@ namespace ForestOverlay.Modules
             }
             RegisterSplitsProfile();
             _runnerName = c.Bind("Runs", "RunnerName", "", "Your name on recorded attempts. Empty = your Steam name.");
-            _localRunnerId = c.Bind("Runs", "LocalRunnerId", "", "Runner id used when Steam is not available (made once).");
+            _localRunnerId = c.Bind("Runs", "LocalRunnerId", "", "Your runner id on the website: random, made once, not tied to your Steam account.");
         }
 
         // Everything Edit HUD sets up for the panel belongs to the HUD profile
@@ -239,12 +239,51 @@ namespace ForestOverlay.Modules
             return steam ?? "";
         }
 
+        /// Who new attempts are stamped as (T-0478): the install's random id
+        /// (Runs.LocalRunnerId, made once), never the Steam-id hash - also
+        /// before the website has moved an old registration to it
+        /// (RunUploadModule moves it before anything is sent).
         public string RunnerIdNow()
         {
-            string steam = RunnerIdentity.SteamRunnerId();
-            if (steam != null) return steam;
+            return LocalRunnerId();
+        }
+
+        private string LocalRunnerId()
+        {
             if (string.IsNullOrEmpty(_localRunnerId.Value)) _localRunnerId.Value = RunnerIdentity.RandomRunnerId();
             return _localRunnerId.Value;
+        }
+
+        private string _legacyId;
+
+        /// The Steam-id hash this install used before T-0478 (null without
+        /// Steam); asked of Steam until it answers once.
+        private string LegacyRunnerId()
+        {
+            if (_legacyId == null) _legacyId = RunnerIdentity.LegacySteamRunnerId();
+            return _legacyId;
+        }
+
+        /// The other id the runner's own attempts may carry: the Steam-id
+        /// hash after the move, null when it is the current one or none.
+        public string PreviousRunnerIdNow()
+        {
+            string legacy = LegacyRunnerId();
+            return legacy != null && legacy != RunnerIdNow() ? legacy : null;
+        }
+
+        /// The id the website knows this runner by (RunUploadModule.SiteRunnerId):
+        /// for matching website data, never for stamping.
+        public string SiteRunnerIdNow()
+        {
+            string id = _upload != null ? _upload.SiteRunnerId() : null;
+            return id ?? RunnerIdNow();
+        }
+
+        /// An attempt's runner id is this runner's, now or before the move.
+        public bool IsOwnRunner(string runnerId)
+        {
+            return AttemptOwners.IsOwn(runnerId, RunnerIdNow(), PreviousRunnerIdNow());
         }
 
         public void StampAttempt(Attempt done)
@@ -352,12 +391,12 @@ namespace ForestOverlay.Modules
         /// On loading a segment's attempts: its unfinished runs and the
         /// time of this runner's finished ones, every route (time played is
         /// time played, whatever the zones were then).
-        private void LoadPlaytime(string id, List<Attempt> all, string own)
+        private void LoadPlaytime(string id, List<Attempt> all, string own, string previous)
         {
             Unfinished = Store.LoadUnfinished(id);
             PlayedFinished = 0f;
             for (int i = 0; i < all.Count; i++)
-                if (all[i].Completed && AttemptOwners.IsOwn(all[i].RunnerId, own)) PlayedFinished += all[i].Duration;
+                if (all[i].Completed && AttemptOwners.IsOwn(all[i].RunnerId, own, previous)) PlayedFinished += all[i].Duration;
             _pbChanceDirty = true;
             _playtimeShown = -1;
         }

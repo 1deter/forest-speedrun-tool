@@ -112,7 +112,7 @@ namespace ForestOverlay.Modules
 
             _boardFailed = false;
             _siteOthers.Clear();
-            _siteOthers.AddRange(SiteBoard.Others(board, _timer.RunnerIdNow(), rows));
+            _siteOthers.AddRange(SiteBoard.Others(board, _timer.SiteRunnerIdNow(), rows));
             Ctx.Log.LogInfo("Site board '" + key + "': " + board.Count + " runner(s), " + _siteOthers.Count + " to compare with.");
             _boardState = _siteOthers.Count == 0
                 ? (board.Count == 0 ? "Other runners: no runs of this version of the spot on the website yet."

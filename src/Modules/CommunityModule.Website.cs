@@ -211,7 +211,7 @@ namespace ForestOverlay.Modules
         private string RunnerId()
         {
             RunUploadModule up = Host.Find<RunUploadModule>();
-            return up != null && up.RunnerIdNow != null ? up.RunnerIdNow() : null;
+            return up != null ? up.SiteRunnerId() : null;   // the old id until the move (T-0651)
         }
 
         /// The website's copy of the runner's own spot arrived: back into

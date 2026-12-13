@@ -82,6 +82,29 @@ CREATE TABLE IF NOT EXISTS admin_log (
             Exec(c, "ALTER TABLE runs ADD COLUMN mods TEXT NOT NULL DEFAULT '';");
         if (!HasColumn(c, "submissions", "start_state"))
             Exec(c, "ALTER TABLE submissions ADD COLUMN start_state INTEGER NOT NULL DEFAULT 0;");
+        // Runner sign-in on the site (T-0652; author, 2026-12-12): the game
+        // asks for a one-time code with its token and opens the browser on
+        // it; the code becomes a browser session (a cookie) for 30 days.
+        Exec(c, @"
+CREATE TABLE IF NOT EXISTS sign_in_codes (
+  code_hash TEXT PRIMARY KEY, runner_id TEXT NOT NULL, expires TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS runner_sessions (
+  token_hash TEXT PRIMARY KEY, runner_id TEXT NOT NULL, created TEXT NOT NULL, expires TEXT NOT NULL);");
+        // Sign in with speedrun.com (T-0653; author, 2026-12-12): a runner id
+        // linked to a speedrun.com account (linked once from a game-signed-in
+        // browser); a session made from a speedrun.com key carries the
+        // account and sees every runner id linked to it.
+        Exec(c, @"
+CREATE TABLE IF NOT EXISTS src_links (
+  runner_id TEXT PRIMARY KEY, src_id TEXT NOT NULL, src_name TEXT NOT NULL, linked TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS src_links_src ON src_links (src_id);");
+        if (!HasColumn(c, "runner_sessions", "src_id"))
+            Exec(c, "ALTER TABLE runner_sessions ADD COLUMN src_id TEXT NOT NULL DEFAULT '';");
+        // Hold back (T-0292; author, 2026-10-11 / 2026-12-12): a run the runner
+        // holds back is stored and judged on arrival as any, but is in no list,
+        // board, rank or post until they release it (released_ms = when).
+        if (!HasColumn(c, "runs", "held"))
+            Exec(c, "ALTER TABLE runs ADD COLUMN held INTEGER NOT NULL DEFAULT 0; ALTER TABLE runs ADD COLUMN released_ms INTEGER;");
     }
 
     internal static bool HasColumn(SqliteConnection c, string table, string column)
@@ -133,9 +156,244 @@ ON CONFLICT(id) DO UPDATE SET token_hash = $hash, name = $name WHERE runners.tok
         return cmd.ExecuteScalar() as string;
     }
 
+    // --- runner sign-in on the site (T-0652) -------------------------------
+
+    public static readonly TimeSpan SignInCodeLife = TimeSpan.FromMinutes(2);
+    public static readonly TimeSpan SessionLife = TimeSpan.FromDays(30);
+
+    /// A one-time sign-in code for a runner (the game opens /signin#code).
+    public string SignInCode(string runnerId)
+    {
+        string code = "fs_" + Convert.ToHexString(RandomNumberGenerator.GetBytes(16)).ToLowerInvariant();
+        Update("DELETE FROM sign_in_codes WHERE expires < $now", ("$now", Now()));
+        Update("INSERT INTO sign_in_codes (code_hash, runner_id, expires) VALUES ($h, $r, $e)",
+               ("$h", Hash(code)), ("$r", runnerId), ("$e", Later(SignInCodeLife)));
+        return code;
+    }
+
+    /// Spends a sign-in code: a new session token and its runner, or null
+    /// for an unknown, used or expired code, or a banned runner.
+    public (string token, string runner)? UseSignInCode(string code)
+    {
+        if (string.IsNullOrEmpty(code) || code.Length > 64) return null;
+        string runner;
+        using (var c = Open())
+        using (var cmd = c.CreateCommand())
+        {
+            // One statement: two tabs opening the same link get one session.
+            cmd.CommandText = "DELETE FROM sign_in_codes WHERE code_hash = $h RETURNING runner_id, expires";
+            cmd.Parameters.AddWithValue("$h", Hash(code));
+            using var r = cmd.ExecuteReader();
+            if (!r.Read() || string.CompareOrdinal(r.GetString(1), Now()) < 0) return null;
+            runner = r.GetString(0);
+        }
+        if (!Exists("SELECT 1 FROM runners WHERE id = $id AND banned = 0", ("$id", runner))) return null;
+        var src = SrcOf(runner);
+        return (NewSession(runner, src?.id ?? ""), runner);
+    }
+
+    /// A browser session for a runner (the game's link) or a speedrun.com
+    /// account (runner "", src set); its token.
+    public string NewSession(string runner, string srcId)
+    {
+        string token = "fr_" + Convert.ToHexString(RandomNumberGenerator.GetBytes(24)).ToLowerInvariant();
+        Update("DELETE FROM runner_sessions WHERE expires < $now", ("$now", Now()));
+        Update("INSERT INTO runner_sessions (token_hash, runner_id, created, expires, src_id) VALUES ($h, $r, $now, $e, $s)",
+               ("$h", Hash(token)), ("$r", runner ?? ""), ("$now", Now()), ("$e", Later(SessionLife)), ("$s", srcId ?? ""));
+        return token;
+    }
+
+    /// A live session's runner ("" for a speedrun.com sign-in) and
+    /// speedrun.com account ("" when not linked); null for unknown, expired
+    /// or signed out.
+    public (string runner, string src)? Session(string token)
+    {
+        if (string.IsNullOrEmpty(token) || token.Length > 64) return null;
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT runner_id, src_id FROM runner_sessions WHERE token_hash = $h AND expires >= $now";
+        cmd.Parameters.AddWithValue("$h", Hash(token));
+        cmd.Parameters.AddWithValue("$now", Now());
+        using var r = cmd.ExecuteReader();
+        return r.Read() ? (r.GetString(0), r.GetString(1)) : null;
+    }
+
+    /// The runner ids a browser session sees as its own: its runner and
+    /// every runner linked to its speedrun.com account, banned ones left out.
+    public List<string> SessionRunners(string token)
+    {
+        var list = new List<string>();
+        if (Session(token) is not { } s) return list;
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = @"SELECT id FROM runners WHERE banned = 0 AND (id = $r
+            OR ($s <> '' AND id IN (SELECT runner_id FROM src_links WHERE src_id = $s))) ORDER BY id";
+        cmd.Parameters.AddWithValue("$r", s.runner);
+        cmd.Parameters.AddWithValue("$s", s.src);
+        using var r = cmd.ExecuteReader();
+        while (r.Read()) list.Add(r.GetString(0));
+        return list;
+    }
+
+    /// The runner /api/me names: the session's own (a game sign-in), else
+    /// the first linked one; null for none.
+    public string SessionRunner(string token)
+    {
+        var l = SessionRunners(token);
+        if (l.Count == 0) return null;
+        string own = Session(token)?.runner;
+        return !string.IsNullOrEmpty(own) && l.Contains(own) ? own : l[0];
+    }
+
+    /// Links a runner id to a speedrun.com account (replacing an older link)
+    /// and marks the session with it.
+    public void LinkSrc(string sessionToken, string runner, string srcId, string srcName)
+    {
+        Update(@"INSERT INTO src_links (runner_id, src_id, src_name, linked) VALUES ($r, $s, $n, $now)
+                 ON CONFLICT(runner_id) DO UPDATE SET src_id = $s, src_name = $n, linked = $now",
+               ("$r", runner), ("$s", srcId), ("$n", srcName), ("$now", Now()));
+        // Every game session of this runner follows the link (a relink to another account too).
+        Update("UPDATE runner_sessions SET src_id = $s WHERE token_hash = $h OR runner_id = $r",
+               ("$s", srcId), ("$h", Hash(sessionToken)), ("$r", runner));
+    }
+
+    /// Drops a runner's speedrun.com link; its sessions keep only the runner.
+    public bool UnlinkSrc(string runner)
+    {
+        bool had = Update("DELETE FROM src_links WHERE runner_id = $r", ("$r", runner)) == 1;
+        Update("UPDATE runner_sessions SET src_id = '' WHERE runner_id = $r", ("$r", runner));
+        return had;
+    }
+
+    /// The speedrun.com account a runner id is linked to; null when none.
+    public (string id, string name)? SrcOf(string runner)
+    {
+        if (string.IsNullOrEmpty(runner)) return null;
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT src_id, src_name FROM src_links WHERE runner_id = $r";
+        cmd.Parameters.AddWithValue("$r", runner);
+        using var r = cmd.ExecuteReader();
+        return r.Read() ? (r.GetString(0), r.GetString(1)) : null;
+    }
+
+    /// The speedrun.com account's name as last linked ("" for none).
+    public string SrcName(string srcId) =>
+        string.IsNullOrEmpty(srcId) ? "" : Scalar("SELECT src_name FROM src_links WHERE src_id = $s ORDER BY linked DESC LIMIT 1", ("$s", srcId)) as string ?? "";
+
+    /// Whether any runner id is linked to the account.
+    public bool SrcLinked(string srcId) => Exists("SELECT 1 FROM src_links WHERE src_id = $s", ("$s", srcId));
+
+    public void EndSession(string token)
+    {
+        if (!string.IsNullOrEmpty(token)) Update("DELETE FROM runner_sessions WHERE token_hash = $h", ("$h", Hash(token)));
+    }
+
+    private static string Later(TimeSpan t) => (DateTime.UtcNow + t).ToString("o", CultureInfo.InvariantCulture);
+
     /// A runner's registered name ("" for an unknown id).
     public string RunnerName(string runnerId) =>
         Scalar("SELECT name FROM runners WHERE id = $id", ("$id", runnerId)) as string ?? "";
+
+    /// Moves a runner to a new id (T-0478): the plugin's one request after
+    /// the runner id stopped being a hash of the Steam id (REVIEW.md item
+    /// 10 - that hash maps back to the Steam profile in minutes). Every row
+    /// that names the old id - the registration with its token, runs, the
+    /// spots they own, submissions, attempts - takes the new one, and each
+    /// stored .run text's `runner|` line is rewritten. Attempt logs are not:
+    /// the runner line is inside their hash chain, so the logs of attempts
+    /// sent before the move keep the old id (the runner can delete them).
+    /// 200 = moved (or already that id), 409 = the new id is someone's.
+    public (int status, string message) Rekey(string oldId, string newId)
+    {
+        if (oldId == newId) return (200, "already this id");
+        var runIds = new List<(long id, string segment)>();
+        using (var c = Open())
+        using (var tx = c.BeginTransaction())
+        {
+            using (var taken = c.CreateCommand())
+            {
+                taken.Transaction = tx;
+                taken.CommandText = @"SELECT (SELECT COUNT(*) FROM runners WHERE id = $n) + (SELECT COUNT(*) FROM runs WHERE runner_id = $n)
+                                           + (SELECT COUNT(*) FROM attempts WHERE runner_id = $n)";
+                taken.Parameters.AddWithValue("$n", newId);
+                if (Convert.ToInt64(taken.ExecuteScalar()) > 0) return (409, "that runner id is taken");
+            }
+            using (var cmd = c.CreateCommand())
+            {
+                cmd.Transaction = tx;
+                cmd.CommandText = @"
+INSERT INTO runners (id, name, token_hash, created, banned) SELECT $n, name, token_hash, created, banned FROM runners WHERE id = $o;
+DELETE FROM runners WHERE id = $o;
+UPDATE runs SET runner_id = $n WHERE runner_id = $o;
+UPDATE routes SET owner = $n WHERE owner = $o;
+UPDATE submissions SET runner_id = $n WHERE runner_id = $o;
+UPDATE attempts SET runner_id = $n WHERE runner_id = $o;
+UPDATE sign_in_codes SET runner_id = $n WHERE runner_id = $o;
+UPDATE runner_sessions SET runner_id = $n WHERE runner_id = $o;
+UPDATE src_links SET runner_id = $n WHERE runner_id = $o;";
+                cmd.Parameters.AddWithValue("$o", oldId);
+                cmd.Parameters.AddWithValue("$n", newId);
+                cmd.ExecuteNonQuery();
+            }
+            using (var read = c.CreateCommand())
+            {
+                read.Transaction = tx;
+                read.CommandText = "SELECT id, segment_id FROM runs WHERE runner_id = $n";
+                read.Parameters.AddWithValue("$n", newId);
+                using var r = read.ExecuteReader();
+                while (r.Read()) runIds.Add((r.GetInt64(0), r.GetString(1)));
+            }
+            tx.Commit();
+        }
+        // The files after the commit: a crash between leaves a file with the
+        // old id under the new row, which a second request does not fix -
+        // rare, and only the text's runner line, never what the site shows.
+        foreach (var (id, segment) in runIds)
+        {
+            string path = RunPath(segment, id);
+            if (!File.Exists(path)) continue;
+            string text = ReadGz(path);
+            string moved = ForestOverlay.Data.AttemptOwners.Restamp(text, oldId, newId);
+            if (!ReferenceEquals(moved, text)) WriteGz(path, moved);
+        }
+        return (200, "moved with " + runIds.Count + (runIds.Count == 1 ? " run" : " runs"));
+    }
+
+    /// A runner's own run (T-0478): deleted like an admin's delete, but only
+    /// theirs - someone else's id answers false, as an unknown one does.
+    public bool DeleteOwnRun(string runnerId, long id) =>
+        Convert.ToInt64(Scalar("SELECT COUNT(*) FROM runs WHERE id = $id AND runner_id = $r", ("$id", id), ("$r", runnerId))) == 1
+        && DeleteRun(id);
+
+    /// Every run of a runner (T-0478, "delete my data"), and each spot they
+    /// own that no one else has a run on - it would be left empty. A spot
+    /// with other runners' runs stays, theirs. How many runs went.
+    public int DeleteRunnerRuns(string runnerId)
+    {
+        var ids = new List<long>();
+        using (var c = Open())
+        using (var cmd = c.CreateCommand())
+        {
+            cmd.CommandText = "SELECT id FROM runs WHERE runner_id = $r";
+            cmd.Parameters.AddWithValue("$r", runnerId);
+            using var r = cmd.ExecuteReader();
+            while (r.Read()) ids.Add(r.GetInt64(0));
+        }
+        foreach (long id in ids) DeleteRun(id);
+        var spots = new List<string>();
+        using (var c = Open())
+        using (var cmd = c.CreateCommand())
+        {
+            cmd.CommandText = @"SELECT DISTINCT segment_id FROM routes o WHERE owner = $r AND community = 0
+                                AND NOT EXISTS (SELECT 1 FROM runs x WHERE x.segment_id = o.segment_id)";
+            cmd.Parameters.AddWithValue("$r", runnerId);
+            using var r = cmd.ExecuteReader();
+            while (r.Read()) spots.Add(r.GetString(0));
+        }
+        foreach (string s in spots) DeleteSpot(s);
+        return ids.Count;
+    }
 
     public bool ResetToken(string runnerId) =>
         Update("UPDATE runners SET token_hash = NULL WHERE id = $id", ("$id", runnerId)) == 1;
@@ -232,15 +490,16 @@ ON CONFLICT(id) DO UPDATE SET token_hash = $hash, name = $name WHERE runners.tok
     /// Stores one run; the id of the stored run (the existing one for a
     /// re-upload of the same attempt), and whether it was new.
     public (long id, bool added) AddRun(string segmentId, string route, string runnerId, string runnerName,
-                                        float duration, float[] splits, DateTime recorded, string text, bool flagged, bool modApi = false, string mods = "")
+                                        float duration, float[] splits, DateTime recorded, string text, bool flagged, bool modApi = false, string mods = "",
+                                        bool held = false)
     {
         using var c = Open();
         using var tx = c.BeginTransaction();
         using var cmd = c.CreateCommand();
         cmd.Transaction = tx;
         cmd.CommandText = @"
-INSERT INTO runs (segment_id, route, runner_id, runner_name, duration, splits, recorded, uploaded, flagged, modapi, mods)
-VALUES ($s, $r, $rid, $rn, $d, $sp, $rec, $now, $f, $m, $mods)
+INSERT INTO runs (segment_id, route, runner_id, runner_name, duration, splits, recorded, uploaded, flagged, modapi, mods, held)
+VALUES ($s, $r, $rid, $rn, $d, $sp, $rec, $now, $f, $m, $mods, $h)
 ON CONFLICT DO NOTHING RETURNING id";
         cmd.Parameters.AddWithValue("$s", segmentId);
         cmd.Parameters.AddWithValue("$r", route);
@@ -253,6 +512,7 @@ ON CONFLICT DO NOTHING RETURNING id";
         cmd.Parameters.AddWithValue("$f", flagged ? 1 : 0);
         cmd.Parameters.AddWithValue("$m", modApi ? 1 : 0);
         cmd.Parameters.AddWithValue("$mods", mods ?? "");
+        cmd.Parameters.AddWithValue("$h", held ? 1 : 0);
         object id = cmd.ExecuteScalar();
 
         if (id == null)

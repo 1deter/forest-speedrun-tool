@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-275 prefixes from 1120 log calls.
+275 prefixes from 1135 log calls.
 
 ## `ActionReaders`
 
@@ -2660,13 +2660,21 @@ Written by UpdaterPatcher.cs, UpdateChecker.cs, UpdaterInstaller.cs; info / warn
 ## `Upload`
 
 Meaning: A run upload to the site: how many new / already there, refused, or retried.
-Written by PracticeModule.cs, RunUploadModule.cs; info / warning.
+Written by PracticeModule.cs, RunUploadModule.Hold.cs, RunUploadModule.cs; info / warning.
 
 - info `Upload: opened '<s.Id>' on the website.`
+- warning `Upload: held runs not shown - token refused (401).`
+- warning `Upload: held runs not shown yet: <..>; retry in 30 s.`
+- info `Upload: held runs shown - <runs> run(s) and <attempts> attempt(s) are on the website's lists now.`
+- info `Upload: hold back <..>`
+- info `Upload: hold back off - nothing was ever uploaded, so nothing to show.`
+- warning `Upload: sent.txt not updated after the release: <ex.Message>`
+- warning `Upload: the held count was not read: <..>.`
 - info `Upload: <name> -> <added> new, <existing> already on the site<..>.`
 - warning `Upload: <name> not sent: <..>; retry in <..> s.`
 - warning `Upload: <name> refused - <why> (moved to uploads/refused).`
 - info `Upload: <texts.Count> saved run(s) of '<seg.Id>' queued in <files> file(s).`
+- info `Upload: Discord posts of new personal bests <..>.`
 - info `Upload: bridge <how> the one-time send question: <answer>.`
 - info `Upload: bridge <how> website uploads: <answer>.`
 - warning `Upload: cannot read <..>: <ex.Message>`
@@ -2675,12 +2683,19 @@ Written by PracticeModule.cs, RunUploadModule.cs; info / warning.
 - warning `Upload: register failed: <..>.`
 - info `Upload: registered on <baseUrl> as '<name>' (<id>).`
 - warning `Upload: runner <id> is registered already (409); uploads paused.`
+- warning `Upload: runner id not moved - token refused (401).`
+- warning `Upload: runner id not moved yet: <..>; retry in <..> s.`
 - info `Upload: sending finished runs and run attempts to the website <..> (the Runs tab).`
 - info `Upload: sending finished runs to the website <..>.`
 - warning `Upload: start state not queued: <ex.Message>`
+- warning `Upload: the random runner id <to> is taken on the website - made a new one.`
 - info `Upload: the site has no start state for '<b.Segment.Id>' - not sent: <why>.`
 - info `Upload: the site has no start state for '<b.Segment.Id>' - queued it.`
+- info `Upload: the website moved this install's runs to its random runner id <to> (no longer Steam-based).`
 - warning `Upload: token refused (401); uploads paused. <PendingCount> run file(s) wait.`
+- warning `Upload: website sign-in not made: <..>.`
+- warning `Upload: website sign-in not opened - <ex.Message>`
+- info `Upload: website sign-in opened in the browser.`
 
 ## `WeatherKeeper`
 

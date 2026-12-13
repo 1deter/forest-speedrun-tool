@@ -166,7 +166,7 @@ namespace ForestOverlay.Modules
         {
             string baseUrl = SiteProtocol.TrimUrl(_url.Value);
             float giveUp = Time.unscaledTime + 25f;
-            byte[] body = Encoding.UTF8.GetBytes(SiteProtocol.AttemptStartBody(attemptId, category, spot));
+            byte[] body = Encoding.UTF8.GetBytes(SiteProtocol.AttemptStartBody(attemptId, category, spot, HoldBackOn));
             while (true)
             {
                 if (string.IsNullOrEmpty(_token.Value))
@@ -174,6 +174,13 @@ namespace ForestOverlay.Modules
                     bool ok = false;
                     yield return Ctx.Runner.StartCoroutine(Register(baseUrl, "", delegate(bool r) { ok = r; }));
                     if (!ok) { done(null); yield break; }
+                }
+                // Its log names the random id: the site's rows first (T-0478).
+                if (HoldsLegacyId)
+                {
+                    bool moved = false;
+                    yield return Ctx.Runner.StartCoroutine(EnsureMoved(delegate(bool r) { moved = r; }));
+                    if (!moved) { done(null); yield break; }
                 }
 
                 long code = 0; string answer = null, error = null;
@@ -227,7 +234,9 @@ namespace ForestOverlay.Modules
             {
                 Directory.CreateDirectory(_attemptDir);
                 string name = DateTime.UtcNow.ToString("yyyyMMdd_HHmmss") + "_" + (_attemptSeq++).ToString("000") + "_" + attemptId + AttemptExt;
-                File.WriteAllText(Path.Combine(_attemptDir, name), text, new UTF8Encoding(false));
+                string file = Path.Combine(_attemptDir, name);
+                if (HoldBackOn) File.WriteAllText(file + HoldExt, "", new UTF8Encoding(false));   // the mark, before the log is there to send (T-0292)
+                File.WriteAllText(file, text, new UTF8Encoding(false));
                 _nextAttemptTry = 0f;
                 _recentDirty = true;
                 SetAttemptWords(attemptId, AttemptUpload.Waiting, null);
@@ -273,6 +282,7 @@ namespace ForestOverlay.Modules
             catch (Exception ex) { Ctx.Log.LogWarning("Attempts: cannot read " + Path.GetFileName(path) + ": " + ex.Message); _attemptBusy = false; yield break; }
             string id = IdOfFile(path);
             string baseUrl = SiteProtocol.TrimUrl(_url.Value);
+            bool held = AttemptHeld(path);
 
             if (string.IsNullOrEmpty(_token.Value))
             {
@@ -280,9 +290,18 @@ namespace ForestOverlay.Modules
                 yield return Ctx.Runner.StartCoroutine(Register(baseUrl, "", delegate(bool r) { ok = r; }));
                 if (!ok) { _attemptBusy = false; yield break; }
             }
+            // A log from before T-0478 names the old Steam-id hash: it goes
+            // before the move, under the token's old rows (its runner line
+            // is chained). Any other: the move first (T-0478).
+            if (HoldsLegacyId && !NamesPrevious(text))
+            {
+                bool moved = false;
+                yield return Ctx.Runner.StartCoroutine(EnsureMoved(delegate(bool r) { moved = r; }));
+                if (!moved) { _nextAttemptTry = Time.unscaledTime + 30f; _attemptBusy = false; yield break; }
+            }
 
             long code = 0; string answer = null, error = null;
-            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("POST", baseUrl + "/api/attempts/" + id + "/log",
+            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("POST", SiteProtocol.AttemptLogUrl(baseUrl, id, held),
                 Encoding.UTF8.GetBytes(text), "text/plain; charset=utf-8", _token.Value, RequestTimeout,
                 delegate(long c, string b, string e) { code = c; answer = b; error = e; }));
 
@@ -291,7 +310,9 @@ namespace ForestOverlay.Modules
                 case UploadOutcome.Done:
                     string verdict = SiteProtocol.Field(answer, "verdict") ?? "?";
                     TryDelete(path);
-                    AppendSent(id, verdict);
+                    TryDelete(path + HoldExt);
+                    if (held) _holdAskDue = true;   // the held count changed (T-0292)
+                    AppendSent(id, verdict, held);
                     _sentThere.Add(id);
                     _attemptFailures = 0;
                     _nextAttemptTry = 0f;
@@ -325,7 +346,8 @@ namespace ForestOverlay.Modules
                         File.WriteAllText(to + ".txt", msg + "\n");
                     }
                     catch (Exception) { TryDelete(path); }
-                    AppendSent(id, "refused");
+                    TryDelete(path + HoldExt);
+                    AppendSent(id, "refused", false);
                     _nextAttemptTry = 0f;
                     _attemptState = "the site refused attempt " + id + ": " + msg;
                     SetAttemptWords(id, AttemptUpload.Refused, msg);
@@ -336,6 +358,12 @@ namespace ForestOverlay.Modules
             _attemptBusy = false;
         }
 
+        private bool NamesPrevious(string log)
+        {
+            string previous = PreviousRunnerIdNow != null ? PreviousRunnerIdNow() : null;
+            return !string.IsNullOrEmpty(previous) && log.IndexOf("\nrunner|" + previous + "|", StringComparison.Ordinal) >= 0;
+        }
+
         private static string Why(string answer)
         {
             int k = answer != null ? answer.IndexOf("\"why\":[", StringComparison.Ordinal) : -1;
@@ -344,9 +372,9 @@ namespace ForestOverlay.Modules
             return end < 0 ? "" : " " + answer.Substring(k + 6, end - k - 5);
         }
 
-        private void AppendSent(string id, string verdict)
+        private void AppendSent(string id, string verdict, bool held)
         {
-            try { File.AppendAllText(_sentList, id + "|" + verdict + "|" + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "\n"); }
+            try { File.AppendAllText(_sentList, id + "|" + verdict + "|" + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + (held ? "|held" : "") + "\n"); }
             catch (Exception) { }
         }
 
@@ -367,7 +395,7 @@ namespace ForestOverlay.Modules
                 for (int i = files.Length - 1; i >= 0 && _recentIds.Count < RecentShown; i--)
                 {
                     _recentIds.Add(IdOfFile(files[i]));
-                    rows.Add(IdOfFile(files[i]) + " - waiting to be sent");
+                    rows.Add(IdOfFile(files[i]) + " - waiting to be sent" + (AttemptHeld(files[i]) ? " - held back" : ""));
                 }
             }
             _recentWaiting = _recentIds.Count;
@@ -381,7 +409,7 @@ namespace ForestOverlay.Modules
                         string[] p = lines[i].Split('|');
                         if (p.Length < 3 || _recentIds.Contains(p[0])) continue;
                         _recentIds.Add(p[0]);
-                        rows.Add(p[0] + " - " + VerdictWords(p[1]) + " (" + p[2] + ")");
+                        rows.Add(p[0] + " - " + VerdictWords(p[1]) + " (" + p[2] + ")" + (p.Length > 3 && p[3] == "held" ? " - held back" : ""));
                     }
                 }
             }

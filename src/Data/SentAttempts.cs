@@ -27,7 +27,7 @@ namespace ForestOverlay.Data
     // (it reads "exists" as an attempt id): then each one is asked with
     // GET /api/attempts/<id> as above, for the rest of the session.
     //
-    // sent.txt is one line per sent attempt: id|verdict|when.
+    // sent.txt is one line per sent attempt: id|verdict|when, plus |held for one held back (T-0292).
     // ------------------------------------------------------------------
     public enum SentCheck
     {

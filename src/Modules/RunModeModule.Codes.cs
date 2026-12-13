@@ -14,7 +14,7 @@ namespace ForestOverlay.Modules
     //
     // Each attempt gets an id (made here, so its link exists offline) and a
     // hash chain (Data/AttemptChain): a step a second - real time, the
-    // timer, the player's position - and the four-character code after it,
+    // timer, the player's position - and the six-character code after it,
     // drawn big on screen (also with F5's overlay hidden: a recording needs
     // it). The site's nonce is folded in when it arrives; about once a
     // minute the head goes to the site as a checkpoint; at the end
@@ -402,7 +402,8 @@ namespace ForestOverlay.Modules
             if (Ctx.Run.Category != null && !Ctx.Run.Category.AntiSplice) return;
             EnsureCodeStyles();
             float size = _styleSize;
-            float w = Mathf.Max(size * 3.4f + 24f, CrispText.CalcSize(_subStyle, _codeSub).x + 16f);
+            // ~0.85 em a character (four fitted 3.4 em; six since T-0479).
+            float w = Mathf.Max(size * 0.85f * AttemptChain.CodeLength + 24f, CrispText.CalcSize(_subStyle, _codeSub).x + 16f);
             float h = size * 1.25f + _subStyle.fontSize * 1.6f + 8f;
             float px = _dragging ? _dragX : HudUi.PosX(_codeX.Value);
             float py = _dragging ? _dragY : HudUi.PosY(_codeY.Value);

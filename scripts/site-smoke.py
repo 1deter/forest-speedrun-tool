@@ -5,7 +5,8 @@
 Builds site/ForestSite (Release), starts it on a free port with an empty
 temp data folder (no Discord webhook, no speedrun.com sync), seeds it over
 the API - a runner, the run in site/ForestSite.Tests/smoke-run.foseg (its
-test keeps it uploadable), a started attempt - then opens each page in
+test keeps it uploadable), a started attempt (private, so its API and page are opened with the admin
+token) - then opens each page in
 headless Chromium (Python Playwright): /, /about, /compare, the spot page
 and the attempt page. A page passes when it renders its content (no
 "Loading", no .error) with no console error, no page exception (CSP
@@ -57,7 +58,7 @@ def free_port():
         return s.getsockname()[1]
 
 
-def http(base, method, path, body=None, token=None, ctype="application/json"):
+def http(base, method, path, body=None, token=None, ctype="application/json", admin=None):
     """(status, text) - never raises on an HTTP error status."""
     data = None
     if body is not None:
@@ -67,6 +68,8 @@ def http(base, method, path, body=None, token=None, ctype="application/json"):
         req.add_header("Content-Type", ctype)
     if token:
         req.add_header("Authorization", "Bearer " + token)
+    if admin:
+        req.add_header("X-Admin-Token", admin)
     try:
         with urllib.request.urlopen(req, timeout=15) as r:
             return r.status, r.read().decode("utf-8", "replace")
@@ -167,8 +170,16 @@ def publish_board(base):
 
 def check_api(base, attempt):
     fails = []
+    # The seeded attempt is unfinished, so private (T-0650): hidden from a
+    # stranger, shown to the admin.
+    st, text = http(base, "GET", "/api/attempts/" + attempt)
+    if st != 404:
+        fails.append("GET /api/attempts/%s with no token: %d, expected 404 (unfinished is private)" % (attempt, st))
+    st, text = http(base, "GET", "/api/attempts/" + attempt, admin=ADMIN)
+    if st != 200 or attempt not in text:
+        fails.append("GET /api/attempts/%s as the admin: %d, expected 200" % (attempt, st))
     for path, want in (("/api/spots", SPOT), ("/api/spots/" + SPOT, "Test dash"),
-                       ("/api/categories.txt", None), ("/api/attempts/" + attempt, attempt),
+                       ("/api/categories.txt", None),
                        ("/api/official", "[]"),   # nothing published here: no category named
                        ("/api/nope", None)):
         st, text = http(base, "GET", path)
@@ -212,6 +223,8 @@ def check_pages(base, attempt, headed):
         for path, want in PAGES:
             url = base + path.format(spot=SPOT, attempt=attempt)
             page = browser.new_page()
+            # the attempt page as the admin: the seeded attempt is private (T-0650)
+            page.add_init_script("localStorage.setItem('forest-admin-token', %s)" % json.dumps(ADMIN))
             console, errors, failed, bad_status, answered = [], [], [], [], set()
 
             def on_response(r, bad=bad_status, seen=answered):

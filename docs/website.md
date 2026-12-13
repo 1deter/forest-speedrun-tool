@@ -38,7 +38,50 @@ go to decisions.md; feature detail goes here.
   in `<data>/startstates/` only from the route's owner and when its data
   hash matches, served by
   `/api/spots/{id}/foseg`; T-0194), `POST /api/submissions`
-  (-> `{id, replaced}`); `/api/admin/...` with `X-Admin-Token` (own rate
+  (-> `{id, replaced}`); the runner's own data with the same token
+  (T-0478; each logged as `runner <id>`): `POST /api/runner/rekey`
+  `{runner}` (the plugin's one move from the old Steam-id hash to its
+  random id: runners row, runs, owned routes, submissions and attempts
+  take the new id, stored `.run` texts get their `runner|` line
+  rewritten; attempt logs keep theirs - it is inside the hash chain;
+  409 = the id is someone's; the old id is never logged),
+  `GET /api/attempts/{id}` (and `/log`, `/code/{c}`) of a reset or
+  unfinished attempt: only with its runner's Bearer token, their browser
+  session or an `X-Admin-Token`, else 404 "no such attempt" (T-0650);
+  hold back (T-0292; the switch is in the game, the site has none): a
+  `.foseg` header `hold = yes` (`SegmentBundle.Hold`), `POST
+  /api/attempts` `{"hold": true}` and `POST /api/attempts/{id}/log?hold=1`
+  (an attempt started offline) mark an upload held: stored and judged on
+  arrival as any (`held` + `released_ms` on `runs` and `attempts`), but in
+  no board, count, rank, 0.8x review best, `/api/runs/{id}` (404), PB post
+  or Official / category board; admin lists tag it "held back"; a
+  finished held attempt's page opens by its link with a "Held back" badge.
+  `GET /api/held` (Bearer) -> `{runs, attempts}` still held; `POST
+  /api/held/release` (Bearer) shows them all -> `{runs, attempts}`
+  released, and with `?discord=1` (the runner's yes, as for an upload)
+  posts each spot's PB that beats the runner's best shown, official spots
+  first, with the run's own date (embed timestamp and "Run on 14 Oct 2026, held
+  back until now"); the attempt page then says "Held back by the runner
+  until <date>";
+  runner sign-in (T-0652): `POST /api/runner/signin` (Bearer -> `{code,
+  seconds}`, one use, 2 minutes; the game opens `/signin#<code>`, the
+  code in the fragment so no log or referrer holds it), `POST
+  /api/signin` `{code}` (sets the `forest_runner` cookie: HttpOnly, Lax,
+  Secure off localhost, 30 days; 400 for a used or old code), `GET
+  /api/me` (`{runner, name}`, nulls when not signed in), `POST
+  /api/signout` (ends the session on the site); own rate limit, 60 an
+  hour; sessions follow a rekey; speedrun.com (T-0653; `SpeedrunProfile`
+  asks `GET /api/v1/profile` with the key, never stores or logs it):
+  `POST /api/src/link` `{key}` (a game-signed-in session; links its
+  runner id to the account, `src_links`), `DELETE /api/src/link`,
+  `POST /api/src/signin` `{key}` (any browser; a session that sees every
+  runner id linked to the account; 404 when none is linked, 400 for a
+  refused key, 502 when speedrun.com does not answer); `/api/me` adds
+  `src`, `canLink`, `keyPage`;
+  `DELETE /api/runs/{id}`, `DELETE /api/attempts/{id}` (404 for another
+  runner's), `DELETE /api/runner/data` (every run and attempt, and each
+  spot they own that has no other runner's run; the registration stays)
+  -> `{runs, attempts}`; `/api/admin/...` with `X-Admin-Token` (own rate
   limit, 120 / min): `check` (`{name, owner}`), `submissions[/{id}[/{status}]]`,
   `flagged`, `runs/{id}/hide|show|unflag`, `DELETE runs/{id}`, `runners`,
   `runners/{id}/ban|unban|reset-token`, `DELETE spots/{id}`, `log`, and
@@ -665,7 +708,10 @@ plugin change (Practice's Share row).
   run spots apart; one left empty falls back to `FOREST_DISCORD_WEBHOOK`
   (env or appsettings, on the VPS in `/opt/forest-site/.env`,
   site/deploy/README.md *Day to day*); both empty = off, nothing logged
-  per upload. When an upload adds a run that is the runner's new best on a **community route**
+  per upload. **Only for a runner who switched posts on** (T-0479: the
+  game's Settings > Network > *Post my personal bests to Discord*, off
+  by default; the upload comes as `POST /api/runs?discord=1`, without it
+  nothing is posted). When an upload adds a run that is the runner's new best on a **community route**
   or on a **run spot** (`run = ` names a *published* category - none yet),
   one **Discord embed** is queued (`PbNews.Embed`; T-0232, author
   2026-10-10: "more informative, modern", not a copy of the KSF post):
@@ -1272,7 +1318,7 @@ and every zip entry must match `UploadPath`; the deploy key can only run
 **Decided (author, 2026-10-01, on Claude's recommendation): both left as
 they are**; asked again 2026-10-02 (author: runners link their socials
 anyway; "deal with it however you think is best") - still left: the name
-already defaults to the Steam name, and a fix splits every identity; the About page says the runner id is not anonymous. Revisit the
+already defaults to the Steam name, and a fix splits every identity; the About page said the runner id is not anonymous (since T-0478 it says the id is random). Revisit the
 first if a runner asks (fix: the plugin sends the Steam id once at
 registration, the server derives the public id with a secret HMAC and maps
 old ids over - it knows the old hash), the second if a takeover ever
@@ -1283,7 +1329,10 @@ happens.
   profile. The runner name defaults to the Steam name anyway, so little
   is hidden today; a real fix (a per-install secret, or a slow hash) would
   split every runner's identity in two. Decide before the site has many
-  runners.
+  runners. **Fixed (T-0478):** every install's id is random; a runner
+  registered under the hash is moved once by `POST /api/runner/rekey`.
+  Attempt logs sent before the move keep the old id inside their hash
+  chain (the runner can delete them, `DELETE /api/attempts/{id}`).
 - After an admin's *Reset token*, the next registration of that id wins -
   anyone who knows the id (it is public in `board.txt`) could take it
   first. Rare; the admin can reset again. A one-time claim code shown to

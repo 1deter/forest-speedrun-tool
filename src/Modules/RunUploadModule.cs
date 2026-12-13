@@ -43,6 +43,12 @@ namespace ForestOverlay.Modules
         private ConfigEntry<bool> _asked;
         private ConfigEntry<string> _url;
         private ConfigEntry<string> _token;
+        private ConfigEntry<bool> _moved;
+        private ConfigEntry<bool> _postPbs;
+        private bool _moveBusy;
+        private float _nextMoveCheck;   // TickMove's own look (every 30 s)
+        private float _moveRetryAt;     // after a failed move: no request before this
+        private int _moveFailures;
 
         private string _pendingDir, _refusedDir;
         private bool _busy;
@@ -66,6 +72,13 @@ namespace ForestOverlay.Modules
         /// Who this install uploads as (the Runs module's runner id / name).
         public Func<string> RunnerIdNow;
         public Func<string> RunnerNameNow;
+        /// The runner's id before the move to a random one (T-0478), or null.
+        public Func<string> PreviousRunnerIdNow;
+
+        /// The website holds this install's runs under the old Steam-id hash
+        /// (a token from before T-0478, not moved yet): the next send moves
+        /// them first (EnsureMoved).
+        public bool HoldsLegacyId { get { return _moved != null && !_moved.Value && !string.IsNullOrEmpty(_token.Value); } }
 
         public override void Initialise(ModuleContext ctx)
         {
@@ -83,6 +96,18 @@ namespace ForestOverlay.Modules
             _url = ctx.Config.Bind("Site", "Url", SiteProtocol.DefaultUrl, "The website's address.");
             _token = ctx.Config.Bind("Site", "Token", "",
                 "Given by the website on the first upload; it proves the runs are yours. Keep it private.");
+            // T-0478: the runner id became random; an install registered
+            // under the old Steam-id hash asks the site once to move its
+            // runs to the new id. No token yet = nothing to move.
+            _moved = ctx.Config.Bind("Site", "RunnerIdMoved", false,
+                "The website has moved this install's runs from the old Steam-based runner id to its random one (done once, by itself).");
+            if (!_moved.Value && string.IsNullOrEmpty(_token.Value)) _moved.Value = true;
+            // T-0479: the website's Discord posts of a new PB are the runner's
+            // choice (off by default); each run upload says it (SiteProtocol.RunsUrl).
+            _postPbs = ctx.Config.Bind("Site", "PostPbsToDiscord", false,
+                "When an uploaded run is a new personal best, the website may post it to its Discord channel. Off = never.");
+
+            InitHold(ctx.Config);
 
             string root = Path.Combine(ctx.ConfigDirectory, "uploads");
             _pendingDir = Path.Combine(root, "pending");
@@ -151,7 +176,68 @@ namespace ForestOverlay.Modules
         }
 
         public bool SendOn { get { return _enabled != null && _enabled.Value; } }
+
+        /// The website may post this runner's new PBs to Discord (T-0479; Settings > Network).
+        public bool PostPbs
+        {
+            get { return _postPbs != null && _postPbs.Value; }
+            set
+            {
+                if (_postPbs == null || _postPbs.Value == value) return;
+                _postPbs.Value = value;
+                Ctx.Log.LogInfo("Upload: Discord posts of new personal bests " + (value ? "on" : "off") + ".");
+            }
+        }
         public bool TokenRefused { get { return _tokenBad; } }
+
+        // --- sign in on the website (T-0652) ---------------------------------
+
+        /// The website knows this install (it has a token): Settings > Network
+        /// can sign the runner's browser in.
+        public bool CanSignIn { get { return _token != null && !string.IsNullOrEmpty(_token.Value) && !_tokenBad; } }
+        /// What the last sign-in did, for the Settings line; "" = nothing yet.
+        public string SignInStatus { get { return _signInStatus; } }
+        private string _signInStatus = "";
+        private bool _signInBusy;
+
+        /// Asks the site for a one-time code with the token and opens the
+        /// browser on it: the browser is then signed in as this runner (30
+        /// days), so their private attempts open there.
+        public void SignInOnSite()
+        {
+            if (_signInBusy || !CanSignIn) return;
+            _signInBusy = true;
+            _signInStatus = "Asking the website...";
+            Ctx.Runner.StartCoroutine(SignIn());
+        }
+
+        private IEnumerator SignIn()
+        {
+            string baseUrl = SiteProtocol.TrimUrl(_url.Value);
+            long code = 0; string body = null, error = null;
+            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("POST", baseUrl + "/api/runner/signin", null, null, _token.Value, RequestTimeout,
+                delegate(long c, string b, string e) { code = c; body = b; error = e; }));
+            _signInBusy = false;
+            string url = code == 200 ? SiteProtocol.SignInUrl(baseUrl, SiteProtocol.Field(body, "code")) : null;
+            if (url == null)
+            {
+                if (code == 401) _tokenBad = true;
+                _signInStatus = code == 401 ? "The website does not know this game's token." : "Could not reach the website. Try again later.";
+                Ctx.Log.LogWarning("Upload: website sign-in not made: " + (error ?? "HTTP " + code + " " + (SiteProtocol.Field(body, "error") ?? "")).Trim() + ".");
+                yield break;
+            }
+            try
+            {
+                Application.OpenURL(url);
+                _signInStatus = "Opened in your browser. The link works once, for 2 minutes.";
+                Ctx.Log.LogInfo("Upload: website sign-in opened in the browser.");   // never the code
+            }
+            catch (Exception ex)
+            {
+                _signInStatus = "Could not open the browser.";
+                Ctx.Log.LogWarning("Upload: website sign-in not opened - " + ex.Message);
+            }
+        }
         /// Runs uploaded this session (Practice re-reads the website list when it changes).
         public int UploadedCount { get { return _uploaded; } }
 
@@ -183,6 +269,7 @@ namespace ForestOverlay.Modules
             {
                 SegmentBundle b = new SegmentBundle();
                 b.Segment = segment;
+                b.Hold = HoldBackOn;   // stamped when the run finishes: a run queued offline keeps it (T-0292)
                 b.Exported = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
                 b.PluginVersion = OverlayPlugin.PluginVersion;
                 b.Attempts.AddRange(runTexts);
@@ -205,6 +292,8 @@ namespace ForestOverlay.Modules
         public override void Tick()
         {
             TickAttempts();
+            TickHold();
+            TickMove();
             if (_busy || !_enabled.Value || _tokenBad || Time.unscaledTime < _nextTry) return;
             _nextTry = Time.unscaledTime + 5f;
             string next = Oldest();
@@ -246,9 +335,20 @@ namespace ForestOverlay.Modules
             }
 
             if (text.Length > MaxBundleBytes) { Refuse(path, "larger than " + (MaxBundleBytes >> 20) + " MB"); _busy = false; yield break; }
+            // The site moves the runner to the random id first; runs queued
+            // under the old Steam-id hash go under it (T-0478) - a .run text
+            // is not chained, so the line can change.
+            if (HoldsLegacyId)
+            {
+                bool moved = false;
+                yield return Ctx.Runner.StartCoroutine(EnsureMoved(delegate(bool r) { moved = r; }));
+                if (!moved) { _nextTry = Time.unscaledTime + 30f; _busy = false; yield break; }
+            }
+            if (PreviousRunnerIdNow != null && RunnerIdNow != null)
+                text = AttemptOwners.Restamp(text, PreviousRunnerIdNow(), RunnerIdNow());
 
             long code = 0; string body = null, error = null;
-            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("POST", baseUrl + "/api/runs", Encoding.UTF8.GetBytes(text),
+            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("POST", SiteProtocol.RunsUrl(baseUrl, _postPbs.Value), Encoding.UTF8.GetBytes(text),
                 "text/plain; charset=utf-8", _token.Value, BundleTimeout(text.Length),
                 delegate(long c, string b, string e) { code = c; body = b; error = e; }));
 
@@ -261,6 +361,7 @@ namespace ForestOverlay.Modules
                     _failures = 0;
                     _uploaded += added;
                     _nextTry = 0f;
+                    if (HoldBackOn) _holdAskDue = true;   // the held count changed (T-0292)
                     _state = "uploaded " + _uploaded + " run(s) this session (" + DateTime.Now.ToString("HH:mm") + ")";
                     Ctx.Log.LogInfo("Upload: " + name + " -> " + added + " new, " + existing + " already on the site" +
                                     Skipped(body) + ".");
@@ -345,6 +446,7 @@ namespace ForestOverlay.Modules
             if (!string.IsNullOrEmpty(token))
             {
                 _token.Value = token;
+                _moved.Value = true;   // registered under the random id: nothing to move (T-0478)
                 Ctx.Log.LogInfo("Upload: registered on " + baseUrl + " as '" + name + "' (" + id + ").");
                 done(true);
                 yield break;
@@ -366,6 +468,87 @@ namespace ForestOverlay.Modules
             }
             done(false);
         }
+
+        // --- the move off the Steam-id hash (T-0478) ----------------------------
+
+        // New attempts carry the random id from the start (RunTimerModule),
+        // so every send - a run bundle, an attempt's start, its log - makes
+        // the move first (EnsureMoved); only an attempt log from before,
+        // naming the old id, goes before the move (PumpAttempt). With a send
+        // switched on and the outbox empty, TickMove makes it unasked, so
+        // the boards show the runner under the new id - also with both
+        // sends off (author, 2026-12-12, T-0651): the request carries only
+        // the new random id, and it takes the Steam-linked one off the site.
+        private void TickMove()
+        {
+            if (!HoldsLegacyId || _moveBusy || _busy || _attemptBusy || _tokenBad) return;
+            if (Time.unscaledTime < _nextMoveCheck || Time.unscaledTime < _moveRetryAt) return;
+            _nextMoveCheck = Time.unscaledTime + 30f;   // a folder listing: not every frame
+            if (_attemptsOn.Value && OldestAttempt() != null) return;   // its logs first: they may name the old id
+            Ctx.Runner.StartCoroutine(EnsureMoved(delegate(bool r) { }));
+        }
+
+        /// The move, or the one already on its way; `done(true)` once the
+        /// site has the runner under the random id (or nothing to move).
+        private IEnumerator EnsureMoved(Action<bool> done)
+        {
+            while (_moveBusy) yield return null;
+            if (!HoldsLegacyId) { done(true); yield break; }
+            // After a failure the sends wait for the retry time, then try
+            // again themselves (each send backs off on a false).
+            if (Time.unscaledTime < _moveRetryAt) { done(false); yield break; }
+            _moveBusy = true;
+            yield return Ctx.Runner.StartCoroutine(MoveRunnerId());
+            done(!HoldsLegacyId);
+        }
+
+        private IEnumerator MoveRunnerId()
+        {
+            string baseUrl = SiteProtocol.TrimUrl(_url.Value);
+            string to = NewRunnerId != null ? NewRunnerId() : null;
+            if (string.IsNullOrEmpty(to)) { _moveBusy = false; _moveRetryAt = Time.unscaledTime + 60f; yield break; }
+            long code = 0; string body = null, error = null;
+            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("POST", baseUrl + "/api/runner/rekey",
+                Encoding.UTF8.GetBytes(SiteProtocol.RekeyBody(to)), "application/json", _token.Value, RequestTimeout,
+                delegate(long c, string b, string e) { code = c; body = b; error = e; }));
+            _moveBusy = false;
+            if (code == 200)
+            {
+                _moved.Value = true;
+                _moveFailures = 0;
+                Ctx.Log.LogInfo("Upload: the website moved this install's runs to its random runner id " + to + " (no longer Steam-based).");
+                yield break;
+            }
+            if (code == 401) { _tokenBad = true; Ctx.Log.LogWarning("Upload: runner id not moved - token refused (401)."); yield break; }
+            if (code == 409 && NewRunnerIdTaken != null)
+            {
+                NewRunnerIdTaken();   // a fresh random id; the next try sends it
+                Ctx.Log.LogWarning("Upload: the random runner id " + to + " is taken on the website - made a new one.");
+                yield break;
+            }
+            // Not reachable, or a site from before the move (404): later, with
+            // the uploads' growing wait. Sends wait for it (they would carry
+            // the new id, which the site does not know yet).
+            _moveFailures++;
+            float wait = SiteProtocol.RetryDelay(_moveFailures);
+            _moveRetryAt = Time.unscaledTime + wait;
+            Ctx.Log.LogWarning("Upload: runner id not moved yet: " + (error ?? "HTTP " + code + " " + (SiteProtocol.Field(body, "error") ?? "")).Trim() +
+                               "; retry in " + Mathf.RoundToInt(wait) + " s.");
+        }
+
+        /// The id the website holds this runner's rows under: the old
+        /// Steam-id hash until the move (T-0651; a board's "you", the own
+        /// spot), else the random one. Never stamped on anything.
+        public string SiteRunnerId()
+        {
+            string previous = HoldsLegacyId && PreviousRunnerIdNow != null ? PreviousRunnerIdNow() : null;
+            if (!string.IsNullOrEmpty(previous)) return previous;
+            return RunnerIdNow != null ? RunnerIdNow() : null;
+        }
+
+        /// The install's random runner id (RunTimerModule), and a new one when the site says it is taken.
+        public Func<string> NewRunnerId;
+        public Action NewRunnerIdTaken;
 
         private void Refuse(string path, string why)
         {
@@ -469,6 +652,7 @@ namespace ForestOverlay.Modules
             if (_stateText.text != s) _stateText.text = s;
             string t = " Upload finished runs to " + HostName();
             if (_toggleText.text != t) _toggleText.text = t;
+            RefreshHoldText();
         }
 
         // --- the one-time question (T-0457) ------------------------------------------
@@ -488,7 +672,7 @@ namespace ForestOverlay.Modules
             _nextText = 0f;
             _state = yes ? "on" : "off";
             Ctx.Log.LogInfo("Upload: one-time question answered - " +
-                            (yes ? "finished runs and run attempts are sent to the website." : "nothing is sent to the website."));
+                            (yes ? "finished runs and run attempts are sent to the website." : "no runs or attempts are sent to the website."));
         }
 
         /// The Runs tab's Upload switch (T-0545 slice 2): finished runs and
@@ -598,6 +782,7 @@ namespace ForestOverlay.Modules
             // (The practice file's Runs tab keeps this switch for the runs alone; the run file's
             // Runs tab uses SetUploads, runs and attempts together.)
             y += 22f;
+            y = DrawHold(y, w);
             y += UiText.Draw(0, y, w, _stateText);
 
             if (WinPx.Button(new Rect(0, y + 2, 200, 22), "Upload this spot's saved runs")) { EnqueueSaved(); _nextText = 0f; }

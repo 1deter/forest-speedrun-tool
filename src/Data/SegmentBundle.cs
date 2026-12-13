@@ -45,6 +45,10 @@ namespace ForestOverlay.Data
         public string PluginVersion = "";
         public Segment Segment;
 
+        /// The runner held this run back (`hold = yes`, T-0292): it uploads
+        /// for checking but stays off the site's lists and Discord.
+        public bool Hold { get; set; }
+
         /// The .fosave text; null when the segment has none.
         public string StartState;
 
@@ -63,12 +67,30 @@ namespace ForestOverlay.Data
             return f != null && f.StateMatches(s.StartState);
         }
 
+        /// True when the text's header (before the first [section]) says
+        /// `hold = yes`: reads only the top, so a queued bundle is not parsed
+        /// to ask (T-0292).
+        public static bool IsHeld(string head)
+        {
+            if (string.IsNullOrEmpty(head)) return false;
+            string[] lines = head.Replace("\r\n", "\n").Split('\n');
+            for (int i = 1; i < lines.Length; i++)
+            {
+                string line = lines[i];
+                if (line.Length > 0 && line[0] == '[') return false;
+                int eq = line.IndexOf('=');
+                if (eq > 0 && line.Substring(0, eq).Trim() == "hold") return line.Substring(eq + 1).Trim().ToLowerInvariant() == "yes";
+            }
+            return false;
+        }
+
         public string Write()
         {
             StringBuilder sb = new StringBuilder(256 + (StartState != null ? StartState.Length : 0));
             sb.Append(Magic).Append('\n');
             sb.Append("exported = ").Append(OneLine(Exported)).Append('\n');
             sb.Append("plugin   = ").Append(OneLine(PluginVersion)).Append('\n');
+            if (Hold) sb.Append("hold     = yes\n");
 
             // Opens with its own blank line and [segment] header.
             SegmentFormat.WriteSegment(sb, Segment, "\n");
@@ -127,6 +149,7 @@ namespace ForestOverlay.Data
                     string value = line.Substring(eq + 1).Trim();
                     if (key == "exported") b.Exported = value;
                     else if (key == "plugin") b.PluginVersion = value;
+                    else if (key == "hold") b.Hold = value.ToLowerInvariant() == "yes";
                 }
                 else if (section == "segment") segmentLines.Add(line);
                 else if (body != null) body.Append(line).Append('\n');

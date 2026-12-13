@@ -176,6 +176,9 @@ namespace ForestOverlay.Modules
                 _upload.CurrentSegment = SegmentForUpload;
                 _upload.SavedRunTexts = SavedRunsForUpload;
                 _upload.RunnerIdNow = RunnerIdNow;
+                _upload.PreviousRunnerIdNow = PreviousRunnerIdNow;
+                _upload.NewRunnerId = LocalRunnerId;
+                _upload.NewRunnerIdTaken = delegate { _localRunnerId.Value = RunnerIdentity.RandomRunnerId(); };
                 _upload.RunnerNameNow = RunnerNameNow;
             }
 
@@ -245,12 +248,13 @@ namespace ForestOverlay.Modules
             if (s == null) return null;
             List<string> texts = Store.RunTexts(s.Id);
             if (texts == null) return null;
-            string own = RunnerIdNow();
+            string own = RunnerIdNow(), previous = PreviousRunnerIdNow();
             List<string> mine = new List<string>(texts.Count);
             string name = RunnerNameNow();
             for (int i = 0; i < texts.Count; i++)
-                if (AttemptOwners.IsOwn(AttemptOwners.RunnerIdOf(texts[i]), own))
-                    mine.Add(AttemptFormat.WithRunner(texts[i], own, name));   // an old one: name it, as an export does
+                if (AttemptOwners.IsOwn(AttemptOwners.RunnerIdOf(texts[i]), own, previous))
+                    // an old one: name it, as an export does; one under the Steam-id hash: the current id (T-0478)
+                    mine.Add(AttemptFormat.WithRunner(AttemptOwners.Restamp(texts[i], previous, own), own, name));
             return mine;
         }
 
@@ -770,7 +774,7 @@ namespace ForestOverlay.Modules
             List<Attempt> all = Store.LoadAll(s.Id);
             // Other runners' attempts (an imported .foseg) compare, never
             // count (Data/AttemptOwners, v0.24.190).
-            string own = RunnerIdNow();
+            string own = RunnerIdNow(), previous = PreviousRunnerIdNow();
             List<Attempt> others = new List<Attempt>();
 
             for (int i = 0; i < all.Count; i++)
@@ -784,7 +788,7 @@ namespace ForestOverlay.Modules
                     continue;
                 }
 
-                if (AttemptOwners.IsOwn(all[i].RunnerId, own)) Attempts.Add(all[i]);
+                if (AttemptOwners.IsOwn(all[i].RunnerId, own, previous)) Attempts.Add(all[i]);
                 else others.Add(all[i]);
             }
             // The practice file clears another segment's lines and failure,
@@ -793,7 +797,7 @@ namespace ForestOverlay.Modules
             int otherRunners = _l.AttemptsLoaded(s, others);
             _l.AttemptsChanged();
             Started = Mathf.Max(Store.Started(s.Id), Attempts.Count);
-            LoadPlaytime(s.Id, all, own);
+            LoadPlaytime(s.Id, all, own, previous);
 
             Ctx.Log.LogInfo("Loaded " + Attempts.Count + " attempt(s) for " + s.Id +
                             (others.Count > 0 ? ", " + others.Count + " by other runners (" + otherRunners + " runner(s), comparisons only)" : "") +

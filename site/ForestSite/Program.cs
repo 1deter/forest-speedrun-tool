@@ -63,6 +63,8 @@ builder.Services.AddSingleton(webhook);
 builder.Services.AddSingleton(pbPosts);
 builder.Services.AddSingleton(problems);
 builder.Services.AddSingleton(attempts);
+var srcProfile = new SpeedrunProfile();
+builder.Services.AddSingleton(srcProfile);
 
 // Cloudflare names the visitor; everything else sees Caddy's address.
 // The header is only as honest as the origin lock (FOREST_ORIGIN_SECRET):
@@ -77,6 +79,10 @@ builder.Services.AddRateLimiter(o =>
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 600, Window = TimeSpan.FromMinutes(1) }));
     o.AddPolicy("register", c => RateLimitPartition.GetFixedWindowLimiter(ClientIp(c),
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromHours(1) }));
+    // Runner sign-in (T-0652): a code and its use per sign-in; codes are
+    // 128-bit, so the limit is about load, not guessing.
+    o.AddPolicy("signin", c => RateLimitPartition.GetFixedWindowLimiter(ClientIp(c),
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromHours(1) }));
     // Uploads are automatic, one per finished attempt: a busy practice
     // session is a few hundred an hour at most. Keyed on the address, not
     // the Authorization header: a made-up header per request would be a
@@ -310,6 +316,19 @@ static string Bearer(HttpRequest r)
 
 static IResult Problem(int status, string message) => Results.Json(new { error = message }, statusCode: status);
 
+// The runner's browser session (T-0652). Secure except on a local copy
+// (http://localhost: the smoke run, dotnet run); the site behind its proxy
+// is https only. Lax: a link from the game or Discord arrives signed in.
+const string SessionCookie = "forest_runner";
+static CookieOptions SessionCookieOptions(HttpRequest r, TimeSpan life) => new CookieOptions
+{
+    HttpOnly = true,
+    Secure = r.IsHttps || !(r.Host.Host == "localhost" || r.Host.Host == "127.0.0.1"),
+    SameSite = SameSiteMode.Lax,
+    Path = "/",
+    MaxAge = life > TimeSpan.Zero ? life : null,
+};
+
 var api = app.MapGroup("/api");
 
 // --- reads -----------------------------------------------------------------
@@ -371,8 +390,9 @@ api.MapPost("/runs", async (HttpRequest req) =>
     var res = runs.Upload(runner, await Body(req, MaxRunBody));
     if (res.Error != null) return Problem(400, res.Error);
     if (res.Added.Count == 0 && res.Existing.Count == 0) return Problem(422, string.Join("; ", res.Skipped));
-    // Only queued: the webhook never fails or slows an upload.
-    if (res.Pb is { } pb)
+    // Only queued: the webhook never fails or slows an upload. Only for a
+    // runner who switched posts on in the game (T-0479: ?discord=1, off by default).
+    if (res.Pb is { } pb && req.Query["discord"] == "1")
         try { pbPosts.Post(pb, runner); }
         catch (Exception ex) { app.Logger.LogWarning("Discord webhook: {m}", ex.Message); }
     return Results.Json(new { added = res.Added, existing = res.Existing, skipped = res.Skipped, startstate = res.StartState });
@@ -388,6 +408,146 @@ api.MapDelete("/spots/{id}", (HttpRequest req, string id) =>
     var (status, message, n) = runs.DeleteOwnSpot(runner, id);
     store.LogAdmin("runner " + runner, "DELETE /api/spots/" + (id.Length > 80 ? id.Substring(0, 80) : id) + " (" + message + ")", status);
     return status == 200 ? Results.Json(new { runs = n }) : Problem(status, message);
+}).RequireRateLimiting("upload");
+
+// The runner's own data (T-0478; REVIEW.md item 10). The token proves who
+// asks; each is logged in the admins' Activity tab as "runner <id>".
+// { "runner": "r-<16 hex>" }: this token's rows move to that id - the
+// plugin's one request after its id stopped being a hash of the Steam id.
+api.MapPost("/runner/rekey", async (HttpRequest req) =>
+{
+    string runner = store.RunnerOf(Bearer(req));
+    if (runner == null) return Problem(401, "unknown token");
+    RegisterRequest body;
+    try { body = await req.ReadFromJsonAsync<RegisterRequest>(); }
+    catch { return Problem(400, "expected JSON { runner }"); }
+    if (body == null || !RunnerIds.Valid(body.runner)) return Problem(400, "runner must be r- and 16 lowercase hex digits");
+    var (status, message) = store.Rekey(runner, body.runner);
+    // The old id is not logged: it is the hash the move takes off the site.
+    store.LogAdmin("runner " + body.runner, "POST /api/runner/rekey (" + message + ")", status);
+    return status == 200 ? Results.Json(new { runner = body.runner }) : Problem(status, message);
+}).RequireRateLimiting("register");
+
+// Runner sign-in on the site (T-0652): the game asks for a one-time code
+// with its token and opens /signin#code; the page spends the code for a
+// browser session (an HttpOnly cookie, 30 days) that sees the runner's own
+// private attempts (T-0650). The code rides in the fragment, so it is in no
+// request line, log or referrer.
+api.MapPost("/runner/signin", (HttpRequest req) =>
+{
+    string runner = store.RunnerOf(Bearer(req));
+    if (runner == null) return Problem(401, "unknown token");
+    return Results.Json(new { code = store.SignInCode(runner), seconds = (int)Store.SignInCodeLife.TotalSeconds });
+}).RequireRateLimiting("signin");
+api.MapPost("/signin", async (HttpContext ctx) =>
+{
+    SignInRequest body;
+    try { body = await ctx.Request.ReadFromJsonAsync<SignInRequest>(); }
+    catch { return Problem(400, "expected JSON { code }"); }
+    if (store.UseSignInCode(body?.code) is not { } s)
+        return Problem(400, "This sign-in link is used or too old. Make a new one in the game: Settings > Network > Sign in on the website.");
+    ctx.Response.Cookies.Append(SessionCookie, s.token, SessionCookieOptions(ctx.Request, Store.SessionLife));
+    return Results.Json(new { runner = s.runner, name = store.RunnerName(s.runner) });
+}).RequireRateLimiting("signin");
+api.MapGet("/me", (HttpRequest req) =>
+{
+    string token = req.Cookies[SessionCookie];
+    string runner = store.SessionRunner(token);
+    string src = store.Session(token)?.src ?? "";
+    return Results.Json(new
+    {
+        runner,
+        name = runner == null ? null : store.RunnerName(runner),
+        // The game's link can add a speedrun.com account (T-0653) only to a session that names a runner.
+        canLink = !string.IsNullOrEmpty(store.Session(token)?.runner) && runner != null,
+        src = src.Length == 0 || runner == null ? null : new { id = src, name = store.SrcName(src) },
+        keyPage = SpeedrunProfile.KeyPage,
+    });
+}).RequireRateLimiting("read");
+
+// Sign in with speedrun.com (T-0653): the runner pastes their speedrun.com
+// API key (speedrun.com has no OAuth); the site asks speedrun.com whose it
+// is, once, and keeps only the account id and name - never the key.
+// Link: from a browser the game signed in, ties that runner id to the
+// account. Sign in: any browser, for an account linked from a game.
+async Task<(IResult error, (string id, string name) who)> SrcWho(HttpRequest req)
+{
+    KeyRequest body;
+    try { body = await req.ReadFromJsonAsync<KeyRequest>(); }
+    catch { return (Problem(400, "expected JSON { key }"), default); }
+    try
+    {
+        return await srcProfile.Who(body?.key) is { } who ? (null, who)
+            : (Problem(400, "speedrun.com did not accept that key. Copy it again from speedrun.com's key page."), default);
+    }
+    catch (Exception) { return (Problem(502, "speedrun.com did not answer. Try again in a minute."), default); }
+}
+api.MapPost("/src/link", async (HttpContext ctx) =>
+{
+    string token = ctx.Request.Cookies[SessionCookie];
+    string runner = store.Session(token)?.runner;
+    if (string.IsNullOrEmpty(runner) || store.SessionRunner(token) == null)
+        return Problem(401, "Sign in from the game first: Settings > Network > Sign in on the website.");
+    var (error, who) = await SrcWho(ctx.Request);
+    if (error != null) return error;
+    store.LinkSrc(token, runner, who.id, who.name);
+    store.LogAdmin("runner " + runner, "POST /api/src/link (" + who.id + ")", 200);
+    return Results.Json(new { src = new { who.id, who.name } });
+}).RequireRateLimiting("signin");
+api.MapDelete("/src/link", (HttpContext ctx) =>
+{
+    string token = ctx.Request.Cookies[SessionCookie];
+    string runner = store.Session(token)?.runner;
+    if (string.IsNullOrEmpty(runner)) return Problem(401, "Sign in from the game first: Settings > Network > Sign in on the website.");
+    bool had = store.UnlinkSrc(runner);
+    store.LogAdmin("runner " + runner, "DELETE /api/src/link", had ? 200 : 404);
+    return Results.Json(new { unlinked = had });
+}).RequireRateLimiting("signin");
+api.MapPost("/src/signin", async (HttpContext ctx) =>
+{
+    var (error, who) = await SrcWho(ctx.Request);
+    if (error != null) return error;
+    if (!store.SrcLinked(who.id))
+        return Problem(404, "No game is linked to the speedrun.com account " + who.name + " yet. Link it once from the game: " +
+                            "Settings > Network > Sign in on the website, then Link speedrun.com.");
+    string token = store.NewSession("", who.id);
+    ctx.Response.Cookies.Append(SessionCookie, token, SessionCookieOptions(ctx.Request, Store.SessionLife));
+    string runner = store.SessionRunner(token);
+    return Results.Json(new { runner, name = runner == null ? null : store.RunnerName(runner), src = new { who.id, who.name } });
+}).RequireRateLimiting("signin");
+api.MapPost("/signout", (HttpContext ctx) =>
+{
+    store.EndSession(ctx.Request.Cookies[SessionCookie]);
+    ctx.Response.Cookies.Delete(SessionCookie, SessionCookieOptions(ctx.Request, TimeSpan.Zero));
+    return Results.Json(new { signedOut = true });
+}).RequireRateLimiting("read");
+
+// One of the runner's runs, one of their attempts (its log and checkpoints),
+// or all of both. Someone else's id answers 404, as an unknown one does.
+api.MapDelete("/runs/{id:long}", (HttpRequest req, long id) =>
+{
+    string runner = store.RunnerOf(Bearer(req));
+    if (runner == null) return Problem(401, "unknown token");
+    bool ok = store.DeleteOwnRun(runner, id);
+    store.LogAdmin("runner " + runner, "DELETE /api/runs/" + id, ok ? 200 : 404);
+    return ok ? Results.Json(new { runs = 1 }) : Problem(404, "no such run of yours");
+}).RequireRateLimiting("upload");
+api.MapDelete("/attempts/{id}", (HttpRequest req, string id) =>
+{
+    string runner = store.RunnerOf(Bearer(req));
+    if (runner == null) return Problem(401, "unknown token");
+    bool ok = attempts.DeleteOwn(runner, id);
+    store.LogAdmin("runner " + runner, "DELETE /api/attempts/" + (id.Length > 40 ? id.Substring(0, 40) : id), ok ? 200 : 404);
+    return ok ? Results.Json(new { attempts = 1 }) : Problem(404, "no such attempt of yours");
+}).RequireRateLimiting("upload");
+api.MapDelete("/runner/data", (HttpRequest req) =>
+{
+    string runner = store.RunnerOf(Bearer(req));
+    if (runner == null) return Problem(401, "unknown token");
+    int runCount = store.DeleteRunnerRuns(runner);
+    int attemptCount = attempts.DeleteRunner(runner);
+    store.LogAdmin("runner " + runner, "DELETE /api/runner/data (" + runCount + " runs, " + attemptCount + " attempts)", 200);
+    return Results.Json(new { runs = runCount, attempts = attemptCount });
 }).RequireRateLimiting("upload");
 
 // A runner's problem report (T-0549): the zip is relayed to Discord and not
@@ -443,7 +603,9 @@ api.MapPost("/attempts", async (HttpRequest req) =>
     try { body = await req.ReadFromJsonAsync<JsonObject>(); }
     catch { return Problem(400, "expected JSON { attempt, category, spot }"); }
     if (body == null) return Problem(400, "expected JSON { attempt, category, spot }");
-    return Answer(attempts.Start(runner, Str(body, "attempt"), Str(body, "category"), Str(body, "spot")));
+    // "hold": true - the runner holds their runs back (T-0292): the attempt is judged as any, listed nowhere until released.
+    bool hold = body["hold"] is JsonValue h && h.TryGetValue(out bool held) && held;
+    return Answer(attempts.Start(runner, Str(body, "attempt"), Str(body, "category"), Str(body, "spot"), hold));
 }).RequireRateLimiting("attempt");
 
 // { step, head }: the chain's head after a step, about once a minute.
@@ -463,8 +625,35 @@ api.MapPost("/attempts/{id}/log", async (HttpRequest req, string id) =>
 {
     string runner = store.RunnerOf(Bearer(req));
     if (runner == null) return Problem(401, "unknown token");
-    return Answer(attempts.Log(runner, id, await Body(req)));
+    // ?hold=1: an attempt started offline has only its log to carry the runner's hold back (T-0292).
+    return Answer(attempts.Log(runner, id, await Body(req), req.Query["hold"] == "1"));
 }).RequireRateLimiting("attempt");
+
+// Hold back (T-0292; author, 2026-10-11 / 2026-12-12): the runner's runs and
+// attempts uploaded with the mark are on no list until they release them.
+// GET: how many are held now. POST release: all of them at once, each
+// personal best posted to Discord with the day it was run (?discord=1, as
+// for an upload). Logged in the admins' Activity tab as "runner <id>".
+api.MapGet("/held", (HttpRequest req) =>
+{
+    string runner = store.RunnerOf(Bearer(req));
+    if (runner == null) return Problem(401, "unknown token");
+    return Results.Json(new { runs = runs.HeldRuns(runner), attempts = attempts.HeldCount(runner) });
+}).RequireRateLimiting("upload");
+
+api.MapPost("/held/release", (HttpRequest req) =>
+{
+    string runner = store.RunnerOf(Bearer(req));
+    if (runner == null) return Problem(401, "unknown token");
+    var (n, pbs) = runs.Release(runner);
+    int a = attempts.Release(runner);
+    store.LogAdmin("runner " + runner, "POST /api/held/release (" + n + " runs, " + a + " attempts)", 200);
+    if (req.Query["discord"] == "1")
+        foreach (var pb in pbs)
+            try { if (!pbPosts.Post(pb, runner)) app.Logger.LogInformation("Discord webhook: a released PB was not posted (off, capped or full)"); }
+            catch (Exception ex) { app.Logger.LogWarning("Discord webhook: {m}", ex.Message); }
+    return Results.Json(new { runs = n, attempts = a });
+}).RequireRateLimiting("upload");
 
 // Which of a few attempts still exist (the plugin's Runs tab, T-0266):
 // ?ids=<id>,<id> (at most Attempts.MaxExistIds) -> { there, gone }, no
@@ -479,19 +668,37 @@ api.MapGet("/attempts/exists", (HttpRequest req) =>
     return Results.Json(new { there, gone });
 }).RequireRateLimiting("read");
 
-api.MapGet("/attempts/{id}", (string id) =>
-    attempts.View(id) is { } a ? Results.Json(a) : Problem(404, "no such attempt")).RequireRateLimiting("read");
+// A finished attempt is public; any other only its runner (the game's token,
+// or a browser signed in from the game, T-0652) or an admin sees (T-0650) -
+// to everyone else it is not there, the same 404.
+bool MaySeeAttempt(HttpRequest r, string id)
+{
+    string given = r.Headers["X-Admin-Token"].FirstOrDefault() ?? "";
+    bool admin = given.Length > 0 && ((adminToken.Length > 0 && System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
+        Encoding.UTF8.GetBytes(given), Encoding.UTF8.GetBytes(adminToken))) || store.AdminOf(given) != null);
+    string bearer = Bearer(r);
+    if (!string.IsNullOrEmpty(bearer)) return attempts.MaySee(id, store.RunnerOf(bearer), admin);
+    // A speedrun.com sign-in sees every runner id linked to the account (T-0653).
+    var mine = store.SessionRunners(r.Cookies[SessionCookie]);
+    if (mine.Count == 0) return attempts.MaySee(id, null, admin);
+    foreach (string runner in mine)
+        if (attempts.MaySee(id, runner, admin)) return true;
+    return false;
+}
 
-api.MapGet("/attempts/{id}/log", (string id) =>
-    ForestOverlay.Data.AttemptChain.IsAttemptId(id) && attempts.LogText(id) is { } t
+api.MapGet("/attempts/{id}", (HttpRequest r, string id) =>
+    MaySeeAttempt(r, id) && attempts.View(id) is { } a ? Results.Json(a) : Problem(404, "no such attempt")).RequireRateLimiting("read");
+
+api.MapGet("/attempts/{id}/log", (HttpRequest r, string id) =>
+    ForestOverlay.Data.AttemptChain.IsAttemptId(id) && MaySeeAttempt(r, id) && attempts.LogText(id) is { } t
         ? Results.Text(t, "text/plain; charset=utf-8") : Problem(404, "no log for this attempt")).RequireRateLimiting("read");
 
 // The official runs (T-0223): finished attempts per published category; [] while none is published.
 api.MapGet("/official", () => Results.Json(attempts.Official())).RequireRateLimiting("read");
 
 // Where a code from the video shows in the log.
-api.MapGet("/attempts/{id}/code/{code}", (string id, string code) =>
-    attempts.FindCode(id, code) is { } f ? Results.Json(f) : Problem(400, "a code is four characters")).RequireRateLimiting("read");
+api.MapGet("/attempts/{id}/code/{code}", (HttpRequest r, string id, string code) =>
+    !MaySeeAttempt(r, id) ? Problem(404, "no such attempt") : attempts.FindCode(id, code) is { } f ? Results.Json(f) : Problem(400, "a code is six characters (four on an older attempt)")).RequireRateLimiting("read");
 
 // --- run categories (Categories; docs/run-mode.md phase 4) ----------------------
 
@@ -592,7 +799,7 @@ admin.MapGet("/flagged", () =>
     using var c = store.Open();
     using var cmd = c.CreateCommand();
     cmd.CommandText = @"SELECT id, segment_id, runner_id, runner_name, duration, hidden, route, uploaded,
-                               COALESCE((SELECT name FROM routes x WHERE x.segment_id = runs.segment_id AND x.route = runs.route), '')
+                               held, COALESCE((SELECT name FROM routes x WHERE x.segment_id = runs.segment_id AND x.route = runs.route), '')
                         FROM runs WHERE flagged = 1 ORDER BY id DESC LIMIT 200";
     var list = new List<object>();
     using var r = cmd.ExecuteReader();
@@ -600,7 +807,7 @@ admin.MapGet("/flagged", () =>
         list.Add(new
         {
             id = r.GetInt64(0), segment = r.GetString(1), runner = r.GetString(2), name = r.GetString(3), duration = r.GetDouble(4),
-            hidden = r.GetInt64(5) == 1, route = r.GetString(6), uploaded = r.GetString(7), spot = r.GetString(8),
+            hidden = r.GetInt64(5) == 1, route = r.GetString(6), uploaded = r.GetString(7), held = r.GetInt64(8) == 1, spot = r.GetString(9),
         });
     return Results.Json(list);
 });
@@ -793,7 +1000,8 @@ IResult SpotPage(HttpContext c, string rest)
 IResult AttemptPage(HttpContext c, string id)
 {
     c.Response.Headers.CacheControl = "no-cache";
-    var a = ForestOverlay.Data.AttemptChain.IsAttemptId(id) ? attempts.View(id) : null;
+    // A private one (T-0650): the plain page, no preview - its script asks with the admin's token if there is one.
+    var a = ForestOverlay.Data.AttemptChain.IsAttemptId(id) && attempts.MaySee(id, null, false) ? attempts.View(id) : null;
     if (a == null) return Results.Content(indexHtml, "text/html; charset=utf-8");
     var j = System.Text.Json.JsonSerializer.SerializeToNode(a)!.AsObject();
     var (title, description) = Pages.AttemptSummary(j);
@@ -903,6 +1111,16 @@ api.MapFallback(() => Problem(404, "no such endpoint"));
 app.MapFallback(Page);
 
 app.Run();
+
+public sealed class KeyRequest
+{
+    public string key { get; set; }
+}
+
+public sealed class SignInRequest
+{
+    public string code { get; set; }
+}
 
 public sealed class RegisterRequest
 {

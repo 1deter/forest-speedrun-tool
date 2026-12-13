@@ -472,7 +472,7 @@ namespace ForestOverlay.Data
         /// Attempts recorded before v0.24.146 have no runner line; by
         /// AttemptOwners' rule they are their holder's own, so an export
         /// or upload names that runner (they read as the importer's own
-        /// otherwise). Never the plain Steam id: `id` is the hashed one.
+        /// otherwise). `id` is the runner's random id (T-0478), never Steam's.
         public static string WithRunner(string runText, string id, string name)
         {
             string cleanId = Clean(id);

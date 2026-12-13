@@ -8,7 +8,8 @@
 "use strict";
 
 const VERDICTS = {
-  green: ["Checked", "The recording matches what the site saw while the run happened, and nothing else ran in the game."],
+  // What green means (T-0479; REVIEW.md: the tool never decides a run): the log matches what the site received, on time.
+  green: ["Checked", "The log matches what the site received, on time, and nothing else ran in the game."],
   amber: ["Partly checked", "Nothing contradicts it, but some of it can only be checked against the codes in the video."],
   // Amber from the site's checks of the log (T-0476; forest-ux 2026-12-01): it wins over the codes' amber.
   amberLog: ["Needs a look", "The log disagrees with itself, see below."],
@@ -32,11 +33,30 @@ function lineList(items) {
         el("ul", { class: "partlist" }, details.map(d => el("li", null, d)))) : null))));
 }
 
+/// api(), with the admin's token when this browser holds one (admin.js).
+async function attemptApi(path) {
+  const t = typeof adminToken === "function" ? adminToken() : "";
+  if (!t) return api(path);
+  const r = await fetch("/api" + path, { headers: { "X-Admin-Token": t } });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.statusText);
+  return r.json();
+}
+
 async function attemptPage(id) {
   document.title = "Run attempt · Forest Practice Runs";
   loading();
   let a;
-  try { a = await api("/attempts/" + encodeURIComponent(id)); } catch (e) { return failed(e); }
+  // A reset or unfinished attempt is private (T-0650): its runner sees it signed in from the game
+  // (the session cookie, T-0652), an admin signed in on /admin with their token.
+  try { a = await attemptApi("/attempts/" + encodeURIComponent(id)); }
+  catch (e) {
+    if (e.message !== "no such attempt") return failed(e);
+    return show(el("div", { class: "about" },
+      el("h1", null, "Run attempt"),
+      el("p", { class: "error" }, "No such attempt, or it is private."),
+      el("p", null, "A reset or unfinished attempt is seen only by its runner. If it is yours, ",
+        el("a", { href: "/signin" }, "sign in"), " (from the game, or with speedrun.com) and open this link again.")));
+  }
   const [head, says] = VERDICTS[a.verdict === "amber" && a.checks && a.checks.length ? "amberLog" : a.verdict] || VERDICTS.running;
   const catName = a.rules ? a.rules.name : a.category;
   document.title = (catName || "Run") + " attempt" + (a.runnerName ? " by " + a.runnerName : "") + " · Forest Practice Runs";
@@ -62,15 +82,18 @@ async function attemptPage(id) {
   ];
 
   // Check a code: the box a verifier types a code from the video into.
-  const input = el("input", { class: "search code", maxlength: 4, placeholder: "Code", "aria-label": "Code from the video",
+  // Six characters; four on an attempt from before T-0479 (the log's own length, codeLength).
+  const codeLen = a.codeLength || 6;
+  const codeWord = codeLen === 4 ? "four" : "six";
+  const input = el("input", { class: "search code", maxlength: codeLen + 2, placeholder: "Code", "aria-label": "Code from the video",
     autocomplete: "off", spellcheck: "false" });
   const result = el("div", { class: "coderesult", "aria-live": "polite" });
   async function check() {
-    const code = input.value.trim();
-    if (code.length !== 4) { result.replaceChildren(el("p", { class: "sub" }, "A code is four characters.")); return; }
+    const code = input.value.replace(/[\s-]/g, "");
+    if (code.length !== codeLen) { result.replaceChildren(el("p", { class: "sub" }, "A code on this attempt is " + codeWord + " characters.")); return; }
     result.replaceChildren(el("p", { class: "sub" }, "Checking…"));
     let f;
-    try { f = await api("/attempts/" + encodeURIComponent(id) + "/code/" + encodeURIComponent(code)); }
+    try { f = await attemptApi("/attempts/" + encodeURIComponent(id) + "/code/" + encodeURIComponent(code)); }
     catch (e) { result.replaceChildren(el("p", { class: "error" }, "Could not check: " + e.message)); return; }
     if (!a.ended) { result.replaceChildren(el("p", { class: "sub" }, "The attempt's log has not reached the site yet, so there is nothing to check against.")); return; }
     if (!f.matches.length) {
@@ -212,11 +235,17 @@ async function attemptPage(id) {
   show(
     // Played with ModAPI loaded (T-0295; the author's words).
     el("h1", null, "Run attempt", a.modApi ? el("span", { class: "tag bad" }, "ModAPI Detected") : null,
-      a.mods ? el("span", { class: "tag bad", title: "Other mods loaded: " + a.mods }, "Mods Detected: " + a.mods) : null),
+      a.mods ? el("span", { class: "tag bad", title: "Other mods loaded: " + a.mods }, "Mods Detected: " + a.mods) : null,
+      a.held ? el("span", { class: "tag" }, "Held back") : null),
     el("p", { class: "sub" }, [catName, a.runnerName || a.runner, when ? date(when) : null].filter(Boolean).join(" · ")),
+    // Held back by the runner (T-0292; the author's words): not in any list until they show it.
+    a.held ? el("p", { class: "note" }, "The runner has not shown this run yet: it is not in the lists.")
+      : a.heldUntil ? el("p", { class: "note" }, "Held back by the runner until " + date(a.heldUntil) + ".") : null,
     el("section", { class: "verdict v-" + (VERDICTS[a.verdict] ? a.verdict : "running") },
       el("div", { class: "vhead" }, el("span", { class: "mark", "aria-hidden": "true" }, MARKS[a.verdict] || "…"), head),
-      el("p", null, says)),
+      el("p", null, says),
+      // Whatever the colour: the tool does not rule on a run (T-0479).
+      el("p", { class: "note" }, "This is not a ruling on the run. For a record, a moderator compares this attempt's path and events with the video.")),
     el("div", { class: "tablewrap" }, el("table", { class: "facts" }, el("tbody", null,
       facts.map(([k, v]) => el("tr", null, el("th", null, k), el("td", null, v)))))),
     replay,
@@ -225,7 +254,7 @@ async function attemptPage(id) {
     audit,
     cat && !cat.antisplice ? null : el("section", null,
       el("h2", null, "Check a code"),
-      el("p", { class: "note" }, "In run mode the game shows a four-letter code at the top of the screen that changes every second. " +
+      el("p", { class: "note" }, "In run mode the game shows a " + codeWord + "-character code at the top of the screen that changes every second. " +
         "Pause the video at a few moments, type the code you see, and compare where it shows: the moments should be as far apart here " +
         "as in the video. A spliced-in piece shows codes from another attempt, which are not in this log."),
       el("div", { class: "signin" }, input, el("button", { class: "chip", onclick: check }, "Check")),

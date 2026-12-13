@@ -209,7 +209,8 @@ function flaggedView(list) {
         confirmButton("Delete", "Click again to delete", () => act(a.say, "DELETE", "/runs/" + f.id, () => { list.splice(list.indexOf(f), 1); render(); })));
       return el("tr", null,
         el("td", { class: "name" }, el("a", { href: "/spot/" + encodeURIComponent(f.segment) + "/" + f.route }, f.spot || f.segment),
-          f.hidden ? el("span", { class: "tag" }, "hidden") : null, a.box),
+          f.hidden ? el("span", { class: "tag" }, "hidden") : null,
+          f.held ? el("span", { class: "tag", title: "The runner has not shown this run yet: it is not in the lists." }, "held back") : null, a.box),
         el("td", null, f.name || f.runner),
         el("td", { class: "r" }, time(f.duration)),
         el("td", { class: "r date col-date" }, date(f.uploaded)));
@@ -242,6 +243,7 @@ function approvalsView(list, me) {
           x.approved ? el("span", { class: "tag" }, "approved" + (x.approvedBy ? " by " + x.approvedBy : ""))
                      : el("span", { class: "tag" }, "waiting"),
           x.verdict !== "amber" ? el("span", { class: "tag" }, "now " + x.verdict) : null,
+          x.held ? el("span", { class: "tag", title: "The runner has not shown this run yet: it is not in the lists." }, "held back") : null,
           el("div", { class: "sub" }, x.runnerName || x.runner), a.box),
         el("td", { class: "r" }, time(x.finalTimerMs / 1000)),
         el("td", { class: "r date col-date" }, date(x.received)));

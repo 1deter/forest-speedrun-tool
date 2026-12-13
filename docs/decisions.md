@@ -484,7 +484,9 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   (`.foseg`, community, later the website) are comparisons only, never in
   your PB / golds; only the same route compares.
   The id is a **hash of the Steam id** (a plain one links to the Steam
-  profile from public files); non-Steam copies get a random id. Community
+  profile from public files); non-Steam copies get a random id.
+  **Superseded (T-0478, author 2026-11-17, *Refactor and race build*):**
+  a random id per install; the site moves an existing runner's rows once. Community
   spots: **approved by the author for now**, runner-managed and hands-off
   later. Run uploads: off until the website is live, **automatic** after
   (author, 2026-09-27). Spots stay curated in the repo; runs go to the site.
@@ -649,7 +651,8 @@ working on the site - i'm pretty excited to see what can be done").
   `forestoverlay-runner|steam:<steamid64>` (`Game/RunnerIdentity`) - a
   plain Steam id would link to the profile from public files. A rename
   must never split one runner in two: show the name from their newest run.
-  Non-Steam copies carry a random `r-` id from the config.
+  Non-Steam copies carry a random `r-` id from the config. (Superseded:
+  every copy's id is random since T-0478.)
 - **Only the same route compares:** key runs on segment id + route
   fingerprint (`Segment.RouteFingerprint`). A spot edited after publishing
   gets a new fingerprint; old runs show under "older version", never mixed.
@@ -935,7 +938,8 @@ Addendum has the reasoning). The work is tasks T-0456..T-0483, titled
 - **Extra game bindings are allowed in runs** as long as one input does
   not drive several actions (T-0462); no report line.
 - **Official boards list green only**; amber by a moderator's hand.
-- **Privacy:** nothing is sent until the runner says yes once; reports are
+- **Privacy:** no run or attempt is sent until the runner says yes once
+  (the one-time id move goes out regardless, T-0651); reports are
   private until shared; Discord posts are the runner's choice, off by
   default; a runner id that cannot be traced to Steam, current data kept
   if the move is cheap.
@@ -1572,6 +1576,32 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   speedrun.com name, so the runner name field goes for them. How the
   site proves the account is theirs is found from speedrun.com's API
   first (T-0639); it goes with the runner id rework (T-0478).
+  **Identity** (author, 2026-12-12, on Claude's proposal): the random
+  runner id (T-0478) stays the site's key for every runner; the link says
+  "this id is speedrun.com user X" and a linked runner shows under that
+  name, one row across installs; an unlinked one keeps the in-game name.
+- **Private attempts and secret runs** (author, 2026-12-12, T-0650 /
+  T-0292): a finished attempt is public as before; a reset, closed or
+  unfinished one is seen only by its runner (and admins). Secret runs
+  are the hold back switch (T-0292, its design answered 2026-10-11):
+  attempts still upload live for the evidence, stay off every list and
+  Discord until the runner releases them, with their own dates.
+- **Runner sign-in on the site** (author, 2026-12-12, T-0652; chosen over
+  a key in the link and over no browser view): a runner opens their own
+  private attempts in a browser signed in as them. Claude's pick of the
+  how: the game's Settings > Network > *Sign in on the website* opens a
+  one-time link (2 minutes), no password.
+  **Plus an optional speedrun.com key** (author, 2026-12-12, T-0653, after
+  weighing that the key acts for the runner on speedrun.com's API and that
+  speedrun.com has no OAuth): a game-signed-in browser links the account
+  by pasting the key once; any browser then signs in with the key. The
+  site checks it with speedrun.com once and never stores or logs it.
+  Later idea: automatic speedrun.com submission from the game, the key
+  kept in the runner's own settings (inbox).
+- **The id move goes out even with sending off** (author, 2026-12-12,
+  I-0059): a runner who uploaded before T-0478 and has both sends off
+  still makes the one rekey request (it carries only the new random id),
+  so their old Steam-linked id leaves the site.
 - **Unattended runs keep going** (author, 2026-12-12: "pump out as much
   work as it can while I'm away"): a round that parks a question for the
   author no longer counts toward the loop's or the chain's no-progress
