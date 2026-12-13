@@ -150,7 +150,7 @@ namespace ForestOverlay.Modules
                 if (!_timerKeys.Contains(HundredTimerLines.Total)) _timerKeys.Add(HundredTimerLines.Total);
                 _timerLinesCfg.Value = HundredTimerLines.Format(_timerKeys);
                 _oldTotalsCfg.Value = false;
-                ctx.Log.LogInfo("100%: the old totals on the HUD became the total line under the clock.");
+                ctx.Log.LogInfo("Hundred line: the old totals on the HUD became the total line under the clock.");
             }
             Host.Hud.Widgets.RegisterProfileEntry(_timerLinesCfg, delegate (object v)
             {
@@ -363,7 +363,7 @@ namespace ForestOverlay.Modules
             bool on = HundredTimerLines.Toggle(_timerKeys, key);
             _timerLinesCfg.Value = HundredTimerLines.Format(_timerKeys);
             _nextRefresh = 0f;
-            Ctx.Log.LogInfo("100%: line under the clock " + key + (on ? " on." : " off."));
+            Ctx.Log.LogInfo("Hundred line: under the clock " + key + (on ? " on." : " off."));
         }
 
         /// What Edit HUD offers. Asking keeps the list fresh for a few seconds.
@@ -458,7 +458,7 @@ namespace ForestOverlay.Modules
             if (_rises.Count == 0) return;
             int total = FoundNow() - _rises.Count;
             for (int i = 0; i < _rises.Count; i++) _notice.Add(_rises[i], 1, total + i + 1, now);
-            Ctx.Log.LogInfo("100%: found " + _rises[_rises.Count - 1] + (_rises.Count > 1 ? " (+" + _rises.Count + ")" : "") + ", " + (total + _rises.Count) + " found.");
+            Ctx.Log.LogInfo("Hundred pickup: found " + _rises[_rises.Count - 1] + (_rises.Count > 1 ? " (+" + _rises.Count + ")" : "") + ", " + (total + _rises.Count) + " found.");
         }
 
         /// Everything found now, as the tab's FOUND counts it (without building it).

@@ -1542,7 +1542,70 @@ namespace ForestOverlay.Modules
                     y += slots * RowH;
                 }
             }
+
+            // The 100% lines (T-0752): "FOUND 120 / 195", a block or a group; the number rolls.
+            CollectiblesModule hundred = Hundred;
+            if (hundred != null)
+            {
+                IList<HundredTimerLine> hl = hundred.TimerLines;
+                for (int k = 0; k < hl.Count; k++)
+                {
+                    if (!any)
+                    {
+                        y += 6f;
+                        if (draw && !compact) Band(new Rect(x, y - 3f, w, 1f), SeparatorColour);
+                        any = true;
+                    }
+                    if (draw) DrawHundredLine(hl[k], ix, y, iw);
+                    y += LineH;
+                }
+            }
             return y + 6f - y0;
+        }
+
+        private CollectiblesModule _hundred;
+        private CollectiblesModule Hundred
+        {
+            get
+            {
+                if (_hundred == null) _hundred = Host.Find<CollectiblesModule>();
+                return _hundred;
+            }
+        }
+
+        /// One 100% line: its name left, the number right (green when complete); the found number rolls.
+        private void DrawHundredLine(HundredTimerLine line, float x, float y, float w)
+        {
+            GUIStyle st = line.Complete ? _tColour[(int)SplitColour.AheadGaining] : _tCell;
+            CrispText.Label(new Rect(x, y, w - 90f, LineH), line.LabelText, _tLineLabel);
+            CrispText.Label(new Rect(x, y, w, LineH), line.Suffix, st);
+            float sw = CrispText.CalcSize(st, line.Suffix).x;
+            RollDraw.Draw(new Rect(x, y, w - sw, LineH), line.Roll, st, Time.unscaledTime);
+        }
+
+        private static readonly GUIContent HundredHead = new GUIContent("100% LINES");
+        private readonly Dictionary<string, GUIContent> _hundredLabels = new Dictionary<string, GUIContent>();
+
+        /// Edit HUD: tick the 100% total, a block or a group as a line under the clock.
+        private float DrawHundredPicks(float y, float w)
+        {
+            CollectiblesModule hundred = Hundred;
+            if (hundred == null) return y;
+            EditRows.Heading(ref y, w, HundredHead);
+            IList<HundredChoice> choices = hundred.TimerChoices();
+            for (int i = 0; i < choices.Count; i++)
+            {
+                GUIContent label;
+                if (!_hundredLabels.TryGetValue(choices[i].Key, out label))
+                {
+                    label = new GUIContent((choices[i].Indented ? "    " : " ") + choices[i].Label);
+                    _hundredLabels[choices[i].Key] = label;
+                }
+                bool on = hundred.TimerLineOn(choices[i].Key);
+                bool v = EditRows.Tick(ref y, w, on, label);
+                if (v != on) hundred.ToggleTimerLine(choices[i].Key);
+            }
+            return y;
         }
 
         private static readonly GUIContent AbortedText = new GUIContent("ABORTED");
@@ -1692,6 +1755,7 @@ namespace ForestOverlay.Modules
             {
                 EditRows.Heading(ref y, w, UnderClockHead);
                 y = DrawClockOrder(y, w);
+                y = DrawHundredPicks(y, w);
             }
 
             EditRows.Heading(ref y, w, ColoursHead);
