@@ -570,7 +570,9 @@ namespace ForestOverlay.Modules
             Run.Frame(pos, Ctx.Player.HorizontalSpeed, Time.unscaledDeltaTime, GameLoading.Now, Live,
                       Ctx.Events, Time.frameCount, this);
 
-            if (Run.Recorder.State == RunRecorder.RunState.Running && ReferenceAttempt != null)
+            // Only against the run the splits compare to (a times-only
+            // comparison has no recording of its own: no live delta).
+            if (Run.Recorder.State == RunRecorder.RunState.Running && ReferenceAttempt != null && LiveDelta.Fits(ReferenceKind))
             {
                 // Another comparison picked mid-run: its path from the current split.
                 if (!ReferenceEquals(_pathFor, ReferenceAttempt)) AnchorDelta(Run.Splits.Count - 1);

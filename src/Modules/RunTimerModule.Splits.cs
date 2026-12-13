@@ -172,7 +172,7 @@ namespace ForestOverlay.Modules
             LoadsAt = new float[0];
             Unfinished = new List<UnfinishedAttempt>();
             TimeDecimals = c.Bind("Splits", "TimeDecimals", 2, "Decimal places for split times (0-3). Attempts always save milliseconds.");
-            DeltaDecimals = c.Bind("Splits", "DeltaDecimals", 2, "Decimal places for deltas (0-3).");
+            DeltaDecimals = c.Bind("Splits", "DeltaDecimals", 2, "Decimal places for deltas (0-3). The live delta keeps one.");
             // The own pick of Compare to is kept across launches (the practice file's tab shares the entry);
             // a board run is not: it is never written, a launch starts on the saved own pick.
             _compareCfg = c.Bind("Runs", "CompareTo", "Best",
@@ -1507,7 +1507,8 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent HeadingsText = new GUIContent(" Column headings");
         private static readonly GUIContent LiveDeltaText = new GUIContent(" Live delta");
         private static readonly GUIContent LiveDeltaTip = new GUIContent(
-            "The current split's delta: ahead or behind right now, from where you are on the comparison's recorded path. Blank off the path. Needs a recording: not for speedrun.com or LiveSplit times.");
+            "Ahead or behind right now, from your place on the comparison's path. Blank off it.");
+        private static readonly GUIContent LiveDeltaNeedsText = new GUIContent("Needs a recording: PB, last run or a runner");
         private static readonly GUIContent ColoursText = new GUIContent("Colours");
         private static readonly GUIContent[] ColourNames = { new GUIContent("Ahead"), new GUIContent("Behind"), new GUIContent("Best segment") };
         private static readonly GUIContent TimerTitle = new GUIContent("Run timer");
@@ -1608,9 +1609,15 @@ namespace ForestOverlay.Modules
             bool headings = UiKit.Toggle(hr, _headingsCfg.Value, HeadingsText);
             if (headings != _headingsCfg.Value) _headingsCfg.Value = headings;
             y += 22f;
+            // A times-only comparison has no path: the row says so, greyed.
+            bool fits = LiveDelta.Fits(ReferenceKind);
             Rect lr = new Rect(x, y - 4f, w, 20f);
+            bool wasEnabled = GUI.enabled;
+            if (!fits) GUI.enabled = false;
             bool liveDelta = UiKit.Toggle(lr, _liveDeltaCfg.Value, LiveDeltaText);
+            GUI.enabled = wasEnabled;
             UiKit.Hint(lr, LiveDeltaTip);
+            if (!fits) y += UiText.Draw(x + 18f, y + 16f, w - 18f, LiveDeltaNeedsText);
             if (liveDelta != _liveDeltaCfg.Value)
             {
                 _liveDeltaCfg.Value = liveDelta;

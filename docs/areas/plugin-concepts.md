@@ -296,10 +296,13 @@ concept before changing its feature. Where the code lives:
   at the comparison's time there (`RunTimerModule.AnchorDelta`). Shown
   smoothed (0.35 s), 4 times a second, one decimal, in the current split's
   delta cell (`[Splits] LiveDelta`, on; off = LiveSplit's running delta)
-  and as the HUD's Delta value (placed freely in Edit HUD). Only when the
-  splits compare against that recording (`LiveDelta.Fits`: personal best,
-  last run, a runner's run); best segments, the average, a LiveSplit file
-  and a board row keep the old cell. No allocation per frame (tested).
+  and as the HUD's Live delta value (`ShowRunDelta`, placed freely in Edit
+  HUD; its own switch). Both only when the splits compare against that
+  recording (`LiveDelta.Fits`: personal best, last run, a runner's run);
+  best segments, the average, a LiveSplit file and a board row have no
+  live delta (the cell keeps LiveSplit's running delta, the toggle is
+  greyed with the reason under it). Always one decimal, whatever Delta
+  decimals says. No allocation per frame (tested).
 - **Loads and memory** (Settings > Loads and savestates via `SavestateModule.DrawOptions`; the census in Developer via `DrawCensus`): `Game/LoadWatcher`
   sees every load by `Scene.FinishGameLoad`; 1.5 s later `Game/MemoryCensus`
   logs the heap, destroyed Unity objects still reachable from statics (per

@@ -152,8 +152,8 @@ namespace ForestOverlay.Data
             // splits panel by default and shows here when popped out.
             L("runtimer", "Run", "ShowRunTimer", "Run timer",
               "The run's clock, when it is not in the splits panel (Edit HUD: Splits panel, Run timer)."),
-            Off("runtimer", "Delta", "ShowRunDelta", "Delta",
-              "Ahead (-) or behind (+) right now, from where you are on the comparison's recorded path; blank off it. The same as the live delta in the splits."),
+            Off("runtimer", "Delta", "ShowRunDelta", "Live delta",
+              "Ahead (-) or behind (+) right now. Blank off the comparison's path."),
             // Off until ticked (added after the HUD settings: the old look stays).
             new HudLine("runtimer", "LRT", "ShowLoadRemoved", "Load-removed time",
               "The run's clock with the game's loads taken out (LRT); the last run's between runs.",

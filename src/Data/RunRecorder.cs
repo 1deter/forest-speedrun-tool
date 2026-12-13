@@ -260,54 +260,6 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public static class RunCompare
     {
-        /// Index of the reference sample spatially closest to `position`.
-        ///
-        /// `hint` is the previously matched index. Progress along a run is
-        /// almost always monotonic, so the search starts there and only
-        /// widens if nothing better is near - that turns an O(n) scan per
-        /// frame into a short local one. Pass 0 for a cold search.
-        ///
-        /// Returns -1 when the reference has no samples.
-        public static int ClosestIndex(IList<RunSample> reference, Vector3 position, int hint, int window)
-        {
-            if (reference == null || reference.Count == 0) return -1;
-            if (window <= 0) window = reference.Count;
-
-            int lo = Mathf.Max(0, hint - window);
-            int hi = Mathf.Min(reference.Count - 1, hint + window);
-
-            int best = lo;
-            float bestSqr = float.MaxValue;
-
-            for (int i = lo; i <= hi; i++)
-            {
-                float d = (reference[i].P - position).sqrMagnitude;
-                if (d >= bestSqr) continue;
-                bestSqr = d;
-                best = i;
-            }
-
-            return best;
-        }
-
-        /// Seconds ahead (negative) or behind (positive) the reference at
-        /// the current position. This is the ghost delta: "at the point
-        /// you are standing, the reference run had taken N seconds".
-        ///
-        /// Returns false when no meaningful comparison exists.
-        public static bool Delta(IList<RunSample> reference, Vector3 position, float elapsed,
-                                 ref int hint, out float delta)
-        {
-            delta = 0f;
-
-            int i = ClosestIndex(reference, position, hint, 120);
-            if (i < 0) return false;
-
-            hint = i;
-            delta = elapsed - reference[i].T;
-            return true;
-        }
-
         /// Where the reference was `t` seconds in - the ghost's position -
         /// interpolated between samples. False past the end of the run.
         ///
