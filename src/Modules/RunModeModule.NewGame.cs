@@ -201,12 +201,17 @@ namespace ForestOverlay.Modules
 
         /// What would make the picked category's run not valid before it
         /// starts (T-0740): ModAPI, other mods, the Dev build's test bridge
-        /// where the category locks it. PLAY opens a warning box for these.
+        /// where the category locks it, a game cheat on now (the attempt's
+        /// watch reads the same fields once a second). PLAY opens a warning
+        /// box for these.
         public List<string> PlayWarnings()
         {
             RunCategory cat = Picked;
             bool bridge = Ctx.TestBridge != null && Ctx.TestBridge.Enabled && (cat ?? new RunCategory()).IsLocked("bridge");
-            return NotValidWords.BeforeRun(Ctx.Practice.ModApi, Ctx.Practice.Mods, bridge);
+            List<string> cheats = new List<string>();
+            try { RunIntegrity.ReadCheats(cheats, RunIntegrity.IsCreative()); }
+            catch (Exception ex) { Ctx.Log.LogWarning("Run mode: the game's cheats were not read for PLAY's warning: " + ex.Message); }
+            return NotValidWords.BeforeRun(Ctx.Practice.ModApi, Ctx.Practice.Mods, bridge, cheats);
         }
 
         /// The Start / Reset click: a new game for a new-game category.

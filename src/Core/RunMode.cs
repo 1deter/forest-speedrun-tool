@@ -188,8 +188,8 @@ namespace ForestOverlay.Core
             RunCategory.Feature f = RunCategory.FeatureOfMark(reason);
             if (f != null && !Policies.IsLocked(f.Key)) { Use(f.Key); return; }
             // Every bridge command marks; one flag says it.
-            if (reason.StartsWith("test bridge")) Flag("the test bridge is on");
-            else Flag("practice action during the run: " + reason);
+            if (reason.StartsWith("test bridge")) Flag(NotValidWords.BridgeFlag);
+            else Flag(NotValidWords.PracticeFlag(reason));
         }
 
         private void Rebuild()

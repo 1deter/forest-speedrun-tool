@@ -82,6 +82,10 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _codeSub = new GUIContent("");
         // The newest reason the run is not valid, a few words (T-0740; "" while valid).
         private readonly GUIContent _codeWhy = new GUIContent("");
+        private string _codeWhyFull = "", _codeWhyFor;   // the words, and what _codeWhy was cut from
+        private float _codeWhyW = -1f;
+        private readonly GUIContent _measure = new GUIContent("");
+        private Func<string, float> _whyWidth;
         private int _subAttempt = -1, _subFlags = -1, _subState = -1;
         private MainWindowModule _main;
         private GUIStyle _codeStyle, _subStyle, _subBadStyle, _boxStyle;
@@ -276,9 +280,13 @@ namespace ForestOverlay.Modules
             o.AntiSplice = Ctx.Run.Category == null || Ctx.Run.Category.AntiSplice;
             o.Report = _report != null ? _report.Summary() : "";
             // Every reason and when it came (T-0740): the results panel's NOT VALID list.
-            for (int i = 0; i < Ctx.Run.Flags.Count; i++)
+            // The report's own findings that are no flag first (the game's code: from the start).
+            System.Collections.Generic.List<string> report = NotValidWords.FromReport(NotOkFindings());
+            for (int i = 0; i < report.Count; i++) { o.Reasons.Add(report[i]); o.ReasonsWhen.Add(NotValidWords.When(true, 0)); }
+            System.Collections.Generic.List<string> words = NotValidWords.Reasons(Ctx.Run.Flags);
+            for (int i = 0; i < words.Count; i++)
             {
-                o.Reasons.Add(NotValidWords.Detail(Ctx.Run.Flags[i]));
+                o.Reasons.Add(words[i]);
                 o.ReasonsWhen.Add(NotValidWords.When(i < Ctx.Run.SessionFlags, i < _flagTimerMs.Count ? _flagTimerMs[i] : -1));
             }
             return o;
@@ -393,14 +401,14 @@ namespace ForestOverlay.Modules
             _subState = bits;
             _subAttempt = Ctx.Run.Attempt;
             _subFlags = Ctx.Run.Flags.Count;
-            _codeWhy.text = "";
+            _codeWhyFull = "";
             if (!_attemptOpen) { _codeSub.text = _newGameMode ? "RUN MODE - next attempt: F7 (new game)" : "RUN MODE - next attempt: F7 on the run spot"; return; }
             // A valid run says only RUN n (mock T-0712 rev 3; online or not is the
             // results' and the receipt's); a flagged one NOT VALID and, under it,
             // the newest reason for the rest of the run (author, 2026-12-13).
             int flags = Ctx.Run.Flags.Count;
             _codeSub.text = NotValidWords.Sub(Ctx.Run.Attempt, flags > 0);
-            if (flags > 0) _codeWhy.text = NotValidWords.Box(Ctx.Run.Flags[flags - 1], NotValidWords.BoxChars);
+            if (flags > 0) _codeWhyFull = NotValidWords.Box(Ctx.Run.Flags[flags - 1], NotValidWords.BoxChars);
         }
 
         private void EnsureCodeStyles()
@@ -437,7 +445,7 @@ namespace ForestOverlay.Modules
         {
             if (!Ctx.Run.Active || Host.WorldHidden) return;
             // A category without codes still says NOT VALID (T-0740): the two lines alone.
-            if (Ctx.Run.Category != null && !Ctx.Run.Category.AntiSplice && _codeWhy.text.Length == 0) return;
+            if (Ctx.Run.Category != null && !Ctx.Run.Category.AntiSplice && _codeWhyFull.Length == 0) return;
             Matrix4x4 outer = Host.Hud.Settings.BeginScaled();
             try { DrawCodeBox(); }
             finally { GUI.matrix = outer; }
@@ -450,7 +458,7 @@ namespace ForestOverlay.Modules
             // (author, 2026-10-02: optional per category). The chain still runs;
             // a run not valid still draws its two NOT VALID lines there (T-0740).
             bool code = Ctx.Run.Category == null || Ctx.Run.Category.AntiSplice;
-            bool why = _attemptOpen && _codeWhy.text.Length > 0;
+            bool why = _attemptOpen && _codeWhyFull.Length > 0;
             if (!code && !why) return;
             EnsureCodeStyles();
             float size = _styleSize;
@@ -460,6 +468,14 @@ namespace ForestOverlay.Modules
             // reason never widens the box (NotValidWords.BoxChars fits the code's width).
             float w = Mathf.Max(size * 0.85f * AttemptChain.CodeLength + 24f, CrispText.CalcSize(_subStyle, _codeSub).x + 16f);
             float h = codeH + lineH * (why ? 2f : 1f) + 8f;
+            // The reason is cut to the box's width (a small CodeSize), measured only when it changes.
+            if (why && (!ReferenceEquals(_codeWhyFor, _codeWhyFull) || _codeWhyW != w))
+            {
+                _codeWhyFor = _codeWhyFull;
+                _codeWhyW = w;
+                if (_whyWidth == null) _whyWidth = WhyWidth;
+                _codeWhy.text = TextCut.Ellipsis(_codeWhyFull, w - 12f, _whyWidth);
+            }
             float px = _dragging ? _dragX : HudUi.PosX(_codeX.Value);
             float py = _dragging ? _dragY : HudUi.PosY(_codeY.Value);
             float x = px < 0f && !_dragging ? (HudUi.VW - w) * 0.5f : Mathf.Clamp(px, 0f, Mathf.Max(0f, HudUi.VW - w));
@@ -473,6 +489,12 @@ namespace ForestOverlay.Modules
             CrispText.Label(new Rect(x, y + codeH + 2f, w, lineH), _codeSub,
                               _attemptOpen && Ctx.Run.Flags.Count > 0 ? _subBadStyle : _subStyle);
             if (why) CrispText.Label(new Rect(x + 4f, y + codeH + lineH, w - 8f, lineH), _codeWhy, _subBadStyle);
+        }
+
+        private float WhyWidth(string s)
+        {
+            _measure.text = s;
+            return CrispText.CalcSize(_subBadStyle, _measure).x;
         }
 
         // Moved like every HUD piece: only in Edit HUD (author, 2026-10-11,

@@ -335,7 +335,7 @@ namespace ForestOverlay.Modules
         {
             if (Ctx.TestBridge != null && Ctx.TestBridge.Enabled)
             {
-                if (Ctx.Run.Locks("bridge")) Ctx.Run.Flag("the test bridge is on");
+                if (Ctx.Run.Locks("bridge")) Ctx.Run.Flag(NotValidWords.BridgeFlag);
                 else Ctx.Run.Use("bridge");
             }
             if (_report.Used.Count != Ctx.Run.Used.Count)
@@ -354,7 +354,7 @@ namespace ForestOverlay.Modules
 
             int cheats = _report.Cheats.Count;
             RunIntegrity.ReadCheats(_report.Cheats, RunIntegrity.IsCreative());
-            for (int i = cheats; i < _report.Cheats.Count; i++) Ctx.Run.Flag("a game cheat is on: " + _report.Cheats[i]);
+            for (int i = cheats; i < _report.Cheats.Count; i++) Ctx.Run.Flag(NotValidWords.CheatFlag(_report.Cheats[i]));
 
             // The game's hash is read on a worker thread at startup.
             if (_report.GameHash.Length == 0 && RunIntegrity.GameHash.Length > 0)

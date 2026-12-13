@@ -158,6 +158,8 @@ namespace ForestOverlay.Modules
             Dropdown.BeginFrame();
             St(14, TextAnchor.MiddleLeft, CWhite);   // (re)builds the styles
             float y = 2f;
+            bool guiWas = GUI.enabled;
+            if (_nav.WarnOpen) GUI.enabled = false;   // PLAY's warning box is up: the page under it takes no click
             if (_runMode != null) y = DrawStrip(y, cw);
             y = DrawBoardAndRun(y, cw, h);
             y = DrawSwitches(y, cw);
@@ -175,6 +177,8 @@ namespace ForestOverlay.Modules
             }
             DrawMenus(_scroll.y, _scroll.y + h);
             WinPx.EndScrollView();
+            GUI.enabled = guiWas;
+            if (_nav.WarnOpen && _runMode != null) DrawWarnPanel(w, h);   // the same box as the menu's (T-0740)
         }
 
         // The open dropdown's menu is drawn (and its click read) last, over everything.
@@ -468,7 +472,7 @@ namespace ForestOverlay.Modules
                 if (hot) Fill(r, new Color(0.89f, 0.76f, 0f, 0.12f));
             }
             T(x, y, w, h, label, 16, TextAnchor.MiddleCenter, enabled ? (hot ? CHover : CAccent) : CGrey);
-            if (Click(r) && enabled) rm.StartRun();
+            if (Click(r) && enabled) PlayNow(label);   // through PLAY's warning box (T-0740)
         }
 
         private string StartNote(RunModeModule rm)

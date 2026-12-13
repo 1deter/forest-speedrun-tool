@@ -18,6 +18,12 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public static class NotValidWords
     {
+        /// Run mode's flags whose words live here, so the words below match
+        /// the code that raises them (Core/RunMode, Modules/RunModeModule).
+        public const string BridgeFlag = "the test bridge is on";
+        public static string CheatFlag(string cheat) { return "a game cheat is on: " + cheat; }
+        public static string PracticeFlag(string reason) { return "practice action during the run: " + reason; }
+
         /// The code box's second line once a flag is up.
         public const string NotValid = "NOT VALID";
 
@@ -38,9 +44,12 @@ namespace ForestOverlay.Data
             new[] { "the player's run speed was changed", "Run speed changed" },
             new[] { "the game's movement values were changed", "Movement changed" },
             new[] { "the run spot's start state", "Wrong start save" },
-            new[] { "the test bridge is on", "Test bridge on" },
+            new[] { BridgeFlag, "Test bridge on" },
             new[] { "a game cheat is on", "Game cheat on" },
             new[] { "practice action during the run", "Practice tool used" },
+            // The report's own NOT OK lines that are no run flag (FromReport).
+            new[] { "The game's code is not the Steam game's", "Game code changed" },
+            new[] { "The game's code could not be checked", "Game code not checked" },
         };
 
         // What fixes it, for the PLAY warning box (only reasons known before a run).
@@ -48,7 +57,8 @@ namespace ForestOverlay.Data
         {
             new[] { AttemptFormat.ModApiFlag, "REMOVE MODAPI AND RESTART THE GAME" },
             new[] { ExternalMods.FlagPrefix, "REMOVE IT AND RESTART THE GAME" },
-            new[] { "the test bridge is on", "THE DEV BUILD'S BRIDGE: USE A RELEASE" },
+            new[] { BridgeFlag, "THE DEV BUILD'S BRIDGE: USE A RELEASE" },
+            new[] { "a game cheat is on", "TURN IT OFF FIRST" },
         };
 
         /// The few words for a flag, sentence case ("Game speed changed");
@@ -116,11 +126,55 @@ namespace ForestOverlay.Data
         /// category locks it. Run mode's own Begin adds the first two.
         public static List<string> BeforeRun(bool modApi, string mods, bool bridgeOnAndLocked)
         {
+            return BeforeRun(modApi, mods, bridgeOnAndLocked, null);
+        }
+
+        /// With the game's cheats on right now (Game/RunIntegrity.ReadCheats):
+        /// each would be flagged once the attempt runs.
+        public static List<string> BeforeRun(bool modApi, string mods, bool bridgeOnAndLocked, IList<string> cheats)
+        {
             List<string> flags = new List<string>();
             if (modApi) flags.Add(AttemptFormat.ModApiFlag);
             if (!string.IsNullOrEmpty(mods)) flags.Add(ExternalMods.Flag(mods));
-            if (bridgeOnAndLocked) flags.Add("the test bridge is on");
+            if (bridgeOnAndLocked) flags.Add(BridgeFlag);
+            if (cheats != null) for (int i = 0; i < cheats.Count; i++) flags.Add(CheatFlag(cheats[i]));
             return flags;
+        }
+
+        /// The results panel's reasons for an attempt's flags, in order: a
+        /// second mods flag (a mod turned up mid-run; flags only grow) says so.
+        public static List<string> Reasons(IList<string> flags)
+        {
+            List<string> r = new List<string>();
+            if (flags == null) return r;
+            bool mods = false;
+            for (int i = 0; i < flags.Count; i++)
+            {
+                string f = flags[i] ?? "";
+                if (f.StartsWith(ExternalMods.FlagPrefix, StringComparison.Ordinal))
+                {
+                    string names = f.Substring(ExternalMods.FlagPrefix.Length).Trim();
+                    r.Add((mods ? "Mods loaded mid-run" : "Mods loaded") + (names.Length > 0 ? ": " + names : ""));
+                    mods = true;
+                }
+                else r.Add(Detail(f));
+            }
+            return r;
+        }
+
+        /// The report's NOT OK findings (without the "NOT OK  " word) that no
+        /// flag already says: the game's own code changed or not checked. The
+        /// rest (cheats, other mods, patchers, foreign code) are flags.
+        public static List<string> FromReport(IList<string> notOk)
+        {
+            List<string> r = new List<string>();
+            if (notOk == null) return r;
+            for (int i = 0; i < notOk.Count; i++)
+            {
+                string f = notOk[i] ?? "";
+                if (f.StartsWith("The game's code", StringComparison.Ordinal)) r.Add(Words(f));
+            }
+            return r;
         }
     }
 }

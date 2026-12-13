@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-279 prefixes from 1204 log calls.
+279 prefixes from 1205 log calls.
 
 ## `ActionReaders`
 
@@ -1992,6 +1992,7 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - info `Run mode: restart on death - <cat.Name>, <again.NewGameDifficulty>, <again.NewGameSpawn>.`
 - warning `Run mode: restart on death - no new game to restart; F7 starts the next.`
 - info `Run mode: the clock starts <..> and the run ends on the event <cat.EndEvent>.`
+- warning `Run mode: the game's cheats were not read for PLAY's warning: <ex.Message>`
 - warning `Run mode: the new game did not start - no attempt: <error>`
 - info `<head>; no site address set (Settings) - trying the kept copy.` *(declared)*
 - info `<head>; reading the spot from the site.` *(declared)*
