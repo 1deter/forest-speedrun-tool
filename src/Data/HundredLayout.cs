@@ -67,6 +67,8 @@ namespace ForestOverlay.Data
         /// A group with nothing left (its count draws green).
         public bool Complete;
         public int Cost;
+        /// Peek: a group nothing is found in yet, one line (Count = its items).
+        public bool Shut;
         /// A seat row: up to SeatsPerRow names and whether each is found.
         public string[] Seats;
         public bool[] SeatFound;
@@ -98,6 +100,10 @@ namespace ForestOverlay.Data
         /// Tenths: the tallest column with its heading(s), what the tab needs.
         public int Height;
     }
+
+    /// What the list shows: everything, what is missing, or the held key's
+    /// panel (Peek): MISSING, but a group nothing was found in yet is one line.
+    public enum HundredMode { All, Missing, Peek }
 
     public static class HundredLayout
     {
@@ -176,6 +182,72 @@ namespace ForestOverlay.Data
         /// `cap`: tenths of a row that fit under a block's heading.
         public static HundredView Build(IList<HundredBlock> blocks, bool missingOnly, int cap)
         {
+            return Build(blocks, missingOnly ? HundredMode.Missing : HundredMode.All, cap);
+        }
+
+        public static void Tally(HundredBlock block, out int found, out int total)
+        {
+            found = 0; total = 0;
+            for (int g = 0; g < block.Groups.Count; g++)
+            {
+                int f, t;
+                Tally(block.Groups[g], out f, out t);
+                found += f; total += t;
+            }
+        }
+
+        public static void Tally(HundredGroup group, out int found, out int total)
+        {
+            found = 0; total = group.Items.Count;
+            for (int i = 0; i < total; i++) if (group.Items[i].Found) found++;
+        }
+
+        /// The held key's panel: only blocks with something left, laid out
+        /// compactly (a block that is gone leaves no empty column), a group
+        /// nothing was found in yet shut to one line (`cap` as for Build).
+        public static HundredView BuildPeek(IList<HundredBlock> blocks, int cap)
+        {
+            HundredView view = new HundredView();
+            if (cap < ItemCost * 3) cap = ItemCost * 3;
+            int col = 0;
+            HundredBlockView prev = null;
+            for (int b = 0; b < blocks.Count; b++)
+            {
+                HundredBlock block = blocks[b];
+                int found, total;
+                Tally(block, out found, out total);
+                if (total == 0) continue;
+                view.Found += found;
+                view.Total += total;
+                if (found == total) { prev = null; continue; }
+
+                bool stacked = block.StackBelow && prev != null;
+                int bodyCap = cap - BlockHeadCost;
+                if (stacked) bodyCap = Math.Max(ItemCost * 3, cap - prev.Cost - BlockHeadCost);
+                List<List<HundredLine>> cols = Split(Lines(block, HundredMode.Peek), bodyCap, stacked ? prev.Span : int.MaxValue);
+                HundredBlockView v = new HundredBlockView
+                {
+                    Name = block.Name, StackBelow = stacked, Count = (total - found).ToString(),
+                    Span = stacked ? prev.Span : cols.Count, Col = stacked ? prev.Col : col,
+                };
+                v.Cols.AddRange(cols);
+                int tall = 0;
+                for (int c = 0; c < cols.Count; c++) tall = Math.Max(tall, Cost(cols[c]));
+                v.Top = stacked ? prev.Cost + 8 : 0;
+                v.Cost = v.Top + tall + BlockHeadCost;
+                if (!stacked) col += v.Span;
+                view.Blocks.Add(v);
+                prev = v;
+                view.Height = Math.Max(view.Height, v.Cost);
+            }
+            view.Columns = col;
+            return view;
+        }
+
+        public static HundredView Build(IList<HundredBlock> blocks, HundredMode mode, int cap)
+        {
+            if (mode == HundredMode.Peek) return BuildPeek(blocks, cap);
+            bool missingOnly = mode == HundredMode.Missing;
             HundredView view = new HundredView();
             if (cap < ItemCost * 3) cap = ItemCost * 3;
             int col = 0;
@@ -235,6 +307,12 @@ namespace ForestOverlay.Data
         /// The block's visible lines: groups, items, seat rows.
         public static List<HundredLine> Lines(HundredBlock block, bool missingOnly)
         {
+            return Lines(block, missingOnly ? HundredMode.Missing : HundredMode.All);
+        }
+
+        public static List<HundredLine> Lines(HundredBlock block, HundredMode mode)
+        {
+            bool missingOnly = mode != HundredMode.All;
             List<HundredLine> lines = new List<HundredLine>();
             for (int g = 0; g < block.Groups.Count; g++)
             {
@@ -244,6 +322,18 @@ namespace ForestOverlay.Data
                 int total = group.Items.Count;
                 if (total == 0) continue;
                 if (missingOnly && found == total) continue;
+
+                // Peek: a named group nothing is found in yet is one line;
+                // it opens into its missing items at its first find.
+                if (mode == HundredMode.Peek && found == 0 && group.Name.Length > 0)
+                {
+                    lines.Add(new HundredLine
+                    {
+                        Kind = HundredLineKind.Group, Text = group.Name.ToUpperInvariant(),
+                        Count = total.ToString(), Shut = true, Cost = GroupCost,
+                    });
+                    continue;
+                }
 
                 if (group.Name.Length > 0)
                     lines.Add(new HundredLine

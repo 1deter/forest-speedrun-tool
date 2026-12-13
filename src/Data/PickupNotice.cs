@@ -1,0 +1,85 @@
+using System;
+
+namespace ForestOverlay.Data
+{
+    // ------------------------------------------------------------------
+    // The pick-up notice (T-0752, mock .toast): the item's name, a green
+    // "+N" and the total found rolling to its new number. Pick-ups in a row
+    // change the name, count +N up and roll through each step; it fades
+    // about 3 s after the last one. Pure state; Core / the module draw it.
+    // ------------------------------------------------------------------
+    public sealed class PickupNotice
+    {
+        public const float Hold = 3f;
+        public const float Fade = 0.5f;
+        public const float FadeIn = 0.15f;
+
+        public string Name = "";
+        public int Plus;
+        public readonly RollingNumber Roll = new RollingNumber();
+        /// Changes with each pick-up: the drawing rebuilds its measured text.
+        public int Version;
+
+        private float _first = -1000f, _last = -1000f;
+
+        public bool Visible(float now) { return now - _last < Hold + Fade; }
+
+        /// `delta` things found now, `total` found altogether after them.
+        public void Add(string name, int delta, int total, float now)
+        {
+            if (delta < 1) delta = 1;
+            if (!Visible(now))
+            {
+                Plus = 0;
+                _first = now;
+                Roll.Reset(total - delta);
+            }
+            Plus += delta;
+            Name = name ?? "";
+            Roll.Set(total, now);
+            _last = now;
+            Version++;
+        }
+
+        /// 0 (not shown) to 1.
+        public float Alpha(float now)
+        {
+            if (!Visible(now)) return 0f;
+            float a = 1f;
+            float fadeT = now - _last - Hold;
+            if (fadeT > 0f) a = 1f - fadeT / Fade;
+            float fin = (now - _first) / FadeIn;
+            if (fin < 1f) a *= Math.Max(0f, fin);
+            return a < 0f ? 0f : a;
+        }
+
+        public void Clear() { _last = -1000f; Plus = 0; }
+    }
+
+    /// When a rising count is a pick-up and not a load, a restore or the
+    /// first reading after a save loads (T-0752): the player must have been
+    /// in the world for Settle seconds and no restore ended within RestoreQuiet.
+    /// Until then the module only takes its baseline.
+    public sealed class PickupGate
+    {
+        public const float Settle = 5f;
+        public const float RestoreQuiet = 5f;
+
+        private float _since = -1f;
+
+        /// Fed each refresh: the player is in the world (not loading, not the title screen).
+        public void Observe(bool inWorld, float now)
+        {
+            if (!inWorld) { _since = -1f; return; }
+            if (_since < 0f) _since = now;
+        }
+
+        /// `restoreEnded`: when the last savestate restore ended (negative: none).
+        public bool Ready(float now, float restoreEnded)
+        {
+            if (_since < 0f || now - _since < Settle) return false;
+            if (restoreEnded >= 0f && now - restoreEnded < RestoreQuiet) return false;
+            return true;
+        }
+    }
+}

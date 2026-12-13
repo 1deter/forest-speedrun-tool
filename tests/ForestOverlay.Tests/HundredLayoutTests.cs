@@ -206,5 +206,91 @@ namespace ForestOverlay.Tests
             while (d != null && !System.IO.Directory.Exists(System.IO.Path.Combine(d, "collectibles"))) d = System.IO.Path.GetDirectoryName(d);
             return d;
         }
+
+        // ---- the held key's panel (Peek) ----------------------------------
+
+        [Fact]
+        public void Peek_UntouchedGroupIsOneLine_OpenedGroupListsMissing_CompleteGone()
+        {
+            var v = HundredLayout.Build(new[]
+            {
+                Block("A", Group("untouched", 5, 0), Group("started", 4, 1), Group("done", 3, 3)),
+            }, HundredMode.Peek, 400);
+            var lines = v.Blocks[0].Cols[0];
+            Assert.Equal(1 + 1 + 3, lines.Count);   // shut group, open heading, 3 missing
+            Assert.True(lines[0].Shut);
+            Assert.Equal("UNTOUCHED", lines[0].Text);
+            Assert.Equal("5", lines[0].Count);
+            Assert.False(lines[1].Shut);
+            Assert.Equal("3", lines[1].Count);
+            Assert.Equal(HundredLineKind.Item, lines[2].Kind);
+            Assert.DoesNotContain(lines, l => l.Text == "DONE");
+            Assert.Equal("8", v.Blocks[0].Count);
+        }
+
+        [Fact]
+        public void Peek_GroupOpensAtItsFirstFind()
+        {
+            var g = Group("g", 3, 0);
+            Assert.True(HundredLayout.Lines(Block("A", g), HundredMode.Peek)[0].Shut);
+            g.Items[1].Found = true;
+            var lines = HundredLayout.Lines(Block("A", g), HundredMode.Peek);
+            Assert.False(lines[0].Shut);
+            Assert.Equal(3, lines.Count);   // heading and the two missing
+        }
+
+        [Fact]
+        public void Peek_CompleteBlocksAreGone_AndLeaveNoEmptyColumn()
+        {
+            var v = HundredLayout.Build(new[]
+            {
+                Block("A", Group("a", 2, 2)),
+                Block("B", Group("b", 2, 1)),
+                Block("C", Group("c", 2, 0)),
+            }, HundredMode.Peek, 400);
+            Assert.Equal(2, v.Blocks.Count);
+            Assert.Equal("B", v.Blocks[0].Name);
+            Assert.Equal(0, v.Blocks[0].Col);
+            Assert.Equal(1, v.Blocks[1].Col);
+            Assert.Equal(2, v.Columns);
+            Assert.Equal(6, v.Total);
+            Assert.Equal(3, v.Found);
+            Assert.Equal(3, v.Left);
+        }
+
+        [Fact]
+        public void Peek_NamelessGroupIsAlwaysOpen_AndTallBlockTakesMoreColumns()
+        {
+            var seats = Group("", 4, 0);
+            Assert.Equal(4, HundredLayout.Lines(Block("P", seats), HundredMode.Peek).Count);
+            var v = HundredLayout.Build(new[] { Block("T", Group("big", 3, 1), Group("more", 40, 2)) }, HundredMode.Peek, 200);
+            Assert.True(v.Blocks[0].Span > 1);
+            Assert.Equal(v.Blocks[0].Span, v.Columns);
+        }
+
+        [Fact]
+        public void TimerLines_ParseFormatToggleAndResolve()
+        {
+            var keys = HundredTimerLines.Parse(" TOTAL |B:A||TOTAL|G:A/one");
+            Assert.Equal(new[] { "TOTAL", "B:A", "G:A/one" }, keys.ToArray());
+            Assert.Equal("TOTAL|B:A|G:A/one", HundredTimerLines.Format(keys));
+            Assert.False(HundredTimerLines.Toggle(keys, "B:A"));
+            Assert.True(HundredTimerLines.Toggle(keys, "B:A"));
+            Assert.Equal("B:A", keys[keys.Count - 1]);
+
+            var blocks = new[] { Block("A", Group("one", 4, 3), Group("two", 2, 2)), Block("B", Group("three", 3, 0)) };
+            string label; int f, t;
+            Assert.True(HundredTimerLines.Resolve("TOTAL", blocks, out label, out f, out t));
+            Assert.Equal("FOUND", label); Assert.Equal(5, f); Assert.Equal(9, t);
+            Assert.True(HundredTimerLines.Resolve("B:A", blocks, out label, out f, out t));
+            Assert.Equal("A", label); Assert.Equal(5, f); Assert.Equal(6, t);
+            Assert.True(HundredTimerLines.Resolve("G:A/two", blocks, out label, out f, out t));
+            Assert.Equal("TWO", label); Assert.Equal(2, f); Assert.Equal(2, t);
+            Assert.False(HundredTimerLines.Resolve("G:A/gone", blocks, out label, out f, out t));
+            var choices = HundredTimerLines.Choices(blocks);
+            Assert.Equal("TOTAL", choices[0].Key);
+            Assert.Equal(new[] { "TOTAL", "B:A", "G:A/one", "G:A/two", "B:B" }, choices.ConvertAll(c => c.Key).ToArray());
+            Assert.True(choices[2].Indented);
+        }
     }
 }
