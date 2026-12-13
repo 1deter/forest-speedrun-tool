@@ -196,7 +196,7 @@ builder, notice, settings, the reflection helpers.
   not checked: run file alone, gamepad), its window-mode tab bodies still
   open (T-0584, now the follow-up T-0593); grades unchanged. The input
   overlay (T-0302) confirmed by a SendInput hand test 2026-12-12 (v0.24.460);
-  overlay allocation in play ~170 KB/s filed as I-0063; grades unchanged. The redesign merged and released in v0.24.288 (T-0025
+  overlay allocation in play ~170 KB/s filed as I-0067; grades unchanged. The redesign merged and released in v0.24.288 (T-0025
   confirmed); crisp text at 2560x1440 released in v0.24.289 (T-0333,
   waits on a non-maker check); the cursor re-check (T-0024) confirmed in game 2026-11-30, with the
   settings / Edit HUD / inventory fixes (T-0020, T-0023, T-0259..T-0264,

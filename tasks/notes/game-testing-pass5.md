@@ -5,9 +5,9 @@ private session-notes folder, which a new session cannot read.
 
 ## Done (confirmed, Dev build of f6d1d5b = v0.24.460)
 
-T-0253, T-0498, T-0495 (forest-ux reviews; findings I-0058..I-0062 in the
+T-0253, T-0498, T-0495 (forest-ux reviews; findings I-0062..I-0066 in the
 inbox), T-0302 (hand test by SendInput), T-0282, T-0254, T-0335, T-0245,
-T-0274. Filed I-0063: overlay allocates ~170-270 KB/s in play on v0.24.460
+T-0274. Filed I-0067: overlay allocates ~170-270 KB/s in play on v0.24.460
 (Release too), was 4.5-9.5 KB/s at T-0335's check.
 
 The held-key start check (T-0536) was not needed: Loop run 2 re-checked it
