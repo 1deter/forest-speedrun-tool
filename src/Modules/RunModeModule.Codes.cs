@@ -358,6 +358,9 @@ namespace ForestOverlay.Modules
             _codeSub.text = "RUN " + Ctx.Run.Attempt + " - " + state;
         }
 
+        private static readonly Color SubValid = new Color(0.85f, 0.85f, 0.85f);
+        private static readonly Color SubInvalid = new Color(1f, 0.25f, 0.25f);
+
         private void EnsureCodeStyles()
         {
             int size = Mathf.Clamp(Mathf.RoundToInt(_codeSize.Value), 16, 120);
@@ -372,7 +375,7 @@ namespace ForestOverlay.Modules
                 _codeStyle.normal.textColor = Color.white;
                 _subStyle = UiKit.Style(GUI.skin.label);
                 _subStyle.alignment = TextAnchor.MiddleCenter;
-                _subStyle.normal.textColor = new Color(0.85f, 0.85f, 0.85f);
+                _subStyle.normal.textColor = SubValid;
             }
             _codeStyle.fontSize = size;
             _subStyle.fontSize = Mathf.Max(11, size / 3);
@@ -414,6 +417,8 @@ namespace ForestOverlay.Modules
             WinPx.Box(box, GUIContent.none, _boxStyle);
             if (_dragging || HudEditing) WinPx.Box(box, GUIContent.none, UiKit.Outline);
             CrispText.Label(new Rect(x, y + 2f, w, size * 1.25f), _codeText, _codeStyle);
+            // Red once the attempt is flagged, so an invalid run stands out (T-0600).
+            _subStyle.normal.textColor = _attemptOpen && Ctx.Run.Flags.Count > 0 ? SubInvalid : SubValid;
             CrispText.Label(new Rect(x, y + size * 1.25f + 2f, w, _subStyle.fontSize * 1.6f), _codeSub, _subStyle);
         }
 
