@@ -366,7 +366,9 @@ namespace ForestOverlay.Core
         public void Tick()
         {
             long allocStart = _perf.BeginAlloc();
-            _hotkeys.Dispatch();
+            // A window open holds every key that acts on the game or the run (author, 2026-12-13).
+            bool windowOpen = AnyPanelOpen();
+            _hotkeys.Dispatch(windowOpen, windowOpen && (GUIUtility.keyboardControl != 0 || Dropdown.AnyOpen));
 
             double tickTotal = 0.0;
             bool reports = MeasurePlan.Reports(_measure);

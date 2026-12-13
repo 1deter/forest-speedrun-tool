@@ -93,7 +93,11 @@ namespace ForestOverlay.Core
             _bindings.Add(b);
         }
 
-        public void Dispatch()
+        /// Fires the bindings pressed this frame. `windowOpen`: an overlay window is
+        /// open; `typing`: text is going into a box or a dropdown's filter line.
+        /// Which keys fire then is Data/HotkeyGate (only the window's own keys
+        /// while it is open, no key that types while typing).
+        public void Dispatch(bool windowOpen, bool typing)
         {
             if (_swallowed != KeyCode.None && !Input.GetKey(_swallowed))
                 _swallowed = KeyCode.None;
@@ -106,6 +110,7 @@ namespace ForestOverlay.Core
                 if (b.Key == KeyCode.None) continue;
                 if (b.Key == _swallowed) continue;
                 if (!Input.GetKeyDown(b.Key)) continue;
+                if (!Data.HotkeyGate.Allows(b.Id, windowOpen, typing, Data.HotkeyGate.TypesText((int)b.Key))) continue;
                 b.Action();
             }
         }

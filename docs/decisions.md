@@ -1481,6 +1481,12 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   list, best match first, each event's group in grey at the right (rev 2
   okayed). Event splits keep both the
   generic and the per-item events (inbox I-0054).
+- **No game hotkeys while the window is open** (author, 2026-12-13, T-0512:
+  typing T in a filter line restarted the checkpoint): with the overlay's
+  window open only its own keys fire (open / close, search, a tab, hide
+  the overlay) plus QA mark and dump; nothing that acts on the game or the
+  run. While text goes into a box or a filter line, no key that types
+  fires at all (`Data/HotkeyGate`).
 - **The Runs tab's divider and an empty board** (author, 2026-12-12,
   inbox I-0025; `docs/mocks/empty-board.html` rev 3 okayed): the
   vertical divider between the board and the picked run meets the
