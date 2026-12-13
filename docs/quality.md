@@ -32,11 +32,11 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 |---|---|---|---|---|---|---|---|
 | Savestates | C | A | C | A | C | T-0046, T-0424, T-0426, T-0429, T-0450, T-0532 | 2026-12-13 |
 | Timed runs | B | B | B | A | B | | 2026-12-13 |
-| Practice | C | A | C | A | B | T-0046, T-0432, T-0703, T-0728 | 2026-12-13 |
-| Run mode | B | A | B | A | B | T-0243, T-0533, T-0644, T-0645, T-0646, T-0704 | 2026-12-13 |
+| Practice | C | A | C | A | B | T-0046, T-0432, T-0728 | 2026-12-13 |
+| Run mode | B | A | B | A | B | T-0243, T-0533, T-0644, T-0645, T-0646 | 2026-12-13 |
 | Information tabs | B | B | A | A | B | | 2026-12-13 |
-| Plugin core and UI | B | B | B | A | B | T-0593, T-0606, T-0705 | 2026-12-13 |
-| Performance and loads | C | B | B | A | C | T-0534, T-0702 | 2026-12-13 |
+| Plugin core and UI | B | B | B | A | B | T-0593, T-0606 | 2026-12-13 |
+| Performance and loads | B | B | B | A | B | T-0534 | 2026-12-13 |
 | TAS and trajectory | B | B | B | A | B | T-0088 | 2026-12-08 |
 | Dev tools | B | B | B | B | B | | 2026-12-12 |
 | Bridge, e2e and QA | B | A | B | B | B | T-0394, T-0555 | 2026-12-13 |
@@ -222,7 +222,7 @@ Paths: `src/Modules/GameFixesModule.cs` `src/Game/InventoryFrameRate.cs` `src/Co
   T-0277), `MemoryCensus.cs` 765; all seven performance gotchas are
   judgement.
 - Stability **A**.
-- Gaps **C** (2026-12-13: the overlay allocates ~165-270 KB/s idle in play, most of it the problem
+- Gaps **B** (2026-12-13, after the v0.24.466 check: T-0702 cut the idle allocation to +1.7-2.4 KB/s, confirmed in game; it was C that day while the overlay allocated ~165-270 KB/s idle in play, most of it the problem
   report module, T-0702 P2; was B since 2026-10-14). Before: (was C; 2026-10-14: no crash of ours is open - both crashes
   are the game's / engine's and closed, Unity's own errors now logged by
   T-0276 - and the hitch tasks T-0202, T-0274, T-0275 and the surface off
