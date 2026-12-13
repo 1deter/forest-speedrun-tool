@@ -562,8 +562,67 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     /// one once a moderator approves it - Official's rule; the mine view
     /// also lists the asking runner's other finished runs with their
     /// verdict.
-    public string CategoryBoardText(string categoryId, string difficulty, string view, string runner) =>
-        CategoryBoardOf(categoryId, difficulty, view, runner, CategoryBoard.Max) is { } b ? CategoryBoard.Write(b.Board) : null;
+    ///
+    /// `speedrun` (T-0639, opt-in: the run file asks with speedrun=1): the top
+    /// view of a whole-category board also carries speedrun.com's rows
+    /// (CategoryBoard's src / tool / link lines); an older run file never asks
+    /// and reads the board as it was.
+    public string CategoryBoardText(string categoryId, string difficulty, string view, string runner, SpeedrunRuns speedrun = null)
+    {
+        // only a top view can merge: the others read the 50 they send
+        bool mayMerge = speedrun != null && CategoryBoard.ViewOf(view) == CategoryBoard.Top;
+        var b = CategoryBoardOf(categoryId, difficulty, view, runner, mayMerge ? OfficialRead : CategoryBoard.Max);
+        if (b == null) return null;
+        if (speedrun == null || !Merges(b)) return CategoryBoard.Write(Cut(b.Board));
+        var d = b.Board;
+        var rows = speedrun.MergedBoard(d.CategoryId, ToolRuns(d));
+        var m = new CategoryBoardData
+        {
+            CategoryId = d.CategoryId, Difficulty = d.Difficulty, View = d.View, Runners = rows.Count, SuggestedSpawn = d.SuggestedSpawn, You = d.You,
+        };
+        foreach (var r in rows.Take(CategoryBoard.Max)) m.Runs.Add(BoardRow(r));
+        // Your line: your tool best, ranked only where it is your row's time.
+        if (m.You != null)
+        {
+            var mine = rows.FirstOrDefault(r => r.RunnerId == m.You.RunnerId);
+            m.You.Rank = mine != null && mine.Source == "tool" && mine.AttemptId == m.You.AttemptId ? mine.Rank : 0;
+        }
+        return CategoryBoard.Write(m);
+    }
+
+    /// The first Max rows (a board read for the merge reads more).
+    private static CategoryBoardData Cut(CategoryBoardData d)
+    {
+        if (d.Runs.Count > CategoryBoard.Max) d.Runs.RemoveRange(CategoryBoard.Max, d.Runs.Count - CategoryBoard.Max);
+        return d;
+    }
+
+    private static CategoryRun BoardRow(SpeedrunRuns.MergedRow r)
+    {
+        var c = new CategoryRun
+        {
+            Rank = r.Rank, AttemptId = r.AttemptId, RunnerId = r.RunnerId, Name = r.Name, TimerMs = r.TimerMs, SetMs = r.SetMs,
+            RankWhenSet = r.RankWhenSet, Verdict = r.Verdict, SplitsMs = r.SplitsMs, SrcRunId = r.SrcRunId, SrcUrl = r.SrcUrl,
+        };
+        if (r.Source != "tool")
+        {
+            c.Src = true;
+            c.SrcDay = r.Date;
+            c.Tool = r.Tool == null ? null : BoardRow(r.Tool);
+            if (c.Tool != null) c.Tool.Rank = 0;
+        }
+        return c;
+    }
+
+    private static IEnumerable<SpeedrunRuns.ToolRun> ToolRuns(CategoryBoardData d) =>
+        d.Runs.Select(r => new SpeedrunRuns.ToolRun(r.AttemptId, r.RunnerId, r.Name, r.TimerMs, r.SetMs, r.Verdict, r.RankWhenSet, r.SplitsMs));
+
+    // speedrun.com's runs are the whole category's (they carry no difficulty): they rank in
+    // only on a top board that holds the whole category - no difficulty picked, or a category
+    // with one difficulty - never on one difficulty's board of several (T-0639 review).
+    // A category no longer following speedrun.com (its source removed on /admin) ranks none in.
+    private static bool Merges(BoardOf b) =>
+        b.Board.View == CategoryBoard.Top && (string.IsNullOrEmpty(b.Board.Difficulty) || b.Offered.Length <= 1) && b.Category.Source.Length > 0;
 
     /// The same board for the site's /category page: every runner (up to
     /// OfficialRead runs read), the category's name and difficulties.
@@ -575,12 +634,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     {
         var b = CategoryBoardOf(categoryId, difficulty, view, runner, OfficialRead);
         if (b == null) return null;
-        // speedrun.com's runs are the whole category's (they carry no difficulty): they rank in
-        // only on a board that holds the whole category - no difficulty picked, or a category
-        // with one difficulty - never on one difficulty's board of several (T-0639 review).
-        // A category no longer following speedrun.com (its source removed on /admin) ranks none in.
-        bool wholeCategory = (string.IsNullOrEmpty(b.Board.Difficulty) || b.Offered.Length <= 1) && b.Category.Source.Length > 0;
-        if (speedrun != null && b.Board.View == CategoryBoard.Top && wholeCategory) return MergedView(b, speedrun, runner);
+        if (speedrun != null && Merges(b)) return MergedView(b, speedrun, runner);
         object Run(CategoryRun r) => r == null ? null : new
         {
             rank = r.Rank, id = r.AttemptId, runner = r.RunnerId, name = r.Name, timerMs = r.TimerMs, at = Iso(r.SetMs),
@@ -598,19 +652,19 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     private object MergedView(BoardOf b, SpeedrunRuns speedrun, string runner)
     {
         var d = b.Board;
-        var tool = d.Runs.Select(r => new SpeedrunRuns.ToolRun(r.AttemptId, r.RunnerId, r.Name, r.TimerMs, r.SetMs, r.Verdict, r.RankWhenSet, r.SplitsMs));
-        var rows = speedrun.MergedBoard(d.CategoryId, tool);
+        var rows = speedrun.MergedBoard(d.CategoryId, ToolRuns(d));
         object Row(SpeedrunRuns.MergedRow r) => r == null ? null : r.Source == "tool"
             ? new
             {
                 rank = r.Rank, source = r.Source, id = r.AttemptId, runner = r.RunnerId, name = r.Name, timerMs = r.TimerMs, at = Iso(r.SetMs),
-                rankWhenSet = r.RankWhenSet, verdict = r.Verdict, srcRun = r.SrcRunId, srcUrl = r.SrcUrl,
+                rankWhenSet = r.RankWhenSet, verdict = r.Verdict, srcRun = r.SrcRunId, srcUrl = r.SrcUrl, tool = (object)null,
             }
-            // speedrun.com's: the final time only - no replay, verdict or splits.
+            // speedrun.com's: the final time only - no replay, verdict or splits; `tool`: the runner's slower tool run.
             : new
             {
                 rank = r.Rank, source = r.Source, id = "", runner = r.RunnerId, name = r.Name, timerMs = r.TimerMs, at = r.Date,
                 rankWhenSet = 0, verdict = "", srcRun = r.SrcRunId, srcUrl = r.SrcUrl,
+                tool = r.Tool == null ? null : (object)new { id = r.Tool.AttemptId, timerMs = r.Tool.TimerMs, at = Iso(r.Tool.SetMs) },
             };
         return new
         {
@@ -1028,6 +1082,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             ? "The game's own cheats were off, apart from the ones Creative mode turns on itself."
             : "The game's own cheats were off."));
         foreach (string s in r.Cheats) f.Add(new("bad", "A game cheat was on: " + s + "."));
+        if (r.Creative && r.CreativeEnemies == "yes") f.Add(new("note", "Enemies were on in Creative (the game's own option)."));   // T-0708
 
         f.AddRange(Categories.Judge(r, category));
 

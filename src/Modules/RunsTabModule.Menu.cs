@@ -130,6 +130,7 @@ namespace ForestOverlay.Modules
         private string[] _mRank = new string[0], _mName = new string[0], _mTime = new string[0], _mDelta = new string[0];
         private int[] _mDeltaCol = new int[0];
         private CategoryRun[] _mRun = new CategoryRun[0];
+        private float[] _mShownW = new float[0];   // the shown name's width: a speedrun.com row's SRC tag follows it
         private int _mCount, _mYou = -1;
         private string _mLink = "";
         private float _mLinkW = -1f, _mBoardW = -1f, _mHeadK = -1f;
@@ -223,12 +224,16 @@ namespace ForestOverlay.Modules
             if (_mCutW == nameW && _mCutK == WinPx.K && _mShown.Length == _mCount) return;
             _mCutW = nameW; _mCutK = WinPx.K;
             _mShown = new string[_mCount];
+            _mShownW = new float[_mCount];
             _nameStyle = St(14, TextAnchor.MiddleLeft, CWhite);
             if (_nameMeasure == null) _nameMeasure = NameWidth;
             float room = nameW - TableColumns.Gap;
+            float tag = SrcTagW() + SrcTagGap;
             for (int i = 0; i < _mCount; i++)
             {
-                _mShown[i] = TextCut.Ellipsis(_mName[i], room, _nameMeasure);
+                bool src = _mRun[i] != null && _mRun[i].Src;
+                _mShown[i] = TextCut.Ellipsis(_mName[i], src ? Mathf.Max(20f, room - tag) : room, _nameMeasure);
+                _mShownW[i] = src ? WidthOf(_mShown[i], _nameStyle) : 0f;
             }
         }
 
@@ -342,6 +347,7 @@ namespace ForestOverlay.Modules
             int rc = r.Rank == 1 ? CGold : r.Rank == 2 ? CSilver : r.Rank == 3 ? CBronze : CGrey;
             T(xRank, y, wRank, MRow, _mRank[idx], 14, TextAnchor.MiddleLeft, rc);
             T(xName, y, wName, MRow, _mShown[idx], 14, TextAnchor.MiddleLeft, hot ? CHover : CWhite);
+            if (r.Src) DrawSrcTag(xName + _mShownW[idx] + SrcTagGap, y, MRow);
             T(xTime, y, wTime, MRow, _mTime[idx], 14, TextAnchor.MiddleLeft, hot ? CHover : CWhite);
             T(xDelta, y, wDelta, MRow, _mDelta[idx], 14, TextAnchor.MiddleLeft, _mDeltaCol[idx]);
             if (Click(row) && !sel) PickRun(r, b);
@@ -354,7 +360,7 @@ namespace ForestOverlay.Modules
         private sealed class MenuPick
         {
             public BoardState Board; public int Version, Dec; public string RunId;
-            public Reference Kind; public BoardComparison Cmp; public OwnRunData Own; public bool Narrow, IsOwn;
+            public Reference Kind; public BoardComparison Cmp; public OwnRunData Own; public bool Narrow, IsOwn, ForSrc;
             public string Head1 = "", Name = "", Aside = "";
             public string[] Heads, Names;
             public string[][] Cell;
@@ -379,16 +385,17 @@ namespace ForestOverlay.Modules
 
         private MenuPick _mp;
 
-        private MenuPick BuildMenuPick(BoardState b, CategoryRun run, OwnRunData own, bool narrow)
+        // forSrc: run is a speedrun.com row's tool run, shown by SHOW TOOL RUN (not the ranked time)
+        private MenuPick BuildMenuPick(BoardState b, CategoryRun run, OwnRunData own, bool narrow, bool forSrc)
         {
             int dec = Decimals;
             Reference kind = _timer != null ? _timer.ReferenceKind : Reference.Best;
             BoardComparison bc = _timer != null ? _timer.BoardComparisonNow : null;
             MenuPick v = _mp;
             if (v != null && ReferenceEquals(v.Board, b) && v.Version == b.Version && v.Dec == dec && v.RunId == run.AttemptId
-                && v.Kind == kind && ReferenceEquals(v.Cmp, bc) && ReferenceEquals(v.Own, own) && v.Narrow == narrow) return v;
+                && v.Kind == kind && ReferenceEquals(v.Cmp, bc) && ReferenceEquals(v.Own, own) && v.Narrow == narrow && v.ForSrc == forSrc) return v;
 
-            v = new MenuPick { Board = b, Version = b.Version, Dec = dec, RunId = run.AttemptId, Kind = kind, Cmp = bc, Own = own, Narrow = narrow };
+            v = new MenuPick { Board = b, Version = b.Version, Dec = dec, RunId = run.AttemptId, Kind = kind, Cmp = bc, Own = own, Narrow = narrow, ForSrc = forSrc };
             _mp = v;
             bool isOwn = IsOwn(b, run);
             v.IsOwn = isOwn;
@@ -424,6 +431,7 @@ namespace ForestOverlay.Modules
                 v.Head1 = run.Rank > 0 ? "#" + run.Rank : "RUN";
                 v.Name = (run.Name ?? "").ToUpperInvariant();
                 v.Aside = day + (run.RankWhenSet > 0 ? " · #" + run.RankWhenSet + " WHEN SET" : "");
+                if (forSrc) { v.Head1 = ""; v.Aside = ToolRunTitle; }
                 return v;
             }
 
@@ -458,6 +466,7 @@ namespace ForestOverlay.Modules
             bool best = yb != null && run.AttemptId == yb.AttemptId;
             v.Head1 = best ? "YOUR BEST" : "YOUR RUN";
             v.Aside = day + (best ? " · " + RunsBoard.RankWhenSet(run.Rank, run.RankWhenSet).ToUpperInvariant() : "");
+            if (forSrc) v.Aside = ToolRunTitle;
             return v;
         }
 
@@ -472,8 +481,15 @@ namespace ForestOverlay.Modules
                 WinPx.EndGroup();
                 return;
             }
+            CategoryRun ranked = null;   // a speedrun.com row whose tool run is shown (SHOW TOOL RUN)
+            if (run.Src)
+            {
+                if (!_showTool || run.Tool == null) { DrawMenuSrcPicked(rw, rows, run); WinPx.EndGroup(); return; }
+                ranked = run;
+                run = run.Tool;
+            }
             OwnRunData own = OwnRuns(cat.Id);
-            MenuPick v = BuildMenuPick(b, run, own, narrow);
+            MenuPick v = BuildMenuPick(b, run, own, narrow, ranked != null);
             if (v.HeadK != WinPx.K)
             {
                 v.HeadK = WinPx.K;
@@ -484,8 +500,8 @@ namespace ForestOverlay.Modules
             float ln = Ln;
 
             // one line: #rank NAME date (YOUR BEST date for your own)
-            T(0, 0, v.H1W + 4f, 32f, v.Head1, 20, TextAnchor.MiddleLeft, CAccent);
-            float hx = v.H1W + 14f;
+            float hx = 0f;
+            if (v.Head1.Length > 0) { T(0, 0, v.H1W + 4f, 32f, v.Head1, 20, TextAnchor.MiddleLeft, CAccent); hx = v.H1W + 14f; }
             if (v.Name.Length > 0) { T(hx, 0, Mathf.Min(v.NameW + 4f, Mathf.Max(0f, rw - hx)), 32f, v.Name, 20, TextAnchor.MiddleLeft, CWhite); hx += v.NameW + 14f; }
             T(hx, 1f, Mathf.Max(0f, rw - hx), 32f, v.Aside, 13, TextAnchor.MiddleLeft, CGrey);
 
@@ -537,6 +553,10 @@ namespace ForestOverlay.Modules
                 _pickMsg = "Watch is not in this version yet.";
                 Ctx.Log.LogInfo("Runs tab: Watch clicked - not available yet.");
             }
+            ax += ww + 26f;
+            // the speedrun.com row's ranked run back, or this tool run's own speedrun.com page
+            if (ranked != null) SrcAction(ref ax, ay, 14, ShowRankedLabel, ranked, false);
+            else if (run.SrcUrl.Length > 0) SrcAction(ref ax, ay, 14, SrcLinkLabel, run, true);
 
             // the status row: a note, or the own runs' read state
             string note = cmpLocked && !v.IsOwn ? "Compare and Watch: after this run." : _pickMsg;
@@ -548,6 +568,43 @@ namespace ForestOverlay.Modules
             if (note.Length == 0) note = OwnLoading ? "Reading your runs..." : OwnFailed(_board.CategoryId) ? "Your own runs could not be read (see the log)." : "";
             if (note.Length > 0) DimText(0, ay + 30f, rw, note);
             WinPx.EndGroup();
+        }
+
+        // A speedrun.com row picked (T-0639, mock rev 3): the final time only - no splits, COMPARE or WATCH.
+        // The heading is the rank, the name and the date (the board's SRC tag already says where it is from);
+        // OPEN ON SPEEDRUN.COM, and SHOW TOOL RUN when the runner has a (slower) tool run, at COMPARE's place.
+        private void DrawMenuSrcPicked(float rw, int rows, CategoryRun run)
+        {
+            SrcPane p = SrcPaneOf(run);
+            if (p.K != WinPx.K)
+            {
+                p.K = WinPx.K;
+                p.H1W = WidthOf(p.Head1, St(20, TextAnchor.MiddleLeft, CAccent));
+                p.NameW = WidthOf(p.Name, St(20, TextAnchor.MiddleLeft, CWhite));
+                p.TimeW = WidthOf(p.Time, St(26, TextAnchor.MiddleLeft, CWhite));
+                p.ToolLabelW = WidthOf(BestWithToolLabel, St(13, TextAnchor.MiddleLeft, CGrey));
+            }
+            float hx = 0f;
+            if (p.Head1.Length > 0) { T(0, 0, p.H1W + 4f, 32f, p.Head1, 20, TextAnchor.MiddleLeft, CAccent); hx = p.H1W + 14f; }
+            T(hx, 0, Mathf.Min(p.NameW + 4f, Mathf.Max(0f, rw - hx)), 32f, p.Name, 20, TextAnchor.MiddleLeft, CWhite);
+            hx += p.NameW + 14f;
+            T(hx, 1f, Mathf.Max(0f, rw - hx), 32f, p.Aside, 13, TextAnchor.MiddleLeft, CGrey);
+
+            float y = 62f + 6f;
+            T(0, y, p.TimeW + 4f, 36f, p.Time, 26, TextAnchor.MiddleLeft, CWhite);
+            T(p.TimeW + 14f, y + 3f, Mathf.Max(0f, rw - p.TimeW - 14f), 36f, FinalTimeOnly, 11, TextAnchor.MiddleLeft, CGrey);
+            if (p.ToolTime.Length > 0)
+            {
+                y += 48f;
+                T(0, y, p.ToolLabelW + 4f, 24f, BestWithToolLabel, 13, TextAnchor.MiddleLeft, CGrey);
+                T(p.ToolLabelW + 12f, y, Mathf.Max(0f, rw - p.ToolLabelW - 12f), 24f, p.ToolTime, 14, TextAnchor.MiddleLeft, CWhite);
+            }
+            // the actions where COMPARE / WATCH stand for a tool run: nothing moves when the pick changes
+            float ay = 62f + rows * MRow + Ln + MRow + 14f;
+            float ax = 0f;
+            SrcAction(ref ax, ay, 14, OpenSrcLabel, run, true);
+            if (run.Tool != null) SrcAction(ref ax, ay, 14, ShowToolLabel, run, false);
+            if (_pickMsg.Length > 0) DimText(0, ay + 30f, rw, _pickMsg);
         }
 
         private static float SumTo(float[] a, int upTo)

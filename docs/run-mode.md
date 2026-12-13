@@ -179,7 +179,10 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   Game at the difficulty (`TitleScreen.OnSinglePlayer` +
   `OnNewGame(D)`; Creative (T-0695) is `GameSetup.SetGameType(Creative)`
   + `OnNewGame(Peaceful)`, named `Creative` in the log, the report and
-  the hash, never cleared after Activation); the game's own crash-site override set to the
+  the hash, never cleared after Activation; offered whether or not the
+  account finished the story, unlike the game's menu, which hides its
+  Creative button until `AccountInfo.StoryCompleted`: author, 2026-12-13,
+  T-0708 - nothing in the start reads it); the game's own crash-site override set to the
   marker's index in the live list (resolved by name, so an update cannot
   move it) in a prefix on `planeCrashHeight.setPlanePosition`, the
   skipped `Random.Range` draw made in the postfix (the stream is
@@ -704,6 +707,12 @@ How it works:
   `Refuse(feature, what)`, `Locks` / `Forces`, `Use` (an allowed
   feature's practice mark is recorded as used, not flagged). The report
   gains `category`, `difficulty`, `creative`, `multiplayer`, `used`.
+  In Creative also `creativeenemies = yes / no` (T-0708): the game's
+  own "Allow enemies" option (`PlayerPreferences.AllowEnemiesCreative`),
+  read at the start and each second, yes once it was on. Recorded only
+  (author, 2026-12-13): never forced or refused, the verdict and the
+  category judging do not read it; yes adds a Note (plugin) / note
+  (site attempt page) that enemies were on.
   Anti-splice off: no code on screen (the chain and receipts still run).
   No category known: the defaults (everything locked, Reload save on
   death the runner's).

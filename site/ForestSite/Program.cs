@@ -45,8 +45,8 @@ string adminToken = Environment.GetEnvironmentVariable("FOREST_ADMIN_TOKEN") ?? 
 string originSecret = Environment.GetEnvironmentVariable("FOREST_ORIGIN_SECRET") ?? "";
 var store = new Store(dataDir);
 var categories = new Categories(store);
-// speedrun.com's verified runs (T-0639). No link store yet (T-0653): nobody is linked.
-var speedrunRuns = new SpeedrunRuns(store, _ => null);
+// speedrun.com's verified runs (T-0639), a linked account ranked as its runner (T-0653's links).
+var speedrunRuns = new SpeedrunRuns(store, store.RunnerOfSrc);
 var bot = new BotSettings(store);
 string botToken = Environment.GetEnvironmentVariable("FOREST_BOT_TOKEN") ?? "";
 var runs = new Runs(store, c => categories.IsPublished(c));
@@ -747,9 +747,10 @@ api.MapGet("/categories.txt", (HttpContext c) =>
 // A published category's board (T-0545; src/Data/CategoryBoard): the run
 // file's Runs tab and the /category page. Unchanged = 304, no body. A
 // draft, hidden or unknown category, or a difficulty it does not have: 404.
-api.MapGet("/categories/{id}/board.txt", (HttpContext c, string id, string difficulty, string view, string runner) =>
+// ?speedrun=1 (T-0639, the run file from its slice 2): speedrun.com's rows too (CategoryBoard's src / tool / link lines).
+api.MapGet("/categories/{id}/board.txt", (HttpContext c, string id, string difficulty, string view, string runner, string speedrun) =>
 {
-    string text = attempts.CategoryBoardText(id, difficulty, view, runner);
+    string text = attempts.CategoryBoardText(id, difficulty, view, runner, speedrun == "1" ? speedrunRuns : null);
     if (text == null) return Problem(404, "no such board");
     string etag = Categories.ETag(text);
     c.Response.Headers.ETag = etag;

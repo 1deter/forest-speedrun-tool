@@ -36,6 +36,17 @@ namespace ForestOverlay.Data
     // timer at each `split` line of the attempt's log, cumulative ms, "-"
     // unknown; their names are the runner's own split points (T-0536). The
     // name is last, so a '|' in it survives.
+    //
+    // speedrun.com's rows (T-0639; the run file asks with speedrun=1, so an
+    // older one never sees them - and would skip the lines anyway). Each
+    // row is the runner's fastest verified time (decisions.md *speedrun.com
+    // rows on a board*), in the same order as the run lines:
+    //   src|<rank>|<runner id or ->|<time ms>|<date or ->|<src run id>|<url>|<name>
+    //                               a row whose time is speedrun.com's alone
+    //   tool|<run fields>           after a src line: that runner's (slower)
+    //                               tool run, shown apart (BEST WITH THE TOOL)
+    //   link|<src run id>|<url>     after a run line: that tool run is also
+    //                               verified on speedrun.com
     // ------------------------------------------------------------------
     public sealed class CategoryRun
     {
@@ -48,6 +59,16 @@ namespace ForestOverlay.Data
         public int RankWhenSet;         // 0 = unknown
         public string Verdict = "";
         public long[] SplitsMs = new long[0];   // -1 = unknown
+        /// A speedrun.com row (T-0639): its time is speedrun.com's, final time
+        /// only (no attempt, splits or verdict); AttemptId is "src:" + SrcRunId.
+        public bool Src;
+        public string SrcRunId = "";    // a speedrun.com row's run, or the run a tool row also is
+        public string SrcUrl = "";
+        public string SrcDay = "";      // speedrun.com's date of the run
+        public CategoryRun Tool;        // a speedrun.com row: the runner's (slower) tool run, or null
+
+        /// The day to show: speedrun.com's date for its rows, else the day it was set.
+        public string Day { get { return Src ? SrcDay : SetDay; } }
 
         /// The day it was set, UTC ("2026-12-09").
         public string SetDay
@@ -87,11 +108,28 @@ namespace ForestOverlay.Data
 
         public static string Url(string baseUrl, string categoryId, string difficulty, string view, string runnerId)
         {
+            return Url(baseUrl, categoryId, difficulty, view, runnerId, false);
+        }
+
+        /// `speedrun`: ask for speedrun.com's rows too (T-0639).
+        public static string Url(string baseUrl, string categoryId, string difficulty, string view, string runnerId, bool speedrun)
+        {
             StringBuilder sb = new StringBuilder(SiteProtocol.TrimUrl(baseUrl));
             sb.Append("/api/categories/").Append(Uri.EscapeDataString(categoryId ?? "")).Append("/board.txt?view=").Append(ViewOf(view));
             if (!string.IsNullOrEmpty(difficulty)) sb.Append("&difficulty=").Append(Uri.EscapeDataString(difficulty));
             if (!string.IsNullOrEmpty(runnerId)) sb.Append("&runner=").Append(Uri.EscapeDataString(runnerId));
+            if (speedrun) sb.Append("&speedrun=1");
             return sb.ToString();
+        }
+
+        /// Whether a link is a speedrun.com page (https, speedrun.com or
+        /// www.speedrun.com): the only kind the Runs tab opens for a
+        /// speedrun.com row, whatever the board text says (T-0639).
+        public static bool IsSpeedrunCom(string url)
+        {
+            if (string.IsNullOrEmpty(url)) return false;
+            return url.StartsWith("https://www.speedrun.com/", StringComparison.Ordinal)
+                || url.StartsWith("https://speedrun.com/", StringComparison.Ordinal);
         }
 
         /// The category's board page on the website (the Runs tab's link).
@@ -110,7 +148,24 @@ namespace ForestOverlay.Data
               .Append('|').Append(b.Runners.ToString(CultureInfo.InvariantCulture))
               .Append('|').Append(Dash(b.SuggestedSpawn)).Append('\n');
             if (b.You != null) AppendRun(sb, "you|", b.You);
-            for (int i = 0; i < b.Runs.Count; i++) AppendRun(sb, "run|", b.Runs[i]);
+            for (int i = 0; i < b.Runs.Count; i++)
+            {
+                CategoryRun r = b.Runs[i];
+                if (!r.Src)
+                {
+                    AppendRun(sb, "run|", r);
+                    if (r.SrcUrl.Length > 0) sb.Append("link|").Append(Clean(r.SrcRunId)).Append('|').Append(OneLine(r.SrcUrl)).Append('\n');
+                    continue;
+                }
+                sb.Append("src|").Append(r.Rank > 0 ? r.Rank.ToString(CultureInfo.InvariantCulture) : "-")
+                  .Append('|').Append(Dash(r.RunnerId))
+                  .Append('|').Append(r.TimerMs.ToString(CultureInfo.InvariantCulture))
+                  .Append('|').Append(Dash(r.SrcDay))
+                  .Append('|').Append(Clean(r.SrcRunId))
+                  .Append('|').Append(Clean(r.SrcUrl))
+                  .Append('|').Append(OneLine(r.Name)).Append('\n');
+                if (r.Tool != null) AppendRun(sb, "tool|", r.Tool);
+            }
             return sb.ToString();
         }
 
@@ -143,6 +198,7 @@ namespace ForestOverlay.Data
 
             CategoryBoardData b = new CategoryBoardData();
             bool head = false;
+            CategoryRun last = null;   // the row a tool / link line belongs to
             for (int i = 1; i < lines.Length; i++)
             {
                 string line = lines[i];
@@ -167,6 +223,23 @@ namespace ForestOverlay.Data
                 {
                     CategoryRun r = ParseRun(line.Substring(4));
                     if (r != null) b.Runs.Add(r);
+                    last = r;
+                }
+                else if (line.StartsWith("src|"))
+                {
+                    CategoryRun r = ParseSrc(line.Substring(4));
+                    if (r != null) b.Runs.Add(r);
+                    last = r;
+                }
+                else if (line.StartsWith("tool|"))
+                {
+                    CategoryRun r = ParseRun(line.Substring(5));
+                    if (r != null && last != null && last.Src && last.Tool == null) last.Tool = r;
+                }
+                else if (line.StartsWith("link|"))
+                {
+                    string[] p = line.Substring(5).Split(new[] { '|' }, 2);
+                    if (p.Length == 2 && last != null && !last.Src && p[1].Length > 0) { last.SrcRunId = p[0]; last.SrcUrl = p[1]; }
                 }
             }
             return head ? b : null;
@@ -196,6 +269,27 @@ namespace ForestOverlay.Data
                     r.SplitsMs[i] = long.TryParse(s[i], NumberStyles.Integer, CultureInfo.InvariantCulture, out l) && l >= 0 ? l : -1;
             }
             r.Name = p[8];
+            return r;
+        }
+
+        private static CategoryRun ParseSrc(string rest)
+        {
+            // Six fields, then the name (which may hold '|').
+            string[] p = rest.Split(new[] { '|' }, 7);
+            if (p.Length < 7) return null;
+            CategoryRun r = new CategoryRun();
+            int n;
+            long l;
+            r.Src = true;
+            r.Rank = int.TryParse(p[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out n) && n > 0 ? n : 0;
+            r.RunnerId = Undash(p[1]);
+            if (!long.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out l) || l <= 0) return null;
+            r.TimerMs = l;
+            r.SrcDay = Undash(p[3]);
+            r.SrcRunId = p[4];
+            r.AttemptId = "src:" + p[4];
+            r.SrcUrl = p[5];
+            r.Name = p[6];
             return r;
         }
 

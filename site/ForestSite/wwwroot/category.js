@@ -3,6 +3,9 @@
 // (/api/categories/<id>/board.txt) and links here for the rest.
 // Query: ?difficulty=<d> (one of the category's, when it has several),
 // ?view=top|recent|mine, ?runner=<id> (mine: that runner's finished runs).
+// Top times also rank in speedrun.com's verified runs (T-0639, mock rev 3):
+// each runner's fastest verified time; a speedrun.com time has a grey SRC
+// tag and links to speedrun.com, with the runner's slower tool run under it.
 // Uses el / time / date / api / show / loading from app.js.
 "use strict";
 
@@ -20,6 +23,7 @@ async function categoryPage(id) {
   try {
     const qs = new URLSearchParams();
     for (const k in want) if (want[k]) qs.set(k, want[k]);
+    qs.set("speedrun", "1");   // speedrun.com's rows (only the top view of the whole category has them)
     b = await api("/categories/" + encodeURIComponent(id) + "/board?" + qs);
   } catch (e) {
     show(el("h1", null, "Run category"), el("p", { class: "empty" }, "No such board: the category is not published, or the link is wrong."));
@@ -56,10 +60,18 @@ async function categoryPage(id) {
         el("th", { class: "r wide" }, "Date"), el("th", { class: "r wide", title: "Its place on the board the day it was set" }, "When set"))),
       el("tbody", null, b.runs.map(r => {
         const verdict = VERDICT_NAMES[r.verdict] || "";
+        const src = r.source === "speedrun.com";
+        // a speedrun.com time: its page there, the SRC tag, and the runner's tool run under it
+        const name = src
+          ? [el("a", { href: srcHref(r.srcUrl), rel: "noopener", target: "_blank" }, r.name), el("span", { class: "tag" }, "SRC"),
+             r.tool ? el("div", { class: "sub" }, "Best with the tool ",
+               el("a", { href: "/attempt/" + encodeURIComponent(r.tool.id) }, time(r.tool.timerMs / 1000))) : null]
+          : [el("a", { href: "/attempt/" + encodeURIComponent(r.id) }, r.name || r.runner),
+             verdict ? el("div", { class: "sub" }, verdict) : null,
+             r.srcUrl ? el("div", { class: "sub" }, el("a", { href: srcHref(r.srcUrl), rel: "noopener", target: "_blank" }, "speedrun.com ↗")) : null];
         return el("tr", { class: r.rank >= 1 && r.rank <= 3 && !mine ? "p" + r.rank : "" },
           el("td", { class: "r" }, r.rank ? String(r.rank) : ""),
-          el("td", { class: "name" }, el("a", { href: "/attempt/" + encodeURIComponent(r.id) }, r.name || r.runner),
-            verdict ? el("div", { class: "sub" }, verdict) : null),
+          el("td", { class: "name" }, name),
           el("td", { class: "r" }, time(r.timerMs / 1000)),
           el("td", { class: "r wide", title: r.at }, date(r.at)),
           el("td", { class: "r wide" }, r.rankWhenSet ? "#" + r.rankWhenSet : ""));
@@ -68,8 +80,13 @@ async function categoryPage(id) {
   show(
     el("h1", null, b.name),
     el("p", { class: "note" }, mine ? "One runner's finished runs in this category, newest first, with each run's check."
-      : "Every verified run mode run in this category: each runner's best."),
+      : "Each runner's fastest verified time."),
     diffs, views,
     el("p", { class: "sub" }, facts),
     table);
+}
+
+/// Only speedrun.com's own pages are linked (the stored link is speedrun.com's API data).
+function srcHref(url) {
+  return /^https:\/\/(www\.)?speedrun\.com\//.test(url || "") ? url : "#";
 }

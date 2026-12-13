@@ -86,5 +86,67 @@ namespace ForestOverlay.Tests
             Assert.Equal("", RunCategory.Parse("[category]\nid = any\nspawn = planecrashPos99\n")[0].Spawn);
             Assert.DoesNotContain("spawn", new RunCategory { Id = "any" }.Format());
         }
+
+        // T-0639: speedrun.com rows - the runner's fastest verified time, its tool run apart, a tool run's link.
+        [Fact]
+        public void SpeedrunComRows_RoundTrip_InBoardOrder_WithTheToolRunAndTheLink()
+        {
+            CategoryBoardData b = new CategoryBoardData { CategoryId = "any", Runners = 3 };
+            CategoryRun birch = Run(1, "a-00000000000000bb", 1_491_320, "BIRCHWOOD");
+            birch.SrcRunId = "zq1"; birch.SrcUrl = "https://www.speedrun.com/theforest/run/zq1";
+            b.Runs.Add(birch);
+            CategoryRun kel = new CategoryRun
+            {
+                Src = true, Rank = 2, RunnerId = "r-00000000000000cc", TimerMs = 1_510_400, SrcDay = "2026-11-02", SrcRunId = "yk2",
+                SrcUrl = "https://www.speedrun.com/theforest/run/yk2", Name = "Kel|viner",
+                Tool = Run(0, "a-00000000000000cc", 1_540_200, "KELVINER", 300_000, 900_000),
+            };
+            b.Runs.Add(kel);
+            b.Runs.Add(new CategoryRun { Src = true, Rank = 3, TimerMs = 1_520_000, SrcRunId = "g3", SrcUrl = "https://www.speedrun.com/theforest/run/g3", Name = "guest" });
+
+            string text = CategoryBoard.Write(b);
+            Assert.Contains("\nlink|zq1|https://www.speedrun.com/theforest/run/zq1\n", text);
+            CategoryBoardData back = CategoryBoard.Parse(text);
+            Assert.Equal(3, back.Runs.Count);
+            Assert.Equal((false, "zq1", "https://www.speedrun.com/theforest/run/zq1"), (back.Runs[0].Src, back.Runs[0].SrcRunId, back.Runs[0].SrcUrl));
+            CategoryRun k = back.Runs[1];
+            Assert.Equal((true, 2, "r-00000000000000cc", 1_510_400L, "2026-11-02", "src:yk2", "Kel|viner"),
+                         (k.Src, k.Rank, k.RunnerId, k.TimerMs, k.Day, k.AttemptId, k.Name));
+            Assert.NotNull(k.Tool);
+            Assert.Equal(("a-00000000000000cc", 1_540_200L, 0), (k.Tool.AttemptId, k.Tool.TimerMs, k.Tool.Rank));
+            Assert.Equal(new long[] { 300_000, 900_000 }, k.Tool.SplitsMs);
+            Assert.Equal(("", "", null), (back.Runs[2].RunnerId, back.Runs[2].Day, back.Runs[2].Tool));
+        }
+
+        [Fact]
+        public void SpeedrunComLines_AreNewKinds_ARunLineStaysAsItWas_AndAStrayToolOrLinkLineIsIgnored()
+        {
+            // An older reader skips lines of a kind it does not know; the run lines are unchanged.
+            string text = CategoryBoard.Header + "\nboard|any|-|top|2|-\n" +
+                          "tool|0|a-1|r-1|1000|1|-|green||orphan\n" +            // no src line before it
+                          "run|1|a-2|r-2|2000|1|-|green||tool runner\n" +
+                          "tool|0|a-3|r-3|3000|1|-|green||not after a src line\n" +
+                          "src|2|-|2500|-|x|https://www.speedrun.com/a/run/x|srcer\n" +
+                          "link|x|https://www.speedrun.com/a/run/x\n";          // after a src line: not a tool row's
+            CategoryBoardData b = CategoryBoard.Parse(text);
+            Assert.Equal(2, b.Runs.Count);
+            Assert.Equal(("", ""), (b.Runs[0].SrcUrl, b.Runs[0].SrcRunId));
+            Assert.Null(b.Runs[0].Tool);
+            Assert.Null(b.Runs[1].Tool);
+            Assert.Equal("https://www.speedrun.com/a/run/x", b.Runs[1].SrcUrl);
+        }
+
+        [Fact]
+        public void TheRunFileAsksForSpeedrunComRows_AndOpensOnlySpeedrunComPages()
+        {
+            Assert.Equal("https://s/api/categories/any/board.txt?view=top", CategoryBoard.Url("https://s", "any", "", "top", ""));
+            Assert.Equal("https://s/api/categories/any/board.txt?view=top&speedrun=1", CategoryBoard.Url("https://s", "any", "", "top", "", true));
+            Assert.True(CategoryBoard.IsSpeedrunCom("https://www.speedrun.com/theforest/run/x"));
+            Assert.True(CategoryBoard.IsSpeedrunCom("https://speedrun.com/theforest/run/x"));
+            Assert.False(CategoryBoard.IsSpeedrunCom("http://www.speedrun.com/x"));
+            Assert.False(CategoryBoard.IsSpeedrunCom("https://www.speedrun.com.evil.example/x"));
+            Assert.False(CategoryBoard.IsSpeedrunCom("file:///C:/x.exe"));
+            Assert.False(CategoryBoard.IsSpeedrunCom(""));
+        }
     }
 }

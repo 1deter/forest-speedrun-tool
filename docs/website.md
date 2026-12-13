@@ -989,7 +989,7 @@ board page shows all of it.
   (`RunCategory.Spawn`, a `PlaneSites` marker; unknown ones dropped),
   edited on /admin's Categories form (*Suggested plane spawn*, the sites
   from `GET /api/admin/categories`' `spawns`), served in `board.txt`.
-- **speedrun.com's verified runs (T-0639 slice 1, backend only)**
+- **speedrun.com's verified runs on the boards (T-0639)**
   (`SpeedrunRuns.cs`): a minute after start, then every 6 h (not per
   request; `FOREST_SRC_SYNC=off` stops it, as for the category sync), the
   site reads `GET /api/v1/leaderboards/<game>/category/<cat>?embed=players
@@ -1004,18 +1004,33 @@ board page shows all of it.
   tests is from speedrun.com's docs, not a recorded response (the build
   container cannot reach speedrun.com): the first live poll is the proof.
   The pure `SpeedrunRuns.Merge` ranks them in with the tool bests: one row
-  per runner (their best), a linked runner (a lookup passed in; nobody is
-  linked until T-0653 adds the store; linked from two accounts, the faster
-  account's link) is one row - the tool run
-  (speedrun.com link kept, speedrun.com's name; a faster speedrun.com time
-  winning the row instead is a parked question); unlinked runners stay apart; a guest is a row by name; a
-  co-op run is a row for each player. Rows from speedrun.com carry the final
-  time only (no replay, verdict or splits). **Opt-in:** `GET
-  /api/categories/<id>/board?speedrun=1` (top view, and only on a board
-  holding the whole category - no difficulty picked, or a category with one
-  difficulty: speedrun.com's runs carry no difficulty) returns the merged rows
-  (`source` `tool` / `speedrun.com`, `srcUrl`, `srcRun`); without it, and in
-  `board.txt` always, nothing changes. The pages' row look waits for a mock.
+  per runner, **their fastest verified time** (slice 2, mock rev 3;
+  decisions.md *speedrun.com rows on a board*). A speedrun.com account is
+  its runner through T-0653's links (`Store.RunnerOfSrc`: the latest link
+  of a runner not banned; linked from two accounts, the faster account
+  decides). For a linked runner: their best speedrun.com run *is* their tool
+  run (`SameRun`: equal to the precision the time was typed in on
+  speedrun.com - whole seconds, tenths, hundredths or ms, read from the
+  stored value - within one such unit; speedrun.com has no tool run id,
+  since submission from the tool is not built) -> the tool row with the
+  link; the speedrun.com time is faster -> a speedrun.com row ranked by it,
+  with the tool run attached (`tool`), never mixed in; the tool run is
+  faster -> a plain tool row, no link. The row takes speedrun.com's name.
+  Unlinked runners stay apart; a guest is a row by name; a co-op run is a
+  row for each player. Rows from speedrun.com carry the final time only (no
+  replay, verdict or splits). **Opt-in** `speedrun=1`, on the top view of
+  a board holding the whole category only (no difficulty picked, or a
+  category with one difficulty: speedrun.com's runs carry no difficulty):
+  `GET /api/categories/<id>/board?speedrun=1` returns the merged rows
+  (`source` `tool` / `speedrun.com`, `srcUrl`, `srcRun`, `tool {id,
+  timerMs, at}`); `board.txt?speedrun=1` adds `src|`, `tool|` and `link|`
+  lines (format in `src/Data/CategoryBoard.cs`; the run file asks for them,
+  an older one does not and would skip the lines). Without it nothing
+  changes. **/category/<id>** asks for them: a speedrun.com row's name
+  links to its speedrun.com page with a grey SRC tag and a "Best with the
+  tool <time>" line linking the attempt; a tool row also on speedrun.com
+  has a "speedrun.com" link under the name. Only `https://(www.)speedrun.com/`
+  links are followed (site and game).
 - Tested: `CategoryBoardTests` (format), `AttemptTests.CategoryBoard_*`
   (board rules, HTTP, 304, drafts); the smoke publishes a category after
   its API checks and opens its page.

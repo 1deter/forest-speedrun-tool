@@ -64,6 +64,12 @@ namespace ForestOverlay.Data
         public int CategoryVersion;
         public string Difficulty = "";    // Peaceful / Normal / Hard
         public bool Creative;
+        /// In Creative, the game's own "allow enemies" option
+        /// (PlayerPreferences.AllowEnemiesCreative, off by default): "yes"
+        /// when it was on at any point of the attempt, "no", "" unread or
+        /// not Creative (author, 2026-12-13, T-0708: recorded, never
+        /// forced or refused; enemies on is not the standard Creative run).
+        public string CreativeEnemies = "";
         public bool Multiplayer;
         /// Features the category allowed and the runner used ("godmode").
         public readonly List<string> Used = new List<string>();
@@ -207,6 +213,7 @@ namespace ForestOverlay.Data
             for (int i = 0; i < ForeignPatches.Count; i++) lines.Add("NOT OK  Another mod changes the game's code: " + ForeignPatches[i] + ".");
 
             if (Cheats.Count == 0) lines.Add(Creative ? "OK  The game's own cheats are off, apart from the ones Creative mode turns on itself." : "OK  The game's own cheats are off.");   // T-0697
+            if (Creative && CreativeEnemies == "yes") lines.Add("Note  Enemies were on in Creative (the game's own option).");   // T-0708
             for (int i = 0; i < Cheats.Count; i++) lines.Add("NOT OK  A game cheat is on: " + Cheats[i] + ".");
 
             if (Flags.Count == 0) lines.Add("OK  No practice feature was used during the run.");
@@ -247,6 +254,7 @@ namespace ForestOverlay.Data
             {
                 sb.Append("difficulty = ").Append(Difficulty).Append('\n');
                 sb.Append("creative = ").Append(Creative ? "yes" : "no").Append('\n');
+                if (Creative && CreativeEnemies.Length > 0) sb.Append("creativeenemies = ").Append(CreativeEnemies).Append('\n');
                 sb.Append("multiplayer = ").Append(Multiplayer ? "yes" : "no").Append('\n');
             }
             if (IsNewGame) sb.Append("newgame = ").Append(NewGameDifficulty).Append(' ').Append(NewGameSpawn).Append(' ').Append(NewGameHash).Append('\n');
@@ -309,6 +317,7 @@ namespace ForestOverlay.Data
                         break;
                     }
                     case "creative": r.Creative = value == "yes"; break;
+                    case "creativeenemies": r.CreativeEnemies = value; break;
                     case "multiplayer": r.Multiplayer = value == "yes"; break;
                     case "used": r.Used.Add(value); break;
                     case "game": r.GameHash = value; break;

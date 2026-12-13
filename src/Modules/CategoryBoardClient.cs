@@ -123,7 +123,7 @@ namespace ForestOverlay.Modules
             b.Asking = true;
             b.NotAsked = false;
             string runner = b.Uploads && _runnerId != null ? _runnerId() : "";
-            string url = CategoryBoard.Url(site, b.CategoryId, b.Difficulty, b.View, runner);
+            string url = CategoryBoard.Url(site, b.CategoryId, b.Difficulty, b.View, runner, true);   // speedrun.com's rows too (T-0639)
             _ctx.Runner.StartCoroutine(Routine(b, url));
         }
 

@@ -148,7 +148,9 @@ public sealed class SpeedrunRunsTests : IDisposable
         {
             var rows = SpeedrunRuns.Merge(tool, Fixture(), Link);
             var own = Assert.Single(rows, r => r.RunnerId == "r-TOOL1");
-            Assert.Equal(("run1", "Alpha"), (own.SrcRunId, own.Name));
+            // run1 (the faster account's) is faster than any tool run here: the speedrun.com row, the tool run apart
+            Assert.Equal(("speedrun.com", "run1", "Alpha"), (own.Source, own.SrcRunId, own.Name));
+            Assert.Equal(tool.Length == 0 ? null : "a1", own.Tool?.AttemptId);
         }
     }
 
@@ -171,25 +173,64 @@ public sealed class SpeedrunRunsTests : IDisposable
     }
 
     [Fact]
-    public void Merge_ALinkedRunner_GetsTheToolRow_WithTheSpeedrunComLinkKept_AndItsName()
+    public void Merge_ALinkedRunner_GetsTheirFastestVerifiedTime()
     {
-        // Alpha (uAAA) is r-TOOL1; the tool run (1210 s) is slower than run1 (1201.5 s): still the tool row
-        // (the task's words; whether a faster speedrun.com time wins instead is parked with the author).
+        // Alpha (uAAA) is r-TOOL1; Alpha's best speedrun.com run is run1, 1201.5 s (typed to the tenth).
         string Link(string id) => id == "uAAA" ? "r-TOOL1" : null;
-        var slower = SpeedrunRuns.Merge(new[] { Tool("a1", "r-TOOL1", "Tooler", 1_210_000) }, Fixture(), Link);
-        var kept = Assert.Single(slower, r => r.RunnerId == "r-TOOL1");
-        Assert.Equal(("tool", "a1", "Alpha", 1_210_000L, "run1"), (kept.Source, kept.AttemptId, kept.Name, kept.TimerMs, kept.SrcRunId));
 
-        // A tool run as fast: the tool row, the speedrun.com link kept, speedrun.com's name.
-        var rows = SpeedrunRuns.Merge(new[] { Tool("a1", "r-TOOL1", "Tooler", 1_201_500) }, Fixture(), Link);
-        var own = Assert.Single(rows, r => r.RunnerId == "r-TOOL1");
-        Assert.Equal(("tool", "a1", "Alpha", "run1", "https://www.speedrun.com/the_forest/run/run1"), (own.Source, own.AttemptId, own.Name, own.SrcRunId, own.SrcUrl));
-        Assert.Equal(1, own.Rank);
-        Assert.Equal(4, rows.Count);   // Alpha / Tooler is one row, not two
+        // speedrun.com is faster: its row ranks, the tool run rides along (BEST WITH THE TOOL), never mixed in.
+        var slower = SpeedrunRuns.Merge(new[] { Tool("a1", "r-TOOL1", "Tooler", 1_210_000) }, Fixture(), Link);
+        var src = Assert.Single(slower, r => r.RunnerId == "r-TOOL1");
+        Assert.Equal(("speedrun.com", "", "Alpha", 1_201_500L, "run1", 1), (src.Source, src.AttemptId, src.Name, src.TimerMs, src.SrcRunId, src.Rank));
+        Assert.Equal(("tool", "a1", 1_210_000L), (src.Tool.Source, src.Tool.AttemptId, src.Tool.TimerMs));
+        Assert.Empty(src.SplitsMs);
+        Assert.Equal(4, slower.Count);   // one row for Alpha / Tooler
+
+        // The same run (the tool's time, cut to the tenth on speedrun.com): the tool row with the link.
+        foreach (long same in new[] { 1_201_500L, 1_201_550L, 1_201_420L })
+        {
+            var rows = SpeedrunRuns.Merge(new[] { Tool("a1", "r-TOOL1", "Tooler", same) }, Fixture(), Link);
+            var own = Assert.Single(rows, r => r.RunnerId == "r-TOOL1");
+            Assert.Equal(("tool", "a1", "Alpha", "run1", "https://www.speedrun.com/the_forest/run/run1", same), (own.Source, own.AttemptId, own.Name, own.SrcRunId, own.SrcUrl, own.TimerMs));
+            Assert.Null(own.Tool);
+        }
+
+        // The tool run is faster: a plain tool row, no link (the speedrun.com run is another, slower run).
+        var faster = SpeedrunRuns.Merge(new[] { Tool("a1", "r-TOOL1", "Tooler", 1_100_000) }, Fixture(), Link);
+        var t = Assert.Single(faster, r => r.RunnerId == "r-TOOL1");
+        Assert.Equal(("tool", "a1", "", ""), (t.Source, t.AttemptId, t.SrcRunId, t.SrcUrl));
 
         // Unlinked: the same runner appears twice, apart.
         var apart = SpeedrunRuns.Merge(new[] { Tool("a1", "r-TOOL1", "Alpha", 1_201_500) }, Fixture(), _ => null);
         Assert.Equal(2, apart.Count(r => r.Name == "Alpha"));
+    }
+
+    [Theory]
+    [InlineData(1_491_000, 1_491_320, true)]    // whole seconds: the tool's time cut
+    [InlineData(1_491_000, 1_490_900, true)]    // ... or rounded up
+    [InlineData(1_491_000, 1_492_000, false)]
+    [InlineData(1_491_300, 1_491_320, true)]    // tenths
+    [InlineData(1_491_300, 1_491_420, false)]
+    [InlineData(1_491_320, 1_491_329, true)]    // hundredths
+    [InlineData(1_491_321, 1_491_321, true)]    // ms: equal only
+    [InlineData(1_491_321, 1_491_322, false)]
+    public void SameRun_IsTheTimeToThePrecisionTypedOnSpeedrunCom(long src, long tool, bool same) =>
+        Assert.Equal(same, SpeedrunRuns.SameRun(src, tool));
+
+    [Fact]
+    public void RunnerOfSrc_IsTheLatestLinkOfARunnerNotBanned()
+    {
+        Assert.NotNull(_store.Register("r-00000000000000a1", "one"));
+        Assert.NotNull(_store.Register("r-00000000000000a2", "two"));
+        Assert.Null(_store.RunnerOfSrc("uAAA"));
+        _store.LinkSrc("", "r-00000000000000a1", "uAAA", "Alpha");
+        Assert.Equal("r-00000000000000a1", _store.RunnerOfSrc("uAAA"));
+        System.Threading.Thread.Sleep(5);
+        _store.LinkSrc("", "r-00000000000000a2", "uAAA", "Alpha");
+        Assert.Equal("r-00000000000000a2", _store.RunnerOfSrc("uAAA"));
+        _store.Ban("r-00000000000000a2", true);
+        Assert.Equal("r-00000000000000a1", _store.RunnerOfSrc("uAAA"));
+        Assert.Null(_store.RunnerOfSrc(""));
     }
 
     [Fact]
@@ -220,7 +261,13 @@ public sealed class SpeedrunRunsTests : IDisposable
         string one = (string)with["difficulties"]!.AsArray()[0]!;
         var oneBoard = JsonNode.Parse(await http.GetStringAsync("/api/categories/any-normal/board?speedrun=1&difficulty=" + one))!;
         Assert.DoesNotContain("speedrun.com", oneBoard.ToJsonString());
-        // The plugin's text board never carries them, even asked.
-        Assert.DoesNotContain("Alpha", await http.GetStringAsync("/api/categories/any-normal/board.txt?speedrun=1"));
+        // The run file's text board carries them only when asked (speedrun=1), as src lines in board order.
+        var asked = CategoryBoard.Parse(await http.GetStringAsync("/api/categories/any-normal/board.txt?speedrun=1"));
+        Assert.Equal(new[] { "Alpha", "Wanderer", "Bravo", "Charlie" }, asked.Runs.Select(r => r.Name));
+        Assert.All(asked.Runs, r => Assert.True(r.Src));
+        Assert.Equal((1, "src:run1", "2026-01-05", "https://www.speedrun.com/the_forest/run/run1"), (asked.Runs[0].Rank, asked.Runs[0].AttemptId, asked.Runs[0].Day, asked.Runs[0].SrcUrl));
+        Assert.Equal(4, asked.Runners);
+        Assert.DoesNotContain("src|", await http.GetStringAsync("/api/categories/any-normal/board.txt?view=recent&speedrun=1"));
+        Assert.DoesNotContain("src|", await http.GetStringAsync("/api/categories/any-normal/board.txt?speedrun=1&difficulty=" + one));
     }
 }

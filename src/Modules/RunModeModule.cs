@@ -291,6 +291,7 @@ namespace ForestOverlay.Modules
             FillNewGameReport(_report);
             _report.Difficulty = RunIntegrity.Difficulty();
             _report.Creative = RunIntegrity.IsCreative();
+            if (_report.Creative) _report.CreativeEnemies = RunIntegrity.AllowEnemiesCreative();   // T-0708
             _report.Multiplayer = RunIntegrity.IsMultiplayer();
             RunIntegrity.Gather(_report, OverlayPlugin.PluginGuid, Ctx.PluginPath);
             _modCounts = new ModCounts();
@@ -342,6 +343,13 @@ namespace ForestOverlay.Modules
                 _report.Used.Clear();
                 _report.Used.AddRange(Ctx.Run.Used);
                 _reportDirty = true;
+            }
+
+            // Creative's "allow enemies" (T-0708): on at any point = yes; recorded only.
+            if (_report.Creative && _report.CreativeEnemies != "yes")
+            {
+                string enemies = RunIntegrity.AllowEnemiesCreative();
+                if (enemies.Length > 0 && enemies != _report.CreativeEnemies) { _report.CreativeEnemies = enemies; _reportDirty = true; }
             }
 
             int cheats = _report.Cheats.Count;

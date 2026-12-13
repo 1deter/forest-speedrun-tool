@@ -17,14 +17,14 @@ namespace ForestOverlay.Data
 
         /// The copy's width in the menu's units: the text sits at its right
         /// side and the label shrinks a text that does not fit, so this is
-        /// far more than the line needs (144 units for "V0.24.456").
+        /// far more than the line needs (144 units for "FOREST OVERLAY V0.24.456", game-notes).
         public const int Room = 400;
 
         /// The same form as the fullscreen menu's title, in the title
         /// screen's capitals.
         public static string Text(string version)
         {
-            return "OVERLAY V" + version;
+            return Watermark.Word + " V" + version;
         }
 
         /// A label's two side anchors: units from the screen's right edge

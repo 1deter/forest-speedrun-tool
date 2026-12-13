@@ -320,6 +320,20 @@ public sealed class CategoryTests : IDisposable
     }
 
     [Fact]
+    public void CreativeEnemies_OnIsANote_VerdictUnchanged()   // T-0708
+    {
+        const string Note = "Enemies were on in Creative (the game's own option).";
+        var allowed = new HashSet<(string, string)>();
+        var off = new RunReport { GameHash = RunReport.KnownGameHashes[0], Difficulty = "Peaceful", Creative = true, CreativeEnemies = "no" };
+        var on = new RunReport { GameHash = RunReport.KnownGameHashes[0], Difficulty = "Peaceful", Creative = true, CreativeEnemies = "yes" };
+        var (vOff, fOff) = Attempts.JudgeReport(off.Format(), allowed, null, null);
+        var (vOn, fOn) = Attempts.JudgeReport(on.Format(), allowed, null, null);
+        Assert.DoesNotContain(fOff, x => x.Text == Note);
+        Assert.Contains(fOn, x => x.Level == "note" && x.Text == Note);
+        Assert.Equal(vOff, vOn);
+    }
+
+    [Fact]
     public void Judge_TheGameMustMatch_UsedFeaturesNamed()
     {
         var allowed = new HashSet<(string, string)>();

@@ -8,7 +8,7 @@ namespace ForestOverlay.Core
 {
     // ------------------------------------------------------------------
     // The version line on the title screen (T-0604): the HUD is hidden
-    // there, and "OVERLAY V0.24.n" sits beside the game's build
+    // there, and "FOREST OVERLAY V0.24.n" sits beside the game's build
     // number at the bottom right. The game's own menu draws it - it is a
     // copy of the game's "BUILD ID:" label (Game/TitleBuildLabel), so it
     // looks exactly like the build number and goes with the menu (a load,
