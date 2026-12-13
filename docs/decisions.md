@@ -1823,6 +1823,7 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   2026-12-12, T-0638): with the run file alone, Play on a category's page
   (T-0594) loads the category's official run save through the game's own
   load; no separate START RUN for run spots is built ahead of it.
+- **A number that changes by steps rolls** (author, 2026-12-13, T-0712 system 5): any single value that sits still and then steps (a found count, passengers, a tracked item's count, attempts, deaths) changes like a counter, the old number sliding down and the new one coming from above; several steps in a row roll through. Never the timer's clock. First drawn for the 100% pick-up notice (`docs/mocks/T-0712-lists.html`).
 - **100% is speedrun.com's category rules** (author, 2026-12-13, T-0712 system 5; he read them on the category page, replacing the 2026-12-12 reading that the nature guide and the passenger manifest were not the rule): Normal or Hard mode; crashing the plane; all story items, all unique items, the flashlight and the cooking pot (both non-unique); the survival book's nature guide completed; the passenger manifest completed (43 seats); the To Do List completed ("pending bugginess, but required at this point"). The item list stays the one in `collectibles/100-percent.txt`.
 - **100% lives by the community ruling, exactly** (author, 2026-12-12,
   T-0645 question 5; the full list as the author gave it:

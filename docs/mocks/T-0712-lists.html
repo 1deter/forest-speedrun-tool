@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ForestOverlay - the 100% and Inventory tabs, mock (T-0712 system 5)</title>
-<!-- T-0712 system 5 (docs/ui-pass.md: 5.1 Inventory, 5.2 100%), revision 9: PASSENGERS a counted block (speedrun.com rules)
+<!-- T-0712 system 5 (docs/ui-pass.md: 5.1 Inventory, 5.2 100%), revision 10: one block per column;: PASSENGERS a counted block (speedrun.com rules)
      (2026-12-13), after the author's review of rev 2. A proposal.
      Inventory: the tab is gone (author: it only ever existed to put an
      item's count on the HUD; the runner has the game's inventory to see
@@ -46,24 +46,30 @@
   .sub .tot{margin-left:auto;font-size:22px;color:#fff;font-variant-numeric:tabular-nums}
   .sub .tot small{color:var(--grey);font-size:13px;letter-spacing:.08em;margin-right:12px}
   .sub .flt{margin-left:auto;font-size:18px;color:#fff;text-transform:none}
-  .body{position:absolute;left:96px;top:226px;width:1728px;bottom:100px;overflow:hidden}
-  .g4{column-count:6;column-gap:34px}
+  .body{position:absolute;left:96px;top:226px;width:1728px;bottom:84px;overflow:hidden}
+  .g4{display:flex;gap:30px;align-items:flex-start}
+  #body .i{height:19px;line-height:19px}
+  #body .grp{margin-bottom:7px}
+  #body h3{height:22px}
+  .blk{min-width:0}
+  .bc{column-gap:20px}
+  .sub1+.sub1{margin-top:18px}
   .sec{break-after:avoid}
   .g4.fill{height:100%;column-fill:auto}
   .g4.fill .i{break-inside:avoid}
   .grp{margin-bottom:10px}
   .grp h3{break-after:avoid}
-  h3{margin:0 0 2px;padding:0 7px;height:24px;align-items:center;background:rgba(255,255,255,.09);font-size:12px;font-weight:600;letter-spacing:.05em;color:#fff;display:flex;gap:8px;white-space:nowrap;break-inside:avoid;justify-content:space-between}
+  h3{margin:0 0 2px;padding:0 5px;height:24px;align-items:center;background:rgba(255,255,255,.09);font-size:12px;font-weight:600;letter-spacing:.03em;color:#fff;display:flex;gap:6px;white-space:nowrap;break-inside:avoid;justify-content:space-between}
   .i{break-inside:avoid}
   h3 b{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
   h3 b.done{color:var(--green)}
-  .i{height:22px;line-height:22px;font-size:14px;text-transform:uppercase;border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;display:flex;justify-content:space-between}
+  .i{height:21px;line-height:21px;font-size:13px;text-transform:uppercase;border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;display:flex;justify-content:space-between}
   .i.miss{color:#7a7a7a}
   .peek .i.miss,.peek .seats .miss{color:#b4b4b4}
   .peek{background:rgba(0,0,0,.8)!important}
-  .i{padding:0 7px}
+  .i{padding:0 5px}
   .seats{padding-left:7px;display:flex;flex-wrap:wrap;gap:0 0;padding-top:6px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
-  .seats span{width:14.28%;height:21px;line-height:21px}
+  .seats span{width:16.66%;height:21px;line-height:21px}
   .seats .miss{color:#767676}
   .i .n{font-variant-numeric:tabular-nums;font-weight:600}
   .i.pin{color:var(--yellow)}
@@ -77,7 +83,8 @@
   .peek{position:absolute;left:40px;top:60px;width:900px;background:rgba(0,0,0,.72);padding:18px 24px 14px}
   .peek .hd{display:flex;justify-content:space-between;align-items:baseline;font-size:24px;font-weight:500;padding-bottom:12px;border-bottom:1px solid #2a2a2a;margin-bottom:16px}
   .peek .hd span{font-variant-numeric:tabular-nums}
-  .peek .g4{column-count:3;column-gap:30px}
+  .peek .g4{gap:22px}
+  .peek .bc{column-gap:22px}
   .peek h3.fr{break-inside:avoid}
   .toast{position:absolute;left:50%;top:860px;transform:translateX(-50%);background:rgba(0,0,0,.72);padding:8px 18px;font-size:20px;font-weight:500;text-transform:uppercase;white-space:nowrap}
   .toast b{color:var(--grey);font-weight:600;margin-left:18px;font-variant-numeric:tabular-nums}
@@ -109,8 +116,8 @@
   .hcol div{padding:0 6px 0 0;display:table}
   .hcol .pk{outline:2px dashed var(--yellow);outline-offset:3px}
   .sideR{left:auto;right:500px}
-  .sec{font-size:14px;white-space:nowrap;font-weight:700;letter-spacing:.04em;color:#fff;font-size:15px;gap:8px;display:flex;justify-content:space-between;border-bottom:2px solid #fff;padding:0 7px 4px;margin:0 0 6px;font-variant-numeric:tabular-nums}
-  .grp+.sec{margin-top:18px}
+  .sec{font-size:14px;white-space:nowrap;font-weight:700;letter-spacing:.01em;color:#fff;font-size:13px;gap:8px;display:flex;justify-content:space-between;border-bottom:2px solid #fff;padding:0 7px 4px;margin:0 0 6px;font-variant-numeric:tabular-nums}
+  
   .tp .sm.l2{border-top:none;padding-top:0}
   h3.fr{margin:0}
   .grp.shut{margin-bottom:6px}
@@ -165,7 +172,7 @@
 <script>
 var N={
  all:"Everything speedrun.com's 100% rules ask for, on one screen: six blocks with their counts, smaller groups inside. Found is solid, missing is grey. The passengers are a grid of seats.",
- miss:"MISSING: only what is left, with the number left per group, the passengers' seats included. A finished group is gone.",
+ miss:"MISSING: only what is left, with the number left per group. Each block keeps its own column, so you look in the same place every time.",
  peek:"In a run: hold a key (a row on Settings, Keys) and what is missing shows at the left; let go and it is gone. Later in the run. Untouched groups are still one line (Endgame here), finished ones are gone. ",
  fresh:"Nothing found yet: every group is one line, its name and how many it holds.",
  early:"A group opens into its missing items once you find the first thing in it. The others stay one line.",
@@ -207,9 +214,16 @@ function groups(missOnly){var h='',tot=0,got=0,out=[];lineCount=0;
    var nm=a[1][i],cnt='';if(nm=='Leg  x2'){nm='Leg';cnt='<span class="n">'+(f?'2':'1')+' / 2</span>'}if(nm=='Arm  x2'){nm='Arm';cnt='<span class="n">2 / 2</span>'}
    rows++;r+='<div class="i'+(f?'':' miss')+'"><span>'+nm+'</span>'+cnt+'</div>';}
   var S=out[out.length-1];S.n+=n;S.t+=a[1].length;if(missOnly&&n==a[1].length)continue;
-  var shut=peekMode&&n==0;if(a[1]===SR){var S0=out[out.length-1];r='<div class="seats">';for(var z=0;z<SR.length;z++){var fz=a[2][z]&&!freshMode&&!earlyMode;if(missOnly&&fz)continue;r+='<span'+(fz?'':' class="miss"')+'>'+SR[z]+'</span>'}r+='</div>';rows=missOnly?2:6}if(shut)r='';lineCount+=1+(shut?0:rows);
+  var Sx=out[out.length-1];Sx.lines=(Sx.lines||1);var shut=peekMode&&n==0;if(a[1]===SR){var S0=out[out.length-1];r='<div class="seats">';for(var z=0;z<SR.length;z++){var fz=a[2][z]&&!freshMode&&!earlyMode;if(missOnly&&fz)continue;r+='<span'+(fz?'':' class="miss"')+'>'+SR[z]+'</span>'}r+='</div>';rows=missOnly?2:6}if(shut)r='';lineCount+=1+(shut?0:rows);Sx.lines+=(a[0]?1:0)+(shut?0:rows);
   S.h+='<div class="grp'+(shut?' shut':'')+'">'+(a[0]?'<h3'+(shut?' class="fr"':'')+'>'+a[0]+'<b'+(n==a[1].length?' class="done"':'')+'>'+(missOnly?(a[1].length-n):n+' / '+a[1].length)+'</b></h3>':'')+r+'</div>'}
- for(var k=0;k<out.length;k++){var S=out[k];if(missOnly&&S.n==S.t)continue;h+='<div class="sec">'+S.sec+'<span>'+(missOnly?(S.t-S.n):S.n+' / '+S.t)+'</span></div>'+S.h}
+ var cap=peekMode?30:36,totCols=0,wrap=false;
+ for(var k=0;k<out.length;k++){var S=out[k];if(missOnly&&S.n==S.t)continue;var nc=Math.ceil((S.lines||1)/cap)||1;
+  var blk='<div class="sec">'+S.sec+'<span>'+(missOnly?(S.t-S.n):S.n+' / '+S.t)+'</span></div><div class="bc" style="column-count:'+nc+(nc>1&&!peekMode?';height:748px;column-fill:auto':'')+'">'+S.h+'</div>';
+  if(S.sec=='PASSENGERS'){wrap=true;h+='<div class="blk" style="flex:1"><div class="sub1">'+blk+'</div>';totCols+=1;continue}
+  if(S.sec=='TO DO LIST'&&wrap){h+='<div class="sub1">'+blk+'</div></div>';wrap=false;continue}
+  if(wrap){h+='</div>';wrap=false}
+  h+='<div class="blk" style="flex:'+nc+'">'+blk+'</div>';totCols+=nc}
+ if(wrap)h+='</div>';window._cols=totCols;
  window._secs=out;return [h,got,tot]}
 var ck=function(on,t){return '<span><span class="ckb'+(on?' on':'')+'"></span>'+t+'</span>'};
 var v=function(on,t,sel){return '<div class="row'+(sel?' sel':'')+'">'+ck(on,t)+'<span class="go">&rsaquo;</span></div>'};
@@ -238,7 +252,7 @@ function show(s){
  q('tpl').innerHTML=(pk||tk)?tlines():'';if(s=='fresh')q('tpl').innerHTML='';q('tabs').innerHTML=['RUNS','DEATHS','100%','SETTINGS','UPDATES'].map(function(t){return '<span'+(t=='100%'?' class="sel"':'')+'>'+t+'</span>'}).join('');
  q('side').className='side'+(ed?'':' hide');q('hcol').className='hcol ol'+(ed?'':' hide');if(ed){q('side').innerHTML=SIDE[s]();q('peek').className='peek hide';q('toast').className='toast ol hide';var er=groups(false);q('tpn').textContent=er[1]+' / '+er[2];q('hcol').innerHTML='<div>7.4 m/s</div><div'+(s=='item'?' class="pk"':'')+'>Rope 7</div><div>Arrows 0</div>';return}
  if(game){q('peek').className='peek'+(pk?'':' hide');q('toast').className='toast ol hide';stopTook();
-  freshMode=(s=='fresh');earlyMode=(s=='early');peekMode=true;var pr=groups(true);var cols=lineCount>70?3:lineCount>32?2:1;q('pbody').innerHTML=pr[0];q('pbody').style.columnCount=cols;q('peek').style.width=(60+cols*290)+'px';q('pkn').textContent=pr[2]-pr[1];
+  freshMode=(s=='fresh');earlyMode=(s=='early');peekMode=true;var pr=groups(true);q('pbody').innerHTML=pr[0];q('peek').style.width=(48+window._cols*236)+'px';q('pkn').textContent=pr[2]-pr[1];
   var g0=groups(false),f=g0[1],t=g0[2];peekMode=false;freshMode=false;earlyMode=false;if(s=='fresh'){q('tpn').textContent='0 / '+t;return}if(s=='early'){q('tpn').textContent=f+' / '+t;q('tpl').innerHTML='';return}
   q('tpn').innerHTML=(tk?f+1:f)+' / '+t;
   if(s=='took')playTook(f,t);
