@@ -473,7 +473,7 @@ Written by DeathHooks.cs, DeathTools.cs, DeathReloadModule.cs; info / warning.
 - info `<logLine>` *(declared)*
 - warning `Death: could not cancel the hard landing: <ex.Message>`
 - info `Death: revived (practice).`
-- info `Death (<kind>, <Choice>): <d.Text><..>.`
+- info `Death (<kind>, <Choice>): <d.Text><detail>.`
 - warning `Death: deciding failed, the game's own death - <ex.Message>`
 
 ## `DeathHooks`
