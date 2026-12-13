@@ -61,7 +61,7 @@ public sealed class Runs
     /// when the owner switched those on (PbPosts, T-0232).
     public sealed record PbFound(string Runner, string Spot, string Segment, string Route, long RunId, float Time, float PreviousBest,
                                  bool Official = true, string Category = "", int Rank = 0, int Runners = 0,
-                                 float OtherBest = float.NaN, bool RunSpot = false);
+                                 float OtherBest = float.NaN, bool RunSpot = false, DateTime? RunDate = null);
 
     /// A .foseg with the segment and one or more [attempt] sections, from
     /// the runner `runnerId` (their token). A [startstate] is kept for the
@@ -117,6 +117,9 @@ public sealed class Runs
         string registered = _store.Scalar("SELECT name FROM runners WHERE id = $id", ("$id", runnerId)) as string ?? "";
         float previousBest = RunnerBest(seg.Id, route, runnerId);
         var fresh = new List<(float duration, bool flagged, long id, string name)>();
+        // A held-back run (T-0292) is stored and checked like any, and shown
+        // and posted nowhere until Release.
+        bool held = b.Hold;
 
         foreach (var (a, runText) in good)
         {
@@ -126,7 +129,7 @@ public sealed class Runs
             bool flagged = count >= 3 && a.Duration < best * FlagRatio;
 
             var (id, added) = _store.AddRun(seg.Id, route, runnerId, name, a.Duration, a.Splits,
-                                            a.RecordedUtc, runText, flagged, a.ModApi, Clip(a.Mods ?? "", 200));
+                                            a.RecordedUtc, runText, flagged, a.ModApi, Clip(a.Mods ?? "", 200), held);
             (added ? res.Added : res.Existing).Add(id);
             if (added) fresh.Add((a.Duration, flagged, id, name));
         }
@@ -136,7 +139,7 @@ public sealed class Runs
         // switched those on. Re-uploads of runs already here never count.
         bool community = Convert.ToInt64(_store.Scalar("SELECT community FROM routes WHERE segment_id = $s AND route = $r",
                                                        ("$s", seg.Id), ("$r", route)) ?? 0L) == 1;
-        float? pb = PbNews.NewPb(previousBest, fresh.Select(f => (f.duration, f.flagged)));
+        float? pb = held ? null : PbNews.NewPb(previousBest, fresh.Select(f => (f.duration, f.flagged)));
         if (pb != null)
         {
             var run = fresh.First(f => f.duration == pb.Value);
@@ -181,7 +184,7 @@ public sealed class Runs
         using var c = _store.Open();
         using var cmd = c.CreateCommand();
         cmd.CommandText = @"SELECT runner_id, MIN(duration) FROM runs
-                            WHERE segment_id = $s AND route = $r AND hidden = 0 AND flagged = 0 GROUP BY runner_id";
+                            WHERE segment_id = $s AND route = $r AND hidden = 0 AND held = 0 AND flagged = 0 GROUP BY runner_id";
         cmd.Parameters.AddWithValue("$s", segmentId);
         cmd.Parameters.AddWithValue("$r", route);
         using var r = cmd.ExecuteReader();
@@ -199,12 +202,75 @@ public sealed class Runs
     }
 
     /// A runner's best on a route so far (runs under review included, hidden
-    /// ones not); NaN when they have none.
+    /// and held back ones not); NaN when they have none.
     private float RunnerBest(string segmentId, string route, string runnerId)
     {
-        object best = _store.Scalar("SELECT MIN(duration) FROM runs WHERE segment_id = $s AND route = $r AND runner_id = $rid AND hidden = 0",
+        object best = _store.Scalar("SELECT MIN(duration) FROM runs WHERE segment_id = $s AND route = $r AND runner_id = $rid AND hidden = 0 AND held = 0",
                                     ("$s", segmentId), ("$r", route), ("$rid", runnerId));
         return best is double d ? (float)d : float.NaN;
+    }
+
+    // --- hold back (T-0292) ---------------------------------------------------------
+
+    /// How many of a runner's runs are held back (GET /api/held).
+    public int HeldRuns(string runnerId) =>
+        (int)Convert.ToInt64(_store.Scalar("SELECT COUNT(*) FROM runs WHERE runner_id = $r AND held = 1 AND hidden = 0", ("$r", runnerId)));
+
+    /// Shows every run the runner holds back: they join the boards, counts
+    /// and ranks with their own dates. The PBs among them, for the caller to
+    /// post (author, 2026-12-12: each with its original run date): per route
+    /// the released best when it beats the runner's best shown before, the
+    /// rank and records worked out now, a community / run spot's first.
+    public (int runs, List<PbFound> pbs) Release(string runnerId)
+    {
+        var held = new List<(long id, string segment, string route, string name, float duration, bool flagged, string recorded)>();
+        using (var c = _store.Open())
+        using (var cmd = c.CreateCommand())
+        {
+            cmd.CommandText = "SELECT id, segment_id, route, runner_name, duration, flagged, recorded FROM runs WHERE runner_id = $r AND held = 1 AND hidden = 0 ORDER BY id";
+            cmd.Parameters.AddWithValue("$r", runnerId);
+            using var r = cmd.ExecuteReader();
+            while (r.Read()) held.Add((r.GetInt64(0), r.GetString(1), r.GetString(2), r.GetString(3), (float)r.GetDouble(4), r.GetInt64(5) == 1, r.GetString(6)));
+        }
+        // A held run an admin hid is released too, but stays hidden: not counted, never posted.
+        if (held.Count == 0)
+        {
+            _store.Update("UPDATE runs SET held = 0, released_ms = $t WHERE runner_id = $r AND held = 1",
+                          ("$t", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()), ("$r", runnerId));
+            return (0, new List<PbFound>());
+        }
+
+        // Their best shown so far, before the release changes it.
+        var before = new Dictionary<(string, string), float>();
+        foreach (var h in held)
+            if (!before.ContainsKey((h.segment, h.route))) before[(h.segment, h.route)] = RunnerBest(h.segment, h.route, runnerId);
+
+        // Only the runs picked above (and hidden ones): a held run arriving
+        // meanwhile waits for the next release rather than going unposted.
+        long last = held[held.Count - 1].id;
+        _store.Update("UPDATE runs SET held = 0, released_ms = $t WHERE runner_id = $r AND held = 1 AND (id <= $last OR hidden = 1)",
+                      ("$t", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()), ("$r", runnerId), ("$last", last));
+        int n = held.Count;
+
+        var pbs = new List<PbFound>();
+        foreach (var g in held.GroupBy(h => (h.segment, h.route)))
+        {
+            float previous = before[g.Key];
+            float? pb = PbNews.NewPb(previous, g.Select(h => (h.duration, h.flagged)));
+            if (pb == null) continue;
+            var run = g.First(h => h.duration == pb.Value);
+            RouteRow row = Routes(g.Key.segment).FirstOrDefault(x => x.Route == g.Key.route);
+            if (row == null) continue;
+            string runCategory = ParseBlock(row.Block).RunCategory;
+            var (rank, runners, otherBest) = Standing(g.Key.segment, g.Key.route, runnerId, pb.Value);
+            DateTime date = DateTime.TryParse(run.recorded, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTime d) ? d.ToUniversalTime() : DateTime.UtcNow;
+            pbs.Add(new PbFound(run.name, row.Name, g.Key.segment, g.Key.route, run.id, pb.Value, previous,
+                                PbNews.Announces(row.Community, runCategory, _publishedCategory), row.Category, rank, runners, otherBest,
+                                PbNews.Announces(false, runCategory, _publishedCategory), date));
+        }
+        // The posts the caps may drop are the runners' own spots', not the official ones.
+        pbs = pbs.OrderByDescending(p => p.Official).ThenBy(p => p.RunDate).ToList();
+        return (n, pbs);
     }
 
     // --- a runner deleting their own spot ------------------------------------------
@@ -261,7 +327,7 @@ public sealed class Runs
     {
         using var c = _store.Open();
         using var cmd = c.CreateCommand();
-        cmd.CommandText = "SELECT MIN(duration), COUNT(*) FROM runs WHERE segment_id = $s AND route = $r AND hidden = 0";
+        cmd.CommandText = "SELECT MIN(duration), COUNT(*) FROM runs WHERE segment_id = $s AND route = $r AND hidden = 0 AND held = 0";
         cmd.Parameters.AddWithValue("$s", segmentId);
         cmd.Parameters.AddWithValue("$r", route);
         using var r = cmd.ExecuteReader();
@@ -546,9 +612,9 @@ public sealed class Runs
         cmd.CommandText = @"
 SELECT r.segment_id, r.route, r.name, r.category, r.block, r.community, r.first_seen,
        COUNT(x.id), COUNT(DISTINCT x.runner_id), MIN(x.duration), MAX(x.uploaded),
-       COALESCE((SELECT o.runner_name FROM runs o WHERE o.runner_id = r.owner ORDER BY o.id DESC LIMIT 1),
+       COALESCE((SELECT o.runner_name FROM runs o WHERE o.runner_id = r.owner AND o.held = 0 ORDER BY o.id DESC LIMIT 1),
                 (SELECT n.name FROM runners n WHERE n.id = r.owner), ''), r.owner
-FROM routes r LEFT JOIN runs x ON x.segment_id = r.segment_id AND x.route = r.route AND x.hidden = 0
+FROM routes r LEFT JOIN runs x ON x.segment_id = r.segment_id AND x.route = r.route AND x.hidden = 0 AND x.held = 0
 " + (segmentId != null ? "WHERE r.segment_id = $s " : "") + "GROUP BY r.segment_id, r.route";
         if (segmentId != null) cmd.Parameters.AddWithValue("$s", segmentId);
         var list = new List<RouteRow>();
@@ -572,7 +638,7 @@ FROM routes r LEFT JOIN runs x ON x.segment_id = r.segment_id AND x.route = r.ro
     {
         using var c = _store.Open();
         using var cmd = c.CreateCommand();
-        cmd.CommandText = "SELECT " + RunColumns + " FROM runs WHERE segment_id = $s AND route = $r AND hidden = 0 ORDER BY duration";
+        cmd.CommandText = "SELECT " + RunColumns + " FROM runs WHERE segment_id = $s AND route = $r AND hidden = 0 AND held = 0 ORDER BY duration";
         cmd.Parameters.AddWithValue("$s", segmentId);
         cmd.Parameters.AddWithValue("$r", route);
         return ReadRuns(cmd);
@@ -582,7 +648,7 @@ FROM routes r LEFT JOIN runs x ON x.segment_id = r.segment_id AND x.route = r.ro
     {
         using var c = _store.Open();
         using var cmd = c.CreateCommand();
-        cmd.CommandText = "SELECT " + RunColumns + " FROM runs WHERE id = $id AND hidden = 0";
+        cmd.CommandText = "SELECT " + RunColumns + " FROM runs WHERE id = $id AND hidden = 0 AND held = 0";
         cmd.Parameters.AddWithValue("$id", id);
         return ReadRuns(cmd).FirstOrDefault();
     }

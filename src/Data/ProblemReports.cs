@@ -549,6 +549,10 @@ namespace ForestOverlay.Data
     {
         public const double Seconds = 600.0;
         public const int MaxProblems = ProblemRules.MaxBundleProblems;
+        /// What a bundle file is read up to: problems put back or found at a
+        /// launch may take it past MaxProblems (T-0621); it then goes in
+        /// batches of MaxProblems (TakeBatch).
+        public const int MaxKept = 4 * MaxProblems;
 
         public readonly List<ProblemItem> Problems = new List<ProblemItem>();
         /// Time.unscaledTime of the first problem.
@@ -574,15 +578,33 @@ namespace ForestOverlay.Data
 
         /// Takes over the problems of `other` that are not here yet (a closing
         /// bundle put back, or found at the next launch); how many came in.
+        /// Past MaxProblems too: these problems were made already, and a full
+        /// bundle must not drop them (T-0621); new problems still stop at Full.
         public int Absorb(ProblemBundle other, double now)
         {
             int added = 0;
             for (int i = 0; i < other.Problems.Count; i++)
             {
-                if (!Add(other.Problems[i], now)) continue;
+                ProblemItem p = other.Problems[i];
+                if (Has(p.Fingerprint)) continue;
+                if (Problems.Count == 0) OpenedAt = now;
+                Problems.Add(p);
                 added++;
             }
             return added;
+        }
+
+        /// The first MaxProblems problems, taken out to be sent (all of them
+        /// when there are no more); the rest stay, due at once, and go next.
+        public ProblemBundle TakeBatch()
+        {
+            ProblemBundle batch = new ProblemBundle();
+            batch.OpenedAt = OpenedAt;
+            int n = Math.Min(Problems.Count, MaxProblems);
+            for (int i = 0; i < n; i++) batch.Problems.Add(Problems[i]);
+            Problems.RemoveRange(0, n);
+            if (Problems.Count > 0) OpenedAt -= Seconds;   // the rest was due with them: it stays due
+            return batch;
         }
 
         /// A closing bundle whose zip could not be made comes back: its problems
@@ -625,7 +647,7 @@ namespace ForestOverlay.Data
             ProblemBundle b = new ProblemBundle();
             if (string.IsNullOrEmpty(text)) return b;
             string[] lines = text.Replace("\r\n", "\n").Split('\n');
-            for (int i = 0; i < lines.Length && b.Problems.Count < MaxProblems; i++)
+            for (int i = 0; i < lines.Length && b.Problems.Count < MaxKept; i++)
             {
                 string[] f = lines[i].Split('\t');
                 int n;

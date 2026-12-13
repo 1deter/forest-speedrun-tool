@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 
 namespace ForestOverlay.Data
 {
@@ -22,6 +23,38 @@ namespace ForestOverlay.Data
         public static bool IsOwn(string runnerId, string ownId)
         {
             return string.IsNullOrEmpty(runnerId) || runnerId == ownId;
+        }
+
+        /// The same, with the id the runner had before (T-0478: attempts
+        /// recorded under the Steam-id hash stay theirs after the move to
+        /// a random id). `previousId` null or "" = none.
+        public static bool IsOwn(string runnerId, string ownId, string previousId)
+        {
+            return IsOwn(runnerId, ownId) || (!string.IsNullOrEmpty(previousId) && runnerId == previousId);
+        }
+
+        /// A .run text (or a bundle of them) with every `runner|<fromId>|`
+        /// line stamped `runner|<toId>|` instead (T-0478: runs recorded
+        /// before the move to a random id, sent or stored after it). The
+        /// same string back when no line names `fromId`.
+        public static string Restamp(string text, string fromId, string toId)
+        {
+            if (string.IsNullOrEmpty(text) || string.IsNullOrEmpty(fromId) || string.IsNullOrEmpty(toId) || fromId == toId) return text;
+            string from = "runner|" + fromId + "|", to = "runner|" + toId + "|";
+            if (text.IndexOf(from, StringComparison.Ordinal) < 0) return text;
+            StringBuilder sb = new StringBuilder(text.Length + 8);
+            int at = 0;
+            while (at < text.Length)
+            {
+                int end = text.IndexOf('\n', at);
+                int stop = end < 0 ? text.Length : end + 1;
+                if (string.CompareOrdinal(text, at, from, 0, from.Length) == 0)
+                    sb.Append(to).Append(text, at + from.Length, stop - at - from.Length);
+                else
+                    sb.Append(text, at, stop - at);
+                at = stop;
+            }
+            return sb.ToString();
         }
 
         /// The runner id in a .run text's header, "" when it has none.

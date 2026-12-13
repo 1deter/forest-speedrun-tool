@@ -234,14 +234,15 @@ namespace ForestOverlay.Tests
             Assert.Equal(1100, r.LrtMs);   // no loads: the timer itself
             Assert.Equal(OldHead, r.FinalHead);
 
-            // Written today, the same lines give the same head.
+            // Written today, the same lines under today's format line (T-0479:
+            // format 2, six-character codes).
             AttemptChain c = Header();
             c.Step(1000, 0, true, 1f, 2f, 3f);
             c.Split(1500, 0, 500);
             c.Step(2000, 1000, false, 0, 0, 0);
             c.End(2100, "finished", 1100);
             string today = c.Text.Replace("plugin|0.24.246", "plugin|0.24.245");
-            Assert.Equal(old, today);
+            Assert.Equal(AttemptChain.FormatLine + old.Substring(AttemptChain.FormatLineV1.Length), today);
         }
 
         // SHA-256 chain computed outside this code (Python hashlib).

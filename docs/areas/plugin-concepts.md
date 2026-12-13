@@ -137,6 +137,17 @@ concept before changing its feature. Where the code lives:
   `moving` reads as `first-input` and its old times retire; at a run mode new-game start a key already held
   when control arrives fires it in the control frame,
   `WorldEvents.RearmFirstInput`, T-0536).
+- **Run marks** (`Data/RunMarks`, T-0644): while an official run's clock
+  runs, every *specific* event name above (the cave, clothing, passenger,
+  item, keycard door, story, built, crafted, kill names with their suffix,
+  the endgame names and `end-button`; not the general companions such as
+  `cave-enter`) is recorded with the timer of its frame and its occurrence
+  number: a `mark|` line in the attempt log, a `marks|` line in the `.run`,
+  1000 at most per run. A split list is then a view over the marks, so any
+  two runs compare at the same points. The finishing frame's events are
+  taken before the attempt is saved (`IRunTimer.BeforeFinish`), so the end
+  event has its mark. The site serves them as
+  `/api/attempts/<id>/marks.txt`.
 - **Deaths** (Deaths tab *When I die*, `[Deaths] OnDeath`, decided in
   `DeathPlan.Decide`): **the game's own death by default** (T-0316, author
   2026-10-15: the default is what the vanilla game does, runners opt in;

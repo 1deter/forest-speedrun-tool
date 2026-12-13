@@ -391,9 +391,11 @@ namespace ForestOverlay.Tests
 
         // The abort key ([) as RunTimerModule.AbortRun presses it: the timer's
         // abort, then the arming it allows (ArmRun asks CanArm first).
-        private static void PressAbort(Rig r, bool practiceOn)
+        private static AbortOutcome PressAbort(Rig r, bool practiceOn)
         {
-            if (r.Timer.AbortByRunner(practiceOn)) ArmAsTheModuleDoes(r, practiceOn);
+            AbortOutcome outcome = r.Timer.AbortByRunner(practiceOn);
+            if (outcome == AbortOutcome.Rearm) ArmAsTheModuleDoes(r, practiceOn);
+            return outcome;
         }
 
         private static void ArmAsTheModuleDoes(Rig r, bool practiceOn)
@@ -450,14 +452,15 @@ namespace ForestOverlay.Tests
         {
             Rig r = OfficialRunning(atControl);
 
-            PressAbort(r, false);
+            Assert.Equal(AbortOutcome.Ended, PressAbort(r, false));   // "Run aborted"
             Assert.Equal(RunRecorder.RunState.Idle, r.Timer.State);   // stopped, not armed again
             Assert.False(r.Timer.CanArm(false));
             NothingStartsOrFinishes(r);
 
             // The second press saw "not running" and armed the run again mid-game
             // (checker, 2nd revise): it never does, however often it is pressed.
-            PressAbort(r, false);
+            // Nothing was running, so it is not told as an abort (T-0647).
+            Assert.Equal(AbortOutcome.Over, PressAbort(r, false));
             Assert.Equal(RunRecorder.RunState.Idle, r.Timer.State);
             NothingStartsOrFinishes(r);
             for (int i = 0; i < 5; i++) PressAbort(r, false);
@@ -481,8 +484,9 @@ namespace ForestOverlay.Tests
             Assert.NotNull(r.Timer.Finish());                         // the module's FinishRun
             Assert.Equal(RunRecorder.RunState.Idle, r.Timer.State);
 
-            PressAbort(r, false);
-            PressAbort(r, false);
+            // Nothing is aborted after the finish: "the run is over", not "Run aborted" (T-0647).
+            Assert.Equal(AbortOutcome.Over, PressAbort(r, false));
+            Assert.Equal(AbortOutcome.Over, PressAbort(r, false));
             NothingStartsOrFinishes(r);
             Assert.Equal(1, r.Sink.Finishes);
         }
@@ -497,16 +501,16 @@ namespace ForestOverlay.Tests
             r.Step(Origin);
             Assert.False(r.Timer.ClockRan);
 
-            PressAbort(r, false);                                     // its start is still ahead: armed again
-            PressAbort(r, false);
+            Assert.Equal(AbortOutcome.Rearm, PressAbort(r, false));   // its start is still ahead: armed again
+            Assert.Equal(AbortOutcome.Rearm, PressAbort(r, false));
             Assert.Equal(RunRecorder.RunState.Armed, r.Timer.State);
             r.Step(Origin);
             r.Feed.Fire("first-input");
             r.Step(Origin);
             Assert.Equal(RunRecorder.RunState.Running, r.Timer.State);
 
-            PressAbort(r, false);                                     // now it ran: over
-            PressAbort(r, false);
+            Assert.Equal(AbortOutcome.Ended, PressAbort(r, false));   // now it ran: over
+            Assert.Equal(AbortOutcome.Over, PressAbort(r, false));
             NothingStartsOrFinishes(r);
         }
 
@@ -549,9 +553,9 @@ namespace ForestOverlay.Tests
                     r.Feed.Fire("first-input");
                     r.Step(Origin);
                     Assert.Equal(RunRecorder.RunState.Running, r.Timer.State);
-                    PressAbort(r, true);
+                    Assert.Equal(AbortOutcome.Rearm, PressAbort(r, true));
                     Assert.Equal(RunRecorder.RunState.Armed, r.Timer.State);
-                    PressAbort(r, true);                              // twice: still armed
+                    Assert.Equal(AbortOutcome.Rearm, PressAbort(r, true));   // twice: still armed
                     Assert.Equal(RunRecorder.RunState.Armed, r.Timer.State);
                 }
                 Assert.Equal(3, r.Sink.Starts);

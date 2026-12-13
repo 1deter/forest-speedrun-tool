@@ -220,6 +220,7 @@ namespace ForestOverlay.Modules
             Rect px;
             try { px = WinPx.Px(_windowRect); }
             finally { WinPx.K = 1f; }
+            Dropdown.TakeKeys();   // an open list's letters, whatever window has the focus (T-0512)
             Rect moved = GUI.Window(windowId, px, _contentsFn, _title, frame);
             if (moved.x != px.x || moved.y != px.y)
             {

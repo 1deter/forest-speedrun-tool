@@ -308,13 +308,28 @@ namespace ForestOverlay.Modules
                               : _categories.Count == 0 ? "No categories yet." : "";
             _catTip.text = shown != null ? Describe(shown) : "";
             _catStatusText.text = _catStatus;
-            if (!ReferenceEquals(_catItemsFor, _categories) || _catItems.Length != _categories.Count || _catItemsVersion != CategoryNamesKey())
-            {
-                _catItemsFor = _categories;
-                _catItemsVersion = CategoryNamesKey();
-                _catItems = new DropdownItem[_categories.Count];
-                for (int i = 0; i < _categories.Count; i++) _catItems[i] = DropdownItem.Option(_categories[i].Label);
-            }
+        }
+
+        // The category dropdown's rows, rebuilt when the list changes.
+        private readonly Dropdown _catDd = new Dropdown();
+        private DropdownItem[] _catItems = new DropdownItem[0];
+        private List<RunCategory> _catItemsList;
+        private string[] _catLabels = new string[0];
+
+        private void BuildCatItems()
+        {
+            _catItemsList = _categories;
+            _catLabels = new string[_categories.Count];
+            _catItems = new DropdownItem[_categories.Count];
+            for (int i = 0; i < _categories.Count; i++) { _catLabels[i] = _categories[i].Label; _catItems[i] = DropdownItem.Option(_catLabels[i]); }
+        }
+
+        /// The open category list, drawn last over the page (T-0512).
+        public void DrawCategoryMenu(float top, float bottom)
+        {
+            if (Ctx.Run.Active) { if (_catDd.IsOpen) Dropdown.CloseAll(); return; }
+            int p = _catDd.DrawMenu(top, bottom);
+            if (p >= 0 && p < _categories.Count) SetPicked(_categories[p]);
         }
 
         /// The Runs tab's category rows; returns the new y.
@@ -322,40 +337,32 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent CheckNowTip = new GUIContent(
             "Ask the website for the run categories now. Settings > Network can refresh them by itself.");
 
-        // The category picker (T-0583): a dropdown listing every category, not < >.
-        private readonly Dropdown _ddCat = new Dropdown();
-        private DropdownItem[] _catItems = new DropdownItem[0];
-        private object _catItemsFor;
-        private string _catItemsVersion = "";
         private readonly GUIContent _catTip = new GUIContent("");
         private static readonly GUIContent CategoryLabel = new GUIContent("Category");
 
-        private string CategoryNamesKey()
+        // True when the rows no longer match the list's labels (no allocation: it runs every frame).
+        private bool CatItemsStale()
         {
-            // Rebuilt only in RebuildCategoryText's change check (never per frame).
-            string k = "";
-            for (int i = 0; i < _categories.Count; i++) k += _categories[i].Label + "|";
-            return k;
-        }
-
-        /// The open category menu, over the page (RunsTabModule.DrawModeMenu).
-        public void DrawCategoryMenu(float viewTop, float viewBottom)
-        {
-            if (Ctx.Run.Active) return;
-            int p = _ddCat.DrawMenu(viewTop, viewBottom);
-            if (p >= 0 && p < _categories.Count) SetPicked(_categories[p]);
+            if (!ReferenceEquals(_catItemsList, _categories) || _catLabels.Length != _categories.Count) return true;
+            for (int i = 0; i < _catLabels.Length; i++)
+                if (!string.Equals(_catLabels[i], _categories[i].Label)) return true;
+            return false;
         }
 
         private float DrawCategories(float y, float w)
         {
             if (!Ctx.Run.Active)
             {
+                // One dropdown of the categories (T-0512, inbox I-0051; T-0583's label and tip), Check now after it.
                 float lw = WinPx.CalcSize(GUI.skin.label, CategoryLabel).x + 8f;
                 WinPx.Label(new Rect(0, y + 2, lw, 22), CategoryLabel);
-                _ddCat.SetItems(_catItems);
-                _ddCat.Draw(lw, y + 2, _categories.IndexOf(Picked), _categories.Count == 0 ? "none yet" : "pick one");
-                UiKit.Hint(_ddCat.Box, _catTip);
-                float cx = lw + _ddCat.Width + 6f;
+                if (!ReferenceEquals(_catItemsList, _categories) || CatItemsStale()) BuildCatItems();
+                _catDd.Configure(false);
+                _catDd.SetItems(_catItems);
+                _catDd.MaxWidth = Mathf.Max(80f, w - lw - 100f);
+                _catDd.Draw(lw, y + 2, _categories.IndexOf(Picked), _categories.Count == 0 ? "none yet" : "pick one");
+                UiKit.Hint(_catDd.Box, _catTip);
+                float cx = _catDd.Box.xMax + 6f;
                 // Automatic refresh off (Settings > Network, T-0326).
                 if (!Ctx.Network.Refresh.Value)
                 {

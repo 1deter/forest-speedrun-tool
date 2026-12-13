@@ -76,7 +76,18 @@ namespace ForestOverlay.Modules
             // spot) owns the key when it is loaded, and no official run starts
             // then anyway (PracticePack.Load runs before InitialiseAll).
             if (!OfficialRunsAllowed) return;
-            map.Add("run.startNewGame", KeyCode.F7, "Start / reset a new-game run (the Runs tab's category)", StartNewGameKey);
+            // Held past the threshold into the run (T-0516, author 2026-12-12).
+            map.AddHeld("run.startNewGame", KeyCode.F7, "Start / reset a new-game run (the Runs tab's category)", StartNewGameKey, NewGameKeyAttemptMs, false);
+        }
+
+        /// The run's clock for F7's hold (T-0516): -1 (a tap) when F7 would
+        /// do nothing, so no ring fills for a key that does not act.
+        private long NewGameKeyAttemptMs()
+        {
+            if (!OfficialRunsAllowed) return -1;
+            RunCategory cat = Picked;
+            if (cat == null || !cat.StartsAsNewGame) return -1;
+            return TimerMs();
         }
 
         private void StartNewGameKey()

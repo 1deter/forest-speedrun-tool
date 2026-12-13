@@ -70,6 +70,10 @@ Each with its source and when it can go (rule hygiene, docs/harness.md 3f).
     (`SlotN.deter-backup`) before a test changes it and put it back;
     testers' saves in Downloads are theirs. *(author, 2026-09-25; during
     development)*
+16. **Fable advises on judgement calls only** - a design decision, a UX
+    call, an architecture choice or a review goes to `forest-advisor` (Fable)
+    for a second opinion; routine build / fix work and the unattended loop
+    never call it. The author still decides (rule 5). *(author, 2026-12-12)*
 
 ## Hard runtime facts (do not re-derive)
 
@@ -115,7 +119,7 @@ dumps, stack samples, log catalogue, merges): docs/areas/workflow.md
 | `tools/ILScan/` | Offline IL query tool. Dev-time only, never shipped |
 | `tools/BridgeMcp/` | MCP server over the live test bridge (`.mcp.json`: `forest`). Dev-time only, never shipped |
 | `site/` | forest.deter.cloud: ASP.NET Core + SQLite + plain JS, references the `src/Data` project; `site/deploy` + `.github/workflows/site.yml` deploy it to the author's VPS ([`docs/website.md`](docs/website.md)) |
-| `locations/`, `collectibles/` | Shipped data, embedded in the DLL and written out on startup (`Data/ShippedData.cs`) |
+| `collectibles/` | Shipped data (the 100% list), embedded in the DLL and written out on startup (`Data/ShippedData.cs`) |
 | `bot/` | The game-knowledge Discord bot (`forest-bot`, .NET 10): gateway bot, hybrid search, tools into cards / docs / FSMs / decompiled code, Gemini + OpenAI-compatible models; `bot/README.md`, deploy in `bot/deploy` + `.github/workflows/bot.yml` (its own container on the site's VPS). Never shipped in the DLL |
 | `knowledge/` | The game-knowledge bot's knowledge base: `cards/` (one mechanic each, for runners), `glossary.md`, `eval/questions.md`; format in `knowledge/README.md`. Never shipped in the DLL |
 
@@ -134,7 +138,7 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 - `harness-review` - monthly, when due: one harness component off for 5 tasks, stats before / after, the author decides.
 
 ## Agents (`.claude/agents/`; when and how: docs/areas/workflow.md *Subagents*)
-`forest-dev`, `forest-researcher` (game internals), `forest-site`, `forest-knowledge` build in their own worktree; `forest-tester` checks in game; `forest-checker` reviews a built task (`Check T-n`); `forest-ux` reviews what a runner sees (`Review T-n`, every UI task; `docs/ux.md`); `forest-qa` the QA Discord; `forest-integrator` merges a batch of branches (`Integrate <branches> onto <target>`). What each costs: `python scripts/agent-cost.py`.
+`forest-dev`, `forest-researcher` (game internals), `forest-site`, `forest-knowledge` build in their own worktree; `forest-tester` checks in game; `forest-checker` reviews a built task (`Check T-n`); `forest-advisor` (Fable) gives a second opinion on a design / UX call or a review (rule 16); `forest-ux` reviews what a runner sees (`Review T-n`, every UI task; `docs/ux.md`); `forest-qa` the QA Discord; `forest-integrator` merges a batch of branches (`Integrate <branches> onto <target>`). What each costs: `python scripts/agent-cost.py`.
 
 ## Where everything else lives
 

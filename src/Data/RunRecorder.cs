@@ -129,8 +129,8 @@ namespace ForestOverlay.Data
         public float LoadTime;
         public float[] SplitLoads = new float[0];
 
-        /// Who ran it: a stable id (a hash of the Steam id, never the id
-        /// itself - author, 2026-09-27) and the name at the time. The id
+        /// Who ran it: a stable id (random per install since T-0478; a hash
+        /// of the Steam id before) and the name at the time. The id
         /// decides whose run it is; the newest name is what is shown.
         public string RunnerId = "";
         public string RunnerName = "";
@@ -162,6 +162,11 @@ namespace ForestOverlay.Data
         /// What the runner did, in time order (see RunEvent). Empty for
         /// runs recorded before the replay track.
         public readonly List<RunEvent> Events = new List<RunEvent>();
+
+        /// Run marks (T-0644, Data/RunMarks): an official run's named game
+        /// events with the run timer at each. Empty for every other attempt
+        /// and for runs recorded before.
+        public readonly List<RunMark> Marks = new List<RunMark>();
 
         /// Structures placed / finished, in time order (see RunBuilding).
         public readonly List<RunBuilding> Buildings = new List<RunBuilding>();

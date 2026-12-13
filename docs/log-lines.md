@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-281 prefixes from 1133 log calls.
+279 prefixes from 1172 log calls.
 
 ## `ActionReaders`
 
@@ -297,15 +297,6 @@ Written by GameBridge.cs; warning.
 
 - warning `Component scan failed: <ex.Message>`
 
-## `Could not append location`
-
-Meaning: Saving a new location to the locations file failed.
-Written by BepLog.cs, LocationLibrary.cs; info / warning.
-
-- info `<message>` *(declared)*
-- warning `<message>` *(declared)*
-- warning `Could not append location: <ex.Message>`
-
 ## `Could not count attempts`
 
 Meaning: Counting a spot's stored attempts failed.
@@ -368,9 +359,8 @@ Written by BepLog.cs, AttemptStore.cs; info / warning.
 ## `Could not read`
 
 Meaning: A data file (attempts, locations, segments) could not be read; the file is named.
-Written by AttemptStore.cs, LocationLibrary.cs, SegmentLibrary.cs; warning.
+Written by AttemptStore.cs, SegmentLibrary.cs; warning.
 
-- warning `Could not read <..>: <ex.Message>`
 - warning `Could not read <..>: <ex.Message>`
 - warning `Could not read <..>: <ex.Message>`
 
@@ -511,6 +501,26 @@ Written by RunUploadModule.cs; info / warning.
 - warning `Delete: could not clear the upload queue of '<segmentId>': <ex.Message>`
 - warning `Delete: could not remove the old uploads/deletes.txt: <ex.Message>`
 - info `Delete: removed the old retry queue uploads/deletes.txt - Practice's Delete no longer deletes from the website.`
+
+## `Display mode`
+
+Meaning: Borderless windowed (T-0587): the third item added to the game's Options display row, the runner's pick there, each time the window style is applied (again after Unity took it away), and why it could not be (no window, not Windows, the row not found).
+Written by DisplayModeOption.cs, DisplayModeModule.cs; info / warning.
+
+- warning `Display mode: <Status>.`
+- info `Display mode: added '<..>' to the game's display row ('<..>' / '<..>').`
+- warning `Display mode: could not add borderless windowed to the game's display row: <ex.Message>`
+- warning `Display mode: could not patch the game's display row: <ex.Message>`
+- warning `Display mode: could not read the game's display row: <ex.Message>`
+- warning `Display mode: could not show borderless windowed in the game's display row: <ex.Message>`
+- info `Display mode: <..> picked in the game's Options - borderless off.`
+- info `Display mode: borderless windowed applied (<Screen.width>x<Screen.height><..>`
+- info `Display mode: borderless windowed from the last launch - applied once the window is up.`
+- warning `Display mode: borderless windowed keeps being undone (<DisplayModes.MaxApplies> tries in a row) - tried again every <..> s.`
+- warning `Display mode: borderless windowed not applied - <GameWindow.Failure>.`
+- info `Display mode: borderless windowed picked in the game's Options (was <..>).`
+- info `Display mode: the game is fullscreen - made windowed for borderless.`
+- info `Display mode: the game went fullscreen (Alt+Enter or a resolution change) - borderless off.`
 
 ## `Dump failed`
 
@@ -921,6 +931,16 @@ Written by InventoryReader.cs; warning.
 - warning `Inventory: _quickSelectItemIds not found - runs record no quick slots.`
 - warning `Inventory: equipment slots not found - replays record no held items.`
 
+## `Inventory frame rate`
+
+Meaning: The inventory's 60 fps cap lift (T-0517), once at startup: patched (the inventory runs at the runner's own Max FPS), or not patched and which game member was missing; a warning if putting the setting back ever fails.
+Written by InventoryFrameRate.cs; info / warning.
+
+- warning `Inventory frame rate: not patched - <..> not found; the inventory keeps the game's 60 fps cap.`
+- warning `Inventory frame rate: not patched - <e.Message>`
+- info `Inventory frame rate: the inventory runs at the runner's own frame rate setting, not the game's 60 fps cap.`
+- warning `Inventory frame rate: the runner's setting could not be put back - <e.Message>`
+
 ## `Inventory full`
 
 Meaning: The game said "can't carry any more" of an item, and which code path said it.
@@ -994,8 +1014,9 @@ Written by KeypadDoorKeeper.cs; warning.
 ## `Keys`
 
 Meaning: The hotkeys as registered at startup.
-Written by Plugin.cs; info.
+Written by ModuleHost.cs, Plugin.cs; info / error.
 
+- error `Keys: the hold ring threw and is off until restart (holds still work): <ex>`
 - info `Keys: <..>`
 
 ## `Landing after a mid-air restore / teleport`
@@ -1060,7 +1081,9 @@ Written by PracticeRunModule.LiveSplit.cs; info / warning.
 
 - info `LiveSplit: '<_lssLink.File>' on '<_timer.Segment.Id>': <..>/<rows> rows matched<..>, <..> time, PB <..>.`
 - warning `LiveSplit: could not list <LssDir> - <ex.Message>`
+- info `LiveSplit: file picked - <..> for '<_timer.Segment.Id>'.`
 - info `LiveSplit: read '<_lssLink.File>' (<_lssRun.GameName> <_lssRun.CategoryName>, <_lssRun.Segments.Count> splits, <_lssRun.Attempts.Count> attempts).`
+- info `LiveSplit: row <..> matched by hand to <..>.`
 
 ## `LiveSplit links`
 
@@ -1104,25 +1127,6 @@ Meaning: A spot's stored attempts loaded for comparison: how many, how many by o
 Written by RunTimerModule.cs; info.
 
 - info `Loaded <Attempts.Count> attempt(s) for <s.Id><..>`
-
-## `Location load failed`
-
-Meaning: Loading the locations file failed.
-Written by BepLog.cs, LocationLibrary.cs; info / warning.
-
-- info `<message>` *(declared)*
-- warning `<message>` *(declared)*
-- warning `Location load failed: <ex.Message>`
-
-## `Locations`
-
-Meaning: The locations file: how many loaded from where, or a malformed line skipped.
-Written by BepLog.cs, LocationLibrary.cs; info / warning.
-
-- info `<message>` *(declared)*
-- warning `<message>` *(declared)*
-- info `Locations: <Status> from <_folder>`
-- warning `Locations: <fileName>:<..> skipped (malformed): <line>`
 
 ## `Log copies`
 
@@ -1599,11 +1603,13 @@ Written by PracticeModule.cs; info / warning.
 - warning `Practice: LiveSplit import of <e.Path> failed: <ex>`
 - info `Practice: autosave held back <..> - '<invalid.Id>' needs a spawn, or a start and an end.`
 - info `Practice: autosaved <names> to <..>.`
+- info `Practice: cave picked - <..> on '<s.Name>'.`
 - warning `Practice: clearing a deleted spot failed: <ex.Message>`
 - warning `Practice: clearing a replaced spot failed: <ex.Message>`
 - warning `Practice: could not list <_lssDir> - <ex.Message>`
 - warning `Practice: could not read layouts beside <lssPath> - <ex.Message>`
 - info `Practice: deleted '<gone.Id>' here<..>; any website copy stays.`
+- info `Practice: event picked - <name> (<..>) on '<s.Name>'.`
 - warning `Practice: export of '<s.Id>' failed: <ex>`
 - info `Practice: exported '<s.Id>' to <path> (<what>).`
 - warning `Practice: import of <e.Path> failed: <ex>`
@@ -1697,6 +1703,7 @@ Written by QaModule.cs; info / warning.
 - warning `QA: could not read answers: <ex.Message>`
 - warning `QA: could not read the test lists: <ex.Message>`
 - warning `QA: could not save answers: <ex.Message>`
+- info `QA: list picked - '<..>'.`
 - warning `QA: mark failed: <ex.Message>`
 
 ## `QA note`
@@ -1870,6 +1877,7 @@ Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, P
 - info `Run '<_timer.Segment.Id>': not held after the restart (<why>) - the first-input reader is not available.`
 - info `Run '<_timer.Segment.Id>': auto-restart<..>.`
 - info `Run '<cur.AnchorLabel>': unfinished after <..> (<why>, <u.Splits.Length> split(s) reached) - kept for PB chance and playtime.`
+- info `Run '<..>': abort key with no run going - nothing aborted; a new game starts the next run.`
 - info `Run '<..>': aborted - <cause>.`
 - info `Run '<..>': aborted by the runner - an official run's clock is not armed again; a new game starts the next run.`
 - info `Run '<..>': manual split key ignored - an official run <..> by its category's rule.`
@@ -1897,6 +1905,7 @@ Written by AuditWatch.cs, RunModeModule.Audit.cs; info / warning.
 
 - info `Run audit: <Status>.`
 - warning `Run audit: <t.Name>.<m.Name> not watched: <e.Message>`
+- info `Run audit: <RunMarkLog.Cap> run marks in <_attemptId>; the rest are not kept.`
 - info `Run audit: <_attemptEvents.Count> event line(s) in <_attemptId>'s log.`
 - warning `Run audit: <what> skipped this frame: <e.Message>`
 - warning `Run audit: the 100% check failed: <e.Message>`
@@ -2037,6 +2046,7 @@ Written by IRunTimerListener.cs, RunTimerModule.cs; warning.
 
 - warning `Run timer: the practice listener failed in <what> (its default answer is used; warned once a minute): <e>`
 - warning `Run timer: closing the results panel failed: <e>`
+- warning `Run timer: the before-finish listener failed: <e.Message>`
 - warning `Run timer: the results panel failed (the run is saved): <e>`
 
 ## `Runs board`
@@ -2291,6 +2301,7 @@ Written by SettingsModule.cs; info.
 - info `Settings: HUD values reset to their defaults.`
 - info `Settings: all keys reset to their defaults.`
 - info `Settings: check online at startup <..>.`
+- info `Settings: hold to restart <what> set to <..>.`
 - info `Settings: key '<b.Description>' reset to <..>.`
 - info `Settings: key '<target.Description>' rebound to <name><..>`
 - info `Settings: key '<target.Description>' unbound.`
@@ -2314,7 +2325,8 @@ Written by BepLog.cs, ShippedData.cs; info / warning.
 
 - info `<message>` *(declared)*
 - warning `<message>` *(declared)*
-- info `Shipped data: <written> file(s) written, <current> already current.`
+- info `Shipped data: <written> file(s) written, <current> already current<..>`
+- warning `Shipped data: could not remove the retired <..>: <ex.Message>`
 - warning `Shipped data: could not write <relative>: <ex.Message>`
 
 ## `Shutdown of`
@@ -2339,6 +2351,7 @@ Written by PracticeRunModule.Site.cs; info / warning.
 - info `Site board '<_boardKey>': Check now.`
 - info `Site board '<key>': <board.Count> runner(s), <_siteOthers.Count> to compare with.`
 - warning `Site board '<key>': <why>.`
+- info `Site board: runner picked - <..>.`
 
 ## `Site run`
 
@@ -2707,13 +2720,21 @@ Written by UpdaterPatcher.cs, UpdateChecker.cs, UpdaterInstaller.cs; info / warn
 ## `Upload`
 
 Meaning: A run upload to the site: how many new / already there, refused, or retried.
-Written by PracticeModule.cs, RunUploadModule.cs; info / warning.
+Written by PracticeModule.cs, RunUploadModule.Hold.cs, RunUploadModule.cs; info / warning.
 
 - info `Upload: opened '<s.Id>' on the website.`
+- warning `Upload: held runs not shown - token refused (401).`
+- warning `Upload: held runs not shown yet: <..>; retry in 30 s.`
+- info `Upload: held runs shown - <runs> run(s) and <attempts> attempt(s) are on the website's lists now.`
+- info `Upload: hold back <..>`
+- info `Upload: hold back off - nothing was ever uploaded, so nothing to show.`
+- warning `Upload: sent.txt not updated after the release: <ex.Message>`
+- warning `Upload: the held count was not read: <..>.`
 - info `Upload: <name> -> <added> new, <existing> already on the site<..>.`
 - warning `Upload: <name> not sent: <..>; retry in <..> s.`
 - warning `Upload: <name> refused - <why> (moved to uploads/refused).`
 - info `Upload: <texts.Count> saved run(s) of '<seg.Id>' queued in <files> file(s).`
+- info `Upload: Discord posts of new personal bests <..>.`
 - info `Upload: bridge <how> the one-time send question: <answer>.`
 - info `Upload: bridge <how> website uploads: <answer>.`
 - warning `Upload: cannot read <..>: <ex.Message>`
@@ -2722,12 +2743,19 @@ Written by PracticeModule.cs, RunUploadModule.cs; info / warning.
 - warning `Upload: register failed: <..>.`
 - info `Upload: registered on <baseUrl> as '<name>' (<id>).`
 - warning `Upload: runner <id> is registered already (409); uploads paused.`
+- warning `Upload: runner id not moved - token refused (401).`
+- warning `Upload: runner id not moved yet: <..>; retry in <..> s.`
 - info `Upload: sending finished runs and run attempts to the website <..> (the Runs tab).`
 - info `Upload: sending finished runs to the website <..>.`
 - warning `Upload: start state not queued: <ex.Message>`
+- warning `Upload: the random runner id <to> is taken on the website - made a new one.`
 - info `Upload: the site has no start state for '<b.Segment.Id>' - not sent: <why>.`
 - info `Upload: the site has no start state for '<b.Segment.Id>' - queued it.`
+- info `Upload: the website moved this install's runs to its random runner id <to> (no longer Steam-based).`
 - warning `Upload: token refused (401); uploads paused. <PendingCount> run file(s) wait.`
+- warning `Upload: website sign-in not made: <..>.`
+- warning `Upload: website sign-in not opened - <ex.Message>`
+- info `Upload: website sign-in opened in the browser.`
 
 ## `WeatherKeeper`
 
@@ -2787,13 +2815,6 @@ Meaning: The segments file written: how many segments.
 Written by SegmentLibrary.cs; info.
 
 - info `Wrote <mine.Count> segment(s) to <fileName>`
-
-## `Wrote locations README to`
-
-Meaning: The locations folder README written.
-Written by LocationLibrary.cs; info.
-
-- info `Wrote locations README to <path>`
 
 ## `Wrote player snapshot`
 

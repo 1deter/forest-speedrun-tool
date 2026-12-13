@@ -234,17 +234,49 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void CodesAreFourReadableCharacters()
+        public void CodesAreSixReadableCharacters()   // T-0479: 30 bits; four (20 bits) in a format 1 log
         {
-            Assert.Equal("0000", AttemptChain.CodeOf(new byte[] { 0, 0, 0 }));
-            Assert.Equal("ZZZZ", AttemptChain.CodeOf(new byte[] { 0xff, 0xff, 0xf0 }));
-            Assert.Equal("1000", AttemptChain.CodeOf(new byte[] { 0x08, 0, 0 }));   // the top 5 bits first
+            Assert.Equal("000000", AttemptChain.CodeOf(new byte[] { 0, 0, 0, 0 }));
+            Assert.Equal("ZZZZZZ", AttemptChain.CodeOf(new byte[] { 0xff, 0xff, 0xff, 0xfc }));
+            Assert.Equal("ZZZZZZ", AttemptChain.CodeOf(new byte[] { 0xff, 0xff, 0xff, 0xff }));   // bits 31-32 are not used
+            Assert.Equal("100000", AttemptChain.CodeOf(new byte[] { 0x08, 0, 0, 0 }));   // the top 5 bits first
+            Assert.Equal("000001", AttemptChain.CodeOf(new byte[] { 0, 0, 0, 0x04 }));   // the 30th bit last
+            Assert.Equal("0000", AttemptChain.CodeOf(new byte[] { 0, 0, 0, 0 }, 4));
+            Assert.Equal("ZZZZ", AttemptChain.CodeOf(new byte[] { 0xff, 0xff, 0xf0, 0 }, 4));
+            Assert.Equal("1000", AttemptChain.CodeOf(new byte[] { 0x08, 0, 0, 0 }, 4));
+            // The four-character code is the six's first four (the same top bits).
+            byte[] h = { 0x5a, 0xc3, 0x91, 0x7e };
+            Assert.StartsWith(AttemptChain.CodeOf(h, 4), AttemptChain.CodeOf(h));
             foreach (char c in "ILOU") Assert.DoesNotContain(c, AttemptChain.Alphabet);
 
             Assert.Equal("1A0Z", AttemptChain.NormaliseCode("la-oz"));
             Assert.Equal("1A0Z", AttemptChain.NormaliseCode(" 1 A 0 Z "));
+            Assert.Equal("1A0Z2B", AttemptChain.NormaliseCode("la0z-2b"));
             Assert.Null(AttemptChain.NormaliseCode("1A0"));
             Assert.Null(AttemptChain.NormaliseCode("1A0U"));
+            Assert.Null(AttemptChain.NormaliseCode("1A0Z2"));
+            Assert.Null(AttemptChain.NormaliseCode("1A0Z2B3"));
+        }
+
+        [Fact]
+        public void NewLogsShowSixCharacterCodes_OldLogsReadWithFour()
+        {
+            AttemptChain c = Sample();
+            Assert.StartsWith(AttemptChain.FormatLine + "\n", c.Text);
+            Assert.Equal(6, c.Code.Length);
+            AttemptChain.Replay now = AttemptChain.Read(c.Text);
+            Assert.Null(now.Error);
+            Assert.Equal(6, now.CodeLength);
+            Assert.Equal(c.Code, now.Steps[now.Steps.Count - 1].Code);
+
+            // A log written before T-0479: the same lines under format 1.
+            string old = AttemptChain.FormatLineV1 + c.Text.Substring(AttemptChain.FormatLine.Length);
+            AttemptChain.Replay before = AttemptChain.Read(old);
+            Assert.Null(before.Error);
+            Assert.Equal(4, before.CodeLength);
+            Assert.All(before.Steps, s => Assert.Equal(4, s.Code.Length));
+            Assert.NotEqual(now.FinalHead, before.FinalHead);   // the format line is folded too
+            Assert.Equal("not an attempt log (first line)", AttemptChain.Read("forest-attempt 3" + c.Text.Substring(AttemptChain.FormatLine.Length)).Error);
         }
 
         [Fact]

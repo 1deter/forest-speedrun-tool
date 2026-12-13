@@ -33,7 +33,7 @@ namespace ForestOverlay
     {
         public const string PluginGuid = "com.deter.forestoverlay";
         public const string PluginName = "ForestOverlay";
-        public const string PluginVersion = "0.24.460";
+        public const string PluginVersion = "0.24.461";
 
         private const KeyCode ToggleHudKeyDefault = KeyCode.F5;
 
@@ -142,6 +142,7 @@ namespace ForestOverlay
                 // Installed before modules so none can miss an event.
                 _events = new GameEvents(Logger);
                 _events.Install(PluginGuid);
+                InventoryFrameRate.Install(Logger, PluginGuid);   // T-0517: no 60 fps cap in the inventory
                 _worldEvents = new WorldEvents(Logger);
                 _runStart = new RunStartLoad(Logger, PluginGuid);
                 _titleLine = new TitleLineView(Logger, PluginVersion);
@@ -241,6 +242,7 @@ namespace ForestOverlay
             host.Register(ModuleKind.Core, () => new GameControlsModule());  // extra game bindings in the game's Rewired maps, drawn in Settings (T-0343); allowed in runs
             host.RegisterPack(pack, PackSlot.AfterGameControls);            // the zone editor, the live link (Dev)
             host.Register(ModuleKind.Core, () => new GameFixesModule());     // always on: the load-leak fixes and performance patches, moved out of Savestate / Debug views (T-0458)
+            host.Register(ModuleKind.Core, () => new DisplayModeModule());   // borderless windowed in the game's Options display row (T-0587); display only, both files
         }
 
         // ------------------------------------------------------------------
@@ -359,7 +361,7 @@ namespace ForestOverlay
                 _host.WorldHidden = HudGate.WorldHidden(GameLoading.Now, cover, hudWidgets != null && hudWidgets.Editing);
                 // Run mode's code stays on screen with the overlay hidden:
                 // a recording needs it (docs/run-mode.md phase 2).
-                if (!_host.UiVisible) { _host.DrawScreensAlways(); return; }
+                if (!_host.UiVisible) { _host.DrawScreensAlways(); _host.DrawHoldRing(); return; }
 
                 long allocStart = _host.Perf.BeginAlloc();
                 bool exact = AllocSeam.Counting;
@@ -373,6 +375,7 @@ namespace ForestOverlay
                 if (!_host.WorldHidden) _host.DrawScreens();
                 _host.DrawScreensAlways();
                 _host.DrawPanels();
+                _host.DrawHoldRing();
                 if (_notice.Active)
                 {
                     StallWatch.At(StallWatch.Hook.Notice, -1);

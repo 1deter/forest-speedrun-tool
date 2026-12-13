@@ -1,6 +1,6 @@
 // forest.deter.cloud: the spot list, a spot (map, board, splits), about,
 // the author's admin page (admin.js).
-// Paths: /, /spot/<id>, /spot/<id>/<route>, /attempt/<id> (attempt.js), /compare (compare.js), /category/<id> (category.js), /about, /admin[/<tab>] - the
+// Paths: /, /spot/<id>, /spot/<id>/<route>, /attempt/<id> (attempt.js), /compare (compare.js), /category/<id> (category.js), /about, /signin, /admin[/<tab>] - the
 // server answers each with this page; links move by history.pushState.
 // Old hash links (#/spot/<id>, plugins before v0.24.158) are rewritten.
 "use strict";
@@ -97,7 +97,7 @@ function route() {
   shownPath = location.pathname;
   if (location.hash.startsWith("#/")) history.replaceState(null, "", location.hash.slice(1));
   const parts = location.pathname.replace(/^\/+|\/+$/g, "").split("/").map(decodeURIComponent);
-  const here = parts[0] === "about" || parts[0] === "compare" ? "/" + parts[0] : "/";
+  const here = parts[0] === "about" || parts[0] === "compare" || parts[0] === "signin" ? "/" + parts[0] : "/";
   document.querySelectorAll(".top nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === here));
   window.scrollTo(0, 0);
   if (parts[0] === "spot" && parts[1]) return spotPage(parts[1], parts[2]);
@@ -106,6 +106,7 @@ function route() {
   if (parts[0] === "about") return aboutPage();
   if (parts[0] === "compare") return comparePage();
   if (parts[0] === "admin") return adminPage(parts[1]);
+  if (parts[0] === "signin") return signinPage();
   return homePage();
 }
 function leaveRefused() {
@@ -745,6 +746,120 @@ async function spotPage(id, routeId) {
 
 // --- about -----------------------------------------------------------------------------
 
+// --- runner sign-in (T-0652) ------------------------------------------------------
+// The game's Settings > Network > Sign in on the website opens /signin#<code>;
+// the code becomes this browser's session (a cookie the page never reads), so
+// the runner's own private attempts (resets, unfinished) open here.
+
+let me = null;   // { runner, name } once /api/me answers; runner null = not signed in
+let meSet = 0;   // bumped by every answer, so a slower /api/me does not undo a sign-in that landed first
+async function loadMe() {
+  const ask = ++meSet;
+  let got;
+  try { got = await api("/me"); } catch (e) { got = { runner: null }; }
+  if (ask === meSet) me = got;
+  showMe();
+  return me;
+}
+function showMe() {
+  const nav = document.querySelector(".top nav");
+  if (!nav) return;
+  let a = nav.querySelector("a.me");
+  if (!me || !me.runner) { if (a) a.remove(); return; }
+  if (!a) { a = el("a", { class: "me", href: "/signin" }); nav.append(a); }
+  a.textContent = (me.src && me.src.name) || me.name || "Signed in";
+  a.title = "Signed in: your private attempts open in this browser";
+}
+
+async function signinPage() {
+  document.title = "Sign in · Forest Practice Runs";
+  const code = location.hash.length > 1 ? location.hash.slice(1) : "";
+  if (code) history.replaceState(null, "", "/signin");   // the code is spent once; keep it out of the address bar
+  loading();
+  let error = "";
+  if (code) {
+    try {
+      const r = await fetch("/api/signin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) error = j.error || r.statusText;
+    } catch (e) { error = e.message; }
+  }
+  await loadMe();
+  if (me && me.runner) error = "";   // an old link while signed in: nothing to say
+
+  // speedrun.com has no "sign in with" button for other sites: its key page shows the
+  // runner a key to paste once; the site checks it with speedrun.com and keeps only the account (T-0653).
+  function keyBox(label, path, done) {
+    const msg = el("p", { class: "sub" });
+    const input = el("input", { class: "search", type: "password", autocomplete: "off", spellcheck: "false",
+      placeholder: "Your speedrun.com key", "aria-label": "Your speedrun.com key" });
+    const go = el("button", { class: "chip", type: "button" }, label);
+    async function send() {
+      if (!input.value.trim()) { msg.className = "error"; msg.textContent = "Paste the key from speedrun.com first."; return; }
+      go.disabled = true; msg.className = "sub"; msg.textContent = "Asking speedrun.com...";
+      try {
+        const r = await fetch("/api/src/" + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: input.value }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || r.statusText);
+        input.value = "";
+        await loadMe();
+        done();
+      } catch (e) { msg.className = "error"; msg.textContent = e.message; go.disabled = false; }
+    }
+    go.addEventListener("click", send);
+    input.addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+    return [
+      el("ol", null,
+        el("li", null, el("a", { href: (me && me.keyPage) || "https://www.speedrun.com/api/auth", target: "_blank", rel: "noopener" },
+          "Open speedrun.com's key page"), " and log in there if it asks."),
+        el("li", null, "Copy the key it shows and paste it here. Don't share it with anyone else: it lets them act as you on speedrun.com.")),
+      el("div", { class: "signin" }, input, " ", go),
+      msg,
+      el("p", { class: "sub" }, "The key is checked with speedrun.com once and not kept. You can make a new one on speedrun.com at any time.")];
+  }
+
+  if (me && me.runner) {
+    const out = el("button", { class: "chip", type: "button", onclick: async () => {
+      out.disabled = true;
+      await fetch("/api/signout", { method: "POST" }).catch(() => null);
+      await loadMe();
+      signinPage();
+    } }, "Sign out");
+    const who = me.src ? me.src.name + " (speedrun.com)" : (me.name || me.runner);
+    let srcPart = null;
+    if (me.src && me.canLink) {
+      const unlink = el("button", { class: "chip", type: "button", onclick: async () => {
+        unlink.disabled = true;
+        await fetch("/api/src/link", { method: "DELETE" }).catch(() => null);
+        await loadMe();
+        signinPage();
+      } }, "Unlink speedrun.com");
+      srcPart = [el("p", { class: "sub" }, "This game is linked to speedrun.com as " + me.src.name +
+        ". On another browser, sign in with speedrun.com: no game needed."), el("p", null, unlink)];
+    } else if (me.canLink) {
+      srcPart = [el("h2", null, "Link speedrun.com"),
+        el("p", null, "Link your speedrun.com account once, and any browser can sign in with it, without the game."),
+        ...keyBox("Link", "link", () => signinPage())];
+    }
+    show(el("div", { class: "about" },
+      el("h1", null, "Signed in"),
+      el("p", null, "This browser is signed in as " + who + ". Your own reset and unfinished attempts open here, " +
+        "and nobody else sees them. Finished attempts are public."),
+      el("p", null, out),
+      srcPart));
+    return;
+  }
+  show(el("div", { class: "about" },
+    el("h1", null, "Sign in"),
+    error ? el("p", { class: "error" }, error) : null,
+    el("p", null, "Signing in lets you open your own reset and unfinished attempts, which are private to you."),
+    el("h2", null, "From the game"),
+    el("p", null, "Open the overlay: Settings > Network > Sign in on the website. It opens this page signed in, with nothing to type."),
+    el("h2", null, "With speedrun.com"),
+    el("p", { class: "sub" }, "Once your game is linked to your speedrun.com account (from the game's sign-in, once)."),
+    ...keyBox("Sign in", "signin", () => signinPage())));
+}
+
 function aboutPage() {
   document.title = "About · Forest Practice Runs";
   view.replaceChildren(el("div", { class: "about" },
@@ -756,7 +871,7 @@ function aboutPage() {
       el("li", null, "Install ForestOverlay (BepInEx plugin) and practise a timed spot."),
       el("li", null, "Finished attempts upload by themselves once uploads are switched on in the game."),
       el("li", null, "Each runner shows under their Steam name (changeable in the game). The runner id behind it is " +
-        "made from your Steam account and is not anonymous: someone determined could match it to your Steam profile.")),
+        "random, made once by the game, and not tied to your Steam account.")),
     el("h2", null, "What the numbers mean"),
     el("p", null, "Times only compare on the same version of a spot. When a spot's zones or start state change, " +
       "older runs stay under “Older version”. This is a comparison board, not a verified leaderboard."),
@@ -764,3 +879,4 @@ function aboutPage() {
 }
 
 route();
+loadMe();

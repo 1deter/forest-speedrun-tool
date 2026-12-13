@@ -209,7 +209,8 @@ function flaggedView(list) {
         confirmButton("Delete", "Click again to delete", () => act(a.say, "DELETE", "/runs/" + f.id, () => { list.splice(list.indexOf(f), 1); render(); })));
       return el("tr", null,
         el("td", { class: "name" }, el("a", { href: "/spot/" + encodeURIComponent(f.segment) + "/" + f.route }, f.spot || f.segment),
-          f.hidden ? el("span", { class: "tag" }, "hidden") : null, a.box),
+          f.hidden ? el("span", { class: "tag" }, "hidden") : null,
+          f.held ? el("span", { class: "tag", title: "The runner has not shown this run yet: it is not in the lists." }, "held back") : null, a.box),
         el("td", null, f.name || f.runner),
         el("td", { class: "r" }, time(f.duration)),
         el("td", { class: "r date col-date" }, date(f.uploaded)));
@@ -242,6 +243,7 @@ function approvalsView(list, me) {
           x.approved ? el("span", { class: "tag" }, "approved" + (x.approvedBy ? " by " + x.approvedBy : ""))
                      : el("span", { class: "tag" }, "waiting"),
           x.verdict !== "amber" ? el("span", { class: "tag" }, "now " + x.verdict) : null,
+          x.held ? el("span", { class: "tag", title: "The runner has not shown this run yet: it is not in the lists." }, "held back") : null,
           el("div", { class: "sub" }, x.runnerName || x.runner), a.box),
         el("td", { class: "r" }, time(x.finalTimerMs / 1000)),
         el("td", { class: "r date col-date" }, date(x.received)));
@@ -329,6 +331,7 @@ function categoryText(c) {
   if (end) lines.push("end = " + one(end));
   if (c.requires) lines.push("requires = " + one(c.requires));
   if (c.spot) lines.push("spot = " + one(c.spot));
+  if (c.startHash) lines.push("starthash = " + one(c.startHash));
   if (c.spawn) lines.push("spawn = " + one(c.spawn));
   lines.push("antisplice = " + (c.antisplice ? "on" : "off"), "amber = " + (c.amber ? "accepted" : "not accepted"));
   for (const f of c.features) lines.push("feature " + f.key + " = " + f.policy);
@@ -464,6 +467,7 @@ function categoryEditor(x, features, spots, onChange, spawns) {
   const spot = select(c.spot || "", [["", "None"], ...runSpots.map(s => [s.id, s.name])]);
   if (c.spot && !runSpots.some(s => s.id === c.spot)) spot.append(el("option", { value: c.spot, selected: "" }, c.spot + " (not a community spot now)"));
   spot.value = c.spot || "";
+  const startHash = el("input", { class: "search", value: c.startHash || "", placeholder: "64 hex digits", maxlength: 64 });
   const spawn = select(c.spawn || "", [["", "None"], ...spawns.map(s => [s.marker, s.name])]);
   const anti = el("input", { type: "checkbox", checked: c.antisplice ? "" : null });
   const amber = el("input", { type: "checkbox", checked: c.amber ? "" : null });
@@ -485,7 +489,7 @@ function categoryEditor(x, features, spots, onChange, spawns) {
   function collect() {
     const out = {
       id: x.id, name: name.value.trim(), status: status.value, difficulty: difficulty.value, creative: creative.value, multiplayer: multiplayer.value,
-      start: start.value, clock: clock.value, end: end.value.trim(), requires: requires.value, spot: spot.value, spawn: spawn.value, antisplice: anti.checked, amber: amber.checked, src: c.src,
+      start: start.value, clock: clock.value, end: end.value.trim(), requires: requires.value, spot: spot.value, startHash: startHash.value.trim().toLowerCase(), spawn: spawn.value, antisplice: anti.checked, amber: amber.checked, src: c.src,
       banned: banned.value.split("\n").map(s => s.trim()).filter(Boolean), rules: rules.value.split("\n").map(s => s.trimEnd()).filter(s => s.trim()),
       features: features.map(f => ({ key: f.key, policy: policies[f.key].value })),
     };
@@ -500,7 +504,7 @@ function categoryEditor(x, features, spots, onChange, spawns) {
     return out;
   }
   // What the form says now, compared with what it opened with.
-  const state = () => JSON.stringify([name.value, status.value, difficulty.value, creative.value, multiplayer.value, start.value, clock.value, end.value, requires.value, spot.value, spawn.value,
+  const state = () => JSON.stringify([name.value, status.value, difficulty.value, creative.value, multiplayer.value, start.value, clock.value, end.value, requires.value, spot.value, startHash.value, spawn.value,
     anti.checked, amber.checked, banned.value, logcap.value, caps.list, rules.value, features.map(f => policies[f.key].value)]);
 
   let changed = null;
@@ -537,6 +541,7 @@ function categoryEditor(x, features, spots, onChange, spawns) {
     field("Run must also show", requires, "100% list: a finished run is judged red unless the plugin's check at the end found the community ruling's items held and the To Do List done. Needs the end set to the plane panel (end-button-crash)."),
     field("Suggested plane spawn", spawn, "Picked for the runner in the game's Runs tab and marked suggested; they can pick another."),
     field("Run spot", spot, "The community spot whose Restart starts this category's runs (its start state is the preset save)."),
+    field("Start hash", startHash, "The SHA-256 of the run spot's start state. Only attempts that start from it count; with none set, no attempt counts."),
     el("h3", null, "Checks"),
     el("label", { class: "check" }, anti, " Anti-splice codes on screen, and the recording's timing checked"),
     el("label", { class: "check" }, amber, " Accept attempts checked by the video's codes only (offline, gaps)"),

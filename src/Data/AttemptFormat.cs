@@ -34,6 +34,9 @@ namespace ForestOverlay.Data
     //   s|<t>|<x>|<y>|<z>|<speed>          position, 30 Hz
     //   v|<t>|<v0>|<v1>|...                state,    5 Hz
     //   i|<t>|<item>:<count>|...           item counts that changed (v0.24.161)
+    //   marks|<timer ms>:<n>:<name>|...     run marks (T-0644, Data/RunMarks): each named game
+    //                                       event of an official run, the n-th time, with
+    //                                       the timer at its frame. No line = none.
     //   e|<t>|<kind>|<x>|<y>|<z>|<detail>  what the runner did (replays;
     //                                       kinds from Data/RunAudit)
     //   b|<t>|<state>|<kind>|<x>|<y>|<z>|<rx>|<ry>|<rz>|<cx>|<cy>|<cz>|<sx>|<sy>|<sz>
@@ -176,6 +179,15 @@ namespace ForestOverlay.Data
                 for (; i < attempt.Items.Count && attempt.Items[i].T == t; i++)
                     sb.Append('|').Append(Clean(attempt.Items[i].Name)).Append(':')
                       .Append(attempt.Items[i].Count.ToString(CultureInfo.InvariantCulture));
+                sb.Append(NL);
+            }
+
+            if (attempt.Marks.Count > 0)
+            {
+                sb.Append("marks");
+                for (int i = 0; i < attempt.Marks.Count; i++)
+                    sb.Append('|').Append(attempt.Marks[i].TimerMs.ToString(CultureInfo.InvariantCulture)).Append(':')
+                      .Append(attempt.Marks[i].N.ToString(CultureInfo.InvariantCulture)).Append(':').Append(Clean(attempt.Marks[i].Name));
                 sb.Append(NL);
             }
 
@@ -345,6 +357,20 @@ namespace ForestOverlay.Data
                         a.Items.Add(ic);
                     }
                 }
+                else if (p[0] == "marks")
+                {
+                    for (int c = 1; c < p.Length; c++)
+                    {
+                        string[] f = p[c].Split(new[] { ':' }, 3);
+                        long t; int n;
+                        if (f.Length != 3 || f[2].Length == 0 ||
+                            !long.TryParse(f[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out t) || t < 0 ||
+                            !int.TryParse(f[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out n) || n < 1) continue;
+                        RunMark m;
+                        m.RealMs = -1; m.TimerMs = t; m.Name = f[2]; m.N = n;
+                        a.Marks.Add(m);
+                    }
+                }
                 else if (p[0] == "e" && p.Length >= 6)
                 {
                     RunEvent e;
@@ -472,7 +498,7 @@ namespace ForestOverlay.Data
         /// Attempts recorded before v0.24.146 have no runner line; by
         /// AttemptOwners' rule they are their holder's own, so an export
         /// or upload names that runner (they read as the importer's own
-        /// otherwise). Never the plain Steam id: `id` is the hashed one.
+        /// otherwise). `id` is the runner's random id (T-0478), never Steam's.
         public static string WithRunner(string runText, string id, string name)
         {
             string cleanId = Clean(id);

@@ -787,6 +787,100 @@ public sealed class AttemptTests : IDisposable
         Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/attempts/" + Id + "/log")).StatusCode);
     }
 
+    private async Task<HttpResponseMessage> Send(HttpMethod method, string path, string token, object json = null)
+    {
+        var msg = new HttpRequestMessage(method, path);
+        if (json != null) msg.Content = JsonContent.Create(json);
+        if (token != null) msg.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return await _http.SendAsync(msg);
+    }
+
+    private async Task SendLog(string token, string attemptId, string runner)
+    {
+        var up = await Post(token, "/api/attempts/" + attemptId + "/log", new StringContent(LogFor(attemptId, runner), Encoding.UTF8, "text/plain"));
+        Assert.Equal(HttpStatusCode.OK, up.StatusCode);
+    }
+
+    // T-0478: a runner deletes their own attempts, one or all; never another's.
+    [Fact]
+    public async Task Runner_DeletesTheirOwnAttempts_NotAnothers()
+    {
+        string mine = await Register(Runner), theirs = await Register("r-00000000000000bb");
+        await SendLog(mine, Id, Runner);
+        await SendLog(mine, "a-00000000000000a2", Runner);
+        await SendLog(theirs, "a-00000000000000b1", "r-00000000000000bb");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Send(HttpMethod.Delete, "/api/attempts/" + Id, null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Send(HttpMethod.Delete, "/api/attempts/a-00000000000000b1", mine)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Send(HttpMethod.Delete, "/api/attempts/../x", mine)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _http.GetAsync("/api/attempts/a-00000000000000b1")).StatusCode);
+
+        Assert.Equal(HttpStatusCode.OK, (await Send(HttpMethod.Delete, "/api/attempts/" + Id, mine)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/attempts/" + Id)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/attempts/" + Id + "/log")).StatusCode);
+
+        var all = await Send(HttpMethod.Delete, "/api/runner/data", mine);
+        Assert.Equal(HttpStatusCode.OK, all.StatusCode);
+        Assert.Equal(1, (await all.Content.ReadFromJsonAsync<JsonObject>())["attempts"].GetValue<int>());
+        Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/attempts/a-00000000000000a2")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _http.GetAsync("/api/attempts/a-00000000000000b1")).StatusCode);
+    }
+
+    // T-0478: after the move an attempt sent before stays the runner's (the
+    // row moves; the log keeps its chain), and new logs name the new id.
+    [Fact]
+    public async Task Rekey_MovesAttempts_LogsUnchanged()
+    {
+        const string New = "r-0123456789abcdef";
+        string token = await Register(Runner);
+        await SendLog(token, Id, Runner);
+        string before = await _http.GetStringAsync("/api/attempts/" + Id + "/log");
+        Assert.Equal(HttpStatusCode.OK, (await Send(HttpMethod.Post, "/api/runner/rekey", token, new { runner = New })).StatusCode);
+        Assert.Equal(before, await _http.GetStringAsync("/api/attempts/" + Id + "/log"));
+        Assert.Equal(HttpStatusCode.OK, (await _http.GetAsync("/api/attempts/" + Id)).StatusCode);
+        // A log naming the new id goes in; one naming the old id no longer does.
+        await SendLog(token, "a-00000000000000a3", New);
+        var old = await Post(token, "/api/attempts/a-00000000000000a4/log", new StringContent(
+            LogFor("a-00000000000000a4", Runner), Encoding.UTF8, "text/plain"));
+        Assert.Equal(HttpStatusCode.BadRequest, old.StatusCode);
+        // The moved attempt is deleted by the token, as theirs.
+        Assert.Equal(HttpStatusCode.OK, (await Send(HttpMethod.Delete, "/api/attempts/" + Id, token)).StatusCode);
+    }
+
+    // T-0479: six-character codes; a log from before (format 1) keeps its four.
+    [Fact]
+    public async Task Codes_SixCharacters_OldLogsFour()
+    {
+        string token = await Register(Runner);
+        string log = LogFor(Id, Runner);
+        Assert.StartsWith(AttemptChain.FormatLine + "\n", log);
+        Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts/" + Id + "/log", new StringContent(log, Encoding.UTF8, "text/plain"))).StatusCode);
+        var view = await _http.GetFromJsonAsync<JsonObject>("/api/attempts/" + Id);
+        Assert.Equal(6, view["codeLength"].GetValue<int>());
+        string code = AttemptChain.Read(log).Steps[0].Code;
+        Assert.Equal(6, code.Length);
+        var hit = await _http.GetFromJsonAsync<JsonObject>("/api/attempts/" + Id + "/code/" + code.Substring(0, 3) + "-" + code.Substring(3));
+        Assert.Single(hit["matches"].AsArray());
+        Assert.Equal(HttpStatusCode.BadRequest, (await _http.GetAsync("/api/attempts/" + Id + "/code/ABCDE")).StatusCode);
+
+        const string OldId = "a-00000000000000a9";
+        string old = AttemptChain.FormatLineV1 + LogFor(OldId, Runner).Substring(AttemptChain.FormatLine.Length);
+        Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts/" + OldId + "/log", new StringContent(old, Encoding.UTF8, "text/plain"))).StatusCode);
+        Assert.Equal(4, (await _http.GetFromJsonAsync<JsonObject>("/api/attempts/" + OldId))["codeLength"].GetValue<int>());
+        string oldCode = AttemptChain.Read(old).Steps[0].Code;
+        Assert.Equal(4, oldCode.Length);
+        Assert.Single((await _http.GetFromJsonAsync<JsonObject>("/api/attempts/" + OldId + "/code/" + oldCode))["matches"].AsArray());
+    }
+
+    private static string LogFor(string attemptId, string runner)
+    {
+        var c = new AttemptChain();
+        c.Header(attemptId, runner, "Runner", "test", "Any%", "s-0123456789ab", "h", "seed", DateTime.UtcNow);
+        c.Step(1000, -1, true, 1, 2, 3);
+        c.End(1100, "finished", 1000);
+        return c.Text + AttemptChain.ReportMarker + "\n" + Report();
+    }
+
     private static string[] Ids(JsonObject answer, string list) =>
         answer[list].AsArray().Select(n => n.GetValue<string>()).ToArray();
 
@@ -848,22 +942,210 @@ public sealed class AttemptTests : IDisposable
         Assert.Contains(list.AsArray(), x => x["kind"].GetValue<string>() == "mod" && x["text"].GetValue<string>() == "Other 1.0 (other.dll)" && !x["allowed"].GetValue<bool>());
         string q = "/api/admin/allowed?kind=mod&text=" + Uri.EscapeDataString("Other 1.0 (other.dll)");
         Assert.Equal(HttpStatusCode.OK, await AdminCall(HttpMethod.Post, q));
-        var view = await _http.GetFromJsonAsync<JsonObject>("/api/attempts/" + Id);
+        // A reset: its runner's to see (T-0650) - asked with their token.
+        var view = await ViewAs(token, Id);
         Assert.Equal("amber", view["verdict"].GetValue<string>());
         Assert.Contains(view["findings"].AsArray(), f => f["level"].GetValue<string>() == "allowed");
         Assert.Equal(HttpStatusCode.BadRequest, await AdminCall(HttpMethod.Post, "/api/admin/allowed?kind=nope&text=x"));
 
         // Taken off the list: red again.
         Assert.Equal(HttpStatusCode.OK, await AdminCall(HttpMethod.Delete, q));
-        Assert.Equal("red", (await _http.GetFromJsonAsync<JsonObject>("/api/attempts/" + Id))["verdict"].GetValue<string>());
+        Assert.Equal("red", (await ViewAs(token, Id))["verdict"].GetValue<string>());
         Assert.Equal(HttpStatusCode.Forbidden, (await _http.GetAsync("/api/admin/allowed")).StatusCode);
 
-        // The page: the app, with the attempt in its link preview.
+        // The page: the app; a reset is private, so no link preview names it (T-0650).
         string page = await _http.GetStringAsync("/attempt/" + Id);
-        Assert.Contains("<meta property=\"og:title\" content=\"Any% attempt by Runner - Forest Practice Runs\">", page);
-        Assert.Contains("Problems found", page);
+        Assert.DoesNotContain("Any% attempt by Runner", page);
         Assert.Contains("/attempt.js?v=", page);
         Assert.Contains("<title>Forest Practice Runs</title>", await _http.GetStringAsync("/attempt/a-00000000000000fe"));
+    }
+
+    private async Task<JsonObject> ViewAs(string token, string id)
+    {
+        var msg = new HttpRequestMessage(HttpMethod.Get, "/api/attempts/" + id);
+        msg.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        var r = await _http.SendAsync(msg);
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        return await r.Content.ReadFromJsonAsync<JsonObject>();
+    }
+
+    // T-0650 (author, 2026-12-12): a finished attempt is public; a reset or
+    // unfinished one only its runner and the admins see - everyone else gets
+    // the same 404 as for no attempt.
+    [Fact]
+    public async Task ResetAttempt_PrivateToItsRunnerAndAdmins_FinishedPublic()
+    {
+        string token = await Register(Runner), other = await Register("r-00000000000000bb");
+        string reset = Chain(5, nonce: null).Text + AttemptChain.ReportMarker + "\n" + Report();
+        Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts/" + Id + "/log", new StringContent(reset, Encoding.UTF8, "text/plain"))).StatusCode);
+        string code = AttemptChain.Read(reset).Steps[0].Code;
+
+        foreach (string path in new[] { "/api/attempts/" + Id, "/api/attempts/" + Id + "/log", "/api/attempts/" + Id + "/code/" + code })
+        {
+            var anon = await _http.GetAsync(path);
+            Assert.Equal(HttpStatusCode.NotFound, anon.StatusCode);
+            var asOther = new HttpRequestMessage(HttpMethod.Get, path);
+            asOther.Headers.Authorization = new AuthenticationHeaderValue("Bearer", other);
+            Assert.Equal(HttpStatusCode.NotFound, (await _http.SendAsync(asOther)).StatusCode);
+            var asRunner = new HttpRequestMessage(HttpMethod.Get, path);
+            asRunner.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            Assert.Equal(HttpStatusCode.OK, (await _http.SendAsync(asRunner)).StatusCode);
+            var asAdmin = new HttpRequestMessage(HttpMethod.Get, path);
+            asAdmin.Headers.Add("X-Admin-Token", "admin-secret");
+            Assert.Equal(HttpStatusCode.OK, (await _http.SendAsync(asAdmin)).StatusCode);
+        }
+        // The same answer as a missing one (the plugin's gone check reads it), and
+        // the light check still lists it as there - it is not deleted.
+        Assert.Equal("no such attempt", (await (await _http.GetAsync("/api/attempts/" + Id)).Content.ReadFromJsonAsync<JsonObject>())["error"].GetValue<string>());
+        Assert.Equal(new[] { Id }, Ids(await _http.GetFromJsonAsync<JsonObject>("/api/attempts/exists?ids=" + Id), "there"));
+
+        // A finished one: public, as before.
+        const string Done = "a-00000000000000d1";
+        Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts/" + Done + "/log", new StringContent(LogFor(Done, Runner), Encoding.UTF8, "text/plain"))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _http.GetAsync("/api/attempts/" + Done)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _http.GetAsync("/api/attempts/" + Done + "/log")).StatusCode);
+        Assert.Contains("attempt by Runner", await _http.GetStringAsync("/attempt/" + Done));
+    }
+
+    [Fact]
+    public async Task SignedInBrowser_SeesItsRunnersPrivateAttempt_CodeOnceSignOutEnds()
+    {
+        string token = await Register(Runner), other = await Register("r-00000000000000bb");
+        string reset = Chain(5, nonce: null).Text + AttemptChain.ReportMarker + "\n" + Report();
+        Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts/" + Id + "/log", new StringContent(reset, Encoding.UTF8, "text/plain"))).StatusCode);
+
+        // A code needs the game's token.
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Bare().PostAsync("/api/runner/signin", null)).StatusCode);
+        string mine = await SignIn(token), theirs = await SignIn(other);
+        Assert.StartsWith("forest_runner=", mine);
+
+        Assert.Equal(HttpStatusCode.OK, (await GetWithCookie("/api/attempts/" + Id, mine)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await GetWithCookie("/api/attempts/" + Id + "/log", mine)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await GetWithCookie("/api/attempts/" + Id, theirs)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await GetWithCookie("/api/attempts/" + Id, "forest_runner=fr_madeup")).StatusCode);
+        var meNow = await (await GetWithCookie("/api/me", mine)).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal(Runner, meNow["runner"].GetValue<string>());
+        Assert.Null((await Bare().GetFromJsonAsync<JsonObject>("/api/me"))["runner"]);
+
+        // A code is spent once.
+        var codeReq = new HttpRequestMessage(HttpMethod.Post, "/api/runner/signin");
+        codeReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        string code = (await (await Bare().SendAsync(codeReq)).Content.ReadFromJsonAsync<JsonObject>())["code"].GetValue<string>();
+        Assert.Equal(HttpStatusCode.OK, (await Bare().PostAsJsonAsync("/api/signin", new { code })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Bare().PostAsJsonAsync("/api/signin", new { code })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Bare().PostAsJsonAsync("/api/signin", new { code = "fs_madeup" })).StatusCode);
+
+        // Signing out ends the session on the site, not just in the browser.
+        var outReq = new HttpRequestMessage(HttpMethod.Post, "/api/signout");
+        outReq.Headers.Add("Cookie", mine);
+        Assert.Equal(HttpStatusCode.OK, (await Bare().SendAsync(outReq)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await GetWithCookie("/api/attempts/" + Id, mine)).StatusCode);
+    }
+
+    [Fact]
+    public async Task SpeedrunComSignIn_SeesTheLinkedGamesPrivateAttempts_KeyNeverKept()   // T-0653
+    {
+        var fake = new FakeSpeedrun();
+        _factory.Services.GetRequiredService<SpeedrunProfile>().Http = new HttpClient(fake);
+        string token = await Register(Runner), stranger = await Register("r-00000000000000bb");
+        string reset = Chain(5, nonce: null).Text + AttemptChain.ReportMarker + "\n" + Report();
+        Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts/" + Id + "/log", new StringContent(reset, Encoding.UTF8, "text/plain"))).StatusCode);
+
+        // Not linked yet: a good key names the account but signs nobody in.
+        var early = await Bare().PostAsJsonAsync("/api/src/signin", new { key = "goodkey1" });
+        Assert.Equal(HttpStatusCode.NotFound, early.StatusCode);
+        Assert.Contains("Denis", (await early.Content.ReadFromJsonAsync<JsonObject>())["error"].GetValue<string>());
+        // Linking needs a browser the game signed in.
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Bare().PostAsJsonAsync("/api/src/link", new { key = "goodkey1" })).StatusCode);
+
+        string game = await SignIn(token);
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendWithCookie(HttpMethod.Post, "/api/src/link", game, new { key = "badkey" })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await SendWithCookie(HttpMethod.Post, "/api/src/link", game, new { key = "goodkey1" })).StatusCode);
+        var meGame = await (await GetWithCookie("/api/me", game)).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal("Denis", meGame["src"]["name"].GetValue<string>());
+
+        // Another browser, no game: the key signs it in and the runner's private attempt opens.
+        Assert.Equal(HttpStatusCode.BadRequest, (await Bare().PostAsJsonAsync("/api/src/signin", new { key = "badkey" })).StatusCode);
+        var signed = await Bare().PostAsJsonAsync("/api/src/signin", new { key = "goodkey1" });
+        Assert.Equal(HttpStatusCode.OK, signed.StatusCode);
+        string browser = signed.Headers.GetValues("Set-Cookie").Single().Split(';')[0];
+        Assert.Equal(HttpStatusCode.OK, (await GetWithCookie("/api/attempts/" + Id, browser)).StatusCode);
+        var meBrowser = await (await GetWithCookie("/api/me", browser)).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal(Runner, meBrowser["runner"].GetValue<string>());
+        Assert.False(meBrowser["canLink"].GetValue<bool>());
+
+        // Another account sees nothing of it.
+        string theirs = await SignIn(stranger);
+        Assert.Equal(HttpStatusCode.OK, (await SendWithCookie(HttpMethod.Post, "/api/src/link", theirs, new { key = "goodkey2" })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await GetWithCookie("/api/attempts/" + Id, theirs)).StatusCode);
+
+        // The key is nowhere in the database or the admin log.
+        foreach (string f in Directory.GetFiles(_data, "forest.db*"))
+            Assert.DoesNotContain("goodkey1", Encoding.Latin1.GetString(File.ReadAllBytes(f)));
+
+        // Unlinked: the speedrun.com browser loses the runner, and the key no longer signs in.
+        Assert.Equal(HttpStatusCode.OK, (await SendWithCookie(HttpMethod.Delete, "/api/src/link", game, null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await GetWithCookie("/api/attempts/" + Id, browser)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Bare().PostAsJsonAsync("/api/src/signin", new { key = "goodkey1" })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await GetWithCookie("/api/attempts/" + Id, game)).StatusCode);   // the game's own sign-in stays
+
+        // speedrun.com down: said so, not "bad key".
+        fake.Down = true;
+        Assert.Equal(HttpStatusCode.BadGateway, (await Bare().PostAsJsonAsync("/api/src/signin", new { key = "goodkey1" })).StatusCode);
+        Assert.All(fake.Keys, k => Assert.Matches("^(goodkey1|goodkey2|badkey)$", k));
+    }
+
+    /// speedrun.com's /api/v1/profile: goodkey1 = Denis, goodkey2 = Other, anything else 403.
+    private sealed class FakeSpeedrun : HttpMessageHandler
+    {
+        public bool Down;
+        public readonly List<string> Keys = new();
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage req, CancellationToken ct)
+        {
+            if (Down) throw new HttpRequestException("down");
+            Assert.Equal("https://www.speedrun.com/api/v1/profile", req.RequestUri.ToString());
+            string key = req.Headers.GetValues("X-API-Key").Single();
+            lock (Keys) Keys.Add(key);
+            string body = key == "goodkey1" ? "{\"data\":{\"id\":\"src-denis\",\"names\":{\"international\":\"Denis\"}}}"
+                        : key == "goodkey2" ? "{\"data\":{\"id\":\"src-other\",\"names\":{\"international\":\"Other\"}}}" : null;
+            return Task.FromResult(body == null ? new HttpResponseMessage(HttpStatusCode.Forbidden)
+                : new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body, Encoding.UTF8, "application/json") });
+        }
+    }
+
+    private Task<HttpResponseMessage> SendWithCookie(HttpMethod method, string path, string cookie, object body)
+    {
+        var req = new HttpRequestMessage(method, path);
+        req.Headers.Add("Cookie", cookie);
+        if (body != null) req.Content = JsonContent.Create(body);
+        return Bare().SendAsync(req);
+    }
+
+    /// The game's sign-in: a code from the token, spent by the page; the session cookie ("name=value").
+    private async Task<string> SignIn(string token)
+    {
+        var req = new HttpRequestMessage(HttpMethod.Post, "/api/runner/signin");
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        var res = await Bare().SendAsync(req);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        string code = (await res.Content.ReadFromJsonAsync<JsonObject>())["code"].GetValue<string>();
+        var signed = await Bare().PostAsJsonAsync("/api/signin", new { code });
+        Assert.Equal(HttpStatusCode.OK, signed.StatusCode);
+        string set = signed.Headers.GetValues("Set-Cookie").Single();
+        Assert.Contains("httponly", set.ToLowerInvariant());
+        Assert.Contains("samesite=lax", set.ToLowerInvariant());
+        return set.Split(';')[0];
+    }
+
+    // The factory's client keeps cookies; these tests send the one they mean.
+    private HttpClient _bare;
+    private HttpClient Bare() => _bare ??= _factory.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions { HandleCookies = false });
+
+    private Task<HttpResponseMessage> GetWithCookie(string path, string cookie)
+    {
+        var req = new HttpRequestMessage(HttpMethod.Get, path);
+        req.Headers.Add("Cookie", cookie);
+        return Bare().SendAsync(req);
     }
 
     // --- security audit (2026-10-04) -------------------------------------------------
@@ -1020,7 +1302,7 @@ public sealed class AttemptTests : IDisposable
     /// site's start code folded at `nonceMs` when there is one (none:
     /// offline).
     private static string FinishedLog(string id, string category, long timerMs, string reason = "finished", string runner = Runner, string report = null,
-                                      string nonce = null, long nonceMs = 300, long endMs = 3100)
+                                      string nonce = null, long nonceMs = 300, long endMs = 3100, bool marks = false)
     {
         var c = new AttemptChain();
         c.Header(id, runner, "Runner", "test", category, "", "h", "seed", new DateTime(2026, 10, 4, 12, 0, 0, DateTimeKind.Utc));
@@ -1030,6 +1312,7 @@ public sealed class AttemptTests : IDisposable
             c.Step(s * 1000L, s * 1000L, true, s, 0, 0);
         }
         if (nonce != null) c.Nonce(nonceMs, nonce);
+        if (marks) { c.Mark(3010, 2400, "cave-enter-cave06", 1); c.Mark(3020, 2800, "cave-exit-cave06", 1); c.Mark(3030, 2900, "cave-enter-cave06", 2); }
         c.End(endMs, reason, timerMs);
         return c.Text + AttemptChain.ReportMarker + "\n" + (report ?? Report());   // a clean report unless given one
     }
@@ -1168,6 +1451,89 @@ public sealed class AttemptTests : IDisposable
         // Back to a draft: gone again.
         await PutCategory("any-normal", "Any% - Normal", "draft");
         Assert.Equal("[]", await _http.GetStringAsync("/api/official"));
+    }
+
+    // T-0292 (author, 2026-10-11 / 2026-12-12): a held-back attempt is judged on arrival but is on no
+    // list; its page opens by the link; the release lists it, with the day it was shown.
+    [Fact]
+    public async Task HeldAttempt_NotOfficial_PageOpensByLink_ReleaseListsIt_AnUnmarkedOneAsToday()
+    {
+        string token = await Register(Runner), other = await Register(Runner2);
+        await PutCategory("any-normal", "Any% - Normal", "published");
+        async Task Up(string t, int n, long timerMs, bool hold, bool started = true, string runner = Runner)
+        {
+            string nonce = null;
+            if (started)
+            {
+                var s = await Post(t, "/api/attempts", JsonContent.Create(new { attempt = AId(n), category = "any-normal", spot = "", hold }));
+                nonce = (await s.Content.ReadFromJsonAsync<JsonObject>())!["nonce"]!.GetValue<string>();
+            }
+            // An attempt started offline has only its log: the mark rides in the query.
+            Assert.Equal(HttpStatusCode.OK, (await Post(t, "/api/attempts/" + AId(n) + "/log" + (!started && hold ? "?hold=1" : ""),
+                new StringContent(FinishedLog(AId(n), "any-normal", timerMs, "finished", runner, null, nonce), Encoding.UTF8, "text/plain"))).StatusCode);
+        }
+        string Ids() => string.Join(",", JsonNode.Parse(_http.GetStringAsync("/api/official").Result)!.AsArray()[0]!["runs"]!.AsArray().Select(r => (string)r!["id"]));
+        async Task<JsonObject> Held(string t)
+        {
+            var m = new HttpRequestMessage(HttpMethod.Get, "/api/held");
+            if (t != null) m.Headers.Authorization = new AuthenticationHeaderValue("Bearer", t);
+            var r = await _http.SendAsync(m);
+            return r.StatusCode == HttpStatusCode.OK ? await r.Content.ReadFromJsonAsync<JsonObject>() : null;
+        }
+
+        await Up(token, 1, 2_000, hold: true);                      // held, started online
+        await Up(token, 2, 2_500, hold: false);                     // as today
+        await Up(other, 3, 2_800, hold: false, runner: Runner2);    // another runner's, as today
+        Assert.Equal(AId(2) + "," + AId(3), Ids());                 // the held one, though fastest, is not listed
+
+        // Its page opens by the link (a finished attempt is public), says it is held, and no date yet.
+        var view = await _http.GetFromJsonAsync<JsonObject>("/api/attempts/" + AId(1));
+        Assert.True((bool)view!["held"]!);
+        Assert.Null(view["heldUntil"]);
+        Assert.Equal("green", (string)view["verdict"]);             // judged on arrival, as any
+        Assert.False((bool)(await _http.GetFromJsonAsync<JsonObject>("/api/attempts/" + AId(2)))!["held"]!);
+        Assert.Equal(HttpStatusCode.OK, (await _http.GetAsync("/attempt/" + AId(1))).StatusCode);
+
+        // The admins' approvals list tags a held amber one (a late start code) and not an unheld one.
+        foreach (var (n, hold) in new[] { (5, true), (6, false) })
+        {
+            string nonce5 = (await (await Post(token, "/api/attempts", JsonContent.Create(new { attempt = AId(n), category = "any-normal", spot = "", hold })))
+                .Content.ReadFromJsonAsync<JsonObject>())!["nonce"]!.GetValue<string>();
+            Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts/" + AId(n) + "/log", new StringContent(
+                FinishedLog(AId(n), "any-normal", 600, nonce: nonce5, nonceMs: 31_000, endMs: 31_100), Encoding.UTF8, "text/plain"))).StatusCode);
+        }
+        var approvals = (await AdminGet("/api/admin/attempts/approvals")).AsArray();
+        Assert.Equal(new[] { AId(5), AId(6) }, approvals.Select(x => (string)x!["id"]).OrderBy(x => x));
+        Assert.All(approvals, x => Assert.Equal((string)x!["id"] == AId(5), (bool)x["held"]!));
+
+        // An attempt started offline: the log's ?hold=1 holds it too.
+        await Up(token, 4, 2_100, hold: true, started: false);
+        Assert.Equal(AId(2) + "," + AId(3), Ids());
+        Assert.True((bool)(await _http.GetFromJsonAsync<JsonObject>("/api/attempts/" + AId(4)))!["held"]!);
+
+        // The count: the runner's own, the token's.
+        Assert.Null(await Held(null));
+        var counts = await Held(token);
+        Assert.Equal((0, 3), ((int)counts!["runs"]!, (int)counts["attempts"]!));
+        Assert.Equal((0, 0), ((int)(await Held(other))!["runs"]!, (int)(await Held(other))!["attempts"]!));
+
+        // The release is the runner's: the other runner's releases nothing of theirs.
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Post(null, "/api/held/release", new StringContent(""))).StatusCode);
+        var none = await (await Post(other, "/api/held/release", new StringContent(""))).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal(0, (int)none!["attempts"]!);
+        Assert.Equal(AId(2) + "," + AId(3), Ids());
+
+        var rel = await (await Post(token, "/api/held/release", new StringContent(""))).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal((0, 3), ((int)rel!["runs"]!, (int)rel["attempts"]!));
+        // The cached official list moves at once: the released ones are on it, fastest first.
+        Assert.Equal(AId(1) + "," + AId(3), Ids());
+        var after = await _http.GetFromJsonAsync<JsonObject>("/api/attempts/" + AId(1));
+        Assert.False((bool)after!["held"]!);
+        Assert.EndsWith("Z", (string)after["heldUntil"]);
+        Assert.Equal((0, 0), ((int)(await Held(token))!["runs"]!, (int)(await Held(token))!["attempts"]!));
+        // Again: nothing left to release.
+        var again = await (await Post(token, "/api/held/release", new StringContent(""))).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal(0, (int)again!["attempts"]!);
     }
 
     // T-0484 (checker revise): an approved attempt stays on the admin list however many newer runs
@@ -1314,6 +1680,38 @@ public sealed class AttemptTests : IDisposable
             Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
             try { Directory.Delete(dir, true); } catch { }
         }
+    }
+
+    [Fact]
+    public async Task MarksTxt_GreenFinished_Served_ETag304_OthersRefused()
+    {
+        string token = await Register(Runner);
+        // A finished green attempt with marks.
+        Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts/" + AId(1) + "/log",
+            new StringContent(FinishedLog(AId(1), "any-normal", 2_000, nonce: await StartOnline(token, AId(1), "any-normal"), marks: true), Encoding.UTF8, "text/plain"))).StatusCode);
+        var r = await _http.GetAsync("/api/attempts/" + AId(1) + "/marks.txt");
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        Assert.StartsWith("text/plain", r.Content.Headers.ContentType!.MediaType);
+        var marks = RunMarks.Parse(await r.Content.ReadAsStringAsync())!;
+        Assert.Equal(3, marks.Count);
+        Assert.Equal(2800, RunMarks.TimeOf(marks, "cave-exit-cave06", 1));
+        Assert.Equal(2900, RunMarks.TimeOf(marks, "cave-enter-cave06", 2));
+        var again = new HttpRequestMessage(HttpMethod.Get, "/api/attempts/" + AId(1) + "/marks.txt");
+        again.Headers.TryAddWithoutValidation("If-None-Match", r.Headers.ETag!.ToString());
+        Assert.Equal(HttpStatusCode.NotModified, (await _http.SendAsync(again)).StatusCode);
+
+        // A log from before marks: the header alone.
+        Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts/" + AId(2) + "/log",
+            new StringContent(FinishedLog(AId(2), "any-normal", 2_000, nonce: await StartOnline(token, AId(2), "any-normal")), Encoding.UTF8, "text/plain"))).StatusCode);
+        Assert.Empty(RunMarks.Parse(await _http.GetStringAsync("/api/attempts/" + AId(2) + "/marks.txt"))!);
+
+        // Not finished, offline (amber, unapproved), unknown, not an id: refused.
+        Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts/" + AId(3) + "/log",
+            new StringContent(FinishedLog(AId(3), "any-normal", 2_000, reason: "reset", nonce: await StartOnline(token, AId(3), "any-normal"), marks: true), Encoding.UTF8, "text/plain"))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts/" + AId(4) + "/log",
+            new StringContent(FinishedLog(AId(4), "any-normal", 2_000, marks: true), Encoding.UTF8, "text/plain"))).StatusCode);
+        foreach (string id in new[] { AId(3), AId(4), AId(9), "nope" })
+            Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/attempts/" + id + "/marks.txt")).StatusCode);
     }
 
     [Fact]
@@ -1534,6 +1932,24 @@ public sealed class AttemptTests : IDisposable
         return r;
     }
 
+    // --- T-0453: a category that names a spot ------------------------------
+
+    private static readonly string StateA = new string('a', 64), StateB = new string('b', 64);
+
+    private static RunCategory SpotCategory(string spot = "s-0123456789ab", string startHash = null) =>
+        new() { Id = "glitched-cave", Name = "Cave run", Version = 1, Status = "published", Spot = spot, StartHash = startHash ?? StateA, AntiSplice = true };
+
+    private static AttemptChain.Replay FromSpot(string spotId, string state)
+    {
+        var c = new AttemptChain();
+        c.Header(Id, Runner, "Runner", Since, "glitched-cave", spotId, state, "seed", new DateTime(2026, 12, 12, 12, 0, 0, DateTimeKind.Utc));
+        c.Step(0, -1, true, 0, 0, 0);
+        c.End(1000, "finished", 900);
+        var r = AttemptChain.Read(c.Text + AttemptChain.ReportMarker + "\n");
+        Assert.Null(r.Error);
+        return r;
+    }
+
     private static RunCategory HundredCategory() =>
         new() { Id = "hundred", Name = "100%", Version = 1, Status = "published", Start = RunCategory.StartNewGame,
                 EndEvent = "end-button-crash", Requires = RunCategory.RequiresHundred };
@@ -1554,6 +1970,111 @@ public sealed class AttemptTests : IDisposable
         var (verdict, why) = Attempts.Overall("green", new string[0], "", new HashSet<(string, string)>(), cat, null, Attempts.OffRule(HundredRun("1 missing: Map"), cat));
         Assert.Equal("red", verdict);
         Assert.Contains(why, w => w.Contains("1 missing - Map"));
+    }
+
+    [Fact]
+    public void SpotRule_TheCategorysSpotAndStartHash_NothingToSay()
+    {
+        Assert.Empty(Attempts.SpotRule(FromSpot("s-0123456789ab", StateA), SpotCategory()));
+        Assert.Empty(Attempts.SpotRule(FromSpot("s-0123456789ab", StateA.ToUpperInvariant()), SpotCategory()));
+    }
+
+    [Fact]
+    public void SpotRule_AnotherSpot_NoState_AnotherState_OrNoStartHash_AreRed()
+    {
+        string other = Assert.Single(Attempts.SpotRule(FromSpot("s-ffffffffffff", StateA), SpotCategory()));
+        Assert.Equal("The attempt did not start from Cave run's spot (it started from spot s-ffffffffffff), so it does not count for Cave run.", other);
+        Assert.Contains("started from no spot", Assert.Single(Attempts.SpotRule(FromSpot("", StateA), SpotCategory())));
+        Assert.Contains("does not say which start state", Assert.Single(Attempts.SpotRule(FromSpot("s-0123456789ab", ""), SpotCategory())));
+        Assert.Contains("not Cave run's", Assert.Single(Attempts.SpotRule(FromSpot("s-0123456789ab", StateB), SpotCategory())));
+        Assert.Contains("not Cave run's", Assert.Single(Attempts.SpotRule(FromSpot("s-0123456789ab", "1234abcd"), SpotCategory())));   // an old 8-digit hash
+        // No official start set yet: nothing counts, whatever the log says.
+        Assert.Equal("Cave run has no official start yet, so no attempt counts for it.",
+                     Assert.Single(Attempts.SpotRule(FromSpot("s-0123456789ab", StateA), SpotCategory(startHash: ""))));
+    }
+
+    [Fact]
+    public void SpotRule_NoSpot_OrANewGameCategory_NotJudged()
+    {
+        Assert.Empty(Attempts.SpotRule(FromSpot("s-ffffffffffff", "x"), SpotCategory("")));
+        var newGame = NewGameCategory();
+        newGame.Spot = "s-0123456789ab";
+        Assert.Empty(Attempts.SpotRule(FromSpot("s-ffffffffffff", "x"), newGame));
+        Assert.Empty(Attempts.SpotRule(FromSpot("s-ffffffffffff", "x"), null));
+    }
+
+    [Fact]
+    public void StartHash_ReadAndWritten_AWrongOneRefused()
+    {
+        var c = RunCategory.Parse(SpotCategory(startHash: StateA).Format())[0];
+        Assert.Equal(StateA, c.StartHash);
+        Assert.Contains("starthash = " + StateA, c.Format());
+        Assert.Equal(StateB, RunCategory.Parse("[category]\nid = x\nname = X\nstarthash = " + StateB.ToUpperInvariant() + "\n")[0].StartHash);
+        var bad = RunCategory.Parse("[category]\nid = x\nname = X\nstarthash = 1234abcd\n")[0];
+        Assert.Equal("", bad.StartHash);
+        Assert.Contains(bad.Refused, w => w.StartsWith("starthash"));
+        Assert.DoesNotContain("starthash", SpotCategory(startHash: "").Format());
+    }
+
+    [Fact]
+    public void SpotRule_JudgedWhenTheLogArrives_AndOnTheAttemptsPage_OnlyTheOfficialStartIsOnTheBoard()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "forest-site-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var store = new Store(dir);
+            var categories = new Categories(store, () => Issued);
+            Assert.Null(categories.Save("glitched-cave", SpotCategory().Format(), "admin").error);
+            var a = new Attempts(store, dir, () => Issued, categories);
+            const string spot = "s-0123456789ab";
+            // A runner's capture uploaded under the spot's id with its own state proves nothing.
+            var forged = new SavestateFile { Name = "cave", Level = "TheForest", Data = "edited" };
+            var copy = new Segment { Id = spot, Name = "Cave", StartState = forged.StateHash() };
+            var cb = new StringBuilder();
+            SegmentFormat.WriteSegment(cb, copy, "\n");
+            store.SeeRoute(spot, "copy", copy.Name, "", cb.ToString(), true);
+
+            var rep = new RunReport { Attempt = 1, Started = "Normal", PluginVersion = Since, GameHash = RunReport.KnownGameHashes[0], Difficulty = "Normal",
+                                      Category = "glitched-cave", CategoryVersion = 1 };
+            string report = rep.Format();
+            string Log(string id, string spotId, string hash, string runner = Runner)
+            {
+                var c = new AttemptChain();
+                c.Header(id, runner, "Runner", Since, "glitched-cave", spotId, hash, "seed", new DateTime(2026, 12, 12, 12, 0, 0, DateTimeKind.Utc));
+                string nonce = System.Text.Json.JsonSerializer.SerializeToNode(a.Start(runner, id, "glitched-cave", spotId).Body)!["nonce"]!.GetValue<string>();
+                c.Step(0, 0, true, 0, 0, 0, 0);
+                c.Nonce(300, nonce);
+                c.Step(1000, 1000, true, 0, 0, 0, 1000);
+                c.Step(2000, 2000, true, 0, 0, 0, 2000);
+                c.End(2500, "finished", 2500);
+                return c.Text + AttemptChain.ReportMarker + "\n" + report;
+            }
+            JsonNode Json(object o) => System.Text.Json.JsonSerializer.SerializeToNode(o);
+            string Verdict(object o) => Json(o)!["verdict"]!.GetValue<string>();
+            string[] Why(JsonNode n) => n!["why"]!.AsArray().Select(x => x!.GetValue<string>()).ToArray();
+
+            Assert.Equal("green", Verdict(a.Log(Runner, AId(1), Log(AId(1), spot, StateA)).Body));
+            var elsewhere = a.Log(Runner, AId(2), Log(AId(2), "s-ffffffffffff", StateA));
+            Assert.Equal("red", Verdict(elsewhere.Body));
+            Assert.Contains(Why(Json(elsewhere.Body)), w => w.StartsWith("The attempt did not start from Cave run's spot"));
+            Assert.Equal("red", Verdict(a.Log(Runner2, AId(3), Log(AId(3), spot, forged.StateHash(), Runner2)).Body));
+
+            var view = Json(a.View(AId(2)));
+            Assert.Equal("red", view!["verdict"]!.GetValue<string>());
+            Assert.Contains(Why(view), w => w.StartsWith("The attempt did not start from Cave run's spot"));
+            Assert.Equal("green", Verdict(a.View(AId(1))));
+            Assert.Equal("red", Verdict(a.View(AId(3))));
+            Assert.Equal(1, Json(a.Official())!.AsArray().Single()!["count"]!.GetValue<int>());
+
+            // The admin takes the start hash off (a new category version): the attempt names version 1, still judged by it.
+            Assert.Null(categories.Save("glitched-cave", SpotCategory(startHash: "").Format(), "admin").error);
+            Assert.Equal("green", Verdict(a.View(AId(1))));
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            try { Directory.Delete(dir, true); } catch { }
+        }
     }
 
     [Fact]

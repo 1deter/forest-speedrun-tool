@@ -488,7 +488,9 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   (`.foseg`, community, later the website) are comparisons only, never in
   your PB / golds; only the same route compares.
   The id is a **hash of the Steam id** (a plain one links to the Steam
-  profile from public files); non-Steam copies get a random id. Community
+  profile from public files); non-Steam copies get a random id.
+  **Superseded (T-0478, author 2026-11-17, *Refactor and race build*):**
+  a random id per install; the site moves an existing runner's rows once. Community
   spots: **approved by the author for now**, runner-managed and hands-off
   later. Run uploads: off until the website is live, **automatic** after
   (author, 2026-09-27). Spots stay curated in the repo; runs go to the site.
@@ -653,7 +655,8 @@ working on the site - i'm pretty excited to see what can be done").
   `forestoverlay-runner|steam:<steamid64>` (`Game/RunnerIdentity`) - a
   plain Steam id would link to the profile from public files. A rename
   must never split one runner in two: show the name from their newest run.
-  Non-Steam copies carry a random `r-` id from the config.
+  Non-Steam copies carry a random `r-` id from the config. (Superseded:
+  every copy's id is random since T-0478.)
 - **Only the same route compares:** key runs on segment id + route
   fingerprint (`Segment.RouteFingerprint`). A spot edited after publishing
   gets a new fingerprint; old runs show under "older version", never mixed.
@@ -939,7 +942,8 @@ Addendum has the reasoning). The work is tasks T-0456..T-0483, titled
 - **Extra game bindings are allowed in runs** as long as one input does
   not drive several actions (T-0462); no report line.
 - **Official boards list green only**; amber by a moderator's hand.
-- **Privacy:** nothing is sent until the runner says yes once; reports are
+- **Privacy:** no run or attempt is sent until the runner says yes once
+  (the one-time id move goes out regardless, T-0651); reports are
   private until shared; Discord posts are the runner's choice, off by
   default; a runner id that cannot be traced to Steam, current data kept
   if the move is cheap.
@@ -995,7 +999,7 @@ Module kinds (T-0465):
 
 | Kind | Modules |
 |---|---|
-| Core | MainWindow, Update, Settings, RunInfo, Inventory (its item caps / logs / fast build move out in T-0470), Collectibles, RunUpload, RunMode, InputOverlay, GameControls, GameFixes (new, T-0458), RunTimer (new, T-0467), DeathReload (the Deaths tab and Reload save on death; split out in T-0554) |
+| Core | MainWindow, Update, Settings, RunInfo, Inventory (its item caps / logs / fast build move out in T-0470), Collectibles, RunUpload, RunMode, InputOverlay, GameControls, GameFixes (new, T-0458), RunTimer (new, T-0467), DeathReload (the Deaths tab and Reload save on death; split out in T-0554), DisplayMode (borderless windowed, display only, T-0587) |
 | Practice | Practice, Savestate, PracticeRun (what is left after T-0467), Deaths (DeathModule: revive, god mode, no stagger, in place - the Deaths tab's practice half), Community, Tas (built in the Dev configuration only, 2026-12-04), Map, Paint, DebugView (freecam; its trajectory preview is drawn by the Developer tab, Dev build only) |
 | Dev | Bridge, Dump, Explorer, Qa, LiveLink, Developer (with the trajectory preview and TAS, 2026-12-04), the dev profilers and census (AllocationTracker, GameProfiler, MemoryCensus, LoadTiming) - all in the Dev build only (T-0472); Bridge, Qa, LiveLink, Developer and Tas build into the practice file's Dev build, the rest into the Dev run file (T-0474). The self-measurement (PerfMonitor, StallWatch, FrameTimer) ships |
 
@@ -1357,6 +1361,11 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   runs overnight (driver on Opus, medium), with an hourly watchdog that
   resumes it after a usage-limit stop. Re-measure with `agent-cost.py`
   after a week.
+- **Fable as the advisor** (author, 2026-12-12): sessions consult
+  `forest-advisor` (Fable, high, read-only) for design decisions, UX
+  calls, architecture choices and reviews only - not for routine build /
+  fix work, and never from the unattended loop or chain. It recommends;
+  the author still decides (router rule 16).
 - **The fullscreen menu as built** (author, 2026-12-11, T-0622 mock
   revisions 1-10; `docs/mocks/T-0622.html` rev 10 okayed, with THEM
   before the pick on a board run's splits). The frame:
@@ -1497,6 +1506,14 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   list, best match first, each event's group in grey at the right (rev 2
   okayed). Event splits keep both the
   generic and the per-item events (inbox I-0054).
+- **No game hotkeys while the window is open** (author, 2026-12-13, T-0512:
+  typing T in a filter line restarted the checkpoint): with the overlay's
+  window open only its own keys fire (open / close, search, a tab, hide
+  the overlay); nothing that acts on the game or the run. While text goes
+  into a box or a filter line (the live session's reply box too, window
+  open or not), no key that types fires at all
+  (`Data/HotkeyGate`). QA mark and dump also still fire: the maker's pick
+  (they only write a note or a file), not the author's.
 - **The Runs tab's divider and an empty board** (author, 2026-12-12,
   inbox I-0025; `docs/mocks/empty-board.html` rev 3 okayed): the
   vertical divider between the board and the picked run meets the
@@ -1584,6 +1601,32 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   speedrun.com name, so the runner name field goes for them. How the
   site proves the account is theirs is found from speedrun.com's API
   first (T-0639); it goes with the runner id rework (T-0478).
+  **Identity** (author, 2026-12-12, on Claude's proposal): the random
+  runner id (T-0478) stays the site's key for every runner; the link says
+  "this id is speedrun.com user X" and a linked runner shows under that
+  name, one row across installs; an unlinked one keeps the in-game name.
+- **Private attempts and secret runs** (author, 2026-12-12, T-0650 /
+  T-0292): a finished attempt is public as before; a reset, closed or
+  unfinished one is seen only by its runner (and admins). Secret runs
+  are the hold back switch (T-0292, its design answered 2026-10-11):
+  attempts still upload live for the evidence, stay off every list and
+  Discord until the runner releases them, with their own dates.
+- **Runner sign-in on the site** (author, 2026-12-12, T-0652; chosen over
+  a key in the link and over no browser view): a runner opens their own
+  private attempts in a browser signed in as them. Claude's pick of the
+  how: the game's Settings > Network > *Sign in on the website* opens a
+  one-time link (2 minutes), no password.
+  **Plus an optional speedrun.com key** (author, 2026-12-12, T-0653, after
+  weighing that the key acts for the runner on speedrun.com's API and that
+  speedrun.com has no OAuth): a game-signed-in browser links the account
+  by pasting the key once; any browser then signs in with the key. The
+  site checks it with speedrun.com once and never stores or logs it.
+  Later idea: automatic speedrun.com submission from the game, the key
+  kept in the runner's own settings (inbox).
+- **The id move goes out even with sending off** (author, 2026-12-12,
+  I-0059): a runner who uploaded before T-0478 and has both sends off
+  still makes the one rekey request (it carries only the new random id),
+  so their old Steam-linked id leaves the site.
 - **Unattended runs keep going** (author, 2026-12-12: "pump out as much
   work as it can while I'm away"): a round that parks a question for the
   author no longer counts toward the loop's or the chain's no-progress
@@ -1600,6 +1643,16 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   inventory and the survival book stay v1 work ("the end game tool for
   runners"). New tasks are checked against the open list before filing,
   so the list does not fill with duplicates.
+- **A run-spot category's start** (T-0453, 2026-12-12; a reading of the
+  decisions above by the design thread, *not* a new answer from the author
+  - for the author's next review): the only start a `spot =` category's
+  attempt counts from is the category's linked official run spot (a spot
+  with a run category and the game's own save, set by a signed-in admin
+  and accepted by the site; *Run starts through the game's own load*,
+  *Run spots are configured only in the run file*). The site holds it as
+  the category's `starthash` (that save's SHA-256), set by an admin until
+  T-0598's accept step sets it. Runners' captures and copies on the site
+  never count; a spot category with no `starthash` counts nothing.
 - **Inventory frame cap lifted in both files, on by default; verified
   patches lose their switch** (author, 2026-12-12, T-0517): the lift of
   the inventory's 60 fps cap goes in the run file, so it is active with

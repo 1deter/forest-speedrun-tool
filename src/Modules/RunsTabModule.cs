@@ -44,7 +44,7 @@ namespace ForestOverlay.Modules
             // The board data (T-0545 slice 2): the site's board per category + difficulty + view.
             Boards = new CategoryBoardClient(ctx,
                 delegate { return _upload != null ? _upload.SiteUrl : null; },
-                delegate { return _timer != null ? _timer.RunnerIdNow() : ""; },
+                delegate { return _timer != null ? _timer.SiteRunnerIdNow() : ""; },
                 delegate { return _upload != null && _upload.SendOn; });
         }
 
@@ -72,7 +72,7 @@ namespace ForestOverlay.Modules
             if (_own == null)
             {
                 if (_timer == null || _timer.Store == null) return null;
-                _own = new OwnRunsReader(_timer.Store, delegate { return _timer.RunnerIdNow(); }, OwnFromTimer,
+                _own = new OwnRunsReader(_timer.Store, delegate { return _timer.RunnerIdNow(); }, delegate { return _timer.PreviousRunnerIdNow(); }, OwnFromTimer,
                                          delegate { return _timer.FinishedRuns; },
                                          delegate(string why) { Ctx.Log.LogWarning("Runs tab: own runs not read - " + why + "."); });
             }
@@ -148,17 +148,17 @@ namespace ForestOverlay.Modules
             return _runMode != null ? _runMode.DrawSection(0f, w) + 4f : 0f;
         }
 
-        /// The section's open dropdown menu, drawn last on the page (T-0583).
-        public void DrawModeMenu(float viewTop, float viewBottom)
+        /// Run mode's open category list, drawn last over the page (T-0512, T-0583).
+        public void DrawModeMenus(float top, float bottom)
         {
-            if (_runMode != null) _runMode.DrawCategoryMenu(viewTop, viewBottom);
+            if (_runMode != null) _runMode.DrawCategoryMenu(top, bottom);
         }
 
         /// The upload section (closed behind its header until opened) from `y`;
         /// returns the y below it.
         public float DrawUploadSection(float y, float w)
         {
-            bool open = _upload != null && UiKit.Section(0f, ref y, w, "runs.upload", TextUpload, null, TipUpload, false);
+            bool open = _upload != null && UiKit.Section(0f, ref y, w, "runs.upload", TextUpload, _upload != null ? _upload.HoldSummary : null, TipUpload, false);
             if (open)
             {
                 y = _upload.DrawSection(y, w);

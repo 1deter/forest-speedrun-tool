@@ -559,7 +559,7 @@ namespace ForestOverlay.Modules
             if (!ReferenceEquals(_youFor, b) || _youVer != b.Version)
             {
                 _youFor = b; _youVer = b.Version;
-                _ownId = _timer != null ? _timer.RunnerIdNow() ?? "" : "";
+                _ownId = _timer != null ? _timer.SiteRunnerIdNow() ?? "" : "";
                 _you = RunsBoard.FindYou(b.Data, _ownId);
             }
             return _you;
@@ -1219,6 +1219,7 @@ namespace ForestOverlay.Modules
             {
                 _upload.RefreshText();
                 y += DimText(0, y, w, _upload.StatusContent) + 2f;
+                y = _upload.DrawHold(y, w);
             }
             if (_problems != null)
             {

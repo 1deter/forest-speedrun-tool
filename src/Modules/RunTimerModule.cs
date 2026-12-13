@@ -138,6 +138,13 @@ namespace ForestOverlay.Modules
         private System.Func<Segment, float, RunModeOutcome> _finished;
         long IRunTimer.TimerMs() { return TimerMsNow(); }
         long IRunTimer.TimedLoadMs() { return TimedLoadMsNow(); }
+        void IRunTimer.RecordMark(RunMark mark)
+        {
+            Attempt cur = Run.Recorder.Current;
+            if (Run.Recorder.State == RunRecorder.RunState.Running && cur != null && cur.Marks.Count < RunMarkLog.Cap) cur.Marks.Add(mark);
+        }
+        private System.Action _beforeFinish;
+        System.Action IRunTimer.BeforeFinish { get { return _beforeFinish; } set { _beforeFinish = value; } }
         System.Action<int, float> IRunTimer.SplitReached { get { return _splitReached; } set { _splitReached = value; } }
         System.Func<Segment, float, RunModeOutcome> IRunTimer.Finished { get { return _finished; } set { _finished = value; } }
 
@@ -176,6 +183,9 @@ namespace ForestOverlay.Modules
                 _upload.CurrentSegment = SegmentForUpload;
                 _upload.SavedRunTexts = SavedRunsForUpload;
                 _upload.RunnerIdNow = RunnerIdNow;
+                _upload.PreviousRunnerIdNow = PreviousRunnerIdNow;
+                _upload.NewRunnerId = LocalRunnerId;
+                _upload.NewRunnerIdTaken = delegate { _localRunnerId.Value = RunnerIdentity.RandomRunnerId(); };
                 _upload.RunnerNameNow = RunnerNameNow;
             }
 
@@ -195,7 +205,8 @@ namespace ForestOverlay.Modules
         public override void RegisterHotkeys(HotkeyMap map)
         {
             map.Add("run.manualSplit", KeyCode.F12, "Manual split / finish", ManualAdvance);
-            map.Add("run.abort", KeyCode.LeftBracket, "Abort run", AbortRun);
+            // Held past the threshold into the attempt, red ring (T-0516).
+            map.AddHeld("run.abort", KeyCode.LeftBracket, "Abort run", AbortRun, TimerMsNow, true);
             map.Add("run.cycleComparison", KeyCode.None, "Splits: next comparison", CycleComparison);
         }
 
@@ -244,12 +255,13 @@ namespace ForestOverlay.Modules
             if (s == null) return null;
             List<string> texts = Store.RunTexts(s.Id);
             if (texts == null) return null;
-            string own = RunnerIdNow();
+            string own = RunnerIdNow(), previous = PreviousRunnerIdNow();
             List<string> mine = new List<string>(texts.Count);
             string name = RunnerNameNow();
             for (int i = 0; i < texts.Count; i++)
-                if (AttemptOwners.IsOwn(AttemptOwners.RunnerIdOf(texts[i]), own))
-                    mine.Add(AttemptFormat.WithRunner(texts[i], own, name));   // an old one: name it, as an export does
+                if (AttemptOwners.IsOwn(AttemptOwners.RunnerIdOf(texts[i]), own, previous))
+                    // an old one: name it, as an export does; one under the Steam-id hash: the current id (T-0478)
+                    mine.Add(AttemptFormat.WithRunner(AttemptOwners.Restamp(texts[i], previous, own), own, name));
             return mine;
         }
 
@@ -383,12 +395,12 @@ namespace ForestOverlay.Modules
         {
             _l.Dropping(DropKind.Abort);
             RecordUnfinished("aborted");
-            bool rearm = Run.AbortByRunner(_l.PracticeOn);
+            AbortOutcome outcome = Run.AbortByRunner(_l.PracticeOn);
             HasDelta = false;
             _l.Dropped(DropKind.Abort);
             Status = "aborted";
 
-            if (!rearm)
+            if (outcome == AbortOutcome.Ended)
             {
                 Status = OfficialAbortedText;
                 Ctx.Notice.Show(OfficialAbortedText, 6f);
@@ -396,10 +408,20 @@ namespace ForestOverlay.Modules
                                 "is not armed again; a new game starts the next run.");
                 return;
             }
+            if (outcome == AbortOutcome.Over)
+            {
+                // Finished, or aborted before (T-0647): nothing to abort.
+                Status = OfficialOverText;
+                Ctx.Notice.Show(OfficialOverText, 6f);
+                Ctx.Log.LogInfo("Run '" + (Segment != null ? Segment.Id : "?") + "': abort key with no run going - nothing aborted; " +
+                                "a new game starts the next run.");
+                return;
+            }
             if (Segment != null) ArmRun("abort");
         }
 
         private const string OfficialAbortedText = "Run aborted. The next run starts with a new game.";
+        private const string OfficialOverText = "The run is over. The next run starts with a new game.";
 
         /// A reload on death ends the running attempt (IRunTimer): the
         /// runner's abort, with its own cause.
@@ -705,6 +727,11 @@ namespace ForestOverlay.Modules
 
         private void FinishRun()
         {
+            if (_beforeFinish != null && Run.Recorder.State == RunRecorder.RunState.Running)
+            {
+                try { _beforeFinish(); }
+                catch (System.Exception e) { Ctx.Log.LogWarning("Run timer: the before-finish listener failed: " + e.Message); }
+            }
             Attempt done = Run.Finish();
             if (done == null) { Status = "no run in progress"; return; }
             _l.RunFinishing(done);
@@ -759,7 +786,7 @@ namespace ForestOverlay.Modules
             List<Attempt> all = Store.LoadAll(s.Id);
             // Other runners' attempts (an imported .foseg) compare, never
             // count (Data/AttemptOwners, v0.24.190).
-            string own = RunnerIdNow();
+            string own = RunnerIdNow(), previous = PreviousRunnerIdNow();
             List<Attempt> others = new List<Attempt>();
 
             for (int i = 0; i < all.Count; i++)
@@ -773,7 +800,7 @@ namespace ForestOverlay.Modules
                     continue;
                 }
 
-                if (AttemptOwners.IsOwn(all[i].RunnerId, own)) Attempts.Add(all[i]);
+                if (AttemptOwners.IsOwn(all[i].RunnerId, own, previous)) Attempts.Add(all[i]);
                 else others.Add(all[i]);
             }
             // The practice file clears another segment's lines and failure,
@@ -782,7 +809,7 @@ namespace ForestOverlay.Modules
             int otherRunners = _l.AttemptsLoaded(s, others);
             _l.AttemptsChanged();
             Started = Mathf.Max(Store.Started(s.Id), Attempts.Count);
-            LoadPlaytime(s.Id, all, own);
+            LoadPlaytime(s.Id, all, own, previous);
 
             Ctx.Log.LogInfo("Loaded " + Attempts.Count + " attempt(s) for " + s.Id +
                             (others.Count > 0 ? ", " + others.Count + " by other runners (" + otherRunners + " runner(s), comparisons only)" : "") +

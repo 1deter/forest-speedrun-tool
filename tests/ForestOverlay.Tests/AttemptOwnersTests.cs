@@ -27,6 +27,35 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void OwnIncludesTheIdBeforeTheMove()   // T-0478: attempts under the Steam-id hash stay the runner's
+        {
+            Assert.True(AttemptOwners.IsOwn("r-old", "r-new", "r-old"));
+            Assert.True(AttemptOwners.IsOwn("r-new", "r-new", "r-old"));
+            Assert.True(AttemptOwners.IsOwn("", "r-new", "r-old"));
+            Assert.False(AttemptOwners.IsOwn("r-maks", "r-new", "r-old"));
+            Assert.False(AttemptOwners.IsOwn("r-maks", "r-new", null));
+            Assert.False(AttemptOwners.IsOwn("r-maks", "r-new", ""));
+        }
+
+        [Fact]
+        public void RestampMovesOnlyTheOldIdsRunnerLines()
+        {
+            string bundle = "forest-segment 1\n[attempt]\nrunner|r-old|Me\nd|1\n[attempt]\nrunner|r-maks|maks\nd|2\n" +
+                            "[attempt]\r\nrunner|r-old|Me\r\nnote|runner|r-old|kept\n";
+            string moved = AttemptOwners.Restamp(bundle, "r-old", "r-new");
+            Assert.Equal("forest-segment 1\n[attempt]\nrunner|r-new|Me\nd|1\n[attempt]\nrunner|r-maks|maks\nd|2\n" +
+                         "[attempt]\r\nrunner|r-new|Me\r\nnote|runner|r-old|kept\n", moved);
+            // Nothing to do: the same string back.
+            string other = "runner|r-maks|maks\n";
+            Assert.Same(other, AttemptOwners.Restamp(other, "r-old", "r-new"));
+            Assert.Same(other, AttemptOwners.Restamp(other, null, "r-new"));
+            Assert.Same(other, AttemptOwners.Restamp(other, "r-maks", "r-maks"));
+            // A prefix of an id is not that id.
+            Assert.Equal("runner|r-older|x", AttemptOwners.Restamp("runner|r-older|x", "r-old", "r-new"));
+            Assert.Equal("runner|r-new|x", AttemptOwners.Restamp("runner|r-old|x", "r-old", "r-new"));   // no newline at the end
+        }
+
+        [Fact]
         public void EachOtherRunnersBestFastestFirst()
         {
             List<Attempt> others = new List<Attempt>

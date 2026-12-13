@@ -8,8 +8,8 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     // Data files that ship inside the DLL.
     //
-    // The 100% checklist and the community spot sets used to reach the
-    // config folder only through scripts/deploy.ps1. Anyone who installed
+    // The 100% checklist (and once the community spot sets) used to reach
+    // the config folder only through scripts/deploy.ps1. Anyone who installed
     // the way the README says - drop ForestOverlay.dll into plugins - got
     // an empty 100% tab and no explanation. Embedding them means every
     // install path (manual, auto-update, a future patcher) carries the
@@ -41,6 +41,13 @@ namespace ForestOverlay.Data
             }
             catch (Exception) { return null; }
         }
+
+        /// Files the plugin once shipped and no longer does (the author,
+        /// 2026-12-12: the shared spot files contributed by pull request
+        /// went). Removed from the config folder when they hold nothing
+        /// but comments - the shipped copy never had a spot; a runner who
+        /// wrote lines into it keeps it (read by the legacy spot import).
+        private static readonly string[] Retired = { "locations/community-spots.txt" };
 
         public static void Install(string configDirectory, IDataLog log)
         {
@@ -79,7 +86,41 @@ namespace ForestOverlay.Data
                 }
             }
 
-            log.LogInfo("Shipped data: " + written + " file(s) written, " + current + " already current.");
+            int removed = RemoveRetired(configDirectory, log);
+            log.LogInfo("Shipped data: " + written + " file(s) written, " + current + " already current" +
+                        (removed > 0 ? ", " + removed + " retired file(s) removed." : "."));
+        }
+
+        /// Deletes each Retired file that holds only blank and comment
+        /// lines; returns how many went.
+        public static int RemoveRetired(string configDirectory, IDataLog log)
+        {
+            int removed = 0;
+            for (int i = 0; i < Retired.Length; i++)
+            {
+                string target = Path.Combine(configDirectory, Retired[i].Replace('/', Path.DirectorySeparatorChar));
+                try
+                {
+                    if (!File.Exists(target) || !OnlyComments(File.ReadAllLines(target))) continue;
+                    File.Delete(target);
+                    removed++;
+                }
+                catch (Exception ex)
+                {
+                    log.LogWarning("Shipped data: could not remove the retired " + Retired[i] + ": " + ex.Message);
+                }
+            }
+            return removed;
+        }
+
+        public static bool OnlyComments(string[] lines)
+        {
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string l = lines[i].Trim();
+                if (l.Length > 0 && l[0] != '#') return false;
+            }
+            return true;
         }
     }
 }

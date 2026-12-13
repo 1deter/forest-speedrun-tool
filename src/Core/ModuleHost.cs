@@ -366,7 +366,11 @@ namespace ForestOverlay.Core
         public void Tick()
         {
             long allocStart = _perf.BeginAlloc();
-            _hotkeys.Dispatch();
+            // A window open holds every key that acts on the game or the run (author, 2026-12-13).
+            // keyboardControl counts only with the window open: a stale id with it closed is no box (T-0576);
+            // a box outside the window says it is typing itself (HotkeyMap.HoldTyping).
+            bool windowOpen = AnyPanelOpen();
+            _hotkeys.Dispatch(windowOpen, windowOpen && (GUIUtility.keyboardControl != 0 || Dropdown.AnyOpen));
 
             double tickTotal = 0.0;
             bool reports = MeasurePlan.Reports(_measure);
@@ -589,6 +593,23 @@ namespace ForestOverlay.Core
                 try { m.DrawScreen(); }
                 catch (Exception ex) { Disable(m, "DrawScreen", ex); }
                 if (measure) CountHeap(i, heap0);
+            }
+        }
+
+        // Hold to restart's ring (T-0516). Drawn with the overlay hidden too:
+        // the key still needs its hold. A throw logs once and stops the ring
+        // only (the keys keep working, the hold with no ring).
+        private readonly HoldRing _holdRing = new HoldRing();
+        private bool _holdRingFailed;
+
+        public void DrawHoldRing()
+        {
+            if (_holdRingFailed) return;
+            try { _holdRing.Draw(_hotkeys); }
+            catch (Exception ex)
+            {
+                _holdRingFailed = true;
+                _ctx.Log.LogError("Keys: the hold ring threw and is off until restart (holds still work): " + ex);
             }
         }
 

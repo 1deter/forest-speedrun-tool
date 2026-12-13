@@ -86,9 +86,18 @@ advantage.
   a reset's receipt is a few KB. That is well under 10 GB for years at this
   community's size. If it grows: keep full logs for PBs and submitted runs,
   receipts for the rest.
-- **Reports are public** (runners check their own before submitting; anyone
-  can double-check). Admins can verify or reject (in the admin log), but
-  nobody can edit a receipt or a report; deleting a run is owner-only.
+- **A finished attempt's report is public** (runners check their own
+  before submitting; anyone can double-check). **A reset, death, closed
+  game or one still running is private** (author, 2026-12-12, T-0650):
+  it answers 404 to anyone but its runner - the game's token, or a
+  browser signed in from the game (Settings > Network, T-0652) - and the
+  admins (`Attempts.MaySee`). Admins can verify or reject (in the admin
+  log), but nobody can edit a receipt or a report; a runner can delete
+  their own (T-0478). Secret finished runs are the hold back switch
+  (T-0292, site half built; protocol and rules: website.md *What is
+  built*): the attempt still uploads live for the evidence, is judged on
+  arrival, and stays off every list and Discord until released; its page
+  opens by its link while held.
 - **Offline runs** are queued and uploaded later in order. The link exists at
   once (the run id is made on the PC). They show **amber**: "checked by the
   video's codes only". An edited queued log no longer matches the video's
@@ -288,11 +297,15 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
     start it). The timer remembers that the clock ran (`RunTimer.ClockRan`,
     set at the clock's start, cleared only by a new placement - a new-game
     start - or when the run is dropped), not whether it is running now.
-    So the first `[` stops the timed run (kept as an unfinished attempt,
+    So the first `[` (held 0.5 s past 30 s into the run, T-0516) stops the timed run (kept as an unfinished attempt,
     the notice says "Run aborted. The next run starts with a new game.")
     and **a second `[`, or any number more, does the same nothing**: the
-    notice again, the timer stays stopped, no input and no end button
-    starts or finishes anything; the same after a finished run.
+    timer stays stopped, no input and no end button starts or finishes
+    anything; the same after a finished run. With nothing running (a
+    second `[`, or one after the finish) the notice says "The run is over.
+    The next run starts with a new game." and the log `abort key with no
+    run going - nothing aborted` (`RunTiming.AfterAbort`: Ended / Over,
+    T-0647).
     `RunTimerModule.ArmRun` asks `CanArm` too, so no other path arms it
     (log `not armed after <cause>`). Run mode's attempt stays open until
     F7 or the title screen ends it as a reset; the next official run only
@@ -417,9 +430,14 @@ audit log - docs/run-audit-and-replays.md part 1) and `end` (reason,
 final timer). Every line
 before `[report]` is folded into a SHA-256 chain (head = SHA256(head +
 line)); the run report follows unfolded (it is the plugin's own claim).
-The **code** is the first 20 bits of the head after each step, as four
+The **code** is the first 30 bits of the head after each step, as six
 Crockford base32 characters (no I, L, O, U; a typed I / L reads as 1, O as
-0).
+0). Logs before T-0479 (first line `forest-attempt 1`) showed four (20
+bits: a code repeated about six times an hour, REVIEW.md item 6); they
+still read and are checked with their four; new logs start
+`forest-attempt 2`. The attempt page says green means "the log matches
+what the site received, on time" and that a moderator compares a
+record's path and events with the video (T-0479).
 
 **What the site knows that a cheater cannot make up**: the nonce (random,
 given when the attempt starts, so no code can be computed before then)
@@ -869,7 +887,7 @@ naming the method. The build plan for the gaps: `tasks/notes/T-0414.md`.
 | Savestate capture / restore, Go, `go` / `restart` over the bridge | locked | "Savestate capture is locked during a run", "Go is locked during a run" | - |
 | Splice of two attempts | yes (site) | attempt A's code `YQZW` found in A's log (step 34), not in B's; B's `VAD7` in B's | - |
 | Edited start state behind a run spot (the spot names one hash, the file is another) | **built, live check pending** (F4) | the log warns "the start state file ... is not the one the segment expects (12345678)", the attempt starts and reports `start state 12345678` | the report and the chain name the state loaded; a mismatch is a flag. Start states are named by SHA-256 now (author, D4) |
-| An own run spot anywhere (`run = Any%` on any spot) | site task | the report names "own spot", the site does not compare it with the category's `spot =` | red and rejected for a category that names another spot (author, D2): T-0453 |
+| An own run spot anywhere (`run = Any%` on any spot) | yes (site, T-0453) | the chain's `spot|<id>|<state>` line is compared with the category's `spot =` and its `starthash` (the official run spot's SHA-256) | red and rejected for a category that names another spot or another start state, or has no `starthash` yet (author, D2); docs/website.md *The category's spot* |
 | Practice, then *Start run mode* by hand at a late point | gone (T-0574: no start by hand) | - | - |
 | BepInEx plugin (explorer tools: UnityExplorer, RuntimeUnityEditor are plugins) | yes | "Mods Detected: RedTeam Probe" on every attempt | - |
 | Foreign Harmony patch mid-attempt | yes | "another mod patched the game during the attempt: ItemDatabase.ItemIdByName (by redteam.cheat)" | - |

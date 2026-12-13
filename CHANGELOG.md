@@ -9,6 +9,21 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.461 - 2026-12-13
+
+- New: Borderless Windowed is a third choice in the game's Options > Display mode. It applies at once and is kept across restarts.
+- New: Past 30 s into a timed attempt, the restart key and Abort run need a short hold, with a ring round the key that fills while you hold. Both times are in Settings > Keys.
+- Changed: Long lists (practice caves and events, the Runs tab's category, runner and LiveSplit lists) open as one dropdown you can type into to filter.
+- Changed: The inventory runs at your own Max FPS instead of the game's 60 fps cap.
+- New: Official runs record run marks, the game events with the timer at that moment, so any split list can be compared.
+- New: Settings > Network > Sign in on the website lets your browser open your own unfinished attempts, which are now private.
+- New: You can hold back your runs from the site's public lists and Discord until you choose to show them (Runs tab > Upload).
+- Changed: Your runner id on the website is random and no longer tied to your Steam account. An older install moves its runs to the new id once.
+- Changed: Personal bests go to Discord only if you turn on Post my personal bests to Discord in Settings > Network. Attempt codes are six characters.
+- Changed: The empty community spots file is gone from your config folder (kept if you added spots to it).
+- Fixed: Pressing Abort run after a finished official run no longer says the run was aborted.
+- Fixed: A large problem report is no longer lost when the game closes between its parts.
+
 ## v0.24.460 - 2026-12-12
 
 - Fixed: Lit input-overlay tiles (a held W, Esc and so on) show their label readably again instead of a black smudge.
