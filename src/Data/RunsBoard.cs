@@ -161,12 +161,17 @@ namespace ForestOverlay.Data
 
         /// The board to read for the strip's pick: the picked difficulty
         /// when the category offers more than one, else the category's
-        /// whole board ("": every difficulty it has). A speedrun.com-linked
-        /// category is split the same way (author, 2026-12-13, T-0738).
+        /// whole board ("": every difficulty it has). Boards follow
+        /// speedrun.com's split (author, 2026-12-13, T-0738): where it splits
+        /// a category by difficulty the site seeds one category per
+        /// difficulty board, so a speedrun.com-linked category that still
+        /// offers several difficulties is one speedrun.com does not split
+        /// (Any% Bombs, Bathrobe%): one board, its speedrun.com rows ranked in.
         public static string BoardDifficulty(RunCategory cat, string picked)
         {
             // Creative is no board of its own: its runs read Peaceful (T-0695)
             if (picked == RunPreset.CreativeName) return "";
+            if (cat != null && cat.Source.Length > 0) return "";
             return Difficulties(cat).Length > 1 ? (picked ?? "") : "";
         }
 

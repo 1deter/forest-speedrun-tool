@@ -2006,6 +2006,9 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   speedrun.com-linked one too, never one board of every difficulty. The
   site's categories that speedrun.com splits by difficulty are seeded one
   per difficulty board (`Categories.Seeds`), so their speedrun.com rows
-  show on that board. Open (asked 2026-12-13): the categories speedrun.com
-  does not split (Any% Bombs, Bathrobe%, ...) seed as any difficulty, and
-  their speedrun.com rows show on no single difficulty's board.
+  show on that board. **Follow speedrun.com exactly** (author, 2026-12-13,
+  decision card): a category speedrun.com does not split (Any% Bombs,
+  Bathrobe%, ...; seeded as any difficulty) has one board for every
+  difficulty in game, as on speedrun.com, with its speedrun.com rows; a
+  category with no speedrun.com source stays split by the picked
+  difficulty (`RunsBoard.BoardDifficulty`).
