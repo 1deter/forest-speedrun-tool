@@ -221,6 +221,7 @@ namespace ForestOverlay.Game
         {
             if (!ReferenceEquals(_menu, __instance)) return;
             _menu = null;
+            UnboostSwatch();   // the swatch's colour is the game's again once Options closes
             Rows.Clear();
             _pending = -1;
         }
@@ -424,7 +425,7 @@ namespace ForestOverlay.Game
                 Color[] c = prefabs == null ? null : MemberValue(prefabs.GetType(), prefabs, "GhostTints") as Color[];
                 if (c == null || c.Length == 0)
                 {
-                    if (!_tintLogged) { _tintLogged = true; _log.LogInfo("OptionMenus: the ghost tint colours could not be read yet; the game's own swatch shows."); }
+                    if (!_tintLogged) { _tintLogged = true; _log.LogInfo("OptionMenus: the ghost tint colours could not be read yet; the tint list shows TINT 1-4."); }
                     return null;
                 }
                 int[] rgb = new int[c.Length];

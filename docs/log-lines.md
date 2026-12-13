@@ -1397,7 +1397,7 @@ Written by OptionMenus.cs; info / warning.
 - info `OptionMenus: ghost tint colours read (<rgb.Length>), shown in the tint list.`
 - info `OptionMenus: ghost tint swatch raised x<OptionRows.SwatchBoost> (<now> -> <..>).`
 - warning `OptionMenus: reading the ghost tint colours failed: <ex.Message>`
-- info `OptionMenus: the ghost tint colours could not be read yet; the game's own swatch shows.`
+- info `OptionMenus: the ghost tint colours could not be read yet; the tint list shows TINT 1-4.`
 - info `OptionMenus: the ghost tint swatch has no _TintColor material, left as the game draws it.`
 
 ## `Paint`
