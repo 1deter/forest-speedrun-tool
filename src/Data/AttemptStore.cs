@@ -11,7 +11,7 @@ namespace ForestOverlay.Data
     // Persists attempts so a best time survives a restart, and so saved
     // run lines can be raced later.
     //
-    // Same reasoning as LocationLibrary: a line-oriented text format,
+    // A line-oriented text format,
     // because these files are meant to be shareable and diffable, and
     // net35 has no framework JSON. One file per attempt, grouped in a
     // folder per anchor, so a folder is a "track" and can be zipped and
