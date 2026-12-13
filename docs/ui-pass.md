@@ -182,6 +182,13 @@ Open, in review (rev 3b):
 | 3.3 Profiles (`Core/HudWidgets.Profiles`) | todo | |
 | 3.4 Panel options: splits options, results options, input tiles | todo | I-0066, I-0062, T-0356 |
 
+The author's direction for system 3 (2026-12-13, an idea to mock, not
+decided): the settings of a HUD element live in Edit HUD. Picking an
+element there (the timer, the results panel, a value) opens its options
+at the left while the element itself is live where it is placed, so a
+runner tunes it with instant feedback. Size and row count are set here
+too, since the cursor is free.
+
 ### 4. Settings (`Modules/SettingsModule`, one page of folds)
 
 | Frame | State | Tasks, mocks |
