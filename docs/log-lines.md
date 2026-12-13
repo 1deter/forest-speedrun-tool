@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-275 prefixes from 1111 log calls.
+275 prefixes from 1113 log calls.
 
 ## `ActionReaders`
 
@@ -987,8 +987,9 @@ Written by KeypadDoorKeeper.cs; warning.
 ## `Keys`
 
 Meaning: The hotkeys as registered at startup.
-Written by Plugin.cs; info.
+Written by ModuleHost.cs, Plugin.cs; info / error.
 
+- error `Keys: the hold ring threw and is off until restart (holds still work): <ex>`
 - info `Keys: <..>`
 
 ## `Landing after a mid-air restore / teleport`
@@ -2239,6 +2240,7 @@ Written by SettingsModule.cs; info.
 - info `Settings: HUD values reset to their defaults.`
 - info `Settings: all keys reset to their defaults.`
 - info `Settings: check online at startup <..>.`
+- info `Settings: hold to restart <what> set to <..>.`
 - info `Settings: key '<b.Description>' reset to <..>.`
 - info `Settings: key '<target.Description>' rebound to <name><..>`
 - info `Settings: key '<target.Description>' unbound.`

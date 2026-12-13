@@ -400,6 +400,8 @@ namespace ForestOverlay.Modules
             // Where the click was: the prompt / result under the button.
             y = DrawPrompt(y, w, map, false, _prompt);
 
+            y = DrawHoldSettings(y, w, map);
+
             // The runner's keys under short headings (T-0263); the
             // developer keys are in the Developer tab.
             for (int o = 0; o < KeyGroups.Order.Length; o++)
@@ -411,6 +413,57 @@ namespace ForestOverlay.Modules
                 y = DrawBindRows(y, w, map, g) + 4f;
             }
             return y + 2f;
+        }
+
+        // Hold to restart (T-0516, author 2026-12-12: settings, defaults 30 s /
+        // 0.5 s). Steps, so a click writes the config once.
+        private static readonly GUIContent HoldAfterTip = new GUIContent(
+            "Past this far into an attempt, Restart, Abort run and the new-game F7 fire only when held " +
+            "(with the practice file, Restart from checkpoint too, counted from the checkpoint once you are past it), " +
+            "with a ring at the screen centre filling as you hold. Before it, a tap fires.");
+        private static readonly GUIContent HoldForTip = new GUIContent(
+            "How long to hold them. Off: a tap always fires.");
+        private readonly GUIContent _holdAfterText = new GUIContent("");
+        private readonly GUIContent _holdForText = new GUIContent("");
+        private float _holdAfterShown = -1f, _holdForShown = -1f;
+
+        private float DrawHoldSettings(float y, float w, HotkeyMap map)
+        {
+            if (map.HoldAfterSeconds == null || map.HoldSeconds == null) return y;
+            float after = map.HoldAfterSeconds.Value, hold = map.HoldSeconds.Value;
+            if (after != _holdAfterShown)
+            {
+                _holdAfterShown = after;
+                _holdAfterText.text = "Restart / Abort need a hold past " + HoldGuard.Seconds(after);
+            }
+            if (hold != _holdForShown)
+            {
+                _holdForShown = hold;
+                _holdForText.text = hold <= 0f ? "Hold for 0 s (off)" : "Hold for " + HoldGuard.Seconds(hold);
+            }
+
+            float labelW = Mathf.Max(120f, Mathf.Min(290f, w - 110f));
+            Rect r = new Rect(12f, y, labelW, 22f);
+            WinPx.Label(r, _holdAfterText);
+            UiKit.Hint(r, HoldAfterTip);
+            if (WinPx.Button(new Rect(16f + labelW, y, 30f, 22f), "-")) StepHold(map.HoldAfterSeconds, HoldGuard.AfterSteps, -1, "start after");
+            if (WinPx.Button(new Rect(50f + labelW, y, 30f, 22f), "+")) StepHold(map.HoldAfterSeconds, HoldGuard.AfterSteps, +1, "start after");
+            y += 26f;
+
+            r = new Rect(12f, y, labelW, 22f);
+            WinPx.Label(r, _holdForText);
+            UiKit.Hint(r, HoldForTip);
+            if (WinPx.Button(new Rect(16f + labelW, y, 30f, 22f), "-")) StepHold(map.HoldSeconds, HoldGuard.HoldSteps, -1, "hold length");
+            if (WinPx.Button(new Rect(50f + labelW, y, 30f, 22f), "+")) StepHold(map.HoldSeconds, HoldGuard.HoldSteps, +1, "hold length");
+            return y + 30f;
+        }
+
+        private void StepHold(ConfigEntry<float> entry, float[] steps, int dir, string what)
+        {
+            float next = HoldGuard.StepFrom(steps, entry.Value, dir);
+            if (next == entry.Value) return;
+            entry.Value = next;
+            Ctx.Log.LogInfo("Settings: hold to restart " + what + " set to " + HoldGuard.Seconds(next) + ".");
         }
 
 #if DEV
