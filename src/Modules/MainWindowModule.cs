@@ -79,7 +79,7 @@ namespace ForestOverlay.Modules
         public override void RegisterHotkeys(HotkeyMap map)
         {
             map.Add("panel.search", KeyCode.Slash, "Search every setting, tab and key", SlashPressed);
-            map.Add("panel.main", KeyCode.F2, "Open the Overlay window", F2Pressed);
+            map.Add("panel.main", KeyCode.F2, "Open Forest Overlay", F2Pressed);
         }
 
         /// True while the window is open on this module's tab.
@@ -261,7 +261,7 @@ namespace ForestOverlay.Modules
             if (!_titleBuilt)
             {
                 _titleBuilt = true;
-                _title.text = "OVERLAY  V" + OverlayPlugin.PluginVersion;
+                _title.text = Watermark.Word + "  V" + OverlayPlugin.PluginVersion;
             }
             if (_tabStyle != null) return;
 

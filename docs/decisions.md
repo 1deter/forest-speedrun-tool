@@ -1246,11 +1246,21 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   title and Settings say Overlay (OVERLAY in capitals); file names, log
   lines, the DLL, BepInEx's plugin name and the website keep
   ForestOverlay.
+  *Superseded in part 2026-12-13 (author, T-0709): "Overlay" alone is
+  ambiguous. What describes the tool says **Forest Overlay** (FOREST
+  OVERLAY in capitals): the HUD's title line, the fullscreen menu's
+  title, the title-screen version, the F2 key's name, notices that name
+  the tool. A short entry among the game's own (the pause menu's, beside
+  CONTINUE / OPTIONS) stays OVERLAY.*
 - **The in-game version stays top left, larger** (author, 2026-12-12,
   T-0602): the HUD column's title line, styled as the fullscreen menu's
   title (OVERLAY white and larger than the values, the version smaller
   and grey); the title screen's stays bottom right beside BUILD ID
   (T-0604).
+  2026-12-13 (author, T-0709): a fixed element, not themed - no palette,
+  theme or HUD text size changes it; the menu title's own pixel size
+  (15 / 13 window units); a clean solid stroke and a version that reads
+  (Data/Watermark).
 
 ## Answers 2026-12-10
 

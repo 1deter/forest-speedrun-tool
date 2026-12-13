@@ -39,9 +39,9 @@ namespace ForestOverlay
 
         // Wording: the author (T-0246, 2026-10-10).
         private const string ModApiRestartNotice =
-            "Overlay: ModAPI found. Restart the game once to turn the overlay on.";
+            "Forest Overlay: ModAPI found. Restart the game once to turn it on.";
         private const string ModApiFailedNotice =
-            "Overlay: could not fix ModAPI's game files, so the overlay is off. Please send us your log.";
+            "Forest Overlay: could not fix ModAPI's game files, so it is off. Please send us your log.";
 
         private ModuleHost _host;
         private PlayerRef _player;
@@ -462,43 +462,103 @@ namespace ForestOverlay
             int px = s.TextSize;
             _hudLabelStyle.fontSize = px;
             _warnStyle.fontSize = px;
-            if (_hudTitleStyle == null)
-            {
-                _hudTitleStyle = UiKit.StylePlain(_hudLabelStyle);
-                _hudTitleStyle.wordWrap = false;
-                _hudTitleStyle.alignment = TextAnchor.LowerLeft;
-                _hudTitleStyle.normal.textColor = Color.white;
-                _hudVersionStyle = UiKit.StylePlain(_hudTitleStyle);
-                _hudVersionStyle.normal.textColor = new Color(1f, 1f, 1f, 0.45f);   // the menu's grey
-            }
-            _hudTitleStyle.fontSize = HudLines.TitleWordPx(px);
-            _hudVersionStyle.fontSize = HudLines.TitleVersionPx(px);
-            _hudTitleW = -1f;
         }
 
-        // The column's title line, as the fullscreen menu's title (T-0602):
-        // OVERLAY large and white, the version smaller and grey beside it.
+        // The column's title line (T-0602; T-0709, author 2026-12-13): FOREST
+        // OVERLAY white and the version grey, the fullscreen menu's title pair
+        // at the menu's pixel size. A fixed look: its own styles (not
+        // UiKit's, so no palette re-colours them), not the HUD text size.
+        // Drawn at identity in whole screen pixels, the black ring a whole
+        // pixel step and opaque: under the HUD's scale the glyphs and the
+        // ring's fractional offsets blended into a broken stroke, and a
+        // see-through grey over a see-through ring was hard to read.
         private static readonly int TitleLineIndex = HudLines.IndexOfKey("ShowTitle");
-        private static readonly GUIContent TitleWordText = new GUIContent(HudLines.TitleWord);
-        private static readonly GUIContent TitleVersionText = new GUIContent(HudLines.TitleVersion(PluginVersion));
+        private static readonly GUIContent TitleWordText = new GUIContent(Watermark.Word);
+        private static readonly GUIContent TitleVersionText = new GUIContent(Watermark.Version(PluginVersion));
+        private static readonly Color TitleVersionColour = new Color(Watermark.VersionGrey, Watermark.VersionGrey, Watermark.VersionGrey, 1f);
         private GUIStyle _hudTitleStyle, _hudVersionStyle;
-        private float _hudTitleW = -1f, _hudTitleWordW, _hudTitleH;
-        private const float TitleGap = 8f;
+        private Font _hudTitleFont;
+        // Sizes in screen pixels, for the screen height they were measured at.
+        private int _titleForH = -1, _titleWordPx, _titleVerPx, _titleGapPx, _titleRingPx;
+        private float _titleWordW, _titleVerW, _titleWordH, _titleVerH;
+        // The same in the HUD's units (pixels / scale), for the column's layout.
+        private float _hudTitleW = -1f, _hudTitleH, _titleForF = -1f;
+
+        private static GUIStyle TitleStyle(Font font, int px)
+        {
+            GUIStyle st = new GUIStyle();
+            st.font = font;
+            st.fontSize = px;
+            st.fontStyle = FontStyle.Normal;
+            st.alignment = TextAnchor.UpperLeft;
+            st.wordWrap = false;
+            st.richText = false;
+            st.clipping = TextClipping.Overflow;
+            st.padding = new RectOffset(0, 0, 0, 0);
+            st.normal.textColor = Color.white;
+            return st;
+        }
 
         private void MeasureTitle()
         {
-            if (_hudTitleW >= 0f) return;
-            Vector2 word = CrispText.CalcSize(_hudTitleStyle, TitleWordText);
-            Vector2 ver = CrispText.CalcSize(_hudVersionStyle, TitleVersionText);
-            _hudTitleWordW = word.x;
-            _hudTitleW = word.x + TitleGap + ver.x;
-            _hudTitleH = Mathf.Max(word.y, ver.y) + 2f;
+            int h = Screen.height;
+            float f = GUI.matrix.m00 > 0.01f ? GUI.matrix.m00 : 1f;
+            Font font = UiFont.Font != null ? UiFont.Font : GUI.skin.font;
+            if (h != _titleForH || !ReferenceEquals(font, _hudTitleFont) || _hudTitleStyle == null)
+            {
+                _titleForH = h;
+                _hudTitleFont = font;
+                _titleWordPx = Watermark.WordPx(h);
+                _titleVerPx = Watermark.VersionPx(h);
+                _titleGapPx = Watermark.GapPx(h);
+                _titleRingPx = Watermark.OutlinePx(h);
+                _hudTitleStyle = TitleStyle(font, _titleWordPx);
+                _hudVersionStyle = TitleStyle(font, _titleVerPx);
+                Vector2 word = _hudTitleStyle.CalcSize(TitleWordText);
+                Vector2 ver = _hudVersionStyle.CalcSize(TitleVersionText);
+                _titleWordW = Mathf.Ceil(word.x); _titleWordH = Mathf.Ceil(word.y);
+                _titleVerW = Mathf.Ceil(ver.x); _titleVerH = Mathf.Ceil(ver.y);
+                _titleForF = -1f;
+            }
+            if (f == _titleForF) return;
+            _titleForF = f;
+            float ring = 2f * _titleRingPx;
+            _hudTitleW = (_titleWordW + _titleGapPx + _titleVerW + ring) / f;
+            _hudTitleH = (Mathf.Max(_titleWordH, _titleVerH) + ring + 2f) / f;
         }
 
         private void DrawTitleLine(float x, float y, float h)
         {
-            CrispText.Label(new Rect(x, y, _hudTitleWordW + 2f, h), TitleWordText, _hudTitleStyle);
-            CrispText.Label(new Rect(x + _hudTitleWordW + TitleGap, y - 1f, _hudTitleW - _hudTitleWordW, h), TitleVersionText, _hudVersionStyle);
+            Event e = Event.current;
+            if (e == null || e.type != EventType.Repaint || _hudTitleStyle == null) return;
+            // The line's corner in screen pixels, on a whole pixel.
+            Matrix4x4 m = GUI.matrix;
+            Vector3 at = m.MultiplyPoint3x4(new Vector3(x, y, 0f));
+            float px = Watermark.Snap(at.x) + _titleRingPx, py = Watermark.Snap(at.y) + _titleRingPx;
+            float lineH = Mathf.Max(_titleWordH, _titleVerH);
+            // One baseline: each piece sits at the line's bottom.
+            Rect word = new Rect(px, py + lineH - _titleWordH, _titleWordW + 2f, _titleWordH);
+            Rect ver = new Rect(px + _titleWordW + _titleGapPx, py + lineH - _titleVerH, _titleVerW + 2f, _titleVerH);
+            GUI.matrix = Matrix4x4.identity;
+            try
+            {
+                TitlePiece(word, TitleWordText, _hudTitleStyle, Color.white);
+                TitlePiece(ver, TitleVersionText, _hudVersionStyle, TitleVersionColour);
+            }
+            finally { GUI.matrix = m; }
+        }
+
+        // The game's Outline8 in opaque black at whole-pixel steps, then the text.
+        private void TitlePiece(Rect r, GUIContent c, GUIStyle st, Color colour)
+        {
+            Color was = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, was.a);   // no tint; a HUD fade still applies
+            st.normal.textColor = Color.black;
+            for (int i = 0; i < 8; i++)
+                GUI.Label(new Rect(r.x + TextOutline.Dx[i] * _titleRingPx, r.y + TextOutline.Dy[i] * _titleRingPx, r.width, r.height), c, st);
+            st.normal.textColor = colour;
+            GUI.Label(r, c, st);
+            GUI.color = was;
         }
 
         // The HUD (T-0018): every ticked value, in the COLUMN at the HUD
@@ -551,7 +611,7 @@ namespace ForestOverlay
                 if (hud.LineIndex(i) == TitleLineIndex)
                 {
                     MeasureTitle();
-                    _colW[i] = Mathf.Min(wrapW, _hudTitleW);
+                    _colW[i] = _hudTitleW;   // a fixed size, not the text size's wrap width: the box fits it
                     _colH[i] = Mathf.Max(lineHeight, _hudTitleH);
                     colW = Mathf.Max(colW, _colW[i]);
                     colH += _colH[i];

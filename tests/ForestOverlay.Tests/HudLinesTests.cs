@@ -6,22 +6,6 @@ namespace ForestOverlay.Tests
 {
     public class HudLinesTests
     {
-        // T-0602: the column's title is larger than its values, as the menu's title.
-        [Fact]
-        public void TheTitleIsLargerThanTheValues()
-        {
-            Assert.Equal(18, HudLines.TitleWordPx(0));
-            Assert.Equal(15, HudLines.TitleVersionPx(0));
-            foreach (int px in HudLines.TextSizes)
-            {
-                int b = px <= 0 ? HudLines.DefaultTextPx : px;
-                Assert.True(HudLines.TitleWordPx(px) > HudLines.TitleVersionPx(px));
-                Assert.True(HudLines.TitleVersionPx(px) > b);
-            }
-            Assert.Equal("OVERLAY", HudLines.TitleWord);
-            Assert.Equal("V0.24.1", HudLines.TitleVersion("0.24.1"));
-        }
-
         // T-0601: a valid run prints no line in the game's messages; a
         // flagged one keeps its NOT VALID line.
         [Fact]
@@ -201,8 +185,8 @@ namespace ForestOverlay.Tests
             Assert.Equal("up to date (v1.2.3)", HudLines.Update("up to date (v1.2.3)", false));
             Assert.Equal("up to date", HudLines.Update("up to date (v1.2.3)", true));
             Assert.Equal("v2 available (you have 1)", HudLines.Update("v2 available (you have 1)", true));
-            Assert.Equal("Overlay v1", HudLines.Title("1", false));
-            Assert.Equal("Overlay v1", HudLines.Title("1", true));
+            Assert.Equal("Forest Overlay v1", HudLines.Title("1", false));
+            Assert.Equal("Forest Overlay v1", HudLines.Title("1", true));
         }
 
         [Fact]

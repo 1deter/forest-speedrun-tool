@@ -214,7 +214,7 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < count; i++) { _tabX[i] = x; x += _tabW[_tabStep][i] + MenuTabs.Gaps[_tabStep]; }
         }
 
-        private static readonly GUIContent MTitle = new GUIContent("OVERLAY");
+        private static readonly GUIContent MTitle = new GUIContent(Watermark.Word);
         private static readonly GUIContent MVersion = new GUIContent("V" + OverlayPlugin.PluginVersion);
         private static readonly GUIContent MMultiplayer = new GUIContent("MULTIPLAYER: THE GAME IS ");
         private static readonly GUIContent MNotPaused = new GUIContent("NOT PAUSED");
@@ -243,7 +243,7 @@ namespace ForestOverlay.Modules
                 _mBackW = WinPx.CalcSize(MStyle(18, TextAnchor.MiddleLeft), MBack).x;
             }
 
-            // --- title row: OVERLAY + version at the left, EDIT HUD at the right, one baseline ---
+            // --- title row: FOREST OVERLAY + version at the left, EDIT HUD at the right, one baseline ---
             float ty = MenuFrame.TitleTop;
             MLabel(new Rect(L, ty, _mTitleW + 4f, 18f), MTitle, 15, TextAnchor.MiddleLeft, Color.white);
             MLabel(new Rect(L + _mTitleW + 12f, ty + 1f, _mVersionW + 4f, 18f), MVersion, 13, TextAnchor.MiddleLeft, MGrey);

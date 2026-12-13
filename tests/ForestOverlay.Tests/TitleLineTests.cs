@@ -12,7 +12,7 @@ namespace ForestOverlay.Tests
         [Fact]
         public void TextIsTheMenuTitleForm()
         {
-            Assert.Equal("OVERLAY V0.24.456", TitleLine.Text("0.24.456"));
+            Assert.Equal("FOREST OVERLAY V0.24.456", TitleLine.Text("0.24.456"));
         }
 
         [Fact]
@@ -30,7 +30,7 @@ namespace ForestOverlay.Tests
         {
             TitleLine.Sides s = TitleLine.Beside(-95, 48.15f, 10);
             Assert.Equal(TitleLine.Room, s.Right - s.Left);
-            Assert.True(TitleLine.Room >= 2 * 145);            // "OVERLAY V0.24.456" prints less than 144.44 units wide
+            Assert.True(TitleLine.Room >= 2 * 145);            // "FOREST OVERLAY V0.24.456" prints 144.44 units wide (game-notes)
         }
 
         [Theory]
