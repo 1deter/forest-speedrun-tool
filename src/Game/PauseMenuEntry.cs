@@ -36,6 +36,7 @@ namespace ForestOverlay.Game
     {
         private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         private const string PanelMainName = "Panel - Main";
+        private const string PanelOptionsName = "Panel - Options";
 
         private static PauseMenuEntry _active;
         private static int _handledFrame = -1;
@@ -49,7 +50,7 @@ namespace ForestOverlay.Game
         private readonly List<float> _newYs = new List<float>();
 
         private object _hud;
-        private GameObject _pause, _panelMain, _entry;
+        private GameObject _pause, _panelMain, _panelOptions, _entry;
         private string _closeBy = "Esc";   // what asked the close: Esc (default, the game's key), BACK, F2
         private bool _tried, _menuWasOn, _pendingBack, _pendingLeave, _pendingCloseShown, _pendingLeaveShown, _slidePending;
         // The game's list was already out when the overlay opened (the pause menu was on its
@@ -281,7 +282,7 @@ namespace ForestOverlay.Game
 
         private void Forget()
         {
-            _hud = null; _pause = null; _panelMain = null; _entry = null; _tween = null;
+            _hud = null; _pause = null; _panelMain = null; _panelOptions = null; _entry = null; _tween = null;
             _tried = false; _listWasOut = false; _pendingBack = false; _pendingLeave = false; _pendingLeaveShown = false; _pendingCloseShown = false;
             _back.Closed();
         }
@@ -293,6 +294,8 @@ namespace ForestOverlay.Game
             {
                 _panelMain = FindDeep(_pause.transform, PanelMainName) == null ? null : FindDeep(_pause.transform, PanelMainName).gameObject;
                 if (_panelMain == null) { _log.LogWarning("PauseEntry: " + PanelMainName + " not found."); return; }
+                Transform opt = FindDeep(_pause.transform, PanelOptionsName);
+                _panelOptions = opt == null ? null : opt.gameObject;
                 Transform root = _panelMain.transform;
 
                 _names.Clear(); _ys.Clear();
@@ -405,7 +408,13 @@ namespace ForestOverlay.Game
             e._open();
         }
 
-        private bool ListIsOut() { return _panelMain != null && !_panelMain.activeSelf; }
+        // Out, or on its way out: OPTIONS' click turns Panel - Options on at once but Panel - Main
+        // off only when its slide ends (proved over the bridge, run 22), so an F2 in that moment
+        // must not count the list as in (T-0744).
+        private bool ListIsOut()
+        {
+            return (_panelMain != null && !_panelMain.activeSelf) || (_panelOptions != null && _panelOptions.activeSelf);
+        }
 
         // Back from the overlay: the list comes back only if the overlay slid it out (T-0744).
         private void ListBackIfOurs()
