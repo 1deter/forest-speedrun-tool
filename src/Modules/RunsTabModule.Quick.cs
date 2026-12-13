@@ -32,6 +32,8 @@ namespace ForestOverlay.Modules
         // Esc / B steps out of the rules panel, then the page (MainWindowModule asks the open tab).
         public override bool MenuLevelOpen { get { return _nav.LevelOpen; } }
 
+        public override void MenuKeysOutsideWindow() { if (_runMode != null) MenuKeys(); }
+
         public override void LeaveMenuLevel()
         {
             bool rules = _nav.RulesOpen;
@@ -92,8 +94,9 @@ namespace ForestOverlay.Modules
             Event e = Event.current;
             if (e == null || e.type != EventType.KeyDown || Dropdown.AnyOpen) return;
             // A named control is a text box (the search box): it keeps its keys. An unnamed one is a
-            // stray focus a closed dropdown or a clicked button left behind (PR 13 recheck: after the
-            // spawn list and Esc, the list's keys did nothing until a click) - the page takes the keys back.
+            // stray focus left behind (PR 13 recheck: after the spawn list and Esc, the list's keys did
+            // nothing until a click) - the page takes the keys back. The other half: the keys are also
+            // read outside the menu's GUI.Window (MenuKeysOutsideWindow), which may not have the focus.
             if (GUIUtility.keyboardControl != 0)
             {
                 if (GUI.GetNameOfFocusedControl().Length > 0) return;

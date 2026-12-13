@@ -93,6 +93,11 @@ namespace ForestOverlay.Modules
             EscLeavesBox();
             EscGoesBack();
             Dropdown.TakeKeys();   // an open list's letters, whatever window has the focus (T-0512)
+            if (!_search)   // the open tab's own keys too, whatever window has the focus (T-0696)
+            {
+                List<OverlayModule> tabs = Host.Tabs();
+                if (_active < tabs.Count) tabs[_active].MenuKeysOutsideWindow();
+            }
             if (_contentsFn == null) _contentsFn = DrawContentsWatched;
             GUI.Window(windowId, new Rect(0f, 0f, Screen.width, Screen.height), _contentsFn, GUIContent.none, _menuFrame);
         }
