@@ -1685,3 +1685,19 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   The route order is the author's reading of the admin's answer; that
   the plane panel can still be used after the shutdown is to be
   confirmed from the game (rule 7).
+- **One spacing rule for table columns** (author, 2026-12-13, T-0594 mock
+  rev 7; for every list of rows in the menu, not this page alone): "we
+  don't have a set rule, which makes things look a bit odd and
+  inconsistent" - a column of numbers or short facts is as wide as its
+  longest text, heading included, plus one preset gap at its right; the
+  last column gets the gap too, so nothing touches the right edge and
+  every gap between columns is equal. Those columns are grouped
+  rightmost, their text left-aligned; the name column is leftmost and
+  takes the rest. Widths are measured, never tuned by hand.
+- **The category list, additions** (author, 2026-12-13, T-0594, main's
+  suggestions he okayed): a category that cannot be run yet (VR%, any
+  whose start or end is not built) is grey on the list with a short
+  reason and says so where PLAY would be; the runner's rank sits beside
+  MY BEST; difficulty and plane spawn are remembered per category; the
+  list and page work on a gamepad (Up / Down, A opens, A plays, B back).
+  How the last-played category is marked is with him on rev 7.
