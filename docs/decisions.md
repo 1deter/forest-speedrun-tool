@@ -706,6 +706,19 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
     going to drop themes for now and revisit them after 1.0 and once all
     the UI work is done". The plain look (T-0593) is the only one; the
     theme list leaves Settings. A config on another theme moves to plain.
+  - **Settings is pages, and says it with the design, not with words**
+    (author, 2026-12-13, mock `docs/mocks/T-0712-settings.html` rev 5a,
+    four reviews): a waiting row turns yellow, clashing rows turn red,
+    an x removes and a + adds, no box nested in a row, numbers as a
+    slider with the number, no extra word beside a key ("runners having
+    to read things for UI that could be described visually is a lot
+    more taxing"). Key remaps are key to key, never a key to a game
+    action, one target per key, any input (T-0589). Everything that
+    sends something online is in Settings > General, one switch for
+    runs and attempts, all off until ticked; a new install is asked
+    once, in one box. Deleting your runs asks for a typed phrase. The
+    name comes from the speedrun.com sign-in. In the practice file,
+    runs merge into practice (direction only, not designed).
 - **Edit HUD snapping** (author, 2026-10-11, T-0020): a dragged piece (a
   placed value, the column, the splits / results panels) snaps within ~8
   px to the screen's 25 / 50 / 75 % lines and to the other pieces' edges

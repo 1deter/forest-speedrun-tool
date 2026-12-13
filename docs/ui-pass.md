@@ -229,9 +229,8 @@ After v1 (I-0084): an OBS source; mouse movement.
 | 4.5 Network, the runner name | todo | |
 | 4.6 Performance, Loads and savestates, Paint (practice file's folds) | todo, with 8 | |
 
-Mock: `docs/mocks/T-0712-settings.html` rev 5 (2026-12-13; rev 1a
-critiqued by forest-ux, revs 2 to 5 are the author's reviews applied),
-in review.
+Mock: `docs/mocks/T-0712-settings.html` rev 5a (2026-12-13; rev 1a
+critiqued by forest-ux, revs 2 to 5a are the author's reviews applied).
 The folds become a row of pages under the tab row (KEYS, KEY REMAPS,
 GENERAL; the practice file adds PERFORMANCE, LOADS, PAINT - not drawn,
 4.6); no HUD page.
@@ -306,9 +305,12 @@ final look ("then we'll consider it done"):
 - Keys rebinding, key remaps, adding a remap, not signed in, with the
   practice file: no further comments.
 
-Proposed in rev 5, not his words: the update check is drawn ticked in
-the first-start box, as it is on today and only fetches. Unanswered:
-whether he wants usage data collected at all (a new feature).
+**Accepted** (author, 2026-12-13, after rev 5: "I think it's mostly
+done"; touches later from runners' feedback). Rev 5a adds what he asked
+last: a box names its keys, ESC beside BACK and ENTER beside its action.
+Build: T-0748. Left as drawn, not objected to: the update check ticked
+in the first-start box (it is on today and only fetches). Usage data: he
+wants it (I-0002 and its follow-up idea); not collected yet, so no tick.
 
 What the HUD fold holds that neither this mock nor the Edit HUD mock
 places yet (for T-0743 to place, or the author to drop): Sizes follow
@@ -318,7 +320,7 @@ shown" locked lines; the notes on why a ticked value is blank; the
 
 Decided (author, 2026-12-13): themes are dropped for now and revisited
 after 1.0, once the UI work is done; no theme row, the plain look only
-(I-0085).
+(I-0086).
 
 ### 5. The run file's other tabs
 
