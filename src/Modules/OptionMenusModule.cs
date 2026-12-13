@@ -143,7 +143,9 @@ namespace ForestOverlay.Modules
                 Rect px;
                 if (!OptionMenus.BoxOf(i, out px)) continue;
                 Rect r = new Rect(px.x / k, px.y / k, px.width / k, px.height / k);
-                if (listOpen && i == _row) continue;   // the open list covers its own box
+                // the open list is shorter than the game's row: our dark box stays under it, or a band of the
+                // lit game row shows above and below the list (forest-ux run 14, T-0722)
+                if (listOpen && i == _row) { Fill(r, Dark); continue; }
                 OptionMenus.KeepTitle(i);
                 bool hover = !listOpen && r.Contains(m);
                 if (OptionMenus.Swatch(i))
