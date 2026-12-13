@@ -9,9 +9,10 @@ Practice spots, segments and the 100% checklist are **plain text files** in
 as a diff. Everything is also editable in game — the files exist for sharing,
 not as the interface.
 
-Shared spots live in [`locations/`](../locations/) and the 100% list in
-[`collectibles/`](../collectibles/). Both are embedded in the DLL and written to
-the config folder on startup, so the plugin file is the whole install.
+The 100% list lives in [`collectibles/`](../collectibles/), embedded in the
+DLL and written to the config folder on startup, so the plugin file is the
+whole install. (The shared `locations/` spot files, contributed by pull
+request, went on 2026-12-12: the author, nobody sends spots that way.)
 
 Segment ids are the comparison key, so they are author-namespaced and stable:
 `deter/route.plane-to-cave5`. Renaming one orphans every time recorded against

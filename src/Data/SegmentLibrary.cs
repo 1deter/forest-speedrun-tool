@@ -124,8 +124,8 @@ namespace ForestOverlay.Data
         //
         // Spots used to live in their own folder and format before spots
         // and segments were recognised as the same thing. Those files are
-        // still read, as spawn-only entries, so contributed sets and
-        // personal captures are not silently lost. They are marked
+        // still read, as spawn-only entries, so a runner's old personal
+        // captures (my-spots.txt) are not silently lost. They are marked
         // read-only-ish by keeping their source file, so saving writes
         // back where they came from.
         private int ImportLegacySpots()

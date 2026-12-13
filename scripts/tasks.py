@@ -658,8 +658,8 @@ def first_tag(commits):
     return min(common, key=lambda v: [int(x) for x in re.findall(r"\d+", v)])
 
 
-# What a plugin release ships (skill release: src/, patcher/, locations/, collectibles/, qa/).
-PLUGIN_PATHS = ("src/", "patcher/", "locations/", "collectibles/", "qa/", "ForestOverlay.csproj")
+# What a plugin release ships (skill release: src/, patcher/, collectibles/, qa/).
+PLUGIN_PATHS = ("src/", "patcher/", "collectibles/", "qa/", "ForestOverlay.csproj")
 
 
 def commit_files(sha):
@@ -903,7 +903,7 @@ def stats(tasks, since=None, until=None, events=None, day=None):
 
 # Changed paths -> the suites the checker re-runs (the same commands as CI).
 SUITES = [
-    (("src/", "patcher/", "tests/", "locations/", "collectibles/", "qa/", "ForestOverlay.csproj"),
+    (("src/", "patcher/", "tests/", "collectibles/", "qa/", "ForestOverlay.csproj"),
      "dotnet test tests/ForestOverlay.Tests/ForestOverlay.Tests.csproj -c Release --nologo"),
     (("site/", "src/Data/"), "dotnet test site/ForestSite.Tests -c Release --nologo"),
     (("bot/", "knowledge/"), "dotnet test bot/ForestBot.Tests -c Release --nologo"),

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-279 prefixes from 1116 log calls.
+275 prefixes from 1111 log calls.
 
 ## `ActionReaders`
 
@@ -297,15 +297,6 @@ Written by GameBridge.cs; warning.
 
 - warning `Component scan failed: <ex.Message>`
 
-## `Could not append location`
-
-Meaning: Saving a new location to the locations file failed.
-Written by BepLog.cs, LocationLibrary.cs; info / warning.
-
-- info `<message>` *(declared)*
-- warning `<message>` *(declared)*
-- warning `Could not append location: <ex.Message>`
-
 ## `Could not count attempts`
 
 Meaning: Counting a spot's stored attempts failed.
@@ -368,9 +359,8 @@ Written by BepLog.cs, AttemptStore.cs; info / warning.
 ## `Could not read`
 
 Meaning: A data file (attempts, locations, segments) could not be read; the file is named.
-Written by AttemptStore.cs, LocationLibrary.cs, SegmentLibrary.cs; warning.
+Written by AttemptStore.cs, SegmentLibrary.cs; warning.
 
-- warning `Could not read <..>: <ex.Message>`
 - warning `Could not read <..>: <ex.Message>`
 - warning `Could not read <..>: <ex.Message>`
 
@@ -1107,25 +1097,6 @@ Meaning: A spot's stored attempts loaded for comparison: how many, how many by o
 Written by RunTimerModule.cs; info.
 
 - info `Loaded <Attempts.Count> attempt(s) for <s.Id><..>`
-
-## `Location load failed`
-
-Meaning: Loading the locations file failed.
-Written by BepLog.cs, LocationLibrary.cs; info / warning.
-
-- info `<message>` *(declared)*
-- warning `<message>` *(declared)*
-- warning `Location load failed: <ex.Message>`
-
-## `Locations`
-
-Meaning: The locations file: how many loaded from where, or a malformed line skipped.
-Written by BepLog.cs, LocationLibrary.cs; info / warning.
-
-- info `<message>` *(declared)*
-- warning `<message>` *(declared)*
-- info `Locations: <Status> from <_folder>`
-- warning `Locations: <fileName>:<..> skipped (malformed): <line>`
 
 ## `Log copies`
 
@@ -2290,7 +2261,8 @@ Written by BepLog.cs, ShippedData.cs; info / warning.
 
 - info `<message>` *(declared)*
 - warning `<message>` *(declared)*
-- info `Shipped data: <written> file(s) written, <current> already current.`
+- info `Shipped data: <written> file(s) written, <current> already current<..>`
+- warning `Shipped data: could not remove the retired <..>: <ex.Message>`
 - warning `Shipped data: could not write <relative>: <ex.Message>`
 
 ## `Shutdown of`
@@ -2759,13 +2731,6 @@ Meaning: The segments file written: how many segments.
 Written by SegmentLibrary.cs; info.
 
 - info `Wrote <mine.Count> segment(s) to <fileName>`
-
-## `Wrote locations README to`
-
-Meaning: The locations folder README written.
-Written by LocationLibrary.cs; info.
-
-- info `Wrote locations README to <path>`
 
 ## `Wrote player snapshot`
 

@@ -194,7 +194,7 @@ class ReleaseStep(unittest.TestCase):
         return t, L.needs_release(t, files_of)
 
     def test_plugin_path_releases(self):
-        for path in ("src/Core/Host.cs", "patcher/P.cs", "locations/a.json", "collectibles/b.json", "qa/x"):
+        for path in ("src/Core/Host.cs", "patcher/P.cs", "collectibles/b.json", "qa/x"):
             self.assertTrue(self.built(lambda c, p=path: ["docs/a.md", p])[1], path)
 
     def test_scripts_and_docs_only_do_not(self):

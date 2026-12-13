@@ -115,11 +115,10 @@
   <!--
     Shipped data travels inside the DLL and is written out on startup
     (Data/ShippedData.cs), so a plain drop-in install gets the 100%
-    checklist and community spots without running deploy.ps1.
+    checklist without running deploy.ps1.
   -->
   <ItemGroup>
     <EmbeddedResource Include="collectibles\*.txt" LogicalName="shipped/collectibles/%(Filename)%(Extension)" />
-    <EmbeddedResource Include="locations\*.txt" LogicalName="shipped/locations/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- The QA team's test lists: QaModule's, so Dev only (T-0472). -->
