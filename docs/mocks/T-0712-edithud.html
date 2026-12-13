@@ -51,6 +51,9 @@
      faint until held); a new runner should read it at once;
      configuring should be neat; an OBS source later (inbox); mouse
      movement an open idea.
+     Rev 3a (author): the mouse is square tiles the keys' size, stacked
+     (M1, M3, M2) flush against the keys, no dead space; action names fit
+     inside their key.
      Proposed: the overlay is one block shaped like the keyboard - a key
      added by one press lands where it sits on a keyboard, so nothing is
      arranged by hand; the block is moved and sized as one piece. The
@@ -153,9 +156,9 @@
   .drop div{height:34px;line-height:34px;padding:0 12px;font-size:16px;border-top:1px solid #1f1f1f}
   .drop div:first-child{border-top:none;box-shadow:inset 3px 0 0 var(--yellow);background:rgba(227,195,0,.14)}
   .box{border:1px solid #333;width:150px;height:26px;line-height:24px;padding:0 8px;font-size:14px;color:var(--dim)}
-  .tiles{position:absolute;left:760px;top:800px;width:500px;height:210px}
-  .kk{position:absolute;height:44px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:rgba(255,255,255,.6);font-size:15px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
-  .kk i{font-style:normal;font-size:10px;letter-spacing:.05em;margin-top:2px;opacity:.75}
+  .tiles{position:absolute;left:770px;top:810px;width:420px;height:206px}
+  .kk{position:absolute;height:48px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:rgba(255,255,255,.6);font-size:15px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+  .kk i{font-style:normal;font-size:8px;letter-spacing:0;white-space:nowrap;margin-top:2px;opacity:.75}
   .kk.on{background:rgba(255,255,255,.92);border-color:#fff;color:#111}
   .kk.sel{outline:2px solid var(--yellow);outline-offset:2px}
   .kk.new{border-style:dashed;border-color:var(--yellow);color:var(--yellow)}
@@ -274,9 +277,12 @@ var S={
 var SPL=[["Plane","0:40.1","-1.2","ahead"],["Cave 2","3:05.1","+1.9","behind"],["Keycard","6:41.0","-5.6","gold"],["Sinkhole","8:59.4",""],["End","11:20.9",""]];
 function panel(){var h='<div class="ph"><b>Any%</b>VS YOUR PB</div>';for(var i=0;i<SPL.length;i++){var c=i<3?'':(i==3?' cur':' future');h+='<div class="pr'+c+'"><span>'+SPL[i][0]+'</span><span class="r '+(SPL[i][3]||'')+'">'+SPL[i][2]+'</span><span class="r">'+SPL[i][1]+'</span></div>'}return h+'<div class="clock">7:02.18</div>'}
 var KEYS=[["Q","LIGHTER",1.5,0],["W","FORWARD",2.5,0,1,1],["E","TAKE",3.5,0],["A","LEFT",1.75,1],["S","BACK",2.75,1],["D","RIGHT",3.75,1],["SHIFT","SPRINT",0,2,2.25,1],["C","CROUCH",4.25,2],["SPACE","JUMP",2.5,3,3.5]];
-function keys(s){var U=50,h='',a=KEYS.slice();if(s=='tile'||s=='add')a.push(["G","DROP",5.75,1,1,0,s=='tile'?'sel':'new']);
-  for(var i=0;i<a.length;i++){var k=a[i];h+='<div class="kk'+(k[5]?' on':'')+(k[6]?' '+k[6]:'')+'" style="left:'+(k[2]*U)+'px;top:'+(k[3]*50)+'px;width:'+((k[4]||1)*U-4)+'px">'+k[0]+(s=='names'?'<i>'+k[1]+'</i>':'')+'</div>'}
-  return h+'<div class="kk" style="left:372px;top:0;width:56px;height:94px">M1'+(s=='names'?'<i>ATTACK</i>':'')+'</div><div class="kk" style="left:432px;top:0;width:56px;height:94px">M2'+(s=='names'?'<i>ALT FIRE</i>':'')+'</div>'}
+function keys(s){var U=56,H=52,h='',a=KEYS.slice(),mx=0;if(s=='tile'||s=='add')a.push(["G","DROP",5.75,1,1,0,s=='tile'?'sel':'new']);
+  var nm=function(t){return s=='names'?'<i>'+t+'</i>':''};
+  for(var i=0;i<a.length;i++){var k=a[i];if(k[3]<3)mx=Math.max(mx,k[2]+(k[4]||1));h+='<div class="kk'+(k[5]?' on':'')+(k[6]?' '+k[6]:'')+'" style="left:'+(k[2]*U)+'px;top:'+(k[3]*H)+'px;width:'+((k[4]||1)*U-4)+'px">'+k[0]+nm(k[1])+'</div>'}
+  var M=[["M1","ATTACK"],["M3","WHEEL"],["M2","ALT FIRE"]];
+  for(var j=0;j<3;j++)h+='<div class="kk" style="left:'+(mx*U)+'px;top:'+(j*H)+'px;width:'+(U-4)+'px">'+M[j][0]+nm(M[j][1])+'</div>';
+  return h}
 function show(s){
   if(!N[s])s='list';var q=function(i){return document.getElementById(i)};
   var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
