@@ -81,9 +81,8 @@ namespace ForestOverlay.Tests
             Assert.Equal("Speed", HudLines.All[HudLines.Find("runinfo", "Speed")].Name);
             Assert.Equal("Pinned items", HudLines.All[HudLines.Find("inventory", "")].Name);
             Assert.Equal("Items carried", HudLines.All[HudLines.Find("inventory", "Items")].Name);
-            // The same label from another module is another line.
-            Assert.Equal("100% totals", HudLines.All[HudLines.Find("collectibles", "Items")].Name);
-            Assert.Equal("100% totals", HudLines.All[HudLines.Find("collectibles", "Passengers")].Name);
+            // The 100% totals left the HUD (T-0752): lines under the clock now.
+            Assert.Equal(-1, HudLines.Find("collectibles", "Items"));
             // Not listed = always shown.
             Assert.Equal(-1, HudLines.Find("runinfo", "Something new"));
             Assert.Equal(-1, HudLines.Find("nosuchmodule", "Speed"));

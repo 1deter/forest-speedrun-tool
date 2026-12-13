@@ -73,7 +73,6 @@ namespace ForestOverlay.Data
     {
         public const string PluginModule = "";
         public const string TitleLabel = "title";
-        public const string CollectiblesModule = "collectibles";
 
         private static HudLine L(string module, string label, string key, string name, string description)
         {
@@ -131,9 +130,6 @@ namespace ForestOverlay.Data
               "Logs carried / cap, while logs in the inventory is on."),
             L("inventory", "", "ShowPinnedItems", "Pinned items",
               "The items pinned in the Inventory tab, one line each."),
-            new HudLine(CollectiblesModule, null, "Show100Totals", "100% totals",
-              "Items, nature, tasks and passengers found - the same switch as the 100% tab's.",
-              false, false, true),
             L("debugview", "Cam", "ShowFreecam", "Freecam",
               "FREECAM while the free camera is on."),
             L("debugview", "Flight", "ShowTrajectory", "Trajectory preview",
