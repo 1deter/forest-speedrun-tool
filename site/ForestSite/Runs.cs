@@ -444,14 +444,18 @@ public sealed class Runs
     /// `state` (a run-spot category's `starthash`, T-0638): the newest route
     /// that names that start state and has it kept here - a run file's
     /// official run makes a route of its own (the category's end) with no
-    /// state, which must not hide the one that has it. None such, or no
-    /// `state`: the current route, as before.
+    /// state, which must not hide the one that has it. No `state` (T-0701):
+    /// the current route's own start state stands in for it, so a plain read
+    /// still carries the save when the current route is such a run's. None
+    /// such: the current route, as before.
     public string SpotFoseg(string segmentId, string state = null)
     {
         List<RouteRow> routes = Routes(segmentId);
         if (routes.Count == 0) return null;
         routes.Sort((a, b) => Newer(a, b) ? -1 : Newer(b, a) ? 1 : 0);
         RouteRow pick = routes[0];
+        if (string.IsNullOrEmpty(state) && !_store.HasStartState(segmentId, pick.Route))
+            state = ParseBlock(pick.Block).StartState;
         if (!string.IsNullOrEmpty(state))
         {
             foreach (RouteRow r in routes)
