@@ -6720,9 +6720,9 @@ Why the tool switch's relaunch first came back without ForestOverlay
 
 **IL (Assembly-CSharp, ILScan) + bridge 2026-12-12 (PR 2 check):** the
 row's items are `ON` / `OFF` (index 0 / 1; the < > arrows run opposite to
-the index); **`CopySettingsFromGUI` calls `OnChangePreset` itself**, so the
-row is set back from the screen before a postfix on it can read the pick
-(read it in a prefix); no `LooseFocus` is live in the title scene or
+the index); **`CopySettingsFromGUI` calls `OnChangePreset` itself**: a postfix on
+`OnChangePreset` runs inside it, before a postfix on
+`CopySettingsFromGUI` (the pick is read in a prefix); no `LooseFocus` is live in the title scene or
 ForestMain; a windowed game resized by Win32 renders at the new size
 (`Screen.width / height` follow the window).
 

@@ -23,9 +23,9 @@ namespace ForestOverlay.Game
     // So an item added at index 2 reads as windowed to the game (its
     // SetResolution leaves fullscreen when needed); a prefix on
     // CopySettingsFromGUI tells the module which of the three was picked
-    // (a prefix: CopySettingsFromGUI calls OnChangePreset itself, which
-    // sets the row back from the screen before a postfix could read it -
-    // in-game check 2026-12-12),
+    // (a prefix: CopySettingsFromGUI calls OnChangePreset itself, so the
+    // OnChangePreset postfix ran first and swallowed the pick - in-game
+    // check 2026-12-12),
     // and one on OnChangePreset shows the third again while borderless is
     // in force. The row's own item texts are scene data (not in the IL):
     // the third is cased like them (Data/DisplayModes.BorderlessItem).
@@ -119,7 +119,7 @@ namespace ForestOverlay.Game
         }
 
         // A change in the Options is about to be applied: which of the three the row holds,
-        // read before the game's own OnChangePreset (called from inside) sets it back.
+        // read before the game's own OnChangePreset (called from inside) and its postfix run.
         private static void CopyPrefix(object __instance)
         {
             try
