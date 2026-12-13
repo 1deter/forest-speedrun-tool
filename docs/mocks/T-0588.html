@@ -20,7 +20,13 @@
      drawn over its box as one panel with the pick on top (T-0622); a
      filter line only for more than 6 choices (T-0512); the first Esc
      closes an open list; flat square scroll bars, rows snap.
-     Three open questions, each a switch above the frame. -->
+     Three open questions, each a switch above the frame.
+     Revision 2 (2026-12-13), after the author's review of rev 1: the
+     answers are now the mock's only behaviour and their switches are gone -
+     1 the game's dark box, kept; 2 a two-choice setting flips on one
+     click; 3 Left / Right do nothing, Enter (A on a gamepad) opens the
+     list, Up / Down move, Enter picks. Added on his ask: the typed letters
+     are shown yellow in every match, as in the tool's own dropdowns. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
@@ -109,7 +115,7 @@
 </style>
 </head>
 <body>
-<h1>The game's own options: &lt; &gt; settings as dropdowns - mock, revision 1</h1>
+<h1>The game's own options: &lt; &gt; settings as dropdowns - mock, revision 2</h1>
 <p class="sub">The game's Options screen as it is in game, with every setting that cycles with &lt; &gt; arrows turned into a dropdown that lists every choice.
 Click a box to open it; click a choice, or use the arrow keys and Enter; Esc or a click anywhere else closes it. Sliders stay as they are.
 <span class="mock">The DISPLAY rows and their values are the real ones; every choice list and the other tabs' rows are made up for the mock (the build shows exactly what the game's arrows cycle through).</span></p>
@@ -117,18 +123,6 @@ Click a box to open it; click a choice, or use the arrow keys and Enter; Esc or 
 <div class="qbar"><b>Compare with</b>
   <button data-q="when" data-v="new" class="on">With dropdowns</button>
   <button data-q="when" data-v="today">Today (&lt; &gt; arrows)</button></div>
-<div class="qbar"><b>1. How the box looks</b>
-  <button data-q="look" data-v="A" class="on">A - the game's dark box, kept</button>
-  <button data-q="look" data-v="B">B - the tool's outlined dropdown box</button>
-  <span class="rec">A recommended</span></div>
-<div class="qbar"><b>2. A setting with two choices (ON / OFF)</b>
-  <button data-q="two" data-v="flip" class="on">A - one click flips it</button>
-  <button data-q="two" data-v="list">B - a dropdown like the rest</button>
-  <span class="rec">A recommended</span></div>
-<div class="qbar"><b>3. Left / Right on keyboard or gamepad</b>
-  <button data-q="keys" data-v="step" class="on">A - still steps the value, as today</button>
-  <button data-q="keys" data-v="none">B - does nothing; Enter opens the list</button>
-  <span class="rec">A recommended</span></div>
 
 <div id="fit"><div id="frame" class="lookA">
   <div class="tabs" id="tabs"></div>
@@ -139,18 +133,18 @@ Click a box to open it; click a choice, or use the arrow keys and Enter; Esc or 
 </div></div>
 
 <div class="notes">
-<b>What to look at</b>
+<b>Decided (your review of revision 1)</b>
 <ul>
-  <li><b>RESOLUTION</b> has more than 6 choices, so its open list has the filter line you okayed for the tool's own lists (type <i>19</i>). Every other list here is short and has none.</li>
-  <li><b>A list near the bottom of the screen</b>: on GRAPHICS, open SCATTERING (the last row) - its list opens upward so it never runs off the screen.</li>
-  <li><b>No click passes through</b>: with a list open, click a tab or BACK - the list closes and nothing else happens.</li>
-  <li><b>Question 3</b>: move the mouse over a row (it turns yellow, the game's own focus colour) and press Left / Right.</li>
+  <li><b>The look</b>: the game's own dark box and centred value, a small caret where the right arrow was; the list opens over it in the same look.</li>
+  <li><b>Two choices</b> (ON / OFF and the like): one click flips it, no list.</li>
+  <li><b>Keyboard and gamepad</b>: Left / Right do nothing. Enter (A on a gamepad) opens the list, Up / Down move through it, Enter (A) picks, Esc (B) closes. Move the mouse over a row to give it the focus here.</li>
+  <li><b>Typed letters are shown yellow in every match</b>: open RESOLUTION and type <i>19</i> or <i>88</i>.</li>
 </ul>
-<b>The three questions</b>
+<b>Already decided before, applied here</b>
 <ul>
-  <li><b>1. The look.</b> A keeps the game's own dark box and centred value, with a small caret where the right arrow was, so the menu still reads as the game's. B uses the tool's outlined box, so every dropdown anywhere looks the same but the game's menu gets a foreign control next to its own sliders.</li>
-  <li><b>2. Two choices.</b> A: a click on ON turns it OFF, one click instead of two, and nothing to read. B: every former &lt; &gt; setting is a dropdown with no exceptions, as the task is worded.</li>
-  <li><b>3. Left / Right.</b> A: a runner on a gamepad or the keyboard loses nothing - Left / Right change the value as they do today, Enter (or A) opens the list. B: only the list changes a value.</li>
+  <li>A list with more than 6 choices has the filter line; shorter lists have none.</li>
+  <li>A list near the bottom of the screen opens upward (GRAPHICS, the last row).</li>
+  <li>No click passes through an open list: click a tab or BACK with one open - it only closes.</li>
 </ul>
 </div>
 
@@ -196,7 +190,7 @@ const PAGES = {
     { l: "Gamepad", c: ["AUTO","XBOX","PLAYSTATION"], v: 0 } ] },
   "KEY BINDING": { head: "KEY BINDING", rows: [] },
 };
-const Q = { when: "new", look: "A", two: "flip", keys: "step" };
+const Q = { when: "new", look: "A", two: "flip", keys: "none" };
 let page = "DISPLAY", open = -1, cur = 0, typed = "", foc = -1;
 
 function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("show"), 2200); }
@@ -206,6 +200,13 @@ function matches(r) { // letters in order anywhere (T-0512)
   const m = r.c.map((c, i) => i).filter(i => { let k = 0; for (const ch of r.c[i]) if (ch === t[k]) k++; return k === t.length; });
   const rank = i => { const at = r.c[i].indexOf(t); return at < 0 ? 99 : at; }; // best match first: the letters together, earliest
   return m.sort((x, y) => rank(x) - rank(y) || x - y);
+}
+function mark(text) { // the typed letters, yellow, where they matched (in order)
+  if (!typed) return text; const t = typed.toUpperCase(); let k = 0, out = "";
+  const at = text.indexOf(t); // together if they appear together, else one by one
+  if (at >= 0) return text.slice(0, at) + "<b>" + t + "</b>" + text.slice(at + t.length);
+  for (const ch of text) { if (k < t.length && ch === t[k]) { out += "<b>" + ch + "</b>"; k++; } else out += ch; }
+  return out;
 }
 function render() {
   $("frame").className = "look" + Q.look;
@@ -221,7 +222,7 @@ function render() {
       if (open === i) {
         const m = matches(r), up = i * 39 + 36 + Math.min(m.length, 8) * 30 + (r.c.length > 6 ? 30 : 0) > 540;
         const fl = r.c.length > 6 ? `<div class="fl">${typed ? typed.toUpperCase() : '<span class="ph">TYPE TO FILTER</span>'}<span class="tc"></span></div>` : "";
-        const rows = m.length ? m.map((ci, k) => `<div class="o ${k === cur ? "cur" : ""}" data-c="${ci}">${r.c[ci]}</div>`).join("") : `<div class="none">NOTHING MATCHES</div>`;
+        const rows = m.length ? m.map((ci, k) => `<div class="o ${k === cur ? "cur" : ""}" data-c="${ci}">${mark(r.c[ci])}</div>`).join("") : `<div class="none">NOTHING MATCHES</div>`;
         const mh = `<div class="mh">${r.c[r.v]}</div>`;
         menu = `<div class="menu" style="${up ? "top:auto;bottom:0" : ""}">${up ? `${fl}<div class="rows">${rows}</div>${mh}` : `${mh}${fl}<div class="rows">${rows}</div>`}</div>`;
       }
@@ -268,7 +269,7 @@ document.addEventListener("keydown", e => {
   if (foc < 0 || P.rows[foc].c === undefined || Q.when === "today") return;
   const r = P.rows[foc];
   if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-    if (Q.keys === "step") step(foc, e.key === "ArrowLeft" ? -1 : 1); else toast("Left / Right do nothing here; Enter opens the list");
+    if (Q.keys === "step") step(foc, e.key === "ArrowLeft" ? -1 : 1); else toast("Left / Right do nothing; Enter (A on a gamepad) opens the list");
     e.preventDefault(); render();
   } else if (e.key === "Enter") {
     if (r.c.length === 2 && Q.two === "flip") r.v = 1 - r.v; else { open = foc; cur = 0; typed = ""; }

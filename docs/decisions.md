@@ -1540,6 +1540,15 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   T-0588): baked in, no toggle (a general QoL change; runners' views
   mixed); every one of the game's option menus, not one page; no click
   passes through an open dropdown to the menu below.
+  How they look and work (author, 2026-12-13, `docs/mocks/T-0588.html`
+  rev 1 reviewed, rev 2 holds the answers): the game's own dark box and
+  centred value are kept, a small caret where the right arrow was, the
+  list over the box in the same look; a setting with two choices flips
+  on one click, no list; Left / Right do nothing - Enter (A on a
+  gamepad) opens the list, Up / Down move, Enter / A picks; the typed
+  letters are shown yellow in every match ("a nice little UI touch" he
+  liked in the tool's own dropdowns). The earlier rules apply: filter
+  line past 6 choices, the first Esc closes the list.
 - **Bot finder** (author, 2026-12-12, T-0591): it answers all of spots,
   categories, routes, runs / times and runners; built together with the
   other bot tasks when the bot work resumes; the KSF finder is studied
