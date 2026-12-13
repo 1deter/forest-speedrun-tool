@@ -87,6 +87,14 @@ the job, or it has none here):
   recommendation in it) and named in the thread's last message, so the
   coordinator can batch it; the thread goes on with its other tasks.
   Facts are still looked up, wording is still never asked.
+- **Rule 11 for answers (who writes a decision down)**: an answer the
+  author gives in a thread is written to `docs/decisions.md` by that
+  thread, in its pull request. An answer given in the project chat goes
+  to the thread the coordinator hands the work to, with the author's
+  message attached by id, and that thread writes it; one that starts no
+  work goes to the next run thread's brief to write. The check (T-0720,
+  2026-12-13): the project chat's author messages of 2026-12-12 / 13
+  read against decisions.md; five were missing and were added.
 - **Rule 10's second half**: the thread cannot confirm in game. Say in
   the pull request which tasks need the game and what to look at (the
   task's `qa` line); the tester thread does it and the merge waits for
