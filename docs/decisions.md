@@ -1629,3 +1629,9 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   network lateness and no reading of other players' positions. It
   follows for the end (question 3; main's reading, not asked): each
   plugin stamps the n/n its own screen shows.
+- **An official co-op attempt starts from Play, which hosts the game's
+  lobby** (author, 2026-12-13, T-0646 question 2): the host presses Play
+  on a co-op category (T-0594) and the tool opens the game's own lobby at
+  the category's difficulty; teammates join as usual and each player's
+  tool arms when they get control. Whether a spawn pick applies in co-op
+  is still to be looked up.
