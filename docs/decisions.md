@@ -1616,7 +1616,7 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   make sense to release V1 not supporting all categories"): the tool
   supports VR% with Any%'s start and end. First a research task proves
   what the tool does in the game's VR binary, without a headset if that
-  can be done (the author's question; T-0651).
+  can be done (the author's question; T-0691).
 - **Bathrobe% and Shark% are run in Creative** (author, 2026-12-13,
   T-0645 question 10): Creative is the mode those categories are done in,
   so both allow it (the category's `creative` setting on); the other
