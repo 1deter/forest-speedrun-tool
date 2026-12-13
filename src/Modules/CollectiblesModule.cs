@@ -17,6 +17,11 @@ namespace ForestOverlay.Modules
     //   3. the survival book's To Do List
 //   4. the passenger manifest - found / missing by seat (Game/PassengerReader)
     //
+    // The tab follows speedrun.com's 100% rules (T-0752, docs/mocks/T-0712-
+    // lists.html): six blocks, one per column, with groups and counts;
+    // ALL / MISSING. The layout is Data/HundredLayout; this module reads
+    // the game, hands it the readings and draws what comes back.
+    //
     // The collection list is DATA (config/ForestOverlay/collectibles), not
     // code, because what counts is an admin decision that will change
     // without the plugin changing.
@@ -41,13 +46,12 @@ namespace ForestOverlay.Modules
         // How often the list's files are looked at while the tab shows
         // (T-0254: an edited list reads itself, no Reload list button).
         private const float ListCheckInterval = 2f;
-        private const float RowHeight = 19f;
 
         public override string Id { get { return "collectibles"; } }
         public override string DisplayName { get { return "100%"; } }
         public override bool HasTab { get { return true; } }
         public override string TabTitle { get { return "100%"; } }
-        public override int TabOrder { get { return 45; } }
+        public override int TabOrder { get { return 47; } }   // after Deaths (45), before Settings (60)
 
         private SurvivalBookReader _book;
         private NatureGuideReader _nature;
@@ -61,30 +65,38 @@ namespace ForestOverlay.Modules
         private float _tabH;
         private Vector2 _scroll;
 
-        private bool _showFound = true;
-        private bool _showMissing = true;
+        private bool _missingOnly;
         private bool _pinSummary;
         // Kept across launches (v0.24.191, runner maks: settings that persist).
-        private BepInEx.Configuration.ConfigEntry<bool> _showFoundCfg, _showMissingCfg, _pinSummaryCfg;
+        // The checkbox is gone from the tab (T-0752); the switch lives in
+        // Settings -> HUD and Edit HUD through HudSettings.
+        private BepInEx.Configuration.ConfigEntry<bool> _pinSummaryCfg;
 
-        private GUIStyle _rowStyle;
-        private GUIStyle _headerStyle;
-        private GUIStyle _doneStyle;
-        private GUIStyle _missingStyle;
-        private GUIStyle _warnStyle;
+        // What the tab draws: built on the 1 s refresh while it shows.
+        private HundredView _view;
+        private int _capBuilt = -1;
+        private int _capNow = 400;
+        private string _totalWord = "FOUND", _totalNum = "";
+        private readonly GUIContent _stateText = new GUIContent("");
+        private bool _hasState;
 
-        private readonly List<GUIContent> _labels = new List<GUIContent>();
-        private readonly List<int> _kinds = new List<int>();   // 0 header, 1 done, 2 missing, 3 warn
-        private int _rowCount;
+        private GUIStyle _flat, _itemStyle, _countStyle, _groupStyle, _groupCountStyle, _blockStyle, _blockCountStyle,
+                         _subStyle, _totalStyle, _totalWordStyle, _seatStyle;
+
+        // Pixels per tenth of a row (Data/HundredLayout.Cost).
+        private const float Px = 2.1f;
+        private const float ColGap = 20f;
+        private static readonly Color Found = new Color(1f, 1f, 1f, 1f);
+        private static readonly Color Missing = new Color(0.478f, 0.478f, 0.478f, 1f);
+        private static readonly Color Green = new Color(0.4f, 0.85f, 0.45f, 1f);
+        private static readonly Color Band = new Color(1f, 1f, 1f, 0.09f);
+        private static readonly Color Line = new Color(1f, 1f, 1f, 0.10f);
+        private static readonly Color Yellow = new Color(0.89f, 0.765f, 0f, 1f);
 
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
-            _showFoundCfg = ctx.Config.Bind("100%", "ShowCollected", true, "100% tab: list what is collected.");
-            _showMissingCfg = ctx.Config.Bind("100%", "ShowMissing", true, "100% tab: list what is missing.");
             _pinSummaryCfg = ctx.Config.Bind("100%", "TotalsOnHud", false, "Show the 100% totals on the HUD.");
-            _showFound = _showFoundCfg.Value;
-            _showMissing = _showMissingCfg.Value;
             _pinSummary = _pinSummaryCfg.Value;
             // Settings -> HUD and Edit HUD switch the totals through the HUD's settings.
             HudSettings hud = Host.Hud.Settings;
@@ -175,22 +187,13 @@ namespace ForestOverlay.Modules
             return found;
         }
 
-        private string _drawingsText = "pieces: none found yet";
-        private int _drawingsFound;
-
-        private int[] _drawingsShown;
+        private int[] _drawingsShown = new int[0];
 
         private void UpdateDrawings()
         {
             int[] found = DrawingsReader.Found();
-            if (SameIds(found, _drawingsShown)) return;   // the text only when they change
+            if (SameIds(found, _drawingsShown)) return;   // the rows only when they change
             _drawingsShown = found;
-            _drawingsFound = found.Length;
-            if (found.Length == 0) { _drawingsText = "pieces: none found yet"; return; }
-            var sb = new System.Text.StringBuilder("pieces found (held or on the wall): ");
-            for (int i = 0; i < found.Length; i++) sb.Append(i == 0 ? "" : ", ").Append('#').Append(found[i]);
-            sb.Append("  (").Append(found.Length).Append(')');
-            _drawingsText = sb.ToString();
         }
 
         private static bool SameIds(int[] a, int[] b)
@@ -233,6 +236,8 @@ namespace ForestOverlay.Modules
         public string HundredPercentNow()
         {
             _book.Refresh();
+            _nature.Refresh();
+            _passengers.Refresh();
             Ctx.Inventory.BuildCatalog();
             if (!_resolved && Ctx.Inventory.Catalog.Count > 0) { _list.Resolve(FindItemId); _resolved = true; }
             Ctx.Inventory.Resolve();
@@ -252,7 +257,9 @@ namespace ForestOverlay.Modules
                 for (int s = 0; s < stacks.Count; s++)
                     if (stacks[s].Id == id) held += stacks[s].Amount;
                 return held;
-            }, _book.Todo.Count, open);
+            }, _book.Todo.Count, open,
+               _nature.Entries.Count, _nature.Entries.Count - _nature.TickedCount,
+               _passengers.Seats.Count, _passengers.Seats.Count - _passengers.FoundCount);
             string detail = HundredPercent.Detail(r);
             Ctx.Log.LogInfo("Hundred percent: " + detail);
             return detail;
@@ -276,139 +283,104 @@ namespace ForestOverlay.Modules
         }
 
         // ------------------------------------------------------------------
+        // The blocks the game gives (nature guide, passengers, to do list)
+        // and the list's own, laid out by Data/HundredLayout.
         private void RebuildRows()
         {
-            int n = 0;
-
-            // --- collection ------------------------------------------------
-            n = Add(n, "UNIQUE COLLECTION   " + _list.SeenCount + "/" + _list.Total, 0);
-
-            if (_list.Unresolved > 0)
-            {
-                n = Add(n, "  " + _list.Unresolved +
-                           " name(s) did not match an item - shown below as (?)", 3);
-            }
-
-            // An empty list once rendered as a bare "0/0" header, which a
-            // runner reported as "everything is missing".
-            if (_list.Total == 0)
-            {
-                n = Add(n, "  No checklist loaded - expected a .txt file in", 3);
-                n = Add(n, "  " + _list.Folder, 3);
-            }
-
-            IList<string> categories = _list.Categories;
-            IList<CollectionEntry> entries = _list.Entries;
-
-            for (int c = 0; c < categories.Count; c++)
-            {
-                string category = categories[c];
-                n = Add(n, "  " + category + "   " + _list.SeenIn(category) + "/" + _list.TotalIn(category), 0);
-
-                for (int i = 0; i < entries.Count; i++)
-                {
-                    CollectionEntry e = entries[i];
-                    if (e.Category != category) continue;
-
-                    if (e.Seen && !_showFound) continue;
-                    if (!e.Seen && !_showMissing) continue;
-
-                    if (e.ItemId < 0)
-                    {
-                        n = Add(n, "      " + e.Name + "   -   (?) not recognised", 3);
-                        continue;
-                    }
-
-                    string state = e.Seen ? "collected" : "missing";
-                    if (e.Required > 1) state += "  " + e.Held + "/" + e.Required;
-
-                    n = Add(n, "      " + e.Name + "   -   " + state, e.Seen ? 1 : 2);
-                }
-
-                // The pieces inside the drawings item (DrawingsReader).
-                if (category == "Timmy drawings")
-                    n = Add(n, "      " + _drawingsText, _drawingsFound > 0 ? 1 : 2);
-            }
-
-            // --- nature guide ----------------------------------------------
-            n = Add(n, "", 0);
-            n = Add(n, "NATURE GUIDE   " + _nature.TickedCount + "/" + _nature.Entries.Count, 0);
-
-            if (_nature.Entries.Count == 0)
-                n = Add(n, "  " + _nature.Status, 3);
-
+            HundredBlock nature = new HundredBlock { Name = "NATURE GUIDE" };
             IList<NaturePage> pages = _nature.Pages;
-            IList<NatureEntry> nature = _nature.Entries;
-
+            IList<NatureEntry> entries = _nature.Entries;
             for (int p = 0; p < pages.Count; p++)
             {
-                n = Add(n, "  " + pages[p].Name + "   " + pages[p].Ticked + "/" + pages[p].Total, 0);
-
-                for (int i = 0; i < nature.Count; i++)
-                {
-                    NatureEntry e = nature[i];
-                    if (e.PageIndex != p) continue;
-
-                    if (e.Ticked && !_showFound) continue;
-                    if (!e.Ticked && !_showMissing) continue;
-
-                    n = Add(n, "      " + e.Name + "   -   " + (e.Ticked ? "found" : "not found"),
-                            e.Ticked ? 1 : 2);
-                }
+                HundredGroup g = nature.Group(pages[p].Name);
+                for (int i = 0; i < entries.Count; i++)
+                    if (entries[i].PageIndex == p) g.Items.Add(new HundredItem { Name = entries[i].Name, Found = entries[i].Ticked });
             }
 
-            // --- passengers ------------------------------------------------
-            n = Add(n, "", 0);
-            IList<PassengerSeat> seats = _passengers.Seats;
-            n = Add(n, "PASSENGERS   " + _passengers.FoundCount + "/" + seats.Count, 0);
-            if (seats.Count == 0)
-                n = Add(n, "  " + _passengers.Status, 3);
-            else if (!_passengers.HasManifest)
-                n = Add(n, "  Not carrying the passenger manifest - passengers only count while you have it", 3);
+            HundredBlock passengers = new HundredBlock { Name = "PASSENGERS" };
+            HundredGroup seats = passengers.Group("");
+            seats.Seats = true;
+            for (int i = 0; i < _passengers.Seats.Count; i++)
+                seats.Items.Add(new HundredItem { Name = _passengers.Seats[i].Seat, Found = _passengers.Seats[i].Found });
 
-            for (int i = 0; i < seats.Count; i++)
-            {
-                if (seats[i].Found && !_showFound) continue;
-                if (!seats[i].Found && !_showMissing) continue;
-                n = Add(n, "      Seat " + seats[i].Seat + "   -   " + (seats[i].Found ? "found" : "not found"),
-                        seats[i].Found ? 1 : 2);
-            }
+            HundredBlock todo = new HundredBlock { Name = "TO DO LIST", StackBelow = true };
+            HundredGroup tasks = todo.Group("");
+            for (int i = 0; i < _book.Todo.Count; i++)
+                tasks.Items.Add(new HundredItem { Name = _book.Todo[i].Name, Found = _book.Todo[i].Done });
 
-            // --- todo ------------------------------------------------------
-            if (_book.Todo.Count > 0)
-            {
-                n = Add(n, "", 0);
-                n = Add(n, "TO DO LIST   " + _book.TodoDone + "/" + _book.Todo.Count, 0);
+            List<HundredBlock> blocks = HundredLayout.Assemble(_list.Entries, _drawingsShown,
+                new HundredBlock[] { nature, passengers, todo });
+            _capBuilt = _capNow;
+            _view = HundredLayout.Build(blocks, _missingOnly, _capNow);
+            _totalWord = _missingOnly ? "MISSING" : "FOUND";
+            _totalNum = _missingOnly ? _view.Left.ToString() : _view.Found + " / " + _view.Total;
 
-                for (int i = 0; i < _book.Todo.Count; i++)
-                {
-                    BookEntry task = _book.Todo[i];
-
-                    if (task.Done && !_showFound) continue;
-                    if (!task.Done && !_showMissing) continue;
-
-                    n = Add(n, "      " + task.Name + "   -   " + (task.Done ? "done" : "to do"),
-                            task.Done ? 1 : 2);
-                }
-            }
-
-            _rowCount = n;
+            // A dim line only when something could not be read.
+            System.Text.StringBuilder sb = null;
+            if (_list.Total == 0) sb = Note(sb, "No checklist loaded - expected a .txt file in " + _list.Folder);
+            else if (_list.Unresolved > 0) sb = Note(sb, _list.Unresolved + " name(s) did not match an item.");
+            if (_nature.Entries.Count == 0) sb = Note(sb, _nature.Status);
+            if (_passengers.Seats.Count == 0) sb = Note(sb, _passengers.Status);
+            else if (!_passengers.HasManifest) sb = Note(sb, "Not carrying the passenger manifest - passengers only count while you have it");
+            if (_book.Todo.Count == 0) sb = Note(sb, _book.Status);
+            _hasState = sb != null;
+            _stateText.text = sb != null ? sb.ToString() : "";
         }
 
-        private int Add(int index, string text, int kind)
+        private static System.Text.StringBuilder Note(System.Text.StringBuilder sb, string text)
         {
-            if (index < _labels.Count)
-            {
-                _labels[index].text = text;
-                _kinds[index] = kind;
-            }
-            else
-            {
-                _labels.Add(new GUIContent(text));
-                _kinds.Add(kind);
-            }
+            if (sb == null) sb = new System.Text.StringBuilder(); else sb.Append("   |   ");
+            return sb.Append(text);
+        }
 
-            return index + 1;
+        private void EnsureStyles()
+        {
+            if (_itemStyle != null) return;
+            _flat = UiKit.Style(GUI.skin.button);
+            _flat.normal.background = null; _flat.hover.background = null; _flat.active.background = null;
+            _flat.onNormal.background = null; _flat.onHover.background = null; _flat.onActive.background = null;
+            _flat.focused.background = null; _flat.onFocused.background = null;
+            _itemStyle = Text(13, FontStyle.Normal, TextAnchor.MiddleLeft);
+            _countStyle = Text(13, FontStyle.Bold, TextAnchor.MiddleRight);
+            _groupStyle = Text(12, FontStyle.Bold, TextAnchor.MiddleLeft);
+            _groupCountStyle = Text(12, FontStyle.Bold, TextAnchor.MiddleRight);
+            _blockStyle = Text(16, FontStyle.Bold, TextAnchor.LowerLeft);
+            _blockCountStyle = Text(16, FontStyle.Bold, TextAnchor.LowerRight);
+            _subStyle = Text(22, FontStyle.Normal, TextAnchor.MiddleLeft);
+            _totalStyle = Text(22, FontStyle.Normal, TextAnchor.MiddleRight);
+            _totalWordStyle = Text(13, FontStyle.Normal, TextAnchor.MiddleRight);
+            _seatStyle = Text(13, FontStyle.Bold, TextAnchor.MiddleLeft);
+        }
+
+        // White text, tinted by GUI.color at the draw.
+        private static GUIStyle Text(int size, FontStyle fs, TextAnchor a)
+        {
+            GUIStyle s = UiKit.Style(GUI.skin.label);
+            s.fontSize = size;
+            s.fontStyle = fs;
+            s.alignment = a;
+            s.wordWrap = false;
+            s.clipping = TextClipping.Clip;
+            s.padding = new RectOffset(0, 0, 0, 0);
+            s.normal.background = null; s.hover.background = null; s.active.background = null;
+            s.normal.textColor = Color.white; s.hover.textColor = Color.white; s.active.textColor = Color.white;
+            return s;
+        }
+
+        private static void Fill(Rect r, Color c)
+        {
+            Color was = GUI.color;
+            GUI.color = c;
+            WinPx.DrawTexture(r, Texture2D.whiteTexture);
+            GUI.color = was;
+        }
+
+        private static void Say(Rect r, string text, GUIStyle style, Color tint)
+        {
+            Color was = GUI.color;
+            GUI.color = tint;
+            WinPx.Label(r, text, style);
+            GUI.color = was;
         }
 
         // ------------------------------------------------------------------
@@ -418,26 +390,88 @@ namespace ForestOverlay.Modules
             _tabH = area.height;
             EnsureStyles();
 
-            float w = _tabW;
+            // ALL / MISSING, the total at the right. The list's files are read
+            // again by Tick when one changes (T-0254).
+            float y = 0f;
+            Rect all = new Rect(0f, y, 60f, 34f), miss = new Rect(86f, y, 120f, 34f);
+            if (SubTab(all, "ALL", !_missingOnly) && _missingOnly) { _missingOnly = false; RebuildRows(); }
+            if (SubTab(miss, "MISSING", _missingOnly) && !_missingOnly) { _missingOnly = true; RebuildRows(); }
+            Say(new Rect(_tabW - 150f, y, 150f, 34f), _totalNum, _totalStyle, Color.white);
+            Say(new Rect(_tabW - 330f, y, 170f, 34f), _totalWord, _totalWordStyle, Missing);
+            y += 44f;
 
-            bool found = UiKit.Toggle(new Rect(0, 2, 110, 20), _showFound, " collected");
-            if (found != _showFound) { _showFound = found; _showFoundCfg.Value = found; RebuildRows(); }
+            if (_hasState) y += UiText.DrawDim(0f, y, _tabW, _stateText) + 4f;
 
-            bool missing = UiKit.Toggle(new Rect(116, 2, 110, 20), _showMissing, " missing");
-            if (missing != _showMissing) { _showMissing = missing; _showMissingCfg.Value = missing; RebuildRows(); }
+            Rect body = new Rect(0f, y, _tabW, _tabH - y);
+            // The columns fit the height: when it changes, lay out again.
+            int cap = (int)(body.height / Px);
+            if (cap != _capNow && System.Math.Abs(cap - _capBuilt) > 2) { _capNow = cap; RebuildRows(); }
+            if (_view == null) return;
 
-            bool pin = UiKit.Toggle(new Rect(w - 190, 2, 190, 20), _pinSummary, " show totals on the HUD");
-            if (pin != _pinSummary) { _pinSummary = pin; _pinSummaryCfg.Value = pin; }
+            float need = _view.Height * Px;
+            bool scroll = need > body.height + 1f;   // a runner's own long list: the fallback
+            if (scroll) _scroll = WinPx.BeginScrollView(body, _scroll, new Rect(0f, 0f, body.width - 20f, need + 8f));
+            float ox = scroll ? 0f : body.x, oy = scroll ? 0f : body.y;
+            DrawBlocks(ox, oy, scroll ? body.width - 20f : body.width);
+            if (scroll) WinPx.EndScrollView();
+        }
 
-            // No Refresh / Reload list (T-0254): Tick refreshes every second
-            // while the tab shows and reads the list again when its files change.
+        private bool SubTab(Rect r, string text, bool selected)
+        {
+            Say(r, text, _subStyle, selected ? Color.white : Missing);
+            if (selected) Fill(new Rect(r.x, r.yMax - 2f, r.width - 20f, 2f), Yellow);
+            return WinPx.Button(r, GUIContent.none, _flat);
+        }
 
-            // Where the list and the book came from.
-            RefreshTabText();
-            float y = 26f;
-            y += UiText.DrawDim(0, y, w, _sourceText);
+        private void DrawBlocks(float ox, float oy, float width)
+        {
+            int cols = _view.Columns < 1 ? 1 : _view.Columns;
+            float colW = (width - ColGap * (cols - 1)) / cols;
+            for (int b = 0; b < _view.Blocks.Count; b++)
+            {
+                HundredBlockView blk = _view.Blocks[b];
+                float bx = ox + blk.Col * (colW + ColGap);
+                float bw = blk.Span * colW + (blk.Span - 1) * ColGap;
+                float by = oy + blk.Top * Px;
+                Say(new Rect(bx, by, bw - 70f, 28f), blk.Name, _blockStyle, Color.white);
+                Say(new Rect(bx + bw - 90f, by, 90f, 28f), blk.Count, _blockCountStyle, blk.Complete ? Green : Color.white);
+                Fill(new Rect(bx, by + 31f, bw, 2f), Color.white);
+                float top = by + HundredLayout.BlockHeadCost * Px;
+                for (int c = 0; c < blk.Cols.Count; c++)
+                {
+                    float cx = bx + c * (colW + ColGap);
+                    float ly = top;
+                    System.Collections.Generic.List<HundredLine> lines = blk.Cols[c];
+                    for (int i = 0; i < lines.Count; i++)
+                    {
+                        DrawLine(lines[i], cx, ly, colW);
+                        ly += lines[i].Cost * Px;
+                    }
+                }
+            }
+        }
 
-            DrawList(new Rect(0, y + 2f, w, _tabH - y - 6f));
+        private void DrawLine(HundredLine l, float x, float y, float w)
+        {
+            switch (l.Kind)
+            {
+                case HundredLineKind.Group:
+                    Fill(new Rect(x, y, w, 24f), Band);
+                    Say(new Rect(x + 5f, y, w - 70f, 24f), l.Text, _groupStyle, Color.white);
+                    Say(new Rect(x + w - 65f, y, 60f, 24f), l.Count, _groupCountStyle, l.Complete ? Green : Color.white);
+                    break;
+                case HundredLineKind.Seats:
+                    float cell = (w - 7f) / HundredLayout.SeatsPerRow;
+                    for (int i = 0; i < l.SeatCount; i++)
+                        Say(new Rect(x + 7f + i * cell, y, cell, 21f), l.Seats[i], _seatStyle, l.SeatFound[i] ? Found : Missing);
+                    break;
+                default:
+                    Fill(new Rect(x, y, w, 1f), Line);
+                    Color tint = l.Found ? Found : Missing;
+                    Say(new Rect(x + 5f, y, w - 10f, 21f), l.Text, _itemStyle, tint);
+                    if (l.Count != null) Say(new Rect(x + w - 65f, y, 60f, 21f), l.Count, _countStyle, tint);
+                    break;
+            }
         }
 
 #if DEV
@@ -487,80 +521,18 @@ namespace ForestOverlay.Modules
         }
 #endif
 
+#if DEV
         private string _dumpStatus = "";
 
         // Tab text, rebuilt only when a source string changes (a reference
         // compare per pass, no allocation otherwise).
         private readonly GUIContent _dumpText = new GUIContent("");
-        private readonly GUIContent _sourceText = new GUIContent("");
-        private readonly GUIContent _emptyText = new GUIContent("");
-        private string _dumpShown, _listShown, _bookShown;
+        private string _dumpShown;
 
         private void RefreshTabText()
         {
             if (!ReferenceEquals(_dumpStatus, _dumpShown)) { _dumpShown = _dumpStatus; _dumpText.text = _dumpStatus; }
-
-            string list = _list.Status, book = _book.Status;
-            if (ReferenceEquals(list, _listShown) && ReferenceEquals(book, _bookShown)) return;
-            _listShown = list;
-            _bookShown = book;
-            _sourceText.text = list + "   |   " + book;
-            _emptyText.text = "Nothing to show yet.\n\n" + list;
         }
-
-        private void EnsureStyles()
-        {
-            if (_rowStyle != null) return;
-
-            _rowStyle = UiKit.Style(GUI.skin.label);
-            _rowStyle.alignment = TextAnchor.MiddleLeft;
-            _rowStyle.padding = new RectOffset(2, 2, 0, 0);
-
-            _headerStyle = UiKit.Style(_rowStyle);
-            _headerStyle.fontStyle = FontStyle.Bold;
-
-            // Muted rather than saturated, for the same reason the zone
-            // colours were toned down.
-            _doneStyle = UiKit.Style(_rowStyle);
-            _doneStyle.normal.textColor = new Color(0.45f, 0.82f, 0.50f);
-
-            _missingStyle = UiKit.Style(_rowStyle);
-            _missingStyle.normal.textColor = new Color(0.92f, 0.72f, 0.32f);
-
-            _warnStyle = UiKit.Style(_rowStyle);
-            _warnStyle.normal.textColor = new Color(0.90f, 0.45f, 0.45f);
-        }
-
-        private void DrawList(Rect area)
-        {
-            WinPx.Box(area, GUIContent.none);
-
-            Rect content = new Rect(0, 0, area.width - 20f, _rowCount * RowHeight + 4f);
-            _scroll = WinPx.BeginScrollView(area, _scroll, content);
-
-            for (int i = 0; i < _rowCount && i < _labels.Count; i++)
-            {
-                float y = 2f + i * RowHeight;
-                if (y + RowHeight < _scroll.y || y > _scroll.y + area.height) continue;
-
-                GUIStyle style;
-                switch (_kinds[i])
-                {
-                    case 0: style = _headerStyle; break;
-                    case 1: style = _doneStyle; break;
-                    case 3: style = _warnStyle; break;
-                    default: style = _missingStyle; break;
-                }
-
-                WinPx.Label(new Rect(4f, y, content.width - 8f, RowHeight), _labels[i], style);
-            }
-
-            WinPx.EndScrollView();
-
-            if (_rowCount == 0)
-            {
-                UiText.Draw(area.x + 8, area.y + 8, area.width - 16, _emptyText);
-            }
-        }
+#endif
     }
 }

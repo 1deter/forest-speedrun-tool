@@ -162,7 +162,7 @@ Paths: `src/Modules/RunModeModule*.cs` `src/Modules/RunsTabModule*.cs` `src/Modu
 
 ### Information tabs
 
-Paths: `src/Modules/{CollectiblesModule,InventoryModule,InventoryToolsModule,MapModule,RunInfoModule}.cs` `src/Game/{AslValues,DrawingsReader,InventoryReader,MapRelief,NatureGuideReader,PassengerReader,PlaneSite,SurvivalBookReader}.cs` `src/Data/{CollectionList,HudLines,HundredPercent,InventoryFilter,MapView,ReliefImage,Watermark}.cs` `collectibles/` `src/Assets/` `scripts/bake-spawn-map.py`
+Paths: `src/Modules/{CollectiblesModule,InventoryModule,InventoryToolsModule,MapModule,RunInfoModule}.cs` `src/Game/{AslValues,DrawingsReader,InventoryReader,MapRelief,NatureGuideReader,PassengerReader,PlaneSite,SurvivalBookReader}.cs` `src/Data/{CollectionList,HudLines,HundredLayout,HundredPercent,InventoryFilter,MapView,ReliefImage,Watermark}.cs` `collectibles/` `src/Assets/` `scripts/bake-spawn-map.py`
 
 HUD readouts, inventory, the 100% checklist, nature guide, To Do list,
 the Map tab.
