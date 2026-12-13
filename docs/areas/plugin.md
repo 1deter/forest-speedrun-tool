@@ -67,12 +67,17 @@ tab: `[Diagnostics] MeasureModules` (the Perf line's `most:`, `Slow tick:`)
 is set in the config file there. `scripts/deploy.ps1` deploys Dev
 (`-Release` the runners' build); the bridge, e2e and the agents need Dev
 (docs/bridge.md). The Data project and the tests compile every `src/Data`
-file, dev ones included. The dev files that drive practice code - the
-bridge, the live session, QA, the Developer tab with TAS, `AnimProbe`,
-`AerialCapture`, input injection - are built into the practice file's Dev
-build, not the run file's (`practice/Sources.props` `PracticeDevSources`);
+file, dev ones included. The bridge itself
+(`BridgeModule`, input injection) is in the run file's Dev build, so e2e
+can drive an official run with the run file alone (T-0693); the practice
+file's Dev build subclasses it as `PracticeBridgeModule` with the spot and
+savestate commands, and `Data/BridgeChoice` keeps exactly one bridge. The
+other dev files that drive practice code - the live session, QA, the
+Developer tab with TAS, `AnimProbe`, `AerialCapture` - are built into the
+practice file's Dev build (`practice/Sources.props` `PracticeDevSources`);
 the rest of `DevSources` (dumpers, explorer, profilers, `ObjectProbe`,
-`FsmExport`) stays in the Dev run file.
+`FsmExport`) stays in the Dev run file. `scripts/check-no-bridge.py` proves
+the Release DLLs hold none of it.
 
 **The practice file** (T-0474; decisions.md *Refactor and race build*):
 `ForestOverlay.dll` is the run file, `ForestOverlay.Practice.dll` the
