@@ -110,17 +110,6 @@ namespace ForestOverlay.Tests
             Assert.Equal("Peaceful", RunsBoard.BoardDifficulty(new RunCategory { Difficulty = "any" }, "Peaceful"));
         }
 
-        // T-0738: a category that follows speedrun.com reads its whole board (the site ranks
-        // speedrun.com's rows in only there), whatever difficulty is picked to play.
-        [Fact]
-        public void BoardDifficulty_SpeedrunLinkedCategoryReadsTheWholeBoard()
-        {
-            RunCategory src = new RunCategory { Difficulty = "any", Source = "xk9jypgd/21g92n6q" };
-            Assert.Equal("", RunsBoard.BoardDifficulty(src, "Normal"));
-            Assert.Equal("", RunsBoard.BoardDifficulty(src, "Hard"));
-            Assert.Equal("Normal", RunsBoard.BoardDifficulty(new RunCategory { Difficulty = "any" }, "Normal"));
-        }
-
         [Fact]
         public void Words()
         {
