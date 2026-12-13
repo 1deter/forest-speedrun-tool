@@ -4,9 +4,9 @@ A BepInEx plugin for **The Forest**: speedrun information, practice tooling,
 and a segment/run system with ghosts and deltas. Game internals live in
 [`docs/game-notes.md`](docs/game-notes.md) (confirmed from a dump or IL only).
 
-This file is a router (author, 2026-10-07: ~100-200 lines; `lint.py` holds
-it to 200): the hard rules, the commands, the layout and where everything
-else lives. Every other fact is one hop away.
+This file is a router (author, 2026-10-07; `lint.py` holds it to 200 lines):
+hard rules, commands, layout, where the rest lives. **A cloud project thread
+reads [`docs/areas/cloud.md`](docs/areas/cloud.md) first**: what applies there.
 
 ## Hard rules
 
@@ -144,7 +144,7 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 | Doc | Read it when |
 |---|---|
-| [`docs/areas/workflow.md`](docs/areas/workflow.md) | Starting / handing off a session, the task file, subagents, switching session, where docs go, editing |
+| [`docs/areas/workflow.md`](docs/areas/workflow.md), [`cloud.md`](docs/areas/cloud.md) | Project mode (cloud threads, coordinator, merge thread): cloud.md. PC sessions: starting / handing off a session, the task file, subagents, switching session, where docs go, editing |
 | [`docs/decisions.md`](docs/decisions.md) | Before any design choice: everything the author decided, with who and when |
 | [`src/CLAUDE.md`](src/CLAUDE.md), [`tests/CLAUDE.md`](tests/CLAUDE.md) | Any plugin code / test change: the module rules, the test shim (they load by themselves in that folder) |
 | [`docs/areas/plugin.md`](docs/areas/plugin.md) | Plugin work: feature -> files, UI and hotkeys, what works, the plugin's gotchas |

@@ -296,8 +296,69 @@ def normalise_id(tid):
     return "T-%04d" % int(m.group(1)) if m else tid
 
 
-def new_id(tasks):
-    return "T-%04d" % (max([id_num(t["id"]) for t in tasks if id_num(t["id"]) < 10 ** 9] or [0]) + 1)
+def new_id(tasks, floor=0):
+    """The next free id: above every id here and above `floor` (the highest id on any other
+    branch, branch_tasks - parallel cloud threads each took max + 1 of their own branch and
+    collided, 2026-12-13)."""
+    return "T-%04d" % (max([id_num(t["id"]) for t in tasks if id_num(t["id"]) < 10 ** 9] + [floor]) + 1)
+
+
+# ---------------------------------------------------------------- other branches
+
+AHEAD = ("in-progress", "built", "released", "confirmed", "wontfix")
+
+
+def branches_on():
+    # Off in the unit tests (they run inside the real checkout) and by FOREST_TASKS_BRANCHES=0.
+    return os.environ.get("FOREST_TASKS_BRANCHES") != "0" and "unittest" not in sys.modules
+
+
+def branch_tasks(fetch=True):
+    """{branch: {id: task}} from tasks/tasks.jsonl on every origin branch not merged into HEAD.
+    Parallel sessions (project threads, worktrees) each work a copy of the task file; this is
+    the look across them. Best effort: no git, no remote or a broken file gives less, never an error."""
+    out = {}
+    try:
+        if fetch:
+            subprocess.run(["git", "fetch", "-q", "origin"], cwd=ROOT, capture_output=True,
+                           stdin=subprocess.DEVNULL, timeout=20)
+        refs = subprocess.run(["git", "for-each-ref", "--no-merged", "HEAD", "--format=%(refname:short)",
+                               "refs/remotes/origin"], cwd=ROOT, capture_output=True, text=True,
+                              stdin=subprocess.DEVNULL, timeout=20).stdout.split()
+        for ref in refs:
+            if ref.endswith("/HEAD"):
+                continue
+            r = subprocess.run(["git", "show", ref + ":tasks/tasks.jsonl"], cwd=ROOT, capture_output=True,
+                               stdin=subprocess.DEVNULL, timeout=20)
+            if r.returncode != 0:
+                continue
+            try:
+                out[ref] = {t["id"]: t for t in parse(r.stdout.decode("utf-8-sig", "replace"))}
+            except (TaskError, KeyError, TypeError):
+                continue
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return out
+
+
+def branch_floor(elsewhere):
+    return max([id_num(i) for ts in elsewhere.values() for i in ts if id_num(i) < 10 ** 9] or [0])
+
+
+def taken_elsewhere(t, elsewhere):
+    """Branches where this task is further along than here: [(branch, status, owner)]."""
+    if t["status"] in AHEAD:
+        return []
+    return [(b, ts[t["id"]]["status"], ts[t["id"]].get("owner") or ts[t["id"]].get("maker") or "?")
+            for b, ts in sorted(elsewhere.items())
+            if t["id"] in ts and ts[t["id"]].get("status") in AHEAD
+            and ts[t["id"]].get("title") == t.get("title")]
+
+
+def same_id_elsewhere(t, elsewhere):
+    """Branches where this id is a different task (two branches filed at once)."""
+    return [b for b, ts in sorted(elsewhere.items())
+            if t["id"] in ts and ts[t["id"]].get("title") != t.get("title")]
 
 
 # ---------------------------------------------------------------- rules
@@ -1340,7 +1401,7 @@ def cap_check(tasks, a):
 
 def cmd_add(tasks, a):
     capped = cap_check(tasks, a)
-    t = {"id": new_id(tasks), "title": a.title.strip(), "area": a.area, "priority": a.priority,
+    t = {"id": new_id(tasks, branch_floor(getattr(a, "elsewhere", None) or {})), "title": a.title.strip(), "area": a.area, "priority": a.priority,
          "status": "todo", "needs": a.needs, "question": a.question, "behavior": a.behavior,
          "scope": a.scope, "verify": a.verify or [], "keep": a.keep, "qa": a.qa,
          "checker": a.checker if a.checker is not None else a.area in CHECKED_AREAS,
@@ -1427,6 +1488,21 @@ def cmd_start(tasks, a):
     if t["status"] not in ("todo", "blocked", "built"):
         raise TaskError("%s is %s" % (t["id"], t["status"]), "only todo, blocked or built (rework) tasks start",
                         "`tasks.py show %s`" % t["id"])
+    elsewhere = getattr(a, "elsewhere", None) or {}
+    taken = taken_elsewhere(t, elsewhere)
+    if taken and not getattr(a, "taken_ok", None):
+        raise TaskError("%s is already %s" % (t["id"], "; ".join("%s on %s (%s)" % (st, b, who) for b, st, who in taken)),
+                        "another session worked it on a branch that is not merged here yet - building it "
+                        "again makes two versions (T-0597 / T-0600 / T-0601 were built twice, 2026-12-13)",
+                        "take another task (`tasks.py next`), or merge that branch first; if that branch is "
+                        "abandoned: --taken-ok \"<why>\"")
+    if taken:
+        t["notes"] = ((t.get("notes") or "") + "\nstarted though %s: %s"
+                      % ("; ".join("%s on %s" % (st, b) for b, st, _ in taken), a.taken_ok)).strip()
+    other = same_id_elsewhere(t, elsewhere)
+    if other:
+        print("NOTE: %s is a different task on %s - one side is renumbered when they merge"
+              % (t["id"], ", ".join(other)), file=sys.stderr)
     transition(tasks, t, "in-progress", by=a.by)
     t["updated"] = today()
     return t
@@ -1599,7 +1675,7 @@ def cmd_inbox(tasks, a, items):
         behavior=a.behavior, scope=None, verify=[], keep=None, qa=None, checker=None,
         source=("inbox:%s %s" % (i["id"], i.get("source") or "")).strip(), blocked_by=[], notes=i.get("proof") and
         "Inbox proof: " + i["proof"], fixes=a.fixes, tier=None, route=None, hold=None,
-        over_limit=a.over_limit, fault=proof)
+        over_limit=a.over_limit, fault=proof, elsewhere=getattr(a, "elsewhere", None))
     t = cmd_add(tasks, add)
     i.update(status="promoted", closed=today(), task=t["id"], by=a.by)
     return t, line(t)
@@ -1682,6 +1758,8 @@ def main(argv=None):
     sp.add_argument("--scope")
     sp.add_argument("--verify", nargs="+", action="extend")
     sp.add_argument("--keep")
+    sp.add_argument("--taken-ok", metavar="REASON",
+                    help="start a task another unmerged branch already worked: why (that branch is abandoned)")
     routing(sp)
     sp = sub.add_parser("set")
     sp.add_argument("id")
@@ -1734,6 +1812,8 @@ def main(argv=None):
                 a.cmd == "inbox" and a.inbox_cmd == "list"):
             return run(a)
         if a.cmd == "inbox":
+            if a.inbox_cmd == "promote" and branches_on():
+                a.elsewhere = branch_tasks()
             with locked(), locked(INBOX):
                 return run(a)
         if a.cmd == "set" and a.status == "built":
@@ -1741,6 +1821,9 @@ def main(argv=None):
             tasks = load()
             if find(tasks, a.id)["status"] != "built":
                 a.precheck = precheck_for(tasks, a.id, a.commit)[1]
+        if a.cmd in ("add", "start") and branches_on():
+            # the look across the other branches reads git: outside the lock, like the precheck
+            a.elsewhere = branch_tasks()
         with locked():  # every other command ends in save(): load -> change -> save is one step
             return run(a)
     except TaskError as e:
@@ -1764,7 +1847,14 @@ def run(a):
             t = pick_next(tasks, a.bridge, a.by)
             print(json.dumps(t, ensure_ascii=False, indent=1) if t else "(nothing an agent can take alone)")
         elif a.cmd == "show":
-            print(json.dumps(find(tasks, a.id), ensure_ascii=False, indent=1))
+            t = find(tasks, a.id)
+            print(json.dumps(t, ensure_ascii=False, indent=1))
+            if branches_on():  # where else it stands: the status here is this branch's only
+                elsewhere = branch_tasks(fetch=False)
+                for b, st, who in taken_elsewhere(t, elsewhere):
+                    print("elsewhere: %s on %s (%s)" % (st, b, who))
+                for b in same_id_elsewhere(t, elsewhere):
+                    print("elsewhere: %s is a different task on %s (%s)" % (t["id"], b, elsewhere[b][t["id"]].get("title")))
         elif a.cmd == "brief":
             print(brief([find(tasks, i) for i in a.ids]))
         elif a.cmd == "precheck":

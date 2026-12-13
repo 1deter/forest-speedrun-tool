@@ -320,7 +320,10 @@ def answer(decision, unattended=False):
 def main():
     try:
         payload = json.load(sys.stdin)
-        d = decide(payload, install_root()) or context_cap(payload)
+        # A cloud project thread compacts by itself and its coordinator starts the next one: the
+        # cap is the PC sessions' cost lever (T-0319), and there it told threads to stop half way.
+        cloud = os.environ.get("CLAUDE_CODE_REMOTE") == "true"
+        d = decide(payload, install_root()) or (None if cloud else context_cap(payload))
     except Exception:
         return 0
     if d:

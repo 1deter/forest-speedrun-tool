@@ -10,6 +10,11 @@ already printed `scripts/session-start.py`'s report into the context: git,
 worktrees, baseline, release, site, VPS, tasks. No report (hook off,
 resumed session)? Run `python scripts/session-start.py` yourself.
 
+**A cloud project thread** (the report's first line says so): the report
+is the short one, and none of the steps below are yours - read
+`docs/areas/cloud.md` and start the work your thread was given. A `!`
+line still comes first.
+
 ## Steps
 
 1. **Red first.** A `!` line, a failing badge or a failing local suite is

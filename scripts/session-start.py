@@ -448,8 +448,64 @@ def run_local():
 
 # ---------------------------------------------------------------- report
 
+def is_cloud(env=None):
+    """A cloud project thread (Claude Code on the web): no game, no bridge, no VPS key, and the
+    proxy answers 401 / 403 for the badges, the release asset and the site - checks that can only
+    fail there are left out, so the report has no false red line (docs/areas/cloud.md)."""
+    env = os.environ if env is None else env
+    return env.get("CLAUDE_CODE_REMOTE") == "true" and env.get("FOREST_SESSION") != "local"
+
+
+CLOUD_LINE = ("cloud thread: docs/areas/cloud.md is the way of working here (your thread's task, this branch, "
+              "a pull request; never main). Not checked from here: CI badges, the release asset, the site, the "
+              "VPS, the bridge, the QA Discord. The loop / chain, the due reviews and the handoff block are "
+              "the PC sessions' and the merge thread's.")
+
+
+def cloud_report(t0):
+    """The short report for a cloud thread: git, the branch counts, the task file."""
+    lines, problems = [CLOUD_LINE], []
+    fetched = subprocess.run(["git", "fetch", "-q"], cwd=ROOT, capture_output=True, text=True, timeout=30)
+    head = cleanup.git("rev-parse", "HEAD")
+    branch = cleanup.git("rev-parse", "--abbrev-ref", "HEAD")
+    ahead, behind = ahead_behind(cleanup.git("rev-list", "--left-right", "--count", "HEAD..." + cleanup.BASE))
+    g = "git: %s at %s" % (branch, head[:7])
+    g += ", fetched" if fetched.returncode == 0 else ", FETCH FAILED (%s)" % fetched.stderr.strip()[:80]
+    g += ", %d ahead / %d behind origin/main" % (ahead, behind) if ahead or behind else ", even with origin/main"
+    if behind:
+        problems.append("behind origin/main by %s - merge origin/main before working" % plural(behind, "commit"))
+    lines.append(g)
+    if cleanup.git("config", "--get", "core.hooksPath") != ".githooks":
+        subprocess.run(["git", "config", "core.hooksPath", ".githooks"], cwd=ROOT, capture_output=True)
+        lines.append("git hooks: turned on (core.hooksPath .githooks - lints before commit)")
+    try:
+        ts = T.load()
+        counts = {}
+        for t in ts:
+            counts[t["status"]] = counts.get(t["status"], 0) + 1
+        lines.append("tasks (this branch's copy): " + ", ".join("%d %s" % (counts[s_], s_) for s_ in T.STATUSES if counts.get(s_)))
+        elsewhere = T.branch_tasks(fetch=False)
+        taken = sorted(set(t["id"] for t in ts if T.taken_elsewhere(t, elsewhere)))
+        if elsewhere:
+            lines.append("  %d unmerged branch(es) hold their own copy; highest id on them T-%04d%s"
+                         % (len(elsewhere), T.branch_floor(elsewhere),
+                            "; worked there, not to be built again: " + ", ".join(taken) if taken else ""))
+        for t in ts:
+            if t["status"] == "in-progress":
+                lines.append("  in progress (%s): %s" % (t.get("owner", "?"), T.line(t)))
+        parked = [t for t in ts if t["status"] not in T.DONE and (t.get("question") or t["needs"] == "author-decision")]
+        if parked:
+            lines.append("  parked questions for the author: " + ", ".join(t["id"] for t in parked))
+    except T.TaskError as e:
+        problems.append("tasks file: " + str(e).replace("\n", " "))
+    head_line = "Session start, cloud thread (%.1f s)%s" % (time.time() - t0, "" if not problems else " - %s" % plural(len(problems), "problem"))
+    return head_line, ["! " + p for p in problems] + lines
+
+
 def report(force_local=False):
     t0 = time.time()
+    if is_cloud() and not force_local:
+        return cloud_report(t0)
     lines, problems = [], []
 
     fetched = subprocess.run(["git", "fetch", "-q"], cwd=ROOT, capture_output=True, text=True, timeout=30)

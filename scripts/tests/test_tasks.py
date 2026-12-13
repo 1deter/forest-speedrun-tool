@@ -40,6 +40,34 @@ class ParseDump(unittest.TestCase):
         self.assertEqual(T.normalise_id("t12"), "T-0012")
         self.assertEqual(T.normalise_id("T-0012"), "T-0012")
 
+    def test_ids_clear_the_other_branches(self):
+        # parallel branches each took max + 1 of their own file and collided (2026-12-13)
+        elsewhere = {"origin/a": {"T-0009": task("T-0009")}, "origin/b": {"T-0004": task("T-0004")}}
+        self.assertEqual(T.branch_floor(elsewhere), 9)
+        self.assertEqual(T.branch_floor({}), 0)
+        self.assertEqual(T.new_id([task("T-0007")], T.branch_floor(elsewhere)), "T-0010")
+        self.assertEqual(T.new_id([task("T-0012")], 9), "T-0013")
+
+    def test_a_task_worked_on_another_branch_is_not_started_again(self):
+        ts = [task("T-0001"), task("T-0002")]
+        elsewhere = {"origin/a": {"T-0001": task("T-0001", status="built", owner="main"),
+                                  "T-0002": task("T-0002", title="another task", status="built")},
+                     "origin/b": {"T-0001": task("T-0001")}}
+        self.assertEqual(T.taken_elsewhere(ts[0], elsewhere), [("origin/a", "built", "main")])
+        self.assertEqual(T.taken_elsewhere(ts[1], elsewhere), [])  # the same id, a different task
+        self.assertEqual(T.same_id_elsewhere(ts[1], elsewhere), ["origin/a"])
+        self.assertEqual(T.taken_elsewhere(task("T-0001", status="built"), elsewhere), [])
+        a = argparse.Namespace(id="T-0001", tier=None, route=None, by="main", behavior=None, scope=None,
+                               keep=None, verify=None, elsewhere=elsewhere, taken_ok=None)
+        with self.assertRaises(T.TaskError) as e:
+            T.cmd_start(ts, a)
+        self.assertIn("origin/a", str(e.exception))
+        self.assertEqual(ts[0]["status"], "todo")
+        a.taken_ok = "branch a is abandoned"
+        T.cmd_start(ts, a)
+        self.assertEqual(ts[0]["status"], "in-progress")
+        self.assertIn("branch a is abandoned", ts[0]["notes"])
+
 
 class Validate(unittest.TestCase):
     def test_duplicate_ids_from_a_merge(self):

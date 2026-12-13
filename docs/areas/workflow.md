@@ -7,6 +7,12 @@ before spawning agents.
 
 ## Session start
 
+**A cloud project thread** (author, 2026-12-12: the loop and chain moved
+into the Claude project) works by [`cloud.md`](cloud.md): it keeps the
+task file, the checker and the gates below, and leaves the loop, the
+chain, the handoff block and the releases to the coordinator and the
+merge thread. The rest of this file is the PC session's.
+
 The steps: skill `session-start` (`.claude/skills/session-start/`).
 The SessionStart hook (`.claude/settings.json`, startup + /clear) prints
 `scripts/session-start.py`'s report into the session: git, worktrees,
