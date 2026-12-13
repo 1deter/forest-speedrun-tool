@@ -39,6 +39,31 @@ namespace ForestOverlay.Data
             return -1;
         }
 
+        /// Rows the game keeps as it has them until T-0698 is answered: the colour swatch row
+        /// (object "Option - Ghost Tint", items 0-3, two swatch Cube children) and Language
+        /// (NGUI's own list, no arrows). Named by the confirmed object name, or the swatch child.
+        public static bool LeftToTheGame(string objectName, bool hasSwatchChild)
+        {
+            if (hasSwatchChild) return true;
+            string n = Name(objectName);
+            return string.Equals(n, "Ghost Tint", System.StringComparison.OrdinalIgnoreCase)
+                || string.Equals(n, "Language", System.StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// True when the module has drawn within `lapse` frames: only then may it hold a press or a list.
+        public static bool Fresh(int stampFrame, int nowFrame, int lapse)
+        {
+            return nowFrame - stampFrame >= 0 && nowFrame - stampFrame <= lapse;
+        }
+
+        /// Whether the game's choices are still the ones the list was opened with (a language change replaces them).
+        public static bool SameChoices(IList<string> now, string[] was)
+        {
+            if (now == null || was == null || now.Count != was.Length) return false;
+            for (int i = 0; i < was.Length; i++) if (!string.Equals(now[i], was[i])) return false;
+            return true;
+        }
+
         /// A row's name for the log: "Option - Vsync" -> "Vsync".
         public static string Name(string objectName)
         {

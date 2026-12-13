@@ -49,6 +49,10 @@ namespace ForestOverlay.Game
         private static Type _toggleType, _spriteType, _camType;
         private static FieldInfo _target, _items;
         private static PropertyInfo _value, _corners;
+        private static Func<object, List<string>> _getItems;
+        private static Func<object, string> _getValue;
+        private static Func<object, Vector3[]> _getCorners;
+        private static int _alive = -100;
         private static MemberInfo _hovered, _selected;
         private static Component _menu;
         private static readonly List<Row> Rows = new List<Row>();
@@ -66,7 +70,19 @@ namespace ForestOverlay.Game
         public static Func<bool> ListIsOpen;
 
         /// True while a list is open: MenuShield keeps the game's menus shut.
-        public static bool ListOpen { get { return ListIsOpen != null && ListIsOpen(); } }
+        public static bool ListOpen
+        {
+            get
+            {
+                if (!Alive()) { _pending = -1; return false; }   // a dead module must never leave the shield up
+                return ListIsOpen != null && ListIsOpen();
+            }
+        }
+
+        /// Called by the module on every draw: the proof it is alive (a module that threw is disabled without Shutdown).
+        public static void Heartbeat() { _alive = Time.frameCount; }
+
+        private static bool Alive() { return OptionRows.Fresh(_alive, Time.frameCount, 3); }
 
         /// True while an overlay window is open (set by MenuShield): the option menus under it are left alone.
         public static bool OverlayWindow;
@@ -104,6 +120,9 @@ namespace ForestOverlay.Game
                     log.LogWarning("OptionMenus: " + Status + ".");
                     return;
                 }
+                _getItems = FastField.Instance<List<string>>(_items);
+                _getValue = FastField.InstanceProperty<string>(_value);
+                _getCorners = FastField.InstanceProperty<Vector3[]>(_corners);
                 _harmony = new Harmony(harmonyId + ".optionmenus");
                 _harmony.Patch(on, postfix: Hook("EnablePostfix"));
                 _harmony.Patch(off, postfix: Hook("DisablePostfix"));
@@ -161,6 +180,8 @@ namespace ForestOverlay.Game
                     Transform bg = holder == null ? null : holder.Find("BG");
                     Component box = bg == null ? null : bg.GetComponent(_spriteType);
                     if (box == null) continue;
+                    // the swatch row and Language wait on T-0698: the game's own arrows / list
+                    if (OptionRows.LeftToTheGame(holder.name, holder.Find("Cube") != null)) continue;
                     Rows.Add(new Row { Popup = popup, Box = box, Holder = holder, Name = OptionRows.Name(holder.name) });
                 }
                 int n = Rows.Count;
@@ -185,7 +206,7 @@ namespace ForestOverlay.Game
             if (!Shown(i)) return false;
             Camera cam = Cam();
             if (cam == null) return false;
-            Vector3[] c = _corners.GetValue(Rows[i].Box, null) as Vector3[];
+            Vector3[] c = _getCorners(Rows[i].Box);
             if (c == null || c.Length < 3) return false;
             Vector3 a = cam.WorldToScreenPoint(c[0]), b = cam.WorldToScreenPoint(c[2]);
             float x0 = Mathf.Min(a.x, b.x), x1 = Mathf.Max(a.x, b.x), y0 = Mathf.Min(a.y, b.y), y1 = Mathf.Max(a.y, b.y);
@@ -211,13 +232,13 @@ namespace ForestOverlay.Game
 
         public static List<string> Items(int i)
         {
-            return i >= 0 && i < Rows.Count ? _items.GetValue(Rows[i].Popup) as List<string> : null;
+            return i >= 0 && i < Rows.Count ? _getItems(Rows[i].Popup) : null;
         }
 
         /// The row's current choice (the game's text), null when none.
         public static string Value(int i)
         {
-            return i >= 0 && i < Rows.Count ? _value.GetValue(Rows[i].Popup, null) as string : null;
+            return i >= 0 && i < Rows.Count ? _getValue(Rows[i].Popup) : null;
         }
 
         /// The row's current choice's index in its list, -1 for none.
@@ -279,6 +300,15 @@ namespace ForestOverlay.Game
         public static bool PressBeforeUi()
         {
             if (_menu == null) return false;
+            if (!Alive()) { _pending = -1; return false; }   // the module is not drawing: the game gets every press
+            bool left = UnityEngine.Input.GetKeyDown(KeyCode.LeftArrow) || UnityEngine.Input.GetKeyDown(KeyCode.RightArrow);
+            if (left)
+            {
+                // Left / Right do nothing on a row we own (decisions.md); the pad is left as it is (unconfirmed)
+                try { EnsureRows(); if (FocusedRow() >= 0) return true; }
+                catch (Exception) { }
+                return false;
+            }
             bool press = UnityEngine.Input.GetMouseButtonDown(0);
             bool enter = !press && (UnityEngine.Input.GetKeyDown(KeyCode.Return) || UnityEngine.Input.GetKeyDown(KeyCode.KeypadEnter));
             if (!press && !enter) return false;
@@ -306,7 +336,7 @@ namespace ForestOverlay.Game
         }
 
         /// True while a list is waiting to open this frame (the shield stays up).
-        public static bool PendingOpen { get { return _pending >= 0; } }
+        public static bool PendingOpen { get { return _pending >= 0 && Alive(); } }
 
         /// Esc / Back while a list is open belongs to the list: the game's own read says no.
         public static bool EscTaken()

@@ -24,6 +24,7 @@ namespace ForestOverlay.Modules
         private readonly Dropdown _dd = new Dropdown();
         private int _row = -1;                 // the row whose list is open
         private int _openFrame = -100;
+        private string[] _openChoices;         // the game's choices when the list opened
         private DropdownItem[] _items;
         private GUIContent[] _text = new GUIContent[0];
         private string[] _textFor = new string[0];
@@ -54,11 +55,12 @@ namespace ForestOverlay.Modules
         {
             if (OptionMenus.TakeEsc() && _dd.IsOpen) { Dropdown.CloseAll(); _row = -1; }
             // the menu closed (BACK, a scene change) or the row went: the list goes with it
-            if (_dd.IsOpen && (!OptionMenus.MenuOpen || !OptionMenus.Shown(_row))) { Dropdown.CloseAll(); _row = -1; }
+            if (_dd.IsOpen && (!OptionMenus.MenuOpen || !OptionMenus.Shown(_row) || !OptionRows.SameChoices(OptionMenus.Items(_row), _openChoices))) { Dropdown.CloseAll(); _row = -1; }
         }
 
         public override void DrawScreenAlways()
         {
+            OptionMenus.Heartbeat();
             if (!OptionMenus.MenuOpen || OptionMenus.Count == 0 && !OptionMenus.PendingOpen)
             {
                 if (_dd.IsOpen) { Dropdown.CloseAll(); _row = -1; }
@@ -75,7 +77,7 @@ namespace ForestOverlay.Modules
                 // the pending row opens on this frame's first pass; the press / Enter that asked for it
                 // is also an event of this frame, and is not the list's
                 if (e.type == EventType.Layout && OptionMenus.PendingOpen) OpenRow(OptionMenus.TakePending(), k);
-                bool opening = Time.frameCount <= _openFrame + 0;
+                bool opening = Time.frameCount == _openFrame;
                 if (opening && (e.type == EventType.MouseDown || e.type == EventType.KeyDown)) { e.Use(); return; }
                 if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape && _dd.IsOpen)
                 {
@@ -101,6 +103,8 @@ namespace ForestOverlay.Modules
             if (choices == null) return;
             _row = row;
             _items = OptionRows.Items(choices);
+            _openChoices = new string[choices.Count];
+            choices.CopyTo(_openChoices);
             _dd.SetItems(_items);
             _openFrame = Time.frameCount;
             PlaceOpen(k);

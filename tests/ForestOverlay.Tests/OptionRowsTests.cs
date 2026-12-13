@@ -55,6 +55,36 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheSwatchAndLanguageRowsAreLeftToTheGame()
+        {
+            Assert.True(OptionRows.LeftToTheGame("Option - Ghost Tint", false));
+            Assert.True(OptionRows.LeftToTheGame("Option - Language", false));
+            Assert.True(OptionRows.LeftToTheGame("Option - Anything", true));
+            Assert.False(OptionRows.LeftToTheGame("Option - Vsync", false));
+            Assert.False(OptionRows.LeftToTheGame(null, false));
+        }
+
+        [Fact]
+        public void ADeadModuleNeverHoldsAPress()
+        {
+            Assert.True(OptionRows.Fresh(100, 100, 3));
+            Assert.True(OptionRows.Fresh(100, 103, 3));
+            Assert.False(OptionRows.Fresh(100, 104, 3));
+            Assert.False(OptionRows.Fresh(-100, 5, 3));
+            Assert.False(OptionRows.Fresh(200, 100, 3));   // a scene reload reset the counter
+        }
+
+        [Fact]
+        public void AListGoesStaleWhenTheGamesChoicesChange()
+        {
+            string[] was = { "ON", "OFF", "AUTO" };
+            Assert.True(OptionRows.SameChoices(new List<string> { "ON", "OFF", "AUTO" }, was));
+            Assert.False(OptionRows.SameChoices(new List<string> { "AN", "AUS", "AUTO" }, was));   // LANGUAGE replaced the items
+            Assert.False(OptionRows.SameChoices(new List<string> { "ON", "OFF" }, was));
+            Assert.False(OptionRows.SameChoices(null, was));
+        }
+
+        [Fact]
         public void TheRowNameLosesTheGamesPrefix()
         {
             Assert.Equal("Vsync", OptionRows.Name("Option - Vsync"));
