@@ -556,7 +556,9 @@ class Hygiene:
         g = self.g
         remove(own_files())
         try:
-            if in_game(g):
+            # The spots list is the practice file's: with the run file alone there is no practice
+            # module to reload, and the rest below must still be put back (T-0693).
+            if in_game(g) and g.get("static:ForestOverlay.Core.PracticePack", "Loaded").lower() == "true":
                 g.run("call %s %s.Reload" % (PLUGIN, g.mod("practice")))
             g.run("set %s %s._enabled.Value %s" % (PLUGIN, g.mod("upload"), self.uploads.lower()))
             g.run("set %s %s._asked.Value %s" % (PLUGIN, g.mod("upload"), self.asked.lower()))

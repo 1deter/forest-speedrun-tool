@@ -32,7 +32,7 @@ def push_paths(workflow):
     return [re.sub(r"\*\*$", "", re.search(r"'([^']+)'", line).group(1)) for line in block.splitlines()]
 
 
-BUILD_STEPS = ["task file", "lint", "plugin build", "plugin tests", "ILScan tests", "script tests"]
+BUILD_STEPS = ["task file", "lint", "plugin build", "no bridge in Release", "plugin build (Dev)", "bridge in Dev", "plugin tests", "ILScan tests", "script tests"]
 
 
 def build_targets():

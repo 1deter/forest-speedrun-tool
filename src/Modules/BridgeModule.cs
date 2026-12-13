@@ -185,7 +185,6 @@ namespace ForestOverlay.Modules
                     Ctx.Log.LogInfo("Bridge: off." + (let > 0 ? " Released " + let + " held input(s)." : ""));
                     RebuildStatus();
                 }
-                TickMore();
                 InputInject.Tick();
                 return;
             }

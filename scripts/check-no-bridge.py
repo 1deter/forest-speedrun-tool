@@ -8,7 +8,7 @@ import sys, pathlib
 
 TYPES = ["BridgeModule", "PracticeBridgeModule", "BridgeChoice", "BridgeCommand",
          "InputInject", "InputSeam", "InjectedInputs", "TasInput", "ObjectProbe", "LiveLinkModule",
-         "QaModule", "DeveloperModule", "TasModule"]
+         "QaModule", "DeveloperModule", "TasModule", "StartNewGameFromBridge"]
 
 def hits(path):
     data = pathlib.Path(path).read_bytes()
