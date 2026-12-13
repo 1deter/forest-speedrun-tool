@@ -32,16 +32,16 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 |---|---|---|---|---|---|---|---|
 | Savestates | C | A | C | A | C | T-0046, T-0424, T-0426, T-0429, T-0450, T-0532 | 2026-12-13 |
 | Timed runs | B | B | B | A | B | | 2026-12-13 |
-| Practice | C | A | C | A | B | T-0046, T-0432, T-0727, T-0728 | 2026-12-13 |
-| Run mode | B | A | B | A | B | T-0243, T-0533, T-0644, T-0645, T-0646, T-0729 | 2026-12-13 |
+| Practice | C | A | C | A | B | T-0046, T-0432, T-0703, T-0728 | 2026-12-13 |
+| Run mode | B | A | B | A | B | T-0243, T-0533, T-0644, T-0645, T-0646, T-0704 | 2026-12-13 |
 | Information tabs | B | B | A | A | B | | 2026-12-13 |
-| Plugin core and UI | B | B | B | A | B | T-0593, T-0606, T-0730 | 2026-12-13 |
-| Performance and loads | C | B | B | A | C | T-0534, T-0724 | 2026-12-13 |
+| Plugin core and UI | B | B | B | A | B | T-0593, T-0606, T-0705 | 2026-12-13 |
+| Performance and loads | C | B | B | A | C | T-0534, T-0702 | 2026-12-13 |
 | TAS and trajectory | B | B | B | A | B | T-0088 | 2026-12-08 |
 | Dev tools | B | B | B | B | B | | 2026-12-12 |
 | Bridge, e2e and QA | B | A | B | B | B | T-0394, T-0555 | 2026-12-13 |
 | Release and updater | A | A | A | A | A | | 2026-12-13 |
-| Site app | B | A | B | A | B | T-0285, T-0304, T-0456, T-0488, T-0639, T-0725 | 2026-12-13 |
+| Site app | B | A | B | A | B | T-0285, T-0304, T-0456, T-0488, T-0639, T-0734 | 2026-12-13 |
 | Site maps and 3D world | C | C | B | C | B | T-0061, T-0062, T-0191 | 2026-12-08 |
 | Bot | B | A | A | A | B | T-0207, T-0209 | 2026-12-08 |
 | Knowledge | C | B | A | B | C | T-0158, T-0163, T-0168 | 2026-12-13 |
@@ -223,7 +223,7 @@ Paths: `src/Modules/GameFixesModule.cs` `src/Game/InventoryFrameRate.cs` `src/Co
   judgement.
 - Stability **A**.
 - Gaps **C** (2026-12-13: the overlay allocates ~165-270 KB/s idle in play, most of it the problem
-  report module, T-0724 P2; was B since 2026-10-14). Before: (was C; 2026-10-14: no crash of ours is open - both crashes
+  report module, T-0702 P2; was B since 2026-10-14). Before: (was C; 2026-10-14: no crash of ours is open - both crashes
   are the game's / engine's and closed, Unity's own errors now logged by
   T-0276 - and the hitch tasks T-0202, T-0274, T-0275 and the surface off
   in caves, T-0277, are released). The history: the title-load native
@@ -429,7 +429,7 @@ re-graded. `session-start.py` says it is due 7 days after the last row.
 
 | Date | Findings | Filed | Ignored | Re-graded |
 |---|---|---|---|---|
-| 2026-12-13 | doc-path 7 (all false positives: build / run outputs, planned save-editor files), cs-unused 4 (MenuTabSize, RunModeOn, PickedIsSpot real; GameSaveSlot still there after T-0567, noted on it), ignore 4 (stale, deleted), quality 11 | T-0731, T-0732, T-0733 | 7 lines added, 4 deleted | Timed runs, Practice, Run mode (legibility A -> B: RunsTabModule.Layout.cs 1,390 lines), Information tabs, Plugin core and UI, Performance and loads (B -> C: open P2 allocation fault T-0724), Bridge e2e and QA, Release and updater, Site app, Knowledge, Harness (PC upkeep thread, T-0717) |
+| 2026-12-13 | doc-path 7 (all false positives: build / run outputs, planned save-editor files), cs-unused 4 (MenuTabSize, RunModeOn, PickedIsSpot real; GameSaveSlot still there after T-0567, noted on it), ignore 4 (stale, deleted), quality 11 | T-0731, T-0732, T-0733 | 7 lines added, 4 deleted | Timed runs, Practice, Run mode (legibility A -> B: RunsTabModule.Layout.cs 1,390 lines), Information tabs, Plugin core and UI, Performance and loads (B -> C: open P2 allocation fault T-0702), Bridge e2e and QA, Release and updater, Site app, Knowledge, Harness (PC upkeep thread, T-0717) |
 | 2026-12-08 | doc-path 1, cs-unused 4, py-unused 2, orphan 2, ignore 4 (all false positives but cs-unused; the orphan check now skips audit-ignore.txt), quality 11 | T-0564, T-0565, T-0566, T-0567 | 4 lines added, 3 deleted, 1 updated | Timed runs (C -> B), Savestates, Run mode, Information tabs, Performance and loads, TAS and trajectory, Dev tools, Site app, Site maps and 3D world, Bot, Knowledge |
 | 2026-11-30 | doc-path 9 (all false positives), cs-unused 4 (3 bridge-called), quality 15 | T-0503 | 11 lines added | Savestates, Timed runs (B -> C), Practice, Run mode, Information tabs, Plugin core and UI, Performance and loads, TAS and trajectory, Dev tools, Bridge e2e and QA, Release and updater, Site app, Bot, Knowledge, Harness |
 | 2026-10-14 | doc-path 6 (all false positives), cs-unused 6, quality 13 | T-0346..T-0350 | 6 lines added | Savestates, Practice, Run mode, Information tabs, Plugin core and UI, Performance and loads (C -> B), TAS and trajectory, Dev tools, Bridge e2e and QA, Release and updater, Site app (A -> B), Knowledge, Harness |
