@@ -127,6 +127,20 @@ namespace ForestOverlay.Data
             return a < b;   // equal rank keeps the map's order
         }
 
+        /// Adds to `into` the keys (not the mouse) the action's default bindings
+        /// use, once each, in map order; none when the action is not in the table.
+        public void KeysOf(string action, List<string> into)
+        {
+            int a = IndexOf(action);
+            if (a < 0) return;
+            for (int i = 0; i < _rows.Count; i++)
+            {
+                Row r = _rows[i];
+                if (r.Action != a || r.Key.StartsWith("Mouse", StringComparison.Ordinal) || into.Contains(r.Key)) continue;
+                into.Add(r.Key);
+            }
+        }
+
         /// The action has a default binding on its negative end: an axis
         /// action a key drives both ways (Vertical: W and S).
         public bool HasNegative(int action)
