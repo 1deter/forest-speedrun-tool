@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ForestOverlay - the Deaths tab, mock (T-0712 system 5.3)</title>
+<!-- T-0712 system 5.3 (docs/ui-pass.md), revision 2 (2026-12-13, forest-ux review applied). A proposal.
+     Today: "When I die:" with radio ticks, a paragraph under the picked one,
+     indented "Also on the first death (instead of being captured)" ticks, a
+     "Reload the save:" sub-heading with more ticks, a "Next death: ..."
+     sentence with its reason, and grey "Hooks:" / "Last death:" lines.
+     Proposed, by this pass's rules (say it with the design, each fact once):
+     one question, ON DEATH, answered by picking a row; the picked row is
+     yellow and its few options sit under it; one line, NEXT DEATH, says what
+     will happen right now, and when it is not what you picked the reason is
+     beside it in grey. LAST DEATH stays as one grey line (what the last death did, or the error); Hooks goes to the Developer tab. The run file keeps today's two settings (the boss fight is always included there). A
+     category that decides it for a run greys the rows and names itself.
+     The run file has two rows; the practice file adds the spot rows. -->
+<style>
+  :root{--yellow:rgb(227,195,0);--dim:#c9c9c9;--grey:#7d7d7d;--line:#262626}
+  html,body{margin:0;background:#111;color:#ddd;font-family:Montserrat,"Segoe UI",Arial,sans-serif}
+  .bar{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;align-items:center}
+  .bar b{font-size:12px;letter-spacing:.08em;color:#888;margin-right:6px}
+  .bar button{background:#1c1c1c;color:#ccc;border:1px solid #333;padding:7px 11px;font:600 12px Montserrat,"Segoe UI",Arial,sans-serif;letter-spacing:.06em;cursor:pointer}
+  .bar button.on{background:var(--yellow);color:#000;border-color:var(--yellow)}
+  .note{padding:0 12px 10px;font-size:13px;color:#aaa;max-width:1100px;line-height:1.45;min-height:38px}
+  .wrap{position:relative;width:100%;overflow:hidden}
+  .stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#000;overflow:hidden;color:#fff}
+  .stage *{box-sizing:border-box}
+  .tt{position:absolute;left:96px;top:44px;font-size:19px;font-weight:500}
+  .tt span{color:var(--grey);font-size:15px;margin-left:12px}
+  .eh{position:absolute;right:96px;top:44px;font-size:19px;font-weight:500}
+  .tabs{position:absolute;left:96px;top:88px;display:flex;gap:52px;font-size:40px;font-weight:500;color:var(--dim)}
+  .tabs .sel{color:var(--yellow)}
+  .body{position:absolute;left:96px;top:200px;width:760px}
+  h2{margin:0 0 8px;font-size:14px;font-weight:600;letter-spacing:.09em;color:var(--grey)}
+  .r{display:flex;align-items:center;justify-content:space-between;height:46px;font-size:22px;font-weight:500;border-top:1px solid var(--line);color:var(--dim)}
+  .r.sel{color:var(--yellow)}
+  .r.off{color:#6a6a6a}
+  .o{display:flex;align-items:center;justify-content:space-between;height:38px;font-size:18px;padding-left:34px;color:#fff}
+  .o.off{color:#555}
+  .ck{display:inline-block;width:18px;height:18px;border:1px solid #666;margin-right:14px;vertical-align:-2px}
+  .ck.on{background:var(--yellow);border-color:var(--yellow)}
+  .off .ck.on{background:#555;border-color:#555}
+  .seg{display:flex;gap:22px;font-size:15px;font-weight:600;letter-spacing:.05em;color:var(--grey)}
+  .seg .on{color:#fff;border-bottom:2px solid var(--yellow);padding-bottom:2px}
+  .by{font-size:13px;letter-spacing:.08em;color:var(--grey);font-weight:600}
+  .next{margin-top:38px}
+  .next .v{font-size:26px;font-weight:500;border-top:1px solid var(--line);padding-top:12px}
+  .next .w{font-size:16px;color:var(--grey);margin-top:6px}
+  .back{position:absolute;left:96px;bottom:44px;font-size:24px;font-weight:500}
+  .back span{border:1px solid #666;font-size:12px;padding:3px 7px;margin-right:16px;color:var(--dim);vertical-align:3px}
+</style>
+</head>
+<body>
+<div class="bar"><b>SCREEN</b>
+  <button data-s="own">RUN FILE: GAME'S OWN</button>
+  <button data-s="restart">RUN FILE: RESTART</button>
+  <button data-s="first">FIRST DEATH KEPT</button>
+  <button data-s="locked">A CATEGORY SETS IT</button>
+  <button data-s="forbid">A CATEGORY FORBIDS IT</button>
+  <button data-s="prac">PRACTICE FILE: RELOAD</button>
+  <button data-s="spot">PRACTICE FILE: RESTART SPOT</button>
+  <button data-s="revive">PRACTICE FILE: REVIVE</button>
+  <button data-s="nospot">NO SPOT LOADED</button>
+  <button data-s="perma">PERMADEATH, A FAILED RELOAD</button>
+</div>
+<div class="note" id="note"></div>
+<div class="wrap" id="wrap"><div class="stage" id="stage">
+  <div class="tt">FOREST OVERLAY<span>V0.24.465</span></div><div class="eh">EDIT HUD</div>
+  <div class="tabs"><span>RUNS</span><span class="sel">DEATHS</span><span>100%</span><span>SETTINGS</span><span>UPDATES</span></div>
+  <div class="body" id="body"></div>
+  <div class="back"><span>ESC</span>BACK</div>
+</div></div>
+<script>
+var N={
+ own:"The run file. One question, answered by picking a row. The game's own death is the default and has nothing under it. NEXT DEATH says what will happen right now.",
+ restart:"RESTART THE ATTEMPT picked: its one option sits under it. NEXT DEATH names how the attempt starts again. LAST DEATH shows once you have died: what it did.",
+ first:"First death unticked: the game's capture stays, and NEXT DEATH says so with the reason in grey, because it is not what the picked row says.",
+ locked:"A run whose category sets this: the other row is grey and the reason under NEXT DEATH names the category. The first-death tick stays yours.",
+ forbid:"A run whose category forbids it: the row is grey, and the same grey reason names the category.",
+ prac:"The practice file adds the two spot rows. RELOAD THE SAVE has two more options: how it reloads, and with a load whether to skip the title screen.",
+ spot:"RESTART THE SPOT: nothing to set, the spot's own start state decides. NEXT DEATH names the spot.",
+ revive:"REVIVE AT THE SPOT: NEXT DEATH carries today's warning in four words, the world is not put back.",
+ nospot:"A spot row picked with no spot loaded: NEXT DEATH shows what happens instead and why. Every other reason reads the same way: permadeath, multiplayer, no save slot, boss fight, no start state.",
+ perma:"Permadeath as the reason, and LAST DEATH as the one place an error shows."
+};
+function ck(on,t){return '<span><span class="ck'+(on?' on':'')+'"></span>'+t+'</span>'}
+function row(t,sel,off,by){return '<div class="r'+(sel?' sel':'')+(off?' off':'')+'">'+t+(by?'<span class="by">'+by+'</span>':'')+'</div>'}
+function opt(c,off){return '<div class="o'+(off?' off':'')+'">'+c+'</div>'}
+function seg(a,on){return '<span class="seg">'+a.map(function(x){return '<span'+(x==on?' class="on"':'')+'>'+x+'</span>'}).join('')+'</span>'}
+function next(v,w){return '<div class="next"><h2>NEXT DEATH</h2><div class="v">'+v+'</div>'+(w?'<div class="w">'+w+'</div>':'')+'</div>'}
+function last(t){return '<div class="next" style="margin-top:26px"><h2>LAST DEATH</h2><div class="w" style="font-size:18px;margin:0;border-top:1px solid var(--line);padding-top:10px">'+t+'</div></div>'}
+var S={
+ own:function(){return '<h2>ON DEATH</h2>'+row("THE GAME'S OWN DEATH",1)+row('RESTART THE ATTEMPT')+next("The game's own death")},
+ restart:function(){return '<h2>ON DEATH</h2>'+row("THE GAME'S OWN DEATH")+row('RESTART THE ATTEMPT',1)+opt(ck(1,'First death too'))+next('Restarts: new game, Normal')+last('Restarted the attempt')},
+ first:function(){return '<h2>ON DEATH</h2>'+row("THE GAME'S OWN DEATH")+row('RESTART THE ATTEMPT',1)+opt(ck(0,'First death too'))+next('Captured, wake in a cave','First death of this game')},
+ locked:function(){return '<h2>ON DEATH</h2>'+row("THE GAME'S OWN DEATH",0,1)+row('RESTART THE ATTEMPT',1)+opt(ck(1,'First death too'))+next('Restarts: new game, Normal','Any% rule')},
+ forbid:function(){return '<h2>ON DEATH</h2>'+row("THE GAME'S OWN DEATH",1)+row('RESTART THE ATTEMPT',0,1)+next("The game's own death",'Bathrobe% rule')},
+ prac:function(){return '<h2>ON DEATH</h2>'+row("THE GAME'S OWN DEATH")+row('RELOAD THE SAVE',1)+opt(ck(1,'First death too'))+opt(ck(1,'Boss fight too'))+opt('<span>Reload</span>'+seg(['IN PLACE','WITH A LOAD'],'WITH A LOAD'))+opt(ck(1,'Skip the title screen'))+row('RESTART THE SPOT')+row('REVIVE AT THE SPOT')+next('Reloads slot 2')},
+ spot:function(){return '<h2>ON DEATH</h2>'+row("THE GAME'S OWN DEATH")+row('RELOAD THE SAVE')+row('RESTART THE SPOT',1)+row('REVIVE AT THE SPOT')+next('Restarts Cave 2 entrance')},
+ revive:function(){return '<h2>ON DEATH</h2>'+row("THE GAME'S OWN DEATH")+row('RELOAD THE SAVE')+row('RESTART THE SPOT')+row('REVIVE AT THE SPOT',1)+next('Back at Cave 2 entrance, world as is')},
+ nospot:function(){return '<h2>ON DEATH</h2>'+row("THE GAME'S OWN DEATH")+row('RELOAD THE SAVE')+row('RESTART THE SPOT',1)+row('REVIVE AT THE SPOT')+next('Reloads slot 2','No spot loaded')},
+ perma:function(){return '<h2>ON DEATH</h2>'+row("THE GAME'S OWN DEATH")+row('RELOAD THE SAVE',1)+opt(ck(1,'First death too'))+opt(ck(1,'Boss fight too'))+opt('<span>Reload</span>'+seg(['IN PLACE','WITH A LOAD'],'IN PLACE'))+row('RESTART THE SPOT')+row('REVIVE AT THE SPOT')+next("The game's own death",'Permadeath')+last('Reload failed, load from the menu')}
+};
+function show(s){if(!S[s])s='own';var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
+ document.getElementById('note').textContent=N[s];document.getElementById('body').innerHTML=S[s]()}
+function fit(){var w=document.getElementById('wrap'),k=w.clientWidth/1920;document.getElementById('stage').style.transform='scale('+k+')';w.style.height=(1080*k)+'px'}
+var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){show(this.getAttribute('data-s'))};
+window.onresize=fit;fit();show('own');
+</script>
+</body>
+</html>
