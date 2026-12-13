@@ -6716,6 +6716,222 @@ Why the tool switch's relaunch first came back without ForestOverlay
   Restart now, both directions, with Unity's "TheForest Configuration"
   dialog as on any Steam start.
 
+## The game's option menus (IL + bridge, 2026-12-13, T-0588)
+
+Groundwork for the < > rows becoming dropdowns. **Live** = proved over the
+bridge (v0.24.460 Dev, title screen and Slot 1's pause menu, 1920x1080
+windowed, DX11, no VR); **IL** = read from the IL only.
+
+**One prefab, two places (live).** `TheForest.UI.OptionMenuLoader` sits on
+`TitleSceneMain/TitleScreen/Menu/Panel - Options` and on `HudGui/PauseMenu/
+LeftScreenAnchor/Panel - Options`. Its `Awake` (the first time OPTIONS is
+clicked - before that no `MenuOptions` exists in the scene) instantiates
+`_optionMenuPrefab` (`Option Panel_Graphics`; `_optionMenuPrefabPS4` is
+the console one) as its child `Option Panel_Graphics(Clone)`: `UIPanel`,
+`MenuOptions`, `OptionMenuTweens`. Both instances hold the same 61
+`UIPopupList`s with the same `items` and 118 arrows (compared item by
+item). Under `Window/DynamicAspectRatioContainer` the pages are siblings,
+one active at a time: `Display`, `Graphics`, `GamePlay`,
+`ControlSettings`, `Keybinding` (no < > row: Rewired mapping buttons),
+`VR`. Each page carries its own copy of the tab buttons (`Button -
+Display / GRAPHICS / GamePlay / Control settings / Keybinding / VR`,
+`UIButtonActivateN`); `Icons/Button - Back` closes the menu. The menu
+reopens on the page it was left on. No other screen of the title scene or
+`ForestMain` holds a < > arrow (`type ToggleUIPopupListSelection all`:
+every one of the 118 targets a popup of the option panel). Outside it:
+the title's and the pause menu's `Option - Language` (`LanguageMenu`, a
+`UIPopupListIcon`, no arrows, already a click-to-open NGUI dropdown), the
+`GamutCalibration` panel's `ArrowLeft / ArrowRight` (inactive; not a
+choice list), and `CoopSteamNGUI.LobbySetupScreen._playerCountInput` (a
+`UIPopupList` in the co-op lobby scene - IL only, not loaded here).
+
+**A row (live).** `Option - <name>` has these children (in any order;
+`GHOST BUILDING TINT` adds two swatch `Cube`s):
+
+| Child | Components | Role |
+|---|---|---|
+| `Label` | `UILabel`, `UiTranslationLabel` | the setting's name |
+| `Popup List` | `UIPopupList`, `BoxCollider` (**disabled**), `UIButtonColor`, `UIPlaySound`, `UIKeyNavigation`; child `PopupLABEL_SWITCH` (`UILabel`, `UiTranslationPopupLabel`, a disabled `BoxCollider`) | holds the choices and the pick; the label shows it |
+| `Fwd`, `Bwd` | `UITexture`, `UIButton`, `BoxCollider`, `TheForest.UI.ToggleUIPopupListSelection` (`_target` the popup, `_direction` `Previous` / `Next`, `_active`), `UIKeyNavigation` | the right / left arrow |
+| `BG` | `UISprite` (depth -18), `BoxCollider` (trigger, enabled), `UIButtonColor` | the row's dark box and hover; covers the arrows' span |
+
+- **The choices** are `UIPopupList.items` (`List<string>`), the pick is
+  `UIPopupList.value` (`mSelectedItem`); the index is always
+  `items.IndexOf(value)` - nothing stores one. `itemData` is empty on
+  every row (the VR audio driver's get one each in VR - IL).
+- **The arrows stop at the ends, they do not wrap (live).**
+  `ToggleUIPopupListSelection.OnClick`: `if (_active && items.Count > 0)
+  value = items[Repeat(IndexOf(value) +- 1, Count)]`; but `RefreshState`
+  (on the popup's `onChange` and in `OnEnable`) sets `_active` false and
+  `UIButton.isEnabled` false (the arrow greys, its collider goes off)
+  when `Previous` is at index 0 or `Next` at the last. V-SYNC at `ON`:
+  `Fwd._active` False, collider off, a second `OnClick` left `ON`.
+- **Which way the right arrow goes differs per row**: on 35 of the 44
+  shown rows `Fwd` is `Previous` (the lists run ON, OFF or best first, so
+  right = towards index 0); on the other 9 it is `Next` (the table).
+- `UIPopupList.onChange` on a shown row has four delegates:
+  `UILabel.SetCurrentSelection`, the `MenuOptions` callback, and the two
+  arrows' `RefreshState`; on a page not shown yet only two (the popup's
+  `Start` and the arrows' `Awake` have not run - the label catches up
+  when the page opens).
+
+**How a change is applied (live on V-SYNC, IL for the rest).** There is
+no apply button. `UIPopupList.set_value` stores the string and calls
+`TriggerCallbacks()` every time (no same-value check; `mExecuting` stops
+re-entry; `UIPopupList.current` = the popup while the delegates run).
+`MenuOptions.Awake` wires every popup, slider and toggle's `onChange` to
+**`OnChange`** (`if (IgnoreEvents) return; CopySettingsFromGUI();`), but
+`Preset` -> **`OnChangePreset`** and `Language` -> **`OnLanguageChange`**
+(`UiTranslationDatabase.SetLanguage(value)`), then `BeginIgnoreEvents()`;
+the `Start` coroutine, after a `WaitForEndOfFrame`, sets `Language`, ends
+the ignore, sets `Preset` and calls `OnChangePreset()`, which fills every
+widget from the settings.
+
+- `CopySettingsFromGUI` reads **every** widget each time, by index
+  (`PopupIndex`, `OnOff` = index 0, `OffOn` = index 1), into
+  `TheForestQualitySettings.UserSettings` and `PlayerPreferences`
+  statics, calls `Screen.SetResolution` if the size or mode differs,
+  `PlayerPreferences.ApplyValues()`, and last - inside Begin / End ignore
+  - sets `Preset` to item 0 (`CUSTOM`) when
+  `TheForestQualitySettings.IsCustomized`, else to the preset's item.
+  (So `OnChangePreset` runs inside it but returns at once on
+  `IgnoreEvents`; it is not called directly.)
+- `OnChangePreset` (ignore on): `PlayerPreferences.Preset =
+  UiIndexToPreset(PopupIndex(Preset))` (UI 0 `CUSTOM` = preset 5, UI n =
+  preset n - 1), copies the preset into the user settings unless custom,
+  then writes **every** other popup / slider from the settings and calls
+  `ApplyValues()`. **It returns without `EndIgnoreEvents()` when the
+  index is below 0** (IL): a `Preset.value` that is not in `items` leaves
+  `ignoreCounter` at 1 and the whole menu dead, with
+  `PlayerPreferences.Preset` -2. Only ever set a string taken from
+  `items`.
+- **Setting `value` in code is the arrow's path (live).** `UICamera
+  .Notify(Fwd, "OnClick", null)` on V-SYNC: value `OFF` -> `ON`,
+  `PlayerPreferences.VSync` True, `QualitySettings.vSyncCount` 1, arrows
+  refreshed. `set <Popup List> UIPopupList.value OFF`: the same four
+  back (False, 0). It also works on a popup of a page that is not shown.
+- **Saved when the menu closes (live).** `MenuOptions.OnDisable`: `if
+  (shouldSave) Save()` = `PlayerPreferences.Save()` (PlayerPrefs, the
+  registry key `HKCU\Software\SKS\TheForest`). `VSync_h...` stayed 0
+  after the change and read 1 only after BACK. `OnEnable` sets
+  `shouldSave` true again.
+- `MenuOptions.Update` runs `RefreshOptionalWidgets()` every frame (rows
+  shown or hidden by `ShowMenuWidget`: their parent's `SetActive`, and
+  the neighbours' `UIKeyNavigation` re-linked) and
+  `Input.SetState(1, true)`.
+
+**Lists that change at runtime.**
+
+- **Every translated row, on a language change (live).**
+  `UiTranslationPopupLabel.ApplyTranslation` replaces `items` in place
+  with the translation's lines (one item a line; only when the line
+  count equals `items.Count`, else the English text if that fits) and
+  sets `value` to the item at the old index. `Language` -> `Deutsch`:
+  V-SYNC's items `ON, OFF` -> `AN, AUS`, value `AUS`,
+  `PlayerPreferences.VSync` unchanged; back with `English`. `Preset`'s
+  items stayed English. So items are display text in the current
+  language (`isLocalized` is false on every row) and only the index
+  means anything. A row given an extra item no longer matches its
+  translation's line count (IL) - T-0587's third display mode.
+- `Resolution`: `MenuOptions.Awake` fills it from `Screen.resolutions`
+  (`"{0}x{1}"`, no duplicates) - once per menu instance, so it differs
+  per monitor (here `1920x1080, 2560x1440, 2560x1664, 3840x2160`).
+- `Language`: `Awake` fills it from `UiTranslationDatabase
+  .GetAvailableTranslations()` (16 here).
+- `AudioDrivers` (VR only): `OnEnable` refills it from
+  `PlayerPreferences.GetAudioDrivers()` with `AddItem(name, index)`.
+- `Preset` and every other row: serialized in the prefab.
+- Rows come and go: `Eye Adaptation` only on DX11
+  (`!PlayerPreferences.IsBelowDX11`), `Allow enemies (creative)` only in
+  a creative game, `Grass Mode` never, the three brightness sliders only
+  when `Eye Adaptation` is not item 0 (`LEGACY`), the VR rows only in VR.
+
+**The 44 rows shown (live; title and pause menu alike).**
+
+| Tab | Label on screen | Row (`Option - ...`) | `MenuOptions` field | `items` (index 0 first) | Right arrow |
+|---|---|---|---|---|---|
+| DISPLAY | RESOLUTION | `Resolution` | `Resolution` | `Screen.resolutions` as `WxH`, no duplicates (here 4) | index + 1 |
+| DISPLAY | PRESET | `Preset` | `Preset` | CUSTOM, HIGH, MEDIUM, LOW, VERY LOW, ULTRA LOW | index - 1 |
+| DISPLAY | EYE ADAPTATION | `Eye Adaptation` | `PostEffectsSystem` | LEGACY, DX11 | index - 1 |
+| DISPLAY | V-SYNC | `Vsync` | `VSync` | ON, OFF | index - 1 |
+| DISPLAY | FULLSCREEN | `Fullscreen` | `Fullscreen` | ON, OFF | index - 1 |
+| DISPLAY | MAX FRAME RATE | `Max Frame Rate` | `MaxFrameRate` | 60 FPS, NO LIMIT | index + 1 |
+| GRAPHICS | ANTIALIASING | `Antialiasing` | `Antialias` | DISABLED, MEDIUM (FXAA), HIGH (TAA) | index + 1 |
+| GRAPHICS | SHADOWS | `Shadows` | `Shadows` | VERY HIGH, HIGH, MEDIUM, LOW, FASTEST, ULTRA LOW | index - 1 |
+| GRAPHICS | FAR SHADOWS | `FarShadows` | `FarShadows` | ON, OFF | index - 1 |
+| GRAPHICS | DRAW DISTANCE | `DrawDistance` | `DrawDistance` | VERY HIGH, HIGH, MEDIUM, LOW, ULTRA LOW | index - 1 |
+| GRAPHICS | SUNSHINE OCCLUSION | `Sunshine Occlusion` | `SunshineOcclusion` | ON, OFF | index - 1 |
+| GRAPHICS | LIGHT SCATTER | `Scatter` | `Scatter` | HIGH, MEDIUM, LOW, FASTEST, ULTRA LOW | index - 1 |
+| GRAPHICS | TERRAIN | `Terrain` | `TerrainQuality` | PARALLAX, RELIEF, SIMPLE | index - 1 |
+| GRAPHICS | TEXTURE QUALITY | `TextureQuality` | `TextureQuality` | FULL RESOLUTION, HALF RESOLUTION, QUARTER RESOLUTION | index - 1 |
+| GRAPHICS | GRASS DISTANCE | `Grass Distance` | `Grass` | VERY FAR, FAR, MEDIUM, NEAR, VERY NEAR | index - 1 |
+| GRAPHICS | GRASS DENSITY | `GrassDensity` | `GrassD` | ULTRA, HIGH, MEDIUM, LOW, VERY LOW | index - 1 |
+| GRAPHICS | OCEAN QUALITY | `OceanQuality` | `OceanQuality` | HIGH, LOW, FLAT | index - 1 |
+| GRAPHICS | SSAO TYPE | `SSAO Type` | `SSAOType` | AMPLIFY, UNITY | index - 1 |
+| GRAPHICS | SSAO QUALITY | `SSAO` | `SSAO` | ULTRA, HIGH, LOW, OFF | index - 1 |
+| GRAPHICS | MOTION BLUR | `Motion Blur` | `MotionBlur` | DISABLED, LOW, MEDIUM, HIGH, ULTRA | index + 1 |
+| GRAPHICS | CHROMATIC ABBERATION | `ChromaticAbberation` | `ChromaticAberation` | ON, OFF | index - 1 |
+| GRAPHICS | BLOOM | `Bloom` | `Bloom` | ON, OFF | index - 1 |
+| GRAPHICS | FILM GRAIN | `FilmGrain` | `FilmGrain` | ON, OFF | index - 1 |
+| GRAPHICS | COLOR GRADING | `Color Grading` | `ColorGrading` | ORIGINAL, MODERN, B5310, ... M131 (13) | index - 1 |
+| GRAPHICS | SCREEN SPACE REFLECTION | `Screen Space Reflection` | `ScreenSpaceReflection` | ON, OFF | index - 1 |
+| GRAPHICS | VOLUMETRIC CLOUDS | `Volumetric Clouds` | `VolumetricClouds` | ON, OFF | index - 1 |
+| GAMEPLAY | REGROWING TREES | `Regrow mode` | `RegrowMode` | OFF, ON | index + 1 |
+| GAMEPLAY | ALLOW CHEATS | `Allow Cheats` | `AllowCheats` | ON, OFF | index - 1 |
+| GAMEPLAY | ALLOW BUILDING DESTRUCTION | `Allow Destruction Mode` | `IronForestMode` | ON, OFF | index - 1 |
+| GAMEPLAY | FULL PVP DAMAGE (MULTIPLAYER) | `Realistic Player Damage` | `RealisticPlayerDamage` | ON, OFF | index - 1 |
+| GAMEPLAY | VOICE COUNT | `Voice Count` | `VoiceCount` | 128, 96, 64, 32 | index - 1 |
+| GAMEPLAY | GHOST BUILDING TINT | `Ghost Tint` | `GhostTint` | 0, 1, 2, 3 | index + 1 |
+| GAMEPLAY | SHOW HUD | `Show Hud` | `ShowHud` | ON, OFF | index - 1 |
+| GAMEPLAY | SHOW OVERLAY ICONS | `OverlayIcons` | `ShowOverlayIcons` | ON, OFF | index - 1 |
+| GAMEPLAY | GROUP OVERLAY ICONS | `OverlayIconsGrouping` | `OverlayIconsGrouping` | ON, OFF | index - 1 |
+| GAMEPLAY | SHOW PROJECTILE RETICLE | `Show Projectile Reticle` | `ShowProjectileReticle` | ON, OFF | index - 1 |
+| GAMEPLAY | SHOW PLAYER NAMES | `Show Player Names` | `ShowPlayerNamesMP` | ON, OFF | index - 1 |
+| GAMEPLAY | SHOW STEALTH METER | `Show StealthMeter` | `ShowStealthMeter` | ON, OFF | index - 1 |
+| GAMEPLAY | LANGUAGE | `Language` | `Language` | 16 languages (`UiTranslationDatabase.GetAvailableTranslations()`) | index + 1 |
+| CONTROLS | CROUCH MODE | `Crouch mode` | `CrouchMode` | HOLD, TOGGLE | index + 1 |
+| CONTROLS | SPRINT MODE | `Sprint mode` | `SprintMode` | HOLD, TOGGLE | index + 1 |
+| CONTROLS | GAMEPAD RUMBLE | `Gamepad Rumble mode` | `GamepadRumbleMode` | ON, OFF | index - 1 |
+| CONTROLS | INVERT LOOK | `Invert Mouse` | `MouseInvert` | ON, OFF | index - 1 |
+| CONTROLS | ADVANCED CONTROLLER SUPPORT (XINPUT) | `Xinput` | `UseXInput` | ON, OFF | index - 1 |
+
+`GHOST BUILDING TINT` shows a colour swatch (`Cube`, `Cube (1)`), not
+its item text `0`-`3`. `LANGUAGE` is the one row whose `Popup List`
+collider is already on: a click on its value opens NGUI's own dropdown,
+and it has arrows too. Not shown here: `Low Quality Physics`,
+`Reflection Mode` (no arrows), `VolumetricType` (twice), `DOF`, `Grass
+Mode`, `Inventory Cursor Style` (no `MenuOptions` field), `OLD`,
+`OLD_materialQUality`, `Allow enemies (creative)` and the seven VR rows.
+`MenuOptions.MaterialQuality`, `Gi` and `GamepadCursorMode` are null.
+
+**NGUI's own dropdown works on a < > row, but shields nothing (live).**
+With V-SYNC's `Popup List` collider enabled, `UICamera.Notify(popup,
+"OnClick", null)` ran `UIPopupList.Show()`: `UIPopupList.isOpen` True,
+`mChild` a `Drop-down List` under the option panel (two sprites and one
+`UILabel` + `UIEventListener` + `BoxCollider` per item, as wide as the
+longest item - tiny, drawn over the next row). While it was open
+`UICamera.Raycast` at FULLSCREEN's right arrow still hit that arrow:
+the list closes when another object is selected (IL: `OnSelect(false)`
+-> `CloseSelf`) and nothing swallows that click. `UIPopupList.Close()`
+closes it.
+
+**Where a row is on screen, and what a click hits (live).** The menu
+camera is `UICamera.eventHandler` (in a game the only one in
+`UICamera.list`; event type `UI_3D`, a perspective camera). `BG.UISprite.worldCorners` through that
+camera's `WorldToScreenPoint` gave V-SYNC's box as x 464-728, y 569-617
+from the bottom (1920x1080) - the box drawn on a screenshot sits on the
+row. `UICamera.Raycast(pos)` + `UICamera.mRayHitObject`: the middle of
+the row -> `BG`, the right arrow -> `Fwd`, the greyed left arrow -> `BG`
+(its collider is off). So a click on the value between the arrows reaches
+`BG`, which has no click handler; NGUI sends `OnClick` to every component
+on the collider's GameObject (`UICamera.Notify` -> `SendMessage`), which
+`Game/PauseMenuEntry` already relies on. Input reaches the menu only through
+`UICamera.Update` (*The game's menus read the mouse under an overlay
+window* above): `Game/MenuShield` already skips it while an overlay
+window is open, which stops mouse, keys, pad and hover alike. In a game
+Esc is not NGUI (`PlayerInventory.Update` -> `TogglePauseMenu`), so the
+pause menu can close under an open list.
+
 ## How to extend this file
 
 0. **Decompiled C#** (2026-10-03, the overnight sweep) - for reading whole
