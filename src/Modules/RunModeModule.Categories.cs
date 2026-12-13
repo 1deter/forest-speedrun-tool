@@ -356,12 +356,12 @@ namespace ForestOverlay.Modules
                 // One dropdown of the categories (T-0512, inbox I-0051; T-0583's label and tip), Check now after it.
                 float lw = WinPx.CalcSize(GUI.skin.label, CategoryLabel).x + 8f;
                 WinPx.Label(new Rect(0, y + 2, lw, 22), CategoryLabel);
-                if (!ReferenceEquals(_catItemsList, _categories) || CatItemsStale()) BuildCatItems();
+                if (CatItemsStale()) BuildCatItems();
                 _catDd.Configure(false);
                 _catDd.SetItems(_catItems);
                 _catDd.MaxWidth = Mathf.Max(80f, w - lw - 100f);
                 _catDd.Draw(lw, y + 2, _categories.IndexOf(Picked), _categories.Count == 0 ? "none yet" : "pick one");
-                UiKit.Hint(_catDd.Box, _catTip);
+                if (!Dropdown.AnyOpen) UiKit.Hint(_catDd.Box, _catTip);   // not over an open list
                 float cx = _catDd.Box.xMax + 6f;
                 // Automatic refresh off (Settings > Network, T-0326).
                 if (!Ctx.Network.Refresh.Value)
