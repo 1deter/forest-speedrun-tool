@@ -483,7 +483,8 @@ namespace ForestOverlay.Core
                 Rect pick = new Rect(panel.x + 1f, panel.y + 1f, panel.width - 2f, pickH);
                 if (_selected >= 0 && _selected < _text.Length)
                 {
-                    float cx = Chip(_selected, pick.x + DropdownMath.PadX, pick.y, pickH);
+                    // a picture item's pick row looks like the closed row: the cube and its see-through twin, centred (T-0722)
+                    float cx = _items[_selected].Art is Color ? PickPair(_selected, pick, pickH) : Chip(_selected, pick.x + DropdownMath.PadX, pick.y, pickH);
                     WinPx.Label(new Rect(cx, pick.y, pick.xMax - DropdownMath.CaretW - cx, pickH), _text[_selected], _valueStyle);
                     if (_mark[_selected].text.Length > 0 && _selected < _tw.Length)
                     {
@@ -575,6 +576,20 @@ namespace ForestOverlay.Core
         private const float ChipW = 22f, ChipH = 24f, ChipGap = 8f;
 
         private float ChipRoom(int i) { return _items[i].Art is Color ? ChipW + ChipGap : 0f; }
+
+        // The pick row of a picture item: the cube and the same cube half see-through, as the game's closed row
+        // shows its tint and opacity cubes; centred in the row less the caret. Returns where text would start.
+        private float PickPair(int i, Rect pick, float h)
+        {
+            float mid = pick.x + (pick.width - DropdownMath.CaretW) * 0.5f, cy = pick.y + h * 0.5f;
+            Color c = (Color)_items[i].Art;
+            CubeIcon.Draw(mid - ChipW - 3f, cy, ChipH, c);
+            Color was = GUI.color;
+            GUI.color = new Color(was.r, was.g, was.b, was.a * 0.5f);
+            CubeIcon.Draw(mid + 3f, cy, ChipH, c);
+            GUI.color = was;
+            return pick.xMax - DropdownMath.CaretW;
+        }
 
         // Item i's picture at x, centred in a row of height h; returns where its text starts.
         private float Chip(int i, float x, float y, float h)

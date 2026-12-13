@@ -40,6 +40,16 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ADarkTintIsLiftedABrightOneIsNot()
+        {
+            // blue (0, 0.392, 0.784) and purple (0.514, 0, 0.784): their strongest channel reaches Lift
+            Assert.Equal(CubeImage.Lift, 0.784f * CubeImage.LiftOf(0f, 0.392f, 0.784f), 3);
+            Assert.Equal(CubeImage.Lift, 0.784f * CubeImage.LiftOf(0.514f, 0f, 0.784f), 3);
+            Assert.Equal(1f, CubeImage.LiftOf(0.95f, 0.95f, 0.95f));
+            Assert.Equal(1f, CubeImage.LiftOf(0f, 0f, 0f));
+        }
+
+        [Fact]
         public void BadSizesDrawNothing()
         {
             float[] a = new float[4], s = new float[4];

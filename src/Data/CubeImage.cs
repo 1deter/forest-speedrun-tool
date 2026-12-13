@@ -15,7 +15,18 @@ namespace ForestOverlay.Data
     public static class CubeImage
     {
         /// The faces' brightness as a share of the tint colour: top, left, right.
-        public const float Top = 0.85f, Left = 0.62f, Right = 0.42f;
+        public const float Top = 1f, Left = 0.78f, Right = 0.58f;
+
+        /// A dark tint is lifted until its strongest channel reaches this (blue and purple sat at about 1.2:1
+        /// against the list, forest-ux 2026-12-13, T-0722); a bright one is left as it is.
+        public const float Lift = 0.9f;
+
+        /// The factor a tint (r, g, b) is multiplied by before shading: Lift / its strongest channel, never below 1.
+        public static float LiftOf(float r, float g, float b)
+        {
+            float m = Math.Max(r, Math.Max(g, b));
+            return m <= 0f || m >= Lift ? 1f : Lift / m;
+        }
 
         /// The width of a cube image `height` pixels high (a hexagon slightly narrower than tall).
         public static int Width(int height)

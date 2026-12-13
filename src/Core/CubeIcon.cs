@@ -43,6 +43,8 @@ namespace ForestOverlay.Core
             }
             float[] a = new float[w * h], s = new float[w * h];
             CubeImage.Pixels(w, h, a, s);
+            float lift = CubeImage.LiftOf(tint.r, tint.g, tint.b);
+            tint = new Color(tint.r * lift, tint.g * lift, tint.b * lift, tint.a);
             Texture2D t = new Texture2D(w, h, TextureFormat.ARGB32, false);
             t.hideFlags = HideFlags.HideAndDontSave;
             t.wrapMode = TextureWrapMode.Clamp;
