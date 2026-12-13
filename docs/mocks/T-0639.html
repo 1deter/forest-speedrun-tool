@@ -35,7 +35,8 @@
      Revision 3 (2026-12-13): the author okayed the design ("seemingly
      the best", SHOW TOOL RUN "the cleanest solution") and cut the text
      that repeats what the row already says: no VERIFIED ON SPEEDRUN.COM
-     (the SRC tag says it), no sentence under the time. -->
+     (the SRC tag says it), no sentence under the time.
+     Rev 3a: no SRC beside the picked name either (the row has it). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
@@ -224,7 +225,7 @@ function render() {
     right = `<div class="ptitle">${p.src ? "" : `<b>#${pi + 1}</b>`}${p.n}<i>${sub}</i></div>
       <div class="tarea" style="height:${12 * 30 + 1}px"><div class="tb s4 board"><div class="shead"><span>SPLIT</span><span>THEM</span><span>MY BEST</span><span>SEGMENT</span></div>${sh}</div></div>
       <div class="pacts"><span>COMPARE</span><span>WATCH</span>${p.src ? "<span data-t='0'>SHOW RANKED RUN</span>" : p.both ? "<span data-l='1'>SPEEDRUN.COM &#8599;</span>" : ""}</div>`;
-  } else right = `<div class="ptitle"><b>#${pi + 1}</b>${p.n}<i>SRC &middot; 2026-11-02</i></div>
+  } else right = `<div class="ptitle"><b>#${pi + 1}</b>${p.n}<i>2026-11-02</i></div>
       <div class="tarea" style="height:${12 * 30 + 1}px"><div class="srcbody"><b>${p.time}</b><span style="color:var(--grey);font-size:11px;letter-spacing:.08em">FINAL TIME ONLY</span>${p.r.t ? `<br><br>BEST WITH THE TOOL &nbsp;<span style="color:var(--white);font-variant-numeric:tabular-nums">${p.r.t}</span>` : ""}</div></div>
       <div class="pacts"><span data-l="1">OPEN ON SPEEDRUN.COM &#8599;</span>${p.r.t ? "<span data-t='1'>SHOW TOOL RUN</span>" : ""}</div>`;
   $("content").innerHTML = `<div class="crumb" style="line-height:16px;margin-top:-15px;width:fit-content">&lsaquo; CATEGORIES</div>
