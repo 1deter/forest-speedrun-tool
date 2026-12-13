@@ -787,6 +787,10 @@ def action(t, rnd):
     tid = t["id"]
     end = "`python scripts/loop.py end --summary \"...\"` (one paragraph: what changed, how it was proved, what is left)"
     if t.get("question") or t["needs"] in ("author-decision", "author-present"):
+        if t["status"] == "in-progress":
+            # end refuses a task still in progress (I-0053): name the step that frees it.
+            return ("parked (%s) while in progress: give it back - `tasks.py set %s --status todo --by main` "
+                    "(the question stays), then %s" % (t["needs"], tid, end))
         return "parked (%s): %s" % (t["needs"], end)
     s = t["status"]
     if s == "todo" and revises_this_round(t, rnd):

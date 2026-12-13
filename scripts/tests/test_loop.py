@@ -241,6 +241,18 @@ class End(unittest.TestCase):
             L.cmd_end(self.ev, self.ts, SUMMARY)
         self.assertIn("FIX:", str(e.exception))
 
+    def test_parked_in_progress_names_the_give_back_step(self):
+        # I-0053: next said `loop.py end` for a task parked mid-round, and end refused it.
+        self.ts[0].update(status="in-progress", question="which one?", needs="author-decision")
+        said = L.action(self.ts[0], None)
+        self.assertIn("tasks.py set T-0001 --status todo", said)
+        with self.assertRaises(L.LoopError):
+            L.cmd_end(self.ev, self.ts, SUMMARY)
+        self.ts[0]["status"] = "todo"
+        self.assertNotIn("--status todo", L.action(self.ts[0], None))
+        run(self.ev, L.cmd_end, self.ts, SUMMARY)
+        self.assertEqual(self.ev[-1]["parked"], True)
+
     def test_built_behaviour_change_needs_its_accept(self):
         self.ts[0].update(status="built", commits=["abc"])
         with self.assertRaises(L.LoopError):
