@@ -133,21 +133,27 @@ namespace ForestOverlay.Data
     {
         public bool OnList = true;
         public bool RulesOpen;
+        /// PLAY's warning box (T-0740): the run would not be valid.
+        public bool WarnOpen;
         /// The list row the keys are on (-1 none).
         public int Focus = -1;
 
         /// The tab was opened: on the remembered category's page, or the list when none.
-        public void Opened(bool hasCategory) { OnList = !hasCategory; RulesOpen = false; Focus = -1; }
+        public void Opened(bool hasCategory) { OnList = !hasCategory; RulesOpen = false; WarnOpen = false; Focus = -1; }
 
-        public void OpenPage() { OnList = false; RulesOpen = false; Focus = -1; }
+        public void OpenPage() { OnList = false; RulesOpen = false; WarnOpen = false; Focus = -1; }
+
+        /// A box over the page (RULES, PLAY's warning): the page takes no click.
+        public bool BoxOpen { get { return RulesOpen || WarnOpen; } }
 
         /// Something for Esc to step out of in this tab.
-        public bool LevelOpen { get { return RulesOpen || !OnList; } }
+        public bool LevelOpen { get { return BoxOpen || !OnList; } }
 
         /// One step back. False when there was nothing to leave (the menu's own back then).
         /// `pickedRow` is the list row the page was opened from: the keys land on it again.
         public bool Back(int pickedRow)
         {
+            if (WarnOpen) { WarnOpen = false; return true; }
             if (RulesOpen) { RulesOpen = false; return true; }
             if (!OnList) { OnList = true; Focus = pickedRow; return true; }
             return false;

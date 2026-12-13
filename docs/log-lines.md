@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-279 prefixes from 1200 log calls.
+279 prefixes from 1204 log calls.
 
 ## `ActionReaders`
 
@@ -2099,8 +2099,11 @@ Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.Quick.c
 - info `Runs tab: Watch clicked - not available yet.`
 - info `Runs tab: <..> (Esc).`
 - info `Runs tab: <how> pressed on <_runMode.PickedCategory.Name>.`
+- info `Runs tab: PLAY ANYWAY (<how>) - the run starts not valid.`
 - info `Runs tab: back to the category list.`
 - info `Runs tab: category page opened - <c.Name>.`
+- info `Runs tab: not-valid warning closed, no run.` (x2)
+- info `Runs tab: not-valid warning shown - <..>.`
 - info `Runs tab: rules closed.` (x2)
 - info `Runs tab: rules opened - <cat.Name>.`
 - warning `Runs tab: no spawn map picture in the DLL (shipped/island-map.jpg).`

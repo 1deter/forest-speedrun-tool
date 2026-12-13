@@ -64,7 +64,7 @@ namespace ForestOverlay.Modules
 
             MenuKeys();
             bool guiWas = GUI.enabled;
-            if (_nav.RulesOpen) { Dropdown.CloseAll(); GUI.enabled = false; }   // the page under the panel takes no click and no hover
+            if (_nav.BoxOpen) { Dropdown.CloseAll(); GUI.enabled = false; }   // the page under the panel takes no click and no hover
 
             if (_nav.OnList) DrawCategoryList(w, h - extraH - 4f);
             else
@@ -92,10 +92,11 @@ namespace ForestOverlay.Modules
             GUI.enabled = guiWas;
 
             // The held-reports offer is a consent: it stays, above the tab's bottom edge, only while it is open.
-            if (offer && !_nav.RulesOpen) _problems.DrawOffer(h - extraH, w);
+            if (offer && !_nav.BoxOpen) _problems.DrawOffer(h - extraH, w);
 
             DrawMenus(0f, h);
             if (_nav.RulesOpen) DrawRulesPanel(w, h);   // over everything of the tab
+            else if (_nav.WarnOpen) DrawWarnPanel(w, h);
         }
 
 

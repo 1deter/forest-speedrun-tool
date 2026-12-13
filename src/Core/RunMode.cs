@@ -72,6 +72,10 @@ namespace ForestOverlay.Core
         /// Why the current attempt is not valid; empty when it is.
         public IList<string> Flags { get { return _flags; } }
 
+        /// Flags before this index came with the session at Begin (ModAPI,
+        /// other mods): from the start, not something the runner did.
+        public int SessionFlags { get { return _sessionFlags; } }
+
         /// The run's category (null: none known - the defaults apply).
         public RunCategory Category { get; private set; }
 

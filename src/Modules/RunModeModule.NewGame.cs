@@ -199,6 +199,16 @@ namespace ForestOverlay.Modules
         /// The category id a run was last started under ("" none).
         public string LastPlayedId { get { return _lastPlayedCfg != null ? _lastPlayedCfg.Value : ""; } }
 
+        /// What would make the picked category's run not valid before it
+        /// starts (T-0740): ModAPI, other mods, the Dev build's test bridge
+        /// where the category locks it. PLAY opens a warning box for these.
+        public List<string> PlayWarnings()
+        {
+            RunCategory cat = Picked;
+            bool bridge = Ctx.TestBridge != null && Ctx.TestBridge.Enabled && (cat ?? new RunCategory()).IsLocked("bridge");
+            return NotValidWords.BeforeRun(Ctx.Practice.ModApi, Ctx.Practice.Mods, bridge);
+        }
+
         /// The Start / Reset click: a new game for a new-game category.
         public void StartRun()
         {

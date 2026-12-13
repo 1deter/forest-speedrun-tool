@@ -93,7 +93,12 @@ namespace ForestOverlay.Modules
         private bool[] _resGold = new bool[0];
         private string _resLink = "";
 
-        private GUIStyle _resHeadStyle, _resHeadGold, _resGoldWrap;
+        private GUIStyle _resHeadStyle, _resHeadGold, _resGoldWrap, _resBad, _resWhen;
+        // A run not valid (T-0740): NOT VALID, then each reason and when it came.
+        private static readonly GUIContent NotValidText = new GUIContent(NotValidWords.NotValid);
+        private readonly List<GUIContent> _resReasons = new List<GUIContent>();
+        private readonly List<GUIContent> _resReasonsWhen = new List<GUIContent>();
+        private static readonly Color ResBadRed = new Color(1f, 0.3f, 0.25f, 1f);
 
         // Dragging by the title in Edit HUD, as the splits panel is dragged.
         private bool _resDragging;
@@ -181,6 +186,14 @@ namespace ForestOverlay.Modules
                 ? RunResults.BuildPractice(_timer.Stats, compare, compareIsPb, _timer.ComparisonName(), _timer.Times, names, resumedFrom, p, p)
                 : RunResults.Build(_timer.Stats, compare, compareIsPb, _timer.ComparisonName(), _timer.Times, names, p, p);
             _resOutcome = outcome;
+            _resReasons.Clear();
+            _resReasonsWhen.Clear();
+            if (outcome != null)
+                for (int i = 0; i < outcome.Reasons.Count; i++)
+                {
+                    _resReasons.Add(new GUIContent(outcome.Reasons[i]));
+                    _resReasonsWhen.Add(new GUIContent(i < outcome.ReasonsWhen.Count ? outcome.ReasonsWhen[i] : ""));
+                }
 
             _resTitle.text = _timer.Segment.Name + (practice ? "  -  results from checkpoint " + (resumedFrom + 1) : "  -  results");
             _resHeadline.text = _result.Headline + (_result.NewPb ? "   NEW PB" : _result.Tied ? "   TIED PB" : "");
@@ -277,6 +290,12 @@ namespace ForestOverlay.Modules
             _resHeadGold.normal.textColor = UiKit.Accent;
             _resGoldWrap = UiKit.Style(UiText.Plain);
             _resGoldWrap.normal.textColor = UiKit.Accent;
+            _resBad = UiKit.Style(UiText.Plain);
+            _resBad.fontStyle = FontStyle.Bold;
+            _resBad.normal.textColor = ResBadRed;
+            _resWhen = UiKit.Style(UiText.Dim);
+            _resWhen.wordWrap = false;
+            _resWhen.alignment = TextAnchor.UpperRight;
         }
 
         private float ResColW { get { return 52f + 6f * _resShownDecimals; } }
@@ -290,6 +309,21 @@ namespace ForestOverlay.Modules
             y += ResRowH + 2f;
             if (draw) CrispText.Label(new Rect(x, y, w, 34f), _resHeadline, _result.NewPb ? _resHeadGold : _resHeadStyle);
             y += 36f;
+
+            // Not valid (T-0740): under the time, every reason with when it came.
+            if (_resReasons.Count > 0)
+            {
+                y += draw ? UiText.Draw(x, y, w, NotValidText, _resBad) : UiText.Height(w, NotValidText, _resBad);
+                for (int i = 0; i < _resReasons.Count; i++)
+                {
+                    float whenW = CrispText.CalcSize(_resWhen, _resReasonsWhen[i]).x + 12f;
+                    float rw = Mathf.Max(40f, w - whenW);
+                    float rh = draw ? UiText.Draw(x, y, rw, _resReasons[i]) : UiText.Height(rw, _resReasons[i], UiText.Plain);
+                    if (draw) CrispText.Label(new Rect(x + rw, y, whenW, rh), _resReasonsWhen[i], _resWhen);
+                    y += rh;
+                }
+                y += 4f;
+            }
 
             GUIStyle verdictStyle = _result.NewPb ? _resGoldWrap : UiText.Plain;
             y += draw ? UiText.Draw(x, y, w, _resVerdict, verdictStyle) : UiText.Height(w, _resVerdict, verdictStyle);

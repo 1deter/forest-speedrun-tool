@@ -126,6 +126,24 @@ namespace ForestOverlay.Tests
             Assert.False(n.Back(3));         // nothing left: the menu's own back
         }
 
+        // PLAY's warning box (T-0740): Esc steps out of it first, back to the page.
+        [Fact]
+        public void Nav_TheWarningBoxClosesFirst()
+        {
+            RunsPageNav n = new RunsPageNav();
+            n.Opened(true);
+            n.WarnOpen = true;
+            Assert.True(n.BoxOpen);
+            Assert.True(n.LevelOpen);
+            Assert.True(n.Back(0));
+            Assert.False(n.WarnOpen);
+            Assert.False(n.BoxOpen);
+            Assert.False(n.OnList);          // still on the category's page
+            n.WarnOpen = true;
+            n.OpenPage();
+            Assert.False(n.WarnOpen);
+        }
+
         [Fact]
         public void ListHeight_CountsHeadsAndTheGroupGap()
         {
