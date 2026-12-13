@@ -276,22 +276,25 @@ namespace ForestOverlay.Modules
             if (cat == null) return "no category '" + idOrName + "'";
             if (!cat.StartsAsNewGame) return "'" + cat.Name + "' does not start as a new game";
             if (!PickCategory(cat)) return "cannot pick '" + cat.Name + "' (an attempt is open - abort or finish it first)";
-            // the category's remembered / suggested pick stands for what is not named; a spawn nobody picked gets the first site
-            if (spawn.Length > 0 && !SetSpawn(spawn)) return "cannot set the spawn '" + spawn + "'";
+            // The bridge is not the runner: what it names (and the first site, when nothing is picked) is used
+            // for this start only; the category's remembered pick is not touched, a refused call saves nothing.
+            if (spawn.Length > 0 && PlaneSites.Find(spawn) == null) return "cannot set the spawn '" + spawn + "'";
             if (difficulty.Length > 0)
             {
-                // Creative is a game type, not a difficulty: the new-game start has no way to set it yet (T-0694 question)
+                // Creative is a game type, not a difficulty: the new-game start has no way to set it yet (T-0695)
                 if (difficulty == "Creative") return "refused: the new-game start does not set Creative yet";
-                if (!SetDifficulty(difficulty)) return "'" + cat.Name + "' does not allow " + difficulty + " (" + string.Join(", ", cat.NewGameDifficulties()) + ")";
+                if (Array.IndexOf(RunsBoard.Difficulties(cat), difficulty) < 0) return "'" + cat.Name + "' does not allow " + difficulty + " (" + string.Join(", ", cat.NewGameDifficulties()) + ")";
             }
-            if (Spawn.Length == 0) SetSpawn(PlaneSites.All[0].Marker);
-            return StartNewGame("bridge");
+            return StartNewGame("bridge", difficulty, spawn);
         }
 #endif
 
         /// Start the picked new game (the button / F7); an open attempt is a reset first.
         /// Null when the load began, else why it did not (the bridge answers with it).
-        private string StartNewGame(string how)
+        private string StartNewGame(string how) { return StartNewGame(how, "", ""); }
+
+        /// `useDifficulty` / `useSpawn` ("" = the category's pick): this start only, never saved (the bridge).
+        private string StartNewGame(string how, string useDifficulty, string useSpawn)
         {
             RunCategory cat = Picked;
             if (!OfficialRunsAllowed)
@@ -301,7 +304,10 @@ namespace ForestOverlay.Modules
             }
             _ngDirty = true;
             RefreshNewGamePick();
-            string why = cat == null ? "no category" : NewGamePick.BlockedReason(cat, _ngDifficulty, _ngSpawn);
+            string diff = useDifficulty.Length > 0 ? useDifficulty : _ngDifficulty;
+            string spawnMarker = useSpawn.Length > 0 ? useSpawn : _ngSpawn;
+            if (how == "bridge" && spawnMarker.Length == 0) spawnMarker = PlaneSites.All[0].Marker;
+            string why = cat == null ? "no category" : NewGamePick.BlockedReason(cat, diff, spawnMarker);
             if (why != null)
             {
                 Ctx.Log.LogInfo("Run mode: new game start (" + how + ") refused - " + why);
@@ -321,7 +327,7 @@ namespace ForestOverlay.Modules
             if (_attemptOpen) EndAttempt("reset - " + how + " on a new-game start", "reset");
 
             _lastPlayedCfg.Value = cat.Id;
-            StartPreset(RunPreset.NewGame(cat.Name, _ngDifficulty, _ngSpawn), cat, how);
+            StartPreset(RunPreset.NewGame(cat.Name, diff, spawnMarker), cat, how);
             return null;
         }
 

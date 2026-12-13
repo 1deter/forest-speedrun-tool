@@ -64,8 +64,7 @@ def attempt_run_file(t):
     and its integrity report is read the same way."""
     g = t.game
     rm = g.mod("runmode")
-    # a run left on by an earlier journey or a hand test is ended first (a finished / aborted one no longer blocks, T-0694)
-    g.run("call %s %s.Ctx.Run.End e2e" % (e2e.PLUGIN, rm))
+    # a finished or aborted run has ended its attempt (T-0694), so newrun needs no clean-up first
     mark = t.log.mark()
     g.run("newrun", timeout=240)
     started_line = t.log.wait(r"Run mode: attempt \d+ started.*", mark, 240, "the run file's new-game start").group(0)

@@ -41,6 +41,11 @@ namespace ForestOverlay.Core
         /// Called when a split is reached: the row and the time in seconds.
         Action<int, float> SplitReached { get; set; }
 
+        /// Called when the runner's abort ended an official run for good
+        /// (RunTiming.AbortEndsAttempt, T-0694): the open attempt ends with
+        /// it, as a finish ends it, so the next new game can start.
+        Action<string> Aborted { get; set; }
+
         /// Called when the timed run finishes. A callback, not an event,
         /// because the results panel needs the RunModeOutcome back (null =
         /// no attempt was open). Run mode is the only listener of this and

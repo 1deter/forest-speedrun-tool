@@ -325,8 +325,10 @@ def load_slot(t, slot=SLOT, timeout=150):
         raise Fail("no TitleScreen on screen: %s" % lines)
     h = "#" + m.group(1)
     g.run("call %s TitleScreen.OnLoad" % h, "wait 1", "call %s TitleScreen.OnSlotSelection %d" % (h, slot))
-    # The scene and the player, not a log line: "Load n finished" is the practice file's SavestateModule's
-    # alone, and the run file runs this too (T-0694).
+    # With the practice file loaded its SavestateModule logs "Load n finished"; the run file alone
+    # never does, so there only the scene and the player count (T-0694).
+    if g.get("static:ForestOverlay.Core.PracticePack", "Loaded").lower() == "true":
+        t.log.wait(r"Load \d+ finished", mark, timeout, "slot %d loading" % slot)
     end = time.time() + timeout
     while not in_game(g):
         if time.time() > end:

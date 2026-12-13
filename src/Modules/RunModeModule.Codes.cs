@@ -61,6 +61,7 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogWarning("Run mode: the run timer already has a split / finish listener; replacing it.");
             t.SplitReached = TimerSplit;
             t.Finished = TimerFinished;
+            t.Aborted = TimerAborted;
             t.BeforeFinish = TimerFinishing;
             _hooked = t;
         }
@@ -235,6 +236,14 @@ namespace ForestOverlay.Modules
             _endedOutcome = null;
             EndAttempt("finished" + (segment != null ? " '" + segment.Name + "'" : "") + " in " + seconds.ToString("0.00") + " s", "finished");
             return _endedOutcome;
+        }
+
+        /// The runner aborted an official run (key [): the attempt ends, as a finish ends it.
+        private void TimerAborted(string why)
+        {
+            if (!_attemptOpen || _chain == null) return;
+            _finalTimerMs = -1;
+            EndAttempt("aborted by the runner - " + why, "aborted");
         }
 
         private RunModeOutcome _endedOutcome;

@@ -69,6 +69,7 @@ namespace ForestOverlay.Core
         private bool[] _plain = new bool[0];
         private readonly GUIContent _queryText = new GUIContent("");
         private int _cursor = -1;
+        private bool _mouseLit;      // the lit row came from the mouse (it goes when the mouse leaves the list); keys' stays
         private bool _enter;
         private Vector2 _lastMouse;
         private static readonly GUIContent FilterHint = new GUIContent("TYPE TO FILTER");
@@ -192,6 +193,7 @@ namespace ForestOverlay.Core
             if (k == KeyCode.UpArrow || k == KeyCode.DownArrow)
             {
                 _cursor = DropdownFilter.Step(_items, _rows, _n, _cursor, k == KeyCode.UpArrow ? -1 : 1);
+                _mouseLit = false;
                 _reveal = true;
             }
             else if (k == KeyCode.Return || k == KeyCode.KeypadEnter) _enter = true;
@@ -216,7 +218,7 @@ namespace ForestOverlay.Core
                 int to = from;
                 for (int i = from + dir; i >= 0 && i < _items.Length; i += dir)
                     if (!_items[i].Header) { to = i; break; }
-                if (to >= 0 && to < _items.Length) _cursor = to;
+                if (to >= 0 && to < _items.Length) { _cursor = to; _mouseLit = false; }
                 e.Use();
             }
             else if (k == KeyCode.Return || k == KeyCode.KeypadEnter) { _enter = true; e.Use(); }
@@ -299,7 +301,8 @@ namespace ForestOverlay.Core
             if (picked < 0 && WinPx.Mouse != _lastMouse)
             {
                 _lastMouse = WinPx.Mouse;
-                if (Hot >= 0) _cursor = Hot;   // the mouse lights the row it moves over; the arrows light theirs
+                if (Hot >= 0) { _cursor = Hot; _mouseLit = true; }   // the mouse lights the row it moves over; the arrows light theirs
+                else if (_mouseLit) { _cursor = -1; _mouseLit = false; }   // and it goes out when the mouse leaves the list
             }
             if (picked < 0 && _clickSeen)
             {
