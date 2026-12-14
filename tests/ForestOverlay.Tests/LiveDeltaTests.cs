@@ -356,6 +356,13 @@ namespace ForestOverlay.Tests
         public void OnlyARecordedComparisonGetsTheLiveDelta()
         {
             Assert.True(LiveDelta.Fits(Reference.Best));
+            // T-0758: off the path a dash, only where a live delta can be.
+            Assert.True(LiveDelta.ShowsNoValue(true, Reference.Best, true, float.NaN));
+            Assert.False(LiveDelta.ShowsNoValue(true, Reference.Best, true, 1.2f));
+            Assert.False(LiveDelta.ShowsNoValue(false, Reference.Best, true, float.NaN));
+            Assert.False(LiveDelta.ShowsNoValue(true, Reference.Best, false, float.NaN));
+            Assert.False(LiveDelta.ShowsNoValue(true, Reference.Average, true, float.NaN));
+            Assert.Equal("-", LiveDelta.NoValue);
             Assert.True(LiveDelta.Fits(Reference.Last));
             Assert.True(LiveDelta.Fits(Reference.Runner));
             Assert.False(LiveDelta.Fits(Reference.Average));

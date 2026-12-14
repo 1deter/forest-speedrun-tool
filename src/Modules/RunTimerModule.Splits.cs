@@ -490,9 +490,6 @@ namespace ForestOverlay.Modules
 
         /// The live delta goes in the current split's cell: switched on, and
         /// the splits compare against the very recording it follows.
-        /// The live delta with no number: off the comparison's path, or before its first match (T-0758).
-        public const string OffPathText = "-";
-
         private bool LiveDeltaInSplits
         {
             get { return _liveDeltaCfg != null && _liveDeltaCfg.Value && LiveDelta.Fits(ReferenceKind); }
@@ -760,7 +757,7 @@ namespace ForestOverlay.Modules
                 int c0 = r * ColCount;
                 // Off the comparison's path the live cell is a dash, not a
                 // blank: the live delta is on, it has no number here (T-0758).
-                _cells[c0 + (int)Col.Delta].text = r == liveRow && float.IsNaN(d.Delta) ? OffPathText
+                _cells[c0 + (int)Col.Delta].text = r == liveRow && float.IsNaN(d.Delta) ? LiveDelta.NoValue
                     : _cellText.Delta(c0 + (int)Col.Delta, d.Delta, r == liveRow ? 1 : dd);
                 _cells[c0 + (int)Col.SplitTime].text = _cellText.Time(c0 + (int)Col.SplitTime, reached ? d.Time : d.Compare, td);
                 _cells[c0 + (int)Col.SegmentTime].text = _cellText.Time(c0 + (int)Col.SegmentTime, reached ? d.Segment : d.CompareSegment, td);

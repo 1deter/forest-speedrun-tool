@@ -289,7 +289,7 @@ concept before changing its feature. Where the code lives:
   through its 30 Hz samples, searched only within 3 s behind / 8 s ahead
   of the last match (widened 2 s per second off the path) with a cost on
   straying further, so a loop or a backtrack never jumps to another pass;
-  a line across the comparison's own teleport is not matched along. Blank
+  a line across the comparison's own teleport is not matched along. A dash (`LiveDelta.NoValue`, T-0758)
   past 10 m off the path (back within 8 m). A jump of 25 m in a frame (a
   teleport, a cave, a restore) searches the current split's stretch
   afresh; the run's start, each split and a checkpoint restore anchor it

@@ -947,11 +947,9 @@ namespace ForestOverlay.Modules
             // Off the path (or before its first match) a dash, so a runner in
             // a cave sees it is on, not broken (T-0758); no recorded
             // comparison: nothing, as before.
-            if (running && hud.Shows(DeltaLabel))
-            {
-                if (HasDelta) hud.Pair(DeltaLabel, HudDelta());
-                else if (ReferenceAttempt != null && LiveDelta.Fits(ReferenceKind)) hud.Pair(DeltaLabel, OffPathText);
-            }
+            if (running && HasDelta && hud.Shows(DeltaLabel)) hud.Pair(DeltaLabel, HudDelta());
+            else if (LiveDelta.ShowsNoValue(running, ReferenceKind, ReferenceAttempt != null, LiveDeltaNow) && hud.Shows(DeltaLabel))
+                hud.Pair(DeltaLabel, LiveDelta.NoValue);
             // Next waits for the first split (mock T-0712-hud, RUN START:
             // before it there is nothing to show, so nothing is drawn).
             if (running && Run.Splits.Count > 0)
