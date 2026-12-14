@@ -757,7 +757,7 @@ namespace ForestOverlay.Modules
                 int c0 = r * ColCount;
                 // Off the comparison's path the live cell is a dash, not a
                 // blank: the live delta is on, it has no number here (T-0758).
-                _cells[c0 + (int)Col.Delta].text = r == liveRow && float.IsNaN(d.Delta) ? LiveDelta.NoValue
+                _cells[c0 + (int)Col.Delta].text = r == liveRow && LiveDelta.ShowsNoValue(running, ReferenceKind, ReferenceAttempt != null, d.Delta) ? LiveDelta.NoValue
                     : _cellText.Delta(c0 + (int)Col.Delta, d.Delta, r == liveRow ? 1 : dd);
                 _cells[c0 + (int)Col.SplitTime].text = _cellText.Time(c0 + (int)Col.SplitTime, reached ? d.Time : d.Compare, td);
                 _cells[c0 + (int)Col.SegmentTime].text = _cellText.Time(c0 + (int)Col.SegmentTime, reached ? d.Segment : d.CompareSegment, td);
