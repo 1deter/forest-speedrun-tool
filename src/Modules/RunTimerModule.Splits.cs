@@ -46,7 +46,7 @@ namespace ForestOverlay.Modules
         private ConfigEntry<int> _panelRows;
         // T-0742 (mock T-0712-timer rev 3c): the look, column headings, the three colours.
         private ConfigEntry<string> _lookCfg, _aheadCfg, _behindCfg, _goldCfg;
-        private ConfigEntry<bool> _headingsCfg;
+        private ConfigEntry<bool> _headingsCfg, _clockColourCfg, _liveDeltaCfg;
         private ConfigEntry<string> _clockOrderCfg;
         public ConfigEntry<int> TimeDecimals { get; private set; }
         public ConfigEntry<int> DeltaDecimals { get; private set; }
@@ -152,6 +152,7 @@ namespace ForestOverlay.Modules
         private readonly TextMemo _lineText = new TextMemo();
         private string _titleFor, _titleVs, _previousFor;
         private int _titleFrom = -1;
+        private bool _titleHasCompare;
         private bool _previousLive;
         private int _attemptsLineStarted = -1, _attemptsLineCount = -1;
         private int _shownRows;
@@ -165,15 +166,15 @@ namespace ForestOverlay.Modules
             ConfigFile c = ctx.Config;
             _splitsPanel = c.Bind("Splits", "Panel", true, "Show the splits panel on the game screen while a timed segment is current.");
             _panelX = c.Bind("Splits", "PanelX", -1f, "Panel position from the left, in pixels (-1 = against the right edge).");
-            _panelY = c.Bind("Splits", "PanelY", 140f, "Panel position from the top, in pixels.");
-            _panelWidth = c.Bind("Splits", "PanelWidth", 300f, "Panel width in pixels.");
+            _panelY = c.Bind("Splits", "PanelY", 40f, "Panel position from the top, in pixels.");
+            _panelWidth = c.Bind("Splits", "PanelWidth", 430f, "Panel width in pixels.");
             _panelRows = c.Bind("Splits", "PanelRows", TimerLayout.DefaultShown,
                 "Splits shown at a time: the rows follow the current split, the last split pinned under them.");
             Times = new float[0];
             LoadsAt = new float[0];
             Unfinished = new List<UnfinishedAttempt>();
             TimeDecimals = c.Bind("Splits", "TimeDecimals", 2, "Decimal places for split times (0-3). Attempts always save milliseconds.");
-            DeltaDecimals = c.Bind("Splits", "DeltaDecimals", 2, "Decimal places for deltas (0-3).");
+            DeltaDecimals = c.Bind("Splits", "DeltaDecimals", 2, "Decimal places for deltas (0-3). The live delta keeps one.");
             // The own pick of Compare to is kept across launches (the practice file's tab shares the entry);
             // a board run is not: it is never written, a launch starts on the saved own pick.
             _compareCfg = c.Bind("Runs", "CompareTo", "Best",
@@ -202,6 +203,10 @@ namespace ForestOverlay.Modules
             _lookCfg = c.Bind("Splits", "Look", "Panel",
                 "The timer's look: Panel (dark backdrop), Transparent (no backdrop, the current split keeps a band), Compact (a right-aligned list) or ClockOnly.");
             _headingsCfg = c.Bind("Splits", "ColumnHeadings", false, "Headings over the timer's columns.");
+            _clockColourCfg = c.Bind("Splits", "ClockColoured", false,
+                "The clock coloured ahead / behind as LiveSplit's (T-0336); off: white, as the T-0712 mock (the deltas carry it).");
+            _liveDeltaCfg = c.Bind("Splits", "LiveDelta", true,
+                "The current split's delta follows where you are on the comparison's recorded path (personal best, last run, a runner's run): ahead or behind right now, blank off the path. Off: the running delta shows once you are behind, as LiveSplit's.");
             _aheadCfg = c.Bind("Splits", "ColourAhead", HudTrend.Format(SplitColours.DefaultAhead), "Timer and finish screen: ahead of the comparison (#RRGGBB).");
             _behindCfg = c.Bind("Splits", "ColourBehind", HudTrend.Format(SplitColours.DefaultBehind), "Timer and finish screen: behind the comparison (#RRGGBB).");
             _goldCfg = c.Bind("Splits", "ColourGold", HudTrend.Format(SplitColours.DefaultGold), "Timer and finish screen: a best segment (#RRGGBB).");
@@ -234,6 +239,8 @@ namespace ForestOverlay.Modules
             profiles.RegisterProfileEntry(DeltaDecimals, SplitsOptionApplier(DeltaDecimals));
             profiles.RegisterProfileEntry(_lookCfg, SplitsOptionApplier(_lookCfg));
             profiles.RegisterProfileEntry(_headingsCfg, SplitsOptionApplier(_headingsCfg));
+            profiles.RegisterProfileEntry(_clockColourCfg, SplitsOptionApplier(_clockColourCfg));
+            profiles.RegisterProfileEntry(_liveDeltaCfg, SplitsOptionApplier(_liveDeltaCfg));
             profiles.RegisterProfileEntry(_aheadCfg, SplitsOptionApplier(_aheadCfg));
             profiles.RegisterProfileEntry(_behindCfg, SplitsOptionApplier(_behindCfg));
             profiles.RegisterProfileEntry(_goldCfg, SplitsOptionApplier(_goldCfg));
@@ -376,6 +383,7 @@ namespace ForestOverlay.Modules
             if (_splitReached != null) _splitReached(row, t);
             if (row >= 0 && row < Times.Length) Times[row] = t;
             if (row >= 0 && row < LoadsAt.Length) LoadsAt[row] = Run.Recorder.LoadClock.LoadTime;
+            AnchorDelta(row);   // the live delta goes on from the comparison's split here
             _splitsDirty = true;
             _pbChanceDirty = true;
         }
@@ -484,6 +492,13 @@ namespace ForestOverlay.Modules
                     _lineValues[(int)Line.Playtime].text = Playtime.Format(total);
                 }
             }
+        }
+
+        /// The live delta goes in the current split's cell: switched on, and
+        /// the splits compare against the very recording it follows.
+        private bool LiveDeltaInSplits
+        {
+            get { return _liveDeltaCfg != null && _liveDeltaCfg.Value && LiveDelta.Fits(ReferenceKind); }
         }
 
         public float[] ComparisonSplits()
@@ -681,6 +696,7 @@ namespace ForestOverlay.Modules
                 _sample = false;
                 _catTitle.text = "";
                 _titleFor = null;   // set again when the table comes back
+                _timerColour = SplitColour.None;   // no comparison: no colour left from the last run
                 return;
             }
 
@@ -695,18 +711,26 @@ namespace ForestOverlay.Modules
             }
             bool live = running || watching;
             _summary = SplitTable.Fill(Stats, compare, shownTimes, live, elapsed, _rowsData);
+            // The live delta in the current split's cell (T-0745), one decimal.
+            int liveRow = running && !watching && LiveDeltaInSplits ? SplitTable.WithLiveDelta(_rowsData, LiveDeltaNow) : -1;
             string compareName = ComparisonName();
             // A run resumed from a checkpoint says so here (it was appended
             // to the HUD's clock before T-0336).
             int from = running && Run.ResumedFrom >= 0 ? Run.ResumedFrom : -1;
             // The category is the title, the comparison under it (T-0742).
-            if (!ReferenceEquals(Segment.Name, _titleFor) || !string.Equals(compareName, _titleVs) || from != _titleFrom)
+            // Nothing to compare against (a first run): no VS words (tester run 30).
+            bool hasCompare = false;
+            for (int i = 0; i < compare.Length; i++) if (!float.IsNaN(compare[i])) { hasCompare = true; break; }
+            if (!ReferenceEquals(Segment.Name, _titleFor) || !string.Equals(compareName, _titleVs) || from != _titleFrom || hasCompare != _titleHasCompare)
             {
                 _titleFor = Segment.Name;
                 _titleVs = compareName;
                 _titleFrom = from;
+                _titleHasCompare = hasCompare;
                 _catTitle.text = Segment.Name;
-                _vsText.text = TimerLayout.VsLine(compareName, false) + (from >= 0 ? ", FROM CHECKPOINT " + (from + 1) : "");
+                string vs = hasCompare ? TimerLayout.VsLine(compareName, false) : "";
+                string fromText = from >= 0 ? "FROM CHECKPOINT " + (from + 1) : "";
+                _vsText.text = vs.Length > 0 && fromText.Length > 0 ? vs + ", " + fromText : vs + fromText;
             }
             if (_rowColours.Length != rows)
             {
@@ -738,7 +762,7 @@ namespace ForestOverlay.Modules
                 // and segment columns, as LiveSplit does.
                 int td = TimeDecimals.Value, dd = DeltaDecimals.Value;
                 int c0 = r * ColCount;
-                _cells[c0 + (int)Col.Delta].text = _cellText.Delta(c0 + (int)Col.Delta, d.Delta, dd);
+                _cells[c0 + (int)Col.Delta].text = _cellText.Delta(c0 + (int)Col.Delta, d.Delta, r == liveRow ? 1 : dd);
                 _cells[c0 + (int)Col.SplitTime].text = _cellText.Time(c0 + (int)Col.SplitTime, reached ? d.Time : d.Compare, td);
                 _cells[c0 + (int)Col.SegmentTime].text = _cellText.Time(c0 + (int)Col.SegmentTime, reached ? d.Segment : d.CompareSegment, td);
                 _cells[c0 + (int)Col.SegmentDelta].text = _cellText.Delta(c0 + (int)Col.SegmentDelta, d.SegmentDelta, dd);
@@ -800,8 +824,10 @@ namespace ForestOverlay.Modules
         // right-aligned list, the clock alone. Every text has the HUD's dark
         // outline (CrispText), so the looks without a backdrop read over sky.
 
-        private const float RowH = 24f, TimerH = 46f, PadX = 12f, PadTop = 8f;
-        private const float TitleH = 22f, VsH = 14f, HeadingH = 16f, LineH = 20f;
+        // The mock's sizes at 1920x1080 (rev 3c CSS), where a HUD pixel is a screen pixel.
+        private const float RowH = 34f, TimerH = 56f, PadX = 17f, PadTop = 10f;
+        private const float TitleH = 30f, VsH = 18f, HeadingH = 20f, LineH = 23f;
+        private const float RightMargin = 40f;   // a panel against the right edge (mock: right 40)
         private const float MinPanelW = 160f, MaxPanelW = 900f;
         private const int MinPanelRows = 2, MaxPanelRows = 40;
         private const float EdgeGrab = 6f;
@@ -810,12 +836,15 @@ namespace ForestOverlay.Modules
 
         // The timer's own sizes (the shared Styles stay the replay bar's and
         // the line marks'): rebuilt when the colours change.
-        private GUIStyle _tTitle, _tTitleR, _tVsR, _tAbortedR, _tVs, _tAborted, _tCount, _tName, _tNameDim, _tCell, _tCellDim, _tHeading, _tLineLabel;
+        private GUIStyle _tTitle, _tTitleR, _tVsR, _tAbortedR, _tVs, _tAborted, _tCount, _tName, _tNameDim, _tCell, _tCellDim, _tHeading, _tLineLabel, _tLineValue, _tLinePrevious;
         private GUIStyle[] _tColour, _tColourDim;
         private int _tStylesFor = -1;
         private static readonly Color AbortRed = new Color(1f, 0.3f, 0.25f, 1f);
         private static readonly Color StoppedGrey = new Color(0.62f, 0.62f, 0.62f, 1f);
-        private const float FadeAlpha = 0.5f;
+        // Rows to come: 0.8 white, solid so the outline holds over foliage
+        // (half alpha measured 1.6:1 there, ux runs 25-28 finding 2; the
+        // mock's #b9b9b9 = .73 measured 2.3:1 over a lit panel at 1366, run 30).
+        private const float FadeShade = 0.8f;
 
         private void EnsureTimerStyles()
         {
@@ -823,10 +852,10 @@ namespace ForestOverlay.Modules
             if (_tStylesFor == Styles.ColourVersion && _tTitle != null) return;
             _tStylesFor = Styles.ColourVersion;
             _tTitle = UiKit.Style(Styles.Name);
-            _tTitle.fontSize = 17;
+            _tTitle.fontSize = 24;
             _tVs = UiKit.Style(Styles.Name);
-            _tVs.fontSize = 12;
-            _tVs.normal.textColor = UiKit.DimColour;
+            _tVs.fontSize = 14;
+            _tVs.normal.textColor = UiKit.HudDim;
             _tAborted = UiKit.Style(_tVs);
             _tAborted.fontStyle = FontStyle.Bold;
             _tAborted.normal.textColor = AbortRed;
@@ -836,12 +865,17 @@ namespace ForestOverlay.Modules
             _tCount = UiKit.Style(_tVs);
             _tCount.alignment = TextAnchor.MiddleRight;
             _tName = UiKit.Style(Styles.Name);
+            _tName.fontSize = 17;
             _tNameDim = Faded(_tName);
             _tCell = UiKit.Style(Styles.Cell);
+            _tCell.fontSize = 17;
             _tCellDim = Faded(_tCell);
             _tHeading = UiKit.Style(_tCount);
-            _tHeading.fontSize = 11;
+            _tHeading.fontSize = 12;
             _tLineLabel = UiKit.Style(_tVs);
+            _tLineValue = UiKit.Style(Styles.Cell);
+            _tLineValue.fontSize = 14;
+            _tLinePrevious = UiKit.Style(_tLineValue);
             _tColour = new GUIStyle[Styles.Colour.Length];
             _tColourDim = new GUIStyle[Styles.Colour.Length];
             for (int i = 0; i < _tColour.Length; i++)
@@ -864,7 +898,7 @@ namespace ForestOverlay.Modules
         {
             GUIStyle f = UiKit.Style(s);
             Color c = s.normal.textColor;
-            f.normal.textColor = new Color(c.r, c.g, c.b, c.a * FadeAlpha);
+            f.normal.textColor = new Color(c.r * FadeShade, c.g * FadeShade, c.b * FadeShade, c.a);
             return f;
         }
 
@@ -898,11 +932,11 @@ namespace ForestOverlay.Modules
         }
 
         private SplitColour _timerColour;
+        private GUIStyle[] _timerColours;
         private readonly char[] _timerChars = new char[TimerText.MaxLength];
         private static readonly GUIContent[] TimerGlyphs = MakeTimerGlyphs();
         private const string ClockGlyphs = "0123456789:.";
         private GUIStyle _timerStyle, _timerGrey;
-        private GUIStyle[] _timerColours;
         private float _timerMeasuredAt = -1f, _digitW, _colonW, _dotW;
 
         // After the runner's abort (or a reload on death) the timer stays as
@@ -943,10 +977,11 @@ namespace ForestOverlay.Modules
         {
             if (_timerStyle != null) return;
             _timerStyle = UiKit.Style(Styles.Cell);
-            _timerStyle.fontSize = 34;
+            _timerStyle.fontSize = 44;
             _timerStyle.fontStyle = FontStyle.Bold;
             _timerStyle.alignment = TextAnchor.MiddleCenter;
             _timerStyle.padding = new RectOffset(0, 0, 0, 0);
+            _timerStyle.normal.textColor = Color.white;
             _timerColours = new GUIStyle[Styles.Colour.Length];
             for (int i = 0; i < _timerColours.Length; i++)
             {
@@ -992,7 +1027,9 @@ namespace ForestOverlay.Modules
             int n = TimerText.Write(_timerChars, TimerSeconds(running), TimeDecimals.Value);
             float total = 0f;
             for (int i = 0; i < n; i++) total += CharW(_timerChars[i]);
-            GUIStyle st = _aborted && !running ? _timerGrey : _timerColours[(int)_timerColour];
+            // White as in the mock (the deltas carry ahead / behind); grey once aborted.
+            GUIStyle st = _aborted && !running ? _timerGrey
+                : _clockColourCfg.Value ? _timerColours[(int)_timerColour] : _timerStyle;
             float cx = x + Mathf.Max(0f, w - total);
             for (int i = 0; i < n; i++)
             {
@@ -1077,7 +1114,7 @@ namespace ForestOverlay.Modules
                 // PanelX < 0 means "against the right edge" - but only as a
                 // saved setting: a drag past the left edge must stop at 0, not
                 // read as that and jump right (author, v0.24.151, windowed).
-                x = px < 0f && !_dragging ? HudUi.VW - w - 8f : Mathf.Clamp(px, 0f, Mathf.Max(0f, HudUi.VW - w));
+                x = px < 0f && !_dragging ? HudUi.VW - w - RightMargin : Mathf.Clamp(px, 0f, Mathf.Max(0f, HudUi.VW - w));
                 y = Mathf.Clamp(py, 0f, Mathf.Max(0f, HudUi.VH - h));
             }
             Rect panel = new Rect(x, y, w, h);
@@ -1188,11 +1225,9 @@ namespace ForestOverlay.Modules
         /// The backdrop at `alpha` (opacity on the background only: the text stays solid).
         private void DrawBackdrop(Rect r, float alpha)
         {
+            // Flat black at the opacity, as the mock's rgba(0,0,0,.62).
             if (alpha <= 0.004f) return;
-            Color before = GUI.color;
-            GUI.color = new Color(before.r, before.g, before.b, Mathf.Clamp01(alpha));
-            WinPx.Box(r, GUIContent.none, Styles.Panel);
-            GUI.color = before;
+            Band(r, new Color(0f, 0f, 0f, Mathf.Clamp01(alpha)));
         }
 
         /// A flat band (the current split, separators) in `c`.
@@ -1431,6 +1466,8 @@ namespace ForestOverlay.Modules
             {
                 float full = TimerBody(x, y0, w, maxRows, look, false);
                 if (look == TimerLook.Panel) DrawBackdrop(new Rect(x, y0, w, full), Opacity);
+                float under = look == TimerLook.Panel ? Mathf.Clamp01(Opacity) : 0f;
+                _deltaPad = new Color(0f, 0f, 0f, under >= DeltaPadTotal ? 0f : 1f - (1f - DeltaPadTotal) / (1f - under));
             }
             float ix = x + PadX, iw = w - 2f * PadX;
             float y = y0 + PadTop;
@@ -1456,7 +1493,9 @@ namespace ForestOverlay.Modules
 
             int cols = 0;
             for (int c = 0; c < ColCount; c++) if (_cols[c].Value) cols++;
-            float colW = 50f + 6f * Mathf.Max(TimeDecimals.Value, DeltaDecimals.Value);   // 62 at 2 decimals
+            float colW = 76f + 12f * Mathf.Max(TimeDecimals.Value, DeltaDecimals.Value);   // the mock's 100 at 2 decimals
+            // Many columns on a narrow panel: they share what the names leave (at least 90 px).
+            if (cols > 0 && cols * colW > iw - 90f) colW = Mathf.Max(40f, (iw - 90f) / cols);
             float nameW = Mathf.Max(40f, iw - cols * colW);
             float cellsX = ix + iw - cols * colW;
 
@@ -1517,9 +1556,13 @@ namespace ForestOverlay.Modules
                     if (draw)
                     {
                         CrispText.Label(new Rect(ix, y, iw - 90f, LineH), _lineLabels[item], _tLineLabel);
-                        GUIStyle st = item == (int)Line.Previous
-                            ? _tColour[(int)SplitTable.ColourOf(_summary.PreviousSegment, _summary.PreviousSegment, float.NaN, float.NaN)]
-                            : _tCell;
+                        GUIStyle st = _tLineValue;
+                        if (item == (int)Line.Previous)
+                        {
+                            // The line's own size in the delta's colour (set, nothing allocated).
+                            st = _tLinePrevious;
+                            st.normal.textColor = Styles.Colour[(int)SplitTable.ColourOf(_summary.PreviousSegment, _summary.PreviousSegment, float.NaN, float.NaN)].normal.textColor;
+                        }
                         // The whole row, right-aligned: a long value ("100% (Congrats!)")
                         // is cut only when it meets its label, not at a fixed column.
                         CrispText.Label(new Rect(ix, y, iw, LineH), _lineValues[item], st);
@@ -1548,6 +1591,15 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent AbortedText = new GUIContent("ABORTED");
         private static readonly Color SeparatorColour = new Color(1f, 1f, 1f, 0.12f);
         private static readonly Color DarkBand = new Color(0f, 0f, 0f, 0.55f);
+
+        // A dark pad behind a coloured delta: red over a sunlit patch
+        // measured 2.6-3.2:1 through the panel (tester run 32). Panel and pad
+        // together reach .85 black (about 5:1 for #FF5C5C over white), so
+        // the pad is lighter over a darker panel and darkest with none
+        // (transparent / compact looks).
+        private const float DeltaPadH = 24f;
+        private const float DeltaPadTotal = 0.85f;
+        private Color _deltaPad;
 
         /// One split: the current one on a band with the accent bar, the ones
         /// to come faded. The compact list is right-aligned and its band ends
@@ -1583,9 +1635,17 @@ namespace ForestOverlay.Modules
             {
                 if (!_cols[c].Value) continue;
                 GUIStyle st = future ? _tCellDim : _tCell;
+                GUIContent cell = _cells[r * ColCount + c];
                 if (c == (int)Col.Delta || c == (int)Col.SegmentDelta)
+                {
                     st = (future ? _tColourDim : _tColour)[(int)_rowColours[r]];
-                CrispText.Label(new Rect(cx, y, colW, RowH), _cells[r * ColCount + c], st);
+                    if (cell.text.Length > 0 && _deltaPad.a > 0f)
+                    {
+                        float tw = Mathf.Min(colW, CrispText.CalcSize(st, cell).x + 8f);
+                        Band(new Rect(cx + colW - tw + 1f, y + (RowH - DeltaPadH) * 0.5f, tw, DeltaPadH), _deltaPad);
+                    }
+                }
+                CrispText.Label(new Rect(cx, y, colW, RowH), cell, st);
                 cx += colW;
             }
         }
@@ -1609,6 +1669,9 @@ namespace ForestOverlay.Modules
         private int _rowsShownFor = -1;
         private static readonly GUIContent ClockRowText = new GUIContent("Clock");
         private static readonly GUIContent[] ClockChoices = { new GUIContent("IN THE TIMER"), new GUIContent("ON ITS OWN") };
+        private static readonly GUIContent ClockColourText = new GUIContent(" Clock coloured ahead / behind");
+        private static readonly GUIContent LiveDeltaText = new GUIContent(" Live delta");
+        private static readonly GUIContent LiveDeltaNeedsText = new GUIContent("Needs a recording: PB, last run or a runner");
         private static readonly GUIContent TimeDecimalsText = new GUIContent("Time decimals");
         private static readonly GUIContent DeltaDecimalsText = new GUIContent("Delta decimals");
         private static readonly GUIContent[] DecimalChoices = { new GUIContent("0"), new GUIContent("1"), new GUIContent("2"), new GUIContent("3") };
@@ -1660,10 +1723,26 @@ namespace ForestOverlay.Modules
             int inPanel = _timerInPanel.Value ? 0 : 1;
             int clock = EditRows.Choice(ref y, w, ClockRowText, ClockChoices, inPanel);
             if (clock != inPanel) SetTimerInPanel(clock == 0);
+            bool cc = EditRows.Tick(ref y, w, _clockColourCfg.Value, ClockColourText);
+            if (cc != _clockColourCfg.Value) _clockColourCfg.Value = cc;
             int td = EditRows.Choice(ref y, w, TimeDecimalsText, DecimalChoices, Mathf.Clamp(TimeDecimals.Value, 0, 3));
             if (td != TimeDecimals.Value) { TimeDecimals.Value = td; _splitsDirty = true; }
             int dd = EditRows.Choice(ref y, w, DeltaDecimalsText, DecimalChoices, Mathf.Clamp(DeltaDecimals.Value, 0, 3));
             if (dd != DeltaDecimals.Value) { DeltaDecimals.Value = dd; _splitsDirty = true; }
+            // Live delta (T-0745): a times-only comparison has no path, so
+            // the tick is greyed with what it needs under it.
+            bool fits = LiveDelta.Fits(ReferenceKind);
+            bool wasEnabled = GUI.enabled;
+            if (!fits) GUI.enabled = false;
+            bool ld = EditRows.Tick(ref y, w, _liveDeltaCfg.Value, LiveDeltaText);
+            GUI.enabled = wasEnabled;
+            if (!fits) y += UiText.Draw(18f, y, w - 18f, LiveDeltaNeedsText) + 4f;
+            if (ld != _liveDeltaCfg.Value)
+            {
+                _liveDeltaCfg.Value = ld;
+                _splitsDirty = true;
+                Ctx.Log.LogInfo("Splits panel: live delta " + (ld ? "on" : "off") + ".");
+            }
             if (EditHudLayout.Uses(look, TimerOption.Backdrop))
             {
                 // Written half a second after the last move (FlushSplitSettings).

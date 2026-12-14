@@ -58,13 +58,18 @@ namespace ForestOverlay.Modules
         private const int ColSplit = 0, ColDelta = 1, ColSegment = 2, ColBest = 3, ColSavedLost = 4;
         private static readonly string[] ResColKeys = { "SplitTime", "Delta", "Segment", "BestSegment", "SavedLost" };
         private static readonly string[] ResColNames = { "Split time", "Delta", "Segment time", "Best segment", "Saved / lost" };
+        // A heading wider than its column (every column on, a narrow panel)
+        // takes the short word instead of running into the next (tester run 30).
+        private static readonly string[] ResColShort = { "SPLIT", "DELTA", "SEG", "BEST", "+/-" };
+        private readonly GUIContent[] _resColShort = new GUIContent[ResCols];
         // Lines: best possible time, attempts, PB chance, total playtime, golds.
         private const int ResLines = 5;
         private const int LineGolds = 4;
         private static readonly string[] ResLineKeys = { "BestPossible", "Attempts", "PbChance", "Playtime", "Golds" };
         private static readonly string[] ResLineNames = { "Best possible time", "Attempts", "PB chance (next run)", "Total playtime", "Golds" };
 
-        private const float ResRowH = 22f, PadX = 16f, PadY = 12f;
+        // The mock's sizes at 1920x1080 (rev 3c CSS), where a HUD pixel is a screen pixel.
+        private const float ResRowH = 32f, PadX = 30f, PadY = 24f, LineH = 24f;
 
         private ConfigEntry<bool> _resultsCfg, _resLoadAlways;
         private ConfigEntry<float> _resX, _resY, _resWidth;
@@ -115,7 +120,27 @@ namespace ForestOverlay.Modules
         private HotkeyMap.Binding _hideBinding, _upBinding, _downBinding, _webBinding;
 
         private GUIStyle _resTitleStyle, _resVsStyle, _resHeadStyle, _resTagGold, _resTagBad, _resTagPlain, _resHeading,
-                         _resLabel, _resWhen, _resBad, _resCap, _resKeyWords;
+                         _resLabel, _resLineValue, _resWhen, _resBad, _resCap, _resKeyWords, _rName, _rCell;
+        private GUIStyle[] _rColour;
+        private int _rStylesFor = -1;
+
+        // The rows' styles at the mock's 16 px, with the runner's colours (rebuilt when they change).
+        private void EnsureRowStyles()
+        {
+            SplitStyles s = _timer.Styles;
+            if (_rName != null && _rStylesFor == s.ColourVersion) return;
+            _rStylesFor = s.ColourVersion;
+            _rName = UiKit.Style(s.Name);
+            _rName.fontSize = 16;
+            _rCell = UiKit.Style(s.Cell);
+            _rCell.fontSize = 16;
+            _rColour = new GUIStyle[s.Colour.Length];
+            for (int i = 0; i < _rColour.Length; i++)
+            {
+                _rColour[i] = UiKit.Style(_rCell);
+                _rColour[i].normal.textColor = s.Colour[i].normal.textColor;
+            }
+        }
         // A run not valid (T-0740): NOT VALID as the tag, then each reason and when it came.
         private static readonly GUIContent NotValidText = new GUIContent(NotValidWords.NotValid);
         private static readonly GUIContent PbTag = new GUIContent("PERSONAL BEST");
@@ -140,8 +165,8 @@ namespace ForestOverlay.Modules
             ConfigFile c = ctx.Config;
             _resultsCfg = c.Bind("Splits", "ResultsPanel", true, "Show a results panel when a timed run finishes (practice or run mode).");
             _resX = c.Bind("Splits", "ResultsX", -1f, "Results panel position from the left, in pixels (-1 = centred).");
-            _resY = c.Bind("Splits", "ResultsY", 120f, "Results panel position from the top, in pixels.");
-            _resWidth = c.Bind("Splits", "ResultsWidth", 480f, "Results panel width in pixels.");
+            _resY = c.Bind("Splits", "ResultsY", 150f, "Results panel position from the top, in pixels.");
+            _resWidth = c.Bind("Splits", "ResultsWidth", 640f, "Results panel width in pixels.");
             HudWidgets profiles = Host.Hud.Widgets;   // the HUD profile (T-0019)
             profiles.RegisterProfileEntry(_resultsCfg, null);
             profiles.RegisterProfileEntry(_resX, null, ProfileUnit.X);
@@ -164,6 +189,7 @@ namespace ForestOverlay.Modules
                     "Results panel column: " + ResColNames[i] + ".");
                 profiles.RegisterProfileEntry(_resColCfg[i], null);
                 _resColTitles[i] = new GUIContent(ResColNames[i].ToUpperInvariant());
+                _resColShort[i] = new GUIContent(ResColShort[i]);
                 _resColOptionText[i] = new GUIContent(" " + ResColNames[i]);
             }
             for (int i = 0; i < ResLines; i++)
@@ -296,13 +322,21 @@ namespace ForestOverlay.Modules
             if (outcome != null)
                 for (int i = 0; i < outcome.Reasons.Count; i++)
                 {
-                    _resReasons.Add(new GUIContent(outcome.Reasons[i]));
+                    _resReasons.Add(new GUIContent(outcome.Reasons[i].ToUpperInvariant()));   // the mock's RUN OVER: in capitals
                     _resReasonsWhen.Add(new GUIContent(i < outcome.ReasonsWhen.Count ? outcome.ReasonsWhen[i] : ""));
                 }
 
             // The header: the category, what the deltas compare against.
             _resTitle.text = _timer.Segment.Name;
-            _resVs.text = (practice ? "FROM CHECKPOINT " + (resumedFrom + 1) + ", " : "") + TimerLayout.VsLine(compareName, true);
+            // VS YOUR PREVIOUS PB only when this run is the new PB (the mock's slower run reads VS YOUR PB).
+            // Nothing to compare against (a first run): no VS line, no delta
+            // column (ux run 25-28, finding 5); one split and no delta: the
+            // row would only repeat the big time (finding 6).
+            _resHasCompare = false;
+            for (int r = 0; r < _result.Rows.Length; r++)
+                if (!string.IsNullOrEmpty(_result.Rows[r].Delta)) { _resHasCompare = true; break; }
+            _resVs.text = (practice ? "FROM CHECKPOINT " + (resumedFrom + 1) + (_resHasCompare ? ", " : "") : "")
+                          + (_resHasCompare ? TimerLayout.VsLine(compareName, _result.NewPb) : "");
             _resHeadline.text = _result.Headline;
             _resTag.text = _resReasons.Count > 0 ? NotValidText.text : _result.NewPb ? PbTag.text : _result.Tied ? TiedTag.text : "";
             _result.LoadLine = RunResults.LoadLine(done.Duration, done.Loads, done.LoadTime, p, _resLoadAlways.Value);
@@ -431,12 +465,12 @@ namespace ForestOverlay.Modules
             if (_resHeadStyle != null) return;
             SplitStyles s = _timer.Styles;
             _resTitleStyle = UiKit.Style(s.Name);
-            _resTitleStyle.fontSize = 17;
+            _resTitleStyle.fontSize = 24;
             _resVsStyle = UiKit.Style(s.Name);
-            _resVsStyle.fontSize = 12;
-            _resVsStyle.normal.textColor = UiKit.DimColour;
+            _resVsStyle.fontSize = 13;
+            _resVsStyle.normal.textColor = UiKit.HudDim;
             _resHeadStyle = UiKit.Style(GUI.skin.label);
-            _resHeadStyle.fontSize = 40;   // the biggest thing on it, over the timer's 34 (mock: 56 px to 44 at 1080p)
+            _resHeadStyle.fontSize = 56;   // the biggest thing on it (mock: 56 px, the timer's clock 44)
             _resHeadStyle.fontStyle = FontStyle.Bold;
             _resHeadStyle.alignment = TextAnchor.MiddleLeft;
             _resHeadStyle.wordWrap = false;
@@ -449,9 +483,12 @@ namespace ForestOverlay.Modules
             _resTagBad = UiKit.Style(_resTagPlain);
             _resTagBad.normal.textColor = ResBadRed;
             _resHeading = UiKit.Style(_resVsStyle);
-            _resHeading.fontSize = 11;
+            _resHeading.fontSize = 12;
             _resHeading.alignment = TextAnchor.MiddleRight;
             _resLabel = UiKit.Style(_resVsStyle);
+            _resLabel.fontSize = 14;
+            _resLineValue = UiKit.Style(s.Cell);
+            _resLineValue.fontSize = 14;
             _resBad = UiKit.Style(UiText.Plain);
             _resBad.normal.textColor = ResBadRed;
             _resWhen = UiKit.Style(UiText.Dim);
@@ -462,33 +499,42 @@ namespace ForestOverlay.Modules
             _resCap.alignment = TextAnchor.MiddleCenter;
             _resCap.normal.textColor = UiKit.TextColour;
             _resKeyWords = UiKit.Style(s.Name);
+            _resKeyWords.fontSize = 16;
         }
 
-        private float ResColW { get { return 52f + 6f * _resShownDecimals; } }
-        private float ColWidth(int c) { return c == ColSavedLost ? ResColW + 34f : c == ColBest ? ResColW + 18f : ResColW; }
+        // The mock's 130 (split time) and 110 (delta) at 3 decimals.
+        private float ResColW { get { return 92f + 6f * _resShownDecimals; } }
+        private float _colFit = 1f;   // < 1 when every column does not fit (ResultsBody)
+        private bool _resHasCompare;
+        private bool ColOn(int c) { return _resColCfg[c].Value && (c != ColDelta || _resHasCompare); }
+        private bool TableShown { get { return _resRows > 1 || _resHasCompare; } }
+        private float ColWidth(int c) { return _colFit * (c == ColSavedLost ? ResColW + 40f : c == ColDelta ? ResColW : ResColW + 20f); }
 
         /// Lays the panel out at (x, y), `w` wide, and returns its height;
         /// draws only when `draw` (the first pass measures for the background).
         private float ResultsBody(float x, float y, float w, bool draw, bool overWindow)
         {
             float y0 = y;
-            SplitStyles st = _timer.Styles;
             // The header: the category, the comparison under it, a line.
-            if (draw) CrispText.Label(new Rect(x, y, w, 22f), _resTitle, _resTitleStyle);
-            y += 22f;
-            if (draw) CrispText.Label(new Rect(x, y, w, 14f), _resVs, _resVsStyle);
-            y += 22f;
-            if (draw) Band(new Rect(x, y - 4f, w, 1f), Separator);
-            y += 6f;
+            if (draw) CrispText.Label(new Rect(x, y, w, 30f), _resTitle, _resTitleStyle);
+            y += 30f;
+            if (_resVs.text.Length > 0)
+            {
+                if (draw) CrispText.Label(new Rect(x, y, w, 18f), _resVs, _resVsStyle);
+                y += 32f;
+            }
+            else y += 14f;
+            if (draw) Band(new Rect(x, y - 6f, w, 1f), Separator);
+            y += 8f;
 
             // The time and its tag, apart from the header.
-            if (draw) CrispText.Label(new Rect(x, y, w, 50f), _resHeadline, _resHeadStyle);
-            y += 50f;
+            if (draw) CrispText.Label(new Rect(x, y, w, 66f), _resHeadline, _resHeadStyle);
+            y += 66f;
             if (_resTag.text.Length > 0)
             {
                 GUIStyle tag = _resReasons.Count > 0 ? _resTagBad : _result.NewPb ? _resTagGold : _resTagPlain;
-                if (draw) CrispText.Label(new Rect(x, y, w, 16f), _resTag, tag);
-                y += 18f;
+                if (draw) CrispText.Label(new Rect(x, y, w, 18f), _resTag, tag);
+                y += 20f;
             }
             // Not valid (T-0740): every reason with when it came.
             for (int i = 0; i < _resReasons.Count; i++)
@@ -504,8 +550,16 @@ namespace ForestOverlay.Modules
             // The splits, with the columns ticked; headings over them.
             int cols = 0;
             float colsW = 0f;
-            for (int c = 0; c < ResCols; c++) if (_resColCfg[c].Value) { cols++; colsW += ColWidth(c); }
-            float barW = TimerLayout.MaxScroll(_resRows, ResRowsNow) > 0 ? 8f : 0f;
+            _colFit = 1f;
+            bool table = TableShown;
+            for (int c = 0; c < ResCols; c++) if (table && ColOn(c)) { cols++; colsW += ColWidth(c); }
+            float barW = table && TimerLayout.MaxScroll(_resRows, ResRowsNow) > 0 ? 8f : 0f;
+            // Every column on: they share what the names leave (at least 120 px).
+            if (colsW > w - barW - 120f && colsW > 0f)
+            {
+                _colFit = Mathf.Max(0.4f, (w - barW - 120f) / colsW);
+                colsW *= _colFit;
+            }
             float cellsX = x + w - barW - colsW;
             float nameW = Mathf.Max(40f, cellsX - x);
             if (cols > 0)
@@ -515,14 +569,15 @@ namespace ForestOverlay.Modules
                     float cx = cellsX;
                     for (int c = 0; c < ResCols; c++)
                     {
-                        if (!_resColCfg[c].Value) continue;
-                        CrispText.Label(new Rect(cx, y, ColWidth(c), 16f), _resColTitles[c], _resHeading);
+                        if (!ColOn(c)) continue;
+                        GUIContent head = CrispText.CalcSize(_resHeading, _resColTitles[c]).x > ColWidth(c) - 8f ? _resColShort[c] : _resColTitles[c];
+                        CrispText.Label(new Rect(cx, y, ColWidth(c), 20f), head, _resHeading);
                         cx += ColWidth(c);
                     }
                 }
-                y += 18f;
+                y += 24f;
             }
-            int visible = TimerLayout.ResultRowsShown(_resRows, ResRowsNow);
+            int visible = table ? TimerLayout.ResultRowsShown(_resRows, ResRowsNow) : 0;
             int first = TimerLayout.ClampScroll(_resScroll, _resRows, ResRowsNow);
             float rowsTop = y;
             for (int k = 0; k < visible; k++)
@@ -531,16 +586,17 @@ namespace ForestOverlay.Modules
                 if (draw)
                 {
                     Band(new Rect(x, y, w - barW, 1f), Separator);
-                    CrispText.Label(new Rect(x, y, nameW, ResRowH), _resNames[r], _resGold[r] ? GoldName : st.Name);
+                    // The name stays white: the delta carries the colour (mock).
+                    CrispText.Label(new Rect(x, y, nameW, ResRowH), _resNames[r], _rName);
                     float cx = cellsX;
                     for (int c = 0; c < ResCols; c++)
                     {
-                        if (!_resColCfg[c].Value) continue;
-                        GUIStyle cs = st.Cell;
-                        if (c == ColDelta) cs = st.Colour[(int)_resDeltaColour[r]];
-                        else if ((c == ColSegment || c == ColBest) && _resGold[r]) cs = st.Colour[(int)SplitColour.Gold];
+                        if (!ColOn(c)) continue;
+                        GUIStyle cs = _rCell;
+                        if (c == ColDelta) cs = _rColour[(int)_resDeltaColour[r]];
+                        else if ((c == ColSegment || c == ColBest) && _resGold[r]) cs = _rColour[(int)SplitColour.Gold];
                         else if (c == ColSavedLost && _resSavedLost[r] != 0)
-                            cs = st.Colour[_resSavedLost[r] < 0 ? (int)SplitColour.AheadGaining : (int)SplitColour.BehindLosing];
+                            cs = _rColour[_resSavedLost[r] < 0 ? (int)SplitColour.AheadGaining : (int)SplitColour.BehindLosing];
                         CrispText.Label(new Rect(cx, y, ColWidth(c), ResRowH), _resCells[r * ResCols + c], cs);
                         cx += ColWidth(c);
                     }
@@ -563,12 +619,12 @@ namespace ForestOverlay.Modules
                 if (!_resLineCfg[i].Value) continue;
                 if (i == LineGolds && _resRows <= 1) continue;   // one row: its gold is the PB
                 if (draw) DrawLine(x, y, w, _resLineLabels[i], _resLineValues[i]);
-                y += 20f;
+                y += LineH;
             }
             if (_resLoadValue.text.Length > 0)
             {
                 if (draw) DrawLine(x, y, w, _resLoadLabel, _resLoadValue);
-                y += 20f;
+                y += LineH;
             }
 
             if (_resRunMode.text.Length > 0)
@@ -628,16 +684,16 @@ namespace ForestOverlay.Modules
                         KeyHint(Mathf.Max(fx + 16f, x + w - ww), y, _webKey, null, WebText);
                     }
                 }
-                y += 22f;
+                y += 26f;
             }
             return y - y0;
         }
 
         private void DrawLine(float x, float y, float w, GUIContent label, GUIContent value)
         {
-            CrispText.Label(new Rect(x, y, w - 90f, 20f), label, _resLabel);
+            CrispText.Label(new Rect(x, y, w - 90f, LineH), label, _resLabel);
             // The whole row, right-aligned: a long value is cut only where it meets its label.
-            CrispText.Label(new Rect(x, y, w, 20f), value, _timer.Styles.Cell);
+            CrispText.Label(new Rect(x, y, w, LineH), value, _resLineValue);
         }
 
         private static void Band(Rect r, Color c)
@@ -656,7 +712,7 @@ namespace ForestOverlay.Modules
             x = KeyCapAt(x, y, key);
             if (key2 != null && key2.text.Length > 0) x = KeyCapAt(x + 4f, y, key2);
             float tw = CrispText.CalcSize(_resKeyWords, words).x + 4f;
-            CrispText.Label(new Rect(x + 8f, y, tw, 20f), words, _resKeyWords);
+            CrispText.Label(new Rect(x + 8f, y, tw, 24f), words, _resKeyWords);
             return x + 8f + tw;
         }
 
@@ -670,25 +726,10 @@ namespace ForestOverlay.Modules
         private float KeyCapAt(float x, float y, GUIContent key)
         {
             float cw = Mathf.Max(20f, CrispText.CalcSize(_resCap, key).x + 10f);
-            Rect cap = new Rect(x, y + 2f, cw, 16f);
+            Rect cap = new Rect(x, y + 3f, cw, 18f);
             WinPx.Box(cap, GUIContent.none, UiKit.Outline);
             CrispText.Label(cap, key, _resCap);
             return x + cw;
-        }
-
-        private GUIStyle _goldName;
-
-        private GUIStyle GoldName
-        {
-            get
-            {
-                if (_goldName == null)
-                {
-                    _goldName = UiKit.Style(_timer.Styles.Name);
-                    _goldName.normal.textColor = UiKit.Accent;
-                }
-                return _goldName;
-            }
         }
 
         /// `editing`: Edit HUD mode - the panel shows while its page is open
@@ -708,10 +749,11 @@ namespace ForestOverlay.Modules
             if (!real && !Finished) FillResultSample();
             _timer.Styles.Ensure();
             EnsureResultStyles();
+            EnsureRowStyles();
             // The time's digits kept in the font's texture at its size (gotcha 107).
             CrispText.Keep(_resHeadStyle, "0123456789:.");
 
-            float w = Mathf.Clamp(_resResizing != 0 ? _resLiveW : _resWidth.Value, 300f, Mathf.Max(300f, HudUi.VW - 16f));
+            float w = Mathf.Clamp(_resResizing != 0 ? _resLiveW : _resWidth.Value, 360f, Mathf.Max(360f, HudUi.VW - 16f));
             float inner = w - 2f * PadX;
             float h = ResultsBody(0f, 0f, inner, false, false) + 2f * PadY;
             float x, y;
@@ -735,10 +777,8 @@ namespace ForestOverlay.Modules
             // drag mode (author, 2026-10-11, T-0317); the buttons stay live.
             if (_resResizing == 0) HandleResultsDrag(panel, overWindow, editing);
 
-            Color before = GUI.color;
-            GUI.color = new Color(before.r, before.g, before.b, Mathf.Clamp01(ResOpacity));
-            if (ResOpacity > 0.004f) WinPx.Box(panel, GUIContent.none, _timer.Styles.Panel);
-            GUI.color = before;
+            // Flat black, .86 by default (mock): the rows read over a bright forest.
+            if (ResOpacity > 0.004f) Band(panel, new Color(0f, 0f, 0f, Mathf.Clamp01(ResOpacity)));
             // The picked finish screen has a dashed frame, sized from any edge
             // or corner; the others have none (T-0743, mock rev 3b).
             if (picked || _resDragging) EditRows.DashedFrame(panel);

@@ -182,8 +182,13 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogWarning("Upload: held runs not shown yet: " + (error ?? "HTTP " + code + " " + (SiteProtocol.Field(body, "error") ?? "")).Trim() + "; retry in 30 s.");
         }
 
-        /// The Hold back switch and its line; returns the new y. The Runs tab calls it under the upload switch.
-        public float DrawHold(float y, float w)
+        /// The Hold back switch and its line; returns the new y. The legacy Runs
+        /// layout calls it under the upload switch, Settings > Network (the
+        /// default menu, T-0736) under the Discord posts switch at its left edge `x`.
+        public float DrawHold(float y, float w) { return DrawHold(0f, 14f, y, w); }
+
+        /// `x`: the switch's left edge; `lineX`: the held line's, beside the page's notes.
+        public float DrawHold(float x, float lineX, float y, float w)
         {
             if (_hold == null) return y;
             if (Time.frameCount > _holdDrawnFrame + 2) _holdAskDue = true;   // the tab just opened: the count is asked again
@@ -191,12 +196,12 @@ namespace ForestOverlay.Modules
             float now = Time.unscaledTime;
             if (_hold.Value && now < _confirmUntil)
             {
-                if (WinPx.Button(new Rect(0, y, w, 22), _confirmText)) SetHoldBack(false);
+                if (WinPx.Button(new Rect(x, y, w, 22), _confirmText)) SetHoldBack(false);
                 y += 24f;
             }
             else
             {
-                Rect r = new Rect(0, y, w, 20);
+                Rect r = new Rect(x, y, w, 20);
                 bool v = UiKit.Toggle(r, _hold.Value, HoldToggleText);
                 UiKit.Hint(r, HoldTip);
                 if (v != _hold.Value)
@@ -214,7 +219,7 @@ namespace ForestOverlay.Modules
                 }
                 y += 22f;
             }
-            if (_holdText.text.Length > 0) y += UiText.Draw(14f, y, w - 14f, _holdText) + 2f;
+            if (_holdText.text.Length > 0) y += UiText.Draw(lineX, y, w - (lineX - x), _holdText) + 2f;
             return y;
         }
 

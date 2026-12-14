@@ -38,8 +38,6 @@ namespace ForestOverlay.Modules
 
         private static string SpotKey(RunCategory c) { return c.Spot + "|" + c.Version + "|" + c.StartHash; }
 
-        private bool PickedIsSpot { get { return SpotStart.HasRunSpot(Picked); } }
-
         private string SpotCachePath(RunCategory c)
         {
             return Path.Combine(Path.Combine(Ctx.ConfigDirectory, "run-starts"), SpotStart.CacheName(c));

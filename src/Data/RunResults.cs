@@ -283,19 +283,32 @@ namespace ForestOverlay.Data
             return RunModeLines(o, upload, link, false);
         }
 
-        /// `finishScreen` (T-0742): each fact once - the header names the
-        /// category, the attempts line counts the runs and the website key
-        /// opens the page, so no attempt number, label or page link here.
+        /// The finish screen's words for an upload that went wrong.
+        public const string FinishRefused = "Not uploaded: the site refused this run.";
+        public const string FinishTokenBad = "Not uploaded: the site does not know this install. Clear [Site] Token in the overlay's config.";
+
+        /// `finishScreen` (T-0742, the mock's RUN OVER): only what went wrong
+        /// with the receipt (refused, the token unknown) - the code box
+        /// showed the codes, the attempts line counts the runs, the website
+        /// key opens the page, and a run still being sent needs nothing.
+
         public static List<string> RunModeLines(RunModeOutcome o, string upload, string link, bool finishScreen)
         {
             List<string> lines = new List<string>();
             if (o == null) return lines;
             bool code = o.Code.Length > 0 && o.Code != AttemptChain.NoCode;
             if (finishScreen)
-                lines.Add((code ? "Last code " + o.Code + ", " : "") +
-                          (o.Online ? (code ? "online" : "Online") + " (the site has its start code)." : (code ? "offline" : "Offline") + " - checked by the video's codes only."));
-            else
-                lines.Add("Run mode attempt " + o.Attempt + (o.Label.Length > 0 ? " (" + o.Label + ")" : "") +
+            {
+                // Plain words, no mechanism (ux runs 25-28, finding 3); the
+                // site's reason is in the log.
+                if (!o.SendOn || string.IsNullOrEmpty(upload)) return lines;
+                if (upload.StartsWith(UploadWords(AttemptUpload.Refused, null), StringComparison.Ordinal))
+                    lines.Add(FinishRefused);
+                else if (upload == UploadWords(AttemptUpload.TokenBad, null))
+                    lines.Add(FinishTokenBad);
+                return lines;
+            }
+            lines.Add("Run mode attempt " + o.Attempt + (o.Label.Length > 0 ? " (" + o.Label + ")" : "") +
                           (code ? " - last code " + o.Code : "") +
                           (o.Online ? ", online (the site has its start code)." : ", offline - checked by the video's codes only."));
             // A run not valid lists its reasons above (T-0740: said once); the report file has the full text.
@@ -305,7 +318,7 @@ namespace ForestOverlay.Data
             else
             {
                 lines.Add("Receipt: " + (string.IsNullOrEmpty(upload) ? UploadWords(AttemptUpload.Waiting, null) : upload) + ".");
-                if (!finishScreen && !string.IsNullOrEmpty(link)) lines.Add("Attempt page: " + link);
+                if (!string.IsNullOrEmpty(link)) lines.Add("Attempt page: " + link);
             }
             return lines;
         }

@@ -115,9 +115,15 @@ namespace ForestOverlay.Modules
         // --- comparison ----------------------------------------------------
         public Attempt ReferenceAttempt { get; set; }
         public Reference ReferenceKind { get; set; }
-        public int DeltaHint { get; set; }
+        // The live delta (T-0745): where the runner is on the comparison's
+        // recorded path, against its time there (Data/LiveDelta).
+        private readonly LiveDelta _pathDelta = new LiveDelta();
+        private Attempt _pathFor;
         private float _delta;
         public bool HasDelta { get; set; }
+        /// The live delta to show, seconds (one decimal; NaN: none - off the
+        /// comparison's path, no recording, no run).
+        public float LiveDeltaNow { get { return HasDelta ? _delta : float.NaN; } }
 
         /// What the timer last said about itself (the Runs tab shows it).
         public string Status { get; set; }
@@ -340,7 +346,8 @@ namespace ForestOverlay.Modules
             _l.Arming();   // a new arming is a new attempt (the restart hold goes)
 
             RecordUnfinished("re-armed");   // before its splits are cleared
-            DeltaHint = 0;
+            _pathDelta.Clear();
+            _pathFor = null;
             HasDelta = false;
 
             _armedRevision = Segment.Revision;
@@ -563,12 +570,14 @@ namespace ForestOverlay.Modules
             Run.Frame(pos, Ctx.Player.HorizontalSpeed, Time.unscaledDeltaTime, GameLoading.Now, Live,
                       Ctx.Events, Time.frameCount, this);
 
-            if (Run.Recorder.State == RunRecorder.RunState.Running && ReferenceAttempt != null)
+            // Only against the run the splits compare to (a times-only
+            // comparison has no recording of its own: no live delta).
+            if (Run.Recorder.State == RunRecorder.RunState.Running && ReferenceAttempt != null && LiveDelta.Fits(ReferenceKind))
             {
-                int hint = DeltaHint;
-                HasDelta = RunCompare.Delta(ReferenceAttempt.Samples, pos, Run.Recorder.Elapsed,
-                                            ref hint, out _delta);
-                DeltaHint = hint;
+                // Another comparison picked mid-run: its path from the current split.
+                if (!ReferenceEquals(_pathFor, ReferenceAttempt)) AnchorDelta(Run.Splits.Count - 1);
+                HasDelta = _pathDelta.Step(pos, Run.Recorder.Elapsed, Time.unscaledDeltaTime);
+                _delta = _pathDelta.Shown;
             }
             else HasDelta = false;
         }
@@ -667,6 +676,36 @@ namespace ForestOverlay.Modules
             }
             _l.Started();
             ResetSplits();   // the last run's times stay up until now
+            AnchorDelta(-1);
+        }
+
+        /// The live delta starts over at split `row` (-1: the start), where
+        /// the comparison was when it reached it: the run's start, a split, a
+        /// checkpoint restore. A comparison with no recording has no path.
+        public void AnchorDelta(int row)
+        {
+            Attempt a = ReferenceAttempt;
+            if (!ReferenceEquals(_pathFor, a))
+            {
+                _pathFor = a;
+                _pathDelta.Begin(a != null ? a.Samples : null);
+            }
+            HasDelta = false;
+            float at = ComparisonTimeAt(a, row);
+            _pathDelta.Section(row < 0 ? 0f : at, ComparisonTimeAt(a, row + 1));
+            _pathDelta.Anchor(at);
+        }
+
+        // The recording's time at split `row` (-1: 0, the start; the last row:
+        // its end); NaN when it has no time for it (another route's splits).
+        private float ComparisonTimeAt(Attempt a, int row)
+        {
+            if (a == null || Segment == null) return float.NaN;
+            if (row < 0) return 0f;
+            int checkpoints = Segment.Checkpoints.Count;
+            if (row == checkpoints) return a.Duration;
+            if (row > checkpoints || a.Splits == null || a.Splits.Length != checkpoints) return float.NaN;
+            return a.Splits[row];
         }
 
         // What an item trigger reads now - the log line a "checkpoint never
@@ -903,12 +942,13 @@ namespace ForestOverlay.Modules
             // in the splits panel - and the delta its own value.
             bool running = Run.Recorder.State == RunRecorder.RunState.Running;
             if (!TimerInPanel) hud.Pair("Run", HudClock(running));
-            if (running)
+            // The live delta placed freely (T-0745): as in the split's cell,
+            // from the run's start - HasDelta holds only while it has a number.
+            if (running && HasDelta && hud.Shows(DeltaLabel)) hud.Pair(DeltaLabel, HudDelta());
+            // Next waits for the first split (mock T-0712-hud, RUN START:
+            // before it there is nothing to show, so nothing is drawn).
+            if (running && Run.Splits.Count > 0)
             {
-                if (HasDelta && hud.Shows(DeltaLabel)) hud.Pair(DeltaLabel, ClockText.Signed(_delta));
-                // Built only when shown (off by default): a string a refresh.
-                if (hud.Shows(LrtLabel)) hud.Pair(LrtLabel, ClockText.Clock(Run.Recorder.Lrt));
-
                 if (Run.Sequence.OnlyEndLeft) hud.Pair("Next", "finish");
                 else
                 {
@@ -917,11 +957,13 @@ namespace ForestOverlay.Modules
                     {
                         _hudNextAt = next;
                         _hudNextOf = of;
-                        _hudNext = "checkpoint " + (next + 1) + "/" + of;
+                        _hudNext = (next + 1) + "/" + of;   // the number alone: "Next" is the heading (T-0739)
                     }
                     hud.Pair("Next", _hudNext);
                 }
             }
+            // Built only when shown (off by default): a string a refresh.
+            if (running) { if (hud.Shows(LrtLabel)) hud.Pair(LrtLabel, ClockText.Clock(Run.Recorder.Lrt)); }
             else if (Attempts.Count > 0 && hud.Shows(LrtLabel)) hud.Pair(LrtLabel, HudLastLrt());
             // The previous time stays in view while the next one runs
             // (runners: the HUD showed only the current one).
@@ -963,6 +1005,16 @@ namespace ForestOverlay.Modules
         private string _hudNext, _hudLast;
         private int _hudNextAt = -1, _hudNextOf = -1;
         private float _hudLastFor = float.NaN;
+
+        // Made when the shown value moves (4 times a second at most).
+        private string _hudDelta;
+        private float _hudDeltaFor = float.NaN;
+
+        private string HudDelta()
+        {
+            if (_hudDelta == null || _delta != _hudDeltaFor) { _hudDeltaFor = _delta; _hudDelta = SplitTable.Delta(_delta, 1); }
+            return _hudDelta;
+        }
 
         private string HudLast()
         {

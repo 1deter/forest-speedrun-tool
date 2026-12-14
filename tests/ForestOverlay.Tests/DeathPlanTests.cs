@@ -381,7 +381,7 @@ namespace ForestOverlay.Tests
             s.RunActive = true;
             d = DeathPlan.Decide(DeathChoice.ReloadSave, s);
             Assert.Equal(DeathOutcome.ReloadSave, d.Outcome);
-            Assert.StartsWith("reloads your save - ", d.Text);
+            Assert.StartsWith("reloads your save (a run never reloads in place) - ", d.Text);
             Assert.Contains("[the game's own load - run mode never reloads in place]", DeathPlan.LogText(d));
         }
 

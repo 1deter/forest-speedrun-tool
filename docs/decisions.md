@@ -1977,3 +1977,42 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   read, the weekly cleanup, the monthly review) has its own thread; it
   never touches the game, the game's files, the bridge or the tester's
   checkout (cloud.md *The PC upkeep thread and the tester*).
+
+## Answers 2026-12-13 (project chat, written down by T-0720)
+
+- **Restart from checkpoint's hold counts from the checkpoint** (author,
+  2026-12-12, project chat: "it shouldn't be relative to the timer but
+  the time after the checkpoint time"; built in T-0516,
+  `Data/HoldGuard.SinceCheckpointMs`): the 30 s before a hold is needed
+  is time played since the checkpoint's own time, not since the run's
+  start.
+- **No reviews by the author; checked work merges by itself, in
+  batches** (author, 2026-12-13): a pull request that passed the checker
+  (and the game tester where the task needs the game) is merged by the
+  merge thread without the author, batched so the site redeploys and
+  plugin releases go out in groups (docs/areas/cloud.md *Who does what*).
+- **Tags need no approval** (author, 2026-12-13): a release tag is pushed
+  from the PC whenever a batch has passed what a tag needs, every time.
+- **The tester has the PC freely** (author, 2026-12-13): the PC stays on
+  with remote access; the game tester may use it without asking, and may
+  close a game that is already open.
+- **The bottom-left message line goes, for a lean screen** (author,
+  2026-12-13, a direction for the UI polish pass T-0712, not yet built):
+  the overlay's orange / yellow lines in the game's bottom-left message
+  style add to the screen for little; the default is lean - FOREST
+  OVERLAY top left and the rest vanilla, extra values only through Edit
+  HUD. What replaces its one real use (why a run is invalid: the run
+  report and the NOT VALID line already say it) is designed in the pass
+  with the author. The small multi-line status text under the title line
+  ("no spot selected" ...) is to be reworked there too.
+- **Boards follow speedrun.com's split** (author, 2026-12-13, T-0738:
+  "make sure boards are split correctly based on selected category and
+  difficulty", with speedrun.com's page as the example; then "Follow
+  speedrun.com exactly" on the decision card). Where speedrun.com splits a
+  category by difficulty (Peaceful / Normal / Hardmode / Creative), the
+  site seeds one category per difficulty board (`Categories.Seeds`), each
+  with its own board and speedrun.com rows. A category speedrun.com does
+  not split (Any% Bombs, Bathrobe%, ...; seeded as any difficulty) has one
+  board for every difficulty in game, as on speedrun.com, with its
+  speedrun.com rows. A category with no speedrun.com source stays split
+  by the picked difficulty (`RunsBoard.BoardDifficulty`).

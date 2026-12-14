@@ -173,7 +173,9 @@ the default keys for VIEW ON THE WEBSITE and hide / show (F8 is
 binds to the arrows. Build: T-0742 (built 2026-12-13): F3 hides / shows
 and F4 opens the website, both free in the game's maps and ours; the game
 binds no arrow key (docs/game-notes.md *The default bindings*), so Up /
-Down scroll. The live delta is its own task, T-0745.
+Down scroll. The live delta is its own task, T-0745 (built 2026-12-13:
+in the current split's delta cell, setting `LiveDelta`, and the HUD's
+Delta value; docs/areas/plugin-concepts.md *The live delta*).
 
 ### 3. Edit HUD
 
@@ -201,7 +203,8 @@ option; an element with nothing to show is drawn with sample numbers and
 says SAMPLE; a ticked value lands in the column (T-0018) and has its own
 page (place, text before / after); what is under the timer's clock is
 one list ordered by dragging; a layout hides the options it does not
-use. Not settled: the resize handle's look. Build: T-0743 (after T-0742).
+use; the picked element sizes from any edge or corner of its dashed frame
+(rev 3b). Build: T-0743 (after T-0742).
 
 3.4, the input overlay's page (mock rev 3a). **Accepted by the author**
 (2026-12-13: "I like this approach"; rev 2 critiqued by forest-ux, rev 3

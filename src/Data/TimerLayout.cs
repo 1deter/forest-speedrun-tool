@@ -178,7 +178,9 @@ namespace ForestOverlay.Data
     public static class SplitColours
     {
         public const uint DefaultAhead = 0x40D959FF;
-        public const uint DefaultBehind = 0xE64040FF;
+        // Lighter than the first E64040: that red on its black outline
+        // measured 1.7-2.1:1 over a lit panel (tester run 30).
+        public const uint DefaultBehind = 0xFF5C5CFF;
         public const uint DefaultGold = 0xFFCC33FF;
 
         /// The palette by SplitColour (None, AheadGaining, AheadLosing,

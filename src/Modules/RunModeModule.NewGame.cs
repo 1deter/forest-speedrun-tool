@@ -193,9 +193,6 @@ namespace ForestOverlay.Modules
         /// An attempt is open (Start reads Reset; the comparison is locked).
         public bool AttemptOpen { get { return _attemptOpen; } }
 
-        /// Run mode is on (an attempt may or may not be open).
-        public bool RunModeOn { get { return Ctx.Run.Active; } }
-
         /// The category id a run was last started under ("" none).
         public string LastPlayedId { get { return _lastPlayedCfg != null ? _lastPlayedCfg.Value : ""; } }
 

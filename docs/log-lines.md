@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-279 prefixes from 1215 log calls.
+279 prefixes from 1216 log calls.
 
 ## `ActionRecorder`
 
@@ -2445,6 +2445,7 @@ Written by RunTimerModule.Splits.cs; info.
 
 - info `Splits panel: <..> colour <..>.`
 - info `Splits panel: <_panelRows.Value> splits shown.`
+- info `Splits panel: live delta <..>.`
 - info `Splits panel: look <..>.`
 - info `Splits panel: order under the clock <_clockOrderCfg.Value>.`
 - info `Splits panel: run timer in the panel.`

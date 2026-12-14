@@ -67,8 +67,7 @@ namespace ForestOverlay.Modules
         public override int TabOrder { get { return 45; } }
 
         private static readonly GUIContent QuickLoadText = new GUIContent(
-            "Reloading loads your save at once. " +
-            "Not permadeath (the game deletes the save) or multiplayer.");
+            "Never in permadeath (the game deletes the save) or multiplayer.");
         private static readonly GUIContent ChoiceTitle = new GUIContent("When I die:");
         private static readonly GUIContent ReloadHowTitle = new GUIContent("Reload the save:");
         private static readonly GUIContent ReloadWithLoad = new GUIContent(" with a load (as the game does)");
