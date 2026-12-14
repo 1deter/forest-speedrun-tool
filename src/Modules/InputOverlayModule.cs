@@ -435,6 +435,7 @@ namespace ForestOverlay.Modules
             GUI.color = keep;
         }
 
+        private const float ScreenMargin = 6f;   // the frame's 3 px out + 2 px line, and a pixel to spare
         private static readonly Color IdleEdge = new Color(1f, 1f, 1f, 0.3f), IdleFill = new Color(0f, 0f, 0f, 0.35f);
 
         /// Where the block sits and how big, this frame (virtual pixels).
@@ -447,8 +448,11 @@ namespace ForestOverlay.Modules
             else if (_dragging) { x = _dragX; y = _dragY; }
             else if (_xCfg.Value < 0f || _yCfg.Value < 0f) KeyBlock.DefaultOrigin(ui.VW, ui.VH, w, h, out x, out y);
             else { x = ui.PosX(_xCfg.Value); y = ui.PosY(_yCfg.Value); }
-            x = Mathf.Clamp(x, 0f, Mathf.Max(0f, ui.VW - w));
-            y = Mathf.Clamp(y, 0f, Mathf.Max(0f, ui.VH - h));
+            // Kept ScreenMargin in from every edge, so the dashed frame (drawn
+            // outside the block) stays whole: an old layout's origin near the
+            // bottom put the taller block flush with it (tester run 36).
+            x = Mathf.Clamp(x, ScreenMargin, Mathf.Max(ScreenMargin, ui.VW - w - ScreenMargin));
+            y = Mathf.Clamp(y, ScreenMargin, Mathf.Max(ScreenMargin, ui.VH - h - ScreenMargin));
             return new Rect(x, y, w, h);
         }
 
@@ -599,8 +603,8 @@ namespace ForestOverlay.Modules
                     if (!_press) return;
                     if (!_dragging && (m - _pressPos).sqrMagnitude > DragStartPx * DragStartPx) _dragging = true;
                     if (!_dragging) { e.Use(); return; }
-                    float x = Mathf.Clamp(m.x - _dragOffset.x, 0f, Mathf.Max(0f, ui.VW - _blockRect.width));
-                    float y = Mathf.Clamp(m.y - _dragOffset.y, 0f, Mathf.Max(0f, ui.VH - _blockRect.height));
+                    float x = Mathf.Clamp(m.x - _dragOffset.x, ScreenMargin, Mathf.Max(ScreenMargin, ui.VW - _blockRect.width - ScreenMargin));
+                    float y = Mathf.Clamp(m.y - _dragOffset.y, ScreenMargin, Mathf.Max(ScreenMargin, ui.VH - _blockRect.height - ScreenMargin));
                     Vector2 at = Host.Hud.Widgets.SnapDrag(SnapId, new Rect(x, y, _blockRect.width, _blockRect.height));
                     _dragX = at.x;
                     _dragY = at.y;

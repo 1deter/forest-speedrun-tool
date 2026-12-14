@@ -123,32 +123,64 @@ namespace ForestOverlay.Core
 
         /// Words at the left, a choice of a few words at the right (one
         /// pressed); returns the choice after a click. Too narrow for one
-        /// line, the choices go on the line under the words.
+        /// line, the choices go on the line under the words; wider than the
+        /// page, they wrap onto as many lines as they need, each line's
+        /// buttons sharing its width (never a word cut, tester run 36).
         public static int Choice(ref float y, float w, GUIContent label, GUIContent[] choices, int picked)
         {
             Ensure();
             float bw = 0f;
             for (int i = 0; i < choices.Length; i++) bw += ButtonW(choices[i]) + (i > 0 ? 2f : 0f);
             float lw = label != null && label.text.Length > 0 ? WinPx.CalcSize(_label, label).x + 10f : 0f;
-            float bx = w - bw;
-            if (lw > 0f) WinPx.Label(new Rect(0f, y, Mathf.Max(20f, w - bw - 4f), RowH - 4f), label, _label);
-            if (bx < lw)
-            {
-                y += RowH;
-                bx = Mathf.Max(0f, w - bw);
-            }
-            // Wider than the page: the buttons share the width.
-            bool fit = bw > w;
+            bool oneLine = bw <= w - lw;
+            if (lw > 0f) WinPx.Label(new Rect(0f, y, oneLine ? Mathf.Max(20f, w - bw - 4f) : w, RowH - 4f), label, _label);
             int now = picked;
-            float x = fit ? 0f : bx;
-            for (int i = 0; i < choices.Length; i++)
+            if (oneLine)
             {
-                float cw = fit ? (w - 2f * (choices.Length - 1)) / choices.Length : ButtonW(choices[i]);
-                if (UiKit.Toggle(new Rect(x, y, cw, RowH - 4f), i == picked, choices[i], GUI.skin.button) && i != picked) now = i;
-                x += cw + 2f;
+                float x = w - bw;
+                for (int i = 0; i < choices.Length; i++)
+                {
+                    float cw = ButtonW(choices[i]);
+                    if (UiKit.Toggle(new Rect(x, y, cw, RowH - 4f), i == picked, choices[i], GUI.skin.button) && i != picked) now = i;
+                    x += cw + 2f;
+                }
+                y += RowH;
+                return now;
             }
-            y += RowH;
+            // Under the words (when there are any), in lines of what fits.
+            if (lw > 0f) y += RowH;
+            // As many to a line as lets every line hold its share (2 + 2, not 3 + 1).
+            int perLine = choices.Length;
+            while (perLine > 1 && !LinesFit(choices, perLine, w)) perLine--;
+            for (int start = 0; start < choices.Length; start += perLine)
+            {
+                int end = Mathf.Min(choices.Length, start + perLine);
+                float used = 0f;
+                for (int i = start; i < end; i++) used += ButtonW(choices[i]) + (i > start ? 2f : 0f);
+                // The line's buttons share its width, each at least its own.
+                float spare = Mathf.Max(0f, w - used) / (end - start);
+                float x = 0f;
+                for (int i = start; i < end; i++)
+                {
+                    float cw = ButtonW(choices[i]) + spare;
+                    if (UiKit.Toggle(new Rect(x, y, cw, RowH - 4f), i == picked, choices[i], GUI.skin.button) && i != picked) now = i;
+                    x += cw + 2f;
+                }
+                y += RowH;
+            }
             return now;
+        }
+
+        private static bool LinesFit(GUIContent[] choices, int perLine, float w)
+        {
+            for (int start = 0; start < choices.Length; start += perLine)
+            {
+                float used = 0f;
+                int end = Mathf.Min(choices.Length, start + perLine);
+                for (int i = start; i < end; i++) used += ButtonW(choices[i]) + (i > start ? 2f : 0f);
+                if (used > w) return false;
+            }
+            return true;
         }
 
         private static float ButtonW(GUIContent c)
