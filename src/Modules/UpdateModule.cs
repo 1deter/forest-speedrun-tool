@@ -380,7 +380,12 @@ namespace ForestOverlay.Modules
         // The box's ENTER / click.
         private void BoxGoes(string by)
         {
-            if (_boxRestart) DoAction(by);
+            if (_boxRestart)
+            {
+                // the state left DOWNLOADED while the box was open: the box goes, nothing else happens
+                if (_line.Action != UpdateAction.Restart) { CloseSwitch(by); return; }
+                DoAction(by);
+            }
             else StartSwitch();
         }
 
