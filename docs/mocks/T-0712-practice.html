@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>ForestOverlay - the practice tool, mock (T-0712 system 8)</title>
 <!-- T-0712 system 8 (docs/ui-pass.md 8.1 spot list and start strip, 8.2 spot
-     editor, 8.3 Share, 8.4 practice Runs), revision 4 (2026-12-14). A
+     editor, 8.3 Share, 8.4 practice Runs), revision 5 (2026-12-14). A
      proposal of the STRUCTURE, to be discussed.
      Today: a Practice tab (a list with Go buttons, an editor of many rows,
      a start strip on top, Share and Import inside) and a separate Runs tab
@@ -99,8 +99,11 @@
   .pick .q{border-bottom:1px solid #444;color:#fff}
   .rc{display:inline-block;width:11px;height:11px;border:2px solid var(--grey);border-radius:50%}
   .rc.pin{background:var(--yellow);border-color:var(--yellow)}
+  table.t3 th:first-child,table.t3 td:first-child{width:60px}
+  table.t3 th:nth-child(2),table.t3 td:nth-child(2){width:auto;text-align:left;padding-left:0}
+  table.t3 th:last-child,table.t3 td:last-child{width:112px;padding-left:30px}
   td.bd{padding:0!important;border-top:none;width:auto!important}
-  .dy{display:flex;justify-content:space-between;align-items:center;background:#262626;color:#fff;font-size:14px;font-weight:600;letter-spacing:.09em;height:28px;padding:0 10px;margin-top:8px}
+  .dy{display:flex;justify-content:space-between;align-items:center;background:#262626;color:#fff;font-size:14px;font-weight:600;letter-spacing:.09em;height:28px;padding:0 10px;margin:8px 0 0 -10px}
   .dy span+span{color:var(--grey)}
   tr.rsel td{color:var(--yellow)!important}
   .er.lk,.er.lk .v{color:#6a6a6a}
@@ -123,7 +126,8 @@
   .nm small{font-size:14px;letter-spacing:.09em;color:var(--grey);font-weight:600;margin-left:16px}
   .acts{display:flex;gap:34px;font-size:24px;font-weight:500}
   .acts .y{color:var(--yellow)}
-  .pg{display:flex;gap:26px;font-size:22px;font-weight:500;color:var(--grey);margin:22px 0 18px;border-top:1px solid var(--line);padding-top:16px}
+  .pg{display:flex;gap:26px;font-size:22px;font-weight:500;color:var(--grey);margin:0 0 18px;padding-top:16px;height:50px}
+  .hr{border-top:1px solid var(--line);margin-top:22px}
   .pg .sel{color:#fff;border-bottom:2px solid var(--yellow);padding-bottom:3px}
   table{border-collapse:collapse;font-size:19px;font-variant-numeric:tabular-nums}
   th{font-size:13px;letter-spacing:.09em;color:var(--grey);font-weight:600;text-align:right;padding:0 0 8px 30px}
@@ -137,7 +141,7 @@
   .fb:before{content:"";position:absolute;left:-42px;top:0;height:600px;width:1px;background:var(--line)}
   .fa table,.fb table{width:100%}
   .pl{display:inline-block;width:0;height:0;border-left:9px solid var(--grey);border-top:6px solid transparent;border-bottom:6px solid transparent;margin-right:10px}
-  .sb{position:absolute;right:-18px;top:30px;width:4px;height:330px;background:#1c1c1c}.sb i{position:absolute;left:0;top:0;width:4px;height:22%;background:#777}
+  .sb{position:absolute;right:-18px;top:98px;width:4px;height:330px;background:#1c1c1c}.sb i{position:absolute;left:0;top:0;width:4px;height:22%;background:#777}
   .acts .w{color:var(--dim)}
   .er{display:flex;align-items:center;justify-content:space-between;height:44px;font-size:20px;font-weight:500;border-top:1px solid var(--line)}
   .er:first-child{border-top:none}
@@ -175,7 +179,7 @@
   <div class="tabs"><span class="sel">PRACTICE</span><span>MAP</span><span>VIEWS</span><span>100%</span><span>SETTINGS</span><span>UPDATES</span></div>
   <div class="ls" id="ls"></div>
   <div class="vl"></div><div class="pn" id="pn"></div>
-  <div id="over"></div><div class="back" id="bl"><span>ESC</span>BACK<i class="nb" id="nb"><span>F6</span>NEW SPOT HERE</i></div><div class="br" id="br"></div>
+  <div id="over"></div><div class="back" id="bl"><span>ESC</span>BACK<i class="nb" id="nb" style="display:none"></i></div><div class="br" id="br"></div>
 </div></div>
 <script>
 var N={
@@ -188,32 +192,34 @@ var N={
  fast:"A short spot fired many times: the day band carries the count, a run of unfinished attempts folds into one grey line, and the list scrolls.",
  many:"Many spots: a click folds a group to its band and count, and the list scrolls. FIND narrows it across all groups.",
  run:"A full run: the official start, and its own checkpoints to play with.",
- runedit:"A full run's EDIT: name and start are the category's and stay grey; there is no On the site row, so copies of full runs never reach the site. Checkpoints are free to change.",
+ runedit:"A full run's EDIT: name and start are the category's and stay grey; no On the site row, so copies never reach the site. Checkpoints are free to change. DELETE takes it off LOCAL (ONLINE has it again); DUPLICATE makes an ordinary spot from the same start.",
  edit:"EDIT. One Start, always a quick reload. The clock starts on the first input; a start zone can still be drawn in the world editor and then this row says ZONE.",
  cp:"+ Checkpoint: a new row appears with its name ready to type and what fires it. ZONE takes the place you stand; ENTER keeps it.",
  save:"SAVE HERE on a spot that has a start asks once.",
- new1:"A new spot by typing: a name with no match offers ENTER NEW SPOT HERE. F6 still makes one in play.",
+ new1:"A new spot by typing: a name with no match offers ENTER NEW SPOT HERE. F6 does the same in play, with the menu closed.",
  new2:"Then the group: type, the matching groups show with yellow letters, ENTER takes the picked one or makes a new group.",
  online:"ONLINE: the shared spots. ENTER DOWNLOAD copies the picked one to LOCAL. The runner's own row is yellow.",
- empty:"Nothing yet: one prompt, and ONLINE."
+ empty:"Nothing yet: the field says what it does, and ONLINE has the shared spots. F6 still makes a spot in play, with the menu closed."
 };
 var G=[['FULL RUNS',[['Any%','14:32.1'],['100%',''],['Bathrobe%','']]],['CAVES',[['Cave 2 rope skip','0:41.3'],['Cave 7 keycard','1:12.8'],['Sinkhole descent','2:05.4'],['Cave 5 dive','']]],['SURFACE',[['Plane to cave 2','1:48.0'],['Yacht','']]],['ENDGAME',[['Megan fight','1:31.6'],['Lab run','0:58.2']]]];
 var GM=[['FULL RUNS',[1,1,1]],['CAVES',[['Cave 1 entrance','0:22.0'],['Cave 1 to cave 3','3:20.9'],['Cave 2 rope skip','0:41.3'],['Cave 2 rebreather','1:02.5'],['Cave 3 dynamite',''],['Cave 5 dive','0:48.8'],['Cave 5 katana','1:30.1'],['Cave 6 climb',''],['Cave 7 keycard','1:12.8'],['Cave 7 exit','0:35.7'],['Cave 9 swim','2:11.0'],['Sinkhole descent','2:05.4'],['Sinkhole door','0:19.9']]],['SURFACE',[1,1,1,1,1,1,1,1]],['ENDGAME',[['Megan fight','1:31.6'],['Lab run','0:58.2'],['Artifact ball','0:33.0']]],['CHALLENGES',[1,1,1,1,1]]];
-var O=[['CAVES',[['Cave 2 rope skip','0:38.9'],['Cave 7 keycard','1:10.9'],['Cave 1 to cave 3','3:12.4'],['Sinkhole descent','1:58.0']]],['SURFACE',[['Plane to cave 2','1:44.6'],['Yacht to sinkhole','4:20.1']]],['ENDGAME',[['Megan fight','1:27.3'],['Lab run','0:55.0'],['Artifact ball','0:31.8']]]];
+var O=[['FULL RUNS',[['Any%','13:58.2'],['100%','58:10.4'],['Bathrobe%','21:44.0']]],['CAVES',[['Cave 2 rope skip','0:38.9'],['Cave 7 keycard','1:10.9'],['Cave 1 to cave 3','3:12.4'],['Sinkhole descent','1:58.0']]],['SURFACE',[['Plane to cave 2','1:44.6'],['Yacht to sinkhole','4:20.1']]],['ENDGAME',[['Megan fight','1:27.3'],['Lab run','0:55.0'],['Artifact ball','0:31.8']]]];
 function hl(n,q){if(!q)return n;var o='',k=0,l=q.toLowerCase();for(var i=0;i<n.length;i++){if(k<l.length&&n[i].toLowerCase()==l[k]){o+='<span style="color:var(--yellow);font-size:inherit">'+n[i]+'</span>';k++}else o+=n[i]}return k==l.length?o:null}
-function list(sel,q,src,D,typing){D=D||(src=='ONLINE'?O:G);var h='<div class="src"><span'+(src!='ONLINE'?' class="sel"':'')+'>LOCAL</span><span'+(src=='ONLINE'?' class="sel"':'')+'>ONLINE</span></div><div class="find"'+(typing?' style="border-color:var(--yellow)"':'')+'>'+(q?'<span style="color:#fff">'+q+(typing?'<span style="color:var(--yellow)">|</span>':'')+'</span>':'Find')+'</div>';if(D=='none')return h;var first=1;D.forEach(function(g){var r='',fold=g[1][0]===1;if(!fold)g[1].forEach(function(s){var n=hl(s[0],q);if(n===null)return;r+='<div class="sp'+(s[0]==sel?' sel':'')+'"><div>'+n+'</div><span>'+s[1]+'</span></div>'});if(r||(fold&&!q)){h+='<div class="g" style="'+(first?'margin-top:0':'')+'">'+g[0]+(fold?'<span>'+g[1].length+'</span>':'')+'</div>'+r;first=0}});return h}
+function list(sel,q,src,D,typing){D=D||(src=='ONLINE'?O:G);var h='<div class="src"><span'+(src!='ONLINE'?' class="sel"':'')+'>LOCAL</span><span'+(src=='ONLINE'?' class="sel"':'')+'>ONLINE</span></div><div class="find"'+(typing?' style="border-color:var(--yellow)"':'')+'>'+(q?'<span style="color:#fff">'+q+(typing?'<span style="color:var(--yellow)">|</span>':'')+'</span>':(src=='ONLINE'?'Find':'Find or create'))+'</div>';if(D=='none')return h;var first=1;D.forEach(function(g){var r='',fold=g[1][0]===1;if(!fold)g[1].forEach(function(s){var n=hl(s[0],q);if(n===null)return;r+='<div class="sp'+(s[0]==sel?' sel':'')+'"><div>'+n+'</div><span>'+s[1]+'</span></div>'});if(r||(fold&&!q)){h+='<div class="g" style="'+(first?'margin-top:0':'')+'">'+g[0]+(fold?'<span>'+g[1].length+'</span>':'')+'</div>'+r;first=0}});return h}
 function head(n,tag,acts){return '<div class="nm"><div>'+n+(tag?'<small>'+tag+'</small>':'')+'</div><div class="acts">'+(acts||'')+'</div></div>'}
 function key(k,w,y){return '<span'+(y?' class="y"':'')+'><span>'+k+'</span>'+w+'</span>'}
 var RS=key('F7','RESTART',1),ED='<span class="w">DUPLICATE</span><span class="w">DELETE</span>';
-function pages(on,off){return '<div class="pg">'+['TIMES','EDIT'].map(function(p){return '<span'+(p==on?' class="sel"':'')+(off&&off.indexOf(p)>=0?' style="color:#4a4a4a"':'')+'>'+p+'</span>'}).join('')+'</div>'}
+var PG=null,TOP=null;function nopages(){PG='';return '<div class="hr"></div>'}
+function pages(on,off){PG='<div class="pg">'+['TIMES','EDIT'].map(function(p){return '<span'+(p==on?' class="sel"':'')+(off&&off.indexOf(p)>=0?' style="color:#4a4a4a"':'')+'>'+p+'</span>'}).join('')+'</div>';return '<div class="hr"></div>'}
 function tb(h,rows){var n=h.length;return '<table><tr>'+h.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr>'+rows.map(function(r){if(typeof r=='string')return '<tr><td colspan="'+n+'" class="bd">'+r+'</td></tr>';var cls=r.sel?' class="rsel"':'';return '<tr'+cls+'>'+r.map(function(c){var k='';if(typeof c!='string'){k=c[1];c=c[0]}return '<td'+(k?' class="'+k+'"':'')+'>'+c+'</td>'}).join('')+'</tr>'}).join('')+'</table>'}
+function tb3(h,r){return tb(h,r).replace('<table>','<table class="t3">')}
 function er(k,v,cls){return '<div class="er'+(cls?' '+cls:'')+'"><div>'+k+'</div><div class="v">'+v+'</div></div>'}
 function sub(k,kind,v){return '<div class="er in"><div>'+k+(kind?'<span class="kd">'+kind+'</span>':'')+'</div><div class="v">'+(v||'')+'</div></div>'}
 function seg(a,on){return '<span class="seg">'+a.map(function(x){return '<span'+(x==on?' class="on"':'')+'>'+x+'</span>'}).join('')+'</span>'}
-function two(a,b){return '<div class="two"><div class="fa">'+a+'</div><div class="fb">'+(b||'')+'</div></div>'}
+function two(a,b){var r='<div class="two"><div class="fa">'+(PG||'<div style="height:22px"></div>')+a+'</div><div class="fb">'+(TOP||(PG?'<div class="pg"></div>':'<div style="height:22px"></div>'))+(b||'')+'</div></div>';PG=null;TOP=null;return r}
 var R='<i class="rc"></i>',PN='<i class="rc pin"></i>',X='<span class="x">&times;</span>',W=function(t){return '<span style="color:#fff">'+t+'</span>'};
 function day(d,n){return '<div class="dy"><span>'+d+'</span><span>'+n+'</span></div>'}
-function att(rows,more,kept){return '<div class="fl">'+seg(['ALL','KEPT'],kept?'KEPT':'ALL')+'</div>'+tb(['ATTEMPT','TIME','DELTA',''],rows)+'<div class="hint">'+more+'</div><div class="sb"><i></i></div>'}
+function att(rows,more,kept){TOP='<div class="pg"><span'+(kept?'':' class="sel"')+'>ALL</span><span'+(kept?' class="sel"':'')+'>KEPT</span></div>';return tb(['ATTEMPT','TIME','DELTA',''],rows)+'<div class="hint">'+more+'</div><div class="sb"><i></i></div>'}
 var SP=tb(['SPLIT','BEST','LAST','DELTA'],[['Rope',['0:18.2','gd'],'0:19.0',['+0.8','rd']],['Water',['0:44.9','gd'],'0:44.1',['-0.8','gn']],['Keycard','1:12.8','1:13.5',['+0.7','rd']]]);
 function AT(pick){var a=[day('TODAY',3),['00:14','1:13.5',['+0.7','rd'],R],['00:12',['died','gr'],'',''],['00:09',['1:12.8','gd'],['-1.4','gn'],R],day('YESTERDAY',41),['23:40','1:14.2',['+2.9','rd'],R],['23:38',['left','gr'],'',''],['23:31','1:15.0',['+3.7','rd'],R],['22:02',['1:14.1','gd'],['-0.4','gn'],PN]];if(pick)a[3].sel=1;return a}
 var TOT='1,204 attempts, 611 finished';
@@ -228,14 +234,14 @@ var S={
  cpitem:function(){return [list('Cave 7 keycard'),head('Cave 7 keycard','',ED)+pages('EDIT')+two(EL('Cave 7 keycard','CAVES',1),ER('<div class="er in" style="color:var(--yellow)"><div>Ledge</div><div class="v">'+seg(['ZONE','ITEM','EVENT','KEY'],'ITEM')+'</div></div><div class="pick"><div class="q">re<span>|</span></div><div class="on"><span>RE</span>BREATHER</div><div><span>R</span>OP<span>E</span></div><div><span>RE</span>D PAINT</div><div>FLA<span>RE</span> GUN</div></div>')),key('ESC','CANCEL')+key('ENTER','KEEP',1),0,1]},
  cpevent:function(){return [list('Cave 7 keycard'),head('Cave 7 keycard','',ED)+pages('EDIT')+two(EL('Cave 7 keycard','CAVES',1),ER('<div class="er in" style="color:var(--yellow)"><div>Ledge</div><div class="v">'+seg(['ZONE','ITEM','EVENT','KEY'],'EVENT')+'</div></div><div class="pick"><div class="q"><span>|</span></div><div class="on">ENTER A CAVE</div><div>LEAVE A CAVE</div><div>PASSENGER FOUND</div><div>CLOTHING PUT ON</div><div>MEGAN DEFEATED</div><div>END CUTSCENE</div></div>')),key('ESC','CANCEL')+key('ENTER','KEEP',1),0,1]},
  many:function(){return [list('Cave 7 keycard',0,0,GM),head('Cave 7 keycard')+pages('TIMES')+two(SP,att(AT(),TOT)),RS,'<div class="lsb"><i></i></div>']},
- run:function(){return [list('Any%'),head('Any%','FULL RUN')+pages('TIMES')+two(tb(['SPLIT','BEST','LAST','DELTA'],[['Cave 2',['2:10.4','gd'],'2:12.0',['+1.6','rd']],['Keycard',['5:31.0','gd'],'5:29.8',['-1.2','gn']],['Sinkhole','9:02.7','9:05.1',['+2.4','rd']],['Megan','13:40.2','13:38.0',['-2.2','gn']],['End','14:32.1','14:36.9',['+4.8','rd']]]),att([day('TODAY',1),['00:02','14:36.9',['+4.8','rd'],R],day('YESTERDAY',2),['21:15',['14:32.1','gd'],['-9.0','gn'],R],['20:40',['died','gr'],'','']],'3 attempts, 2 finished')),RS]},
- runedit:function(){return [list('Any%'),head('Any%','FULL RUN')+pages('EDIT')+two(er('Name','Any%','lk')+er('Group','FULL RUNS','lk')+er('Start','OFFICIAL','lk'),er('Timed','<span class="ck on" style="margin:0;background:#555;border-color:#555"></span>','lk')+sub('Start','FIRST INPUT')+sub('Cave 2','EVENT',X)+sub('Keycard','ITEM',X)+sub('Sinkhole','ZONE',X)+sub('Megan','EVENT',X)+sub('End','EVENT','END')+sub('<span style="color:var(--grey)">+ &nbsp;Checkpoint</span>')+er('Zones',W('EDIT IN THE WORLD'))),RS]},
+ run:function(){return [list('Any%'),head('Any%')+pages('TIMES')+two(tb(['SPLIT','BEST','LAST','DELTA'],[['Cave 2',['2:10.4','gd'],'2:12.0',['+1.6','rd']],['Keycard',['5:31.0','gd'],'5:29.8',['-1.2','gn']],['Sinkhole','9:02.7','9:05.1',['+2.4','rd']],['Megan','13:40.2','13:38.0',['-2.2','gn']],['End','14:32.1','14:36.9',['+4.8','rd']]]),att([day('TODAY',1),['00:02','14:36.9',['+4.8','rd'],R],day('YESTERDAY',2),['21:15',['14:32.1','gd'],['-9.0','gn'],R],['20:40',['died','gr'],'','']],'3 attempts, 2 finished')),RS]},
+ runedit:function(){return [list('Any%'),head('Any%','',ED)+pages('EDIT')+two(er('Name','Any%','lk')+er('Group','FULL RUNS','lk')+er('Start','OFFICIAL','lk'),er('Timed','<span class="ck on" style="margin:0;background:#555;border-color:#555"></span>','lk')+sub('Start','FIRST INPUT')+sub('Cave 2','EVENT',X)+sub('Keycard','ITEM',X)+sub('Sinkhole','ZONE',X)+sub('Megan','EVENT',X)+sub('End','EVENT','END')+sub('<span style="color:var(--grey)">+ &nbsp;Checkpoint</span>')+er('Zones',W('EDIT IN THE WORLD'))),RS]},
  edit:function(){return [list('Cave 7 keycard'),head('Cave 7 keycard','',ED)+pages('EDIT')+two(EL('Cave 7 keycard','CAVES',1),ER()),RS]},
  cp:function(){return [list('Cave 7 keycard'),head('Cave 7 keycard','',ED)+pages('EDIT')+two(EL('Cave 7 keycard','CAVES',1),ER('<div class="er in" style="color:var(--yellow)"><div>Ledge<span style="color:var(--yellow)">|</span></div><div class="v">'+seg(['ZONE','ITEM','EVENT','KEY'],'ZONE')+'</div></div>')),key('ESC','CANCEL')+key('ENTER','KEEP',1),0,1]},
  save:function(){return [list('Cave 7 keycard'),head('Cave 7 keycard','',ED)+pages('EDIT')+two(EL('Cave 7 keycard','CAVES',1),ER())+'<div class="shade" style="position:fixed"></div>',RS,'<div class="shade"></div><div class="box"><h1 style="margin-bottom:0">Replace the start?</h1><div class="f"><span><span>ESC</span>BACK</span><span style="color:var(--yellow)"><span>ENTER</span>REPLACE</span></div></div>']},
  new1:function(){return [list('',"Cave 9 swim",0,'none',1),'',key('ENTER','NEW SPOT HERE',1),0,2]},
  new2:function(){return [list('Cave 9 swim',0,0,[G[0],[G[1][0],G[1][1].concat([['Cave 9 swim','']])],G[2],G[3]]),head('Cave 9 swim','',ED)+pages('EDIT',['TIMES'])+two(er('Name','Cave 9 swim')+'<div class="er" style="color:var(--yellow)"><div>Group</div><div class="v" style="color:#fff">ca<span style="color:var(--yellow)">|</span></div></div><div class="sug"><div class="on"><span>CA</span>VES</div><div><span>C</span>H<span>A</span>LLENGES</div></div>'+er('Start','SAVED'+'<span class="x">'+W('SAVE HERE')+'</span>')+er('On the site','<span class="ck" style="margin:0"></span>'),er('Timed','<span class="ck" style="margin:0"></span>')),key('TAB','COMPLETE')+key('ENTER','KEEP',1),0,2]},
- online:function(){return [list('Cave 7 keycard','','ONLINE'),head('Cave 7 keycard','BY MAKS')+'<div class="pg" style="height:1px;padding:0;margin-bottom:22px"></div>'+two(tb(['SPLIT','BEST'],[['Rope','0:17.6'],['Water','0:43.0'],['Keycard','1:10.9']]),tb(['#','RUNNER','TIME'],[['1','maks','1:10.9'],['2','Tom','1:11.4'],['3','kiwi','1:12.2'],[['4','gd'],['deter','gd'],['1:12.8','gd']],['5','bjorn','1:13.0']])),key('ENTER','DOWNLOAD',1)]},
+ online:function(){return [list('Cave 7 keycard','','ONLINE'),head('Cave 7 keycard','BY MAKS')+nopages()+two(tb(['SPLIT','BEST'],[['Rope','0:17.6'],['Water','0:43.0'],['Keycard','1:10.9']]),tb3(['#','RUNNER','TIME'],[['1','maks','1:10.9'],['2','Tom','1:11.4'],['3','kiwi','1:12.2'],[['4','gd'],['deter','gd'],['1:12.8','gd']],['5','bjorn','1:13.0']])),key('ENTER','DOWNLOAD',1)]},
  empty:function(){return [list('','',0,'none'),'','']}
 };
 function show(s){if(!S[s])s='times';var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
