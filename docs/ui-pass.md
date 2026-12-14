@@ -358,7 +358,7 @@ after 1.0, once the UI work is done; no theme row, the plain look only
 
 | Frame | State | Tasks, mocks |
 |---|---|---|
-| 8.1 Practice: the spot list, the start strip (`Modules/PracticeModule`) | todo. Old look; Go buttons | T-0511, T-0510, T-0593 |
+| 8.1 Practice: the spot list, the start strip (`Modules/PracticeModule`) | structure proposal rev 1 with the author (`docs/mocks/T-0712-practice.html`, covers 8.1-8.4; not yet critiqued by forest-ux, the direction first): one PRACTICE tab, spots by group at the left with each timed spot's best, a category's full run as a spot on top (runs merge into practice), the picked spot at the right with GO / RESTART and its pages TIMES / EDIT / RECORDINGS / SHARE; the practice Runs tab goes; tabs PRACTICE, MAP, VIEWS, 100%, SETTINGS, UPDATES. Was: old look; Go buttons | T-0511, T-0510, T-0593 |
 | 8.2 Practice: the spot editor - a timed segment's zones, Run row, Save game here | todo | T-0519, T-0469 |
 | 8.3 Practice: Share (`Modules/CommunityModule`) | todo. Two buttons that do nothing without saying why | I-0063, I-0064 |
 | 8.4 Runs (practice): attempts, checkpoints, sources, run options, graph, recordings, replay (`Modules/PracticeRunModule`) | todo. Seven folds; a "Run mode: off" line that says nothing | I-0049, T-0583, T-0388 |

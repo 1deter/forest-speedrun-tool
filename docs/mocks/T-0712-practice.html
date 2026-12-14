@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ForestOverlay - the practice tool, mock (T-0712 system 8)</title>
+<!-- T-0712 system 8 (docs/ui-pass.md 8.1 spot list and start strip, 8.2 spot
+     editor, 8.3 Share, 8.4 practice Runs), revision 1 (2026-12-14). A first
+     proposal of the STRUCTURE, to be discussed.
+     Today: a Practice tab (a list with Go buttons, an editor of many rows,
+     a start strip on top, Share and Import inside) and a separate Runs tab
+     of seven folds (attempts, checkpoints, sources, options, graph,
+     recordings, replay) for the spot picked on the other tab.
+     Proposed: one PRACTICE tab. Left, the spots by group; a category's
+     full run is a spot too (the author's direction: in the practice file
+     runs merge into practice). Right, the picked spot: two actions and its
+     pages TIMES / EDIT / RECORDINGS / SHARE. The practice file's tabs
+     become PRACTICE, MAP, VIEWS, 100%, SETTINGS, UPDATES. -->
+<style>
+  :root{--yellow:rgb(227,195,0);--dim:#c9c9c9;--grey:#7d7d7d;--line:#262626}
+  html,body{margin:0;background:#111;color:#ddd;font-family:Montserrat,"Segoe UI",Arial,sans-serif}
+  .bar{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;align-items:center}
+  .bar b{font-size:12px;letter-spacing:.08em;color:#888;margin-right:6px}
+  .bar button{background:#1c1c1c;color:#ccc;border:1px solid #333;padding:7px 11px;font:600 12px Montserrat,"Segoe UI",Arial,sans-serif;letter-spacing:.06em;cursor:pointer}
+  .bar button.on{background:var(--yellow);color:#000;border-color:var(--yellow)}
+  .note{padding:0 12px 10px;font-size:13px;color:#aaa;max-width:1100px;line-height:1.45;min-height:38px}
+  .wrap{position:relative;width:100%;overflow:hidden}
+  .stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#000;overflow:hidden;color:#fff}
+  .stage *{box-sizing:border-box}
+  .tt{position:absolute;left:96px;top:44px;font-size:19px;font-weight:500}
+  .tt span{color:var(--grey);font-size:15px;margin-left:12px}
+  .eh{position:absolute;right:96px;top:44px;font-size:19px;font-weight:500}
+  .tabs{position:absolute;left:96px;top:88px;display:flex;gap:52px;font-size:40px;font-weight:500;color:var(--dim)}
+  .tabs .sel{color:var(--yellow)}
+  .sub{position:absolute;left:96px;top:176px;display:flex;gap:26px;font-size:22px;font-weight:500;color:var(--grey)}
+  .sub .sel{color:#fff;border-bottom:2px solid var(--yellow);padding-bottom:3px}
+  .body{position:absolute;left:96px;top:250px;width:760px}
+  .o.top{padding-left:0;font-size:22px;height:46px;border-top:1px solid var(--line)}
+  .o.in{padding-left:34px}
+  h2{margin:0 0 8px;font-size:14px;font-weight:600;letter-spacing:.09em;color:var(--grey)}
+  .r{display:flex;align-items:center;justify-content:space-between;height:46px;font-size:22px;font-weight:500;border-top:1px solid var(--line);color:var(--dim)}
+  .r.sel{color:var(--yellow)}
+  .r.off{color:#6a6a6a}
+  .o{display:flex;align-items:center;justify-content:space-between;height:38px;font-size:18px;padding-left:34px;color:#fff}
+  .o.off{color:#555}
+  .ck{display:inline-block;width:18px;height:18px;border:1px solid #666;margin-right:14px;vertical-align:-2px}
+  .ck.on{background:var(--yellow);border-color:var(--yellow)}
+  .off .ck.on{background:#555;border-color:#555}
+  .seg{display:flex;gap:22px;font-size:15px;font-weight:600;letter-spacing:.05em;color:var(--grey)}
+  .seg .on{color:#fff;border-bottom:2px solid var(--yellow);padding-bottom:2px}
+  .by{font-size:13px;letter-spacing:.08em;color:var(--grey);font-weight:600}
+  .next{margin-top:38px}
+  .next .v{font-size:26px;font-weight:500;border-top:1px solid var(--line);padding-top:12px}
+  .next .w{font-size:16px;color:var(--grey);margin-top:6px}
+  .back{position:absolute;left:96px;bottom:44px;font-size:24px;font-weight:500}
+  .back span{border:1px solid #666;font-size:12px;padding:3px 7px;margin-right:16px;color:var(--dim);vertical-align:3px}
+
+  .colL{position:absolute;left:96px;top:200px;width:664px}
+  .colR{position:absolute;left:842px;top:200px;width:900px}
+  .big{font-size:34px;font-weight:500}
+  .big small{font-size:14px;letter-spacing:.09em;color:var(--grey);font-weight:600;margin-left:16px}
+  .head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between}
+  .head .why{width:100%;margin-top:10px;font-size:18px;color:var(--grey)}
+  .act{font-size:24px;font-weight:500;color:var(--yellow)}
+  .act span{border:1px solid #666;font-size:12px;padding:3px 7px;margin-right:16px;color:var(--dim);vertical-align:3px}
+  .act.g{color:var(--grey)}
+  .pb{flex:1;margin-left:48px;align-self:center;height:4px;background:#333;position:relative}.pb i{position:absolute;left:0;top:0;bottom:0;background:var(--yellow)}
+  .rows{margin-top:22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .vline{position:absolute;left:800px;top:200px;bottom:120px;width:1px;background:var(--line)}
+  .colR.long{height:700px;overflow:hidden;padding-right:26px}
+  .sbar{position:absolute;left:1754px;top:200px;width:4px;height:700px;background:#1c1c1c}
+  .sbar i{position:absolute;left:0;top:0;width:4px;height:38%;background:#777}
+  .n:first-child{border-top:none}
+  .n{display:flex;gap:18px;font-size:18px;line-height:26px;padding:7px 0;border-top:1px solid var(--line)}
+  .n b{flex:0 0 84px;font-size:12px;letter-spacing:.09em;color:var(--grey);font-weight:600;padding-top:1px}
+  .ver{margin:26px 0 8px;font-size:13px;font-weight:600;letter-spacing:.09em;color:var(--grey)}
+  .ver:first-child{margin-top:0}
+  .lnk{color:var(--grey);font-size:15px;font-weight:600;letter-spacing:.05em}
+  .box{position:absolute;left:50%;top:400px;transform:translateX(-50%);width:640px;background:#0b0b0b;border:1px solid #444;padding:28px 32px 22px}
+  .box h1{margin:0 0 20px;font-size:26px;font-weight:500}
+  .box .f{display:flex;justify-content:space-between;font-size:20px;font-weight:500;margin-top:26px}
+  .box .f span span{border:1px solid #666;font-size:12px;padding:3px 7px;margin-right:12px;color:var(--dim);vertical-align:2px}
+  .shade{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+
+  .tt b{color:var(--yellow);margin-left:12px;font-size:19px;font-weight:500}
+  .ls{position:absolute;left:96px;top:200px;width:430px;bottom:120px;overflow:hidden}
+  .find{height:40px;border-bottom:1px solid #666;font-size:18px;color:var(--grey);display:flex;align-items:center;margin-bottom:14px}
+  .g{background:#262626;color:#fff;font-size:14px;font-weight:600;letter-spacing:.09em;height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;margin-top:14px}
+  .g span{color:var(--grey)}
+  .sp{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:19px;font-weight:500;color:var(--dim)}
+  .sp span{font-size:16px;color:var(--grey);font-variant-numeric:tabular-nums}
+  .sp.sel{color:var(--yellow)} .sp.sel span{color:var(--yellow)}
+  .add{position:absolute;left:96px;bottom:118px;font-size:20px;font-weight:500;color:#fff}
+  .add span,.acts span span{border:1px solid #666;font-size:12px;padding:3px 7px;margin-right:12px;color:var(--dim);vertical-align:2px}
+  .vl{position:absolute;left:566px;top:200px;bottom:120px;width:1px;background:var(--line)}
+  .pn{position:absolute;left:608px;top:200px;width:1100px}
+  .nm{font-size:34px;font-weight:500;display:flex;justify-content:space-between;align-items:baseline}
+  .nm small{font-size:14px;letter-spacing:.09em;color:var(--grey);font-weight:600;margin-left:16px}
+  .acts{display:flex;gap:34px;font-size:24px;font-weight:500}
+  .acts .y{color:var(--yellow)}
+  .pg{display:flex;gap:26px;font-size:22px;font-weight:500;color:var(--grey);margin:22px 0 18px;border-top:1px solid var(--line);padding-top:16px}
+  .pg .sel{color:#fff;border-bottom:2px solid var(--yellow);padding-bottom:3px}
+  table{border-collapse:collapse;font-size:19px;font-variant-numeric:tabular-nums}
+  th{font-size:13px;letter-spacing:.09em;color:var(--grey);font-weight:600;text-align:right;padding:0 0 8px 46px}
+  th:first-child,td:first-child{text-align:left;padding-left:0;width:330px}
+  td{text-align:right;padding:6px 0 6px 46px;border-top:1px solid var(--line)}
+  td.gr{color:var(--grey)} td.gd{color:var(--yellow)} td.gn{color:rgb(90,200,90)} td.rd{color:rgb(235,80,60)}
+  .two{display:flex;gap:90px}
+  .er{display:flex;align-items:center;justify-content:space-between;height:44px;font-size:20px;font-weight:500;border-top:1px solid var(--line);width:760px}
+  .er:first-child{border-top:none}
+  .er .v{color:var(--dim);font-size:18px}
+  .er .x{color:var(--grey);margin-left:22px}
+  .er.in{padding-left:30px;font-size:18px;height:38px;border-top:none}
+  .kd{font-size:12px;letter-spacing:.09em;color:var(--grey);font-weight:600;margin-left:14px}
+  .hint{font-size:18px;color:var(--grey);margin-top:16px}
+  .emp{position:absolute;left:608px;top:200px;font-size:24px;font-weight:500}
+</style>
+</head>
+<body>
+<div class="bar"><b>SCREEN</b>
+  <button data-s="times">A TIMED SPOT</button>
+  <button data-s="run">A FULL RUN</button>
+  <button data-s="tp">A PLACE ONLY</button>
+  <button data-s="edit">EDIT</button>
+  <button data-s="rec">RECORDINGS</button>
+  <button data-s="share">SHARE</button>
+  <button data-s="find">FIND</button>
+  <button data-s="empty">NOTHING YET</button>
+</div>
+<div class="note" id="note"></div>
+<div class="wrap" id="wrap"><div class="stage" id="stage">
+  <div class="tt">FOREST OVERLAY<span>V0.24.468</span><b>PRACTICE</b></div><div class="eh">EDIT HUD</div>
+  <div class="tabs"><span class="sel">PRACTICE</span><span>MAP</span><span>VIEWS</span><span>100%</span><span>SETTINGS</span><span>UPDATES</span></div>
+  <div class="ls" id="ls"></div><div class="add"><span>F6</span>NEW SPOT HERE</div>
+  <div class="vl"></div><div class="pn" id="pn"></div>
+  <div class="back"><span>ESC</span>BACK</div>
+</div></div>
+<script>
+var N={
+ times:"One tab. Left: your spots by group, with each timed spot's best. Right: the picked spot, its two actions, and its times. The separate practice Runs tab is gone.",
+ run:"A category's full run is a spot at the top of the list. It loads the same start as the official run; RESTART is the restart-run key. Times here never count as official.",
+ tp:"A place only: somewhere to go, nothing timed. TIMES is grey until it is made timed in EDIT.",
+ edit:"EDIT: the spot's rows. A start, checkpoints and an end make it timed; each says how it fires. Edits save themselves.",
+ rec:"RECORDINGS: the runs kept for this spot. One can be the ghost you race; ENTER watches the picked one.",
+ share:"SHARE: one state and one action.",
+ find:"FIND: type letters in order, as in Edit HUD; the matched letters turn yellow and the groups stay.",
+ empty:"Nothing yet: the one thing to do."
+};
+var G=[['FULL RUNS',[['Any%','14:32.1'],['100%',''],['Bathrobe%','']]],['CAVES',[['Cave 2 rope skip','0:41.3'],['Cave 7 keycard','1:12.8'],['Sinkhole descent','2:05.4'],['Cave 5 dive','']]],['SURFACE',[['Plane to cave 2','1:48.0'],['Yacht','']]],['ENDGAME',[['Megan fight','1:31.6'],['Lab run','0:58.2']]]];
+function hl(n,q){if(!q)return n;var o='',k=0,l=q.toLowerCase();for(var i=0;i<n.length;i++){if(k<l.length&&n[i].toLowerCase()==l[k]){o+='<span style="color:var(--yellow);font-size:inherit">'+n[i]+'</span>';k++}else o+=n[i]}return k==l.length?o:null}
+function list(sel,q){var h='<div class="find">'+(q?'<span style="color:#fff">'+q+'</span>':'Find')+'</div>';G.forEach(function(g){var r='';g[1].forEach(function(s){var n=hl(s[0],q);if(n===null)return;r+='<div class="sp'+(s[0]==sel?' sel':'')+'"><div>'+n+'</div><span>'+s[1]+'</span></div>'});if(r)h+='<div class="g" style="'+(h.indexOf('class="g"')<0?'margin-top:0':'')+'">'+g[0]+'</div>'+r});return h}
+function head(n,tag,go,rs){return '<div class="nm"><div>'+n+(tag?'<small>'+tag+'</small>':'')+'</div><div class="acts">'+(go?'<span><span>ENTER</span>GO</span>':'')+(rs?'<span class="y"><span>F7</span>RESTART</span>':'')+'</div></div>'}
+function pages(on,off){return '<div class="pg">'+['TIMES','EDIT','RECORDINGS','SHARE'].map(function(p){return '<span'+(p==on?' class="sel"':'')+(off&&off.indexOf(p)>=0?' style="color:#4a4a4a"':'')+'>'+p+'</span>'}).join('')+'</div>'}
+function tb(h,rows){return '<table><tr>'+h.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr>'+rows.map(function(r){return '<tr>'+r.map(function(c,i){var k='';if(typeof c!='string'){k=c[1];c=c[0]}return '<td'+(k?' class="'+k+'"':'')+'>'+c+'</td>'}).join('')+'</tr>'}).join('')+'</table>'}
+function er(k,v,x){return '<div class="er"><div>'+k+'</div><div class="v">'+v+(x?'<span class="x">&times;</span>':'')+'</div></div>'}
+function seg(a,on){return '<span class="seg">'+a.map(function(x){return '<span'+(x==on?' class="on"':'')+'>'+x+'</span>'}).join('')+'</span>'}
+var S={
+ times:function(){return [list('Cave 7 keycard'),head('Cave 7 keycard','',1,1)+pages('TIMES')+'<div class="two">'+tb(['','BEST','LAST',''],[['Rope',['0:18.2','gd'],'0:19.0',['+0.8','rd']],['Water',['0:44.9','gd'],'0:44.1',['-0.8','gn']],['Keycard','1:12.8','1:13.5',['+0.7','rd']]])+tb(['ATTEMPTS','',''],[['Today 00:14','1:13.5',['+0.7','rd']],['Today 00:12',['died','gr'],''],['Today 00:09',['1:12.8','gd'],['-1.4','gn']],['Yesterday','1:14.2',['+2.9','rd']],['Yesterday',['left','gr'],'']])+'</div><div class="hint">38 attempts, 21 finished</div>']},
+ run:function(){return [list('Any%'),head('Any%','FULL RUN',0,1)+pages('TIMES',['SHARE'])+'<div class="two">'+tb(['','BEST','LAST',''],[['Cave 2',['2:10.4','gd'],'2:12.0',['+1.6','rd']],['Keycard',['5:31.0','gd'],'5:29.8',['-1.2','gn']],['Sinkhole','9:02.7','9:05.1',['+2.4','rd']],['Megan','13:40.2','13:38.0',['-2.2','gn']],['End','14:32.1','14:36.9',['+4.8','rd']]])+tb(['ATTEMPTS','',''],[['Today 00:02','14:36.9',['+4.8','rd']],['Yesterday',['14:32.1','gd'],['-9.0','gn']],['Yesterday',['died','gr'],'']])+'</div><div class="hint">Practice times, never official</div>']},
+ tp:function(){return [list('Yacht'),head('Yacht','',1,0)+pages('EDIT',['TIMES','RECORDINGS'])+er('Name','Yacht')+er('Group','SURFACE')+er('Place','SET <span class="x" style="color:#fff">HERE</span>')+er('Start state','NONE <span class="x" style="color:#fff">SAVE HERE</span>')+er('Timed','<span class="ck"></span>')]},
+ edit:function(){return [list('Cave 7 keycard'),head('Cave 7 keycard','',1,1)+pages('EDIT')+er('Name','Cave 7 keycard')+er('Group','CAVES')+er('Place','SET <span class="x" style="color:#fff">HERE</span>')+er('Start state','SAVED <span class="x" style="color:#fff">SAVE HERE</span>')+er('Timed','<span class="ck on"></span>')
+  +'<div class="er in"><div>Start<span class="kd">FIRST INPUT</span></div><div class="v"></div></div><div class="er in"><div>Rope<span class="kd">ZONE</span></div><div class="v"><span class="x">&times;</span></div></div><div class="er in"><div>Water<span class="kd">ZONE</span></div><div class="v"><span class="x">&times;</span></div></div><div class="er in"><div>Keycard<span class="kd">ITEM</span></div><div class="v">END</div></div><div class="er in" style="color:var(--grey)"><div>+ &nbsp;Checkpoint here</div></div>'
+  +er('Zones','<span style="color:#fff">EDIT IN THE WORLD</span>')+er('Reload',seg(['QUICK','FULL'],'QUICK'))+er('','<span style="color:var(--grey)">DUPLICATE</span><span class="x">DELETE</span>')]},
+ rec:function(){return [list('Cave 7 keycard'),head('Cave 7 keycard','',1,1)+pages('RECORDINGS')+tb(['','TIME','GHOST',''],[['Today 00:09',['1:12.8','gd'],'<span class="ck on" style="margin:0"></span>',['&times;','gr']],[['Today 00:14','gd'],['1:13.5','gd'],'<span class="ck" style="margin:0"></span>',['&times;','gr']],['Yesterday','1:14.2','<span class="ck" style="margin:0"></span>',['&times;','gr']],['maks, from the site','1:10.9','<span class="ck" style="margin:0"></span>',['&times;','gr']]])+'<div class="acts" style="margin-top:26px"><span><span>ENTER</span>WATCH</span></div>']},
+ share:function(){return [list('Cave 7 keycard'),head('Cave 7 keycard','',1,1)+pages('SHARE')+er('On the site','NOT SHARED')+er('','<span style="color:var(--yellow)">UPLOAD</span>')+er('As a file','<span style="color:#fff">EXPORT</span><span class="x" style="color:#fff">IMPORT</span>')]},
+ find:function(){return [list('Cave 7 keycard','cav'),head('Cave 7 keycard','',1,1)+pages('TIMES')+'<div class="hint" style="margin-top:0">&nbsp;</div>']},
+ empty:function(){return ['<div class="find">Find</div>','<div style="font-size:24px;font-weight:500;color:var(--dim)">Stand where you want to practise<div class="acts" style="margin-top:18px;color:var(--yellow)"><span><span>F6</span>NEW SPOT HERE</span></div></div>']}
+};
+function show(s){if(!S[s])s='times';var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
+ document.getElementById('note').textContent=N[s];var r=S[s]();document.getElementById('ls').innerHTML=r[0];document.getElementById('pn').innerHTML=r[1]}
+function fit(){var w=document.getElementById('wrap'),k=w.clientWidth/1920;document.getElementById('stage').style.transform='scale('+k+')';w.style.height=(1080*k)+'px'}
+var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){show(this.getAttribute('data-s'))};
+window.onresize=fit;fit();show('times');
+</script>
+</body>
+</html>
