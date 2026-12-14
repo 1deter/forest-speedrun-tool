@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-277 prefixes from 1221 log calls.
+278 prefixes from 1228 log calls.
 
 ## `ActionReaders`
 
@@ -647,6 +647,19 @@ Meaning: The frame test on / off (Debug views, dev): 1 ms of work added every fr
 Written by DebugViewModule.cs; info.
 
 - info `Frame test: <..>.`
+
+## `Free timer`
+
+Meaning: The free (manual) timer in untimed play (T-0749): started, stopped, hidden, a split or an undo, by which key; hidden when a run or spot starts being timed, and its own keys refused meanwhile.
+Written by RunTimerModule.Free.cs, RunTimerModule.Splits.cs; info.
+
+- info `Free timer: <..> by the start / stop key.`
+- info `Free timer: <what> not taken, a run or spot is timed.`
+- info `Free timer: hidden, a run or spot is timed now.`
+- info `Free timer: last split taken back.`
+- info `Free timer: reset.`
+- info `Free timer: split <..> at <..>.`
+- info `Free timer: <..> by the show / hide key.`
 
 ## `Freecam`
 

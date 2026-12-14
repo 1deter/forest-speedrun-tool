@@ -215,8 +215,14 @@ namespace ForestOverlay.Modules
             // Held past the threshold into the attempt, red ring (T-0516).
             map.AddHeld("run.abort", KeyCode.LeftBracket, "Abort run", AbortRun, TimerMsNow, true);
             map.Add("run.cycleComparison", KeyCode.None, "Splits: next comparison", CycleComparison);
-            // Settings > Keys, TIMER's show / hide (T-0748): the timer of where you are, the splits panel.
-            map.Add("run.showTimer", KeyCode.None, "Show / hide the timer (the splits panel)", ToggleTimerShown);
+            // Settings > Keys, TIMER's show / hide (T-0748): the timer of where you are - the
+            // run's or spot's splits panel, else the free timer (T-0749).
+            map.Add("run.showTimer", KeyCode.None, "Show / hide the timer (the splits panel, else the free timer)", ToggleTimerShown);
+            // The free timer's own keys (T-0749), unbound: F8 / F9 / \ clashed with practice keys before.
+            map.Add("timer.toggle", KeyCode.None, "Free timer: start / stop", FreeStartStop);
+            map.Add("timer.reset", KeyCode.None, "Free timer: reset", FreeReset);
+            map.Add("timer.split", KeyCode.None, "Free timer: split", FreeSplit);
+            map.Add("timer.undoSplit", KeyCode.None, "Free timer: undo split", FreeUndoSplit);
         }
 
         /// The running timer in ms, -1 when none (run mode's chain).
@@ -519,6 +525,7 @@ namespace ForestOverlay.Modules
         public override void Tick()
         {
             RefreshSplits();
+            TickFree();
 
             if (Segment != null && SceneManager.GetActiveScene().buildIndex != ArmedScene) LeaveLevel();
             if (ArmSource == ArmSource.RunMode && !Ctx.Run.Active) RunModeEnded();

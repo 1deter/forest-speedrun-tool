@@ -249,7 +249,9 @@ The author's review of rev 1b (2026-12-13), applied in rev 2:
   runner and clutter), no unit mark.
 - The open-a-tab keys are a subheading, OVERLAY TABS, not a row that
   opens.
-- The free timer gets Undo split (start / stop is the pause). Not built.
+- The free timer gets Undo split (start / stop is the pause). Built in
+  T-0749 (author, 2026-12-13: build it): in untimed play SHOW / HIDE
+  steps it (start, stop, hide); its keys are unbound.
 - Game controls: a raw remap, key to key, never a key to a game action,
   and a key has one target (Q cannot act as E and R). This is T-0589;
   the page is KEY REMAPS. The add step is drawn two ways (in the row;

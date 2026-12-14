@@ -2028,3 +2028,13 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   board for every difficulty in game, as on speedrun.com, with its
   speedrun.com rows. A category with no speedrun.com source stays split
   by the picked difficulty (`RunsBoard.BoardDifficulty`).
+
+- **A free timer, on the timer key** (author, 2026-12-13, T-0749: "we do
+  build a free timer, obviously modeled against our existing timer. It's
+  just manual"). Where a run or spot is timed, the show / hide key is that
+  timer's (the splits panel); in untimed play the same key starts and
+  stops a manual timer, for quick timings without building a spot. Built:
+  hidden -> running from 0 -> stopped -> hidden on that key; start / stop,
+  reset, split, undo split as their own keys, unbound by default (the old
+  F8 / F9 / \\ clashed with practice keys); drawn at the splits panel's
+  place in its look; a timed run or spot hides it.

@@ -55,6 +55,7 @@ namespace ForestOverlay.Data
         {
             "run.startNewGame", "run.abort", "run.manualSplit", "run.cycleComparison", "run.closeResults",
             "run.replayCamera", "run.restartCheckpoint", "run.showTimer",
+            "timer.toggle", "timer.reset", "timer.split", "timer.undoSplit",
             "practice.goToSpot", "practice.saveSpot", "rec.toggle", "debug.freecam",
             "paint.paint", "paint.erase", "paint.undo",
             "panel.main", "ui.toggleAll", "ui.toggleInfo", "panel.search",
@@ -62,7 +63,8 @@ namespace ForestOverlay.Data
         private static readonly string[] LabelTexts =
         {
             "Start / restart the run", "Abort run", "Manual split / finish", "Next comparison", "Close the results",
-            "Replay camera", "Restart from checkpoint", "Show / hide the timer",
+            "Replay camera", "Restart from checkpoint", "Show / hide",
+            "Start / stop", "Reset", "Split", "Undo split",
             "Restart", "Save spot here", "Record / done", "Freecam",
             "Paint", "Erase", "Undo",
             "Open Forest Overlay", "Hide / show the HUD", "Hide / show the values", "Search",
