@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>ForestOverlay - Map and Views, mock (T-0712 system 8)</title>
-<!-- T-0712 system 8 (docs/ui-pass.md 8.5 Map, 8.6 Views), revision 2
-     (2026-12-14). A proposal.
+<!-- T-0712 system 8 (docs/ui-pass.md 8.5 Map, 8.6 Views), revision 3
+     (2026-12-14; MAP dropped for now by the author, a PREVIEW frame on every page). A proposal.
      VIEWS today: one page of ticks for the debug views. Proposed: three
      pages. WORLD = the views that draw the game's hidden shapes; RUN
      LINES = how the path of a run is drawn in the world (moved here from
@@ -152,7 +152,10 @@
   .emp{position:absolute;left:608px;top:200px;font-size:24px;font-weight:500}
 
   .vp{position:absolute;left:96px;top:250px;width:1640px;display:flex}
-  .vf{width:760px}.vf+.vf{margin-left:84px;position:relative}
+  .vf{width:500px}.vf+.vf{margin-left:84px;position:relative}
+  .vf.pv{width:472px}
+  .pvb{height:520px;background:#0d0f0d;border:1px solid var(--line);position:relative;overflow:hidden}
+  .sl i{width:120px!important}
   .vf+.vf:before{content:"";position:absolute;left:-42px;top:0;height:560px;width:1px;background:var(--line)}
   .vh{font-size:22px;font-weight:500;color:#fff;height:50px}
   .sl{display:flex;align-items:center;gap:16px}
@@ -174,9 +177,6 @@
   <button data-s="world">VIEWS: WORLD</button>
   <button data-s="lines">VIEWS: RUN LINES</button>
   <button data-s="replay">VIEWS: REPLAY</button>
-  <button data-s="map">MAP</button>
-  <button data-s="mapcave">MAP: CAVES</button>
-  <button data-s="mapnone">MAP: NOTHING PICKED</button>
 </div>
 <div class="note" id="note"></div>
 <div class="wrap" id="wrap"><div class="stage" id="stage">
@@ -189,7 +189,7 @@
 var N={
  world:"WORLD: the views that draw what the game hides. A colour square is the colour it is drawn in. Right: the biggest shapes on screen, each with HIDE, and what is hidden by name.",
  lines:"RUN LINES: how a run's path is drawn in the world, for every spot. LINES is the master tick. MORE LINES draws other runs beside the compared one.",
- replay:"REPLAY: what a replay shows and the camera it starts in. The keys that work while watching stay on the replay bar.",
+ replay:"REPLAY: what a replay shows and the camera it starts in. FIGURE is the player's own model, one to one. The keys that work while watching stay on the replay bar.",
  map:"MAP: every spot where it is. Solid = local, ring = online, yellow = picked; the pointer over a dot names it. Wheel zooms, drag pans, click picks, right click unpicks. Here an online spot is picked, so ENTER downloads it.",
  mapcave:"CAVES: the map underground, with the spots that are in a cave. Picking a cave spot on PRACTICE opens the map here. A local spot: ENTER opens it on PRACTICE, F7 restarts it.",
  mapnone:"Nothing picked: the legend only."
@@ -200,7 +200,7 @@ function ck(on){return '<span class="ck'+(on?' on':'')+'" style="margin:0"></spa
 function sl(p,n,off){return '<span class="sl"><i><b style="left:'+p+'%'+(off?';background:#555':'')+'"></b></i><u'+(off?' style="color:#6a6a6a"':'')+'>'+n+'</u></span>'}
 function sw(c){return '<span class="sw" style="background:'+c+'"></span>'}
 function key(k,w,y){return '<span'+(y?' class="y"':'')+'><span>'+k+'</span>'+w+'</span>'}
-function tabs(on){return ['PRACTICE','MAP','VIEWS','100%','SETTINGS','UPDATES'].map(function(t){return '<span'+(t==on?' class="sel"':'')+'>'+t+'</span>'}).join('')}
+function tabs(on){return ['PRACTICE','VIEWS','100%','SETTINGS','UPDATES'].map(function(t){return '<span'+(t==on?' class="sel"':'')+'>'+t+'</span>'}).join('')}
 function sub(on){return '<div class="sub">'+['WORLD','RUN LINES','REPLAY'].map(function(p){return '<span'+(p==on?' class="sel"':'')+'>'+p+'</span>'}).join('')+'</div>'}
 function tks(a){return '<span class="tk">'+a.map(function(x){return '<span><span class="ck'+(x[1]?' on':'')+'"></span>'+x[0]+'</span>'}).join('')+'</span>'}
 var DOTS=[[210,300,0],[300,250,0],[420,330,1],[520,420,1],[610,300,1],[660,520,1],[380,520,0],[470,600,2],[740,380,2],[560,210,0]];
@@ -209,13 +209,16 @@ function map(pick,cave){var d='';DOTS.forEach(function(p,i){if((!!cave)!=(p[2]==
  return '<div class="map"><svg width="980" height="760">'+land+d+'<polygon points="500,470 492,490 508,490" fill="#fff"/></svg><div class="mt">'+seg(['SURFACE','CAVES'],cave?'CAVES':'SURFACE')+'</div><div class="ma"><span>ISLAND</span><span>ON ME</span><span>ON SPOT</span></div></div>'}
 var dot=function(f,st){return '<svg width="14" height="14" style="margin-right:10px;vertical-align:-1px"><circle cx="7" cy="7" r="5" fill="'+f+'" stroke="'+st+'" stroke-width="2"/></svg>'};var LG='<div class="lg"><span>'+dot('#d0d0d0','#d0d0d0')+'LOCAL</span><span>'+dot('none','#d0d0d0')+'ONLINE</span><span>'+dot('#e3c300','#e3c300')+'PICKED</span><span><svg width="14" height="14" style="margin-right:10px;vertical-align:-1px"><polygon points="7,1 1,13 13,13" fill="#fff"/></svg>PLAYER</span></div>';
 function spot(n,g,rows){return '<div class="nm"><div>'+n+'<small>'+g+'</small></div></div><div class="hr"></div><div style="height:22px"></div><table><tr><th>SPLIT</th><th>BEST</th></tr>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td><td'+(r[2]?' class="gd"':'')+'>'+r[1]+'</td></tr>'}).join('')+'</table>'}
+function pv(svg){return '<div class="vf pv"><div class="vh">PREVIEW</div><div class="pvb"><svg width="472" height="520">'+svg+'</svg></div></div>'}
+var GR='<polygon points="0,520 472,520 330,210 150,210" fill="#141814"/><line x1="150" y1="210" x2="330" y2="210" stroke="#2a332a"/>';
+var FIG=function(x,y,k,c,o){return '<g transform="translate('+x+','+y+') scale('+k+')" fill="'+c+'" opacity="'+o+'"><circle cx="0" cy="-74" r="9"/><rect x="-11" y="-63" width="22" height="34" rx="4"/><rect x="-19" y="-61" width="7" height="30" rx="3"/><rect x="12" y="-61" width="7" height="30" rx="3"/><rect x="-10" y="-29" width="9" height="30" rx="3"/><rect x="1" y="-29" width="9" height="30" rx="3"/></g>'};
+var PVW=GR+'<rect x="60" y="250" width="120" height="150" fill="none" stroke="rgb(90,200,90)" stroke-width="2"/><polygon points="60,250 95,225 215,225 180,250" fill="none" stroke="rgb(90,200,90)" stroke-width="2"/><polygon points="180,250 215,225 215,375 180,400" fill="none" stroke="rgb(90,200,90)" stroke-width="2"/><rect x="270" y="300" width="150" height="110" fill="rgba(230,140,50,.10)" stroke="rgb(230,140,50)" stroke-width="2" stroke-dasharray="7 5"/><rect x="330" y="240" width="110" height="200" fill="#1c211c" stroke="#2f3a2f"/><text x="286" y="292" fill="rgb(230,140,50)" font-size="13" font-family="Montserrat,Segoe UI,Arial">CaveTrigger_07</text>';
+var PVL='<defs><linearGradient id="sp" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3a6cff"/><stop offset=".4" stop-color="#5ac85a"/><stop offset=".7" stop-color="#e3c300"/><stop offset="1" stop-color="#eb503c"/></linearGradient></defs>'+GR+'<path d="M150 520 C170 430 300 400 270 320 C255 270 235 240 240 215" fill="none" stroke="url(#sp)" stroke-width="5" opacity=".7"/><path d="M210 520 C215 450 250 420 245 380" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/><circle cx="270" cy="320" r="7" fill="#fff"/><text x="286" y="316" fill="#fff" font-size="15" font-family="Montserrat,Segoe UI,Arial">Rope</text><text x="286" y="336" fill="#fff" font-size="15" font-family="Montserrat,Segoe UI,Arial">0:18.2  <tspan fill="rgb(90,200,90)">-0.4</tspan></text>'+FIG(262,300,.75,'#e8e8e8',.55);
+var PVR=GR+'<rect x="300" y="250" width="120" height="120" fill="#1c211c" stroke="#2f3a2f"/><polygon points="290,250 360,205 430,250" fill="#1c211c" stroke="#2f3a2f"/>'+FIG(210,420,1.9,'#e8e8e8',.8);
 var S={
- world:function(){return ['VIEWS',sub('WORLD')+'<div class="vp"><div class="vf">'+er('Freecam','<span class="acts" style="font-size:18px;align-items:center"><span><span>NUM *</span></span>'+ck(0)+'</span>')+er(sw('rgb(90,200,90)')+'Colliders',ck(1))+er(sw('rgb(230,140,50)')+'Triggers',ck(0))+er('Wireframe',ck(0))+er('Behind scenery',seg(['HIDDEN','SHOWN'],'HIDDEN'))+er('Draw distance',sl(45,'60 m'))+er('Skip bigger than','<span style="display:flex;gap:18px;align-items:center">'+sl(25,'30 m')+ck(1)+'</span>')+'</div><div class="vf"><div class="vh" style="height:44px;display:flex;justify-content:space-between"><span>LARGEST DRAWN</span></div>'+er('CaveTrigger_07 <span class="kd">212 m</span>','<span style="color:#fff">HIDE</span>')+er('WaterVolume <span class="kd">140 m</span>','<span style="color:#fff">HIDE</span>')+er('EnemyZone_3 <span class="kd">96 m</span>','<span style="color:#fff">HIDE</span>')+'<div class="vh" style="margin-top:26px;height:44px">HIDDEN</div>'+er('TerrainBounds','<span class="x">&times;</span>')+er('OceanTrigger','<span class="x">&times;</span>')+'</div></div>','']},
- lines:function(){return ['VIEWS',sub('RUN LINES')+'<div class="vp"><div class="vf"><div class="vh" style="display:flex;justify-content:space-between"><span>LINES</span>'+ck(1)+'</div>'+er('Width',sl(30,'3'))+er('Opacity',sl(70,'70'))+er('Behind scenery',seg(['HIDDEN','FAINT','SEE-THROUGH'],'FAINT'))+'<div class="vh" style="margin-top:26px">THIS RUN</div>'+er('Live line',ck(1))+er('Keep after finish',ck(1))+er(sw('rgb(235,80,60)')+'Keep after fail',ck(0))+'</div><div class="vf"><div class="vh">COMPARED RUN</div>'+er('Colour','<span style="display:flex;gap:18px;align-items:center"><span style="display:inline-block;width:120px;height:8px;background:linear-gradient(90deg,#3a6cff,#5ac85a,#e3c300,#eb503c)"></span>'+seg(['ONE','BY SPEED'],'BY SPEED')+'</span>')+er('Next seconds only','<span style="display:flex;gap:18px;align-items:center">'+sl(25,'5')+ck(1)+'</span>')+er('Ghost',ck(1))+er('Checkpoints',seg(['OFF','DOTS','LABELS'],'LABELS'))+er('Label shows',tks([['TIME',1],['DELTA',1],['SEGMENT',0],['SPEED',0]]))+'<div class="vh" style="margin-top:26px">MORE LINES</div>'+er('Best',ck(0))+er('Last',ck(1))+er('Best segments',ck(0))+er('<span style="color:var(--grey)">+ &nbsp;Runner</span>','')+'</div></div>','']},
- replay:function(){return ['VIEWS',sub('REPLAY')+'<div class="vp"><div class="vf">'+er('Camera',seg(['CHASE','FIRST PERSON','TRAJECTORY','FREE'],'CHASE'))+er('Ghost',seg(['MARKER','FIGURE'],'FIGURE'))+er('Opacity',sl(80,'80'))+er('Buildings',ck(1))+er('Events',ck(0))+'</div></div>','']},
- map:function(){return ['MAP',map(8)+'<div class="mr">'+spot('Megan fight','ENDGAME',[['Phase 2','0:48.0',1],['Down','1:27.3',1]])+LG+'<div class="er" style="margin-top:26px"><div>Zones</div><div class="v">'+seg(['PICKED','ALL'],'PICKED')+'</div></div></div>',key('ENTER','DOWNLOAD',1)]},
- mapcave:function(){return ['MAP',map(4,1)+'<div class="mr">'+spot('Cave 7 keycard','CAVES',[['Rope','0:18.2',1],['Water','0:44.9',1],['Keycard','1:12.8',1]])+LG+'<div class="er" style="margin-top:26px"><div>Zones</div><div class="v">'+seg(['PICKED','ALL'],'PICKED')+'</div></div></div>',key('ENTER','OPEN')+key('F7','RESTART',1)]},
- mapnone:function(){return ['MAP',map(-1)+'<div class="mr">'+LG.replace('margin-top:26px','margin-top:0')+'<div class="er" style="margin-top:26px"><div>Zones</div><div class="v">'+seg(['PICKED','ALL'],'PICKED')+'</div></div></div>','']}
+ world:function(){return ['VIEWS',sub('WORLD')+'<div class="vp"><div class="vf">'+er('Freecam','<span class="acts" style="font-size:18px;align-items:center"><span><span>NUM *</span></span>'+ck(0)+'</span>')+er(sw('rgb(90,200,90)')+'Colliders',ck(1))+er(sw('rgb(230,140,50)')+'Triggers',ck(1))+er('Wireframe',ck(0))+er('Behind scenery',seg(['HIDDEN','SHOWN'],'HIDDEN'))+er('Draw distance',sl(45,'60 m'))+er('Skip bigger than','<span style="display:flex;gap:18px;align-items:center">'+sl(25,'30 m')+ck(1)+'</span>')+'</div><div class="vf"><div class="vh" style="height:44px;display:flex;justify-content:space-between"><span>LARGEST DRAWN</span></div>'+er('CaveTrigger_07 <span class="kd">212 m</span>','<span style="color:#fff">HIDE</span>')+er('WaterVolume <span class="kd">140 m</span>','<span style="color:#fff">HIDE</span>')+er('EnemyZone_3 <span class="kd">96 m</span>','<span style="color:#fff">HIDE</span>')+'<div class="vh" style="margin-top:26px;height:44px">HIDDEN</div>'+er('TerrainBounds','<span class="x">&times;</span>')+er('OceanTrigger','<span class="x">&times;</span>')+'</div>'+pv(PVW)+'</div>','']},
+ lines:function(){return ['VIEWS',sub('RUN LINES')+'<div class="vp"><div class="vf"><div class="vh" style="display:flex;justify-content:space-between"><span>LINES</span>'+ck(1)+'</div>'+er('Width',sl(30,'3'))+er('Opacity',sl(70,'70'))+er('Behind scenery',seg(['HIDDEN','FAINT','SEE-THROUGH'],'FAINT'))+'<div class="vh" style="margin-top:26px">THIS RUN</div>'+er('Live line',ck(1))+er('Keep after finish',ck(1))+er(sw('rgb(235,80,60)')+'Keep after fail',ck(0))+'</div><div class="vf"><div class="vh">COMPARED RUN</div>'+er('Colour','<span style="display:flex;gap:18px;align-items:center"><span style="display:inline-block;width:70px;height:8px;background:linear-gradient(90deg,#3a6cff,#5ac85a,#e3c300,#eb503c)"></span>'+seg(['ONE','BY SPEED'],'BY SPEED')+'</span>')+er('Next seconds only','<span style="display:flex;gap:18px;align-items:center">'+sl(25,'5')+ck(1)+'</span>')+er('Ghost',ck(1))+er('Checkpoints',seg(['OFF','DOTS','LABELS'],'LABELS'))+er('Label shows',tks([['TIME',1],['DELTA',1],['SPEED',0]]))+'<div class="vh" style="margin-top:26px">MORE LINES</div>'+er('Best',ck(0))+er('Last',ck(1))+er('Best segments',ck(0))+er('<span style="color:var(--grey)">+ &nbsp;Runner</span>','')+'</div>'+pv(PVL)+'</div>','']},
+ replay:function(){return ['VIEWS',sub('REPLAY')+'<div class="vp"><div class="vf">'+er('Camera','<span style="color:#fff;font-weight:600;letter-spacing:.05em;font-size:15px">CHASE &nbsp;&#9662;</span>')+er('Ghost',seg(['MARKER','FIGURE'],'FIGURE'))+er('Opacity',sl(80,'80'))+er('Buildings',ck(1))+er('Events',ck(0))+'</div><div class="vf"></div>'+pv(PVR)+'</div>','']}
 };
 function show(s){if(!S[s])s='world';var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
  document.getElementById('note').textContent=N[s];var r=S[s]();document.getElementById('tabs').innerHTML=tabs(r[0]);document.getElementById('body').innerHTML=r[1];document.getElementById('br').innerHTML=r[2]||''}
