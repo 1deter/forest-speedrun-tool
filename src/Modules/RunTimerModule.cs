@@ -949,9 +949,14 @@ namespace ForestOverlay.Modules
             // comparison: nothing, as before.
             // Placed on its own it is drawn in the timer's ahead / behind
             // colour (T-0757, mock T-0712-hud PLACED VALUES).
-            // A level 0.0 is neither (forest-ux I-0130): white.
+            // A level 0.0 is neither (forest-ux I-0130): white. The colour
+            // follows the shown one-decimal value (LiveDelta.Shown is already
+            // Round1; rounded again so it never depends on that).
             if (running && HasDelta && hud.Shows(DeltaLabel))
-                hud.Pair(DeltaLabel, HudDelta(), SplitStyles.Palette[(int)(_delta < 0f ? SplitColour.AheadGaining : _delta > 0f ? SplitColour.BehindLosing : SplitColour.None)]);
+            {
+                float shown = LiveDelta.Round1(_delta);
+                hud.Pair(DeltaLabel, HudDelta(), SplitStyles.Palette[(int)(shown < 0f ? SplitColour.AheadGaining : shown > 0f ? SplitColour.BehindLosing : SplitColour.None)]);
+            }
             else if (LiveDelta.ShowsNoValue(running, ReferenceKind, ReferenceAttempt != null, LiveDeltaNow) && hud.Shows(DeltaLabel))
                 hud.Pair(DeltaLabel, LiveDelta.NoValue);
             // Next waits for the first split (mock T-0712-hud, RUN START:
