@@ -232,7 +232,7 @@ After v1 (I-0084): an OBS source; mouse movement.
 | 4.3 HUD: the HUD-wide options and the value list | todo; overlaps Edit HUD, decide with 3 | T-0253 |
 | 4.4 Theme | todo; the menu and title line are fixed, so what a theme still changes is a design choice | T-0593 |
 | 4.5 Network, the runner name | todo | |
-| 4.6 Performance, Loads and savestates, Paint (practice file's folds) | todo, with 8 | |
+| 4.6 Performance, Loads and savestates, Paint (practice file's folds) | mock rev 1 with the author (`docs/mocks/T-0712-practice-settings.html`, not yet critiqued by forest-ux): the practice file adds three Settings pages. GAME (fast building, logs in the inventory with its cap, enemies after a restore, item caps as a list with a typed item picker; the old Inventory tab's rows), PERFORMANCE (a master tick, the fixes by area with a count that turns yellow when one is off, the picked area's fixes at the right), PAINT (dot size, clear this spot / all, asking first). Proposed: the diagnostics (game profiler, frame test, allocation tracker, memory census) move to the Dev build's Developer tab | |
 
 Mock: `docs/mocks/T-0712-settings.html` rev 5a (2026-12-13; rev 1a
 critiqued by forest-ux, revs 2 to 5a are the author's reviews applied).
@@ -364,7 +364,7 @@ after 1.0, once the UI work is done; no theme row, the plain look only
 | 8.4 Runs (practice): attempts, checkpoints, sources, run options, graph, recordings, replay (`Modules/PracticeRunModule`) | todo. Seven folds; a "Run mode: off" line that says nothing | I-0049, T-0583, T-0388 |
 | 8.5 Map (`Modules/MapModule`) | **dropped from the pass** (author, 2026-12-14: "kind of redundant, especially given the practice menu ... maybe later"); the MAP tab leaves the practice file's tab row for 1.0. A rev 2 mock of it is in git history (`docs/mocks/T-0712-views.html` at 6debd3af) | T-0255 |
 | 8.6 Views (`Modules/DebugViewModule`) | **accepted** (author, 2026-12-14: "the concept is good for now", the preview is a sample scene with the drawing code; isolating single shapes is an inbox idea for later), build task T-0763, mock rev 4 (`docs/mocks/T-0712-views.html`; author, 2026-12-14: every page gets a live PREVIEW frame, as Edit HUD shows its changes live - a sample scene drawn with the real drawing code that follows each change at once; the ghost FIGURE is to be the player's model one to one; the replay cameras stay as options). Three pages. WORLD (freecam with its bound key and state, colliders, triggers, wireframe, behind scenery, draw distance, skip bigger than, the largest drawn with HIDE and the hidden names). RUN LINES, moved from the practice Runs tab (a master tick, width, opacity, behind scenery; this run: live line, keep after finish / fail; compared run: colour with the speed gradient, next seconds only, ghost, checkpoints and what a label shows; more lines: best, last, best segments, a runner). REPLAY (camera, ghost look, opacity, buildings, events). For the build: the trajectory preview stays a Dev build view; checkpoint label stats and items need a filtered list; say why nothing is drawn (hidden count, over budget); dependent rows grey when their switch is off | |
-| 8.7 Inventory's practice rows (logs, item caps, fast build), Settings' practice folds (4.6) | todo | |
+| 8.7 Inventory's practice rows (logs, item caps, fast build), Settings' practice folds (4.6) | in the 4.6 mock (the GAME page) | |
 | 8.8 First open: a bare-bones default and a pick of features | todo, a design choice | T-0510, T-0309, I-0002 |
 
 ### 9. In-world modes
