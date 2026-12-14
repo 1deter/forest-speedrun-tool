@@ -195,6 +195,9 @@ namespace ForestOverlay.Modules
             bool held = PeekHeld;
             if (held && !_peeking) _nextRefresh = 0f;   // the freshest reading at the press
             bool refreshed = TickRefresh(now);
+            // Held with the tab closed: the blocks are read here, so a pick-up
+            // while the key is down updates the list (checker, T-0752).
+            if (held && refreshed) BuildBlocks();
             if (held && (!_peeking || (refreshed && _blocksVersion != _peekVersion))) BuildPeekView();
             if (!held) _peekView = null;
             _peeking = held;
@@ -535,7 +538,7 @@ namespace ForestOverlay.Modules
 
         private void BuildPeekView()
         {
-            _peekView = HundredLayout.BuildPeek(BuildBlocks(), 300);
+            _peekView = HundredLayout.BuildPeek(BuildBlocks(), _capNow);   // the tab's cap: each block in the same column as on the tab
             _peekVersion = _blocksVersion;
             _peekNum.text = _peekView.Left.ToString();
         }

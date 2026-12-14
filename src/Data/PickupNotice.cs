@@ -56,10 +56,9 @@ namespace ForestOverlay.Data
         public void Clear() { _last = -1000f; Plus = 0; }
     }
 
-    /// When a rising count is a pick-up and not a load, a restore or the
-    /// first reading after a save loads (T-0752): the player must have been
-    /// in the world for Settle seconds and no restore ended within RestoreQuiet.
-    /// Until then the module only takes its baseline.
+    /// One source's found flags (the item list, the nature guide, the
+    /// passengers, the to-do list): its first reading after a Reset is a
+    /// silent baseline, then a flag turning on is a find (T-0752).
     public sealed class PickupSource
     {
         private bool[] _prev = new bool[0];
@@ -88,6 +87,10 @@ namespace ForestOverlay.Data
         }
     }
 
+    /// When a rising count is a pick-up and not a load, a restore or the
+    /// first reading after a save loads (T-0752): the player must have been
+    /// in the world for Settle seconds and no restore ended within RestoreQuiet.
+    /// Until then the module only takes its baseline.
     public sealed class PickupGate
     {
         public const float Settle = 5f;
