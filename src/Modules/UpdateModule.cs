@@ -34,7 +34,7 @@ namespace ForestOverlay.Modules
         // in Tick when the checker changes, never in DrawTab.
         private string _messageShown, _latestShown, _notesShown;
         private UpdateChecker.Status _stateShown = (UpdateChecker.Status)(-1);
-        private bool _gaveUpShown, _retriesShown;
+        private bool _gaveUpShown, _retriesShown, _lastDownloadShown;
         private UpdateLine _line;
         private readonly GUIContent _headline = new GUIContent("");
         private readonly GUIContent _tagText = new GUIContent("");
@@ -50,6 +50,11 @@ namespace ForestOverlay.Modules
         private bool _startupSkipped;
         // The download's retries ran out (GiveUpRetrying): its message is the reason.
         private bool _gaveUp;
+        // The last request was the download (a failure is NOT INSTALLED), not a re-check (NOT CHECKED).
+        private bool _lastDownload;
+        // The notes apply but say nothing: one grey line says so.
+        private bool _noNotes;
+        private static readonly GUIContent NoNotesText = new GUIContent(UpdateView.NoNotes);
 
         public override void Initialise(ModuleContext ctx)
         {
@@ -199,7 +204,7 @@ namespace ForestOverlay.Modules
             bool retries = _publishRetries < PublishRetryLimit;
             if (_checker.State == _stateShown && ReferenceEquals(_checker.Message, _messageShown) &&
                 ReferenceEquals(_checker.LatestVersion, _latestShown) && ReferenceEquals(_checker.ReleaseNotes, _notesShown) &&
-                _gaveUp == _gaveUpShown && retries == _retriesShown) return;
+                _gaveUp == _gaveUpShown && retries == _retriesShown && _lastDownload == _lastDownloadShown) return;
 
             bool notesChanged = !ReferenceEquals(_checker.ReleaseNotes, _notesShown) || !ReferenceEquals(_checker.LatestVersion, _latestShown);
             _stateShown = _checker.State;
@@ -208,9 +213,11 @@ namespace ForestOverlay.Modules
             _notesShown = _checker.ReleaseNotes;
             _gaveUpShown = _gaveUp;
             _retriesShown = retries;
+            _lastDownloadShown = _lastDownload;
 
             string installed = OverlayPlugin.PluginVersion;
-            bool newer = _latestShown != null && ReleaseJson.CompareVersions(_latestShown, installed) > 0;
+            bool newer = _latestShown != null && ReleaseJson.CompareVersions(_latestShown, installed) > 0 &&
+                         (_stateShown != UpdateChecker.Status.Failed || _lastDownload);
             _line = UpdateView.Of(PhaseOf(_stateShown), newer, UpdaterInstaller.Installed,
                                   _startupSkipped && _stateShown == UpdateChecker.Status.Idle,
                                   _gaveUp && _stateShown == UpdateChecker.Status.UpdateAvailable, retries);
@@ -223,7 +230,9 @@ namespace ForestOverlay.Modules
 
             if (!notesChanged) return;
             // What the update brings, or what the installed version changed.
-            List<ChangeLine> lines = ChangeLines.Parse(UpdateView.NotesApply(_latestShown, installed) ? _notesShown : null);
+            bool apply = UpdateView.NotesApply(_latestShown, installed);
+            List<ChangeLine> lines = ChangeLines.Parse(apply ? _notesShown : null);
+            _noNotes = apply && lines.Count == 0;
             _lineTag = new GUIContent[lines.Count];
             _lineText = new GUIContent[lines.Count];
             _lineH = new float[lines.Count];
@@ -258,6 +267,7 @@ namespace ForestOverlay.Modules
                     if (Ctx.Runner == null) return;
                     Ctx.Log.LogInfo("Update: check for updates (" + by + ").");
                     _gaveUp = false;
+                    _lastDownload = false;
                     _publishRetries = 0;
                     _nextPublishRetry = 0f;
                     Ctx.Runner.StartCoroutine(StartCheck());
@@ -267,11 +277,14 @@ namespace ForestOverlay.Modules
                     if (Ctx.Runner == null) return;
                     Ctx.Log.LogInfo("Update: download v" + _checker.LatestVersion + " (" + by + (_line.Action == UpdateAction.TryAgain ? ", again" : "") + ").");
                     _gaveUp = false;
+                    _lastDownload = true;
                     _downloadRetries = 0;
                     _nextDownloadRetry = 0f;
                     Ctx.Runner.StartCoroutine(_checker.Download(Ctx.PluginPath));
                     break;
                 case UpdateAction.Restart:
+                    if (RunGoing && !_confirmSwitch) { OpenRestartBox(); return; }
+                    _confirmSwitch = false;
                     Ctx.Log.LogInfo("Update: restarting the game to install v" + _checker.LatestVersion + " (" + by + ").");
                     try { Relaunch(); }
                     catch (System.Exception ex)
@@ -349,8 +362,31 @@ namespace ForestOverlay.Modules
             return _notLoadedText.text.Length > 0;
         }
 
+        // RESTART TO INSTALL in a run or with the timer going asks first, in the switch's box (T-0760 review).
+        private static readonly GUIContent RestartGo = new GUIContent("RESTART");
+        private bool _boxRestart;
+
+        private void OpenRestartBox()
+        {
+            _boxRestart = true;
+            _boxTitle.text = "Restart to install " + _headline.text;
+            _boxLines.text = "The game restarts";
+            _boxGo.text = RestartGo.text;
+            _boxLinesForW = -1f;
+            _confirmSwitch = true;
+            Ctx.Log.LogInfo("Update: restart box opened, a run or the timer is going.");
+        }
+
+        // The box's ENTER / click.
+        private void BoxGoes(string by)
+        {
+            if (_boxRestart) DoAction(by);
+            else StartSwitch();
+        }
+
         private void OpenSwitch()
         {
+            _boxRestart = false;
             _switchErrorText.text = "";
             _boxToRace = !RunToolLoaded;
             _boxDownload = !_boxToRace && PackNeedsDownload();
@@ -365,7 +401,8 @@ namespace ForestOverlay.Modules
         private void CloseSwitch(string by)
         {
             _confirmSwitch = false;
-            Ctx.Log.LogInfo("Profile switch: box closed (" + by + "), nothing changed.");
+            if (_boxRestart) Ctx.Log.LogInfo("Update: restart box closed (" + by + "), nothing changed.");
+            else Ctx.Log.LogInfo("Profile switch: box closed (" + by + "), nothing changed.");
         }
 
         private void StartSwitch()
@@ -444,7 +481,7 @@ namespace ForestOverlay.Modules
             // a text box elsewhere keeps its keys
             if (GUIUtility.keyboardControl != 0 && GUI.GetNameOfFocusedControl().Length > 0) return;
             e.Use();
-            if (_confirmSwitch) { if (!_switching) StartSwitch(); return; }
+            if (_confirmSwitch) { if (!_switching) BoxGoes("Enter"); return; }
             DoAction("Enter");
         }
 
@@ -510,6 +547,12 @@ namespace ForestOverlay.Modules
             float tagEnd = tagX + _tagW;
 
             float cy = y + HeadH * 0.5f;
+            float aw = _capW + 12f + _actW + 2f;
+            float need = _line.Action == UpdateAction.Bar ? 120f : aw;
+            // a narrow column (4:3): the action goes under the version line, at the left
+            bool under = _line.Action != UpdateAction.None && tagEnd + 28f + need > x + colW;
+            float ax = x + colW - aw;
+            if (under) { y += HeadH; cy = y + HeadH * 0.5f; tagEnd = x - 28f; ax = x; }
             if (_line.Action == UpdateAction.Bar)
             {
                 float bx = tagEnd + 28f, bw = Mathf.Max(0f, x + colW - bx);
@@ -518,8 +561,7 @@ namespace ForestOverlay.Modules
             }
             else if (_line.Action != UpdateAction.None)
             {
-                float aw = _capW + 12f + _actW + 2f;
-                Rect r = new Rect(x + colW - aw, y + 4f, aw, HeadH - 8f);
+                Rect r = new Rect(ax, y + 4f, aw, HeadH - 8f);
                 bool hot = MenuRows.Hot(r);
                 Color tint = hot ? MenuRows.Hover : _line.ActionYellow ? MenuRows.Yellow : MenuRows.White;
                 MenuRows.KeyCap(r.x, cy, EnterText, tint);
@@ -531,7 +573,9 @@ namespace ForestOverlay.Modules
             if (_reasonText.text.Length > 0)
             {
                 if (_reasonForW != colW) { _reasonForW = colW; _reasonH = WinPx.CalcHeight(MenuRows.Wrap(ReasonSize), _reasonText, colW); }
-                Grey(new Rect(x, y, colW, _reasonH), _reasonText, ReasonSize);
+                // the by-hand install steps must be read to finish: dim, not grey
+                Tinted(new Rect(x, y, colW, _reasonH), _reasonText, ReasonSize,
+                       _stateShown == UpdateChecker.Status.Staged ? MenuRows.Dim : MenuRows.Grey);
                 y += _reasonH + 2f;
             }
             y += 14f;
@@ -551,13 +595,13 @@ namespace ForestOverlay.Modules
             if (PackNotLoaded())
             {
                 if (_notLoadedForW != colW) { _notLoadedForW = colW; _notLoadedH = WinPx.CalcHeight(MenuRows.Wrap(ReasonSize), _notLoadedText, colW); }
-                Grey(new Rect(x, y, colW, _notLoadedH), _notLoadedText, ReasonSize);
+                Tinted(new Rect(x, y, colW, _notLoadedH), _notLoadedText, ReasonSize, MenuRows.Grey);
                 y += _notLoadedH + 4f;
             }
             if (_switchErrorText.text.Length > 0)
             {
                 if (_switchErrForW != colW) { _switchErrForW = colW; _switchErrH = WinPx.CalcHeight(MenuRows.Wrap(ReasonSize), _switchErrorText, colW); }
-                Grey(new Rect(x, y, colW, _switchErrH), _switchErrorText, ReasonSize);
+                Tinted(new Rect(x, y, colW, _switchErrH), _switchErrorText, ReasonSize, MenuRows.Red);
             }
         }
 
@@ -578,10 +622,9 @@ namespace ForestOverlay.Modules
             if (MenuRows.Click(r)) OpenSwitch();
         }
 
-        private static void Grey(Rect r, GUIContent c, int size)
+        private static void Tinted(Rect r, GUIContent c, int size, Color g)
         {
             Color was = GUI.color;
-            Color g = MenuRows.Grey;
             GUI.color = new Color(g.r, g.g, g.b, g.a * was.a);
             WinPx.Label(r, c, MenuRows.Wrap(size));
             GUI.color = was;
@@ -591,6 +634,7 @@ namespace ForestOverlay.Modules
         private void DrawNotes(float x, float w, float h)
         {
             int n = _lineText.Length;
+            if (_noNotes && n == 0) { MenuRows.Text(new Rect(x, 0f, w, 20f), NoNotesText, NoteSize, TextAnchor.MiddleLeft, MenuRows.Grey, false); return; }
             if (n == 0 || w <= TagW + 20f || h <= 0f) return;
             float tw = w - TagW;
             if (_linesForW != w || _linesForK != WinPx.K)
@@ -692,7 +736,7 @@ namespace ForestOverlay.Modules
             Color gt = MenuRows.Hot(go) ? MenuRows.Hover : MenuRows.Yellow;
             MenuRows.KeyCap(go.x, y + 13f, EnterText, gt);
             MenuRows.Text(new Rect(go.x + _capW + 12f, y, gw + 2f, 26f), _boxGo, ActSize, TextAnchor.MiddleLeft, gt, false);
-            if (MenuRows.Click(go)) { StartSwitch(); return; }
+            if (MenuRows.Click(go)) { BoxGoes("click"); return; }
             // a click in the box that hits nothing is the box's
             Event e = Event.current;
             if (e != null && e.type == EventType.MouseDown && box.Contains(WinPx.Mouse)) e.Use();

@@ -91,6 +91,8 @@ namespace ForestOverlay.Tests
             Assert.Equal(UpdateAction.None, Of(UpdatePhase.Publishing, newer: true).Action);
             Assert.Equal(UpdateAction.Check, Of(UpdatePhase.Publishing, newer: true, retries: false).Action);
             Assert.Equal(UpdateAction.TryAgain, Of(UpdatePhase.Retry, newer: true).Action);
+            Assert.Equal(UpdateView.StillPublishing, Of(UpdatePhase.Publishing, newer: true).Reason);
+            Assert.Equal(UpdateView.StillPublishing, Of(UpdatePhase.Retry, newer: true).Reason);
         }
 
         [Fact]
@@ -106,7 +108,9 @@ namespace ForestOverlay.Tests
         {
             Assert.Equal("The download does not match the release",
                 UpdateView.Reason("v0.24.470 not installed: the download does not match the release", "0.24.470"));
-            Assert.Equal("Network error: 404", UpdateView.Reason("network error: 404", null));
+            Assert.Equal(UpdateView.NoConnection, UpdateView.Reason("network error: Cannot resolve destination host", null));
+            Assert.Equal(UpdateView.NoConnection, UpdateView.Reason("timed out", null));
+            Assert.Equal("No release published yet", UpdateView.Reason("no release published yet", null));
             Assert.Equal("Close the game, delete x", UpdateView.Reason("v1.0.0 downloaded - close the game, delete x", "1.0.0"));
             Assert.Equal("", UpdateView.Reason(null, "1.0.0"));
         }

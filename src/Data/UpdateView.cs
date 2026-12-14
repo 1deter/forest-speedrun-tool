@@ -28,8 +28,12 @@ namespace ForestOverlay.Data
             Downloaded = "DOWNLOADED", Waiting = "WAITING", NotChecked = "NOT CHECKED", Checking = "CHECKING",
             NotInstalled = "NOT INSTALLED";
         public const string StartupOff = "Startup check is off";
+        public const string NoConnection = "No connection";
+        public const string StillPublishing = "Still being published, trying again shortly";
+        public const string NoNotes = "No changelog for this version";
 
-        /// `newer`: a release newer than the installed one is known.
+        /// `newer`: a release newer than the installed one is known (for
+        /// Failed: and the last request was its download, not a re-check).
         /// `installer`: the patcher that installs on restart is there.
         /// `startupOff`: Settings' startup check was off and nothing was asked yet.
         /// `gaveUp`: the automatic retries stopped (the message says why).
@@ -57,6 +61,7 @@ namespace ForestOverlay.Data
                 case UpdatePhase.Publishing:
                     l.ShowLatest = true; l.Tag = Waiting;
                     l.Action = publishRetriesLeft ? UpdateAction.None : UpdateAction.Check;
+                    if (publishRetriesLeft) l.Reason = StillPublishing;
                     break;
                 case UpdatePhase.Downloading:
                     l.ShowLatest = true; l.Tag = Downloading; l.Action = UpdateAction.Bar;
@@ -64,6 +69,7 @@ namespace ForestOverlay.Data
                 case UpdatePhase.Retry:
                     // the file is listed but not served yet: retried by itself, or by hand now
                     l.ShowLatest = true; l.Tag = Waiting; l.Action = UpdateAction.TryAgain;
+                    l.Reason = StillPublishing;
                     break;
                 case UpdatePhase.Staged:
                     l.ShowLatest = true; l.Tag = Downloaded;
@@ -99,6 +105,9 @@ namespace ForestOverlay.Data
         {
             if (string.IsNullOrEmpty(message)) return "";
             string s = message.Trim();
+            // the request never got an answer: plain words, the detail is in the log
+            if (s.StartsWith("network error", System.StringComparison.Ordinal) || s == "timed out" ||
+                s.StartsWith("request failed", System.StringComparison.Ordinal)) return NoConnection;
             if (!string.IsNullOrEmpty(latest))
             {
                 string v = "v" + latest;
