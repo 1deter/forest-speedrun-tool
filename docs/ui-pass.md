@@ -336,9 +336,9 @@ after 1.0, once the UI work is done; no theme row, the plain look only
 | Frame | State | Tasks, mocks |
 |---|---|---|
 | 6.1 The one-time send question and the problem-report question (`Modules/RunUploadModule`, `Modules/ProblemReportModule`) | todo. The send question is a compact dialog in the menu's style | T-0498, T-0457, T-0549, I-0065 |
-| 6.2 On-screen notices (`Core/Notice`) | todo; every action answers where it was clicked | T-0513 |
-| 6.3 The update notice and the practice-file version notice | todo | |
-| 6.4 Run start errors | todo | T-0543 |
+| 6.2 On-screen notices (`Core/Notice`) | mock rev 2 with the author (`docs/mocks/T-0712-notices.html`): one line at the top centre on a dark strip, up to three parts in a fixed order: what happened in white capitals, the reason or what to do in grey, a key cap + word when a key goes straight there. A wide left edge says the kind: none = it happened, red = it did not (and the words say NOT), yellow = something waits. No running-out bar, it fades; up to three stack, newest lowest; the same notice again replaces itself; a plain one leaves first when a fourth arrives. A click in a menu answers beside the control, never with a notice (copy link, a category click in a run). For the build (forest-ux, 2026-12-14): a reason table for every *Run not started* cause that keeps what to do; the cap shows the bound key and F2 opens on the named tab while the notice shows; a max width with a wrap for dynamic text (the game's own failure text stays); durations by kind; the pinned hold-to-restart line keeps a slot; a plain sentence stays allowed for texts with no short form (live code, Dev build lines); practice-file notices are rewritten with system 8; check the title screen and a HUD panel placed top centre in game | T-0513 |
+| 6.3 The update notice and the practice-file version notice | in the 6.2 mock: *V0.24.470 AVAILABLE [F2] UPDATES* and *PRACTICE FILE DOWNLOADED, restart the game to use it* (yellow, no cap: a restart is not a key) | |
+| 6.4 Run start errors | in the 6.2 mock: red *RUN NOT STARTED* + the cause or the next step in grey | T-0543 |
 
 ### 7. The game's own screens
 

@@ -4,15 +4,16 @@
 <meta charset="utf-8">
 <title>ForestOverlay - notices, mock (T-0712 system 6)</title>
 <!-- T-0712 system 6 (docs/ui-pass.md 6.2 notices, 6.3 update and practice
-     file notices, 6.4 run start errors), revision 1 (2026-12-14). A proposal.
+     file notices, 6.4 run start errors), revision 2 (2026-12-14). A proposal.
      Today: a card slides down at the top centre with a full sentence
      ("Run not started - another start is already running.", "Update v... is
      out - F2 -> Updates") and a yellow bar that runs out under it.
      Proposed: one line in three parts, each optional but in this order:
      WHAT happened in a few white capitals; the reason or detail after it
      in grey; a key cap when there is something to press. A thin edge at
-     the left says the kind: none = it happened, red = it did not, yellow =
-     something to do. No running-out bar; it fades. Up to three stack,
+     the left says the kind: none = it happened, red = it did not (and the
+     words say NOT), yellow = something waits for you. A key cap shows the
+     bound key and goes straight there. No running-out bar; it fades. Up to three stack,
      newest lowest. Same place as today, top centre. In a menu, a click
      answers beside the control (T-0513), not with a notice.
      6.1 (the first-start box) is drawn in T-0712-settings.html. -->
@@ -32,11 +33,11 @@
   .title{position:absolute;left:10px;top:9px;font-weight:500;font-size:20px}
   .title .v{color:#b9b9b9;font-size:15px;margin-left:12px}
   .ns{position:absolute;left:0;right:0;top:34px;display:flex;flex-direction:column;align-items:center;gap:6px}
-  .nt{display:flex;align-items:center;gap:16px;background:rgba(0,0,0,.78);height:44px;padding:0 20px;font-size:20px;font-weight:500;white-space:nowrap;border-left:3px solid transparent}
+  .nt{display:flex;align-items:center;gap:16px;background:rgba(0,0,0,.78);height:44px;padding:0 20px;font-size:20px;font-weight:500;white-space:nowrap;border-left:6px solid transparent;max-width:1150px}
   .nt.r{border-left-color:var(--red)} .nt.y{border-left-color:var(--yellow)}
   .nt b{font-weight:600;letter-spacing:.04em}
-  .nt i{font-style:normal;color:var(--grey);font-size:18px}
-  .nt .k{border:1px solid #888;font-size:12px;padding:3px 7px;color:var(--dim);letter-spacing:.06em;margin-right:-6px}
+  .nt i{font-style:normal;color:#b4b4b4;font-size:18px}
+  .nt .k{border:1px solid #888;font-size:14px;padding:3px 8px;color:var(--dim);letter-spacing:.06em;margin-right:-6px}
   .old{position:absolute;left:50%;top:28px;transform:translateX(-50%);width:520px;background:rgba(20,20,20,.92);border:1px solid #333;padding:10px 14px 16px;font-size:16px;line-height:22px}
   .old u{position:absolute;left:8px;bottom:6px;height:2px;width:60%;background:var(--yellow)}
   .lst{position:absolute;left:96px;top:70px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
@@ -64,21 +65,21 @@
 var N={
  old:"Today: a card with a sentence and a bar that runs out.",
  did:"Something happened: a few white capitals, and the detail after them in grey when there is one.",
- not:"Something did not happen: a red edge, and the reason in grey.",
- todo:"Something to do: a yellow edge and the key to press.",
- stack:"Up to three at once, newest lowest; each fades on its own. No running-out bar.",
- all:"The run file's notices in the new form. Three parts in a fixed order: what, why, key."
+ not:"Something did not happen: a red edge, the words say NOT, and the grey part is what to do about it.",
+ todo:"Something waits for you: a yellow edge and the key that goes straight to it. F2 opens the window on that tab while the notice shows.",
+ stack:"Up to three at once, newest lowest; each fades on its own. The same notice again replaces itself, and a plain one leaves first when a fourth arrives.",
+ all:"The run file's notices in the new form. Three parts in a fixed order: what, then why or what to do, then a key. A click in a menu answers beside the button instead (copying a link, picking a category in a run)."
 };
 function n(kind,what,why,key){return '<div class="nt '+(kind||'')+'"><b>'+what+'</b>'+(why?'<i>'+why+'</i>':'')+(key?'<span class="k">'+key[0]+'</span><b>'+key[1]+'</b>':'')+'</div>'}
 var S={
- did:[n('','RUN ABORTED','kept as an unfinished attempt')],
- not:[n('r','RUN NOT STARTED','another start is running')],
+ did:[n('','RUN ABORTED','back at the title screen, kept as unfinished')],
+ not:[n('r','RUN NOT STARTED','pick a difficulty first')],
  todo:[n('y','V0.24.470 AVAILABLE','',['F2','UPDATES'])],
- stack:[n('','LINK COPIED'),n('','CATEGORIES UPDATED','from the next attempt'),n('y','2 PROBLEM REPORTS HELD','',['F2','RUNS'])]
+ stack:[n('','COMPARE TO','personal best'),n('','CATEGORIES UPDATED','from the next attempt'),n('y','2 PROBLEM REPORTS WAITING','',['F2','RUNS'])]
 };
-var ALL='<h2>IT HAPPENED</h2>'+n('','RUN ABORTED','kept as an unfinished attempt')+n('','RUN OVER','the next run starts a new game')+n('','LINK COPIED')+n('','CATEGORIES UPDATED','from the next attempt')+n('','COMPARING TO','your personal best')
- +'<h2>IT DID NOT</h2>'+n('r','RUN NOT STARTED','another start is running')+n('r','RUN NOT STARTED','the save could not be loaded')+n('r','RUN IN PROGRESS','end it to change category')+n('r','BORDERLESS NOT APPLIED','the game refused the window size')+n('r','NOTHING TO UNDO')
- +'<h2>SOMETHING TO DO</h2>'+n('y','V0.24.470 AVAILABLE','',['F2','UPDATES'])+n('y','PRACTICE FILE UPDATED','',['F2','RESTART TO LOAD'])+n('y','2 PROBLEM REPORTS HELD','',['F2','RUNS'])+n('y','IN A RUN','the overlay opens over the pause menu',['ESC','FIRST']);
+var ALL='<h2>IT HAPPENED</h2>'+n('','RUN ABORTED','back at the title screen, kept as unfinished')+n('','RUN ABORTED','the next run starts a new game')+n('','RUN OVER','the next run starts a new game')+n('','CATEGORIES UPDATED','from the next attempt')+n('','COMPARE TO','personal best')
+ +'<h2>IT DID NOT</h2>'+n('r','RUN NOT STARTED','another start is running')+n('r','RUN NOT STARTED','pick a difficulty first')+n('r','RUN NOT STARTED','no categories yet, no connection')+n('r','RUN NOT STARTED','the practice file is loaded')+n('r','RUN NOT STARTED','restart the game')+n('r','WINDOW NOT OPENED','pause first',['ESC','PAUSE'])+n('r','BORDERLESS NOT APPLIED','the reason Windows gave')
+ +'<h2>SOMETHING TO DO</h2>'+n('y','V0.24.470 AVAILABLE','',['F2','UPDATES'])+n('y','PRACTICE FILE DOWNLOADED','restart the game to use it')+n('y','2 PROBLEM REPORTS WAITING','',['F2','RUNS']);
 function show(s){if(!N[s])s='old';var q=function(i){return document.getElementById(i)};var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
  q('note').textContent=N[s];q('old').className='old'+(s=='old'?'':' hide');q('ns').innerHTML=S[s]?S[s].join(''):'';q('lst').className='lst'+(s=='all'?'':' hide');q('lst').innerHTML=s=='all'?ALL:'';q('stage').className='stage'+(s=='all'?' blk':'');q('ttl').className='title ol'+(s=='all'?' hide':'')}
 function fit(){var w=document.getElementById('wrap'),k=w.clientWidth/1920;document.getElementById('stage').style.transform='scale('+k+')';w.style.height=(1080*k)+'px'}
