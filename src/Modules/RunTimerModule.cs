@@ -964,21 +964,10 @@ namespace ForestOverlay.Modules
             if (running && Run.Splits.Count > 0)
             {
                 // The comparison's time at the next split, as the mock (T-0757);
-                // with no time there, which checkpoint is next as before.
+                // no time there: hidden until there is one (author, 2026-12-14,
+                // I-0128: no n/total, no dash).
                 float nextAt = PlacedRow.NextCompare(Times, ComparisonSplits());
                 if (!float.IsNaN(nextAt)) hud.Pair("Next", HudNextTime(nextAt));
-                else if (Run.Sequence.OnlyEndLeft) hud.Pair("Next", "finish");
-                else
-                {
-                    int next = Run.Sequence.Next, of = Segment.Checkpoints.Count;
-                    if (next != _hudNextAt || of != _hudNextOf || _hudNext == null)
-                    {
-                        _hudNextAt = next;
-                        _hudNextOf = of;
-                        _hudNext = (next + 1) + "/" + of;   // the number alone: "Next" is the heading (T-0739)
-                    }
-                    hud.Pair("Next", _hudNext);
-                }
             }
             // Built only when shown (off by default): a string a refresh.
             if (running) { if (hud.Shows(LrtLabel)) hud.Pair(LrtLabel, ClockText.Clock(Run.Recorder.Lrt)); }
@@ -1020,8 +1009,7 @@ namespace ForestOverlay.Modules
 
         // The HUD's texts that only change with the run's state, kept until
         // they do (the HUD refreshes ten times a second).
-        private string _hudNext, _hudLast;
-        private int _hudNextAt = -1, _hudNextOf = -1;
+        private string _hudLast;
         private float _hudLastFor = float.NaN;
 
         // Made when the shown value moves (4 times a second at most).

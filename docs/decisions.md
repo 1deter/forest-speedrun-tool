@@ -379,6 +379,12 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   extra game bindings go back to their defaults; online choices, the
   runner's name and id and the runs stay; the old profiles are kept in
   `hud-before-fresh-slate` (T-0756, `Data/FreshSlate`).
+  A placed Next split is the comparison's time at the next split; where
+  the comparison has no time there it is hidden, no n / total and no dash,
+  and comes back by itself once there is a time (author, 2026-12-14,
+  I-0128: "Maybe it's better if it just doesn't show deltas (hides them)
+  on a comparison that doesn't have times"; T-0757). The live delta's
+  dash off the path (T-0758) is another case and stays.
 - **The Map tab is a minor view, kept for now** (author, 2026-10-11, T-0332):
   it mostly repeats the Practice tab as a picture, so it stays without
   growing: no comparison line or ghost on it (redundant; only 100% might
