@@ -1,6 +1,7 @@
 using BepInEx.Configuration;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace ForestOverlay.Modules
@@ -29,35 +30,32 @@ namespace ForestOverlay.Modules
         private UpdateChecker _checker;
         private bool _autoOpened;
 
-        // Built in Tick when the checker's text changes, never in DrawTab.
-        private readonly GUIContent _statusText = new GUIContent("");
-        private readonly GUIContent _downloadText = new GUIContent("Download");
-        private string _messageShown, _latestShown;
-        // The latest release is this build or older (a Dev build ahead of
-        // stable): no greyed "Download <older>" button (I-0050).
-        private bool _nothingNewer;
-
-        // The latest release's changelog: what an update brings, or - once
-        // installed - what this version changed (author's request).
-        private readonly GUIContent _notesHeading = new GUIContent("");
-        private readonly GUIContent _notesText = new GUIContent("");
-        private string _notesShown;
-        private Vector2 _notesScroll;
-        private float _notesHeight;
-        private string _autoInstallLabel = "";
+        // The tab's view (T-0760, docs/mocks/T-0712-updates.html rev 5): built
+        // in Tick when the checker changes, never in DrawTab.
+        private string _messageShown, _latestShown, _notesShown;
+        private UpdateChecker.Status _stateShown = (UpdateChecker.Status)(-1);
+        private bool _gaveUpShown, _retriesShown;
+        private UpdateLine _line;
+        private readonly GUIContent _headline = new GUIContent("");
+        private readonly GUIContent _tagText = new GUIContent("");
+        private readonly GUIContent _actionText = new GUIContent("");
+        private readonly GUIContent _reasonText = new GUIContent("");
+        // The changelog as short tagged lines (Data/ChangeLines).
+        private GUIContent[] _lineTag = new GUIContent[0];
+        private GUIContent[] _lineText = new GUIContent[0];
+        private float[] _lineH = new float[0];
+        private float _linesForW = -1f, _linesForK = -1f, _linesH;
+        private float _notesScroll;
         // T-0326: Settings > Network's startup switch was off.
         private bool _startupSkipped;
-        private static readonly GUIContent StartupOffText = new GUIContent(
-            "Not checked at startup (Settings > Network). Check again asks now.");
+        // The download's retries ran out (GiveUpRetrying): its message is the reason.
+        private bool _gaveUp;
 
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
 
             _checker = new UpdateChecker(ctx.Log, OverlayPlugin.PluginVersion);
-
-            // Fixed for the session: the installer ran before any module.
-            _autoInstallLabel = "Auto-install: " + UpdaterInstaller.Status;
 
             if (!ctx.Network.AtStartup.Value)
             {
@@ -129,28 +127,10 @@ namespace ForestOverlay.Modules
 
         public override void Tick()
         {
-            if (!ReferenceEquals(_checker.Message, _messageShown))
-            {
-                _messageShown = _checker.Message;
-                _statusText.text = "Status: " + _messageShown;
-            }
-            if (!ReferenceEquals(_checker.LatestVersion, _latestShown) || !ReferenceEquals(_checker.ReleaseNotes, _notesShown))
-            {
-                _latestShown = _checker.LatestVersion;
-                _notesShown = _checker.ReleaseNotes;
-                _downloadText.text = "Download v" + (_latestShown ?? "?");
-
-                bool installed = _latestShown != null &&
-                                 Data.ReleaseJson.CompareVersions(_latestShown, OverlayPlugin.PluginVersion) <= 0;
-                _nothingNewer = installed;
-                _notesHeading.text = _latestShown == null ? ""
-                    : installed ? "What's new in v" + _latestShown + " (installed)"
-                                : "What's new in v" + _latestShown;
-                _notesText.text = _notesShown ?? (_latestShown != null ? "No changelog for this version." : "");
-            }
+            RefreshView();
 
             // A release caught mid-publish has no DLL yet; ask again rather
-            // than leaving the runner to guess that "Check again" will work.
+            // than leaving the runner to guess that a check will work.
             if (_checker.State == UpdateChecker.Status.Publishing && Ctx.Runner != null &&
                 _publishRetries < PublishRetryLimit)
             {
@@ -167,8 +147,9 @@ namespace ForestOverlay.Modules
             {
                 if (_downloadRetries >= DownloadRetryLimit)
                 {
-                    // Leave it clickable: Download again is always allowed.
-                    _checker.GiveUpRetrying("GitHub still is not serving the file - try Download again later");
+                    // Left to try again by hand: TRY AGAIN stays.
+                    _gaveUp = true;
+                    _checker.GiveUpRetrying("GitHub still is not serving the file - try again later");
                 }
                 else if (_nextDownloadRetry == 0f) _nextDownloadRetry = Time.unscaledTime + DownloadRetrySeconds;
                 else if (Time.unscaledTime >= _nextDownloadRetry)
@@ -191,6 +172,71 @@ namespace ForestOverlay.Modules
             if (Ctx.Notice != null) Ctx.Notice.Show("Update v" + _checker.LatestVersion + " is out - F2 -> Updates", 8f);
         }
 
+        private static UpdatePhase PhaseOf(UpdateChecker.Status s)
+        {
+            switch (s)
+            {
+                case UpdateChecker.Status.Checking: return UpdatePhase.Checking;
+                case UpdateChecker.Status.UpToDate: return UpdatePhase.UpToDate;
+                case UpdateChecker.Status.UpdateAvailable: return UpdatePhase.Available;
+                case UpdateChecker.Status.Publishing: return UpdatePhase.Publishing;
+                case UpdateChecker.Status.Downloading: return UpdatePhase.Downloading;
+                case UpdateChecker.Status.DownloadRetry: return UpdatePhase.Retry;
+                case UpdateChecker.Status.Staged: return UpdatePhase.Staged;
+                case UpdateChecker.Status.Failed: return UpdatePhase.Failed;
+                default: return UpdatePhase.Idle;
+            }
+        }
+
+        private static readonly GUIContent NewTag = new GUIContent(ChangeLines.New);
+        private static readonly GUIContent ChangedTag = new GUIContent(ChangeLines.Changed);
+        private static readonly GUIContent FixedTag = new GUIContent(ChangeLines.Fixed);
+        private static readonly GUIContent NoTag = new GUIContent("");
+
+        // The view follows the checker: rebuilt only when something it shows changed.
+        private void RefreshView()
+        {
+            bool retries = _publishRetries < PublishRetryLimit;
+            if (_checker.State == _stateShown && ReferenceEquals(_checker.Message, _messageShown) &&
+                ReferenceEquals(_checker.LatestVersion, _latestShown) && ReferenceEquals(_checker.ReleaseNotes, _notesShown) &&
+                _gaveUp == _gaveUpShown && retries == _retriesShown) return;
+
+            bool notesChanged = !ReferenceEquals(_checker.ReleaseNotes, _notesShown) || !ReferenceEquals(_checker.LatestVersion, _latestShown);
+            _stateShown = _checker.State;
+            _messageShown = _checker.Message;
+            _latestShown = _checker.LatestVersion;
+            _notesShown = _checker.ReleaseNotes;
+            _gaveUpShown = _gaveUp;
+            _retriesShown = retries;
+
+            string installed = OverlayPlugin.PluginVersion;
+            bool newer = _latestShown != null && ReleaseJson.CompareVersions(_latestShown, installed) > 0;
+            _line = UpdateView.Of(PhaseOf(_stateShown), newer, UpdaterInstaller.Installed,
+                                  _startupSkipped && _stateShown == UpdateChecker.Status.Idle,
+                                  _gaveUp && _stateShown == UpdateChecker.Status.UpdateAvailable, retries);
+            _headline.text = "V" + (_line.ShowLatest && _latestShown != null ? _latestShown : installed);
+            _tagText.text = _line.Tag ?? "";
+            _actionText.text = UpdateView.ActionText(_line.Action);
+            _reasonText.text = _line.Reason ?? (_line.ReasonFromMessage ? UpdateView.Reason(_messageShown, _latestShown) : "");
+            _headK = -1f;
+            _reasonForW = -1f;
+
+            if (!notesChanged) return;
+            // What the update brings, or what the installed version changed.
+            List<ChangeLine> lines = ChangeLines.Parse(UpdateView.NotesApply(_latestShown, installed) ? _notesShown : null);
+            _lineTag = new GUIContent[lines.Count];
+            _lineText = new GUIContent[lines.Count];
+            _lineH = new float[lines.Count];
+            for (int i = 0; i < lines.Count; i++)
+            {
+                string t = lines[i].Tag;
+                _lineTag[i] = t == ChangeLines.New ? NewTag : t == ChangeLines.Changed ? ChangedTag : t == ChangeLines.Fixed ? FixedTag : NoTag;
+                _lineText[i] = new GUIContent(lines[i].Text);
+            }
+            _linesForW = -1f;
+            _notesScroll = 0f;
+        }
+
         public override void ContributeHud(HudBuilder hud)
         {
             // Always shown, including "up to date". The check is the only
@@ -202,16 +248,74 @@ namespace ForestOverlay.Modules
             hud.Pair("Update", Data.HudLines.Update(_checker.Message, hud.Compact));
         }
 
+        // ---- The one action (ENTER or a click) ----
+
+        private void DoAction(string by)
+        {
+            switch (_line.Action)
+            {
+                case UpdateAction.Check:
+                    if (Ctx.Runner == null) return;
+                    Ctx.Log.LogInfo("Update: check for updates (" + by + ").");
+                    _gaveUp = false;
+                    _publishRetries = 0;
+                    _nextPublishRetry = 0f;
+                    Ctx.Runner.StartCoroutine(StartCheck());
+                    break;
+                case UpdateAction.Update:
+                case UpdateAction.TryAgain:
+                    if (Ctx.Runner == null) return;
+                    Ctx.Log.LogInfo("Update: download v" + _checker.LatestVersion + " (" + by + (_line.Action == UpdateAction.TryAgain ? ", again" : "") + ").");
+                    _gaveUp = false;
+                    _downloadRetries = 0;
+                    _nextDownloadRetry = 0f;
+                    Ctx.Runner.StartCoroutine(_checker.Download(Ctx.PluginPath));
+                    break;
+                case UpdateAction.Restart:
+                    Ctx.Log.LogInfo("Update: restarting the game to install v" + _checker.LatestVersion + " (" + by + ").");
+                    try { Relaunch(); }
+                    catch (System.Exception ex)
+                    {
+                        _reasonText.text = "Could not restart the game (" + ex.Message + "). Restart it yourself to install";
+                        _reasonForW = -1f;
+                        Ctx.Log.LogWarning("Update: restart failed - " + ex.Message);
+                    }
+                    break;
+            }
+        }
+
+        // Waits for this game to exit, starts it through Steam, and starts
+        // the exe itself if Steam did not bring it up. Handed to explorer so
+        // it is not this game's child: Steam drops a launch while a child of
+        // the game lives, and the game's environment turns BepInEx off in a
+        // child (ProfileSwitch.RelaunchScript). The patcher installs a staged
+        // update on that start.
+        private static void Relaunch()
+        {
+            System.Diagnostics.Process self = System.Diagnostics.Process.GetCurrentProcess();
+            string script = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ForestOverlay-relaunch.cmd");
+            System.IO.File.WriteAllText(script, ProfileSwitch.RelaunchScript(self.Id, self.MainModule.FileName), new System.Text.UTF8Encoding(false));
+            System.Diagnostics.ProcessStartInfo psi = new System.Diagnostics.ProcessStartInfo("explorer.exe", "\"" + script + "\"");
+            psi.UseShellExecute = false;
+            System.Diagnostics.Process.Start(psi);
+            Application.Quit();
+        }
+
         // ---- The run tool / practice tool switch (T-0562) ----
         private bool _confirmSwitch;
         private bool _switching;
-        private readonly GUIContent _confirmText = new GUIContent("");
-        private readonly GUIContent _currentText = new GUIContent("");
-        private string _switchError;
+        private bool _boxToRace, _boxDownload;
+        private readonly GUIContent _boxTitle = new GUIContent("");
+        private readonly GUIContent _boxLines = new GUIContent("");
+        private readonly GUIContent _boxGo = new GUIContent("");
+        private readonly GUIContent _switchErrorText = new GUIContent("");
         private bool _switchDownloaded;
         private bool _downloading;
 
         private bool RunToolLoaded { get { return Host == null || ProfileSwitch.RunToolRunning(Host.Profile == ModuleProfile.Race, PracticePack.Loaded); } }
+
+        // A run or the timer is going: the box adds "Your run ends" in red.
+        private bool RunGoing { get { return (Ctx.Run != null && Ctx.Run.Active) || (Ctx.Timer != null && Ctx.Timer.TimerMs() >= 0); } }
 
         // Worked out once from the practice file read at startup; 0 after a
         // download put this version's file in place.
@@ -232,7 +336,7 @@ namespace ForestOverlay.Modules
         }
 
         // The practice file is there but did not load (failed, another build): no switch is offered, a restart
-        // comes back the same (T-0637); the reason is shown instead. Fixed for the launch.
+        // comes back the same (T-0637); PRACTICE is dim and the reason is shown. Fixed for the launch.
         private GUIContent _notLoadedText;
         private bool PackNotLoaded()
         {
@@ -245,57 +349,33 @@ namespace ForestOverlay.Modules
             return _notLoadedText.text.Length > 0;
         }
 
-        private float DrawProfileSwitch(float w, float y)
+        private void OpenSwitch()
         {
-            float y0 = y;
-            y += 8f;
-            if (_currentText.text.Length == 0) _currentText.text = "Tool: " + ProfileSwitch.Current(RunToolLoaded);
-            y += UiText.Draw(12, y, w - 24, _currentText) + 4f;
-            bool toPractice = RunToolLoaded;
-            bool download = toPractice && PackNeedsDownload();
-            if (_switching)
-            {
-                int pct = (int)(_checker.Progress * 100f);
-                if (pct != _percentShown)
-                {
-                    _percentShown = pct;
-                    _progressText.text = _switchDownloaded || !_downloading ? "Restarting the game..." : "Downloading the practice file... " + pct + "%";
-                }
-                y += UiText.Draw(12, y, w - 24, _progressText) + 4f;
-            }
-            else if (_confirmSwitch)
-            {
-                y += UiText.Draw(12, y, w - 24, _confirmText) + 4f;
-                if (WinPx.Button(new Rect(12, y, 130, 26), "Restart now")) StartSwitch(toPractice, download);
-                if (WinPx.Button(new Rect(150, y, 100, 26), "Cancel")) _confirmSwitch = false;
-                y += 34f;
-            }
-            else if (PackNotLoaded())
-            {
-                y += UiText.Draw(12, y, w - 24, _notLoadedText) + 4f;
-            }
-            else
-            {
-                if (WinPx.Button(new Rect(12, y, 230, 26), ProfileSwitch.ButtonText(RunToolLoaded, download)))
-                {
-                    _switchError = null;
-                    _confirmText.text = ProfileSwitch.ConfirmText(!toPractice, download, Ctx.Run != null && Ctx.Run.Active);
-                    _confirmSwitch = true;
-                }
-                y += 34f;
-            }
-            if (_switchError != null) y += UiText.Draw(12, y, w - 24, _switchError) + 4f;
-            return y - y0;
+            _switchErrorText.text = "";
+            _boxToRace = !RunToolLoaded;
+            _boxDownload = !_boxToRace && PackNeedsDownload();
+            _boxTitle.text = ProfileSwitch.BoxTitle(_boxToRace);
+            _boxLines.text = ProfileSwitch.BoxLines(_boxToRace);
+            _boxGo.text = ProfileSwitch.BoxGo(_boxToRace, _boxDownload);
+            _boxLinesForW = -1f;
+            _confirmSwitch = true;
+            Ctx.Log.LogInfo("Profile switch: box opened (to " + (_boxToRace ? "Race" : "Practice") + ").");
         }
 
-        private void StartSwitch(bool toPractice, bool download)
+        private void CloseSwitch(string by)
         {
             _confirmSwitch = false;
-            _switchError = null;
+            Ctx.Log.LogInfo("Profile switch: box closed (" + by + "), nothing changed.");
+        }
+
+        private void StartSwitch()
+        {
+            bool toPractice = !_boxToRace, download = _boxDownload;
+            _switchErrorText.text = "";
             _switchDownloaded = false;
             if (toPractice && download)
             {
-                if (Ctx.Runner == null) { _switchError = "Could not download the practice file: no coroutine runner."; return; }
+                if (Ctx.Runner == null) { SwitchFailed("Could not download the practice file: no coroutine runner"); return; }
                 _switching = true;
                 _downloading = true;
                 _percentShown = -1;
@@ -306,7 +386,7 @@ namespace ForestOverlay.Modules
                     if (error != null)
                     {
                         _switching = false;
-                        _switchError = "Could not download the practice file (" + error + "). Nothing changed.";
+                        SwitchFailed("Could not download the practice file (" + error + "). Nothing changed");
                         return;
                     }
                     // This version's file is in place now: a restart that
@@ -320,106 +400,302 @@ namespace ForestOverlay.Modules
             ApplySwitch(toPractice);
         }
 
+        // An error closes the box; its line stands under the Tool row.
+        private void SwitchFailed(string why)
+        {
+            _confirmSwitch = false;
+            _switchErrorText.text = why;
+            _switchErrForW = -1f;
+        }
+
         private void ApplySwitch(bool toPractice)
         {
             _switching = true;
             try
             {
-                bool run = Ctx.Run != null && Ctx.Run.Active;
+                bool run = RunGoing;
                 Host.ProfileEntry.Value = toPractice ? ModuleProfile.Practice : ModuleProfile.Race;
                 Ctx.Config.Save();
                 // log: Profile switch
                 Ctx.Log.LogInfo(ProfileSwitch.LogLine(!toPractice, _switchDownloaded, run));
-                // Waits for this game to exit, starts it through Steam, and
-                // starts the exe itself if Steam did not bring it up. Handed
-                // to explorer so it is not this game's child: Steam drops a
-                // launch while a child of the game lives, and the game's
-                // environment turns BepInEx off in a child (ProfileSwitch.RelaunchScript).
-                System.Diagnostics.Process self = System.Diagnostics.Process.GetCurrentProcess();
-                string script = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ForestOverlay-relaunch.cmd");
-                System.IO.File.WriteAllText(script, ProfileSwitch.RelaunchScript(self.Id, self.MainModule.FileName), new System.Text.UTF8Encoding(false));
-                System.Diagnostics.ProcessStartInfo psi = new System.Diagnostics.ProcessStartInfo("explorer.exe", "\"" + script + "\"");
-                psi.UseShellExecute = false;
-                System.Diagnostics.Process.Start(psi);
-                Application.Quit();
+                Relaunch();
             }
             catch (System.Exception ex)
             {
                 _switching = false;
-                _switchError = "Could not restart the game (" + ex.Message + "). Restart it yourself to apply.";
+                SwitchFailed("Could not restart the game (" + ex.Message + "). Restart it yourself to apply");
                 Ctx.Log.LogWarning("Profile switch: " + ex.Message);
             }
         }
 
-        private float _tabW;
-        private float _tabH;
+        // ---- Keys: ENTER is the one action, or the box's answer; ESC closes the box (MenuLevelOpen) ----
+
+        public override bool MenuLevelOpen { get { return _confirmSwitch && !_switching; } }
+
+        public override void LeaveMenuLevel() { if (_confirmSwitch && !_switching) CloseSwitch("Esc"); }
+
+        public override void MenuKeysOutsideWindow() { TabKeys(); }
+
+        private void TabKeys()
+        {
+            Event e = Event.current;
+            if (e == null || e.type != EventType.KeyDown || Dropdown.AnyOpen) return;
+            if (e.keyCode != KeyCode.Return && e.keyCode != KeyCode.KeypadEnter) return;
+            // a text box elsewhere keeps its keys
+            if (GUIUtility.keyboardControl != 0 && GUI.GetNameOfFocusedControl().Length > 0) return;
+            e.Use();
+            if (_confirmSwitch) { if (!_switching) StartSwitch(); return; }
+            DoAction("Enter");
+        }
+
+        // ---- Drawing (docs/mocks/T-0712-updates.html rev 5, at the menu's 0.6 of the mock's pixels) ----
+
+        private const float HeadH = 34f, RowH = 28f, TagW = 58f, LineGap = 8f;
+        private const int HeadSize = 20, TagSize = 10, ActSize = 15, RowSize = 13, SegSize = 11, NoteSize = 12, ReasonSize = 12;
+        private static readonly GUIContent EnterText = new GUIContent("ENTER");
+        private static readonly GUIContent EscText = new GUIContent("ESC");
+        private static readonly GUIContent BackText = new GUIContent("BACK");
+        private static readonly GUIContent ToolText = new GUIContent("Tool");
+        private static readonly GUIContent RunText = new GUIContent("RUN");
+        private static readonly GUIContent PracticeText = new GUIContent("PRACTICE");
+        private static readonly GUIContent RunEndsText = new GUIContent("Your run ends");
+
+        // Widths and heights, measured when the text or the window's scale changes.
+        private float _headK = -1f, _headW, _tagW, _actW, _capW, _runW, _pracW;
+        private float _reasonForW = -1f, _reasonH, _notLoadedForW = -1f, _notLoadedH, _switchErrForW = -1f, _switchErrH;
+        private float _boxLinesForW = -1f, _boxLinesH;
 
         public override float MenuInset { get { return 12; } }
 
         public override void DrawTab(Rect area)
         {
-            _tabW = area.width;
-            _tabH = area.height;
-            float w = _tabW;
-
-            float y = 28f;
-            y += UiText.Draw(12, y, w - 24, "Installed: v" + OverlayPlugin.PluginVersion);
-            y += UiText.Draw(12, y, w - 24, _statusText);
-            y += UiText.Draw(12, y, w - 24, _autoInstallLabel) + 6f;
-            if (_startupSkipped && _checker.State == UpdateChecker.Status.Idle)
-                y += UiText.Draw(12, y, w - 24, StartupOffText) + 6f;
-
-            bool canDownload = _checker.State == UpdateChecker.Status.UpdateAvailable ||
-                               _checker.State == UpdateChecker.Status.DownloadRetry;
-
-            float checkX = 12f;
-            if (canDownload || !_nothingNewer)
+            TabKeys();
+            float w = area.width, h = area.height;
+            if (_headK != WinPx.K)
             {
-                GUI.enabled = canDownload;
-                if (WinPx.Button(new Rect(12, y, 190, 26), _downloadText))
-                {
-                    if (Ctx.Runner != null)
-                    {
-                        _downloadRetries = 0;
-                        _nextDownloadRetry = 0f;
-                        Ctx.Runner.StartCoroutine(_checker.Download(Ctx.PluginPath));
-                    }
-                }
-                GUI.enabled = true;
-                checkX = 210f;
+                _headK = WinPx.K;
+                _headW = MenuRows.Width(_headline, HeadSize, false);
+                _tagW = MenuRows.Width(_tagText, TagSize, true);
+                _actW = MenuRows.Width(_actionText, ActSize, false);
+                _capW = MenuRows.Width(EnterText, 10, false) + 12f;
+                _runW = MenuRows.Width(RunText, SegSize, true);
+                _pracW = MenuRows.Width(PracticeText, SegSize, true);
+                _reasonForW = _notLoadedForW = _switchErrForW = _boxLinesForW = _linesForW = -1f;
             }
 
-            // Kept (T-0254, unlike the other lists' buttons): the check reads
-            // api.github.com's latest release - 60 calls an hour per IP - so
-            // nothing re-asks it by itself beyond the startup check and the
-            // mid-publish retries; a re-check is the runner's click.
-            if (WinPx.Button(new Rect(checkX, y, 130, 26), "Check again"))
+            bool box = _confirmSwitch;
+            bool was = GUI.enabled;
+            if (box) GUI.enabled = false;
+
+            // left: the version line and the Tool row; a vertical rule; right: the changelog
+            float colW = Mathf.Floor(w * 0.385f);
+            float vx = Mathf.Floor(w * 0.407f);
+            float rx = Mathf.Floor(w * 0.432f);
+            DrawLeft(0f, colW);
+            MenuRows.Fill(new Rect(vx, 0f, MenuRows.Px, Mathf.Max(0f, h - 8f)), MenuRows.Line);
+            DrawNotes(rx, w - rx - 14f, h - 8f);
+
+            GUI.enabled = was;
+            if (box) DrawSwitchBox(w, h);
+        }
+
+        private void DrawLeft(float x, float colW)
+        {
+            float y = 0f;
+            MenuRows.Text(new Rect(x, y, _headW + 4f, HeadH), _headline, HeadSize, TextAnchor.MiddleLeft, MenuRows.White, false);
+            float tagX = x + _headW + 14f;
+            if (_tagText.text.Length > 0)
+                MenuRows.Text(new Rect(tagX, y + 3f, _tagW + 4f, HeadH), _tagText, TagSize, TextAnchor.MiddleLeft,
+                              _line.TagRed ? MenuRows.Red : MenuRows.Grey, true);
+            float tagEnd = tagX + _tagW;
+
+            float cy = y + HeadH * 0.5f;
+            if (_line.Action == UpdateAction.Bar)
             {
-                if (Ctx.Runner != null) Ctx.Runner.StartCoroutine(StartCheck());
+                float bx = tagEnd + 28f, bw = Mathf.Max(0f, x + colW - bx);
+                MenuRows.Fill(new Rect(bx, cy - 1f, bw, 3f), MenuRows.Faint);
+                MenuRows.Fill(new Rect(bx, cy - 1f, bw * Mathf.Clamp01(_checker.Progress), 3f), MenuRows.Yellow);
             }
-            y += 34f;
+            else if (_line.Action != UpdateAction.None)
+            {
+                float aw = _capW + 12f + _actW + 2f;
+                Rect r = new Rect(x + colW - aw, y + 4f, aw, HeadH - 8f);
+                bool hot = MenuRows.Hot(r);
+                Color tint = hot ? MenuRows.Hover : _line.ActionYellow ? MenuRows.Yellow : MenuRows.White;
+                MenuRows.KeyCap(r.x, cy, EnterText, tint);
+                MenuRows.Text(new Rect(r.x + _capW + 12f, y, _actW + 2f, HeadH), _actionText, ActSize, TextAnchor.MiddleLeft, tint, false);
+                if (MenuRows.Click(r)) DoAction("click");
+            }
+            y += HeadH;
 
-            if (_checker.State == UpdateChecker.Status.Staged)
-                y += UiText.Draw(12, y, w - 24, _checker.Message);
-            else
-                y += UiText.Draw(12, y, w - 24,
-                                 UpdaterInstaller.Installed ? "Downloaded updates install on the next game start."
-                                                            : "Auto-install is unavailable - downloads must be swapped in by hand.");
+            if (_reasonText.text.Length > 0)
+            {
+                if (_reasonForW != colW) { _reasonForW = colW; _reasonH = WinPx.CalcHeight(MenuRows.Wrap(ReasonSize), _reasonText, colW); }
+                Grey(new Rect(x, y, colW, _reasonH), _reasonText, ReasonSize);
+                y += _reasonH + 2f;
+            }
+            y += 14f;
 
-            y += DrawProfileSwitch(w, y);
-
-            // The changelog, scrolled: it can be longer than the tab.
-            if (_notesHeading.text.Length == 0) return;
+            // the Tool row, between two rules
+            MenuRows.RowLine(x, y, colW);
+            MenuRows.Text(new Rect(x, y, colW * 0.5f, RowH), ToolText, RowSize, TextAnchor.MiddleLeft, MenuRows.White, false);
+            bool run = RunToolLoaded;
+            bool pracOff = PackNotLoaded() || _switching;
+            float px = x + colW - _pracW, rxs = px - 22f - _runW;
+            Seg(new Rect(rxs, y, _runW + 2f, RowH), RunText, run, _switching);
+            Seg(new Rect(px, y, _pracW + 2f, RowH), PracticeText, !run, pracOff && run);
+            y += RowH;
+            MenuRows.RowLine(x, y, colW);
             y += 8f;
-            WinPx.Label(new Rect(12, y, w - 24, 20), _notesHeading);
-            y += 22f;
 
-            Rect view = new Rect(12, y, w - 24, Mathf.Max(60f, _tabH - y - 8f));
-            float inner = view.width - 20f;
-            _notesScroll = WinPx.BeginScrollView(view, _notesScroll, new Rect(0, 0, inner, Mathf.Max(_notesHeight, 20f)));
-            _notesHeight = UiText.DrawDim(0, 0, inner, _notesText);
-            WinPx.EndScrollView();
+            if (PackNotLoaded())
+            {
+                if (_notLoadedForW != colW) { _notLoadedForW = colW; _notLoadedH = WinPx.CalcHeight(MenuRows.Wrap(ReasonSize), _notLoadedText, colW); }
+                Grey(new Rect(x, y, colW, _notLoadedH), _notLoadedText, ReasonSize);
+                y += _notLoadedH + 4f;
+            }
+            if (_switchErrorText.text.Length > 0)
+            {
+                if (_switchErrForW != colW) { _switchErrForW = colW; _switchErrH = WinPx.CalcHeight(MenuRows.Wrap(ReasonSize), _switchErrorText, colW); }
+                Grey(new Rect(x, y, colW, _switchErrH), _switchErrorText, ReasonSize);
+            }
+        }
 
+        // One answer of the Tool row: the current one white and underlined
+        // in yellow; the other grey, yellow under the mouse, a click asks in
+        // the box; `off` = not offered (dim).
+        private void Seg(Rect r, GUIContent c, bool on, bool off)
+        {
+            if (on)
+            {
+                MenuRows.Text(r, c, SegSize, TextAnchor.MiddleLeft, MenuRows.White, true);
+                MenuRows.Fill(new Rect(r.x, r.y + r.height * 0.5f + 9f, r.width - 2f, 2f), MenuRows.Yellow);
+                return;
+            }
+            if (off) { MenuRows.Text(r, c, SegSize, TextAnchor.MiddleLeft, MenuRows.Faint, true); return; }
+            bool hot = MenuRows.Hot(r);
+            MenuRows.Text(r, c, SegSize, TextAnchor.MiddleLeft, hot ? MenuRows.Hover : MenuRows.Grey, true);
+            if (MenuRows.Click(r)) OpenSwitch();
+        }
+
+        private static void Grey(Rect r, GUIContent c, int size)
+        {
+            Color was = GUI.color;
+            Color g = MenuRows.Grey;
+            GUI.color = new Color(g.r, g.g, g.b, g.a * was.a);
+            WinPx.Label(r, c, MenuRows.Wrap(size));
+            GUI.color = was;
+        }
+
+        // The changelog: a grey tag, then the line; it scrolls (the wheel) with a thin bar when long; no notes, nothing.
+        private void DrawNotes(float x, float w, float h)
+        {
+            int n = _lineText.Length;
+            if (n == 0 || w <= TagW + 20f || h <= 0f) return;
+            float tw = w - TagW;
+            if (_linesForW != w || _linesForK != WinPx.K)
+            {
+                _linesForW = w;
+                _linesForK = WinPx.K;
+                _linesH = 0f;
+                GUIStyle st = MenuRows.Wrap(NoteSize);
+                for (int i = 0; i < n; i++)
+                {
+                    _lineH[i] = Mathf.Max(18f, WinPx.CalcHeight(st, _lineText[i], tw)) + LineGap;
+                    _linesH += _lineH[i];
+                }
+            }
+            Rect view = new Rect(x, 0f, w, h);
+            float over = Mathf.Max(0f, _linesH - h);
+            Event e = Event.current;
+            if (e != null && e.type == EventType.ScrollWheel && GUI.enabled && over > 0f && view.Contains(WinPx.Mouse))
+            {
+                _notesScroll += e.delta.y * 20f;
+                e.Use();
+            }
+            _notesScroll = Mathf.Clamp(_notesScroll, 0f, over);
+
+            WinPx.BeginGroup(view);
+            float y = -_notesScroll;
+            GUIStyle wrap = MenuRows.Wrap(NoteSize);
+            for (int i = 0; i < n && y < h; i++)
+            {
+                float lh = _lineH[i];
+                if (y + lh > 0f)
+                {
+                    if (i > 0) MenuRows.RowLine(0f, y, w);
+                    MenuRows.Text(new Rect(0f, y + LineGap * 0.5f + 1f, TagW, 16f), _lineTag[i], 9, TextAnchor.MiddleLeft, MenuRows.Grey, true);
+                    WinPx.Label(new Rect(TagW, y + LineGap * 0.5f, tw, lh - LineGap), _lineText[i], wrap);
+                }
+                y += lh;
+            }
+            WinPx.EndGroup();
+
+            if (over > 0f)
+            {
+                float bx = x + w + 8f;
+                float thumb = Mathf.Max(20f, h * h / _linesH);
+                MenuRows.Fill(new Rect(bx, 0f, 2f, h), MenuRows.Line);
+                MenuRows.Fill(new Rect(bx, (h - thumb) * (_notesScroll / over), 2f, thumb), MenuRows.Grey);
+            }
+        }
+
+        // The switch box: the shade, the title, its dim lines, "Your run ends"
+        // in red while a run or the timer is going, ESC BACK and ENTER RESTART.
+        private void DrawSwitchBox(float w, float h)
+        {
+            MenuRows.Fill(new Rect(0f, 0f, w, h), new Color(0f, 0f, 0f, 0.6f));
+            float bw = Mathf.Min(400f, w - 20f), pad = 22f, iw = bw - pad * 2f;
+            if (_boxLinesForW != iw) { _boxLinesForW = iw; _boxLinesH = WinPx.CalcHeight(MenuRows.Wrap(NoteSize), _boxLines, iw); }
+            bool runEnds = RunGoing;
+            float bh = pad + 28f + 12f + _boxLinesH + (runEnds ? 18f : 0f) + 18f + 26f + pad;
+            Rect box = new Rect(Mathf.Floor((w - bw) * 0.5f), Mathf.Floor(Mathf.Max(0f, (h - bh) * 0.4f)), bw, bh);
+            MenuRows.Fill(box, MenuRows.BoxBg);
+            MenuRows.Frame(box, MenuRows.BoxEdge);
+            float x = box.x + pad, y = box.y + pad;
+            MenuRows.Text(new Rect(x, y, iw, 28f), _boxTitle, 17, TextAnchor.MiddleLeft, MenuRows.White, false);
+            y += 40f;
+            Color dim = MenuRows.Dim, was = GUI.color;
+            GUI.color = new Color(dim.r, dim.g, dim.b, dim.a * was.a);
+            WinPx.Label(new Rect(x, y, iw, _boxLinesH), _boxLines, MenuRows.Wrap(NoteSize));
+            GUI.color = was;
+            y += _boxLinesH;
+            if (runEnds)
+            {
+                MenuRows.Text(new Rect(x, y, iw, 18f), RunEndsText, NoteSize, TextAnchor.MiddleLeft, MenuRows.Red, false);
+                y += 18f;
+            }
+            y += 18f;
+
+            if (_switching)
+            {
+                // the box stays while the practice file downloads, then the game restarts
+                int pct = (int)(_checker.Progress * 100f);
+                if (pct != _percentShown)
+                {
+                    _percentShown = pct;
+                    _progressText.text = _switchDownloaded || !_downloading ? "Restarting the game" : "Downloading the practice file " + pct + "%";
+                }
+                MenuRows.Text(new Rect(x, y, iw, 26f), _progressText, NoteSize, TextAnchor.MiddleLeft, MenuRows.Grey, false);
+                return;
+            }
+
+            float kw = MenuRows.Width(EscText, 10, false) + 12f, bkw = MenuRows.Width(BackText, ActSize, false);
+            Rect back = new Rect(x, y, kw + 12f + bkw + 2f, 26f);
+            Color bt = MenuRows.Hot(back) ? MenuRows.Hover : MenuRows.White;
+            MenuRows.KeyCap(x, y + 13f, EscText, bt);
+            MenuRows.Text(new Rect(x + kw + 12f, y, bkw + 2f, 26f), BackText, ActSize, TextAnchor.MiddleLeft, bt, false);
+            if (MenuRows.Click(back)) { CloseSwitch("BACK"); return; }
+
+            float gw = MenuRows.Width(_boxGo, ActSize, false);
+            Rect go = new Rect(x + iw - _capW - 12f - gw - 2f, y, _capW + 12f + gw + 2f, 26f);
+            Color gt = MenuRows.Hot(go) ? MenuRows.Hover : MenuRows.Yellow;
+            MenuRows.KeyCap(go.x, y + 13f, EnterText, gt);
+            MenuRows.Text(new Rect(go.x + _capW + 12f, y, gw + 2f, 26f), _boxGo, ActSize, TextAnchor.MiddleLeft, gt, false);
+            if (MenuRows.Click(go)) { StartSwitch(); return; }
+            // a click in the box that hits nothing is the box's
+            Event e = Event.current;
+            if (e != null && e.type == EventType.MouseDown && box.Contains(WinPx.Mouse)) e.Use();
         }
     }
 }

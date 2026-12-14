@@ -3,7 +3,6 @@
 alloc	src/Modules/MapModule.cs	_goStatus.text = r.Length > 0 ? r : "Moved to '" + sel.Name + "'.";
 alloc	src/Modules/PracticeModule.cs	if (mode != _zoneMode) { _zoneMode = mode; _zoneModeCfg.Value = mode.ToString(); }   // one write per click
 alloc	src/Modules/PracticeRunModule.cs	_compareCfg.Value = kind.ToString();   // one write per click
-alloc	src/Modules/UpdateModule.cs	y += UiText.Draw(12, y, w - 24, "Installed: v" + OverlayPlugin.PluginVersion);
 alloc	src/Plugin.cs	Logger.LogError("OnGUI() threw, HUD disabled: " + ex);
 cfgwrite	src/Modules/PracticeModule.cs	f.Value = p3;
 findall	src/Core/UiFont.cs	Object[] all = Resources.FindObjectsOfTypeAll(typeof(Font));
@@ -49,7 +48,6 @@ label20	src/Modules/PracticeRunModule.Lines.cs	WinPx.Label(new Rect(x + 130f + s
 label20	src/Modules/PracticeRunModule.Lines.cs	WinPx.Label(new Rect(x + 130f + sliderW, y, 60, 20), _lineWidthText);
 label20	src/Modules/PracticeRunModule.Recordings.cs	WinPx.Label(new Rect(0, ry + 2f, textW, 20), _recRows[i]);
 label20	src/Modules/RunsTabModule.SpawnMap.cs	WinPx.Label(new Rect(map.x + 4f, map.yMax, map.width - 8f, 20f), _mapName, St(11, TextAnchor.MiddleLeft, CWhite));
-label20	src/Modules/UpdateModule.cs	WinPx.Label(new Rect(12, y, w - 24, 20), _notesHeading);
 moveto	src/Game/EndgameLoader.cs	player.MoveTo(_holdAt, _holdRotation);
 moveto	src/Modules/SavestateModule.cs	Ctx.Player.MoveTo(at, Ctx.Player.Transform.rotation);
 moveto	src/Modules/SavestateModule.cs	Ctx.Player.MoveTo(at, Ctx.Player.Transform.rotation);

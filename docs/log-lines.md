@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-278 prefixes from 1228 log calls.
+278 prefixes from 1234 log calls.
 
 ## `ActionReaders`
 
@@ -1711,6 +1711,8 @@ Written by UpdateModule.cs; info / warning.
 
 - info `<..>` *(declared)*
 - warning `Profile switch: <ex.Message>`
+- info `Profile switch: box closed (<by>), nothing changed.`
+- info `Profile switch: box opened (to <..>).`
 
 ## `QA`
 
@@ -2708,6 +2710,10 @@ Written by UpdateChecker.cs, UpdateModule.cs; info / warning.
 - warning `Update: could not move <_ownName> aside (<staged.AsideError>) - the next launch renames the extra copy instead.`
 - info `Update: this plugin runs as <_ownName>, which the installer does not update - moved it to <..> (the backup); the update installs as ForestOverlay.dll.`
 - info `Update: <UpdateStaging.PracticeFile> v<OverlayPlugin.PluginVersion> not fetched - <..>; tried again at the next launch.`
+- info `Update: check for updates (<by>).`
+- info `Update: download v<_checker.LatestVersion> (<by><..>).`
+- warning `Update: restart failed - <ex.Message>`
+- info `Update: restarting the game to install v<_checker.LatestVersion> (<by>).`
 
 ## `Update check`
 
