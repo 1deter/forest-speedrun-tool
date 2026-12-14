@@ -230,9 +230,46 @@ namespace ForestOverlay.Core
                     Disable(m, "Initialise", ex);
                 }
             }
-            // Every module has registered its HUD profile settings by now.
+            // Every module has registered its HUD profile settings and keys by now.
+            try { StartFresh(); }
+            catch (Exception ex) { _ctx.Log.LogError("Fresh slate: not done - " + ex); }
             try { _hud.Widgets.LoadProfiles(); }
             catch (Exception ex) { _ctx.Log.LogError("HUD profile: not loaded - " + ex); }
+        }
+
+        private const string FreshSlateNotice = "New look: the HUD, timer and keys are back to their defaults.";
+
+        /// The fresh slate on upgrade (T-0756, Data/FreshSlate): once, an
+        /// install from before gets the default HUD profile (LoadProfiles
+        /// then puts every setting of it back) and the default keys; a new
+        /// install only gets the stamp.
+        private void StartFresh()
+        {
+            BepInEx.Configuration.ConfigEntry<int> stamp = _ctx.Config.Bind("General", "FreshSlate", 0,
+                "The look reset this install has had on an upgrade (set by the overlay; leave it).");
+            FreshSlate.Step step = FreshSlate.Decide(PracticePack.InstallExisted, stamp.Value);
+            if (step == FreshSlate.Step.Nothing) return;
+            if (step == FreshSlate.Step.Reset)
+            {
+                string kept = _hud.Widgets.StartFresh();
+                int keys = 0;
+                bool saveEach = _ctx.Config.SaveOnConfigSet;
+                _ctx.Config.SaveOnConfigSet = false;
+                try
+                {
+                    foreach (BepInEx.Configuration.ConfigEntryBase e in ((IDictionary<BepInEx.Configuration.ConfigDefinition, BepInEx.Configuration.ConfigEntryBase>)_ctx.Config).Values)
+                    {
+                        if (!FreshSlate.ResetsSection(e.Definition.Section) || Equals(e.BoxedValue, e.DefaultValue)) continue;
+                        e.BoxedValue = e.DefaultValue;
+                        keys++;
+                    }
+                }
+                finally { _ctx.Config.SaveOnConfigSet = saveEach; }
+                _ctx.Log.LogInfo("Fresh slate: the HUD, timer and finish screen back to the default look, " + keys + " key setting(s) back to default" +
+                                 (kept != null ? "; the old HUD profiles are in " + kept : "") + ".");
+                _ctx.Notice.Show(FreshSlateNotice, 10f);
+            }
+            stamp.Value = FreshSlate.Current;   // saves the file (the keys with it)
         }
 
         private void Disable(OverlayModule m, string where, Exception ex)

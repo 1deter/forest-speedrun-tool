@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-279 prefixes from 1214 log calls.
+280 prefixes from 1217 log calls.
 
 ## `ActionReaders`
 
@@ -654,6 +654,15 @@ Meaning: The Debug view's free camera: which camera it flies and what it moved.
 Written by DebugViewModule.cs; info.
 
 - info `<_freeCam.LastReport>` *(declared)*
+
+## `Fresh slate`
+
+Meaning: the once-only reset on upgrade (T-0756): the HUD profile, the timer and finish screen back to the default look, the hotkeys and extra game bindings to their defaults; where the old profiles were kept. Written once per install.
+Written by HudWidgets.Profiles.cs, ModuleHost.cs; info / warning / error.
+
+- warning `Fresh slate: the old HUD profiles not moved aside (<ex.Message>) - Default is written over in place.`
+- error `Fresh slate: not done - <ex>`
+- info `Fresh slate: the HUD, timer and finish screen back to the default look, <keys> key setting(s) back to default<..>.`
 
 ## `FullCapacityWatch`
 

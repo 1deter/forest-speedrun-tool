@@ -104,6 +104,32 @@ namespace ForestOverlay.Core
             if (_log != null) _log.LogInfo("HUD profile: " + name + " (" + _names.Count + " in " + _dir + ").");
         }
 
+        /// The fresh slate on upgrade (T-0756, Data/FreshSlate): before
+        /// LoadProfiles, the profiles folder moves aside and a Default with
+        /// the default look is written and made active, so LoadProfiles puts
+        /// every registered setting back to its default. Returns the folder
+        /// the old profiles went to, or null (none, or not moved).
+        public string StartFresh()
+        {
+            if (_dir == null) return null;
+            string kept = null;
+            try
+            {
+                if (Directory.Exists(_dir))
+                {
+                    kept = FreshSlate.FreeName(Path.Combine(_configDir, FreshSlate.KeptFolder), Directory.Exists);
+                    Directory.Move(_dir, kept);
+                }
+            }
+            catch (Exception ex)
+            {
+                kept = null;
+                if (_log != null) _log.LogWarning("Fresh slate: the old HUD profiles not moved aside (" + ex.Message + ") - Default is written over in place.");
+            }
+            if (Write(HudProfileNames.DefaultName, HudProfile.DefaultLook())) _activeCfg.Value = HudProfileNames.DefaultName;
+            return kept;
+        }
+
         private void MigrateToDefault()
         {
             if (_settings != null) _settings.Scale();   // the reference exists before Capture writes it
