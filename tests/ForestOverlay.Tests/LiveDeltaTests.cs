@@ -385,16 +385,16 @@ namespace ForestOverlay.Tests
         {
             var d = new LiveDelta();
             List<RunSample> path = Straight();
-            d.Begin(path);
-            float t = 0f;
-            for (int f = 0; f < 30; f++) { t += Dt; d.Step(V(4f * t, 0), t, Dt); }
-            // The same 500 steps measured three times, the least kept: an
-            // allocation of Step's own is in every pass, while the runtime's
-            // own work on this thread (likely tiered compilation promoting a method
-            // mid-suite: 2480 bytes once in CI, never alone) lands in one.
+            // The same 500 steps (from the same start) measured three times,
+            // the least kept: an allocation of Step's own is in every pass,
+            // while one seen once mid-suite (2480 bytes, CI run 49185872006;
+            // never alone) is the runtime's, in one pass at most.
             long least = long.MaxValue;
             for (int pass = 0; pass < 3; pass++)
             {
+                d.Begin(path);
+                float t = 0f;
+                for (int f = 0; f < 30; f++) { t += Dt; d.Step(V(4f * t, 0), t, Dt); }
                 long before = GC.GetAllocatedBytesForCurrentThread();
                 for (int f = 0; f < 500; f++)
                 {
