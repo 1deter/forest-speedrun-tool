@@ -1,0 +1,31 @@
+# Run 27 (tester, 2026-12-13): PR 34 part A (T-0742 timer + finish screen, carries PR 30) at head 5856b9a7 (Dev v0.24.467, 1920x1080, practice file)
+Head checked: `git ls-remote` = 5856b9a7 (unchanged). Set-up: backup-run27 (config, saves, plugins, sks.reg in C:\Users\user\Documents\backup-run27); [Site] Url = http://127.0.0.1:1 by a targeted replace; uploads module off; token never read.
+
+## How finished runs were made (reuse in part B)
+Practice file, own test spots in config/ForestOverlay/segments/e2e.txt (as tests/e2e/03_timed.py): start zone at A (814.59 86.20 621.46), checks alternating B (831.95 87.50 620.12) / A, radius 3, last one `end`, `split = name` after each. A `[segment]` with 5 splits and one with 22 (generator was a scratch script). Then `call ..._modules[practice].Reload`, `go <id>` (or `restart <id>` for the next run), then `tp` alternately A, B, A, ... with `wait` 0.8-1.5 between: each tp fires the next zone; the clock starts at the start zone, the last tp finishes the run (log "Run 'r27-short': finished in ...", `_modules[runresults]._resultsOpen = True`). PB / slower: run 2 with short waits (faster = PERSONAL BEST), run 3 with longer waits (slower). Abort: `call ..._modules[runtimer].AbortRun`. Keys with sendinput: `python scripts/sendinput.py key 0 <hex scancode> <hold_s> [repeats] [gap]`: F3 = 3d, F4 = 3e, Down = 50, Up = 48 (worked unextended). Hold: run it in the background `( ... &)` and shoot with delay_s. No run file / run mode here: "Run mode: ... loads as practice - no official run while the practice pack is loaded" (so RUN OVER needs the run file alone: deploy.ps1 -NoPractice and `newrun`; run 25 got no clock there).
+Gotcha: a saved profile keeps its settings. Removing only the [HUD] section is not enough for the lean timer defaults: [Splits] in the cfg AND config/ForestOverlay/hud/ must go (game closed), otherwise the old panel (12 rows, summary lines, 0.82 opacity) shows. Steam: the launch did not start twice until Steam was killed and restarted.
+
+## Items
+1. Short run (5 splits), timer while running + finish screen: PASS (with lean defaults, run27-lean-running, run27-lean-finish; old-profile look run27-short-running, run27-short-finish). Title = the spot name (category only if the spot has none?) - the mock shows the category "Any%"; mine had spot "run27 short". VS YOUR PB under it. No n / total with 5 splits (mock shows it only for many). Current split yellow band, future splits faded.
+2. 22 splits: PASS. Timer follows the split, one to come, End pinned under a line, "13 / 22" beside the title (run27-long-mid; old profile 12 rows, PanelRows is 12 there, not 8). Finish screen shows 10 rows, F3 HIDE / UP DOWN SCROLL keys, position bar at the right (run27-long-finish); 3 Down taps scroll 3 rows (run27-long-down3); holding Down runs to the end (run27-long-hold-during, -after); holding Up back to the top (run27-long-hold-up-mid). The hold reaches the end within 1.6 s (not a speed measurement).
+3. PB finish PASS: PERSONAL BEST tag (gold), VS YOUR PREVIOUS PB, deltas -0.715.. (run27-pb2). Slower finish PASS on the task's wording: no tag, red deltas, header VS YOUR PREVIOUS PB (run27-slow, run27-lean-finish). DIFFERS from the mock, whose slower screen reads VS YOUR PB.
+4. Abort PASS: panel not dimmed, ABORTED in red under the title, clock grey and stopped at 7.72 (still 7.72 4 s later), splits left as they were (run27-aborted, run27-aborted-later; before: run27-run-before-abort). "Until the next run starts": the next run was started on another spot, not re-checked on the same spot.
+5. F3 PASS (hides: timer panel shows with the finished clock; shows again; run27-f3-hidden, run27-f3-shown). F4 PASS for a practice run: notice "A practice run has no page on the website." and log line, nothing opened (run27-f4). With uploads on a run mode run it would open _upload.AttemptLink: not exercised (no run mode here).
+6. RUN OVER / NOT VALID reasons on the results panel: NOT CHECKED. A run mode run is impossible with the practice file loaded; the run file's new-game run (run 25) did not start its clock. Part B needs the run file alone.
+7. Check 25 (18 px body, lowest descender to highest ascender, 1080p), measured on the 1:1 crops (run27-short-finish-crop): finish time digits ~28 px cap height (font ~40 px; mock 56); split rows ~11 px caps, ~15 px with descenders; sub-lines (BEST POSSIBLE TIME, ATTEMPTS) ~9 px caps, ~12 px; column headings ~8 px. Rows and sub-lines are under 18 px; the time is the only line above it.
+
+## Differences from the mock (docs/mocks/T-0712-timer.html)
+- Timer panel at 1920: right edge 9 px from the screen edge, top 140, 300 px wide (mock right 40, top 40, 430). Row text ~15 px (mock 17). Clock is coloured (red when behind), the mock's is white; 2 decimals.
+- Finish panel: 478 px wide (mock 640), top 120 (mock 150), backdrop ~0.6 opaque (mock .86, the forest shows through), time 40 px (mock 56), times to 3 decimals (mock 2), sub-lines 12 px (mock 14).
+- PB finish: split names and deltas are gold when each split is a best segment (mock: names white, only the delta coloured).
+- Slower finish header VS YOUR PREVIOUS PB (mock VS YOUR PB).
+- Finish panel shows only F3 HIDE in a practice run (no F4 VIEW ON THE WEBSITE key, as the run has no page); UP / DOWN SCROLL appears only with more than 10 rows (matches mock).
+- Title is the spot's name in practice, mock the category.
+- Lean timer defaults need a fresh profile (see the gotcha above); a saved profile keeps old values by design.
+
+## Evidence lines (not written to the task file)
+T-0742: "in game run 27 (Dev 5856b9a7, 1080p, practice file): 5- and 22-split runs, PB / slower finish, abort, F3, F4 (practice notice), Up / Down incl. hold; lean defaults; run27-lean-running, run27-long-mid, run27-long-finish, run27-pb2, run27-aborted; differences from the mock listed in pr-checks-run27.md; 1366, four looks, e2e = part B"
+T-0740: "run 27: RUN OVER / NOT VALID on the results panel NOT CHECKED (needs the run file alone)"
+
+## Put back
+Game closed, config / saves diff -rq empty, sks.reg imported, Dev build of origin/main deployed, temp worktrees removed, lock released, Steam restarted. Shots tasks/notes/shots/run27-*.png (21; full 1920x1080 frames or crops as the bridge saved them).

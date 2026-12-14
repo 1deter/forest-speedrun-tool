@@ -1,0 +1,168 @@
+using ForestOverlay.Data;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    // ------------------------------------------------------------------
+    // The timer and the finish screen (T-0742, mock T-0712-timer rev 3c):
+    // the row window follows the current split with the last one pinned,
+    // the finish screen caps its rows and scrolls, a held arrow repeats,
+    // a new profile is lean, and the three colours make the palette.
+    // ------------------------------------------------------------------
+    public class TimerLayoutTests
+    {
+        [Fact]
+        public void AShortRunShowsEveryRow()
+        {
+            Assert.Equal(5, TimerLayout.Shown(8, 5));
+            Assert.Equal(0, TimerLayout.WindowStart(3, 5, 5));
+            for (int k = 0; k < 5; k++) Assert.Equal(k, TimerLayout.RowAt(k, 0, 5, 5));
+        }
+
+        [Fact]
+        public void TheWindowFollowsTheCurrentSplitWithOneToComeAndTheLastPinned()
+        {
+            // The mock's 100%: 23 splits, 8 shown, the current one the 6th
+            // shown row, one split to come under it, the end last.
+            int shown = TimerLayout.Shown(8, 23);
+            Assert.Equal(8, shown);
+            int start = TimerLayout.WindowStart(10, shown, 23);
+            Assert.Equal(5, start);
+            Assert.Equal(10, TimerLayout.RowAt(5, start, shown, 23));
+            Assert.Equal(11, TimerLayout.RowAt(6, start, shown, 23));
+            Assert.Equal(22, TimerLayout.RowAt(7, start, shown, 23));
+        }
+
+        [Fact]
+        public void TheWindowStopsAtBothEnds()
+        {
+            Assert.Equal(0, TimerLayout.WindowStart(0, 8, 23));
+            Assert.Equal(0, TimerLayout.WindowStart(4, 8, 23));
+            // Near the end the free rows run up to the split before the last.
+            int start = TimerLayout.WindowStart(21, 8, 23);
+            Assert.Equal(15, start);
+            Assert.Equal(21, TimerLayout.RowAt(6, start, 8, 23));
+            Assert.Equal(22, TimerLayout.RowAt(7, start, 8, 23));
+            Assert.Equal(15, TimerLayout.WindowStart(22, 8, 23));
+        }
+
+        [Fact]
+        public void TwoRowsAreTheCurrentSplitAndTheLast()
+        {
+            Assert.Equal(2, TimerLayout.Shown(1, 23));
+            int start = TimerLayout.WindowStart(7, 2, 23);
+            Assert.Equal(7, TimerLayout.RowAt(0, start, 2, 23));
+            Assert.Equal(22, TimerLayout.RowAt(1, start, 2, 23));
+        }
+
+        [Fact]
+        public void TheFinishScreenCapsItsRowsAndScrolls()
+        {
+            Assert.Equal(5, TimerLayout.ResultRowsShown(5, 10));
+            Assert.Equal(0, TimerLayout.MaxScroll(5, 10));
+            Assert.Equal(10, TimerLayout.ResultRowsShown(23, 10));
+            Assert.Equal(13, TimerLayout.MaxScroll(23, 10));
+            Assert.Equal(0, TimerLayout.ClampScroll(-1, 23, 10));
+            Assert.Equal(13, TimerLayout.ClampScroll(40, 23, 10));
+            Assert.Equal(4, TimerLayout.ClampScroll(4, 23, 10));
+            Assert.Equal(0, TimerLayout.ClampScroll(3, 5, 10));
+        }
+
+        [Fact]
+        public void ThePositionBarShowsWhereTheListIs()
+        {
+            float top, h;
+            TimerLayout.ScrollBar(230f, 5, 10, 0, out top, out h);
+            Assert.Equal(0f, h);
+            TimerLayout.ScrollBar(230f, 23, 10, 0, out top, out h);
+            Assert.Equal(100f, h, 3);
+            Assert.Equal(0f, top);
+            TimerLayout.ScrollBar(230f, 23, 10, 13, out top, out h);
+            Assert.Equal(130f, top, 3);
+        }
+
+        [Fact]
+        public void AHeldArrowRepeatsAfterADelay()
+        {
+            HoldRepeat r = new HoldRepeat();
+            Assert.Equal(0, r.Step(true, 0.016f));   // the press stepped already
+            Assert.Equal(0, r.Step(true, 0.3f));
+            Assert.Equal(1, r.Step(true, 0.05f));    // 0.366 s: past 0.35
+            Assert.Equal(2, r.Step(true, 0.12f));    // 0.41, 0.47
+            Assert.Equal(0, r.Step(false, 0.016f));
+            Assert.Equal(0, r.Step(true, 0.2f));     // a new press waits again
+        }
+
+        [Fact]
+        public void ANewProfileIsLean()
+        {
+            // The timer: delta and split time, no summary lines, 8 rows, 62%.
+            Assert.Equal(new[] { true, true, false, false, false, false, false }, TimerLayout.ColumnDefaults);
+            Assert.All(TimerLayout.LineDefaults, on => Assert.False(on));
+            Assert.Equal(9, TimerLayout.LineDefaults.Length);
+            Assert.Equal(8, TimerLayout.DefaultShown);
+            Assert.Equal(0.62f, TimerLayout.DefaultOpacity);
+            // The finish screen: split time and delta; best possible time and attempts; 10 rows.
+            Assert.Equal(new[] { true, true, false, false, false }, TimerLayout.ResultColumnDefaults);
+            Assert.Equal(new[] { true, true, false, false, false }, TimerLayout.ResultLineDefaults);
+            Assert.Equal(10, TimerLayout.DefaultResultRows);
+        }
+
+        [Fact]
+        public void ALookIsReadByNameAndFallsBackToThePanel()
+        {
+            Assert.Equal(TimerLook.Compact, TimerLayout.ParseLook("Compact"));
+            Assert.Equal(TimerLook.Transparent, TimerLayout.ParseLook("transparent"));
+            Assert.Equal(TimerLook.ClockOnly, TimerLayout.ParseLook("ClockOnly"));
+            Assert.Equal(TimerLook.Panel, TimerLayout.ParseLook("nonsense"));
+            Assert.Equal(TimerLook.Panel, TimerLayout.ParseLook(null));
+        }
+
+        [Fact]
+        public void TheThreeColoursMakeThePalette()
+        {
+            uint[] p = SplitColours.Palette(SplitColours.DefaultAhead, SplitColours.DefaultBehind, SplitColours.DefaultGold);
+            Assert.Equal(6, p.Length);
+            Assert.Equal(0xFFFFFFFFu, p[(int)SplitColour.None]);
+            Assert.Equal(SplitColours.DefaultAhead, p[(int)SplitColour.AheadGaining]);
+            Assert.Equal(SplitColours.DefaultBehind, p[(int)SplitColour.BehindLosing]);
+            Assert.Equal(SplitColours.DefaultGold, p[(int)SplitColour.Gold]);
+            // Half way to white: 0x40 -> 0xA0, 0xD9 -> 0xEC, 0x59 -> 0xAC.
+            Assert.Equal(0xA0ECACFFu, p[(int)SplitColour.AheadLosing]);
+            Assert.Equal(SplitColours.Lighter(SplitColours.DefaultBehind), p[(int)SplitColour.BehindGaining]);
+        }
+    
+        [Fact]
+        public void TheComparisonIsNamedUnderTheCategory()
+        {
+            Assert.Equal("VS YOUR PB", TimerLayout.VsLine("Personal best", false));
+            Assert.Equal("VS YOUR PREVIOUS PB", TimerLayout.VsLine("Personal best", true));
+            Assert.Equal("VS YOUR LAST RUN", TimerLayout.VsLine("Last run", false));
+            Assert.Equal("VS YOUR BEST SEGMENTS", TimerLayout.VsLine("Best segments", true));
+            Assert.Equal("VS MAKS 1:02:03", TimerLayout.VsLine("maks 1:02:03", false));
+            Assert.Equal("VS YOUR PB", TimerLayout.VsLine(null, false));
+        }
+
+        [Fact]
+        public void ASavedProfileKeepsItsTimerSettingsOverTheNewDefaults()
+        {
+            // A profile saved before the lean defaults (12 rows, 82%, the old
+            // summary lines on): HudWidgets.ApplyProfile takes the stored text
+            // and a key's default only when the profile has no line for it.
+            HudProfile old = new HudProfile();
+            old.Set("Splits.PanelRows", "12");
+            old.Set("Splits.PanelOpacity", "0.82");
+            old.Set("Splits.ShowSumOfBest", "true");
+            old.Set("Splits.ShowAttempts", "true");
+            HudProfile p = HudProfile.Parse(old.Format());
+            Assert.Equal("12", p.Get("Splits.PanelRows").Trim());
+            Assert.Equal("0.82", p.Get("Splits.PanelOpacity").Trim());
+            Assert.Equal("true", p.Get("Splits.ShowSumOfBest").Trim());
+            Assert.Equal("true", p.Get("Splits.ShowAttempts").Trim());
+            // The settings it never had (the look, headings, colours) take their defaults.
+            Assert.Null(p.Get("Splits.Look"));
+            Assert.Null(p.Get("Splits.ColumnHeadings"));
+            Assert.Equal(TimerLook.Panel, TimerLayout.ParseLook(p.Get("Splits.Look")));
+        }
+    }
+}

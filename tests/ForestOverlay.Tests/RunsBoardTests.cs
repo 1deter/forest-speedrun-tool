@@ -110,6 +110,25 @@ namespace ForestOverlay.Tests
             Assert.Equal("Peaceful", RunsBoard.BoardDifficulty(new RunCategory { Difficulty = "any" }, "Peaceful"));
         }
 
+        // T-0738 (author, 2026-12-13: follow speedrun.com exactly): a category speedrun.com splits
+        // by difficulty is seeded one per difficulty (one board each); one it does not split
+        // (Any% Bombs, Bathrobe%: src set, any difficulty) is one board whatever is picked;
+        // a category with no speedrun.com source stays split by the pick.
+        [Fact]
+        public void BoardDifficulty_FollowsSpeedrunComsSplit()
+        {
+            RunCategory normalSeed = new RunCategory { Difficulty = "normal", Source = "xk9jypgd/21g92n6q" };
+            Assert.Equal("", RunsBoard.BoardDifficulty(normalSeed, "Normal"));
+            RunCategory bombs = new RunCategory { Difficulty = "any", Source = "xk9jypgd/qke8j34q" };
+            Assert.Equal("", RunsBoard.BoardDifficulty(bombs, "Normal"));
+            Assert.Equal("", RunsBoard.BoardDifficulty(bombs, "Hard"));
+            RunCategory bathrobe = new RunCategory { Difficulty = "any", Source = "q25xy8gk" };
+            Assert.Equal("", RunsBoard.BoardDifficulty(bathrobe, "Peaceful"));
+            RunCategory own = new RunCategory { Difficulty = "any" };
+            Assert.Equal("Normal", RunsBoard.BoardDifficulty(own, "Normal"));
+            Assert.Equal("Hard", RunsBoard.BoardDifficulty(own, "Hard"));
+        }
+
         [Fact]
         public void Words()
         {

@@ -1,0 +1,3 @@
++++ b/tasks/tasks.jsonl
++{"id": "T-0137", "title": "e2e: the restore chain Full load -> Quick load -> capture -> Full load keeps cut bushes (gotcha 38)", "area": "harness", "priority": 3, "status": "confirmed", "needs": "bridge", "question": null, "behavior": "Part of the e2e bridge 
++{"id": "T-0138", "title": "e2e: a bridge restore (no teleport) lands at the savestate header's position (gotcha 40)", "area": "harness", "priority": 3, "status": "confirmed", "needs": "bridge", "question": null, "behavior": "Part of the e2e bridge suite (T-00
