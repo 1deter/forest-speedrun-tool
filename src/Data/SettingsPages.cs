@@ -55,7 +55,7 @@ namespace ForestOverlay.Data
         {
             "run.startNewGame", "run.abort", "run.manualSplit", "run.cycleComparison", "run.closeResults",
             "run.replayCamera", "run.restartCheckpoint", "run.showTimer",
-            "timer.toggle", "timer.reset", "timer.split", "timer.undoSplit",
+            "timer.free.startStop", "timer.free.reset", "timer.free.split", "timer.free.undoSplit",
             "practice.goToSpot", "practice.saveSpot", "rec.toggle", "debug.freecam",
             "paint.paint", "paint.erase", "paint.undo",
             "panel.main", "ui.toggleAll", "ui.toggleInfo", "panel.search",

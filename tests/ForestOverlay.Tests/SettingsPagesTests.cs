@@ -87,7 +87,7 @@ namespace ForestOverlay.Tests
         [InlineData("debug.freecam", true, KeyPage.PracticeRuns)]
         [InlineData("paint.undo", true, KeyPage.Paint)]
         [InlineData("timer.toggle", false, KeyPage.Timer)]
-        [InlineData("timer.undoSplit", true, KeyPage.Timer)]
+        [InlineData("timer.free.undoSplit", true, KeyPage.Timer)]
         [InlineData("run.showTimer", false, KeyPage.Timer)]
         [InlineData("run.showTimer", true, KeyPage.Timer)]
         [InlineData("panel.main", false, KeyPage.Overlay)]
@@ -123,7 +123,7 @@ namespace ForestOverlay.Tests
             Assert.Equal("Abort run", KeyPage.Label("run.abort", "Abort run"));
             Assert.Equal("Next comparison", KeyPage.Label("run.cycleComparison", "Splits: next comparison"));
             Assert.Equal("100%", KeyPage.Label("tab.collectibles", "Open 100% tab"));
-            Assert.Equal("Undo split", KeyPage.Label("timer.undoSplit", "Free timer: undo split"));
+            Assert.Equal("Undo split", KeyPage.Label("timer.free.undoSplit", "Free timer: undo split"));
             Assert.Equal("Show / hide", KeyPage.Label("run.showTimer", "Show / hide the timer"));
             Assert.Equal("Something new", KeyPage.Label("x.y", "Something new"));
         }

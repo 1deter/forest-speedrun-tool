@@ -528,8 +528,8 @@ namespace ForestOverlay.Modules
                     _upload.HoldShown();
                     bool confirming = _upload.HoldConfirming;
                     if (TickRow(ref y, cw, confirming ? _upload.HoldConfirmText : HoldBackText, _upload.HoldBackOn, confirming)) _upload.HoldClicked();
-                    string held = _upload.HoldLine.text;
-                    y = Note(y, cw, held.Length > 0 ? held : HoldBackNote);
+                    y = Note(y, cw, HoldBackNote);
+                    y = Note(y, cw, _upload.HoldLine.text);
                 }
             }
             if (_problems != null)
