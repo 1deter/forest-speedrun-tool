@@ -465,16 +465,29 @@ namespace ForestOverlay.Modules
             return n + _nature.TickedCount + _passengers.FoundCount + _book.TodoDone;
         }
 
+        /// The held counts of the items needed more than once (Arm, Leg x2):
+        /// their "1 / 2" moves before they count as found (checker, T-0752).
+        private int PartsHeld()
+        {
+            int n = 0;
+            IList<CollectionEntry> entries = _list.Entries;
+            for (int i = 0; i < entries.Count; i++)
+                if (entries[i].Required > 1) n += System.Math.Min(entries[i].Held, entries[i].Required);
+            return n;
+        }
+
+        private int _sigParts;
+
         // ------------------------------------------------------------------
         // The blocks the game gives (nature guide, passengers, to do list)
         // and the list's own, laid out by Data/HundredLayout.
         private List<HundredBlock> BuildBlocks()
         {
             // Rebuilt only when a count moved (or the list was reloaded / resolved).
-            if (_blocks != null && FoundNow() == _sigFound && _list.Entries.Count == _sigEntries && _list.Total == _sigTotal
+            if (_blocks != null && FoundNow() == _sigFound && PartsHeld() == _sigParts && _list.Entries.Count == _sigEntries && _list.Total == _sigTotal
                 && _nature.Entries.Count == _sigNature && _passengers.Seats.Count == _sigSeats
                 && _book.Todo.Count == _sigTodo && _drawingsShown.Length == _sigDrawings) return _blocks;
-            _sigFound = FoundNow(); _sigEntries = _list.Entries.Count; _sigTotal = _list.Total;
+            _sigFound = FoundNow(); _sigParts = PartsHeld(); _sigEntries = _list.Entries.Count; _sigTotal = _list.Total;
             _sigNature = _nature.Entries.Count; _sigSeats = _passengers.Seats.Count;
             _sigTodo = _book.Todo.Count; _sigDrawings = _drawingsShown.Length;
             _blocksVersion++;
