@@ -86,7 +86,7 @@ namespace ForestOverlay.Tests
         [InlineData("practice.goToSpot", true, KeyPage.PracticeRuns)]
         [InlineData("debug.freecam", true, KeyPage.PracticeRuns)]
         [InlineData("paint.undo", true, KeyPage.Paint)]
-        [InlineData("timer.toggle", false, KeyPage.Timer)]
+        [InlineData("timer.free.startStop", false, KeyPage.Timer)]
         [InlineData("timer.free.undoSplit", true, KeyPage.Timer)]
         [InlineData("run.showTimer", false, KeyPage.Timer)]
         [InlineData("run.showTimer", true, KeyPage.Timer)]

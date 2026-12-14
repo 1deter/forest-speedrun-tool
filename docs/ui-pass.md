@@ -168,8 +168,8 @@ sent: `docs/mocks/T-0712/livesplit-*.png`). Decided by the author:
   default* (splits shown, headings, arrows held to scroll, hide / show).
 
 Left to the build (rule 5, wording and keys are not asked per change):
-the default keys for VIEW ON THE WEBSITE and hide / show (F8 is
-`timer.toggle`; the mock's F3 / F4 are placeholders), and what the game
+the default keys for VIEW ON THE WEBSITE and hide / show (the mock's
+F3 / F4 were placeholders), and what the game
 binds to the arrows. Build: T-0742 (built 2026-12-13): F3 hides / shows
 and F4 opens the website, both free in the game's maps and ours; the game
 binds no arrow key (docs/game-notes.md *The default bindings*), so Up /
