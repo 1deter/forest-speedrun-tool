@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>ForestOverlay - the Updates tab, mock (T-0712 system 5.4)</title>
-<!-- T-0712 system 5.4 (docs/ui-pass.md), revision 4 (2026-12-14, accepted). A proposal.
+<!-- T-0712 system 5.4 (docs/ui-pass.md), revision 5 (2026-12-14, accepted). A proposal.
      Today: "Tool: ..." with a switch button, "Installed: v...", "Status: ...",
      a Download button, Check again, an auto-install sentence, then the
      changelog as one block of text.
-     Proposed: the left column is three plain rows (version, tool, and the
+     Proposed: the left column is two plain rows (the version with its
      one action when there is one); the right column is what the update
      brings, or what the installed version changed, as short lines with a
      grey New / Changed / Fixed tag. One state at a time, said by the
@@ -52,18 +52,20 @@
   .back{position:absolute;left:96px;bottom:44px;font-size:24px;font-weight:500}
   .back span{border:1px solid #666;font-size:12px;padding:3px 7px;margin-right:16px;color:var(--dim);vertical-align:3px}
 
-  .colL{position:absolute;left:96px;top:200px;width:620px}
-  .colR{position:absolute;left:800px;top:200px;width:900px}
+  .colL{position:absolute;left:96px;top:200px;width:664px}
+  .colR{position:absolute;left:842px;top:200px;width:900px}
   .big{font-size:34px;font-weight:500}
   .big small{font-size:14px;letter-spacing:.09em;color:var(--grey);font-weight:600;margin-left:16px}
-  .act{margin-top:22px;font-size:24px;font-weight:500;color:var(--yellow)}
+  .head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between}
+  .head .why{width:100%;margin-top:10px;font-size:18px;color:var(--grey)}
+  .act{font-size:24px;font-weight:500;color:var(--yellow)}
   .act span{border:1px solid #666;font-size:12px;padding:3px 7px;margin-right:16px;color:var(--dim);vertical-align:3px}
   .act.g{color:var(--grey)}
-  .pb{margin-top:26px;height:4px;background:#333;position:relative}.pb i{position:absolute;left:0;top:0;bottom:0;background:var(--yellow)}
+  .pb{flex:1;margin-left:48px;align-self:center;height:4px;background:#333;position:relative}.pb i{position:absolute;left:0;top:0;bottom:0;background:var(--yellow)}
   .rows{margin-top:22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-  .vline{position:absolute;left:758px;top:200px;bottom:120px;width:1px;background:var(--line)}
+  .vline{position:absolute;left:800px;top:200px;bottom:120px;width:1px;background:var(--line)}
   .colR.long{height:700px;overflow:hidden;padding-right:26px}
-  .sbar{position:absolute;left:1712px;top:200px;width:4px;height:700px;background:#1c1c1c}
+  .sbar{position:absolute;left:1754px;top:200px;width:4px;height:700px;background:#1c1c1c}
   .sbar i{position:absolute;left:0;top:0;width:4px;height:38%;background:#777}
   .n:first-child{border-top:none}
   .n{display:flex;gap:18px;font-size:18px;line-height:26px;padding:7px 0;border-top:1px solid var(--line)}
@@ -116,14 +118,14 @@ function kv(k,c,first){return '<div class="r" style="color:#fff;'+(first?'border
 function notes(v,a){return a.map(function(x){return '<div class="n"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('')}
 var CUR=notes('',[['CHANGED','The option menus use crisp arrows and a WINDOW MODE row.'],['FIXED','Closing the overlay with F2 while the Options page is open no longer draws the pause menu over it.'],['FIXED','Overlay values such as Speed no longer draw over the Options page.']]);
 var NEW=notes('V0.24.470',[['NEW','The 100% tab shows everything the category asks for on one screen.'],['NEW','Hold a key in a run to see what is still missing.'],['CHANGED','Deaths is a page of Settings.'],['FIXED','A 100% run no longer ends before the nature guide is complete.']]);
-function L(big,tag,act,tool){return '<div class="big">'+big+'<small>'+tag+'</small></div>'+act+'<div class="rows">'+kv('Tool',seg(['RUN','PRACTICE'],tool||'RUN'),1)+'</div>'}
+function L(big,tag,act,tool){return '<div class="head"><div class="big">'+big+'<small>'+tag+'</small></div>'+act+'</div><div class="rows">'+kv('Tool',seg(['RUN','PRACTICE'],tool||'RUN'),1)+'</div>'}
 var S={
  ok:function(){return [L('V0.24.468','UP TO DATE','<div class="act" style="color:#fff"><span>ENTER</span>CHECK FOR UPDATES</div>'),CUR]},
  new:function(){return [L('V0.24.470','AVAILABLE','<div class="act"><span>ENTER</span>UPDATE</div>'),NEW]},
  dl:function(){return [L('V0.24.470','DOWNLOADING','<div class="pb"><i style="width:62%"></i></div>'),NEW]},
  ready:function(){return [L('V0.24.470','DOWNLOADED','<div class="act"><span>ENTER</span>RESTART TO INSTALL</div>'),NEW]},
- fail:function(){return [L('V0.24.470','<span style="color:rgb(235,80,60)">NOT INSTALLED</span>','<div class="act"><span>ENTER</span>TRY AGAIN</div><div style="margin-top:10px;font-size:18px;color:var(--grey)">The download does not match the release</div>'),NEW]},
- err:function(){return [L('V0.24.468','NOT CHECKED','<div class="act g" style="font-size:18px"></div><div class="act" style="color:#fff;margin-top:22px"><span>ENTER</span>CHECK FOR UPDATES</div><div style="margin-top:10px;font-size:18px;color:var(--grey)">No connection</div>'),CUR]},
+ fail:function(){return [L('V0.24.470','<span style="color:rgb(235,80,60)">NOT INSTALLED</span>','<div class="act"><span>ENTER</span>TRY AGAIN</div><div class="why">The download does not match the release</div>'),NEW]},
+ err:function(){return [L('V0.24.468','NOT CHECKED','<div class="act" style="color:#fff"><span>ENTER</span>CHECK FOR UPDATES</div><div class="why">No connection</div>'),CUR]},
  sw:function(){return [L('V0.24.468','UP TO DATE','<div class="act" style="color:#fff"><span>ENTER</span>CHECK FOR UPDATES</div>'),CUR,'<div class="shade"></div><div class="box"><h1>Switch to the practice tool</h1><div style="font-size:18px;color:var(--dim);line-height:28px">The game restarts<br>No official runs while it is loaded</div><div class="f"><span><span>ESC</span>BACK</span><span style="color:var(--yellow)"><span>ENTER</span>RESTART</span></div></div>']},
  swRun:function(){return [L('V0.24.468','UP TO DATE','<div class="act" style="color:#fff"><span>ENTER</span>CHECK FOR UPDATES</div>'),CUR,'<div class="shade"></div><div class="box"><h1>Switch to the practice tool</h1><div style="font-size:18px;color:var(--dim);line-height:28px">The game restarts<br>No official runs while it is loaded<br><span style="color:rgb(235,80,60)">Your run ends</span></div><div class="f"><span><span>ESC</span>BACK</span><span style="color:var(--yellow)"><span>ENTER</span>RESTART</span></div></div>']},
  long:function(){var a=[];for(var k=0;k<4;k++)a.push(['NEW','The 100% tab shows everything the category asks for on one screen.'],['NEW','Hold a key in a run to see what is still missing.'],['CHANGED','Deaths is a page of Settings.'],['CHANGED','The Inventory tab is gone: track an item as a value in Edit HUD.'],['FIXED','A 100% run no longer ends before the nature guide is complete.'],['FIXED','The timer keeps its place after a resolution change.']);return [L('V1.0.0','AVAILABLE','<div class="act"><span>ENTER</span>UPDATE</div>'),notes('',a),'<div class="sbar"><i></i></div>','long']},
