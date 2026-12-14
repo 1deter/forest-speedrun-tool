@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ForestOverlay - the Updates tab, mock (T-0712 system 5.4)</title>
-<!-- T-0712 system 5.4 (docs/ui-pass.md), revision 2 (2026-12-14, forest-ux review applied). A proposal.
+<!-- T-0712 system 5.4 (docs/ui-pass.md), revision 3 (2026-12-14, the author's layout notes). A proposal.
      Today: "Tool: ..." with a switch button, "Installed: v...", "Status: ...",
      a Download button, Check again, an auto-install sentence, then the
      changelog as one block of text.
@@ -60,7 +60,12 @@
   .act span{border:1px solid #666;font-size:12px;padding:3px 7px;margin-right:16px;color:var(--dim);vertical-align:3px}
   .act.g{color:var(--grey)}
   .pb{margin-top:26px;height:4px;background:#333;position:relative}.pb i{position:absolute;left:0;top:0;bottom:0;background:var(--yellow)}
-  .rows{margin-top:44px}
+  .rows{margin-top:22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .vline{position:absolute;left:758px;top:200px;bottom:120px;width:1px;background:var(--line)}
+  .colR.long{height:700px;overflow:hidden;padding-right:26px}
+  .sbar{position:absolute;left:1712px;top:200px;width:4px;height:700px;background:#1c1c1c}
+  .sbar i{position:absolute;left:0;top:0;width:4px;height:38%;background:#777}
+  .n:first-child{border-top:none}
   .n{display:flex;gap:18px;font-size:18px;line-height:26px;padding:7px 0;border-top:1px solid var(--line)}
   .n b{flex:0 0 84px;font-size:12px;letter-spacing:.09em;color:var(--grey);font-weight:600;padding-top:1px}
   .ver{margin:26px 0 8px;font-size:13px;font-weight:600;letter-spacing:.09em;color:var(--grey)}
@@ -81,14 +86,16 @@
   <button data-s="ready">DOWNLOADED</button>
   <button data-s="fail">A DOWNLOAD FAILED</button>
   <button data-s="err">COULD NOT CHECK</button>
+  <button data-s="long">A LONG CHANGELOG</button>
   <button data-s="sw">SWITCHING THE TOOL</button>
+  <button data-s="swRun">SWITCHING IN A RUN</button>
   <button data-s="prac">PRACTICE FILE</button>
 </div>
 <div class="note" id="note"></div>
 <div class="wrap" id="wrap"><div class="stage" id="stage">
   <div class="tt">FOREST OVERLAY<span id="tv">V0.24.468</span></div><div class="eh">EDIT HUD</div>
   <div class="tabs"><span>RUNS</span><span>100%</span><span>SETTINGS</span><span class="sel">UPDATES</span></div>
-  <div class="colL" id="L"></div><div class="colR" id="R"></div><div id="over"></div>
+  <div class="vline"></div><div class="colL" id="L"></div><div class="colR" id="R"></div><div id="over"></div>
   <div class="back"><span>ESC</span>BACK</div>
 </div></div>
 <script>
@@ -99,7 +106,9 @@ var N={
  ready:"Downloaded: the action offers the restart that installs it. Where the installer is missing, the same spot shows the two steps to do by hand instead.",
  fail:"A download that failed: a red tag, the reason in one grey line, and the action stays. While GitHub is still publishing the file the tag is a grey WAITING and it retries by itself.",
  err:"Not checked (no connection, or the startup check is off): the tag says so and CHECK is there to click.",
- sw:"Switching the tool restarts the game, so it asks once. The red line only shows in a run. If the practice file must be downloaded first, the box says so and ENTER becomes DOWNLOAD AND RESTART.",
+ long:"A long changelog (a milestone): the right side scrolls, with a thin bar. New first, then Changed, then Fixed.",
+ swRun:"With a run or a timer going, one red line is added.",
+ sw:"Switching the tool restarts the game, so it asks once. If the practice file must be downloaded first, the box says so and ENTER becomes DOWNLOAD AND RESTART.",
  prac:"The practice file: the same page, the tool row the other way round."
 };
 function seg(a,on){return '<span class="seg">'+a.map(function(x){return '<span'+(x==on?' class="on"':'')+'>'+x+'</span>'}).join('')+'</span>'}
@@ -115,11 +124,13 @@ var S={
  ready:function(){return [L('V0.24.470','DOWNLOADED','<div class="act"><span>ENTER</span>RESTART TO INSTALL</div>'),NEW]},
  fail:function(){return [L('V0.24.470','<span style="color:rgb(235,80,60)">NOT INSTALLED</span>','<div class="act"><span>ENTER</span>TRY AGAIN</div><div style="margin-top:10px;font-size:18px;color:var(--grey)">The download does not match the release</div>'),NEW]},
  err:function(){return [L('V0.24.468','NOT CHECKED','<div class="act g" style="font-size:18px">No connection<span style="border:none;color:var(--dim);margin-left:22px;font-size:20px;font-weight:500">CHECK</span></div>'),CUR]},
- sw:function(){return [L('V0.24.468','UP TO DATE','<div class="act" style="color:var(--dim);font-size:20px">CHECK</div>'),CUR,'<div class="shade"></div><div class="box"><h1>Switch to the practice tool</h1><div style="font-size:18px;color:var(--dim);line-height:28px">The game restarts<br>No official runs while it is loaded<br><span style="color:rgb(235,80,60)">Your run ends</span></div><div class="f"><span><span>ESC</span>BACK</span><span style="color:var(--yellow)"><span>ENTER</span>RESTART</span></div></div>']},
+ sw:function(){return [L('V0.24.468','UP TO DATE','<div class="act" style="color:var(--dim);font-size:20px">CHECK</div>'),CUR,'<div class="shade"></div><div class="box"><h1>Switch to the practice tool</h1><div style="font-size:18px;color:var(--dim);line-height:28px">The game restarts<br>No official runs while it is loaded</div><div class="f"><span><span>ESC</span>BACK</span><span style="color:var(--yellow)"><span>ENTER</span>RESTART</span></div></div>']},
+ swRun:function(){return [L('V0.24.468','UP TO DATE','<div class="act" style="color:var(--dim);font-size:20px">CHECK</div>'),CUR,'<div class="shade"></div><div class="box"><h1>Switch to the practice tool</h1><div style="font-size:18px;color:var(--dim);line-height:28px">The game restarts<br>No official runs while it is loaded<br><span style="color:rgb(235,80,60)">Your run ends</span></div><div class="f"><span><span>ESC</span>BACK</span><span style="color:var(--yellow)"><span>ENTER</span>RESTART</span></div></div>']},
+ long:function(){var a=[];for(var k=0;k<4;k++)a.push(['NEW','The 100% tab shows everything the category asks for on one screen.'],['NEW','Hold a key in a run to see what is still missing.'],['CHANGED','Deaths is a page of Settings.'],['CHANGED','The Inventory tab is gone: track an item as a value in Edit HUD.'],['FIXED','A 100% run no longer ends before the nature guide is complete.'],['FIXED','The timer keeps its place after a resolution change.']);return [L('V1.0.0','AVAILABLE','<div class="act"><span>ENTER</span>UPDATE</div>'),notes('',a),'<div class="sbar"><i></i></div>','long']},
  prac:function(){return [L('V0.24.468','UP TO DATE','<div class="act" style="color:var(--dim);font-size:20px">CHECK</div>','PRACTICE'),CUR]}
 };
 function show(s){if(!S[s])s='ok';var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
- document.getElementById('note').textContent=N[s];var r=S[s]();document.getElementById('L').innerHTML=r[0];document.getElementById('R').innerHTML=r[1];document.getElementById('over').innerHTML=r[2]||'';document.getElementById('tv').innerHTML='V0.24.468'+(s=='prac'?'<span style="color:var(--yellow);margin-left:12px">PRACTICE</span>':'')}
+ document.getElementById('note').textContent=N[s];var r=S[s]();document.getElementById('L').innerHTML=r[0];document.getElementById('R').innerHTML=r[1];document.getElementById('R').className='colR'+(r[3]?' long':'');document.getElementById('over').innerHTML=r[2]||'';document.getElementById('tv').innerHTML='V0.24.468'+(s=='prac'?'<span style="color:var(--yellow);margin-left:12px">PRACTICE</span>':'')}
 function fit(){var w=document.getElementById('wrap'),k=w.clientWidth/1920;document.getElementById('stage').style.transform='scale('+k+')';w.style.height=(1080*k)+'px'}
 var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){show(this.getAttribute('data-s'))};
 window.onresize=fit;fit();show('ok');
