@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-280 prefixes from 1217 log calls.
+280 prefixes from 1219 log calls.
 
 ## `ActionReaders`
 
@@ -661,8 +661,10 @@ Meaning: the once-only reset on upgrade (T-0756): the HUD profile, the timer and
 Written by HudWidgets.Profiles.cs, ModuleHost.cs; info / warning / error.
 
 - warning `Fresh slate: the old HUD profiles not moved aside (<ex.Message>) - Default is written over in place.`
+- warning `Fresh slate: BepInEx's unbound config entries not found - keys bound later keep their value.`
 - error `Fresh slate: not done - <ex>`
 - info `Fresh slate: the HUD, timer and finish screen back to the default look, <keys> key setting(s) back to default<..>.`
+- warning `Fresh slate: the default HUD profile could not be written - nothing reset; tried again next launch.`
 
 ## `FullCapacityWatch`
 

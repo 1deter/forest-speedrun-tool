@@ -251,8 +251,14 @@ namespace ForestOverlay.Core
             if (step == FreshSlate.Step.Nothing) return;
             if (step == FreshSlate.Step.Reset)
             {
-                string kept = _hud.Widgets.StartFresh();
-                int keys = 0;
+                bool written;
+                string kept = _hud.Widgets.StartFresh(out written);
+                if (!written)
+                {
+                    _ctx.Log.LogWarning("Fresh slate: the default HUD profile could not be written - nothing reset; tried again next launch.");
+                    return;
+                }
+                int keys = ClearOrphanedKeys();
                 bool saveEach = _ctx.Config.SaveOnConfigSet;
                 _ctx.Config.SaveOnConfigSet = false;
                 try
@@ -267,9 +273,35 @@ namespace ForestOverlay.Core
                 finally { _ctx.Config.SaveOnConfigSet = saveEach; }
                 _ctx.Log.LogInfo("Fresh slate: the HUD, timer and finish screen back to the default look, " + keys + " key setting(s) back to default" +
                                  (kept != null ? "; the old HUD profiles are in " + kept : "") + ".");
-                _ctx.Notice.Show(FreshSlateNotice, 10f);
+                // One toast at a time: one already up (the practice file's
+                // version) keeps its place; the log has this one.
+                if (!_ctx.Notice.Active) _ctx.Notice.Show(FreshSlateNotice, 10f);
             }
             stamp.Value = FreshSlate.Current;   // saves the file (the keys with it)
+        }
+
+        /// Keys of the reset sections that nothing bound this launch (the
+        /// F5 / info keys bound after InitialiseAll, the practice file's
+        /// keys under Race or without it): BepInEx keeps them as orphans,
+        /// and dropping them makes their next Bind take the default.
+        /// BepInEx 5.4 keeps the list non-public: read by reflection, a
+        /// logged warning if it is ever gone. Returns how many were dropped.
+        private int ClearOrphanedKeys()
+        {
+            System.Reflection.PropertyInfo p = typeof(BepInEx.Configuration.ConfigFile).GetProperty("OrphanedEntries",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+            Dictionary<BepInEx.Configuration.ConfigDefinition, string> orphans =
+                p != null ? p.GetValue(_ctx.Config, null) as Dictionary<BepInEx.Configuration.ConfigDefinition, string> : null;
+            if (orphans == null)
+            {
+                _ctx.Log.LogWarning("Fresh slate: BepInEx's unbound config entries not found - keys bound later keep their value.");
+                return 0;
+            }
+            List<BepInEx.Configuration.ConfigDefinition> drop = new List<BepInEx.Configuration.ConfigDefinition>();
+            foreach (BepInEx.Configuration.ConfigDefinition d in orphans.Keys)
+                if (FreshSlate.ResetsSection(d.Section)) drop.Add(d);
+            for (int i = 0; i < drop.Count; i++) orphans.Remove(drop[i]);
+            return drop.Count;
         }
 
         private void Disable(OverlayModule m, string where, Exception ex)

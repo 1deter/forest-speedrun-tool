@@ -108,9 +108,12 @@ namespace ForestOverlay.Core
         /// LoadProfiles, the profiles folder moves aside and a Default with
         /// the default look is written and made active, so LoadProfiles puts
         /// every registered setting back to its default. Returns the folder
-        /// the old profiles went to, or null (none, or not moved).
-        public string StartFresh()
+        /// the old profiles went to, or null (none, or not moved); `written`
+        /// false when the new Default could not be written (nothing reset:
+        /// the caller leaves the stamp so the next launch tries again).
+        public string StartFresh(out bool written)
         {
+            written = false;
             if (_dir == null) return null;
             string kept = null;
             try
@@ -126,7 +129,8 @@ namespace ForestOverlay.Core
                 kept = null;
                 if (_log != null) _log.LogWarning("Fresh slate: the old HUD profiles not moved aside (" + ex.Message + ") - Default is written over in place.");
             }
-            if (Write(HudProfileNames.DefaultName, HudProfile.DefaultLook())) _activeCfg.Value = HudProfileNames.DefaultName;
+            written = Write(HudProfileNames.DefaultName, HudProfile.DefaultLook());
+            if (written) _activeCfg.Value = HudProfileNames.DefaultName;
             return kept;
         }
 
