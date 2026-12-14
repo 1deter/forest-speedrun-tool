@@ -379,7 +379,7 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   extra game bindings go back to their defaults; online choices, the
   runner's name and id and the runs stay; the old profiles are kept in
   `hud-before-fresh-slate` (T-0756, `Data/FreshSlate`).
-  A placed Next split is the comparison's time at the next split; where
+  Next split (placed or in the column) is the comparison's time at the next split; where
   the comparison has no time there it is hidden, no n / total and no dash,
   and comes back by itself once there is a time (author, 2026-12-14,
   I-0128: "Maybe it's better if it just doesn't show deltas (hides them)
