@@ -152,6 +152,8 @@ namespace ForestOverlay.Core
             // As many to a line as lets every line hold its share (2 + 2, not 3 + 1).
             int perLine = choices.Length;
             while (perLine > 1 && !LinesFit(choices, perLine, w)) perLine--;
+            int lines = (choices.Length + perLine - 1) / perLine;
+            perLine = (choices.Length + lines - 1) / lines;   // the same lines, filled evenly
             for (int start = 0; start < choices.Length; start += perLine)
             {
                 int end = Mathf.Min(choices.Length, start + perLine);

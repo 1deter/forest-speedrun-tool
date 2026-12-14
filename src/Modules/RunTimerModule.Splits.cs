@@ -1671,6 +1671,8 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent[] ClockChoices = { new GUIContent("IN THE TIMER"), new GUIContent("ON ITS OWN") };
         private static readonly GUIContent ClockColourText = new GUIContent(" Clock coloured ahead / behind");
         private static readonly GUIContent LiveDeltaText = new GUIContent(" Live delta");
+        private static readonly GUIContent LiveDeltaTip = new GUIContent(
+            "Ahead or behind right now, from your place on the comparison's path. Blank off it.");
         private static readonly GUIContent LiveDeltaNeedsText = new GUIContent("Needs a recording: PB, last run or a runner");
         private static readonly GUIContent TimeDecimalsText = new GUIContent("Time decimals");
         private static readonly GUIContent DeltaDecimalsText = new GUIContent("Delta decimals");
@@ -1734,8 +1736,10 @@ namespace ForestOverlay.Modules
             bool fits = LiveDelta.Fits(ReferenceKind);
             bool wasEnabled = GUI.enabled;
             if (!fits) GUI.enabled = false;
+            float ldY = y;
             bool ld = EditRows.Tick(ref y, w, _liveDeltaCfg.Value, LiveDeltaText);
             GUI.enabled = wasEnabled;
+            UiKit.Hint(new Rect(0f, ldY, w, y - ldY), LiveDeltaTip);
             if (!fits) y += UiText.Draw(18f, y, w - 18f, LiveDeltaNeedsText) + 4f;
             if (ld != _liveDeltaCfg.Value)
             {
