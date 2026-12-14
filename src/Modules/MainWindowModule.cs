@@ -221,6 +221,7 @@ namespace ForestOverlay.Modules
             try { px = WinPx.Px(_windowRect); }
             finally { WinPx.K = 1f; }
             Dropdown.TakeKeys();   // an open list's letters, whatever window has the focus (T-0512)
+            if (_asking && Asking) QuestionKeys();   // the first-start box's ENTER, focused or not
             Rect moved = GUI.Window(windowId, px, _contentsFn, _title, frame);
             if (moved.x != px.x || moved.y != px.y)
             {
@@ -403,19 +404,20 @@ namespace ForestOverlay.Modules
             WinPx.DragWindow(new Rect(0, 0, _windowRect.width, 22));
         }
 
-        // The author's words (2026-11-24, T-0457).
-        private static readonly GUIContent SendQuestion = new GUIContent(
-            "Send your timed runs and run attempts to forest.deter.cloud? Other people can see your runner name, " +
-            "times and route. You can change this in the Runs tab.");
-        private static readonly GUIContent SendTitle = new GUIContent("Send runs to the website?");
-        private static readonly GUIContent SendYes = new GUIContent("Yes, send them");
-        private static readonly GUIContent SendNo = new GUIContent("No");
-        private static readonly GUIContent ProblemQuestion = new GUIContent(
-            "Send a report to forest.deter.cloud when the tool hits a problem, so it can be fixed? " +
-            "It holds your logs, settings and runner name - no save files. You can change this in the Runs tab, Problem reports.");
-        private static readonly GUIContent NewInVersion = new GUIContent("New in this version.");
-        private static readonly GUIContent ProblemTitle = new GUIContent("Send problem reports?");
-        private static readonly GUIContent ProblemYes = new GUIContent("Yes, send reports");
+        // The first-start box (T-0748, mock docs/mocks/T-0712-settings.html rev 5a, FIRST START):
+        // one box, a tick per question still unanswered, all that send something off;
+        // the update check as it is (on, it only fetches). ENTER or CONTINUE answers.
+        private static readonly GUIContent BoxTitle = new GUIContent("Online");
+        private static readonly GUIContent BoxRuns = new GUIContent("MY RUNS");
+        private static readonly GUIContent BoxRunsNote = new GUIContent("OTHERS SEE YOUR NAME, TIMES, ROUTE");
+        private static readonly GUIContent BoxProblems = new GUIContent("PROBLEM REPORTS");
+        private static readonly GUIContent BoxProblemsNote = new GUIContent("LOGS, SETTINGS, NAME. NO SAVE FILES");
+        private static readonly GUIContent BoxUpdates = new GUIContent("CHECK FOR UPDATES AT STARTUP");
+        private static readonly GUIContent BoxMore = new GUIContent("MORE IN SETTINGS, GENERAL");
+        private static readonly GUIContent BoxEnter = new GUIContent("ENTER");
+        private static readonly GUIContent BoxContinue = new GUIContent("CONTINUE");
+        private const float BoxRow = 32f;
+        private bool _boxReady, _boxRuns, _boxProblems, _boxUpdates;
         private RunUploadModule _upload;
         private ProblemReportModule _problems;
         private bool _uploadLooked;
@@ -435,46 +437,91 @@ namespace ForestOverlay.Modules
         /// Which questions the dialog shows (1 = runs, 2 = problems, 3 = both), so it is sized again when one is answered.
         private int QuestionBlocks { get { return (AskRuns ? 1 : 0) + (AskProblems ? 2 : 0); } }
 
-        private const float QuestionWidth = 440f;
+        private const float QuestionWidth = 540f;
         private const float QuestionButtons = 30f;
         private bool _asking;
         private float _askF, _askSw, _askSh;
         private readonly WindowRects _rects = new WindowRects();
 
-        // Title, the question, a row of buttons; the text sets the height.
+        // The title, a row per tick, the footer.
         private float QuestionHeight(float width)
         {
-            float h = 34f + Pad * 2f;
-            if (AskRuns) h += 24f + UiText.Height(width - Pad * 4f, SendQuestion, UiText.Plain) + 6f + QuestionButtons;
-            if (AskRuns && AskProblems) h += Pad;
-            if (!AskRuns && AskProblems) h += 24f;
-            if (AskProblems) h += 24f + UiText.Height(width - Pad * 4f, ProblemQuestion, UiText.Plain) + 6f + QuestionButtons;
-            return h;
+            int rows = (AskRuns ? 2 : 0) + (AskProblems ? 1 : 0);
+            return 30f + 36f + rows * BoxRow + 18f + 26f + Pad * 2f;
+        }
+
+        // The ticks' first values: before any draw or answer (an Enter can come before the first draw).
+        private void BoxReady()
+        {
+            if (_boxReady) return;
+            _boxReady = true;
+            _boxRuns = false;
+            _boxProblems = false;
+            _boxUpdates = Ctx.Network.AtStartup.Value;
         }
 
         private void DrawSendQuestion()
         {
-            float x = Pad * 2f, w = _windowRect.width - x * 2f;
+            BoxReady();
+            float x = Pad * 2f, w = _windowRect.width - x * 2f, right = x + w;
+            MenuRows.Fill(new Rect(0f, 22f, _windowRect.width, _windowRect.height - 22f), MenuRows.BoxBg);
             float y = 30f;
-            float bw = (w - Pad) * 0.5f;
-            if (AskRuns)
+            MenuRows.Text(new Rect(x, y, w, 30f), BoxTitle, 18, TextAnchor.MiddleLeft, MenuRows.White, false);
+            y += 36f;
+            bool first = true;
+            if (AskRuns) { if (BoxTick(ref y, x, right, BoxRuns, BoxRunsNote, _boxRuns, first)) _boxRuns = !_boxRuns; first = false; }
+            if (AskProblems) { if (BoxTick(ref y, x, right, BoxProblems, BoxProblemsNote, _boxProblems, first)) _boxProblems = !_boxProblems; first = false; }
+            if (AskRuns && BoxTick(ref y, x, right, BoxUpdates, null, _boxUpdates, first)) _boxUpdates = !_boxUpdates;
+            y += 18f;
+            MenuRows.Text(new Rect(x, y, w, 26f), BoxMore, 11, TextAnchor.MiddleLeft, MenuRows.Grey, false);
+            float cw = MenuRows.Width(BoxContinue, 15, false), kw = MenuRows.Width(BoxEnter, 10, false) + 12f;
+            Rect go = new Rect(right - cw - 12f - kw, y, cw + 12f + kw, 26f);
+            bool hot = MenuRows.Hot(go);
+            Color tint = hot ? MenuRows.Hover : MenuRows.White;
+            MenuRows.KeyCap(go.x, y + 13f, BoxEnter, tint);
+            MenuRows.Text(new Rect(go.x + kw + 12f, y, cw + 2f, 26f), BoxContinue, 15, TextAnchor.MiddleLeft, tint, false);
+            if (MenuRows.Click(go)) AnswerBox("CONTINUE");
+            QuestionKeys();
+        }
+
+        // A tick row of the box: the label, its grey note after it, the tick at the right; the row is the click.
+        private bool BoxTick(ref float y, float x, float right, GUIContent label, GUIContent note, bool on, bool first)
+        {
+            Rect r = new Rect(x, y, right - x, BoxRow);
+            if (!first) MenuRows.RowLine(x, y, right - x);
+            bool hot = MenuRows.Hot(r);
+            Color tint = hot ? MenuRows.Hover : MenuRows.White;
+            float lw = MenuRows.Width(label, 14, false);
+            MenuRows.Text(new Rect(x, y, lw + 2f, BoxRow), label, 14, TextAnchor.MiddleLeft, tint, false);
+            if (note != null) MenuRows.Text(new Rect(x + lw + 14f, y + 1f, right - x - lw - 40f, BoxRow), note, 10, TextAnchor.MiddleLeft, MenuRows.Grey, false);
+            MenuRows.Tick(right, y + BoxRow * 0.5f, on, hot);
+            y += BoxRow;
+            return MenuRows.Click(r);
+        }
+
+        // ENTER answers the box, wherever the key event arrives (a window gets keys only while focused).
+        private void QuestionKeys()
+        {
+            Event e = Event.current;
+            if (e == null || e.type != EventType.KeyDown) return;
+            if (e.keyCode != KeyCode.Return && e.keyCode != KeyCode.KeypadEnter) return;
+            e.Use();
+            AnswerBox("Enter");
+        }
+
+        private void AnswerBox(string by)
+        {
+            BoxReady();
+            bool askRuns = AskRuns, askProblems = AskProblems;
+            Ctx.Log.LogInfo("Settings: first-start box answered (" + by + ")" + (askRuns ? ", my runs " + (_boxRuns ? "on" : "off") + ", updates at startup " + (_boxUpdates ? "on" : "off") : "")
+                            + (askProblems ? ", problem reports " + (_boxProblems ? "on" : "off") : "") + ".");
+            if (askRuns)
             {
-                WinPx.Label(new Rect(x, y, w, 22f), SendTitle, UiKit.Title);
-                y += 28f;
-                y += UiText.Draw(x, y, w, SendQuestion) + 6f;
-                if (UiKit.PrimaryButton(new Rect(x, y, bw, QuestionButtons - 4f), SendYes)) _upload.Answer(true);
-                if (WinPx.Button(new Rect(x + bw + Pad, y, bw, QuestionButtons - 4f), SendNo)) _upload.Answer(false);
-                y += QuestionButtons + Pad;
+                _upload.Answer(_boxRuns);
+                if (Ctx.Network.AtStartup.Value != _boxUpdates) Ctx.Network.AtStartup.Value = _boxUpdates;
             }
-            if (AskProblems)
-            {
-                if (!AskRuns) { WinPx.Label(new Rect(x, y, w, 22f), NewInVersion); y += 24f; }
-                WinPx.Label(new Rect(x, y, w, 22f), ProblemTitle, UiKit.Title);
-                y += 28f;
-                y += UiText.Draw(x, y, w, ProblemQuestion) + 6f;
-                if (UiKit.PrimaryButton(new Rect(x, y, bw, QuestionButtons - 4f), ProblemYes)) _problems.Answer(true);
-                if (WinPx.Button(new Rect(x + bw + Pad, y, bw, QuestionButtons - 4f), SendNo)) _problems.Answer(false);
-            }
+            if (askProblems) _problems.Answer(_boxProblems);
+            _boxReady = false;
         }
 
         private float DrawTabStrip(List<OverlayModule> tabs)

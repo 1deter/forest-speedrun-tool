@@ -206,7 +206,7 @@ namespace ForestOverlay.Modules
         public override void RegisterHotkeys(HotkeyMap map)
         {
             // F3 / F4 are free in the game (docs/game-notes.md *The default
-            // bindings*: no F-key in its maps) and in ours (F8 is timer.toggle);
+            // bindings*: no F-key in its maps) and in ours (no F-key of ours on F3 / F4);
             // the game's maps bind no arrow key either.
             map.Add("run.resultsToggle", KeyCode.F3, "Hide / show the finish screen", ToggleKey);
             map.Add("run.resultsWebsite", KeyCode.F4, "Finish screen: view the run on the website", WebsiteKey);

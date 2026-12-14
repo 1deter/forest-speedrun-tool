@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-279 prefixes from 1214 log calls.
+278 prefixes from 1228 log calls.
 
 ## `ActionReaders`
 
@@ -648,6 +648,19 @@ Written by DebugViewModule.cs; info.
 
 - info `Frame test: <..>.`
 
+## `Free timer`
+
+Meaning: The free (manual) timer in untimed play (T-0749): started, stopped, hidden, a split or an undo, by which key; hidden when a run or spot starts being timed, and its own keys refused meanwhile.
+Written by RunTimerModule.Free.cs, RunTimerModule.Splits.cs; info.
+
+- info `Free timer: <..> by the start / stop key.`
+- info `Free timer: <what> not taken, a run or spot is timed.`
+- info `Free timer: hidden, a run or spot is timed now.`
+- info `Free timer: last split taken back.`
+- info `Free timer: reset.`
+- info `Free timer: split <..> at <..>.`
+- info `Free timer: <..> by the show / hide key.`
+
 ## `Freecam`
 
 Meaning: The Debug view's free camera: which camera it flies and what it moved.
@@ -836,13 +849,6 @@ Meaning: The screen the placed HUD pieces are drawn for, logged once at the firs
 Written by HudSettings.cs; info.
 
 - info `HUD scale: <..>.`
-
-## `HUD sizes`
-
-Meaning: The runner flipped Settings -> HUD -> "Sizes follow the screen": the pieces now follow the screen size, or stay in pixels.
-Written by SettingsModule.cs; info.
-
-- info `HUD sizes <..>`
 
 ## `HUD widget`
 
@@ -2334,19 +2340,24 @@ Written by BepLog.cs, SegmentLibrary.cs; info / warning.
 ## `Settings`
 
 Meaning: The runner reset the keys or the HUD values in Settings (after its Sure?), reset or unbound one key, rebound a key (with the key it also clashes with) or cancelled a rebind (T-0260); once, a config still on the old default theme moved to the mockup's look (`theme warm -> mockup`, T-0593).
-Written by SettingsModule.cs; info.
+Written by MainWindowModule.cs, SettingsModule.Pages.cs, SettingsModule.cs; info.
 
-- info `Settings: HUD values reset to their defaults.`
+- info `Settings: first-start box answered (<by>)<..>.`
 - info `Settings: all keys reset to their defaults.`
-- info `Settings: check online at startup <..>.`
+- info `Settings: check for updates at startup <..>.`
+- info `Settings: delete my runs box closed, nothing deleted.`
+- info `Settings: delete my runs box opened.`
 - info `Settings: hold to restart <what> set to <..>.`
+- info `Settings: key '<b.Description>' reset to <..>.`
+- info `Settings: rebind of '<map.AwaitingRebind.Description>' cancelled.`
+- info `Settings: refresh lists automatically <..>.`
+- info `Settings: runner name typed.`
+- info `Settings: test versions <..>.`
 - info `Settings: key '<b.Description>' reset to <..>.`
 - info `Settings: key '<target.Description>' rebound to <name><..>`
 - info `Settings: key '<target.Description>' unbound.`
 - info `Settings: rebind of '<target.Description>' cancelled.`
-- info `Settings: refresh lists automatically <..>.`
-- info `Settings: test versions <..>.`
-- info `Settings: theme <_theme.Value> -> <start> (the new default look).`
+- info `Settings: theme <theme.Value> -> <UiPalette.Default.Id> (no themes in 1.0).`
 
 ## `SetupHold`
 
@@ -2443,6 +2454,7 @@ Written by FrameTimer.cs; info.
 Meaning: The runner set up the timer (splits panel) in Edit HUD: where the run timer shows (T-0336: inside the panel, or on its own as the HUD's Run timer value), its look and its colours (T-0742).
 Written by RunTimerModule.Splits.cs; info.
 
+- info `Splits panel: <..> by the show / hide key.`
 - info `Splits panel: <..> colour <..>.`
 - info `Splits panel: live delta <..>.`
 - info `Splits panel: look <..>.`
@@ -2558,13 +2570,6 @@ Meaning: The game's mouse-lock class was not found; direct Cursor writes are use
 Written by CursorController.cs; warning.
 
 - warning `TheForest.Utils.Input not found - falling back to direct Cursor writes.`
-
-## `Theme`
-
-Meaning: The runner picked a theme in Settings -> Theme (T-0258).
-Written by SettingsModule.cs; info.
-
-- info `<..>` *(declared)*
 
 ## `Threads`
 
@@ -2780,18 +2785,21 @@ Written by PracticeModule.cs, RunUploadModule.Hold.cs, RunUploadModule.cs; info 
 - info `Upload: bridge <how> website uploads: <answer>.`
 - warning `Upload: cannot read <..>: <ex.Message>`
 - warning `Upload: could not queue a run of '<segment.Id>': <ex.Message>`
+- warning `Upload: delete of this runner's runs not made: <..>.`
+- info `Upload: deleting this runner's runs and attempts from the website.`
 - info `Upload: one-time question answered - <..>`
 - warning `Upload: register failed: <..>.`
 - info `Upload: registered on <baseUrl> as '<name>' (<id>).`
 - warning `Upload: runner <id> is registered already (409); uploads paused.`
 - warning `Upload: runner id not moved - token refused (401).`
 - warning `Upload: runner id not moved yet: <..>; retry in <..> s.`
+- info `Upload: runs <..> and attempts <..> are one switch now: <..>.`
 - info `Upload: sending finished runs and run attempts to the website <..> (the Runs tab).`
-- info `Upload: sending finished runs to the website <..>.`
 - warning `Upload: start state not queued: <ex.Message>`
 - warning `Upload: the random runner id <to> is taken on the website - made a new one.`
 - info `Upload: the site has no start state for '<b.Segment.Id>' - not sent: <why>.`
 - info `Upload: the site has no start state for '<b.Segment.Id>' - queued it.`
+- info `Upload: the website deleted <runs> runs and <attempts> attempts of this runner.`
 - info `Upload: the website moved this install's runs to its random runner id <to> (no longer Steam-based).`
 - warning `Upload: token refused (401); uploads paused. <PendingCount> run file(s) wait.`
 - warning `Upload: website sign-in not made: <..>.`

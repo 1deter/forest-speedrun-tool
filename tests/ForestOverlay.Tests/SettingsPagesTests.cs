@@ -1,0 +1,150 @@
+using ForestOverlay.Data;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    // Settings as pages (T-0748): key groups and labels, clashes, the hold numbers, the one send switch, the delete phrase.
+    public class SettingsPagesTests
+    {
+        [Theory]
+        [InlineData(false, false, false)]
+        [InlineData(true, true, true)]
+        [InlineData(true, false, false)]   // runs alone (the practice file's old fold): off, nothing the runner did not tick
+        [InlineData(false, true, false)]
+        public void TheOneSendSwitchIsOnOnlyWhenBothOldSettingsWere(bool runs, bool attempts, bool merged)
+        {
+            Assert.Equal(merged, SendSwitch.Merged(runs, attempts));
+            Assert.Equal(runs != attempts, SendSwitch.NeedsMerge(runs, attempts));
+        }
+
+        [Fact]
+        public void TwoRowsOnOneKeyBothClashAndNoneNeverClashes()
+        {
+            int[] keys = { 283, 0, 47, 283, 0, 48, 47 };
+            bool[] f = KeyClash.Flags(keys);
+            Assert.Equal(new[] { true, false, true, true, false, false, true }, f);
+            Assert.Empty(KeyClash.Flags(new int[0]));
+            Assert.Equal(new[] { false }, KeyClash.Flags(new[] { 5 }));
+        }
+
+        [Theory]
+        [InlineData("0.5", 10f, 0.5f)]
+        [InlineData("0,75", 10f, 0.75f)]
+        [InlineData(" 30 ", 3600f, 30f)]
+        [InlineData("12 s", 3600f, 12f)]
+        [InlineData("0", 10f, 0f)]
+        [InlineData("1.37", 10f, 1.37f)]
+        [InlineData("99", HoldNumbers.HoldMax, 5f)]   // past the most: the most (the hold guard's own cap)
+        [InlineData("500", 3600f, 500f)]   // past the slider's reach: kept
+        public void AHoldNumberIsReadAsTyped(string text, float max, float expected)
+        {
+            float v;
+            Assert.True(HoldNumbers.TryParse(text, max, out v));
+            Assert.Equal(expected, v, 3);
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("abc")]
+        [InlineData("-1")]
+        [InlineData(null)]
+        public void NotANumberIsRefused(string text)
+        {
+            float v;
+            Assert.False(HoldNumbers.TryParse(text, 10f, out v));
+        }
+
+        [Theory]
+        [InlineData(0.5f)]
+        [InlineData(0.25f)]
+        [InlineData(1.37f)]
+        [InlineData(30f)]
+        [InlineData(45f)]
+        [InlineData(500f)]
+        [InlineData(0f)]
+        public void AnyHoldValueRoundTripsThroughItsText(float v)
+        {
+            float back;
+            Assert.True(HoldNumbers.TryParse(HoldNumbers.Format(v), HoldNumbers.AfterMax, out back));
+            Assert.Equal(v, back, 3);
+            Assert.DoesNotContain("s", HoldNumbers.Format(v));   // no unit mark
+        }
+
+        [Fact]
+        public void TheSliderSnapsToItsStepAndItsThumbStaysOnTheTrack()
+        {
+            Assert.Equal(0.5f, HoldNumbers.Snap(0.512f, HoldNumbers.HoldStep), 3);
+            Assert.Equal(31f, HoldNumbers.Snap(30.6f, HoldNumbers.AfterStep), 3);
+            Assert.Equal(0.25f, HoldNumbers.Fraction(0.5f, HoldNumbers.HoldSlider), 3);
+            Assert.Equal(1f, HoldNumbers.Fraction(500f, HoldNumbers.AfterSlider), 3);
+            Assert.Equal(0f, HoldNumbers.Fraction(-1f, HoldNumbers.AfterSlider), 3);
+        }
+
+        [Theory]
+        [InlineData("run.startNewGame", false, KeyPage.Runs)]
+        [InlineData("run.abort", true, KeyPage.PracticeRuns)]
+        [InlineData("practice.goToSpot", true, KeyPage.PracticeRuns)]
+        [InlineData("debug.freecam", true, KeyPage.PracticeRuns)]
+        [InlineData("paint.undo", true, KeyPage.Paint)]
+        [InlineData("timer.free.startStop", false, KeyPage.Timer)]
+        [InlineData("timer.free.undoSplit", true, KeyPage.Timer)]
+        [InlineData("run.showTimer", false, KeyPage.Timer)]
+        [InlineData("run.showTimer", true, KeyPage.Timer)]
+        [InlineData("panel.main", false, KeyPage.Overlay)]
+        [InlineData("ui.toggleAll", false, KeyPage.Overlay)]
+        [InlineData("panel.search", false, KeyPage.Overlay)]
+        [InlineData("tab.runs", false, KeyPage.Tabs)]
+        [InlineData("dump.write", false, KeyPage.None)]        // the Developer tab's
+        [InlineData("debug.trajectory", false, KeyPage.None)]  // beside its switch
+        [InlineData("live.stop", false, KeyPage.Other)]        // a new key is never hidden
+        public void EveryKeyHasItsGroup(string id, bool practice, int group)
+        {
+            Assert.Equal(group, KeyPage.Of(id, practice));
+        }
+
+        [Fact]
+        public void EveryGroupIsInOneColumn()
+        {
+            foreach (bool practice in new[] { false, true })
+            {
+                int[] l = practice ? KeyPage.LeftPractice : KeyPage.LeftRunFile, r = practice ? KeyPage.RightPractice : KeyPage.RightRunFile;
+                for (int g = 0; g < KeyPage.Headings.Length; g++)
+                {
+                    if (!practice && (g == KeyPage.PracticeRuns || g == KeyPage.Paint)) continue;
+                    if (practice && g == KeyPage.Runs) continue;
+                    Assert.Equal(1, System.Array.FindAll(l, x => x == g).Length + System.Array.FindAll(r, x => x == g).Length);
+                }
+            }
+        }
+
+        [Fact]
+        public void ARowSaysItShortly()
+        {
+            Assert.Equal("Abort run", KeyPage.Label("run.abort", "Abort run"));
+            Assert.Equal("Next comparison", KeyPage.Label("run.cycleComparison", "Splits: next comparison"));
+            Assert.Equal("100%", KeyPage.Label("tab.collectibles", "Open 100% tab"));
+            Assert.Equal("Undo split", KeyPage.Label("timer.free.undoSplit", "Free timer: undo split"));
+            Assert.Equal("Show / hide", KeyPage.Label("run.showTimer", "Show / hide the timer"));
+            Assert.Equal("Something new", KeyPage.Label("x.y", "Something new"));
+        }
+
+        [Theory]
+        [InlineData("delete my runs", true)]
+        [InlineData("  Delete My Runs ", true)]
+        [InlineData("delete my", false)]
+        [InlineData("", false)]
+        [InlineData(null, false)]
+        public void DeleteWorksOnlyOnceThePhraseIsTyped(string typed, bool ok)
+        {
+            Assert.Equal(ok, DeletePhrase.Matches(typed));
+        }
+
+        [Fact]
+        public void TheResetMarkIsDrawn()
+        {
+            byte[] a = IconImage.Alpha(IconKind.Reset, 14);
+            Assert.Contains(a, b => b == 255);
+            Assert.Contains(a, b => b == 0);
+        }
+    }
+}

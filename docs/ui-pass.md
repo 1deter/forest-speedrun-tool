@@ -76,7 +76,7 @@ says otherwise.
 | 0.2 Runs: the category list (`Modules/RunsTabModule.Quick`) | baseline. Groups, RECORD / BY / MY BEST / RUNS, LAST PLAYED tag | T-0594, `docs/mocks/T-0594.html`; gamepad T-0700 |
 | 0.3 Runs: the category page - crumb, name, RULES, PLAY, setup row, spawn map | baseline | T-0594, T-0605, `docs/mocks/T-0622-categories.html` |
 | 0.4 Runs: the board and the picked run, Compare to, SRC rows | baseline; an empty board has its own mock | T-0545, T-0639 (`docs/mocks/T-0639.html`), `docs/mocks/empty-board.html`, `docs/mocks/T-0545-watch.html` (Watch: not built) |
-| 0.5 Runs: the two switches on BACK's line, the Upload and Problem reports folds (`Modules/RunsTabModule`) | todo. Two "send to the website" switches that can disagree | I-0065, I-0058 |
+| 0.5 Runs: the two switches on BACK's line, the Upload and Problem reports folds (`Modules/RunsTabModule`) | moved to Settings > GENERAL (built T-0748; the held-reports offer stays) | I-0065, I-0058 |
 
 ### 1. The HUD in play
 
@@ -168,8 +168,8 @@ sent: `docs/mocks/T-0712/livesplit-*.png`). Decided by the author:
   default* (splits shown, headings, arrows held to scroll, hide / show).
 
 Left to the build (rule 5, wording and keys are not asked per change):
-the default keys for VIEW ON THE WEBSITE and hide / show (F8 is
-`timer.toggle`; the mock's F3 / F4 are placeholders), and what the game
+the default keys for VIEW ON THE WEBSITE and hide / show (the mock's
+F3 / F4 were placeholders), and what the game
 binds to the arrows. Build: T-0742 (built 2026-12-13): F3 hides / shows
 and F4 opens the website, both free in the game's maps and ours; the game
 binds no arrow key (docs/game-notes.md *The default bindings*), so Up /
@@ -203,7 +203,8 @@ option; an element with nothing to show is drawn with sample numbers and
 says SAMPLE; a ticked value lands in the column (T-0018) and has its own
 page (place, text before / after); what is under the timer's clock is
 one list ordered by dragging; a layout hides the options it does not
-use. Not settled: the resize handle's look. Build: T-0743 (after T-0742).
+use. Sizing (author, rev 3b): no yellow square; the picked element has
+a dashed frame and any edge or corner of it is dragged. Build: T-0743 (after T-0742).
 
 3.4, the input overlay's page (mock rev 3a). **Accepted by the author**
 (2026-12-13: "I like this approach"; rev 2 critiqued by forest-ux, rev 3
@@ -226,12 +227,107 @@ After v1 (I-0084): an OBS source; mouse movement.
 
 | Frame | State | Tasks, mocks |
 |---|---|---|
-| 4.1 Keys, with the hold-to-restart numbers | todo. Old look | T-0262, T-0589 (remaps, on hold) |
-| 4.2 Game controls (`Modules/GameControlsModule`) | todo | T-0343 |
-| 4.3 HUD: the HUD-wide options and the value list | todo; overlaps Edit HUD, decide with 3 | T-0253 |
-| 4.4 Theme | todo; the menu and title line are fixed, so what a theme still changes is a design choice | T-0593 |
-| 4.5 Network, the runner name | todo | |
-| 4.6 Performance, Loads and savestates, Paint (practice file's folds) | todo, with 8 | |
+| 4.1 Keys, with the hold-to-restart numbers | built T-0748 | T-0262, T-0589 (remaps, on hold) |
+| 4.2 Game controls (`Modules/GameControlsModule`) | its own page, old rows until T-0589 (KEY REMAPS) | T-0343 |
+| 4.3 HUD: the HUD-wide options and the value list | gone from Settings (T-0748); what is left goes to T-0743 | T-0253 |
+| 4.4 Theme | gone: no themes in 1.0 (T-0748) | T-0593 |
+| 4.5 Network, the runner name | GENERAL, built T-0748; HOLD BACK MY RUNS (T-0292) is a row under MY RUNS while it is on, not in mock rev 5a, for forest-ux to look at | |
+| 4.6 Performance, Loads and savestates, Paint (practice file's folds) | pages (T-0748), contents todo with 8 | |
+
+Mock: `docs/mocks/T-0712-settings.html` rev 5a (2026-12-13; rev 1a
+critiqued by forest-ux, revs 2 to 5a are the author's reviews applied).
+The folds become a row of pages under the tab row (KEYS, KEY REMAPS,
+GENERAL; the practice file adds PERFORMANCE, LOADS, PAINT - not drawn,
+4.6); no HUD page.
+
+The author's review of rev 1b (2026-12-13), applied in rev 2:
+- No extra word beside a key ("it's just a given bind"): no HOLD tag.
+- He likes a reset per changed key, was unsure of its place: now a small
+  mark in its own slot at the row's end. Still his to confirm.
+- "Hold keys" was ambiguous: the group is HOLD TO RESTART OR ABORT, its
+  two numbers a slider with a field, not buttons (buttons limit the
+  runner and clutter), no unit mark.
+- The open-a-tab keys are a subheading, OVERLAY TABS, not a row that
+  opens.
+- The free timer gets Undo split (start / stop is the pause). Built in
+  T-0749 (author, 2026-12-13: build it): in untimed play SHOW / HIDE
+  steps it (start, stop, hide); its keys are unbound.
+- Game controls: a raw remap, key to key, never a key to a game action,
+  and a key has one target (Q cannot act as E and R). This is T-0589;
+  the page is KEY REMAPS. The add step is drawn two ways (in the row;
+  a small box) for him to pick; not gold with yellow text.
+- The runner name comes from the speedrun.com sign-in; typed only when
+  not signed in; runs hang on the runner's id so a rename follows.
+- He likes the square ticks.
+- **Runs merge into practice in the practice file** (his direction, "not
+  sure exactly how it will work yet"): a run spot loads as the official
+  run would (same spawn), still with checkpoints and zones free; no
+  proper distinction between practice and runs there, so restarting a
+  run is restarting the spot, and the settings shrink. The mock shows
+  only the keys as one group. The merge itself is not designed.
+
+His second review (2026-12-13), applied in rev 3 - "try and reduce the
+amount of text on the screen and convey it through the design":
+- A row waiting for a key turns yellow; no box, no "press a key"; Esc
+  leaves. Two rows that clash turn red, no tag. He likes the reset
+  arrows.
+- A remap is removed with an x and added with a +; "acts as" is an
+  arrow; the add step is the in-place row.
+- No box nested in a row: the name, the hold numbers, SIGN IN and OPEN
+  are plain text at the right that is clicked (the name fills from the
+  right as it is typed).
+
+His third review (2026-12-13), applied in rev 4:
+- Search stays (a runner who cannot find a feature searches for it).
+- Everything that sends something online is in one place, GENERAL: the
+  Runs tab's send switches, problem reports and what else was there move
+  here (frame 0.5), beside the update checks, "so it's clear".
+- A new install is walked through those options once, in one box, a
+  tick for each, all off by default ("disabled by default is best
+  practice"; he named GDPR and is unsure how the data side works).
+  Checked in the code: SendRuns, SendRunAttempts, SendProblems and
+  PostPbsToDiscord already default to off and are asked once (T-0457),
+  as two yes / no questions; CheckAtStartup and RefreshAutomatically
+  default to on and only fetch. The tool collects no usage data.
+- KEY REMAPS: no heading (implicit); the + is a row with a line under
+  it; every input can be remapped (keys, mouse buttons, the wheel).
+- More feedback on other frames to come.
+
+His fourth review (2026-12-13), applied in rev 5, which he will give a
+final look ("then we'll consider it done"):
+- One switch for runs and attempts (I-0065 decided: option a; two
+  "just makes things more complicated, but no real benefit").
+- A key to show / hide the timer, acting on the timer of the context:
+  with a spot or run loaded, the automatic timer; otherwise the free
+  timer. One key, not two.
+- Delete my runs: a box asks, and a phrase is typed before the button
+  works (grey until then). Wording left to us (rule 5). Open, not ours
+  to settle: what deleting a run on the site means for a run already
+  verified on speedrun.com (his thought: fine once verified, while the
+  video stands) - a question for the moderators.
+- "Check online at startup" is ambiguous: it reads "Check for updates at
+  startup".
+- The first-start box offers three ticks - my runs, problem reports,
+  the update check - once, and one short line on where the rest is.
+- Keys rebinding, key remaps, adding a remap, not signed in, with the
+  practice file: no further comments.
+
+**Accepted** (author, 2026-12-13, after rev 5: "I think it's mostly
+done"; touches later from runners' feedback). Rev 5a adds what he asked
+last: a box names its keys, ESC beside BACK and ENTER beside its action.
+Build: T-0748. Left as drawn, not objected to: the update check ticked
+in the first-start box (it is on today and only fetches). Usage data: he
+wants it (I-0002 and its follow-up idea); not collected yet, so no tick.
+
+What the HUD fold holds that neither this mock nor the Edit HUD mock
+places yet (for T-0743 to place, or the author to drop): Sizes follow
+the screen; trend colours with their hex field and presets; the "always
+shown" locked lines; the notes on why a ticked value is blank; the
+"Game input: ..." status line (show only when abnormal).
+
+Decided (author, 2026-12-13): themes are dropped for now and revisited
+after 1.0, once the UI work is done; no theme row, the plain look only
+(I-0126).
 
 ### 5. The run file's other tabs
 

@@ -140,6 +140,38 @@ namespace ForestOverlay.Modules
         /// The Lrt column is shown (the results panel's load line starts from it).
         public bool LrtColumnOn { get { return _cols[(int)Col.Lrt].Value; } }
 
+        // The show / hide key (T-0748): the splits panel's own switch, as
+        // Edit HUD's, while a run or spot is timed; in untimed play it steps
+        // the free timer (T-0749): start, stop, hide.
+        private void ToggleTimerShown()
+        {
+            if (!AutoTiming)
+            {
+                Free.Cycle();
+                Ctx.Log.LogInfo("Free timer: " + FreeWord() + " by the show / hide key.");
+                return;
+            }
+            if (_splitsPanel == null) return;
+            _splitsPanel.Value = !_splitsPanel.Value;
+            Ctx.Log.LogInfo("Splits panel: " + (_splitsPanel.Value ? "shown" : "hidden") + " by the show / hide key.");
+        }
+
+        /// The runner name as Settings > General shows it; null until it is read (the next frame).
+        public string RunnerNameShown
+        {
+            get { if (_runnerEdit == null) _runnerFill = true; return _runnerEdit; }
+        }
+
+        /// A name typed in Settings > General: kept as the field kept it (the Steam name or nothing is stored as "").
+        public void SetRunnerName(string typed)
+        {
+            if (typed == null || typed == _runnerEdit) return;
+            _runnerEdit = typed;
+            string t = typed.Trim();
+            _pendingName = t.Length == 0 || t == _steamName ? "" : t;
+            _writeAt = Time.unscaledTime + 0.5f;
+        }
+
         private void FlushSplitSettings()
         {
             if ((!_opacityPending && _pendingName == null) || Time.unscaledTime < _writeAt) return;
@@ -988,9 +1020,14 @@ namespace ForestOverlay.Modules
         /// The clock's width now (digits in equal cells).
         private float ClockWidth()
         {
-            MeasureClock();
             bool running = Run.Recorder.State == RunRecorder.RunState.Running;
-            int n = TimerText.Write(_timerChars, TimerSeconds(running), TimeDecimals.Value);
+            return ClockWidth(TimerSeconds(running));
+        }
+
+        private float ClockWidth(float seconds)
+        {
+            MeasureClock();
+            int n = TimerText.Write(_timerChars, seconds, TimeDecimals.Value);
             float total = 0f;
             for (int i = 0; i < n; i++) total += CharW(_timerChars[i]);
             return total;
@@ -1013,15 +1050,22 @@ namespace ForestOverlay.Modules
         private void DrawTimer(float x, float y, float w)
         {
             MeasureClock();
-            // Every digit kept in the font's texture at this size (gotcha 107).
-            CrispText.Keep(_timerStyle, ClockGlyphs);
             bool running = Run.Recorder.State == RunRecorder.RunState.Running;
-            int n = TimerText.Write(_timerChars, TimerSeconds(running), TimeDecimals.Value);
-            float total = 0f;
-            for (int i = 0; i < n; i++) total += CharW(_timerChars[i]);
             // White as in the mock (the deltas carry ahead / behind); grey once aborted.
             GUIStyle st = _aborted && !running ? _timerGrey
                 : _clockColourCfg.Value ? _timerColours[(int)_timerColour] : _timerStyle;
+            DrawClock(x, y, w, TimerSeconds(running), st);
+        }
+
+        /// `seconds` right-aligned in (x, y, w) in `st`, digits in equal cells.
+        private void DrawClock(float x, float y, float w, float seconds, GUIStyle st)
+        {
+            MeasureClock();
+            // Every digit kept in the font's texture at this size (gotcha 107).
+            CrispText.Keep(_timerStyle, ClockGlyphs);
+            int n = TimerText.Write(_timerChars, seconds, TimeDecimals.Value);
+            float total = 0f;
+            for (int i = 0; i < n; i++) total += CharW(_timerChars[i]);
             float cx = x + Mathf.Max(0f, w - total);
             for (int i = 0; i < n; i++)
             {
@@ -1077,6 +1121,12 @@ namespace ForestOverlay.Modules
             // until the next run starts - except while the runner lays the
             // HUD out, when both show.
             bool real = PanelShowing && (editing || !ResultsShowing);
+            if (!real && !editing && Free.Shown && !AutoTiming)
+            {
+                if (_dragging) EndDrag();
+                DrawFreePanel();
+                return;
+            }
             // Switched off, it is not drawn in edit mode either: the switch
             // in the Edit HUD list is how it comes back.
             if (!real && !(editing && _splitsPanel.Value))

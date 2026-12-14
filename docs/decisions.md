@@ -691,7 +691,8 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
     placed in the timer) is one list the runner orders. The timer stays
     on screen while the finish screen is picked. "Timer" / "Splits
     panel" and "Finish screen" / "Results panel" are the same things;
-    the name is not a concern. Not settled: the resize handle's look.
+    the name is not a concern. Sizing: no yellow square; the picked
+    element has a dashed frame, dragged by any edge or corner.
   - **The input overlay shows the real keys, laid out like the keyboard**
     (author, 2026-12-13, mock `docs/mocks/T-0712-edithud.html` rev 3a;
     his reference: github.com/girlglock/input-overlay): keys, not the
@@ -701,6 +702,23 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
     once and configuring is neat (few rows; a key is added by pressing
     it). Action names are a tick, off. An OBS source and mouse movement
     are ideas for after v1 (I-0084).
+  - **No themes in 1.0** (author, 2026-12-13, UI pass system 4): "we're
+    going to drop themes for now and revisit them after 1.0 and once all
+    the UI work is done". The plain look (T-0593) is the only one; the
+    theme list leaves Settings. A config on another theme moves to plain.
+  - **Settings is pages, and says it with the design, not with words**
+    (author, 2026-12-13, mock `docs/mocks/T-0712-settings.html` rev 5a,
+    four reviews): a waiting row turns yellow, clashing rows turn red,
+    an x removes and a + adds, no box nested in a row, numbers as a
+    slider with the number, no extra word beside a key ("runners having
+    to read things for UI that could be described visually is a lot
+    more taxing"). Key remaps are key to key, never a key to a game
+    action, one target per key, any input (T-0589). Everything that
+    sends something online is in Settings > General, one switch for
+    runs and attempts, all off until ticked; a new install is asked
+    once, in one box. Deleting your runs asks for a typed phrase. The
+    name comes from the speedrun.com sign-in. In the practice file,
+    runs merge into practice (direction only, not designed).
 - **Edit HUD snapping** (author, 2026-10-11, T-0020): a dragged piece (a
   placed value, the column, the splits / results panels) snaps within ~8
   px to the screen's 25 / 50 / 75 % lines and to the other pieces' edges
@@ -2010,3 +2028,13 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   board for every difficulty in game, as on speedrun.com, with its
   speedrun.com rows. A category with no speedrun.com source stays split
   by the picked difficulty (`RunsBoard.BoardDifficulty`).
+
+- **A free timer, on the timer key** (author, 2026-12-13, T-0749: "we do
+  build a free timer, obviously modeled against our existing timer. It's
+  just manual"). Where a run or spot is timed, the show / hide key is that
+  timer's (the splits panel); in untimed play the same key starts and
+  stops a manual timer, for quick timings without building a spot. Built:
+  hidden -> running from 0 -> stopped -> hidden on that key; start / stop,
+  reset, split, undo split as their own keys, unbound by default (the old
+  F8 / F9 / \\ clashed with practice keys); drawn at the splits panel's
+  place in its look; a timed run or spot hides it.

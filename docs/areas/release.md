@@ -28,7 +28,7 @@ The author runs the latest release via the in-game updater (Slot 1).
   `gh release edit --prerelease=false --latest`; `--check` only checks).
   Runners' updaters and the site's installer (`releases/latest/download`)
   take only the promoted release; testers opt into the newest with
-  Settings > Network > Test versions (`[Network] TestVersions`). A release
+  Settings > General > Test versions (`[Network] TestVersions`). A release
   made before T-0475 has no hash list and cannot be promoted.
 - **Milestones** (author, 2026-12-09 / 12, T-0610): every finished task,
   loop rounds included, still cuts a pre-release for testers; runners get a
