@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>ForestOverlay - the practice tool, mock (T-0712 system 8)</title>
 <!-- T-0712 system 8 (docs/ui-pass.md 8.1 spot list and start strip, 8.2 spot
-     editor, 8.3 Share, 8.4 practice Runs), revision 5 (2026-12-14). A
+     editor, 8.3 Share, 8.4 practice Runs), revision 6 (2026-12-14). A
      proposal of the STRUCTURE, to be discussed.
      Today: a Practice tab (a list with Go buttons, an editor of many rows,
      a start strip on top, Share and Import inside) and a separate Runs tab
@@ -105,8 +105,9 @@
   td.bd{padding:0!important;border-top:none;width:auto!important}
   .dy{display:flex;justify-content:space-between;align-items:center;background:#262626;color:#fff;font-size:14px;font-weight:600;letter-spacing:.09em;height:28px;padding:0 10px;margin:8px 0 0 -10px}
   .dy span+span{color:var(--grey)}
-  tr.rsel td{color:var(--yellow)!important}
-  .er.lk,.er.lk .v{color:#6a6a6a}
+  tr.rsel td{background:#262626}
+  tr.rsel td:first-child{color:var(--yellow);box-shadow:-10px 0 0 #262626}
+  .er.lk,.er.lk .v{color:#8c8c8c}
   .sug{margin:0 0 6px 0;border:1px solid #444;background:#0b0b0b;font-size:17px;font-weight:600;letter-spacing:.05em;color:var(--dim)}
   .sug div{padding:7px 12px}.sug .on{background:#262626;color:#fff}.sug span{color:var(--yellow)}
   td:last-child,th:last-child{width:34px;padding-left:14px}
@@ -183,7 +184,7 @@
 </div></div>
 <script>
 var N={
- times:"LOCAL / ONLINE over the list. Every key action is on the bottom line: BACK and NEW SPOT at the left, the spot's action at the right. Attempts sit under their day; a ring is a kept recording, a yellow dot a pinned one.",
+ times:"LOCAL / ONLINE over the list. Every key action is on the bottom line: BACK at the left, the spot's action at the right; each is a button too. DELTA is against the best before that attempt, so a yellow time is one that was a new best. Attempts sit under their day; a ring is a kept recording, a yellow dot a pinned one.",
  kept:"KEPT shows only the attempts with a recording: pinned first, then the best and the last five. That is where a replay is found however long the list gets.",
  cpsel:"A checkpoint picked: the arrow keys move it up or down the order, or drag the row with the mouse.",
  cpitem:"A checkpoint fired by an item: pick ITEM, type letters, take the item. It fires when the item is picked up.",
@@ -193,7 +194,7 @@ var N={
  many:"Many spots: a click folds a group to its band and count, and the list scrolls. FIND narrows it across all groups.",
  run:"A full run: the official start, and its own checkpoints to play with.",
  runedit:"A full run's EDIT: name and start are the category's and stay grey; no On the site row, so copies never reach the site. Checkpoints are free to change. DELETE takes it off LOCAL (ONLINE has it again); DUPLICATE makes an ordinary spot from the same start.",
- edit:"EDIT. One Start, always a quick reload. The clock starts on the first input; a start zone can still be drawn in the world editor and then this row says ZONE.",
+ edit:"EDIT. One Start, always a quick reload. The clock starts on the first input; a start zone can still be drawn in the world editor and then the Clock row says ZONE. DELETE asks first, like replacing the start, and says how many attempts go with it.",
  cp:"+ Checkpoint: a new row appears with its name ready to type and what fires it. ZONE takes the place you stand; ENTER keeps it.",
  save:"SAVE HERE on a spot that has a start asks once.",
  new1:"A new spot by typing: a name with no match offers ENTER NEW SPOT HERE. F6 does the same in play, with the menu closed.",
@@ -220,22 +221,22 @@ function two(a,b){var r='<div class="two"><div class="fa">'+(PG||'<div style="he
 var R='<i class="rc"></i>',PN='<i class="rc pin"></i>',X='<span class="x">&times;</span>',W=function(t){return '<span style="color:#fff">'+t+'</span>'};
 function day(d,n){return '<div class="dy"><span>'+d+'</span><span>'+n+'</span></div>'}
 function att(rows,more,kept){TOP='<div class="pg"><span'+(kept?'':' class="sel"')+'>ALL</span><span'+(kept?' class="sel"':'')+'>KEPT</span></div>';return tb(['ATTEMPT','TIME','DELTA',''],rows)+'<div class="hint">'+more+'</div><div class="sb"><i></i></div>'}
-var SP=tb(['SPLIT','BEST','LAST','DELTA'],[['Rope',['0:18.2','gd'],'0:19.0',['+0.8','rd']],['Water',['0:44.9','gd'],'0:44.1',['-0.8','gn']],['Keycard','1:12.8','1:13.5',['+0.7','rd']]]);
+var SP=tb(['SPLIT','BEST','LAST','DELTA'],[['Rope',['0:18.2','gd'],'0:19.0',['+0.8','rd']],['Water',['0:44.9','gd'],'0:44.1',['-0.8','gn']],['Keycard',['1:12.8','gd'],'1:13.5',['+0.7','rd']]]);
 function AT(pick){var a=[day('TODAY',3),['00:14','1:13.5',['+0.7','rd'],R],['00:12',['died','gr'],'',''],['00:09',['1:12.8','gd'],['-1.4','gn'],R],day('YESTERDAY',41),['23:40','1:14.2',['+2.9','rd'],R],['23:38',['left','gr'],'',''],['23:31','1:15.0',['+3.7','rd'],R],['22:02',['1:14.1','gd'],['-0.4','gn'],PN]];if(pick)a[3].sel=1;return a}
 var TOT='1,204 attempts, 611 finished';
 var EL=function(n,g,site){return er('Name',n)+er('Group',g)+er('Start','SAVED'+'<span class="x">'+W('SAVE HERE')+'</span>')+(site?er('On the site','<span class="ck" style="margin:0"></span>'):'')};
-var ER=function(extra){return er('Timed','<span class="ck on" style="margin:0"></span>')+sub('Start','FIRST INPUT')+sub('Rope','ZONE',X)+sub('Water','ZONE',X)+(extra||'')+sub('Keycard','ITEM','END')+sub('<span style="color:var(--grey)">+ &nbsp;Checkpoint</span>')+er('Zones',W('EDIT IN THE WORLD'))};
+var ER=function(extra){return er('Timed','<span class="ck on" style="margin:0"></span>')+sub('Clock','STARTS ON FIRST INPUT')+sub('Rope','ZONE',X)+sub('Water','ZONE',X)+(extra||'')+sub('Keycard','ITEM','END')+sub('<span style="color:var(--grey)">+ &nbsp;Checkpoint</span>')+er('Zones',W('EDIT IN THE WORLD'))};
 var S={
  times:function(){return [list('Cave 7 keycard'),head('Cave 7 keycard')+pages('TIMES')+two(SP,att(AT(),TOT)),RS]},
  att:function(){return [list('Cave 7 keycard'),head('Cave 7 keycard')+pages('TIMES')+two(SP,att(AT(1),TOT)),key('P','PIN')+key('ENTER','WATCH')+RS]},
  fast:function(){return [list('Sinkhole door',0,0,GM),head('Sinkhole door')+pages('TIMES')+two(tb(['SPLIT','BEST','LAST','DELTA'],[['Door','0:19.9','0:21.4',['+1.5','rd']]]),att([day('TODAY',86),['13:02:40','0:21.4',['+1.5','rd'],R],['13:02:11','0:20.6',['+0.7','rd'],R],[['6 unfinished','gr'],'','',''],['12:59:48',['0:19.9','gd'],['-0.3','gn'],R],['12:59:20','0:22.0',['+1.8','rd'],R],[['2 unfinished','gr'],'','',''],['12:58:02','0:20.4',['+0.2','rd'],R],['12:57:35','0:20.9',['+0.7','rd'],''],['12:57:08','0:21.1',['+0.9','rd'],'']],'312 attempts, 198 finished')),RS,'<div class="lsb"><i style="top:40%"></i></div>']},
- kept:function(){return [list('Cave 7 keycard'),head('Cave 7 keycard')+pages('TIMES')+two(SP,att(['<div class="dy" style="margin-top:0"><span>PINNED</span><span>2</span></div>',['13 Dec 22:02',['1:14.1','gd'],['+1.3','rd'],PN],['2 Dec 19:40','1:16.8',['+4.0','rd'],PN],day('BEST',1),['Today 00:09',['1:12.8','gd'],'',R],day('LAST FIVE',5),['Today 00:14','1:13.5',['+0.7','rd'],R],['13 Dec 23:52','1:13.2',['+0.4','rd'],R],['13 Dec 23:40','1:14.2',['+1.4','rd'],R],['13 Dec 23:31','1:15.0',['+2.2','rd'],R],['13 Dec 22:50','1:13.9',['+1.1','rd'],R]],'8 recordings',1)),RS]},
- cpsel:function(){return [list('Cave 7 keycard'),head('Cave 7 keycard','',ED)+pages('EDIT')+two(EL('Cave 7 keycard','CAVES',1),er('Timed','<span class="ck on" style="margin:0"></span>')+sub('Start','FIRST INPUT')+sub('Rope','ZONE',X)+'<div class="er in" style="color:var(--yellow)"><div>Water<span class="kd" style="color:var(--yellow)">ZONE</span></div><div class="v">'+X+'</div></div>'+sub('Keycard','ITEM','END')+sub('<span style="color:var(--grey)">+ &nbsp;Checkpoint</span>')+er('Zones',W('EDIT IN THE WORLD'))),key('&uarr;&darr;','MOVE')+key('ENTER','RENAME')+RS]},
+ kept:function(){return [list('Cave 7 keycard'),head('Cave 7 keycard')+pages('TIMES')+two(SP,att(['<div class="dy" style="margin-top:0"><span>PINNED</span><span>2</span></div>',['13 Dec 22:02',['1:14.1','gd'],['-0.4','gn'],PN],['2 Dec 19:40','1:16.8',['+4.0','rd'],PN],day('BEST',1),['Today 00:09',['1:12.8','gd'],['-1.4','gn'],R],day('LAST FIVE',5),['Today 00:14','1:13.5',['+0.7','rd'],R],['13 Dec 23:40','1:14.2',['+2.9','rd'],R],['13 Dec 23:31','1:15.0',['+3.7','rd'],R],['13 Dec 21:55','1:15.6',['+1.1','rd'],R],['13 Dec 21:50','1:16.0',['+1.5','rd'],R]],'8 recordings',1)),RS]},
+ cpsel:function(){return [list('Cave 7 keycard'),head('Cave 7 keycard','',ED)+pages('EDIT')+two(EL('Cave 7 keycard','CAVES',1),er('Timed','<span class="ck on" style="margin:0"></span>')+sub('Clock','STARTS ON FIRST INPUT')+sub('Rope','ZONE',X)+'<div class="er in" style="color:var(--yellow)"><div>Water<span class="kd" style="color:var(--yellow)">ZONE</span></div><div class="v">'+X+'</div></div>'+sub('Keycard','ITEM','END')+sub('<span style="color:var(--grey)">+ &nbsp;Checkpoint</span>')+er('Zones',W('EDIT IN THE WORLD'))),key('&uarr;&darr;','MOVE')+key('ENTER','RENAME')+RS]},
  cpitem:function(){return [list('Cave 7 keycard'),head('Cave 7 keycard','',ED)+pages('EDIT')+two(EL('Cave 7 keycard','CAVES',1),ER('<div class="er in" style="color:var(--yellow)"><div>Ledge</div><div class="v">'+seg(['ZONE','ITEM','EVENT','KEY'],'ITEM')+'</div></div><div class="pick"><div class="q">re<span>|</span></div><div class="on"><span>RE</span>BREATHER</div><div><span>R</span>OP<span>E</span></div><div><span>RE</span>D PAINT</div><div>FLA<span>RE</span> GUN</div></div>')),key('ESC','CANCEL')+key('ENTER','KEEP',1),0,1]},
  cpevent:function(){return [list('Cave 7 keycard'),head('Cave 7 keycard','',ED)+pages('EDIT')+two(EL('Cave 7 keycard','CAVES',1),ER('<div class="er in" style="color:var(--yellow)"><div>Ledge</div><div class="v">'+seg(['ZONE','ITEM','EVENT','KEY'],'EVENT')+'</div></div><div class="pick"><div class="q"><span>|</span></div><div class="on">ENTER A CAVE</div><div>LEAVE A CAVE</div><div>PASSENGER FOUND</div><div>CLOTHING PUT ON</div><div>MEGAN DEFEATED</div><div>END CUTSCENE</div></div>')),key('ESC','CANCEL')+key('ENTER','KEEP',1),0,1]},
  many:function(){return [list('Cave 7 keycard',0,0,GM),head('Cave 7 keycard')+pages('TIMES')+two(SP,att(AT(),TOT)),RS,'<div class="lsb"><i></i></div>']},
  run:function(){return [list('Any%'),head('Any%')+pages('TIMES')+two(tb(['SPLIT','BEST','LAST','DELTA'],[['Cave 2',['2:10.4','gd'],'2:12.0',['+1.6','rd']],['Keycard',['5:31.0','gd'],'5:29.8',['-1.2','gn']],['Sinkhole','9:02.7','9:05.1',['+2.4','rd']],['Megan','13:40.2','13:38.0',['-2.2','gn']],['End','14:32.1','14:36.9',['+4.8','rd']]]),att([day('TODAY',1),['00:02','14:36.9',['+4.8','rd'],R],day('YESTERDAY',2),['21:15',['14:32.1','gd'],['-9.0','gn'],R],['20:40',['died','gr'],'','']],'3 attempts, 2 finished')),RS]},
- runedit:function(){return [list('Any%'),head('Any%','',ED)+pages('EDIT')+two(er('Name','Any%','lk')+er('Group','FULL RUNS','lk')+er('Start','OFFICIAL','lk'),er('Timed','<span class="ck on" style="margin:0;background:#555;border-color:#555"></span>','lk')+sub('Start','FIRST INPUT')+sub('Cave 2','EVENT',X)+sub('Keycard','ITEM',X)+sub('Sinkhole','ZONE',X)+sub('Megan','EVENT',X)+sub('End','EVENT','END')+sub('<span style="color:var(--grey)">+ &nbsp;Checkpoint</span>')+er('Zones',W('EDIT IN THE WORLD'))),RS]},
+ runedit:function(){return [list('Any%'),head('Any%','',ED)+pages('EDIT')+two(er('Name','Any%','lk')+er('Group','FULL RUNS','lk')+er('Start','OFFICIAL','lk'),er('Timed','<span class="ck on" style="margin:0;background:#555;border-color:#555"></span>','lk')+sub('Clock','STARTS ON FIRST INPUT')+sub('Cave 2','EVENT',X)+sub('Keycard','ITEM',X)+sub('Sinkhole','ZONE',X)+sub('Megan','EVENT',X)+sub('End','EVENT','END')+sub('<span style="color:var(--grey)">+ &nbsp;Checkpoint</span>')+er('Zones',W('EDIT IN THE WORLD'))),RS]},
  edit:function(){return [list('Cave 7 keycard'),head('Cave 7 keycard','',ED)+pages('EDIT')+two(EL('Cave 7 keycard','CAVES',1),ER()),RS]},
  cp:function(){return [list('Cave 7 keycard'),head('Cave 7 keycard','',ED)+pages('EDIT')+two(EL('Cave 7 keycard','CAVES',1),ER('<div class="er in" style="color:var(--yellow)"><div>Ledge<span style="color:var(--yellow)">|</span></div><div class="v">'+seg(['ZONE','ITEM','EVENT','KEY'],'ZONE')+'</div></div>')),key('ESC','CANCEL')+key('ENTER','KEEP',1),0,1]},
  save:function(){return [list('Cave 7 keycard'),head('Cave 7 keycard','',ED)+pages('EDIT')+two(EL('Cave 7 keycard','CAVES',1),ER())+'<div class="shade" style="position:fixed"></div>',RS,'<div class="shade"></div><div class="box"><h1 style="margin-bottom:0">Replace the start?</h1><div class="f"><span><span>ESC</span>BACK</span><span style="color:var(--yellow)"><span>ENTER</span>REPLACE</span></div></div>']},
