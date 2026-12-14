@@ -121,7 +121,11 @@ namespace ForestOverlay.Core
             _activeCfg = config.Bind("HUD", "Profile", HudProfileNames.DefaultName,
                 "The HUD profile in use: a file in config/ForestOverlay/hud (pick it in Edit HUD layout).");
             config.SettingChanged += OnSettingChanged;
-            if (settings != null) settings.RegisterProfileEntries(this);
+            if (settings != null)
+            {
+                settings.RegisterProfileEntries(this);
+                settings.TurnedOn = PlaceNewRunValue;
+            }
             Rebuild();
         }
 
@@ -171,6 +175,24 @@ namespace ForestOverlay.Core
             return HudLayout.Decorate(_before[lineIndex], value, _after[lineIndex]);
         }
 
+        /// A placed value under its heading (T-0757): the text after it only.
+        public string DecorateAfter(int lineIndex, string value)
+        {
+            if (lineIndex < 0 || lineIndex >= _after.Length) return value;
+            return HudLayout.Decorate("", value, _after[lineIndex]);
+        }
+
+        // Each value's heading when placed on its own (Data/PlacedRow.Heading),
+        // made when the layout changes.
+        private readonly GUIContent[] _heads = NewHeads();
+
+        private static GUIContent[] NewHeads()
+        {
+            GUIContent[] h = new GUIContent[HudLines.All.Length];
+            for (int i = 0; i < h.Length; i++) h[i] = new GUIContent("");
+            return h;
+        }
+
         // --- file ---------------------------------------------------------------
 
         /// The layout changed: the active profile's file is written now.
@@ -206,6 +228,11 @@ namespace ForestOverlay.Core
                 _after[line] = w.After;
                 _trendOn[line] = PracticePack.Loaded && w.Trend && HudLines.All[line].Trend;
             }
+            for (int i = 0; i < _heads.Length; i++)
+            {
+                string h = PlacedRow.Heading(_before[i]);
+                if (!string.Equals(_heads[i].text, h)) _heads[i].text = h;
+            }
             _layout.DockedKeys(_dockedKeys);
             _dockedLines.Clear();
             for (int i = 0; i < _dockedKeys.Count; i++)
@@ -232,6 +259,50 @@ namespace ForestOverlay.Core
             Rebuild();
             Save();
             if (_log != null) _log.LogInfo("HUD widget '" + HudLines.All[lineIndex].Name + "' placed on its own at (" + Mathf.RoundToInt(x) + ", " + Mathf.RoundToInt(y) + ").");
+        }
+
+        /// A run value ticked on while in the column (HudSettings.TurnedOn):
+        /// placed on its own at bottom centre at PlacedRow.NewScale, at the
+        /// end of the row of run values already there, the row centred
+        /// again (T-0757; author, 2026-12-13, I-0109). Not during a profile
+        /// switch (those set the entries, not SetShows).
+        private void PlaceNewRunValue(int lineIndex)
+        {
+            if (lineIndex < 0 || lineIndex >= HudLines.All.Length || !PlacedRow.IsRunValue(HudLines.All[lineIndex])) return;
+            if (IsFree(lineIndex) || IsDocked(lineIndex)) return;
+            // The run timer has its own place: the splits panel, or popped out under it.
+            if (HudLines.All[lineIndex].ConfigKey == "ShowRunTimer") return;
+            if (_settings == null) return;
+            _settings.Scale();
+            UiScale ui = _settings.Ui;
+            if (!ui.HasReference) return;
+            // A value of the row as drawn: heading, number, card padding
+            // (DrawWidget's sizes at NewScale).
+            float valueSize = ValueBase * PlacedRow.NewScale;
+            float itemW = Mathf.Round(valueSize * PlacedRow.MinWidthRatio) + CardPad * 2f;
+            float itemH = Mathf.Max(9f, Mathf.Round(valueSize * PlacedRow.HeadRatio)) + 4f + valueSize + 7f + CardPad * 2f - 2f;
+            float rowY = PlacedRow.RowY(ui.VH, itemH);
+            float rowRef = Mathf.Round(ui.ToRefY(rowY));
+            List<HudWidgetLayout> row = new List<HudWidgetLayout>();
+            for (int i = 0; i < _layout.Widgets.Count; i++)
+            {
+                HudWidgetLayout w = _layout.Widgets[i];
+                int line = HudLines.IndexOfKey(w.Key);
+                if (w.Free && line >= 0 && line != lineIndex && PlacedRow.IsRunValue(HudLines.All[line]) && Mathf.Abs(w.Y - rowRef) < 1f) row.Add(w);
+            }
+            row.Sort(delegate (HudWidgetLayout a, HudWidgetLayout b) { return a.X.CompareTo(b.X); });
+            HudWidgetLayout added = _layout.Detach(HudLines.All[lineIndex].ConfigKey, 0f, rowRef);
+            added.Scale = PlacedRow.NewScale;
+            row.Add(added);
+            float[] xs = PlacedRow.Lefts(row.Count, ui.VW, itemW, PlacedRow.Gap);
+            for (int k = 0; k < row.Count; k++)
+            {
+                row[k].X = Mathf.Round(ui.ToRefX(xs[k]));
+                row[k].Y = rowRef;
+            }
+            Rebuild();
+            Save();
+            if (_log != null) _log.LogInfo("HUD widget '" + HudLines.All[lineIndex].Name + "' placed on its own at bottom centre (" + Mathf.RoundToInt(added.X) + ", " + Mathf.RoundToInt(added.Y) + "), " + row.Count + " in the row.");
         }
 
         /// The value becomes a row of the splits panel (T-0338).
@@ -273,8 +344,8 @@ namespace ForestOverlay.Core
 
         private sealed class ScaleStyles
         {
-            public GUIStyle Label, Value;
-            public float ValueScale, ValueSize;
+            public GUIStyle Label, Value, Head;
+            public float ValueScale, ValueSize, HeadScale, HeadSize;
         }
 
         private readonly Dictionary<int, ScaleStyles> _styles = new Dictionary<int, ScaleStyles>();
@@ -302,6 +373,16 @@ namespace ForestOverlay.Core
             s.Value.normal.textColor = UiKit.TextColour;
             s.Value.padding = new RectOffset(0, 0, 0, 0);
             s.Value.wordWrap = false;
+            s.Value.alignment = TextAnchor.UpperCenter;
+            // The heading (T-0757, mock T-0712-hud PLACED VALUES): small and
+            // dim over the number, in the values' own font at one of its
+            // three render sizes (never a new size in the UI's shared texture).
+            s.Head = UiKit.Style(s.Value);
+            if (own != null) s.Head.font = own;
+            s.Head.normal.textColor = UiKit.DimColour;
+            s.HeadSize = Mathf.Max(9f, Mathf.Round(s.ValueSize * PlacedRow.HeadRatio));
+            s.Head.fontSize = ValueRenderFor(s.HeadSize);
+            s.HeadScale = s.HeadSize / s.Head.fontSize;
             _styles[key] = s;
             return s;
         }
@@ -396,7 +477,10 @@ namespace ForestOverlay.Core
             HudWidgetLayout w = _layout.Widgets[i];
             ScaleStyles st = StylesFor(w.Scale);
             if (e != null && e.type == EventType.Repaint && _valueFont != null && st.Value.font == _valueFont)
+            {
                 _valueFont.RequestCharactersInTexture(KeptGlyphs, st.Value.fontSize, FontStyle.Bold);
+                if (st.Head.fontSize != st.Value.fontSize) _valueFont.RequestCharactersInTexture(KeptGlyphs, st.Head.fontSize, FontStyle.Bold);
+            }
 
             // The slots this widget shows (a pinned-items widget has several).
             int slots = 0;
@@ -405,7 +489,11 @@ namespace ForestOverlay.Core
 
             _rects[i] = new Rect();
             float valueH = st.ValueSize + 7f;
-            float width = 0f, height = 0f;
+            // A small heading over the number, both centred (T-0757, mock
+            // T-0712-hud PLACED VALUES); no text before it: the number alone.
+            GUIContent head = slots > 0 && line < _heads.Length && _heads[line].text.Length > 0 ? _heads[line] : null;
+            float headH = head != null ? st.HeadSize + 4f : 0f;
+            float width = 0f, height = headH;
             if (slots == 0)
             {
                 width = st.Label.CalcSize(NotShowing).x;
@@ -413,12 +501,14 @@ namespace ForestOverlay.Core
             }
             else
             {
+                if (head != null) width = st.Head.CalcSize(head).x * st.HeadScale;
                 for (int j = 0; j < hud.Count; j++)
                 {
                     if (hud.LineIndex(j) != line) continue;
-                    width = Mathf.Max(width, st.Value.CalcSize(hud.ValueAt(j)).x * st.ValueScale);
+                    width = Mathf.Max(width, st.Value.CalcSize(hud.BareAt(j)).x * st.ValueScale);
                     height += valueH;
                 }
+                width = Mathf.Max(width, Mathf.Round(st.ValueSize * PlacedRow.MinWidthRatio));
             }
             width += CardPad * 2f;
             height += CardPad * 2f - 2f;
@@ -455,22 +545,33 @@ namespace ForestOverlay.Core
             }
             else
             {
+                float inner = width - CardPad * 2f;
+                if (head != null)
+                {
+                    Matrix4x4 hm = GUI.matrix;
+                    GUIUtility.ScaleAroundPivot(new Vector2(st.HeadScale, st.HeadScale), new Vector2(cx, cy));
+                    CrispText.LabelOutlined(new Rect(cx, cy, inner / st.HeadScale, headH / st.HeadScale), head, st.Head);
+                    GUI.matrix = hm;
+                    cy += headH;
+                }
                 for (int j = 0; j < hud.Count; j++)
                 {
                     if (hud.LineIndex(j) != line) continue;
                     Matrix4x4 m = GUI.matrix;
                     GUIUtility.ScaleAroundPivot(new Vector2(st.ValueScale, st.ValueScale), new Vector2(cx, cy));
-                    Rect vr = new Rect(cx, cy, width / st.ValueScale, valueH / st.ValueScale);
+                    Rect vr = new Rect(cx, cy, inner / st.ValueScale, valueH / st.ValueScale);
                     int trend = hud.TrendAt(j);
-                    if (trend >= 0 && _settings != null)
+                    Color tint = hud.TintAt(j);
+                    bool coloured = trend >= 0 && _settings != null;
+                    if (coloured || tint.a > 0f)
                     {
                         // The colour only: the glyphs (and the font's texture) stay.
                         Color normal = st.Value.normal.textColor;
-                        st.Value.normal.textColor = _settings.TrendColour((TrendState)trend);
-                        CrispText.LabelOutlined(vr, hud.ValueAt(j), st.Value);
+                        st.Value.normal.textColor = coloured ? _settings.TrendColour((TrendState)trend) : tint;
+                        CrispText.LabelOutlined(vr, hud.BareAt(j), st.Value);
                         st.Value.normal.textColor = normal;
                     }
-                    else CrispText.LabelOutlined(vr, hud.ValueAt(j), st.Value);
+                    else CrispText.LabelOutlined(vr, hud.BareAt(j), st.Value);
                     GUI.matrix = m;
                     cy += valueH;
                 }

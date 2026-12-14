@@ -182,7 +182,12 @@ namespace ForestOverlay.Core
             if (index < 0 || index >= _show.Length || _show[index] == null || _show[index].Value == on) return;
             _show[index].Value = on;
             Version++;
+            if (on && TurnedOn != null) TurnedOn(index);
         }
+
+        /// A value the runner just ticked on (Settings > HUD, Edit HUD):
+        /// HudWidgets places a run value at bottom centre (T-0757).
+        public System.Action<int> TurnedOn;
 
         /// The one value switched by its own module (100% totals, HudLines
         /// External): the module hands its setting over here, so Settings

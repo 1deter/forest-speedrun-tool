@@ -159,7 +159,7 @@ namespace ForestOverlay.Data
               "The run's clock with the game's loads taken out (LRT); the last run's between runs.",
               false, false, false),
             Off("runtimer", "Next", "ShowNextSplit", "Next split",
-              "The next checkpoint while a run is on."),
+              "The next split's time in the comparison while a run is on; with none, which checkpoint is next."),
             Off("runtimer", "Last", "ShowLastTime", "Last time",
               "Your previous time on the segment."),
             Always("Run code",
@@ -185,7 +185,7 @@ namespace ForestOverlay.Data
             new[] { "ShowSpot", "Spot " },
             new[] { "ShowRunDelta", "Delta " },
             new[] { "ShowLoadRemoved", "LRT " },
-            new[] { "ShowNextSplit", "Next " },
+            new[] { "ShowNextSplit", "Next split " },
             new[] { "ShowLastTime", "Last " },
         };
 

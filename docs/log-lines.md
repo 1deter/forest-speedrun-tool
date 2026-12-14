@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-280 prefixes from 1219 log calls.
+280 prefixes from 1220 log calls.
 
 ## `ActionReaders`
 
@@ -863,6 +863,7 @@ Written by HudWidgets.cs; info.
 - info `HUD widget '<..>' <..>.`
 - info `HUD widget '<..>' docked in the splits panel.`
 - info `HUD widget '<..>' placed on its own at (<..>, <..>).`
+- info `HUD widget '<..>' placed on its own at bottom centre (<..>, <..>), <row.Count> in the row.`
 - info `HUD widget '<..>' put back in the column.`
 - info `HUD widget '<..>' text: before "<..>", after "<..>".`
 - info `HUD widget '<..>' trend colour <..>.`

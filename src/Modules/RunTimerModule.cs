@@ -947,14 +947,21 @@ namespace ForestOverlay.Modules
             // Off the path (or before its first match) a dash, so a runner in
             // a cave sees it is on, not broken (T-0758); no recorded
             // comparison: nothing, as before.
-            if (running && HasDelta && hud.Shows(DeltaLabel)) hud.Pair(DeltaLabel, HudDelta());
+            // Placed on its own it is drawn in the timer's ahead / behind
+            // colour (T-0757, mock T-0712-hud PLACED VALUES).
+            if (running && HasDelta && hud.Shows(DeltaLabel))
+                hud.Pair(DeltaLabel, HudDelta(), SplitStyles.Palette[(int)(_delta < 0f ? SplitColour.AheadGaining : SplitColour.BehindLosing)]);
             else if (LiveDelta.ShowsNoValue(running, ReferenceKind, ReferenceAttempt != null, LiveDeltaNow) && hud.Shows(DeltaLabel))
                 hud.Pair(DeltaLabel, LiveDelta.NoValue);
             // Next waits for the first split (mock T-0712-hud, RUN START:
             // before it there is nothing to show, so nothing is drawn).
             if (running && Run.Splits.Count > 0)
             {
-                if (Run.Sequence.OnlyEndLeft) hud.Pair("Next", "finish");
+                // The comparison's time at the next split, as the mock (T-0757);
+                // with no time there, which checkpoint is next as before.
+                float nextAt = PlacedRow.NextCompare(Times, ComparisonSplits());
+                if (!float.IsNaN(nextAt)) hud.Pair("Next", HudNextTime(nextAt));
+                else if (Run.Sequence.OnlyEndLeft) hud.Pair("Next", "finish");
                 else
                 {
                     int next = Run.Sequence.Next, of = Segment.Checkpoints.Count;
@@ -1019,6 +1026,24 @@ namespace ForestOverlay.Modules
         {
             if (_hudDelta == null || _delta != _hudDeltaFor) { _hudDeltaFor = _delta; _hudDelta = SplitTable.Delta(_delta, 1); }
             return _hudDelta;
+        }
+
+        private readonly char[] _nextChars = new char[TimerText.MaxLength];
+        private string _hudNextTime;
+        private float _hudNextTimeFor = float.NaN;
+        private int _hudNextTimeDec = -1;
+
+        /// The next split's comparison time, in the splits' decimals; a string only when it moves.
+        private string HudNextTime(float t)
+        {
+            int dec = TimeDecimals.Value;
+            if (_hudNextTime == null || t != _hudNextTimeFor || dec != _hudNextTimeDec)
+            {
+                _hudNextTimeFor = t;
+                _hudNextTimeDec = dec;
+                _hudNextTime = new string(_nextChars, 0, TimerText.Write(_nextChars, t, dec));
+            }
+            return _hudNextTime;
         }
 
         private string HudLast()
