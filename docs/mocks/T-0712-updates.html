@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ForestOverlay - the Updates tab, mock (T-0712 system 5.4)</title>
-<!-- T-0712 system 5.4 (docs/ui-pass.md), revision 3 (2026-12-14, the author's layout notes). A proposal.
+<!-- T-0712 system 5.4 (docs/ui-pass.md), revision 4 (2026-12-14, accepted). A proposal.
      Today: "Tool: ..." with a switch button, "Installed: v...", "Status: ...",
      a Download button, Check again, an auto-install sentence, then the
      changelog as one block of text.
@@ -100,7 +100,7 @@
 </div></div>
 <script>
 var N={
- ok:"Up to date: the version, the tool, and at the right what this version changed. CHECK is plain text you click.",
+ ok:"Up to date: the version, the tool, and at the right what this version changed. CHECK FOR UPDATES is an action like UPDATE, white because nothing is waiting.",
  new:"An update: the new version is the headline, the one action is yellow, and the right column is what it brings.",
  dl:"Downloading: the action becomes a bar.",
  ready:"Downloaded: the action offers the restart that installs it. Where the installer is missing, the same spot shows the two steps to do by hand instead.",
@@ -118,19 +118,19 @@ var CUR=notes('',[['CHANGED','The option menus use crisp arrows and a WINDOW MOD
 var NEW=notes('V0.24.470',[['NEW','The 100% tab shows everything the category asks for on one screen.'],['NEW','Hold a key in a run to see what is still missing.'],['CHANGED','Deaths is a page of Settings.'],['FIXED','A 100% run no longer ends before the nature guide is complete.']]);
 function L(big,tag,act,tool){return '<div class="big">'+big+'<small>'+tag+'</small></div>'+act+'<div class="rows">'+kv('Tool',seg(['RUN','PRACTICE'],tool||'RUN'),1)+'</div>'}
 var S={
- ok:function(){return [L('V0.24.468','UP TO DATE','<div class="act" style="color:var(--dim);font-size:20px">CHECK</div>'),CUR]},
+ ok:function(){return [L('V0.24.468','UP TO DATE','<div class="act" style="color:#fff"><span>ENTER</span>CHECK FOR UPDATES</div>'),CUR]},
  new:function(){return [L('V0.24.470','AVAILABLE','<div class="act"><span>ENTER</span>UPDATE</div>'),NEW]},
  dl:function(){return [L('V0.24.470','DOWNLOADING','<div class="pb"><i style="width:62%"></i></div>'),NEW]},
  ready:function(){return [L('V0.24.470','DOWNLOADED','<div class="act"><span>ENTER</span>RESTART TO INSTALL</div>'),NEW]},
  fail:function(){return [L('V0.24.470','<span style="color:rgb(235,80,60)">NOT INSTALLED</span>','<div class="act"><span>ENTER</span>TRY AGAIN</div><div style="margin-top:10px;font-size:18px;color:var(--grey)">The download does not match the release</div>'),NEW]},
- err:function(){return [L('V0.24.468','NOT CHECKED','<div class="act g" style="font-size:18px">No connection<span style="border:none;color:var(--dim);margin-left:22px;font-size:20px;font-weight:500">CHECK</span></div>'),CUR]},
- sw:function(){return [L('V0.24.468','UP TO DATE','<div class="act" style="color:var(--dim);font-size:20px">CHECK</div>'),CUR,'<div class="shade"></div><div class="box"><h1>Switch to the practice tool</h1><div style="font-size:18px;color:var(--dim);line-height:28px">The game restarts<br>No official runs while it is loaded</div><div class="f"><span><span>ESC</span>BACK</span><span style="color:var(--yellow)"><span>ENTER</span>RESTART</span></div></div>']},
- swRun:function(){return [L('V0.24.468','UP TO DATE','<div class="act" style="color:var(--dim);font-size:20px">CHECK</div>'),CUR,'<div class="shade"></div><div class="box"><h1>Switch to the practice tool</h1><div style="font-size:18px;color:var(--dim);line-height:28px">The game restarts<br>No official runs while it is loaded<br><span style="color:rgb(235,80,60)">Your run ends</span></div><div class="f"><span><span>ESC</span>BACK</span><span style="color:var(--yellow)"><span>ENTER</span>RESTART</span></div></div>']},
+ err:function(){return [L('V0.24.468','NOT CHECKED','<div class="act g" style="font-size:18px"></div><div class="act" style="color:#fff;margin-top:22px"><span>ENTER</span>CHECK FOR UPDATES</div><div style="margin-top:10px;font-size:18px;color:var(--grey)">No connection</div>'),CUR]},
+ sw:function(){return [L('V0.24.468','UP TO DATE','<div class="act" style="color:#fff"><span>ENTER</span>CHECK FOR UPDATES</div>'),CUR,'<div class="shade"></div><div class="box"><h1>Switch to the practice tool</h1><div style="font-size:18px;color:var(--dim);line-height:28px">The game restarts<br>No official runs while it is loaded</div><div class="f"><span><span>ESC</span>BACK</span><span style="color:var(--yellow)"><span>ENTER</span>RESTART</span></div></div>']},
+ swRun:function(){return [L('V0.24.468','UP TO DATE','<div class="act" style="color:#fff"><span>ENTER</span>CHECK FOR UPDATES</div>'),CUR,'<div class="shade"></div><div class="box"><h1>Switch to the practice tool</h1><div style="font-size:18px;color:var(--dim);line-height:28px">The game restarts<br>No official runs while it is loaded<br><span style="color:rgb(235,80,60)">Your run ends</span></div><div class="f"><span><span>ESC</span>BACK</span><span style="color:var(--yellow)"><span>ENTER</span>RESTART</span></div></div>']},
  long:function(){var a=[];for(var k=0;k<4;k++)a.push(['NEW','The 100% tab shows everything the category asks for on one screen.'],['NEW','Hold a key in a run to see what is still missing.'],['CHANGED','Deaths is a page of Settings.'],['CHANGED','The Inventory tab is gone: track an item as a value in Edit HUD.'],['FIXED','A 100% run no longer ends before the nature guide is complete.'],['FIXED','The timer keeps its place after a resolution change.']);return [L('V1.0.0','AVAILABLE','<div class="act"><span>ENTER</span>UPDATE</div>'),notes('',a),'<div class="sbar"><i></i></div>','long']},
- prac:function(){return [L('V0.24.468','UP TO DATE','<div class="act" style="color:var(--dim);font-size:20px">CHECK</div>','PRACTICE'),CUR]}
+ prac:function(){return [L('V0.24.468','UP TO DATE','<div class="act" style="color:#fff"><span>ENTER</span>CHECK FOR UPDATES</div>','PRACTICE'),CUR]}
 };
 function show(s){if(!S[s])s='ok';var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
- document.getElementById('note').textContent=N[s];var r=S[s]();document.getElementById('L').innerHTML=r[0];document.getElementById('R').innerHTML=r[1];document.getElementById('R').className='colR'+(r[3]?' long':'');document.getElementById('over').innerHTML=r[2]||'';document.getElementById('tv').innerHTML='V0.24.468'+(s=='prac'?'<span style="color:var(--yellow);margin-left:12px">PRACTICE</span>':'')}
+ document.getElementById('note').textContent=N[s];var r=S[s]();document.getElementById('L').innerHTML=r[0];document.getElementById('R').innerHTML=r[1];document.getElementById('R').className='colR'+(r[3]?' long':'');document.getElementById('over').innerHTML=r[2]||'';document.getElementById('tv').innerHTML='V0.24.468'+(s=='prac'?'<span style="color:var(--yellow);margin-left:12px;font-size:19px">PRACTICE</span>':'')}
 function fit(){var w=document.getElementById('wrap'),k=w.clientWidth/1920;document.getElementById('stage').style.transform='scale('+k+')';w.style.height=(1080*k)+'px'}
 var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){show(this.getAttribute('data-s'))};
 window.onresize=fit;fit();show('ok');
