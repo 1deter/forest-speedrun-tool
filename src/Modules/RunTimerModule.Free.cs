@@ -36,8 +36,10 @@ namespace ForestOverlay.Modules
             Free.Tick(Time.unscaledDeltaTime);
             if (Free.Shown && AutoTiming)
             {
+                bool wasRunning = Free.Running;
                 Free.Reset();
                 Ctx.Log.LogInfo("Free timer: hidden, a run or spot is timed now.");
+                if (wasRunning) Ctx.Notice.Show("Free timer stopped: a run is timed.", 4f);
             }
             // The split rows' text, rebuilt only when the splits change (not in OnGUI).
             int dec = TimeDecimals.Value;
@@ -49,7 +51,8 @@ namespace ForestOverlay.Modules
                 _freeNames[i].text = (Free.FirstNumber + i).ToString();
                 _freeTimes[i].text = Clock(Free.SplitAt(i), dec);
                 float seg = Free.SegmentAt(i);
-                _freeSegs[i].text = float.IsNaN(seg) ? "" : Clock(seg, dec);
+                // Split 1's segment is its time: said once (I-0141).
+                _freeSegs[i].text = float.IsNaN(seg) || Free.FirstNumber + i == 1 ? "" : Clock(seg, dec);
             }
         }
 
@@ -69,6 +72,7 @@ namespace ForestOverlay.Modules
         {
             if (!AutoTiming) return false;
             Ctx.Log.LogInfo("Free timer: " + what + " not taken, a run or spot is timed.");
+            Ctx.Notice.Show("Free timer: off while a run is timed.", 3f);
             return true;
         }
 
