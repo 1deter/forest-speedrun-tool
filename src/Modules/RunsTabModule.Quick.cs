@@ -47,12 +47,20 @@ namespace ForestOverlay.Modules
             _lPoll = 0f;
         }
 
+        // A category clicked during a run: the row says why for a few seconds.
+        private const string RunIsOn = "A RUN IS ON, END IT FIRST";
+        private RunCategory _runOnCat;
+        private float _runOnUntil;
+
         private void OpenCategory(RunCategory c)
         {
             if (c == null || _runMode == null) return;
             if (!ReferenceEquals(c, _runMode.PickedCategory) && !_runMode.PickCategory(c))
             {
-                Ctx.Notice.Show("A run is on - end it to pick another category.", 4f);
+                // Answered on the clicked row, not with a notice (T-0761).
+                _runOnCat = c;
+                _runOnUntil = Time.unscaledTime + 4f;
+                Ctx.Log.LogInfo("Runs tab: " + c.Name + " not opened - a run is on.");
                 return;
             }
             _nav.OpenPage();
@@ -462,7 +470,9 @@ namespace ForestOverlay.Modules
             }
             int nameCol = r.Off ? CGrey : hot || kf ? CWhite : CDim;
             T(0f, y, nameW, LRow, r.Name, 16, TextAnchor.MiddleLeft, nameCol);
-            if (r.Tag.Length > 0) T(r.NameW + 12f, y + 1f, Math.Max(0f, nameW - r.NameW - 12f), LRow, r.Tag, 11, TextAnchor.MiddleLeft, CGrey);
+            if (ReferenceEquals(r.Cat, _runOnCat) && Time.unscaledTime < _runOnUntil)
+                T(r.NameW + 12f, y + 1f, Math.Max(0f, nameW - r.NameW - 12f), LRow, RunIsOn, 11, TextAnchor.MiddleLeft, CRed);
+            else if (r.Tag.Length > 0) T(r.NameW + 12f, y + 1f, Math.Max(0f, nameW - r.NameW - 12f), LRow, r.Tag, 11, TextAnchor.MiddleLeft, CGrey);
             T(xRec, y, _lwRecord, LRow, r.Record, 13, TextAnchor.MiddleLeft, r.Off ? CGrey : CDim);
             T(xBy, y, _lwBy, LRow, r.By, 13, TextAnchor.MiddleLeft, r.Off ? CGrey : CDim);
             bool none = r.Best == "NO RUN YET";

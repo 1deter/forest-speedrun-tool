@@ -86,7 +86,7 @@ namespace ForestOverlay.Modules
                 {
                     _saidFailure = true;
                     Ctx.Log.LogWarning("Display mode: borderless windowed not applied - " + GameWindow.Failure + ".");
-                    Ctx.Notice.Show("Borderless windowed could not be applied: " + GameWindow.Failure + ".", 8f);
+                    Ctx.Notice.Show(NoticeKind.NotDone, "BORDERLESS NOT APPLIED", NoticeRules.Grey(GameWindow.Failure));
                 }
                 return;
             }
@@ -120,7 +120,7 @@ namespace ForestOverlay.Modules
                             _retryAt = now + RetryStuck;
                             Ctx.Log.LogWarning("Display mode: borderless windowed keeps being undone (" + DisplayModes.MaxApplies +
                                 " tries in a row) - tried again every " + (int)RetryStuck + " s.");
-                            Ctx.Notice.Show("Borderless windowed keeps being undone - trying again every " + (int)RetryStuck + " seconds.", 8f);
+                            Ctx.Notice.Show(NoticeKind.NotDone, "BORDERLESS NOT HOLDING", "trying again every " + (int)RetryStuck + " s");
                         }
                         if (now < _retryAt) break;
                         _retryAt = now + RetryStuck;

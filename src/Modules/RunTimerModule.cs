@@ -416,7 +416,7 @@ namespace ForestOverlay.Modules
             if (outcome == AbortOutcome.Ended)
             {
                 Status = OfficialAbortedText;
-                Ctx.Notice.Show(OfficialAbortedText, 6f);
+                Ctx.Notice.Show(NoticeKind.Happened, "RUN ABORTED", NextRunNewGame);
                 Ctx.Log.LogInfo("Run '" + (Segment != null ? Segment.Id : "?") + "': aborted by the runner - an official run's clock " +
                                 "is not armed again; a new game starts the next run.");
                 if (Aborted != null) Aborted("the clock had run");
@@ -426,7 +426,7 @@ namespace ForestOverlay.Modules
             {
                 // Finished, or aborted before (T-0647): nothing to abort.
                 Status = OfficialOverText;
-                Ctx.Notice.Show(OfficialOverText, 6f);
+                Ctx.Notice.Show(NoticeKind.Happened, "RUN OVER", NextRunNewGame);
                 Ctx.Log.LogInfo("Run '" + (Segment != null ? Segment.Id : "?") + "': abort key with no run going - nothing aborted; " +
                                 "a new game starts the next run.");
                 if (Aborted != null) Aborted("no run going");
@@ -437,6 +437,7 @@ namespace ForestOverlay.Modules
 
         private const string OfficialAbortedText = "Run aborted. The next run starts with a new game.";
         private const string OfficialOverText = "The run is over. The next run starts with a new game.";
+        private const string NextRunNewGame = "the next run starts a new game";
 
         /// A reload on death ends the running attempt (IRunTimer): the
         /// runner's abort, with its own cause.
@@ -510,7 +511,7 @@ namespace ForestOverlay.Modules
             Run.Released(_l.PracticeOn);
             _l.Dropped(DropKind.LeftLevel);
             Status = (running ? "run aborted - " + where : "left the level") + " - go to the spot again to run it";
-            if (running) Ctx.Notice.Show("Run aborted: " + where + ". Kept as an unfinished attempt.", 6f);
+            if (running) Ctx.Notice.Show(NoticeKind.Happened, "RUN ABORTED", (PlayerRef.AtTitleScreen ? "back at the title screen" : "the level unloaded") + ", kept as unfinished");
         }
 
         // ------------------------------------------------------------------
@@ -731,7 +732,7 @@ namespace ForestOverlay.Modules
                     // An official run starts and ends by its category's rule
                     // (T-0536): said, so the key does not look dead.
                     Status = state == RunRecorder.RunState.Armed ? OfficialStartText(Segment) : OfficialEndText(Segment);
-                    Ctx.Notice.Show(Status, 4f);
+                    Ctx.Notice.Show(NoticeKind.NotDone, "SPLIT KEY NOT USED", NoticeRules.Grey(Status.Split(':')[0]));
                     Ctx.Log.LogInfo("Run '" + (Segment != null ? Segment.Id : "?") + "': manual split key ignored - an official run " +
                                     (state == RunRecorder.RunState.Armed ? "starts" : "ends") + " by its category's rule.");
                     break;

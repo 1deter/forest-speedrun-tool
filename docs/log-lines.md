@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-279 prefixes from 1214 log calls.
+279 prefixes from 1219 log calls.
 
 ## `ActionReaders`
 
@@ -1862,6 +1862,7 @@ Written by RunResultsModule.cs; info / warning.
 - info `Results panel: hidden (button).`
 - info `Results panel: no page to open - <why>`
 - info `Results panel: opened the run's page on the website.`
+- info `Results panel: the attempt's link copied.`
 - warning `Results panel: the run's page not opened - <ex.Message>`
 
 ## `Results panel moved to`
@@ -1993,6 +1994,8 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - info `Run mode: new game pick - <cat.Name>, <difficulty>, <..>.`
 - info `Run mode: new game start (<how>) - <cat.Name> v<cat.Version>, <preset.NewGameDifficulty>, <..> (<preset.NewGameSpawn>), start state <preset.Hash>.`
 - info `Run mode: new game start (<how>) refused - <why>`
+- info `Run mode: new game start (F7) refused - <NewGamePick.NoNewGame>`
+- info `Run mode: new game start (F7) refused - no category picked.`
 - info `Run mode: new game start refused - the practice pack is loaded.`
 - warning `Run mode: no run timer - the new game's clock is not armed.`
 - info `Run mode: restart on death - <cat.Name>, <again.NewGameDifficulty>, <again.NewGameSpawn>.`
@@ -2105,6 +2108,7 @@ Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.Quick.c
 - info `Runs tab: website board opened - <url>.`
 - info `Runs tab: Watch clicked - not available yet.`
 - info `Runs tab: <..> (Esc).`
+- info `Runs tab: <c.Name> not opened - a run is on.`
 - info `Runs tab: <how> pressed on <_runMode.PickedCategory.Name>.`
 - info `Runs tab: PLAY ANYWAY (<how>) - the run starts not valid.`
 - info `Runs tab: back to the category list.`
@@ -2660,8 +2664,9 @@ Written by UiFont.cs; info / warning.
 ## `UiMode`
 
 Meaning: The overlay's UI mode: switched (ONE WINDOW / PANELS / SEARCH MENU), a panel opened or closed in Panels, the search menu opened (n entries) what Enter acted on, and the focus released by an Esc (the control and name that held it).
-Written by MainWindowModule.Modes.cs; info.
+Written by MainWindowModule.Menu.cs, MainWindowModule.Modes.cs; info.
 
+- info `UiMode: opened on the <go.TabTitle> tab (the notice's key)`
 - info `UiMode: <..>`
 - info `UiMode: Edit HUD from the panels list`
 - info `UiMode: focus released (control <GUIUtility.keyboardControl>, name '<..>')`

@@ -95,7 +95,20 @@ namespace ForestOverlay.Modules
             if (!OfficialRunsAllowed) return;   // the practice file's own F7 acts then
             RunCategory cat = Picked;
             if (SpotStart.HasRunSpot(cat)) { StartSpotCategory("F7"); return; }   // T-0638
-            if (cat == null || !cat.StartsAsNewGame) return;
+            // A key that does nothing says why (T-0761, the notices mock).
+            if (cat == null)
+            {
+                Ctx.Log.LogInfo("Run mode: new game start (F7) refused - no category picked.");
+                if (_categories.Count == 0) Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, _fetchFailed ? NoticeRules.NoCategoriesOffline : NoticeRules.NoCategories);
+                else NotStarted("no category");
+                return;
+            }
+            if (!cat.StartsAsNewGame)
+            {
+                Ctx.Log.LogInfo("Run mode: new game start (F7) refused - " + NewGamePick.NoNewGame);
+                NotStarted(NewGamePick.NoNewGame);
+                return;
+            }
             StartNewGame("F7");
         }
 
@@ -313,6 +326,19 @@ namespace ForestOverlay.Modules
         /// Null when the load began, else why it did not (the bridge answers with it).
         private string StartNewGame(string how) { return StartNewGame(how, "", ""); }
 
+        /// RUN NOT STARTED and its cause, short; a key when it goes straight
+        /// to the fix (T-0761: every cause keeps what to do).
+        private void NotStarted(string cause)
+        {
+            NoticeRules.Go go;
+            string why = NoticeRules.RunNotStartedWhy(cause, out go);
+            if (go == NoticeRules.Go.Updates)
+                Ctx.Notice.ShowGo(NoticeKind.NotDone, NoticeRules.RunNotStarted, why, UpdateModule.TabId, "Updates");
+            else if (go == NoticeRules.Go.Runs)
+                Ctx.Notice.ShowGo(NoticeKind.NotDone, NoticeRules.RunNotStarted, why, Ctx.RunsTabOwner != null ? Ctx.RunsTabOwner.Id : RunsTabModule.TabId, "Runs");
+            else Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, why);
+        }
+
         /// `useDifficulty` / `useSpawn` ("" = the category's pick): this start only, never saved (the bridge).
         private string StartNewGame(string how, string useDifficulty, string useSpawn)
         {
@@ -331,13 +357,13 @@ namespace ForestOverlay.Modules
             if (why != null)
             {
                 Ctx.Log.LogInfo("Run mode: new game start (" + how + ") refused - " + why);
-                Ctx.Notice.Show("Run not started - " + why, 5f);
+                NotStarted(why);
                 return "refused: " + why;
             }
             if (Ctx.RunStart == null)
             {
                 Ctx.Log.LogWarning("Run start error: no run start (its set-up failed at load; see the lines then).");
-                Ctx.Notice.Show("Run not started - run starts did not set up in this game. Restart the game; if it stays, tell the author.", 7f);
+                Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.RestartTheGame);
                 return "refused: run starts did not set up in this game";
             }
             if (Ctx.RunStart.Busy || _spotStarting || _spotFetching) return "refused: a start is already running";
@@ -376,7 +402,7 @@ namespace ForestOverlay.Modules
                 _newGame = null;
                 Ctx.Log.LogWarning("Run mode: the new game did not start - no attempt: " + error);
                 if (Ctx.Run.Active) Ctx.Run.End("the new game did not start: " + error);
-                Ctx.Notice.Show("Run not started - " + error + ".", 7f);
+                NotStarted(error);
                 return;
             }
             _startHash = preset.Hash;

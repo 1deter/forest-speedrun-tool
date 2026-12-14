@@ -50,7 +50,25 @@ namespace ForestOverlay.Modules
                 else TogglePanel();
                 return;
             }
+            // A notice with this key's cap shows: the key goes straight to its tab (T-0761).
+            OverlayModule go = NoticeTab();
+            if (go != null)
+            {
+                Ctx.Log.LogInfo("UiMode: opened on the " + go.TabTitle + " tab (the notice's key)");
+                OpenAt(go);
+                return;
+            }
             OpenWindow();
+        }
+
+        private OverlayModule NoticeTab()
+        {
+            string id = Ctx.Notice != null ? Ctx.Notice.GoTab : "";
+            if (id.Length == 0) return null;
+            List<OverlayModule> tabs = Host.Tabs();
+            for (int i = 0; i < tabs.Count; i++)
+                if (tabs[i].Id == id) return tabs[i];
+            return null;
         }
 
         // BACK's click: the same one level back as Esc.

@@ -536,7 +536,8 @@ namespace ForestOverlay.Core
         {
             if (!m.PanelOpen && !RunWindowAllowed())
             {
-                _ctx.Notice.Show("Run mode: press ESC first - during a run the window opens over the pause menu.", 6f);
+                // During a run the window opens over the pause menu (T-0761 form).
+                _ctx.Notice.ShowKey(Data.NoticeKind.NotDone, "WINDOW NOT OPENED", "pause first", "ESC", "Pause");
                 return;
             }
             m.PanelOpen = !m.PanelOpen;
