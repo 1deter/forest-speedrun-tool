@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ForestOverlay - the Deaths tab, mock (T-0712 system 5.3)</title>
-<!-- T-0712 system 5.3 (docs/ui-pass.md), revision 3 (2026-12-13): a page of Settings, not a tab (author); the run file is ticks. A proposal.
+<!-- T-0712 system 5.3 (docs/ui-pass.md), revision 4 (2026-12-13): a page of Settings, not a tab; two simpler takes per file for the author to choose from; no category lock (author: a client choice, a category cannot forbid it); no NEXT DEATH / LAST DEATH lines. A proposal.
      Today: "When I die:" with radio ticks, a paragraph under the picked one,
      indented "Also on the first death (instead of being captured)" ticks, a
      "Reload the save:" sub-heading with more ticks, a "Next death: ..."
@@ -57,16 +57,11 @@
 </head>
 <body>
 <div class="bar"><b>SCREEN</b>
-  <button data-s="own">RUN FILE: OFF</button>
-  <button data-s="restart">RUN FILE: ON</button>
-  <button data-s="first">CAPTURE KEPT</button>
-  <button data-s="locked">A CATEGORY SETS IT</button>
-  <button data-s="forbid">A CATEGORY FORBIDS IT</button>
-  <button data-s="prac">PRACTICE FILE: RELOAD</button>
-  <button data-s="spot">PRACTICE FILE: RESTART SPOT</button>
-  <button data-s="revive">PRACTICE FILE: REVIVE</button>
-  <button data-s="nospot">NO SPOT LOADED</button>
-  <button data-s="perma">PERMADEATH, A FAILED RELOAD</button>
+  <button data-s="runA">RUN FILE A: ONE PICK</button>
+  <button data-s="runB">RUN FILE B: TWO ROWS</button>
+  <button data-s="pracA">PRACTICE FILE A: ONE PICK</button>
+  <button data-s="pracA2">PRACTICE A: SPOT PICKED</button>
+  <button data-s="pracB">PRACTICE FILE B: ROWS</button>
 </div>
 <div class="note" id="note"></div>
 <div class="wrap" id="wrap"><div class="stage" id="stage">
@@ -78,16 +73,11 @@
 </div></div>
 <script>
 var N={
- own:"Deaths is a page of Settings now; the tab is gone. The run file: one tick, off by default. NEXT DEATH says what will happen right now.",
- restart:"Ticked: one more tick appears. The game's first death is the capture (dragged to a cave); the tick is named for what it skips. LAST DEATH shows once you have died.",
- first:"Capture kept: NEXT DEATH says so, with the reason in grey because it is not what the tick says.",
- locked:"A run whose category sets this: the tick is grey and the reason under NEXT DEATH names the category. The capture tick stays yours.",
- forbid:"A run whose category forbids it: grey and off, same reason line.",
- prac:"The practice file has four things a death can do, so there it is a pick of one row, with the picked row's options under it. Its Settings has the practice pages too.",
- spot:"RESTART THE SPOT: nothing to set. NEXT DEATH names the spot.",
- revive:"REVIVE AT THE SPOT: NEXT DEATH carries the warning, the world is not put back.",
- nospot:"A spot row picked with no spot loaded: NEXT DEATH shows what happens instead and why. Every other reason reads the same way.",
- perma:"Permadeath as the reason, and LAST DEATH as the one place an error shows."
+ runA:"A: one pick, three plain rows, nothing nested. The capture option is folded into the third row. No status lines, no category lock.",
+ runB:"B: two ordinary settings rows, the answer at the right. The second row only matters with RESTART and greys out with GAME'S OWN.",
+ pracA:"A: the same one pick with the spot rows added. What the picked row can be tuned with sits in its own short group below, only for RELOAD THE SAVE.",
+ pracA2:"A with a spot row picked: nothing else on the page.",
+ pracB:"B: all rows, answers at the right. Rows that do not apply to the picked answer grey out."
 };
 function ck(on,t){return '<span><span class="ck'+(on?' on':'')+'"></span>'+t+'</span>'}
 function row(t,sel,off,by){return '<div class="r'+(sel?' sel':'')+(off?' off':'')+'">'+t+(by?'<span class="by">'+by+'</span>':'')+'</div>'}
@@ -96,24 +86,19 @@ function seg(a,on){return '<span class="seg">'+a.map(function(x){return '<span'+
 function next(v,w){return '<div class="next"><h2>NEXT DEATH</h2><div class="v">'+v+'</div>'+(w?'<div class="w">'+w+'</div>':'')+'</div>'}
 function last(t){return '<div class="next" style="margin-top:26px"><h2>LAST DEATH</h2><div class="w" style="font-size:18px;margin:0;border-top:1px solid var(--line);padding-top:10px">'+t+'</div></div>'}
 var H='<h2>ON DEATH</h2>';
-function topt(on,t,off){return '<div class="o top'+(off?' off':'')+'">'+ck(on,t)+'</div>'}
+function kv(k,a,on){return '<div class="r" style="color:#fff">'+k+seg(a,on)+'</div>'}
 var S={
- own:function(){return H+topt(0,'Restart the attempt')+next("The game's own death")},
- restart:function(){return H+topt(1,'Restart the attempt')+opt(ck(1,'Skip the cave capture'))+next('Restarts: new game, Normal')+last('Restarted the attempt')},
- first:function(){return H+topt(1,'Restart the attempt')+opt(ck(0,'Skip the cave capture'))+next('Captured, wake in a cave','First death of this game')},
- locked:function(){return H+topt(1,'Restart the attempt',1)+opt(ck(1,'Skip the cave capture'))+next('Restarts: new game, Normal','Any% rule')},
- forbid:function(){return H+topt(0,'Restart the attempt',1)+next("The game's own death",'Bathrobe% rule')},
- prac:function(){return H+row("THE GAME'S OWN DEATH")+row('RELOAD THE SAVE',1)+opt(ck(1,'Skip the cave capture'))+opt(ck(1,'In the boss fight too'))+opt('<span>Reload</span>'+seg(['IN PLACE','WITH A LOAD'],'WITH A LOAD'))+opt(ck(1,'Skip the title screen'))+row('RESTART THE SPOT')+row('REVIVE AT THE SPOT')+next('Reloads slot 2')},
- spot:function(){return H+row("THE GAME'S OWN DEATH")+row('RELOAD THE SAVE')+row('RESTART THE SPOT',1)+row('REVIVE AT THE SPOT')+next('Restarts Cave 2 entrance')},
- revive:function(){return H+row("THE GAME'S OWN DEATH")+row('RELOAD THE SAVE')+row('RESTART THE SPOT')+row('REVIVE AT THE SPOT',1)+next('Back at Cave 2 entrance, world as is')},
- nospot:function(){return H+row("THE GAME'S OWN DEATH")+row('RELOAD THE SAVE')+row('RESTART THE SPOT',1)+row('REVIVE AT THE SPOT')+next('Reloads slot 2','No spot loaded')},
- perma:function(){return H+row("THE GAME'S OWN DEATH")+row('RELOAD THE SAVE',1)+opt(ck(1,'Skip the cave capture'))+opt(ck(1,'In the boss fight too'))+opt('<span>Reload</span>'+seg(['IN PLACE','WITH A LOAD'],'IN PLACE'))+row('RESTART THE SPOT')+row('REVIVE AT THE SPOT')+next("The game's own death",'Permadeath')+last('Reload failed, load from the menu')}
+ runA:function(){return H+row("THE GAME'S OWN DEATH")+row('RESTART THE ATTEMPT',1)+row('RESTART, AFTER THE CAVE CAPTURE')},
+ runB:function(){return kv('On death',["GAME'S OWN",'RESTART'],'RESTART')+kv('Cave capture',['KEEP','SKIP'],'SKIP')},
+ pracA:function(){return H+row("THE GAME'S OWN DEATH")+row('RELOAD THE SAVE',1)+row('RESTART THE SPOT')+row('REVIVE AT THE SPOT')+'<div style="height:34px"></div><h2>RELOAD THE SAVE</h2>'+kv('Cave capture',['KEEP','SKIP'],'SKIP')+kv('Boss fight',['KEEP','RELOAD'],'RELOAD')+kv('Reload',['IN PLACE','WITH A LOAD'],'IN PLACE')},
+ pracA2:function(){return H+row("THE GAME'S OWN DEATH")+row('RELOAD THE SAVE')+row('RESTART THE SPOT',1)+row('REVIVE AT THE SPOT')},
+ pracB:function(){return kv('On death',["GAME'S OWN",'RELOAD SAVE','RESTART SPOT','REVIVE AT SPOT'],'RELOAD SAVE')+kv('Cave capture',['KEEP','SKIP'],'SKIP')+kv('Boss fight',['KEEP','RELOAD'],'RELOAD')+kv('Reload',['IN PLACE','WITH A LOAD'],'IN PLACE')}
 };
-function show(s){if(!S[s])s='own';var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
- document.getElementById('note').textContent=N[s];document.getElementById('body').innerHTML=S[s]();var pf={prac:1,spot:1,revive:1,nospot:1,perma:1}[s];document.getElementById('sub').innerHTML=(pf?['KEYS','KEY REMAPS','DEATHS','PERFORMANCE','LOADS','PAINT','GENERAL']:['KEYS','KEY REMAPS','DEATHS','GENERAL']).map(function(x){return '<span'+(x=='DEATHS'?' class="sel"':'')+'>'+x+'</span>'}).join('')}
+function show(s){if(!S[s])s='runA';var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
+ document.getElementById('note').textContent=N[s];document.getElementById('body').innerHTML=S[s]();var pf={pracA:1,pracA2:1,pracB:1}[s];document.getElementById('sub').innerHTML=(pf?['KEYS','KEY REMAPS','DEATHS','PERFORMANCE','LOADS','PAINT','GENERAL']:['KEYS','KEY REMAPS','DEATHS','GENERAL']).map(function(x){return '<span'+(x=='DEATHS'?' class="sel"':'')+'>'+x+'</span>'}).join('')}
 function fit(){var w=document.getElementById('wrap'),k=w.clientWidth/1920;document.getElementById('stage').style.transform='scale('+k+')';w.style.height=(1080*k)+'px'}
 var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){show(this.getAttribute('data-s'))};
-window.onresize=fit;fit();show('own');
+window.onresize=fit;fit();show('runA');
 </script>
 </body>
 </html>
