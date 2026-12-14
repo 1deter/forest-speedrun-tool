@@ -379,7 +379,7 @@ namespace ForestOverlay.Core
             // three render sizes (never a new size in the UI's shared texture).
             s.Head = UiKit.Style(s.Value);
             if (own != null) s.Head.font = own;
-            s.Head.normal.textColor = UiKit.DimColour;
+            s.Head.normal.textColor = UiKit.SoftColour;   // lighter than Dim: the mock's #cfcfcf (forest-ux I-0126)
             s.HeadSize = Mathf.Max(9f, Mathf.Round(s.ValueSize * PlacedRow.HeadRatio));
             s.Head.fontSize = ValueRenderFor(s.HeadSize);
             s.HeadScale = s.HeadSize / s.Head.fontSize;
