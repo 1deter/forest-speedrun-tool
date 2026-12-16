@@ -2086,3 +2086,17 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   or forbid it: the `reload` feature left RunCategory (a stored
   `feature reload` line is ignored). No Next death / Last death lines; the
   hooks state is on the Developer tab, a failed reload a notice.
+- **The closing review of the UI pass** (author, 2026-12-16, T-0712; the
+  full list is `docs/ui-pass.md` *The closing review*, build tasks
+  T-0773..T-0783). It replaces parts of earlier entries: *Filter
+  dropdowns* (the typed letters sit on the row's value with a caret, on
+  every list however short; the list opens in place, no box, the pick
+  is not offered); *Game menu < > settings become dropdowns* (the game's
+  dark box goes: boxless rows, the overlay's list form, typed slider
+  numbers, `docs/mocks/T-0588.html` rev 6); *The HUD hides on the title
+  screen* (in a run the title, the run code and the timer stay over a
+  loading screen; the title screen shows the code and timer only while a
+  run is active). New: keys are rebound only on Settings > KEYS and every
+  key the tool reads is listed there; a key bind may carry a held key;
+  in-world modes carry no background blocks (notices and the run code
+  keep theirs); the keep-or-cut answers for the 11 unplaced features.
