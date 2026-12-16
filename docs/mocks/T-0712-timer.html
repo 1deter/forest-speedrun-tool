@@ -114,7 +114,7 @@
   /* Round 7: a name longer than its column is cut with an ellipsis; the numbers never move. */
   .pr span:first-child,.res .rw span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0;padding-right:14px}
   /* Round 7: over a loading screen in a run the code and the timer stay (a video needs both), the rest of the HUD hides. */
-  .stage.ld{background:#000}.stage.ld .title{display:none}
+  .stage.ld{background:#000}
   .ldt{position:absolute;right:60px;bottom:50px;font-size:26px;font-weight:500;letter-spacing:.12em;color:#bbb;display:none}.stage.ld .ldt{display:block}
   .pr.future{color:#b9b9b9}
   .pr.cur{background:rgba(227,195,0,.14);box-shadow:inset 3px 0 0 var(--yellow)}
@@ -247,7 +247,7 @@
 </div></div>
 <script>
 var N={
- load:"A loading screen in a run: the code and the timer stay, because a video needs both on every frame, and the clock keeps running (ranked time is real time). The title and every other HUD element hide, as they do on any loading screen.",
+ load:"A loading screen in a run: the code and the timer stay, because a video needs both on every frame, and the clock keeps running (ranked time is real time). The title stays too, so the tool is named on every frame; every other HUD element hides.",
  long:"A split name longer than its column is cut with an ellipsis. The times and deltas keep their columns.",
  longr:"The same on the finish panel.",
  run:"The default while a run is armed or running: the replay viewer's look. Splits done show their delta (green ahead, red behind, gold a best segment), the current one has the yellow band, what is to come is faded, the clock under them. No summary lines.",

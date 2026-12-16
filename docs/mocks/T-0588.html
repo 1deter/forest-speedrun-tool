@@ -28,7 +28,12 @@
      list, Up / Down move, Enter picks. Added on his ask: the typed letters
      are shown yellow in every match, as in the tool's own dropdowns.
      Revision 3 (2026-12-13): okayed ("seems to all look great"); TYPE TO
-     FILTER was smaller than everything else - now the choices' size. -->
+     FILTER was smaller than everything else - now the choices' size.
+     Revision 4 (2026-12-16, the UI pass's closing review): the tool's one
+     list logic - typing happens on the value (the pick turns grey with
+     the caret after it, the first letter replaces it, Esc restores it),
+     on every list, so the separate filter line is gone. The game's dark
+     box stays. The tool's title sits top left where its own menu has it. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
@@ -117,7 +122,7 @@
 </style>
 </head>
 <body>
-<h1>The game's own options: &lt; &gt; settings as dropdowns - mock, revision 3 (okayed)</h1>
+<h1>The game's own options: &lt; &gt; settings as dropdowns - mock, revision 4</h1>
 <p class="sub">The game's Options screen as it is in game, with every setting that cycles with &lt; &gt; arrows turned into a dropdown that lists every choice.
 Click a box to open it; click a choice, or use the arrow keys and Enter; Esc or a click anywhere else closes it. Sliders stay as they are.
 <span class="mock">The DISPLAY rows and their values are the real ones; every choice list and the other tabs' rows are made up for the mock (the build shows exactly what the game's arrows cycle through).</span></p>
@@ -127,6 +132,7 @@ Click a box to open it; click a choice, or use the arrow keys and Enter; Esc or 
   <button data-q="when" data-v="today">Today (&lt; &gt; arrows)</button></div>
 
 <div id="fit"><div id="frame" class="lookA">
+  <div style="position:absolute;left:70px;top:33px;font-size:14px;font-weight:500;color:#fff">FOREST OVERLAY<span style="color:var(--grey);font-size:11px;margin-left:9px">V0.24.468</span></div>
   <div class="tabs" id="tabs"></div>
   <div id="head"></div>
   <div id="rows"></div>
@@ -144,7 +150,7 @@ Click a box to open it; click a choice, or use the arrow keys and Enter; Esc or 
 </ul>
 <b>Already decided before, applied here</b>
 <ul>
-  <li>A list with more than 6 choices has the filter line; shorter lists have none.</li>
+  <li>Typing happens on the value, on every list: the pick turns grey with the caret after it, the first letter replaces it, Esc restores it (revision 4).</li>
   <li>A list near the bottom of the screen opens upward (GRAPHICS, the last row).</li>
   <li>No click passes through an open list: click a tab or BACK with one open - it only closes.</li>
 </ul>
@@ -222,10 +228,10 @@ function render() {
     else {
       let menu = "";
       if (open === i) {
-        const m = matches(r), up = i * 39 + 36 + Math.min(m.length, 8) * 30 + (r.c.length > 6 ? 30 : 0) > 540;
-        const fl = r.c.length > 6 ? `<div class="fl">${typed ? typed.toUpperCase() : '<span class="ph">TYPE TO FILTER</span>'}<span class="tc"></span></div>` : "";
+        const m = matches(r), up = i * 39 + 36 + Math.min(m.length, 8) * 30 + 0 > 540;
+        const fl = "";
         const rows = m.length ? m.map((ci, k) => `<div class="o ${k === cur ? "cur" : ""}" data-c="${ci}">${mark(r.c[ci])}</div>`).join("") : `<div class="none">NOTHING MATCHES</div>`;
-        const mh = `<div class="mh">${r.c[r.v]}</div>`;
+        const mh = `<div class="mh">${typed ? typed.toUpperCase() : '<span style="color:var(--grey)">' + r.c[r.v] + '</span>'}<span class="tc" style="display:inline-block;width:1px;height:14px;background:var(--yellow);margin-left:2px"></span></div>`;
         menu = `<div class="menu" style="${up ? "top:auto;bottom:0" : ""}">${up ? `${fl}<div class="rows">${rows}</div>${mh}` : `${mh}${fl}<div class="rows">${rows}</div>`}</div>`;
       }
       ctl = `<div class="ctl dd ${open === i ? "open" : ""}" data-i="${i}">${r.c[r.v]}${menu}</div>`;
@@ -263,8 +269,8 @@ document.addEventListener("keydown", e => {
     else if (e.key === "ArrowDown") cur = Math.min(m.length - 1, cur + 1);
     else if (e.key === "ArrowUp") cur = Math.max(0, cur - 1);
     else if (e.key === "Enter") { if (m.length) r.v = m[cur]; close(); }
-    else if (e.key === "Backspace" && r.c.length > 6) { typed = typed.slice(0, -1); cur = 0; }
-    else if (e.key.length === 1 && r.c.length > 6) { typed += e.key; cur = 0; }
+    else if (e.key === "Backspace") { typed = typed.slice(0, -1); cur = 0; }
+    else if (e.key.length === 1) { typed += e.key; cur = 0; }
     else return;
     e.preventDefault(); return render();
   }

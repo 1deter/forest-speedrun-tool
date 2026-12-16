@@ -103,7 +103,7 @@ var S={
  prac:function(o,pick,off){pick=pick||'RELOAD SAVE';var all=['DEFAULT','RELOAD SAVE','RESTART SPOT','REVIVE AT SPOT'].filter(function(x){return x!=pick});
   var l=o==1?'<div class="pick">'+all.map(function(x,n){return '<div'+(n==1?' class="on"':'')+'>'+x+'</div>'}).join('')+'</div>':'';
   var ov=o==2?'<div class="ddl">'+all.map(function(x,n){return '<div'+(n==1?' class="lit"':'')+'>'+x+'</div>'}).join('')+'</div>':'';
-  return '<div class="r" style="color:'+(o?'var(--yellow)':'#fff')+';border-top:none">On death<span class="dd">'+pick+'<i>&#9662;</i></span>'+ov+'</div>'+l+kv('Cave capture',['KEEP','SKIP'],'SKIP',off)+kv('Boss fight',['KEEP','RELOAD'],'RELOAD',off)+kv('Reload',['IN PLACE','WITH A LOAD'],'IN PLACE',off)},
+  return '<div class="r" style="color:'+(o?'var(--yellow)':'#fff')+';border-top:none">On death<span class="dd">'+(o?'<span style="color:#6a6a6a">'+pick+'</span><span style="color:var(--yellow);font-weight:400">|</span>':pick+'<i>&#9662;</i>')+'</span>'+ov+'</div>'+l+kv('Cave capture',['KEEP','SKIP'],'SKIP',off)+kv('Boss fight',['KEEP','RELOAD'],'RELOAD',off)+kv('Reload',['IN PLACE','WITH A LOAD'],'IN PLACE',off)},
  pracOpen:function(){return S.prac(1)},
  pracOpenB:function(){return S.prac(2)},
  pracSpot:function(){return S.prac(0,'RESTART SPOT',1)}
