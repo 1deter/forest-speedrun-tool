@@ -39,8 +39,9 @@ namespace ForestOverlay.Data
             Text = replace ? "" : From;
         }
 
-        /// Ends typing; returns what to keep: the typed text, or From when
-        /// nothing was typed into a value that is replaced.
+        /// Ends typing; returns the typed text as it stands ("" when nothing
+        /// was typed into a value that is replaced: the caller's parse fails
+        /// and the value stays as it was).
         public string Commit()
         {
             string kept = Text;
@@ -117,6 +118,14 @@ namespace ForestOverlay.Data
             float v = min + f * (reach - min);
             if (step > 0f) v = min + (float)Math.Round((v - min) / step) * step;
             return (float)Math.Round(v, 4);
+        }
+
+        /// A typed number put on the slider's step (counted from `min`), then
+        /// kept inside [min, max].
+        public static float Snap(float v, float min, float max, float step)
+        {
+            if (step > 0f) v = min + (float)Math.Round((v - min) / step) * step;
+            return Clamp((float)Math.Round(v, 4), min, max);
         }
 
         /// The number as shown: up to `decimals` places, no trailing zeros, no unit.

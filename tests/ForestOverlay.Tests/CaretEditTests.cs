@@ -96,6 +96,17 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ATypedNumberGoesOnItsStep()
+        {
+            Assert.Equal(30f, SliderNumber.Snap(30.4f, 0f, 500f, 1f));
+            Assert.Equal(31f, SliderNumber.Snap(30.6f, 0f, 500f, 1f));
+            Assert.Equal(0.25f, SliderNumber.Snap(0.26f, 0f, 2f, 0.05f), 4);
+            Assert.Equal(25f, SliderNumber.Snap(23f, 20f, 100f, 5f));     // counted from min
+            Assert.Equal(100f, SliderNumber.Snap(103f, 20f, 100f, 5f));   // kept inside max
+            Assert.Equal(1.37f, SliderNumber.Snap(1.37f, 0f, 5f, 0f), 4);  // no step: as typed
+        }
+
+        [Fact]
         public void TheNumberShowsNoTrailingZerosAndNoUnit()
         {
             Assert.Equal("0.5", SliderNumber.Format(0.5f, 2));

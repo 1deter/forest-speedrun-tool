@@ -1213,7 +1213,7 @@ namespace ForestOverlay.Modules
                         if (MenuRows.Action(new Rect(ListWidth - 20f, fy, 20f, MenuRows.DenseH), ClearMark, MenuRows.DenseLabelSize, true, TextAnchor.MiddleRight)) { _filter = ""; RebuildVisible(); }
                     }
                     else MenuRows.Text(fr, FindHint, MenuRows.DenseLabelSize, TextAnchor.MiddleLeft, fh ? MenuRows.Hover : MenuRows.Grey, false);
-                    if (MenuRows.Click(new Rect(0f, fy, ListWidth - 24f, MenuRows.DenseH))) _finding = true;
+                    if (MenuRows.Click(new Rect(0f, fy, ListWidth - 24f, MenuRows.DenseH))) { _finding = true; _findFrom = _filter; }
                 }
                 else
                 {
@@ -1278,11 +1278,17 @@ namespace ForestOverlay.Modules
         private string _filterShownFor;
         private readonly object _findField = new object();
         private bool _finding;
+        private string _findFrom = "";   // the filter when the find line began typing (ESC puts it back)
         private SettingsModule _keysPage;
 
         /// Esc's first level: the find line types (the kit's typed value is MainWindow's own check).
         public override bool MenuLevelOpen { get { return _finding; } }
-        public override void LeaveMenuLevel() { _finding = false; MenuRows.CancelTyping(); }
+        public override void LeaveMenuLevel()
+        {
+            _finding = false;
+            MenuRows.CancelTyping();
+            if (!string.Equals(_filter, _findFrom)) { _filter = _findFrom; RebuildVisible(); }   // the kit's Cancel: ESC puts it back
+        }
 
         // One bare-capital action of the row over the list; `on` (IMPORT open) is yellow.
         private static bool BarAction(ref float x, float y, GUIContent word, bool can, bool on)

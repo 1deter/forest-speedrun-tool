@@ -425,7 +425,7 @@ namespace ForestOverlay.Core
             string kept;
             bool typing = KitKeys(label, out kept);
             bool hit = false;
-            if (kept != null && SliderNumber.TryParse(kept, min, max, out set)) hit = set != value;
+            if (kept != null && SliderNumber.TryParse(kept, min, max, out set)) { set = SliderNumber.Snap(set, min, max, step); hit = set != value; }
             int id = 0x6b00 + (label.GetHashCode() & 0xffff);
             bool dragging = Dragging(id);
             float shownV = dragging ? SliderNumber.At(DragFraction, min, reach, step) : value;
