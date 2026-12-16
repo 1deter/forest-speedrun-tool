@@ -103,6 +103,16 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ThePossibleTimeSaveColumnIsNoLongerOffered()
+        {
+            // T-0782: the column goes (the line of the same name stays); every other column stays
+            Assert.False(TimerLayout.ColumnOffered(TimerLayout.TimeSaveColumn));
+            Assert.Equal(5, TimerLayout.TimeSaveColumn);
+            for (int c = 0; c < TimerLayout.ColumnDefaults.Length; c++)
+                if (c != TimerLayout.TimeSaveColumn) Assert.True(TimerLayout.ColumnOffered(c));
+        }
+
+        [Fact]
         public void ANewProfileIsLean()
         {
             // The timer: delta and split time, no summary lines, 8 rows, 62%.

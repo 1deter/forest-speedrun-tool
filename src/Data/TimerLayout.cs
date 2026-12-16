@@ -62,6 +62,13 @@ namespace ForestOverlay.Data
         /// LRT): the delta and the split time.
         public static readonly bool[] ColumnDefaults = { true, true, false, false, false, false, false };
 
+        /// The possible time save column (index 5): gone (author, 2026-12-16, T-0782 keep or cut) -
+        /// it repeated the line of the same name. Its stored switch is kept and never drawn.
+        public const int TimeSaveColumn = 5;
+
+        /// A column Edit HUD offers and the timer draws.
+        public static bool ColumnOffered(int column) { return column != TimeSaveColumn; }
+
         /// The timer's summary lines in RunTimerModule's order (previous
         /// segment, sum of best, best possible time, current pace, possible
         /// time save, personal best, attempts, PB chance, total playtime):

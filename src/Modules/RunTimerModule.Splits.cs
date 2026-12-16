@@ -147,6 +147,9 @@ namespace ForestOverlay.Modules
         /// The Lrt column is shown (the results panel's load line starts from it).
         public bool LrtColumnOn { get { return _cols[(int)Col.Lrt].Value; } }
 
+        // A column the timer draws: ticked and still offered (the possible time save column is gone, T-0782).
+        private bool ColShown(int c) { return _cols[c].Value && TimerLayout.ColumnOffered(c); }
+
         // The show / hide key (T-0748): the splits panel's own switch, as
         // Edit HUD's, while a run or spot is timed; in untimed play it steps
         // the free timer (T-0749): start, stop, hide.
@@ -1556,7 +1559,7 @@ namespace ForestOverlay.Modules
             if (draw && !compact) Band(new Rect(x, y - 3f, w, 1f), SeparatorColour);
 
             int cols = 0;
-            for (int c = 0; c < ColCount; c++) if (_cols[c].Value) cols++;
+            for (int c = 0; c < ColCount; c++) if (ColShown(c)) cols++;
             float colW = 76f + 12f * Mathf.Max(TimeDecimals.Value, DeltaDecimals.Value);   // the mock's 100 at 2 decimals
             // Many columns on a narrow panel: they share what the names leave (at least 90 px).
             if (cols > 0 && cols * colW > iw - 90f) colW = Mathf.Max(40f, (iw - 90f) / cols);
@@ -1570,7 +1573,7 @@ namespace ForestOverlay.Modules
                     float cx = cellsX;
                     for (int c = 0; c < ColCount; c++)
                     {
-                        if (!_cols[c].Value) continue;
+                        if (!ColShown(c)) continue;
                         CrispText.Label(new Rect(cx, y, colW, HeadingH), _colTitles[c], _tHeading);
                         cx += colW;
                     }
@@ -1761,7 +1764,7 @@ namespace ForestOverlay.Modules
             float cx = cellsX;
             for (int c = 0; c < ColCount; c++)
             {
-                if (!_cols[c].Value) continue;
+                if (!ColShown(c)) continue;
                 GUIStyle st = future ? _tCellDim : _tCell;
                 GUIContent cell = _cells[r * ColCount + c];
                 if (c == (int)Col.Delta || c == (int)Col.SegmentDelta)
@@ -1912,6 +1915,7 @@ namespace ForestOverlay.Modules
                 EditRows.Heading(ref y, w, ColumnsHead);
                 for (int c = 0; c < ColCount; c++)
                 {
+                    if (!TimerLayout.ColumnOffered(c)) continue;
                     bool v = EditRows.Tick(ref y, w, _cols[c].Value, _colOptionText[c]);
                     if (v != _cols[c].Value) { _cols[c].Value = v; _splitsDirty = true; }
                 }
