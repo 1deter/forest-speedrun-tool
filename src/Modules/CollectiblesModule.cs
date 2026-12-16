@@ -565,6 +565,8 @@ namespace ForestOverlay.Modules
             return sb.Append(text);
         }
 
+        private float _peekClearOf = -1f;
+
         private void BuildPeekView(UiScale ui, float k)
         {
             List<HundredBlock> blocks = BuildBlocks();
@@ -573,6 +575,10 @@ namespace ForestOverlay.Modules
             // The mock-pixel room: the screen less the panel's margins (left 40,
             // right 40, padding 24 each side) and the heading above its content.
             float maxW = ui.VW / k - 40f - 40f - 48f;
+            // Clear of the timer at the top right (run 45 F5: the splits panel
+            // covered PASSENGERS at 1366 and 1024): its left edge less a gap.
+            _peekClearOf = Host.Hud.Widgets.RightElementLeft(ui.VW);
+            if (_peekClearOf > 0f) maxW = Mathf.Min(maxW, _peekClearOf / k - 12f - 40f - 48f);
             float maxH = ui.VH / k - 60f - 73f - 14f - 24f;
             HundredMode mode = HundredMode.Peek;
             HundredPlan plan = _plan;
@@ -690,6 +696,8 @@ namespace ForestOverlay.Modules
                 UiScale ui = Host.Hud.Settings.Scale();
                 float k = ui.VH / 1080f;
                 EnsureScreenStyles(k);
+                if (peek && !_peekDirty && _peekView != null && Mathf.Abs(Host.Hud.Widgets.RightElementLeft(ui.VW) - _peekClearOf) > 1f)
+                    _peekDirty = true;   // the timer moved or grew: fit again
                 if (peek && (_peekDirty || _peekView == null)) BuildPeekView(ui, k);
                 if (peek && _peekView != null) DrawPeek(k);
                 if (toast) DrawToast(ui, k, now);

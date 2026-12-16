@@ -44,6 +44,22 @@ namespace ForestOverlay.Core
             _elements.Insert(at, element);
         }
 
+        /// The left edge, in HUD units, of the right-most element on screen
+        /// that starts in the right half (the timer at the top right), or -1:
+        /// what a panel drawn from the left must stay clear of (T-0752 F5).
+        public float RightElementLeft(float hudWidth)
+        {
+            float left = -1f;
+            for (int i = 0; i < _elements.Count; i++)
+            {
+                IHudElement e = _elements[i];
+                if (!e.ElementOn) continue;
+                Rect r = e.ElementRect;
+                left = PanelRoom.Fold(left, hudWidth, r.x, r.width, r.height);
+            }
+            return left;
+        }
+
         /// Whether `element`'s page is open (the module marks it on screen
         /// and draws it with sample numbers when it has nothing to show).
         public bool IsPicked(IHudElement element)
