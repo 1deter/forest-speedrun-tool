@@ -371,13 +371,16 @@ namespace ForestOverlay.Core
 
             // The text around it: written once per edit (CloseText), never per keystroke.
             if (_textLine != i) OpenText(i);
-            float lw = Mathf.Min(100f, w * 0.4f);
+            // The label column is what the longer label needs; the fields end
+            // inside the page's right edge (run 41 F4: they ran to it, the border cut).
+            float lw = Mathf.Min(Mathf.Max(WinPx.CalcSize(EditRows.Label, TextBeforeText).x, WinPx.CalcSize(EditRows.Label, TextAfterText).x) + 12f, w * 0.5f);
+            float fw = Mathf.Max(20f, w - lw - 6f);
             WinPx.Label(new Rect(0f, y, lw, EditRows.RowH - 4f), TextBeforeText, EditRows.Label);
-            string b = WinPx.TextField(new Rect(lw, y, w - lw, EditRows.RowH - 4f), _beforeEdit, HudLayout.MaxText);
+            string b = WinPx.TextField(new Rect(lw, y, fw, EditRows.RowH - 4f), _beforeEdit, HudLayout.MaxText);
             y += EditRows.RowH;
             WinPx.Label(new Rect(0f, y, lw, EditRows.RowH - 4f), TextAfterText, EditRows.Label);
             GUI.SetNextControlName(AfterControl);
-            string a = WinPx.TextField(new Rect(lw, y, w - lw, EditRows.RowH - 4f), _afterEdit, HudLayout.MaxText);
+            string a = WinPx.TextField(new Rect(lw, y, fw, EditRows.RowH - 4f), _afterEdit, HudLayout.MaxText);
             // An item's empty text after shows a dash (T-0752).
             if (item && a.Length == 0 && GUI.GetNameOfFocusedControl() != AfterControl)
                 WinPx.Label(new Rect(lw + 4f, y, 24f, EditRows.RowH - 4f), DashText, EditRows.Label);

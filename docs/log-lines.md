@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-281 prefixes from 1221 log calls.
+281 prefixes from 1222 log calls.
 
 ## `ActionRecorder`
 
@@ -1308,6 +1308,7 @@ Meaning: The nature guide read: entries and pages; or its dump path (dev).
 Written by NatureGuideReader.cs; info.
 
 - info `Nature guide -> <path>`
+- info `Nature guide: <..> entry(ies) with no page left out of the guide.`
 - info `Nature guide: <_entries.Count> entries on <_pages.Count> page(s), <printed> named as printed in the book.`
 
 ## `NatureGuideKeeper`

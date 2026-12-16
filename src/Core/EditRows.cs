@@ -131,8 +131,11 @@ namespace ForestOverlay.Core
             for (int i = 0; i < choices.Length; i++) bw += ButtonW(choices[i]) + (i > 0 ? 2f : 0f);
             float lw = label != null && label.text.Length > 0 ? WinPx.CalcSize(_label, label).x + 10f : 0f;
             float bx = w - bw;
-            if (lw > 0f) WinPx.Label(new Rect(0f, y, Mathf.Max(20f, w - bw - 4f), RowH - 4f), label, _label);
-            if (bx < lw)
+            // Too narrow beside the words: the words keep the whole row (run 41
+            // F4: "Place" was cut to "Plac" above its buttons), the buttons go under.
+            bool under = bx < lw;
+            if (lw > 0f) WinPx.Label(new Rect(0f, y, under ? w : Mathf.Max(20f, w - bw - 4f), RowH - 4f), label, _label);
+            if (under)
             {
                 y += RowH;
                 bx = Mathf.Max(0f, w - bw);
