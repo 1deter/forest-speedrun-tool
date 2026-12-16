@@ -565,17 +565,23 @@ namespace ForestOverlay.Modules
 
             if (UiKit.Section(0f, ref y, cw, "runs.options", TextOptions, null, TipOptions, false))
             {
-                bool lines = UiKit.Toggle(new Rect(0, y, cw, 22), _showLines, " Run lines");
-                if (lines != _showLines) { _showLines = lines; _showLinesCfg.Value = lines; }
-                UiKit.Hint(new Rect(0, y, cw, 22), TipLines);
-                y += 24f;
-                if (_showLines) y = DrawLineOptions(20f, y, cw);
                 bool auto = UiKit.Toggle(new Rect(0, y, cw, 22), _autoRestart.Value, " Auto-restart when a run finishes");
                 if (auto != _autoRestart.Value) _autoRestart.Value = auto;
                 y += 28f;
                 if (WinPx.Button(new Rect(0, y, 120, 24), "Clear times")) ClearTimes();
                 UiKit.Hint(new Rect(0, y, 120, 24), TipClear);
                 y += 30f;
+                // RUN LINES: a heading band with its master tick (the kit, T-0773; mock T-0712-views
+                // LINES); off, the rows it governs grey in place - nothing moves.
+                float bandY = y;
+                if (MenuRows.BandTick(0f, ref y, cw, RunLinesHead, _showLines, 0f))
+                    ToggleRunLines();
+                UiKit.Hint(new Rect(0f, bandY, cw, MenuRows.BandH), TipLines);
+                y += 4f;
+                bool linesWas = GUI.enabled;
+                GUI.enabled = linesWas && _showLines;
+                y = DrawLineOptions(20f, y, cw);
+                GUI.enabled = linesWas;
             }
 
             if (UiKit.Section(0f, ref y, cw, "runs.graph", TextGraph, null, TipGraph, false))
@@ -651,6 +657,15 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TipCheckpoints = new GUIContent("Save the game at each checkpoint of a practice run, to restart from there.");
         private static readonly GUIContent TipSources = new GUIContent("Another runner's times from the website, or a LiveSplit .lss file, as the comparison.");
         private static readonly GUIContent TipOptions = new GUIContent("Run lines and their look, auto-restart, clear times.");
+        private static readonly GUIContent RunLinesHead = new GUIContent("RUN LINES");
+
+        // RUN LINES' band tick: a click, not per frame.
+        private void ToggleRunLines()
+        {
+            _showLines = !_showLines;
+            _showLinesCfg.Value = _showLines;
+            Ctx.Log.LogInfo("Run lines: drawn " + (_showLines ? "on" : "off") + ".");
+        }
         private static readonly GUIContent TipLines = new GUIContent("Draw the path of this run (yellow) and the comparison (blue) in the world.");
         private static readonly GUIContent TipClear = new GUIContent("Clears the attempts from view; the files are kept.");
         private static readonly GUIContent TipReplay = new GUIContent("The ghost and its look, what the replay shows, and watching the comparison run (chase, first person, trajectory).");

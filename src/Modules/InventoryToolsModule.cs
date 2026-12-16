@@ -369,11 +369,13 @@ namespace ForestOverlay.Modules
         {
             float w = tabW - 20f;
             bool guiWas = GUI.enabled;
+            // ITEM CAPS: a heading band with its master tick (the kit, T-0773; mock
+            // T-0712-practice-settings GAME); off, the caps grey in place - nothing moves.
             GUI.enabled = guiWas && !RunLocked("itemcaps");
-            bool on = UiKit.Toggle(new Rect(10, y, w, 22), _capsOnCfg.Value, RunToggleText("itemcaps", "Item caps", " Item caps (gameplay mod, practice)"));
+            bool flip = MenuRows.BandTick(10f, ref y, w, ItemCapsHead, _capsOnCfg.Value, 0f);
             GUI.enabled = guiWas;
-            if (on != _capsOnCfg.Value) { _capsOnCfg.Value = on; ApplyCaps(); }
-            y += 24f;
+            if (flip) { _capsOnCfg.Value = !_capsOnCfg.Value; ApplyCaps(); }
+            y += 4f;
             if (Ctx.Run.Forces("itemcaps"))
             {
                 // The category's numbers, greyed: not the runner's to change.
@@ -388,8 +390,7 @@ namespace ForestOverlay.Modules
                 y += UiText.Note(30, y, w - 20f, RunCapsText) + 8f;
                 return y;
             }
-            if (!_capsOnCfg.Value) return y + 4f;
-
+            GUI.enabled = guiWas && _capsOnCfg.Value;
             for (int i = 0; i < _caps.Count && i < _capLabels.Count && i < _capTexts.Count; i++)
             {
                 WinPx.Label(new Rect(30, y, 260, 22), _capLabels[i]);
@@ -434,8 +435,11 @@ namespace ForestOverlay.Modules
             }
             y += UiText.Draw(30, y, w - 20f, _capsStatus) + 2f;
             y += UiText.Note(30, y, w - 20f, CapsText) + 8f;
+            GUI.enabled = guiWas;
             return y;
         }
+
+        private static readonly GUIContent ItemCapsHead = new GUIContent("ITEM CAPS");
 
         // The gameplay mod, above the list. Returns the y below it.
         private float DrawLogs(float y, float tabW)
