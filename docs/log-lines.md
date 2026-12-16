@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-281 prefixes from 1257 log calls.
+281 prefixes from 1258 log calls.
 
 ## `ActionRecorder`
 
@@ -2705,17 +2705,18 @@ Written by UiFont.cs; info / warning.
 ## `UiMode`
 
 Meaning: The overlay's UI mode: switched (ONE WINDOW / PANELS / SEARCH MENU), a panel opened or closed in Panels, the search menu opened (n entries) what Enter acted on, and the focus released by an Esc (the control and name that held it).
-Written by MainWindowModule.Modes.cs; info.
+Written by MainWindowModule.Modes.cs; info / error.
 
 - info `UiMode: <..>`
 - info `UiMode: Edit HUD from the panels list`
 - info `UiMode: focus released (control <GUIUtility.keyboardControl>, name '<..>')`
 - info `UiMode: panel <..> opened`
 - info `UiMode: panel <tab.TabTitle> closed`
-- info `UiMode: search acts on <..>`
+- info `UiMode: search acts on <entry.Label>`
 - info `UiMode: search help closed`
 - info `UiMode: search help opened (<_helpKinds.Count> commands)`
-- info `UiMode: search opened (<_sLabels.Count> entries)`
+- info `UiMode: search opened (<_sIndex.Count> entries)`
+- error `UiMode: search row <entry.Label> failed: <ex.Message>`
 
 ## `Unity`
 

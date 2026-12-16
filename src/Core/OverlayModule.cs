@@ -142,6 +142,11 @@ namespace ForestOverlay.Core
         /// Declare hotkeys. Called once at startup.
         public virtual void RegisterHotkeys(HotkeyMap map) { }
 
+        /// Rows for the search menu, built each time it opens (T-0767; none
+        /// by default). A row a runner acts on: SearchLabels.KindAction with
+        /// a System.Action as its target. docs/post-v1/search-menu.md.
+        public virtual void AddSearchEntries(ForestOverlay.Data.SearchIndex index) { }
+
         public virtual void DrawPanel(int windowId) { }
 
         /// Draws on the game screen itself (the splits panel), every

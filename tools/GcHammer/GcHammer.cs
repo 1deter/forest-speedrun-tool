@@ -17,6 +17,9 @@ namespace GcHammer
     //   cycles=0    title trips per launch (0 = quit after the first load: a
     //               fresh launch per load; the outer driver relaunches)
     //   mutate=0, audiocopies=0, loadwalks=0   the amplifiers tried (below)
+    //   nothreadedlog=0, nostallwatch=0   switch off the run file's always-on
+    //               code off the main thread (T-0766; below), before the
+    //               first Continue: arms for the always-on half of the A/B
     // Build: dotnet build -c Release (needs the game at ForestRoot); copy
     // bin/Release/net35/GcHammer.dll into BepInEx/plugins; drive with rig.py.
     // Dev only, never shipped; take it out of the install after a test.
@@ -90,6 +93,59 @@ namespace GcHammer
             Event("audio copies " + n + " (LeakedThreads " + (en == null ? "absent" : "Enabled=" + was) + ")");
         }
 
+        // nothreadedlog=1 / nostallwatch=1 (T-0766): the run file's always-on
+        // code off the main thread, switched off at the title before the
+        // first Continue (tasks/notes/T-0612.md *Off the main thread*).
+        //   threaded log: UnityErrorLog.OnMessage on
+        //     Application.logMessageReceivedThreaded - Unity calls it, with
+        //     the message and stack as new managed strings, on whatever thread
+        //     logged, the loading thread included; vanilla runs no managed
+        //     code there. Removed from the event.
+        //   stall watch: StallWatch's thread (a 500 ms sleep loop that
+        //     allocates a line once the main thread has not beaten for 10 s).
+        //     Aborted.
+        // Without the run file both are absent and the line says so.
+        private bool _offsDone;
+
+        private void SwitchOffs()
+        {
+            _offsDone = true;
+            Assembly fo = null;
+            foreach (Assembly a in AppDomain.CurrentDomain.GetAssemblies())
+                if (a.GetName().Name == "ForestOverlay") fo = a;
+            const BindingFlags S = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+            if (_plan["nothreadedlog"] > 0)
+            {
+                string what = "absent";
+                try
+                {
+                    Type log = fo != null ? fo.GetType("ForestOverlay.Core.UnityErrorLog") : null;
+                    MethodInfo m = log != null ? log.GetMethod("OnMessage", S) : null;
+                    if (m != null)
+                    {
+                        var cb = (Application.LogCallback)Delegate.CreateDelegate(typeof(Application.LogCallback), m);
+                        Application.logMessageReceivedThreaded -= cb;
+                        what = "removed";
+                    }
+                }
+                catch (Exception ex) { what = "failed: " + ex.Message; }
+                Event("threaded log " + what);
+            }
+            if (_plan["nostallwatch"] > 0)
+            {
+                string what = "absent";
+                try
+                {
+                    Type sw = fo != null ? fo.GetType("ForestOverlay.Core.StallWatch") : null;
+                    FieldInfo f = sw != null ? sw.GetField("_thread", S) : null;
+                    var th = f != null ? f.GetValue(null) as System.Threading.Thread : null;
+                    if (th != null) { th.Abort(); th.Join(2000); what = "aborted (alive " + th.IsAlive + ")"; }
+                }
+                catch (Exception ex) { what = "failed: " + ex.Message; }
+                Event("stall watch " + what);
+            }
+        }
+
         private static void Mutate()
         {
             while (true)
@@ -114,7 +170,7 @@ namespace GcHammer
         {
             string f = Path.Combine(_dir, "plan.txt");
             if (!File.Exists(f)) return null;
-            var d = new Dictionary<string, int> { { "slot", 3 }, { "hold", 10 }, { "walks", 0 }, { "cycles", 0 }, { "mutate", 0 }, { "audiocopies", 0 }, { "loadwalks", 0 } };
+            var d = new Dictionary<string, int> { { "slot", 3 }, { "hold", 10 }, { "walks", 0 }, { "cycles", 0 }, { "mutate", 0 }, { "audiocopies", 0 }, { "loadwalks", 0 }, { "nothreadedlog", 0 }, { "nostallwatch", 0 } };
             foreach (string line in File.ReadAllLines(f))
             {
                 string[] kv = line.Split('=');
@@ -196,6 +252,7 @@ namespace GcHammer
                     if (_phase == "start") { Go("title"); return; }
                     if (Age < 6f) return;
                     if (_plan["audiocopies"] > 0 && _cycle == 0 && !_copiesMade) MakeAudioCopies(_plan["audiocopies"]);
+                    if (!_offsDone && (_plan["nothreadedlog"] > 0 || _plan["nostallwatch"] > 0)) SwitchOffs();
                     if (_titleType == null) _titleType = GameType("TitleScreen");
                     UnityEngine.Object ts = _titleType != null ? FindObjectOfType(_titleType) : null;
                     if (ts == null) return;
