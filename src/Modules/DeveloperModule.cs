@@ -66,6 +66,11 @@ namespace ForestOverlay.Modules
         private Vector2 _scroll;
         private float _pageH = 600f;
 
+        // Esc with the Views filter's + field open closes the field first (T-0782; it was
+        // Views > WORLD's level before the filter moved here)
+        public override bool MenuLevelOpen { get { return _views != null && _views.FilterTyping; } }
+        public override void LeaveMenuLevel() { if (_views != null) _views.LeaveFilter(); }
+
         public override void RegisterHotkeys(HotkeyMap map)
         {
             map.Add("tab.developer", KeyCode.None, "Open Developer tab", OpenMyTab);

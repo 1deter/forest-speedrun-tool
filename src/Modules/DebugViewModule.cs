@@ -605,6 +605,10 @@ namespace ForestOverlay.Modules
             _excludeText = VolumeFilter.AddToExclude(_excludeText, typed.Trim());
             FiltersChanged();
         }
+
+        /// The Developer tab's Esc ladder (T-0782): the + field open is a level of its own.
+        public bool FilterTyping { get { return _adding; } }
+        public void LeaveFilter() { _adding = false; MenuRows.CancelTyping(); }
 #endif
 
 
