@@ -138,7 +138,9 @@ namespace ForestOverlay.Modules
         private readonly List<string> _markItems = new List<string>();
         private readonly List<string> _markItemLabels = new List<string>();
         private bool _markItemsOpen;
-        private Vector2 _markItemsScroll;
+        // The open items list scrolls by whole rows with the flat bar (Core/BlockFrame, T-0775).
+        private readonly BlockFrame _markItemsFrame = new BlockFrame();
+        private const int MarkItemsBarId = 0x5e7c;
         private float _markItemsH = 22f;            // the open list's height, last frame
         private const float MarkItemsMaxH = 3 * 22f; // at most three rows, then it scrolls
         private readonly GUIContent _markItemsFold = new GUIContent("");
@@ -440,17 +442,16 @@ namespace ForestOverlay.Modules
                         // Three rows at most so the rows below stay on screen.
                         float viewH = Mathf.Min(_markItemsH, MarkItemsMaxH);
                         Rect area = new Rect(x0, y, right - x0, viewH);
-                        Rect content = new Rect(0, 0, right - x0 - 18f, _markItemsH);
-                        _markItemsScroll = WinPx.BeginScrollView(area, _markItemsScroll, content);
+                        float iw = _markItemsFrame.Begin(MarkItemsBarId, area, MenuRows.Black);
                         float iy = 0f, icx = 0f;
                         for (int c = 0; c < _markItems.Count; c++)
                         {
                             bool on = sp.HasItem(_markItems[c]);
-                            v = MarkFieldToggle(ref icx, ref iy, 0f, content.width, 34f + 8f * _markItems[c].Length, on, _markItemLabels[c], TipMarkItem);
+                            v = MarkFieldToggle(ref icx, ref iy, 0f, iw, 34f + 8f * _markItems[c].Length, on, _markItemLabels[c], TipMarkItem);
                             if (v != on) { edit = MarkSpec.Parse(sp.Serialize()); edit.SetItem(_markItems[c], v); }
                         }
-                        WinPx.EndScrollView();
                         _markItemsH = iy + 22f;
+                        _markItemsFrame.End(_markItemsH);
                         y += viewH + 4f;
                     }
                 }
