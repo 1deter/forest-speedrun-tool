@@ -4,7 +4,9 @@ the sampler's state.txt, menu scaling, the run-mode log check.
     python scripts/tests/test_parity_drive.py
 """
 import importlib.util
+import json
 import os
+import re
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -274,6 +276,215 @@ class CrashSite(unittest.TestCase):
     def test_a_site_out_of_range_is_refused(self):
         with self.assertRaises(D.DriveError):
             D.next_second_for_site(12, 0)
+
+
+class NewGame(unittest.TestCase):
+    """P12, the new-game start (round 5): plans, the aim, the cfg lines, the log checks."""
+
+    def test_p12a_vanilla_is_the_menu_with_the_aim_and_taps(self):
+        p = D.plan("P12a", "vanilla")
+        self.assertEqual(p, [("label", "P12a"), ("wait_title",), ("new_game", "fresh"), ("wait_load", "P12a"),
+                             ("wait_control",), ("hold", "control")])
+
+    def test_p12a_tool_is_f7_at_the_title(self):
+        p = D.plan("P12a", "tool")
+        self.assertEqual(p[2], ("key", "f7"))
+        self.assertNotIn(("new_game", "fresh"), p)
+        self.assertEqual(p[-2:], [("wait_control",), ("hold", "control")])
+
+    def test_p12a_another_difficulty_is_its_own_label(self):
+        self.assertEqual(D.p12_label("P12a", "Normal"), "P12a")
+        self.assertEqual(D.p12_label("P12a", "HardSurvival"), "P12aHardSurvival")
+        p = D.plan("P12a", "vanilla", label=D.p12_label("P12a", "Hard"))
+        self.assertEqual(p[0], ("label", "P12aHard"))
+        self.assertIn(("wait_load", "P12aHard"), p)
+
+    def test_p12b_vanilla_resets_through_the_title(self):
+        p = D.plan("P12b", "vanilla")
+        self.assertEqual([s[1] for s in p if s[0] == "label"], ["P12ba", "P12b"])
+        i = p.index(("label", "P12b"))
+        self.assertEqual(p[i - 2:i], [("wait_control",), ("hold", "control")])   # the first game is held after control
+        self.assertEqual(p[i + 1:i + 4], [("pause_exit",), ("wait_title",), ("new_game", "later")])
+        self.assertEqual(p[-3:], [("wait_load", "P12b"), ("wait_control",), ("hold", "control")])
+
+    def test_p12b_tool_holds_f7_in_the_attempt(self):
+        p = D.plan("P12b", "tool")
+        i = p.index(("label", "P12b"))
+        self.assertEqual(p[i + 1], ("key_hold", "f7"))
+        self.assertNotIn(("pause_exit",), p)
+
+    def test_p12c1_dies_once(self):
+        v, t = D.plan("P12c1", "vanilla"), D.plan("P12c1", "tool")
+        for p in (v, t):
+            self.assertEqual(p.count(("action", "die")), 1)
+            self.assertEqual(p[-3], ("wait_load", "P12c1"))
+        i = v.index(("action", "die"))
+        self.assertEqual(v[i + 1:i + 5], [("settle", "death"), ("pause_exit",), ("wait_title",), ("new_game", "later")])
+        self.assertEqual(t[t.index(("action", "die")) + 1], ("wait_load", "P12c1"))   # the tool restarts by itself
+
+    def test_p12c2_dies_twice(self):
+        v, t = D.plan("P12c2", "vanilla"), D.plan("P12c2", "tool")
+        for p in (v, t):
+            i = p.index(("action", "die"))
+            self.assertEqual(p[i:i + 3], [("action", "die"), ("settle", "death"), ("action", "die")])
+        self.assertNotIn(("pause_exit",), v)   # the game over goes to the title by itself
+        i = v.index(("settle", "death"))
+        self.assertEqual(v[i + 2:i + 4], [("wait_title",), ("new_game", "later")])
+        self.assertEqual(t.count(("wait_title",)), 1)   # only the launch's: the tool restarts by itself
+
+    def test_the_rows_are_five_apart_and_under_new_game(self):
+        ys = [D.DIFFICULTY[d][1] for d in ("Normal", "Hard", "HardSurvival", "Peaceful", "Creative")]
+        self.assertEqual(ys, sorted(ys))
+        self.assertTrue(all(40 <= b - a <= 50 for a, b in zip(ys, ys[1:])))
+        # the 1920x1080 frame they were measured in: NORMAL at y 492
+        self.assertEqual(D.scale(D.DIFFICULTY["Normal"], (1920, 1080)), (150, 492))
+        self.assertEqual(D.scale(D.MENU["new_game"], (1920, 1080)), (240, 487))
+
+    def test_the_markers_are_the_plugins(self):
+        path = os.path.join(HERE, "..", "..", "src", "Data", "PlaneSites.cs")
+        with open(path, encoding="utf-8-sig") as f:
+            markers = re.findall(r'new Site\("(planecrashPos\d+)"', f.read())
+        self.assertEqual(tuple(markers), D.SITE_MARKERS)
+        self.assertEqual(D.SITE_MARKERS[4], "planecrashPos14")   # Geese Lake, the Any% preset's wreck
+
+    def test_parse_sites(self):
+        self.assertEqual(D.parse_sites("4"), (4,))
+        self.assertEqual(D.parse_sites("4, 0,4"), (0, 4))
+        for bad in ("12", "a", "", "1,,2", "-1"):
+            with self.assertRaises(D.DriveError):
+                D.parse_sites(bad)
+
+    def test_pick_aim_takes_a_wanted_second(self):
+        s = D.pick_aim((4,), 1797026400)
+        self.assertEqual(D.site_for_second(s), 4)
+        self.assertGreaterEqual(s, 1797026400)
+        self.assertLess(s, 1797026440)
+        self.assertIsNone(D.pick_aim((), 1797026400))
+
+    def test_pick_aim_prefers_wanted_neighbours(self):
+        wanted = (0, 1, 2, 3)
+        s = D.pick_aim(wanted, 1797026400)
+        score = (D.site_for_second(s - 1) in wanted) + (D.site_for_second(s + 1) in wanted)
+        for x in range(1797026400, 1797026440):
+            if D.site_for_second(x) in wanted:
+                other = (D.site_for_second(x - 1) in wanted) + (D.site_for_second(x + 1) in wanted)
+                self.assertLessEqual(other, score)
+                if other == score:
+                    self.assertLessEqual(s, x)   # the earliest of the best
+                    break
+
+    def test_lead_is_the_drives_own_median(self):
+        lines = [json.dumps({"side": "vanilla", "kind": "fresh", "lead": x}) for x in (9.0, 4.8, 5.0, 4.9, 5.2, 4.7)]
+        lines += ["not json", json.dumps({"side": "tool", "kind": "fresh", "lead": 1.0}),
+                  json.dumps({"side": "vanilla", "kind": "later", "lead": 4.4})]
+        self.assertAlmostEqual(D.lead_from_log(lines, "fresh"), 4.9)   # the last five: 4.8 5.0 4.9 5.2 4.7
+        self.assertAlmostEqual(D.lead_from_log(lines, "later"), 4.4)
+        self.assertEqual(D.lead_from_log([], "fresh"), D.LEAD["fresh"])
+
+    SAMPLE = [
+        '{"type":"header","path":"P12a"}',
+        '{"type":"event","what":"scene_loaded","detail":"ForestMain_v08 Single","t":69.7}',
+        '{"type":"event","what":"planecrash","detail":"site=5 utc=2026-12-16T21:02:46.5483647Z unix=1797454967","t":72.38}',
+        '{"type":"event","what":"control","detail":"site=5 since_plane=15.361 tsl=16.492 time_of_day=303.3828","t":86.97}',
+    ]
+
+    def test_p12_events_of_a_live_sample(self):
+        # the vanilla New Game of 2026-12-16 21:02 (this drive's first probe): the formula's site
+        e = D.p12_events(self.SAMPLE)
+        self.assertEqual((e["site"], e["unix"]), (5, 1797454967))
+        self.assertEqual(D.site_for_second(e["unix"]), 5)
+        self.assertAlmostEqual(e["tsl"], 16.492)
+        self.assertAlmostEqual(e["time_of_day"], 303.3828)
+        self.assertAlmostEqual(D.utc_seconds(e["plane_utc"]), 1797454966.5483647, places=3)
+        self.assertEqual(D.p12_events(self.SAMPLE[:2]), {})
+        self.assertIsNone(D.utc_seconds("yesterday"))
+
+    def test_the_site_at_control_wins(self):
+        lines = [self.SAMPLE[2].replace("site=5", "site=?"), self.SAMPLE[3]]
+        self.assertEqual(D.p12_events(lines)["site"], 5)
+
+    CFG = "[Deaths]\r\n\r\n## What a death does.\r\n# Default value: GameDeath\r\nOnDeath = GameDeath\r\n\r\n[RunMode]\r\n\r\nCodeX = -1\r\n"
+
+    def test_set_cfg_values_replaces_adds_and_keeps_the_rest(self):
+        out = D.set_cfg_values(self.CFG, {("Deaths", "OnDeath"): "ReloadSave", ("RunMode", "Category"): "any-normal",
+                                          ("Site", "SendRuns"): "false"})
+        self.assertEqual(D.cfg_value(out, "Deaths", "OnDeath"), "ReloadSave")
+        self.assertEqual(D.cfg_value(out, "RunMode", "Category"), "any-normal")
+        self.assertEqual(D.cfg_value(out, "RunMode", "CodeX"), "-1")
+        self.assertEqual(D.cfg_value(out, "Site", "SendRuns"), "false")
+        self.assertIn("## What a death does.\r\n# Default value: GameDeath\r\nOnDeath = ReloadSave\r\n", out)
+        self.assertNotIn("\n", out.replace("\r\n", ""))   # line endings kept
+        self.assertEqual(D.set_cfg_values(out, {("Deaths", "OnDeath"): "ReloadSave"}), out)   # written twice: the same
+
+    def test_p12_cfg(self):
+        v = D.p12_cfg("P12a", "any-normal", "Normal", 4)
+        self.assertEqual(v, {("RunMode", "Category"): "any-normal",
+                             ("RunMode", "NewGamePicks"): "any-normal=Normal planecrashPos14"})
+        c1 = D.p12_cfg("P12c1", "x", "Hard", 0)
+        self.assertEqual(c1[("RunMode", "NewGamePicks")], "x=Hard planecrashPos1")
+        self.assertEqual((c1[("Deaths", "OnDeath")], c1[("Deaths", "QuickLoadOnCapture")]), ("ReloadSave", "true"))
+        self.assertEqual(D.p12_cfg("P12c2", "x", "Normal", 0)[("Deaths", "QuickLoadOnCapture")], "false")
+        for args in (("P12a", None, "Normal", 4), ("P12a", "x", "Normal", None), ("P12a", "x", "Normal", 12)):
+            with self.assertRaises(D.DriveError):
+                D.p12_cfg(*args)
+
+    LOG = ("[Info   :ForestOverlay] Run mode: new game start (F7) - Normal, Geese Lake.\n"
+           "[Info   :ForestOverlay] Run mode: attempt 1 started (Normal, new game)\n")
+
+    def test_log_checks(self):
+        self.assertTrue(all(D.p12_log_checks(self.LOG, "P12a").values()))
+        self.assertFalse(D.p12_log_checks("", "P12a")["new game start (F7)"])
+        b = D.p12_log_checks(self.LOG, "P12b")
+        self.assertFalse(b["attempt 1 ended - reset"])
+        self.assertFalse(b["attempt 2 started"])
+        death = self.LOG + ("Run mode: restart on death\nRun mode: new game start (death) - Normal\n"
+                            "Run mode: attempt 2 started (Normal, new game)\n")
+        self.assertTrue(all(D.p12_log_checks(death, "P12c1").values()))
+        self.assertFalse(D.p12_log_checks(self.LOG, "P12c2")["restart on death"])
+
+    def test_tool_p12_refuses_without_a_pick_or_with_uploads_on(self):
+        class FakeSide:
+            SAMPLER_NAME = "ParitySampler.dll"
+
+            @staticmethod
+            def side(_root):
+                return "tool"
+
+        wrote = []
+
+        class FakeGame:
+            cfg = "[Site]\nSendRuns = true\nSendRunAttempts = false\n"
+
+            def __init__(self, _root, log=print):
+                self.sdir = HERE
+
+            def running(self):
+                return False
+
+            def cfg_text(self):
+                return self.cfg
+
+            def write_cfg(self, values):
+                wrote.append(values)
+
+            def close(self):
+                pass
+
+        old = (D._load, D.Game, D.os.path.isfile)
+        D._load, D.Game = (lambda name, file: FakeSide), FakeGame
+        D.os.path.isfile = lambda p: True
+        try:
+            import contextlib, io
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                no_pick = D.main(["P12a", "--side", "tool", "--category", "x", "--game-root", HERE])
+                two = D.main(["P12a", "--side", "tool", "--category", "x", "--site", "1,2", "--game-root", HERE])
+                no_cat = D.main(["P12a", "--side", "tool", "--site", "4", "--game-root", HERE])
+                uploads = D.main(["P12a", "--side", "tool", "--category", "x", "--site", "4", "--game-root", HERE])
+        finally:
+            D._load, D.Game, D.os.path.isfile = old
+        self.assertEqual((no_pick, two, no_cat, uploads), (2, 2, 2, 2))
+        self.assertIn("SendRuns off first", out.getvalue())
+        self.assertEqual(wrote, [])   # nothing written before the refusal
 
 
 if __name__ == "__main__":
