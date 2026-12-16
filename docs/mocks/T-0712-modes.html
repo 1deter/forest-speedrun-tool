@@ -47,12 +47,12 @@
   .hide{display:none!important}
 
   .md{position:absolute;left:0;right:0;top:20px;display:flex;justify-content:center}
-  .kl{position:absolute;left:40px;bottom:28px;display:flex;gap:18px;align-items:center}
+  .kl{position:absolute;left:40px;bottom:28px;display:flex;gap:26px;align-items:center}
   .kl.up{bottom:86px}
   .under .rb{bottom:70px}.under .kl.up{bottom:28px}
   .kl div,.lv{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:#fff;letter-spacing:.04em;height:26px;padding:0;text-shadow:1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000,1px 1px #000,-1px -1px #000,1px -1px #000,-1px 1px #000}
   .kl span,.lv span{background:rgba(0,0,0,.78);text-shadow:none;border:1px solid #999;font-size:12px;padding:2px 7px;color:#fff;letter-spacing:.06em;font-weight:600}
-  .kl .gap{width:4px;padding:0}
+  .kl .gap{display:none}
   .kl div.dim{color:#cfcfcf}.kl div.dim span{color:#b4b4b4;border-color:#777}
   .kl i{font-style:normal;color:#cfcfcf;font-weight:500}
   .lv{position:absolute;left:40px;bottom:28px}
@@ -121,11 +121,11 @@ var N={
  rpu:"The same, with the key row under the bar: the bar sits a row higher and the keys take the bottom edge, where every other mode has them.",
  rfu:"Free view with the keys under the bar.",
  rf:"The free view adds its fly keys to the list and nothing else changes.",
- fc:"Freecam: the same strip and key list. The grey part says the body stays where it is.",
+ fc:"Freecam: the same title and key list. ESC leaves it, like every mode; its own key leaves it too.",
  pt:"Paint is a held key in play, so no strip and no key list: the crosshair takes the paint colour while the key is held.",
  pf:"A paint action that does nothing says why, as a notice."
 };
-function strip(w,d,k){return '<div class="md"><div class="nt '+(k||'')+'"><b>'+w+'</b>'+(d?'<i>'+d+'</i>':'')+'</div></div>'}
+function strip(w,d,k){return TTL+'<div class="md"><div class="nt '+(k||'')+'"><b>'+w+'</b>'+(d?'<i>'+d+'</i>':'')+'</div></div>'}
 function keys(a,up,lk){var dim=0;return '<div class="kl'+(up?' up':'')+'"><div><span>'+(lk||'ESC')+'</span>DONE</div><div class="gap"></div>'+a.map(function(x){return x?'<div'+(dim?' class="dim"':'')+'><span>'+x[0]+'</span>'+x[1]+(x[2]?'<i>'+x[2]+'</i>':'')+'</div>':'<div class="gap"></div>'}).join('')+'</div>'}
 function leave(){return ''}
 var TTL='<div class="title ol">FOREST OVERLAY<span class="v">V0.24.468</span></div>';
@@ -146,7 +146,7 @@ var S={
  rpu:function(){return '<div class="under">'+S.rp()+'</div>'},
  rfu:function(){return '<div class="under">'+S.rf()+'</div>'},
  rf:function(){return strip('DETER','Rope skip')+keys(RK.concat([null]).concat(FLY).concat([['RIGHT MOUSE','LOOK']]),1)+leave('DONE',1)+bar('FREE')},
- fc:function(){return strip('FREECAM','the body stays here')+keys(FLY.concat([['CTRL','SLOW']]),0,'NUM *')},
+ fc:function(){return strip('FREECAM')+keys(FLY.concat([['CTRL','SLOW']]))},
  pt:function(){return TTL+'<div class="xh" style="background:rgb(60,220,80);width:14px;height:14px;border-radius:7px;left:953px;top:533px"></div><svg class="w" width="1920" height="1080"><path d="M700 800 C800 720 900 760 960 640" fill="none" stroke="rgb(60,220,80)" stroke-width="9" stroke-linecap="round"/></svg>'},
  pf:function(){return TTL+'<div class="ns"><div class="nt r"><b>PAINT FULL</b><i>clear some first</i><span class="k">F2</span><b>SETTINGS</b></div></div><div class="xh"></div>'}
 };
