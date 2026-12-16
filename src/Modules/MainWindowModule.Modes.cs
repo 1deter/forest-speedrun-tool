@@ -277,9 +277,9 @@ namespace ForestOverlay.Modules
             HudWidgets hudw = Host.Hud.Widgets;
             if (hudw != null && hudw.Editing && !_search) return hudw.LevelOpen;
             if (!_fullscreenNow || _search) return false;
-            if (MenuRows.KitTyping) return true;   // a tab's typed value (the kit's, T-0773): ESC puts it back first
             List<OverlayModule> tabs = Host.Tabs();
-            return _active < tabs.Count && tabs[_active].MenuLevelOpen;
+            // the tab's own level first (it ends its typing too), then a typed value of the kit's (T-0773)
+            return (_active < tabs.Count && tabs[_active].MenuLevelOpen) || MenuRows.KitTyping;
         }
         private void AskLeaveFocus() { _leaveAsked = true; }
         private void ReleaseFocusNow() { _leaveAsked = true; ReleaseFocusIfAsked(); }
@@ -294,8 +294,12 @@ namespace ForestOverlay.Modules
             {
                 HudWidgets hudw = Host.Hud.Widgets;
                 if (hudw != null && hudw.Editing) hudw.LeaveLevel();   // Edit HUD's level (T-0773)
-                else if (MenuRows.KitTyping) MenuRows.CancelTyping();
-                else Host.Tabs()[_active].LeaveMenuLevel();   // the tab's own level goes before the menu does
+                else
+                {
+                    List<OverlayModule> tl = Host.Tabs();
+                    if (_active < tl.Count && tl[_active].MenuLevelOpen) tl[_active].LeaveMenuLevel();
+                    else MenuRows.CancelTyping();   // a typed value of the kit's goes back to what it was
+                }   // the tab's own level goes before the menu does
                 return;
             }
             Dropdown.CloseAll();   // an open dropdown list takes the first Esc (T-0622)

@@ -597,7 +597,7 @@ namespace ForestOverlay.Modules
         private bool _adding;
 
         public override bool MenuLevelOpen { get { return _adding; } }
-        public override void LeaveMenuLevel() { _adding = false; }
+        public override void LeaveMenuLevel() { _adding = false; MenuRows.CancelTyping(); }
 
         public override void DrawTab(Rect area)
         {
