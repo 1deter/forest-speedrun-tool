@@ -588,6 +588,7 @@ namespace ForestOverlay.Modules
         // The RULES panel's look; PLAY is never locked.
         // ------------------------------------------------------------------
         private const string WarnTitle = "THIS RUN WILL NOT BE VALID", PlayAnywayText = "PLAY ANYWAY";
+        private static readonly GUIContent PlayAnywayC = new GUIContent(PlayAnywayText), EnterCap = new GUIContent("ENTER");
         private static readonly GUIContent BackText = new GUIContent("BACK");
         private GUIContent[] _warnWhy = new GUIContent[0], _warnFix = new GUIContent[0];
         private float[] _warnH = new float[0];
@@ -641,7 +642,7 @@ namespace ForestOverlay.Modules
                 for (int i = 0; i < _warnWhy.Length; i++)
                     _warnH[i] = Mathf.Max(UiText.Height(half - 12f, _warnWhy[i], UiText.Plain), UiText.Height(iw - half, _warnFix[i], _warnFixStyle));
                 _warnBackW = WinPx.CalcSize(St(16, TextAnchor.MiddleLeft, CWhite), BackText).x + 4f;
-                _warnPlayW = WidthOf(PlayAnywayText, St(17, TextAnchor.MiddleCenter, CAccent)) + 60f;
+                _warnPlayW = MenuRows.Width(EnterCap, MenuRows.CapSize, false) + 12f + 12f + MenuRows.Width(PlayAnywayC, 16, false) + 4f;
             }
             if (_escK != WinPx.K)
             {
@@ -656,7 +657,7 @@ namespace ForestOverlay.Modules
             Rect panel = new Rect(px, py, pw, ph);
             float ay = py + ph - 24f - 40f;
             Rect back = new Rect(px + pad, ay + 7f, _escW + 12f + _warnBackW, 26f);
-            Rect play = new Rect(px + pw - pad - _warnPlayW, ay, _warnPlayW, 40f);
+            Rect play = new Rect(px + pw - pad - _warnPlayW, ay + 7f, _warnPlayW, 26f);
             // As RULES: the first control under the pointer takes the click - BACK, PLAY ANYWAY,
             // then the panel (swallows), then everything else (closes, no run).
             bool wasEnabled = GUI.enabled;
@@ -673,7 +674,12 @@ namespace ForestOverlay.Modules
                 Fill(new Rect(panel.xMax - l, panel.y, l, panel.height), edge);
             }
             bool backClick = Click(back);
-            bool playClick = DrawPlayBox(play, PlayAnywayText, true, false);
+            // PLAY ANYWAY as the kit's action (T-0773): the ENTER cap and the bare words, yellow
+            bool playHot = Hover(play);
+            Color pt = playHot ? MenuRows.Hover : MenuRows.Yellow;
+            float pcw = MenuRows.KeyCap(play.x, play.y + 13f, EnterCap, pt, MenuRows.CapSize);
+            MenuRows.Text(new Rect(play.x + pcw + 12f, play.y, play.width - pcw - 12f, 26f), PlayAnywayC, 16, TextAnchor.MiddleLeft, pt, false);
+            bool playClick = Click(play);
             Click(panel);   // swallows a click inside the panel
             bool outside = Click(new Rect(0f, 0f, w, h));
             float y = py + 26f;
