@@ -110,8 +110,10 @@ namespace ForestOverlay.Modules
         // The spot list scrolls by whole rows, its group's header sticking at the top (T-0775).
         private int _listFirst;
         private const int ListBarId = 0x5e79;
-        private Vector2 _editScroll;
-        private float _editHeight = 700f;
+        // The editor, a community spot's page and the import list scroll by whole rows
+        // with the flat bar (Core/BlockFrame, T-0775).
+        private readonly BlockFrame _editFrame = new BlockFrame();
+        private const int EditBarId = 0x5e7d, ImportBarId = 0x5e7e;
 
         private GUIStyle _rowStyle;
         private GUIStyle _selectedRowStyle;
@@ -224,8 +226,7 @@ namespace ForestOverlay.Modules
         private readonly List<ImportEntry> _imports = new List<ImportEntry>();
         private readonly GUIContent _importStatus = new GUIContent("");
         private GUIContent _importHeader = new GUIContent("");
-        private Vector2 _importScroll;
-        private float _importListHeight;
+        private readonly BlockFrame _importFrame = new BlockFrame();
         private string _importArmedPath;
         private float _importArmedUntil;
         private bool _exportAttempts;
@@ -1432,15 +1433,12 @@ namespace ForestOverlay.Modules
             float w = area.width;
             if (SegmentLibrary.IsCommunity(s)) { DrawCommunityEntry(area, s); return; }
 
-            // The height drawn last pass - wrapped text makes it vary.
-            Rect content = new Rect(0, 0, w - 20f, Mathf.Max(_editHeight, 200f));
-            _editScroll = WinPx.BeginScrollView(area, _editScroll, content);
+            float cw = _editFrame.Begin(EditBarId, area, MenuRows.Black);
             Dropdown.BeginFrame();
 
             // Not 0: a text field sits 2 px above its row and the scroll
             // view clipped its top edge (author, v0.22.3).
             float y = 4f;
-            float cw = content.width;
 
             string name = s.Name, category = s.Category;
             y = Field(y, cw, "Name", ref s.Name);
@@ -1543,9 +1541,9 @@ namespace ForestOverlay.Modules
                 y = Field(y, cw, "  split", ref s.EndName);
             }
 
-            _editHeight = y + 40f;   // room for the item search results below a trigger
-            DrawEditorMenus(s, _editScroll.y, _editScroll.y + area.height);
-            WinPx.EndScrollView();
+            // room for the item search results below a trigger
+            DrawEditorMenus(s, _editFrame.ViewTop, _editFrame.ViewBottom);
+            _editFrame.End(y + 40f);
         }
 
         // --- autosplit list (v0.24.186) ---------------------------------------
@@ -2423,9 +2421,7 @@ namespace ForestOverlay.Modules
                 _communityInfo.text = sb.ToString();
             }
 
-            float cw = area.width - 20f;
-            Rect content = new Rect(0, 0, cw, Mathf.Max(_editHeight, 200f));
-            _editScroll = WinPx.BeginScrollView(area, _editScroll, content);
+            float cw = _editFrame.Begin(EditBarId, area, MenuRows.Black);
             float y = 4f;
             y += UiText.DrawDim(0, y, cw - 10, _communityNote) + 6f;
             y += UiText.Draw(0, y, cw - 10, _communityInfo) + 8f;
@@ -2455,8 +2451,7 @@ namespace ForestOverlay.Modules
             }
 
             y = DrawShare(y, cw, s);
-            _editHeight = y + 10f;
-            WinPx.EndScrollView();
+            _editFrame.End(y + 10f);
         }
 
         private void Delete()
@@ -3275,8 +3270,7 @@ namespace ForestOverlay.Modules
             // scroll height is the last pass's. Fixed rows cut a long name
             // or id off on the right (bridge sweep, v0.24.71).
             Rect list = new Rect(0, y, w, area.height - y);
-            Rect content = new Rect(0, 0, w - 20f, Mathf.Max(_importListHeight, 40f));
-            _importScroll = WinPx.BeginScrollView(list, _importScroll, content);
+            Rect content = new Rect(0, 0, _importFrame.Begin(ImportBarId, list, MenuRows.Black), 0f);
             float ry = 2f;
             if (_community != null)
             {
@@ -3308,8 +3302,7 @@ namespace ForestOverlay.Modules
                 }
                 ry += Mathf.Max(24f, UiText.Draw(90f, ry + 2f, content.width - 94f, e.Label) + 4f) + 4f;
             }
-            _importListHeight = ry;
-            WinPx.EndScrollView();
+            _importFrame.End(ry);
             WinPx.EndGroup();
         }
 
