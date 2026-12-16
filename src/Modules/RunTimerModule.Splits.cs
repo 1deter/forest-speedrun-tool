@@ -1604,6 +1604,7 @@ namespace ForestOverlay.Modules
                     y += 3f;
                 }
                 if (draw && r >= 0 && r < total) DrawTimerRow(r, x, w, ix, iw, y, nameW, cellsX, colW, look);
+                if (draw && replay && r >= 0 && r < total) SplitRowClick(r, total, new Rect(x, y, w, RowH));
                 y += RowH;
                 if (replay && Ctx.Replay.Actions && r >= 0 && r < total) y = ActionLines(r, total, ix, iw, y, draw);
             }
@@ -1721,6 +1722,24 @@ namespace ForestOverlay.Modules
                 y += LineH;
             }
             return y;
+        }
+
+        // A replay with its cursor freed (mock rc): a click on a split row jumps to where
+        // that split's stretch starts (the split before's time; the run's start for the first).
+        private void SplitRowClick(int r, int rows, Rect row)
+        {
+            Event e = Event.current;
+            if (e == null || e.type != EventType.MouseDown || e.button != 0 || !Cursor.visible || !row.Contains(e.mousePosition)) return;
+            Attempt a = ReferenceAttempt;
+            if (a == null) return;
+            float t = 0f;
+            if (r > 0)
+            {
+                if (a.Splits == null || a.Splits.Length != rows - 1 || float.IsNaN(a.Splits[r - 1])) return;
+                t = a.Splits[r - 1];
+            }
+            e.Use();
+            _l.SeekWatch(t);
         }
 
         /// The timer as a replay shows it (T-0783): watching the comparison, not laying the HUD out.

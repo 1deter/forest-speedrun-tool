@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-281 prefixes from 1285 log calls.
+281 prefixes from 1286 log calls.
 
 ## `ActionRecorder`
 
@@ -1878,13 +1878,14 @@ Written by BuildWatch.cs; info.
 ## `Replay camera`
 
 Meaning: The replay camera: on (which run, how many samples), off and why, or a view change.
-Written by PracticeRunModule.Camera.cs, PracticeRunModule.ReplayBar.cs; info / warning.
+Written by PracticeRunModule.Camera.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs; info / warning.
 
 - warning `Replay camera: arms not shown - <why>.`
 - info `Replay camera: arms replica ready (<src.Anim.LayerKeys.Count> layer keys, <src.Anim.HeldChanges.Count> held changes).`
 - info `Replay camera: off - <why>, at <..> s.`
 - info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>.`
 - info `Replay camera: view <..>.`
+- info `Replay camera: split row seek to <..> s.`
 - info `Replay camera: <..> <..>.`
 - info `Replay camera: bar seek to <..> s.`
 - info `Replay camera: cursor <..>.`

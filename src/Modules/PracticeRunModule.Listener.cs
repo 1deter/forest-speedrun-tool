@@ -30,6 +30,14 @@ namespace ForestOverlay.Modules
         }
         bool IRunTimerListener.WatchingComparison { get { return WatchingComparison; } }
         float IRunTimerListener.WatchClock { get { return _clock.T; } }
+
+        void IRunTimerListener.SeekWatch(float t)
+        {
+            if (!_camOn) return;
+            _clock.T = Mathf.Clamp(t, 0f, _clock.Duration);
+            _camSnap = true;
+            Ctx.Log.LogInfo("Replay camera: split row seek to " + _clock.T.ToString("0.00") + " s.");
+        }
         bool IRunTimerListener.ReplayCameraOn { get { return _camOn; } }
         bool IRunTimerListener.CanRestartSpot { get { return true; } }
         void IRunTimerListener.RestartSpot() { Restart(); }
