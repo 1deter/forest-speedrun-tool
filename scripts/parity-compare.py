@@ -1,6 +1,7 @@
 """Compare T-0533 parity samples offline: vanilla A/A classification, then tool vs vanilla.
 
     python scripts/parity-compare.py --vanilla <dir> [--tool <dir>] [--path P1] [--show 15] [--json out.json]
+    python scripts/parity-compare.py --vanilla <dir> --tool <dir> --path P12a --tool-path P12c1   # T after a death vs V fresh
 
 Reads the ParitySampler's JSONL files (one per load; tools/ParitySampler)
 under each folder, grouped by the header's path id. Every record becomes
@@ -38,6 +39,32 @@ but not judged (rule 2); a clock at control passes when the tool's value lies in
 vanilla's spread plus one fast-forward frame (CLOCK_TOL, rule 5:
 "in range" / "out of range").
 
+Round 5 (rules 2-4):
+- Lights from control (rule 2): a P12 sample's light records at or after
+  its control event become light@control+N, N = whole seconds after
+  control (the records' own `t`; the first of a second wins, the light the
+  sampler writes at control is +0). The sampler restarts its 1 s light
+  timer at control (0.2.1), so N is exact to a frame; samples of an older
+  sampler keep the load's phase and are keyed to the nearest second -
+  p12.light_phase (meta, printed per side) is what was rounded away.
+- Pooling (rule 3), "<path>@pooled", printed after a path's sites when it
+  has two or more: a field deterministic at every site with 2+ vanilla
+  samples and one value over all of them is site-independent - every tool
+  sample at any site (also one vanilla never drew) must equal it; a field
+  deterministic per site with different values is judged site by site
+  (above); the rest is random.
+- The blocked permutation (rule 4): a random numeric field is judged over
+  all sites at once with the site as a block - the statistic is the
+  weighted mean of the per-site differences T - V (weight n_v n_t / (n_v +
+  n_t)), side labels are shuffled within a site only, the bootstrap
+  resamples within a site and side; verdicts as above. Enemies, pickups
+  and greebles (systems 8 and 10) are never pooled: "within site". The
+  clocks at control are also checked against vanilla's spread over all
+  sites.
+- --tool-path X with --path Y: the tool's samples of path X are compared
+  against vanilla's of path Y (P12c's game after a death against P12a's
+  fresh start).
+
 Count maps (ai_summary.<group>.<key>, greebles.kind / saved_state,
 census.by_type, cells.<type>.<cell>) hold only the keys seen: a key absent
 from a sample is a count of 0 there, not a category (round 2 checker).
@@ -61,7 +88,9 @@ UNORDERED = ("enemy_detail.cannibals", "enemy_detail.families")
 # P12 (T-0771): the clocks at control and their tolerance - one fast-forward
 # frame at x10 (0.33 s of game time, 0.05 degrees of the day; the notes' rule 5).
 CLOCK_TOL = {"p12.control.tsl": 0.33, "p12.control.time_of_day": 0.05}
-P12_META = ("p12.seen", "p12.site", "p12.plane_unix", "p12.control.since_plane", "p12.load.")
+P12_META = ("p12.seen", "p12.site", "p12.plane_unix", "p12.control.since_plane", "p12.load.", "p12.light_phase")
+# Rule 4: cannibal families, pickups and greebles are always judged within a site.
+WITHIN_SITE = ("8", "10")
 P12_EVENTS = ("planecrash", "control")
 LOAD_ANCHORED = ("heavy@load+", "statics@load+", "cost@load+", "light@")
 # heavy@<reason>.<map>.<key>: a count per key, absent = 0. The map's own key ("{}" when empty) is not judged.
@@ -104,6 +133,8 @@ def load_sample(lines):
     flatten({k: v for k, v in header.items() if k != "type"}, "header", fields)
     reason_of = {}
     lights = set()
+    light_recs = []    # (t, body) of every light: P12's lights are keyed from control once it is known
+    control_t = None
     seen = {}
     events = 0
     for r in recs[1:]:
@@ -125,8 +156,11 @@ def load_sample(lines):
             if key not in lights:   # the first light of a second wins
                 lights.add(key)
                 flatten(body, key, fields)
+            light_recs.append((r.get("t"), body))
         elif kind == "event":
             if r.get("what") in P12_EVENTS:
+                if r.get("what") == "control" and control_t is None:
+                    control_t = r.get("t")
                 p12_fields(r.get("what"), r.get("detail"), fields)   # their own fields, not event[i] text
                 continue
             fields["event[%d]" % events] = "%s %s" % (r.get("what"), r.get("detail"))
@@ -135,7 +169,27 @@ def load_sample(lines):
         # Rule 2: a P12 sample is anchored on control; its load-anchored records are kept, not compared.
         for k in [k for k in fields if k.startswith(LOAD_ANCHORED)]:
             fields["p12.load." + k] = fields.pop(k)
+        control_lights(light_recs, control_t, fields)
     return header, fields
+
+
+def control_lights(lights, control_t, fields):
+    """Rule 2: the lights at or after control as light@control+N, N whole seconds after it (by the records'
+    own t; the first of a second wins - the light the sampler writes at control is +0). p12.light_phase =
+    what the first later light's time was rounded by: ~0 when the sampler times its lights from control."""
+    if not is_num(control_t):
+        return
+    taken = set()
+    for t, body in lights:
+        if not is_num(t) or t < control_t - 0.05:
+            continue
+        n = int(round(t - control_t))
+        if n >= 1 and "p12.light_phase" not in fields:
+            fields["p12.light_phase"] = round(t - control_t - n, 3)
+        if n in taken:
+            continue
+        taken.add(n)
+        flatten(body, "light@control+%d" % n, fields)
 
 
 def event_values(detail):
@@ -303,6 +357,88 @@ def bootstrap_ci(a, b, level=0.90, rounds=2000, seed=535):
     return lo, hi
 
 
+def blocked_diff(blocks):
+    """(weighted mean of the per-block mean(t) - mean(v), weighted vanilla mean); weight n_v n_t / (n_v + n_t)."""
+    num = den = vnum = 0.0
+    for v, t in blocks:
+        w = len(v) * len(t) / float(len(v) + len(t))
+        mv = mean(v)
+        num += w * (mean(t) - mv)
+        vnum += w * mv
+        den += w
+    return num / den, vnum / den
+
+
+def blocked_permutation_p(blocks, rounds=2000, seed=533):
+    """Two-sided permutation p of blocked_diff with the side labels shuffled within each block (rule 4)."""
+    rng = random.Random(seed)
+    obs = abs(blocked_diff(blocks)[0])
+    pools = [(list(v) + list(t), len(v), len(t), len(v) * len(t) / float(len(v) + len(t))) for v, t in blocks]
+    den = sum(w for _p, _nv, _nt, w in pools)
+    hits = 0
+    for _ in range(rounds):
+        num = 0.0
+        for pool, nv, nt, w in pools:
+            rng.shuffle(pool)
+            sv = sum(pool[:nv])
+            num += w * ((sum(pool) - sv) / nt - sv / nv)
+        if abs(num / den) >= obs - 1e-12:
+            hits += 1
+    return (hits + 1) / float(rounds + 1)
+
+
+def min_blocked_p(blocks):
+    """The smallest two-sided p the blocked permutation can give: the observed labelling (and its mirror,
+    when every block is balanced) out of the product of the blocks' splits."""
+    splits = 1
+    for v, t in blocks:
+        splits *= math.factorial(len(v) + len(t)) // (math.factorial(len(v)) * math.factorial(len(t)))
+    return min(1.0, (2.0 if all(len(v) == len(t) for v, t in blocks) else 1.0) / splits)
+
+
+def blocked_bootstrap_ci(blocks, level=0.90, rounds=2000, seed=535):
+    """Percentile bootstrap CI of blocked_diff, resampling within each block and side."""
+    rng = random.Random(seed)
+    diffs = []
+    for _ in range(rounds):
+        diffs.append(blocked_diff([([v[rng.randrange(len(v))] for _x in v], [t[rng.randrange(len(t))] for _x in t])
+                                   for v, t in blocks])[0])
+    diffs.sort()
+    lo = diffs[int(math.floor((1 - level) / 2 * rounds))]
+    hi = diffs[min(rounds - 1, int(math.ceil((1 + level) / 2 * rounds)) - 1)]
+    return lo, hi
+
+
+def judge_blocked(blocks, margin_frac=0.10, alpha=0.01, rounds=2000):
+    """Verdict on one varying numeric field over several sites, the site as a block: [(vanilla values,
+    tool values)] per site, both non-empty. As judge_random, on the weighted mean difference."""
+    blocks = [(list(v), list(t)) for v, t in blocks if v and t]
+    out = {"blocks": len(blocks), "n_v": sum(len(v) for v, _t in blocks), "n_t": sum(len(t) for _v, t in blocks)}
+    if not blocks:
+        out["verdict"] = "no block"
+        return out
+    diff, mv = blocked_diff(blocks)
+    out.update({"v_mean": mv, "t_mean": mv + diff})
+    margin = margin_frac * abs(mv)
+    min_p = min_blocked_p(blocks)
+    flat = set(x for v, t in blocks for x in v + t)
+    if len(flat) == 1:
+        p, lo, hi = 1.0, 0.0, 0.0   # one value everywhere: nothing to shuffle
+    else:
+        p = blocked_permutation_p(blocks, rounds)
+        lo, hi = blocked_bootstrap_ci(blocks, rounds=rounds)
+    out.update({"p": p, "ci90": (lo, hi), "margin": margin, "min_p": min_p})
+    if p < alpha:
+        out["verdict"] = "different"
+    elif (margin > 0 and -margin <= lo and hi <= margin) or (margin == 0 and lo == 0 and hi == 0):
+        out["verdict"] = "equivalent"
+    elif min_p >= alpha:
+        out["verdict"] = "n too small"
+    else:
+        out["verdict"] = "undecided"
+    return out
+
+
 def judge_random(v, t, margin_frac=0.10, alpha=0.01):
     """Verdict on one varying numeric field: dict(verdict, ...)."""
     mv = mean(v)
@@ -408,6 +544,158 @@ def compare(classes, tool_samples, margin=0.10, alpha=0.01):
     return rows, findings
 
 
+# ---------------------------------------------------------------- P12: over the sites (rules 3 and 4)
+
+def pool_classify(vanilla_by_site):
+    """{field: ("independent", value) | ("dependent", None) | ("random", None)} over a path's sites
+    ({group: [vanilla samples]}): independent = the same value in every vanilla sample of every site;
+    dependent = one value per site with 2+ samples, not the same everywhere; random = varies inside a
+    site. Empty when no site has 2 vanilla samples (nothing is deterministic yet)."""
+    if not any(len(vs) >= 2 for vs in vanilla_by_site.values()):
+        return {}
+    keys = set()
+    for vs in vanilla_by_site.values():
+        for s in vs:
+            keys.update(s)
+    out = {}
+    for k in judged_keys(keys):
+        varies = False
+        every = []
+        for vs in vanilla_by_site.values():
+            vals = [value(s, k) for s in vs]
+            if any(v != vals[0] for v in vals):
+                varies = True
+                break
+            every.append(vals[0])
+        if varies:
+            out[k] = ("random", None)
+        elif all(v == every[0] for v in every):
+            out[k] = ("independent", every[0])
+        else:
+            out[k] = ("dependent", None)
+    return out
+
+
+def pool_table(pool):
+    rows = OrderedDict((s, {"fields": 0, "independent": 0, "dependent": 0, "random": 0, "unordered": 0}) for s in SYSTEMS)
+    for k, (kind, _v) in pool.items():
+        r = rows[system_of(k)]
+        r["fields"] += 1
+        r["unordered" if unordered(k) else kind] += 1
+    return rows
+
+
+def compare_pooled(pool, vanilla_by_site, tool_by_site, margin=0.10, alpha=0.01, rounds=2000):
+    """T vs V over a path's sites: site-independent fields exact against every tool sample (any site), the
+    clocks against vanilla's spread over all sites, random numeric fields by the blocked permutation
+    (sites with both sides); systems 8 / 10 and per-site values are left to the site tables."""
+    rows = OrderedDict((s, defaultdict(int)) for s in SYSTEMS)
+    findings = {"exact_diff": [], "different": [], "out of range": [], "n too small": []}
+    shared = sorted(g for g in vanilla_by_site if tool_by_site.get(g))
+    for k, (kind, val) in sorted(pool.items()):
+        sysid = system_of(k)
+        if sysid == "meta" or unordered(k):
+            continue
+        r = rows[sysid]
+        if k in CLOCK_TOL:
+            vvals = [value(s, k) for vs in vanilla_by_site.values() for s in vs]
+            tvals = [value(s, k) for ts in tool_by_site.values() for s in ts]
+            if vvals and tvals and all(is_num(v) for v in vvals + tvals):
+                lo, hi = min(vvals) - CLOCK_TOL[k], max(vvals) + CLOCK_TOL[k]
+                if any(not lo <= tv <= hi for tv in tvals):
+                    r["out of range"] += 1
+                    findings["out of range"].append((k, {"v_mean": mean(vvals), "t_mean": mean(tvals),
+                                                         "n_v": len(vvals), "n_t": len(tvals)}))
+                else:
+                    r["in range"] += 1
+            continue
+        if kind == "independent":
+            bad = [(g, value(s, k)) for g in sorted(tool_by_site) for s in tool_by_site[g] if value(s, k) != val]
+            if bad:
+                r["exact diff"] += 1
+                findings["exact_diff"].append((k, val, bad[0][1], bad[0][0], len(bad)))
+            else:
+                r["exact match"] += 1
+        elif kind == "dependent":
+            r["by site"] += 1
+        elif sysid in WITHIN_SITE:
+            r["within site"] += 1
+        else:
+            blocks = [([value(s, k) for s in vanilla_by_site[g]], [value(s, k) for s in tool_by_site[g]]) for g in shared]
+            if not blocks or not all(is_num(x) for v, t in blocks for x in v + t):
+                r["by site"] += 1   # not numeric (or no site with both sides): the site tables' seen / unseen
+                continue
+            j = judge_blocked(blocks, margin, alpha, rounds)
+            r[j["verdict"]] += 1
+            if j["verdict"] in ("different", "n too small"):
+                findings[j["verdict"]].append((k, j))
+    return rows, findings
+
+
+def phase_line(samples):
+    """How a side's lights after control are timed: the spread of p12.light_phase over its samples."""
+    ph = [s["p12.light_phase"] for s in samples if is_num(s.get("p12.light_phase"))]
+    if not ph:
+        return "no light after control"
+    how = "timed from control" if max(abs(x) for x in ph) <= 0.05 else \
+        "timed from the load - light@control+N is the nearest second, a clock-driven field carries up to 0.5 s of it"
+    return "phase %.3f..%.3f s over %d sample(s): %s" % (min(ph), max(ph), len(ph), how)
+
+
+def report_pooled(base, vanilla_by_site, tool_by_site, show, margin, alpha, rounds, log):
+    """The "<path>@pooled" section; returns its result dict (None when there is nothing to pool)."""
+    pool = pool_classify(vanilla_by_site)
+    if len(vanilla_by_site) < 2 or not pool:
+        return None
+    vs = [s for g in vanilla_by_site for s in vanilla_by_site[g]]
+    ts = [s for g in tool_by_site for s in tool_by_site[g]]
+    name = base + "@pooled"
+    log("\n== %s: %d site(s), %d vanilla sample(s) ==" % (name, len(vanilla_by_site), len(vs)))
+    log("   lights after control, vanilla: " + phase_line(vs))
+    rows = pool_table(pool)
+    log("%-26s %8s %8s %8s %8s %9s" % ("system", "fields", "indep.", "by site", "random", "unordered"))
+    for s, r in rows.items():
+        if r["fields"]:
+            log("%-26s %8d %8d %8d %8d %9d" % (s + " " + SYSTEM_NAMES[s], r["fields"], r["independent"], r["dependent"],
+                                               r["random"], r["unordered"]))
+    res = {"classes": rows, "sites": sorted(vanilla_by_site)}
+    if not ts:
+        return res
+    trows, findings = compare_pooled(pool, vanilla_by_site, tool_by_site, margin, alpha, rounds)
+    cols = ["exact match", "exact diff", "equivalent", "different", "undecided", "n too small", "in range",
+            "out of range", "by site", "within site"]
+    only = sorted(g for g in tool_by_site if g not in vanilla_by_site)
+    log("\n-- %s: tool (%d sample(s), %d site(s)%s) vs vanilla (%d) --"
+        % (name, len(ts), len(tool_by_site), ", %d vanilla has none of" % len(only) if only else "", len(vs)))
+    log("   lights after control, tool: " + phase_line(ts))
+    log("%-26s " % "system" + " ".join("%9s" % c[:9] for c in cols))
+    for s, r in trows.items():
+        if any(r.values()):
+            log("%-26s " % (s + " " + SYSTEM_NAMES[s]) + " ".join("%9d" % r.get(c, 0) for c in cols))
+    for kind in ("exact_diff", "different", "out of range", "n too small"):
+        items = findings[kind]
+        if not items:
+            continue
+        log("  %s: %d (first %d)" % (kind, len(items), min(show, len(items))))
+        for it in items[:show]:
+            if kind == "exact_diff":
+                log("    %s  V=%s  T=%s  (%s, %d tool sample(s))" % (it[0], fmt(it[1]), fmt(it[2]), it[3], it[4]))
+            else:
+                j = it[1]
+                log("    %s  V mean %.4g  T mean %.4g  %s%s" % (
+                    it[0], j["v_mean"], j["t_mean"],
+                    ("p %.4f over %d site(s)" % (j["p"], j["blocks"])) if "p" in j else "n %d/%d" % (j["n_v"], j["n_t"]),
+                    ("  (smallest reachable p %.3g)" % j["min_p"]) if "min_p" in j else ""))
+    res["tv"] = {"rows": trows, "counts": {k: len(v) for k, v in findings.items()}, "tool_only_sites": only}
+    return res
+
+
+def site_base(group):
+    """'P12a' for 'P12a@site4'; None for a group that is not one site's (a path without sites, '@site?')."""
+    m = re.match(r"^(.*)@site\d+$", group)
+    return m.group(1) if m else None
+
+
 # ---------------------------------------------------------------- report
 
 def fmt(v):
@@ -436,8 +724,9 @@ def mixed_environment(samples):
     return sorted(n for n, vals in seen.items() if len(vals) > 1)
 
 
-def report(vanilla, tool, path_filter=None, show=15, margin=0.10, alpha=0.01, log=print):
+def report(vanilla, tool, path_filter=None, show=15, margin=0.10, alpha=0.01, log=print, rounds=2000):
     result = {}
+    pooled = OrderedDict()   # P12: {path: ({site group: vanilla samples}, {site group: tool samples})}
     by_path = defaultdict(list)
     for p, _h, fields, f in vanilla:
         by_path[group_key(p, fields)].append((fields, f))
@@ -448,6 +737,8 @@ def report(vanilla, tool, path_filter=None, show=15, margin=0.10, alpha=0.01, lo
         if path_filter and p != path_filter and not p.startswith(path_filter + "@site"):
             continue
         vs = [x[0] for x in by_path[p]]
+        if site_base(p):
+            pooled.setdefault(site_base(p), ({}, {}))[0][p] = vs
         mixed = mixed_environment(vs + [x[0] for x in tby_path.get(p, [])])
         if mixed:
             log("\n!! %s: the samples differ in their environment (%s) - split them before reading the result"
@@ -495,6 +786,19 @@ def report(vanilla, tool, path_filter=None, show=15, margin=0.10, alpha=0.01, lo
                                                                ("  (smallest reachable p %.3f)" % j["min_p"]) if "min_p" in j else ""))
         result[p]["tv"] = {"rows": trows, "counts": {k: len(v) for k, v in findings.items()},
                            "tool_files": [f for _x, f in tby_path[p]]}
+    for p in sorted(tby_path):
+        if path_filter and p != path_filter and not p.startswith(path_filter + "@site"):
+            continue
+        if site_base(p) in pooled:
+            pooled[site_base(p)][1][p] = [x[0] for x in tby_path[p]]
+        if p not in by_path:
+            log("\n!! %s: %d tool sample(s) and no vanilla sample - %s" % (
+                p, len(tby_path[p]), "only the pooled site-independent fields judge them" if site_base(p) in pooled
+                else "not compared"))
+    for base, (vsites, tsites) in pooled.items():
+        res = report_pooled(base, vsites, tsites, show, margin, alpha, rounds, log)
+        if res:
+            result[base + "@pooled"] = res
     return result
 
 
@@ -503,6 +807,9 @@ def main(argv=None):
     ap.add_argument("--vanilla", required=True, help="folder of vanilla samples (searched recursively)")
     ap.add_argument("--tool", help="folder of tool samples")
     ap.add_argument("--path", help="only this path id (P1, P2, ...)")
+    ap.add_argument("--tool-path", help="with --path: compare the tool's samples of this path id against vanilla's "
+                                        "--path (P12c1 against P12a: the game after a death against a fresh start)")
+    ap.add_argument("--rounds", type=int, default=2000, help="shuffles / resamples of the blocked permutation (P12 pooled)")
     ap.add_argument("--margin", type=float, default=0.10, help="equivalence margin, a share of the vanilla mean")
     ap.add_argument("--alpha", type=float, default=0.01, help="permutation p below which a field is different")
     ap.add_argument("--show", type=int, default=15, help="findings listed per kind")
@@ -513,7 +820,13 @@ def main(argv=None):
     if not vanilla:
         print("parity-compare: no vanilla samples under %s" % args.vanilla)
         return 2
-    res = report(vanilla, tool, args.path, args.show, args.margin, args.alpha)
+    if args.tool_path:
+        if not args.path or tool is None:
+            print("parity-compare: --tool-path needs --path (vanilla's path id) and --tool")
+            return 2
+        tool = [(args.path, h, f, name) for p, h, f, name in tool if p == args.tool_path]
+        print("parity-compare: the tool's %s samples (%d) against vanilla's %s" % (args.tool_path, len(tool), args.path))
+    res = report(vanilla, tool, args.path, args.show, args.margin, args.alpha, rounds=args.rounds)
     if args.json:
         with open(args.json, "w", encoding="utf-8") as f:
             json.dump(res, f, indent=1, default=str)

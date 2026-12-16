@@ -23,7 +23,9 @@ namespace ParitySampler
     // A sample = one game load: Scene.FinishGameLoad false -> true opens
     // config/ParitySampler/<side>/<utc>-<path>-s<n>-L<k>.jsonl with a header,
     // then light records every 1 s and heavy ones at load +5 s, +35 s and
-    // every 60 s after, plus +5 s after a cave flag change or a save.
+    // every 60 s after, plus +5 s after a cave flag change or a save. In a
+    // new game (P12) a light at control, the 1 s lights timed from it after,
+    // and heavies at control +5 s, +35 s.
     // Events (scenes, cave, death, save, label) go in as they happen.
     // config/ParitySampler/path.txt (line 1 path id, line 2 sample n) names
     // the next sample; label.txt (any text) asks for a labelled heavy now.
@@ -34,7 +36,7 @@ namespace ParitySampler
     public sealed class SamplerPlugin : BaseUnityPlugin
     {
         public const string Guid = "com.deter.paritysampler";
-        public const string Version = "0.2.0";
+        public const string Version = "0.2.1";
         private const int Schema = 1;
         private const string ToolGuid = "com.deter.forestoverlay";
 
@@ -266,6 +268,11 @@ namespace ParitySampler
                              " tsl=" + UnityEngine.Time.timeSinceLevelLoad.ToString("0.000", inv) +
                              " time_of_day=" + (tod == null ? "?" : Convert.ToString(tod, inv)));
             WriteLight(now);
+            // The 1 s light timer starts again here (0.2.1): the lights after
+            // control fall on whole seconds after it, so a clock-driven field
+            // is compared at equal time after control (rule 2), not at the
+            // load's phase (up to 0.5 s off). Read-only: only when we read.
+            _nextLight = now + 1f;
             Schedule(now + 5f, "control+5");
             Schedule(now + 35f, "control+35");
         }
