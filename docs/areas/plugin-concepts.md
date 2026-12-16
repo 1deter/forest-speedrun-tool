@@ -335,7 +335,8 @@ concept before changing its feature. Where the code lives:
   removes dots within 30 cm (or the size) of the crosshair and cuts the
   join after them; undo (X) takes the last stroke. The selected spot's
   paint is drawn and saved (its own file, rewritten after each stroke /
-  erase / undo / clear, removed when empty); with no spot selected the
+  erase / undo / clear - CLEAR on Settings > PAINT's MARKS row asks
+  first, T-0781 - removed when empty); with no spot selected the
   paint is the session's. Nothing is drawn or painted outside practice
   mode, in run mode, or while a window / game menu has the mouse. Capped
   at 30 000 dots (a notice says so).
