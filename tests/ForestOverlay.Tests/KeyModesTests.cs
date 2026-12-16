@@ -81,36 +81,28 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void TheReplayNoticeAndHelpNameTheBoundKeys()
+        public void TheReplayHelpNamesTheBoundKeys()
         {
-            // The T-0776 review: the start notice and the Runs tab's help read the binds too.
-            string[] replay = { "P", "J", "L", "Shift + J", "Shift + L", ",", ".", "Down", "Up", "V", "1", "2", "3", "4", "" };
-            string[] fly = { "W", "A", "S", "D", "Q", "E", "Right mouse", "Left Shift" };
-            Assert.Equal("Replay camera: click the bar at the bottom, or P play / pause, J / L seek, Esc stops.", ReplayBar.Notice(replay));
+            // The T-0776 review: the Runs tab's help reads the binds; T-0783's keys.
+            string[] replay = { "P", "Shift + J", "Shift + L", "J", "L", ",", ".", "Down", "Up", "V", "1", "2", "3", "Right mouse", "" };
+            string[] fly = { "W", "A", "S", "D", "Q", "E", "Left Shift" };
+            Assert.Equal(ReplayBar.KeyCount, replay.Length);
             string help = ReplayBar.Help(replay, fly);
-            Assert.Contains("P play / pause, J / L 1 s back / on (Shift + J / Shift + L 5 s)", help);
-            Assert.Contains("4 free (V cycles), - from the start, Esc stops.", help);
-            Assert.Contains("Free: W A S D fly, Q / E down / up, Left Shift faster, hold Right mouse to look.", help);
+            Assert.Contains("P play / pause, J / L 5 s back / on (Shift + J / Shift + L 1 s)", help);
+            Assert.Contains("V the next view, 1 / 2 / 3 the splits, inputs and actions, Right mouse frees the cursor", help);
+            Assert.Contains("- from the start, Esc stops.", help);
+            Assert.Contains("Free view: W A S D fly, Q / E down / up, Left Shift faster.", help);
             Assert.DoesNotContain("Space", help);
         }
 
         [Fact]
-        public void TheReplayBarNamesTheBoundKeys()
+        public void TheReplayKeyRowHasAWordPerItem()
         {
-            string[] replay = { "Space", "Left", "Right", "Shift + Left", "Shift + Right", ",", ".", "Down", "Up", "V", "1", "2", "3", "4", "R" };
-            string[] fly = { "W", "A", "S", "D", "Q", "E", "Right mouse" };
-            string hint = ReplayBar.Hint(replay, fly);
-            Assert.Contains("Space play / pause", hint);
-            Assert.Contains("Left / Right 1 s (Shift + Left / Shift + Right 5 s)", hint);
-            Assert.Contains("1 2 3 4 or V view, R from the start, Esc stops.", hint);
-            Assert.Contains("W A S D fly, Q / E down / up, hold Right mouse to look.", hint);
-
-            replay[ReplayBar.Restart] = "";   // unbound
-            replay[ReplayBar.Pause] = "P";
-            hint = ReplayBar.Hint(replay, fly);
-            Assert.Contains("P play / pause", hint);
-            Assert.Contains("- from the start", hint);
-            Assert.Equal(ReplayBar.KeyCount, replay.Length);
+            Assert.Equal(ReplayBar.Items, ReplayBar.Words.Length);
+            Assert.Equal("5 S", ReplayBar.Words[ReplayBar.ItemFive]);
+            Assert.Equal("CURSOR", ReplayBar.Words[ReplayBar.ItemCursor]);
+            Assert.Equal(3, ReplayBar.ShowWords.Length);
+            Assert.Equal(4, ReplayBar.ViewWords.Length);
         }
 
         [Fact]

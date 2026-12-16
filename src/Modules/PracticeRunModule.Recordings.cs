@@ -115,6 +115,7 @@ namespace ForestOverlay.Modules
             _itemNameFn = ItemName;
             _keyLabelFn = KeyLabel;
             _replayHeldFn = ReplayHeld;
+            _replayPressedFn = ReplayPressedAt;
 
             _valuesCfg = ctx.Config.Bind("Runs", "ReplayValues", ReplayValues.BasicWord,
                 "The values the replay bar shows at each moment: Basic (the website's list, the speed and the 1-4 hotkey items), " +
@@ -135,6 +136,7 @@ namespace ForestOverlay.Modules
         private void ShutdownRecorder()
         {
             GameActions.ReplayHeld = null;
+            GameActions.ReplayPressed = null;
             if (_take.State == RunRecorder.RunState.Running) FinishTake("the game closed");
         }
 
@@ -353,11 +355,20 @@ namespace ForestOverlay.Modules
         private void StartReplayKeys(Attempt run)
         {
             GameActions.ReplayHeld = null;
+            GameActions.ReplayPressed = null;
             InputActionTable table = GameActions.Table;
             if (run == null || run.Keys == null || table == null) return;
             int n = table.ActionCount * 2;
             if (_replayEndOf.Length != n) _replayEndOf = new int[n];
             for (int i = 0; i < n; i++) _replayEndOf[i] = -1;
+            // which recorded inputs the run ever pressed (T-0783: the input overlay shows only those)
+            if (_replayPressedIdx.Length < run.Keys.Names.Length) _replayPressedIdx = new bool[run.Keys.Names.Length];
+            for (int i = 0; i < _replayPressedIdx.Length; i++) _replayPressedIdx[i] = false;
+            for (int i = 0; i < run.Keys.Changes.Count; i++)
+            {
+                KeyChange ch = run.Keys.Changes[i];
+                if (ch.Down && ch.Index >= 0 && ch.Index < _replayPressedIdx.Length) _replayPressedIdx[ch.Index] = true;
+            }
             for (int e = 0; e < run.Keys.Names.Length; e++)
             {
                 int sign;
@@ -366,6 +377,18 @@ namespace ForestOverlay.Modules
             }
             _keysCache.Seek(run.Keys, _clock.T);
             GameActions.ReplayHeld = _replayHeldFn;
+            GameActions.ReplayPressed = _replayPressedFn;
+        }
+
+        private bool[] _replayPressedIdx = new bool[0];
+        private Func<int, int, bool> _replayPressedFn;
+
+        private bool ReplayPressedAt(int action, int sign)
+        {
+            int k = action * 2 + (sign < 0 ? 1 : 0);
+            if (k < 0 || k >= _replayEndOf.Length) return false;
+            int e = _replayEndOf[k];
+            return e >= 0 && e < _replayPressedIdx.Length && _replayPressedIdx[e];
         }
 
         private bool ReplayHeld(int action, int sign)

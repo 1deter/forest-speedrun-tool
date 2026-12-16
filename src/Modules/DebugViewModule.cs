@@ -302,6 +302,12 @@ namespace ForestOverlay.Modules
             _freeCam.InputEnabled = (Host == null || !Host.AnyPanelOpen()) && !aerial;
             // Flying owns its keys meanwhile (Data/KeyModes).
             if (_freeCamOn && _freeCam.InputEnabled && Host != null) Host.Hotkeys.HoldMode(KeyModes.Fly);
+            // Esc leaves it, as every mode (T-0783, mock fc: ESC DONE); its own key still does.
+            if (_freeCamOn && _freeCam.InputEnabled && !aerial && Input.GetKeyDown(KeyCode.Escape))
+            {
+                ToggleFreeCam();
+                Ctx.Log.LogInfo("Freecam: off (Esc).");
+            }
 
             if (_draw != null)
             {
@@ -552,10 +558,48 @@ namespace ForestOverlay.Modules
 
         public override float MenuInset { get { return 12; } }
 
+        // --- freecam on screen (T-0783, mock docs/mocks/T-0712-modes.html fc) ---------------
+        // FREECAM centred on the tool title's line and the key row (ESC DONE, the fly keys);
+        // KEY HINTS > Freecam off hides the row, the hide key all of it.
+        private static readonly GUIContent FreecamTitle = new GUIContent("FREECAM");
+        private float _fcTitleW, _fcTitleFor = -1f;
+        private readonly KeyRow _fcRow = new KeyRow(5);
+        private string _fcF, _fcL, _fcB, _fcR;
+
+        public override void DrawScreenAlways()
+        {
+            if (!_freeCamOn || Host == null || !Host.UiVisible || Host.AnyPanelOpen()) return;
+            Event e = Event.current;
+            if (e == null || e.type != EventType.Repaint) return;
+            ModeHud.Sync();
+            if (_fcTitleFor != Screen.height)
+            {
+                _fcTitleFor = Screen.height;
+                _fcTitleW = ModeHud.Width(ModeHud.Title, FreecamTitle);
+            }
+            ModeHud.DrawTitle(FreecamTitle, _fcTitleW, null, 0f);
+            if (!KeyHints.Fly(Ctx.KeyHints)) return;
+            _fcRow.Fixed(0, ModeKeyText.EscCap, ModeKeyText.DoneWord);
+            string f = _fly.Name(FlyKeys.Forward), l = _fly.Name(FlyKeys.Left), b = _fly.Name(FlyKeys.Back), r = _fly.Name(FlyKeys.Right);
+            if (!ReferenceEquals(f, _fcF) || !ReferenceEquals(l, _fcL) || !ReferenceEquals(b, _fcB) || !ReferenceEquals(r, _fcR))
+            {
+                _fcF = f; _fcL = l; _fcB = b; _fcR = r;
+                _fcRow.Cap(1, ModeKeyText.Fly(f, l, b, r));
+            }
+            _fcRow.Word(1, "FLY");
+            _fcRow.Pair(2, _fly.Name(FlyKeys.Down), _fly.Name(FlyKeys.Up));
+            _fcRow.Word(2, "DOWN / UP");
+            _fcRow.Bind(3, _fly.Name(FlyKeys.Fast));
+            _fcRow.Word(3, "FAST");
+            _fcRow.Bind(4, _fly.Name(FlyKeys.Slow));
+            _fcRow.Word(4, "SLOW");
+            _fcRow.Draw(KeyRow.BottomPx);
+        }
+
         // The freecam's key list names FLY's bound keys (T-0776, Data/ZoneEditorLegend.FlyList): rebuilt
         // when one changes, not per frame.
         private readonly GUIContent _flyHelp = new GUIContent("");
-        private readonly string[] _flyHelpFrom = new string[FlyKeys.Look + 1];
+        private readonly string[] _flyHelpFrom = new string[FlyKeys.Count];
 
         private void SyncFlyHelp()
         {

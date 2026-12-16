@@ -545,44 +545,36 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public static class ReplayBar
     {
-        // The replay's binds in the order Hint takes their names (T-0776; PracticeRunModule.Camera's K* constants).
+        // The replay's binds (T-0776; T-0783 round 5: views by V alone, 1 / 2 / 3 the SPLITS /
+        // INPUTS / ACTIONS words, RIGHT CLICK the cursor), PracticeRunModule.Camera's order.
         public const int Pause = 0, Back = 1, Forward = 2, Back5 = 3, Forward5 = 4, FrameBack = 5, FrameForward = 6,
-                         Slower = 7, Faster = 8, View = 9, Chase = 10, FirstPerson = 11, Trajectory = 12, Free = 13, Restart = 14;
+                         Slower = 7, Faster = 8, View = 9, Splits = 10, Inputs = 11, Actions = 12, Cursor = 13, Restart = 14;
         public const int KeyCount = 15;
 
-        /// The bar's key line from the bound keys' names (`replay` by the constants above;
-        /// `fly`: forward, left, back, right, down, up, look); "-" for an unbound key.
-        public static string Hint(string[] replay, string[] fly)
-        {
-            return "Click or drag the timeline to seek. Keys: " + K(replay[Pause]) + " play / pause, " +
-                   K(replay[Back]) + " / " + K(replay[Forward]) + " 1 s (" + K(replay[Back5]) + " / " + K(replay[Forward5]) + " 5 s), " +
-                   K(replay[Faster]) + " / " + K(replay[Slower]) + " speed, " +
-                   K(replay[Chase]) + " " + K(replay[FirstPerson]) + " " + K(replay[Trajectory]) + " " + K(replay[Free]) +
-                   " or " + K(replay[View]) + " view, " + K(replay[Restart]) + " from the start, Esc stops. " +
-                   "Free view: " + K(fly[0]) + " " + K(fly[1]) + " " + K(fly[2]) + " " + K(fly[3]) + " fly, " +
-                   K(fly[4]) + " / " + K(fly[5]) + " down / up, hold " + K(fly[6]) + " to look.";
-        }
+        /// The key row's items after ESC DONE (mock rp): pause, 5 s, 1 s, a frame, the speed, the cursor; FLY's three in the free view.
+        public const int ItemPause = 0, ItemFive = 1, ItemOne = 2, ItemFrame = 3, ItemSpeed = 4, ItemCursor = 5,
+                         ItemFly = 6, ItemUpDown = 7, ItemFast = 8, Items = 9;
+        public static readonly string[] Words = { "PAUSE", "5 S", "1 S", "FRAME", "SPEED", "CURSOR", "FLY", "DOWN / UP", "FAST" };
+        public const string PlayWord = "PLAY";
 
-        /// The notice when the replay camera starts, from the bound keys (`replay` as Hint's).
-        public static string Notice(string[] replay)
-        {
-            return "Replay camera: click the bar at the bottom, or " + K(replay[Pause]) + " play / pause, " +
-                   K(replay[Back]) + " / " + K(replay[Forward]) + " seek, Esc stops.";
-        }
+        /// The bar's words with their keys (mock rp): SPLITS / INPUTS / ACTIONS, then the views.
+        public static readonly string[] ShowWords = { "SPLITS", "INPUTS", "ACTIONS" };
+        public static readonly string[] ViewWords = { "CHASE", "FIRST PERSON", "TRAJECTORY", "FREE" };
 
-        /// The Runs tab's replay camera help, from the bound keys (`replay` as Hint's; `fly` as
-        /// Hint's, then fast at 7).
+        /// The Runs tab's replay camera help, from the bound keys (`replay` by the constants
+        /// above; `fly`: forward, left, back, right, down, up, fast).
         public static string Help(string[] replay, string[] fly)
         {
             return "Plays the comparison run back and follows its ghost (a recording made here: Recordings, above). " +
                    "Close this window to use the keys: " + K(replay[Pause]) + " play / pause, " +
-                   K(replay[Back]) + " / " + K(replay[Forward]) + " 1 s back / on (" + K(replay[Back5]) + " / " + K(replay[Forward5]) + " 5 s), " +
-                   K(replay[FrameBack]) + " and " + K(replay[FrameForward]) + " one frame while paused, " +
+                   K(replay[Back5]) + " / " + K(replay[Forward5]) + " 5 s back / on (" + K(replay[Back]) + " / " + K(replay[Forward]) + " 1 s), " +
+                   K(replay[FrameBack]) + " and " + K(replay[FrameForward]) + " one frame, " +
                    K(replay[Faster]) + " / " + K(replay[Slower]) + " faster / slower, " +
-                   K(replay[Chase]) + " chase, " + K(replay[FirstPerson]) + " first person, " + K(replay[Trajectory]) + " trajectory, " +
-                   K(replay[Free]) + " free (" + K(replay[View]) + " cycles), " + K(replay[Restart]) + " from the start, Esc stops. " +
-                   "Free: " + K(fly[0]) + " " + K(fly[1]) + " " + K(fly[2]) + " " + K(fly[3]) + " fly, " +
-                   K(fly[4]) + " / " + K(fly[5]) + " down / up, " + K(fly[7]) + " faster, hold " + K(fly[6]) + " to look. " +
+                   K(replay[View]) + " the next view, " + K(replay[Splits]) + " / " + K(replay[Inputs]) + " / " + K(replay[Actions]) +
+                   " the splits, inputs and actions, " + K(replay[Cursor]) + " frees the cursor for the bar, " +
+                   K(replay[Restart]) + " from the start, Esc stops. " +
+                   "Free view: " + K(fly[0]) + " " + K(fly[1]) + " " + K(fly[2]) + " " + K(fly[3]) + " fly, " +
+                   K(fly[4]) + " / " + K(fly[5]) + " down / up, " + K(fly[6]) + " faster. " +
                    "First person shows where the runner looked, with their arms and held item, for runs recorded from this version on; older runs face where they moved.";
         }
 

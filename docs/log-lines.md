@@ -677,6 +677,7 @@ Meaning: The Debug view's free camera: which camera it flies and what it moved.
 Written by DebugViewModule.cs; info.
 
 - info `<_freeCam.LastReport>` *(declared)*
+- info `Freecam: off (Esc).`
 
 ## `Fresh slate`
 
@@ -1884,10 +1885,9 @@ Written by PracticeRunModule.Camera.cs, PracticeRunModule.ReplayBar.cs; info / w
 - info `Replay camera: off - <why>, at <..> s.`
 - info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>.`
 - info `Replay camera: view <..>.`
-- info `Replay camera: bar <..> at <..> s.`
+- info `Replay camera: <..> <..>.`
 - info `Replay camera: bar seek to <..> s.`
-- info `Replay camera: bar speed x<..>.`
-- info `Replay camera: bar step <..> s, at <..> s.`
+- info `Replay camera: cursor <..>.`
 
 ## `Restart`
 

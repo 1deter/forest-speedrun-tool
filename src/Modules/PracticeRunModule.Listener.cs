@@ -190,9 +190,7 @@ namespace ForestOverlay.Modules
             DrawLineMarkDots();
             DrawLineMarkLabels();
             DrawExtraLineLabels();
-            Matrix4x4 outer = Host.Hud.Settings.BeginScaled();
-            try { DrawReplayBar(); }
-            finally { GUI.matrix = outer; }
+            DrawReplayBar();   // at identity, in screen pixels (T-0783)
         }
     }
 }

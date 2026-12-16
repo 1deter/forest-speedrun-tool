@@ -198,7 +198,8 @@ namespace ForestOverlay.Modules
                 if (!_fullSaid)
                 {
                     _fullSaid = true;
-                    Ctx.Notice.Show("Paint is full (" + PaintSet.MaxDots + " dots). Erase or clear some first.", 5f);
+                    // mock T-0712-modes.html pf: the key opens Settings, where PAINT's MARKS clear it
+                    Ctx.Notice.ShowGo(NoticeKind.NotDone, "PAINT FULL", "clear some first", SettingsModule.TabId, "SETTINGS");
                 }
                 return;
             }
@@ -343,32 +344,20 @@ namespace ForestOverlay.Modules
             }
         }
 
-        private static readonly Color CrossShade = new Color(0f, 0f, 0f, 0.75f);
-
-        /// The aiming cross in the middle of the screen while a paint key is
-        /// held: the paint colour (white for erase), a dark edge around it.
+        /// While a paint key is held the crosshair is a dot in the paint colour (white for
+        /// erase) with a 1 px black ring (T-0783, mock T-0712-modes.html pt: paint is a held
+        /// key in play, not a mode - no title, no key row).
         public override void DrawScreen()
         {
             if (_cross == 0 || Event.current.type != EventType.Repaint) return;
-            float cx = Mathf.Round(Screen.width * 0.5f), cy = Mathf.Round(Screen.height * 0.5f);
-            const float arm = 7f, thick = 2f, gap = 2f;
-
-            Color old = GUI.color;
-            GUI.color = CrossShade;
-            CrossBars(cx, cy, arm + 2f, thick + 2f, gap - 1f);
-            GUI.color = _cross == 1 ? (Color)Palette[Colour] : Color.white;
-            CrossBars(cx, cy, arm, thick, gap);
-            GUI.color = old;
-        }
-
-        private static void CrossBars(float cx, float cy, float arm, float thick, float gap)
-        {
-            Texture2D t = Texture2D.whiteTexture;
-            float h = thick * 0.5f;
-            WinPx.DrawTexture(new Rect(cx - gap - arm, cy - h, arm, thick), t);   // left
-            WinPx.DrawTexture(new Rect(cx + gap, cy - h, arm, thick), t);         // right
-            WinPx.DrawTexture(new Rect(cx - h, cy - gap - arm, thick, arm), t);   // up
-            WinPx.DrawTexture(new Rect(cx - h, cy + gap, thick, arm), t);         // down
+            Matrix4x4 m = GUI.matrix;
+            GUI.matrix = Matrix4x4.identity;
+            try
+            {
+                ModeHud.Sync();
+                ModeHud.Dot(_cross == 1 ? (Color)Palette[Colour] : Color.white, 14f);
+            }
+            finally { GUI.matrix = m; }
         }
 
         public override void Shutdown()

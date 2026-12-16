@@ -52,6 +52,11 @@ namespace ForestOverlay.Modules
             public GUIContent Label;
             public GUIContent Action;    // the game's action in small text (null: none)
             public bool Down;            // held this frame
+            // A replay (T-0783): the game's actions the key stands for (resolved once), and
+            // whether the watched run ever pressed one of them (a cell it never pressed hides).
+            public int[] Acts, Signs;
+            public int ActN = -1;
+            public bool Unused;
             public Rect Rect;            // as last drawn (virtual pixels)
             public int FitSize, NameFitSize;
         }
@@ -231,6 +236,7 @@ namespace ForestOverlay.Modules
             bool live = editing || !Cursor.visible;
             if (_capturing) CaptureKey();
             TrackEditorClicks(editing);
+            if (!editing && ReplayInputs()) return;
             for (int i = 0; i < _cells.Count; i++)
             {
                 Cell c = _cells[i];
@@ -240,6 +246,43 @@ namespace ForestOverlay.Modules
                 c.Down = down;
             }
         }
+
+        // In a replay (T-0783; ui-pass *For the builders*: "the input overlay shows only the
+        // inputs the recorded run pressed, in the viewer's Edit HUD look"): each key lights when
+        // the watched run held the game action that key stands for (GameActions.ReplayHeld, set by
+        // the replay), and a key whose actions the run never pressed is not drawn. False when no
+        // replay plays its keys (then the raw keys as always).
+        private bool ReplayInputs()
+        {
+            Func<int, int, bool> held = GameActions.ReplayHeld;
+            if (held == null || Ctx.Replay == null || !Ctx.Replay.On) { _replayCells = false; return false; }
+            GameActions.Ensure(Ctx.Log);
+            if (!GameActions.Ready) return false;
+            Func<int, int, bool> pressed = GameActions.ReplayPressed;
+            for (int i = 0; i < _cells.Count; i++)
+            {
+                Cell c = _cells[i];
+                if (c.ActN < 0)
+                {
+                    // once per cell (its key does not change while the list does not)
+                    c.Acts = new int[InputActionTable.MaxPerKey];
+                    c.Signs = new int[InputActionTable.MaxPerKey];
+                    c.ActN = Math.Max(0, GameActions.Table.Resolve(c.Spot.Key, c.Acts, c.Signs));
+                }
+                bool down = false, used = false;
+                for (int j = 0; j < c.ActN; j++)
+                {
+                    if (held(c.Acts[j], c.Signs[j])) down = true;
+                    if (pressed == null || pressed(c.Acts[j], c.Signs[j])) used = true;
+                }
+                c.Down = down;
+                c.Unused = !used;
+            }
+            _replayCells = true;
+            return true;
+        }
+
+        private bool _replayCells;
 
         // The sliders' values land in the config after a pause, in one save.
         private void WritePending()
@@ -461,7 +504,10 @@ namespace ForestOverlay.Modules
             if (_on == null || !_on.Value) return;
             bool editing = Editing;
             if (!editing) EndGestures();
-            if (!editing && Cursor.visible) return;   // a menu's cursor hides the block
+            // A replay's INPUTS off hides it (T-0783, Core/ReplayShow); a replay's freed cursor does not.
+            bool replay = Ctx.Replay != null && Ctx.Replay.On;
+            if (!editing && replay && !Ctx.Replay.Inputs) return;
+            if (!editing && Cursor.visible && !replay) return;   // a menu's cursor hides the block
             EnsureBuilt();
             if (_cells.Count == 0) { _blockRect = new Rect(); return; }
             bool picked = editing && Host.Hud.Widgets.IsPicked(this);
@@ -499,6 +545,7 @@ namespace ForestOverlay.Modules
                 {
                     Cell c = _cells[i];
                     if (onlyDown && !c.Down) continue;   // vanish: nothing on screen while not pressed
+                    if (_replayCells && !editing && c.Unused) continue;   // a replay: only what the run pressed
                     DrawKey(c, scale, colour);
                 }
                 GUI.color = before;

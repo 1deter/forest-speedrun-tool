@@ -69,6 +69,8 @@ namespace ForestOverlay.Core
         public NetworkSwitches Network;
         /// KEY HINTS (Settings > GENERAL, T-0783): each in-world mode's keys on screen or not.
         public KeyHints KeyHints;
+        /// A replay's SPLITS / INPUTS / ACTIONS (T-0783): set by the replay, read by the timer and the input overlay.
+        public ReplayShow Replay = new ReplayShow();
         public string ConfigDirectory;
 
         /// This session's log copy and the kept previous ones.

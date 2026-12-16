@@ -111,7 +111,7 @@ namespace ForestOverlay.Tests
         [InlineData("zone.place", true, KeyPage.ZoneEditor)]   // the modes' groups (T-0776)
         [InlineData("zone.done", true, KeyPage.ZoneEditor)]    // Enter leaves: a bind too (T-0776 review)
         [InlineData("replay.restart", true, KeyPage.Replay)]
-        [InlineData("fly.look", true, KeyPage.Fly)]
+        [InlineData("fly.slow", true, KeyPage.Fly)]
         public void EveryKeyHasItsGroup(string id, bool practice, int group)
         {
             Assert.Equal(group, KeyPage.Of(id, practice));
@@ -144,7 +144,7 @@ namespace ForestOverlay.Tests
             Assert.Equal("Remove zone", KeyPage.Label("zone.remove", "Zone editor: remove the picked checkpoint"));
             Assert.Equal("Done", KeyPage.Label("zone.done", "Zone editor: done (leave)"));
             Assert.Equal("From the start", KeyPage.Label("replay.restart", "Replay: from the start"));
-            Assert.Equal("Look", KeyPage.Label("fly.look", "Fly: hold to look"));
+            Assert.Equal("Slow", KeyPage.Label("fly.slow", "Fly: slow (hold)"));
         }
 
         [Theory]

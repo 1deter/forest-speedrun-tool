@@ -90,8 +90,8 @@ namespace ForestOverlay.Data
             "panel.main", "ui.toggleAll", "ui.toggleInfo", "panel.search",
             "zone.place", "zone.undo", "zone.turnLeft", "zone.turnRight", "zone.next", "zone.prev", "zone.grid", "zone.remove", "zone.done",
             "replay.pause", "replay.back", "replay.forward", "replay.back5", "replay.forward5", "replay.frameBack", "replay.frameForward",
-            "replay.slower", "replay.faster", "replay.view", "replay.chase", "replay.firstPerson", "replay.trajectory", "replay.free", "replay.restart",
-            "fly.forward", "fly.back", "fly.left", "fly.right", "fly.down", "fly.up", "fly.fast", "fly.slow", "fly.look",
+            "replay.slower", "replay.faster", "replay.view", "replay.splits", "replay.inputs", "replay.actions", "replay.cursor", "replay.restart",
+            "fly.forward", "fly.back", "fly.left", "fly.right", "fly.down", "fly.up", "fly.fast", "fly.slow",
         };
         private static readonly string[] LabelTexts =
         {
@@ -103,8 +103,8 @@ namespace ForestOverlay.Data
             "Open Forest Overlay", "Hide / show the HUD", "Hide / show the values", "Search",
             "Place", "Undo click", "Turn grid left", "Turn grid right", "Next zone", "Previous zone", "Grid size", "Remove zone", "Done",
             "Pause", "Back 1 s", "Forward 1 s", "Back 5 s", "Forward 5 s", "Back a frame", "Forward a frame",
-            "Slower", "Faster", "View", "Chase view", "First person view", "Trajectory view", "Free view", "From the start",
-            "Forward", "Back", "Left", "Right", "Down", "Up", "Fast", "Slow", "Look",
+            "Slower", "Faster", "Next view", "Splits", "Inputs", "Actions", "Cursor", "From the start",
+            "Forward", "Back", "Left", "Right", "Down", "Up", "Fast", "Slow",
         };
 
         /// The row's words: short, a key's description otherwise; an

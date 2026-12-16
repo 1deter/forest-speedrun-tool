@@ -516,17 +516,19 @@ namespace ForestOverlay.Game
     /// FreeCamBehaviour the reader.
     public static class FlyKeys
     {
-        public const int Forward = 0, Back = 1, Left = 2, Right = 3, Down = 4, Up = 5, Fast = 6, Slow = 7, Look = 8;
+        // fly.look (hold the right mouse button to look in the replay's free view) went in
+        // T-0783: the replay's mouse looks while its cursor is locked, RIGHT CLICK frees it.
+        public const int Forward = 0, Back = 1, Left = 2, Right = 3, Down = 4, Up = 5, Fast = 6, Slow = 7, Count = 8;
 
         private static readonly string[] Ids =
-            { "fly.forward", "fly.back", "fly.left", "fly.right", "fly.down", "fly.up", "fly.fast", "fly.slow", "fly.look" };
+            { "fly.forward", "fly.back", "fly.left", "fly.right", "fly.down", "fly.up", "fly.fast", "fly.slow" };
         private static readonly KeyCode[] Keys =
-            { KeyCode.W, KeyCode.S, KeyCode.A, KeyCode.D, KeyCode.Q, KeyCode.E, KeyCode.LeftShift, KeyCode.LeftControl, KeyCode.Mouse1 };
-        private static readonly KeyCode[] NoHeld = new KeyCode[9];
+            { KeyCode.W, KeyCode.S, KeyCode.A, KeyCode.D, KeyCode.Q, KeyCode.E, KeyCode.LeftShift, KeyCode.LeftControl };
+        private static readonly KeyCode[] NoHeld = new KeyCode[Count];
         private static readonly string[] Descriptions =
         {
             "Fly: forward", "Fly: back", "Fly: left", "Fly: right", "Fly: down", "Fly: up",
-            "Fly: fast (hold)", "Fly: slow (hold)", "Fly: hold to look (the replay's free view)",
+            "Fly: fast (hold)", "Fly: slow (hold)",
         };
 
         /// A module's own reader of the fly keys; Register it in RegisterHotkeys.
@@ -565,9 +567,9 @@ namespace ForestOverlay.Game
         /// pointing at buttons and the keys are typing into fields.
         public bool InputEnabled = true;
 
-        /// The mouse turns the view only while the right button is held: the
-        /// replay camera's free view, whose bar keeps the cursor for clicks.
-        public bool LookOnRightMouse;
+        /// The mouse does not turn the view (the replay's free view while its cursor is
+        /// free for the bar, T-0783).
+        public bool LookOff;
 
         public bool Active { get { return _camera != null; } }
 
@@ -699,7 +701,6 @@ namespace ForestOverlay.Game
                 case FlyKeys.Up: return Input.GetKey(KeyCode.E);
                 case FlyKeys.Fast: return Input.GetKey(KeyCode.LeftShift);
                 case FlyKeys.Slow: return Input.GetKey(KeyCode.LeftControl);
-                case FlyKeys.Look: return Input.GetMouseButton(1);
             }
             return false;
         }
@@ -711,7 +712,7 @@ namespace ForestOverlay.Game
                 if (_camera == null) return;
                 if (!InputEnabled) return;
 
-                if (!LookOnRightMouse || Key(FlyKeys.Look))
+                if (!LookOff)
                 {
                     _yaw += Input.GetAxis("Mouse X") * LookSensitivity;
                     _pitch -= Input.GetAxis("Mouse Y") * LookSensitivity;

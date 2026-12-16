@@ -879,7 +879,7 @@ namespace ForestOverlay.Modules
 
         // The timer's own sizes (the shared Styles stay the replay bar's and
         // the line marks'): rebuilt when the colours change.
-        private GUIStyle _tTitle, _tTitleR, _tVsR, _tAbortedR, _tVs, _tAborted, _tCount, _tName, _tNameDim, _tCell, _tCellDim, _tHeading, _tLineLabel, _tLineValue, _tLinePrevious;
+        private GUIStyle _tTitle, _tTitleR, _tVsR, _tAbortedR, _tVs, _tAborted, _tCount, _tName, _tNameDim, _tCell, _tCellDim, _tHeading, _tHeadingL, _tLineLabel, _tLineValue, _tLinePrevious;
         private GUIStyle[] _tColour, _tColourDim;
         private int _tStylesFor = -1;
         private static readonly Color AbortRed = new Color(1f, 0.3f, 0.25f, 1f);
@@ -915,6 +915,8 @@ namespace ForestOverlay.Modules
             _tCellDim = Faded(_tCell);
             _tHeading = UiKit.Style(_tCount);
             _tHeading.fontSize = 12;
+            _tHeadingL = UiKit.Style(_tHeading);
+            _tHeadingL.alignment = TextAnchor.MiddleLeft;
             _tLineLabel = UiKit.Style(_tVs);
             _tLineValue = UiKit.Style(Styles.Cell);
             _tLineValue.fontSize = 14;
@@ -1137,6 +1139,8 @@ namespace ForestOverlay.Modules
         {
             bool editing = HudEditing;
             if (!editing && _resizeMode != 0) EndResize();   // the edit ended mid-gesture
+            // A replay's SPLITS off hides the panel (T-0783, Core/ReplayShow).
+            if (!editing && Ctx.Replay != null && Ctx.Replay.HidesSplits) { if (_dragging) EndDrag(); return; }
 
             // The results panel has the splits in it and used to be drawn
             // over this panel (author, 2026-10-05): this one steps aside
@@ -1542,21 +1546,28 @@ namespace ForestOverlay.Modules
             int shown = TimerLayout.Shown(maxRows, total);
             bool windowed = shown < total;
 
+            // A replay's timer (T-0783, mock T-0712-modes.html rp): no title, no VS line and
+            // no big clock; the comparison heads the name column, the column headings always on.
+            bool replay = ReplayForm;
             // The category, the comparison (or ABORTED) under it, n / total while cut.
-            if (draw)
+            if (replay) { }
+            else if (draw)
             {
                 CrispText.Label(new Rect(ix, y, iw, TitleH), _catTitle, compact ? _tTitleR : _tTitle);
                 if (windowed && !compact) CrispText.Label(new Rect(ix, y, iw, TitleH), _countText, _tCount);
             }
-            y += TitleH;
-            if (draw)
+            if (!replay) y += TitleH;
+            if (draw && !replay)
             {
                 GUIStyle vs = _aborted ? (compact ? _tAbortedR : _tAborted) : (compact ? _tVsR : _tVs);
                 CrispText.Label(new Rect(ix, y, iw, VsH), _aborted ? AbortedText : _vsText, vs);
                 if (windowed && compact) CrispText.Label(new Rect(ix, y, iw, VsH), _countText, _tVs);
             }
-            y += VsH + 6f;
-            if (draw && !compact) Band(new Rect(x, y - 3f, w, 1f), SeparatorColour);
+            if (!replay)
+            {
+                y += VsH + 6f;
+                if (draw && !compact) Band(new Rect(x, y - 3f, w, 1f), SeparatorColour);
+            }
 
             int cols = 0;
             for (int c = 0; c < ColCount; c++) if (ColShown(c)) cols++;
@@ -1566,10 +1577,11 @@ namespace ForestOverlay.Modules
             float nameW = Mathf.Max(40f, iw - cols * colW);
             float cellsX = ix + iw - cols * colW;
 
-            if (_headingsCfg.Value && cols > 0)
+            if ((_headingsCfg.Value || replay) && cols > 0)
             {
                 if (draw)
                 {
+                    if (replay) CrispText.Label(new Rect(ix, y, nameW, HeadingH), _vsText, _tHeadingL);
                     float cx = cellsX;
                     for (int c = 0; c < ColCount; c++)
                     {
@@ -1593,13 +1605,14 @@ namespace ForestOverlay.Modules
                 }
                 if (draw && r >= 0 && r < total) DrawTimerRow(r, x, w, ix, iw, y, nameW, cellsX, colW, look);
                 y += RowH;
+                if (replay && Ctx.Replay.Actions && r >= 0 && r < total) y = ActionLines(r, total, ix, iw, y, draw);
             }
             // Edit mode: the rows the setting has room for but this run does
             // not fill stay empty, so the bottom edge shows the setting.
             if (HudEditing && maxRows > shown) y += (maxRows - shown) * RowH;
 
             // LiveSplit's order: the splits, the timer, then the summary lines.
-            if (TimerInPanel)
+            if (TimerInPanel && !replay)
             {
                 if (draw) DrawTimer(ix, y, iw);
                 y += TimerH;
@@ -1671,6 +1684,49 @@ namespace ForestOverlay.Modules
                 }
             }
             return y + 6f - y0;
+        }
+
+        // A replay's actions under their split (T-0783, mock ra): the watched run's merged
+        // actions up to its clock, at most ActionsPerSplit a split, the latest kept; the
+        // name left, its time right, in the summary lines' look.
+        private const int ActionsPerSplit = 4;
+        private readonly List<ReplayActions.Group> _rActions = new List<ReplayActions.Group>();
+        private Attempt _rActionsFor;
+        private int _rActionsCount = -1;
+        private readonly GUIContent _rActionName = new GUIContent(""), _rActionTime = new GUIContent("");
+
+        private float ActionLines(int r, int rows, float ix, float iw, float y, bool draw)
+        {
+            Attempt a = ReferenceAttempt;
+            if (a == null) return y;
+            int count = a.Events != null ? a.Events.Count : 0;
+            if (!ReferenceEquals(a, _rActionsFor) || count != _rActionsCount)
+            {
+                _rActionsFor = a;
+                _rActionsCount = count;
+                ReplayActions.Merge(a.Events, _rActions);
+            }
+            int first;
+            int n = ReplayActions.OfSplit(_rActions, a.Splits, rows, r, _l.WatchClock, ActionsPerSplit, out first);
+            for (int i = 0; i < n; i++)
+            {
+                if (draw)
+                {
+                    ReplayActions.Group g = _rActions[first + i];
+                    _rActionName.text = g.Plain;      // strings kept in the group: nothing allocated
+                    _rActionTime.text = g.TimeText;
+                    CrispText.Label(new Rect(ix + 12f, y, iw - 102f, LineH), _rActionName, _tLineLabel);
+                    CrispText.Label(new Rect(ix, y, iw, LineH), _rActionTime, _tLineValue);
+                }
+                y += LineH;
+            }
+            return y;
+        }
+
+        /// The timer as a replay shows it (T-0783): watching the comparison, not laying the HUD out.
+        private bool ReplayForm
+        {
+            get { return Ctx.Replay != null && Ctx.Replay.On && _l.WatchingComparison && !HudEditing; }
         }
 
         private CollectiblesModule _hundred;
