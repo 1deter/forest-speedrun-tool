@@ -584,22 +584,28 @@ namespace ForestOverlay.Modules
                 GUI.enabled = linesWas;
             }
 
+            // Keep or cut (author, 2026-12-16, T-0782): the speed graph is later, free recordings and
+            // the replay bar's values chooser are cut from the 1.0 UI - the code stays, the Dev
+            // build still shows them; a replay's bar keeps the stored values (default Basic).
+#if DEV
             if (UiKit.Section(0f, ref y, cw, "runs.graph", TextGraph, null, TipGraph, false))
                 y = DrawGraphSection(y, cw);
 
             if (UiKit.Section(0f, ref y, cw, "runs.recordings", TextRecordings, RecorderSummary, TipRecordings, false))
                 y = DrawRecorderSection(y, cw);
+#endif
 
             if (UiKit.Section(0f, ref y, cw, "runs.replay", TextReplay, null, TipReplay, false))
             {
                 y = DrawGhostOptions(y, cw);
                 y = DrawReplayOptions(y, cw);
                 y = DrawCameraSection(y, cw);
+#if DEV
                 y = DrawValueChooser(y, cw);
+#endif
             }
 
-            // The upload and problem-report folds moved to Settings > General (T-0748); the held-reports offer stays.
-            if (_runsTab != null) y = _runsTab.DrawProblemOffer(y, cw);
+            // The held problem reports are one notice and one row on Settings > GENERAL (T-0782).
 
             // the open list (category, runner, LiveSplit) over everything, last (T-0512)
             float vt = _pageFrame.ViewTop, vb = _pageFrame.ViewTop + viewH;

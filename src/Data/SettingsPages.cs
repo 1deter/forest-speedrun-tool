@@ -68,6 +68,18 @@ namespace ForestOverlay.Data
             return Other;
         }
 
+        /// A key cut from the 1.0 UI with its feature (author, 2026-12-16, T-0782 keep or cut): free
+        /// recordings' Record / done. No key by default; its row shows only while a key is bound
+        /// (a runner who bound it sees it and can clear it).
+        public static bool IsCut(string id) { return string.Equals(id, "rec.toggle", StringComparison.Ordinal); }
+
+        /// The row's group with the key's bind known: a cut key with no key has no row.
+        public static int Of(string id, bool practice, bool bound)
+        {
+            if (!bound && IsCut(id)) return None;
+            return Of(id, practice);
+        }
+
         private static readonly string[] LabelIds =
         {
             "run.startNewGame", "run.abort", "run.manualSplit", "run.cycleComparison", "run.closeResults",

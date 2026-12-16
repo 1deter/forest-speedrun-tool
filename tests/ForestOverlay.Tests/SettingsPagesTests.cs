@@ -18,6 +18,17 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ACutKeyHasARowOnlyWhileBound()
+        {
+            // T-0782: free recordings are out of the 1.0 UI; a runner who bound the key still sees it
+            Assert.True(KeyPage.IsCut("rec.toggle"));
+            Assert.Equal(KeyPage.None, KeyPage.Of("rec.toggle", true, false));
+            Assert.Equal(KeyPage.PracticeRuns, KeyPage.Of("rec.toggle", true, true));
+            Assert.False(KeyPage.IsCut("practice.saveSpot"));
+            Assert.Equal(KeyPage.PracticeRuns, KeyPage.Of("practice.saveSpot", true, false));
+        }
+
+        [Fact]
         public void TwoRowsOnOneKeyBothClashAndNoneNeverClashes()
         {
             int[] keys = { 283, 0, 47, 283, 0, 48, 47 };
