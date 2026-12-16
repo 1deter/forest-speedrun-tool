@@ -22,7 +22,10 @@ namespace ForestOverlay.Modules
     //   - the open list in place under its row (Core/Dropdown.Draw, the one
     //     list form: typing on the value, 8 rows, one row per wheel step, the
     //     flat bar); the game's rows cannot move down, so the list lies over
-    //     them on the menu's black.
+    //     them on the menu's black; a list that would run off the screen's
+    //     bottom opens upward (Dropdown.CoverBottom, I-0207);
+    //   - a row lit in the hover yellow under the pointer or the keys / pad
+    //     (I-0208); a click anywhere on the lit row acts.
     // The slider rows stay the game's (no UISlider member is confirmed yet:
     // tasks/notes/T-0780.md). A pick sets the game's own value, exactly as an
     // arrow would. Sets nothing the arrows could not: Core, both files.
@@ -160,6 +163,8 @@ namespace ForestOverlay.Modules
             bool repaint = e.type == EventType.Repaint;
             bool listOpen = _dd.IsOpen;
             Vector2 m = WinPx.Mouse;
+            // the row the keys / pad are on is lit as the pointer lights one: the hover yellow, no outline (I-0208)
+            int keyRow = repaint && !listOpen ? OptionMenus.KeyRow() : -1;
             for (int i = 0; repaint && i < n; i++)
             {
                 Rect px;
@@ -171,7 +176,7 @@ namespace ForestOverlay.Modules
                 Rect box;
                 if (!OptionMenus.BoxOf(i, out box)) continue;
                 float boxW = box.width / k;
-                bool hover = !listOpen && r.Contains(m);
+                bool hover = !listOpen && (r.Contains(m) || i == keyRow);
                 int count = OptionMenus.ChoiceCount(i);
                 if (OptionMenus.Swatch(i))
                 {
@@ -188,9 +193,11 @@ namespace ForestOverlay.Modules
             Rect op;
             if (!OptionMenus.RowOf(_row, out op)) return;
             Rect row = new Rect(op.x / k, op.y / k, op.width / k, op.height / k);
-            // the game's rows below cannot move down: the list lies over them on the menu's black
+            // the game's rows below cannot move down: the list lies over them on the menu's black; one
+            // that would run off the screen's bottom opens upward over the rows above (I-0207)
+            _dd.CoverBottom = Screen.height / k;
             float lh = _dd.ListHeight;
-            if (repaint && lh > 0f) MenuRows.Fill(new Rect(row.x - 8f, row.yMax, row.width + 8f, lh), ListBack);
+            if (repaint && lh > 0f) MenuRows.Fill(new Rect(row.x - 8f, _dd.ListTop(row), row.width + 8f, lh), ListBack);
             int picked = _dd.Draw(row, OptionMenus.Index(_row), "");
             if (picked >= 0) Picked(picked);
             else if (!_dd.IsOpen) _row = -1;

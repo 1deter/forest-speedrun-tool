@@ -19,6 +19,9 @@ namespace ForestOverlay.Game
     // each draw): the BG sprite (its collider stays on), the value label
     // PopupLABEL_SWITCH and the Bwd / Fwd arrow textures; they come back
     // when the module stops drawing, the menu closes or on Uninstall.
+    // The arrows' colliders stay on (no collider member of theirs is
+    // confirmed): a press where a switched-off arrow is, is taken and
+    // does nothing (OnHiddenArrow).
     // NOT YET PROVED LIVE (forest-tester): that a disabled NGUI widget
     // stops drawing and the game re-enables none of them.
     // The slider rows (UISlider) are left to the game: no member of theirs
@@ -31,7 +34,8 @@ namespace ForestOverlay.Game
     // is its child "BG" (a UISprite): its worldCorners through the UI
     // camera give the screen rect.
     //
-    // OPEN: a press on a row's box, or Enter on the row the pointer or
+    // OPEN: a press anywhere on a row as it is lit (RowOf: its name to
+    // its right edge), or Enter on the row the pointer or
     // the key navigation is on, read in the UICamera.Update prefix
     // (Game/MenuShield calls PressBeforeUi first), so the game never sees
     // that press: a two-choice row flips on the spot, the others ask the
@@ -599,7 +603,7 @@ namespace ForestOverlay.Game
             return true;
         }
 
-        /// The row a point (IMGUI pixels) is on, -1 for none.
+        /// The row a point (IMGUI pixels) is on (from its name to its right edge, as it is lit), -1 for none.
         public static int RowAt(float px, float py)
         {
             EnsureRows();
@@ -607,18 +611,25 @@ namespace ForestOverlay.Game
             for (int i = 0; i < n; i++)
             {
                 Rect b;
-                bool ok = BoxOf(i, out b);
+                bool ok = RowOf(i, out b);   // the whole lit row, its name label too (as the module lights it)
                 _on[i] = ok; _x[i] = b.x; _y[i] = b.y; _w[i] = b.width; _h[i] = b.height;
             }
             return OptionRows.RowAt(_x, _y, _w, _h, _on, n, px, py);
         }
 
         /// The row the key navigation (or the pointer) is on, -1 for none (unproved over the bridge: a miss only means Enter does nothing).
-        private static int FocusedRow()
+        private static int FocusedRow() { return Focus(2); }
+
+        /// The row the key / pad navigation is on (UICamera.selectedObject), -1 for none: the module lights
+        /// it as the pointer would (I-0208). Once per repaint, no allocation.
+        public static int KeyRow() { return _menu == null ? -1 : Focus(1); }
+
+        // tries = 1: the key focus only; 2: then the pointer when the key focus is on nothing
+        private static int Focus(int tries)
         {
             try
             {
-                for (int k = 0; k < 2; k++)
+                for (int k = 0; k < tries; k++)
                 {
                     MemberInfo m = k == 0 ? _selected : _hovered;
                     if (m == null) continue;
@@ -656,7 +667,10 @@ namespace ForestOverlay.Game
             {
                 EnsureRows();
                 if (Rows.Count == 0) return false;
-                int i = press ? RowAt(UnityEngine.Input.mousePosition.x, Screen.height - UnityEngine.Input.mousePosition.y) : FocusedRow();
+                float mx = UnityEngine.Input.mousePosition.x, my = Screen.height - UnityEngine.Input.mousePosition.y;
+                int i = press ? RowAt(mx, my) : FocusedRow();
+                // a press where a switched-off arrow is does nothing: its collider is still the game's (T-0780)
+                if (i < 0 && press) return OnHiddenArrow(mx, my);
                 if (i < 0 || !Shown(i)) return false;
                 List<string> items = Items(i);
                 if (items == null || items.Count < 2) return false;
@@ -665,6 +679,20 @@ namespace ForestOverlay.Game
                 return true;
             }
             catch (Exception ex) { _log.LogWarning("OptionMenus: could not open a row: " + ex.Message); return false; }
+        }
+
+        // True when (px, py) is on the < or > of a row whose arrows are switched off now.
+        private static bool OnHiddenArrow(float px, float py)
+        {
+            Vector2 p = new Vector2(px, py);
+            for (int i = 0; i < Rows.Count; i++)
+            {
+                Behaviour b = Rows[i].Bwd as Behaviour, f = Rows[i].Fwd as Behaviour;
+                if (b == null || f == null || b.enabled || f.enabled) continue;
+                Rect br, fr;
+                if (ArrowsOf(i, out br, out fr) && (br.Contains(p) || fr.Contains(p))) return true;
+            }
+            return false;
         }
 
         /// The row waiting for its list (set by PressBeforeUi); read once.

@@ -114,6 +114,18 @@ namespace ForestOverlay.Data
             return Math.Max(t, viewTop + 4f);
         }
 
+        /// The top of an in-place list that lies over the rows below its row (the game's option
+        /// rows, T-0780; I-0207): under the row when it fits above viewBottom, else over the row
+        /// (it opens upward) when that fits below viewTop, else as FitTop keeps it inside the view.
+        public static float CoverTop(float rowTop, float rowH, float listH, float viewTop, float viewBottom)
+        {
+            float below = rowTop + rowH;
+            if (below + listH <= viewBottom) return below;
+            float above = rowTop - listH;
+            if (above >= viewTop) return above;
+            return FitTop(below, listH, viewTop, viewBottom);
+        }
+
         /// The item indexes the open panel lists under the pick, in order.
         public static int OverRows(DropdownItem[] items, int selected, int[] rows)
         {

@@ -202,6 +202,18 @@ namespace ForestOverlay.Core
         private float _inW, _inWK = -1f;
         private int _inWSize;
 
+        /// A list that lies over the rows below instead of moving them down (the game's option rows,
+        /// T-0780): the view's bottom in the page's units, 0 = the list moves the page (the default).
+        /// Set, a list that would run past it opens upward over its row (DropdownMath.CoverTop, I-0207).
+        public float CoverBottom;
+
+        /// The open list's top for the row `row` (under it, or over it when it covers and would not fit).
+        public float ListTop(Rect row)
+        {
+            if (CoverBottom <= 0f) return row.yMax;
+            return DropdownMath.CoverTop(row.y, row.height, ListHeight, 0f, CoverBottom);
+        }
+
         /// The row's height with its open list under it: what the caller adds to its y.
         public float Height { get { return _rowRect.height + ListHeight; } }
 
@@ -348,7 +360,7 @@ namespace ForestOverlay.Core
             float h = _listRowH;
             int slots = _pick.Slots;
             bool scrolls = _pick.Scrolls;
-            float listTop = row.yMax;
+            float listTop = ListTop(row);
             Rect list = new Rect(row.x - BandPad, listTop, row.width + BandPad, slots * h);
             MenuRect = list;
             float barRoom = scrolls ? FlatBar.Width + 6f : 0f;

@@ -56,6 +56,18 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AnOptionListNearTheBottomOpensUpwardAndAlwaysFits()
+        {
+            // fits under its row: opens down
+            Assert.Equal(130f, DropdownMath.CoverTop(100f, 30f, 200f, 0f, 800f));
+            // the last row (GRAPHICS): would run off the bottom, opens upward over the rows above (I-0207)
+            Assert.Equal(500f, DropdownMath.CoverTop(700f, 30f, 200f, 0f, 800f));
+            // fits neither way: kept inside the view
+            float top = DropdownMath.CoverTop(300f, 30f, 700f, 0f, 800f);
+            Assert.True(top >= 0f && top + 700f <= 800f);
+        }
+
+        [Fact]
         public void TheDisplayRowIsWindowModeWithThreeNamedModesByIndex()
         {
             Assert.True(OptionRows.IsDisplayRow("Option - Fullscreen"));
