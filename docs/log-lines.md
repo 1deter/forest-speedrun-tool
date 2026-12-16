@@ -10,16 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-279 prefixes from 1214 log calls.
-
-## `ActionReaders`
-
-Meaning: The input overlay's game input watching which game script reads an action, to name the function performed: watching N actions, why the hook failed, or a reader the word table does not know yet (add it to Data/ActionFunctions).
-Written by ActionReaders.cs; info / warning.
-
-- info `ActionReaders: <..>`
-- warning `ActionReaders: <ex>`
-- info `ActionReaders: unnamed reader <key>`
+281 prefixes from 1263 log calls.
 
 ## `ActionRecorder`
 
@@ -529,6 +520,20 @@ Written by DumpModule.cs; error.
 
 - error `Dump failed: <ex>`
 
+## `Edit HUD`
+
+Meaning: Edit HUD's list (T-0743): an element (Timer, Finish screen, Inputs) or all the values ticked on / off from the list, the column's text size stepped, an element's page that threw and was closed back to the list, or a tracked item value (Values > +) added, removed or set to hide at 0 (T-0752).
+Written by HudWidgets.Items.cs, HudWidgets.Pages.cs; info / warning.
+
+- info `Edit HUD: item value <..> hide at 0 <..>.`
+- info `Edit HUD: item value <name> added.`
+- info `Edit HUD: item value <name> removed.`
+- info `Edit HUD: <_picked.ElementName.text> <..>.`
+- info `Edit HUD: <el.ElementName.text> <..>.`
+- info `Edit HUD: text size <..>.`
+- warning `Edit HUD: the <_picked.ElementName.text> page failed (<ex.Message>) - back to the list.`
+- info `Edit HUD: values <..>.`
+
 ## `ElevatorKeeper`
 
 Meaning: The endgame elevators after a Quick load: fields not found, capture or ride replay failed.
@@ -648,12 +653,36 @@ Written by DebugViewModule.cs; info.
 
 - info `Frame test: <..>.`
 
+## `Free timer`
+
+Meaning: The free (manual) timer in untimed play (T-0749): started, stopped, hidden, a split or an undo, by which key; hidden when a run or spot starts being timed, and its own keys refused meanwhile.
+Written by RunTimerModule.Free.cs, RunTimerModule.Splits.cs; info.
+
+- info `Free timer: <..> by the start / stop key.`
+- info `Free timer: <what> not taken, a run or spot is timed.`
+- info `Free timer: hidden, a run or spot is timed now.`
+- info `Free timer: last split taken back.`
+- info `Free timer: reset.`
+- info `Free timer: split <..> at <..>.`
+- info `Free timer: <..> by the show / hide key.`
+
 ## `Freecam`
 
 Meaning: The Debug view's free camera: which camera it flies and what it moved.
 Written by DebugViewModule.cs; info.
 
 - info `<_freeCam.LastReport>` *(declared)*
+
+## `Fresh slate`
+
+Meaning: the once-only reset on upgrade (T-0756): the HUD profile, the timer and finish screen back to the default look, the hotkeys and extra game bindings to their defaults; where the old profiles were kept. Written once per install.
+Written by HudWidgets.Profiles.cs, ModuleHost.cs; info / warning / error.
+
+- warning `Fresh slate: the old HUD profiles not moved aside (<ex.Message>) - Default is written over in place.`
+- warning `Fresh slate: BepInEx's unbound config entries not found - keys bound later keep their value.`
+- error `Fresh slate: not done - <ex>`
+- info `Fresh slate: the HUD, timer and finish screen back to the default look, <keys> key setting(s) back to default<..>.`
+- warning `Fresh slate: the default HUD profile could not be written - nothing reset; tried again next launch.`
 
 ## `FullCapacityWatch`
 
@@ -665,13 +694,15 @@ Written by FullCapacityWatch.cs; warning.
 
 ## `Game controls`
 
-Meaning: The runner's extra game bindings (Settings > Game controls, T-0343): one added / removed, how many were put into the game's Rewired maps (at start-up and when re-applied after the maps were replaced), a config entry skipped, or why they cannot be applied.
+Meaning: The runner's extra game bindings (Settings > Key remaps, T-0343): adding started / cancelled, one added / removed, how many were put into the game's Rewired maps (at start-up and when re-applied after the maps were replaced), a config entry skipped, or why they cannot be applied.
 Written by ExtraBindingMaps.cs, GameControlsModule.cs; info / warning.
 
 - info `Game controls: <applied> extra binding<..> applied<..>.`
 - warning `Game controls: <why>`
 - warning `Game controls: only <n> of <of> of the game's map calls found - the game's Controls menu may list or save the extra bindings.`
 - info `Game controls: added <text> [<b.Token>] (<where>).`
+- info `Game controls: adding - pick the game action.`
+- info `Game controls: adding cancelled.`
 - warning `Game controls: dropped saved '<..>' - the game has <..> on <game>.`
 - info `Game controls: refused <text> [<b.Token>] - <other.Token> already on it.`
 - info `Game controls: refused <text> [<b.Token>] - the game has it on <game>.`
@@ -837,13 +868,6 @@ Written by HudSettings.cs; info.
 
 - info `HUD scale: <..>.`
 
-## `HUD sizes`
-
-Meaning: The runner flipped Settings -> HUD -> "Sizes follow the screen": the pieces now follow the screen size, or stay in pixels.
-Written by SettingsModule.cs; info.
-
-- info `HUD sizes <..>`
-
 ## `HUD widget`
 
 Meaning: One HUD value changed in Edit HUD: placed on its own (dragged out of the column), put back in the column, moved or scaled, the runner's text before / after it set, or its trend colour (T-0023) switched on / off.
@@ -852,6 +876,7 @@ Written by HudWidgets.cs; info.
 - info `HUD widget '<..>' <..>.`
 - info `HUD widget '<..>' docked in the splits panel.`
 - info `HUD widget '<..>' placed on its own at (<..>, <..>).`
+- info `HUD widget '<..>' placed on its own at bottom centre (<..>, <..>), <row.Count> in the row.`
 - info `HUD widget '<..>' put back in the column.`
 - info `HUD widget '<..>' text: before "<..>", after "<..>".`
 - info `HUD widget '<..>' trend colour <..>.`
@@ -863,12 +888,27 @@ Written by HudWidgets.cs; warning.
 
 - warning `HUD widgets: no font of their own (<ex.Message>) - values share the UI's font.`
 
+## `Hundred line`
+
+Meaning: A 100% line under the clock switched on or off in Edit HUD (its key), or the old totals-on-the-HUD switch carried over to the total line once (T-0752).
+Written by CollectiblesModule.cs; info.
+
+- info `Hundred line: the old totals on the HUD became the total line under the clock.`
+- info `Hundred line: under the clock <key><..>`
+
 ## `Hundred percent`
 
 Meaning: The 100% list as held at a 100% run's end (plane panel): how many items / to-do tasks were missing, their names, and the groups not checked (T-0645). The same text goes into the run log's `hundred` line.
 Written by CollectiblesModule.cs; info.
 
 - info `Hundred percent: <detail>`
+
+## `Hundred pickup`
+
+Meaning: A 100% item, nature guide tick, passenger or to-do task newly found in play (the pick-up notice): its name and the total found now (T-0752). Not on a load or a restore.
+Written by CollectiblesModule.cs; info.
+
+- info `Hundred pickup: found <..>, <..> found.`
 
 ## `InputInject`
 
@@ -888,25 +928,22 @@ Written by InputReroute.cs; info / warning.
 
 ## `Inputs`
 
-Meaning: The input overlay (Edit HUD) was switched on or off, or a tile was added, removed, moved, scaled (by the buttons or by dragging its corner), shown or hidden, or the layout reset; the warning says the mouse box could not read the mouse.
-Written by InputOverlayModule.cs; info / warning.
+Meaning: The input overlay (Edit HUD > Inputs) was switched on or off, or a runner action changed it: a key added, removed or taken from the old layout / the game's default keys, the block moved or sized by its frame, the size, opacity or pressed colour changed, action names, the mouse buttons or only-while-pressed ticked.
+Written by InputOverlayModule.cs; info.
 
 - info `Inputs: <..>.`
-- info `Inputs: <n> per-action tiles added beside keys with several game actions.`
-- info `Inputs: key <s.Tile.Key> has <all> game actions, tiles are made for the first <InputActionTable.MaxPerKey>.`
-- info `Inputs: layout reset to the default.`
-- info `Inputs: mouse style <..>`
+- info `Inputs: action names <..>.`
+- info `Inputs: block moved to (<..>, <..>).`
+- info `Inputs: block sized by its frame to <..>%.`
+- info `Inputs: default keys <_keysCfg.Value> with the mouse.`
+- info `Inputs: key <key> added.`
+- info `Inputs: key <key> removed.`
+- info `Inputs: keys taken from <from>: <_keysCfg.Value>.`
+- info `Inputs: mouse buttons <..>.`
 - info `Inputs: only-pressed mode <..>.`
-- info `Inputs: source <..>`
-- warning `Inputs: the mouse box cannot read the mouse (<ex.Message>) - it stays still.`
-- warning `Inputs: the mouse path cannot be drawn (Hidden/Internal-Colored not found) - the mouse box shows the dot only.`
-- info `Inputs: the old default layout moved to bottom centre (clear of the game's messages).`
-- info `Inputs: tile <..>`
-- info `Inputs: tile <..> moved to (<..>, <..>).`
-- info `Inputs: tile <..> resized by dragging to <..>.`
-- info `Inputs: tile <key> added.`
-- info `Inputs: tile <key> got <back> action tile(s) back.`
-- info `Inputs: tile <key><..> removed.`
+- info `Inputs: opacity <..>%.`
+- info `Inputs: pressed colour <..>.`
+- info `Inputs: size <..>%.`
 
 ## `Inspected`
 
@@ -1291,6 +1328,7 @@ Meaning: The nature guide read: entries and pages; or its dump path (dev).
 Written by NatureGuideReader.cs; info.
 
 - info `Nature guide -> <path>`
+- info `Nature guide: <..> entry(ies) with no page left out of the guide.`
 - info `Nature guide: <_entries.Count> entries on <_pages.Count> page(s), <printed> named as printed in the book.`
 
 ## `NatureGuideKeeper`
@@ -1481,6 +1519,9 @@ Written by PauseMenuEntry.cs; info / warning.
 - warning `PauseEntry: the list did not come back: <ex.Message>`
 - warning `PauseEntry: the list did not slide out: <ex.Message>`
 - info `PauseEntry: the pause ended under the menu - closed it.`
+- info `PauseEntry: the pause menu came back after a moment - the window stays.`
+- info `PauseEntry: the pause menu stayed off after a resolution change.`
+- info `PauseEntry: the pause menu went with the game still paused - unpaused it.`
 
 ## `Perf`
 
@@ -1705,6 +1746,8 @@ Written by UpdateModule.cs; info / warning.
 
 - info `<..>` *(declared)*
 - warning `Profile switch: <ex.Message>`
+- info `Profile switch: box closed (<by>), nothing changed.`
+- info `Profile switch: box opened (to <..>).`
 
 ## `QA`
 
@@ -1857,11 +1900,13 @@ Meaning: The finish screen (results panel): a finished run's headline and verdic
 Written by RunResultsModule.cs; info / warning.
 
 - info `Results panel: <..> (key).`
-- info `Results panel: <..> splits shown.`
+- info `Results panel: <_resRowsCfg.Value> splits shown.`
 - info `Results panel: <_result.Headline> - <_result.Verdict><..>`
+- info `Results panel: backdrop <..>%.`
 - info `Results panel: hidden (button).`
 - info `Results panel: no page to open - <why>`
 - info `Results panel: opened the run's page on the website.`
+- info `Results panel: the attempt's link copied.`
 - warning `Results panel: the run's page not opened - <ex.Message>`
 
 ## `Results panel moved to`
@@ -1876,7 +1921,7 @@ Written by RunResultsModule.cs; info.
 Meaning: The runner dragged the results panel's right edge in Edit HUD mode; its new width.
 Written by RunResultsModule.cs; info.
 
-- info `Results panel resized to <..> px wide.`
+- info `Results panel resized to <..> px wide, <_resRowsCfg.Value> rows.`
 
 ## `Run`
 
@@ -1993,6 +2038,8 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - info `Run mode: new game pick - <cat.Name>, <difficulty>, <..>.`
 - info `Run mode: new game start (<how>) - <cat.Name> v<cat.Version>, <preset.NewGameDifficulty>, <..> (<preset.NewGameSpawn>), start state <preset.Hash>.`
 - info `Run mode: new game start (<how>) refused - <why>`
+- info `Run mode: new game start (F7) refused - <NewGamePick.NoNewGame>`
+- info `Run mode: new game start (F7) refused - no category picked.`
 - info `Run mode: new game start refused - the practice pack is loaded.`
 - warning `Run mode: no run timer - the new game's clock is not armed.`
 - info `Run mode: restart on death - <cat.Name>, <again.NewGameDifficulty>, <again.NewGameSpawn>.`
@@ -2105,6 +2152,7 @@ Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.Quick.c
 - info `Runs tab: website board opened - <url>.`
 - info `Runs tab: Watch clicked - not available yet.`
 - info `Runs tab: <..> (Esc).`
+- info `Runs tab: <c.Name> not opened - a run is on.`
 - info `Runs tab: <how> pressed on <_runMode.PickedCategory.Name>.`
 - info `Runs tab: PLAY ANYWAY (<how>) - the run starts not valid.`
 - info `Runs tab: back to the category list.`
@@ -2334,19 +2382,24 @@ Written by BepLog.cs, SegmentLibrary.cs; info / warning.
 ## `Settings`
 
 Meaning: The runner reset the keys or the HUD values in Settings (after its Sure?), reset or unbound one key, rebound a key (with the key it also clashes with) or cancelled a rebind (T-0260); once, a config still on the old default theme moved to the mockup's look (`theme warm -> mockup`, T-0593).
-Written by SettingsModule.cs; info.
+Written by MainWindowModule.cs, SettingsModule.Pages.cs, SettingsModule.cs; info.
 
-- info `Settings: HUD values reset to their defaults.`
+- info `Settings: first-start box answered (<by>)<..>.`
 - info `Settings: all keys reset to their defaults.`
-- info `Settings: check online at startup <..>.`
+- info `Settings: check for updates at startup <..>.`
+- info `Settings: delete my runs box closed, nothing deleted.`
+- info `Settings: delete my runs box opened.`
 - info `Settings: hold to restart <what> set to <..>.`
+- info `Settings: key '<b.Description>' reset to <..>.`
+- info `Settings: rebind of '<map.AwaitingRebind.Description>' cancelled.`
+- info `Settings: refresh lists automatically <..>.`
+- info `Settings: runner name typed.`
+- info `Settings: test versions <..>.`
 - info `Settings: key '<b.Description>' reset to <..>.`
 - info `Settings: key '<target.Description>' rebound to <name><..>`
 - info `Settings: key '<target.Description>' unbound.`
 - info `Settings: rebind of '<target.Description>' cancelled.`
-- info `Settings: refresh lists automatically <..>.`
-- info `Settings: test versions <..>.`
-- info `Settings: theme <_theme.Value> -> <start> (the new default look).`
+- info `Settings: theme <theme.Value> -> <UiPalette.Default.Id> (no themes in 1.0).`
 
 ## `SetupHold`
 
@@ -2443,9 +2496,12 @@ Written by FrameTimer.cs; info.
 Meaning: The runner set up the timer (splits panel) in Edit HUD: where the run timer shows (T-0336: inside the panel, or on its own as the HUD's Run timer value), its look and its colours (T-0742).
 Written by RunTimerModule.Splits.cs; info.
 
+- info `Splits panel: <..> by the show / hide key.`
 - info `Splits panel: <..> colour <..>.`
+- info `Splits panel: <_panelRows.Value> splits shown.`
 - info `Splits panel: live delta <..>.`
 - info `Splits panel: look <..>.`
+- info `Splits panel: order under the clock <_clockOrderCfg.Value>.`
 - info `Splits panel: run timer in the panel.`
 - info `Splits panel: run timer on its own (the HUD's Run timer value).`
 
@@ -2559,13 +2615,6 @@ Written by CursorController.cs; warning.
 
 - warning `TheForest.Utils.Input not found - falling back to direct Cursor writes.`
 
-## `Theme`
-
-Meaning: The runner picked a theme in Settings -> Theme (T-0258).
-Written by SettingsModule.cs; info.
-
-- info `<..>` *(declared)*
-
 ## `Threads`
 
 Meaning: Leaked worker threads cleaned up after a load.
@@ -2660,17 +2709,19 @@ Written by UiFont.cs; info / warning.
 ## `UiMode`
 
 Meaning: The overlay's UI mode: switched (ONE WINDOW / PANELS / SEARCH MENU), a panel opened or closed in Panels, the search menu opened (n entries) what Enter acted on, and the focus released by an Esc (the control and name that held it).
-Written by MainWindowModule.Modes.cs; info.
+Written by MainWindowModule.Menu.cs, MainWindowModule.Modes.cs; info / error.
 
+- info `UiMode: opened on the <go.TabTitle> tab (the notice's key)`
 - info `UiMode: <..>`
 - info `UiMode: Edit HUD from the panels list`
 - info `UiMode: focus released (control <GUIUtility.keyboardControl>, name '<..>')`
 - info `UiMode: panel <..> opened`
 - info `UiMode: panel <tab.TabTitle> closed`
-- info `UiMode: search acts on <..>`
+- info `UiMode: search acts on <entry.Label>`
 - info `UiMode: search help closed`
 - info `UiMode: search help opened (<_helpKinds.Count> commands)`
-- info `UiMode: search opened (<_sLabels.Count> entries)`
+- info `UiMode: search opened (<_sIndex.Count> entries)`
+- error `UiMode: search row <entry.Label> failed: <ex.Message>`
 
 ## `Unity`
 
@@ -2703,6 +2754,12 @@ Written by UpdateChecker.cs, UpdateModule.cs; info / warning.
 - warning `Update: could not move <_ownName> aside (<staged.AsideError>) - the next launch renames the extra copy instead.`
 - info `Update: this plugin runs as <_ownName>, which the installer does not update - moved it to <..> (the backup); the update installs as ForestOverlay.dll.`
 - info `Update: <UpdateStaging.PracticeFile> v<OverlayPlugin.PluginVersion> not fetched - <..>; tried again at the next launch.`
+- info `Update: check for updates (<by>).`
+- info `Update: download v<_checker.LatestVersion> (<by><..>).`
+- info `Update: restart box closed (<by>), nothing changed.`
+- info `Update: restart box opened, a run or the timer is going.`
+- warning `Update: restart failed - <ex.Message>`
+- info `Update: restarting the game to install v<_checker.LatestVersion> (<by>).`
 
 ## `Update check`
 
@@ -2780,18 +2837,22 @@ Written by PracticeModule.cs, RunUploadModule.Hold.cs, RunUploadModule.cs; info 
 - info `Upload: bridge <how> website uploads: <answer>.`
 - warning `Upload: cannot read <..>: <ex.Message>`
 - warning `Upload: could not queue a run of '<segment.Id>': <ex.Message>`
+- warning `Upload: delete of this runner's runs not made: <..>.`
+- info `Upload: deleting this runner's runs and attempts from the website.`
 - info `Upload: one-time question answered - <..>`
 - warning `Upload: register failed: <..>.`
 - info `Upload: registered on <baseUrl> as '<name>' (<id>).`
 - warning `Upload: runner <id> is registered already (409); uploads paused.`
 - warning `Upload: runner id not moved - token refused (401).`
 - warning `Upload: runner id not moved yet: <..>; retry in <..> s.`
+- info `Upload: runs <..> and attempts <..> are one switch now: <..>.`
 - info `Upload: sending finished runs and run attempts to the website <..> (the Runs tab).`
-- info `Upload: sending finished runs to the website <..>.`
 - warning `Upload: start state not queued: <ex.Message>`
+- info `Upload: the one-switch notice is on screen.`
 - warning `Upload: the random runner id <to> is taken on the website - made a new one.`
 - info `Upload: the site has no start state for '<b.Segment.Id>' - not sent: <why>.`
 - info `Upload: the site has no start state for '<b.Segment.Id>' - queued it.`
+- info `Upload: the website deleted <runs> runs and <attempts> attempts of this runner.`
 - info `Upload: the website moved this install's runs to its random runner id <to> (no longer Steam-based).`
 - warning `Upload: token refused (401); uploads paused. <PendingCount> run file(s) wait.`
 - warning `Upload: website sign-in not made: <..>.`

@@ -215,6 +215,15 @@ namespace ForestOverlay.Modules
             // Held past the threshold into the attempt, red ring (T-0516).
             map.AddHeld("run.abort", KeyCode.LeftBracket, "Abort run", AbortRun, TimerMsNow, true);
             map.Add("run.cycleComparison", KeyCode.None, "Splits: next comparison", CycleComparison);
+            // Settings > Keys, TIMER's show / hide (T-0748): the timer of where you are - the
+            // run's or spot's splits panel, else the free timer (T-0749).
+            map.Add("run.showTimer", KeyCode.None, "Show / hide the timer (the splits panel, else the free timer)", ToggleTimerShown);
+            // The free timer's own keys (T-0749), unbound: F8 / F9 / \ clashed with practice keys before;
+            // new ids, as v0.6.0 saved those keys under timer.toggle / reset / split.
+            map.Add("timer.free.startStop", KeyCode.None, "Free timer: start / stop", FreeStartStop);
+            map.Add("timer.free.reset", KeyCode.None, "Free timer: reset", FreeReset);
+            map.Add("timer.free.split", KeyCode.None, "Free timer: split", FreeSplit);
+            map.Add("timer.free.undoSplit", KeyCode.None, "Free timer: undo split", FreeUndoSplit);
         }
 
         /// The running timer in ms, -1 when none (run mode's chain).
@@ -416,7 +425,7 @@ namespace ForestOverlay.Modules
             if (outcome == AbortOutcome.Ended)
             {
                 Status = OfficialAbortedText;
-                Ctx.Notice.Show(OfficialAbortedText, 6f);
+                Ctx.Notice.Show(NoticeKind.Happened, "RUN ABORTED", NextRunNewGame);
                 Ctx.Log.LogInfo("Run '" + (Segment != null ? Segment.Id : "?") + "': aborted by the runner - an official run's clock " +
                                 "is not armed again; a new game starts the next run.");
                 if (Aborted != null) Aborted("the clock had run");
@@ -426,7 +435,7 @@ namespace ForestOverlay.Modules
             {
                 // Finished, or aborted before (T-0647): nothing to abort.
                 Status = OfficialOverText;
-                Ctx.Notice.Show(OfficialOverText, 6f);
+                Ctx.Notice.Show(NoticeKind.Happened, "RUN OVER", NextRunNewGame);
                 Ctx.Log.LogInfo("Run '" + (Segment != null ? Segment.Id : "?") + "': abort key with no run going - nothing aborted; " +
                                 "a new game starts the next run.");
                 if (Aborted != null) Aborted("no run going");
@@ -437,6 +446,7 @@ namespace ForestOverlay.Modules
 
         private const string OfficialAbortedText = "Run aborted. The next run starts with a new game.";
         private const string OfficialOverText = "The run is over. The next run starts with a new game.";
+        private const string NextRunNewGame = "the next run starts a new game";
 
         /// A reload on death ends the running attempt (IRunTimer): the
         /// runner's abort, with its own cause.
@@ -510,13 +520,14 @@ namespace ForestOverlay.Modules
             Run.Released(_l.PracticeOn);
             _l.Dropped(DropKind.LeftLevel);
             Status = (running ? "run aborted - " + where : "left the level") + " - go to the spot again to run it";
-            if (running) Ctx.Notice.Show("Run aborted: " + where + ". Kept as an unfinished attempt.", 6f);
+            if (running) Ctx.Notice.Show(NoticeKind.Happened, "RUN ABORTED", (PlayerRef.AtTitleScreen ? "back at the title screen" : "the level unloaded") + ", kept as unfinished");
         }
 
         // ------------------------------------------------------------------
         public override void Tick()
         {
             RefreshSplits();
+            TickFree();
 
             if (Segment != null && SceneManager.GetActiveScene().buildIndex != ArmedScene) LeaveLevel();
             if (ArmSource == ArmSource.RunMode && !Ctx.Run.Active) RunModeEnded();
@@ -731,7 +742,7 @@ namespace ForestOverlay.Modules
                     // An official run starts and ends by its category's rule
                     // (T-0536): said, so the key does not look dead.
                     Status = state == RunRecorder.RunState.Armed ? OfficialStartText(Segment) : OfficialEndText(Segment);
-                    Ctx.Notice.Show(Status, 4f);
+                    Ctx.Notice.Show(NoticeKind.NotDone, "SPLIT KEY NOT USED", state == RunRecorder.RunState.Armed ? OfficialStartShort(Segment) : NoticeRules.Grey(OfficialEndText(Segment)));
                     Ctx.Log.LogInfo("Run '" + (Segment != null ? Segment.Id : "?") + "': manual split key ignored - an official run " +
                                     (state == RunRecorder.RunState.Armed ? "starts" : "ends") + " by its category's rule.");
                     break;
@@ -758,6 +769,14 @@ namespace ForestOverlay.Modules
         /// pressed for it: the category's start. Armed means it waits for
         /// the first input - a clock that starts at control is running from
         /// the arming and never waits (an aborted one is not armed again).
+        // The notice's grey part of OfficialStartText (T-0761).
+        private static string OfficialStartShort(Segment s)
+        {
+            bool input = s != null && s.Start.Kind == TriggerKind.Event &&
+                         TriggerEvaluator.EventMatches(s.Start.EventName, TriggerParser.FirstInput);
+            return input ? "the clock starts on your first input" : "the clock starts by itself";
+        }
+
         private static string OfficialStartText(Segment s)
         {
             bool input = s != null && s.Start.Kind == TriggerKind.Event &&
@@ -944,23 +963,30 @@ namespace ForestOverlay.Modules
             if (!TimerInPanel) hud.Pair("Run", HudClock(running));
             // The live delta placed freely (T-0745): as in the split's cell,
             // from the run's start - HasDelta holds only while it has a number.
-            if (running && HasDelta && hud.Shows(DeltaLabel)) hud.Pair(DeltaLabel, HudDelta());
+            // Off the path (or before its first match) a dash, so a runner in
+            // a cave sees it is on, not broken (T-0758); no recorded
+            // comparison: nothing, as before.
+            // Placed on its own it is drawn in the timer's ahead / behind
+            // colour (T-0757, mock T-0712-hud PLACED VALUES).
+            // A level 0.0 is neither (forest-ux I-0130): white. The colour
+            // follows the shown one-decimal value (LiveDelta.Shown is already
+            // Round1; rounded again so it never depends on that).
+            if (running && HasDelta && hud.Shows(DeltaLabel))
+            {
+                float shown = LiveDelta.Round1(_delta);
+                hud.Pair(DeltaLabel, HudDelta(), SplitStyles.Palette[(int)(shown < 0f ? SplitColour.AheadGaining : shown > 0f ? SplitColour.BehindLosing : SplitColour.None)]);
+            }
+            else if (LiveDelta.ShowsNoValue(running, ReferenceKind, ReferenceAttempt != null, LiveDeltaNow) && hud.Shows(DeltaLabel))
+                hud.Pair(DeltaLabel, LiveDelta.NoValue);
             // Next waits for the first split (mock T-0712-hud, RUN START:
             // before it there is nothing to show, so nothing is drawn).
             if (running && Run.Splits.Count > 0)
             {
-                if (Run.Sequence.OnlyEndLeft) hud.Pair("Next", "finish");
-                else
-                {
-                    int next = Run.Sequence.Next, of = Segment.Checkpoints.Count;
-                    if (next != _hudNextAt || of != _hudNextOf || _hudNext == null)
-                    {
-                        _hudNextAt = next;
-                        _hudNextOf = of;
-                        _hudNext = (next + 1) + "/" + of;   // the number alone: "Next" is the heading (T-0739)
-                    }
-                    hud.Pair("Next", _hudNext);
-                }
+                // The comparison's time at the next split, as the mock (T-0757);
+                // no time there: hidden until there is one (author, 2026-12-14,
+                // I-0128: no n/total, no dash).
+                float nextAt = PlacedRow.NextCompare(Times, ComparisonSplits());
+                if (!float.IsNaN(nextAt)) hud.Pair("Next", HudNextTime(nextAt));
             }
             // Built only when shown (off by default): a string a refresh.
             if (running) { if (hud.Shows(LrtLabel)) hud.Pair(LrtLabel, ClockText.Clock(Run.Recorder.Lrt)); }
@@ -1002,8 +1028,7 @@ namespace ForestOverlay.Modules
 
         // The HUD's texts that only change with the run's state, kept until
         // they do (the HUD refreshes ten times a second).
-        private string _hudNext, _hudLast;
-        private int _hudNextAt = -1, _hudNextOf = -1;
+        private string _hudLast;
         private float _hudLastFor = float.NaN;
 
         // Made when the shown value moves (4 times a second at most).
@@ -1014,6 +1039,24 @@ namespace ForestOverlay.Modules
         {
             if (_hudDelta == null || _delta != _hudDeltaFor) { _hudDeltaFor = _delta; _hudDelta = SplitTable.Delta(_delta, 1); }
             return _hudDelta;
+        }
+
+        private readonly char[] _nextChars = new char[TimerText.MaxLength];
+        private string _hudNextTime;
+        private float _hudNextTimeFor = float.NaN;
+        private int _hudNextTimeDec = -1;
+
+        /// The next split's comparison time, in the splits' decimals; a string only when it moves.
+        private string HudNextTime(float t)
+        {
+            int dec = TimeDecimals.Value;
+            if (_hudNextTime == null || t != _hudNextTimeFor || dec != _hudNextTimeDec)
+            {
+                _hudNextTimeFor = t;
+                _hudNextTimeDec = dec;
+                _hudNextTime = new string(_nextChars, 0, TimerText.Write(_nextChars, t, dec));
+            }
+            return _hudNextTime;
         }
 
         private string HudLast()

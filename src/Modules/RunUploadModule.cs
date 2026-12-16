@@ -6,6 +6,7 @@ using System.Text;
 using BepInEx.Configuration;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
+using ForestOverlay.Game;
 using UnityEngine;
 
 namespace ForestOverlay.Modules
@@ -24,7 +25,7 @@ namespace ForestOverlay.Modules
     // uploads/refused/ with the reason beside it; network trouble retries
     // with a growing delay. Answers are sorted by Data/SiteProtocol.
     //
-    // No tab of its own: the Runs tab draws its section (DrawSection).
+    // No tab of its own: Settings > General draws its switch (T-0748).
     // Writes no game state - not practice-only.
     // ------------------------------------------------------------------
     public sealed partial class RunUploadModule : OverlayModule
@@ -116,6 +117,42 @@ namespace ForestOverlay.Modules
             DropOldDeleteQueue(root);
             _nextTry = Time.unscaledTime + 8f;   // not in the startup rush
             InitAttempts(ctx.Config, root);
+            // One switch for runs and attempts (T-0748, Settings > General): two that disagree
+            // (the practice file's old Upload fold set runs alone) become one, off unless both were on.
+            if (SendSwitch.NeedsMerge(_enabled.Value, _attemptsOn.Value))
+            {
+                bool merged = SendSwitch.Merged(_enabled.Value, _attemptsOn.Value);
+                Ctx.Log.LogInfo("Upload: runs " + (_enabled.Value ? "on" : "off") + " and attempts " + (_attemptsOn.Value ? "on" : "off") +
+                                " are one switch now: " + (merged ? "on" : "off") + ".");
+                _enabled.Value = merged;
+                _attemptsOn.Value = merged;
+                _state = merged ? "on" : "off";
+                // Shown once the title screen is up (TickMergeNotice): from here it ran out
+                // during the game's first load, unseen (tester run 39).
+                _mergeNotice = MergeNoticePending;
+            }
+        }
+
+        // --- the merge notice: on the title screen, not during the first load ---
+        private const float MergeNoticeDelay = 2f;
+        private const int MergeNoticePending = 1, MergeNoticeWaiting = 2, MergeNoticeDone = 0;
+        private int _mergeNotice;
+        private float _mergeNoticeAt;
+
+        private void TickMergeNotice()
+        {
+            if (_mergeNotice == MergeNoticeDone) return;
+            if (_mergeNotice == MergeNoticePending)
+            {
+                if (!PlayerRef.AtTitleScreen) return;
+                _mergeNotice = MergeNoticeWaiting;
+                _mergeNoticeAt = Time.unscaledTime + MergeNoticeDelay;   // past the scene's own first frames
+                return;
+            }
+            if (Time.unscaledTime < _mergeNoticeAt) return;
+            _mergeNotice = MergeNoticeDone;
+            if (Ctx.Notice != null) Ctx.Notice.Show("Sending my runs is off: runs and attempts are one switch now (Settings > General).", 10f);
+            Ctx.Log.LogInfo("Upload: the one-switch notice is on screen.");
         }
 
         // --- queueing ---------------------------------------------------------
@@ -143,15 +180,6 @@ namespace ForestOverlay.Modules
             List<string> one = new List<string>(1);
             one.Add(runText);
             Write(segment, one, runnerId, runnerName);
-        }
-
-        /// Every saved run of the current segment (the Runs tab's button).
-        public void EnqueueSaved()
-        {
-            Segment seg = CurrentSegment != null ? CurrentSegment() : null;
-            List<string> texts = SavedRunTexts != null ? SavedRunTexts() : null;
-            _state = EnqueueSavedFor(seg, texts);
-            _nextText = 0f;
         }
 
         /// Every saved run of `seg` (`texts`: the runner's own, named), queued
@@ -238,6 +266,45 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogWarning("Upload: website sign-in not opened - " + ex.Message);
             }
         }
+        // --- Delete my runs (T-0748, Settings > General; the site's DELETE /api/runner/data, T-0478) ---
+
+        /// What the last delete did, for its line under the row; "" = nothing yet.
+        public string DeleteStatus { get { return _deleteStatus; } }
+        private string _deleteStatus = "";
+        private bool _deleteBusy;
+
+        /// The website knows this install, so it has runs to delete.
+        public bool CanDelete { get { return CanSignIn && !_deleteBusy; } }
+
+        /// Removes every run and attempt of this runner from the website.
+        public void DeleteMyData()
+        {
+            if (!CanDelete) return;
+            _deleteBusy = true;
+            _deleteStatus = "Asking the website...";
+            Ctx.Log.LogInfo("Upload: deleting this runner's runs and attempts from the website.");
+            Ctx.Runner.StartCoroutine(DeleteData());
+        }
+
+        private IEnumerator DeleteData()
+        {
+            string baseUrl = SiteProtocol.TrimUrl(_url.Value);
+            long code = 0; string body = null, error = null;
+            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("DELETE", baseUrl + "/api/runner/data", null, null, _token.Value, RequestTimeout,
+                delegate(long c, string b, string e) { code = c; body = b; error = e; }));
+            _deleteBusy = false;
+            if (code != 200)
+            {
+                if (code == 401) _tokenBad = true;
+                _deleteStatus = code == 401 ? "The website does not know this game's token." : "Could not reach the website. Try again later.";
+                Ctx.Log.LogWarning("Upload: delete of this runner's runs not made: " + (error ?? "HTTP " + code + " " + (SiteProtocol.Field(body, "error") ?? "")).Trim() + ".");
+                yield break;
+            }
+            long runs = Math.Max(0L, SiteProtocol.Number(body, "runs")), attempts = Math.Max(0L, SiteProtocol.Number(body, "attempts"));
+            _deleteStatus = "Deleted: " + runs + " runs, " + attempts + " attempts.";
+            Ctx.Log.LogInfo("Upload: the website deleted " + runs + " runs and " + attempts + " attempts of this runner.");
+        }
+
         /// Runs uploaded this session (Practice re-reads the website list when it changes).
         public int UploadedCount { get { return _uploaded; } }
 
@@ -291,6 +358,7 @@ namespace ForestOverlay.Modules
 
         public override void Tick()
         {
+            TickMergeNotice();
             TickAttempts();
             TickHold();
             TickMove();
@@ -635,7 +703,6 @@ namespace ForestOverlay.Modules
         // --- the Runs tab's section ---------------------------------------------------
 
         private readonly GUIContent _stateText = new GUIContent("");
-        private readonly GUIContent _toggleText = new GUIContent(" Upload finished runs to the website");
         private float _nextText;
 
         /// The state line (RefreshText keeps it current), for the Runs tab.
@@ -650,8 +717,6 @@ namespace ForestOverlay.Modules
             string s = !_enabled.Value ? "Website uploads are off."
                      : "Website: " + _state + (pending > 0 && !_state.Contains("wait") ? " - " + pending + " run file(s) to send" : "");
             if (_stateText.text != s) _stateText.text = s;
-            string t = " Upload finished runs to " + HostName();
-            if (_toggleText.text != t) _toggleText.text = t;
             RefreshHoldText();
         }
 
@@ -763,35 +828,6 @@ namespace ForestOverlay.Modules
         private void MarkAsked()
         {
             if (!_asked.Value) _asked.Value = true;
-        }
-
-        /// The section under the Runs tab's status lines; returns the new y.
-        public float DrawSection(float y, float w)
-        {
-            bool on = UiKit.Toggle(new Rect(0, y, w, 20), _enabled.Value, _toggleText);
-            if (on != _enabled.Value)
-            {
-                _enabled.Value = on;
-                MarkAsked();
-                Ctx.Log.LogInfo("Upload: sending finished runs to the website " + (on ? "on" : "off") + ".");
-                _tokenBad = false;
-                _nextTry = 0f;
-                _nextText = 0f;
-                if (on) _state = "on";
-            }
-            // (The practice file's Runs tab keeps this switch for the runs alone; the run file's
-            // Runs tab uses SetUploads, runs and attempts together.)
-            y += 22f;
-            y = DrawHold(y, w);
-            y += UiText.Draw(0, y, w, _stateText);
-
-            if (WinPx.Button(new Rect(0, y + 2, 200, 22), "Upload this spot's saved runs")) { EnqueueSaved(); _nextText = 0f; }
-            if (WinPx.Button(new Rect(206, y + 2, 150, 22), "Open on the website"))
-            {
-                Segment seg = CurrentSegment != null ? CurrentSegment() : null;
-                Application.OpenURL(seg != null ? SiteProtocol.SpotUrl(_url.Value, seg.Id) : SiteProtocol.TrimUrl(_url.Value));
-            }
-            return y + 28f;
         }
 
         private string _hostName, _hostFor;

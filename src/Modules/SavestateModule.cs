@@ -972,6 +972,7 @@ namespace ForestOverlay.Modules
                 int searchesBefore = SceneCache.Searches, keptBefore = SceneCache.Hits;
                 _busy = false;
                 FullCapacityWatch.RestoreEnded();
+                RestoreClock.Ended();
                 PathfindingWatch.RestoreEnded();
 
                 // The restore can bring the saved body's speed back, and a
@@ -2023,6 +2024,7 @@ namespace ForestOverlay.Modules
             if (weatherNote.Length > 0) Ctx.Log.LogInfo("Savestate after the load: " + weatherNote + ".");
             Ctx.Runner.StartCoroutine(SyncSun("after the load"));
             FullCapacityWatch.RestoreEnded();
+            RestoreClock.Ended();
             // A cutscene capture's hands are the fast-forward's business.
             string pullOut = f.CutsceneAt < 0f ? f.Blueprint : "";
             if (f.Held != null && f.Held.Count > 0 && f.CutsceneAt < 0f)

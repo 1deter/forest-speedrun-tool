@@ -73,7 +73,6 @@ namespace ForestOverlay.Data
     {
         public const string PluginModule = "";
         public const string TitleLabel = "title";
-        public const string CollectiblesModule = "collectibles";
 
         private static HudLine L(string module, string label, string key, string name, string description)
         {
@@ -100,7 +99,7 @@ namespace ForestOverlay.Data
         }
 
         /// Settings order (roughly top to bottom on the HUD).
-        public static readonly HudLine[] All =
+        private static readonly HudLine[] Listed =
         {
             L(PluginModule, TitleLabel, "ShowTitle", "Title",
               "The box's title: Forest Overlay and its version."),
@@ -129,11 +128,7 @@ namespace ForestOverlay.Data
               "How many items you carry, and in how many stacks."),
             L("inventory", "Logs", "ShowLogs", "Logs",
               "Logs carried / cap, while logs in the inventory is on."),
-            L("inventory", "", "ShowPinnedItems", "Pinned items",
-              "The items pinned in the Inventory tab, one line each."),
-            new HudLine(CollectiblesModule, null, "Show100Totals", "100% totals",
-              "Items, nature, tasks and passengers found - the same switch as the 100% tab's.",
-              false, false, true),
+            // The tracked items slots follow here (WithItemSlots).
             L("debugview", "Cam", "ShowFreecam", "Freecam",
               "FREECAM while the free camera is on."),
             L("debugview", "Flight", "ShowTrajectory", "Trajectory preview",
@@ -153,18 +148,41 @@ namespace ForestOverlay.Data
             L("runtimer", "Run", "ShowRunTimer", "Run timer",
               "The run's clock, when it is not in the splits panel (Edit HUD: Splits panel, Run timer)."),
             Off("runtimer", "Delta", "ShowRunDelta", "Live delta",
-              "Ahead (-) or behind (+) right now. Blank off the comparison's path."),
+              "Ahead (-) or behind (+) right now. A dash off the comparison's path."),
             // Off until ticked (added after the HUD settings: the old look stays).
             new HudLine("runtimer", "LRT", "ShowLoadRemoved", "Load-removed time",
               "The run's clock with the game's loads taken out (LRT); the last run's between runs.",
               false, false, false),
             Off("runtimer", "Next", "ShowNextSplit", "Next split",
-              "The next checkpoint while a run is on."),
+              "The next split's time in the comparison while a run is on (hidden where it has none)."),
             Off("runtimer", "Last", "ShowLastTime", "Last time",
               "Your previous time on the segment."),
             Always("Run code",
               "Always shown during a run, even with every overlay hidden (run mode's anti-splice code)."),
         };
+
+        /// The line list with the tracked items' slots after Logs (T-0752).
+        public static readonly HudLine[] All = WithItemSlots(Listed);
+
+        /// Index of the first item slot in All.
+        public static readonly int ItemFirst = IndexOfKey(ItemValues.ShowKey(0));
+
+        private static HudLine[] WithItemSlots(HudLine[] listed)
+        {
+            System.Collections.Generic.List<HudLine> all = new System.Collections.Generic.List<HudLine>(listed);
+            int at = 0;
+            for (int i = 0; i < all.Count; i++) if (all[i].ConfigKey == "ShowLogs") at = i + 1;
+            for (int s = 0; s < ItemValues.MaxSlots; s++)
+                all.Insert(at + s, new HudLine("inventory", ItemValues.Label(s), ItemValues.ShowKey(s), "Item " + (s + 1),
+                    "A tracked item's count (Edit HUD > Values > +).", false, false, false));
+            return all.ToArray();
+        }
+
+        /// Whether line `index` is a tracked item's slot (listed under the items' own rows, not as a value).
+        public static bool IsItemSlot(int index)
+        {
+            return index >= ItemFirst && ItemFirst >= 0 && index < ItemFirst + ItemValues.MaxSlots;
+        }
 
         /// The default look's text before each value (author, 2026-10-14,
         /// T-0336: the default was "confusing without properly labelled
@@ -185,7 +203,7 @@ namespace ForestOverlay.Data
             new[] { "ShowSpot", "Spot " },
             new[] { "ShowRunDelta", "Delta " },
             new[] { "ShowLoadRemoved", "LRT " },
-            new[] { "ShowNextSplit", "Next " },
+            new[] { "ShowNextSplit", "Next split " },
             new[] { "ShowLastTime", "Last " },
         };
 
@@ -215,6 +233,7 @@ namespace ForestOverlay.Data
         public static bool Offered(int index, bool devBuild)
         {
             if (index < 0 || index >= All.Length) return false;
+            if (IsItemSlot(index)) return false;   // a tracked item has its own rows (Edit HUD > Values)
             if (devBuild) return true;
             string key = All[index].ConfigKey;
             for (int k = 0; k < DevOnlyKeys.Length; k++)

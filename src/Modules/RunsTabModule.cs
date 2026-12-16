@@ -20,7 +20,8 @@ namespace ForestOverlay.Modules
     {
         public override ModuleKind Kind { get { return ModuleKind.Core; } }
 
-        public override string Id { get { return "runstab"; } }
+        public const string TabId = "runstab";
+        public override string Id { get { return TabId; } }
         public override string DisplayName { get { return "Runs"; } }
         public override bool HasTab { get { return Ctx != null && !Ctx.RunsTabInPractice; } }
         public override string TabTitle { get { return "Runs"; } }
@@ -154,37 +155,17 @@ namespace ForestOverlay.Modules
             if (_runMode != null) _runMode.DrawCategoryMenu(top, bottom);
         }
 
-        /// The upload section (closed behind its header until opened) from `y`;
-        /// returns the y below it.
-        public float DrawUploadSection(float y, float w)
+        /// The held problem reports' offer (a consent, shown only while open) from `y`; returns the y below it.
+        /// The send switches and folds are Settings > General's (T-0748).
+        public float DrawProblemOffer(float y, float w)
         {
-            bool open = _upload != null && UiKit.Section(0f, ref y, w, "runs.upload", TextUpload, _upload != null ? _upload.HoldSummary : null, TipUpload, false);
-            if (open)
-            {
-                y = _upload.DrawSection(y, w);
-            }
-
-            // Problem reports: its own fold (author, 2026-12-11), two clicks to
-            // change. An open offer of the held reports is shown outside it.
             ProblemModule();
-            if (_problems != null)
-            {
-                y = _problems.DrawOffer(y, w);
-                _problems.RefreshText();
-                _problemSummary.text = _problems.SendOn ? "on" : "off";
-                if (UiKit.Section(0f, ref y, w, "runs.problems", TextProblems, _problemSummary, TipProblems, false))
-                    y = _problems.DrawSection(y, w);
-            }
-            return y;
+            if (_problems == null) return y;
+            _problems.RefreshText();
+            return _problems.DrawOffer(y, w);
         }
 
         private ProblemReportModule _problems;
         private bool _problemsLooked;
-        private static readonly GUIContent TextProblems = new GUIContent("Problem reports");
-        private static readonly GUIContent TipProblems = new GUIContent("When the tool hits a problem it can send a report (logs and settings, no save files) so it can be fixed.");
-        private readonly GUIContent _problemSummary = new GUIContent("");
-
-        private static readonly GUIContent TextUpload = new GUIContent("Upload to the website");
-        private static readonly GUIContent TipUpload = new GUIContent("Finished runs go to forest.deter.cloud automatically, under your runner name; the queue and refused files are here.");
     }
 }

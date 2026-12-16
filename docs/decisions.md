@@ -81,7 +81,7 @@ getting one thing done at a really nice detail and high quality, and
 then we can build off that". The frames, their state and the order:
 [`docs/ui-pass.md`](ui-pass.md) (tracker T-0712). **The search menu and
 the panels mode (the mod-menu style windows) wait until after 1.0**
-(T-0713, held `after v1`; the MODE picker stays hidden, *The fullscreen
+(T-0713, held `after v1`; groundwork notes: docs/post-v1/; the MODE picker stays hidden, *The fullscreen
 menu as built*): they are built on the polished overlay later.
 **The testing goal** (author, same day, for the exhaustive test T-0227
 and all QA before 1.0): everything sound and bulletproof - reliable
@@ -371,6 +371,20 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   `config/ForestOverlay/hud/` so it can be shared. Switched only from the
   picker in Edit HUD (New / Duplicate / Rename / Delete); the layout a
   runner had becomes `Default` on the first launch.
+  The upgrade to the new timer and HUD starts every runner on a fresh
+  slate once, **key binds included** (author, 2026-12-13, I-0091: "Yeah,
+  I meant keybinds too. It just sort of pushes them to play around with
+  the new interface"; this widens the first reading, HUD and timer look
+  only): the profile settings and layout, the overlay's hotkeys and the
+  extra game bindings go back to their defaults; online choices, the
+  runner's name and id and the runs stay; the old profiles are kept in
+  `hud-before-fresh-slate` (T-0756, `Data/FreshSlate`).
+  Next split (placed or in the column) is the comparison's time at the next split; where
+  the comparison has no time there it is hidden, no n / total and no dash,
+  and comes back by itself once there is a time (author, 2026-12-14,
+  I-0128: "Maybe it's better if it just doesn't show deltas (hides them)
+  on a comparison that doesn't have times"; T-0757). The live delta's
+  dash off the path (T-0758) is another case and stays.
 - **The Map tab is a minor view, kept for now** (author, 2026-10-11, T-0332):
   it mostly repeats the Practice tab as a picture, so it stays without
   growing: no comparison line or ghost on it (redundant; only 100% might
@@ -691,16 +705,39 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
     placed in the timer) is one list the runner orders. The timer stays
     on screen while the finish screen is picked. "Timer" / "Splits
     panel" and "Finish screen" / "Results panel" are the same things;
-    the name is not a concern. Not settled: the resize handle's look.
-  - **The input overlay shows the real keys, laid out like the keyboard**
-    (author, 2026-12-13, mock `docs/mocks/T-0712-edithud.html` rev 3a;
-    his reference: github.com/girlglock/input-overlay): keys, not the
-    game's action words, which are "difficult to process"; the replay
-    viewer's style (faint, bright while held); mouse buttons as square
-    tiles stacked flush against the keys; a new runner reads it at
-    once and configuring is neat (few rows; a key is added by pressing
-    it). Action names are a tick, off. An OBS source and mouse movement
-    are ideas for after v1 (I-0084).
+    the name is not a concern. The resize handle (the author, later the
+    same day, mock rev 3b): no yellow square; the picked element has a
+    dashed accent frame and any edge or corner of it sizes it; elements
+    not picked have no frame.
+- **The input overlay shows the real keys** (author, 2026-12-13, mock
+  `docs/mocks/T-0712-edithud.html` rev 3-3b, T-0746; his reference:
+  github.com/girlglock/input-overlay): the keys as one keyboard-shaped
+  block, faint until held (the replay viewer's style), not the game's
+  action words ("difficult to process"); a new runner should read it at
+  once and configuring should be neat (few rows; a key is added by
+  pressing it). The mouse is square tiles the keys' size (M1, M3, M2)
+  stacked flush beside the keys; the game's action in small text under a
+  key is an option, off by default. Lighting by game action, per-tile
+  placing and the mouse-movement box leave; an OBS source and mouse
+  movement are ideas for after v1 (I-0084). This replaces the
+  game-input default of T-0361.
+  - **No themes in 1.0** (author, 2026-12-13, UI pass system 4): "we're
+    going to drop themes for now and revisit them after 1.0 and once all
+    the UI work is done". The plain look (T-0593) is the only one; the
+    theme list leaves Settings. A config on another theme moves to plain.
+  - **Settings is pages, and says it with the design, not with words**
+    (author, 2026-12-13, mock `docs/mocks/T-0712-settings.html` rev 5a,
+    four reviews): a waiting row turns yellow, clashing rows turn red,
+    an x removes and a + adds, no box nested in a row, numbers as a
+    slider with the number, no extra word beside a key ("runners having
+    to read things for UI that could be described visually is a lot
+    more taxing"). Key remaps are key to key, never a key to a game
+    action, one target per key, any input (T-0589). Everything that
+    sends something online is in Settings > General, one switch for
+    runs and attempts, all off until ticked; a new install is asked
+    once, in one box. Deleting your runs asks for a typed phrase. The
+    name comes from the speedrun.com sign-in. In the practice file,
+    runs merge into practice (direction only, not designed).
 - **Edit HUD snapping** (author, 2026-10-11, T-0020): a dragged piece (a
   placed value, the column, the splits / results panels) snaps within ~8
   px to the screen's 25 / 50 / 75 % lines and to the other pieces' edges
@@ -1210,6 +1247,13 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   aren't gonna read the docs ... they just want the most frictionless
   experience practicing"): the timed-segment walkthrough stays out; the
   tool itself has to teach it.
+- **The README again, pictures later** (author, 2026-12-14, T-0764: "super
+  concise and easy for new runners to pick up and follow ... screenshots
+  ... rather than just pure text everywhere"): numbered install, where to
+  open the tool, the tabs, the two tools, keys per tool. Still no how-tos.
+  **No screenshots until the UI refactor is done** (author, 2026-12-16:
+  "the UI is dated and is still a WIP"): the README ships as text, and
+  the shots (T-0765, held) go in once the UI pass has finished.
 
 ## Answers 2026-12-01
 
@@ -1805,6 +1849,18 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   2026-12-12, T-0638): with the run file alone, Play on a category's page
   (T-0594) loads the category's official run save through the game's own
   load; no separate START RUN for run spots is built ahead of it.
+- **An upgrade starts the HUD on a fresh slate** (author, 2026-12-13, inbox I-0091 from the timer build): on the first launch of the version with the new timer, every runner's HUD and timer settings are reset once to the new lean defaults, changed ones included ("I want them to experience the new interface"; few customised the old one). Key binds reset too (author, same day: it pushes runners to try the new interface). The online choices and the runner's data (runs, spots, personal bests) are kept.
+- **No minimum size below 1080p** (author, 2026-12-13, I-0108): the timer and finish screen follow their size settings; no pixel floor.
+- **A freely placed value is a small heading over a large number** (author, 2026-12-13, I-0109, "I trust your judgment"): as `docs/mocks/T-0712-hud.html` PLACED VALUES, the delta in its trend colour, Next split as a time; a run value newly ticked in Edit HUD lands at bottom centre.
+- **Off the path the live delta shows a dash** (author, 2026-12-13, I-0094), not an empty cell.
+- **A number that changes by steps rolls** (author, 2026-12-13, T-0712 system 5): any single value that sits still and then steps (a found count, passengers, a tracked item's count, attempts, deaths) changes like a counter, the old number sliding down and the new one coming from above; several steps in a row roll through. Never the timer's clock. First drawn for the 100% pick-up notice (`docs/mocks/T-0712-lists.html`).
+- **A comparison with no time hides what needs one** (author, 2026-12-14, inbox I-0128): when the comparison has no time for it, Next split and the deltas are not drawn at all - no "3/7" fallback, no dash, and the runner never has to switch the value off and on ("maybe it's better if it just doesn't show deltas (hides them) on a comparison that doesn't have times"). They come back by themselves once the comparison has a time. The live delta's dash stays for the other case, off the path with a comparison that has times.
+- **The UI never says "your" or "mine"** (author, 2026-12-14, T-0712 system 8: "a little bit AI coded ... it just comes off a little bit weird"): name the thing instead (LOCAL / ONLINE, the runner's name on a board row), in the plugin, the site and notices alike.
+- **The practice tool, decided so far** (author, 2026-12-14, mock `docs/mocks/T-0712-practice.html` rev 3, still in review): one Start per spot = a saved state, no separate place, and Go merges into Restart; a timed spot starts on the first input by default, a start zone stays possible but lives in the world zone editor; sharing is one row, file export / import is dropped as left-over; LOCAL / ONLINE over the spot list; key actions on the bottom line (BACK and NEW SPOT left, the spot's action right); recordings kept for the best, the last five and pinned attempts; a copied full run cannot be uploaded but its checkpoints are free to change; SAVE HERE over an existing start asks first. Kept from today's practice Runs tab (author, same day, rev 7): auto-restart when a run finishes and Compare to (best, last, average, best segments, another runner) as EDIT rows, checkpoint states near the checkpoints. **LiveSplit integration is cut** ("we've essentially rebuilt LiveSplit's functionality"). No separate upload of runs (they follow *On the site*) and no recording switch (the kept rule bounds it). Run lines and replay looks are wanted; their home is open (a visuals page of the spot, or the VIEWS tab). Tables follow *One spacing rule for table columns*, amended for a frame with bands (author, rev 8: the full gap after the last column "looks too spaced out"): the last column ends at the bands' 10 px inset, and a small state mark (the recording dot) sits close to it, in line with the band's count, since it is no value. TIMED is the heading of its frame with its tick, owning the rows under it. Run lines and replay looks go to the VIEWS tab (author agreed). Open: one CLEAR TIMES per spot (proposed; no single-attempt delete); dropping the full reload from the spot (author leans yes if quick loads hold).
+- **No Map tab in 1.0; Views previews live** (author, 2026-12-14, T-0712 system 8): the Map is "kind of redundant, especially given the practice menu ... maybe later down the line", so it leaves the practice file's tabs (PRACTICE, VIEWS, 100%, SETTINGS, UPDATES). Every VIEWS page shows a live preview of what its rows change, "similar to the HUD customizer", because a row's words alone do not say what it does. The replay ghost's figure is to be a one-to-one copy of the player's model.
+- **A notice stays long enough to read** (author, 2026-12-14, T-0712 system 6: "pretty much every time a toast would be on screen, I'd miss it ... even more so when there's more text"): a notice that happened stays 6 s, one that did not 9 s, one that waits for the runner 14 s, each plus 1 s for every four words of grey text; a notice a key repeats (Compare to) stays 4 s from the last press. The numbers are the pass's pick (author asked only for longer); tune them in game. Notices are one line with a kind edge (docs/ui-pass.md 6.2).
+- **Notice text does not shrink below 85 % of the mock** (author, 2026-12-16, I-0164: "for the resolution text, let the UX agent decide ... as long as it's clear crispy and readable"; UX pick, docs/ux.md checks 24, 25): `NoticeView` draws at `s = max(0.85, Screen.height / 1080)`, not the 0.6 floor. At 1366 x 768 that is white 17 px, grey and sentence 15 px, key cap 12 px (a pure 0.71 gave 13 / 10); at 1080 and up nothing changes. A long grey part wraps at its max width instead of shrinking. Tune in game.
+- **100% is speedrun.com's category rules** (author, 2026-12-13, T-0712 system 5; he read them on the category page, replacing the 2026-12-12 reading that the nature guide and the passenger manifest were not the rule): Normal or Hard mode; crashing the plane; all story items, all unique items, the flashlight and the cooking pot (both non-unique); the survival book's nature guide completed; the passenger manifest completed (43 seats); the To Do List completed ("pending bugginess, but required at this point"). The item list stays the one in `collectibles/100-percent.txt`.
 - **100% lives by the community ruling, exactly** (author, 2026-12-12,
   T-0645 question 5; the full list as the author gave it:
   tasks/notes/T-0645.md): the To Do List plus the "100% Unique
@@ -2010,3 +2066,13 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   board for every difficulty in game, as on speedrun.com, with its
   speedrun.com rows. A category with no speedrun.com source stays split
   by the picked difficulty (`RunsBoard.BoardDifficulty`).
+
+- **A free timer, on the timer key** (author, 2026-12-13, T-0749: "we do
+  build a free timer, obviously modeled against our existing timer. It's
+  just manual"). Where a run or spot is timed, the show / hide key is that
+  timer's (the splits panel); in untimed play the same key starts and
+  stops a manual timer, for quick timings without building a spot. Built:
+  hidden -> running from 0 -> stopped -> hidden on that key; start / stop,
+  reset, split, undo split as their own keys, unbound by default (the old
+  F8 / F9 / \\ clashed with practice keys); drawn at the splits panel's
+  place in its look; a timed run or spot hides it.

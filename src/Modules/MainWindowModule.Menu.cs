@@ -50,7 +50,25 @@ namespace ForestOverlay.Modules
                 else TogglePanel();
                 return;
             }
+            // A notice with this key's cap shows: the key goes straight to its tab (T-0761).
+            OverlayModule go = NoticeTab();
+            if (go != null)
+            {
+                Ctx.Log.LogInfo("UiMode: opened on the " + go.TabTitle + " tab (the notice's key)");
+                OpenAt(go);
+                return;
+            }
             OpenWindow();
+        }
+
+        private OverlayModule NoticeTab()
+        {
+            string id = Ctx.Notice != null ? Ctx.Notice.GoTab : "";
+            if (id.Length == 0) return null;
+            List<OverlayModule> tabs = Host.Tabs();
+            for (int i = 0; i < tabs.Count; i++)
+                if (tabs[i].Id == id) return tabs[i];
+            return null;
         }
 
         // BACK's click: the same one level back as Esc.
@@ -213,6 +231,9 @@ namespace ForestOverlay.Modules
 
         private static readonly GUIContent MTitle = new GUIContent(Watermark.Word);
         private static readonly GUIContent MVersion = new GUIContent("V" + OverlayPlugin.PluginVersion);
+        // The practice file's title says PRACTICE in yellow at the title's size (T-0760); it loads once, at start.
+        private static readonly GUIContent MPractice = new GUIContent(Watermark.Practice);
+        private float _mPracticeW;
         private static readonly GUIContent MMultiplayer = new GUIContent("MULTIPLAYER: THE GAME IS ");
         private static readonly GUIContent MNotPaused = new GUIContent("NOT PAUSED");
         private float _mMpW = -1f, _mMpK = -1f;
@@ -235,6 +256,7 @@ namespace ForestOverlay.Modules
                 _mTitleK = WinPx.K;
                 _mTitleW = WinPx.CalcSize(MStyle(15, TextAnchor.MiddleLeft), MTitle).x;
                 _mVersionW = WinPx.CalcSize(MStyle(13, TextAnchor.MiddleLeft), MVersion).x;
+                _mPracticeW = PracticePack.Loaded ? WinPx.CalcSize(MStyle(15, TextAnchor.MiddleLeft), MPractice).x + 12f : 0f;
                 _mEditW = WinPx.CalcSize(MStyle(15, TextAnchor.MiddleLeft), EditHudText).x;
                 _mEscW = WinPx.CalcSize(MStyle(11, TextAnchor.MiddleCenter), MEsc).x;
                 _mBackW = WinPx.CalcSize(MStyle(18, TextAnchor.MiddleLeft), MBack).x;
@@ -244,9 +266,11 @@ namespace ForestOverlay.Modules
             float ty = MenuFrame.TitleTop;
             MLabel(new Rect(L, ty, _mTitleW + 4f, 18f), MTitle, 15, TextAnchor.MiddleLeft, Color.white);
             MLabel(new Rect(L + _mTitleW + 12f, ty + 1f, _mVersionW + 4f, 18f), MVersion, 13, TextAnchor.MiddleLeft, MGrey);
+            if (_mPracticeW > 0f)
+                MLabel(new Rect(L + _mTitleW + 12f + _mVersionW + 12f, ty, _mPracticeW, 18f), MPractice, 15, TextAnchor.MiddleLeft, MYellow);
             if (_multiplayer)
             {
-                float mx = L + _mTitleW + _mVersionW + 28f;
+                float mx = L + _mTitleW + _mVersionW + _mPracticeW + 28f;
                 MLabel(new Rect(mx, ty + 1f, 300f, 18f), MMultiplayer, 13, TextAnchor.MiddleLeft, MGrey);
                 if (_mMpW < 0f || _mTitleK != _mMpK) { _mMpK = _mTitleK; _mMpW = WinPx.CalcSize(MStyle(13, TextAnchor.MiddleLeft), MMultiplayer).x; }
                 MLabel(new Rect(mx + _mMpW, ty + 1f, 200f, 18f), MNotPaused, 13, TextAnchor.MiddleLeft, Color.white);

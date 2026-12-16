@@ -29,7 +29,7 @@ namespace ForestOverlay.Tests
             Assert.False(HotkeyGate.Allows("run.restartCheckpoint", true, false, true));
             Assert.False(HotkeyGate.Allows("practice.goToSpot", true, false, false));   // F7: acts on the game
             Assert.False(HotkeyGate.Allows("run.manualSplit", true, false, false));
-            Assert.False(HotkeyGate.Allows("timer.toggle", true, false, false));
+            Assert.False(HotkeyGate.Allows("timer.free.startStop", true, false, false));
             Assert.True(HotkeyGate.Allows("panel.main", true, false, false));         // F2 closes it
             Assert.True(HotkeyGate.Allows("tab.runs", true, false, false));
             Assert.True(HotkeyGate.Allows("ui.toggleAll", true, false, false));

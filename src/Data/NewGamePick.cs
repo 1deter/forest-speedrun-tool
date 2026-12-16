@@ -20,6 +20,8 @@ namespace ForestOverlay.Data
         public const string NoNewGame = "This category has no new game to start, so it can't be run here yet.";
         /// What Start says while no spawn is picked.
         public const string PickSpawnFirst = "Pick a spawn first.";
+        /// What Start says while no difficulty the category allows is picked.
+        public const string PickDifficultyFirst = "Pick a difficulty first.";
 
         /// The runner's name for the site at `index` of PlaneSites.All ("Yacht").
         public static string SpawnLabel(int index) { return PlaneSites.All[index].Name; }
@@ -93,7 +95,7 @@ namespace ForestOverlay.Data
             if (cat.Refused.Count > 0) return NeedsUpdate;
             if (PlaneSites.Find(spawn) == null) return PickSpawnFirst;
             if (cat.CreativeUnmeetable) return "This category is played in Creative on " + cat.Difficulty + ", which no start can match. Tell the moderators.";
-            if (Array.IndexOf(cat.NewGameDifficulties(), difficulty) < 0) return "Pick a difficulty first.";
+            if (Array.IndexOf(cat.NewGameDifficulties(), difficulty) < 0) return PickDifficultyFirst;
             return null;
         }
 

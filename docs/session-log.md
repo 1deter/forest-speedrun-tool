@@ -2,6 +2,19 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-16 (merge thread, batch 10)
+
+- **2026-12-13 (project mode: merge thread, batches 1-9; v0.24.469 and
+  .461-.468 released, pre-release, .442-.469 wait for the promote):** checked
+  cloud PRs merge in batches (one site deploy + one release each; tags
+  pushed from the PC, standing go; post-release smoke by the tester).
+  Shipped: dropdowns (T-0512, T-0588 game option menus, T-0701), hold to
+  restart (T-0516), quick run start (T-0594), official ends incl.
+  Bathrobe / Shark / 100% / Creative (T-0645, T-0695), run marks
+  (T-0644), private attempts and sign-in (T-0650..0653), speedrun.com
+  rows (T-0639). Parked for the author: see docs/tasks.md. Next: the
+  coordinator's next runs; docs/areas/cloud.md for project mode.
+
 ## Moved out 2026-12-13 (merge thread, batch 6)
 
 - **2026-12-12 (loop R-0048, chain C-0008 run 2; v0.24.459 + .460

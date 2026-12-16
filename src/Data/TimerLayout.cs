@@ -71,6 +71,9 @@ namespace ForestOverlay.Data
         /// load-removed time is its own line, shown after a run with loads.)
         public static readonly bool[] ResultLineDefaults = { true, true, false, false, false };
 
+        /// The finish screen's backdrop (T-0743: its own; the mock's 86%).
+        public const float DefaultResultOpacity = 0.86f;
+
         /// Rows the finish screen shows before it scrolls.
         public const int DefaultResultRows = 10;
 

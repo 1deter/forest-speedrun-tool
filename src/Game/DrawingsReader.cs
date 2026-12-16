@@ -25,6 +25,10 @@ namespace ForestOverlay.Game
         private static UnityEngine.Object _view;
         private static float _nextSearch;
 
+        /// The view was found and is alive: an empty Found() is then a real
+        /// none, not a view not loaded yet (T-0752, run 41's false "+5").
+        public static bool Readable { get { return _view != null; } }
+
         /// The ids found so far (held or placed), sorted; empty when none
         /// or the view is not loaded.
         public static int[] Found()

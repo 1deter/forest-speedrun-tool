@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ForestOverlay - the Updates tab, mock (T-0712 system 5.4)</title>
+<!-- T-0712 system 5.4 (docs/ui-pass.md), revision 5 (2026-12-14, accepted). A proposal.
+     Today: "Tool: ..." with a switch button, "Installed: v...", "Status: ...",
+     a Download button, Check again, an auto-install sentence, then the
+     changelog as one block of text.
+     Proposed: the left column is two plain rows (the version with its
+     one action when there is one); the right column is what the update
+     brings, or what the installed version changed, as short lines with a
+     grey New / Changed / Fixed tag. One state at a time, said by the
+     design: yellow = something to do. Switching the tool restarts the
+     game, so it asks once in a box (ESC BACK, ENTER RESTART). -->
+<style>
+  :root{--yellow:rgb(227,195,0);--dim:#c9c9c9;--grey:#7d7d7d;--line:#262626}
+  html,body{margin:0;background:#111;color:#ddd;font-family:Montserrat,"Segoe UI",Arial,sans-serif}
+  .bar{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;align-items:center}
+  .bar b{font-size:12px;letter-spacing:.08em;color:#888;margin-right:6px}
+  .bar button{background:#1c1c1c;color:#ccc;border:1px solid #333;padding:7px 11px;font:600 12px Montserrat,"Segoe UI",Arial,sans-serif;letter-spacing:.06em;cursor:pointer}
+  .bar button.on{background:var(--yellow);color:#000;border-color:var(--yellow)}
+  .note{padding:0 12px 10px;font-size:13px;color:#aaa;max-width:1100px;line-height:1.45;min-height:38px}
+  .wrap{position:relative;width:100%;overflow:hidden}
+  .stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#000;overflow:hidden;color:#fff}
+  .stage *{box-sizing:border-box}
+  .tt{position:absolute;left:96px;top:44px;font-size:19px;font-weight:500}
+  .tt span{color:var(--grey);font-size:15px;margin-left:12px}
+  .eh{position:absolute;right:96px;top:44px;font-size:19px;font-weight:500}
+  .tabs{position:absolute;left:96px;top:88px;display:flex;gap:52px;font-size:40px;font-weight:500;color:var(--dim)}
+  .tabs .sel{color:var(--yellow)}
+  .sub{position:absolute;left:96px;top:176px;display:flex;gap:26px;font-size:22px;font-weight:500;color:var(--grey)}
+  .sub .sel{color:#fff;border-bottom:2px solid var(--yellow);padding-bottom:3px}
+  .body{position:absolute;left:96px;top:250px;width:760px}
+  .o.top{padding-left:0;font-size:22px;height:46px;border-top:1px solid var(--line)}
+  .o.in{padding-left:34px}
+  h2{margin:0 0 8px;font-size:14px;font-weight:600;letter-spacing:.09em;color:var(--grey)}
+  .r{display:flex;align-items:center;justify-content:space-between;height:46px;font-size:22px;font-weight:500;border-top:1px solid var(--line);color:var(--dim)}
+  .r.sel{color:var(--yellow)}
+  .r.off{color:#6a6a6a}
+  .o{display:flex;align-items:center;justify-content:space-between;height:38px;font-size:18px;padding-left:34px;color:#fff}
+  .o.off{color:#555}
+  .ck{display:inline-block;width:18px;height:18px;border:1px solid #666;margin-right:14px;vertical-align:-2px}
+  .ck.on{background:var(--yellow);border-color:var(--yellow)}
+  .off .ck.on{background:#555;border-color:#555}
+  .seg{display:flex;gap:22px;font-size:15px;font-weight:600;letter-spacing:.05em;color:var(--grey)}
+  .seg .on{color:#fff;border-bottom:2px solid var(--yellow);padding-bottom:2px}
+  .by{font-size:13px;letter-spacing:.08em;color:var(--grey);font-weight:600}
+  .next{margin-top:38px}
+  .next .v{font-size:26px;font-weight:500;border-top:1px solid var(--line);padding-top:12px}
+  .next .w{font-size:16px;color:var(--grey);margin-top:6px}
+  .back{position:absolute;left:96px;bottom:44px;font-size:24px;font-weight:500}
+  .back span{border:1px solid #666;font-size:12px;padding:3px 7px;margin-right:16px;color:var(--dim);vertical-align:3px}
+
+  .colL{position:absolute;left:96px;top:200px;width:664px}
+  .colR{position:absolute;left:842px;top:200px;width:900px}
+  .big{font-size:34px;font-weight:500}
+  .big small{font-size:14px;letter-spacing:.09em;color:var(--grey);font-weight:600;margin-left:16px}
+  .head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between}
+  .head .why{width:100%;margin-top:10px;font-size:18px;color:var(--grey)}
+  .act{font-size:24px;font-weight:500;color:var(--yellow)}
+  .act span{border:1px solid #666;font-size:12px;padding:3px 7px;margin-right:16px;color:var(--dim);vertical-align:3px}
+  .act.g{color:var(--grey)}
+  .pb{flex:1;margin-left:48px;align-self:center;height:4px;background:#333;position:relative}.pb i{position:absolute;left:0;top:0;bottom:0;background:var(--yellow)}
+  .rows{margin-top:22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .vline{position:absolute;left:800px;top:200px;bottom:120px;width:1px;background:var(--line)}
+  .colR.long{height:700px;overflow:hidden;padding-right:26px}
+  .sbar{position:absolute;left:1754px;top:200px;width:4px;height:700px;background:#1c1c1c}
+  .sbar i{position:absolute;left:0;top:0;width:4px;height:38%;background:#777}
+  .n:first-child{border-top:none}
+  .n{display:flex;gap:18px;font-size:18px;line-height:26px;padding:7px 0;border-top:1px solid var(--line)}
+  .n b{flex:0 0 84px;font-size:12px;letter-spacing:.09em;color:var(--grey);font-weight:600;padding-top:1px}
+  .ver{margin:26px 0 8px;font-size:13px;font-weight:600;letter-spacing:.09em;color:var(--grey)}
+  .ver:first-child{margin-top:0}
+  .lnk{color:var(--grey);font-size:15px;font-weight:600;letter-spacing:.05em}
+  .box{position:absolute;left:50%;top:400px;transform:translateX(-50%);width:640px;background:#0b0b0b;border:1px solid #444;padding:28px 32px 22px}
+  .box h1{margin:0 0 20px;font-size:26px;font-weight:500}
+  .box .f{display:flex;justify-content:space-between;font-size:20px;font-weight:500;margin-top:26px}
+  .box .f span span{border:1px solid #666;font-size:12px;padding:3px 7px;margin-right:12px;color:var(--dim);vertical-align:2px}
+  .shade{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+</style>
+</head>
+<body>
+<div class="bar"><b>SCREEN</b>
+  <button data-s="ok">UP TO DATE</button>
+  <button data-s="new">AN UPDATE</button>
+  <button data-s="dl">DOWNLOADING</button>
+  <button data-s="ready">DOWNLOADED</button>
+  <button data-s="fail">A DOWNLOAD FAILED</button>
+  <button data-s="err">COULD NOT CHECK</button>
+  <button data-s="long">A LONG CHANGELOG</button>
+  <button data-s="sw">SWITCHING THE TOOL</button>
+  <button data-s="swRun">SWITCHING IN A RUN</button>
+  <button data-s="prac">PRACTICE FILE</button>
+</div>
+<div class="note" id="note"></div>
+<div class="wrap" id="wrap"><div class="stage" id="stage">
+  <div class="tt">FOREST OVERLAY<span id="tv">V0.24.468</span></div><div class="eh">EDIT HUD</div>
+  <div class="tabs"><span>RUNS</span><span>100%</span><span>SETTINGS</span><span class="sel">UPDATES</span></div>
+  <div class="vline"></div><div class="colL" id="L"></div><div class="colR" id="R"></div><div id="over"></div>
+  <div class="back"><span>ESC</span>BACK</div>
+</div></div>
+<script>
+var N={
+ ok:"Up to date: the version, the tool, and at the right what this version changed. CHECK FOR UPDATES is an action like UPDATE, white because nothing is waiting.",
+ new:"An update: the new version is the headline, the one action is yellow, and the right column is what it brings.",
+ dl:"Downloading: the action becomes a bar.",
+ ready:"Downloaded: the action offers the restart that installs it. Where the installer is missing, the same spot shows the two steps to do by hand instead.",
+ fail:"A download that failed: a red tag, the reason in one grey line, and the action stays. While GitHub is still publishing the file the tag is a grey WAITING and it retries by itself.",
+ err:"Not checked (no connection, or the startup check is off): the tag says so and CHECK is there to click.",
+ long:"A long changelog (a milestone): the right side scrolls, with a thin bar. New first, then Changed, then Fixed.",
+ swRun:"With a run or a timer going, one red line is added.",
+ sw:"Switching the tool restarts the game, so it asks once. If the practice file must be downloaded first, the box says so and ENTER becomes DOWNLOAD AND RESTART.",
+ prac:"The practice file: the same page, the tool row the other way round."
+};
+function seg(a,on){return '<span class="seg">'+a.map(function(x){return '<span'+(x==on?' class="on"':'')+'>'+x+'</span>'}).join('')+'</span>'}
+function kv(k,c,first){return '<div class="r" style="color:#fff;'+(first?'border-top:none':'')+'">'+k+c+'</div>'}
+function notes(v,a){return a.map(function(x){return '<div class="n"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('')}
+var CUR=notes('',[['CHANGED','The option menus use crisp arrows and a WINDOW MODE row.'],['FIXED','Closing the overlay with F2 while the Options page is open no longer draws the pause menu over it.'],['FIXED','Overlay values such as Speed no longer draw over the Options page.']]);
+var NEW=notes('V0.24.470',[['NEW','The 100% tab shows everything the category asks for on one screen.'],['NEW','Hold a key in a run to see what is still missing.'],['CHANGED','Deaths is a page of Settings.'],['FIXED','A 100% run no longer ends before the nature guide is complete.']]);
+function L(big,tag,act,tool){return '<div class="head"><div class="big">'+big+'<small>'+tag+'</small></div>'+act+'</div><div class="rows">'+kv('Tool',seg(['RUN','PRACTICE'],tool||'RUN'),1)+'</div>'}
+var S={
+ ok:function(){return [L('V0.24.468','UP TO DATE','<div class="act" style="color:#fff"><span>ENTER</span>CHECK FOR UPDATES</div>'),CUR]},
+ new:function(){return [L('V0.24.470','AVAILABLE','<div class="act"><span>ENTER</span>UPDATE</div>'),NEW]},
+ dl:function(){return [L('V0.24.470','DOWNLOADING','<div class="pb"><i style="width:62%"></i></div>'),NEW]},
+ ready:function(){return [L('V0.24.470','DOWNLOADED','<div class="act"><span>ENTER</span>RESTART TO INSTALL</div>'),NEW]},
+ fail:function(){return [L('V0.24.470','<span style="color:rgb(235,80,60)">NOT INSTALLED</span>','<div class="act"><span>ENTER</span>TRY AGAIN</div><div class="why">The download does not match the release</div>'),NEW]},
+ err:function(){return [L('V0.24.468','NOT CHECKED','<div class="act" style="color:#fff"><span>ENTER</span>CHECK FOR UPDATES</div><div class="why">No connection</div>'),CUR]},
+ sw:function(){return [L('V0.24.468','UP TO DATE','<div class="act" style="color:#fff"><span>ENTER</span>CHECK FOR UPDATES</div>'),CUR,'<div class="shade"></div><div class="box"><h1>Switch to the practice tool</h1><div style="font-size:18px;color:var(--dim);line-height:28px">The game restarts<br>No official runs while it is loaded</div><div class="f"><span><span>ESC</span>BACK</span><span style="color:var(--yellow)"><span>ENTER</span>RESTART</span></div></div>']},
+ swRun:function(){return [L('V0.24.468','UP TO DATE','<div class="act" style="color:#fff"><span>ENTER</span>CHECK FOR UPDATES</div>'),CUR,'<div class="shade"></div><div class="box"><h1>Switch to the practice tool</h1><div style="font-size:18px;color:var(--dim);line-height:28px">The game restarts<br>No official runs while it is loaded<br><span style="color:rgb(235,80,60)">Your run ends</span></div><div class="f"><span><span>ESC</span>BACK</span><span style="color:var(--yellow)"><span>ENTER</span>RESTART</span></div></div>']},
+ long:function(){var a=[];for(var k=0;k<4;k++)a.push(['NEW','The 100% tab shows everything the category asks for on one screen.'],['NEW','Hold a key in a run to see what is still missing.'],['CHANGED','Deaths is a page of Settings.'],['CHANGED','The Inventory tab is gone: track an item as a value in Edit HUD.'],['FIXED','A 100% run no longer ends before the nature guide is complete.'],['FIXED','The timer keeps its place after a resolution change.']);return [L('V1.0.0','AVAILABLE','<div class="act"><span>ENTER</span>UPDATE</div>'),notes('',a),'<div class="sbar"><i></i></div>','long']},
+ prac:function(){return [L('V0.24.468','UP TO DATE','<div class="act" style="color:#fff"><span>ENTER</span>CHECK FOR UPDATES</div>','PRACTICE'),CUR]}
+};
+function show(s){if(!S[s])s='ok';var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
+ document.getElementById('note').textContent=N[s];var r=S[s]();document.getElementById('L').innerHTML=r[0];document.getElementById('R').innerHTML=r[1];document.getElementById('R').className='colR'+(r[3]?' long':'');document.getElementById('over').innerHTML=r[2]||'';document.getElementById('tv').innerHTML='V0.24.468'+(s=='prac'?'<span style="color:var(--yellow);margin-left:12px;font-size:19px">PRACTICE</span>':'')}
+function fit(){var w=document.getElementById('wrap'),k=w.clientWidth/1920;document.getElementById('stage').style.transform='scale('+k+')';w.style.height=(1080*k)+'px'}
+var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){show(this.getAttribute('data-s'))};
+window.onresize=fit;fit();show('ok');
+</script>
+</body>
+</html>

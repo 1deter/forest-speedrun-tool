@@ -15,24 +15,24 @@ namespace ForestOverlay.Tests
         [Fact]
         public void Held_ByTheInventoryNow_NotByTheLatch()
         {
-            var katana = E("Unique tools and weapons", "Katana", 180);
+            var katana = E("Tools and weapons", "Katana", 180);
             katana.Seen = true;   // the tab's latch: ignored
             katana.Held = 1;
-            var map = E("Unique tools and weapons", "Map", 169);
+            var map = E("Tools and weapons", "Map", 169);
             var entries = new List<CollectionEntry> { katana, map };
             var held = new Dictionary<int, int> { { 169, 1 } };
-            var r = HundredPercent.Evaluate(entries, id => held.ContainsKey(id) ? held[id] : 0, 3, new string[0]);
-            Assert.Equal(new[] { "Katana" }, r.Missing);
+            var r = HundredPercent.Evaluate(entries, id => held.ContainsKey(id) ? held[id] : 0, 3, new string[0], 5, 0, 43, 0);
+            Assert.Equal(new[] { "Tools and weapons: Katana" }, r.Missing);
             Assert.False(r.Complete);
-            Assert.Equal("1 missing: Katana", HundredPercent.Detail(r));
+            Assert.Equal("1 missing: Tools and weapons: Katana", HundredPercent.Detail(r));
         }
 
         [Fact]
         public void Quantities_AndTheTodoList()
         {
             var entries = new List<CollectionEntry> { E("Cassettes", "Cassette 1", 69, 2) };
-            var r = HundredPercent.Evaluate(entries, id => 1, 5, new[] { "Build a shelter" });
-            Assert.Equal(new[] { "Cassette 1", "To Do: Build a shelter" }, r.Missing);
+            var r = HundredPercent.Evaluate(entries, id => 1, 5, new[] { "Build a shelter" }, 5, 0, 43, 0);
+            Assert.Equal(new[] { "Cassettes: Cassette 1", "To Do: Build a shelter" }, r.Missing);
         }
 
         [Fact]
@@ -40,29 +40,34 @@ namespace ForestOverlay.Tests
         {
             var entries = new List<CollectionEntry>
             {
-                E("Toy pieces", "Toy Torso", 136), E("Flintlock parts", "Gun Part 1", 232),
-                E("Flintlock parts", "Gun Part 2", 233), E("Timmy drawings", "Timmy Drawings", 208),
-                E("Endgame", "Artifact Ball", 294),
+                E("Toy", "Torso", 136), E("Flintlock pistol", "Gun part 1", 232),
+                E("Flintlock pistol", "Gun part 2", 233), E("Timmy drawings", "Timmy drawings", 208),
+                E("Flintlock pistol", "Flintlock pistol", 230),
+                E("Endgame", "Artifact ball", 294),
             };
-            var r = HundredPercent.Evaluate(entries, id => id == 294 ? 1 : 0, 3, new string[0]);
+            var r = HundredPercent.Evaluate(entries, id => id == 294 || id == 230 ? 1 : 0, 3, new string[0], 5, 0, 43, 0);
             Assert.True(r.Complete);
             Assert.Equal(new[] { "Toy pieces", "Flintlock parts", "Timmy drawings" }, r.Unchecked);
             Assert.Equal("0 missing; not checked: Toy pieces, Flintlock parts, Timmy drawings", HundredPercent.Detail(r));
+
+            // The pistol itself is checked, only the parts are not.
+            r = HundredPercent.Evaluate(entries, id => 0, 3, new string[0], 5, 0, 43, 0);
+            Assert.Equal(new[] { "Flintlock pistol: Flintlock pistol", "Endgame: Artifact ball" }, r.Missing);
         }
 
         [Fact]
         public void UnresolvedItem_IsNotChecked_AnUnreadableBookOrListCannotCheck()
         {
-            var r = HundredPercent.Evaluate(new List<CollectionEntry> { E("Endgame", "Keycard", -1), E("Tools", "Axe", 5) }, id => 1, 3, null);
+            var r = HundredPercent.Evaluate(new List<CollectionEntry> { E("Endgame", "Keycard", -1), E("Tools", "Axe", 5) }, id => 1, 3, null, 5, 0, 43, 0);
             Assert.True(r.Complete);
             Assert.Single(r.Unchecked);
 
             // A failed read is never "0 missing": no verdict, the site reads it red.
-            r = HundredPercent.Evaluate(new List<CollectionEntry> { E("Tools", "Axe", 5) }, id => 1, 0, null);
+            r = HundredPercent.Evaluate(new List<CollectionEntry> { E("Tools", "Axe", 5) }, id => 1, 0, null, 5, 0, 43, 0);
             Assert.False(r.Complete);
             Assert.Equal("cannot check: the To Do List could not be read", HundredPercent.Detail(r));
-            Assert.False(HundredPercent.Evaluate(new List<CollectionEntry>(), id => 1, 3, null).Complete);
-            r = HundredPercent.Evaluate(new List<CollectionEntry> { E("Endgame", "Keycard", -1) }, id => 1, 3, null);
+            Assert.False(HundredPercent.Evaluate(new List<CollectionEntry>(), id => 1, 3, null, 5, 0, 43, 0).Complete);
+            r = HundredPercent.Evaluate(new List<CollectionEntry> { E("Endgame", "Keycard", -1) }, id => 1, 3, null, 5, 0, 43, 0);
             Assert.StartsWith("cannot check: ", HundredPercent.Detail(r));
             int n; string rest;
             Assert.False(HundredPercent.Parse(HundredPercent.Detail(r), out n, out rest));
@@ -78,6 +83,24 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void NatureGuide_AndPassengers_AreRequired_AFailedReadCannotCheck()
+        {
+            var entries = new List<CollectionEntry> { E("Tools", "Axe", 5) };
+            var r = HundredPercent.Evaluate(entries, id => 1, 3, new string[0], 40, 3, 43, 5);
+            Assert.False(r.Complete);
+            Assert.Equal(new[] { "Nature guide: 3 left", "Passengers: 5 left" }, r.Missing);
+            Assert.Equal("2 missing: Nature guide: 3 left, Passengers: 5 left", HundredPercent.Detail(r));
+            r = HundredPercent.Evaluate(entries, id => 1, 3, new string[0], 40, 0, 43, 0);
+            Assert.True(r.Complete);
+
+            // Not read: no verdict, never "0 missing".
+            r = HundredPercent.Evaluate(entries, id => 1, 3, new string[0], 0, 0, 43, 0);
+            Assert.Equal("cannot check: the nature guide could not be read", HundredPercent.Detail(r));
+            r = HundredPercent.Evaluate(entries, id => 1, 3, new string[0], 40, 0, 0, 0);
+            Assert.Equal("cannot check: the passenger manifest could not be read", HundredPercent.Detail(r));
+        }
+
+        [Fact]
         public void SharkRagdoll_IsAFight()
         {
             Assert.Equal("fights", RunAudit.Group("shark-ragdoll"));
@@ -88,14 +111,14 @@ namespace ForestOverlay.Tests
         {
             var entries = new List<CollectionEntry>();
             for (int i = 0; i < 20; i++) entries.Add(E("Magazines", "Mag" + i, i));
-            var r = HundredPercent.Evaluate(entries, id => 0, 1, new string[0]);
+            var r = HundredPercent.Evaluate(entries, id => 0, 1, new string[0], 5, 0, 43, 0);
             string text = HundredPercent.Detail(r);
-            Assert.StartsWith("20 missing: Mag0, Mag1", text);
+            Assert.StartsWith("20 missing: Magazines: Mag0, Magazines: Mag1", text);
             Assert.Contains("and 8 more", text);
             int n; string rest;
             Assert.True(HundredPercent.Parse(text, out n, out rest));
             Assert.Equal(20, n);
-            Assert.StartsWith("Mag0", rest);
+            Assert.StartsWith("Magazines: Mag0", rest);
             Assert.True(HundredPercent.Parse("0 missing", out n, out rest));
             Assert.Equal(0, n);
             Assert.False(HundredPercent.Parse("lots", out n, out rest));
@@ -121,7 +144,7 @@ namespace ForestOverlay.Tests
         public void ShippedList_MatchesTheRuling()
         {
             string text = System.IO.File.ReadAllText(System.IO.Path.Combine(Repo(), "collectibles", "100-percent.txt"));
-            Assert.Contains("Latin Paper = 154", text);
+            Assert.Contains("Latin paper = 154", text);
             Assert.DoesNotContain("Sinkhole Sketch", text);
             Assert.DoesNotContain("Megan Crayons", text);
             Assert.DoesNotContain("Polaroid", text);

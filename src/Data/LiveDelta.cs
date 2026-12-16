@@ -267,6 +267,18 @@ namespace ForestOverlay.Data
             return kind == Reference.Best || kind == Reference.Last || kind == Reference.Runner;
         }
 
+        /// What the live delta shows with no number (off the path, or before
+        /// the first match): a dash, so a runner sees it is on (T-0758).
+        public const string NoValue = "-";
+
+        /// Whether the live delta draws NoValue: a run is on against a
+        /// comparison with a recorded path (`pathKind` fits and a recording
+        /// is there) and `shown` has no number.
+        public static bool ShowsNoValue(bool running, Reference pathKind, bool hasRecording, float shown)
+        {
+            return running && hasRecording && Fits(pathKind) && float.IsNaN(shown);
+        }
+
         /// One decimal, half away from zero (-0.0 shows as 0.0).
         public static float Round1(float v)
         {

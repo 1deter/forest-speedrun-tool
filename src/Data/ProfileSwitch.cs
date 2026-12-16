@@ -38,22 +38,29 @@ namespace ForestOverlay.Data
             return NeedsDownload(state, sameVersion) ? SwitchOffer.GetPractice : SwitchOffer.ToPractice;
         }
 
+        /// The grey line under the Tool row when the practice file is there
+        /// but did not load (T-0637): PRACTICE is dim, this says why.
         public static string NotLoadedText(string error)
         {
-            return "The practice file is there but did not load (" + (string.IsNullOrEmpty(error) ? "no reason given" : error) +
-                   "); the run tool is running.";
+            return "The practice file did not load: " + (string.IsNullOrEmpty(error) ? "no reason given" : error);
         }
 
-        public static string Current(bool race)
+        /// The switch box (T-0760, docs/mocks/T-0712-updates.html): its title.
+        public static string BoxTitle(bool toRace)
         {
-            return race ? "Run tool (official runs, no practice tools)"
-                        : "Practice tool (every tool, no official runs)";
+            return toRace ? "Switch to the run tool" : "Switch to the practice tool";
         }
 
-        public static string ButtonText(bool race, bool needsDownload)
+        /// The box's ENTER answer: the download is said here, not in a line of its own.
+        public static string BoxGo(bool toRace, bool needsDownload)
         {
-            if (!race) return "Switch to the run tool";
-            return needsDownload ? "Get the practice tool" : "Switch to the practice tool";
+            return !toRace && needsDownload ? "DOWNLOAD AND RESTART" : "RESTART";
+        }
+
+        /// The box's dim lines; "Your run ends" is the caller's red line (runActive).
+        public static string BoxLines(bool toRace)
+        {
+            return toRace ? "The game restarts" : "The game restarts\nNo official runs while it is loaded";
         }
 
         /// Whether the practice file must be downloaded before switching to
@@ -64,15 +71,6 @@ namespace ForestOverlay.Data
             if (s == PackState.NotInstalled || s == PackState.OtherVersion) return true;
             if (s == PackState.RaceProfile) return !sameVersion;
             return false;
-        }
-
-        public static string ConfirmText(bool toRace, bool needsDownload, bool runActive)
-        {
-            string s = "This restarts the game";
-            if (!toRace && needsDownload) s += " after downloading the practice file";
-            s += " in the " + (toRace ? "run tool" : "practice tool") + ". Your settings stay.";
-            if (runActive) s += " Your run in progress ends.";
-            return s;
         }
 
         public static string LogLine(bool toRace, bool downloaded, bool runActive)

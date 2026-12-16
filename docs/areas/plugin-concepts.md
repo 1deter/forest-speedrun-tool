@@ -289,7 +289,7 @@ concept before changing its feature. Where the code lives:
   through its 30 Hz samples, searched only within 3 s behind / 8 s ahead
   of the last match (widened 2 s per second off the path) with a cost on
   straying further, so a loop or a backtrack never jumps to another pass;
-  a line across the comparison's own teleport is not matched along. Blank
+  a line across the comparison's own teleport is not matched along. A dash (`LiveDelta.NoValue`, T-0758)
   past 10 m off the path (back within 8 m). A jump of 25 m in a frame (a
   teleport, a cave, a restore) searches the current split's stretch
   afresh; the run's start, each split and a checkpoint restore anchor it
@@ -329,7 +329,7 @@ concept before changing its feature. Where the code lives:
   at 30 000 dots (a notice says so).
 - **Tabs know when they are showing**: `OverlayModule.TabShowing` (the main
   window open on this tab). `PanelOpen` is only for a module's OWN window
-  and is never set for a tab - the Inventory tab refreshed behind it and
+  and is never set for a tab - the old Inventory tab refreshed behind it and
   opened empty (fixed v0.22.7).
 - **The one window is a fullscreen menu** (T-0622; decisions.md *The
   fullscreen menu as built*, *The Runs tab in the fullscreen menu*): in

@@ -19,6 +19,11 @@ namespace ForestOverlay.Core
         public const float DefaultX = 10f, DefaultY = 10f;
 
         private readonly ConfigEntry<bool>[] _show = new ConfigEntry<bool>[HudLines.All.Length];
+        // The tracked items (T-0752): one text per slot, read again only when it changes.
+        private readonly ConfigEntry<string>[] _item = new ConfigEntry<string>[ItemValues.MaxSlots];
+        private readonly string[] _itemSeen = new string[ItemValues.MaxSlots];
+        private readonly string[] _itemName = new string[ItemValues.MaxSlots];
+        private readonly bool[] _itemHide = new bool[ItemValues.MaxSlots];
         private readonly ConfigEntry<bool> _compact;
         private readonly ConfigEntry<int> _textSize;
         private readonly ConfigEntry<float> _x, _y;
@@ -39,6 +44,12 @@ namespace ForestOverlay.Core
                 if (!l.Switchable) continue;
                 _show[i] = config.Bind("HUD", l.ConfigKey, l.DefaultOn, "HUD value: " + l.Name + " - " + l.Description);
             }
+            for (int s = 0; s < _item.Length; s++)
+            {
+                _item[s] = config.Bind("HUD", ItemValues.NameKey(s), "",
+                    "A tracked item's slot (Edit HUD > Values > +): the item's name, then |0 when it hides at 0.");
+                _itemName[s] = "";
+            }
             _compact = config.Bind("HUD", "Compact", false,
                 "The whole HUD: fewer words (shorter values, a short title).");
             _textSize = config.Bind("HUD", "TextSize", 0,
@@ -54,7 +65,7 @@ namespace ForestOverlay.Core
             Ui.SizesFollow = _sizesFollow.Value;
             if (_refW.Value > 0 && _refH.Value > 0) Ui.SetReference(_refW.Value, _refH.Value);
             _trend[(int)TrendState.Gaining] = config.Bind("HUD", "TrendGaining", HudTrend.Format(HudTrend.DefaultGain),
-                "Trend colour (#RRGGBB) of a value with Trend on (Edit HUD layout) while it rises.");
+                "Trend colour (#RRGGBB) of a value with Trend on (Edit HUD) while it rises.");
             _trend[(int)TrendState.Losing] = config.Bind("HUD", "TrendLosing", HudTrend.Format(HudTrend.DefaultLoss),
                 "Trend colour (#RRGGBB) of a value with Trend on while it falls.");
         }
@@ -168,8 +179,7 @@ namespace ForestOverlay.Core
             return true;
         }
 
-        /// Whether line i of HudLines.All is shown; locked and externally
-        /// switched lines always answer yes here.
+        /// Whether line i of HudLines.All is shown; locked lines always answer yes here.
         public bool Shows(int index)
         {
             if (index < 0 || index >= _show.Length) return true;
@@ -182,20 +192,77 @@ namespace ForestOverlay.Core
             if (index < 0 || index >= _show.Length || _show[index] == null || _show[index].Value == on) return;
             _show[index].Value = on;
             Version++;
+            if (on && TurnedOn != null) TurnedOn(index);
         }
 
-        /// The one value switched by its own module (100% totals, HudLines
-        /// External): the module hands its setting over here, so Settings
-        /// and Edit HUD switch it the same way.
-        public System.Func<bool> ExternalGet;
-        public System.Action<bool> ExternalSet;
+        /// A value the runner just ticked on (Settings > HUD, Edit HUD):
+        /// HudWidgets places a run value at bottom centre (T-0757).
+        public System.Action<int> TurnedOn;
 
-        public bool ExternalShows { get { return ExternalGet != null && ExternalGet(); } }
+                // --- the tracked items (T-0752) -----------------------------------------
 
-        public void SetExternalShows(bool on)
+        private void ReadItem(int slot)
         {
-            if (ExternalSet == null || ExternalShows == on) return;
-            ExternalSet(on);
+            string text = _item[slot].Value;
+            if (ReferenceEquals(text, _itemSeen[slot])) return;
+            _itemSeen[slot] = text;
+            ItemValues.Parse(text, out _itemName[slot], out _itemHide[slot]);
+        }
+
+        /// The item the slot tracks ("" = free).
+        public string ItemName(int slot)
+        {
+            if (slot < 0 || slot >= _item.Length) return "";
+            ReadItem(slot);
+            return _itemName[slot];
+        }
+
+        public bool ItemHidesAtZero(int slot)
+        {
+            if (slot < 0 || slot >= _item.Length) return false;
+            ReadItem(slot);
+            return _itemHide[slot];
+        }
+
+        /// The HudLines index of the slot's line.
+        public static int ItemLine(int slot) { return HudLines.ItemFirst + slot; }
+
+        /// The names of every slot (free ones ""), for the search and the order list.
+        public void ItemNames(System.Collections.Generic.List<string> into)
+        {
+            into.Clear();
+            for (int s = 0; s < _item.Length; s++) into.Add(ItemName(s));
+        }
+
+        /// The slot tracks `name` and shows it; one config write.
+        public void SetItem(int slot, string name, bool hideAtZero, bool show)
+        {
+            if (slot < 0 || slot >= _item.Length) return;
+            _item[slot].Value = ItemValues.Format(name, hideAtZero);
+            int line = ItemLine(slot);
+            if (_show[line] != null) _show[line].Value = show;
+            Version++;
+        }
+
+        public void SetItemHidesAtZero(int slot, bool hide)
+        {
+            string name = ItemName(slot);
+            if (name.Length == 0 || ItemHidesAtZero(slot) == hide) return;
+            _item[slot].Value = ItemValues.Format(name, hide);
+            Version++;
+        }
+
+        /// The slot is free again.
+        public void ClearItem(int slot)
+        {
+            if (slot < 0 || slot >= _item.Length) return;
+            bool saveEach = _config.SaveOnConfigSet;
+            _config.SaveOnConfigSet = false;
+            _item[slot].Value = "";
+            int line = ItemLine(slot);
+            if (_show[line] != null) _show[line].Value = false;
+            _config.SaveOnConfigSet = saveEach;
+            _config.Save();
             Version++;
         }
 
@@ -204,6 +271,7 @@ namespace ForestOverlay.Core
         {
             for (int i = 0; i < _show.Length; i++)
                 if (_show[i] != null) widgets.RegisterProfileEntry(_show[i], null);
+            for (int i = 0; i < _item.Length; i++) widgets.RegisterProfileEntry(_item[i], null);
             widgets.RegisterProfileEntry(_compact, null);
             widgets.RegisterProfileEntry(_textSize, null);
             widgets.RegisterProfileEntry(_x, null, ProfileUnit.X);
@@ -263,6 +331,7 @@ namespace ForestOverlay.Core
             _config.SaveOnConfigSet = false;
             for (int i = 0; i < _show.Length; i++)
                 if (_show[i] != null) _show[i].Value = HudLines.All[i].DefaultOn;
+            for (int i = 0; i < _item.Length; i++) _item[i].Value = "";
             _config.SaveOnConfigSet = saveEach;
             _config.Save();
             Version++;

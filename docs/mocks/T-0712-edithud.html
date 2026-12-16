@@ -54,6 +54,9 @@
      Rev 3a (author): the mouse is square tiles the keys' size, stacked
      (M1, M3, M2) flush against the keys, no dead space; action names fit
      inside their key.
+     Rev 3b (author): no yellow square to resize by. The picked element
+     has a dashed frame; any edge or corner of it is dragged to size it.
+     Elements not picked have no frame.
      Proposed: the overlay is one block shaped like the keyboard - a key
      added by one press lands where it sits on a keyboard, so nothing is
      arranged by hand; the block is moved and sized as one piece. The
@@ -112,9 +115,8 @@
   .key{display:inline-block;border:1px solid var(--line);font-size:11px;padding:2px 6px;margin:0 8px 0 18px;color:var(--dim);letter-spacing:.06em;background:rgba(0,0,0,.6)}
   .keys .key:first-child{margin-left:0}
   /* the elements on screen */
-  .pick{outline:1px solid var(--yellow)}
-  .pick:after{content:"";position:absolute;right:-5px;bottom:-5px;width:10px;height:10px;background:var(--yellow)}
-  .idle{outline:1px dashed rgba(255,255,255,.35)}
+  .pick{outline:2px dashed var(--yellow);outline-offset:3px}
+  .idle{outline:none}
   .panel{position:absolute;right:40px;top:40px;width:430px;background:rgba(0,0,0,.62);color:#fff}
   .panel .ph{padding:11px 17px 10px;border-bottom:1px solid var(--faint);font-size:14px;color:#b9b9b9;letter-spacing:.05em}
   .panel .ph b{display:block;font-size:24px;color:#fff;font-weight:500;letter-spacing:0;line-height:30px}
@@ -188,7 +190,7 @@
 <div class="wrap" id="wrap"><div class="stage" id="stage">
   <div class="title ol">FOREST OVERLAY<span class="v">V0.24.465</span></div>
   <div class="side" id="side"></div>
-  <div class="keys ol"><span class="key">DRAG</span>MOVE<span class="key">DRAG CORNER</span>SIZE<span class="key">RIGHT-CLICK</span>BACK TO THE COLUMN<span class="key">ALT</span>NO SNAPPING</div>
+  <div class="keys ol"><span class="key">DRAG</span>MOVE<span class="key">DRAG AN EDGE</span>SIZE<span class="key">RIGHT-CLICK</span>BACK TO THE COLUMN<span class="key">ALT</span>NO SNAPPING</div>
 
   <div class="panel" id="panel"></div>
   <div class="mini hide" id="mini">
