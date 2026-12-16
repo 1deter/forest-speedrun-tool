@@ -18,6 +18,10 @@ the author. Nothing here is decided.
   `config/ForestOverlay/panels.txt` (`Data/PanelLayout`, tested): written
   once a move, an open or a close is over, put back on the session's
   first draw; a place that no longer fits the screen is placed afresh.
+  Known edges for the redesign (checker, T-0772): open panels are tracked
+  by tab position, so a module that fails mid-session shifts them; a place
+  saved partly off screen restarts afresh; a launcher reset to its default
+  place is not kept clear of restored panels.
 - Look and pause: the old window frame and plain rows; the black backing
   only when opened from the game's pause list. The fullscreen menu's rules
   (opaque backdrop, single player paused) are tied to Window mode
