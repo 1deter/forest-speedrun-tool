@@ -84,8 +84,9 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent GodModeText = new GUIContent("God mode");
         private const string ReloadFailedText = "The save did not reload. Load it from the menu.";
         private static readonly GUIContent ByCategoryText = new GUIContent("SET BY THE RUN'S CATEGORY");
-        private const float PageRowH = 30f, PageMaxW = 600f;
-        private const int PageRowSize = 13, PageAnswerSize = 11;
+        // the kit's page rows (T-0773; ui-pass round 4: 44 px rows, 20 px text, a 640 px column)
+        private const float PageRowH = MenuRows.RowH, PageMaxW = MenuRows.ColW;
+        private const int PageRowSize = MenuRows.LabelSize, PageAnswerSize = MenuRows.ValueSize;
 
         private DeathHooks _hooks;
         private ConfigEntry<string> _choiceCfg;
@@ -569,12 +570,11 @@ namespace ForestOverlay.Modules
             // The practice toggles, not tied to dying (they cover Creative):
             // here until the GAME page is built (ui-pass 4.6). A run's
             // category decides them during a run.
-            y += 10f;
-            MenuRows.Text(new Rect(0f, y + 8f, w, 22f), PracticeHead, 10, TextAnchor.MiddleLeft, MenuRows.Grey, false);
+            // a band heading (the kit's, T-0773)
+            y = MenuRows.Band(0f, y, w, PracticeHead, MenuRows.BandGap);
             bool run = Ctx.Run.Active;
-            // During a run they follow its category: said where they grey out.
-            if (run) MenuRows.Text(new Rect(0f, y + 8f, w, 22f), ByCategoryText, 10, TextAnchor.MiddleRight, MenuRows.Grey, false);
-            y += 30f;
+            // During a run they follow its category: said where they grey out (in the band, at its right).
+            if (run) MenuRows.Text(new Rect(0f, y - MenuRows.BandH, w - MenuRows.BandPad, MenuRows.BandH), ByCategoryText, MenuRows.BandSize, TextAnchor.MiddleRight, MenuRows.Grey, true);
             a = Row(ref y, w, NoBloodText, OffOn, tools.NoBlood ? 1 : 0, run);
             if (a >= 0) tools.NoBlood = a == 1;
             a = Row(ref y, w, NoStaggerText, OffOn, tools.NoStagger ? 1 : 0, run);

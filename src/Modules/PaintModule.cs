@@ -408,10 +408,15 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent[] KeyRowLabels = { new GUIContent("Paint (hold)"), new GUIContent("Erase (hold)"), new GUIContent("Undo") };
         private static readonly string[] KeyRowIds = { "paint.paint", "paint.erase", "paint.undo" };
         private SettingsModule _settings;
-        private static readonly GUIContent UndoText = new GUIContent("Undo last stroke");
-        private static readonly GUIContent ClearText = new GUIContent("Clear all");
+        private static readonly GUIContent LookHead = new GUIContent("LOOK");
+        private static readonly GUIContent PaintHead = new GUIContent("PAINT");
+        private static readonly GUIContent SizeRowText = new GUIContent("Size, cm");
+        private static readonly GUIContent UndoRowText = new GUIContent("Last stroke");
+        private static readonly GUIContent UndoText = new GUIContent("UNDO");
+        private static readonly GUIContent ClearRowText = new GUIContent("All paint");
+        private static readonly GUIContent ClearText = new GUIContent("CLEAR");
         private static readonly GUIContent ClearConfirmText = new GUIContent("Click again to clear");
-        private GUIStyle _swatchStyle;
+        private static readonly GUIContent SureText = new GUIContent("SURE?");
 
         private void RefreshTexts()
         {
@@ -430,7 +435,7 @@ namespace ForestOverlay.Modules
             if (size != _sizeShown)
             {
                 _sizeShown = size;
-                _sizeLabel.text = "Size: " + SizeText(size);
+                _sizeLabel.text = Mathf.RoundToInt(size * 100f).ToString();   // the number, no unit (T-0773)
             }
         }
 
@@ -440,77 +445,63 @@ namespace ForestOverlay.Modules
         }
 
         // The Settings tab's Paint fold (Core/SettingsParts).
-        private float SettingsFold(float y, float w) { return DrawSettings(new Rect(8f, y, w - 16f, 0f)); }
+        private float SettingsFold(float y, float w) { return DrawSettings(new Rect(0f, y, w, 0f)); }
 
-        /// The Paint view of the Settings tab (SettingsModule draws the switch).
+        /// The Paint view of the Settings tab, drawn from the kit (T-0773): band headings, the
+        /// keys as caps at the right, the colour swatches and the size on their rows, the
+        /// actions as bare capitals.
         public float DrawSettings(Rect area)
         {
             RefreshTexts();
-            if (_swatchStyle == null)
-            {
-                _swatchStyle = new GUIStyle(GUI.skin.button);
-                _swatchStyle.padding = new RectOffset(3, 3, 3, 3);
-            }
-
-            float x = area.x + 4f, w = area.width - 8f;
+            RowLook k = MenuRows.PageRow;
+            float x = area.x, w = area.width;
             float y = area.y;
-            y += UiText.Draw(x, y, w, Intro) + 6f;
+            y += UiText.DrawDim(x, y, w, Intro) + 8f;
 
             if (_settings == null) _settings = Host.Find<SettingsModule>();
             if (_settings != null)
             {
-                MenuRows.Text(new Rect(x, y, w, 18f), InWorldHead, 10, TextAnchor.MiddleLeft, MenuRows.Grey, false);
-                y += 20f;
+                y = MenuRows.Band(x, y, w, InWorldHead, 0f);
                 for (int i = 0; i < KeyRowIds.Length; i++)
                 {
-                    WinPx.Label(new Rect(x, y, w - 160f, 22f), KeyRowLabels[i]);
-                    _settings.DrawKeyCap(x + w, y + 11f, KeyRowIds[i]);
-                    y += 24f;
+                    MenuRows.RowLine(x, y, w);
+                    MenuRows.Text(new Rect(x, y, w - 160f, k.H), KeyRowLabels[i], k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
+                    _settings.DrawKeyCap(x + w - MenuRows.Inset, y + k.H * 0.5f, KeyRowIds[i]);
+                    y += k.H;
                 }
-                y += 6f;
             }
-            y += UiText.DrawDim(x, y, w, SavedNote) + 6f;
-            y += UiText.Draw(x, y, w, _where) + 8f;
 
-            // Colour: the swatches, the chosen one framed.
-            WinPx.Label(new Rect(x, y, w, 22f), ColourLabel);
-            y += 22f;
+            y = MenuRows.Band(x, y, w, LookHead, MenuRows.BandGap);
+            // Colour: the swatches at the right, the chosen one framed in yellow (no button boxes).
+            MenuRows.RowLine(x, y, w);
+            MenuRows.Text(new Rect(x, y, 120f, k.H), ColourLabel, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
             int chosen = Colour;
-            float sw = 30f;
-            float sx = x;
+            const float sw = 16f, gap = 8f;
+            float sx = x + w - MenuRows.Inset - Palette.Length * (sw + gap) + gap;
             for (int i = 0; i < Palette.Length; i++)
             {
-                if (sx + sw > x + w) { sx = x; y += sw + 4f; }
-                Rect r = new Rect(sx, y, sw, sw);
-                if (WinPx.Toggle(r, i == chosen, GUIContent.none, _swatchStyle) && i != chosen)
-                {
-                    _colourCfg.Value = i;
-                    chosen = i;
-                }
-                Color old = GUI.color;
-                GUI.color = Palette[i];
-                float inset = i == chosen ? 6f : 3f;
-                WinPx.DrawTexture(new Rect(r.x + inset, r.y + inset, r.width - inset * 2f, r.height - inset * 2f), Texture2D.whiteTexture);
-                GUI.color = old;
-                sx += sw + 4f;
+                Rect r = new Rect(sx, y + (k.H - sw) * 0.5f, sw, sw);
+                bool hot = MenuRows.Hot(r);
+                MenuRows.Fill(new Rect(r.x + 3f, r.y + 3f, sw - 6f, sw - 6f), Palette[i]);
+                if (i == chosen) MenuRows.Frame(r, MenuRows.Yellow);
+                else if (hot) MenuRows.Frame(r, MenuRows.Hover);
+                if (MenuRows.Click(r) && i != chosen) { _colourCfg.Value = i; chosen = i; }
+                sx += sw + gap;
             }
-            y += sw + 8f;
+            y += k.H;
 
-            // Size: steps, so a click writes the config once (no slider drag).
-            WinPx.Label(new Rect(x, y, 110f, 22f), _sizeLabel);
-            if (WinPx.Button(new Rect(x + 114f, y, 30f, 22f), "-")) StepSize(-1);
-            if (WinPx.Button(new Rect(x + 148f, y, 30f, 22f), "+")) StepSize(+1);
-            y += 30f;
+            // Size: steps, so a click writes the config once (no slider drag); - n + as bare marks.
+            int step = EditRowsStep(ref y, x, w, k);
+            if (step != 0) StepSize(step);
 
-            if (WinPx.Button(new Rect(x, y, 150f, 24f), UndoText))
+            y = MenuRows.Band(x, y, w, PaintHead, MenuRows.BandGap);
+            if (MenuRows.ActionRow(x, ref y, w, k, UndoRowText, UndoText, true))
             {
                 _message.text = Undo(true);
                 _messageAt = 1;
             }
-            y += 28f;
-
             bool armed = Time.unscaledTime - _clearArmedAt < 4f;
-            if (WinPx.Button(new Rect(x, y, 150f, 24f), armed ? ClearConfirmText : ClearText))
+            if (MenuRows.ActionRow(x, ref y, w, k, armed ? ClearConfirmText : ClearRowText, armed ? SureText : ClearText, true))
             {
                 if (armed)
                 {
@@ -526,10 +517,27 @@ namespace ForestOverlay.Modules
                 }
                 _messageAt = 1;
             }
-            y += 28f;
-
-            if (_messageAt == 1 && _message.text.Length > 0) y += UiText.Draw(x, y, w, _message);
+            if (_messageAt == 1 && _message.text.Length > 0) y += UiText.Draw(x, y + 2f, w, _message) + 4f;
+            y += UiText.DrawDim(x, y + 6f, w, _where) + 10f;
+            y += UiText.DrawDim(x, y, w, SavedNote) + 6f;
             return y;
+        }
+
+        private static readonly GUIContent Minus = new GUIContent("-"), Plus = new GUIContent("+");
+
+        // The size row: the label, - n + at the right.
+        private int EditRowsStep(ref float y, float x, float w, RowLook k)
+        {
+            const float bw = 18f, vw = 40f;
+            float bx = x + w - MenuRows.Inset - bw * 2f - vw;
+            MenuRows.RowLine(x, y, w);
+            MenuRows.Text(new Rect(x, y, bx - x - 8f, k.H), SizeRowText, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
+            int step = 0;
+            if (MenuRows.Action(new Rect(bx, y, bw, k.H), Minus, k.Label, Size > Sizes[0], TextAnchor.MiddleCenter)) step = -1;
+            MenuRows.Text(new Rect(bx + bw, y, vw, k.H), _sizeLabel, k.Value, TextAnchor.MiddleCenter, MenuRows.White, true);
+            if (MenuRows.Action(new Rect(bx + bw + vw, y, bw, k.H), Plus, k.Label, Size < Sizes[Sizes.Length - 1], TextAnchor.MiddleCenter)) step = 1;
+            y += k.H;
+            return step;
         }
 
         private void StepSize(int dir)

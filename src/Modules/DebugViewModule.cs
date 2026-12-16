@@ -539,14 +539,19 @@ namespace ForestOverlay.Modules
         private float DrawPerf(float y, float w)
         {
             if (_perf == null) return y;
+            // the kit's tick rows (T-0773): the label left, the tick right; a status under its row
+            if (_perfLabels == null || _perfLabels.Length != _perf.Count)
+            {
+                _perfLabels = new GUIContent[_perf.Count];
+                for (int i = 0; i < _perfLabels.Length; i++) _perfLabels[i] = new GUIContent(_perf.Label(i), _perf.Note(i));
+            }
             for (int i = 0; i < _perf.Count; i++)
             {
-                bool on = UiKit.Toggle(new Rect(12, y, w - 24, 22), _perf.IsOn(i), _perf.Label(i));
-                if (on != _perf.IsOn(i)) _perf.Toggle(i);
-                y += Row;
-                if (_perf.Note(i).Length > 0) UiText.Note(30, y, w - 42, _perf.Note(i));
+                float ry = y;
+                if (MenuRows.TickRow(0f, ref y, w, MenuRows.DenseRow, _perfLabels[i], _perf.IsOn(i))) _perf.Toggle(i);
+                if (_perf.Note(i).Length > 0) UiKit.Hint(new Rect(0f, ry, w, MenuRows.DenseH), _perfTip(i));
                 if (_perf.Status(i) != (_perf.IsOn(i) ? "on" : "off"))
-                    y += UiText.Draw(30, y, w - 42, _perf.Status(i));
+                    y += UiText.Draw(0f, y, w, _perf.Status(i));
             }
             return y;
         }
@@ -671,8 +676,19 @@ namespace ForestOverlay.Modules
         // (author, 2026-10-08: not developer-only). Draws from x 0, width w.
         public float DrawPerformance(float y, float w)
         {
-            y += UiText.Note(12, y, w - 24, PerformanceNote) + 4f;
+            y += UiText.Note(0f, y, w, PerformanceNote) + 8f;
             return DrawPerf(y, w);
+        }
+
+        private GUIContent[] _perfLabels;
+        private GUIContent[] _perfTips;
+
+        // A fix's note as its row's hover tip (made once).
+        private GUIContent _perfTip(int i)
+        {
+            if (_perfTips == null || _perfTips.Length != _perf.Count) _perfTips = new GUIContent[_perf.Count];
+            if (_perfTips[i] == null) _perfTips[i] = new GUIContent(_perf.Note(i));
+            return _perfTips[i];
         }
 
 #if DEV

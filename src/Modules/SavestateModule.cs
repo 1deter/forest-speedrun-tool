@@ -2852,19 +2852,23 @@ namespace ForestOverlay.Modules
         }
 
         // The Settings tab's Loads fold (Core/SettingsParts); it adds the game fixes' options below.
-        private float LoadsFold(float y, float w) { return DrawOptions(12f, y, w - 24f); }
+        private float LoadsFold(float y, float w) { return DrawOptions(0f, y, w); }
 
         // ------------------------------------------------------------------
+        private static readonly GUIContent SavestatesHead = new GUIContent("SAVESTATES");
+        private static readonly GUIContent RespawnText = new GUIContent("Put enemies back after a restore");
+        private static readonly GUIContent RespawnNote = new GUIContent("The captured enemies respawn and the bodies are cleared.");
+
         // Drawn by the Settings tab's Loads and savestates fold (the
         // Savestates tab is gone since v0.24.106; T-0226 moved these out of
         // Debug views).
         public float DrawOptions(float x, float y, float w)
         {
-            bool respawn = UiKit.Toggle(new Rect(x, y, w, 22), _respawnEnemies.Value,
-                                      " Savestates: put the captured enemies back after a restore (respawn, clear bodies)");
-            if (respawn != _respawnEnemies.Value) _respawnEnemies.Value = respawn;
-            y += 26f;
-
+            // the kit (T-0773): a band, a plain tick row, what it does under it
+            y = MenuRows.Band(x, y, w, SavestatesHead, 0f);
+            if (MenuRows.TickRow(x, ref y, w, MenuRows.PageRow, RespawnText, _respawnEnemies.Value))
+                _respawnEnemies.Value = !_respawnEnemies.Value;
+            y += UiText.DrawDim(x, y + 2f, w, RespawnNote) + 6f;
             return y;
         }
 

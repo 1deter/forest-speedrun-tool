@@ -139,11 +139,21 @@ namespace ForestOverlay.Core
             Rect r = new Rect(x, y, w, k.H);
             RowLine(x, y, w);
             bool hot = !off && Hot(r);
-            Text(new Rect(x, y, Mathf.Max(0f, w - TickSide - Inset * 2f), k.H), label, k.Label, TextAnchor.MiddleLeft,
+            float lw = Mathf.Max(0f, w - TickSide - Inset * 3f);
+            Text(new Rect(x, y, lw, k.H), label, FitSize(label, k.Label, lw), TextAnchor.MiddleLeft,
                  off ? Faint : waiting ? Yellow : hot ? Hover : White, false);
             Tick(x + w - Inset, y + k.H * 0.5f, on, hot, off);
             y += k.H;
             return !off && Click(r);
+        }
+
+        /// The size a one-line label is drawn at to fit `w`: `size`, a step or three smaller for a
+        /// long one (never cut; a label longer still runs to its end).
+        public static int FitSize(GUIContent label, int size, float w)
+        {
+            int s = size;
+            while (s > size - 3 && Width(label, s, false) > w) s--;
+            return s;
         }
 
         public static bool TickRow(float x, ref float y, float w, RowLook k, GUIContent label, bool on)

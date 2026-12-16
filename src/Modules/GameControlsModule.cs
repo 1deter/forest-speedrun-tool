@@ -74,9 +74,10 @@ namespace ForestOverlay.Modules
         // no intro, a row per binding (the input, an arrow, the game action) with an x, then a + row with a
         // line under it. Adding: the + row turns yellow and the typed letters narrow the game's actions
         // listed under it; a picked action waits, yellow, for the press. Esc leaves either step.
-        private const float RowH = 28f, SlotW = 24f;
+        // the kit's page rows (T-0773): 44 px, the pair at the label's size
+        private const float RowH = MenuRows.RowH, SlotW = 24f;
         private const int ListRows = 8;
-        private const int MRowSize = 13;
+        private const int MRowSize = MenuRows.LabelSize;
         private static readonly GUIContent ArrowText = new GUIContent("\u2192");
         private static readonly GUIContent PlusText = new GUIContent("+");
         private static readonly GUIContent DotsText = new GUIContent("...");
@@ -499,7 +500,7 @@ namespace ForestOverlay.Modules
             else
             {
                 bool hot = MenuRows.Hot(add);
-                MenuRows.Text(add, PlusText, 22, TextAnchor.MiddleCenter, hot ? MenuRows.Hover : MenuRows.White, false);
+                MenuRows.Text(add, PlusText, 18, TextAnchor.MiddleCenter, hot ? MenuRows.Hover : MenuRows.White, false);
                 if (MenuRows.Click(add))
                 {
                     _picking = true;
