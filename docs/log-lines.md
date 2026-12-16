@@ -1670,7 +1670,7 @@ Written by PracticeModule.cs; info / warning.
 - info `Practice: event picked - <t.EventName> (<..>)<..>.`
 - warning `Practice: export of '<s.Id>' failed: <ex>`
 - info `Practice: exported '<s.Id>' to <path> (<what>).`
-- info `Practice: group <..> on '<s.Name>'.`
+- info `Practice: group picked - '<to>'<..> on '<s.Name>'.`
 - warning `Practice: import of <e.Path> failed: <ex>`
 - info `Practice: item picked - <t.ItemId> (<..>)<..>.`
 - info `Practice: selected '<entry.Id>'<..> (<_unsaved.Count> unsaved).`

@@ -258,6 +258,29 @@ namespace ForestOverlay.Tests
             Assert.True(p.Key(ListKey.Char, ' '));   // a leading space is ignored but used
             Assert.False(p.Typed);
         }
+        // Only a row the runner lit counts as lit on a FreeText list (checker, T-0774): the
+        // list's own best match is drawn unbanded, as Enter keeps the letters then.
+        [Fact]
+        public void TheListsOwnMatchIsNotTheRunnersLitRow()
+        {
+            ListPick p = new ListPick();
+            p.FreeText = true;
+            p.SetItems(Opts("Caves", "Plane"));
+            p.Open(-1);
+            Type(p, "cav");
+            Assert.False(p.UserLit);
+            p.Key(ListKey.Down, '\0');
+            Assert.True(p.UserLit);
+        }
+
+        // A cleared group is the group a spot saved with none loads into (checker, T-0774).
+        [Fact]
+        public void AnEmptyGroupLoadsAsTheDefaultGroup()
+        {
+            Segment s = new Segment();
+            SegmentFormat.ApplyKey(s, "category", "");
+            Assert.Equal(SegmentFormat.DefaultGroup, s.Category);
+    
     }
 
     // T-0774: the release of a swallowed press is dropped once the frame is not drawn (Data/ReleaseSwallow).
@@ -295,5 +318,6 @@ namespace ForestOverlay.Tests
             s.Press(false);
             Assert.False(s.Release());
         }
+    }
     }
 }

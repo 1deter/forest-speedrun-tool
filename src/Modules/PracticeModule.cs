@@ -1695,11 +1695,13 @@ namespace ForestOverlay.Modules
             if (made)
                 for (int i = 0; i < _groupNames.Count; i++)
                     if (SegmentLibrary.SameCategory(_groupNames[i], typed)) { to = _groupNames[i]; made = false; break; }
+            // cleared: the group a spot saved with none loads into, never a blank heading
+            if (to != null && to.Length == 0) to = SegmentFormat.DefaultGroup;
             if (to != null && !SegmentLibrary.SameCategory(to, s.Category))
             {
                 s.Category = to;
                 _groupsDirty = true;
-                Ctx.Log.LogInfo("Practice: group " + (to.Length == 0 ? "cleared" : "picked - '" + to + "'" + (made ? " (new)" : "")) + " on '" + s.Name + "'.");
+                Ctx.Log.LogInfo("Practice: group picked - '" + to + "'" + (made ? " (new)" : "") + " on '" + s.Name + "'.");
                 Touch();
             }
             return y + _groupDd.Height + 2f;

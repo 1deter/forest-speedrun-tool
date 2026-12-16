@@ -59,6 +59,10 @@ namespace ForestOverlay.Data
         private string _typedChosen;
         private bool _userLit, _edited;
 
+        /// The lit row is the runner's (arrows or the mouse), not the list's own best
+        /// match: on a FreeText list only that one is taken by Enter, so only it is banded.
+        public bool UserLit { get { return _userLit; } }
+
         public DropdownItem[] Items { get { return _items; } }
 
         /// The choices. Cheap when the array is the one set before.

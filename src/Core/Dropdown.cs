@@ -499,7 +499,9 @@ namespace ForestOverlay.Core
                     Tinted(new Rect(row.x, r.y + 3f, textR - row.x, h - 3f), _text[it], _inHead, MenuRows.Grey);
                     continue;
                 }
-                bool on = rowIx == lit;
+                // On a FreeText list the list's own best match is not banded: Enter keeps the
+                // letters then, so only a row the runner lit looks lit (T-0774 checker).
+                bool on = rowIx == lit && (!FreeText || _pick.UserLit);
                 if (on && e != null && e.type == EventType.Repaint) MenuRows.Fill(r, new Color(1f, 1f, 1f, 0.08f));
                 float cx = Chip(it, row.x, r.y, h);
                 Rect tr = new Rect(cx, r.y, textR - cx, h);
