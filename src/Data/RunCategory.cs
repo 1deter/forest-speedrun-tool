@@ -103,7 +103,7 @@ namespace ForestOverlay.Data
         /// Every feature, in the order /admin and the Runs tab show them.
         public static readonly Feature[] Features =
         {
-            new Feature("reload", "Reload save on death", true, Allowed),
+            // "reload" (Reload save on death) left in T-0759: a client choice no category sets or forbids (author, 2026-12-13).
             new Feature("go", "Go (teleport to a spot)", false, Locked, "teleport"),
             new Feature("restart", "Restart other spots (F7)", false, Locked, "restart"),
             new Feature("savestates", "Savestates (Quick load / Full load)", false, Locked, "savestate"),

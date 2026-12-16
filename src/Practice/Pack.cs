@@ -41,7 +41,7 @@ namespace ForestOverlay.Practice
                     break;
 
                 case PackSlot.AfterDeathReload:
-                    host.Register(ModuleKind.Practice, () => new DeathModule());        // the Deaths tab's practice half: revive, in place, god mode (T-0554)
+                    host.Register(ModuleKind.Practice, () => new DeathModule());        // Settings > DEATHS's practice half: revive, in place, god mode (T-0554)
 #if DEV
                     host.Register(ModuleKind.Dev, () => new QaModule());           // info-only (QA team: test list, marks, report)
                     host.Register(ModuleKind.Dev, () => new PracticeBridgeModule());       // dev tool, off by default (live test bridge)

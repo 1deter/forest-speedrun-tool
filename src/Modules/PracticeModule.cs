@@ -918,7 +918,7 @@ namespace ForestOverlay.Modules
         // id: a Reload rebuilds every entry object under the same ids).
         private string _selectedIdAtPlace;
 
-        /// A death's "Revive at the current spot" (Deaths tab): Go to the
+        /// A death's "Revive at the current spot" (Settings > DEATHS): Go to the
         /// current spot, its start state left alone.
         public void TeleportToCurrent()
         {

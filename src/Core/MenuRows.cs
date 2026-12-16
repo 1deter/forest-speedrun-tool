@@ -136,5 +136,30 @@ namespace ForestOverlay.Core
         public static bool Hot(Rect r) { return GUI.enabled && r.Contains(WinPx.Mouse) && !Dropdown.AnyOpen; }
 
         public static bool Click(Rect r) { return WinPx.Button(r, GUIContent.none, Flat); }
+
+        /// A settings row with its answers at the right (T-0759): the picked
+        /// one white with a yellow underline, the others grey; `off`: the row
+        /// does not apply, all of it grey and dead. Returns the clicked
+        /// answer, -1 when none.
+        public static int AnswerRow(float x, float y, float w, float h, GUIContent label, GUIContent[] answers, int picked, bool off, int labelSize, int answerSize)
+        {
+            RowLine(x, y, w);
+            Text(new Rect(x, y, w * 0.4f, h), label, labelSize, TextAnchor.MiddleLeft, off ? Faint : White, false);
+            const float Gap = 16f;
+            float right = x + w;
+            int clicked = -1;
+            for (int i = answers.Length - 1; i >= 0; i--)
+            {
+                float aw = Width(answers[i], answerSize, true);
+                Rect r = new Rect(right - aw, y, aw, h);
+                bool on = i == picked && !off;
+                bool hot = !off && !on && Hot(r);
+                Text(r, answers[i], answerSize, TextAnchor.MiddleCenter, off ? Faint : on ? White : hot ? Hover : Grey, true);
+                if (on) Fill(new Rect(r.x, y + h * 0.5f + answerSize * 0.75f, aw, 2f), Yellow);
+                if (!off && Click(r)) clicked = i;
+                right -= aw + Gap;
+            }
+            return clicked;
+        }
     }
 }
