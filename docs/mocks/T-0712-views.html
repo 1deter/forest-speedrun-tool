@@ -176,12 +176,15 @@
   .vh .ck{width:14px;height:14px}
   .vh+.er{border-top:none}
   .vp{left:106px!important}
+  .pvb{margin:0 -10px}
+  .er.off,.vh.off{opacity:.32}
 </style>
 </head>
 <body>
 <div class="bar"><b>SCREEN</b>
   <button data-s="world">VIEWS: WORLD</button>
   <button data-s="lines">VIEWS: RUN LINES</button>
+  <button data-s="linesoff">RUN LINES: OFF</button>
   <button data-s="replay">VIEWS: REPLAY</button>
 </div>
 <div class="note" id="note"></div>
@@ -224,12 +227,13 @@ var PVR=GR+'<rect x="300" y="250" width="120" height="120" fill="#1c211c" stroke
 var S={
  world:function(){return ['VIEWS',sub('WORLD')+'<div class="vp"><div class="vf">'+er('Freecam','<span class="acts" style="font-size:18px;align-items:center"><span><span>NUM *</span></span>'+ck(0)+'</span>')+er(sw('rgb(90,200,90)')+'Colliders',ck(1))+er(sw('rgb(230,140,50)')+'Triggers',ck(1))+er('Wireframe',ck(0))+er('Behind scenery',seg(['HIDDEN','SHOWN'],'HIDDEN'))+er('Draw distance',sl(45,'60 m'))+er('Skip bigger than','<span style="display:flex;gap:18px;align-items:center">'+sl(25,'30 m')+ck(1)+'</span>')+'</div><div class="vf"><div class="vh" style="height:44px;display:flex;justify-content:space-between"><span>LARGEST DRAWN</span></div>'+er('CaveTrigger_07 <span class="kd">212 m</span>','<span style="color:#fff">HIDE</span>')+er('WaterVolume <span class="kd">140 m</span>','<span style="color:#fff">HIDE</span>')+er('EnemyZone_3 <span class="kd">96 m</span>','<span style="color:#fff">HIDE</span>')+'<div class="vh" style="margin-top:26px;height:44px">HIDDEN</div>'+er('TerrainBounds','<span class="x">&times;</span>')+er('OceanTrigger','<span class="x">&times;</span>')+'</div>'+pv(PVW)+'</div>','']},
  lines:function(){return ['VIEWS',sub('RUN LINES')+'<div class="vp"><div class="vf"><div class="vh" style="display:flex;justify-content:space-between"><span>LINES</span>'+ck(1)+'</div>'+er('Width',sl(30,'3'))+er('Opacity',sl(70,'70'))+er('Behind scenery',seg(['HIDDEN','FAINT','SEE-THROUGH'],'FAINT'))+'<div class="vh" style="margin-top:26px">THIS RUN</div>'+er('Live line',ck(1))+er('Keep after finish',ck(1))+er(sw('rgb(235,80,60)')+'Keep after fail',ck(0))+'</div><div class="vf"><div class="vh">COMPARED RUN</div>'+er('Colour','<span style="display:flex;gap:18px;align-items:center"><span style="display:inline-block;width:70px;height:8px;background:linear-gradient(90deg,#3a6cff,#5ac85a,#e3c300,#eb503c)"></span>'+seg(['ONE','BY SPEED'],'BY SPEED')+'</span>')+er('Next seconds only','<span style="display:flex;gap:18px;align-items:center">'+sl(25,'5')+ck(1)+'</span>')+er('Ghost',ck(1))+er('Checkpoints',seg(['OFF','DOTS','LABELS'],'LABELS'))+er('Label shows',tks([['TIME',1],['DELTA',1],['SPEED',0]]))+'<div class="vh" style="margin-top:26px">MORE LINES</div>'+er('Best',ck(0))+er('Last',ck(1))+er('Best segments',ck(0))+er('<span style="color:var(--grey)">+ &nbsp;Runner</span>','')+'</div>'+pv(PVL)+'</div>','']},
- replay:function(){return ['VIEWS',sub('REPLAY')+'<div class="vp"><div class="vf">'+er('Camera','<span style="color:#fff;font-weight:600;letter-spacing:.05em;font-size:15px">CHASE &nbsp;&#9662;</span>')+er('Ghost',seg(['MARKER','FIGURE'],'FIGURE'))+er('Opacity',sl(80,'80'))+er('Buildings',ck(1))+er('Events',ck(0))+'</div>'+pv(PVR)+'</div>','']}
+ replay:function(){return ['VIEWS',sub('REPLAY')+'<div class="vp"><div class="vf">'+er('Camera',seg(['CHASE','FIRST PERSON','TOP','FREE'],'CHASE'))+er('Ghost',seg(['MARKER','FIGURE'],'FIGURE'))+er('Opacity',sl(80,'80'))+er('Buildings',ck(1))+er('Events',ck(0))+'</div>'+pv(PVR)+'</div>','']}
 };
 function show(s){if(!S[s])s='world';var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
  document.getElementById('note').textContent=N[s];var r=S[s]();document.getElementById('tabs').innerHTML=tabs(r[0]);document.getElementById('body').innerHTML=r[1];document.getElementById('br').innerHTML=r[2]||''}
 function fit(){var w=document.getElementById('wrap'),k=w.clientWidth/1920;document.getElementById('stage').style.transform='scale('+k+')';w.style.height=(1080*k)+'px'}
 var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){show(this.getAttribute('data-s'))};
+var _show=show;show=function(s){if(s!='linesoff'){_show(s);return}_show('lines');var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);document.getElementById('note').textContent='A heading with a tick switches its whole group. Off: the tick is empty and everything it governs stays in place but grey, so the layout does not jump and the values can still be read. Here LINES governs the whole page.';var b=document.getElementById('body');var first=b.querySelector('.vh');first.querySelector('.ck').classList.remove('on');var e=b.querySelectorAll('.er,.vh');for(var i=0;i<e.length;i++)if(e[i]!=first&&!e[i].parentNode.classList.contains('pv'))e[i].classList.add('off')};
 window.onresize=fit;fit();show('world');
 </script>
 </body>

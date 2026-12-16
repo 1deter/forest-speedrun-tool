@@ -101,15 +101,16 @@
   .ck.on{background:var(--yellow);border-color:var(--yellow)}
   .opt{display:flex;align-items:center;justify-content:space-between;height:34px;font-size:16px}
   .seg{display:flex;gap:4px}
-  .seg span{border:1px solid #333;padding:4px 10px;font-size:13px;font-weight:600;letter-spacing:.04em;color:#ccc}
-  .seg span.on{background:var(--yellow);border-color:var(--yellow);color:#000}
+  .seg span{padding:4px 6px;font-size:13px;font-weight:600;letter-spacing:.04em;color:#999}
+  .seg span.on{color:#fff;border-bottom:2px solid var(--yellow)}
   .sl{width:150px;height:4px;background:#333;position:relative;display:inline-block;margin-right:12px;vertical-align:middle}
   .sl i{position:absolute;left:0;top:0;bottom:0;background:var(--yellow)}
   .sl b{position:absolute;top:-6px;width:8px;height:16px;background:#fff;margin-left:-4px}
   .val{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
   .sw{display:inline-block;width:22px;height:14px;margin-left:6px;vertical-align:-1px}
   .foot{display:flex;justify-content:space-between;align-items:center;margin-top:20px;font-size:16px;font-weight:500}
-  .foot .done{background:var(--yellow);color:#000;padding:8px 22px;font-weight:600}
+  .foot .done{color:#fff;font-weight:600}
+  .foot .done i{font-style:normal;border:1px solid #888;font-size:11px;padding:2px 6px;margin-right:10px;font-weight:500;letter-spacing:.06em}
   .foot .pf{color:var(--dim)} .foot .pf small{color:var(--grey);font-size:12px;letter-spacing:.08em;margin-right:8px}
   .keys{position:absolute;left:40px;bottom:34px;font-size:14px;color:#fff}
   .key{display:inline-block;border:1px solid var(--line);font-size:11px;padding:2px 6px;margin:0 8px 0 18px;color:var(--dim);letter-spacing:.06em;background:rgba(0,0,0,.6)}
@@ -240,7 +241,7 @@ function seg(a,on){var h='<span class="seg">';for(var i=0;i<a.length;i++)h+='<sp
 function ln(on,t){return '<div class="opt">'+ck(on,t)+'<span class="go" style="color:var(--grey);font-size:18px">&#8801;</span></div>'}
 function tick(on,t){return '<div class="opt">'+ck(on,t)+'</div>'}
 function sl(p){return '<span><span class="sl"><i style="width:'+p+'%"></i><b style="left:'+p+'%"></b></span><span class="val">'+p+'%</span></span>'}
-var FOOT='<div class="foot"><span class="pf"><small>PROFILE</small>Default &#9662;</span><span class="done">DONE</span></div>';
+var PF='<span class="pf"><small>PROFILE</small>Default &#9662;</span>';var FOOT='<div class="foot"><span class="done"><i>ESC</i>DONE</span>'+PF+'</div>';var FOOTB='<div class="foot"><span class="done"><i>ESC</i>BACK</span>'+PF+'</div>';
 function head(t,on){return '<h1><span class="bk">&lsaquo;</span>'+t+'</h1>'}
 var S={
  list:function(){return '<h1>Edit HUD</h1>'+row(1,'Timer','PANEL',1)+row(1,'Finish screen','')+row(0,'Values','')+row(0,'Inputs','')+FOOT},
@@ -274,7 +275,7 @@ var S={
      :opt('','<span><span class="btn">ADD KEY</span> <span class="btn">DEFAULT KEYS</span></span>').replace('<span></span>','<span></span>'))
   +(m==1?opt('G <span class="val" style="margin-left:8px">DROP</span>','<span class="btn">REMOVE</span>'):'')},
  profile:function(){return '<h1>Edit HUD</h1>'+row(1,'Timer','PANEL',1)+row(1,'Finish screen','')+row(1,'Values','2')+row(0,'Inputs','')
-  +'<h2>PROFILE</h2><div class="drop"><div>Default</div><div>Stream</div><div>New</div><div>Duplicate</div><div>Rename</div><div style="color:var(--grey)">Delete</div><div>Reset to a new profile</div></div><div class="foot"><span></span><span class="done">DONE</span></div>'}
+  +'<h2>PROFILE</h2><div class="drop"><div>Default</div><div>Stream</div><div>New</div><div>Duplicate</div><div>Rename</div><div style="color:var(--grey)">Delete</div><div>Reset to a new profile</div></div><div class="foot"><span class="done"><i>ESC</i>DONE</span><span></span></div>'}
 };
 var SPL=[["Plane","0:40.1","-1.2","ahead"],["Cave 2","3:05.1","+1.9","behind"],["Keycard","6:41.0","-5.6","gold"],["Sinkhole","8:59.4",""],["End","11:20.9",""]];
 function panel(){var h='<div class="ph"><b>Any%</b>VS PB</div>';for(var i=0;i<SPL.length;i++){var c=i<3?'':(i==3?' cur':' future');h+='<div class="pr'+c+'"><span>'+SPL[i][0]+'</span><span class="r '+(SPL[i][3]||'')+'">'+SPL[i][2]+'</span><span class="r">'+SPL[i][1]+'</span></div>'}return h+'<div class="clock">7:02.18</div>'}
@@ -289,7 +290,7 @@ function show(s){
   if(!N[s])s='list';var q=function(i){return document.getElementById(i)};
   var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
   q('note').textContent=N[s];
-  q('side').innerHTML=s=='timer2'?S.timer(1)+FOOT:(s=='inputs'||s=='tile'||s=='add'||s=='names')?S.inputs(s=='tile'?1:s=='add'?2:s=='names'?3:0)+FOOT:((s=='list'||s=='profile')?S[s]():S[s](0)+FOOT);
+  q('side').innerHTML=s=='timer2'?S.timer(1)+FOOTB:(s=='inputs'||s=='tile'||s=='add'||s=='names')?S.inputs(s=='tile'?1:s=='add'?2:s=='names'?3:0)+FOOTB:((s=='list'||s=='profile')?S[s]():S[s](0)+FOOTB);
   q('panel').innerHTML=panel();
   var t=s=='timer',t2=s=='timer2';
   q('panel').className='panel'+(t2?' hide':'')+(t?' pick':' idle');

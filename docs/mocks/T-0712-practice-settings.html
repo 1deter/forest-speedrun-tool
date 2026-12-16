@@ -190,6 +190,8 @@
   .vh .ck{width:14px;height:14px}
   .vh+.er{border-top:none}
   .vp{left:106px!important}
+  .pvb{margin:0 -10px}
+  .er.off,.vh.off{opacity:.32}
 </style>
 </head>
 <body>
@@ -229,18 +231,18 @@ function gm(extra){return sub('GAME')+'<div class="vp"><div class="vf"><div clas
 function box(t,w,a){return '<div class="shade"></div><div class="cbox"><div class="ct">'+t+'</div><div class="cw">'+w+'</div><div class="ck2">'+key('ESC','BACK')+key('ENTER',a,1)+'</div></div>'}
 function pk(){return '<span class="kcap">MOUSE 4</span>'}
 function pt(row,extra){var P=['rgb(240,60,60)','rgb(255,145,30)','rgb(255,225,40)','rgb(60,220,80)','rgb(50,220,240)','rgb(70,120,255)','rgb(180,90,255)','rgb(245,245,245)'];var sw='<span style="display:flex;gap:10px">'+P.map(function(c,i){return '<span style="display:block;width:26px;height:26px;background:'+c+(i==3?';outline:2px solid #fff;outline-offset:3px':'')+'"></span>'}).join('')+'</span>';
-  return sub('PAINT')+'<div class="vp"><div class="vf"><div class="vh">IN THE WORLD</div>'+er('Paint','<span class="kcap">HOLD MOUSE 4</span>')+er('Erase','<span class="kcap">HOLD MOUSE 5</span>')+er('Undo','<span class="kcap">X</span>')+'<div class="vh" style="margin-top:26px">BRUSH</div>'+er('Colour',sw)+er('Size',sl(18,'0.10'))+row+'</div><div class="vf pv" style="width:472px!important"><div class="vh">PREVIEW</div><div class="pvb" style="height:300px"><svg width="472" height="300"><polygon points="0,300 472,300 340,90 130,90" fill="#141814"/><path d="M150 250 C200 200 260 230 300 170" fill="none" stroke="rgb(60,220,80)" stroke-width="9" stroke-linecap="round"/><path d="M210 140 l40 -20" fill="none" stroke="rgb(240,60,60)" stroke-width="6" stroke-linecap="round"/></svg></div></div></div>'+(extra||'')}
+  return sub('PAINT')+'<div class="vp"><div class="vf"><div class="vh">IN THE WORLD</div>'+er('Paint <span class="kd">HOLD</span>','<span class="kcap">MOUSE 4</span>')+er('Erase <span class="kd">HOLD</span>','<span class="kcap">MOUSE 5</span>')+er('Undo','<span class="kcap">X</span>')+'<div class="vh" style="margin-top:26px">BRUSH</div>'+er('Colour',sw)+er('Size',sl(18,'0.10'))+row+'</div><div class="vf pv" style="width:472px!important"><div class="vh">PREVIEW</div><div class="pvb" style="height:300px"><svg width="472" height="300"><polygon points="0,300 472,300 340,90 130,90" fill="#141814"/><path d="M150 250 C200 200 260 230 300 170" fill="none" stroke="rgb(60,220,80)" stroke-width="9" stroke-linecap="round"/><path d="M210 140 l40 -20" fill="none" stroke="rgb(240,60,60)" stroke-width="6" stroke-linecap="round"/></svg></div></div></div>'+(extra||'')}
 var SP=er('Cave 2 rope skip <span class="kd">214 DOTS</span>','<span style="color:#fff">CLEAR</span>');
 var S={
  game:function(){return [gm(er('<span style="color:var(--grey)">+ &nbsp;Item</span>','')),'']},
- cap:function(){return [gm('<div class="pick"><div class="q">bo<span>|</span></div><div class="on"><span>BO</span>MBS</div><div><span>BO</span>NES</div><div><span>B</span>L<span>O</span>ODY ARROWS</div><div style="color:#666;display:flex;justify-content:space-between">CLOTH BOLTS<span style="font-size:13px;color:#777">IN THE LIST</span></div></div>'),key('ESC','CANCEL')+key('ENTER','KEEP',1),1]},
- capnum:function(){return [gm(er('Bombs','<u style="text-decoration:none;border:1px solid var(--yellow);padding:2px 10px;font-size:17px;color:#fff;min-width:54px;display:inline-block;text-align:right">5<span style="color:var(--yellow)">|</span></u>'+X)+er('<span style="color:var(--grey)">+ &nbsp;Item</span>','')),key('ESC','CANCEL')+key('ENTER','KEEP',1),1]},
+ cap:function(){return [gm('<div class="pick"><div class="q">bo<span>|</span></div><div class="on"><span>BO</span>MBS</div><div><span>BO</span>NES</div><div><span>B</span>L<span>O</span>ODY ARROWS</div><div style="color:#666;display:flex;justify-content:space-between">CLOTH BOLTS<span style="font-size:13px;color:#777">IN THE LIST</span></div></div>'),key('ENTER','KEEP',1),2]},
+ capnum:function(){return [gm(er('Bombs','<u style="text-decoration:none;border:1px solid var(--yellow);padding:2px 10px;font-size:17px;color:#fff;min-width:54px;display:inline-block;text-align:right">5<span style="color:var(--yellow)">|</span></u>'+X)+er('<span style="color:var(--grey)">+ &nbsp;Item</span>','')),key('ENTER','KEEP',1),2]},
  paint:function(){return [pt(SP),'']},
  clear:function(){return [pt(SP,box('Clear the paint?','214 dots of Cave 2 rope skip','CLEAR')),'',1]},
  nospot:function(){return [pt(er('No spot picked <span class="kd">38 DOTS, UNTIL THE GAME CLOSES</span>','<span style="color:#fff">CLEAR</span>')),'']}
 };
 function show(s){if(!S[s])s='game';var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
- document.getElementById('note').textContent=N[s];var r=S[s]();document.getElementById('body').innerHTML=r[0];document.getElementById('br').innerHTML=r[1]||'';document.getElementById('bk').style.visibility=r[2]?'hidden':''}
+ document.getElementById('note').textContent=N[s];var r=S[s]();document.getElementById('body').innerHTML=r[0];document.getElementById('br').innerHTML=r[1]||'';var bk=document.getElementById('bk');bk.innerHTML='<span>ESC</span>'+(r[2]==2?'CANCEL':'BACK');bk.style.visibility=r[2]==1?'hidden':''}
 function fit(){var w=document.getElementById('wrap'),k=w.clientWidth/1920;document.getElementById('stage').style.transform='scale('+k+')';w.style.height=(1080*k)+'px'}
 var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){show(this.getAttribute('data-s'))};
 window.onresize=fit;fit();show('game');

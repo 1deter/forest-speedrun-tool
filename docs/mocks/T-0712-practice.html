@@ -151,7 +151,7 @@
   .er:first-child{border-top:none}
   .er .v{color:var(--dim);font-size:18px}
   .er .x{color:var(--grey);margin-left:22px}
-  .er.in{margin-left:0;font-size:18px;height:38px}
+  .er.in{margin-left:0;font-size:18px;height:44px}
   .kd{font-size:12px;letter-spacing:.09em;color:var(--grey);font-weight:600;margin-left:14px}
   .hint{font-size:18px;color:var(--grey);margin-top:16px}
   .emp{position:absolute;left:608px;top:200px;font-size:24px;font-weight:500}
@@ -256,7 +256,7 @@ var S={
  empty:function(){return [list('','',0,'none'),'','']}
 };
 function show(s){if(!S[s])s='times';var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
- document.getElementById('note').textContent=N[s];var r=S[s]();document.getElementById('ls').innerHTML=r[0];document.getElementById('pn').innerHTML=r[1];document.getElementById('br').innerHTML=r[2]||'';document.getElementById('over').innerHTML=r[3]||'';document.getElementById('bl').style.visibility=r[4]==1?'hidden':'visible';document.getElementById('nb').style.visibility=r[4]==2?'hidden':'visible'}
+ document.getElementById('note').textContent=N[s];var r=S[s]();document.getElementById('ls').innerHTML=r[0];document.getElementById('pn').innerHTML=r[1];document.getElementById('br').innerHTML=r[2]||'';document.getElementById('over').innerHTML=r[3]||'';document.getElementById('bl').style.visibility=r[4]==1?'hidden':'visible';document.getElementById('nb').style.visibility=r[4]==2?'hidden':'visible';var br=document.getElementById('br'),bl=document.getElementById('bl'),c=null,k=br.children;for(var i=0;i<k.length;i++)if(k[i].textContent.indexOf('CANCEL')>=0)c=k[i];if(!window._bl)window._bl=bl.innerHTML;bl.innerHTML=window._bl;if(c){br.removeChild(c);bl.innerHTML=window._bl.replace('BACK','CANCEL');bl.style.visibility='visible'}}
 function fit(){var w=document.getElementById('wrap'),k=w.clientWidth/1920;document.getElementById('stage').style.transform='scale('+k+')';w.style.height=(1080*k)+'px'}
 var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){show(this.getAttribute('data-s'))};
 window.onresize=fit;fit();show('times');

@@ -149,6 +149,9 @@
   .res .tag.bad{color:var(--red)}
   .res .why div{display:flex;justify-content:space-between;font-size:15px;padding:7px 0;color:var(--dim)}
   .res .why div:first-child{margin-top:6px}
+  .res .why div+div{border-top:1px solid #1f1f1f}
+  .res .why div.more{color:var(--grey);font-size:13px;letter-spacing:.06em}
+  .res .why div.more b{border:1px solid #666;font-size:11px;padding:1px 6px;margin-right:8px;font-weight:500}
   .res .why span{color:var(--grey);font-size:13px;letter-spacing:.06em}
   .res .hd,.res .rw{display:grid;grid-template-columns:1fr 130px 110px;padding:0;font-variant-numeric:tabular-nums}
   .res.wide{width:860px}
@@ -187,6 +190,7 @@
   <button data-s="pb">FINISHED: PERSONAL BEST</button>
   <button data-s="slow">FINISHED: SLOWER</button>
   <button data-s="nv">FINISHED: NOT VALID</button>
+  <button data-s="nvmany">NOT VALID: MANY REASONS</button>
   <button data-s="manyr">MANY SPLITS: FINISHED</button>
   <button data-s="cust">FINISHED: CUSTOMISED</button>
 </div>
@@ -244,6 +248,7 @@ var N={
  mini:"A layout a runner picks: a compact right-aligned list with no backdrop. The band on the current split now ends at its name.",
  abort:"Decided: nothing dimmed. ABORTED in red and a grey, stopped clock are the only signs. Stays until the next run starts.",
  pb:"The default results panel. New: the comparison is named under the category, as in the timer, so the deltas read by themselves. Lean by default: split time (the clock at the split) and delta; best possible time and attempts. Proposed: one key hides it and shows it again until the next run starts; the keys drawn are placeholders.",
+ nvmany:"More than three reasons: the first three, then how many more, with the key that opens the full report on the website. The panel never grows past that.",
  nv:"The one finish panel (the HUD mock's separate RUN OVER box is gone, author 2026-12-16). A run that is not valid says so in red where PERSONAL BEST would be, and each reason is a line under it with when it happened, so nothing has to be opened to see why. F4 shows the same on the website.",
  slow:"The same panel for a slower run: no tag, the deltas red. A run that is not valid has NOT VALID as its tag and its reasons under it (the HUD mock's RUN OVER screen).",
  many:"Proposed for a long list (100% here, 23 splits): the panel shows a set number of rows (a setting, default 8) that follow the current split, with the last split pinned under a line, as LiveSplit does. The count sits beside the category. Size and rows are set in Edit HUD, where the cursor is already free, so nothing is dragged in play.",
@@ -263,7 +268,7 @@ function show(s){
   var q=function(i){return document.getElementById(i)};
   var bs=document.querySelectorAll('button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
   q('note').textContent=N[s];
-  var fin=(s=='pb'||s=='slow'||s=='cust'||s=='manyr'||s=='nv'), ab=s=='abort';
+  var fin=(s=='pb'||s=='slow'||s=='cust'||s=='manyr'||s=='nv'||s=='nvmany'), ab=s=='abort';
   q('panel').className='panel'+((fin||s=='mini')?' hide':'')+(s=='clear'?' clear':'')+(s=='only'?' only':'')+(ab?' off':'');
   q('mini').className='mini'+(s=='mini'?'':' hide');
   q('rows').innerHTML=s=='many'?mrows():rows(3,s=='live2');var m=s=='many';q('pcat').textContent=m?'100%':'Any%';q('pcount').className='pcount'+(m?'':' hide');q('clock').textContent=m?'42:31.86':'7:02.18';
@@ -272,7 +277,7 @@ function show(s){
   q('sum').className='sum'+(s=='sum'?'':' hide');
   q('code').className='code'+((ab||fin)?' hide':'');
   q('res').className='res'+(fin?'':' hide')+(s=='cust'?' wide':'');
-  if(fin){var k=(s=='slow'||s=='nv')?'slow':'pb',mr=s=='manyr';if(mr)R.m=MANYR;q('rrows').innerHTML=rrows(mr?'m':k);q('rcat').textContent=mr?'100%':'Any%';q('bpt').textContent=mr?'1:39:14.80':'10:52.31';q('sbar').className='sbar'+(mr?'':' hide');q('scr').className=mr?'':'hide';q('rt').textContent=mr?'1:41:52.30':k=='pb'?'11:08.50':'11:29.74';q('rtag').textContent=s=='nv'?'NOT VALID':k=='pb'?'PERSONAL BEST':'';q('rtag').className='tag'+(s=='nv'?' bad':'');q('rwhy').innerHTML=s=='nv'?'<div>Mods loaded: UltimateCheatmenu<span>FROM THE START</span></div><div>Game speed changed<span>AT 1:27</span></div>':'';q('rvs').textContent=k=='pb'?'VS PREVIOUS PB':'VS PB';}
+  if(fin){var nv=(s=='nv'||s=='nvmany');var k=(s=='slow'||nv)?'slow':'pb',mr=s=='manyr';if(mr)R.m=MANYR;q('rrows').innerHTML=rrows(mr?'m':k);q('rcat').textContent=mr?'100%':'Any%';q('bpt').textContent=mr?'1:39:14.80':'10:52.31';q('sbar').className='sbar'+(mr?'':' hide');q('scr').className=mr?'':'hide';q('rt').textContent=mr?'1:41:52.30':k=='pb'?'11:08.50':'11:29.74';q('rtag').textContent=nv?'NOT VALID':k=='pb'?'PERSONAL BEST':'';q('rtag').className='tag'+(nv?' bad':'');q('rwhy').innerHTML=s=='nvmany'?'<div>Mods loaded: UltimateCheatmenu<span>FROM THE START</span></div><div>Game speed changed<span>AT 1:27</span></div><div>Console command used<span>AT 3:02</span></div><div class="more">4 MORE<span><b>F4</b>VIEW ON THE WEBSITE</span></div>':s=='nv'?'<div>Mods loaded: UltimateCheatmenu<span>FROM THE START</span></div><div>Game speed changed<span>AT 1:27</span></div>':'';q('rvs').textContent=k=='pb'?'VS PREVIOUS PB':'VS PB';}
 }
 function fit(){var w=document.getElementById('wrap'),k=w.clientWidth/1920;document.getElementById('stage').style.transform='scale('+k+')';w.style.height=(1080*k)+'px'}
 var bs=document.querySelectorAll('button');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){show(this.getAttribute('data-s'))};

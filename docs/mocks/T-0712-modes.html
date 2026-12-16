@@ -8,7 +8,7 @@
      replay, freecam. Top centre: the mode and what it is working on, in
      the notice strip's form (white capitals, grey detail). Bottom left, one row in the form of Edit HUD's hint row: ESC and the
      word that leaves, then the mode's keys, a cap and a word each, the
-     mouse first; the fly keys last and grey. Nothing else is drawn; the HUD hides while
+     mouse first; the fly keys last. Keys above the replay bar (author, 2026-12-16). Nothing else is drawn; the HUD hides while
      a mode is on and comes back as it was. Paint is not a mode (it is a
      held key in play), so it only colours the crosshair.
      Zone editor controls as decided for T-0523: scroll turns, right
@@ -76,8 +76,6 @@
   <button data-s="zno">ZONE EDITOR: REFUSED</button>
   <button data-s="rp">REPLAY</button>
   <button data-s="rf">REPLAY: FREE VIEW</button>
-  <button data-s="rpu">REPLAY: KEYS UNDER THE BAR</button>
-  <button data-s="rfu">FREE VIEW: KEYS UNDER THE BAR</button>
   <button data-s="fc">FREECAM</button>
   <button data-s="pt">PAINT</button>
   <button data-s="pf">PAINT: FULL</button>
@@ -100,7 +98,7 @@ var N={
  pf:"A paint action that does nothing says why, as a notice."
 };
 function strip(w,d,k){return '<div class="md"><div class="nt '+(k||'')+'"><b>'+w+'</b>'+(d?'<i>'+d+'</i>':'')+'</div></div>'}
-function keys(a,up,lk){var dim=0;return '<div class="kl'+(up?' up':'')+'"><div><span>'+(lk||'ESC')+'</span>DONE</div><div class="gap"></div>'+a.map(function(x){if(x&&x[0]=='W A S D')dim=1;return x?'<div'+(dim?' class="dim"':'')+'><span>'+x[0]+'</span>'+x[1]+(x[2]?'<i>'+x[2]+'</i>':'')+'</div>':'<div class="gap"></div>'}).join('')+'</div>'}
+function keys(a,up,lk){var dim=0;return '<div class="kl'+(up?' up':'')+'"><div><span>'+(lk||'ESC')+'</span>DONE</div><div class="gap"></div>'+a.map(function(x){return x?'<div'+(dim?' class="dim"':'')+'><span>'+x[0]+'</span>'+x[1]+(x[2]?'<i>'+x[2]+'</i>':'')+'</div>':'<div class="gap"></div>'}).join('')+'</div>'}
 function leave(){return ''}
 var TTL='<div class="title ol">FOREST OVERLAY<span class="v">V0.24.468</span></div>';
 var FLY=[['W A S D','FLY'],['Q E','DOWN / UP'],['SHIFT','FAST']];
@@ -109,7 +107,7 @@ function grid(box){var g='<svg class="w" width="1920" height="1080">';for(var i=
  if(box)g+='<polygon points="760,820 1130,820 1070,700 800,700" fill="rgba(227,195,0,.14)" stroke="rgb(227,195,0)" stroke-width="2"/><polygon points="760,560 1130,560 1070,470 800,470" fill="none" stroke="rgb(227,195,0)" stroke-width="2"/><path d="M760 820V560M1130 820V560M1070 700V470M800 700V470" stroke="rgb(227,195,0)" stroke-width="2"/>';
  return g+'</svg>'}
 function zone(c){return grid(c==2)+strip('CHECKPOINT 2','Rope skip')+'<div class="xh"></div><div class="xl">'+['FIRST CORNER','OPPOSITE CORNER','HEIGHT'][c]+'</div>'
- +keys([['CLICK',['PLACE','PLACE','SET'][c]],['RIGHT CLICK','UNDO'],['SCROLL','TURN','0&deg;'],null,['TAB','NEXT ZONE'],['G','GRID','1 M'],['DEL','REMOVE ZONE'],null].concat(FLY))+leave('DONE')}
+ +keys([['CLICK',['PLACE','PLACE','SET'][c]],['RIGHT CLICK','UNDO'],['SCROLL','TURN','0&deg;'],null,['TAB','NEXT ZONE'],['G','GRID','1 M'],['BACKSPACE','REMOVE ZONE'],null].concat(FLY))+leave('DONE')}
 function bar(view){return '<div class="rb"><div class="tl"><b style="width:46%"></b><u style="left:22%"></u><u style="left:51%"></u><u style="left:78%"></u><s style="left:46%"></s></div><div class="rw"><span>0:42.10 <i>/ 1:31.86</i></span><span><i>SPEED</i> 1&times;</span><span class="vw">'+['CHASE','FIRST PERSON','TOP','FREE'].map(function(v){return '<span'+(v==view?' class="on"':'')+'>'+v+'</span>'}).join('')+'</span></div></div>'}
 var RK=[['SPACE','PAUSE'],['LEFT RIGHT','1 S'],['UP DOWN','SPEED'],['V','VIEW'],['R','FROM THE START']];
 var S={
