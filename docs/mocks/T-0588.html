@@ -41,7 +41,12 @@
      sliders are the tool's hairline with a number. An open list longer
      than eight rows scrolls the Runs tab's way: one row per wheel step, a
      flat bar at its right; a value that opens a list carries one thin
-     chevron (the author, same day). -->
+     chevron (the author, same day).
+     Revision 6 (2026-12-16): every slider shows its number, which can be
+     typed like any value (the brightness sliders and mouse sensitivity
+     said nothing about where they stood); values keep 8 px off the row's
+     right edge. The numbers here are the mock's: the build shows the
+     game's own stored value. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
@@ -104,12 +109,12 @@
 
   /* ---- Revision 5: the tool's own row and list, no box ---- */
   .row { width: 468px; border-top: 1px solid rgba(255,255,255,0.12); }
-  .lookA .ctl { background: none; border: none; justify-content: flex-end; }
+  .lookA .ctl { background: none; border: none; justify-content: flex-end; padding-right: 8px; box-sizing: border-box; }
   .lookA .ctl.dd::after { display: none; }
   .lookA .ctl.flip { gap: 16px; color: var(--grey); } .ctl.flip .w.on { color: #fff; border-bottom: 2px solid var(--yellow); padding-bottom: 2px; }
   .lookA .sl { background: none; border: none; }
-  .lookA .sl::before { left: 0; right: 40px; top: 18px; height: 1px; background: #777; } .lookA .sl.full::before { right: 0; }
-  .lookA .sl i { top: 11px; height: 15px; margin-left: -12px; } .lookA .sl span { right: 0; }
+  .lookA .sl::before { left: 0; right: 58px; top: 18px; height: 1px; background: #777; }
+  .lookA .sl i { top: 11px; height: 15px; } .lookA .sl span { right: 8px; }
   .inl { width: 468px; position: relative; } .inl .sb { position: absolute; right: -20px; top: 0; bottom: 0; width: 6px; background: rgba(255,255,255,0.06); } .inl .sb b { position: absolute; left: 0; width: 6px; background: rgba(255,255,255,0.40); }
   .lookA .ctl.dd:not(.open)::after { content: ""; display: block; position: static; width: 5px; height: 5px; border: none; border-right: 1.5px solid var(--grey); border-bottom: 1.5px solid var(--grey); transform: rotate(45deg); margin: 0 2px 3px 10px; } .inl .rows { max-height: 240px; overflow: auto; scrollbar-width: none; }
   .inl .o, .inl .none { height: 30px; display: flex; align-items: center; font-size: 12px; font-weight: 500; color: var(--grey); text-transform: uppercase; padding: 0 8px; margin: 0 -8px; cursor: pointer; }
@@ -142,7 +147,7 @@
 </style>
 </head>
 <body>
-<h1>The game's own options: &lt; &gt; settings as dropdowns - mock, revision 5</h1>
+<h1>The game's own options: &lt; &gt; settings as dropdowns - mock, revision 6</h1>
 <p class="sub">The game's Options screen as it is in game, with every setting that cycles with &lt; &gt; arrows turned into a dropdown that lists every choice.
 Click a box to open it; click a choice, or use the arrow keys and Enter; Esc or a click anywhere else closes it. Sliders stay as they are.
 <span class="mock">The DISPLAY rows and their values are the real ones; every choice list and the other tabs' rows are made up for the mock (the build shows exactly what the game's arrows cycle through).</span></p>
@@ -242,7 +247,7 @@ function render() {
   const P = PAGES[page]; $("head").textContent = P.head;
   $("rows").innerHTML = P.rows.map((r, i) => {
     let ctl, inl = "";
-    if (r.s !== undefined) ctl = r.s === "val" ? `<div class="sl"><i style="left:${12 + (r.n - 60) * 3.2}px"></i><span>${r.n}</span></div>` : `<div class="sl full"><i style="left:${12 + r.s * 1.72}px"></i></div>`;
+    if (r.s !== undefined) { const fov = r.s === "val", pc = fov ? (r.n - 60) / 60 * 100 : r.s; ctl = `<div class="sl"><i style="left:${Math.round(pc * 1.4)}px"></i><span>${fov ? r.n : r.s}</span></div>`; }
     else if (Q.when === "today") ctl = `<div class="ctl" data-i="${i}"><span class="arr l ${r.v === 0 ? "off" : ""}" data-d="-1"></span>${r.c[r.v]}<span class="arr r ${r.v === r.c.length - 1 ? "off" : ""}" data-d="1"></span></div>`;
     else if (r.c.length === 2 && Q.two === "flip") ctl = `<div class="ctl flip" data-i="${i}"><span class="w ${r.v === 0 ? "on" : ""}">${r.c[0]}</span><span class="w ${r.v === 1 ? "on" : ""}">${r.c[1]}</span></div>`;
     else {
