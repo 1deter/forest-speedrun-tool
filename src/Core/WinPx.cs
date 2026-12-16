@@ -162,10 +162,11 @@ namespace ForestOverlay.Core
 
         public static void Label(Rect r, string text) { Label(r, text, GUI.skin.label); }
         public static void Label(Rect r, GUIContent c) { Label(r, c, GUI.skin.label); }
-        public static void Label(Rect r, Texture t) { GUI.Label(Px(r), t); }
+        public static void Label(Rect r, Texture t) { BlockFrame.Note(r); GUI.Label(Px(r), t); }
 
         public static void Label(Rect r, string text, GUIStyle s)
         {
+            BlockFrame.Note(r);
             if (K == 1f) { GUI.Label(r, text, s); return; }
             int d = _depth;
             Push(s);
@@ -175,6 +176,7 @@ namespace ForestOverlay.Core
 
         public static void Label(Rect r, GUIContent c, GUIStyle s)
         {
+            BlockFrame.Note(r);
             if (K == 1f) { GUI.Label(r, c, s); return; }
             int d = _depth;
             Push(s);
@@ -188,6 +190,7 @@ namespace ForestOverlay.Core
 
         public static bool Button(Rect r, string text, GUIStyle s)
         {
+            BlockFrame.Note(r);
             if (K == 1f) return GUI.Button(r, text, s);
             int d = _depth;
             Push(s);
@@ -197,6 +200,7 @@ namespace ForestOverlay.Core
 
         public static bool Button(Rect r, GUIContent c, GUIStyle s)
         {
+            BlockFrame.Note(r);
             if (K == 1f) return GUI.Button(r, c, s);
             int d = _depth;
             Push(s);
@@ -206,6 +210,7 @@ namespace ForestOverlay.Core
 
         public static bool Button(Rect r, Texture t, GUIStyle s)
         {
+            BlockFrame.Note(r);
             if (K == 1f) return GUI.Button(r, t, s);
             int d = _depth;
             Push(s);
@@ -239,6 +244,7 @@ namespace ForestOverlay.Core
 
         public static bool Toggle(Rect r, bool value, string text, GUIStyle s)
         {
+            BlockFrame.Note(r);
             if (K == 1f) return GUI.Toggle(r, value, text, s);
             int d = _depth;
             Push(s);
@@ -248,6 +254,7 @@ namespace ForestOverlay.Core
 
         public static bool Toggle(Rect r, bool value, GUIContent c, GUIStyle s)
         {
+            BlockFrame.Note(r);
             if (K == 1f) return GUI.Toggle(r, value, c, s);
             int d = _depth;
             Push(s);
@@ -261,6 +268,7 @@ namespace ForestOverlay.Core
 
         public static string TextField(Rect r, string text, int maxLength, GUIStyle s)
         {
+            BlockFrame.Note(r);
             if (K == 1f) return GUI.TextField(r, text, maxLength, s);
             int d = _depth;
             Push(s);
@@ -273,6 +281,7 @@ namespace ForestOverlay.Core
 
         public static string TextArea(Rect r, string text, int maxLength, GUIStyle s)
         {
+            BlockFrame.Note(r);
             if (K == 1f) return GUI.TextArea(r, text, maxLength, s);
             int d = _depth;
             Push(s);
@@ -287,6 +296,7 @@ namespace ForestOverlay.Core
 
         public static float HorizontalSlider(Rect r, float value, float left, float right, GUIStyle slider, GUIStyle thumb)
         {
+            BlockFrame.Note(r);
             if (K == 1f) return GUI.HorizontalSlider(r, value, left, right, slider, thumb);
             int d = _depth;
             Push(slider);
@@ -311,8 +321,8 @@ namespace ForestOverlay.Core
             GUI.DrawTextureWithTexCoords(Px(r), t, texCoords);
         }
 
-        public static void BeginGroup(Rect r) { GUI.BeginGroup(Px(r)); }
-        public static void EndGroup() { GUI.EndGroup(); }
+        public static void BeginGroup(Rect r) { BlockFrame.NestIn(r); GUI.BeginGroup(Px(r)); }
+        public static void EndGroup() { GUI.EndGroup(); BlockFrame.NestOut(); }
 
         /// The scroll position in and out in window units; the scrollbars
         /// (the skin's) are switched to pixels while they are drawn.
@@ -323,6 +333,7 @@ namespace ForestOverlay.Core
 
         public static Vector2 BeginScrollView(Rect r, Vector2 scroll, Rect view, bool alwaysH, bool alwaysV)
         {
+            BlockFrame.NestIn(r);
             if (K == 1f) return GUI.BeginScrollView(r, scroll, view, alwaysH, alwaysV);
             GUISkin skin = GUI.skin;
             int d = _depth;
@@ -349,6 +360,7 @@ namespace ForestOverlay.Core
         /// size before (IMGUI moves 20 px a step, in the space it draws in).
         public static void EndScrollView()
         {
+            BlockFrame.NestOut();
             Event e = Event.current;
             if (K == 1f || e == null || e.type != EventType.ScrollWheel) { GUI.EndScrollView(); return; }
             Vector2 delta = e.delta;

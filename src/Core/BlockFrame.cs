@@ -1,0 +1,243 @@
+using ForestOverlay.Data;
+using UnityEngine;
+
+namespace ForestOverlay.Core
+{
+    // ------------------------------------------------------------------
+    // Block scrolling for a frame drawn as it goes (T-0775; decisions.md
+    // *Scroll bars*): the frame in place of an IMGUI scroll view. Every
+    // control the frame draws (WinPx's Label / Button / Toggle / text
+    // fields / slider, CrispText) notes its rect here; at the end of the
+    // draw the rects that overlap are one block and each block's top is a
+    // row of Data/BlockScroll - so the wheel moves one row, the view's top
+    // and bottom edges are a row's, whatever the page draws, without the
+    // page listing its rows. A group heading (EditRows.Heading, Settings'
+    // headings) is a band: it sticks at the top while its group is in view.
+    // A group or scroll view inside the frame is one block; an open
+    // dropdown's list is not noted (Mute). Rows are taken from the Repaint
+    // event's draw only (a control drawn only on Repaint still counts).
+    //
+    //     float cw = _frame.Begin(BarId, area, bg);   // content units from y 0
+    //     ... draw at (x, y) in 0..cw ...
+    //     _frame.End(y);
+    //
+    // A frame that lays itself out at -offset (Settings) calls Watch(offset)
+    // / Unwatch instead. Nothing allocates per draw.
+    // ------------------------------------------------------------------
+    public sealed class BlockFrame
+    {
+        public const float BarGap = 16f;
+        private const int MaxDepth = 6;
+
+        public readonly BlockScroll S = new BlockScroll();
+
+        // the bands' look, by tag (the band's index in this draw)
+        private Rect[] _bandText = new Rect[4];
+        private GUIContent[] _bandContent = new GUIContent[4];
+        private GUIStyle[] _bandStyle = new GUIStyle[4];
+        private Color[] _bandTint = new Color[4];
+        private int _bands, _open = -1;
+        private float _add;
+        private Color _bg;
+        private float _view, _bandW;
+
+        // the frames recording now, innermost last
+        private static readonly BlockFrame[] _stack = new BlockFrame[MaxDepth];
+        private static readonly int[] _nest = new int[MaxDepth];
+        private static int _depth, _stackFrame = -1;
+        private static EventType _stackEvent;
+
+        /// The view's top and bottom in content units (a dropdown's DrawMenu takes them).
+        public float ViewTop { get { return S.Offset; } }
+        public float ViewBottom { get { return S.Offset + (S.Scrolls ? S.ClipH : _view); } }
+
+        // ---- the frame -----------------------------------------------------
+
+        /// Draws the bar (while it scrolls), opens the frame: content units from y 0 at the
+        /// area's top. Returns the content's width (the bar's gap taken off while it scrolls).
+        public float Begin(int id, Rect area, Color bg)
+        {
+            bool scrolls = S.Scrolls;
+            float cw = area.width - (scrolls ? BarGap : 0f);
+            float clipH = scrolls ? S.ClipH : area.height;
+            if (scrolls)
+                FlatBar.DrawBlocks(id, new Rect(area.xMax - FlatBar.Width, area.y, FlatBar.Width, clipH), area, S);
+            clipH = S.Scrolls ? S.ClipH : area.height;
+            _view = area.height;
+            _bg = bg;
+            _bandW = cw;
+            TakeHiddenClicks(new Rect(area.x, area.y, cw, area.height), clipH);
+            float off = S.Offset;
+            WinPx.BeginGroup(new Rect(area.x, area.y, cw, clipH));
+            WinPx.BeginGroup(new Rect(0f, -off, cw, 100000f));
+            Push(0f);
+            return cw;
+        }
+
+        /// Ends the frame begun by Begin; `contentH` is the content's height (its last y).
+        public void End(float contentH)
+        {
+            Pop();
+            WinPx.EndGroup();
+            DrawStuck();
+            WinPx.EndGroup();
+            Commit(contentH);
+        }
+
+        /// Records a frame that draws itself at -offset in its own clipped group (Settings):
+        /// `offset` is S.Offset as laid out; `view` the frame's height; `bandW` a stuck band's width.
+        public void Watch(float offset, float view, float bandW, Color bg)
+        {
+            _view = view;
+            _bg = bg;
+            _bandW = bandW;
+            Push(offset);
+        }
+
+        /// Ends Watch: draws a stuck band (in the frame's group), takes the rows.
+        public void Unwatch(float contentH)
+        {
+            Pop();
+            DrawStuck();
+            Commit(contentH);
+        }
+
+        private void Commit(float contentH)
+        {
+            if (_open >= 0) { S.EndBand(_open, contentH); _open = -1; }
+            Event e = Event.current;
+            if (e != null && e.type == EventType.Repaint) S.Commit(contentH, _view, 20f);
+        }
+
+        // A click on a stuck band or below the last whole row hits nothing under it.
+        private void TakeHiddenClicks(Rect view, float clipH)
+        {
+            Event e = Event.current;
+            if (e == null || !S.Scrolls) return;
+            if (e.type != EventType.MouseDown && e.type != EventType.MouseUp) return;
+            Vector2 m = WinPx.Mouse;
+            if (!view.Contains(m)) return;
+            float y = m.y - view.y;
+            bool hidden = y > clipH;
+            for (int i = 0; i < S.BandCount && !hidden; i++)
+            {
+                float bx = S.BandX(i);
+                if (FirstInColumn(i, bx) && S.Stuck(bx) >= 0)
+                {
+                    int st = S.Stuck(bx);
+                    float by = S.StuckY(st);
+                    if (y >= by && y < by + S.BandH(st) && m.x - view.x >= bx && m.x - view.x < bx + S.BandW(st)) hidden = true;
+                }
+            }
+            if (hidden) e.Use();
+        }
+
+        private bool FirstInColumn(int band, float x)
+        {
+            for (int j = 0; j < band; j++) if (Mathf.Abs(S.BandX(j) - x) < 0.5f) return false;
+            return true;
+        }
+
+        // The stuck bands over the rows, in the view's units.
+        private void DrawStuck()
+        {
+            if (!S.Scrolls) return;
+            for (int i = 0; i < S.BandCount; i++)
+            {
+                float bx = S.BandX(i);
+                if (!FirstInColumn(i, bx)) continue;
+                int st = S.Stuck(bx);
+                if (st < 0) continue;
+                int tag = S.BandTag(st);
+                if (tag < 0 || tag >= _bands || _bandContent[tag] == null) continue;
+                float by = S.StuckY(st);
+                MenuRows.Fill(new Rect(bx, by, S.BandW(st), S.BandH(st)), _bg);
+                Rect t = _bandText[tag];
+                Color was = GUI.color;
+                Color tint = _bandTint[tag];
+                GUI.color = new Color(tint.r, tint.g, tint.b, tint.a * was.a);
+                WinPx.Label(new Rect(bx + t.x, by + t.y, t.width, t.height), _bandContent[tag], _bandStyle[tag]);
+                GUI.color = was;
+            }
+        }
+
+        // ---- the record ----------------------------------------------------
+
+        private void Push(float add)
+        {
+            Event e = Event.current;
+            EventType t = e != null ? e.type : EventType.Ignore;
+            // a frame left open by a module that threw: a new event starts a new stack
+            if (_depth > 0 && (_stackFrame != Time.frameCount || _stackEvent != t)) _depth = 0;
+            if (_depth == 0) { _stackFrame = Time.frameCount; _stackEvent = t; }
+            if (_depth >= MaxDepth) return;
+            _add = add;
+            _bands = 0;
+            _open = -1;
+            S.BeginRecord();
+            _stack[_depth] = this;
+            _nest[_depth] = 0;
+            _depth++;
+        }
+
+        private void Pop()
+        {
+            if (_depth > 0 && ReferenceEquals(_stack[_depth - 1], this)) { _depth--; _stack[_depth] = null; }
+        }
+
+        /// A control drawn at `r` (the frame's units): WinPx and CrispText call it.
+        public static void Note(Rect r)
+        {
+            if (_depth == 0) return;
+            int d = _depth - 1;
+            if (_nest[d] > 0) return;
+            BlockFrame f = _stack[d];
+            f.S.Span(r.y + f._add, r.yMax + f._add);
+        }
+
+        /// A group or scroll view opens inside the frame: one block, its insides not noted.
+        public static void NestIn(Rect r)
+        {
+            if (_depth == 0) return;
+            Note(r);
+            _nest[_depth - 1]++;
+        }
+
+        public static void NestOut()
+        {
+            if (_depth == 0) return;
+            if (_nest[_depth - 1] > 0) _nest[_depth - 1]--;
+        }
+
+        /// What follows is not part of the frame's rows (an open dropdown's list over them).
+        public static void Mute() { if (_depth > 0) _nest[_depth - 1]++; }
+        public static void Unmute() { NestOut(); }
+
+        /// A group's heading row (`row`, the frame's units) and its text (`text` in the same
+        /// units, drawn with `style` and `tint`): the row sticks at the top of the frame while
+        /// its group (to the next band in its column, or the frame's end) is in view.
+        public static void Band(Rect row, Rect text, GUIContent content, GUIStyle style, Color tint)
+        {
+            if (_depth == 0 || _nest[_depth - 1] > 0) return;
+            BlockFrame f = _stack[_depth - 1];
+            float top = row.y + f._add;
+            if (f._open >= 0) f.S.EndBand(f._open, top);
+            int tag = f._bands;
+            if (tag == f._bandText.Length)
+            {
+                int n = tag * 2;
+                System.Array.Resize(ref f._bandText, n);
+                System.Array.Resize(ref f._bandContent, n);
+                System.Array.Resize(ref f._bandStyle, n);
+                System.Array.Resize(ref f._bandTint, n);
+            }
+            f._bandText[tag] = new Rect(text.x - row.x, text.y - row.y, text.width, text.height);
+            f._bandContent[tag] = content;
+            f._bandStyle[tag] = style;
+            f._bandTint[tag] = tint;
+            f._bands++;
+            f.S.Span(top, top + row.height);
+            f._open = f.S.MarkBand(row.x, Mathf.Min(row.width, f._bandW - row.x), top, row.height, tag);
+        }
+    }
+}

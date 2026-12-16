@@ -31,6 +31,9 @@ namespace ForestOverlay.Data
         private int _bandN;
         private BandRec[] _recBands = new BandRec[8];
         private int _recBandN;
+        // the spans of what a frame drew (Core/BlockFrame): merged at Commit, each run's top a row
+        private float[] _spanTop = new float[64], _spanBot = new float[64];
+        private int _spanN;
 
         /// The row at the top of the view (an index into the rows' tops).
         public int First;
@@ -44,7 +47,35 @@ namespace ForestOverlay.Data
         // ---- the rows ------------------------------------------------------
 
         /// Starts a draw's record of rows and bands.
-        public void BeginRecord() { _recN = 0; _recBandN = 0; }
+        public void BeginRecord() { _recN = 0; _recBandN = 0; _spanN = 0; }
+
+        /// Something drawn from `top` to `bottom` (content units): spans that overlap are one
+        /// block, and each block's top is a row (a frame recorded control by control, T-0775).
+        public void Span(float top, float bottom)
+        {
+            if (bottom <= top) return;
+            if (_spanN == _spanTop.Length)
+            {
+                Array.Resize(ref _spanTop, _spanTop.Length * 2);
+                Array.Resize(ref _spanBot, _spanBot.Length * 2);
+            }
+            // kept sorted by top (a frame draws mostly downwards, so this rarely moves anything)
+            int j = _spanN;
+            while (j > 0 && _spanTop[j - 1] > top) { _spanTop[j] = _spanTop[j - 1]; _spanBot[j] = _spanBot[j - 1]; j--; }
+            _spanTop[j] = top;
+            _spanBot[j] = bottom;
+            _spanN++;
+        }
+
+        /// A group's band that is not itself a row (its row comes from a Span); returns its index for EndBand.
+        public int MarkBand(float x, float w, float top, float h, int tag)
+        {
+            if (_recBandN == _recBands.Length) Array.Resize(ref _recBands, _recBands.Length * 2);
+            _recBands[_recBandN] = new BandRec { X = x, W = w, Top = top, H = h, End = float.MaxValue, Tag = tag };
+            return _recBandN++;
+        }
+
+        public int BandCount { get { return _bandN; } }
 
         /// A row's top, in content units (unscrolled).
         public void Row(float top)
@@ -58,9 +89,7 @@ namespace ForestOverlay.Data
         public int Band(float x, float w, float top, float h, int tag)
         {
             Row(top);
-            if (_recBandN == _recBands.Length) Array.Resize(ref _recBands, _recBands.Length * 2);
-            _recBands[_recBandN] = new BandRec { X = x, W = w, Top = top, H = h, End = float.MaxValue, Tag = tag };
-            return _recBandN++;
+            return MarkBand(x, w, top, h, tag);
         }
 
         /// Where the band's group ends (its last row's bottom).
@@ -74,6 +103,15 @@ namespace ForestOverlay.Data
         /// no rows scrolls by that step instead.
         public void Commit(float total, float view, float pitch)
         {
+            // the spans' blocks: a run of overlapping spans is one row
+            for (int i = 0; i < _spanN; )
+            {
+                float top = _spanTop[i], bot = _spanBot[i];
+                int k = i + 1;
+                while (k < _spanN && _spanTop[k] < bot - Eps) { if (_spanBot[k] > bot) bot = _spanBot[k]; k++; }
+                Row(top);
+                i = k;
+            }
             if (_recN <= 1 && pitch > 0f && total > view + Eps)
             {
                 _recN = 0;

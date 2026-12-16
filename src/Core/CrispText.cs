@@ -87,6 +87,7 @@ namespace ForestOverlay.Core
         public static void Label(Rect r, GUIContent c, GUIStyle s)
         {
             if (WinPx.K != 1f) { WinPx.Label(r, c, s); return; }
+            BlockFrame.Note(r);
             Halo(r, c, s, true);
             Draw(r, c, s);
         }
@@ -96,6 +97,7 @@ namespace ForestOverlay.Core
         public static void LabelPlain(Rect r, GUIContent c, GUIStyle s)
         {
             if (WinPx.K != 1f) { WinPx.Label(r, c, s); return; }
+            BlockFrame.Note(r);
             Draw(r, c, s);
         }
 

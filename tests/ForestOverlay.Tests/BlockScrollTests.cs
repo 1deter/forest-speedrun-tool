@@ -148,5 +148,62 @@ namespace ForestOverlay.Tests
             Assert.Equal(168f, s.Offset);             // 224 - 40 = 184 -> the row at 168
             Assert.True(s.Shows(224f - s.Offset, 28f));
         }
+        // A frame recorded control by control (Core/BlockFrame): what each control drew.
+        [Fact]
+        public void OverlappingSpansAreOneRowAndEachBlocksTopIsARow()
+        {
+            BlockScroll s = new BlockScroll();
+            s.BeginRecord();
+            s.Span(0f, 22f);                          // a toggle
+            s.Span(24f, 44f);                         // a label...
+            s.Span(28f, 48f);                         // ...and the slider under it: one block
+            s.Span(52f, 74f);
+            s.Span(12f, 20f);                         // drawn out of order, inside the first: nothing new
+            s.Span(76f, 140f);                        // a wrapped paragraph
+            s.Commit(140f, 60f, 20f);
+            Assert.Equal(4, s.Count);
+            Assert.Equal(0f, s.TopOf(0));
+            Assert.Equal(24f, s.TopOf(1));
+            Assert.Equal(52f, s.TopOf(2));
+            Assert.Equal(76f, s.TopOf(3));
+            // the bottom edge is a block's top: 52 (the block at 52 ends past 60)
+            Assert.Equal(52f, s.ClipH);
+            s.Step(1);
+            Assert.Equal(24f, s.Offset);
+        }
+
+        [Fact]
+        public void ABandFromSpansSticksAndItsHeadingIsOneRow()
+        {
+            BlockScroll s = new BlockScroll();
+            s.BeginRecord();
+            float y = 0f;
+            for (int g = 0; g < 2; g++)
+            {
+                s.Span(y, y + 32f);                   // the band row (8 gap + heading)
+                int b = s.MarkBand(0f, 300f, y, 32f, g);
+                s.Span(y + 8f, y + 30f);              // the heading's label inside it
+                y += 32f;
+                for (int r = 0; r < 3; r++) { s.Span(y, y + 24f); y += 28f; }
+                s.EndBand(b, y);
+            }
+            s.Commit(y, 90f, 0f);
+            Assert.Equal(8, s.Count);                 // a band and 3 rows, twice: the label adds no row
+            Assert.Equal(2, s.BandCount);
+            s.Step(1);
+            Assert.Equal(0, s.Stuck(0f));
+            Assert.Equal(-1, s.Stuck(10f));           // another column: none
+        }
+
+        [Fact]
+        public void AFrameThatDrewNothingStepsByThePitch()
+        {
+            BlockScroll s = new BlockScroll();
+            s.BeginRecord();
+            s.Commit(100f, 50f, 20f);
+            Assert.True(s.Scrolls);
+            s.Step(1);
+            Assert.Equal(20f, s.Offset);
+        }
     }
 }

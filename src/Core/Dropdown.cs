@@ -305,6 +305,14 @@ namespace ForestOverlay.Core
         public int DrawMenu(float viewTop, float viewBottom)
         {
             if (!IsOpen || _items.Length == 0) return -1;
+            // the open list lies over the page's rows: not one of them (a block-scrolled page, T-0775)
+            BlockFrame.Mute();
+            try { return DrawMenuOpen(viewTop, viewBottom); }
+            finally { BlockFrame.Unmute(); }
+        }
+
+        private int DrawMenuOpen(float viewTop, float viewBottom)
+        {
             Styles();
             Measure();
             _drawnFrame = Time.frameCount;
