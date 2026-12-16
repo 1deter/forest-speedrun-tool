@@ -47,10 +47,10 @@ namespace ForestOverlay.Data
             switch (comparisonName ?? "")
             {
                 case "":
-                case "Personal best": return afterFinish ? "VS YOUR PREVIOUS PB" : "VS YOUR PB";
-                case "Last run": return "VS YOUR LAST RUN";
-                case "Average": return "VS YOUR AVERAGE";
-                case "Best segments": return "VS YOUR BEST SEGMENTS";
+                case "Personal best": return afterFinish ? "VS PREVIOUS PB" : "VS PB";   // no your / my (T-0773; mock T-0712-timer.html)
+                case "Last run": return "VS LAST RUN";
+                case "Average": return "VS AVERAGE";
+                case "Best segments": return "VS BEST SEGMENTS";
                 default: return "VS " + comparisonName.ToUpperInvariant();
             }
         }

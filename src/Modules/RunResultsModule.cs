@@ -15,7 +15,7 @@ namespace ForestOverlay.Modules
     // run mode attempt - it shows:
     //
     // - a header: the category, and what the deltas compare against under
-    //   it (VS YOUR PREVIOUS PB), apart from the time and its tag
+    //   it (VS PREVIOUS PB), apart from the time and its tag
     //   (PERSONAL BEST, or NOT VALID with every reason, T-0740);
     // - the splits with the columns the runner ticked (split time and
     //   delta by default; segment, best segment, saved / lost), at most
@@ -335,7 +335,7 @@ namespace ForestOverlay.Modules
 
             // The header: the category, what the deltas compare against.
             _resTitle.text = _timer.Segment.Name;
-            // VS YOUR PREVIOUS PB only when this run is the new PB (the mock's slower run reads VS YOUR PB).
+            // VS PREVIOUS PB only when this run is the new PB (the mock's slower run reads VS PB).
             // Nothing to compare against (a first run): no VS line, no delta
             // column (ux run 25-28, finding 5); one split and no delta: the
             // row would only repeat the big time (finding 6).

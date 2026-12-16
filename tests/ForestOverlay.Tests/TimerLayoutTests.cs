@@ -144,12 +144,12 @@ namespace ForestOverlay.Tests
         [Fact]
         public void TheComparisonIsNamedUnderTheCategory()
         {
-            Assert.Equal("VS YOUR PB", TimerLayout.VsLine("Personal best", false));
-            Assert.Equal("VS YOUR PREVIOUS PB", TimerLayout.VsLine("Personal best", true));
-            Assert.Equal("VS YOUR LAST RUN", TimerLayout.VsLine("Last run", false));
-            Assert.Equal("VS YOUR BEST SEGMENTS", TimerLayout.VsLine("Best segments", true));
+            Assert.Equal("VS PB", TimerLayout.VsLine("Personal best", false));
+            Assert.Equal("VS PREVIOUS PB", TimerLayout.VsLine("Personal best", true));
+            Assert.Equal("VS LAST RUN", TimerLayout.VsLine("Last run", false));
+            Assert.Equal("VS BEST SEGMENTS", TimerLayout.VsLine("Best segments", true));
             Assert.Equal("VS MAKS 1:02:03", TimerLayout.VsLine("maks 1:02:03", false));
-            Assert.Equal("VS YOUR PB", TimerLayout.VsLine(null, false));
+            Assert.Equal("VS PB", TimerLayout.VsLine(null, false));
         }
 
         [Fact]

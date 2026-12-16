@@ -395,7 +395,7 @@ namespace ForestOverlay.Modules
                 mBest = Math.Max(mBest, r.BestW + (r.RankW > 0f ? 10f + r.RankW : 0f));
                 mRuns = Math.Max(mRuns, WidthOf(r.Runs, cellS));
             }
-            _lhRecord = WidthOf("RECORD", headS); _lhBy = WidthOf("BY", headS); _lhBest = WidthOf("MY BEST", headS); _lhRuns = WidthOf("RUNS", headS);
+            _lhRecord = WidthOf("RECORD", headS); _lhBy = WidthOf("BY", headS); _lhBest = WidthOf("PB", headS); _lhRuns = WidthOf("RUNS", headS);
             _lwRecord = TableColumns.Column(Math.Max(mRec, _lhRecord));
             _lwBy = TableColumns.Column(Math.Max(mBy, _lhBy));
             _lwBest = TableColumns.Column(Math.Max(mBest, _lhBest));
@@ -462,7 +462,7 @@ namespace ForestOverlay.Modules
             T(0f, y + 2f, xRec - 10f, 28f, group, 20, TextAnchor.MiddleLeft, CAccent);
             T(xRec, y + 4f, _lwRecord, 26f, "RECORD", 11, TextAnchor.MiddleLeft, CGrey);
             T(xBy, y + 4f, _lwBy, 26f, "BY", 11, TextAnchor.MiddleLeft, CGrey);
-            T(xBest, y + 4f, _lwBest, 26f, "MY BEST", 11, TextAnchor.MiddleLeft, CGrey);
+            T(xBest, y + 4f, _lwBest, 26f, "PB", 11, TextAnchor.MiddleLeft, CGrey);
             T(xRuns, y + 4f, _lwRuns, 26f, "RUNS", 11, TextAnchor.MiddleLeft, CGrey);
         }
 

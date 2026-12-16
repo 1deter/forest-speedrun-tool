@@ -318,7 +318,7 @@ namespace ForestOverlay.Modules
                 Rect lr = new Rect(lx, ay, total, 24f);
                 bool lhot = Hover(lr);
                 if (Time.unscaledTime < _linkMsgUntil)
-                    T(Mathf.Max(0f, lw - 260f), ay, 260f, 24f, "Opening it in your browser...", 12, TextAnchor.MiddleRight, CGrey);
+                    T(Mathf.Max(0f, lw - 260f), ay, 260f, 24f, "Opening it in the browser...", 12, TextAnchor.MiddleRight, CGrey);
                 else
                 {
                     T(lx, ay, _mLinkW, 24f, _mLink, 14, TextAnchor.MiddleRight, lhot ? CHover : CWhite);
@@ -465,7 +465,7 @@ namespace ForestOverlay.Modules
             }
             CategoryRun yb = YouOf(b);
             bool best = yb != null && run.AttemptId == yb.AttemptId;
-            v.Head1 = best ? "YOUR BEST" : "YOUR RUN";
+            v.Head1 = best ? "PB" : "THIS RUN";   // no your / my (T-0773)
             v.Aside = day + (best ? " · " + RunsBoard.RankWhenSet(run.Rank, run.RankWhenSet).ToUpperInvariant() : "");
             if (forSrc) v.Aside = ToolRunTitle;
             return v;
@@ -563,10 +563,10 @@ namespace ForestOverlay.Modules
             string note = cmpLocked && !v.IsOwn ? "Compare and Watch: after this run." : _pickMsg;
             if (note.Length == 0 && comparing)
             {
-                if (_raceFor != run.AttemptId) { _raceFor = run.AttemptId; _raceNote = "YOUR NEXT RUN RACES " + (run.Name ?? "").ToUpperInvariant() + "."; }
+                if (_raceFor != run.AttemptId) { _raceFor = run.AttemptId; _raceNote = "THE NEXT RUN RACES " + (run.Name ?? "").ToUpperInvariant() + "."; }
                 note = _raceNote;
             }
-            if (note.Length == 0) note = OwnLoading ? "Reading your runs..." : OwnFailed(_board.CategoryId) ? "Your own runs could not be read (see the log)." : "";
+            if (note.Length == 0) note = OwnLoading ? "Reading the saved runs..." : OwnFailed(_board.CategoryId) ? "The saved runs could not be read (see the log)." : "";
             if (note.Length > 0) DimText(0, ay + 30f, rw, note);
             WinPx.EndGroup();
         }

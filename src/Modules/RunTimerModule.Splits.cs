@@ -1208,7 +1208,7 @@ namespace ForestOverlay.Modules
         private static readonly string[] SampleLines = { "-1.20", "10:41.20", "10:52.31", "11:14.30", "0:11.40", "11:20.90", "4 (2 finished)", "38%", "2:14:05" };
         private static readonly GUIContent SampleText = new GUIContent("SAMPLE");
         private static readonly GUIContent SampleTitle = new GUIContent("Any%");
-        private static readonly GUIContent SampleVs = new GUIContent("VS YOUR PB");
+        private static readonly GUIContent SampleVs = new GUIContent("VS PB");
 
         /// Five made-up splits, the current one the fourth, in the fields the
         /// timer draws from (nothing real is there: no table). A run's first
