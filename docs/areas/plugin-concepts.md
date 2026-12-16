@@ -100,15 +100,18 @@ concept before changing its feature. Where the code lives:
   (off, 0.5, 1, 2, 4 m; x / z only - the ground keeps its height), R /
   Shift+R turn it 15 degrees and the box takes the grid's turn; Tab /
   Shift+Tab pick start / a checkpoint / a new checkpoint / end, the zones
-  stacked for a moment in a box at the top (five rows at most, the lit row
-  sliding to the pick, a chevron strip where more lie) and the view jumping
+  stacked for a moment in a list at the top (no block: outlined names, the
+  picked row a dark fill sliding to it, five rows at most, an outlined
+  chevron where more lie) and the view jumping
   to a drawn zone, facing it from outside: back along the view's heading,
   30 degrees up, 2.5 times the zone's reach (at least 5 m clear) (T-0778,
   `Data/ZoneSwitch`, tested); Backspace takes back a
   click, Delete removes a checkpoint, Enter or Esc leaves. Those are the
   defaults: every key but Esc and Enter is a bind under Settings > KEYS
   ZONE EDITOR (the view's under FLY), and the legend shows what is bound
-  (T-0776; the editor owns its keys while open). Each placed
+  (T-0776; the editor owns its keys while open; Tab and Shift + Tab a row
+  each; no block behind it: dark key caps, outlined words, 28 px from the
+  bottom, as the replay bar, T-0778). Each placed
   zone is an edit like the tab's (autosaved, the armed run re-arms).
   Practice only, refused in run mode.
   `event` triggers fire from `Game/GameEvents`; the segment editor steps
