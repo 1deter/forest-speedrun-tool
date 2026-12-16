@@ -448,7 +448,8 @@ Proposals for the author, none decided. The report he reviews is the project's d
 - **HUD:** the timer panel's light backdrop loses the splits over sky; the run's state has three homes (under the code, under the category, at the time) - one slot under the category; two finish panels (hud RUN OVER, timer) - one; best-time gold is a second yellow, keep it on purpose for "best" only.
 - **In-world modes:** the key list as one bottom-left row (modes mock rev 2), so the game's own HUD stays clear.
 - **100% lists:** the missing list is the dimmest page though it is the one read mid-run - missing items white there.
-- **Frames nobody drew:** hold-to-restart progress, the timer during a load, a long split name, one empty state for PRACTICE (two exist).
+- **Side by side for the author** (he asked for current beside alternative before deciding, 2026-12-16): `docs/mocks/T-0712-compare.html`. His first note on the Settings alternative: white headings get lost among white labels, so the page shows three heading forms (white, grey capitals, band).
+- **Frames nobody drew:** (not the hold-to-restart ring: that is built to its okayed mock, row 2.4, T-0516) the timer during a load, a long split name, one empty state for PRACTICE (two exist).
 - **Open question:** whether the run code may live in the timer panel's header (notices then keep one height); it stays top centre if video verification needs it there.
 
 ## The closing pass (author, 2026-12-13)
