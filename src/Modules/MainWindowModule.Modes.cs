@@ -455,7 +455,10 @@ namespace ForestOverlay.Modules
                 // Edit HUD, or a module's own row (OverlayModule.AddSearchEntries).
                 _search = false;
                 System.Action run = r as System.Action;
-                if (run != null) run();
+                // A module's row throwing is that row's fault, not the menu's:
+                // logged, and the menu stays up (T-0767).
+                try { if (run != null) run(); }
+                catch (System.Exception ex) { Ctx.Log.LogError("UiMode: search row " + entry.Label + " failed: " + ex.Message); }
             }
             else if (kind == SearchLabels.KindHelp)
             {
