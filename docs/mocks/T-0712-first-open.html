@@ -175,7 +175,7 @@
   .shade{position:absolute;inset:0;background:rgba(0,0,0,.72);z-index:5}
   .fbox{position:absolute;left:580px;top:250px;width:760px;background:#0b0b0b;border:1px solid #333;padding:32px;z-index:6}
   .fbox h4{margin:0 0 14px;line-height:28px;font-size:24px;font-weight:500;color:#fff}
-  .fbox .r{display:flex;justify-content:space-between;align-items:center;height:46px;border-top:1px solid var(--line);font-size:20px;color:#fff}
+  .fbox .r{display:flex;justify-content:space-between;align-items:center;height:44px;border-top:1px solid var(--line);font-size:20px;color:#fff}
   .fbox .r:first-of-type{border-top:none}
   .fbox .tag,.er .tag{font-size:16px;color:#a8a8a8;margin-left:16px}
   .fbox .ft{display:flex;justify-content:space-between;align-items:center;margin-top:26px;font-size:18px;font-weight:500;color:#fff}.fbox .ft>span{display:inline-flex;align-items:center;line-height:1}.fbox .ft>span>span{line-height:16px}
@@ -219,7 +219,7 @@ var N={
  empty:"After the box with nothing saved: the Practice page as accepted, the field and the key that saves a spot. No NOTHING YET words.",
  lean:"Spots only: two tabs fewer, no TIMES frame, no checkpoints. A spot is a name, a group and a start; F6 saves one, F7 restarts from it.",
  title:"At the title screen there is no place to save, so the save key is grey. With spots saved, the list shows and RESTART is grey until a game is loaded.",
- general:"The same ticks, any time, as a group on Settings > GENERAL. Here Timing and Views are on: the VIEWS tab shows. Turning one on brings its tab and keys back as they were left.",
+ general:"KEY HINTS: the keys drawn on screen in each mode; a tick off hides them there once they are known. The same ticks, any time, as a group on Settings > GENERAL. Here Timing and Views are on: the VIEWS tab shows. Turning one on brings its tab and keys back as they were left.",
  generalNone:"Nothing ticked: three tabs, and Settings has no GAME or PAINT page.",
  generalAll:"Everything ticked: the VIEWS and 100% tabs show, and Settings gains GAME and PAINT."
 };
@@ -235,13 +235,13 @@ function edit(){return '<div class="vf"><div class="vh" style="display:flex;just
 function empty(on){return '<div class="ls">'+(on?'<div class="src"><span class="sel">LOCAL</span><span>ONLINE</span></div>':'')+'<div class="find">Find or create</div></div><div class="vl"></div>'}
 var T4=['PRACTICE','SETTINGS','UPDATES'];function tabs(on){var t=['PRACTICE'];if(on[1])t.push('VIEWS');if(on[2])t.push('100%');return t.concat(['SETTINGS','UPDATES'])}
 function sub(on,tk){tk=tk||[];var p=['KEYS','KEY REMAPS','DEATHS'];if(tk[4])p.push('GAME');if(tk[3])p.push('PAINT');p.push('GENERAL');return '<div class="sub">'+p.map(function(p){return '<span'+(p==on?' class="sel"':'')+'>'+p+'</span>'}).join('')+'</div>'}
-function gen(on){var h=sub('GENERAL',on)+'<div class="vp"><div class="vf"><div class="vh">OVERLAY FEATURES</div>';F.forEach(function(f,i){h+=er(f[0],ck(on[i]))});return [tabs(on),'SETTINGS',h+'</div></div>','']}
+function gen(on){var h=sub('GENERAL',on)+'<div class="vp"><div class="vf"><div class="vh">OVERLAY FEATURES</div>';F.forEach(function(f,i){h+=er(f[0],ck(on[i]))});return [tabs(on),'SETTINGS',h+'<div class="vh" style="margin-top:26px">KEY HINTS</div>'+er('Zone editor',ck(1))+er('Replay',ck(0))+er('Freecam',ck(1))+'</div></div>','']}
 var S={
  first:function(){return [T4,'PRACTICE',empty(0)+fbox(0),key('F6','NEW SPOT HERE'),1]},
  empty:function(){return [T4,'PRACTICE',empty(0),key('F6','NEW SPOT HERE')]},
  all:function(){return [tabs([1,1,1]),'PRACTICE',empty(1)+fbox(1),key('F6','NEW SPOT HERE'),1]},
- lean:function(){return [T4,'PRACTICE','<div class="vp" style="top:150px">'+spots()+edit()+'</div>',key('F6','NEW SPOT HERE')+key('F7','RESTART',1)]},
- title:function(){return [T4,'PRACTICE',empty(0),'<span style="color:#555">'+key('F6','NEW SPOT HERE')+'</span>']},
+ lean:function(){return [T4,'PRACTICE','<div class="vp" style="top:200px">'+spots()+edit()+'</div>',key('F6','NEW SPOT HERE')+key('F7','RESTART',1)]},
+ title:function(){return [T4,'PRACTICE',empty(0),key('F6','NEW SPOT HERE').replace('<span','<span style="opacity:.35"')]},
  general:function(){return gen([1,1,0,0,0,0])}, generalNone:function(){return gen([0,0,0,0,0,0])}, generalAll:function(){return gen([1,1,1,1,1,1])}
 };
 function show(s){if(!S[s])s='first';var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
