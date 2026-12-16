@@ -108,7 +108,7 @@ namespace ForestOverlay.Core
             if (_page == Page.Value && page != Page.Value) CloseText();
             if (_page == Page.Values && page != Page.Values) CloseAdd();
             _page = page;
-            _scroll = Vector2.zero;
+            _frame.S.First = 0;
             GUI.FocusControl("");
         }
 
@@ -138,7 +138,9 @@ namespace ForestOverlay.Core
         private GUIContent[] _toggleNames;
         private GUIContent[] _descriptions;
         private readonly GUIContent[] _scaleTexts = new GUIContent[(int)(HudLayout.MaxScale * 4f) + 1];
-        private Vector2 _scroll;
+        // A page taller than the window scrolls by whole rows, its headings sticking (Core/BlockFrame, T-0775).
+        private readonly BlockFrame _frame = new BlockFrame();
+        private const int EditBarId = 0x5e80;
 
         // Edit HUD's mouse and keys (T-0586): a short key list under Done.
         private static readonly KeyList EditKeys = new KeyList(
@@ -158,11 +160,7 @@ namespace ForestOverlay.Core
             _descriptions = HudLineTips.Get(host != null ? host.Hotkeys : null);
             if (_page == Page.Element && _picked == null) _page = Page.List;
 
-            float w = area.width;
-            float contentH = EditorContentHeight;
-            bool scrolls = contentH > area.height + 1f;
-            float cw = scrolls ? w - 18f : w;
-            if (scrolls) _scroll = WinPx.BeginScrollView(new Rect(0f, 0f, w, area.height), _scroll, new Rect(0f, 0f, cw, contentH));
+            float cw = _frame.Begin(EditBarId, new Rect(0f, 0f, area.width, area.height), UiKit.PanelBg);
             bool done = false;
             float y = 0f;
             try
@@ -178,7 +176,7 @@ namespace ForestOverlay.Core
             }
             finally
             {
-                if (scrolls) WinPx.EndScrollView();
+                _frame.End(y + 4f);
             }
             EditorContentHeight = y + 4f;
             return done;

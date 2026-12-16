@@ -72,8 +72,11 @@ namespace ForestOverlay.Core
         public static void Heading(ref float y, float w, GUIContent text)
         {
             Ensure();
+            Rect tr = new Rect(0f, y + 8f, w, HeadH - 6f);
+            // a band: it sticks at the top of a page that scrolls while its group is in view (T-0775)
+            BlockFrame.Band(new Rect(0f, y, w, 8f + HeadH - 2f), tr, text, _head, Color.white);
             y += 8f;
-            WinPx.Label(new Rect(0f, y, w, HeadH - 6f), text, _head);
+            WinPx.Label(tr, text, _head);
             y += HeadH - 2f;
         }
 
