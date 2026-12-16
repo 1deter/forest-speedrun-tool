@@ -41,7 +41,7 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 | Dev tools | B | B | B | B | B | | 2026-12-12 |
 | Bridge, e2e and QA | B | A | B | B | B | T-0394, T-0555 | 2026-12-13 |
 | Release and updater | A | A | A | A | A | | 2026-12-13 |
-| Site app | B | A | B | A | B | T-0285, T-0304, T-0456, T-0488, T-0639, T-0734 | 2026-12-13 |
+| Site app | B | A | B | A | B | T-0285, T-0304, T-0456, T-0488, T-0639 | 2026-12-16 |
 | Site maps and 3D world | C | C | B | C | B | T-0061, T-0062, T-0191 | 2026-12-08 |
 | Bot | B | A | A | A | B | T-0207, T-0209 | 2026-12-08 |
 | Knowledge | C | B | A | B | C | T-0158, T-0163, T-0168 | 2026-12-13 |
@@ -181,7 +181,7 @@ the Map tab.
 
 ### Plugin core and UI
 
-Paths: `src/Plugin.cs` `src/CLAUDE.md` `tests/CLAUDE.md` `src/Core/{MenuRows,BepLog,CrispText,CursorController,HotkeyMap,HudBuilder,HudLineTips,HudSettings,HudWidgets,HudWidgets.Items,HudWidgets.Pages,HudWidgets.Profiles,HudWidgets.Snap,EditRows,IHudElement,IRunTimer,Lifecycle,ModuleContext,ModuleHost,ModuleProfile,ModuleServices,NetworkSwitches,Notice,NoticeView,TitleLineView,OverlayModule,IModulePack,PracticePack,UiKit,UiText,UiFont,WinPx,Dropdown,FlatBar,KeyList,HoldRing,GameWindow,Chevron,Icons,CubeIcon}.cs` `src/Practice/` `src/Data/PracticePackRules.cs` `practice/` `src/Modules/{SettingsModule.Pages,MainWindowModule,MainWindowModule.Modes,MainWindowModule.Menu,SettingsModule,InputOverlayModule,GameControlsModule,DisplayModeModule,OptionMenusModule}.cs` `src/Game/{FastField,InputReroute,ExtraBindingMaps,GameActions,GameBridge,GameInput,PauseMenuEntry,MenuShield,PlayerRef,TitleBuildLabel,DisplayModeOption,OptionMenus}.cs` `src/Data/{SearchIndex,FreshSlate,PlacedRow,FreeTimer,PauseEndGrace,SettingsPages,IDataLog,FolderStamp,ExtraBindings,KeyText,KeyGroups,HudTrend,HudLayout,EditHudLayout,DropdownMath,InputActions,InputLayout,KeyBlock,HudProfile,HudGate,TitleLine,ProfileUnits,HudSnap,WindowRects,MenuFrame,PageGrouping,TextMemo,TextOutline,TrailClip,CometPath,UiPalette,UiScale,PauseBack,ClickShield,PauseMenuLayout,FuzzyFind,SearchRank,SearchLabels,UiMode,KeyNames,KeyListLayout,PanelPlace,HoldGuard,RingPixels,DropdownFilter,HotkeyGate,DisplayModes,OptionRows,ChevronImage,IconImage,CubeImage}.cs` `ForestOverlay.csproj` `src/Data/ForestOverlay.Data.csproj` `src/Data/{NoticeRules,NoticeStack}.cs`
+Paths: `src/Plugin.cs` `src/CLAUDE.md` `tests/CLAUDE.md` `src/Core/{MenuRows,BepLog,CrispText,CursorController,HotkeyMap,HudBuilder,HudLineTips,HudSettings,HudWidgets,HudWidgets.Items,HudWidgets.Pages,HudWidgets.Profiles,HudWidgets.Snap,EditRows,IHudElement,IRunTimer,Lifecycle,ModuleContext,ModuleHost,ModuleProfile,ModuleServices,NetworkSwitches,Notice,NoticeView,TitleLineView,OverlayModule,IModulePack,PracticePack,UiKit,UiText,UiFont,WinPx,Dropdown,FlatBar,KeyList,HoldRing,GameWindow,Chevron,Icons,CubeIcon}.cs` `src/Practice/` `src/Data/PracticePackRules.cs` `practice/` `src/Modules/{SettingsModule.Pages,MainWindowModule,MainWindowModule.Modes,MainWindowModule.Menu,SettingsModule,InputOverlayModule,GameControlsModule,DisplayModeModule,OptionMenusModule}.cs` `src/Game/{FastField,InputReroute,ExtraBindingMaps,GameActions,GameBridge,GameInput,PauseMenuEntry,MenuShield,PlayerRef,TitleBuildLabel,DisplayModeOption,OptionMenus}.cs` `src/Data/{SearchIndex,FreshSlate,PlacedRow,FreeTimer,PauseEndGrace,SettingsPages,IDataLog,FolderStamp,ExtraBindings,KeyText,KeyGroups,HudTrend,HudLayout,EditHudLayout,DropdownMath,InputActions,InputLayout,KeyBlock,HudProfile,HudGate,TitleLine,ProfileUnits,HudSnap,WindowRects,MenuFrame,PageGrouping,TextMemo,TextOutline,TrailClip,CometPath,UiPalette,UiScale,PauseBack,ClickShield,PauseMenuLayout,FuzzyFind,SearchRank,SearchLabels,UiMode,KeyNames,KeyListLayout,PanelPlace,PanelLayout,HoldGuard,RingPixels,DropdownFilter,HotkeyGate,DisplayModes,OptionRows,ChevronImage,IconImage,CubeImage}.cs` `ForestOverlay.csproj` `src/Data/ForestOverlay.Data.csproj` `src/Data/{NoticeRules,NoticeStack}.cs`
 
 The module host, window and tabs, hotkeys, cursor, input block, HUD
 builder, notice, settings, the reflection helpers.
@@ -208,6 +208,7 @@ builder, notice, settings, the reflection helpers.
   labels 15 pt) in v0.24.380..381; grades unchanged.
 - Re-graded 2026-11-30 (weekly cleanup): Legibility A -> B: `InputOverlayModule.cs` is 1,314 lines (over 1,000). Since 2026-10-21: the one-time send question dialog (T-0498), the restart hold (T-0497, T-0502), the live connection's guard (T-0490) - released, not confirmed; the simpler HUD and window are planned (T-0482).
 - Re-graded 2026-12-16 (T-0767): the search menu's rows moved to `Data/SearchIndex` (tested) with a module hook (`OverlayModule.AddSearchEntries`, none yet); no change a runner sees. Grades unchanged.
+- Re-graded 2026-12-16 (T-0772): the hidden Panels mode keeps its places in `panels.txt` (`Data/PanelLayout`, tested); the default window unchanged. Grades unchanged.
 
 ### Performance and loads
 

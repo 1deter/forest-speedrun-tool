@@ -56,6 +56,14 @@ namespace ParitySampler
         private readonly List<string> _heavyWhy = new List<string>();
         private bool? _cave;
         private bool? _dead;
+
+        // P12 (T-0771): the plane and control in a new game. The plane can begin
+        // before FinishGameLoad opens the sample, so its edge is kept until then.
+        private bool _plane;               // Clock.planecrash as last read
+        private bool _planePending;        // seen, its event not written yet
+        private DateTime _planeUtc;
+        private float _planeAt = -1f;      // realtime the plane was seen; -1 = none this load
+        private bool _control;             // control reached in this load
         private float _nextSlow;
 
         // frames since the last light record
@@ -153,9 +161,11 @@ namespace ParitySampler
                 CheckAction();
                 WriteState(now);
             }
+            WatchPlane(now);
             if (!_loaded) return;
 
             WatchFlags(now);
+            WatchControl(now);
 
             if (now >= _nextLight)
             {
@@ -207,6 +217,59 @@ namespace ParitySampler
             }
         }
 
+        // Clock.planecrash false -> true: a new game's plane began (its site is
+        // drawn that frame, read again at control).
+        private void WatchPlane(float now)
+        {
+            object pc = GameRefs.Get(GameRefs.ClockPlanecrash);
+            bool p = pc is bool && (bool)pc;
+            if (p && !_plane)
+            {
+                _planePending = true;
+                _planeUtc = DateTime.UtcNow;
+                _planeAt = now;
+                _control = false;
+            }
+            _plane = p;
+            if (_planePending && _loaded) WritePlane();
+        }
+
+        private void WritePlane()
+        {
+            _planePending = false;
+            Event("planecrash", "site=" + SiteText() + " utc=" + _planeUtc.ToString("o") +
+                                " unix=" + (long)Math.Round((_planeUtc - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds));
+        }
+
+        private static string SiteText()
+        {
+            object site = GameRefs.Get(GameRefs.CrashSite);
+            return site == null ? "?" : Convert.ToString(site, System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        // The first frame LocalPlayer.FpCharacter is enabled after the plane in
+        // this load: P12's anchor (tasks/notes/T-0533.md, P12 *The compare
+        // rule* 2). Heavies at control +5 / +35 s; the clocks at control in the
+        // event (tsl, the day's TimeOfDay) as the rule's fields of their own.
+        private void WatchControl(float now)
+        {
+            if (_control || _planeAt < 0f) return;
+            object fp = GameRefs.Get(GameRefs.FpCharacter);
+            Behaviour b = Snapshots.IsDestroyed(fp) ? null : fp as Behaviour;
+            if (b == null || !b.enabled) return;
+            _control = true;
+            object atmos = GameRefs.Get(GameRefs.Atmosphere);
+            object tod = Snapshots.IsDestroyed(atmos) ? null : Values.Field(atmos, "TimeOfDay");
+            System.Globalization.CultureInfo inv = System.Globalization.CultureInfo.InvariantCulture;
+            Event("control", "site=" + SiteText() +
+                             " since_plane=" + (now - _planeAt).ToString("0.000", inv) +
+                             " tsl=" + UnityEngine.Time.timeSinceLevelLoad.ToString("0.000", inv) +
+                             " time_of_day=" + (tod == null ? "?" : Convert.ToString(tod, inv)));
+            WriteLight(now);
+            Schedule(now + 5f, "control+5");
+            Schedule(now + 35f, "control+35");
+        }
+
         private void Schedule(float at, string why)
         {
             _heavyAt.Add(at);
@@ -238,7 +301,7 @@ namespace ParitySampler
                 {
                     bool titleUp = (what == "active_scene" && detail.EndsWith("-> TitleScene", StringComparison.Ordinal)) ||
                                    (what == "scene_loaded" && detail.StartsWith("TitleScene", StringComparison.Ordinal));
-                    if (titleUp) _loadStart = -1f;
+                    if (titleUp) { _loadStart = -1f; _planeAt = -1f; _planePending = false; _control = false; }   // a plane from a load that never finished
                     else if (_loadStart < 0f) _loadStart = UnityEngine.Time.realtimeSinceStartup;
                 }
                 Event(what, detail);
@@ -287,6 +350,8 @@ namespace ParitySampler
         private void EndSample()
         {
             _loaded = false;
+            _planeAt = -1f;
+            _control = false;
             if (_file.IsOpen) Logger.LogInfo("ParitySampler: sample closed, " + _file.Lines + " line(s).");
             _file.Close();
         }
@@ -408,7 +473,9 @@ namespace ParitySampler
                               "heavies=" + _heavies + "\n" +
                               "load_index=" + _loadIndex + "\n" +
                               "file=" + (_file.IsOpen ? Path.GetFileName(_file.Path) : "") + "\n" +
-                              "frame=" + UnityEngine.Time.frameCount + "\n";
+                              "frame=" + UnityEngine.Time.frameCount + "\n" +
+                              "planecrash=" + (_planeAt >= 0f ? "true" : "false") + "\n" +
+                              "control=" + (_control ? "true" : "false") + "\n";
                 string f = Path.Combine(_root, "state.txt");
                 File.WriteAllText(f + ".tmp", text);
                 if (File.Exists(f)) File.Delete(f);
