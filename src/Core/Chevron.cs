@@ -17,6 +17,20 @@ namespace ForestOverlay.Core
             Icons.Draw(Kind(dir), cx, cy, side, c);
         }
 
+        /// A chevron with a thin black outline, for one drawn bare over the world
+        /// (no block behind it, T-0778): eight black copies one pixel around it,
+        /// then the chevron, as CrispText outlines text. Repaint only; nothing allocates.
+        public static void Outlined(float cx, float cy, float side, Color c, ChevronDir dir)
+        {
+            Event e = Event.current;
+            if (e == null || e.type != EventType.Repaint) return;
+            float px = 1f / WinPx.K;
+            Color black = new Color(0f, 0f, 0f, c.a);
+            for (int i = 0; i < 8; i++)
+                Draw(cx + TextOutline.Dx[i] * px, cy + TextOutline.Dy[i] * px, side, black, dir);
+            Draw(cx, cy, side, c, dir);
+        }
+
         /// A chevron in the caret slot at the right end of `box` (the dropdown box's own place).
         public static void InBox(Rect box, float slotW, Color c, ChevronDir dir)
         {

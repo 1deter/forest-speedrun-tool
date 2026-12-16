@@ -84,10 +84,11 @@ namespace ForestOverlay.Modules
                 "Zone editor: done (leave)",
             });
         private readonly ModeKeys _fly = FlyKeys.Make();
-        // The legend's rows (ZoneEditorLegend.Keys) by bind; a pair row (turn, zone) shows
-        // LegendPair's bind before it ("Shift + Tab / Tab"); -1 none (WASD: FLY's).
-        private static readonly int[] LegendBind = { KPlace, KTurnRight, KGrid, KNext, KUndo, KRemove, -1, KDone };
-        private static readonly int[] LegendPair = { -1, KTurnLeft, -1, KPrev, -1, -1, -1, -1 };
+        // The legend's rows (ZoneEditorLegend.Keys) by bind; the turn row shows LegendPair's
+        // bind before it ("Shift + R / R"); next and previous zone are a row each (T-0778);
+        // -1 none (WASD: FLY's).
+        private static readonly int[] LegendBind = { KPlace, KTurnRight, KGrid, KNext, KPrev, KUndo, KRemove, -1, KDone };
+        private static readonly int[] LegendPair = { -1, KTurnLeft, -1, -1, -1, -1, -1, -1, -1 };
         private readonly string[] _pairFrom = new string[ZoneEditorLegend.Keys.Length];
 
         // The zone switch's box (T-0778): shown until _boxUntil after a switch; the
@@ -408,39 +409,42 @@ namespace ForestOverlay.Modules
             if (_capStyle == null) BuildStyles();
             SyncCaps();
 
-            const float rowH = 26f, gap = 10f, pad = 8f, labelW = 130f;
+            // No block behind the legend (author, 2026-12-16; docs/ui-pass.md *In-world
+            // modes carry no background blocks*): the caps are dark-filled, the words
+            // bare, white with a thin black outline (CrispText), the last row 28 px
+            // from the screen's bottom edge.
+            const float rowH = 26f, gap = 10f, labelW = 130f, bottom = 28f, right = 20f;
             int rows = ZoneEditorLegend.Keys.Length;
             bool refused = Time.realtimeSinceStartup < _refusedUntil;
             float capW = _capW[rows];
-            float panelW = pad * 2f + capW + gap + labelW;
-            float panelH = pad * 2f + rowH * (rows + 1) + (refused ? rowH : 0f);
-            float px = Screen.width - panelW - 20f, py = Screen.height - panelH - 20f;
+            float panelW = capW + gap + labelW;
+            float panelH = rowH * (rows + 1) + (refused ? rowH : 0f);
+            float x = Screen.width - panelW - right, y = Screen.height - panelH - bottom;
 
             Color old = GUI.color;
-            GUI.color = new Color(0f, 0f, 0f, 0.65f);
-            WinPx.DrawTexture(new Rect(px, py, panelW, panelH), Texture2D.whiteTexture);
-            GUI.color = old;
-
-            float y = py + pad, x = px + pad;
             if (refused)
             {
                 GUI.color = new Color(1f, 0.55f, 0.45f, 1f);
-                WinPx.Label(new Rect(x, y, panelW - pad * 2f, rowH), _refusedLabel, _rowStyle);
+                CrispText.Label(new Rect(x, y, panelW, rowH), _refusedLabel, _rowStyle);
                 GUI.color = old;
                 y += rowH;
             }
-            WinPx.Label(new Rect(x, y, panelW - pad * 2f, rowH), _status, _rowStyle);
+            CrispText.Label(new Rect(x, y, panelW, rowH), _status, _rowStyle);
             y += rowH;
+            Texture2D white = Texture2D.whiteTexture;
             for (int i = 0; i < rows; i++)
             {
-                float w = _capW[i];
-                GUI.color = new Color(1f, 1f, 1f, 0.9f);
-                WinPx.DrawTexture(new Rect(x, y + 1f, w, rowH - 4f), Texture2D.whiteTexture);
-                GUI.color = new Color(0.1f, 0.1f, 0.1f, 1f);
-                WinPx.DrawTexture(new Rect(x + 1f, y + 2f, w - 2f, rowH - 6f), Texture2D.whiteTexture);
+                float w = _capW[i], cy = y + 1f, ch = rowH - 4f;
+                GUI.color = CapFill;
+                WinPx.DrawTexture(new Rect(x, cy, w, ch), white);
+                GUI.color = CapEdge;   // a 1 px edge round the fill
+                WinPx.DrawTexture(new Rect(x, cy, w, 1f), white);
+                WinPx.DrawTexture(new Rect(x, cy + ch - 1f, w, 1f), white);
+                WinPx.DrawTexture(new Rect(x, cy + 1f, 1f, ch - 2f), white);
+                WinPx.DrawTexture(new Rect(x + w - 1f, cy + 1f, 1f, ch - 2f), white);
                 GUI.color = old;
-                WinPx.Label(new Rect(x, y + 1f, w, rowH - 4f), _caps[i], _capStyle);
-                WinPx.Label(new Rect(x + capW + gap, y, labelW, rowH - 2f), i == 0 ? _clickLabel : _acts[i], _rowStyle);
+                WinPx.Label(new Rect(x, cy, w, ch), _caps[i], _capStyle);
+                CrispText.Label(new Rect(x + capW + gap, y, labelW, rowH - 2f), i == 0 ? _clickLabel : _acts[i], _rowStyle);
                 y += rowH;
             }
 
@@ -448,14 +452,19 @@ namespace ForestOverlay.Modules
             if (Event.current.type == EventType.Repaint) Crosshair();
         }
 
+        // The legend's key caps: dark-filled with a thin grey edge (mock T-0712-modes.html).
+        private static readonly Color CapFill = new Color(0f, 0f, 0f, 0.78f);
+        private static readonly Color CapEdge = new Color(0x99 / 255f, 0x99 / 255f, 0x99 / 255f, 1f);
+
         // The zone switch's box (T-0778; mock docs/mocks/T-0712-modes.html NEXT ZONE /
         // MANY ZONES): under the top strip, centred; 36 px rows (1080 p), five at most;
-        // the lit row a faint band with a yellow edge, sliding to the pick; with more than
-        // five zones an 18 px strip above and below, a narrow chevron in it where more lie.
-        private static readonly Color BoxFill = new Color(0f, 0f, 0f, 0.78f);
-        private static readonly Color LitFill = new Color(1f, 1f, 1f, 0.10f);
+        // no block behind it (author, 2026-12-16): the names centred, bare, outlined
+        // (CrispText); the picked row a dark fill with a yellow edge, sliding to the pick;
+        // with more than five zones an 18 px strip above and below, an outlined chevron
+        // in it where more lie.
+        private static readonly Color LitFill = new Color(0f, 0f, 0f, 0.72f);
         private static readonly Color LitEdge = new Color(227f / 255f, 195f / 255f, 0f, 1f);
-        private static readonly Color RowGrey = new Color(0x8a / 255f, 0x8a / 255f, 0x8a / 255f, 1f);
+        private static readonly Color RowGrey = new Color(0xcf / 255f, 0xcf / 255f, 0xcf / 255f, 1f);
 
         private void ZoneBox()
         {
@@ -467,13 +476,11 @@ namespace ForestOverlay.Modules
             int pick = ZoneSwitch.Row(_target);
             int first = ZoneSwitch.First(pick, count), shown = ZoneSwitch.Shown(count);
             bool strips = ZoneSwitch.HasStrips(count);
-            float w = _boxW, h = rowH * shown + (strips ? stripH * 2f : 0f);
+            float w = _boxW;
             float x = Mathf.Round((Screen.width - w) * 0.5f), y = Mathf.Round(84f * s);
             Texture2D white = Texture2D.whiteTexture;
             Color old = GUI.color;
 
-            GUI.color = BoxFill;
-            WinPx.DrawTexture(new Rect(x, y, w, h), white);
             float rows = y + (strips ? stripH : 0f), rowsEnd = rows + rowH * shown;
 
             // the lit row, sliding; kept to the rows (it may start just outside them)
@@ -492,13 +499,13 @@ namespace ForestOverlay.Modules
             {
                 int r = first + i;
                 _boxStyle.normal.textColor = r == pick ? Color.white : RowGrey;
-                WinPx.Label(new Rect(x + pad, rows + i * rowH, w - pad * 2f, rowH), _zoneRows[r], _boxStyle);
+                CrispText.Label(new Rect(x + pad, rows + i * rowH, w - pad * 2f, rowH), _zoneRows[r], _boxStyle);
             }
             if (strips)
             {
                 float side = stripH;   // narrow: the list chevron's width
-                if (ZoneSwitch.MoreAbove(first)) Chevron.Draw(x + w * 0.5f, y + stripH * 0.5f, side, Color.white, ChevronDir.Up);
-                if (ZoneSwitch.MoreBelow(first, count)) Chevron.Draw(x + w * 0.5f, rowsEnd + stripH * 0.5f, side, Color.white, ChevronDir.Down);
+                if (ZoneSwitch.MoreAbove(first)) Chevron.Outlined(x + w * 0.5f, y + stripH * 0.5f, side, Color.white, ChevronDir.Up);
+                if (ZoneSwitch.MoreBelow(first, count)) Chevron.Outlined(x + w * 0.5f, rowsEnd + stripH * 0.5f, side, Color.white, ChevronDir.Down);
             }
         }
 
@@ -514,7 +521,7 @@ namespace ForestOverlay.Modules
                 _boxStyle.font = UiFont.Font != null ? UiFont.Font : GUI.skin.font;
                 _boxStyle.fontSize = Mathf.Max(8, Mathf.RoundToInt(17f * _boxS));
                 _boxStyle.fontStyle = FontStyle.Bold;
-                _boxStyle.alignment = TextAnchor.MiddleLeft;
+                _boxStyle.alignment = TextAnchor.MiddleCenter;
                 _boxStyle.wordWrap = false;
                 _boxStyle.clipping = TextClipping.Clip;
                 _boxStyle.normal.textColor = Color.white;

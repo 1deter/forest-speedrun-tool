@@ -57,8 +57,19 @@ namespace ForestOverlay.Tests
             Assert.Equal("Q / E", ZoneEditorLegend.PairCap("Q", "E"));
             Assert.Equal("- / Tab", ZoneEditorLegend.PairCap("", "Tab"));
             Assert.Equal("-", ZoneEditorLegend.PairCap("", ""));
-            Assert.Equal("Shift + Tab / Tab", ZoneEditorLegend.Keys[3]);
+            Assert.Equal("Shift + R / R", ZoneEditorLegend.Keys[1]);
             Assert.Equal("Enter", ZoneEditorLegend.Keys[ZoneEditorLegend.Keys.Length - 1]);
+        }
+
+        [Fact]
+        public void NextAndPreviousZoneAreTwoRows()
+        {
+            // T-0778 (author, 2026-12-16): TAB NEXT ZONE and SHIFT + TAB PREVIOUS, one entry each.
+            Assert.Equal("Tab", ZoneEditorLegend.Keys[3]);
+            Assert.Equal("Next zone", ZoneEditorLegend.Actions[3]);
+            Assert.Equal("Shift + Tab", ZoneEditorLegend.Keys[4]);
+            Assert.Equal("Previous", ZoneEditorLegend.Actions[4]);
+            Assert.Equal("Fly", ZoneEditorLegend.Actions[ZoneEditorLegend.FlyRow]);
         }
 
         [Fact]

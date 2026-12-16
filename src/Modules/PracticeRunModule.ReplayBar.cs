@@ -7,8 +7,11 @@ namespace ForestOverlay.Modules
 {
     // ------------------------------------------------------------------
     // The replay bar (T-0369; QA 2026-10-15, from a replay viewer's
-    // transport bar): while the replay camera plays, a card at the bottom
-    // of the screen with no F2 window open. The replay time / duration,
+    // transport bar): while the replay camera plays, at the bottom of the
+    // screen with no F2 window open; no block behind it (author, 2026-12-16,
+    // docs/ui-pass.md *In-world modes carry no background blocks*): the text
+    // outlined (CrispText through UiText), the timeline a dark track with a
+    // thin edge, the greys a step lighter, 28 px (1080 p) from the bottom. The replay time / duration,
     // play or paused, the speed and the view in a line; a timeline with
     // the playhead, a tall tick at each checkpoint the watched run reached
     // and a small one at each recorded interaction; the values the runner
@@ -63,10 +66,25 @@ namespace ForestOverlay.Modules
             return n.Length == 0 ? "-" : n;
         }
 
-        private static readonly Color BarTrack = new Color(1f, 1f, 1f, 0.16f);
+        private static readonly Color BarTrack = new Color(0f, 0f, 0f, 0.55f);
+        private static readonly Color BarEdge = new Color(1f, 1f, 1f, 0.35f);
         private static readonly Color BarPlayed = new Color(0.35f, 0.75f, 1f, 0.9f);
         private static readonly Color BarCheckpoint = new Color(1f, 0.85f, 0.3f, 1f);
-        private static readonly Color BarEvent = new Color(1f, 1f, 1f, 0.5f);
+        private static readonly Color BarEvent = new Color(1f, 1f, 1f, 0.65f);
+
+        // The key line's grey, a step lighter than UiText.Dim's (bare over the world);
+        // rebuilt on a palette switch only.
+        private GUIStyle _barDim;
+        private object _barDimFor;
+
+        private GUIStyle BarDim()
+        {
+            if (_barDim != null && ReferenceEquals(_barDimFor, UiKit.Palette)) return _barDim;
+            _barDimFor = UiKit.Palette;
+            _barDim = UiKit.Style(UiText.Dim);
+            _barDim.normal.textColor = Color.Lerp(UiKit.SoftColour, Color.white, 0.4f);
+            return _barDim;
+        }
 
         /// The bar shows (and claims the mouse) while the replay camera plays
         /// and no F2 window is open: the window owns the screen then.
@@ -86,17 +104,9 @@ namespace ForestOverlay.Modules
 
             float w = Mathf.Min(ui.VW - 16f, BarMaxW);
             float x = Mathf.Round((ui.VW - w) * 0.5f);
-            float y = Mathf.Max(0f, Mathf.Round(ui.VH - _barH - 14f));
+            float y = Mathf.Max(0f, Mathf.Round(ui.VH - _barH - ui.VH * 28f / 1080f));
             float inner = w - BarPad * 2f;
             float left = x + BarPad;
-
-            if (e.type == EventType.Repaint)
-            {
-                Color before = GUI.color;
-                GUI.color = new Color(before.r, before.g, before.b, Mathf.Clamp(_timer.Opacity, 0.6f, 1f));
-                WinPx.Box(new Rect(x, y, w, _barH), GUIContent.none, _timer.Styles.Panel);
-                GUI.color = before;
-            }
 
             float cy = y + BarPad;
             cy += UiText.Draw(left, cy, inner, _barInfo);
@@ -127,7 +137,7 @@ namespace ForestOverlay.Modules
             cy += BarLine + 2f;
 
             SyncBarHint();   // reference checks only: no allocation unless a bind changed
-            cy += UiText.DrawDim(left, cy, inner, _barHint);
+            cy += UiText.Draw(left, cy, inner, _barHint, BarDim());
             if (e.type == EventType.Repaint) _barH = cy + BarPad - y;
         }
 
@@ -183,6 +193,11 @@ namespace ForestOverlay.Modules
             float mid = r.y + r.height * 0.5f;
             GUI.color = BarTrack;
             WinPx.DrawTexture(new Rect(r.x, mid - 3f, r.width, 6f), white);
+            GUI.color = BarEdge;   // a thin edge round the track
+            WinPx.DrawTexture(new Rect(r.x - 1f, mid - 4f, r.width + 2f, 1f), white);
+            WinPx.DrawTexture(new Rect(r.x - 1f, mid + 3f, r.width + 2f, 1f), white);
+            WinPx.DrawTexture(new Rect(r.x - 1f, mid - 3f, 1f, 6f), white);
+            WinPx.DrawTexture(new Rect(r.x + r.width, mid - 3f, 1f, 6f), white);
 
             float head = Mathf.Round(ReplayBar.PixelOf(_clock.T, duration, r.x, r.width));
             GUI.color = BarPlayed;

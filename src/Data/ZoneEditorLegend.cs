@@ -8,18 +8,19 @@ namespace ForestOverlay.Data
     // key cap and one or two words - and one status line (what the next
     // box becomes, the grid). The words live here, pure and tested; the
     // module only draws them. Done (Enter, a bind) and Esc both leave with
-    // the zones kept (every box is saved as it is placed). The turn and zone
-    // rows show both directions on one cap ("Shift + Tab / Tab", T-0776).
+    // the zones kept (every box is saved as it is placed). The turn row shows
+    // both directions on one cap ("Shift + R / R", T-0776); next and previous
+    // zone are two rows, Tab and Shift + Tab (T-0778, author 2026-12-16).
     // ------------------------------------------------------------------
     public static class ZoneEditorLegend
     {
         /// The rows, top to bottom. The first (the mouse button) changes
         /// with the step: <see cref="ClickAction"/>.
-        public static readonly string[] Keys = { "LMB", "Shift + R / R", "G", "Shift + Tab / Tab", "Backspace", "Del", "WASD", "Enter" };
-        public static readonly string[] Actions = { "", "Turn grid", "Grid size", "Zone back / next", "Undo click", "Delete zone", "Fly", "Done" };
+        public static readonly string[] Keys = { "LMB", "Shift + R / R", "G", "Tab", "Shift + Tab", "Backspace", "Del", "WASD", "Enter" };
+        public static readonly string[] Actions = { "", "Turn grid", "Grid size", "Next zone", "Previous", "Undo click", "Delete zone", "Fly", "Done" };
 
         /// The WASD row: FLY's four move keys (T-0776).
-        public const int FlyRow = 6;
+        public const int FlyRow = 7;
 
         /// A bind's name on its cap (T-0776: the caps show the bound keys):
         /// the short names the legend always had for the mouse and Delete;
