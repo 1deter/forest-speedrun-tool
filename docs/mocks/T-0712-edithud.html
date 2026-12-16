@@ -155,8 +155,9 @@
   .pv{position:absolute;font-size:26px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums;padding:2px 8px;white-space:nowrap}
   .smp{position:absolute;right:0;top:-22px;font-size:11px;font-weight:600;letter-spacing:.08em;color:#fff;background:rgba(0,0,0,.7);padding:2px 6px}
   .col{position:absolute;left:10px;top:40px;font-size:20px;font-weight:500;color:#fff;padding:2px 6px 2px 0}
-  .drop{margin-top:4px}
-  .drop div{height:34px;line-height:34px;padding:0 12px 0 24px;font-size:16px}
+  .drop{margin:0 -12px}
+  .pacts{display:flex;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;font-weight:600;letter-spacing:.06em;color:#fff}.pacts .off{color:#555}
+  .drop div{height:34px;line-height:34px;padding:0 12px;font-size:16px}
   .drop div:first-child{background:rgba(255,255,255,.08)}
   .box{font-size:14px;color:#fff;font-weight:600}.box:empty:before{content:'\2014';color:#555}
   .tiles{position:absolute;left:770px;top:810px;width:420px;height:206px}
@@ -234,7 +235,7 @@ var N={
  names:"One tick puts the game's action under each key, in small text, for viewers who do not know the bindings. Off by default.",
  tile:"Click a key on screen and the page shows it with REMOVE. No list of keys in the page.",
  add:"ADD KEY waits for one press and the key appears where it sits on a keyboard (here G). Nothing to arrange by hand.",
- profile:"The profile row opens the list: your profiles, then what today's four buttons and Reset profile do. Delete is greyed for the one profile that cannot go; Delete and Reset ask Sure? first."
+ profile:"The profile row opens into the other profiles, nothing else: picking one switches. What is done to a profile sits apart as bare capitals: NEW, DUPLICATE, RENAME, RESET, DELETE (grey while only one profile is left).",
 };
 function ck(on,t){return '<span><span class="ck'+(on?' on':'')+'"></span>'+t+'</span>'}
 function row(on,t,go,first,sel){return '<div class="row'+(first?' first':'')+(sel?' sel':'')+'">'+ck(on,t)+'<span class="go">'+go+' &rsaquo;</span></div>'}
@@ -278,7 +279,7 @@ var S={
      :opt('','<span><span class="btn">ADD KEY</span> <span class="btn">DEFAULT KEYS</span></span>').replace('<span></span>','<span></span>'))
   +(m==1?opt('G <span class="val" style="margin-left:8px">DROP</span>','<span class="btn">REMOVE</span>'):'')},
  profile:function(){return '<h1>Edit HUD</h1>'+row(1,'Timer','PANEL',1)+row(1,'Finish screen','')+row(1,'Values','2')+row(0,'Inputs','')
-  +'<h2>PROFILE</h2><div class="drop"><div>Default</div><div>Stream</div><div>New</div><div>Duplicate</div><div>Rename</div><div style="color:var(--grey)">Delete</div><div>Reset to a new profile</div></div><div class="foot"><span class="done"><i>ESC</i>DONE</span><span></span></div>'}
+  +'<div class="opt" style="color:var(--yellow);margin-top:18px"><span>Profile</span><span style="color:#fff;font-weight:600">Default</span></div><div class="drop"><div>Stream</div></div><div class="pacts"><span>NEW</span><span>DUPLICATE</span><span>RENAME</span><span>RESET</span><span class="off">DELETE</span></div><div class="foot"><span class="done"><i>ESC</i>DONE</span><span></span></div>'}
 };
 var SPL=[["Plane","0:40.1","-1.2","ahead"],["Cave 2","3:05.1","+1.9","behind"],["Keycard","6:41.0","-5.6","gold"],["Sinkhole","8:59.4",""],["End","11:20.9",""]];
 function panel(){var h='<div class="ph"><b>Any%</b>VS PB</div>';for(var i=0;i<SPL.length;i++){var c=i<3?'':(i==3?' cur':' future');h+='<div class="pr'+c+'"><span>'+SPL[i][0]+'</span><span class="r '+(SPL[i][3]||'')+'">'+SPL[i][2]+'</span><span class="r">'+SPL[i][1]+'</span></div>'}return h+'<div class="clock">7:02.18</div>'}

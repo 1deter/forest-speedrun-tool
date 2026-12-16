@@ -93,7 +93,7 @@
   /* Round 7 (author, 2026-12-16): one list form everywhere, no box. The row opens into its choices: the same
      column, indented, 36 px rows, the lit row a faint band, typed letters yellow. More than six choices get a caret line first. */
   .pick{margin:0 0 6px 0;font-size:15px;font-weight:600;letter-spacing:.05em;color:var(--grey)}
-  .pick div{height:36px;line-height:36px;padding:0 10px 0 34px;margin:0 -10px}.pick .on{background:rgba(255,255,255,.08);color:#fff}.pick span{color:var(--yellow)}
+  .pick div{height:36px;line-height:36px;padding:0 10px;margin:0 -10px}.pick .on{background:rgba(255,255,255,.08);color:#fff}.pick span{color:var(--yellow)}
   .pick .q{color:#fff;font-weight:500;letter-spacing:0;font-size:17px}
   .rc{display:inline-block;width:11px;height:11px;border:2px solid var(--grey);border-radius:50%}
   .rc.pin{background:var(--yellow);border-color:var(--yellow)}
@@ -104,8 +104,8 @@
   tr.rsel td{background:#262626}
   tr.rsel td:first-child{color:var(--yellow);box-shadow:-10px 0 0 #262626}
   .er.lk,.er.lk .v{color:#8c8c8c}
-  .sug{margin:0 0 6px 0;border:1px solid #444;background:#0b0b0b;font-size:17px;font-weight:600;letter-spacing:.05em;color:var(--dim)}
-  .sug div{padding:7px 12px}.sug .on{background:#262626;color:#fff}.sug span{color:var(--yellow)}
+  .sug{margin:0 0 6px 0;font-size:15px;font-weight:600;letter-spacing:.05em;color:var(--grey)}
+  .sug div{height:36px;line-height:36px;padding:0 10px;margin:0 -10px}.sug .on{background:rgba(255,255,255,.08);color:#fff}.sug span{color:var(--yellow)}
 
   .find{height:40px;border-bottom:1px solid #666;font-size:18px;color:var(--grey);display:flex;align-items:center;margin-bottom:14px}
   .g{background:#262626;color:#fff;font-size:14px;font-weight:600;letter-spacing:.09em;height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;margin-top:14px}
@@ -215,7 +215,7 @@
 <script>
 var N={
  game:"GAME: what only the practice tool changes in the game. PLAYER holds god mode, no blood and no stagger (they had no page after Deaths moved). Logs: the tick, then how many. Item caps are a list: an item and how many it holds; + adds one.",
- cap:"Adding an item cap: type letters, take the item. An item already in the list shows grey with IN THE LIST; logs are not offered (their own row above).",
+ cap:"Adding an item cap: the new row is the typing line, flush left like the items above it. Items already capped are not offered, nor are logs (their own row above).",
  capnum:"The new row arrives with its number picked for typing, at the game's own cap. A number the game cannot hold turns red and is not kept.",
  paint:"PAINT: the keys that paint, erase and undo in the world (rebound on KEYS), the eight colours with the picked one framed, the width, and the paint of the picked spot, saved with it. The preview follows the colour and the size.",
  clear:"CLEAR asks in the same box as every other removal.",
@@ -237,7 +237,7 @@ function pt(row,extra){var P=['rgb(240,60,60)','rgb(255,145,30)','rgb(255,225,40
 var SP=er('Cave 2 rope skip <span class="kd">214 DOTS</span>','<span style="color:#fff">CLEAR</span>');
 var S={
  game:function(){return [gm(er('<span style="color:var(--grey)">+ &nbsp;Item</span>','')),'']},
- cap:function(){return [gm('<div class="pick"><div class="q">bo<span>|</span></div><div class="on"><span>BO</span>MBS</div><div><span>BO</span>NES</div><div><span>B</span>L<span>O</span>ODY ARROWS</div><div style="color:#666;display:flex;justify-content:space-between">CLOTH BOLTS<span style="font-size:13px;color:#777">IN THE LIST</span></div></div>'),key('ENTER','KEEP',1),2]},
+ cap:function(){return [gm('<div class="pick"><div class="q">bo<span>|</span></div><div class="on"><span>BO</span>MBS</div><div><span>BO</span>NES</div><div><span>B</span>L<span>O</span>ODY ARROWS</div></div>'),key('ENTER','KEEP',1),2]},
  capnum:function(){return [gm(er('Bombs','<u style="text-decoration:none;font-size:17px;font-weight:600;color:#fff;min-width:54px;display:inline-block;text-align:right">5<span style="color:var(--yellow)">|</span></u>'+X)+er('<span style="color:var(--grey)">+ &nbsp;Item</span>','')),key('ENTER','KEEP',1),2]},
  paint:function(){return [pt(SP),'']},
  clear:function(){return [pt(SP,box('Clear the paint?','214 dots of Cave 2 rope skip','CLEAR')),'',1]},
