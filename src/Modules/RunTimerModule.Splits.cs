@@ -2030,46 +2030,61 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Splits panel: run timer on its own (the HUD's Run timer value).");
         }
 
-        // The three colours (ahead, behind, a best segment): a row of swatches
-        // each, one click sets it; any other colour is typed in the config
-        // (#RRGGBB). The current one has a ring.
+        // The three colours (ahead, behind, a best segment) on the kit (T-0773; mock
+        // T-0712-edithud.html COLOURS): a row each, the name at the left, the colour as one
+        // square at the right; a click opens the presets in place under it (the list form,
+        // T-0774), the current one framed in yellow, a click on one sets it and closes them.
+        // Any other colour is typed in the config (#RRGGBB).
+        private int _colourOpen = -1;
+
         private float DrawColourChoices(float x, float y, float w)
         {
             if (_colourEntries == null) _colourEntries = new[] { _aheadCfg, _behindCfg, _goldCfg };
             ConfigEntry<string>[] entries = _colourEntries;
             uint[] defaults = ColourDefaults;
-            const float sz = 15f, step = 19f;
-            float labelW = Mathf.Max(60f, w - ColourPresets.Length * step);
+            RowLook k = MenuRows.SideRow;
+            const float SwW = 16f, SwH = 10f, Sz = 14f, Step = 20f;
             for (int r = 0; r < entries.Length; r++)
             {
-                WinPx.Label(new Rect(x, y, labelW, 22f), ColourNames[r], EditRows.Label);
                 uint current = HudTrend.ParseOr(entries[r].Value, defaults[r]);
-                float sx = x + labelW;
-                for (int k = 0; k < ColourPresets.Length && sx + sz <= x + w; k++)
+                bool open = _colourOpen == r;
+                Rect row = new Rect(x, y, w, k.H);
+                MenuRows.RowLine(x, y, w);
+                bool hot = MenuRows.Hot(row);
+                MenuRows.Text(new Rect(x, y, w - SwW - 20f, k.H), ColourNames[r], k.Label, TextAnchor.MiddleLeft, open ? MenuRows.Yellow : hot ? MenuRows.Hover : MenuRows.White, false);
+                MenuRows.Fill(new Rect(x + w - MenuRows.Inset - SwW, y + (k.H - SwH) * 0.5f, SwW, SwH), Rgb(current));
+                if (MenuRows.Click(row)) _colourOpen = open ? -1 : r;
+                y += k.H;
+                if (!open) continue;
+
+                // the presets, in place under the row: the colour's own default first
+                float sx = x;
+                for (int p = 0; p < ColourPresets.Length; p++)
                 {
-                    uint pc = k == 0 ? defaults[r] : ColourPresets[k];
-                    Rect sw = new Rect(sx, y + 4f, sz, sz);
-                    Color keep = GUI.color;
-                    if (pc == current)
+                    if (sx + Sz > x + w) { sx = x; y += Step; }
+                    uint pc = p == 0 ? defaults[r] : ColourPresets[p];
+                    Rect sw = new Rect(sx + 3f, y + 3f, Sz, Sz);
+                    bool on = pc == current, sh = MenuRows.Hot(sw);
+                    if (on || sh) MenuRows.Frame(new Rect(sw.x - 3f, sw.y - 3f, sw.width + 6f, sw.height + 6f), on ? MenuRows.Yellow : MenuRows.Hover);
+                    MenuRows.Fill(sw, Rgb(pc));
+                    if (MenuRows.Click(sw))
                     {
-                        GUI.color = UiKit.TextColour;
-                        WinPx.DrawTexture(new Rect(sw.x - 2f, sw.y - 2f, sw.width + 4f, sw.height + 4f), Texture2D.whiteTexture);
+                        _colourOpen = -1;
+                        if (!on)
+                        {
+                            entries[r].Value = HudTrend.Format(pc);
+                            _splitsDirty = true;
+                            Ctx.Log.LogInfo("Splits panel: " + ColourNames[r].text.ToLowerInvariant() + " colour " + entries[r].Value + ".");
+                        }
                     }
-                    GUI.color = new Color(UiPalette.R(pc), UiPalette.G(pc), UiPalette.B(pc), 1f);
-                    WinPx.DrawTexture(sw, Texture2D.whiteTexture);
-                    GUI.color = keep;
-                    if (WinPx.Button(sw, GUIContent.none, GUIStyle.none) && pc != current)
-                    {
-                        entries[r].Value = HudTrend.Format(pc);
-                        _splitsDirty = true;
-                        Ctx.Log.LogInfo("Splits panel: " + ColourNames[r].text.ToLowerInvariant() + " colour " + entries[r].Value + ".");
-                    }
-                    sx += step;
+                    sx += Step + 4f;
                 }
-                y += EditRows.RowH;
+                y += Step + 6f;
             }
             return y + 4f;
         }
+
+        private static Color Rgb(uint c) { return new Color(UiPalette.R(c), UiPalette.G(c), UiPalette.B(c), 1f); }
 
         private ConfigEntry<string>[] _colourEntries;
         private static readonly uint[] ColourDefaults = { SplitColours.DefaultAhead, SplitColours.DefaultBehind, SplitColours.DefaultGold };
