@@ -32,6 +32,9 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TextBridge = new GUIContent("Test bridge");
         private static readonly GUIContent TipBridge = new GUIContent(
             "Runs commands from bridge/in.txt - how the tool is tested. Off by default.");
+        private static readonly GUIContent TextFilter = new GUIContent("Views filter");
+        private static readonly GUIContent TipFilter = new GUIContent(
+            "Views > WORLD's typed filter: hide a name, a path part (Caves/Cave6), layer:Prop, or +name to show only what matches. Each rule shows in its HIDDEN list.");
         private static readonly GUIContent TextBench = new GUIContent("Benchmarks");
         private static readonly GUIContent TipBench = new GUIContent(
             "The game profiler, the frame test and the allocation tracker: numbers in the log for a performance report.");
@@ -102,6 +105,10 @@ namespace ForestOverlay.Modules
 
             if (_views != null && UiKit.Section(0f, ref y, w, "dev.bench", TextBench, null, TipBench, false))
                 y = _views.DrawBenchmarks(y, w);
+
+            // Views > WORLD's typed filter (T-0782: off the runner's page)
+            if (_views != null && UiKit.Section(0f, ref y, w, "dev.viewsfilter", TextFilter, null, TipFilter, false))
+                y = _views.DrawTypedFilter(12f, y, w - 24f) + 6f;
 
             if (_views != null && UiKit.Section(0f, ref y, w, "dev.experimental", TextExperimental, null, TipExperimental, false))
                 y = _views.DrawExperimental(y, w);

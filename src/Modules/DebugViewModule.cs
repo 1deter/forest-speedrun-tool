@@ -134,6 +134,7 @@ namespace ForestOverlay.Modules
             "Blank while the trajectory preview is off: turn it on in the Developer tab, Experimental.");
         private static readonly GUIContent TrajectoryLockedHud = new GUIContent(
             "Blank during a run: run mode locks the trajectory preview.");
+        private PracticeModule _practice;      // Views > WORLD's Zones row (T-0782)
         private SettingsModule _settings;      // the freecam key's cap (Views); DEV: the trajectory key's row
         private readonly ModeKeys _fly = FlyKeys.Make();
 
@@ -587,12 +588,13 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent HiddenHead = new GUIContent("HIDDEN");
         private static readonly GUIContent HideWord = new GUIContent("HIDE");
         private static readonly GUIContent RemoveMark = new GUIContent("\u00d7");
-        private static readonly GUIContent AddHint = new GUIContent("+  Name");
         private static readonly GUIContent NothingDrawn = new GUIContent("Colliders and triggers off: nothing drawn.");
         private static readonly GUIContent BodyNote = new GUIContent("The body is held still while it is on.");
         private static readonly GUIContent ShapesNote = new GUIContent("Boxes, spheres, capsules and meshes show their real shape (a convex mesh collides as its hull); a mesh that cannot be drawn, or past the draw budget, shows its bounds.");
         private static readonly Color SolidSwatch = new Color(0.25f, 0.9f, 0.35f, 1f);    // Game/DebugViews' colours
         private static readonly Color TriggerSwatch = new Color(1f, 0.75f, 0.15f, 1f);
+#if DEV
+        private static readonly GUIContent AddHint = new GUIContent("+  Name");
         private readonly object _addField = new object();
         private bool _adding;
         private string _addTyped = "";   // the + field's text as typed (kept on a click elsewhere)
@@ -603,9 +605,8 @@ namespace ForestOverlay.Modules
             _excludeText = VolumeFilter.AddToExclude(_excludeText, typed.Trim());
             FiltersChanged();
         }
+#endif
 
-        public override bool MenuLevelOpen { get { return _adding; } }
-        public override void LeaveMenuLevel() { _adding = false; MenuRows.CancelTyping(); }
 
         public override void DrawTab(Rect area)
         {
@@ -648,6 +649,9 @@ namespace ForestOverlay.Modules
                 MenuRows.Tick(cw - MenuRows.Inset, ry + k.H * 0.5f, _limitSize, MenuRows.Hot(tr));
                 if (MenuRows.Click(tr)) { _limitSize = !_limitSize; FiltersChanged(); }
             }
+            // which practice zones are drawn (T-0782: moved here from the Practice tab)
+            if (_practice == null) _practice = Host.Find<PracticeModule>();
+            if (_practice != null) y = _practice.DrawZoneDisplayRow(0f, y, cw, k);
             if (_meshBoxLabel.Length > 0) y += UiText.Note(0f, y + 4f, cw, _meshBoxLabel) + 4f;
 
             // the notes, grey under the rows
@@ -693,8 +697,26 @@ namespace ForestOverlay.Modules
                 }
                 ry2 += k.H;
             }
+            // The typed filter (+ a name, a path part, layer:Name, +name to show only what matches) is
+            // the Developer tab's in the Dev build (author, 2026-12-16, T-0782 keep or cut: it needs the
+            // game's internal names). Rules typed before stay in HIDDEN, each with its x.
+            if (_hiddenLabel.Length > 0) ry2 += UiText.Note(rx, ry2 + 6f, cw, _hiddenLabel) + 8f;
+
+            _frame.End(Mathf.Max(y, ry2) + 4f);
+        }
+
+        private static readonly GUIContent FilterHelpNone = new GUIContent("Nothing drawn near here.");
+
+#if DEV
+        // --- drawn by the Developer tab (T-0782): the typed filter of Views > WORLD ---------------
+        // The kit's typed line: + a name, a path part with /, layer:Name, +name to show only what
+        // matches; it lands in Views > WORLD's HIDDEN list.
+        public float DrawTypedFilter(float x, float y, float w)
+        {
+            float ry2 = y;
             // + types a name (a path part with /, layer:Name, +name to show only what matches)
-            float fy = ry2;
+            float fy = ry2, rx = x, cw = w;
+            RowLook k = MenuRows.PageRow;
             if (!_adding)
             {
                 MenuRows.RowLine(rx, ry2, cw);
@@ -725,12 +747,9 @@ namespace ForestOverlay.Modules
                 }
                 ry2 += UiText.Note(rx, ry2 + 4f, cw, FilterHelp) + 6f;
             }
-            if (_hiddenLabel.Length > 0) ry2 += UiText.Note(rx, ry2 + 6f, cw, _hiddenLabel) + 8f;
-
-            _frame.End(Mathf.Max(y, ry2) + 4f);
+            return ry2;
         }
-
-        private static readonly GUIContent FilterHelpNone = new GUIContent("Nothing drawn near here.");
+#endif
 
         // A tick row with the colour its view is drawn in, a square before the label.
         private static bool SwatchTick(ref float y, float w, RowLook k, Color c, GUIContent label, bool on)

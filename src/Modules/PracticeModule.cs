@@ -1232,14 +1232,7 @@ namespace ForestOverlay.Modules
                 }
             }
 
-            // Which zones are drawn (all / next only during a run / off): underlined words.
-            {
-                float zy = t;
-                int zi = MenuRows.Choice(ListWidth + 14f, ref zy, Mathf.Min(MenuRows.ColW, w - ListWidth - 14f), MenuRows.DenseRow, ZonesText, ZoneWords,
-                                         _zoneMode == ZoneMode.All ? 0 : _zoneMode == ZoneMode.NextOnly ? 1 : 2, false);
-                ZoneMode mode = zi == 0 ? ZoneMode.All : zi == 1 ? ZoneMode.NextOnly : zi == 2 ? ZoneMode.Off : _zoneMode;
-                if (mode != _zoneMode) { _zoneMode = mode; _zoneModeCfg.Value = mode.ToString(); }   // one write per click
-            }
+            // Which zones are drawn: a row on Views > WORLD (T-0782, DrawZoneDisplayRow).
 
             // Over the spot panel it is about, wrapped to that panel and as
             // tall as it needs (UiText); the editor starts below it.
@@ -1277,7 +1270,18 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent FindHint = new GUIContent("Find");
         private static readonly GUIContent ClearMark = new GUIContent("\u00d7");
         private static readonly GUIContent ZonesText = new GUIContent("Zones");
-        private static readonly GUIContent[] ZoneWords = { new GUIContent("ALL"), new GUIContent("NEXT IN A RUN"), new GUIContent("OFF") };
+        private static readonly GUIContent[] ZoneWords = { new GUIContent("ALL"), new GUIContent("NEXT ONLY"), new GUIContent("OFF") };
+
+        /// Which zones are drawn (all / during a run only the next / off), three underlined words:
+        /// drawn by Views > WORLD (author, 2026-12-16, T-0782 keep or cut). Returns the new y.
+        public float DrawZoneDisplayRow(float x, float y, float w, RowLook k)
+        {
+            int zi = MenuRows.Choice(x, ref y, w, k, ZonesText, ZoneWords,
+                                     _zoneMode == ZoneMode.All ? 0 : _zoneMode == ZoneMode.NextOnly ? 1 : 2, false);
+            ZoneMode mode = zi == 0 ? ZoneMode.All : zi == 1 ? ZoneMode.NextOnly : zi == 2 ? ZoneMode.Off : _zoneMode;
+            if (mode != _zoneMode) { _zoneMode = mode; _zoneModeCfg.Value = mode.ToString(); }   // one write per click
+            return y;
+        }
         private static readonly GUIContent GoWord = new GUIContent("GO"), TimedWord = new GUIContent("TIMED");
         private readonly GUIContent _filterShown = new GUIContent("");
         private string _filterShownFor;
@@ -1514,7 +1518,10 @@ namespace ForestOverlay.Modules
             // No Id field (author, 2026-09-26: runners never need it): the
             // id is a hidden key (NewId); the name is what they see.
 
+            // a spot's Notes: later, not in 1.0 (T-0782); kept in the spot file and its shared text
+#if DEV
             y = Field(y, cw, "Notes", ref s.Notes);
+#endif
             y += 6f;
 
             // --- spawn -----------------------------------------------------
@@ -1841,9 +1848,10 @@ namespace ForestOverlay.Modules
             WinPx.Label(new Rect(0, y, labelW, 20), label);
 
             float x = x0;
-            x = KindButton(x, ref y, x0, w, "zone", TriggerKind.Zone, ZoneShape.Sphere, ref t);
+            // boxes only; an existing sphere or polygon keeps its choice (read only, T-0782)
+            if (ZoneShapes.Offered(ZoneShape.Sphere, t.Kind, t.Shape)) x = KindButton(x, ref y, x0, w, "zone", TriggerKind.Zone, ZoneShape.Sphere, ref t);
             x = KindButton(x, ref y, x0, w, "box", TriggerKind.Zone, ZoneShape.Box, ref t);
-            x = KindButton(x, ref y, x0, w, "poly", TriggerKind.Zone, ZoneShape.Polygon, ref t);
+            if (ZoneShapes.Offered(ZoneShape.Polygon, t.Kind, t.Shape)) x = KindButton(x, ref y, x0, w, "poly", TriggerKind.Zone, ZoneShape.Polygon, ref t);
             x = KindButton(x, ref y, x0, w, "item", TriggerKind.Item, ZoneShape.Sphere, ref t);
             x = KindButton(x, ref y, x0, w, "event", TriggerKind.Event, ZoneShape.Sphere, ref t);
             x = KindButton(x, ref y, x0, w, "manual", TriggerKind.Manual, ZoneShape.Sphere, ref t);
