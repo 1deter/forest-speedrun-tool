@@ -44,10 +44,12 @@ namespace ForestOverlay.Core
             _elements.Insert(at, element);
         }
 
-        /// The left edge, in HUD units, of the right-most element on screen
-        /// that starts in the right half (the timer at the top right), or -1:
-        /// what a panel drawn from the left must stay clear of (T-0752 F5).
-        public float RightElementLeft(float hudWidth)
+        /// The left edge, in HUD units, of the left-most element drawn now
+        /// in the right half of the screen and reaching into its top 60 %
+        /// (the timer at the top right), or -1: what a panel drawn from the
+        /// left must stay clear of (T-0752 F5). An element at the bottom
+        /// right (the input overlay) does not narrow it.
+        public float RightElementLeft(float hudWidth, float hudHeight)
         {
             float left = -1f;
             for (int i = 0; i < _elements.Count; i++)
@@ -55,6 +57,7 @@ namespace ForestOverlay.Core
                 IHudElement e = _elements[i];
                 if (!e.ElementOn) continue;
                 Rect r = e.ElementRect;
+                if (r.y > hudHeight * 0.6f) continue;
                 left = PanelRoom.Fold(left, hudWidth, r.x, r.width, r.height);
             }
             return left;

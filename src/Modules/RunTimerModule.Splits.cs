@@ -1172,6 +1172,7 @@ namespace ForestOverlay.Modules
             }
             Rect panel = new Rect(x, y, w, h);
             _panelDrawn = panel;
+            _panelDrawnFrame = Time.frameCount;
             if (editing) Host.Hud.Widgets.ReportPiece(SplitsPiece, panel);   // the others snap to it (T-0020)
 
             if (editing) HandleResize(panel);
@@ -1808,7 +1809,10 @@ namespace ForestOverlay.Modules
         public int ElementOrder { get { return 0; } }
         public GUIContent ElementName { get { return ElementTitle; } }
         public bool ElementOn { get { return _splitsPanel.Value; } }
-        public Rect ElementRect { get { return _panelDrawn; } }
+        /// The panel as drawn this frame or the last; empty once it stops
+        /// drawing (a spot cleared, the results showing), so the held 100%
+        /// list does not keep room for a panel that is gone (T-0752 F5).
+        public Rect ElementRect { get { return Time.frameCount - _panelDrawnFrame <= 2 ? _panelDrawn : new Rect(); } }
         public GUIContent ElementSummary { get { return LookChoices[(int)Look]; } }
 
         public void SetElementOn(bool on)
@@ -1970,6 +1974,7 @@ namespace ForestOverlay.Modules
         }
 
         private Rect _panelDrawn;   // the splits panel as last drawn (virtual pixels)
+        private int _panelDrawnFrame = -100;
 
         /// Pops the timer out (the HUD's Run timer value, switched on and placed
         /// under the panel) or puts it back in the panel (the value back in the

@@ -577,7 +577,7 @@ namespace ForestOverlay.Modules
             float maxW = ui.VW / k - 40f - 40f - 48f;
             // Clear of the timer at the top right (run 45 F5: the splits panel
             // covered PASSENGERS at 1366 and 1024): its left edge less a gap.
-            _peekClearOf = Host.Hud.Widgets.RightElementLeft(ui.VW);
+            _peekClearOf = Host.Hud.Widgets.RightElementLeft(ui.VW, ui.VH);
             if (_peekClearOf > 0f) maxW = Mathf.Min(maxW, _peekClearOf / k - 12f - 40f - 48f);
             float maxH = ui.VH / k - 60f - 73f - 14f - 24f;
             HundredMode mode = HundredMode.Peek;
@@ -696,7 +696,7 @@ namespace ForestOverlay.Modules
                 UiScale ui = Host.Hud.Settings.Scale();
                 float k = ui.VH / 1080f;
                 EnsureScreenStyles(k);
-                if (peek && !_peekDirty && _peekView != null && Mathf.Abs(Host.Hud.Widgets.RightElementLeft(ui.VW) - _peekClearOf) > 1f)
+                if (peek && !_peekDirty && _peekView != null && Mathf.Abs(Host.Hud.Widgets.RightElementLeft(ui.VW, ui.VH) - _peekClearOf) > 1f)
                     _peekDirty = true;   // the timer moved or grew: fit again
                 if (peek && (_peekDirty || _peekView == null)) BuildPeekView(ui, k);
                 if (peek && _peekView != null) DrawPeek(k);
