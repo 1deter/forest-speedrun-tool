@@ -203,7 +203,7 @@
 <script>
 var N={
  keys:"Revised. No HOLD word beside a key. A key you changed is yellow, and its reset is the small mark at the end of its row. The open-a-tab keys are their own subheading. The guard against restarting by accident says what it is and takes any number: a slider with a field. TIMER has SHOW / HIDE: one key for the timer of where you are (your run's or spot's own timer, else the free timer), and UNDO SPLIT.",
- rebind:"Click a row and it turns yellow until you press the key; Esc leaves. No box, no words. Two rows on the same key turn red (here Next comparison and Search, both on /), and the arrow puts yours back.",
+ rebind:"Click a row and it turns yellow until you press the key; Esc leaves. No box, no words. A key held while the next is pressed makes a pair: here SHIFT is down and the row waits for the second key (Undo split is bound to SHIFT + \\). Two rows on the same key turn red (here Next comparison and Search, both on /), and the arrow puts yours back.",
  controls:"KEY REMAPS: no heading. The arrow reads as acts as; the x removes one; the + is its own row at the end, with a line under it. Any input works on either side: keys, mouse buttons, the wheel.",
  addA:"Adding: the + becomes a new row, yellow while it waits. Press the key, then the key it should act as.",
  general:"Everything that sends something online is here, in one group, moved from the Runs tab. All of it is off until you tick it. Signed in, the name comes from speedrun.com.",
@@ -215,16 +215,16 @@ var N={
  practice2:"The practice file, scrolled: ZONE EDITOR, REPLAY and FLY. The wheel moves one row, the band of the group being read stays at the top of its column, and the editor's key row shows whatever is bound here. Mouse buttons and the wheel are inputs like any key.",
  practice:"With the practice file, as you described: runs merge into practice, so there is one group and one Restart (a run restarts the way its spot does). How the merge itself works is still yours to design; this only shows the keys."
 };
-function r(t,k,c,cl){var key='<span class="k'+(k=='-'?' none':'')+(c=='ch'?' ch':'')+'">'+(c=='cap'?'&hellip;':k=='-'?'&mdash;':k)+'</span>';
+function r(t,k,c,cl){var key='<span class="k'+(k=='-'?' none':'')+(c=='ch'?' ch':'')+'">'+(c=='cap'?(k?k+' + ':'')+'&hellip;':k=='-'?'&mdash;':k)+'</span>';
  return '<div class="r'+(c=='cap'?' wait':'')+(cl?' clash':'')+'"><span>'+t+'</span><span>'+key+'<span class="slot">'+((c=='ch'||cl=='ch')?'&#8634;':'')+'</span></span></div>'}
 function num(p,v){return '<span><span class="sl"><i style="width:'+p+'%"></i><b style="left:'+p+'%"></b></span><span class="k" style="min-width:70px">'+v+'</span><span class="slot"></span></span>'}
 function row(t,right){return '<div class="r"><span>'+t+'</span>'+right+'</div>'}
 function seg(a,on){var h='<span class="seg">';for(var i=0;i<a.length;i++)h+='<span'+(a[i]==on?' class="on"':'')+'>'+a[i]+'</span>';return h+'</span>'}
 function keys(s){var cap=s=='rebind',p=(s=='practice'||s=='practice2');
- var split=cap?r('Manual split / finish','','cap'):r('Manual split / finish','F12');
+ var split=cap?r('Manual split / finish','SHIFT','cap'):r('Manual split / finish','F12');
  var cmp=cap?r('Next comparison','/','','ch'):r('Next comparison','-');
  var runs='<h3>RUNS</h3>'+r('Start / restart the run','F7')+r('Abort run','[')+split+cmp+r('Hide / show the results','F3')+r('View the run on the website','F4');
- var free='<h3>TIMER</h3>'+r('Show / hide','-')+r('Start / stop','F8')+r('Reset','F9')+r('Split','\\')+r('Undo split','-');
+ var free='<h3>TIMER</h3>'+r('Show / hide','-')+r('Start / stop','F8')+r('Reset','F9')+r('Split','\\')+r('Undo split','SHIFT + \\','ch');
  var ov='<h3>OVERLAY</h3>'+r('Open Forest Overlay','F2')+r('Hide / show the HUD','F5')+(cap?r('Search','/','','1'):r('Search','/'));
  var tabs='<h3>OVERLAY TABS</h3>'+(p?r('Practice','-')+r('Views','-'):r('Runs','-'))+r('100%','-')+r('Settings','-')+r('Updates','-');
  var hold='<h3>HOLD TO RESTART OR ABORT</h3>'+row('Seconds to hold',num(25,'0.5'))+row('Only once a run is past, seconds',num(50,'30'));
