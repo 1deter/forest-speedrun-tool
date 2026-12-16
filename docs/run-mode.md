@@ -504,7 +504,8 @@ sends chain + `[report]` + report),
 ended on every attempt end incl. a finished timed run and the game
 closing; the code box, `[RunMode] CodeX / CodeY / CodeSize`, drawn by
 `DrawScreenAlways` - shown with F5's overlay hidden too, and over a
-loading screen and the title screen while run mode is on, never under
+loading screen and the title screen while an attempt is open (between
+attempts and after a finish nothing shows there), never under
 the new-game start's black cover: `ModuleHost.Shows(HudPiece.RunCode)`,
 T-0604, T-0779; a valid run shows the code alone, no run number - a
 flagged one NOT VALID and its reason under it),
