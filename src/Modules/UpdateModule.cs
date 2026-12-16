@@ -661,7 +661,7 @@ namespace ForestOverlay.Modules
             _notes.SetRows(_lineH, n, h);
             Rect view = new Rect(x, 0f, w + 14f, h);
             float clip = _notes.ClipH;
-            FlatBar.DrawBlocks(NotesBarId, new Rect(x + w + 14f - FlatBar.Width, 0f, FlatBar.Width, clip), view, _notes);
+            FlatBar.DrawBlocks(NotesBarId, new Rect(x + w + 14f - FlatBar.Width, 0f, FlatBar.Width, h), view, _notes);
 
             WinPx.BeginGroup(new Rect(x, 0f, w, clip));
             float y = -_notes.Offset;

@@ -22,6 +22,8 @@ namespace ForestOverlay.Data
         }
 
         private const float Eps = 0.5f;
+        /// The step inside a block taller than the view when the frame gives no pitch.
+        public const float StandardRow = 20f;
 
         private float[] _tops = new float[32];
         private int _n;
@@ -34,11 +36,26 @@ namespace ForestOverlay.Data
         // the spans of what a frame drew (Core/BlockFrame): merged at Commit, each run's top a row
         private float[] _spanTop = new float[64], _spanBot = new float[64];
         private int _spanN;
+        // a scratch for the tops with a tall block's inner steps
+        private float[] _tmp = new float[32];
+
+        // cached at Commit and when First changes (no loop over the rows per call, T-0775)
+        private int _first, _maxFirst;
+        private float _offset, _clipH;
+        // each column's first band (its x) and the band stuck at its top (-1 none)
+        private int[] _colBand = new int[4], _colStuck = new int[4];
+        private int _colN;
 
         /// The row at the top of the view (an index into the rows' tops).
-        public int First;
+        public int First
+        {
+            get { return _first; }
+            set { _first = value; Update(); }
+        }
+
         /// The content's height and the frame's.
-        public float Total, View;
+        public float Total { get; private set; }
+        public float View { get; private set; }
 
         public int Count { get { return _n; } }
         public float TopOf(int row) { return row < 0 || row >= _n ? 0f : _tops[row]; }
@@ -132,12 +149,93 @@ namespace ForestOverlay.Data
                 _n++;
             }
             if (_n == 0) _tops[_n++] = 0f;
+            // a block taller than the view: steps of the row height inside it, so all of it can be reached
+            if (total > view + Eps && view > 0f) Split(total, view, pitch > 0f ? pitch : StandardRow);
             if (_bands.Length < _recBandN) Array.Resize(ref _bands, Math.Max(_bands.Length * 2, _recBandN));
             for (int i = 0; i < _recBandN; i++) _bands[i] = _recBands[i];
             _bandN = _recBandN;
             Total = total;
             View = view;
-            First = Clamp(First);
+            // the columns: each one's first band
+            if (_colBand.Length < _bandN)
+            {
+                int c = Math.Max(_colBand.Length * 2, _bandN);
+                Array.Resize(ref _colBand, c);
+                Array.Resize(ref _colStuck, c);
+            }
+            _colN = 0;
+            for (int i = 0; i < _bandN; i++)
+            {
+                bool seen = false;
+                for (int c = 0; c < _colN && !seen; c++) if (Math.Abs(_bands[_colBand[c]].X - _bands[i].X) <= Eps) seen = true;
+                if (!seen) _colBand[_colN++] = i;
+            }
+            _maxFirst = 0;
+            if (Scrolls)
+            {
+                _maxFirst = _n - 1;
+                for (int i = 0; i < _n; i++) if (Total - _tops[i] <= View + Eps) { _maxFirst = i; break; }
+            }
+            _first = Clamp(_first);
+            Update();
+        }
+
+        // Adds steps of `step` inside each gap between row tops taller than the view.
+        private void Split(float total, float view, float step)
+        {
+            int m = 0;
+            for (int i = 0; i < _n; i++)
+            {
+                float t = _tops[i], next = i + 1 < _n ? _tops[i + 1] : total;
+                Put(ref m, t);
+                if (next - t > view + Eps)
+                    for (float v = t + step; v < next - Eps; v += step) Put(ref m, v);
+            }
+            if (m == _n) return;
+            float[] was = _tops;
+            _tops = _tmp;
+            _tmp = was;
+            _n = m;
+        }
+
+        private void Put(ref int m, float v)
+        {
+            if (m == _tmp.Length) Array.Resize(ref _tmp, _tmp.Length * 2);
+            _tmp[m++] = v;
+        }
+
+        // The cached offset, clipped height and stuck bands for the top row now.
+        private void Update()
+        {
+            if (!Scrolls)
+            {
+                _offset = 0f;
+                _clipH = View;
+                for (int c = 0; c < _colN; c++) _colStuck[c] = -1;
+                return;
+            }
+            int f = Clamp(_first);
+            float off = _tops[f], best = 0f;
+            _offset = off;
+            for (int i = f; i <= _n; i++)
+            {
+                float d = (i < _n ? _tops[i] : Total) - off;
+                if (d > View + Eps) break;
+                if (d > best) best = d;
+            }
+            _clipH = best > 0f ? Math.Min(best, View) : View;
+            for (int c = 0; c < _colN; c++)
+            {
+                float x = _bands[_colBand[c]].X;
+                int found = -1;
+                for (int i = 0; i < _bandN; i++)
+                {
+                    BandRec b = _bands[i];
+                    if (Math.Abs(b.X - x) > Eps) continue;
+                    if (b.Top < off - Eps && b.End > off + Eps) found = i;
+                }
+                _colStuck[c] = found;
+            }
         }
 
         /// A list's rows by their heights (no bands).
@@ -152,15 +250,7 @@ namespace ForestOverlay.Data
         // ---- where the view is -------------------------------------------
 
         /// The last row that can be at the top: the first whose top leaves the rest within the view.
-        public int MaxFirst
-        {
-            get
-            {
-                if (!Scrolls) return 0;
-                for (int i = 0; i < _n; i++) if (Total - _tops[i] <= View + Eps) return i;
-                return _n - 1;
-            }
-        }
+        public int MaxFirst { get { return _maxFirst; } }
 
         public int Clamp(int first)
         {
@@ -169,24 +259,10 @@ namespace ForestOverlay.Data
         }
 
         /// The content's offset: the top row's top.
-        public float Offset { get { return Scrolls ? _tops[Clamp(First)] : 0f; } }
+        public float Offset { get { return _offset; } }
 
         /// The height drawn: the view down to the last whole row's bottom (no half row at the bottom).
-        public float ClipH
-        {
-            get
-            {
-                if (!Scrolls) return View;
-                float off = Offset, best = 0f;
-                for (int i = 0; i <= _n; i++)
-                {
-                    float b = i < _n ? _tops[i] : Total;
-                    float d = b - off;
-                    if (d <= View + Eps && d > best) best = d;
-                }
-                return best > 0f ? Math.Min(best, View) : View;
-            }
-        }
+        public float ClipH { get { return _clipH; } }
 
         /// Whether a row at `viewTop` (in the view, scrolled) and `h` high is wholly shown.
         public bool Shows(float viewTop, float h)
@@ -206,10 +282,15 @@ namespace ForestOverlay.Data
 
         /// Brings a row (content top, height) into view when it is not wholly shown: it lands
         /// about 40% down the view, on a row's top.
-        public void Reveal(float top, float h)
+        public void Reveal(float top, float h) { Reveal(top, h, float.NaN); }
+
+        /// As Reveal, for a row of the column at `x`: a row under that column's stuck band is hidden too.
+        public void Reveal(float top, float h, float x)
         {
             float off = Offset;
-            if (top >= off - Eps && top + h <= off + ClipH + Eps) return;
+            bool shown = top >= off - Eps && top + h <= off + ClipH + Eps;
+            if (shown && !float.IsNaN(x) && Covered(x, top - off, h)) shown = false;
+            if (shown) return;
             float want = top - (float)Math.Floor(View * 0.4f);
             int f = 0;
             for (int i = 0; i < _n; i++) if (_tops[i] <= want + Eps) f = i;
@@ -248,16 +329,14 @@ namespace ForestOverlay.Data
         public int Stuck(float x)
         {
             if (!Scrolls) return -1;
-            float off = Offset;
-            int found = -1;
-            for (int i = 0; i < _bandN; i++)
-            {
-                BandRec b = _bands[i];
-                if (Math.Abs(b.X - x) > Eps) continue;
-                if (b.Top < off - Eps && b.End > off + Eps) found = i;
-            }
-            return found;
+            for (int c = 0; c < _colN; c++)
+                if (Math.Abs(_bands[_colBand[c]].X - x) <= Eps) return _colStuck[c];
+            return -1;
         }
+
+        /// The columns with a band (each column's stuck band: ColumnStuck).
+        public int ColumnCount { get { return Scrolls ? _colN : 0; } }
+        public int ColumnStuck(int column) { return _colStuck[column]; }
 
         /// A stuck band's top in the view: 0, or above it as its group's end pushes it out.
         public float StuckY(int band)
@@ -278,6 +357,20 @@ namespace ForestOverlay.Data
             if (s < 0) return false;
             float by = StuckY(s), bb = by + _bands[s].H;
             return viewTop < bb - Eps && viewTop + h > by + Eps;
+        }
+
+        /// Whether a rect (view units) lies wholly under a stuck band (not worth drawing).
+        public bool Hidden(float x, float w, float viewTop, float h)
+        {
+            for (int c = 0; c < ColumnCount; c++)
+            {
+                int s = _colStuck[c];
+                if (s < 0) continue;
+                BandRec b = _bands[s];
+                float by = StuckY(s);
+                if (x >= b.X - Eps && x + w <= b.X + b.W + Eps && viewTop >= by - Eps && viewTop + h <= by + b.H + Eps) return true;
+            }
+            return false;
         }
     }
 }

@@ -215,7 +215,7 @@ namespace ForestOverlay.Modules
             float fullW = w;
             bool scrolls = _blocks.Scrolls;
             if (scrolls && !box)
-                FlatBar.DrawBlocks(BarId, new Rect(w - FlatBar.Width, BodyTop, FlatBar.Width, _blocks.ClipH), body, _blocks);
+                FlatBar.DrawBlocks(BarId, new Rect(w - FlatBar.Width, BodyTop, FlatBar.Width, body.height), body, _blocks);
             if (scrolls) w -= BarGap;
             _off = _blocks.Offset;
             WinPx.BeginGroup(new Rect(0f, BodyTop, w, _blocks.ClipH));
@@ -244,7 +244,7 @@ namespace ForestOverlay.Modules
                 _blocks.Commit(y + _off, body.height, RowH);
             }
             else _frame.Unwatch(y + _off + 8f);
-            if (_showScroll && _showTop >= 0f) { _showScroll = false; _blocks.Reveal(_showTop, RowH); }
+            if (_showScroll && _showTop >= 0f) { _showScroll = false; _blocks.Reveal(_showTop, RowH, _showX); }
             WinPx.EndGroup();
             GUI.enabled = was;
 
@@ -423,8 +423,9 @@ namespace ForestOverlay.Modules
         private float DrawHeading(float x, float y, float w, GUIContent text)
         {
             Rect tr = new Rect(x, y + 8f, w, HeadH - 8f);
-            // a band: it sticks at the top of the page while its group is in view (T-0775)
-            BlockFrame.Band(new Rect(x, y, w, HeadH), tr, text, MenuRows.St(HeadSize, TextAnchor.MiddleLeft, false), MenuRows.Grey);
+            // a band: it sticks at the top of the page while its group is in view (T-0775); stuck,
+            // it is a row high (RowH, as KEYS' bands), so it covers the top row and none of the next
+            BlockFrame.Band(new Rect(x, y, w, RowH), new Rect(x, y + 8f, w, RowH - 8f), text, MenuRows.St(HeadSize, TextAnchor.MiddleLeft, false), MenuRows.Grey);
             MenuRows.Text(tr, text, HeadSize, TextAnchor.MiddleLeft, MenuRows.Grey, false);
             return y + HeadH;
         }
@@ -440,7 +441,7 @@ namespace ForestOverlay.Modules
             {
                 if (_kGroup[i] != group) continue;
                 HotkeyMap.Binding b = _kBind[i];
-                if (_showId != null && _showScroll && string.Equals(b.Id, _showId)) _showTop = y + _off;
+                if (_showId != null && _showScroll && string.Equals(b.Id, _showId)) { _showTop = y + _off; _showX = x; }
                 if (!KeyRowShown(x, y)) { y += RowH; continue; }
                 MenuRows.RowLine(x, y, w);
                 bool waiting = map.AwaitingRebind == b;
@@ -494,7 +495,7 @@ namespace ForestOverlay.Modules
         private string _showId;
         private float _showUntil;
         private bool _showScroll;
-        private float _showTop = -1f;
+        private float _showTop = -1f, _showX;
 
         /// Opens Settings > KEYS with the row of this bind scrolled into view and lit a moment.
         public void ShowKey(string id)

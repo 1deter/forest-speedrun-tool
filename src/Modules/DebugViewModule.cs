@@ -143,7 +143,7 @@ namespace ForestOverlay.Modules
 #endif
         // The tab scrolls by whole rows, the flat bar at its right (Core/BlockFrame, T-0775).
         private readonly BlockFrame _frame = new BlockFrame();
-        private const int BarId = 0x5e7b;
+        private const int BarId = 0x5e82;
 
         public override void Initialise(ModuleContext ctx)
         {

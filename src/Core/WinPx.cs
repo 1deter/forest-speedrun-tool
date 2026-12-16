@@ -162,11 +162,11 @@ namespace ForestOverlay.Core
 
         public static void Label(Rect r, string text) { Label(r, text, GUI.skin.label); }
         public static void Label(Rect r, GUIContent c) { Label(r, c, GUI.skin.label); }
-        public static void Label(Rect r, Texture t) { BlockFrame.Note(r); GUI.Label(Px(r), t); }
+        public static void Label(Rect r, Texture t) { if (BlockFrame.Note(r)) return; GUI.Label(Px(r), t); }
 
         public static void Label(Rect r, string text, GUIStyle s)
         {
-            BlockFrame.Note(r);
+            if (BlockFrame.Note(r)) return;
             if (K == 1f) { GUI.Label(r, text, s); return; }
             int d = _depth;
             Push(s);
@@ -176,7 +176,7 @@ namespace ForestOverlay.Core
 
         public static void Label(Rect r, GUIContent c, GUIStyle s)
         {
-            BlockFrame.Note(r);
+            if (BlockFrame.Note(r)) return;
             if (K == 1f) { GUI.Label(r, c, s); return; }
             int d = _depth;
             Push(s);

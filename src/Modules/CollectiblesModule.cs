@@ -857,7 +857,7 @@ namespace ForestOverlay.Modules
             _tabScrolls = scroll;   // next frame lays out for it
             if (!scroll) { _rowsScroll.First = 0; DrawBlocks(body.x, body.y, m, false); return; }
             if (_rowsScroll.Scrolls)
-                FlatBar.DrawBlocks(TabBarId, new Rect(body.xMax - FlatBar.Width, body.y, FlatBar.Width, _rowsScroll.ClipH), body, _rowsScroll);
+                FlatBar.DrawBlocks(TabBarId, new Rect(body.xMax - FlatBar.Width, body.y, FlatBar.Width, body.height), body, _rowsScroll);
             float off = _rowsScroll.Offset;
             WinPx.BeginGroup(new Rect(body.x, body.y, body.width, _rowsScroll.ClipH));
             _rowsScroll.BeginRecord();

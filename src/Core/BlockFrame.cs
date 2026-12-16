@@ -60,11 +60,11 @@ namespace ForestOverlay.Core
         {
             bool scrolls = S.Scrolls;
             float cw = area.width - (scrolls ? BarGap : 0f);
-            float clipH = scrolls ? S.ClipH : area.height;
-            // the wheel is read at End, so a list inside the frame that scrolls itself takes it first
+            // the wheel is read at End, so a list inside the frame that scrolls itself takes it first;
+            // the track is the frame's height, so the bar keeps its size while it scrolls
             if (scrolls)
-                FlatBar.DrawBlocks(id, new Rect(area.xMax - FlatBar.Width, area.y, FlatBar.Width, clipH), new Rect(0f, 0f, 0f, 0f), S);
-            clipH = S.Scrolls ? S.ClipH : area.height;
+                FlatBar.DrawBlocks(id, new Rect(area.xMax - FlatBar.Width, area.y, FlatBar.Width, area.height), new Rect(0f, 0f, 0f, 0f), S);
+            float clipH = S.Scrolls ? S.ClipH : area.height;
             _view = area.height;
             _area = area;
             _bg = bg;
@@ -119,49 +119,48 @@ namespace ForestOverlay.Core
             if (e != null && e.type == EventType.Repaint) S.Commit(contentH, _view, 20f);
         }
 
+        // the press this frame swallowed: its release is swallowed too (any other release goes
+        // through, so a drag that ends over a stuck band or the strip below lets go)
+        private bool _swallowed;
+
         // A click on a stuck band or below the last whole row hits nothing under it.
         private void TakeHiddenClicks(Rect view, float clipH)
         {
             Event e = Event.current;
-            if (e == null || !S.Scrolls) return;
-            if (e.type != EventType.MouseDown && e.type != EventType.MouseUp) return;
+            if (e == null) return;
+            if (e.type == EventType.MouseUp)
+            {
+                if (_swallowed) { _swallowed = false; e.Use(); }
+                return;
+            }
+            if (e.type != EventType.MouseDown || !S.Scrolls) return;
             Vector2 m = WinPx.Mouse;
             if (!view.Contains(m)) return;
             float y = m.y - view.y;
             bool hidden = y > clipH;
-            for (int i = 0; i < S.BandCount && !hidden; i++)
+            for (int c = 0; c < S.ColumnCount && !hidden; c++)
             {
-                float bx = S.BandX(i);
-                if (FirstInColumn(i, bx) && S.Stuck(bx) >= 0)
-                {
-                    int st = S.Stuck(bx);
-                    float by = S.StuckY(st);
-                    if (y >= by && y < by + S.BandH(st) && m.x - view.x >= bx && m.x - view.x < bx + S.BandW(st)) hidden = true;
-                }
+                int st = S.ColumnStuck(c);
+                if (st < 0) continue;
+                float by = S.StuckY(st), bx = S.BandX(st);
+                if (y >= by && y < by + S.BandH(st) && m.x - view.x >= bx && m.x - view.x < bx + S.BandW(st)) hidden = true;
             }
-            if (hidden) e.Use();
-        }
-
-        private bool FirstInColumn(int band, float x)
-        {
-            for (int j = 0; j < band; j++) if (Mathf.Abs(S.BandX(j) - x) < 0.5f) return false;
-            return true;
+            if (hidden) { _swallowed = true; e.Use(); }
         }
 
         // The stuck bands over the rows, in the view's units.
         private void DrawStuck()
         {
             if (!S.Scrolls) return;
-            for (int i = 0; i < S.BandCount; i++)
+            for (int c = 0; c < S.ColumnCount; c++)
             {
-                float bx = S.BandX(i);
-                if (!FirstInColumn(i, bx)) continue;
-                int st = S.Stuck(bx);
+                int st = S.ColumnStuck(c);
                 if (st < 0) continue;
                 int tag = S.BandTag(st);
                 if (tag < 0 || tag >= _bands || _bandContent[tag] == null) continue;
-                float by = S.StuckY(st);
-                MenuRows.Fill(new Rect(bx, by, S.BandW(st), S.BandH(st)), _bg);
+                float by = S.StuckY(st), bx = S.BandX(st);
+                // opaque, so the row under it never shows through (a frame's bg can be see-through)
+                MenuRows.Fill(new Rect(bx, by, S.BandW(st), S.BandH(st)), new Color(_bg.r, _bg.g, _bg.b, 1f));
                 Rect t = _bandText[tag];
                 Color was = GUI.color;
                 Color tint = _bandTint[tag];
@@ -195,14 +194,19 @@ namespace ForestOverlay.Core
             if (_depth > 0 && ReferenceEquals(_stack[_depth - 1], this)) { _depth--; _stack[_depth] = null; }
         }
 
-        /// A control drawn at `r` (the frame's units): WinPx and CrispText call it.
-        public static void Note(Rect r)
+        /// A control drawn at `r` (the frame's units): WinPx and CrispText call it. True when
+        /// the control lies wholly under a stuck band on a Repaint: a label or text skips its
+        /// draw (a button or field still draws under the opaque band, so its control id stays).
+        public static bool Note(Rect r)
         {
-            if (_depth == 0) return;
+            if (_depth == 0) return false;
             int d = _depth - 1;
-            if (_nest[d] > 0) return;
+            if (_nest[d] > 0) return false;
             BlockFrame f = _stack[d];
-            f.S.Span(r.y + f._add, r.yMax + f._add);
+            float top = r.y + f._add;
+            f.S.Span(top, top + r.height);
+            Event e = Event.current;
+            return e != null && e.type == EventType.Repaint && f.S.ColumnCount > 0 && f.S.Hidden(r.x, r.width, top - f.S.Offset, r.height);
         }
 
         /// A group or scroll view opens inside the frame: one block, its insides not noted.
