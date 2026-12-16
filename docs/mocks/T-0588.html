@@ -38,7 +38,10 @@
      own lists - no dark box, the value at the row's right, the list opens
      in place under its row (flush left, rows below move down), no arrow
      mark; two choices are two words with the picked one underlined;
-     sliders are the tool's hairline with a number. -->
+     sliders are the tool's hairline with a number. An open list longer
+     than eight rows scrolls the Runs tab's way: one row per wheel step, a
+     flat bar at its right; a value that opens a list carries one thin
+     chevron (the author, same day). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
@@ -107,7 +110,8 @@
   .lookA .sl { background: none; border: none; }
   .lookA .sl::before { left: 0; right: 40px; top: 18px; height: 1px; background: #777; } .lookA .sl.full::before { right: 0; }
   .lookA .sl i { top: 11px; height: 15px; margin-left: -12px; } .lookA .sl span { right: 0; }
-  .inl { width: 468px; } .inl .rows { max-height: 240px; overflow: auto; scrollbar-width: none; }
+  .inl { width: 468px; position: relative; } .inl .sb { position: absolute; right: -20px; top: 0; bottom: 0; width: 6px; background: rgba(255,255,255,0.06); } .inl .sb b { position: absolute; left: 0; width: 6px; background: rgba(255,255,255,0.40); }
+  .lookA .ctl.dd:not(.open)::after { content: ""; display: block; position: static; width: 5px; height: 5px; border: none; border-right: 1.5px solid var(--grey); border-bottom: 1.5px solid var(--grey); transform: rotate(45deg); margin: 0 2px 3px 10px; } .inl .rows { max-height: 240px; overflow: auto; scrollbar-width: none; }
   .inl .o, .inl .none { height: 30px; display: flex; align-items: center; font-size: 12px; font-weight: 500; color: var(--grey); text-transform: uppercase; padding: 0 8px; margin: 0 -8px; cursor: pointer; }
   .inl .o.cur, .inl .o:hover { background: rgba(255,255,255,0.08); color: #fff; } .inl .o b { color: var(--yellow); font-weight: 500; }
   .menu { position: absolute; z-index: 9; display: none; cursor: default; }
@@ -238,7 +242,7 @@ function render() {
   const P = PAGES[page]; $("head").textContent = P.head;
   $("rows").innerHTML = P.rows.map((r, i) => {
     let ctl, inl = "";
-    if (r.s !== undefined) ctl = r.s === "val" ? `<div class="sl"><span>${r.n}</span></div>` : `<div class="sl full"><i style="left:${12 + r.s * 1.72}px"></i></div>`;
+    if (r.s !== undefined) ctl = r.s === "val" ? `<div class="sl"><i style="left:${12 + (r.n - 60) * 3.2}px"></i><span>${r.n}</span></div>` : `<div class="sl full"><i style="left:${12 + r.s * 1.72}px"></i></div>`;
     else if (Q.when === "today") ctl = `<div class="ctl" data-i="${i}"><span class="arr l ${r.v === 0 ? "off" : ""}" data-d="-1"></span>${r.c[r.v]}<span class="arr r ${r.v === r.c.length - 1 ? "off" : ""}" data-d="1"></span></div>`;
     else if (r.c.length === 2 && Q.two === "flip") ctl = `<div class="ctl flip" data-i="${i}"><span class="w ${r.v === 0 ? "on" : ""}">${r.c[0]}</span><span class="w ${r.v === 1 ? "on" : ""}">${r.c[1]}</span></div>`;
     else {
@@ -253,9 +257,12 @@ function render() {
     }
     return `<div class="row ${foc === i || open === i ? "foc" : ""}" data-r="${i}"><div class="lab">${r.l}</div>${ctl}</div>${inl}`;
   }).join("") || `<div style="color:var(--grey);font-size:13px">(the key list has no &lt; &gt; settings)</div>`;
-  const c = document.querySelector(".inl .o.cur"); if (c) c.scrollIntoView({ block: "nearest" });
+  const rw = document.querySelector(".inl .rows"); if (rw) { if (cur * 30 < scr) scr = cur * 30; if (cur * 30 > scr + 210) scr = cur * 30 - 210; rw.scrollTop = scr; bar(); }
 }
-function close() { open = -1; typed = ""; cur = 0; }
+let scr = 0;
+function bar() { const rw = document.querySelector(".inl .rows"), il = document.querySelector(".inl"); if (!rw || rw.scrollHeight <= rw.clientHeight + 1) return; let t = il.querySelector(".sb"); if (!t) { t = document.createElement("div"); t.className = "sb"; t.innerHTML = "<b></b>"; il.appendChild(t); } const H = rw.clientHeight, h = Math.max(30, Math.round(H * H / rw.scrollHeight / 30) * 30); t.firstChild.style.height = h + "px"; t.firstChild.style.top = Math.round((H - h) * rw.scrollTop / (rw.scrollHeight - H)) + "px"; }
+$("frame").addEventListener("wheel", e => { const rw = document.querySelector(".inl .rows"); if (!rw) return; e.preventDefault(); scr = Math.max(0, Math.min(rw.scrollHeight - rw.clientHeight, Math.round(rw.scrollTop / 30) * 30 + (e.deltaY > 0 ? 30 : -30))); rw.scrollTop = scr; bar(); }, { passive: false });
+function close() { open = -1; typed = ""; cur = 0; scr = 0; }
 function step(i, d) { const r = PAGES[page].rows[i]; const n = Math.max(0, Math.min(r.c.length - 1, r.v + d)); r.v = n; }
 
 document.querySelectorAll(".qbar button").forEach(b => b.onclick = () => {

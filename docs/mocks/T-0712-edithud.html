@@ -244,7 +244,7 @@ function seg(a,on){var h='<span class="seg">';for(var i=0;i<a.length;i++)h+='<sp
 function ln(on,t){return '<div class="opt">'+ck(on,t)+'<span class="go" style="color:var(--grey);font-size:18px">&#8801;</span></div>'}
 function tick(on,t){return '<div class="opt">'+ck(on,t)+'</div>'}
 function sl(p){return '<span><span class="sl"><i style="width:'+p+'%"></i><b style="left:'+p+'%"></b></span><span class="val">'+p+'%</span></span>'}
-var PF='<span class="pf"><small>PROFILE</small>Default</span>';var FOOT='<div class="foot"><span class="done"><i>ESC</i>DONE</span>'+PF+'</div>';var FOOTB='<div class="foot"><span class="done"><i>ESC</i>BACK</span>'+PF+'</div>';
+var PF='<span class="pf"><small>PROFILE</small>Default<i style="display:inline-block;width:6px;height:6px;border-right:1.5px solid var(--grey);border-bottom:1.5px solid var(--grey);transform:rotate(45deg);margin:0 2px 3px 10px"></i></span>';var FOOT='<div class="foot"><span class="done"><i>ESC</i>DONE</span>'+PF+'</div>';var FOOTB='<div class="foot"><span class="done"><i>ESC</i>BACK</span>'+PF+'</div>';
 function head(t,on){return '<h1><span class="bk">&lsaquo;</span>'+t+'</h1>'}
 var S={
  list:function(){return '<h1>Edit HUD</h1>'+row(1,'Timer','PANEL',1)+row(1,'Finish screen','')+row(0,'Values','')+row(0,'Inputs','')+FOOT},

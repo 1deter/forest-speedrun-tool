@@ -71,7 +71,6 @@
   <button data-s="runOwn">RUN FILE: DEFAULT</button>
   <button data-s="prac">PRACTICE FILE</button>
   <button data-s="pracOpen">LIST OPEN: A, IN PLACE</button>
-  <button data-s="pracChev">FALLBACK: A THIN CHEVRON</button>
   <button data-s="pracOpenB">LIST OPEN: B, OVER THE ROWS</button>
   <button data-s="pracSpot">PRACTICE FILE: A SPOT ANSWER</button>
 </div>
@@ -87,9 +86,8 @@
 var N={
  run:"The run file: two settings rows, the answer at the right.",
  runOwn:"With DEFAULT the capture row has nothing to act on and greys out.",
- prac:"The practice file. No arrow marks a list: every value answers a click with a caret on it, and a list opens its choices under the row.",
+ prac:"The practice file. A value that opens a list carries one thin chevron, visible at a glance; the list opens its choices under the row.",
  pracOpen:"A: the row opens into its choices in place, the way the Practice pickers do: same column, indented, no box, the rows below move down. The pick is not repeated. The lit row is under the mouse.",
- pracChev:"The fallback if a list needs a mark after all: one thin chevron after the value, the same one the menu uses elsewhere.",
  pracOpenB:"B: the choices lie over the rows below on a plain fill, at the right under the pick. Nothing moves, but it is still a panel.",
  pracSpot:"A spot answer picked: the rows that only apply to reloading the save grey out."
 };
@@ -107,9 +105,9 @@ var S={
  prac:function(o,pick,off){pick=pick||'RELOAD SAVE';var all=['DEFAULT','RELOAD SAVE','RESTART SPOT','REVIVE AT SPOT'].filter(function(x){return x!=pick});
   var l=o==1?'<div class="pick">'+all.map(function(x,n){return '<div'+(n==1?' class="on"':'')+'>'+x+'</div>'}).join('')+'</div>':'';
   var ov=o==2?'<div class="ddl">'+all.map(function(x,n){return '<div'+(n==1?' class="lit"':'')+'>'+x+'</div>'}).join('')+'</div>':'';
-  return '<div class="r" style="color:'+(o?'var(--yellow)':'#fff')+';border-top:none">On death<span class="dd">'+(o?'<span style="color:#6a6a6a">'+pick+'</span><span style="color:var(--yellow);font-weight:400">|</span>':pick+(o===0&&CH?'<i class="cv"></i>':''))+'</span>'+ov+'</div>'+l+kv('Cave capture',['KEEP','SKIP'],'SKIP',off)+kv('Boss fight',['KEEP','RELOAD'],'RELOAD',off)+kv('Reload',['IN PLACE','WITH A LOAD'],'IN PLACE',off)},
+  return '<div class="r" style="color:'+(o?'var(--yellow)':'#fff')+';border-top:none">On death<span class="dd">'+(o?'<span style="color:#6a6a6a">'+pick+'</span><span style="color:var(--yellow);font-weight:400">|</span>':pick+'<i class="cv"></i>')+'</span>'+ov+'</div>'+l+kv('Cave capture',['KEEP','SKIP'],'SKIP',off)+kv('Boss fight',['KEEP','RELOAD'],'RELOAD',off)+kv('Reload',['IN PLACE','WITH A LOAD'],'IN PLACE',off)},
  pracOpen:function(){return S.prac(1)},
- pracChev:function(){CH=1;var r=S.prac(0);CH=0;return r},
+
  pracOpenB:function(){return S.prac(2)},
  pracSpot:function(){return S.prac(0,'RESTART SPOT',1)}
 };
