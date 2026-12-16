@@ -255,6 +255,15 @@ namespace ForestOverlay.Core
             return Choice(x, ref y, w, new RowLook(h, labelSize, answerSize), label, answers, picked, off);
         }
 
+        /// A choose-one inside a band (the Runs board's filter): the words at the band's right in
+        /// its capitals, the picked one white and underlined in yellow, the others grey. Returns the
+        /// clicked word, else -1.
+        public static int BandWords(Rect band, GUIContent[] words, int picked)
+        {
+            RowLook k = new RowLook(band.height, BandSize, BandSize);
+            return Words(band.xMax - BandPad, band.y, k, words, picked, false, Mathf.Round(BandSize * 1.8f));
+        }
+
         // --- a typed value -----------------------------------------------------------------
 
         /// A value with no box at the right of `r`: a grey dash when empty; typing, the yellow

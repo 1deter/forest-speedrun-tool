@@ -150,6 +150,7 @@ namespace ForestOverlay.Modules
         private void DrawTabLegacy(Rect area)
         {
             _ddDiff.Configure(false); _ddSpawn.Configure(false); _ddCmp.Configure(false);
+            SyncOwnName();
             float w = area.width, h = area.height;
             bool scrolls = _pageH > h;
             float cw = scrolls ? w - 20f : w;
@@ -653,8 +654,38 @@ namespace ForestOverlay.Modules
         private string _asideS = "", _linkS = "";
         private float _linkW = -1f, _filterK = -1f;
         private readonly float[] _filterW = new float[3];
-        private static readonly string[] FilterNames = { "TOP TIMES", "RECENT", "MY RUNS" };
+        // The third filter lists the runner's own runs: it is named by the runner name (decisions.md
+        // *The UI never says "your" or "mine"*: name the thing), OWN RUNS while no name is known.
+        private const string OwnRunsWord = "OWN RUNS";
+        private readonly string[] FilterNames = { "TOP TIMES", "RECENT", OwnRunsWord };
+        private readonly GUIContent[] FilterWords = { new GUIContent("TOP TIMES"), new GUIContent("RECENT"), new GUIContent(OwnRunsWord) };
         private static readonly string[] FilterViews = { CategoryBoard.Top, CategoryBoard.Recent, CategoryBoard.Mine };
+        private string _ownNameFor, _ownNameUpper = "";
+        private float _ownNameAt;
+
+        // The runner name, read once a second (it changes in Settings > General); the filter and the
+        // runner's own board row take it in capitals.
+        private void SyncOwnName()
+        {
+            if (Time.unscaledTime < _ownNameAt) return;
+            _ownNameAt = Time.unscaledTime + 1f;
+            string n = _timer != null ? _timer.RunnerNameNow() ?? "" : "";
+            if (string.Equals(n, _ownNameFor)) return;
+            _ownNameFor = n;
+            _ownNameUpper = n.ToUpperInvariant();
+            string word = _ownNameUpper.Length > 0 ? _ownNameUpper : OwnRunsWord;
+            FilterNames[2] = word;
+            FilterWords[2].text = word;
+            _filterK = -1f; _mHeadK = -1f;
+            _rowsFor = null; _mRowsFor = null;   // the own row's name
+        }
+
+        // The runner's own row on a board: its name as the board has it, else the runner name.
+        private string OwnRowName(CategoryRun r)
+        {
+            string n = r != null && !string.IsNullOrEmpty(r.Name) ? r.Name.ToUpperInvariant() : _ownNameUpper;
+            return n.Length > 0 ? n : "LOCAL";
+        }
         private float _linkMsgUntil;
         private int _ageMin = -1;
         private string _ageS = "";
@@ -678,7 +709,7 @@ namespace ForestOverlay.Modules
                 bool isYou = RunsBoard.IsOwnRun(youRun, r, _ownId);
                 if (isYou && _yourIdx < 0) _yourIdx = i;
                 _rankS[i] = b.View == CategoryBoard.Mine ? "" : r.Rank > 0 ? r.Rank.ToString() : "";
-                _nameS[i] = b.View == CategoryBoard.Mine ? "YOU · " + (r.SetDay.Length >= 10 ? r.SetDay.Substring(5) : r.SetDay) : isYou ? "YOU" : (r.Name ?? "").ToUpperInvariant();
+                _nameS[i] = b.View == CategoryBoard.Mine ? OwnRowName(r) + " · " + (r.SetDay.Length >= 10 ? r.SetDay.Substring(5) : r.SetDay) : isYou ? OwnRowName(r) : (r.Name ?? "").ToUpperInvariant();
                 _timeS[i] = RunsBoard.Time(r.TimerMs);
                 if (isYou || double.IsNaN(you)) { _deltaS[i] = ""; _deltaCol[i] = CGrey; }
                 else
@@ -689,7 +720,7 @@ namespace ForestOverlay.Modules
                     _deltaCol[i] = sg < 0 ? CGreen : sg > 0 ? CRed : CGrey;
                 }
             }
-            _asideS = youRun != null ? "YOU " + (youRun.Rank > 0 ? "#" + youRun.Rank + " · " : "") + RunsBoard.Time(youRun.TimerMs) : "";
+            _asideS = youRun != null ? OwnRowName(youRun) + " " + (youRun.Rank > 0 ? "#" + youRun.Rank + " · " : "") + RunsBoard.Time(youRun.TimerMs) : "";
             _linkS = d != null && d.Runners > 0 ? RunsBoard.LinkText(b.View, d.Runners) : "";
             _linkW = -1f;
         }
@@ -1307,6 +1338,7 @@ namespace ForestOverlay.Modules
             public CategoryRun Run;
             public string Head1 = "", Name = "", Aside = "", Time = "", ToolTime = "";
             public float K = -1f, H1W, NameW, TimeW, ToolLabelW;
+            public readonly GUIContent Band = new GUIContent(""), BandAside = new GUIContent("");
         }
 
         private SrcPane _srcPane;
