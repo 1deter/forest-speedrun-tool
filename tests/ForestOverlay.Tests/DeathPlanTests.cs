@@ -155,14 +155,8 @@ namespace ForestOverlay.Tests
             Assert.Equal(DeathOutcome.RestartSpot, d.Outcome);
             Assert.Contains("a new attempt", d.Text);
 
-            // Forced by the category over the game's own death: the same.
-            s.ReloadForced = true;
-            Assert.Equal(DeathOutcome.RestartSpot, Out(DeathChoice.GameDeath, s));
-
-            // Locked by the category: the game's own death.
-            s.ReloadForced = false;
-            s.ReloadLocked = true;
-            Assert.Equal(DeathOutcome.GameDeath, Out(DeathChoice.ReloadSave, s));
+            // The game's own death stays the game's (no category forces a reload, T-0759).
+            Assert.Equal(DeathOutcome.GameDeath, Out(DeathChoice.GameDeath, s));
 
             // A run from a real slot reloads the slot as before.
             s = WithSpot(true, true);
@@ -199,13 +193,9 @@ namespace ForestOverlay.Tests
             s.ReloadInBoss = DeathPlan.ReloadInBoss(false, false);   // the run file: always
             Assert.Equal(DeathOutcome.RestartRun, Out(DeathChoice.ReloadSave, s));
 
-            // Off: the game's own death; forced / locked by the category as for a reload.
+            // Off: the game's own death.
             s = Base(); s.RunActive = true; s.RunRestart = "a new game (Normal, Yacht)";
             Assert.Equal(DeathOutcome.GameDeath, Out(DeathChoice.GameDeath, s));
-            s.ReloadForced = true;
-            Assert.Equal(DeathOutcome.RestartRun, Out(DeathChoice.GameDeath, s));
-            s.ReloadForced = false; s.ReloadLocked = true;
-            Assert.Equal(DeathOutcome.GameDeath, Out(DeathChoice.ReloadSave, s));
         }
 
         [Fact]
@@ -308,12 +298,6 @@ namespace ForestOverlay.Tests
             d = DeathPlan.Decide(DeathChoice.ReviveAtSpot, s);
             Assert.Equal(DeathOutcome.ReloadSave, d.Outcome);
             Assert.Contains("no current spot to revive at", d.Text);
-
-            // A category that locks the reload: the game's own death.
-            s.ReloadLocked = true;
-            d = DeathPlan.Decide(DeathChoice.ReviveAtSpot, s);
-            Assert.Equal(DeathOutcome.GameDeath, d.Outcome);
-            Assert.Contains("locks Reload save on death", d.Text);
         }
 
         [Fact]
@@ -354,20 +338,14 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void RunModeLockedOrForcedReload()
+        public void NoCategorySetsOrForbidsTheReload()
         {
+            // T-0759 (author, 2026-12-13): a run reloads as the runner picked.
             DeathSituation s = Base();
-            s.ReloadLocked = true;
-            DeathDecision d = DeathPlan.Decide(DeathChoice.ReloadSave, s);
-            Assert.Equal(DeathOutcome.GameDeath, d.Outcome);
-            Assert.Contains("the run's category locks Reload save on death", d.Text);
-
-            s = Base();
-            s.ReloadForced = true;
+            s.RunActive = true;
             Assert.Equal(DeathOutcome.ReloadSave, Out(DeathChoice.ReloadSave, s));
-            d = DeathPlan.Decide(DeathChoice.GameDeath, s);
-            Assert.Equal(DeathOutcome.ReloadSave, d.Outcome);
-            Assert.Contains("forces Reload save on death", d.Text);
+            Assert.Equal(DeathOutcome.GameDeath, Out(DeathChoice.GameDeath, s));
+            Assert.DoesNotContain("category", DeathPlan.Decide(DeathChoice.ReloadSave, s).Text);
         }
 
         [Fact]

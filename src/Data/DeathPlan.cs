@@ -1,6 +1,6 @@
 namespace ForestOverlay.Data
 {
-    /// What the runner picked in the Deaths tab's "When I die" (config
+    /// What the runner picked in Settings > DEATHS's "On death" (config
     /// `[Deaths] OnDeath`). The default is the game's own death; the order is
     /// the order of the choices in the tab (the value is the row's index).
     public enum DeathChoice
@@ -66,8 +66,6 @@ namespace ForestOverlay.Data
         public bool ReviveLocked;      // "revive"
         public bool RestartLocked;     // "restart", and the spot is not the run's own
         public bool GoLocked;          // "go"
-        public bool ReloadLocked;      // "reload"
-        public bool ReloadForced;      // "reload" forced on for the run
         public bool RunActive;         // run mode: a reload is the game's own load only
         public bool RunSpotCurrent;    // the current spot is a run spot (its save is in no slot)
         public string RunRestart;      // run mode: the open run's own start ("a new game (Normal, Yacht)"), null when it has none
@@ -154,7 +152,6 @@ namespace ForestOverlay.Data
                     return Reload(s, "you chose Reload the save", null);
 
                 case DeathChoice.GameDeath:
-                    if (s.ReloadForced) return Reload(s, "the run's category forces Reload save on death (over your choice)", null);
                     return Game(s, "you chose The game's own death");
             }
 
@@ -177,9 +174,6 @@ namespace ForestOverlay.Data
         private static DeathDecision Reload(DeathSituation s, string chosen, string instead)
         {
             string lead = instead != null ? instead + "; " : "";
-            if (s.ReloadLocked && !s.ReloadForced)
-                return Game(s, lead + "run mode: the run's category locks Reload save on death");
-
             if (s.Kind == DeathCase.Capture && !s.ReloadOnCapture)
                 return Game(s, lead + "it is this game's first death and 'Also on the first death' is off");
             if (s.Kind == DeathCase.BossWake && !s.ReloadInBoss)
@@ -203,8 +197,8 @@ namespace ForestOverlay.Data
                 return Game(s, lead + "no save slot to reload");
             }
 
-            string why = chosen ?? (s.ReloadForced ? lead + "the run's category forces Reload save on death"
-                                                   : instead ?? "no spot applies");
+            // No category sets or forbids it (T-0759, author 2026-12-13: a client choice).
+            string why = chosen ?? instead ?? "no spot applies";
             if (chosen != null) why = lead + chosen;
             // In place picked: a run says why it does not (T-0726), practice that it marks.
             string what = !s.ReloadInPlace ? "reloads your save"

@@ -148,7 +148,7 @@ concept before changing its feature. Where the code lives:
   taken before the attempt is saved (`IRunTimer.BeforeFinish`), so the end
   event has its mark. The site serves them as
   `/api/attempts/<id>/marks.txt`.
-- **Deaths** (Deaths tab *When I die*, `[Deaths] OnDeath`, decided in
+- **Deaths** (Settings > DEATHS *On death*, T-0759; no category sets or forbids it, `[Deaths] OnDeath`, decided in
   `DeathPlan.Decide`): **the game's own death by default** (T-0316, author
   2026-10-15: the default is what the vanilla game does, runners opt in;
   the old *Automatic* rules - restart a spot with a start state, revive

@@ -70,8 +70,8 @@ See `fall-damage` (including how the slide cancel avoids all of it).
 
 ## ForestOverlay: Reload save on death
 
-The tool's Deaths tab (*When I die*: the game's own death by default; pick *Reload the
-save*) reloads your save on
+The tool's Settings > DEATHS page (*On death*: the game's own death by default; pick *Restart*, or *Reload
+save* in the practice file) reloads your save on
 every death instead of the game's death sequence, skipping the title screen
 (the game's own `LevelSerializer.Resume`). The author rules it allowed in
 normal runs: it is the game's own load of the same save. With a spot set,

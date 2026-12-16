@@ -15,9 +15,11 @@ namespace ForestOverlay.Data
     /// input to a game action) in the mock's look until T-0589 ships key-to-key remaps.
     public static class SettingsPages
     {
-        public const int Keys = 0, Controls = 1, General = 2, Performance = 3, Loads = 4, Paint = 5;
+        public const int Keys = 0, Controls = 1, General = 2, Performance = 3, Loads = 4, Paint = 5, Deaths = 6;
 
-        public static readonly string[] Titles = { "KEYS", "KEY REMAPS", "GENERAL", "PERFORMANCE", "LOADS", "PAINT" };
+        public static readonly string[] Titles = { "KEYS", "KEY REMAPS", "GENERAL", "PERFORMANCE", "LOADS", "PAINT", "DEATHS" };
+        /// The page row's order (T-0759, ui-pass 5.3): KEYS, KEY REMAPS, DEATHS, the practice pages, GENERAL.
+        public static readonly int[] Order = { Keys, Controls, Deaths, Performance, Loads, Paint, General };
     }
 
     /// Settings > KEYS: the runner's keys in groups, two columns.
@@ -170,6 +172,42 @@ namespace ForestOverlay.Data
         public static bool Matches(string typed)
         {
             return typed != null && string.Equals(typed.Trim(), Text, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    /// Settings > DEATHS (T-0759, mock docs/mocks/T-0712-deaths.html rev 5):
+    /// the On death answer per file and which rows apply to it.
+    public static class DeathRows
+    {
+        /// The run file answers GAME'S OWN / RESTART; the practice file adds the spot answers (DeathChoice order).
+        public static int AnswerIndex(DeathChoice c, bool practice)
+        {
+            if (practice) return (int)c;
+            return c == DeathChoice.GameDeath ? 0 : 1;
+        }
+
+        public static DeathChoice ChoiceAt(int answer, bool practice)
+        {
+            if (answer <= 0) return DeathChoice.GameDeath;
+            if (!practice) return DeathChoice.ReloadSave;
+            return answer >= 3 ? DeathChoice.ReviveAtSpot : (DeathChoice)answer;
+        }
+
+        /// Cave capture, boss fight and how a reload goes act only when the
+        /// answer reloads the save (the run file's RESTART is that reload);
+        /// a spot answer greys them (the mock's choice, though it falls back
+        /// to a reload with no spot).
+        public static bool ReloadRowsApply(DeathChoice c, bool practice)
+        {
+            return practice ? c == DeathChoice.ReloadSave : c != DeathChoice.GameDeath;
+        }
+
+        /// A reload's status that is a failure, said in a notice.
+        public static bool IsFailure(string status)
+        {
+            return status != null && (status.StartsWith("reload failed", StringComparison.Ordinal)
+                                      || status.StartsWith("reload gave up", StringComparison.Ordinal)
+                                      || status.StartsWith("reload unavailable", StringComparison.Ordinal));
         }
     }
 }

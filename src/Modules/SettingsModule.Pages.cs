@@ -42,6 +42,7 @@ namespace ForestOverlay.Modules
         private RunTimerModule _timer;
         private RunUploadModule _upload;
         private ProblemReportModule _problems;
+        private DeathReloadModule _deaths;
         private bool _looked;
 
         private void LookUp()
@@ -52,6 +53,7 @@ namespace ForestOverlay.Modules
             _timer = Host.Find<RunTimerModule>();
             _upload = Host.Find<RunUploadModule>();
             _problems = Host.Find<ProblemReportModule>();
+            _deaths = Host.Find<DeathReloadModule>();
         }
 
         // --- in-place typing (the name, a hold number, the delete phrase): no text box, so no focus to leave ---
@@ -193,6 +195,7 @@ namespace ForestOverlay.Modules
             _pageOn[SettingsPages.Performance] = Ctx.SettingsParts.Get("settings.perf") != null;
             _pageOn[SettingsPages.Loads] = Ctx.SettingsParts.Get("settings.loads") != null;
             _pageOn[SettingsPages.Paint] = Ctx.SettingsParts.Get("settings.paint") != null;
+            _pageOn[SettingsPages.Deaths] = _deaths != null;
             if (!_pageOn[_page]) _page = SettingsPages.Keys;
 
             bool box = _deleteOpen;
@@ -222,6 +225,7 @@ namespace ForestOverlay.Modules
                     y += 6f;
                     break;
                 case SettingsPages.Paint: y = Ctx.SettingsParts.Get("settings.paint")(y, Mathf.Min(w, 900f)) + 6f; break;
+                case SettingsPages.Deaths: y = _deaths.DrawSettingsPage(y, w) + 6f; break;
             }
             _contentH = y + _scroll + 8f;
             WinPx.EndGroup();
@@ -247,8 +251,9 @@ namespace ForestOverlay.Modules
                 }
             }
             float x = 0f;
-            for (int i = 0; i < _pageTitles.Length; i++)
+            for (int k = 0; k < SettingsPages.Order.Length; k++)
             {
+                int i = SettingsPages.Order[k];
                 if (!_pageOn[i]) continue;
                 Rect r = new Rect(x, 0f, _pageW[i], PageRowH);
                 bool on = i == _page, hot = MenuRows.Hot(r);

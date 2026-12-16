@@ -7,7 +7,7 @@ namespace ForestOverlay.Core
     {
         AfterCollectibles,  // debug views, practice, savestates, the inventory tools
         AfterRunResults,    // practice runs (after RunTimerModule, its listener)
-        AfterDeathReload,   // the Deaths tab's practice half, QA and bridge (Dev), community
+        AfterDeathReload,   // Settings > DEATHS's practice half, QA and bridge (Dev), community
         AfterRunMode,       // TAS (Dev), map, paint, the Developer tab (Dev)
         AfterGameControls,  // the zone editor, the live link (Dev)
     }

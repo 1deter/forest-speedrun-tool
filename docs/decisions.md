@@ -2076,3 +2076,12 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   reset, split, undo split as their own keys, unbound by default (the old
   F8 / F9 / \\ clashed with practice keys); drawn at the splits panel's
   place in its look; a timed run or spot hides it.
+
+- **Deaths is a Settings page; no category decides it** (author, 2026-12-13 /
+  14, T-0712 system 5.3, built T-0759). The Deaths tab is gone; Settings has
+  DEATHS (after KEY REMAPS): rows with the answer at the right, a row that
+  does not apply to the picked answer grey. Reload on death is a client
+  choice that changes nothing a category rules on, so no category can set
+  or forbid it: the `reload` feature left RunCategory (a stored
+  `feature reload` line is ignored). No Next death / Last death lines; the
+  hooks state is on the Developer tab, a failed reload a notice.

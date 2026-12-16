@@ -770,6 +770,7 @@ namespace ForestOverlay.Modules
             }
             Rect panel = new Rect(x, y, w, h);
             _resDrawn = panel;
+            _resDrawnFrame = Time.frameCount;
             if (editing) Host.Hud.Widgets.ReportPiece(ResultsPiece, panel);   // the others snap to it (T-0020)
 
             MainWindowModule main = Host != null ? Host.Find<MainWindowModule>() : null;
@@ -793,6 +794,7 @@ namespace ForestOverlay.Modules
 
         private bool _resSample;
         private Rect _resDrawn;
+        private int _resDrawnFrame = -100;
         private static readonly string[] SampleNames = { "PLANE", "CAVE 2", "KEYCARD", "SINKHOLE", "END" };
         private static readonly string[] SampleSplit = { "0:40.100", "3:05.100", "6:41.000", "8:50.200", "11:08.497" };
         private static readonly string[] SampleDelta = { "-1.200", "+1.900", "-5.600", "-9.200", "-12.403" };
@@ -1016,7 +1018,9 @@ namespace ForestOverlay.Modules
         public GUIContent ElementName { get { return ResultsPanelText; } }
         public bool ElementOn { get { return _resultsCfg.Value; } }
         public GUIContent ElementSummary { get { return GUIContent.none; } }
-        public Rect ElementRect { get { return _resDrawn; } }
+        /// The panel as drawn this frame or the last; empty once it closes,
+        /// so the held 100% list does not keep room for it (T-0769).
+        public Rect ElementRect { get { return Time.frameCount - _resDrawnFrame <= 2 ? _resDrawn : new Rect(); } }
 
         public void SetElementOn(bool on)
         {

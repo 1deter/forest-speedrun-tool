@@ -324,7 +324,7 @@ namespace ForestOverlay.Game
         }
 
         /// The kind the next death would be, from the live player (the
-        /// Deaths tab's "Next death" line). Real when there is no player.
+        /// death plan's prediction). Real when there is no player.
         public static DeathKind PredictKind()
         {
             try

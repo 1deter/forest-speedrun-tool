@@ -52,6 +52,7 @@ namespace ForestOverlay.Modules
             "Click a key to rebind it (Esc cancels, Backspace unbinds); def puts the default back.");
 
         private BridgeModule _bridge;
+        private DeathReloadModule _deaths;
         private SettingsModule _settings;
         private DebugViewModule _views;
         private TasModule _tas;
@@ -77,6 +78,7 @@ namespace ForestOverlay.Modules
                 _savestates = Host.Find<SavestateModule>();
                 _collectibles = Host.Find<CollectiblesModule>();
                 _settings = Host.Find<SettingsModule>();
+                _deaths = Host.Find<DeathReloadModule>();
                 _found = true;
             }
 
@@ -86,6 +88,8 @@ namespace ForestOverlay.Modules
 
             float y = 4f;
             y += UiText.DrawDim(0, y, w, Intro) + 6f;
+            // The death hooks' state, off the DEATHS page (T-0759).
+            if (_deaths != null) y += UiText.DrawDim(0, y, w, _deaths.HooksText) + 6f;
 
             if (_bridge != null && UiKit.Section(0f, ref y, w, "dev.bridge", TextBridge, null, TipBridge, false))
             {
