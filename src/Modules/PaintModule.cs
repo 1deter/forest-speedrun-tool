@@ -390,11 +390,12 @@ namespace ForestOverlay.Modules
 
         // --- Settings -> Paint ----------------------------------------------------
 
-        private readonly GUIContent _intro = new GUIContent("");
+        // The intro names no key: the caps under IN THE WORLD do (I-0177; mock T-0712-practice-settings PAINT).
+        private static readonly GUIContent Intro = new GUIContent("Paint on the world while you practise.");
+        private static readonly GUIContent InWorldHead = new GUIContent("IN THE WORLD");
         private readonly GUIContent _where = new GUIContent("");
         private readonly GUIContent _sizeLabel = new GUIContent("");
         private readonly GUIContent _message = new GUIContent("");
-        private string _introPaint, _introErase, _introUndo;   // the binds' names it was built for (by reference)
         private string _whereId = "\u0001";
         private int _whereCount = -1;
         private float _sizeShown = -1f;
@@ -404,7 +405,7 @@ namespace ForestOverlay.Modules
             "Paint is saved with the selected spot and comes back with it. With no spot selected it stays until the game closes.");
         private static readonly GUIContent ColourLabel = new GUIContent("Colour");
         // The keys as caps that follow the bind; a click opens Settings > KEYS at the row (T-0776).
-        private static readonly GUIContent[] KeyRowLabels = { new GUIContent("Paint"), new GUIContent("Erase"), new GUIContent("Undo") };
+        private static readonly GUIContent[] KeyRowLabels = { new GUIContent("Paint (hold)"), new GUIContent("Erase (hold)"), new GUIContent("Undo") };
         private static readonly string[] KeyRowIds = { "paint.paint", "paint.erase", "paint.undo" };
         private SettingsModule _settings;
         private static readonly GUIContent UndoText = new GUIContent("Undo last stroke");
@@ -414,17 +415,6 @@ namespace ForestOverlay.Modules
 
         private void RefreshTexts()
         {
-            string p = _paintKey != null ? _paintKey.Name : "";
-            string e = _eraseKey != null ? _eraseKey.Name : "";
-            string u = _undoKey != null ? _undoKey.Name : "";
-            if (!ReferenceEquals(p, _introPaint) || !ReferenceEquals(e, _introErase) || !ReferenceEquals(u, _introUndo))
-            {
-                _introPaint = p; _introErase = e; _introUndo = u;
-                _intro.text = "Paint on the world while you practise: hold " + KeyText(p) + " to paint where the crosshair points, hold " +
-                              KeyText(e) + " to rub paint out, press " + KeyText(u) + " to take back the last stroke. " +
-                              "Works in practice mode with this window closed. Click a key below to change it on KEYS.";
-            }
-
             PaintSet set = Current;
             string id = _spotId ?? "";
             if (id != _whereId || set.Count != _whereCount)
@@ -442,11 +432,6 @@ namespace ForestOverlay.Modules
                 _sizeShown = size;
                 _sizeLabel.text = "Size: " + SizeText(size);
             }
-        }
-
-        private static string KeyText(string name)
-        {
-            return name.Length == 0 ? "(unbound)" : name;
         }
 
         private static string SizeText(float metres)
@@ -469,13 +454,13 @@ namespace ForestOverlay.Modules
 
             float x = area.x + 4f, w = area.width - 8f;
             float y = area.y;
-            y += UiText.Draw(x, y, w, _intro) + 6f;
-            y += UiText.DrawDim(x, y, w, SavedNote) + 6f;
-            y += UiText.Draw(x, y, w, _where) + 8f;
+            y += UiText.Draw(x, y, w, Intro) + 6f;
 
             if (_settings == null) _settings = Host.Find<SettingsModule>();
             if (_settings != null)
             {
+                MenuRows.Text(new Rect(x, y, w, 18f), InWorldHead, 10, TextAnchor.MiddleLeft, MenuRows.Grey, false);
+                y += 20f;
                 for (int i = 0; i < KeyRowIds.Length; i++)
                 {
                     WinPx.Label(new Rect(x, y, w - 160f, 22f), KeyRowLabels[i]);
@@ -484,6 +469,8 @@ namespace ForestOverlay.Modules
                 }
                 y += 6f;
             }
+            y += UiText.DrawDim(x, y, w, SavedNote) + 6f;
+            y += UiText.Draw(x, y, w, _where) + 8f;
 
             // Colour: the swatches, the chosen one framed.
             WinPx.Label(new Rect(x, y, w, 22f), ColourLabel);

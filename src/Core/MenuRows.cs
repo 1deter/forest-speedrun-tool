@@ -123,12 +123,12 @@ namespace ForestOverlay.Core
         }
 
         /// A key cap: the key's name in a thin frame. Returns its width.
-        public static float KeyCap(float x, float cy, GUIContent key, Color tint)
+        public static float KeyCap(float x, float cy, GUIContent key, Color tint, int size = 10)
         {
-            float w = Width(key, 10, false) + 12f;
+            float w = Width(key, size, false) + 12f;
             Rect r = new Rect(x, cy - 9f, w, 18f);
             Frame(r, new Color(tint.r, tint.g, tint.b, tint.a * 0.4f));
-            Text(r, key, 10, TextAnchor.MiddleCenter, tint, false);
+            Text(r, key, size, TextAnchor.MiddleCenter, tint, false);
             return w;
         }
 

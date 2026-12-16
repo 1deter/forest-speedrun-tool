@@ -386,17 +386,19 @@ namespace ForestOverlay.Modules
                 Rect row = new Rect(x, y, w - SlotW, RowH);
                 Rect slot = new Rect(x + w - SlotW, y, SlotW, RowH);
                 bool hot = MenuRows.Hot(row);
-                // A key cap elsewhere opened KEYS at this row (ShowKey): lit a moment, scrolled into view.
+                // A key cap elsewhere opened KEYS at this row (ShowKey): its label lit yellow a
+                // moment (I-0176), scrolled into view.
+                bool shown = false;
                 if (_showId != null && string.Equals(b.Id, _showId))
                 {
-                    if (Time.unscaledTime < _showUntil) MenuRows.Fill(row, ShowBand);
+                    shown = Time.unscaledTime < _showUntil;
                     if (_showScroll)
                     {
                         _showScroll = false;
                         if (y < 0f || y + RowH > _bodyH) _scroll = Mathf.Max(0f, y + _scroll - Mathf.Floor(_bodyH * 0.4f));
                     }
                 }
-                Color label = waiting ? MenuRows.Yellow : clash ? MenuRows.Red : hot ? MenuRows.Hover : MenuRows.White;
+                Color label = waiting || shown ? MenuRows.Yellow : clash ? MenuRows.Red : hot ? MenuRows.Hover : MenuRows.White;
                 Color key = waiting ? MenuRows.Yellow : clash ? MenuRows.Red : changed ? MenuRows.Yellow : hot ? MenuRows.Hover : MenuRows.White;
                 MenuRows.Text(new Rect(x, y, w - 140f, RowH), _kLabel[i], RowSize, TextAnchor.MiddleLeft, label, false);
                 // Right-aligned and wide enough for a pair ("Right Ctrl + Keypad Enter", T-0777).
@@ -415,6 +417,8 @@ namespace ForestOverlay.Modules
                         Ctx.Log.LogInfo("Settings: key '" + b.Description + "' reset to " + DefaultName(b) + ".");
                     }
                 }
+                // A waiting mode row takes a left / right click on itself as its key (I-0175).
+                if (waiting && ClickBindsMouse(map, b, row)) { y += RowH; continue; }
                 if (MenuRows.Click(row))
                 {
                     if (_edit != EditNone) CommitEdit();
@@ -429,7 +433,6 @@ namespace ForestOverlay.Modules
         // A key is rebound only here. Another page that names a key (PAINT, Freecam on Views)
         // shows it as a cap that follows the bind; clicking the cap opens KEYS at its row.
 
-        private static readonly Color ShowBand = new Color(0.89f, 0.765f, 0f, 0.12f);
         private const float ShowSeconds = 3f;
         private static readonly GUIContent NoKeyCap = new GUIContent("\u2014");
         private string _showId;
@@ -459,10 +462,12 @@ namespace ForestOverlay.Modules
             HotkeyMap.Binding b = Host.Hotkeys.Find(id);
             if (b == null) return 0f;
             GUIContent key = b.Key == KeyCode.None ? NoKeyCap : KeyLabel(b);
-            float w = MenuRows.Width(key, 10, false) + 12f;
+            // The cap's text at the row's size less one (I-0178; mock T-0712-settings: 12 on a row's 13).
+            const int CapSize = 12;
+            float w = MenuRows.Width(key, CapSize, false) + 12f;
             Rect r = new Rect(right - w, cy - 9f, w, 18f);
             bool hot = MenuRows.Hot(r);
-            MenuRows.KeyCap(r.x, cy, key, hot ? MenuRows.Hover : MenuRows.White);
+            MenuRows.KeyCap(r.x, cy, key, hot ? MenuRows.Hover : MenuRows.White, CapSize);
             if (MenuRows.Click(r)) ShowKey(id);
             return w;
         }

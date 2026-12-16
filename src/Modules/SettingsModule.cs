@@ -352,14 +352,9 @@ namespace ForestOverlay.Modules
             // like may not come as key events alone either: polled too.
             for (KeyCode m = KeyCode.Mouse2; m <= KeyCode.Mouse6; m++)
                 if (Input.GetKeyDown(m) && KeyDown(map, target, m, dev)) return;
-            // A mode's key (the zone editor's place, fly's look; T-0776) may be a left or right
-            // click: it is read only with the window closed. The click is the capture's, not a row's.
-            if (KeyModes.IsMode(target.Id) && Time.frameCount > _captureFrom)
-            {
-                if (e != null && e.type == EventType.MouseDown && (e.button == 0 || e.button == 1)) e.Use();
-                for (KeyCode m = KeyCode.Mouse0; m <= KeyCode.Mouse1; m++)
-                    if (Input.GetKeyDown(m) && KeyDown(map, target, m, dev)) return;
-            }
+            // A mode's key may be a left or right click (T-0776): taken only from a click on
+            // the waiting row itself (DrawKeyGroup, ClickBindsMouse); a click anywhere else in
+            // the window stays a normal click (I-0175).
             for (int m = KeyChord.RightShift; m <= KeyChord.RightWindows; m++)
                 if (Input.GetKeyDown((KeyCode)m) && KeyDown(map, target, (KeyCode)m, dev)) return;
 
@@ -398,6 +393,19 @@ namespace ForestOverlay.Modules
             int single;
             if (pending != 0 && _capture.Poll(Input.GetKey((KeyCode)pending), out single) == KeyCapture.Result.Single)
                 Bind(map, target, KeyCode.None, (KeyCode)single, dev);
+        }
+
+        /// A waiting mode row (zone editor, replay, fly) binds a left or right click made on
+        /// the row itself (I-0175); true when it took the click. Any other click is left alone.
+        private bool ClickBindsMouse(HotkeyMap map, HotkeyMap.Binding target, Rect row)
+        {
+            Event e = Event.current;
+            if (e == null || e.type != EventType.MouseDown || (e.button != 0 && e.button != 1)) return false;
+            if (!KeyModes.IsMode(target.Id) || !ReferenceEquals(_captureFor, target) || Time.frameCount <= _captureFrom) return false;
+            if (!MenuRows.Hot(row)) return false;
+            e.Use();
+            KeyDown(map, target, e.button == 0 ? KeyCode.Mouse0 : KeyCode.Mouse1, false);
+            return true;
         }
 
         // A key down while the row waits; true when it bound the pair.
