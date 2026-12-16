@@ -194,6 +194,7 @@
   .vp{left:106px!important}
   .pvb{margin:0 -10px}
   .er.off,.vh.off{opacity:.32}
+.jl{margin:0 -10px;padding:0 10px;background:rgba(227,195,0,.2);box-shadow:inset 3px 0 0 rgb(227,195,0);animation:jl 3s infinite}@keyframes jl{0%,35%{background:rgba(227,195,0,.2);box-shadow:inset 3px 0 0 rgb(227,195,0)}70%,100%{background:rgba(227,195,0,0);box-shadow:inset 3px 0 0 rgba(227,195,0,0)}}
 </style>
 </head>
 <body>
@@ -203,6 +204,7 @@
   <button data-s="capnum">GAME: THE NEW CAP</button>
   <button data-s="paint">PAINT</button>
   <button data-s="clear">PAINT: CLEAR ASKS</button>
+  <button data-s="jump">PAINT: FROM A NOTICE</button>
   <button data-s="nospot">PAINT: NO SPOT PICKED</button>
 </div>
 <div class="note" id="note"></div>
@@ -219,6 +221,7 @@ var N={
  capnum:"The new row arrives with its number picked for typing, at the game's own cap. A number the game cannot hold turns red and is not kept.",
  paint:"PAINT: the keys that paint, erase and undo in the world (rebound on KEYS), the eight colours with the picked one framed, the width, and the paint of the picked spot, saved with it. The preview follows the colour and the size.",
  clear:"CLEAR asks in the same box as every other removal.",
+ jump:"Reached from a notice: PAINT FULL offers its key, the menu opens on this page and the row that fixes it is lit for about a second, then settles. Every notice about a setting does the same.",
  nospot:"With no spot picked the paint lasts until the game closes; the row says so in place of a spot's name."
 };
 function seg(a,on){return '<span class="seg">'+a.map(function(x){return '<span'+(x==on?' class="on"':'')+'>'+x+'</span>'}).join('')+'</span>'}
@@ -241,6 +244,7 @@ var S={
  capnum:function(){return [gm(er('Bombs','<u style="text-decoration:none;font-size:17px;font-weight:600;color:#fff;min-width:54px;display:inline-block;text-align:right">5<span style="color:var(--yellow)">|</span></u>'+X)+er('<span style="color:var(--grey)">+ &nbsp;Item</span>','')),key('ENTER','KEEP',1),2]},
  paint:function(){return [pt(SP),'']},
  clear:function(){return [pt(SP,box('Clear the paint?','214 dots of Cave 2 rope skip','CLEAR')),'',1]},
+ jump:function(){return [pt('<div class="jl">'+SP+'</div>'),'']},
  nospot:function(){return [pt(er('No spot picked <span class="kd">38 DOTS, UNTIL THE GAME CLOSES</span>','<span style="color:#fff">CLEAR</span>')),'']}
 };
 function show(s){if(!S[s])s='game';var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
