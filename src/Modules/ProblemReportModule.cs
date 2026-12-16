@@ -813,7 +813,9 @@ namespace ForestOverlay.Modules
             ReadHeld();
             if (_held.Count == 0 || _offered.Value || _heldNoticed || Ctx.Notice == null) return;
             _heldNoticed = true;
-            Ctx.Notice.Show(ProblemRules.Plural(_held.Count, "earlier problem report") + (_held.Count == 1 ? " is" : " are") + " held - open the Runs tab (F2) to send " + (_held.Count == 1 ? "it" : "them") + " or not.", 8f);
+            // The offer is on the Runs tab (the practice file's when it has it).
+            Ctx.Notice.ShowGo(NoticeKind.Waits, ProblemRules.Plural(_held.Count, "problem report") + " waiting", "",
+                              Ctx.RunsTabOwner != null ? Ctx.RunsTabOwner.Id : RunsTabModule.TabId, "Runs");
         }
 
         private int HeldZipCount()

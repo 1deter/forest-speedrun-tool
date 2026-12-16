@@ -21,11 +21,13 @@ namespace ForestOverlay.Data
         /// The class in the practice file the run file asks for its modules.
         public const string EntryType = "ForestOverlay.Practice.Pack";
 
-        /// Approved wording: OtherVersionNotice (author, 2026-12-04), DownloadedNotice (author, 2026-12-08).
-        public const string OtherVersionNotice =
-            "Overlay: the practice tools are off - their file is a different version from the overlay. Update from the Updates tab.";
-        public const string DownloadedNotice =
-            "Overlay: practice tools downloaded - restart the game to use them.";
+        /// The notices (the author's wording of 2026-12-04 / 2026-12-08 in the
+        /// notice form, T-0761): red, the key opens Updates; yellow, a restart
+        /// is not a key.
+        public const string OtherVersionWhat = "PRACTICE FILE NOT LOADED";
+        public const string OtherVersionWhy = "it is another version";
+        public const string DownloadedWhat = "PRACTICE FILE DOWNLOADED";
+        public const string DownloadedWhy = "restart the game to use it";
 
         /// Before anything is loaded, from what is on disk. Both files are
         /// built together, so only the same version can run against this

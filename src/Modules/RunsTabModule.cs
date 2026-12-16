@@ -20,7 +20,8 @@ namespace ForestOverlay.Modules
     {
         public override ModuleKind Kind { get { return ModuleKind.Core; } }
 
-        public override string Id { get { return "runstab"; } }
+        public const string TabId = "runstab";
+        public override string Id { get { return TabId; } }
         public override string DisplayName { get { return "Runs"; } }
         public override bool HasTab { get { return Ctx != null && !Ctx.RunsTabInPractice; } }
         public override string TabTitle { get { return "Runs"; } }

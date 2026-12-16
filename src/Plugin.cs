@@ -37,11 +37,10 @@ namespace ForestOverlay
 
         private const KeyCode ToggleHudKeyDefault = KeyCode.F5;
 
-        // Wording: the author (T-0246, 2026-10-10).
-        private const string ModApiRestartNotice =
-            "Forest Overlay: ModAPI found. Restart the game once to turn it on.";
-        private const string ModApiFailedNotice =
-            "Forest Overlay: could not fix ModAPI's game files, so it is off. Please send us your log.";
+        // The ModAPI notices (T-0246; the notice form, T-0761). No window then:
+        // the overlay is off, so no key goes anywhere.
+        private const string ModApiWhat = "MODAPI FOUND", ModApiWhy = "restart the game once to turn Forest Overlay on";
+        private const string ModApiFailedWhat = "FOREST OVERLAY NOT STARTED", ModApiFailedWhy = "ModAPI's game files could not be fixed, please send your log";
 
         private ModuleHost _host;
         private PlayerRef _player;
@@ -51,7 +50,7 @@ namespace ForestOverlay
         private PracticeState _practice;
         private ExternalModWatch _modWatch;
         private readonly Notice _notice = new Notice();
-        private GUIStyle _noticeStyle;
+        private NoticeView _noticeView;
         private GameEvents _events;
         private WorldEvents _worldEvents;
         private RunStartLoad _runStart;   // a run spot's start through the game's own load (T-0469)
@@ -107,13 +106,13 @@ namespace ForestOverlay
                 if (modApi == ModApi.Repair.NeedsRestart)
                 {
                     Logger.LogWarning("ModAPI: its Assembly-CSharp is not repaired this launch (the patcher was just installed) - overlay off until the game is restarted.");
-                    _notice.Show(ModApiRestartNotice, 20f);
+                    _notice.Show(NoticeKind.Waits, ModApiWhat, ModApiWhy, 20f);
                     return;
                 }
                 if (modApi == ModApi.Repair.Failed)
                 {
                     Logger.LogError("ModAPI: the patcher could not repair its Assembly-CSharp (see the 'ModAPI fix:' line above) - overlay off.");
-                    _notice.Show(ModApiFailedNotice, 20f);
+                    _notice.Show(NoticeKind.NotDone, ModApiFailedWhat, ModApiFailedWhy, 20f);
                     return;
                 }
 
@@ -163,9 +162,12 @@ namespace ForestOverlay
                 ctx.PluginPath = System.Reflection.Assembly.GetExecutingAssembly().Location;
 
                 _host = new ModuleHost(ctx);
+                // A notice's key cap is the window key as bound (T-0761).
+                _notice.WindowKey = WindowKey;
                 // The practice file beside this one, if its version is ours (T-0474).
                 IModulePack pack = PracticePack.Load(ctx.PluginPath, _host.Profile == ModuleProfile.Race, Logger);
-                if (PracticePack.State == Data.PackState.OtherVersion) _notice.Show(Data.PracticePackRules.OtherVersionNotice, 12f);
+                if (PracticePack.State == Data.PackState.OtherVersion)
+                    _notice.ShowGo(NoticeKind.NotDone, Data.PracticePackRules.OtherVersionWhat, Data.PracticePackRules.OtherVersionWhy, UpdateModule.TabId, "Updates", 12f);
                 BuildModules(_host, pack);
                 _host.InitialiseAll();
                 StallWatch.Start(Logger, _logs != null ? _logs.Folder : null, _host.ModuleNames());
@@ -400,52 +402,21 @@ namespace ForestOverlay
             _hudLabelStyle = UiKit.StylePlain(GUI.skin.label);
             _hudLabelStyle.padding = new RectOffset(0, 0, 0, 0);
             _hudLabelStyle.wordWrap = true;
-
-
-            // The toast's text; its card is UiKit's (opaque, rounded).
-            _noticeStyle = UiKit.Style(GUI.skin.label);
-            _noticeStyle.fontSize = 14;
-            _noticeStyle.wordWrap = true;
-            _noticeStyle.alignment = TextAnchor.MiddleLeft;
-            _noticeStyle.padding = new RectOffset(0, 0, 0, 0);
-            _noticeStyle.normal.textColor = UiKit.TextColour;
         }
 
-        // Upper middle: clear of the HUD box (top left) and of the game's
-        // own messages (bottom left), and where the eye is while playing.
-        // A borderless window brought to the front: IMGUI draws every window
-        // after all plain controls, so a plain box sat under the main window.
-        private const int NoticeWindowId = 59_999;
-        private GUI.WindowFunction _noticeWindowFn;
-
-        // A toast (author, 2026-10-05): slides down from the top edge, a thin
-        // bar runs out while it shows, slides back up at the end.
-        private const float ToastSlide = 0.25f;
-        private float _toastW, _toastH;
-
+        // The notices (T-0761): Core/NoticeView draws them, top centre.
         private void DrawNotice()
         {
-            float w = Mathf.Min(520f, Screen.width - 32f);
-            float h = Mathf.Max(44f, _noticeStyle.CalcHeight(_notice.Content, w - 28f) + 22f);
-            float t = _notice.Elapsed, d = _notice.Duration;
-            float k = Mathf.Min(Mathf.Clamp01(t / ToastSlide), Mathf.Clamp01((d - t) / ToastSlide));
-            k = k * k * (3f - 2f * k);
-            _toastW = w;
-            _toastH = h;
-            if (_noticeWindowFn == null) _noticeWindowFn = DrawNoticeWindow;
-            GUI.Window(NoticeWindowId, new Rect((Screen.width - w) * 0.5f, Mathf.Lerp(-h - 4f, 28f, k), w, h),
-                _noticeWindowFn, GUIContent.none, GUIStyle.none);
-            GUI.BringWindowToFront(NoticeWindowId);
+            if (_noticeView == null) _noticeView = new NoticeView(_notice);
+            _noticeView.Draw();
         }
 
-        private void DrawNoticeWindow(int id)
+        // The window key as bound now (F2 by default): a notice's key cap.
+        private HotkeyMap.Binding _windowKey;
+        private KeyCode WindowKey()
         {
-            StallWatch.At(StallWatch.Hook.Notice, -1);
-            GUI.Box(new Rect(0f, 0f, _toastW, _toastH), GUIContent.none, UiKit.WidgetCard);
-            GUI.Label(new Rect(14f, 8f, _toastW - 28f, _toastH - 18f), _notice.Content, _noticeStyle);
-            float left = 1f - Mathf.Clamp01(_notice.Elapsed / Mathf.Max(0.01f, _notice.Duration));
-            GUI.DrawTexture(new Rect(8f, _toastH - 6f, (_toastW - 16f) * left, 2f), UiKit.AccentTexture);
-            StallWatch.Leave();
+            if (_windowKey == null && _host != null) _windowKey = _host.Hotkeys.Find("panel.main");
+            return _windowKey != null ? _windowKey.Key : KeyCode.None;
         }
 
         // Text size from Settings -> HUD; 0 = the skin's own (the old look).

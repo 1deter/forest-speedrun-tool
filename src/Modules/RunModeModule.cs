@@ -305,7 +305,7 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Run mode: attempt " + _report.Attempt + " started (" + _report.Started + ") - practice locked; " +
                             _report.Summary() + ".");
             if (!Host.AnyPanelOpen())
-                Ctx.Notice.Show("Run mode: attempt " + _report.Attempt + " (" + Ctx.Run.Label + ") - practice features are locked.", 7f);
+                Ctx.Notice.Show(NoticeKind.Happened, "ATTEMPT " + _report.Attempt + " STARTED", Ctx.Run.Label);
         }
 
         /// `reason`: the log's short word (reset, finished, title screen, ...).

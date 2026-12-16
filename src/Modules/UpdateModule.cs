@@ -21,7 +21,8 @@ namespace ForestOverlay.Modules
     {
         public override ModuleKind Kind { get { return ModuleKind.Core; } }
 
-        public override string Id { get { return "update"; } }
+        public const string TabId = "update";
+        public override string Id { get { return TabId; } }
         public override string DisplayName { get { return "Updates"; } }
         public override bool HasTab { get { return true; } }
         public override string TabTitle { get { return "Updates"; } }
@@ -102,7 +103,7 @@ namespace ForestOverlay.Modules
             {
                 if (error != null) return;   // FetchPracticeFile logged why; due again at the next launch
                 checkedCfg.Value = true;
-                if (Ctx.Notice != null) Ctx.Notice.Show(PracticePackRules.DownloadedNotice, 10f);
+                if (Ctx.Notice != null) Ctx.Notice.Show(NoticeKind.Waits, PracticePackRules.DownloadedWhat, PracticePackRules.DownloadedWhy);
             }));
         }
 
@@ -174,7 +175,7 @@ namespace ForestOverlay.Modules
             _autoOpened = true;
             OpenMyTab();
             // A toast as well: the update line is one HUD value and can be off.
-            if (Ctx.Notice != null) Ctx.Notice.Show("Update v" + _checker.LatestVersion + " is out - F2 -> Updates", 8f);
+            if (Ctx.Notice != null) Ctx.Notice.ShowGo(NoticeKind.Waits, "v" + _checker.LatestVersion + " AVAILABLE", "", TabId, "Updates");
         }
 
         private static UpdatePhase PhaseOf(UpdateChecker.Status s)

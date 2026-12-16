@@ -657,7 +657,7 @@ namespace ForestOverlay.Modules
             if (ReferenceKind != Reference.Board) _boardCmp = null;
             SaveCompare();
             _splitsDirty = true;
-            if (!_l.TabShowing) Ctx.Notice.Show("Compare to: " + ComparisonName(), 1.5f);
+            if (!_l.TabShowing) Ctx.Notice.Repeat("COMPARE TO", NoticeRules.Grey(ComparisonName()));
         }
 
         /// The Runs tab picked another comparison.

@@ -259,6 +259,8 @@ namespace ForestOverlay.Modules
             _resScroll = TimerLayout.ClampScroll(_resScroll + d, _resRows, _resRowsCfg.Value);
         }
 
+        private float _copiedUntil;
+
         private void WebsiteKey()
         {
             if (!Finished) return;
@@ -273,19 +275,18 @@ namespace ForestOverlay.Modules
                 string why = _resOutcome == null ? "A practice run has no page on the website."
                     : !_resOutcome.SendOn ? "Sending runs to the website is off (Settings)."
                     : "This run is not on the website yet.";
-                Ctx.Notice.Show(why, 4f);
+                Ctx.Notice.Show(NoticeKind.NotDone, "RUN PAGE NOT OPENED", NoticeRules.Grey(why.Replace(" (Settings)", "")));
                 Ctx.Log.LogInfo("Results panel: no page to open - " + why);
                 return;
             }
             try
             {
                 Application.OpenURL(_resLink);
-                Ctx.Notice.Show("Opened the run's page in your browser.", 3f);
                 Ctx.Log.LogInfo("Results panel: opened the run's page on the website.");
             }
             catch (System.Exception ex)
             {
-                Ctx.Notice.Show("Could not open the browser.", 4f);
+                Ctx.Notice.Show(NoticeKind.NotDone, "RUN PAGE NOT OPENED", "the browser did not open");
                 Ctx.Log.LogWarning("Results panel: the run's page not opened - " + ex.Message);
             }
         }
@@ -659,10 +660,12 @@ namespace ForestOverlay.Modules
                     {
                         if (WinPx.Button(new Rect(bx, y, 150f, 24f), "View on the website")) OpenWebsite();
                         bx += 156f;
-                        if (WinPx.Button(new Rect(bx, y, 90f, 24f), "Copy link"))
+                        // Answered on the button, not with a notice (T-0761).
+                        if (WinPx.Button(new Rect(bx, y, 90f, 24f), Time.unscaledTime < _copiedUntil ? "Copied" : "Copy link"))
                         {
                             GUIUtility.systemCopyBuffer = _resLink;
-                            Ctx.Notice.Show("Copied the attempt's link.", 3f);
+                            _copiedUntil = Time.unscaledTime + 2f;
+                            Ctx.Log.LogInfo("Results panel: the attempt's link copied.");
                         }
                     }
                     GUI.enabled = before;
