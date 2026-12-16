@@ -100,6 +100,7 @@ namespace ForestOverlay.Core
             _view = view;
             _bg = bg;
             _bandW = bandW;
+            TakeHiddenClicks(new Rect(0f, 0f, bandW, view), S.Scrolls ? S.ClipH : view);
             Push(offset);
         }
 
