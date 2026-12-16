@@ -194,7 +194,7 @@
 
   <div class="panel" id="panel"></div>
   <div class="mini hide" id="mini">
-    <div class="t">Any%</div><div class="c">VS YOUR PB</div>
+    <div class="t">Any%</div><div class="c">VS PB</div>
     <div class="m"><span>Plane</span><span class="ahead">-1.2</span><span>0:40.1</span></div>
     <div class="m"><span>Cave 2</span><span class="behind">+1.9</span><span>3:05.1</span></div>
     <div class="m"><span>Keycard</span><span class="gold">-5.6</span><span>6:41.0</span></div>
@@ -205,7 +205,7 @@
     <div class="sm">SPEED &nbsp; 7.4 m/s</div>
   </div>
   <div class="res hide" id="res"><span class="smp">SAMPLE</span>
-    <div class="k"><b>Any%</b>VS YOUR PREVIOUS PB</div>
+    <div class="k"><b>Any%</b>VS PREVIOUS PB</div>
     <div class="big">11:08.497</div><div class="tag">PERSONAL BEST</div>
     <div class="hd"><span></span><span class="r">SPLIT TIME</span><span class="r">DELTA</span></div>
     <div class="rw"><span>Plane</span><span class="r">0:40.1</span><span class="r ahead">-1.2</span></div>
@@ -277,7 +277,7 @@ var S={
   +'<h2>PROFILE</h2><div class="drop"><div>Default</div><div>Stream</div><div>New</div><div>Duplicate</div><div>Rename</div><div style="color:var(--grey)">Delete</div><div>Reset to a new profile</div></div><div class="foot"><span></span><span class="done">DONE</span></div>'}
 };
 var SPL=[["Plane","0:40.1","-1.2","ahead"],["Cave 2","3:05.1","+1.9","behind"],["Keycard","6:41.0","-5.6","gold"],["Sinkhole","8:59.4",""],["End","11:20.9",""]];
-function panel(){var h='<div class="ph"><b>Any%</b>VS YOUR PB</div>';for(var i=0;i<SPL.length;i++){var c=i<3?'':(i==3?' cur':' future');h+='<div class="pr'+c+'"><span>'+SPL[i][0]+'</span><span class="r '+(SPL[i][3]||'')+'">'+SPL[i][2]+'</span><span class="r">'+SPL[i][1]+'</span></div>'}return h+'<div class="clock">7:02.18</div>'}
+function panel(){var h='<div class="ph"><b>Any%</b>VS PB</div>';for(var i=0;i<SPL.length;i++){var c=i<3?'':(i==3?' cur':' future');h+='<div class="pr'+c+'"><span>'+SPL[i][0]+'</span><span class="r '+(SPL[i][3]||'')+'">'+SPL[i][2]+'</span><span class="r">'+SPL[i][1]+'</span></div>'}return h+'<div class="clock">7:02.18</div>'}
 var KEYS=[["Q","LIGHTER",1.5,0],["W","FORWARD",2.5,0,1,1],["E","TAKE",3.5,0],["A","LEFT",1.75,1],["S","BACK",2.75,1],["D","RIGHT",3.75,1],["SHIFT","SPRINT",0,2,2.25,1],["C","CROUCH",4.25,2],["SPACE","JUMP",2.5,3,3.5]];
 function keys(s){var U=56,H=52,h='',a=KEYS.slice(),mx=0;if(s=='tile'||s=='add')a.push(["G","DROP",5.75,1,1,0,s=='tile'?'sel':'new']);
   var nm=function(t){return s=='names'?'<i>'+t+'</i>':''};

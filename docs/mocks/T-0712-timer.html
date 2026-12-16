@@ -34,7 +34,7 @@
      five LiveSplit layouts he sent (docs/mocks/T-0712/livesplit-*.png:
      three Forest runners', one DOORS). Decided: the lean default
      (times and deltas against the comparison; decimals a setting); the
-     category is the panel's title with VS YOUR PB under it; after an
+     category is the panel's title with VS PB under it; after an
      abort the panel stays until the next run starts; the results panel
      as drawn, without the delta beside the time (the END row has it),
      its heading the category alone (ATTEMPTS has the count), and with
@@ -192,7 +192,7 @@
   <div class="code" id="code"><div class="c">2DV377</div><div class="s">RUN 4</div></div>
 
   <div class="panel" id="panel">
-    <div class="ph"><span class="pcount hide" id="pcount">11 / 23</span><b id="pcat">Any%</b><span id="phs">VS YOUR PB</span></div>
+    <div class="ph"><span class="pcount hide" id="pcount">11 / 23</span><b id="pcat">Any%</b><span id="phs">VS PB</span></div>
     <div id="rows"></div>
     <div class="clock"><span></span><span id="clock">7:02.18</span></div>
     <div class="sum hide" id="sum">
@@ -204,7 +204,7 @@
   <div class="lv ol hide" id="lv"><span class="ahead">-4.8</span></div>
 
   <div class="mini hide" id="mini">
-    <div class="t">Any%</div><div class="c">VS YOUR PB</div>
+    <div class="t">Any%</div><div class="c">VS PB</div>
     <div class="m"><span>Plane</span><span class="ahead">-1.2</span><span>0:40.1</span></div>
     <div class="m"><span>Cave 2</span><span class="behind">+1.9</span><span>3:05.1</span></div>
     <div class="m"><span>Keycard</span><span class="gold">-5.6</span><span>6:41.0</span></div>
@@ -214,7 +214,7 @@
   </div>
 
   <div class="res hide" id="res">
-    <div class="k"><b id="rcat">Any%</b><span id="rvs">VS YOUR PB</span></div>
+    <div class="k"><b id="rcat">Any%</b><span id="rvs">VS PB</span></div>
     <div class="top"><div class="big" id="rt"></div></div>
     <div class="tag" id="rtag"></div>
     <div class="hd"><span></span><span class="r">SPLIT TIME</span><span class="r">DELTA</span><span class="r x">SEGMENT TIME</span><span class="r x">BEST SEGMENT</span><span class="r x">SAVED / LOST</span></div>
@@ -262,12 +262,12 @@ function show(s){
   q('panel').className='panel'+((fin||s=='mini')?' hide':'')+(s=='clear'?' clear':'')+(s=='only'?' only':'')+(ab?' off':'');
   q('mini').className='mini'+(s=='mini'?'':' hide');
   q('rows').innerHTML=s=='many'?mrows():rows(3,s=='live2');var m=s=='many';q('pcat').textContent=m?'100%':'Any%';q('pcount').className='pcount'+(m?'':' hide');q('clock').textContent=m?'42:31.86':'7:02.18';
-  q('phs').innerHTML=ab?'ABORTED':'VS YOUR PB';
+  q('phs').innerHTML=ab?'ABORTED':'VS PB';
   q('lv').className='lv ol'+(s=='live'?'':' hide');
   q('sum').className='sum'+(s=='sum'?'':' hide');
   q('code').className='code'+((ab||fin)?' hide':'');
   q('res').className='res'+(fin?'':' hide')+(s=='cust'?' wide':'');
-  if(fin){var k=s=='slow'?'slow':'pb',mr=s=='manyr';if(mr)R.m=MANYR;q('rrows').innerHTML=rrows(mr?'m':k);q('rcat').textContent=mr?'100%':'Any%';q('bpt').textContent=mr?'1:39:14.80':'10:52.31';q('sbar').className='sbar'+(mr?'':' hide');q('scr').className=mr?'':'hide';q('rt').textContent=mr?'1:41:52.30':k=='pb'?'11:08.50':'11:29.74';q('rtag').textContent=k=='pb'?'PERSONAL BEST':'';q('rvs').textContent=k=='pb'?'VS YOUR PREVIOUS PB':'VS YOUR PB';}
+  if(fin){var k=s=='slow'?'slow':'pb',mr=s=='manyr';if(mr)R.m=MANYR;q('rrows').innerHTML=rrows(mr?'m':k);q('rcat').textContent=mr?'100%':'Any%';q('bpt').textContent=mr?'1:39:14.80':'10:52.31';q('sbar').className='sbar'+(mr?'':' hide');q('scr').className=mr?'':'hide';q('rt').textContent=mr?'1:41:52.30':k=='pb'?'11:08.50':'11:29.74';q('rtag').textContent=k=='pb'?'PERSONAL BEST':'';q('rvs').textContent=k=='pb'?'VS YOUR PREVIOUS PB':'VS PB';}
 }
 function fit(){var w=document.getElementById('wrap'),k=w.clientWidth/1920;document.getElementById('stage').style.transform='scale('+k+')';w.style.height=(1080*k)+'px'}
 var bs=document.querySelectorAll('button');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){show(this.getAttribute('data-s'))};
