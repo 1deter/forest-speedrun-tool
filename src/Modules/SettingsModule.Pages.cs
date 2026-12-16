@@ -607,6 +607,12 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent AtStartupText = new GUIContent("Check for updates at startup");
         private static readonly GUIContent RefreshText = new GUIContent("Refresh lists automatically");
         private static readonly GUIContent TestVersionsText = new GUIContent("Test versions");
+        // KEY HINTS (T-0783, mock docs/mocks/T-0712-first-open.html general): each in-world
+        // mode's keys on screen or not; with the practice file only (the modes are its).
+        private static readonly GUIContent KeyHintsHead = new GUIContent("KEY HINTS");
+        private static readonly GUIContent HintZoneText = new GUIContent("Zone editor");
+        private static readonly GUIContent HintReplayText = new GUIContent("Replay");
+        private static readonly GUIContent HintFreecamText = new GUIContent("Freecam");
         private readonly GUIContent _nameShown = new GUIContent("");
         private readonly GUIContent _note = new GUIContent("");
 
@@ -673,7 +679,23 @@ namespace ForestOverlay.Modules
                 net.TestVersions.Value = !net.TestVersions.Value;
                 Ctx.Log.LogInfo("Settings: test versions " + (net.TestVersions.Value ? "on" : "off") + ".");
             }
+
+            KeyHints hints = Ctx.KeyHints;
+            if (hints != null && PracticePack.Loaded)
+            {
+                y = DrawHeading(0f, y, cw, KeyHintsHead, false);
+                HintRow(ref y, cw, HintZoneText, hints.ZoneEditor, "zone editor");
+                HintRow(ref y, cw, HintReplayText, hints.Replay, "replay");
+                HintRow(ref y, cw, HintFreecamText, hints.Freecam, "freecam");
+            }
             return y;
+        }
+
+        private void HintRow(ref float y, float w, GUIContent label, BepInEx.Configuration.ConfigEntry<bool> entry, string what)
+        {
+            if (!TickRow(ref y, w, label, entry.Value)) return;
+            entry.Value = !entry.Value;
+            Ctx.Log.LogInfo("Settings: key hints in the " + what + " " + (entry.Value ? "on" : "off") + ".");
         }
 
         // The name at the right with no box, clicked to type in place; the yellow caret follows it.

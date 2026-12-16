@@ -67,6 +67,8 @@ namespace ForestOverlay.Core
         /// Whether the plugin asks the internet by itself: at startup, and
         /// to refresh its online lists (T-0326).
         public NetworkSwitches Network;
+        /// KEY HINTS (Settings > GENERAL, T-0783): each in-world mode's keys on screen or not.
+        public KeyHints KeyHints;
         public string ConfigDirectory;
 
         /// This session's log copy and the kept previous ones.

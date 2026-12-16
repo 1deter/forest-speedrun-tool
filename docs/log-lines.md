@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-281 prefixes from 1284 log calls.
+281 prefixes from 1285 log calls.
 
 ## `ActionRecorder`
 
@@ -2410,6 +2410,7 @@ Written by InventoryToolsModule.cs, MainWindowModule.cs, SavestateModule.cs, Set
 - info `Settings: delete my runs box opened.`
 - info `Settings: hold to restart <what> set to <..>.`
 - info `Settings: key '<b.Description>' reset to <..>.`
+- info `Settings: key hints in the <what> <..>.`
 - info `Settings: rebind of '<map.AwaitingRebind.Description>' cancelled.`
 - info `Settings: refresh lists automatically <..>.`
 - info `Settings: runner name typed.`

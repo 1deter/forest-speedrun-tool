@@ -156,6 +156,7 @@ namespace ForestOverlay
                 ctx.WorldEvents = _worldEvents;
                 ctx.RunStart = _runStart;
                 ctx.Network = new NetworkSwitches(Config, Logger);
+                ctx.KeyHints = new KeyHints(Config);
                 ctx.ConfigDirectory = configDir;
                 ctx.Logs = _logs;
                 ctx.Runner = this;
