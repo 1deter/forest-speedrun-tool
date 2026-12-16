@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <title>ForestOverlay - the practice tool's Settings pages, mock (T-0712 4.6, 8.7)</title>
-<!-- T-0712 rows 4.6 and 8.7 (docs/ui-pass.md), revision 1 (2026-12-14). A
-     proposal. The practice file adds three pages to Settings (the run
+<!-- T-0712 rows 4.6 and 8.7 (docs/ui-pass.md), revision 2 (2026-12-16). A
+     proposal. The practice file adds two pages to Settings (the run
      file's pages are in T-0712-settings.html and T-0712-deaths.html):
      GAME = the changes to the game itself that only practice may make
      (logs in the inventory, item caps, fast building; they sat on the
-     Inventory tab, which is gone); PERFORMANCE = the fixes, by area, one
-     master tick; PAINT = dot size and clearing.
+     Inventory tab, which is gone); PAINT = colour, size, undo and clear. There is no PERFORMANCE page in
+     either tool (author, 2026-12-14): a fix ships on once it is confirmed
+     not to change the game, and has no switch; until then its switch is
+     in the Dev build.
      The diagnostics (game profiler, frame test, allocation tracker,
      memory census) move to the Dev build's Developer tab. -->
 <style>
@@ -181,8 +183,6 @@
 <div class="bar"><b>SCREEN</b>
   <button data-s="game">GAME</button>
   <button data-s="cap">GAME: ADDING AN ITEM CAP</button>
-  <button data-s="perf">PERFORMANCE</button>
-  <button data-s="perfoff">PERFORMANCE: ONE FIX OFF</button>
   <button data-s="paint">PAINT</button>
 </div>
 <div class="note" id="note"></div>
@@ -196,16 +196,14 @@
 var N={
  game:"GAME: the changes to the game that only the practice tool makes. Item caps are a list: an item and how many it holds; + adds one.",
  cap:"Adding an item cap: type letters, take the item, set the number.",
- perf:"PERFORMANCE: the fixes by area with how many are on. FIXES is the master tick. The picked area's fixes are at the right, each a plain sentence.",
- perfoff:"One fix off: its area's count turns yellow, so a changed default is easy to find again.",
- paint:"PAINT: the dot size, and clearing. CLEAR asks first."
+ paint:"PAINT: the eight colours with the picked one framed, the width, and the strokes saved with the picked spot. UNDO takes the last stroke back; CLEAR asks first. The preview follows the colour and the size."
 };
 function seg(a,on){return '<span class="seg">'+a.map(function(x){return '<span'+(x==on?' class="on"':'')+'>'+x+'</span>'}).join('')+'</span>'}
 function er(k,v,st){return '<div class="er"'+(st?' style="'+st+'"':'')+'><div>'+k+'</div><div class="v">'+v+'</div></div>'}
 function ck(on){return '<span class="ck'+(on?' on':'')+'" style="margin:0"></span>'}
 function sl(p,n){return '<span class="sl"><i><b style="left:'+p+'%"></b></i><u>'+n+'</u></span>'}
 function key(k,w,y){return '<span'+(y?' class="y"':'')+'><span>'+k+'</span>'+w+'</span>'}
-function sub(on){return '<div class="sub">'+['KEYS','KEY REMAPS','DEATHS','GAME','PERFORMANCE','PAINT','GENERAL'].map(function(p){return '<span'+(p==on?' class="sel"':'')+'>'+p+'</span>'}).join('')+'</div>'}
+function sub(on){return '<div class="sub">'+['KEYS','KEY REMAPS','DEATHS','GAME','PAINT','GENERAL'].map(function(p){return '<span'+(p==on?' class="sel"':'')+'>'+p+'</span>'}).join('')+'</div>'}
 var X='<span class="x">&times;</span>';
 function num(n){return '<u style="text-decoration:none;border:1px solid #555;padding:2px 10px;font-size:17px;color:#fff;min-width:54px;display:inline-block;text-align:right">'+n+'</u>'}
 var AR=[['LOADS',2],['SAVESTATES',5],['CHECKPOINT STATES',2],['CAVES',2],['ENDGAME',3],['OCEAN',2],['OTHER',10]];
@@ -215,9 +213,8 @@ function perf(off){var l='<div class="vh" style="display:flex;justify-content:sp
 var S={
  game:function(){return [sub('GAME')+'<div class="vp"><div class="vf">'+er('Fast building',ck(0))+er('Logs in the inventory','<span style="display:flex;gap:18px;align-items:center">'+sl(20,'10')+ck(1)+'</span>')+er('Enemies after a restore',seg(['AS CAPTURED','AS THEY ARE'],'AS CAPTURED'))+'<div class="vh" style="margin-top:26px;display:flex;justify-content:space-between"><span>ITEM CAPS</span>'+ck(1)+'</div>'+er('Sticks',num(50)+X)+er('Rocks',num(30)+X)+er('Molotovs',num(20)+X)+er('<span style="color:var(--grey)">+ &nbsp;Item</span>','')+'</div></div>','']},
  cap:function(){return [sub('GAME')+'<div class="vp"><div class="vf">'+er('Fast building',ck(0))+er('Logs in the inventory','<span style="display:flex;gap:18px;align-items:center">'+sl(20,'10')+ck(1)+'</span>')+er('Enemies after a restore',seg(['AS CAPTURED','AS THEY ARE'],'AS CAPTURED'))+'<div class="vh" style="margin-top:26px;display:flex;justify-content:space-between"><span>ITEM CAPS</span>'+ck(1)+'</div>'+er('Sticks',num(50)+X)+er('Rocks',num(30)+X)+er('Molotovs',num(20)+X)+'<div class="pick"><div class="q">bo<span>|</span></div><div class="on"><span>BO</span>MBS</div><div><span>BO</span>NES</div><div><span>B</span>L<span>O</span>ODY ARROWS</div><div>CLOTH <span>BO</span>LTS</div></div></div></div>',key('ESC','CANCEL')+key('ENTER','KEEP',1)]},
- perf:function(){return [sub('PERFORMANCE')+perf(0),'']},
- perfoff:function(){return [sub('PERFORMANCE')+perf(1),'']},
- paint:function(){return [sub('PAINT')+'<div class="vp"><div class="vf">'+er('Dot size',sl(35,'3'))+er('Dots <span class="kd">212 HERE, 1,480 IN ALL</span>','<span style="color:#fff">CLEAR THIS SPOT</span><span class="x" style="color:#fff">CLEAR ALL</span>')+'</div></div>','']}
+ paint:function(){var P=['rgb(240,60,60)','rgb(255,145,30)','rgb(255,225,40)','rgb(60,220,80)','rgb(50,220,240)','rgb(70,120,255)','rgb(180,90,255)','rgb(245,245,245)'];var sw='<span style="display:flex;gap:10px">'+P.map(function(c,i){return '<span style="display:block;width:26px;height:26px;background:'+c+(i==3?';outline:2px solid #fff;outline-offset:3px':'')+'"></span>'}).join('')+'</span>';
+  return [sub('PAINT')+'<div class="vp"><div class="vf">'+er('Colour',sw)+er('Size',sl(18,'0.10 m'))+er('Strokes <span class="kd">14 ON THIS SPOT</span>','<span style="color:#fff">UNDO</span><span class="x" style="color:#fff">CLEAR</span>')+'</div><div class="vf pv" style="width:472px!important"><div class="vh">PREVIEW</div><div class="pvb" style="height:300px"><svg width="472" height="300"><polygon points="0,300 472,300 340,90 130,90" fill="#141814"/><path d="M150 250 C200 200 260 230 300 170" fill="none" stroke="rgb(60,220,80)" stroke-width="9" stroke-linecap="round"/><path d="M210 140 l40 -20" fill="none" stroke="rgb(240,60,60)" stroke-width="6" stroke-linecap="round"/></svg></div></div></div>','']}
 };
 function show(s){if(!S[s])s='game';var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
  document.getElementById('note').textContent=N[s];var r=S[s]();document.getElementById('body').innerHTML=r[0];document.getElementById('br').innerHTML=r[1]||''}

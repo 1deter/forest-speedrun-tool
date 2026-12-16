@@ -232,7 +232,7 @@ After v1 (I-0084): an OBS source; mouse movement.
 | 4.3 HUD: the HUD-wide options and the value list | todo; overlaps Edit HUD, decide with 3 | T-0253 |
 | 4.4 Theme | todo; the menu and title line are fixed, so what a theme still changes is a design choice | T-0593 |
 | 4.5 Network, the runner name | todo | |
-| 4.6 Performance, Loads and savestates, Paint (practice file's folds) | mock rev 1 with the author (`docs/mocks/T-0712-practice-settings.html`, not yet critiqued by forest-ux): the practice file adds three Settings pages. GAME (fast building, logs in the inventory with its cap, enemies after a restore, item caps as a list with a typed item picker; the old Inventory tab's rows), PERFORMANCE (a master tick, the fixes by area with a count that turns yellow when one is off, the picked area's fixes at the right), PAINT (dot size, clear this spot / all, asking first). Proposed: the diagnostics (game profiler, frame test, allocation tracker, memory census) move to the Dev build's Developer tab | |
+| 4.6 Performance, Loads and savestates, Paint (practice file's folds) | mock rev 2 with the author (`docs/mocks/T-0712-practice-settings.html`; author 2026-12-14: GAME and the item cap picker are fine, **no PERFORMANCE page in either tool** (decisions.md *No Performance page*), the diagnostics go to the Dev build, PAINT gets its eight colours - drawn in rev 2 with size, UNDO / CLEAR and a preview). Rev 1 text, PERFORMANCE now void: the practice file adds three Settings pages. GAME (fast building, logs in the inventory with its cap, enemies after a restore, item caps as a list with a typed item picker; the old Inventory tab's rows), PERFORMANCE (a master tick, the fixes by area with a count that turns yellow when one is off, the picked area's fixes at the right), PAINT (dot size, clear this spot / all, asking first). Proposed: the diagnostics (game profiler, frame test, allocation tracker, memory census) move to the Dev build's Developer tab | |
 
 Mock: `docs/mocks/T-0712-settings.html` rev 5a (2026-12-13; rev 1a
 critiqued by forest-ux, revs 2 to 5a are the author's reviews applied).
@@ -416,5 +416,7 @@ dropped at its frame.
   rev 2 after his answers and the LiveSplit layouts.
 
 ## The closing pass (author, 2026-12-13)
+
+Also for the closing pass (author, 2026-12-14): every frame that scrolls uses the block scrolling of the Runs tab (decisions.md *Scroll bars*: a flat square block on a faint track, rows snap, the wheel moves one row; headings stick) and is checked for the conflicts the Runs menu had - the rules and spacing lines must line up at any scroll position. Frames that scroll: the 100% lists, the changelog, the spot list, the attempts, the Compare to and item pickers, the Views lists, key lists in Settings.
 
 Once every frame has its mock, one pass over all of them together for a single look: the same type sizes, spacing, colours for the same meaning (yellow = picked or changed, green = ahead or complete, red = behind or clash, grey = missing or off), the same controls for the same job (tick, slider + number, +, x, key cap), the same words. Each difference found is fixed in the mock and the build task before the frames ship. With it, the designer's own take on each frame: what it would change and why, for the author to weigh.
