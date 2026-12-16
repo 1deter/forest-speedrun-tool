@@ -15,11 +15,12 @@ namespace ForestOverlay.Data
     /// input to a game action) in the mock's look until T-0589 ships key-to-key remaps.
     public static class SettingsPages
     {
-        public const int Keys = 0, Controls = 1, General = 2, Performance = 3, Loads = 4, Paint = 5, Deaths = 6;
+        public const int Keys = 0, Controls = 1, General = 2, Performance = 3, Loads = 4, Paint = 5, Deaths = 6, Game = 7;
 
-        public static readonly string[] Titles = { "KEYS", "KEY REMAPS", "GENERAL", "PERFORMANCE", "LOADS", "PAINT", "DEATHS" };
-        /// The page row's order (T-0759, ui-pass 5.3): KEYS, KEY REMAPS, DEATHS, the practice pages, GENERAL.
-        public static readonly int[] Order = { Keys, Controls, Deaths, Performance, Loads, Paint, General };
+        public static readonly string[] Titles = { "KEYS", "KEY REMAPS", "GENERAL", "PERFORMANCE", "LOADS", "PAINT", "DEATHS", "GAME" };
+        /// The page row's order (T-0759, ui-pass 5.3): KEYS, KEY REMAPS, DEATHS, the practice pages
+        /// (GAME and PAINT first, as the mock T-0712-practice-settings, T-0781), GENERAL.
+        public static readonly int[] Order = { Keys, Controls, Deaths, Game, Paint, Performance, Loads, General };
     }
 
     /// Settings > KEYS: the runner's keys in groups, two columns.
@@ -184,6 +185,39 @@ namespace ForestOverlay.Data
 
         /// The two old settings disagree: they are set to Merged once.
         public static bool NeedsMerge(bool runs, bool attempts) { return runs != attempts; }
+    }
+
+    /// Settings > GAME's typed numbers (T-0781): the logs the inventory holds and an item's
+    /// cap. A number out of its range is not kept (it shows red while typed).
+    public static class GameNumbers
+    {
+        public const int LogsMin = 1, LogsMax = 99;
+
+        /// A whole number from `min` to `max`, no sign, no unit; false otherwise.
+        public static bool TryParse(string text, int min, int max, out int value)
+        {
+            value = 0;
+            if (text == null) return false;
+            string t = text.Trim();
+            if (t.Length == 0 || t.Length > 6) return false;
+            int v = 0;
+            for (int i = 0; i < t.Length; i++)
+            {
+                char c = t[i];
+                if (c < '0' || c > '9') return false;
+                v = v * 10 + (c - '0');
+            }
+            if (v < min || v > max) return false;
+            value = v;
+            return true;
+        }
+
+        /// Typed text that is not (yet) a number the row keeps: red. Empty is not red (nothing typed).
+        public static bool Bad(string typed, int min, int max)
+        {
+            int v;
+            return !string.IsNullOrEmpty(typed) && !TryParse(typed, min, max, out v);
+        }
     }
 
     /// Delete my runs: the button works once the phrase is typed.

@@ -188,11 +188,37 @@ namespace ForestOverlay.Tests
         {
             Assert.Equal(SettingsPages.Titles.Length, SettingsPages.Order.Length);
             Assert.Equal(new[] { SettingsPages.Keys, SettingsPages.Controls, SettingsPages.Deaths }, new[] { SettingsPages.Order[0], SettingsPages.Order[1], SettingsPages.Order[2] });
-            Assert.Equal(new[] { SettingsPages.Performance, SettingsPages.Loads, SettingsPages.Paint }, new[] { SettingsPages.Order[3], SettingsPages.Order[4], SettingsPages.Order[5] });
+            Assert.Equal(new[] { SettingsPages.Game, SettingsPages.Paint }, new[] { SettingsPages.Order[3], SettingsPages.Order[4] });
+            Assert.Equal("GAME", SettingsPages.Titles[SettingsPages.Game]);
             Assert.Equal(SettingsPages.General, SettingsPages.Order[SettingsPages.Order.Length - 1]);
             Assert.Equal("DEATHS", SettingsPages.Titles[SettingsPages.Deaths]);
             var seen = new System.Collections.Generic.HashSet<int>(SettingsPages.Order);
             Assert.Equal(SettingsPages.Order.Length, seen.Count);
+        }
+    
+        [Fact]
+        public void AGameNumberIsKeptOnlyInsideItsRange()
+        {
+            int v;
+            Assert.True(GameNumbers.TryParse(" 12 ", GameNumbers.LogsMin, GameNumbers.LogsMax, out v));
+            Assert.Equal(12, v);
+            Assert.False(GameNumbers.TryParse("0", GameNumbers.LogsMin, GameNumbers.LogsMax, out v));
+            Assert.False(GameNumbers.TryParse("100", GameNumbers.LogsMin, GameNumbers.LogsMax, out v));
+            Assert.False(GameNumbers.TryParse("-3", 1, 9999, out v));
+            Assert.False(GameNumbers.TryParse("1.5", 1, 9999, out v));
+            Assert.False(GameNumbers.TryParse("", 1, 9999, out v));
+            Assert.True(GameNumbers.TryParse("9999", ItemCaps.MinCap, ItemCaps.MaxCap, out v));
+            Assert.False(GameNumbers.TryParse("10000", ItemCaps.MinCap, ItemCaps.MaxCap, out v));
+        }
+
+        [Fact]
+        public void ATypedNumberTurnsRedOnlyWhenItCannotBeKept()
+        {
+            Assert.False(GameNumbers.Bad("", 1, 99));
+            Assert.False(GameNumbers.Bad(null, 1, 99));
+            Assert.False(GameNumbers.Bad("50", 1, 99));
+            Assert.True(GameNumbers.Bad("150", 1, 99));
+            Assert.True(GameNumbers.Bad("x", 1, 99));
         }
     }
 }

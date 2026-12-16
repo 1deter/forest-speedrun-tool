@@ -12,12 +12,19 @@ namespace ForestOverlay.Modules
     // "Logs in the inventory" (Game/LogStore), item caps (Game/ItemCapPatch)
     // and fast building (Game/FastBuild). Each is off by default and marks
     // practice when on. In the practice file: the run file holds no item-cap
-    // code, and no Inventory tab (T-0752: the game's inventory shows what is
-    // held, tracked items are Edit HUD values). This module's tab holds the
-    // tools alone, no item list; InventoryModule shows the Logs HUD value
-    // through Ctx.InventoryTools. Config section and keys unchanged
-    // ([Inventory] LogsInInventory, LogsInInventoryCap, ItemCapsOn, ItemCaps,
-    // FastBuilding).
+    // code. InventoryModule shows the Logs HUD value through
+    // Ctx.InventoryTools. Config section and keys unchanged ([Inventory]
+    // LogsInInventory, LogsInInventoryCap, ItemCapsOn, ItemCaps, FastBuilding).
+    //
+    // No tab (T-0781): the rows are Settings > GAME (the accepted mock
+    // docs/mocks/T-0712-practice-settings.html, frames GAME / cap / capnum):
+    // PLAYER (god mode, no blood, no stagger: DeathModule's, through
+    // Ctx.DeathTools), WORLD (fast building, logs in the inventory as a tick
+    // and a number, killed enemies after a restore: SavestateModule's part
+    // "settings.enemies"), ITEM CAPS under a ticked band (off: the rows grey
+    // in place), a cap added by typing on its own row (the list form's
+    // Adding row; capped items and logs not offered), the new row arriving
+    // with its number picked for typing.
     // ------------------------------------------------------------------
     public sealed class InventoryToolsModule : OverlayModule, IInventoryTools
     {
@@ -25,10 +32,6 @@ namespace ForestOverlay.Modules
         public override string Id { get { return "inventorytools"; } }
         public override string DisplayName { get { return "Inventory tools"; } }
         public override bool IsPracticeOnly { get { return true; } }
-        public override bool HasTab { get { return true; } }
-        public override string TabTitle { get { return "Inventory"; } }
-        public override int TabOrder { get { return 40; } }
-        public override float MenuInset { get { return 10; } }
 
         private const float RefreshInterval = 0.25f;
         private float _nextRefresh;
@@ -36,17 +39,12 @@ namespace ForestOverlay.Modules
         // Logs in the inventory (Game/LogStore).
         private ConfigEntry<bool> _logsCfg;
         private ConfigEntry<int> _logCapCfg;
-        private int _capLive = -1;         // < 0 = the config's value
-        private float _capWriteAt;
         private int _logsHudStored = int.MinValue, _logsHudCap;
         private bool _logsHudCfg;
 
         // Fast building (Game/FastBuild, v0.24.196).
         private ConfigEntry<bool> _fastBuildCfg;
         private bool _fastBuildMarked;
-        private static readonly GUIContent FastBuildText = new GUIContent(
-            "Hold the build button to keep adding resources to a blueprint, as Creative does - every resource still comes from " +
-            "the inventory. Changes gameplay: marks practice.");
 
         // Item caps (Game/ItemCapPatch, v0.24.192): any item's carry cap.
         private ConfigEntry<bool> _capsOnCfg;
@@ -61,9 +59,7 @@ namespace ForestOverlay.Modules
         private readonly ItemChoices _capChoices = new ItemChoices();
         private bool[] _capTaken = new bool[0];
         private int _capTakenFor = -1;
-        private static readonly GUIContent AddCapText = new GUIContent("Add an item");
-        private readonly GUIContent _capsStatus = new GUIContent("");
-        private float _capsWriteAt;
+        private int _openCapRow = -1;     // a new cap's row: its number picked for typing on the next repaint
         private bool _capsMarked;
         private bool _capNamesResolved;   // names re-read once the game's item database answers
         // Run mode: a category that forces item caps / logs brings its own
@@ -73,24 +69,12 @@ namespace ForestOverlay.Modules
         private string _runCapsKey = "";          // category id + version the list was resolved for
         private bool _runCapsComplete;            // resolved against the game's item list
         private readonly List<GUIContent> _runCapLabels = new List<GUIContent>();
+        private readonly List<GUIContent> _runCapNumbers = new List<GUIContent>();
         private readonly GUIContent _runCapsStatus = new GUIContent("");
-        private readonly GUIContent _runLogCapText = new GUIContent("");
-        private static readonly GUIContent RunCapsText = new GUIContent(
-            "The run's category sets these caps for everyone; the list set here is kept and comes back after the run.");
-        private static readonly GUIContent CapsText = new GUIContent(
-            "Carry as many of an item as you set (the game's own cap otherwise, pouches included). Find an item, add it, " +
-            "type its cap. A cap below what you carry keeps the extra until the game next trims it. Logs: use the option above. " +
-            "Changes gameplay: marks practice.");
-        private string _capText;
         private bool _logsMarked;
         private string _logsHud;
         private string _logsHudStatus;
         private readonly GUIContent _logsStatus = new GUIContent("");
-        private static readonly GUIContent LogsText = new GUIContent(
-            "Picked-up logs go into the inventory up to the cap instead of into the arms - hands stay free, " +
-            "no energy cost. A full store leaves the log on the ground. Building, fires, the log sled, holders " +
-            "and repairs take from the store; a log on a zipline still needs the arms (turn this off). " +
-            "Turning it off puts up to 2 back in the arms and drops the rest. Changes gameplay: marks practice.");
 
         public override void Initialise(ModuleContext ctx)
         {
@@ -99,7 +83,6 @@ namespace ForestOverlay.Modules
                 "Gameplay mod: picked-up logs are stored with a counter up to LogsInInventoryCap instead of carried in the arms. Marks practice.");
             _logCapCfg = Ctx.Config.Bind("Inventory", "LogsInInventoryCap", 5,
                 "How many logs the inventory holds with LogsInInventory on (1-99).");
-            _capText = _logCapCfg.Value.ToString();
             _capsOnCfg = Ctx.Config.Bind("Inventory", "ItemCapsOn", false,
                 "Gameplay mod: the carry caps in ItemCaps replace the game's for those items. Marks practice.");
             _capsCfg = Ctx.Config.Bind("Inventory", "ItemCaps", "", "Item carry caps, item id : cap, separated by ';' (e.g. 53:50;57:30).");
@@ -112,31 +95,17 @@ namespace ForestOverlay.Modules
             LogStore.Init(ctx.Log, OverlayPlugin.PluginGuid);
             LogStore.Full = cap => Ctx.Notice.Show("Logs: the inventory holds " + cap + " - full", 3f);
             ctx.InventoryTools = this;   // InventoryModule reads the Logs HUD value
+            ctx.SettingsParts.Register("settings.game", DrawGamePage);   // Settings > GAME (T-0781)
+            _capAddDd.Adding = true;
         }
 
         public override void Shutdown()
         {
             if (ReferenceEquals(Ctx.InventoryTools, this)) Ctx.InventoryTools = null;
-            FlushLogCap(true);
             LogStore.Full = null;
             LogStore.Shutdown();
             ItemCapPatch.Uninstall();
             FastBuild.Uninstall();
-        }
-
-        public override void RegisterHotkeys(HotkeyMap map)
-        {
-            map.Add("tab.inventory", KeyCode.None, "Open Inventory tab", OpenMyTab);
-        }
-
-        // The tab scrolls by whole rows with the flat bar (Core/BlockFrame, T-0775).
-        private readonly BlockFrame _frame = new BlockFrame();
-        private const int BarId = 0x5e81;
-
-        public override void DrawTab(Rect area)
-        {
-            float cw = _frame.Begin(BarId, new Rect(0f, 0f, area.width, area.height), MenuRows.Black);
-            _frame.End(DrawTools(4f, cw) + 10f);
         }
 
         public override void Tick()
@@ -151,25 +120,20 @@ namespace ForestOverlay.Modules
 
         public string LogsHud { get { return _logsHud; } }
 
-        private float DrawTools(float y, float tabW)
-        {
-            return DrawFastBuild(DrawCaps(DrawLogs(y, tabW), tabW), tabW);
-        }
-
         // --------------------------------------------------------------------
 
-        private void FlushLogCap(bool force)
+        private int LogCap
         {
-            if (_capLive < 0 || (!force && Time.unscaledTime < _capWriteAt)) return;
-            _logCapCfg.Value = _capLive;
-            _capLive = -1;
+            get
+            {
+                return Ctx.Run.Forces("logs") && Ctx.Run.Category != null ? Ctx.Run.Category.EffectiveLogCap
+                    : Mathf.Clamp(_logCapCfg.Value, GameNumbers.LogsMin, GameNumbers.LogsMax);
+            }
         }
 
         private void TickLogs()
         {
-            FlushLogCap(false);
-            int logCap = Ctx.Run.Forces("logs") && Ctx.Run.Category != null ? Ctx.Run.Category.EffectiveLogCap : Mathf.Clamp(_capLive >= 0 ? _capLive : _logCapCfg.Value, 1, 99);
-            if (logCap != LogStore.Cap || _runLogCapText.text.Length == 0) _runLogCapText.text = logCap + "   (the run's category)";
+            int logCap = LogCap;
             LogStore.Cap = logCap;
             LogStore.Maintain(LogsOn && !PlayerRef.AtTitleScreen);
             if (LogStore.Active && !_logsMarked)
@@ -189,8 +153,8 @@ namespace ForestOverlay.Modules
             _logsHudStatus = LogStore.Status;
             string hud = stored >= 0 ? stored + " / " + LogStore.Cap : null;
             if (hud != _logsHud) _logsHud = hud;
-            string status = !_logsCfg.Value ? "" :
-                stored >= 0 ? "Stored: " + stored + " / " + LogStore.Cap + " logs" : "Logs in the inventory: " + LogStore.Status;
+            // Only what is wrong: on and not storing (in the world) says why under the row.
+            string status = !_logsCfg.Value || stored >= 0 || PlayerRef.AtTitleScreen ? "" : "Logs in the inventory: " + LogStore.Status;
             if (status != _logsStatus.text) _logsStatus.text = status;
         }
 
@@ -205,8 +169,7 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < _caps.Count; i++)
             {
                 if (i >= _capLabels.Count) _capLabels.Add(new GUIContent(""));
-                string name = Ctx.Inventory.NameForId(_caps[i].Key) ?? "item " + _caps[i].Key;
-                _capLabels[i].text = name + "  (id " + _caps[i].Key + ")";
+                _capLabels[i].text = Ctx.Inventory.NameForId(_caps[i].Key) ?? "Item " + _caps[i].Key;
                 _capTexts.Add(_caps[i].Value.ToString());
             }
         }
@@ -223,23 +186,11 @@ namespace ForestOverlay.Modules
             return Ctx.Run.Forces(feature) || (setting && !Ctx.Run.Locks(feature));
         }
 
-        /// The toggle's label and whether it can be clicked, in a run.
+        /// The row is the run's category's, not the runner's, in a run.
         private bool RunLocked(string feature) { return Ctx.Run.Locks(feature) || Ctx.Run.Forces(feature); }
-
-        private string RunToggleText(string feature, string name, string normal)
-        {
-            if (Ctx.Run.Forces(feature)) return " " + name + " - on for this run (the category)";
-            if (Ctx.Run.Locks(feature)) return " " + name + " - locked during a run";
-            return normal;
-        }
 
         private void TickCaps()
         {
-            if (_capsWriteAt > 0f && Time.unscaledTime >= _capsWriteAt)
-            {
-                _capsWriteAt = 0f;
-                _capsCfg.Value = ItemCaps.Format(_caps);
-            }
             if (!_capNamesResolved && _caps.Count > 0 && Ctx.Inventory.NameForId(_caps[0].Key) != null) { _capNamesResolved = true; ApplyCaps(); }
             ResolveRunCaps();
             // Run mode: caps off (the saved setting kept), back on after.
@@ -286,8 +237,9 @@ namespace ForestOverlay.Modules
                 }
             for (int i = 0; i < _runCaps.Count; i++)
             {
-                if (i >= _runCapLabels.Count) _runCapLabels.Add(new GUIContent(""));
-                _runCapLabels[i].text = (Ctx.Inventory.NameForId(_runCaps[i].Key) ?? "item " + _runCaps[i].Key) + "   " + _runCaps[i].Value;
+                if (i >= _runCapLabels.Count) { _runCapLabels.Add(new GUIContent("")); _runCapNumbers.Add(new GUIContent("")); }
+                _runCapLabels[i].text = Ctx.Inventory.NameForId(_runCaps[i].Key) ?? "Item " + _runCaps[i].Key;
+                _runCapNumbers[i].text = _runCaps[i].Value.ToString();
             }
             _runCapsComplete = Ctx.Inventory.CatalogReady;   // a name missing then stays missing
             _runCapsStatus.text = cat == null ? "" :
@@ -314,20 +266,36 @@ namespace ForestOverlay.Modules
             return 0;
         }
 
-        private void AddCap(ItemInfo item)
+        // The new row arrives at the game's own cap, its number picked for typing (mock capnum).
+        private void AddCap(int id, string name)
         {
-            if (item.Id == ItemCapPatch.LogItemId) { _capsStatus.text = "Logs have their own option above (Logs in the inventory)."; return; }
-            if (ItemCaps.IndexOf(_caps, item.Id) >= 0) { _capsStatus.text = item.Name + " is in the list already."; return; }
-            int game = GameCapOf(item.Id);
+            if (id == ItemCapPatch.LogItemId || ItemCaps.IndexOf(_caps, id) >= 0) return;   // not offered
+            int game = GameCapOf(id);
             int cap = game > 0 && game < ItemCaps.MaxCap ? game : 10;
-            _caps.Add(new KeyValuePair<int, int>(item.Id, cap));
+            _caps.Add(new KeyValuePair<int, int>(id, cap));
             _capsCfg.Value = ItemCaps.Format(_caps);
             ApplyCaps();
-            _capsStatus.text = "Added " + item.Name + " at the game's cap (" + cap + ") - type the cap you want.";
+            _openCapRow = _caps.Count - 1;
+            Ctx.Log.LogInfo("Item caps: added " + name + " at " + cap + " (Settings).");
         }
 
-        private string _capCatalogFor;
-        private readonly GUIContent _capCatalogText = new GUIContent("");
+        private void SetCap(int index, int cap)
+        {
+            if (index < 0 || index >= _caps.Count || _caps[index].Value == cap) return;
+            _caps[index] = new KeyValuePair<int, int>(_caps[index].Key, cap);
+            _capsCfg.Value = ItemCaps.Format(_caps);   // one write: the number is kept once (Enter or a click away)
+            ApplyCaps();
+            Ctx.Log.LogInfo("Item caps: " + _capLabels[index].text + " set to " + cap + " (Settings).");
+        }
+
+        private void RemoveCap(int index)
+        {
+            string name = _capLabels[index].text;
+            _caps.RemoveAt(index);
+            _capsCfg.Value = ItemCaps.Format(_caps);
+            ApplyCaps();
+            Ctx.Log.LogInfo("Item caps: removed " + name + " - the game's cap again (Settings).");
+        }
 
         // The items not offered for a new cap: the capped ones, and logs (their own row above).
         private void RefreshCapTaken()
@@ -341,153 +309,203 @@ namespace ForestOverlay.Modules
             _capAddDd.TakenChanged();
         }
 
-        private void RemoveCap(int index)
+        // --- Settings > GAME ---------------------------------------------------
+
+        private static readonly GUIContent PlayerHead = new GUIContent("PLAYER");
+        private static readonly GUIContent GodModeText = new GUIContent("God mode");
+        private static readonly GUIContent NoBloodText = new GUIContent("No blood on the screen");
+        private static readonly GUIContent NoStaggerText = new GUIContent("No stagger after a hard landing");
+        private static readonly GUIContent WorldHead = new GUIContent("WORLD");
+        private static readonly GUIContent FastBuildText = new GUIContent("Fast building");
+        private static readonly GUIContent LogsText = new GUIContent("Logs in the inventory");
+        private static readonly GUIContent ItemCapsHead = new GUIContent("ITEM CAPS");
+        private static readonly GUIContent AddCapText = new GUIContent("+  Item");
+        // In a run the category decides: said once, in the band (T-0773's accept: not twice).
+        private static readonly GUIContent ByCategoryText = new GUIContent("SET BY THE RUN'S CATEGORY");
+        private static readonly GUIContent LockedText = new GUIContent("OFF DURING A RUN");
+        private static readonly GUIContent RunCapsBack = new GUIContent("The list set here comes back after the run.");
+        private readonly GUIContent _capCatalogText = new GUIContent("");
+        private string _capCatalogFor;
+        private int _logCapShownFor = int.MinValue;
+        private string _logCapShown = "";
+        private readonly object _logCapOwner = new object();
+
+        private const float CrossW = 24f, NumGap = 14f;
+
+        /// Settings > GAME (T-0781): returns the y below the page.
+        private float DrawGamePage(float y, float w)
         {
-            string name = _capLabels[index].text;
-            _caps.RemoveAt(index);
-            _capsCfg.Value = ItemCaps.Format(_caps);
-            ApplyCaps();
-            _capsStatus.text = "Removed " + name + " - the game's cap again.";
+            w = Mathf.Min(w, MenuRows.ColW);
+            RowLook k = MenuRows.PageRow;
+            float gap = 0f;
+
+            // PLAYER: DeathModule's toggles; in a run its category decides them
+            IDeathTools tools = Ctx.DeathTools;
+            if (tools != null)
+            {
+                y = MenuRows.Band(0f, y, w, PlayerHead, 0f);
+                bool run = Ctx.Run.Active;
+                if (run) BandNote(y, w, ByCategoryText, false);
+                if (MenuRows.TickRow(0f, ref y, w, k, GodModeText, tools.GodMode, run, false)) { tools.GodMode = !tools.GodMode; LogSwitch("god mode", tools.GodMode); }
+                if (MenuRows.TickRow(0f, ref y, w, k, NoBloodText, tools.NoBlood, run, false)) { tools.NoBlood = !tools.NoBlood; LogSwitch("no blood", tools.NoBlood); }
+                if (MenuRows.TickRow(0f, ref y, w, k, NoStaggerText, tools.NoStagger, run, false)) { tools.NoStagger = !tools.NoStagger; LogSwitch("no stagger", tools.NoStagger); }
+                gap = MenuRows.BandGap;
+            }
+
+            // WORLD
+            y = MenuRows.Band(0f, y, w, WorldHead, gap);
+            bool forced = Ctx.Run.Forces("fastbuild") || Ctx.Run.Forces("logs");
+            bool locked = Ctx.Run.Locks("fastbuild") || Ctx.Run.Locks("logs");
+            if (forced || locked) BandNote(y, w, forced ? ByCategoryText : LockedText, false);
+            if (MenuRows.TickRow(0f, ref y, w, k, FastBuildText, FastBuildOn, RunLocked("fastbuild"), false))
+            {
+                _fastBuildCfg.Value = !_fastBuildCfg.Value;
+                LogSwitch("fast building", _fastBuildCfg.Value);
+            }
+            y = DrawLogsRow(y, w, k);
+            SettingsPart enemies = Ctx.SettingsParts.Get("settings.enemies");
+            if (enemies != null) y = enemies(y, w);
+
+            // ITEM CAPS: the band's tick; off, the rows grey in place (nothing moves)
+            return DrawCaps(y, w, k);
         }
 
-        private float DrawFastBuild(float y, float tabW)
+        private void LogSwitch(string what, bool on)
         {
-            float w = tabW - 20f;
-            bool guiWas = GUI.enabled;
-            GUI.enabled = guiWas && !RunLocked("fastbuild");
-            bool on = UiKit.Toggle(new Rect(10, y, w, 22), _fastBuildCfg.Value, RunToggleText("fastbuild", "Fast building", " Fast building - hold to add, like Creative (gameplay mod, practice)"));
-            GUI.enabled = guiWas;
-            if (on != _fastBuildCfg.Value) _fastBuildCfg.Value = on;
-            y += 24f;
-            if (!_fastBuildCfg.Value) return y + 4f;
-            y += UiText.Note(30, y, w - 20f, FastBuildText) + 8f;
+            Ctx.Log.LogInfo("Settings: " + what + " " + (on ? "on" : "off") + " (GAME).");
+        }
+
+        // Grey capitals at a band's right (left of its tick when it has one).
+        private static void BandNote(float bandBottom, float w, GUIContent text, bool tick)
+        {
+            float right = w - MenuRows.BandPad - (tick ? MenuRows.TickSide + MenuRows.BandPad : 0f);
+            MenuRows.Text(new Rect(0f, bandBottom - MenuRows.BandH, Mathf.Max(0f, right), MenuRows.BandH), text, MenuRows.BandSize, TextAnchor.MiddleRight, MenuRows.Grey, true);
+        }
+
+        // Logs in the inventory: the label, how many (typed in place), the tick (mock GAME).
+        private float DrawLogsRow(float y, float w, RowLook k)
+        {
+            bool off = RunLocked("logs");
+            bool on = LogsOn;
+            int cap = LogCap;
+            if (cap != _logCapShownFor) { _logCapShownFor = cap; _logCapShown = cap.ToString(); }
+            MenuRows.RowLine(0f, y, w);
+            float tickR = w - MenuRows.Inset;
+            Rect num = new Rect(tickR - MenuRows.TickSide - NumGap - MenuRows.NumW, y, MenuRows.NumW, k.H);
+            Rect label = new Rect(0f, y, num.x - 8f, k.H);
+            Rect tick = new Rect(num.xMax, y, w - num.xMax, k.H);
+            bool hot = !off && (MenuRows.Hot(label) || MenuRows.Hot(tick));
+            MenuRows.Text(label, LogsText, k.Label, TextAnchor.MiddleLeft, off ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.White, false);
+            string typed = MenuRows.TypingText(_logCapOwner);
+            string kept;
+            if (MenuRows.TypedValue(num, _logCapOwner, _logCapShown, k.Value, off, false,
+                                    GameNumbers.Bad(typed, GameNumbers.LogsMin, GameNumbers.LogsMax), out kept))
+            {
+                int v;
+                if (GameNumbers.TryParse(kept, GameNumbers.LogsMin, GameNumbers.LogsMax, out v) && v != _logCapCfg.Value)
+                {
+                    _logCapCfg.Value = v;   // one write, once the number is kept (gotcha 60)
+                    Ctx.Log.LogInfo("Settings: logs in the inventory hold " + v + " (GAME).");
+                }
+            }
+            MenuRows.Tick(tickR, y + k.H * 0.5f, on, hot, off);
+            if (!off && (MenuRows.Click(label) || MenuRows.Click(tick)))
+            {
+                _logsCfg.Value = !_logsCfg.Value;
+                LogSwitch("logs in the inventory", _logsCfg.Value);
+            }
+            y += k.H;
+            if (_logsStatus.text.Length > 0) y += UiText.DrawDim(0f, y + 2f, w, _logsStatus) + 6f;
             return y;
         }
 
-        // Below the logs; returns the y below it.
-        private float DrawCaps(float y, float tabW)
+        private float DrawCaps(float y, float w, RowLook k)
         {
-            float w = tabW - 20f;
-            bool guiWas = GUI.enabled;
-            // ITEM CAPS: a heading band with its master tick (the kit, T-0773; mock
-            // T-0712-practice-settings GAME); off, the caps grey in place - nothing moves.
-            GUI.enabled = guiWas && !RunLocked("itemcaps");
-            bool flip = MenuRows.BandTick(10f, ref y, w, ItemCapsHead, _capsOnCfg.Value, 0f);
-            GUI.enabled = guiWas;
-            if (flip) { _capsOnCfg.Value = !_capsOnCfg.Value; ApplyCaps(); }
-            y += 4f;
-            // Locked in a run: why, short and grey under the band, as the locked rows say it
-            // in their label (RunToggleText; checker, T-0773).
-            GUIContent why = Ctx.Run.Forces("itemcaps") ? CapsForcedWhy : Ctx.Run.Locks("itemcaps") ? CapsLockedWhy : null;
-            if (why != null) y += UiText.DrawDim(30, y, w - 20f, why);
-            if (Ctx.Run.Forces("itemcaps"))
+            bool forced = Ctx.Run.Forces("itemcaps");
+            bool locked = RunLocked("itemcaps");
+            bool was = GUI.enabled;
+            GUI.enabled = was && !locked;
+            bool flip = MenuRows.BandTick(0f, ref y, w, ItemCapsHead, CapsOn, MenuRows.BandGap);
+            GUI.enabled = was;
+            if (flip)
             {
-                // The category's numbers, greyed: not the runner's to change.
-                GUI.enabled = false;
+                _capsOnCfg.Value = !_capsOnCfg.Value;
+                ApplyCaps();
+                LogSwitch("item caps", _capsOnCfg.Value);
+            }
+            if (forced || Ctx.Run.Locks("itemcaps")) BandNote(y, w, forced ? ByCategoryText : LockedText, true);
+
+            if (forced)
+            {
+                // The category's numbers, grey: not the runner's to change.
                 for (int i = 0; i < _runCaps.Count && i < _runCapLabels.Count; i++)
                 {
-                    WinPx.Label(new Rect(30, y, w - 20f, 22), _runCapLabels[i]);
-                    y += 22f;
+                    MenuRows.RowLine(0f, y, w);
+                    MenuRows.Text(new Rect(0f, y, w - CrossW - MenuRows.NumW - 8f, k.H), _runCapLabels[i], k.Label, TextAnchor.MiddleLeft, MenuRows.Faint, false);
+                    MenuRows.Text(new Rect(w - CrossW - MenuRows.NumW, y, MenuRows.NumW, k.H), _runCapNumbers[i], k.Value, TextAnchor.MiddleRight, MenuRows.Faint, true);
+                    y += k.H;
                 }
-                GUI.enabled = guiWas;
-                if (_runCapsStatus.text.Length > 0) y += UiText.Draw(30, y, w - 20f, _runCapsStatus) + 2f;
-                y += UiText.Note(30, y, w - 20f, RunCapsText) + 8f;
+                if (_runCapsStatus.text.Length > 0) y += UiText.DrawDim(0f, y + 2f, w, _runCapsStatus) + 2f;
+                y += UiText.DrawDim(0f, y + 2f, w, RunCapsBack) + 6f;
                 return y;
             }
-            GUI.enabled = guiWas && _capsOnCfg.Value;
+
+            bool off = locked || !_capsOnCfg.Value;
+            bool repaint = Event.current != null && Event.current.type == EventType.Repaint;
             for (int i = 0; i < _caps.Count && i < _capLabels.Count && i < _capTexts.Count; i++)
             {
-                WinPx.Label(new Rect(30, y, 260, 22), _capLabels[i]);
-                string t = WinPx.TextField(new Rect(294, y, 60, 22), _capTexts[i]);
-                if (t != _capTexts[i])
+                MenuRows.RowLine(0f, y, w);
+                Rect num = new Rect(w - CrossW - MenuRows.NumW, y, MenuRows.NumW, k.H);
+                MenuRows.Text(new Rect(0f, y, num.x - 8f, k.H), _capLabels[i], k.Label, TextAnchor.MiddleLeft, off ? MenuRows.Faint : MenuRows.White, false);
+                GUIContent owner = _capLabels[i];
+                bool open = _openCapRow == i && repaint && !off;
+                if (open) _openCapRow = -1;
+                string typed = MenuRows.TypingText(owner);
+                string kept;
+                if (MenuRows.TypedValue(num, owner, _capTexts[i], k.Value, off, open,
+                                        GameNumbers.Bad(typed, ItemCaps.MinCap, ItemCaps.MaxCap), out kept))
                 {
-                    _capTexts[i] = t;
-                    int cap;
-                    if (int.TryParse(t, out cap) && cap >= ItemCaps.MinCap && cap <= ItemCaps.MaxCap)
-                    {
-                        _caps[i] = new KeyValuePair<int, int>(_caps[i].Key, cap);
-                        ItemCapPatch.Set(_caps);
-                        _capsWriteAt = Time.unscaledTime + 0.6f;   // one config write once typing stops
-                    }
+                    int v;
+                    if (GameNumbers.TryParse(kept, ItemCaps.MinCap, ItemCaps.MaxCap, out v)) SetCap(i, v);   // red: not kept
                 }
-                if (WinPx.Button(new Rect(360, y, 24, 22), "x")) { RemoveCap(i); break; }
-                y += 24f;
+                Rect cross = new Rect(w - CrossW, y, CrossW, k.H);
+                bool ch = !off && MenuRows.Hot(cross);
+                if (MenuRows.Repaint) Icons.Draw(IconKind.Cross, cross.center.x + 2f, cross.center.y, 10f, off ? MenuRows.Faint : ch ? MenuRows.Hover : MenuRows.Grey);
+                if (!off && MenuRows.Click(cross)) { MenuRows.CancelTyping(); RemoveCap(i); break; }
+                y += k.H;
             }
+            if (_openCapRow >= _caps.Count) _openCapRow = -1;
 
-            // the new row: its label until it opens, then the typing line itself, flush left like the items above
+            // the new row: "+ Item" until it opens, then the typing line itself, flush left like the items above
             if (_capChoices.Refresh(Ctx.Inventory)) _capTakenFor = -1;
             if (_capTakenFor != _caps.Count) RefreshCapTaken();
-            _capAddDd.Adding = true;
             _capAddDd.SetItems(_capChoices.Items);
             _capAddDd.SetTaken(_capTaken);
-            if (!_capAddDd.IsOpen) WinPx.Label(new Rect(30, y, 260, 22), AddCapText);
-            int add = _capAddDd.Draw(new Rect(30, y - 1f, 354f, 24f), -1, "");
-            if (add >= 0 && add < _capChoices.Ids.Length)
+            _capAddDd.Look(k.Value, Mathf.Round(k.H * 36f / 44f));
+            bool any = _capChoices.Items.Length > 0;
+            Rect row = new Rect(0f, y, w, k.H);
+            MenuRows.RowLine(0f, y, w);
+            if (off || !any) _capAddDd.Close();
+            if (!_capAddDd.IsOpen)
             {
-                ItemInfo item;
-                item.Id = _capChoices.Ids[add];
-                item.Name = _capChoices.Items[add].Text;
-                AddCap(item);
+                bool hot = !off && any && MenuRows.Hot(row);
+                MenuRows.Text(row, AddCapText, k.Label, TextAnchor.MiddleLeft, off || !any ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.Grey, false);
+                if (!off && any && MenuRows.Click(row) && !Dropdown.AnyOpen) { MenuRows.CancelTyping(); _capAddDd.Open(); }
+                y += k.H;
             }
-            y += _capAddDd.Height + 2f;
-            if (_capChoices.Items.Length == 0)
+            if (_capAddDd.IsOpen)
+            {
+                int add = _capAddDd.Draw(row, -1, "");
+                if (add >= 0 && add < _capChoices.Ids.Length) AddCap(_capChoices.Ids[add], _capChoices.Items[add].Text);
+                y += _capAddDd.Height;
+            }
+            if (!any)
             {
                 // the catalogue not read yet: said, not an empty list
                 string st = Ctx.Inventory.CatalogStatus;
                 if (!ReferenceEquals(st, _capCatalogFor)) { _capCatalogFor = st; _capCatalogText.text = "The item list is not read yet (" + st + ")."; }
-                y += UiText.DrawDim(30, y, w - 20f, _capCatalogText) + 2f;
+                y += UiText.DrawDim(0f, y + 2f, w, _capCatalogText) + 6f;
             }
-            y += UiText.Draw(30, y, w - 20f, _capsStatus) + 2f;
-            y += UiText.Note(30, y, w - 20f, CapsText) + 8f;
-            GUI.enabled = guiWas;
-            return y;
-        }
-
-        private static readonly GUIContent ItemCapsHead = new GUIContent("ITEM CAPS");
-        private static readonly GUIContent CapsForcedWhy = new GUIContent("On for this run (the category)");
-        private static readonly GUIContent CapsLockedWhy = new GUIContent("Locked during a run");
-
-        // The gameplay mod, above the list. Returns the y below it.
-        private float DrawLogs(float y, float tabW)
-        {
-            float w = tabW - 20f;
-            bool guiWas = GUI.enabled;
-            GUI.enabled = guiWas && !RunLocked("logs");
-            bool on = UiKit.Toggle(new Rect(10, y, w, 22), _logsCfg.Value,
-                                 RunToggleText("logs", "Logs in the inventory", " Logs in the inventory (gameplay mod, practice)"));
-            GUI.enabled = guiWas;
-            if (on != _logsCfg.Value) _logsCfg.Value = on;
-            y += 24f;
-            bool forced = Ctx.Run.Forces("logs");
-            if (!_logsCfg.Value && !forced) return y + 4f;
-
-            WinPx.Label(new Rect(30, y, 110, 22), "Logs it holds");
-            if (forced)
-            {
-                // The category's number, greyed (the runner's own is kept).
-                GUI.enabled = false;
-                WinPx.Label(new Rect(140, y, w - 130f, 22), _runLogCapText);
-                GUI.enabled = guiWas;
-            }
-            else
-            {
-                string t = WinPx.TextField(new Rect(140, y, 50, 22), _capText);
-                if (t != _capText)
-                {
-                    _capText = t;
-                    int cap;
-                    if (int.TryParse(t, out cap) && cap >= 1 && cap <= 99)
-                    {
-                        // Held here and written once the typing stops (FlushLogCap): a config write
-                        // saves the whole file, on every keystroke otherwise (gotcha 60).
-                        _capLive = cap;
-                        _capWriteAt = Time.unscaledTime + 0.5f;
-                    }
-                }
-            }
-            y += 26f;
-            y += UiText.Draw(30, y, w - 20f, _logsStatus) + 2f;
-            y += UiText.Note(30, y, w - 20f, LogsText) + 8f;
             return y;
         }
     }

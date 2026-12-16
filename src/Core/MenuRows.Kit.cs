@@ -282,13 +282,19 @@ namespace ForestOverlay.Core
         /// caret follows it. Returns true when it was clicked (the caller begins typing).
         public static bool Value(Rect r, GUIContent shown, int size, bool typing, bool off)
         {
+            return Value(r, shown, size, typing, off, false);
+        }
+
+        /// As Value; `bad`: the typed text cannot be kept - it shows red (T-0781).
+        public static bool Value(Rect r, GUIContent shown, int size, bool typing, bool off, bool bad)
+        {
             if (typing) _typingFrame = Time.frameCount;
             bool hot = !off && !typing && Hot(r);
             bool empty = shown == null || shown.text.Length == 0;
             float caret = typing ? 5f : 0f;
             Rect tr = new Rect(r.x, r.y, r.width - caret, r.height);
             if (empty && !typing) Text(tr, DashText, size, TextAnchor.MiddleRight, off ? Faint : hot ? Hover : Grey, true);
-            else if (!empty) Text(tr, shown, size, TextAnchor.MiddleRight, off ? Faint : hot ? Hover : White, true);
+            else if (!empty) Text(tr, shown, size, TextAnchor.MiddleRight, off ? Faint : bad ? Red : hot ? Hover : White, true);
             if (typing) Fill(new Rect(r.xMax - 2f, r.y + r.height * 0.5f - size * 0.6f, 2f, size * 1.2f), Yellow);
             return !off && !typing && Click(r);
         }
@@ -486,6 +492,27 @@ namespace ForestOverlay.Core
             if (!ReferenceEquals(m.Text, want)) { m.Text = want; m.Shown.text = want; }
             if (ValueRow(x, ref y, w, k, label, m.Shown, typing, off, false)) KitBegin(label, value ?? "", false, max);
             return hit;
+        }
+
+        /// The text `owner` types now, null while it does not type.
+        public static string TypingText(object owner)
+        {
+            return _kitEdit.Active && ReferenceEquals(_kitOwner, owner) ? _kitEdit.Text : null;
+        }
+
+        /// A value with no box at the right of `r`, typed in place (a number in a list row, T-0781):
+        /// a click, or `open`, begins typing with the value picked (what is typed replaces it);
+        /// `bad` draws the typed text red. `owner` is its identity (one object per row). Returns
+        /// true when `kept` holds the text to keep (Enter or a click elsewhere; ESC gives back).
+        public static bool TypedValue(Rect r, object owner, string value, int size, bool off, bool open, bool bad, out string kept)
+        {
+            if (open && !off && !(_kitEdit.Active && ReferenceEquals(_kitOwner, owner))) KitBegin(owner, value ?? "", true, 6);
+            bool typing = KitKeys(owner, out kept);
+            Memo m = MemoOf(owner);
+            string want = typing ? _kitEdit.Text : (value ?? "");
+            if (!ReferenceEquals(m.Text, want)) { m.Text = want; m.Shown.text = want; }
+            if (Value(r, m.Shown, size, typing, off, typing && bad)) KitBegin(owner, value ?? "", true, 6);
+            return kept != null;
         }
 
         /// A typed line with no label (an add field, a search): the text flush left, a grey hint

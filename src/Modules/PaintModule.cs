@@ -13,7 +13,7 @@ namespace ForestOverlay.Modules
     // Paint (T-0219; author, 2026-10-10): hold a key and paint where the
     // crosshair hits, like KSF paint - for lineups and routes while
     // practising. Hold another to erase near the crosshair, press a third
-    // to undo the last stroke, Clear all in Settings -> Paint.
+    // to undo the last stroke, CLEAR on Settings > PAINT (asks first).
     //
     // Practice mode (the practice file loaded) only, and never in run mode ("too much if it's
     // allowed in runs"); nothing while a window or a game menu has the
@@ -48,9 +48,6 @@ namespace ForestOverlay.Modules
             new Color32(180, 90, 255, 235),   // purple
             new Color32(245, 245, 245, 235),  // white
         };
-
-        /// The size steps, in metres (the - / + buttons).
-        private static readonly float[] Sizes = { 0.02f, 0.04f, 0.06f, 0.08f, 0.1f, 0.15f, 0.2f, 0.3f, 0.5f };
 
         private ConfigEntry<int> _colourCfg;
         private ConfigEntry<float> _sizeCfg;
@@ -247,32 +244,25 @@ namespace ForestOverlay.Modules
         private void UndoKey()
         {
             if (!Active || !Aiming) return;
-            Undo(false);
+            Undo();
         }
 
-        /// Returns what happened, for the Settings button's message.
-        private string Undo(bool fromButton)
+        private void Undo()
         {
             if (_painting) EndPaint();
             int n = Current.Undo();
-            if (n == 0)
-            {
-                if (!fromButton) Ctx.Notice.Show("Nothing to undo.", 3f);
-                return "Nothing to undo.";
-            }
+            if (n == 0) { Ctx.Notice.Show("Nothing to undo.", 3f); return; }
             Ctx.Log.LogInfo("Paint: undid a stroke of " + n + " dot(s) - " + WhereText() + " (" + Current.Count + " left)");
             Save();
-            return "Took back a stroke of " + n + " dot(s).";
         }
 
-        private string Clear()
+        private void Clear()
         {
             if (_painting) EndPaint();
             int n = Current.Clear();
-            if (n == 0) return "No paint to clear.";
+            if (n == 0) return;
             Ctx.Log.LogInfo("Paint: cleared " + n + " dot(s) - " + WhereText());
             Save();
-            return "Cleared " + n + " dot(s).";
         }
 
         private string WhereText()
@@ -388,55 +378,60 @@ namespace ForestOverlay.Modules
             if (_host != null) UnityEngine.Object.Destroy(_host);
         }
 
-        // --- Settings -> Paint ----------------------------------------------------
+        // --- Settings > PAINT (T-0781; the accepted mock docs/mocks/T-0712-practice-settings.html,
+        // frames PAINT / clear / nospot): IN THE WORLD - the three keys as caps that open KEYS
+        // (T-0776); BRUSH - the eight colours (the picked one framed) and the size (a slider and
+        // its typed number); MARKS - the picked spot's paint, its dots counted, CLEAR asking in
+        // Settings' removal box (author 2026-12-16: under its own MARKS heading, not BRUSH); a
+        // PREVIEW that follows the colour and the size, a column at the right when it fits.
 
-        // The intro names no key: the caps under IN THE WORLD do (I-0177; mock T-0712-practice-settings PAINT).
-        private static readonly GUIContent Intro = new GUIContent("Paint on the world while you practise.");
         private static readonly GUIContent InWorldHead = new GUIContent("IN THE WORLD");
-        private readonly GUIContent _where = new GUIContent("");
-        private readonly GUIContent _sizeLabel = new GUIContent("");
-        private readonly GUIContent _message = new GUIContent("");
-        private string _whereId = "\u0001";
-        private int _whereCount = -1;
-        private float _sizeShown = -1f;
-        private float _clearArmedAt = -100f;
-        private int _messageAt;                    // 1 = under Undo / Clear
-        private static readonly GUIContent SavedNote = new GUIContent(
-            "Paint is saved with the selected spot and comes back with it. With no spot selected it stays until the game closes.");
-        private static readonly GUIContent ColourLabel = new GUIContent("Colour");
-        // The keys as caps that follow the bind; a click opens Settings > KEYS at the row (T-0776).
-        private static readonly GUIContent[] KeyRowLabels = { new GUIContent("Paint (hold)"), new GUIContent("Erase (hold)"), new GUIContent("Undo") };
+        private static readonly GUIContent BrushHead = new GUIContent("BRUSH");
+        private static readonly GUIContent MarksHead = new GUIContent("MARKS");
+        private static readonly GUIContent PreviewHead = new GUIContent("PREVIEW");
+        private static readonly GUIContent[] KeyRowLabels = { new GUIContent("Paint"), new GUIContent("Erase"), new GUIContent("Undo") };
         private static readonly string[] KeyRowIds = { "paint.paint", "paint.erase", "paint.undo" };
-        private SettingsModule _settings;
-        private static readonly GUIContent LookHead = new GUIContent("LOOK");
-        private static readonly GUIContent PaintHead = new GUIContent("PAINT");
-        private static readonly GUIContent SizeRowText = new GUIContent("Size, cm");
-        private static readonly GUIContent UndoRowText = new GUIContent("Last stroke");
-        private static readonly GUIContent UndoText = new GUIContent("UNDO");
-        private static readonly GUIContent ClearRowText = new GUIContent("All paint");
+        private static readonly bool[] KeyRowHeld = { true, true, false };
+        private static readonly GUIContent HoldTag = new GUIContent("HOLD");
+        private static readonly GUIContent ColourLabel = new GUIContent("Colour");
+        private static readonly GUIContent SizeLabel = new GUIContent("Size");
+        private static readonly GUIContent NoSpotText = new GUIContent("No spot picked");
         private static readonly GUIContent ClearText = new GUIContent("CLEAR");
-        private static readonly GUIContent ClearConfirmText = new GUIContent("Click again to clear");
-        private static readonly GUIContent SureText = new GUIContent("SURE?");
+        private readonly GUIContent _spotShown = new GUIContent("");
+        private readonly GUIContent _dotsTag = new GUIContent("");
+        private string _marksFor = "\u0001";
+        private int _marksCount = -1;
+        private SettingsModule _settings;
 
-        private void RefreshTexts()
+        // The preview's width at 1080 (472 px) in the menu's units, and its box's height (300 px).
+        private const float PreviewW = 349f, PreviewH = 222f;
+        // The mock's stroke (a cubic from (150,250) through (200,200), (260,230) to (300,170) in a
+        // 472 x 300 box), as fractions of the box: worked out once.
+        private static readonly Vector2[] Stroke = StrokePoints(28);
+
+        private static Vector2[] StrokePoints(int n)
+        {
+            Vector2 p0 = new Vector2(150f, 250f), p1 = new Vector2(200f, 200f), p2 = new Vector2(260f, 230f), p3 = new Vector2(300f, 170f);
+            Vector2[] pts = new Vector2[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)(n - 1), u = 1f - t;
+                Vector2 p = u * u * u * p0 + 3f * u * u * t * p1 + 3f * u * t * t * p2 + t * t * t * p3;
+                pts[i] = new Vector2(p.x / 472f, p.y / 300f);
+            }
+            return pts;
+        }
+
+        // The MARKS row's words: built when the spot or its count changes, not per draw.
+        private void RefreshMarks()
         {
             PaintSet set = Current;
             string id = _spotId ?? "";
-            if (id != _whereId || set.Count != _whereCount)
-            {
-                _whereId = id;
-                _whereCount = set.Count;
-                _where.text = _spotId != null
-                    ? "Selected spot: " + _spotName + " - " + set.Count + " dot(s)"
-                    : "No spot selected - " + set.Count + " dot(s), kept until the game closes";
-            }
-
-            float size = Size;
-            if (size != _sizeShown)
-            {
-                _sizeShown = size;
-                _sizeLabel.text = Mathf.RoundToInt(size * 100f).ToString();   // the number, no unit (T-0773)
-            }
+            if (id == _marksFor && set.Count == _marksCount && (_spotId == null || _spotShown.text == _spotName)) return;
+            _marksFor = id;
+            _marksCount = set.Count;
+            _spotShown.text = _spotId != null ? _spotName : NoSpotText.text;
+            _dotsTag.text = set.Count + (set.Count == 1 ? " DOT" : " DOTS") + (_spotId != null ? "" : ", UNTIL THE GAME CLOSES");
         }
 
         private static string SizeText(float metres)
@@ -444,110 +439,134 @@ namespace ForestOverlay.Modules
             return Mathf.RoundToInt(metres * 100f) + " cm";
         }
 
-        // The Settings tab's Paint fold (Core/SettingsParts).
+        // The Settings tab's PAINT page (Core/SettingsParts): `w` is the page's width.
         private float SettingsFold(float y, float w) { return DrawSettings(new Rect(0f, y, w, 0f)); }
 
-        /// The Paint view of the Settings tab, drawn from the kit (T-0773): band headings, the
-        /// keys as caps at the right, the colour swatches and the size on their rows, the
-        /// actions as bare capitals.
         public float DrawSettings(Rect area)
         {
-            RefreshTexts();
+            RefreshMarks();
             RowLook k = MenuRows.PageRow;
-            float x = area.x, w = area.width;
-            float y = area.y;
-            y += UiText.DrawDim(x, y, w, Intro) + 8f;
+            float x = area.x, top = area.y, y = top;
+            float cw = Mathf.Min(area.width, MenuRows.ColW);
+            bool beside = area.width >= cw + MenuRows.ColGap + PreviewW * 0.75f;
 
             if (_settings == null) _settings = Host.Find<SettingsModule>();
+            float gap = 0f;
             if (_settings != null)
             {
-                y = MenuRows.Band(x, y, w, InWorldHead, 0f);
+                y = MenuRows.Band(x, y, cw, InWorldHead, 0f);
                 for (int i = 0; i < KeyRowIds.Length; i++)
                 {
-                    MenuRows.RowLine(x, y, w);
-                    MenuRows.Text(new Rect(x, y, w - 160f, k.H), KeyRowLabels[i], k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
-                    _settings.DrawKeyCap(x + w - MenuRows.Inset, y + k.H * 0.5f, KeyRowIds[i]);
+                    MenuRows.RowLine(x, y, cw);
+                    MenuRows.Text(new Rect(x, y, cw - 160f, k.H), KeyRowLabels[i], k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
+                    if (KeyRowHeld[i])
+                    {
+                        float lw = MenuRows.Width(KeyRowLabels[i], k.Label, false);
+                        MenuRows.Text(new Rect(x + lw + 10f, y + 1f, 60f, k.H), HoldTag, MenuRows.BandSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);
+                    }
+                    _settings.DrawKeyCap(x + cw - MenuRows.Inset, y + k.H * 0.5f, KeyRowIds[i]);
                     y += k.H;
                 }
+                gap = MenuRows.BandGap;
             }
 
-            y = MenuRows.Band(x, y, w, LookHead, MenuRows.BandGap);
-            // Colour: the swatches at the right, the chosen one framed in yellow (no button boxes).
-            MenuRows.RowLine(x, y, w);
+            y = MenuRows.Band(x, y, cw, BrushHead, gap);
+            // Colour: the eight swatches at the right, the picked one framed (no button boxes)
+            MenuRows.RowLine(x, y, cw);
             MenuRows.Text(new Rect(x, y, 120f, k.H), ColourLabel, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
             int chosen = Colour;
-            const float sw = 16f, gap = 8f;
-            float sx = x + w - MenuRows.Inset - Palette.Length * (sw + gap) + gap;
+            const float sw = 19f, sgap = 7.5f;
+            float sx = x + cw - MenuRows.Inset - Palette.Length * (sw + sgap) + sgap;
             for (int i = 0; i < Palette.Length; i++)
             {
                 Rect r = new Rect(sx, y + (k.H - sw) * 0.5f, sw, sw);
-                bool hot = MenuRows.Hot(r);
-                MenuRows.Fill(new Rect(r.x + 3f, r.y + 3f, sw - 6f, sw - 6f), Palette[i]);
-                if (i == chosen) MenuRows.Frame(r, MenuRows.Yellow);
-                else if (hot) MenuRows.Frame(r, MenuRows.Hover);
-                if (MenuRows.Click(r) && i != chosen) { _colourCfg.Value = i; chosen = i; }
-                sx += sw + gap;
+                MenuRows.Fill(r, Palette[i]);
+                bool hot = i != chosen && MenuRows.Hot(r);
+                if (i == chosen) { Rect f = new Rect(r.x - 3.5f, r.y - 3.5f, sw + 7f, sw + 7f); MenuRows.Frame(f, MenuRows.White); MenuRows.Frame(new Rect(f.x + MenuRows.Px, f.y + MenuRows.Px, f.width - 2f * MenuRows.Px, f.height - 2f * MenuRows.Px), MenuRows.White); }
+                else if (hot) MenuRows.Frame(new Rect(r.x - 3.5f, r.y - 3.5f, sw + 7f, sw + 7f), MenuRows.Hover);
+                if (MenuRows.Click(r) && i != chosen)
+                {
+                    _colourCfg.Value = i;
+                    chosen = i;
+                    Ctx.Log.LogInfo("Paint: colour " + i + " picked (Settings).");
+                }
+                sx += sw + sgap;
+            }
+            y += k.H;
+            // Size: a slider and its typed number, in metres (the mock's 0.10); one write when let go
+            float set;
+            if (MenuRows.SliderRow(x, ref y, cw, k, SizeLabel, Size, PaintSet.MinSize, 0.5f, PaintSet.MaxSize, 0.01f, 2, false, out set))
+            {
+                _sizeCfg.Value = PaintSet.ClampSize(set);
+                Ctx.Log.LogInfo("Paint: size " + SizeText(Size) + " (Settings).");
+            }
+
+            // MARKS: the picked spot's paint (or this session's, with no spot), its dots, CLEAR
+            y = MenuRows.Band(x, y, cw, MarksHead, MenuRows.BandGap);
+            MenuRows.RowLine(x, y, cw);
+            float aw = MenuRows.ActionWidth(ClearText, k.Value);
+            float room = cw - aw - 24f;
+            float nw = Mathf.Min(MenuRows.Width(_spotShown, k.Label, false), room * 0.6f);
+            MenuRows.Text(new Rect(x, y, nw + 2f, k.H), _spotShown, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
+            MenuRows.Text(new Rect(x + nw + 12f, y + 1f, Mathf.Max(0f, room - nw - 12f), k.H), _dotsTag, MenuRows.BandSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);
+            bool can = Current.Count > 0 && _settings != null;
+            if (MenuRows.Action(new Rect(x + cw - MenuRows.Inset - aw, y, aw, k.H), ClearText, k.Value, can, TextAnchor.MiddleRight))
+            {
+                int n = Current.Count;
+                string what = n + (n == 1 ? " dot" : " dots") + (_spotId != null ? " of " + _spotName : ", until the game closes");
+                _settings.Ask("Clear the paint?", what, "CLEAR", Clear);
             }
             y += k.H;
 
-            // Size: steps, so a click writes the config once (no slider drag); - n + as bare marks.
-            int step = EditRowsStep(ref y, x, w, k);
-            if (step != 0) StepSize(step);
-
-            y = MenuRows.Band(x, y, w, PaintHead, MenuRows.BandGap);
-            if (MenuRows.ActionRow(x, ref y, w, k, UndoRowText, UndoText, true))
-            {
-                _message.text = Undo(true);
-                _messageAt = 1;
-            }
-            bool armed = Time.unscaledTime - _clearArmedAt < 4f;
-            if (MenuRows.ActionRow(x, ref y, w, k, armed ? ClearConfirmText : ClearRowText, armed ? SureText : ClearText, true))
-            {
-                if (armed)
-                {
-                    _clearArmedAt = -100f;
-                    _message.text = Clear();
-                }
-                else
-                {
-                    _clearArmedAt = Time.unscaledTime;
-                    _message.text = Current.Count > 0
-                        ? "This removes all " + Current.Count + " dot(s) " + (_spotId != null ? "of this spot" : "of this session") + "."
-                        : "No paint to clear.";
-                }
-                _messageAt = 1;
-            }
-            if (_messageAt == 1 && _message.text.Length > 0) y += UiText.Draw(x, y + 2f, w, _message) + 4f;
-            y += UiText.DrawDim(x, y + 6f, w, _where) + 10f;
-            y += UiText.DrawDim(x, y, w, SavedNote) + 6f;
-            return y;
+            // PREVIEW: at the right of the rows when it fits, under them otherwise
+            float px = beside ? x + cw + MenuRows.ColGap : x;
+            float pw = beside ? Mathf.Min(PreviewW, area.width - cw - MenuRows.ColGap) : cw;
+            float py = beside ? top : y;
+            py = MenuRows.Band(px, py, pw, PreviewHead, beside ? 0f : MenuRows.BandGap);
+            DrawPreview(new Rect(px, py, pw, PreviewH));
+            return Mathf.Max(y, py + PreviewH);
         }
 
-        private static readonly GUIContent Minus = new GUIContent("-"), Plus = new GUIContent("+");
+        private static readonly Color PreviewBg = new Color(0.051f, 0.059f, 0.051f, 1f);
+        private static readonly Color PreviewGround = new Color(0.078f, 0.094f, 0.078f, 1f);
 
-        // The size row: the label, - n + at the right.
-        private int EditRowsStep(ref float y, float x, float w, RowLook k)
+        // The preview: a dark box, the mock's ground, a stroke in the picked colour at the
+        // picked width (the mock's 9 px at 0.10 m). Fills only: nothing allocates.
+        private void DrawPreview(Rect r)
         {
-            const float bw = 18f, vw = 40f;
-            float bx = x + w - MenuRows.Inset - bw * 2f - vw;
-            MenuRows.RowLine(x, y, w);
-            MenuRows.Text(new Rect(x, y, bx - x - 8f, k.H), SizeRowText, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
-            int step = 0;
-            if (MenuRows.Action(new Rect(bx, y, bw, k.H), Minus, k.Label, Size > Sizes[0], TextAnchor.MiddleCenter)) step = -1;
-            MenuRows.Text(new Rect(bx + bw, y, vw, k.H), _sizeLabel, k.Value, TextAnchor.MiddleCenter, MenuRows.White, true);
-            if (MenuRows.Action(new Rect(bx + bw + vw, y, bw, k.H), Plus, k.Label, Size < Sizes[Sizes.Length - 1], TextAnchor.MiddleCenter)) step = 1;
-            y += k.H;
-            return step;
-        }
-
-        private void StepSize(int dir)
-        {
-            float now = Size;
-            int at = 0;
-            for (int i = 0; i < Sizes.Length; i++)
-                if (Mathf.Abs(Sizes[i] - now) < Mathf.Abs(Sizes[at] - now)) at = i;
-            at = Mathf.Clamp(at + dir, 0, Sizes.Length - 1);
-            if (Sizes[at] != _sizeCfg.Value) _sizeCfg.Value = Sizes[at];
+            if (!MenuRows.Repaint) { BlockFrame.Note(r); return; }
+            MenuRows.Fill(r, PreviewBg);
+            MenuRows.Frame(r, MenuRows.Line);
+            // the ground: a trapezoid from the box's bottom edge to 30 % down, in strips
+            const int strips = 24;
+            float gTop = r.y + r.height * 0.3f, gH = r.yMax - gTop;
+            for (int i = 0; i < strips; i++)
+            {
+                float f0 = i / (float)strips, sy = gTop + gH * f0;
+                float half = Mathf.Lerp(105f / 472f, 0.5f, f0 + 0.5f / strips) * r.width;
+                float cx = r.x + r.width * (235f / 472f);
+                MenuRows.Fill(new Rect(cx - half, sy, half * 2f, gH / strips + 0.5f), PreviewGround);
+            }
+            float d = Mathf.Clamp(Size * 90f * (r.width / 472f), 1.5f, r.height * 0.3f);
+            Color c = Palette[Colour];
+            c.a = 1f;
+            Vector2 last = Vector2.zero;
+            for (int i = 0; i < Stroke.Length; i++)
+            {
+                Vector2 p = new Vector2(r.x + Stroke[i].x * r.width, r.y + Stroke[i].y * r.height);
+                // between the points too, so a thin stroke stays a line
+                if (i > 0)
+                {
+                    int steps = Mathf.Clamp(Mathf.CeilToInt(Vector2.Distance(last, p) / Mathf.Max(1f, d * 0.4f)), 1, 12);
+                    for (int s = 1; s <= steps; s++)
+                    {
+                        Vector2 q = Vector2.Lerp(last, p, s / (float)steps);
+                        MenuRows.Fill(new Rect(q.x - d * 0.5f, q.y - d * 0.5f, d, d), c);
+                    }
+                }
+                else MenuRows.Fill(new Rect(p.x - d * 0.5f, p.y - d * 0.5f, d, d), c);
+                last = p;
+            }
         }
     }
 }

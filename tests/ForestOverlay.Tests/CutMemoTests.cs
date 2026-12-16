@@ -74,5 +74,18 @@ namespace ForestOverlay.Tests
             m.Update(null, 100f, 16, Width);
             Assert.Equal("", m.Text);
         }
+    
+        [Fact]
+        public void ANameWithNoRoomForAnEllipsisFallsBackToItsWord()
+        {
+            // T-0781 (T-0773's accept): the Runs board's runner-name filter, OWN RUNS
+            CutMemo m = new CutMemo();
+            m.Update("SOMEONE", 20f, 10, Width, "OWN RUNS");
+            Assert.Equal("OWN RUNS", m.Text);
+            m.Update("SOMEONE", 50f, 10, Width, "OWN RUNS");
+            Assert.Equal("SO...", m.Text);
+            m.Update("SOMEONE", 100f, 10, Width, "OWN RUNS");
+            Assert.Equal("SOMEONE", m.Text);
+        }
     }
 }

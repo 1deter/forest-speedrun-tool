@@ -12,7 +12,7 @@ namespace ForestOverlay.Modules
     // pages, and says it with the design, not with words*).
     //
     // A row of pages under the tab row: KEYS, KEY REMAPS, GENERAL; the
-    // practice file adds PERFORMANCE, LOADS, PAINT (its parts). No HUD page
+    // practice file adds GAME, PAINT (T-0781), PERFORMANCE, LOADS (its parts). No HUD page
     // (Edit HUD holds the HUD) and no theme (no themes in 1.0).
     //
     // Drawn from the kit (Core/MenuRows.Kit, T-0773; the closing review's
@@ -82,7 +82,7 @@ namespace ForestOverlay.Modules
             get
             {
                 HotkeyMap.Binding a = Host != null ? Host.Hotkeys.AwaitingRebind : null;
-                return _deleteOpen || _edit != EditNone || (a != null && ListOf(a.Id) == 0)
+                return _deleteOpen || _askOpen || _edit != EditNone || (a != null && ListOf(a.Id) == 0)
                     || (_page == SettingsPages.Controls && _controls != null && _controls.AddOpen);
             }
         }
@@ -98,6 +98,7 @@ namespace ForestOverlay.Modules
                 return;
             }
             if (_deleteOpen) { CloseDelete(); return; }
+            if (_askOpen) { CloseAsk(); return; }
             CancelEdit();
         }
 
@@ -109,13 +110,14 @@ namespace ForestOverlay.Modules
             HotkeyMap map = Host.Hotkeys;
             if (map.AwaitingRebind != null && ListOf(map.AwaitingRebind.Id) == 0) CaptureKey(map, false, false);
             if (_edit != EditNone) TypeKeys();
+            if (_askOpen) AskKeys();
         }
 
         private void TickPages()
         {
-            if (_edit != EditNone || _deleteOpen)
+            if (_edit != EditNone || _deleteOpen || _askOpen)
             {
-                if (!TabShowing) { CancelEdit(); _deleteOpen = false; _caret.Cancel(); }
+                if (!TabShowing) { CancelEdit(); _deleteOpen = false; _caret.Cancel(); if (_askOpen) CloseAsk(); }
                 else Host.Hotkeys.HoldTyping();   // no hotkey fires on a typed letter
             }
             if (!TabShowing) return;
@@ -193,9 +195,10 @@ namespace ForestOverlay.Modules
             _pageOn[SettingsPages.Loads] = Ctx.SettingsParts.Get("settings.loads") != null;
             _pageOn[SettingsPages.Paint] = Ctx.SettingsParts.Get("settings.paint") != null;
             _pageOn[SettingsPages.Deaths] = _deaths != null;
+            _pageOn[SettingsPages.Game] = Ctx.SettingsParts.Get("settings.game") != null;
             if (!_pageOn[_page]) _page = SettingsPages.Keys;
 
-            bool box = _deleteOpen;
+            bool box = _deleteOpen || _askOpen;
             bool was = GUI.enabled;
             if (box) GUI.enabled = false;
             DrawPageRow(w, map);
@@ -220,11 +223,14 @@ namespace ForestOverlay.Modules
                 case SettingsPages.Controls: y = _controls.DrawSettings(0f, y, Mathf.Min(w, ColW)) + 6f; break;
                 case SettingsPages.Performance: y = Ctx.SettingsParts.Get("settings.perf")(y, Mathf.Min(w, ColW)) + 6f; break;
                 case SettingsPages.Loads:
+                    float y0 = y;
                     y = Ctx.SettingsParts.Get("settings.loads")(y, Mathf.Min(w, ColW));
-                    if (_fixes != null) y = _fixes.DrawOptions(0f, y, Mathf.Min(w, ColW));
+                    if (_fixes != null) y = _fixes.DrawOptions(0f, y, Mathf.Min(w, ColW), y == y0);
                     y += 6f;
                     break;
-                case SettingsPages.Paint: y = Ctx.SettingsParts.Get("settings.paint")(y, Mathf.Min(w, ColW)) + 6f; break;
+                case SettingsPages.Game: y = Ctx.SettingsParts.Get("settings.game")(y, Mathf.Min(w, ColW)) + 6f; break;
+                // PAINT takes the page's width: its PREVIEW is a column at the right when there is room
+                case SettingsPages.Paint: y = Ctx.SettingsParts.Get("settings.paint")(y, w) + 6f; break;
                 case SettingsPages.Deaths: y = _deaths.DrawSettingsPage(y, Mathf.Min(w, ColW)) + 6f; break;
             }
             // KEYS ends on a whole row; another page keeps its 8 below
@@ -238,7 +244,8 @@ namespace ForestOverlay.Modules
             WinPx.EndGroup();
             GUI.enabled = was;
 
-            if (box) DrawDeleteBox(fullW, h);
+            if (_deleteOpen) DrawDeleteBox(fullW, h);
+            else if (_askOpen) DrawAskBox(fullW, h);
         }
 
         private static readonly GUIContent ResetAllText = new GUIContent("RESET ALL KEYS");
@@ -759,6 +766,80 @@ namespace ForestOverlay.Modules
             MenuRows.Text(new Rect(del.x + ew + 12f, y, dw + 2f, 26f), DeleteText, 15, TextAnchor.MiddleLeft, dt, false);
             if (ready && MenuRows.Click(del)) { DeleteNow(); return; }
             // a click in the box that hits nothing is the box's
+            Event e = Event.current;
+            if (e != null && e.type == EventType.MouseDown && box.Contains(WinPx.Mouse)) e.Use();
+        }
+
+        // --- a removal asks first: one box for every page (T-0781; mock T-0712-practice-settings
+        // clear: "CLEAR asks in the same box as every other removal") ---
+
+        private bool _askOpen;
+        private readonly GUIContent _askTitle = new GUIContent(""), _askWhat = new GUIContent(""), _askAction = new GUIContent("");
+        private System.Action _askYes;
+
+        /// Asks before a removal: the question, what goes (grey), ESC BACK at the left and
+        /// ENTER + `action` at the right in yellow; Enter or a click on it calls `yes`.
+        public void Ask(string title, string what, string action, System.Action yes)
+        {
+            if (_edit != EditNone) CommitEdit();
+            MenuRows.CancelTyping();
+            _askTitle.text = title ?? "";
+            _askWhat.text = what ?? "";
+            _askAction.text = (action ?? "").ToUpperInvariant();
+            _askYes = yes;
+            _askOpen = true;
+            Ctx.Log.LogInfo("Settings: asked '" + _askTitle.text + "' (" + _askWhat.text + ").");
+        }
+
+        private void CloseAsk()
+        {
+            _askOpen = false;
+            _askYes = null;
+            Ctx.Log.LogInfo("Settings: '" + _askTitle.text + "' answered BACK, nothing removed.");
+        }
+
+        private void AskNow()
+        {
+            System.Action yes = _askYes;
+            _askOpen = false;
+            _askYes = null;
+            if (yes != null) yes();   // logs itself
+        }
+
+        private void AskKeys()
+        {
+            Event e = Event.current;
+            if (e == null || e.type != EventType.KeyDown) return;
+            if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) { e.Use(); AskNow(); }
+        }
+
+        private void DrawAskBox(float w, float h)
+        {
+            MenuRows.Fill(new Rect(0f, 0f, w, h), new Color(0f, 0f, 0f, 0.72f));
+            // the mock's 600 x (26 + 24 + 8 + 17 + 26 + 18 + 26) px box at 1080, x 0.74
+            float bw = Mathf.Min(444f, w - 20f), padX = 22f, padY = 19f, iw = bw - padX * 2f;
+            float whatH = WinPx.CalcHeight(MenuRows.Wrap(13), _askWhat, iw);
+            float bh = padY + 22f + 6f + whatH + 19f + 18f + padY;
+            Rect box = new Rect(Mathf.Floor((w - bw) * 0.5f), Mathf.Floor(Mathf.Max(BodyTop, (h - bh) * 0.4f)), bw, bh);
+            MenuRows.Fill(box, MenuRows.BoxBg);
+            MenuRows.Frame(box, MenuRows.BoxEdge);
+            float x = box.x + padX, y = box.y + padY;
+            MenuRows.Text(new Rect(x, y, iw, 22f), _askTitle, 18, TextAnchor.MiddleLeft, MenuRows.White, false);
+            y += 22f + 6f;
+            Color dim = MenuRows.Grey;
+            Color was = GUI.color;
+            GUI.color = new Color(dim.r, dim.g, dim.b, dim.a * was.a);
+            WinPx.Label(new Rect(x, y, iw, whatH), _askWhat, MenuRows.Wrap(13));
+            GUI.color = was;
+            y += whatH + 19f;
+
+            if (MenuRows.EscWord(x, y + 9f, BackText, 13)) { CloseAsk(); return; }
+            float ew = MenuRows.Width(EnterText, MenuRows.CapSize, false) + 12f, aw = MenuRows.Width(_askAction, 13, false);
+            Rect yes = new Rect(x + iw - ew - 10f - aw - 2f, y, ew + 10f + aw + 2f, 18f);
+            Color t = MenuRows.Hot(yes) ? MenuRows.Hover : MenuRows.Yellow;
+            MenuRows.KeyCap(yes.x, y + 9f, EnterText, t, MenuRows.CapSize);
+            MenuRows.Text(new Rect(yes.x + ew + 10f, y, aw + 2f, 18f), _askAction, 13, TextAnchor.MiddleLeft, t, false);
+            if (MenuRows.Click(yes)) { AskNow(); return; }
             Event e = Event.current;
             if (e != null && e.type == EventType.MouseDown && box.Contains(WinPx.Mouse)) e.Use();
         }

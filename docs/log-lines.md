@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-281 prefixes from 1274 log calls.
+281 prefixes from 1284 log calls.
 
 ## `ActionRecorder`
 
@@ -1002,6 +1002,9 @@ Meaning: Runner-set item carry caps (practice mod) and a run category's caps.
 Written by InventoryToolsModule.cs; info / warning.
 
 - info `Item caps: <..> (<ItemCapPatch.Status>).`
+- info `Item caps: <..> set to <cap> (Settings).`
+- info `Item caps: added <name> at <cap> (Settings).`
+- info `Item caps: removed <name> - the game's cap again (Settings).`
 - info `Item caps: the run's category <key> - <..>.`
 - warning `Item caps: the run's category <key> names items the game does not have: <..>.`
 
@@ -1442,11 +1445,13 @@ Written by PaintModule.cs; info / warning.
 
 - info `Paint: <recovered> (<path>)`
 - info `Paint: cleared <n> dot(s) - <..>`
+- info `Paint: colour <i> picked (Settings).`
 - warning `Paint: could not read <path>: <ex.Message>`
 - warning `Paint: could not read the drawn surface (<why>), aiming at colliders`
 - warning `Paint: could not save <path>: <ex.Message>`
 - info `Paint: erased <_erased> dot(s) - <..> (<Current.Count> left)`
 - info `Paint: loaded <set.Count> dot(s) for spot '<id>'<..>`
+- info `Paint: size <..> (Settings).`
 - info `Paint: stroke of <dots> dot(s), colour <Colour>, size <..>, <_onSurface> on the drawn surface (<_onCollider> on its collider) - <..> (<set.Count> in all)`
 - info `Paint: undid a stroke of <n> dot(s) - <..> (<Current.Count> left)`
 
@@ -2390,11 +2395,16 @@ Written by BepLog.cs, SegmentLibrary.cs; info / warning.
 ## `Settings`
 
 Meaning: The runner reset the keys or the HUD values in Settings (after its Sure?), reset or unbound one key, rebound a key (with the key it also clashes with) or cancelled a rebind (T-0260); once, a config still on the old default theme moved to the mockup's look (`theme warm -> mockup`, T-0593).
-Written by MainWindowModule.cs, SettingsModule.Pages.cs, SettingsModule.cs; info.
+Written by InventoryToolsModule.cs, MainWindowModule.cs, SavestateModule.cs, SettingsModule.Pages.cs, SettingsModule.cs; info.
 
+- info `Settings: <what> <..> (GAME).`
+- info `Settings: logs in the inventory hold <v> (GAME).`
 - info `Settings: first-start box answered (<by>)<..>.`
+- info `Settings: killed enemies after a restore <..> (GAME).`
+- info `Settings: '<_askTitle.text>' answered BACK, nothing removed.`
 - info `Settings: KEYS opened at '<id>' from a key cap.`
 - info `Settings: all keys reset to their defaults.`
+- info `Settings: asked '<_askTitle.text>' (<_askWhat.text>).`
 - info `Settings: check for updates at startup <..>.`
 - info `Settings: delete my runs box closed, nothing deleted.`
 - info `Settings: delete my runs box opened.`

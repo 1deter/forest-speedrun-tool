@@ -19,6 +19,12 @@ namespace ForestOverlay.Data
         /// one of text / room / key moved; true when Text changed.
         public bool Update(string text, float room, int key, Func<string, float> width)
         {
+            return Update(text, room, key, width, null);
+        }
+
+        /// As Update; when even the cut does not fit the room, `fallback` (null: the cut).
+        public bool Update(string text, float room, int key, Func<string, float> width, string fallback)
+        {
             if (ReferenceEquals(text, _for) && room == _room && key == _key) return false;
             if (string.Equals(text, _for, StringComparison.Ordinal) && room == _room && key == _key)
             {
@@ -28,7 +34,7 @@ namespace ForestOverlay.Data
             _for = text;
             _room = room;
             _key = key;
-            string cut = TextCut.Ellipsis(text ?? "", room, width);
+            string cut = fallback != null ? TextCut.EllipsisOr(text ?? "", room, width, fallback) : TextCut.Ellipsis(text ?? "", room, width);
             bool changed = !string.Equals(cut, Text, StringComparison.Ordinal);
             Text = cut;
             return changed;

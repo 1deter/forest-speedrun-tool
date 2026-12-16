@@ -266,10 +266,11 @@ namespace ForestOverlay.Modules
             Rect band = new Rect(0f, HeadBandY, lw, MenuRows.BandH);
             MenuRows.PaintBand(band, BoardHead, -1, false);
             int picked = Array.IndexOf(FilterViews, _view);
-            // the runner's name is cut with "..." to the room the band leaves it, never over BOARD
+            // the runner's name is cut with "..." to the room the band leaves it, never over BOARD;
+            // a room smaller than a letter and its ellipsis falls back to OWN RUNS (T-0781)
             if (_ownRoomW != lw) { _ownRoomW = lw; _ownRoom = Mathf.Floor(MenuRows.BandWordRoom(band, BoardHead, FilterWords, 2)); }
             if (_ownMeasure == null) _ownMeasure = OwnWordWidth;
-            _ownCut.Update(FilterNames[2], _ownRoom, Mathf.RoundToInt(WinPx.K * 100f), _ownMeasure);
+            _ownCut.Update(FilterNames[2], _ownRoom, Mathf.RoundToInt(WinPx.K * 100f), _ownMeasure, OwnRunsWord);
             FilterWords[2].text = _ownCut.Text;
             int fi = MenuRows.BandWords(band, FilterWords, picked);
             if (fi >= 0 && fi != picked) SetView(FilterViews[fi], cat);

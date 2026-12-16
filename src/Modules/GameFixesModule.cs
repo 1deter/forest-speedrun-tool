@@ -98,10 +98,13 @@ namespace ForestOverlay.Modules
 
         // Drawn by the Settings tab's Loads and savestates fold, after
         // Savestate's own toggle (T-0226).
-        public float DrawOptions(float x, float y, float w)
+        public float DrawOptions(float x, float y, float w) { return DrawOptions(x, y, w, false); }
+
+        /// `first`: the page's first heading (no ground above it).
+        public float DrawOptions(float x, float y, float w, bool first)
         {
             // The load leak: what each load leaves behind (the kit's band and tick rows, T-0773).
-            y = MenuRows.Band(x, y, w, LoadFixesHead, MenuRows.BandGap);
+            y = MenuRows.Band(x, y, w, LoadFixesHead, first ? 0f : MenuRows.BandGap);
             if (MenuRows.TickRow(x, ref y, w, MenuRows.PageRow, ThreadsText, _threadsFix.Value))
             {
                 bool fix = !_threadsFix.Value;

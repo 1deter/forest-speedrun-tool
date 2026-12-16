@@ -124,6 +124,7 @@ namespace ForestOverlay.Modules
             base.Initialise(ctx);
             ctx.StartStates = this;   // T-0470: the upload's start-state resend
             ctx.SettingsParts.Register("settings.loads", LoadsFold);
+            ctx.SettingsParts.Register("settings.enemies", EnemiesRow);   // Settings > GAME's WORLD row (T-0781)
             _bridge = new SavestateBridge(ctx.Log);
             _gameSave = new GameSave(ctx.Log);
             _keeper = new PickupKeeper(ctx.Log);
@@ -2852,23 +2853,25 @@ namespace ForestOverlay.Modules
         }
 
         // The Settings tab's Loads fold (Core/SettingsParts); it adds the game fixes' options below.
-        private float LoadsFold(float y, float w) { return DrawOptions(0f, y, w); }
+        // The LOADS page is the practice file's (its load fixes, drawn by GameFixesModule); the
+        // enemies row went to GAME (T-0781), so this part draws nothing of its own.
+        private float LoadsFold(float y, float w) { return y; }
 
         // ------------------------------------------------------------------
-        private static readonly GUIContent SavestatesHead = new GUIContent("SAVESTATES");
-        private static readonly GUIContent RespawnText = new GUIContent("Put enemies back after a restore");
-        private static readonly GUIContent RespawnNote = new GUIContent("The captured enemies respawn and the bodies are cleared.");
+        // Settings > GAME, WORLD (T-0781, mock T-0712-practice-settings GAME): what the
+        // setting does - killed enemies come back after an in-place restore, or stay dead.
+        private static readonly GUIContent EnemiesText = new GUIContent("Killed enemies after a restore");
+        private static readonly GUIContent[] EnemiesWords = { new GUIContent("RESPAWN"), new GUIContent("STAY DEAD") };
 
-        // Drawn by the Settings tab's Loads and savestates fold (the
-        // Savestates tab is gone since v0.24.106; T-0226 moved these out of
-        // Debug views).
-        public float DrawOptions(float x, float y, float w)
+        private float EnemiesRow(float y, float w)
         {
-            // the kit (T-0773): a band, a plain tick row, what it does under it
-            y = MenuRows.Band(x, y, w, SavestatesHead, 0f);
-            if (MenuRows.TickRow(x, ref y, w, MenuRows.PageRow, RespawnText, _respawnEnemies.Value))
-                _respawnEnemies.Value = !_respawnEnemies.Value;
-            y += UiText.DrawDim(x, y + 2f, w, RespawnNote) + 6f;
+            int picked = _respawnEnemies.Value ? 0 : 1;
+            int a = MenuRows.Choice(0f, ref y, w, MenuRows.PageRow, EnemiesText, EnemiesWords, picked, false);
+            if (a >= 0 && a != picked)
+            {
+                _respawnEnemies.Value = a == 0;
+                Ctx.Log.LogInfo("Settings: killed enemies after a restore " + (a == 0 ? "respawn" : "stay dead") + " (GAME).");
+            }
             return y;
         }
 
