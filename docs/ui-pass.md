@@ -183,7 +183,7 @@ Delta value; docs/areas/plugin-concepts.md *The live delta*).
 |---|---|---|
 | 3.1 The mode itself: dragging values and panels, corner snaps, the key list (`Core/HudWidgets`) | build. The picked element in a dashed accent frame sized from any edge or corner, the others with no frame (mock rev 3b: no resize square); SAMPLE numbers when it has nothing to show | T-0743, `docs/mocks/T-0712-edithud.html` rev 1b; I-0031, T-0581, T-0586 |
 | 3.2 The side list: Timer, Finish screen, Values, Inputs (`Core/HudWidgets.Pages`) | build. A narrow list at the left, to the right while the picked element is under it | T-0743 |
-| 3.3 Profiles (`Core/HudWidgets.Profiles`) | build. Behind the profile row: the profiles, New / Duplicate / Rename / Delete / Reset | T-0743 |
+| 3.3 Profiles (`Core/HudWidgets.Profiles`) | build. The profile row opens in place into the other profiles; NEW / DUPLICATE / RENAME / RESET / DELETE apart under it as bare capitals (T-0774) | T-0743, T-0774 |
 | 3.4 Panel options: splits options, results options, input tiles | build: the Timer and Finish screen pages, a value's page (T-0743); the Inputs page with raw keys is T-0746 (today's tiles editor until then) | T-0743, T-0746; I-0066, I-0062, T-0356 |
 
 The author's direction for system 3 (2026-12-13, an idea to mock, not
