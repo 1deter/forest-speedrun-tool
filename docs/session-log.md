@@ -2,6 +2,19 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-16 (merge thread, batch 11)
+
+- **2026-12-16 (project mode: merge thread, batches 1-10; v0.24.470 and
+  .461-.469 released, pre-release, .442-.470 wait for the promote):** checked
+  cloud PRs merge in batches (one site deploy + one release each; tags
+  pushed from the PC, standing go; post-release smoke by the tester).
+  Batch 10 shipped the UI pass builds: Edit HUD list and Inputs (T-0743,
+  T-0746), Settings pages and free timer (T-0748, T-0749, T-0755), the
+  100% tab (T-0752), Updates tab (T-0760), notices (T-0761), fresh slate
+  and placed values (T-0756..0758), README (T-0764). Parked for the
+  author: see docs/tasks.md. Next: the coordinator's next runs;
+  docs/areas/cloud.md for project mode.
+
 ## Moved out 2026-12-16 (merge thread, batch 10)
 
 - **2026-12-13 (project mode: merge thread, batches 1-9; v0.24.469 and
