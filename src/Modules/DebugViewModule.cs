@@ -141,8 +141,9 @@ namespace ForestOverlay.Modules
 #if DEV
         private AreaKeeper _areas;   // the aerial capture's moves
 #endif
-        private Vector2 _scroll;
-        private float _contentHeight = 600f;
+        // The tab scrolls by whole rows, the flat bar at its right (Core/BlockFrame, T-0775).
+        private readonly BlockFrame _frame = new BlockFrame();
+        private const int BarId = 0x5e7b;
 
         public override void Initialise(ModuleContext ctx)
         {
@@ -573,9 +574,7 @@ namespace ForestOverlay.Modules
 
         public override void DrawTab(Rect area)
         {
-            float w = area.width - 20f;
-            Rect content = new Rect(0, 0, w, _contentHeight);
-            _scroll = WinPx.BeginScrollView(area, _scroll, content);
+            float w = _frame.Begin(BarId, area, MenuRows.Black);
 
             float y = 4f;
 
@@ -664,8 +663,7 @@ namespace ForestOverlay.Modules
             y += UiText.Draw(12, y, w - 24, "The body is held still while it is on.");
             y += UiText.Draw(12, y, w - 24, "Boxes, spheres, capsules and meshes show their real shape (a convex mesh collides as its hull); a mesh that cannot be drawn, or past the draw budget, shows its bounds.") + 4f;
 
-            _contentHeight = y;
-            WinPx.EndScrollView();
+            _frame.End(y);
         }
 
         // --- drawn by the Settings tab's Performance fold ---------------------
