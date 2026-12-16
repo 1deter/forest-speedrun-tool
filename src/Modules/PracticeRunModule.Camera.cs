@@ -32,8 +32,9 @@ namespace ForestOverlay.Modules
     //                 with no look track: where it moved, level)
     //   trajectory    side-on, framing the next 4 / last 2 s of the path,
     //                 the framed stretch drawn white - for boosts / ziplines
-    //   free          the runner flies it (W A S D, Q / E, Shift / Ctrl,
-    //                 the right mouse button held to look; T-0344)
+    //   free          the runner flies it on FLY's keys (Settings > KEYS;
+    //                 by default W A S D, Q / E, Shift / Ctrl, the right
+    //                 mouse button held to look; T-0344, T-0776)
     // The player is held while it is on (HoldsPlayer: LockView + the game's
     // input map, gotcha 1). It ends on Esc, its key, the tab's button,
     // run mode, a new run starting, or the camera torn down by a load.
@@ -110,12 +111,8 @@ namespace ForestOverlay.Modules
 
         private static readonly GUIContent CameraHeading = new GUIContent(
             "Replay camera - Experimental, a practice view (it holds you still while it plays):");
-        private static readonly GUIContent CameraHelp = new GUIContent(
-            "Plays the comparison run back and follows its ghost (a recording of your own: Recordings, above). Close this window to use the keys: Space play / pause, " +
-            "Left / Right 1 s back / on (Shift 5 s), , and . one frame while paused, Up / Down faster / slower, " +
-            "1 chase, 2 first person, 3 trajectory, 4 free (V cycles), R from the start, Esc stops. " +
-            "Free: W A S D fly, Q / E down / up, Shift faster, hold the right mouse button to look. " +
-            "First person shows where the runner looked, with their arms and held item, for runs recorded from this version on; older runs face where they moved.");
+        // The help names the bound keys (T-0776): built with the bar's key line (SyncBarHint), on a change.
+        private readonly GUIContent _cameraHelp = new GUIContent("");
 
         public override bool HoldsPlayer { get { return _camOn; } }
 
@@ -222,7 +219,10 @@ namespace ForestOverlay.Modules
                             src.Looks.Count + " look sample(s), " + src.Samples.Count + " position(s), view " +
                             ReplayCamera.Label(_camView) + ". " + _replayCam.LastReport + ".");
             if (Host == null || !Host.AnyPanelOpen())
-                Ctx.Notice.Show("Replay camera: click the bar at the bottom, or Space play / pause, Left / Right seek, Esc stops.", 7f);
+            {
+                SyncBarHint();
+                Ctx.Notice.Show(ReplayBar.Notice(_hintReplay), 7f);   // the bound keys, built once per start
+            }
             TickReplayCamera();
         }
 
@@ -296,8 +296,11 @@ namespace ForestOverlay.Modules
             {
                 if (Input.GetKeyDown(KeyCode.Escape)) { EndReplayCamera("Esc"); return; }
                 // The replay owns its keys while it plays, and flying's in the free view (Data/KeyModes).
-                Host.Hotkeys.HoldMode(KeyModes.Replay);
-                if (free) Host.Hotkeys.HoldMode(KeyModes.Fly);
+                if (Host != null)
+                {
+                    Host.Hotkeys.HoldMode(KeyModes.Replay);
+                    if (free) Host.Hotkeys.HoldMode(KeyModes.Fly);
+                }
                 ReadCameraKeys();
                 free = _camView == ReplayView.Free;
             }
@@ -543,7 +546,8 @@ namespace ForestOverlay.Modules
                 y += 26f;
             }
             if (_camStatusText.text.Length > 0) y += UiText.Draw(0, y, w, _camStatusText);
-            y += UiText.Draw(0, y, w, CameraHelp);
+            SyncBarHint();   // reference checks only: rebuilds the help when a bind changed
+            y += UiText.Draw(0, y, w, _cameraHelp);
             return y + 6f;
         }
 

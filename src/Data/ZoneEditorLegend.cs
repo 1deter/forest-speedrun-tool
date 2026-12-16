@@ -7,15 +7,16 @@ namespace ForestOverlay.Data
     // The zone editor's on-screen legend (T-0521): one row per action - a
     // key cap and one or two words - and one status line (what the next
     // box becomes, the grid). The words live here, pure and tested; the
-    // module only draws them. Enter and Esc both leave with the zones
-    // kept (every box is saved as it is placed).
+    // module only draws them. Done (Enter, a bind) and Esc both leave with
+    // the zones kept (every box is saved as it is placed). The turn and zone
+    // rows show both directions on one cap ("Shift + Tab / Tab", T-0776).
     // ------------------------------------------------------------------
     public static class ZoneEditorLegend
     {
         /// The rows, top to bottom. The first (the mouse button) changes
         /// with the step: <see cref="ClickAction"/>.
-        public static readonly string[] Keys = { "LMB", "R", "G", "Tab", "Backspace", "Del", "WASD", "Enter" };
-        public static readonly string[] Actions = { "", "Turn grid", "Grid size", "Next zone", "Undo click", "Delete zone", "Fly", "Done" };
+        public static readonly string[] Keys = { "LMB", "Shift + R / R", "G", "Shift + Tab / Tab", "Backspace", "Del", "WASD", "Enter" };
+        public static readonly string[] Actions = { "", "Turn grid", "Grid size", "Zone back / next", "Undo click", "Delete zone", "Fly", "Done" };
 
         /// The WASD row: FLY's four move keys (T-0776).
         public const int FlyRow = 6;
@@ -36,14 +37,47 @@ namespace ForestOverlay.Data
             return name;
         }
 
+        /// A row with two directions on one cap: "Shift + Tab / Tab" (back, then on);
+        /// an unbound side reads "-", both unbound one "-".
+        public static string PairCap(string back, string on)
+        {
+            string a = CapText(back), b = CapText(on);
+            if (a == "-" && b == "-") return "-";
+            return a + " / " + b;
+        }
+
         /// The fly row's cap from FLY's forward, left, back and right keys: one
-        /// letter each run together ("WASD"), else the names apart.
+        /// letter each run together ("WASD"), else the names apart ("W - S D"
+        /// with one unbound); none bound, one "-".
         public static string FlyCap(string forward, string left, string back, string right)
         {
             string f = CapText(forward), l = CapText(left), b = CapText(back), r = CapText(right);
-            if (f.Length == 1 && l.Length == 1 && b.Length == 1 && r.Length == 1) return f + l + b + r;
+            int unbound = (f == "-" ? 1 : 0) + (l == "-" ? 1 : 0) + (b == "-" ? 1 : 0) + (r == "-" ? 1 : 0);
+            if (unbound == 4) return "-";
+            if (unbound == 0 && f.Length == 1 && l.Length == 1 && b.Length == 1 && r.Length == 1) return f + l + b + r;
             return f + " " + l + " " + b + " " + r;
         }
+
+        /// Views' freecam key list (T-0776 review, I-0179): "Freecam keys: WASD move, Q / E down / up,
+        /// Left Shift fast, Left Ctrl slow" - a list, not a sentence. A part with no key bound is left
+        /// out (an unbound key beside a bound one reads "-"); none bound at all: "Freecam keys: unbound".
+        public static string FlyList(string forward, string left, string back, string right,
+                                     string down, string up, string fast, string slow)
+        {
+            string s = "";
+            if (Any(forward, left, back, right)) s = Part(s, FlyCap(forward, left, back, right) + " move");
+            if (Any(down, up, null, null)) s = Part(s, CapText(down) + " / " + CapText(up) + " down / up");
+            if (Any(fast, null, null, null)) s = Part(s, fast + " fast");
+            if (Any(slow, null, null, null)) s = Part(s, slow + " slow");
+            return "Freecam keys: " + (s.Length == 0 ? "unbound" : s);
+        }
+
+        private static bool Any(string a, string b, string c, string d)
+        {
+            return !string.IsNullOrEmpty(a) || !string.IsNullOrEmpty(b) || !string.IsNullOrEmpty(c) || !string.IsNullOrEmpty(d);
+        }
+
+        private static string Part(string s, string part) { return s.Length == 0 ? part : s + ", " + part; }
 
         /// What the left click does after <paramref name="clicks"/> clicks.
         public static string ClickAction(int clicks)

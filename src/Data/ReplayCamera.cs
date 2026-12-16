@@ -563,6 +563,29 @@ namespace ForestOverlay.Data
                    K(fly[4]) + " / " + K(fly[5]) + " down / up, hold " + K(fly[6]) + " to look.";
         }
 
+        /// The notice when the replay camera starts, from the bound keys (`replay` as Hint's).
+        public static string Notice(string[] replay)
+        {
+            return "Replay camera: click the bar at the bottom, or " + K(replay[Pause]) + " play / pause, " +
+                   K(replay[Back]) + " / " + K(replay[Forward]) + " seek, Esc stops.";
+        }
+
+        /// The Runs tab's replay camera help, from the bound keys (`replay` as Hint's; `fly` as
+        /// Hint's, then fast at 7).
+        public static string Help(string[] replay, string[] fly)
+        {
+            return "Plays the comparison run back and follows its ghost (a recording of your own: Recordings, above). " +
+                   "Close this window to use the keys: " + K(replay[Pause]) + " play / pause, " +
+                   K(replay[Back]) + " / " + K(replay[Forward]) + " 1 s back / on (" + K(replay[Back5]) + " / " + K(replay[Forward5]) + " 5 s), " +
+                   K(replay[FrameBack]) + " and " + K(replay[FrameForward]) + " one frame while paused, " +
+                   K(replay[Faster]) + " / " + K(replay[Slower]) + " faster / slower, " +
+                   K(replay[Chase]) + " chase, " + K(replay[FirstPerson]) + " first person, " + K(replay[Trajectory]) + " trajectory, " +
+                   K(replay[Free]) + " free (" + K(replay[View]) + " cycles), " + K(replay[Restart]) + " from the start, Esc stops. " +
+                   "Free: " + K(fly[0]) + " " + K(fly[1]) + " " + K(fly[2]) + " " + K(fly[3]) + " fly, " +
+                   K(fly[4]) + " / " + K(fly[5]) + " down / up, " + K(fly[7]) + " faster, hold " + K(fly[6]) + " to look. " +
+                   "First person shows where the runner looked, with their arms and held item, for runs recorded from this version on; older runs face where they moved.";
+        }
+
         private static string K(string name) { return string.IsNullOrEmpty(name) ? "-" : name; }
 
         /// Where x sits along a track from `left`, `width` wide: 0 to 1.

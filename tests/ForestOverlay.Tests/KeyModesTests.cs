@@ -70,6 +70,31 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheFreecamKeysAreAListAndNeverDashesAlone()
+        {
+            // I-0179: a key list, not a sentence; nothing bound reads "unbound", never "- - - -".
+            Assert.Equal("Freecam keys: WASD move, Q / E down / up, Left Shift fast, Left Ctrl slow",
+                ZoneEditorLegend.FlyList("W", "A", "S", "D", "Q", "E", "Left Shift", "Left Ctrl"));
+            Assert.Equal("Freecam keys: unbound", ZoneEditorLegend.FlyList("", "", "", "", "", "", "", ""));
+            Assert.Equal("Freecam keys: - / E down / up", ZoneEditorLegend.FlyList("", "", "", "", "", "E", "", null));
+            Assert.Equal("Freecam keys: W - S D move, Left Ctrl slow", ZoneEditorLegend.FlyList("W", "", "S", "D", null, null, "", "Left Ctrl"));
+        }
+
+        [Fact]
+        public void TheReplayNoticeAndHelpNameTheBoundKeys()
+        {
+            // The T-0776 review: the start notice and the Runs tab's help read the binds too.
+            string[] replay = { "P", "J", "L", "Shift + J", "Shift + L", ",", ".", "Down", "Up", "V", "1", "2", "3", "4", "" };
+            string[] fly = { "W", "A", "S", "D", "Q", "E", "Right mouse", "Left Shift" };
+            Assert.Equal("Replay camera: click the bar at the bottom, or P play / pause, J / L seek, Esc stops.", ReplayBar.Notice(replay));
+            string help = ReplayBar.Help(replay, fly);
+            Assert.Contains("P play / pause, J / L 1 s back / on (Shift + J / Shift + L 5 s)", help);
+            Assert.Contains("4 free (V cycles), - from the start, Esc stops.", help);
+            Assert.Contains("Free: W A S D fly, Q / E down / up, Left Shift faster, hold Right mouse to look.", help);
+            Assert.DoesNotContain("Space", help);
+        }
+
+        [Fact]
         public void TheReplayBarNamesTheBoundKeys()
         {
             string[] replay = { "Space", "Left", "Right", "Shift + Left", "Shift + Right", ",", ".", "Down", "Up", "V", "1", "2", "3", "4", "R" };

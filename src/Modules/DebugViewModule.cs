@@ -135,10 +135,7 @@ namespace ForestOverlay.Modules
             "Blank while the trajectory preview is off: turn it on in the Developer tab, Experimental.");
         private static readonly GUIContent TrajectoryLockedHud = new GUIContent(
             "Blank during a run: run mode locks the trajectory preview.");
-#if DEV
-        private SettingsModule _settingsDev;   // the trajectory key's row (DrawExperimental)
-#endif
-        private SettingsModule _settings;      // the freecam key's cap (Views)
+        private SettingsModule _settings;      // the freecam key's cap (Views); DEV: the trajectory key's row
         private readonly ModeKeys _fly = FlyKeys.Make();
 
 #if DEV
@@ -555,7 +552,8 @@ namespace ForestOverlay.Modules
 
         public override float MenuInset { get { return 12; } }
 
-        // The freecam's keys line names FLY's bound keys (T-0776): rebuilt when one changes, not per frame.
+        // The freecam's key list names FLY's bound keys (T-0776, Data/ZoneEditorLegend.FlyList): rebuilt
+        // when one changes, not per frame.
         private readonly GUIContent _flyHelp = new GUIContent("");
         private readonly string[] _flyHelpFrom = new string[FlyKeys.Look + 1];
 
@@ -569,12 +567,9 @@ namespace ForestOverlay.Modules
             }
             if (!changed) return;
             string[] k = _flyHelpFrom;
-            _flyHelp.text = "Freecam: " + Fly(k[FlyKeys.Forward]) + " " + Fly(k[FlyKeys.Left]) + " " + Fly(k[FlyKeys.Back]) + " " + Fly(k[FlyKeys.Right]) +
-                            " move, " + Fly(k[FlyKeys.Down]) + " / " + Fly(k[FlyKeys.Up]) + " down / up, " + Fly(k[FlyKeys.Fast]) + " fast, " +
-                            Fly(k[FlyKeys.Slow]) + " slow. The keys are on Settings > KEYS, FLY.";
+            _flyHelp.text = ZoneEditorLegend.FlyList(k[FlyKeys.Forward], k[FlyKeys.Left], k[FlyKeys.Back], k[FlyKeys.Right],
+                                             k[FlyKeys.Down], k[FlyKeys.Up], k[FlyKeys.Fast], k[FlyKeys.Slow]);
         }
-
-        private static string Fly(string name) { return string.IsNullOrEmpty(name) ? "-" : name; }
 
         public override void DrawTab(Rect area)
         {
@@ -725,8 +720,8 @@ namespace ForestOverlay.Modules
             if (traj != _trajectoryOn) ToggleTrajectory();
             y += Row;
             // Its key, rebound here beside the switch (T-0322).
-            if (_settingsDev == null) _settingsDev = Host.Find<SettingsModule>();
-            if (_settingsDev != null) y = _settingsDev.DrawKeyRow(y, w, "debug.trajectory");
+            if (_settings == null) _settings = Host.Find<SettingsModule>();
+            if (_settings != null) y = _settings.DrawKeyRow(y, w, "debug.trajectory");
             if (_trajectoryLocked) y += UiText.Draw(30, y, w - 42, TrajectoryLockedText);
             y += UiText.Draw(30, y, w - 42, _trajectoryStatus);
             if (_trajectory.Show)

@@ -36,8 +36,8 @@ namespace ForestOverlay.Modules
         // The key line names the bound keys (T-0776): rebuilt when a bind's name changes, not per frame.
         private readonly GUIContent _barHint = new GUIContent("");
         private readonly string[] _hintReplay = new string[ReplayBar.KeyCount];
-        private readonly string[] _hintFly = new string[7];
-        private static readonly int[] HintFlyKeys = { FlyKeys.Forward, FlyKeys.Left, FlyKeys.Back, FlyKeys.Right, FlyKeys.Down, FlyKeys.Up, FlyKeys.Look };
+        private readonly string[] _hintFly = new string[8];
+        private static readonly int[] HintFlyKeys = { FlyKeys.Forward, FlyKeys.Left, FlyKeys.Back, FlyKeys.Right, FlyKeys.Down, FlyKeys.Up, FlyKeys.Look, FlyKeys.Fast };
 
         private void SyncBarHint()
         {
@@ -52,7 +52,9 @@ namespace ForestOverlay.Modules
                 string n = _replayFly.Name(HintFlyKeys[i]);
                 if (!ReferenceEquals(n, _hintFly[i])) { _hintFly[i] = n; changed = true; }
             }
-            if (changed) _barHint.text = ReplayBar.Hint(_hintReplay, _hintFly);
+            if (!changed) return;
+            _barHint.text = ReplayBar.Hint(_hintReplay, _hintFly);
+            _cameraHelp.text = ReplayBar.Help(_hintReplay, _hintFly);   // the Runs tab's help names the same keys
         }
 
         private string PauseKeyName()

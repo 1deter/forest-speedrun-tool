@@ -82,7 +82,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TextRecord = new GUIContent("Record");
         private static readonly GUIContent RecordingsHelp = new GUIContent(
             "Record anything you play - no spot or timed segment needed: Record, play, Done. Watch a recording back with the replay camera " +
-            "(chase, first person, trajectory or free - fly around it with W A S D). The bar under it shows the keys you pressed and the values " +
+            "(chase, first person, trajectory or free - fly around it). The bar under it shows the keys you pressed and the values " +
             "picked in Ghost and replay.");
         private static readonly GUIContent ValuesHeading = new GUIContent(
             "Replay bar values - what the bar under any replay shows at each moment (Basic = the website's list, the speed and the 1-4 hotkey items):");

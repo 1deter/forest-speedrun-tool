@@ -23,9 +23,9 @@ namespace ForestOverlay.Modules
     //     checkpoint or the end. The segment's zones show in their colours
     //     meanwhile (Game/ZonePreview, the Practice selection).
     //   * Backspace takes back a click, Delete removes the picked
-    //     checkpoint, Enter or Esc leaves. The window closes on entering.
-    //   * Every key but Esc and Enter is a bind (T-0776): Settings > KEYS
-    //     ZONE EDITOR, with FLY for the view; the legend shows what is bound.
+    //     checkpoint, Enter (a bind) or Esc leaves. The window closes on entering.
+    //   * Every key but Esc is a bind (T-0776): Settings > KEYS ZONE EDITOR,
+    //     with FLY for the view; the legend shows what is bound.
     //
     // Writes game state (the body held) and edits the segment: practice
     // only, marked; run mode refuses it.
@@ -67,21 +67,25 @@ namespace ForestOverlay.Modules
         private readonly string[] _capFrom = new string[ZoneEditorLegend.Keys.Length];   // the names the caps were built from
 
         // The zone editor's binds (Data/KeyModes.Zone), in the order of these constants.
-        private const int KPlace = 0, KUndo = 1, KTurnLeft = 2, KTurnRight = 3, KNext = 4, KPrev = 5, KGrid = 6, KRemove = 7;
+        private const int KPlace = 0, KUndo = 1, KTurnLeft = 2, KTurnRight = 3, KNext = 4, KPrev = 5, KGrid = 6, KRemove = 7, KDone = 8;
         private readonly ModeKeys _keys = new ModeKeys(
-            new[] { "zone.place", "zone.undo", "zone.turnLeft", "zone.turnRight", "zone.next", "zone.prev", "zone.grid", "zone.remove" },
-            new[] { KeyCode.None, KeyCode.None, KeyCode.LeftShift, KeyCode.None, KeyCode.None, KeyCode.LeftShift, KeyCode.None, KeyCode.None },
-            new[] { KeyCode.Mouse0, KeyCode.Backspace, KeyCode.R, KeyCode.R, KeyCode.Tab, KeyCode.Tab, KeyCode.G, KeyCode.Delete },
+            new[] { "zone.place", "zone.undo", "zone.turnLeft", "zone.turnRight", "zone.next", "zone.prev", "zone.grid", "zone.remove", "zone.done" },
+            new[] { KeyCode.None, KeyCode.None, KeyCode.LeftShift, KeyCode.None, KeyCode.None, KeyCode.LeftShift, KeyCode.None, KeyCode.None, KeyCode.None },
+            new[] { KeyCode.Mouse0, KeyCode.Backspace, KeyCode.R, KeyCode.R, KeyCode.Tab, KeyCode.Tab, KeyCode.G, KeyCode.Delete, KeyCode.Return },
             new[]
             {
                 "Zone editor: place a corner, then the height", "Zone editor: take back a click",
                 "Zone editor: turn the grid left", "Zone editor: turn the grid right",
                 "Zone editor: next zone", "Zone editor: previous zone",
                 "Zone editor: grid size", "Zone editor: remove the picked checkpoint",
+                "Zone editor: done (leave)",
             });
         private readonly ModeKeys _fly = FlyKeys.Make();
-        // The legend's rows (ZoneEditorLegend.Keys) by bind: -1 a fixed key (WASD: FLY's, Enter).
-        private static readonly int[] LegendBind = { KPlace, KTurnRight, KGrid, KNext, KUndo, KRemove, -1, -1 };
+        // The legend's rows (ZoneEditorLegend.Keys) by bind; a pair row (turn, zone) shows
+        // LegendPair's bind before it ("Shift + Tab / Tab"); -1 none (WASD: FLY's).
+        private static readonly int[] LegendBind = { KPlace, KTurnRight, KGrid, KNext, KUndo, KRemove, -1, KDone };
+        private static readonly int[] LegendPair = { -1, KTurnLeft, -1, KPrev, -1, -1, -1, -1 };
+        private readonly string[] _pairFrom = new string[ZoneEditorLegend.Keys.Length];
 
         public bool Active { get { return _active; } }
 
@@ -177,7 +181,7 @@ namespace ForestOverlay.Modules
             }
             Aim();
             if (input) Keys();
-            if (!_active) return;   // Keys can leave (Enter, Esc): nothing left to preview
+            if (!_active) return;   // Keys can leave (done, Esc): nothing left to preview
             Preview();
         }
 
@@ -191,7 +195,7 @@ namespace ForestOverlay.Modules
 
         private void Keys()
         {
-            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+            if (Input.GetKeyDown(KeyCode.Escape) || _keys.Pressed(KDone))
             {
                 Leave("done");
                 return;
@@ -423,9 +427,11 @@ namespace ForestOverlay.Modules
             {
                 if (LegendBind[i] < 0) continue;
                 string name = _keys.Name(LegendBind[i]);
-                if (ReferenceEquals(name, _capFrom[i])) continue;
+                string pair = LegendPair[i] < 0 ? null : _keys.Name(LegendPair[i]);
+                if (ReferenceEquals(name, _capFrom[i]) && ReferenceEquals(pair, _pairFrom[i])) continue;
                 _capFrom[i] = name;
-                _caps[i].text = ZoneEditorLegend.CapText(name);
+                _pairFrom[i] = pair;
+                _caps[i].text = LegendPair[i] < 0 ? ZoneEditorLegend.CapText(name) : ZoneEditorLegend.PairCap(pair, name);
                 changed = true;
             }
             string f = _fly.Name(FlyKeys.Forward), l = _fly.Name(FlyKeys.Left), b = _fly.Name(FlyKeys.Back), r = _fly.Name(FlyKeys.Right);

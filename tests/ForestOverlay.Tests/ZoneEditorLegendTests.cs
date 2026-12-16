@@ -45,6 +45,20 @@ namespace ForestOverlay.Tests
             Assert.Equal("WASD", ZoneEditorLegend.FlyCap("W", "A", "S", "D"));
             Assert.Equal("ESDF", ZoneEditorLegend.FlyCap("E", "S", "D", "F"));
             Assert.Equal("Up Left Down Right", ZoneEditorLegend.FlyCap("Up", "Left", "Down", "Right"));
+            Assert.Equal("W - S D", ZoneEditorLegend.FlyCap("W", "", "S", "D"));
+            Assert.Equal("-", ZoneEditorLegend.FlyCap("", "", null, ""));
+        }
+
+        [Fact]
+        public void PairRowsShowBothDirectionsOnOneCap()
+        {
+            // Turn left / right and previous / next zone (T-0776 review): both keys on the legend.
+            Assert.Equal("Shift + Tab / Tab", ZoneEditorLegend.PairCap("Shift + Tab", "Tab"));
+            Assert.Equal("Q / E", ZoneEditorLegend.PairCap("Q", "E"));
+            Assert.Equal("- / Tab", ZoneEditorLegend.PairCap("", "Tab"));
+            Assert.Equal("-", ZoneEditorLegend.PairCap("", ""));
+            Assert.Equal("Shift + Tab / Tab", ZoneEditorLegend.Keys[3]);
+            Assert.Equal("Enter", ZoneEditorLegend.Keys[ZoneEditorLegend.Keys.Length - 1]);
         }
 
         [Fact]
