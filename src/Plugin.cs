@@ -106,13 +106,13 @@ namespace ForestOverlay
                 if (modApi == ModApi.Repair.NeedsRestart)
                 {
                     Logger.LogWarning("ModAPI: its Assembly-CSharp is not repaired this launch (the patcher was just installed) - overlay off until the game is restarted.");
-                    _notice.Show(NoticeKind.Waits, ModApiWhat, ModApiWhy);
+                    _notice.Show(NoticeKind.Waits, ModApiWhat, ModApiWhy, 20f);
                     return;
                 }
                 if (modApi == ModApi.Repair.Failed)
                 {
                     Logger.LogError("ModAPI: the patcher could not repair its Assembly-CSharp (see the 'ModAPI fix:' line above) - overlay off.");
-                    _notice.Show(NoticeKind.NotDone, ModApiFailedWhat, ModApiFailedWhy);
+                    _notice.Show(NoticeKind.NotDone, ModApiFailedWhat, ModApiFailedWhy, 20f);
                     return;
                 }
 
@@ -167,7 +167,7 @@ namespace ForestOverlay
                 // The practice file beside this one, if its version is ours (T-0474).
                 IModulePack pack = PracticePack.Load(ctx.PluginPath, _host.Profile == ModuleProfile.Race, Logger);
                 if (PracticePack.State == Data.PackState.OtherVersion)
-                    _notice.ShowGo(NoticeKind.NotDone, Data.PracticePackRules.OtherVersionWhat, Data.PracticePackRules.OtherVersionWhy, UpdateModule.TabId, "Updates");
+                    _notice.ShowGo(NoticeKind.NotDone, Data.PracticePackRules.OtherVersionWhat, Data.PracticePackRules.OtherVersionWhy, UpdateModule.TabId, "Updates", 12f);
                 BuildModules(_host, pack);
                 _host.InitialiseAll();
                 StallWatch.Start(Logger, _logs != null ? _logs.Folder : null, _host.ModuleNames());

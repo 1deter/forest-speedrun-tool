@@ -732,7 +732,7 @@ namespace ForestOverlay.Modules
                     // An official run starts and ends by its category's rule
                     // (T-0536): said, so the key does not look dead.
                     Status = state == RunRecorder.RunState.Armed ? OfficialStartText(Segment) : OfficialEndText(Segment);
-                    Ctx.Notice.Show(NoticeKind.NotDone, "SPLIT KEY NOT USED", NoticeRules.Grey(Status.Split(':')[0]));
+                    Ctx.Notice.Show(NoticeKind.NotDone, "SPLIT KEY NOT USED", state == RunRecorder.RunState.Armed ? OfficialStartShort(Segment) : NoticeRules.Grey(OfficialEndText(Segment)));
                     Ctx.Log.LogInfo("Run '" + (Segment != null ? Segment.Id : "?") + "': manual split key ignored - an official run " +
                                     (state == RunRecorder.RunState.Armed ? "starts" : "ends") + " by its category's rule.");
                     break;
@@ -759,6 +759,14 @@ namespace ForestOverlay.Modules
         /// pressed for it: the category's start. Armed means it waits for
         /// the first input - a clock that starts at control is running from
         /// the arming and never waits (an aborted one is not armed again).
+        // The notice's grey part of OfficialStartText (T-0761).
+        private static string OfficialStartShort(Segment s)
+        {
+            bool input = s != null && s.Start.Kind == TriggerKind.Event &&
+                         TriggerEvaluator.EventMatches(s.Start.EventName, TriggerParser.FirstInput);
+            return input ? "the clock starts on your first input" : "the clock starts by itself";
+        }
+
         private static string OfficialStartText(Segment s)
         {
             bool input = s != null && s.Start.Kind == TriggerKind.Event &&

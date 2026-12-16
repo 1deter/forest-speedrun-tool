@@ -83,6 +83,8 @@ namespace ForestOverlay.Data
         public const string NoCategoriesOffline = "no categories yet, no connection";
         public const string NoCategories = "no categories yet";
         public const string UpdateFirst = "update the tool first";
+        /// A category with no new game and no run spot: nothing here starts it.
+        public const string NoNewGameStart = "this category has no start yet, pick another";
 
         /// Where a run start's notice sends the runner, if a key goes there.
         public enum Go { None, Runs, Updates }
@@ -97,7 +99,7 @@ namespace ForestOverlay.Data
             string c = (cause ?? "").Trim();
             if (c.Length == 0) return "";
             if (c == NewGamePick.NeedsUpdate) { go = Go.Updates; return UpdateFirst; }
-            if (c == NewGamePick.NoNewGame) return "this category has no new game start";
+            if (c == NewGamePick.NoNewGame) { go = Go.Runs; return NoNewGameStart; }
             if (c == NewGamePick.PickSpawnFirst) { go = Go.Runs; return "pick a spawn first"; }
             if (c == NewGamePick.PickDifficultyFirst) { go = Go.Runs; return "pick a difficulty first"; }
             if (c == "no category") { go = Go.Runs; return PickCategory; }
@@ -106,11 +108,12 @@ namespace ForestOverlay.Data
             return Grey(c);
         }
 
-        /// The run spot's read found no save: why, short, from what failed.
+        /// The run spot's read found no save: why, short, and what to do
+        /// (no address: set it, the key goes to Settings; the site down: try again).
         public static string NoSpotSave(bool noSiteAddress, bool siteFailed)
         {
-            if (noSiteAddress) return "no site address, no saved copy";
-            if (siteFailed) return "the site did not answer, no saved copy";
+            if (noSiteAddress) return "no saved copy, set the site address";
+            if (siteFailed) return "the site did not answer, try again";
             return "";
         }
     }

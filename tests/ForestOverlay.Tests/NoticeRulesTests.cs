@@ -56,15 +56,15 @@ namespace ForestOverlay.Tests
             Assert.Equal(NoticeRules.Go.Runs, go);
             Assert.Equal(NoticeRules.PickCategory, NoticeRules.RunNotStartedWhy("no category", out go));
             Assert.Equal(NoticeRules.Go.Runs, go);
-            Assert.Equal("this category has no new game start", NoticeRules.RunNotStartedWhy(NewGamePick.NoNewGame, out go));
-            Assert.Equal(NoticeRules.Go.None, go);
+            Assert.Equal(NoticeRules.NoNewGameStart, NoticeRules.RunNotStartedWhy(NewGamePick.NoNewGame, out go));
+            Assert.Equal(NoticeRules.Go.Runs, go);
             Assert.Contains("tell the moderators", NoticeRules.RunNotStartedWhy("This category is played in Creative on Hard, which no start can match. Tell the moderators.", out go));
             // The game's own text stays, as a grey part.
             Assert.Equal("the game could not load this save - try again; if it keeps failing, tell the author",
                          NoticeRules.RunNotStartedWhy("the game could not load this save - try again; if it keeps failing, tell the author", out go));
             Assert.Equal(NoticeRules.Go.None, go);
-            Assert.Equal("no site address, no saved copy", NoticeRules.NoSpotSave(true, false));
-            Assert.Equal("the site did not answer, no saved copy", NoticeRules.NoSpotSave(false, true));
+            Assert.Equal("no saved copy, set the site address", NoticeRules.NoSpotSave(true, false));
+            Assert.Equal("the site did not answer, try again", NoticeRules.NoSpotSave(false, true));
         }
 
         private static NoticeStack.Entry Add(NoticeStack s, string key, NoticeKind kind, float now, float seconds = 6f, bool pinned = false)

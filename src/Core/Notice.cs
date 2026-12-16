@@ -50,11 +50,24 @@ namespace ForestOverlay.Core
             Fill(kind, what, why, "", "", "", NoticeRules.Seconds(kind, why));
         }
 
+        /// The same, staying at least `atLeast` seconds (a startup notice that
+        /// may show during loading keeps its old time, T-0761 checker).
+        public void Show(NoticeKind kind, string what, string why, float atLeast)
+        {
+            Fill(kind, what, why, "", "", "", Math.Max(atLeast, NoticeRules.Seconds(kind, why)));
+        }
+
         /// The same, with the window key's cap and `word`: the key opens the
         /// window on tab `tabId` (a module's Id) while the notice shows.
         public void ShowGo(NoticeKind kind, string what, string why, string tabId, string word)
         {
             Fill(kind, what, why, "", tabId ?? "", word ?? "", NoticeRules.Seconds(kind, why));
+        }
+
+        /// ShowGo, staying at least `atLeast` seconds.
+        public void ShowGo(NoticeKind kind, string what, string why, string tabId, string word, float atLeast)
+        {
+            Fill(kind, what, why, "", tabId ?? "", word ?? "", Math.Max(atLeast, NoticeRules.Seconds(kind, why)));
         }
 
         /// The same, with a fixed key cap (a key that is not ours, ESC).

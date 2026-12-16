@@ -346,6 +346,7 @@ namespace ForestOverlay.Modules
             if (!OfficialRunsAllowed)
             {
                 Ctx.Log.LogInfo("Run mode: new game start refused - the practice pack is loaded.");
+                if (how != "bridge") Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.PracticeLoaded);
                 return "refused: the practice file is loaded (no official run)";
             }
             _ngDirty = true;
@@ -366,7 +367,11 @@ namespace ForestOverlay.Modules
                 Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.RestartTheGame);
                 return "refused: run starts did not set up in this game";
             }
-            if (Ctx.RunStart.Busy || _spotStarting || _spotFetching) return "refused: a start is already running";
+            if (Ctx.RunStart.Busy || _spotStarting || _spotFetching)
+            {
+                if (how != "bridge") Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.AnotherStart);
+                return "refused: a start is already running";
+            }
 
             string menu = MenuClose.IfOpen();
             if (menu.Length > 0) Ctx.Log.LogInfo("Run mode: " + menu + ".");

@@ -51,6 +51,7 @@ namespace ForestOverlay.Modules
             if (!OfficialRunsAllowed)
             {
                 Ctx.Log.LogInfo("Run mode: run spot start refused - the practice pack is loaded.");
+                if (how != "bridge") Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.PracticeLoaded);
                 return "refused: the practice file is loaded (no official run)";
             }
             if (!SpotStart.HasRunSpot(cat)) return "refused: the category has no official run spot";
@@ -60,7 +61,11 @@ namespace ForestOverlay.Modules
                 Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.RestartTheGame);
                 return "refused: run starts did not set up in this game";
             }
-            if (Ctx.RunStart.Busy || _spotStarting || _spotFetching) return "refused: a start is already running";
+            if (Ctx.RunStart.Busy || _spotStarting || _spotFetching)
+            {
+                if (how != "bridge") Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.AnotherStart);
+                return "refused: a start is already running";
+            }
 
             string head = "Run mode: run spot start (" + how + ") - " + cat.Name + " v" + cat.Version + ", spot " + cat.Spot + ", start state " + cat.StartHash;
             // Read from the site this session (this version): the kept copy is that answer - no request.
@@ -152,7 +157,8 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogWarning("Run mode: run spot start (" + how + ") - no official save: " + why + "; kept copy: " + keptWhy + ".");
             bool noAddress = _upload == null || string.IsNullOrEmpty(_upload.SiteUrl);
             if (siteError == null) NotStarted(why);
-            else Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.NoSpotSave(noAddress, !noAddress));
+            else if (noAddress) Ctx.Notice.ShowGo(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.NoSpotSave(true, false), SettingsModule.TabId, "Settings");
+            else Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.NoSpotSave(false, true));
         }
 
         private void LoadSpot(RunCategory cat, Segment seg, RunPreset preset)

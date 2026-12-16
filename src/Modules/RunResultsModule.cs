@@ -267,19 +267,18 @@ namespace ForestOverlay.Modules
                 string why = _resOutcome == null ? "A practice run has no page on the website."
                     : !_resOutcome.SendOn ? "Sending runs to the website is off (Settings)."
                     : "This run is not on the website yet.";
-                Ctx.Notice.Show(NoticeKind.NotDone, "PAGE NOT OPENED", NoticeRules.Grey(why.Replace(" (Settings)", "")));
+                Ctx.Notice.Show(NoticeKind.NotDone, "RUN PAGE NOT OPENED", NoticeRules.Grey(why.Replace(" (Settings)", "")));
                 Ctx.Log.LogInfo("Results panel: no page to open - " + why);
                 return;
             }
             try
             {
                 Application.OpenURL(_resLink);
-                Ctx.Notice.Show(NoticeKind.Happened, "PAGE OPENED", "in your browser");
                 Ctx.Log.LogInfo("Results panel: opened the run's page on the website.");
             }
             catch (System.Exception ex)
             {
-                Ctx.Notice.Show(NoticeKind.NotDone, "PAGE NOT OPENED", "the browser did not open");
+                Ctx.Notice.Show(NoticeKind.NotDone, "RUN PAGE NOT OPENED", "the browser did not open");
                 Ctx.Log.LogWarning("Results panel: the run's page not opened - " + ex.Message);
             }
         }
