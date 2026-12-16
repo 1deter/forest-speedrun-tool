@@ -87,6 +87,30 @@ namespace ForestOverlay.Data
         }
     }
 
+    /// A source read as a count, not as flags (the Timmy drawings' pieces,
+    /// T-0752): a rise is a find. A count that drops (the reader lost the
+    /// item during a Full load, run 41's false "+5") makes the next
+    /// non-zero reading a silent baseline, as does the first reading.
+    public sealed class PickupCount
+    {
+        private int _prev = -1;
+        private bool _resync;
+
+        public void Reset() { _prev = -1; _resync = false; }
+
+        /// The count now; returns how many were found since the last reading
+        /// (0 when not `ready`, on a baseline, or while it comes back).
+        public int Step(int now, bool ready)
+        {
+            if (_prev < 0) { _prev = now; return 0; }
+            if (now < _prev) { _resync = true; _prev = now; return 0; }
+            if (_resync) { if (now > 0) _resync = false; _prev = now; return 0; }
+            int found = ready ? now - _prev : 0;
+            _prev = now;
+            return found;
+        }
+    }
+
     /// When a rising count is a pick-up and not a load, a restore or the
     /// first reading after a save loads (T-0752): the player must have been
     /// in the world for Settle seconds and no restore ended within RestoreQuiet.

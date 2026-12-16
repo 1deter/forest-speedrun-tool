@@ -103,7 +103,7 @@ namespace ForestOverlay.Modules
         private List<HundredBlock> _blocks;
         private int _sigFound, _sigEntries, _sigTotal, _sigNature, _sigSeats, _sigTodo, _sigDrawings;
         private int _blocksVersion, _peekVersion = -1;
-        private int _drawingsPrev = -1;
+        private readonly PickupCount _drawingsSrc = new PickupCount();
         private bool _ready;
         private readonly List<string> _rises = new List<string>();
 
@@ -444,10 +444,8 @@ namespace ForestOverlay.Modules
             allow = _todoSrc.Begin(_book.Todo.Count, _ready);
             for (int i = 0; i < _book.Todo.Count; i++)
                 if (_todoSrc.Step(i, _book.Todo[i].Done, allow)) _rises.Add(_book.Todo[i].Name);
-            int drawings = _drawingsShown.Length;
-            if (_ready && _drawingsPrev >= 0)
-                for (int i = _drawingsPrev; i < drawings; i++) _rises.Add("Timmy drawing");
-            _drawingsPrev = drawings;
+            int drawn = _drawingsSrc.Step(_drawingsShown.Length, _ready);
+            for (int i = 0; i < drawn; i++) _rises.Add("Timmy drawing");
 
             if (_rises.Count == 0) return;
             int total = FoundNow() - _rises.Count;

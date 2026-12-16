@@ -136,6 +136,39 @@ namespace ForestOverlay.Tests
         }
     }
 
+    public class PickupCountTests
+    {
+        [Fact]
+        public void FirstReadingIsABaseline_ThenARiseIsAFind()
+        {
+            var c = new PickupCount();
+            Assert.Equal(0, c.Step(4, true));
+            Assert.Equal(1, c.Step(5, true));
+            Assert.Equal(0, c.Step(5, true));
+        }
+
+        [Fact]
+        public void AFullLoadThatDropsTheCount_ComesBackSilently()
+        {
+            // Run 41: 5 drawings, the reader reads 0 during the load, then 5 again.
+            var c = new PickupCount();
+            c.Step(5, true);
+            Assert.Equal(0, c.Step(0, true));
+            Assert.Equal(0, c.Step(0, true));
+            Assert.Equal(0, c.Step(5, true));
+            Assert.Equal(1, c.Step(6, true));
+        }
+
+        [Fact]
+        public void NotReady_TakesTheCountWithoutAFind()
+        {
+            var c = new PickupCount();
+            c.Step(1, true);
+            Assert.Equal(0, c.Step(3, false));
+            Assert.Equal(0, c.Step(3, true));
+        }
+    }
+
     public class PickupSourceTests
     {
         [Fact]
