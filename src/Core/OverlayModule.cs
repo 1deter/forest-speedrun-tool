@@ -81,6 +81,11 @@ namespace ForestOverlay.Core
         /// panel is open" setting: that is about windows, this is not.
         public virtual bool HoldsPlayer { get { return false; } }
 
+        /// An in-world mode is on (the zone editor, a replay, freecam; T-0783): the HUD
+        /// column hides but its FOREST OVERLAY title line, which stays top left in every
+        /// mode (author, 2026-12-16); the mode draws its own title and key row.
+        public virtual bool ModeOn { get { return false; } }
+
         /// The player is held in place (the lock) but the game's input is
         /// left alone: a module that waits for the runner's own first input
         /// (the restart hold, T-0497) reads the game's keys, which the Menu

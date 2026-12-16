@@ -615,6 +615,14 @@ namespace ForestOverlay.Core
                 if (_modules[i].PanelOpen) TogglePanel(_modules[i]);
         }
 
+        /// An in-world mode is on (OverlayModule.ModeOn, T-0783).
+        public bool AnyModeOn()
+        {
+            for (int i = 0; i < _modules.Count; i++)
+                if (IsLive(_modules[i]) && _modules[i].ModeOn) return true;
+            return false;
+        }
+
         public bool AnyPanelOpen()
         {
             for (int i = 0; i < _modules.Count; i++)

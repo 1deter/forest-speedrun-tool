@@ -48,6 +48,7 @@ namespace ForestOverlay.Modules
         public override string DisplayName { get { return "Zone editor"; } }
         public override bool IsPracticeOnly { get { return true; } }
         public override bool HoldsPlayer { get { return _active; } }
+        public override bool ModeOn { get { return _active; } }
 
         private const float RayLength = 1500f;
         private const float GridStep = 15f;

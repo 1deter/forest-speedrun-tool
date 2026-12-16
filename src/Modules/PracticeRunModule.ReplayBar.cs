@@ -198,11 +198,32 @@ namespace ForestOverlay.Modules
             finally { GUI.matrix = outer; }
         }
 
+        // The mode title (mock rp): the watched run's runner and its spot at the top centre.
+        private readonly GUIContent _rTitle = new GUIContent(""), _rSpot = new GUIContent("");
+        private float _rTitleW, _rSpotW, _rTitleH = -1f;
+        private Attempt _rTitleFor;
+
+        private void DrawReplayTitle(Attempt src)
+        {
+            if (!ReferenceEquals(src, _rTitleFor) || _rTitleH != Screen.height)
+            {
+                _rTitleFor = src;
+                _rTitleH = Screen.height;
+                string runner = src.RunnerName ?? "";
+                _rTitle.text = runner.Length > 0 ? runner.ToUpperInvariant() : "REPLAY";
+                _rSpot.text = _watchTake ? "Recording" : (_timer.Segment != null ? _timer.Segment.Name ?? "" : "");
+                _rTitleW = ModeHud.Width(ModeHud.Title, _rTitle);
+                _rSpotW = ModeHud.Width(ModeHud.TitleDetail, _rSpot);
+            }
+            ModeHud.DrawTitle(_rTitle, _rTitleW, _rSpot, _rSpotW);
+        }
+
         private void DrawBar(Event e)
         {
             ModeHud.Sync();
             float s = ModeHud.S;
             Attempt src = Watched;
+            if (e.type == EventType.Repaint) DrawReplayTitle(src);
             SyncActions(src);
             SyncBarHint();
             MeasureBar();

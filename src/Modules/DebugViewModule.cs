@@ -53,6 +53,7 @@ namespace ForestOverlay.Modules
         public override int TabOrder { get { return 50; } }
 
         public override bool HoldsPlayer { get { return _freeCamOn; } }
+        public override bool ModeOn { get { return _freeCamOn; } }
 
         private GameObject _host;
         private DebugDrawBehaviour _draw;

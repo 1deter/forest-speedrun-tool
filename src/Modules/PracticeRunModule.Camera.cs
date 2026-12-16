@@ -119,6 +119,7 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _cameraHelp = new GUIContent("");
 
         public override bool HoldsPlayer { get { return _camOn; } }
+        public override bool ModeOn { get { return _camOn; } }
 
         /// The replay bar's controls are clicked with the mouse (T-0369).
         /// (T-0783: only once RIGHT CLICK has freed the cursor; locked, the free view looks.)

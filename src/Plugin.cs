@@ -373,17 +373,20 @@ namespace ForestOverlay
                 bool exact = AllocSeam.Counting;
                 long bytes0 = exact ? AllocSeam.MainBytes : 0;
                 EnsureStyles();
-                if (_host.HudVisible && !_host.WorldHidden)
+                // An in-world mode (T-0783): the column hides, its title line stays.
+                bool mode = _host.AnyModeOn() && !_host.AnyPanelOpen();
+                bool column = _host.HudVisible && !_host.WorldHidden && !mode;
+                if (column)
                 {
                     StallWatch.At(StallWatch.Hook.DrawHud, -1);
                     DrawHud();
                 }
                 // The title line on its own: the practice file's PRACTICE
-                // whenever the HUD column is not drawn with it, and the HUD's
+                // whenever the HUD column is not drawn with it, the HUD's
                 // title over a loading screen in an attempt (T-0779), where the
-                // column's other values hide.
-                if (titleShown && !(_host.HudVisible && !_host.WorldHidden && HudHasTitle())
-                    && (TitlePractice || (_host.HudVisible && HudHasTitle())))
+                // column's other values hide, and in an in-world mode (T-0783).
+                if (titleShown && !(column && HudHasTitle())
+                    && (TitlePractice || mode || (_host.HudVisible && HudHasTitle())))
                     DrawTitleAlone();
                 _host.DrawScreens();   // each piece gated by its ScreenPiece (HudGate)
                 _host.DrawScreensAlways();
