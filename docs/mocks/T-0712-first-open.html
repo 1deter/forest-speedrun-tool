@@ -175,7 +175,7 @@
   .shade{position:absolute;inset:0;background:rgba(0,0,0,.72);z-index:5}
   .fbox{position:absolute;left:580px;top:250px;width:760px;background:#0b0b0b;border:1px solid #333;padding:32px;z-index:6}
   .fbox h4{margin:0 0 14px;line-height:28px;font-size:24px;font-weight:500;color:#fff}
-  .fbox .r{display:flex;justify-content:space-between;align-items:center;height:46px;border-top:1px solid var(--line);font-size:20px;color:#fff}
+  .fbox .r{display:flex;justify-content:space-between;align-items:center;height:44px;border-top:1px solid var(--line);font-size:20px;color:#fff}
   .fbox .r:first-of-type{border-top:none}
   .fbox .tag,.er .tag{font-size:16px;color:#a8a8a8;margin-left:16px}
   .fbox .ft{display:flex;justify-content:space-between;align-items:center;margin-top:26px;font-size:18px;font-weight:500;color:#fff}.fbox .ft>span{display:inline-flex;align-items:center;line-height:1}.fbox .ft>span>span{line-height:16px}
@@ -240,8 +240,8 @@ var S={
  first:function(){return [T4,'PRACTICE',empty(0)+fbox(0),key('F6','NEW SPOT HERE'),1]},
  empty:function(){return [T4,'PRACTICE',empty(0),key('F6','NEW SPOT HERE')]},
  all:function(){return [tabs([1,1,1]),'PRACTICE',empty(1)+fbox(1),key('F6','NEW SPOT HERE'),1]},
- lean:function(){return [T4,'PRACTICE','<div class="vp" style="top:150px">'+spots()+edit()+'</div>',key('F6','NEW SPOT HERE')+key('F7','RESTART',1)]},
- title:function(){return [T4,'PRACTICE',empty(0),'<span style="color:#555">'+key('F6','NEW SPOT HERE')+'</span>']},
+ lean:function(){return [T4,'PRACTICE','<div class="vp" style="top:200px">'+spots()+edit()+'</div>',key('F6','NEW SPOT HERE')+key('F7','RESTART',1)]},
+ title:function(){return [T4,'PRACTICE',empty(0),key('F6','NEW SPOT HERE').replace('<span','<span style="opacity:.35"')]},
  general:function(){return gen([1,1,0,0,0,0])}, generalNone:function(){return gen([0,0,0,0,0,0])}, generalAll:function(){return gen([1,1,1,1,1,1])}
 };
 function show(s){if(!S[s])s='first';var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
