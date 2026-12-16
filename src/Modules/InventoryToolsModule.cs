@@ -124,15 +124,14 @@ namespace ForestOverlay.Modules
             map.Add("tab.inventory", KeyCode.None, "Open Inventory tab", OpenMyTab);
         }
 
-        private Vector2 _tabScroll;
-        private float _tabContentH = 200f;
+        // The tab scrolls by whole rows with the flat bar (Core/BlockFrame, T-0775).
+        private readonly BlockFrame _frame = new BlockFrame();
+        private const int BarId = 0x5e81;
 
         public override void DrawTab(Rect area)
         {
-            Rect content = new Rect(0f, 0f, area.width - 20f, _tabContentH);
-            _tabScroll = WinPx.BeginScrollView(new Rect(0f, 0f, area.width, area.height), _tabScroll, content);
-            _tabContentH = DrawTools(4f, content.width) + 10f;
-            WinPx.EndScrollView();
+            float cw = _frame.Begin(BarId, new Rect(0f, 0f, area.width, area.height), MenuRows.Black);
+            _frame.End(DrawTools(4f, cw) + 10f);
         }
 
         public override void Tick()
