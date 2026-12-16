@@ -173,12 +173,12 @@
 
   .vf{width:640px!important}
   .shade{position:absolute;inset:0;background:rgba(0,0,0,.72);z-index:5}
-  .fbox{position:absolute;left:580px;top:250px;width:760px;background:#0b0b0b;border:1px solid #333;padding:28px 32px 24px;z-index:6}
-  .fbox h4{margin:0 0 14px;font-size:24px;font-weight:500;color:#fff}
+  .fbox{position:absolute;left:580px;top:250px;width:760px;background:#0b0b0b;border:1px solid #333;padding:32px;z-index:6}
+  .fbox h4{margin:0 0 14px;line-height:28px;font-size:24px;font-weight:500;color:#fff}
   .fbox .r{display:flex;justify-content:space-between;align-items:center;height:46px;border-top:1px solid var(--line);font-size:20px;color:#fff}
   .fbox .r:first-of-type{border-top:none}
-  .fbox .tag,.er .tag{font-size:13px;color:var(--grey);letter-spacing:.06em;margin-left:16px}
-  .fbox .ft{display:flex;justify-content:space-between;margin-top:26px;font-size:18px;font-weight:500;color:#fff}
+  .fbox .tag,.er .tag{font-size:16px;color:#a8a8a8;margin-left:16px}
+  .fbox .ft{display:flex;justify-content:space-between;align-items:center;margin-top:26px;font-size:18px;font-weight:500;color:#fff}.fbox .ft>span{display:inline-flex;align-items:center;line-height:1}.fbox .ft>span>span{line-height:16px}
   .fbox .ft span span,.kcap{border:1px solid #777;font-size:12px;padding:2px 7px;margin-right:10px;color:#fff;letter-spacing:.06em}
   .fbox .ft .y{color:var(--yellow)}
   .big{position:absolute;left:96px;top:330px;font-size:34px;color:#fff;font-weight:500}
@@ -202,7 +202,7 @@
   <button data-s="all">EVERYTHING</button>
   <button data-s="lean">SPOTS ONLY</button>
   <button data-s="title">AT THE TITLE SCREEN</button>
-  <button data-s="general">SETTINGS: THE SAME TICKS</button>
+  <button data-s="generalNone">Settings, none ticked</button><button data-s="general">SETTINGS: THE SAME TICKS</button><button data-s="generalAll">Settings, all ticked</button>
 </div>
 <div class="note" id="note"></div>
 <div class="wrap" id="wrap"><div class="stage" id="stage">
@@ -214,28 +214,31 @@
 <script>
 var N={
  first:"The first time the practice tool opens: one box, the form of the run tool's first-start box. Spots are always there; each other feature is a tick, all off. A feature that is off has no tab, no page, no keys and no HUD piece. A takes everything, for a runner who knows the tool.",
- all:"A ticks every row; ENTER goes on. The box never comes back.",
+ all:"A ticks every row and then offers NOTHING; the tabs behind follow the ticks. ENTER goes on. The box never comes back; the same ticks are on Settings > GENERAL.",
  lean:"Spots only: two tabs fewer, no TIMES frame, no checkpoints. A spot is a name, a group and a start; F6 saves one, F7 restarts from it.",
  title:"At the title screen there is no place to save, so the tab says the one thing to do. With spots saved, the list shows and RESTART is grey until a game is loaded.",
- general:"The same ticks, any time, as a group on Settings > GENERAL. Turning one on brings its tab and keys back as they were left."
+ general:"The same ticks, any time, as a group on Settings > GENERAL. Here Timing and Views are on: the VIEWS tab shows. Turning one on brings its tab and keys back as they were left.",
+ generalNone:"Nothing ticked: three tabs, and Settings has no GAME or PAINT page.",
+ generalAll:"Everything ticked: the VIEWS and 100% tabs show, and Settings gains GAME and PAINT."
 };
-var F=[['Timing','CHECKPOINTS, ATTEMPTS, COMPARISONS'],['Views','COLLIDERS, TRIGGERS, RUN LINES, REPLAYS'],['Paint','MARKS IN THE WORLD'],['Game changes','GOD MODE, ITEM CAPS, FAST BUILDING'],['Online','SPOTS AND TIMES FROM OTHER RUNNERS']];
+var F=[['Timing','Checkpoints, attempts, comparisons'],['Views','Colliders, triggers, run lines, replays'],['100%','Every collectible of the category'],['Paint','Marks in the world'],['Game changes','God mode, item caps, fast building'],['Online','Spots and times from other runners']];
 function ck(on){return '<span class="ck'+(on?' on':'')+'" style="margin:0"></span>'}
 function er(k,v){return '<div class="er"><div>'+k+'</div><div class="v">'+v+'</div></div>'}
 function key(k,w,y){return '<span'+(y?' class="y"':'')+'><span>'+k+'</span>'+w+'</span>'}
-function fbox(all){var h='<div class="shade"></div><div class="fbox"><h4>Practice tool</h4><div class="r"><span>Spots<span class="tag">SAVE A PLACE, RESTART FROM IT</span></span><span class="tag">ALWAYS</span></div>';
+function fbox(all){var h='<div class="shade"></div><div class="fbox"><h4>Features</h4><div class="r"><span>Spots<span class="tag">Save a place, restart from it</span></span><span class="tag" style="font-size:13px;letter-spacing:.06em">ALWAYS</span></div>';
  F.forEach(function(f){h+='<div class="r"><span>'+f[0]+'<span class="tag">'+f[1]+'</span></span>'+ck(all)+'</div>'});
- return h+'<div class="ft"><span><span>A</span>EVERYTHING</span><span class="y"><span>ENTER</span>CONTINUE</span></div></div>'}
+ return h+'<div class="ft"><span><span>A</span>'+(all?'NOTHING':'EVERYTHING')+'</span><span class="y"><span>ENTER</span>CONTINUE</span></div></div>'}
 function spots(grey){return '<div class="vf"><div class="vh">LOCAL</div><div class="gb">CAVE 2</div><div class="sp2 sel" style="border-top:none">Rope skip</div><div class="sp2">Keycard room</div><div class="gb">YACHT</div><div class="sp2" style="border-top:none">Dock jump</div></div>'}
 function edit(){return '<div class="vf"><div class="vh" style="display:flex;justify-content:space-between"><span>EDIT</span><span style="font-size:14px;color:#fff;letter-spacing:.06em">DUPLICATE &nbsp;&nbsp;&nbsp; DELETE</span></div>'+er('Name','<span style="color:#fff">Rope skip</span>')+er('Group','<span style="color:#fff">CAVE 2</span>')+er('Start','<span style="color:var(--grey);font-size:13px;letter-spacing:.06em;margin-right:16px">SAVED</span><span style="color:#fff">SAVE HERE</span>')+'</div>'}
-var T5=['PRACTICE','VIEWS','100%','SETTINGS','UPDATES'],T4=['PRACTICE','100%','SETTINGS','UPDATES'];
-function sub(on){return '<div class="sub">'+['KEYS','KEY REMAPS','DEATHS','GENERAL'].map(function(p){return '<span'+(p==on?' class="sel"':'')+'>'+p+'</span>'}).join('')+'</div>'}
+var T4=['PRACTICE','SETTINGS','UPDATES'];function tabs(on){var t=['PRACTICE'];if(on[1])t.push('VIEWS');if(on[2])t.push('100%');return t.concat(['SETTINGS','UPDATES'])}
+function sub(on,tk){tk=tk||[];var p=['KEYS','KEY REMAPS','DEATHS'];if(tk[4])p.push('GAME');if(tk[3])p.push('PAINT');p.push('GENERAL');return '<div class="sub">'+p.map(function(p){return '<span'+(p==on?' class="sel"':'')+'>'+p+'</span>'}).join('')+'</div>'}
+function gen(on){var h=sub('GENERAL',on)+'<div class="vp"><div class="vf"><div class="vh">FEATURES</div>';F.forEach(function(f,i){h+=er(f[0],ck(on[i]))});return [tabs(on),'SETTINGS',h+'</div></div>','']}
 var S={
  first:function(){return [T4,'PRACTICE','<div class="vp">'+'</div><div class="big">NOTHING YET<div><span class="kcap">F6</span>SAVE A SPOT HERE</div></div>'+fbox(0),'',1]},
- all:function(){return [T4,'PRACTICE','<div class="big">NOTHING YET<div><span class="kcap">F6</span>SAVE A SPOT HERE</div></div>'+fbox(1),'',1]},
+ all:function(){return [tabs([1,1,1]),'PRACTICE','<div class="big">NOTHING YET<div><span class="kcap">F6</span>SAVE A SPOT HERE</div></div>'+fbox(1),'',1]},
  lean:function(){return [T4,'PRACTICE','<div class="vp" style="top:150px">'+spots()+edit()+'</div>',key('F6','NEW SPOT HERE')+key('F7','RESTART',1)]},
  title:function(){return [T4,'PRACTICE','<div class="big">NOTHING YET<div>LOAD A GAME, THEN <span class="kcap" style="margin-left:6px">F6</span>SAVES A SPOT</div></div>','']},
- general:function(){var h=sub('GENERAL')+'<div class="vp"><div class="vf"><div class="vh">FEATURES</div>';F.forEach(function(f,i){h+=er(f[0],ck(i==0||i==1))});return [T5,'SETTINGS',h+'</div></div>','']}
+ general:function(){return gen([1,1,0,0,0,0])}, generalNone:function(){return gen([0,0,0,0,0,0])}, generalAll:function(){return gen([1,1,1,1,1,1])}
 };
 function show(s){if(!S[s])s='first';var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
  document.getElementById('note').textContent=N[s];var r=S[s]();document.getElementById('tabs').innerHTML=r[0].map(function(t){return '<span'+(t==r[1]?' class="sel"':'')+'>'+t+'</span>'}).join('');document.getElementById('body').innerHTML=r[2];document.getElementById('br').innerHTML=r[3]||'';document.getElementById('bk').style.visibility=r[4]?'hidden':''}
