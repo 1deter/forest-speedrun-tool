@@ -34,8 +34,10 @@ namespace ForestOverlay.Modules
 
         private int _page = SettingsPages.Keys;
         // The page scrolls by whole rows (Data/BlockScroll, T-0775): KEYS records its rows and
-        // bands, a page that records none steps by RowH; the bar at the frame's right.
-        private readonly BlockScroll _blocks = new BlockScroll();
+        // bands; every other page's rows are what it draws (Core/BlockFrame), its headings
+        // sticking; the bar at the frame's right.
+        private readonly BlockFrame _frame = new BlockFrame();
+        private BlockScroll _blocks { get { return _frame.S; } }
         private float _off;
         private const float BarGap = 16f;
         private const int BarId = 0x5e77;
@@ -217,7 +219,9 @@ namespace ForestOverlay.Modules
             if (scrolls) w -= BarGap;
             _off = _blocks.Offset;
             WinPx.BeginGroup(new Rect(0f, BodyTop, w, _blocks.ClipH));
-            _blocks.BeginRecord();
+            bool keys = _page == SettingsPages.Keys;
+            if (keys) _blocks.BeginRecord();
+            else _frame.Watch(_off, body.height, w, MenuRows.Black);
             float y = -_off;
             switch (_page)
             {
@@ -233,9 +237,13 @@ namespace ForestOverlay.Modules
                 case SettingsPages.Paint: y = Ctx.SettingsParts.Get("settings.paint")(y, Mathf.Min(w, 900f)) + 6f; break;
                 case SettingsPages.Deaths: y = _deaths.DrawSettingsPage(y, w) + 6f; break;
             }
-            if (_page == SettingsPages.Keys) DrawStuckBands(w);
             // KEYS ends on a whole row; another page keeps its 8 below
-            _blocks.Commit(y + _off + (_page == SettingsPages.Keys ? 0f : 8f), body.height, RowH);
+            if (keys)
+            {
+                DrawStuckBands(w);
+                _blocks.Commit(y + _off, body.height, RowH);
+            }
+            else _frame.Unwatch(y + _off + 8f);
             if (_showScroll && _showTop >= 0f) { _showScroll = false; _blocks.Reveal(_showTop, RowH); }
             WinPx.EndGroup();
             GUI.enabled = was;
@@ -414,7 +422,10 @@ namespace ForestOverlay.Modules
 
         private float DrawHeading(float x, float y, float w, GUIContent text)
         {
-            MenuRows.Text(new Rect(x, y + 8f, w, HeadH - 8f), text, HeadSize, TextAnchor.MiddleLeft, MenuRows.Grey, false);
+            Rect tr = new Rect(x, y + 8f, w, HeadH - 8f);
+            // a band: it sticks at the top of the page while its group is in view (T-0775)
+            BlockFrame.Band(new Rect(x, y, w, HeadH), tr, text, MenuRows.St(HeadSize, TextAnchor.MiddleLeft, false), MenuRows.Grey);
+            MenuRows.Text(tr, text, HeadSize, TextAnchor.MiddleLeft, MenuRows.Grey, false);
             return y + HeadH;
         }
 
