@@ -277,6 +277,7 @@ namespace ForestOverlay.Modules
             HudWidgets hudw = Host.Hud.Widgets;
             if (hudw != null && hudw.Editing && !_search) return hudw.LevelOpen;
             if (!_fullscreenNow || _search) return false;
+            if (MenuRows.KitTyping) return true;   // a tab's typed value (the kit's, T-0773): ESC puts it back first
             List<OverlayModule> tabs = Host.Tabs();
             return _active < tabs.Count && tabs[_active].MenuLevelOpen;
         }
@@ -293,6 +294,7 @@ namespace ForestOverlay.Modules
             {
                 HudWidgets hudw = Host.Hud.Widgets;
                 if (hudw != null && hudw.Editing) hudw.LeaveLevel();   // Edit HUD's level (T-0773)
+                else if (MenuRows.KitTyping) MenuRows.CancelTyping();
                 else Host.Tabs()[_active].LeaveMenuLevel();   // the tab's own level goes before the menu does
                 return;
             }

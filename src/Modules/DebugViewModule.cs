@@ -86,17 +86,16 @@ namespace ForestOverlay.Modules
         private float _saveAt = -1f;
 
         // Labels are built in Tick; OnGUI runs several times a frame.
-        private string _radiusLabel = "";
-        private string _sizeLabel = "";
+        private string _hiddenFor;
+        private GUIContent[] _hiddenRows = new GUIContent[0];
         private string _hiddenLabel = "";
         private string _meshBoxLabel = "";
         private int _builtMeshLarge = -1, _builtMeshUndrawable = -1;
-        private readonly string[] _largestLabels = new string[5];
+        private readonly GUIContent[] _largestLabels = { new GUIContent(""), new GUIContent(""), new GUIContent(""), new GUIContent(""), new GUIContent("") };
+        private readonly string[] _largestSizes = new string[5];
         private readonly string[] _largestNames = new string[5];
         private int _largestCount;
         private float _nextLabelBuild;
-        private int _builtRadius = -1;
-        private int _builtSize = -1;
 
 #if DEV
         private GameProfiler _profiler;
@@ -459,23 +458,16 @@ namespace ForestOverlay.Modules
             _excludeCfg.Value = _excludeText;
         }
 
-        private bool _builtFreeCam;
 
         private void BuildLabels()
         {
-            int r = Mathf.RoundToInt(_radius);
-            if (r != _builtRadius || _freeCamOn != _builtFreeCam)
+            // the hidden names as rows, rebuilt when the field changes (T-0773)
+            if (!ReferenceEquals(_hiddenFor, _excludeText))
             {
-                _builtRadius = r;
-                _builtFreeCam = _freeCamOn;
-                _radiusLabel = "Radius " + r + " m" + (_freeCamOn ? " around the freecam" : " around you");
-            }
-
-            int s = Mathf.RoundToInt(_maxSize);
-            if (s != _builtSize)
-            {
-                _builtSize = s;
-                _sizeLabel = " Hide volumes larger than " + s + " m";
+                _hiddenFor = _excludeText;
+                string[] f = VolumeFilter.ParseExclude(_excludeText);
+                _hiddenRows = new GUIContent[f.Length];
+                for (int i = 0; i < f.Length; i++) _hiddenRows[i] = new GUIContent(f[i]);
             }
 
             if (Time.unscaledTime < _nextLabelBuild) return;
@@ -509,7 +501,8 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < _largestCount; i++)
             {
                 _largestNames[i] = l.Names[i];
-                _largestLabels[i] = l.Names[i] + "  (" + l.Sizes[i].ToString("F0") + " m)";
+                _largestLabels[i].text = l.Names[i];
+                _largestSizes[i] = l.Sizes[i].ToString("F0") + " m";
             }
         }
 
@@ -577,98 +570,162 @@ namespace ForestOverlay.Modules
                                              k[FlyKeys.Down], k[FlyKeys.Up], k[FlyKeys.Fast], k[FlyKeys.Slow]);
         }
 
+        // Views on the kit (T-0773; mock docs/mocks/T-0712-views.html WORLD): plain ticks at the
+        // right, a colour square before a view drawn in that colour, BEHIND SCENERY as underlined
+        // words, the distances as slider numbers typed in place; LARGEST DRAWN (each with HIDE)
+        // and HIDDEN (each with its x, + types a name) in the second column, under the first on
+        // a narrow screen. The notes grey at the foot of the first column.
+        private static readonly GUIContent FreecamText = new GUIContent("Freecam");
+        private static readonly GUIContent CollidersText = new GUIContent("Colliders");
+        private static readonly GUIContent TriggersText = new GUIContent("Triggers");
+        private static readonly GUIContent WireText = new GUIContent("Wireframe");
+        private static readonly GUIContent BehindText = new GUIContent("Behind scenery");
+        private static readonly GUIContent[] BehindWords = { new GUIContent("HIDDEN"), new GUIContent("SHOWN") };
+        private static readonly GUIContent DistanceText = new GUIContent("Draw distance");
+        private static readonly GUIContent SkipText = new GUIContent("Skip bigger than");
+        private static readonly GUIContent LargestHead = new GUIContent("LARGEST DRAWN");
+        private static readonly GUIContent HiddenHead = new GUIContent("HIDDEN");
+        private static readonly GUIContent HideWord = new GUIContent("HIDE");
+        private static readonly GUIContent RemoveMark = new GUIContent("\u00d7");
+        private static readonly GUIContent AddHint = new GUIContent("+  Name");
+        private static readonly GUIContent NothingDrawn = new GUIContent("Colliders and triggers off: nothing drawn.");
+        private static readonly GUIContent BodyNote = new GUIContent("The body is held still while it is on.");
+        private static readonly GUIContent ShapesNote = new GUIContent("Boxes, spheres, capsules and meshes show their real shape (a convex mesh collides as its hull); a mesh that cannot be drawn, or past the draw budget, shows its bounds.");
+        private static readonly Color SolidSwatch = new Color(0.25f, 0.9f, 0.35f, 1f);    // Game/DebugViews' colours
+        private static readonly Color TriggerSwatch = new Color(1f, 0.75f, 0.15f, 1f);
+        private readonly object _addField = new object();
+        private bool _adding;
+
+        public override bool MenuLevelOpen { get { return _adding; } }
+        public override void LeaveMenuLevel() { _adding = false; }
+
         public override void DrawTab(Rect area)
         {
             float w = _frame.Begin(BarId, area, MenuRows.Black);
+            bool two = w >= MenuRows.ColW * 2f + MenuRows.ColGap;
+            float cw = Mathf.Min(w, MenuRows.ColW);
+            RowLook k = MenuRows.PageRow;
 
-            float y = 4f;
-
-            // --- views ------------------------------------------------------
-            // The freecam key as a cap that follows the bind; a click opens Settings > KEYS at it (T-0776).
+            float y = 0f;
             if (_settings == null) _settings = Host.Find<SettingsModule>();
-            float capW = _settings != null ? _settings.DrawKeyCap(w - 12f, y + 11f, "debug.freecam") : 0f;
-            bool freecam = UiKit.Toggle(new Rect(12, y, w - 24 - (capW > 0f ? capW + 8f : 0f), 22), _freeCamOn, " Freecam");
-            if (freecam != _freeCamOn) ToggleFreeCam();
-            y += Row;
 
-            bool wire = UiKit.Toggle(new Rect(12, y, w - 24, 22), _wireOn, " Wireframe");
-            if (wire != _wireOn) SetWireframe(wire);
-            y += Row;
-
-            bool cols = UiKit.Toggle(new Rect(12, y, w - 24, 22), _draw.ShowColliders, " Colliders (green)");
-            if (cols != _draw.ShowColliders) { _draw.ShowColliders = cols; _draw.RefreshSoon(); }
-            y += Row;
-
-            bool trigs = UiKit.Toggle(new Rect(12, y, w - 24, 22), _draw.ShowTriggers, " Triggers (orange)");
-            if (trigs != _draw.ShowTriggers) { _draw.ShowTriggers = trigs; _draw.RefreshSoon(); }
-            y += Row;
-
-            bool occ = UiKit.Toggle(new Rect(12, y, w - 24, 22), _draw.Occlude, " Hide behind walls");
-            if (occ != _draw.Occlude)
+            // --- the views ---------------------------------------------------
+            // the freecam key as a cap that follows the bind; a click opens Settings > KEYS at it (T-0776)
+            if (_settings != null) _settings.DrawKeyCap(cw - MenuRows.Inset - MenuRows.TickSide - 14f, y + k.H * 0.5f, "debug.freecam");
+            if (MenuRows.TickRow(0f, ref y, cw, k, FreecamText, _freeCamOn)) ToggleFreeCam();
+            if (SwatchTick(ref y, cw, k, SolidSwatch, CollidersText, _draw.ShowColliders)) { _draw.ShowColliders = !_draw.ShowColliders; _draw.RefreshSoon(); }
+            if (SwatchTick(ref y, cw, k, TriggerSwatch, TriggersText, _draw.ShowTriggers)) { _draw.ShowTriggers = !_draw.ShowTriggers; _draw.RefreshSoon(); }
+            if (MenuRows.TickRow(0f, ref y, cw, k, WireText, _wireOn)) SetWireframe(!_wireOn);
+            int behind = MenuRows.Choice(0f, ref y, cw, k, BehindText, BehindWords, _draw.Occlude ? 0 : 1, false);
+            if (behind >= 0 && (behind == 0) != _draw.Occlude)
             {
+                bool occ = behind == 0;
                 _draw.Occlude = occ;
                 _occludeCfg.Value = occ;
                 Ctx.Log.LogInfo(occ ? "Hide behind walls: on." : "Hide behind walls: off.");   // log: Hide behind walls
             }
-            y += Row + 6f;
+            float set;
+            if (MenuRows.SliderRow(0f, ref y, cw, k, DistanceText, _radius, 5f, 120f, 120f, 1f, 0, false, out set)) _radius = set;
 
-            WinPx.Label(new Rect(12, y, w - 24, 20), _radiusLabel);
-            y += 20f;
-            _radius = WinPx.HorizontalSlider(new Rect(12, y + 4, w - 24, 20), _radius, 5f, 120f);
-            y += Row + 6f;
-
-            // --- filters ----------------------------------------------------
-            bool limit = UiKit.Toggle(new Rect(12, y, w - 24, 22), _limitSize, _sizeLabel);
-            if (limit != _limitSize) { _limitSize = limit; FiltersChanged(); }
-            y += Row;
-
-            if (_limitSize)
+            // skip bigger than: the slider greys in place while its tick is off
             {
-                float size = WinPx.HorizontalSlider(new Rect(12, y + 4, w - 24, 20), _maxSize,
-                                                  MinSizeLimit, MaxSizeLimit);
-                if (!Mathf.Approximately(size, _maxSize)) { _maxSize = size; FiltersChanged(); }
-                y += Row;
-            }
-
-            UiText.Note(12, y, w - 24, FilterHelp);
-            string text = WinPx.TextField(new Rect(12, y, w - 24, 22), _excludeText);
-            if (text != _excludeText) { _excludeText = text; FiltersChanged(); }
-            y += Row + 2f;
-
-            if (_hiddenLabel.Length > 0)
-            {
-                WinPx.Label(new Rect(12, y, w - 24, 20), _hiddenLabel);
-                y += 22f;
-            }
-
-            if (_meshBoxLabel.Length > 0) y += UiText.Draw(12, y, w - 24, _meshBoxLabel) + 2f;
-
-            if (_largestCount > 0)
-            {
-                WinPx.Label(new Rect(12, y, w - 24, 20), "Largest drawn - Hide adds the name to the list:");
-                y += 22f;
-
-                for (int i = 0; i < _largestCount; i++)
+                float ry = y, slot = MenuRows.TickSide + MenuRows.Inset * 2f;
+                if (MenuRows.SliderRow(0f, ref y, cw - slot, k, SkipText, _maxSize, MinSizeLimit, MaxSizeLimit, MaxSizeLimit, 1f, 0, !_limitSize, out set))
                 {
-                    if (WinPx.Button(new Rect(12, y, 56, 20), "Hide"))
-                    {
-                        _excludeText = VolumeFilter.AddToExclude(_excludeText, _largestNames[i]);
-                        FiltersChanged();
-                    }
-                    WinPx.Label(new Rect(74, y, w - 86, 20), _largestLabels[i]);
-                    y += 22f;
+                    _maxSize = set;
+                    FiltersChanged();
                 }
+                MenuRows.RowLine(cw - slot, ry, slot);
+                Rect tr = new Rect(cw - slot, ry, slot, k.H);
+                MenuRows.Tick(cw - MenuRows.Inset, ry + k.H * 0.5f, _limitSize, MenuRows.Hot(tr));
+                if (MenuRows.Click(tr)) { _limitSize = !_limitSize; FiltersChanged(); }
             }
-            y += 8f;
+            if (_meshBoxLabel.Length > 0) y += UiText.Note(0f, y + 4f, cw, _meshBoxLabel) + 4f;
 
-            // --- notes ------------------------------------------------------
-            y += UiText.Draw(12, y, w - 24, _status);
+            // the notes, grey under the rows
+            y += 10f;
+            if (_status.Length > 0) y += UiText.Note(0f, y, cw, _status) + 2f;
             SyncFlyHelp();
-            y += UiText.Draw(12, y, w - 24, _flyHelp);
-            y += UiText.Draw(12, y, w - 24, "The body is held still while it is on.");
-            y += UiText.Draw(12, y, w - 24, "Boxes, spheres, capsules and meshes show their real shape (a convex mesh collides as its hull); a mesh that cannot be drawn, or past the draw budget, shows its bounds.") + 4f;
+            y += UiText.Note(0f, y, cw, _flyHelp) + 2f;
+            y += UiText.Note(0f, y, cw, BodyNote) + 2f;
+            y += UiText.Note(0f, y, cw, ShapesNote) + 4f;
 
-            _frame.End(y);
+            // --- what is drawn, what is hidden --------------------------------
+            float rx = two ? cw + MenuRows.ColGap : 0f;
+            float ry2 = two ? 0f : y;
+            ry2 = MenuRows.Band(rx, ry2, cw, LargestHead, two ? 0f : MenuRows.BandGap);
+            if (_largestCount == 0)
+                ry2 += UiText.Note(rx, ry2 + 6f, cw, _draw.ShowColliders || _draw.ShowTriggers ? FilterHelpNone : NothingDrawn) + 10f;
+            for (int i = 0; i < _largestCount; i++)
+            {
+                MenuRows.RowLine(rx, ry2, cw);
+                float aw = MenuRows.ActionWidth(HideWord, k.Value);
+                float nw = Mathf.Min(MenuRows.Width(_largestLabels[i], k.Label, false), cw - aw - 90f);
+                MenuRows.Text(new Rect(rx, ry2, nw, k.H), _largestLabels[i], k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
+                MenuRows.Text(new Rect(rx + nw + 12f, ry2, 70f, k.H), _largestSizes[i], k.Value, TextAnchor.MiddleLeft, MenuRows.Grey, false);
+                if (MenuRows.Action(new Rect(rx + cw - MenuRows.Inset - aw, ry2, aw, k.H), HideWord, k.Value, true, TextAnchor.MiddleRight))
+                {
+                    _excludeText = VolumeFilter.AddToExclude(_excludeText, _largestNames[i]);
+                    FiltersChanged();
+                }
+                ry2 += k.H;
+            }
+
+            ry2 = MenuRows.Band(rx, ry2, cw, HiddenHead, MenuRows.BandGap);
+            for (int i = 0; i < _hiddenRows.Length; i++)
+            {
+                MenuRows.RowLine(rx, ry2, cw);
+                MenuRows.Text(new Rect(rx, ry2, cw - 40f, k.H), _hiddenRows[i], k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
+                if (MenuRows.Action(new Rect(rx + cw - MenuRows.Inset - 20f, ry2, 20f, k.H), RemoveMark, k.Label, true, TextAnchor.MiddleRight))
+                {
+                    _excludeText = VolumeFilter.RemoveAt(_excludeText, i);
+                    FiltersChanged();
+                    ry2 += k.H;
+                    break;   // the list changed under the loop
+                }
+                ry2 += k.H;
+            }
+            // + types a name (a path part with /, layer:Name, +name to show only what matches)
+            float fy = ry2;
+            if (!_adding)
+            {
+                MenuRows.RowLine(rx, ry2, cw);
+                Rect add = new Rect(rx, ry2, cw, k.H);
+                MenuRows.Text(add, AddHint, k.Label, TextAnchor.MiddleLeft, MenuRows.Hot(add) ? MenuRows.Hover : MenuRows.Grey, false);
+                UiKit.Hint(add, FilterHelp);
+                if (MenuRows.Click(add)) _adding = true;
+                ry2 += k.H;
+            }
+            else
+            {
+                string typed;
+                CaretEdit.Result r = MenuRows.FieldRow(rx, ref ry2, cw, k, _addField, AddHint, true, out typed);
+                if (r == CaretEdit.Result.Cancel) _adding = false;
+                else if (r == CaretEdit.Result.Commit)
+                {
+                    _adding = false;
+                    if (typed.Trim().Length > 0) { _excludeText = VolumeFilter.AddToExclude(_excludeText, typed.Trim()); FiltersChanged(); }
+                }
+                Event e = Event.current;
+                if (_adding && e != null && e.type == EventType.MouseDown && !new Rect(rx, fy, cw, k.H).Contains(WinPx.Mouse)) { _adding = false; MenuRows.CancelTyping(); }
+                ry2 += UiText.Note(rx, ry2 + 4f, cw, FilterHelp) + 6f;
+            }
+            if (_hiddenLabel.Length > 0) ry2 += UiText.Note(rx, ry2 + 6f, cw, _hiddenLabel) + 8f;
+
+            _frame.End(Mathf.Max(y, ry2) + 4f);
+        }
+
+        private static readonly GUIContent FilterHelpNone = new GUIContent("Nothing drawn near here.");
+
+        // A tick row with the colour its view is drawn in, a square before the label.
+        private static bool SwatchTick(ref float y, float w, RowLook k, Color c, GUIContent label, bool on)
+        {
+            const float Sq = 12f, SqGap = 10f;
+            float ry = y;
+            MenuRows.RowLine(0f, y, Sq + SqGap);
+            bool hit = MenuRows.TickRow(Sq + SqGap, ref y, w - Sq - SqGap, k, label, on);
+            MenuRows.Fill(new Rect(0f, ry + (k.H - Sq) * 0.5f, Sq, Sq), c);
+            return hit;
         }
 
         // --- drawn by the Settings tab's Performance fold ---------------------

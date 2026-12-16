@@ -359,6 +359,135 @@ namespace ForestOverlay.Core
             return result;
         }
 
+        // --- the menu's one typed value (a tab's number or name) ------------------------------
+        //
+        // Settings and Edit HUD keep their own CaretEdit; every other frame types through this
+        // one (one value types at a time). MainWindowModule asks KitTyping before ESC leaves
+        // the tab and cancels it (CancelTyping); a click anywhere else keeps what was typed.
+
+        private static readonly CaretEdit _kitEdit = new CaretEdit();
+        private static object _kitOwner;
+        private static int _kitSeen = -10;
+
+        private sealed class Memo { public readonly GUIContent Shown = new GUIContent(""); public float For = float.NaN; public string Text; }
+        private static readonly System.Collections.Generic.Dictionary<object, Memo> _memos = new System.Collections.Generic.Dictionary<object, Memo>();
+
+        private static Memo MemoOf(object owner)
+        {
+            Memo m;
+            if (!_memos.TryGetValue(owner, out m)) { m = new Memo(); _memos[owner] = m; }
+            return m;
+        }
+
+        /// A value of a tab types now (its row was drawn this frame or the last).
+        public static bool KitTyping
+        {
+            get
+            {
+                if (_kitEdit.Active && Time.frameCount - _kitSeen > 2) { _kitEdit.Cancel(); _kitOwner = null; }
+                return _kitEdit.Active;
+            }
+        }
+
+        /// ESC: the typed value goes back to what it was.
+        public static void CancelTyping() { if (_kitEdit.Active) _kitEdit.Cancel(); _kitOwner = null; }
+
+        // This row's typing this event: true while it types; `kept` is the text on Enter or a click
+        // elsewhere (null otherwise).
+        private static bool KitKeys(object owner, out string kept)
+        {
+            kept = null;
+            if (!_kitEdit.Active || !ReferenceEquals(_kitOwner, owner)) return false;
+            _kitSeen = Time.frameCount;
+            Event e = Event.current;
+            bool away = e != null && e.type == EventType.MouseDown;
+            CaretEdit.Result r = TypeKeys(_kitEdit);
+            if (r == CaretEdit.Result.Cancel) { _kitEdit.Cancel(); _kitOwner = null; return false; }
+            if (r == CaretEdit.Result.Commit || away) { kept = _kitEdit.Commit(); _kitOwner = null; return false; }
+            return true;
+        }
+
+        private static void KitBegin(object owner, string from, bool replace, int max)
+        {
+            _kitEdit.Max = max;
+            _kitEdit.Begin(1, from, replace);
+            _kitOwner = owner;
+            _kitSeen = Time.frameCount;
+        }
+
+        /// A number row of a tab: the label, a hairline slider from `min` to `reach`, the number
+        /// typed in place (up to `max`; `decimals` shown, no unit). Returns true when `set` is to
+        /// be written: once when the slider is let go, or a typed number kept. `label` is the
+        /// row's identity (one GUIContent per row).
+        public static bool SliderRow(float x, ref float y, float w, RowLook k, GUIContent label, float value, float min, float reach, float max, float step, int decimals, bool off, out float set)
+        {
+            set = value;
+            string kept;
+            bool typing = KitKeys(label, out kept);
+            bool hit = false;
+            if (kept != null && SliderNumber.TryParse(kept, min, max, out set)) hit = set != value;
+            int id = 0x6b00 + (label.GetHashCode() & 0xffff);
+            bool dragging = Dragging(id);
+            float shownV = dragging ? SliderNumber.At(DragFraction, min, reach, step) : value;
+            Memo m = MemoOf(label);
+            if (typing) { if (!ReferenceEquals(m.Text, _kitEdit.Text)) { m.Text = _kitEdit.Text; m.Shown.text = m.Text; m.For = float.NaN; } }
+            else if (m.For != shownV || m.Text != null) { m.For = shownV; m.Text = null; m.Shown.text = SliderNumber.Format(shownV, decimals); }
+            float at;
+            int r = Number(x, ref y, w, k, id, label, SliderNumber.Fraction(shownV, min, reach), m.Shown, typing, off, out at);
+            if (r == NumClick) KitBegin(label, SliderNumber.Format(value, decimals), true, 8);
+            else if (r == NumDrag && typing) CancelTyping();
+            else if (r == NumDrop) { set = SliderNumber.At(at, min, reach, step); hit = set != value; }
+            return hit;
+        }
+
+        /// A row with a typed text value at its right (no box; a dash when empty). Returns true
+        /// when `set` is to be written (Enter or a click elsewhere). `label` is the row's identity.
+        public static bool TextRow(float x, ref float y, float w, RowLook k, GUIContent label, string value, int max, bool off, out string set)
+        {
+            set = value ?? "";
+            string kept;
+            bool typing = KitKeys(label, out kept);
+            bool hit = false;
+            if (kept != null) { set = kept.Trim(); hit = set != (value ?? ""); }
+            Memo m = MemoOf(label);
+            string want = typing ? _kitEdit.Text : (value ?? "");
+            if (!ReferenceEquals(m.Text, want)) { m.Text = want; m.Shown.text = want; }
+            if (ValueRow(x, ref y, w, k, label, m.Shown, typing, off, false)) KitBegin(label, value ?? "", false, max);
+            return hit;
+        }
+
+        /// A typed line with no label (an add field, a search): the text flush left, a grey hint
+        /// when empty, the yellow caret while it types. `owner` is its identity. Returns the
+        /// CaretEdit result of this event (Typed / Commit / Cancel); `text` is the text now.
+        public static CaretEdit.Result FieldRow(float x, ref float y, float w, RowLook k, object owner, GUIContent hint, bool open, out string text)
+        {
+            text = "";
+            CaretEdit.Result res = CaretEdit.Result.None;
+            if (open && !(_kitEdit.Active && ReferenceEquals(_kitOwner, owner))) KitBegin(owner, "", false, 40);
+            if (_kitEdit.Active && ReferenceEquals(_kitOwner, owner))
+            {
+                _kitSeen = Time.frameCount;
+                _typingFrame = Time.frameCount;
+                res = TypeKeys(_kitEdit);
+                if (res == CaretEdit.Result.Cancel) { _kitEdit.Cancel(); _kitOwner = null; }
+                else if (res == CaretEdit.Result.Commit) text = _kitEdit.Commit();
+                else text = _kitEdit.Text;
+                if (!_kitEdit.Active) _kitOwner = null;
+            }
+            bool typing = _kitEdit.Active && ReferenceEquals(_kitOwner, owner);
+            Memo m = MemoOf(owner);
+            string want = typing ? _kitEdit.Text : "";
+            if (!ReferenceEquals(m.Text, want)) { m.Text = want; m.Shown.text = want; }
+            RowLine(x, y, w);
+            bool empty = m.Shown.text.Length == 0;
+            float tw = empty ? 0f : Width(m.Shown, k.Label, false);
+            if (empty) Text(new Rect(x, y, w, k.H), hint, k.Label, TextAnchor.MiddleLeft, Grey, false);
+            else Text(new Rect(x, y, w, k.H), m.Shown, k.Label, TextAnchor.MiddleLeft, White, false);
+            if (typing) Fill(new Rect(x + tw + 2f, y + k.H * 0.5f - k.Label * 0.6f, 2f, k.Label * 1.2f), Yellow);
+            y += k.H;
+            return res;
+        }
+
         // --- actions and keys ------------------------------------------------------------------
 
         public static float ActionWidth(GUIContent text, int size) { return Width(text, size, true) + 4f; }
