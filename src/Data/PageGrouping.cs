@@ -42,6 +42,17 @@ namespace ForestOverlay.Data
             return result;
         }
 
+        /// The indexes of the entries that sit on a page. One without a tick
+        /// (the game lists 44 entries for 43 ticks) is on none: not part of
+        /// the guide a runner can complete, so it is left out everywhere.
+        public static int[] OnPage(int[] pageIds)
+        {
+            List<int> keep = new List<int>(pageIds.Length);
+            for (int i = 0; i < pageIds.Length; i++)
+                if (pageIds[i] != NoPage) keep.Add(i);
+            return keep.ToArray();
+        }
+
         /// Length of the prefix shared by every non-empty chain, or -1 when
         /// there is none to share. A single chain has no branching, so its
         /// page is taken as its tick's parent.

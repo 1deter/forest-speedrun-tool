@@ -217,6 +217,28 @@ namespace ForestOverlay.Game
 
             // Pages in book order: the page objects' sibling order.
             int[] pageIds = PageGrouping.PageIds(chains);
+
+            // An entry with no tick is on no page: not part of the guide (the
+            // game lists 44 for 43 ticks; the tab, counts, timer lines and the
+            // 100% check all leave it out).
+            int[] keep = PageGrouping.OnPage(pageIds);
+            if (keep.Length < _entries.Count)
+            {
+                List<NatureEntry> kept = new List<NatureEntry>(keep.Length);
+                List<GameObject> keptTicks = new List<GameObject>(keep.Length);
+                int[] keptIds = new int[keep.Length];
+                for (int i = 0; i < keep.Length; i++)
+                {
+                    kept.Add(_entries[keep[i]]);
+                    keptTicks.Add(ticks[keep[i]]);
+                    keptIds[i] = pageIds[keep[i]];
+                }
+                _log.LogInfo("Nature guide: " + (_entries.Count - keep.Length) + " entry(ies) with no page left out of the guide.");
+                _entries.Clear();
+                _entries.AddRange(kept);
+                ticks = keptTicks;
+                pageIds = keptIds;
+            }
             List<int> order = new List<int>();
 
             for (int i = 0; i < pageIds.Length; i++)

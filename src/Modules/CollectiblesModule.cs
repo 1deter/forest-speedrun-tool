@@ -108,9 +108,19 @@ namespace ForestOverlay.Modules
         private readonly List<string> _rises = new List<string>();
 
         // What the tab draws: built on the 1 s refresh while it shows.
+        // Laid out in OnGUI (it measures text), when the blocks, the mode or
+        // the room changed: the plan (ALL's text size, slots, seats per row)
+        // and the view MISSING / ALL draws from it.
         private HundredView _view;
-        private int _capBuilt = -1;
-        private int _capNow = 400;
+        private HundredPlan _plan;
+        private List<HundredBlock> _fitBlocks;
+        private int _fitVersion = -1, _fitScreen;
+        private bool _fitMissing;
+        private float _fitM, _fitW, _fitH;
+        private int _tabFound, _tabTotal;
+        private Meter _tabMeter, _peekMeter;
+        private HundredPlan _peekPlan;
+        private bool _peekDirty;
         private string _totalWord = "FOUND", _totalNum = "";
         private readonly GUIContent _stateText = new GUIContent("");
         private bool _hasState;
@@ -131,11 +141,7 @@ namespace ForestOverlay.Modules
         private static readonly Color PeekGrey = new Color(0.706f, 0.706f, 0.706f, 1f);
         private static readonly Color PeekBack = new Color(0f, 0f, 0f, 0.8f);
         private static readonly Color ToastBack = new Color(0f, 0f, 0f, 0.72f);
-        private const float PeekColW = 214f, PeekGap = 22f;
 
-        // Pixels per tenth of a row (Data/HundredLayout.Cost).
-        private const float Px = 2.1f;
-        private const float ColGap = 20f;
         private static readonly Color Found = new Color(1f, 1f, 1f, 1f);
         private static readonly Color Missing = new Color(0.478f, 0.478f, 0.478f, 1f);
         // The timer's ahead green (SplitStyles.Palette), one green everywhere.
@@ -198,8 +204,8 @@ namespace ForestOverlay.Modules
             // Held with the tab closed: the blocks are read here, so a pick-up
             // while the key is down updates the list (checker, T-0752).
             if (held && refreshed) BuildBlocks();
-            if (held && (!_peeking || (refreshed && _blocksVersion != _peekVersion))) BuildPeekView();
-            if (!held) _peekView = null;
+            if (held && (!_peeking || (refreshed && _blocksVersion != _peekVersion))) _peekDirty = true;   // laid out in OnGUI (it measures text)
+            if (!held) { _peekView = null; _peekDirty = false; }
             _peeking = held;
         }
 
@@ -524,10 +530,11 @@ namespace ForestOverlay.Modules
         {
             List<HundredBlock> blocks = BuildBlocks();
             if (_timerKeys.Count > 0 || Time.unscaledTime < _choicesUntil) UpdateTimerLines(blocks, Time.unscaledTime);
-            _capBuilt = _capNow;
-            _view = HundredLayout.Build(blocks, _missingOnly, _capNow);
+            int found, total;
+            Count(blocks, out found, out total);
+            _tabFound = found; _tabTotal = total;
             _totalWord = _missingOnly ? "MISSING" : "FOUND";
-            _totalNum = _missingOnly ? _view.Left.ToString() : _view.Found + " / " + _view.Total;
+            _totalNum = _missingOnly ? (total - found).ToString() : found + " / " + total;
 
             // A dim line only when something could not be read.
             System.Text.StringBuilder sb = null;
@@ -541,17 +548,52 @@ namespace ForestOverlay.Modules
             _stateText.text = sb != null ? sb.ToString() : "";
         }
 
+        private static void Count(List<HundredBlock> blocks, out int found, out int total)
+        {
+            found = 0; total = 0;
+            for (int i = 0; i < blocks.Count; i++)
+            {
+                int f, t;
+                HundredLayout.Tally(blocks[i], out f, out t);
+                found += f; total += t;
+            }
+        }
+
         private static System.Text.StringBuilder Note(System.Text.StringBuilder sb, string text)
         {
             if (sb == null) sb = new System.Text.StringBuilder(); else sb.Append("   |   ");
             return sb.Append(text);
         }
 
-        private void BuildPeekView()
+        private void BuildPeekView(UiScale ui, float k)
         {
-            _peekView = HundredLayout.BuildPeek(BuildBlocks(), _capNow);   // the tab's cap: each block in the same column as on the tab
+            List<HundredBlock> blocks = BuildBlocks();
+            if (_peekMeter == null) _peekMeter = new Meter();
+            _peekMeter.Reset(k);
+            // The mock-pixel room: the screen less the panel's margins (left 40,
+            // right 40, padding 24 each side) and the heading above its content.
+            float maxW = ui.VW / k - 40f - 40f - 48f;
+            float maxH = ui.VH / k - 60f - 73f - 14f - 24f;
+            HundredMode mode = HundredMode.Peek;
+            HundredPlan plan = _plan;
+            HundredView v = null;
+            // The tab's plan keeps each block in its place; used while it fits.
+            if (plan != null && _fitScreen == Screen.width * 10000 + Screen.height && plan.NatExtent <= maxW)
+            {
+                v = HundredLayout.Fit(blocks, mode, plan, _peekMeter, true);
+                if (v.Height * HundredLayout.RowPx * v.Scale > maxH) v = null;
+            }
+            if (v == null)
+            {
+                _peekPlan = HundredLayout.MakePlan(blocks, maxW, maxH, _peekMeter);
+                v = HundredLayout.Fit(blocks, mode, _peekPlan, _peekMeter, true);
+            }
+            _peekView = v;
             _peekVersion = _blocksVersion;
-            _peekNum.text = _peekView.Left.ToString();
+            _peekDirty = false;
+            int found, total;
+            Count(blocks, out found, out total);
+            _peekNum.text = (total - found).ToString();
         }
 
         private void EnsureScreenStyles(float k)
@@ -636,7 +678,7 @@ namespace ForestOverlay.Modules
         public override void DrawScreen()
         {
             float now = Time.unscaledTime;
-            bool peek = _peeking && _peekView != null;
+            bool peek = _peeking;
             bool toast = _notice.Visible(now);
             if (!peek && !toast) return;
             Event e = Event.current;
@@ -648,7 +690,8 @@ namespace ForestOverlay.Modules
                 UiScale ui = Host.Hud.Settings.Scale();
                 float k = ui.VH / 1080f;
                 EnsureScreenStyles(k);
-                if (peek) DrawPeek(k);
+                if (peek && (_peekDirty || _peekView == null)) BuildPeekView(ui, k);
+                if (peek && _peekView != null) DrawPeek(k);
                 if (toast) DrawToast(ui, k, now);
             }
             finally { GUI.matrix = outer; }
@@ -674,58 +717,67 @@ namespace ForestOverlay.Modules
         private void DrawPeek(float k)
         {
             HundredView v = _peekView;
-            int cols = v.Columns < 1 ? 1 : v.Columns;
-            float padX = 24f * k, colW = PeekColW * k, gap = PeekGap * k, px = Px * k;
-            float w = 2f * padX + cols * colW + (cols - 1) * gap;
+            float padX = 24f * k, u = k * v.Scale;   // u: a height in mock px of this size
+            float w = Mathf.Max(220f * k, v.Width * k) + 2f * padX;
             float x0 = 40f * k, y0 = 60f * k, headH = 73f * k;
-            float h = headH + v.Height * px + 14f * k;
+            float h = headH + v.Height * HundredLayout.RowPx * u + 14f * k;
+            SizeBlockFonts(v, k, _pkBlock, _pkBlockN, _pkGroup, _pkGroupN, _pkItem, _pkSeat);
             Back(new Rect(x0, y0, w, h), PeekBack);
             Rect head = new Rect(x0 + padX, y0 + 18f * k, w - 2f * padX, 30f * k);
             Tint(head, _missingHead.text, _pkHead, Color.white);
             Tint(head, _peekNum.text, _pkHeadN, Color.white);
             Back(new Rect(x0 + padX, y0 + 56f * k, w - 2f * padX, Mathf.Max(1f, k)), new Color(1f, 1f, 1f, 0.16f));
-            float ox = x0 + padX, oy = y0 + headH;
+            float ox = x0 + padX, oy = y0 + headH, py = HundredLayout.RowPx * u;
             for (int b = 0; b < v.Blocks.Count; b++)
             {
                 HundredBlockView blk = v.Blocks[b];
-                float bx = ox + blk.Col * (colW + gap);
-                float bw = blk.Span * colW + (blk.Span - 1) * gap;
-                float by = oy + blk.Top * px;
-                Tint(new Rect(bx, by, bw - 70f * k, 28f * k), blk.Name, _pkBlock, Color.white);
-                Tint(new Rect(bx + bw - 90f * k, by, 90f * k, 28f * k), blk.Count, _pkBlockN, Color.white);
-                Back(new Rect(bx, by + 31f * k, bw, Mathf.Max(1f, 2f * k)), Color.white);
-                float top = by + HundredLayout.BlockHeadCost * px;
+                float bx = ox + blk.X * k, bw = blk.W * k, by = oy + blk.Top * py;
+                Tint(new Rect(bx, by, bw, 28f * u), blk.Title, _pkBlock, Color.white);
+                Tint(new Rect(bx, by, bw, 28f * u), blk.Count, _pkBlockN, Color.white);
+                Back(new Rect(bx, by + 31f * u, bw, Mathf.Max(1f, 2f * u)), Color.white);
+                float top = by + HundredLayout.BlockHeadCost * py, subW = blk.SubW * k;
                 for (int c = 0; c < blk.Cols.Count; c++)
                 {
-                    float cx = bx + c * (colW + gap), ly = top;
+                    float cx = bx + c * (subW + HundredLayout.ColGap * k), ly = top;
                     List<HundredLine> lines = blk.Cols[c];
                     for (int i = 0; i < lines.Count; i++)
                     {
-                        PeekLine(lines[i], cx, ly, colW, k);
-                        ly += lines[i].Cost * px;
+                        PeekLine(lines[i], blk, cx, ly, subW, k, u);
+                        ly += lines[i].Cost * py;
                     }
                 }
             }
         }
 
-        private void PeekLine(HundredLine l, float x, float y, float w, float k)
+        // The font sizes of a view's size, in the units of a draw at scale k.
+        private static void SizeBlockFonts(HundredView v, float k, GUIStyle block, GUIStyle blockN, GUIStyle group, GUIStyle groupN,
+                                           GUIStyle item, GUIStyle seat)
         {
+            int bp = FontSize(HundredLayout.FontPx(HundredFont.Block, v.Size), k), gp = FontSize(HundredLayout.FontPx(HundredFont.Group, v.Size), k);
+            int ip = FontSize(HundredLayout.FontPx(HundredFont.Item, v.Size), k), sp = FontSize(HundredLayout.FontPx(HundredFont.Seat, v.Size), k);
+            block.fontSize = bp; blockN.fontSize = bp; group.fontSize = gp; groupN.fontSize = gp; item.fontSize = ip; seat.fontSize = sp;
+        }
+
+        private static int FontSize(int mockPx, float m) { return Mathf.Max(6, Mathf.RoundToInt(mockPx * m)); }
+
+        private void PeekLine(HundredLine l, HundredBlockView blk, float x, float y, float w, float k, float u)
+        {
+            float pad = HundredLayout.LinePad * k;
             switch (l.Kind)
             {
                 case HundredLineKind.Group:
-                    Back(new Rect(x, y, w, 24f * k), Band);
-                    Tint(new Rect(x + 5f * k, y, w - 70f * k, 24f * k), l.Text, _pkGroup, Color.white);
-                    Tint(new Rect(x + w - 65f * k, y, 60f * k, 24f * k), l.Count, _pkGroupN, Color.white);
+                    Back(new Rect(x, y, w, 24f * u), Band);
+                    Tint(new Rect(x + pad, y, w - 2f * pad, 24f * u), l.Text, _pkGroup, Color.white);
+                    Tint(new Rect(x + pad, y, w - 2f * pad, 24f * u), l.Count, _pkGroupN, Color.white);
                     break;
                 case HundredLineKind.Seats:
-                    float cell = (w - 7f * k) / HundredLayout.SeatsPerRow;
                     for (int i = 0; i < l.SeatCount; i++)
-                        Tint(new Rect(x + 7f * k + i * cell, y, cell, 21f * k), l.Seats[i], _pkSeat, PeekGrey);
+                        Tint(new Rect(x + 7f * k + i * blk.SeatStride * k, y, blk.SeatStride * k, 21f * u), l.Seats[i], _pkSeat, PeekGrey);
                     break;
                 default:
                     Back(new Rect(x, y, w, Mathf.Max(1f, k)), Line);
-                    Tint(new Rect(x + 5f * k, y, w - 10f * k, 21f * k), l.Text, _pkItem, PeekGrey);
-                    if (l.Count != null) Tint(new Rect(x + w - 65f * k, y, 60f * k, 21f * k), l.Count, _pkGroupN, PeekGrey);
+                    Tint(new Rect(x + pad, y, w - 2f * pad, 21f * u), l.Text, _pkItem, PeekGrey);
+                    if (l.Count != null) Tint(new Rect(x + pad, y, w - 2f * pad, 21f * u), l.Count, _pkGroupN, PeekGrey);
                     break;
             }
         }
@@ -779,17 +831,41 @@ namespace ForestOverlay.Modules
             if (_hasState) y += UiText.DrawDim(0f, y, _tabW, _stateText) + 4f;
 
             Rect body = new Rect(0f, y, _tabW, _tabH - y);
-            // The columns fit the height: when it changes, lay out again.
-            int cap = (int)(body.height / Px);
-            if (cap != _capNow && System.Math.Abs(cap - _capBuilt) > 2) { _capNow = cap; RebuildRows(); }
-            if (_view == null) return;
+            // The blocks fit the room (width and height): laid out again when
+            // it, the blocks or the mode changed - measured with the real font.
+            float m = (Screen.height / 1080f) / WinPx.K;
+            if (!LayOutTab(body, m)) return;
 
-            float need = _view.Height * Px;
+            float need = _view.Height * HundredLayout.RowPx * _view.Scale * m;
             bool scroll = need > body.height + 1f;   // a runner's own long list: the fallback
             if (scroll) _scroll = WinPx.BeginScrollView(body, _scroll, new Rect(0f, 0f, body.width - 20f, need + 8f));
             float ox = scroll ? 0f : body.x, oy = scroll ? 0f : body.y;
-            DrawBlocks(ox, oy, scroll ? body.width - 20f : body.width);
+            DrawBlocks(ox, oy, m);
             if (scroll) WinPx.EndScrollView();
+        }
+
+        private bool LayOutTab(Rect body, float m)
+        {
+            List<HundredBlock> blocks = _blocks;
+            if (blocks == null) return _view != null;
+            int screen = Screen.width * 10000 + Screen.height;
+            float wMock = body.width / m, hMock = body.height / m;
+            bool room = _plan == null || _fitScreen != screen || Mathf.Abs(_fitM - m) > 0.0001f
+                        || Mathf.Abs(_fitW - wMock) > 1f || Mathf.Abs(_fitH - hMock) > 2f;
+            bool content = _fitVersion != _blocksVersion || !ReferenceEquals(_fitBlocks, blocks);
+            if (!room && !content && _view != null && _fitMissing == _missingOnly) return true;
+            if (_tabMeter == null) _tabMeter = new Meter();
+            _tabMeter.Reset(m);
+            if (room || content || _plan == null)
+            {
+                _plan = HundredLayout.MakePlan(blocks, wMock, hMock, _tabMeter);
+                _fitScreen = screen; _fitM = m; _fitW = wMock; _fitH = hMock;
+                _fitBlocks = blocks; _fitVersion = _blocksVersion;
+                _peekDirty = _peeking;   // the held panel follows the tab's plan
+            }
+            _view = HundredLayout.Fit(blocks, _missingOnly ? HundredMode.Missing : HundredMode.All, _plan, _tabMeter, false);
+            _fitMissing = _missingOnly;
+            return true;
         }
 
         private bool SubTab(Rect r, string text, bool selected)
@@ -799,54 +875,88 @@ namespace ForestOverlay.Modules
             return WinPx.Button(r, GUIContent.none, _flat);
         }
 
-        private void DrawBlocks(float ox, float oy, float width)
+        private void DrawBlocks(float ox, float oy, float m)
         {
-            int cols = _view.Columns < 1 ? 1 : _view.Columns;
-            float colW = (width - ColGap * (cols - 1)) / cols;
-            for (int b = 0; b < _view.Blocks.Count; b++)
+            HundredView v = _view;
+            float u = m * v.Scale, py = HundredLayout.RowPx * u;
+            SizeBlockFonts(v, m, _blockStyle, _blockCountStyle, _groupStyle, _groupCountStyle, _itemStyle, _seatStyle);
+            _countStyle.fontSize = _groupCountStyle.fontSize;
+            for (int b = 0; b < v.Blocks.Count; b++)
             {
-                HundredBlockView blk = _view.Blocks[b];
-                float bx = ox + blk.Col * (colW + ColGap);
-                float bw = blk.Span * colW + (blk.Span - 1) * ColGap;
-                float by = oy + blk.Top * Px;
-                Say(new Rect(bx, by, bw - 70f, 28f), blk.Name, _blockStyle, Color.white);
-                Say(new Rect(bx + bw - 90f, by, 90f, 28f), blk.Count, _blockCountStyle, blk.Complete ? Green : Color.white);
-                Fill(new Rect(bx, by + 31f, bw, 2f), Color.white);
-                float top = by + HundredLayout.BlockHeadCost * Px;
+                HundredBlockView blk = v.Blocks[b];
+                float bx = ox + blk.X * m, bw = blk.W * m, by = oy + blk.Top * py;
+                Say(new Rect(bx, by, bw, 28f * u), blk.Title, _blockStyle, Color.white);
+                Say(new Rect(bx, by, bw, 28f * u), blk.Count, _blockCountStyle, blk.Complete ? Green : Color.white);
+                Fill(new Rect(bx, by + 31f * u, bw, Mathf.Max(1f, 2f * u)), Color.white);
+                float top = by + HundredLayout.BlockHeadCost * py, subW = blk.SubW * m;
                 for (int c = 0; c < blk.Cols.Count; c++)
                 {
-                    float cx = bx + c * (colW + ColGap);
-                    float ly = top;
-                    System.Collections.Generic.List<HundredLine> lines = blk.Cols[c];
+                    float cx = bx + c * (subW + HundredLayout.ColGap * m), ly = top;
+                    List<HundredLine> lines = blk.Cols[c];
                     for (int i = 0; i < lines.Count; i++)
                     {
-                        DrawLine(lines[i], cx, ly, colW);
-                        ly += lines[i].Cost * Px;
+                        DrawLine(lines[i], blk, cx, ly, subW, m, u);
+                        ly += lines[i].Cost * py;
                     }
                 }
             }
         }
 
-        private void DrawLine(HundredLine l, float x, float y, float w)
+        private void DrawLine(HundredLine l, HundredBlockView blk, float x, float y, float w, float m, float u)
         {
+            float pad = HundredLayout.LinePad * m;
             switch (l.Kind)
             {
                 case HundredLineKind.Group:
-                    Fill(new Rect(x, y, w, 24f), Band);
-                    Say(new Rect(x + 5f, y, w - 70f, 24f), l.Text, _groupStyle, Color.white);
-                    Say(new Rect(x + w - 65f, y, 60f, 24f), l.Count, _groupCountStyle, l.Complete ? Green : Color.white);
+                    Fill(new Rect(x, y, w, 24f * u), Band);
+                    Say(new Rect(x + pad, y, w - 2f * pad, 24f * u), l.Text, _groupStyle, Color.white);
+                    Say(new Rect(x + pad, y, w - 2f * pad, 24f * u), l.Count, _groupCountStyle, l.Complete ? Green : Color.white);
                     break;
                 case HundredLineKind.Seats:
-                    float cell = (w - 7f) / HundredLayout.SeatsPerRow;
                     for (int i = 0; i < l.SeatCount; i++)
-                        Say(new Rect(x + 7f + i * cell, y, cell, 21f), l.Seats[i], _seatStyle, l.SeatFound[i] ? Found : Missing);
+                        Say(new Rect(x + 7f * m + i * blk.SeatStride * m, y, blk.SeatStride * m, 21f * u), l.Seats[i], _seatStyle, l.SeatFound[i] ? Found : Missing);
                     break;
                 default:
-                    Fill(new Rect(x, y, w, 1f), Line);
+                    Fill(new Rect(x, y, w, Mathf.Max(1f, m)), Line);
                     Color tint = l.Found ? Found : Missing;
-                    Say(new Rect(x + 5f, y, w - 10f, 21f), l.Text, _itemStyle, tint);
-                    if (l.Count != null) Say(new Rect(x + w - 65f, y, 60f, 21f), l.Count, _countStyle, tint);
+                    Say(new Rect(x + pad, y, w - 2f * pad, 21f * u), l.Text, _itemStyle, tint);
+                    if (l.Count != null) Say(new Rect(x + pad, y, w - 2f * pad, 21f * u), l.Count, _countStyle, tint);
                     break;
+            }
+        }
+
+        /// Measures text for Data/HundredFit at the real font, in mock pixels:
+        /// each (font, size) its own cache, cleared when the scale moves, so a
+        /// rebuild measures a string once and a frame never does.
+        private sealed class Meter : IHundredMeter
+        {
+            private float _m = -1f;
+            private readonly GUIStyle _normal = Text(13, FontStyle.Normal, TextAnchor.MiddleLeft);
+            private readonly GUIStyle _bold = Text(13, FontStyle.Bold, TextAnchor.MiddleLeft);
+            private readonly GUIContent _c = new GUIContent("");
+            private readonly Dictionary<string, float>[] _cache = new Dictionary<string, float>[4 * 32];
+
+            public void Reset(float m)
+            {
+                if (Mathf.Abs(m - _m) < 0.00001f) return;
+                _m = m;
+                for (int i = 0; i < _cache.Length; i++) _cache[i] = null;
+            }
+
+            public float Width(string text, HundredFont font, int sizePx)
+            {
+                if (string.IsNullOrEmpty(text)) return 0f;
+                int slot = (int)font * 32 + Mathf.Clamp(sizePx, 0, 31);
+                Dictionary<string, float> d = _cache[slot];
+                if (d == null) { d = new Dictionary<string, float>(); _cache[slot] = d; }
+                float w;
+                if (d.TryGetValue(text, out w)) return w;
+                GUIStyle s = font == HundredFont.Item ? _normal : _bold;
+                s.fontSize = FontSize(sizePx, _m);
+                _c.text = text;
+                w = CrispText.CalcSize(s, _c).x / _m + 1f;
+                d[text] = w;
+                return w;
             }
         }
 

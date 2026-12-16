@@ -73,6 +73,8 @@ namespace ForestOverlay.Data
         public string[] Seats;
         public bool[] SeatFound;
         public int SeatCount;
+        /// The text before it was cut to fit (Fit), else the same as Text.
+        public string Full;
     }
 
     public sealed class HundredBlockView
@@ -89,6 +91,14 @@ namespace ForestOverlay.Data
         public int Cost;
         /// Where it starts (tenths below the top): under the block before it, or 0.
         public int Top;
+        /// Index in the list given to Build (a plan's slots are by it).
+        public int Index;
+        /// Fit: where the block's slot starts and how wide it is, in mock
+        /// pixels (1920x1080); SubW is each column's width; SeatStride the
+        /// distance between two seats in a seat row.
+        public float X, W, SubW, SeatStride;
+        /// Fit: the heading's name, cut to fit beside its count.
+        public string Title = "";
     }
 
     public sealed class HundredView
@@ -99,13 +109,18 @@ namespace ForestOverlay.Data
         public int Left { get { return Total - Found; } }
         /// Tenths: the tallest column with its heading(s), what the tab needs.
         public int Height;
+        /// Fit: the item text size in mock pixels, the factor every height
+        /// is drawn at (size / 13) and the width the slots use.
+        public int Size = 13;
+        public float Scale = 1f;
+        public float Width;
     }
 
     /// What the list shows: everything, what is missing, or the held key's
     /// panel (Peek): MISSING, but a group nothing was found in yet is one line.
     public enum HundredMode { All, Missing, Peek }
 
-    public static class HundredLayout
+    public static partial class HundredLayout
     {
         public const int ItemCost = 10;
         public const int GroupCost = 16;
@@ -212,6 +227,12 @@ namespace ForestOverlay.Data
 
         public static HundredView Build(IList<HundredBlock> blocks, HundredMode mode, int cap)
         {
+            return Build(blocks, mode, cap, null);
+        }
+
+        /// `spr`: seats per row for each block (null: SeatsPerRow).
+        public static HundredView Build(IList<HundredBlock> blocks, HundredMode mode, int cap, int[] spr)
+        {
             bool missingOnly = mode != HundredMode.All;
             HundredView view = new HundredView();
             if (cap < ItemCost * 3) cap = ItemCost * 3;
@@ -238,7 +259,7 @@ namespace ForestOverlay.Data
                 bool stacked = block.StackBelow && b > 0 && lastCostAll > 0;
                 int bodyCap = cap - BlockHeadCost;
                 if (stacked) bodyCap = Math.Max(ItemCost * 3, cap - lastCostAll - BlockHeadCost);
-                List<List<HundredLine>> all = Split(Lines(block, false), bodyCap, stacked ? lastSpan : int.MaxValue);
+                List<List<HundredLine>> all = Split(Lines(block, HundredMode.All, SprOf(spr, b)), bodyCap, stacked ? lastSpan : int.MaxValue);
                 int span = stacked ? lastSpan : all.Count;
                 int myCol = stacked ? lastCol : col;
                 int allCost = 0;
@@ -252,10 +273,10 @@ namespace ForestOverlay.Data
 
                 if (missingOnly && found == total) continue;
 
-                HundredBlockView v = new HundredBlockView { Name = block.Name, StackBelow = under, Span = span, Col = myCol };
+                HundredBlockView v = new HundredBlockView { Name = block.Name, Title = block.Name, StackBelow = under, Span = span, Col = myCol, Index = b };
                 v.Complete = found == total;
                 v.Count = missingOnly ? (total - found).ToString() : found + " / " + total;
-                v.Cols.AddRange(missingOnly ? Split(Lines(block, mode), bodyCap, span) : all);
+                v.Cols.AddRange(missingOnly ? Split(Lines(block, mode, SprOf(spr, b)), bodyCap, span) : all);
                 int tall = 0;
                 for (int c = 0; c < v.Cols.Count; c++) tall = Math.Max(tall, Cost(v.Cols[c]));
                 v.Top = under ? before.Cost + 8 : 0;
@@ -275,7 +296,17 @@ namespace ForestOverlay.Data
             return Lines(block, missingOnly ? HundredMode.Missing : HundredMode.All);
         }
 
+        private static int SprOf(int[] spr, int b)
+        {
+            return spr != null && b < spr.Length && spr[b] > 0 ? Math.Min(spr[b], SeatsPerRow) : SeatsPerRow;
+        }
+
         public static List<HundredLine> Lines(HundredBlock block, HundredMode mode)
+        {
+            return Lines(block, mode, SeatsPerRow);
+        }
+
+        public static List<HundredLine> Lines(HundredBlock block, HundredMode mode, int seatsPerRow)
         {
             bool missingOnly = mode != HundredMode.All;
             List<HundredLine> lines = new List<HundredLine>();
@@ -317,12 +348,12 @@ namespace ForestOverlay.Data
                     {
                         HundredItem it = group.Items[i];
                         if (missingOnly && it.Found) continue;
-                        if (row == null || row.SeatCount == SeatsPerRow)
+                        if (row == null || row.SeatCount == seatsPerRow)
                         {
                             row = new HundredLine
                             {
                                 Kind = HundredLineKind.Seats, Cost = ItemCost,
-                                Seats = new string[SeatsPerRow], SeatFound = new bool[SeatsPerRow],
+                                Seats = new string[seatsPerRow], SeatFound = new bool[seatsPerRow],
                             };
                             lines.Add(row);
                         }
