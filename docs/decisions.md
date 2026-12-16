@@ -1210,6 +1210,12 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   aren't gonna read the docs ... they just want the most frictionless
   experience practicing"): the timed-segment walkthrough stays out; the
   tool itself has to teach it.
+- **The README again, with pictures** (author, 2026-12-14, T-0764: "super
+  concise and easy for new runners to pick up and follow ... screenshots
+  ... rather than just pure text everywhere"): numbered install, where to
+  open the tool, the tabs, the two tools, keys per tool; real in-game
+  shots in `docs/img/` (recaptured on a Release build: T-0765). Still no
+  how-tos.
 
 ## Answers 2026-12-01
 
