@@ -667,15 +667,17 @@ namespace ForestOverlay
                     widgets.ColumnLineEvent(new Rect(x, ly, _colW[i], _colH[i]), li, blocked);
                     ly += _colH[i];
                 }
-                HandleHudDrag(grip, col, s);
+                // The grip is the values' page's (T-0743: an element not picked has no frame or handle).
+                if (widgets.ValuesPicked || _hudDragging) HandleHudDrag(grip, col, s);
             }
             else if (_hudDragging) EndHudDrag(col, s);
 
             // A placed value dragged over the column: dropping it puts it back.
             if (editing && widgets.DropOnColumn) GUI.Box(new Rect(col.x - 4f, col.y - 2f, col.width + 8f, col.height + 4f), GUIContent.none, UiKit.WidgetCard);
-            if (editing || _hudDragging)
-                GUI.Box(new Rect(col.x - 4f, col.y - 2f, col.width + 8f, col.height + 4f), GUIContent.none, UiKit.Outline);
-            if (editing) GUI.Box(grip, GUIContent.none, UiKit.Handle);
+            // T-0743 (mock rev 3b): the column's dashed frame and its grip while the values' page is open.
+            bool valuesPicked = editing && widgets.ValuesPicked;
+            if (_hudDragging || valuesPicked) EditRows.DashedFrame(new Rect(col.x - 4f, col.y - 2f, col.width + 8f, col.height + 4f));
+            if (valuesPicked) GUI.Box(grip, GUIContent.none, UiKit.Handle);
 
             float yy = y;
             for (int i = 0; i < lines; i++)

@@ -87,7 +87,7 @@ says otherwise.
 | 1.3 The run values: Run timer, Delta, LRT, Next split, Last time (popped out of the splits panel) | todo, designed with 2.1 | T-0336 |
 | 1.4 Always-on lines in the game's bottom-left messages: ON NOW flags, the practice marker, NOT VALID | build. Removed; PRACTICE in the title, NOT VALID in the code box | T-0739, T-0740, T-0601, T-0600, T-0438 |
 | 1.5 The run code box | build. RUN n only while valid; NOT VALID and the newest reason under it (T-0740) | T-0600, T-0740 |
-| 1.6 The input overlay: key, mouse and wheel tiles (`Modules/InputOverlayModule`) | todo. Labels at three sizes, the long ones unreadable | I-0062, T-0302 |
+| 1.6 The input overlay: now one keyboard-shaped block of raw keys (T-0746); was key, mouse and wheel tiles (`Modules/InputOverlayModule`) | todo. Labels at three sizes, the long ones unreadable | I-0062, T-0302 |
 
 **The author's direction for this system** (2026-12-13; decisions.md
 *A lean HUD by default*; mock `docs/mocks/T-0712-hud.html`). Decided:
@@ -181,10 +181,10 @@ Delta value; docs/areas/plugin-concepts.md *The live delta*).
 
 | Frame | State | Tasks, mocks |
 |---|---|---|
-| 3.1 The mode itself: dragging values and panels, corner snaps, the key list (`Core/HudWidgets`) | todo. Works; most runners want a quick setup, often just a timer | I-0031, T-0581, T-0586 |
-| 3.2 The side list: Layout, Values, Panels | todo. Old look | I-0031 |
-| 3.3 Profiles (`Core/HudWidgets.Profiles`) | todo | |
-| 3.4 Panel options: splits options, results options, input tiles | todo | I-0066, I-0062, T-0356 |
+| 3.1 The mode itself: dragging values and panels, corner snaps, the key list (`Core/HudWidgets`) | build. The picked element in a dashed accent frame sized from any edge or corner, the others with no frame (mock rev 3b: no resize square); SAMPLE numbers when it has nothing to show | T-0743, `docs/mocks/T-0712-edithud.html` rev 1b; I-0031, T-0581, T-0586 |
+| 3.2 The side list: Timer, Finish screen, Values, Inputs (`Core/HudWidgets.Pages`) | build. A narrow list at the left, to the right while the picked element is under it | T-0743 |
+| 3.3 Profiles (`Core/HudWidgets.Profiles`) | build. Behind the profile row: the profiles, New / Duplicate / Rename / Delete / Reset | T-0743 |
+| 3.4 Panel options: splits options, results options, input tiles | build: the Timer and Finish screen pages, a value's page (T-0743); the Inputs page with raw keys is T-0746 (today's tiles editor until then) | T-0743, T-0746; I-0066, I-0062, T-0356 |
 
 The author's direction for system 3 (2026-12-13, an idea to mock, not
 decided): the settings of a HUD element live in Edit HUD. Picking an
@@ -203,7 +203,8 @@ option; an element with nothing to show is drawn with sample numbers and
 says SAMPLE; a ticked value lands in the column (T-0018) and has its own
 page (place, text before / after); what is under the timer's clock is
 one list ordered by dragging; a layout hides the options it does not
-use. Not settled: the resize handle's look. Build: T-0743 (after T-0742).
+use; the picked element sizes from any edge or corner of its dashed frame
+(rev 3b). Build: T-0743 (after T-0742).
 
 3.4, the input overlay's page (mock rev 3a). **Accepted by the author**
 (2026-12-13: "I like this approach"; rev 2 critiqued by forest-ux, rev 3

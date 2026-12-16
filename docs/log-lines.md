@@ -10,16 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-279 prefixes from 1214 log calls.
-
-## `ActionReaders`
-
-Meaning: The input overlay's game input watching which game script reads an action, to name the function performed: watching N actions, why the hook failed, or a reader the word table does not know yet (add it to Data/ActionFunctions).
-Written by ActionReaders.cs; info / warning.
-
-- info `ActionReaders: <..>`
-- warning `ActionReaders: <ex>`
-- info `ActionReaders: unnamed reader <key>`
+279 prefixes from 1216 log calls.
 
 ## `ActionRecorder`
 
@@ -529,6 +520,17 @@ Written by DumpModule.cs; error.
 
 - error `Dump failed: <ex>`
 
+## `Edit HUD`
+
+Meaning: Edit HUD's list (T-0743): an element (Timer, Finish screen, Inputs) or all the values ticked on / off from the list, the column's text size stepped, or an element's page that threw and was closed back to the list.
+Written by HudWidgets.Pages.cs; info / warning.
+
+- info `Edit HUD: <_picked.ElementName.text> <..>.`
+- info `Edit HUD: <el.ElementName.text> <..>.`
+- info `Edit HUD: text size <..>.`
+- warning `Edit HUD: the <_picked.ElementName.text> page failed (<ex.Message>) - back to the list.`
+- info `Edit HUD: values <..>.`
+
 ## `ElevatorKeeper`
 
 Meaning: The endgame elevators after a Quick load: fields not found, capture or ride replay failed.
@@ -888,25 +890,22 @@ Written by InputReroute.cs; info / warning.
 
 ## `Inputs`
 
-Meaning: The input overlay (Edit HUD) was switched on or off, or a tile was added, removed, moved, scaled (by the buttons or by dragging its corner), shown or hidden, or the layout reset; the warning says the mouse box could not read the mouse.
-Written by InputOverlayModule.cs; info / warning.
+Meaning: The input overlay (Edit HUD > Inputs) was switched on or off, or a runner action changed it: a key added, removed or taken from the old layout / the game's default keys, the block moved or sized by its frame, the size, opacity or pressed colour changed, action names, the mouse buttons or only-while-pressed ticked.
+Written by InputOverlayModule.cs; info.
 
 - info `Inputs: <..>.`
-- info `Inputs: <n> per-action tiles added beside keys with several game actions.`
-- info `Inputs: key <s.Tile.Key> has <all> game actions, tiles are made for the first <InputActionTable.MaxPerKey>.`
-- info `Inputs: layout reset to the default.`
-- info `Inputs: mouse style <..>`
+- info `Inputs: action names <..>.`
+- info `Inputs: block moved to (<..>, <..>).`
+- info `Inputs: block sized by its frame to <..>%.`
+- info `Inputs: default keys <_keysCfg.Value> with the mouse.`
+- info `Inputs: key <key> added.`
+- info `Inputs: key <key> removed.`
+- info `Inputs: keys taken from <from>: <_keysCfg.Value>.`
+- info `Inputs: mouse buttons <..>.`
 - info `Inputs: only-pressed mode <..>.`
-- info `Inputs: source <..>`
-- warning `Inputs: the mouse box cannot read the mouse (<ex.Message>) - it stays still.`
-- warning `Inputs: the mouse path cannot be drawn (Hidden/Internal-Colored not found) - the mouse box shows the dot only.`
-- info `Inputs: the old default layout moved to bottom centre (clear of the game's messages).`
-- info `Inputs: tile <..>`
-- info `Inputs: tile <..> moved to (<..>, <..>).`
-- info `Inputs: tile <..> resized by dragging to <..>.`
-- info `Inputs: tile <key> added.`
-- info `Inputs: tile <key> got <back> action tile(s) back.`
-- info `Inputs: tile <key><..> removed.`
+- info `Inputs: opacity <..>%.`
+- info `Inputs: pressed colour <..>.`
+- info `Inputs: size <..>%.`
 
 ## `Inspected`
 
@@ -1857,8 +1856,9 @@ Meaning: The finish screen (results panel): a finished run's headline and verdic
 Written by RunResultsModule.cs; info / warning.
 
 - info `Results panel: <..> (key).`
-- info `Results panel: <..> splits shown.`
+- info `Results panel: <_resRowsCfg.Value> splits shown.`
 - info `Results panel: <_result.Headline> - <_result.Verdict><..>`
+- info `Results panel: backdrop <..>%.`
 - info `Results panel: hidden (button).`
 - info `Results panel: no page to open - <why>`
 - info `Results panel: opened the run's page on the website.`
@@ -1876,7 +1876,7 @@ Written by RunResultsModule.cs; info.
 Meaning: The runner dragged the results panel's right edge in Edit HUD mode; its new width.
 Written by RunResultsModule.cs; info.
 
-- info `Results panel resized to <..> px wide.`
+- info `Results panel resized to <..> px wide, <_resRowsCfg.Value> rows.`
 
 ## `Run`
 
@@ -2444,8 +2444,10 @@ Meaning: The runner set up the timer (splits panel) in Edit HUD: where the run t
 Written by RunTimerModule.Splits.cs; info.
 
 - info `Splits panel: <..> colour <..>.`
+- info `Splits panel: <_panelRows.Value> splits shown.`
 - info `Splits panel: live delta <..>.`
 - info `Splits panel: look <..>.`
+- info `Splits panel: order under the clock <_clockOrderCfg.Value>.`
 - info `Splits panel: run timer in the panel.`
 - info `Splits panel: run timer on its own (the HUD's Run timer value).`
 

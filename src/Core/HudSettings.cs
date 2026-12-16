@@ -54,7 +54,7 @@ namespace ForestOverlay.Core
             Ui.SizesFollow = _sizesFollow.Value;
             if (_refW.Value > 0 && _refH.Value > 0) Ui.SetReference(_refW.Value, _refH.Value);
             _trend[(int)TrendState.Gaining] = config.Bind("HUD", "TrendGaining", HudTrend.Format(HudTrend.DefaultGain),
-                "Trend colour (#RRGGBB) of a value with Trend on (Edit HUD layout) while it rises.");
+                "Trend colour (#RRGGBB) of a value with Trend on (Edit HUD) while it rises.");
             _trend[(int)TrendState.Losing] = config.Bind("HUD", "TrendLosing", HudTrend.Format(HudTrend.DefaultLoss),
                 "Trend colour (#RRGGBB) of a value with Trend on while it falls.");
         }

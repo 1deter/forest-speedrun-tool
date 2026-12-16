@@ -48,7 +48,6 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent EditHudText = new GUIContent("EDIT HUD");
         private static readonly GUIContent EditHudTip = new GUIContent(
             "Show / hide each HUD value, add your own text around it, drag it out of the column to place it anywhere.");
-        private static readonly GUIContent EditingTitle = new GUIContent("HUD layout");
 
         private readonly List<GUIContent> _tabLabels = new List<GUIContent>();
 
@@ -180,21 +179,10 @@ namespace ForestOverlay.Modules
                 WinRect fit = WindowRects.Fit(sw, sh);
                 _windowRect = new Rect(fit.X, fit.Y, fit.W, fit.H);
             }
-            if (want == WindowMode.Edit && _rects.NeedsPlacing)
+            if (want == WindowMode.Edit)
             {
-                _rects.Placed();
-                float ew = Mathf.Min(430f, sw - 40f);
-                // Just right of the HUD column (its values are dragged out
-                // of it, T-0018), so still on the left: the splits panel
-                // sits against the right edge by default and must stay in
-                // sight to be dragged (T-0257). The column is in the HUD's
-                // own scaled screen: through screen pixels into ours.
-                HudSettings hs = Host.Hud.Settings;
-                UiScale ui = hs.Scale();
-                float hudRight = (Mathf.Max(0f, ui.PosX(hs.X)) + HudLines.Width(hs.TextSize, ui.VW)) * ui.F;
-                float ex = hudRight / _f + 16f;
-                if (ex + ew > sw - 16f) ex = 16f;
-                _windowRect = new Rect(ex, 60f, ew, Mathf.Min(560f, sh - 100f));
+                if (_rects.NeedsPlacing) _rects.Placed();
+                PlaceEditList(sw, sh);
             }
             // The question is sized to its text: placed on entry, again when
             // the screen or its scale changes, keeping where it was dragged.
@@ -221,12 +209,30 @@ namespace ForestOverlay.Modules
             try { px = WinPx.Px(_windowRect); }
             finally { WinPx.K = 1f; }
             Dropdown.TakeKeys();   // an open list's letters, whatever window has the focus (T-0512)
-            Rect moved = GUI.Window(windowId, px, _contentsFn, _title, frame);
+            Rect moved = GUI.Window(windowId, px, _contentsFn, want == WindowMode.Edit ? GUIContent.none : _title, frame);   // Edit HUD's list has no title bar (T-0743)
             if (moved.x != px.x || moved.y != px.y)
             {
                 _windowRect.x = moved.x / _f;
                 _windowRect.y = moved.y / _f;
             }
+        }
+
+        // Edit HUD's list (T-0743; mock docs/mocks/T-0712-edithud.html rev 1b):
+        // a narrow list at the left, as tall as its page, the game not
+        // darkened; it moves to the right while the picked element is under
+        // it (Data/EditHudLayout.ListOnRight). Placed every frame, not dragged.
+        private const float EditListW = 330f, EditMargin = 24f, EditTopY = 56f, EditTop = 16f;
+
+        private void PlaceEditList(float sw, float sh)
+        {
+            HudWidgets hudw = Host.Hud.Widgets;
+            float w = Mathf.Min(EditListW, sw - 2f * EditMargin);
+            float h = Mathf.Clamp(hudw.EditorContentHeight + EditTop + 14f, 120f, Mathf.Max(120f, sh - EditTopY - 24f));
+            UiScale ui = Host.Hud.Settings.Scale();
+            Rect p = hudw.PickedRect;
+            float k = ui.F / _f;   // the HUD's virtual pixels to the window's units
+            bool right = EditHudLayout.ListOnRight(EditMargin, EditTopY, w, h, p.x * k, p.y * k, p.width * k, p.height * k, sw);
+            _windowRect = new Rect(right ? sw - w - EditMargin : EditMargin, EditTopY, w, h);
         }
 
         // The window's frame and title in pixels: IMGUI draws them after
@@ -328,14 +334,13 @@ namespace ForestOverlay.Modules
             HudWidgets hudw = Host.Hud.Widgets;
             if (hudw != null && hudw.Editing)
             {
-                WinPx.Label(new Rect(Pad, 30f, _windowRect.width - Pad * 2f, 22f), EditingTitle, UiKit.Title);
-                Rect editArea = new Rect(Pad, 58f, _windowRect.width - Pad * 2f, _windowRect.height - 58f - 10f);
+                // Edit HUD's list (T-0743): its pages draw their own title.
+                Rect editArea = new Rect(Pad + 4f, EditTop, _windowRect.width - Pad * 2f - 8f, _windowRect.height - EditTop - 12f);
                 WinPx.BeginGroup(editArea);
-                bool done = hudw.DrawEditor(new Rect(0f, 0f, editArea.width, editArea.height), Host.Hud.Settings, _windowRect, Host);
+                bool done = hudw.DrawEditor(new Rect(0f, 0f, editArea.width, editArea.height), Host.Hud.Settings, Host);
                 WinPx.EndGroup();
                 UiKit.DrawTip(new Rect(0f, 0f, _windowRect.width, _windowRect.height));
                 if (done) hudw.StopEditing();
-                WinPx.DragWindow(new Rect(0, 0, _windowRect.width, 22));
                 return;
             }
 

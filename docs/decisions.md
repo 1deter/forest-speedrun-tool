@@ -691,16 +691,22 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
     placed in the timer) is one list the runner orders. The timer stays
     on screen while the finish screen is picked. "Timer" / "Splits
     panel" and "Finish screen" / "Results panel" are the same things;
-    the name is not a concern. Not settled: the resize handle's look.
-  - **The input overlay shows the real keys, laid out like the keyboard**
-    (author, 2026-12-13, mock `docs/mocks/T-0712-edithud.html` rev 3a;
-    his reference: github.com/girlglock/input-overlay): keys, not the
-    game's action words, which are "difficult to process"; the replay
-    viewer's style (faint, bright while held); mouse buttons as square
-    tiles stacked flush against the keys; a new runner reads it at
-    once and configuring is neat (few rows; a key is added by pressing
-    it). Action names are a tick, off. An OBS source and mouse movement
-    are ideas for after v1 (I-0084).
+    the name is not a concern. The resize handle (the author, later the
+    same day, mock rev 3b): no yellow square; the picked element has a
+    dashed accent frame and any edge or corner of it sizes it; elements
+    not picked have no frame.
+- **The input overlay shows the real keys** (author, 2026-12-13, mock
+  `docs/mocks/T-0712-edithud.html` rev 3-3b, T-0746; his reference:
+  github.com/girlglock/input-overlay): the keys as one keyboard-shaped
+  block, faint until held (the replay viewer's style), not the game's
+  action words ("difficult to process"); a new runner should read it at
+  once and configuring should be neat (few rows; a key is added by
+  pressing it). The mouse is square tiles the keys' size (M1, M3, M2)
+  stacked flush beside the keys; the game's action in small text under a
+  key is an option, off by default. Lighting by game action, per-tile
+  placing and the mouse-movement box leave; an OBS source and mouse
+  movement are ideas for after v1 (I-0084). This replaces the
+  game-input default of T-0361.
 - **Edit HUD snapping** (author, 2026-10-11, T-0020): a dragged piece (a
   placed value, the column, the splits / results panels) snaps within ~8
   px to the screen's 25 / 50 / 75 % lines and to the other pieces' edges

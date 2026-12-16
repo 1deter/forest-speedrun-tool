@@ -20,7 +20,7 @@ namespace ForestOverlay.Game
     // combine timer ask Rewired directly - IL). Postfixes on GetButton,
     // GetButtonDown, GetButtonUp, GetAxis, GetAxisDown OR in what the
     // bridge holds (an injected axis replaces the real value), ahead of
-    // the input overlay's (Priority.First: ActionReaders sees it); the
+    // any other postfix (Priority.First); the
     // run file's Game/InputReroute makes GetButtonAfterDelay /
     // GetButtonPress / IsPastButtonPress read their button through those
     // same patched statics, so hold-to-take works too. In the Dev
@@ -118,7 +118,7 @@ namespace ForestOverlay.Game
             MethodInfo m = input.GetMethod(name, BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, null, new[] { typeof(string) }, null);
             if (m == null) return 0;
             HarmonyMethod hm = new HarmonyMethod(typeof(InputInject).GetMethod(postfix, BindingFlags.Static | BindingFlags.NonPublic));
-            hm.priority = Priority.First;   // before the input overlay's (ActionReaders)
+            hm.priority = Priority.First;   // before any other postfix
             _harmony.Patch(m, postfix: hm);
             return 1;
         }
