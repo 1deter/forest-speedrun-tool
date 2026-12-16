@@ -160,7 +160,8 @@ concept before changing its feature. Where the code lives:
   event has its mark. The site serves them as
   `/api/attempts/<id>/marks.txt`.
 - **Deaths** (Settings > DEATHS *On death*, T-0759; no category sets or forbids it, `[Deaths] OnDeath`, decided in
-  `DeathPlan.Decide`): **the game's own death by default** (T-0316, author
+  `DeathPlan.Decide`; the answer reads DEFAULT - DEFAULT / RESTART in the run
+  file, a list of four in the practice file, T-0774): **the game's own death by default** (T-0316, author
   2026-10-15: the default is what the vanilla game does, runners opt in;
   the old *Automatic* rules - restart a spot with a start state, revive
   with practice mode on, else reload - are gone, and a stored `Automatic`
@@ -349,8 +350,8 @@ concept before changing its feature. Where the code lives:
   0 in single player), slides the pause list out and opens the menu; BACK,
   Esc or F2 close it and unpause (`PauseBack.PausedByUs`). From the pause
   menu's OVERLAY entry they go back to the list instead. F2 at the
-  title screen opens it, Esc closes it. An open dropdown list takes the
-  first Esc, then a focused text box. EDIT HUD leaves for the HUD editor
+  title screen opens it, Esc closes it. An open list (it opens in place
+  under its row, T-0774) takes the first Esc and keeps its pick, then a focused text box. EDIT HUD leaves for the HUD editor
   (the old window look) over the still-paused game and comes back. The
   overlay holds the player and blocks game input while open, always, in
   every mode; the game's own menus (title screen, pause menu) read no
