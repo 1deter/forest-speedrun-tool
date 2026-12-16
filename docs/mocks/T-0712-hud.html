@@ -125,12 +125,12 @@
 
   <div class="code hide" id="code">
     <div class="c">2DV377</div>
-    <div class="s" id="sub">RUN 1</div>
+    <div class="s" id="sub"></div>
     <div class="why hide" id="why">GAME SPEED CHANGED</div>
   </div>
 
   <div class="panel hide" id="panel">
-    <div class="ph">RUN 1 &middot; VS PB<b>Any%</b></div>
+    <div class="ph">VS PB<b>Any%</b></div>
     <div id="rows"></div>
     <div class="clock" id="clock">1:27.40</div>
   </div>
@@ -164,7 +164,7 @@
 var N={
  default:"Decided. The run file with no run going: the title line and nothing else.",
  practice:"Decided. With the practice file installed: the title, the version, then PRACTICE. Always shown, also with the HUD hidden. No other practice warnings.",
- run:"Decided. In a run the code box and the timer with its splits show by themselves, drawn like the replay viewer's panel. A valid run says only RUN 1.",
+ run:"Decided. In a run the code box and the timer with its splits show by themselves, drawn like the replay viewer's panel. A valid run shows the code alone: no run number (author, 2026-12-16; attempts are counted on the finish panel).",
  clear:"To compare, not decided. The same timer and splits with no backdrop: text with a dark outline only. Lighter on screen, harder to read over bright sky and leaves. Backdrop opacity could be a setting.",
  bad:"Decided (B). The reason is a small third line inside the code box, same width as today, for the rest of the run. Nothing pops up or moves.",
  pre:"Decided. PLAY clicked while something would invalidate the run: a box like RULES says why and what fixes it. PLAY ANYWAY starts the run, which then shows NOT VALID from the start; nothing is locked.",
@@ -186,7 +186,7 @@ function show(s){
   q('code').className='code'+(run?'':' hide');
   q('panel').className='panel'+(run?'':' hide')+(s=='clear'?' clear':'');
   q('rows').innerHTML=rows(early?0:1); q('clock').textContent=early?'0:12.80':'1:27.40';
-  q('sub').className='s'+(bad?' bad':''); q('sub').textContent=bad?'RUN 1 - NOT VALID':'RUN 1';
+  q('sub').className='s'+(bad?' bad':''); q('sub').textContent=bad?'NOT VALID':'';q('sub').style.display=bad?'':'none';
   q('why').className='why'+(bad?'':' hide');
   q('vals').className='vals ol'+((s=='bare'||s=='filled')?'':' hide');
   q('vals').innerHTML=vals(['-1.2','3:02.0','0:44.1'],s=='bare');
