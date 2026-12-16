@@ -1,0 +1,201 @@
+using ForestOverlay.Data;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    // T-0774: one list form everywhere - the open list's state (Data/ListPick).
+    public class ListPickTests
+    {
+        private static DropdownItem[] Opts(params string[] texts)
+        {
+            DropdownItem[] items = new DropdownItem[texts.Length];
+            for (int i = 0; i < texts.Length; i++)
+                items[i] = texts[i].StartsWith("#") ? DropdownItem.Group(texts[i].Substring(1)) : DropdownItem.Option(texts[i]);
+            return items;
+        }
+
+        private static ListPick Open(DropdownItem[] items, int selected)
+        {
+            ListPick p = new ListPick();
+            p.SetItems(items);
+            p.Open(selected);
+            return p;
+        }
+
+        private static void Type(ListPick p, string s) { foreach (char c in s) p.Key(ListKey.Char, c); }
+
+        [Fact]
+        public void ThePickIsNotOffered()
+        {
+            ListPick p = Open(Opts("Default", "Reload save", "Restart spot", "Revive at spot"), 1);
+            Assert.Equal(3, p.Count);
+            Assert.Equal(0, p.ItemAt(0));
+            Assert.Equal(2, p.ItemAt(1));
+            Assert.Equal(3, p.ItemAt(2));
+            Assert.Equal(0, p.Cursor);   // the first choice is lit
+        }
+
+        [Fact]
+        public void TakenChoicesAreNotOfferedNorTheirEmptyHeading()
+        {
+            bool[] taken = { false, true, false, false, false };
+            ListPick p = new ListPick();
+            p.SetItems(Opts("#Caves", "Cave 1", "#Food", "Berries", "Meat"));
+            p.SetTaken(taken);
+            p.Open(-1);
+            Assert.Equal(3, p.Count);   // CAVES had only CAVE 1: its heading goes
+            Assert.Equal(2, p.ItemAt(0));
+            Assert.True(p.IsHeader(0));
+            Assert.Equal(1, p.Cursor);   // the first choice, not the heading
+            taken[3] = true;
+            p.Changed();
+            Assert.Equal(2, p.Count);
+            Assert.Equal(4, p.ItemAt(1));
+        }
+
+        [Fact]
+        public void TypingFiltersBestFirstWithLitLettersAndNoHeadings()
+        {
+            ListPick p = Open(Opts("#Items", "Rope", "Rebreather", "Red paint", "Flare gun"), -1);
+            Type(p, "re");
+            Assert.Equal("RE", p.QueryUpper);
+            Assert.Equal(4, p.Count);   // R then E in order, anywhere: all four
+            Assert.False(p.IsHeader(0));
+            int first = p.ItemAt(0);
+            Assert.True(first == 2 || first == 3);   // a word start with the letters together wins
+            Assert.Contains("<color=#e3c300>RE</color>", p.LitText(first));
+            Assert.False(p.Plain(first));
+            Assert.Equal(0, p.Cursor);
+        }
+
+        [Fact]
+        public void TypingNothingThatMatchesLeavesOneSlotForNoMatch()
+        {
+            ListPick p = Open(Opts("Best", "Last", "Average"), 0);
+            Type(p, "zz");
+            Assert.Equal(0, p.Count);
+            Assert.Equal(1, p.Slots);
+            Assert.Equal(-1, p.ItemAt(0));
+            p.Key(ListKey.Back, '\0');
+            p.Key(ListKey.Back, '\0');
+            Assert.False(p.Typed);
+            Assert.Equal(2, p.Count);
+        }
+
+        [Fact]
+        public void ArrowsMoveTheLitRowEnterChoosesIt()
+        {
+            ListPick p = Open(Opts("Best", "Last", "Average", "Best segments"), 0);
+            p.Key(ListKey.Down, '\0');
+            p.Key(ListKey.Down, '\0');
+            p.Key(ListKey.Down, '\0');   // stays on the last
+            Assert.Equal(2, p.Cursor);
+            p.Key(ListKey.Up, '\0');
+            p.Key(ListKey.Enter, '\0');
+            Assert.Equal(2, p.TakeChosen());
+            Assert.Equal(-1, p.TakeChosen());   // read once
+        }
+
+        [Fact]
+        public void ClickOnAHeadingChoosesNothing()
+        {
+            ListPick p = Open(Opts("#A", "a1", "#B", "b1"), -1);
+            Assert.Equal(-1, p.Click(0));
+            Assert.Equal(1, p.Click(1));
+            p.Hover(0);
+            Assert.Equal(1, p.Cursor);   // a heading lights nothing: the lit row stays
+            p.Hover(3);
+            Assert.Equal(3, p.Cursor);
+        }
+
+        [Fact]
+        public void AtMostEightRowsTheWheelOneRowTheLitRowKeptInView()
+        {
+            string[] t = new string[12];
+            for (int i = 0; i < t.Length; i++) t[i] = "Choice " + i;
+            ListPick p = Open(Opts(t), -1);
+            Assert.Equal(12, p.Count);
+            Assert.Equal(8, p.ShownRows);
+            Assert.True(p.Scrolls);
+            Assert.True(p.Wheel(3f));   // one notch
+            Assert.Equal(1, p.Window.First);
+            p.Wheel(300f);
+            Assert.Equal(4, p.Window.First);   // no further than the last row
+            p.Wheel(-300f);
+            for (int i = 0; i < 9; i++) p.Key(ListKey.Down, '\0');
+            Assert.Equal(9, p.Cursor);
+            Assert.Equal(2, p.Window.First);   // the lit row is the last shown
+        }
+
+        [Fact]
+        public void EscRestoresByOpeningAgainOnThePick()
+        {
+            ListPick p = Open(Opts("Best", "Last", "Average"), 1);
+            Type(p, "av");
+            Assert.True(p.Typed);
+            p.Open(1);   // what closing and opening again does: the letters go, the pick stays
+            Assert.False(p.Typed);
+            Assert.Equal(1, p.Selected);
+            Assert.Equal(2, p.Count);
+        }
+
+        [Fact]
+        public void RowsAreCachedUntilTheLettersChange()
+        {
+            ListPick p = Open(Opts("Rope", "Rebreather", "Red paint"), -1);
+            Type(p, "re");
+            string a = p.LitText(p.ItemAt(0));
+            Assert.Same(a, p.LitText(p.ItemAt(0)));   // no rebuild on a plain read
+            p.Key(ListKey.Clear, '\0');
+            Assert.False(p.Typed);
+            Assert.True(p.Plain(0));
+        }
+
+        [Fact]
+        public void ControlCharactersAreNotTypedButTaken()
+        {
+            ListPick p = Open(Opts("a", "b"), -1);
+            Assert.False(p.Key(ListKey.Char, '\0'));
+            Assert.False(p.Key(ListKey.None, '\0'));
+            Assert.True(p.Key(ListKey.Char, ' '));   // a leading space is ignored but used
+            Assert.False(p.Typed);
+        }
+    }
+
+    // T-0774: the release of a swallowed press is dropped once the frame is not drawn (Data/ReleaseSwallow).
+    public class ReleaseSwallowTests
+    {
+        [Fact]
+        public void TheSwallowedPressTakesItsReleaseOnce()
+        {
+            ReleaseSwallow s = new ReleaseSwallow();
+            s.Drawn(10);
+            s.Press(true);
+            s.Drawn(11);
+            Assert.True(s.Release());
+            Assert.False(s.Release());
+        }
+
+        [Fact]
+        public void AFrameNotDrawnAtTheReleaseForgetsThePress()
+        {
+            ReleaseSwallow s = new ReleaseSwallow();
+            s.Drawn(10);
+            s.Press(true);
+            s.Drawn(13);   // not drawn at 11 and 12: the release went elsewhere
+            Assert.False(s.Waiting);
+            Assert.False(s.Release());   // the next real click's release goes through
+        }
+
+        [Fact]
+        public void AnyPressReplacesTheKeptOne()
+        {
+            ReleaseSwallow s = new ReleaseSwallow();
+            s.Drawn(10);
+            s.Press(true);
+            s.Drawn(10);   // many events in one frame
+            s.Press(false);
+            Assert.False(s.Release());
+        }
+    }
+}

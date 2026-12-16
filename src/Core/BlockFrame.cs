@@ -120,20 +120,24 @@ namespace ForestOverlay.Core
         }
 
         // the press this frame swallowed: its release is swallowed too (any other release goes
-        // through, so a drag that ends over a stuck band or the strip below lets go)
-        private bool _swallowed;
+        // through, so a drag that ends over a stuck band or the strip below lets go); dropped when
+        // the frame was not drawn last frame or another press comes (Data/ReleaseSwallow, T-0774)
+        private readonly ReleaseSwallow _swallow = new ReleaseSwallow();
 
         // A click on a stuck band or below the last whole row hits nothing under it.
         private void TakeHiddenClicks(Rect view, float clipH)
         {
             Event e = Event.current;
+            _swallow.Drawn(Time.frameCount);
             if (e == null) return;
             if (e.type == EventType.MouseUp)
             {
-                if (_swallowed) { _swallowed = false; e.Use(); }
+                if (_swallow.Release()) e.Use();
                 return;
             }
-            if (e.type != EventType.MouseDown || !S.Scrolls) return;
+            if (e.type != EventType.MouseDown) return;
+            _swallow.Press(false);
+            if (!S.Scrolls) return;
             Vector2 m = WinPx.Mouse;
             if (!view.Contains(m)) return;
             float y = m.y - view.y;
@@ -145,7 +149,7 @@ namespace ForestOverlay.Core
                 float by = S.StuckY(st), bx = S.BandX(st);
                 if (y >= by && y < by + S.BandH(st) && m.x - view.x >= bx && m.x - view.x < bx + S.BandW(st)) hidden = true;
             }
-            if (hidden) { _swallowed = true; e.Use(); }
+            if (hidden) { _swallow.Press(true); e.Use(); }
         }
 
         // The stuck bands over the rows, in the view's units.
