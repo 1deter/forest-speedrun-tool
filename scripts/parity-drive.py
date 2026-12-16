@@ -151,6 +151,43 @@ def parse_state(text):
     return out
 
 
+# P12 (T-0771): the plane's crash site from the second it began
+# (tasks/notes/T-0533.md, P12; docs/game-notes.md *A new game*).
+# setPlanePosition seeds UnityEngine.Random with the Unix second
+# (DateEx.ToUnixTimestamp: rounded to nearest, less the machine's
+# January-1970 UTC offset - 0 on a UTC-offset-free reading) and draws once:
+# site = Random.Range(0, 12) = the xorshift128 stream's first value % 12.
+U32 = 0xFFFFFFFF
+SITES = 12
+
+
+def unity_first_draw(seed):
+    """UnityEngine.Random's first raw 32-bit value after `Random.seed = seed` (Unity 5.6):
+    the state is seeded MT-style (x[i] = 1812433253 * x[i-1] + 1), then one xorshift128 step."""
+    s0 = seed & U32
+    s1 = (s0 * 1812433253 + 1) & U32
+    s2 = (s1 * 1812433253 + 1) & U32
+    s3 = (s2 * 1812433253 + 1) & U32
+    t = (s0 ^ (s0 << 11)) & U32
+    return (s3 ^ (s3 >> 19) ^ t ^ (t >> 8)) & U32
+
+
+def site_for_second(second, sites=SITES):
+    """The crash site (0-11, PlaneCrashLocations index) a plane begun at `second` draws."""
+    return unity_first_draw(int(second)) % sites
+
+
+def next_second_for_site(site, after, sites=SITES, limit=600):
+    """The first second >= `after` whose plane draws `site` (for --site aim), or None within `limit` s.
+    Neighbouring seconds give unrelated sites, so one comes up every ~12 s on average."""
+    if not 0 <= site < sites:
+        raise DriveError("site must be 0-%d, not %r" % (sites - 1, site))
+    for s in range(int(after), int(after) + limit):
+        if site_for_second(s, sites) == site:
+            return s
+    return None
+
+
 def plan(path, side, tool_start="spot"):
     """The steps of one sample: ("label", id) / ("menu_load",) / ("key", name) / ("hold", what) /
     ("pause_exit",) / ("wait_title",) / ("wait_load", label) / ("action", name) / ("settle", what) /

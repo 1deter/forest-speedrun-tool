@@ -25,6 +25,16 @@ side it is only screened against vanilla's range. A varying non-numeric
 field: the tool's values must be among vanilla's ("unseen" otherwise).
 The cannibal / family lists are unordered and judged through ai_summary.
 
+P12, the new-game start (T-0771; tasks/notes/T-0533.md, P12 *The compare
+rule*): a sample with the sampler's `planecrash` / `control` events gets
+p12.* fields - p12.site and p12.plane_unix (the key and its second: not
+judged), p12.control.since_plane / tsl / time_of_day (the clocks at
+control). Its samples are grouped by "<path>@site<n>" (rule 1); the
+heavies at control+5 / control+35 compare by reason like any other
+(rule 2); a clock at control passes when the tool's value lies inside
+vanilla's spread plus one fast-forward frame (CLOCK_TOL, rule 5:
+"in range" / "out of range").
+
 Count maps (ai_summary.<group>.<key>, greebles.kind / saved_state,
 census.by_type, cells.<type>.<cell>) hold only the keys seen: a key absent
 from a sample is a count of 0 there, not a category (round 2 checker).
@@ -45,6 +55,10 @@ META_HEADER = ("header.hashes", "header.plugins", "header.patchers", "header.har
                "header.read_rules", "header.systems", "header.gaps", "header.cctor_check", "header.t",
                "header.since_load", "header.frame", "header.game_time", "header.utc", "header.preset.mtime")
 UNORDERED = ("enemy_detail.cannibals", "enemy_detail.families")
+# P12 (T-0771): the clocks at control and their tolerance - one fast-forward
+# frame at x10 (0.33 s of game time, 0.05 degrees of the day; the notes' rule 5).
+CLOCK_TOL = {"p12.control.tsl": 0.33, "p12.control.time_of_day": 0.05}
+P12_META = ("p12.site", "p12.plane_unix")
 # heavy@<reason>.<map>.<key>: a count per key, absent = 0. The map's own key ("{}" when empty) is not judged.
 COUNT_MAP = re.compile(r"^heavy@[^.]*\.(ai_summary\.[^.]+|greebles\.kind|greebles\.saved_state|census\.by_type|"
                        r"cells\.(?!size_m)(?:TheForest\.Items\.World\.PickUp|[^.]+))(\..+)?$")
@@ -109,7 +123,46 @@ def load_sample(lines):
         elif kind == "event":
             fields["event[%d]" % events] = "%s %s" % (r.get("what"), r.get("detail"))
             events += 1
+            p12_fields(r.get("what"), r.get("detail"), fields)
     return header, fields
+
+
+def event_values(detail):
+    """'site=4 tsl=16.45 ...' -> {"site": 4, "tsl": 16.45}; '?' and text kept as text."""
+    out = {}
+    for part in (detail or "").split():
+        if "=" not in part:
+            continue
+        k, v = part.split("=", 1)
+        try:
+            out[k] = int(v) if re.match(r"^-?\d+$", v) else float(v)
+        except ValueError:
+            out[k] = v
+    return out
+
+
+def p12_fields(what, detail, fields):
+    """The sampler's P12 events (T-0771) as fields: the first planecrash and control of a sample."""
+    if what not in ("planecrash", "control"):
+        return
+    v = event_values(detail)
+    if what == "planecrash" and "p12.plane_unix" not in fields:
+        if isinstance(v.get("unix"), int):
+            fields["p12.plane_unix"] = v["unix"]
+        if isinstance(v.get("site"), int):
+            fields.setdefault("p12.site", v["site"])
+    elif what == "control" and "p12.control.tsl" not in fields:
+        if isinstance(v.get("site"), int):
+            fields["p12.site"] = v["site"]   # the site at control wins: the plane's frame may read it before the draw
+        for k in ("since_plane", "tsl", "time_of_day"):
+            if k in v:
+                fields["p12.control." + k] = v[k]
+
+
+def group_key(path, fields):
+    """A sample's group: its path, and for a P12 sample the site too (rule 1)."""
+    site = fields.get("p12.site")
+    return "%s@site%d" % (path, site) if isinstance(site, int) else path
 
 
 def load_dir(folder):
@@ -133,8 +186,10 @@ def load_dir(folder):
 # ---------------------------------------------------------------- systems
 
 def system_of(key):
-    if key.startswith(META_HEADER):
+    if key.startswith(META_HEADER) or key.startswith(P12_META):
         return "meta"
+    if key.startswith("p12.control."):
+        return "6"
     if key.startswith("header."):
         if key.startswith("header.preset") or key.startswith("header.game"):
             return "5"
@@ -303,6 +358,16 @@ def compare(classes, tool_samples, margin=0.10, alpha=0.01):
             continue
         r = rows[sysid]
         tvals = [value(s, k) for s in tool_samples]
+        if k in CLOCK_TOL and all(is_num(v) for v in vvals + tvals) and vvals and tvals:
+            lo, hi = min(vvals) - CLOCK_TOL[k], max(vvals) + CLOCK_TOL[k]
+            out = [tv for tv in tvals if not lo <= tv <= hi]
+            if out:
+                r["out of range"] += 1
+                findings["out of range"].append((k, {"v_mean": mean(vvals), "t_mean": mean(tvals),
+                                                     "n_v": len(vvals), "n_t": len(tvals)}))
+            else:
+                r["in range"] += 1
+            continue
         if cls == "deterministic":
             bad = [tv for tv in tvals if tv != vvals[0]]
             if bad:
@@ -360,12 +425,12 @@ def report(vanilla, tool, path_filter=None, show=15, margin=0.10, alpha=0.01, lo
     result = {}
     by_path = defaultdict(list)
     for p, _h, fields, f in vanilla:
-        by_path[p].append((fields, f))
+        by_path[group_key(p, fields)].append((fields, f))
     tby_path = defaultdict(list)
     for p, _h, fields, f in tool or []:
-        tby_path[p].append((fields, f))
+        tby_path[group_key(p, fields)].append((fields, f))
     for p in sorted(by_path):
-        if path_filter and p != path_filter:
+        if path_filter and p != path_filter and not p.startswith(path_filter + "@site"):
             continue
         vs = [x[0] for x in by_path[p]]
         mixed = mixed_environment(vs + [x[0] for x in tby_path.get(p, [])])

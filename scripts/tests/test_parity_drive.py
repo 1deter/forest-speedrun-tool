@@ -249,5 +249,32 @@ class Input(unittest.TestCase):
         self.assertFalse(D.run_mode_started("Run mode: 'x' (Any%) - starting a run.", 0))
 
 
+class CrashSite(unittest.TestCase):
+    # The seven vanilla-style games read live over the bridge (tasks/notes/T-0533.md, P12):
+    # (the second the plane began, the site it drew).
+    LIVE = [(1797025676, 7), (1797026185, 10), (1797026234, 9), (1797026418, 8),
+            (1797026447, 6), (1797026487, 4), (1797026698, 7)]
+
+    def test_the_formula_gives_every_live_pair(self):
+        for second, site in self.LIVE:
+            self.assertEqual(D.site_for_second(second), site, second)
+
+    def test_next_second_finds_a_second_that_draws_the_site(self):
+        s = D.next_second_for_site(4, 1797026400)
+        self.assertEqual(D.site_for_second(s), 4)
+        self.assertGreaterEqual(s, 1797026400)
+        self.assertLessEqual(s, 1797026487)   # the live pair: site 4 at ..6487
+        for x in range(1797026400, s):
+            self.assertNotEqual(D.site_for_second(x), 4)   # the first one
+
+    def test_every_site_comes_up_in_a_day(self):
+        seen = set(D.site_for_second(1797000000 + i) for i in range(2000))
+        self.assertEqual(seen, set(range(12)))
+
+    def test_a_site_out_of_range_is_refused(self):
+        with self.assertRaises(D.DriveError):
+            D.next_second_for_site(12, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

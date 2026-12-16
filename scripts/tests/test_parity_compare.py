@@ -196,6 +196,52 @@ class Environment(unittest.TestCase):
         self.assertTrue(any("differ in their environment (steam)" in l for l in out))
 
 
+def p12_sample(side, n, site, tsl, tod, cannibals=14):
+    """A P12 sample: as sample(), plus the sampler's planecrash / control events and the control heavies."""
+    lines = sample(side, "P12a", n, cannibals)
+    lines.append(json.dumps({"type": "event", "what": "planecrash", "detail": "site=? utc=x unix=%d" % (1797026000 + n)}))
+    lines.append(json.dumps({"type": "event", "what": "control",
+                             "detail": "site=%d since_plane=%.3f tsl=%.3f time_of_day=%.3f" % (site, tsl - 1.0, tsl, tod)}))
+    lines.append(json.dumps({"type": "heavy", "seq": "h9", "reason": "control+5", "stats": {"Health": 28.0}}))
+    return lines
+
+
+class P12(unittest.TestCase):
+    def test_events_become_fields_and_the_site_is_the_key(self):
+        _h, f = C.load_sample(p12_sample("vanilla", 1, 4, 16.45, 303.38))
+        self.assertEqual(f["p12.site"], 4)
+        self.assertEqual(f["p12.plane_unix"], 1797026001)
+        self.assertAlmostEqual(f["p12.control.tsl"], 16.45)
+        self.assertAlmostEqual(f["p12.control.time_of_day"], 303.38)
+        self.assertEqual(f["heavy@control+5.stats.Health"], 28.0)
+        self.assertEqual(C.group_key("P12a", f), "P12a@site4")
+        self.assertEqual(C.group_key("P1", {}), "P1")
+        self.assertEqual(C.system_of("p12.site"), "meta")
+        self.assertEqual(C.system_of("p12.control.tsl"), "6")
+
+    def test_two_sites_are_judged_apart(self):
+        v = [("P12a", None, C.load_sample(p12_sample("vanilla", n, site, 16.45, 303.38))[1], "v%d%d" % (site, n))
+             for site in (4, 7) for n in (1, 2)]
+        out = []
+        res = C.report(v, None, log=out.append)
+        self.assertEqual(sorted(res), ["P12a@site4", "P12a@site7"])
+        only = C.report(v, None, path_filter="P12a", log=quiet)
+        self.assertEqual(sorted(only), ["P12a@site4", "P12a@site7"])
+
+    def _tv(self, ttsl, ttod):
+        v = [C.load_sample(p12_sample("vanilla", n, 4, 16.45 + 0.01 * n, 303.37 + 0.01 * n))[1] for n in (1, 2, 3)]
+        t = [C.load_sample(p12_sample("tool", n, 4, ttsl, ttod))[1] for n in (1, 2)]
+        _rows, findings = C.compare(C.classify(v), t)
+        return [k for k, _j in findings["out of range"]]
+
+    def test_a_clock_inside_the_spread_plus_a_frame_passes(self):
+        self.assertEqual(self._tv(16.70, 303.42), [])
+
+    def test_a_clock_ahead_by_seconds_is_out_of_range(self):
+        # T-0623's shape before its fix: the tool's tsl 24-25.8 at control against vanilla's 16.45.
+        self.assertEqual(self._tv(24.5, 304.35), ["p12.control.time_of_day", "p12.control.tsl"])
+
+
 class Cli(unittest.TestCase):
     def test_folders(self):
         d = tempfile.mkdtemp()
