@@ -152,6 +152,22 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AFreeTextListKeepsNewLettersWhenNothingMatches()
+        {
+            ListPick p = Open(Opts("Caves", "Challenges"), 0);
+            p.FreeText = true;
+            Type(p, "ca");
+            p.Key(ListKey.Enter, '\0');
+            Assert.Null(p.TakeTyped());   // the best match is lit: Enter takes it
+            Assert.Equal(1, p.TakeChosen());   // CAVES is the pick, not offered: CHALLENGES
+            Type(p, "zz ");
+            p.Key(ListKey.Enter, '\0');
+            Assert.Equal(-1, p.TakeChosen());
+            Assert.Equal("cazz", p.TakeTyped());   // nothing matches: a new value, trimmed
+            Assert.Null(p.TakeTyped());
+        }
+
+        [Fact]
         public void ControlCharactersAreNotTypedButTaken()
         {
             ListPick p = Open(Opts("a", "b"), -1);

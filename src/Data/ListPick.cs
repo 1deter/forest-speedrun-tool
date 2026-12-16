@@ -47,6 +47,11 @@ namespace ForestOverlay.Data
         /// The item Enter chose (-1 none); read it with TakeChosen.
         private int _chosen = -1;
 
+        /// A list that also takes a new value (a spot's group): Enter with letters typed and
+        /// no choice matching them keeps the letters (TakeTyped).
+        public bool FreeText;
+        private string _typedChosen;
+
         public DropdownItem[] Items { get { return _items; } }
 
         /// The choices. Cheap when the array is the one set before.
@@ -107,6 +112,7 @@ namespace ForestOverlay.Data
             _query = "";
             _queryUpper = "";
             _chosen = -1;
+            _typedChosen = null;
             Window.First = 0;
             _dirty = true;
             Ensure();
@@ -153,6 +159,14 @@ namespace ForestOverlay.Data
             return c;
         }
 
+        /// The new value Enter kept (FreeText; null none) since the last call.
+        public string TakeTyped()
+        {
+            string t = _typedChosen;
+            _typedChosen = null;
+            return t;
+        }
+
         /// The wheel over the list: one row per notch; true when it moved.
         public bool Wheel(float deltaY) { Ensure(); return Window.Wheel(deltaY, _count); }
 
@@ -169,6 +183,7 @@ namespace ForestOverlay.Data
                     return true;
                 case ListKey.Enter:
                     if (Cursor >= 0 && Cursor < _count && !_rowHeader[Cursor]) _chosen = _rows[Cursor];
+                    else if (FreeText && _query.Trim().Length > 0) _typedChosen = _query.Trim();
                     return true;
                 case ListKey.Back: SetQuery(DropdownFilter.Back(_query)); return true;
                 case ListKey.Clear: SetQuery(""); return true;

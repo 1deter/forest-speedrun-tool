@@ -126,6 +126,14 @@ namespace ForestOverlay.Core
         /// A row being added: it opens with no pick and is the typing line (letters at its left).
         public bool Adding;
 
+        /// The list also takes a new value: Enter with letters that match no choice keeps them;
+        /// read with TakeTyped after Draw (a spot's group).
+        public bool FreeText { get { return _pick.FreeText; } set { _pick.FreeText = value; } }
+        private string _typedPick;
+
+        /// The new value FreeText kept on this frame (null none).
+        public string TakeTyped() { string t = _typedPick; _typedPick = null; return t; }
+
         /// The value's last drawn place (value and chevron; the page's own units).
         public Rect Box { get { return _box; } }
 
@@ -384,6 +392,8 @@ namespace ForestOverlay.Core
             if (e != null && e.type == EventType.ScrollWheel && list.Contains(WinPx.Mouse)) { _wheel += e.delta.y; e.Use(); }
             if (_wheel != 0f) { if (scrolls) _pick.Wheel(_wheel); _wheel = 0f; }
 
+            string typedNew = _pick.TakeTyped();
+            if (typedNew != null) { _typedPick = typedNew; CloseAll(); return -1; }
             int chosen = _pick.TakeChosen();
             if (chosen >= 0)
             {

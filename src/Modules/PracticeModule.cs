@@ -1436,7 +1436,7 @@ namespace ForestOverlay.Modules
 
             string name = s.Name, category = s.Category;
             y = Field(y, cw, "Name", ref s.Name);
-            y = Field(y, cw, "Category", ref s.Category);
+            y = DrawGroup(y, cw, s);
             if (s.Name != name || s.Category != category) _regroupAt = Time.realtimeSinceStartup + 0.6f;
             // No Id field (author, 2026-09-26: runners never need it): the
             // id is a hidden key (NewId); the name is what they see.
@@ -1664,6 +1664,57 @@ namespace ForestOverlay.Modules
         }
 
         private static readonly GUIContent CaveText = new GUIContent("Cave");
+        private static readonly GUIContent GroupText = new GUIContent("Group");
+
+        // The spot's group (its category): one list of the groups the spots use; typed letters
+        // narrow it, and Enter on letters no group matches makes a new group (T-0774, mock
+        // T-0712-practice.html new2).
+        private readonly Dropdown _groupDd = new Dropdown();
+        private DropdownItem[] _groupItems = new DropdownItem[0];
+        private readonly List<string> _groupNames = new List<string>();
+        private int _groupsFor = -1;
+
+        private float DrawGroup(float y, float cw, Segment s)
+        {
+            if (_groupsFor != _library.All.Count || _groupDd.IsOpen == false && _groupsDirty) BuildGroups();
+            ListLabel(new Rect(0, y, 74, 20), GroupText, _groupDd);
+            _groupDd.Configure(false);
+            _groupDd.FreeText = true;
+            _groupDd.SetItems(_groupItems);
+            _groupDd.MaxWidth = cw - 90f;
+            int at = -1;
+            for (int i = 0; i < _groupNames.Count; i++) if (SegmentLibrary.SameCategory(_groupNames[i], s.Category)) { at = i; break; }
+            int p = _groupDd.Draw(new Rect(0, y - 2, cw, 24), at, s.Category ?? "");
+            string typed = _groupDd.TakeTyped();
+            string to = p >= 0 && p < _groupNames.Count ? _groupNames[p] : typed;
+            if (to != null && !SegmentLibrary.SameCategory(to, s.Category))
+            {
+                s.Category = to;
+                _groupsDirty = true;
+                Ctx.Log.LogInfo("Practice: group picked - '" + to + "'" + (typed != null ? " (new)" : "") + " on '" + s.Name + "'.");
+                Touch();
+            }
+            return y + _groupDd.Height + 2f;
+        }
+
+        private bool _groupsDirty;
+
+        private void BuildGroups()
+        {
+            _groupsFor = _library.All.Count;
+            _groupsDirty = false;
+            _groupNames.Clear();
+            for (int i = 0; i < _library.All.Count; i++)
+            {
+                string c = _library.All[i].Category;
+                if (string.IsNullOrEmpty(c) || SegmentLibrary.IsCommunity(_library.All[i])) continue;
+                bool seen = false;
+                for (int k = 0; k < _groupNames.Count && !seen; k++) seen = SegmentLibrary.SameCategory(_groupNames[k], c);
+                if (!seen) _groupNames.Add(c.Trim());
+            }
+            _groupItems = new DropdownItem[_groupNames.Count];
+            for (int i = 0; i < _groupNames.Count; i++) _groupItems[i] = DropdownItem.Option(_groupNames[i]);
+        }
 
         // A list's label: the menu's yellow while its list is open (T-0774).
         private static void ListLabel(Rect r, GUIContent label, Dropdown dd)
