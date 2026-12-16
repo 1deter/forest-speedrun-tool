@@ -174,7 +174,11 @@ namespace ForestOverlay.Modules
         private void RefreshBarText(Attempt src)
         {
             _barClock.text = ClockText.Clock(_clock.T);
-            if (_clock.Duration != _camTailDuration || _barTotal.text.Length == 0) _barTotal.text = "/ " + ClockText.Clock(_clock.Duration);
+            if (_clock.Duration != _barTotalFor || _barTotal.text.Length == 0)
+            {
+                _barTotalFor = _clock.Duration;
+                _barTotal.text = "/ " + ClockText.Clock(_clock.Duration);
+            }
             if (!ReferenceEquals(_speedFrom, _camTail)) { _speedFrom = _camTail; _barSpeed.text = ModeKeyText.Speed(_clock.Speed); }
             string action = "";
             if (src != null)
@@ -363,6 +367,7 @@ namespace ForestOverlay.Modules
         }
 
         private string _speedFromW;
+        private float _barTotalFor = -1f;
 
         // The key row's caps follow the binds (by reference); PAUSE reads PLAY while paused;
         // CURSOR is grey while the cursor is locked (mock rp / rc); FLY's keys in the free view.

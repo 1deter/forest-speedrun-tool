@@ -98,25 +98,28 @@ concept before changing its feature. Where the code lives:
   ONLY - during a run the trigger that fires next - / OFF) is a row on
   Views > WORLD (T-0782).
   **The zone editor** (T-0492, `Modules/ZoneEditorModule`, geometry in
-  `Data/ZoneBuilder`, tested; its bottom-right key legend in `Data/ZoneEditorLegend`, T-0521): *Edit zones in the world* on a timed
+  `Data/ZoneBuilder`, tested; its words in `Data/ZoneEditorLegend`, T-0521): *Edit zones in the world* on a timed
   segment flies the view free (the body held), and a box is three clicks
   on what the crosshair hits - two ground corners, then the height on the
   upright plane through the footprint facing the camera. G cycles the grid
-  (off, 0.5, 1, 2, 4 m; x / z only - the ground keeps its height), R /
-  Shift+R turn it 15 degrees and the box takes the grid's turn; Tab /
-  Shift+Tab pick start / a checkpoint / a new checkpoint / end, the zones
-  stacked for a moment in a list at the top (no block: outlined names, the
-  picked row a dark fill sliding to it, five rows at most, an outlined
-  chevron where more lie) and the view jumping
+  (off, 0.5, 1, 2, 4 m; x / z only - the ground keeps its height), the
+  mouse wheel turns it 15 degrees a step and the box takes the grid's turn
+  (the turn binds stay, unbound by default); Tab / Shift+Tab pick start / a
+  checkpoint / a new checkpoint / end - for about a second the zone before
+  and after show grey beside the title, sliding sideways, with one mark per
+  zone under it (the pick yellow, the start green, the end red; idea D,
+  T-0783) - and the view jumps
   to a drawn zone, facing it from outside: back along the view's heading,
   30 degrees up, 2.5 times the zone's reach (at least 5 m clear) (T-0778,
-  `Data/ZoneSwitch`, tested); Backspace takes back a
-  click, Delete removes a checkpoint, Enter or Esc leaves. Those are the
-  defaults: every key but Esc and Enter is a bind under Settings > KEYS
-  ZONE EDITOR (the view's under FLY), and the legend shows what is bound
-  (T-0776; the editor owns its keys while open; Tab and Shift + Tab a row
-  each; no block behind it: dark key caps, outlined words, 28 px from the
-  bottom, as the replay bar, T-0778). Each placed
+  `Data/ZoneSwitch`, tested); right click takes back a
+  click, Backspace removes a checkpoint, Enter or Esc leaves. Those are the
+  defaults (T-0783; a runner's stored binds keep loading): every key but
+  Esc, Enter and the wheel is a bind under Settings > KEYS ZONE EDITOR (the
+  view's under FLY; the editor owns its keys while open). On screen as every
+  in-world mode (T-0783, mock `docs/mocks/T-0712-modes.html` z0 / z2 / zD /
+  zn): the zone and its spot at the top centre, a dot at the crosshair with
+  what the next click does (FIRST CORNER / OPPOSITE CORNER / HEIGHT), the
+  key row at the bottom; a refused click is a notice. Each placed
   zone is an edit like the tab's (autosaved, the armed run re-arms).
   Practice only, refused in run mode.
   `event` triggers fire from `Game/GameEvents`; the segment editor steps
@@ -395,6 +398,32 @@ concept before changing its feature. Where the code lives:
   every `DrawScreen` piece but the timer's (`OverlayModule.ScreenPiece`:
   results, input overlay, practice labels, the paint crosshair). The F2
   window, notices, the LiveLink banner and the zone editor still draw.
+  **The in-world modes' one form** (T-0783, mock `docs/mocks/T-0712-modes.html`;
+  `Core/ModeHud`, `Core/KeyRow`, `Data/KeyRowLayout` + `Data/ModeKeyText`, tested):
+  the zone editor, a replay and freecam draw only their title at the top
+  centre on the tool title's line and the key row at the bottom (28 px at
+  1080 p): ESC DONE then the mode's keys, each a dark cap (14 px, a thin
+  light edge) naming the bound key and a white word with a 1 px black
+  outline, evenly spaced, wrapping upward on a narrow screen; no
+  background blocks (notices and the run code keep theirs). While a mode
+  is on the HUD column hides but its FOREST OVERLAY line (`OverlayModule.ModeOn`).
+  KEY HINTS on Settings > GENERAL (`Core/KeyHints`, `[Modes] KeyHints*`, on by
+  default; with the practice file) hides a mode's keys, ESC DONE and the
+  replay bar's caps included. The hide key hides the modes' pieces too
+  (the zone editor keeps its dot). Freecam: FREECAM, the fly keys, Esc
+  leaves it. Paint is no mode: the crosshair is a dot in the paint colour
+  while its key is held; PAINT FULL is a notice whose key opens Settings.
+  A replay (mock rp / ra / rc / rf / rn; `PracticeRunModule.ReplayBar`):
+  keyboard first, no bar buttons - the timeline with the checkpoints and
+  the actions as marks (repeats merged with a count, `Data/ReplayActions`),
+  the clock with the last action, SPEED centred, SPLITS / INPUTS / ACTIONS
+  (1 / 2 / 3, `Core/ReplayShow`) and the views (V) with their caps; the
+  cursor locked (the free view looks) until RIGHT CLICK frees it for the
+  bar (seek, the words, an action mark names itself). The timer drops its
+  title, VS line and big clock (the comparison heads the name column, the
+  column headings always on), ACTIONS lists the actions under their split
+  (four at most); the input overlay lights the keys whose game action the
+  run held and draws only those the run pressed.
   Timing is untouched. While the HUD editor is open the HUD draws
   wherever the runner is (EDIT HUD opens from the title's menu too, and
   it edits what it shows). T-0779 (author, 2026-12-16, the closing review
