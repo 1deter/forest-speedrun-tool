@@ -13,8 +13,11 @@ the author. Nothing here is decided.
   (`MainWindowModule.Modes.cs` *Panels mode*).
 - A new panel goes to the first free place (`Data/PanelPlace`: right of
   the launcher, then left, then above; least overlap when none is free). A
-  closed panel is placed afresh next time. Positions live in memory only:
-  a new session starts from the launcher's default place.
+  closed panel is placed afresh next time. Since T-0772 the launcher's
+  place and the open panels' places are kept in
+  `config/ForestOverlay/panels.txt` (`Data/PanelLayout`, tested): written
+  once a move, an open or a close is over, put back on the session's
+  first draw; a place that no longer fits the screen is placed afresh.
 - Look and pause: the old window frame and plain rows; the black backing
   only when opened from the game's pause list. The fullscreen menu's rules
   (opaque backdrop, single player paused) are tied to Window mode
@@ -31,10 +34,8 @@ the author. Nothing here is decided.
   fullscreen menu's width (docs/ui-pass.md); a panel needs each tab to lay
   out at a narrow width (src/CLAUDE.md: lay panels out vertically) or a
   per-tab panel size.
-- **Remembered layout.** Positions and which panels were open, kept across
-  sessions (a small file beside the config, pure parse / write in
-  `src/Data` with tests); `PanelPlace` stays for a panel with no saved
-  place or one that would be off screen at another resolution.
+- **Remembered layout.** Built as groundwork (T-0772, one file for the
+  install); per category or profile is still the author's question below.
 - **Look.** The polished frames' styles instead of the old window frame.
 
 ## Questions for the author (when T-0713 starts)
