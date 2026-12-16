@@ -124,7 +124,7 @@ namespace ForestOverlay.Modules
                 "Restart the spot (as F7 does, start state included) as soon as a timed run finishes. " +
                 "The time shows on screen for a moment.");
 
-            _showLinesCfg = ctx.Config.Bind("Runs", "RunLines", true, "Draw the run lines (yours and the comparison's).");
+            _showLinesCfg = ctx.Config.Bind("Runs", "RunLines", true, "Draw the run lines (this run's and the comparison's).");
             _compareCfg = ctx.Config.Bind("Runs", "CompareTo", "Best",
                 "The comparison picked in the Runs tab: Best, Last, Average or BestSegments.");
             _timer.Status = IdleStatus;
@@ -651,7 +651,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TipCheckpoints = new GUIContent("Save the game at each checkpoint of a practice run, to restart from there.");
         private static readonly GUIContent TipSources = new GUIContent("Another runner's times from the website, or a LiveSplit .lss file, as the comparison.");
         private static readonly GUIContent TipOptions = new GUIContent("Run lines and their look, auto-restart, clear times.");
-        private static readonly GUIContent TipLines = new GUIContent("Draw the path of your run (yellow) and the comparison (blue) in the world.");
+        private static readonly GUIContent TipLines = new GUIContent("Draw the path of this run (yellow) and the comparison (blue) in the world.");
         private static readonly GUIContent TipClear = new GUIContent("Clears the attempts from view; the files are kept.");
         private static readonly GUIContent TipReplay = new GUIContent("The ghost and its look, what the replay shows, and watching the comparison run (chase, first person, trajectory).");
 

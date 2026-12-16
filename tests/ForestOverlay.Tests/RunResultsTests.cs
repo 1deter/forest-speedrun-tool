@@ -70,7 +70,7 @@ namespace ForestOverlay.Tests
             RunResult r = RunResults.Build(st, st.BestSegmentSplits, false, "Best segments", times, Names, 2, 2);
 
             Assert.False(r.NewPb);
-            Assert.Equal("2.00 s behind your personal best (28.00).", r.Verdict);
+            Assert.Equal("2.00 s behind the personal best (28.00).", r.Verdict);
             Assert.Equal("vs Best segments: +5.00", r.CompareLine);
             Assert.Equal("No golds this run.", r.GoldLine);
             Assert.Equal(25f, r.SumOfBestAfter);
@@ -84,7 +84,7 @@ namespace ForestOverlay.Tests
             RunResult first = RunResults.Build(empty, empty.PbSplits, true, "Personal best", new[] { 40f }, new[] { "End" }, 2, 2);
             Assert.True(first.FirstFinish);
             Assert.True(first.NewPb);
-            Assert.Equal("First finished run - your personal best.", first.Verdict);
+            Assert.Equal("First finished run - a new personal best.", first.Verdict);
             Assert.Equal("", first.GoldLine);   // one row: no gold line
             Assert.Equal("", first.Rows[0].Delta);
             Assert.Equal("40.00", first.BestPossible);
@@ -93,7 +93,7 @@ namespace ForestOverlay.Tests
             RunResult tie = RunResults.Build(one, one.PbSplits, true, "Personal best", new[] { 40.0001f }, null, 2, 2);
             Assert.True(tie.Tied);
             Assert.False(tie.NewPb);
-            Assert.Equal("Tied your personal best (40.00).", tie.Verdict);
+            Assert.Equal("Tied the personal best (40.00).", tie.Verdict);
             Assert.Equal("End", tie.Rows[0].Name);
         }
 

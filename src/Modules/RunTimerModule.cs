@@ -774,14 +774,14 @@ namespace ForestOverlay.Modules
         {
             bool input = s != null && s.Start.Kind == TriggerKind.Event &&
                          TriggerEvaluator.EventMatches(s.Start.EventName, TriggerParser.FirstInput);
-            return input ? "the clock starts on your first input" : "the clock starts by itself";
+            return input ? "the clock starts on the first input" : "the clock starts by itself";
         }
 
         private static string OfficialStartText(Segment s)
         {
             bool input = s != null && s.Start.Kind == TriggerKind.Event &&
                          TriggerEvaluator.EventMatches(s.Start.EventName, TriggerParser.FirstInput);
-            return input ? "The clock starts on your first input: any key, button or movement, not the camera."
+            return input ? "The clock starts on the first input: any key, button or movement, not the camera."
                          : "The clock starts by itself when a run starts.";
         }
 

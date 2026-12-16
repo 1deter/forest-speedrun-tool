@@ -116,7 +116,7 @@ namespace ForestOverlay.Modules
         {
             new GUIContent("Spot"), new GUIContent("Runner spot"), new GUIContent("Underground"),
             new GUIContent("Start zone"), new GUIContent("Checkpoint"), new GUIContent("End zone"),
-            new GUIContent("You"),
+            new GUIContent("Player"),
         };
         private readonly bool[] _keyShown = new bool[KeyRows];
         private int _keyCount;

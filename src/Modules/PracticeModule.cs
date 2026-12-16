@@ -233,7 +233,7 @@ namespace ForestOverlay.Modules
         private Segment _communityFor;
         private readonly GUIContent _communityInfo = new GUIContent("");
         private readonly GUIContent _communityNote = new GUIContent(
-            "Website spot (read-only) - it updates from the website. Duplicate makes your own copy " +
+            "Website spot (read-only) - it updates from the website. Duplicate makes an editable copy " +
             "to edit, start state included.");
         private static readonly GUIContent CheckNowText = new GUIContent("Check now");
         private static readonly GUIContent CheckNowTip = new GUIContent(
@@ -283,7 +283,7 @@ namespace ForestOverlay.Modules
             _lssFiles = new FolderStamp(_lssDir, ImportCheckInterval, "*.lss", "*.lsl");
             _importHeader = new GUIContent("Import a shared segment (.foseg) from " + _sharedDir +
                                            ", or a LiveSplit splits file (.lss) from " + _lssDir +
-                                           " - that one makes a timed spot where you stand, split like your autosplitter.");
+                                           " - that one makes a timed spot where you stand, split like the autosplitter.");
 
             _previewHost = new GameObject("ForestOverlay_ZonePreview");
             _previewHost.hideFlags = HideFlags.HideAndDontSave;
@@ -2079,7 +2079,7 @@ namespace ForestOverlay.Modules
         private readonly Dictionary<string, GUIContent> _eventLabels = new Dictionary<string, GUIContent>();
         private static readonly GUIContent PickEventLabel = new GUIContent("pick an event from the list");
         private static readonly GUIContent FirstInputHint = new GUIContent(
-            "Tip: Starts -> first-input starts the clock on your first button or move after a restart.");
+            "Tip: Starts -> first-input starts the clock on the first button or move after a restart.");
 
         private GUIContent EventLabel(string name)
         {
@@ -2960,7 +2960,7 @@ namespace ForestOverlay.Modules
                 _shareFor = s;
                 _shareForId = s.Id;
                 int n = _attempts.CountFiles(s.Id);
-                _exportAttemptsLabel.text = " with my attempts (" + n + ")";
+                _exportAttemptsLabel.text = " with the attempts (" + n + ")";
                 _siteSavedRuns = n;
                 _siteNext = 0f;
                 _siteCountNext = Time.unscaledTime + 5f;
@@ -3054,8 +3054,8 @@ namespace ForestOverlay.Modules
                 string what = (b.StartState != null ? "start state" : "no start state") + ", " +
                               b.Attempts.Count + " attempt" + (b.Attempts.Count == 1 ? "" : "s") +
                               (named == 0 ? "" : runnerName.Length > 0
-                                  ? ", yours under the name '" + runnerName + "'"
-                                  : ", yours with no name - set one in the Runs tab");
+                                  ? ", stamped with the name '" + runnerName + "'"
+                                  : ", with no runner name - set one in Settings > General");
                 _shareStatus.text = (replaced ? "Exported again (replaced) " : "Exported ") + "to shared\\" + file + " (" + what +
                                     "). Send that file; the other player puts it in their shared folder and uses Import.";
                 Ctx.Log.LogInfo("Practice: exported '" + s.Id + "' to " + path + " (" + what + ").");
@@ -3319,8 +3319,8 @@ namespace ForestOverlay.Modules
             string[] starts = e.Asl.StartEvents();
             string[] splits = e.Asl.SplitEvents();
             string start = starts.Length == 0 ? "starts by hand (F12)"
-                         : starts.Length == 2 ? "starts on a hold-to-interact or on your first input"
-                         : starts[0] == LssAutoSplit.FirstInput ? "starts on your first input (instead of LiveSplit's velocity start)" : "starts on a hold-to-interact (the plane meal)";
+                         : starts.Length == 2 ? "starts on a hold-to-interact or on the first input"
+                         : starts[0] == LssAutoSplit.FirstInput ? "starts on the first input (instead of LiveSplit's velocity start)" : "starts on a hold-to-interact (the plane meal)";
             string split = splits.Length == 0 ? "splits by hand (F12)"
                          : "splits on the next of " + splits.Length + " autosplitter setting" + (splits.Length == 1 ? "" : "s");
             return "Autosplitter" + (e.AslFrom != null ? " (from the layout " + e.AslFrom + ")" : "") + ": " + start + ", " + split + ".";
@@ -3333,7 +3333,7 @@ namespace ForestOverlay.Modules
             return s.Name + "  -  " + (s.IsTimed ? "timed" : "spot") +
                    (b.StartState != null ? ", start state" : "") +
                    (b.Attempts.Count > 0 ? ", " + b.Attempts.Count + " attempt" + (b.Attempts.Count == 1 ? "" : "s") : "") +
-                   (mine != null ? "  [already in your list]" : "");
+                   (mine != null ? "  [already in the list]" : "");
         }
 
         private void DrawImport(Rect area)
@@ -3422,8 +3422,8 @@ namespace ForestOverlay.Modules
             {
                 _importArmedPath = e.Path;
                 _importArmedUntil = Time.unscaledTime + 3f;
-                _importStatus.text = "'" + mine.Name + "' is already in your list (the same original). Click Replace? within 3 s to " +
-                                     "overwrite it with the file's version (your recorded attempts stay).";
+                _importStatus.text = "'" + mine.Name + "' is already in the list (the same original). Click Replace? within 3 s to " +
+                                     "overwrite it with the file's version (the recorded attempts stay).";
                 return;
             }
             _importArmedPath = null;

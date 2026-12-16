@@ -116,7 +116,7 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Site board '" + key + "': " + board.Count + " runner(s), " + _siteOthers.Count + " to compare with.");
             _boardState = _siteOthers.Count == 0
                 ? (board.Count == 0 ? "Other runners: no runs of this version of the spot on the website yet."
-                                    : "Other runners: only your own runs of this version so far.")
+                                    : "Other runners: only the runs sent from here for this version so far.")
                 : "Other runners: " + _siteOthers.Count + " on this version of the spot.";
             MergeOthers();
         }

@@ -16,7 +16,7 @@ namespace ForestOverlay.Tests
         public void OnSite_ShowsRunsOwnerAndWaiting()
         {
             var s = new SiteSpot { Id = "s-1", Owner = "me", Runs = 3 };
-            Assert.Equal("On the website (yours), 3 runs.", T(site: s));
+            Assert.Equal("On the website (sent from here), 3 runs.", T(site: s));
             s.Owner = "other"; s.Runs = 1;
             Assert.Equal("On the website, 1 run; 2 upload files waiting.", T(site: s, pending: 2));
         }

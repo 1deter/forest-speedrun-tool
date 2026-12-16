@@ -89,7 +89,7 @@ namespace ForestOverlay.Modules
             base.Initialise(ctx);
             // Off until the runner answers (T-0549: a second question beside the send-runs one).
             _send = ctx.Config.Bind("Site", "SendProblems", false,
-                "Send a report (your logs and settings, no save files) to the developer when the tool hits a problem.");
+                "Send a report (the logs and settings, no save files) to the developer when the tool hits a problem.");
             _asked = ctx.Config.Bind("Site", "AskedToSendProblems", false,
                 "The one-time question in the F2 window (send problem reports?) has been answered.");
             _offered = ctx.Config.Bind("Site", "HeldProblemsOffered", false,
@@ -97,7 +97,7 @@ namespace ForestOverlay.Modules
             _mergePending = ctx.Config.Bind("Site", "HeldProblemsSending", false,
                 "The runner said yes to sending the held problem reports; cleared once they are queued as one bundle.");
             _installId = ctx.Config.Bind("Site", "InstallId", "",
-                "Made once per install and sent with problem reports so repeats from one PC are told apart. Not your runner token.");
+                "Made once per install and sent with problem reports so repeats from one PC are told apart. Not the runner token.");
             if (string.IsNullOrEmpty(_installId.Value)) _installId.Value = "i-" + Guid.NewGuid().ToString("N").Substring(0, 20);
 
             _root = Path.Combine(ctx.ConfigDirectory, "problems");

@@ -313,7 +313,7 @@ namespace ForestOverlay.Modules
             ExtraBinding other = ExtraBindings.Clashing(_list, b);
             if (other != null)
             {
-                _status.text = ExtraBindings.InputLabel(input) + " is already your extra key for " + ActionText(other) + ".";
+                _status.text = ExtraBindings.InputLabel(input) + " is already the extra key for " + ActionText(other) + ".";
                 Ctx.Log.LogInfo("Game controls: refused " + text + " [" + b.Token + "] - " + other.Token + " already on it.");
                 return;
             }

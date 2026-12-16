@@ -51,7 +51,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent StartNewText = new GUIContent("Start new game");
         private static readonly GUIContent ResetNewText = new GUIContent("Reset (new game)");
         private static readonly GUIContent StartNewTip = new GUIContent(
-            "Starts the game's own new game at this difficulty and spawn; the run clock starts on your first move. The Start key (F7 by default) does the same, and during an attempt it resets.");
+            "Starts the game's own new game at this difficulty and spawn; the run clock starts on the first move. The Start key (F7 by default) does the same, and during an attempt it resets.");
 
         private static GUIContent[] BuildSpawnText()
         {

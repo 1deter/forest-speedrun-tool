@@ -88,7 +88,7 @@ namespace ForestOverlay.Modules
             // "nothing is sent until the runner says yes once"). New keys,
             // so a saved on from the old defaults does not carry over.
             _enabled = ctx.Config.Bind("Site", "SendRuns", false,
-                "Upload each finished timed run to the website (forest.deter.cloud): its path, split times and your runner name.");
+                "Upload each finished timed run to the website (forest.deter.cloud): its path, split times and the runner name.");
             _asked = ctx.Config.Bind("Site", "AskedToSend", false,
                 "The one-time question in the F2 window (send runs and attempts to the website?) has been answered.");
             ConfigEntry<bool> oldRuns = ctx.Config.Bind("Site", "UploadRuns", false, "Replaced by Site.SendRuns.");
@@ -96,7 +96,7 @@ namespace ForestOverlay.Modules
             ctx.Config.Save();
             _url = ctx.Config.Bind("Site", "Url", SiteProtocol.DefaultUrl, "The website's address.");
             _token = ctx.Config.Bind("Site", "Token", "",
-                "Given by the website on the first upload; it proves the runs are yours. Keep it private.");
+                "Given by the website on the first upload; it proves who sent the runs. Keep it private.");
             // T-0478: the runner id became random; an install registered
             // under the old Steam-id hash asks the site once to move its
             // runs to the new id. No token yet = nothing to move.
@@ -257,7 +257,7 @@ namespace ForestOverlay.Modules
             try
             {
                 Application.OpenURL(url);
-                _signInStatus = "Opened in your browser. The link works once, for 2 minutes.";
+                _signInStatus = "Opened in the browser. The link works once, for 2 minutes.";
                 Ctx.Log.LogInfo("Upload: website sign-in opened in the browser.");   // never the code
             }
             catch (Exception ex)

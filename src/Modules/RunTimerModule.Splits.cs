@@ -107,7 +107,7 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _opacityText = new GUIContent("");
         private int _opacityShown = -1, _sizeShownW = -1, _sizeShownRows = -1;
         private readonly GUIContent _noSteamHint = new GUIContent(
-            "Steam was not found - type the name your times should carry.");
+            "Steam was not found - type the name the times should carry.");
 
         // Dragging the panel: only in Edit HUD, T-0317 (the cursor is
         // free then). The position is kept here while dragging and written
@@ -244,7 +244,7 @@ namespace ForestOverlay.Modules
             _clockColourCfg = c.Bind("Splits", "ClockColoured", false,
                 "The clock coloured ahead / behind as LiveSplit's (T-0336); off: white, as the T-0712 mock (the deltas carry it).");
             _liveDeltaCfg = c.Bind("Splits", "LiveDelta", true,
-                "The current split's delta follows where you are on the comparison's recorded path (personal best, last run, a runner's run): ahead or behind right now, a dash off the path. Off: the running delta shows once you are behind, as LiveSplit's.");
+                "The current split's delta follows the player's place on the comparison's recorded path (personal best, last run, a runner's run): ahead or behind right now, a dash off the path. Off: the running delta shows once behind, as LiveSplit's.");
             _aheadCfg = c.Bind("Splits", "ColourAhead", HudTrend.Format(SplitColours.DefaultAhead), "Timer and finish screen: ahead of the comparison (#RRGGBB).");
             _behindCfg = c.Bind("Splits", "ColourBehind", HudTrend.Format(SplitColours.DefaultBehind), "Timer and finish screen: behind the comparison (#RRGGBB).");
             _goldCfg = c.Bind("Splits", "ColourGold", HudTrend.Format(SplitColours.DefaultGold), "Timer and finish screen: a best segment (#RRGGBB).");
@@ -254,8 +254,8 @@ namespace ForestOverlay.Modules
                 "The order under the timer's clock: summary lines (L:Name) and HUD values placed in the timer (V:Key), comma-separated. Empty = the lines, then the values.");
             Host.Hud.Widgets.RegisterProfileEntry(_clockOrderCfg, SplitsOptionApplier(_clockOrderCfg));
             Host.Hud.Widgets.AddElement(this);
-            _runnerName = c.Bind("Runs", "RunnerName", "", "Your name on recorded attempts. Empty = your Steam name.");
-            _localRunnerId = c.Bind("Runs", "LocalRunnerId", "", "Your runner id on the website: random, made once, not tied to your Steam account.");
+            _runnerName = c.Bind("Runs", "RunnerName", "", "The runner name on recorded attempts. Empty = the Steam name.");
+            _localRunnerId = c.Bind("Runs", "LocalRunnerId", "", "The runner id on the website: random, made once, not tied to the Steam account.");
         }
 
         // Everything Edit HUD sets up for the panel belongs to the HUD profile
@@ -1817,7 +1817,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent ClockColourText = new GUIContent("Clock coloured ahead / behind");
         private static readonly GUIContent LiveDeltaText = new GUIContent("Live delta");
         private static readonly GUIContent LiveDeltaTip = new GUIContent(
-            "Ahead or behind right now, from your place on the comparison's path. A dash off it.");
+            "Ahead or behind right now, from the player's place on the comparison's path. A dash off it.");
         private static readonly GUIContent LiveDeltaNeedsText = new GUIContent("Needs a recording: PB, last run or a runner");
         private static readonly GUIContent TimeDecimalsText = new GUIContent("Time decimals");
         private static readonly GUIContent DeltaDecimalsText = new GUIContent("Delta decimals");

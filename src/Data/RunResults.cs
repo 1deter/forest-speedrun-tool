@@ -180,12 +180,12 @@ namespace ForestOverlay.Data
         public static string PbVerdict(float final, float previousPb, int decimals)
         {
             if (float.IsNaN(final)) return "";
-            if (float.IsNaN(previousPb)) return "First finished run - your personal best.";
+            if (float.IsNaN(previousPb)) return "First finished run - a new personal best.";
             float d = Ms(final) - Ms(previousPb);
             string was = SplitTable.Time(previousPb, Math.Max(decimals, 2));
             if (d < 0f) return "New personal best by " + By(-d, decimals) + "! (was " + was + ")";
-            if (d == 0f) return "Tied your personal best (" + was + ").";
-            return By(d, decimals) + " behind your personal best (" + was + ").";
+            if (d == 0f) return "Tied the personal best (" + was + ").";
+            return By(d, decimals) + " behind the personal best (" + was + ").";
         }
 
         /// "vs Best segments: +2.34", "vs Last run: -0.50"; says so when the

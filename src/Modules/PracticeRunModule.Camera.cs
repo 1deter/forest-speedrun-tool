@@ -467,7 +467,7 @@ namespace ForestOverlay.Modules
                            (_clock.Paused ? (_clock.AtEnd ? "  (end - " + PauseKeyName() + " plays again)" : "  paused") : "");
             }
             _camHud = ReplayCamera.Label(_camView) + "  " + ClockText.Clock(_clock.T) + _camTail;
-            _barInfo.text = (_watchTake ? "Watching your recording:  " : "Watching the comparison run:  ") + _camHud;
+            _barInfo.text = (_watchTake ? "Watching the recording:  " : "Watching the comparison run:  ") + _camHud;
             Attempt src = Watched;
             if (src != null)
             {

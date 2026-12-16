@@ -669,7 +669,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent OpacityText = new GUIContent("Opacity");
         private static readonly GUIContent ColourText = new GUIContent("Pressed colour");
         private static readonly GUIContent NamesText = new GUIContent("Action names");
-        private static readonly GUIContent NamesTip = new GUIContent("The game's action in small text inside each key (Forward, Jump...), for viewers who do not know your bindings. Needs the game's actions to be readable.");
+        private static readonly GUIContent NamesTip = new GUIContent("The game's action in small text inside each key (Forward, Jump...), for viewers who do not know the bindings. Needs the game's actions to be readable.");
         private static readonly GUIContent MouseText = new GUIContent("Mouse buttons");
         private static readonly GUIContent OnlyText = new GUIContent("Only while pressed");
         private static readonly GUIContent OnlyTip = new GUIContent("A key is drawn only while it is held. This window still shows every key so you can place the block.");

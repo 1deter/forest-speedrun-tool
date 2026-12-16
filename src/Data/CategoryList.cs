@@ -55,8 +55,8 @@ namespace ForestOverlay.Data
                 return r;
             }
             bool coop = c.Multiplayer == "yes";
-            r.Add(c.StartsAtControl ? (coop ? "Each player's clock starts when they get control." : "The clock starts when you get control.")
-                                    : (coop ? "Each player starts on their own first input." : "The clock starts on your first input."));
+            r.Add(c.StartsAtControl ? (coop ? "Each player's clock starts when they get control." : "The clock starts at control.")
+                                    : (coop ? "Each player starts on their own first input." : "The clock starts on the first input."));
             if (coop) r.Add("The team's time is the longest.");
             r.Add(EndLine(c));
             if (c.NeedsHundredPercent) r.Add("Every required item must be held at the end, and the to-do list done.");

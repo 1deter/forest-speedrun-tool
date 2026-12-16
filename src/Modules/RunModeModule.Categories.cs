@@ -279,7 +279,7 @@ namespace ForestOverlay.Modules
                     sb.Append(". ");
                 }
             }
-            if (allowed.Count > 0) sb.Append("Your choice: ").Append(string.Join(", ", allowed.ToArray())).Append(". ");
+            if (allowed.Count > 0) sb.Append("Free to pick: ").Append(string.Join(", ", allowed.ToArray())).Append(". ");
             sb.Append("Everything else is locked.");
             if (!c.AntiSplice) sb.Append(" No anti-splice code on screen.");
             if (c.Banned.Count > 0) sb.Append(" Banned: ").Append(string.Join("; ", c.Banned.ToArray())).Append('.');
@@ -302,7 +302,7 @@ namespace ForestOverlay.Modules
             // Short (T-0583): what the category allows is its tooltip.
             if (Ctx.Run.AttemptOpen)
                 _catText.text = shown != null ? "Category: " + shown.Label + "."
-                                              : "Category: none the site knows - every practice feature is locked, Reload save on death is yours.";
+                                              : "Category: none the site knows - every practice feature is locked, Reload save on death is free to pick.";
             else
                 _catText.text = shown != null ? ""
                               : _categories.Count == 0 ? "No categories yet." : "";

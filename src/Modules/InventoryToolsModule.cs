@@ -46,7 +46,7 @@ namespace ForestOverlay.Modules
         private bool _fastBuildMarked;
         private static readonly GUIContent FastBuildText = new GUIContent(
             "Hold the build button to keep adding resources to a blueprint, as Creative does - every resource still comes from " +
-            "your inventory. Changes gameplay: marks practice.");
+            "the inventory. Changes gameplay: marks practice.");
 
         // Item caps (Game/ItemCapPatch, v0.24.192): any item's carry cap.
         private ConfigEntry<bool> _capsOnCfg;
@@ -76,7 +76,7 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _runCapsStatus = new GUIContent("");
         private readonly GUIContent _runLogCapText = new GUIContent("");
         private static readonly GUIContent RunCapsText = new GUIContent(
-            "The run's category sets these caps for everyone; your own list is kept and comes back after the run.");
+            "The run's category sets these caps for everyone; the list set here is kept and comes back after the run.");
         private static readonly GUIContent CapsText = new GUIContent(
             "Carry as many of an item as you set (the game's own cap otherwise, pouches included). Find an item, add it, " +
             "type its cap. A cap below what you carry keeps the extra until the game next trims it. Logs: use the option above. " +
@@ -87,10 +87,10 @@ namespace ForestOverlay.Modules
         private string _logsHudStatus;
         private readonly GUIContent _logsStatus = new GUIContent("");
         private static readonly GUIContent LogsText = new GUIContent(
-            "Picked-up logs go into the inventory up to the cap instead of into your arms - hands stay free, " +
+            "Picked-up logs go into the inventory up to the cap instead of into the arms - hands stay free, " +
             "no energy cost. A full store leaves the log on the ground. Building, fires, the log sled, holders " +
             "and repairs take from the store; a log on a zipline still needs the arms (turn this off). " +
-            "Turning it off puts up to 2 back in your arms and drops the rest. Changes gameplay: marks practice.");
+            "Turning it off puts up to 2 back in the arms and drops the rest. Changes gameplay: marks practice.");
 
         public override void Initialise(ModuleContext ctx)
         {

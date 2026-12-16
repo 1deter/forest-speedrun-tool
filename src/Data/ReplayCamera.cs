@@ -574,7 +574,7 @@ namespace ForestOverlay.Data
         /// Hint's, then fast at 7).
         public static string Help(string[] replay, string[] fly)
         {
-            return "Plays the comparison run back and follows its ghost (a recording of your own: Recordings, above). " +
+            return "Plays the comparison run back and follows its ghost (a recording made here: Recordings, above). " +
                    "Close this window to use the keys: " + K(replay[Pause]) + " play / pause, " +
                    K(replay[Back]) + " / " + K(replay[Forward]) + " 1 s back / on (" + K(replay[Back5]) + " / " + K(replay[Forward5]) + " 5 s), " +
                    K(replay[FrameBack]) + " and " + K(replay[FrameForward]) + " one frame while paused, " +

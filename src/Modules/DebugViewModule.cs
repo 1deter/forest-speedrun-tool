@@ -124,9 +124,9 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TrajectoryLockedText = new GUIContent(
             "Locked during a run.");
         private static readonly GUIContent TrajectoryHelp = new GUIContent(
-            "Draws where you come down if you let go now (blue; orange during an explosion knockback) and marks the landing " +
-            "(green, red = fall damage). From your live speed with the game's gravity (16 + the controller's 10), its 55 m/s cap and drag, " +
-            "swept with your body's capsule; your steering in the air is not simulated - it assumes you keep holding the way you move. " +
+            "Draws where the player comes down on letting go now (blue; orange during an explosion knockback) and marks the landing " +
+            "(green, red = fall damage). From the live speed with the game's gravity (16 + the controller's 10), its 55 m/s cap and drag, " +
+            "swept with the body's capsule; steering in the air is not simulated - it assumes the keys held now stay held. " +
             "In the pause menu during a knockback it shows the bomb boost the menu is piling up and what each more second adds. " +
             "The HUD's Flight / Boost lines show the numbers with the window closed.");
         // Under a ticked Flight / Boost HUD value that shows nothing (T-0322).
@@ -776,7 +776,7 @@ namespace ForestOverlay.Modules
             y += UiText.Draw(12, y, w - 24, _profiler.LastReport) + 8f;
 
             bool load = UiKit.Toggle(new Rect(12, y, w - 24, 22), FrameTimer.TestLoadMs > 0.0,
-                                   " Frame test: add 1 ms of work every frame (for a minute - it lowers your fps)");
+                                   " Frame test: add 1 ms of work every frame (for a minute - it lowers the fps)");
             if (load != (FrameTimer.TestLoadMs > 0.0)) ToggleFrameTest();
             y += Row;
             y += UiText.Note(12, y, w - 24, FrameTestNote) + 8f;
@@ -826,7 +826,7 @@ namespace ForestOverlay.Modules
             "each one keeps what the game does. Untick one to get the game's own code back.");
 #if DEV
         private static readonly GUIContent FrameTestNote = new GUIContent(
-            "Tells whether your processor's main game thread or its drawing thread limits your frame " +
+            "Tells whether the processor's main game thread or its drawing thread limits the frame " +
             "rate: the log's Frame lines with and without it. Never kept on between launches.");
 #endif
 

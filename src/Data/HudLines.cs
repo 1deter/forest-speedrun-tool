@@ -156,7 +156,7 @@ namespace ForestOverlay.Data
             Off("runtimer", "Next", "ShowNextSplit", "Next split",
               "The next split's time in the comparison while a run is on (hidden where it has none)."),
             Off("runtimer", "Last", "ShowLastTime", "Last time",
-              "Your previous time on the segment."),
+              "The previous time on the segment."),
             // The one run count now that the code box has no run number
             // (author, 2026-12-16, T-0712 round 5, T-0779).
             Off("runtimer", "Attempts", "ShowAttempts", "Attempts",

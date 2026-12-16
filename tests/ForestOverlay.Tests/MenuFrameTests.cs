@@ -145,6 +145,7 @@ namespace ForestOverlay.Tests
             Assert.Equal("VS AVERAGE", MenuColumns.VsHead("MY AVERAGE"));
             Assert.Equal("VS BEST SEGMENTS", MenuColumns.VsHead("my best segments"));
             Assert.Equal("VS TIMMY", MenuColumns.VsHead("timmy"));
+            Assert.Equal("VS BEST", MenuColumns.VsHead("best"));   // the words as they are now (no my, T-0773)
         }
 
         [Fact]
@@ -152,7 +153,7 @@ namespace ForestOverlay.Tests
         {
             DropdownItem[] items =
             {
-                DropdownItem.Option("My best"), DropdownItem.Option("My last"), DropdownItem.Option("My average"),
+                DropdownItem.Option("Best"), DropdownItem.Option("Last"), DropdownItem.Option("Average"),
                 DropdownItem.Group("From the board"), DropdownItem.Option("Mia 25:00.000"),
             };
             int[] rows = new int[8];

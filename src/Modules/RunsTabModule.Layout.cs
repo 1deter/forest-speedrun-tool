@@ -419,7 +419,7 @@ namespace ForestOverlay.Modules
             _cmpItemsFor = bc;
             int n = 4 + (bc != null ? 2 : 0);
             _cmpItems = new DropdownItem[n];
-            for (int i = 0; i < 4; i++) _cmpItems[i] = DropdownItem.Option("My " + OwnNames[i].ToLowerInvariant());
+            for (int i = 0; i < 4; i++) _cmpItems[i] = DropdownItem.Option(OwnNames[i]);
             if (bc != null)
             {
                 _cmpItems[4] = DropdownItem.Group("From the board");
@@ -456,7 +456,7 @@ namespace ForestOverlay.Modules
             else SayCompare("Compare and Watch: after this run.");
         }
 
-        // The comparison's name as the tab words it: "my last", or the board runner as the board shows it.
+        // The comparison's name as the tab words it: "last", or the board runner as the board shows it.
         private string CmpWord(Reference kind, BoardComparison bc)
         {
             if (kind == Reference.Board) return RunsBoard.CompareName(kind, bc != null ? bc.Name.ToUpperInvariant() : null);
@@ -772,7 +772,7 @@ namespace ForestOverlay.Modules
                 Rect lr = new Rect(lx, ly, total, 20f);
                 bool lhot = Hover(lr);
                 if (Time.unscaledTime < _linkMsgUntil)
-                    T(Mathf.Max(0f, w - 260f), ly, 260f, 20f, "Opening it in your browser...", 12, TextAnchor.MiddleRight, CGrey);   // in the link's place: nothing moves
+                    T(Mathf.Max(0f, w - 260f), ly, 260f, 20f, "Opening it in the browser...", 12, TextAnchor.MiddleRight, CGrey);   // in the link's place: nothing moves
                 else
                 {
                     T(lx, ly, _linkW, 20f, _linkS, 12, TextAnchor.MiddleRight, lhot ? CHover : CDim);
@@ -790,7 +790,7 @@ namespace ForestOverlay.Modules
                 T(0, y, 46f, 20f, "#", 11, TextAnchor.MiddleLeft, CGrey);
                 T(46f, y, w - 46f - 200f, 20f, "RUNNER", 11, TextAnchor.MiddleLeft, CGrey);
                 T(w - 200f, y, 110f, 20f, "TIME", 11, TextAnchor.MiddleRight, CGrey);
-                T(w - 90f, y, 90f, 20f, "VS YOU", 11, TextAnchor.MiddleRight, CGrey);
+                T(w - 90f, y, 90f, 20f, "VS PB", 11, TextAnchor.MiddleRight, CGrey);
                 y += 22f;
 
                 float listH = Mathf.Clamp(viewH - y - 120f, 160f, 420f);
@@ -853,7 +853,7 @@ namespace ForestOverlay.Modules
             return RunsBoard.IsOwnRun(YouOf(b), r, _ownId);
         }
 
-        private string _pinTime = "", _pinFor = "";
+        private string _pinTime = "", _pinFor = "", _pinName = "";
 
         private void DrawPinned(float x, float y, float w, CategoryRun you, BoardState b)
         {
@@ -865,9 +865,9 @@ namespace ForestOverlay.Modules
                 Fill(row, new Color(0.89f, 0.76f, 0f, 0.10f));
                 if (sel) Fill(new Rect(x, y + 2f, 3f, RowH - 4f), UiKit.Accent);
             }
-            if (_pinFor != you.AttemptId) { _pinFor = you.AttemptId; _pinTime = RunsBoard.Time(you.TimerMs); }
+            if (_pinFor != you.AttemptId) { _pinFor = you.AttemptId; _pinTime = RunsBoard.Time(you.TimerMs); _pinName = OwnRowName(you); }
             T(x + 8f, y, 38f, RowH, you.Rank > 0 ? you.Rank.ToString() : "", 14, TextAnchor.MiddleLeft, CGrey);
-            T(x + 46f, y, w - 46f - 200f, RowH, "YOU", 14, TextAnchor.MiddleLeft, hot ? CHover : CWhite);
+            T(x + 46f, y, w - 46f - 200f, RowH, _pinName, 14, TextAnchor.MiddleLeft, hot ? CHover : CWhite);
             T(x + w - 200f, y, 110f, RowH, _pinTime, 14, TextAnchor.MiddleRight, hot ? CHover : CWhite);
             if (Click(row) && !sel) PickRun(you, b);
         }
@@ -913,7 +913,7 @@ namespace ForestOverlay.Modules
             int col = CGrey;
             bool offerCheck = false;
             if (b.NoSite) msg = "No website address is set (Settings), so the board cannot load.";
-            else if (b.NeedsUploads) msg = "MY RUNS needs Upload on (below): it lists your runs on the website.";
+            else if (b.NeedsUploads) msg = "This list needs Upload on (Settings > General): it shows the runs sent to the website.";
             else if (d == null && b.Asking) msg = "Loading the board...";
             else if (d == null && b.Error.Length > 0) { msg = "BOARD NOT LOADED: " + b.Error + "."; col = CRed; offerCheck = true; }
             else if (d == null && b.NotAsked) { msg = "The board has not been checked yet."; offerCheck = true; }
@@ -1051,7 +1051,7 @@ namespace ForestOverlay.Modules
             string note = cmpLocked && !v.IsOwn ? "Compare and Watch: after this run." : _pickMsg;
             if (note.Length == 0 && comparing)
             {
-                if (_raceFor != run.AttemptId) { _raceFor = run.AttemptId; _raceNote = "Your next run races " + (run.Name ?? "").ToUpperInvariant() + "."; }
+                if (_raceFor != run.AttemptId) { _raceFor = run.AttemptId; _raceNote = "The next run races " + (run.Name ?? "").ToUpperInvariant() + "."; }
                 note = _raceNote;
             }
             // one reserved row: a note appearing, changing or going moves nothing
@@ -1168,7 +1168,7 @@ namespace ForestOverlay.Modules
                 double[] deltas = new double[rows];
                 for (int i = 0; i < rows; i++) deltas[i] = i == last && rows > 1 ? cum[last] - you[last] : seg[i] - ys[i];
                 double scale = RunsBoard.BarScale(deltas);
-                v.ColHead = new[] { "YOUR SPLITS", "YOU", "THEM", "SEGMENT" };
+                v.ColHead = new[] { "SPLIT", "PB", "THEM", "SEGMENT" };
                 for (int i = 0; i < rows; i++)
                 {
                     v.Cell[i] = new[] { Tm(you[i]), Tm(cum[i]), RunsBoard.Delta(deltas[i], dec) };
@@ -1186,9 +1186,9 @@ namespace ForestOverlay.Modules
                     double dl = run.TimerMs / 1000.0 - meTotal;
                     v.Meta2 = " · " + RunsBoard.Delta(dl, dec);
                     v.Meta2Col = RunsBoard.Sign(dl, dec) < 0 ? CGreen : RunsBoard.Sign(dl, dec) > 0 ? CRed : CGrey;
-                    v.Meta3 = " vs your best";
+                    v.Meta3 = " vs PB";
                 }
-                else { v.Meta2 = ""; v.Meta3 = " · you have no run here yet"; }
+                else { v.Meta2 = ""; v.Meta3 = " · no PB here yet"; }
                 return v;
             }
 
@@ -1215,17 +1215,17 @@ namespace ForestOverlay.Modules
             CategoryRun yb = YouOf(b);
             bool best = yb != null && run.AttemptId == yb.AttemptId;
             v.Best = best;
-            v.Head = best ? "YOUR BEST" : "YOUR RUN";
+            v.Head = best ? "PB" : "THIS RUN";
             v.Aside = day + (best ? " · " + RunsBoard.RankWhenSet(run.Rank, run.RankWhenSet).ToUpperInvariant() : "");
             v.Big = RunsBoard.Time(run.TimerMs);
             v.Meta1 = "";
             double dt = cum[last] - cmp[last];
-            if (double.IsNaN(dt)) { v.Meta2 = ""; v.Meta3 = best ? "your personal best" : ""; }
+            if (double.IsNaN(dt)) { v.Meta2 = ""; v.Meta3 = best ? "personal best" : ""; }
             else
             {
                 v.Meta2 = RunsBoard.Delta(dt, dec);
                 v.Meta2Col = RunsBoard.Sign(dt, dec) < 0 ? CGreen : RunsBoard.Sign(dt, dec) > 0 ? CRed : CGrey;
-                v.Meta3 = " vs " + cname + (best ? " · your personal best" : "");
+                v.Meta3 = " vs " + cname + (best ? " · personal best" : "");
             }
             return v;
         }
@@ -1283,8 +1283,8 @@ namespace ForestOverlay.Modules
                 }
                 y += 28f;
             }
-            // its own row, always there: "Reading your runs..." / the read failing come and go in it
-            string own = OwnLoading ? "Reading your runs..." : OwnFailed(_board.CategoryId) ? "Your own runs could not be read (see the log)." : "";
+            // its own row, always there: "Reading the saved runs..." / the read failing come and go in it
+            string own = OwnLoading ? "Reading the saved runs..." : OwnFailed(_board.CategoryId) ? "The saved runs could not be read (see the log)." : "";
             if (own.Length > 0) T(0, y, w, MsgRowH, own, 12, TextAnchor.MiddleLeft, OwnLoading ? CDim : CRed);
             return y + MsgRowH;
         }
@@ -1393,7 +1393,7 @@ namespace ForestOverlay.Modules
                 return;
             }
             Ctx.Log.LogInfo("Runs tab: speedrun.com run opened - " + url + ".");
-            _pickMsg = "Opening it in your browser...";
+            _pickMsg = "Opening it in the browser...";
             try { Application.OpenURL(url); }
             catch (Exception ex) { Ctx.Log.LogWarning("Runs tab: speedrun.com run not opened - " + ex.Message); }
         }

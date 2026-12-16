@@ -102,7 +102,7 @@ namespace ForestOverlay.Modules
             _answersDir = Path.Combine(_qaDir, "answers");
 
             _testerName = ctx.Config.Bind("QA", "TesterName", "",
-                "Your name, put on the QA report so answers can be told apart.");
+                "The tester's name, put on the QA report so answers can be told apart.");
             _testerField = _testerName.Value ?? "";
 
             LoadLists();
@@ -346,7 +346,7 @@ namespace ForestOverlay.Modules
 
                 _markStatus.text = "Marked #" + _markCount + " at " +
                                    DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture) +
-                                   (_lastMarkHasNote ? " with your note." : ".");
+                                   (_lastMarkHasNote ? " with the note." : ".");
                 _addNoteText.text = "Add the note to mark #" + _markCount;
                 if (withNote) _markNote = "";
 
@@ -414,9 +414,9 @@ namespace ForestOverlay.Modules
                 string size = (bytes / (1024f * 1024f)).ToString("F1", CultureInfo.InvariantCulture) + " MB";
                 Ctx.Log.LogInfo("QA report: " + path + " (" + count + " files, " + size +
                                 (skipped.Count > 0 ? "; skipped " + string.Join(", ", skipped.ToArray()) : "") + ")");
-                _reportStatus.text = "Written to your " + (folder == Ctx.ConfigDirectory ? "config folder" : "desktop") + ": " +
+                _reportStatus.text = "Written to the " + (folder == Ctx.ConfigDirectory ? "config folder" : "desktop") + ": " +
                                      name + " (" + count + " files, " + size + ")" +
-                                     (pending.Length > 0 ? ", with your note" : "") + ". Send that file." +
+                                     (pending.Length > 0 ? ", with the note" : "") + ". Send that file." +
                                      (skipped.Count > 0 ? " Skipped: " + string.Join(", ", skipped.ToArray()) : "");
             }
             catch (Exception ex)
@@ -480,7 +480,7 @@ namespace ForestOverlay.Modules
             float y = 28f;
             Dropdown.BeginFrame();
 
-            WinPx.Label(new Rect(x, y, 90, 22), "Your name:");
+            WinPx.Label(new Rect(x, y, 90, 22), "Name:");
             string name = WinPx.TextField(new Rect(x + 90, y, 200, 22), _testerField);
             if (name != _testerField)
             {

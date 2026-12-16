@@ -40,7 +40,7 @@ namespace ForestOverlay
         // The ModAPI notices (T-0246; the notice form, T-0761). No window then:
         // the overlay is off, so no key goes anywhere.
         private const string ModApiWhat = "MODAPI FOUND", ModApiWhy = "restart the game once to turn Forest Overlay on";
-        private const string ModApiFailedWhat = "FOREST OVERLAY NOT STARTED", ModApiFailedWhy = "ModAPI's game files could not be fixed, please send your log";
+        private const string ModApiFailedWhat = "FOREST OVERLAY NOT STARTED", ModApiFailedWhy = "ModAPI's game files could not be fixed, please send the log";
 
         private ModuleHost _host;
         private PlayerRef _player;
