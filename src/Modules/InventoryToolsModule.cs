@@ -326,6 +326,9 @@ namespace ForestOverlay.Modules
             _capsStatus.text = "Added " + item.Name + " at the game's cap (" + cap + ") - type the cap you want.";
         }
 
+        private string _capCatalogFor;
+        private readonly GUIContent _capCatalogText = new GUIContent("");
+
         // The items not offered for a new cap: the capped ones, and logs (their own row above).
         private void RefreshCapTaken()
         {
@@ -422,6 +425,13 @@ namespace ForestOverlay.Modules
                 AddCap(item);
             }
             y += _capAddDd.Height + 2f;
+            if (_capChoices.Items.Length == 0)
+            {
+                // the catalogue not read yet: said, not an empty list
+                string st = Ctx.Inventory.CatalogStatus;
+                if (!ReferenceEquals(st, _capCatalogFor)) { _capCatalogFor = st; _capCatalogText.text = "The item list is not read yet (" + st + ")."; }
+                y += UiText.DrawDim(30, y, w - 20f, _capCatalogText) + 2f;
+            }
             y += UiText.Draw(30, y, w - 20f, _capsStatus) + 2f;
             y += UiText.Note(30, y, w - 20f, CapsText) + 8f;
             return y;

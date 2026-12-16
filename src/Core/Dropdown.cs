@@ -18,10 +18,15 @@ namespace ForestOverlay.Core
     //   - the pick turns grey on the row's value with a yellow caret after it;
     //     typed letters replace it and narrow the list, matched letters yellow
     //     (every list, short ones too); arrows + Enter or a click choose; the
-    //     pick and the choices taken elsewhere (SetTaken) are not offered;
+    //     pick and the choices taken elsewhere (SetTaken) are not offered; a
+    //     list with nothing to offer shows no chevron and does not open (a
+    //     FreeText list still opens: it takes a new value);
     //   - ESC closes and the pick stays (the window's Esc path: CloseAll);
-    //   - at most 8 rows show (Data/ListWindow), the wheel moves one row, the
-    //     flat bar at the right (Core/FlatBar);
+    //   - at most 8 rows show (Data/ListWindow), the wheel over a list that
+    //     scrolls moves it one row, the flat bar at the right (Core/FlatBar);
+    //     the wheel elsewhere moves the page; opening (and growing as letters
+    //     are typed) scrolls a block-scrolled page so the whole list shows
+    //     (BlockFrame.Show);
     //   - a row being added (Adding: an item cap, a checkpoint's item) opens
     //     with no pick and is itself the typing line, the letters at its left.
     // The state (rows, letters, lit row, scroll) is Data/ListPick, rebuilt only
@@ -30,7 +35,8 @@ namespace ForestOverlay.Core
     // Immediate-mode IMGUI gives a control drawn earlier the click first, so
     // while a list is open a page calls BeginFrame first thing (after its
     // BeginScrollView): it takes every MouseDown and the wheel and keeps the
-    // click's place in screen points; the open list reads it when it draws.
+    // click's place in screen points; the open list reads it when it draws;
+    // the wheel it takes only over an open list that scrolls.
     // A page that does not call it still works: the list takes the presses
     // that land on it, and a press elsewhere closes it. One list is open at a
     // time; a page that stops drawing it (a tab change) closes it.
@@ -69,7 +75,17 @@ namespace ForestOverlay.Core
         private GUIContent[] _rich = new GUIContent[0];
         private readonly GUIContent _typed = new GUIContent("");
         private readonly GUIContent _noMatch = new GUIContent("NO MATCH");
-        private Vector2 _lastMouse;
+        private readonly GUIContent _freeHint = new GUIContent("");
+        private readonly GUIContent _keepHint = new GUIContent("ENTER KEEPS IT");
+        private int _shownSlots;         // the slots the page was last scrolled to show (BlockFrame.Show)
+        private Rect _listScreen;        // the open list in screen points, for BeginFrame's wheel
+        private Vector2 _lastMouse, _lastScreenMouse;
+
+        private static Vector2 ScreenMouse()
+        {
+            Event e = Event.current;
+            return e != null ? GUIUtility.GUIToScreenPoint(e.mousePosition) : Vector2.zero;
+        }
 
         // The older panel's look (T-0622) and its filter line (T-0512), for Place.
         private bool _menu;
@@ -117,6 +133,9 @@ namespace ForestOverlay.Core
         /// (hover colours, tooltips) nor the keys; the pages check this.
         public static bool AnyOpen { get { return _open != null; } }
 
+        /// True while an older panel (Place / DrawMenu) is open over its page: the page's wheel waits.
+        public static bool PanelOpen { get { return _open != null && _open._placed; } }
+
         /// The widest the value may be, 0 = no cap: a longer one is cut at its left.
         public float MaxWidth;
 
@@ -131,6 +150,17 @@ namespace ForestOverlay.Core
         public bool FreeText { get { return _pick.FreeText; } set { _pick.FreeText = value; } }
         private string _typedPick;
 
+        /// A FreeText list's row while the letters match no choice: what Enter will do (upper
+        /// case, e.g. "ENTER MAKES A NEW GROUP"). Mock T-0712-practice.html new2.
+        public string FreeTextHint
+        {
+            get { return _freeHint.text; }
+            set { string t = (value ?? "").ToUpperInvariant(); if (!string.Equals(t, _freeHint.text)) _freeHint.text = t; }
+        }
+
+        /// The empty value (selected -1) shows grey: a stored choice that is not among the
+        /// choices now (Compare to a runner no longer on the board).
+        public bool DimEmpty;
         /// The new value FreeText kept on this frame (null none).
         public string TakeTyped() { string t = _typedPick; _typedPick = null; return t; }
 
@@ -177,8 +207,9 @@ namespace ForestOverlay.Core
                         if (_selected >= _items.Length) _selected = -1;
         }
 
-        /// Choices already made elsewhere (index = item), not offered; null for none. Flags
-        /// changed in place: call TakenChanged.
+        /// Choices already made elsewhere (index = item), not offered; null for none: an item
+        /// capped already (the item caps' add row). A checkpoint's event list sets none, an event
+        /// can fire more than once. Flags changed in place: call TakenChanged.
         public void SetTaken(bool[] taken) { _pick.SetTaken(taken); }
         public void TakenChanged() { _pick.Changed(); }
 
@@ -193,8 +224,14 @@ namespace ForestOverlay.Core
                 {
                     _inWFor = _items; _inWK = WinPx.K; _inWSize = _size;
                     _inW = 0f;
+                    // an open row draws the choice's grey mark (a time, SUGGESTED) right-aligned on
+                    // it: the room holds both, so the mark never overlaps the name (I-0198)
                     for (int i = 0; i < _items.Length; i++)
-                        if (!_items[i].Header) _inW = Mathf.Max(_inW, WinPx.CalcSize(_inValue, _text[i]).x + ChipRoom(i));
+                    {
+                        if (_items[i].Header) continue;
+                        float mw = _mark[i].text.Length > 0 ? WinPx.CalcSize(_inMark, _mark[i]).x + MarkGap : 0f;
+                        _inW = Mathf.Max(_inW, WinPx.CalcSize(_inValue, _text[i]).x + ChipRoom(i) + mw);
+                    }
                 }
                 float w = MaxWidth > 0f ? Mathf.Min(_inW, MaxWidth) : _inW;
                 return w + ChevronGap + ChevronSide(_listRowH) + Edge + 2f;
@@ -235,7 +272,15 @@ namespace ForestOverlay.Core
                 _clickSeen = true;
                 e.Use();
             }
-            else if (e.type == EventType.ScrollWheel) { _wheel += e.delta.y; e.Use(); }
+            else if (e.type == EventType.ScrollWheel)
+            {
+                // over an open list that scrolls: the list's; elsewhere the page's (I-0194)
+                if (_open._placed || (_open._pick.Scrolls && _open._listScreen.Contains(GUIUtility.GUIToScreenPoint(e.mousePosition))))
+                {
+                    _wheel += e.delta.y;
+                    e.Use();
+                }
+            }
             else if (e.type == EventType.KeyDown) _open.Key(e);
         }
 
@@ -263,6 +308,7 @@ namespace ForestOverlay.Core
             if (k == KeyCode.UpArrow) lk = ListKey.Up;
             else if (k == KeyCode.DownArrow) lk = ListKey.Down;
             else if (k == KeyCode.Return || k == KeyCode.KeypadEnter) { lk = ListKey.Enter; }
+            else if (k == KeyCode.Tab) lk = ListKey.Tab;
             else if (k == KeyCode.Backspace) lk = ListKey.Back;
             else if (ctrl && k == KeyCode.A) lk = ListKey.Clear;
             else if (ctrl) return;
@@ -307,7 +353,9 @@ namespace ForestOverlay.Core
             _cursor = -1;
             _enter = false;
             _pick.Open(Adding ? -1 : _selected);
+            _shownSlots = -1;
             _lastMouse = WinPx.Mouse;
+            _lastScreenMouse = ScreenMouse();
             // the letters come here, not to a text box that had the keys (T-0512)
             GUI.FocusControl(""); GUIUtility.keyboardControl = 0;
         }
@@ -336,17 +384,19 @@ namespace ForestOverlay.Core
 
             if (!IsOpen)
             {
-                DrawClosed(row, e);
-                if (GUI.enabled && WinPx.Button(row, GUIContent.none, MenuRows.Flat) && !AnyOpen) Open();
+                // nothing to offer (one profile, no other category): no chevron, no open (I-0195)
+                bool offers = FreeText || _pick.Offers(Adding ? -1 : selected);
+                DrawClosed(row, e, offers);
+                if (offers && GUI.enabled && WinPx.Button(row, GUIContent.none, MenuRows.Flat) && !AnyOpen) Open();
                 if (!IsOpen) return -1;
             }
             int picked = OpenRow(row, e);
             return picked;
         }
 
-        private void DrawClosed(Rect row, Event e)
+        private void DrawClosed(Rect row, Event e, bool offers)
         {
-            float side = ChevronSide(row.height);
+            float side = offers ? ChevronSide(row.height) : -ChevronGap;   // no chevron: the value at the edge
             float right = row.xMax - Edge;
             float vw = ValueWidth(_value);
             float vx = right - side - ChevronGap - vw;
@@ -354,10 +404,11 @@ namespace ForestOverlay.Core
             vx = Mathf.Max(vx, row.x);
             _box = new Rect(vx, row.y, right - vx, row.height);
             if (e == null || e.type != EventType.Repaint) { BlockFrame.Note(row); return; }
-            bool hot = GUI.enabled && !AnyOpen && row.Contains(WinPx.Mouse);
-            Color tint = !GUI.enabled ? MenuRows.Grey : hot ? MenuRows.Hover : MenuRows.White;
+            bool hot = offers && GUI.enabled && !AnyOpen && row.Contains(WinPx.Mouse);
+            bool dim = DimEmpty && _selected < 0;
+            Color tint = !GUI.enabled || dim ? MenuRows.Grey : hot ? MenuRows.Hover : MenuRows.White;
             Tinted(new Rect(vx, row.y, right - side - ChevronGap - vx, row.height), _value, _inValue, tint);
-            Chevron.Draw(right - side * 0.5f, row.y + row.height * 0.5f, side, GUI.enabled ? (hot ? MenuRows.Hover : MenuRows.Grey) : MenuRows.Faint, ChevronDir.Down);
+            if (offers) Chevron.Draw(right - side * 0.5f, row.y + row.height * 0.5f, side, GUI.enabled ? (hot ? MenuRows.Hover : MenuRows.Grey) : MenuRows.Faint, ChevronDir.Down);
         }
 
         // The open row and its choices; returns the chosen item, else -1.
@@ -370,6 +421,16 @@ namespace ForestOverlay.Core
             Rect list = new Rect(row.x - BandPad, listTop, row.width + BandPad, slots * h);
             MenuRect = list;
             float barRoom = scrolls ? FlatBar.Width + 6f : 0f;
+            // in screen points for BeginFrame's wheel (it runs in the page's group, maybe not this one)
+            float px = WinPx.K;
+            Vector2 s0 = GUIUtility.GUIToScreenPoint(new Vector2(list.x * px, list.y * px));
+            _listScreen = new Rect(s0.x, s0.y, list.width * px, list.height * px);
+            // opened, or grown as letters are typed: a block-scrolled page shows the row and the whole list (I-0194)
+            if (slots > _shownSlots && e != null && e.type == EventType.Repaint)
+            {
+                _shownSlots = slots;
+                BlockFrame.Show(new Rect(row.x, row.y, row.width, row.height + slots * h));
+            }
 
             // the press: kept by BeginFrame, or this event's own (a page that does not call BeginFrame)
             bool pressed = false;
@@ -390,7 +451,7 @@ namespace ForestOverlay.Core
             }
 
             // the wheel, over the list or anywhere while it is open (BeginFrame took it)
-            if (e != null && e.type == EventType.ScrollWheel && list.Contains(WinPx.Mouse)) { _wheel += e.delta.y; e.Use(); }
+            if (e != null && e.type == EventType.ScrollWheel && scrolls && list.Contains(WinPx.Mouse)) { _wheel += e.delta.y; e.Use(); }
             if (_wheel != 0f) { if (scrolls) _pick.Wheel(_wheel); _wheel = 0f; }
 
             string typedNew = _pick.TakeTyped();
@@ -405,14 +466,16 @@ namespace ForestOverlay.Core
 
             // the mouse lights the row it moves over; the arrows light theirs
             Vector2 m = WinPx.Mouse;
+            Vector2 ms = ScreenMouse();
             Hot = -1;
             if (list.Contains(m))
             {
                 int slot = (int)((m.y - listTop) / h);
                 Hot = _pick.ItemAt(slot);
-                if (m != _lastMouse) _pick.Hover(slot);
+                // moved on the screen, not the page scrolled under it: the runner lit this row
+                if (ms != _lastScreenMouse) _pick.Hover(slot);
             }
-            _lastMouse = m;
+            _lastScreenMouse = ms;
 
             DrawOpenValue(row, e);
             // the rows, noted as the page's rows (they move what is under them down)
@@ -426,7 +489,9 @@ namespace ForestOverlay.Core
                 int it = rowIx < 0 ? -1 : _pick.ItemOfRow(rowIx);
                 if (it < 0)
                 {
-                    Tinted(new Rect(row.x, r.y, textR - row.x, h), _noMatch, _inRow, MenuRows.Grey);
+                    // a FreeText list says what Enter does with the letters (mock new2: ENTER KEEP)
+                    GUIContent none = !FreeText ? _noMatch : _pick.TypedIsPick || _freeHint.text.Length == 0 ? _keepHint : _freeHint;
+                    Tinted(new Rect(row.x, r.y, textR - row.x, h), none, _inRow, MenuRows.Grey);
                     continue;
                 }
                 if (_items[it].Header)
@@ -473,7 +538,7 @@ namespace ForestOverlay.Core
         }
 
         private string _typedFor, _emptyFor, _emptyUpper = "";
-        private const float BandPad = 6f, CaretW = 6f;
+        private const float BandPad = 6f, CaretW = 6f, MarkGap = 12f;
 
         private float ValueWidth(GUIContent c) { return WinPx.CalcSize(_inValue, c).x; }
 

@@ -152,19 +152,101 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void AFreeTextListKeepsNewLettersWhenNothingMatches()
+        public void AFreeTextListsEnterKeepsTheTypedLettersEvenWhenAGroupMatches()
+        {
+            // mock T-0712-practice.html new2 (ENTER KEEP): "ca" beside CAVES and CHALLENGES is a new group
+            ListPick p = Open(Opts("Caves", "Challenges"), -1);
+            p.FreeText = true;
+            Type(p, "ca ");
+            Assert.Equal(0, p.Cursor);                 // the best match is lit by the list
+            p.Key(ListKey.Enter, '\0');
+            Assert.Equal(-1, p.TakeChosen());
+            Assert.Equal("ca", p.TakeTyped());          // kept, trimmed
+            Assert.Null(p.TakeTyped());
+        }
+
+        [Fact]
+        public void AFreeTextListsEnterTakesARowTheRunnerLit()
+        {
+            ListPick p = Open(Opts("Caves", "Challenges"), -1);
+            p.FreeText = true;
+            Type(p, "ca");
+            p.Key(ListKey.Down, '\0');
+            p.Key(ListKey.Enter, '\0');
+            Assert.Equal(1, p.TakeChosen());           // the arrows lit CHALLENGES
+            Assert.Null(p.TakeTyped());
+            Type(p, "v");                               // new letters: the lit row is the list's again
+            p.Key(ListKey.Enter, '\0');
+            Assert.Equal(-1, p.TakeChosen());
+            Assert.Equal("cav", p.TakeTyped());
+            p.Hover(0);                                 // the mouse lights a row
+            p.Key(ListKey.Enter, '\0');
+            Assert.Equal(0, p.TakeChosen());
+        }
+
+        [Fact]
+        public void TabCompletesTheLettersToTheLitMatch()
+        {
+            ListPick p = Open(Opts("Caves", "Challenges"), -1);
+            p.FreeText = true;
+            Type(p, "chl");
+            p.Key(ListKey.Tab, '\0');
+            Assert.Equal("Challenges", p.Query);
+            Assert.Equal(1, p.ItemOfRow(p.Cursor));
+            p.Key(ListKey.Enter, '\0');
+            Assert.Equal("Challenges", p.TakeTyped());  // the exact name: the caller keeps that group
+            ListPick q = Open(Opts("Caves"), -1);       // not a FreeText list: Tab does nothing
+            Type(q, "ca");
+            Assert.True(q.Key(ListKey.Tab, '\0'));
+            Assert.Equal("ca", q.Query);
+        }
+
+        [Fact]
+        public void AFreeTextListsLettersTakenBackToNothingClearTheValue()
         {
             ListPick p = Open(Opts("Caves", "Challenges"), 0);
             p.FreeText = true;
-            Type(p, "ca");
-            p.Key(ListKey.Enter, '\0');
-            Assert.Null(p.TakeTyped());   // the best match is lit: Enter takes it
-            Assert.Equal(1, p.TakeChosen());   // CAVES is the pick, not offered: CHALLENGES
-            Type(p, "zz ");
-            p.Key(ListKey.Enter, '\0');
-            Assert.Equal(-1, p.TakeChosen());
-            Assert.Equal("cazz", p.TakeTyped());   // nothing matches: a new value, trimmed
+            p.Key(ListKey.Enter, '\0');                // nothing touched: the pick stays
+            Assert.Equal(0, p.TakeChosen());
             Assert.Null(p.TakeTyped());
+            p.Open(0);
+            Type(p, "x");
+            p.Key(ListKey.Back, '\0');
+            p.Key(ListKey.Enter, '\0');
+            Assert.Equal("", p.TakeTyped());            // no group
+            Assert.Equal(-1, p.TakeChosen());
+            p.Open(-1);
+            p.Key(ListKey.Enter, '\0');
+            Assert.Equal("", p.TakeTyped());            // no pick and nothing typed: still none
+        }
+
+        [Fact]
+        public void AFreeTextListWithNoMatchHasOneSlotForItsHintAndKnowsThePicksName()
+        {
+            ListPick p = Open(Opts("Caves", "Challenges"), 0);
+            p.FreeText = true;
+            Type(p, "zz");
+            Assert.Equal(0, p.Count);
+            Assert.Equal(1, p.Slots);                   // what Enter does, not NO MATCH (Core/Dropdown draws it)
+            Assert.False(p.TypedIsPick);
+            p.Key(ListKey.Clear, '\0');
+            Type(p, "CAVES ");
+            Assert.True(p.TypedIsPick);                 // any case, trimmed
+        }
+
+        [Fact]
+        public void AListOffersNothingWithOnlyItsPickOrTakenChoices()
+        {
+            ListPick p = new ListPick();
+            p.SetItems(Opts("Default"));
+            Assert.False(p.Offers(0));                  // one profile: no chevron, no open
+            Assert.True(p.Offers(-1));
+            p.SetItems(Opts("#Items", "Rope", "Rock"));
+            p.SetTaken(new[] { false, true, false });
+            Assert.True(p.Offers(-1));
+            Assert.False(p.Offers(2));                  // a heading is not a choice; ROPE is taken
+            p.SetItems(new DropdownItem[0]);
+            Assert.False(p.Offers(-1));
         }
 
         [Fact]

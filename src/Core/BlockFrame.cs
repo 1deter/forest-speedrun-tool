@@ -21,6 +21,7 @@ namespace ForestOverlay.Core
     //     ... draw at (x, y) in 0..cw ...
     //     _frame.End(y);
     //
+    // An open list asks to be seen whole (Show): the view moves at the commit.
     // A frame that lays itself out at -offset (Settings) calls Watch(offset)
     // / Unwatch instead. Nothing allocates per draw.
     // ------------------------------------------------------------------
@@ -85,7 +86,8 @@ namespace ForestOverlay.Core
             DrawStuck();
             WinPx.EndGroup();
             Event e = Event.current;
-            if (e != null && e.type == EventType.ScrollWheel && S.Scrolls && GUI.enabled && !Dropdown.AnyOpen && _area.Contains(WinPx.Mouse))
+            // an open in-place list took the wheel over itself (Dropdown.BeginFrame); elsewhere it is the page's (I-0194)
+            if (e != null && e.type == EventType.ScrollWheel && S.Scrolls && GUI.enabled && !Dropdown.PanelOpen && _area.Contains(WinPx.Mouse))
             {
                 S.Wheel(e.delta.y);
                 e.Use();
@@ -116,7 +118,27 @@ namespace ForestOverlay.Core
         {
             if (_open >= 0) { S.EndBand(_open, contentH); _open = -1; }
             Event e = Event.current;
-            if (e != null && e.type == EventType.Repaint) S.Commit(contentH, _view, 20f);
+            if (e != null && e.type == EventType.Repaint)
+            {
+                S.Commit(contentH, _view, 20f);
+                if (_show) { _show = false; S.ShowWhole(_showTop, _showH); }
+            }
+        }
+
+        // a span to bring wholly into view at the next commit (Show)
+        private bool _show;
+        private float _showTop, _showH;
+
+        /// Brings `r` (the frame's units) wholly into view once this draw is committed, moving
+        /// the view the least (an open list low on the page, T-0774 / I-0194): its rows are the
+        /// frame's rows by then. Nothing outside a frame.
+        public static void Show(Rect r)
+        {
+            if (_depth == 0 || _nest[_depth - 1] > 0) return;
+            BlockFrame f = _stack[_depth - 1];
+            f._show = true;
+            f._showTop = r.y + f._add;
+            f._showH = r.height;
         }
 
         // the press this frame swallowed: its release is swallowed too (any other release goes

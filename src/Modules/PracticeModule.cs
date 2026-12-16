@@ -1667,8 +1667,10 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent GroupText = new GUIContent("Group");
 
         // The spot's group (its category): one list of the groups the spots use; typed letters
-        // narrow it, and Enter on letters no group matches makes a new group (T-0774, mock
-        // T-0712-practice.html new2).
+        // narrow it (T-0774, mock T-0712-practice.html new2: TAB COMPLETE / ENTER KEEP): Enter
+        // keeps the letters - an existing group when they are its name, any case, else a new
+        // group - unless a row was lit by the arrows or the mouse; Tab completes the letters to
+        // the lit group; letters taken back to nothing and Enter leave the spot in no group.
         private readonly Dropdown _groupDd = new Dropdown();
         private DropdownItem[] _groupItems = new DropdownItem[0];
         private readonly List<string> _groupNames = new List<string>();
@@ -1680,6 +1682,7 @@ namespace ForestOverlay.Modules
             ListLabel(new Rect(0, y, 74, 20), GroupText, _groupDd);
             _groupDd.Configure(false);
             _groupDd.FreeText = true;
+            _groupDd.FreeTextHint = "Enter makes a new group";
             _groupDd.SetItems(_groupItems);
             _groupDd.MaxWidth = cw - 90f;
             int at = -1;
@@ -1687,11 +1690,16 @@ namespace ForestOverlay.Modules
             int p = _groupDd.Draw(new Rect(0, y - 2, cw, 24), at, s.Category ?? "");
             string typed = _groupDd.TakeTyped();
             string to = p >= 0 && p < _groupNames.Count ? _groupNames[p] : typed;
+            bool made = typed != null && typed.Length > 0;
+            // letters that are an existing group's name (any case) keep that group's own spelling
+            if (made)
+                for (int i = 0; i < _groupNames.Count; i++)
+                    if (SegmentLibrary.SameCategory(_groupNames[i], typed)) { to = _groupNames[i]; made = false; break; }
             if (to != null && !SegmentLibrary.SameCategory(to, s.Category))
             {
                 s.Category = to;
                 _groupsDirty = true;
-                Ctx.Log.LogInfo("Practice: group picked - '" + to + "'" + (typed != null ? " (new)" : "") + " on '" + s.Name + "'.");
+                Ctx.Log.LogInfo("Practice: group " + (to.Length == 0 ? "cleared" : "picked - '" + to + "'" + (made ? " (new)" : "")) + " on '" + s.Name + "'.");
                 Touch();
             }
             return y + _groupDd.Height + 2f;
@@ -1937,6 +1945,8 @@ namespace ForestOverlay.Modules
         private string[] _evNames;   // per item: its event id, null for a heading
         private readonly Dictionary<string, int> _evIndex = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
+        // No taken flags (SetTaken): an event another checkpoint of the spot uses stays offered,
+        // since an event can fire more than once (I-0197).
         private Dropdown EventDropdown(int slot)
         {
             Dropdown dd;

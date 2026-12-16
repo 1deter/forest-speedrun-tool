@@ -150,6 +150,28 @@ namespace ForestOverlay.Tests
         }
         // A frame recorded control by control (Core/BlockFrame): what each control drew.
         [Fact]
+        public void ShowWholeBringsAnOpenListIntoViewMovingTheLeast()
+        {
+            // 20 rows of 28 (560), a view of 140: rows 0-4 show
+            BlockScroll s = new BlockScroll();
+            float[] h = new float[20];
+            for (int i = 0; i < h.Length; i++) h[i] = 28f;
+            s.SetRows(h, h.Length, 140f);
+            s.ShowWhole(56f, 56f);                      // already shown: stays
+            Assert.Equal(0f, s.Offset);
+            s.ShowWhole(84f, 112f);                     // a row at 84 and its list to 196: the least move
+            Assert.Equal(56f, s.Offset);
+            Assert.True(s.Shows(84f - s.Offset, 112f));
+            s.ShowWhole(420f, 112f);                    // far below: its bottom at the view's bottom
+            Assert.Equal(392f, s.Offset);
+            Assert.True(s.Shows(420f - s.Offset, 112f));
+            s.ShowWhole(28f, 56f);                      // above the view: its own row at the top
+            Assert.Equal(28f, s.Offset);
+            s.ShowWhole(280f, 280f);                    // taller than the view: its top shows
+            Assert.Equal(280f, s.Offset);
+        }
+
+        [Fact]
         public void OverlappingSpansAreOneRowAndEachBlocksTopIsARow()
         {
             BlockScroll s = new BlockScroll();

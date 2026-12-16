@@ -3,7 +3,7 @@ using System;
 namespace ForestOverlay.Data
 {
     /// A key an open list reads (Core/Dropdown turns IMGUI's events into these).
-    public enum ListKey { None, Up, Down, Enter, Back, Clear, Char }
+    public enum ListKey { None, Up, Down, Enter, Back, Clear, Char, Tab }
 
     // ------------------------------------------------------------------
     // The open list's state (T-0774, one list form everywhere; ui-pass.md
@@ -16,6 +16,11 @@ namespace ForestOverlay.Data
     // down light a row, Enter chooses it; at most ListWindow.MaxRows rows
     // show, the wheel moves one row. A row being added (an item cap, a
     // checkpoint's item) opens with no pick: it is itself the typing line.
+    // A list that also takes a new value (FreeText: a spot's group; mock
+    // T-0712-practice.html new2, TAB COMPLETE / ENTER KEEP): Enter keeps the
+    // typed letters unless the runner lit a row (arrows or the mouse), Tab
+    // completes the letters to the lit match, letters typed then taken back
+    // to nothing and Enter keep nothing (no group).
     //
     // The rows, their lit letters and the typed text are rebuilt only when
     // the letters, the pick, the items or the taken flags change; reading
@@ -47,10 +52,12 @@ namespace ForestOverlay.Data
         /// The item Enter chose (-1 none); read it with TakeChosen.
         private int _chosen = -1;
 
-        /// A list that also takes a new value (a spot's group): Enter with letters typed and
-        /// no choice matching them keeps the letters (TakeTyped).
+        /// A list that also takes a new value (a spot's group): Enter keeps the typed letters
+        /// (TakeTyped; "" once letters were typed and taken back: no value) unless the runner
+        /// lit a row with the arrows or the mouse; Tab completes the letters to the lit match.
         public bool FreeText;
         private string _typedChosen;
+        private bool _userLit, _edited;
 
         public DropdownItem[] Items { get { return _items; } }
 
@@ -72,9 +79,10 @@ namespace ForestOverlay.Data
             _dirty = true;
         }
 
-        /// Choices already made elsewhere (index = item), not offered: an item capped already,
-        /// an event used by another checkpoint. Null for none. A caller that changes the flags
-        /// in place calls Changed.
+        /// Choices already made elsewhere (index = item), not offered: an item capped already
+        /// (the item caps' add row is the one caller). Null for none. A checkpoint's event list
+        /// sets none: an event can fire more than once, so two checkpoints may share one. A
+        /// caller that changes the flags in place calls Changed.
         public void SetTaken(bool[] taken)
         {
             if (ReferenceEquals(taken, _taken)) return;
@@ -113,10 +121,29 @@ namespace ForestOverlay.Data
             _queryUpper = "";
             _chosen = -1;
             _typedChosen = null;
+            _userLit = false;
+            _edited = false;
             Window.First = 0;
             _dirty = true;
             Ensure();
             Cursor = DropdownFilter.FirstChoice(_items, _rows, _count);
+        }
+
+        /// Whether any choice is offered on a list opened on `selected`: a list with none (one
+        /// profile, a group with no other group) shows no chevron and does not open. Stops at
+        /// the first offered choice; allocates nothing.
+        public bool Offers(int selected)
+        {
+            for (int i = 0; i < _items.Length; i++)
+                if (!_items[i].Header && i != selected && (_taken == null || i >= _taken.Length || !_taken[i])) return true;
+            return false;
+        }
+
+        /// The typed letters (trimmed) are the pick's own text, any case (a FreeText list then
+        /// keeps the pick).
+        public bool TypedIsPick
+        {
+            get { return _selected >= 0 && _selected < _items.Length && string.Equals(_query.Trim(), (_items[_selected].Text ?? "").Trim(), StringComparison.OrdinalIgnoreCase); }
         }
 
         /// How many rows the list has now (headings counted), and how many show.
@@ -124,7 +151,8 @@ namespace ForestOverlay.Data
         public int ShownRows { get { Ensure(); return ListWindow.Shown(_count); } }
         public bool Scrolls { get { Ensure(); return ListWindow.Scrolls(_count); } }
 
-        /// The rows in slots: as many as show (at least one while letters match nothing: NO MATCH).
+        /// The rows in slots: as many as show (at least one while letters match nothing: NO MATCH,
+        /// or on a FreeText list what Enter will do).
         public int Slots { get { Ensure(); return _count == 0 ? (Typed ? 1 : 0) : ListWindow.Shown(_count); } }
 
         /// The row drawn in slot k (-1 none), and its item (-1 none).
@@ -139,7 +167,7 @@ namespace ForestOverlay.Data
         public void Hover(int slot)
         {
             int r = RowAt(slot);
-            if (r >= 0 && !_rowHeader[r]) Cursor = r;
+            if (r >= 0 && !_rowHeader[r]) { Cursor = r; _userLit = true; }
         }
 
         /// A click on slot k: the item it chose, -1 for a heading or nothing.
@@ -180,16 +208,31 @@ namespace ForestOverlay.Data
                 case ListKey.Down:
                     Cursor = DropdownFilter.Step(_items, _rows, _count, Cursor, k == ListKey.Up ? -1 : 1);
                     Window.Reveal(Cursor, _count, _rowHeader);
+                    _userLit = true;
                     return true;
                 case ListKey.Enter:
-                    if (Cursor >= 0 && Cursor < _count && !_rowHeader[Cursor]) _chosen = _rows[Cursor];
-                    else if (FreeText && _query.Trim().Length > 0) _typedChosen = _query.Trim();
+                    bool lit = Cursor >= 0 && Cursor < _count && !_rowHeader[Cursor];
+                    if (!FreeText) { if (lit) _chosen = _rows[Cursor]; }
+                    else if (lit && _userLit) _chosen = _rows[Cursor];
+                    else if (_query.Trim().Length > 0) _typedChosen = _query.Trim();
+                    else if (_edited) _typedChosen = "";          // letters typed and taken back: no value
+                    else if (_selected >= 0) _chosen = _selected;   // nothing touched: the pick stays
+                    else _typedChosen = "";
                     return true;
-                case ListKey.Back: SetQuery(DropdownFilter.Back(_query)); return true;
-                case ListKey.Clear: SetQuery(""); return true;
+                case ListKey.Tab:
+                    // complete the letters to the lit match (a FreeText list; Enter then keeps it)
+                    if (FreeText && Cursor >= 0 && Cursor < _count && !_rowHeader[Cursor])
+                    {
+                        SetQuery(_items[_rows[Cursor]].Text ?? "");
+                        _edited = true;
+                    }
+                    return true;
+                case ListKey.Back: if (_query.Length > 0) _edited = true; SetQuery(DropdownFilter.Back(_query)); return true;
+                case ListKey.Clear: if (_query.Length > 0) _edited = true; SetQuery(""); return true;
                 case ListKey.Char:
                     string q = DropdownFilter.Type(_query, c);
                     if (ReferenceEquals(q, _query)) return c != '\0' && !char.IsControl(c);
+                    _edited = true;
                     SetQuery(q);
                     return true;
             }
@@ -204,7 +247,9 @@ namespace ForestOverlay.Data
             _dirty = true;
             Ensure();
             // the lit row: the best match while typing, the first choice once the letters are gone
+            // (lit by the list, not the runner: a FreeText list's Enter keeps the letters)
             Cursor = DropdownFilter.FirstChoice(_items, _rows, _count);
+            _userLit = false;
             Window.First = 0;
         }
 

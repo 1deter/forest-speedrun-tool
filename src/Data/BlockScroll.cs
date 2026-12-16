@@ -297,6 +297,23 @@ namespace ForestOverlay.Data
             First = Clamp(f);
         }
 
+        /// Brings a span (content top, height: a row and its open list) wholly into view, moving
+        /// the least: below the view, the first top that shows its bottom; above it, its own row
+        /// at the top. A span taller than the view shows its top. Always on a row's top.
+        public void ShowWhole(float top, float h)
+        {
+            if (!Scrolls) return;
+            float off = Offset;
+            if (top >= off - Eps && top + h <= off + ClipH + Eps) return;
+            int at = 0;
+            for (int i = 0; i < _n; i++) if (_tops[i] <= top + Eps) at = i;
+            int f = at;
+            if (top >= off - Eps && h <= View + Eps)
+                for (int i = 0; i <= at; i++)
+                    if (_tops[i] + View >= top + h - Eps) { f = i; break; }
+            First = Clamp(f);
+        }
+
         // ---- the bar -------------------------------------------------------
 
         /// The bar's block inside a track of `track` units: its offset and length.

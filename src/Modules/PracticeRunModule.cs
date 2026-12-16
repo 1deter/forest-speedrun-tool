@@ -511,7 +511,10 @@ namespace ForestOverlay.Modules
             GUI.color = labelWas;
             Reference kind = _timer.ReferenceKind;
             int cmpAt = kind == Reference.Runner ? (_runnerPick >= 0 && _runnerPick < _runnerItems.Length ? 4 + _runnerPick : -1) : (int)kind < 4 ? (int)kind : -1;
-            int picked = _cmpDd.Draw(new Rect(0, 60, Mathf.Min(w, 420f), 24), cmpAt, kind == Reference.LiveSplit ? "LiveSplit" : kind == Reference.Board ? "The board" : "");
+            // a runner no longer on the board: the stored name, grey
+            _cmpDd.DimEmpty = kind == Reference.Runner;
+            int picked = _cmpDd.Draw(new Rect(0, 60, Mathf.Min(w, 420f), 24), cmpAt,
+                                     kind == Reference.LiveSplit ? "LiveSplit" : kind == Reference.Board ? "The board" : kind == Reference.Runner ? _runnerPickName ?? "" : "");
             if (!_cmpDd.IsOpen) UiKit.Hint(new Rect(0, 62, Mathf.Min(w, 420f), 20), TipCompare);
             if (picked >= 0) PickCompare(picked);
 

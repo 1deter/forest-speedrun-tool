@@ -35,6 +35,7 @@ namespace ForestOverlay.Modules
 
         private int _runnerPick = -1;              // index into _others
         private string _runnerPickId;              // kept across a re-read
+        private string _runnerPickName;            // shown (grey) while the runner is not on the board
         private readonly Dictionary<long, Attempt> _runnerRuns = new Dictionary<long, Attempt>();
         private long _runnerRunFetching = -1;
 
@@ -211,6 +212,7 @@ namespace ForestOverlay.Modules
             if (_others.Count == 0) return;
             _runnerPick = (index % _others.Count + _others.Count) % _others.Count;
             _runnerPickId = _others[_runnerPick].RunnerId;
+            _runnerPickName = _others[_runnerPick].Name;
             _timer.ReferenceKind = Reference.Runner;
             RefreshRunnerPickText();
             _timer.SelectReference();
