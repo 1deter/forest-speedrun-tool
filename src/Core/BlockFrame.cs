@@ -40,6 +40,7 @@ namespace ForestOverlay.Core
         private float _add;
         private Color _bg;
         private float _view, _bandW;
+        private Rect _area;
 
         // the frames recording now, innermost last
         private static readonly BlockFrame[] _stack = new BlockFrame[MaxDepth];
@@ -60,10 +61,12 @@ namespace ForestOverlay.Core
             bool scrolls = S.Scrolls;
             float cw = area.width - (scrolls ? BarGap : 0f);
             float clipH = scrolls ? S.ClipH : area.height;
+            // the wheel is read at End, so a list inside the frame that scrolls itself takes it first
             if (scrolls)
-                FlatBar.DrawBlocks(id, new Rect(area.xMax - FlatBar.Width, area.y, FlatBar.Width, clipH), area, S);
+                FlatBar.DrawBlocks(id, new Rect(area.xMax - FlatBar.Width, area.y, FlatBar.Width, clipH), new Rect(0f, 0f, 0f, 0f), S);
             clipH = S.Scrolls ? S.ClipH : area.height;
             _view = area.height;
+            _area = area;
             _bg = bg;
             _bandW = cw;
             TakeHiddenClicks(new Rect(area.x, area.y, cw, area.height), clipH);
@@ -81,6 +84,12 @@ namespace ForestOverlay.Core
             WinPx.EndGroup();
             DrawStuck();
             WinPx.EndGroup();
+            Event e = Event.current;
+            if (e != null && e.type == EventType.ScrollWheel && S.Scrolls && GUI.enabled && !Dropdown.AnyOpen && _area.Contains(WinPx.Mouse))
+            {
+                S.Wheel(e.delta.y);
+                e.Use();
+            }
             Commit(contentH);
         }
 

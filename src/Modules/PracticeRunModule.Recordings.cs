@@ -381,14 +381,15 @@ namespace ForestOverlay.Modules
             if (_takeInfo.text.Length > 0) y += UiText.Draw(0, y, w, _takeInfo);
 
             // Newest first; rows out of the tab's view are not drawn.
-            float viewTop = _pageScroll.y, viewBottom = _pageScroll.y + _tabViewH;
+            float viewTop = _pageFrame.ViewTop, viewBottom = _pageFrame.ViewTop + _tabViewH;
             float bw = 70f, gap = 4f;
             float textW = Mathf.Max(80f, w - 2f * (bw + gap));
             for (int k = 0; k < _recFiles.Count; k++)
             {
                 int i = _recFiles.Count - 1 - k;
                 float ry = y + k * RecRowH;
-                if (ry + RecRowH < viewTop || ry > viewBottom) continue;
+                // a row out of view still counts as one of the page's rows (Core/BlockFrame, T-0775)
+                if (ry + RecRowH < viewTop || ry > viewBottom) { BlockFrame.Note(new Rect(0f, ry, w, 22f)); continue; }
                 WinPx.Label(new Rect(0, ry + 2f, textW, 20), _recRows[i]);
                 bool watching = WatchingFile(i);
                 if (WinPx.Button(new Rect(textW + gap, ry, bw, 22), watching ? "Stop" : "Watch")) { WatchRecording(i); break; }
@@ -446,11 +447,11 @@ namespace ForestOverlay.Modules
             int cols = Mathf.Max(1, (int)(w / ChoiceW));
             int n = to - from;
             int rows = (n + cols - 1) / cols;
-            float viewTop = _pageScroll.y, viewBottom = _pageScroll.y + _tabViewH;
+            float viewTop = _pageFrame.ViewTop, viewBottom = _pageFrame.ViewTop + _tabViewH;
             for (int k = 0; k < n; k++)
             {
                 float ry = y + (k / cols) * ChoiceH;
-                if (ry + ChoiceH < viewTop || ry > viewBottom) continue;
+                if (ry + ChoiceH < viewTop || ry > viewBottom) { BlockFrame.Note(new Rect(0f, ry, w, ChoiceH)); continue; }
                 int i = from + k;
                 bool on = UiKit.Toggle(new Rect((k % cols) * ChoiceW, ry, ChoiceW - 4f, ChoiceH), _choiceOn[i], _choiceText[i]);
                 if (on != _choiceOn[i]) ToggleValue(i, on);

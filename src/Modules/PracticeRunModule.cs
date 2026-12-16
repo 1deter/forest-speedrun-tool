@@ -68,8 +68,9 @@ namespace ForestOverlay.Modules
         // The attempts scroll by whole rows with the flat bar (T-0775).
         private int _attemptFirst;
         private const int AttemptBarId = 0x5e7a;
-        private Vector2 _pageScroll;
-        private float _pageH;
+        // The page scrolls by whole rows with the flat bar (Core/BlockFrame, T-0775).
+        private readonly BlockFrame _pageFrame = new BlockFrame();
+        private const int PageBarId = 0x5e7f;
         private GUIStyle _rowStyle;
 
         // Run line rendering.
@@ -520,9 +521,7 @@ namespace ForestOverlay.Modules
             const float top = 90f;
             float viewH = _tabH - top - 4f;
             _tabViewH = viewH;   // the value chooser draws only its rows in view
-            bool scrolls = _pageH > viewH;
-            float cw = scrolls ? w - 20f : w;
-            _pageScroll = WinPx.BeginScrollView(new Rect(0, top, w, viewH), _pageScroll, new Rect(0, 0, cw, Mathf.Max(_pageH, viewH)));
+            float cw = _pageFrame.Begin(PageBarId, new Rect(0, top, w, viewH), MenuRows.Black);
             Dropdown.BeginFrame();   // the open list takes the clicks and wheel (T-0512, T-0583)
 
             float y = _runsTab != null ? _runsTab.DrawModeSection(cw) : 0f;
@@ -592,13 +591,12 @@ namespace ForestOverlay.Modules
             // The upload and problem-report folds moved to Settings > General (T-0748); the held-reports offer stays.
             if (_runsTab != null) y = _runsTab.DrawProblemOffer(y, cw);
 
-            _pageH = y + 4f;
             // the open list (category, runner, LiveSplit) over everything, last (T-0512)
-            float vt = _pageScroll.y, vb = _pageScroll.y + viewH;
+            float vt = _pageFrame.ViewTop, vb = _pageFrame.ViewTop + viewH;
             if (_runsTab != null) _runsTab.DrawModeMenus(vt, vb);
             DrawRunnerMenu(vt, vb);
             DrawLiveSplitMenus(vt, vb);
-            WinPx.EndScrollView();
+            _pageFrame.End(y + 4f);
         }
 
         // Section titles, summaries and hover tips of the Runs tab: made
