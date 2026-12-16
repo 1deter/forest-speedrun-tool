@@ -87,9 +87,11 @@
   .br .y{color:var(--yellow)}
   .nb{margin-left:44px;font-style:normal}
   .fl{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-  .pick{margin:0 0 6px 0;border:1px solid #444;background:#0b0b0b;font-size:17px;color:var(--dim)}
-  .pick div{padding:6px 12px}.pick .on{background:#262626;color:#fff}.pick span{color:var(--yellow)}
-  .pick .q{border-bottom:1px solid #444;color:#fff}
+  /* Round 7 (author, 2026-12-16): one list form everywhere, no box. The row opens into its choices: the same
+     column, indented, 36 px rows, the lit row a faint band, typed letters yellow. More than six choices get a caret line first. */
+  .pick{margin:0 0 6px 0;font-size:15px;font-weight:600;letter-spacing:.05em;color:var(--grey)}
+  .pick div{height:36px;line-height:36px;padding:0 10px 0 34px;margin:0 -10px}.pick .on{background:rgba(255,255,255,.08);color:#fff}.pick span{color:var(--yellow)}
+  .pick .q{color:#fff;font-weight:500;letter-spacing:0;font-size:17px}
   .rc{display:inline-block;width:11px;height:11px;border:2px solid var(--grey);border-radius:50%}
   .rc.pin{background:var(--yellow);border-color:var(--yellow)}
   td.bd{padding:0!important;border-top:none}

@@ -111,6 +111,11 @@
   .panel .ph b{display:block;font-size:24px;color:var(--white);font-weight:500;letter-spacing:0;line-height:30px}
   .pr{display:grid;grid-template-columns:1fr 100px 100px;align-items:center;padding:0 17px;height:34px;font-size:17px;text-transform:uppercase;font-weight:500}
   .pr .r{text-align:right;font-variant-numeric:tabular-nums}
+  /* Round 7: a name longer than its column is cut with an ellipsis; the numbers never move. */
+  .pr span:first-child,.res .rw span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0;padding-right:14px}
+  /* Round 7: over a loading screen in a run the code and the timer stay (a video needs both), the rest of the HUD hides. */
+  .stage.ld{background:#000}.stage.ld .title{display:none}
+  .ldt{position:absolute;right:60px;bottom:50px;font-size:26px;font-weight:500;letter-spacing:.12em;color:#bbb;display:none}.stage.ld .ldt{display:block}
   .pr.future{color:#b9b9b9}
   .pr.cur{background:rgba(227,195,0,.14);box-shadow:inset 3px 0 0 var(--yellow)}
   .ahead{color:var(--green)} .behind{color:var(--red)} .gold{color:var(--gold)}
@@ -179,6 +184,9 @@
 <body>
 <div class="bar"><b>SCREEN</b>
   <button data-s="run">IN A RUN</button>
+  <button data-s="load">IN A RUN: LOADING SCREEN</button>
+  <button data-s="long">A LONG SPLIT NAME</button>
+  <button data-s="longr">A LONG SPLIT NAME: FINISHED</button>
   <button data-s="live">IDEA: LIVE DELTA, PLACED</button>
   <button data-s="live2">IDEA: LIVE DELTA, IN THE PANEL</button>
   <button data-s="sum">WITH TWO SUMMARY LINES</button>
@@ -197,7 +205,7 @@
 <div class="note" id="note"></div>
 <div class="wrap" id="wrap"><div class="stage" id="stage">
   <div class="title ol">FOREST OVERLAY<span class="v">V0.24.465</span></div>
-  <div class="code" id="code"><div class="c">2DV377</div></div>
+  <div class="code" id="code"><div class="c">2DV377</div></div><div class="ldt">LOADING</div>
 
   <div class="panel" id="panel">
     <div class="ph"><span class="pcount hide" id="pcount">11 / 23</span><b id="pcat">Any%</b><span id="phs">VS PB</span></div>
@@ -239,6 +247,9 @@
 </div></div>
 <script>
 var N={
+ load:"A loading screen in a run: the code and the timer stay, because a video needs both on every frame, and the clock keeps running (ranked time is real time). The title and every other HUD element hide, as they do on any loading screen.",
+ long:"A split name longer than its column is cut with an ellipsis. The times and deltas keep their columns.",
+ longr:"The same on the finish panel.",
  run:"The default while a run is armed or running: the replay viewer's look. Splits done show their delta (green ahead, red behind, gold a best segment), the current one has the yellow band, what is to come is faded, the clock under them. No summary lines.",
  live:"Your idea, not decided. A value like any other in Edit HUD, off by default, placed where you look (here under the crosshair): how far ahead or behind you are right now against the comparison run's recording. One decimal, smoothed; blank while you are off its path.",
  live2:"The same number inside the panel instead: in the current split's delta cell, where the split's own delta lands when you reach it. A setting; nothing is added to the panel.",
@@ -268,7 +279,8 @@ function show(s){
   var q=function(i){return document.getElementById(i)};
   var bs=document.querySelectorAll('button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
   q('note').textContent=N[s];
-  var fin=(s=='pb'||s=='slow'||s=='cust'||s=='manyr'||s=='nv'||s=='nvmany'), ab=s=='abort';
+  var fin=(s=='pb'||s=='slow'||s=='cust'||s=='manyr'||s=='nv'||s=='nvmany'||s=='longr'), ab=s=='abort';
+  var LG=(s=='long'||s=='longr')?'Cave 2 rope skip and the long way down':'Cave 2';SPL[1][0]=LG;R.pb[1][0]=LG;q('stage').classList.toggle('ld',s=='load');
   q('panel').className='panel'+((fin||s=='mini')?' hide':'')+(s=='clear'?' clear':'')+(s=='only'?' only':'')+(ab?' off':'');
   q('mini').className='mini'+(s=='mini'?'':' hide');
   q('rows').innerHTML=s=='many'?mrows():rows(3,s=='live2');var m=s=='many';q('pcat').textContent=m?'100%':'Any%';q('pcount').className='pcount'+(m?'':' hide');q('clock').textContent=m?'42:31.86':'7:02.18';
