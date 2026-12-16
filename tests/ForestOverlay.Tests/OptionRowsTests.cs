@@ -68,6 +68,23 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AnUpwardListKeepsItsSideWhileTypingShrinksIt()
+        {
+            // opened with 200 px near the bottom: upward
+            int side = DropdownMath.CoverSide(700f, 30f, 200f, 0f, 800f);
+            Assert.Equal(DropdownMath.CoverAbove, side);
+            // typing shrinks it to 60 px: it would fit under now, but stays over its row, ending at its top
+            Assert.Equal(640f, DropdownMath.CoverTop(side, 700f, 30f, 60f, 0f, 800f));
+            // a list that opened downward stays under its row
+            int down = DropdownMath.CoverSide(100f, 30f, 60f, 0f, 800f);
+            Assert.Equal(DropdownMath.CoverBelow, down);
+            Assert.Equal(130f, DropdownMath.CoverTop(down, 100f, 30f, 60f, 0f, 800f));
+            // grown past the view on its side: kept inside the view
+            float top = DropdownMath.CoverTop(DropdownMath.CoverAbove, 100f, 30f, 300f, 0f, 800f);
+            Assert.True(top >= 0f && top + 300f <= 800f);
+        }
+
+        [Fact]
         public void TheDisplayRowIsWindowModeWithThreeNamedModesByIndex()
         {
             Assert.True(OptionRows.IsDisplayRow("Option - Fullscreen"));

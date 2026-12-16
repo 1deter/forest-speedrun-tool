@@ -119,10 +119,30 @@ namespace ForestOverlay.Data
         /// (it opens upward) when that fits below viewTop, else as FitTop keeps it inside the view.
         public static float CoverTop(float rowTop, float rowH, float listH, float viewTop, float viewBottom)
         {
+            return CoverTop(CoverSide(rowTop, rowH, listH, viewTop, viewBottom), rowTop, rowH, listH, viewTop, viewBottom);
+        }
+
+        /// Where an in-place list opens: under its row, over it (upward), or kept inside the view.
+        public const int CoverBelow = 0, CoverAbove = 1, CoverFit = 2;
+
+        /// The side CoverTop picks for a list `listH` tall. Read once when the list opens and kept
+        /// while it is open (checker, T-0780): a list that opened upward and shrinks as letters are
+        /// typed stays over its row instead of jumping under it.
+        public static int CoverSide(float rowTop, float rowH, float listH, float viewTop, float viewBottom)
+        {
+            if (rowTop + rowH + listH <= viewBottom) return CoverBelow;
+            if (rowTop - listH >= viewTop) return CoverAbove;
+            return CoverFit;
+        }
+
+        /// The list's top on a kept `side`: under the row, or ending at the row's top; a list grown
+        /// past the view on its side (letters taken back) is kept inside it as FitTop does.
+        public static float CoverTop(int side, float rowTop, float rowH, float listH, float viewTop, float viewBottom)
+        {
             float below = rowTop + rowH;
-            if (below + listH <= viewBottom) return below;
+            if (side == CoverBelow && below + listH <= viewBottom) return below;
             float above = rowTop - listH;
-            if (above >= viewTop) return above;
+            if (side == CoverAbove && above >= viewTop) return above;
             return FitTop(below, listH, viewTop, viewBottom);
         }
 

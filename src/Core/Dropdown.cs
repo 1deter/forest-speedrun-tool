@@ -211,8 +211,14 @@ namespace ForestOverlay.Core
         public float ListTop(Rect row)
         {
             if (CoverBottom <= 0f) return row.yMax;
-            return DropdownMath.CoverTop(row.y, row.height, ListHeight, 0f, CoverBottom);
+            float h = ListHeight;
+            if (!IsOpen) return DropdownMath.CoverTop(row.y, row.height, h, 0f, CoverBottom);
+            // the side is read when the list opens and kept while it is open: typing shrinks an
+            // upward list, which then stays over its row (checker, T-0780)
+            if (_coverSide < 0) _coverSide = DropdownMath.CoverSide(row.y, row.height, h, 0f, CoverBottom);
+            return DropdownMath.CoverTop(_coverSide, row.y, row.height, h, 0f, CoverBottom);
         }
+        private int _coverSide = -1;   // DropdownMath.CoverSide while open; -1 until the open list's first draw
 
         /// The row's height with its open list under it: what the caller adds to its y.
         public float Height { get { return _rowRect.height + ListHeight; } }
@@ -300,6 +306,7 @@ namespace ForestOverlay.Core
             _wheel = 0f;
             _pick.Open(Adding ? -1 : _selected);
             _shownSlots = -1;
+            _coverSide = -1;
             _lastScreenMouse = ScreenMouse();
             // the letters come here, not to a text box that had the keys (T-0512)
             GUI.FocusControl(""); GUIUtility.keyboardControl = 0;
