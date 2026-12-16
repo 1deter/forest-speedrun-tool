@@ -232,7 +232,7 @@ After v1 (I-0084): an OBS source; mouse movement.
 | 4.3 HUD: the HUD-wide options and the value list | todo; overlaps Edit HUD, decide with 3 | T-0253 |
 | 4.4 Theme | todo; the menu and title line are fixed, so what a theme still changes is a design choice | T-0593 |
 | 4.5 Network, the runner name | todo | |
-| 4.6 Performance, Loads and savestates, Paint (practice file's folds) | mock rev 2 with the author (`docs/mocks/T-0712-practice-settings.html`; author 2026-12-14: GAME and the item cap picker are fine, **no PERFORMANCE page in either tool** (decisions.md *No Performance page*), the diagnostics go to the Dev build, PAINT gets its eight colours - drawn in rev 2 with size, UNDO / CLEAR and a preview). Rev 1 text, PERFORMANCE now void: the practice file adds three Settings pages. GAME (fast building, logs in the inventory with its cap, enemies after a restore, item caps as a list with a typed item picker; the old Inventory tab's rows), PERFORMANCE (a master tick, the fixes by area with a count that turns yellow when one is off, the picked area's fixes at the right), PAINT (dot size, clear this spot / all, asking first). Proposed: the diagnostics (game profiler, frame test, allocation tracker, memory census) move to the Dev build's Developer tab | |
+| 4.6 Performance, Loads and savestates, Paint (practice file's folds) | mock rev 3 with the author (rev 3, 2026-12-16, after forest-ux's first critique: GAME gains a PLAYER group with God mode, No blood, No stagger - they had no page once Deaths moved - and a WORLD group; logs are a tick and a number; the restore row reads *Killed enemies after a restore: RESPAWN / STAY DEAD*, what the setting does; the cap picker greys an item already in the list and the new row arrives with its number picked; PAINT names its three keys, counts dots, names the spot, draws CLEAR's box and the no-spot state) (`docs/mocks/T-0712-practice-settings.html`; author 2026-12-14: GAME and the item cap picker are fine, **no PERFORMANCE page in either tool** (decisions.md *No Performance page*), the diagnostics go to the Dev build, PAINT gets its eight colours - drawn in rev 2 with size, UNDO / CLEAR and a preview). Rev 1 text, PERFORMANCE now void: the practice file adds three Settings pages. GAME (fast building, logs in the inventory with its cap, enemies after a restore, item caps as a list with a typed item picker; the old Inventory tab's rows), PERFORMANCE (a master tick, the fixes by area with a count that turns yellow when one is off, the picked area's fixes at the right), PAINT (dot size, clear this spot / all, asking first). Proposed: the diagnostics (game profiler, frame test, allocation tracker, memory census) move to the Dev build's Developer tab | |
 
 Mock: `docs/mocks/T-0712-settings.html` rev 5a (2026-12-13; rev 1a
 critiqued by forest-ux, revs 2 to 5a are the author's reviews applied).
@@ -414,6 +414,30 @@ dropped at its frame.
 - 2026-12-13 - system 1: mock rev 3, design decided; build tasks filed.
 - 2026-12-13 - system 2 in review: timer mock rev 1b put to the author;
   rev 2 after his answers and the LiveSplit layouts.
+
+## The double take (author, 2026-12-14; forest-ux x2, 2026-12-16)
+
+Two forest-ux reads of every mock against the source, for a lost feature or a bad choice. Fixed at once: the practice Settings mock (rev 3, row 4.6) and the MAP tab that the practice mock still drew. The rest, by who settles it.
+
+**For the author (a feature that exists today and has no place and no decision):**
+
+- Run tool: Hold back (T-0292) has no row on GENERAL or the first-start box; the held problem reports offer (send / delete / keep); the timer's extra columns and lines (LRT, segment delta, possible time save, current pace, personal best line); the HUD title line has no tick of its own.
+- Practice tool: free recordings (record anything, no spot; the rec key and its list); the zone display ALL / NEXT ONLY / OFF (a home on Views > WORLD is proposed); a spot's Cave row (drop only if SAVE HERE reads the cave by itself - a fact to look up first); the speed graph; a spot's Notes; the replay bar's values chooser; the typed filter of Views > WORLD (show only, layer, path); sphere and polygon zones (the world editor builds boxes only).
+- 100% at 4:3 or with a long custom list: one block per column cannot row-snap downwards. Scroll per block, or one page that moves sideways.
+
+**For the build and the closing pass (no decision needed):**
+
+- A notice and the run code box share the top centre in a run: the notice strip sits under the box (T-0761).
+- "your" / "mine" predates its rule in the older mocks (VS YOUR PB, MY BEST, MY RUNS, Delete my runs, "Your run ends", the YOU row): swept in the closing pass, and out of T-0742 / T-0748 before they ship.
+- One confirm box for every removal (DELETE, CLEAR TIMES, paint CLEAR, off the site, reset keys, held reports), saying what goes; its shade covers the bottom line too.
+- States still to draw: upload and sign-in (queue, refused, offline, bad token, after DELETE), 100% not loaded / no save, RESTART with no start or a busy restore, no game loaded on PRACTICE, "On the site" with its reason when it cannot be ticked, F4 view-on-website outcomes, the timer armed.
+- Edit HUD > Values lists the real values (HudLines: total speed, velocity, passengers, loads, items carried, load-removed time, next split, last time, title), one name for the live delta, and no invented ones.
+- One comparison name and a VS line for every comparison; one column order for delta and time; one action style, one choose-one control, one picker, one numeric input, one key cap size, one case and row height per page kind; best-segment gold apart from the accent yellow; a greyed (unavailable) row apart from an unpicked answer.
+- Rows the mocks show that act on nothing today: KEYS > TIMER (the free timer is not registered) and Search.
+- Stale mocks to refresh: tab rows that still show INVENTORY / DEATHS / MAP / RUNS, the PERFORMANCE and LOADS pages in the settings and deaths mocks.
+- Scrolling: no frame yet draws the Runs bar (8 px, track .06, thumb .40) against its real viewport. Bands and headings must be a whole number of rows or the snap lands mid-band; a band's 10 px left reach must sit inside the clip; columns need fixed x under a sticky heading row; a row draws only its top line; the picked row stays in view when a picker opens; KEY REMAPS and + Checkpoint keep their add row in view; the held-key list cannot scroll (no cursor) and needs "+N more"; the YOU row rule of the Runs tab on the ONLINE board.
+- Rows 8.8 and 9 must cover: PRACTICE at the title screen (no game loaded), which features start on, a timed spot within two clicks; and for each in-world mode its entry and refusal, its key list bottom right, its status line, and that leaving puts everything back.
+- Dropped with the practice redesign, recorded here: spawn coordinates with Here / Go (SAVE HERE and RESTART), the AUTOSPLIT list (LiveSplit cut), Upload saved runs, Open folder, Quick / Full load and Keep loaded (open), the run category's forced / locked cap rows (no official run with the practice file).
 
 ## The closing pass (author, 2026-12-13)
 
