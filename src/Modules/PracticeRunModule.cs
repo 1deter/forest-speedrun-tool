@@ -586,7 +586,7 @@ namespace ForestOverlay.Modules
 
             // Keep or cut (author, 2026-12-16, T-0782): the speed graph is later, free recordings and
             // the replay bar's values chooser are cut from the 1.0 UI - the code stays, the Dev
-            // build still shows them; a replay's bar keeps the stored values (default Basic).
+            // build still shows them; outside it a replay's bar shows Basic (a stored pick is ignored).
 #if DEV
             if (UiKit.Section(0f, ref y, cw, "runs.graph", TextGraph, null, TipGraph, false))
                 y = DrawGraphSection(y, cw);

@@ -119,7 +119,13 @@ namespace ForestOverlay.Modules
             _valuesCfg = ctx.Config.Bind("Runs", "ReplayValues", ReplayValues.BasicWord,
                 "The values the replay bar shows at each moment: Basic (the website's list, the speed and the 1-4 hotkey items), " +
                 "none, or a comma list of Speed, Quick slots and the player's state channels. Set in the Runs tab, Ghost and replay.");
+#if DEV
             _valuesChosen = ReplayValues.Parse(_valuesCfg.Value);
+#else
+            // the chooser is cut from the 1.0 UI (T-0782): a pick stored before is ignored, so no
+            // hidden setting changes the bar; the Dev build keeps the chooser and reads it
+            _valuesChosen = ReplayValues.Parse(ReplayValues.BasicWord);
+#endif
             LoadRecordings();
             RefreshChoices();   // the tab may draw before the first Tick
         }
