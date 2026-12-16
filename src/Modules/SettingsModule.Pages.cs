@@ -495,6 +495,14 @@ namespace ForestOverlay.Modules
         /// A bind's key as a cap ending at `right`, centred on `cy`: a reference that follows the
         /// bind (a dash when unbound); a click opens KEYS at its row. Returns the cap's width,
         /// 0 when the bind is not loaded.
+        /// The width DrawKeyCap takes for `id` (0 when the bind is not loaded): a cap placed from the left.
+        public float KeyCapWidth(string id)
+        {
+            HotkeyMap.Binding b = Host.Hotkeys.Find(id);
+            if (b == null) return 0f;
+            return MenuRows.Width(b.Key == KeyCode.None ? NoKeyCap : KeyLabel(b), 12, false) + 12f;
+        }
+
         public float DrawKeyCap(float right, float cy, string id)
         {
             HotkeyMap.Binding b = Host.Hotkeys.Find(id);

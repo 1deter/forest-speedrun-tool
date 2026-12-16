@@ -41,9 +41,9 @@ namespace ForestOverlay.Modules
     {
         public override ModuleKind Kind { get { return ModuleKind.Practice; } }
 
-        private const float RowHeight = 22f;
+        private const float RowHeight = MenuRows.DenseH;   // the kit's list row, 36 px (T-0773)
         private const float DefaultRadius = 3f;
-        private const float ListWidth = 250f;
+        private const float ListWidth = 318f;   // the mock's 430 px list
 
         public override string Id { get { return "practice"; } }
         public override string DisplayName { get { return "Practice"; } }
@@ -468,16 +468,14 @@ namespace ForestOverlay.Modules
 
                 if (_rows[i].IsHeader)
                 {
-                    int count = CountIn(_rows[i].Category);
-                    text = (IsCollapsed(_rows[i].Category) ? "+ " : "- ") +
-                           _rows[i].Category + "   (" + count + ")";
+                    // a band's capitals; folded, its count after the name (T-0773)
+                    bool folded = IsCollapsed(_rows[i].Category);
+                    text = _rows[i].Category.ToUpperInvariant() + (folded ? "   " + CountIn(_rows[i].Category) : "");
                 }
                 else
                 {
-                    // A star marks a timed segment; plain entries are just
-                    // somewhere to teleport.
-                    text = (_rows[i].Entry.IsTimed ? "  * " : "     ") + _rows[i].Entry.Name +
-                           (_unsaved.Contains(_rows[i].Entry) ? "  (unsaved)" : "");
+                    // a timed spot says TIMED at the row's right (drawn there); plain ones are somewhere to go
+                    text = _rows[i].Entry.Name + (_unsaved.Contains(_rows[i].Entry) ? "  (unsaved)" : "");
                 }
 
                 if (i < _rowLabels.Count) _rowLabels[i].text = text;
@@ -1193,38 +1191,59 @@ namespace ForestOverlay.Modules
             if (_live != null) t = _live.DrawRow(t, w);
 #endif
 
-            // --- toolbar ---------------------------------------------------
-            if (WinPx.Button(new Rect(0, t, 70, 24), "New")) CreateNew();
+            // --- the spot actions, bare capitals (the kit, T-0773) ---------------
+            float ax = 0f;
+            if (BarAction(ref ax, t, NewWord, true, false)) CreateNew();
+            if (BarAction(ref ax, t, DuplicateWord, _selected != null, false)) Duplicate();
+            if (BarAction(ref ax, t, DeleteWord, _selected != null && !SegmentLibrary.IsCommunity(_selected), false)) Delete();
+            if (BarAction(ref ax, t, ImportWord, true, _importing)) ToggleImport();
 
-            GUI.enabled = _selected != null;
-            if (WinPx.Button(new Rect(74, t, 80, 24), "Duplicate")) Duplicate();
-            GUI.enabled = _selected != null && !SegmentLibrary.IsCommunity(_selected);
-            if (WinPx.Button(new Rect(158, t, 70, 24), "Delete")) Delete();
-            GUI.enabled = true;
-            if (UiKit.Toggle(new Rect(232, t, 70, 24), _importing, "Import", GUI.skin.button) != _importing) ToggleImport();
+            // --- find: a typed line, no box; a click types, ESC puts it back -----
+            {
+                float fy = t + 26f;
+                if (!_finding)
+                {
+                    Rect fr = new Rect(0f, fy, ListWidth, MenuRows.DenseH);
+                    bool fh = MenuRows.Hot(fr);
+                    MenuRows.RowLine(0f, fy, ListWidth);
+                    if (_filter.Length > 0)
+                    {
+                        if (!ReferenceEquals(_filterShownFor, _filter)) { _filterShownFor = _filter; _filterShown.text = _filter; }
+                        MenuRows.Text(new Rect(0f, fy, ListWidth - 24f, MenuRows.DenseH), _filterShown, MenuRows.DenseLabelSize, TextAnchor.MiddleLeft, fh ? MenuRows.Hover : MenuRows.White, false);
+                        if (MenuRows.Action(new Rect(ListWidth - 20f, fy, 20f, MenuRows.DenseH), ClearMark, MenuRows.DenseLabelSize, true, TextAnchor.MiddleRight)) { _filter = ""; RebuildVisible(); }
+                    }
+                    else MenuRows.Text(fr, FindHint, MenuRows.DenseLabelSize, TextAnchor.MiddleLeft, fh ? MenuRows.Hover : MenuRows.Grey, false);
+                    if (MenuRows.Click(new Rect(0f, fy, ListWidth - 24f, MenuRows.DenseH))) _finding = true;
+                }
+                else
+                {
+                    string typed;
+                    float ry = fy;
+                    CaretEdit.Result r = MenuRows.FieldRow(0f, ref ry, ListWidth, MenuRows.DenseRow, _findField, FindHint, true, _filter, out typed);
+                    if (r != CaretEdit.Result.None && r != CaretEdit.Result.Typed) _finding = false;
+                    if (!string.Equals(typed, _filter)) { _filter = typed; RebuildVisible(); }
+                    Event fe = Event.current;
+                    if (_finding && fe != null && fe.type == EventType.MouseDown && !new Rect(0f, fy, ListWidth, MenuRows.DenseH).Contains(WinPx.Mouse)) { _finding = false; MenuRows.CancelTyping(); }
+                }
+            }
 
-            // --- filter ----------------------------------------------------
-            WinPx.Label(new Rect(0, t + 30, 36, 20), "Find");
-            string filter = WinPx.TextField(new Rect(38, t + 28, ListWidth - 80, 22), _filter);
-            if (filter != _filter) { _filter = filter; RebuildVisible(); }
-            if (WinPx.Button(new Rect(ListWidth - 38, t + 28, 38, 22), "x")) { _filter = ""; RebuildVisible(); }
-
-            // Which zones are drawn (all / next only during a run / off).
-            float zx = ListWidth + 14;
-            WinPx.Label(new Rect(zx, t + 30, 46, 20), "Zones");
-            ZoneMode mode = _zoneMode;
-            if (UiKit.Toggle(new Rect(zx + 48, t + 30, 46, 20), mode == ZoneMode.All, " all")) mode = ZoneMode.All;
-            if (UiKit.Toggle(new Rect(zx + 96, t + 30, 136, 20), mode == ZoneMode.NextOnly, " next only (in a run)")) mode = ZoneMode.NextOnly;
-            if (UiKit.Toggle(new Rect(zx + 234, t + 30, 46, 20), mode == ZoneMode.Off, " off")) mode = ZoneMode.Off;
-            if (mode != _zoneMode) { _zoneMode = mode; _zoneModeCfg.Value = mode.ToString(); }   // one write per click
+            // Which zones are drawn (all / next only during a run / off): underlined words.
+            {
+                float zy = t;
+                int zi = MenuRows.Choice(ListWidth + 14f, ref zy, Mathf.Min(MenuRows.ColW, w - ListWidth - 14f), MenuRows.DenseRow, ZonesText, ZoneWords,
+                                         _zoneMode == ZoneMode.All ? 0 : _zoneMode == ZoneMode.NextOnly ? 1 : 2, false);
+                ZoneMode mode = zi == 0 ? ZoneMode.All : zi == 1 ? ZoneMode.NextOnly : zi == 2 ? ZoneMode.Off : _zoneMode;
+                if (mode != _zoneMode) { _zoneMode = mode; _zoneModeCfg.Value = mode.ToString(); }   // one write per click
+            }
 
             // Over the spot panel it is about, wrapped to that panel and as
             // tall as it needs (UiText); the editor starts below it.
             // Start-state messages sit under their own buttons.
-            float statusH = Mathf.Max(22f, UiText.Draw(ListWidth + 14, t + 54, w - ListWidth - 14, _status));
+            float listTop = t + 26f + MenuRows.DenseH + 8f;
+            float statusH = Mathf.Max(22f, UiText.Draw(ListWidth + 14, listTop - 2f, w - ListWidth - 14, _status));
 
-            DrawList(new Rect(0, t + 56, ListWidth, _tabH - t - 60));
-            DrawEditor(new Rect(ListWidth + 14, t + 56 + statusH, w - ListWidth - 14, _tabH - t - 60 - statusH));
+            DrawList(new Rect(0, listTop, ListWidth, _tabH - listTop - 4f));
+            DrawEditor(new Rect(ListWidth + 14, listTop + statusH, w - ListWidth - 14, _tabH - listTop - 4f - statusH));
         }
 
         // --- the start strip (T-0256) --------------------------------------
@@ -1248,28 +1267,62 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TipStripRestart = new GUIContent(
             "Restore the selected spot's start state and go there (F7). On a timed segment it arms the run.");
 
-        /// Draws the strip; returns where the rest of the tab starts.
+        private static readonly GUIContent NewWord = new GUIContent("NEW"), DuplicateWord = new GUIContent("DUPLICATE"),
+                                            DeleteWord = new GUIContent("DELETE"), ImportWord = new GUIContent("IMPORT");
+        private static readonly GUIContent FindHint = new GUIContent("Find");
+        private static readonly GUIContent ClearMark = new GUIContent("\u00d7");
+        private static readonly GUIContent ZonesText = new GUIContent("Zones");
+        private static readonly GUIContent[] ZoneWords = { new GUIContent("ALL"), new GUIContent("NEXT IN A RUN"), new GUIContent("OFF") };
+        private static readonly GUIContent GoWord = new GUIContent("GO"), TimedWord = new GUIContent("TIMED");
+        private readonly GUIContent _filterShown = new GUIContent("");
+        private string _filterShownFor;
+        private readonly object _findField = new object();
+        private bool _finding;
+        private SettingsModule _keysPage;
+
+        /// Esc's first level: the find line types (the kit's typed value is MainWindow's own check).
+        public override bool MenuLevelOpen { get { return _finding; } }
+        public override void LeaveMenuLevel() { _finding = false; MenuRows.CancelTyping(); }
+
+        // One bare-capital action of the row over the list; `on` (IMPORT open) is yellow.
+        private static bool BarAction(ref float x, float y, GUIContent word, bool can, bool on)
+        {
+            const int Size = MenuRows.ValueSize;
+            float aw = MenuRows.ActionWidth(word, Size);
+            Rect r = new Rect(x, y, aw, 22f);
+            x += aw + 18f;
+            if (on) { MenuRows.Text(r, word, Size, TextAnchor.MiddleLeft, MenuRows.Yellow, true); return MenuRows.Click(r); }
+            return MenuRows.Action(r, word, Size, can, TextAnchor.MiddleLeft);
+        }
+
+        /// Draws the strip; returns where the rest of the tab starts. The kit's action (T-0773):
+        /// the restart key's cap and RESTART in yellow, the spot's state beside it.
         private float DrawStartStrip(float w)
         {
             RefreshStripText();
             float h = _stripH;
-            WinPx.Box(new Rect(0, 0, w, h), GUIContent.none, UiKit.Card);
+            if (_keysPage == null) _keysPage = Host.Find<SettingsModule>();
 
             Segment s = _selected;
-            Rect r = new Rect(6, 5, 96, 24);
-            GUI.enabled = s != null && s.HasSpawn && (_savestates == null || !_savestates.Busy);
-            if (UiKit.PrimaryButton(r, TextStripRestart)) Restart(s, null, RestartFrom.Strip);
-            GUI.enabled = true;
+            bool can = s != null && s.HasSpawn && (_savestates == null || !_savestates.Busy);
+            float cy = 13f;
+            float capW = _keysPage != null ? _keysPage.KeyCapWidth("practice.goToSpot") : 0f;
+            if (capW > 0f) _keysPage.DrawKeyCap(capW, cy, "practice.goToSpot");
+            float aw = MenuRows.ActionWidth(RestartWord, 15);
+            Rect r = new Rect(capW > 0f ? capW + 10f : 0f, 0f, aw, 26f);
+            bool hot = can && MenuRows.Hot(r);
+            MenuRows.Text(r, RestartWord, 15, TextAnchor.MiddleLeft, !can ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.Yellow, false);
+            if (can && MenuRows.Click(r)) Restart(s, null, RestartFrom.Strip);
             UiKit.Hint(r, TipStripRestart);
 
-            const float right = 6f;
-
-            const float tx = 110f;
-            float y = 8f + UiText.Draw(tx, 8, w - tx - right, _stripText);
-            if (_stripStatus.text.Length > 0) y += UiText.Draw(tx, y, w - tx - 6, _stripStatus);
-            _stripH = Mathf.Max(34f, y + 4f);
+            float tx = r.xMax + 22f;
+            float y = 4f + UiText.Note(tx, 4f, w - tx, _stripText);
+            if (_stripStatus.text.Length > 0) y += UiText.Draw(tx, y, w - tx, _stripStatus);
+            _stripH = Mathf.Max(30f, y + 4f);
             return h + 6f;
         }
+
+        private static readonly GUIContent RestartWord = new GUIContent("RESTART");
 
         /// The strip's line, rebuilt only when what it says changes (no
         /// string per frame); the start-state file is looked at twice a second.
@@ -1334,36 +1387,39 @@ namespace ForestOverlay.Modules
             _headerStyle.fontStyle = FontStyle.Bold;
         }
 
+        // The spot list on the kit (T-0773; mock T-0712-practice.html): a group is a band (a click
+        // folds it, its count shown folded), a spot a 36 px row, the picked one lit in yellow, a
+        // timed spot TIMED in grey, GO as bare capitals at the right. Whole rows only, the band of
+        // the group at the top stuck there while its group is in view; the flat bar at the right.
         private void DrawList(Rect area)
         {
-            WinPx.Box(area, GUIContent.none);
-
-            // Whole rows only: one per wheel step, none cut at either edge; the flat bar at the right.
             int total = Mathf.Min(_rows.Count, _rowLabels.Count);
-            float top = area.y + 2f;
-            int vis = Mathf.Max(1, (int)((area.height - 4f) / RowHeight));
+            float top = area.y;
+            int vis = Mathf.Max(1, (int)(area.height / RowHeight));
             bool scrolls = total > vis;
             _listFirst = RowScroll.Clamp(_listFirst, total, vis);
             if (scrolls)
-                _listFirst = FlatBar.Draw(ListBarId, new Rect(area.xMax - 2f - FlatBar.Width, top, FlatBar.Width, vis * RowHeight),
+                _listFirst = FlatBar.Draw(ListBarId, new Rect(area.xMax - FlatBar.Width, top, FlatBar.Width, vis * RowHeight),
                                           area, total, vis, _listFirst);
-            Rect content = new Rect(area.x, 0f, area.width - (scrolls ? FlatBar.Width + 8f : 4f), 0f);
-            // The header of the group at the top stays there while its group is in view.
+            float cx = area.x, cw = area.width - (scrolls ? FlatBar.Width + 8f : 0f);
             int stuck = -1;
             if (scrolls && _listFirst > 0 && _listFirst < total && !_rows[_listFirst].IsHeader)
                 for (int h = _listFirst - 1; h >= 0; h--) if (_rows[h].IsHeader) { stuck = h; break; }
 
-            for (int k = 0; k < vis; k++)
+            RowLook k = MenuRows.DenseRow;
+            float goW = MenuRows.ActionWidth(GoWord, k.Value), tagW = MenuRows.ActionWidth(TimedWord, MenuRows.CapSize);
+            for (int n = 0; n < vis; n++)
             {
-                int i = k == 0 && stuck >= 0 ? stuck : _listFirst + k;
+                int i = n == 0 && stuck >= 0 ? stuck : _listFirst + n;
                 if (i >= total) break;
-
-                float rowY = top + k * RowHeight;
+                float rowY = top + n * RowHeight;
 
                 if (_rows[i].IsHeader)
                 {
-                    if (WinPx.Button(new Rect(content.x + 2f, rowY, content.width - 4f, RowHeight - 2f),
-                                   _rowLabels[i], _headerStyle))
+                    // the band, on a strip of ground (the list's 8 px over a 28 px band)
+                    Rect band = new Rect(cx, rowY + MenuRows.DenseGap, cw, RowHeight - MenuRows.DenseGap);
+                    MenuRows.PaintBand(band, _rowLabels[i], -1, false);
+                    if (MenuRows.Click(band))
                     {
                         ToggleCategory(_rows[i].Category);
                         break;   // _rows was rebuilt underneath us
@@ -1372,13 +1428,25 @@ namespace ForestOverlay.Modules
                 }
 
                 Segment entry = _rows[i].Entry;
-                Rect r = new Rect(content.x + 2f, rowY, content.width - 52f, RowHeight - 2f);
                 bool isSelected = ReferenceEquals(entry, _selected);
+                Rect row = new Rect(cx, rowY, cw - goW - 12f, RowHeight);
+                MenuRows.RowLine(cx, rowY, cw);
+                if (isSelected)
+                {
+                    MenuRows.Fill(new Rect(cx, rowY, cw, RowHeight), new Color(MenuRows.Yellow.r, MenuRows.Yellow.g, MenuRows.Yellow.b, 0.14f));
+                    MenuRows.Fill(new Rect(cx, rowY, 2f, RowHeight), MenuRows.Yellow);
+                }
+                bool hot = MenuRows.Hot(row);
+                float nw = row.width - 10f - (entry.IsTimed ? tagW + 8f : 0f);
+                MenuRows.Text(new Rect(cx + 10f, rowY, nw, RowHeight), _rowLabels[i], MenuRows.FitSize(_rowLabels[i], k.Label, nw), TextAnchor.MiddleLeft,
+                              isSelected ? MenuRows.Yellow : hot ? MenuRows.Hover : MenuRows.White, false);
+                if (entry.IsTimed)
+                    MenuRows.Text(new Rect(row.xMax - tagW, rowY, tagW, RowHeight), TimedWord, MenuRows.CapSize, TextAnchor.MiddleRight, MenuRows.Grey, true);
 
                 // A click on the selected row too closes the Import view: an
                 // import selects its spot, so that is the row clicked next
                 // (author, 2026-10-11, T-0307).
-                if (WinPx.Button(r, _rowLabels[i], isSelected ? _selectedRowStyle : _rowStyle))
+                if (MenuRows.Click(row))
                 {
                     if (isSelected) _importing = false;
                     else
@@ -1388,8 +1456,7 @@ namespace ForestOverlay.Modules
                     }
                 }
 
-                GUI.enabled = entry.HasSpawn;
-                if (WinPx.Button(new Rect(content.x + content.width - 48f, rowY, 44f, RowHeight - 2f), "Go"))
+                if (MenuRows.Action(new Rect(cx + cw - MenuRows.Inset - goW, rowY, goW, RowHeight), GoWord, k.Value, entry.HasSpawn, TextAnchor.MiddleRight))
                 {
                     // Go selects its row too (author, 2026-10-10, T-0271): the
                     // strip, F7 and the HUD's Spot then name the same spot.
@@ -1397,16 +1464,11 @@ namespace ForestOverlay.Modules
                     else _importing = false;
                     Teleport(entry);
                 }
-                GUI.enabled = true;
             }
 
             if (_entryCount == 0)
-            {
-                WinPx.Label(new Rect(area.x + 8, area.y + 8, area.width - 16, 80),
-                          _library.All.Count == 0
-                              ? "Nothing yet.\n\nStand somewhere and\npress New (or F6)."
-                              : "No matches for that filter.");
-            }
+                UiText.Note(area.x, area.y + 8f, area.width,
+                            _library.All.Count == 0 ? "Nothing yet. Stand somewhere and press NEW (or F6)." : "No spot matches.");
         }
 
         // ------------------------------------------------------------------

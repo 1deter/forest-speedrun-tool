@@ -457,26 +457,32 @@ namespace ForestOverlay.Core
         }
 
         /// A typed line with no label (an add field, a search): the text flush left, a grey hint
-        /// when empty, the yellow caret while it types. `owner` is its identity. Returns the
-        /// CaretEdit result of this event (Typed / Commit / Cancel); `text` is the text now.
+        /// when empty, the yellow caret while it types. `owner` is its identity; `open` starts the
+        /// typing from `start` (shown while it does not type). Returns the CaretEdit result of
+        /// this event (Typed / Commit / Cancel; ESC gives back `start`); `text` is the text now.
         public static CaretEdit.Result FieldRow(float x, ref float y, float w, RowLook k, object owner, GUIContent hint, bool open, out string text)
         {
-            text = "";
+            return FieldRow(x, ref y, w, k, owner, hint, open, "", out text);
+        }
+
+        public static CaretEdit.Result FieldRow(float x, ref float y, float w, RowLook k, object owner, GUIContent hint, bool open, string start, out string text)
+        {
+            text = start ?? "";
             CaretEdit.Result res = CaretEdit.Result.None;
-            if (open && !(_kitEdit.Active && ReferenceEquals(_kitOwner, owner))) KitBegin(owner, "", false, 40);
+            if (open && !(_kitEdit.Active && ReferenceEquals(_kitOwner, owner))) KitBegin(owner, start ?? "", false, 40);
             if (_kitEdit.Active && ReferenceEquals(_kitOwner, owner))
             {
                 _kitSeen = Time.frameCount;
                 _typingFrame = Time.frameCount;
                 res = TypeKeys(_kitEdit);
-                if (res == CaretEdit.Result.Cancel) { _kitEdit.Cancel(); _kitOwner = null; }
+                if (res == CaretEdit.Result.Cancel) { text = _kitEdit.Cancel(); _kitOwner = null; }
                 else if (res == CaretEdit.Result.Commit) text = _kitEdit.Commit();
                 else text = _kitEdit.Text;
                 if (!_kitEdit.Active) _kitOwner = null;
             }
             bool typing = _kitEdit.Active && ReferenceEquals(_kitOwner, owner);
             Memo m = MemoOf(owner);
-            string want = typing ? _kitEdit.Text : "";
+            string want = typing ? _kitEdit.Text : (start ?? "");
             if (!ReferenceEquals(m.Text, want)) { m.Text = want; m.Shown.text = want; }
             RowLine(x, y, w);
             bool empty = m.Shown.text.Length == 0;
