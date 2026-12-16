@@ -307,8 +307,8 @@ namespace ForestOverlay.Modules
         private string RestartWhat()
         {
             HotkeyMap.Binding b = Host.Hotkeys.Find("practice.goToSpot");
-            KeyCode key = b != null ? b.Key : KeyCode.None;
-            return KeyText.With("restart", key == KeyCode.None ? null : key.ToString());
+            string name = b != null ? b.Name : "";
+            return KeyText.With("restart", name.Length == 0 ? null : name);
         }
 
         private void Reload()

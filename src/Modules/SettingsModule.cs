@@ -104,6 +104,9 @@ namespace ForestOverlay.Modules
             HotkeyMap.Binding awaiting = Host.Hotkeys.AwaitingRebind;
             if (awaiting != null && Time.frameCount - _rowsDrawnFrame[ListOf(awaiting.Id)] > 2)
                 Host.Hotkeys.AwaitingRebind = null;
+            // A row disarmed any way (clicked again, ESC, the page left, a reset)
+            // drops its half-made capture, so arming it again starts clean.
+            if (Host.Hotkeys.AwaitingRebind == null && _captureFor != null) { _captureFor = null; _capture.Reset(); }
 
             TickPages();
         }

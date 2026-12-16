@@ -90,6 +90,25 @@ namespace ForestOverlay.Data
         }
 
         /// The config text of a bind: "F2", or "LeftShift + Backslash" with a held key.
+        /// Reads a bind's config text with `code` naming a key (-1: not a key).
+        /// False when a name is not a key; then both are 0. The held key reads
+        /// on its left side ("RightShift + X" is Shift + X).
+        public static bool Parse(string text, Func<string, int> code, out int held, out int key)
+        {
+            held = 0;
+            key = 0;
+            string h, k;
+            if (!Split(text, out h, out k)) return false;
+            if (k.Length == 0) return true;
+            int kc = code(k);
+            if (kc < 0) return false;
+            int hc = 0;
+            if (h.Length > 0) { hc = code(h); if (hc < 0) return false; }
+            key = kc;
+            held = HeldSide(hc);
+            return true;
+        }
+
         public static string Join(string held, string key)
         {
             if (string.IsNullOrEmpty(held) || held == "None") return key ?? "";

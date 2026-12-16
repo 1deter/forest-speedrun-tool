@@ -103,16 +103,14 @@ namespace ForestOverlay.Core
         /// Reads a bind's config text; false when a name is not a key.
         public static bool Parse(string text, out KeyCode held, out KeyCode key)
         {
-            held = KeyCode.None;
-            key = KeyCode.None;
-            string h, k;
-            if (!KeyChord.Split(text, out h, out k)) return false;
-            if (k.Length == 0) return true;
-            if (!TryKey(k, out key)) return false;
-            if (h.Length > 0 && !TryKey(h, out held)) { key = KeyCode.None; return false; }
-            held = (KeyCode)KeyChord.HeldSide((int)held);
-            return true;
+            int h, k;
+            bool ok = KeyChord.Parse(text, Code, out h, out k);
+            held = (KeyCode)h;
+            key = (KeyCode)k;
+            return ok;
         }
+
+        private static readonly Func<string, int> Code = name => { KeyCode c; return TryKey(name, out c) ? (int)c : -1; };
 
         private static bool TryKey(string name, out KeyCode key)
         {

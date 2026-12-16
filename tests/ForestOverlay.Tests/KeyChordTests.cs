@@ -190,5 +190,29 @@ namespace ForestOverlay.Tests
             c.Reset();
             Assert.Equal(0, c.Pending);
         }
+        // The KeyCode side of a config value (checker, T-0777): old values, a pair, text that is not a key.
+        private static readonly Dictionary<string, int> Codes = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+            { { "None", 0 }, { "F2", F2 }, { "Backslash", Backslash }, { "LeftShift", 304 }, { "RightShift", 303 }, { "F1", 282 }, { "R", R } };
+        private static int Code(string name) { int c; return Codes.TryGetValue(name, out c) ? c : -1; }
+
+        [Theory]
+        [InlineData("F2", 0, F2, true)]                       // a value written before T-0777
+        [InlineData("None", 0, 0, true)]
+        [InlineData("", 0, 0, true)]
+        [InlineData("f2", 0, F2, true)]                       // names read whatever the case
+        [InlineData("LeftShift + Backslash", 304, Backslash, true)]
+        [InlineData("RightShift + Backslash", 304, Backslash, true)]  // either Shift reads as one
+        [InlineData("F1 + R", 282, R, true)]
+        [InlineData("Banana", 0, 0, false)]                   // not a key: the caller falls back to the default
+        [InlineData("Banana + R", 0, 0, false)]
+        [InlineData("F1 + Banana", 0, 0, false)]
+        [InlineData("A + B + C", 0, 0, false)]
+        public void AConfigValueParsesToKeyCodesOrFails(string text, int held, int key, bool ok)
+        {
+            int h, k;
+            Assert.Equal(ok, KeyChord.Parse(text, Code, out h, out k));
+            Assert.Equal(held, h);
+            Assert.Equal(key, k);
+        }
     }
 }
