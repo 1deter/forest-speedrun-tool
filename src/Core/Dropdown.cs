@@ -329,7 +329,8 @@ namespace ForestOverlay.Core
             _drawnFrame = Time.frameCount;
             _rowRect = row;
             _selected = selected;
-            string t = selected >= 0 && selected < _text.Length ? _text[selected].text : (emptyText ?? "").ToUpperInvariant();
+            if (!ReferenceEquals(emptyText, _emptyFor)) { _emptyFor = emptyText; _emptyUpper = (emptyText ?? "").ToUpperInvariant(); }
+            string t = selected >= 0 && selected < _text.Length ? _text[selected].text : _emptyUpper;
             if (!string.Equals(_value.text, t)) _value.text = t;
             Event e = Event.current;
 
@@ -471,7 +472,7 @@ namespace ForestOverlay.Core
             MenuRows.Fill(new Rect(vr + 2f, row.y + (row.height - ch) * 0.5f, Mathf.Max(MenuRows.Px, 1.5f), ch), MenuRows.Yellow);
         }
 
-        private string _typedFor;
+        private string _typedFor, _emptyFor, _emptyUpper = "";
         private const float BandPad = 6f, CaretW = 6f;
 
         private float ValueWidth(GUIContent c) { return WinPx.CalcSize(_inValue, c).x; }
