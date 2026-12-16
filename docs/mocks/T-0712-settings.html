@@ -148,6 +148,33 @@
   .pick{border:1px solid var(--yellow);background:#080808;margin-top:6px}
   .pick div{height:34px;line-height:34px;padding:0 12px;font-size:16px;text-transform:uppercase;color:var(--dim)}
   .pick div.s{color:#fff;background:rgba(255,255,255,.06)}
+  /* Closing review (author, 2026-12-16: accepted, with band headings): the Settings pages in the
+     form of the newer pages (practice Settings, Views): sentence-case
+     labels, white headings, 44 px rows, 640 px columns, hairline slider
+     with a boxed number, actions as bare capitals, no boxed buttons. */
+  .body{top:250px}
+  .cols{grid-template-columns:640px 640px;column-gap:84px}
+  .w1{max-width:640px}
+  h3{margin:26px 0 0;font-size:22px;font-weight:500;letter-spacing:0;color:#fff;height:50px;text-transform:uppercase}
+  .r{height:44px;font-size:20px;font-weight:500;text-transform:none}
+  .cols .r{height:36px;font-size:19px}
+  .r .k,.lnk{text-transform:uppercase;font-size:17px;letter-spacing:.04em}
+  .sub .rt{border:none;padding:0;color:#fff;font-size:17px;letter-spacing:.04em;font-weight:600}
+  .sl{height:1px;background:#777}.sl i{display:none}.sl b{top:-7px;width:3px;height:15px;margin-left:-1px}
+  .num{border-color:#555;font-size:17px;width:64px}
+  .btn{border:none;padding:0;font-size:17px}
+  h3,.cols h3{background:#262626;color:#fff;font-size:14px;letter-spacing:.06em;font-weight:600;height:28px;line-height:28px;padding:0 10px;margin:22px -10px 0;text-transform:uppercase}
+  h3:first-child{margin-top:0}
+  h3+.r{border-top:none}
+  .body{left:86px;width:1748px;padding:0 20px;box-sizing:border-box}
+  /* Round 5 (author, 2026-12-16): every key a mode reads is a row here, so KEYS scrolls: the Runs tab's block
+     scrolling - one row per wheel step, a band is exactly one row and sticks, a flat thumb on a faint track. */
+  .body.scr{overflow-y:scroll;scrollbar-width:none}.body.scr::-webkit-scrollbar{display:none}
+  .cols{align-items:start}
+  .cols h3{margin:8px -10px 0;position:sticky;top:8px;z-index:2;box-shadow:0 -8px 0 #000}
+  .cols h3:first-child{margin-top:8px}
+  #sbar{position:absolute;right:86px;top:250px;width:8px;height:720px;background:rgba(255,255,255,.06);display:none}
+  #sbar b{position:absolute;left:0;width:8px;background:rgba(255,255,255,.40)}
 </style>
 </head>
 <body>
@@ -161,20 +188,22 @@
   <button data-s="del1">DELETE: ASKING</button>
   <button data-s="del2">DELETE: TYPED</button>
   <button data-s="first">FIRST START</button>
+  <button data-s="keys2">KEYS: SCROLLED</button>
   <button data-s="practice">WITH THE PRACTICE FILE</button>
+  <button data-s="practice2">PRACTICE FILE: SCROLLED</button>
 </div>
 <div class="note" id="note"></div>
 <div class="wrap" id="wrap"><div class="stage" id="stage">
-  <div class="tt">FOREST OVERLAY<span>V0.24.465</span></div><div class="eh">EDIT HUD</div>
+  <div class="tt">FOREST OVERLAY<span>V0.24.468</span></div><div class="eh">EDIT HUD</div>
   <div class="tabs" id="tabs"></div>
   <div class="sub" id="sub"></div>
-  <div class="body" id="body"></div>
+  <div class="body" id="body"></div><div id="sbar"><b></b></div>
   <div class="back"><span>ESC</span>BACK</div><div class="hint" id="hint"></div>
 </div></div>
 <script>
 var N={
  keys:"Revised. No HOLD word beside a key. A key you changed is yellow, and its reset is the small mark at the end of its row. The open-a-tab keys are their own subheading. The guard against restarting by accident says what it is and takes any number: a slider with a field. TIMER has SHOW / HIDE: one key for the timer of where you are (your run's or spot's own timer, else the free timer), and UNDO SPLIT.",
- rebind:"Click a row and it turns yellow until you press the key; Esc leaves. No box, no words. Two rows on the same key turn red (here Next comparison and Search, both on /), and the arrow puts yours back.",
+ rebind:"Click a row and it turns yellow until you press the key; Esc leaves. No box, no words. A key held while the next is pressed makes a pair: here SHIFT is down and the row waits for the second key (Undo split is bound to SHIFT + \\). Two rows on the same key turn red (here Next comparison and Search, both on /), and the arrow puts yours back.",
  controls:"KEY REMAPS: no heading. The arrow reads as acts as; the x removes one; the + is its own row at the end, with a line under it. Any input works on either side: keys, mouse buttons, the wheel.",
  addA:"Adding: the + becomes a new row, yellow while it waits. Press the key, then the key it should act as.",
  general:"Everything that sends something online is here, in one group, moved from the Runs tab. All of it is off until you tick it. Signed in, the name comes from speedrun.com.",
@@ -182,24 +211,30 @@ var N={
  del1:"DELETE opens this box. The button stays grey until the phrase is typed.",
  del2:"Typed in full: DELETE turns red and one click removes the runs.",
  signedout:"Not signed in: click the name and type, the text grows from the right (the yellow bar is the caret). SIGN IN is text you click.",
+ keys2:"Scrolled to the end: REPLAY and FLY, the keys the replay reads. A mode owns its keys while it is open, so R can restart in play and rewind in a replay without a clash. ESC is the one fixed key.",
+ practice2:"The practice file, scrolled: ZONE EDITOR, REPLAY and FLY. The wheel moves one row, the band of the group being read stays at the top of its column, and the editor's key row shows whatever is bound here. Mouse buttons and the wheel are inputs like any key.",
  practice:"With the practice file, as you described: runs merge into practice, so there is one group and one Restart (a run restarts the way its spot does). How the merge itself works is still yours to design; this only shows the keys."
 };
-function r(t,k,c,cl){var key='<span class="k'+(k=='-'?' none':'')+(c=='ch'?' ch':'')+'">'+(c=='cap'?'&hellip;':k=='-'?'&mdash;':k)+'</span>';
+function r(t,k,c,cl){var key='<span class="k'+(k=='-'?' none':'')+(c=='ch'?' ch':'')+'">'+(c=='cap'?(k?k+' + ':'')+'&hellip;':k=='-'?'&mdash;':k)+'</span>';
  return '<div class="r'+(c=='cap'?' wait':'')+(cl?' clash':'')+'"><span>'+t+'</span><span>'+key+'<span class="slot">'+((c=='ch'||cl=='ch')?'&#8634;':'')+'</span></span></div>'}
 function num(p,v){return '<span><span class="sl"><i style="width:'+p+'%"></i><b style="left:'+p+'%"></b></span><span class="k" style="min-width:70px">'+v+'</span><span class="slot"></span></span>'}
 function row(t,right){return '<div class="r"><span>'+t+'</span>'+right+'</div>'}
 function seg(a,on){var h='<span class="seg">';for(var i=0;i<a.length;i++)h+='<span'+(a[i]==on?' class="on"':'')+'>'+a[i]+'</span>';return h+'</span>'}
-function keys(s){var cap=s=='rebind',p=s=='practice';
- var split=cap?r('Manual split / finish','','cap'):r('Manual split / finish','F12');
+function keys(s){var cap=s=='rebind',p=(s=='practice'||s=='practice2');
+ var split=cap?r('Manual split / finish','SHIFT','cap'):r('Manual split / finish','F12');
  var cmp=cap?r('Next comparison','/','','ch'):r('Next comparison','-');
- var runs='<h3>RUNS</h3>'+r('Start / restart the run','F7')+r('Abort run','[')+split+cmp+r('Hide / show the results','F3')+r('View the run on the website','F4')+r('Replay camera','V','ch');
- var free='<h3>TIMER</h3>'+r('Show / hide','-')+r('Start / stop','F8')+r('Reset','F9')+r('Split','\\')+r('Undo split','-');
+ var runs='<h3>RUNS</h3>'+r('Start / restart the run','F7')+r('Abort run','[')+split+cmp+r('Hide / show the results','F3')+r('View the run on the website','F4');
+ var free='<h3>TIMER</h3>'+r('Show / hide','-')+r('Start / stop','F8')+r('Reset','F9')+r('Split','\\')+r('Undo split','SHIFT + \\','ch');
  var ov='<h3>OVERLAY</h3>'+r('Open Forest Overlay','F2')+r('Hide / show the HUD','F5')+(cap?r('Search','/','','1'):r('Search','/'));
- var tabs='<h3>OVERLAY TABS</h3>'+(p?r('Practice','-')+r('Map','-'):'')+r('Runs','-')+r('Inventory','-')+r('100%','-')+r('Deaths','-')+r('Settings','-')+r('Updates','-');
+ var tabs='<h3>OVERLAY TABS</h3>'+(p?r('Practice','-')+r('Views','-'):r('Runs','-'))+r('100%','-')+r('Settings','-')+r('Updates','-');
  var hold='<h3>HOLD TO RESTART OR ABORT</h3>'+row('Seconds to hold',num(25,'0.5'))+row('Only once a run is past, seconds',num(50,'30'));
- var pr='<h3>PRACTICE AND RUNS</h3>'+r('Restart','R','ch')+r('Restart from checkpoint','T','ch')+r('Save spot here','F6')+r('Abort','[')+r('Manual split / finish','F12')+r('Next comparison','-')+r('Hide / show the results','F3')+r('View the run on the website','F4')+r('Replay camera','-')+r('Freecam','NUM *')
-   +'<h3>PAINT</h3>'+r('Paint','MOUSE 4')+r('Erase','MOUSE 5')+r('Undo','X');
- return '<div class="cols"><div>'+(p?pr+hold:runs+free+hold)+'</div><div>'+(p?free+ov+tabs:ov+tabs)+'</div></div>'}
+ var pr='<h3>PRACTICE AND RUNS</h3>'+r('Restart','R','ch')+r('Restart from checkpoint','T','ch')+r('Save spot here','F6')+r('Abort','[')+r('Manual split / finish','F12')+r('Next comparison','-')+r('Hide / show the results','F3')+r('View the run on the website','F4')+r('Freecam','NUM *');
+ var paint='<h3>PAINT</h3>'+r('Paint','MOUSE 4')+r('Erase','MOUSE 5')+r('Undo','X');
+ var zone='<h3>ZONE EDITOR</h3>'+r('Place','CLICK')+r('Undo click','RIGHT CLICK')+r('Turn grid left','SCROLL UP')+r('Turn grid right','SCROLL DOWN')+r('Next zone','TAB')+r('Previous zone','SHIFT + TAB')+r('Grid size','G')+r('Remove zone','BACKSPACE');
+ var rep='<h3>REPLAY</h3>'+r('Pause','SPACE')+r('Back 1 s','LEFT')+r('Forward 1 s','RIGHT')+r('Slower','DOWN')+r('Faster','UP')+r('View','V','ch')+r('From the start','R');
+ var fly='<h3>FLY</h3>'+r('Down','Q')+r('Up','E')+r('Fast','SHIFT')+(p?r('Slow','CTRL'):'')+r('Look','RIGHT CLICK');
+ var G=function(x){return x.split('<h3>').slice(1).map(function(g){return '<div class="g"><h3>'+g+'</div>'}).join('')};
+ return '<div class="cols"><div>'+G(p?pr+hold+free+ov+tabs:runs+free+hold)+'</div><div>'+G(p?paint+zone+rep+fly:ov+tabs+rep+fly)+'</div></div>'}
 function controls(s){
  var rm=function(a,b){return row('<span><b style="font-weight:600">'+a+'</b><span class="arr">&rarr;</span><b style="font-weight:600">'+b+'</b></span>','<span class="x">&times;</span>')};
  var rows=rm('WHEEL DOWN','SPACE')+rm('MOUSE 4','C');
@@ -207,31 +242,34 @@ function controls(s){
  return '<div class="w1" style="border-bottom:1px solid var(--line)">'+rows+add+'</div>'}
 function general(s){var out=(s=='signedout'||s=='first'),del=(s=='del1'||s=='del2');
  var h='<div class="w1"><h3>RUNNER</h3>'+(out?row('Name','<span class="lnk" style="text-transform:none">deter<span style="color:var(--yellow)">|</span></span>')+row('speedrun.com','<span class="lnk">SIGN IN</span>')
-   :row('Name','<span><span style="color:var(--grey);font-size:13px;letter-spacing:.06em;margin-right:16px">SPEEDRUN.COM</span><span class="lnk" style="text-transform:none">deter</span></span>')+row('My runs on the website','<span class="lnk">OPEN</span>'))
- +'<h3>SENDS TO THE WEBSITE</h3>'+row('My runs','<span class="ck'+(out?'':' on')+'"></span>')+row('Problem reports','<span class="ck'+(out?'':' on')+'"></span>')+row('My personal bests to Discord','<span class="ck"></span>')+row('Delete my runs from the website','<span class="lnk">DELETE</span>')
+   :row('Name','<span><span style="color:var(--grey);font-size:13px;letter-spacing:.06em;margin-right:16px">SPEEDRUN.COM</span><span class="lnk" style="text-transform:none">deter</span></span>')+row('Runs on the website','<span class="lnk">OPEN</span>'))
+ +'<h3>SENDS TO THE WEBSITE</h3>'+row('Runs','<span class="ck'+(out?'':' on')+'"></span>')+row('Problem reports','<span class="ck'+(out?'':' on')+'"></span>')+row('Personal bests to Discord','<span class="ck"></span>')+row('Delete the runs from the website','<span class="lnk">DELETE</span>')
  +'<h3>UPDATES</h3>'+row('Check for updates at startup','<span class="ck on"></span>')+row('Refresh lists automatically','<span class="ck on"></span>')+row('Test versions','<span class="ck"></span>')+'</div>';
  if(s=='first')h+='<div class="dlg" style="top:250px;width:760px"><h4>Online</h4>'
-  +'<div class="r" style="border-top:none"><span>My runs<span class="tag">OTHERS SEE YOUR NAME, TIMES, ROUTE</span></span><span class="ck"></span></div>'
+  +'<div class="r" style="border-top:none"><span>Runs<span class="tag">OTHERS SEE NAME, TIMES, ROUTE</span></span><span class="ck"></span></div>'
   +'<div class="r"><span>Problem reports<span class="tag">LOGS, SETTINGS, NAME. NO SAVE FILES</span></span><span class="ck"></span></div>'
   +'<div class="r"><span>Check for updates at startup</span><span class="ck on"></span></div>'
   +'<div class="ft"><span style="color:var(--grey);font-size:14px;letter-spacing:.05em">MORE IN SETTINGS, GENERAL</span><span><span class="cap">ENTER</span>CONTINUE</span></div></div>';
- if(del)h+='<div class="dlg" style="top:270px;width:760px"><h4>Delete my runs from the website?</h4>'
-  +'<div style="font-size:16px;color:var(--dim);line-height:24px">Every run and attempt of yours on forest.deter.cloud is removed. This cannot be undone.</div>'
-  +'<div class="r" style="margin-top:14px"><span style="color:var(--grey)">Type: delete my runs</span><span class="lnk" style="text-transform:none">'+(s=='del2'?'delete my runs':'delete my')+'<span style="color:var(--yellow)">|</span></span></div>'
+ if(del)h+='<div class="dlg" style="top:270px;width:760px"><h4>Delete the runs from the website?</h4>'
+  +'<div style="font-size:16px;color:var(--dim);line-height:24px">Every run and attempt sent from this name is removed from forest.deter.cloud. This cannot be undone.</div>'
+  +'<div class="r" style="margin-top:14px"><span style="color:var(--grey)">Type: delete runs</span><span class="lnk" style="text-transform:none">'+(s=='del2'?'delete runs':'delete r')+'<span style="color:var(--yellow)">|</span></span></div>'
   +'<div class="ft"><span><span class="cap">ESC</span>BACK</span><span style="color:'+(s=='del2'?'var(--red)':'#555')+'"><span class="cap"'+(s=='del2'?'':' style="color:#555;border-color:#333"')+'>ENTER</span>DELETE</span></div></div>';
  return h}
 function show(s){
  if(!N[s])s='keys';var q=function(i){return document.getElementById(i)};
  var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
- q('note').textContent=N[s];var p=s=='practice';
- var T=p?['PRACTICE','MAP','RUNS','INVENTORY','100%','DEATHS','VIEWS','SETTINGS','UPDATES']:['RUNS','INVENTORY','100%','DEATHS','SETTINGS','UPDATES'];
- q('tabs').style.fontSize=p?'30px':'40px';q('tabs').style.gap=p?'34px':'52px';
+ q('note').textContent=N[s];var p=(s=='practice'||s=='practice2');
+ var T=p?['PRACTICE','VIEWS','100%','SETTINGS','UPDATES']:['RUNS','100%','SETTINGS','UPDATES'];
+ 
  q('tabs').innerHTML=T.map(function(t){return '<span'+(t=='SETTINGS'?' class="sel"':'')+'>'+t+'</span>'}).join('');
- var P=['KEYS','KEY REMAPS','GENERAL'];if(p)P=P.concat(['PERFORMANCE','LOADS','PAINT']);
+ var P=['KEYS','KEY REMAPS','GENERAL'];if(p)P=['KEYS','KEY REMAPS','DEATHS','GAME','PAINT','GENERAL'];else P=['KEYS','KEY REMAPS','DEATHS','GENERAL'];
  var cur=(s=='controls'||s=='addA'||s=='addB')?'KEY REMAPS':(s=='general'||s=='signedout'||s=='first'||s=='del1'||s=='del2')?'GENERAL':'KEYS';
  q('sub').innerHTML=P.map(function(t){return '<span'+(t==cur?' class="sel"':'')+'>'+t+'</span>'}).join('')+(cur=='KEYS'?'<span class="rt">RESET ALL KEYS</span>':'');
  q('body').innerHTML=cur=='KEYS'?keys(s):cur=='GENERAL'?general(s):controls(s);
+ var b=q('body');b.classList.toggle('scr',cur=='KEYS');b.scrollTop=0;if(cur=='KEYS'){b.scrollTop=(s=='keys2'||s=='practice2')?99999:0;b.scrollTop=Math.round(b.scrollTop/36)*36}sbar();
 }
+function sbar(){var b=document.getElementById('body'),t=document.getElementById('sbar');var over=b.classList.contains('scr')&&b.scrollHeight>b.clientHeight+2;t.style.display=over?'block':'none';if(!over)return;var H=720,h=Math.max(36,Math.round(H*b.clientHeight/b.scrollHeight/36)*36);t.firstChild.style.height=h+'px';t.firstChild.style.top=Math.round((H-h)*b.scrollTop/(b.scrollHeight-b.clientHeight))+'px'}
+document.getElementById('body').addEventListener('wheel',function(e){if(!this.classList.contains('scr'))return;e.preventDefault();this.scrollTop=Math.round(this.scrollTop/36)*36+(e.deltaY>0?36:-36);sbar()},{passive:false});
 function fit(){var w=document.getElementById('wrap'),k=w.clientWidth/1920;document.getElementById('stage').style.transform='scale('+k+')';w.style.height=(1080*k)+'px'}
 var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){show(this.getAttribute('data-s'))};
 window.onhashchange=function(){show(location.hash.slice(1))};window.onresize=fit;fit();show(location.hash?location.hash.slice(1):'keys');
