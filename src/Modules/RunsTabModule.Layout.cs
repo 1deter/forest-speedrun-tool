@@ -17,8 +17,8 @@ namespace ForestOverlay.Modules
     // Draw path: no LINQ, no per-frame string building - the board's rows
     // and the picked run's breakdown are built into arrays when their
     // inputs change (a new answer, another pick, the delta decimals).
-    // Only the run file's DrawTab comes here; DrawModeSection /
-    // DrawProblemOffer stay for the practice file's Runs tab.
+    // Only the run file's DrawTab comes here; DrawModeSection stays for
+    // the practice file's Runs tab.
     // ------------------------------------------------------------------
     public sealed partial class RunsTabModule
     {
@@ -163,7 +163,6 @@ namespace ForestOverlay.Modules
             if (_nav.WarnOpen) GUI.enabled = false;   // PLAY's warning box is up: the page under it takes no click
             if (_runMode != null) y = DrawStrip(y, cw);
             y = DrawBoardAndRun(y, cw, h);
-            y = DrawOffer(y, cw);
             _pageH = y + 8f;
             if (_scrollPending > 0)
             {
@@ -1289,21 +1288,7 @@ namespace ForestOverlay.Modules
             return y + MsgRowH;
         }
 
-        // ------------------------------------------------------------------
-        // the switches
-        // ------------------------------------------------------------------
-
-        // The send switches moved to Settings > General (T-0748); the held-reports offer (a consent) stays here.
-        private float DrawOffer(float y, float w)
-        {
-            ProblemModule();
-            if (_problems != null)
-            {
-                _problems.RefreshText();
-                y = _problems.DrawOffer(y, w);
-            }
-            return y;
-        }
+        // The send switches and the held problem reports are Settings > GENERAL's (T-0748, T-0782).
 
         // ------------------------------------------------------------------
         // speedrun.com rows (T-0639, docs/mocks/T-0639.html rev 3; decisions.md

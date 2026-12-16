@@ -175,6 +175,8 @@ namespace ForestOverlay.Modules
 
         // --- the frame: the page row, then the page; a page taller than the area scrolls by the wheel ---
 
+        private bool _offerLanded;
+
         private void DrawPages(Rect area)
         {
             LookUp();
@@ -197,6 +199,9 @@ namespace ForestOverlay.Modules
             _pageOn[SettingsPages.Deaths] = _deaths != null;
             _pageOn[SettingsPages.Game] = Ctx.SettingsParts.Get("settings.game") != null;
             if (!_pageOn[_page]) _page = SettingsPages.Keys;
+            // the held problem reports' notice sends the runner here: Settings opens on GENERAL's
+            // SEND / DELETE row once per launch while it waits (T-0782)
+            if (_problems != null && _problems.OfferOpen && !_offerLanded) { _offerLanded = true; _page = SettingsPages.General; }
 
             bool box = _deleteOpen || _askOpen;
             bool was = GUI.enabled;
@@ -334,7 +339,7 @@ namespace ForestOverlay.Modules
                 {
                     _kModes[i] = binds[i].Mode;
                     _kBind[i] = binds[i];
-                    _kGroup[i] = KeyPage.Of(binds[i].Id, practice);
+                    _kGroup[i] = KeyPage.Of(binds[i].Id, practice, binds[i].Key != KeyCode.None);   // a cut key shows only while bound (T-0782)
                     _kLabel[i] = new GUIContent(KeyPage.Label(binds[i].Id, binds[i].Description));   // sentence case
                     _kKeys[i] = -1;
                 }

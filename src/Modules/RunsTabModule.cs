@@ -155,16 +155,6 @@ namespace ForestOverlay.Modules
             if (_runMode != null) _runMode.DrawCategoryMenu(top, bottom);
         }
 
-        /// The held problem reports' offer (a consent, shown only while open) from `y`; returns the y below it.
-        /// The send switches and folds are Settings > General's (T-0748).
-        public float DrawProblemOffer(float y, float w)
-        {
-            ProblemModule();
-            if (_problems == null) return y;
-            _problems.RefreshText();
-            return _problems.DrawOffer(y, w);
-        }
-
         private ProblemReportModule _problems;
         private bool _problemsLooked;
     }

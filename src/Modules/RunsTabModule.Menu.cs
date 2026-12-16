@@ -61,9 +61,8 @@ namespace ForestOverlay.Modules
             RunCategory cat = _runMode.PickedCategory;
             if (cat == null) _nav.OnList = true;   // nothing to open a page for
 
-            ProblemModule();
-            bool offer = _problems != null && _problems.OfferOpen;
-            float extraH = offer ? 74f : 0f;
+            // the held problem reports are one notice and one row on Settings > GENERAL (T-0782)
+            const float extraH = 0f;
 
             MenuKeys();
             bool guiWas = GUI.enabled;
@@ -93,9 +92,6 @@ namespace ForestOverlay.Modules
                 }
             }
             GUI.enabled = guiWas;
-
-            // The held-reports offer is a consent: it stays, above the tab's bottom edge, only while it is open.
-            if (offer && !_nav.BoxOpen) _problems.DrawOffer(h - extraH, w);
 
             DrawMenus(0f, h);
             if (_nav.RulesOpen) DrawRulesPanel(w, h);   // over everything of the tab

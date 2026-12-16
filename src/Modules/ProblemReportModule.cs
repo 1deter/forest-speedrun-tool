@@ -800,10 +800,7 @@ namespace ForestOverlay.Modules
             if (_held.Count != _heldShown)
             {
                 _heldShown = _held.Count;
-                List<string> lines = ProblemRules.OfferLines(_held, 4);
-                _offerText.text = _held.Count == 0 ? "" :
-                    ProblemRules.Plural(_held.Count, "problem report") + " from before you turned reports on " + (_held.Count == 1 ? "is" : "are") +
-                    " held on this PC. Send " + (_held.Count == 1 ? "it" : "them") + " now?\n" + string.Join("\n", lines.ToArray());
+                _offerText.text = _held.Count == 0 ? "" : ProblemRules.Plural(_held.Count, "problem report") + " held on this PC";
             }
             if (OfferOpen && !_heldNoticed) NoteHeld();
         }
@@ -813,9 +810,9 @@ namespace ForestOverlay.Modules
             ReadHeld();
             if (_held.Count == 0 || _offered.Value || _heldNoticed || Ctx.Notice == null) return;
             _heldNoticed = true;
-            // The offer is on the Runs tab (the practice file's when it has it).
+            // One notice (T-0782): the window key opens Settings, which lands on GENERAL's SEND / DELETE row.
             Ctx.Notice.ShowGo(NoticeKind.Waits, ProblemRules.Plural(_held.Count, "problem report") + " waiting", "",
-                              Ctx.RunsTabOwner != null ? Ctx.RunsTabOwner.Id : RunsTabModule.TabId, "Runs");
+                              SettingsModule.TabId, "Settings");
         }
 
         private int HeldZipCount()
@@ -1005,10 +1002,8 @@ namespace ForestOverlay.Modules
 
         // --- the Runs tab's section ---------------------------------------------------
 
-        private static readonly GUIContent OfferYes = new GUIContent("Send them");
-        private static readonly GUIContent OfferNo = new GUIContent("No, delete them");
-        private static readonly GUIContent OfferSure = new GUIContent("Sure? Delete them");
-        private static readonly GUIContent OfferKeep = new GUIContent("Keep them");
+        private static readonly GUIContent OfferSend = new GUIContent("SEND");
+        private static readonly GUIContent OfferDelete = new GUIContent("DELETE");
         private readonly GUIContent _stateText = new GUIContent("");
         private float _nextText;
 
@@ -1033,8 +1028,6 @@ namespace ForestOverlay.Modules
             if (_stateText.text != s) _stateText.text = s;
         }
 
-        private bool _confirmDelete;
-
         /// The state line (RefreshText keeps it current), for Settings > General.
         public GUIContent StatusContent { get { return _stateText; } }
 
@@ -1053,23 +1046,23 @@ namespace ForestOverlay.Modules
             if (on) NoteHeld();
         }
 
-        /// The offer of the reports held while reports were off, drawn above
-        /// the fold so nobody has to open it; returns the new y.
+        /// The offer of the reports held while reports were off (T-0782, slim): one row on
+        /// Settings > GENERAL, the count at the left, SEND and DELETE at the right; ignored, they
+        /// expire as before (ProblemRules.HeldDays). Returns the new y.
         public float DrawOffer(float y, float w)
         {
-            if (!OfferOpen) { _confirmDelete = false; return y; }
-            y += UiText.Draw(0, y, w, _offerText) + 2f;
-            if (!_confirmDelete)
-            {
-                if (UiKit.PrimaryButton(new Rect(0, y, 130, 22), OfferYes)) AcceptOffer();
-                if (WinPx.Button(new Rect(136, y, 150, 22), OfferNo)) _confirmDelete = true;
-            }
-            else
-            {
-                if (WinPx.Button(new Rect(0, y, 200, 22), OfferSure)) { _confirmDelete = false; DeclineOffer(); }
-                if (WinPx.Button(new Rect(206, y, 130, 22), OfferKeep)) _confirmDelete = false;
-            }
-            return y + 30f;
+            if (!OfferOpen) return y;
+            RowLook k = MenuRows.PageRow;
+            float gap = Mathf.Round(k.Value * 1.2f);
+            float dw = MenuRows.ActionWidth(OfferDelete, k.Value), sw = MenuRows.ActionWidth(OfferSend, k.Value);
+            float right = w - MenuRows.Inset;
+            MenuRows.RowLine(0f, y, w);
+            MenuRows.Text(new Rect(0f, y, Mathf.Max(0f, w - dw - sw - gap - 16f), k.H), _offerText, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
+            bool del = MenuRows.Action(new Rect(right - dw, y, dw, k.H), OfferDelete, k.Value, true, TextAnchor.MiddleRight);
+            bool send = MenuRows.Action(new Rect(right - dw - gap - sw, y, sw, k.H), OfferSend, k.Value, true, TextAnchor.MiddleRight);
+            if (send) AcceptOffer();
+            else if (del) DeclineOffer();
+            return y + k.H;
         }
 
         // --- the bridge (T-0549) -----------------------------------------------------
