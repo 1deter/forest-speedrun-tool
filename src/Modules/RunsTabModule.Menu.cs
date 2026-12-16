@@ -139,6 +139,17 @@ namespace ForestOverlay.Modules
         private string _mLink = "";
         private float _mLinkW = -1f, _mHeadK = -1f;
         private static readonly GUIContent BoardHead = new GUIContent("BOARD"), PickedHead = new GUIContent("PICKED RUN");
+        // the runner-name filter word, cut to its room in the BOARD band
+        private readonly CutMemo _ownCut = new CutMemo();
+        private readonly GUIContent _ownMeasureC = new GUIContent("");
+        private Func<string, float> _ownMeasure;
+        private float _ownRoomW = -1f, _ownRoom;
+
+        private float OwnWordWidth(string s)
+        {
+            _ownMeasureC.text = s;
+            return MenuRows.Width(_ownMeasureC, MenuRows.BandSize, true);
+        }
         // the heading bands sit over the column headings (y 32), level on both sides
         private const float HeadBandY = 32f - MenuRows.BandH - 5f;
 
@@ -247,7 +258,7 @@ namespace ForestOverlay.Modules
         {
             SyncMenuRows(b, narrow);
             WinPx.BeginGroup(new Rect(0f, top, lw, 100000f));
-            if (_mHeadK != WinPx.K) { _mHeadK = WinPx.K; _mLinkW = -1f; }
+            if (_mHeadK != WinPx.K) { _mHeadK = WinPx.K; _mLinkW = -1f; _ownRoomW = -1f; }
             float ln = Ln;
 
             // BOARD is a band (the closing review: every heading a band); the filters are its
@@ -255,6 +266,11 @@ namespace ForestOverlay.Modules
             Rect band = new Rect(0f, HeadBandY, lw, MenuRows.BandH);
             MenuRows.PaintBand(band, BoardHead, -1, false);
             int picked = Array.IndexOf(FilterViews, _view);
+            // the runner's name is cut with "..." to the room the band leaves it, never over BOARD
+            if (_ownRoomW != lw) { _ownRoomW = lw; _ownRoom = Mathf.Floor(MenuRows.BandWordRoom(band, BoardHead, FilterWords, 2)); }
+            if (_ownMeasure == null) _ownMeasure = OwnWordWidth;
+            _ownCut.Update(FilterNames[2], _ownRoom, Mathf.RoundToInt(WinPx.K * 100f), _ownMeasure);
+            FilterWords[2].text = _ownCut.Text;
             int fi = MenuRows.BandWords(band, FilterWords, picked);
             if (fi >= 0 && fi != picked) SetView(FilterViews[fi], cat);
 

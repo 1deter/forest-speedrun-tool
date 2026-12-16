@@ -264,6 +264,18 @@ namespace ForestOverlay.Core
             return Words(band.xMax - BandPad, band.y, k, words, picked, false, Mathf.Round(BandSize * 1.8f));
         }
 
+        /// The room BandWords leaves word `index` in `band` under heading `head`: the band less its
+        /// pads, the heading, and the other words with their gaps (a word that may be long, the
+        /// runner's name, is cut to it; checker, T-0773). Measures: call it when the band moves.
+        public static float BandWordRoom(Rect band, GUIContent head, GUIContent[] words, int index)
+        {
+            float gap = Mathf.Round(BandSize * 1.8f);
+            float room = band.width - BandPad * 2f - Width(head, BandSize, true) - gap;
+            for (int i = 0; i < words.Length; i++)
+                if (i != index) room -= Width(words[i], BandSize, true) + gap;
+            return Mathf.Max(0f, room);
+        }
+
         // --- a typed value -----------------------------------------------------------------
 
         /// A value with no box at the right of `r`: a grey dash when empty; typing, the yellow

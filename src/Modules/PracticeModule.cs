@@ -1153,7 +1153,7 @@ namespace ForestOverlay.Modules
 
             Segment s = new Segment();
             s.Name = name;
-            s.Category = "My spots";
+            s.Category = SegmentFormat.DefaultGroup;
             s.Id = NewId();
             s.SourceFile = SegmentLibrary.UserFileName;
 
@@ -1215,6 +1215,13 @@ namespace ForestOverlay.Modules
                     else MenuRows.Text(fr, FindHint, MenuRows.DenseLabelSize, TextAnchor.MiddleLeft, fh ? MenuRows.Hover : MenuRows.Grey, false);
                     if (MenuRows.Click(new Rect(0f, fy, ListWidth - 24f, MenuRows.DenseH))) { _finding = true; _findFrom = _filter; }
                 }
+                else if (MenuRows.Pressed && !new Rect(0f, fy, ListWidth, MenuRows.DenseH).Contains(WinPx.Mouse))
+                {
+                    // a click elsewhere keeps the typed filter (the kit's rule, I-0199); an edit
+                    // that click began on another row is left alone
+                    _finding = false;
+                    MenuRows.KeepTyping(_findField);
+                }
                 else
                 {
                     string typed;
@@ -1222,8 +1229,6 @@ namespace ForestOverlay.Modules
                     CaretEdit.Result r = MenuRows.FieldRow(0f, ref ry, ListWidth, MenuRows.DenseRow, _findField, FindHint, true, _filter, out typed);
                     if (r != CaretEdit.Result.None && r != CaretEdit.Result.Typed) _finding = false;
                     if (!string.Equals(typed, _filter)) { _filter = typed; RebuildVisible(); }
-                    Event fe = Event.current;
-                    if (_finding && fe != null && fe.type == EventType.MouseDown && !new Rect(0f, fy, ListWidth, MenuRows.DenseH).Contains(WinPx.Mouse)) { _finding = false; MenuRows.CancelTyping(); }
                 }
             }
 
@@ -2388,7 +2393,7 @@ namespace ForestOverlay.Modules
 
             s.Id = NewId();   // a copy is a fork: its own times
             s.Name = src.Name + " (copy)";
-            s.Category = SegmentLibrary.IsCommunity(src) ? "My spots" : src.Category;
+            s.Category = SegmentLibrary.IsCommunity(src) ? SegmentFormat.DefaultGroup : src.Category;
             s.Notes = src.Notes;
             s.RunCategory = src.RunCategory;
             s.NewGameDifficulty = src.NewGameDifficulty;

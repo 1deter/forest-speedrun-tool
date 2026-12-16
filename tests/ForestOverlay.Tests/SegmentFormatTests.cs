@@ -216,13 +216,25 @@ namespace ForestOverlay.Tests
             Assert.False(s.IsTimed);
         }
 
+        // T-0773: no my / your on screen - a stored "My spots" group reads as the neutral default.
+        [Fact]
+        public void TheOldMySpotsGroupLoadsAsTheDefaultGroup()
+        {
+            Segment s = new Segment();
+            SegmentFormat.ApplyKey(s, "category", "My spots");
+            Assert.Equal(SegmentFormat.DefaultGroup, s.Category);
+            Assert.Equal(SegmentFormat.DefaultGroup, SegmentFormat.GroupFromFile("my spots"));
+            Assert.Equal(SegmentFormat.DefaultGroup, SegmentFormat.GroupFromFile(""));
+            Assert.Equal("Caves", SegmentFormat.GroupFromFile("Caves"));
+        }
+
         [Fact]
         public void ASpawnOnlyEntryRoundTrips()
         {
             Segment s = new Segment();
             s.Id = "spot.my.ledge";
             s.Name = "Ledge";
-            s.Category = "My spots";
+            s.Category = "Ledges";
             s.HasSpawn = true;
             s.SpawnPosition = new Vector3(1.25f, 2.5f, 3.75f);
             s.SpawnYaw = 90f;

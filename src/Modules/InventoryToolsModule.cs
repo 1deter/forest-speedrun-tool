@@ -376,6 +376,10 @@ namespace ForestOverlay.Modules
             GUI.enabled = guiWas;
             if (flip) { _capsOnCfg.Value = !_capsOnCfg.Value; ApplyCaps(); }
             y += 4f;
+            // Locked in a run: why, short and grey under the band, as the locked rows say it
+            // in their label (RunToggleText; checker, T-0773).
+            GUIContent why = Ctx.Run.Forces("itemcaps") ? CapsForcedWhy : Ctx.Run.Locks("itemcaps") ? CapsLockedWhy : null;
+            if (why != null) y += UiText.DrawDim(30, y, w - 20f, why);
             if (Ctx.Run.Forces("itemcaps"))
             {
                 // The category's numbers, greyed: not the runner's to change.
@@ -440,6 +444,8 @@ namespace ForestOverlay.Modules
         }
 
         private static readonly GUIContent ItemCapsHead = new GUIContent("ITEM CAPS");
+        private static readonly GUIContent CapsForcedWhy = new GUIContent("On for this run (the category)");
+        private static readonly GUIContent CapsLockedWhy = new GUIContent("Locked during a run");
 
         // The gameplay mod, above the list. Returns the y below it.
         private float DrawLogs(float y, float tabW)
