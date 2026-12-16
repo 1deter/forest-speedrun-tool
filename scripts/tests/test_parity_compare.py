@@ -195,6 +195,14 @@ class Environment(unittest.TestCase):
         self.assertEqual(res["P1"]["mixed_environment"], ["steam"])
         self.assertTrue(any("differ in their environment (steam)" in l for l in out))
 
+    def test_mixed_steam_flagged_in_a_p12_group(self):
+        a = dict(C.load_sample(p12_sample("vanilla", 1, 4, 16.45, 303.38))[1])
+        b = dict(a)
+        a["p12.load." + self.KEY], b["p12.load." + self.KEY] = True, False
+        self.assertEqual(C.mixed_environment([a, b]), ["steam"])
+        res = C.report([("P12a", {}, a, "a"), ("P12a", {}, b, "b")], None, log=quiet)
+        self.assertEqual(res["P12a@site4"]["mixed_environment"], ["steam"])
+
 
 def p12_sample(side, n, site, tsl, tod, cannibals=14):
     """A P12 sample: as sample(), plus the sampler's planecrash / control events and the control heavies."""
@@ -226,6 +234,13 @@ class P12(unittest.TestCase):
         self.assertEqual(C.group_key("P1", {}), "P1")
         self.assertEqual(C.system_of("p12.site"), "meta")
         self.assertEqual(C.system_of("p12.control.tsl"), "6")
+
+    def test_a_sample_with_no_site_read_is_kept_apart(self):
+        lines = sample("vanilla", "P12a", 1, 14)
+        lines.append(json.dumps({"type": "event", "what": "planecrash", "detail": "site=? utc=x unix=1797026001"}))
+        _h, f = C.load_sample(lines)
+        self.assertEqual(C.group_key("P12a", f), "P12a@site?")
+        self.assertIn("p12.load.heavy@load+5.stats.Health", f)
 
     def test_two_sites_are_judged_apart(self):
         v = [("P12a", None, C.load_sample(p12_sample("vanilla", n, site, 16.45, 303.38))[1], "v%d%d" % (site, n))

@@ -61,7 +61,7 @@ UNORDERED = ("enemy_detail.cannibals", "enemy_detail.families")
 # P12 (T-0771): the clocks at control and their tolerance - one fast-forward
 # frame at x10 (0.33 s of game time, 0.05 degrees of the day; the notes' rule 5).
 CLOCK_TOL = {"p12.control.tsl": 0.33, "p12.control.time_of_day": 0.05}
-P12_META = ("p12.site", "p12.plane_unix", "p12.control.since_plane", "p12.load.")
+P12_META = ("p12.seen", "p12.site", "p12.plane_unix", "p12.control.since_plane", "p12.load.")
 P12_EVENTS = ("planecrash", "control")
 LOAD_ANCHORED = ("heavy@load+", "statics@load+", "cost@load+", "light@")
 # heavy@<reason>.<map>.<key>: a count per key, absent = 0. The map's own key ("{}" when empty) is not judged.
@@ -131,7 +131,7 @@ def load_sample(lines):
                 continue
             fields["event[%d]" % events] = "%s %s" % (r.get("what"), r.get("detail"))
             events += 1
-    if "p12.site" in fields:
+    if "p12.seen" in fields:
         # Rule 2: a P12 sample is anchored on control; its load-anchored records are kept, not compared.
         for k in [k for k in fields if k.startswith(LOAD_ANCHORED)]:
             fields["p12.load." + k] = fields.pop(k)
@@ -154,8 +154,9 @@ def event_values(detail):
 
 def p12_fields(what, detail, fields):
     """The sampler's P12 events (T-0771) as fields: the first planecrash and control of a sample."""
-    if what not in ("planecrash", "control"):
+    if what not in P12_EVENTS:
         return
+    fields["p12.seen"] = True   # a P12 sample, whatever its site reads
     v = event_values(detail)
     if what == "planecrash" and "p12.plane_unix" not in fields:
         if isinstance(v.get("unix"), int):
@@ -173,7 +174,9 @@ def p12_fields(what, detail, fields):
 def group_key(path, fields):
     """A sample's group: its path, and for a P12 sample the site too (rule 1)."""
     site = fields.get("p12.site")
-    return "%s@site%d" % (path, site) if isinstance(site, int) else path
+    if isinstance(site, int):
+        return "%s@site%d" % (path, site)
+    return path + "@site?" if "p12.seen" in fields else path   # no site read: kept apart, never pooled
 
 
 def load_dir(folder):
@@ -420,7 +423,8 @@ ENVIRONMENT = (("steam", "statics@load+5.Assembly-CSharp-firstpass.values.Steamw
 
 def environment(fields):
     """(name, value) pairs of a sample's environment (ENVIRONMENT)."""
-    return tuple((name, fields.get(key, ABSENT)) for name, key in ENVIRONMENT)
+    # A P12 sample keeps its load+5 statics under p12.load.* (rule 2), the environment still reads them.
+    return tuple((name, fields.get(key, fields.get("p12.load." + key, ABSENT))) for name, key in ENVIRONMENT)
 
 
 def mixed_environment(samples):
