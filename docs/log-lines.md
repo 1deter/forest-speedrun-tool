@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-281 prefixes from 1268 log calls.
+281 prefixes from 1269 log calls.
 
 ## `ActionRecorder`
 
@@ -2390,6 +2390,7 @@ Meaning: The runner reset the keys or the HUD values in Settings (after its Sure
 Written by MainWindowModule.cs, SettingsModule.Pages.cs, SettingsModule.cs; info.
 
 - info `Settings: first-start box answered (<by>)<..>.`
+- info `Settings: KEYS opened at '<id>' from a key cap.`
 - info `Settings: all keys reset to their defaults.`
 - info `Settings: check for updates at startup <..>.`
 - info `Settings: delete my runs box closed, nothing deleted.`

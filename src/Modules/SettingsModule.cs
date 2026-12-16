@@ -45,6 +45,7 @@ namespace ForestOverlay.Modules
         private readonly Dictionary<int, GUIContent> _waitLabels = new Dictionary<int, GUIContent>();
         private readonly KeyCapture _capture = new KeyCapture();
         private HotkeyMap.Binding _captureFor;
+        private int _captureFrom;   // the frame the capture began: a mode row takes a click only after it
         private static readonly GUIContent PressText = new GUIContent("press...");
         private static readonly GUIContent UnboundText = new GUIContent("unbound");
         private HotkeyMap.Binding _promptFor;
@@ -343,17 +344,25 @@ namespace ForestOverlay.Modules
             HotkeyMap.Binding target = map.AwaitingRebind;
             if (KeyGroups.IsDeveloper(target.Id) != dev) return;
             if (KeyGroups.BesideSwitch(target.Id) != beside) return;
-            if (!ReferenceEquals(_captureFor, target)) { _captureFor = target; _capture.Reset(); }
+            if (!ReferenceEquals(_captureFor, target)) { _captureFor = target; _capture.Reset(); _captureFrom = Time.frameCount; }
 
+            Event e = Event.current;
             // Mouse buttons (middle and the side ones; left / right click the
             // window) never come as key events: polled. Shift, Ctrl, Alt and the
             // like may not come as key events alone either: polled too.
             for (KeyCode m = KeyCode.Mouse2; m <= KeyCode.Mouse6; m++)
                 if (Input.GetKeyDown(m) && KeyDown(map, target, m, dev)) return;
+            // A mode's key (the zone editor's place, fly's look; T-0776) may be a left or right
+            // click: it is read only with the window closed. The click is the capture's, not a row's.
+            if (KeyModes.IsMode(target.Id) && Time.frameCount > _captureFrom)
+            {
+                if (e != null && e.type == EventType.MouseDown && (e.button == 0 || e.button == 1)) e.Use();
+                for (KeyCode m = KeyCode.Mouse0; m <= KeyCode.Mouse1; m++)
+                    if (Input.GetKeyDown(m) && KeyDown(map, target, m, dev)) return;
+            }
             for (int m = KeyChord.RightShift; m <= KeyChord.RightWindows; m++)
                 if (Input.GetKeyDown((KeyCode)m) && KeyDown(map, target, (KeyCode)m, dev)) return;
 
-            Event e = Event.current;
             if (e != null && e.type == EventType.KeyDown)
             {
                 if (e.keyCode == KeyCode.Escape)

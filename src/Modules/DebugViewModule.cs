@@ -555,6 +555,27 @@ namespace ForestOverlay.Modules
 
         public override float MenuInset { get { return 12; } }
 
+        // The freecam's keys line names FLY's bound keys (T-0776): rebuilt when one changes, not per frame.
+        private readonly GUIContent _flyHelp = new GUIContent("");
+        private readonly string[] _flyHelpFrom = new string[FlyKeys.Look + 1];
+
+        private void SyncFlyHelp()
+        {
+            bool changed = _flyHelp.text.Length == 0;
+            for (int i = 0; i < _flyHelpFrom.Length; i++)
+            {
+                string n = _fly.Name(i);
+                if (!ReferenceEquals(n, _flyHelpFrom[i])) { _flyHelpFrom[i] = n; changed = true; }
+            }
+            if (!changed) return;
+            string[] k = _flyHelpFrom;
+            _flyHelp.text = "Freecam: " + Fly(k[FlyKeys.Forward]) + " " + Fly(k[FlyKeys.Left]) + " " + Fly(k[FlyKeys.Back]) + " " + Fly(k[FlyKeys.Right]) +
+                            " move, " + Fly(k[FlyKeys.Down]) + " / " + Fly(k[FlyKeys.Up]) + " down / up, " + Fly(k[FlyKeys.Fast]) + " fast, " +
+                            Fly(k[FlyKeys.Slow]) + " slow. The keys are on Settings > KEYS, FLY.";
+        }
+
+        private static string Fly(string name) { return string.IsNullOrEmpty(name) ? "-" : name; }
+
         public override void DrawTab(Rect area)
         {
             float w = area.width - 20f;
@@ -564,7 +585,10 @@ namespace ForestOverlay.Modules
             float y = 4f;
 
             // --- views ------------------------------------------------------
-            bool freecam = UiKit.Toggle(new Rect(12, y, w - 24, 22), _freeCamOn, " Freecam");
+            // The freecam key as a cap that follows the bind; a click opens Settings > KEYS at it (T-0776).
+            if (_settings == null) _settings = Host.Find<SettingsModule>();
+            float capW = _settings != null ? _settings.DrawKeyCap(w - 12f, y + 11f, "debug.freecam") : 0f;
+            bool freecam = UiKit.Toggle(new Rect(12, y, w - 24 - (capW > 0f ? capW + 8f : 0f), 22), _freeCamOn, " Freecam");
             if (freecam != _freeCamOn) ToggleFreeCam();
             y += Row;
 
@@ -640,7 +664,8 @@ namespace ForestOverlay.Modules
 
             // --- notes ------------------------------------------------------
             y += UiText.Draw(12, y, w - 24, _status);
-            y += UiText.Draw(12, y, w - 24, "Freecam: WASD move, Q/E down/up, Shift fast, Ctrl slow.");
+            SyncFlyHelp();
+            y += UiText.Draw(12, y, w - 24, _flyHelp);
             y += UiText.Draw(12, y, w - 24, "The body is held still while it is on.");
             y += UiText.Draw(12, y, w - 24, "Boxes, spheres, capsules and meshes show their real shape (a convex mesh collides as its hull); a mesh that cannot be drawn, or past the draw budget, shows its bounds.") + 4f;
 

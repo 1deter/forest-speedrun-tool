@@ -403,6 +403,10 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent SavedNote = new GUIContent(
             "Paint is saved with the selected spot and comes back with it. With no spot selected it stays until the game closes.");
         private static readonly GUIContent ColourLabel = new GUIContent("Colour");
+        // The keys as caps that follow the bind; a click opens Settings > KEYS at the row (T-0776).
+        private static readonly GUIContent[] KeyRowLabels = { new GUIContent("Paint"), new GUIContent("Erase"), new GUIContent("Undo") };
+        private static readonly string[] KeyRowIds = { "paint.paint", "paint.erase", "paint.undo" };
+        private SettingsModule _settings;
         private static readonly GUIContent UndoText = new GUIContent("Undo last stroke");
         private static readonly GUIContent ClearText = new GUIContent("Clear all");
         private static readonly GUIContent ClearConfirmText = new GUIContent("Click again to clear");
@@ -418,7 +422,7 @@ namespace ForestOverlay.Modules
                 _introPaint = p; _introErase = e; _introUndo = u;
                 _intro.text = "Paint on the world while you practise: hold " + KeyText(p) + " to paint where the crosshair points, hold " +
                               KeyText(e) + " to rub paint out, press " + KeyText(u) + " to take back the last stroke. " +
-                              "Works in practice mode with this window closed. The keys can be changed under Keys.";
+                              "Works in practice mode with this window closed. Click a key below to change it on KEYS.";
             }
 
             PaintSet set = Current;
@@ -468,6 +472,18 @@ namespace ForestOverlay.Modules
             y += UiText.Draw(x, y, w, _intro) + 6f;
             y += UiText.DrawDim(x, y, w, SavedNote) + 6f;
             y += UiText.Draw(x, y, w, _where) + 8f;
+
+            if (_settings == null) _settings = Host.Find<SettingsModule>();
+            if (_settings != null)
+            {
+                for (int i = 0; i < KeyRowIds.Length; i++)
+                {
+                    WinPx.Label(new Rect(x, y, w - 160f, 22f), KeyRowLabels[i]);
+                    _settings.DrawKeyCap(x + w, y + 11f, KeyRowIds[i]);
+                    y += 24f;
+                }
+                y += 6f;
+            }
 
             // Colour: the swatches, the chosen one framed.
             WinPx.Label(new Rect(x, y, w, 22f), ColourLabel);

@@ -70,6 +70,25 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheReplayBarNamesTheBoundKeys()
+        {
+            string[] replay = { "Space", "Left", "Right", "Shift + Left", "Shift + Right", ",", ".", "Down", "Up", "V", "1", "2", "3", "4", "R" };
+            string[] fly = { "W", "A", "S", "D", "Q", "E", "Right mouse" };
+            string hint = ReplayBar.Hint(replay, fly);
+            Assert.Contains("Space play / pause", hint);
+            Assert.Contains("Left / Right 1 s (Shift + Left / Shift + Right 5 s)", hint);
+            Assert.Contains("1 2 3 4 or V view, R from the start, Esc stops.", hint);
+            Assert.Contains("W A S D fly, Q / E down / up, hold Right mouse to look.", hint);
+
+            replay[ReplayBar.Restart] = "";   // unbound
+            replay[ReplayBar.Pause] = "P";
+            hint = ReplayBar.Hint(replay, fly);
+            Assert.Contains("P play / pause", hint);
+            Assert.Contains("- from the start", hint);
+            Assert.Equal(ReplayBar.KeyCount, replay.Length);
+        }
+
+        [Fact]
         public void GlobalBindsNeverHoldEachOtherOff()
         {
             int[] keys = { 290 };

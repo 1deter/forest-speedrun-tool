@@ -228,6 +228,7 @@ namespace ForestOverlay.Modules
                 case SettingsPages.Deaths: y = _deaths.DrawSettingsPage(y, w) + 6f; break;
             }
             _contentH = y + _scroll + 8f;
+            if (_scroll > 0f && _contentH > _bodyH && _scroll > _contentH - _bodyH) _scroll = _contentH - _bodyH;
             WinPx.EndGroup();
             GUI.enabled = was;
 
@@ -296,6 +297,7 @@ namespace ForestOverlay.Modules
         private int[] _kGroup = new int[0];
         private GUIContent[] _kLabel = new GUIContent[0];
         private int[] _kKeys = new int[0];
+        private int[] _kModes = new int[0];
         private bool[] _kClash = new bool[0];
         private bool _kPractice;
         private readonly GUIContent[] _kHeads = new GUIContent[KeyPage.Headings.Length];
@@ -316,8 +318,10 @@ namespace ForestOverlay.Modules
                 _kGroup = new int[binds.Count];
                 _kLabel = new GUIContent[binds.Count];
                 _kKeys = new int[binds.Count];
+                _kModes = new int[binds.Count];
                 for (int i = 0; i < binds.Count; i++)
                 {
+                    _kModes[i] = binds[i].Mode;
                     _kBind[i] = binds[i];
                     _kGroup[i] = KeyPage.Of(binds[i].Id, practice);
                     _kLabel[i] = new GUIContent(KeyPage.Label(binds[i].Id, binds[i].Description).ToUpperInvariant());
@@ -331,7 +335,8 @@ namespace ForestOverlay.Modules
                 int k = _kGroup[i] == KeyPage.None ? 0 : KeyChord.ClashCode((int)_kBind[i].Held, (int)_kBind[i].Key);
                 if (k != _kKeys[i]) { _kKeys[i] = k; changed = true; }
             }
-            if (changed) _kClash = KeyClash.Flags(_kKeys);
+            // A mode's key clashes only with keys read at the same time (Data/KeyModes, T-0776).
+            if (changed) _kClash = KeyModes.Flags(_kKeys, _kModes);
         }
 
         private float DrawKeysPage(float y, float w, HotkeyMap map)
@@ -343,14 +348,14 @@ namespace ForestOverlay.Modules
             int[] left = _kPractice ? KeyPage.LeftPractice : KeyPage.LeftRunFile;
             int[] right = _kPractice ? KeyPage.RightPractice : KeyPage.RightRunFile;
             // HOLD TO RESTART OR ABORT closes the left column; with the practice file it sits right under
-            // PRACTICE AND RUNS (the keys it guards), above PAINT, so it is on screen without scrolling
+            // PRACTICE AND RUNS (the keys it guards), so it is on screen without scrolling
             // (tester run 39: under PAINT it fell below the fold at 1080 and 1024).
             float ly = y;
             bool held = false;
             for (int i = 0; i < left.Length; i++)
             {
-                if (_kPractice && left[i] == KeyPage.Paint) { ly = DrawHoldGroup(0f, ly, colW, map); held = true; }
                 ly = DrawKeyGroup(0f, ly, colW, left[i], map);
+                if (_kPractice && left[i] == KeyPage.PracticeRuns) { ly = DrawHoldGroup(0f, ly, colW, map); held = true; }
             }
             if (!held) ly = DrawHoldGroup(0f, ly, colW, map);
             float rx = two ? colW + ColGap : 0f, ry = two ? y : ly;
@@ -381,6 +386,16 @@ namespace ForestOverlay.Modules
                 Rect row = new Rect(x, y, w - SlotW, RowH);
                 Rect slot = new Rect(x + w - SlotW, y, SlotW, RowH);
                 bool hot = MenuRows.Hot(row);
+                // A key cap elsewhere opened KEYS at this row (ShowKey): lit a moment, scrolled into view.
+                if (_showId != null && string.Equals(b.Id, _showId))
+                {
+                    if (Time.unscaledTime < _showUntil) MenuRows.Fill(row, ShowBand);
+                    if (_showScroll)
+                    {
+                        _showScroll = false;
+                        if (y < 0f || y + RowH > _bodyH) _scroll = Mathf.Max(0f, y + _scroll - Mathf.Floor(_bodyH * 0.4f));
+                    }
+                }
                 Color label = waiting ? MenuRows.Yellow : clash ? MenuRows.Red : hot ? MenuRows.Hover : MenuRows.White;
                 Color key = waiting ? MenuRows.Yellow : clash ? MenuRows.Red : changed ? MenuRows.Yellow : hot ? MenuRows.Hover : MenuRows.White;
                 MenuRows.Text(new Rect(x, y, w - 140f, RowH), _kLabel[i], RowSize, TextAnchor.MiddleLeft, label, false);
@@ -408,6 +423,48 @@ namespace ForestOverlay.Modules
                 y += RowH;
             }
             return y + 10f;
+        }
+
+        // --- a key named on another page (T-0776; ui-pass *Keys are bound in one place*) ---
+        // A key is rebound only here. Another page that names a key (PAINT, Freecam on Views)
+        // shows it as a cap that follows the bind; clicking the cap opens KEYS at its row.
+
+        private static readonly Color ShowBand = new Color(0.89f, 0.765f, 0f, 0.12f);
+        private const float ShowSeconds = 3f;
+        private static readonly GUIContent NoKeyCap = new GUIContent("\u2014");
+        private string _showId;
+        private float _showUntil;
+        private bool _showScroll;
+
+        /// Opens Settings > KEYS with the row of this bind scrolled into view and lit a moment.
+        public void ShowKey(string id)
+        {
+            HotkeyMap map = Host.Hotkeys;
+            if (map.AwaitingRebind != null && ListOf(map.AwaitingRebind.Id) == 0) map.AwaitingRebind = null;
+            if (_edit != EditNone) CommitEdit();
+            _page = SettingsPages.Keys;
+            _scroll = 0f;
+            _showId = id;
+            _showUntil = Time.unscaledTime + ShowSeconds;
+            _showScroll = true;
+            OpenMyTab();
+            Ctx.Log.LogInfo("Settings: KEYS opened at '" + id + "' from a key cap.");
+        }
+
+        /// A bind's key as a cap ending at `right`, centred on `cy`: a reference that follows the
+        /// bind (a dash when unbound); a click opens KEYS at its row. Returns the cap's width,
+        /// 0 when the bind is not loaded.
+        public float DrawKeyCap(float right, float cy, string id)
+        {
+            HotkeyMap.Binding b = Host.Hotkeys.Find(id);
+            if (b == null) return 0f;
+            GUIContent key = b.Key == KeyCode.None ? NoKeyCap : KeyLabel(b);
+            float w = MenuRows.Width(key, 10, false) + 12f;
+            Rect r = new Rect(right - w, cy - 9f, w, 18f);
+            bool hot = MenuRows.Hot(r);
+            MenuRows.KeyCap(r.x, cy, key, hot ? MenuRows.Hover : MenuRows.White);
+            if (MenuRows.Click(r)) ShowKey(id);
+            return w;
         }
 
         // The hold guard (T-0516): any number; the slider reaches 2 s / 120 s, a typed number goes past.
