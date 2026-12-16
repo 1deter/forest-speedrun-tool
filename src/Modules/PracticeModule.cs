@@ -1670,7 +1670,8 @@ namespace ForestOverlay.Modules
         // narrow it (T-0774, mock T-0712-practice.html new2: TAB COMPLETE / ENTER KEEP): Enter
         // keeps the letters - an existing group when they are its name, any case, else a new
         // group - unless a row was lit by the arrows or the mouse; Tab completes the letters to
-        // the lit group; letters taken back to nothing and Enter leave the spot in no group.
+        // the lit group; letters taken back to nothing and Enter move the spot to the default group
+        // (SegmentFormat.DefaultGroup, where a spot saved with none loads).
         private readonly Dropdown _groupDd = new Dropdown();
         private DropdownItem[] _groupItems = new DropdownItem[0];
         private readonly List<string> _groupNames = new List<string>();

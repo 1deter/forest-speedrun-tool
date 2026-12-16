@@ -280,7 +280,7 @@ namespace ForestOverlay.Tests
             Segment s = new Segment();
             SegmentFormat.ApplyKey(s, "category", "");
             Assert.Equal(SegmentFormat.DefaultGroup, s.Category);
-    
+        }
     }
 
     // T-0774: the release of a swallowed press is dropped once the frame is not drawn (Data/ReleaseSwallow).
@@ -318,6 +318,5 @@ namespace ForestOverlay.Tests
             s.Press(false);
             Assert.False(s.Release());
         }
-    }
     }
 }
