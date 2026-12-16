@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-278 prefixes from 1233 log calls.
+278 prefixes from 1234 log calls.
 
 ## `ActionReaders`
 
@@ -1491,6 +1491,7 @@ Written by PauseMenuEntry.cs; info / warning.
 - info `PauseEntry: the pause ended under the menu - closed it.`
 - info `PauseEntry: the pause menu came back after a moment - the window stays.`
 - info `PauseEntry: the pause menu stayed off after a resolution change.`
+- info `PauseEntry: the pause menu went with the game still paused - unpaused it.`
 
 ## `Perf`
 

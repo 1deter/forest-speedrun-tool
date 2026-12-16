@@ -112,6 +112,15 @@ namespace ForestOverlay.Game
         }
 
         // F2's pause ends: the list slides back (so the next pause does not open with it out) and the game unpauses.
+        // The pause menu went but the game's view is still Pause (time stopped, the blur on; a
+        // resolution change, tester run 40): the pause is ended as the game's own Esc would.
+        private void UnstickPause()
+        {
+            if (!MenuClose.PauseMenuOpen()) return;
+            MenuClose.TogglePause();
+            _log.LogInfo("PauseEntry: the pause menu went with the game still paused - unpaused it.");
+        }
+
         private void EndHotkeyPause(string by)
         {
             ListBackIfOurs();
@@ -228,17 +237,19 @@ namespace ForestOverlay.Game
                         _close();
                         _log.LogInfo("PauseEntry: menu closed with the overlay open - the list comes back.");
                         ListBackIfOurs();
+                        UnstickPause();
                     }
                     else if (_back.ReopenPending)
                     {
                         _close();   // the window goes with the menu; the next open brings it back
+                        UnstickPause();
                     }
                     _pendingBack = false;
                     _closeBy = "Esc";
                 }
                 return;
             }
-            if (_grace.On() && _menuWasOn) _log.LogInfo("PauseEntry: the pause menu came back after a moment - the window stays.");
+            if (_grace.On() && _menuWasOn && _back.OverlayOpen) _log.LogInfo("PauseEntry: the pause menu came back after a moment - the window stays.");
             bool opening = !_menuWasOn;
             _menuWasOn = true;
 
