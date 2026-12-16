@@ -663,8 +663,9 @@ Decided with the author (2026-10-02):
 - **Banned moves are text** for now, shown on the attempt page; seeded
   from speedrun.com's "No ..." rule lines. The tech is researched
   (2026-10-03, *Banned moves: detection* below); detection not built yet.
-- **Reload save on death** is a feature like the others (default:
-  runner's choice). **Later** (author): the check that both reload paths
+- **Reload save on death** is the runner's own choice, no category's:
+  it changes nothing a category rules on, so no category sets or forbids
+  it (author, 2026-12-13, T-0759; the `reload` feature is gone). **Later** (author): the check that both reload paths
   give the same game as a manual reload, then circle back.
 - A **Manhunt** preset draft (logs in the inventory, item caps, fast
   building forced on; multiplayer; no anti-splice) - "just do your best",

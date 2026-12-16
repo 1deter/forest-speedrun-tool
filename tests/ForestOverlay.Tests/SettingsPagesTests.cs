@@ -146,5 +146,43 @@ namespace ForestOverlay.Tests
             Assert.Contains(a, b => b == 255);
             Assert.Contains(a, b => b == 0);
         }
+
+        [Theory]
+        [InlineData(DeathChoice.GameDeath, false, 0, false)]
+        [InlineData(DeathChoice.ReloadSave, false, 1, true)]
+        [InlineData(DeathChoice.RestartSpot, false, 1, true)]
+        [InlineData(DeathChoice.GameDeath, true, 0, false)]
+        [InlineData(DeathChoice.ReloadSave, true, 1, true)]
+        [InlineData(DeathChoice.RestartSpot, true, 2, false)]
+        [InlineData(DeathChoice.ReviveAtSpot, true, 3, false)]
+        public void DeathRowsGreyWhatTheAnswerDoesNotUse(DeathChoice c, bool practice, int answer, bool reloadRows)
+        {
+            Assert.Equal(answer, DeathRows.AnswerIndex(c, practice));
+            Assert.Equal(reloadRows, DeathRows.ReloadRowsApply(c, practice));
+        }
+
+        [Fact]
+        public void DeathAnswersMapBack()
+        {
+            Assert.Equal(DeathChoice.GameDeath, DeathRows.ChoiceAt(0, false));
+            Assert.Equal(DeathChoice.ReloadSave, DeathRows.ChoiceAt(1, false));
+            for (int i = 0; i < 4; i++) Assert.Equal((DeathChoice)i, DeathRows.ChoiceAt(i, true));
+            Assert.True(DeathRows.IsFailure("reload failed: x - load from the menu"));
+            Assert.True(DeathRows.IsFailure("reload gave up: title screen never appeared"));
+            Assert.True(DeathRows.IsFailure("reload unavailable: TitleScreen methods not found"));
+            Assert.False(DeathRows.IsFailure("reloaded slot 2"));
+            Assert.False(DeathRows.IsFailure(null));
+        }
+
+        [Fact]
+        public void PagesRunDeathsBeforeThePracticePagesAndGeneralLast()
+        {
+            Assert.Equal(SettingsPages.Titles.Length, SettingsPages.Order.Length);
+            Assert.Equal(SettingsPages.Deaths, SettingsPages.Order[2]);
+            Assert.Equal(SettingsPages.General, SettingsPages.Order[SettingsPages.Order.Length - 1]);
+            Assert.Equal("DEATHS", SettingsPages.Titles[SettingsPages.Deaths]);
+            var seen = new System.Collections.Generic.HashSet<int>(SettingsPages.Order);
+            Assert.Equal(SettingsPages.Order.Length, seen.Count);
+        }
     }
 }

@@ -79,6 +79,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent NoBloodText = new GUIContent("No blood");
         private static readonly GUIContent NoStaggerText = new GUIContent("No stagger");
         private static readonly GUIContent GodModeText = new GUIContent("God mode");
+        private static readonly GUIContent ByCategoryText = new GUIContent("SET BY THE RUN'S CATEGORY");
         private const float PageRowH = 30f, PageMaxW = 600f;
         private const int PageRowSize = 13, PageAnswerSize = 11;
 
@@ -506,7 +507,7 @@ namespace ForestOverlay.Modules
             {
                 _statusShown = _status;
                 // A reload that failed says so on screen (T-0759: no status line on the page).
-                if (DeathRows.IsFailure(_status)) Ctx.Notice.Show("Death reload: " + _status + ".", 8f);
+                if (DeathRows.IsFailure(_status)) Ctx.Notice.Show("Deaths: " + _status + ".", 8f);
             }
         }
 
@@ -556,8 +557,10 @@ namespace ForestOverlay.Modules
             // category decides them during a run.
             y += 10f;
             MenuRows.Text(new Rect(0f, y + 8f, w, 22f), PracticeHead, 10, TextAnchor.MiddleLeft, MenuRows.Grey, false);
-            y += 30f;
             bool run = Ctx.Run.Active;
+            // During a run they follow its category: said where they grey out.
+            if (run) MenuRows.Text(new Rect(0f, y + 8f, w, 22f), ByCategoryText, 10, TextAnchor.MiddleRight, MenuRows.Grey, false);
+            y += 30f;
             a = Row(ref y, w, NoBloodText, OffOn, tools.NoBlood ? 1 : 0, run);
             if (a >= 0) tools.NoBlood = a == 1;
             a = Row(ref y, w, NoStaggerText, OffOn, tools.NoStagger ? 1 : 0, run);
