@@ -413,15 +413,15 @@ namespace ForestOverlay.Modules
         // one box, a tick per question still unanswered, all that send something off;
         // the update check as it is (on, it only fetches). ENTER or CONTINUE answers.
         private static readonly GUIContent BoxTitle = new GUIContent("Online");
-        private static readonly GUIContent BoxRuns = new GUIContent("MY RUNS");
-        private static readonly GUIContent BoxRunsNote = new GUIContent("OTHERS SEE YOUR NAME, TIMES, ROUTE");
-        private static readonly GUIContent BoxProblems = new GUIContent("PROBLEM REPORTS");
+        private static readonly GUIContent BoxRuns = new GUIContent("Runs");
+        private static readonly GUIContent BoxRunsNote = new GUIContent("OTHERS SEE NAME, TIMES, ROUTE");
+        private static readonly GUIContent BoxProblems = new GUIContent("Problem reports");
         private static readonly GUIContent BoxProblemsNote = new GUIContent("LOGS, SETTINGS, NAME. NO SAVE FILES");
-        private static readonly GUIContent BoxUpdates = new GUIContent("CHECK FOR UPDATES AT STARTUP");
+        private static readonly GUIContent BoxUpdates = new GUIContent("Check for updates at startup");
         private static readonly GUIContent BoxMore = new GUIContent("MORE IN SETTINGS, GENERAL");
         private static readonly GUIContent BoxEnter = new GUIContent("ENTER");
         private static readonly GUIContent BoxContinue = new GUIContent("CONTINUE");
-        private const float BoxRow = 32f;
+        private const float BoxRow = MenuRows.RowH;   // the kit's 44 px row (T-0773)
         private bool _boxReady, _boxRuns, _boxProblems, _boxUpdates;
         private RunUploadModule _upload;
         private ProblemReportModule _problems;
@@ -496,10 +496,10 @@ namespace ForestOverlay.Modules
             if (!first) MenuRows.RowLine(x, y, right - x);
             bool hot = MenuRows.Hot(r);
             Color tint = hot ? MenuRows.Hover : MenuRows.White;
-            float lw = MenuRows.Width(label, 14, false);
-            MenuRows.Text(new Rect(x, y, lw + 2f, BoxRow), label, 14, TextAnchor.MiddleLeft, tint, false);
+            float lw = MenuRows.Width(label, MenuRows.LabelSize, false);
+            MenuRows.Text(new Rect(x, y, lw + 2f, BoxRow), label, MenuRows.LabelSize, TextAnchor.MiddleLeft, tint, false);
             if (note != null) MenuRows.Text(new Rect(x + lw + 14f, y + 1f, right - x - lw - 40f, BoxRow), note, 10, TextAnchor.MiddleLeft, MenuRows.Grey, false);
-            MenuRows.Tick(right, y + BoxRow * 0.5f, on, hot);
+            MenuRows.Tick(right - MenuRows.Inset, y + BoxRow * 0.5f, on, hot);
             y += BoxRow;
             return MenuRows.Click(r);
         }
