@@ -12,6 +12,15 @@ namespace ForestOverlay.Tests
     public class TimerLayoutTests
     {
         [Fact]
+        public void AttemptsCountStartedRunsWithTheFinishedInBrackets()
+        {
+            Assert.Equal("0", TimerLayout.AttemptsText(0, 0));
+            Assert.Equal("4", TimerLayout.AttemptsText(4, 4));
+            Assert.Equal("7 (4 finished)", TimerLayout.AttemptsText(7, 4));
+            Assert.Equal("4", TimerLayout.AttemptsText(2, 4));   // never fewer started than finished
+        }
+
+        [Fact]
         public void AShortRunShowsEveryRow()
         {
             Assert.Equal(5, TimerLayout.Shown(8, 5));

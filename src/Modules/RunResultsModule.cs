@@ -105,6 +105,12 @@ namespace ForestOverlay.Modules
         private readonly GUIContent[] _resColOptionText = new GUIContent[ResCols];
         private readonly GUIContent[] _resLineOptionText = new GUIContent[ResLines];
         private readonly List<GUIContent> _resNames = new List<GUIContent>();
+        // What each row draws: its name, cut with "..." to its column (T-0779),
+        // cut again only when the name, the column or the text size changes.
+        private readonly List<GUIContent> _resShown = new List<GUIContent>();
+        private readonly List<CutMemo> _resCuts = new List<CutMemo>();
+        private System.Func<string, float> _resNameWidth;
+        private readonly GUIContent _resNameMeasure = new GUIContent("");
         private readonly List<GUIContent> _resCells = new List<GUIContent>();
         private SplitColour[] _resDeltaColour = new SplitColour[0];
         private int[] _resSavedLost = new int[0];   // -1 saved, 1 lost, 0 neither
@@ -590,7 +596,7 @@ namespace ForestOverlay.Modules
                 {
                     Band(new Rect(x, y, w - barW, 1f), Separator);
                     // The name stays white: the delta carries the colour (mock).
-                    CrispText.Label(new Rect(x, y, nameW, ResRowH), _resNames[r], _rName);
+                    CrispText.Label(new Rect(x, y, nameW, ResRowH), ResName(r, nameW - 8f), _rName);
                     float cx = cellsX;
                     for (int c = 0; c < ResCols; c++)
                     {
@@ -1017,6 +1023,23 @@ namespace ForestOverlay.Modules
         private const int MinResRows = 3, MaxResRows = 40;
 
         public int ElementOrder { get { return 1; } }
+        /// Row r's name as drawn: cut with "..." to `room` (the gap before the
+        /// numbers kept), measured only when the name, the room or the size moved.
+        private GUIContent ResName(int r, float room)
+        {
+            while (_resShown.Count <= r) { _resShown.Add(new GUIContent("")); _resCuts.Add(new CutMemo()); }
+            if (_resNameWidth == null) _resNameWidth = ResNameWidth;
+            if (_resCuts[r].Update(_resNames[r].text, Mathf.Floor(room), _rName.fontSize, _resNameWidth))
+                _resShown[r].text = _resCuts[r].Text;
+            return _resShown[r];
+        }
+
+        private float ResNameWidth(string s)
+        {
+            _resNameMeasure.text = s;
+            return CrispText.CalcSize(_rName, _resNameMeasure).x;
+        }
+
         public GUIContent ElementName { get { return ResultsPanelText; } }
         public bool ElementOn { get { return _resultsCfg.Value; } }
         public GUIContent ElementSummary { get { return GUIContent.none; } }

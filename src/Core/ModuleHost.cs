@@ -64,9 +64,30 @@ namespace ForestOverlay.Core
 
         /// The game's world is not on screen (a load, the new-game start's
         /// black cover, the title screen; Data/HudGate): Plugin.OnGUI sets it
-        /// each pass and draws no HUD piece (T-0604); a DrawScreenAlways HUD
-        /// piece (the run code box) reads it.
+        /// each pass and draws none of the HUD's ordinary pieces (T-0604).
         public bool WorldHidden;
+
+        // What Shows answers from, set with WorldHidden each OnGUI pass.
+        private HudScreen _screen = HudScreen.Play;
+        private bool _runActive, _editingHud;
+
+        /// Plugin.OnGUI, each pass: the screen under the overlay, run mode on,
+        /// the HUD editor open.
+        public void SetHudGate(HudScreen screen, bool runActive, bool editingHud)
+        {
+            _screen = screen;
+            _runActive = runActive;
+            _editingHud = editingHud;
+            WorldHidden = HudGate.WorldHidden(screen, editingHud);
+        }
+
+        /// Whether a HUD piece draws now (Data/HudGate.Shows, T-0779): in a run
+        /// a loading screen keeps the title, the run code and the timer; the
+        /// title screen the code and the timer while a run is active.
+        public bool Shows(HudPiece piece)
+        {
+            return HudGate.Shows(_screen, _runActive, _editingHud, piece);
+        }
 
         /// Master switch: hides EVERYTHING this plugin draws, including
         /// windows and overlays. "Hide HUD" meaning "hide one box" was
@@ -674,7 +695,7 @@ namespace ForestOverlay.Core
             for (int i = 0; i < _modules.Count; i++)
             {
                 OverlayModule m = _modules[i];
-                if (!IsLive(m) || !_drawsScreen[i]) continue;
+                if (!IsLive(m) || !_drawsScreen[i] || !Shows(m.ScreenPiece)) continue;
                 long heap0 = measure ? Heap() : -1;
                 if (measure) StallWatch.At(StallWatch.Hook.DrawScreen, i);
                 try { m.DrawScreen(); }

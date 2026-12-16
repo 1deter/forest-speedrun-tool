@@ -994,6 +994,24 @@ namespace ForestOverlay.Modules
             // The previous time stays in view while the next one runs
             // (runners: the HUD showed only the current one).
             if (Attempts.Count > 0) hud.Pair("Last", HudLast());
+            if ((Attempts.Count > 0 || Started > 0) && hud.Shows(AttemptsLabel)) hud.Pair(AttemptsLabel, HudAttempts());
+        }
+
+        // The attempts count (T-0779), kept until a count moves.
+        private const string AttemptsLabel = "Attempts";
+        private string _hudAttempts;
+        private int _hudAttemptsStarted = -1, _hudAttemptsDone = -1;
+
+        private string HudAttempts()
+        {
+            int started = Mathf.Max(Started, Attempts.Count);
+            if (_hudAttempts == null || started != _hudAttemptsStarted || Attempts.Count != _hudAttemptsDone)
+            {
+                _hudAttemptsStarted = started;
+                _hudAttemptsDone = Attempts.Count;
+                _hudAttempts = TimerLayout.AttemptsText(started, Attempts.Count);
+            }
+            return _hudAttempts;
         }
 
         // The HUD's Delta and load-removed time values (Data/HudLines).

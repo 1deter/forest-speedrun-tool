@@ -344,19 +344,24 @@ namespace ForestOverlay
                 // and notices stay on top - with the overlay hidden too.
                 bool cover = _runStart != null && _runStart.CoverNow;
                 if (cover) DrawStartCover();
-                // No HUD piece while the world is not on screen (T-0604): a
-                // loading screen, the cover, the whole title screen
-                // (GameLoading.Now is true there). The F2 window and notices
-                // still draw; the HUD editor shows the HUD it edits.
+                // While the world is not on screen (T-0604): a loading
+                // screen, the cover, the whole title screen (GameLoading.Now
+                // is true there) only the pieces HudGate keeps draw - in a run
+                // the title, the code and the timer over a load, the code and
+                // the timer on the title screen (T-0779). The F2 window and
+                // notices still draw; the HUD editor shows the HUD it edits.
                 HudWidgets hudWidgets = _host.Hud.Widgets;
-                _host.WorldHidden = HudGate.WorldHidden(GameLoading.Now, cover, hudWidgets != null && hudWidgets.Editing);
+                bool runActive = _host.Context.Run != null && _host.Context.Run.Active;
+                _host.SetHudGate(HudGate.ScreenOf(GameLoading.Now, PlayerRef.AtTitleScreen, cover), runActive,
+                                 hudWidgets != null && hudWidgets.Editing);
+                bool titleShown = _host.Shows(HudPiece.Title);
                 // Run mode's code stays on screen with the overlay hidden:
                 // a recording needs it (docs/run-mode.md phase 2).
                 // So does the practice file's PRACTICE title (T-0739).
                 if (!_host.UiVisible)
                 {
                     _host.DrawScreensAlways();
-                    if (TitlePractice && !_host.WorldHidden) DrawPracticeTitleAlone();
+                    if (TitlePractice && titleShown) DrawTitleAlone();
                     _host.DrawHoldRing();
                     return;
                 }
@@ -370,8 +375,14 @@ namespace ForestOverlay
                     StallWatch.At(StallWatch.Hook.DrawHud, -1);
                     DrawHud();
                 }
-                if (TitlePractice && !_host.WorldHidden && !(_host.HudVisible && HudHasTitle())) DrawPracticeTitleAlone();
-                if (!_host.WorldHidden) _host.DrawScreens();
+                // The title line on its own: the practice file's PRACTICE
+                // whenever the HUD column is not drawn with it, and the HUD's
+                // title over a loading screen in a run (T-0779), where the
+                // column's other values hide.
+                if (titleShown && !(_host.HudVisible && !_host.WorldHidden && HudHasTitle())
+                    && (TitlePractice || (_host.HudVisible && HudHasTitle())))
+                    DrawTitleAlone();
+                _host.DrawScreens();   // each piece gated by its ScreenPiece (HudGate)
                 _host.DrawScreensAlways();
                 _host.DrawPanels();
                 _host.DrawHoldRing();
@@ -439,6 +450,8 @@ namespace ForestOverlay
         private static readonly GUIContent TitleWordText = new GUIContent(Watermark.Word);
         private static readonly GUIContent TitleVersionText = new GUIContent(Watermark.Version(PluginVersion));
         private static readonly GUIContent TitlePracticeText = new GUIContent(Watermark.Practice);
+        // PRACTICE is the menu's one yellow, as in the menu (T-0779; ui-pass.md *The closing review* round 8).
+        private static readonly Color TitlePracticeColour = new Color(227f / 255f, 195f / 255f, 0f, 1f);
         private static readonly Color TitleVersionColour = new Color(Watermark.VersionGrey, Watermark.VersionGrey, Watermark.VersionGrey, 1f);
         private GUIStyle _hudTitleStyle, _hudVersionStyle;
         private Font _hudTitleFont;
@@ -513,7 +526,7 @@ namespace ForestOverlay
                 TitlePiece(ver, TitleVersionText, _hudVersionStyle, TitleVersionColour);
                 if (TitlePractice)
                     TitlePiece(new Rect(ver.x + _titleVerW + _titleGapPx, word.y, _titlePracW + 2f, _titleWordH),
-                               TitlePracticeText, _hudTitleStyle, Color.white);
+                               TitlePracticeText, _hudTitleStyle, TitlePracticeColour);
             }
             finally { GUI.matrix = m; }
         }
@@ -688,7 +701,7 @@ namespace ForestOverlay
             return false;
         }
 
-        private void DrawPracticeTitleAlone()
+        private void DrawTitleAlone()
         {
             Event e = Event.current;
             if (e == null || e.type != EventType.Repaint) return;

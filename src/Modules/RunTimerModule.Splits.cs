@@ -82,6 +82,12 @@ namespace ForestOverlay.Modules
 
         // Cached text: row r, column c -> _cells[r * ColCount + c].
         private readonly List<GUIContent> _rowNames = new List<GUIContent>();
+        // What each row draws: its name, cut with "..." to its column (T-0779),
+        // cut again only when the name, the column or the text size changes.
+        private readonly List<GUIContent> _rowShown = new List<GUIContent>();
+        private readonly List<CutMemo> _rowCuts = new List<CutMemo>();
+        private System.Func<string, float> _nameWidth;
+        private readonly GUIContent _nameMeasure = new GUIContent("");
         private readonly List<GUIContent> _cells = new List<GUIContent>();
         private SplitColour[] _rowColours = new SplitColour[0];
         private bool[] _rowCurrent = new bool[0];
@@ -842,8 +848,7 @@ namespace ForestOverlay.Modules
             {
                 _attemptsLineStarted = started;
                 _attemptsLineCount = Attempts.Count;
-                _lineValues[(int)Line.Attempts].text = started > Attempts.Count
-                    ? started + " (" + Attempts.Count + " finished)" : Attempts.Count.ToString();
+                _lineValues[(int)Line.Attempts].text = TimerLayout.AttemptsText(started, Attempts.Count);
             }
             RefreshHistoryLines(rows, running);
         }
@@ -1114,6 +1119,9 @@ namespace ForestOverlay.Modules
         // The panels are drawn in the scaled screen (T-0318); the replay labels
         // sit at world positions in real screen pixels, so they stay outside.
         private UiScale HudUi { get { return Host.Hud.Settings.Scale(); } }
+
+        // Over a loading screen and on the title screen too, in a run (HudGate, T-0779).
+        public override HudPiece ScreenPiece { get { return HudPiece.Timer; } }
 
         public override void DrawScreen()
         {
@@ -1730,14 +1738,15 @@ namespace ForestOverlay.Modules
             GUIStyle nameSt = future ? _tNameDim : _tName;
             if (look == TimerLook.Compact)
             {
-                float nw = CrispText.CalcSize(_tName, _rowNames[r]).x;
+                GUIContent shown = RowName(r, cellsX - ix - 8f);
+                float nw = CrispText.CalcSize(_tName, shown).x;
                 float nx = Mathf.Max(ix, cellsX - nw - 8f);
                 if (cur)
                 {
                     Band(new Rect(nx - 6f, y, x + w - (nx - 6f), RowH), DarkBand);
                     Band(new Rect(x + w - 3f, y, 3f, RowH), UiKit.Accent);
                 }
-                CrispText.Label(new Rect(nx, y, cellsX - nx, RowH), _rowNames[r], nameSt);
+                CrispText.Label(new Rect(nx, y, cellsX - nx, RowH), shown, nameSt);
             }
             else
             {
@@ -1747,7 +1756,7 @@ namespace ForestOverlay.Modules
                     Band(new Rect(x, y, w, RowH), band);
                     Band(new Rect(x, y, 3f, RowH), UiKit.Accent);
                 }
-                CrispText.Label(new Rect(ix, y, nameW, RowH), _rowNames[r], nameSt);
+                CrispText.Label(new Rect(ix, y, nameW, RowH), RowName(r, nameW - 8f), nameSt);
             }
             float cx = cellsX;
             for (int c = 0; c < ColCount; c++)
@@ -1767,6 +1776,23 @@ namespace ForestOverlay.Modules
                 CrispText.Label(new Rect(cx, y, colW, RowH), cell, st);
                 cx += colW;
             }
+        }
+
+        /// Row r's name as drawn: cut with "..." to `room` (the gap before the
+        /// numbers kept), measured only when the name, the room or the size moved.
+        private GUIContent RowName(int r, float room)
+        {
+            while (_rowShown.Count <= r) { _rowShown.Add(new GUIContent("")); _rowCuts.Add(new CutMemo()); }
+            if (_nameWidth == null) _nameWidth = NameWidth;
+            if (_rowCuts[r].Update(_rowNames[r].text, Mathf.Floor(room), _tName.fontSize, _nameWidth))
+                _rowShown[r].text = _rowCuts[r].Text;
+            return _rowShown[r];
+        }
+
+        private float NameWidth(string s)
+        {
+            _nameMeasure.text = s;
+            return CrispText.CalcSize(_tName, _nameMeasure).x;
         }
 
         // --- Edit HUD's Timer page (T-0743) ---------------------------------------------

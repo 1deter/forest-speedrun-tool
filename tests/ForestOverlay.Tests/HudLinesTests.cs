@@ -113,6 +113,7 @@ namespace ForestOverlay.Tests
         {
             "ShowUpdate", "ShowSpeed", "ShowSpot", "ShowTotalSpeed", "ShowVelocity", "ShowPosition", "ShowItems",
             "ShowPracticeStatus", "ShowRunDelta", "ShowLoadRemoved", "ShowNextSplit", "ShowLastTime", "ShowPassengers", "ShowLoads",
+            "ShowAttempts",
         };
 
         [Fact]

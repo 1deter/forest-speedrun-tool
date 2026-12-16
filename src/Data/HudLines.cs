@@ -157,6 +157,10 @@ namespace ForestOverlay.Data
               "The next split's time in the comparison while a run is on (hidden where it has none)."),
             Off("runtimer", "Last", "ShowLastTime", "Last time",
               "Your previous time on the segment."),
+            // The one run count now that the code box has no run number
+            // (author, 2026-12-16, T-0712 round 5, T-0779).
+            Off("runtimer", "Attempts", "ShowAttempts", "Attempts",
+              "How many runs of the segment you started, the finished ones in brackets when they differ."),
             Always("Run code",
               "Always shown during a run, even with every overlay hidden (run mode's anti-splice code)."),
         };
@@ -205,6 +209,7 @@ namespace ForestOverlay.Data
             new[] { "ShowLoadRemoved", "LRT " },
             new[] { "ShowNextSplit", "Next split " },
             new[] { "ShowLastTime", "Last " },
+            new[] { "ShowAttempts", "Attempts " },
         };
 
         /// Settings > HUD's value list under short headings (T-0263): the

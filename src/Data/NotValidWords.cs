@@ -93,11 +93,12 @@ namespace ForestOverlay.Data
             return w.Substring(0, max - 2).TrimEnd() + "..";
         }
 
-        /// The code box's second line: "RUN 3" and, once flagged, " - NOT VALID".
-        public static string Sub(int attempt, bool flagged)
+        /// The code box's second line: none while the run is valid, NOT VALID
+        /// once flagged. No run number (author, 2026-12-16, T-0712 round 4,
+        /// T-0779): the attempts count is the finish panel's and an Edit HUD value.
+        public static string Sub(bool flagged)
         {
-            string run = "RUN " + attempt.ToString(CultureInfo.InvariantCulture);
-            return flagged ? run + " - " + NotValid : run;
+            return flagged ? NotValid : "";
         }
 
         /// What fixes a reason known before the run ("" when nothing does).

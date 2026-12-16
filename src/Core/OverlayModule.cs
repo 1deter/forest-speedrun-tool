@@ -154,6 +154,11 @@ namespace ForestOverlay.Core
         /// Plain GUI calls only (no GUILayout), and never allocate here.
         public virtual void DrawScreen() { }
 
+        /// Which HUD piece DrawScreen draws, for the gate over loading
+        /// screens and the title screen (Data/HudGate, T-0779): the timer
+        /// says Timer, everything else is Other and hides there.
+        public virtual ForestOverlay.Data.HudPiece ScreenPiece { get { return ForestOverlay.Data.HudPiece.Other; } }
+
         /// Like DrawScreen, but also while F5 hides the overlay: only for
         /// what a recording must show (run mode's code).
         public virtual void DrawScreenAlways() { }

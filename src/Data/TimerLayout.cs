@@ -26,6 +26,18 @@ namespace ForestOverlay.Data
             return TimerLook.Panel;
         }
 
+        /// The attempts count (the timer's Attempts line and the HUD value,
+        /// T-0779): started runs as LiveSplit counts them (failed ones too),
+        /// the finished ones in brackets when they differ.
+        public static string AttemptsText(int started, int finished)
+        {
+            if (started < finished) started = finished;
+            string done = finished.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            return started > finished
+                ? started.ToString(System.Globalization.CultureInfo.InvariantCulture) + " (" + done + " finished)"
+                : done;
+        }
+
         /// The line under the category that names the comparison (the mock's
         /// VS YOUR PB): your own comparisons say "your", a board run or a
         /// runner's splits by name. After a finish the PB compared against
