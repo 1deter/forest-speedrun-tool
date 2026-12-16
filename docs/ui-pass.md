@@ -365,16 +365,16 @@ after 1.0, once the UI work is done; no theme row, the plain look only
 | 8.5 Map (`Modules/MapModule`) | **dropped from the pass** (author, 2026-12-14: "kind of redundant, especially given the practice menu ... maybe later"); the MAP tab leaves the practice file's tab row for 1.0. A rev 2 mock of it is in git history (`docs/mocks/T-0712-views.html` at 6debd3af) | T-0255 |
 | 8.6 Views (`Modules/DebugViewModule`) | **accepted** (author, 2026-12-14: "the concept is good for now", the preview is a sample scene with the drawing code; isolating single shapes is an inbox idea for later), build task T-0763, mock rev 4 (`docs/mocks/T-0712-views.html`; author, 2026-12-14: every page gets a live PREVIEW frame, as Edit HUD shows its changes live - a sample scene drawn with the real drawing code that follows each change at once; the ghost FIGURE is to be the player's model one to one; the replay cameras stay as options). Three pages. WORLD (freecam with its bound key and state, colliders, triggers, wireframe, behind scenery, draw distance, skip bigger than, the largest drawn with HIDE and the hidden names). RUN LINES, moved from the practice Runs tab (a master tick, width, opacity, behind scenery; this run: live line, keep after finish / fail; compared run: colour with the speed gradient, next seconds only, ghost, checkpoints and what a label shows; more lines: best, last, best segments, a runner). REPLAY (camera, ghost look, opacity, buildings, events). For the build: the trajectory preview stays a Dev build view; checkpoint label stats and items need a filtered list; say why nothing is drawn (hidden count, over budget); dependent rows grey when their switch is off | |
 | 8.7 Inventory's practice rows (logs, item caps, fast build), Settings' practice folds (4.6) | in the 4.6 mock (the GAME page) | |
-| 8.8 First open: a bare-bones default and a pick of features | todo, a design choice | T-0510, T-0309, I-0002 |
+| 8.8 First open: a bare-bones default and a pick of features | mock rev 1 with the author (`docs/mocks/T-0712-first-open.html`, 2026-12-16), a proposal on the author's 2026-11-30 answers: one box in the form of the run tool's first-start box; Spots always, then a tick each for Timing, Views, Paint, Game changes, Online, all off; A takes everything; a feature that is off has no tab, page, keys or HUD piece; the same ticks as a FEATURES group on Settings > GENERAL; the title screen says to load a game. Proposed, not decided: the pick takes the place of a Basic / Advanced switch | T-0510, T-0309, I-0002 |
 
 ### 9. In-world modes
 
 | Frame | State | Tasks, mocks |
 |---|---|---|
-| 9.1 The zone editor (`Modules/ZoneEditorModule`) | Controls decided (scroll turns, right click undoes), not built | T-0523 |
-| 9.2 The replay bar and replay camera (`Modules/PracticeRunModule.ReplayBar`) | todo, the same minimal pass | T-0524, I-0011 |
-| 9.3 Freecam, the collision and debug views | todo | |
-| 9.4 Paint (`Modules/PaintModule`) | todo. A refusal that vanished, a click with no result | T-0513 |
+| 9.1 The zone editor (`Modules/ZoneEditorModule`) | Controls decided (scroll turns, right click undoes), not built. Mock rev 1 with the author for all of system 9 (`docs/mocks/T-0712-modes.html`, 2026-12-16): one form for a mode that takes the view - the mode and its subject top centre in the notice strip's form, the keys bottom right (cap + word, mouse first), ESC and the word that leaves bottom left, a label at the crosshair for what the next click does; a refusal is a red-edge notice | T-0523 |
+| 9.2 The replay bar and replay camera (`Modules/PracticeRunModule.ReplayBar`) | in the 9.1 mock: timeline with checkpoint marks, time, speed, the view names; keys above the bar; the free view adds its fly keys | T-0524, I-0011 |
+| 9.3 Freecam, the collision and debug views | in the 9.1 mock (freecam); the views themselves are VIEWS (8.6) | |
+| 9.4 Paint (`Modules/PaintModule`) | in the 9.1 mock: not a mode, the crosshair takes the paint colour while the key is held; a refused action is a notice. Was: a refusal that vanished, a click with no result | T-0513 |
 
 ### 10. The site (forest.deter.cloud)
 
