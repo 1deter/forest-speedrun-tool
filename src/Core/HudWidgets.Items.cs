@@ -18,14 +18,13 @@ namespace ForestOverlay.Core
     // ------------------------------------------------------------------
     public sealed partial class HudWidgets
     {
-        private const string AddControl = "foAddItem";
         private const int VisibleResults = 7;
 
         private readonly GUIContent[] _itemNames = new GUIContent[ItemValues.MaxSlots];
         private readonly List<string> _slotNames = new List<string>();
         private readonly List<string> _excluded = new List<string>();
 
-        private bool _adding, _focusAdd;
+        private bool _adding;
         private string _addQuery = "", _addBuilt;
         private int _addPick, _addTop;
         private readonly List<int> _found = new List<int>();
@@ -46,6 +45,8 @@ namespace ForestOverlay.Core
         }
 
         private static readonly GUIContent PlusText = new GUIContent("+");
+        private static readonly GUIContent AddHint = new GUIContent("Type an item");
+        private readonly object _addField = new object();
         private static readonly GUIContent NoMatchText = new GUIContent("No item matches.");
         private static readonly GUIContent FullText = new GUIContent("All 12 item values are in use.");
         private static readonly GUIContent HideAtZeroText = new GUIContent("Hide at 0");
@@ -74,6 +75,7 @@ namespace ForestOverlay.Core
         /// Closes the add field (the page was left, the window closed).
         private void CloseAdd()
         {
+            if (_adding) MenuRows.CancelTyping();
             _adding = false;
             _addQuery = "";
             _addBuilt = null;
@@ -116,7 +118,6 @@ namespace ForestOverlay.Core
             if (MenuRows.Action(new Rect(0f, y, 24f, EditRows.LinkH - 4f), PlusText, 18, true, TextAnchor.MiddleLeft))
             {
                 _adding = true;
-                _focusAdd = true;
                 _addQuery = "";
                 _addBuilt = null;
                 _addPick = 0;
@@ -141,25 +142,21 @@ namespace ForestOverlay.Core
                 return y + 30f;
             }
 
-            // The keys: Enter adds the picked row, Esc cancels, Up / Down move the pick.
+            // The field: no box, the + then the letters with the yellow caret (the kit's typed line,
+            // T-0773). Up / Down move the pick, Enter adds the picked row, Esc cancels.
             Event e = Event.current;
-            if (e != null && e.type == EventType.KeyDown && GUI.GetNameOfFocusedControl() == AddControl)
+            if (e != null && e.type == EventType.KeyDown)
             {
-                if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) { ConfirmAdd(settings); e.Use(); return y; }
-                if (e.keyCode == KeyCode.Escape) { CloseAdd(); e.Use(); return y; }
                 if (e.keyCode == KeyCode.DownArrow) { MovePick(1); e.Use(); }
                 else if (e.keyCode == KeyCode.UpArrow) { MovePick(-1); e.Use(); }
             }
-
-            Rect field = new Rect(0f, y, w, EditRows.RowH);
-            GUI.SetNextControlName(AddControl);
-            string q = WinPx.TextField(field, _addQuery, 30);
-            if (_focusAdd) { _focusAdd = false; GUI.FocusControl(AddControl); }
-            if (!string.Equals(q, _addQuery)) _addQuery = q;
-            Color keep = GUI.color;
-            GUI.color = UiKit.Accent;
-            WinPx.DrawTexture(new Rect(0f, y + EditRows.RowH - 3f, w, 2f), Texture2D.whiteTexture);
-            GUI.color = keep;
+            MenuRows.Text(new Rect(0f, y, 16f, EditRows.RowH), PlusText, 15, TextAnchor.MiddleLeft, MenuRows.Yellow, false);
+            string typed;
+            float fy = y;
+            CaretEdit.Result r = MenuRows.FieldRow(16f, ref fy, w - 16f, MenuRows.SideRow, _addField, AddHint, true, out typed);
+            if (r == CaretEdit.Result.Cancel) { CloseAdd(); return y; }
+            if (r == CaretEdit.Result.Commit) { _addQuery = typed; if (!string.Equals(_addBuilt, _addQuery)) SearchNow(settings); ConfirmAdd(settings); return y; }
+            if (!string.Equals(typed, _addQuery)) _addQuery = typed;
             y += EditRows.RowH + 4f;
 
             if (!ReferenceEquals(_addBuilt, _addQuery) && !string.Equals(_addBuilt, _addQuery)) SearchNow(settings);
