@@ -47,6 +47,33 @@ namespace ForestOverlay.Modules
         private const float CameraTextEvery = 0.1f;
 
         private ConfigEntry<string> _ghostLookCfg;
+
+        // The replay's binds (T-0776, Settings > KEYS REPLAY), by Data/ReplayBar's constants;
+        // the free view flies on FLY's.
+        private readonly ModeKeys _replayKeys = new ModeKeys(
+            new[]
+            {
+                "replay.pause", "replay.back", "replay.forward", "replay.back5", "replay.forward5", "replay.frameBack", "replay.frameForward",
+                "replay.slower", "replay.faster", "replay.view", "replay.chase", "replay.firstPerson", "replay.trajectory", "replay.free", "replay.restart",
+            },
+            new[]
+            {
+                KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.LeftShift, KeyCode.LeftShift, KeyCode.None, KeyCode.None,
+                KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None,
+            },
+            new[]
+            {
+                KeyCode.Space, KeyCode.LeftArrow, KeyCode.RightArrow, KeyCode.LeftArrow, KeyCode.RightArrow, KeyCode.Comma, KeyCode.Period,
+                KeyCode.DownArrow, KeyCode.UpArrow, KeyCode.V, KeyCode.Alpha1, KeyCode.Alpha2, KeyCode.Alpha3, KeyCode.Alpha4, KeyCode.R,
+            },
+            new[]
+            {
+                "Replay: play / pause", "Replay: back 1 s", "Replay: forward 1 s", "Replay: back 5 s", "Replay: forward 5 s",
+                "Replay: back a frame (paused)", "Replay: forward a frame (paused)", "Replay: slower", "Replay: faster",
+                "Replay: next view", "Replay: chase view", "Replay: first person view", "Replay: trajectory view", "Replay: free view",
+                "Replay: from the start",
+            });
+        private readonly ModeKeys _replayFly = FlyKeys.Make();
         private FreeCamBehaviour _replayCam;
         private bool _camOn;
         private ReplayView _camView = ReplayView.Chase;
@@ -105,6 +132,7 @@ namespace ForestOverlay.Modules
             _ghostLookCfg = ctx.Config.Bind("Runs", "GhostLook", GhostFigureLook,
                 "The comparison run's ghost: Figure (a body facing where the run looked) or Marker (the old post).");
             _replayCam = _lineHost.AddComponent<FreeCamBehaviour>();
+            _replayCam.KeyHeld = _replayFly.HeldFn;
             _replayCam.Owner = "the replay camera";
             _replayCam.InputEnabled = false;
             _timer.Run.Recorder.LookSource = ReadLook;
@@ -263,13 +291,17 @@ namespace ForestOverlay.Modules
             }
 
             bool panel = Host != null && Host.AnyPanelOpen();
+            bool free = _camView == ReplayView.Free;
             if (!panel)
             {
                 if (Input.GetKeyDown(KeyCode.Escape)) { EndReplayCamera("Esc"); return; }
+                // The replay owns its keys while it plays, and flying's in the free view (Data/KeyModes).
+                Host.Hotkeys.HoldMode(KeyModes.Replay);
+                if (free) Host.Hotkeys.HoldMode(KeyModes.Fly);
                 ReadCameraKeys();
+                free = _camView == ReplayView.Free;
             }
             // The free view flies on the runner's keys - not while the window takes them.
-            bool free = _camView == ReplayView.Free;
             _replayCam.InputEnabled = free && !panel;
             _replayCam.LookOnRightMouse = free;
 
@@ -397,20 +429,23 @@ namespace ForestOverlay.Modules
 
         private void ReadCameraKeys()
         {
-            bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
-            if (Input.GetKeyDown(KeyCode.Space)) _clock.TogglePause();
-            if (Input.GetKeyDown(KeyCode.LeftArrow)) { _clock.Seek(-(shift ? SeekStepShift : SeekStep)); _camSnap = true; }
-            if (Input.GetKeyDown(KeyCode.RightArrow)) { _clock.Seek(shift ? SeekStepShift : SeekStep); _camSnap = true; }
-            if (_clock.Paused && Input.GetKeyDown(KeyCode.Comma)) _clock.Seek(-FrameStep);
-            if (_clock.Paused && Input.GetKeyDown(KeyCode.Period)) _clock.Seek(FrameStep);
-            if (Input.GetKeyDown(KeyCode.UpArrow)) _clock.Faster();
-            if (Input.GetKeyDown(KeyCode.DownArrow)) _clock.Slower();
-            if (Input.GetKeyDown(KeyCode.Alpha1)) SetView(ReplayView.Chase);
-            if (Input.GetKeyDown(KeyCode.Alpha2)) SetView(ReplayView.FirstPerson);
-            if (Input.GetKeyDown(KeyCode.Alpha3)) SetView(ReplayView.Trajectory);
-            if (Input.GetKeyDown(KeyCode.Alpha4)) SetView(ReplayView.Free);
-            if (Input.GetKeyDown(KeyCode.V)) SetView((ReplayView)(((int)_camView + 1) % 4));
-            if (Input.GetKeyDown(KeyCode.R)) { _clock.Seek(-_clock.Duration); _clock.Paused = false; _camSnap = true; }
+            // A pair (Shift + Left: 5 s) wins over the single key on it (Data/KeyChord).
+            ModeKeys k = _replayKeys;
+            if (k.Pressed(ReplayBar.Pause)) _clock.TogglePause();
+            if (k.Pressed(ReplayBar.Back)) { _clock.Seek(-SeekStep); _camSnap = true; }
+            if (k.Pressed(ReplayBar.Forward)) { _clock.Seek(SeekStep); _camSnap = true; }
+            if (k.Pressed(ReplayBar.Back5)) { _clock.Seek(-SeekStepShift); _camSnap = true; }
+            if (k.Pressed(ReplayBar.Forward5)) { _clock.Seek(SeekStepShift); _camSnap = true; }
+            if (_clock.Paused && k.Pressed(ReplayBar.FrameBack)) _clock.Seek(-FrameStep);
+            if (_clock.Paused && k.Pressed(ReplayBar.FrameForward)) _clock.Seek(FrameStep);
+            if (k.Pressed(ReplayBar.Faster)) _clock.Faster();
+            if (k.Pressed(ReplayBar.Slower)) _clock.Slower();
+            if (k.Pressed(ReplayBar.Chase)) SetView(ReplayView.Chase);
+            if (k.Pressed(ReplayBar.FirstPerson)) SetView(ReplayView.FirstPerson);
+            if (k.Pressed(ReplayBar.Trajectory)) SetView(ReplayView.Trajectory);
+            if (k.Pressed(ReplayBar.Free)) SetView(ReplayView.Free);
+            if (k.Pressed(ReplayBar.View)) SetView((ReplayView)(((int)_camView + 1) % 4));
+            if (k.Pressed(ReplayBar.Restart)) { _clock.Seek(-_clock.Duration); _clock.Paused = false; _camSnap = true; }
         }
 
         // Throttled text for the HUD and the tab (never built in OnGUI).
@@ -426,7 +461,7 @@ namespace ForestOverlay.Modules
                 _camTailPaused = _clock.Paused;
                 _camTailAtEnd = _clock.AtEnd;
                 _camTail = " / " + Format(_clock.Duration) + "  x" + _clock.Speed.ToString("0.##") +
-                           (_clock.Paused ? (_clock.AtEnd ? "  (end - Space plays again)" : "  paused") : "");
+                           (_clock.Paused ? (_clock.AtEnd ? "  (end - " + PauseKeyName() + " plays again)" : "  paused") : "");
             }
             _camHud = ReplayCamera.Label(_camView) + "  " + ClockText.Clock(_clock.T) + _camTail;
             _barInfo.text = (_watchTake ? "Watching your recording:  " : "Watching the comparison run:  ") + _camHud;

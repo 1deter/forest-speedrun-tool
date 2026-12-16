@@ -175,6 +175,8 @@ namespace ForestOverlay.Modules
             map.Add("tab.runs", KeyCode.None, "Open Runs tab", OpenMyTab);
             map.Add("run.replayCamera", KeyCode.None, "Replay camera on / off (watch the comparison run)", ToggleReplayCamera);
             map.Add("rec.toggle", KeyCode.None, "Recordings: record / done (no spot needed)", ToggleRecording);
+            _replayKeys.Register(map);   // REPLAY and FLY on Settings > KEYS (T-0776)
+            _replayFly.Register(map);
         }
 
         public override void Shutdown()

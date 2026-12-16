@@ -1,5 +1,6 @@
 using ForestOverlay.Core;
 using ForestOverlay.Data;
+using ForestOverlay.Game;
 using UnityEngine;
 
 namespace ForestOverlay.Modules
@@ -32,10 +33,33 @@ namespace ForestOverlay.Modules
         // A recording's keys held at the playhead (T-0344).
         private readonly GUIContent _barKeys = new GUIContent("");
         private readonly KeyTrack.Cache _keysCache = new KeyTrack.Cache();
-        private static readonly GUIContent BarHint = new GUIContent(
-            "Click or drag the timeline to seek. Keys: Space play / pause, Left / Right 1 s (Shift 5 s), " +
-            "Up / Down speed, 1 2 3 4 or V view, R from the start, Esc stops. " +
-            "Free view: W A S D fly, Q / E down / up, hold the right mouse button to look.");
+        // The key line names the bound keys (T-0776): rebuilt when a bind's name changes, not per frame.
+        private readonly GUIContent _barHint = new GUIContent("");
+        private readonly string[] _hintReplay = new string[ReplayBar.KeyCount];
+        private readonly string[] _hintFly = new string[7];
+        private static readonly int[] HintFlyKeys = { FlyKeys.Forward, FlyKeys.Left, FlyKeys.Back, FlyKeys.Right, FlyKeys.Down, FlyKeys.Up, FlyKeys.Look };
+
+        private void SyncBarHint()
+        {
+            bool changed = _barHint.text.Length == 0;
+            for (int i = 0; i < ReplayBar.KeyCount; i++)
+            {
+                string n = _replayKeys.Name(i);
+                if (!ReferenceEquals(n, _hintReplay[i])) { _hintReplay[i] = n; changed = true; }
+            }
+            for (int i = 0; i < HintFlyKeys.Length; i++)
+            {
+                string n = _replayFly.Name(HintFlyKeys[i]);
+                if (!ReferenceEquals(n, _hintFly[i])) { _hintFly[i] = n; changed = true; }
+            }
+            if (changed) _barHint.text = ReplayBar.Hint(_hintReplay, _hintFly);
+        }
+
+        private string PauseKeyName()
+        {
+            string n = _replayKeys.Name(ReplayBar.Pause);
+            return n.Length == 0 ? "-" : n;
+        }
 
         private static readonly Color BarTrack = new Color(1f, 1f, 1f, 0.16f);
         private static readonly Color BarPlayed = new Color(0.35f, 0.75f, 1f, 0.9f);
@@ -100,7 +124,8 @@ namespace ForestOverlay.Modules
             if (v != _camView) SetView(v);
             cy += BarLine + 2f;
 
-            cy += UiText.DrawDim(left, cy, inner, BarHint);
+            SyncBarHint();   // reference checks only: no allocation unless a bind changed
+            cy += UiText.DrawDim(left, cy, inner, _barHint);
             if (e.type == EventType.Repaint) _barH = cy + BarPad - y;
         }
 

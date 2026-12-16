@@ -24,6 +24,8 @@ namespace ForestOverlay.Modules
     //     meanwhile (Game/ZonePreview, the Practice selection).
     //   * Backspace takes back a click, Delete removes the picked
     //     checkpoint, Enter or Esc leaves. The window closes on entering.
+    //   * Every key but Esc and Enter is a bind (T-0776): Settings > KEYS
+    //     ZONE EDITOR, with FLY for the view; the legend shows what is bound.
     //
     // Writes game state (the body held) and edits the segment: practice
     // only, marked; run mode refuses it.
@@ -60,8 +62,26 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _refusedLabel = new GUIContent("");
         private float _refusedUntil;
         private GUIStyle _capStyle, _rowStyle;
-        private static GUIContent[] _caps, _acts;
-        private static float[] _capW;
+        private GUIContent[] _caps, _acts;
+        private float[] _capW;
+        private readonly string[] _capFrom = new string[ZoneEditorLegend.Keys.Length];   // the names the caps were built from
+
+        // The zone editor's binds (Data/KeyModes.Zone), in the order of these constants.
+        private const int KPlace = 0, KUndo = 1, KTurnLeft = 2, KTurnRight = 3, KNext = 4, KPrev = 5, KGrid = 6, KRemove = 7;
+        private readonly ModeKeys _keys = new ModeKeys(
+            new[] { "zone.place", "zone.undo", "zone.turnLeft", "zone.turnRight", "zone.next", "zone.prev", "zone.grid", "zone.remove" },
+            new[] { KeyCode.None, KeyCode.None, KeyCode.LeftShift, KeyCode.None, KeyCode.None, KeyCode.LeftShift, KeyCode.None, KeyCode.None },
+            new[] { KeyCode.Mouse0, KeyCode.Backspace, KeyCode.R, KeyCode.R, KeyCode.Tab, KeyCode.Tab, KeyCode.G, KeyCode.Delete },
+            new[]
+            {
+                "Zone editor: place a corner, then the height", "Zone editor: take back a click",
+                "Zone editor: turn the grid left", "Zone editor: turn the grid right",
+                "Zone editor: next zone", "Zone editor: previous zone",
+                "Zone editor: grid size", "Zone editor: remove the picked checkpoint",
+            });
+        private readonly ModeKeys _fly = FlyKeys.Make();
+        // The legend's rows (ZoneEditorLegend.Keys) by bind: -1 a fixed key (WASD: FLY's, Enter).
+        private static readonly int[] LegendBind = { KPlace, KTurnRight, KGrid, KNext, KUndo, KRemove, -1, -1 };
 
         public bool Active { get { return _active; } }
 
@@ -77,7 +97,14 @@ namespace ForestOverlay.Modules
             Object.DontDestroyOnLoad(_host);
             _cam = _host.AddComponent<FreeCamBehaviour>();
             _cam.Owner = "Zone editor";
+            _cam.KeyHeld = _fly.HeldFn;
             _draw = _host.AddComponent<ZoneEditorDraw>();
+        }
+
+        public override void RegisterHotkeys(HotkeyMap map)
+        {
+            _keys.Register(map);
+            _fly.Register(map);
         }
 
         // --- entering and leaving -------------------------------------------
@@ -142,6 +169,12 @@ namespace ForestOverlay.Modules
 
             bool input = !Host.AnyPanelOpen();
             _cam.InputEnabled = input;
+            if (input)
+            {
+                // The editor owns its keys and flies the view (Data/KeyModes).
+                Host.Hotkeys.HoldMode(KeyModes.Zone);
+                Host.Hotkeys.HoldMode(KeyModes.Fly);
+            }
             Aim();
             if (input) Keys();
             if (!_active) return;   // Keys can leave (Enter, Esc): nothing left to preview
@@ -163,32 +196,34 @@ namespace ForestOverlay.Modules
                 Leave("done");
                 return;
             }
-            if (Input.GetKeyDown(KeyCode.Tab))
+            bool next = _keys.Pressed(KNext), prev = _keys.Pressed(KPrev);
+            if (next || prev)
             {
                 int n = _segment.Checkpoints.Count;
-                _target = Input.GetKey(KeyCode.LeftShift) ? (_target <= -1 ? n + 1 : _target - 1)
-                                                          : (_target >= n + 1 ? -1 : _target + 1);
+                _target = prev ? (_target <= -1 ? n + 1 : _target - 1)
+                               : (_target >= n + 1 ? -1 : _target + 1);
                 _clicks = 0;
                 _helpDirty = true;
             }
-            if (Input.GetKeyDown(KeyCode.G))
+            if (_keys.Pressed(KGrid))
             {
                 _grid = ZoneBuilder.NextGrid(_grid);
                 _helpDirty = true;
             }
-            if (Input.GetKeyDown(KeyCode.R))
+            bool left = _keys.Pressed(KTurnLeft), right = _keys.Pressed(KTurnRight);
+            if (left || right)
             {
-                _gridYaw += Input.GetKey(KeyCode.LeftShift) ? -GridStep : GridStep;
+                _gridYaw += left ? -GridStep : GridStep;
                 _gridYaw = ((_gridYaw % 360f) + 360f) % 360f;
                 _helpDirty = true;
             }
-            if (Input.GetKeyDown(KeyCode.Backspace) && _clicks > 0)
+            if (_keys.Pressed(KUndo) && _clicks > 0)
             {
                 _clicks--;
                 _helpDirty = true;
             }
-            if (Input.GetKeyDown(KeyCode.Delete)) RemoveTarget();
-            if (Input.GetMouseButtonDown(0)) Click();
+            if (_keys.Pressed(KRemove)) RemoveTarget();
+            if (_keys.Pressed(KPlace)) Click();
         }
 
         private void Click()
@@ -313,6 +348,7 @@ namespace ForestOverlay.Modules
                 _helpDirty = false;
             }
             if (_capStyle == null) BuildStyles();
+            SyncCaps();
 
             const float rowH = 26f, gap = 10f, pad = 8f, labelW = 130f;
             int rows = ZoneEditorLegend.Keys.Length;
@@ -372,6 +408,37 @@ namespace ForestOverlay.Modules
             {
                 _caps[i] = new GUIContent(ZoneEditorLegend.Keys[i]);
                 _acts[i] = new GUIContent(ZoneEditorLegend.Actions[i]);
+            }
+        }
+
+        // The caps show the bound keys (T-0776): rebuilt when a bind's name changes (by
+        // reference), not per frame; the WASD row names FLY's four keys.
+        private string _flyF, _flyL, _flyB, _flyR;
+
+        private void SyncCaps()
+        {
+            bool changed = false;
+            int n = ZoneEditorLegend.Keys.Length;
+            for (int i = 0; i < n; i++)
+            {
+                if (LegendBind[i] < 0) continue;
+                string name = _keys.Name(LegendBind[i]);
+                if (ReferenceEquals(name, _capFrom[i])) continue;
+                _capFrom[i] = name;
+                _caps[i].text = ZoneEditorLegend.CapText(name);
+                changed = true;
+            }
+            string f = _fly.Name(FlyKeys.Forward), l = _fly.Name(FlyKeys.Left), b = _fly.Name(FlyKeys.Back), r = _fly.Name(FlyKeys.Right);
+            if (!ReferenceEquals(f, _flyF) || !ReferenceEquals(l, _flyL) || !ReferenceEquals(b, _flyB) || !ReferenceEquals(r, _flyR))
+            {
+                _flyF = f; _flyL = l; _flyB = b; _flyR = r;
+                _caps[ZoneEditorLegend.FlyRow].text = ZoneEditorLegend.FlyCap(f, l, b, r);
+                changed = true;
+            }
+            if (!changed && _capW[n] > 0f) return;
+            _capW[n] = 0f;
+            for (int i = 0; i < n; i++)
+            {
                 _capW[i] = Mathf.Max(34f, _capStyle.CalcSize(_caps[i]).x + 14f);
                 if (_capW[i] > _capW[n]) _capW[n] = _capW[i];
             }

@@ -97,6 +97,9 @@ namespace ForestOverlay.Tests
         [InlineData("dump.write", false, KeyPage.None)]        // the Developer tab's
         [InlineData("debug.trajectory", false, KeyPage.None)]  // beside its switch
         [InlineData("live.stop", false, KeyPage.Other)]        // a new key is never hidden
+        [InlineData("zone.place", true, KeyPage.ZoneEditor)]   // the modes' groups (T-0776)
+        [InlineData("replay.restart", true, KeyPage.Replay)]
+        [InlineData("fly.look", true, KeyPage.Fly)]
         public void EveryKeyHasItsGroup(string id, bool practice, int group)
         {
             Assert.Equal(group, KeyPage.Of(id, practice));
@@ -110,7 +113,7 @@ namespace ForestOverlay.Tests
                 int[] l = practice ? KeyPage.LeftPractice : KeyPage.LeftRunFile, r = practice ? KeyPage.RightPractice : KeyPage.RightRunFile;
                 for (int g = 0; g < KeyPage.Headings.Length; g++)
                 {
-                    if (!practice && (g == KeyPage.PracticeRuns || g == KeyPage.Paint)) continue;
+                    if (!practice && (g == KeyPage.PracticeRuns || g == KeyPage.Paint || g >= KeyPage.ZoneEditor)) continue;   // the practice file's
                     if (practice && g == KeyPage.Runs) continue;
                     Assert.Equal(1, System.Array.FindAll(l, x => x == g).Length + System.Array.FindAll(r, x => x == g).Length);
                 }
@@ -126,6 +129,9 @@ namespace ForestOverlay.Tests
             Assert.Equal("Undo split", KeyPage.Label("timer.free.undoSplit", "Free timer: undo split"));
             Assert.Equal("Show / hide", KeyPage.Label("run.showTimer", "Show / hide the timer"));
             Assert.Equal("Something new", KeyPage.Label("x.y", "Something new"));
+            Assert.Equal("Remove zone", KeyPage.Label("zone.remove", "Zone editor: remove the picked checkpoint"));
+            Assert.Equal("From the start", KeyPage.Label("replay.restart", "Replay: from the start"));
+            Assert.Equal("Look", KeyPage.Label("fly.look", "Fly: hold to look"));
         }
 
         [Theory]

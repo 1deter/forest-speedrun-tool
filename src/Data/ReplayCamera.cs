@@ -545,6 +545,26 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public static class ReplayBar
     {
+        // The replay's binds in the order Hint takes their names (T-0776; PracticeRunModule.Camera's K* constants).
+        public const int Pause = 0, Back = 1, Forward = 2, Back5 = 3, Forward5 = 4, FrameBack = 5, FrameForward = 6,
+                         Slower = 7, Faster = 8, View = 9, Chase = 10, FirstPerson = 11, Trajectory = 12, Free = 13, Restart = 14;
+        public const int KeyCount = 15;
+
+        /// The bar's key line from the bound keys' names (`replay` by the constants above;
+        /// `fly`: forward, left, back, right, down, up, look); "-" for an unbound key.
+        public static string Hint(string[] replay, string[] fly)
+        {
+            return "Click or drag the timeline to seek. Keys: " + K(replay[Pause]) + " play / pause, " +
+                   K(replay[Back]) + " / " + K(replay[Forward]) + " 1 s (" + K(replay[Back5]) + " / " + K(replay[Forward5]) + " 5 s), " +
+                   K(replay[Faster]) + " / " + K(replay[Slower]) + " speed, " +
+                   K(replay[Chase]) + " " + K(replay[FirstPerson]) + " " + K(replay[Trajectory]) + " " + K(replay[Free]) +
+                   " or " + K(replay[View]) + " view, " + K(replay[Restart]) + " from the start, Esc stops. " +
+                   "Free view: " + K(fly[0]) + " " + K(fly[1]) + " " + K(fly[2]) + " " + K(fly[3]) + " fly, " +
+                   K(fly[4]) + " / " + K(fly[5]) + " down / up, hold " + K(fly[6]) + " to look.";
+        }
+
+        private static string K(string name) { return string.IsNullOrEmpty(name) ? "-" : name; }
+
         /// Where x sits along a track from `left`, `width` wide: 0 to 1.
         public static float Fraction(float x, float left, float width)
         {

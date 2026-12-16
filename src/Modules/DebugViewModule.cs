@@ -136,8 +136,10 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TrajectoryLockedHud = new GUIContent(
             "Blank during a run: run mode locks the trajectory preview.");
 #if DEV
-        private SettingsModule _settings;   // the trajectory key's row (DrawExperimental)
+        private SettingsModule _settingsDev;   // the trajectory key's row (DrawExperimental)
 #endif
+        private SettingsModule _settings;      // the freecam key's cap (Views)
+        private readonly ModeKeys _fly = FlyKeys.Make();
 
 #if DEV
         private AreaKeeper _areas;   // the aerial capture's moves
@@ -158,6 +160,7 @@ namespace ForestOverlay.Modules
 
             _draw = _host.AddComponent<DebugDrawBehaviour>();
             _freeCam = _host.AddComponent<FreeCamBehaviour>();
+            _freeCam.KeyHeld = _fly.HeldFn;
 #if DEV
             _aerial = _host.AddComponent<AerialCapture>();
 #endif
@@ -272,6 +275,7 @@ namespace ForestOverlay.Modules
             // not rebound yet would get both.
             map.Add("tab.debugview", KeyCode.None, "Open Views tab", OpenMyTab);
             map.Add("debug.freecam", KeyCode.KeypadMultiply, "Toggle freecam", ToggleFreeCam);
+            _fly.Register(map);   // FLY on Settings > KEYS (T-0776)
 #if DEV
             // The trajectory preview: Developer tab, Dev build only until rebuilt (author, 2026-12-04).
             map.Add("debug.trajectory", KeyCode.None, "Toggle trajectory preview", ToggleTrajectory);
@@ -298,6 +302,8 @@ namespace ForestOverlay.Modules
             aerial = _aerial.Running;
 #endif
             _freeCam.InputEnabled = (Host == null || !Host.AnyPanelOpen()) && !aerial;
+            // Flying owns its keys meanwhile (Data/KeyModes).
+            if (_freeCamOn && _freeCam.InputEnabled && Host != null) Host.Hotkeys.HoldMode(KeyModes.Fly);
 
             if (_draw != null)
             {
@@ -694,8 +700,8 @@ namespace ForestOverlay.Modules
             if (traj != _trajectoryOn) ToggleTrajectory();
             y += Row;
             // Its key, rebound here beside the switch (T-0322).
-            if (_settings == null) _settings = Host.Find<SettingsModule>();
-            if (_settings != null) y = _settings.DrawKeyRow(y, w, "debug.trajectory");
+            if (_settingsDev == null) _settingsDev = Host.Find<SettingsModule>();
+            if (_settingsDev != null) y = _settingsDev.DrawKeyRow(y, w, "debug.trajectory");
             if (_trajectoryLocked) y += UiText.Draw(30, y, w - 42, TrajectoryLockedText);
             y += UiText.Draw(30, y, w - 42, _trajectoryStatus);
             if (_trajectory.Show)

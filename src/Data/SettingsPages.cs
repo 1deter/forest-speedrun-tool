@@ -25,17 +25,25 @@ namespace ForestOverlay.Data
     /// Settings > KEYS: the runner's keys in groups, two columns.
     public static class KeyPage
     {
-        public const int None = -1, Runs = 0, Timer = 1, Overlay = 2, Tabs = 3, PracticeRuns = 4, Paint = 5, Other = 6;
+        public const int None = -1, Runs = 0, Timer = 1, Overlay = 2, Tabs = 3, PracticeRuns = 4, Paint = 5, Other = 6,
+                         ZoneEditor = 7, Replay = 8, Fly = 9;
 
-        public static readonly string[] Headings = { "RUNS", "TIMER", "OVERLAY", "OVERLAY TABS", "PRACTICE AND RUNS", "PAINT", "OTHER" };
+        public static readonly string[] Headings =
+        {
+            "RUNS", "TIMER", "OVERLAY", "OVERLAY TABS", "PRACTICE AND RUNS", "PAINT", "OTHER",
+            "ZONE EDITOR", "REPLAY", "FLY",
+        };
 
         /// Top to bottom: the left column, then the right.
         public static readonly int[] LeftRunFile = { Runs, Timer };
         public static readonly int[] RightRunFile = { Overlay, Tabs, Other };
         /// With the practice file the practice and run keys are one group
-        /// (the author's direction: runs merge into practice).
-        public static readonly int[] LeftPractice = { PracticeRuns, Paint };
-        public static readonly int[] RightPractice = { Timer, Overlay, Tabs, Other };
+        /// (the author's direction: runs merge into practice); the modes' keys
+        /// (T-0776: PAINT, ZONE EDITOR, REPLAY, FLY) take the right column
+        /// (mock T-0712-settings screen PRACTICE FILE: SCROLLED). HOLD TO
+        /// RESTART OR ABORT sits right under PRACTICE AND RUNS.
+        public static readonly int[] LeftPractice = { PracticeRuns, Timer, Overlay, Tabs, Other };
+        public static readonly int[] RightPractice = { Paint, ZoneEditor, Replay, Fly };
 
         /// The group of a key by its hotkey id; None for the developer keys
         /// (the Developer tab's) and a key drawn beside its switch.
@@ -43,6 +51,12 @@ namespace ForestOverlay.Data
         {
             if (string.IsNullOrEmpty(id)) return Other;
             if (KeyGroups.IsDeveloper(id) || KeyGroups.BesideSwitch(id)) return None;
+            switch (KeyModes.Of(id))
+            {
+                case KeyModes.Zone: return ZoneEditor;
+                case KeyModes.Replay: return Replay;
+                case KeyModes.Fly: return Fly;
+            }
             if (id.StartsWith("paint.", StringComparison.Ordinal)) return practice ? Paint : Other;
             if (id.StartsWith("timer.", StringComparison.Ordinal) || id == "run.showTimer") return Timer;
             if (id.StartsWith("run.", StringComparison.Ordinal) || id.StartsWith("practice.", StringComparison.Ordinal)
@@ -61,6 +75,10 @@ namespace ForestOverlay.Data
             "practice.goToSpot", "practice.saveSpot", "rec.toggle", "debug.freecam",
             "paint.paint", "paint.erase", "paint.undo",
             "panel.main", "ui.toggleAll", "ui.toggleInfo", "panel.search",
+            "zone.place", "zone.undo", "zone.turnLeft", "zone.turnRight", "zone.next", "zone.prev", "zone.grid", "zone.remove",
+            "replay.pause", "replay.back", "replay.forward", "replay.back5", "replay.forward5", "replay.frameBack", "replay.frameForward",
+            "replay.slower", "replay.faster", "replay.view", "replay.chase", "replay.firstPerson", "replay.trajectory", "replay.free", "replay.restart",
+            "fly.forward", "fly.back", "fly.left", "fly.right", "fly.down", "fly.up", "fly.fast", "fly.slow", "fly.look",
         };
         private static readonly string[] LabelTexts =
         {
@@ -70,6 +88,10 @@ namespace ForestOverlay.Data
             "Restart", "Save spot here", "Record / done", "Freecam",
             "Paint", "Erase", "Undo",
             "Open Forest Overlay", "Hide / show the HUD", "Hide / show the values", "Search",
+            "Place", "Undo click", "Turn grid left", "Turn grid right", "Next zone", "Previous zone", "Grid size", "Remove zone",
+            "Pause", "Back 1 s", "Forward 1 s", "Back 5 s", "Forward 5 s", "Back a frame", "Forward a frame",
+            "Slower", "Faster", "View", "Chase view", "First person view", "Trajectory view", "Free view", "From the start",
+            "Forward", "Back", "Left", "Right", "Down", "Up", "Fast", "Slow", "Look",
         };
 
         /// The row's words: short, a key's description otherwise; an

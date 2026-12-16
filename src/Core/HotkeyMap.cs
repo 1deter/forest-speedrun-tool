@@ -29,6 +29,9 @@ namespace ForestOverlay.Core
             public string Id;
             public string Description;
             public Action Action;
+            /// The mode that reads it (Data/KeyModes, by the id's prefix, T-0776):
+            /// Global binds are dispatched; a mode's are read by its module.
+            public int Mode;
             /// The bind's config text (Data/KeyChord): "F2", or "LeftShift + Backslash"
             /// with a held key (T-0777). A string since T-0777; the KeyCode values
             /// written before read as single keys.
@@ -205,6 +208,7 @@ namespace ForestOverlay.Core
             b.Action = action;
             b.Default = defaultKey;
             b.DefaultHeld = defaultKey == KeyCode.None ? KeyCode.None : defaultHeld;
+            b.Mode = KeyModes.Of(id);
 
             if (_config != null)
             {
@@ -229,20 +233,41 @@ namespace ForestOverlay.Core
         }
 
         // Every bind's key and held key as ints for Data/KeyChord.Fires, refilled per check (no allocation
-        // once the arrays fit).
-        private int[] _keys = new int[0], _helds = new int[0];
+        // once the arrays fit). Only the binds read together with the asking one's mode count
+        // (Data/KeyModes.Together); the rest read as none.
+        private int[] _keys = new int[0], _helds = new int[0], _allKeys = new int[0], _modes = new int[0];
         private static readonly Func<int, bool> KeyDown = IsKeyDown;
         private static bool IsKeyDown(int code) { return Input.GetKey((KeyCode)code); }
 
-        private void FillKeys()
+        private void FillKeys(int mode)
         {
             int n = _bindings.Count;
-            if (_keys.Length != n) { _keys = new int[n]; _helds = new int[n]; }
+            if (_keys.Length != n) { _keys = new int[n]; _helds = new int[n]; _allKeys = new int[n]; _modes = new int[n]; }
             for (int i = 0; i < n; i++)
             {
-                _keys[i] = (int)_bindings[i].Key;
-                _helds[i] = (int)_bindings[i].Held;
+                Binding b = _bindings[i];
+                _modes[i] = b.Mode;
+                _allKeys[i] = (int)b.Key;
+                bool with = KeyModes.Together(mode, b.Mode);
+                _keys[i] = with ? _allKeys[i] : 0;
+                _helds[i] = with ? (int)b.Held : 0;
             }
+        }
+
+        // A mode is open while its module re-asserts it each frame (a frame stamp, as HoldCapture:
+        // it lapses by itself). Meanwhile a global bind on a key the mode reads does not fire.
+        private readonly int[] _modeFrame = new int[KeyModes.Count];
+        private readonly bool[] _modeOpen = new bool[KeyModes.Count];
+
+        /// The mode's keys are being read this frame (the zone editor, the replay, flying).
+        public void HoldMode(int mode)
+        {
+            if (mode > KeyModes.Global && mode < KeyModes.Count) _modeFrame[mode] = Time.frameCount;
+        }
+
+        public bool ModeOpen(int mode)
+        {
+            return mode > KeyModes.Global && mode < KeyModes.Count && _modeFrame[mode] > 0 && Time.frameCount - _modeFrame[mode] <= 1;
         }
 
         // A pair only with its held key down; a single key not while a pair on it has its held key down.
@@ -255,7 +280,7 @@ namespace ForestOverlay.Core
         {
             int i = _bindings.IndexOf(b);
             if (i < 0) return b.Held == KeyCode.None || KeyChord.HeldDown((int)b.Held, KeyDown);
-            FillKeys();
+            FillKeys(b.Mode);
             return HeldFits(i);
         }
 
@@ -292,14 +317,18 @@ namespace ForestOverlay.Core
                 return;
             }
 
-            FillKeys();
+            FillKeys(KeyModes.Global);
+            for (int m = 0; m < KeyModes.Count; m++) _modeOpen[m] = ModeOpen(m);
             float dt = Time.unscaledDeltaTime;
             for (int i = 0; i < _bindings.Count; i++)
             {
                 Binding b = _bindings[i];
+                if (b.Mode != KeyModes.Global) continue;   // read by its mode's module (T-0776)
                 KeyCode key = (KeyCode)_keys[i];
                 if (key == KeyCode.None) { if (b.Hold != null) b.Hold.Cancel(); continue; }
                 if (key == _swallowed) { if (b.Hold != null) b.Hold.Cancel(); continue; }
+                // An open mode owns its keys (ui-pass round 5): R rewinds a replay, it does not restart.
+                if (KeyModes.Owned(_keys[i], _allKeys, _modes, _bindings.Count, _modeOpen)) { if (b.Hold != null) b.Hold.Cancel(); continue; }
                 bool allowed = Data.HotkeyGate.Allows(b.Id, windowOpen, typing, Data.HotkeyGate.TypesText(_keys[i]));
                 if (b.Hold != null)
                 {
@@ -349,29 +378,33 @@ namespace ForestOverlay.Core
             }
         }
 
-        /// Returns the binding that already uses this key (alone or as a pair's key),
-        /// if any. Used to warn about a clash rather than silently creating one.
+        /// Returns the global binding that already uses this key (alone or as a pair's key),
+        /// if any. Used to warn about a clash rather than silently creating one (a mode's
+        /// keys are read only while the game's input is held, T-0776).
         public Binding Conflict(KeyCode key, Binding ignoring)
         {
             if (key == KeyCode.None) return null;
 
             for (int i = 0; i < _bindings.Count; i++)
             {
-                if (_bindings[i] == ignoring) continue;
+                if (_bindings[i] == ignoring || _bindings[i].Mode != KeyModes.Global) continue;
                 if (_bindings[i].Key == key) return _bindings[i];
             }
             return null;
         }
 
-        /// The binding on exactly this bind (the same held key, either side, and key), if any.
+        /// The binding on exactly this bind (the same held key, either side, and key), if any,
+        /// among the binds read together with `ignoring`'s mode (Data/KeyModes: a mode key
+        /// never clashes with a global one or another mode's, flying aside).
         public Binding Conflict(KeyCode held, KeyCode key, Binding ignoring)
         {
             if (key == KeyCode.None) return null;
+            int mode = ignoring != null ? ignoring.Mode : KeyModes.Global;
             int code = KeyChord.ClashCode((int)held, (int)key);
             for (int i = 0; i < _bindings.Count; i++)
             {
                 Binding b = _bindings[i];
-                if (b == ignoring) continue;
+                if (b == ignoring || !KeyModes.Together(mode, b.Mode)) continue;
                 if (KeyChord.ClashCode((int)b.Held, (int)b.Key) == code) return b;
             }
             return null;

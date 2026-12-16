@@ -35,6 +35,19 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void CapsShowTheBoundKeyInTheLegendsShortWords()
+        {
+            Assert.Equal("LMB", ZoneEditorLegend.CapText("Left mouse"));
+            Assert.Equal("Del", ZoneEditorLegend.CapText("Delete"));
+            Assert.Equal("Shift + Tab", ZoneEditorLegend.CapText("Shift + Tab"));
+            Assert.Equal("-", ZoneEditorLegend.CapText(""));
+            Assert.Equal("WASD", ZoneEditorLegend.Keys[ZoneEditorLegend.FlyRow]);
+            Assert.Equal("WASD", ZoneEditorLegend.FlyCap("W", "A", "S", "D"));
+            Assert.Equal("ESDF", ZoneEditorLegend.FlyCap("E", "S", "D", "F"));
+            Assert.Equal("Up Left Down Right", ZoneEditorLegend.FlyCap("Up", "Left", "Down", "Right"));
+        }
+
+        [Fact]
         public void StatusShowsTargetGridAndTurn()
         {
             Assert.Equal("Start  |  Grid 0.5 m  |  Turn 15 deg", ZoneEditorLegend.Status(-1, 0, 0.5f, 15f));

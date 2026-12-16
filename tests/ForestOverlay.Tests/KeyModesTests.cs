@@ -1,0 +1,81 @@
+using ForestOverlay.Data;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    // T-0776: a mode owns its keys while it is open (Data/KeyModes).
+    public class KeyModesTests
+    {
+        [Theory]
+        [InlineData("zone.place", KeyModes.Zone)]
+        [InlineData("replay.pause", KeyModes.Replay)]
+        [InlineData("fly.up", KeyModes.Fly)]
+        [InlineData("paint.undo", KeyModes.Global)]   // paint reads beside the global keys
+        [InlineData("practice.goToSpot", KeyModes.Global)]
+        [InlineData("zone", KeyModes.Global)]
+        [InlineData("", KeyModes.Global)]
+        [InlineData(null, KeyModes.Global)]
+        public void ABindsModeIsItsIdsPrefix(string id, int mode)
+        {
+            Assert.Equal(mode, KeyModes.Of(id));
+            Assert.Equal(mode != KeyModes.Global, KeyModes.IsMode(id));
+        }
+
+        [Fact]
+        public void ModesReadTogetherAreTheSameModeOrFlyingInsideOne()
+        {
+            Assert.True(KeyModes.Together(KeyModes.Global, KeyModes.Global));
+            Assert.True(KeyModes.Together(KeyModes.Replay, KeyModes.Replay));
+            Assert.True(KeyModes.Together(KeyModes.Zone, KeyModes.Fly));
+            Assert.True(KeyModes.Together(KeyModes.Fly, KeyModes.Replay));
+            Assert.False(KeyModes.Together(KeyModes.Zone, KeyModes.Replay));
+            Assert.False(KeyModes.Together(KeyModes.Global, KeyModes.Replay));
+            Assert.False(KeyModes.Together(KeyModes.Fly, KeyModes.Global));
+        }
+
+        [Fact]
+        public void TheSameKeyInTwoModesOrInAModeAndPlayIsNoClash()
+        {
+            // R: restart in play, rewind in a replay, turn the grid in the zone editor.
+            int[] keys = { 82, 82, 82, 82 };
+            int[] modes = { KeyModes.Global, KeyModes.Replay, KeyModes.Zone, KeyModes.Global };
+            Assert.Equal(new[] { true, false, false, true }, KeyModes.Flags(keys, modes));
+        }
+
+        [Fact]
+        public void AFlyKeyClashesWithTheZoneEditorAndTheReplayNotWithPlay()
+        {
+            int[] keys = { 119, 119, 119, 119, 0, 0 };
+            int[] modes = { KeyModes.Fly, KeyModes.Zone, KeyModes.Replay, KeyModes.Global, KeyModes.Fly, KeyModes.Fly };
+            Assert.Equal(new[] { true, true, true, false, false, false }, KeyModes.Flags(keys, modes));
+            Assert.Empty(KeyModes.Flags(new int[0], new int[0]));
+        }
+
+        [Fact]
+        public void AnOpenModeHoldsOffTheGlobalKeysItReads()
+        {
+            int[] keys = { 273, 32, 82 };   // replay faster Up, replay pause Space, zone turn R
+            int[] modes = { KeyModes.Replay, KeyModes.Replay, KeyModes.Zone };
+            bool[] open = new bool[KeyModes.Count];
+            Assert.False(KeyModes.Owned(273, keys, modes, 3, open));   // nothing open: the finish screen's Up scrolls
+
+            open[KeyModes.Replay] = true;
+            Assert.True(KeyModes.Owned(273, keys, modes, 3, open));
+            Assert.True(KeyModes.Owned(32, keys, modes, 3, open));
+            Assert.False(KeyModes.Owned(82, keys, modes, 3, open));    // the zone editor is closed
+            Assert.False(KeyModes.Owned(0, keys, modes, 3, open));
+
+            open[KeyModes.Zone] = true;
+            Assert.True(KeyModes.Owned(82, keys, modes, 3, open));
+        }
+
+        [Fact]
+        public void GlobalBindsNeverHoldEachOtherOff()
+        {
+            int[] keys = { 290 };
+            int[] modes = { KeyModes.Global };
+            bool[] open = { true, true, true, true };
+            Assert.False(KeyModes.Owned(290, keys, modes, 1, open));
+        }
+    }
+}

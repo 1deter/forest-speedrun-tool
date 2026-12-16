@@ -510,6 +510,29 @@ namespace ForestOverlay.Game
     // Mouse look reads Input.GetAxis("Mouse X"/"Mouse Y"), which keeps
     // working while the hardware cursor is locked.
     // ------------------------------------------------------------------
+    /// The FLY keys (T-0776, Settings > KEYS): read by whichever view flies
+    /// (freecam, the zone editor, the replay's free view); each of those
+    /// modules registers them (shared, Core/ModeKeys) and hands its
+    /// FreeCamBehaviour the reader.
+    public static class FlyKeys
+    {
+        public const int Forward = 0, Back = 1, Left = 2, Right = 3, Down = 4, Up = 5, Fast = 6, Slow = 7, Look = 8;
+
+        private static readonly string[] Ids =
+            { "fly.forward", "fly.back", "fly.left", "fly.right", "fly.down", "fly.up", "fly.fast", "fly.slow", "fly.look" };
+        private static readonly KeyCode[] Keys =
+            { KeyCode.W, KeyCode.S, KeyCode.A, KeyCode.D, KeyCode.Q, KeyCode.E, KeyCode.LeftShift, KeyCode.LeftControl, KeyCode.Mouse1 };
+        private static readonly KeyCode[] NoHeld = new KeyCode[9];
+        private static readonly string[] Descriptions =
+        {
+            "Fly: forward", "Fly: back", "Fly: left", "Fly: right", "Fly: down", "Fly: up",
+            "Fly: fast (hold)", "Fly: slow (hold)", "Fly: hold to look (the replay's free view)",
+        };
+
+        /// A module's own reader of the fly keys; Register it in RegisterHotkeys.
+        public static ModeKeys Make() { return new ModeKeys(Ids, NoHeld, Keys, Descriptions); }
+    }
+
     public sealed class FreeCamBehaviour : MonoBehaviour
     {
         public float Speed = 12f;
@@ -659,6 +682,28 @@ namespace ForestOverlay.Game
             return child.GetComponent<Renderer>() != null && child.GetComponent<Collider>() == null;
         }
 
+        /// The FLY keys' reader (FlyKeys index -> held; Core/ModeKeys.HeldFn), set by the
+        /// module that flies this view; null reads the default keys.
+        public Func<int, bool> KeyHeld;
+
+        private bool Key(int i)
+        {
+            if (KeyHeld != null) return KeyHeld(i);
+            switch (i)
+            {
+                case FlyKeys.Forward: return Input.GetKey(KeyCode.W);
+                case FlyKeys.Back: return Input.GetKey(KeyCode.S);
+                case FlyKeys.Left: return Input.GetKey(KeyCode.A);
+                case FlyKeys.Right: return Input.GetKey(KeyCode.D);
+                case FlyKeys.Down: return Input.GetKey(KeyCode.Q);
+                case FlyKeys.Up: return Input.GetKey(KeyCode.E);
+                case FlyKeys.Fast: return Input.GetKey(KeyCode.LeftShift);
+                case FlyKeys.Slow: return Input.GetKey(KeyCode.LeftControl);
+                case FlyKeys.Look: return Input.GetMouseButton(1);
+            }
+            return false;
+        }
+
         private void Update()
         {
             try
@@ -666,7 +711,7 @@ namespace ForestOverlay.Game
                 if (_camera == null) return;
                 if (!InputEnabled) return;
 
-                if (!LookOnRightMouse || Input.GetMouseButton(1))
+                if (!LookOnRightMouse || Key(FlyKeys.Look))
                 {
                     _yaw += Input.GetAxis("Mouse X") * LookSensitivity;
                     _pitch -= Input.GetAxis("Mouse Y") * LookSensitivity;
@@ -674,20 +719,20 @@ namespace ForestOverlay.Game
                 }
 
                 float speed = Speed;
-                if (Input.GetKey(KeyCode.LeftShift)) speed *= FastMultiplier;
-                if (Input.GetKey(KeyCode.LeftControl)) speed *= SlowMultiplier;
+                if (Key(FlyKeys.Fast)) speed *= FastMultiplier;
+                if (Key(FlyKeys.Slow)) speed *= SlowMultiplier;
 
                 Quaternion rot = Quaternion.Euler(_pitch, _yaw, 0f);
                 Vector3 forward = rot * Vector3.forward;
                 Vector3 right = rot * Vector3.right;
 
                 Vector3 move = Vector3.zero;
-                if (Input.GetKey(KeyCode.W)) move += forward;
-                if (Input.GetKey(KeyCode.S)) move -= forward;
-                if (Input.GetKey(KeyCode.D)) move += right;
-                if (Input.GetKey(KeyCode.A)) move -= right;
-                if (Input.GetKey(KeyCode.E)) move += Vector3.up;
-                if (Input.GetKey(KeyCode.Q)) move -= Vector3.up;
+                if (Key(FlyKeys.Forward)) move += forward;
+                if (Key(FlyKeys.Back)) move -= forward;
+                if (Key(FlyKeys.Right)) move += right;
+                if (Key(FlyKeys.Left)) move -= right;
+                if (Key(FlyKeys.Up)) move += Vector3.up;
+                if (Key(FlyKeys.Down)) move -= Vector3.up;
 
                 _pos += move.normalized * speed * Time.unscaledDeltaTime;
             }

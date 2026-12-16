@@ -17,6 +17,34 @@ namespace ForestOverlay.Data
         public static readonly string[] Keys = { "LMB", "R", "G", "Tab", "Backspace", "Del", "WASD", "Enter" };
         public static readonly string[] Actions = { "", "Turn grid", "Grid size", "Next zone", "Undo click", "Delete zone", "Fly", "Done" };
 
+        /// The WASD row: FLY's four move keys (T-0776).
+        public const int FlyRow = 6;
+
+        /// A bind's name on its cap (T-0776: the caps show the bound keys):
+        /// the short names the legend always had for the mouse and Delete;
+        /// "-" when unbound.
+        public static string CapText(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return "-";
+            switch (name)
+            {
+                case "Left mouse": return "LMB";
+                case "Right mouse": return "RMB";
+                case "Middle mouse": return "MMB";
+                case "Delete": return "Del";
+            }
+            return name;
+        }
+
+        /// The fly row's cap from FLY's forward, left, back and right keys: one
+        /// letter each run together ("WASD"), else the names apart.
+        public static string FlyCap(string forward, string left, string back, string right)
+        {
+            string f = CapText(forward), l = CapText(left), b = CapText(back), r = CapText(right);
+            if (f.Length == 1 && l.Length == 1 && b.Length == 1 && r.Length == 1) return f + l + b + r;
+            return f + " " + l + " " + b + " " + r;
+        }
+
         /// What the left click does after <paramref name="clicks"/> clicks.
         public static string ClickAction(int clicks)
         {
