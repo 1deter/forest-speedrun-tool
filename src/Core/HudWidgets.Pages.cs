@@ -21,14 +21,15 @@ namespace ForestOverlay.Core
     //   own page: its place (the column, free, or a row in the timer,
     //   T-0338), the text before / after it, its size when free, its trend
     //   colour with the practice file (T-0023).
-    // - The profile row opens the profiles and New / Duplicate / Rename /
-    //   Delete / Reset (Sure? on Delete and Reset; HudWidgets.Profiles).
+    // - The profile row opens in place into the other profiles (T-0774);
+    //   NEW / DUPLICATE / RENAME / RESET / DELETE sit apart under it as bare
+    //   capitals (SURE? on DELETE and RESET; HudWidgets.Profiles).
     // - The list moves to the other side when the picked element is under
     //   it (MainWindowModule reads PickedRect; EditHudLayout.ListOnRight).
     // ------------------------------------------------------------------
     public sealed partial class HudWidgets
     {
-        private enum Page { List, Element, Values, Value, Profile }
+        private enum Page { List, Element, Values, Value }
 
         private Page _page = Page.List;
         private IHudElement _picked;
@@ -133,7 +134,6 @@ namespace ForestOverlay.Core
         private static readonly GUIContent TextAfterText = new GUIContent("Text after");
         private static readonly GUIContent SizeText = new GUIContent("Size");
         private static readonly GUIContent TrendRowText = new GUIContent(" Trend colour");
-        private static readonly GUIContent ResetRowText = new GUIContent("Reset to a new profile");
         private static readonly GUIContent ProfilesHead = new GUIContent("PROFILES");
         private GUIContent[] _toggleNames;
         private GUIContent[] _descriptions;
@@ -170,7 +170,6 @@ namespace ForestOverlay.Core
                     case Page.Element: y = DrawElement(y, cw); break;
                     case Page.Values: y = DrawValues(y, cw, settings, host); break;
                     case Page.Value: y = DrawValue(y, cw, settings, host); break;
-                    case Page.Profile: y = DrawProfilePage(y, cw); break;
                     default: y = DrawList(y, cw, settings, out done); break;
                 }
             }
@@ -210,10 +209,9 @@ namespace ForestOverlay.Core
             if (PracticePack.Loaded)
             {
                 if (!_scannedForEdit) { _scannedForEdit = true; ScanNames(); }
-                bool none;
-                if (EditRows.Link(ref y, w, -1, ProfileRowText, _activeText, false, out none)) GoTo(Page.Profile);
+                y = DrawProfileRow(y, w);
             }
-            if (Time.unscaledTime <= _resetDoneUntil) y += UiText.Draw(0f, y, w, _resetDoneNote, UiKit.HintStyle) + 2f;
+            else if (Time.unscaledTime <= _resetDoneUntil) y += UiText.Draw(0f, y, w, _resetDoneNote, UiKit.HintStyle) + 2f;
             y += 6f;
             if (UiKit.PrimaryButton(new Rect(w - 100f, y, 100f, 28f), DoneText)) done = true;
             y += 36f;
@@ -477,18 +475,26 @@ namespace ForestOverlay.Core
 
         // --- the profile ----------------------------------------------------------------
 
-        private float DrawProfilePage(float y, float w)
+        // The profile row (T-0774; mock T-0712-edithud.html profile): the row opens in place
+        // into the other profiles, picking one switches; what is done to a profile sits apart
+        // under it as bare capitals (DELETE grey while one profile is left; DELETE and RESET
+        // ask SURE? first). RENAME types the new name in that row's place.
+        private float DrawProfileRow(float y, float w)
         {
-            if (EditRows.Title(ref y, w, ProfileRowText, true)) { _renaming = false; GoTo(Page.List); return y; }
-            const float h = 28f;
-            for (int i = 0; i < _names.Count; i++)
-            {
-                bool active = string.Equals(_names[i], _activeCfg.Value, StringComparison.Ordinal);
-                if (UiKit.Toggle(new Rect(0f, y, w, h), active, _nameTexts[i], GUI.skin.button) && !active)
-                    SwitchTo(_names[i]);
-                y += h + 2f;
-            }
-            y += 8f;
+            const float h = EditRows.LinkH - 4f;
+            Color was = GUI.color;
+            Color lt = _profileDd.LabelTint(was);
+            GUI.color = new Color(lt.r, lt.g, lt.b, was.a);
+            WinPx.Label(new Rect(6f, y, w * 0.4f, h), ProfileRowText, EditRows.Label);
+            GUI.color = was;
+            int active = _names.IndexOf(_activeCfg.Value);
+            _profileDd.Configure(false);
+            _profileDd.SetItems(_profileItems);
+            _profileDd.MaxWidth = w * 0.55f;
+            if (_renaming) _profileDd.Close();
+            int p = _profileDd.Draw(new Rect(6f, y, w - 6f, h), active, _activeCfg.Value);
+            if (p >= 0 && p < _names.Count && p != active) SwitchTo(_names[p]);
+            y += _profileDd.Height + 4f;
 
             if (_renaming)
             {
@@ -503,7 +509,7 @@ namespace ForestOverlay.Core
             {
                 const float bw = 64f;
                 GUI.SetNextControlName(RenameControl);
-                _renameText = WinPx.TextField(new Rect(0f, y, w, 24f), _renameText, HudProfileNames.MaxLength);
+                _renameText = WinPx.TextField(new Rect(6f, y, w - 6f, 24f), _renameText, HudProfileNames.MaxLength);
                 if (_focusRename) { _focusRename = false; GUI.FocusControl(RenameControl); }
                 y += 28f;
                 if (UiKit.PrimaryButton(new Rect(w - bw * 2f - 4f, y, bw, 24f), OkText)) ConfirmRename();
@@ -513,29 +519,40 @@ namespace ForestOverlay.Core
                 return y;
             }
 
-            // What today's buttons do, one row each; Delete and Reset ask Sure? first.
-            if (ActionRow(ref y, w, NewText, NewTip, true)) NewProfile();
-            if (ActionRow(ref y, w, DuplicateText, DuplicateTip, true)) DuplicateProfile();
-            if (ActionRow(ref y, w, RenameText, null, true)) OpenRename();
+            // the actions, bare capitals in a row (wrapping on a narrow list)
             bool delArmed = Time.unscaledTime <= _deleteArmedUntil;
-            if (ActionRow(ref y, w, delArmed ? DeleteSureText : DeleteText, DeleteTip, _names.Count > 1)) DeleteProfile();
             bool resetArmed = Time.unscaledTime <= _resetArmedUntil;
-            if (ActionRow(ref y, w, resetArmed ? ResetSureText : ResetRowText, ResetTip, true)) ResetProfile();
+            float x = 6f;
+            if (Act(ref x, ref y, w, NewText, NewTip, true)) NewProfile();
+            if (Act(ref x, ref y, w, DuplicateText, DuplicateTip, true)) DuplicateProfile();
+            if (Act(ref x, ref y, w, RenameText, null, true)) OpenRename();
+            if (Act(ref x, ref y, w, resetArmed ? ResetSureText : ResetWord, ResetTip, true)) ResetProfile();
+            if (Act(ref x, ref y, w, delArmed ? DeleteSureText : DeleteText, DeleteTip, _names.Count > 1)) DeleteProfile();
+            y += ActH + 4f;
             if (resetArmed) y += UiText.Draw(0f, y, w, ResetArmedNote, UiKit.HintStyle) + 2f;
             else if (Time.unscaledTime <= _resetDoneUntil) y += UiText.Draw(0f, y, w, _resetDoneNote, UiKit.HintStyle) + 2f;
             if (_profileStatus.Length > 0) y += UiText.Draw(0f, y, w, _profileStatusText, UiKit.HintStyle) + 4f;
             return y;
         }
 
-        private static bool ActionRow(ref float y, float w, GUIContent text, GUIContent tip, bool enabled)
+        private const float ActH = 22f, ActGap = 18f;
+        private const int ActSize = 11;
+        private static readonly GUIContent ResetWord = new GUIContent("RESET");
+
+        // One bare capital: white, the hover colour under the mouse, grey when it cannot act.
+        private static bool Act(ref float x, ref float y, float w, GUIContent text, GUIContent tip, bool enabled)
         {
-            Rect r = new Rect(0f, y, w, 26f);
+            float tw = MenuRows.Width(text, ActSize, true);
+            if (x > 6f && x + tw > w) { x = 6f; y += ActH; }
+            Rect r = new Rect(x, y, tw, ActH);
+            x += tw + ActGap;
+            bool hot = enabled && MenuRows.Hot(r);
+            MenuRows.Text(r, text, ActSize, TextAnchor.MiddleLeft, !enabled ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.White, true);
+            if (tip != null && !Dropdown.AnyOpen) UiKit.Hint(r, tip);
             bool was = GUI.enabled;
-            GUI.enabled = was && enabled;
-            bool hit = WinPx.Button(r, text);
+            GUI.enabled = was && enabled && !Dropdown.AnyOpen;
+            bool hit = MenuRows.Click(r);
             GUI.enabled = was;
-            if (tip != null) UiKit.Hint(r, tip);
-            y += 30f;
             return hit;
         }
 

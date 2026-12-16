@@ -194,6 +194,8 @@ namespace ForestOverlay.Core
         {
             _nameTexts = new GUIContent[_names.Count];
             for (int i = 0; i < _names.Count; i++) _nameTexts[i] = new GUIContent(_names[i]);
+            _profileItems = new DropdownItem[_names.Count];
+            for (int i = 0; i < _names.Count; i++) _profileItems[i] = DropdownItem.Option(_names[i]);
             _activeText.text = _activeCfg.Value;
         }
 
@@ -506,13 +508,16 @@ namespace ForestOverlay.Core
         // --- the picker's words (Edit HUD's Profile page: HudWidgets.Pages) --------------------------------------------------
 
         private readonly GUIContent _activeText = new GUIContent("");
-        private static readonly GUIContent NewText = new GUIContent("New");
+        // The profile row's list: profiles only (T-0774, mock T-0712-edithud.html profile).
+        private readonly Dropdown _profileDd = new Dropdown();
+        private DropdownItem[] _profileItems = new DropdownItem[0];
+        private static readonly GUIContent NewText = new GUIContent("NEW");
         private static readonly GUIContent NewTip = new GUIContent("A new profile with the default HUD.");
-        private static readonly GUIContent DuplicateText = new GUIContent("Duplicate");
+        private static readonly GUIContent DuplicateText = new GUIContent("DUPLICATE");
         private static readonly GUIContent DuplicateTip = new GUIContent("A copy of this profile, to change without losing it.");
-        private static readonly GUIContent RenameText = new GUIContent("Rename");
-        private static readonly GUIContent DeleteText = new GUIContent("Delete");
-        private static readonly GUIContent DeleteSureText = new GUIContent("Sure?");
+        private static readonly GUIContent RenameText = new GUIContent("RENAME");
+        private static readonly GUIContent DeleteText = new GUIContent("DELETE");
+        private static readonly GUIContent DeleteSureText = new GUIContent("SURE?");
         private static readonly GUIContent DeleteTip = new GUIContent("Deletes this profile's file. The last profile cannot be deleted.");
         private static readonly GUIContent OkText = new GUIContent("OK");
         private static readonly GUIContent CancelText = new GUIContent("Cancel");

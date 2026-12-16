@@ -736,7 +736,7 @@ namespace ForestOverlay.Core
         // --- the editor's words (the pages: HudWidgets.Pages) ---------------------------------
 
         private static readonly GUIContent DoneText = new GUIContent("Done");
-        private static readonly GUIContent ResetSureText = new GUIContent("Sure?");
+        private static readonly GUIContent ResetSureText = new GUIContent("SURE?");
         private static readonly GUIContent ResetTip = new GUIContent(
             "This profile back to the default HUD: the title line alone, the panels, Compact and Text size. " +
             "Click twice; there is no undo.");

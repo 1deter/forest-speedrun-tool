@@ -54,9 +54,14 @@ namespace ForestOverlay.Modules
         private List<KeyValuePair<int, int>> _caps = new List<KeyValuePair<int, int>>();
         private readonly List<GUIContent> _capLabels = new List<GUIContent>();
         private readonly List<string> _capTexts = new List<string>();
-        private string _capQuery = "";
-        private readonly List<ItemInfo> _capResults = new List<ItemInfo>();
-        private readonly List<GUIContent> _capResultLabels = new List<GUIContent>();
+        // Adding a cap: a row of its own that is the typing line, the game's items under it;
+        // an item capped already and logs (their own row) are not offered (T-0774, mock
+        // T-0712-practice-settings.html cap).
+        private readonly Dropdown _capAddDd = new Dropdown();
+        private readonly ItemChoices _capChoices = new ItemChoices();
+        private bool[] _capTaken = new bool[0];
+        private int _capTakenFor = -1;
+        private static readonly GUIContent AddCapText = new GUIContent("Add an item");
         private readonly GUIContent _capsStatus = new GUIContent("");
         private float _capsWriteAt;
         private bool _capsMarked;
@@ -317,10 +322,20 @@ namespace ForestOverlay.Modules
             int cap = game > 0 && game < ItemCaps.MaxCap ? game : 10;
             _caps.Add(new KeyValuePair<int, int>(item.Id, cap));
             _capsCfg.Value = ItemCaps.Format(_caps);
-            _capQuery = "";
-            _capResults.Clear();
             ApplyCaps();
             _capsStatus.text = "Added " + item.Name + " at the game's cap (" + cap + ") - type the cap you want.";
+        }
+
+        // The items not offered for a new cap: the capped ones, and logs (their own row above).
+        private void RefreshCapTaken()
+        {
+            _capTakenFor = _caps.Count;
+            int[] ids = _capChoices.Ids;
+            if (_capTaken.Length != ids.Length) _capTaken = new bool[ids.Length];
+            for (int i = 0; i < ids.Length; i++)
+                _capTaken[i] = ids[i] == ItemCapPatch.LogItemId || ItemCaps.IndexOf(_caps, ids[i]) >= 0;
+            _capAddDd.SetTaken(_capTaken);
+            _capAddDd.TakenChanged();
         }
 
         private void RemoveCap(int index)
@@ -391,21 +406,22 @@ namespace ForestOverlay.Modules
                 y += 24f;
             }
 
-            WinPx.Label(new Rect(30, y, 60, 22), "Find");
-            string q = WinPx.TextField(new Rect(90, y, 200, 22), _capQuery);
-            if (q != _capQuery)
+            // the new row: its label until it opens, then the typing line itself, flush left like the items above
+            if (_capChoices.Refresh(Ctx.Inventory)) _capTakenFor = -1;
+            if (_capTakenFor != _caps.Count) RefreshCapTaken();
+            _capAddDd.Adding = true;
+            _capAddDd.SetItems(_capChoices.Items);
+            _capAddDd.SetTaken(_capTaken);
+            if (!_capAddDd.IsOpen) WinPx.Label(new Rect(30, y, 260, 22), AddCapText);
+            int add = _capAddDd.Draw(new Rect(30, y - 1f, 354f, 24f), -1, "");
+            if (add >= 0 && add < _capChoices.Ids.Length)
             {
-                _capQuery = q;
-                Ctx.Inventory.SearchItems(q, _capResults, 6);
-                while (_capResultLabels.Count < _capResults.Count) _capResultLabels.Add(new GUIContent(""));
-                for (int i = 0; i < _capResults.Count; i++) _capResultLabels[i].text = "+ " + _capResults[i].Name;
+                ItemInfo item;
+                item.Id = _capChoices.Ids[add];
+                item.Name = _capChoices.Items[add].Text;
+                AddCap(item);
             }
-            y += 24f;
-            for (int i = 0; i < _capResults.Count && i < _capResultLabels.Count; i++)
-            {
-                if (WinPx.Button(new Rect(90, y, 200, 20), _capResultLabels[i])) { AddCap(_capResults[i]); break; }
-                y += 22f;
-            }
+            y += _capAddDd.Height + 2f;
             y += UiText.Draw(30, y, w - 20f, _capsStatus) + 2f;
             y += UiText.Note(30, y, w - 20f, CapsText) + 8f;
             return y;

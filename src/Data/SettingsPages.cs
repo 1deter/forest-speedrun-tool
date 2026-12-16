@@ -201,7 +201,7 @@ namespace ForestOverlay.Data
     /// the On death answer per file and which rows apply to it.
     public static class DeathRows
     {
-        /// The run file answers GAME'S OWN / RESTART; the practice file adds the spot answers (DeathChoice order).
+        /// The run file answers DEFAULT / RESTART; the practice file adds the spot answers (DeathChoice order).
         public static int AnswerIndex(DeathChoice c, bool practice)
         {
             if (practice) return (int)c;

@@ -68,9 +68,12 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent CaptureText = new GUIContent("Cave capture");
         private static readonly GUIContent BossText = new GUIContent("Boss fight");
         private static readonly GUIContent ReloadHowText = new GUIContent("Reload");
-        private static readonly GUIContent[] RunAnswers = { new GUIContent("GAME'S OWN"), new GUIContent("RESTART") };
-        private static readonly GUIContent[] PracticeAnswers =
-            { new GUIContent("GAME'S OWN"), new GUIContent("RELOAD SAVE"), new GUIContent("RESTART SPOT"), new GUIContent("REVIVE AT SPOT") };
+        // The game's own behaviour reads DEFAULT (ui-pass round 6). The practice file's four
+        // answers are a list (round 6: four long choices crowd the label; T-0774's list form).
+        private static readonly GUIContent[] RunAnswers = { new GUIContent("DEFAULT"), new GUIContent("RESTART") };
+        private static readonly DropdownItem[] PracticeAnswers =
+            { DropdownItem.Option("Default"), DropdownItem.Option("Reload save"), DropdownItem.Option("Restart spot"), DropdownItem.Option("Revive at spot") };
+        private readonly Dropdown _onDeathDd = new Dropdown();
         private static readonly GUIContent[] KeepSkip = { new GUIContent("KEEP"), new GUIContent("SKIP") };
         private static readonly GUIContent[] KeepReload = { new GUIContent("KEEP"), new GUIContent("RELOAD") };
         private static readonly GUIContent[] InPlaceLoad = { new GUIContent("IN PLACE"), new GUIContent("WITH A LOAD") };
@@ -528,7 +531,13 @@ namespace ForestOverlay.Modules
             w = Mathf.Min(w, PageMaxW);
             DeathChoice choice = Choice;
             int picked = DeathRows.AnswerIndex(choice, practice);
-            int a = Row(ref y, w, OnDeathText, practice ? PracticeAnswers : RunAnswers, picked, false);
+            int a;
+            if (practice)
+            {
+                _onDeathDd.SetItems(PracticeAnswers);
+                a = MenuRows.ListRow(0f, ref y, w, PageRowH, OnDeathText, _onDeathDd, picked, false, PageRowSize, PageAnswerSize);
+            }
+            else a = Row(ref y, w, OnDeathText, RunAnswers, picked, false);
             if (a >= 0 && a != picked)
             {
                 DeathChoice c = DeathRows.ChoiceAt(a, practice);
