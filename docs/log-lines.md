@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-281 prefixes from 1269 log calls.
+281 prefixes from 1271 log calls.
 
 ## `ActionRecorder`
 
@@ -2967,4 +2967,6 @@ Written by ZoneEditorModule.cs; info.
 - info `Zone editor: <what> of '<_segment.Name>' is now <..>.`
 - info `Zone editor: off (<why>).`
 - info `Zone editor: on for '<s.Name>' (<s.Id>).`
+- info `Zone editor: picked <name> (not a drawn zone, the view stays).`
+- info `Zone editor: picked <name>, the view faces it from <..> m.`
 - info `Zone editor: removed checkpoint <..> of '<_segment.Name>'.`

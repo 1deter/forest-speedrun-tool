@@ -21,7 +21,10 @@ namespace ForestOverlay.Modules
     //     turn it 15 degrees - the box takes the grid's turn).
     //   * Tab picks what the box becomes: the start, a checkpoint, a new
     //     checkpoint or the end. The segment's zones show in their colours
-    //     meanwhile (Game/ZonePreview, the Practice selection).
+    //     meanwhile (Game/ZonePreview, the Practice selection). A switch
+    //     shows the zones stacked in a box at the top for a moment, the
+    //     lit row sliding to the pick, and jumps the view to a zone that
+    //     is already drawn, facing it from outside (T-0778, Data/ZoneSwitch).
     //   * Backspace takes back a click, Delete removes the picked
     //     checkpoint, Enter (a bind) or Esc leaves. The window closes on entering.
     //   * Every key but Esc is a bind (T-0776): Settings > KEYS ZONE EDITOR,
@@ -87,6 +90,14 @@ namespace ForestOverlay.Modules
         private static readonly int[] LegendPair = { -1, KTurnLeft, -1, KPrev, -1, -1, -1, -1 };
         private readonly string[] _pairFrom = new string[ZoneEditorLegend.Keys.Length];
 
+        // The zone switch's box (T-0778): shown until _boxUntil after a switch; the
+        // lit row slides from _slideFrom (rows of the window) from _slideStart.
+        private float _boxUntil, _slideStart, _slideFrom;
+        private GUIContent[] _zoneRows;      // one per row, rebuilt when the checkpoint count changes
+        private int _zoneRowsFor = -1;
+        private float _boxW, _boxS, _boxForH = -1f;
+        private GUIStyle _boxStyle;
+
         public bool Active { get { return _active; } }
 
         /// The segment being edited, null when the editor is closed (the
@@ -144,6 +155,7 @@ namespace ForestOverlay.Modules
             _active = false;
             _clicks = 0;
             _refusedUntil = 0f;
+            _boxUntil = 0f;
             if (_cam != null) _cam.End();
             if (_draw != null)
             {
@@ -204,10 +216,12 @@ namespace ForestOverlay.Modules
             if (next || prev)
             {
                 int n = _segment.Checkpoints.Count;
+                int was = _target;
                 _target = prev ? (_target <= -1 ? n + 1 : _target - 1)
                                : (_target >= n + 1 ? -1 : _target + 1);
                 _clicks = 0;
                 _helpDirty = true;
+                Switched(was);
             }
             if (_keys.Pressed(KGrid))
             {
@@ -297,6 +311,46 @@ namespace ForestOverlay.Modules
             _helpDirty = true;
         }
 
+        /// After Tab / Shift+Tab: the box shows, its lit row slides from the
+        /// old zone, and the view jumps to the new zone if it is drawn.
+        private void Switched(int was)
+        {
+            int count = ZoneSwitch.Count(_segment.Checkpoints.Count);
+            int first = ZoneSwitch.First(ZoneSwitch.Row(_target), count);
+            float now = Time.realtimeSinceStartup;
+            _slideFrom = ZoneSwitch.SlideFrom(ZoneSwitch.Row(was), first, count);
+            _slideStart = now;
+            _boxUntil = now + ZoneSwitch.ShowSeconds;
+
+            string name = ZoneEditorLegend.TargetName(_target, _segment.Checkpoints.Count);
+            bool has;
+            Trigger zone = TargetTrigger(out has);
+            if (!has || !ZoneSwitch.Faceable(zone))
+            {
+                Ctx.Log.LogInfo("Zone editor: picked " + name + " (not a drawn zone, the view stays).");
+                return;
+            }
+            Transform t = _cam.Camera.transform;
+            Vector3 pos;
+            float pitch, yaw;
+            ZoneSwitch.FacePose(zone, t.position, t.forward, out pos, out pitch, out yaw);
+            _cam.Place(pos, pitch, yaw);
+            Ctx.Log.LogInfo("Zone editor: picked " + name + ", the view faces it from " +
+                            Vector3.Distance(pos, zone.Position).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + " m.");
+        }
+
+        /// The picked target's trigger; `has` false for a new checkpoint (nothing yet).
+        private Trigger TargetTrigger(out bool has)
+        {
+            int cps = _segment.Checkpoints.Count;
+            has = true;
+            if (_target == -1) return _segment.Start;
+            if (_target == cps + 1) return _segment.End;
+            if (_target >= 0 && _target < cps) return _segment.Checkpoints[_target];
+            has = false;
+            return _segment.Start;
+        }
+
         private void Refuse(string text)
         {
             _refusedLabel.text = text;
@@ -313,10 +367,10 @@ namespace ForestOverlay.Modules
             _draw.GridYaw = _gridYaw;
             _draw.Kind = _target == -1 ? 0 : _target == _segment.Checkpoints.Count + 1 ? 2 : 1;
             _draw.HasBox = false;
-            int cps = _segment.Checkpoints.Count;
-            // a new checkpoint (_target == cps) has no zone yet
-            Trigger picked = _target == -1 ? _segment.Start : _target == cps + 1 ? _segment.End : _target < cps ? _segment.Checkpoints[_target] : _segment.Start;
-            _draw.HasTarget = _target != cps && picked.Kind == TriggerKind.Zone;
+            // a new checkpoint has no zone yet
+            bool has;
+            Trigger picked = TargetTrigger(out has);
+            _draw.HasTarget = has && picked.Kind == TriggerKind.Zone;
             if (_draw.HasTarget)
             {
                 _draw.TargetIsBox = picked.Shape == ZoneShape.Box;
@@ -390,7 +444,92 @@ namespace ForestOverlay.Modules
                 y += rowH;
             }
 
+            if (Time.realtimeSinceStartup < _boxUntil) ZoneBox();
             if (Event.current.type == EventType.Repaint) Crosshair();
+        }
+
+        // The zone switch's box (T-0778; mock docs/mocks/T-0712-modes.html NEXT ZONE /
+        // MANY ZONES): under the top strip, centred; 36 px rows (1080 p), five at most;
+        // the lit row a faint band with a yellow edge, sliding to the pick; with more than
+        // five zones an 18 px strip above and below, a narrow chevron in it where more lie.
+        private static readonly Color BoxFill = new Color(0f, 0f, 0f, 0.78f);
+        private static readonly Color LitFill = new Color(1f, 1f, 1f, 0.10f);
+        private static readonly Color LitEdge = new Color(227f / 255f, 195f / 255f, 0f, 1f);
+        private static readonly Color RowGrey = new Color(0x8a / 255f, 0x8a / 255f, 0x8a / 255f, 1f);
+
+        private void ZoneBox()
+        {
+            int cps = _segment.Checkpoints.Count;
+            int count = ZoneSwitch.Count(cps);
+            SyncZoneRows(cps, count);
+            float s = _boxS;
+            float rowH = Mathf.Round(36f * s), stripH = Mathf.Round(18f * s), pad = Mathf.Round(20f * s);
+            int pick = ZoneSwitch.Row(_target);
+            int first = ZoneSwitch.First(pick, count), shown = ZoneSwitch.Shown(count);
+            bool strips = ZoneSwitch.HasStrips(count);
+            float w = _boxW, h = rowH * shown + (strips ? stripH * 2f : 0f);
+            float x = Mathf.Round((Screen.width - w) * 0.5f), y = Mathf.Round(84f * s);
+            Texture2D white = Texture2D.whiteTexture;
+            Color old = GUI.color;
+
+            GUI.color = BoxFill;
+            WinPx.DrawTexture(new Rect(x, y, w, h), white);
+            float rows = y + (strips ? stripH : 0f), rowsEnd = rows + rowH * shown;
+
+            // the lit row, sliding; kept to the rows (it may start just outside them)
+            float at = ZoneSwitch.SlideAt(_slideFrom, pick - first, Time.realtimeSinceStartup - _slideStart);
+            float top = Mathf.Max(rows, rows + at * rowH), bottom = Mathf.Min(rowsEnd, rows + at * rowH + rowH);
+            if (bottom > top)
+            {
+                GUI.color = LitFill;
+                WinPx.DrawTexture(new Rect(x, top, w, bottom - top), white);
+                GUI.color = LitEdge;
+                WinPx.DrawTexture(new Rect(x, top, Mathf.Max(2f, Mathf.Round(3f * s)), bottom - top), white);
+            }
+            GUI.color = old;
+
+            for (int i = 0; i < shown; i++)
+            {
+                int r = first + i;
+                _boxStyle.normal.textColor = r == pick ? Color.white : RowGrey;
+                WinPx.Label(new Rect(x + pad, rows + i * rowH, w - pad * 2f, rowH), _zoneRows[r], _boxStyle);
+            }
+            if (strips)
+            {
+                float side = stripH;   // narrow: the list chevron's width
+                if (ZoneSwitch.MoreAbove(first)) Chevron.Draw(x + w * 0.5f, y + stripH * 0.5f, side, Color.white, ChevronDir.Up);
+                if (ZoneSwitch.MoreBelow(first, count)) Chevron.Draw(x + w * 0.5f, rowsEnd + stripH * 0.5f, side, Color.white, ChevronDir.Down);
+            }
+        }
+
+        /// The rows' names and the box's width: rebuilt when the checkpoint count or the
+        /// screen height changes, never per frame.
+        private void SyncZoneRows(int cps, int count)
+        {
+            if (_boxStyle == null || Screen.height != _boxForH)
+            {
+                _boxForH = Screen.height;
+                _boxS = Mathf.Max(0.85f, Screen.height / 1080f);   // as the notices (NoticeView)
+                _boxStyle = new GUIStyle();
+                _boxStyle.font = UiFont.Font != null ? UiFont.Font : GUI.skin.font;
+                _boxStyle.fontSize = Mathf.Max(8, Mathf.RoundToInt(17f * _boxS));
+                _boxStyle.fontStyle = FontStyle.Bold;
+                _boxStyle.alignment = TextAnchor.MiddleLeft;
+                _boxStyle.wordWrap = false;
+                _boxStyle.clipping = TextClipping.Clip;
+                _boxStyle.normal.textColor = Color.white;
+                _zoneRowsFor = -1;
+            }
+            if (cps == _zoneRowsFor) return;
+            _zoneRowsFor = cps;
+            _zoneRows = new GUIContent[count];
+            float widest = 0f;
+            for (int r = 0; r < count; r++)
+            {
+                _zoneRows[r] = new GUIContent(ZoneEditorLegend.TargetName(r - 1, cps).ToUpperInvariant());
+                widest = Mathf.Max(widest, _boxStyle.CalcSize(_zoneRows[r]).x);
+            }
+            _boxW = Mathf.Round(Mathf.Max(300f * _boxS, widest + 40f * _boxS));
         }
 
         private void BuildStyles()
