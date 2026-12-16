@@ -222,15 +222,16 @@ namespace ForestOverlay.Game
                     {
                         // F2's pause ended some other way (a cutscene, a death): the menu goes with it.
                         _back.Closed();
-                        _listWasOut = false;
                         _close();
                         if (MenuClose.PauseMenuOpen())
                         {
                             // The menu went but the game's pause did not (a resolution change, tester runs 39-40:
-                            // time stopped and the blur left on): F2's pause is ended as BACK would end it.
+                            // time stopped and the blur left on): F2's pause is ended as BACK would end it
+                            // (before the list flag is reset: it slides the list back only if it was ours).
                             EndHotkeyPause("the pause menu went with the game still paused");
                         }
                         else _log.LogInfo("PauseEntry: the pause ended under the menu - closed it.");
+                        _listWasOut = false;
                     }
                     else if (_back.MenuClosed())
                     {
