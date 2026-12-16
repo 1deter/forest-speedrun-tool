@@ -74,8 +74,8 @@ namespace ForestOverlay.Modules
             if (_row != null && ReferenceEquals(_rowFor, UiKit.Palette)) return;
             _rowFor = UiKit.Palette;
             _row = PlainRow(new Color(1f, 1f, 1f, 0.86f));
-            _rowOn = PlainRow(new Color(0.89f, 0.765f, 0f, 1f));
-            _rowHead = PlainRow(new Color(0.89f, 0.765f, 0f, 1f));
+            _rowOn = PlainRow(MenuRows.Yellow);
+            _rowHead = PlainRow(MenuRows.Yellow);
             _rowHead.fontSize = 20;
         }
         private object _rowFor;

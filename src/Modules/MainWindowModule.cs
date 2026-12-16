@@ -273,7 +273,7 @@ namespace ForestOverlay.Modules
             if (_tabStyle != null) return;
 
             _tabStyle = PlainTab(UiKit.Tab, new Color(1f, 1f, 1f, 0.86f));
-            _activeTabStyle = PlainTab(UiKit.TabActive, new Color(0.89f, 0.765f, 0f, 1f));
+            _activeTabStyle = PlainTab(UiKit.TabActive, MenuRows.Yellow);
         }
 
         // The pause menu's look: no card, capitals, white and yellow (T-0482).
@@ -283,7 +283,7 @@ namespace ForestOverlay.Modules
             s.normal.background = null; s.hover.background = null; s.active.background = null;
             s.onNormal.background = null; s.onHover.background = null; s.onActive.background = null;
             s.normal.textColor = text; s.onNormal.textColor = text;
-            s.hover.textColor = new Color(0.89f, 0.765f, 0f, 1f); s.onHover.textColor = s.hover.textColor;
+            s.hover.textColor = MenuRows.Yellow; s.onHover.textColor = s.hover.textColor;
             s.active.textColor = new Color(0.5f, 0.5f, 0.5f, 1f); s.onActive.textColor = s.active.textColor;
             return s;
         }

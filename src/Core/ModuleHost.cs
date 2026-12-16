@@ -461,7 +461,7 @@ namespace ForestOverlay.Core
             // keyboardControl counts only with the window open: a stale id with it closed is no box (T-0576);
             // a box outside the window says it is typing itself (HotkeyMap.HoldTyping).
             bool windowOpen = AnyPanelOpen();
-            _hotkeys.Dispatch(windowOpen, windowOpen && (GUIUtility.keyboardControl != 0 || Dropdown.AnyOpen));
+            _hotkeys.Dispatch(windowOpen, windowOpen && (GUIUtility.keyboardControl != 0 || Dropdown.AnyOpen || MenuRows.TypingNow));   // a boxless value typing (T-0773)
 
             double tickTotal = 0.0;
             bool reports = MeasurePlan.Reports(_measure);

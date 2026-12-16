@@ -474,7 +474,7 @@ namespace ForestOverlay.Modules
         // with more than five zones an 18 px strip above and below, an outlined chevron
         // in it where more lie.
         private static readonly Color LitFill = new Color(0f, 0f, 0f, 0.72f);
-        private static readonly Color LitEdge = new Color(227f / 255f, 195f / 255f, 0f, 1f);
+        private static readonly Color LitEdge = MenuRows.Yellow;
         private static readonly Color RowGrey = new Color(0xcf / 255f, 0xcf / 255f, 0xcf / 255f, 1f);
 
         private void ZoneBox()

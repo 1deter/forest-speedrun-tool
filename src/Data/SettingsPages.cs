@@ -189,7 +189,7 @@ namespace ForestOverlay.Data
     /// Delete my runs: the button works once the phrase is typed.
     public static class DeletePhrase
     {
-        public const string Text = "delete my runs";
+        public const string Text = "delete runs";   // nothing says my (T-0773)
 
         public static bool Matches(string typed)
         {

@@ -315,7 +315,7 @@ namespace ForestOverlay.Modules
         {
             string name = b.Name;
             GUIContent c;
-            if (!_keyLabels.TryGetValue(name, out c)) _keyLabels[name] = c = new GUIContent(name);
+            if (!_keyLabels.TryGetValue(name, out c)) _keyLabels[name] = c = new GUIContent(name.ToUpperInvariant());   // a value: capitals (T-0773)
             return c;
         }
 

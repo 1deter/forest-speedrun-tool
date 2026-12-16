@@ -50,7 +50,7 @@ namespace ForestOverlay.Core
         /// The fullscreen menu's yellow (the active tab, PRACTICE) and the
         /// HUD title's PRACTICE: one fixed look no palette re-colours, so
         /// the two stay the same yellow (T-0779, forest-ux I-0187).
-        public static readonly Color MenuYellow = new Color(0.89f, 0.765f, 0f, 1f);
+        public static readonly Color MenuYellow = MenuRows.Yellow;
         private static Color _buttonBorder, _buttonHoverBorder, _field, _widget, _widgetBorder, _tipBg, _tipBorder;
 
         public static UiPalette Palette { get; private set; }
@@ -319,7 +319,7 @@ namespace ForestOverlay.Core
 
         private static void FlatScroll(GUIStyle bar, GUIStyle thumb, GUIStyle less, GUIStyle more, bool vertical)
         {
-            Texture2D track = Solid(new Color(1f, 1f, 1f, 0.06f)), block = Solid(new Color(1f, 1f, 1f, 0.40f)), hot = Solid(new Color(0.89f, 0.765f, 0f, 0.86f));
+            Texture2D track = Solid(new Color(1f, 1f, 1f, 0.06f)), block = Solid(new Color(1f, 1f, 1f, 0.40f)), hot = Solid(MenuRows.Hover);
             StyleState(bar.normal, track, TextColour); StyleState(bar.hover, track, TextColour);
             StyleState(bar.active, track, TextColour); StyleState(bar.focused, track, TextColour);
             StyleState(thumb.normal, block, TextColour); StyleState(thumb.hover, hot, TextColour);
@@ -442,7 +442,7 @@ namespace ForestOverlay.Core
             bar.hideFlags = HideFlags.HideAndDontSave;
             for (int py = 0; py < 16; py++) bar.SetPixel(0, py, py >= 6 && py < 10 ? new Color(1f, 1f, 1f, 0.45f) : new Color(0f, 0f, 0f, 0f));
             bar.Apply();
-            Texture2D knob = Solid(new Color(1f, 1f, 1f, 0.92f)), knobHot = Solid(new Color(0.89f, 0.765f, 0f, 1f));
+            Texture2D knob = Solid(new Color(1f, 1f, 1f, 0.92f)), knobHot = Solid(MenuRows.Yellow);
             GUIStyle hs = _skin.horizontalSlider, ht = _skin.horizontalSliderThumb;
             StyleState(hs.normal, bar, TextColour); StyleState(hs.hover, bar, TextColour); StyleState(hs.active, bar, TextColour); StyleState(hs.focused, bar, TextColour);
             hs.border = new RectOffset(0, 0, 6, 6); hs.padding = new RectOffset(0, 0, 0, 0); hs.margin = new RectOffset(0, 0, 0, 0); hs.fixedHeight = 0f;

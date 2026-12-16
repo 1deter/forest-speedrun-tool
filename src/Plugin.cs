@@ -453,7 +453,7 @@ namespace ForestOverlay
         private static readonly GUIContent TitleVersionText = new GUIContent(Watermark.Version(PluginVersion));
         private static readonly GUIContent TitlePracticeText = new GUIContent(Watermark.Practice);
         // PRACTICE is the menu's one yellow, as in the menu (T-0779; ui-pass.md *The closing review* round 8).
-        private static readonly Color TitlePracticeColour = UiKit.MenuYellow;
+        private static readonly Color TitlePracticeColour = MenuRows.Yellow;
         private static readonly Color TitleVersionColour = new Color(Watermark.VersionGrey, Watermark.VersionGrey, Watermark.VersionGrey, 1f);
         private GUIStyle _hudTitleStyle, _hudVersionStyle;
         private Font _hudTitleFont;

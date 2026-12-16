@@ -4,13 +4,13 @@ using UnityEngine;
 namespace ForestOverlay.Core
 {
     // ------------------------------------------------------------------
-    // The menu look's rows (T-0748: Settings' pages and the first-start
-    // box, mock docs/mocks/T-0712-settings.html rev 5a): flat text tinted
-    // by GUI.color, one-pixel row lines, square ticks (yellow filled on,
-    // a grey frame off), a key cap (a framed key name). Units are the
-    // window's (WinPx); nothing is allocated per draw.
+    // The menu look's primitives (T-0748): flat text tinted by GUI.color,
+    // fills, frames, a key cap (a framed key name). The kit's rows built on
+    // them - bands, ticks, words, values, numbers, actions - are in
+    // MenuRows.Kit (T-0773). Units are the window's (WinPx); nothing is
+    // allocated per draw.
     // ------------------------------------------------------------------
-    public static class MenuRows
+    public static partial class MenuRows
     {
         public static readonly Color White = Color.white;
         /// The menu's own ground (a sticky band is drawn on it over the rows, T-0775).
@@ -18,8 +18,10 @@ namespace ForestOverlay.Core
         public static readonly Color Dim = new Color(1f, 1f, 1f, 0.78f);
         public static readonly Color Grey = new Color(1f, 1f, 1f, 0.45f);
         public static readonly Color Faint = new Color(1f, 1f, 1f, 0.22f);
-        public static readonly Color Yellow = new Color(0.89f, 0.765f, 0f, 1f);
-        public static readonly Color Hover = new Color(0.89f, 0.765f, 0f, 0.86f);
+        /// The overlay's one yellow, rgb(227, 195, 0) (T-0773): picked, changed, typing, the
+        /// active tab. Every other copy reads this one (UiKit.MenuYellow, the palette's Accent).
+        public static readonly Color Yellow = new Color(227f / 255f, 195f / 255f, 0f, 1f);
+        public static readonly Color Hover = new Color(227f / 255f, 195f / 255f, 0f, 0.86f);
         public static readonly Color Red = new Color(0.92f, 0.31f, 0.24f, 1f);
         public static readonly Color Line = new Color(0.149f, 0.149f, 0.149f, 1f);
         public static readonly Color BoxBg = new Color(0.067f, 0.067f, 0.067f, 1f);
@@ -104,9 +106,6 @@ namespace ForestOverlay.Core
         /// One device pixel in window units.
         public static float Px { get { return WinPx.K > 0f ? 1f / WinPx.K : 1f; } }
 
-        /// A row's top line, one pixel.
-        public static void RowLine(float x, float y, float w) { Fill(new Rect(x, y, w, Px), Line); }
-
         public static void Frame(Rect r, Color c)
         {
             float p = Px;
@@ -114,14 +113,6 @@ namespace ForestOverlay.Core
             Fill(new Rect(r.x, r.yMax - p, r.width, p), c);
             Fill(new Rect(r.x, r.y, p, r.height), c);
             Fill(new Rect(r.xMax - p, r.y, p, r.height), c);
-        }
-
-        /// A square tick at the right end of a row ending at `right`, centred on `cy`.
-        public static void Tick(float right, float cy, bool on, bool hot)
-        {
-            Rect b = new Rect(right - 14f, cy - 7f, 14f, 14f);
-            if (on) Fill(b, hot ? Hover : Yellow);
-            else Frame(b, hot ? Hover : Grey);
         }
 
         /// A key cap: the key's name in a thin frame. Returns its width.
@@ -138,31 +129,6 @@ namespace ForestOverlay.Core
         public static bool Hot(Rect r) { return GUI.enabled && r.Contains(WinPx.Mouse) && !Dropdown.AnyOpen; }
 
         public static bool Click(Rect r) { return WinPx.Button(r, GUIContent.none, Flat); }
-
-        /// A settings row with its answers at the right (T-0759): the picked
-        /// one white with a yellow underline, the others grey; `off`: the row
-        /// does not apply, all of it grey and dead. Returns the clicked
-        /// answer, -1 when none.
-        public static int AnswerRow(float x, float y, float w, float h, GUIContent label, GUIContent[] answers, int picked, bool off, int labelSize, int answerSize)
-        {
-            RowLine(x, y, w);
-            Text(new Rect(x, y, w * 0.4f, h), label, labelSize, TextAnchor.MiddleLeft, off ? Faint : White, false);
-            const float Gap = 16f;
-            float right = x + w;
-            int clicked = -1;
-            for (int i = answers.Length - 1; i >= 0; i--)
-            {
-                float aw = Width(answers[i], answerSize, true);
-                Rect r = new Rect(right - aw, y, aw, h);
-                bool on = i == picked && !off;
-                bool hot = !off && !on && Hot(r);
-                Text(r, answers[i], answerSize, TextAnchor.MiddleCenter, off ? Faint : on ? White : hot ? Hover : Grey, true);
-                if (on) Fill(new Rect(r.x, y + h * 0.5f + answerSize * 0.75f, aw, 2f), Yellow);
-                if (!off && Click(r)) clicked = i;
-                right -= aw + Gap;
-            }
-            return clicked;
-        }
 
         /// A settings row whose answer is a list (T-0774, one list form): its row line, the
         /// label (the menu's yellow while the list is open, grey when `off`), the value with

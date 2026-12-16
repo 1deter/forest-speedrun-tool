@@ -295,7 +295,7 @@ namespace ForestOverlay.Data
         public static string HeldConfirmWords(int held)
         {
             return held > 0 ? "Click again to show " + held + (held == 1 ? " held run" : " held runs")
-                            : "Click again to show your held runs";
+                            : "Click again to show the held runs";
         }
 
         public const string HeldWaitingWords = "Sending the held runs first - then they are shown.";

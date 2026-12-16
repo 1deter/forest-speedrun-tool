@@ -142,8 +142,8 @@ namespace ForestOverlay.Modules
         private object _mStylesFor;
         private static readonly Color MDim = new Color(1f, 1f, 1f, 0.86f);
         private static readonly Color MGrey = new Color(1f, 1f, 1f, 0.45f);
-        private static readonly Color MYellow = UiKit.MenuYellow;
-        private static readonly Color MHover = new Color(UiKit.MenuYellow.r, UiKit.MenuYellow.g, UiKit.MenuYellow.b, 0.86f);
+        private static readonly Color MYellow = MenuRows.Yellow;
+        private static readonly Color MHover = MenuRows.Hover;
 
         private GUIStyle MStyle(int size, TextAnchor a)
         {

@@ -15,22 +15,27 @@ namespace ForestOverlay.Modules
     // practice file adds PERFORMANCE, LOADS, PAINT (its parts). No HUD page
     // (Edit HUD holds the HUD) and no theme (no themes in 1.0).
     //
-    // KEYS: two columns of groups, the key at the right, a line for none; a
-    // changed key is yellow with a reset mark in its own slot; a clicked row
-    // turns yellow and waits for the press (Esc leaves, Backspace clears);
-    // two rows on one key both turn red (it still binds). HOLD TO RESTART OR
-    // ABORT: a slider and its number, which is clicked and typed.
-    // GENERAL: the runner, everything that sends to the website (one switch
-    // for runs and attempts; Delete my runs behind a typed phrase), updates.
-    // Words are few: the state is the colour.
+    // Drawn from the kit (Core/MenuRows.Kit, T-0773; the closing review's
+    // Settings mock): band headings, sentence-case labels, capital values
+    // and actions, 640 px columns.
+    // KEYS: two columns of groups, 36 px rows, the key at the right, a line
+    // for none; a changed key is yellow with a reset mark in its own slot; a
+    // clicked row turns yellow and waits for the press (Esc leaves,
+    // Backspace clears); two rows on one key both turn red (it still binds).
+    // HOLD TO RESTART OR ABORT: a hairline slider and its number, which is
+    // clicked and typed (no box, no unit).
+    // GENERAL: 44 px rows - the runner, everything that sends to the website
+    // (one switch for runs and attempts; Delete the runs behind a typed
+    // phrase), updates. Words are few: the state is the colour.
     // ------------------------------------------------------------------
     public sealed partial class SettingsModule
     {
-        private const float PageRowH = 30f, BodyTop = 46f, RowH = 28f, HeadH = 30f, ColGap = 70f, SlotW = 24f;
-        private const int RowSize = 13, HeadSize = 10, PageSize = 17;
-        // Two columns from this content width (menu units, 800 high): 16:10 and wider (1136+); 4:3 (about 923) is one
-        // column, so the hold rows' labels never run under their slider.
-        private const float TwoColumnsFrom = 1000f;
+        // The sub-tabs at the mock's y 176, the body at its 250 (x 0.74: the menu is 800 high).
+        private const float PageRowH = 30f, BodyTop = 55f, SlotW = 24f;
+        private const float RowH = MenuRows.DenseH, ColGap = MenuRows.ColGap, ColW = MenuRows.ColW;
+        private const int PageSize = 16;
+        // Two 640 px columns from this content width: 16:10 and wider; 4:3 is one column.
+        private const float TwoColumnsFrom = ColW * 2f + ColGap;
 
         private int _page = SettingsPages.Keys;
         // The page scrolls by whole rows (Data/BlockScroll, T-0775): KEYS records its rows and
@@ -64,9 +69,11 @@ namespace ForestOverlay.Modules
         }
 
         // --- in-place typing (the name, a hold number, the delete phrase): no text box, so no focus to leave ---
+        // (Data/CaretEdit: ESC puts the value back, Enter keeps it; a number is replaced by what is typed)
         private const int EditNone = 0, EditName = 1, EditHold = 2, EditAfter = 3, EditPhrase = 4;
-        private int _edit;
-        private string _editText = "", _editFrom = "";
+        private readonly CaretEdit _caret = new CaretEdit();
+        private int _edit { get { return _caret.Id; } }
+        private string _editText { get { return _caret.Text; } }
         private bool _deleteOpen;
 
         /// Esc's first level: a capture, the delete box or a typed value (MainWindow asks before it goes back).
@@ -108,7 +115,7 @@ namespace ForestOverlay.Modules
         {
             if (_edit != EditNone || _deleteOpen)
             {
-                if (!TabShowing) { CancelEdit(); _deleteOpen = false; }
+                if (!TabShowing) { CancelEdit(); _deleteOpen = false; _caret.Cancel(); }
                 else Host.Hotkeys.HoldTyping();   // no hotkey fires on a typed letter
             }
             if (!TabShowing) return;
@@ -120,59 +127,42 @@ namespace ForestOverlay.Modules
         private void BeginEdit(int kind, string from)
         {
             if (_edit != EditNone && _edit != kind) CommitEdit();
-            _edit = kind;
-            _editFrom = from ?? "";
-            _editText = _editFrom;
+            // a name adds to what is there; a number and the phrase start empty
+            _caret.Begin(kind, from, kind != EditName);
         }
 
         private void CancelEdit()
         {
-            if (_edit == EditName && _timer != null) _timer.SetRunnerName(_editFrom);
-            _edit = EditNone;
+            if (_edit == EditName && _timer != null) _timer.SetRunnerName(_caret.From);
+            _caret.Cancel();
         }
 
         private void CommitEdit()
         {
             int kind = _edit;
-            _edit = EditNone;
+            if (kind == EditPhrase) return;   // the box keeps typing until it closes
+            string text = _caret.Commit();
             HotkeyMap map = Host.Hotkeys;
             float v;
-            if (kind == EditName && _timer != null && _editText != _editFrom)
+            if (kind == EditName && _timer != null && text != _caret.From)
                 Ctx.Log.LogInfo("Settings: runner name typed.");
-            else if (kind == EditHold && map.HoldSeconds != null && HoldNumbers.TryParse(_editText, HoldNumbers.HoldMax, out v))
+            else if (kind == EditHold && map.HoldSeconds != null && HoldNumbers.TryParse(text, HoldNumbers.HoldMax, out v))
                 SetHold(map.HoldSeconds, v, "hold length");
-            else if (kind == EditAfter && map.HoldAfterSeconds != null && HoldNumbers.TryParse(_editText, HoldNumbers.AfterMax, out v))
+            else if (kind == EditAfter && map.HoldAfterSeconds != null && HoldNumbers.TryParse(text, HoldNumbers.AfterMax, out v))
                 SetHold(map.HoldAfterSeconds, v, "start after");
-            else if (kind == EditPhrase) _edit = EditPhrase;   // the box keeps typing until it closes
         }
 
         private void TypeKeys()
         {
-            Event e = Event.current;
-            if (e == null || e.type != EventType.KeyDown) return;
-            if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter)
+            switch (MenuRows.TypeKeys(_caret))
             {
-                e.Use();
-                if (_edit == EditPhrase) DeleteNow();
-                else CommitEdit();
-                return;
+                case CaretEdit.Result.Commit:
+                    if (_edit == EditPhrase) DeleteNow();
+                    else CommitEdit();
+                    break;
+                case CaretEdit.Result.Cancel: LeaveMenuLevel(); break;
+                case CaretEdit.Result.Typed: Typed(); break;
             }
-            if (e.keyCode == KeyCode.Escape) { e.Use(); LeaveMenuLevel(); return; }
-            if (e.keyCode == KeyCode.Backspace)
-            {
-                if (_editText.Length > 0) _editText = _editText.Substring(0, _editText.Length - 1);
-                Typed();
-                e.Use();
-                return;
-            }
-            char c = e.character;
-            if (c >= ' ' && c != '\u007f' && _editText.Length < 40)
-            {
-                _editText += c;
-                Typed();
-                e.Use();
-            }
-            else if (e.keyCode != KeyCode.None) e.Use();   // a typed value takes the keyboard
         }
 
         // The name follows each letter (it fills from the right as it is typed).
@@ -227,15 +217,15 @@ namespace ForestOverlay.Modules
             {
                 case SettingsPages.Keys: y = DrawKeysPage(y, w, map); break;
                 case SettingsPages.General: y = DrawGeneralPage(y, w); break;
-                case SettingsPages.Controls: y = _controls.DrawSettings(0f, y, Mathf.Min(w, 900f)) + 6f; break;
-                case SettingsPages.Performance: y = Ctx.SettingsParts.Get("settings.perf")(y, Mathf.Min(w, 900f)) + 6f; break;
+                case SettingsPages.Controls: y = _controls.DrawSettings(0f, y, Mathf.Min(w, ColW)) + 6f; break;
+                case SettingsPages.Performance: y = Ctx.SettingsParts.Get("settings.perf")(y, Mathf.Min(w, ColW)) + 6f; break;
                 case SettingsPages.Loads:
-                    y = Ctx.SettingsParts.Get("settings.loads")(y, Mathf.Min(w, 900f));
-                    if (_fixes != null) y = _fixes.DrawOptions(12f, y, Mathf.Min(w, 900f) - 24f);
+                    y = Ctx.SettingsParts.Get("settings.loads")(y, Mathf.Min(w, ColW));
+                    if (_fixes != null) y = _fixes.DrawOptions(0f, y, Mathf.Min(w, ColW));
                     y += 6f;
                     break;
-                case SettingsPages.Paint: y = Ctx.SettingsParts.Get("settings.paint")(y, Mathf.Min(w, 900f)) + 6f; break;
-                case SettingsPages.Deaths: y = _deaths.DrawSettingsPage(y, w) + 6f; break;
+                case SettingsPages.Paint: y = Ctx.SettingsParts.Get("settings.paint")(y, Mathf.Min(w, ColW)) + 6f; break;
+                case SettingsPages.Deaths: y = _deaths.DrawSettingsPage(y, Mathf.Min(w, ColW)) + 6f; break;
             }
             // KEYS ends on a whole row; another page keeps its 8 below
             if (keys)
@@ -289,13 +279,11 @@ namespace ForestOverlay.Modules
             if (_page != SettingsPages.Keys) return;
             bool armed = Time.unscaledTime <= _resetKeysArmedUntil;
             GUIContent label = armed ? SureText : ResetAllText;
-            float bw = MenuRows.Width(ResetAllText, 12, false) + 28f;
-            Rect b = new Rect(w - bw, 2f, bw, PageRowH - 4f);
-            bool bh = MenuRows.Hot(b);
-            Color tint = bh || armed ? MenuRows.Hover : MenuRows.White;
-            MenuRows.Frame(b, bh || armed ? MenuRows.Hover : MenuRows.Faint);
-            MenuRows.Text(b, label, 12, TextAnchor.MiddleCenter, tint, false);
-            if (MenuRows.Click(b))
+            // an action: bare capitals at the row's right (SURE? yellow while armed)
+            float bw = MenuRows.ActionWidth(ResetAllText, MenuRows.ValueSize);
+            Rect b = new Rect(w - MenuRows.Inset - bw, 0f, bw, PageRowH);
+            if (armed) MenuRows.Text(b, label, MenuRows.ValueSize, TextAnchor.MiddleRight, MenuRows.Yellow, true);
+            if ((armed && MenuRows.Click(b)) || (!armed && MenuRows.Action(b, label, MenuRows.ValueSize, true, TextAnchor.MiddleRight)))
             {
                 if (!armed) _resetKeysArmedUntil = Time.unscaledTime + ConfirmSeconds;
                 else
@@ -318,8 +306,8 @@ namespace ForestOverlay.Modules
         private bool _kPractice;
         private readonly GUIContent[] _kHeads = new GUIContent[KeyPage.Headings.Length];
         private static readonly GUIContent HoldHead = new GUIContent("HOLD TO RESTART OR ABORT");
-        private static readonly GUIContent HoldForText = new GUIContent("SECONDS TO HOLD");
-        private static readonly GUIContent HoldAfterText = new GUIContent("ONLY ONCE A RUN IS PAST, SECONDS");
+        private static readonly GUIContent HoldForText = new GUIContent("Seconds to hold");
+        private static readonly GUIContent HoldAfterText = new GUIContent("Only once a run is past, seconds");
         private static readonly GUIContent DotsText = new GUIContent("...");
 
         // The rows by group, labels and clashes: worked out when the bindings or a key change, not per draw.
@@ -340,7 +328,7 @@ namespace ForestOverlay.Modules
                     _kModes[i] = binds[i].Mode;
                     _kBind[i] = binds[i];
                     _kGroup[i] = KeyPage.Of(binds[i].Id, practice);
-                    _kLabel[i] = new GUIContent(KeyPage.Label(binds[i].Id, binds[i].Description).ToUpperInvariant());
+                    _kLabel[i] = new GUIContent(KeyPage.Label(binds[i].Id, binds[i].Description));   // sentence case
                     _kKeys[i] = -1;
                 }
                 for (int g = 0; g < _kHeads.Length; g++) if (_kHeads[g] == null) _kHeads[g] = new GUIContent(KeyPage.Headings[g]);
@@ -362,7 +350,7 @@ namespace ForestOverlay.Modules
             _rowsDrawnFrame[0] = Time.frameCount;
             SyncKeys(map);
             bool two = w >= TwoColumnsFrom;
-            float colW = two ? Mathf.Floor((w - ColGap) * 0.5f) : w;
+            float colW = Mathf.Min(w, ColW);
             _colW = colW;
             _rightX = two ? colW + ColGap : 0f;
             int[] left = _kPractice ? KeyPage.LeftPractice : KeyPage.LeftRunFile;
@@ -383,18 +371,14 @@ namespace ForestOverlay.Modules
             return Mathf.Max(ly, ry);
         }
 
-        // A KEYS group's band: one row (an 8 gap, then the heading), recorded so it sticks
-        // at the top of its column while its group is in view (T-0775).
+        // A KEYS group's band: one row (DenseGap of ground, then the kit's band; no gap after a
+        // group, the mock's 8 + 28 px), recorded so it sticks at the top of its column while its
+        // group is in view (T-0775).
         private float DrawBandHead(float x, float y, float w, GUIContent text, int tag, out int band)
         {
             band = _blocks.Band(x, w, y + _off, RowH, tag);
-            if (_blocks.Shows(y, RowH)) BandText(x, y, w, text);
+            if (_blocks.Shows(y, RowH)) MenuRows.PaintBand(new Rect(x, y + MenuRows.DenseGap, w, MenuRows.BandH), text, -1, false);
             return y + RowH;
-        }
-
-        private static void BandText(float x, float y, float w, GUIContent text)
-        {
-            MenuRows.Text(new Rect(x, y + 8f, w, RowH - 8f), text, HeadSize, TextAnchor.MiddleLeft, MenuRows.Grey, false);
         }
 
         // A KEYS row: recorded; false when it is cut by the frame or under a stuck band (not drawn, no click).
@@ -404,7 +388,7 @@ namespace ForestOverlay.Modules
             return _blocks.Shows(y, RowH) && !_blocks.Covered(x, y, RowH);
         }
 
-        // The stuck bands, over the rows (an opaque band, so the row under it does not show).
+        // The stuck bands, over the rows: the ground above opaque, then the same band (T-0773).
         private void DrawStuckBands(float w)
         {
             for (int c = 0; c < 2; c++)
@@ -414,20 +398,16 @@ namespace ForestOverlay.Modules
                 int s = _blocks.Stuck(x);
                 if (s < 0) continue;
                 float by = _blocks.StuckY(s);
-                MenuRows.Fill(new Rect(x, by, _colW, RowH), MenuRows.Black);
+                MenuRows.Fill(new Rect(x, by, _colW, MenuRows.DenseGap), MenuRows.Black);
                 int tag = _blocks.BandTag(s);
-                BandText(x, by, _colW, tag < 0 ? HoldHead : _kHeads[tag]);
+                MenuRows.PaintBand(new Rect(x, by + MenuRows.DenseGap, _colW, MenuRows.BandH), tag < 0 ? HoldHead : _kHeads[tag], -1, false);
             }
         }
 
-        private float DrawHeading(float x, float y, float w, GUIContent text)
+        // A page's heading: the kit's band (sticks while its group is in view); `first`: no ground above.
+        private float DrawHeading(float x, float y, float w, GUIContent text, bool first)
         {
-            Rect tr = new Rect(x, y + 8f, w, HeadH - 8f);
-            // a band: it sticks at the top of the page while its group is in view (T-0775); stuck,
-            // it is a row high (RowH, as KEYS' bands), so it covers the top row and none of the next
-            BlockFrame.Band(new Rect(x, y, w, RowH), new Rect(x, y + 8f, w, RowH - 8f), text, MenuRows.St(HeadSize, TextAnchor.MiddleLeft, false), MenuRows.Grey);
-            MenuRows.Text(tr, text, HeadSize, TextAnchor.MiddleLeft, MenuRows.Grey, false);
-            return y + HeadH;
+            return MenuRows.Band(x, y, w, text, first ? 0f : MenuRows.BandGap);
         }
 
         private float DrawKeyGroup(float x, float y, float w, int group, HotkeyMap map)
@@ -456,12 +436,12 @@ namespace ForestOverlay.Modules
                 if (_showId != null && string.Equals(b.Id, _showId)) shown = Time.unscaledTime < _showUntil;
                 Color label = waiting || shown ? MenuRows.Yellow : clash ? MenuRows.Red : hot ? MenuRows.Hover : MenuRows.White;
                 Color key = waiting ? MenuRows.Yellow : clash ? MenuRows.Red : changed ? MenuRows.Yellow : hot ? MenuRows.Hover : MenuRows.White;
-                MenuRows.Text(new Rect(x, y, w - 140f, RowH), _kLabel[i], RowSize, TextAnchor.MiddleLeft, label, false);
+                MenuRows.Text(new Rect(x, y, w - 140f, RowH), _kLabel[i], MenuRows.DenseLabelSize, TextAnchor.MiddleLeft, label, false);
                 // Right-aligned and wide enough for a pair ("Right Ctrl + Keypad Enter", T-0777).
                 Rect keyR = new Rect(x + w - SlotW - 260f, y, 252f, RowH);
-                if (waiting) MenuRows.Text(keyR, WaitLabel(DotsText), RowSize, TextAnchor.MiddleRight, key, true);
+                if (waiting) MenuRows.Text(keyR, WaitLabel(DotsText), MenuRows.ValueSize, TextAnchor.MiddleRight, key, true);
                 else if (b.Key == KeyCode.None) MenuRows.Fill(new Rect(keyR.xMax - 12f, y + RowH * 0.5f, 12f, MenuRows.Px), MenuRows.Grey);
-                else MenuRows.Text(keyR, KeyLabel(b), RowSize, TextAnchor.MiddleRight, key, true);
+                else MenuRows.Text(keyR, KeyLabel(b), MenuRows.ValueSize, TextAnchor.MiddleRight, key, true);
                 if (changed && !waiting)
                 {
                     bool sh = MenuRows.Hot(slot);
@@ -531,8 +511,8 @@ namespace ForestOverlay.Modules
         }
 
         // The hold guard (T-0516): any number; the slider reaches 2 s / 120 s, a typed number goes past.
-        private int _dragging;   // 0 none, EditHold, EditAfter
-        private float _dragValue;
+        // The kit's number row (a hairline slider, the number typed in place, no unit); the slider's
+        // drag is the kit's, one write when it is let go.
         private readonly GUIContent[] _numText = { new GUIContent(""), new GUIContent("") };
         private readonly float[] _numFor = { float.NaN, float.NaN };
         private readonly string[] _numTyped = new string[2];
@@ -550,57 +530,25 @@ namespace ForestOverlay.Modules
 
         private float DrawNumberRow(float x, float y, float w, GUIContent label, ConfigEntry<float> entry, int kind, float reach, float step, string what)
         {
-            MenuRows.RowLine(x, y, w);
-            float value = _dragging == kind ? _dragValue : entry.Value;
-
-            // the number: clicked, it is typed in place (yellow while typing, the bar is the caret)
-            Rect num = new Rect(x + w - SlotW - 64f, y, 64f, RowH);
+            int id = BarId + kind;
+            bool dragging = MenuRows.Dragging(id);
+            float value = dragging ? HoldNumbers.Snap(MenuRows.DragFraction * reach, step) : entry.Value;
             bool typing = _edit == kind;
             // the text is built when the value (or the typed text) changes, not per draw
             int slotI = kind == EditHold ? 0 : 1;
             GUIContent numC = _numText[slotI];
             if (typing) { if (!ReferenceEquals(_numTyped[slotI], _editText)) { _numTyped[slotI] = _editText; numC.text = _editText; _numFor[slotI] = float.NaN; } }
             else if (_numFor[slotI] != value || _numTyped[slotI] != null) { _numFor[slotI] = value; _numTyped[slotI] = null; numC.text = HoldNumbers.Format(value); }
-            bool nh = MenuRows.Hot(num);
-            MenuRows.Text(new Rect(num.x, y, num.width - (typing ? 6f : 0f), RowH), numC, RowSize, TextAnchor.MiddleRight,
-                          typing ? MenuRows.Yellow : nh ? MenuRows.Hover : MenuRows.White, true);
-            if (typing) MenuRows.Fill(new Rect(num.xMax - 3f, y + 7f, 2f, RowH - 14f), MenuRows.Yellow);
-            if (MenuRows.Click(num) && !typing) BeginEdit(kind, "");   // what is typed replaces the number; Enter on nothing keeps it
 
-            // the slider: a grey track, yellow up to the thumb; the label has what is left of the row
-            Rect track = new Rect(num.x - 24f - 150f, y, 150f, RowH);
-            MenuRows.Text(new Rect(x, y, Mathf.Max(0f, track.x - x - 12f), RowH), label, RowSize, TextAnchor.MiddleLeft, MenuRows.White, false);
-            float f = HoldNumbers.Fraction(value, reach);
-            float cy = y + RowH * 0.5f;
-            MenuRows.Fill(new Rect(track.x, cy - 1f, track.width, 2f), MenuRows.Faint);
-            MenuRows.Fill(new Rect(track.x, cy - 1f, track.width * f, 2f), MenuRows.Yellow);
-            MenuRows.Fill(new Rect(track.x + track.width * f - 2f, cy - 7f, 4f, 14f), MenuRows.White);
-            Event e = Event.current;
-            if (e != null && GUI.enabled)
-            {
-                Vector2 m = WinPx.Mouse;
-                if (e.type == EventType.MouseDown && e.button == 0 && track.Contains(m))
-                {
-                    if (_edit != EditNone) CommitEdit();
-                    _dragging = kind;
-                    // a click with no drag sets the value where it lands (the down event carries it)
-                    _dragValue = HoldNumbers.Snap(Mathf.Clamp01((m.x - track.x) / track.width) * reach, step);
-                    e.Use();
-                }
-                else if (_dragging == kind && e.type == EventType.MouseDrag)
-                {
-                    _dragValue = HoldNumbers.Snap(Mathf.Clamp01((m.x - track.x) / track.width) * reach, step);
-                    e.Use();
-                }
-                if (_dragging == kind && e.rawType == EventType.MouseUp)
-                {
-                    _dragging = 0;
-                    SetHold(entry, _dragValue, what);   // one write per drag (gotcha 60)
-                }
-            }
+            float ry = y, at;
+            int hit = MenuRows.Number(x, ref ry, w - SlotW, MenuRows.DenseRow, id, label, HoldNumbers.Fraction(value, reach), numC, typing, false, out at);
+            if (hit == MenuRows.NumClick) BeginEdit(kind, HoldNumbers.Format(entry.Value));   // what is typed replaces the number; Enter on nothing keeps it
+            else if (hit == MenuRows.NumDrag && _edit != EditNone) CommitEdit();
+            else if (hit == MenuRows.NumDrop) SetHold(entry, HoldNumbers.Snap(at * reach, step), what);   // one write per drag (gotcha 60)
+
             // changed from its default: the reset mark in its own slot, as a key's
             float def = entry.DefaultValue is float ? (float)entry.DefaultValue : entry.Value;
-            if (entry.Value != def && _dragging != kind && !typing)
+            if (entry.Value != def && !dragging && !typing)
             {
                 Rect slot = new Rect(x + w - SlotW, y, SlotW, RowH);
                 Icons.Draw(IconKind.Reset, slot.center.x + 2f, slot.center.y, 12f, MenuRows.Hot(slot) ? MenuRows.Hover : MenuRows.Grey);
@@ -619,44 +567,43 @@ namespace ForestOverlay.Modules
         // --- GENERAL ---
 
         private static readonly GUIContent RunnerHead = new GUIContent("RUNNER");
-        private static readonly GUIContent NameText = new GUIContent("NAME");
-        private static readonly GUIContent MyRunsSiteText = new GUIContent("MY RUNS ON THE WEBSITE");
+        private static readonly GUIContent NameText = new GUIContent("Name");
+        private static readonly GUIContent RunsSiteText = new GUIContent("Runs on the website");
         private static readonly GUIContent OpenText = new GUIContent("OPEN");
         private static readonly GUIContent SendsHead = new GUIContent("SENDS TO THE WEBSITE");
-        private static readonly GUIContent MyRunsText = new GUIContent("MY RUNS");
-        private static readonly GUIContent ProblemsText = new GUIContent("PROBLEM REPORTS");
-        private static readonly GUIContent HoldBackText = new GUIContent("HOLD BACK MY RUNS");
+        private static readonly GUIContent RunsText = new GUIContent("Runs");
+        private static readonly GUIContent ProblemsText = new GUIContent("Problem reports");
+        private static readonly GUIContent HoldBackText = new GUIContent("Hold back runs");
         // T-0736's note, kept short: what holding back does.
         private const string HoldBackNote = "Still sent, kept off the lists and Discord.";
-        private static readonly GUIContent PbsText = new GUIContent("MY PERSONAL BESTS TO DISCORD");
-        private static readonly GUIContent DeleteRowText = new GUIContent("DELETE MY RUNS FROM THE WEBSITE");
+        private static readonly GUIContent PbsText = new GUIContent("Personal bests to Discord");
+        private static readonly GUIContent DeleteRowText = new GUIContent("Delete the runs from the website");
         private static readonly GUIContent DeleteText = new GUIContent("DELETE");
         private static readonly GUIContent UpdatesHead = new GUIContent("UPDATES");
-        private static readonly GUIContent AtStartupText = new GUIContent("CHECK FOR UPDATES AT STARTUP");
-        private static readonly GUIContent RefreshText = new GUIContent("REFRESH LISTS AUTOMATICALLY");
-        private static readonly GUIContent TestVersionsText = new GUIContent("TEST VERSIONS");
+        private static readonly GUIContent AtStartupText = new GUIContent("Check for updates at startup");
+        private static readonly GUIContent RefreshText = new GUIContent("Refresh lists automatically");
+        private static readonly GUIContent TestVersionsText = new GUIContent("Test versions");
         private readonly GUIContent _nameShown = new GUIContent("");
         private readonly GUIContent _note = new GUIContent("");
 
         private float DrawGeneralPage(float y, float w)
         {
-            float cw = w >= TwoColumnsFrom ? Mathf.Floor((w - ColGap) * 0.5f) : w;
+            float cw = Mathf.Min(w, ColW);
             NetworkSwitches net = Ctx.Network;
 
-            y = DrawHeading(0f, y, cw, RunnerHead);
+            y = DrawHeading(0f, y, cw, RunnerHead, true);
             if (_timer != null) y = DrawNameRow(y, cw);
             if (_upload != null)
             {
-                if (ActionRow(ref y, cw, MyRunsSiteText, OpenText, _upload.CanSignIn)) _upload.SignInOnSite();
+                if (MenuRows.ActionRow(0f, ref y, cw, MenuRows.PageRow, RunsSiteText, OpenText, _upload.CanSignIn)) _upload.SignInOnSite();
                 y = Note(y, cw, _upload.SignInStatus);
             }
-            y += 10f;
 
-            y = DrawHeading(0f, y, cw, SendsHead);
+            y = DrawHeading(0f, y, cw, SendsHead, false);
             if (_upload != null)
             {
                 bool on = _upload.SendOn;
-                if (TickRow(ref y, cw, MyRunsText, on)) _upload.SetUploads(!on);
+                if (TickRow(ref y, cw, RunsText, on)) _upload.SetUploads(!on);
                 if (on)
                 {
                     // what is queued or held, only when there is something to say
@@ -682,12 +629,11 @@ namespace ForestOverlay.Modules
             {
                 bool post = _upload.PostPbs;
                 if (TickRow(ref y, cw, PbsText, post)) _upload.PostPbs = !post;   // logs itself
-                if (ActionRow(ref y, cw, DeleteRowText, DeleteText, _upload.CanDelete)) OpenDelete();
+                if (MenuRows.ActionRow(0f, ref y, cw, MenuRows.PageRow, DeleteRowText, DeleteText, _upload.CanDelete)) OpenDelete();
                 y = Note(y, cw, _upload.DeleteStatus);
             }
-            y += 10f;
 
-            y = DrawHeading(0f, y, cw, UpdatesHead);
+            y = DrawHeading(0f, y, cw, UpdatesHead, false);
             if (TickRow(ref y, cw, AtStartupText, net.AtStartup.Value))
             {
                 net.AtStartup.Value = !net.AtStartup.Value;
@@ -706,48 +652,23 @@ namespace ForestOverlay.Modules
             return y;
         }
 
-        // The name at the right, clicked to type in place; it fills from the right, the yellow bar is the caret.
+        // The name at the right with no box, clicked to type in place; the yellow caret follows it.
         private float DrawNameRow(float y, float w)
         {
-            MenuRows.RowLine(0f, y, w);
-            MenuRows.Text(new Rect(0f, y, 200f, RowH), NameText, RowSize, TextAnchor.MiddleLeft, MenuRows.White, false);
             bool typing = _edit == EditName;
             string name = typing ? _editText : (_timer.RunnerNameShown ?? "");
             if (_nameShown.text != name) _nameShown.text = name;
-            Rect r = new Rect(w - 320f, y, 320f, RowH);
-            bool hot = MenuRows.Hot(r);
-            MenuRows.Text(new Rect(r.x, y, r.width - (typing ? 6f : 0f), RowH), _nameShown, 14, TextAnchor.MiddleRight,
-                          typing ? MenuRows.White : hot ? MenuRows.Hover : MenuRows.White, true);
-            if (typing) MenuRows.Fill(new Rect(r.xMax - 3f, y + 6f, 2f, RowH - 12f), MenuRows.Yellow);
-            if (MenuRows.Click(r) && !typing) BeginEdit(EditName, _timer.RunnerNameShown ?? "");
-            return y + RowH;
+            if (MenuRows.ValueRow(0f, ref y, w, MenuRows.PageRow, NameText, _nameShown, typing, false, true) && !typing)
+                BeginEdit(EditName, _timer.RunnerNameShown ?? "");
+            return y;
         }
 
-        // A row with a tick at the right; the row is the click. `waiting`: yellow, a second click is wanted.
+        // A plain tick row (the kit's: the label left, the tick right). `waiting`: yellow, a second click is wanted.
         private bool TickRow(ref float y, float w, GUIContent label, bool on) { return TickRow(ref y, w, label, on, false); }
 
         private bool TickRow(ref float y, float w, GUIContent label, bool on, bool waiting)
         {
-            Rect r = new Rect(0f, y, w, RowH);
-            MenuRows.RowLine(0f, y, w);
-            bool hot = MenuRows.Hot(r);
-            MenuRows.Text(new Rect(0f, y, w - 30f, RowH), label, RowSize, TextAnchor.MiddleLeft, waiting ? MenuRows.Yellow : hot ? MenuRows.Hover : MenuRows.White, false);
-            MenuRows.Tick(w, y + RowH * 0.5f, on, hot);
-            y += RowH;
-            return MenuRows.Click(r);
-        }
-
-        // A row with a word at the right that is clicked (grey and dead while it cannot act).
-        private bool ActionRow(ref float y, float w, GUIContent label, GUIContent action, bool can)
-        {
-            MenuRows.RowLine(0f, y, w);
-            MenuRows.Text(new Rect(0f, y, w - 100f, RowH), label, RowSize, TextAnchor.MiddleLeft, MenuRows.White, false);
-            float aw = MenuRows.Width(action, RowSize, true) + 4f;
-            Rect a = new Rect(w - aw, y, aw, RowH);
-            bool hot = can && MenuRows.Hot(a);
-            MenuRows.Text(a, action, RowSize, TextAnchor.MiddleRight, !can ? MenuRows.Grey : hot ? MenuRows.Hover : MenuRows.White, true);
-            y += RowH;
-            return can && MenuRows.Click(a);
+            return MenuRows.TickRow(0f, ref y, w, MenuRows.PageRow, label, on, false, waiting);
         }
 
         // A grey line under a row (a result, a queue), only when there is one.
@@ -760,10 +681,9 @@ namespace ForestOverlay.Modules
 
         // --- Delete my runs: a box, the phrase typed before DELETE works ---
 
-        private static readonly GUIContent DeleteTitle = new GUIContent("Delete my runs from the website?");
-        private static readonly GUIContent DeleteBody = new GUIContent("Every run and attempt of yours on forest.deter.cloud is removed. This cannot be undone.");
-        private static readonly GUIContent DeleteType = new GUIContent("TYPE: " + DeletePhrase.Text.ToUpperInvariant());
-        private static readonly GUIContent EscText = new GUIContent("ESC");
+        private static readonly GUIContent DeleteTitle = new GUIContent("Delete the runs from the website?");
+        private static readonly GUIContent DeleteBody = new GUIContent("Every run and attempt sent from this name is removed from forest.deter.cloud. This cannot be undone.");
+        private static readonly GUIContent DeleteType = new GUIContent("Type: " + DeletePhrase.Text);
         private static readonly GUIContent EnterText = new GUIContent("ENTER");
         private static readonly GUIContent BackText = new GUIContent("BACK");
         private readonly GUIContent _phraseShown = new GUIContent("");
@@ -779,7 +699,7 @@ namespace ForestOverlay.Modules
         private void CloseDelete()
         {
             _deleteOpen = false;
-            _edit = EditNone;
+            _caret.Cancel();
             Ctx.Log.LogInfo("Settings: delete my runs box closed, nothing deleted.");
         }
 
@@ -787,7 +707,7 @@ namespace ForestOverlay.Modules
         {
             if (!DeletePhrase.Matches(_editText) || _upload == null || !_upload.CanDelete) return;
             _deleteOpen = false;
-            _edit = EditNone;
+            _caret.Cancel();
             _upload.DeleteMyData();   // logs itself
         }
 
@@ -796,7 +716,8 @@ namespace ForestOverlay.Modules
             MenuRows.Fill(new Rect(0f, 0f, w, h), new Color(0f, 0f, 0f, 0.6f));
             float bw = Mathf.Min(560f, w - 20f), pad = 24f, iw = bw - pad * 2f;
             float textH = WinPx.CalcHeight(MenuRows.Wrap(13), DeleteBody, iw);
-            float bh = pad + 30f + 10f + textH + 16f + RowH + 24f + 26f + pad;
+            float rh = MenuRows.RowH;
+            float bh = pad + 30f + 10f + textH + 16f + rh + 24f + 26f + pad;
             Rect box = new Rect(Mathf.Floor((w - bw) * 0.5f), Mathf.Floor(Mathf.Max(BodyTop, (h - bh) * 0.4f)), bw, bh);
             MenuRows.Fill(box, MenuRows.BoxBg);
             MenuRows.Frame(box, MenuRows.BoxEdge);
@@ -811,28 +732,22 @@ namespace ForestOverlay.Modules
             GUI.color = was;
             y += textH + 16f;
 
-            MenuRows.RowLine(x, y, iw);
-            MenuRows.Text(new Rect(x, y, iw * 0.5f, RowH), DeleteType, RowSize, TextAnchor.MiddleLeft, MenuRows.Grey, false);
+            // the phrase is typed on the row's value: no box, the yellow caret after it
             if (_phraseShown.text != _editText) _phraseShown.text = _editText;
-            MenuRows.Text(new Rect(x + iw * 0.5f, y, iw * 0.5f - 6f, RowH), _phraseShown, 14, TextAnchor.MiddleRight, MenuRows.White, true);
-            MenuRows.Fill(new Rect(x + iw - 3f, y + 6f, 2f, RowH - 12f), MenuRows.Yellow);
-            y += RowH + 24f;
+            MenuRows.RowLine(x, y, iw);
+            MenuRows.Text(new Rect(x, y, iw * 0.5f, rh), DeleteType, MenuRows.LabelSize, TextAnchor.MiddleLeft, MenuRows.Grey, false);
+            MenuRows.Value(new Rect(x + iw * 0.5f, y, iw * 0.5f - MenuRows.Inset, rh), _phraseShown, MenuRows.LabelSize, true, false);
+            y += rh + 24f;
 
             // ESC BACK at the left, ENTER DELETE at the right: grey until the phrase is typed, then red
-            float kw = MenuRows.Width(EscText, 10, false) + 12f, bwid = MenuRows.Width(BackText, 15, false);
-            Rect back = new Rect(x, y, kw + 12f + bwid + 2f, 26f);
-            bool bh2 = MenuRows.Hot(back);
-            Color bt = bh2 ? MenuRows.Hover : MenuRows.White;
-            MenuRows.KeyCap(x, y + 13f, EscText, bt);
-            MenuRows.Text(new Rect(x + kw + 12f, y, bwid + 2f, 26f), BackText, 15, TextAnchor.MiddleLeft, bt, false);
-            if (MenuRows.Click(back)) { CloseDelete(); return; }
+            if (MenuRows.EscWord(x, y + 13f, BackText, 15)) { CloseDelete(); return; }
 
             bool ready = DeletePhrase.Matches(_editText) && _upload != null && _upload.CanDelete;
-            float ew = MenuRows.Width(EnterText, 10, false) + 12f, dw = MenuRows.Width(DeleteText, 15, false);
+            float ew = MenuRows.Width(EnterText, MenuRows.CapSize, false) + 12f, dw = MenuRows.Width(DeleteText, 15, false);
             Rect del = new Rect(x + iw - ew - 12f - dw - 2f, y, ew + 12f + dw + 2f, 26f);
             bool dh = ready && MenuRows.Hot(del);
             Color dt = !ready ? new Color(1f, 1f, 1f, 0.3f) : dh ? MenuRows.Hover : MenuRows.Red;
-            MenuRows.KeyCap(del.x, y + 13f, EnterText, dt);
+            MenuRows.KeyCap(del.x, y + 13f, EnterText, dt, MenuRows.CapSize);
             MenuRows.Text(new Rect(del.x + ew + 12f, y, dw + 2f, 26f), DeleteText, 15, TextAnchor.MiddleLeft, dt, false);
             if (ready && MenuRows.Click(del)) { DeleteNow(); return; }
             // a click in the box that hits nothing is the box's

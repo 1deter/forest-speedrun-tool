@@ -179,7 +179,7 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogWarning("Upload: held runs not shown yet: " + (error ?? "HTTP " + code + " " + (SiteProtocol.Field(body, "error") ?? "")).Trim() + "; retry in 30 s.");
         }
 
-        // --- Settings > General's HOLD BACK MY RUNS row (T-0748): the page draws it in its own look ---
+        // --- Settings > General's Hold back runs row (T-0748): the page draws it in its own look ---
 
         /// Off asks twice (a second click within 4 s shows the held runs): this is the first click's state.
         public bool HoldConfirming { get { return _hold != null && _hold.Value && Time.unscaledTime < _confirmUntil; } }
@@ -206,7 +206,7 @@ namespace ForestOverlay.Modules
             if (HoldConfirming) { _confirmUntil = 0f; SetHoldBack(false); return; }
             int n = Math.Max(HeldTotal, 0) + HeldQueued();
             _confirmUntil = Time.unscaledTime + 4f;
-            _confirmText.text = SiteProtocol.HeldConfirmWords(n).ToUpperInvariant();
+            _confirmText.text = SiteProtocol.HeldConfirmWords(n);   // a label: sentence case (T-0773)
         }
 
         private void RefreshHoldText()

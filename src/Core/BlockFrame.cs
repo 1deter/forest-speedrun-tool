@@ -32,11 +32,10 @@ namespace ForestOverlay.Core
 
         public readonly BlockScroll S = new BlockScroll();
 
-        // the bands' look, by tag (the band's index in this draw)
-        private Rect[] _bandText = new Rect[4];
+        // the bands, by tag (the band's index in this draw): its words, the ground above it, its tick
         private GUIContent[] _bandContent = new GUIContent[4];
-        private GUIStyle[] _bandStyle = new GUIStyle[4];
-        private Color[] _bandTint = new Color[4];
+        private float[] _bandGap = new float[4];
+        private int[] _bandTick = new int[4];
         private int _bands, _open = -1;
         private float _add;
         private Color _bg;
@@ -184,15 +183,11 @@ namespace ForestOverlay.Core
                 if (st < 0) continue;
                 int tag = S.BandTag(st);
                 if (tag < 0 || tag >= _bands || _bandContent[tag] == null) continue;
-                float by = S.StuckY(st), bx = S.BandX(st);
-                // opaque, so the row under it never shows through (a frame's bg can be see-through)
-                MenuRows.Fill(new Rect(bx, by, S.BandW(st), S.BandH(st)), new Color(_bg.r, _bg.g, _bg.b, 1f));
-                Rect t = _bandText[tag];
-                Color was = GUI.color;
-                Color tint = _bandTint[tag];
-                GUI.color = new Color(tint.r, tint.g, tint.b, tint.a * was.a);
-                WinPx.Label(new Rect(bx + t.x, by + t.y, t.width, t.height), _bandContent[tag], _bandStyle[tag]);
-                GUI.color = was;
+                float by = S.StuckY(st), bx = S.BandX(st), bw = S.BandW(st), g = _bandGap[tag];
+                // the ground above it opaque, so the row under it never shows through (a frame's bg
+                // can be see-through); the band itself is the kit's (T-0773)
+                if (g > 0f) MenuRows.Fill(new Rect(bx, by, bw, g), new Color(_bg.r, _bg.g, _bg.b, 1f));
+                MenuRows.PaintBand(new Rect(bx, by + g, bw, S.BandH(st) - g), _bandContent[tag], _bandTick[tag], false);
             }
         }
 
@@ -253,28 +248,26 @@ namespace ForestOverlay.Core
         public static void Mute() { if (_depth > 0) _nest[_depth - 1]++; }
         public static void Unmute() { NestOut(); }
 
-        /// A group's heading row (`row`, the frame's units) and its text (`text` in the same
-        /// units, drawn with `style` and `tint`): the row sticks at the top of the frame while
-        /// its group (to the next band in its column, or the frame's end) is in view.
-        public static void Band(Rect row, Rect text, GUIContent content, GUIStyle style, Color tint)
+        /// A group's heading row (`row`, the frame's units: `gap` of ground, then the band; a
+        /// `tick` -1 none, 0 off, 1 on - MenuRows.Band records it): the row sticks at the top of
+        /// the frame while its group (to the next band in its column, or the frame's end) is in view.
+        public static void Band(Rect row, float gap, GUIContent content, int tick)
         {
             if (_depth == 0 || _nest[_depth - 1] > 0) return;
             BlockFrame f = _stack[_depth - 1];
             float top = row.y + f._add;
             if (f._open >= 0) f.S.EndBand(f._open, top);
             int tag = f._bands;
-            if (tag == f._bandText.Length)
+            if (tag == f._bandContent.Length)
             {
                 int n = tag * 2;
-                System.Array.Resize(ref f._bandText, n);
                 System.Array.Resize(ref f._bandContent, n);
-                System.Array.Resize(ref f._bandStyle, n);
-                System.Array.Resize(ref f._bandTint, n);
+                System.Array.Resize(ref f._bandGap, n);
+                System.Array.Resize(ref f._bandTick, n);
             }
-            f._bandText[tag] = new Rect(text.x - row.x, text.y - row.y, text.width, text.height);
             f._bandContent[tag] = content;
-            f._bandStyle[tag] = style;
-            f._bandTint[tag] = tint;
+            f._bandGap[tag] = gap;
+            f._bandTick[tag] = tick;
             f._bands++;
             f.S.Span(top, top + row.height);
             f._open = f.S.MarkBand(row.x, Mathf.Min(row.width, f._bandW - row.x), top, row.height, tag);

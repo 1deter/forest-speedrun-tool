@@ -60,7 +60,7 @@ namespace ForestOverlay.Modules
         private static readonly string[] ColourNames = { "White", "Yellow", "Green", "Red", "Blue" };
         private static readonly Color[] Colours =
         {
-            new Color(1f, 1f, 1f, 0.92f), new Color(227f / 255f, 195f / 255f, 0f, 1f), new Color(60f / 255f, 200f / 255f, 90f / 255f, 1f),
+            new Color(1f, 1f, 1f, 0.92f), MenuRows.Yellow, new Color(60f / 255f, 200f / 255f, 90f / 255f, 1f),
             new Color(235f / 255f, 80f / 255f, 60f / 255f, 1f), new Color(90f / 255f, 160f / 255f, 1f, 1f)
         };
         private static readonly bool[] DarkText = { true, true, true, false, false };

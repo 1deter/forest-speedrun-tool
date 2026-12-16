@@ -151,7 +151,7 @@ namespace ForestOverlay.Modules
             }
             if (Time.unscaledTime < _mergeNoticeAt) return;
             _mergeNotice = MergeNoticeDone;
-            if (Ctx.Notice != null) Ctx.Notice.Show("Sending my runs is off: runs and attempts are one switch now (Settings > General).", 10f);
+            if (Ctx.Notice != null) Ctx.Notice.Show("Sending runs is off: runs and attempts are one switch now (Settings > General).", 10f);
             Ctx.Log.LogInfo("Upload: the one-switch notice is on screen.");
         }
 

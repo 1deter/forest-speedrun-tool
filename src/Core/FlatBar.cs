@@ -18,7 +18,7 @@ namespace ForestOverlay.Core
 
         private static readonly Color TrackColour = new Color(1f, 1f, 1f, 0.06f);
         private static readonly Color ThumbColour = new Color(1f, 1f, 1f, 0.40f);
-        private static readonly Color ThumbHot = new Color(0.89f, 0.765f, 0f, 0.86f);
+        private static readonly Color ThumbHot = MenuRows.Hover;
         private static Texture2D _white;
         private static int _dragId;
         private static float _grab;

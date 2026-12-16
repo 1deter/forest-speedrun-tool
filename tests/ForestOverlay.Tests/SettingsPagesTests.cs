@@ -137,9 +137,10 @@ namespace ForestOverlay.Tests
         }
 
         [Theory]
-        [InlineData("delete my runs", true)]
-        [InlineData("  Delete My Runs ", true)]
-        [InlineData("delete my", false)]
+        [InlineData("delete runs", true)]
+        [InlineData("  Delete Runs ", true)]
+        [InlineData("delete my runs", false)]
+        [InlineData("delete", false)]
         [InlineData("", false)]
         [InlineData(null, false)]
         public void DeleteWorksOnlyOnceThePhraseIsTyped(string typed, bool ok)

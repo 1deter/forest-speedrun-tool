@@ -152,7 +152,7 @@ namespace ForestOverlay.Modules
         private static readonly Color Green = SplitStyles.Palette[(int)SplitColour.AheadGaining];
         private static readonly Color Band = new Color(1f, 1f, 1f, 0.09f);
         private static readonly Color Line = new Color(1f, 1f, 1f, 0.10f);
-        private static readonly Color Yellow = new Color(0.89f, 0.765f, 0f, 1f);
+        private static readonly Color Yellow = MenuRows.Yellow;
 
         public override void Initialise(ModuleContext ctx)
         {
@@ -945,7 +945,8 @@ namespace ForestOverlay.Modules
             }
         }
 
-        // The group bands stuck at the top of their columns, over the lines (on the tab's black).
+        // The group bands stuck at the top of their columns, over the lines (on the tab's black):
+        // the same band as every heading (MenuRows.BandFill, white capitals; T-0773).
         private void DrawStuckGroups(float m)
         {
             HundredView v = _view;
@@ -974,7 +975,7 @@ namespace ForestOverlay.Modules
             switch (l.Kind)
             {
                 case HundredLineKind.Group:
-                    Fill(new Rect(x, y, w, 24f * u), Band);
+                    Fill(new Rect(x, y, w, 24f * u), MenuRows.BandFill);   // the kit's band (T-0773)
                     Say(new Rect(x + pad, y, w - 2f * pad, 24f * u), l.Text, _groupStyle, Color.white);
                     Say(new Rect(x + pad, y, w - 2f * pad, 24f * u), l.Count, _groupCountStyle, l.Complete ? Green : Color.white);
                     break;
