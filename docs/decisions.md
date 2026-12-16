@@ -1749,6 +1749,9 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   T-0588): baked in, no toggle (a general QoL change; runners' views
   mixed); every one of the game's option menus, not one page; no click
   passes through an open dropdown to the menu below.
+  Replaced by the closing review (author, 2026-12-16, built T-0780): no
+  box; the overlay's rows, two choices as two words, the in-place list
+  with typing on the value (`docs/mocks/T-0588.html` rev 6). Earlier:
   How they look and work (author, 2026-12-13, `docs/mocks/T-0588.html`
   rev 1 reviewed, rev 2 holds the answers): the game's own dark box and
   centred value are kept, a small caret where the right arrow was, the
