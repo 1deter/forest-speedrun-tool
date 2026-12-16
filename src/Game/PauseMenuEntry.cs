@@ -45,6 +45,7 @@ namespace ForestOverlay.Game
         private readonly Action _open, _close, _leave;
         private readonly Func<bool> _shown, _textFocused;
         private readonly PauseBack _back = new PauseBack();
+        private readonly PauseEndGrace _grace = new PauseEndGrace();
         private readonly List<string> _names = new List<string>();
         private readonly List<float> _ys = new List<float>();
         private readonly List<float> _newYs = new List<float>();
@@ -196,11 +197,17 @@ namespace ForestOverlay.Game
             }
             if (_pause == null) return;
 
+            float now = Time.unscaledTime;
+            _grace.Screen(Screen.width, Screen.height, now);
             bool on = _pause.activeInHierarchy;
             if (!on)
             {
                 if (_menuWasOn)
                 {
+                    // A resolution change hides the menu for a moment: wait before acting on it (T-0755).
+                    if (!_grace.Settled(Time.frameCount, now)) return;
+                    _grace.On();
+                    if (_grace.ResizedWithin(now, 1f)) _log.LogInfo("PauseEntry: the pause menu stayed off after a resolution change.");
                     _menuWasOn = false;
                     if (_back.TakePausedByUs())
                     {
@@ -208,7 +215,13 @@ namespace ForestOverlay.Game
                         _back.Closed();
                         _listWasOut = false;
                         _close();
-                        _log.LogInfo("PauseEntry: the pause ended under the menu - closed it.");
+                        if (MenuClose.PauseMenuOpen())
+                        {
+                            // The menu went but the game's pause did not (a resolution change, tester runs 39-40:
+                            // time stopped and the blur left on): F2's pause is ended as BACK would end it.
+                            EndHotkeyPause("the pause menu went with the game still paused");
+                        }
+                        else _log.LogInfo("PauseEntry: the pause ended under the menu - closed it.");
                     }
                     else if (_back.MenuClosed())
                     {
@@ -225,6 +238,7 @@ namespace ForestOverlay.Game
                 }
                 return;
             }
+            if (_grace.On() && _menuWasOn) _log.LogInfo("PauseEntry: the pause menu came back after a moment - the window stays.");
             bool opening = !_menuWasOn;
             _menuWasOn = true;
 
@@ -286,6 +300,7 @@ namespace ForestOverlay.Game
             _hud = null; _pause = null; _panelMain = null; _panelOptions = null; _entry = null; _tween = null;
             _tried = false; _listWasOut = false; _pendingBack = false; _pendingLeave = false; _pendingLeaveShown = false; _pendingCloseShown = false;
             _back.Closed();
+            _grace.On();
         }
 
         private void Build()

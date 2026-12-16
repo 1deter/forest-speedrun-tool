@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-278 prefixes from 1228 log calls.
+278 prefixes from 1233 log calls.
 
 ## `ActionReaders`
 
@@ -685,6 +685,8 @@ Written by ExtraBindingMaps.cs, GameControlsModule.cs; info / warning.
 - warning `Game controls: <why>`
 - warning `Game controls: only <n> of <of> of the game's map calls found - the game's Controls menu may list or save the extra bindings.`
 - info `Game controls: added <text> [<b.Token>] (<where>).`
+- info `Game controls: adding - pick the game action.`
+- info `Game controls: adding cancelled.`
 - warning `Game controls: dropped saved '<..>' - the game has <..> on <game>.`
 - info `Game controls: refused <text> [<b.Token>] - <other.Token> already on it.`
 - info `Game controls: refused <text> [<b.Token>] - the game has it on <game>.`
@@ -1487,6 +1489,8 @@ Written by PauseMenuEntry.cs; info / warning.
 - warning `PauseEntry: the list did not come back: <ex.Message>`
 - warning `PauseEntry: the list did not slide out: <ex.Message>`
 - info `PauseEntry: the pause ended under the menu - closed it.`
+- info `PauseEntry: the pause menu came back after a moment - the window stays.`
+- info `PauseEntry: the pause menu stayed off after a resolution change.`
 
 ## `Perf`
 
@@ -2796,6 +2800,7 @@ Written by PracticeModule.cs, RunUploadModule.Hold.cs, RunUploadModule.cs; info 
 - info `Upload: runs <..> and attempts <..> are one switch now: <..>.`
 - info `Upload: sending finished runs and run attempts to the website <..> (the Runs tab).`
 - warning `Upload: start state not queued: <ex.Message>`
+- info `Upload: the one-switch notice is on screen.`
 - warning `Upload: the random runner id <to> is taken on the website - made a new one.`
 - info `Upload: the site has no start state for '<b.Segment.Id>' - not sent: <why>.`
 - info `Upload: the site has no start state for '<b.Segment.Id>' - queued it.`
