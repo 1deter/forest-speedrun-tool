@@ -2,8 +2,6 @@
 
 Speedrun timer, splits and boards for **The Forest**, in game.
 
-![A run in progress with the timer and splits](docs/img/run.jpg)
-
 > Early but usable. The Forest's speedrun moderators have **not** ruled on
 > this tool: until they do, assume a run made with it cannot be submitted
 > to speedrun.com.
@@ -37,10 +35,6 @@ skips it). ([What it runs](site/ForestSite/wwwroot/install.ps1).)
 ## Open it
 
 **F2**, or **OVERLAY** in the pause menu.
-
-<img src="docs/img/pause-menu.jpg" alt="OVERLAY in the game's pause menu" width="300">
-
-![The window: tabs along the top, the Runs tab's category list below](docs/img/runs.jpg)
 
 | Tab | What it holds |
 |---|---|
