@@ -303,7 +303,7 @@ replay's (`replay.*`: Space, Left / Right and Shift + Left / Right, `,` / `.` a
 frame when paused, Down / Up speed, V and 1-4 views, R from the start) and
 flying's (`fly.*`: W A S D, Q / E, Shift fast, Ctrl slow, right mouse to look;
 freecam, the zone editor and the replay's free view), the old keys as
-defaults; Esc (and Enter leaving the zone editor) stay fixed. **A mode owns its
+defaults; Esc is the one fixed key (Enter leaving the zone editor is ZONE EDITOR Done). **A mode owns its
 keys while it is open** (`Data/KeyModes`): its binds are never dispatched, its
 module reads them (`Core/ModeKeys`, `HotkeyMap.HoldMode` each frame it reads),
 and a global bind on the same key does not fire meanwhile (Up / Down rewind
