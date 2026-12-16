@@ -8,7 +8,7 @@ using UnityEngine;
 namespace ForestOverlay.Modules
 {
     // ------------------------------------------------------------------
-    // The practice half of the Deaths tab (T-0554): Reload save on death,
+    // The practice half of Settings > DEATHS (T-0554, T-0759): Reload save on death,
     // the tab and the hooks are the Core DeathReloadModule; this module
     // adds to it through Ctx.DeathTools (Core/IDeathTools) and is not built
     // in the Race profile.
@@ -38,29 +38,6 @@ namespace ForestOverlay.Modules
         public override string Id { get { return "deathtools"; } }
         public override string DisplayName { get { return "Death tools"; } }
 
-        private static readonly GUIContent ReloadInPlaceLabel = new GUIContent(" in place (fast)");
-        private static readonly GUIContent ReloadInPlaceText = new GUIContent(
-            "In place restores the save without a scene load, the way a start state's Quick load does (about 1 s " +
-            "instead of 5-8 s). It is not the game's own load: it marks practice and is never used in run mode. " +
-            "The game's load is used instead in run mode, when only one of you and the save is past the vault door, " +
-            "or when the save cannot be read - the log line says why.");
-        private static readonly GUIContent[] Labels =
-        {
-            new GUIContent(" Reload spot on death"),
-            new GUIContent(" Revive at the current spot (teleport only)"),
-        };
-        private static readonly GUIContent[] Hints =
-        {
-            new GUIContent("Health back, then the current spot's start state is restored - Quick or Full load as the spot says; " +
-                           "a spot with no start state, or no current spot, reloads your save instead. The current spot is the last one you " +
-                           "went to, restarted or saved. A reload ends the practice run timer's current attempt. Marks practice."),
-            new GUIContent("Health back and a teleport to the current spot. Nothing is restored, even when the spot has a " +
-                           "start state; with no current spot, your save reloads. Marks practice."),
-        };
-        private static readonly GUIContent RunModeChoiceText = new GUIContent(
-            "Run mode: a restart or revive on death is locked during a run unless the run's category allows the " +
-            "practice revive; a reload on death follows the category. The line below says what happens instead.");
-
         private ConfigEntry<bool> _inPlaceCfg;
         private SavestateModule _savestates;
         private ConfigEntry<bool> _noBloodCfg;
@@ -77,7 +54,7 @@ namespace ForestOverlay.Modules
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
-            ctx.DeathTools = this;   // T-0554: the Deaths tab (DeathReloadModule) draws and asks this half
+            ctx.DeathTools = this;   // T-0554: Settings > DEATHS (DeathReloadModule) draws and asks this half
 
             _inPlaceCfg = Ctx.Config.Bind("Deaths", "ReloadInPlace", false,
                 "Reload the save in place: the slot's save restored like a savestate's Quick load, no scene load " +
@@ -106,11 +83,12 @@ namespace ForestOverlay.Modules
         }
 
         // ------------------------------------------------------------------
-        // IDeathTools: what the Deaths tab and a death ask of this half.
+        // IDeathTools: what Settings > DEATHS and a death ask of this half.
 
-        public GUIContent[] ChoiceLabels { get { return Labels; } }
-        public GUIContent[] ChoiceHints { get { return Hints; } }
-        public GUIContent RunModeText { get { return RunModeChoiceText; } }
+        // Settings > DEATHS's practice rows (T-0759); a run's category decides them during a run.
+        public bool NoBlood { get { return _noBloodCfg.Value; } set { if (_noBloodCfg.Value != value) _noBloodCfg.Value = value; } }
+        public bool NoStagger { get { return _noStaggerCfg.Value; } set { if (_noStaggerCfg.Value != value) _noStaggerCfg.Value = value; } }
+        public bool GodMode { get { return _godModeCfg.Value; } set { if (_godModeCfg.Value != value) _godModeCfg.Value = value; } }
 
         public bool InPlace
         {
@@ -204,42 +182,6 @@ namespace ForestOverlay.Modules
                 DeathTools.SetGodMode(false);
                 Ctx.Log.LogInfo("Deaths: god mode off.");
             }
-        }
-
-        // ------------------------------------------------------------------
-        // Drawn by the Deaths tab (DeathReloadModule).
-
-        public float DrawInPlace(float y, float w)
-        {
-            bool inPlace = UiKit.Toggle(new Rect(30 - UiKit.CheckLeft, y, w - 30 + UiKit.CheckLeft, 22), _inPlaceCfg.Value, ReloadInPlaceLabel);
-            if (inPlace && !_inPlaceCfg.Value) _inPlaceCfg.Value = true;
-            y += 24f;
-            return y + UiText.Note(30, y, w - 30, ReloadInPlaceText) + 6f;
-        }
-
-        // Practice toggles - not tied to dying, so they work in Creative.
-        public float DrawToggles(float y, float w)
-        {
-            bool guiWas = GUI.enabled;
-            if (Ctx.Run.Active)
-            {
-                y += UiText.Draw(0, y, w, "Run mode: these three follow the run's category (Runs tab) and cannot be changed during a run.") + 2f;
-                GUI.enabled = false;
-            }
-            bool noBlood = UiKit.Toggle(new Rect(-UiKit.CheckLeft, y, w + UiKit.CheckLeft, 22), _noBloodCfg.Value,
-                                      " No blood: keep the blood overlay off (practice)");
-            if (noBlood != _noBloodCfg.Value) _noBloodCfg.Value = noBlood;
-            y += 26f;
-            bool noStagger = UiKit.Toggle(new Rect(-UiKit.CheckLeft, y, w + UiKit.CheckLeft, 22), _noStaggerCfg.Value,
-                                        " No stagger: skip the hard-landing stagger on every landing (practice)");
-            if (noStagger != _noStaggerCfg.Value) _noStaggerCfg.Value = noStagger;
-            y += 26f;
-            bool god = UiKit.Toggle(new Rect(-UiKit.CheckLeft, y, w + UiKit.CheckLeft, 22), _godModeCfg.Value,
-                                  " God mode: take no damage - the game's own cheat (practice)");
-            if (god != _godModeCfg.Value) _godModeCfg.Value = god;
-            y += 26f;
-            GUI.enabled = guiWas;
-            return y;
         }
     }
 }

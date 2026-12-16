@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-281 prefixes from 1263 log calls.
+281 prefixes from 1267 log calls.
 
 ## `ActionRecorder`
 
@@ -481,7 +481,11 @@ Written by DeathModule.cs, DeathReloadModule.cs; info / warning.
 - info `Deaths: god mode on (Cheats.GodMode).`
 - info `Deaths: practice toggles on -<..>.`
 - info `Deaths: OnDeath '<before>' read as <_choiceCfg.Value>`
+- info `Deaths: boss fight <..> (Settings).`
+- info `Deaths: cave capture <..> (Settings).`
 - warning `Deaths: ending the timer's attempt failed (the reload goes on): <e.Message>`
+- info `Deaths: on death <c> (Settings).`
+- info `Deaths: reload <..> (Settings).`
 
 ## `Delete`
 

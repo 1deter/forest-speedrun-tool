@@ -9,17 +9,17 @@ using UnityEngine;
 namespace ForestOverlay.Modules
 {
     // ------------------------------------------------------------------
-    // What happens when the player dies: the Deaths tab and Reload save on
-    // death - the run file's half (T-0554; decisions.md *Module kinds*).
+    // What happens when the player dies: Settings > DEATHS (T-0759; the
+    // Deaths tab is gone) and Reload save on death - the run file's half (T-0554; decisions.md *Module kinds*).
     // The practice half (Restart / Revive at the current spot, Reload in
     // place, no blood / no stagger / god mode) is DeathModule, a Practice
     // module that adds its rows to this tab through Ctx.DeathTools; in the
     // Race profile it is not built and a death only reloads.
     //
-    // "When I die" picks the game's own death (the default) or Reload the
-    // save; the practice half adds Reload spot on death and Revive
-    // at the current spot. The decision is Data/DeathPlan (pure, tested);
-    // the Deaths tab shows "Next death: ..." - what it will do and why. A
+    // ON DEATH picks the game's own death (the default) or Reload the
+    // save (the run file's RESTART); the practice half adds Restart spot and
+    // Revive at spot. The decision is Data/DeathPlan (pure, tested); the
+    // log says what each death did and why (no Next death line). A
     // stored "Automatic" (dropped 2026-10-15) reads as the game's own death
     // and the config is saved back with that name.
     //
@@ -31,9 +31,9 @@ namespace ForestOverlay.Modules
     // loaded game is identical. Never permadeath (the game deletes the save
     // on death, nothing to load) or multiplayer.
     //
-    // RACE PROFILE (author, 2026-12-04): the tab is two toggles, "Automatically
-    // restart attempt on death" and "Restart on the second death instead of the first" (the
-    // capture toggle, inverted); the boss fight always reloads. In run mode
+    // RACE PROFILE (author, 2026-12-04; rows since T-0759): ON DEATH game's
+    // own / restart and CAVE CAPTURE keep / skip; the boss fight always
+    // reloads. No category sets or forbids it (author, 2026-12-13). In run mode
     // the death ends the attempt (a reset, EndsAttempt) and the load starts
     // the next one - the setting is for "you die, the run is dead"; a
     // new-game run restarts through its own new game instead (RestartRun,
@@ -62,39 +62,25 @@ namespace ForestOverlay.Modules
 
         public override string Id { get { return "deaths"; } }
         public override string DisplayName { get { return "Deaths"; } }
-        public override bool HasTab { get { return true; } }
-        public override string TabTitle { get { return "Deaths"; } }
-        public override int TabOrder { get { return 45; } }
 
-        private static readonly GUIContent QuickLoadText = new GUIContent(
-            "Never in permadeath (the game deletes the save) or multiplayer.");
-        private static readonly GUIContent ChoiceTitle = new GUIContent("When I die:");
-        private static readonly GUIContent ReloadHowTitle = new GUIContent("Reload the save:");
-        private static readonly GUIContent ReloadWithLoad = new GUIContent(" with a load (as the game does)");
-        private static readonly string[] ChoiceNames = Enum.GetNames(typeof(DeathChoice));
-        private static readonly GUIContent[] ChoiceLabels =
-        {
-            new GUIContent(" The game's own death"),
-            new GUIContent(" Reload the save"),
-        };
-        private static readonly GUIContent[] ChoiceHints =
-        {
-            new GUIContent("Nothing changes: the dead cam and the menu, the capture on a game's first death, " +
-                           "the boss-room wake-up."),
-            new GUIContent("Every death reloads your save (the toggles below for the first death and the boss fight still apply)."),
-        };
-
-        // The Race profile's tab (author, 2026-12-04: two toggles, nothing else).
-        // T-0617 (author, 2026-12-10): the label is the author's words.
-        private static readonly GUIContent ResetLabel = new GUIContent(" Automatically restart attempt on death",
-            "A death ends the attempt and starts the next the way the run started: a new-game run starts the same new game; " +
-            "a run you loaded yourself loads your save again. The boss fight included. Off: the game's own death.");
-        private static readonly GUIContent SecondDeathLabel = new GUIContent(" Restart on the second death instead of the first",
-            "The first death of a game stays the game's own: you are captured and wake up in a cave. Later deaths restart.");
-        private static readonly GUIContent ResetLockedText = new GUIContent(
-            "Run mode: the run's category locks restarting the attempt on death.");
-        private static readonly GUIContent ResetForcedText = new GUIContent(
-            "Run mode: the run's category turns restarting the attempt on death on for the run.");
+        // Settings > DEATHS (T-0759, mock docs/mocks/T-0712-deaths.html rev 5): rows with the answer at the right.
+        private static readonly GUIContent OnDeathText = new GUIContent("On death");
+        private static readonly GUIContent CaptureText = new GUIContent("Cave capture");
+        private static readonly GUIContent BossText = new GUIContent("Boss fight");
+        private static readonly GUIContent ReloadHowText = new GUIContent("Reload");
+        private static readonly GUIContent[] RunAnswers = { new GUIContent("GAME'S OWN"), new GUIContent("RESTART") };
+        private static readonly GUIContent[] PracticeAnswers =
+            { new GUIContent("GAME'S OWN"), new GUIContent("RELOAD SAVE"), new GUIContent("RESTART SPOT"), new GUIContent("REVIVE AT SPOT") };
+        private static readonly GUIContent[] KeepSkip = { new GUIContent("KEEP"), new GUIContent("SKIP") };
+        private static readonly GUIContent[] KeepReload = { new GUIContent("KEEP"), new GUIContent("RELOAD") };
+        private static readonly GUIContent[] InPlaceLoad = { new GUIContent("IN PLACE"), new GUIContent("WITH A LOAD") };
+        private static readonly GUIContent[] OffOn = { new GUIContent("OFF"), new GUIContent("ON") };
+        private static readonly GUIContent PracticeHead = new GUIContent("PRACTICE");
+        private static readonly GUIContent NoBloodText = new GUIContent("No blood");
+        private static readonly GUIContent NoStaggerText = new GUIContent("No stagger");
+        private static readonly GUIContent GodModeText = new GUIContent("God mode");
+        private const float PageRowH = 30f, PageMaxW = 600f;
+        private const int PageRowSize = 13, PageAnswerSize = 11;
 
         private DeathHooks _hooks;
         private ConfigEntry<string> _choiceCfg;
@@ -134,16 +120,14 @@ namespace ForestOverlay.Modules
         private float _quickLoadStarted;
         private int _titleSeenFrame = -1;
 
-        private string _lastDeath = "none this session";
         private string _status = "";
 
-        // Built in Tick when a source changes, never in DrawTab.
+        // Built in Tick when a source changes, never in OnGUI.
         private readonly GUIContent _hooksText = new GUIContent("");
-        private readonly GUIContent _lastDeathText = new GUIContent("");
-        private readonly GUIContent _statusText = new GUIContent("");
-        private readonly GUIContent _nextDeathText = new GUIContent("Next death: ...");
-        private string _hooksShown, _lastDeathShown, _statusShown, _nextDeathShown;
-        private float _nextDeathAt;
+        private string _hooksShown, _statusShown;
+
+        /// "Death hooks: ..." for the Developer tab (T-0759: off the DEATHS page).
+        public GUIContent HooksText { get { return _hooksText; } }
 
         // Title screen reflection.
         private FieldInfo _titleInstance;
@@ -196,7 +180,6 @@ namespace ForestOverlay.Modules
 
         public override void RegisterHotkeys(HotkeyMap map)
         {
-            map.Add("tab.deaths", KeyCode.None, "Open Deaths tab", OpenMyTab);
         }
 
         public override void Shutdown()
@@ -224,7 +207,6 @@ namespace ForestOverlay.Modules
                 // Read the slot now, while the game that owns it is alive.
                 _quickLoadSlot = ReadSlot();
                 DeathDecision d = DeathPlan.Decide(Choice, Situation(kind, DeathPlan.IsSlot(_quickLoadSlot)));
-                _lastDeath = DateTime.Now.ToString("HH:mm:ss") + " (" + kind + "): " + d.Text;
                 string logText = DeathPlan.LogText(d);
                 Ctx.Log.LogInfo("Death (" + kind + ", " + Choice + "): " + logText + ".");
                 switch (d.Outcome)
@@ -272,8 +254,6 @@ namespace ForestOverlay.Modules
 
             s.ReviveLocked = Ctx.Run.Locks("revive");
             s.GoLocked = Ctx.Run.Locks("go");
-            s.ReloadLocked = Ctx.Run.Locks("reload");
-            s.ReloadForced = Ctx.Run.Forces("reload");
             s.RunActive = Ctx.Run.Active;
             s.RunRestart = Ctx.RunRestart != null ? Ctx.RunRestart.RestartFrom : null;
             if (Ctx.DeathTools != null) Ctx.DeathTools.Fill(ref s);
@@ -319,7 +299,6 @@ namespace ForestOverlay.Modules
         public override void Tick()
         {
             RefreshText();
-            RefreshNextDeath();
 
             if (_pendingEndAttempt)
             {
@@ -519,140 +498,80 @@ namespace ForestOverlay.Modules
             catch (Exception) { return -1; }
         }
 
-        // "Next death: ..." - only while the tab shows (and not in the Race
-        // profile's two-toggle tab), once a second (the start state is a
-        // file check), rebuilt only when it changes.
-        private void RefreshNextDeath()
-        {
-            if (Ctx.DeathTools == null || !TabShowing || Time.unscaledTime < _nextDeathAt) return;
-            _nextDeathAt = Time.unscaledTime + 1f;
-
-            string text;
-            if (PlayerRef.AtTitleScreen || !Ctx.Player.Found)
-                text = "Next death: no game loaded.";
-            else
-            {
-                DeathKind kind = DeathHooks.PredictKind();
-                if (kind == DeathKind.Multiplayer)
-                    text = "Next death: the game's own - multiplayer is never changed.";
-                else
-                    text = "Next death: " + DeathPlan.Decide(Choice, Situation(kind, DeathPlan.IsSlot(ReadSlot()))).Text + ".";
-            }
-            if (text != _nextDeathShown) { _nextDeathShown = text; _nextDeathText.text = text; }
-        }
-
         private void RefreshText()
         {
             string hooks = _hooks.Status;
-            if (!ReferenceEquals(hooks, _hooksShown)) { _hooksShown = hooks; _hooksText.text = "Hooks: " + hooks; }
-            if (!ReferenceEquals(_lastDeath, _lastDeathShown)) { _lastDeathShown = _lastDeath; _lastDeathText.text = "Last death: " + _lastDeath; }
-            if (!ReferenceEquals(_status, _statusShown)) { _statusShown = _status; _statusText.text = _status; }
+            if (!ReferenceEquals(hooks, _hooksShown)) { _hooksShown = hooks; _hooksText.text = "Death hooks: " + hooks; }
+            if (!ReferenceEquals(_status, _statusShown))
+            {
+                _statusShown = _status;
+                // A reload that failed says so on screen (T-0759: no status line on the page).
+                if (DeathRows.IsFailure(_status)) Ctx.Notice.Show("Death reload: " + _status + ".", 8f);
+            }
         }
 
         // ------------------------------------------------------------------
 
-        public override void DrawTab(Rect area)
+        /// Settings > DEATHS: the rows, the answer at the right; a row that
+        /// does not apply to the picked answer is grey (T-0759). No category
+        /// sets or forbids any of it (author, 2026-12-13). Returns the y below.
+        public float DrawSettingsPage(float y, float w)
         {
             IDeathTools tools = Ctx.DeathTools;
-            if (tools == null) { DrawRaceTab(area.width); return; }
-
-            float w = area.width;
-            float y = 4f;
-            // One left edge (menu and old window alike): the heading, the texts and the check boxes all start at 0,
-            // so a toggle's rect starts where its box's own left padding ends.
-            const float ix = -UiKit.CheckLeft;
-
-            // The one choice: what a death does.
-            WinPx.Label(new Rect(0, y, w, 20), ChoiceTitle);
-            y += 22f;
+            bool practice = tools != null;
+            w = Mathf.Min(w, PageMaxW);
             DeathChoice choice = Choice;
-            int ci = (int)choice;
-            int rows = ChoiceLabels.Length + tools.ChoiceLabels.Length;
-            if (ci < 0 || ci >= rows) ci = 0;
-            for (int i = 0; i < rows; i++)
+            int picked = DeathRows.AnswerIndex(choice, practice);
+            int a = Row(ref y, w, OnDeathText, practice ? PracticeAnswers : RunAnswers, picked, false);
+            if (a >= 0 && a != picked)
             {
-                GUIContent label = i < ChoiceLabels.Length ? ChoiceLabels[i] : tools.ChoiceLabels[i - ChoiceLabels.Length];
-                bool on = UiKit.Toggle(new Rect(ix, y, w - ix, 22), i == ci, label);
-                if (on && i != ci)
-                {
-                    _choiceCfg.Value = ChoiceNames[i];
-                    _nextDeathAt = 0f;   // the line follows on the next tick
-                }
-                y += 24f;
+                DeathChoice c = DeathRows.ChoiceAt(a, practice);
+                _choiceCfg.Value = c.ToString();
+                Ctx.Log.LogInfo("Deaths: on death " + c + " (Settings).");
             }
-            GUIContent hint = ci < ChoiceHints.Length ? ChoiceHints[ci] : tools.ChoiceHints[ci - ChoiceHints.Length];
-            y += UiText.Note(ix, y, w - ix, hint) + 4f;
-            if (Ctx.Run.Active) y += UiText.Draw(ix, y, w - ix, tools.RunModeText) + 4f;
-            y += UiText.Draw(0, y, w, _nextDeathText) + 10f;
-
-            // How a reload goes: every choice but the game's own death can
-            // end in one (picked, or the fallback with no spot).
-            if (choice != DeathChoice.GameDeath)
+            bool off = !DeathRows.ReloadRowsApply(Choice, practice);
+            a = Row(ref y, w, CaptureText, KeepSkip, _quickLoadCaptureCfg.Value ? 1 : 0, off);
+            if (a >= 0 && (a == 1) != _quickLoadCaptureCfg.Value)
             {
-                bool cap = UiKit.Toggle(new Rect(20 + ix, y, w - 20 - ix, 22), _quickLoadCaptureCfg.Value,
-                                      " Also on the first death (instead of being captured)");
-                if (cap != _quickLoadCaptureCfg.Value) _quickLoadCaptureCfg.Value = cap;
-                y += 26f;
+                _quickLoadCaptureCfg.Value = a == 1;
+                Ctx.Log.LogInfo("Deaths: cave capture " + (a == 1 ? "skipped" : "kept") + " (Settings).");
+            }
+            if (!practice) return y;   // the run file: the boss fight always reloads, never in place
 
-                bool boss = UiKit.Toggle(new Rect(20 + ix, y, w - 20 - ix, 22), _quickLoadBossCfg.Value,
-                                       " Also in the boss fight (instead of waking up in the boss room)");
-                if (boss != _quickLoadBossCfg.Value) _quickLoadBossCfg.Value = boss;
-                y += 26f;
-
-                WinPx.Label(new Rect(20, y, w - 20, 20), ReloadHowTitle);
-                y += 22f;
-                bool withLoad = UiKit.Toggle(new Rect(30 + ix, y, w - 30 - ix, 22), !tools.InPlace, ReloadWithLoad);
-                if (withLoad && tools.InPlace) { tools.InPlace = false; _nextDeathAt = 0f; }
-                y += 24f;
-                {
-                    bool skip = UiKit.Toggle(new Rect(50 + ix, y, w - 50 - ix, 22), _skipMenuCfg.Value,
-                                           " Skip the title screen (faster; off = load through the menu)");
-                    if (skip != _skipMenuCfg.Value) _skipMenuCfg.Value = skip;
-                    y += 24f;
-                }
-                bool wasInPlace = tools.InPlace;
-                y = tools.DrawInPlace(y, w);
-                if (tools.InPlace != wasInPlace) _nextDeathAt = 0f;
+            a = Row(ref y, w, BossText, KeepReload, _quickLoadBossCfg.Value ? 1 : 0, off);
+            if (a >= 0 && (a == 1) != _quickLoadBossCfg.Value)
+            {
+                _quickLoadBossCfg.Value = a == 1;
+                Ctx.Log.LogInfo("Deaths: boss fight " + (a == 1 ? "reloads" : "kept") + " (Settings).");
+            }
+            a = Row(ref y, w, ReloadHowText, InPlaceLoad, tools.InPlace ? 0 : 1, off);
+            if (a >= 0 && (a == 0) != tools.InPlace)
+            {
+                tools.InPlace = a == 0;
+                Ctx.Log.LogInfo("Deaths: reload " + (a == 0 ? "in place" : "with a load") + " (Settings).");
             }
 
-            if (choice != DeathChoice.GameDeath) y += UiText.Note(0, y, w, QuickLoadText) + 8f;
-
-            // Practice toggles - not tied to dying, so they work in Creative.
-            y = tools.DrawToggles(y, w);
-            // What the button above (or the last death) just did, under it.
-            y += UiText.Draw(0, y, w, _statusText) + 4f;
-
-            y += UiText.DrawDim(0, y, w, _hooksText);
-            UiText.DrawDim(0, y, w, _lastDeathText);
+            // The practice toggles, not tied to dying (they cover Creative):
+            // here until the GAME page is built (ui-pass 4.6). A run's
+            // category decides them during a run.
+            y += 10f;
+            MenuRows.Text(new Rect(0f, y + 8f, w, 22f), PracticeHead, 10, TextAnchor.MiddleLeft, MenuRows.Grey, false);
+            y += 30f;
+            bool run = Ctx.Run.Active;
+            a = Row(ref y, w, NoBloodText, OffOn, tools.NoBlood ? 1 : 0, run);
+            if (a >= 0) tools.NoBlood = a == 1;
+            a = Row(ref y, w, NoStaggerText, OffOn, tools.NoStagger ? 1 : 0, run);
+            if (a >= 0) tools.NoStagger = a == 1;
+            a = Row(ref y, w, GodModeText, OffOn, tools.GodMode ? 1 : 0, run);
+            if (a >= 0) tools.GodMode = a == 1;
+            return y;
         }
 
-        // The Race profile: Automatically restart attempt on death and its first-death toggle,
-        // and what the last death did.
-        // During a run whose category decides it, both are greyed out with
-        // the reason (author, 2026-12-04: show runners why, not a silent hide).
-        private void DrawRaceTab(float w)
+        private static int Row(ref float y, float w, GUIContent label, GUIContent[] answers, int picked, bool off)
         {
-            float y = 4f;
-            bool forced = Ctx.Run.Forces("reload");
-            bool locked = !forced && Ctx.Run.Locks("reload");
-            bool guiWas = GUI.enabled;
-            if (forced || locked) GUI.enabled = false;
-            bool resetOn = forced || (!locked && _choice != DeathChoice.GameDeath);
-            bool reset = UiKit.Toggle(new Rect(-UiKit.CheckLeft, y, w + UiKit.CheckLeft, 22), resetOn, ResetLabel);
-            if (reset != resetOn) _choiceCfg.Value = (reset ? DeathChoice.ReloadSave : DeathChoice.GameDeath).ToString();
-            y += 26f;
-            GUI.enabled = guiWas;
-            // Still the runner's when the category forces the reset (DeathPlan
-            // reads it either way); not shown when the reset is off or locked.
-            if (resetOn)
-            {
-                bool second = UiKit.Toggle(new Rect(20 - UiKit.CheckLeft, y, w - 20 + UiKit.CheckLeft, 22), !_quickLoadCaptureCfg.Value, SecondDeathLabel);
-                if (second == _quickLoadCaptureCfg.Value) _quickLoadCaptureCfg.Value = !second;
-                y += 26f;
-            }
-            if (forced) y += UiText.Draw(0, y, w, ResetForcedText) + 4f;
-            else if (locked) y += UiText.Draw(0, y, w, ResetLockedText) + 4f;
-            UiText.Draw(0, y, w, _statusText);
+            int a = MenuRows.AnswerRow(0f, y, w, PageRowH, label, answers, picked, off, PageRowSize, PageAnswerSize);
+            y += PageRowH;
+            return a;
         }
     }
 }

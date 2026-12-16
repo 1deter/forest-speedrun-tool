@@ -34,18 +34,12 @@ namespace ForestOverlay.Core
         void RestartAfterDeath();
     }
 
-    /// The practice half of the Deaths tab (DeathModule, Practice kind,
+    /// The practice half of Settings > DEATHS (DeathModule, Practice kind,
     /// T-0554): Reload spot / Revive at the current spot, Reload in place and
     /// the practice toggles. Null in the Race profile, where a death only
     /// reloads.
     public interface IDeathTools
     {
-        /// The "When I die" rows after Reload the save (DeathChoice order).
-        UnityEngine.GUIContent[] ChoiceLabels { get; }
-        UnityEngine.GUIContent[] ChoiceHints { get; }
-        /// Said under the choices during a run.
-        UnityEngine.GUIContent RunModeText { get; }
-
         /// The spot, practice and in-place parts of a death's situation.
         void Fill(ref DeathSituation s);
         /// A death was decided (a kept start state goes).
@@ -59,10 +53,10 @@ namespace ForestOverlay.Core
         /// then gets null or the error), else why it cannot apply.
         string ReloadInPlace(int slot, System.Action<string> done);
 
-        /// The " in place (fast)" row and its note; returns the y below.
-        float DrawInPlace(float y, float w);
-        /// No blood, no stagger, god mode; returns the y below.
-        float DrawToggles(float y, float w);
+        /// The practice toggles Settings > DEATHS shows (T-0759).
+        bool NoBlood { get; set; }
+        bool NoStagger { get; set; }
+        bool GodMode { get; set; }
     }
 
     /// The inventory tools' HUD value (InventoryToolsModule, Practice kind,

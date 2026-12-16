@@ -18,13 +18,14 @@ namespace ForestOverlay.Tests
             Assert.True(c.SetPolicy("go", RunCategory.Allowed));
             Assert.False(c.SetPolicy("go", RunCategory.Forced));      // an action is never forced on
             Assert.False(c.SetPolicy("nonsense", RunCategory.Allowed));
-            c.SetPolicy("reload", RunCategory.Allowed);                // its default: not written
+            c.SetPolicy("godmode", RunCategory.Locked);               // its default: not written
+            Assert.False(c.SetPolicy("reload", RunCategory.Forced));   // gone in T-0759: no category sets the reload
             c.Banned.Add("OOB");
             c.Rules.Add("-Time starts\nwhen moving");                  // a newline cannot break the format
             c.Rules.Add("");
 
             string text = c.Format();
-            Assert.DoesNotContain("feature reload", text);
+            Assert.DoesNotContain("feature godmode", text);
             List<RunCategory> back = RunCategory.Parse("﻿" + text.Replace("\n", "\r\n"));
             Assert.Single(back);
             RunCategory b = back[0];
@@ -32,7 +33,6 @@ namespace ForestOverlay.Tests
                          (b.Id, b.Name, b.Version, b.Status, b.Multiplayer, b.AntiSplice, b.Spot));
             Assert.True(b.IsForced("logs"));
             Assert.Equal(RunCategory.Allowed, b.Policy("go"));
-            Assert.Equal(RunCategory.Allowed, b.Policy("reload"));
             Assert.True(b.IsLocked("godmode"));
             Assert.Equal(new[] { "OOB" }, b.Banned);
             Assert.Equal(new[] { "-Time starts when moving", "" }, b.Rules);
