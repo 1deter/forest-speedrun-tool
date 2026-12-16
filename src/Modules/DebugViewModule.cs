@@ -588,6 +588,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent HiddenHead = new GUIContent("HIDDEN");
         private static readonly GUIContent HideWord = new GUIContent("HIDE");
         private static readonly GUIContent RemoveMark = new GUIContent("\u00d7");
+        private static readonly GUIContent ZonesNote = new GUIContent("NEXT ONLY: during a run, only the next zone; outside a run, all of them.");
         private static readonly GUIContent NothingDrawn = new GUIContent("Colliders and triggers off: nothing drawn.");
         private static readonly GUIContent BodyNote = new GUIContent("The body is held still while it is on.");
         private static readonly GUIContent ShapesNote = new GUIContent("Boxes, spheres, capsules and meshes show their real shape (a convex mesh collides as its hull); a mesh that cannot be drawn, or past the draw budget, shows its bounds.");
@@ -653,10 +654,16 @@ namespace ForestOverlay.Modules
                 MenuRows.Tick(cw - MenuRows.Inset, ry + k.H * 0.5f, _limitSize, MenuRows.Hot(tr));
                 if (MenuRows.Click(tr)) { _limitSize = !_limitSize; FiltersChanged(); }
             }
-            // which practice zones are drawn (T-0782: moved here from the Practice tab)
-            if (_practice == null) _practice = Host.Find<PracticeModule>();
-            if (_practice != null) y = _practice.DrawZoneDisplayRow(0f, y, cw, k);
             if (_meshBoxLabel.Length > 0) y += UiText.Note(0f, y + 4f, cw, _meshBoxLabel) + 4f;
+            // which practice zones are drawn (T-0782: moved here from the Practice tab), apart from
+            // the collider rows and their mesh line, its own note under it
+            if (_practice == null) _practice = Host.Find<PracticeModule>();
+            if (_practice != null)
+            {
+                y += 10f;
+                y = _practice.DrawZoneDisplayRow(0f, y, cw, k);
+                y += UiText.Note(0f, y + 4f, cw, ZonesNote) + 4f;
+            }
 
             // the notes, grey under the rows
             y += 10f;
