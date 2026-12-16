@@ -64,7 +64,7 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _clickLabel = new GUIContent("");
         private readonly GUIContent _refusedLabel = new GUIContent("");
         private float _refusedUntil;
-        private GUIStyle _capStyle, _rowStyle;
+        private GUIStyle _capStyle, _rowStyle, _wrapStyle;
         private GUIContent[] _caps, _acts;
         private float[] _capW;
         private readonly string[] _capFrom = new string[ZoneEditorLegend.Keys.Length];   // the names the caps were built from
@@ -412,25 +412,29 @@ namespace ForestOverlay.Modules
             // No block behind the legend (author, 2026-12-16; docs/ui-pass.md *In-world
             // modes carry no background blocks*): the caps are dark-filled, the words
             // bare, white with a thin black outline (CrispText), the last row 28 px
-            // from the screen's bottom edge.
-            const float rowH = 26f, gap = 10f, labelW = 130f, bottom = 28f, right = 20f;
+            // (scaled from 1080 p, as the replay bar's) from the screen's bottom edge.
+            // The status and refusal lines wrap to the column (no text off screen).
+            const float rowH = 26f, gap = 10f, labelW = 130f, right = 20f;
+            float bottom = Mathf.Round(Screen.height * 28f / 1080f);
             int rows = ZoneEditorLegend.Keys.Length;
             bool refused = Time.realtimeSinceStartup < _refusedUntil;
             float capW = _capW[rows];
             float panelW = capW + gap + labelW;
-            float panelH = rowH * (rows + 1) + (refused ? rowH : 0f);
+            float statusH = WrapH(_status, panelW, rowH);
+            float refusedH = refused ? WrapH(_refusedLabel, panelW, rowH) : 0f;
+            float panelH = rowH * rows + statusH + refusedH;
             float x = Screen.width - panelW - right, y = Screen.height - panelH - bottom;
 
             Color old = GUI.color;
             if (refused)
             {
                 GUI.color = new Color(1f, 0.55f, 0.45f, 1f);
-                CrispText.Label(new Rect(x, y, panelW, rowH), _refusedLabel, _rowStyle);
+                CrispText.Label(new Rect(x, y, panelW, refusedH), _refusedLabel, _wrapStyle);
                 GUI.color = old;
-                y += rowH;
+                y += refusedH;
             }
-            CrispText.Label(new Rect(x, y, panelW, rowH), _status, _rowStyle);
-            y += rowH;
+            CrispText.Label(new Rect(x, y, panelW, statusH), _status, _wrapStyle);
+            y += statusH;
             Texture2D white = Texture2D.whiteTexture;
             for (int i = 0; i < rows; i++)
             {
@@ -450,6 +454,13 @@ namespace ForestOverlay.Modules
 
             if (Time.realtimeSinceStartup < _boxUntil) ZoneBox();
             if (Event.current.type == EventType.Repaint) Crosshair();
+        }
+
+        // A wrapped line's height in the legend's column, one row at least.
+        private float WrapH(GUIContent c, float width, float rowH)
+        {
+            if (c.text.Length == 0) return rowH;
+            return Mathf.Max(rowH, Mathf.Ceil(CrispText.CalcHeight(_wrapStyle, c, width)) + 4f);
         }
 
         // The legend's key caps: dark-filled with a thin grey edge (mock T-0712-modes.html).
@@ -549,6 +560,8 @@ namespace ForestOverlay.Modules
             _rowStyle.wordWrap = false;
             _rowStyle.alignment = TextAnchor.MiddleLeft;
             _rowStyle.normal.textColor = Color.white;
+            _wrapStyle = UiKit.Style(_rowStyle);
+            _wrapStyle.wordWrap = true;
             if (_caps != null) return;
             int n = ZoneEditorLegend.Keys.Length;
             _caps = new GUIContent[n];
@@ -596,14 +609,23 @@ namespace ForestOverlay.Modules
             }
         }
 
+        // Four white bars with a 1 px black edge (the mock's .xh ring), so the
+        // crosshair reads over snow or sky: the black pass first, under them all.
         private static void Crosshair()
         {
             float cx = Mathf.Round(Screen.width * 0.5f), cy = Mathf.Round(Screen.height * 0.5f);
             Texture2D t = Texture2D.whiteTexture;
-            WinPx.DrawTexture(new Rect(cx - 8f, cy - 1f, 6f, 2f), t);
-            WinPx.DrawTexture(new Rect(cx + 2f, cy - 1f, 6f, 2f), t);
-            WinPx.DrawTexture(new Rect(cx - 1f, cy - 8f, 2f, 6f), t);
-            WinPx.DrawTexture(new Rect(cx - 1f, cy + 2f, 2f, 6f), t);
+            Color old = GUI.color;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                float g = pass == 0 ? 1f : 0f;
+                GUI.color = pass == 0 ? Color.black : Color.white;
+                WinPx.DrawTexture(new Rect(cx - 8f - g, cy - 1f - g, 6f + 2f * g, 2f + 2f * g), t);
+                WinPx.DrawTexture(new Rect(cx + 2f - g, cy - 1f - g, 6f + 2f * g, 2f + 2f * g), t);
+                WinPx.DrawTexture(new Rect(cx - 1f - g, cy - 8f - g, 2f + 2f * g, 6f + 2f * g), t);
+                WinPx.DrawTexture(new Rect(cx - 1f - g, cy + 2f - g, 2f + 2f * g, 6f + 2f * g), t);
+            }
+            GUI.color = old;
         }
     }
 
