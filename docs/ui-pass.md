@@ -374,10 +374,10 @@ after 1.0, once the UI work is done; no theme row, the plain look only
 
 | Frame | State | Tasks, mocks |
 |---|---|---|
-| 9.1 The zone editor (`Modules/ZoneEditorModule`) | Controls decided (scroll turns, right click undoes), not built; the zone switch box, Tab / Shift + Tab and the blockless legend and replay bar built (T-0778), every key bindable (T-0776). Mock rev 1 with the author for all of system 9 (`docs/mocks/T-0712-modes.html`, 2026-12-16): one form for a mode that takes the view - the mode and its subject top centre in the notice strip's form, the keys bottom right (cap + word, mouse first), ESC and the word that leaves bottom left, a label at the crosshair for what the next click does; a refusal is a red-edge notice | T-0523 |
-| 9.2 The replay bar and replay camera (`Modules/PracticeRunModule.ReplayBar`) | in the 9.1 mock: timeline with checkpoint marks, time, speed, the view names; keys above the bar; the free view adds its fly keys | T-0524, I-0011 |
-| 9.3 Freecam, the collision and debug views | in the 9.1 mock (freecam); the views themselves are VIEWS (8.6) | |
-| 9.4 Paint (`Modules/PaintModule`) | in the 9.1 mock: not a mode, the crosshair takes the paint colour while the key is held; a refused action is a notice. Was: a refusal that vanished, a click with no result | T-0513 |
+| 9.1 The zone editor (`Modules/ZoneEditorModule`) | Built to the mock in T-0783 (frames z0, z2, zD, zn: scroll turns, right click undoes, Backspace removes, zone switch idea D; not yet checked in game); before it: the zone switch box, Tab / Shift + Tab and the blockless legend and replay bar built (T-0778), every key bindable (T-0776). Mock rev 1 with the author for all of system 9 (`docs/mocks/T-0712-modes.html`, 2026-12-16): one form for a mode that takes the view - the mode and its subject top centre in the notice strip's form, the keys bottom right (cap + word, mouse first), ESC and the word that leaves bottom left, a label at the crosshair for what the next click does; a refusal is a red-edge notice | T-0523 |
+| 9.2 The replay bar and replay camera (`Modules/PracticeRunModule.ReplayBar`) | in the 9.1 mock: timeline with checkpoint marks, time, speed, the view names; keys above the bar; the free view adds its fly keys. Built in T-0783 (rp, ra, rc, rf, rn; not yet checked in game) | T-0524, I-0011 |
+| 9.3 Freecam, the collision and debug views | in the 9.1 mock (freecam), built in T-0783; the views themselves are VIEWS (8.6) | |
+| 9.4 Paint (`Modules/PaintModule`) | in the 9.1 mock: not a mode, the crosshair takes the paint colour while the key is held; a refused action is a notice (built in T-0783: the dot, PAINT FULL). Was: a refusal that vanished, a click with no result | T-0513 |
 
 ### 10. The site (forest.deter.cloud)
 
