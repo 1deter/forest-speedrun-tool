@@ -238,8 +238,8 @@ namespace ForestOverlay.Data
         public static bool Offered(int index, bool devBuild)
         {
             if (index < 0 || index >= All.Length) return false;
-            if (IsItemSlot(index)) return false;
-            if (IsTitle(index)) return false;   // a fixed element: no tick hides it (T-0782)   // a tracked item has its own rows (Edit HUD > Values)
+            if (IsItemSlot(index)) return false;   // a tracked item has its own rows (Edit HUD > Values)
+            if (IsTitle(index)) return false;      // a fixed element: no tick hides it (T-0782)
             if (devBuild) return true;
             string key = All[index].ConfigKey;
             for (int k = 0; k < DevOnlyKeys.Length; k++)

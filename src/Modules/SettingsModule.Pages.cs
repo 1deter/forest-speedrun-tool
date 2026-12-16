@@ -175,7 +175,7 @@ namespace ForestOverlay.Modules
 
         // --- the frame: the page row, then the page; a page taller than the area scrolls by the wheel ---
 
-        private bool _offerLanded;
+        private int _pagesDrawnFrame = -10;
 
         private void DrawPages(Rect area)
         {
@@ -199,9 +199,13 @@ namespace ForestOverlay.Modules
             _pageOn[SettingsPages.Deaths] = _deaths != null;
             _pageOn[SettingsPages.Game] = Ctx.SettingsParts.Get("settings.game") != null;
             if (!_pageOn[_page]) _page = SettingsPages.Keys;
-            // the held problem reports' notice sends the runner here: Settings opens on GENERAL's
-            // SEND / DELETE row once per launch while it waits (T-0782)
-            if (_problems != null && _problems.OfferOpen && !_offerLanded) { _offerLanded = true; _page = SettingsPages.General; }
+            // the held problem reports' notice sends the runner here: opened by its key (the notice
+            // still up), Settings lands on GENERAL's SEND / DELETE row (T-0782); opened any other
+            // way, or already open, the page stays where it was
+            bool opened = Time.frameCount > _pagesDrawnFrame + 2;
+            _pagesDrawnFrame = Time.frameCount;
+            if (opened && _problems != null && _problems.OfferOpen && Ctx.Notice != null && Ctx.Notice.GoTab == TabId)
+                _page = SettingsPages.General;
 
             bool box = _deleteOpen || _askOpen;
             bool was = GUI.enabled;
