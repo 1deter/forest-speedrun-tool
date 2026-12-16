@@ -708,9 +708,9 @@ namespace ForestOverlay.Modules
             // Size: 50 % to 200 % of the keys' pitch.
             float pitch = Pitch;
             int pct = Mathf.RoundToInt(pitch / KeyBlock.Pitch * 100f);
-            if (pct != _sizeShownFor) { _sizeShownFor = pct; _sizeShown.text = pct + "%"; }
+            if (pct != _sizeShownFor) { _sizeShownFor = pct; _sizeShown.text = pct.ToString(); }   // the number, no unit (T-0773)
             float sv = Mathf.Clamp01((pitch / KeyBlock.Pitch - 0.5f) / 1.5f);
-            float nsv = EditRows.Slider(ref y, w, SizeText, sv, _sizeShown);
+            float nsv = EditRows.Slider(ref y, w, SizeText, sv, _sizeShown, 50f, 200f);
             if (Mathf.Abs(nsv - sv) > 0.004f)
             {
                 _pitchNow = KeyBlock.ClampPitch(Mathf.Round(KeyBlock.Pitch * (0.5f + nsv * 1.5f)));
@@ -720,9 +720,9 @@ namespace ForestOverlay.Modules
             // Opacity: 10 % to 100 %.
             float op = Opacity;
             int opPct = Mathf.RoundToInt(op * 100f);
-            if (opPct != _opacityShownFor) { _opacityShownFor = opPct; _opacityShown.text = opPct + "%"; }
+            if (opPct != _opacityShownFor) { _opacityShownFor = opPct; _opacityShown.text = opPct.ToString(); }
             float ov = Mathf.Clamp01((op - MinOpacity) / (1f - MinOpacity));
-            float nov = EditRows.Slider(ref y, w, OpacityText, ov, _opacityShown);
+            float nov = EditRows.Slider(ref y, w, OpacityText, ov, _opacityShown, MinOpacity * 100f, 100f);
             if (Mathf.Abs(nov - ov) > 0.004f)
             {
                 _opacityNow = Mathf.Round((MinOpacity + nov * (1f - MinOpacity)) * 100f) / 100f;

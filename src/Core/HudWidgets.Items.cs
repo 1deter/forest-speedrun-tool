@@ -48,27 +48,18 @@ namespace ForestOverlay.Core
         private static readonly GUIContent PlusText = new GUIContent("+");
         private static readonly GUIContent NoMatchText = new GUIContent("No item matches.");
         private static readonly GUIContent FullText = new GUIContent("All 12 item values are in use.");
-        private static readonly GUIContent HideAtZeroText = new GUIContent(" Hide at 0");
-        private static readonly GUIContent RemoveText = new GUIContent("x");
-        private static readonly GUIContent DashText = new GUIContent("-");
-        private static GUIStyle _plusStyle, _hitStyle, _removeStyle;
+        private static readonly GUIContent HideAtZeroText = new GUIContent("Hide at 0");
+        private static readonly GUIContent RemoveText = new GUIContent("REMOVE");
+        private static readonly GUIContent RemoveRowText = new GUIContent("This value");
+        private static GUIStyle _hitStyle;
         private static object _itemStylesFor;
 
         private static void EnsureItemStyles()
         {
-            if (_plusStyle != null && ReferenceEquals(_itemStylesFor, UiKit.Palette)) return;
+            if (_hitStyle != null && ReferenceEquals(_itemStylesFor, UiKit.Palette)) return;
             _itemStylesFor = UiKit.Palette;
-            _plusStyle = UiKit.Style(EditRows.Label);
-            _plusStyle.fontSize = 20;
-            _plusStyle.padding = new RectOffset(11, 0, 0, 0);
-            _plusStyle.normal.textColor = UiKit.DimColour;
-            _plusStyle.hover.textColor = UiKit.Accent;
             _hitStyle = UiKit.Style(EditRows.Label);
             _hitStyle.normal.textColor = UiKit.Accent;
-            _removeStyle = UiKit.Style(EditRows.Label);
-            _removeStyle.alignment = TextAnchor.MiddleCenter;
-            _removeStyle.normal.textColor = UiKit.DimColour;
-            _removeStyle.hover.textColor = UiKit.Accent;
         }
 
         private GUIContent ItemContent(HudSettings settings, int slot)
@@ -121,7 +112,8 @@ namespace ForestOverlay.Core
 
         private float DrawPlus(float y, float w)
         {
-            if (WinPx.Button(new Rect(0f, y, w, EditRows.LinkH - 4f), PlusText, _plusStyle))
+            // the + as a bare mark on its own row (no button box, T-0773)
+            if (MenuRows.Action(new Rect(0f, y, 24f, EditRows.LinkH - 4f), PlusText, 18, true, TextAnchor.MiddleLeft))
             {
                 _adding = true;
                 _focusAdd = true;
@@ -145,7 +137,7 @@ namespace ForestOverlay.Core
                     _catNote.text = "The game's item list is not read yet" + (string.IsNullOrEmpty(status) ? "." : " (" + status + ").");
                 }
                 y += UiText.Draw(0f, y + 4f, w, _catNote, UiKit.HintStyle) + 4f;
-                if (WinPx.Button(new Rect(0f, y, w, 26f), CancelText)) CloseAdd();
+                if (MenuRows.Action(new Rect(0f, y, MenuRows.ActionWidth(CancelText, 11), 26f), CancelText, 11, true, TextAnchor.MiddleLeft)) CloseAdd();
                 return y + 30f;
             }
 
@@ -316,8 +308,8 @@ namespace ForestOverlay.Core
                 settings.SetItemHidesAtZero(slot, !hide);
                 if (_log != null) _log.LogInfo("Edit HUD: item value " + settings.ItemName(slot) + " hide at 0 " + (!hide ? "on" : "off") + ".");
             }
-            y += 6f;
-            if (WinPx.Button(new Rect(w - 30f, y, 30f, 26f), RemoveText, _removeStyle))
+            // REMOVE: an action, bare capitals at the row's right
+            if (MenuRows.ActionRow(0f, ref y, w, MenuRows.SideRow, RemoveRowText, RemoveText, true))
             {
                 string name = settings.ItemName(slot);
                 CloseText();
@@ -327,9 +319,9 @@ namespace ForestOverlay.Core
                 Save();
                 if (_log != null) _log.LogInfo("Edit HUD: item value " + name + " removed.");
                 GoTo(Page.Values);
-                return y + 30f;
+                return y;
             }
-            return y + 30f;
+            return y;
         }
     }
 }

@@ -106,6 +106,8 @@ namespace ForestOverlay.Core
 
         private void GoTo(Page page)
         {
+            EndTyping();
+            EditRows.CancelTyping();
             if (_page == Page.Value && page != Page.Value) CloseText();
             if (_page == Page.Values && page != Page.Values) CloseAdd();
             _page = page;
@@ -133,7 +135,7 @@ namespace ForestOverlay.Core
         private static readonly GUIContent TextBeforeText = new GUIContent("Text before");
         private static readonly GUIContent TextAfterText = new GUIContent("Text after");
         private static readonly GUIContent SizeText = new GUIContent("Size");
-        private static readonly GUIContent TrendRowText = new GUIContent(" Trend colour");
+        private static readonly GUIContent TrendRowText = new GUIContent("Trend colour");
         private static readonly GUIContent ProfilesHead = new GUIContent("PROFILES");
         private GUIContent[] _toggleNames;
         private GUIContent[] _descriptions;
@@ -154,7 +156,7 @@ namespace ForestOverlay.Core
             if (_toggleNames == null)
             {
                 _toggleNames = new GUIContent[HudLines.All.Length];
-                for (int i = 0; i < _toggleNames.Length; i++) _toggleNames[i] = new GUIContent(" " + HudLines.All[i].Name);
+                for (int i = 0; i < _toggleNames.Length; i++) _toggleNames[i] = new GUIContent(HudLines.All[i].Name);
             }
             // The tips name the runner's keys (T-0262).
             _descriptions = HudLineTips.Get(host != null ? host.Hotkeys : null);
@@ -163,6 +165,7 @@ namespace ForestOverlay.Core
             float cw = _frame.Begin(EditBarId, new Rect(0f, 0f, area.width, area.height), UiKit.PanelBg);
             bool done = false;
             float y = 0f;
+            Page was = _page;
             try
             {
                 switch (_page)
@@ -172,6 +175,13 @@ namespace ForestOverlay.Core
                     case Page.Value: y = DrawValue(y, cw, settings, host); break;
                     default: y = DrawList(y, cw, settings, out done); break;
                 }
+                // a nested page ends on ESC BACK at the bottom left (the root's ESC DONE is DrawList's)
+                if (was != Page.List && _page == was)
+                {
+                    y += 14f;
+                    if (MenuRows.EscWord(0f, y + 11f, BackWord, FootSize)) LeaveLevel();
+                    y += 22f;
+                }
             }
             finally
             {
@@ -179,6 +189,34 @@ namespace ForestOverlay.Core
             }
             EditorContentHeight = y + 4f;
             return done;
+        }
+
+        // --- ESC: a level at a time (MainWindowModule asks, T-0773) -----------------------
+
+        private const int FootSize = 13;
+        private static readonly GUIContent DoneWord = new GUIContent("DONE"), BackWord = new GUIContent("BACK");
+
+        /// Something ESC closes before it leaves Edit HUD: a typed value, the rename, an open
+        /// list, the add field, or a nested page (ESC BACK; at the root ESC is DONE).
+        public bool LevelOpen
+        {
+            get { return Editing && (_page != Page.List || _textEdit.Active || EditRows.Typing || _renaming || _adding || _profileDd.IsOpen); }
+        }
+
+        /// Steps out of the innermost of those.
+        public void LeaveLevel()
+        {
+            if (_textEdit.Active) { CancelTextEdit(); return; }
+            if (EditRows.Typing) { EditRows.CancelTyping(); return; }
+            if (_renaming) { _renaming = false; _renameEdit.Cancel(); return; }
+            if (_profileDd.IsOpen) { _profileDd.Close(); return; }
+            if (_adding) { CloseAdd(); return; }
+            switch (_page)
+            {
+                case Page.Value: GoTo(Page.Values); break;
+                case Page.Element: GoTo(Page.List); _picked = null; break;
+                case Page.Values: GoTo(Page.List); break;
+            }
         }
 
         private float DrawList(float y, float w, HudSettings settings, out bool done)
@@ -204,17 +242,16 @@ namespace ForestOverlay.Core
                 }
             }
 
-            // The profile, then Done (profiles are the practice file's: T-0482, rule 12).
-            y += 8f;
+            // The profile (the practice file's: T-0482, rule 12), then ESC DONE at the bottom left.
+            y += 14f;
             if (PracticePack.Loaded)
             {
                 if (!_scannedForEdit) { _scannedForEdit = true; ScanNames(); }
                 y = DrawProfileRow(y, w);
             }
             else if (Time.unscaledTime <= _resetDoneUntil) y += UiText.Draw(0f, y, w, _resetDoneNote, UiKit.HintStyle) + 2f;
-            y += 6f;
-            if (UiKit.PrimaryButton(new Rect(w - 100f, y, 100f, 28f), DoneText)) done = true;
-            y += 36f;
+            if (MenuRows.EscWord(0f, y + 11f, DoneWord, FootSize)) done = true;
+            y += 30f;
             y += EditKeys.Draw(0f, y, w);
             return y;
         }
@@ -384,28 +421,16 @@ namespace ForestOverlay.Core
                 }
             }
 
-            // The text around it: written once per edit (CloseText), never per keystroke.
+            // The text around it, typed on the value (no box: click it, the yellow caret follows;
+            // ESC puts it back, Enter keeps it; an empty one is a grey dash). Shown live, written
+            // once per edit (CloseText), never per keystroke.
             if (_textLine != i) OpenText(i);
-            // The label column is what the longer label needs; the fields end
-            // inside the page's right edge (run 41 F4: they ran to it, the border cut).
-            float lw = Mathf.Min(Mathf.Max(WinPx.CalcSize(EditRows.Label, TextBeforeText).x, WinPx.CalcSize(EditRows.Label, TextAfterText).x) + 12f, w * 0.5f);
-            float fw = Mathf.Max(20f, w - lw - 6f);
-            WinPx.Label(new Rect(0f, y, lw, EditRows.RowH - 4f), TextBeforeText, EditRows.Label);
-            string b = WinPx.TextField(new Rect(lw, y, fw, EditRows.RowH - 4f), _beforeEdit, HudLayout.MaxText);
-            y += EditRows.RowH;
-            WinPx.Label(new Rect(0f, y, lw, EditRows.RowH - 4f), TextAfterText, EditRows.Label);
-            GUI.SetNextControlName(AfterControl);
-            string a = WinPx.TextField(new Rect(lw, y, fw, EditRows.RowH - 4f), _afterEdit, HudLayout.MaxText);
-            // An item's empty text after shows a dash (T-0752).
-            if (item && a.Length == 0 && GUI.GetNameOfFocusedControl() != AfterControl)
-                WinPx.Label(new Rect(lw + 4f, y, 24f, EditRows.RowH - 4f), DashText, EditRows.Label);
-            y += EditRows.RowH;
-            if (!string.Equals(b, _beforeEdit) || !string.Equals(a, _afterEdit))
-            {
-                _beforeEdit = b;
-                _afterEdit = a;
-                ApplyText();
-            }
+            TextKeys();
+            if (_beforeShown.text != _beforeEdit) _beforeShown.text = _beforeEdit;
+            if (_afterShown.text != _afterEdit) _afterShown.text = _afterEdit;
+            bool tb = _textEdit.Is(TextBefore), ta = _textEdit.Is(TextAfter);
+            if (MenuRows.ValueRow(0f, ref y, w, MenuRows.SideRow, TextBeforeText, _beforeShown, tb, false, false)) BeginText(TextBefore, _beforeEdit);
+            if (MenuRows.ValueRow(0f, ref y, w, MenuRows.SideRow, TextAfterText, _afterShown, ta, false, false)) BeginText(TextAfter, _afterEdit);
 
             if (item) return DrawItemExtras(y, w, settings, i);
 
@@ -424,8 +449,49 @@ namespace ForestOverlay.Core
             return y;
         }
 
-        private const string AfterControl = "foTextAfter";
-        private static readonly GUIContent ShowText = new GUIContent(" Show");
+        // --- the typed text before / after a value (Data/CaretEdit) ---
+
+        private const int TextBefore = 1, TextAfter = 2;
+        private readonly CaretEdit _textEdit = new CaretEdit { Max = HudLayout.MaxText };
+        private readonly GUIContent _beforeShown = new GUIContent(""), _afterShown = new GUIContent("");
+
+        private void BeginText(int which, string from)
+        {
+            EndTyping();
+            _textEdit.Begin(which, from, false);
+        }
+
+        // Enter or a click elsewhere keeps the text (it is already applied live).
+        private void EndTyping()
+        {
+            if (_textEdit.Active) _textEdit.Commit();
+        }
+
+        private void CancelTextEdit()
+        {
+            int which = _textEdit.Id;
+            string from = _textEdit.Cancel();
+            if (which == TextBefore) _beforeEdit = from; else _afterEdit = from;
+            ApplyText();
+        }
+
+        private void TextKeys()
+        {
+            if (!_textEdit.Active) return;
+            Event e = Event.current;
+            if (e != null && e.type == EventType.MouseDown) { EndTyping(); return; }   // a click on a value begins it again
+            switch (MenuRows.TypeKeys(_textEdit))
+            {
+                case CaretEdit.Result.Commit: EndTyping(); break;
+                case CaretEdit.Result.Cancel: CancelTextEdit(); break;
+                case CaretEdit.Result.Typed:
+                    if (_textEdit.Id == TextBefore) _beforeEdit = _textEdit.Text; else _afterEdit = _textEdit.Text;
+                    ApplyText();
+                    break;
+            }
+        }
+
+        private static readonly GUIContent ShowText = new GUIContent("Show");
         private readonly Dictionary<int, GUIContent> _lineNames = new Dictionary<int, GUIContent>();
 
         private GUIContent NameOf(int line)
@@ -482,47 +548,41 @@ namespace ForestOverlay.Core
         private float DrawProfileRow(float y, float w)
         {
             const float h = EditRows.LinkH - 4f;
-            Color was = GUI.color;
-            Color lt = _profileDd.LabelTint(was);
-            GUI.color = new Color(lt.r, lt.g, lt.b, was.a);
-            WinPx.Label(new Rect(6f, y, w * 0.4f, h), ProfileRowText, EditRows.Label);
-            GUI.color = was;
-            int active = _names.IndexOf(_activeCfg.Value);
-            _profileDd.Configure(false);
-            _profileDd.SetItems(_profileItems);
-            _profileDd.MaxWidth = w * 0.55f;
-            if (_renaming) _profileDd.Close();
-            int p = _profileDd.Draw(new Rect(6f, y, w - 6f, h), active, _activeCfg.Value);
-            if (p >= 0 && p < _names.Count && p != active) SwitchTo(_names[p]);
-            y += _profileDd.Height + 4f;
-
             if (_renaming)
             {
+                // RENAME types the new name on the row's value: no box, the yellow caret after it;
+                // Enter keeps it, ESC puts the old name back.
                 Event e = Event.current;
-                if (e != null && e.type == EventType.KeyDown && GUI.GetNameOfFocusedControl() == RenameControl)
+                if (e != null && e.type == EventType.MouseDown && !new Rect(0f, y, w, h).Contains(WinPx.Mouse)) { _renaming = false; _renameEdit.Cancel(); }
+                switch (MenuRows.TypeKeys(_renameEdit))
                 {
-                    if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) { ConfirmRename(); e.Use(); }
-                    else if (e.keyCode == KeyCode.Escape) { _renaming = false; e.Use(); }
+                    case CaretEdit.Result.Commit: ConfirmRename(); if (!_renaming) _renameEdit.Commit(); break;
+                    case CaretEdit.Result.Cancel: _renaming = false; _renameEdit.Cancel(); break;
+                    case CaretEdit.Result.Typed: _renameText = _renameEdit.Text; break;
                 }
             }
             if (_renaming)
             {
-                const float bw = 64f;
-                GUI.SetNextControlName(RenameControl);
-                _renameText = WinPx.TextField(new Rect(6f, y, w - 6f, 24f), _renameText, HudProfileNames.MaxLength);
-                if (_focusRename) { _focusRename = false; GUI.FocusControl(RenameControl); }
-                y += 28f;
-                if (UiKit.PrimaryButton(new Rect(w - bw * 2f - 4f, y, bw, 24f), OkText)) ConfirmRename();
-                if (WinPx.Button(new Rect(w - bw, y, bw, 24f), CancelText)) _renaming = false;
-                y += 30f;
+                _profileDd.Close();
+                if (_renameShown.text != _renameText) _renameShown.text = _renameText;
+                MenuRows.ValueRow(0f, ref y, w, new RowLook(h, 13, 13), ProfileRowText, _renameShown, true, false, false);
                 if (_renameProblem != null) y += UiText.Draw(0f, y, w, _renameProblemText, UiKit.HintStyle) + 4f;
-                return y;
+                return y + 4f;
             }
+            Color lt = _profileDd.LabelTint(MenuRows.White);
+            MenuRows.Text(new Rect(0f, y, w * 0.4f, h), ProfileRowText, 13, TextAnchor.MiddleLeft, lt, false);
+            int active = _names.IndexOf(_activeCfg.Value);
+            _profileDd.Configure(false);
+            _profileDd.SetItems(_profileItems);
+            _profileDd.MaxWidth = w * 0.55f;
+            int p = _profileDd.Draw(new Rect(0f, y, w, h), active, _activeCfg.Value);
+            if (p >= 0 && p < _names.Count && p != active) SwitchTo(_names[p]);
+            y += _profileDd.Height + 4f;
 
             // the actions, bare capitals in a row (wrapping on a narrow list)
             bool delArmed = Time.unscaledTime <= _deleteArmedUntil;
             bool resetArmed = Time.unscaledTime <= _resetArmedUntil;
-            float x = 6f;
+            float x = 0f;
             if (Act(ref x, ref y, w, NewText, NewTip, true)) NewProfile();
             if (Act(ref x, ref y, w, DuplicateText, DuplicateTip, true)) DuplicateProfile();
             if (Act(ref x, ref y, w, RenameText, null, true)) OpenRename();
@@ -543,7 +603,7 @@ namespace ForestOverlay.Core
         private static bool Act(ref float x, ref float y, float w, GUIContent text, GUIContent tip, bool enabled)
         {
             float tw = MenuRows.Width(text, ActSize, true);
-            if (x > 6f && x + tw > w) { x = 6f; y += ActH; }
+            if (x > 0f && x + tw > w) { x = 0f; y += ActH; }
             Rect r = new Rect(x, y, tw, ActH);
             x += tw + ActGap;
             bool hot = enabled && MenuRows.Hot(r);

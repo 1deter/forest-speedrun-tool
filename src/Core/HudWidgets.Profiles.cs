@@ -457,14 +457,15 @@ namespace ForestOverlay.Core
         private string _renameText = "";
         private string _renameProblem;
         private readonly GUIContent _renameProblemText = new GUIContent("");
-        private bool _focusRename;
+        private readonly CaretEdit _renameEdit = new CaretEdit { Max = HudProfileNames.MaxLength };
+        private readonly GUIContent _renameShown = new GUIContent("");
 
         private void OpenRename()
         {
             _renaming = true;
             _renameText = _activeCfg.Value;
             _renameProblem = null;
-            _focusRename = true;
+            _renameEdit.Begin(1, _renameText, false);   // typed on the row's value (T-0773)
         }
 
         private void ConfirmRename()
@@ -519,9 +520,7 @@ namespace ForestOverlay.Core
         private static readonly GUIContent DeleteText = new GUIContent("DELETE");
         private static readonly GUIContent DeleteSureText = new GUIContent("SURE?");
         private static readonly GUIContent DeleteTip = new GUIContent("Deletes this profile's file. The last profile cannot be deleted.");
-        private static readonly GUIContent OkText = new GUIContent("OK");
-        private static readonly GUIContent CancelText = new GUIContent("Cancel");
-        private const string RenameControl = "hudProfileName";
+        private static readonly GUIContent CancelText = new GUIContent("CANCEL");
         private bool _scannedForEdit;
     }
 }

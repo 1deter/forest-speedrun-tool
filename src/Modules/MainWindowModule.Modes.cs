@@ -273,6 +273,9 @@ namespace ForestOverlay.Modules
         // rules panel and category page, T-0594): Esc / B leaves it like a focused box.
         private bool TabLevelOpen()
         {
+            // Edit HUD: a typed value, an open list or a nested page goes before the window does (ESC BACK, T-0773)
+            HudWidgets hudw = Host.Hud.Widgets;
+            if (hudw != null && hudw.Editing && !_search) return hudw.LevelOpen;
             if (!_fullscreenNow || _search) return false;
             List<OverlayModule> tabs = Host.Tabs();
             return _active < tabs.Count && tabs[_active].MenuLevelOpen;
@@ -288,7 +291,9 @@ namespace ForestOverlay.Modules
             if (Time.frameCount - _helpClosedFrame <= 1) return;   // that Esc closed the help already
             if (!Dropdown.AnyOpen && GUIUtility.keyboardControl == 0 && TabLevelOpen())
             {
-                Host.Tabs()[_active].LeaveMenuLevel();   // the tab's own level goes before the menu does
+                HudWidgets hudw = Host.Hud.Widgets;
+                if (hudw != null && hudw.Editing) hudw.LeaveLevel();   // Edit HUD's level (T-0773)
+                else Host.Tabs()[_active].LeaveMenuLevel();   // the tab's own level goes before the menu does
                 return;
             }
             Dropdown.CloseAll();   // an open dropdown list takes the first Esc (T-0622)

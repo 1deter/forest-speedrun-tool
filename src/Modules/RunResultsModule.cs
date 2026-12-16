@@ -196,7 +196,7 @@ namespace ForestOverlay.Modules
                 profiles.RegisterProfileEntry(_resColCfg[i], null);
                 _resColTitles[i] = new GUIContent(ResColNames[i].ToUpperInvariant());
                 _resColShort[i] = new GUIContent(ResColShort[i]);
-                _resColOptionText[i] = new GUIContent(" " + ResColNames[i]);
+                _resColOptionText[i] = new GUIContent(ResColNames[i]);
             }
             for (int i = 0; i < ResLines; i++)
             {
@@ -205,7 +205,7 @@ namespace ForestOverlay.Modules
                 profiles.RegisterProfileEntry(_resLineCfg[i], null);
                 _resLineLabels[i] = new GUIContent(ResLineNames[i].ToUpperInvariant());
                 _resLineValues[i] = new GUIContent("");
-                _resLineOptionText[i] = new GUIContent(" " + ResLineNames[i]);
+                _resLineOptionText[i] = new GUIContent(ResLineNames[i]);
             }
             _resRowsCfg = c.Bind("Splits", "ResultsRows", TimerLayout.DefaultResultRows,
                 "Results panel: splits shown at once; a longer run scrolls on the up / down keys.");
@@ -1017,7 +1017,7 @@ namespace ForestOverlay.Modules
         private int _resOpShown = -1;
         private static readonly GUIContent ColumnsHead = new GUIContent("COLUMNS");
         private static readonly GUIContent LinesHead = new GUIContent("LINES");
-        private static readonly GUIContent ResLoadText = new GUIContent(" Load-removed time");
+        private static readonly GUIContent ResLoadText = new GUIContent("Load-removed time");
         private static readonly GUIContent ResLoadTip = new GUIContent(
             "After a run with no loads too: a run with loads always shows its time without them.");
         private const int MinResRows = 3, MaxResRows = 40;
@@ -1068,7 +1068,7 @@ namespace ForestOverlay.Modules
             int rd = EditRows.Choice(ref y, w, ResDecimalsText, DecimalChoices, Mathf.Clamp(_resDecimals.Value, 0, 3));
             if (rd != _resDecimals.Value) _resDecimals.Value = rd;
             int op = Mathf.RoundToInt(ResOpacity * 100f);
-            if (op != _resOpShown) { _resOpShown = op; _resOpText.text = op + "%"; }
+            if (op != _resOpShown) { _resOpShown = op; _resOpText.text = op.ToString(); }   // the number, no unit (T-0773)
             float v = EditRows.Slider(ref y, w, BackdropText, ResOpacity, _resOpText);
             if (Mathf.Abs(v - ResOpacity) > 0.004f)
             {

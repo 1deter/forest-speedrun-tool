@@ -227,7 +227,7 @@ namespace ForestOverlay.Modules
             {
                 _cols[i] = c.Bind("Splits", "Column" + (Col)i, colDefaults[i], "Splits column: " + ColOptions[i] + ".");
                 _colTitles[i] = new GUIContent(ColTitles[i].ToUpperInvariant());
-                _colOptionText[i] = new GUIContent(" " + ColOptions[i]);
+                _colOptionText[i] = new GUIContent(ColOptions[i]);
             }
             // The lean default (author, 2026-12-13): no summary line until ticked.
             bool[] lineDefaults = TimerLayout.LineDefaults;
@@ -236,7 +236,7 @@ namespace ForestOverlay.Modules
                 _lines2[i] = c.Bind("Splits", "Show" + (Line)i, lineDefaults[i], "Splits summary line: " + LineOptions[i] + ".");
                 _lineLabels[i] = new GUIContent(LineOptions[i].ToUpperInvariant());
                 _lineValues[i] = new GUIContent("");
-                _lineOptionText[i] = new GUIContent(" " + LineOptions[i]);
+                _lineOptionText[i] = new GUIContent(LineOptions[i]);
             }
             _lookCfg = c.Bind("Splits", "Look", "Panel",
                 "The timer's look: Panel (dark backdrop), Transparent (no backdrop, the current split keeps a band), Compact (a right-aligned list) or ClockOnly.");
@@ -700,7 +700,7 @@ namespace ForestOverlay.Modules
             }
             if (!HudEditing) return;
             int op = Mathf.RoundToInt(Opacity * 100f);
-            if (op != _opacityShown) { _opacityShown = op; _opacityText.text = op + "%"; }
+            if (op != _opacityShown) { _opacityShown = op; _opacityText.text = op.ToString(); }   // the number, no unit (T-0773)
             int pw = Mathf.RoundToInt(PanelWidthNow), pr = PanelRowsNow;
             if (pw != _sizeShownW || pr != _sizeShownRows)
             {
@@ -1814,8 +1814,8 @@ namespace ForestOverlay.Modules
         private int _rowsShownFor = -1;
         private static readonly GUIContent ClockRowText = new GUIContent("Clock");
         private static readonly GUIContent[] ClockChoices = { new GUIContent("IN THE TIMER"), new GUIContent("ON ITS OWN") };
-        private static readonly GUIContent ClockColourText = new GUIContent(" Clock coloured ahead / behind");
-        private static readonly GUIContent LiveDeltaText = new GUIContent(" Live delta");
+        private static readonly GUIContent ClockColourText = new GUIContent("Clock coloured ahead / behind");
+        private static readonly GUIContent LiveDeltaText = new GUIContent("Live delta");
         private static readonly GUIContent LiveDeltaTip = new GUIContent(
             "Ahead or behind right now, from your place on the comparison's path. A dash off it.");
         private static readonly GUIContent LiveDeltaNeedsText = new GUIContent("Needs a recording: PB, last run or a runner");
@@ -1824,7 +1824,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent[] DecimalChoices = { new GUIContent("0"), new GUIContent("1"), new GUIContent("2"), new GUIContent("3") };
         private static readonly GUIContent BackdropText = new GUIContent("Backdrop");
         private static readonly GUIContent ColumnsHead = new GUIContent("COLUMNS");
-        private static readonly GUIContent HeadingsText = new GUIContent(" Headings");
+        private static readonly GUIContent HeadingsText = new GUIContent("Headings");
         private static readonly GUIContent UnderClockHead = new GUIContent("UNDER THE CLOCK");
         private static readonly GUIContent ColoursHead = new GUIContent("COLOURS");
         private static readonly GUIContent[] ColourNames = { new GUIContent("Ahead"), new GUIContent("Behind"), new GUIContent("Best segment") };
@@ -1952,7 +1952,7 @@ namespace ForestOverlay.Modules
                     GUIContent label;
                     if (!_valueLabels.TryGetValue(li, out label))
                     {
-                        label = new GUIContent(" " + HudLines.All[li].Name);
+                        label = new GUIContent(HudLines.All[li].Name);
                         _valueLabels[li] = label;
                     }
                     if (HudLines.IsItemSlot(li))
