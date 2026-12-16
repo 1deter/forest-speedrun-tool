@@ -46,7 +46,9 @@ namespace ForestOverlay.Modules
         private GUIContent[] _lineText = new GUIContent[0];
         private float[] _lineH = new float[0];
         private float _linesForW = -1f, _linesForK = -1f, _linesH;
-        private float _notesScroll;
+        // The changelog scrolls by whole lines (Data/BlockScroll, T-0775).
+        private readonly BlockScroll _notes = new BlockScroll();
+        private const int NotesBarId = 0x5e78;
         // T-0326: Settings > Network's startup switch was off.
         private bool _startupSkipped;
         // The download's retries ran out (GiveUpRetrying): its message is the reason.
@@ -244,7 +246,7 @@ namespace ForestOverlay.Modules
                 _lineText[i] = new GUIContent(lines[i].Text);
             }
             _linesForW = -1f;
-            _notesScroll = 0f;
+            _notes.First = 0;
         }
 
         public override void ContributeHud(HudBuilder hud)
@@ -655,23 +657,19 @@ namespace ForestOverlay.Modules
                     _linesH += _lineH[i];
                 }
             }
-            Rect view = new Rect(x, 0f, w, h);
-            float over = Mathf.Max(0f, _linesH - h);
-            Event e = Event.current;
-            if (e != null && e.type == EventType.ScrollWheel && GUI.enabled && over > 0f && view.Contains(WinPx.Mouse))
-            {
-                _notesScroll += e.delta.y * 20f;
-                e.Use();
-            }
-            _notesScroll = Mathf.Clamp(_notesScroll, 0f, over);
+            // whole lines: one per wheel step, none cut at the top or the bottom; the flat bar at the frame's right
+            _notes.SetRows(_lineH, n, h);
+            Rect view = new Rect(x, 0f, w + 14f, h);
+            float clip = _notes.ClipH;
+            FlatBar.DrawBlocks(NotesBarId, new Rect(x + w + 14f - FlatBar.Width, 0f, FlatBar.Width, clip), view, _notes);
 
-            WinPx.BeginGroup(view);
-            float y = -_notesScroll;
+            WinPx.BeginGroup(new Rect(x, 0f, w, clip));
+            float y = -_notes.Offset;
             GUIStyle wrap = MenuRows.Wrap(NoteSize);
-            for (int i = 0; i < n && y < h; i++)
+            for (int i = 0; i < n && y < clip; i++)
             {
                 float lh = _lineH[i];
-                if (y + lh > 0f)
+                if (_notes.Shows(y, lh))
                 {
                     if (i > 0) MenuRows.RowLine(0f, y, w);
                     MenuRows.Text(new Rect(0f, y + LineGap * 0.5f + 1f, TagW, 16f), _lineTag[i], 9, TextAnchor.MiddleLeft, MenuRows.Grey, true);
@@ -680,14 +678,6 @@ namespace ForestOverlay.Modules
                 y += lh;
             }
             WinPx.EndGroup();
-
-            if (over > 0f)
-            {
-                float bx = x + w + 8f;
-                float thumb = Mathf.Max(20f, h * h / _linesH);
-                MenuRows.Fill(new Rect(bx, 0f, 2f, h), MenuRows.Line);
-                MenuRows.Fill(new Rect(bx, (h - thumb) * (_notesScroll / over), 2f, thumb), MenuRows.Grey);
-            }
         }
 
         // The switch box: the shade, the title, its dim lines, "Your run ends"
