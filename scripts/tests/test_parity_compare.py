@@ -533,6 +533,11 @@ class Cli(unittest.TestCase):
                                "--json", os.path.join(d, "r.json")])
             self.assertEqual(code, 0)
             self.assertTrue(os.path.isfile(os.path.join(d, "r.json")))
+            # parity-drive's rejects sit beside the sides: a parent folder as --vanilla does not take them in
+            os.makedirs(os.path.join(d, "rejected", "vanilla"))
+            with open(os.path.join(d, "rejected", "vanilla", "x-P1-s9-L1.jsonl"), "w", encoding="utf-8") as f:
+                f.write("\n".join(sample("vanilla", "P1", 9, 99)) + "\n")
+            self.assertEqual(len(C.load_dir(d)), 3)
         finally:
             shutil.rmtree(d)
 

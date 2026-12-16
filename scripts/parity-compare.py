@@ -234,9 +234,11 @@ def group_key(path, fields):
 
 
 def load_dir(folder):
-    """Every *.jsonl under folder -> [(path id, header, fields, file)]."""
+    """Every *.jsonl under folder -> [(path id, header, fields, file)]; a `rejected` folder (parity-drive's
+    samples that were not ones) and `run-reports` are not entered."""
     out = []
-    for dirpath, _dirs, files in os.walk(folder):
+    for dirpath, dirs, files in os.walk(folder):
+        dirs[:] = sorted(d for d in dirs if d not in ("rejected", "run-reports"))
         for name in sorted(files):
             if not name.endswith(".jsonl"):
                 continue
