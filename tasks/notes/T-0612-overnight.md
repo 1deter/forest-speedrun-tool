@@ -107,14 +107,19 @@ folders in the game root stay.
 - Each crash: symbolize `crash.dmp` (`scripts/symbolize-crash.py <dmp> <exe>
   --threads`) - only `mono.dll+0x1528b5` / `+0x15252d` in the liveness walk
   is this crash; count others apart.
-- **A caveat on arm L, not settled** (from Unity's managed source as
-  remembered, not checked on 5.6.5): `Application.CallLogCallback` gets the
-  message and stack as managed strings from native code and only then looks
-  at the two handler lists, and `SetLogCallbackDefined(true)` is one flag set
-  by either event. If native code calls it on every thread once any callback
-  is defined, BepInEx's own `logMessageReceived` subscription already puts
-  those string allocations on the loading thread in vanilla + BepInEx, and L
-  only removes what `OnMessage` itself does (nothing for Log / Warning). L at
-  the same rate as D would then say little about "allocation on the loading
-  thread". Worth an IL look at `UnityEngine.Application` before the result
-  is read.
+- **A caveat on arm L** (IL of this install's UnityEngine.dll, 5.6.5, via
+  `ilscan body ... --asm UnityEngine.dll`; the native half is not readable):
+  `Application.CallLogCallback(string, string, LogType, bool
+  invokedOnMainThread)` is the one managed entry: it gets the message and
+  stack already as managed strings, calls `s_LogCallbackHandler` only when
+  the flag is true, then `s_LogCallbackHandlerThreaded` if not null. Both
+  events' `add` call the same `SetLogCallbackDefined(true)`; `remove` never
+  clears it. So the flag parameter means native code calls this off the main
+  thread too, and - if it does so whenever a callback is "defined" -
+  BepInEx's own `logMessageReceived` subscription already puts those string
+  allocations on the loading thread in vanilla + BepInEx (0 / 116). Arm L
+  then removes only the call into `OnMessage` (which returns at once for
+  Log / Warning), not the marshalling T-0612.md's table blames. L equal to D
+  would say little about "allocation on the loading thread"; L at 0 would
+  still name the listener. Not proved live (it needs a count of off-thread
+  `CallLogCallback` calls with and without the plugin).
