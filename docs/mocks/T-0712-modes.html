@@ -46,26 +46,26 @@
   .hide{display:none!important}
 
   .md{position:absolute;left:0;right:0;top:34px;display:flex;justify-content:center}
-  .kl{position:absolute;left:40px;bottom:40px;display:flex;gap:6px;align-items:center}
-  .kl.up{bottom:150px}
-  .under .rb{bottom:86px}.under .kl.up{bottom:40px}
-  .kl div,.lv{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:#fff;letter-spacing:.04em;background:rgba(0,0,0,.62);height:34px;padding:0 12px}
-  .kl span,.lv span{border:1px solid #999;font-size:12px;padding:2px 7px;color:#fff;letter-spacing:.06em;font-weight:600}
-  .kl .gap{width:10px;background:none;padding:0}
-  .kl div.dim{color:#b4b4b4}.kl div.dim span{color:#b4b4b4;border-color:#777}
-  .kl i{font-style:normal;color:#b4b4b4;font-weight:500}
-  .lv{position:absolute;left:40px;bottom:40px}
-  .lv.up{bottom:150px}
+  .kl{position:absolute;left:40px;bottom:28px;display:flex;gap:18px;align-items:center}
+  .kl.up{bottom:86px}
+  .under .rb{bottom:70px}.under .kl.up{bottom:28px}
+  .kl div,.lv{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:#fff;letter-spacing:.04em;height:26px;padding:0;text-shadow:1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000,1px 1px #000,-1px -1px #000,1px -1px #000,-1px 1px #000}
+  .kl span,.lv span{background:rgba(0,0,0,.78);text-shadow:none;border:1px solid #999;font-size:12px;padding:2px 7px;color:#fff;letter-spacing:.06em;font-weight:600}
+  .kl .gap{width:4px;padding:0}
+  .kl div.dim{color:#cfcfcf}.kl div.dim span{color:#b4b4b4;border-color:#777}
+  .kl i{font-style:normal;color:#cfcfcf;font-weight:500}
+  .lv{position:absolute;left:40px;bottom:28px}
+  .lv.up{bottom:86px}
   .xh{position:absolute;left:955px;top:535px;width:10px;height:10px;border-radius:5px;background:#fff;box-shadow:0 0 0 1px #000}
   .xl{position:absolute;left:984px;top:526px;font-size:16px;font-weight:600;color:#fff;background:rgba(0,0,0,.62);padding:3px 9px;letter-spacing:.04em}
   svg.w{position:absolute;left:0;top:0}
-  .rb{position:absolute;left:40px;right:40px;bottom:40px;height:92px;background:rgba(0,0,0,.72);padding:14px 20px}
-  .rb .tl{position:relative;height:8px;background:rgba(255,255,255,.16);margin-top:8px}
+  .rb{position:absolute;left:40px;right:40px;bottom:28px;height:46px;text-shadow:1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000,1px 1px #000,-1px -1px #000,1px -1px #000,-1px 1px #000}
+  .rb .tl{position:relative;height:8px;background:rgba(0,0,0,.55);outline:1px solid rgba(255,255,255,.35);margin-top:0}
   .rb .tl b{position:absolute;left:0;top:0;height:8px;background:#fff}
   .rb .tl u{position:absolute;top:-6px;width:2px;height:20px;background:var(--yellow)}
   .rb .tl s{position:absolute;top:-8px;width:4px;height:24px;background:#fff}
-  .rb .rw{display:flex;justify-content:space-between;align-items:center;margin-top:18px;font-size:18px;font-weight:600;color:#fff;letter-spacing:.04em}
-  .rb .rw i{font-style:normal;color:#b4b4b4;font-weight:500}
+  .rb .rw{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:18px;font-weight:600;color:#fff;letter-spacing:.04em}
+  .rb .rw i{font-style:normal;color:#cfcfcf;font-weight:500}
   /* Round 6 (author, 2026-12-16): switching zone, no fading edges. A: the zones stacked in a box under the strip, the
      lit row slides to the new zone. B: the zones in one row at the top, the underline slides. Either shows for about a second. */
   .zs{position:absolute;left:50%;top:84px;width:300px;margin-left:-150px;background:rgba(0,0,0,.78);animation:zsO 4s infinite}
@@ -88,7 +88,7 @@
   @keyframes cyNew2{0%,60%{opacity:0}61%,100%{opacity:1}}
   @keyframes zsS{0%,22%{opacity:0}23%,100%{opacity:1}}@keyframes zsS0{0%,22%{opacity:1}23%,100%{opacity:0}}
   .vA .sA{animation:zsS0 4s infinite}.vA .sB{animation:zsS 4s infinite;opacity:0}
-  .rb .vw span{margin-left:22px;color:#b4b4b4}.rb .vw span.on{color:#fff;border-bottom:2px solid var(--yellow);padding-bottom:2px}
+  .rb .vw span{margin-left:22px;color:#cfcfcf}.rb .vw span.on{color:#fff;border-bottom:2px solid var(--yellow);padding-bottom:2px}
 </style>
 </head>
 <body>
