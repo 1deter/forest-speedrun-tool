@@ -113,5 +113,17 @@ namespace ForestOverlay.Tests
             Assert.Equal("30", SliderNumber.Format(30f, 2));
             Assert.Equal("86", SliderNumber.Format(86.4f, 0));
         }
+
+        [Fact]
+        public void ATypedSliderNumberIsRedOnlyWhenItIsNoNumber()
+        {
+            // I-0205: PAINT Size in cm - typing 10 is kept, letters are red, nothing typed is not
+            Assert.False(SliderNumber.Bad("10", 2f, 100f));
+            Assert.False(SliderNumber.Bad("500", 2f, 100f));   // kept, clamped
+            Assert.False(SliderNumber.Bad("", 2f, 100f));
+            Assert.False(SliderNumber.Bad(null, 2f, 100f));
+            Assert.True(SliderNumber.Bad("1x", 2f, 100f));
+            Assert.True(SliderNumber.Bad("-", 2f, 100f));
+        }
     }
 }

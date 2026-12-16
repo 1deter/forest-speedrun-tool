@@ -98,6 +98,14 @@ namespace ForestOverlay.Data
             return true;
         }
 
+        /// Typed text that is not a number the row keeps: red (I-0205). Empty is not red
+        /// (nothing typed); a number outside [min, max] is kept clamped, so not red.
+        public static bool Bad(string typed, float min, float max)
+        {
+            float v;
+            return !string.IsNullOrEmpty(typed) && !TryParse(typed, min, max, out v);
+        }
+
         public static float Clamp(float v, float min, float max)
         {
             return v < min ? min : v > max ? max : v;

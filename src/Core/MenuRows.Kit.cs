@@ -343,6 +343,12 @@ namespace ForestOverlay.Core
         /// slider's point 0..1), NumDrop (let go: write `at` once), else NumNone.
         public static int Number(float x, ref float y, float w, RowLook k, int id, GUIContent label, float fraction, GUIContent number, bool typing, bool off, out float at)
         {
+            return Number(x, ref y, w, k, id, label, fraction, number, typing, off, false, out at);
+        }
+
+        /// As Number; `bad`: the typed number cannot be kept - it shows red (I-0205).
+        public static int Number(float x, ref float y, float w, RowLook k, int id, GUIContent label, float fraction, GUIContent number, bool typing, bool off, bool bad, out float at)
+        {
             at = fraction;
             RowLine(x, y, w);
             Rect num = new Rect(x + w - Inset - NumW, y, NumW, k.H);
@@ -355,7 +361,7 @@ namespace ForestOverlay.Core
             Fill(new Rect(track.x, cy, track.width, Mathf.Max(Px, 1f)), off ? Faint : Hairline);
             Fill(new Rect(track.x + track.width * f - 1f, cy - 5.5f, 2f, 11f), off ? Faint : th ? Hover : White);
             int result = NumNone;
-            if (Value(num, number, k.Value, typing, off)) result = NumClick;
+            if (Value(num, number, k.Value, typing, off, typing && bad)) result = NumClick;
             Event e = Event.current;
             if (!off && e != null && GUI.enabled)
             {
@@ -471,7 +477,8 @@ namespace ForestOverlay.Core
             if (typing) { if (!ReferenceEquals(m.Text, _kitEdit.Text)) { m.Text = _kitEdit.Text; m.Shown.text = m.Text; m.For = float.NaN; } }
             else if (m.For != shownV || m.Text != null) { m.For = shownV; m.Text = null; m.Shown.text = SliderNumber.Format(shownV, decimals); }
             float at;
-            int r = Number(x, ref y, w, k, id, label, SliderNumber.Fraction(shownV, min, reach), m.Shown, typing, off, out at);
+            bool bad = typing && SliderNumber.Bad(_kitEdit.Text, min, max);   // red, as GAME's numbers (I-0205)
+            int r = Number(x, ref y, w, k, id, label, SliderNumber.Fraction(shownV, min, reach), m.Shown, typing, off, bad, out at);
             if (r == NumClick) KitBegin(label, SliderNumber.Format(value, decimals), true, 8);
             else if (r == NumDrag && typing) CancelTyping();
             else if (r == NumDrop) { set = SliderNumber.At(at, min, reach, step); hit = set != value; }

@@ -323,6 +323,9 @@ namespace ForestOverlay.Modules
         // In a run the category decides: said once, in the band (T-0773's accept: not twice).
         private static readonly GUIContent ByCategoryText = new GUIContent("SET BY THE RUN'S CATEGORY");
         private static readonly GUIContent LockedText = new GUIContent("OFF DURING A RUN");
+        // One WORLD row held by the run, the other live: said under that row (T-0781 review).
+        private static readonly GUIContent RowByCategoryText = new GUIContent("Set by the run's category.");
+        private static readonly GUIContent RowLockedText = new GUIContent("Off during a run.");
         private static readonly GUIContent RunCapsBack = new GUIContent("The list set here comes back after the run.");
         private readonly GUIContent _capCatalogText = new GUIContent("");
         private string _capCatalogFor;
@@ -352,17 +355,21 @@ namespace ForestOverlay.Modules
                 gap = MenuRows.BandGap;
             }
 
-            // WORLD
+            // WORLD: the band's note only when the run holds both rows the same way; else the
+            // held row says why under itself, so no note describes a live row
             y = MenuRows.Band(0f, y, w, WorldHead, gap);
-            bool forced = Ctx.Run.Forces("fastbuild") || Ctx.Run.Forces("logs");
-            bool locked = Ctx.Run.Locks("fastbuild") || Ctx.Run.Locks("logs");
-            if (forced || locked) BandNote(y, w, forced ? ByCategoryText : LockedText, false);
-            if (MenuRows.TickRow(0f, ref y, w, k, FastBuildText, FastBuildOn, RunLocked("fastbuild"), false))
+            bool fbForced = Ctx.Run.Forces("fastbuild"), logsForced = Ctx.Run.Forces("logs");
+            bool fbHeld = fbForced || Ctx.Run.Locks("fastbuild"), logsHeld = logsForced || Ctx.Run.Locks("logs");
+            bool bandSays = fbHeld && logsHeld && fbForced == logsForced;
+            if (bandSays) BandNote(y, w, fbForced ? ByCategoryText : LockedText, false);
+            if (MenuRows.TickRow(0f, ref y, w, k, FastBuildText, FastBuildOn, fbHeld, false))
             {
                 _fastBuildCfg.Value = !_fastBuildCfg.Value;
                 LogSwitch("fast building", _fastBuildCfg.Value);
             }
+            if (fbHeld && !bandSays) y += UiText.DrawDim(0f, y + 2f, w, fbForced ? RowByCategoryText : RowLockedText) + 6f;
             y = DrawLogsRow(y, w, k);
+            if (logsHeld && !bandSays) y += UiText.DrawDim(0f, y + 2f, w, logsForced ? RowByCategoryText : RowLockedText) + 6f;
             SettingsPart enemies = Ctx.SettingsParts.Get("settings.enemies");
             if (enemies != null) y = enemies(y, w);
 
@@ -398,7 +405,8 @@ namespace ForestOverlay.Modules
             MenuRows.Text(label, LogsText, k.Label, TextAnchor.MiddleLeft, off ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.White, false);
             string typed = MenuRows.TypingText(_logCapOwner);
             string kept;
-            if (MenuRows.TypedValue(num, _logCapOwner, _logCapShown, k.Value, off, false,
+            // the number greys and does not type while its tick is off (I-0206), as the caps' rows do
+            if (MenuRows.TypedValue(num, _logCapOwner, _logCapShown, k.Value, off || !on, false,
                                     GameNumbers.Bad(typed, GameNumbers.LogsMin, GameNumbers.LogsMax), out kept))
             {
                 int v;
@@ -488,6 +496,7 @@ namespace ForestOverlay.Modules
             if (off || !any) _capAddDd.Close();
             if (!_capAddDd.IsOpen)
             {
+                // off: grey in place with the band's rows (I-0206), as the caps above it
                 bool hot = !off && any && MenuRows.Hot(row);
                 MenuRows.Text(row, AddCapText, k.Label, TextAnchor.MiddleLeft, off || !any ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.Grey, false);
                 if (!off && any && MenuRows.Click(row) && !Dropdown.AnyOpen) { MenuRows.CancelTyping(); _capAddDd.Open(); }

@@ -34,10 +34,10 @@ namespace ForestOverlay.Core
         void RestartAfterDeath();
     }
 
-    /// The practice half of Settings > DEATHS (DeathModule, Practice kind,
-    /// T-0554): Reload spot / Revive at the current spot, Reload in place and
-    /// the practice toggles. Null in the Race profile, where a death only
-    /// reloads.
+    /// The practice half of deaths (DeathModule, Practice kind, T-0554):
+    /// Reload spot / Revive at the current spot and Reload in place on
+    /// Settings > DEATHS, the practice toggles on Settings > GAME (T-0781).
+    /// Null in the Race profile, where a death only reloads.
     public interface IDeathTools
     {
         /// The spot, practice and in-place parts of a death's situation.
@@ -53,7 +53,7 @@ namespace ForestOverlay.Core
         /// then gets null or the error), else why it cannot apply.
         string ReloadInPlace(int slot, System.Action<string> done);
 
-        /// The practice toggles Settings > DEATHS shows (T-0759).
+        /// The practice toggles Settings > GAME shows under PLAYER (T-0781).
         bool NoBlood { get; set; }
         bool NoStagger { get; set; }
         bool GodMode { get; set; }
@@ -61,7 +61,7 @@ namespace ForestOverlay.Core
 
     /// The inventory tools' HUD value (InventoryToolsModule, Practice kind,
     /// T-0474): logs in the inventory. Null without the practice file. The
-    /// tools' own tab is that module's (T-0752: the run file has no Inventory tab).
+    /// tools' rows are that module's, on Settings > GAME (T-0781: no Inventory tab).
     public interface IInventoryTools
     {
         /// The Logs HUD value ("3 / 5"), or null when logs are not stored.

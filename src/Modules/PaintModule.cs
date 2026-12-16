@@ -394,11 +394,23 @@ namespace ForestOverlay.Modules
         private static readonly bool[] KeyRowHeld = { true, true, false };
         private static readonly GUIContent HoldTag = new GUIContent("HOLD");
         private static readonly GUIContent ColourLabel = new GUIContent("Colour");
-        private static readonly GUIContent SizeLabel = new GUIContent("Size");
+        private static readonly GUIContent SizeLabel = new GUIContent("Size, cm");
         private static readonly GUIContent NoSpotText = new GUIContent("No spot picked");
         private static readonly GUIContent ClearText = new GUIContent("CLEAR");
         private readonly GUIContent _spotShown = new GUIContent("");
         private readonly GUIContent _dotsTag = new GUIContent("");
+        // The spot's name cut to its room with "..." (I-0204), so it never runs over its dots tag.
+        private readonly GUIContent _spotCutShown = new GUIContent("");
+        private readonly CutMemo _spotCut = new CutMemo();
+        private readonly GUIContent _spotMeasureC = new GUIContent("");
+        private Func<string, float> _spotMeasure;
+        private int _spotMeasureSize;
+
+        private float SpotWidth(string s)
+        {
+            _spotMeasureC.text = s;
+            return MenuRows.Width(_spotMeasureC, _spotMeasureSize, false);
+        }
         private string _marksFor = "\u0001";
         private int _marksCount = -1;
         private SettingsModule _settings;
@@ -493,11 +505,12 @@ namespace ForestOverlay.Modules
                 sx += sw + sgap;
             }
             y += k.H;
-            // Size: a slider and its typed number, in metres (the mock's 0.10); one write when let go
+            // Size: a slider and its typed number in cm, as the runner knew it (I-0205; stored in
+            // metres as before); a number out of range types red; one write when let go
             float set;
-            if (MenuRows.SliderRow(x, ref y, cw, k, SizeLabel, Size, PaintSet.MinSize, 0.5f, PaintSet.MaxSize, 0.01f, 2, false, out set))
+            if (MenuRows.SliderRow(x, ref y, cw, k, SizeLabel, Size * 100f, PaintSet.MinSize * 100f, 50f, PaintSet.MaxSize * 100f, 1f, 0, false, out set))
             {
-                _sizeCfg.Value = PaintSet.ClampSize(set);
+                _sizeCfg.Value = PaintSet.ClampSize(set / 100f);
                 Ctx.Log.LogInfo("Paint: size " + SizeText(Size) + " (Settings).");
             }
 
@@ -506,8 +519,12 @@ namespace ForestOverlay.Modules
             MenuRows.RowLine(x, y, cw);
             float aw = MenuRows.ActionWidth(ClearText, k.Value);
             float room = cw - aw - 24f;
-            float nw = Mathf.Min(MenuRows.Width(_spotShown, k.Label, false), room * 0.6f);
-            MenuRows.Text(new Rect(x, y, nw + 2f, k.H), _spotShown, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
+            if (_spotMeasure == null) _spotMeasure = SpotWidth;
+            _spotMeasureSize = k.Label;
+            if (_spotCut.Update(_spotShown.text, room * 0.6f, k.Label * 1000 + Mathf.RoundToInt(WinPx.K * 100f), _spotMeasure) || _spotCutShown.text != _spotCut.Text)
+                _spotCutShown.text = _spotCut.Text;
+            float nw = Mathf.Min(MenuRows.Width(_spotCutShown, k.Label, false), room * 0.6f);
+            MenuRows.Text(new Rect(x, y, nw + 2f, k.H), _spotCutShown, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
             MenuRows.Text(new Rect(x + nw + 12f, y + 1f, Mathf.Max(0f, room - nw - 12f), k.H), _dotsTag, MenuRows.BandSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);
             bool can = Current.Count > 0 && _settings != null;
             if (MenuRows.Action(new Rect(x + cw - MenuRows.Inset - aw, y, aw, k.H), ClearText, k.Value, can, TextAnchor.MiddleRight))
