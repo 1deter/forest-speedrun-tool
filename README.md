@@ -1,11 +1,12 @@
 # Forest Overlay
 
-Speedrun timer, splits and boards for **The Forest**, in game. Practice
-tools optional.
+Speedrun timer, splits and boards for **The Forest**, in game.
 
-![A run in progress: run code, timer, splits and the input display](docs/img/run.jpg)
+![A run in progress with the timer and splits](docs/img/run.jpg)
 
-> Early but usable. Expect rough edges.
+> Early but usable. The Forest's speedrun moderators have **not** ruled on
+> this tool: until they do, assume a run made with it cannot be submitted
+> to speedrun.com.
 
 ## Install
 
@@ -16,11 +17,11 @@ tools optional.
    irm https://forest.deter.cloud/install.ps1 | iex
    ```
 
-3. Start the game and press **F2**.
+3. Start the game and press **F2**. With ModAPI, restart the game once.
 
 The script finds The Forest in the Steam library, adds the BepInEx mod
-loader if it is missing, and asks whether to add the practice tools.
-([What it runs](site/ForestSite/wwwroot/install.ps1).)
+loader if it is missing, and asks whether to add the practice tool (Enter
+skips it). ([What it runs](site/ForestSite/wwwroot/install.ps1).)
 
 <details>
 <summary>By hand</summary>
@@ -29,17 +30,17 @@ loader if it is missing, and asks whether to add the practice tools.
    into the game folder, next to `TheForest.exe`.
 2. Create `BepInEx\plugins` there and put
    [`ForestOverlay.dll`](../../releases/latest) in it. For the practice
-   tools, add `ForestOverlay.Practice.dll` from the same release.
+   tool, add `ForestOverlay.Practice.dll` from the same release.
 
 </details>
 
-**ModAPI** works alongside; the first launch asks for one restart.
-
 ## Open it
 
-<img src="docs/img/pause-menu.jpg" alt="OVERLAY in the game's pause menu" width="320" align="right">
-
 **F2**, or **OVERLAY** in the pause menu.
+
+<img src="docs/img/pause-menu.jpg" alt="OVERLAY in the game's pause menu" width="300">
+
+![The window: tabs along the top, the Runs tab's category list below](docs/img/runs.jpg)
 
 | Tab | What it holds |
 |---|---|
@@ -52,56 +53,43 @@ loader if it is missing, and asks whether to add the practice tools.
 
 **Edit HUD** (top right) puts values on screen: speed, position, items.
 
-<br clear="right">
-
 ## Two tools
 
 One install, one running at a time. **Updates** switches; the game restarts.
 
 | | Run tool | Practice tool |
 |---|---|---|
-| Official runs | Yes | No |
+| Runs for the boards | Yes | No |
 | Timer, splits, ghost deltas | Yes | Yes |
+| Fix for loads slowing down | Yes | Yes |
 | Spots, savestates, teleports | | Yes |
 | Map, freecam, collider views | | Yes |
 
+The practice tool shows **PRACTICE** beside the title.
+
 ## Start a run
 
-**Runs**, pick a category, **PLAY**. The timer starts and ends by the
-category's rules, and the finish screen links the run's page on
+Run tool: **Runs**, pick a category, **PLAY**. The timer starts and ends by
+the category's rules; the board is on
 [forest.deter.cloud](https://forest.deter.cloud).
 
 ## Keys
 
 Rebind them in **Settings**.
 
-| Key | Action |
-|---|---|
-| `F2` | Open Forest Overlay |
-| `F5` | Hide / show the HUD |
-| `F7` | Restart the run |
-| `[` | Abort the run |
-| `F3` | Hide / show the finish screen |
+| Key | Action | Tool |
+|---|---|---|
+| `F2` | Open Forest Overlay | Both |
+| `F5` | Hide / show all overlay UI | Both |
+| `F3` | Hide / show the finish screen | Both |
+| `[` | Abort the run | Both |
+| `F12` | Manual split (never in a board run) | Both |
+| `F7` | Start / restart the run | Run |
+| `F6` | Save a spot here | Practice |
+| `F7` | Restart the spot | Practice |
+| `Keypad *` | Freecam | Practice |
 
-Practice tool:
-
-| Key | Action |
-|---|---|
-| `F6` | Save a spot here |
-| `F7` | Restart the spot |
-| `F12` | Manual split |
-| `Keypad *` | Freecam |
-
-Past 30 s into an attempt, `F7` and `[` need a hold.
-
-## Updates
-
-The **Updates** tab offers a new version: **Download**, then restart the game.
-
-## Run legality
-
-The Forest's speedrun moderators have **not** ruled on this tool yet. Until
-they do, assume a run made with it cannot be submitted.
+Past 30 s into a run, `F7` and `[` need a 0.5 s hold.
 
 ## Development
 
