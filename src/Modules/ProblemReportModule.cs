@@ -870,6 +870,7 @@ namespace ForestOverlay.Modules
         {
             ReadHeld();
             int n = _held.Count;
+            ShowAnswer(n, true);
             _offered.Value = true;
             _mergePending.Value = n > 0;   // kept until the bundle is in pending: a quit or an error retries it next launch
             _mergeTried = false;
@@ -878,12 +879,20 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Problems: the offer of the held reports was answered yes - " + ProblemRules.Plural(n, "report") + " go as one bundle.");
         }
 
+        private void ShowAnswer(int n, bool sent)
+        {
+            _deleteArm.Disarm();
+            _answerText.text = ProblemRules.HeldAnswerWords(n, sent);
+            _answerUntil = Time.unscaledTime + AnswerSeconds;
+        }
+
         private void DeclineOffer()
         {
             ReadHeld();
             for (int i = 0; i < _held.Count; i++) DeleteReport(_held[i].File);
             _offered.Value = true;
             int n = _held.Count;
+            ShowAnswer(n, false);
             _held.Clear();
             _heldShown = -1;
             Ctx.Log.LogInfo("Problems: the offer of the held reports was answered no - " + n + " deleted.");
@@ -1004,6 +1013,11 @@ namespace ForestOverlay.Modules
 
         private static readonly GUIContent OfferSend = new GUIContent("SEND");
         private static readonly GUIContent OfferDelete = new GUIContent("DELETE");
+        private static readonly GUIContent OfferSure = new GUIContent("SURE?");
+        private readonly SecondClick _deleteArm = new SecondClick();   // DELETE asks twice (ux check 15)
+        private readonly GUIContent _answerText = new GUIContent("");   // "2 reports sent" where the row was
+        private float _answerUntil;
+        private const float AnswerSeconds = 4f;
         private readonly GUIContent _stateText = new GUIContent("");
         private float _nextText;
 
@@ -1049,19 +1063,35 @@ namespace ForestOverlay.Modules
         /// The offer of the reports held while reports were off (T-0782, slim): one row on
         /// Settings > GENERAL, the count at the left, SEND and DELETE at the right; ignored, they
         /// expire as before (ProblemRules.HeldDays). Returns the new y.
+        /// DELETE asks twice: the first click turns it into a yellow SURE? for SecondClick.Seconds.
+        /// After either answer, one grey line says what went, where the row was, for a few seconds.
         public float DrawOffer(float y, float w)
         {
-            if (!OfferOpen) return y;
+            if (!OfferOpen)
+            {
+                if (_answerText.text.Length == 0 || Time.unscaledTime > _answerUntil) return y;
+                return y + UiText.DrawDim(0f, y + 2f, w, _answerText) + 6f;
+            }
             RowLook k = MenuRows.PageRow;
+            float now = Time.unscaledTime;
+            bool armed = _deleteArm.Armed(now);
             float gap = Mathf.Round(k.Value * 1.2f);
             float dw = MenuRows.ActionWidth(OfferDelete, k.Value), sw = MenuRows.ActionWidth(OfferSend, k.Value);
             float right = w - MenuRows.Inset;
             MenuRows.RowLine(0f, y, w);
             MenuRows.Text(new Rect(0f, y, Mathf.Max(0f, w - dw - sw - gap - 16f), k.H), _offerText, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
-            bool del = MenuRows.Action(new Rect(right - dw, y, dw, k.H), OfferDelete, k.Value, true, TextAnchor.MiddleRight);
+            Rect dr = new Rect(right - dw, y, dw, k.H);
+            bool del;
+            if (armed)
+            {
+                // SURE? yellow, as Settings' RESET ALL KEYS does
+                MenuRows.Text(dr, OfferSure, k.Value, TextAnchor.MiddleRight, MenuRows.Yellow, true);
+                del = MenuRows.Click(dr);
+            }
+            else del = MenuRows.Action(dr, OfferDelete, k.Value, true, TextAnchor.MiddleRight);
             bool send = MenuRows.Action(new Rect(right - dw - gap - sw, y, sw, k.H), OfferSend, k.Value, true, TextAnchor.MiddleRight);
             if (send) AcceptOffer();
-            else if (del) DeclineOffer();
+            else if (del && _deleteArm.Click(now)) DeclineOffer();
             return y + k.H;
         }
 
