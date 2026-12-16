@@ -1,7 +1,6 @@
 # scripts/lint.py: UI heuristic hits accepted on purpose (rule, file, line text).
 # Written by `python scripts/lint.py --update-baseline` - new code fixes the line instead.
 alloc	src/Modules/MapModule.cs	_goStatus.text = r.Length > 0 ? r : "Moved to '" + sel.Name + "'.";
-alloc	src/Modules/PracticeModule.cs	if (mode != _zoneMode) { _zoneMode = mode; _zoneModeCfg.Value = mode.ToString(); }   // one write per click
 alloc	src/Plugin.cs	Logger.LogError("OnGUI() threw, HUD disabled: " + ex);
 cfgwrite	src/Modules/PracticeModule.cs	f.Value = p3;
 findall	src/Core/UiFont.cs	Object[] all = Resources.FindObjectsOfTypeAll(typeof(Font));

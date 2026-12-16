@@ -89,9 +89,14 @@ concept before changing its feature. Where the code lives:
   splits, segment bounds and eventually autosplits are all "a trigger fired".
   Item triggers can be **relative** (`+3` = three more than at the start).
   A new start / end / checkpoint is a 3 m **box** facing the player's look;
-  the editor's zone / box / poly buttons change only the shape of a zone
-  (place and facing stay, **Here** moves it) - a trigger that was item /
-  event / manual takes the player's place (author, 2026-11-28, T-0486).
+  the editor makes boxes only - sphere (`zone`) and polygon (`poly`) zones
+  are read only: an existing one keeps working, drawing and its own button
+  and fields, nothing makes a new one (author, 2026-12-16, T-0782); a shape
+  button changes only the shape of a zone (place and facing stay, **Here**
+  moves it) - a trigger that was item / event / manual takes the player's
+  place (author, 2026-11-28, T-0486). Which zones are drawn (ALL / NEXT
+  ONLY - during a run the trigger that fires next - / OFF) is a row on
+  Views > WORLD (T-0782).
   **The zone editor** (T-0492, `Modules/ZoneEditorModule`, geometry in
   `Data/ZoneBuilder`, tested; its bottom-right key legend in `Data/ZoneEditorLegend`, T-0521): *Edit zones in the world* on a timed
   segment flies the view free (the body held), and a box is three clicks
