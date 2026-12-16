@@ -86,9 +86,11 @@ namespace ForestOverlay.Modules
         // IDeathTools: what Settings > DEATHS and a death ask of this half.
 
         // Settings > DEATHS's practice rows (T-0759); a run's category decides them during a run.
-        public bool NoBlood { get { return _noBloodCfg.Value; } set { if (_noBloodCfg.Value != value) _noBloodCfg.Value = value; } }
-        public bool NoStagger { get { return _noStaggerCfg.Value; } set { if (_noStaggerCfg.Value != value) _noStaggerCfg.Value = value; } }
-        public bool GodMode { get { return _godModeCfg.Value; } set { if (_godModeCfg.Value != value) _godModeCfg.Value = value; } }
+        // During a run they show what is in effect (the category's), else the runner's setting.
+        public bool NoBlood { get { return Ctx.Run.Active ? _noBloodNow : _noBloodCfg.Value; } set { if (_noBloodCfg.Value != value) _noBloodCfg.Value = value; } }
+        public bool NoStagger { get { return Ctx.Run.Active ? _noStaggerNow : _noStaggerCfg.Value; } set { if (_noStaggerCfg.Value != value) _noStaggerCfg.Value = value; } }
+        public bool GodMode { get { return Ctx.Run.Active ? _godModeNow : _godModeCfg.Value; } set { if (_godModeCfg.Value != value) _godModeCfg.Value = value; } }
+        private bool _noBloodNow, _noStaggerNow, _godModeNow;
 
         public bool InPlace
         {
@@ -146,6 +148,7 @@ namespace ForestOverlay.Modules
             bool noStagger = Ctx.Run.Forces("nostagger") || (_noStaggerCfg.Value && !Ctx.Run.Locks("nostagger"));
             bool noBlood = Ctx.Run.Forces("nostagger") || (_noBloodCfg.Value && !Ctx.Run.Locks("nostagger"));
             bool godMode = Ctx.Run.Forces("godmode") || (_godModeCfg.Value && !Ctx.Run.Locks("godmode"));
+            _noBloodNow = noBlood; _noStaggerNow = noStagger; _godModeNow = godMode;
 
             DeathTools.NoStagger = noStagger;
             Ctx.Practice.SetOn("no stagger", noStagger);

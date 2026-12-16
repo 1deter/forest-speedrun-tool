@@ -178,7 +178,8 @@ namespace ForestOverlay.Tests
         public void PagesRunDeathsBeforeThePracticePagesAndGeneralLast()
         {
             Assert.Equal(SettingsPages.Titles.Length, SettingsPages.Order.Length);
-            Assert.Equal(SettingsPages.Deaths, SettingsPages.Order[2]);
+            Assert.Equal(new[] { SettingsPages.Keys, SettingsPages.Controls, SettingsPages.Deaths }, new[] { SettingsPages.Order[0], SettingsPages.Order[1], SettingsPages.Order[2] });
+            Assert.Equal(new[] { SettingsPages.Performance, SettingsPages.Loads, SettingsPages.Paint }, new[] { SettingsPages.Order[3], SettingsPages.Order[4], SettingsPages.Order[5] });
             Assert.Equal(SettingsPages.General, SettingsPages.Order[SettingsPages.Order.Length - 1]);
             Assert.Equal("DEATHS", SettingsPages.Titles[SettingsPages.Deaths]);
             var seen = new System.Collections.Generic.HashSet<int>(SettingsPages.Order);
