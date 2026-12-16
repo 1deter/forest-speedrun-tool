@@ -934,12 +934,14 @@ class Game:
             os.replace(os.path.join(src, name), os.path.join(dst, name))
         return new
 
-    def sample_files(self, side, n):
-        """The install's sample files of sample n (any path id, any load)."""
+    def sample_files(self, side, n, labels):
+        """The install's sample files of sample n under these path ids (any load of the launch)."""
         d = os.path.join(self.sdir, side)
         if not os.path.isdir(d):
             return []
-        return sorted(f for f in os.listdir(d) if f.endswith(".jsonl") and re.search(r"-s%d-L\d+\.jsonl$" % n, f))
+        ends = tuple("-%s-s%d-L" % (lab, n) for lab in labels)
+        return sorted(f for f in os.listdir(d) if f.endswith(".jsonl") and re.search(r"-L\d+\.jsonl$", f)
+                      and any(e in f for e in ends))
 
     def walk(self, way):
         k, held = WALK[way]
@@ -1144,7 +1146,7 @@ def finish_p12(g, r, args, ctx, label, pick):
     """After a P12 sample's game closed: its own record read from its files, the aim's lead measured,
     the sample checked, its files moved to <out>/<side>/ or <out>/rejected/<side>/. Returns (info, problems)."""
     side = args.side
-    names = g.sample_files(side, r["n"])
+    names = g.sample_files(side, r["n"], (label, label + "_pre"))
     info = None
     for name in names:
         with open(os.path.join(g.sdir, side, name), encoding="utf-8", errors="replace") as f:
@@ -1191,7 +1193,7 @@ def drive_p12(g, args):
                 r = drive_sample(g, args.path, side, n, args, ctx)
             except DriveError as e:
                 how = g.close()
-                moved = move_out(g, side, g.sample_files(side, n), os.path.join(args.out, "rejected"))
+                moved = move_out(g, side, g.sample_files(side, n, (label, label + "_pre")), os.path.join(args.out, "rejected"))
                 print("  failed: %s (game %s, %d file(s) to rejected)" % (e, how, len(moved)))
                 continue
             _info, probs = finish_p12(g, r, args, ctx, label, pick)

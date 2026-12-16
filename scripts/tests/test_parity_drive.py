@@ -665,11 +665,12 @@ class P12Files(unittest.TestCase):
         d = os.path.join(self.g.sdir, "vanilla")
         os.makedirs(d)
         for name in ("20261216-064100-P12b_pre-s2-L1.jsonl", "20261216-064200-P12b-s2-L2.jsonl",
-                     "20261216-064300-P12b-s12-L1.jsonl", "20261216-064400-P12b-s2-L1.txt"):
+                     "20261216-064300-P12b-s12-L1.jsonl", "20261216-064400-P12b-s2-L1.txt",
+                     "20261210-010000-P2-s2-L1.jsonl", "20261216-064500-P12b_Hard-s2-L1.jsonl"):
             open(os.path.join(d, name), "w").close()
-        self.assertEqual(self.g.sample_files("vanilla", 2),
+        self.assertEqual(self.g.sample_files("vanilla", 2, ("P12b", "P12b_pre")),      # not an older drive's s2
                          ["20261216-064100-P12b_pre-s2-L1.jsonl", "20261216-064200-P12b-s2-L2.jsonl"])
-        self.assertEqual(self.g.sample_files("tool", 2), [])
+        self.assertEqual(self.g.sample_files("tool", 2, ("P12b",)), [])
 
     def test_finish_moves_a_good_sample_out_and_a_bad_one_to_rejected(self):
         import argparse
@@ -871,6 +872,64 @@ class P12Drive(unittest.TestCase):
         with mock.patch.object(D, "time", clock), self.assertRaises(D.DriveError) as e:
             D.drive_sample(g, "P12a", "tool", 1, args)
         self.assertIn("no category picked", str(e.exception))
+
+
+class FakeSendInput:
+    def __init__(self, clock, focused_from=0.0):
+        self.clock, self.focused_from, self.keys, self.fronted = clock, focused_from, [], 0
+
+    def game_focused(self):
+        return self.clock.time() >= self.focused_from
+
+    def bring_to_front(self):
+        self.fronted += 1
+        return True
+
+    def key(self, scan, up):
+        self.keys.append((scan, up, round(self.clock.time(), 3)))
+        return 1
+
+
+class P12Taps(unittest.TestCase):
+    def _game(self, clock, si, loaded_at):
+        g = D.Game.__new__(D.Game)
+        g.si, g.proc = si, None
+        g.state = lambda: {"loaded": clock.time() >= loaded_at, "file": "x-P12a-s1-L1.jsonl"}
+        return g
+
+    def test_space_every_50_ms_until_the_sample_is_open_and_1_5_s_more(self):
+        from unittest import mock
+        clock = FakeClock(1000.0)
+        si = FakeSendInput(clock)
+        g = self._game(clock, si, 1005.0)
+        with mock.patch.object(D, "time", clock):
+            taps = g.tap_until("space", lambda st: D.sample_file_for(st, "P12a", 1))
+        downs = [k for k in si.keys if not k[1]]
+        self.assertEqual(taps, len(downs))
+        self.assertEqual(len(si.keys), 2 * taps)                                 # every press let go
+        self.assertTrue(all(k[0] == 0x39 for k in si.keys))                      # Space's scan code
+        gaps = [round(b[2] - a[2], 3) for a, b in zip(downs, downs[1:])]
+        self.assertEqual(set(gaps), {0.05})
+        self.assertAlmostEqual(downs[0][2], 1000.0)                              # from the click on
+        self.assertGreaterEqual(downs[-1][2], 1005.0 + 1.5 - 0.3)                # 1.5 s past the open sample
+        self.assertLessEqual(downs[-1][2], 1005.0 + 1.5 + 0.3)
+
+    def test_nothing_is_typed_while_another_window_has_focus(self):
+        from unittest import mock
+        clock = FakeClock(1000.0)
+        si = FakeSendInput(clock, focused_from=1002.0)
+        g = self._game(clock, si, 1001.0)
+        with mock.patch.object(D, "time", clock):
+            g.tap_until("space", lambda st: D.sample_file_for(st, "P12a", 1))
+        self.assertGreater(si.fronted, 0)
+        self.assertGreaterEqual(min(k[2] for k in si.keys), 1002.0)
+
+    def test_a_load_that_never_opens_times_out(self):
+        from unittest import mock
+        clock = FakeClock(1000.0)
+        g = self._game(clock, FakeSendInput(clock), 9e9)
+        with mock.patch.object(D, "time", clock), self.assertRaises(D.DriveError):
+            g.tap_until("space", lambda st: D.sample_file_for(st, "P12a", 1), timeout=30)
 
 
 class P12Loop(unittest.TestCase):
