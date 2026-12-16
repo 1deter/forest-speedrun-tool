@@ -18,12 +18,15 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void ConfirmSaysARunEnds()
+        public void TheBoxSaysWhatHappens()
         {
-            Assert.Contains("run in progress ends", ProfileSwitch.ConfirmText(true, false, true));
-            Assert.DoesNotContain("run in progress", ProfileSwitch.ConfirmText(true, false, false));
-            Assert.Contains("downloading", ProfileSwitch.ConfirmText(false, true, false));
-            Assert.DoesNotContain("downloading", ProfileSwitch.ConfirmText(true, true, false));
+            Assert.Equal("Switch to the practice tool", ProfileSwitch.BoxTitle(false));
+            Assert.Equal("Switch to the run tool", ProfileSwitch.BoxTitle(true));
+            Assert.Equal("DOWNLOAD AND RESTART", ProfileSwitch.BoxGo(false, true));
+            Assert.Equal("RESTART", ProfileSwitch.BoxGo(true, true));
+            Assert.Equal("RESTART", ProfileSwitch.BoxGo(false, false));
+            Assert.Contains("No official runs", ProfileSwitch.BoxLines(false));
+            Assert.DoesNotContain("official", ProfileSwitch.BoxLines(true));
         }
 
         [Fact]
@@ -53,15 +56,7 @@ namespace ForestOverlay.Tests
         public void ANotLoadedFileSaysWhy()
         {
             Assert.Contains("the practice file is Dev, the run file Release", ProfileSwitch.NotLoadedText("the practice file is Dev, the run file Release"));
-            Assert.Contains("run tool is running", ProfileSwitch.NotLoadedText(null));
-        }
-
-        [Fact]
-        public void ButtonNamesTheOtherTool()
-        {
-            Assert.Equal("Switch to the run tool", ProfileSwitch.ButtonText(false, false));
-            Assert.Equal("Get the practice tool", ProfileSwitch.ButtonText(true, true));
-            Assert.Equal("Switch to the practice tool", ProfileSwitch.ButtonText(true, false));
+            Assert.Contains("no reason given", ProfileSwitch.NotLoadedText(null));
         }
 
         [Fact]

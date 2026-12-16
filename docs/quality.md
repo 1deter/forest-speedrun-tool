@@ -300,7 +300,7 @@ Paths: `src/Modules/{BridgeModule,PracticeBridgeModule,LiveLinkModule,ProblemRep
 
 ### Release and updater
 
-Paths: `src/Core/{UpdateChecker,UpdaterInstaller,WebRequest}.cs` `src/Game/ModApi.cs` `src/Modules/UpdateModule.cs` `src/Data/{ReleaseHashes,ReleaseJson,ProfileSwitch,ShippedData,UpdateStaging}.cs` `patcher/` `site/ForestSite/wwwroot/install.ps1` `scripts/{bump.py,deploy.ps1,promote.py}` `.github/workflows/build.yml` `CHANGELOG.md` `docs/areas/release.md`
+Paths: `src/Core/{UpdateChecker,UpdaterInstaller,WebRequest}.cs` `src/Game/ModApi.cs` `src/Modules/UpdateModule.cs` `src/Data/{ReleaseHashes,ReleaseJson,ProfileSwitch,ShippedData,UpdateStaging,UpdateView,ChangeLines}.cs` `patcher/` `site/ForestSite/wwwroot/install.ps1` `scripts/{bump.py,deploy.ps1,promote.py}` `.github/workflows/build.yml` `CHANGELOG.md` `docs/areas/release.md`
 
 - Verification **A**: ReleaseJson (16), UpdateStaging (8), `test_bump.py`;
   `lint.py` versions + the pre-push tag check; CI attaches the DLL; the

@@ -33,7 +33,7 @@ namespace ForestOverlay.Core
         {
             AtStartup = config.Bind(Section, "CheckAtStartup", true,
                 "Ask the internet at startup: the plugin's update check and the run categories. " +
-                "Off = no request at all at startup (Updates > Check again still asks). Uploads follow their own Site switches.");
+                "Off = no request at all at startup (Updates > CHECK FOR UPDATES still asks). Uploads follow their own Site switches.");
             Refresh = config.Bind(Section, "RefreshAutomatically", true,
                 "Refresh the online lists by themselves: the Import view's website spots, the Runs tab's " +
                 "other runners, categories and sent attempts. Off = only when you click Check now.");
