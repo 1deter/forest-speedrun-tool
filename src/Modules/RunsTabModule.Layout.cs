@@ -18,7 +18,7 @@ namespace ForestOverlay.Modules
     // and the picked run's breakdown are built into arrays when their
     // inputs change (a new answer, another pick, the delta decimals).
     // Only the run file's DrawTab comes here; DrawModeSection /
-    // DrawUploadSection stay for the practice file's Runs tab.
+    // DrawProblemOffer stay for the practice file's Runs tab.
     // ------------------------------------------------------------------
     public sealed partial class RunsTabModule
     {
@@ -162,7 +162,7 @@ namespace ForestOverlay.Modules
             if (_nav.WarnOpen) GUI.enabled = false;   // PLAY's warning box is up: the page under it takes no click
             if (_runMode != null) y = DrawStrip(y, cw);
             y = DrawBoardAndRun(y, cw, h);
-            y = DrawSwitches(y, cw);
+            y = DrawOffer(y, cw);
             _pageH = y + 8f;
             if (_scrollPending > 0)
             {
@@ -1251,50 +1251,16 @@ namespace ForestOverlay.Modules
         // the switches
         // ------------------------------------------------------------------
 
-        private float DrawSwitches(float y, float w)
+        // The send switches moved to Settings > General (T-0748); the held-reports offer (a consent) stays here.
+        private float DrawOffer(float y, float w)
         {
-            if (Repaint) Fill(new Rect(0, y, w, 1f), Faint);
-            y += 10f;
-            bool up = UploadsOn;
             ProblemModule();
-            bool pr = ProblemsOn;
-            if (SwitchRow(ref y, 0f, w, "UPLOAD TO THE WEBSITE", up, TipUploadC, ref _swUpW)) SetUploads(!up);
-            float px = _swUpW + 48f;
-            if (px + 200f > w) { px = 0f; y += 28f; }
-            float py = y;
-            if (_problems != null && SwitchRow(ref py, px, w, "SEND PROBLEM REPORTS", pr, TipProblemsC, ref _swPrW)) SetProblems(!pr);
-            y += 28f;
-            if (up && _upload != null)
-            {
-                _upload.RefreshText();
-                y += DimText(0, y, w, _upload.StatusContent) + 2f;
-                y = _upload.DrawHold(y, w);
-            }
             if (_problems != null)
             {
                 _problems.RefreshText();
                 y = _problems.DrawOffer(y, w);
             }
             return y;
-        }
-
-        private float _swUpW = 240f, _swPrW = 240f;
-        private static readonly GUIContent TipUploadC = new GUIContent("Finished runs go to forest.deter.cloud automatically, under your runner name.");
-        private static readonly GUIContent TipProblemsC = new GUIContent("When the tool hits a problem it can send a report (logs and settings, no save files) so it can be fixed.");
-
-        // "LABEL  ON": the whole thing is the click target. Returns true on a click; `width` gets the row's width.
-        private bool SwitchRow(ref float y, float x, float w, string label, bool on, GUIContent tip, ref float width)
-        {
-            string state = on ? "ON" : "OFF";
-            GUIStyle ls = St(14, TextAnchor.MiddleLeft, CWhite);
-            float lw = WidthOf(label, ls), sw = WidthOf("OFF", ls);
-            width = lw + 12f + sw + 4f;
-            Rect r = new Rect(x, y, width, 24f);
-            bool hot = Hover(r);
-            T(x, y, lw + 2f, 24f, label, 14, TextAnchor.MiddleLeft, hot ? CHover : CWhite);
-            T(x + lw + 12f, y, sw + 4f, 24f, state, 14, TextAnchor.MiddleLeft, on ? (hot ? CHover : CAccent) : CGrey);
-            if (!Dropdown.AnyOpen) UiKit.Hint(r, tip);
-            return Click(r);
         }
 
         // ------------------------------------------------------------------

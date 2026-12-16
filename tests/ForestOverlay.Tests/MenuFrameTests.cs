@@ -36,6 +36,30 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ElevenTabsAtFourByThreeFitAtTheSmallerSteps()
+        {
+            // T-0755: the Dev build's 11 tabs, 100 units each at 30; every step measured.
+            int n = MenuTabs.Sizes.Length;
+            Assert.Equal(n, MenuTabs.Gaps.Length);
+            float[][] w = new float[n][];
+            for (int s = 0; s < n; s++)
+            {
+                w[s] = new float[11];
+                for (int t = 0; t < 11; t++) w[s][t] = 100f * MenuTabs.Sizes[s] / 30f;
+            }
+            // 19: 697 + 200 = 897 > 880; 17: 623 + 160 = 783 fits
+            Assert.Equal(4, MenuTabs.Pick(w, 11, 880f));
+            // 15: 550 + 130 = 680 fits 700
+            Assert.Equal(5, MenuTabs.Pick(w, 11, 700f));
+            Assert.Equal(n - 1, MenuTabs.Pick(w, 11, 100f));   // none fits: the smallest
+            for (int s = 1; s < n; s++)
+            {
+                Assert.True(MenuTabs.Sizes[s] < MenuTabs.Sizes[s - 1]);
+                Assert.True(MenuTabs.Gaps[s] < MenuTabs.Gaps[s - 1]);
+            }
+        }
+
+        [Fact]
         public void TheWheelMovesOneRowAndTheListNeverLeavesItsEnds()
         {
             Assert.Equal(1, RowScroll.WheelRows(3f));

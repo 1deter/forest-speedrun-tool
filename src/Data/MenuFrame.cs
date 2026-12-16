@@ -44,8 +44,9 @@ namespace ForestOverlay.Data
     /// else the largest step down that does (the practice file's longer row).
     public static class MenuTabs
     {
-        public static readonly int[] Sizes = { 30, 26, 22, 19 };
-        public static readonly float[] Gaps = { 44f, 34f, 26f, 20f };
+        // 17 and 15: the Dev build's 11 tabs at 4:3 (1024x768) did not fit at 19 (T-0755).
+        public static readonly int[] Sizes = { 30, 26, 22, 19, 17, 15 };
+        public static readonly float[] Gaps = { 44f, 34f, 26f, 20f, 16f, 13f };
 
         /// The row's width at a step: the tabs' widths and the gaps between.
         public static float RowWidth(float[] tabWidths, int count, float gap)

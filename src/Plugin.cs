@@ -206,12 +206,7 @@ namespace ForestOverlay
             host.Register(ModuleKind.Core, () => new UpdateModule());       // info-only
             host.Register(ModuleKind.Core, () => new SettingsModule());     // info-only
             host.Register(ModuleKind.Core, () => new RunInfoModule());      // info-only
-            // TimerModule is deliberately NOT registered. Its manual
-            // start/stop/split clashed with the practice run keys and has
-            // no purpose until we decide how timing should work - the
-            // direction is automatic splits driven by configuration, the
-            // way the author's LiveSplit autosplitter does it. The file is
-            // kept so that work has somewhere to land.
+            // The free (manual) timer is part of RunTimerModule (T-0749), its keys unbound.
             host.Register(ModuleKind.Core, () => new InventoryModule());    // info-only
             host.Register(ModuleKind.Core, () => new CollectiblesModule()); // info-only (100% tracking)
 #if DEV

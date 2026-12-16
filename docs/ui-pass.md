@@ -76,7 +76,7 @@ says otherwise.
 | 0.2 Runs: the category list (`Modules/RunsTabModule.Quick`) | baseline. Groups, RECORD / BY / MY BEST / RUNS, LAST PLAYED tag | T-0594, `docs/mocks/T-0594.html`; gamepad T-0700 |
 | 0.3 Runs: the category page - crumb, name, RULES, PLAY, setup row, spawn map | baseline | T-0594, T-0605, `docs/mocks/T-0622-categories.html` |
 | 0.4 Runs: the board and the picked run, Compare to, SRC rows | baseline; an empty board has its own mock | T-0545, T-0639 (`docs/mocks/T-0639.html`), `docs/mocks/empty-board.html`, `docs/mocks/T-0545-watch.html` (Watch: not built) |
-| 0.5 Runs: the two switches on BACK's line, the Upload and Problem reports folds (`Modules/RunsTabModule`) | moves to Settings > GENERAL (author, 2026-12-13; system 4's mock rev 4) | I-0065, I-0058 |
+| 0.5 Runs: the two switches on BACK's line, the Upload and Problem reports folds (`Modules/RunsTabModule`) | moved to Settings > GENERAL (built T-0748; the held-reports offer stays) | I-0065, I-0058 |
 
 ### 1. The HUD in play
 
@@ -168,8 +168,8 @@ sent: `docs/mocks/T-0712/livesplit-*.png`). Decided by the author:
   default* (splits shown, headings, arrows held to scroll, hide / show).
 
 Left to the build (rule 5, wording and keys are not asked per change):
-the default keys for VIEW ON THE WEBSITE and hide / show (F8 is
-`timer.toggle`; the mock's F3 / F4 are placeholders), and what the game
+the default keys for VIEW ON THE WEBSITE and hide / show (the mock's
+F3 / F4 were placeholders), and what the game
 binds to the arrows. Build: T-0742 (built 2026-12-13): F3 hides / shows
 and F4 opens the website, both free in the game's maps and ours; the game
 binds no arrow key (docs/game-notes.md *The default bindings*), so Up /
@@ -227,12 +227,12 @@ After v1 (I-0084): an OBS source; mouse movement.
 
 | Frame | State | Tasks, mocks |
 |---|---|---|
-| 4.1 Keys, with the hold-to-restart numbers | todo. Old look | T-0262, T-0589 (remaps, on hold) |
-| 4.2 Game controls (`Modules/GameControlsModule`) | todo | T-0343 |
-| 4.3 HUD: the HUD-wide options and the value list | todo; overlaps Edit HUD, decide with 3 | T-0253 |
-| 4.4 Theme | todo; the menu and title line are fixed, so what a theme still changes is a design choice | T-0593 |
-| 4.5 Network, the runner name | todo | |
-| 4.6 Performance, Loads and savestates, Paint (practice file's folds) | todo, with 8 | |
+| 4.1 Keys, with the hold-to-restart numbers | built T-0748 | T-0262, T-0589 (remaps, on hold) |
+| 4.2 Game controls (`Modules/GameControlsModule`) | its own page, old rows until T-0589 (KEY REMAPS) | T-0343 |
+| 4.3 HUD: the HUD-wide options and the value list | gone from Settings (T-0748); what is left goes to T-0743 | T-0253 |
+| 4.4 Theme | gone: no themes in 1.0 (T-0748) | T-0593 |
+| 4.5 Network, the runner name | GENERAL, built T-0748; HOLD BACK MY RUNS (T-0292) is a row under MY RUNS while it is on, not in mock rev 5a, for forest-ux to look at | |
+| 4.6 Performance, Loads and savestates, Paint (practice file's folds) | pages (T-0748), contents todo with 8 | |
 
 Mock: `docs/mocks/T-0712-settings.html` rev 5a (2026-12-13; rev 1a
 critiqued by forest-ux, revs 2 to 5a are the author's reviews applied).
@@ -249,7 +249,9 @@ The author's review of rev 1b (2026-12-13), applied in rev 2:
   runner and clutter), no unit mark.
 - The open-a-tab keys are a subheading, OVERLAY TABS, not a row that
   opens.
-- The free timer gets Undo split (start / stop is the pause). Not built.
+- The free timer gets Undo split (start / stop is the pause). Built in
+  T-0749 (author, 2026-12-13: build it): in untimed play SHOW / HIDE
+  steps it (start, stop, hide); its keys are unbound.
 - Game controls: a raw remap, key to key, never a key to a game action,
   and a key has one target (Q cannot act as E and R). This is T-0589;
   the page is KEY REMAPS. The add step is drawn two ways (in the row;
@@ -325,7 +327,7 @@ shown" locked lines; the notes on why a ticked value is blank; the
 
 Decided (author, 2026-12-13): themes are dropped for now and revisited
 after 1.0, once the UI work is done; no theme row, the plain look only
-(I-0086).
+(I-0117).
 
 ### 5. The run file's other tabs
 

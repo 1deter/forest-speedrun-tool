@@ -34,9 +34,6 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _holdText = new GUIContent("");
         private readonly GUIContent _confirmText = new GUIContent("");
         private readonly GUIContent _holdSummary = new GUIContent("");
-        private static readonly GUIContent HoldToggleText = new GUIContent(" Hold back my runs");
-        private static readonly GUIContent HoldTip = new GUIContent(
-            "Your runs still upload (for checking), but stay off the website's lists and Discord until you turn this off.");
 
         private void InitHold(ConfigFile config)
         {
@@ -182,45 +179,34 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogWarning("Upload: held runs not shown yet: " + (error ?? "HTTP " + code + " " + (SiteProtocol.Field(body, "error") ?? "")).Trim() + "; retry in 30 s.");
         }
 
-        /// The Hold back switch and its line; returns the new y. The legacy Runs
-        /// layout calls it under the upload switch, Settings > Network (the
-        /// default menu, T-0736) under the Discord posts switch at its left edge `x`.
-        public float DrawHold(float y, float w) { return DrawHold(0f, 14f, y, w); }
+        // --- Settings > General's HOLD BACK MY RUNS row (T-0748): the page draws it in its own look ---
 
-        /// `x`: the switch's left edge; `lineX`: the held line's, beside the page's notes.
-        public float DrawHold(float x, float lineX, float y, float w)
+        /// Off asks twice (a second click within 4 s shows the held runs): this is the first click's state.
+        public bool HoldConfirming { get { return _hold != null && _hold.Value && Time.unscaledTime < _confirmUntil; } }
+
+        /// The second click's words ("Click again to show your N held runs").
+        public GUIContent HoldConfirmText { get { return _confirmText; } }
+
+        /// What is held, or what the release did; "" = nothing to say.
+        public GUIContent HoldLine { get { return _holdText; } }
+
+        /// Called each frame the row is drawn: the held count is asked again when the page opens.
+        public void HoldShown()
         {
-            if (_hold == null) return y;
-            if (Time.frameCount > _holdDrawnFrame + 2) _holdAskDue = true;   // the tab just opened: the count is asked again
+            if (Time.frameCount > _holdDrawnFrame + 2) _holdAskDue = true;
             _holdDrawnFrame = Time.frameCount;
-            float now = Time.unscaledTime;
-            if (_hold.Value && now < _confirmUntil)
-            {
-                if (WinPx.Button(new Rect(x, y, w, 22), _confirmText)) SetHoldBack(false);
-                y += 24f;
-            }
-            else
-            {
-                Rect r = new Rect(x, y, w, 20);
-                bool v = UiKit.Toggle(r, _hold.Value, HoldToggleText);
-                UiKit.Hint(r, HoldTip);
-                if (v != _hold.Value)
-                {
-                    if (v) SetHoldBack(true);
-                    else
-                    {
-                        // Always two clicks, as End run mode: the count can be stale (a run
-                        // finished and was sent while the tab stayed open), so a "nothing
-                        // held" shortcut could show a held run on one click.
-                        int n = Math.Max(HeldTotal, 0) + HeldQueued();
-                        _confirmUntil = now + 4f;
-                        _confirmText.text = SiteProtocol.HeldConfirmWords(n);
-                    }
-                }
-                y += 22f;
-            }
-            if (_holdText.text.Length > 0) y += UiText.Draw(lineX, y, w - (lineX - x), _holdText) + 2f;
-            return y;
+        }
+
+        /// The row's click: on at once; off takes a second click, since the count can be stale
+        /// (a run finished and was sent while the page stayed open) and off shows them all.
+        public void HoldClicked()
+        {
+            if (_hold == null) return;
+            if (!_hold.Value) { SetHoldBack(true); return; }
+            if (HoldConfirming) { _confirmUntil = 0f; SetHoldBack(false); return; }
+            int n = Math.Max(HeldTotal, 0) + HeldQueued();
+            _confirmUntil = Time.unscaledTime + 4f;
+            _confirmText.text = SiteProtocol.HeldConfirmWords(n).ToUpperInvariant();
         }
 
         private void RefreshHoldText()
