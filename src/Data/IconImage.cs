@@ -10,7 +10,7 @@ namespace ForestOverlay.Data
     // WinPx scaling and show seams; a Unicode glyph may not exist in the
     // game's font). The chevrons are Data/ChevronImage's.
     // ------------------------------------------------------------------
-    public enum IconKind { ChevronDown, ChevronUp, ChevronRight, ChevronLeft, Cross, ArrowUpRight }
+    public enum IconKind { ChevronDown, ChevronUp, ChevronRight, ChevronLeft, Cross, ArrowUpRight, Reset }
 
     public static class IconImage
     {
@@ -35,6 +35,15 @@ namespace ForestOverlay.Data
                              ChevronImage.Segment(x, y, CrossLo, CrossHi, CrossHi, CrossLo));
                 half = CrossHalf;
             }
+            else if (kind == IconKind.Reset)
+            {
+                // a reset (T-0748): a circle open at the upper right, its head at the top end pointing back
+                d = ResetArc(x, y);
+                d = Math.Min(d, Math.Min(Math.Min(ChevronImage.Segment(x, y, 0.58f, 0.22f, 0.42f, 0.08f),
+                                                  ChevronImage.Segment(x, y, 0.58f, 0.22f, 0.42f, 0.36f)),
+                                         ChevronImage.Segment(x, y, 0.47f, 0.22f, 0.58f, 0.22f)));
+                half = 0.065f;
+            }
             else
             {
                 // up and right: the shaft from the lower left, the head's two sides at the top right
@@ -45,6 +54,26 @@ namespace ForestOverlay.Data
             }
             float c = 0.5f - (d - half) * size;
             return c < 0f ? 0f : c > 1f ? 1f : c;
+        }
+
+        // Distance to the reset mark's arc: radius 0.3 around the centre, every angle but the upper right's gap.
+        private static float ResetArc(float x, float y)
+        {
+            const float cx = 0.5f, cy = 0.52f, r = 0.3f;
+            const double gapFrom = -95.0, gapTo = -10.0;   // degrees, y down: the gap from 12 to about 3 o'clock
+            float dx = x - cx, dy = y - cy;
+            double a = Math.Atan2(dy, dx) * 180.0 / Math.PI;
+            if (a < gapFrom || a > gapTo) return Math.Abs((float)Math.Sqrt(dx * dx + dy * dy) - r);
+            float best = float.MaxValue;
+            double[] ends = { gapFrom, gapTo };
+            for (int i = 0; i < 2; i++)
+            {
+                double rad = ends[i] * Math.PI / 180.0;
+                float ex = cx + r * (float)Math.Cos(rad), ey = cy + r * (float)Math.Sin(rad);
+                float ddx = x - ex, ddy = y - ey;
+                best = Math.Min(best, (float)Math.Sqrt(ddx * ddx + ddy * ddy));
+            }
+            return best;
         }
 
         /// The alpha bytes, row by row (top row first).

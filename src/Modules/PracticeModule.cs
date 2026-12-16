@@ -2867,8 +2867,8 @@ namespace ForestOverlay.Modules
             if (_upload != null)
             {
                 bool saved = s.Id.Length > 0 && !_unsaved.Contains(s);
-                GUI.enabled = saved && s.IsTimed;
-                if (WinPx.Button(new Rect(80, y - 2, 210, 22), "Upload this spot's saved runs")) UploadSaved(s);
+                GUI.enabled = SpotUploadStatus.CanUploadSaved(saved, s.IsTimed, _siteSavedRuns);
+                if (WinPx.Button(new Rect(80, y - 2, 210, 22), SpotUploadStatus.UploadSavedLabel(_siteSavedRuns))) UploadSaved(s);
                 GUI.enabled = saved;
                 if (WinPx.Button(new Rect(296, y - 2, 150, 22), "Open on the website"))
                 {

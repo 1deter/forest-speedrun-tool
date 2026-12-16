@@ -1,0 +1,203 @@
+using System;
+
+namespace ForestOverlay.Data
+{
+    // ------------------------------------------------------------------
+    // The timer's and the finish screen's layout maths (T-0742; mock
+    // docs/mocks/T-0712-timer.html rev 3c; decisions.md *The timer is lean
+    // by default*). Pure: the modules (RunTimerModule.Splits,
+    // RunResultsModule) ask it which rows show, where the results scroll
+    // is, how a held arrow repeats, and what a new profile starts with.
+    // ------------------------------------------------------------------
+
+    /// The timer's look: the dark panel (default), the same panel with no
+    /// backdrop, the compact right-aligned list, or the clock alone.
+    public enum TimerLook { Panel = 0, Transparent = 1, Compact = 2, ClockOnly = 3 }
+
+    public static class TimerLayout
+    {
+        public static readonly string[] LookNames = { "Panel", "Transparent", "Compact", "ClockOnly" };
+
+        /// A stored look's name; the panel for anything else.
+        public static TimerLook ParseLook(string text)
+        {
+            for (int i = 0; i < LookNames.Length; i++)
+                if (string.Equals(text, LookNames[i], StringComparison.OrdinalIgnoreCase)) return (TimerLook)i;
+            return TimerLook.Panel;
+        }
+
+        /// The line under the category that names the comparison (the mock's
+        /// VS YOUR PB): your own comparisons say "your", a board run or a
+        /// runner's splits by name. After a finish the PB compared against
+        /// is the previous one (this run may be the new PB).
+        public static string VsLine(string comparisonName, bool afterFinish)
+        {
+            switch (comparisonName ?? "")
+            {
+                case "":
+                case "Personal best": return afterFinish ? "VS YOUR PREVIOUS PB" : "VS YOUR PB";
+                case "Last run": return "VS YOUR LAST RUN";
+                case "Average": return "VS YOUR AVERAGE";
+                case "Best segments": return "VS YOUR BEST SEGMENTS";
+                default: return "VS " + comparisonName.ToUpperInvariant();
+            }
+        }
+
+        // --- what a new profile starts with (a saved one keeps its own) ----
+
+        /// The timer's columns in RunTimerModule's order (delta, split time,
+        /// segment time, segment delta, best segment, possible time save,
+        /// LRT): the delta and the split time.
+        public static readonly bool[] ColumnDefaults = { true, true, false, false, false, false, false };
+
+        /// The timer's summary lines in RunTimerModule's order (previous
+        /// segment, sum of best, best possible time, current pace, possible
+        /// time save, personal best, attempts, PB chance, total playtime):
+        /// none (the author, 2026-12-13: "no summary lines").
+        public static readonly bool[] LineDefaults = { false, false, false, false, false, false, false, false, false };
+
+        /// Splits shown at a time (the mock's 8); the backdrop's opacity (62%).
+        public const int DefaultShown = 8;
+        public const float DefaultOpacity = 0.62f;
+
+        /// The finish screen's columns in RunResultsModule's order (split
+        /// time, delta, segment time, best segment, saved / lost): split
+        /// time and delta.
+        public static readonly bool[] ResultColumnDefaults = { true, true, false, false, false };
+
+        /// The finish screen's lines in RunResultsModule's order (best
+        /// possible time, attempts, PB chance for the next run, total
+        /// playtime, golds): best possible time and attempts. (The
+        /// load-removed time is its own line, shown after a run with loads.)
+        public static readonly bool[] ResultLineDefaults = { true, true, false, false, false };
+
+        /// The finish screen's backdrop (T-0743: its own; the mock's 86%).
+        public const float DefaultResultOpacity = 0.86f;
+
+        /// Rows the finish screen shows before it scrolls.
+        public const int DefaultResultRows = 10;
+
+        // --- the timer's row window ---------------------------------------
+
+        /// How many rows show: all when they fit, else `setting` (at least 2:
+        /// one row and the pinned last split).
+        public static int Shown(int setting, int total)
+        {
+            if (total <= 0) return 0;
+            int s = Math.Max(2, setting);
+            return total <= s ? total : s;
+        }
+
+        /// The first row of the window, `shown` rows of `total` (the last of
+        /// them the pinned last split): the rows follow `focus` (the current
+        /// split, else the last one reached) with one split to come under it.
+        public static int WindowStart(int focus, int shown, int total)
+        {
+            if (shown >= total) return 0;
+            int free = shown - 1;                  // the rows above the pinned one
+            int lead = free >= 2 ? 1 : 0;          // one split to come, when there is room
+            int start = focus - (free - 1 - lead);
+            int max = total - 1 - free;            // the window's last free row is total - 2
+            if (start > max) start = max;
+            if (start < 0) start = 0;
+            return start;
+        }
+
+        /// The split in slot `k` of the window: the last slot is the last split.
+        public static int RowAt(int k, int start, int shown, int total)
+        {
+            if (shown < total && k == shown - 1) return total - 1;
+            return start + k;
+        }
+
+        // --- the finish screen's scroll -----------------------------------
+
+        /// Rows shown at once: all, or `cap` (at least 3).
+        public static int ResultRowsShown(int rows, int cap)
+        {
+            int c = Math.Max(3, cap);
+            return rows <= c ? rows : c;
+        }
+
+        /// The furthest the list scrolls (0 when it fits).
+        public static int MaxScroll(int rows, int cap)
+        {
+            return Math.Max(0, rows - ResultRowsShown(rows, cap));
+        }
+
+        public static int ClampScroll(int offset, int rows, int cap)
+        {
+            int max = MaxScroll(rows, cap);
+            return offset < 0 ? 0 : offset > max ? max : offset;
+        }
+
+        /// The position bar's thumb in a track `trackH` tall: its top (from
+        /// the track's top) and height; height 0 when the list fits.
+        public static void ScrollBar(float trackH, int rows, int cap, int offset, out float top, out float height)
+        {
+            int shown = ResultRowsShown(rows, cap);
+            if (rows <= shown || rows <= 0) { top = 0f; height = 0f; return; }
+            height = Math.Max(8f, trackH * shown / rows);
+            int max = rows - shown;
+            int o = offset < 0 ? 0 : offset > max ? max : offset;
+            top = (trackH - height) * o / max;
+        }
+    }
+
+    /// A held key's repeats (the finish screen's arrows: "hold to keep
+    /// scrolling"): the press itself is the hotkey's; held past Delay, one
+    /// more step every Every seconds.
+    public sealed class HoldRepeat
+    {
+        public float Delay = 0.35f;
+        public float Every = 0.06f;
+        private float _held;
+        private float _next;
+
+        /// The steps to take this frame for a key held (`held`) `dt` seconds
+        /// on; 0 on the first frame (the press already stepped once).
+        public int Step(bool held, float dt)
+        {
+            if (!held) { _held = 0f; _next = 0f; return 0; }
+            _held += dt;
+            if (_next <= 0f) _next = Delay;
+            int steps = 0;
+            while (_held >= _next && steps < 20)
+            {
+                steps++;
+                _next += Every;
+            }
+            return steps;
+        }
+    }
+
+    /// The three colours a runner sets (ahead, behind, a best segment) and
+    /// the shades SplitTable's colours draw in: losing ground ahead and
+    /// gaining it back behind are the colour half way to white, as the
+    /// palette always drew them.
+    public static class SplitColours
+    {
+        public const uint DefaultAhead = 0x40D959FF;
+        // Lighter than the first E64040: that red on its black outline
+        // measured 1.7-2.1:1 over a lit panel (tester run 30).
+        public const uint DefaultBehind = 0xFF5C5CFF;
+        public const uint DefaultGold = 0xFFCC33FF;
+
+        /// The palette by SplitColour (None, AheadGaining, AheadLosing,
+        /// BehindGaining, BehindLosing, Gold), 0xRRGGBBAA; None is white.
+        public static uint[] Palette(uint ahead, uint behind, uint gold)
+        {
+            return new[] { 0xFFFFFFFFu, ahead, Lighter(ahead), Lighter(behind), behind, gold };
+        }
+
+        /// Half way to white, opaque.
+        public static uint Lighter(uint c)
+        {
+            uint r = (c >> 24) & 0xFF, g = (c >> 16) & 0xFF, b = (c >> 8) & 0xFF;
+            r = (r + 255 + 1) / 2;
+            g = (g + 255 + 1) / 2;
+            b = (b + 255 + 1) / 2;
+            return (r << 24) | (g << 16) | (b << 8) | 0xFFu;
+        }
+    }
+}

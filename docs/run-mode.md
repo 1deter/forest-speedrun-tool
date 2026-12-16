@@ -90,7 +90,7 @@ advantage.
   before submitting; anyone can double-check). **A reset, death, closed
   game or one still running is private** (author, 2026-12-12, T-0650):
   it answers 404 to anyone but its runner - the game's token, or a
-  browser signed in from the game (Settings > Network, T-0652) - and the
+  browser signed in from the game (Settings > General, T-0652) - and the
   admins (`Attempts.MaySee`). Admins can verify or reject (in the admin
   log), but nobody can edit a receipt or a report; a runner can delete
   their own (T-0478). Secret finished runs are the hold back switch
@@ -586,11 +586,11 @@ played with ModAPI loaded is marked **ModAPI Detected** beside the title
 (T-0295, `Attempts.ModApiSession`: run mode's flag of that name - every
 attempt of a session whose Assembly-CSharp references ModAPI's BaseModLib,
 `Game/ModApi` - in the chain or the report's flag lines). It is a flag, so
-the receipt is red; the HUD shows `ModAPI` above the marker all session.
+the receipt is red; in game the code box says NOT VALID with the reason
+and PLAY warns first (T-0740; the HUD's session line went, T-0739).
 Any other external code (T-0308: a BepInEx plugin, a patcher, a DLL from
 outside the game folders, a foreign Harmony patch; `Game/ExternalModWatch`
-over `RunIntegrity.GatherMods`) is flagged the same way: the HUD line
-`Mods: A, B`, run mode's flag `Mods Detected: A, B` on every attempt
+over `RunIntegrity.GatherMods`) is flagged the same way: run mode's flag `Mods Detected: A, B` on every attempt
 (appended again, longer, if one turns up mid-attempt; readers take the
 last), `flags|Mods Detected: ...` in the `.run`, a **Mods Detected** tag on
 the board and the attempt page (`Attempts.ModsSession`).
@@ -722,7 +722,7 @@ the bridge against a local site):
 - **Values, not only switches.** A manhunt host sets the numbers
   (sxczurass): the category carries the log cap and item caps (item by
   name -> max) under their features. *Forced on* applies the category's
-  numbers and greys the Inventory tab's fields during the run; *runner's
+  numbers and greys the inventory tools tab's fields (practice file) during the run; *runner's
   choice* keeps each runner's own. The host changes them by editing the
   category (a new version).
 - **Refresh without a click** (author: "Check categories" may never be

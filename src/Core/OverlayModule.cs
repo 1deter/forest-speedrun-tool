@@ -142,6 +142,11 @@ namespace ForestOverlay.Core
         /// Declare hotkeys. Called once at startup.
         public virtual void RegisterHotkeys(HotkeyMap map) { }
 
+        /// Rows for the search menu, built each time it opens (T-0767; none
+        /// by default). A row a runner acts on: SearchLabels.KindAction with
+        /// a System.Action as its target. docs/post-v1/search-menu.md.
+        public virtual void AddSearchEntries(ForestOverlay.Data.SearchIndex index) { }
+
         public virtual void DrawPanel(int windowId) { }
 
         /// Draws on the game screen itself (the splits panel), every
@@ -152,12 +157,6 @@ namespace ForestOverlay.Core
         /// Like DrawScreen, but also while F5 hides the overlay: only for
         /// what a recording must show (run mode's code).
         public virtual void DrawScreenAlways() { }
-
-        /// The rows this module's on-screen panels add to the Edit HUD list
-        /// (the splits and results panels: author, 2026-10-10 - an overlay
-        /// is set up where it is shown). Draws from (0, y), `w` wide, inside
-        /// the list's scroll view; returns the y after its rows.
-        public virtual float DrawHudEditor(float y, float w) { return y; }
 
         /// Why this module's HUD value `label` (HudLines' Label) shows
         /// nothing right now though ticked, or null (T-0322: Flight / Boost

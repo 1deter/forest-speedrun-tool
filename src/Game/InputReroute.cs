@@ -9,8 +9,9 @@ namespace ForestOverlay.Game
 {
     // ------------------------------------------------------------------
     // The game's delayed / tap button reads through its own statics
-    // (T-0474: InputInject's transpiler, kept in the run file for the
-    // input overlay's "who performed" label).
+    // (T-0474: InputInject's transpiler; it was kept in the run file for
+    // the input overlay's "who performed" label, which reads raw keys
+    // since T-0746).
     //
     // TheForest.Utils.Input.GetButtonAfterDelay / GetButtonPress /
     // IsPastButtonPress read their button from Rewired directly
@@ -18,8 +19,8 @@ namespace ForestOverlay.Game
     // Input.GetButton / GetButtonDown / GetButtonUp instead, which are
     // exactly player.GetButton*(name) (IL, 2026-12-08) - so it changes
     // nothing by itself; it lets a postfix on those three statics see a
-    // hold-to-take too (Game/ActionReaders; in the Dev practice file the
-    // bridge's injection, Game/InputInject).
+    // hold-to-take too (the Dev practice file's bridge injection,
+    // Game/InputInject).
     // ------------------------------------------------------------------
     public static class InputReroute
     {

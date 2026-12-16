@@ -1,0 +1,395 @@
+[Message:   BepInEx] BepInEx 5.4.23.5 - TheForest (11/30/2026 5:35:32 PM)
+[Info   :   BepInEx] Running under Unity v5.6.5.1082900
+[Info   :   BepInEx] CLR runtime version: 2.0.50727.1433
+[Info   :   BepInEx] Supports SRE: True
+[Info   :   BepInEx] System platform: Bits64, Windows
+[Message:   BepInEx] Preloader started
+[Info   :   BepInEx] Loaded 1 patcher method from [BepInEx.Preloader 5.4.23.5]
+[Info   :   BepInEx] Loaded 2 patcher methods from [ForestOverlay.Updater 1.0.0.0]
+[Info   :   BepInEx] 3 patcher plugins loaded
+[Info   :ForestOverlay.Updater] No staged update.
+[Info   :   BepInEx] Patching [UnityEngine] with [BepInEx.Chainloader]
+[Message:   BepInEx] Preloader finished
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Message:   BepInEx] Chainloader ready
+[Message:   BepInEx] Chainloader started
+[Info   :   BepInEx] 1 plugin to load
+[Info   :   BepInEx] Loading [ForestOverlay 0.24.466]
+[Info   :ForestOverlay] ForestOverlay v0.24.466 loading (net35 / Unity 5.6).
+[Info   :ForestOverlay] Log copies: this session -> C:\Program Files (x86)\Steam\steamapps\common\The Forest\BepInEx\config\ForestOverlay\logs\LogOutput-2026-12-13_21-55-56.log (keeping 3 previous, 1 old deleted)
+[Info   :ForestOverlay] Unity errors: logged here and to logs/unity.log (repeats counted, at most 30 lines a minute)
+[Info   :ForestOverlay] Shipped data: 0 file(s) written, 9 already current.
+[Info   :ForestOverlay] GameEvents: 10/10 hooks installed.
+[Info   :ForestOverlay] Inventory frame rate: the inventory runs at the runner's own frame rate setting, not the game's 60 fps cap.
+[Info   :ForestOverlay] Network: check at startup on, refresh automatically on, test versions off.
+[Info   :ForestOverlay] DeathHooks: landing hook installed (hitReactions:True animator:True clamp:True look:True jump:True unfreeze:True).
+[Info   :ForestOverlay] UiFont: Montserrat-Regular found
+[Info   :ForestOverlay]   module ready: mainwindow
+[Info   :ForestOverlay]   module ready: update
+[Info   :ForestOverlay]   module ready: settings
+[Info   :ForestOverlay]   module ready: runinfo
+[Info   :ForestOverlay]   module ready: inventory
+[Info   :ForestOverlay] Collection list: 87 entries / 1 file(s)
+[Info   :ForestOverlay]   module ready: collectibles
+[Info   :ForestOverlay]   module ready: dumps
+[Info   :ForestOverlay] Type explorer scanned 7291 types / 2 game asm
+[Info   :ForestOverlay]   module ready: explorer
+[Info   :ForestOverlay] FastBuild: 2 Creative read(s) in Craft_Structure.Update follow the switch.
+[Info   :ForestOverlay]   module ready: inventorytools
+[Info   :ForestOverlay] Load timing: 4 hook(s).
+[Info   :ForestOverlay]   module ready: debugview
+[Info   :ForestOverlay] Segments: 2 segments / 2 file(s) from C:\Program Files (x86)\Steam\steamapps\common\The Forest\BepInEx\config\ForestOverlay\segments
+[Info   :ForestOverlay]   module ready: practice
+[Info   :ForestOverlay] PickupKeeper: hooked, collect watched, despawn timers watched.
+[Info   :ForestOverlay] PanelKeeper: hooked (look 2/2).
+[Info   :ForestOverlay] BossHold: hooked.
+[Info   :ForestOverlay] SwimTools: hooked.
+[Info   :ForestOverlay] SetupHold: hooked.
+[Info   :ForestOverlay] NatureKeeper: hooked (6/6).
+[Info   :ForestOverlay] FireKeeper: hooked (7/7).
+[Info   :ForestOverlay] GreebleKeeper: hooked.
+[Info   :ForestOverlay] BreakableKeeper: hooked.
+[Info   :ForestOverlay] CutsceneAudio: hooked.
+[Info   :ForestOverlay] PathfindingWatch: watching 4 UpdateGraphs overload(s), Awake, OnDestroy.
+[Info   :ForestOverlay]   module ready: savestates
+[Info   :ForestOverlay] Run item track: 9 inventory methods watched.
+[Info   :ForestOverlay] Load-removed time: the game's load state from FinishGameLoad + LevelLoadingOperation.
+[Info   :ForestOverlay]   module ready: runtimer
+[Info   :ForestOverlay]   module ready: runresults
+[Info   :ForestOverlay] Replay buildings: watching blueprints placed, structures finished.
+[Info   :ForestOverlay]   module ready: practicerun
+[Info   :ForestOverlay] DeathHooks: 2/2 death hooks.
+[Info   :ForestOverlay]   module ready: deaths
+[Info   :ForestOverlay]   module ready: deathtools
+[Info   :ForestOverlay] QA: 7 test list(s), showing 'qa-2026-10-04-v0.24.245' (9 items)
+[Info   :ForestOverlay]   module ready: qa
+[Info   :ForestOverlay]   module ready: bridge
+[Info   :ForestOverlay]   module ready: community
+[Info   :ForestOverlay]   module ready: upload
+[Info   :ForestOverlay] Problems: reports off, 27 known problem(s), install i-adfde5d20794435f8a40.
+[Info   :ForestOverlay]   module ready: problems
+[Info   :ForestOverlay] MoveWatch: watching cave entrances (<doCave>c__Iterator0.MoveNext).
+[Info   :ForestOverlay] MoveWatch: watching landings (FirstPersonCharacter.HandleLanded).
+[Info   :ForestOverlay] ClipWatch: watching physics steps (the player's collision proxies + a FixedUpdate).
+[Info   :ForestOverlay] MoveWatch: watching the explosion knockback (<enableExplodeCamera>c__Iterator0.MoveNext).
+[Info   :ForestOverlay] Run audit: watching the game's events (25/25), the pause menu, rides (13 methods).
+[Info   :ForestOverlay]   module ready: runmode
+[Info   :ForestOverlay]   module ready: runstab
+[Info   :ForestOverlay]   module ready: tas
+[Info   :ForestOverlay]   module ready: map
+[Info   :ForestOverlay]   module ready: paint
+[Info   :ForestOverlay]   module ready: developer
+[Info   :ForestOverlay] HUD scale: 1920x1080 (reference 1920x1200), sizes follow the screen, GUI x0.9.
+[Info   :ForestOverlay]   module ready: inputs
+[Info   :ForestOverlay]   module ready: gamecontrols
+[Info   :ForestOverlay]   module ready: zoneeditor
+[Info   :ForestOverlay]   module ready: livelink
+[Info   :ForestOverlay] LeakedThreads: installed (WorkScheduler, FocusLostAudio).
+[Info   :ForestOverlay] PathPoolCleanup: installed.
+[Info   :ForestOverlay] Run mode: game code is the known Steam build (Assembly-CSharp 3fcb3958d5c6, loaded image).
+[Info   :ForestOverlay] Performance patch 'OverlayLayoutOnlyForWindows': on.
+[Info   :ForestOverlay] Performance patch 'PostProcessingNoLayout': on.
+[Info   :ForestOverlay] Performance patch 'OceanNoBoxing': on.
+[Info   :ForestOverlay] Performance patch 'AtmosphereReuseArrays': on.
+[Info   :ForestOverlay] Performance patch 'MergeAssetUnloads': on.
+[Info   :ForestOverlay] Performance patch 'VRSwitcherNoLayout': on.
+[Info   :ForestOverlay] Performance patch 'EndgameAsyncForRestores': on.
+[Info   :ForestOverlay] Performance patch 'EndgameAsyncAtVaultDoor': on.
+[Info   :ForestOverlay] Performance patch 'SkipEndgameAnimSweepAtLoad': on.
+[Info   :ForestOverlay] Performance patch 'TerrainGrassCameraOff': on.
+[Info   :ForestOverlay] Performance patch 'EndgameScreenOnDemand': on.
+[Info   :ForestOverlay] Performance patch 'ParticlesInMainCamera': on.
+[Info   :ForestOverlay] Performance patch 'NavRemovalOwnArea': on.
+[Info   :ForestOverlay] Performance patch 'SunPostProcessKeepMaterial': on.
+[Info   :ForestOverlay] Performance patch 'RestoreKeepLastRead': on.
+[Info   :ForestOverlay] Performance patch 'RestoreRemoveWreckCutters': on.
+[Info   :ForestOverlay] Performance patch 'RestoreSkipStreamingSweep': on.
+[Info   :ForestOverlay] Performance patch 'CheckpointCaptureLean': on.
+[Info   :ForestOverlay] Performance patch 'CheckpointCaptureSpread': on.
+[Info   :ForestOverlay] Performance patch 'RestoreSkipSameWreckNav': on.
+[Info   :ForestOverlay] Performance patch 'OceanReuseConditionKey': on.
+[Info   :ForestOverlay] Performance patch 'CaveSpawnSortNoClosure': on.
+[Info   :ForestOverlay] Performance patch 'TerrainTextureCache': on.
+[Info   :ForestOverlay] Performance patch 'FishSpawnNoIdleCoroutine': on.
+[Info   :ForestOverlay]   module ready: gamefixes
+[Info   :ForestOverlay]   module ready: displaymode
+[Info   :ForestOverlay]   module ready: optionmenus
+[Info   :ForestOverlay] HUD profile: Default (1 in C:\Program Files (x86)\Steam\steamapps\common\The Forest\BepInEx\config\ForestOverlay\hud).
+[Info   :ForestOverlay] Stall: watching the main thread (a line when it stops for 10 s)
+[Info   :ForestOverlay] Modules: 35 registered.
+[Info   :ForestOverlay] Practice pack: loaded (ForestOverlay.Practice.dll v0.24.466, 15 modules).
+[Info   :ForestOverlay] Profile: Practice, 35 modules built, 0 skipped (none), 126 patched methods.
+[Info   :ForestOverlay] Keys: Slash Search every setting, tab and key | F2 Open Forest Overlay | None Open Updates tab | None Open Settings tab | None Open Inventory tab | None Open 100% tab | F11 Write dump files | F10 Type explorer panel | None Open Views tab | KeypadMultiply Toggle freecam | None Toggle trajectory preview | F6 Save spot here | R Restart the selected spot (restores its start state) | None Open Practice tab | F12 Manual split / finish | LeftBracket Abort run | None Splits: next comparison | None Close the results panel | T Restart from checkpoint (the last one used, else the latest) | None Open Runs tab | None Replay camera on / off (watch the comparison run) | None Recordings: record / done (no spot needed) | None Open Deaths tab | None QA: mark 'something weird happened' in the log | None Open QA tab | RightBracket TAS: stop recording / replay | None TAS: record from a restart of the current spot | None TAS: replay the current spot's newest recording | None Open Map tab | Mouse3 Paint (hold) | Mouse4 Erase paint (hold) | X Undo the last paint stroke | None Open Developer tab | None Stop the live session with deter | LeftAlt Hold to click the live steps panel (frees the mouse, holds you still) | None Answer the current live step with its first button (Done) | None Type a reply to deter (frees the mouse, holds you still; Enter sends, Esc cancels) | F5 Show / hide ALL overlay UI | None Show / hide the HUD values
+[Message:   BepInEx] Chainloader startup complete
+[Info   :ForestOverlay] Load timing: scene 'SteamDedicatedBootstrapScene' loaded
+[Info   :ForestOverlay] Load timing: scene 'SteamDedicatedBootstrapScene' unloaded
+[Info   :   Console] Rewired: Searching for compatible XInput library...
+[Info   :   Console] Rewired: Found Xinput1_4.dll.
+[Info   :ForestOverlay] Load timing: scene 'TitleScene' loaded
+[Info   :ForestOverlay] Player acquired via camRoot:FakeCave
+[Info   :ForestOverlay] WorldEvents: caves, clothing, passengers, starts.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] TickOffSystem bound. type:True animal:True item:True ticked:True tickGo:True
+[Info   :ForestOverlay] PassengerManifest bound: yes, Owns yes.
+[Info   :ForestOverlay] Item catalogue: 231 items
+[Info   :ForestOverlay] Load timing: hitch 11107 ms - during: scene 'SteamDedicatedBootstrapScene' loaded, scene 'SteamDedicatedBootstrapScene' unloaded, scene 'TitleScene' loaded
+[Info   :ForestOverlay] Bridge: on, watching C:\Program Files (x86)\Steam\steamapps\common\The Forest\BepInEx\config\ForestOverlay\bridge\in.txt
+[Info   :ForestOverlay] TitleLine: beside the game's build number, drawn by the game's menu (title visit 1)
+[Info   :ForestOverlay] Update check: up to date (v0.24.466)
+[Info   :   Console] Rewired: [WARNING] The Action "Mouse ScrollWheel" does not exist. You can create Actions in the editor.
+[Info   :ForestOverlay] Game controls: 2 extra bindings applied.
+[Warning:ForestOverlay] Attempts: a-d5b9325c67cc962f log not sent: HTTP 501; retry in 30 s.
+[Info   :ForestOverlay] Run mode: 2 categories from the site.
+[Info   :ForestOverlay] Load timing: UnloadUnusedAssets by PreloadSerializerPrefabs.<Start>: 41 ms, 1 frame(s), longest 46 ms
+[Info   :ForestOverlay] Load timing: GC.Collect by PreloadSerializerPrefabs.<Start>: 11 ms
+[Warning:ForestOverlay] Upload: held runs not shown yet: HTTP 501; retry in 30 s.
+[Info   :ForestOverlay] Bridge #3: type TitleScreen -> ok, 2 line(s)
+[Info   :ForestOverlay] Bridge #4: call #274354 TitleScreen.OnLoad -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #5: wait 1 -> done in 1.01 s
+[Info   :ForestOverlay] Bridge #6: call #274354 TitleScreen.OnSlotSelection 1 -> ok, 1 line(s)
+[Info   :ForestOverlay] Load timing: game timer 'Cleanup': 0 ms
+[Info   :ForestOverlay] Load timing: game timer 'failsafe': 0 ms
+[Info   :ForestOverlay] Load timing: game timer 'LoadAsync Start': 2 ms
+[Info   :ForestOverlay] Player acquired via camRoot:Loading
+[Info   :ForestOverlay] Load timing: game timer 'Query state': 0 ms
+[Info   :ForestOverlay] Load timing: hitch 1785 ms
+[Info   :ForestOverlay] Load timing: game timer 'Resume': 1.94 s
+[Info   :ForestOverlay] Load timing: scene 'TitleScene' unloaded
+[Info   :ForestOverlay] Load timing: game timer 'LoadSave Awake': 0 ms
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (1 this session).
+[Info   :ForestOverlay] Pathfinding: AstarPath #755438 awake.
+[Info   :ForestOverlay] Load timing: scene 'ForestMain_v08' loaded
+[Info   :ForestOverlay] Load timing: hitch 991 ms
+[Info   :ForestOverlay] Performance: terrain grass camera off (_TerrainEtc_/AFSGrassDisplacementCamera drew into a texture nothing reads; the grass reads the one of 'AFSGrassDisplacementCameraTest').
+[Info   :ForestOverlay] Performance: skipped the endgame-animation asset clean-up at load (1 this session).
+[Info   :ForestOverlay] Player acquired via tag:Player
+[Info   :ForestOverlay] FirstPersonCharacter bound. LockView:True(1 arg) UnLockView:True Locked:True MovementLocked:True fall:True
+[Info   :ForestOverlay] SimpleMouseRotator x2 resetOriginalRotation:True camera:True angles:True fixCameraRotation:True
+[Info   :ForestOverlay] PlayerInventory bound. items:True count:True db:True
+[Info   :ForestOverlay] InventoryItem fields. _itemId:True _amount:True
+[Info   :ForestOverlay] Load timing: hitch 541 ms
+[Info   :ForestOverlay] Performance: particle camera off, the main camera draws its layers (mask bits 2); mask -134218019 -> -134218017; sun shadows Sun=Soft, Moon=Soft -> Sun=Soft, Moon=Soft.
+[Info   :ForestOverlay] Load timing: hitch 334 ms
+[Info   :ForestOverlay] Load timing: hitch 280 ms
+[Info   :ForestOverlay] Load timing: hitch 311 ms
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+[Info   :ForestOverlay] Nature guide: 44 entries on 6 page(s), 43 named as printed in the book.
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (-12.5, 59.8, 1243.4) size (10, 8.1, 10.5), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (868.4, 130.7, -845.6) size (8.9, 0.8, 9.3), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (1405.6, 139.1, -1372.8) size (9.5, 3.3, 7.4), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (-1237.5, 112.9, 278.2) size (10, 7, 10.3), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (-483.6, 85.4, 22.6) size (10.2, 3.7, 9.2), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (564.5, 45.4, -244.6) size (2.7, 2.7, 2.7), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (672.1, 62.4, 282.6) size (2.7, 2.7, 2.7), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (791.5, 44.2, 1074.5) size (4.1, 5.3, 2.7), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (354.1, 72.3, 1042.5) size (50.9, 55.2, 69.5), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Load timing: game timer 'Activation': 6.58 s
+[Info   :ForestOverlay] Load timing: activation steps: step 0 232 ms/1f, Astar on 327 ms/1f, lists 336 ms/2f, step 3 65 ms/1f, step 3 frame 17 ms/1f, 0.5 s wait 5.02 s/1f, 0.6 s wait 586 ms/1f
+[Info   :ForestOverlay] WorldEvents: first-input reads 50 input actions (not Esc, Mouse X, Mouse Y).
+[Info   :ForestOverlay] StaleSubscribers: 7 event registries, TreeHealth.OnTreeCutDown.
+[Info   :ForestOverlay] Load 1 finished (from the title screen): Mono heap 371 MB (garbage included).
+[Info   :ForestOverlay] Pathfinding: graph updates done 0.9 s after the first of 9 queued.
+[Warning:ForestOverlay] Attempts: a-d5b9325c67cc962f log not sent: HTTP 501; retry in 60 s.
+[Warning:ForestOverlay] Upload: held runs not shown yet: HTTP 501; retry in 30 s.
+[Info   :ForestOverlay] Perf (30 s): 264.8 fps, worst 541 ms, 14 over 50 ms, GC x9 (GC frames 178 ms avg, 541 max) | overlay tick 0.03 ms avg, 52.99 max | GL 0.00 ms/frame, 0.0 passes (0.0 skipped), 0 verts/frame | heap +19637 KB/s, overlay +20.3 KB/s
+[Info   :ForestOverlay] System: AMD Ryzen 7 7800X3D 8-Core Processor  (16 threads), 63 GB | NVIDIA GeForce RTX 4080 SUPER (16045 MB, Direct3D11, multithreaded) | 1920x1080 windowed, vsync 0, fps cap -1 | quality 'Ultra Low', shadows HardOnly 35 m x1 Low, lod bias 1, pixel lights 0, textures 1/4 | game options: DrawDistance Medium, Preset Custom, MotionBlur None, GrassDistance 50, GrassMode CPU, GrassDensity 0.15, SSAOType UNITY, SSAO Off, SEBloom None, CA Normal, Fg Normal, DofTech None, screenSpaceReflection Off, volumetricClouds Off, SunshineOcclusion Off, VolumetricsType Hx, SkyLighting Off, postEffectSystem DX11, Caustics Off, AntiAliasing None, LightmapResolution 128, LightDistance 30, LightmapUpdateIntervalFrames 2, FarShadowMode Off, TextureQuality QuaterRes, ShadowLevel UltraLow, cascadeCount NoCascades_laptop, ScatterResolution Eighth, ScatterSamplingQuality Low, TerrainQuality SIMPLE, ReflexionMode Off, OceanQuality Flat, MaterialQuality High | main camera DeferredShading, HDR
+[Info   :ForestOverlay] Frame (30 s, 7944 frames): 3.78 ms/frame = waiting 0.04 (GPU / render thread / present) + start to Update 0.35 (0.20 without a physics step, 1.03 with, 18% of frames) + Update to LateUpdate 0.93 + to rendering 0.36 + cameras and OnGUI 2.10
+[Info   :ForestOverlay]   cameras: MainCamNew 0.95, Sunshine Cascade Camera 0 0.46, AFSGrassDisplacementCameraTest 0.16 +0.06 after, Camera_HUD 0.22 (x0.79/f), ActionIconCamera 0.18 (x0.79/f), LoadCam 0.08 (x0.21/f)
+[Info   :ForestOverlay] Bridge #7: wait 40 -> done in 40.00 s
+[Info   :ForestOverlay] Bridge #8: newrun e2e-ctl Normal -> error: refused: the practice file is loaded (no official run)
+[Warning:ForestOverlay] Upload: held runs not shown yet: HTTP 501; retry in 30 s.
+[Info   :ForestOverlay] Bridge #9: wait 20 -> done in 20.00 s
+[Info   :ForestOverlay] Bridge #10: status -> ok, 4 line(s)
+[Info   :ForestOverlay] Bridge #12: get BepInEx_Manager OverlayPlugin._host.Count -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #14: get BepInEx_Manager OverlayPlugin._host._modules[0].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #15: get BepInEx_Manager OverlayPlugin._host._modules[0].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #16: get BepInEx_Manager OverlayPlugin._host._modules[0].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #17: get BepInEx_Manager OverlayPlugin._host._modules[0].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #18: get BepInEx_Manager OverlayPlugin._host._modules[1].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #19: get BepInEx_Manager OverlayPlugin._host._modules[1].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #20: get BepInEx_Manager OverlayPlugin._host._modules[1].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #21: get BepInEx_Manager OverlayPlugin._host._modules[1].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #22: get BepInEx_Manager OverlayPlugin._host._modules[2].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #23: get BepInEx_Manager OverlayPlugin._host._modules[2].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #24: get BepInEx_Manager OverlayPlugin._host._modules[2].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #25: get BepInEx_Manager OverlayPlugin._host._modules[2].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #26: get BepInEx_Manager OverlayPlugin._host._modules[3].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #27: get BepInEx_Manager OverlayPlugin._host._modules[3].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #28: get BepInEx_Manager OverlayPlugin._host._modules[3].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #29: get BepInEx_Manager OverlayPlugin._host._modules[3].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #30: get BepInEx_Manager OverlayPlugin._host._modules[4].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #31: get BepInEx_Manager OverlayPlugin._host._modules[4].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #32: get BepInEx_Manager OverlayPlugin._host._modules[4].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #33: get BepInEx_Manager OverlayPlugin._host._modules[4].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #34: get BepInEx_Manager OverlayPlugin._host._modules[5].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #35: get BepInEx_Manager OverlayPlugin._host._modules[5].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #36: get BepInEx_Manager OverlayPlugin._host._modules[5].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #37: get BepInEx_Manager OverlayPlugin._host._modules[5].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #38: get BepInEx_Manager OverlayPlugin._host._modules[6].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #39: get BepInEx_Manager OverlayPlugin._host._modules[6].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #40: get BepInEx_Manager OverlayPlugin._host._modules[6].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #41: get BepInEx_Manager OverlayPlugin._host._modules[6].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #42: get BepInEx_Manager OverlayPlugin._host._modules[7].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #43: get BepInEx_Manager OverlayPlugin._host._modules[7].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #44: get BepInEx_Manager OverlayPlugin._host._modules[7].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #45: get BepInEx_Manager OverlayPlugin._host._modules[7].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #46: get BepInEx_Manager OverlayPlugin._host._modules[8].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #47: get BepInEx_Manager OverlayPlugin._host._modules[8].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #48: get BepInEx_Manager OverlayPlugin._host._modules[8].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #49: get BepInEx_Manager OverlayPlugin._host._modules[8].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #50: get BepInEx_Manager OverlayPlugin._host._modules[9].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #51: get BepInEx_Manager OverlayPlugin._host._modules[9].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #52: get BepInEx_Manager OverlayPlugin._host._modules[9].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #53: get BepInEx_Manager OverlayPlugin._host._modules[9].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #54: get BepInEx_Manager OverlayPlugin._host._modules[10].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #55: get BepInEx_Manager OverlayPlugin._host._modules[10].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #56: get BepInEx_Manager OverlayPlugin._host._modules[10].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #57: get BepInEx_Manager OverlayPlugin._host._modules[10].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #58: get BepInEx_Manager OverlayPlugin._host._modules[11].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #59: get BepInEx_Manager OverlayPlugin._host._modules[11].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #60: get BepInEx_Manager OverlayPlugin._host._modules[11].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #61: get BepInEx_Manager OverlayPlugin._host._modules[11].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #62: get BepInEx_Manager OverlayPlugin._host._modules[12].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #63: get BepInEx_Manager OverlayPlugin._host._modules[12].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #64: get BepInEx_Manager OverlayPlugin._host._modules[12].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #65: get BepInEx_Manager OverlayPlugin._host._modules[12].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #66: get BepInEx_Manager OverlayPlugin._host._modules[13].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #67: get BepInEx_Manager OverlayPlugin._host._modules[13].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #68: get BepInEx_Manager OverlayPlugin._host._modules[13].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #69: get BepInEx_Manager OverlayPlugin._host._modules[13].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #70: get BepInEx_Manager OverlayPlugin._host._modules[14].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #71: get BepInEx_Manager OverlayPlugin._host._modules[14].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #72: get BepInEx_Manager OverlayPlugin._host._modules[14].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #73: get BepInEx_Manager OverlayPlugin._host._modules[14].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #74: get BepInEx_Manager OverlayPlugin._host._modules[15].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #75: get BepInEx_Manager OverlayPlugin._host._modules[15].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #76: get BepInEx_Manager OverlayPlugin._host._modules[15].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #77: get BepInEx_Manager OverlayPlugin._host._modules[15].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #78: get BepInEx_Manager OverlayPlugin._host._modules[16].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #79: get BepInEx_Manager OverlayPlugin._host._modules[16].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #80: get BepInEx_Manager OverlayPlugin._host._modules[16].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #81: get BepInEx_Manager OverlayPlugin._host._modules[16].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #82: get BepInEx_Manager OverlayPlugin._host._modules[17].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #83: get BepInEx_Manager OverlayPlugin._host._modules[17].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #84: get BepInEx_Manager OverlayPlugin._host._modules[17].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #85: get BepInEx_Manager OverlayPlugin._host._modules[17].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #86: get BepInEx_Manager OverlayPlugin._host._modules[18].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #87: get BepInEx_Manager OverlayPlugin._host._modules[18].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #88: get BepInEx_Manager OverlayPlugin._host._modules[18].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #89: get BepInEx_Manager OverlayPlugin._host._modules[18].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #90: get BepInEx_Manager OverlayPlugin._host._modules[19].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #91: get BepInEx_Manager OverlayPlugin._host._modules[19].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #92: get BepInEx_Manager OverlayPlugin._host._modules[19].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #93: get BepInEx_Manager OverlayPlugin._host._modules[19].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #94: get BepInEx_Manager OverlayPlugin._host._modules[20].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #95: get BepInEx_Manager OverlayPlugin._host._modules[20].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #96: get BepInEx_Manager OverlayPlugin._host._modules[20].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #97: get BepInEx_Manager OverlayPlugin._host._modules[20].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #98: get BepInEx_Manager OverlayPlugin._host._modules[21].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #99: get BepInEx_Manager OverlayPlugin._host._modules[21].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #100: get BepInEx_Manager OverlayPlugin._host._modules[21].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #101: get BepInEx_Manager OverlayPlugin._host._modules[21].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #102: get BepInEx_Manager OverlayPlugin._host._modules[22].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #103: get BepInEx_Manager OverlayPlugin._host._modules[22].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #104: get BepInEx_Manager OverlayPlugin._host._modules[22].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #105: get BepInEx_Manager OverlayPlugin._host._modules[22].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #106: get BepInEx_Manager OverlayPlugin._host._modules[23].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #107: get BepInEx_Manager OverlayPlugin._host._modules[23].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #108: get BepInEx_Manager OverlayPlugin._host._modules[23].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #109: get BepInEx_Manager OverlayPlugin._host._modules[23].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #110: get BepInEx_Manager OverlayPlugin._host._modules[24].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #111: get BepInEx_Manager OverlayPlugin._host._modules[24].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #112: get BepInEx_Manager OverlayPlugin._host._modules[24].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #113: get BepInEx_Manager OverlayPlugin._host._modules[24].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #114: get BepInEx_Manager OverlayPlugin._host._modules[25].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #115: get BepInEx_Manager OverlayPlugin._host._modules[25].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #116: get BepInEx_Manager OverlayPlugin._host._modules[25].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #117: get BepInEx_Manager OverlayPlugin._host._modules[25].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #118: get BepInEx_Manager OverlayPlugin._host._modules[26].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #119: get BepInEx_Manager OverlayPlugin._host._modules[26].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #120: get BepInEx_Manager OverlayPlugin._host._modules[26].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #121: get BepInEx_Manager OverlayPlugin._host._modules[26].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #122: get BepInEx_Manager OverlayPlugin._host._modules[27].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #123: get BepInEx_Manager OverlayPlugin._host._modules[27].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #124: get BepInEx_Manager OverlayPlugin._host._modules[27].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #125: get BepInEx_Manager OverlayPlugin._host._modules[27].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #126: get BepInEx_Manager OverlayPlugin._host._modules[28].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #127: get BepInEx_Manager OverlayPlugin._host._modules[28].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #128: get BepInEx_Manager OverlayPlugin._host._modules[28].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #129: get BepInEx_Manager OverlayPlugin._host._modules[28].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #130: get BepInEx_Manager OverlayPlugin._host._modules[29].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #131: get BepInEx_Manager OverlayPlugin._host._modules[29].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #132: get BepInEx_Manager OverlayPlugin._host._modules[29].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #133: get BepInEx_Manager OverlayPlugin._host._modules[29].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #134: get BepInEx_Manager OverlayPlugin._host._modules[30].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #135: get BepInEx_Manager OverlayPlugin._host._modules[30].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #136: get BepInEx_Manager OverlayPlugin._host._modules[30].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #137: get BepInEx_Manager OverlayPlugin._host._modules[30].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #138: get BepInEx_Manager OverlayPlugin._host._modules[31].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #139: get BepInEx_Manager OverlayPlugin._host._modules[31].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #140: get BepInEx_Manager OverlayPlugin._host._modules[31].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #141: get BepInEx_Manager OverlayPlugin._host._modules[31].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #142: get BepInEx_Manager OverlayPlugin._host._modules[32].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #143: get BepInEx_Manager OverlayPlugin._host._modules[32].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #144: get BepInEx_Manager OverlayPlugin._host._modules[32].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #145: get BepInEx_Manager OverlayPlugin._host._modules[32].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #146: get BepInEx_Manager OverlayPlugin._host._modules[33].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #147: get BepInEx_Manager OverlayPlugin._host._modules[33].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #148: get BepInEx_Manager OverlayPlugin._host._modules[33].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #149: get BepInEx_Manager OverlayPlugin._host._modules[33].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #150: get BepInEx_Manager OverlayPlugin._host._modules[34].Id -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #151: get BepInEx_Manager OverlayPlugin._host._modules[34].TabTitle -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #152: get BepInEx_Manager OverlayPlugin._host._modules[34].HasTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #153: get BepInEx_Manager OverlayPlugin._host._modules[34].HasPanel -> ok, 1 line(s)
+[Info   :ForestOverlay] PauseEntry: F2 paused the game
+[Info   :ForestOverlay] Bridge #155: call BepInEx_Manager OverlayPlugin._host._modules[deaths].OpenMyTab -> ok, 1 line(s)
+[Info   :ForestOverlay] Cursor: IsMouseLocked:True LockMouse:True UnLockMouse:True
+[Info   :ForestOverlay] GameInput: Input.SetState(Menu) bound.
+[Info   :ForestOverlay] MenuShield: the game's menus read no input while an overlay window is open (first time this launch).
+[Info   :ForestOverlay] PauseEntry: added under OPTIONS (1 moved)
+[Info   :ForestOverlay] Bridge #157: wait 0.3 -> done in 0.30 s
+[Info   :ForestOverlay] Bridge #158: shot mcp-215706-531 -> done in 1.00 s
+[Info   :ForestOverlay] Perf (30 s): 280.0 fps, worst 38 ms, 0 over 50 ms, GC x0 | overlay tick 0.04 ms avg, 15.59 max | GL 0.00 ms/frame, 0.0 passes (0.0 skipped), 0 verts/frame | heap +451 KB/s, overlay +344.6 KB/s
+[Info   :ForestOverlay] System: AMD Ryzen 7 7800X3D 8-Core Processor  (16 threads), 63 GB | NVIDIA GeForce RTX 4080 SUPER (16045 MB, Direct3D11, multithreaded) | 1920x1080 windowed, vsync 0, fps cap -1 | quality 'Ultra Low', shadows HardOnly 50 m x1 Low, lod bias 1, pixel lights 0, textures 1/4 | game options: DrawDistance Medium, Preset Custom, MotionBlur None, GrassDistance 50, GrassMode CPU, GrassDensity 0.15, SSAOType UNITY, SSAO Off, SEBloom None, CA Normal, Fg Normal, DofTech None, screenSpaceReflection Off, volumetricClouds Off, SunshineOcclusion Off, VolumetricsType Hx, SkyLighting Off, postEffectSystem DX11, Caustics Off, AntiAliasing None, LightmapResolution 128, LightDistance 30, LightmapUpdateIntervalFrames 2, FarShadowMode Off, TextureQuality QuaterRes, ShadowLevel UltraLow, cascadeCount NoCascades_laptop, ScatterResolution Eighth, ScatterSamplingQuality Low, TerrainQuality SIMPLE, ReflexionMode Off, OceanQuality Flat, MaterialQuality High | main camera DeferredShading, HDR
+[Info   :ForestOverlay] Frame (30 s, 8400 frames): 3.57 ms/frame = waiting 0.01 (GPU / render thread / present) + start to Update 0.24 (0.15 without a physics step, 0.61 with, 19% of frames) + Update to LateUpdate 0.81 + to rendering 0.37 + cameras and OnGUI 2.15
+[Info   :ForestOverlay]   cameras: MainCamNew 0.93, Sunshine Cascade Camera 0 0.48, Camera_HUD 0.25 (x0.91/f), AFSGrassDisplacementCameraTest 0.16 +0.05 after, ActionIconCamera 0.20 (x0.91/f), Camera 0.03 (x0.09/f), CameraGhostTint 0.02 (x0.09/f), IconCam Pause 0.02 (x0.09/f)
+[Info   :ForestOverlay] Bridge #160: get BepInEx_Manager OverlayPlugin._host._modules[deathreload].Ctx.Run.Active -> error: OverlayPlugin._host._modules[deathreload]: no item with Id 'deathreload'; ids: mainwindow, update, settings, runinfo, inventory, collectibles, dumps, explorer, inventorytools, debugview, practice, sav...(430 chars)
+[Info   :ForestOverlay] Bridge #161: get BepInEx_Manager OverlayPlugin._host._modules[deaths].Ctx.Run.Active -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #163: call BepInEx_Manager OverlayPlugin._host._modules[deaths].Ctx.Run.Begin run29 run29 null -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #164: get BepInEx_Manager OverlayPlugin._host._modules[deaths].Ctx.Run.Active -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #165: wait 1 -> done in 1.00 s
+[Info   :ForestOverlay] Bridge #167: wait 1 -> done in 1.00 s
+[Warning:ForestOverlay] Run mode: attempt 1 flagged - the test bridge is on.
+[Info   :ForestOverlay] Bridge #168: shot run29-d4 -> done in 1.00 s
+[Info   :ForestOverlay] Run mode: off (run29) - practice features unlocked.
+[Info   :ForestOverlay] Bridge #170: call BepInEx_Manager OverlayPlugin._host._modules[deaths].Ctx.Run.End run29 -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #171: get BepInEx_Manager OverlayPlugin._host._modules[deaths].Ctx.Run.Active -> ok, 1 line(s)
+[Info   :ForestOverlay] Pathfinding: AstarPath #755438 destroyed in 39 ms.
+[Info   :ForestOverlay] Pathfinding: AstarPath #755438 destroyed in 0 ms.
+[Info   :ForestOverlay] Threads: woke the destroyed WorkScheduler's thread so it exits (1 this session).
+[Info   :ForestOverlay] Performance patch 'OverlayLayoutOnlyForWindows': off.
+[Info   :ForestOverlay] Performance patch 'PostProcessingNoLayout': off.
+[Info   :ForestOverlay] Performance patch 'OceanNoBoxing': off.
+[Info   :ForestOverlay] Performance patch 'AtmosphereReuseArrays': off.
+[Info   :ForestOverlay] Performance patch 'MergeAssetUnloads': off.
+[Info   :ForestOverlay] Performance patch 'VRSwitcherNoLayout': off.
+[Info   :ForestOverlay] Performance patch 'EndgameAsyncForRestores': off.
+[Info   :ForestOverlay] Performance patch 'EndgameAsyncAtVaultDoor': off.
+[Info   :ForestOverlay] Performance patch 'SkipEndgameAnimSweepAtLoad': off.
+[Info   :ForestOverlay] Performance: terrain grass camera back on (switch off).
+[Info   :ForestOverlay] Performance patch 'TerrainGrassCameraOff': off.
+[Info   :ForestOverlay] Performance patch 'EndgameScreenOnDemand': off.
+[Info   :ForestOverlay] Performance patch 'ParticlesInMainCamera': off.
+[Info   :ForestOverlay] Performance patch 'NavRemovalOwnArea': off.
+[Info   :ForestOverlay] Performance patch 'SunPostProcessKeepMaterial': off.
+[Info   :ForestOverlay] Performance patch 'RestoreKeepLastRead': off.
+[Info   :ForestOverlay] Performance patch 'RestoreRemoveWreckCutters': off.
+[Info   :ForestOverlay] Performance patch 'RestoreSkipStreamingSweep': off.
+[Info   :ForestOverlay] Performance patch 'CheckpointCaptureLean': off.
+[Info   :ForestOverlay] Performance patch 'CheckpointCaptureSpread': off.
+[Info   :ForestOverlay] Performance patch 'RestoreSkipSameWreckNav': off.
+[Info   :ForestOverlay] Performance patch 'OceanReuseConditionKey': off.
+[Info   :ForestOverlay] Performance patch 'CaveSpawnSortNoClosure': off.
+[Info   :ForestOverlay] Performance patch 'TerrainTextureCache': off.
+[Info   :ForestOverlay] Performance patch 'FishSpawnNoIdleCoroutine': off.

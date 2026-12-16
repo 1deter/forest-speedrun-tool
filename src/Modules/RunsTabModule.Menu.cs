@@ -64,7 +64,7 @@ namespace ForestOverlay.Modules
 
             MenuKeys();
             bool guiWas = GUI.enabled;
-            if (_nav.RulesOpen) { Dropdown.CloseAll(); GUI.enabled = false; }   // the page under the panel takes no click and no hover
+            if (_nav.BoxOpen) { Dropdown.CloseAll(); GUI.enabled = false; }   // the page under the panel takes no click and no hover
 
             if (_nav.OnList) DrawCategoryList(w, h - extraH - 4f);
             else
@@ -92,10 +92,11 @@ namespace ForestOverlay.Modules
             GUI.enabled = guiWas;
 
             // The held-reports offer is a consent: it stays, above the tab's bottom edge, only while it is open.
-            if (offer && !_nav.RulesOpen) _problems.DrawOffer(h - extraH, w);
+            if (offer && !_nav.BoxOpen) _problems.DrawOffer(h - extraH, w);
 
             DrawMenus(0f, h);
             if (_nav.RulesOpen) DrawRulesPanel(w, h);   // over everything of the tab
+            else if (_nav.WarnOpen) DrawWarnPanel(w, h);
         }
 
 
@@ -629,24 +630,7 @@ namespace ForestOverlay.Modules
         }
 
         // ------------------------------------------------------------------
-        // (the runner name moved to Settings; the "Website: on" line is gone)
+        // (the runner name and the two send switches moved to Settings > General, T-0748)
         // ------------------------------------------------------------------
-
-
-        // The two switches on BACK's line, at the right (MainWindowModule calls this under the tab).
-        public override void DrawMenuFooter(Rect area)
-        {
-            St(14, TextAnchor.MiddleLeft, CWhite);
-            bool up = UploadsOn;
-            ProblemModule();
-            bool pr = ProblemsOn;
-            GUIStyle ls = St(14, TextAnchor.MiddleLeft, CWhite);
-            float x2 = area.xMax - (WidthOf("SEND PROBLEM REPORTS", ls) + 12f + WidthOf(pr ? "ON" : "OFF", ls));
-            float x1 = x2 - 48f - (WidthOf("UPLOAD TO THE WEBSITE", ls) + 12f + WidthOf(up ? "ON" : "OFF", ls));
-            float y = area.y;
-            if (SwitchRow(ref y, x1, area.width, "UPLOAD TO THE WEBSITE", up, TipUploadC, ref _swUpW)) SetUploads(!up);
-            y = area.y;
-            if (_problems != null && SwitchRow(ref y, x2, area.width, "SEND PROBLEM REPORTS", pr, TipProblemsC, ref _swPrW)) SetProblems(!pr);
-        }
     }
 }

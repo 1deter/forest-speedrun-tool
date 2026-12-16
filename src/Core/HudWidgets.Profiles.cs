@@ -104,6 +104,36 @@ namespace ForestOverlay.Core
             if (_log != null) _log.LogInfo("HUD profile: " + name + " (" + _names.Count + " in " + _dir + ").");
         }
 
+        /// The fresh slate on upgrade (T-0756, Data/FreshSlate): before
+        /// LoadProfiles, the profiles folder moves aside and a Default with
+        /// the default look is written and made active, so LoadProfiles puts
+        /// every registered setting back to its default. Returns the folder
+        /// the old profiles went to, or null (none, or not moved); `written`
+        /// false when the new Default could not be written (nothing reset:
+        /// the caller leaves the stamp so the next launch tries again).
+        public string StartFresh(out bool written)
+        {
+            written = false;
+            if (_dir == null) return null;
+            string kept = null;
+            try
+            {
+                if (Directory.Exists(_dir))
+                {
+                    kept = FreshSlate.FreeName(Path.Combine(_configDir, FreshSlate.KeptFolder), Directory.Exists);
+                    Directory.Move(_dir, kept);
+                }
+            }
+            catch (Exception ex)
+            {
+                kept = null;
+                if (_log != null) _log.LogWarning("Fresh slate: the old HUD profiles not moved aside (" + ex.Message + ") - Default is written over in place.");
+            }
+            written = Write(HudProfileNames.DefaultName, HudProfile.DefaultLook());
+            if (written) _activeCfg.Value = HudProfileNames.DefaultName;
+            return kept;
+        }
+
         private void MigrateToDefault()
         {
             if (_settings != null) _settings.Scale();   // the reference exists before Capture writes it
@@ -473,12 +503,8 @@ namespace ForestOverlay.Core
             if (_log != null) _log.LogInfo("HUD profile: " + from + " renamed to " + to + ".");
         }
 
-        // --- the picker (top of the Edit HUD list) --------------------------------------------------
+        // --- the picker's words (Edit HUD's Profile page: HudWidgets.Pages) --------------------------------------------------
 
-        private static readonly GUIContent ProfileTitle = new GUIContent("Profile");
-        private static readonly GUIContent ProfileTip = new GUIContent(
-            "A profile is the whole HUD: which values show and where, their text, size, and the panels. " +
-            "Each is a file in config/ForestOverlay/hud - copy one to share it.");
         private readonly GUIContent _activeText = new GUIContent("");
         private static readonly GUIContent NewText = new GUIContent("New");
         private static readonly GUIContent NewTip = new GUIContent("A new profile with the default HUD.");
@@ -492,73 +518,5 @@ namespace ForestOverlay.Core
         private static readonly GUIContent CancelText = new GUIContent("Cancel");
         private const string RenameControl = "hudProfileName";
         private bool _scannedForEdit;
-
-        /// The profile picker at (0, y) in the editor's scroll view; returns the y after it.
-        private float DrawProfiles(float y, float cw)
-        {
-            if (!_scannedForEdit)
-            {
-                // A profile file dropped into the folder shows next time Edit HUD opens.
-                _scannedForEdit = true;
-                ScanNames();
-            }
-            if (!UiKit.Section(0f, ref y, cw, "hud.profiles", ProfileTitle, _activeText, ProfileTip, true)) return y;
-
-            const float h = 22f;
-            for (int i = 0; i < _names.Count; i++)
-            {
-                bool active = string.Equals(_names[i], _activeCfg.Value, StringComparison.Ordinal);
-                if (UiKit.Toggle(new Rect(8f, y, cw - 8f, h), active, _nameTexts[i], GUI.skin.button) && !active)
-                    SwitchTo(_names[i]);
-                y += h + 2f;
-            }
-            y += 4f;
-
-            if (_renaming)
-            {
-                Event e = Event.current;
-                if (e != null && e.type == EventType.KeyDown && GUI.GetNameOfFocusedControl() == RenameControl)
-                {
-                    if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) { ConfirmRename(); e.Use(); }
-                    else if (e.keyCode == KeyCode.Escape) { _renaming = false; e.Use(); }
-                }
-            }
-            if (_renaming)
-            {
-                const float bw = 64f;
-                GUI.SetNextControlName(RenameControl);
-                _renameText = WinPx.TextField(new Rect(8f, y, cw - 8f - (bw + 4f) * 2f, h), _renameText, HudProfileNames.MaxLength);
-                if (_focusRename) { _focusRename = false; GUI.FocusControl(RenameControl); }
-                if (UiKit.PrimaryButton(new Rect(cw - (bw + 4f) * 2f + 4f, y, bw, h), OkText)) ConfirmRename();
-                if (WinPx.Button(new Rect(cw - bw, y, bw, h), CancelText)) _renaming = false;
-                y += h + 4f;
-                if (_renameProblem != null) y += UiText.Draw(8f, y, cw - 8f, _renameProblemText, UiKit.HintStyle) + 4f;
-            }
-            else
-            {
-                float gap = 4f;
-                float bw = (cw - 8f - gap * 3f) / 4f;
-                float x = 8f;
-                Rect r = new Rect(x, y, bw, h);
-                if (WinPx.Button(r, NewText)) NewProfile();
-                UiKit.Hint(r, NewTip);
-                r.x += bw + gap;
-                if (WinPx.Button(r, DuplicateText)) DuplicateProfile();
-                UiKit.Hint(r, DuplicateTip);
-                r.x += bw + gap;
-                if (WinPx.Button(r, RenameText)) OpenRename();
-                r.x += bw + gap;
-                bool canDelete = _names.Count > 1;
-                bool armed = Time.unscaledTime <= _deleteArmedUntil;
-                bool was = GUI.enabled;
-                GUI.enabled = was && canDelete;
-                if (WinPx.Button(r, armed ? DeleteSureText : DeleteText)) DeleteProfile();
-                GUI.enabled = was;
-                UiKit.Hint(r, DeleteTip);
-                y += h + 4f;
-            }
-            if (_profileStatus.Length > 0) y += UiText.Draw(8f, y, cw - 8f, _profileStatusText, UiKit.HintStyle) + 4f;
-            return y + 4f;
-        }
     }
 }

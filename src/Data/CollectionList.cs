@@ -7,6 +7,10 @@ namespace ForestOverlay.Data
 {
     public sealed class CollectionEntry
     {
+        /// The block the group sits in (the 100% tab's column, `[[UNIQUES]]`
+        /// in the file; T-0752). A file without blocks: the file's own block.
+        public string Block = "";
+        /// The group (`[Tools and weapons]`).
         public string Category = "";
         public string Name = "";
 
@@ -42,6 +46,7 @@ namespace ForestOverlay.Data
     // else here: line-oriented so it diffs, merges and can be edited by
     // someone who has never written code.
     //
+    //   [[BLOCK]]   one column of the tab; [Group] inside it (T-0752)
     //   Display name = <id>   or  = <internal name>  or  = <id> xN
     //
     // The display name is what the admins publish; the lookup on the right
@@ -56,9 +61,12 @@ namespace ForestOverlay.Data
 
         private readonly List<CollectionEntry> _entries = new List<CollectionEntry>();
         private readonly List<string> _categories = new List<string>();
+        private readonly List<string> _blocks = new List<string>();
 
         public IList<CollectionEntry> Entries { get { return _entries; } }
         public IList<string> Categories { get { return _categories; } }
+        /// The blocks in the order they first appear.
+        public IList<string> Blocks { get { return _blocks; } }
         public string Folder { get { return _folder; } }
         public string Status { get; private set; }
         public int Unresolved { get; private set; }
@@ -110,6 +118,7 @@ namespace ForestOverlay.Data
 
             _entries.Clear();
             _categories.Clear();
+            _blocks.Clear();
             Unresolved = 0;
 
             try
@@ -151,7 +160,14 @@ namespace ForestOverlay.Data
             string[] lines;
             try { lines = File.ReadAllLines(path); }
             catch (Exception) { return false; }
-            return ParseLines(lines);
+            return ParseLines(lines, DefaultBlock(path));
+        }
+
+        /// A file with no [[BLOCK]] line: its groups form a block named after it.
+        private static string DefaultBlock(string path)
+        {
+            string n = Path.GetFileNameWithoutExtension(path ?? "");
+            return n.Length == 0 ? "OTHER" : n.ToUpperInvariant();
         }
 
         /// A list that is only the given text (the one embedded in the DLL:
@@ -159,20 +175,31 @@ namespace ForestOverlay.Data
         public static CollectionList FromText(IDataLog log, string text)
         {
             CollectionList l = new CollectionList(log, "");
-            l.ParseLines((text ?? "").Replace("\r\n", "\n").Split('\n'));
+            l.ParseLines((text ?? "").Replace("\r\n", "\n").Split('\n'), "100%");
             l.RebuildCategories();
             return l;
         }
 
-        private bool ParseLines(string[] lines)
+        private bool ParseLines(string[] lines, string defaultBlock)
         {
             int added = 0;
             string currentCategory = "Uncategorised";
+            string currentBlock = defaultBlock;
 
             for (int i = 0; i < lines.Length; i++)
             {
                 string line = lines[i].Trim();
                 if (line.Length == 0 || line[0] == '#') continue;
+
+                // [[BLOCK]] starts a block: the groups under it are one
+                // column of the 100% tab (T-0752).
+                if (line.StartsWith("[[", StringComparison.Ordinal))
+                {
+                    currentBlock = line.Trim('[', ']').Trim();
+                    if (currentBlock.Length == 0) currentBlock = defaultBlock;
+                    currentCategory = "Uncategorised";
+                    continue;
+                }
 
                 // A bare [Heading] sets the category for the lines under it,
                 // so a long list does not repeat the category on every row.
@@ -220,6 +247,7 @@ namespace ForestOverlay.Data
 
                 if (e.Name.Length == 0) continue;
                 if (e.Category.Length == 0) e.Category = currentCategory;
+                e.Block = currentBlock;
 
                 _entries.Add(e);
                 added++;
@@ -230,9 +258,14 @@ namespace ForestOverlay.Data
 
         private void RebuildCategories()
         {
+            _blocks.Clear();
             for (int i = 0; i < _entries.Count; i++)
+            {
                 if (!_categories.Contains(_entries[i].Category))
                     _categories.Add(_entries[i].Category);
+                if (!_blocks.Contains(_entries[i].Block))
+                    _blocks.Add(_entries[i].Block);
+            }
         }
 
         /// Resolves entries to ids. An explicit lookup wins; otherwise

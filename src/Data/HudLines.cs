@@ -73,7 +73,6 @@ namespace ForestOverlay.Data
     {
         public const string PluginModule = "";
         public const string TitleLabel = "title";
-        public const string CollectiblesModule = "collectibles";
 
         private static HudLine L(string module, string label, string key, string name, string description)
         {
@@ -100,15 +99,17 @@ namespace ForestOverlay.Data
         }
 
         /// Settings order (roughly top to bottom on the HUD).
-        public static readonly HudLine[] All =
+        private static readonly HudLine[] Listed =
         {
             L(PluginModule, TitleLabel, "ShowTitle", "Title",
               "The box's title: Forest Overlay and its version."),
             // A newer version also opens the Updates tab with a notice.
             Off("update", "Update", "ShowUpdate", "Update check",
               "Whether a newer version is out (or that the check worked)."),
+            // Off in the lean default (author, 2026-12-13, T-0739: the title
+            // line alone; "a bad habit of mine from Momentum Mod").
             new HudLine("runinfo", "Speed", "ShowSpeed", "Speed",
-              "Horizontal speed (u/s).", true, false, false, trend: true),
+              "Horizontal speed (u/s).", false, false, false, trend: true),
             // One value per line (author, 2026-10-05: no "(tot x)" inside the speed).
             new HudLine("runinfo", "Total", "ShowTotalSpeed", "Total speed",
               "Speed including falling and jumping (u/s).", false, false, false, trend: true),
@@ -127,11 +128,7 @@ namespace ForestOverlay.Data
               "How many items you carry, and in how many stacks."),
             L("inventory", "Logs", "ShowLogs", "Logs",
               "Logs carried / cap, while logs in the inventory is on."),
-            L("inventory", "", "ShowPinnedItems", "Pinned items",
-              "The items pinned in the Inventory tab, one line each."),
-            new HudLine(CollectiblesModule, null, "Show100Totals", "100% totals",
-              "Items, nature, tasks and passengers found - the same switch as the 100% tab's.",
-              false, false, true),
+            // The tracked items slots follow here (WithItemSlots).
             L("debugview", "Cam", "ShowFreecam", "Freecam",
               "FREECAM while the free camera is on."),
             L("debugview", "Flight", "ShowTrajectory", "Trajectory preview",
@@ -141,32 +138,51 @@ namespace ForestOverlay.Data
             K("dumps", "Dump", "ShowDumps", "Dump status",
               "What the " + KeyText.Slot + " dumps are doing.", "dump.write",
               "What the dumps are doing."),
-            K("practice", "Spot", "ShowSpot", "Current spot",
-              "The spot " + KeyText.Slot + " restarts.", "practice.goToSpot",
+            new HudLine("practice", "Spot", "ShowSpot", "Current spot",
+              "The spot " + KeyText.Slot + " restarts.", false, false, false, "practice.goToSpot",
               "The spot the Practice tab's Restart restarts."),
             Off("practice", "Prac", "ShowPracticeStatus", "Practice messages",
               "The last practice action's result (teleport, restart, save)."),
             // The clock only (author, 2026-10-14, T-0336): it sits in the
             // splits panel by default and shows here when popped out.
             L("runtimer", "Run", "ShowRunTimer", "Run timer",
-              "The run's clock, when it is not in the splits panel (Edit HUD: Splits panel, Run timer); or why there is no timer."),
-            Off("runtimer", "Delta", "ShowRunDelta", "Delta",
-              "How far ahead (-) or behind (+) the comparison you are, while a run is on."),
+              "The run's clock, when it is not in the splits panel (Edit HUD: Splits panel, Run timer)."),
+            Off("runtimer", "Delta", "ShowRunDelta", "Live delta",
+              "Ahead (-) or behind (+) right now. A dash off the comparison's path."),
             // Off until ticked (added after the HUD settings: the old look stays).
             new HudLine("runtimer", "LRT", "ShowLoadRemoved", "Load-removed time",
               "The run's clock with the game's loads taken out (LRT); the last run's between runs.",
               false, false, false),
             Off("runtimer", "Next", "ShowNextSplit", "Next split",
-              "The next checkpoint while a run is on."),
+              "The next split's time in the comparison while a run is on (hidden where it has none)."),
             Off("runtimer", "Last", "ShowLastTime", "Last time",
               "Your previous time on the segment."),
-            Always("ON NOW",
-              "Always shown while on: what changes the game right now (god mode, item caps...), one orange name each. A recording must show it."),
-            Always("Practice marker",
-              "Always shown once a practice tool was used: its name, orange (nothing while clean); or the run line. A recording must show it."),
             Always("Run code",
               "Always shown during a run, even with every overlay hidden (run mode's anti-splice code)."),
         };
+
+        /// The line list with the tracked items' slots after Logs (T-0752).
+        public static readonly HudLine[] All = WithItemSlots(Listed);
+
+        /// Index of the first item slot in All.
+        public static readonly int ItemFirst = IndexOfKey(ItemValues.ShowKey(0));
+
+        private static HudLine[] WithItemSlots(HudLine[] listed)
+        {
+            System.Collections.Generic.List<HudLine> all = new System.Collections.Generic.List<HudLine>(listed);
+            int at = 0;
+            for (int i = 0; i < all.Count; i++) if (all[i].ConfigKey == "ShowLogs") at = i + 1;
+            for (int s = 0; s < ItemValues.MaxSlots; s++)
+                all.Insert(at + s, new HudLine("inventory", ItemValues.Label(s), ItemValues.ShowKey(s), "Item " + (s + 1),
+                    "A tracked item's count (Edit HUD > Values > +).", false, false, false));
+            return all.ToArray();
+        }
+
+        /// Whether line `index` is a tracked item's slot (listed under the items' own rows, not as a value).
+        public static bool IsItemSlot(int index)
+        {
+            return index >= ItemFirst && ItemFirst >= 0 && index < ItemFirst + ItemValues.MaxSlots;
+        }
 
         /// The default look's text before each value (author, 2026-10-14,
         /// T-0336: the default was "confusing without properly labelled
@@ -187,7 +203,7 @@ namespace ForestOverlay.Data
             new[] { "ShowSpot", "Spot " },
             new[] { "ShowRunDelta", "Delta " },
             new[] { "ShowLoadRemoved", "LRT " },
-            new[] { "ShowNextSplit", "Next " },
+            new[] { "ShowNextSplit", "Next split " },
             new[] { "ShowLastTime", "Last " },
         };
 
@@ -217,6 +233,7 @@ namespace ForestOverlay.Data
         public static bool Offered(int index, bool devBuild)
         {
             if (index < 0 || index >= All.Length) return false;
+            if (IsItemSlot(index)) return false;   // a tracked item has its own rows (Edit HUD > Values)
             if (devBuild) return true;
             string key = All[index].ConfigKey;
             for (int k = 0; k < DevOnlyKeys.Length; k++)
@@ -289,6 +306,15 @@ namespace ForestOverlay.Data
             return "Forest Overlay v" + version;
         }
 
+        /// With the practice file loaded the title ends in PRACTICE (author,
+        /// 2026-12-13, T-0739: rule 12's label from here on; the run file's
+        /// title has none).
+        public static string Title(string version, bool compact, bool practice)
+        {
+            string t = Title(version, compact);
+            return practice ? t + " " + Watermark.Practice : t;
+        }
+
         public static string Speed(float speed, bool compact)
         {
             return F(speed, 2);   // the number only (author, 2026-10-05: no units on a run screen)
@@ -322,6 +348,11 @@ namespace ForestOverlay.Data
         /// The short flag of a session with ModAPI loaded (T-0295; the
         /// author's word, 2026-10-10).
         public const string ModApiFlag = "ModAPI";
+
+        /// Run mode's NOT VALID line's length cap (T-0362: the game's
+        /// bottom-left cells once held it; the report and the bridge read it
+        /// still).
+        public const int MaxLineChars = 44;
 
         /// The practice marker: run mode's line when there is one (it names
         /// "ModAPI Detected" itself - said once, author 2026-10-11), else the

@@ -34,6 +34,7 @@ namespace ForestOverlay.Core
         private float _nextHudRefresh;
         private static readonly string TitleFull = HudLines.Title(OverlayPlugin.PluginVersion, false);
         private static readonly string TitleCompact = HudLines.Title(OverlayPlugin.PluginVersion, true);
+        private static readonly string TitlePractice = HudLines.Title(OverlayPlugin.PluginVersion, false, true);
 
         // Stutter watch. A module that takes longer than this in one Tick
         // is logged by name, at most once per interval per module, so a
@@ -229,9 +230,78 @@ namespace ForestOverlay.Core
                     Disable(m, "Initialise", ex);
                 }
             }
-            // Every module has registered its HUD profile settings by now.
+            // Every module has registered its HUD profile settings and keys by now.
+            try { StartFresh(); }
+            catch (Exception ex) { _ctx.Log.LogError("Fresh slate: not done - " + ex); }
             try { _hud.Widgets.LoadProfiles(); }
             catch (Exception ex) { _ctx.Log.LogError("HUD profile: not loaded - " + ex); }
+        }
+
+        private const string FreshSlateNotice = "New look: the HUD, timer and keys are back to their defaults.";
+
+        /// The fresh slate on upgrade (T-0756, Data/FreshSlate): once, an
+        /// install from before gets the default HUD profile (LoadProfiles
+        /// then puts every setting of it back) and the default keys; a new
+        /// install only gets the stamp.
+        private void StartFresh()
+        {
+            BepInEx.Configuration.ConfigEntry<int> stamp = _ctx.Config.Bind("General", "FreshSlate", 0,
+                "The look reset this install has had on an upgrade (set by the overlay; leave it).");
+            FreshSlate.Step step = FreshSlate.Decide(PracticePack.InstallExisted, stamp.Value);
+            if (step == FreshSlate.Step.Nothing) return;
+            if (step == FreshSlate.Step.Reset)
+            {
+                bool written;
+                string kept = _hud.Widgets.StartFresh(out written);
+                if (!written)
+                {
+                    _ctx.Log.LogWarning("Fresh slate: the default HUD profile could not be written - nothing reset; tried again next launch.");
+                    return;
+                }
+                int keys = ClearOrphanedKeys();
+                bool saveEach = _ctx.Config.SaveOnConfigSet;
+                _ctx.Config.SaveOnConfigSet = false;
+                try
+                {
+                    foreach (BepInEx.Configuration.ConfigEntryBase e in ((IDictionary<BepInEx.Configuration.ConfigDefinition, BepInEx.Configuration.ConfigEntryBase>)_ctx.Config).Values)
+                    {
+                        if (!FreshSlate.ResetsSection(e.Definition.Section) || Equals(e.BoxedValue, e.DefaultValue)) continue;
+                        e.BoxedValue = e.DefaultValue;
+                        keys++;
+                    }
+                }
+                finally { _ctx.Config.SaveOnConfigSet = saveEach; }
+                _ctx.Log.LogInfo("Fresh slate: the HUD, timer and finish screen back to the default look, " + keys + " key setting(s) back to default" +
+                                 (kept != null ? "; the old HUD profiles are in " + kept : "") + ".");
+                // One toast at a time: one already up (the practice file's
+                // version) keeps its place; the log has this one.
+                if (!_ctx.Notice.Active) _ctx.Notice.Show(FreshSlateNotice, 10f);
+            }
+            stamp.Value = FreshSlate.Current;   // saves the file (the keys with it)
+        }
+
+        /// Keys of the reset sections that nothing bound this launch (the
+        /// F5 / info keys bound after InitialiseAll, the practice file's
+        /// keys under Race or without it): BepInEx keeps them as orphans,
+        /// and dropping them makes their next Bind take the default.
+        /// BepInEx 5.4 keeps the list non-public: read by reflection, a
+        /// logged warning if it is ever gone. Returns how many were dropped.
+        private int ClearOrphanedKeys()
+        {
+            System.Reflection.PropertyInfo p = typeof(BepInEx.Configuration.ConfigFile).GetProperty("OrphanedEntries",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+            Dictionary<BepInEx.Configuration.ConfigDefinition, string> orphans =
+                p != null ? p.GetValue(_ctx.Config, null) as Dictionary<BepInEx.Configuration.ConfigDefinition, string> : null;
+            if (orphans == null)
+            {
+                _ctx.Log.LogWarning("Fresh slate: BepInEx's unbound config entries not found - keys bound later keep their value.");
+                return 0;
+            }
+            List<BepInEx.Configuration.ConfigDefinition> drop = new List<BepInEx.Configuration.ConfigDefinition>();
+            foreach (BepInEx.Configuration.ConfigDefinition d in orphans.Keys)
+                if (FreshSlate.ResetsSection(d.Section)) drop.Add(d);
+            for (int i = 0; i < drop.Count; i++) orphans.Remove(drop[i]);
+            return drop.Count;
         }
 
         private void Disable(OverlayModule m, string where, Exception ex)
@@ -535,7 +605,8 @@ namespace ForestOverlay.Core
         {
             if (!m.PanelOpen && !RunWindowAllowed())
             {
-                _ctx.Notice.Show("Run mode: press ESC first - during a run the window opens over the pause menu.", 6f);
+                // During a run the window opens over the pause menu (T-0761 form).
+                _ctx.Notice.ShowKey(Data.NoticeKind.NotDone, "WINDOW NOT OPENED", "pause first", "ESC", "Pause");
                 return;
             }
             m.PanelOpen = !m.PanelOpen;
@@ -561,7 +632,9 @@ namespace ForestOverlay.Core
             _hud.Begin();
             // The title, first in the column as in the pre-overhaul box (T-0018).
             _hud.Source = HudLines.PluginModule;
-            _hud.Pair(HudLines.TitleLabel, _hud.Compact ? TitleCompact : TitleFull);
+            // With the practice file the title is its label: shown whatever the switch (T-0739).
+            if (PracticePack.Loaded) _hud.PairAlways(HudLines.TitleLabel, TitlePractice);
+            else _hud.Pair(HudLines.TitleLabel, _hud.Compact ? TitleCompact : TitleFull);
             bool measure = MeasurePlan.PerModule(_measure, ForestOverlay.Game.AllocSeam.Counting);
             if (!measure) StallWatch.At(StallWatch.Hook.Hud, -1);   // hook-level only
             for (int i = 0; i < _modules.Count; i++)
@@ -577,6 +650,20 @@ namespace ForestOverlay.Core
             }
             _hud.Source = null;
             StallWatch.At(StallWatch.Hook.Update, -1);
+        }
+
+        // ------------------------------------------------------------------
+        /// The search menu's rows from every live module (T-0767): called
+        /// when the search opens, not per frame.
+        public void AddSearchEntries(ForestOverlay.Data.SearchIndex index)
+        {
+            for (int i = 0; i < _modules.Count; i++)
+            {
+                OverlayModule m = _modules[i];
+                if (!IsLive(m)) continue;
+                try { m.AddSearchEntries(index); }
+                catch (Exception ex) { Disable(m, "AddSearchEntries", ex); }
+            }
         }
 
         // ------------------------------------------------------------------
@@ -627,19 +714,6 @@ namespace ForestOverlay.Core
                 catch (Exception ex) { Disable(m, "DrawScreenAlways", ex); }
                 if (measure) CountHeap(i, heap0);
             }
-        }
-
-        /// Every module's Edit HUD rows (OverlayModule.DrawHudEditor), in order.
-        public float DrawHudEditors(float y, float w)
-        {
-            for (int i = 0; i < _modules.Count; i++)
-            {
-                OverlayModule m = _modules[i];
-                if (!IsLive(m)) continue;
-                try { y = m.DrawHudEditor(y, w); }
-                catch (Exception ex) { Disable(m, "DrawHudEditor", ex); }
-            }
-            return y;
         }
 
         /// Why a ticked HUD value shows nothing now (OverlayModule.HudLineIdle),

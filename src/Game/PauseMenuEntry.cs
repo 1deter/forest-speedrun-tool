@@ -45,6 +45,7 @@ namespace ForestOverlay.Game
         private readonly Action _open, _close, _leave;
         private readonly Func<bool> _shown, _textFocused;
         private readonly PauseBack _back = new PauseBack();
+        private readonly PauseEndGrace _grace = new PauseEndGrace();
         private readonly List<string> _names = new List<string>();
         private readonly List<float> _ys = new List<float>();
         private readonly List<float> _newYs = new List<float>();
@@ -111,6 +112,15 @@ namespace ForestOverlay.Game
         }
 
         // F2's pause ends: the list slides back (so the next pause does not open with it out) and the game unpauses.
+        // The pause menu went but the game's view is still Pause (time stopped, the blur on; a
+        // resolution change, tester run 40): the pause is ended as the game's own Esc would.
+        private void UnstickPause()
+        {
+            if (!MenuClose.PauseMenuOpen()) return;
+            MenuClose.TogglePause();
+            _log.LogInfo("PauseEntry: the pause menu went with the game still paused - unpaused it.");
+        }
+
         private void EndHotkeyPause(string by)
         {
             ListBackIfOurs();
@@ -196,35 +206,51 @@ namespace ForestOverlay.Game
             }
             if (_pause == null) return;
 
+            float now = Time.unscaledTime;
+            _grace.Screen(Screen.width, Screen.height, now);
             bool on = _pause.activeInHierarchy;
             if (!on)
             {
                 if (_menuWasOn)
                 {
+                    // A resolution change hides the menu for a moment: wait before acting on it (T-0755).
+                    if (!_grace.Settled(Time.frameCount, now)) return;
+                    _grace.On();
+                    if (_grace.ResizedWithin(now, 1f)) _log.LogInfo("PauseEntry: the pause menu stayed off after a resolution change.");
                     _menuWasOn = false;
                     if (_back.TakePausedByUs())
                     {
                         // F2's pause ended some other way (a cutscene, a death): the menu goes with it.
                         _back.Closed();
-                        _listWasOut = false;
                         _close();
-                        _log.LogInfo("PauseEntry: the pause ended under the menu - closed it.");
+                        if (MenuClose.PauseMenuOpen())
+                        {
+                            // The menu went but the game's pause did not (a resolution change, tester runs 39-40:
+                            // time stopped and the blur left on): F2's pause is ended as BACK would end it
+                            // (before the list flag is reset: it slides the list back only if it was ours).
+                            EndHotkeyPause("the pause menu went with the game still paused");
+                        }
+                        else _log.LogInfo("PauseEntry: the pause ended under the menu - closed it.");
+                        _listWasOut = false;
                     }
                     else if (_back.MenuClosed())
                     {
                         _close();
                         _log.LogInfo("PauseEntry: menu closed with the overlay open - the list comes back.");
                         ListBackIfOurs();
+                        UnstickPause();
                     }
                     else if (_back.ReopenPending)
                     {
                         _close();   // the window goes with the menu; the next open brings it back
+                        UnstickPause();
                     }
                     _pendingBack = false;
                     _closeBy = "Esc";
                 }
                 return;
             }
+            if (_grace.On() && _menuWasOn && _back.OverlayOpen) _log.LogInfo("PauseEntry: the pause menu came back after a moment - the window stays.");
             bool opening = !_menuWasOn;
             _menuWasOn = true;
 
@@ -286,6 +312,7 @@ namespace ForestOverlay.Game
             _hud = null; _pause = null; _panelMain = null; _panelOptions = null; _entry = null; _tween = null;
             _tried = false; _listWasOut = false; _pendingBack = false; _pendingLeave = false; _pendingLeaveShown = false; _pendingCloseShown = false;
             _back.Closed();
+            _grace.On();
         }
 
         private void Build()

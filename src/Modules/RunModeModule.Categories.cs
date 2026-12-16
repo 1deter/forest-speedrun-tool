@@ -152,7 +152,7 @@ namespace ForestOverlay.Modules
                          " (checked " + when + ")." + (changed.Length > 0 && Ctx.Run.Active ? " Changed: " + changed + " - from the next attempt." : "");
             Ctx.Log.LogInfo("Run mode: " + RunsBoard.CategoryCount(list.Count) + " from the site" + (changed.Length > 0 ? " (changed: " + changed + ")" : "") + ".");
             if (changed.Length > 0 && Ctx.Run.Active)
-                Ctx.Notice.Show("Run categories updated (" + changed + ") - they apply from the next attempt.", 6f);
+                Ctx.Notice.Show(NoticeKind.Happened, "CATEGORIES UPDATED", "from the next attempt");
             try { File.WriteAllText(Path.Combine(Ctx.ConfigDirectory, CategoriesFile), body, new UTF8Encoding(false)); }
             catch (Exception ex) { Ctx.Log.LogWarning("Run mode: categories not saved: " + ex.Message); }
         }

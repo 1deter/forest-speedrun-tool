@@ -585,7 +585,8 @@ namespace ForestOverlay.Modules
                 y = DrawValueChooser(y, cw);
             }
 
-            if (_runsTab != null) y = _runsTab.DrawUploadSection(y, cw);
+            // The upload and problem-report folds moved to Settings > General (T-0748); the held-reports offer stays.
+            if (_runsTab != null) y = _runsTab.DrawProblemOffer(y, cw);
 
             _pageH = y + 4f;
             // the open list (category, runner, LiveSplit) over everything, last (T-0512)

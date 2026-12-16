@@ -36,9 +36,9 @@ namespace ForestOverlay.Modules
 
         public override void LeaveMenuLevel()
         {
-            bool rules = _nav.RulesOpen;
+            bool rules = _nav.RulesOpen, warn = _nav.WarnOpen;
             if (_nav.Back(RowOfPicked()) && Ctx != null)
-                Ctx.Log.LogInfo("Runs tab: " + (rules ? "rules closed" : "back to the category list") + " (Esc).");
+                Ctx.Log.LogInfo("Runs tab: " + (warn ? "not-valid warning closed, no run" : rules ? "rules closed" : "back to the category list") + " (Esc).");
         }
 
         private void TabOpenedNav()
@@ -47,12 +47,20 @@ namespace ForestOverlay.Modules
             _lPoll = 0f;
         }
 
+        // A category clicked during a run: the row says why for a few seconds.
+        private const string RunIsOn = "A run is on, end it first";
+        private RunCategory _runOnCat;
+        private float _runOnUntil;
+
         private void OpenCategory(RunCategory c)
         {
             if (c == null || _runMode == null) return;
             if (!ReferenceEquals(c, _runMode.PickedCategory) && !_runMode.PickCategory(c))
             {
-                Ctx.Notice.Show("A run is on - end it to pick another category.", 4f);
+                // Answered on the clicked row, not with a notice (T-0761).
+                _runOnCat = c;
+                _runOnUntil = Time.unscaledTime + 4f;
+                Ctx.Log.LogInfo("Runs tab: " + c.Name + " not opened - a run is on.");
                 return;
             }
             _nav.OpenPage();
@@ -86,6 +94,14 @@ namespace ForestOverlay.Modules
         private void PlayNow(string how)
         {
             Ctx.Log.LogInfo("Runs tab: " + how + " pressed on " + _runMode.PickedCategory.Name + ".");
+            // Something already known would make the run not valid (T-0740):
+            // a box says so first; PLAY ANYWAY starts it. PLAY is never locked.
+            List<string> warn = _runMode.PlayWarnings();
+            if (warn.Count > 0)
+            {
+                OpenWarn(warn);
+                return;
+            }
             _runMode.StartRun();
         }
 
@@ -104,6 +120,12 @@ namespace ForestOverlay.Modules
             }
             KeyCode k = e.keyCode;
             bool enter = k == KeyCode.Return || k == KeyCode.KeypadEnter;
+            if (_nav.WarnOpen)
+            {
+                if (k == KeyCode.Backspace) { _nav.WarnOpen = false; Ctx.Log.LogInfo("Runs tab: not-valid warning closed, no run."); e.Use(); }
+                else if (enter) { if (WarnArmed) PlayAnyway("Enter"); e.Use(); }
+                return;
+            }
             if (_nav.RulesOpen)
             {
                 if (enter || k == KeyCode.Backspace) { _nav.RulesOpen = false; Ctx.Log.LogInfo("Runs tab: rules closed."); e.Use(); }
@@ -448,7 +470,9 @@ namespace ForestOverlay.Modules
             }
             int nameCol = r.Off ? CGrey : hot || kf ? CWhite : CDim;
             T(0f, y, nameW, LRow, r.Name, 16, TextAnchor.MiddleLeft, nameCol);
-            if (r.Tag.Length > 0) T(r.NameW + 12f, y + 1f, Math.Max(0f, nameW - r.NameW - 12f), LRow, r.Tag, 11, TextAnchor.MiddleLeft, CGrey);
+            if (ReferenceEquals(r.Cat, _runOnCat) && Time.unscaledTime < _runOnUntil)
+                T(r.NameW + 12f, y + 1f, Math.Max(0f, nameW - r.NameW - 12f), LRow, RunIsOn, 13, TextAnchor.MiddleLeft, CRed);
+            else if (r.Tag.Length > 0) T(r.NameW + 12f, y + 1f, Math.Max(0f, nameW - r.NameW - 12f), LRow, r.Tag, 11, TextAnchor.MiddleLeft, CGrey);
             T(xRec, y, _lwRecord, LRow, r.Record, 13, TextAnchor.MiddleLeft, r.Off ? CGrey : CDim);
             T(xBy, y, _lwBy, LRow, r.By, 13, TextAnchor.MiddleLeft, r.Off ? CGrey : CDim);
             bool none = r.Best == "NO RUN YET";
@@ -547,6 +571,129 @@ namespace ForestOverlay.Modules
             T(close.x + _escW + 12f, cy, _closeW, 26f, "CLOSE", 16, TextAnchor.MiddleLeft, Hover(close) ? CHover : CWhite);
             GUI.enabled = wasEnabled;
             if (closeClick || outside) { _nav.RulesOpen = false; Ctx.Log.LogInfo("Runs tab: rules closed."); }
+        }
+
+        // ------------------------------------------------------------------
+        // PLAY's warning box (author, 2026-12-13, T-0740; mock T-0712-hud
+        // rev 3, PLAY WITH A PROBLEM): the run will not be valid, each reason
+        // and what fixes it, BACK (Esc) at the left, PLAY ANYWAY at the right.
+        // The RULES panel's look; PLAY is never locked.
+        // ------------------------------------------------------------------
+        private const string WarnTitle = "THIS RUN WILL NOT BE VALID", PlayAnywayText = "PLAY ANYWAY";
+        private static readonly GUIContent BackText = new GUIContent("BACK");
+        private GUIContent[] _warnWhy = new GUIContent[0], _warnFix = new GUIContent[0];
+        private float[] _warnH = new float[0];
+        private float _warnIw = -1f, _warnK = -1f, _warnBackW, _warnPlayW;
+        private string _warnName = "";
+        private float _warnAt;
+        private static GUIStyle _warnFixStyle;
+
+        // Enter plays only once the box has been up a moment: a second press
+        // of the Enter that opened it does not skip it.
+        private bool WarnArmed { get { return Time.unscaledTime - _warnAt > 0.4f; } }
+
+        private void OpenWarn(List<string> flags)
+        {
+            _warnWhy = new GUIContent[flags.Count];
+            _warnFix = new GUIContent[flags.Count];
+            for (int i = 0; i < flags.Count; i++)
+            {
+                _warnWhy[i] = new GUIContent(NotValidWords.Detail(flags[i]));
+                _warnFix[i] = new GUIContent(NotValidWords.Fix(flags[i]));
+            }
+            RunCategory cat = _runMode.PickedCategory;
+            _warnName = cat != null ? (cat.Name ?? "").ToUpperInvariant() : "";
+            _warnIw = -1f;
+            _warnAt = Time.unscaledTime;
+            _nav.WarnOpen = true;
+            Ctx.Log.LogInfo("Runs tab: not-valid warning shown - " + string.Join("; ", flags.ToArray()) + ".");
+        }
+
+        private void PlayAnyway(string how)
+        {
+            _nav.WarnOpen = false;
+            Ctx.Log.LogInfo("Runs tab: PLAY ANYWAY (" + how + ") - the run starts not valid.");
+            _runMode.StartRun();
+        }
+
+        private void DrawWarnPanel(float w, float h)
+        {
+            if (_runMode.PickedCategory == null) { _nav.WarnOpen = false; return; }
+            float pw = Math.Min(620f, w - 40f), px = Mathf.Round((w - pw) / 2f), py = 64f;
+            float pad = 30f, iw = pw - pad * 2f, half = Mathf.Round(iw * 0.5f);
+            if (_warnFixStyle == null)
+            {
+                _warnFixStyle = UiKit.Style(UiText.Dim);
+                _warnFixStyle.alignment = TextAnchor.UpperRight;
+            }
+            if (_warnIw != iw || _warnK != WinPx.K)
+            {
+                _warnIw = iw; _warnK = WinPx.K;
+                _warnH = new float[_warnWhy.Length];
+                for (int i = 0; i < _warnWhy.Length; i++)
+                    _warnH[i] = Mathf.Max(UiText.Height(half - 12f, _warnWhy[i], UiText.Plain), UiText.Height(iw - half, _warnFix[i], _warnFixStyle));
+                _warnBackW = WinPx.CalcSize(St(16, TextAnchor.MiddleLeft, CWhite), BackText).x + 4f;
+                _warnPlayW = WidthOf(PlayAnywayText, St(17, TextAnchor.MiddleCenter, CAccent)) + 60f;
+            }
+            if (_escK != WinPx.K)
+            {
+                _escK = WinPx.K;
+                _escW = WinPx.CalcSize(St(11, TextAnchor.MiddleCenter, CDim), EscKey).x + 14f;
+                _closeW = WinPx.CalcSize(St(16, TextAnchor.MiddleLeft, CWhite), CloseText).x + 4f;
+            }
+            float ph = 26f + 28f + 20f + 16f;
+            for (int i = 0; i < _warnH.Length; i++) ph += _warnH[i] + 18f;
+            ph += 22f + 40f + 24f;
+
+            Rect panel = new Rect(px, py, pw, ph);
+            float ay = py + ph - 24f - 40f;
+            Rect back = new Rect(px + pad, ay + 7f, _escW + 12f + _warnBackW, 26f);
+            Rect play = new Rect(px + pw - pad - _warnPlayW, ay, _warnPlayW, 40f);
+            // As RULES: the first control under the pointer takes the click - BACK, PLAY ANYWAY,
+            // then the panel (swallows), then everything else (closes, no run).
+            bool wasEnabled = GUI.enabled;
+            GUI.enabled = true;
+            if (Repaint)
+            {
+                Fill(new Rect(0f, 0f, w, h), new Color(0f, 0f, 0f, 0.72f));
+                Fill(panel, new Color(0.031f, 0.031f, 0.031f, 1f));
+                float l = Ln;
+                Color edge = new Color(1f, 1f, 1f, 0.28f);
+                Fill(new Rect(panel.x, panel.y, panel.width, l), edge);
+                Fill(new Rect(panel.x, panel.yMax - l, panel.width, l), edge);
+                Fill(new Rect(panel.x, panel.y, l, panel.height), edge);
+                Fill(new Rect(panel.xMax - l, panel.y, l, panel.height), edge);
+            }
+            bool backClick = Click(back);
+            bool playClick = DrawPlayBox(play, PlayAnywayText, true, false);
+            Click(panel);   // swallows a click inside the panel
+            bool outside = Click(new Rect(0f, 0f, w, h));
+            float y = py + 26f;
+            T(px + pad, y, iw, 28f, WarnTitle, 20, TextAnchor.MiddleLeft, CRed);
+            y += 28f;
+            T(px + pad, y + 2f, iw, 16f, _warnName, 13, TextAnchor.MiddleLeft, CGrey);
+            y += 20f + 16f;
+            for (int i = 0; i < _warnWhy.Length; i++)
+            {
+                if (i > 0 && Repaint) Fill(new Rect(px + pad, y - 9f, iw, Ln), Rule);
+                UiText.Draw(px + pad, y, half - 12f, _warnWhy[i], UiText.Plain);
+                UiText.Draw(px + pad + half, y, iw - half, _warnFix[i], _warnFixStyle);
+                y += _warnH[i] + 18f;
+            }
+            // BACK with its key
+            if (Repaint)
+            {
+                float l = Ln;
+                Rect kb = new Rect(back.x, back.y + 4f, _escW, 18f);
+                Color kc = new Color(1f, 1f, 1f, 0.28f);
+                Fill(new Rect(kb.x, kb.y, kb.width, l), kc); Fill(new Rect(kb.x, kb.yMax - l, kb.width, l), kc);
+                Fill(new Rect(kb.x, kb.y, l, kb.height), kc); Fill(new Rect(kb.xMax - l, kb.y, l, kb.height), kc);
+            }
+            T(back.x, back.y + 4f, _escW, 18f, "ESC", 11, TextAnchor.MiddleCenter, CDim);
+            T(back.x + _escW + 12f, back.y, _warnBackW, 26f, "BACK", 16, TextAnchor.MiddleLeft, Hover(back) ? CHover : CWhite);
+            GUI.enabled = wasEnabled;
+            if (playClick) PlayAnyway("click");
+            else if (backClick || outside) { _nav.WarnOpen = false; Ctx.Log.LogInfo("Runs tab: not-valid warning closed, no run."); }
         }
     }
 }

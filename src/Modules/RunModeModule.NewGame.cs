@@ -95,7 +95,20 @@ namespace ForestOverlay.Modules
             if (!OfficialRunsAllowed) return;   // the practice file's own F7 acts then
             RunCategory cat = Picked;
             if (SpotStart.HasRunSpot(cat)) { StartSpotCategory("F7"); return; }   // T-0638
-            if (cat == null || !cat.StartsAsNewGame) return;
+            // A key that does nothing says why (T-0761, the notices mock).
+            if (cat == null)
+            {
+                Ctx.Log.LogInfo("Run mode: new game start (F7) refused - no category picked.");
+                if (_categories.Count == 0) Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, _fetchFailed ? NoticeRules.NoCategoriesOffline : NoticeRules.NoCategories);
+                else NotStarted("no category");
+                return;
+            }
+            if (!cat.StartsAsNewGame)
+            {
+                Ctx.Log.LogInfo("Run mode: new game start (F7) refused - " + NewGamePick.NoNewGame);
+                NotStarted(NewGamePick.NoNewGame);
+                return;
+            }
             StartNewGame("F7");
         }
 
@@ -193,11 +206,23 @@ namespace ForestOverlay.Modules
         /// An attempt is open (Start reads Reset; the comparison is locked).
         public bool AttemptOpen { get { return _attemptOpen; } }
 
-        /// Run mode is on (an attempt may or may not be open).
-        public bool RunModeOn { get { return Ctx.Run.Active; } }
-
         /// The category id a run was last started under ("" none).
         public string LastPlayedId { get { return _lastPlayedCfg != null ? _lastPlayedCfg.Value : ""; } }
+
+        /// What would make the picked category's run not valid before it
+        /// starts (T-0740): ModAPI, other mods, the Dev build's test bridge
+        /// where the category locks it, a game cheat on now (the attempt's
+        /// watch reads the same fields once a second). PLAY opens a warning
+        /// box for these.
+        public List<string> PlayWarnings()
+        {
+            RunCategory cat = Picked;
+            bool bridge = Ctx.TestBridge != null && Ctx.TestBridge.Enabled && (cat ?? new RunCategory()).IsLocked("bridge");
+            List<string> cheats = new List<string>();
+            try { RunIntegrity.ReadCheats(cheats, RunIntegrity.IsCreative()); }
+            catch (Exception ex) { Ctx.Log.LogWarning("Run mode: the game's cheats were not read for PLAY's warning: " + ex.Message); }
+            return NotValidWords.BeforeRun(Ctx.Practice.ModApi, Ctx.Practice.Mods, bridge, cheats);
+        }
 
         /// The Start / Reset click: a new game for a new-game category.
         public void StartRun()
@@ -301,6 +326,19 @@ namespace ForestOverlay.Modules
         /// Null when the load began, else why it did not (the bridge answers with it).
         private string StartNewGame(string how) { return StartNewGame(how, "", ""); }
 
+        /// RUN NOT STARTED and its cause, short; a key when it goes straight
+        /// to the fix (T-0761: every cause keeps what to do).
+        private void NotStarted(string cause)
+        {
+            NoticeRules.Go go;
+            string why = NoticeRules.RunNotStartedWhy(cause, out go);
+            if (go == NoticeRules.Go.Updates)
+                Ctx.Notice.ShowGo(NoticeKind.NotDone, NoticeRules.RunNotStarted, why, UpdateModule.TabId, "Updates");
+            else if (go == NoticeRules.Go.Runs)
+                Ctx.Notice.ShowGo(NoticeKind.NotDone, NoticeRules.RunNotStarted, why, Ctx.RunsTabOwner != null ? Ctx.RunsTabOwner.Id : RunsTabModule.TabId, "Runs");
+            else Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, why);
+        }
+
         /// `useDifficulty` / `useSpawn` ("" = the category's pick): this start only, never saved (the bridge).
         private string StartNewGame(string how, string useDifficulty, string useSpawn)
         {
@@ -308,6 +346,7 @@ namespace ForestOverlay.Modules
             if (!OfficialRunsAllowed)
             {
                 Ctx.Log.LogInfo("Run mode: new game start refused - the practice pack is loaded.");
+                if (how != "bridge") Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.PracticeLoaded);
                 return "refused: the practice file is loaded (no official run)";
             }
             _ngDirty = true;
@@ -319,16 +358,20 @@ namespace ForestOverlay.Modules
             if (why != null)
             {
                 Ctx.Log.LogInfo("Run mode: new game start (" + how + ") refused - " + why);
-                Ctx.Notice.Show("Run not started - " + why, 5f);
+                NotStarted(why);
                 return "refused: " + why;
             }
             if (Ctx.RunStart == null)
             {
                 Ctx.Log.LogWarning("Run start error: no run start (its set-up failed at load; see the lines then).");
-                Ctx.Notice.Show("Run not started - run starts did not set up in this game. Restart the game; if it stays, tell the author.", 7f);
+                Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.RestartTheGame);
                 return "refused: run starts did not set up in this game";
             }
-            if (Ctx.RunStart.Busy || _spotStarting || _spotFetching) return "refused: a start is already running";
+            if (Ctx.RunStart.Busy || _spotStarting || _spotFetching)
+            {
+                if (how != "bridge") Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.AnotherStart);
+                return "refused: a start is already running";
+            }
 
             string menu = MenuClose.IfOpen();
             if (menu.Length > 0) Ctx.Log.LogInfo("Run mode: " + menu + ".");
@@ -364,7 +407,7 @@ namespace ForestOverlay.Modules
                 _newGame = null;
                 Ctx.Log.LogWarning("Run mode: the new game did not start - no attempt: " + error);
                 if (Ctx.Run.Active) Ctx.Run.End("the new game did not start: " + error);
-                Ctx.Notice.Show("Run not started - " + error + ".", 7f);
+                NotStarted(error);
                 return;
             }
             _startHash = preset.Hash;

@@ -65,13 +65,11 @@ namespace ForestOverlay.Core
         float DrawToggles(float y, float w);
     }
 
-    /// The Inventory tab's gameplay mods (InventoryToolsModule, Practice
-    /// kind, T-0474): logs in the inventory, item caps, fast building. Null
-    /// without the practice file, where the tab is the list alone.
+    /// The inventory tools' HUD value (InventoryToolsModule, Practice kind,
+    /// T-0474): logs in the inventory. Null without the practice file. The
+    /// tools' own tab is that module's (T-0752: the run file has no Inventory tab).
     public interface IInventoryTools
     {
-        /// The rows above the item list from `y` across the tab width; returns the y below.
-        float DrawTools(float y, float tabW);
         /// The Logs HUD value ("3 / 5"), or null when logs are not stored.
         string LogsHud { get; }
     }

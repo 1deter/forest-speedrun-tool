@@ -283,6 +283,26 @@ concept before changing its feature. Where the code lives:
   **route fingerprint**, so moving a zone retires old times instead of
   letting them compete. Lines are cleared when the current entry is a plain
   spot or another segment.
+- **The live delta** (`Data/LiveDelta`, T-0745, idea I-0083; tested on
+  synthetic paths): ahead or behind right now, from where the runner is on
+  the comparison's recorded path. The position is projected on the line
+  through its 30 Hz samples, searched only within 3 s behind / 8 s ahead
+  of the last match (widened 2 s per second off the path) with a cost on
+  straying further, so a loop or a backtrack never jumps to another pass;
+  a line across the comparison's own teleport is not matched along. A dash (`LiveDelta.NoValue`, T-0758)
+  past 10 m off the path (back within 8 m). A jump of 25 m in a frame (a
+  teleport, a cave, a restore) searches the current split's stretch
+  afresh; the run's start, each split and a checkpoint restore anchor it
+  at the comparison's time there (`RunTimerModule.AnchorDelta`). Shown
+  smoothed (0.35 s), 4 times a second, one decimal, in the current split's
+  delta cell (`[Splits] LiveDelta`, on; off = LiveSplit's running delta)
+  and as the HUD's Live delta value (`ShowRunDelta`, placed freely in Edit
+  HUD; its own switch). Both only when the splits compare against that
+  recording (`LiveDelta.Fits`: personal best, last run, a runner's run);
+  best segments, the average, a LiveSplit file and a board row have no
+  live delta (the cell keeps LiveSplit's running delta, the toggle is
+  greyed with the reason under it). Always one decimal, whatever Delta
+  decimals says. No allocation per frame (tested).
 - **Loads and memory** (Settings > Loads and savestates via `SavestateModule.DrawOptions`; the census in Developer via `DrawCensus`): `Game/LoadWatcher`
   sees every load by `Scene.FinishGameLoad`; 1.5 s later `Game/MemoryCensus`
   logs the heap, destroyed Unity objects still reachable from statics (per
@@ -309,7 +329,7 @@ concept before changing its feature. Where the code lives:
   at 30 000 dots (a notice says so).
 - **Tabs know when they are showing**: `OverlayModule.TabShowing` (the main
   window open on this tab). `PanelOpen` is only for a module's OWN window
-  and is never set for a tab - the Inventory tab refreshed behind it and
+  and is never set for a tab - the old Inventory tab refreshed behind it and
   opened empty (fixed v0.22.7).
 - **The one window is a fullscreen menu** (T-0622; decisions.md *The
   fullscreen menu as built*, *The Runs tab in the fullscreen menu*): in

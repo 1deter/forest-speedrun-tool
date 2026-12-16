@@ -54,8 +54,7 @@ namespace ForestOverlay.Game
         private static int[] _ids = new int[0];
         private static string[] _names = new string[0];
         private static Func<int, bool> _button, _negative;
-        private static Func<int, float> _axisRaw;
-        private static MethodInfo _mButton, _mNegative, _mAxis;
+        private static MethodInfo _mButton, _mNegative;
         private static FieldInfo _playerField;
         private static object _boundPlayer;
         private static float _nextTry;
@@ -64,12 +63,10 @@ namespace ForestOverlay.Game
         public static bool Ready { get { return Table != null && _mButton != null; } }
 
         /// While the replay camera plays a run with recorded keys (T-0344):
-        /// asked first by Held - the run's (action, sign) held at the
-        /// playhead, false for an action the run did not record - so the
-        /// input overlay shows the replay. Null otherwise.
+        /// asked first by HeldAll - the run's (action, sign) held at the
+        /// playhead, false for an action the run did not record. Null otherwise.
+        /// (The input overlay reads raw keys now, T-0746, and no longer shows it.)
         public static Func<int, int, bool> ReplayHeld;
-
-        public static bool ReplayActive { get { return ReplayHeld != null; } }
 
         /// Builds the table once Rewired has its data; tried again every few
         /// seconds until it works. Cheap when done.
@@ -113,9 +110,8 @@ namespace ForestOverlay.Game
             Type player = _playerField.FieldType;
             _mButton = player.GetMethod("GetButton", new[] { typeof(int) });
             _mNegative = player.GetMethod("GetNegativeButton", new[] { typeof(int) });
-            _mAxis = player.GetMethod("GetAxisRaw", new[] { typeof(int) });
             Type reInput = player.Assembly.GetType("Rewired.ReInput", false);
-            if (_mButton == null || _mNegative == null || _mAxis == null || reInput == null) { Status = "Rewired changed"; return; }
+            if (_mButton == null || _mNegative == null || reInput == null) { Status = "Rewired changed"; return; }
 
             object mapping = GetStatic(reInput, "mapping");
             IEnumerable actions = mapping != null ? Get(mapping, "Actions") as IEnumerable : null;
@@ -200,25 +196,8 @@ namespace ForestOverlay.Game
                 _boundPlayer = p;
                 _button = (Func<int, bool>)Delegate.CreateDelegate(typeof(Func<int, bool>), p, _mButton);
                 _negative = (Func<int, bool>)Delegate.CreateDelegate(typeof(Func<int, bool>), p, _mNegative);
-                _axisRaw = (Func<int, float>)Delegate.CreateDelegate(typeof(Func<int, float>), p, _mAxis);
             }
             return true;
-        }
-
-        /// Is the action held now, at `sign` (+1 a button or an axis's positive
-        /// end, -1 its negative end)? A replay wins, a blocked start reads false,
-        /// otherwise the real hands or the bridge's injected input. No allocation.
-        public static bool Held(int action, int sign)
-        {
-            if (action < 0 || action >= _names.Length) return false;
-            if (ReplayHeld != null) return ReplayHeld(action, sign);
-            IOtherInput other = Other;
-            OtherInputMode mode = other != null ? other.Mode : OtherInputMode.None;
-            if (mode == OtherInputMode.Blocking) return false;
-            string name = _names[action];
-            if (mode == OtherInputMode.Replacing) return other.Held(name, sign);
-            if (BindPlayer() && (sign > 0 ? _button(_ids[action]) : _negative(_ids[action]))) return true;
-            return mode == OtherInputMode.Adding && other.Held(name, sign);
         }
 
         /// Held for many (action, sign) pairs at once (the recorder's
@@ -245,21 +224,6 @@ namespace ForestOverlay.Game
                 if (bound && (sign > 0 ? _button(_ids[action]) : _negative(_ids[action]))) { into[i] = true; continue; }
                 into[i] = mode == OtherInputMode.Adding && other.Held(name, sign);
             }
-        }
-
-        /// An axis action by name ("Mouse X"), the same numbers as Unity's in play;
-        /// a replay's value while one runs. NaN when the action is not there.
-        public static float Axis(string name)
-        {
-            if (ReplayHeld != null) return 0f;   // a replay has no mouse track here: the box keeps still
-            IOtherInput other = Other;
-            OtherInputMode mode = other != null ? other.Mode : OtherInputMode.None;
-            if (mode == OtherInputMode.Blocking) return 0f;
-            if (mode == OtherInputMode.Replacing) return other.Axis(name);
-            if (Table == null) return float.NaN;
-            int action = Table.IndexOf(name);
-            if (action < 0 || !BindPlayer()) return float.NaN;
-            return _axisRaw(_ids[action]);
         }
     }
 }

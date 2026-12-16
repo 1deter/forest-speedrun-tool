@@ -38,8 +38,6 @@ namespace ForestOverlay.Modules
 
         private static string SpotKey(RunCategory c) { return c.Spot + "|" + c.Version + "|" + c.StartHash; }
 
-        private bool PickedIsSpot { get { return SpotStart.HasRunSpot(Picked); } }
-
         private string SpotCachePath(RunCategory c)
         {
             return Path.Combine(Path.Combine(Ctx.ConfigDirectory, "run-starts"), SpotStart.CacheName(c));
@@ -53,16 +51,21 @@ namespace ForestOverlay.Modules
             if (!OfficialRunsAllowed)
             {
                 Ctx.Log.LogInfo("Run mode: run spot start refused - the practice pack is loaded.");
+                if (how != "bridge") Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.PracticeLoaded);
                 return "refused: the practice file is loaded (no official run)";
             }
             if (!SpotStart.HasRunSpot(cat)) return "refused: the category has no official run spot";
             if (Ctx.RunStart == null)
             {
                 Ctx.Log.LogWarning("Run start error: no run start (its set-up failed at load; see the lines then).");
-                Ctx.Notice.Show("Run not started - run starts did not set up in this game. Restart the game; if it stays, tell the author.", 7f);
+                Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.RestartTheGame);
                 return "refused: run starts did not set up in this game";
             }
-            if (Ctx.RunStart.Busy || _spotStarting || _spotFetching) return "refused: a start is already running";
+            if (Ctx.RunStart.Busy || _spotStarting || _spotFetching)
+            {
+                if (how != "bridge") Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.AnotherStart);
+                return "refused: a start is already running";
+            }
 
             string head = "Run mode: run spot start (" + how + ") - " + cat.Name + " v" + cat.Version + ", spot " + cat.Spot + ", start state " + cat.StartHash;
             // Read from the site this session (this version): the kept copy is that answer - no request.
@@ -152,10 +155,10 @@ namespace ForestOverlay.Modules
                 return;
             }
             Ctx.Log.LogWarning("Run mode: run spot start (" + how + ") - no official save: " + why + "; kept copy: " + keptWhy + ".");
-            string shown = siteError == null ? why
-                : _upload == null || string.IsNullOrEmpty(_upload.SiteUrl) ? "no site address is set (Settings) and this PC has no copy of the category's save"
-                : "the site could not be read (" + siteError + "), and this PC has no copy of the category's save";
-            Ctx.Notice.Show("Run not started - " + shown + ".", 7f);
+            bool noAddress = _upload == null || string.IsNullOrEmpty(_upload.SiteUrl);
+            if (siteError == null) NotStarted(why);
+            else if (noAddress) Ctx.Notice.ShowGo(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.NoSpotSave(true, false), SettingsModule.TabId, "Settings");
+            else Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.NoSpotSave(false, true));
         }
 
         private void LoadSpot(RunCategory cat, Segment seg, RunPreset preset)
@@ -163,7 +166,7 @@ namespace ForestOverlay.Modules
             if (Ctx.RunStart == null || Ctx.RunStart.Busy || _spotStarting)
             {
                 Ctx.Log.LogInfo("Run mode: run spot start - " + cat.Name + " not loaded: another start is already running.");
-                Ctx.Notice.Show("Run not started - another start is already running.", 5f);
+                Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.AnotherStart);
                 return;
             }
             // The pick may have moved while the site answered: start what was asked.
@@ -187,7 +190,7 @@ namespace ForestOverlay.Modules
                                 ") and the run ends on the event " + cat.EndEvent + ".");
                 if (seg.Start.Kind == TriggerKind.Event && seg.Start.EventName == TriggerParser.FirstInput) PrimeFirstInput();
             }
-            else Ctx.Notice.Show("Run not started - " + error + ".", 7f);
+            else NotStarted(error);
             SpotRunReady(seg, preset, error);
         }
 

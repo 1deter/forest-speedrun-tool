@@ -43,6 +43,10 @@ namespace ForestOverlay.Core
         public static Color AccentHover { get; private set; }
         public static Color OnAccent { get; private set; }
         public static Color Warn { get; private set; }
+        /// The HUD's grey for headings and labels drawn over the scene: about
+        /// 4.5:1 on the panel's backdrop over bright foliage, where the
+        /// window's dim grey measured 2.7-3.4:1 (ux runs 25-28, finding 1).
+        public static readonly Color HudDim = new Color(0.72f, 0.72f, 0.72f, 1f);
         private static Color _buttonBorder, _buttonHoverBorder, _field, _widget, _widgetBorder, _tipBg, _tipBorder;
 
         public static UiPalette Palette { get; private set; }

@@ -93,7 +93,7 @@ Paths: `src/Modules/SavestateModule.cs` `src/Game/SavestateBridge.cs` `src/Game/
 
 ### Timed runs
 
-Paths: `src/Modules/PracticeRunModule*.cs` `src/Modules/RunTimerModule*.cs` `src/Modules/RunResultsModule.cs` `src/Core/{IRunTimerListener,SplitStyles}.cs` `src/Modules/{RunUploadModule,TimerModule,CategoryBoardClient,OwnRunsReader}.cs` `src/Game/{ActionRecorder,AnimReader,ArmsReplica,BuildWatch,GameEvents,ItemCounter,ItemCounts,LatePass,PlayerStateReader,ReplayDraw,RibbonMesh,RunnerIdentity,WorldEvents}.cs` `src/Data/{AnimTrack,ArmCause,AttemptFormat,AttemptStore,BusEvents,ClockText,EndgameEvents,EventNames,FirstInputGate,InputTracks,LineBuffer,LoadTimes,LssAutoSplit,LssFile,ReplayCamera,CheckpointMarks,MarkLabels,ItemSnapshot,ItemWords,ExtraLines,ReplayLabels,ReplayMarks,ReplayStats,ReplayValues,RestartHold,RibbonPath,RunHistory,RunLineRules,RunRecorder,RunResults,RunTimer,RunTiming,BoardComparison,CategoryBoard,OwnRunData,RunsBoard,CategoryList,TableColumns,SiteBoard,SiteProtocol,SiteSpots,SpeedGraph,SpeedRamp,SplitSequence,SplitTable,TimerText}.cs`
+Paths: `src/Modules/PracticeRunModule*.cs` `src/Modules/RunTimerModule*.cs` `src/Modules/RunResultsModule.cs` `src/Core/{IRunTimerListener,SplitStyles}.cs` `src/Modules/{RunUploadModule,TimerModule,CategoryBoardClient,OwnRunsReader}.cs` `src/Game/{ActionRecorder,AnimReader,ArmsReplica,BuildWatch,GameEvents,ItemCounter,ItemCounts,LatePass,PlayerStateReader,ReplayDraw,RibbonMesh,RunnerIdentity,WorldEvents}.cs` `src/Data/{AnimTrack,ArmCause,AttemptFormat,AttemptStore,BusEvents,ClockText,EndgameEvents,EventNames,FirstInputGate,InputTracks,LineBuffer,LoadTimes,LssAutoSplit,LssFile,ReplayCamera,CheckpointMarks,MarkLabels,ItemSnapshot,ItemWords,ExtraLines,ReplayLabels,ReplayMarks,ReplayStats,ReplayValues,RestartHold,RibbonPath,RunHistory,RunLineRules,RunRecorder,RunResults,RunTimer,RunTiming,BoardComparison,CategoryBoard,OwnRunData,RunsBoard,CategoryList,TableColumns,SiteBoard,SiteProtocol,SiteSpots,SpeedGraph,SpeedRamp,SplitSequence,SplitTable,TimerLayout,TimerText,LiveDelta}.cs`
 
 Segments, checkpoints, splits, ghosts, run lines, replays, results,
 LiveSplit, uploads.
@@ -138,7 +138,7 @@ sharing and website spots, the gameplay mods ("ON NOW").
 
 ### Run mode
 
-Paths: `src/Modules/RunModeModule*.cs` `src/Modules/RunsTabModule*.cs` `src/Modules/RunUploadModule.Attempts.cs` `src/Core/{RunMode,IRunStart}.cs` `src/Game/{AuditWatch,ClipWatch,ExternalModWatch,MoveWatch,RunIntegrity,GameSave,RunReset,RunStartLoad,NewGameStart,SpeedRead}.cs` `src/Data/{SpeedCheck,SpotStart,RunPreset,PlaneSites,NewGamePick,PresetServe,AttemptChain,AttemptOwners,ExternalMods,MoveDetector,PlatformPatches,RunAudit,RunCategory,RunReport,RunStartCheck,SentAttempts,SpawnMap,RunsTabLines,RunMarks}.cs` `tools/RedTeamProbe/` `tools/ParitySampler/` `scripts/parity-side.py` `scripts/parity-drive.py` `scripts/parity-compare.py` `docs/run-mode.md` `src/Modules/RunUploadModule.Hold.cs`
+Paths: `src/Modules/RunModeModule*.cs` `src/Modules/RunsTabModule*.cs` `src/Modules/RunUploadModule.Attempts.cs` `src/Core/{RunMode,IRunStart}.cs` `src/Game/{AuditWatch,ClipWatch,ExternalModWatch,MoveWatch,RunIntegrity,GameSave,RunReset,RunStartLoad,NewGameStart,SpeedRead}.cs` `src/Data/{SpeedCheck,SpotStart,RunPreset,PlaneSites,NewGamePick,PresetServe,AttemptChain,AttemptOwners,ExternalMods,MoveDetector,PlatformPatches,RunAudit,RunCategory,RunReport,RunStartCheck,SentAttempts,SpawnMap,RunsTabLines,RunMarks,NotValidWords}.cs` `tools/RedTeamProbe/` `tools/ParitySampler/` `scripts/parity-side.py` `scripts/parity-drive.py` `scripts/parity-compare.py` `docs/run-mode.md` `src/Modules/RunUploadModule.Hold.cs`
 
 - Verification **A**: MoveDetector (36 + 21 physics), RunAudit,
   RunCategory, RunReport, AttemptChain, SpeedCheck; the e2e `runmode`
@@ -162,7 +162,7 @@ Paths: `src/Modules/RunModeModule*.cs` `src/Modules/RunsTabModule*.cs` `src/Modu
 
 ### Information tabs
 
-Paths: `src/Modules/{CollectiblesModule,InventoryModule,InventoryToolsModule,MapModule,RunInfoModule}.cs` `src/Game/{AslValues,DrawingsReader,InventoryReader,MapRelief,NatureGuideReader,PassengerReader,PlaneSite,SurvivalBookReader}.cs` `src/Data/{CollectionList,HudLines,HundredPercent,InventoryFilter,MapView,ReliefImage,Watermark}.cs` `collectibles/` `src/Assets/` `scripts/bake-spawn-map.py`
+Paths: `src/Modules/{CollectiblesModule,InventoryModule,InventoryToolsModule,MapModule,RunInfoModule}.cs` `src/Game/{AslValues,RestoreClock,DrawingsReader,InventoryReader,MapRelief,NatureGuideReader,PassengerReader,PlaneSite,SurvivalBookReader}.cs` `src/Data/{CollectionList,HudLines,ItemSearch,ItemValues,HundredLayout,HundredFit,HundredPercent,HundredTimerLines,PickupNotice,RollingNumber,MapView,ReliefImage,Watermark}.cs` `src/Core/RollDraw.cs` `collectibles/` `src/Assets/` `scripts/bake-spawn-map.py`
 
 HUD readouts, inventory, the 100% checklist, nature guide, To Do list,
 the Map tab.
@@ -181,7 +181,7 @@ the Map tab.
 
 ### Plugin core and UI
 
-Paths: `src/Plugin.cs` `src/CLAUDE.md` `tests/CLAUDE.md` `src/Core/{BepLog,CrispText,CursorController,HotkeyMap,HudBuilder,HudLineTips,HudSettings,HudWidgets,HudWidgets.Profiles,HudWidgets.Snap,IRunTimer,Lifecycle,ModuleContext,ModuleHost,ModuleProfile,ModuleServices,NetworkSwitches,Notice,TitleLineView,OverlayModule,IModulePack,PracticePack,UiKit,UiText,UiFont,WinPx,Dropdown,FlatBar,KeyList,HoldRing,GameWindow,Chevron,Icons,CubeIcon}.cs` `src/Practice/` `src/Data/PracticePackRules.cs` `practice/` `src/Modules/{MainWindowModule,MainWindowModule.Modes,MainWindowModule.Menu,SettingsModule,InputOverlayModule,GameControlsModule,DisplayModeModule,OptionMenusModule}.cs` `src/Game/{FastField,ActionReaders,InputReroute,ExtraBindingMaps,GameActions,GameBridge,GameInput,GameMessageLines,PauseMenuEntry,MenuShield,PlayerRef,TitleBuildLabel,DisplayModeOption,OptionMenus}.cs` `src/Data/{IDataLog,FolderStamp,ExtraBindings,KeyText,KeyGroups,HudTrend,HudLayout,ActionFunctions,DropdownMath,InputActions,InputLayout,HudProfile,HudGate,TitleLine,ProfileUnits,HudSnap,WindowRects,MenuFrame,PageGrouping,TextMemo,TextOutline,TrailClip,CometPath,UiPalette,UiScale,GameLinesState,PauseBack,ClickShield,PauseMenuLayout,FuzzyFind,SearchRank,SearchLabels,UiMode,KeyNames,KeyListLayout,PanelPlace,HoldGuard,RingPixels,DropdownFilter,HotkeyGate,DisplayModes,OptionRows,ChevronImage,IconImage,CubeImage}.cs` `ForestOverlay.csproj` `src/Data/ForestOverlay.Data.csproj`
+Paths: `src/Plugin.cs` `src/CLAUDE.md` `tests/CLAUDE.md` `src/Core/{MenuRows,BepLog,CrispText,CursorController,HotkeyMap,HudBuilder,HudLineTips,HudSettings,HudWidgets,HudWidgets.Items,HudWidgets.Pages,HudWidgets.Profiles,HudWidgets.Snap,EditRows,IHudElement,IRunTimer,Lifecycle,ModuleContext,ModuleHost,ModuleProfile,ModuleServices,NetworkSwitches,Notice,NoticeView,TitleLineView,OverlayModule,IModulePack,PracticePack,UiKit,UiText,UiFont,WinPx,Dropdown,FlatBar,KeyList,HoldRing,GameWindow,Chevron,Icons,CubeIcon}.cs` `src/Practice/` `src/Data/PracticePackRules.cs` `practice/` `src/Modules/{SettingsModule.Pages,MainWindowModule,MainWindowModule.Modes,MainWindowModule.Menu,SettingsModule,InputOverlayModule,GameControlsModule,DisplayModeModule,OptionMenusModule}.cs` `src/Game/{FastField,InputReroute,ExtraBindingMaps,GameActions,GameBridge,GameInput,PauseMenuEntry,MenuShield,PlayerRef,TitleBuildLabel,DisplayModeOption,OptionMenus}.cs` `src/Data/{SearchIndex,FreshSlate,PlacedRow,FreeTimer,PauseEndGrace,SettingsPages,IDataLog,FolderStamp,ExtraBindings,KeyText,KeyGroups,HudTrend,HudLayout,EditHudLayout,DropdownMath,InputActions,InputLayout,KeyBlock,HudProfile,HudGate,TitleLine,ProfileUnits,HudSnap,WindowRects,MenuFrame,PageGrouping,TextMemo,TextOutline,TrailClip,CometPath,UiPalette,UiScale,PauseBack,ClickShield,PauseMenuLayout,FuzzyFind,SearchRank,SearchLabels,UiMode,KeyNames,KeyListLayout,PanelPlace,HoldGuard,RingPixels,DropdownFilter,HotkeyGate,DisplayModes,OptionRows,ChevronImage,IconImage,CubeImage}.cs` `ForestOverlay.csproj` `src/Data/ForestOverlay.Data.csproj` `src/Data/{NoticeRules,NoticeStack}.cs`
 
 The module host, window and tabs, hotkeys, cursor, input block, HUD
 builder, notice, settings, the reflection helpers.
@@ -207,6 +207,7 @@ builder, notice, settings, the reflection helpers.
   in game (v0.24.378..379, 2026-10-21), T-0447 and T-0357 (key
   labels 15 pt) in v0.24.380..381; grades unchanged.
 - Re-graded 2026-11-30 (weekly cleanup): Legibility A -> B: `InputOverlayModule.cs` is 1,314 lines (over 1,000). Since 2026-10-21: the one-time send question dialog (T-0498), the restart hold (T-0497, T-0502), the live connection's guard (T-0490) - released, not confirmed; the simpler HUD and window are planned (T-0482).
+- Re-graded 2026-12-16 (T-0767): the search menu's rows moved to `Data/SearchIndex` (tested) with a module hook (`OverlayModule.AddSearchEntries`, none yet); no change a runner sees. Grades unchanged.
 
 ### Performance and loads
 
@@ -300,7 +301,7 @@ Paths: `src/Modules/{BridgeModule,PracticeBridgeModule,LiveLinkModule,ProblemRep
 
 ### Release and updater
 
-Paths: `src/Core/{UpdateChecker,UpdaterInstaller,WebRequest}.cs` `src/Game/ModApi.cs` `src/Modules/UpdateModule.cs` `src/Data/{ReleaseHashes,ReleaseJson,ProfileSwitch,ShippedData,UpdateStaging}.cs` `patcher/` `site/ForestSite/wwwroot/install.ps1` `scripts/{bump.py,deploy.ps1,promote.py}` `.github/workflows/build.yml` `CHANGELOG.md` `docs/areas/release.md`
+Paths: `src/Core/{UpdateChecker,UpdaterInstaller,WebRequest}.cs` `src/Game/ModApi.cs` `src/Modules/UpdateModule.cs` `src/Data/{ReleaseHashes,ReleaseJson,ProfileSwitch,ShippedData,UpdateStaging,UpdateView,ChangeLines}.cs` `patcher/` `site/ForestSite/wwwroot/install.ps1` `scripts/{bump.py,deploy.ps1,promote.py}` `.github/workflows/build.yml` `CHANGELOG.md` `docs/areas/release.md`
 
 - Verification **A**: ReleaseJson (16), UpdateStaging (8), `test_bump.py`;
   `lint.py` versions + the pre-push tag check; CI attaches the DLL; the

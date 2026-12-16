@@ -97,7 +97,7 @@ namespace ForestOverlay.Modules
             if (!ended)
             {
                 HoldBodyStill();
-                if (!Ctx.Notice.Active) Ctx.Notice.Pin(HoldLine);
+                if (!Ctx.Notice.Showing(HoldLine)) Ctx.Notice.Pin(HoldLine);
                 return;
             }
             if (_bodyHeld) { _bodyHeld = false; Ctx.Bridge.ReleaseBody(); }
