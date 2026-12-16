@@ -119,6 +119,7 @@
   <button data-s="zsw">ZONE EDITOR: NEXT ZONE</button>
   <button data-s="zsm">NEXT ZONE: MANY ZONES</button>
   <button data-s="rp">REPLAY</button>
+  <button data-s="rn">REPLAY: KEY ROW OFF</button>
   <button data-s="ra">REPLAY: ACTIONS ON, FIVE MOUSE BUTTONS</button>
   <button data-s="rc">REPLAY: CURSOR</button>
   <button data-s="zA">NEXT ZONE: IDEA A</button><button data-s="zB">IDEA B</button><button data-s="zC">IDEA C</button><button data-s="zD">IDEA D</button>
@@ -139,6 +140,7 @@ var N={
  zsm:"A spot with many zones: the box holds five rows at most, in their order, and moves with the pick. With more than five zones the box gains a slim strip above and below its rows; a chevron shows in a strip when more zones lie that way, clear of the names.",
  zno:"A mode that cannot start says so as a notice, red edge, with what to do.",
  rp:"Replay, keyboard first. Keys: SPACE, LEFT / RIGHT 5 s, SHIFT 1 s, comma / period one frame, UP / DOWN the playback speed, shown in the centre of the bar. On the bar: the clock with the action just passed beside it, then SPLITS / INPUTS / ACTIONS and the view, each with its key, underlined = shown. The timer keeps VS BEST, its column headers and the extras set up in Edit HUD, without title or big clock. Actions are white marks under the timeline, repeats merged with a count. The input overlay is the one set up in Edit HUD: true keys in keyboard shape, mouse buttons as tiles flush against them.",
+ rn:"Key row off (Settings > GENERAL > MODES): only ESC DONE stays, and the keys on the bar words. The same tick hides the row in the zone editor and freecam.",
  ra:"ACTIONS on: the actions list under their split in the timer, repeats merged, and the line beside the clock goes. The input overlay here has action names on and five mouse buttons: the fourth and fifth start a second column.",
  rc:"RIGHT CLICK frees the cursor (CURSOR turns white): the timeline, a split row and the words on the bar can be clicked. Hovering an action mark names it. RIGHT CLICK again locks it.",
  zA:"Idea A: the title itself drops into the list as the picked row, with its grey spot name; the other zones show around it. After a second the list folds and the title goes back up. The pick is the yellow underline of every choose-one.",
@@ -183,6 +185,7 @@ var S={
  zsw:function(){return zone(0,1)}, zsm:function(){return zone(0,3)},
  zA:function(){return ZI('A')}, zB:function(){return ZI('B')}, zC:function(){return ZI('C')}, zD:function(){return ZI('D')},
  zno:function(){return TTL+'<div class="ns">'+'<div class="nt r"><b>ZONE EDITOR NOT OPENED</b><i>the spot is not timed</i></div></div>'},
+ rn:function(){return PANEL+INP.replace('bottom:112px','bottom:76px')+strip('DETER','Rope skip')+keys([],1).replace(/<div class="gap"><\/div>/g,'')+bar('CHASE')},
  ra:function(){return panel(1)+inp(1,1)+strip('DETER','Rope skip')+keys(rk(0),1)+bar('CHASE',1)},
  rc:function(){return PANEL+INP+strip('DETER','Rope skip')+keys(rk(1),1)+bar('CHASE')+CUR},
  rp:function(){return PANEL+INP+strip('DETER','Rope skip')+keys(rk(0),1)+leave('DONE',1)+bar('CHASE')},
