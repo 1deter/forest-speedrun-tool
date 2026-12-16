@@ -62,6 +62,7 @@ namespace ForestOverlay.Modules
         private Pick _armed;
         private int _armedFrame, _eatFrame = -10, _drawnFrame = -10;
         private bool _eatClick;
+        private int _escFrame = -1;   // an Esc seen while waiting for the press (Settings acts on it)
         private readonly GUIContent _status = new GUIContent("");
         private readonly GUIContent _waiting = new GUIContent("");
         private GUIStyle _failStyle;   // _waiting in the warning colour when set-up failed
@@ -153,6 +154,7 @@ namespace ForestOverlay.Modules
             {
                 // Never left armed with its fold off screen: it would eat the next press.
                 if (!shown) Disarm();
+                else if (_escFrame >= 0 && Time.frameCount > _escFrame + 1) { _escFrame = -1; CancelAdd(); }
                 else
                 {
                     Host.Hotkeys.HoldCapture();
@@ -191,9 +193,10 @@ namespace ForestOverlay.Modules
             if (!Input.anyKeyDown) return;
             if (Input.GetKeyDown(KeyCode.Escape))
             {
+                // Esc is Settings' to act on (LeaveMenuLevel -> CancelAdd), so the same press does
+                // not also step the menu back; if nothing took it by the next frame, it cancels here.
                 Host.Hotkeys.Swallow(KeyCode.Escape);
-                Disarm();
-                _status.text = "Cancelled.";
+                _escFrame = Time.frameCount;
                 return;
             }
             for (KeyCode m = KeyCode.Mouse0; m <= KeyCode.Mouse6; m++)
@@ -209,7 +212,7 @@ namespace ForestOverlay.Modules
             if (_keys == null) _keys = KeyboardKeys();
             for (int i = 0; i < _keys.Length; i++)
             {
-                if (!Input.GetKeyDown(_keys[i])) continue;
+                if (_keys[i] == KeyCode.Escape || !Input.GetKeyDown(_keys[i])) continue;
                 Host.Hotkeys.Swallow(_keys[i]);
                 Bind(_keys[i].ToString());
                 return;
@@ -286,6 +289,7 @@ namespace ForestOverlay.Modules
         private void Disarm()
         {
             _armed = null;
+            _escFrame = -1;
             Host.Hotkeys.ReleaseCapture();
         }
 

@@ -678,7 +678,7 @@ Written by FullCapacityWatch.cs; warning.
 
 ## `Game controls`
 
-Meaning: The runner's extra game bindings (Settings > Game controls, T-0343): one added / removed, how many were put into the game's Rewired maps (at start-up and when re-applied after the maps were replaced), a config entry skipped, or why they cannot be applied.
+Meaning: The runner's extra game bindings (Settings > Key remaps, T-0343): adding started / cancelled, one added / removed, how many were put into the game's Rewired maps (at start-up and when re-applied after the maps were replaced), a config entry skipped, or why they cannot be applied.
 Written by ExtraBindingMaps.cs, GameControlsModule.cs; info / warning.
 
 - info `Game controls: <applied> extra binding<..> applied<..>.`
