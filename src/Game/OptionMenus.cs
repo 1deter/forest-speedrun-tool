@@ -11,8 +11,18 @@ namespace ForestOverlay.Game
     // ------------------------------------------------------------------
     // The game's own option menus: every < > setting as a dropdown
     // (T-0588; decisions.md *Game menu < > settings become dropdowns*,
-    // docs/mocks/T-0588.html rev 3; the facts: docs/game-notes.md *The
-    // game's option menus*, IL + bridge 2026-12-13).
+    // docs/mocks/T-0588.html rev 6, T-0780; the facts: docs/game-notes.md
+    // *The game's option menus*, IL + bridge 2026-12-13).
+    //
+    // BOXLESS (T-0780): while the module draws a row, the game's own
+    // pieces of it are switched off (Behaviour.enabled = false, set again
+    // each draw): the BG sprite (its collider stays on), the value label
+    // PopupLABEL_SWITCH and the Bwd / Fwd arrow textures; they come back
+    // when the module stops drawing, the menu closes or on Uninstall.
+    // NOT YET PROVED LIVE (forest-tester): that a disabled NGUI widget
+    // stops drawing and the game re-enables none of them.
+    // The slider rows (UISlider) are left to the game: no member of theirs
+    // is confirmed yet (tasks/notes/T-0780.md, the IL question).
     //
     // WHICH ROWS: every UIPopupList that a TheForest.UI.ToggleUIPopupList-
     // Selection (the arrows) targets, under the MenuOptions instance that
@@ -46,6 +56,9 @@ namespace ForestOverlay.Game
             public Component Label;      // the row's name label (a UILabel), when the row is renamed
             public string OriginalTitle; // the game's text of that label, put back on Uninstall
             public Component Bwd, Fwd;   // the arrow widgets (UITexture), null when the row has none
+            public Component ValueLabel; // Popup List/PopupLABEL_SWITCH (a UILabel): the game's value text
+            public Component LabelW;     // the name label as a widget with worldCorners, null when it has none
+            public bool FwdPrevious;     // the right arrow's _direction is Previous (right = towards index 0)
             public bool ArrowsLogged;
             public string LastSeen;      // the label text last read, the reference compared (no string compare per frame)
         }
@@ -53,7 +66,8 @@ namespace ForestOverlay.Game
         private static Harmony _harmony;
         private static ManualLogSource _log;
         private static Type _toggleType, _spriteType, _camType, _labelType;
-        private static FieldInfo _target, _items;
+        private static FieldInfo _target, _items, _direction;
+        private static readonly List<Behaviour> _hidden = new List<Behaviour>();   // the game's pieces we switched off
         private static PropertyInfo _value, _corners, _labelText;
         private static Func<object, string> _getLabel;
         private static Action<object, string> _setLabel;
@@ -104,7 +118,7 @@ namespace ForestOverlay.Game
             {
                 // the module stopped drawing: the game's own row titles show (and its ON / OFF choices); drawing again renames them
                 _titlesOn = alive;
-                if (!alive) { for (int i = 0; i < Rows.Count; i++) { RestoreTitle(Rows[i]); Rows[i].LastSeen = null; } UnboostSwatch(); }
+                if (!alive) { for (int i = 0; i < Rows.Count; i++) { RestoreTitle(Rows[i]); Rows[i].LastSeen = null; } UnboostSwatch(); ShowGamePieces(); }
             }
             return alive;
         }
@@ -146,6 +160,7 @@ namespace ForestOverlay.Game
                 MethodInfo on = menu == null ? null : menu.GetMethod("OnEnable", Any, null, Type.EmptyTypes, null);
                 MethodInfo off = menu == null ? null : menu.GetMethod("OnDisable", Any, null, Type.EmptyTypes, null);
                 _target = _toggleType == null ? null : _toggleType.GetField("_target", Any);
+                _direction = _toggleType == null ? null : _toggleType.GetField("_direction", Any);
                 _items = popup == null ? null : popup.GetField("items", Any);
                 _value = popup == null ? null : popup.GetProperty("value", Any);
                 if (popup != null)
@@ -186,6 +201,7 @@ namespace ForestOverlay.Game
             _menu = null;
             for (int i = 0; i < Rows.Count; i++) RestoreTitle(Rows[i]);
             UnboostSwatch();
+            ShowGamePieces();
             Rows.Clear();
             OpenShut();
         }
@@ -211,6 +227,7 @@ namespace ForestOverlay.Game
 
         private static void EnablePostfix(object __instance)
         {
+            ShowGamePieces();
             _menu = __instance as Component;
             Rows.Clear();
             _rowsTried = -100;
@@ -222,6 +239,7 @@ namespace ForestOverlay.Game
             if (!ReferenceEquals(_menu, __instance)) return;
             _menu = null;
             UnboostSwatch();   // the swatch's colour is the game's again once Options closes
+            ShowGamePieces();
             Rows.Clear();
             _pending = -1;
         }
@@ -262,6 +280,15 @@ namespace ForestOverlay.Game
                     Type wt = _corners == null ? null : _corners.DeclaringType;
                     row.Bwd = bt == null || wt == null ? null : bt.GetComponent(wt);
                     row.Fwd = ft == null || wt == null ? null : ft.GetComponent(wt);
+                    // which way the right arrow steps (game-notes: Previous on 35 rows, Next on 9): the two words
+                    // of a two-choice row read in the arrows' order, left to right
+                    Component fwdToggle = ft == null ? null : ft.GetComponent(_toggleType);
+                    object dir = fwdToggle == null || _direction == null ? null : _direction.GetValue(fwdToggle);
+                    row.FwdPrevious = dir != null && string.Equals(dir.ToString(), "Previous", StringComparison.Ordinal);
+                    Transform vt = popup.transform.Find("PopupLABEL_SWITCH");
+                    row.ValueLabel = vt == null || _labelType == null ? null : vt.GetComponent(_labelType);
+                    Transform nt = holder.Find("Label");
+                    row.LabelW = nt == null || wt == null ? null : nt.GetComponent(wt);
                     // LANGUAGE's own Popup List has its collider on (NGUI's list): ours owns the row, so it is off (T-0701)
                     if (string.Equals(row.Name, "Language", StringComparison.OrdinalIgnoreCase))
                     {
@@ -343,6 +370,57 @@ namespace ForestOverlay.Game
             float x0 = Mathf.Min(a.x, b.x), x1 = Mathf.Max(a.x, b.x), y0 = Mathf.Min(a.y, b.y), y1 = Mathf.Max(a.y, b.y);
             box = new Rect(x0, Screen.height - y1, x1 - x0, y1 - y0);
             return true;
+        }
+
+        /// Row i as the overlay draws it, in IMGUI pixels: from its name label's left (the box's left
+        /// when the label has no measurable widget) to the box's right edge, as high as the box.
+        public static bool RowOf(int i, out Rect row)
+        {
+            row = new Rect();
+            Rect box;
+            if (!BoxOf(i, out box)) return false;
+            float left = box.x;
+            Component lw = Rows[i].LabelW;
+            Camera cam = Cam();
+            Rect lr;
+            if (lw != null && cam != null && lw.gameObject.activeInHierarchy && RectOf(cam, lw, out lr) && lr.x < box.x) left = lr.x;
+            row = new Rect(left, box.y, box.xMax - left, box.height);
+            return true;
+        }
+
+        /// The choice drawn first (at the left) of a two-choice row: the arrows' own order, so the
+        /// row reads as the < > did (OFF before ON on the game's ON / OFF rows).
+        public static int FirstWord(int i) { return i >= 0 && i < Rows.Count ? OptionRows.FirstWord(Rows[i].FwdPrevious) : 0; }
+
+        /// Switches off the game's own box, value text and arrows of row i while the overlay draws
+        /// the row (checked each draw: the game may switch one on again).
+        public static void HideGamePieces(int i)
+        {
+            if (i < 0 || i >= Rows.Count) return;
+            Row r = Rows[i];
+            Off(r.Box);
+            Off(r.ValueLabel);
+            Off(r.Bwd);
+            Off(r.Fwd);
+        }
+
+        private static void Off(Component c)
+        {
+            Behaviour b = c as Behaviour;
+            if (b == null || !b.enabled) return;
+            b.enabled = false;
+            if (!_hidden.Contains(b)) _hidden.Add(b);
+        }
+
+        /// The game's pieces back on: the module stopped drawing, the menu closed, or Uninstall.
+        private static void ShowGamePieces()
+        {
+            for (int i = 0; i < _hidden.Count; i++)
+            {
+                try { if (_hidden[i] != null) _hidden[i].enabled = true; }
+                catch (Exception) { }
+            }
+            _hidden.Clear();
         }
 
         /// Whether row i shows a colour swatch under its value (our box stays off it).

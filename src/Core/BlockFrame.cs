@@ -86,7 +86,7 @@ namespace ForestOverlay.Core
             WinPx.EndGroup();
             Event e = Event.current;
             // an open in-place list took the wheel over itself (Dropdown.BeginFrame); elsewhere it is the page's (I-0194)
-            if (e != null && e.type == EventType.ScrollWheel && S.Scrolls && GUI.enabled && !Dropdown.PanelOpen && _area.Contains(WinPx.Mouse))
+            if (e != null && e.type == EventType.ScrollWheel && S.Scrolls && GUI.enabled && _area.Contains(WinPx.Mouse))
             {
                 S.Wheel(e.delta.y);
                 e.Use();

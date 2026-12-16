@@ -4,7 +4,7 @@ namespace ForestOverlay.Data
 {
     // ------------------------------------------------------------------
     // The pure part of the game's option menus as dropdowns (T-0588,
-    // docs/mocks/T-0588.html rev 3): which setting flips on one click, the
+    // docs/mocks/T-0588.html rev 6): which setting flips on one click, the
     // list's rows, which row a point is on. Game/OptionMenus reads the
     // game; this answers.
     // ------------------------------------------------------------------
@@ -108,6 +108,11 @@ namespace ForestOverlay.Data
         {
             return hasSwatchChild || IsTintRow(rowName);
         }
+
+        /// The choice drawn first (at the left) of a two-choice row, read in the game's arrow order:
+        /// where the right arrow steps to index 0 (Previous), index 1 is at the left (ON, OFF rows read
+        /// OFF ON); else index 0 (T-0780).
+        public static int FirstWord(bool rightGoesPrevious) { return rightGoesPrevious ? 1 : 0; }
 
         /// Whether the row's box shows a caret: a two-choice row is a button, it flips on a click.
         public static bool HasCaret(int count) { return count > 2; }

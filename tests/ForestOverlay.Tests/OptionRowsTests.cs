@@ -164,5 +164,15 @@ namespace ForestOverlay.Tests
             Assert.Equal(0f, OptionRows.Boost(-0.5f));
             Assert.True(OptionRows.SwatchBoost > 1f);
         }
+    
+
+        [Fact]
+        public void ATwoChoiceRowReadsInItsArrowsOrder()
+        {
+            // ON, OFF rows step right towards index 0: OFF (index 1) is the left word
+            Assert.Equal(1, OptionRows.FirstWord(true));
+            // OFF, ON (REGROWING TREES) and HOLD, TOGGLE step right to index + 1: index 0 at the left
+            Assert.Equal(0, OptionRows.FirstWord(false));
+        }
     }
 }
