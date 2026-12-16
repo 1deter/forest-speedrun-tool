@@ -376,6 +376,8 @@ def p12_cfg(path, category, difficulty, site):
               ("RunMode", "NewGamePicks"): "%s=%s %s" % (category, difficulty, SITE_MARKERS[site])}
     if path in P12_DEATH_CFG:
         values[("Deaths", "OnDeath")], values[("Deaths", "QuickLoadOnCapture")] = P12_DEATH_CFG[path]
+    else:
+        values[("Deaths", "OnDeath")] = "GameDeath"   # the default: P12a / P12b the same whatever ran before
     return values
 
 

@@ -419,7 +419,8 @@ class NewGame(unittest.TestCase):
     def test_p12_cfg(self):
         v = D.p12_cfg("P12a", "any-normal", "Normal", 4)
         self.assertEqual(v, {("RunMode", "Category"): "any-normal",
-                             ("RunMode", "NewGamePicks"): "any-normal=Normal planecrashPos14"})
+                             ("RunMode", "NewGamePicks"): "any-normal=Normal planecrashPos14",
+                             ("Deaths", "OnDeath"): "GameDeath"})   # the default, whatever a P12c drive left
         c1 = D.p12_cfg("P12c1", "x", "Hard", 0)
         self.assertEqual(c1[("RunMode", "NewGamePicks")], "x=Hard planecrashPos1")
         self.assertEqual((c1[("Deaths", "OnDeath")], c1[("Deaths", "QuickLoadOnCapture")]), ("ReloadSave", "true"))
