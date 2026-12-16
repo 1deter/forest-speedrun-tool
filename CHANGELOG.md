@@ -9,6 +9,10 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.472 - 2026-12-16
+
+- Changed: Groundwork for after 1.0: the hidden panels layout keeps its places between sessions. The default overlay is unchanged.
+
 ## v0.24.471 - 2026-12-16
 
 - Changed: Deaths is a page of Settings: pick what a death does, and the rows that do not apply to your pick are greyed.
