@@ -374,13 +374,22 @@ concept before changing its feature. Where the code lives:
   black cover and **on the whole title screen** - `Game/GameLoading.Now`
   is true on the title and from launch to the first load
   (`Scene.FinishGameLoad` is false there), and the author wants the title
-  clean. `Plugin.OnGUI` sets `ModuleHost.WorldHidden` (`Data/HudGate`,
-  tested) and skips `DrawHud` and `DrawScreens` (info lines, timer, splits,
-  results, input overlay, practice labels, the paint crosshair) and the
-  run code box; the F2 window, notices, the LiveLink banner and the zone
-  editor still draw. Timing is untouched. While the HUD editor is open
-  the HUD draws wherever the runner is (EDIT HUD opens from the title's
-  menu too, and it edits what it shows).
+  clean. `Plugin.OnGUI` tells `ModuleHost` the screen (`HudGate.ScreenOf`:
+  play, load, title - `Game/PlayerRef.AtTitleScreen` - or cover), whether
+  run mode is on and whether the HUD editor is open (`SetHudGate`), and
+  each piece asks `Shows(HudPiece)` (`Data/HudGate`, tested): **in a run
+  a loading screen keeps the HUD's title line, the run code box and the
+  timer** (a video needs the code and the clock on every frame, the title
+  names the tool) and **the title screen the code and the timer** (no
+  title line there); outside a run nothing, as before; the cover hides
+  everything. The rest hides: `DrawHud`'s column and placed values, and
+  every `DrawScreen` piece but the timer's (`OverlayModule.ScreenPiece`:
+  results, input overlay, practice labels, the paint crosshair). The F2
+  window, notices, the LiveLink banner and the zone editor still draw.
+  Timing is untouched. While the HUD editor is open the HUD draws
+  wherever the runner is (EDIT HUD opens from the title's menu too, and
+  it edits what it shows). T-0779 (author, 2026-12-16, the closing review
+  of the UI pass).
 - **The title screen keeps one line: the version** (T-0604, author
   2026-12-12; T-0709): `FOREST OVERLAY V0.24.n` beside the game's own
   `BUILD ID: n` at the bottom right, three font sizes to its left. **The
