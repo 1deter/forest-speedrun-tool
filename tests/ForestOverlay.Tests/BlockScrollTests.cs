@@ -1,0 +1,152 @@
+using ForestOverlay.Data;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    // Block scrolling (T-0775): whole rows per wheel step, no half row at either
+    // edge, a sticky group band, the bar's block.
+    public class BlockScrollTests
+    {
+        // Two groups of a band and 4 rows, 28 high: 10 rows, 280 in all.
+        private static BlockScroll Keys(float view)
+        {
+            BlockScroll s = new BlockScroll();
+            s.BeginRecord();
+            float y = 0f;
+            for (int g = 0; g < 2; g++)
+            {
+                int b = s.Band(0f, 400f, y, 28f, g);
+                y += 28f;
+                for (int r = 0; r < 4; r++) { s.Row(y); y += 28f; }
+                s.EndBand(b, y);
+            }
+            s.Commit(y, view, 0f);
+            return s;
+        }
+
+        [Fact]
+        public void TheWheelMovesOneRowAndTheOffsetIsAlwaysARowsTop()
+        {
+            BlockScroll s = Keys(100f);
+            Assert.True(s.Scrolls);
+            Assert.Equal(10, s.Count);
+            Assert.Equal(0f, s.Offset);
+            Assert.True(s.Wheel(3f));                 // one notch
+            Assert.Equal(28f, s.Offset);
+            s.Wheel(6f);                              // two notches in one frame
+            Assert.Equal(84f, s.Offset);
+            s.Wheel(-30f);
+            Assert.Equal(0f, s.Offset);
+            Assert.False(s.Wheel(-3f));               // at the top: nothing moves
+        }
+
+        [Fact]
+        public void TheLastRowEndsTheViewAndNoRowIsCutAtTheBottom()
+        {
+            BlockScroll s = Keys(100f);               // 3 whole rows (84) of 100 shown
+            Assert.Equal(84f, s.ClipH);
+            Assert.True(s.Shows(56f, 28f));
+            Assert.False(s.Shows(84f, 28f));          // the half row is not drawn
+            s.Step(99);
+            // the last first row leaves the rest within 100: 280 - 196 = 84
+            Assert.Equal(196f, s.Offset);
+            Assert.Equal(84f, s.ClipH);
+            Assert.False(s.Step(1));
+        }
+
+        [Fact]
+        public void AShortFrameDoesNotScroll()
+        {
+            BlockScroll s = Keys(400f);
+            Assert.False(s.Scrolls);
+            Assert.Equal(0f, s.Offset);
+            Assert.Equal(400f, s.ClipH);
+            Assert.False(s.Wheel(3f));
+            Assert.Equal(-1, s.Stuck(0f));
+        }
+
+        [Fact]
+        public void TheGroupsBandSticksWhileItsGroupIsInViewAndLeavesWithIt()
+        {
+            BlockScroll s = Keys(100f);
+            Assert.Equal(-1, s.Stuck(0f));            // in place at the top: not stuck
+            s.Step(1);                                // the group's first row at the top
+            int b = s.Stuck(0f);
+            Assert.Equal(0, s.BandTag(b));
+            Assert.Equal(0f, s.StuckY(b));
+            Assert.True(s.Covered(0f, 0f, 28f));      // the row under the band is not drawn
+            Assert.False(s.Covered(0f, 28f, 28f));
+            Assert.False(s.Covered(400f, 0f, 28f));   // another column has no band stuck
+            s.Step(3);                                // the group's last row at the top
+            Assert.Equal(0, s.BandTag(s.Stuck(0f)));
+            s.Step(1);                                // the next group's band in place: the first leaves
+            Assert.Equal(-1, s.Stuck(0f));
+            s.Step(1);
+            Assert.Equal(1, s.BandTag(s.Stuck(0f)));
+        }
+
+        [Fact]
+        public void TwoColumnsRowsAtOneHeightAreOneRow()
+        {
+            BlockScroll s = new BlockScroll();
+            s.BeginRecord();
+            for (int i = 0; i < 5; i++) { s.Row(i * 28f); s.Row(i * 28f); }   // left and right column
+            s.Row(5 * 28f);
+            s.Commit(6 * 28f, 60f, 0f);
+            Assert.Equal(6, s.Count);
+        }
+
+        [Fact]
+        public void RowsOfDifferentHeightsSnapToTheirTops()
+        {
+            BlockScroll s = new BlockScroll();
+            float[] h = { 20f, 40f, 20f, 60f, 20f };   // tops 0 20 60 80 140, total 160
+            s.SetRows(h, h.Length, 70f);
+            Assert.Equal(60f, s.ClipH);               // 20 + 40: the third row would be cut
+            s.Wheel(3f);
+            Assert.Equal(20f, s.Offset);
+            Assert.Equal(60f, s.ClipH);               // 40 + 20
+            s.Step(99);
+            Assert.Equal(140f, s.Offset);             // the first top that leaves the rest (20) within 70: the last row whole
+        }
+
+        [Fact]
+        public void AFrameWithNoRowsScrollsByItsPitch()
+        {
+            BlockScroll s = new BlockScroll();
+            s.BeginRecord();
+            s.Commit(280f, 100f, 28f);
+            Assert.Equal(10, s.Count);
+            s.Wheel(3f);
+            Assert.Equal(28f, s.Offset);
+        }
+
+        [Fact]
+        public void TheBarsBlockFollowsTheOffsetAndADragLandsOnARow()
+        {
+            BlockScroll s = Keys(100f);
+            float off, len;
+            s.Thumb(100f, 24f, out off, out len);
+            Assert.Equal(0f, off);
+            Assert.Equal(100f * 100f / 280f, len, 3);
+            s.Step(99);
+            s.Thumb(100f, 24f, out off, out len);
+            Assert.Equal(100f - len, off, 3);
+            s.DragTo(100f, len, 0f);
+            Assert.Equal(0, s.First);
+            s.DragTo(100f, len, (100f - len) * 0.5f);   // half way: 98 -> the row at 84 or 112
+            Assert.True(s.Offset == 84f || s.Offset == 112f);
+        }
+
+        [Fact]
+        public void RevealBringsARowIntoViewOnARowsTop()
+        {
+            BlockScroll s = Keys(100f);
+            s.Reveal(28f, 28f);                       // already shown: stays
+            Assert.Equal(0f, s.Offset);
+            s.Reveal(224f, 28f);                      // far down: ~40% down the view
+            Assert.Equal(168f, s.Offset);             // 224 - 40 = 184 -> the row at 168
+            Assert.True(s.Shows(224f - s.Offset, 28f));
+        }
+    }
+}

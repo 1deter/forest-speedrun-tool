@@ -94,5 +94,57 @@ namespace ForestOverlay.Core
             }
             return first;
         }
+
+        /// The bar of a block-scrolled frame (Data/BlockScroll, T-0775) with its wheel,
+        /// drag and track click; true when the view moved. `list` is the area the
+        /// wheel counts over (the track included). Nothing is drawn while it fits.
+        public static bool DrawBlocks(int id, Rect track, Rect list, BlockScroll s)
+        {
+            Event e = Event.current;
+            if (e == null || s == null || !s.Scrolls) return false;
+            Vector2 m = WinPx.Mouse;
+            float off, len;
+            s.Thumb(track.height, MinThumb, out off, out len);
+            Rect thumb = new Rect(track.x, track.y + off, track.width, len);
+            bool hot = _dragId == id || (!Dropdown.AnyOpen && thumb.Contains(m));
+            int was = s.Clamp(s.First);
+
+            if (e.type == EventType.ScrollWheel && GUI.enabled && list.Contains(m) && !Dropdown.AnyOpen)
+            {
+                s.Wheel(e.delta.y);
+                e.Use();
+            }
+            else if (e.type == EventType.MouseDown && e.button == 0 && GUI.enabled && track.Contains(m))
+            {
+                _dragId = id;
+                _grab = thumb.Contains(m) ? m.y - thumb.y : len * 0.5f;
+                s.DragTo(track.height, len, m.y - track.y - _grab);
+                e.Use();
+            }
+            else if (e.type == EventType.MouseDrag && _dragId == id)
+            {
+                s.DragTo(track.height, len, m.y - track.y - _grab);
+                e.Use();
+            }
+            else if (e.type == EventType.MouseUp && _dragId == id)
+            {
+                _dragId = 0;
+                e.Use();
+            }
+            else if (e.type == EventType.Repaint)
+            {
+                Fill(track, TrackColour);
+                Fill(thumb, hot ? ThumbHot : ThumbColour);
+            }
+            return s.First != was;
+        }
+
+        /// The bar's look alone for a list moved by keys (no cursor): `off` / `len` from RowScroll.Thumb.
+        public static void PaintAt(Rect track, float off, float len)
+        {
+            if (Event.current == null || Event.current.type != EventType.Repaint) return;
+            Fill(track, TrackColour);
+            Fill(new Rect(track.x, track.y + off, track.width, len), ThumbColour);
+        }
     }
 }
