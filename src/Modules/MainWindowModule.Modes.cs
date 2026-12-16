@@ -321,11 +321,8 @@ namespace ForestOverlay.Modules
         private int _selected;
         private int _firstRow;
         private bool _focusSearch;
-        private readonly List<string> _sLabels = new List<string>();
-        private readonly List<string> _sKeys = new List<string>();   // what the query matches: section, key and label
-        private readonly List<int> _sKind = new List<int>();       // SearchLabels.Kind*: tab, key, HUD value, setting, action, help
-        private readonly List<string> _sDesc = new List<string>();  // the help's line for the row ("" none)
-        private readonly List<object> _sRef = new List<object>();
+        private readonly SearchIndex _sIndex = new SearchIndex();   // the rows (Data/SearchIndex, T-0767)
+        private System.Action _beginHudEdit;
         private readonly List<int> _sResult = new List<int>();
         private readonly GUIContent _sRow = new GUIContent("");
         private int _belowShown = -1;
@@ -359,27 +356,23 @@ namespace ForestOverlay.Modules
             _firstRow = 0;
             _focusSearch = true;
             BuildSearchItems();
-            Ctx.Log.LogInfo("UiMode: search opened (" + _sLabels.Count + " entries)");
+            Ctx.Log.LogInfo("UiMode: search opened (" + _sIndex.Count + " entries)");
         }
 
         private void AddItem(string label, string keywords, int kind, object r, string desc)
         {
-            _sLabels.Add(label.ToUpperInvariant());
-            _sKeys.Add(keywords + " " + label);
-            _sKind.Add(kind);
-            _sRef.Add(r);
-            _sDesc.Add(SearchLabels.OneLine(desc, 90));
+            _sIndex.Add(label, keywords, kind, r, desc);
         }
 
         private void BuildSearchItems()
         {
-            _sLabels.Clear(); _sKeys.Clear(); _sKind.Clear(); _sRef.Clear(); _sDesc.Clear();
+            _sIndex.Clear();
             _helpRows = null;
             List<OverlayModule> tabs = Host.Tabs();
             for (int i = 0; i < tabs.Count; i++)
                 AddItem("Open " + tabs[i].TabTitle, "Open " + tabs[i].TabTitle, SearchLabels.KindTab, i, SearchLabels.TabLine(tabs[i].TabTitle));
             // The window's EDIT HUD, here too (T-0585), and the help (T-0582).
-            AddItem("Edit HUD", "edit hud layout move values", SearchLabels.KindAction, null,
+            AddItem("Edit HUD", "edit hud layout move values", SearchLabels.KindAction, _beginHudEdit ?? (_beginHudEdit = BeginHudEdit),
                     "Place and size the HUD's values on screen.");
             AddItem("Help", "help commands what does ?", SearchLabels.KindHelp, null, "");
             IList<HotkeyMap.Binding> keys = Host.Hotkeys.Bindings;
@@ -425,46 +418,50 @@ namespace ForestOverlay.Modules
                     {
                         // Edit HUD's and Settings' own path for these (HudSettings.SetShows).
                         bool on = HudLines.All[hudLine].External ? hs.ExternalShows : hs.Shows(hudLine);
-                        AddItem(name + ": " + (on ? "on" : "off"), words, 2, hudLine, HudLines.All[hudLine].Description);
+                        AddItem(name + ": " + (on ? "on" : "off"), words, SearchLabels.KindHud, hudLine, HudLines.All[hudLine].Description);
                     }
                     else if (e.SettingType == typeof(bool))
-                        AddItem(name + ": " + ((bool)e.BoxedValue ? "on" : "off"), words, 3, e, desc);   // its tab's control has the side effects: Enter opens it
+                        AddItem(name + ": " + ((bool)e.BoxedValue ? "on" : "off"), words, SearchLabels.KindSetting, e, desc);   // its tab's control has the side effects: Enter opens it
                     else if (e.SettingType == typeof(string))
-                        AddItem(name, words, 3, e, desc);   // a text (a URL...): its own place is the Settings tab
+                        AddItem(name, words, SearchLabels.KindSetting, e, desc);   // a text (a URL...): its own place is the Settings tab
                     else
-                        AddItem(name + ": " + e.GetSerializedValue(), words, 3, e, desc);
+                        AddItem(name + ": " + e.GetSerializedValue(), words, SearchLabels.KindSetting, e, desc);
                 }
             }
+            // Each module's own rows, after the menu's (none yet; T-0767).
+            Host.AddSearchEntries(_sIndex);
             _queryShown = null;
         }
 
         private void Act(int row)
         {
-            int idx = _sResult[row];
-            int kind = _sKind[idx];
-            object r = _sRef[idx];
-            Ctx.Log.LogInfo("UiMode: search acts on " + _sLabels[idx]);
-            if (kind == 0)
+            SearchIndex.Entry entry = _sIndex[_sResult[row]];
+            int kind = entry.Kind;
+            object r = entry.Target;
+            Ctx.Log.LogInfo("UiMode: search acts on " + entry.Label);
+            if (kind == SearchLabels.KindTab)
             {
                 _active = (int)r;
                 _search = false;
                 if (Mode == UiMode.Panels && (int)r < _panelOpen.Count) _panelOpen[(int)r] = true;
             }
-            else if (kind == 1)
+            else if (kind == SearchLabels.KindKey)
             {
                 _search = false;
                 ((HotkeyMap.Binding)r).Action();
             }
             else if (kind == SearchLabels.KindAction)
             {
+                // Edit HUD, or a module's own row (OverlayModule.AddSearchEntries).
                 _search = false;
-                BeginHudEdit();
+                System.Action run = r as System.Action;
+                if (run != null) run();
             }
             else if (kind == SearchLabels.KindHelp)
             {
                 OpenHelp();
             }
-            else if (kind == 2)
+            else if (kind == SearchLabels.KindHud)
             {
                 // A HUD value: the path the Settings tab's checkbox takes.
                 int line = (int)r;
@@ -541,7 +538,7 @@ namespace ForestOverlay.Modules
             if (_queryShown != _query)
             {
                 _queryShown = _query;
-                SearchRank.Rank(_sKeys, _query, _sResult, _sKeys.Count);   // every match reachable by Up / Down (T-0577)
+                SearchRank.Rank(_sIndex.MatchTexts, _query, _sResult, _sIndex.Count);   // every match reachable by Up / Down (T-0577)
                 _selected = SearchRank.Move(_selected, 0, _sResult.Count);
             }
 
@@ -564,9 +561,9 @@ namespace ForestOverlay.Modules
             for (int k = 0; k < shown && _firstRow + k < _sResult.Count; k++)
             {
                 int i = _firstRow + k;
-                _sRow.text = _sLabels[_sResult[i]];
+                _sRow.text = _sIndex[_sResult[i]].Label;
                 // Its type at the right: what Enter does on it (T-0582).
-                GUIContent tag = TagText(_sKind[_sResult[i]]);
+                GUIContent tag = TagText(_sIndex[_sResult[i]].Kind);
                 WinPx.Label(new Rect(Pad + w - TagW, y, TagW, RowH), tag, TagStyle());
                 if (WinPx.Button(new Rect(Pad, y, w - TagW - 6f, RowH), _sRow, i == _selected ? _rowOn : _row)) Act(i);
                 y += RowH;
@@ -629,12 +626,13 @@ namespace ForestOverlay.Modules
             {
                 _helpRows = new List<GUIContent>();
                 _helpKinds = new List<int>();
-                for (int i = 0; i < _sLabels.Count; i++)
+                for (int i = 0; i < _sIndex.Count; i++)
                 {
-                    if (_sKind[i] == SearchLabels.KindHelp) continue;
-                    _helpRows.Add(new GUIContent(_sLabels[i]));
-                    _helpRows.Add(new GUIContent(_sDesc[i]));
-                    _helpKinds.Add(_sKind[i]);
+                    SearchIndex.Entry e = _sIndex[i];
+                    if (e.Kind == SearchLabels.KindHelp) continue;
+                    _helpRows.Add(new GUIContent(e.Label));
+                    _helpRows.Add(new GUIContent(e.Help));
+                    _helpKinds.Add(e.Kind);
                 }
             }
             for (int k = 0; k < TagLines.Length; k++)

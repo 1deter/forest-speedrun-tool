@@ -583,6 +583,20 @@ namespace ForestOverlay.Core
         }
 
         // ------------------------------------------------------------------
+        /// The search menu's rows from every live module (T-0767): called
+        /// when the search opens, not per frame.
+        public void AddSearchEntries(ForestOverlay.Data.SearchIndex index)
+        {
+            for (int i = 0; i < _modules.Count; i++)
+            {
+                OverlayModule m = _modules[i];
+                if (!IsLive(m)) continue;
+                try { m.AddSearchEntries(index); }
+                catch (Exception ex) { Disable(m, "AddSearchEntries", ex); }
+            }
+        }
+
+        // ------------------------------------------------------------------
         public void DrawScreens()
         {
             bool measure = MeasurePlan.PerModule(_measure, ForestOverlay.Game.AllocSeam.Counting);

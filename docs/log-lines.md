@@ -2667,10 +2667,10 @@ Written by MainWindowModule.Modes.cs; info.
 - info `UiMode: focus released (control <GUIUtility.keyboardControl>, name '<..>')`
 - info `UiMode: panel <..> opened`
 - info `UiMode: panel <tab.TabTitle> closed`
-- info `UiMode: search acts on <..>`
+- info `UiMode: search acts on <entry.Label>`
 - info `UiMode: search help closed`
 - info `UiMode: search help opened (<_helpKinds.Count> commands)`
-- info `UiMode: search opened (<_sLabels.Count> entries)`
+- info `UiMode: search opened (<_sIndex.Count> entries)`
 
 ## `Unity`
 

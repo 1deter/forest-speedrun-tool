@@ -58,7 +58,7 @@ sees), then the practice file's, then the site.
 
 Out of the pass: the QA and Developer tabs, the type explorer and the
 live session panel (Dev build only; the QA tab goes at the public
-release, T-0241 / I-0055); the search menu and panels mode (T-0713,
+release, T-0241 / I-0055); the search menu and panels mode (T-0713, notes in docs/post-v1/,
 after v1); the bot's messages (bot paused).
 
 ## The frames

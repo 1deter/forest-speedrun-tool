@@ -81,7 +81,7 @@ getting one thing done at a really nice detail and high quality, and
 then we can build off that". The frames, their state and the order:
 [`docs/ui-pass.md`](ui-pass.md) (tracker T-0712). **The search menu and
 the panels mode (the mod-menu style windows) wait until after 1.0**
-(T-0713, held `after v1`; the MODE picker stays hidden, *The fullscreen
+(T-0713, held `after v1`; groundwork notes: docs/post-v1/; the MODE picker stays hidden, *The fullscreen
 menu as built*): they are built on the polished overlay later.
 **The testing goal** (author, same day, for the exhaustive test T-0227
 and all QA before 1.0): everything sound and bulletproof - reliable
