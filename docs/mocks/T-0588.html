@@ -33,7 +33,12 @@
      list logic - typing happens on the value (the pick turns grey with
      the caret after it, the first letter replaces it, Esc restores it),
      on every list, so the separate filter line is gone. The game's dark
-     box stays. The tool's title sits top left where its own menu has it. -->
+     box stays. The tool's title sits top left where its own menu has it.
+     Revision 5 (2026-12-16): the author wants these identical to the tool's
+     own lists - no dark box, the value at the row's right, the list opens
+     in place under its row (flush left, rows below move down), no arrow
+     mark; two choices are two words with the picked one underlined;
+     sliders are the tool's hairline with a number. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
@@ -94,6 +99,17 @@
   .lookB .menu { left: -1px; top: -1px; width: calc(100% + 2px); background: #080808; border: 1px solid var(--yellow); }
   .lookB .menu .mh, .lookB .menu .o, .lookB .menu .fl { padding: 0 30px 0 12px; font-size: 14px; font-weight: 400; height: 30px; }
 
+  /* ---- Revision 5: the tool's own row and list, no box ---- */
+  .row { width: 468px; border-top: 1px solid rgba(255,255,255,0.12); }
+  .lookA .ctl { background: none; border: none; justify-content: flex-end; }
+  .lookA .ctl.dd::after { display: none; }
+  .lookA .ctl.flip { gap: 16px; color: var(--grey); } .ctl.flip .w.on { color: #fff; border-bottom: 2px solid var(--yellow); padding-bottom: 2px; }
+  .lookA .sl { background: none; border: none; }
+  .lookA .sl::before { left: 0; right: 40px; top: 18px; height: 1px; background: #777; } .lookA .sl.full::before { right: 0; }
+  .lookA .sl i { top: 11px; height: 15px; margin-left: -12px; } .lookA .sl span { right: 0; }
+  .inl { width: 468px; } .inl .rows { max-height: 240px; overflow: auto; scrollbar-width: none; }
+  .inl .o, .inl .none { height: 30px; display: flex; align-items: center; font-size: 12px; font-weight: 500; color: var(--grey); text-transform: uppercase; padding: 0 8px; margin: 0 -8px; cursor: pointer; }
+  .inl .o.cur, .inl .o:hover { background: rgba(255,255,255,0.08); color: #fff; } .inl .o b { color: var(--yellow); font-weight: 500; }
   .menu { position: absolute; z-index: 9; display: none; cursor: default; }
   .dd.open { z-index: 20; } .dd.open .menu { display: block; }
   .menu .mh, .menu .o, .menu .fl { display: flex; align-items: center; white-space: nowrap; position: relative; }
@@ -122,7 +138,7 @@
 </style>
 </head>
 <body>
-<h1>The game's own options: &lt; &gt; settings as dropdowns - mock, revision 4</h1>
+<h1>The game's own options: &lt; &gt; settings as dropdowns - mock, revision 5</h1>
 <p class="sub">The game's Options screen as it is in game, with every setting that cycles with &lt; &gt; arrows turned into a dropdown that lists every choice.
 Click a box to open it; click a choice, or use the arrow keys and Enter; Esc or a click anywhere else closes it. Sliders stay as they are.
 <span class="mock">The DISPLAY rows and their values are the real ones; every choice list and the other tabs' rows are made up for the mock (the build shows exactly what the game's arrows cycle through).</span></p>
@@ -143,7 +159,7 @@ Click a box to open it; click a choice, or use the arrow keys and Enter; Esc or 
 <div class="notes">
 <b>Decided (your review of revision 1)</b>
 <ul>
-  <li><b>The look</b>: the game's own dark box and centred value, a small caret where the right arrow was; the list opens over it in the same look.</li>
+  <li><b>The look</b> (revision 5): the tool's own row - no box, the value at the right, the list opens in place under its row.</li>
   <li><b>Two choices</b> (ON / OFF and the like): one click flips it, no list.</li>
   <li><b>Keyboard and gamepad</b>: Left / Right do nothing. Enter (A on a gamepad) opens the list, Up / Down move through it, Enter (A) picks, Esc (B) closes. Move the mouse over a row to give it the focus here.</li>
   <li><b>Typed letters are shown yellow in every match</b>: open RESOLUTION and type <i>19</i> or <i>88</i>.</li>
@@ -221,24 +237,23 @@ function render() {
   $("tabs").innerHTML = Object.keys(PAGES).map(p => `<div class="tab ${p === page ? "sel" : ""}" data-p="${p}">${p}</div>`).join("");
   const P = PAGES[page]; $("head").textContent = P.head;
   $("rows").innerHTML = P.rows.map((r, i) => {
-    let ctl;
+    let ctl, inl = "";
     if (r.s !== undefined) ctl = r.s === "val" ? `<div class="sl"><span>${r.n}</span></div>` : `<div class="sl full"><i style="left:${12 + r.s * 1.72}px"></i></div>`;
     else if (Q.when === "today") ctl = `<div class="ctl" data-i="${i}"><span class="arr l ${r.v === 0 ? "off" : ""}" data-d="-1"></span>${r.c[r.v]}<span class="arr r ${r.v === r.c.length - 1 ? "off" : ""}" data-d="1"></span></div>`;
-    else if (r.c.length === 2 && Q.two === "flip") ctl = `<div class="ctl flip" data-i="${i}">${r.c[r.v]}</div>`;
+    else if (r.c.length === 2 && Q.two === "flip") ctl = `<div class="ctl flip" data-i="${i}"><span class="w ${r.v === 0 ? "on" : ""}">${r.c[0]}</span><span class="w ${r.v === 1 ? "on" : ""}">${r.c[1]}</span></div>`;
     else {
-      let menu = "";
+      let val = r.c[r.v];
       if (open === i) {
-        const m = matches(r), up = i * 39 + 36 + Math.min(m.length, 8) * 30 + 0 > 540;
-        const fl = "";
+        const m = matches(r);
         const rows = m.length ? m.map((ci, k) => `<div class="o ${k === cur ? "cur" : ""}" data-c="${ci}">${mark(r.c[ci])}</div>`).join("") : `<div class="none">NOTHING MATCHES</div>`;
-        const mh = `<div class="mh">${typed ? typed.toUpperCase() : '<span style="color:var(--grey)">' + r.c[r.v] + '</span>'}<span class="tc" style="display:inline-block;width:1px;height:14px;background:var(--yellow);margin-left:2px"></span></div>`;
-        menu = `<div class="menu" style="${up ? "top:auto;bottom:0" : ""}">${up ? `${fl}<div class="rows">${rows}</div>${mh}` : `${mh}${fl}<div class="rows">${rows}</div>`}</div>`;
+        inl = `<div class="inl"><div class="rows">${rows}</div></div>`;
+        val = `${typed ? typed.toUpperCase() : '<span style="color:rgba(255,255,255,.4)">' + r.c[r.v] + '</span>'}<span class="tc" style="display:inline-block;width:1px;height:14px;background:var(--yellow);margin-left:2px"></span>`;
       }
-      ctl = `<div class="ctl dd ${open === i ? "open" : ""}" data-i="${i}">${r.c[r.v]}${menu}</div>`;
+      ctl = `<div class="ctl dd ${open === i ? "open" : ""}" data-i="${i}">${val}</div>`;
     }
-    return `<div class="row ${foc === i ? "foc" : ""}" data-r="${i}"><div class="lab">${r.l}</div>${ctl}</div>`;
+    return `<div class="row ${foc === i || open === i ? "foc" : ""}" data-r="${i}"><div class="lab">${r.l}</div>${ctl}</div>${inl}`;
   }).join("") || `<div style="color:var(--grey);font-size:13px">(the key list has no &lt; &gt; settings)</div>`;
-  const c = document.querySelector(".menu .o.cur"); if (c) c.scrollIntoView({ block: "nearest" });
+  const c = document.querySelector(".inl .o.cur"); if (c) c.scrollIntoView({ block: "nearest" });
 }
 function close() { open = -1; typed = ""; cur = 0; }
 function step(i, d) { const r = PAGES[page].rows[i]; const n = Math.max(0, Math.min(r.c.length - 1, r.v + d)); r.v = n; }
