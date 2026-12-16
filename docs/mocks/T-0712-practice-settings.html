@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <title>ForestOverlay - the practice tool's Settings pages, mock (T-0712 4.6, 8.7)</title>
-<!-- T-0712 rows 4.6 and 8.7 (docs/ui-pass.md), revision 1 (2026-12-14). A
-     proposal. The practice file adds three pages to Settings (the run
+<!-- T-0712 rows 4.6 and 8.7 (docs/ui-pass.md), revision 3 (2026-12-16, after the UX double take). A
+     proposal. The practice file adds two pages to Settings (the run
      file's pages are in T-0712-settings.html and T-0712-deaths.html):
      GAME = the changes to the game itself that only practice may make
      (logs in the inventory, item caps, fast building; they sat on the
-     Inventory tab, which is gone); PERFORMANCE = the fixes, by area, one
-     master tick; PAINT = dot size and clearing.
+     Inventory tab, which is gone); PAINT = colour, size, undo and clear. There is no PERFORMANCE page in
+     either tool (author, 2026-12-14): a fix ships on once it is confirmed
+     not to change the game, and has no switch; until then its switch is
+     in the Dev build.
      The diagnostics (game profiler, frame test, allocation tracker,
      memory census) move to the Dev build's Developer tab. -->
 <style>
@@ -88,9 +90,11 @@
   .br .y{color:var(--yellow)}
   .nb{margin-left:44px;font-style:normal}
   .fl{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-  .pick{margin:0 0 6px 0;border:1px solid #444;background:#0b0b0b;font-size:17px;color:var(--dim)}
-  .pick div{padding:6px 12px}.pick .on{background:#262626;color:#fff}.pick span{color:var(--yellow)}
-  .pick .q{border-bottom:1px solid #444;color:#fff}
+  /* Round 7 (author, 2026-12-16): one list form everywhere, no box. The row opens into its choices: the same
+     column, indented, 36 px rows, the lit row a faint band, typed letters yellow. More than six choices get a caret line first. */
+  .pick{margin:0 0 6px 0;font-size:15px;font-weight:600;letter-spacing:.05em;color:var(--grey)}
+  .pick div{height:36px;line-height:36px;padding:0 10px;margin:0 -10px}.pick .on{background:rgba(255,255,255,.08);color:#fff}.pick span{color:var(--yellow)}
+  .pick .q{color:#fff;font-weight:500;letter-spacing:0;font-size:17px}
   .rc{display:inline-block;width:11px;height:11px;border:2px solid var(--grey);border-radius:50%}
   .rc.pin{background:var(--yellow);border-color:var(--yellow)}
   td.bd{padding:0!important;border-top:none}
@@ -100,8 +104,8 @@
   tr.rsel td{background:#262626}
   tr.rsel td:first-child{color:var(--yellow);box-shadow:-10px 0 0 #262626}
   .er.lk,.er.lk .v{color:#8c8c8c}
-  .sug{margin:0 0 6px 0;border:1px solid #444;background:#0b0b0b;font-size:17px;font-weight:600;letter-spacing:.05em;color:var(--dim)}
-  .sug div{padding:7px 12px}.sug .on{background:#262626;color:#fff}.sug span{color:var(--yellow)}
+  .sug{margin:0 0 6px 0;font-size:15px;font-weight:600;letter-spacing:.05em;color:var(--grey)}
+  .sug div{height:36px;line-height:36px;padding:0 10px;margin:0 -10px}.sug .on{background:rgba(255,255,255,.08);color:#fff}.sug span{color:var(--yellow)}
 
   .find{height:40px;border-bottom:1px solid #666;font-size:18px;color:var(--grey);display:flex;align-items:center;margin-bottom:14px}
   .g{background:#262626;color:#fff;font-size:14px;font-weight:600;letter-spacing:.09em;height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;margin-top:14px}
@@ -160,7 +164,7 @@
   .sl{display:flex;align-items:center;gap:16px}
   .sl i{display:block;width:180px;height:2px;background:#555;position:relative}
   .sl i b{position:absolute;top:-6px;width:4px;height:14px;background:#fff}
-  .sl u{text-decoration:none;border:1px solid #555;padding:2px 10px;font-size:17px;color:#fff;min-width:54px;text-align:right}
+  .sl u{text-decoration:none;border:none;padding:2px 0 2px 10px;font-size:17px;color:#fff;min-width:54px;text-align:right}
   .sw{display:inline-block;width:12px;height:12px;margin-right:12px;vertical-align:0}
   .tk{display:flex;gap:22px;font-size:15px;font-weight:600;letter-spacing:.05em;color:var(--grey);align-items:center}
   .tk .ck{margin-right:8px;width:14px;height:14px}
@@ -175,52 +179,72 @@
   .ar+.ar{border-top:1px solid var(--line)}
   .ar span{font-size:16px;color:var(--grey)}
   .ar.sel{color:var(--yellow)}
+  .kcap{color:#fff;font-size:13px;font-weight:600;letter-spacing:.05em}
+  .shade{position:absolute;inset:0;background:rgba(0,0,0,.72);z-index:5}
+  .cbox{position:absolute;left:660px;top:400px;width:600px;background:#0c0c0c;border:1px solid #555;padding:26px 30px;z-index:6}
+  .cbox .ct{font-size:24px;color:#fff}.cbox .cw{font-size:17px;color:var(--grey);margin-top:8px}
+  .cbox .ck2{display:flex;justify-content:space-between;margin-top:26px;font-size:18px;color:#fff}
+  .cbox .ck2>span>span{border:1px solid #777;font-size:12px;padding:2px 7px;margin-right:10px}
+  .cbox .ck2 .y{color:var(--yellow)}
+
+  /* Closing review (author, 2026-12-16): a heading is a band, as the Practice groups; a heading's tick sits in the band; no rule under a band. */
+  .vh{height:28px!important;background:#262626;color:#fff;font-size:14px!important;letter-spacing:.06em;font-weight:600!important;display:flex;align-items:center;justify-content:space-between;padding:0 10px;margin-left:-10px;margin-right:-10px;text-transform:uppercase}
+  .vh .ck{width:14px;height:14px}
+  .vh+.er{border-top:none}
+  .vp{left:106px!important}
+  .pvb{margin:0 -10px}
+  .er.off,.vh.off{opacity:.32}
 </style>
 </head>
 <body>
 <div class="bar"><b>SCREEN</b>
   <button data-s="game">GAME</button>
   <button data-s="cap">GAME: ADDING AN ITEM CAP</button>
-  <button data-s="perf">PERFORMANCE</button>
-  <button data-s="perfoff">PERFORMANCE: ONE FIX OFF</button>
+  <button data-s="capnum">GAME: THE NEW CAP</button>
   <button data-s="paint">PAINT</button>
+  <button data-s="clear">PAINT: CLEAR ASKS</button>
+  <button data-s="nospot">PAINT: NO SPOT PICKED</button>
 </div>
 <div class="note" id="note"></div>
 <div class="wrap" id="wrap"><div class="stage" id="stage">
   <div class="tt">FOREST OVERLAY<span>V0.24.468</span><b>PRACTICE</b></div><div class="eh">EDIT HUD</div>
   <div class="tabs"><span>PRACTICE</span><span>VIEWS</span><span>100%</span><span class="sel">SETTINGS</span><span>UPDATES</span></div>
   <div id="body"></div>
-  <div class="back"><span>ESC</span>BACK</div><div class="br" id="br"></div>
+  <div class="back" id="bk"><span>ESC</span>BACK</div><div class="br" id="br"></div>
 </div></div>
 <script>
 var N={
- game:"GAME: the changes to the game that only the practice tool makes. Item caps are a list: an item and how many it holds; + adds one.",
- cap:"Adding an item cap: type letters, take the item, set the number.",
- perf:"PERFORMANCE: the fixes by area with how many are on. FIXES is the master tick. The picked area's fixes are at the right, each a plain sentence.",
- perfoff:"One fix off: its area's count turns yellow, so a changed default is easy to find again.",
- paint:"PAINT: the dot size, and clearing. CLEAR asks first."
+ game:"GAME: what only the practice tool changes in the game. PLAYER holds god mode, no blood and no stagger (they had no page after Deaths moved). Logs: the tick, then how many. Item caps are a list: an item and how many it holds; + adds one.",
+ cap:"Adding an item cap: the new row is the typing line, flush left like the items above it. Items already capped are not offered, nor are logs (their own row above).",
+ capnum:"The new row arrives with its number picked for typing, at the game's own cap. A number the game cannot hold turns red and is not kept.",
+ paint:"PAINT: the keys that paint, erase and undo in the world (rebound on KEYS), the eight colours with the picked one framed, the width, and the paint of the picked spot, saved with it. The preview follows the colour and the size.",
+ clear:"CLEAR asks in the same box as every other removal.",
+ nospot:"With no spot picked the paint lasts until the game closes; the row says so in place of a spot's name."
 };
 function seg(a,on){return '<span class="seg">'+a.map(function(x){return '<span'+(x==on?' class="on"':'')+'>'+x+'</span>'}).join('')+'</span>'}
 function er(k,v,st){return '<div class="er"'+(st?' style="'+st+'"':'')+'><div>'+k+'</div><div class="v">'+v+'</div></div>'}
 function ck(on){return '<span class="ck'+(on?' on':'')+'" style="margin:0"></span>'}
 function sl(p,n){return '<span class="sl"><i><b style="left:'+p+'%"></b></i><u>'+n+'</u></span>'}
 function key(k,w,y){return '<span'+(y?' class="y"':'')+'><span>'+k+'</span>'+w+'</span>'}
-function sub(on){return '<div class="sub">'+['KEYS','KEY REMAPS','DEATHS','GAME','PERFORMANCE','PAINT','GENERAL'].map(function(p){return '<span'+(p==on?' class="sel"':'')+'>'+p+'</span>'}).join('')+'</div>'}
+function sub(on){return '<div class="sub">'+['KEYS','KEY REMAPS','DEATHS','GAME','PAINT','GENERAL'].map(function(p){return '<span'+(p==on?' class="sel"':'')+'>'+p+'</span>'}).join('')+'</div>'}
 var X='<span class="x">&times;</span>';
-function num(n){return '<u style="text-decoration:none;border:1px solid #555;padding:2px 10px;font-size:17px;color:#fff;min-width:54px;display:inline-block;text-align:right">'+n+'</u>'}
-var AR=[['LOADS',2],['SAVESTATES',5],['CHECKPOINT STATES',2],['CAVES',2],['ENDGAME',3],['OCEAN',2],['OTHER',10]];
-var FX={SAVESTATES:['Load the endgame area in the background','Keep the last state read for the next restore','Remove the old plane wreck\'s path blocker with it','Skip the asset clean-up a restore sets off','No enemy-path recalculation for the re-created plane wreck']};
-function perf(off){var l='<div class="vh" style="display:flex;justify-content:space-between"><span>FIXES</span>'+ck(1)+'</div>';AR.forEach(function(a){var s=a[0]=='SAVESTATES';l+='<div class="ar'+(s?' sel':'')+'"><div>'+a[0]+'</div><span'+(off&&s?' style="color:var(--yellow)"':'')+'>'+(off&&s?a[1]-1:a[1])+' / '+a[1]+'</span></div>'});
- var r='<div class="vh">SAVESTATES</div>';FX.SAVESTATES.forEach(function(f,i){r+=er(f,ck(!(off&&i==3)),'font-size:18px')});return '<div class="vp"><div class="vf">'+l+'</div><div class="vf" style="width:760px!important">'+r+'</div></div>'}
+function num(n){return '<u style="text-decoration:none;font-size:17px;font-weight:600;color:#fff;min-width:54px;display:inline-block;text-align:right">'+n+'</u>'}
+function gm(extra){return sub('GAME')+'<div class="vp"><div class="vf"><div class="vh">PLAYER</div>'+er('God mode',ck(0))+er('No blood on the screen',ck(0))+er('No stagger after a hard landing',ck(1))+'<div class="vh" style="margin-top:26px">WORLD</div>'+er('Fast building',ck(0))+er('Logs in the inventory','<span style="display:flex;gap:18px;align-items:center">'+num(10)+ck(1)+'</span>')+er('Killed enemies after a restore',seg(['RESPAWN','STAY DEAD'],'RESPAWN'))+'<div class="vh" style="margin-top:26px;display:flex;justify-content:space-between"><span>ITEM CAPS</span>'+ck(1)+'</div>'+er('Sticks',num(50)+X)+er('Rocks',num(30)+X)+er('Molotovs',num(20)+X)+extra+'</div></div>'}
+function box(t,w,a){return '<div class="shade"></div><div class="cbox"><div class="ct">'+t+'</div><div class="cw">'+w+'</div><div class="ck2">'+key('ESC','BACK')+key('ENTER',a,1)+'</div></div>'}
+function pk(){return '<span class="kcap">MOUSE 4</span>'}
+function pt(row,extra){var P=['rgb(240,60,60)','rgb(255,145,30)','rgb(255,225,40)','rgb(60,220,80)','rgb(50,220,240)','rgb(70,120,255)','rgb(180,90,255)','rgb(245,245,245)'];var sw='<span style="display:flex;gap:10px">'+P.map(function(c,i){return '<span style="display:block;width:26px;height:26px;background:'+c+(i==3?';outline:2px solid #fff;outline-offset:3px':'')+'"></span>'}).join('')+'</span>';
+  return sub('PAINT')+'<div class="vp"><div class="vf"><div class="vh">IN THE WORLD</div>'+er('Paint <span class="kd">HOLD</span>','<span class="kcap">MOUSE 4</span>')+er('Erase <span class="kd">HOLD</span>','<span class="kcap">MOUSE 5</span>')+er('Undo','<span class="kcap">X</span>')+'<div class="vh" style="margin-top:26px">BRUSH</div>'+er('Colour',sw)+er('Size',sl(18,'0.10'))+row+'</div><div class="vf pv" style="width:472px!important"><div class="vh">PREVIEW</div><div class="pvb" style="height:300px"><svg width="472" height="300"><polygon points="0,300 472,300 340,90 130,90" fill="#141814"/><path d="M150 250 C200 200 260 230 300 170" fill="none" stroke="rgb(60,220,80)" stroke-width="9" stroke-linecap="round"/><path d="M210 140 l40 -20" fill="none" stroke="rgb(240,60,60)" stroke-width="6" stroke-linecap="round"/></svg></div></div></div>'+(extra||'')}
+var SP=er('Cave 2 rope skip <span class="kd">214 DOTS</span>','<span style="color:#fff">CLEAR</span>');
 var S={
- game:function(){return [sub('GAME')+'<div class="vp"><div class="vf">'+er('Fast building',ck(0))+er('Logs in the inventory','<span style="display:flex;gap:18px;align-items:center">'+sl(20,'10')+ck(1)+'</span>')+er('Enemies after a restore',seg(['AS CAPTURED','AS THEY ARE'],'AS CAPTURED'))+'<div class="vh" style="margin-top:26px;display:flex;justify-content:space-between"><span>ITEM CAPS</span>'+ck(1)+'</div>'+er('Sticks',num(50)+X)+er('Rocks',num(30)+X)+er('Molotovs',num(20)+X)+er('<span style="color:var(--grey)">+ &nbsp;Item</span>','')+'</div></div>','']},
- cap:function(){return [sub('GAME')+'<div class="vp"><div class="vf">'+er('Fast building',ck(0))+er('Logs in the inventory','<span style="display:flex;gap:18px;align-items:center">'+sl(20,'10')+ck(1)+'</span>')+er('Enemies after a restore',seg(['AS CAPTURED','AS THEY ARE'],'AS CAPTURED'))+'<div class="vh" style="margin-top:26px;display:flex;justify-content:space-between"><span>ITEM CAPS</span>'+ck(1)+'</div>'+er('Sticks',num(50)+X)+er('Rocks',num(30)+X)+er('Molotovs',num(20)+X)+'<div class="pick"><div class="q">bo<span>|</span></div><div class="on"><span>BO</span>MBS</div><div><span>BO</span>NES</div><div><span>B</span>L<span>O</span>ODY ARROWS</div><div>CLOTH <span>BO</span>LTS</div></div></div></div>',key('ESC','CANCEL')+key('ENTER','KEEP',1)]},
- perf:function(){return [sub('PERFORMANCE')+perf(0),'']},
- perfoff:function(){return [sub('PERFORMANCE')+perf(1),'']},
- paint:function(){return [sub('PAINT')+'<div class="vp"><div class="vf">'+er('Dot size',sl(35,'3'))+er('Dots <span class="kd">212 HERE, 1,480 IN ALL</span>','<span style="color:#fff">CLEAR THIS SPOT</span><span class="x" style="color:#fff">CLEAR ALL</span>')+'</div></div>','']}
+ game:function(){return [gm(er('<span style="color:var(--grey)">+ &nbsp;Item</span>','')),'']},
+ cap:function(){return [gm('<div class="pick"><div class="q">bo<span>|</span></div><div class="on"><span>BO</span>MBS</div><div><span>BO</span>NES</div><div><span>B</span>L<span>O</span>ODY ARROWS</div></div>'),key('ENTER','KEEP',1),2]},
+ capnum:function(){return [gm(er('Bombs','<u style="text-decoration:none;font-size:17px;font-weight:600;color:#fff;min-width:54px;display:inline-block;text-align:right">5<span style="color:var(--yellow)">|</span></u>'+X)+er('<span style="color:var(--grey)">+ &nbsp;Item</span>','')),key('ENTER','KEEP',1),2]},
+ paint:function(){return [pt(SP),'']},
+ clear:function(){return [pt(SP,box('Clear the paint?','214 dots of Cave 2 rope skip','CLEAR')),'',1]},
+ nospot:function(){return [pt(er('No spot picked <span class="kd">38 DOTS, UNTIL THE GAME CLOSES</span>','<span style="color:#fff">CLEAR</span>')),'']}
 };
 function show(s){if(!S[s])s='game';var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
- document.getElementById('note').textContent=N[s];var r=S[s]();document.getElementById('body').innerHTML=r[0];document.getElementById('br').innerHTML=r[1]||''}
+ document.getElementById('note').textContent=N[s];var r=S[s]();document.getElementById('body').innerHTML=r[0];document.getElementById('br').innerHTML=r[1]||'';var bk=document.getElementById('bk');bk.innerHTML='<span>ESC</span>'+(r[2]==2?'CANCEL':'BACK');bk.style.visibility=r[2]==1?'hidden':''}
 function fit(){var w=document.getElementById('wrap'),k=w.clientWidth/1920;document.getElementById('stage').style.transform='scale('+k+')';w.style.height=(1080*k)+'px'}
 var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){show(this.getAttribute('data-s'))};
 window.onresize=fit;fit();show('game');

@@ -33,11 +33,11 @@
   .tabs .sel{color:var(--yellow)}
   .sub{position:absolute;left:96px;top:176px;display:flex;gap:26px;font-size:22px;font-weight:500;color:var(--grey)}
   .sub .sel{color:#fff;border-bottom:2px solid var(--yellow);padding-bottom:3px}
-  .body{position:absolute;left:96px;top:250px;width:760px}
+  .body{position:absolute;left:106px;top:250px;width:640px}
   .o.top{padding-left:0;font-size:22px;height:46px;border-top:1px solid var(--line)}
   .o.in{padding-left:34px}
   h2{margin:0 0 8px;font-size:14px;font-weight:600;letter-spacing:.09em;color:var(--grey)}
-  .r{display:flex;align-items:center;justify-content:space-between;height:46px;font-size:22px;font-weight:500;border-top:1px solid var(--line);color:var(--dim)}
+  .r{display:flex;align-items:center;justify-content:space-between;height:44px;font-size:20px;font-weight:500;border-top:1px solid var(--line);color:var(--dim)}
   .r.sel{color:var(--yellow)}
   .r.off{color:#6a6a6a}
   .o{display:flex;align-items:center;justify-content:space-between;height:38px;font-size:18px;padding-left:34px;color:#fff}
@@ -47,6 +47,16 @@
   .off .ck.on{background:#555;border-color:#555}
   .seg{display:flex;gap:22px;font-size:15px;font-weight:600;letter-spacing:.05em;color:var(--grey)}
   .seg .on{color:#fff;border-bottom:2px solid var(--yellow);padding-bottom:2px}
+  /* Round 5 (author, 2026-12-16): four long choices crowd the label; a choice whose words pass half the row is a list. */
+  .dd i.cv{display:inline-block;width:7px;height:7px;border-right:1.5px solid var(--grey);border-bottom:1.5px solid var(--grey);transform:rotate(45deg);margin:0 2px 3px 14px}
+  .dd{font-size:15px;font-weight:600;letter-spacing:.05em;color:#fff}.dd i{font-style:normal;color:var(--grey);margin-left:12px;font-size:12px}
+  .r{position:relative}
+  /* Round 7: A, the row opens into its choices in place (rows below move down). B, the choices lie over the rows below, on a plain fill. No border either way. */
+  .pick{font-size:15px;font-weight:600;letter-spacing:.05em;color:var(--grey)}
+  .pick div{height:36px;line-height:36px;padding:0 10px;margin:0 -10px}.pick .on{background:rgba(255,255,255,.08);color:#fff}.pick span{color:var(--yellow)}
+  .ddl{position:absolute;right:-10px;top:44px;z-index:5;background:#1c1c1c}
+  .ddl div{height:36px;line-height:36px;padding:0 10px 0 22px;text-align:right;font-size:15px;font-weight:600;letter-spacing:.05em;color:var(--grey)}
+  .ddl div.lit{background:rgba(255,255,255,.10);color:#fff}
   .by{font-size:13px;letter-spacing:.08em;color:var(--grey);font-weight:600}
   .next{margin-top:38px}
   .next .v{font-size:26px;font-weight:500;border-top:1px solid var(--line);padding-top:12px}
@@ -58,14 +68,16 @@
 <body>
 <div class="bar"><b>SCREEN</b>
   <button data-s="run">RUN FILE</button>
-  <button data-s="runOwn">RUN FILE: GAME'S OWN</button>
+  <button data-s="runOwn">RUN FILE: DEFAULT</button>
   <button data-s="prac">PRACTICE FILE</button>
+  <button data-s="pracOpen">LIST OPEN: A, IN PLACE</button>
+  <button data-s="pracOpenB">LIST OPEN: B, OVER THE ROWS</button>
   <button data-s="pracSpot">PRACTICE FILE: A SPOT ANSWER</button>
 </div>
 <div class="note" id="note"></div>
 <div class="wrap" id="wrap"><div class="stage" id="stage">
-  <div class="tt">FOREST OVERLAY<span>V0.24.465</span></div><div class="eh">EDIT HUD</div>
-  <div class="tabs"><span>RUNS</span><span>100%</span><span class="sel">SETTINGS</span><span>UPDATES</span></div>
+  <div class="tt">FOREST OVERLAY<span>V0.24.468</span></div><div class="eh">EDIT HUD</div>
+  <div class="tabs" id="tabs"><span>RUNS</span><span>100%</span><span class="sel">SETTINGS</span><span>UPDATES</span></div>
   <div class="sub" id="sub"></div>
   <div class="body" id="body"></div>
   <div class="back"><span>ESC</span>BACK</div>
@@ -73,8 +85,10 @@
 <script>
 var N={
  run:"The run file: two settings rows, the answer at the right.",
- runOwn:"With GAME'S OWN the capture row has nothing to act on and greys out.",
- prac:"The practice file: the same rows, with the spot answers and the reload rows.",
+ runOwn:"With DEFAULT the capture row has nothing to act on and greys out.",
+ prac:"The practice file. A value that opens a list carries one thin chevron, visible at a glance; the list opens its choices under the row.",
+ pracOpen:"A: the row opens into its choices in place, the way the Practice pickers do: same column, indented, no box, the rows below move down. The pick is not repeated. The lit row is under the mouse.",
+ pracOpenB:"B: the choices lie over the rows below on a plain fill, at the right under the pick. Nothing moves, but it is still a panel.",
  pracSpot:"A spot answer picked: the rows that only apply to reloading the save grey out."
 };
 function ck(on,t){return '<span><span class="ck'+(on?' on':'')+'"></span>'+t+'</span>'}
@@ -84,14 +98,21 @@ function seg(a,on){return '<span class="seg">'+a.map(function(x){return '<span'+
 function next(v,w){return '<div class="next"><h2>NEXT DEATH</h2><div class="v">'+v+'</div>'+(w?'<div class="w">'+w+'</div>':'')+'</div>'}
 function last(t){return '<div class="next" style="margin-top:26px"><h2>LAST DEATH</h2><div class="w" style="font-size:18px;margin:0;border-top:1px solid var(--line);padding-top:10px">'+t+'</div></div>'}
 function kv(k,a,on,off,first){return '<div class="r'+(off?' off':'')+'" style="'+(off?'':'color:#fff;')+(first?'border-top:none':'')+'">'+k+seg(a,off?'':on)+'</div>'}
+var CH=0;
 var S={
- run:function(){return kv('On death',["GAME'S OWN",'RESTART'],'RESTART',0,1)+kv('Cave capture',['KEEP','SKIP'],'SKIP')},
- runOwn:function(){return kv('On death',["GAME'S OWN",'RESTART'],"GAME'S OWN",0,1)+kv('Cave capture',['KEEP','SKIP'],'SKIP',1)},
- prac:function(){return kv('On death',["GAME'S OWN",'RELOAD SAVE','RESTART SPOT','REVIVE AT SPOT'],'RELOAD SAVE',0,1)+kv('Cave capture',['KEEP','SKIP'],'SKIP')+kv('Boss fight',['KEEP','RELOAD'],'RELOAD')+kv('Reload',['IN PLACE','WITH A LOAD'],'IN PLACE')},
- pracSpot:function(){return kv('On death',["GAME'S OWN",'RELOAD SAVE','RESTART SPOT','REVIVE AT SPOT'],'RESTART SPOT',0,1)+kv('Cave capture',['KEEP','SKIP'],'SKIP',1)+kv('Boss fight',['KEEP','RELOAD'],'RELOAD',1)+kv('Reload',['IN PLACE','WITH A LOAD'],'IN PLACE',1)}
+ run:function(){return kv('On death',["DEFAULT",'RESTART'],'RESTART',0,1)+kv('Cave capture',['KEEP','SKIP'],'SKIP')},
+ runOwn:function(){return kv('On death',["DEFAULT",'RESTART'],"DEFAULT",0,1)+kv('Cave capture',['KEEP','SKIP'],'SKIP',1)},
+ prac:function(o,pick,off){pick=pick||'RELOAD SAVE';var all=['DEFAULT','RELOAD SAVE','RESTART SPOT','REVIVE AT SPOT'].filter(function(x){return x!=pick});
+  var l=o==1?'<div class="pick">'+all.map(function(x,n){return '<div'+(n==1?' class="on"':'')+'>'+x+'</div>'}).join('')+'</div>':'';
+  var ov=o==2?'<div class="ddl">'+all.map(function(x,n){return '<div'+(n==1?' class="lit"':'')+'>'+x+'</div>'}).join('')+'</div>':'';
+  return '<div class="r" style="color:'+(o?'var(--yellow)':'#fff')+';border-top:none">On death<span class="dd">'+(o?'<span style="color:#6a6a6a">'+pick+'</span><span style="color:var(--yellow);font-weight:400">|</span>':pick+'<i class="cv"></i>')+'</span>'+ov+'</div>'+l+kv('Cave capture',['KEEP','SKIP'],'SKIP',off)+kv('Boss fight',['KEEP','RELOAD'],'RELOAD',off)+kv('Reload',['IN PLACE','WITH A LOAD'],'IN PLACE',off)},
+ pracOpen:function(){return S.prac(1)},
+
+ pracOpenB:function(){return S.prac(2)},
+ pracSpot:function(){return S.prac(0,'RESTART SPOT',1)}
 };
 function show(s){if(!S[s])s='run';var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
- document.getElementById('note').textContent=N[s];document.getElementById('body').innerHTML=S[s]();var pf={prac:1,pracSpot:1}[s];document.getElementById('sub').innerHTML=(pf?['KEYS','KEY REMAPS','DEATHS','PERFORMANCE','LOADS','PAINT','GENERAL']:['KEYS','KEY REMAPS','DEATHS','GENERAL']).map(function(x){return '<span'+(x=='DEATHS'?' class="sel"':'')+'>'+x+'</span>'}).join('')}
+ document.getElementById('note').textContent=N[s];document.getElementById('body').innerHTML=S[s]();var pf={prac:1,pracSpot:1,pracOpen:1,pracOpenB:1,pracChev:1}[s];document.getElementById('tabs').innerHTML=(pf?['PRACTICE','VIEWS','100%','SETTINGS','UPDATES']:['RUNS','100%','SETTINGS','UPDATES']).map(function(x){return '<span'+(x=='SETTINGS'?' class="sel"':'')+'>'+x+'</span>'}).join('');document.getElementById('sub').innerHTML=(pf?['KEYS','KEY REMAPS','DEATHS','GAME','PAINT','GENERAL']:['KEYS','KEY REMAPS','DEATHS','GENERAL']).map(function(x){return '<span'+(x=='DEATHS'?' class="sel"':'')+'>'+x+'</span>'}).join('')}
 function fit(){var w=document.getElementById('wrap'),k=w.clientWidth/1920;document.getElementById('stage').style.transform='scale('+k+')';w.style.height=(1080*k)+'px'}
 var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){show(this.getAttribute('data-s'))};
 window.onresize=fit;fit();show('run');

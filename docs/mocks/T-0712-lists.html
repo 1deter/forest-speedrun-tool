@@ -65,7 +65,8 @@
   h3 b.done{color:var(--green)}
   .i{height:21px;line-height:21px;font-size:13px;text-transform:uppercase;border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;display:flex;justify-content:space-between}
   .i.miss{color:#7a7a7a}
-  .peek .i.miss,.peek .seats .miss{color:#b4b4b4}
+  .peek .i.miss,.peek .seats .miss{color:#fff}
+  .onlymiss .i.miss,.onlymiss .seats .miss{color:#e6e6e6}
   .peek{background:rgba(0,0,0,.8)!important}
   .i{padding:0 5px}
   .seats{padding-left:7px;display:flex;flex-wrap:wrap;gap:0 0;padding-top:6px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -100,18 +101,18 @@
   .side h2{margin:18px 0 6px;font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--grey)}
   .row{display:flex;align-items:center;justify-content:space-between;height:34px;font-size:16px;font-weight:500}
   .row .go{color:var(--grey);font-size:14px}
-  .row.sel{box-shadow:inset 3px 0 0 var(--yellow);background:rgba(227,195,0,.14);margin:0 -22px;padding:0 22px}
-  .row.plus{justify-content:center;font-size:22px;color:var(--dim);border-bottom:1px solid #2a2a2a;height:38px}
-  .row.type{color:#fff;border-bottom:1px solid var(--yellow);text-transform:none}
+  .row.sel{background:rgba(255,255,255,.08);margin:0 -22px;padding:0 22px}
+  .row.plus{justify-content:flex-start;font-size:16px;color:var(--dim);height:34px}
+  .row.type{color:#fff;text-transform:none}
   .row.m{color:var(--dim);text-transform:uppercase;font-size:15px;height:30px}
   .row.m.sel{color:#fff}
   .ckb{display:inline-block;width:18px;height:18px;border:1px solid #555;margin-right:12px;vertical-align:-3px}
   .ckb.on{background:var(--yellow);border-color:var(--yellow)}
   .seg{display:flex;gap:4px}
-  .seg span{border:1px solid #333;padding:4px 10px;font-size:13px;font-weight:600;letter-spacing:.04em;color:#ccc}
-  .seg span.on{background:var(--yellow);border-color:var(--yellow);color:#000}
-  .foot{display:flex;justify-content:flex-end;margin-top:20px}
-  .foot span{background:var(--yellow);color:#000;padding:8px 22px;font-weight:600;font-size:16px}
+  .seg span{padding:4px 6px;font-size:13px;font-weight:600;letter-spacing:.04em;color:#999}
+  .seg span.on{color:#fff;border-bottom:2px solid var(--yellow)}
+  .foot{display:flex;justify-content:flex-start;margin-top:20px}
+  .foot span{color:#fff;font-weight:600;font-size:16px;display:inline-flex;align-items:center}.foot span i{font-style:normal;border:1px solid #888;font-size:11px;padding:2px 6px;margin-right:10px;font-weight:500;letter-spacing:.06em}
   .hcol{position:absolute;left:10px;top:40px;font-size:20px;font-weight:500;line-height:28px;text-transform:uppercase}
   .hcol div{padding:0 6px 0 0;display:table}
   .hcol .pk{outline:2px dashed var(--yellow);outline-offset:3px}
@@ -155,15 +156,15 @@
 <div class="note" id="note"></div>
 <div class="wrap" id="wrap"><div class="stage" id="stage">
   <div id="menu">
-    <div class="tt">FOREST OVERLAY<span>V0.24.465</span></div><div class="eh">EDIT HUD</div>
+    <div class="tt">FOREST OVERLAY<span>V0.24.468</span></div><div class="eh">EDIT HUD</div>
     <div class="tabs" id="tabs"></div>
     <div class="sub" id="sub"></div>
     <div class="body"><div class="g4" id="body"></div></div>
     <div class="back"><span>ESC</span>BACK</div>
   </div>
   <div id="game" class="hide">
-    <div class="title ol">FOREST OVERLAY<span class="v">V0.24.465</span></div>
-    <div class="tp"><div class="ph"><b>100%</b>VS YOUR PB</div><div class="ck">42:31.86</div><div class="sm">FOUND<span id="tpn"></span></div><div id="tpl"></div></div>
+    <div class="title ol">FOREST OVERLAY<span class="v">V0.24.468</span></div>
+    <div class="tp"><div class="ph"><b>100%</b>VS PB</div><div class="ck">42:31.86</div><div class="sm">FOUND<span id="tpn"></span></div><div id="tpl"></div></div>
     <div class="side hide" id="side"></div><div class="hcol ol hide" id="hcol"></div>
     <div class="peek hide" id="peek"><div class="hd">Missing<span id="pkn"></span></div><div class="g4" id="pbody"></div></div>
     <div class="toast ol hide" id="toast">Katana<b id="tsn"></b></div>
@@ -231,10 +232,10 @@ var opt=function(t,c){return '<div class="row"><span>'+t+'</span>'+c+'</div>'};
 var seg=function(a,on){return '<span class="seg">'+a.map(function(x){return '<span'+(x==on?' class="on"':'')+'>'+x+'</span>'}).join('')+'</span>'};
 function hl(name,q,sel){var o='',k=0;for(var i=0;i<name.length;i++){var c=name[i];if(k<q.length&&c.toLowerCase()==q[k]){o+='<span class="hl">'+c+'</span>';k++}else o+=c}return '<div class="row m'+(sel?' sel':'')+'"><span>'+o+'</span></div>'}
 var SIDE={
- vals:function(){return '<h1><span class="bk">&lsaquo;</span>Values</h1>'+v(1,'Speed')+v(0,'Position')+v(0,'Game time')+v(0,'Frame rate')+v(0,'100% found')+v(1,'Rope')+v(1,'Arrows')+'<div class="row plus">+</div><div class="foot"><span>DONE</span></div>'},
+ vals:function(){return '<h1><span class="bk">&lsaquo;</span>Values</h1>'+v(1,'Speed')+v(0,'Position')+v(0,'Game time')+v(0,'Frame rate')+v(0,'100% found')+v(1,'Rope')+v(1,'Arrows')+'<div class="row plus">+&nbsp; Item</div><div class="foot"><span><i>ESC</i>DONE</span></div>'},
  add:function(){return '<h1><span class="bk">&lsaquo;</span>Values</h1>'+v(1,'Speed')+v(0,'Position')+v(0,'Game time')+v(0,'Frame rate')+v(0,'100% found')+v(1,'Rope')+v(1,'Arrows')+'<div class="row type">mda<span style="color:var(--yellow)">|</span></div>'
    +hl('Modern axe','mda',1)+hl('Modern arrows','mda',0)},
- item:function(){return '<h1><span class="bk">&lsaquo;</span>Rope</h1>'+opt('Place',seg(['COLUMN','FREE','IN THE TIMER'],'COLUMN'))+opt('Text before','<span style="color:var(--dim)">ROPE</span>')+opt('Text after','<span style="color:var(--grey)">&ndash;</span>')+'<div class="row">'+ck(0,'Hide at 0')+'</div><div class="row" style="justify-content:flex-end;color:var(--dim);font-size:20px">&times;</div>'}
+ item:function(){return '<h1><span class="bk">&lsaquo;</span>Rope</h1>'+opt('Place',seg(['COLUMN','FREE','IN THE TIMER'],'COLUMN'))+opt('Text before','<span style="color:var(--dim)">ROPE</span>')+opt('Text after','<span style="color:var(--grey)">&ndash;</span>')+'<div class="row">'+ck(0,'Hide at 0')+'</div><div class="row" style="justify-content:flex-end;color:#fff;font-size:13px;font-weight:600;letter-spacing:.05em">REMOVE</div>'}
 };
 function tlines(){var r=groups(false),h='',o=window._secs||[];for(var k=0;k<o.length;k++){var d=o[k].n==o[k].t;h+='<div class="sm l2">'+o[k].sec+'<span'+(d?' style="color:var(--green)"':'')+'>'+o[k].n+' / '+o[k].t+'</span></div>'}return h}
 var TK=[];function stopTook(){for(var i=0;i<TK.length;i++)clearTimeout(TK[i]);TK=[]}
@@ -249,7 +250,7 @@ function show(s){
  var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
  q('note').textContent=N[s];var ed=!!SIDE[s],tk=(s=='took'),pk=(s=='peek'||s=='fresh'||s=='early'),game=(pk||tk||ed);
  q('menu').className=game?'hide':'';q('game').className=game?'':'hide';q('stage').className='stage'+(game?' game':'');
- q('tpl').innerHTML=(pk||tk)?tlines():'';if(s=='fresh')q('tpl').innerHTML='';q('tabs').innerHTML=['RUNS','DEATHS','100%','SETTINGS','UPDATES'].map(function(t){return '<span'+(t=='100%'?' class="sel"':'')+'>'+t+'</span>'}).join('');
+ q('tpl').innerHTML=(pk||tk)?tlines():'';if(s=='fresh')q('tpl').innerHTML='';q('tabs').innerHTML=['RUNS','100%','SETTINGS','UPDATES'].map(function(t){return '<span'+(t=='100%'?' class="sel"':'')+'>'+t+'</span>'}).join('');
  q('side').className='side'+(ed?'':' hide');q('hcol').className='hcol ol'+(ed?'':' hide');if(ed){q('side').innerHTML=SIDE[s]();q('peek').className='peek hide';q('toast').className='toast ol hide';var er=groups(false);q('tpn').textContent=er[1]+' / '+er[2];q('hcol').innerHTML='<div>7.4 m/s</div><div'+(s=='item'?' class="pk"':'')+'>Rope 7</div><div>Arrows 0</div>';return}
  if(game){q('peek').className='peek'+(pk?'':' hide');q('toast').className='toast ol hide';stopTook();
   freshMode=(s=='fresh');earlyMode=(s=='early');peekMode=true;var pr=groups(true);q('pbody').innerHTML=pr[0];q('peek').style.width=(48+window._cols*236)+'px';q('pkn').textContent=pr[2]-pr[1];
@@ -257,7 +258,7 @@ function show(s){
   q('tpn').innerHTML=(tk?f+1:f)+' / '+t;
   if(s=='took')playTook(f,t);
   return}
- var r=groups(s=='miss');q('sub').innerHTML='<span'+(s=='all'?' class="sel"':'')+'>ALL</span><span'+(s=='miss'?' class="sel"':'')+'>MISSING</span><span class="tot"><small>'+(s=='miss'?'MISSING':'FOUND')+'</small>'+(s=='miss'?r[2]-r[1]:r[1]+' / '+r[2])+'</span>';q('body').innerHTML=r[0];
+ document.body.classList.toggle('onlymiss',s=='miss');var r=groups(s=='miss');q('sub').innerHTML='<span'+(s=='all'?' class="sel"':'')+'>ALL</span><span'+(s=='miss'?' class="sel"':'')+'>MISSING</span><span class="tot"><small>'+(s=='miss'?'MISSING':'FOUND')+'</small>'+(s=='miss'?r[2]-r[1]:r[1]+' / '+r[2])+'</span>';q('body').innerHTML=r[0];
 }
 function fit(){var w=document.getElementById('wrap'),k=w.clientWidth/1920;document.getElementById('stage').style.transform='scale('+k+')';w.style.height=(1080*k)+'px'}
 var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){show(this.getAttribute('data-s'))};
