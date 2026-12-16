@@ -36,6 +36,7 @@
   .cd .s{font-weight:600;font-size:12px;color:#bdbdbd;letter-spacing:.04em;line-height:16px}
   .nt{display:flex;align-items:center;gap:16px;background:rgba(0,0,0,.78);height:44px;padding:0 20px;font-size:20px;font-weight:500;white-space:nowrap;border-left:6px solid transparent;max-width:1150px}
   .nt.r{border-left-color:var(--red)} .nt.y{border-left-color:var(--yellow)}
+  .md .nt:not(.r):not(.y){background:none;text-shadow:1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000,1px 1px #000,-1px -1px #000,1px -1px #000,-1px 1px #000}.md .nt:not(.r):not(.y) i{color:#cfcfcf}
   .nt b{font-weight:600;letter-spacing:.04em}
   .nt i{font-style:normal;color:#b4b4b4;font-size:18px}
   .nt .k{border:1px solid #888;font-size:14px;padding:3px 8px;color:var(--dim);letter-spacing:.06em;margin-right:-6px}
@@ -45,35 +46,36 @@
   .lst h2{margin:14px 0 2px;font-size:13px;font-weight:600;letter-spacing:.09em;color:#7d7d7d}
   .hide{display:none!important}
 
-  .md{position:absolute;left:0;right:0;top:34px;display:flex;justify-content:center}
-  .kl{position:absolute;left:40px;bottom:40px;display:flex;gap:6px;align-items:center}
-  .kl.up{bottom:150px}
-  .under .rb{bottom:86px}.under .kl.up{bottom:40px}
-  .kl div,.lv{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:#fff;letter-spacing:.04em;background:rgba(0,0,0,.62);height:34px;padding:0 12px}
-  .kl span,.lv span{border:1px solid #999;font-size:12px;padding:2px 7px;color:#fff;letter-spacing:.06em;font-weight:600}
-  .kl .gap{width:10px;background:none;padding:0}
-  .kl div.dim{color:#b4b4b4}.kl div.dim span{color:#b4b4b4;border-color:#777}
-  .kl i{font-style:normal;color:#b4b4b4;font-weight:500}
-  .lv{position:absolute;left:40px;bottom:40px}
-  .lv.up{bottom:150px}
+  .md{position:absolute;left:0;right:0;top:20px;display:flex;justify-content:center}
+  .kl{position:absolute;left:40px;bottom:28px;display:flex;gap:18px;align-items:center}
+  .kl.up{bottom:86px}
+  .under .rb{bottom:70px}.under .kl.up{bottom:28px}
+  .kl div,.lv{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:#fff;letter-spacing:.04em;height:26px;padding:0;text-shadow:1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000,1px 1px #000,-1px -1px #000,1px -1px #000,-1px 1px #000}
+  .kl span,.lv span{background:rgba(0,0,0,.78);text-shadow:none;border:1px solid #999;font-size:12px;padding:2px 7px;color:#fff;letter-spacing:.06em;font-weight:600}
+  .kl .gap{width:4px;padding:0}
+  .kl div.dim{color:#cfcfcf}.kl div.dim span{color:#b4b4b4;border-color:#777}
+  .kl i{font-style:normal;color:#cfcfcf;font-weight:500}
+  .lv{position:absolute;left:40px;bottom:28px}
+  .lv.up{bottom:86px}
   .xh{position:absolute;left:955px;top:535px;width:10px;height:10px;border-radius:5px;background:#fff;box-shadow:0 0 0 1px #000}
-  .xl{position:absolute;left:984px;top:526px;font-size:16px;font-weight:600;color:#fff;background:rgba(0,0,0,.62);padding:3px 9px;letter-spacing:.04em}
+  .xl{position:absolute;left:984px;top:526px;font-size:16px;font-weight:600;color:#fff;padding:3px 9px;letter-spacing:.04em;text-shadow:1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000,1px 1px #000,-1px -1px #000,1px -1px #000,-1px 1px #000}
   svg.w{position:absolute;left:0;top:0}
-  .rb{position:absolute;left:40px;right:40px;bottom:40px;height:92px;background:rgba(0,0,0,.72);padding:14px 20px}
-  .rb .tl{position:relative;height:8px;background:rgba(255,255,255,.16);margin-top:8px}
+  .rb{position:absolute;left:40px;right:40px;bottom:28px;height:46px;text-shadow:1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000,1px 1px #000,-1px -1px #000,1px -1px #000,-1px 1px #000}
+  .rb .tl{position:relative;height:8px;background:rgba(0,0,0,.55);outline:1px solid rgba(255,255,255,.35);margin-top:0}
   .rb .tl b{position:absolute;left:0;top:0;height:8px;background:#fff}
   .rb .tl u{position:absolute;top:-6px;width:2px;height:20px;background:var(--yellow)}
   .rb .tl s{position:absolute;top:-8px;width:4px;height:24px;background:#fff}
-  .rb .rw{display:flex;justify-content:space-between;align-items:center;margin-top:18px;font-size:18px;font-weight:600;color:#fff;letter-spacing:.04em}
-  .rb .rw i{font-style:normal;color:#b4b4b4;font-weight:500}
+  .rb .rw{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:18px;font-weight:600;color:#fff;letter-spacing:.04em}
+  .rb .rw i{font-style:normal;color:#cfcfcf;font-weight:500}
   /* Round 6 (author, 2026-12-16): switching zone, no fading edges. A: the zones stacked in a box under the strip, the
      lit row slides to the new zone. B: the zones in one row at the top, the underline slides. Either shows for about a second. */
-  .zs{position:absolute;left:50%;top:84px;width:300px;margin-left:-150px;background:rgba(0,0,0,.78);animation:zsO 4s infinite}
-  .zs div{height:36px;line-height:36px;padding:0 20px;font-size:17px;font-weight:600;letter-spacing:.04em;color:#8a8a8a;position:relative;z-index:1}
+  .zs{position:absolute;left:50%;top:70px;width:240px;margin-left:-120px;text-shadow:1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000,1px 1px #000,-1px -1px #000,1px -1px #000,-1px 1px #000;animation:zsO 4s infinite}
+  .zs svg{filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000)}.zs p{height:22px!important;display:flex;align-items:center}
+  .zs div{height:36px;line-height:36px;padding:0 20px;text-align:center;font-size:17px;font-weight:600;letter-spacing:.04em;color:#cfcfcf;position:relative;z-index:1}
   .zs div i{position:absolute;left:50%;top:9px;width:16px;height:16px;margin-left:-8px;border-right:3px solid #fff;border-bottom:3px solid #fff;transform:rotate(45deg);top:4px;filter:drop-shadow(0 0 2px #000)}
   .zs div i.up{transform:rotate(-135deg);top:14px}
   .zs p{margin:0;height:18px}
-  .zs u{position:absolute;left:0;top:0;width:100%;height:36px;background:rgba(255,255,255,.10);box-shadow:inset 3px 0 0 var(--yellow);animation:zsU 4s infinite}
+  .zs u{position:absolute;left:0;top:0;width:100%;height:36px;background:rgba(0,0,0,.72);box-shadow:inset 3px 0 0 var(--yellow);animation:zsU 4s infinite}
   .zh{position:absolute;left:50%;top:34px;display:flex;transform:translateX(-50%);background:rgba(0,0,0,.78);height:44px;padding:0 6px;animation:zsO 4s infinite}
   .zh div{width:190px;text-align:center;line-height:44px;font-size:17px;font-weight:600;letter-spacing:.04em;color:#8a8a8a}
   .zh u{position:absolute;left:26px;bottom:7px;width:150px;height:2px;background:var(--yellow);animation:zhU 4s infinite}
@@ -82,13 +84,13 @@
   @keyframes zsO{0%,15%{opacity:0}16%,60%{opacity:1}61%,100%{opacity:0}}
   @keyframes zsU{0%,20%{transform:translateY(36px)}28%,100%{transform:translateY(72px)}}
   @keyframes zhU{0%,20%{transform:translateX(190px)}28%,100%{transform:translateX(380px)}}
-  @keyframes cyA{0%,20%{color:#fff}28%,100%{color:#8a8a8a}}
-  @keyframes cyB{0%,20%{color:#8a8a8a}28%,100%{color:#fff}}
+  @keyframes cyA{0%,20%{color:#fff}28%,100%{color:#cfcfcf}}
+  @keyframes cyB{0%,20%{color:#cfcfcf}28%,100%{color:#fff}}
   @keyframes cyOld{0%,15%{opacity:1}16%,100%{opacity:0}}
   @keyframes cyNew2{0%,60%{opacity:0}61%,100%{opacity:1}}
   @keyframes zsS{0%,22%{opacity:0}23%,100%{opacity:1}}@keyframes zsS0{0%,22%{opacity:1}23%,100%{opacity:0}}
   .vA .sA{animation:zsS0 4s infinite}.vA .sB{animation:zsS 4s infinite;opacity:0}
-  .rb .vw span{margin-left:22px;color:#b4b4b4}.rb .vw span.on{color:#fff;border-bottom:2px solid var(--yellow);padding-bottom:2px}
+  .rb .vw span{margin-left:22px;color:#cfcfcf}.rb .vw span.on{color:#fff;border-bottom:2px solid var(--yellow);padding-bottom:2px}
 </style>
 </head>
 <body>
@@ -132,7 +134,7 @@ function grid(box){var g='<svg class="w" width="1920" height="1080">';for(var i=
  [640,690,760,860,1000].forEach(function(y){g+='<line x1="'+(960-(y-470)*2.2)+'" y1="'+y+'" x2="'+(960+(y-470)*2.2)+'" y2="'+y+'" stroke="rgba(255,255,255,.22)" stroke-width="1"/>'});
  if(box)g+='<polygon points="760,820 1130,820 1070,700 800,700" fill="rgba(227,195,0,.14)" stroke="rgb(227,195,0)" stroke-width="2"/><polygon points="760,560 1130,560 1070,470 800,470" fill="none" stroke="rgb(227,195,0)" stroke-width="2"/><path d="M760 820V560M1130 820V560M1070 700V470M800 700V470" stroke="rgb(227,195,0)" stroke-width="2"/>';
  return g+'</svg>'}
-function zone(c,sw){if(sw==3)return grid(0)+strip('CHECKPOINT 6','Full cave route')+'<div class="zs" style="animation:none"><p><svg width="300" height="18" style="display:block"><polyline points="141,13 150,4 159,13" fill="none" stroke="#fff" stroke-width="2.5"/></svg></p><u style="animation:none;transform:translateY(90px)"></u><div>CHECKPOINT 4</div><div>CHECKPOINT 5</div><div style="color:#fff">CHECKPOINT 6</div><div>CHECKPOINT 7</div><div>CHECKPOINT 8</div><p><svg width="300" height="18" style="display:block"><polyline points="141,4 150,13 159,4" fill="none" stroke="#fff" stroke-width="2.5"/></svg></p></div><div class="xh"></div><div class="xl">FIRST CORNER</div>'+keys([['CLICK','PLACE'],['RIGHT CLICK','UNDO'],['SCROLL','TURN','0&deg;'],null,['TAB','NEXT ZONE'],['SHIFT + TAB','PREVIOUS'],['G','GRID','1 M'],['BACKSPACE','REMOVE'],null].concat(FLY));var Z='<div>START</div><div class="a">CHECKPOINT 1</div><div class="b">CHECKPOINT 2</div><div>CHECKPOINT 3</div><div>END</div>';return grid(c==2)+(sw?'<div class="'+(sw==2?'hB':'vA')+'"><div class="sA">'+strip('CHECKPOINT 1','Rope skip')+'</div><div class="sB">'+strip('CHECKPOINT 2','Rope skip')+'</div>'+(sw==2?'<div class="zh"><u></u>'+Z+'</div>':'<div class="zs"><u></u>'+Z+'</div>')+'</div>':strip('CHECKPOINT 2','Rope skip'))+'<div class="xh"></div><div class="xl">'+['FIRST CORNER','OPPOSITE CORNER','HEIGHT'][c]+'</div>'
+function zone(c,sw){if(sw==3)return grid(0)+strip('CHECKPOINT 6','Full cave route')+'<div class="zs" style="animation:none"><p><svg width="240" height="18" style="display:block"><polyline points="111,13 120,4 129,13" fill="none" stroke="#fff" stroke-width="2.5"/></svg></p><u style="animation:none;transform:translateY(90px)"></u><div>CHECKPOINT 4</div><div>CHECKPOINT 5</div><div style="color:#fff">CHECKPOINT 6</div><div>CHECKPOINT 7</div><div>CHECKPOINT 8</div><p><svg width="240" height="18" style="display:block"><polyline points="111,4 120,13 129,4" fill="none" stroke="#fff" stroke-width="2.5"/></svg></p></div><div class="xh"></div><div class="xl">FIRST CORNER</div>'+keys([['CLICK','PLACE'],['RIGHT CLICK','UNDO'],['SCROLL','TURN','0&deg;'],null,['TAB','NEXT ZONE'],['SHIFT + TAB','PREVIOUS'],['G','GRID','1 M'],['BACKSPACE','REMOVE'],null].concat(FLY));var Z='<div>START</div><div class="a">CHECKPOINT 1</div><div class="b">CHECKPOINT 2</div><div>CHECKPOINT 3</div><div>END</div>';return grid(c==2)+(sw?'<div class="'+(sw==2?'hB':'vA')+'"><div class="sA">'+strip('CHECKPOINT 1','Rope skip')+'</div><div class="sB">'+strip('CHECKPOINT 2','Rope skip')+'</div>'+(sw==2?'<div class="zh"><u></u>'+Z+'</div>':'<div class="zs"><u></u>'+Z+'</div>')+'</div>':strip('CHECKPOINT 2','Rope skip'))+'<div class="xh"></div><div class="xl">'+['FIRST CORNER','OPPOSITE CORNER','HEIGHT'][c]+'</div>'
  +keys([['CLICK',['PLACE','PLACE','SET'][c]],['RIGHT CLICK','UNDO'],['SCROLL','TURN','0&deg;'],null,['TAB','NEXT ZONE'],['SHIFT + TAB','PREVIOUS'],['G','GRID','1 M'],['BACKSPACE','REMOVE'],null].concat(FLY))+leave('DONE')}
 function bar(view){return '<div class="rb"><div class="tl"><b style="width:46%"></b><u style="left:22%"></u><u style="left:51%"></u><u style="left:78%"></u><s style="left:46%"></s></div><div class="rw"><span>0:42.10 <i>/ 1:31.86</i></span><span><i>SPEED</i> 1&times;</span><span class="vw">'+['CHASE','FIRST PERSON','TOP','FREE'].map(function(v){return '<span'+(v==view?' class="on"':'')+'>'+v+'</span>'}).join('')+'</span></div></div>'}
 var RK=[['SPACE','PAUSE'],['LEFT RIGHT','1 S'],['UP DOWN','SPEED'],['V','VIEW'],['R','FROM THE START']];
