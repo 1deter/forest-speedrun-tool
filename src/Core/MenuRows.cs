@@ -13,6 +13,8 @@ namespace ForestOverlay.Core
     public static class MenuRows
     {
         public static readonly Color White = Color.white;
+        /// The menu's own ground (a sticky band is drawn on it over the rows, T-0775).
+        public static readonly Color Black = new Color(0f, 0f, 0f, 1f);
         public static readonly Color Dim = new Color(1f, 1f, 1f, 0.78f);
         public static readonly Color Grey = new Color(1f, 1f, 1f, 0.45f);
         public static readonly Color Faint = new Color(1f, 1f, 1f, 0.22f);

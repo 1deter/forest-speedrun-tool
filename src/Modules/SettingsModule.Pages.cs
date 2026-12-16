@@ -33,7 +33,12 @@ namespace ForestOverlay.Modules
         private const float TwoColumnsFrom = 1000f;
 
         private int _page = SettingsPages.Keys;
-        private float _scroll, _contentH, _bodyH;
+        // The page scrolls by whole rows (Data/BlockScroll, T-0775): KEYS records its rows and
+        // bands, a page that records none steps by RowH; the bar at the frame's right.
+        private readonly BlockScroll _blocks = new BlockScroll();
+        private float _off;
+        private const float BarGap = 16f;
+        private const int BarId = 0x5e77;
         private readonly GUIContent[] _pageTitles = new GUIContent[SettingsPages.Titles.Length];
         private readonly float[] _pageW = new float[SettingsPages.Titles.Length];
         private float _pageWK = -1f;
@@ -204,15 +209,16 @@ namespace ForestOverlay.Modules
             DrawPageRow(w, map);
 
             Rect body = new Rect(0f, BodyTop, w, h - BodyTop);
-            _bodyH = body.height;
-            if (ev != null && ev.type == EventType.ScrollWheel && body.Contains(WinPx.Mouse) && !box && !Dropdown.AnyOpen && _contentH > _bodyH)
-            {
-                _scroll = Mathf.Clamp(_scroll + ev.delta.y * 20f, 0f, _contentH - _bodyH);
-                ev.Use();
-            }
-            if (_contentH <= _bodyH) _scroll = 0f;
-            WinPx.BeginGroup(body);
-            float y = -_scroll;
+            // the bar at the frame's right; the page is laid out clear of it while it scrolls
+            float fullW = w;
+            bool scrolls = _blocks.Scrolls;
+            if (scrolls && !box)
+                FlatBar.DrawBlocks(BarId, new Rect(w - FlatBar.Width, BodyTop, FlatBar.Width, _blocks.ClipH), body, _blocks);
+            if (scrolls) w -= BarGap;
+            _off = _blocks.Offset;
+            WinPx.BeginGroup(new Rect(0f, BodyTop, w, _blocks.ClipH));
+            _blocks.BeginRecord();
+            float y = -_off;
             switch (_page)
             {
                 case SettingsPages.Keys: y = DrawKeysPage(y, w, map); break;
@@ -227,12 +233,14 @@ namespace ForestOverlay.Modules
                 case SettingsPages.Paint: y = Ctx.SettingsParts.Get("settings.paint")(y, Mathf.Min(w, 900f)) + 6f; break;
                 case SettingsPages.Deaths: y = _deaths.DrawSettingsPage(y, w) + 6f; break;
             }
-            _contentH = y + _scroll + 8f;
-            if (_scroll > 0f && _contentH > _bodyH && _scroll > _contentH - _bodyH) _scroll = _contentH - _bodyH;
+            if (_page == SettingsPages.Keys) DrawStuckBands(w);
+            // KEYS ends on a whole row; another page keeps its 8 below
+            _blocks.Commit(y + _off + (_page == SettingsPages.Keys ? 0f : 8f), body.height, RowH);
+            if (_showScroll && _showTop >= 0f) { _showScroll = false; _blocks.Reveal(_showTop, RowH); }
             WinPx.EndGroup();
             GUI.enabled = was;
 
-            if (box) DrawDeleteBox(w, h);
+            if (box) DrawDeleteBox(fullW, h);
         }
 
         private static readonly GUIContent ResetAllText = new GUIContent("RESET ALL KEYS");
@@ -263,7 +271,7 @@ namespace ForestOverlay.Modules
                 if (MenuRows.Click(r) && !on)
                 {
                     _page = i;
-                    _scroll = 0f;
+                    _blocks.First = 0;
                     if (map.AwaitingRebind != null && ListOf(map.AwaitingRebind.Id) == 0) map.AwaitingRebind = null;
                     if (_edit != EditNone) CommitEdit();
                 }
@@ -339,12 +347,16 @@ namespace ForestOverlay.Modules
             if (changed) _kClash = KeyModes.Flags(_kKeys, _kModes);
         }
 
+        private float _colW, _rightX;
+
         private float DrawKeysPage(float y, float w, HotkeyMap map)
         {
             _rowsDrawnFrame[0] = Time.frameCount;
             SyncKeys(map);
             bool two = w >= TwoColumnsFrom;
             float colW = two ? Mathf.Floor((w - ColGap) * 0.5f) : w;
+            _colW = colW;
+            _rightX = two ? colW + ColGap : 0f;
             int[] left = _kPractice ? KeyPage.LeftPractice : KeyPage.LeftRunFile;
             int[] right = _kPractice ? KeyPage.RightPractice : KeyPage.RightRunFile;
             // HOLD TO RESTART OR ABORT closes the left column; with the practice file it sits right under
@@ -363,6 +375,43 @@ namespace ForestOverlay.Modules
             return Mathf.Max(ly, ry);
         }
 
+        // A KEYS group's band: one row (an 8 gap, then the heading), recorded so it sticks
+        // at the top of its column while its group is in view (T-0775).
+        private float DrawBandHead(float x, float y, float w, GUIContent text, int tag, out int band)
+        {
+            band = _blocks.Band(x, w, y + _off, RowH, tag);
+            if (_blocks.Shows(y, RowH)) BandText(x, y, w, text);
+            return y + RowH;
+        }
+
+        private static void BandText(float x, float y, float w, GUIContent text)
+        {
+            MenuRows.Text(new Rect(x, y + 8f, w, RowH - 8f), text, HeadSize, TextAnchor.MiddleLeft, MenuRows.Grey, false);
+        }
+
+        // A KEYS row: recorded; false when it is cut by the frame or under a stuck band (not drawn, no click).
+        private bool KeyRowShown(float x, float y)
+        {
+            _blocks.Row(y + _off);
+            return _blocks.Shows(y, RowH) && !_blocks.Covered(x, y, RowH);
+        }
+
+        // The stuck bands, over the rows (an opaque band, so the row under it does not show).
+        private void DrawStuckBands(float w)
+        {
+            for (int c = 0; c < 2; c++)
+            {
+                float x = c == 0 ? 0f : _rightX;
+                if (c == 1 && x <= 0f) break;
+                int s = _blocks.Stuck(x);
+                if (s < 0) continue;
+                float by = _blocks.StuckY(s);
+                MenuRows.Fill(new Rect(x, by, _colW, RowH), MenuRows.Black);
+                int tag = _blocks.BandTag(s);
+                BandText(x, by, _colW, tag < 0 ? HoldHead : _kHeads[tag]);
+            }
+        }
+
         private float DrawHeading(float x, float y, float w, GUIContent text)
         {
             MenuRows.Text(new Rect(x, y + 8f, w, HeadH - 8f), text, HeadSize, TextAnchor.MiddleLeft, MenuRows.Grey, false);
@@ -374,11 +423,14 @@ namespace ForestOverlay.Modules
             bool any = false;
             for (int i = 0; i < _kBind.Length; i++) if (_kGroup[i] == group) { any = true; break; }
             if (!any) return y;
-            y = DrawHeading(x, y, w, _kHeads[group]);
+            int band;
+            y = DrawBandHead(x, y, w, _kHeads[group], group, out band);
             for (int i = 0; i < _kBind.Length; i++)
             {
                 if (_kGroup[i] != group) continue;
                 HotkeyMap.Binding b = _kBind[i];
+                if (_showId != null && _showScroll && string.Equals(b.Id, _showId)) _showTop = y + _off;
+                if (!KeyRowShown(x, y)) { y += RowH; continue; }
                 MenuRows.RowLine(x, y, w);
                 bool waiting = map.AwaitingRebind == b;
                 bool clash = i < _kClash.Length && _kClash[i];
@@ -389,15 +441,7 @@ namespace ForestOverlay.Modules
                 // A key cap elsewhere opened KEYS at this row (ShowKey): its label lit yellow a
                 // moment (I-0176), scrolled into view.
                 bool shown = false;
-                if (_showId != null && string.Equals(b.Id, _showId))
-                {
-                    shown = Time.unscaledTime < _showUntil;
-                    if (_showScroll)
-                    {
-                        _showScroll = false;
-                        if (y < 0f || y + RowH > _bodyH) _scroll = Mathf.Max(0f, y + _scroll - Mathf.Floor(_bodyH * 0.4f));
-                    }
-                }
+                if (_showId != null && string.Equals(b.Id, _showId)) shown = Time.unscaledTime < _showUntil;
                 Color label = waiting || shown ? MenuRows.Yellow : clash ? MenuRows.Red : hot ? MenuRows.Hover : MenuRows.White;
                 Color key = waiting ? MenuRows.Yellow : clash ? MenuRows.Red : changed ? MenuRows.Yellow : hot ? MenuRows.Hover : MenuRows.White;
                 MenuRows.Text(new Rect(x, y, w - 140f, RowH), _kLabel[i], RowSize, TextAnchor.MiddleLeft, label, false);
@@ -426,7 +470,8 @@ namespace ForestOverlay.Modules
                 }
                 y += RowH;
             }
-            return y + 10f;
+            _blocks.EndBand(band, y + _off);
+            return y;
         }
 
         // --- a key named on another page (T-0776; ui-pass *Keys are bound in one place*) ---
@@ -438,6 +483,7 @@ namespace ForestOverlay.Modules
         private string _showId;
         private float _showUntil;
         private bool _showScroll;
+        private float _showTop = -1f;
 
         /// Opens Settings > KEYS with the row of this bind scrolled into view and lit a moment.
         public void ShowKey(string id)
@@ -446,7 +492,7 @@ namespace ForestOverlay.Modules
             if (map.AwaitingRebind != null && ListOf(map.AwaitingRebind.Id) == 0) map.AwaitingRebind = null;
             if (_edit != EditNone) CommitEdit();
             _page = SettingsPages.Keys;
-            _scroll = 0f;
+            _showTop = -1f;
             _showId = id;
             _showUntil = Time.unscaledTime + ShowSeconds;
             _showScroll = true;
@@ -482,10 +528,12 @@ namespace ForestOverlay.Modules
         private float DrawHoldGroup(float x, float y, float w, HotkeyMap map)
         {
             if (map.HoldAfterSeconds == null || map.HoldSeconds == null) return y;
-            y = DrawHeading(x, y, w, HoldHead);
-            y = DrawNumberRow(x, y, w, HoldForText, map.HoldSeconds, EditHold, HoldNumbers.HoldSlider, HoldNumbers.HoldStep, "hold length");
-            y = DrawNumberRow(x, y, w, HoldAfterText, map.HoldAfterSeconds, EditAfter, HoldNumbers.AfterSlider, HoldNumbers.AfterStep, "start after");
-            return y + 10f;
+            int band;
+            y = DrawBandHead(x, y, w, HoldHead, -1, out band);
+            y = KeyRowShown(x, y) ? DrawNumberRow(x, y, w, HoldForText, map.HoldSeconds, EditHold, HoldNumbers.HoldSlider, HoldNumbers.HoldStep, "hold length") : y + RowH;
+            y = KeyRowShown(x, y) ? DrawNumberRow(x, y, w, HoldAfterText, map.HoldAfterSeconds, EditAfter, HoldNumbers.AfterSlider, HoldNumbers.AfterStep, "start after") : y + RowH;
+            _blocks.EndBand(band, y + _off);
+            return y;
         }
 
         private float DrawNumberRow(float x, float y, float w, GUIContent label, ConfigEntry<float> entry, int kind, float reach, float step, string what)
