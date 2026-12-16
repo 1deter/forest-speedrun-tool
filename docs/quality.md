@@ -117,7 +117,7 @@ LiveSplit, uploads.
 
 ### Practice
 
-Paths: `src/Modules/{PracticeModule,DeathModule,DeathReloadModule,PaintModule,ZoneEditorModule}.cs` `src/Game/{PaintDraw,SurfaceProbe}.cs` `src/Data/{PaintSet,DepthMath}.cs` `src/Modules/CommunityModule*.cs` `src/Core/PracticeState.cs` `src/Game/{AreaReport,DeathHooks,DeathTools,FastBuild,ItemCapPatch,LogStore,LogStoreTables,PlayerTeleport,SlotReload,ZonePreview}.cs` `src/Data/{DeathPlan,EditDebounce,HeldReport,ItemCaps,SafeFile,SegmentBundle,SegmentFormat,SegmentLibrary,Segments,SpotUploadStatus,StartStrip,ZoneBuilder,ZoneDisplay,ZoneEditorLegend}.cs`
+Paths: `src/Modules/{PracticeModule,DeathModule,DeathReloadModule,PaintModule,ZoneEditorModule}.cs` `src/Game/{PaintDraw,SurfaceProbe}.cs` `src/Data/{PaintSet,DepthMath}.cs` `src/Modules/CommunityModule*.cs` `src/Core/PracticeState.cs` `src/Game/{AreaReport,DeathHooks,DeathTools,FastBuild,ItemCapPatch,LogStore,LogStoreTables,PlayerTeleport,SlotReload,ZonePreview}.cs` `src/Data/{DeathPlan,EditDebounce,HeldReport,ItemCaps,SafeFile,SegmentBundle,SegmentFormat,SegmentLibrary,Segments,SpotUploadStatus,StartStrip,ZoneBuilder,ZoneDisplay,ZoneEditorLegend,ZoneSwitch}.cs`
 
 Spots and their editor, teleports, Go / Restart, death reload and revive,
 sharing and website spots, the gameplay mods ("ON NOW").

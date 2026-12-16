@@ -119,6 +119,7 @@
     <PracticeSources Include="$(RepoRoot)src/Data/ZoneBuilder.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ZoneDisplay.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ZoneEditorLegend.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/ZoneSwitch.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/CheckpointMarks.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/LookupCache.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/DeathProgress.cs" />
