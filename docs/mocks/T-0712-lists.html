@@ -65,7 +65,8 @@
   h3 b.done{color:var(--green)}
   .i{height:21px;line-height:21px;font-size:13px;text-transform:uppercase;border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;display:flex;justify-content:space-between}
   .i.miss{color:#7a7a7a}
-  .peek .i.miss,.peek .seats .miss{color:#b4b4b4}
+  .peek .i.miss,.peek .seats .miss{color:#fff}
+  .onlymiss .i.miss,.onlymiss .seats .miss{color:#e6e6e6}
   .peek{background:rgba(0,0,0,.8)!important}
   .i{padding:0 5px}
   .seats{padding-left:7px;display:flex;flex-wrap:wrap;gap:0 0;padding-top:6px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -257,7 +258,7 @@ function show(s){
   q('tpn').innerHTML=(tk?f+1:f)+' / '+t;
   if(s=='took')playTook(f,t);
   return}
- var r=groups(s=='miss');q('sub').innerHTML='<span'+(s=='all'?' class="sel"':'')+'>ALL</span><span'+(s=='miss'?' class="sel"':'')+'>MISSING</span><span class="tot"><small>'+(s=='miss'?'MISSING':'FOUND')+'</small>'+(s=='miss'?r[2]-r[1]:r[1]+' / '+r[2])+'</span>';q('body').innerHTML=r[0];
+ document.body.classList.toggle('onlymiss',s=='miss');var r=groups(s=='miss');q('sub').innerHTML='<span'+(s=='all'?' class="sel"':'')+'>ALL</span><span'+(s=='miss'?' class="sel"':'')+'>MISSING</span><span class="tot"><small>'+(s=='miss'?'MISSING':'FOUND')+'</small>'+(s=='miss'?r[2]-r[1]:r[1]+' / '+r[2])+'</span>';q('body').innerHTML=r[0];
 }
 function fit(){var w=document.getElementById('wrap'),k=w.clientWidth/1920;document.getElementById('stage').style.transform='scale('+k+')';w.style.height=(1080*k)+'px'}
 var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){show(this.getAttribute('data-s'))};
