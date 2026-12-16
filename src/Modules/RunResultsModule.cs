@@ -562,7 +562,8 @@ namespace ForestOverlay.Modules
             _colFit = 1f;
             bool table = TableShown;
             for (int c = 0; c < ResCols; c++) if (table && ColOn(c)) { cols++; colsW += ColWidth(c); }
-            float barW = table && TimerLayout.MaxScroll(_resRows, ResRowsNow) > 0 ? 8f : 0f;
+            // the flat bar (8) and its gap, while the list scrolls (T-0775: every scrolling frame's bar)
+            float barW = table && TimerLayout.MaxScroll(_resRows, ResRowsNow) > 0 ? FlatBar.Width + 6f : 0f;
             // Every column on: they share what the names leave (at least 120 px).
             if (colsW > w - barW - 120f && colsW > 0f)
             {
@@ -617,8 +618,7 @@ namespace ForestOverlay.Modules
             {
                 float top, th;
                 TimerLayout.ScrollBar(y - rowsTop, _resRows, ResRowsNow, first, out top, out th);
-                Band(new Rect(x + w - 3f, rowsTop, 2f, y - rowsTop), Separator);
-                Band(new Rect(x + w - 3f, rowsTop + top, 2f, th), UiKit.TextColour);
+                FlatBar.PaintAt(new Rect(x + w - FlatBar.Width, rowsTop, FlatBar.Width, y - rowsTop), top, th);
             }
             y += 8f;
 
