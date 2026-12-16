@@ -158,7 +158,7 @@
   .drop{border:1px solid #333;margin-top:8px}
   .drop div{height:34px;line-height:34px;padding:0 12px;font-size:16px;border-top:1px solid #1f1f1f}
   .drop div:first-child{border-top:none;box-shadow:inset 3px 0 0 var(--yellow);background:rgba(227,195,0,.14)}
-  .box{border:1px solid #333;width:150px;height:26px;line-height:24px;padding:0 8px;font-size:14px;color:var(--dim)}
+  .box{font-size:14px;color:#fff;font-weight:600}.box:empty:before{content:'\2014';color:#555}
   .tiles{position:absolute;left:770px;top:810px;width:420px;height:206px}
   .kk{position:absolute;height:48px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:rgba(255,255,255,.6);font-size:15px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
   .kk i{font-style:normal;font-size:8px;letter-spacing:0;white-space:nowrap;margin-top:2px;opacity:.75}
@@ -180,6 +180,7 @@
   <button data-s="timer2">TIMER, THREE CHANGES LATER</button>
   <button data-s="finish">FINISH SCREEN PICKED</button>
   <button data-s="values">VALUES PICKED</button>
+  <button data-s="valueEd">A VALUE: TYPING</button>
   <button data-s="value">ONE VALUE</button>
   <button data-s="inputs">INPUTS PICKED</button>
   <button data-s="names">INPUTS, ACTION NAMES ON</button>
@@ -227,6 +228,7 @@ var N={
  timer2:"The same screen after a few clicks: layout COMPACT, decimals 1, SUM OF BEST ticked, and the Speed value placed in the timer. Everything under the clock is one list; drag a row by its grip to change the order.",
  finish:"Pick FINISH SCREEN: it is drawn with sample numbers at its place while picked, since there is no finished run to show. Same kinds of rows as the timer.",
  values:"Pick VALUES: a ticked value lands in the column under the title, as today, and you drag it out to place it anywhere. Speed is in the column here and the live delta was dragged under the crosshair.",
+ valueEd:"Typing: click the text and a caret appears where the box used to be. No box around a value anywhere; an empty one shows a grey dash.",
  value:"A value's row opens its own small page: where it sits (the column, free, or a row inside the timer) and your own text before and after it.",
  inputs:"Proposed after your reference: the real keys, laid out like your keyboard, faint until held (the replay viewer's style). It is one block: drag it to move, its corner to size. The page is a few rows for the look, then ADD KEY and DEFAULT KEYS. The default keys are the ones your game bindings use for moving, jumping, sprinting and crouching.",
  names:"One tick puts the game's action under each key, in small text, for viewers who do not know the bindings. Off by default.",
@@ -260,8 +262,9 @@ var S={
   +'<h2>COLUMNS</h2>'+tick(1,'Split time')+tick(1,'Delta')+tick(0,'Segment time')+tick(0,'Best segment')+tick(0,'Saved / lost')
   +'<h2>LINES</h2>'+tick(0,'Sum of best')+tick(1,'Best possible time')+tick(0,'PB chance')+tick(1,'Attempts')+tick(0,'Total playtime')+tick(0,'Load-removed time')},
  values:function(){var v=function(on,t){return '<div class="row" style="height:34px;font-size:16px;border:none">'+ck(on,t)+'<span class="go">&rsaquo;</span></div>'};return '<h1><span class="bk">&lsaquo;</span>Values</h1>'
-  +v(1,'Speed')+v(1,'Live delta')+v(0,'Position')+v(0,'Game time')+v(0,'Run timer')+v(0,'Frame rate')+v(0,'100% totals')
+  +v(1,'Speed')+v(1,'Live delta')+v(0,'Position')+v(0,'Game time')+v(0,'Run timer')+v(0,'Frame rate')+v(0,'100% totals')+v(0,'Attempts')
   +'<h2>THE COLUMN</h2>'+opt('Corner',seg(['TOP LEFT','TOP RIGHT'],'TOP LEFT'))+opt('Text size',seg(['S','M','L'],'M'))},
+ valueEd:function(){return S.value().replace('<span class="box">m/s</span>','<span class="box">m/s<span style="color:var(--yellow);font-weight:400">|</span></span>')},
  value:function(){return '<h1><span class="bk">&lsaquo;</span>Speed</h1>'
   +opt('Place',seg(['COLUMN','FREE','IN THE TIMER'],'COLUMN'))
   +opt('Text before','<span class="box"></span>')+opt('Text after','<span class="box">m/s</span>')},

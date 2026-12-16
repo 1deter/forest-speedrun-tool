@@ -66,6 +66,18 @@
   .rb .tl s{position:absolute;top:-8px;width:4px;height:24px;background:#fff}
   .rb .rw{display:flex;justify-content:space-between;align-items:center;margin-top:18px;font-size:18px;font-weight:600;color:#fff;letter-spacing:.04em}
   .rb .rw i{font-style:normal;color:#b4b4b4;font-weight:500}
+  /* Round 5 (author, 2026-12-16): switching zone. The strip opens into the row of zones, slides one step, closes on the new zone. */
+  .cy{position:absolute;left:50%;top:34px;width:1000px;margin-left:-500px;height:44px;background:rgba(0,0,0,.78);overflow:hidden;opacity:0;animation:cyC 4s infinite;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+  .cy div{position:absolute;left:390px;top:0;display:flex;animation:cyT 4s infinite}
+  .cy span{width:220px;flex:none;text-align:center;line-height:44px;font-size:20px;font-weight:600;letter-spacing:.04em;color:#8a8a8a}
+  .cy span.a{animation:cyA 4s infinite}.cy span.b{animation:cyB 4s infinite}
+  .sA{animation:cyOld 4s infinite}.sB{animation:cyNew 4s infinite;opacity:0}
+  @keyframes cyC{0%,15%{opacity:0}18%,55%{opacity:1}65%,100%{opacity:0}}
+  @keyframes cyT{0%,20%{transform:translateX(-220px)}30%,100%{transform:translateX(-440px)}}
+  @keyframes cyA{0%,20%{color:#fff}30%,100%{color:#8a8a8a}}
+  @keyframes cyB{0%,20%{color:#8a8a8a}30%,100%{color:#fff}}
+  @keyframes cyOld{0%,15%{opacity:1}18%,100%{opacity:0}}
+  @keyframes cyNew{0%,55%{opacity:0}65%,100%{opacity:1}}
   .rb .vw span{margin-left:22px;color:#b4b4b4}.rb .vw span.on{color:#fff;border-bottom:2px solid var(--yellow);padding-bottom:2px}
 </style>
 </head>
@@ -73,6 +85,7 @@
 <div class="bar"><b>SCREEN</b>
   <button data-s="z0">ZONE EDITOR: FIRST CORNER</button>
   <button data-s="z2">ZONE EDITOR: HEIGHT</button>
+  <button data-s="zsw">ZONE EDITOR: NEXT ZONE</button>
   <button data-s="zno">ZONE EDITOR: REFUSED</button>
   <button data-s="rp">REPLAY</button>
   <button data-s="rf">REPLAY: FREE VIEW</button>
@@ -88,6 +101,7 @@
 var N={
  z0:"The keys are one row at the bottom left, so the game's own HUD stays clear. Zone editor: the strip names the zone being drawn, then its spot; the label at the crosshair says what the next click does. Mouse first: click places, right click takes a click back, scroll turns the grid. TAB goes to the next zone.",
  z2:"Two corners down: the box shows in the zone's colour and the click sets its height.",
+ zsw:"TAB goes to the next zone, SHIFT + TAB to the one before (this loops here). For about a second the strip opens into the row of zones, slides one step and closes on the new zone; the zone's box lights in the world. No window, nothing to dismiss.",
  zno:"A mode that cannot start says so as a notice, red edge, with what to do.",
  rp:"Replay: the strip names the runner and the spot, nothing the bar already shows. The bar holds the timeline with the checkpoints as yellow marks, the time, the speed and the view. The keys are one row above it. The values a recording holds are picked on VIEWS > REPLAY.",
  rpu:"The same, with the key row under the bar: the bar sits a row higher and the keys take the bottom edge, where every other mode has them.",
@@ -106,12 +120,13 @@ function grid(box){var g='<svg class="w" width="1920" height="1080">';for(var i=
  [640,690,760,860,1000].forEach(function(y){g+='<line x1="'+(960-(y-470)*2.2)+'" y1="'+y+'" x2="'+(960+(y-470)*2.2)+'" y2="'+y+'" stroke="rgba(255,255,255,.22)" stroke-width="1"/>'});
  if(box)g+='<polygon points="760,820 1130,820 1070,700 800,700" fill="rgba(227,195,0,.14)" stroke="rgb(227,195,0)" stroke-width="2"/><polygon points="760,560 1130,560 1070,470 800,470" fill="none" stroke="rgb(227,195,0)" stroke-width="2"/><path d="M760 820V560M1130 820V560M1070 700V470M800 700V470" stroke="rgb(227,195,0)" stroke-width="2"/>';
  return g+'</svg>'}
-function zone(c){return grid(c==2)+strip('CHECKPOINT 2','Rope skip')+'<div class="xh"></div><div class="xl">'+['FIRST CORNER','OPPOSITE CORNER','HEIGHT'][c]+'</div>'
+function zone(c,sw){return grid(c==2)+(sw?'<div class="sA">'+strip('CHECKPOINT 1','Rope skip')+'</div><div class="sB">'+strip('CHECKPOINT 2','Rope skip')+'</div><div class="cy"><div><span>START</span><span class="a">CHECKPOINT 1</span><span class="b">CHECKPOINT 2</span><span>CHECKPOINT 3</span><span>END</span></div></div>':strip('CHECKPOINT 2','Rope skip'))+'<div class="xh"></div><div class="xl">'+['FIRST CORNER','OPPOSITE CORNER','HEIGHT'][c]+'</div>'
  +keys([['CLICK',['PLACE','PLACE','SET'][c]],['RIGHT CLICK','UNDO'],['SCROLL','TURN','0&deg;'],null,['TAB','NEXT ZONE'],['G','GRID','1 M'],['BACKSPACE','REMOVE ZONE'],null].concat(FLY))+leave('DONE')}
 function bar(view){return '<div class="rb"><div class="tl"><b style="width:46%"></b><u style="left:22%"></u><u style="left:51%"></u><u style="left:78%"></u><s style="left:46%"></s></div><div class="rw"><span>0:42.10 <i>/ 1:31.86</i></span><span><i>SPEED</i> 1&times;</span><span class="vw">'+['CHASE','FIRST PERSON','TOP','FREE'].map(function(v){return '<span'+(v==view?' class="on"':'')+'>'+v+'</span>'}).join('')+'</span></div></div>'}
 var RK=[['SPACE','PAUSE'],['LEFT RIGHT','1 S'],['UP DOWN','SPEED'],['V','VIEW'],['R','FROM THE START']];
 var S={
  z0:function(){return zone(0)}, z2:function(){return zone(2)},
+ zsw:function(){return zone(0,1)},
  zno:function(){return TTL+'<div class="ns">'+'<div class="nt r"><b>ZONE EDITOR NOT OPENED</b><i>the spot is not timed</i></div></div>'},
  rp:function(){return strip('DETER','Rope skip')+keys(RK,1)+leave('DONE',1)+bar('CHASE')},
  rpu:function(){return '<div class="under">'+S.rp()+'</div>'},
