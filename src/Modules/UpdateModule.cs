@@ -495,15 +495,16 @@ namespace ForestOverlay.Modules
 
         // ---- Drawing (docs/mocks/T-0712-updates.html rev 5, at the menu's 0.6 of the mock's pixels) ----
 
-        private const float HeadH = 34f, RowH = 28f, TagW = 58f, LineGap = 8f;
-        private const int HeadSize = 20, TagSize = 10, ActSize = 15, RowSize = 13, SegSize = 11, NoteSize = 12, ReasonSize = 12;
+        // the Tool row is the kit's (T-0773): a 44 px row, the label in sentence case, the answer as underlined words
+        private const float HeadH = 34f, RowH = MenuRows.RowH, TagW = 58f, LineGap = 8f;
+        private const int HeadSize = 20, TagSize = 10, ActSize = 15, RowSize = MenuRows.LabelSize, SegSize = MenuRows.ValueSize, NoteSize = 12, ReasonSize = 12;
         private static readonly GUIContent EnterText = new GUIContent("ENTER");
         private static readonly GUIContent EscText = new GUIContent("ESC");
         private static readonly GUIContent BackText = new GUIContent("BACK");
         private static readonly GUIContent ToolText = new GUIContent("Tool");
         private static readonly GUIContent RunText = new GUIContent("RUN");
         private static readonly GUIContent PracticeText = new GUIContent("PRACTICE");
-        private static readonly GUIContent RunEndsText = new GUIContent("Your run ends");
+        private static readonly GUIContent RunEndsText = new GUIContent("The run ends");
 
         // Widths and heights, measured when the text or the window's scale changes.
         private float _headK = -1f, _headW, _tagW, _actW, _capW, _runW, _pracW;
@@ -533,7 +534,7 @@ namespace ForestOverlay.Modules
             if (box) GUI.enabled = false;
 
             // left: the version line and the Tool row; a vertical rule; right: the changelog
-            float colW = Mathf.Floor(w * 0.385f);
+            float colW = Mathf.Min(MenuRows.ColW, Mathf.Floor(w * 0.385f));   // a column is 640 px at most (T-0773)
             float vx = Mathf.Floor(w * 0.407f);
             float rx = Mathf.Floor(w * 0.432f);
             DrawLeft(0f, colW);
@@ -593,7 +594,7 @@ namespace ForestOverlay.Modules
             MenuRows.Text(new Rect(x, y, colW * 0.5f, RowH), ToolText, RowSize, TextAnchor.MiddleLeft, MenuRows.White, false);
             bool run = RunToolLoaded;
             bool pracOff = PackNotLoaded() || _switching;
-            float px = x + colW - _pracW, rxs = px - 22f - _runW;
+            float px = x + colW - MenuRows.Inset - _pracW, rxs = px - Mathf.Round(SegSize * 1.2f) - _runW;
             Seg(new Rect(rxs, y, _runW + 2f, RowH), RunText, run, _switching);
             Seg(new Rect(px, y, _pracW + 2f, RowH), PracticeText, !run, pracOff && run);
             y += RowH;
@@ -621,7 +622,7 @@ namespace ForestOverlay.Modules
             if (on)
             {
                 MenuRows.Text(r, c, SegSize, TextAnchor.MiddleLeft, MenuRows.White, true);
-                MenuRows.Fill(new Rect(r.x, r.y + r.height * 0.5f + 9f, r.width - 2f, 2f), MenuRows.Yellow);
+                MenuRows.Fill(new Rect(r.x, r.y + r.height * 0.5f + SegSize * 0.75f, r.width - 2f, 2f), MenuRows.Yellow);
                 return;
             }
             if (off) { MenuRows.Text(r, c, SegSize, TextAnchor.MiddleLeft, MenuRows.Faint, true); return; }
