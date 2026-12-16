@@ -76,7 +76,7 @@ says otherwise.
 | 0.2 Runs: the category list (`Modules/RunsTabModule.Quick`) | baseline. Groups, RECORD / BY / PB / RUNS (MY BEST until T-0773), LAST PLAYED tag; T-0773: group headings are bands | T-0594, `docs/mocks/T-0594.html`; gamepad T-0700 |
 | 0.3 Runs: the category page - crumb, name, RULES, PLAY, setup row, spawn map | baseline | T-0594, T-0605, `docs/mocks/T-0622-categories.html` |
 | 0.4 Runs: the board and the picked run, Compare to, SRC rows | baseline; an empty board has its own mock | T-0545, T-0639 (`docs/mocks/T-0639.html`), `docs/mocks/empty-board.html`, `docs/mocks/T-0545-watch.html` (Watch: not built) |
-| 0.5 Runs: the two switches on BACK's line, the Upload and Problem reports folds (`Modules/RunsTabModule`) | moved to Settings > GENERAL (built T-0748; the held-reports offer stays) | I-0065, I-0058 |
+| 0.5 Runs: the two switches on BACK's line, the Upload and Problem reports folds (`Modules/RunsTabModule`) | moved to Settings > GENERAL (built T-0748; the held-reports offer followed in T-0782: one notice, one SEND / DELETE row on GENERAL) | I-0065, I-0058 |
 
 ### 1. The HUD in play
 
