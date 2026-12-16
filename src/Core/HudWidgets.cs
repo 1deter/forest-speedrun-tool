@@ -693,6 +693,7 @@ namespace ForestOverlay.Core
             Editing = false;
             _scannedForEdit = false;
             _renaming = false;
+            _profileOpen = false;
             ResetPages();
             _dragWidget = -1;
             _resizeWidget = -1;

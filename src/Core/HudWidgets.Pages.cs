@@ -179,7 +179,7 @@ namespace ForestOverlay.Core
                 if (was != Page.List && _page == was)
                 {
                     y += 14f;
-                    if (MenuRows.EscWord(0f, y + 11f, BackWord, FootSize)) LeaveLevel();
+                    if (DrawFoot(y, cw, BackWord)) LeaveLevel();
                     y += 22f;
                 }
             }
@@ -200,7 +200,7 @@ namespace ForestOverlay.Core
         /// list, the add field, or a nested page (ESC BACK; at the root ESC is DONE).
         public bool LevelOpen
         {
-            get { return Editing && (_page != Page.List || _textEdit.Active || EditRows.Typing || _renaming || _adding || _profileDd.IsOpen); }
+            get { return Editing && (_page != Page.List || _textEdit.Active || EditRows.Typing || _renaming || _adding || _profileDd.IsOpen || _profileOpen); }
         }
 
         /// Steps out of the innermost of those.
@@ -210,6 +210,7 @@ namespace ForestOverlay.Core
             if (EditRows.Typing) { EditRows.CancelTyping(); return; }
             if (_renaming) { _renaming = false; _renameEdit.Cancel(); return; }
             if (_profileDd.IsOpen) { _profileDd.Close(); return; }
+            if (_profileOpen) { _profileOpen = false; return; }
             if (_adding) { CloseAdd(); return; }
             switch (_page)
             {
@@ -242,15 +243,21 @@ namespace ForestOverlay.Core
                 }
             }
 
-            // The profile (the practice file's: T-0482, rule 12), then ESC DONE at the bottom left.
+            // ESC DONE at the bottom left, the profile (the practice file's: T-0482, rule 12) at
+            // the footer's right; clicked, the profile opens in place above the footer (mock
+            // T-0712-edithud.html list / profile).
             y += 14f;
             if (PracticePack.Loaded)
             {
                 if (!_scannedForEdit) { _scannedForEdit = true; ScanNames(); }
-                y = DrawProfileRow(y, w);
+                if (_profileOpen) y = DrawProfileRow(y, w) + 6f;
             }
             else if (Time.unscaledTime <= _resetDoneUntil) y += UiText.Draw(0f, y, w, _resetDoneNote, UiKit.HintStyle) + 2f;
-            if (MenuRows.EscWord(0f, y + 11f, DoneWord, FootSize)) done = true;
+            if (DrawFoot(y, w, _profileOpen ? BackWord : DoneWord))
+            {
+                if (_profileOpen) LeaveLevel();
+                else done = true;
+            }
             y += 30f;
             y += EditKeys.Draw(0f, y, w);
             return y;
@@ -576,6 +583,8 @@ namespace ForestOverlay.Core
             _profileDd.SetItems(_profileItems);
             _profileDd.MaxWidth = w * 0.55f;
             int p = _profileDd.Draw(new Rect(0f, y, w, h), active, _activeCfg.Value);
+            // opened from the footer: the list opens with it (after a draw, so it knows the pick)
+            if (_openProfileList && MenuRows.Repaint) { _openProfileList = false; _profileDd.Open(); }
             if (p >= 0 && p < _names.Count && p != active) SwitchTo(_names[p]);
             y += _profileDd.Height + 4f;
 
@@ -593,6 +602,34 @@ namespace ForestOverlay.Core
             else if (Time.unscaledTime <= _resetDoneUntil) y += UiText.Draw(0f, y, w, _resetDoneNote, UiKit.HintStyle) + 2f;
             if (_profileStatus.Length > 0) y += UiText.Draw(0f, y, w, _profileStatusText, UiKit.HintStyle) + 4f;
             return y;
+        }
+
+        private bool _profileOpen, _openProfileList;
+        private static readonly GUIContent ProfileSmall = new GUIContent("PROFILE");
+
+        // The footer line: ESC and its word at the left, the profile's name at the right (the
+        // practice file's; not while the profile is open above). Clicked, the name goes to the
+        // root and opens the profile there. Returns true on a click on ESC's word.
+        private bool DrawFoot(float y, float w, GUIContent word)
+        {
+            float cy = y + 11f;
+            bool esc = MenuRows.EscWord(0f, cy, word, FootSize);
+            if (!PracticePack.Loaded || _profileOpen || _renaming) return esc;
+            const float ChevW = 14f;
+            float nw = MenuRows.Width(_activeText, FootSize, false), sw = MenuRows.Width(ProfileSmall, MenuRows.CapSize, false);
+            float right = w - MenuRows.Inset;
+            Rect r = new Rect(right - ChevW - nw - 8f - sw, cy - 10f, ChevW + nw + 8f + sw, 20f);
+            bool hot = MenuRows.Hot(r);
+            MenuRows.Text(new Rect(r.x, r.y, sw, r.height), ProfileSmall, MenuRows.CapSize, TextAnchor.MiddleLeft, hot ? MenuRows.Hover : MenuRows.Grey, false);
+            MenuRows.Text(new Rect(r.x + sw + 8f, r.y, nw, r.height), _activeText, FootSize, TextAnchor.MiddleLeft, hot ? MenuRows.Hover : MenuRows.Dim, false);
+            if (MenuRows.Repaint) Chevron.Draw(right - ChevW * 0.5f, cy, 7f, hot ? MenuRows.Hover : MenuRows.Grey, ChevronDir.Down);
+            if (MenuRows.Click(r))
+            {
+                if (_page != Page.List) { GoTo(Page.List); _picked = null; }
+                _profileOpen = true;
+                _openProfileList = true;
+            }
+            return esc;
         }
 
         private const float ActH = 22f, ActGap = 18f;
