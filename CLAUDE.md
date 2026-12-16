@@ -169,16 +169,16 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-13 (project mode: merge thread, batches 1-9; v0.24.469 and
-  .461-.468 released, pre-release, .442-.469 wait for the promote):** checked
+- **2026-12-16 (project mode: merge thread, batches 1-10; v0.24.470 and
+  .461-.469 released, pre-release, .442-.470 wait for the promote):** checked
   cloud PRs merge in batches (one site deploy + one release each; tags
   pushed from the PC, standing go; post-release smoke by the tester).
-  Shipped: dropdowns (T-0512, T-0588 game option menus, T-0701), hold to
-  restart (T-0516), quick run start (T-0594), official ends incl.
-  Bathrobe / Shark / 100% / Creative (T-0645, T-0695), run marks
-  (T-0644), private attempts and sign-in (T-0650..0653), speedrun.com
-  rows (T-0639). Parked for the author: see docs/tasks.md. Next: the
-  coordinator's next runs; docs/areas/cloud.md for project mode.
+  Batch 10 shipped the UI pass builds: Edit HUD list and Inputs (T-0743,
+  T-0746), Settings pages and free timer (T-0748, T-0749, T-0755), the
+  100% tab (T-0752), Updates tab (T-0760), notices (T-0761), fresh slate
+  and placed values (T-0756..0758), README (T-0764). Parked for the
+  author: see docs/tasks.md. Next: the coordinator's next runs;
+  docs/areas/cloud.md for project mode.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the
