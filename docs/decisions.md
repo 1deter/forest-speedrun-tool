@@ -1626,9 +1626,9 @@ never used a mod loader), so the install becomes one command. Task T-0529.
 - **The HUD hides on the title screen** (author, 2026-12-12, T-0604): the
   HUD hides over loading screens, the new-game black cover and the whole
   title screen. Narrowed by the closing review (author, 2026-12-16,
-  T-0779): in a run a loading screen keeps the title line, the run code
+  T-0779): while an attempt is open a loading screen keeps the title line, the run code
   and the timer, and the title screen the run code and the timer only;
-  outside a run nothing changes. Only the version line ("ForestOverlay vX.X.X") stays,
+  between attempts and outside a run nothing changes. Only the version line ("ForestOverlay vX.X.X") stays,
   moved beside the game's build number at the title screen's bottom
   right. Why: every UI frame (the HUD, too small today, and the HUD
   customiser) is to move to the fullscreen menu's style later (inbox

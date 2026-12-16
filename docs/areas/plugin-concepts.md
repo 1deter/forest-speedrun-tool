@@ -376,12 +376,14 @@ concept before changing its feature. Where the code lives:
   (`Scene.FinishGameLoad` is false there), and the author wants the title
   clean. `Plugin.OnGUI` tells `ModuleHost` the screen (`HudGate.ScreenOf`:
   play, load, title - `Game/PlayerRef.AtTitleScreen` - or cover), whether
-  run mode is on and whether the HUD editor is open (`SetHudGate`), and
-  each piece asks `Shows(HudPiece)` (`Data/HudGate`, tested): **in a run
-  a loading screen keeps the HUD's title line, the run code box and the
+  an attempt is open (`HudGate.InAttempt`) and whether the HUD editor is open (`SetHudGate`), and
+  each piece asks `Shows(HudPiece)` (`Data/HudGate`, tested): **while an
+  attempt is open a loading screen keeps the HUD's title line, the run code box and the
   timer** (a video needs the code and the clock on every frame, the title
   names the tool) and **the title screen the code and the timer** (no
-  title line there); outside a run nothing, as before; the cover hides
+  title line there); between attempts and outside a run nothing, as before
+  (leaving for the title screen ends the attempt, so in practice the title
+  shows none of it); the cover hides
   everything. The rest hides: `DrawHud`'s column and placed values, and
   every `DrawScreen` piece but the timer's (`OverlayModule.ScreenPiece`:
   results, input overlay, practice labels, the paint crosshair). The F2
