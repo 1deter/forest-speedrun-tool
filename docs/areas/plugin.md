@@ -226,8 +226,9 @@ module that owns it (T-0226). **Settings is pages** (T-0748, mock
 `KeyPage`: a changed key yellow with a reset mark, a waiting row yellow,
 clashing rows red; a key held while the next is pressed binds the pair,
 `Shift + \`, the row showing `Shift + ...` while it waits, T-0777; HOLD TO RESTART OR ABORT as slider + typed number,
-`HoldNumbers`; with the practice file it sits above PAINT so it is on
-screen), KEY REMAPS (the extra bindings in the remap look: INPUT -> ACTION
+`HoldNumbers`; with the practice file it sits under PRACTICE AND RUNS so it is on
+screen, and the right column holds the modes' keys PAINT, ZONE EDITOR, REPLAY,
+FLY, T-0776; the page scrolls with the wheel), KEY REMAPS (the extra bindings in the remap look: INPUT -> ACTION
 rows with an x, a + row; the action list is typed to narrow, in place;
 T-0589's key-to-key remaps later), GENERAL (name typed in place; SENDS TO THE WEBSITE: one switch for
 runs and attempts, `SendSwitch` merges the two old keys once; problem
@@ -294,6 +295,26 @@ default). A key a module reads itself goes through `HotkeyMap.IsHeld` /
 text, the name, the match; `KeyCapture`, the rebind's first key waits until a
 second comes or it is let go; tested), `Core/HotkeyMap`,
 `Modules/SettingsModule` (`CaptureKey`).
+
+Every key the tool reads is a bind (T-0776, ui-pass round 5): the zone
+editor's (`zone.*`: click place, Backspace undo click, R / Shift + R turn the
+grid, Tab / Shift + Tab next / previous zone, G grid size, Delete remove), the
+replay's (`replay.*`: Space, Left / Right and Shift + Left / Right, `,` / `.` a
+frame when paused, Down / Up speed, V and 1-4 views, R from the start) and
+flying's (`fly.*`: W A S D, Q / E, Shift fast, Ctrl slow, right mouse to look;
+freecam, the zone editor and the replay's free view), the old keys as
+defaults; Esc (and Enter leaving the zone editor) stay fixed. **A mode owns its
+keys while it is open** (`Data/KeyModes`): its binds are never dispatched, its
+module reads them (`Core/ModeKeys`, `HotkeyMap.HoldMode` each frame it reads),
+and a global bind on the same key does not fire meanwhile (Up / Down rewind
+speed, not the finish screen's scroll, in a replay). KEYS marks a clash only
+between binds read together (the same mode, or FLY with the zone editor or the
+replay); a mode row also takes a left / right click. The zone editor's legend,
+the replay bar's key line and Views' freecam line name the bound keys, rebuilt
+when one changes. Keys are rebound only on KEYS: the PAINT page and Views'
+Freecam row show theirs as caps (`SettingsModule.DrawKeyCap`) that open KEYS at
+the row, scrolled into view and lit (`ShowKey`). The Developer tab's keys and
+the trajectory preview's row beside its switch (Dev build) still rebind there.
 
 ## What works
 
