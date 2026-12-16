@@ -161,11 +161,13 @@ namespace ForestOverlay.Tests
             s.Span(12f, 20f);                         // drawn out of order, inside the first: nothing new
             s.Span(76f, 140f);                        // a wrapped paragraph
             s.Commit(140f, 60f, 20f);
-            Assert.Equal(4, s.Count);
+            // 4 blocks; the paragraph (64) is taller than the view (60): steps of 20 inside it
+            Assert.Equal(7, s.Count);
             Assert.Equal(0f, s.TopOf(0));
             Assert.Equal(24f, s.TopOf(1));
             Assert.Equal(52f, s.TopOf(2));
             Assert.Equal(76f, s.TopOf(3));
+            Assert.Equal(96f, s.TopOf(4));
             // the bottom edge is a block's top: 52 (the block at 52 ends past 60)
             Assert.Equal(52f, s.ClipH);
             s.Step(1);
@@ -193,6 +195,152 @@ namespace ForestOverlay.Tests
             s.Step(1);
             Assert.Equal(0, s.Stuck(0f));
             Assert.Equal(-1, s.Stuck(10f));           // another column: none
+        }
+
+        // A block taller than the view (I-0190): rows 0 / 30 / 630, view 400.
+        private static BlockScroll Tall(float pitch)
+        {
+            BlockScroll s = new BlockScroll();
+            s.BeginRecord();
+            s.Span(0f, 30f);
+            s.Span(30f, 630f);                        // a tall paragraph or nested group
+            s.Span(630f, 660f);
+            s.Commit(660f, 400f, pitch);
+            return s;
+        }
+
+        [Fact]
+        public void ABlockTallerThanTheViewScrollsThroughItselfByRowSteps()
+        {
+            BlockScroll s = Tall(20f);
+            Assert.Equal(0f, s.Offset);
+            Assert.True(s.Wheel(3f));
+            Assert.Equal(30f, s.Offset);              // the tall block's top: whole-row snap still
+            Assert.True(s.Wheel(3f));
+            Assert.Equal(50f, s.Offset);              // one row-height step inside it
+            // every part of 30..630 comes into the view on the way down
+            float shownTo = 0f;
+            for (int i = 0; i < 100; i++)
+            {
+                shownTo = System.Math.Max(shownTo, s.Offset + s.ClipH);
+                if (!s.Step(1)) break;
+            }
+            Assert.True(shownTo >= 660f - 0.5f);
+            Assert.Equal(660f, s.Offset + s.ClipH, 3);  // the end shown whole
+            // the steps never go past the next block's top, which is still a row
+            bool has630 = false;
+            for (int i = 0; i < s.Count; i++) if (s.TopOf(i) == 630f) has630 = true;
+            Assert.True(has630);
+        }
+
+        [Fact]
+        public void ATallBlockStepsByTheStandardRowWithNoPitch()
+        {
+            BlockScroll s = Tall(0f);
+            s.Step(2);
+            Assert.Equal(30f + BlockScroll.StandardRow, s.Offset);
+            s.Step(999);
+            Assert.True(s.Offset + s.ClipH >= 660f - 0.5f);
+        }
+
+        [Fact]
+        public void BlocksNoTallerThanTheViewGetNoInnerSteps()
+        {
+            BlockScroll s = Keys(100f);
+            Assert.Equal(10, s.Count);
+        }
+
+        // the brute force of what Commit / First cache
+        private static void AssertCacheMatches(BlockScroll s)
+        {
+            int max = 0;
+            if (s.Scrolls)
+            {
+                max = s.Count - 1;
+                for (int i = 0; i < s.Count; i++) if (s.Total - s.TopOf(i) <= s.View + 0.5f) { max = i; break; }
+            }
+            Assert.Equal(max, s.MaxFirst);
+            int f = s.First < 0 ? 0 : s.First > max ? max : s.First;
+            float off = s.Scrolls ? s.TopOf(f) : 0f;
+            Assert.Equal(off, s.Offset);
+            float clip = s.View;
+            if (s.Scrolls)
+            {
+                float best = 0f;
+                for (int i = 0; i <= s.Count; i++)
+                {
+                    float d = (i < s.Count ? s.TopOf(i) : s.Total) - off;
+                    if (d <= s.View + 0.5f && d > best) best = d;
+                }
+                clip = best > 0f ? System.Math.Min(best, s.View) : s.View;
+            }
+            Assert.Equal(clip, s.ClipH);
+        }
+
+        [Fact]
+        public void TheCachedOffsetClipAndLastRowMatchAFullCount()
+        {
+            System.Random r = new System.Random(775);
+            for (int round = 0; round < 40; round++)
+            {
+                int n = r.Next(1, 60);
+                float[] h = new float[n];
+                for (int i = 0; i < n; i++) h[i] = 10f + r.Next(0, 120);
+                BlockScroll s = new BlockScroll();
+                s.SetRows(h, n, 50f + r.Next(0, 300));
+                AssertCacheMatches(s);
+                for (int k = 0; k < 30; k++)
+                {
+                    int pick = r.Next(4);
+                    if (pick == 0) s.Wheel(r.Next(2) == 0 ? 3f : -3f);
+                    else if (pick == 1) s.First = r.Next(-3, n + 3);
+                    else if (pick == 2) s.Step(r.Next(-5, 6));
+                    else s.Reveal(r.Next(0, (int)s.Total + 1), 20f);
+                    AssertCacheMatches(s);
+                }
+            }
+        }
+
+        [Fact]
+        public void RevealScrollsARowUnderTheStuckBandClear()
+        {
+            BlockScroll s = Keys(100f);
+            s.Step(2);                                // the row at 56 under the stuck band
+            Assert.True(s.Covered(0f, 0f, 28f));
+            s.Reveal(56f, 28f);                       // without a column: counted as shown
+            Assert.Equal(56f, s.Offset);
+            s.Reveal(56f, 28f, 0f);                   // its column: under the band, so it moves
+            Assert.False(s.Covered(0f, 56f - s.Offset, 28f));
+            Assert.True(s.Shows(56f - s.Offset, 28f));
+        }
+
+        [Fact]
+        public void OnlyARectWhollyUnderTheStuckBandIsHidden()
+        {
+            BlockScroll s = Keys(100f);
+            Assert.False(s.Hidden(0f, 100f, 0f, 28f));    // nothing stuck
+            s.Step(1);
+            Assert.True(s.Hidden(10f, 100f, 0f, 28f));    // the row under the band
+            Assert.True(s.Hidden(10f, 100f, 8f, 20f));    // a label inside it
+            Assert.False(s.Hidden(10f, 100f, 20f, 28f));  // half under it: drawn
+            Assert.False(s.Hidden(500f, 50f, 0f, 28f));   // right of the band
+            Assert.Equal(1, s.ColumnCount);
+            Assert.Equal(s.Stuck(0f), s.ColumnStuck(0));
+        }
+
+        [Fact]
+        public void TheBarsLengthStaysWhileRowsOfDifferentHeightsScroll()
+        {
+            BlockScroll s = new BlockScroll();
+            float[] h = { 20f, 40f, 20f, 60f, 20f, 30f, 50f };
+            s.SetRows(h, h.Length, 70f);
+            float off, len0, len;
+            s.Thumb(70f, 8f, out off, out len0);
+            while (s.Step(1))
+            {
+                s.Thumb(70f, 8f, out off, out len);
+                Assert.Equal(len0, len, 3);
+            }
         }
 
         [Fact]
