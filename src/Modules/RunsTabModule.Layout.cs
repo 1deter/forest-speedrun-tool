@@ -181,16 +181,23 @@ namespace ForestOverlay.Modules
             if (_nav.WarnOpen && _runMode != null) DrawWarnPanel(w, h);   // the same box as the menu's (T-0740)
         }
 
-        // The open dropdown's menu is drawn (and its click read) last, over everything.
+        // The spawn map beside the open spawn list (T-0605), over the page. The lists open in
+        // place under their fields (T-0774): StripList.
         private void DrawMenus(float top, float bottom)
         {
-            int p = _ddDiff.DrawMenu(top, bottom);
-            if (p >= 0 && _diffChoices != null && p < _diffChoices.Length) _runMode.SetDifficulty(_diffChoices[p]);
-            p = _ddSpawn.DrawMenu(top, bottom);
-            if (p >= 0 && p < SpawnMarkers.Length) _runMode.SetSpawn(SpawnMarkers[p]);
-            DrawSpawnMap(top, bottom, _pageW);   // beside the open spawn list (T-0605)
-            p = _ddCmp.DrawMenu(top, bottom);
-            if (p >= 0) PickCompare(p);
+            DrawSpawnMap(top, bottom, _pageW);
+        }
+
+        // The height an open list adds under its row of fields: the next row (or what is
+        // under the fields) moves down by it.
+        private float _ddExtra;
+
+        // A setup field's list: the row from its label to its value's right; the list opens under it.
+        private int StripList(Dropdown dd, Rect row, int selected)
+        {
+            int p = dd.Draw(row, selected, "");
+            if (dd.IsOpen) _ddExtra = Mathf.Max(_ddExtra, dd.ListHeight);
+            return p;
         }
 
         // ------------------------------------------------------------------
@@ -268,38 +275,42 @@ namespace ForestOverlay.Modules
             float cmpX = 0f;
             bool wasEnabled = GUI.enabled;
 
+            _ddExtra = 0f;
             if (newGame && _diffChoices != null && _diffChoices.Length > 1)
             {
                 _ddDiff.SetItems(_diffItems);
                 float fw = _labDiffW + 8f + _ddDiff.Width;
-                float at = Field(ref x, ref rowY, w, fw, LabDiff, _labDiffW);
+                float at = Field(ref x, ref rowY, w, fw, LabDiff, _labDiffW, _ddDiff);
                 GUI.enabled = wasEnabled && editable;
-                _ddDiff.Draw(at + _labDiffW + 8f, rowY + 7f, Array.IndexOf(_diffChoices, rm.Difficulty), "");
+                int p = StripList(_ddDiff, new Rect(at, rowY + 7f, fw, 24f), Array.IndexOf(_diffChoices, rm.Difficulty));
+                if (p >= 0 && p < _diffChoices.Length) rm.SetDifficulty(_diffChoices[p]);
                 GUI.enabled = wasEnabled;
             }
             if (newGame)
             {
                 _ddSpawn.SetItems(_spawnItems);
                 float fw = _labSpawnW + 8f + _ddSpawn.Width;
-                float at = Field(ref x, ref rowY, w, fw, LabSpawn, _labSpawnW);
+                float at = Field(ref x, ref rowY, w, fw, LabSpawn, _labSpawnW, _ddSpawn);
                 GUI.enabled = wasEnabled && editable;
-                _ddSpawn.Draw(at + _labSpawnW + 8f, rowY + 7f, IndexOfMarker(rm.Spawn), "");
+                int p = StripList(_ddSpawn, new Rect(at, rowY + 7f, fw, 24f), IndexOfMarker(rm.Spawn));
+                if (p >= 0 && p < SpawnMarkers.Length) rm.SetSpawn(SpawnMarkers[p]);
                 GUI.enabled = wasEnabled;
             }
             if (_timer != null)
             {
                 _ddCmp.SetItems(_cmpItems);
                 float fw = _labCmpW + 8f + _ddCmp.Width;
-                cmpX = Field(ref x, ref rowY, w, fw, LabCmp, _labCmpW);
+                cmpX = Field(ref x, ref rowY, w, fw, LabCmp, _labCmpW, _ddCmp);
                 GUI.enabled = wasEnabled && !cmpLocked;
-                _ddCmp.Draw(cmpX + _labCmpW + 8f, rowY + 7f, CompareIndex(), "");
+                int p = StripList(_ddCmp, new Rect(cmpX, rowY + 7f, fw, 24f), CompareIndex());
+                if (p >= 0) PickCompare(p);
                 GUI.enabled = wasEnabled;
             }
 
             float startX = w - startW;
-            if (x - 10f > startX) rowY += StripRowH;
+            if (x - 10f > startX) { rowY += StripRowH + _ddExtra; _ddExtra = 0f; }
             DrawStart(startX, rowY + 2f, startW, startH, rm);
-            float dropBottom = rowY + StripRowH;
+            float dropBottom = rowY + StripRowH + _ddExtra;
 
             // --- messages, each under its control ---
             // The row is always there (one line tall): a message appearing, changing or
@@ -331,10 +342,10 @@ namespace ForestOverlay.Modules
         }
 
         // x / rowY: where the next field goes; draws its label, wraps when it would overflow.
-        private float Field(ref float x, ref float rowY, float w, float fw, GUIContent label, float labelW)
+        private float Field(ref float x, ref float rowY, float w, float fw, GUIContent label, float labelW, Dropdown dd)
         {
-            if (x > 0f && x + fw > w) { x = 0f; rowY += StripRowH; }
-            WinPx.Label(new Rect(x, rowY + 7f, labelW, 24f), label, St(11, TextAnchor.MiddleLeft, CGrey));
+            if (x > 0f && x + fw > w) { x = 0f; rowY += StripRowH + _ddExtra; _ddExtra = 0f; }
+            WinPx.Label(new Rect(x, rowY + 7f, labelW, 24f), label, St(11, TextAnchor.MiddleLeft, dd.IsOpen ? CAccent : CGrey));
             float at = x;
             x += fw + 26f;
             return at;

@@ -494,7 +494,13 @@ namespace ForestOverlay.Modules
                 _listDd.Configure(_main != null && _main.FullscreenMenu);
                 _listDd.SetItems(_listItems);
                 _listDd.MaxWidth = inner;
-                _listDd.Draw(x, y - 2f, _listIndex < _listItems.Length ? _listIndex : -1, "");
+                Color was = GUI.color;
+                Color lt = _listDd.LabelTint(was);
+                GUI.color = new Color(lt.r, lt.g, lt.b, was.a);
+                WinPx.Label(new Rect(x, y, 90, 22), ListText);
+                GUI.color = was;
+                int lp = _listDd.Draw(new Rect(x, y - 2f, inner, 24f), _listIndex < _listItems.Length ? _listIndex : -1, "");
+                if (lp >= 0) PickList(lp);
                 y += _listDd.Height + 4f;
             }
             else y += UiText.Draw(x, y, inner, _titleText);
@@ -518,11 +524,10 @@ namespace ForestOverlay.Modules
             y += UiText.Draw(x, y, inner, _reportStatus) + 4f;
 
             if (_list != null) DrawItems(new Rect(x, y, inner, Mathf.Max(60f, area.height - y - 8f)));
-
-            // the open list over everything, last (T-0512)
-            int p = _listDd.DrawMenu(0f, area.height);
-            if (p >= 0) PickList(p);
         }
+
+        // The list row's label (yellow while its list is open, T-0774).
+        private static readonly GUIContent ListText = new GUIContent("List");
 
         // A list picked in the dropdown (on the click's frame only).
         private void PickList(int p)

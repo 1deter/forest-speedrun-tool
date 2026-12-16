@@ -222,28 +222,36 @@ namespace ForestOverlay.Modules
             bool cmpLocked = _timer != null && _timer.ComparisonLocked;
             float fx = 0f, fy = ny + 40f + 18f, cmpX = 0f;
             bool wasEnabled = GUI.enabled;
+            _ddExtra = 0f;
+            const float fh = DropdownMath.BoxH;
             if (newGame && _diffChoices != null && _diffChoices.Length > 1)
             {
                 _ddDiff.SetItems(_diffItems);
-                float at = MField(ref fx, ref fy, w, _mlabDiffW + 10f + _ddDiff.Width, LabDiff, _mlabDiffW);
+                float fw = _mlabDiffW + 10f + _ddDiff.Width;
+                float at = MField(ref fx, ref fy, w, fw, LabDiff, _mlabDiffW, _ddDiff);
                 GUI.enabled = wasEnabled && editable;
-                _ddDiff.Draw(at + _mlabDiffW + 10f, fy, Array.IndexOf(_diffChoices, rm.Difficulty), "");
+                int p = StripList(_ddDiff, new Rect(at, fy, fw, fh), Array.IndexOf(_diffChoices, rm.Difficulty));
+                if (p >= 0 && p < _diffChoices.Length) rm.SetDifficulty(_diffChoices[p]);
                 GUI.enabled = wasEnabled;
             }
             if (newGame)
             {
                 _ddSpawn.SetItems(_spawnItems);
-                float at = MField(ref fx, ref fy, w, _mlabSpawnW + 10f + _ddSpawn.Width, LabSpawn, _mlabSpawnW);
+                float fw = _mlabSpawnW + 10f + _ddSpawn.Width;
+                float at = MField(ref fx, ref fy, w, fw, LabSpawn, _mlabSpawnW, _ddSpawn);
                 GUI.enabled = wasEnabled && editable;
-                _ddSpawn.Draw(at + _mlabSpawnW + 10f, fy, IndexOfMarker(rm.Spawn), "");
+                int p = StripList(_ddSpawn, new Rect(at, fy, fw, fh), IndexOfMarker(rm.Spawn));
+                if (p >= 0 && p < SpawnMarkers.Length) rm.SetSpawn(SpawnMarkers[p]);
                 GUI.enabled = wasEnabled;
             }
             if (_timer != null)
             {
                 _ddCmp.SetItems(_cmpItems);
-                cmpX = MField(ref fx, ref fy, w, _mlabCmpW + 10f + _ddCmp.Width, LabCmp, _mlabCmpW);
+                float fw = _mlabCmpW + 10f + _ddCmp.Width;
+                cmpX = MField(ref fx, ref fy, w, fw, LabCmp, _mlabCmpW, _ddCmp);
                 GUI.enabled = wasEnabled && !cmpLocked;
-                _ddCmp.Draw(cmpX + _mlabCmpW + 10f, fy, CompareIndex(), "");
+                int p = StripList(_ddCmp, new Rect(cmpX, fy, fw, fh), CompareIndex());
+                if (p >= 0) PickCompare(p);
                 GUI.enabled = wasEnabled;
             }
 
@@ -254,7 +262,7 @@ namespace ForestOverlay.Modules
                         : cmpLocked ? "Compare and Watch: after this run."
                         : Time.unscaledTime < _cmpMsgUntil ? _cmpMsg
                         : _timer.BoardComparisonNote ?? "";
-            float bottom = fy + DropdownMath.BoxH + 15f;
+            float bottom = fy + DropdownMath.BoxH + 15f + _ddExtra;
             if (note.Length > 0)
             {
                 if (_mNoteFor != note || _mNoteK != WinPx.K)

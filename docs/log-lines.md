@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-281 prefixes from 1271 log calls.
+281 prefixes from 1272 log calls.
 
 ## `ActionRecorder`
 
@@ -1667,10 +1667,11 @@ Written by PracticeModule.cs; info / warning.
 - warning `Practice: could not list <_lssDir> - <ex.Message>`
 - warning `Practice: could not read layouts beside <lssPath> - <ex.Message>`
 - info `Practice: deleted '<gone.Id>' here<..>; any website copy stays.`
-- info `Practice: event picked - <name> (<..>) on '<s.Name>'.`
+- info `Practice: event picked - <t.EventName> (<..>)<..>.`
 - warning `Practice: export of '<s.Id>' failed: <ex>`
 - info `Practice: exported '<s.Id>' to <path> (<what>).`
 - warning `Practice: import of <e.Path> failed: <ex>`
+- info `Practice: item picked - <t.ItemId> (<..>)<..>.`
 - info `Practice: selected '<entry.Id>'<..> (<_unsaved.Count> unsaved).`
 - info `Practice: start state of '<s.Id>' named by SHA-256 now (<..>...) - route <oldRoute> -> <..>.`
 - warning `Practice: start state of '<s.Id>' not re-hashed: <ex.Message>`
@@ -2443,7 +2444,7 @@ Written by GameBridge.cs; info.
 ## `Site board`
 
 Meaning: A spot's leaderboard from the site: runners to compare with, or why not.
-Written by PracticeRunModule.Site.cs; info / warning.
+Written by PracticeRunModule.Site.cs, PracticeRunModule.cs; info / warning.
 
 - info `Site board '<_boardKey>': Check now.`
 - info `Site board '<key>': <board.Count> runner(s), <_siteOthers.Count> to compare with.`

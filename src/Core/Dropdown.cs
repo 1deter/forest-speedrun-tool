@@ -4,36 +4,45 @@ using UnityEngine;
 namespace ForestOverlay.Core
 {
     // ------------------------------------------------------------------
-    // A dropdown (T-0545 slice 2, the mock's boxed controls): a thin box
-    // with the value and a caret, as wide as its longest option; the menu
-    // lists the options, some with a grey mark ("SUGGESTED"), some rows
-    // group headers ("FROM THE BOARD") that cannot be picked.
+    // A value that opens a list (T-0774, one list form everywhere; ui-pass.md
+    // *The closing review* rounds 6-12, decisions.md *The closing review of
+    // the UI pass*; mocks T-0712-deaths.html pracOpen / FALLBACK,
+    // T-0712-practice.html cmp / cmpT / cpitem / cpevent, T-0712-edithud.html
+    // profile). Every list behaves the same:
+    //   - closed, the row shows its value and one thin chevron after it, both
+    //     8 units off the row's right edge; a click anywhere on the row opens;
+    //   - open, the choices are rows under the row, flush left with the
+    //     labels, no box; the page's rows below move down (Height counts the
+    //     open list: the caller adds it to its y); the lit row is a faint band;
+    //     the caller's label takes LabelTint (the menu's yellow while open);
+    //   - the pick turns grey on the row's value with a yellow caret after it;
+    //     typed letters replace it and narrow the list, matched letters yellow
+    //     (every list, short ones too); arrows + Enter or a click choose; the
+    //     pick and the choices taken elsewhere (SetTaken) are not offered;
+    //   - ESC closes and the pick stays (the window's Esc path: CloseAll);
+    //   - at most 8 rows show (Data/ListWindow), the wheel moves one row, the
+    //     flat bar at the right (Core/FlatBar);
+    //   - a row being added (Adding: an item cap, a checkpoint's item) opens
+    //     with no pick and is itself the typing line, the letters at its left.
+    // The state (rows, letters, lit row, scroll) is Data/ListPick, rebuilt only
+    // when the letters change; nothing allocates per frame.
     //
-    // Immediate-mode IMGUI has no "on top": a control drawn earlier still
-    // gets the click. So, while a menu is open:
-    //   - BeginFrame (right after the page's BeginScrollView) takes every
-    //     MouseDown and the wheel (Event.Use) and keeps the click's place,
-    //     so nothing under the menu fires and the page does not scroll;
-    //   - DrawMenu (the last thing the page draws) reads that click: an
-    //     option picks, a click outside closes, a header does nothing; and
-    //     it draws the menu over everything.
-    // One menu is open at a time; opening another closes it, and a page
-    // that stops drawing (a tab change) closes it. The pure parts (widths,
-    // where the menu opens, which row a click hit) are Data/DropdownMath.
+    // Immediate-mode IMGUI gives a control drawn earlier the click first, so
+    // while a list is open a page calls BeginFrame first thing (after its
+    // BeginScrollView): it takes every MouseDown and the wheel and keeps the
+    // click's place in screen points; the open list reads it when it draws.
+    // A page that does not call it still works: the list takes the presses
+    // that land on it, and a press elsewhere closes it. One list is open at a
+    // time; a page that stops drawing it (a tab change) closes it.
     //
-    // A list with more than 6 choices (T-0512, docs/mocks/T-0512.html rev 2)
-    // opens as the panel over its box in either look, with a filter line
-    // under the pick: typed letters narrow it (Data/DropdownFilter), up /
-    // down move the lit row, Enter picks it, Backspace takes a letter off,
-    // Ctrl+A clears them; Esc closes it (the window's Esc path, CloseAll).
-    // Arrows and Enter work on every panel. The click is kept in screen
-    // points, so BeginFrame may run outside the page's scroll view.
+    //     Dropdown.BeginFrame();
+    //     dd.SetItems(items);
+    //     int picked = dd.Draw(new Rect(x, y, w, rowH), selectedIndex, "none");
+    //     label tinted dd.LabelTint(white);  if (picked >= 0) ...;  y += dd.Height;
     //
-    // A page:
-    //     scroll = WinPx.BeginScrollView(...);  Dropdown.BeginFrame();
-    //     dd.SetItems(items);  dd.Draw(x, y, selectedIndex);  ...
-    //     int picked = dd.DrawMenu(scroll.y, scroll.y + viewHeight);
-    //     if (picked >= 0) ...;  WinPx.EndScrollView();
+    // The game's own option rows (Modules/OptionMenusModule, T-0588) still
+    // place a box they draw themselves (Place) and open the older panel over
+    // it (DrawMenu, with its filter line): T-0780 moves them onto Draw.
     // ------------------------------------------------------------------
     public sealed class Dropdown
     {
@@ -51,15 +60,23 @@ namespace ForestOverlay.Core
         private int _selected = -1;
         private int _drawnFrame = -1;
 
-        // The fullscreen menu's look (T-0622): a 32-unit box, and the open list drawn OVER the
-        // box as one panel (the pick on top, the other choices under it, the pick not repeated).
+        // The in-place list (T-0774).
+        private readonly ListPick _pick = new ListPick();
+        private Rect _rowRect;
+        private bool _placed;            // the box is the caller's (Place): the older panel (DrawMenu)
+        private int _size = 13;
+        private float _listRowH = 24f;
+        private GUIContent[] _rich = new GUIContent[0];
+        private readonly GUIContent _typed = new GUIContent("");
+        private readonly GUIContent _noMatch = new GUIContent("NO MATCH");
+        private Vector2 _lastMouse;
+
+        // The older panel's look (T-0622) and its filter line (T-0512), for Place.
         private bool _menu;
         private float _boxH = DropdownMath.RowH;
         private int[] _rows = new int[0];
         private int _first;
         private static float _wheel;
-
-        // The filter line (T-0512): what is typed, the rows it leaves, the lit row.
         private bool _filter;
         private string _query = "", _rowsFor;
         private int _rowsSel = -2;
@@ -69,55 +86,71 @@ namespace ForestOverlay.Core
         private bool[] _plain = new bool[0];
         private readonly GUIContent _queryText = new GUIContent("");
         private int _cursor = -1;
-        private bool _mouseLit;      // the lit row came from the mouse (it goes when the mouse leaves the list); keys' stays
         private bool _enter;
-        private Vector2 _lastMouse;
+        private bool _reveal;
         private static readonly GUIContent FilterHint = new GUIContent("TYPE TO FILTER");
         private static readonly GUIContent NoMatchText = new GUIContent("NO MATCH");
 
-        /// Which look this dropdown draws in: the fullscreen menu's, or the old window's.
+        /// The value's gap from the row's right edge, and the chevron's gap from the value.
+        public const float Edge = 8f, ChevronGap = 6f;
+
+        /// The window's look (13 / 24) or the fullscreen menu's (15 / 28).
         public void Configure(bool menu)
         {
             _menu = menu;
             _boxH = menu ? DropdownMath.BoxH : DropdownMath.RowH;
+            Look(menu ? 15 : 13, menu ? 28f : 24f);
         }
 
-        /// True while this dropdown's menu is open.
+        /// The value's and the choices' text size and a choice row's height (36 / 44 of the
+        /// page's row in the mocks).
+        public void Look(int textSize, float listRowH)
+        {
+            if (textSize != _size) { _size = textSize; _styled = -1; }
+            _listRowH = listRowH;
+        }
+
+        /// True while this list is open.
         public bool IsOpen { get { return _open == this; } }
 
-        /// True while any menu is open: what is under it must not react to
-        /// the pointer (hover colours, tooltips); the pages check this.
+        /// True while any list is open: what is not the list must not react to the pointer
+        /// (hover colours, tooltips) nor the keys; the pages check this.
         public static bool AnyOpen { get { return _open != null; } }
 
-        /// The widest the box (and the open panel) may be, 0 = no cap: a long
-        /// choice is then cut at the edge rather than running off the page.
+        /// The widest the value may be, 0 = no cap: a longer one is cut at its left.
         public float MaxWidth;
 
-        /// The open panel slides up to stay inside the view instead of scrolling when it
-        /// would run past the bottom (the game's option menus, T-0588).
+        /// The older panel slides up to stay inside the view (the game's option menus, T-0588).
         public bool FitScreen;
 
-        /// The box's last drawn place (the page's own units).
+        /// A row being added: it opens with no pick and is the typing line (letters at its left).
+        public bool Adding;
+
+        /// The value's last drawn place (value and chevron; the page's own units).
         public Rect Box { get { return _box; } }
 
-        /// While open: the open list's place and the option under the
-        /// pointer (-1 none), as of its last draw - for a picture beside
-        /// the list (the Runs tab's spawn map, T-0605).
+        /// While open: the open list's place and the choice under the pointer (-1 none), as
+        /// of its last draw - for a picture beside the list (the Runs tab's spawn map, T-0605).
         public Rect MenuRect { get; private set; }
         public int Hot { get; private set; }
 
-        /// The rows. Cheap when the list is the same array as before; the
-        /// texts are upper-cased like the game's own menus.
+        /// The row's label colour: the menu's yellow while its list is open.
+        public Color LabelTint(Color normal) { return IsOpen ? MenuRows.Yellow : normal; }
+
+        /// The choices. Cheap when the list is the same array as before; the texts are
+        /// upper-cased like the game's own menus.
         public void SetItems(DropdownItem[] items)
         {
             if (ReferenceEquals(items, _items)) return;
             _items = items ?? new DropdownItem[0];
+            _pick.SetItems(_items);
             _rows = new int[_items.Length];
             _scores = new int[_items.Length];
             _first = 0;
             _text = new GUIContent[_items.Length];
             _mark = new GUIContent[_items.Length];
             _lit = new GUIContent[_items.Length];
+            _rich = new GUIContent[_items.Length];
             _plain = new bool[_items.Length];
             _group = new GUIContent[_items.Length];
             for (int i = 0; i < _items.Length; i++)
@@ -125,6 +158,7 @@ namespace ForestOverlay.Core
                 _text[i] = new GUIContent(_items[i].Text.ToUpperInvariant());
                 _mark[i] = new GUIContent(_items[i].Mark.ToUpperInvariant());
                 _lit[i] = new GUIContent("");
+                _rich[i] = new GUIContent("");
                 // while letters are typed, an option with no mark of its own shows its group in grey
                 string g = _items[i].Header || _items[i].Mark.Length > 0 ? "" : DropdownFilter.GroupOf(_items, i);
                 _group[i] = new GUIContent(g.ToUpperInvariant());
@@ -132,26 +166,51 @@ namespace ForestOverlay.Core
             _filter = DropdownFilter.HasFilter(_items);
             _rowsFor = null;
             _measured = false;
-            if (_selected >= _items.Length) _selected = -1;
+                        if (_selected >= _items.Length) _selected = -1;
         }
 
-        /// The box's width (as wide as the longest option); needs a GUI call's context (OnGUI).
-        public float Width { get { Measure(); return Capped(_boxW); } }
+        /// Choices already made elsewhere (index = item), not offered; null for none. Flags
+        /// changed in place: call TakenChanged.
+        public void SetTaken(bool[] taken) { _pick.SetTaken(taken); }
+        public void TakenChanged() { _pick.Changed(); }
 
-        private float Capped(float w) { return MaxWidth > 0f ? Mathf.Min(w, MaxWidth) : w; }
-        public float Height { get { return _boxH; } }
+        /// The value's room in a row: the longest choice, the chevron and the right edge (not the
+        /// label); a row of fields sizes its field by it.
+        public float Width
+        {
+            get
+            {
+                InStyles();
+                if (_inWFor != _items || _inWK != WinPx.K || _inWSize != _size)
+                {
+                    _inWFor = _items; _inWK = WinPx.K; _inWSize = _size;
+                    _inW = 0f;
+                    for (int i = 0; i < _items.Length; i++)
+                        if (!_items[i].Header) _inW = Mathf.Max(_inW, WinPx.CalcSize(_inValue, _text[i]).x + ChipRoom(i));
+                }
+                float w = MaxWidth > 0f ? Mathf.Min(_inW, MaxWidth) : _inW;
+                return w + ChevronGap + ChevronSide(_listRowH) + Edge + 2f;
+            }
+        }
+        private DropdownItem[] _inWFor;
+        private float _inW, _inWK = -1f;
+        private int _inWSize;
 
-        /// Closes whichever menu is open (a tab or a category change).
+        /// The row's height with its open list under it: what the caller adds to its y.
+        public float Height { get { return _placed ? _boxH : _rowRect.height + ListHeight; } }
+
+        /// The open list's height under the row (0 closed).
+        public float ListHeight { get { return IsOpen && !_placed ? _pick.Slots * _listRowH : 0f; } }
+
+        /// Closes whichever list is open (a tab or a category change, the window's Esc): the
+        /// pick stays as it was.
         public static void CloseAll() { if (_open != null) { _open._query = ""; GUI.FocusControl(""); GUIUtility.keyboardControl = 0; } _open = null; _clickSeen = false; _wasOpen = false; }
 
-        /// True when this list opens with a filter line (more than 6 choices).
-        public bool Filters { get { return _filter; } }
-
-        /// Call right after the page's BeginScrollView (or at the top of a
-        /// page with no scroll view): takes the clicks and wheel while a menu is open.
+        /// Call right after the page's BeginScrollView (or at the top of a page with no
+        /// scroll view): takes the clicks, the wheel and the keys while a list is open.
         public static void BeginFrame()
         {
-            // a list that just closed leaves no focus on its box: the page's arrows and Enter work again
+            // a list that just closed leaves no focus on its row: the page's arrows and Enter work again
             if (_open == null)
             {
                 if (_wasOpen) { _wasOpen = false; GUI.FocusControl(""); GUIUtility.keyboardControl = 0; }
@@ -163,7 +222,7 @@ namespace ForestOverlay.Core
             if (e == null) return;
             if (e.type == EventType.MouseDown)
             {
-                // kept in screen points: read where the menu is drawn (ClickHere), inside a scroll view too (T-0583)
+                // kept in screen points: read where the list is drawn (ClickHere), inside a scroll view too (T-0583)
                 _clickScreen = GUIUtility.GUIToScreenPoint(e.mousePosition);
                 _clickSeen = true;
                 e.Use();
@@ -172,12 +231,10 @@ namespace ForestOverlay.Core
             else if (e.type == EventType.KeyDown) _open.Key(e);
         }
 
-        /// The open panel's keys, read in the window module's own OnGUI before
-        /// its GUI.Window: IMGUI hands a key event to a window's function only
-        /// while that window has its focus, which the click that opened the
-        /// list does not always give (in-game check, 2026-12-13: the first
-        /// letters did nothing until a second click). Used here, so the
-        /// window's BeginFrame does not see them again.
+        /// The open list's keys, read in the window module's own OnGUI before its GUI.Window:
+        /// IMGUI hands a key event to a window's function only while that window has its
+        /// focus, which the click that opened the list does not always give (in-game check,
+        /// 2026-12-13). Used here, so the window's BeginFrame does not see them again.
         public static void TakeKeys()
         {
             Event e = Event.current;
@@ -186,18 +243,36 @@ namespace ForestOverlay.Core
             _open.Key(e);
         }
 
-        // A key while this panel is open (T-0512). Esc is left to the window
-        // (EscLeavesBox / the pause path), which closes the list with CloseAll.
+        // A key while this list is open. Esc is left to the window (EscLeavesBox / the pause
+        // path), which closes the list with CloseAll.
         private void Key(Event e)
         {
             KeyCode k = e.keyCode;
             if (k == KeyCode.Escape) return;
-            if (!Panel) { ListKey(e); return; }
+            if (_placed) { PanelKey(e); return; }
+            bool ctrl = e.control || e.command;
+            ListKey lk = ListKey.None;
+            if (k == KeyCode.UpArrow) lk = ListKey.Up;
+            else if (k == KeyCode.DownArrow) lk = ListKey.Down;
+            else if (k == KeyCode.Return || k == KeyCode.KeypadEnter) { lk = ListKey.Enter; }
+            else if (k == KeyCode.Backspace) lk = ListKey.Back;
+            else if (ctrl && k == KeyCode.A) lk = ListKey.Clear;
+            else if (ctrl) return;
+            else if (e.character != '\0') lk = ListKey.Char;
+            else if (k == KeyCode.None) return;
+            // every other key (a letter's KeyDown without its character, Tab, F-keys) is the list's while it is open
+            if (lk != ListKey.None) _pick.Key(lk, e.character);
+            e.Use();
+        }
+
+        // The older panel (Place): its filter line takes letters past six choices.
+        private void PanelKey(Event e)
+        {
+            KeyCode k = e.keyCode;
             bool ctrl = e.control || e.command;
             if (k == KeyCode.UpArrow || k == KeyCode.DownArrow)
             {
                 _cursor = DropdownFilter.Step(_items, _rows, _n, _cursor, k == KeyCode.UpArrow ? -1 : 1);
-                _mouseLit = false;
                 _reveal = true;
             }
             else if (k == KeyCode.Return || k == KeyCode.KeypadEnter) _enter = true;
@@ -209,63 +284,8 @@ namespace ForestOverlay.Core
             else if (k == KeyCode.None) return;
             e.Use();
         }
-        private bool _reveal;
 
-        // The window look's short list: Up / Down light the next choice (headers skipped), Enter picks it.
-        private void ListKey(Event e)
-        {
-            KeyCode k = e.keyCode;
-            if (k == KeyCode.UpArrow || k == KeyCode.DownArrow)
-            {
-                int dir = k == KeyCode.UpArrow ? -1 : 1;
-                int from = _cursor >= 0 ? _cursor : _selected >= 0 ? _selected : dir > 0 ? -1 : _items.Length;
-                int to = from;
-                for (int i = from + dir; i >= 0 && i < _items.Length; i += dir)
-                    if (!_items[i].Header) { to = i; break; }
-                if (to >= 0 && to < _items.Length) { _cursor = to; _mouseLit = false; }
-                e.Use();
-            }
-            else if (k == KeyCode.Return || k == KeyCode.KeypadEnter) { _enter = true; e.Use(); }
-        }
-
-        // Drawn as the panel over its box: the fullscreen menu's look, or any list with a filter line.
-        private bool Panel { get { return _menu || _filter; } }
-
-        /// The box at (x, y), showing the option `selected` (-1: none, shows
-        /// `emptyText`). A click opens the menu (or closes it: the click
-        /// comes through DrawMenu while it is open).
-        public void Draw(float x, float y, int selected, string emptyText)
-        {
-            Styles();
-            Measure();
-            _selected = selected;
-            _drawnFrame = Time.frameCount;
-            _box = new Rect(x, y, Capped(_boxW), _boxH);
-            string t = selected >= 0 && selected < _text.Length ? _text[selected].text : (emptyText ?? "").ToUpperInvariant();
-            if (!string.Equals(_value.text, t)) _value.text = t;
-
-            bool open = IsOpen;
-            Event e = Event.current;
-            bool hover = e != null && _box.Contains(WinPx.Mouse) && GUI.enabled && (_open == null || open);
-            if (e != null && e.type == EventType.Repaint)
-            {
-                Fill(_box, new Color(1f, 1f, 1f, 0.03f));
-                Frame(_box, open ? UiKit.Accent : hover ? HoverColour : LineColour);
-                Caret(_box, open ? UiKit.Accent : hover ? HoverColour : UiKit.DimColour);
-            }
-            Rect textR = new Rect(_box.x + DropdownMath.PadX, _box.y, _box.width - DropdownMath.PadX - DropdownMath.CaretW, _box.height);
-            WinPx.Label(textR, _value, GUI.enabled ? _valueStyle : _markStyleLeft);
-            // the option's grey mark ("SUGGESTED") right after its text, as in the open menu
-            if (selected >= 0 && selected < _mark.Length && _mark[selected].text.Length > 0 && selected < _tw.Length)
-            {
-                float mx = textR.x + _tw[selected] + DropdownMath.Gap;
-                WinPx.Label(new Rect(mx, _box.y, Mathf.Max(0f, textR.xMax - mx), _box.height), _mark[selected], _markStyleL);
-            }
-            if (WinPx.Button(_box, GUIContent.none, _flat) && !open) Open();
-        }
-
-        /// Opens this list now (what a click on its box does); the caller drew the box
-        /// itself and called Place this frame.
+        /// Opens this list now (what a click on its row does).
         public void Open()
         {
             if (IsOpen) return;
@@ -278,18 +298,199 @@ namespace ForestOverlay.Core
             _rowsFor = null;
             _cursor = -1;
             _enter = false;
+            _pick.Open(Adding ? -1 : _selected);
             _lastMouse = WinPx.Mouse;
             // the letters come here, not to a text box that had the keys (T-0512)
             GUI.FocusControl(""); GUIUtility.keyboardControl = 0;
         }
 
-        /// Where the box is and which option it shows, for a box the caller draws itself
-        /// (the game's own option row, T-0588): draws nothing, takes no click. Call it every
-        /// frame the list may be open.
+        /// Closes this list if it is the open one (the pick stays).
+        public void Close() { if (IsOpen) CloseAll(); }
+
+        // ---- the in-place row (T-0774) ----------------------------------------
+
+        /// The row `row` (the page's units, from the label's left to the row's right edge):
+        /// the value `selected` (-1: `emptyText`) with its chevron at the right; open, the
+        /// choices under it. Returns the chosen item on the frame it was chosen, else -1.
+        /// The caller draws the label (LabelTint) and adds Height to its y.
+        public int Draw(Rect row, int selected, string emptyText)
+        {
+            Styles();
+            InStyles();
+            _placed = false;
+            _drawnFrame = Time.frameCount;
+            _rowRect = row;
+            _selected = selected;
+            string t = selected >= 0 && selected < _text.Length ? _text[selected].text : (emptyText ?? "").ToUpperInvariant();
+            if (!string.Equals(_value.text, t)) _value.text = t;
+            Event e = Event.current;
+
+            if (!IsOpen)
+            {
+                DrawClosed(row, e);
+                if (GUI.enabled && WinPx.Button(row, GUIContent.none, MenuRows.Flat) && !AnyOpen) Open();
+                if (!IsOpen) return -1;
+            }
+            int picked = OpenRow(row, e);
+            return picked;
+        }
+
+        private void DrawClosed(Rect row, Event e)
+        {
+            float side = ChevronSide(row.height);
+            float right = row.xMax - Edge;
+            float vw = ValueWidth(_value);
+            float vx = right - side - ChevronGap - vw;
+            if (MaxWidth > 0f && vw > MaxWidth) { vx = right - side - ChevronGap - MaxWidth; vw = MaxWidth; }
+            vx = Mathf.Max(vx, row.x);
+            _box = new Rect(vx, row.y, right - vx, row.height);
+            if (e == null || e.type != EventType.Repaint) { BlockFrame.Note(row); return; }
+            bool hot = GUI.enabled && !AnyOpen && row.Contains(WinPx.Mouse);
+            Color tint = !GUI.enabled ? MenuRows.Grey : hot ? MenuRows.Hover : MenuRows.White;
+            Tinted(new Rect(vx, row.y, right - side - ChevronGap - vx, row.height), _value, _inValue, tint);
+            Chevron.Draw(right - side * 0.5f, row.y + row.height * 0.5f, side, GUI.enabled ? (hot ? MenuRows.Hover : MenuRows.Grey) : MenuRows.Faint, ChevronDir.Down);
+        }
+
+        // The open row and its choices; returns the chosen item, else -1.
+        private int OpenRow(Rect row, Event e)
+        {
+            float h = _listRowH;
+            int slots = _pick.Slots;
+            bool scrolls = _pick.Scrolls;
+            float listTop = row.yMax;
+            Rect list = new Rect(row.x - BandPad, listTop, row.width + BandPad, slots * h);
+            MenuRect = list;
+            float barRoom = scrolls ? FlatBar.Width + 6f : 0f;
+
+            // the press: kept by BeginFrame, or this event's own (a page that does not call BeginFrame)
+            bool pressed = false;
+            Vector2 click = Vector2.zero;
+            if (_clickSeen) { _clickSeen = false; pressed = true; click = ClickHere(); }
+            else if (e != null && e.type == EventType.MouseDown) { pressed = true; click = WinPx.Mouse; }
+            else if (e != null && e.rawType == EventType.MouseDown && e.type == EventType.Used) { CloseAll(); return -1; }   // taken by a control above: outside
+            if (pressed)
+            {
+                if (e != null && e.type == EventType.MouseDown) e.Use();
+                int slot = list.Contains(click) && click.x < list.xMax - barRoom ? (int)((click.y - listTop) / h) : -1;
+                if (slot >= 0 && slot < slots)
+                {
+                    int it = _pick.Click(slot);
+                    if (it < 0) return -1;   // a heading: stays open
+                }
+                else { CloseAll(); return -1; }   // the row itself or outside: closes, the pick stays
+            }
+
+            // the wheel, over the list or anywhere while it is open (BeginFrame took it)
+            if (e != null && e.type == EventType.ScrollWheel && list.Contains(WinPx.Mouse)) { _wheel += e.delta.y; e.Use(); }
+            if (_wheel != 0f) { if (scrolls) _pick.Wheel(_wheel); _wheel = 0f; }
+
+            int chosen = _pick.TakeChosen();
+            if (chosen >= 0)
+            {
+                _selected = chosen;
+                CloseAll();
+                return chosen;
+            }
+
+            // the mouse lights the row it moves over; the arrows light theirs
+            Vector2 m = WinPx.Mouse;
+            Hot = -1;
+            if (list.Contains(m))
+            {
+                int slot = (int)((m.y - listTop) / h);
+                Hot = _pick.ItemAt(slot);
+                if (m != _lastMouse) _pick.Hover(slot);
+            }
+            _lastMouse = m;
+
+            DrawOpenValue(row, e);
+            // the rows, noted as the page's rows (they move what is under them down)
+            float textR = list.xMax - barRoom - Edge;
+            int lit = _pick.Cursor;
+            bool typed = _pick.Typed;
+            for (int k = 0; k < slots; k++)
+            {
+                Rect r = new Rect(list.x, listTop + k * h, list.width - barRoom, h);
+                int rowIx = _pick.RowAt(k);
+                int it = rowIx < 0 ? -1 : _pick.ItemOfRow(rowIx);
+                if (it < 0)
+                {
+                    Tinted(new Rect(row.x, r.y, textR - row.x, h), _noMatch, _inRow, MenuRows.Grey);
+                    continue;
+                }
+                if (_items[it].Header)
+                {
+                    Tinted(new Rect(row.x, r.y + 3f, textR - row.x, h - 3f), _text[it], _inHead, MenuRows.Grey);
+                    continue;
+                }
+                bool on = rowIx == lit;
+                if (on && e != null && e.type == EventType.Repaint) MenuRows.Fill(r, new Color(1f, 1f, 1f, 0.08f));
+                float cx = Chip(it, row.x, r.y, h);
+                Rect tr = new Rect(cx, r.y, textR - cx, h);
+                if (typed && !_pick.Plain(it))
+                {
+                    string s = _pick.LitText(it);
+                    if (!ReferenceEquals(_rich[it].text, s)) _rich[it].text = s;
+                    WinPx.Label(tr, _rich[it], on ? _inRichOn : _inRichOff);
+                }
+                else WinPx.Label(tr, _text[it], on ? _inRowOn : _inRow);
+                GUIContent mk = _mark[it].text.Length > 0 ? _mark[it] : typed ? _group[it] : null;
+                if (mk != null && mk.text.Length > 0) WinPx.Label(tr, mk, _inMark);
+            }
+            if (scrolls)
+                FlatBar.Paint(new Rect(list.xMax - FlatBar.Width, listTop, FlatBar.Width, slots * h), _pick.Count, _pick.ShownRows, _pick.Window.First);
+            return -1;
+        }
+
+        // The open row's value: the pick grey with a yellow caret after it, or the typed
+        // letters white; a row being added types at its left.
+        private void DrawOpenValue(Rect row, Event e)
+        {
+            bool typed = _pick.Typed;
+            if (typed && !ReferenceEquals(_typedFor, _pick.QueryUpper)) { _typedFor = _pick.QueryUpper; _typed.text = _typedFor; }
+            GUIContent c = typed ? _typed : Adding ? GUIContent.none : _value;
+            float vw = c == GUIContent.none ? 0f : ValueWidth(c);
+            float right = row.xMax - Edge - CaretW;
+            float vx = Adding ? row.x : Mathf.Max(row.x, right - vw);
+            if (MaxWidth > 0f && !Adding && vw > MaxWidth) vx = right - MaxWidth;
+            float vr = Adding ? Mathf.Min(row.x + vw, right) : right;
+            _box = new Rect(vx, row.y, row.xMax - Edge - vx, row.height);
+            if (e == null || e.type != EventType.Repaint) { BlockFrame.Note(row); return; }
+            if (c != GUIContent.none) Tinted(new Rect(vx, row.y, vr - vx, row.height), c, _inValue, typed ? MenuRows.White : MenuRows.Grey);
+            float ch = _size + 4f;
+            MenuRows.Fill(new Rect(vr + 2f, row.y + (row.height - ch) * 0.5f, Mathf.Max(MenuRows.Px, 1.5f), ch), MenuRows.Yellow);
+        }
+
+        private string _typedFor;
+        private const float BandPad = 6f, CaretW = 6f;
+
+        private float ValueWidth(GUIContent c) { return WinPx.CalcSize(_inValue, c).x; }
+
+        private static float ChevronSide(float rowH)
+        {
+            // thin: the size the rows' text would give it, never a box's caret
+            float px = ChevronImage.Side(rowH * WinPx.K * 0.7f);
+            return px / WinPx.K;
+        }
+
+        private static void Tinted(Rect r, GUIContent c, GUIStyle s, Color tint)
+        {
+            Color was = GUI.color;
+            GUI.color = new Color(tint.r, tint.g, tint.b, tint.a * was.a);
+            WinPx.Label(r, c, s);
+            GUI.color = was;
+        }
+
+        // ---- the older panel over a placed box (the game's option rows, T-0588; T-0780) ----
+
+        /// Where the box is and which option it shows, for a box the caller draws itself (the
+        /// game's own option row, T-0588): draws nothing, takes no click. Call it every frame
+        /// the list may be open; DrawMenu draws the panel over it.
         public void Place(Rect box, int selected)
         {
             Styles();
             Measure();
+            _placed = true;
             _selected = selected;
             _drawnFrame = Time.frameCount;
             _box = box;
@@ -297,80 +498,23 @@ namespace ForestOverlay.Core
             if (!string.Equals(_value.text, t)) _value.text = t;
         }
 
-        /// The menu, drawn over everything (call it last on the page).
-        /// `viewTop` / `viewBottom` are the visible part of the page in its
-        /// own units (the scroll position and its height): the menu opens
-        /// upward when it would not fit below. Returns the picked option's
-        /// index on the frame it was picked, else -1.
+        /// The placed box's panel, drawn over everything (call it last on the page).
+        /// `viewTop` / `viewBottom` are the visible part of the page in its own units.
+        /// Returns the picked option's index on the frame it was picked, else -1. An in-place
+        /// list (Draw) draws its choices itself: -1.
         public int DrawMenu(float viewTop, float viewBottom)
         {
-            if (!IsOpen || _items.Length == 0) return -1;
-            // the open list lies over the page's rows: not one of them (a block-scrolled page, T-0775)
+            if (!IsOpen || !_placed || _items.Length == 0) return -1;
+            // the open panel lies over the page's rows: not one of them (a block-scrolled page, T-0775)
             BlockFrame.Mute();
-            try { return DrawMenuOpen(viewTop, viewBottom); }
+            try
+            {
+                Styles();
+                Measure();
+                _drawnFrame = Time.frameCount;
+                return DrawOver(viewTop, viewBottom);
+            }
             finally { BlockFrame.Unmute(); }
-        }
-
-        private int DrawMenuOpen(float viewTop, float viewBottom)
-        {
-            Styles();
-            Measure();
-            _drawnFrame = Time.frameCount;
-            if (Panel) return DrawOver(viewTop, viewBottom);
-            float h = DropdownMath.MenuHeight(_items);
-            float top = DropdownMath.MenuTop(_box.y, _box.height, h, viewTop, viewBottom);
-            Rect menu = new Rect(_box.x - 1f, top, _menuW, h);
-            MenuRect = menu;
-            Hot = DropdownMath.HitRow(_items, menu.x, menu.y, menu.width, WinPx.Mouse.x, WinPx.Mouse.y);
-            int picked = -1;
-
-            if (_enter)
-            {
-                _enter = false;
-                if (_cursor >= 0 && _cursor < _items.Length && !_items[_cursor].Header) { picked = _cursor; _selected = picked; _open = null; _cursor = -1; }
-            }
-            if (picked < 0 && WinPx.Mouse != _lastMouse)
-            {
-                _lastMouse = WinPx.Mouse;
-                if (Hot >= 0) { _cursor = Hot; _mouseLit = true; }   // the mouse lights the row it moves over; the arrows light theirs
-                else if (_mouseLit) { _cursor = -1; _mouseLit = false; }   // and it goes out when the mouse leaves the list
-            }
-            if (picked < 0 && _clickSeen)
-            {
-                _clickSeen = false;
-                Vector2 click = ClickHere();
-                int row = DropdownMath.HitRow(_items, menu.x, menu.y, menu.width, click.x, click.y);
-                if (row >= 0) { picked = row; _selected = row; _open = null; _cursor = -1; }
-                else if (!menu.Contains(click)) _open = null;   // outside: closes; a header does nothing
-            }
-            if (picked >= 0 || !IsOpen) return picked;
-
-            Event e = Event.current;
-            if (e != null && e.type == EventType.Repaint)
-            {
-                Fill(menu, new Color(0.055f, 0.055f, 0.055f, 1f));
-                Frame(menu, UiKit.Accent);
-                int hot = _cursor;
-                for (int i = 0; i < _items.Length; i++)
-                {
-                    float rowTop = menu.y + DropdownMath.RowTop(_items, i);
-                    Rect row = new Rect(menu.x + 1f, rowTop, menu.width - 2f, DropdownMath.RowHeight(_items[i]));
-                    if (_items[i].Header)
-                    {
-                        WinPx.Label(new Rect(row.x + DropdownMath.PadX, row.y + 4f, row.width - DropdownMath.PadX, row.height - 4f), _text[i], _headerStyle);
-                        continue;
-                    }
-                    bool cur = i == _selected;
-                    if (i == hot) Fill(row, new Color(1f, 1f, 1f, 0.06f));
-                    if (cur) Fill(new Rect(row.x, row.y + 3f, 3f, row.height - 6f), UiKit.Accent);
-                    float cx = Chip(i, row.x + DropdownMath.PadX, row.y, row.height);
-                    WinPx.Label(new Rect(cx, row.y, row.xMax - DropdownMath.PadX - cx, row.height), _text[i],
-                                i == hot ? _rowHover : cur ? _rowCur : _row);
-                    if (_mark[i].text.Length > 0)
-                        WinPx.Label(new Rect(row.x + DropdownMath.PadX, row.y, row.width - DropdownMath.PadX * 2f, row.height), _mark[i], _markStyle);
-                }
-            }
-            return -1;
         }
 
         // The click, in this page's units (it was kept in screen points).
@@ -549,8 +693,31 @@ namespace ForestOverlay.Core
             if (_query.Length == 0) WinPx.Label(new Rect(cx + 4f, tr.y, tr.width - 4f, tr.height), FilterHint, _markStyleL);
         }
 
-        // An up-pointing chevron, the open list's pick row (Core/Chevron).
+        // An up-pointing chevron, the open panel's pick row (Core/Chevron).
         private static void CaretUp(Rect box, Color c) { Chevron.InBox(box, DropdownMath.CaretW, c, ChevronDir.Up); }
+
+        // ---- the in-place list's styles: this list's text size (Look) ----------
+
+        private GUIStyle _inValue, _inRow, _inRowOn, _inRichOn, _inRichOff, _inHead, _inMark;
+        private int _styled = -1;
+        private object _inStylesFor;
+
+        private void InStyles()
+        {
+            if (_inValue != null && _styled == _size && ReferenceEquals(_inStylesFor, UiKit.Palette)) return;
+            _styled = _size;
+            _inStylesFor = UiKit.Palette;
+            _inValue = Bold(Label(_size, TextAnchor.MiddleLeft, Color.white));   // tinted by GUI.color
+            _inRow = Bold(Label(_size, TextAnchor.MiddleLeft, MenuRows.Grey));
+            _inRowOn = Bold(Label(_size, TextAnchor.MiddleLeft, Color.white));
+            _inRichOff = Bold(Label(_size, TextAnchor.MiddleLeft, MenuRows.Grey));
+            _inRichOn = Bold(Label(_size, TextAnchor.MiddleLeft, Color.white));
+            _inRichOff.richText = true; _inRichOn.richText = true;   // only the typed rows: their letters lit yellow
+            _inHead = Label(Mathf.Max(9, _size - 3), TextAnchor.MiddleLeft, Color.white);
+            _inMark = Label(Mathf.Max(9, _size - 2), TextAnchor.MiddleRight, MenuRows.Grey);
+        }
+
+        private static GUIStyle Bold(GUIStyle s) { s.fontStyle = FontStyle.Bold; return s; }
 
         // --- measuring ---------------------------------------------------------
 
@@ -680,7 +847,5 @@ namespace ForestOverlay.Core
             GUI.color = was;
         }
 
-        // A down-pointing chevron (Core/Chevron: anti-aliased, no strips).
-        private static void Caret(Rect box, Color c) { Chevron.InBox(box, DropdownMath.CaretW, c, ChevronDir.Down); }
     }
 }

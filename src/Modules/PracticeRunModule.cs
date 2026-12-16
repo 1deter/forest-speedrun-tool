@@ -499,26 +499,27 @@ namespace ForestOverlay.Modules
             if (WinPx.Button(abortR, "Abort")) AbortRun();
             UiKit.Hint(abortR, TipAbort);
 
-            WinPx.Label(new Rect(0, 62, 80, 20), "Compare to");
+            // Compare to: one list (T-0774; mock T-0712-practice.html cmp): best, last, average,
+            // best segments, then the site's runners for this segment, opened in place under its row.
+            if (!ReferenceEquals(_cmpItemsFor, _runnerItems)) BuildCompareItems();
+            _cmpDd.Configure(false);
+            _cmpDd.SetItems(_cmpItems);
+            Color labelWas = GUI.color;
+            Color lt = _cmpDd.LabelTint(labelWas);
+            GUI.color = new Color(lt.r, lt.g, lt.b, labelWas.a);
+            WinPx.Label(new Rect(0, 60, 120, 24), CompareText);
+            GUI.color = labelWas;
             Reference kind = _timer.ReferenceKind;
-            if (UiKit.Toggle(new Rect(84, 62, 60, 20), kind == Reference.Best, " best")) kind = Reference.Best;
-            if (UiKit.Toggle(new Rect(148, 62, 60, 20), kind == Reference.Last, " last")) kind = Reference.Last;
-            if (UiKit.Toggle(new Rect(212, 62, 80, 20), kind == Reference.Average, " average")) kind = Reference.Average;
-            if (UiKit.Toggle(new Rect(296, 62, 120, 20), kind == Reference.BestSegments, " best segments")) kind = Reference.BestSegments;
-            UiKit.Hint(new Rect(0, 62, 420, 20), TipCompare);
-            if (kind != _timer.ReferenceKind)
-            {
-                _timer.ReferenceKind = kind;
-                _compareCfg.Value = kind.ToString();   // one write per click
-                _timer.SelectReference();
-                _timer.MarkSplitsDirty();
-            }
+            int cmpAt = kind == Reference.Runner ? (_runnerPick >= 0 && _runnerPick < _runnerItems.Length ? 4 + _runnerPick : -1) : (int)kind < 4 ? (int)kind : -1;
+            int picked = _cmpDd.Draw(new Rect(0, 60, Mathf.Min(w, 420f), 24), cmpAt, kind == Reference.LiveSplit ? "LiveSplit" : kind == Reference.Board ? "The board" : "");
+            if (!_cmpDd.IsOpen) UiKit.Hint(new Rect(0, 62, Mathf.Min(w, 420f), 20), TipCompare);
+            if (picked >= 0) PickCompare(picked);
 
             // Flowing, each line as tall as its text (UiText) - these
             // messages vary in length and clipped at fixed heights. The rest
             // of the tab scrolls, in sections: what a runner needs is open,
             // the advanced ones are closed behind a header (docs/ui-redesign.md).
-            const float top = 90f;
+            float top = 90f + _cmpDd.ListHeight;   // the open Compare to list moves the page down
             float viewH = _tabH - top - 4f;
             _tabViewH = viewH;   // the value chooser draws only its rows in view
             float cw = _pageFrame.Begin(PageBarId, new Rect(0, top, w, viewH), MenuRows.Black);
@@ -594,9 +595,40 @@ namespace ForestOverlay.Modules
             // the open list (category, runner, LiveSplit) over everything, last (T-0512)
             float vt = _pageFrame.ViewTop, vb = _pageFrame.ViewTop + viewH;
             if (_runsTab != null) _runsTab.DrawModeMenus(vt, vb);
-            DrawRunnerMenu(vt, vb);
-            DrawLiveSplitMenus(vt, vb);
             _pageFrame.End(y + 4f);
+        }
+
+        // The Compare to list's choices: the four kinds, then the runners (their items, reused).
+        private readonly Dropdown _cmpDd = new Dropdown();
+        private DropdownItem[] _cmpItems = new DropdownItem[0];
+        private DropdownItem[] _cmpItemsFor;
+        private static readonly DropdownItem[] KindItems =
+            { DropdownItem.Option("Best"), DropdownItem.Option("Last"), DropdownItem.Option("Average"), DropdownItem.Option("Best segments") };
+        private static readonly GUIContent CompareText = new GUIContent("Compare to");
+
+        // A Compare to choice: a kind (0..3) or a runner (4 on); once per pick.
+        private void PickCompare(int picked)
+        {
+            if (picked >= 4 && picked - 4 < _others.Count)
+            {
+                Ctx.Log.LogInfo("Site board: runner picked - " + _others[picked - 4].Name + ".");
+                PickRunner(picked - 4);
+            }
+            else if (picked < 4 && (Reference)picked != _timer.ReferenceKind)
+            {
+                _timer.ReferenceKind = (Reference)picked;
+                _compareCfg.Value = _timer.ReferenceKind.ToString();   // one write per pick
+                _timer.SelectReference();
+                _timer.MarkSplitsDirty();
+            }
+        }
+
+        private void BuildCompareItems()
+        {
+            _cmpItemsFor = _runnerItems;
+            _cmpItems = new DropdownItem[KindItems.Length + _runnerItems.Length];
+            System.Array.Copy(KindItems, _cmpItems, KindItems.Length);
+            System.Array.Copy(_runnerItems, 0, _cmpItems, KindItems.Length, _runnerItems.Length);
         }
 
         // Section titles, summaries and hover tips of the Runs tab: made

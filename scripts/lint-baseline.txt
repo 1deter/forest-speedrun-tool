@@ -2,7 +2,6 @@
 # Written by `python scripts/lint.py --update-baseline` - new code fixes the line instead.
 alloc	src/Modules/MapModule.cs	_goStatus.text = r.Length > 0 ? r : "Moved to '" + sel.Name + "'.";
 alloc	src/Modules/PracticeModule.cs	if (mode != _zoneMode) { _zoneMode = mode; _zoneModeCfg.Value = mode.ToString(); }   // one write per click
-alloc	src/Modules/PracticeRunModule.cs	_compareCfg.Value = kind.ToString();   // one write per click
 alloc	src/Plugin.cs	Logger.LogError("OnGUI() threw, HUD disabled: " + ex);
 cfgwrite	src/Modules/PracticeModule.cs	f.Value = p3;
 findall	src/Core/UiFont.cs	Object[] all = Resources.FindObjectsOfTypeAll(typeof(Font));
@@ -39,7 +38,6 @@ label20	src/Modules/PracticeModule.cs	WinPx.Label(new Rect(x0, y, 110f, 20), Deg
 label20	src/Modules/PracticeModule.cs	WinPx.Label(new Rect(x0, y, 110f, 20), MetresLabel(slot, 1, "radius", t.Radius));
 label20	src/Modules/PracticeModule.cs	WinPx.Label(new Rect(x0, y, 110f, 20), MetresLabel(slot, field, label, value * 2f));
 label20	src/Modules/PracticeModule.cs	WinPx.Label(new Rect(x0, y, 34f, 20), PointName(i));
-label20	src/Modules/PracticeModule.cs	WinPx.Label(new Rect(x0, y, w - x0 - 6f, 20), ItemLabel(slot, t.ItemId));
 label20	src/Modules/PracticeRunModule.Lines.cs	WinPx.Label(new Rect(130f + sliderW, y, 60, 20), _replayOpacityText);
 label20	src/Modules/PracticeRunModule.Lines.cs	WinPx.Label(new Rect(x + 130f + sliderW, y, 60, 20), _lineAheadText);
 label20	src/Modules/PracticeRunModule.Lines.cs	WinPx.Label(new Rect(x + 130f + sliderW, y, 60, 20), _lineOpacityText);

@@ -101,10 +101,10 @@ namespace ForestOverlay.Modules
 
 
         // A field's label and place; wraps to a new row when it would overflow (the boxes are 32 high, 12 apart).
-        private float MField(ref float x, ref float y, float w, float fw, GUIContent label, float labelW)
+        private float MField(ref float x, ref float y, float w, float fw, GUIContent label, float labelW, Dropdown dd)
         {
-            if (x > 0f && x + fw > w) { x = 0f; y += DropdownMath.BoxH + 12f; }
-            WinPx.Label(new Rect(x, y, labelW, DropdownMath.BoxH), label, St(13, TextAnchor.MiddleLeft, CGrey));
+            if (x > 0f && x + fw > w) { x = 0f; y += DropdownMath.BoxH + 12f + _ddExtra; _ddExtra = 0f; }
+            WinPx.Label(new Rect(x, y, labelW, DropdownMath.BoxH), label, St(13, TextAnchor.MiddleLeft, dd.IsOpen ? CAccent : CGrey));
             float at = x;
             x += fw + 30f;
             return at;

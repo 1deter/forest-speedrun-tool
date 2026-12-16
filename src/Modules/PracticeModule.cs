@@ -165,12 +165,6 @@ namespace ForestOverlay.Modules
         private Segment _runPreviewSegment;
         private int _runPreviewNext = -1;
 
-        // Item search state. The target identifies which trigger is being
-        // searched for: -2 start, -3 end, >= 0 a checkpoint index.
-        private string _itemQuery = "";
-        private readonly List<ItemInfo> _itemResults = new List<ItemInfo>();
-        private int _itemSearchTarget = -1;
-
         public SegmentLibrary Library { get { return _library; } }
 
         // Segment start states live in the Savestates module; this module
@@ -1542,7 +1536,6 @@ namespace ForestOverlay.Modules
             }
 
             // room for the item search results below a trigger
-            DrawEditorMenus(s, _editFrame.ViewTop, _editFrame.ViewBottom);
             _editFrame.End(y + 40f);
         }
 
@@ -1647,12 +1640,19 @@ namespace ForestOverlay.Modules
 
         private float DrawCave(float y, float cw, Segment s)
         {
-            WinPx.Label(new Rect(0, y, 74, 20), "Cave");
+            // One list, opened in place under its row (T-0774).
+            ListLabel(new Rect(0, y, 74, 20), CaveText, _caveDd);
             int at = Array.IndexOf(CaveChoices, s.Cave ?? "");
             _caveDd.Configure(false);
             _caveDd.SetItems(CaveItems);
             _caveDd.MaxWidth = cw - 90f;
-            _caveDd.Draw(80, y - 2, at, s.Cave ?? "");
+            int p = _caveDd.Draw(new Rect(0, y - 2, cw, 24), at, s.Cave ?? "");
+            if (p >= 0 && p < CaveChoices.Length && !string.Equals(s.Cave ?? "", CaveChoices[p]))
+            {
+                s.Cave = CaveChoices[p];
+                Ctx.Log.LogInfo("Practice: cave picked - " + (p == 0 ? "none" : CaveChoices[p]) + " on '" + s.Name + "'.");
+                Touch();
+            }
             y += _caveDd.Height + 4f;
             if (!ReferenceEquals(_caveLabelFor, s.Cave))
             {
@@ -1663,39 +1663,16 @@ namespace ForestOverlay.Modules
             return y;
         }
 
-        // The editor's open list, drawn last over the page (inside its scroll view).
-        private void DrawEditorMenus(Segment s, float top, float bottom)
-        {
-            int p = _caveDd.DrawMenu(top, bottom);
-            if (p >= 0 && p < CaveChoices.Length && !string.Equals(s.Cave ?? "", CaveChoices[p]))
-            {
-                s.Cave = CaveChoices[p];
-                Ctx.Log.LogInfo("Practice: cave picked - " + (p == 0 ? "none" : CaveChoices[p]) + " on '" + s.Name + "'.");
-                Touch();
-            }
-            foreach (KeyValuePair<int, Dropdown> kv in _eventDds)
-            {
-                p = kv.Value.DrawMenu(top, bottom);
-                if (p < 0 || _evNames == null || p >= _evNames.Length || _evNames[p] == null) continue;
-                SetEventName(s, kv.Key, _evNames[p]);
-            }
-        }
+        private static readonly GUIContent CaveText = new GUIContent("Cave");
 
-        // A picked event onto its trigger: -2 the start, -3 the end, else a checkpoint.
-        private void SetEventName(Segment s, int slot, string name)
+        // A list's label: the menu's yellow while its list is open (T-0774).
+        private static void ListLabel(Rect r, GUIContent label, Dropdown dd)
         {
-            if (slot == -2) { if (s.Start.EventName == name) return; s.Start.EventName = name; }
-            else if (slot == -3) { if (s.End.EventName == name) return; s.End.EventName = name; }
-            else if (slot >= 0 && slot < s.Checkpoints.Count)
-            {
-                Trigger t = s.Checkpoints[slot];
-                if (t.EventName == name) return;
-                t.EventName = name;
-                s.Checkpoints[slot] = t;
-            }
-            else return;
-            Ctx.Log.LogInfo("Practice: event picked - " + name + " (" + (slot == -2 ? "start" : slot == -3 ? "end" : "checkpoint " + (slot + 1)) + ") on '" + s.Name + "'.");
-            Touch();
+            Color was = GUI.color;
+            Color c = dd.LabelTint(was);
+            GUI.color = new Color(c.r, c.g, c.b, was.a);
+            WinPx.Label(r, label);
+            GUI.color = was;
         }
 
         private void ToggleTimed(Segment s, bool on)
@@ -1787,7 +1764,14 @@ namespace ForestOverlay.Modules
                         Dropdown dd = EventDropdown(slot);
                         int at = EventIndex(t.EventName);
                         dd.MaxWidth = w - x0 - 6f;
-                        dd.Draw(x0, y - 2f, at, string.IsNullOrEmpty(t.EventName) ? "pick an event" : t.EventName);
+                        int p = dd.Draw(new Rect(x0, y - 2f, w - x0, 24f), at, string.IsNullOrEmpty(t.EventName) ? "pick an event" : t.EventName);
+                        if (p >= 0 && _evNames != null && p < _evNames.Length && _evNames[p] != null && t.EventName != _evNames[p])
+                        {
+                            t.EventName = _evNames[p];
+                            Ctx.Log.LogInfo("Practice: event picked - " + t.EventName + " (" + (slot == -2 ? "start" : slot == -3 ? "end" : "checkpoint " + (slot + 1)) + ")" +
+                                            (_selected != null ? " on '" + _selected.Name + "'" : "") + ".");
+                            Touch();
+                        }
                         y += dd.Height + 4f;
                         if (at < 0) y += UiText.DrawDim(x0, y, w - x0 - 6f, EventLabel(t.EventName)) + 2f;
                         // The clock from the first input (maks): already an event.
@@ -2136,26 +2120,34 @@ namespace ForestOverlay.Modules
         // Item triggers search by NAME, because nobody knows item ids.
         private float ItemFields(float y, float w, float x0, ref Trigger t, int slot)
         {
-            WinPx.Label(new Rect(x0, y, w - x0 - 6f, 20), ItemLabel(slot, t.ItemId));
-            y += 24f;
-
-            bool searching = _itemSearchTarget == slot;
-
-            if (WinPx.Button(new Rect(x0, y - 2f, 70f, 22f), searching ? "close" : "find"))
+            // The item: one list of the game's items, typed letters narrowing it (T-0774).
+            _itemChoices.Refresh(Ctx.Inventory);
+            Dropdown dd = ItemDropdown(slot);
+            int at = _itemChoices.IndexOf(t.ItemId);
+            int p = dd.Draw(new Rect(x0, y - 2f, w - x0, 24f), at, t.ItemId > 0 ? ItemLabel(slot, t.ItemId).text : "pick an item");
+            if (p >= 0 && p < _itemChoices.Ids.Length && _itemChoices.Ids[p] != t.ItemId)
             {
-                _itemSearchTarget = searching ? -1 : slot;
-                _itemQuery = "";
-                _itemResults.Clear();
-                RebuildItemResultLabels();
+                t.ItemId = _itemChoices.Ids[p];
+                Ctx.Log.LogInfo("Practice: item picked - " + t.ItemId + " (" + (slot == -2 ? "start" : slot == -3 ? "end" : "checkpoint " + (slot + 1)) + ")" +
+                                (_selected != null ? " on '" + _selected.Name + "'" : "") + ".");
+                Touch();
+            }
+            y += dd.Height + 4f;
+            if (_itemChoices.Items.Length == 0)
+            {
+                // the catalogue never loaded: said, not an empty list (an empty search once looked the same)
+                string st = Ctx.Inventory.CatalogStatus;
+                if (!ReferenceEquals(st, _catalogStatusFor)) { _catalogStatusFor = st; _noMatchesLabel.text = "The item list is not read yet (" + st + ")."; }
+                y += UiText.DrawDim(x0, y, w - x0 - 6f, _noMatchesLabel) + 2f;
             }
 
-            if (WinPx.Button(new Rect(x0 + 76f, y - 2f, 44f, 22f), Trigger.OpText(t.Compare)))
+            if (WinPx.Button(new Rect(x0, y - 2f, 44f, 22f), Trigger.OpText(t.Compare)))
             {
                 t.Compare = (Comparison)(((int)t.Compare + 1) % 3);
                 Touch();
             }
 
-            string amtText = WinPx.TextField(new Rect(x0 + 126f, y - 2f, 50f, 22f), AmountText(slot, t.Amount));
+            string amtText = WinPx.TextField(new Rect(x0 + 50f, y - 2f, 50f, 22f), AmountText(slot, t.Amount));
             if (!ReferenceEquals(amtText, AmountText(slot, t.Amount)))
             {
                 _amountText[slot] = amtText;
@@ -2163,7 +2155,7 @@ namespace ForestOverlay.Modules
                 if (int.TryParse(amtText, out parsedAmt) && parsedAmt != t.Amount) { t.Amount = parsedAmt; Touch(); }
             }
 
-            bool rel = UiKit.Toggle(new Rect(x0 + 184f, y, 100f, 20), t.Relative, " relative");
+            bool rel = UiKit.Toggle(new Rect(x0 + 108f, y, 100f, 20), t.Relative, " relative");
             if (rel != t.Relative) { t.Relative = rel; Touch(); }
             y += 24f;
 
@@ -2173,42 +2165,20 @@ namespace ForestOverlay.Modules
                           : "fires when the total held crosses this",
                       _dimStyle);
             y += 22f;
-
-            if (!searching) return y;
-
-            // --- search ----------------------------------------------------
-            WinPx.Label(new Rect(x0, y, 46f, 20), "name");
-            string q = WinPx.TextField(new Rect(x0 + 48f, y - 2f, w - x0 - 58f, 22f), _itemQuery);
-
-            if (q != _itemQuery)
-            {
-                _itemQuery = q;
-                Ctx.Inventory.SearchItems(q, _itemResults, 8);
-                RebuildItemResultLabels();
-            }
-            y += 26f;
-
-            for (int i = 0; i < _itemResults.Count && i < _itemResultLabels.Count; i++)
-            {
-                if (WinPx.Button(new Rect(x0 + 10f, y, w - x0 - 20f, 20f), _itemResultLabels[i], _rowStyle))
-                {
-                    t.ItemId = _itemResults[i].Id;
-                    _itemSearchTarget = -1;
-                    _itemResults.Clear();
-                    Touch();
-                    break;
-                }
-                y += 21f;
-            }
-
-            if (_itemQuery.Length > 0 && _itemResults.Count == 0)
-            {
-                // Distinguishes "nothing matched" from "the catalogue never
-                // loaded", which previously looked identical.
-                y += UiText.DrawDim(x0 + 10f, y, w - x0 - 20f, _noMatchesLabel);
-            }
-
             return y + 4f;
+        }
+
+        // The item lists, one per trigger slot (-2 start, -3 end, else a checkpoint).
+        private readonly ItemChoices _itemChoices = new ItemChoices();
+        private readonly Dictionary<int, Dropdown> _itemDds = new Dictionary<int, Dropdown>();
+        private string _catalogStatusFor;
+
+        private Dropdown ItemDropdown(int slot)
+        {
+            Dropdown dd;
+            if (!_itemDds.TryGetValue(slot, out dd)) { dd = new Dropdown(); dd.Configure(false); _itemDds[slot] = dd; }
+            dd.SetItems(_itemChoices.Items);
+            return dd;
         }
 
         private float KindButton(float x, ref float y, float x0, float w, string text, TriggerKind kind,
@@ -3526,7 +3496,6 @@ namespace ForestOverlay.Modules
         private readonly Dictionary<int, NumLabel> _numLabels = new Dictionary<int, NumLabel>();
         private readonly Dictionary<int, string> _amountText = new Dictionary<int, string>();
         private readonly List<string> _checkNames = new List<string>();
-        private readonly List<GUIContent> _itemResultLabels = new List<GUIContent>();
         private readonly GUIContent _noMatchesLabel = new GUIContent("");
 
         private NumLabel Num(int slot, int field, Vector3 value, out bool changed)
@@ -3693,17 +3662,6 @@ namespace ForestOverlay.Modules
         {
             while (_checkNames.Count <= i) _checkNames.Add("Check " + (_checkNames.Count + 1));
             return _checkNames[i];
-        }
-
-        private void RebuildItemResultLabels()
-        {
-            for (int i = 0; i < _itemResults.Count; i++)
-            {
-                string text = _itemResults[i].Name + "   (" + _itemResults[i].Id + ")";
-                if (i < _itemResultLabels.Count) _itemResultLabels[i].text = text;
-                else _itemResultLabels.Add(new GUIContent(text));
-            }
-            _noMatchesLabel.text = "no matches  (" + Ctx.Inventory.CatalogStatus + ")";
         }
 
         private float Field(float y, float w, string label, ref string value)
