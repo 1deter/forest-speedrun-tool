@@ -159,7 +159,7 @@ Out of the current scope: `tasks.py next` skips them; `tasks.py lift "<hold>"` w
 
 | Hold | Id | P | Area | Needs | Title |
 |---|---|---|---|---|---|
-| UI refactor | T-0765 | 3 | docs | bridge | README screenshots: recapture on a Release build |
+| UI refactor | T-0765 | 3 | docs | bridge | README screenshots: capture on a Release build and add them |
 | after 1-2 harness reviews | T-0334 | 4 | harness | none | Harness: benchmark the framework once cost-optimised and 1-2 reviews done, to find what it is missing |
 | after v1 | T-0243 | 2 | research | tester | Run report: movement tech the report missed - log boosts, panel clip, the 2nd fall-damage avoid in cave 6, crouched wall-jump climbs (big height gain near a rope, not a log boost) |
 | after v1 | T-0031 | 3 | research | tester | Raw FPS: Cheesecake's Frame test |
