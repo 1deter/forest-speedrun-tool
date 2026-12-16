@@ -50,14 +50,14 @@
   .ol{text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 2px 0 #000}
   .title{position:absolute;left:10px;top:9px;font-weight:500;font-size:20px;letter-spacing:.02em;color:#fff;white-space:nowrap}
   .title .v{color:#b9b9b9;font-size:15px;margin-left:12px}
-  .title .p{margin-left:12px}
+  .title .p{margin-left:12px;color:var(--yellow)}
   .code{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:204px;background:rgba(0,0,0,.72);text-align:center;padding:6px 0 7px}
   .code .c{font-weight:800;font-size:34px;color:#fff;line-height:38px;letter-spacing:.02em}
   .code .s{font-weight:600;font-size:12px;color:#bdbdbd;letter-spacing:.04em;line-height:16px}
   .code .s.bad,.code .why{color:var(--red)}
   .code .why{font-weight:600;font-size:12px;letter-spacing:.04em;line-height:16px}
   /* The timer and splits: the replay viewer's panel (T-0545-watch), x1.2 */
-  .panel{position:absolute;right:40px;top:40px;width:430px;background:rgba(0,0,0,.62);color:var(--white)}
+  .panel{position:absolute;right:40px;top:40px;width:430px;background:rgba(0,0,0,.86);color:var(--white)}
   .panel .ph{padding:12px 17px 10px;border-bottom:1px solid var(--faint);font-size:14px;color:var(--grey);letter-spacing:.05em}
   .panel .ph b{display:block;font-size:24px;color:var(--white);font-weight:500;letter-spacing:0}
   .pr{display:grid;grid-template-columns:1fr 110px 90px;align-items:center;padding:0 17px;height:34px;font-size:17px;text-transform:uppercase;font-weight:500}
@@ -92,7 +92,7 @@
   .pre .row{position:absolute;left:72px;right:72px;top:176px;display:flex;align-items:center;gap:34px;height:40px}
   .pre .name{flex:1;font-weight:500;font-size:34px;color:#fff}
   .pre .rbtn{font-size:14px;font-weight:500;color:#fff;letter-spacing:.04em}
-  .pre .play{height:40px;padding:0 38px;display:flex;align-items:center;font-size:17px;font-weight:500;color:var(--yellow);border:1px solid var(--yellow);letter-spacing:.04em}
+  .pre .play{height:40px;padding:0 38px;display:flex;align-items:center;font-size:17px;font-weight:500;color:var(--yellow);letter-spacing:.04em}
   .pre .board{position:absolute;left:72px;right:72px;top:250px;color:var(--grey);font-size:14px;letter-spacing:.06em;border-top:1px solid #1f1f1f;padding-top:14px}
   .shade{position:absolute;inset:0;background:rgba(0,0,0,.72)}
   .wbox{position:absolute;left:50%;top:250px;transform:translateX(-50%);width:620px;background:#080808;border:1px solid var(--line);padding:26px 30px 24px}
@@ -102,7 +102,7 @@
   .wbox .rl span{color:var(--grey)}
   .wbox .cn + .rl{border-top:none;padding-top:0}
   .wbox .act{display:flex;align-items:center;justify-content:space-between;margin-top:22px;font-size:16px;font-weight:500;color:#fff}
-  .wbox .act .go{height:40px;padding:0 30px;display:flex;align-items:center;color:var(--yellow);border:1px solid var(--yellow);letter-spacing:.04em}
+  .wbox .act .go{height:40px;display:flex;align-items:center;color:var(--yellow);letter-spacing:.04em}
   .key{display:inline-block;border:1px solid var(--line);font-size:11px;padding:2px 6px;margin-right:10px;color:var(--dim);letter-spacing:.06em}
   .hide{display:none}
 </style>
@@ -115,23 +115,22 @@
   <button data-s="clear">IN A RUN, TRANSPARENT TIMER</button>
   <button data-s="bad">RUN NOT VALID</button>
   <button data-s="pre">PLAY WITH A PROBLEM</button>
-  <button data-s="end">RUN OVER</button>
   <button data-s="hidden">PLACED VALUES, RUN START</button>
   <button data-s="filled">PLACED VALUES, LATER</button>
   <button data-s="bare">PLACED VALUES, NO HEADINGS</button>
 </div>
 <div class="note" id="note"></div>
 <div class="wrap" id="wrap"><div class="stage" id="stage">
-  <div class="title ol" id="title">FOREST OVERLAY<span class="v">V0.24.465</span><span class="p hide" id="prac">PRACTICE</span></div>
+  <div class="title ol" id="title">FOREST OVERLAY<span class="v">V0.24.468</span><span class="p hide" id="prac">PRACTICE</span></div>
 
   <div class="code hide" id="code">
     <div class="c">2DV377</div>
-    <div class="s" id="sub">RUN 1</div>
+    <div class="s" id="sub"></div>
     <div class="why hide" id="why">GAME SPEED CHANGED</div>
   </div>
 
   <div class="panel hide" id="panel">
-    <div class="ph">RUN 1 &middot; VS YOUR PB<b>Any%</b></div>
+    <div class="ph"><b>Any%</b>VS PB</div>
     <div id="rows"></div>
     <div class="clock" id="clock">1:27.40</div>
   </div>
@@ -147,8 +146,8 @@
   </div>
 
   <div class="pre hide" id="pre">
-    <div class="mt">FOREST OVERLAY<span class="v">V0.24.465</span></div>
-    <div class="tabs"><i>RUNS</i> INVENTORY 100% DEATHS SETTINGS UPDATES</div>
+    <div class="mt">FOREST OVERLAY<span class="v">V0.24.468</span></div>
+    <div class="tabs"><i>RUNS</i> 100% SETTINGS UPDATES</div>
     <div class="crumb">RUNS / ANY%</div>
     <div class="row"><div class="name">Any%</div><span class="rbtn">RULES</span><div class="play">PLAY</div></div>
     <div class="board">THE PAGE AS IT IS TODAY: SETUP ROW AND BOARD</div>
@@ -157,7 +156,7 @@
       <h3>THIS RUN WILL NOT BE VALID</h3>
       <div class="cn">ANY%</div>
       <div class="rl">Mods loaded: UltimateCheatmenu<span>REMOVE IT AND RESTART THE GAME</span></div>
-      <div class="act"><div><span class="key">ESC</span>BACK</div><div class="go">PLAY ANYWAY</div></div>
+      <div class="act"><div><span class="key">ESC</span>BACK</div><div class="go"><span class="key">ENTER</span>PLAY ANYWAY</div></div>
     </div>
   </div>
 </div></div>
@@ -165,7 +164,7 @@
 var N={
  default:"Decided. The run file with no run going: the title line and nothing else.",
  practice:"Decided. With the practice file installed: the title, the version, then PRACTICE. Always shown, also with the HUD hidden. No other practice warnings.",
- run:"Decided. In a run the code box and the timer with its splits show by themselves, drawn like the replay viewer's panel. A valid run says only RUN 1.",
+ run:"Decided. In a run the code box and the timer with its splits show by themselves, drawn like the replay viewer's panel. A valid run shows the code alone: no run number (author, 2026-12-16; attempts are counted on the finish panel).",
  clear:"To compare, not decided. The same timer and splits with no backdrop: text with a dark outline only. Lighter on screen, harder to read over bright sky and leaves. Backdrop opacity could be a setting.",
  bad:"Decided (B). The reason is a small third line inside the code box, same width as today, for the rest of the run. Nothing pops up or moves.",
  pre:"Decided. PLAY clicked while something would invalidate the run: a box like RULES says why and what fixes it. PLAY ANYWAY starts the run, which then shows NOT VALID from the start; nothing is locked.",
@@ -187,7 +186,7 @@ function show(s){
   q('code').className='code'+(run?'':' hide');
   q('panel').className='panel'+(run?'':' hide')+(s=='clear'?' clear':'');
   q('rows').innerHTML=rows(early?0:1); q('clock').textContent=early?'0:12.80':'1:27.40';
-  q('sub').className='s'+(bad?' bad':''); q('sub').textContent=bad?'RUN 1 - NOT VALID':'RUN 1';
+  q('sub').className='s'+(bad?' bad':''); q('sub').textContent=bad?'NOT VALID':'';q('sub').style.display=bad?'':'none';
   q('why').className='why'+(bad?'':' hide');
   q('vals').className='vals ol'+((s=='bare'||s=='filled')?'':' hide');
   q('vals').innerHTML=vals(['-1.2','3:02.0','0:44.1'],s=='bare');

@@ -33,6 +33,10 @@
   .title{position:absolute;left:10px;top:9px;font-weight:500;font-size:20px}
   .title .v{color:#b9b9b9;font-size:15px;margin-left:12px}
   .ns{position:absolute;left:0;right:0;top:34px;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .ns.run{top:76px}
+  .cd{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:204px;background:rgba(0,0,0,.72);text-align:center;padding:6px 0 7px}
+  .cd .c{font-weight:800;font-size:34px;color:#fff;line-height:38px;letter-spacing:.02em}
+  .cd .s{font-weight:600;font-size:12px;color:#bdbdbd;letter-spacing:.04em;line-height:16px}
   .nt{display:flex;align-items:center;gap:16px;background:rgba(0,0,0,.78);height:44px;padding:0 20px;font-size:20px;font-weight:500;white-space:nowrap;border-left:6px solid transparent;max-width:1150px}
   .nt.r{border-left-color:var(--red)} .nt.y{border-left-color:var(--yellow)}
   .nt b{font-weight:600;letter-spacing:.04em}
@@ -52,11 +56,13 @@
   <button data-s="not">IT DID NOT</button>
   <button data-s="todo">SOMETHING TO DO</button>
   <button data-s="stack">THREE AT ONCE</button>
+  <button data-s="run">IN A RUN</button>
   <button data-s="all">THE NOTICES, REWRITTEN</button>
 </div>
 <div class="note" id="note"></div>
 <div class="wrap" id="wrap"><div class="stage" id="stage">
   <div class="title ol" id="ttl">FOREST OVERLAY<span class="v">V0.24.468</span></div>
+  <div class="cd hide" id="cd"><div class="c">K7Q2</div></div>
   <div class="ns" id="ns"></div>
   <div class="old hide" id="old">Run not started - another start is already running.<u></u></div>
   <div class="lst hide" id="lst"></div>
@@ -67,6 +73,7 @@ var N={
  did:"Something happened: a few white capitals, and the detail after them in grey when there is one.",
  not:"Something did not happen: a red edge, the words say NOT, and the grey part is what to do about it.",
  todo:"Something waits for you: a yellow edge and the key that goes straight to it. F2 opens the window on that tab while the notice shows.",
+ run:"In a run the code box keeps the top centre and the notices start under it, so the code is never covered. With a reason line in the box they start one line lower.",
  stack:"Up to three at once, newest lowest; each fades on its own. The same notice again replaces itself, and a plain one leaves first when a fourth arrives.",
  all:"The run file's notices in the new form. Three parts in a fixed order: what, then why or what to do, then a key. A click in a menu answers beside the button instead (copying a link, picking a category in a run)."
 };
@@ -75,13 +82,14 @@ var S={
  did:[n('','RUN ABORTED','back at the title screen, kept as unfinished')],
  not:[n('r','RUN NOT STARTED','pick a difficulty first')],
  todo:[n('y','V0.24.470 AVAILABLE','',['F2','UPDATES'])],
- stack:[n('','COMPARE TO','personal best'),n('','CATEGORIES UPDATED','from the next attempt'),n('y','2 PROBLEM REPORTS WAITING','',['F2','RUNS'])]
+ run:[n('','COMPARE TO','personal best'),n('r','WINDOW NOT OPENED','',['ESC','PAUSE'])],
+ stack:[n('','COMPARE TO','personal best'),n('','CATEGORIES UPDATED','from the next attempt'),n('y','2 PROBLEM REPORTS WAITING','',['F2','SETTINGS'])]
 };
 var ALL='<h2>IT HAPPENED</h2>'+n('','RUN ABORTED','back at the title screen, kept as unfinished')+n('','RUN ABORTED','the next run starts a new game')+n('','RUN OVER','the next run starts a new game')+n('','CATEGORIES UPDATED','from the next attempt')+n('','COMPARE TO','personal best')
- +'<h2>IT DID NOT</h2>'+n('r','RUN NOT STARTED','another start is running')+n('r','RUN NOT STARTED','pick a difficulty first')+n('r','RUN NOT STARTED','no categories yet, no connection')+n('r','RUN NOT STARTED','the practice file is loaded')+n('r','RUN NOT STARTED','restart the game')+n('r','WINDOW NOT OPENED','pause first',['ESC','PAUSE'])+n('r','BORDERLESS NOT APPLIED','the reason Windows gave')
- +'<h2>SOMETHING TO DO</h2>'+n('y','V0.24.470 AVAILABLE','',['F2','UPDATES'])+n('y','PRACTICE FILE DOWNLOADED','restart the game to use it')+n('y','2 PROBLEM REPORTS WAITING','',['F2','RUNS']);
+ +'<h2>IT DID NOT</h2>'+n('r','RUN NOT STARTED','another start is running')+n('r','RUN NOT STARTED','pick a difficulty first')+n('r','RUN NOT STARTED','no categories yet, no connection')+n('r','RUN NOT STARTED','the practice file is loaded')+n('r','RUN NOT STARTED','restart the game')+n('r','WINDOW NOT OPENED','',['ESC','PAUSE'])+n('r','BORDERLESS NOT APPLIED','the reason Windows gave')
+ +'<h2>SOMETHING TO DO</h2>'+n('y','V0.24.470 AVAILABLE','',['F2','UPDATES'])+n('y','PRACTICE FILE DOWNLOADED','restart the game to use it')+n('y','2 PROBLEM REPORTS WAITING','',['F2','SETTINGS']);
 function show(s){if(!N[s])s='old';var q=function(i){return document.getElementById(i)};var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
- q('note').textContent=N[s];q('old').className='old'+(s=='old'?'':' hide');q('ns').innerHTML=S[s]?S[s].join(''):'';q('lst').className='lst'+(s=='all'?'':' hide');q('lst').innerHTML=s=='all'?ALL:'';q('stage').className='stage'+(s=='all'?' blk':'');q('ttl').className='title ol'+(s=='all'?' hide':'')}
+ q('note').textContent=N[s];q('old').className='old'+(s=='old'?'':' hide');q('ns').innerHTML=S[s]?S[s].join(''):'';q('ns').className='ns'+(s=='run'?' run':'');q('cd').className='cd'+(s=='run'?'':' hide');q('lst').className='lst'+(s=='all'?'':' hide');q('lst').innerHTML=s=='all'?ALL:'';q('stage').className='stage'+(s=='all'?' blk':'');q('ttl').className='title ol'+(s=='all'?' hide':'')}
 function fit(){var w=document.getElementById('wrap'),k=w.clientWidth/1920;document.getElementById('stage').style.transform='scale('+k+')';w.style.height=(1080*k)+'px'}
 var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){show(this.getAttribute('data-s'))};
 window.onresize=fit;fit();show('old');
