@@ -684,12 +684,6 @@ namespace ForestOverlay.Modules
                     WinPx.Label(new Rect(4, y, 208, 22), _hudNames[i], _lockedNameStyle);
                     WinPx.Label(new Rect(212, y, cw - 216, 22), LockedNote, _lockedStyle);
                 }
-                else if (l.External)
-                {
-                    bool on = s.ExternalShows;
-                    bool now = UiKit.Toggle(row, on, _hudNames[i]);
-                    if (now != on) s.SetExternalShows(now);
-                }
                 else
                 {
                     bool on = s.Shows(i);
@@ -699,7 +693,7 @@ namespace ForestOverlay.Modules
                 UiKit.Hint(row, tips[i]);
                 y += 24f;
                 // Ticked but blank right now: why, on the page (T-0322).
-                if (!l.Locked && (l.External ? s.ExternalShows : s.Shows(i)))
+                if (!l.Locked && s.Shows(i))
                 {
                     GUIContent idle = Host.HudLineIdle(l.Module, l.Label);
                     if (idle != null) y += UiText.DrawDim(30, y, cw - 34, idle) + 2f;
@@ -715,7 +709,6 @@ namespace ForestOverlay.Modules
                 {
                     _resetValuesArmedUntil = -1f;
                     s.ResetValues();
-                    s.SetExternalShows(false);
                     Ctx.Log.LogInfo("Settings: HUD values reset to their defaults.");
                     _valuesResetUntil = Time.unscaledTime + MessageSeconds;
                 }

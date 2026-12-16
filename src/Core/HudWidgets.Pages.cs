@@ -81,11 +81,13 @@ namespace ForestOverlay.Core
             _picked = null;
             _valueLine = -1;
             _orderDrag = -1;
+            CloseAdd();
         }
 
         private void GoTo(Page page)
         {
             if (_page == Page.Value && page != Page.Value) CloseText();
+            if (_page == Page.Values && page != Page.Values) CloseAdd();
             _page = page;
             _scroll = Vector2.zero;
             GUI.FocusControl("");
@@ -206,9 +208,10 @@ namespace ForestOverlay.Core
         private readonly List<string> _keptKeys = new List<string>();
 
         // A value the Values tick switches: offered, not locked, not another module's.
-        private static bool Toggled(int i)
+        private static bool Toggled(HudSettings settings, int i)
         {
-            return !HudLines.All[i].Locked && HudLines.Offered(i) && !HudLines.All[i].External && HudLines.All[i].ConfigKey != null;
+            if (HudLines.IsItemSlot(i)) return settings.ItemName(i - HudLines.ItemFirst).Length > 0;
+            return !HudLines.All[i].Locked && HudLines.Offered(i) && HudLines.All[i].ConfigKey != null;
         }
 
         private float DrawValuesRow(float y, float w, HudSettings settings)
@@ -217,7 +220,7 @@ namespace ForestOverlay.Core
             // all, on brings the title line back (the lean default).
             int n = 0;
             for (int i = 0; i < HudLines.All.Length; i++)
-                if (!HudLines.All[i].Locked && HudLines.Offered(i) && !HudLines.All[i].External && settings.Shows(i)) n++;
+                if (Toggled(settings, i) && settings.Shows(i)) n++;
             if (n != _valuesCountFor)
             {
                 _valuesCountFor = n;
@@ -238,17 +241,17 @@ namespace ForestOverlay.Core
                 {
                     _keptKeys.Clear();
                     for (int i = 0; i < HudLines.All.Length; i++)
-                        if (Toggled(i) && settings.Shows(i)) _keptKeys.Add(HudLines.All[i].ConfigKey);
+                        if (Toggled(settings, i) && settings.Shows(i)) _keptKeys.Add(HudLines.All[i].ConfigKey);
                     kept = EditHudLayout.FormatKept(_keptKeys);
                 }
                 else
                 {
                     for (int i = 0; i < HudLines.All.Length; i++)
-                        if (Toggled(i) && EditHudLayout.KeptHas(kept, HudLines.All[i].ConfigKey)) any = true;
+                        if (Toggled(settings, i) && EditHudLayout.KeptHas(kept, HudLines.All[i].ConfigKey)) any = true;
                 }
                 for (int i = 0; i < HudLines.All.Length; i++)
                 {
-                    if (!Toggled(i)) continue;
+                    if (!Toggled(settings, i)) continue;
                     bool on = ticked && (any ? EditHudLayout.KeptHas(kept, HudLines.All[i].ConfigKey) : HudLines.All[i].ConfigKey == "ShowTitle");
                     if (settings.Shows(i) != on) settings.SetShows(i, on);
                 }
@@ -292,17 +295,13 @@ namespace ForestOverlay.Core
                 if (l.Locked || !HudLines.Offered(i)) continue;   // Dev-only lines in a Release build (T-0557)
                 string heading = HudLines.HeadingAt(i);
                 if (heading != null) EditRows.Heading(ref y, w, HeadingContent(heading));
-                bool shown = l.External ? settings.ExternalShows : settings.Shows(i);
+                bool shown = settings.Shows(i);
                 bool ticked;
                 float rowY = y;
                 GUIContent where = IsFree(i) ? FreeWord : IsDocked(i) ? TimerWord : NoWord;
                 bool open = EditRows.Link(ref y, w, shown ? 1 : 0, _toggleNames[i], where, false, out ticked);
                 UiKit.Hint(new Rect(0f, rowY, w, EditRows.LinkH - 4f), _descriptions[i]);
-                if (ticked != shown)
-                {
-                    if (l.External) settings.SetExternalShows(ticked);
-                    else settings.SetShows(i, ticked);
-                }
+                if (ticked != shown) settings.SetShows(i, ticked);
                 if (open)
                 {
                     _valueLine = i;
@@ -310,6 +309,7 @@ namespace ForestOverlay.Core
                     GoTo(Page.Value);
                 }
             }
+            y = DrawItemRows(y, w, settings, host);
             EditRows.Heading(ref y, w, TheColumnHead);
             int corner = settings.CornerNow;
             int pick = EditRows.Choice(ref y, w, CornerText, CornerChoices, corner == 2 ? 1 : corner == 1 ? 0 : -1);
@@ -348,15 +348,13 @@ namespace ForestOverlay.Core
             int i = _valueLine;
             if (i < 0 || i >= HudLines.All.Length) { GoTo(Page.Values); return y; }
             HudLine l = HudLines.All[i];
-            if (EditRows.Title(ref y, w, NameOf(i), true)) { GoTo(Page.Values); return y; }
+            bool item = HudLines.IsItemSlot(i);
+            if (item && settings.ItemName(i - HudLines.ItemFirst).Length == 0) { GoTo(Page.Values); return y; }   // removed
+            if (EditRows.Title(ref y, w, item ? ItemContent(settings, i - HudLines.ItemFirst) : NameOf(i), true)) { GoTo(Page.Values); return y; }
 
-            bool shown = l.External ? settings.ExternalShows : settings.Shows(i);
+            bool shown = settings.Shows(i);
             bool now = EditRows.Tick(ref y, w, shown, ShowText);
-            if (now != shown)
-            {
-                if (l.External) settings.SetExternalShows(now);
-                else settings.SetShows(i, now);
-            }
+            if (now != shown) settings.SetShows(i, now);
 
             if (l.ConfigKey != null)
             {
@@ -373,12 +371,19 @@ namespace ForestOverlay.Core
 
             // The text around it: written once per edit (CloseText), never per keystroke.
             if (_textLine != i) OpenText(i);
-            float lw = Mathf.Min(100f, w * 0.4f);
+            // The label column is what the longer label needs; the fields end
+            // inside the page's right edge (run 41 F4: they ran to it, the border cut).
+            float lw = Mathf.Min(Mathf.Max(WinPx.CalcSize(EditRows.Label, TextBeforeText).x, WinPx.CalcSize(EditRows.Label, TextAfterText).x) + 12f, w * 0.5f);
+            float fw = Mathf.Max(20f, w - lw - 6f);
             WinPx.Label(new Rect(0f, y, lw, EditRows.RowH - 4f), TextBeforeText, EditRows.Label);
-            string b = WinPx.TextField(new Rect(lw, y, w - lw, EditRows.RowH - 4f), _beforeEdit, HudLayout.MaxText);
+            string b = WinPx.TextField(new Rect(lw, y, fw, EditRows.RowH - 4f), _beforeEdit, HudLayout.MaxText);
             y += EditRows.RowH;
             WinPx.Label(new Rect(0f, y, lw, EditRows.RowH - 4f), TextAfterText, EditRows.Label);
-            string a = WinPx.TextField(new Rect(lw, y, w - lw, EditRows.RowH - 4f), _afterEdit, HudLayout.MaxText);
+            GUI.SetNextControlName(AfterControl);
+            string a = WinPx.TextField(new Rect(lw, y, fw, EditRows.RowH - 4f), _afterEdit, HudLayout.MaxText);
+            // An item's empty text after shows a dash (T-0752).
+            if (item && a.Length == 0 && GUI.GetNameOfFocusedControl() != AfterControl)
+                WinPx.Label(new Rect(lw + 4f, y, 24f, EditRows.RowH - 4f), DashText, EditRows.Label);
             y += EditRows.RowH;
             if (!string.Equals(b, _beforeEdit) || !string.Equals(a, _afterEdit))
             {
@@ -386,6 +391,8 @@ namespace ForestOverlay.Core
                 _afterEdit = a;
                 ApplyText();
             }
+
+            if (item) return DrawItemExtras(y, w, settings, i);
 
             if (PracticePack.Loaded && l.Trend)
             {
@@ -402,6 +409,7 @@ namespace ForestOverlay.Core
             return y;
         }
 
+        private const string AfterControl = "foTextAfter";
         private static readonly GUIContent ShowText = new GUIContent(" Show");
         private readonly Dictionary<int, GUIContent> _lineNames = new Dictionary<int, GUIContent>();
 

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-279 prefixes from 1216 log calls.
+281 prefixes from 1223 log calls.
 
 ## `ActionRecorder`
 
@@ -522,9 +522,12 @@ Written by DumpModule.cs; error.
 
 ## `Edit HUD`
 
-Meaning: Edit HUD's list (T-0743): an element (Timer, Finish screen, Inputs) or all the values ticked on / off from the list, the column's text size stepped, or an element's page that threw and was closed back to the list.
-Written by HudWidgets.Pages.cs; info / warning.
+Meaning: Edit HUD's list (T-0743): an element (Timer, Finish screen, Inputs) or all the values ticked on / off from the list, the column's text size stepped, an element's page that threw and was closed back to the list, or a tracked item value (Values > +) added, removed or set to hide at 0 (T-0752).
+Written by HudWidgets.Items.cs, HudWidgets.Pages.cs; info / warning.
 
+- info `Edit HUD: item value <..> hide at 0 <..>.`
+- info `Edit HUD: item value <name> added.`
+- info `Edit HUD: item value <name> removed.`
 - info `Edit HUD: <_picked.ElementName.text> <..>.`
 - info `Edit HUD: <el.ElementName.text> <..>.`
 - info `Edit HUD: text size <..>.`
@@ -865,12 +868,27 @@ Written by HudWidgets.cs; warning.
 
 - warning `HUD widgets: no font of their own (<ex.Message>) - values share the UI's font.`
 
+## `Hundred line`
+
+Meaning: A 100% line under the clock switched on or off in Edit HUD (its key), or the old totals-on-the-HUD switch carried over to the total line once (T-0752).
+Written by CollectiblesModule.cs; info.
+
+- info `Hundred line: the old totals on the HUD became the total line under the clock.`
+- info `Hundred line: under the clock <key><..>`
+
 ## `Hundred percent`
 
 Meaning: The 100% list as held at a 100% run's end (plane panel): how many items / to-do tasks were missing, their names, and the groups not checked (T-0645). The same text goes into the run log's `hundred` line.
 Written by CollectiblesModule.cs; info.
 
 - info `Hundred percent: <detail>`
+
+## `Hundred pickup`
+
+Meaning: A 100% item, nature guide tick, passenger or to-do task newly found in play (the pick-up notice): its name and the total found now (T-0752). Not on a load or a restore.
+Written by CollectiblesModule.cs; info.
+
+- info `Hundred pickup: found <..>, <..> found.`
 
 ## `InputInject`
 
@@ -1290,6 +1308,7 @@ Meaning: The nature guide read: entries and pages; or its dump path (dev).
 Written by NatureGuideReader.cs; info.
 
 - info `Nature guide -> <path>`
+- info `Nature guide: <..> entry(ies) with no page left out of the guide.`
 - info `Nature guide: <_entries.Count> entries on <_pages.Count> page(s), <printed> named as printed in the book.`
 
 ## `NatureGuideKeeper`

@@ -401,6 +401,7 @@ namespace ForestOverlay.Modules
                     ConfigEntryBase e = Ctx.Config[d];
                     string name = null;
                     if (SearchLabels.IsHidden(d.Section, d.Key, e.Description == null ? null : e.Description.Description)) continue;
+                    if (d.Section == "HUD" && ItemValues.IsSlotKey(d.Key)) continue;   // a tracked item's slot: Edit HUD's rows (T-0752)
                     if (d.Section == "HUD")
                     {
                         // The words Edit HUD shows for the value.
@@ -424,7 +425,7 @@ namespace ForestOverlay.Modules
                     if (e.SettingType == typeof(bool) && hudLine >= 0 && hs != null && !HudLines.All[hudLine].Locked)
                     {
                         // Edit HUD's and Settings' own path for these (HudSettings.SetShows).
-                        bool on = HudLines.All[hudLine].External ? hs.ExternalShows : hs.Shows(hudLine);
+                        bool on = hs.Shows(hudLine);
                         AddItem(name + ": " + (on ? "on" : "off"), words, 2, hudLine, HudLines.All[hudLine].Description);
                     }
                     else if (e.SettingType == typeof(bool))
@@ -471,8 +472,7 @@ namespace ForestOverlay.Modules
                 HudSettings hs = Host.Hud != null ? Host.Hud.Settings : null;
                 if (hs != null)
                 {
-                    if (HudLines.All[line].External) hs.SetExternalShows(!hs.ExternalShows);
-                    else hs.SetShows(line, !hs.Shows(line));
+                    hs.SetShows(line, !hs.Shows(line));
                 }
                 BuildSearchItems();
             }

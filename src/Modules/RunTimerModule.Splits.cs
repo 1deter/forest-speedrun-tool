@@ -1397,10 +1397,12 @@ namespace ForestOverlay.Modules
                 // The value keeps what it needs (never over the label); the
                 // label gets the rest, clipped (CalcSize does not allocate).
                 float valueW = Mathf.Min(w, CrispText.CalcSize(Styles.Cell, value).x + 4f);
-                if (HudLines.All[li].Label != null && !string.IsNullOrEmpty(label.text) && w - valueW > 14f)
+                if (HudLines.All[li].Label != null && !HudLines.IsItemSlot(li) && !string.IsNullOrEmpty(label.text) && w - valueW > 14f)
                     CrispText.Label(new Rect(x, y, w - valueW - 4f, RowH), label, Styles.Name);
                 int trend = hud.TrendAt(j);
-                if (trend >= 0)
+                RollingNumber roll = hud.RollAt(j);
+                if (roll != null) RollDraw.DrawLine(new Rect(x + w - valueW, y, valueW, RowH), hud.PrefixAt(j), roll, hud.SuffixAt(j), Styles.Cell, Time.unscaledTime, false);
+                else if (trend >= 0)
                 {
                     // The colour only: the glyphs (and the font's texture) stay.
                     Color normal = Styles.Cell.normal.textColor;
@@ -1585,7 +1587,70 @@ namespace ForestOverlay.Modules
                     y += slots * RowH;
                 }
             }
+
+            // The 100% lines (T-0752): "FOUND 120 / 195", a block or a group; the number rolls.
+            CollectiblesModule hundred = Hundred;
+            if (hundred != null)
+            {
+                IList<HundredTimerLine> hl = hundred.TimerLines;
+                for (int k = 0; k < hl.Count; k++)
+                {
+                    if (!any)
+                    {
+                        y += 6f;
+                        if (draw && !compact) Band(new Rect(x, y - 3f, w, 1f), SeparatorColour);
+                        any = true;
+                    }
+                    if (draw) DrawHundredLine(hl[k], ix, y, iw);
+                    y += LineH;
+                }
+            }
             return y + 6f - y0;
+        }
+
+        private CollectiblesModule _hundred;
+        private CollectiblesModule Hundred
+        {
+            get
+            {
+                if (_hundred == null) _hundred = Host.Find<CollectiblesModule>();
+                return _hundred;
+            }
+        }
+
+        /// One 100% line: its name left, the number right (green when complete); the found number rolls.
+        private void DrawHundredLine(HundredTimerLine line, float x, float y, float w)
+        {
+            GUIStyle st = line.Complete ? _tColour[(int)SplitColour.AheadGaining] : _tCell;
+            CrispText.Label(new Rect(x, y, w - 90f, LineH), line.LabelText, _tLineLabel);
+            CrispText.Label(new Rect(x, y, w, LineH), line.Suffix, st);
+            float sw = CrispText.CalcSize(st, line.Suffix).x;
+            RollDraw.Draw(new Rect(x, y, w - sw, LineH), line.Roll, st, Time.unscaledTime);
+        }
+
+        private static readonly GUIContent HundredHead = new GUIContent("100% LINES");
+        private readonly Dictionary<string, GUIContent> _hundredLabels = new Dictionary<string, GUIContent>();
+
+        /// Edit HUD: tick the 100% total, a block or a group as a line under the clock.
+        private float DrawHundredPicks(float y, float w)
+        {
+            CollectiblesModule hundred = Hundred;
+            if (hundred == null) return y;
+            EditRows.Heading(ref y, w, HundredHead);
+            IList<HundredChoice> choices = hundred.TimerChoices();
+            for (int i = 0; i < choices.Count; i++)
+            {
+                GUIContent label;
+                if (!_hundredLabels.TryGetValue(choices[i].Key, out label))
+                {
+                    label = new GUIContent((choices[i].Indented ? "    " : " ") + choices[i].Label);
+                    _hundredLabels[choices[i].Key] = label;
+                }
+                bool on = hundred.TimerLineOn(choices[i].Key);
+                bool v = EditRows.Tick(ref y, w, on, label);
+                if (v != on) hundred.ToggleTimerLine(choices[i].Key);
+            }
+            return y;
         }
 
         private static readonly GUIContent AbortedText = new GUIContent("ABORTED");
@@ -1775,6 +1840,7 @@ namespace ForestOverlay.Modules
             {
                 EditRows.Heading(ref y, w, UnderClockHead);
                 y = DrawClockOrder(y, w);
+                y = DrawHundredPicks(y, w);
             }
 
             EditRows.Heading(ref y, w, ColoursHead);
@@ -1806,6 +1872,12 @@ namespace ForestOverlay.Modules
                         label = new GUIContent(" " + HudLines.All[li].Name);
                         _valueLabels[li] = label;
                     }
+                    if (HudLines.IsItemSlot(li))
+                    {
+                        // A tracked item reads by its name (T-0752).
+                        string said = ItemWords.Say(Host.Hud.Settings.ItemName(li - HudLines.ItemFirst));
+                        if (label.text.Length != said.Length + 1 || string.CompareOrdinal(label.text, 1, said, 0, said.Length) != 0) label.text = " " + said;
+                    }
                     _orderLabels.Add(label);
                     _orderOn.Add(ValueShown(li));
                 }
@@ -1826,8 +1898,7 @@ namespace ForestOverlay.Modules
                     // Hidden, still in the timer's list (T-0743, the lean direction): ticked again, it shows there.
                     int li = -item - 1;
                     bool now = !ValueShown(li);
-                    if (HudLines.All[li].External) Host.Hud.Settings.SetExternalShows(now);   // the 100% totals: its module's switch
-                    else Host.Hud.Settings.SetShows(li, now);
+                    Host.Hud.Settings.SetShows(li, now);
                 }
             }
             if (from >= 0 && EditHudLayout.Move(_orderEntries, from, to))
@@ -1842,7 +1913,7 @@ namespace ForestOverlay.Modules
         private bool ValueShown(int li)
         {
             HudSettings s = Host.Hud.Settings;
-            return HudLines.All[li].External ? s.ExternalShows : s.Shows(li);
+            return s.Shows(li);
         }
 
         private Rect _panelDrawn;   // the splits panel as last drawn (virtual pixels)

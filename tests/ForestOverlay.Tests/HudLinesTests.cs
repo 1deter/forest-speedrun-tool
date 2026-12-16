@@ -79,11 +79,13 @@ namespace ForestOverlay.Tests
         public void FindsLinesByModuleAndLabel()
         {
             Assert.Equal("Speed", HudLines.All[HudLines.Find("runinfo", "Speed")].Name);
-            Assert.Equal("Pinned items", HudLines.All[HudLines.Find("inventory", "")].Name);
+            // The tracked items' slots (T-0752): one line each, behind Edit HUD's item rows.
+            Assert.Equal("Item 1", HudLines.All[HudLines.Find("inventory", "Item1")].Name);
+            Assert.Equal(HudLines.ItemFirst, HudLines.Find("inventory", "Item1"));
+            Assert.Equal(HudLines.ItemFirst + 11, HudLines.Find("inventory", "Item12"));
             Assert.Equal("Items carried", HudLines.All[HudLines.Find("inventory", "Items")].Name);
-            // The same label from another module is another line.
-            Assert.Equal("100% totals", HudLines.All[HudLines.Find("collectibles", "Items")].Name);
-            Assert.Equal("100% totals", HudLines.All[HudLines.Find("collectibles", "Passengers")].Name);
+            // The 100% totals left the HUD (T-0752): lines under the clock now.
+            Assert.Equal(-1, HudLines.Find("collectibles", "Items"));
             // Not listed = always shown.
             Assert.Equal(-1, HudLines.Find("runinfo", "Something new"));
             Assert.Equal(-1, HudLines.Find("nosuchmodule", "Speed"));
@@ -139,7 +141,7 @@ namespace ForestOverlay.Tests
                 Assert.True(keys.Add(l.ConfigKey), l.ConfigKey);
                 if (!l.Switchable) continue;
                 // The lean default (T-0336): these are ticked by the runner.
-                bool off = System.Array.IndexOf(LeanOff, l.ConfigKey) >= 0;
+                bool off = System.Array.IndexOf(LeanOff, l.ConfigKey) >= 0 || ItemValues.IsSlotKey(l.ConfigKey);
                 Assert.Equal(!off, l.DefaultOn);
                 Assert.False(string.IsNullOrEmpty(l.Description));
             }

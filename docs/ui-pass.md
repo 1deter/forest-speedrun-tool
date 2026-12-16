@@ -76,14 +76,14 @@ says otherwise.
 | 0.2 Runs: the category list (`Modules/RunsTabModule.Quick`) | baseline. Groups, RECORD / BY / MY BEST / RUNS, LAST PLAYED tag | T-0594, `docs/mocks/T-0594.html`; gamepad T-0700 |
 | 0.3 Runs: the category page - crumb, name, RULES, PLAY, setup row, spawn map | baseline | T-0594, T-0605, `docs/mocks/T-0622-categories.html` |
 | 0.4 Runs: the board and the picked run, Compare to, SRC rows | baseline; an empty board has its own mock | T-0545, T-0639 (`docs/mocks/T-0639.html`), `docs/mocks/empty-board.html`, `docs/mocks/T-0545-watch.html` (Watch: not built) |
-| 0.5 Runs: the two switches on BACK's line, the Upload and Problem reports folds (`Modules/RunsTabModule`) | todo. Two "send to the website" switches that can disagree | I-0065, I-0058 |
+| 0.5 Runs: the two switches on BACK's line, the Upload and Problem reports folds (`Modules/RunsTabModule`) | moves to Settings > GENERAL (author, 2026-12-13; system 4's mock rev 4) | I-0065, I-0058 |
 
 ### 1. The HUD in play
 
 | Frame | State | Tasks, mocks |
 |---|---|---|
 | 1.1 The title line, top left: FOREST OVERLAY + version (`Plugin.DrawTitleLine`) | Fixed look at the menu title's size since v0.24.465; not yet looked at beside the rest | T-0709, T-0602 |
-| 1.2 The values column: Speed, Total speed, Velocity, Position, Passengers, Loads, Items, Logs, Pinned items, 100% totals, Spot, Practice messages, Update (`Data/HudLines`, `Core/HudBuilder`) | todo. Old look, small; text rough at low resolutions | T-0739, I-0047, T-0522, T-0293 (icons, after v1) |
+| 1.2 The values column: Speed, Total speed, Velocity, Position, Passengers, Loads, Items, Logs, tracked items (Edit HUD > Values > +, 5.1), Spot, Practice messages, Update (`Data/HudLines`, `Core/HudBuilder`) | todo. Old look, small; text rough at low resolutions | T-0739, I-0047, T-0522, T-0293 (icons, after v1) |
 | 1.3 The run values: Run timer, Delta, LRT, Next split, Last time (popped out of the splits panel) | todo, designed with 2.1 | T-0336 |
 | 1.4 Always-on lines in the game's bottom-left messages: ON NOW flags, the practice marker, NOT VALID | build. Removed; PRACTICE in the title, NOT VALID in the code box | T-0739, T-0740, T-0601, T-0600, T-0438 |
 | 1.5 The run code box | build. RUN n only while valid; NOT VALID and the newest reason under it (T-0740) | T-0600, T-0740 |
@@ -234,12 +234,105 @@ After v1 (I-0084): an OBS source; mouse movement.
 | 4.5 Network, the runner name | todo | |
 | 4.6 Performance, Loads and savestates, Paint (practice file's folds) | todo, with 8 | |
 
+Mock: `docs/mocks/T-0712-settings.html` rev 5a (2026-12-13; rev 1a
+critiqued by forest-ux, revs 2 to 5a are the author's reviews applied).
+The folds become a row of pages under the tab row (KEYS, KEY REMAPS,
+GENERAL; the practice file adds PERFORMANCE, LOADS, PAINT - not drawn,
+4.6); no HUD page.
+
+The author's review of rev 1b (2026-12-13), applied in rev 2:
+- No extra word beside a key ("it's just a given bind"): no HOLD tag.
+- He likes a reset per changed key, was unsure of its place: now a small
+  mark in its own slot at the row's end. Still his to confirm.
+- "Hold keys" was ambiguous: the group is HOLD TO RESTART OR ABORT, its
+  two numbers a slider with a field, not buttons (buttons limit the
+  runner and clutter), no unit mark.
+- The open-a-tab keys are a subheading, OVERLAY TABS, not a row that
+  opens.
+- The free timer gets Undo split (start / stop is the pause). Not built.
+- Game controls: a raw remap, key to key, never a key to a game action,
+  and a key has one target (Q cannot act as E and R). This is T-0589;
+  the page is KEY REMAPS. The add step is drawn two ways (in the row;
+  a small box) for him to pick; not gold with yellow text.
+- The runner name comes from the speedrun.com sign-in; typed only when
+  not signed in; runs hang on the runner's id so a rename follows.
+- He likes the square ticks.
+- **Runs merge into practice in the practice file** (his direction, "not
+  sure exactly how it will work yet"): a run spot loads as the official
+  run would (same spawn), still with checkpoints and zones free; no
+  proper distinction between practice and runs there, so restarting a
+  run is restarting the spot, and the settings shrink. The mock shows
+  only the keys as one group. The merge itself is not designed.
+
+His second review (2026-12-13), applied in rev 3 - "try and reduce the
+amount of text on the screen and convey it through the design":
+- A row waiting for a key turns yellow; no box, no "press a key"; Esc
+  leaves. Two rows that clash turn red, no tag. He likes the reset
+  arrows.
+- A remap is removed with an x and added with a +; "acts as" is an
+  arrow; the add step is the in-place row.
+- No box nested in a row: the name, the hold numbers, SIGN IN and OPEN
+  are plain text at the right that is clicked (the name fills from the
+  right as it is typed).
+
+His third review (2026-12-13), applied in rev 4:
+- Search stays (a runner who cannot find a feature searches for it).
+- Everything that sends something online is in one place, GENERAL: the
+  Runs tab's send switches, problem reports and what else was there move
+  here (frame 0.5), beside the update checks, "so it's clear".
+- A new install is walked through those options once, in one box, a
+  tick for each, all off by default ("disabled by default is best
+  practice"; he named GDPR and is unsure how the data side works).
+  Checked in the code: SendRuns, SendRunAttempts, SendProblems and
+  PostPbsToDiscord already default to off and are asked once (T-0457),
+  as two yes / no questions; CheckAtStartup and RefreshAutomatically
+  default to on and only fetch. The tool collects no usage data.
+- KEY REMAPS: no heading (implicit); the + is a row with a line under
+  it; every input can be remapped (keys, mouse buttons, the wheel).
+- More feedback on other frames to come.
+
+His fourth review (2026-12-13), applied in rev 5, which he will give a
+final look ("then we'll consider it done"):
+- One switch for runs and attempts (I-0065 decided: option a; two
+  "just makes things more complicated, but no real benefit").
+- A key to show / hide the timer, acting on the timer of the context:
+  with a spot or run loaded, the automatic timer; otherwise the free
+  timer. One key, not two.
+- Delete my runs: a box asks, and a phrase is typed before the button
+  works (grey until then). Wording left to us (rule 5). Open, not ours
+  to settle: what deleting a run on the site means for a run already
+  verified on speedrun.com (his thought: fine once verified, while the
+  video stands) - a question for the moderators.
+- "Check online at startup" is ambiguous: it reads "Check for updates at
+  startup".
+- The first-start box offers three ticks - my runs, problem reports,
+  the update check - once, and one short line on where the rest is.
+- Keys rebinding, key remaps, adding a remap, not signed in, with the
+  practice file: no further comments.
+
+**Accepted** (author, 2026-12-13, after rev 5: "I think it's mostly
+done"; touches later from runners' feedback). Rev 5a adds what he asked
+last: a box names its keys, ESC beside BACK and ENTER beside its action.
+Build: T-0748. Left as drawn, not objected to: the update check ticked
+in the first-start box (it is on today and only fetches). Usage data: he
+wants it (I-0002 and its follow-up idea); not collected yet, so no tick.
+
+What the HUD fold holds that neither this mock nor the Edit HUD mock
+places yet (for T-0743 to place, or the author to drop): Sizes follow
+the screen; trend colours with their hex field and presets; the "always
+shown" locked lines; the notes on why a ticked value is blank; the
+"Game input: ..." status line (show only when abnormal).
+
+Decided (author, 2026-12-13): themes are dropped for now and revisited
+after 1.0, once the UI work is done; no theme row, the plain look only
+(I-0086).
+
 ### 5. The run file's other tabs
 
 | Frame | State | Tasks, mocks |
 |---|---|---|
-| 5.1 Inventory (`Modules/InventoryModule`) | todo. Old look | I-0033 |
-| 5.2 100% (`Modules/CollectiblesModule`) | todo. A 100% runner has to open the menu mid-run | I-0033 |
+| 5.1 Inventory (`Modules/InventoryModule`) | **Built in T-0752 stage 3: the run file has no Inventory tab; tracked items are Edit HUD values (`Data/ItemSearch`, `Data/ItemValues`, `Core/HudWidgets.Items`); the practice file keeps a tools-only tab (`InventoryToolsModule`).** Mock rev 3 with the author (`docs/mocks/T-0712-lists.html`). **The tab goes** (author, 2026-12-13: it only existed to put an item's count on the HUD; the game's inventory shows what is held). An item is a value in Edit HUD: VALUES has a + row, typing finds any item held or not, it shows 0 at none, with a *Hide at 0* tick per item | I-0033 |
+| 5.2 100% (`Modules/CollectiblesModule`) | **Built in T-0752: stage 1 the tab, list and end check (`Data/HundredLayout`, blocks in `collectibles/100-percent.txt`); stage 2 the held-key list (Settings, Keys row `Show what is missing (hold)`, no key until set; `HundredLayout.BuildPeek`: a group nothing is found in is one line, opens at its first find, complete ones and blocks gone, no empty column), the pick-up notice (`Data/PickupNotice`, `PickupGate`: quiet 5 s after a load or restore), the rolling number (`Data/RollingNumber`, `Core/RollDraw`) and the 100% lines under the clock (`Data/HundredTimerLines`, Edit HUD Timer, 100% LINES; the old HUD totals became the total line). One notice, the name changes, no stacking.** Mock rev 6 with the author (same file); adds a NATURE GUIDE block (the game's pages: plant life, animals). The nature guide and the passenger manifest are both required and counted (decisions.md *100% is speedrun.com's category rules*); PASSENGERS is a block of its own, a grid of the 43 seats. Layout (author, 2026-12-13, rev 10): one block per column, in the same place in ALL, MISSING and the held-key list (a block too tall for the screen takes two columns; Passengers and To Do List share the last), so a runner looks in the same spot every time. **Accepted for this iteration** (author: "I think this is really good"). For the build: the 100% end check must add the nature guide and the passenger manifest. Rev 6 also: three pick-up notice variants (total before / after; own group before / after; a +1 line under the clock) (author, 2026-12-13: keep a brief notice on screen, not only the line under the clock; several in a row stack, newest at the bottom, each fading after about 3 s, four lines at most), the held-key list's rule (author, 2026-12-13): a group nothing was found in is one line (name, number), it opens into its missing items at its first find, and is gone when complete; the panel is as wide as its lines need; the pick-up notice (author, 2026-12-13, rev 8): one line, the item's name, a green +N that counts up while pick-ups follow each other, and the total rolling to its new number like a counter (old digit down, new from above; several in a row roll through); no arrow, no `/ total`; headings in every list are higher contrast than items (block heading larger with a white rule, group heading a white band), missing items grey in every view, item search by letters in order with the matched letters yellow, *Text after* on an item and lines under the clock for any block or group (ticked in Edit HUD, Timer; a finished one green); tab order RUNS, DEATHS, 100%, SETTINGS, UPDATES (author, 2026-12-13: by usefulness, configuration at the right): exactly the ruling's list plus the To Do List (no nature guide or passenger manifest sections; decisions.md *100% lives by the community ruling*), on one screen in the ruling's four blocks (UNIQUES, STORY ITEMS, INVENTORY STORY ITEMS, TO DO LIST) with smaller groups inside and counts on both; found solid, missing grey (author, rev 4: a collection list), ALL / MISSING; the passengers (43 seats) are the To Do List's task with their own count and a seat grid; a combined thing is one group with its count (the Flintlock Pistol with its 8 parts is 9); in a run a held key (a Keys row) shows what is missing at the left, cursor never unlocked, and a pick-up shows its name and the new total; the total is a line under the clock (Edit HUD). Forest-ux review of rev 2 (2026-12-13) applied. For the build: keep a state line when the to-do list was not read, scroll for custom `.txt` groups, same group order in menu and peek | I-0033 |
 | 5.3 Deaths (`Modules/DeathReloadModule`) | todo | I-0068, T-0597 |
 | 5.4 Updates (`Modules/UpdateModule`) | todo. A Dev build newer than stable shows a greyed older download | I-0050 |
 
@@ -321,3 +414,7 @@ dropped at its frame.
 - 2026-12-13 - system 1: mock rev 3, design decided; build tasks filed.
 - 2026-12-13 - system 2 in review: timer mock rev 1b put to the author;
   rev 2 after his answers and the LiveSplit layouts.
+
+## The closing pass (author, 2026-12-13)
+
+Once every frame has its mock, one pass over all of them together for a single look: the same type sizes, spacing, colours for the same meaning (yellow = picked or changed, green = ahead or complete, red = behind or clash, grey = missing or off), the same controls for the same job (tick, slider + number, +, x, key cap), the same words. Each difference found is fixed in the mock and the build task before the frames ship. With it, the designer's own take on each frame: what it would change and why, for the author to weigh.

@@ -722,7 +722,7 @@ the bridge against a local site):
 - **Values, not only switches.** A manhunt host sets the numbers
   (sxczurass): the category carries the log cap and item caps (item by
   name -> max) under their features. *Forced on* applies the category's
-  numbers and greys the Inventory tab's fields during the run; *runner's
+  numbers and greys the inventory tools tab's fields (practice file) during the run; *runner's
   choice* keeps each runner's own. The host changes them by editing the
   category (a new version).
 - **Refresh without a click** (author: "Check categories" may never be

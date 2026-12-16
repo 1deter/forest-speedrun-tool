@@ -14,7 +14,10 @@ namespace ForestOverlay.Data
     //   - an item counts when the player holds it NOW - the inventory's
     //     count at the end, never the 100% tab's once-seen latch (author,
     //     2026-12-12: an item got rid of does not count);
-    //   - the to-do list counts when every task is done.
+    //   - the to-do list counts when every task is done;
+    //   - the nature guide counts when every entry is ticked, and the
+    //     passenger manifest when all its seats are found (T-0752: both are
+    //     in speedrun.com's 100% rules).
     //
     // Not checked (rule 7: how the game keeps them once used is not
     // confirmed): the flintlock parts, the toy pieces and the Timmy
@@ -35,9 +38,21 @@ namespace ForestOverlay.Data
         /// The run log's event kind.
         public const string EventKind = "hundred";
 
-        /// The categories of collectibles/100-percent.txt whose "held"
-        /// reading is not confirmed (merged or placed parts).
+        /// What the run log names as not checked: the parts of
+        /// collectibles/100-percent.txt whose "held" reading is not
+        /// confirmed (merged or placed parts). The groups are Toy and Timmy
+        /// drawings; in Flintlock pistol only the gun parts (the pistol is checked).
         public static readonly string[] NotChecked = { "Flintlock parts", "Toy pieces", "Timmy drawings" };
+
+        /// The NotChecked name an entry falls under, or null when it is checked.
+        public static string NotCheckedName(CollectionEntry e)
+        {
+            if (string.Equals(e.Category, "Toy", StringComparison.OrdinalIgnoreCase)) return "Toy pieces";
+            if (string.Equals(e.Category, "Timmy drawings", StringComparison.OrdinalIgnoreCase)) return "Timmy drawings";
+            if (string.Equals(e.Category, "Flintlock pistol", StringComparison.OrdinalIgnoreCase)
+                && e.Name.StartsWith("Gun part", StringComparison.OrdinalIgnoreCase)) return "Flintlock parts";
+            return null;
+        }
 
         /// Most names written in the line (the rest as "and N more").
         public const int MaxNames = 12;
@@ -52,31 +67,31 @@ namespace ForestOverlay.Data
             public bool Complete { get { return Failed == null && Missing.Count == 0; } }
         }
 
-        public static bool IsNotChecked(string category)
-        {
-            for (int i = 0; i < NotChecked.Length; i++)
-                if (string.Equals(NotChecked[i], category, StringComparison.OrdinalIgnoreCase)) return true;
-            return false;
-        }
-
         /// `heldNow(itemId)` is what the inventory holds right now.
         /// `todoTotal` / `todoNotDone`: the survival book's To Do List
         /// (a total of 0 means the book could not be read: the check fails).
+        /// `natureTotal` / `natureLeft`: the nature guide's entries and the
+        /// ones not ticked; `passengerTotal` / `passengersLeft`: the manifest's
+        /// seats and the ones not found. A total of 0 is a failed read.
         public static Result Evaluate(IList<CollectionEntry> entries, Func<int, int> heldNow,
-                                      int todoTotal, IList<string> todoNotDone)
+                                      int todoTotal, IList<string> todoNotDone,
+                                      int natureTotal, int natureLeft, int passengerTotal, int passengersLeft)
         {
             Result r = new Result();
             if (entries == null || entries.Count == 0) { r.Failed = "the 100% item list is empty"; return r; }
             if (todoTotal <= 0) { r.Failed = "the To Do List could not be read"; return r; }
             int resolved = 0;
             for (int i = 0; i < entries.Count; i++) if (entries[i].ItemId >= 0) resolved++;
+            if (natureTotal <= 0) { r.Failed = "the nature guide could not be read"; return r; }
+            if (passengerTotal <= 0) { r.Failed = "the passenger manifest could not be read"; return r; }
             if (resolved == 0) { r.Failed = "the game's item list could not be read"; return r; }
             for (int i = 0; i < entries.Count; i++)
             {
                 CollectionEntry e = entries[i];
-                if (IsNotChecked(e.Category))
+                string notChecked = NotCheckedName(e);
+                if (notChecked != null)
                 {
-                    if (!r.Unchecked.Contains(e.Category)) r.Unchecked.Add(e.Category);
+                    if (!r.Unchecked.Contains(notChecked)) r.Unchecked.Add(notChecked);
                     continue;
                 }
                 if (e.ItemId < 0)
@@ -84,10 +99,12 @@ namespace ForestOverlay.Data
                     r.Unchecked.Add(e.Name + " (not found in the item list)");
                     continue;
                 }
-                if (heldNow(e.ItemId) < e.Required) r.Missing.Add(e.Name);
+                if (heldNow(e.ItemId) < e.Required) r.Missing.Add(e.Category + ": " + e.Name);   // "Photos: Cache 3": the names alone repeat
             }
             if (todoNotDone != null)
                 for (int i = 0; i < todoNotDone.Count; i++) r.Missing.Add("To Do: " + todoNotDone[i]);
+            if (natureLeft > 0) r.Missing.Add("Nature guide: " + natureLeft + " left");
+            if (passengersLeft > 0) r.Missing.Add("Passengers: " + passengersLeft + " left");
             return r;
         }
 

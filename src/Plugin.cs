@@ -685,7 +685,9 @@ namespace ForestOverlay
                 if (widgets != null && widgets.LeavesColumn(hud.LineIndex(i))) continue;
                 if (hud.LineIndex(i) == TitleLineIndex) { DrawTitleLine(x, yy, _colH[i]); yy += _colH[i]; continue; }
                 int trend = hud.TrendAt(i);
-                if (trend >= 0)
+                RollingNumber roll = hud.RollAt(i);
+                if (roll != null) RollDraw.DrawLine(new Rect(x, yy, wrapW, _colH[i]), hud.PrefixAt(i), roll, hud.SuffixAt(i), _hudLabelStyle, Time.unscaledTime, false);
+                else if (trend >= 0)
                 {
                     // A value with Trend on (T-0023): its colour only, for this draw.
                     Color normal = _hudLabelStyle.normal.textColor;

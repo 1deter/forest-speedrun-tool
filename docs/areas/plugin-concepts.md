@@ -329,7 +329,7 @@ concept before changing its feature. Where the code lives:
   at 30 000 dots (a notice says so).
 - **Tabs know when they are showing**: `OverlayModule.TabShowing` (the main
   window open on this tab). `PanelOpen` is only for a module's OWN window
-  and is never set for a tab - the Inventory tab refreshed behind it and
+  and is never set for a tab - the old Inventory tab refreshed behind it and
   opened empty (fixed v0.22.7).
 - **The one window is a fullscreen menu** (T-0622; decisions.md *The
   fullscreen menu as built*, *The Runs tab in the fullscreen menu*): in

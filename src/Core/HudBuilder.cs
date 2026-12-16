@@ -46,6 +46,14 @@ namespace ForestOverlay.Core
         private readonly List<GUIContent> _valueC = new List<GUIContent>();
         private readonly List<int> _trend = new List<int>();   // TrendState, or -1: no trend colour
 
+        // A slot whose number rolls when it changes (a tracked item, T-0752):
+        // the number, and the runner's text before and after it; null = a plain slot.
+        private readonly List<RollingNumber> _roll = new List<RollingNumber>();
+        private readonly List<GUIContent> _preC = new List<GUIContent>();
+        private readonly List<GUIContent> _sufC = new List<GUIContent>();
+        private readonly RollingNumber[] _rolls = new RollingNumber[HudLines.All.Length];   // by HudLines index
+        private readonly bool[] _rollSeen = new bool[HudLines.All.Length];
+
         // One tracker per HudLines entry that offers the trend colour.
         private readonly TrendTracker[] _trackers = new TrendTracker[HudLines.All.Length];
 
@@ -84,6 +92,7 @@ namespace ForestOverlay.Core
                 _builtLabel[_count] = null;   // not a Pair's text
                 _lineIndex[_count] = -1;
                 _trend[_count] = -1;
+                _roll[_count] = null;
             }
             else
             {
@@ -96,6 +105,9 @@ namespace ForestOverlay.Core
                 _labelC.Add(new GUIContent(""));
                 _valueC.Add(new GUIContent(""));
                 _trend.Add(-1);
+                _roll.Add(null);
+                _preC.Add(new GUIContent(""));
+                _sufC.Add(new GUIContent(""));
             }
 
             _count++;
@@ -114,6 +126,39 @@ namespace ForestOverlay.Core
         {
             PairAt(HudLines.Find(Source, label), label, value);
         }
+
+        /// A count that rolls when it changes (a tracked item): `value` is its
+        /// text (the number), `name` what a row beside it is called. The
+        /// runner's text before and after it is drawn around the rolling digits.
+        public void PairRoll(string label, string name, string value, int number)
+        {
+            int idx = HudLines.Find(Source, label);
+            if (Settings != null && !Settings.Shows(idx)) { if (idx >= 0) _rollSeen[idx] = false; return; }   // ticked again: the current number at once
+            int slot = PairAt(idx, label, value);
+            if (idx < 0) return;
+            RollingNumber r = _rolls[idx];
+            if (r == null) _rolls[idx] = r = new RollingNumber();
+            if (!_rollSeen[idx]) { r.Reset(number); _rollSeen[idx] = true; }
+            else r.Set(number, Time.unscaledTime);
+            _roll[slot] = r;
+            if (name != null && !string.Equals(_labelC[slot].text, name)) _labelC[slot].text = name;
+            string pre = Widgets != null ? Widgets.BeforeOf(idx) : "", suf = Widgets != null ? Widgets.AfterOf(idx) : "";
+            if (!string.Equals(_preC[slot].text, pre)) _preC[slot].text = pre;
+            if (!string.Equals(_sufC[slot].text, suf)) _sufC[slot].text = suf;
+        }
+
+        /// A line that is not on screen for a while rolls again from its next number (a new reading, not a step).
+        public void ForgetRoll(string module, string label)
+        {
+            int idx = HudLines.Find(module, label);
+            if (idx >= 0) _rollSeen[idx] = false;
+        }
+
+        /// A slot's rolling number, or null (a plain line).
+        public RollingNumber RollAt(int index) { return _roll[index]; }
+        /// The runner's text before / after a rolling slot's number.
+        public GUIContent PrefixAt(int index) { return _preC[index]; }
+        public GUIContent SuffixAt(int index) { return _sufC[index]; }
 
         /// A value that rises and falls, with the number it shows: coloured
         /// by its trend when the runner switched that on (T-0023).
