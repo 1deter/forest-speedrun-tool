@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>ForestOverlay - the in-world modes, mock (T-0712 system 9)</title>
-<!-- T-0712 system 9 (docs/ui-pass.md), revision 1 (2026-12-16). A proposal.
+<!-- T-0712 system 9 (docs/ui-pass.md), revision 2 (2026-12-16; the keys as one bottom row after the closing review: a stacked list covered the game's own stat ring). A proposal.
      One form for every mode that takes the view: the zone editor, a
      replay, freecam. Top centre: the mode and what it is working on, in
-     the notice strip's form (white capitals, grey detail). Bottom right:
-     the keys, a cap and a word each, the mouse first. Bottom left: ESC
-     and the word that leaves. Nothing else is drawn; the HUD hides while
+     the notice strip's form (white capitals, grey detail). Bottom left, one row in the form of Edit HUD's hint row: ESC and the
+     word that leaves, then the mode's keys, a cap and a word each, the
+     mouse first; the fly keys last and grey. Nothing else is drawn; the HUD hides while
      a mode is on and comes back as it was. Paint is not a mode (it is a
      held key in play), so it only colours the crosshair.
      Zone editor controls as decided for T-0523: scroll turns, right
@@ -46,11 +46,12 @@
   .hide{display:none!important}
 
   .md{position:absolute;left:0;right:0;top:34px;display:flex;justify-content:center}
-  .kl{position:absolute;right:40px;bottom:40px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+  .kl{position:absolute;left:40px;bottom:40px;display:flex;gap:6px;align-items:center}
   .kl.up{bottom:150px}
-  .kl div,.lv{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:600;color:#fff;letter-spacing:.04em;background:rgba(0,0,0,.62);height:34px;padding:0 12px}
+  .kl div,.lv{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:#fff;letter-spacing:.04em;background:rgba(0,0,0,.62);height:34px;padding:0 12px}
   .kl span,.lv span{border:1px solid #999;font-size:12px;padding:2px 7px;color:#fff;letter-spacing:.06em;font-weight:600}
-  .kl .gap{height:8px;background:none;padding:0}
+  .kl .gap{width:10px;background:none;padding:0}
+  .kl div.dim{color:#b4b4b4}.kl div.dim span{color:#b4b4b4;border-color:#777}
   .kl i{font-style:normal;color:#b4b4b4;font-weight:500}
   .lv{position:absolute;left:40px;bottom:40px}
   .lv.up{bottom:150px}
@@ -84,18 +85,18 @@
 </div></div>
 <script>
 var N={
- z0:"Zone editor: the strip names the spot and the zone being drawn; the label at the crosshair says what the next click does. Mouse first: click places, right click takes a click back, scroll turns the grid. TAB goes to the next zone.",
+ z0:"The keys are one row at the bottom left, so the game's own HUD stays clear. Zone editor: the strip names the spot and the zone being drawn; the label at the crosshair says what the next click does. Mouse first: click places, right click takes a click back, scroll turns the grid. TAB goes to the next zone.",
  z2:"Two corners down: the box shows in the zone's colour and the click sets its height.",
  zno:"A mode that cannot start says so as a notice, red edge, with what to do.",
- rp:"Replay: the strip names whose run and its time. The bar holds the timeline with the checkpoints as yellow marks, the time, the speed and the view. The keys sit above it. The values a recording holds are picked on VIEWS > REPLAY.",
+ rp:"Replay: the strip names whose run and its time. The bar holds the timeline with the checkpoints as yellow marks, the time, the speed and the view. The keys are one row above it. The values a recording holds are picked on VIEWS > REPLAY.",
  rf:"The free view adds its fly keys to the list and nothing else changes.",
  fc:"Freecam: the same strip and key list. The grey part says the body stays where it is.",
  pt:"Paint is a held key in play, so no strip and no key list: the crosshair takes the paint colour while the key is held.",
  pf:"A paint action that does nothing says why, as a notice."
 };
 function strip(w,d,k){return '<div class="md"><div class="nt '+(k||'')+'"><b>'+w+'</b>'+(d?'<i>'+d+'</i>':'')+'</div></div>'}
-function keys(a,up){return '<div class="kl'+(up?' up':'')+'">'+a.map(function(x){return x?'<div><span>'+x[0]+'</span>'+x[1]+(x[2]?'<i>'+x[2]+'</i>':'')+'</div>':'<div class="gap"></div>'}).join('')+'</div>'}
-function leave(w,up,k){return '<div class="lv'+(up?' up':'')+'"><span>'+(k||'ESC')+'</span>'+w+'</div>'}
+function keys(a,up,lk){var dim=0;return '<div class="kl'+(up?' up':'')+'"><div><span>'+(lk||'ESC')+'</span>DONE</div><div class="gap"></div>'+a.map(function(x){if(x&&x[0]=='W A S D')dim=1;return x?'<div'+(dim?' class="dim"':'')+'><span>'+x[0]+'</span>'+x[1]+(x[2]?'<i>'+x[2]+'</i>':'')+'</div>':'<div class="gap"></div>'}).join('')+'</div>'}
+function leave(){return ''}
 var TTL='<div class="title ol">FOREST OVERLAY<span class="v">V0.24.468</span></div>';
 var FLY=[['W A S D','FLY'],['Q E','DOWN / UP'],['SHIFT','FAST']];
 function grid(box){var g='<svg class="w" width="1920" height="1080">';for(var i=-6;i<=6;i++){g+='<line x1="'+(960+i*150)+'" y1="1080" x2="'+(960+i*46)+'" y2="620" stroke="rgba(255,255,255,.22)" stroke-width="1"/>'}
@@ -111,7 +112,7 @@ var S={
  zno:function(){return TTL+'<div class="ns">'+'<div class="nt r"><b>ZONE EDITOR NOT OPENED</b><i>the spot is not timed</i></div></div>'},
  rp:function(){return strip('REPLAY','deter, Rope skip, 1:31.86')+keys(RK,1)+leave('DONE',1)+bar('CHASE')},
  rf:function(){return strip('REPLAY','deter, Rope skip, 1:31.86')+keys(RK.concat([null]).concat(FLY).concat([['RIGHT MOUSE','LOOK']]),1)+leave('DONE',1)+bar('FREE')},
- fc:function(){return strip('FREECAM','the body stays here')+keys(FLY.concat([['CTRL','SLOW']]))+leave('DONE',0,'NUM *')},
+ fc:function(){return strip('FREECAM','the body stays here')+keys(FLY.concat([['CTRL','SLOW']]),0,'NUM *')},
  pt:function(){return TTL+'<div class="xh" style="background:rgb(60,220,80);width:14px;height:14px;border-radius:7px;left:953px;top:533px"></div><svg class="w" width="1920" height="1080"><path d="M700 800 C800 720 900 760 960 640" fill="none" stroke="rgb(60,220,80)" stroke-width="9" stroke-linecap="round"/></svg>'},
  pf:function(){return TTL+'<div class="ns"><div class="nt r"><b>PAINT FULL</b><i>clear some first</i><span class="k">F2</span><b>SETTINGS</b></div></div><div class="xh"></div>'}
 };

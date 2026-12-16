@@ -439,6 +439,18 @@ Two forest-ux reads of every mock against the source, for a lost feature or a ba
 - Rows 8.8 and 9 must cover: PRACTICE at the title screen (no game loaded), which features start on, a timed spot within two clicks; and for each in-world mode its entry and refusal, its key list bottom right, its status line, and that leaving puts everything back.
 - Dropped with the practice redesign, recorded here: spawn coordinates with Here / Go (SAVE HERE and RESTART), the AUTOSPLIT list (LiveSplit cut), Upload saved runs, Open folder, Quick / Full load and Keep loaded (open), the run category's forced / locked cap rows (no official run with the practice file).
 
+## The closing review, first read (2026-12-16; forest-advisor as fresh eyes + the pass's own read)
+
+Proposals for the author, none decided. The report he reviews is the project's doc *UI pass: closing review*.
+
+- **One system for the menu** (the newest pages are the reference: practice Settings, Views): sentence-case labels with capitals for values and actions; white 22 px headings; 44 px rows (36 px in lists: spots, keys, 100%); the tick at the row's right end; a choose-one as underlined words up to four, a typed pick list beyond; a number as a hairline slider with a boxed number; an action as bare capitals at the row's end, key cap + word on the bottom line; a key cap holds the key only; sub-tabs at y 176, body at y 250; 640 px columns. Type scale 12 / 15 / 19 / 22-24 / 40 / 56; one yellow (227,195,0), one green (60,200,90), one red (235,80,60), three neutrals (white, 201, 125).
+- **What breaks it most:** the Settings mock (capitals, small grey headings, 38 px rows, boxed buttons, yellow-fill slider) - alternative drawn, `docs/mocks/T-0712-settings-alt.html`; Edit HUD's filled chips and filled DONE; Views > REPLAY's Camera dropdown (the replay bar draws the same four as words); CANCEL at the bottom right in pickers while BACK sits at the left.
+- **HUD:** the timer panel's light backdrop loses the splits over sky; the run's state has three homes (under the code, under the category, at the time) - one slot under the category; two finish panels (hud RUN OVER, timer) - one; best-time gold is a second yellow, keep it on purpose for "best" only.
+- **In-world modes:** the key list as one bottom-left row (modes mock rev 2), so the game's own HUD stays clear.
+- **100% lists:** the missing list is the dimmest page though it is the one read mid-run - missing items white there.
+- **Frames nobody drew:** hold-to-restart progress, the timer during a load, a long split name, one empty state for PRACTICE (two exist).
+- **Open question:** whether the run code may live in the timer panel's header (notices then keep one height); it stays top centre if video verification needs it there.
+
 ## The closing pass (author, 2026-12-13)
 
 Also for the closing pass (author, 2026-12-14): every frame that scrolls uses the block scrolling of the Runs tab (decisions.md *Scroll bars*: a flat square block on a faint track, rows snap, the wheel moves one row; headings stick) and is checked for the conflicts the Runs menu had - the rules and spacing lines must line up at any scroll position. Frames that scroll: the 100% lists, the changelog, the spot list, the attempts, the Compare to and item pickers, the Views lists, key lists in Settings.
