@@ -653,9 +653,9 @@ namespace ForestOverlay.Core
             _hud.Begin();
             // The title, first in the column as in the pre-overhaul box (T-0018).
             _hud.Source = HudLines.PluginModule;
-            // With the practice file the title is its label: shown whatever the switch (T-0739).
+            // A fixed element in both files (T-0782): no tick hides it; with the practice file it is its label (T-0739).
             if (PracticePack.Loaded) _hud.PairAlways(HudLines.TitleLabel, TitlePractice);
-            else _hud.Pair(HudLines.TitleLabel, _hud.Compact ? TitleCompact : TitleFull);
+            else _hud.PairAlways(HudLines.TitleLabel, _hud.Compact ? TitleCompact : TitleFull);
             bool measure = MeasurePlan.PerModule(_measure, ForestOverlay.Game.AllocSeam.Counting);
             if (!measure) StallWatch.At(StallWatch.Hook.Hud, -1);   // hook-level only
             for (int i = 0; i < _modules.Count; i++)

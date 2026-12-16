@@ -276,7 +276,7 @@ namespace ForestOverlay.Core
         private float DrawValuesRow(float y, float w, HudSettings settings)
         {
             // A tick for the values: on while any is ticked; off hides them
-            // all, on brings the title line back (the lean default).
+            // all, on brings them back (the defaults when none were kept).
             int n = 0;
             for (int i = 0; i < HudLines.All.Length; i++)
                 if (Toggled(settings, i) && settings.Shows(i)) n++;
@@ -311,11 +311,12 @@ namespace ForestOverlay.Core
                 for (int i = 0; i < HudLines.All.Length; i++)
                 {
                     if (!Toggled(settings, i)) continue;
-                    bool on = ticked && (any ? EditHudLayout.KeptHas(kept, HudLines.All[i].ConfigKey) : HudLines.All[i].ConfigKey == "ShowTitle");
+                    // nothing kept: the lines a new profile starts with (the title is fixed, no row, T-0782)
+                    bool on = ticked && (any ? EditHudLayout.KeptHas(kept, HudLines.All[i].ConfigKey) : HudLines.All[i].DefaultOn);
                     if (settings.Shows(i) != on) settings.SetShows(i, on);
                 }
                 _valuesOffCfg.Value = ticked ? "" : kept;
-                if (_log != null) _log.LogInfo("Edit HUD: values " + (ticked ? (any ? "on again (the ones shown before)" : "on (the title line)") : "off") + ".");
+                if (_log != null) _log.LogInfo("Edit HUD: values " + (ticked ? (any ? "on again (the ones shown before)" : "on (the default ones)") : "off") + ".");
             }
             return y;
         }
