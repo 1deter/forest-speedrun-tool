@@ -45,6 +45,12 @@ namespace ForestOverlay.Core
         private readonly List<GUIContent> _labelC = new List<GUIContent>();
         private readonly List<GUIContent> _valueC = new List<GUIContent>();
         private readonly List<int> _trend = new List<int>();   // TrendState, or -1: no trend colour
+        // A placed value draws its heading on its own line (T-0757): the
+        // value with only the text after it, and a colour the module gives
+        // (the live delta's ahead / behind; alpha 0: none).
+        private readonly List<GUIContent> _bareC = new List<GUIContent>();
+        private readonly List<Color> _tint = new List<Color>();
+        private static readonly Color NoTint = new Color(0f, 0f, 0f, 0f);
 
         // A slot whose number rolls when it changes (a tracked item, T-0752):
         // the number, and the runner's text before and after it; null = a plain slot.
@@ -93,6 +99,7 @@ namespace ForestOverlay.Core
                 _lineIndex[_count] = -1;
                 _trend[_count] = -1;
                 _roll[_count] = null;
+                _tint[_count] = NoTint;
             }
             else
             {
@@ -108,6 +115,8 @@ namespace ForestOverlay.Core
                 _roll.Add(null);
                 _preC.Add(new GUIContent(""));
                 _sufC.Add(new GUIContent(""));
+                _bareC.Add(new GUIContent(""));
+                _tint.Add(NoTint);
             }
 
             _count++;
@@ -160,6 +169,16 @@ namespace ForestOverlay.Core
         public GUIContent PrefixAt(int index) { return _preC[index]; }
         public GUIContent SuffixAt(int index) { return _sufC[index]; }
 
+        /// A value drawn in `colour` where it is placed on its own (T-0757:
+        /// the live delta in the timer's ahead / behind colour).
+        public void Pair(string label, string value, Color colour)
+        {
+            int idx = HudLines.Find(Source, label);
+            if (Settings != null && !Settings.Shows(idx)) return;
+            int slot = PairAt(idx, label, value);
+            _tint[slot] = colour;
+        }
+
         /// A value that rises and falls, with the number it shows: coloured
         /// by its trend when the runner switched that on (T-0023).
         public void Pair(string label, string value, float number)
@@ -190,6 +209,7 @@ namespace ForestOverlay.Core
                 _builtText[slot] == text && string.Equals(_builtLabel[slot], label) && string.Equals(_builtValue[slot], value))
             {
                 _trend[slot] = -1;
+                _tint[slot] = NoTint;
                 _count++;
                 return slot;
             }
@@ -206,7 +226,9 @@ namespace ForestOverlay.Core
             string shown = value.Trim();
             if (label.Length > 0 && (idx < 0 || HudLines.All[idx].Label == null)) shown = label + " " + shown;
             _valueC[slot].text = Widgets != null ? Widgets.Decorate(idx, shown) : shown;
+            _bareC[slot].text = Widgets != null ? Widgets.DecorateAfter(idx, shown) : shown;
             _trend[slot] = -1;
+            _tint[slot] = NoTint;
             return slot;
         }
 
@@ -215,6 +237,10 @@ namespace ForestOverlay.Core
         public GUIContent LabelAt(int index) { return _labelC[index]; }
         /// What the column and a widget show for a slot.
         public GUIContent ValueAt(int index) { return _valueC[index]; }
+        /// What a placed value shows under its heading: the value and the text after it.
+        public GUIContent BareAt(int index) { return _bareC[index]; }
+        /// A slot's own colour (alpha 0: none).
+        public Color TintAt(int index) { return _tint[index]; }
         /// A slot's trend (TrendState as int), or -1: drawn in its normal colour.
         public int TrendAt(int index) { return _trend[index]; }
 

@@ -148,13 +148,13 @@ namespace ForestOverlay.Data
             L("runtimer", "Run", "ShowRunTimer", "Run timer",
               "The run's clock, when it is not in the splits panel (Edit HUD: Splits panel, Run timer)."),
             Off("runtimer", "Delta", "ShowRunDelta", "Live delta",
-              "Ahead (-) or behind (+) right now. Blank off the comparison's path."),
+              "Ahead (-) or behind (+) right now. A dash off the comparison's path."),
             // Off until ticked (added after the HUD settings: the old look stays).
             new HudLine("runtimer", "LRT", "ShowLoadRemoved", "Load-removed time",
               "The run's clock with the game's loads taken out (LRT); the last run's between runs.",
               false, false, false),
             Off("runtimer", "Next", "ShowNextSplit", "Next split",
-              "The next checkpoint while a run is on."),
+              "The next split's time in the comparison while a run is on (hidden where it has none)."),
             Off("runtimer", "Last", "ShowLastTime", "Last time",
               "Your previous time on the segment."),
             Always("Run code",
@@ -203,7 +203,7 @@ namespace ForestOverlay.Data
             new[] { "ShowSpot", "Spot " },
             new[] { "ShowRunDelta", "Delta " },
             new[] { "ShowLoadRemoved", "LRT " },
-            new[] { "ShowNextSplit", "Next " },
+            new[] { "ShowNextSplit", "Next split " },
             new[] { "ShowLastTime", "Last " },
         };
 

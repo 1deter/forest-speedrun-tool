@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-280 prefixes from 1251 log calls.
+281 prefixes from 1257 log calls.
 
 ## `ActionRecorder`
 
@@ -673,6 +673,17 @@ Written by DebugViewModule.cs; info.
 
 - info `<_freeCam.LastReport>` *(declared)*
 
+## `Fresh slate`
+
+Meaning: the once-only reset on upgrade (T-0756): the HUD profile, the timer and finish screen back to the default look, the hotkeys and extra game bindings to their defaults; where the old profiles were kept. Written once per install.
+Written by HudWidgets.Profiles.cs, ModuleHost.cs; info / warning / error.
+
+- warning `Fresh slate: the old HUD profiles not moved aside (<ex.Message>) - Default is written over in place.`
+- warning `Fresh slate: BepInEx's unbound config entries not found - keys bound later keep their value.`
+- error `Fresh slate: not done - <ex>`
+- info `Fresh slate: the HUD, timer and finish screen back to the default look, <keys> key setting(s) back to default<..>.`
+- warning `Fresh slate: the default HUD profile could not be written - nothing reset; tried again next launch.`
+
 ## `FullCapacityWatch`
 
 Meaning: The "can't carry any more" watch: setup failed or the HUD member was not found.
@@ -865,6 +876,7 @@ Written by HudWidgets.cs; info.
 - info `HUD widget '<..>' <..>.`
 - info `HUD widget '<..>' docked in the splits panel.`
 - info `HUD widget '<..>' placed on its own at (<..>, <..>).`
+- info `HUD widget '<..>' placed on its own at bottom centre (<..>, <..>), <row.Count> in the row.`
 - info `HUD widget '<..>' put back in the column.`
 - info `HUD widget '<..>' text: before "<..>", after "<..>".`
 - info `HUD widget '<..>' trend colour <..>.`
