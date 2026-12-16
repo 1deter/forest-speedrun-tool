@@ -89,7 +89,7 @@ namespace ForestOverlay.Modules
         private int _subAttempt = -1, _subFlags = -1, _subState = -1;
         private MainWindowModule _main;
         private GUIStyle _codeStyle, _subStyle, _subBadStyle, _boxStyle;
-        // An invalid run's sub-line (RUN n - NOT VALID) in red, so it stands out (T-0600).
+        // An invalid run's sub-line (NOT VALID) in red, so it stands out (T-0600).
         private static readonly Color NotValidRed = new Color(1f, 0.3f, 0.25f, 1f);
         private int _styleSize;
         private bool _dragging;

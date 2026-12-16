@@ -346,13 +346,15 @@ namespace ForestOverlay
                 if (cover) DrawStartCover();
                 // While the world is not on screen (T-0604): a loading
                 // screen, the cover, the whole title screen (GameLoading.Now
-                // is true there) only the pieces HudGate keeps draw - in a run
-                // the title, the code and the timer over a load, the code and
-                // the timer on the title screen (T-0779). The F2 window and
+                // is true there) only the pieces HudGate keeps draw - with an
+                // attempt open the title, the code and the timer over a load,
+                // the code and the timer on the title screen (T-0779); between
+                // attempts nothing, as outside run mode (I-0185). The F2 window and
                 // notices still draw; the HUD editor shows the HUD it edits.
                 HudWidgets hudWidgets = _host.Hud.Widgets;
-                bool runActive = _host.Context.Run != null && _host.Context.Run.Active;
-                _host.SetHudGate(HudGate.ScreenOf(GameLoading.Now, PlayerRef.AtTitleScreen, cover), runActive,
+                RunMode run = _host.Context.Run;
+                bool inAttempt = run != null && HudGate.InAttempt(run.Active, run.AttemptOpen);
+                _host.SetHudGate(HudGate.ScreenOf(GameLoading.Now, PlayerRef.AtTitleScreen, cover), inAttempt,
                                  hudWidgets != null && hudWidgets.Editing);
                 bool titleShown = _host.Shows(HudPiece.Title);
                 // Run mode's code stays on screen with the overlay hidden:
@@ -377,7 +379,7 @@ namespace ForestOverlay
                 }
                 // The title line on its own: the practice file's PRACTICE
                 // whenever the HUD column is not drawn with it, and the HUD's
-                // title over a loading screen in a run (T-0779), where the
+                // title over a loading screen in an attempt (T-0779), where the
                 // column's other values hide.
                 if (titleShown && !(_host.HudVisible && !_host.WorldHidden && HudHasTitle())
                     && (TitlePractice || (_host.HudVisible && HudHasTitle())))
@@ -451,7 +453,7 @@ namespace ForestOverlay
         private static readonly GUIContent TitleVersionText = new GUIContent(Watermark.Version(PluginVersion));
         private static readonly GUIContent TitlePracticeText = new GUIContent(Watermark.Practice);
         // PRACTICE is the menu's one yellow, as in the menu (T-0779; ui-pass.md *The closing review* round 8).
-        private static readonly Color TitlePracticeColour = new Color(227f / 255f, 195f / 255f, 0f, 1f);
+        private static readonly Color TitlePracticeColour = UiKit.MenuYellow;
         private static readonly Color TitleVersionColour = new Color(Watermark.VersionGrey, Watermark.VersionGrey, Watermark.VersionGrey, 1f);
         private GUIStyle _hudTitleStyle, _hudVersionStyle;
         private Font _hudTitleFont;

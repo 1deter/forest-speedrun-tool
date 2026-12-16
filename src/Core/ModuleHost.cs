@@ -69,24 +69,24 @@ namespace ForestOverlay.Core
 
         // What Shows answers from, set with WorldHidden each OnGUI pass.
         private HudScreen _screen = HudScreen.Play;
-        private bool _runActive, _editingHud;
+        private bool _inAttempt, _editingHud;
 
-        /// Plugin.OnGUI, each pass: the screen under the overlay, run mode on,
+        /// Plugin.OnGUI, each pass: the screen under the overlay, an attempt open,
         /// the HUD editor open.
-        public void SetHudGate(HudScreen screen, bool runActive, bool editingHud)
+        public void SetHudGate(HudScreen screen, bool inAttempt, bool editingHud)
         {
             _screen = screen;
-            _runActive = runActive;
+            _inAttempt = inAttempt;
             _editingHud = editingHud;
             WorldHidden = HudGate.WorldHidden(screen, editingHud);
         }
 
-        /// Whether a HUD piece draws now (Data/HudGate.Shows, T-0779): in a run
-        /// a loading screen keeps the title, the run code and the timer; the
-        /// title screen the code and the timer while a run is active.
+        /// Whether a HUD piece draws now (Data/HudGate.Shows, T-0779): with an
+        /// attempt open a loading screen keeps the title, the run code and the
+        /// timer; the title screen the code and the timer.
         public bool Shows(HudPiece piece)
         {
-            return HudGate.Shows(_screen, _runActive, _editingHud, piece);
+            return HudGate.Shows(_screen, _inAttempt, _editingHud, piece);
         }
 
         /// Master switch: hides EVERYTHING this plugin draws, including

@@ -32,8 +32,11 @@ namespace ForestOverlay.Data
     // (author, 2026-12-16, T-0712 rounds 7-9, T-0779): in a run a loading
     // screen keeps the title line, the run code and the timer (a video needs
     // the code and the clock on every frame; the title names the tool); the
-    // title screen shows nothing unless a run is still active, then the code
-    // and the timer only. The version line beside the game's build number
+    // title screen shows nothing unless an attempt is still open, then the
+    // code and the timer only. "In a run" is an attempt open (InAttempt):
+    // between attempts - after a reset, a death, a finish - run mode is on
+    // but a load or the title shows only the version line, as outside run
+    // mode (forest-ux I-0185). The version line beside the game's build number
     // (TitleLine) is the title screen's one line of ours. The F2 window and
     // notices ignore this.
     public static class HudGate
@@ -48,18 +51,26 @@ namespace ForestOverlay.Data
             return loading ? HudScreen.Load : HudScreen.Play;
         }
 
-        /// Whether `piece` draws. runActive: run mode is on (RunMode.Active);
+        /// An attempt is open: run mode is on (RunMode.Active) and an attempt
+        /// started and has not ended (RunMode.AttemptOpen; a reset, a death, a
+        /// finish, an abort or the title screen closes it). Shows' inAttempt.
+        public static bool InAttempt(bool runActive, bool attemptOpen)
+        {
+            return runActive && attemptOpen;
+        }
+
+        /// Whether `piece` draws. inAttempt: an attempt is open (InAttempt);
         /// editingHud: the HUD editor is open - the runner is placing the
         /// HUD, so it draws wherever they are (the editor opens from the
         /// title screen's menu too). The cover hides every piece, as before.
-        public static bool Shows(HudScreen screen, bool runActive, bool editingHud, HudPiece piece)
+        public static bool Shows(HudScreen screen, bool inAttempt, bool editingHud, HudPiece piece)
         {
             if (editingHud) return true;
             switch (screen)
             {
                 case HudScreen.Play: return true;
-                case HudScreen.Load: return runActive && piece != HudPiece.Other;
-                case HudScreen.Title: return runActive && (piece == HudPiece.RunCode || piece == HudPiece.Timer);
+                case HudScreen.Load: return inAttempt && piece != HudPiece.Other;
+                case HudScreen.Title: return inAttempt && (piece == HudPiece.RunCode || piece == HudPiece.Timer);
                 default: return false;
             }
         }

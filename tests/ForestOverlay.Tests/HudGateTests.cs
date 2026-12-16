@@ -21,10 +21,38 @@ namespace ForestOverlay.Tests
             Assert.Equal(screen, HudGate.ScreenOf(loading, atTitle, cover));
         }
 
-        // Every screen x run active or not x element kind (T-0779, the closing
+        // "In a run" is an attempt open (I-0185): run mode on and an attempt
+        // started and not ended. Between attempts - before the first F7, after
+        // a reset, a death, an abort or a finish (the finish closes the
+        // attempt: RunMode.Reset via EndAttempt) - it is false, so a load or
+        // the title screen show nothing, as outside run mode.
+        [Theory]
+        [InlineData(false, false, false)]   // run mode off
+        [InlineData(true, false, false)]    // run mode on, between attempts (or after a finish)
+        [InlineData(true, true, true)]      // an attempt open
+        [InlineData(false, true, false)]    // never both, but off wins
+        public void InARunMeansAnAttemptOpen(bool runActive, bool attemptOpen, bool inAttempt)
+        {
+            Assert.Equal(inAttempt, HudGate.InAttempt(runActive, attemptOpen));
+        }
+
+        // A finished attempt: run mode stays on, the attempt is closed, so a
+        // load or the title screen after it shows none of the HUD (checker minor 3).
+        [Theory]
+        [InlineData(HudScreen.Load)]
+        [InlineData(HudScreen.Title)]
+        public void AfterAFinishALoadOrTheTitleShowsNothing(HudScreen screen)
+        {
+            bool inAttempt = HudGate.InAttempt(true, false);
+            foreach (HudPiece p in new[] { HudPiece.Title, HudPiece.RunCode, HudPiece.Timer, HudPiece.Other })
+                Assert.False(HudGate.Shows(screen, inAttempt, false, p));
+            Assert.True(HudGate.TitleLine(HudGate.WorldHidden(screen, false), true));   // the version line alone
+        }
+
+        // Every screen x attempt open or not x element kind (T-0779, the closing
         // review of the UI pass, rounds 7-9).
         [Theory]
-        // In play everything shows, in a run or not.
+        // In play everything shows, in an attempt or not.
         [InlineData(HudScreen.Play, false, HudPiece.Title, true)]
         [InlineData(HudScreen.Play, false, HudPiece.RunCode, true)]
         [InlineData(HudScreen.Play, false, HudPiece.Timer, true)]
@@ -33,7 +61,7 @@ namespace ForestOverlay.Tests
         [InlineData(HudScreen.Play, true, HudPiece.RunCode, true)]
         [InlineData(HudScreen.Play, true, HudPiece.Timer, true)]
         [InlineData(HudScreen.Play, true, HudPiece.Other, true)]
-        // A loading screen in a run: the title, the code and the timer; outside a run nothing (as before).
+        // A loading screen in an attempt: the title, the code and the timer; outside one nothing (as before).
         [InlineData(HudScreen.Load, false, HudPiece.Title, false)]
         [InlineData(HudScreen.Load, false, HudPiece.RunCode, false)]
         [InlineData(HudScreen.Load, false, HudPiece.Timer, false)]
@@ -42,7 +70,7 @@ namespace ForestOverlay.Tests
         [InlineData(HudScreen.Load, true, HudPiece.RunCode, true)]
         [InlineData(HudScreen.Load, true, HudPiece.Timer, true)]
         [InlineData(HudScreen.Load, true, HudPiece.Other, false)]
-        // The title screen: nothing, unless a run is still active - then the code and the timer.
+        // The title screen: nothing, unless an attempt is still open - then the code and the timer.
         [InlineData(HudScreen.Title, false, HudPiece.Title, false)]
         [InlineData(HudScreen.Title, false, HudPiece.RunCode, false)]
         [InlineData(HudScreen.Title, false, HudPiece.Timer, false)]
@@ -60,9 +88,9 @@ namespace ForestOverlay.Tests
         [InlineData(HudScreen.Cover, true, HudPiece.RunCode, false)]
         [InlineData(HudScreen.Cover, true, HudPiece.Timer, false)]
         [InlineData(HudScreen.Cover, true, HudPiece.Other, false)]
-        public void WhatEachScreenShows(HudScreen screen, bool runActive, HudPiece piece, bool shows)
+        public void WhatEachScreenShows(HudScreen screen, bool inAttempt, HudPiece piece, bool shows)
         {
-            Assert.Equal(shows, HudGate.Shows(screen, runActive, false, piece));
+            Assert.Equal(shows, HudGate.Shows(screen, inAttempt, false, piece));
         }
 
         [Theory]
@@ -88,7 +116,7 @@ namespace ForestOverlay.Tests
         public void TheWorldIsHiddenAwayFromPlay(HudScreen screen, bool hidden)
         {
             Assert.Equal(hidden, HudGate.WorldHidden(screen, false));
-            // WorldHidden is the Other pieces' gate, outside a run and in one.
+            // WorldHidden is the Other pieces' gate, outside an attempt and in one.
             Assert.Equal(!hidden, HudGate.Shows(screen, false, false, HudPiece.Other));
             Assert.Equal(!hidden, HudGate.Shows(screen, true, false, HudPiece.Other));
         }

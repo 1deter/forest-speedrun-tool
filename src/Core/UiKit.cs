@@ -47,6 +47,10 @@ namespace ForestOverlay.Core
         /// 4.5:1 on the panel's backdrop over bright foliage, where the
         /// window's dim grey measured 2.7-3.4:1 (ux runs 25-28, finding 1).
         public static readonly Color HudDim = new Color(0.72f, 0.72f, 0.72f, 1f);
+        /// The fullscreen menu's yellow (the active tab, PRACTICE) and the
+        /// HUD title's PRACTICE: one fixed look no palette re-colours, so
+        /// the two stay the same yellow (T-0779, forest-ux I-0187).
+        public static readonly Color MenuYellow = new Color(0.89f, 0.765f, 0f, 1f);
         private static Color _buttonBorder, _buttonHoverBorder, _field, _widget, _widgetBorder, _tipBg, _tipBorder;
 
         public static UiPalette Palette { get; private set; }
