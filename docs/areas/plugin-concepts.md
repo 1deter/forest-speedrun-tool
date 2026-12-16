@@ -98,8 +98,13 @@ concept before changing its feature. Where the code lives:
   on what the crosshair hits - two ground corners, then the height on the
   upright plane through the footprint facing the camera. G cycles the grid
   (off, 0.5, 1, 2, 4 m; x / z only - the ground keeps its height), R /
-  Shift+R turn it 15 degrees and the box takes the grid's turn; Tab picks
-  start / a checkpoint / a new checkpoint / end; Backspace takes back a
+  Shift+R turn it 15 degrees and the box takes the grid's turn; Tab /
+  Shift+Tab pick start / a checkpoint / a new checkpoint / end, the zones
+  stacked for a moment in a box at the top (five rows at most, the lit row
+  sliding to the pick, a chevron strip where more lie) and the view jumping
+  to a drawn zone, facing it from outside: back along the view's heading,
+  30 degrees up, 2.5 times the zone's reach (at least 5 m clear) (T-0778,
+  `Data/ZoneSwitch`, tested); Backspace takes back a
   click, Delete removes a checkpoint, Enter or Esc leaves. Those are the
   defaults: every key but Esc and Enter is a bind under Settings > KEYS
   ZONE EDITOR (the view's under FLY), and the legend shows what is bound
