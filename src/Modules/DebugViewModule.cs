@@ -595,6 +595,14 @@ namespace ForestOverlay.Modules
         private static readonly Color TriggerSwatch = new Color(1f, 0.75f, 0.15f, 1f);
         private readonly object _addField = new object();
         private bool _adding;
+        private string _addTyped = "";   // the + field's text as typed (kept on a click elsewhere)
+
+        private void AddTypedName(string typed)
+        {
+            if (typed == null || typed.Trim().Length == 0) return;
+            _excludeText = VolumeFilter.AddToExclude(_excludeText, typed.Trim());
+            FiltersChanged();
+        }
 
         public override bool MenuLevelOpen { get { return _adding; } }
         public override void LeaveMenuLevel() { _adding = false; MenuRows.CancelTyping(); }
@@ -693,21 +701,28 @@ namespace ForestOverlay.Modules
                 Rect add = new Rect(rx, ry2, cw, k.H);
                 MenuRows.Text(add, AddHint, k.Label, TextAnchor.MiddleLeft, MenuRows.Hot(add) ? MenuRows.Hover : MenuRows.Grey, false);
                 UiKit.Hint(add, FilterHelp);
-                if (MenuRows.Click(add)) _adding = true;
+                if (MenuRows.Click(add)) { _adding = true; _addTyped = ""; }
                 ry2 += k.H;
             }
             else
             {
-                string typed;
-                CaretEdit.Result r = MenuRows.FieldRow(rx, ref ry2, cw, k, _addField, AddHint, true, out typed);
-                if (r == CaretEdit.Result.Cancel) _adding = false;
-                else if (r == CaretEdit.Result.Commit)
+                if (MenuRows.Pressed && !new Rect(rx, fy, cw, k.H).Contains(WinPx.Mouse))
                 {
+                    // a click elsewhere keeps the name (the kit's rule); an edit that click began
+                    // on another row (a slider's number) is left alone
                     _adding = false;
-                    if (typed.Trim().Length > 0) { _excludeText = VolumeFilter.AddToExclude(_excludeText, typed.Trim()); FiltersChanged(); }
+                    MenuRows.KeepTyping(_addField);
+                    AddTypedName(_addTyped);
+                    ry2 += k.H;
                 }
-                Event e = Event.current;
-                if (_adding && e != null && e.type == EventType.MouseDown && !new Rect(rx, fy, cw, k.H).Contains(WinPx.Mouse)) { _adding = false; MenuRows.CancelTyping(); }
+                else
+                {
+                    string typed;
+                    CaretEdit.Result r = MenuRows.FieldRow(rx, ref ry2, cw, k, _addField, AddHint, true, out typed);
+                    _addTyped = typed;
+                    if (r == CaretEdit.Result.Cancel) _adding = false;
+                    else if (r == CaretEdit.Result.Commit) { _adding = false; AddTypedName(typed); }
+                }
                 ry2 += UiText.Note(rx, ry2 + 4f, cw, FilterHelp) + 6f;
             }
             if (_hiddenLabel.Length > 0) ry2 += UiText.Note(rx, ry2 + 6f, cw, _hiddenLabel) + 8f;

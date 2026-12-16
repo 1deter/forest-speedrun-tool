@@ -558,10 +558,14 @@ namespace ForestOverlay.Core
             if (_renaming)
             {
                 // RENAME types the new name on the row's value: no box, the yellow caret after it;
-                // Enter keeps it, ESC puts the old name back.
-                Event e = Event.current;
-                if (e != null && e.type == EventType.MouseDown && !new Rect(0f, y, w, h).Contains(WinPx.Mouse)) { _renaming = false; _renameEdit.Cancel(); }
-                switch (MenuRows.TypeKeys(_renameEdit))
+                // Enter or a click elsewhere keeps it (a name that cannot be kept stays typing
+                // with its reason under it), ESC puts the old name back.
+                if (MenuRows.Pressed && _renameEdit.Active && !new Rect(0f, y, w, h).Contains(WinPx.Mouse))
+                {
+                    ConfirmRename();
+                    if (!_renaming) _renameEdit.Commit();
+                }
+                if (_renaming) switch (MenuRows.TypeKeys(_renameEdit))
                 {
                     case CaretEdit.Result.Commit: ConfirmRename(); if (!_renaming) _renameEdit.Commit(); break;
                     case CaretEdit.Result.Cancel: _renaming = false; _renameEdit.Cancel(); break;

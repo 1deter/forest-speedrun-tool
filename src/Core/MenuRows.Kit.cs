@@ -392,6 +392,18 @@ namespace ForestOverlay.Core
         /// ESC: the typed value goes back to what it was.
         public static void CancelTyping() { if (_kitEdit.Active) _kitEdit.Cancel(); _kitOwner = null; }
 
+        /// A click elsewhere: `owner`'s typing ends keeping what was typed; an edit another row
+        /// began is left alone. Returns the kept text, null when `owner` was not typing.
+        public static string KeepTyping(object owner)
+        {
+            if (!_kitEdit.Active || !ReferenceEquals(_kitOwner, owner)) return null;
+            _kitOwner = null;
+            return _kitEdit.Commit();
+        }
+
+        /// This event is a mouse press, even one a control drawn earlier has used.
+        public static bool Pressed { get { Event e = Event.current; return e != null && e.rawType == EventType.MouseDown; } }
+
         // This row's typing this event: true while it types; `kept` is the text on Enter or a click
         // elsewhere (null otherwise).
         private static bool KitKeys(object owner, out string kept)
@@ -399,8 +411,7 @@ namespace ForestOverlay.Core
             kept = null;
             if (!_kitEdit.Active || !ReferenceEquals(_kitOwner, owner)) return false;
             _kitSeen = Time.frameCount;
-            Event e = Event.current;
-            bool away = e != null && e.type == EventType.MouseDown;
+            bool away = Pressed;
             CaretEdit.Result r = TypeKeys(_kitEdit);
             if (r == CaretEdit.Result.Cancel) { _kitEdit.Cancel(); _kitOwner = null; return false; }
             if (r == CaretEdit.Result.Commit || away) { kept = _kitEdit.Commit(); _kitOwner = null; return false; }
