@@ -199,9 +199,11 @@ class Environment(unittest.TestCase):
 def p12_sample(side, n, site, tsl, tod, cannibals=14):
     """A P12 sample: as sample(), plus the sampler's planecrash / control events and the control heavies."""
     lines = sample(side, "P12a", n, cannibals)
-    lines.append(json.dumps({"type": "event", "what": "planecrash", "detail": "site=? utc=x unix=%d" % (1797026000 + n)}))
+    second = 1797026000 + n + (500 if side == "tool" else 0)   # each sample its own second, as live
+    plane_to_control = 14.0 if side == "vanilla" else 2.4    # the fast-forward's by design
+    lines.append(json.dumps({"type": "event", "what": "planecrash", "detail": "site=? utc=x unix=%d" % second}))
     lines.append(json.dumps({"type": "event", "what": "control",
-                             "detail": "site=%d since_plane=%.3f tsl=%.3f time_of_day=%.3f" % (site, tsl - 1.0, tsl, tod)}))
+                             "detail": "site=%d since_plane=%.3f tsl=%.3f time_of_day=%.3f" % (site, plane_to_control, tsl, tod)}))
     lines.append(json.dumps({"type": "heavy", "seq": "h9", "reason": "control+5", "stats": {"Health": 28.0}}))
     return lines
 
@@ -214,6 +216,12 @@ class P12(unittest.TestCase):
         self.assertAlmostEqual(f["p12.control.tsl"], 16.45)
         self.assertAlmostEqual(f["p12.control.time_of_day"], 303.38)
         self.assertEqual(f["heavy@control+5.stats.Health"], 28.0)
+        self.assertNotIn("heavy@load+5.stats.Health", f)                 # load-anchored: kept, not judged
+        self.assertIn("p12.load.heavy@load+5.stats.Health", f)
+        self.assertEqual(C.system_of("p12.load.heavy@load+5.stats.Health"), "meta")
+        self.assertEqual(C.system_of("p12.control.since_plane"), "meta")
+        self.assertFalse(any("planecrash" in str(v) or "control" in str(v)
+                             for k, v in f.items() if k.startswith("event[")))
         self.assertEqual(C.group_key("P12a", f), "P12a@site4")
         self.assertEqual(C.group_key("P1", {}), "P1")
         self.assertEqual(C.system_of("p12.site"), "meta")
@@ -232,6 +240,9 @@ class P12(unittest.TestCase):
         v = [C.load_sample(p12_sample("vanilla", n, 4, 16.45 + 0.01 * n, 303.37 + 0.01 * n))[1] for n in (1, 2, 3)]
         t = [C.load_sample(p12_sample("tool", n, 4, ttsl, ttod))[1] for n in (1, 2)]
         _rows, findings = C.compare(C.classify(v), t)
+        # Own seconds and a fast-forwarded plane -> control on the tool side judge nothing.
+        self.assertEqual(findings["unseen"], [])
+        self.assertEqual(findings["exact_diff"], [])
         return [k for k, _j in findings["out of range"]]
 
     def test_a_clock_inside_the_spread_plus_a_frame_passes(self):

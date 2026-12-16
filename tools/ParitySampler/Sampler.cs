@@ -301,7 +301,7 @@ namespace ParitySampler
                 {
                     bool titleUp = (what == "active_scene" && detail.EndsWith("-> TitleScene", StringComparison.Ordinal)) ||
                                    (what == "scene_loaded" && detail.StartsWith("TitleScene", StringComparison.Ordinal));
-                    if (titleUp) _loadStart = -1f;
+                    if (titleUp) { _loadStart = -1f; _planeAt = -1f; _planePending = false; _control = false; }   // a plane from a load that never finished
                     else if (_loadStart < 0f) _loadStart = UnityEngine.Time.realtimeSinceStartup;
                 }
                 Event(what, detail);

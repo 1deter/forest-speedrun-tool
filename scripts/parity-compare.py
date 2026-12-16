@@ -28,10 +28,13 @@ The cannibal / family lists are unordered and judged through ai_summary.
 P12, the new-game start (T-0771; tasks/notes/T-0533.md, P12 *The compare
 rule*): a sample with the sampler's `planecrash` / `control` events gets
 p12.* fields - p12.site and p12.plane_unix (the key and its second: not
-judged), p12.control.since_plane / tsl / time_of_day (the clocks at
-control). Its samples are grouped by "<path>@site<n>" (rule 1); the
-heavies at control+5 / control+35 compare by reason like any other
-(rule 2); a clock at control passes when the tool's value lies inside
+judged), p12.control.since_plane (real seconds plane -> control: the
+fast-forward changes it by design, not judged), p12.control.tsl /
+time_of_day (the clocks at control). The two events are not event[i]
+text. Its samples are grouped by "<path>@site<n>" (rule 1); the heavies
+at control+5 / control+35 compare by reason like any other, and its
+load-anchored records (load+N heavies, lights) move to p12.load.*, kept
+but not judged (rule 2); a clock at control passes when the tool's value lies inside
 vanilla's spread plus one fast-forward frame (CLOCK_TOL, rule 5:
 "in range" / "out of range").
 
@@ -58,7 +61,9 @@ UNORDERED = ("enemy_detail.cannibals", "enemy_detail.families")
 # P12 (T-0771): the clocks at control and their tolerance - one fast-forward
 # frame at x10 (0.33 s of game time, 0.05 degrees of the day; the notes' rule 5).
 CLOCK_TOL = {"p12.control.tsl": 0.33, "p12.control.time_of_day": 0.05}
-P12_META = ("p12.site", "p12.plane_unix")
+P12_META = ("p12.site", "p12.plane_unix", "p12.control.since_plane", "p12.load.")
+P12_EVENTS = ("planecrash", "control")
+LOAD_ANCHORED = ("heavy@load+", "statics@load+", "cost@load+", "light@")
 # heavy@<reason>.<map>.<key>: a count per key, absent = 0. The map's own key ("{}" when empty) is not judged.
 COUNT_MAP = re.compile(r"^heavy@[^.]*\.(ai_summary\.[^.]+|greebles\.kind|greebles\.saved_state|census\.by_type|"
                        r"cells\.(?!size_m)(?:TheForest\.Items\.World\.PickUp|[^.]+))(\..+)?$")
@@ -121,9 +126,15 @@ def load_sample(lines):
                 lights.add(key)
                 flatten(body, key, fields)
         elif kind == "event":
+            if r.get("what") in P12_EVENTS:
+                p12_fields(r.get("what"), r.get("detail"), fields)   # their own fields, not event[i] text
+                continue
             fields["event[%d]" % events] = "%s %s" % (r.get("what"), r.get("detail"))
             events += 1
-            p12_fields(r.get("what"), r.get("detail"), fields)
+    if "p12.site" in fields:
+        # Rule 2: a P12 sample is anchored on control; its load-anchored records are kept, not compared.
+        for k in [k for k in fields if k.startswith(LOAD_ANCHORED)]:
+            fields["p12.load." + k] = fields.pop(k)
     return header, fields
 
 
