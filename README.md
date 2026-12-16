@@ -1,64 +1,90 @@
-# ForestOverlay
+# Forest Overlay
 
-A speedrun and practice tool for **The Forest**: timer and splits, practice
-spots, savestates and live game information, in one plugin.
+Speedrun timer, splits and boards for **The Forest**, in game.
 
-> Early but usable. Expect rough edges.
+> Early but usable. The Forest's speedrun moderators have **not** ruled on
+> this tool: until they do, assume a run made with it cannot be submitted
+> to speedrun.com.
 
 ## Install
 
-Close the game, open **PowerShell** (Start menu -> type `powershell`) and paste:
+1. Close the game.
+2. Open **PowerShell** (Start menu, type `powershell`) and paste:
 
-```powershell
-irm https://forest.deter.cloud/install.ps1 | iex
-```
+   ```powershell
+   irm https://forest.deter.cloud/install.ps1 | iex
+   ```
 
-It finds The Forest in your Steam library, installs the BepInEx mod loader
-if you don't have it, and puts `ForestOverlay.dll` in `BepInEx\plugins`.
-Then start the game and press **F2**. ([What the script does](site/ForestSite/wwwroot/install.ps1).)
+3. Start the game and press **F2**. With ModAPI, restart the game once.
+
+The script finds The Forest in the Steam library, adds the BepInEx mod
+loader if it is missing, and asks whether to add the practice tool (Enter
+skips it). ([What it runs](site/ForestSite/wwwroot/install.ps1).)
 
 <details>
 <summary>By hand</summary>
 
-1. Download [BepInEx 5.4 (win x64)](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.5)
-   and unzip it into the game folder, next to `TheForest.exe`.
+1. Unzip [BepInEx 5.4 (win x64)](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.5)
+   into the game folder, next to `TheForest.exe`.
 2. Create `BepInEx\plugins` there and put
-   [`ForestOverlay.dll`](../../releases/latest) in it.
+   [`ForestOverlay.dll`](../../releases/latest) in it. For the practice
+   tool, add `ForestOverlay.Practice.dll` from the same release.
 
 </details>
 
-**Updates** install themselves: the **Updates** tab offers a new release,
-click Download and restart the game. **ModAPI** works alongside; the first
-launch asks for one restart.
+## Open it
 
-## Using it
+**F2**, or **OVERLAY** in the pause menu.
 
-**F2** opens the window; everything lives in its tabs. Keys are rebindable
-in the **Settings** tab.
-
-| Key | Action |
+| Tab | What it holds |
 |---|---|
-| `F2` | Open the window |
-| `F5` | Hide / show all overlay UI |
-| `F6` / `F7` | Save a spot here / restart it (past 30 s into a timed attempt: hold it) |
-| `F12` | Manual split |
-| `[` | Abort run (past 30 s into the run: hold it) |
-| `Keypad *` | Freecam |
+| **Runs** | Categories, boards, **PLAY** |
+| **Inventory** | Item counts |
+| **100%** | The checklist |
+| **Deaths** | What a death does |
+| **Settings** | Keys, HUD, timer |
+| **Updates** | New versions, the tool switch |
 
-## Features
+**Edit HUD** (top right) puts values on screen: speed, position, items.
 
-- **Information** (reads the game, never changes it): speed, item counts,
-  100% checklist, timer and splits with ghost deltas.
-- **Run helpers**: quick-load on death, and a fix for loads getting slower
-  each reload.
-- **Practice only** (marks the session `PRACTICE`): spots and segments,
-  savestates, teleports, freecam, collider views.
+## Two tools
 
-## Run legality
+One install, one running at a time. **Updates** switches; the game restarts.
 
-The Forest's speedrun moderators have **not** ruled on this tool yet. Don't
-assume any of it is allowed in submitted runs until they have.
+| | Run tool | Practice tool |
+|---|---|---|
+| Runs for the boards | Yes | No |
+| Timer, splits, ghost deltas | Yes | Yes |
+| Fix for loads slowing down | Yes | Yes |
+| Spots, savestates, teleports | | Yes |
+| Map, freecam, collider views | | Yes |
+
+The practice tool shows **PRACTICE** beside the title.
+
+## Start a run
+
+Run tool: **Runs**, pick a category, **PLAY**. The timer starts and ends by
+the category's rules; the board is on
+[forest.deter.cloud](https://forest.deter.cloud).
+
+## Keys
+
+Rebind them in **Settings**.
+
+| Key | Action | Tool |
+|---|---|---|
+| `F2` | Open Forest Overlay | Both |
+| `F5` | Hide / show all overlay UI | Both |
+| `F3` | Hide / show the finish screen | Both |
+| `[` | Abort the run | Both |
+| `F12` | Manual split (never in a board run) | Both |
+| `F7` | Start / restart the run | Run |
+| `F6` | Save a spot here | Practice |
+| `F7` | Restart the spot | Practice |
+| `Keypad *` | Freecam | Practice |
+
+Past 30 s into a run, `F7` and `[` need a 0.5 s hold.
 
 ## Development
 
-Build, data files and the dev tools: [`docs/development.md`](docs/development.md).
+[`docs/development.md`](docs/development.md)

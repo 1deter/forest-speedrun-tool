@@ -1247,6 +1247,13 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   aren't gonna read the docs ... they just want the most frictionless
   experience practicing"): the timed-segment walkthrough stays out; the
   tool itself has to teach it.
+- **The README again, pictures later** (author, 2026-12-14, T-0764: "super
+  concise and easy for new runners to pick up and follow ... screenshots
+  ... rather than just pure text everywhere"): numbered install, where to
+  open the tool, the tabs, the two tools, keys per tool. Still no how-tos.
+  **No screenshots until the UI refactor is done** (author, 2026-12-16:
+  "the UI is dated and is still a WIP"): the README ships as text, and
+  the shots (T-0765, held) go in once the UI pass has finished.
 
 ## Answers 2026-12-01
 
