@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using BepInEx.Configuration;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
@@ -11,7 +11,7 @@ namespace ForestOverlay.Modules
     // docs/mocks/T-0712-settings.html rev 5a; decisions.md *Settings is
     // pages, and says it with the design, not with words*).
     //
-    // A row of pages under the tab row: KEYS, GAME CONTROLS, GENERAL; the
+    // A row of pages under the tab row: KEYS, KEY REMAPS, GENERAL; the
     // practice file adds PERFORMANCE, LOADS, PAINT (its parts). No HUD page
     // (Edit HUD holds the HUD) and no theme (no themes in 1.0).
     //
@@ -66,13 +66,15 @@ namespace ForestOverlay.Modules
             get
             {
                 HotkeyMap.Binding a = Host != null ? Host.Hotkeys.AwaitingRebind : null;
-                return _deleteOpen || _edit != EditNone || (a != null && ListOf(a.Id) == 0);
+                return _deleteOpen || _edit != EditNone || (a != null && ListOf(a.Id) == 0)
+                    || (_page == SettingsPages.Controls && _controls != null && _controls.AddOpen);
             }
         }
 
         public override void LeaveMenuLevel()
         {
             HotkeyMap map = Host.Hotkeys;
+            if (_page == SettingsPages.Controls && _controls != null && _controls.AddOpen) { _controls.CancelAdd(); return; }
             if (map.AwaitingRebind != null && ListOf(map.AwaitingRebind.Id) == 0)
             {
                 Ctx.Log.LogInfo("Settings: rebind of '" + map.AwaitingRebind.Description + "' cancelled.");
@@ -335,9 +337,17 @@ namespace ForestOverlay.Modules
             float colW = two ? Mathf.Floor((w - ColGap) * 0.5f) : w;
             int[] left = _kPractice ? KeyPage.LeftPractice : KeyPage.LeftRunFile;
             int[] right = _kPractice ? KeyPage.RightPractice : KeyPage.RightRunFile;
+            // HOLD TO RESTART OR ABORT closes the left column; with the practice file it sits right under
+            // PRACTICE AND RUNS (the keys it guards), above PAINT, so it is on screen without scrolling
+            // (tester run 39: under PAINT it fell below the fold at 1080 and 1024).
             float ly = y;
-            for (int i = 0; i < left.Length; i++) ly = DrawKeyGroup(0f, ly, colW, left[i], map);
-            ly = DrawHoldGroup(0f, ly, colW, map);
+            bool held = false;
+            for (int i = 0; i < left.Length; i++)
+            {
+                if (_kPractice && left[i] == KeyPage.Paint) { ly = DrawHoldGroup(0f, ly, colW, map); held = true; }
+                ly = DrawKeyGroup(0f, ly, colW, left[i], map);
+            }
+            if (!held) ly = DrawHoldGroup(0f, ly, colW, map);
             float rx = two ? colW + ColGap : 0f, ry = two ? y : ly;
             for (int i = 0; i < right.Length; i++) ry = DrawKeyGroup(rx, ry, colW, right[i], map);
             return Mathf.Max(ly, ry);

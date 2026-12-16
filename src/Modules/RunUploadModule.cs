@@ -6,6 +6,7 @@ using System.Text;
 using BepInEx.Configuration;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
+using ForestOverlay.Game;
 using UnityEngine;
 
 namespace ForestOverlay.Modules
@@ -126,8 +127,32 @@ namespace ForestOverlay.Modules
                 _enabled.Value = merged;
                 _attemptsOn.Value = merged;
                 _state = merged ? "on" : "off";
-                if (ctx.Notice != null) ctx.Notice.Show("Sending my runs is off: runs and attempts are one switch now (Settings > General).", 10f);
+                // Shown once the title screen is up (TickMergeNotice): from here it ran out
+                // during the game's first load, unseen (tester run 39).
+                _mergeNotice = MergeNoticePending;
             }
+        }
+
+        // --- the merge notice: on the title screen, not during the first load ---
+        private const float MergeNoticeDelay = 2f;
+        private const int MergeNoticePending = 1, MergeNoticeWaiting = 2, MergeNoticeDone = 0;
+        private int _mergeNotice;
+        private float _mergeNoticeAt;
+
+        private void TickMergeNotice()
+        {
+            if (_mergeNotice == MergeNoticeDone) return;
+            if (_mergeNotice == MergeNoticePending)
+            {
+                if (!PlayerRef.AtTitleScreen) return;
+                _mergeNotice = MergeNoticeWaiting;
+                _mergeNoticeAt = Time.unscaledTime + MergeNoticeDelay;   // past the scene's own first frames
+                return;
+            }
+            if (Time.unscaledTime < _mergeNoticeAt) return;
+            _mergeNotice = MergeNoticeDone;
+            if (Ctx.Notice != null) Ctx.Notice.Show("Sending my runs is off: runs and attempts are one switch now (Settings > General).", 10f);
+            Ctx.Log.LogInfo("Upload: the one-switch notice is on screen.");
         }
 
         // --- queueing ---------------------------------------------------------
@@ -333,6 +358,7 @@ namespace ForestOverlay.Modules
 
         public override void Tick()
         {
+            TickMergeNotice();
             TickAttempts();
             TickHold();
             TickMove();

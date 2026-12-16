@@ -530,7 +530,7 @@ namespace ForestOverlay.Game
                 Version++;
                 if (report && _log != null)
                     _log.LogInfo("Game controls: " + applied + " extra binding" + (applied == 1 ? "" : "s") + " applied" +
-                                 (failed > 0 ? " (" + failed + " not: see Settings > Game controls)" : "") + ".");
+                                 (failed > 0 ? " (" + failed + " not: see Settings > Key remaps)" : "") + ".");
             }
             finally { _busy = false; }
         }

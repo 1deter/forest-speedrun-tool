@@ -11,13 +11,13 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
 
     /// The pages under the tab row; the practice file's appear only when
-    /// their part is registered. GAME CONTROLS (the extra bindings) holds the
-    /// mock's KEY REMAPS place until T-0589 ships key-to-key remaps.
+    /// their part is registered. KEY REMAPS holds the extra game bindings (an
+    /// input to a game action) in the mock's look until T-0589 ships key-to-key remaps.
     public static class SettingsPages
     {
         public const int Keys = 0, Controls = 1, General = 2, Performance = 3, Loads = 4, Paint = 5;
 
-        public static readonly string[] Titles = { "KEYS", "GAME CONTROLS", "GENERAL", "PERFORMANCE", "LOADS", "PAINT" };
+        public static readonly string[] Titles = { "KEYS", "KEY REMAPS", "GENERAL", "PERFORMANCE", "LOADS", "PAINT" };
     }
 
     /// Settings > KEYS: the runner's keys in groups, two columns.

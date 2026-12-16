@@ -26,15 +26,14 @@ namespace ForestOverlay.Modules
         public override string Id { get { return "gamecontrols"; } }
         public override string DisplayName { get { return "Game controls"; } }
 
-        private const float RowH = 22f;
-        private const int PickRows = 8;
-
         private sealed class Row
         {
             public ExtraBinding B;
             public KeyCode Key;              // the input as a KeyCode (None for the wheel): the hotkey clash
             public HotkeyMap.Binding Clash;  // the overlay hotkey on it when the note was built
-            public readonly GUIContent Text = new GUIContent("");
+            public readonly GUIContent Text = new GUIContent("");   // "Jump = Mouse 4": the log's words
+            public readonly GUIContent In = new GUIContent("");     // the row: MOUSE 4 -> JUMP
+            public readonly GUIContent Act = new GUIContent("");
             public readonly GUIContent Note = new GUIContent("");
         }
 
@@ -43,6 +42,7 @@ namespace ForestOverlay.Modules
             public ExtraBindingMaps.ActionInfo A;
             public bool Negative;
             public GUIContent Label;
+            public GUIContent Upper;   // the picker's row
             public string Search;   // lower case: label and name
         }
 
@@ -59,11 +59,9 @@ namespace ForestOverlay.Modules
         private int _picksFor = -1;
         private bool _picking;
         private string _filter = "", _filterShown;
-        private Vector2 _pickScroll;
         private Pick _armed;
         private int _armedFrame, _eatFrame = -10, _drawnFrame = -10;
         private bool _eatClick;
-        private readonly GUIContent _prompt = new GUIContent("");
         private readonly GUIContent _status = new GUIContent("");
         private readonly GUIContent _waiting = new GUIContent("");
         private GUIStyle _failStyle;   // _waiting in the warning colour when set-up failed
@@ -71,15 +69,21 @@ namespace ForestOverlay.Modules
 
         private static KeyCode[] _keys;   // every keyboard KeyCode, polled while capturing
 
-        private static readonly GUIContent Intro = new GUIContent(
-            "Put one of the game's actions on one more key, mouse button or wheel direction, e.g. jump on the wheel. " +
-            "The game's own keys keep working and its Controls menu does not change. Allowed in runs.");
-        private static readonly GUIContent NoneText = new GUIContent("No extra bindings yet.");
-        private static readonly GUIContent AddText = new GUIContent("Add a binding");
-        private static readonly GUIContent RemoveText = new GUIContent("Remove");
-        private static readonly GUIContent CancelText = new GUIContent("Cancel");
-        private static readonly GUIContent PickText = new GUIContent("Pick the game action (type to narrow the list):");
-        private static readonly GUIContent NoMatchText = new GUIContent("No action matches.");
+        // Settings > KEY REMAPS (mock docs/mocks/T-0712-settings.html rev 5a, KEY REMAPS and REMAPS: ADDING):
+        // no intro, a row per binding (the input, an arrow, the game action) with an x, then a + row with a
+        // line under it. Adding: the + row turns yellow and the typed letters narrow the game's actions
+        // listed under it; a picked action waits, yellow, for the press. Esc leaves either step.
+        private const float RowH = 28f, SlotW = 24f;
+        private const int ListRows = 8;
+        private const int MRowSize = 13;
+        private static readonly GUIContent ArrowText = new GUIContent("\u2192");
+        private static readonly GUIContent PlusText = new GUIContent("+");
+        private static readonly GUIContent DotsText = new GUIContent("...");
+        private static readonly GUIContent NoMatchText = new GUIContent("NO ACTION MATCHES");
+        private readonly GUIContent _filterShownText = new GUIContent("");
+        private readonly GUIContent _moreText = new GUIContent("");
+        private int _moreFor = -1;
+        private readonly GUIContent _armedText = new GUIContent("");
 
         public override void Initialise(ModuleContext ctx)
         {
@@ -87,7 +91,7 @@ namespace ForestOverlay.Modules
             _cfg = ctx.Config.Bind("Game controls", "Bindings", "",
                 "Extra game bindings, beside the game's own: Action=Input, separated by commas, e.g. " +
                 "Jump=WheelUp, Crouch=Mouse3, Vertical-=K. Action is the game's action name (a - picks an axis's " +
-                "negative side); Input is a key name, Mouse0..Mouse6, WheelUp or WheelDown. Set them in Settings > Game controls.");
+                "negative side); Input is a key name, Mouse0..Mouse6, WheelUp or WheelDown. Set them in Settings > Key remaps.");
             Load();
             _cfg.SettingChanged += OnConfigChanged;
         }
@@ -158,6 +162,11 @@ namespace ForestOverlay.Modules
             if (_eatClick && Time.frameCount > _eatFrame + 1 && !Input.GetKey(KeyCode.Mouse0) && !Input.GetKey(KeyCode.Mouse1))
                 _eatClick = false;
 
+            if (_picking)
+            {
+                if (!shown) _picking = false;
+                else Host.Hotkeys.HoldTyping();   // no hotkey fires on a typed letter
+            }
             if (!shown) return;
             if (_rowsVersion != ExtraBindingMaps.Version) _rowsDirty = true;
             if (!_rowsDirty && Time.frameCount % 30 == 0)
@@ -221,6 +230,7 @@ namespace ForestOverlay.Modules
         {
             Event e = Event.current;
             if (e == null) return;
+            if (_picking && e.type == EventType.KeyDown) { FilterKey(e); return; }
             bool capturing = _armed != null || Time.frameCount == _eatFrame;
             if (capturing && (e.type == EventType.ScrollWheel || e.type == EventType.KeyDown)) e.Use();
             if (_eatClick && (e.type == EventType.MouseDown || e.type == EventType.MouseUp || e.type == EventType.MouseDrag))
@@ -230,13 +240,46 @@ namespace ForestOverlay.Modules
             }
         }
 
+        // The filter is typed in place (no text box): letters narrow, Backspace takes one back,
+        // Enter picks the first match, Esc leaves.
+        private void FilterKey(Event e)
+        {
+            e.Use();
+            if (e.keyCode == KeyCode.Escape) { CancelAdd(); return; }
+            if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter)
+            {
+                if (_filterShown != null && _shown.Count > 0) Arm(_picks[_shown[0]]);
+                return;
+            }
+            if (e.keyCode == KeyCode.Backspace)
+            {
+                if (_filter.Length > 0) _filter = _filter.Substring(0, _filter.Length - 1);
+                return;
+            }
+            char c = e.character;
+            if (c >= ' ' && c != '\u007f' && _filter.Length < 30) _filter += c;
+        }
+
+        /// Adding a binding is under way (Esc's first level in Settings).
+        public bool AddOpen { get { return _picking || _armed != null; } }
+
+        /// Esc: leaves the action list or the wait for the press.
+        public void CancelAdd()
+        {
+            if (_armed != null) Disarm();
+            else if (!_picking) return;
+            _picking = false;
+            _status.text = "";
+            Ctx.Log.LogInfo("Game controls: adding cancelled.");
+        }
+
         private void Arm(Pick p)
         {
             _armed = p;
             _armedFrame = Time.frameCount;
             _picking = false;
             GUIUtility.keyboardControl = 0;   // the filter field gives the keys back
-            _prompt.text = p.A.LabelFor(p.Negative) + ": press a key, click a mouse button or scroll the wheel. Esc cancels.";
+            _armedText.text = p.A.LabelFor(p.Negative).ToUpperInvariant();
             _status.text = "";
         }
 
@@ -354,6 +397,8 @@ namespace ForestOverlay.Modules
                 ExtraBindingMaps.ActionInfo a = ExtraBindingMaps.Find(b.Action);
                 string action = a != null ? a.LabelFor(b.Negative) : b.Action + (b.Negative ? " -" : "");
                 r.Text.text = action + " = " + ExtraBindings.InputLabel(b.Input);
+                r.In.text = ExtraBindings.InputLabel(b.Input).ToUpperInvariant();
+                r.Act.text = action.ToUpperInvariant();
                 string where = ExtraBindingMaps.Where(b);
                 string note = where != null && where.StartsWith("not ", StringComparison.Ordinal) ? where : "";
                 string clash = ClashNote(b, r.Key);
@@ -390,6 +435,7 @@ namespace ForestOverlay.Modules
             string shown = string.Equals(label, a.Name, StringComparison.OrdinalIgnoreCase)
                 ? label : label + "  (" + a.Name + (a.Axis ? (negative ? " -" : " +") : "") + ")";
             p.Label = new GUIContent(shown);
+            p.Upper = new GUIContent(shown.ToUpperInvariant());
             p.Search = shown.ToLowerInvariant();
             _picks.Add(p);
         }
@@ -401,51 +447,77 @@ namespace ForestOverlay.Modules
             string f = (_filter ?? "").Trim().ToLowerInvariant();
             for (int i = 0; i < _picks.Count; i++)
                 if (f.Length == 0 || _picks[i].Search.IndexOf(f, StringComparison.Ordinal) >= 0) _shown.Add(i);
-            _pickScroll = Vector2.zero;
         }
 
-        // --- Settings > Game controls -------------------------------------------------------------
+        // --- Settings > Key remaps -------------------------------------------------------------
 
-        /// The fold's contents at (x, y), width w; returns the y under them.
+        /// The page's contents at (x, y), width w; returns the y under them.
         public float DrawSettings(float x, float y, float w)
         {
             _drawnFrame = Time.frameCount;
-            y += UiText.DrawDim(x, y, w, Intro) + 6f;
-            if (_waiting.text.Length > 0) y += DrawWaiting(x, y, w) + 4f;
+            if (_waiting.text.Length > 0) y += DrawWaiting(x, y, w) + 8f;
 
             int remove = -1;
             int n = Mathf.Min(_rows.Count, _list.Count);
-            if (n == 0) y += UiText.DrawDim(x, y, w, NoneText) + 4f;
             for (int i = 0; i < n; i++)
             {
                 Row r = _rows[i];
-                float h = Mathf.Max(RowH, UiText.Draw(x, y + 1f, w - 90f, r.Text));
-                if (WinPx.Button(new Rect(x + w - 80f, y, 80f, RowH), RemoveText)) remove = i;
-                y += h + 2f;
-                if (r.Note.text.Length > 0) y += UiText.DrawDim(x + 12f, y, w - 12f, r.Note) + 2f;
+                MenuRows.RowLine(x, y, w);
+                DrawPair(x, y, w - SlotW - 8f, r.In, r.Act, MenuRows.White, MenuRows.White);
+                Rect slot = new Rect(x + w - SlotW, y, SlotW, RowH);
+                bool sh = MenuRows.Hot(slot) && !AddOpen;
+                Icons.Draw(IconKind.Cross, slot.center.x, slot.center.y, 12f, sh ? MenuRows.Hover : MenuRows.Grey);
+                if (!AddOpen && MenuRows.Click(slot)) remove = i;
+                y += RowH;
+                if (r.Note.text.Length > 0) y += UiText.DrawDim(x, y + 2f, w, r.Note) + 6f;
             }
             if (remove >= 0) Remove(remove);
-            y += 6f;
 
+            // the + row (or the adding row in its place), with a line above and under it
+            MenuRows.RowLine(x, y, w);
+            Rect add = new Rect(x, y, w, RowH);
             if (_armed != null)
             {
-                y += UiText.Draw(x, y, w, _prompt, UiKit.HintStyle) + 4f;
+                DrawPair(x, y, w, DotsText, _armedText, MenuRows.Yellow, MenuRows.Yellow);
             }
-            else if (!_picking)
+            else if (_picking)
             {
-                if (WinPx.Button(new Rect(x, y, 140f, 24f), AddText))
+                if (_filterShownText.text != _filter) _filterShownText.text = _filter;
+                float fw = MenuRows.Width(_filterShownText, MRowSize, true);
+                MenuRows.Text(new Rect(x, y, w, RowH), _filterShownText, MRowSize, TextAnchor.MiddleLeft, MenuRows.Yellow, true);
+                MenuRows.Fill(new Rect(x + fw + 2f, y + 6f, 2f, RowH - 12f), MenuRows.Yellow);   // the caret
+            }
+            else
+            {
+                bool hot = MenuRows.Hot(add);
+                MenuRows.Text(add, PlusText, 22, TextAnchor.MiddleCenter, hot ? MenuRows.Hover : MenuRows.White, false);
+                if (MenuRows.Click(add))
                 {
                     _picking = true;
                     _filter = "";
                     _filterShown = null;
                     _status.text = "";
+                    Ctx.Log.LogInfo("Game controls: adding - pick the game action.");
                 }
-                y += 28f;
             }
-            else y = DrawPicker(x, y, w);
+            y += RowH;
+            MenuRows.RowLine(x, y, w);
 
-            if (_status.text.Length > 0) y += UiText.Draw(x, y, w, _status) + 4f;
+            if (_picking) y = DrawPicker(x, y, w);
+            if (_status.text.Length > 0) y += UiText.DrawDim(x, y + 6f, w, _status) + 10f;
             return y;
+        }
+
+        // "MOUSE 4 -> JUMP" at (x, y): the input, a grey arrow, the action. Returns the drawn width.
+        private float DrawPair(float x, float y, float w, GUIContent input, GUIContent action, Color a, Color b)
+        {
+            float iw = MenuRows.Width(input, MRowSize, true);
+            MenuRows.Text(new Rect(x, y, iw + 2f, RowH), input, MRowSize, TextAnchor.MiddleLeft, a, true);
+            float ax = x + iw + 12f;
+            MenuRows.Text(new Rect(ax, y, 20f, RowH), ArrowText, MRowSize, TextAnchor.MiddleCenter, MenuRows.Grey, false);
+            float tx = ax + 32f;
+            MenuRows.Text(new Rect(tx, y, Mathf.Max(0f, x + w - tx), RowH), action, MRowSize, TextAnchor.MiddleLeft, b, true);
+            return tx - x;
         }
 
         private float DrawWaiting(float x, float y, float w)
@@ -456,33 +528,36 @@ namespace ForestOverlay.Modules
             return UiText.Draw(x, y, w, _waiting, _failStyle);
         }
 
+        // The game's actions that match the typed letters, a row each; the first ListRows, then how many more.
         private float DrawPicker(float x, float y, float w)
         {
-            y += UiText.Draw(x, y, w, PickText) + 2f;
-            _filter = WinPx.TextField(new Rect(x, y, Mathf.Min(w - 90f, 260f), 22f), _filter ?? "");
-            if (WinPx.Button(new Rect(x + w - 80f, y, 80f, 22f), CancelText)) { _picking = false; return y + 28f; }
-            y += 28f;
-
-            if (_picks.Count == 0) return y + (_waiting.text.Length > 0 ? DrawWaiting(x, y, w) : UiText.Draw(x, y, w, NoMatchText)) + 4f;
-            if (_filterShown == null) return y + PickRows * RowH + 6f;   // the list is built on the next Tick
-            if (_shown.Count == 0) return y + UiText.DrawDim(x, y, w, NoMatchText) + 4f;
-
-            // Virtualised: only the rows in view are drawn.
-            float listH = Mathf.Min(PickRows, _shown.Count) * RowH;
-            Rect view = new Rect(x, y, w, listH);
-            Rect content = new Rect(0f, 0f, w - 20f, _shown.Count * RowH);
-            _pickScroll = WinPx.BeginScrollView(view, _pickScroll, content);
-            int first = Mathf.Max(0, (int)(_pickScroll.y / RowH) - 1);
-            int last = Mathf.Min(_shown.Count - 1, first + PickRows + 2);
+            if (_picks.Count == 0) return y;   // the waiting line above says why
+            if (_filterShown == null) return y + RowH;   // the list is built on the next Tick
+            if (_shown.Count == 0)
+            {
+                MenuRows.Text(new Rect(x, y, w, RowH), NoMatchText, MRowSize, TextAnchor.MiddleLeft, MenuRows.Grey, false);
+                return y + RowH;
+            }
+            int count = Mathf.Min(_shown.Count, ListRows);
             Pick chosen = null;
-            for (int i = first; i <= last; i++)
+            for (int i = 0; i < count; i++)
             {
                 Pick p = _picks[_shown[i]];
-                if (WinPx.Button(new Rect(0f, i * RowH, content.width, RowH - 2f), p.Label)) chosen = p;
+                Rect r = new Rect(x, y, w, RowH);
+                bool hot = MenuRows.Hot(r);
+                MenuRows.Text(new Rect(x + 16f, y, w - 16f, RowH), p.Upper, MRowSize, TextAnchor.MiddleLeft, hot ? MenuRows.Hover : MenuRows.Dim, false);
+                if (MenuRows.Click(r)) chosen = p;
+                y += RowH;
             }
-            WinPx.EndScrollView();
+            int more = _shown.Count - count;
+            if (more > 0)
+            {
+                if (_moreFor != more) { _moreFor = more; _moreText.text = "+" + more; }
+                MenuRows.Text(new Rect(x + 16f, y, w - 16f, RowH), _moreText, MRowSize, TextAnchor.MiddleLeft, MenuRows.Grey, false);
+                y += RowH;
+            }
             if (chosen != null) Arm(chosen);
-            return y + listH + 6f;
+            return y;
         }
     }
 }
