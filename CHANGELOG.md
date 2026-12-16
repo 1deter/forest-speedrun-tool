@@ -9,6 +9,11 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.471 - 2026-12-16
+
+- Changed: Deaths is a page of Settings: pick what a death does, and the rows that do not apply to your pick are greyed.
+- Fixed: The held missing list for 100% keeps clear of the splits panel on smaller screens.
+
 ## v0.24.470 - 2026-12-16
 
 - New: Edit HUD is a list at the left: pick the timer, the finish screen, inputs or values and change them while you watch.
