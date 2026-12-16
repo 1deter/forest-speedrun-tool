@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-281 prefixes from 1286 log calls.
+282 prefixes from 1287 log calls.
 
 ## `ActionRecorder`
 
@@ -830,6 +830,13 @@ Meaning: Holding the player's body still during the restart hold (kinematic, no 
 Written by PlayerTeleport.cs; warning.
 
 - warning `Holding the body failed: <ex.Message>`
+
+## `Hotkeys`
+
+Meaning: At startup a bind still on a default that changed (T-0783: zone editor undo / remove / turn, replay 1 s / 5 s steps) was moved to its new default, once per bind; a bind changed by hand is never moved.
+Written by HotkeyMap.cs; info.
+
+- info `Hotkeys: <b.Id> moved from the old default <old> to the new default <..>.`
 
 ## `HUD column moved to`
 

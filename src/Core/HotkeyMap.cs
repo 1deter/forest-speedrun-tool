@@ -215,9 +215,33 @@ namespace ForestOverlay.Core
                 // A string since T-0777: a KeyCode written before ("F2") reads as a single key.
                 b.Entry = _config.Bind("Hotkeys", id, Text(b.DefaultHeld, defaultKey),
                     description + " (a key, or a held key + a key: LeftShift + Backslash)");
+                MigrateDefault(b);
             }
 
             _bindings.Add(b);
+        }
+
+        /// Where the migrated binds are logged (ModuleHost sets it; null: not logged).
+        public BepInEx.Logging.ManualLogSource Log;
+
+        // The binds already checked against an old default (Data/BindMigration, T-0783).
+        private ConfigEntry<string> _migrated;
+
+        // A stored bind still on its old default moves to the new one, once per bind.
+        private void MigrateDefault(Binding b)
+        {
+            string old = BindMigration.OldDefault(b.Id);
+            if (old == null) return;
+            if (_migrated == null)
+                _migrated = _config.Bind("Hotkeys", "migratedDefaults", "",
+                    "The binds already moved off a default that changed (one time each; a bind changed by hand is never moved).");
+            if (BindMigration.Done(_migrated.Value, b.Id)) return;
+            string stored = b.Entry.Value;
+            string now = BindMigration.Apply(stored, old, Text(b.DefaultHeld, b.Default), Code);
+            _migrated.Value = BindMigration.MarkDone(_migrated.Value, b.Id);
+            if (ReferenceEquals(now, stored)) return;
+            b.Entry.Value = now;
+            if (Log != null) Log.LogInfo("Hotkeys: " + b.Id + " moved from the old default " + old + " to the new default " + (b.Default == KeyCode.None ? "unbound" : now) + ".");
         }
 
         /// A key that throws an attempt away (T-0516): held past the

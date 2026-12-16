@@ -257,7 +257,7 @@ namespace ForestOverlay.Modules
             Func<int, int, bool> held = GameActions.ReplayHeld;
             if (held == null || Ctx.Replay == null || !Ctx.Replay.On) { _replayCells = false; return false; }
             GameActions.Ensure(Ctx.Log);
-            if (!GameActions.Ready) return false;
+            if (!GameActions.Ready) { _replayCells = false; return false; }
             Func<int, int, bool> pressed = GameActions.ReplayPressed;
             for (int i = 0; i < _cells.Count; i++)
             {
