@@ -65,7 +65,9 @@ namespace ForestOverlay.Modules
         private string _eventLine = "";
         private float _tabW;
         private float _tabH;
-        private Vector2 _scroll;
+        // The attempts scroll by whole rows with the flat bar (T-0775).
+        private int _attemptFirst;
+        private const int AttemptBarId = 0x5e7a;
         private Vector2 _pageScroll;
         private float _pageH;
         private GUIStyle _rowStyle;
@@ -785,18 +787,17 @@ namespace ForestOverlay.Modules
         {
             const float rowH = 20f;
 
-            Rect content = new Rect(0, 0, listRect.width - 20f, _timer.Attempts.Count * rowH + 4f);
-            _scroll = WinPx.BeginScrollView(listRect, _scroll, content);
-
+            // Whole rows only: one per wheel step, none cut at either edge.
             int rows = Mathf.Min(_timer.Attempts.Count, _attemptRows.Count);
-            for (int i = 0; i < rows; i++)
-            {
-                float y = i * rowH;
-                if (y + rowH < _scroll.y || y > _scroll.y + listRect.height) continue;
-                WinPx.Label(new Rect(4, y, content.width - 8, rowH), _attemptRows[i], _rowStyle);
-            }
-
-            WinPx.EndScrollView();
+            int vis = Mathf.Max(1, (int)(listRect.height / rowH));
+            bool scrolls = rows > vis;
+            _attemptFirst = RowScroll.Clamp(_attemptFirst, rows, vis);
+            if (scrolls)
+                _attemptFirst = FlatBar.Draw(AttemptBarId, new Rect(listRect.xMax - FlatBar.Width, listRect.y, FlatBar.Width, vis * rowH),
+                                             listRect, rows, vis, _attemptFirst);
+            float cw = listRect.width - (scrolls ? FlatBar.Width + 6f : 0f);
+            for (int k = 0; k < vis && _attemptFirst + k < rows; k++)
+                WinPx.Label(new Rect(listRect.x + 4f, listRect.y + k * rowH, cw - 8f, rowH), _attemptRows[_attemptFirst + k], _rowStyle);
 
             if (_timer.Attempts.Count == 0)
                 UiText.Draw(listRect.x + 4, listRect.y + 4, listRect.width - 8, _emptyListText);

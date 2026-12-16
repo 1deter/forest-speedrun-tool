@@ -107,7 +107,9 @@ namespace ForestOverlay.Modules
 
         private float _tabW;
         private float _tabH;
-        private Vector2 _listScroll;
+        // The spot list scrolls by whole rows, its group's header sticking at the top (T-0775).
+        private int _listFirst;
+        private const int ListBarId = 0x5e79;
         private Vector2 _editScroll;
         private float _editHeight = 700f;
 
@@ -1341,19 +1343,31 @@ namespace ForestOverlay.Modules
         {
             WinPx.Box(area, GUIContent.none);
 
-            Rect content = new Rect(0, 0, area.width - 20f, _rows.Count * RowHeight + 4f);
-            _listScroll = WinPx.BeginScrollView(area, _listScroll, content);
+            // Whole rows only: one per wheel step, none cut at either edge; the flat bar at the right.
+            int total = Mathf.Min(_rows.Count, _rowLabels.Count);
+            float top = area.y + 2f;
+            int vis = Mathf.Max(1, (int)((area.height - 4f) / RowHeight));
+            bool scrolls = total > vis;
+            _listFirst = RowScroll.Clamp(_listFirst, total, vis);
+            if (scrolls)
+                _listFirst = FlatBar.Draw(ListBarId, new Rect(area.xMax - 2f - FlatBar.Width, top, FlatBar.Width, vis * RowHeight),
+                                          area, total, vis, _listFirst);
+            Rect content = new Rect(area.x, 0f, area.width - (scrolls ? FlatBar.Width + 8f : 4f), 0f);
+            // The header of the group at the top stays there while its group is in view.
+            int stuck = -1;
+            if (scrolls && _listFirst > 0 && _listFirst < total && !_rows[_listFirst].IsHeader)
+                for (int h = _listFirst - 1; h >= 0; h--) if (_rows[h].IsHeader) { stuck = h; break; }
 
-            for (int i = 0; i < _rows.Count; i++)
+            for (int k = 0; k < vis; k++)
             {
-                if (i >= _rowLabels.Count) break;
+                int i = k == 0 && stuck >= 0 ? stuck : _listFirst + k;
+                if (i >= total) break;
 
-                float rowY = 2f + i * RowHeight;
-                if (rowY + RowHeight < _listScroll.y || rowY > _listScroll.y + area.height) continue;
+                float rowY = top + k * RowHeight;
 
                 if (_rows[i].IsHeader)
                 {
-                    if (WinPx.Button(new Rect(2f, rowY, content.width - 4f, RowHeight - 2f),
+                    if (WinPx.Button(new Rect(content.x + 2f, rowY, content.width - 4f, RowHeight - 2f),
                                    _rowLabels[i], _headerStyle))
                     {
                         ToggleCategory(_rows[i].Category);
@@ -1363,7 +1377,7 @@ namespace ForestOverlay.Modules
                 }
 
                 Segment entry = _rows[i].Entry;
-                Rect r = new Rect(2f, rowY, content.width - 52f, RowHeight - 2f);
+                Rect r = new Rect(content.x + 2f, rowY, content.width - 52f, RowHeight - 2f);
                 bool isSelected = ReferenceEquals(entry, _selected);
 
                 // A click on the selected row too closes the Import view: an
@@ -1380,7 +1394,7 @@ namespace ForestOverlay.Modules
                 }
 
                 GUI.enabled = entry.HasSpawn;
-                if (WinPx.Button(new Rect(content.width - 48f, rowY, 44f, RowHeight - 2f), "Go"))
+                if (WinPx.Button(new Rect(content.x + content.width - 48f, rowY, 44f, RowHeight - 2f), "Go"))
                 {
                     // Go selects its row too (author, 2026-10-10, T-0271): the
                     // strip, F7 and the HUD's Spot then name the same spot.
@@ -1390,8 +1404,6 @@ namespace ForestOverlay.Modules
                 }
                 GUI.enabled = true;
             }
-
-            WinPx.EndScrollView();
 
             if (_entryCount == 0)
             {
