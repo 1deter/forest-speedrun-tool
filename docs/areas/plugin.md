@@ -224,7 +224,8 @@ module that owns it (T-0226). **Settings is pages** (T-0748, mock
 `docs/mocks/T-0712-settings.html` rev 5a; `Modules/SettingsModule.Pages`,
 `Core/MenuRows`, `Data/SettingsPages`): KEYS (two columns of groups,
 `KeyPage`: a changed key yellow with a reset mark, a waiting row yellow,
-clashing rows red; HOLD TO RESTART OR ABORT as slider + typed number,
+clashing rows red; a key held while the next is pressed binds the pair,
+`Shift + \`, the row showing `Shift + ...` while it waits, T-0777; HOLD TO RESTART OR ABORT as slider + typed number,
 `HoldNumbers`; with the practice file it sits above PAINT so it is on
 screen), KEY REMAPS (the extra bindings in the remap look: INPUT -> ACTION
 rows with an x, a + row; the action list is typed to narrow, in place;
@@ -281,6 +282,18 @@ Hold to restart (T-0516): past 30 s into a timed attempt, F7 (both uses) and `[`
 All keys are rebindable in **Settings** (the developer keys in
 **Developer > Keys**, Dev build), or in
 `BepInEx/config/com.deter.forestoverlay.cfg`.
+
+A bind may carry a held key (T-0777): any key held while another is pressed
+binds the pair (`Shift + \`; Shift, Ctrl, Alt, Cmd, Windows match either
+side). A pair fires only while its held key is down, and a single key on the
+same key does not fire then (the pair wins). The `[Hotkeys]` entries are text
+since T-0777: `F2` or `LeftShift + Backslash` (the KeyCode values written
+before read as single keys; text that is not a key falls back to the
+default). A key a module reads itself goes through `HotkeyMap.IsHeld` /
+`IsPressed`, its label through `Binding.Name`. Code: `Data/KeyChord` (the
+text, the name, the match; `KeyCapture`, the rebind's first key waits until a
+second comes or it is let go; tested), `Core/HotkeyMap`,
+`Modules/SettingsModule` (`CaptureKey`).
 
 ## What works
 

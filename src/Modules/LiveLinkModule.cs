@@ -132,15 +132,14 @@ namespace ForestOverlay.Modules
         private bool _typing;
         private HotkeyMap.Binding _clickKey;
         private const float HintH = 18f;
-        private KeyCode _hintKey = KeyCode.None;
+        private string _hintKey;   // the bind's name the hint was built for (by reference)
         private GUIContent _hint;
 
         private bool ClickKeyHeld
         {
             get
             {
-                HotkeyMap.Binding k = _clickKey;
-                return k != null && k.Key != KeyCode.None && Input.GetKey(k.Key);
+                return Host.Hotkeys.IsHeld(_clickKey);   // a pair only with its held key (T-0777)
             }
         }
         private bool _replyMode, _focusReply;
@@ -598,13 +597,13 @@ namespace ForestOverlay.Modules
             y += rowH;
 
             // How to click: the bound key's name (nothing when it is unbound).
-            KeyCode hk = _clickKey != null ? _clickKey.Key : KeyCode.None;
-            if (hk != KeyCode.None)
+            string hk = _clickKey != null ? _clickKey.Name : "";
+            if (hk.Length > 0)
             {
-                if (_hint == null || _hintKey != hk)
+                if (_hint == null || !ReferenceEquals(_hintKey, hk))
                 {
                     _hintKey = hk;
-                    _hint = new GUIContent("Hold " + HotkeyMap.KeyName(hk) + " to click");
+                    _hint = new GUIContent("Hold " + hk + " to click");
                 }
                 CrispText.Label(new Rect(box.x + StepsPad, y, inner, HintH), _hint, _stepStyle);
             }

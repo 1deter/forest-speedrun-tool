@@ -380,7 +380,7 @@ namespace ForestOverlay.Modules
             {
                 // The tab rows above already open every tab; the search key is this menu.
                 if (keys[i].Id.StartsWith("tab.") || keys[i].Id == "panel.main" || keys[i].Id == "panel.search") continue;
-                string keyName = keys[i].Key != KeyCode.None ? HotkeyMap.KeyName(keys[i].Key) : "";
+                string keyName = keys[i].Name;   // "" unbound, "Shift + \" a pair (T-0777)
                 string label = SearchLabels.KeyRow(keys[i].Description, keyName);
                 AddItem(label, label, SearchLabels.KindKey, keys[i], SearchLabels.KeyLine(keyName));
             }

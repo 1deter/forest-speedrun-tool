@@ -132,14 +132,15 @@ namespace ForestOverlay.Modules
         /// The mouse is the game's (no window, no game menu).
         private bool Aiming { get { return !Host.AnyPanelOpen() && !Cursor.visible; } }
 
-        private static bool Held(HotkeyMap.Binding b)
+        // A pair only with its held key (T-0777).
+        private bool Held(HotkeyMap.Binding b)
         {
-            return b != null && b.Key != KeyCode.None && Input.GetKey(b.Key);
+            return Host.Hotkeys.IsHeld(b);
         }
 
-        private static bool Pressed(HotkeyMap.Binding b)
+        private bool Pressed(HotkeyMap.Binding b)
         {
-            return b != null && b.Key != KeyCode.None && Input.GetKeyDown(b.Key);
+            return Host.Hotkeys.IsPressed(b);
         }
 
         private int Colour { get { return Mathf.Clamp(_colourCfg.Value, 0, Palette.Length - 1); } }
@@ -393,7 +394,7 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _where = new GUIContent("");
         private readonly GUIContent _sizeLabel = new GUIContent("");
         private readonly GUIContent _message = new GUIContent("");
-        private KeyCode _introPaint = (KeyCode)(-1), _introErase, _introUndo;
+        private string _introPaint, _introErase, _introUndo;   // the binds' names it was built for (by reference)
         private string _whereId = "\u0001";
         private int _whereCount = -1;
         private float _sizeShown = -1f;
@@ -409,10 +410,10 @@ namespace ForestOverlay.Modules
 
         private void RefreshTexts()
         {
-            KeyCode p = _paintKey != null ? _paintKey.Key : KeyCode.None;
-            KeyCode e = _eraseKey != null ? _eraseKey.Key : KeyCode.None;
-            KeyCode u = _undoKey != null ? _undoKey.Key : KeyCode.None;
-            if (p != _introPaint || e != _introErase || u != _introUndo)
+            string p = _paintKey != null ? _paintKey.Name : "";
+            string e = _eraseKey != null ? _eraseKey.Name : "";
+            string u = _undoKey != null ? _undoKey.Name : "";
+            if (!ReferenceEquals(p, _introPaint) || !ReferenceEquals(e, _introErase) || !ReferenceEquals(u, _introUndo))
             {
                 _introPaint = p; _introErase = e; _introUndo = u;
                 _intro.text = "Paint on the world while you practise: hold " + KeyText(p) + " to paint where the crosshair points, hold " +
@@ -439,9 +440,9 @@ namespace ForestOverlay.Modules
             }
         }
 
-        private static string KeyText(KeyCode k)
+        private static string KeyText(string name)
         {
-            return k == KeyCode.None ? "(unbound)" : HotkeyMap.KeyName(k);
+            return name.Length == 0 ? "(unbound)" : name;
         }
 
         private static string SizeText(float metres)

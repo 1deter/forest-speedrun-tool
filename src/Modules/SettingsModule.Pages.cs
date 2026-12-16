@@ -328,7 +328,7 @@ namespace ForestOverlay.Modules
             bool changed = false;
             for (int i = 0; i < _kBind.Length; i++)
             {
-                int k = _kGroup[i] == KeyPage.None ? 0 : (int)_kBind[i].Key;
+                int k = _kGroup[i] == KeyPage.None ? 0 : KeyChord.ClashCode((int)_kBind[i].Held, (int)_kBind[i].Key);
                 if (k != _kKeys[i]) { _kKeys[i] = k; changed = true; }
             }
             if (changed) _kClash = KeyClash.Flags(_kKeys);
@@ -377,26 +377,27 @@ namespace ForestOverlay.Modules
                 MenuRows.RowLine(x, y, w);
                 bool waiting = map.AwaitingRebind == b;
                 bool clash = i < _kClash.Length && _kClash[i];
-                bool changed = b.Key != b.Default;
+                bool changed = !b.IsDefault;
                 Rect row = new Rect(x, y, w - SlotW, RowH);
                 Rect slot = new Rect(x + w - SlotW, y, SlotW, RowH);
                 bool hot = MenuRows.Hot(row);
                 Color label = waiting ? MenuRows.Yellow : clash ? MenuRows.Red : hot ? MenuRows.Hover : MenuRows.White;
                 Color key = waiting ? MenuRows.Yellow : clash ? MenuRows.Red : changed ? MenuRows.Yellow : hot ? MenuRows.Hover : MenuRows.White;
                 MenuRows.Text(new Rect(x, y, w - 140f, RowH), _kLabel[i], RowSize, TextAnchor.MiddleLeft, label, false);
-                Rect keyR = new Rect(x + w - SlotW - 160f, y, 152f, RowH);
-                if (waiting) MenuRows.Text(keyR, DotsText, RowSize, TextAnchor.MiddleRight, key, true);
+                // Right-aligned and wide enough for a pair ("Right Ctrl + Keypad Enter", T-0777).
+                Rect keyR = new Rect(x + w - SlotW - 260f, y, 252f, RowH);
+                if (waiting) MenuRows.Text(keyR, WaitLabel(DotsText), RowSize, TextAnchor.MiddleRight, key, true);
                 else if (b.Key == KeyCode.None) MenuRows.Fill(new Rect(keyR.xMax - 12f, y + RowH * 0.5f, 12f, MenuRows.Px), MenuRows.Grey);
-                else MenuRows.Text(keyR, KeyLabel(b.Key), RowSize, TextAnchor.MiddleRight, key, true);
+                else MenuRows.Text(keyR, KeyLabel(b), RowSize, TextAnchor.MiddleRight, key, true);
                 if (changed && !waiting)
                 {
                     bool sh = MenuRows.Hot(slot);
                     Icons.Draw(IconKind.Reset, slot.center.x + 2f, slot.center.y, 12f, sh ? MenuRows.Hover : MenuRows.Grey);
                     if (MenuRows.Click(slot))
                     {
-                        b.Key = b.Default;
+                        b.SetDefault();
                         if (map.AwaitingRebind != null) map.AwaitingRebind = null;
-                        Ctx.Log.LogInfo("Settings: key '" + b.Description + "' reset to " + HotkeyMap.KeyName(b.Default) + ".");
+                        Ctx.Log.LogInfo("Settings: key '" + b.Description + "' reset to " + DefaultName(b) + ".");
                     }
                 }
                 if (MenuRows.Click(row))

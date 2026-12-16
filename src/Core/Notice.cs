@@ -28,8 +28,8 @@ namespace ForestOverlay.Core
         private readonly NoticeStack _stack = new NoticeStack();
 
         /// The window key (F2, as bound): the cap of a notice that opens a
-        /// tab. Set once the host has its keys; None = no cap and no jump.
-        public Func<KeyCode> WindowKey;
+        /// tab. Set once the host has its keys; "" = no cap and no jump.
+        public Func<string> WindowKey;   // the window bind's name ("" unbound; "Shift + F2" a pair, T-0777)
 
         /// A sentence, drawn as it is, for `seconds` (no short form).
         public void Show(string text, float seconds)
@@ -133,7 +133,7 @@ namespace ForestOverlay.Core
         {
             get
             {
-                if (WindowKey == null || WindowKey() == KeyCode.None) return "";
+                if (WindowKey == null || WindowKey().Length == 0) return "";
                 return _stack.GoTab(Time.unscaledTime);
             }
         }

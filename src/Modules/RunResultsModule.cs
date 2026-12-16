@@ -116,7 +116,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent HideText = new GUIContent("HIDE");
         private static readonly GUIContent ScrollText = new GUIContent("SCROLL");
         private static readonly GUIContent WebText = new GUIContent("VIEW ON THE WEBSITE");
-        private KeyCode _hideFor = (KeyCode)(-1), _upFor = (KeyCode)(-1), _downFor = (KeyCode)(-1), _webFor = (KeyCode)(-1);
+        private string _hideFor, _upFor, _downFor, _webFor;   // the binds' names the caps show (by reference)
         private HotkeyMap.Binding _hideBinding, _upBinding, _downBinding, _webBinding;
 
         private GUIStyle _resTitleStyle, _resVsStyle, _resHeadStyle, _resTagGold, _resTagBad, _resTagPlain, _resHeading,
@@ -425,9 +425,10 @@ namespace ForestOverlay.Modules
             _resClickable = (main != null && main.PanelOpen) || MenuClose.PauseMenuOpen();
         }
 
-        private static bool Held(HotkeyMap.Binding b)
+        // A pair only with its held key (T-0777).
+        private bool Held(HotkeyMap.Binding b)
         {
-            return b != null && b.Key != KeyCode.None && Input.GetKey(b.Key);
+            return Host.Hotkeys.IsHeld(b);
         }
 
         // The footer's key caps, as runners say the keys (rebuilt on a rebind).
@@ -439,12 +440,13 @@ namespace ForestOverlay.Modules
             Cap(_webBinding, _webKey, ref _webFor);
         }
 
-        private static void Cap(HotkeyMap.Binding b, GUIContent c, ref KeyCode shownFor)
+        // A pair is one cap with its plus: "SHIFT + F3" (T-0777).
+        private static void Cap(HotkeyMap.Binding b, GUIContent c, ref string shownFor)
         {
-            KeyCode k = b != null ? b.Key : KeyCode.None;
-            if (k == shownFor) return;
+            string k = b != null ? b.Name : "";
+            if (ReferenceEquals(k, shownFor)) return;
             shownFor = k;
-            c.text = k == KeyCode.None ? "" : HotkeyMap.KeyName(k).ToUpperInvariant();
+            c.text = k.ToUpperInvariant();
         }
 
         // The receipt line follows the outbox (waiting, sent, refused).

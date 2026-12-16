@@ -36,7 +36,7 @@ namespace ForestOverlay.Core
         private int _forH = -1;
         private Font _font;
         private float _s = 1f;
-        private KeyCode _keyFor = KeyCode.None;
+        private string _keyFor = "";
         private string _keyName = "";
 
         // One per slot, matched to its entry by reference (the stack pools three).
@@ -154,8 +154,8 @@ namespace ForestOverlay.Core
 
         private string KeyName()
         {
-            KeyCode k = _notice.WindowKey != null ? _notice.WindowKey() : KeyCode.None;
-            if (k != _keyFor) { _keyFor = k; _keyName = k == KeyCode.None ? "" : HotkeyMap.KeyName(k).ToUpperInvariant(); }
+            string k = _notice.WindowKey != null ? _notice.WindowKey() : "";
+            if (!ReferenceEquals(k, _keyFor)) { _keyFor = k; _keyName = k.ToUpperInvariant(); }   // a pair: one cap with its plus
             return _keyName;
         }
 

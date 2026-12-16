@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using BepInEx.Configuration;
 using ForestOverlay.Data;
 using UnityEngine;
-using ForestOverlay.Data;
 
 namespace ForestOverlay.Core
 {
@@ -30,8 +29,13 @@ namespace ForestOverlay.Core
             public string Id;
             public string Description;
             public Action Action;
-            public ConfigEntry<KeyCode> Entry;
+            /// The bind's config text (Data/KeyChord): "F2", or "LeftShift + Backslash"
+            /// with a held key (T-0777). A string since T-0777; the KeyCode values
+            /// written before read as single keys.
+            public ConfigEntry<string> Entry;
             public KeyCode Default;
+            /// The default's held key (None: a single key).
+            public KeyCode DefaultHeld;
 
             /// Hold to restart (T-0516): set for a key that throws an
             /// attempt away. Past the settings' seconds into the attempt
@@ -42,11 +46,88 @@ namespace ForestOverlay.Core
             /// The ring is red (Abort run), else the accent yellow.
             public bool Red;
 
-            public KeyCode Key
+            // The parsed entry, redone only when its text changes (by reference).
+            private string _parsedFrom;
+            private KeyCode _key, _held;
+            private string _name = "";
+            private bool _parsed;
+
+            private void Sync()
             {
-                get { return Entry != null ? Entry.Value : Default; }
-                set { if (Entry != null) Entry.Value = value; }
+                if (Entry == null)
+                {
+                    if (_parsed) return;
+                    _parsed = true;
+                    _key = Default;
+                    _held = DefaultHeld;
+                    _name = Name(_held, _key);
+                    return;
+                }
+                string text = Entry.Value;
+                if (_parsed && ReferenceEquals(text, _parsedFrom)) return;
+                _parsed = true;
+                _parsedFrom = text;
+                if (!Parse(text, out _held, out _key)) { _held = DefaultHeld; _key = Default; }
+                _name = Name(_held, _key);
             }
+
+            /// The key that fires the bind (None: unbound).
+            public KeyCode Key { get { Sync(); return _key; } }
+
+            /// The key that must be down with it (None: a single key).
+            public KeyCode Held { get { Sync(); return _key == KeyCode.None ? KeyCode.None : _held; } }
+
+            /// As a runner reads it: "F2", "Shift + \"; "" when unbound. The same
+            /// string until the bind changes (callers cache by reference).
+            public string Name { get { Sync(); return _name; } }
+
+            public bool IsDefault { get { return Key == Default && Held == (Default == KeyCode.None ? KeyCode.None : DefaultHeld); } }
+
+            /// Binds the key, with a held key or None.
+            public void Set(KeyCode held, KeyCode key)
+            {
+                if (key == KeyCode.None) held = KeyCode.None;
+                if (Entry != null) Entry.Value = Text(held, key);
+                else { _parsed = true; _held = held; _key = key; _name = Name(held, key); }
+            }
+
+            public void SetDefault() { Set(DefaultHeld, Default); }
+        }
+
+        /// The config text of a bind (Data/KeyChord.Join).
+        public static string Text(KeyCode held, KeyCode key)
+        {
+            return KeyChord.Join(held == KeyCode.None ? "" : held.ToString(), key.ToString());
+        }
+
+        /// Reads a bind's config text; false when a name is not a key.
+        public static bool Parse(string text, out KeyCode held, out KeyCode key)
+        {
+            held = KeyCode.None;
+            key = KeyCode.None;
+            string h, k;
+            if (!KeyChord.Split(text, out h, out k)) return false;
+            if (k.Length == 0) return true;
+            if (!TryKey(k, out key)) return false;
+            if (h.Length > 0 && !TryKey(h, out held)) { key = KeyCode.None; return false; }
+            held = (KeyCode)KeyChord.HeldSide((int)held);
+            return true;
+        }
+
+        private static bool TryKey(string name, out KeyCode key)
+        {
+            key = KeyCode.None;
+            try { key = (KeyCode)Enum.Parse(typeof(KeyCode), name, true); }
+            catch (ArgumentException) { return false; }
+            catch (OverflowException) { return false; }
+            return Enum.IsDefined(typeof(KeyCode), key);
+        }
+
+        /// A bind as a runner reads it: "Shift + \"; "" when unbound (allocates: callers cache).
+        public static string Name(KeyCode held, KeyCode key)
+        {
+            if (key == KeyCode.None) return "";
+            return KeyChord.Name(held == KeyCode.None ? "" : held.ToString(), key.ToString());
         }
 
         private readonly List<Binding> _bindings = new List<Binding>();
@@ -114,15 +195,24 @@ namespace ForestOverlay.Core
 
         public void Add(string id, KeyCode defaultKey, string description, Action action)
         {
+            Add(id, KeyCode.None, defaultKey, description, action);
+        }
+
+        /// A bind whose default carries a held key (`defaultHeld` + `defaultKey`, T-0777).
+        public void Add(string id, KeyCode defaultHeld, KeyCode defaultKey, string description, Action action)
+        {
             Binding b = new Binding();
             b.Id = id;
             b.Description = description;
             b.Action = action;
             b.Default = defaultKey;
+            b.DefaultHeld = defaultKey == KeyCode.None ? KeyCode.None : defaultHeld;
 
             if (_config != null)
             {
-                b.Entry = _config.Bind("Hotkeys", id, defaultKey, description);
+                // A string since T-0777: a KeyCode written before ("F2") reads as a single key.
+                b.Entry = _config.Bind("Hotkeys", id, Text(b.DefaultHeld, defaultKey),
+                    description + " (a key, or a held key + a key: LeftShift + Backslash)");
             }
 
             _bindings.Add(b);
@@ -140,10 +230,58 @@ namespace ForestOverlay.Core
             b.Red = red;
         }
 
+        // Every bind's key and held key as ints for Data/KeyChord.Fires, refilled per check (no allocation
+        // once the arrays fit).
+        private int[] _keys = new int[0], _helds = new int[0];
+        private static readonly Func<int, bool> KeyDown = IsKeyDown;
+        private static bool IsKeyDown(int code) { return Input.GetKey((KeyCode)code); }
+
+        private void FillKeys()
+        {
+            int n = _bindings.Count;
+            if (_keys.Length != n) { _keys = new int[n]; _helds = new int[n]; }
+            for (int i = 0; i < n; i++)
+            {
+                _keys[i] = (int)_bindings[i].Key;
+                _helds[i] = (int)_bindings[i].Held;
+            }
+        }
+
+        // A pair only with its held key down; a single key not while a pair on it has its held key down.
+        private bool HeldFits(int i)
+        {
+            return KeyChord.Fires(i, _keys, _helds, _bindings.Count, KeyDown);
+        }
+
+        private bool HeldFits(Binding b)
+        {
+            int i = _bindings.IndexOf(b);
+            if (i < 0) return b.Held == KeyCode.None || KeyChord.HeldDown((int)b.Held, KeyDown);
+            FillKeys();
+            return HeldFits(i);
+        }
+
+        /// The bind is held down now: its key, with its held key for a pair; a single key
+        /// not while a pair on it is held (T-0777). For the keys a module reads itself
+        /// (paint, peek, the live session's click).
+        public bool IsHeld(Binding b)
+        {
+            if (b == null || b.Key == KeyCode.None || !Input.GetKey(b.Key)) return false;
+            return HeldFits(b);
+        }
+
+        /// The bind was pressed this frame (as IsHeld).
+        public bool IsPressed(Binding b)
+        {
+            if (b == null || b.Key == KeyCode.None || !Input.GetKeyDown(b.Key)) return false;
+            return HeldFits(b);
+        }
+
         /// Fires the bindings pressed this frame. `windowOpen`: an overlay window is
         /// open; `typing`: text is going into a box or a dropdown's filter line.
         /// Which keys fire then is Data/HotkeyGate (only the window's own keys
-        /// while it is open, no key that types while typing).
+        /// while it is open, no key that types while typing). A pair fires only with
+        /// its held key down, and wins over a single key on its key (Data/KeyChord).
         public void Dispatch(bool windowOpen, bool typing)
         {
             typing = typing || Time.frameCount - _typingFrame <= 1;
@@ -156,26 +294,30 @@ namespace ForestOverlay.Core
                 return;
             }
 
+            FillKeys();
             float dt = Time.unscaledDeltaTime;
             for (int i = 0; i < _bindings.Count; i++)
             {
                 Binding b = _bindings[i];
-                if (b.Key == KeyCode.None) { if (b.Hold != null) b.Hold.Cancel(); continue; }
-                if (b.Key == _swallowed) { if (b.Hold != null) b.Hold.Cancel(); continue; }
-                bool allowed = Data.HotkeyGate.Allows(b.Id, windowOpen, typing, Data.HotkeyGate.TypesText((int)b.Key));
+                KeyCode key = (KeyCode)_keys[i];
+                if (key == KeyCode.None) { if (b.Hold != null) b.Hold.Cancel(); continue; }
+                if (key == _swallowed) { if (b.Hold != null) b.Hold.Cancel(); continue; }
+                bool allowed = Data.HotkeyGate.Allows(b.Id, windowOpen, typing, Data.HotkeyGate.TypesText(_keys[i]));
                 if (b.Hold != null)
                 {
                     if (!allowed) { b.Hold.Cancel(); continue; }
-                    bool down = Input.GetKeyDown(b.Key);
+                    bool held = Input.GetKey(key) && HeldFits(i);
+                    bool down = held && Input.GetKeyDown(key);
                     b.Hold.AfterSeconds = HoldAfterNow;
                     b.Hold.HoldSeconds = HoldNow;
                     // The attempt's clock only when it decides (a key press).
                     double secs = down ? AttemptSeconds(b) : -1.0;
-                    if (b.Hold.Step(down, Input.GetKey(b.Key), secs, dt)) b.Action();
+                    if (b.Hold.Step(down, held, secs, dt)) b.Action();
                     continue;
                 }
-                if (!Input.GetKeyDown(b.Key)) continue;
+                if (!Input.GetKeyDown(key)) continue;
                 if (!allowed) continue;
+                if (!HeldFits(i)) continue;
                 b.Action();
             }
         }
@@ -209,8 +351,8 @@ namespace ForestOverlay.Core
             }
         }
 
-        /// Returns the binding that already uses this key, if any. Used to
-        /// warn about a clash rather than silently creating one.
+        /// Returns the binding that already uses this key (alone or as a pair's key),
+        /// if any. Used to warn about a clash rather than silently creating one.
         public Binding Conflict(KeyCode key, Binding ignoring)
         {
             if (key == KeyCode.None) return null;
@@ -219,6 +361,20 @@ namespace ForestOverlay.Core
             {
                 if (_bindings[i] == ignoring) continue;
                 if (_bindings[i].Key == key) return _bindings[i];
+            }
+            return null;
+        }
+
+        /// The binding on exactly this bind (the same held key, either side, and key), if any.
+        public Binding Conflict(KeyCode held, KeyCode key, Binding ignoring)
+        {
+            if (key == KeyCode.None) return null;
+            int code = KeyChord.ClashCode((int)held, (int)key);
+            for (int i = 0; i < _bindings.Count; i++)
+            {
+                Binding b = _bindings[i];
+                if (b == ignoring) continue;
+                if (KeyChord.ClashCode((int)b.Held, (int)b.Key) == code) return b;
             }
             return null;
         }
@@ -234,7 +390,7 @@ namespace ForestOverlay.Core
         public void ResetToDefaults()
         {
             for (int i = 0; i < _bindings.Count; i++)
-                _bindings[i].Key = _bindings[i].Default;
+                _bindings[i].SetDefault();
         }
 
         /// A key's name for a runner: the mouse buttons as people call them
@@ -251,7 +407,7 @@ namespace ForestOverlay.Core
             for (int i = 0; i < _bindings.Count; i++)
             {
                 if (i > 0) s += " | ";
-                s += _bindings[i].Key.ToString() + " " + _bindings[i].Description;
+                s += Text(_bindings[i].Held, _bindings[i].Key) + " " + _bindings[i].Description;
             }
             return s;
         }

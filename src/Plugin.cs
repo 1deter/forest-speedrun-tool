@@ -413,10 +413,10 @@ namespace ForestOverlay
 
         // The window key as bound now (F2 by default): a notice's key cap.
         private HotkeyMap.Binding _windowKey;
-        private KeyCode WindowKey()
+        private string WindowKey()
         {
             if (_windowKey == null && _host != null) _windowKey = _host.Hotkeys.Find("panel.main");
-            return _windowKey != null ? _windowKey.Key : KeyCode.None;
+            return _windowKey != null ? _windowKey.Name : "";
         }
 
         // Text size from Settings -> HUD; 0 = the skin's own (the old look).

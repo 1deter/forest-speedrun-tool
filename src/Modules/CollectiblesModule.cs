@@ -214,7 +214,7 @@ namespace ForestOverlay.Modules
         {
             get
             {
-                if (_peekKey == null || _peekKey.Key == KeyCode.None || !Input.GetKey(_peekKey.Key)) return false;
+                if (!Host.Hotkeys.IsHeld(_peekKey)) return false;   // a pair only with its held key (T-0777)
                 if (Cursor.visible || Host.AnyPanelOpen()) return false;
                 return Ctx.Player.Found && !PlayerRef.AtTitleScreen;
             }
