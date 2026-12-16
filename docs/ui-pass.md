@@ -73,7 +73,7 @@ says otherwise.
 | Frame | State | Tasks, mocks |
 |---|---|---|
 | 0.1 The frame: title row, tab row, BACK + ESC, footer line, scroll bars (`Modules/MainWindowModule.Menu`) | baseline. Built to the mock, reviewed in game at 1920x1080 and 1024x768 | T-0622, `docs/mocks/T-0622.html` rev 10 |
-| 0.2 Runs: the category list (`Modules/RunsTabModule.Quick`) | baseline. Groups, RECORD / BY / MY BEST / RUNS, LAST PLAYED tag | T-0594, `docs/mocks/T-0594.html`; gamepad T-0700 |
+| 0.2 Runs: the category list (`Modules/RunsTabModule.Quick`) | baseline. Groups, RECORD / BY / PB / RUNS (MY BEST until T-0773), LAST PLAYED tag; T-0773: group headings are bands | T-0594, `docs/mocks/T-0594.html`; gamepad T-0700 |
 | 0.3 Runs: the category page - crumb, name, RULES, PLAY, setup row, spawn map | baseline | T-0594, T-0605, `docs/mocks/T-0622-categories.html` |
 | 0.4 Runs: the board and the picked run, Compare to, SRC rows | baseline; an empty board has its own mock | T-0545, T-0639 (`docs/mocks/T-0639.html`), `docs/mocks/empty-board.html`, `docs/mocks/T-0545-watch.html` (Watch: not built) |
 | 0.5 Runs: the two switches on BACK's line, the Upload and Problem reports folds (`Modules/RunsTabModule`) | moved to Settings > GENERAL (built T-0748; the held-reports offer stays) | I-0065, I-0058 |
@@ -134,7 +134,8 @@ rev 3c, rev 2 critiqued by forest-ux; the runners' LiveSplit layouts the author
 sent: `docs/mocks/T-0712/livesplit-*.png`). Decided by the author:
 - The replay viewer's look; the lean default is the splits (time and
   delta against the comparison) and the clock. The category is the
-  panel's title, VS YOUR PB under it.
+  panel's title, VS PB under it (decided as VS YOUR PB; the words lost
+  their your in T-0773).
 - Customising follows LiveSplit with less to learn: each summary line
   (previous segment, sum of best, best possible time, attempts) is its
   own setting, as are the columns, the decimals, the backdrop's opacity
@@ -430,7 +431,7 @@ Two forest-ux reads of every mock against the source, for a lost feature or a ba
 **For the build and the closing pass (no decision needed):**
 
 - A notice and the run code box share the top centre in a run: the notice strip sits under the box (T-0761; drawn, notices mock screen IN A RUN, 2026-12-16).
-- "your" / "mine" predates its rule in the older mocks (VS YOUR PB, MY BEST, MY RUNS, Delete my runs, "Your run ends", the YOU row): swept out of the T-0712 mocks 2026-12-16 (VS PB, Runs, Personal bests, "Delete the runs from the website?" with the phrase *delete runs*, "The run ends"); the Runs tab's shipped words (MY BEST, MY AVERAGE, MY RUNS, YOU) and T-0742 / T-0748 still to change.
+- "your" / "mine" predates its rule in the older mocks (VS YOUR PB, MY BEST, MY RUNS, Delete my runs, "Your run ends", the YOU row): swept out of the T-0712 mocks 2026-12-16 (VS PB, Runs, Personal bests, "Delete the runs from the website?" with the phrase *delete runs*, "The run ends"); the Runs tab's shipped words were MY BEST, MY AVERAGE, MY RUNS and YOU until T-0773, which made them PB, Best / Last / Average / Best segments (VS BEST), the runner's name (OWN RUNS without one) and the runner's name on the own board row (LOCAL without one).
 - One confirm box for every removal (DELETE, CLEAR TIMES, paint CLEAR, off the site, reset keys, held reports), saying what goes; its shade covers the bottom line too.
 - States still to draw: upload and sign-in (queue, refused, offline, bad token, after DELETE), 100% not loaded / no save, RESTART with no start or a busy restore, no game loaded on PRACTICE, "On the site" with its reason when it cannot be ticked, F4 view-on-website outcomes, the timer armed.
 - Edit HUD > Values lists the real values (HudLines: total speed, velocity, passengers, loads, items carried, load-removed time, next split, last time, title), one name for the live delta, and no invented ones.
