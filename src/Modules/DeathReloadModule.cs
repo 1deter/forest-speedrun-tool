@@ -79,6 +79,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent NoBloodText = new GUIContent("No blood");
         private static readonly GUIContent NoStaggerText = new GUIContent("No stagger");
         private static readonly GUIContent GodModeText = new GUIContent("God mode");
+        private const string ReloadFailedText = "The save did not reload. Load it from the menu.";
         private static readonly GUIContent ByCategoryText = new GUIContent("SET BY THE RUN'S CATEGORY");
         private const float PageRowH = 30f, PageMaxW = 600f;
         private const int PageRowSize = 13, PageAnswerSize = 11;
@@ -507,7 +508,11 @@ namespace ForestOverlay.Modules
             {
                 _statusShown = _status;
                 // A reload that failed says so on screen (T-0759: no status line on the page).
-                if (DeathRows.IsFailure(_status)) Ctx.Notice.Show("Deaths: " + _status + ".", 8f);
+                if (DeathRows.IsFailure(_status))
+                {
+                    Ctx.Notice.Show(ReloadFailedText, 8f);
+                    Ctx.Log.LogWarning("Deaths: reload failure shown in a notice: " + _status);
+                }
             }
         }
 
