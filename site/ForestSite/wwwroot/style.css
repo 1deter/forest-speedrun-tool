@@ -255,7 +255,9 @@ table.board td.name { overflow-wrap: break-word; }
 .v-red { border-left-color: var(--behind-lose); } .v-red .vhead { color: var(--behind-lose); }
 .v-running .vhead { color: var(--muted); }
 table.facts th { text-align: left; font-weight: 500; color: var(--muted); padding-right: 16px; white-space: nowrap; vertical-align: top; }
-table.facts td { color: var(--white); overflow-wrap: anywhere; }
+/* A long value (the Game row's start-state hash) wraps inside the cell: the
+   global td is nowrap, which gave the table its own scrollbar (T-0751). */
+table.facts td { color: var(--white); white-space: normal; overflow-wrap: anywhere; width: 100%; }
 .findings { list-style: none; padding: 0; margin: 0; max-width: 80ch; }
 .findings li { display: flex; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); color: var(--white); overflow-wrap: anywhere; }
 .findings .mark { flex: none; width: 1.2em; text-align: center; font-weight: 600; }
