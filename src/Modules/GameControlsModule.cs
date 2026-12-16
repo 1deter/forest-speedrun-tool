@@ -62,7 +62,7 @@ namespace ForestOverlay.Modules
         private Pick _armed;
         private int _armedFrame, _eatFrame = -10, _drawnFrame = -10;
         private bool _eatClick;
-        private int _escFrame = -1;   // an Esc seen while waiting for the press (Settings acts on it)
+        private int _escFrame = -1;   // an Esc seen while adding (Settings acts on it; a fallback cancel two frames on)
         private readonly GUIContent _status = new GUIContent("");
         private readonly GUIContent _waiting = new GUIContent("");
         private GUIStyle _failStyle;   // _waiting in the warning colour when set-up failed
@@ -167,6 +167,7 @@ namespace ForestOverlay.Modules
             if (_picking)
             {
                 if (!shown) _picking = false;
+                else if (_escFrame >= 0 && Time.frameCount > _escFrame + 1) CancelAdd();
                 else Host.Hotkeys.HoldTyping();   // no hotkey fires on a typed letter
             }
             if (!shown) return;
@@ -247,8 +248,11 @@ namespace ForestOverlay.Modules
         // Enter picks the first match, Esc leaves.
         private void FilterKey(Event e)
         {
+            // Esc is Settings' to act on (LeaveMenuLevel -> CancelAdd): in the pause menu the game's Esc
+            // read comes after this event, and must still see the step open, or it closes the window
+            // (tester run 44). If nothing took it two frames on, Tick cancels here.
+            if (e.keyCode == KeyCode.Escape) { if (_escFrame < 0) _escFrame = Time.frameCount; return; }
             e.Use();
-            if (e.keyCode == KeyCode.Escape) { CancelAdd(); return; }
             if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter)
             {
                 if (_filterShown != null && _shown.Count > 0) Arm(_picks[_shown[0]]);
@@ -269,6 +273,7 @@ namespace ForestOverlay.Modules
         /// Esc: leaves the action list or the wait for the press.
         public void CancelAdd()
         {
+            _escFrame = -1;
             if (_armed != null) Disarm();
             else if (!_picking) return;
             _picking = false;
