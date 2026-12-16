@@ -27,9 +27,6 @@ findall	src/Game/WorldDump.cs	UnityEngine.Object[] all = Resources.FindObjectsOf
 findall	src/Game/WorldDump.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(zoneType);
 findall	src/Game/WorldDump.cs	UnityEngine.Object[] lods = high != null ? Resources.FindObjectsOfTypeAll(lodType) : new UnityEngine.Object[0];
 findall	src/Game/WorldDump.cs	foreach (UnityEngine.Object o in Resources.FindObjectsOfTypeAll(type))
-label20	src/Modules/DebugViewModule.cs	WinPx.Label(new Rect(12, y, w - 24, 20), _hiddenLabel);
-label20	src/Modules/DebugViewModule.cs	WinPx.Label(new Rect(12, y, w - 24, 20), _radiusLabel);
-label20	src/Modules/DebugViewModule.cs	WinPx.Label(new Rect(74, y, w - 86, 20), _largestLabels[i]);
 label20	src/Modules/MapModule.cs	WinPx.Label(new Rect(x + 14f, y - 2f, tw, 20f), _legend[i]);
 label20	src/Modules/MapModule.cs	WinPx.Label(new Rect(x + 20f, y + r * 18f - 2f, labelW, 20f), _key[i]);
 label20	src/Modules/PracticeModule.cs	WinPx.Label(new Rect(0, y, 74, 20), label);
