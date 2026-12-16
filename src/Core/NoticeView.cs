@@ -216,7 +216,8 @@ namespace ForestOverlay.Core
             if (_what != null && Screen.height == _forH && ReferenceEquals(font, _font)) return;
             _forH = Screen.height;
             _font = font;
-            _s = Mathf.Max(0.6f, Screen.height / 1080f);
+            // Never under 85 % of the mock: grey stays 15 px+ at 768 high (decisions.md, I-0151).
+            _s = Mathf.Max(0.85f, Screen.height / 1080f);
             if (_strip == null)
             {
                 _strip = Solid(Strip);
