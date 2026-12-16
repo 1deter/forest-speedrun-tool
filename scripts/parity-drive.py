@@ -768,7 +768,7 @@ def p12_record(g, path, side, n, label, file, info, args):
     rec = {"path": path, "side": side, "n": n, "label": label, "file": file, "difficulty": args.difficulty}
     rec.update(ev)
     rec.update({k: info[k] for k in ("kind", "aim_unix", "aim_site", "aim_lead", "taps") if k in info})
-    if "unix" in ev:
+    if "unix" in ev and side == "vanilla":   # the tool's site is the pick, not the second's
         rec["formula_site"] = site_for_second(ev["unix"])
     plane = utc_seconds(ev.get("plane_utc"))
     if plane is not None and "click" in info:
