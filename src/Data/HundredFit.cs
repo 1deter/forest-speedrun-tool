@@ -236,7 +236,12 @@ namespace ForestOverlay.Data
                             w = 2f * LinePad + m.Width(l.Text, HundredFont.Group, gp) + CountGap + m.Width(l.Count, HundredFont.Group, gp);
                             break;
                         case HundredLineKind.Seats:
-                            w = 7f + SeatsPerRow * m.Width("0A", HundredFont.Seat, FontPx(HundredFont.Seat, size)) + 5f * 6f;
+                            {
+                            // The widest real seat label ("22A", not "0A": checker, run 41 fix).
+                            float sw = 0f;
+                            for (int s = 0; s < l.SeatCount; s++) sw = Math.Max(sw, m.Width(l.Seats[s], HundredFont.Seat, FontPx(HundredFont.Seat, size)));
+                            w = 7f + SeatsPerRow * sw + 5f * 6f;
+                            }
                             break;
                         default:
                             w = 2f * LinePad + m.Width(l.Text, HundredFont.Item, ip);

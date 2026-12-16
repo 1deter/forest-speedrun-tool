@@ -73,7 +73,10 @@ namespace ForestOverlay.Tests
                         if (l.Kind == HundredLineKind.Seats)
                         {
                             for (int s = 0; s < l.SeatCount; s++)
+                                {
                                 Assert.True(Meter.Width(l.Seats[s], HundredFont.Seat, sp) <= b.SeatStride + 0.5f, "seat " + l.Seats[s] + " clear of the next");
+                                Assert.True(l.Seats[s].IndexOf(HundredLayout.Ellipsis, System.StringComparison.Ordinal) < 0, "seat " + l.Seats[s] + " whole, not cut");
+                            }
                             Assert.True(7f + l.SeatCount * b.SeatStride <= b.SubW + 8f, "seat row inside the column");
                             continue;
                         }

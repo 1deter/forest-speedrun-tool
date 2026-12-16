@@ -142,30 +142,40 @@ namespace ForestOverlay.Tests
         public void FirstReadingIsABaseline_ThenARiseIsAFind()
         {
             var c = new PickupCount();
-            Assert.Equal(0, c.Step(4, true));
-            Assert.Equal(1, c.Step(5, true));
-            Assert.Equal(0, c.Step(5, true));
+            Assert.Equal(0, c.Step(4, true, true));
+            Assert.Equal(1, c.Step(5, true, true));
+            Assert.Equal(0, c.Step(5, true, true));
         }
 
         [Fact]
-        public void AFullLoadThatDropsTheCount_ComesBackSilently()
+        public void AFullLoad_ViewNotReadYet_ComesBackSilently()
         {
-            // Run 41: 5 drawings, the reader reads 0 during the load, then 5 again.
+            // Run 41: 5 drawings, the view is not loaded during and after the load, then 5 again.
             var c = new PickupCount();
-            c.Step(5, true);
-            Assert.Equal(0, c.Step(0, true));
-            Assert.Equal(0, c.Step(0, true));
-            Assert.Equal(0, c.Step(5, true));
-            Assert.Equal(1, c.Step(6, true));
+            c.Step(5, true, true);
+            Assert.Equal(0, c.Step(0, false, true));
+            Assert.Equal(0, c.Step(0, false, true));
+            Assert.Equal(0, c.Step(5, true, true));
+            Assert.Equal(1, c.Step(6, true, true));
+        }
+
+        [Fact]
+        public void ARealZero_ARestart_ThenTheFirstPieceIsAFind()
+        {
+            // Checker, run 41 fix: 5 -> a restart reads a real 0 -> the first drawing shows.
+            var c = new PickupCount();
+            c.Step(5, true, true);
+            Assert.Equal(0, c.Step(0, true, true));
+            Assert.Equal(1, c.Step(1, true, true));
         }
 
         [Fact]
         public void NotReady_TakesTheCountWithoutAFind()
         {
             var c = new PickupCount();
-            c.Step(1, true);
-            Assert.Equal(0, c.Step(3, false));
-            Assert.Equal(0, c.Step(3, true));
+            c.Step(1, true, true);
+            Assert.Equal(0, c.Step(3, true, false));
+            Assert.Equal(0, c.Step(3, true, true));
         }
     }
 

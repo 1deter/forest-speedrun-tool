@@ -450,7 +450,7 @@ namespace ForestOverlay.Modules
             allow = _todoSrc.Begin(_book.Todo.Count, _ready);
             for (int i = 0; i < _book.Todo.Count; i++)
                 if (_todoSrc.Step(i, _book.Todo[i].Done, allow)) _rises.Add(_book.Todo[i].Name);
-            int drawn = _drawingsSrc.Step(_drawingsShown.Length, _ready);
+            int drawn = _drawingsSrc.Step(_drawingsShown.Length, DrawingsReader.Readable, _ready);
             for (int i = 0; i < drawn; i++) _rises.Add("Timmy drawing");
 
             if (_rises.Count == 0) return;
@@ -834,15 +834,22 @@ namespace ForestOverlay.Modules
             // The blocks fit the room (width and height): laid out again when
             // it, the blocks or the mode changed - measured with the real font.
             float m = (Screen.height / 1080f) / WinPx.K;
-            if (!LayOutTab(body, m)) return;
+            // A runner's own long list scrolls: then it is laid out 20 px
+            // narrower, clear of the scrollbar (checker, run 41 fix). Narrower
+            // is never shorter, so the switch settles in one frame.
+            Rect fit = _tabScrolls ? new Rect(body.x, body.y, body.width - 20f, body.height) : body;
+            if (!LayOutTab(fit, m)) return;
 
             float need = _view.Height * HundredLayout.RowPx * _view.Scale * m;
             bool scroll = need > body.height + 1f;   // a runner's own long list: the fallback
+            _tabScrolls = scroll;   // next frame lays out for it
             if (scroll) _scroll = WinPx.BeginScrollView(body, _scroll, new Rect(0f, 0f, body.width - 20f, need + 8f));
             float ox = scroll ? 0f : body.x, oy = scroll ? 0f : body.y;
             DrawBlocks(ox, oy, m);
             if (scroll) WinPx.EndScrollView();
         }
+
+        private bool _tabScrolls;
 
         private bool LayOutTab(Rect body, float m)
         {
