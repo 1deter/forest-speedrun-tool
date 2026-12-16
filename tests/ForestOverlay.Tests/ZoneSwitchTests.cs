@@ -4,8 +4,8 @@ using Xunit;
 
 namespace ForestOverlay.Tests
 {
-    // The zone editor's zone switch (T-0778): the stacked box's window, its
-    // chevrons, the lit row's slide and the camera's pose facing a zone.
+    // The zone editor's zone switch (T-0778, T-0783 idea D): the neighbours, the
+    // marks, the row's slide and the camera's pose facing a zone.
     public class ZoneSwitchTests
     {
         [Fact]
@@ -18,61 +18,40 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void AFewZonesShowAllWithNoStrips()
+        public void TheNeighboursWrapAsTabDoes()
         {
-            Assert.Equal(3, ZoneSwitch.Shown(3));
-            Assert.Equal(5, ZoneSwitch.Shown(5));
-            Assert.False(ZoneSwitch.HasStrips(5));
-            for (int pick = 0; pick < 5; pick++) Assert.Equal(0, ZoneSwitch.First(pick, 5));
-        }
-
-        [Fact]
-        public void ManyZonesKeepTheirOrderAndTheWindowMovesWithThePick()
-        {
-            // the mock's MANY ZONES: checkpoint 6 lit, checkpoints 4..8 shown
             int count = ZoneSwitch.Count(10);   // 13 rows
-            Assert.Equal(5, ZoneSwitch.Shown(count));
-            Assert.True(ZoneSwitch.HasStrips(count));
-            Assert.Equal(4, ZoneSwitch.First(6, count));
-            Assert.Equal(0, ZoneSwitch.First(0, count));
-            Assert.Equal(0, ZoneSwitch.First(2, count));
-            Assert.Equal(1, ZoneSwitch.First(3, count));
-            Assert.Equal(count - 5, ZoneSwitch.First(count - 1, count));
-            Assert.Equal(count - 5, ZoneSwitch.First(count - 3, count));
+            Assert.Equal(5, ZoneSwitch.Neighbour(6, count, -1));
+            Assert.Equal(7, ZoneSwitch.Neighbour(6, count, 1));
+            Assert.Equal(12, ZoneSwitch.Neighbour(0, count, -1));   // before the start: the end
+            Assert.Equal(0, ZoneSwitch.Neighbour(12, count, 1));    // after the end: the start
+            Assert.Equal(1, ZoneSwitch.Step(false));
+            Assert.Equal(-1, ZoneSwitch.Step(true));
         }
 
         [Fact]
-        public void ChevronsShowOnlyWhereMoreZonesLie()
+        public void OneMarkPerZoneThePickYellowTheStartGreenTheEndRed()
         {
-            int count = 9;
-            Assert.False(ZoneSwitch.MoreAbove(0));
-            Assert.True(ZoneSwitch.MoreBelow(0, count));
-            Assert.True(ZoneSwitch.MoreAbove(2));
-            Assert.True(ZoneSwitch.MoreBelow(2, count));
-            Assert.True(ZoneSwitch.MoreAbove(4));
-            Assert.False(ZoneSwitch.MoreBelow(4, count));
-            Assert.False(ZoneSwitch.MoreBelow(0, 5));
+            // the mock's zD: 12 marks, the seventh picked
+            int count = 12;
+            Assert.Equal(ZoneSwitch.Picked, ZoneSwitch.Mark(6, 6, count));
+            Assert.Equal(ZoneSwitch.Start, ZoneSwitch.Mark(0, 6, count));
+            Assert.Equal(ZoneSwitch.End, ZoneSwitch.Mark(11, 6, count));
+            Assert.Equal(ZoneSwitch.Plain, ZoneSwitch.Mark(3, 6, count));
+            Assert.Equal(ZoneSwitch.Picked, ZoneSwitch.Mark(0, 0, count));   // the pick wins
+            Assert.Equal(ZoneSwitch.Picked, ZoneSwitch.Mark(11, 11, count));
+            Assert.Equal(12 * 18f + 11 * 6f, ZoneSwitch.MarksWidth(12, 18f, 6f));
+            Assert.Equal(0f, ZoneSwitch.MarksWidth(0, 18f, 6f));
         }
 
         [Fact]
-        public void TheLitRowSlidesFromTheOldPickToTheNew()
+        public void TheRowSlidesFromTheOldPickToTheNew()
         {
             Assert.Equal(1f, ZoneSwitch.SlideAt(1f, 2f, 0f));
             Assert.Equal(2f, ZoneSwitch.SlideAt(1f, 2f, ZoneSwitch.SlideSeconds));
             float mid = ZoneSwitch.SlideAt(1f, 2f, ZoneSwitch.SlideSeconds * 0.5f);
             Assert.True(mid > 1.5f && mid < 2f);   // eased out: past halfway at half time
             Assert.True(ZoneSwitch.SlideSeconds <= 0.35f);
-        }
-
-        [Fact]
-        public void AWrapSlidesInFromJustOutsideTheWindow()
-        {
-            // 13 rows, from the end (12) to the start: new window 0..4
-            Assert.Equal(5f, ZoneSwitch.SlideFrom(12, 0, 13));
-            // from the start (0) back to the end: new window 8..12
-            Assert.Equal(-1f, ZoneSwitch.SlideFrom(0, 8, 13));
-            // a step inside the window
-            Assert.Equal(1f, ZoneSwitch.SlideFrom(1, 0, 3));
         }
 
         private static Trigger Box(Vector3 c, Vector3 e)

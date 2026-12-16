@@ -4,23 +4,31 @@ using System.Globalization;
 namespace ForestOverlay.Data
 {
     // ------------------------------------------------------------------
-    // The zone editor's on-screen legend (T-0521): one row per action - a
-    // key cap and one or two words - and one status line (what the next
-    // box becomes, the grid). The words live here, pure and tested; the
-    // module only draws them. Done (Enter, a bind) and Esc both leave with
-    // the zones kept (every box is saved as it is placed). The turn row shows
-    // both directions on one cap ("Shift + R / R", T-0776); next and previous
-    // zone are two rows, Tab and Shift + Tab (T-0778, author 2026-12-16).
+    // The zone editor's words (T-0521; T-0783, mock docs/mocks/T-0712-modes.html
+    // z0 / z2): the title names the zone being drawn (CHECKPOINT 2, beside its
+    // spot's name), the label at the crosshair what the next click does, and
+    // the key row at the bottom one word per key (Core/KeyRow; the caps are
+    // the bound keys, Data/ModeKeyText). Every click PLACEs (author,
+    // 2026-12-16, round 3). The short names below are Views' freecam line's
+    // (FlyList). Pure and tested; the module only draws them.
     // ------------------------------------------------------------------
     public static class ZoneEditorLegend
     {
-        /// The rows, top to bottom. The first (the mouse button) changes
-        /// with the step: <see cref="ClickAction"/>.
-        public static readonly string[] Keys = { "LMB", "Shift + R / R", "G", "Tab", "Shift + Tab", "Backspace", "Del", "WASD", "Enter" };
-        public static readonly string[] Actions = { "", "Turn grid", "Grid size", "Next zone", "Previous", "Undo click", "Delete zone", "Fly", "Done" };
+        /// The key row's items after ESC DONE, in the mock's order; FLY's three after.
+        public const int ItemPlace = 0, ItemUndo = 1, ItemTurn = 2, ItemNext = 3, ItemPrev = 4, ItemGrid = 5, ItemRemove = 6,
+                         ItemFly = 7, ItemUpDown = 8, ItemFast = 9, Items = 10;
 
-        /// The WASD row: FLY's four move keys (T-0776).
-        public const int FlyRow = 7;
+        public static readonly string[] Words =
+            { "PLACE", "UNDO", "TURN", "NEXT ZONE", "PREVIOUS", "GRID", "REMOVE", "FLY", "DOWN / UP", "FAST" };
+
+        /// The turn's cap: the mouse wheel (not a bind - a wheel is no key).
+        public const string ScrollCap = "SCROLL";
+
+        /// The title's word for a target: "CHECKPOINT 2", "START", "END".
+        public static string Title(int target, int checkpoints)
+        {
+            return TargetName(target, checkpoints).ToUpperInvariant();
+        }
 
         /// A bind's name on its cap (T-0776: the caps show the bound keys):
         /// the short names the legend always had for the mouse and Delete;
@@ -36,15 +44,6 @@ namespace ForestOverlay.Data
                 case "Delete": return "Del";
             }
             return name;
-        }
-
-        /// A row with two directions on one cap: "Shift + Tab / Tab" (back, then on);
-        /// an unbound side reads "-", both unbound one "-".
-        public static string PairCap(string back, string on)
-        {
-            string a = CapText(back), b = CapText(on);
-            if (a == "-" && b == "-") return "-";
-            return a + " / " + b;
         }
 
         /// The fly row's cap from FLY's forward, left, back and right keys: one
@@ -80,10 +79,10 @@ namespace ForestOverlay.Data
 
         private static string Part(string s, string part) { return s.Length == 0 ? part : s + ", " + part; }
 
-        /// What the left click does after <paramref name="clicks"/> clicks.
+        /// The label at the crosshair: what the next click does (mock z0 / z2).
         public static string ClickAction(int clicks)
         {
-            return clicks <= 0 ? "Place corner" : clicks == 1 ? "Opposite corner" : "Set height";
+            return clicks <= 0 ? "FIRST CORNER" : clicks == 1 ? "OPPOSITE CORNER" : "HEIGHT";
         }
 
         /// Names a target: -1 start, 0..n-1 a checkpoint, n a new checkpoint, n + 1 the end.
@@ -93,18 +92,6 @@ namespace ForestOverlay.Data
             if (target == checkpoints + 1) return "End";
             if (target == checkpoints) return "New checkpoint " + (checkpoints + 1);
             return "Checkpoint " + (target + 1);
-        }
-
-        public static string GridName(float size)
-        {
-            return size <= 0f ? "off" : size.ToString("0.#", CultureInfo.InvariantCulture) + " m";
-        }
-
-        /// The one status line: "Start  |  Grid 1 m  |  Turn 15 deg".
-        public static string Status(int target, int checkpoints, float grid, float yaw)
-        {
-            return TargetName(target, checkpoints) + "  |  Grid " + GridName(grid) + "  |  Turn " +
-                   Math.Round(yaw).ToString(CultureInfo.InvariantCulture) + " deg";
         }
     }
 }

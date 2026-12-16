@@ -4,14 +4,15 @@ using UnityEngine;
 namespace ForestOverlay.Data
 {
     // ------------------------------------------------------------------
-    // The zone editor's zone switch (T-0778; docs/ui-pass.md *The closing
-    // review* rounds 6-12, mock docs/mocks/T-0712-modes.html NEXT ZONE /
-    // MANY ZONES). Tab / Shift+Tab step through a spot's zones; a box under
-    // the top strip stacks them, five rows at most, in their order, the
-    // window moving with the pick; a slim strip above / below the rows holds
-    // a chevron where more zones lie that way. The camera jumps to a zone
-    // that is already drawn and faces it from outside. Pure and tested; the
-    // module (Modules/ZoneEditorModule) only draws and moves the view.
+    // The zone editor's zone switch (T-0778, redrawn in T-0783 as the mock's
+    // frame zD, docs/mocks/T-0712-modes.html; docs/ui-pass.md *For the
+    // builders*: idea D, author 2026-12-16). Tab / Shift+Tab step through a
+    // spot's zones, wrapping. For about a second the zone before and the one
+    // after show grey beside the title and the row slides sideways to the
+    // pick, with one mark per zone under the title: the picked one yellow,
+    // the start green, the end red, the rest white. The camera jumps to a
+    // zone that is already drawn and faces it from outside. Pure and tested;
+    // the module (Modules/ZoneEditorModule) only draws and moves the view.
     //
     // Rows are numbered in the editor's order: 0 the start, 1..n the
     // checkpoints, n + 1 a new checkpoint, n + 2 the end (the editor's
@@ -19,17 +20,18 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public static class ZoneSwitch
     {
-        /// The box's rows at most.
-        public const int MaxRows = 5;
-
-        /// Seconds the box shows after a switch (the mock: about a second).
+        /// Seconds the neighbours and marks show after a switch (the mock: about a second).
         public const float ShowSeconds = 1.2f;
 
-        /// Seconds the lit row takes to slide to the pick (a short slide).
+        /// Seconds the row takes to slide to the pick (a short slide).
         public const float SlideSeconds = 0.25f;
 
         /// The camera's angle above the zone's centre, degrees.
         public const float ElevationDeg = 30f;
+
+        /// A mark's look: <see cref="Plain"/> white, <see cref="Picked"/> yellow (and taller),
+        /// <see cref="Start"/> green, <see cref="End"/> red.
+        public const int Plain = 0, Picked = 1, Start = 2, End = 3;
 
         /// The rows for a spot with `checkpoints` checkpoints: start, each
         /// checkpoint, a new checkpoint, the end.
@@ -38,40 +40,30 @@ namespace ForestOverlay.Data
         /// The editor's target (-1 start .. n + 1 end) as a row.
         public static int Row(int target) { return target + 1; }
 
-        /// The rows shown: as many as there are, five at most.
-        public static int Shown(int count) { return Math.Min(Math.Max(count, 0), MaxRows); }
-
-        /// The first row shown: the pick in the middle of the window, the
-        /// window held inside the list (the ends do not centre).
-        public static int First(int pick, int count)
+        /// The row before (`step` -1) or after (+1) `row`, wrapping as Tab does.
+        public static int Neighbour(int row, int count, int step)
         {
-            if (count <= MaxRows) return 0;
-            int first = pick - MaxRows / 2;
-            if (first < 0) first = 0;
-            if (first > count - MaxRows) first = count - MaxRows;
-            return first;
+            if (count <= 0) return 0;
+            return ((row + step) % count + count) % count;
         }
 
-        /// More than five zones: the box has its slim strips above and below.
-        public static bool HasStrips(int count) { return count > MaxRows; }
-
-        /// A chevron in the top strip: zones lie above the window.
-        public static bool MoreAbove(int first) { return first > 0; }
-
-        /// A chevron in the bottom strip: zones lie below the window.
-        public static bool MoreBelow(int first, int count) { return first + MaxRows < count; }
-
-        /// Where the lit row slides from, in rows of the new window (0 its
-        /// first row): the old pick, kept to just outside the window when
-        /// it lies beyond it (a wrap from the end to the start).
-        public static float SlideFrom(int oldPick, int newFirst, int count)
+        /// Row `row`'s mark: the pick wins over the start and end colours.
+        public static int Mark(int row, int pick, int count)
         {
-            float r = oldPick - newFirst;
-            float last = Shown(count) - 1;
-            if (r < -1f) r = -1f;
-            if (r > last + 1f) r = last + 1f;
-            return r;
+            if (row == pick) return Picked;
+            if (row == 0) return Start;
+            if (row == count - 1) return End;
+            return Plain;
         }
+
+        /// The marks' width: `count` marks `markW` wide, `gap` apart.
+        public static float MarksWidth(int count, float markW, float gap)
+        {
+            return count <= 0 ? 0f : count * markW + (count - 1) * gap;
+        }
+
+        /// The step a switch took (+1 on, -1 back), from the key pressed.
+        public static int Step(bool back) { return back ? -1 : 1; }
 
         /// The lit row's place `t` seconds into a slide from `from` to `to`
         /// (rows): eased out, at `to` once the slide is over.
