@@ -10,7 +10,7 @@ namespace ForestOverlay.Tests
         public void TurnCapNamesTheWheelAndTheTurnBinds()
         {
             // T-0803: R / Shift + R turn the zone too, so the row names them beside SCROLL
-            Assert.Equal("SCROLL / R SHIFT + R", ZoneEditorLegend.TurnCap("R", "Left Shift + R"));
+            Assert.Equal("SCROLL / R / SHIFT + R", ZoneEditorLegend.TurnCap("R", "Left Shift + R"));
             Assert.Equal("SCROLL / R", ZoneEditorLegend.TurnCap("R", null));
             Assert.Equal("SCROLL", ZoneEditorLegend.TurnCap(null, ""));   // both unbound: the wheel alone
         }
