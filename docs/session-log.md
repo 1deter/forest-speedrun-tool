@@ -2,6 +2,18 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-17 (merge thread, batch 16)
+
+- **2026-12-17 (project mode: merge thread, batch 15; v0.24.473
+  pre-release, .442-.473 wait for the promote):** merged PR 60 (T-0793
+  load wait, Dev only; T-0797 opt-in core limit; T-0790 x3 new-game
+  parity fix) and PR 61 (UI mock fixes T-0805..T-0830, T-0762 Practice,
+  T-0763 Views, with PR 56's T-0523 / T-0773..T-0786), plus the tester and
+  mock-audit notes. Tag and post-release smoke from the PC tester. Open:
+  T-0801..T-0804 (PR 56 faults), T-0831 / T-0832 (parity), T-0833. Parked
+  for the author: see docs/tasks.md. Next: the coordinator's next runs;
+  docs/areas/cloud.md for project mode.
+
 ## Moved out 2026-12-17 (merge thread, batch 15)
 
 - **2026-12-16 (project mode: merge thread, batches 1-13; v0.24.472 and
