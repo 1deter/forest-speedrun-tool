@@ -208,12 +208,12 @@ namespace ForestOverlay.Modules
             // the screen or its scale changes, keeping where it was dragged.
             if (_asking && (_rects.NeedsPlacing || _askF != _f || _askSw != sw || _askSh != sh || _askBlocks != QuestionBlocks))
             {
-                float qw = Mathf.Min(QuestionWidth, sw - 40f);
+                float qw = Mathf.Min(AskBoxLayout.Width, sw - 40f);
                 float qh;
                 WinPx.K = _f;
                 try { qh = QuestionHeight(qw); }
                 finally { WinPx.K = 1f; }
-                if (_rects.NeedsPlacing) _windowRect = new Rect((sw - qw) * 0.5f, Mathf.Max(0f, (sh - qh) * 0.4f), qw, qh);
+                if (_rects.NeedsPlacing) _windowRect = new Rect((sw - qw) * 0.5f, AskBoxLayout.Top(sh, qh), qw, qh);
                 else { WinRect z = WindowRects.Resized(new WinRect(_windowRect.x, _windowRect.y, _windowRect.width, _windowRect.height), qw, qh); _windowRect = new Rect(z.X, z.Y, z.W, z.H); }
                 _rects.Placed();
                 _askF = _f; _askSw = sw; _askSh = sh; _askBlocks = QuestionBlocks;
@@ -239,7 +239,9 @@ namespace ForestOverlay.Modules
             }
             if (_asking && Asking) QuestionKeys();   // the first-start box's ENTER, focused or not
             // Edit HUD's list: no title bar (T-0743), a plain translucent panel with no edge (T-0813)
-            Rect moved = GUI.Window(windowId, px, _contentsFn, want == WindowMode.Edit ? GUIContent.none : _title, want == WindowMode.Edit ? EditFrame() : frame);
+            // Edit HUD and the question draw their own frame: no title bar (mocks edithud, settings FIRST START)
+            bool bare = want == WindowMode.Edit || want == WindowMode.Ask;
+            Rect moved = GUI.Window(windowId, px, _contentsFn, bare ? GUIContent.none : _title, want == WindowMode.Edit ? EditFrame() : want == WindowMode.Ask ? GUIStyle.none : frame);
             if (want == WindowMode.Edit) DrawEditKeys();
             if (moved.x != px.x || moved.y != px.y)
             {
@@ -513,7 +515,8 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent BoxMore = new GUIContent("MORE IN SETTINGS, GENERAL");
         private static readonly GUIContent BoxEnter = new GUIContent("ENTER");
         private static readonly GUIContent BoxContinue = new GUIContent("CONTINUE");
-        private const float BoxRow = MenuRows.RowH;   // the kit's 44 px row (T-0773)
+        private const float BoxRow = AskBoxLayout.RowH;   // the mock's 44 px row (T-0904)
+        private static readonly Color AskBg = new Color(0.043f, 0.043f, 0.043f, 1f);   // the mock's #0b0b0b
         private bool _boxReady, _boxRuns, _boxProblems, _boxUpdates;
         private RunUploadModule _upload;
         private ProblemReportModule _problems;
@@ -534,8 +537,6 @@ namespace ForestOverlay.Modules
         /// Which questions the dialog shows (1 = runs, 2 = problems, 3 = both), so it is sized again when one is answered.
         private int QuestionBlocks { get { return (AskRuns ? 1 : 0) + (AskProblems ? 2 : 0); } }
 
-        private const float QuestionWidth = 540f;
-        private const float QuestionButtons = 30f;
         private bool _asking;
         private float _askF, _askSw, _askSh;
         private readonly WindowRects _rects = new WindowRects();
@@ -544,7 +545,7 @@ namespace ForestOverlay.Modules
         private float QuestionHeight(float width)
         {
             int rows = (AskRuns ? 2 : 0) + (AskProblems ? 1 : 0);
-            return 30f + 36f + rows * BoxRow + 18f + 26f + Pad * 2f;
+            return AskBoxLayout.Height(rows);   // the mock's box (T-0904)
         }
 
         // The ticks' first values: before any draw or answer (an Enter can come before the first draw).
@@ -560,23 +561,27 @@ namespace ForestOverlay.Modules
         private void DrawSendQuestion()
         {
             BoxReady();
-            float x = Pad * 2f, w = _windowRect.width - x * 2f, right = x + w;
-            MenuRows.Fill(new Rect(0f, 22f, _windowRect.width, _windowRect.height - 22f), MenuRows.BoxBg);
-            float y = 30f;
-            MenuRows.Text(new Rect(x, y, w, 30f), BoxTitle, 18, TextAnchor.MiddleLeft, MenuRows.White, false);
-            y += 36f;
+            // the mock's box: its own frame (no title bar), the h4 line, the rows, the foot (AskBoxLayout, T-0904)
+            float x = AskBoxLayout.PadX, w = _windowRect.width - x * 2f, right = x + w;
+            Rect all = new Rect(0f, 0f, _windowRect.width, _windowRect.height);
+            MenuRows.Fill(all, AskBg);
+            MenuRows.Frame(all, MenuRows.BoxEdge);
+            float y = AskBoxLayout.TitleTop;
+            MenuRows.Text(new Rect(x, y, w, AskBoxLayout.TitleH), BoxTitle, 18, TextAnchor.MiddleLeft, MenuRows.White, false);
+            y += AskBoxLayout.TitleH + AskBoxLayout.TitleGap;
             bool first = true;
             if (AskRuns) { if (BoxTick(ref y, x, right, BoxRuns, BoxRunsNote, _boxRuns, first)) _boxRuns = !_boxRuns; first = false; }
             if (AskProblems) { if (BoxTick(ref y, x, right, BoxProblems, BoxProblemsNote, _boxProblems, first)) _boxProblems = !_boxProblems; first = false; }
             if (AskRuns && BoxTick(ref y, x, right, BoxUpdates, null, _boxUpdates, first)) _boxUpdates = !_boxUpdates;
-            y += 18f;
-            MenuRows.Text(new Rect(x, y, w, 26f), BoxMore, 11, TextAnchor.MiddleLeft, MenuRows.Grey, false);
-            float cw = MenuRows.Width(BoxContinue, 15, false), kw = MenuRows.Width(BoxEnter, 10, false) + 12f;
-            Rect go = new Rect(right - cw - 12f - kw, y, cw + 12f + kw, 26f);
+            y += AskBoxLayout.FootGap;
+            float fh = AskBoxLayout.FootH;
+            MenuRows.Text(new Rect(x, y, w, fh), BoxMore, 10, TextAnchor.MiddleLeft, MenuRows.Grey, false);
+            float cw = MenuRows.Width(BoxContinue, 13, false), kw = MenuRows.Width(BoxEnter, 10, false) + 12f;
+            Rect go = new Rect(right - cw - 12f - kw, y, cw + 12f + kw, fh);
             bool hot = MenuRows.Hot(go);
             Color tint = hot ? MenuRows.Hover : MenuRows.White;
-            MenuRows.KeyCap(go.x, y + 13f, BoxEnter, tint);
-            MenuRows.Text(new Rect(go.x + kw + 12f, y, cw + 2f, 26f), BoxContinue, 15, TextAnchor.MiddleLeft, tint, false);
+            MenuRows.KeyCap(go.x, y + fh * 0.5f, BoxEnter, tint);
+            MenuRows.Text(new Rect(go.x + kw + 12f, y, cw + 2f, fh), BoxContinue, 13, TextAnchor.MiddleLeft, tint, false);
             if (MenuRows.Click(go)) AnswerBox("CONTINUE");
             QuestionKeys();
         }

@@ -257,7 +257,7 @@ runs and attempts, `SendSwitch` merges the two old keys once; Hold back runs und
 reports, with the held reports' SEND / DELETE row (T-0782); PBs to Discord; Delete the runs behind the typed phrase `delete runs`, DELETE
 /api/runner/data; UPDATES; 44 px rows), and the practice file's GAME / PAINT (T-0781, mock `docs/mocks/T-0712-practice-settings.html`; kit rows too; a removal asks in one box, `SettingsModule.Ask`; no PERFORMANCE / LOADS page since T-0807). Typing is in place (no text box, `Data/CaretEdit`: Esc puts the
 value back, Enter keeps it; the page's). No HUD page and no theme (decisions.md *No themes in 1.0*); a new
-install answers one first-start box (`MainWindowModule.DrawSendQuestion`). With the practice file, GENERAL opens on OVERLAY FEATURES and KEY HINTS: the
+install answers one first-start box (`MainWindowModule.DrawSendQuestion`). The box is the settings mock's FIRST START `.dlg` (T-0904, `Data/AskBoxLayout`, tested): 760 px wide, top edge at 500 px of 1080 (the sweep's 250 was the first-open features box, a different dialog), its own 1 px frame on #0b0b0b with no title bar, the h4 line, 44 px rows, the foot; no shade (the settings mock has none, the first-open box has one). With the practice file, GENERAL opens on OVERLAY FEATURES and KEY HINTS: the
 feature ticks Timing, Views, 100%, Paint, Game, Online (Spots always on; T-0786, mock
 `docs/mocks/T-0712-first-open.html`), first offered once in the practice file's first-open
 box (all off, an older install too, author 2026-12-17; A = all / none,
