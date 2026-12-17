@@ -179,6 +179,8 @@ namespace ForestOverlay.Modules
             DrawAttempts(rcol, s);
         }
 
+        private static readonly GUIContent TimesHintUntimed = new GUIContent("Not timed - tick TIMED on EDIT"), TimesHintOff = new GUIContent("Timing is off - Settings > GENERAL");
+
         /// TIMES / EDIT: the picked one white, underlined in yellow; TIMES greyed out for a spot with no times to show.
         private void DrawViewWords(float x, float y, bool timesOn)
         {
@@ -187,7 +189,10 @@ namespace ForestOverlay.Modules
                 bool dead = i == 0 && !timesOn;
                 float aw = MenuRows.Width(ViewWords[i], PageSize, true);
                 bool clicked;
+                float wx = x;
                 x = DrawPageWord(x, y, ViewWords[i], aw, (int)_view == i, dead, out clicked);
+                // the dead word says why on hover (T-0925): no sentence on the page
+                if (dead) UiKit.Hint(new Rect(wx, y, aw, PageH), Host.FeatureShown(ForestOverlay.Data.Feature.Timing) ? TimesHintUntimed : TimesHintOff);
                 if (clicked && (int)_view != i) { _view = (SpotView)i; _pick = null; _pickAt = DateTime.MinValue; }
             }
         }
