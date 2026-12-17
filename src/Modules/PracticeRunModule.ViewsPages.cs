@@ -1,0 +1,467 @@
+using ForestOverlay.Core;
+using ForestOverlay.Data;
+using ForestOverlay.Game;
+using UnityEngine;
+
+namespace ForestOverlay.Modules
+{
+    // ------------------------------------------------------------------
+    // Views > RUN LINES and REPLAY on the kit (T-0763 stage 2; mock
+    // docs/mocks/T-0712-views.html rev 4, closing review: ui-pass.md 8.6):
+    // dark band headings, plain tick rows, hairline sliders with a typed
+    // number, underlined words for a choice, bare capitals for an action.
+    // A heading's tick off greys what it governs in place (the rows take
+    // `off`, nothing moves). Every option and config binding is the old
+    // page's; only the look and the place changed, and the PREVIEW frame
+    // (Modules/ViewsPreview) reads the same settings.
+    //
+    // Not built (they need new behaviour): a runner's line added from this page
+    // ("+ Runner": the site's runners show as ticks once picked in Compare to),
+    // the checkpoint label's filtered stats / items list, the camera "TOP"
+    // (the code's fourth view is TRAJECTORY).
+    // ------------------------------------------------------------------
+    public sealed partial class PracticeRunModule
+    {
+        private static readonly GUIContent TextWidth = new GUIContent("Width");
+        private static readonly GUIContent TextLineOpacity = new GUIContent("Opacity");
+        private static readonly GUIContent TextBehind = new GUIContent("Behind scenery");
+        private static readonly GUIContent[] BehindWords = { new GUIContent("HIDDEN"), new GUIContent("FAINT"), new GUIContent("SEE-THROUGH") };
+        private static readonly GUIContent ThisRunHead = new GUIContent("THIS RUN");
+        private static readonly GUIContent TextLiveLine = new GUIContent("Live line");
+        private static readonly GUIContent TextKeepDone = new GUIContent("Keep after finish");
+        private static readonly GUIContent TextKeepFail = new GUIContent("Keep after fail, in red");
+        private static readonly GUIContent ComparedHead = new GUIContent("COMPARED RUN");
+        private static readonly GUIContent TextColour = new GUIContent("Colour");
+        private static readonly GUIContent[] ColourWords = { new GUIContent("ONE"), new GUIContent("BY SPEED") };
+        private static readonly GUIContent TextAhead = new GUIContent("Next seconds only");
+        private static readonly GUIContent TextCheckpointMode = new GUIContent("Checkpoints");
+        private static readonly GUIContent[] MarkWords = { new GUIContent("OFF"), new GUIContent("DOTS"), new GUIContent("LABELS") };
+        private static readonly GUIContent TextLabelShows = new GUIContent("Label shows");
+        private static readonly GUIContent WordTime = new GUIContent("TIME"), WordDelta = new GUIContent("DELTA"),
+            WordSegment = new GUIContent("SEGMENT"), WordSpeed = new GUIContent("SPEED");
+        private static readonly GUIContent TextWrapLabel = new GUIContent("One line per group");
+        private static readonly GUIContent TextJoinStats = new GUIContent("Stats join the line above");
+        private static readonly GUIContent TextJoinItems = new GUIContent("Items join the line above");
+        private static readonly GUIContent WordOpen = new GUIContent("OPEN"), WordClose = new GUIContent("CLOSE");
+        private static readonly GUIContent MoreHead = new GUIContent("MORE LINES");
+
+        private static readonly GUIContent TextCamera = new GUIContent("Camera");
+        private static readonly GUIContent[] CameraWords =
+            { new GUIContent("CHASE"), new GUIContent("FIRST PERSON"), new GUIContent("TRAJECTORY"), new GUIContent("FREE") };
+        private static readonly GUIContent TextGhostLook = new GUIContent("Ghost");
+        private static readonly GUIContent[] GhostWords = { new GUIContent("MARKER"), new GUIContent("FIGURE") };
+        private static readonly GUIContent TextReplayOpacity = new GUIContent("Opacity");
+        private static readonly GUIContent TextBuildings = new GUIContent("Buildings");
+        private static readonly GUIContent TextEvents = new GUIContent("Events");
+        private static readonly GUIContent TipBuildings = new GUIContent("Show the buildings the comparison run built, as it built them.");
+        private static readonly GUIContent TipEvents = new GUIContent("Mark what the comparison run did: items, fights, progress.");
+        private static readonly GUIContent WatchHead = new GUIContent("WATCH");
+        private static readonly GUIContent TextWatch = new GUIContent("Comparison run");
+        private static readonly GUIContent WordWatch = new GUIContent("WATCH"), WordStop = new GUIContent("STOP");
+        private static readonly GUIContent TextTime = new GUIContent("Time");
+        private static readonly GUIContent WordPlay = new GUIContent("PLAY"), WordPause = new GUIContent("PAUSE"),
+            WordBack = new GUIContent("-1 S"), WordFwd = new GUIContent("+1 S"), WordSlower = new GUIContent("SLOWER"), WordFaster = new GUIContent("FASTER");
+
+        // --- shared pieces ------------------------------------------------------------------
+
+        private static Rect RowRect(float x, float y, float w, RowLook k) { return new Rect(x, y, w, k.H); }
+
+        private void QueueLineWrite() { _lineWriteAt = Time.unscaledTime + 0.5f; }
+
+        /// A tick row that carries its tip.
+        private bool TipTick(float x, ref float y, float w, RowLook k, GUIContent label, GUIContent tip, bool on, bool off)
+        {
+            float ry = y;
+            bool hit = MenuRows.TickRow(x, ref y, w, k, label, on, off, false);
+            if (tip != null) UiKit.Hint(RowRect(x, ry, w, k), tip);
+            return hit;
+        }
+
+        /// A number row with its own tick at the right (the slider greys while the tick is off).
+        /// Returns true when the slider's number is to be written; `toggled` when the tick was clicked.
+        private bool SliderTick(float x, ref float y, float w, RowLook k, GUIContent label, GUIContent tip, float value, float min, float max, float step,
+                                bool tickOn, bool off, out float set, out bool toggled)
+        {
+            float ry = y, slot = MenuRows.TickSide + MenuRows.Inset * 2f;
+            bool hit = MenuRows.SliderRow(x, ref y, w - slot, k, label, value, min, max, max, step, 0, off || !tickOn, out set);
+            MenuRows.RowLine(x + w - slot, ry, slot);
+            Rect tr = new Rect(x + w - slot, ry, slot, k.H);
+            bool hot = !off && MenuRows.Hot(tr);
+            MenuRows.Tick(x + w - MenuRows.Inset, ry + k.H * 0.5f, tickOn, hot, off);
+            toggled = !off && MenuRows.Click(tr);
+            if (tip != null) UiKit.Hint(new Rect(x, ry, w - slot, k.H), tip);
+            return hit;
+        }
+
+        /// One word with its tick in a wrapping strip; true on a click.
+        private bool StripTick(ref float cx, ref float y, float x0, float right, RowLook k, GUIContent word, GUIContent tip, bool on, bool off)
+        {
+            float ww = MenuRows.Width(word, k.Value, true);
+            float iw = ww + 8f + MenuRows.TickSide;
+            if (cx > x0 && cx + iw > right) { cx = x0; y += k.H; }
+            Rect r = new Rect(cx, y, iw, k.H);
+            bool hot = !off && MenuRows.Hot(r);
+            MenuRows.Text(new Rect(cx, y, ww, k.H), word, k.Value, TextAnchor.MiddleLeft, off ? MenuRows.Faint : on ? MenuRows.White : hot ? MenuRows.Hover : MenuRows.Grey, true);
+            MenuRows.Tick(cx + iw, y + k.H * 0.5f, on, hot, off);
+            if (tip != null) UiKit.Hint(r, tip);
+            cx += iw + 18f;
+            return !off && MenuRows.Click(r);
+        }
+
+        private float NoteBelow(float x, float y, float w, GUIContent text)
+        {
+            return text.text.Length > 0 ? UiText.DrawDim(x, y, w, text) + 2f : 0f;
+        }
+
+        // --- RUN LINES: the left column (LINES, THIS RUN) -----------------------------------
+
+        private float DrawRunLinesA(float x, float y, float w)
+        {
+            RowLook k = MenuRows.PageRow;
+            float bandY = y;
+            if (MenuRows.BandTick(x, ref y, w, RunLinesHead, _showLines, 0f)) ToggleRunLines();
+            UiKit.Hint(new Rect(x, bandY, w, MenuRows.BandH), TipLines);
+            bool off = !_showLines;
+            float set, ry;
+
+            ry = y;
+            if (MenuRows.SliderRow(x, ref y, w, k, TextWidth, LineWidth, 1f, 8f, 8f, 0.5f, 1, off, out set)) { _lineWidthNow = set; QueueLineWrite(); }
+            UiKit.Hint(RowRect(x, ry, w, k), TipLineWidth);
+            ry = y;
+            if (MenuRows.SliderRow(x, ref y, w, k, TextLineOpacity, Mathf.Round(LineOpacity * 100f), 10f, 100f, 100f, 1f, 0, off, out set))
+            {
+                _lineOpacityNow = set / 100f;
+                QueueLineWrite();
+            }
+            UiKit.Hint(RowRect(x, ry, w, k), TipLineOpacity);
+            ry = y;
+            int behind = MenuRows.Choice(x, ref y, w, k, TextBehind, BehindWords, LineBehind, off);
+            UiKit.Hint(RowRect(x, ry, w, k), TipLineBehind);
+            if (behind >= 0 && behind != LineBehind) SetLineBehind(behind);
+
+            y = MenuRows.Band(x, y, w, ThisRunHead, MenuRows.BandGap);
+            bool own = _ownLineLiveCfg.Value;
+            if (TipTick(x, ref y, w, k, TextLiveLine, TipOwnLive, own, off))
+            {
+                _ownLineLiveCfg.Value = !own;
+                Ctx.Log.LogInfo("Run lines: your own line while running set to " + (!own ? "on" : "off") + ".");
+            }
+            bool done = _keepDoneCfg.Value;
+            if (TipTick(x, ref y, w, k, TextKeepDone, TipKeepDone, done, off))
+            {
+                _keepDoneCfg.Value = !done;
+                Ctx.Log.LogInfo("Run lines: keep the finished run's line set to " + (!done ? "on" : "off") + ".");
+            }
+            if (TipTick(x, ref y, w, k, TextKeepFail, null, _keepFailedCfg.Value, off)) _keepFailedCfg.Value = !_keepFailedCfg.Value;
+            return y + 4f;
+        }
+
+        // --- RUN LINES: the right column (COMPARED RUN, MORE LINES) -------------------------
+
+        private float DrawRunLinesB(float x, float y, float w)
+        {
+            RowLook k = MenuRows.PageRow, dk = MenuRows.DenseRow;
+            bool off = !_showLines;
+            float set, ry;
+            bool toggled;
+            y = MenuRows.Band(x, y, w, ComparedHead, 0f);
+
+            ry = y;
+            int by = MenuRows.Choice(x, ref y, w, k, TextColour, ColourWords, _lineBySpeedCfg.Value ? 1 : 0, off);
+            UiKit.Hint(RowRect(x, ry, w, k), TipLineColour);
+            if (by >= 0 && (by == 1) != _lineBySpeedCfg.Value) SetLineBySpeed(by == 1);
+            if (_lineBySpeedCfg.Value) y = DrawSpeedLegend(x - 118f, y, w + 118f);
+
+            if (SliderTick(x, ref y, w, k, TextAhead, TipAhead, LineAhead, 1f, 60f, 1f, _lineAheadOn.Value, off, out set, out toggled)) { _lineAheadNow = set; QueueLineWrite(); }
+            if (toggled) _lineAheadOn.Value = !_lineAheadOn.Value;
+
+            if (TipTick(x, ref y, w, k, TextGhost, TipGhost, _ghostCfg.Value, off)) _ghostCfg.Value = !_ghostCfg.Value;
+
+            // checkpoints: off / dots / dots and labels, then what a label holds
+            MarkSpec sp = MarkSettings;
+            ry = y;
+            int mode = MenuRows.Choice(x, ref y, w, k, TextCheckpointMode, MarkWords, (int)sp.Mode, off);
+            UiKit.Hint(RowRect(x, ry, w, k), TipMarks);
+            if (mode >= 0 && mode != (int)sp.Mode) SetMarkMode((MarkSpec.Kind)mode);
+            sp = MarkSettings;
+            if (sp.Labels) y = DrawLabelOptions(x, y, w, dk, sp, off);
+
+            y = NoteBelowStatus(x, y, w, sp);
+
+            y = MenuRows.Band(x, y, w, MoreHead, MenuRows.BandGap);
+            y = DrawMoreLines(x, y, w, k, off);
+            return y + 4f;
+        }
+
+        private static readonly GUIContent TipAhead = new GUIContent("Draw only the next few seconds of the comparison line, from where its ghost is.");
+
+        // What a checkpoint's label holds: ticks in a wrapping strip, the items list, the layout.
+        private float DrawLabelOptions(float x, float y, float w, RowLook k, MarkSpec sp, bool off)
+        {
+            RefreshMarkChannels(sp);
+            MenuRows.RowLine(x, y, w);
+            MenuRows.Text(new Rect(x, y, w, k.H), TextLabelShows, k.Label, TextAnchor.MiddleLeft, off ? MenuRows.Faint : MenuRows.White, false);
+            float x0 = x + MenuRows.Width(TextLabelShows, k.Label, false) + 22f, right = x + w - MenuRows.Inset, cx = x0;
+            MarkSpec edit = null;
+            bool v;
+            v = StripTick(ref cx, ref y, x0, right, k, WordTime, TipMarkTime, sp.Time, off);
+            if (v) { edit = MarkSpec.Parse(sp.Serialize()); edit.Time = !sp.Time; }
+            v = StripTick(ref cx, ref y, x0, right, k, WordDelta, TipMarkDelta, sp.Delta, off);
+            if (v) { edit = MarkSpec.Parse(sp.Serialize()); edit.Delta = !sp.Delta; }
+            v = StripTick(ref cx, ref y, x0, right, k, WordSegment, TipMarkSegment, sp.Segment, off);
+            if (v) { edit = MarkSpec.Parse(sp.Serialize()); edit.Segment = !sp.Segment; }
+            v = StripTick(ref cx, ref y, x0, right, k, WordSpeed, TipMarkSpeed, sp.Speed, off);
+            if (v) { edit = MarkSpec.Parse(sp.Serialize()); edit.Speed = !sp.Speed; }
+            for (int c = 0; c < _markChans.Count; c++)
+            {
+                bool on = sp.HasChannel(_markChans[c]);
+                if (StripTick(ref cx, ref y, x0, right, k, _markChanLabels[c], _markChanTips[c], on, off))
+                {
+                    edit = MarkSpec.Parse(sp.Serialize());
+                    edit.SetChannel(_markChans[c], !on);
+                }
+            }
+            y += k.H;
+
+            // Items: folded, a run can hold dozens; none held says so (T-0408). A plain spot's
+            // comparison run is another spot's: no Items fold (T-0505).
+            Segment cur = _practice != null ? _practice.CurrentSegment : null;
+            bool untimed = cur != null && !cur.IsTimed;
+            if (untimed) { /* nothing drawn */ }
+            else if (_markItems.Count == 0) y += UiText.DrawDim(x, y, w, TipMarkItemsNone) + 2f;
+            else
+            {
+                float ry = y;
+                if (MenuRows.ActionRow(x, ref y, w, k, _markItemsFold, _markItemsOpen ? WordClose : WordOpen, !off)) _markItemsOpen = !_markItemsOpen;
+                UiKit.Hint(RowRect(x, ry, w, k), TipMarkItems);
+                if (_markItemsOpen)
+                {
+                    // Three rows at most so the rows below stay on screen.
+                    float viewH = Mathf.Min(_markItemsH, MarkItemsMaxH);
+                    Rect area = new Rect(x, y, w, viewH);
+                    float iw = _markItemsFrame.Begin(MarkItemsBarId, area, MenuRows.Black);
+                    float iy = 0f, icx = 0f;
+                    for (int c = 0; c < _markItems.Count; c++)
+                    {
+                        bool on = sp.HasItem(_markItems[c]);
+                        if (StripTick(ref icx, ref iy, 0f, iw - MenuRows.Inset, k, _markItemLabels[c], TipMarkItem, on, off))
+                        {
+                            edit = MarkSpec.Parse(sp.Serialize());
+                            edit.SetItem(_markItems[c], !on);
+                        }
+                    }
+                    _markItemsH = iy + k.H;
+                    _markItemsFrame.End(_markItemsH);
+                    y += viewH + 4f;
+                }
+            }
+
+            // Label layout (T-0406): one line, or a line per group; a group can join the one above.
+            if (TipTick(x, ref y, w, k, TextWrapLabel, TipMarkWrap, sp.Wrap, off)) { edit = MarkSpec.Parse(sp.Serialize()); edit.Wrap = !sp.Wrap; }
+            if (sp.Wrap && sp.Channels.Count > 0 && TipTick(x, ref y, w, k, TextJoinStats, TipMarkJoinStats, sp.JoinStats, off))
+            { edit = MarkSpec.Parse(sp.Serialize()); edit.JoinStats = !sp.JoinStats; }
+            if (sp.Wrap && sp.Items.Count > 0 && TipTick(x, ref y, w, k, TextJoinItems, TipMarkJoinItems, sp.JoinItems, off))
+            { edit = MarkSpec.Parse(sp.Serialize()); edit.JoinItems = !sp.JoinItems; }
+
+            if (edit != null)
+            {
+                // At least one field: an empty label is "dots only".
+                if (edit.FieldCount == 0) _markNoteText = "Keep at least one field, or choose dots only.";
+                else { _markNoteText = ""; SetMarkSpec(edit); }
+            }
+            return y;
+        }
+
+        // Why nothing (or less) shows, in words.
+        private float NoteBelowStatus(float x, float y, float w, MarkSpec sp)
+        {
+            Segment cur = _practice != null ? _practice.CurrentSegment : null;
+            bool untimed = cur != null && !cur.IsTimed;
+            int splits = _timer.ReferenceAttempt != null && _timer.ReferenceAttempt.Splits != null ? _timer.ReferenceAttempt.Splits.Length : 0;
+            if (!ReferenceEquals(_markStatusFor, _timer.ReferenceAttempt) || _markStatusVer != _markSpecVer || _markStatusCount != _markCount ||
+                _markStatusUntimed != untimed)
+            {
+                _markStatusFor = _timer.ReferenceAttempt; _markStatusVer = _markSpecVer; _markStatusCount = _markCount; _markStatusUntimed = untimed;
+                _markStatus.text = MarkLabels.Status(sp, _timer.ReferenceAttempt, _markCount, splits, untimed);
+            }
+            float h = 0f;
+            if (_markStatus.text.Length > 0) h += UiText.DrawDim(x, y + h + 4f, w, _markStatus) + 6f;
+            if (_markNoteText.Length > 0)
+            {
+                if (_markNote.text != _markNoteText) _markNote.text = _markNoteText;
+                h += UiText.Draw(x, y + h + 4f, w, _markNote) + 6f;
+            }
+            return y + h;
+        }
+
+        // The site's runners and the own runs as lines beside the compared one.
+        private float DrawMoreLines(float x, float y, float w, RowLook k, bool off)
+        {
+            RefreshExtraPicks();
+            ExtraTick(x, ref y, w, k, ExtraPicks.Pb, TextXPb, TipXPb, off);
+            ExtraTick(x, ref y, w, k, ExtraPicks.Last, TextXLast, TipXLast, off);
+            ExtraTick(x, ref y, w, k, ExtraPicks.Best, TextXBest, TipXBest, off);
+            for (int i = 0; i < _others.Count && i < _xOtherText.Count; i++)
+            {
+                if (string.IsNullOrEmpty(_others[i].RunnerId)) continue;
+                ExtraTick(x, ref y, w, k, ExtraPicks.RunnerToken(_others[i].RunnerId), _xOtherText[i], TipXSite, off);
+            }
+            y += NoteBelow(x, y, w, _xStatus);
+            if (_xNote.Length > 0)
+            {
+                if (_xNoteText.text != _xNote) _xNoteText.text = _xNote;
+                y += UiText.Draw(x, y, w, _xNoteText) + 2f;
+            }
+            return y;
+        }
+
+        // The picks and the site runners' texts, current (the page can draw before the first tick).
+        private void RefreshExtraPicks()
+        {
+            if (!string.Equals(_extraCfg.Value, _xRaw)) { _xRaw = _extraCfg.Value; _xPicks = ExtraPicks.Parse(_xRaw); }
+            if (_xOthersDirty)
+            {
+                _xOthersDirty = false;
+                _xOtherText.Clear();
+                for (int i = 0; i < _others.Count; i++)
+                    _xOtherText.Add(new GUIContent(_others[i].Name + "  " + Format(_others[i].Duration)));
+            }
+        }
+
+        private void ExtraTick(float x, ref float y, float w, RowLook k, string token, GUIContent label, GUIContent tip, bool off)
+        {
+            bool on = ExtraPicks.IndexOf(_xPicks, token) >= 0;
+            if (!TipTick(x, ref y, w, k, label, tip, on, off)) return;
+            System.Collections.Generic.List<string> next = ExtraPicks.Parse(_extraCfg.Value);
+            if (!ExtraPicks.Set(next, token, !on))
+            {
+                _xNote = "Six extra lines at most - switch one off first.";
+                return;
+            }
+            _xNote = "";
+            string value = ExtraPicks.Serialize(next);
+            _extraCfg.Value = value;
+            Ctx.Log.LogInfo("Run lines: extra line " + token + " " + (!on ? "on" : "off") + " (now '" + value + "').");
+        }
+
+        // --- REPLAY ---------------------------------------------------------------------------
+
+        private float DrawReplayPage(float x, float y, float w)
+        {
+            RowLook k = MenuRows.PageRow;
+            float set, ry;
+
+            ReplayView v = _camView;
+            int view = MenuRows.Choice(x, ref y, w, k, TextCamera, CameraWords, (int)v, false);
+            if (view >= 0 && view != (int)v) SetView((ReplayView)view);
+
+            int look = MenuRows.Choice(x, ref y, w, k, TextGhostLook, GhostWords, FigureLook ? 1 : 0, false);
+            if (look >= 0 && (look == 1) != FigureLook) _ghostLookCfg.Value = look == 1 ? GhostFigureLook : GhostMarker;
+
+            ry = y;
+            if (MenuRows.SliderRow(x, ref y, w, k, TextReplayOpacity, Mathf.Round(ReplayOpacity * 100f), 10f, 100f, 100f, 1f, 0, false, out set))
+            {
+                _replayOpacityNow = set / 100f;
+                QueueLineWrite();
+            }
+            UiKit.Hint(RowRect(x, ry, w, k), TipReplayOpacity);
+
+            if (TipTick(x, ref y, w, k, TextBuildings, TipBuildings, _replayBuildingsCfg.Value, false)) _replayBuildingsCfg.Value = !_replayBuildingsCfg.Value;
+            if (TipTick(x, ref y, w, k, TextEvents, TipEvents, _replayMarkersCfg.Value, false)) _replayMarkersCfg.Value = !_replayMarkersCfg.Value;
+            y += NoteBelow(x, y + 4f, w, _replayText) + (_replayText.text.Length > 0 ? 4f : 0f);
+
+            y = DrawWatch(x, y, w, k);
+#if DEV
+            y = DrawValueChooser(y, w);
+#endif
+            return y + 4f;
+        }
+
+        // Watching the comparison run: the camera's switch, its clock and the keys that work.
+        private float DrawWatch(float x, float y, float w, RowLook k)
+        {
+            y = MenuRows.Band(x, y, w, WatchHead, MenuRows.BandGap);
+            if (MenuRows.ActionRow(x, ref y, w, k, TextWatch, _camOn ? WordStop : WordWatch, true)) ToggleReplayCamera();
+            y += 4f;
+            y += UiText.DrawDim(x, y, w, CameraHeading);
+
+            Attempt src = Watched;
+            if (src != null && src.Samples.Count >= 2)
+            {
+                bool recorded = src.Anim != null && src.Anim.HasPose;
+                y += UiText.DrawDim(x, y, w, !recorded ? ArmsOlderText : (_armsFailed ? _armsFailText : ArmsRecordedText));
+            }
+
+            if (_camOn)
+            {
+                y += UiText.DrawDim(x, y, w, _camTimeText);
+                float set;
+                if (MenuRows.SliderRow(x, ref y, w, k, TextTime, _clock.T, 0f, Mathf.Max(0.01f, _clock.Duration), Mathf.Max(0.01f, _clock.Duration), 0.1f, 1, false, out set))
+                {
+                    _clock.T = set;
+                    _camSnap = true;
+                }
+                // the clock's keys as bare capitals on one line
+                MenuRows.RowLine(x, y, w);
+                float right = x + w - MenuRows.Inset;
+                right = ClockAction(right, y, k, WordFaster, 0);
+                right = ClockAction(right, y, k, WordSlower, 1);
+                right = ClockAction(right, y, k, WordFwd, 2);
+                right = ClockAction(right, y, k, WordBack, 3);
+                ClockAction(right, y, k, _clock.Paused ? WordPlay : WordPause, 4);
+                y += k.H;
+            }
+            if (_camStatusText.text.Length > 0) y += UiText.DrawDim(x, y, w, _camStatusText);
+            SyncBarHint();   // reference checks only: rebuilds the help when a bind changed
+            y += UiText.DrawDim(x, y, w, _cameraHelp);
+            return y;
+        }
+
+        // One clock action at `right`; returns the next one's right edge.
+        private float ClockAction(float right, float y, RowLook k, GUIContent word, int which)
+        {
+            float aw = MenuRows.ActionWidth(word, k.Value);
+            if (MenuRows.Action(new Rect(right - aw, y, aw, k.H), word, k.Value, true, TextAnchor.MiddleRight))
+            {
+                switch (which)
+                {
+                    case 0: _clock.Faster(); break;
+                    case 1: _clock.Slower(); break;
+                    case 2: _clock.Seek(1f); _camSnap = true; break;
+                    case 3: _clock.Seek(-1f); _camSnap = true; break;
+                    default: _clock.TogglePause(); break;
+                }
+            }
+            return right - aw - 16f;
+        }
+
+        // --- the PREVIEW frames (Core/SettingsParts.GetPreview; drawn by Views) -------------------
+
+        private readonly RunLinesLook _lineLook = new RunLinesLook();
+        private readonly ReplayLook _replayLook = new ReplayLook();
+        private readonly System.Collections.Generic.List<string> _previewLabel = new System.Collections.Generic.List<string>();
+        private int _previewLabelVer = -1;
+
+        private void PreviewRunLines(Rect frame)
+        {
+            RunLinesLook l = _lineLook;
+            MarkSpec sp = MarkSettings;
+            if (_previewLabelVer != _markSpecVer) { _previewLabelVer = _markSpecVer; ViewsPreviewMath.MarkLines(sp, _previewLabel); }
+            RefreshExtraPicks();
+            l.Opacity = LineOpacity; l.WidthPx = LineWidth; l.Behind = LineBehind;
+            l.LiveLine = _ownLineLiveCfg.Value; l.KeepDone = _keepDoneCfg.Value; l.KeepFailed = _keepFailedCfg.Value;
+            l.BySpeed = _lineBySpeedCfg.Value; l.AheadOn = _lineAheadOn.Value; l.AheadSeconds = LineAhead;
+            l.Ghost = _ghostCfg.Value; l.Marks = (int)sp.Mode; l.LabelLines = _previewLabel;
+            l.Extras = _xPicks.Count; l.On = _showLines;
+            ViewsPreview.RunLines(frame, l);
+        }
+
+        private void PreviewReplay(Rect frame)
+        {
+            ReplayLook l = _replayLook;
+            l.View = (int)_camView; l.Figure = FigureLook; l.Buildings = _replayBuildingsCfg.Value;
+            l.Events = _replayMarkersCfg.Value; l.Opacity = ReplayOpacity;
+            ViewsPreview.Replay(frame, l);
+        }
+    }
+}

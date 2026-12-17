@@ -672,8 +672,8 @@ namespace ForestOverlay.Modules
 
         // --- the pages (T-0763; mock T-0712-views.html): WORLD here, RUN LINES and REPLAY are
         // the practice file's parts, registered by PracticeRunModule (moved from its Runs tab).
-        // Stage 2 puts the PREVIEW frame in the third column of each page (the seam: DrawTab's
-        // `body`, which a page's columns are laid in).
+        // Each page's PREVIEW frame sits in the right-hand column (Data/ViewsLayout: the columns
+        // and the frame by the width); the sample scenes are Modules/ViewsPreview.
         private const float PageRowH = 30f, BodyTop = 55f, PageSize = 16f;
         private int _page = ViewsPages.World;
         private readonly GUIContent[] _pageTitles = new GUIContent[ViewsPages.Titles.Length];
@@ -683,8 +683,10 @@ namespace ForestOverlay.Modules
         /// The page shown (the bridge and tests read it).
         public int Page { get { return _page; } }
 
-        private SettingsPart RunLinesPart { get { return Ctx.SettingsParts.Get("views.runlines"); } }
-        private SettingsPart ReplayPart { get { return Ctx.SettingsParts.Get("views.replay"); } }
+        private PagePart RunLinesPart { get { return Ctx.SettingsParts.GetPage("views.runlines"); } }
+        private PagePart RunLinesPart2 { get { return Ctx.SettingsParts.GetPage("views.runlines.b"); } }
+        private PagePart ReplayPart { get { return Ctx.SettingsParts.GetPage("views.replay"); } }
+        private static readonly GUIContent PreviewHead = new GUIContent("PREVIEW");
 
         private void DrawPageRow()
         {
@@ -712,26 +714,61 @@ namespace ForestOverlay.Modules
             }
         }
 
-        /// The scrolled view of a RUN LINES / REPLAY page while its part draws
-        /// (frame units): a long list there draws only its rows in view.
-        public static float PartViewTop, PartViewH = 400f;
-
         public override void DrawTab(Rect area)
         {
             DrawPageRow();
             Rect body = new Rect(area.x, area.y + BodyTop, area.width, Mathf.Max(0f, area.height - BodyTop));
             float w = _frame.Begin(BarId, body, MenuRows.Black);
-            if (_page == ViewsPages.World) { DrawWorld(w); return; }
-            PartViewTop = _frame.ViewTop;
-            PartViewH = body.height;
-            float y = _page == ViewsPages.RunLines ? RunLinesPart(0f, Mathf.Min(w, 700f)) : ReplayPart(0f, Mathf.Min(w, 700f));
-            _frame.End(y + 4f);
+            int wanted = _page == ViewsPages.Replay ? 1 : 2;
+            ViewsLayout.Plan plan = ViewsLayout.Make(w, wanted, MenuRows.ColW);
+            if (_page == ViewsPages.World) { DrawWorld(plan); return; }
+            // the page's parts read the scrolled view: a long list draws only its rows in view
+            SettingsParts parts = Ctx.SettingsParts;
+            parts.PageViewTop = _frame.ViewTop;
+            parts.PageViewH = body.height;
+            float y, end;
+            if (_page == ViewsPages.RunLines)
+            {
+                y = RunLinesPart(0f, 0f, plan.Col);
+                PagePart b = RunLinesPart2;
+                if (b != null)
+                {
+                    if (plan.Cols == 2)
+                    {
+                        end = b(plan.Col + MenuRows.ColGap, 0f, plan.Col);
+                        MenuRows.Fill(new Rect(plan.Col + MenuRows.ColGap * 0.5f, 0f, 1f, Mathf.Max(y, end)), MenuRows.Line);
+                        y = Mathf.Max(y, end);
+                    }
+                    else y = b(0f, y + MenuRows.BandGap, plan.Col);
+                }
+            }
+            else y = ReplayPart(0f, 0f, plan.Col);
+            PreviewPart pv = Ctx.SettingsParts.GetPreview(_page == ViewsPages.RunLines ? "views.runlines" : "views.replay");
+            end = y;
+            Rect fr;
+            if (PreviewFrame(plan, out fr, ref end) && pv != null) pv(fr);
+            _frame.End(end + 4f);
         }
 
-        private void DrawWorld(float w)
+        /// The PREVIEW band and the frame under it in the right-hand column (nothing when the
+        /// width has no room, Data/ViewsLayout). True when the frame is wholly in view: the GL
+        /// scene does not clip to a scrolled view, so it is drawn only then. `end` grows to its bottom.
+        private bool PreviewFrame(ViewsLayout.Plan p, out Rect r, ref float end)
         {
-            bool two = w >= MenuRows.ColW * 2f + MenuRows.ColGap;
-            float cw = Mathf.Min(w, MenuRows.ColW);
+            r = new Rect(0f, 0f, 0f, 0f);
+            if (p.Preview <= 0f) return false;
+            float y = 0f;
+            MenuRows.Band(p.PreviewX, y, p.Preview, PreviewHead, 0f);
+            float h = p.Preview * ViewsLayout.PreviewH / ViewsLayout.PreviewW;
+            r = new Rect(p.PreviewX, MenuRows.BandH + 6f, p.Preview, h);
+            if (r.yMax > end) end = r.yMax;
+            return r.y >= _frame.ViewTop && r.yMax <= _frame.ViewBottom;
+        }
+
+        private void DrawWorld(ViewsLayout.Plan plan)
+        {
+            bool two = plan.Cols == 2;
+            float cw = plan.Col;
             RowLook k = MenuRows.PageRow;
 
             float y = 0f;
@@ -831,6 +868,9 @@ namespace ForestOverlay.Modules
             // the thin rule between the columns (mock: one between each)
             float end = Mathf.Max(y, ry2);
             if (two) MenuRows.Fill(new Rect(cw + MenuRows.ColGap * 0.5f, 0f, 1f, end), MenuRows.Line);
+            Rect fr;
+            if (PreviewFrame(plan, out fr, ref end))
+                ViewsPreview.World(fr, _draw.ShowColliders, _draw.ShowTriggers, _wireOn, _draw.Occlude, _radius, _limitSize, _maxSize);
             _frame.End(end + 4f);
         }
 

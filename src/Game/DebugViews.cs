@@ -51,8 +51,8 @@ namespace ForestOverlay.Game
         private readonly List<Collider> _found = new List<Collider>();
         private float _nextRefresh;
 
-        private static readonly Color SolidColour = new Color(0.25f, 0.9f, 0.35f, 0.9f);
-        private static readonly Color TriggerColour = new Color(0.9f, 0.55f, 0.2f, 0.9f);
+        public static readonly Color SolidColour = new Color(0.25f, 0.9f, 0.35f, 0.9f);
+        public static readonly Color TriggerColour = new Color(0.9f, 0.55f, 0.2f, 0.9f);
 
         private void EnsureMaterial()
         {
@@ -949,9 +949,9 @@ namespace ForestOverlay.Game
         private Material _material;
 
         public static readonly Color ReferenceColour = new Color(0.35f, 0.75f, 1f, 0.9f);
-        private static readonly Color CurrentColour = new Color(1f, 0.95f, 0.35f, 0.9f);
-        private static readonly Color GhostColour = new Color(1f, 0.35f, 0.75f, 1f);
-        private static readonly Color FailedColour = new Color(1f, 0.3f, 0.25f, 0.75f);
+        public static readonly Color CurrentColour = new Color(1f, 0.95f, 0.35f, 0.9f);
+        public static readonly Color GhostColour = new Color(1f, 0.35f, 0.75f, 1f);
+        public static readonly Color FailedColour = new Color(1f, 0.3f, 0.25f, 0.75f);
         private static readonly Color PathColour = new Color(1f, 1f, 1f, 0.95f);
 
         // ------------------------------------------------------------------

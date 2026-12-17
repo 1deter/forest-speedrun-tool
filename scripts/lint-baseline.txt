@@ -34,10 +34,6 @@ label20	src/Modules/PracticeModule.cs	WinPx.Label(new Rect(x0, y, 110f, 20), Deg
 label20	src/Modules/PracticeModule.cs	WinPx.Label(new Rect(x0, y, 110f, 20), MetresLabel(slot, 1, "radius", t.Radius));
 label20	src/Modules/PracticeModule.cs	WinPx.Label(new Rect(x0, y, 110f, 20), MetresLabel(slot, field, label, value * 2f));
 label20	src/Modules/PracticeModule.cs	WinPx.Label(new Rect(x0, y, 34f, 20), PointName(i));
-label20	src/Modules/PracticeRunModule.Lines.cs	WinPx.Label(new Rect(130f + sliderW, y, 60, 20), _replayOpacityText);
-label20	src/Modules/PracticeRunModule.Lines.cs	WinPx.Label(new Rect(x + 130f + sliderW, y, 60, 20), _lineAheadText);
-label20	src/Modules/PracticeRunModule.Lines.cs	WinPx.Label(new Rect(x + 130f + sliderW, y, 60, 20), _lineOpacityText);
-label20	src/Modules/PracticeRunModule.Lines.cs	WinPx.Label(new Rect(x + 130f + sliderW, y, 60, 20), _lineWidthText);
 label20	src/Modules/PracticeRunModule.Recordings.cs	WinPx.Label(new Rect(0, ry + 2f, textW, 20), _recRows[i]);
 label20	src/Modules/RunsTabModule.SpawnMap.cs	WinPx.Label(new Rect(map.x + 4f, map.yMax, map.width - 8f, 20f), _mapName, St(11, TextAnchor.MiddleLeft, CWhite));
 moveto	src/Game/EndgameLoader.cs	player.MoveTo(_holdAt, _holdRotation);

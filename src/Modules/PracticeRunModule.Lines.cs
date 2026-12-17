@@ -56,11 +56,6 @@ namespace ForestOverlay.Modules
 
         private float _lineOpacityNow = -1f, _lineAheadNow = -1f, _replayOpacityNow = -1f, _lineWidthNow = -1f;   // < 0 = the config's value
         private float _lineWriteAt;
-        private readonly GUIContent _lineOpacityText = new GUIContent("");
-        private readonly GUIContent _lineAheadText = new GUIContent("");
-        private readonly GUIContent _replayOpacityText = new GUIContent("");
-        private readonly GUIContent _lineWidthText = new GUIContent("");
-        private float _lineOpacityShown = -1f, _lineAheadShown = -1f, _replayOpacityShown = -1f, _lineWidthShown = -1f;
 
         private static readonly GUIContent TextGhost = new GUIContent("Ghost during a run");
         private static readonly GUIContent TipGhost = new GUIContent(
@@ -132,11 +127,11 @@ namespace ForestOverlay.Modules
         private int _markStatusVer = -1, _markStatusCount = -1;
         private bool _markStatusUntimed;
         private readonly List<string> _markChans = new List<string>();
-        private readonly List<string> _markChanLabels = new List<string>();
+        private readonly List<GUIContent> _markChanLabels = new List<GUIContent>();
         private Attempt _markChansFor;
         private int _markChansVer = -1;
         private readonly List<string> _markItems = new List<string>();
-        private readonly List<string> _markItemLabels = new List<string>();
+        private readonly List<GUIContent> _markItemLabels = new List<GUIContent>();
         private bool _markItemsOpen;
         // The open items list scrolls by whole rows with the flat bar (Core/BlockFrame, T-0775).
         private readonly BlockFrame _markItemsFrame = new BlockFrame();
@@ -251,98 +246,6 @@ namespace ForestOverlay.Modules
             if (_lineWidthNow >= 0f) { _lineWidth.Value = _lineWidthNow; _lineWidthNow = -1f; }
         }
 
-        /// The run lines' own options, indented under the Run lines switch
-        /// and drawn only while it is on (they act on nothing else); returns
-        /// the new y.
-        private float DrawLineOptions(float x, float y, float w)
-        {
-            // Text rebuilt only when the value moves (OnGUI runs often).
-            if (LineOpacity != _lineOpacityShown) { _lineOpacityShown = LineOpacity; _lineOpacityText.text = Mathf.RoundToInt(LineOpacity * 100f) + "%"; }
-            if (LineAhead != _lineAheadShown) { _lineAheadShown = LineAhead; _lineAheadText.text = LineAhead.ToString("0") + " s"; }
-            if (LineWidth != _lineWidthShown) { _lineWidthShown = LineWidth; _lineWidthText.text = LineWidth.ToString("0.#") + " px"; }
-
-            w -= x;
-            float sliderW = Mathf.Max(80f, w - 190f);
-            WinPx.Label(new Rect(x, y, 120, 20), "Opacity");
-            UiKit.Hint(new Rect(x, y, 120, 20), TipLineOpacity);
-            float op = WinPx.HorizontalSlider(new Rect(x + 124f, y + 5, sliderW, 16), LineOpacity, 0.1f, 1f);
-            if (Mathf.Abs(op - LineOpacity) > 0.004f)
-            {
-                _lineOpacityNow = Mathf.Round(op * 100f) / 100f;
-                _lineWriteAt = Time.unscaledTime + 0.5f;
-            }
-            WinPx.Label(new Rect(x + 130f + sliderW, y, 60, 20), _lineOpacityText);
-            y += 24f;
-
-            WinPx.Label(new Rect(x, y, 120, 20), "Width");
-            UiKit.Hint(new Rect(x, y, 120, 20), TipLineWidth);
-            float wd = WinPx.HorizontalSlider(new Rect(x + 124f, y + 5, sliderW, 16), LineWidth, 1f, 8f);
-            if (Mathf.Abs(wd - LineWidth) > 0.04f)
-            {
-                _lineWidthNow = Mathf.Round(wd * 2f) / 2f;
-                _lineWriteAt = Time.unscaledTime + 0.5f;
-            }
-            WinPx.Label(new Rect(x + 130f + sliderW, y, 60, 20), _lineWidthText);
-            y += 24f;
-
-            WinPx.Label(new Rect(x, y, 120, 20), "Behind things");
-            UiKit.Hint(new Rect(x, y, 120, 20), TipLineBehind);
-            int behind = LineBehind;
-            if (UiKit.Toggle(new Rect(x + 124f, y, 76, 20), behind == 0, " hidden") && behind != 0) SetLineBehind(0);
-            if (UiKit.Toggle(new Rect(x + 204f, y, 66, 20), behind == 1, " faint") && behind != 1) SetLineBehind(1);
-            if (UiKit.Toggle(new Rect(x + 274f, y, 130, 20), behind == 2, " drawn through") && behind != 2) SetLineBehind(2);
-            y += 24f;
-
-            WinPx.Label(new Rect(x, y, 120, 20), "Comparison colour");
-            UiKit.Hint(new Rect(x, y, 120, 20), TipLineColour);
-            bool bySpeed = _lineBySpeedCfg.Value;
-            if (UiKit.Toggle(new Rect(x + 124f, y, 96, 20), !bySpeed, " one colour") && bySpeed) SetLineBySpeed(false);
-            if (UiKit.Toggle(new Rect(x + 224f, y, 96, 20), bySpeed, " by speed") && !bySpeed) SetLineBySpeed(true);
-            y += 24f;
-            if (_lineBySpeedCfg.Value) y = DrawSpeedLegend(x, y, w);
-
-            bool own = UiKit.Toggle(new Rect(x, y, w, 20), _ownLineLiveCfg.Value, " This run's line while a run is going");
-            UiKit.Hint(new Rect(x, y, w, 20), TipOwnLive);
-            if (own != _ownLineLiveCfg.Value)
-            {
-                _ownLineLiveCfg.Value = own;
-                Ctx.Log.LogInfo("Run lines: your own line while running set to " + (own ? "on" : "off") + ".");
-            }
-            y += 22f;
-
-            bool done = UiKit.Toggle(new Rect(x, y, w, 20), _keepDoneCfg.Value, " Keep the finished run's line");
-            UiKit.Hint(new Rect(x, y, w, 20), TipKeepDone);
-            if (done != _keepDoneCfg.Value)
-            {
-                _keepDoneCfg.Value = done;
-                Ctx.Log.LogInfo("Run lines: keep the finished run's line set to " + (done ? "on" : "off") + ".");
-            }
-            y += 22f;
-
-            bool failed = UiKit.Toggle(new Rect(x, y, w, 20), _keepFailedCfg.Value, " Keep the last unfinished run's line (red)");
-            if (failed != _keepFailedCfg.Value) _keepFailedCfg.Value = failed;
-            y += 22f;
-
-            bool ahead = UiKit.Toggle(new Rect(x, y, w, 20), _lineAheadOn.Value, " Comparison line: only the next few seconds of it");
-            if (ahead != _lineAheadOn.Value) _lineAheadOn.Value = ahead;
-            y += 22f;
-            if (_lineAheadOn.Value)
-            {
-                WinPx.Label(new Rect(x, y, 120, 20), "Seconds ahead");
-                float s = WinPx.HorizontalSlider(new Rect(x + 124f, y + 5, sliderW, 16), LineAhead, 1f, 60f);
-                if (Mathf.Abs(s - LineAhead) > 0.05f)
-                {
-                    _lineAheadNow = Mathf.Round(s);
-                    _lineWriteAt = Time.unscaledTime + 0.5f;
-                }
-                WinPx.Label(new Rect(x + 130f + sliderW, y, 60, 20), _lineAheadText);
-                y += 24f;
-            }
-            y = DrawExtraOptions(x, y, w);
-            y = DrawMarkOptions(x, y, w);
-            return y + 4f;
-        }
-
         /// Stats the labels can show: the short list (MarkSpec.Stats), then
         /// any chosen one outside it (so it can still be switched off);
         /// items: the comparison run's, then any chosen one it lacks.
@@ -365,7 +268,7 @@ namespace ForestOverlay.Modules
             _markChanTips.Clear();
             for (int i = 0; i < _markChans.Count; i++)
             {
-                _markChanLabels.Add(" " + MarkSpec.StatName(_markChans[i]));
+                _markChanLabels.Add(new GUIContent(MarkSpec.StatName(_markChans[i]).ToUpperInvariant()));
                 _markChanTips.Add(new GUIContent(MarkChannelTip(_markChans[i])));
             }
 
@@ -373,156 +276,9 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < sp.Items.Count; i++)
                 if (_markItems.IndexOf(sp.Items[i]) < 0) _markItems.Add(sp.Items[i]);
             _markItemLabels.Clear();
-            for (int i = 0; i < _markItems.Count; i++) _markItemLabels.Add(" " + ItemWords.Say(_markItems[i]));
+            for (int i = 0; i < _markItems.Count; i++) _markItemLabels.Add(new GUIContent(ItemWords.Say(_markItems[i]).ToUpperInvariant()));
             _markItemsFold.text = "Items (" + sp.Items.Count + " of " + _markItems.Count + " on the label)";
         }
 
-        /// A toggle in the wrapping fields row: moves to the next line when
-        /// it does not fit (cx / y are advanced); returns its new state.
-        private bool MarkFieldToggle(ref float cx, ref float y, float x0, float right, float wd, bool on, string text, GUIContent tip)
-        {
-            if (cx > x0 && cx + wd > right) { cx = x0; y += 22f; }
-            Rect r = new Rect(cx, y, wd, 20);
-            bool now = UiKit.Toggle(r, on, text);
-            UiKit.Hint(r, tip);
-            cx += wd + 4f;
-            return now;
-        }
-
-        /// Runs -> Run options -> Checkpoint dots: off / dots only / dots and
-        /// labels, then which fields the labels hold. Returns the new y.
-        private float DrawMarkOptions(float x, float y, float w)
-        {
-            MarkSpec sp = MarkSettings;
-            WinPx.Label(new Rect(x, y, 120, 20), "Checkpoint dots");
-            UiKit.Hint(new Rect(x, y, 120, 20), TipMarks);
-            MarkSpec.Kind mode = sp.Mode;
-            if (UiKit.Toggle(new Rect(x + 124f, y, 56, 20), mode == MarkSpec.Kind.Off, " off") && mode != MarkSpec.Kind.Off) SetMarkMode(MarkSpec.Kind.Off);
-            if (UiKit.Toggle(new Rect(x + 184f, y, 104, 20), mode == MarkSpec.Kind.Dots, " dots only") && mode != MarkSpec.Kind.Dots) SetMarkMode(MarkSpec.Kind.Dots);
-            if (UiKit.Toggle(new Rect(x + 292f, y, 150, 20), mode == MarkSpec.Kind.Labels, " dots and labels") && mode != MarkSpec.Kind.Labels) SetMarkMode(MarkSpec.Kind.Labels);
-            y += 24f;
-
-            sp = MarkSettings;
-            Segment cur = _practice != null ? _practice.CurrentSegment : null;
-            bool untimed = cur != null && !cur.IsTimed;
-            if (sp.Labels)
-            {
-                RefreshMarkChannels(sp);
-                WinPx.Label(new Rect(x, y, 120, 20), "Label shows");
-                float x0 = x + 124f, right = x + w, cx = x0;
-                MarkSpec edit = null;
-                bool v;
-                v = MarkFieldToggle(ref cx, ref y, x0, right, 76f, sp.Time, " time", TipMarkTime);
-                if (v != sp.Time) { edit = MarkSpec.Parse(sp.Serialize()); edit.Time = v; }
-                v = MarkFieldToggle(ref cx, ref y, x0, right, 80f, sp.Delta, " delta", TipMarkDelta);
-                if (v != sp.Delta) { edit = MarkSpec.Parse(sp.Serialize()); edit.Delta = v; }
-                v = MarkFieldToggle(ref cx, ref y, x0, right, 96f, sp.Segment, " segment", TipMarkSegment);
-                if (v != sp.Segment) { edit = MarkSpec.Parse(sp.Serialize()); edit.Segment = v; }
-                v = MarkFieldToggle(ref cx, ref y, x0, right, 84f, sp.Speed, " speed", TipMarkSpeed);
-                if (v != sp.Speed) { edit = MarkSpec.Parse(sp.Serialize()); edit.Speed = v; }
-                for (int c = 0; c < _markChans.Count; c++)
-                {
-                    bool on = sp.HasChannel(_markChans[c]);
-                    v = MarkFieldToggle(ref cx, ref y, x0, right, 34f + 8f * _markChans[c].Length, on, _markChanLabels[c], _markChanTips[c]);
-                    if (v != on) { edit = MarkSpec.Parse(sp.Serialize()); edit.SetChannel(_markChans[c], v); }
-                }
-                y += 24f;
-
-                // Items: folded, a run can hold dozens; none held says so (T-0408).
-                // A plain spot's comparison run is another spot's: no Items
-                // fold, no "held no items" line (T-0505, T-0401's rule).
-                if (untimed) { /* nothing drawn */ }
-                else if (_markItems.Count == 0) y += UiText.DrawDim(x0, y, right - x0, TipMarkItemsNone) + 2f;
-                else
-                {
-                    // A chevron header like every other fold, not a tick box (T-0404).
-                    _markItemsOpen = UiKit.Section(x0, ref y, right - x0, "run.markItems", _markItemsFold, null, TipMarkItems, false);
-                    if (_markItemsOpen)
-                    {
-                        // Three rows at most so the rows below stay on screen.
-                        float viewH = Mathf.Min(_markItemsH, MarkItemsMaxH);
-                        Rect area = new Rect(x0, y, right - x0, viewH);
-                        float iw = _markItemsFrame.Begin(MarkItemsBarId, area, MenuRows.Black);
-                        float iy = 0f, icx = 0f;
-                        for (int c = 0; c < _markItems.Count; c++)
-                        {
-                            bool on = sp.HasItem(_markItems[c]);
-                            v = MarkFieldToggle(ref icx, ref iy, 0f, iw, 34f + 8f * _markItems[c].Length, on, _markItemLabels[c], TipMarkItem);
-                            if (v != on) { edit = MarkSpec.Parse(sp.Serialize()); edit.SetItem(_markItems[c], v); }
-                        }
-                        _markItemsH = iy + 22f;
-                        _markItemsFrame.End(_markItemsH);
-                        y += viewH + 4f;
-                    }
-                }
-                // Label layout (T-0406): one line, or a line per group; a group can join the one above.
-                float lcx = x0;
-                WinPx.Label(new Rect(x, y, 120, 20), "Label layout");
-                v = MarkFieldToggle(ref lcx, ref y, x0, right, 100f, sp.Wrap, " Wrap lines", TipMarkWrap);
-                if (v != sp.Wrap) { edit = MarkSpec.Parse(sp.Serialize()); edit.Wrap = v; }
-                // A join toggle only for a group the label shows (one with nothing on does nothing).
-                if (sp.Wrap && sp.Channels.Count > 0)
-                {
-                    v = MarkFieldToggle(ref lcx, ref y, x0, right, 168f, sp.JoinStats, " Stats join line above", TipMarkJoinStats);
-                    if (v != sp.JoinStats) { edit = MarkSpec.Parse(sp.Serialize()); edit.JoinStats = v; }
-                }
-                if (sp.Wrap && sp.Items.Count > 0)
-                {
-                    v = MarkFieldToggle(ref lcx, ref y, x0, right, 168f, sp.JoinItems, " Items join line above", TipMarkJoinItems);
-                    if (v != sp.JoinItems) { edit = MarkSpec.Parse(sp.Serialize()); edit.JoinItems = v; }
-                }
-                y += 24f;
-
-                if (edit != null)
-                {
-                    // At least one field: an empty label is "dots only".
-                    if (edit.FieldCount == 0) _markNoteText = "Keep at least one field, or choose dots only.";
-                    else { _markNoteText = ""; SetMarkSpec(edit); }
-                }
-            }
-
-            // Why nothing (or less) shows, in words.
-            int splits = _timer.ReferenceAttempt != null && _timer.ReferenceAttempt.Splits != null ? _timer.ReferenceAttempt.Splits.Length : 0;
-            if (!ReferenceEquals(_markStatusFor, _timer.ReferenceAttempt) || _markStatusVer != _markSpecVer || _markStatusCount != _markCount ||
-                _markStatusUntimed != untimed)
-            {
-                _markStatusFor = _timer.ReferenceAttempt; _markStatusVer = _markSpecVer; _markStatusCount = _markCount; _markStatusUntimed = untimed;
-                _markStatus.text = MarkLabels.Status(sp, _timer.ReferenceAttempt, _markCount, splits, untimed);
-            }
-            if (_markStatus.text.Length > 0) y += UiText.Draw(x, y, w, _markStatus) + 2f;
-            if (_markNoteText.Length > 0)
-            {
-                if (_markNote.text != _markNoteText) _markNote.text = _markNoteText;
-                y += UiText.Draw(x, y, w, _markNote) + 2f;
-            }
-            return y;
-        }
-
-        /// Ghost and replay's look: the ghost's switch and shape, then the
-        /// opacity the ghost and the replay share; returns the new y.
-        private float DrawGhostOptions(float y, float w)
-        {
-            if (ReplayOpacity != _replayOpacityShown) { _replayOpacityShown = ReplayOpacity; _replayOpacityText.text = Mathf.RoundToInt(ReplayOpacity * 100f) + "%"; }
-
-            Rect ghostR = new Rect(0, y, w, 22);
-            bool ghost = UiKit.Toggle(ghostR, _ghostCfg.Value, TextGhost);
-            if (ghost != _ghostCfg.Value) _ghostCfg.Value = ghost;
-            UiKit.Hint(ghostR, TipGhost);
-            y += 24f;
-
-            y = DrawGhostLook(y, w);
-
-            float sliderW = Mathf.Max(80f, w - 190f);
-            WinPx.Label(new Rect(0, y, 120, 20), "Opacity");
-            UiKit.Hint(new Rect(0, y, 120, 20), TipReplayOpacity);
-            float op = WinPx.HorizontalSlider(new Rect(124, y + 5, sliderW, 16), ReplayOpacity, 0.1f, 1f);
-            if (Mathf.Abs(op - ReplayOpacity) > 0.004f)
-            {
-                _replayOpacityNow = Mathf.Round(op * 100f) / 100f;
-                _lineWriteAt = Time.unscaledTime + 0.5f;
-            }
-            WinPx.Label(new Rect(130f + sliderW, y, 60, 20), _replayOpacityText);
-            return y + 26f;
-        }
     }
 }

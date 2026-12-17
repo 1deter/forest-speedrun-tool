@@ -31,6 +31,7 @@
     <PracticeSources Include="$(RepoRoot)src/Modules/MapModule.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/PaintModule.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/DebugViewModule.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Modules/ViewsPreview.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/ZoneEditorModule.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/InventoryToolsModule.cs" />
 
@@ -132,6 +133,8 @@
     <PracticeSources Include="$(RepoRoot)src/Data/RideState.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/SpawnMark.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/SpeedRamp.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/ViewsPreviewMath.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/ViewsLayout.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/VolumeFilter.cs" />
   </ItemGroup>
 

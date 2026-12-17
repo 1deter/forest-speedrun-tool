@@ -102,8 +102,11 @@ namespace ForestOverlay.Modules
         {
             base.Initialise(ctx);
             // Views' RUN LINES and REPLAY pages (T-0763; moved from this module's Runs tab)
-            ctx.SettingsParts.Register("views.runlines", DrawRunLinesPage);
-            ctx.SettingsParts.Register("views.replay", DrawReplayPage);
+            ctx.SettingsParts.RegisterPage("views.runlines", DrawRunLinesA);
+            ctx.SettingsParts.RegisterPage("views.runlines.b", DrawRunLinesB);
+            ctx.SettingsParts.RegisterPage("views.replay", DrawReplayPage);
+            ctx.SettingsParts.RegisterPreview("views.runlines", PreviewRunLines);
+            ctx.SettingsParts.RegisterPreview("views.replay", PreviewReplay);
 
             _timer = Host.Find<RunTimerModule>();
             if (_timer == null) throw new System.InvalidOperationException("no RunTimerModule (registered before this module)");
@@ -514,8 +517,9 @@ namespace ForestOverlay.Modules
             }
 
             float w = _tabW;
-            // Timing off: the speed graph and recordings are left (Views'; run lines and
-            // the replay options are on Views' own pages since T-0763).
+            // Timing off: run lines and the replay options are on Views' own pages since T-0763,
+            // so what is left here (the speed graph and recordings, Views') exists in the Dev
+            // build only; in the Release build a Timing-off runner has no Runs tab.
             bool timing = TimingOn;
             if (timing) DrawRunsTop(w);
             DrawRunsPage(w, timing);
@@ -685,34 +689,6 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TipSources = new GUIContent("Another runner's times from the website, or a LiveSplit .lss file, as the comparison.");
         private static readonly GUIContent TipOptions = new GUIContent("Auto-restart, clear times.");
         private static readonly GUIContent RunLinesHead = new GUIContent("LINES");
-
-        // Views > RUN LINES (T-0763): a heading band with its master tick (the kit, T-0773; mock
-        // T-0712-views LINES); off, the rows it governs grey in place - nothing moves.
-        private float DrawRunLinesPage(float y, float w)
-        {
-            float bandY = y;
-            if (MenuRows.BandTick(0f, ref y, w, RunLinesHead, _showLines, 0f))
-                ToggleRunLines();
-            UiKit.Hint(new Rect(0f, bandY, w, MenuRows.BandH), TipLines);
-            y += 4f;
-            bool was = GUI.enabled;
-            GUI.enabled = was && _showLines;
-            y = DrawLineOptions(20f, y, w);
-            GUI.enabled = was;
-            return y;
-        }
-
-        // Views > REPLAY (T-0763): the ghost, the replay and its cameras.
-        private float DrawReplayPage(float y, float w)
-        {
-            y = DrawGhostOptions(y, w);
-            y = DrawReplayOptions(y, w);
-            y = DrawCameraSection(y, w);
-#if DEV
-            y = DrawValueChooser(y, w);
-#endif
-            return y;
-        }
 
         // RUN LINES' band tick: a click, not per frame.
         private void ToggleRunLines()

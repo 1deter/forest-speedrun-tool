@@ -477,7 +477,7 @@ namespace ForestOverlay.Modules
             int cols = Mathf.Max(1, (int)(w / ChoiceW));
             int n = to - from;
             int rows = (n + cols - 1) / cols;
-            float viewTop = DebugViewModule.PartViewTop, viewBottom = viewTop + DebugViewModule.PartViewH;
+            float viewTop = Ctx.SettingsParts.PageViewTop, viewBottom = viewTop + Ctx.SettingsParts.PageViewH;
             for (int k = 0; k < n; k++)
             {
                 float ry = y + (k / cols) * ChoiceH;

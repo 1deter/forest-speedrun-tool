@@ -2026,13 +2026,13 @@ Written by ItemCounter.cs; info / warning.
 ## `Run lines`
 
 Meaning: The runner changed a run lines setting: drawn on / off (RUN LINES band), how they meet plants, rocks and ground (Hidden, Faint, Through), the live and finished lines.
-Written by PracticeRunModule.ExtraLines.cs, PracticeRunModule.Lines.cs, PracticeRunModule.cs; info.
+Written by PracticeRunModule.Lines.cs, PracticeRunModule.ViewsPages.cs, PracticeRunModule.cs; info.
 
-- info `Run lines: extra line <token> <..> (now '<value>').`
 - info `Run lines: behind things set to <..>.`
 - info `Run lines: checkpoint labels moved from the old default to <next>.`
 - info `Run lines: checkpoint markers set to <text>.`
 - info `Run lines: comparison colour set to <..>.`
+- info `Run lines: extra line <token> <..> (now '<value>').`
 - info `Run lines: keep the finished run's line set to <..>.`
 - info `Run lines: your own line while running set to <..>.`
 - info `Run lines: drawn <..>.`

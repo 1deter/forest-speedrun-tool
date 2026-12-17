@@ -86,6 +86,12 @@ namespace ForestOverlay.Core
     /// `w` (the part keeps its own margins) and returns the y below it.
     public delegate float SettingsPart(float y, float w);
 
+    /// A Views page's column from `y`, at `x`, `w` wide (T-0763); returns the y below it.
+    public delegate float PagePart(float x, float y, float w);
+
+    /// A Views page's PREVIEW: draws its sample scene inside `frame` (window units).
+    public delegate void PreviewPart(UnityEngine.Rect frame);
+
     /// The settings folds other modules own (paint, performance, loads),
     /// by fold id; the Settings tab keeps their order and titles.
     public sealed class SettingsParts
@@ -100,5 +106,30 @@ namespace ForestOverlay.Core
             SettingsPart p;
             return _parts.TryGetValue(id, out p) ? p : null;
         }
+
+        // --- Views' pages (T-0763): a page part is laid in a column at `x`, and its PREVIEW frame
+        // draws the sample scene into the rect it is given (it reads its own module's settings).
+        private readonly Dictionary<string, PagePart> _pages = new Dictionary<string, PagePart>();
+        private readonly Dictionary<string, PreviewPart> _previews = new Dictionary<string, PreviewPart>();
+
+        public void RegisterPage(string id, PagePart part) { _pages[id] = part; }
+
+        public PagePart GetPage(string id)
+        {
+            PagePart p;
+            return _pages.TryGetValue(id, out p) ? p : null;
+        }
+
+        public void RegisterPreview(string id, PreviewPart part) { _previews[id] = part; }
+
+        public PreviewPart GetPreview(string id)
+        {
+            PreviewPart p;
+            return _previews.TryGetValue(id, out p) ? p : null;
+        }
+
+        /// The scrolled view of the Views page being drawn, in the page's own units (set by the
+        /// host before a page part runs): a long list there draws only the rows in view.
+        public float PageViewTop, PageViewH = 400f;
     }
 }

@@ -45,8 +45,8 @@ namespace ForestOverlay.Game
 
         private Material _material;
 
-        private static readonly Color PlacedColour = new Color(0.55f, 0.8f, 1f, 0.6f);
-        private static readonly Color BuiltColour = new Color(1f, 0.72f, 0.3f, 0.9f);
+        public static readonly Color PlacedColour = new Color(0.55f, 0.8f, 1f, 0.6f);
+        public static readonly Color BuiltColour = new Color(1f, 0.72f, 0.3f, 0.9f);
 
         /// The run whose buildings and markers are drawn; null clears.
         /// Allocates only when the run changes.
