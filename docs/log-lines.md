@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-286 prefixes from 1321 log calls.
+287 prefixes from 1322 log calls.
 
 ## `ActionRecorder`
 
@@ -245,6 +245,13 @@ Written by ClipWatch.cs; info / warning.
 - warning `ClipWatch: <Status>.`
 - warning `ClipWatch: playerAnimatorControl.doingGroundChop not found - clips are never reported.`
 - info `ClipWatch: the capsule's centre crossed <what> from (<..>, <..>, <..>) to (<..>, <..>, <..>), <_insideSteps> step(s) inside.`
+
+## `Collectibles refresh`
+
+Meaning: Dev build only. A collectibles refresh that took over 10 ms, split by reader (survival book, nature guide, passengers, item catalogue), to name the slow one in a load (T-0839).
+Written by CollectiblesModule.cs; info.
+
+- info `Collectibles refresh: <..> ms - book <..>, nature <..>, passengers <..>, catalogue <..>.`
 
 ## `Collection list`
 

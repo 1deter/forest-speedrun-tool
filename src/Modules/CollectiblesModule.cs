@@ -248,9 +248,21 @@ namespace ForestOverlay.Modules
             if (Time.unscaledTime < _nextRefresh) return false;
             _nextRefresh = Time.unscaledTime + RefreshInterval;
 
+#if DEV
+            float t0 = Time.realtimeSinceStartup;
+#endif
             _book.Refresh();
+#if DEV
+            float t1 = Time.realtimeSinceStartup;
+#endif
             _nature.Refresh();
+#if DEV
+            float t2 = Time.realtimeSinceStartup;
+#endif
             _passengers.Refresh();
+#if DEV
+            float t3 = Time.realtimeSinceStartup;
+#endif
 
             // Names resolve once the item catalogue exists, which needs the
             // game loaded - so keep trying until it takes.
@@ -264,6 +276,16 @@ namespace ForestOverlay.Modules
                     _blocks = null;
                 }
             }
+#if DEV
+            // Which reader a slow refresh spent its time in (T-0839: the
+            // 20-60 ms tick in a load).
+            float t4 = Time.realtimeSinceStartup;
+            if (t4 - t0 > 0.010f)
+                Ctx.Log.LogInfo("Collectibles refresh: " + ((t4 - t0) * 1000f).ToString("0.0") + " ms - book " +
+                                ((t1 - t0) * 1000f).ToString("0.0") + ", nature " + ((t2 - t1) * 1000f).ToString("0.0") +
+                                ", passengers " + ((t3 - t2) * 1000f).ToString("0.0") + ", catalogue " +
+                                ((t4 - t3) * 1000f).ToString("0.0") + ".");
+#endif
 
             UpdateSeen();
             DetectPickups(now);

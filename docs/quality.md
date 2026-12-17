@@ -162,7 +162,7 @@ Paths: `src/Modules/RunModeModule*.cs` `src/Modules/RunsTabModule*.cs` `src/Modu
 
 ### Information tabs
 
-Paths: `src/Modules/{CollectiblesModule,InventoryModule,InventoryToolsModule,MapModule,RunInfoModule}.cs` `src/Game/{AslValues,RestoreClock,DrawingsReader,InventoryReader,MapRelief,NatureGuideReader,PassengerReader,PlaneSite,SurvivalBookReader}.cs` `src/Data/{CollectionList,HudLines,ItemSearch,ItemValues,HundredLayout,HundredFit,HundredPercent,HundredTimerLines,PickupNotice,RollingNumber,MapView,ReliefImage,Watermark,PanelRoom}.cs` `src/Core/RollDraw.cs` `collectibles/` `src/Assets/` `scripts/bake-spawn-map.py`
+Paths: `src/Modules/{CollectiblesModule,InventoryModule,InventoryToolsModule,MapModule,RunInfoModule}.cs` `src/Game/{AslValues,RestoreClock,DrawingsReader,InventoryReader,MapRelief,NatureGuideReader,PlayerParts,PassengerReader,PlaneSite,SurvivalBookReader}.cs` `src/Data/{CollectionList,HudLines,ItemSearch,ItemValues,HundredLayout,HundredFit,HundredPercent,HundredTimerLines,PickupNotice,RollingNumber,MapView,ReliefImage,Watermark,PanelRoom}.cs` `src/Core/RollDraw.cs` `collectibles/` `src/Assets/` `scripts/bake-spawn-map.py`
 
 HUD readouts, inventory, the 100% checklist, nature guide, To Do list,
 the Map tab.

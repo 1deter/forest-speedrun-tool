@@ -121,17 +121,23 @@ namespace ForestOverlay.Game
             Type type = GameBridge.FindGameType(typeName);
             if (type == null) return false;
 
-            UnityEngine.Object[] found;
-            try { found = Resources.FindObjectsOfTypeAll(type); }
-            catch (Exception) { return false; }
-            if (found == null) return false;
-
-            // Also returns prefab assets; only a scene instance is live.
-            Component host = null;
-            for (int i = 0; i < found.Length && host == null; i++)
+            // The to-do list is under the player: a walk of its children
+            // first, the full scan (every loaded object) only when that
+            // finds none (T-0839).
+            Component host = PlayerParts.Under(type);
+            if (host == null)
             {
-                Component c = found[i] as Component;
-                if (c != null && c.gameObject.scene.IsValid()) host = c;
+                UnityEngine.Object[] found;
+                try { found = Resources.FindObjectsOfTypeAll(type); }
+                catch (Exception) { return false; }
+                if (found == null) return false;
+
+                // Also returns prefab assets; only a scene instance is live.
+                for (int i = 0; i < found.Length && host == null; i++)
+                {
+                    Component c = found[i] as Component;
+                    if (c != null && c.gameObject.scene.IsValid()) host = c;
+                }
             }
             if (host == null) return false;
 

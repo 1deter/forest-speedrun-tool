@@ -157,7 +157,7 @@ namespace ForestOverlay.Game
             // costs a fraction of the full scan, which took 18-22 ms in a
             // loaded game and 50-60 ms in a load (T-0796, tester 2026-12-17).
             // The scan stays as the fallback.
-            Component own = FromPlayer();
+            Component own = PlayerParts.Under(_hostType);
             if (own != null) return own;
 
             UnityEngine.Object[] found;
@@ -177,23 +177,7 @@ namespace ForestOverlay.Game
         }
 
         private FieldInfo _playerInventory;   // static LocalPlayer.Inventory
-        private FieldInfo _playerGo;          // static LocalPlayer.GameObject, the player root
         private bool _inventoryResolved;
-
-        private Component FromPlayer()
-        {
-            if (_playerGo == null) return null;
-            try
-            {
-                GameObject root = _playerGo.GetValue(null) as GameObject;
-                if (root == null) return null;
-                Component[] own = root.GetComponentsInChildren(_hostType, true);
-                for (int i = 0; i < own.Length; i++)
-                    if (own[i] != null) return own[i];
-            }
-            catch (Exception) { }
-            return null;
-        }
 
         private bool GameLoaded()
         {
@@ -201,11 +185,7 @@ namespace ForestOverlay.Game
             {
                 _inventoryResolved = true;
                 Type local = GameBridge.FindGameType("TheForest.Utils.LocalPlayer");
-                if (local != null)
-                {
-                    _playerInventory = local.GetField("Inventory", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-                    _playerGo = local.GetField("GameObject", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-                }
+                if (local != null) _playerInventory = local.GetField("Inventory", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
             }
             if (_playerInventory == null) return true;   // cannot tell: search as before
             try { return _playerInventory.GetValue(null) as UnityEngine.Object != null; }
