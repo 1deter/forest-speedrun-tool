@@ -848,8 +848,8 @@ namespace ForestOverlay.Modules
             Segment s = TargetSpot;
             if (s == null)
             {
-                _status = "No entry selected.";
-                if (!Host.AnyPanelOpen()) Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.NotRestarted, NoticeRules.PickSpotFirst);
+                _status = NoticeRules.PickSpotFirst;
+                if (NoticeRules.PickSpotNoticeShows(TabShowing)) Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.NotRestarted, NoticeRules.PickSpotFirst);
                 return;
             }
             Restart(s, null, RestartFrom.Key);
