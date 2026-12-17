@@ -1516,7 +1516,7 @@ namespace ForestOverlay.Modules
             _orderDockVersion = widgets.TextVersion;
             _dockedKeysNow.Clear();
             List<int> docked = widgets.DockedLines;
-            for (int i = 0; i < docked.Count; i++) _dockedKeysNow.Add(HudLines.All[docked[i]].ConfigKey);
+            for (int i = 0; i < docked.Count; i++) if (HudLines.Offered(docked[i])) _dockedKeysNow.Add(HudLines.All[docked[i]].ConfigKey);   // a value with no row (cut to the mock) is not in the order (T-0920)
             _orderEntries = EditHudLayout.ClockOrder(saved, LineKeys, _dockedKeysNow);
             _orderItems.Clear();
             for (int i = 0; i < _orderEntries.Count; i++)
@@ -1786,7 +1786,7 @@ namespace ForestOverlay.Modules
         private float DrawHundredPicks(float y, float w)
         {
             CollectiblesModule hundred = Hundred;
-            if (hundred == null) return y;
+            if (hundred == null || HundredTimerLines.CutToMock) return y;   // no row in any mock (T-0920)
             EditRows.Heading(ref y, w, HundredHead);
             IList<HundredChoice> choices = hundred.TimerChoices();
             for (int i = 0; i < choices.Count; i++)

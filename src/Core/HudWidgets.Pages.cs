@@ -223,7 +223,7 @@ namespace ForestOverlay.Core
             }
         }
 
-        // the mock's foot: 14 px under the last row, the line 20 px high (in window units, 0.711 per mock px)
+        // the mock's foot: 20 px under the last row, the line 20 px high (14.2 window units each; 0.711 unit per mock px)
         private const float FootGap = EditHudLayout.FootGap, FootH = EditHudLayout.FootH, FootRoom = FootGap + FootH;
 
         private float DrawList(float y, float w, HudSettings settings)
@@ -350,7 +350,7 @@ namespace ForestOverlay.Core
                 float rowY = y;
                 GUIContent where = IsFree(i) ? FreeWord : IsDocked(i) ? TimerWord : NoWord;
                 bool open = EditRows.Link(ref y, w, shown ? 1 : 0, _toggleNames[i], where, false, out ticked);
-                UiKit.Hint(new Rect(0f, rowY, w, EditRows.LinkH), _descriptions[i]);
+                UiKit.HintAbove(new Rect(0f, rowY, w, EditRows.LinkH), _descriptions[i]);
                 if (ticked != shown) settings.SetShows(i, ticked);
                 if (open)
                 {

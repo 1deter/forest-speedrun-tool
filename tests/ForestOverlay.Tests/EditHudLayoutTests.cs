@@ -33,6 +33,28 @@ namespace ForestOverlay.Tests
             Assert.Equal(1080f / 768f, UiScale.WindowFactor(1080));
         }
 
+        // The title's box is the h1's 29 px line (mock box y 90-119, centre 104.5 at 1080p: 70 + 20 pad + 14.5), and the
+        // row fonts floor to the mock's 18 px (list rows) and 16 px (Values / option rows) at 1080p.
+        [Fact]
+        public void TheTitleAndRowFontsAreTheMocks()
+        {
+            float u = EditHudLayout.Unit1080;
+            Assert.InRange(EditHudLayout.TitleBoxH * u, 28.6f, 29.4f);
+            float centre = EditHudLayout.TopY * u + EditHudLayout.PadTop * u + EditHudLayout.TitleBoxH * u / 2f;
+            Assert.InRange(centre, 104f, 105f);
+            Assert.True(EditHudLayout.TitleBoxH <= EditHudLayout.TitleH);
+            Assert.Equal(18, UiScale.WindowFontPx(EditHudLayout.ListLabelUnits, UiScale.WindowFactor(1080)));
+            Assert.Equal(16, UiScale.WindowFontPx(EditHudLayout.ValueLabelUnits, UiScale.WindowFactor(1080)));
+        }
+
+        // The Timer page's 100% LINES block has no row in any T-0712 mock: cut behind one switch, its choices and ticks kept (T-0920).
+        [Fact]
+        public void TheHundredLinesBlockIsCutToTheMockButItsDataStays()
+        {
+            Assert.True(HundredTimerLines.CutToMock);
+            Assert.Equal(new[] { HundredTimerLines.Total }, HundredTimerLines.Parse(HundredTimerLines.Format(new List<string> { HundredTimerLines.Total })));
+        }
+
         private static readonly string[] Lines = { "Previous", "SumOfBest", "BestPossible", "Attempts" };
 
         [Fact]

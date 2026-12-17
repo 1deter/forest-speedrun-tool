@@ -868,6 +868,10 @@ namespace ForestOverlay.Modules
         }
 
         // The pressed colour: a swatch at the right; a click takes the next of the presets.
+        /// The colour's name beside its swatch: the mock shows the swatch alone (author, 2026-12-17, "any feature not
+        /// in a mock is cut", T-0920; the held review is T-0919). Off: the name is kept, not drawn.
+        private const bool ColourNameShown = false;
+
         private float DrawColourRow(float y, float w)
         {
             // one row of the kit's height: the label and the colour's name on its centre line, the swatch at the
@@ -881,7 +885,7 @@ namespace ForestOverlay.Modules
             const float SwW = 15.6f, SwH = 10f, SwGap = 8f;
             float sx = w - MenuRows.Inset - SwW;
             MenuRows.Text(new Rect(0f, y, sx * 0.5f, k.H), ColourText, k.Label, TextAnchor.MiddleLeft, hot ? MenuRows.Hover : MenuRows.White, false);
-            MenuRows.Text(new Rect(sx * 0.4f, y, sx - SwGap - sx * 0.4f, k.H), _colourName, k.Value, TextAnchor.MiddleRight, MenuRows.Grey, false);
+            if (ColourNameShown) MenuRows.Text(new Rect(sx * 0.4f, y, sx - SwGap - sx * 0.4f, k.H), _colourName, k.Value, TextAnchor.MiddleRight, MenuRows.Grey, false);
             Rect sw = new Rect(sx, y + (k.H - SwH) * 0.5f, SwW, SwH);
             MenuRows.Fill(new Rect(sw.x - 1f, sw.y - 1f, sw.width + 2f, sw.height + 2f), new Color(1f, 1f, 1f, 0.5f));
             MenuRows.Fill(sw, Colours[colour]);

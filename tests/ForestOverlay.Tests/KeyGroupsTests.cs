@@ -82,6 +82,7 @@ namespace ForestOverlay.Tests
         {
             string[] dev = { "ShowUpdate", "ShowFreecam", "ShowTrajectory", "ShowBoostPreview", "ShowDumps" };
             string[] never = { "ShowLockWarning" };
+            string[] cutToMock = { "ShowTotalSpeed", "ShowVelocity", "ShowPassengers", "ShowLoads", "ShowItems", "ShowLogs", "ShowSpot", "ShowPracticeStatus", "ShowLoadRemoved" };
             for (int i = 0; i < HudLines.All.Length; i++)
             {
                 // A tracked item's slot is never listed as a value: its rows are Edit HUD's own (T-0752).
@@ -96,8 +97,10 @@ namespace ForestOverlay.Tests
                 }
                 bool isDev = System.Array.IndexOf(dev, HudLines.All[i].ConfigKey) >= 0;
                 // the dev lines are listed in no build while HudLines.DevLinesListed is off (I-0268, the mock's Values)
-                Assert.Equal(!isDev || HudLines.DevLinesListed, HudLines.Offered(i, true));
-                Assert.Equal(!isDev, HudLines.Offered(i, false));
+                // the values the Edit HUD mock does not list are listed in no build while ValuesCutToMock is on (T-0920)
+                bool cut = HudLines.ValuesCutToMock && System.Array.IndexOf(cutToMock, HudLines.All[i].ConfigKey) >= 0;
+                Assert.Equal(!cut && (!isDev || HudLines.DevLinesListed), HudLines.Offered(i, true));
+                Assert.Equal(!cut && !isDev, HudLines.Offered(i, false));
             }
             foreach (string key in dev) Assert.True(HudLines.IndexOfKey(key) >= 0, key);
             foreach (string key in never) Assert.True(HudLines.IndexOfKey(key) >= 0, key);
@@ -123,6 +126,11 @@ namespace ForestOverlay.Tests
             int update = HudLines.IndexOfKey("ShowUpdate");
             Assert.False(HudLines.ShownWith(update, true, false));
             Assert.Equal(HudLines.DevLinesListed, HudLines.ShownWith(update, true, true));   // no row in the Dev build either while the switch is off (I-0268)
+            // the values cut to the Edit HUD mock draw nothing, whatever their saved tick (T-0920); the mock's own stay
+            Assert.Equal(!HudLines.ValuesCutToMock, HudLines.ShownWith(HudLines.IndexOfKey("ShowTotalSpeed"), true, false));
+            Assert.Equal(!HudLines.ValuesCutToMock, HudLines.ShownWith(HudLines.IndexOfKey("ShowLoadRemoved"), true, true));
+            Assert.True(HudLines.ShownWith(HudLines.IndexOfKey("ShowSpeed"), true, false));
+            Assert.True(HudLines.ShownWith(HudLines.IndexOfKey("ShowNextSplit"), true, false));
             int hold = HudLines.IndexOfKey("ShowLockWarning");
             Assert.True(HudLines.ShownWith(hold, false, false));
             Assert.True(HudLines.ShownWith(hold, false, true));

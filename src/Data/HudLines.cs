@@ -226,6 +226,19 @@ namespace ForestOverlay.Data
         /// Release build. The code and the saved ticks stay; the held review is T-0919.
         public static readonly bool DevLinesListed = false;
 
+        /// Values the Edit HUD mock does not list (author, 2026-12-17: "build UI to match the mocks exactly; any
+        /// feature not in a mock is cut and filed for later review", T-0849 way): Total speed, Velocity, Passengers
+        /// found, Loads, Items carried, Logs, Current spot, Practice messages, Load-removed time (the mock has it as a
+        /// Finish / Timer LINES row, not a value). Next split and Last time stay: the HUD mock's "placed values" state
+        /// names them. While `ValuesCutToMock` is on they have no row and are not read (like DevOnlyKeys); the code,
+        /// the saved ticks and the lines' modules stay. The held review is T-0919.
+        public static readonly bool ValuesCutToMock = true;
+        private static readonly string[] CutToMockKeys =
+        {
+            "ShowTotalSpeed", "ShowVelocity", "ShowPassengers", "ShowLoads", "ShowItems", "ShowLogs",
+            "ShowSpot", "ShowPracticeStatus", "ShowLoadRemoved",
+        };
+
         /// Whether the "Lock: unavailable (...)" line draws (T-0891): only while the window is open, the hold is
         /// unavailable and a player exists - on the title it told nothing and sat under Edit HUD's title line.
         /// `atTitle`: the title screen has a stand-in player (its camera rig), so a found player alone
@@ -255,6 +268,7 @@ namespace ForestOverlay.Data
             if (IsTitle(index)) return false;      // a fixed element: no tick hides it (T-0782)
             string key = All[index].ConfigKey;
             if (Has(NeverListedKeys, key)) return false;
+            if (ValuesCutToMock && Has(CutToMockKeys, key)) return false;
             return (devBuild && DevLinesListed) || !Has(DevOnlyKeys, key);
         }
 
@@ -268,6 +282,7 @@ namespace ForestOverlay.Data
             string key = All[index].ConfigKey;
             if (Has(NeverListedKeys, key)) return All[index].DefaultOn;
             if (!(devBuild && DevLinesListed) && Has(DevOnlyKeys, key)) return false;
+            if (ValuesCutToMock && Has(CutToMockKeys, key)) return false;
             return saved;
         }
 

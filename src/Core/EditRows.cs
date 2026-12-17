@@ -22,7 +22,7 @@ namespace ForestOverlay.Core
         public const float BandGap = 12f;
 
         private static readonly RowLook Row = MenuRows.SideRow;
-        private static readonly RowLook Link_ = new RowLook(LinkH, 13, 10), ListLink_ = new RowLook(ListRowH, 13, 10);
+        private static readonly RowLook Link_ = new RowLook(LinkH, EditHudLayout.ValueLabelUnits, 10), ListLink_ = new RowLook(ListRowH, EditHudLayout.ListLabelUnits, 10);
 
         private static GUIStyle _label, _page, _back;
         private static object _for;
@@ -53,12 +53,12 @@ namespace ForestOverlay.Core
             float x = 0f;
             if (back)
             {
-                Rect all = new Rect(0f, y, w, 30f);
-                WinPx.Label(new Rect(0f, y, 18f, 30f), BackMark, _back);
+                Rect all = new Rect(0f, y, w, EditHudLayout.TitleBoxH);
+                WinPx.Label(new Rect(0f, y, 18f, EditHudLayout.TitleBoxH), BackMark, _back);
                 if (WinPx.Button(all, GUIContent.none, GUIStyle.none)) clicked = true;
                 x = 22f;
             }
-            WinPx.Label(new Rect(x, y, w - x, 30f), title, _page);
+            WinPx.Label(new Rect(x, y, w - x, EditHudLayout.TitleBoxH), title, _page);
             y += TitleH;
             return clicked;
         }
