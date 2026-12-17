@@ -895,7 +895,7 @@ clothing id once per run (`equippedClothes`); one split per update.
 
 `TheForest.Player.SerializableSurvivalBookTodo` — one `TodoTask` field per
 objective (`_son`, `_camp`, `_cave1..10`, `SinkHoleTodoTask`,
-`PassengersTodoTask`, …). Each inherits `ACondition`, which carries `_id` and
+`PassengersTodoTask` (these two may be named otherwise live, see below), …). Each inherits `ACondition`, which carries `_id` and
 **`_done`**. Discover them **by shape** (any field whose type has `_done`)
 rather than by name, so a game update adds objectives for free.
 
@@ -915,9 +915,9 @@ cave"; Cave5 "explore submerged cave"; Cave6 "explore lawyers cave"; Cave7 "expl
 chasm cave"; Cave8 "explore sinkhole cave"; Cave9 "explore ledge cave"; Cave10
 "explore waterfall cave". The handles under `Root_Left` / `Root_Right` "11 Megan" and
 "11 Sacrifice" map to `_megan` / `_sacrifice`. `Data/BookWords.Todo` uses these
-(first letter capitalised, "Timmy" a name). The C# field names of Defenses, Redman,
-Climbing axe, Rebreather, Megan, Sacrifice are **not read from the game yet** (T-0921): the
-names above `_son` .. `PassengersTodoTask` are the only ones confirmed, and the live
+(first letter capitalised, "Timmy" a name). `_megan` (l.956, IL + bridge) and `_sacrifice` (the handle) are confirmed. The C# field names of Defenses, Redman,
+Climbing axe, Rebreather are **not read from the game yet** (T-0921): the
+names above `_son` .. `_sacrifice` are the only ones confirmed, and the live
 `SinkHoleTodoTask` / `PassengersTodoTask` may be named otherwise (a tester's list read them
 as words). `SurvivalBookReader.TaskWords` matches only the confirmed names; any other field is
 shown as words from its own name.
