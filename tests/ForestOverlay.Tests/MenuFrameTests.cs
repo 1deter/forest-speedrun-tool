@@ -22,7 +22,7 @@ namespace ForestOverlay.Tests
         [Fact]
         public void EachTabsBodyStartsAtItsMocksTop()
         {
-            Assert.Equal(200f, (MenuFrame.ContentTop + MenuFrame.BodyPlain) * 1.35f, 0);   // Updates, Practice
+            Assert.Equal(200f, (MenuFrame.ContentTop + MenuFrame.BodyPlain) * 1.35f, 0);   // Updates (Practice once T-0884/T-0898 move it)
             Assert.Equal(226f, (MenuFrame.ContentTop + MenuFrame.BodyList) * 1.35f, 0);    // 100%
             Assert.Equal(250f, (MenuFrame.ContentTop + MenuFrame.BodyPaged) * 1.35f, 0);   // Settings, Views pages
             Assert.True(MenuFrame.BodyPlain < MenuFrame.BodyList && MenuFrame.BodyList < MenuFrame.BodyPaged);
