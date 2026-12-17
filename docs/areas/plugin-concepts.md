@@ -8,7 +8,7 @@ concept before changing its feature. Where the code lives:
 
 - **Spots and segments are one thing.** Every Practice entry is somewhere to
   teleport; tick "Timed segment" and it gains start/end triggers and
-  checkpoints. There is no separate "anchor". **F7 and the Runs tab's
+  checkpoints. There is no separate "anchor". **F7 and the bottom line's
   Restart follow the selection** (author, 2026-10-10, T-0256): the spot
   selected in the list when it was selected after the last placement,
   else the *current* spot (the last one teleported to, restarted or
@@ -26,7 +26,7 @@ concept before changing its feature. Where the code lives:
   is reported once (`Data/HeldReport`). Nothing is uploaded by an edit.
 - **One button, one job** (author, v0.22.0: "buttons shouldn't have
   double-purposes"). **Go only teleports**, start state or not. Restoring
-  is **Restart**: F7, the Runs tab's Restart, a death revive, the
+  is **Restart**: F7, the bottom line's RESTART, a death revive, the
   *Restart* button on the editor's Start state row and the Practice tab's
   **start strip** (T-0256: pinned on top for the selected spot, with
   the spot's run state; no Practice mode toggle since T-0574).
@@ -45,8 +45,8 @@ concept before changing its feature. Where the code lives:
   Settings > GENERAL. The box is modal (shade, no page, dead tabs, no BACK; Enter and A
   only while it shows). A feature off has no tab, page, keys or HUD piece and does
   nothing: Timing = the timer / splits HUD and keys, timed spots time nothing, the
-  editor's timed rows, the Runs tab; Views = colliders, run lines, replays (the Views
-  tab's RUN LINES and REPLAY pages, in the Dev build the Runs tab's speed graph and recordings, replay keys, HUD and bar); ticked back on, its
+  editor's timed rows (the practice file has no Runs tab since T-0762 stage 3); Views = colliders, run lines, replays (the Views
+  tab's RUN LINES and REPLAY pages, in the Dev build the Developer tab's speed graph and recordings, replay keys, HUD and bar); ticked back on, its
   settings are as left. The run file has no such ticks and hides nothing. No Map tab
   in 1.0 (author: dropped in the UI pass; `MapModule` stays, tab and key not offered).
 - **A restart holds the clock and the player until the first input**
