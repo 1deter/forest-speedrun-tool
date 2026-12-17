@@ -188,3 +188,12 @@ The cap is read live: 9 after the load (as game-notes say), then 0.1111 at the s
 
 ### T-0831
 NOT CHECKED: not started (sampler P12a site 5 at FastForward 1, the greebles.* parity compare and the IL part). The IL part needs tools/ILScan, not tried.
+
+### T-0832 round 2 (forest-tester, 2026-12-17, v0.24.473 Dev run file alone, same set-up; vanilla via `parity-side.py vanilla`, restored with `tool`)
+Site 8 after a Slot 3 load (menu, held 20 s), P12b, sampler fields at control+35 (trees / CGR / mutantAI / slots), place from control+5 (`pr60-r3-tools/ext.py`). Vanilla `aim hit` 5 of 5 (site 8, formula 8, ~3 min a start). Driver and loop as round 1 (`pr60-r5-tools/parity-drive-r5.py`); the tool ForwardStep 9 starts n 4, 5 added to round 1's three (`bridge-t0832b-tool-fs9.log`: maximumDeltaTime 9 after load, 3 at start, ForwardStep 9).
+| side (site 8, after Slot 3) | n | TreeHealth | CGR | mutantAI | slots | place x, z |
+|---|---|---|---|---|---|---|
+| vanilla | 5 | 184, 185, 180, 179, 179 (mean 181.4) | 416, 418, 418, 418, 420 | 13, 13, 13, 15, 12 | 512, 512, 612, 612, 612 | -245.972..-245.976, 414.989..414.999 |
+| tool x3, default step (round 1) | 5 | 176 x5 | 415 (414 once) | 12-15 | 512 x5 | -245.980..-245.986, 415.009..415.021 |
+| tool x3, ForwardStep 9 (3 from round 1, 2 new) | 5 | 177 x5 | 416-418 | 12-16 | 612 x5 | -245.986..-245.987, 415.023..415.024 |
+Gap at n 5 a side: default step -5.4 trees (-3.0 %) against vanilla's mean, the nearest vanilla start (179) is 3 above; ForwardStep 9 -4.4 trees (-2.4 %), nearest vanilla 2 above. Both tool sets are deterministic (176 x5, 177 x5); vanilla spreads 179-185 (round 4: 185, 180). Vanilla's fresh-process range (174-182) holds 176 / 177, its after-load range (179-185, n 7) does not: the gap is real but small, 2-3 %, and ForwardStep 9 shrinks it by one tree and flips slots to 612 (vanilla 612 in 3 of 5). Place: the tool sits 0.010-0.014 m further -x and 0.025-0.035 m further +z than vanilla with either step. CGR 415-418 against 416-420 and mutantAI 12-16 against 12-15: no gap. Verdict: gap sized, not closed (neither step reaches 179+).
