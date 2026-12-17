@@ -173,3 +173,39 @@ First step: Slot 3 loaded by the menu (held 20 s), then the reset to a new game 
 | tool x3 | 2 | 176, 176 | 415, 415 | 13, 15 | 512, 512 | -245.986, 415.020 / -245.980, 415.009 | 0.27, 1.60 | 6.1 s, 6.1 s (control after 10.7 s, ff 6.0 s real) |
 | vanilla | 2 | 185, 180 | 417, 418 | 15, 13 | 512, 612 | -245.972, 414.989 / -245.976, 414.995 | 2.45, 2.34 | 15.4 s |
 After a save load vanilla keeps 180-185 trees (fresh-process range 174-182); the tool 176 / 176, so 4-9 trees (2-5 %) fewer, CGR 415 against 417-418. That is not the 113 collapse: the long-frame fix works after a load, with a small remaining gap that n 2 cannot size (vanilla's own spread at one site is 174-182). The cap after the load was not read live (assumed 9 per game-notes).
+
+## T-0831 / T-0832 (6a4b6c64; forest-tester, 2026-12-17, EXPO off, v0.24.472 Dev run file alone) - STOPPED EARLY on the coordinator's request (release smoke needs the game)
+
+Set-up as rounds 2-4 (slots 1 / 3, cfg, categories.txt backed up and restored byte-identical; SendRuns false; sampler installed and removed). Driver `pr60-r5-tools/parity-drive-r5.py` = parity-drive.py + the r4b diff + a log of the bridge reply to the R3_LATE commands (`bridge-*.log`; its first line holds older out.txt text, read the last value of each reply). P12b at site 8, Slot 3 loaded by the menu (held 20 s), then F7 held (category any-newgame-test), one driver call per start.
+
+### T-0832 (site 8 after a Slot 3 load; control+35 heavy)
+| set-up | n | TreeHealth | CGR | mutantAI | slots | place x, z | maximumDeltaTime after load / at start |
+|---|---|---|---|---|---|---|---|
+| tool x3, default step | 5 | 176 x5 | 415, 415, 415, 414, 415 | 13, 12, 15, 15, 15 | 512 x5 | -245.980..-245.986, 415.012..415.021 | 9 / 0.1111 (0.3333 / 3) |
+| tool x3, ForwardStep 9 (cap 3) | 3 (stopped) | 177 x3 | 416, 418, 417 | 14, 12, 15 | 612 x3 | -245.986..-245.987, 415.023..415.024 | 9 / 3 (9 / 3) |
+| vanilla | 0 (not run) | round 4: 185, 180 (fresh-process 174-182) | 417-418 | | 512, 612 | | |
+The cap is read live: 9 after the load (as game-notes say), then 0.1111 at the start with the default step, 3 with ForwardStep 9. The default step is deterministic at 176 (5 of 5); ForwardStep 9 gives 177 (3 of 3), 1 tree different, and slots 612 (vanilla after a load gave 512 and 612). Neither reaches 180-185; the vanilla n 5 side was NOT run, so the size of the gap (4-9 trees, 2-5 %) stays at round 4's n 2. Verdict: not closed; ForwardStep 9 is no better in a way n 3 can show (177 against 176); gap not sized.
+
+### T-0831
+NOT CHECKED: not started (sampler P12a site 5 at FastForward 1, the greebles.* parity compare and the IL part). The IL part needs tools/ILScan, not tried.
+
+### T-0832 round 2 (forest-tester, 2026-12-17, v0.24.473 Dev run file alone, same set-up; vanilla via `parity-side.py vanilla`, restored with `tool`)
+Site 8 after a Slot 3 load (menu, held 20 s), P12b, sampler fields at control+35 (trees / CGR / mutantAI / slots), place from control+5 (`pr60-r3-tools/ext.py`). Vanilla `aim hit` 5 of 5 (site 8, formula 8, ~3 min a start). Driver and loop as round 1 (`pr60-r5-tools/parity-drive-r5.py`); the tool ForwardStep 9 starts n 4, 5 added to round 1's three (`bridge-t0832b-tool-fs9.log`: maximumDeltaTime 9 after load, 3 at start, ForwardStep 9).
+| side (site 8, after Slot 3) | n | TreeHealth | CGR | mutantAI | slots | place x, z |
+|---|---|---|---|---|---|---|
+| vanilla | 5 | 184, 185, 180, 179, 179 (mean 181.4) | 416, 418, 418, 418, 420 | 13, 13, 13, 15, 12 | 512, 512, 612, 612, 612 | -245.972..-245.976, 414.989..414.999 |
+| tool x3, default step (round 1) | 5 | 176 x5 | 415 (414 once) | 12-15 | 512 x5 | -245.980..-245.986, 415.009..415.021 |
+| tool x3, ForwardStep 9 (3 from round 1, 2 new) | 5 | 177 x5 | 416-418 | 12-16 | 612 x5 | -245.986..-245.987, 415.023..415.024 |
+Gap at n 5 a side: default step -5.4 trees (-3.0 %) against vanilla's mean, the nearest vanilla start (179) is 3 above; ForwardStep 9 -4.4 trees (-2.4 %), nearest vanilla 2 above. Both tool sets are deterministic (176 x5, 177 x5); vanilla spreads 179-185 (round 4: 185, 180). Vanilla's fresh-process range (174-182) holds 176 / 177, its after-load range (179-185, n 7) does not: the gap is real but small, 2-3 %, and ForwardStep 9 shrinks it by one tree and flips slots to 612 (vanilla 612 in 3 of 5). Place: the tool sits 0.010-0.014 m further -x and 0.025-0.035 m further +z than vanilla with either step. CGR 415-418 against 416-420 and mutantAI 12-16 against 12-15: no gap. Verdict: gap sized, not closed (neither step reaches 179+).
+
+### T-0831 (forest-tester, 2026-12-17, v0.24.473 Dev run file alone; P12a at site 5 = planecrashPos2; driver `pr60-r5-tools/parity-drive-r5.py`, tool samples `bridge-t0831-*.log` = FastForward / maximumDeltaTime read after the load)
+Step 1, FastForward 1 (n 2), step 2, x3 default (n 2) and vanilla (n 3), all at control+35 (ext.py; `parity-compare.py --vanilla ... --tool ... --path P12a`):
+| side | n | trees | CGR | mutantAI | greebles.slots | saved_state 252 / 253 / 254 | visible zones | drawn |
+|---|---|---|---|---|---|---|---|---|
+| vanilla | 3 | 81, 79, 81 | 491, 489, 491 | 13, 14, 13 | 1242, 1198, 1242 | 24 / 522 / 30294 (1198: 24 / 478 / 30338) | 26-27 | 316-320 |
+| tool FastForward 1 | 2 | 79, 79 | 489, 489 | 14, 13 | 1198, 1198 | 24 / 478 / 30338 | 27 | 320-322 |
+| tool x3 (default) | 2 | 78, 78 | 487, 486 | 14, 13 | 498, 498 | 24 / 124 / 30692 | 27 | 320-321 |
+1. It is the forward: at FastForward 1 slots are 1198 (vanilla's own value, saved_state identical), at x3 498 on both starts (the old 498 reproduces on v0.24.473).
+2. Zones (live over the bridge, scratch `greeble-zone-dump.py`: every GreebleZone's `instances.Length`, tool side only - vanilla has no bridge and the sampler records no per-zone data, so the vanilla zone list is NOT CHECKED; FastForward 1 matches vanilla's totals exactly): 1811 zones; at x3 27 zones hold an array (sum 498 = the sampler's slots; these are exactly the currently visible zones, PlaneGreebles / ferns / berry), at FastForward 1 48 zones (sum 1198). The 27 are the same zones with the same lengths in both. The 21 zones that hold NO instances array at x3 and one at FastForward 1 (700 slots; `zones-ff1-not-x3.tsv`: name, x y z, slots, distance): Greeble_ferns x11 (50 slots each), Greeble_BushesSmall x7 (15), Greeble_CliffRocks 31, CliffRocks 32, Greeble_LakePlants (15 each); x 30..277, z 392..591, 265-492 m from the start (239.7, 851.2), out of sight and past the visible set.
+3. IL (tools/ILScan on Assembly-CSharp, runs with `dotnet run --project tools/ILScan -c Release -- body ...`): `GreebleZone.instances` is written only in Spawn (newarr, length InstanceCount), SpawnAll and OnDestroy; Despawn does not clear it. Spawn runs from `MainThreadRefresh` when `nextVisible != currentlyVisible`; `nextVisible` is set by `ThreadedRefresh` (a background thread) from `GreeblePlugin.GetCameraPosition()` against the zone's Radius / Size and `ToggleDistance * TheForestQualitySettings.DrawDistanceGreebleRatio`. So the array count = every zone the camera was ever near, kept after Despawn: a pass of the camera over the 21 zones that the background thread did not sample while it crossed them (the fast-forward moves the camera 3x further per real second of that thread) leaves them never spawned.
+Verdict: the 498 is the fast-forward's skipping of the camera's pass over 21 far (265-492 m) fern / bush / cliff / lake zones; at the start the 27 visible zones and 320 drawn instances are the same as vanilla (visible 27 / 26-27, drawn 320-322 against 316-320), so no greeble a runner can see differs at control; the zones spawn when the player nears them (not tested: whether they then draw the same). Cost to the runner: none found; the sum is a bookkeeping difference. Not tested: the same at x3 after the player walks to one of the 21.
