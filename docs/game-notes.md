@@ -2319,8 +2319,8 @@ currentlyVisible`, and `nextVisible` is set by `ThreadedRefresh` on a
 background thread from `GreeblePlugin.GetCameraPosition()` against the
 zone's `Radius` / `Size` and `ToggleDistance x TheForestQualitySettings.
 DrawDistanceGreebleRatio`. So a zone the camera passed keeps its array,
-and a forward that moves the camera further per look of that thread can
-skip one. At control the visible zones (27) and drawn instances (320)
+and a forward that moves the camera further per look of that thread
+would skip one (the reading, not seen live: x1 gives vanilla's 1198). At control the visible zones (27) and drawn instances (320)
 were vanilla's. After a save load x3 gave 176 trees at site 8 (5 of 5)
 against vanilla's 179-185 (n 5; T-0832). ForestOverlay runs x1 until the
 plane is down since (`NewGameStart.FlightRate`).

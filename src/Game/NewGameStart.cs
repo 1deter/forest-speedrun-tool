@@ -32,9 +32,9 @@ namespace ForestOverlay.Game
     //    TheForest.Utils.Input.GetButtonDown, only "Skip", only until the
     //    cutscene took it) - as a runner pressing Skip at once.
     // 5. The way in runs at Time.timeScale FlightRate (1) until the plane
-    //    is down (Clock.planecrash false): the greeble zones and trees the
-    //    camera passes spawn from a thread that samples in real time
-    //    (T-0831 / T-0832). Then the crash and wake-up run at FastForward (game
+    //    is down (Clock.planecrash false): the greeble zones the camera
+    //    passes spawn from a thread that samples in real time (T-0831, IL;
+    //    the trees after a save load are the suspect, T-0832). Then the crash and wake-up run at FastForward (game
     //    time: every timer the game runs keeps its place relative to
     //    control) until control: FpCharacter enabled with the inventory in
     //    World view - the end of TriggerCutScene.startPlayerInPlane.
@@ -337,7 +337,7 @@ namespace ForestOverlay.Game
         // FastForward.
         private float Rate()
         {
-            return _inFlight ? FlightRate : FastForward;
+            return _inFlight && FlightRate > 0f ? FlightRate : FastForward;   // 0 set mid-flight = x3 from here
         }
 
         private void StartForward()
