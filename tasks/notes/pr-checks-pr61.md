@@ -233,3 +233,29 @@ Slot1 / Slot3, cfg, categories.txt, hud/, segments/, runs/ backed up and restore
 
 Faults: T-0847 Size 50 with Action names on, chip over the end of CTRL (and letter tops).
 Clean-up: config, hud/, segments/, runs/, categories and slots restored, uploads off throughout, game closed, main-473 Dev pair (7f0d13a4) deployed, pr61-check at bb78f18b.
+
+## PR 63 steps 13-15 (8ca36010), Dev build v0.24.473, 2026-12-17
+
+Slot1 / Slot3, cfg, categories.txt, hud/, segments/, runs/ backed up and restored (slots identical, backups removed); uploads off (upload module off, SendRuns false), update checks / auto refresh off for the run. Real input via sendinput at 1920x1080 (own press-move-release drag script). Shots `tasks/notes/shots/pr61/p63s14-*` (`-07z`, `-08z`, `-09z`, `-10z`, `-14z` are my 4-6x enlargements). Size was set with `_modules[inputs]._pitchCfg.Value` 24 / 48 / 96; clicks were real.
+
+| Check | Result | Evidence |
+|---|---|---|
+| T-0847 Size 50, names off: no x covers a letter | PASS | p63s14-08z |
+| Size 50, names ON: x sits above-right of the tile, CTRL / W / A / S / D whole, action names inside the tile bottom (the last round's FAIL is fixed) | PASS | p63s14-07z |
+| Size 100 names off / on (CTRL clear) | PASS | p63s14-09z, -10z |
+| Size 200 names on / off | PASS | p63s14-11-size200-names-on, -12 |
+| Click on M3's top-left corner by D's x: nothing removed (keys unchanged) | PASS | p63s14-14z |
+| x on CTRL removes only LeftControl; x on top-row W removes only W; DEFAULT KEYS restores | PASS | -15, -16, -17 (`_keysCfg`) |
+| Edge drag resizes (pitch 24 -> 33) | PASS | -17 |
+| T-0848 / CLEAR TIMES with real times (3 finished + 1 unfinished attempts made first): box "Deletes this spot's 3 attempts, their recordings and its golds"; click at the right end of DELETE (x 1245, Compare to row under it) confirms; Compare to dropdown stays shut | PASS | -18, -19; log `cleared the times of 's-3d26148c1457' (3 attempt file(s) removed)` |
+| Window drag strip with a box open | NOT APPLICABLE / NOT CHECKED: by code `DragStrip()` returns in the Normal window mode and is never called on the Edit HUD path; only the first-start question window has one. Dragging the Edit HUD list by its title moved nothing (p63s14-21). The question window was not reachable | -21 |
+| Settings confirm box | no box: RESET ALL KEYS is an inline SURE? (not confirmed) | -37 |
+| T-0849 Timer page: LAYOUT looks, Splits shown, one Decimals, Backdrop (no Clock, no Clock coloured); COLUMNS Delta, Live delta, Split time, Segment time, Headings; UNDER THE CLOCK; COLOURS Ahead / Behind / Best segment | PASS vs mock (the page lists more UNDER THE CLOCK rows and 100% lines than the mock) | -22, -23, -24 |
+| Decimals 1 changes times and deltas in the real panel and finish table (3.02 -> 3.0, -1.40 -> -1.4) | PASS | -28, -29 |
+| Old config (ColumnBestSegment, ResultsColumnBestSegment, ClockColoured = true, TimerInPanel = false): panel shows only Delta + split columns, white clock in the panel | PASS | -32, -35, -36 |
+| Finish page: Rows, Decimals, Backdrop; COLUMNS Split time, Delta, Segment time, Best segment, Saved / lost; LINES Best possible time, PB chance, Attempts, Total playtime, Load-removed time (no Golds), drawn in that order | PASS vs mock (mock also has Sum of best, cut by design) | -25, -26, -27 |
+| e2e `--smoke` | PASS 2/2 | tests/e2e/reports/20261217-133943.smoke.md (copy tasks/notes/p63s14-e2e-smoke.md) |
+
+Notes (not faults of the PR): (1) the real finish headline never drops below 2 decimals (`RunResults.cs:97`, `Math.Max(2, ...)`: 3.02 beside a 3.0 table), the Edit HUD sample at Decimals 0 / 1 shows 11:08.4, so sample and real screen differ (p63s14-26 vs -27). (2) A Load-removed time tick shows no line in the sample. (3) A spot's zone triggers set over the bridge are memory only: lost on a restart of the game (my test setup, not the plugin).
+
+Clean-up: all restored, uploads off throughout, game closed, main-473 Dev pair (7f0d13a4) deployed, pr61-check at bb78f18b.
