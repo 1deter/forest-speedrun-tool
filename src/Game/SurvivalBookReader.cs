@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using BepInEx.Logging;
+using ForestOverlay.Data;
 using UnityEngine;
 
 namespace ForestOverlay.Game
@@ -169,7 +170,7 @@ namespace ForestOverlay.Game
                 _taskFields.Add(fields[i]);
                 _doneFields.Add(doneField);
                 _doneGets.Add(FastField.Instance<bool>(doneField));
-                _taskNames.Add(Tidy(fields[i].Name));
+                _taskNames.Add(BookWords.Todo(fields[i].Name));
             }
 
             if (_taskFields.Count == 0) return false;
@@ -188,42 +189,6 @@ namespace ForestOverlay.Game
                 t = t.BaseType;
             }
             return null;
-        }
-
-        /// Turns "_cave1" / "FoundBoar" / "cave_1_tab" into something
-        /// readable, since every name source here is an identifier.
-        private static string Tidy(string raw)
-        {
-            if (string.IsNullOrEmpty(raw)) return "unknown";
-
-            System.Text.StringBuilder sb = new System.Text.StringBuilder(raw.Length + 4);
-            bool lastWasSpace = true;
-
-            for (int i = 0; i < raw.Length; i++)
-            {
-                char c = raw[i];
-
-                if (c == '_' || c == '-')
-                {
-                    if (!lastWasSpace) { sb.Append(' '); lastWasSpace = true; }
-                    continue;
-                }
-
-                // Split camelCase into words.
-                if (!lastWasSpace && char.IsUpper(c) && i > 0 && !char.IsUpper(raw[i - 1]))
-                {
-                    sb.Append(' ');
-                    sb.Append(c);
-                    lastWasSpace = false;
-                    continue;
-                }
-
-                sb.Append(sb.Length == 0 ? char.ToUpperInvariant(c) : c);
-                lastWasSpace = false;
-            }
-
-            string text = sb.ToString().Trim();
-            return text.Length == 0 ? "unknown" : text;
         }
     }
 }

@@ -102,21 +102,24 @@ namespace ForestOverlay.Tests
             b.Groups.Add(Group("a", 3, "x", 0)); b.Groups.Add(Group("b", 2, "y", 0));
             HundredView v = HundredLayout.Build(new List<HundredBlock> { b }, HundredMode.All, 1000);
             Assert.Single(v.Blocks);
-            float want = HundredLayout.TabHeadPx + (16 + 30 + 16 + 20) * HundredLayout.TabRowPx;
+            // the column starts on a band, which has no gap above it: 6.4 px of the first group's 30.4 are not drawn
+            float want = HundredLayout.TabHeadPx + (16 + 30 + 16 + 20) * HundredLayout.TabRowPx - HundredLayout.TabGroupLead;
             Assert.Equal(want, HundredLayout.TabNeed(v), 2);
-            // the plan counts a room taller by what the head's units over-count, at the tab's pitch
-            Assert.Equal((770f + HundredLayout.TabHeadSave) / HundredLayout.TabRowPx * HundredLayout.RowPx, HundredLayout.TabRoom(770f), 2);
+            // the plan counts a room taller by what the head's units over-count (22 units * 1.9 - 28 = 13.8 px), at the tab's pitch
+            Assert.Equal(13.8f, HundredLayout.TabHeadSave, 2);
+            Assert.Equal(866.3f, HundredLayout.TabRoom(770f), 1);
         }
 
         [Fact]
-        public void AStackedBlockSitsEighteenPxUnderTheOneAbove()
+        public void AStackedBlockSitsTwentyFivePxUnderTheOneAbove()
         {
             HundredBlock a = new HundredBlock { Name = "A" }; a.Groups.Add(Group("a", 4, "x", 0));
             HundredBlock c = new HundredBlock { Name = "C", StackBelow = true }; c.Groups.Add(Group("", 2, "y", 0));
             HundredView v = HundredLayout.Build(new List<HundredBlock> { a, c }, HundredMode.All, 1000);
             Assert.Equal(2, v.Blocks.Count);
             Assert.True(v.Blocks[1].StackBelow);
-            Assert.Equal(HundredLayout.TabBlockHeight(v.Blocks[0]) + 18f, HundredLayout.TabBlockTop(v, 1), 2);
+            // the 7 px after a group and the 18 px gap, the mock's 25
+            Assert.Equal(25f, HundredLayout.TabBlockTop(v, 1) - HundredLayout.TabBlockHeight(v.Blocks[0]), 2);
         }
 
         [Theory]

@@ -170,14 +170,18 @@ namespace ForestOverlay.Data
             return result;
         }
 
-        /// One row per drawing: found ones by their id (the game's names are
-        /// not confirmed), the rest "Drawing ?", eight in all.
+        /// One row per drawing, all eight named (Data/BookWords, the mock's "3 Cave
+        /// barricade"), found by the ids the game holds; an id the list does not name
+        /// follows as a found "Drawing N".
         public static void FillDrawings(HundredGroup g, int[] found)
         {
-            int n = found == null ? 0 : found.Length;
-            for (int i = 0; i < n; i++) g.Items.Add(new HundredItem { Name = "Drawing " + found[i], Found = true });
-            for (int i = n; i < TimmyDrawingsTotal; i++) g.Items.Add(new HundredItem { Name = "Drawing ?", Found = false });
+            for (int i = 0; i < BookWords.DrawingIds.Length; i++)
+                g.Items.Add(new HundredItem { Name = BookWords.Drawing(BookWords.DrawingIds[i]), Found = Has(found, BookWords.DrawingIds[i]) });
+            for (int i = 0; found != null && i < found.Length; i++)
+                if (Array.IndexOf(BookWords.DrawingIds, found[i]) < 0) g.Items.Add(new HundredItem { Name = BookWords.Drawing(found[i]), Found = true });
         }
+
+        private static bool Has(int[] ids, int id) { return ids != null && Array.IndexOf(ids, id) >= 0; }
 
         private static HundredBlock Find(List<HundredBlock> l, string name)
         {

@@ -604,6 +604,33 @@ namespace ForestOverlay.Modules
             return sb.Append(text);
         }
 
+        // The not-loaded line: one line cut to its room with "...", the whole text in a tip over the sub row
+        // (a long path no longer wraps into the blocks, and a room too small for any is not silent; T-0910).
+        private readonly GUIContent _stateShown = new GUIContent(""), _stateMeasure = new GUIContent("");
+        private string _stateShownFor;
+        private float _stateShownW = -1f;
+        private System.Func<string, float> _stateWidth;
+
+        private float StateWidth(string s)
+        {
+            _stateMeasure.text = s;
+            return CrispText.CalcSize(UiText.Dim, _stateMeasure).x;
+        }
+
+        private void StateLine(float x, float y, float room, Rect row)
+        {
+            UiKit.Hint(row, _stateText);
+            if (room <= 80f) return;
+            if (!ReferenceEquals(_stateShownFor, _stateText.text) || _stateShownW != room)
+            {
+                _stateShownFor = _stateText.text;
+                _stateShownW = room;
+                if (_stateWidth == null) _stateWidth = StateWidth;
+                _stateShown.text = TextCut.Ellipsis(_stateText.text, room, _stateWidth);
+            }
+            CrispText.Label(new Rect(x, y, room, 20f), _stateShown, UiText.Dim);
+        }
+
         private float _peekClearOf = -1f;
 
         private void BuildPeekView(UiScale ui, float k)
@@ -889,7 +916,7 @@ namespace ForestOverlay.Modules
             {
                 float sx = _allW + MenuFrame.SubGap + _missW + MenuFrame.SubGap * 2f;
                 float sr = _tabW - _totalNumW - MenuFrame.TotalWordGap - 170f - 24f;
-                if (sr - sx > 80f) UiText.DrawDim(sx, y + 2f, sr - sx, _stateText);
+                StateLine(sx, y + 2f, sr - sx, new Rect(0f, y, _tabW, 34f));
             }
             y += MenuFrame.BodyList;   // the list at the mock's 226 px (T-0881)
 
@@ -986,7 +1013,9 @@ namespace ForestOverlay.Modules
                             if (lines[i].Kind == HundredLineKind.Group)
                             {
                                 if (band >= 0) _rowsScroll.EndBand(band, ly - oy);
-                                band = _rowsScroll.Band(cx, subW, ly - oy, lh, (b << 20) | (c << 12) | (i & 0xfff));
+                                // the band's own top, under its gap: the place it sticks at is where it is drawn (no jump, T-0910)
+                                float gapAbove = HundredLayout.TabGroupLead * u;
+                                band = _rowsScroll.Band(cx, subW, ly + gapAbove - oy, lh - gapAbove, (b << 20) | (c << 12) | (i & 0xfff));
                             }
                             else _rowsScroll.Row(ly - oy);
                         }

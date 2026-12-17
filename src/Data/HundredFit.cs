@@ -75,20 +75,34 @@ namespace ForestOverlay.Data
             return (hMock + TabHeadSave) / TabRowPx * RowPx;
         }
 
-        /// Block `index`'s top in the tab, mock px below the body's top: under the block before it (18 px, the
-        /// mock's gap) when it is stacked, else 0.
+        /// Between a stacked block and the one above it, mock px from the last row's bottom: the 7 px a group
+        /// leaves after it plus the 18 px block gap (mock T-0712-lists, T-0910).
+        public const float TabStackGap = 25f;
+
+        /// Block `index`'s top in the tab, mock px below the body's top: under the block before it
+        /// (TabStackGap) when it is stacked, else 0.
         public static float TabBlockTop(HundredView v, int index)
         {
             HundredBlockView blk = v.Blocks[index];
             if (!blk.StackBelow || index == 0) return 0f;
-            return TabBlockTop(v, index - 1) + TabBlockHeight(v.Blocks[index - 1]) + 18f;
+            return TabBlockTop(v, index - 1) + TabBlockHeight(v.Blocks[index - 1]) + TabStackGap;
         }
 
-        /// A block's height in the tab, mock px: the head and its tallest column.
+        /// A block's height in the tab, mock px: the head and its tallest column, as drawn - a column that
+        /// starts on a group's band has no gap above it (DrawBlocks), so its first line's 6.4 px is not counted.
         public static float TabBlockHeight(HundredBlockView blk)
         {
-            int tall = blk.Cost - blk.Top - BlockHeadCost;
-            return TabHeadPx + tall * TabRowPx;
+            float tall = 0f;
+            for (int c = 0; c < blk.Cols.Count; c++)
+            {
+                List<HundredLine> lines = blk.Cols[c];
+                int cost = 0;
+                for (int i = 0; i < lines.Count; i++) cost += lines[i].Cost;
+                float h = cost * TabRowPx;
+                if (lines.Count > 0 && lines[0].Kind == HundredLineKind.Group) h -= TabGroupLead;
+                if (h > tall) tall = h;
+            }
+            return TabHeadPx + tall;
         }
 
         /// What the tab needs below the body's top, mock px at scale 1 (the view's Scale and m go over it).
