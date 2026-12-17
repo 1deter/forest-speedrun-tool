@@ -111,6 +111,21 @@ namespace ForestOverlay.Data
             }
         }
 
+        /// Whether the spot has a golds' file (checkpoint segments, unfinished runs) to clear
+        /// (T-0843: CLEAR TIMES is live for golds alone).
+        public bool HasGolds(string anchorLabel)
+        {
+            try
+            {
+                string dir = FolderFor(anchorLabel);
+                if (!Directory.Exists(dir)) return false;
+                for (int i = 0; i < GoldFiles.Length; i++)
+                    if (File.Exists(Path.Combine(dir, GoldFiles[i]))) return true;
+            }
+            catch (Exception) { }
+            return false;
+        }
+
         /// The golds' files ClearGolds removes.
         public static readonly string[] GoldFiles = { "checkpoint-segments.txt", "unfinished.txt" };
 

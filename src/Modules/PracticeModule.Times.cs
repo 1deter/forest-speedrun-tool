@@ -119,6 +119,7 @@ namespace ForestOverlay.Modules
 
         private Segment _timesFor;
         private int _timesFiles = -1;
+        private bool _timesGolds;
         private string _timesRoute;
         private float _timesCheckAt;
         private DateTime _timesDay;
@@ -152,6 +153,7 @@ namespace ForestOverlay.Modules
             if (!changed && Time.unscaledTime < _timesCheckAt) return;
             _timesCheckAt = Time.unscaledTime + 1.5f;
             int n = s.IsTimed ? _attempts.CountFiles(s.Id) : 0;
+            _timesGolds = s.IsTimed && _attempts.HasGolds(s.Id);   // read here, off the draw (T-0843)
             string route = s.IsTimed ? s.RouteFingerprint() : "";
             if (!changed && n == _timesFiles && route == _timesRoute && DateTime.Now.Date == _timesDay) return;
             _timesFiles = n;
@@ -250,7 +252,7 @@ namespace ForestOverlay.Modules
             // the name, and CLEAR TIMES (it asks first, in the one confirm box)
             float cw = MenuRows.ActionWidth(ClearWord, k.Value);
             MenuRows.Text(new Rect(x, y, w - cw - 14f, k.H), _timesName, MenuRows.FitSize(_timesName, 17, w - cw - 14f), TextAnchor.MiddleLeft, MenuRows.White, false);
-            if (MenuRows.Action(new Rect(x + w - cw - MenuRows.Inset, y, cw, k.H), ClearWord, k.Value, s.IsTimed && _timesAttempts.Count > 0, TextAnchor.MiddleRight))
+            if (MenuRows.Action(new Rect(x + w - cw - MenuRows.Inset, y, cw, k.H), ClearWord, k.Value, s.IsTimed && (_timesAttempts.Count > 0 || _timesGolds), TextAnchor.MiddleRight))
                 AskClearTimes(s);
             y += k.H + 6f;
 
@@ -321,8 +323,8 @@ namespace ForestOverlay.Modules
         {
             int n = _timesAttempts.Count;
             Segment ask = s;
-            Ask("Clear the times?", "Deletes this spot's " + n + (n == 1 ? " attempt" : " attempts") +
-                                    ", their recordings and its golds. The spot, its start and its checkpoints stay.", "Delete",
+            Ask("Clear the times?", (n > 0 ? "Deletes this spot's " + n + (n == 1 ? " attempt" : " attempts") + ", their recordings and its golds."
+                                           : "Deletes this spot's golds.") + " The spot, its start and its checkpoints stay.", "Delete",
                 delegate { ClearTimesNow(ask); });
         }
 
@@ -330,6 +332,7 @@ namespace ForestOverlay.Modules
         {
             int n = _runs != null ? _runs.ClearSavedTimes(s) : 0;
             _timesFiles = -1;   // read again: some files may have gone
+            _timesCheckAt = 0f;
             _best.Remove(s.Id);
             if (n < 0)
             {

@@ -35,7 +35,10 @@ namespace ForestOverlay.Tests
         {
             string dir = SpotDir("cave7");
             AttemptStore store = new AttemptStore(new Log(), _root);
+            Assert.True(store.HasGolds("cave7"));          // T-0843: CLEAR TIMES live for golds alone
             Assert.Equal(2, store.ClearGolds("cave7"));
+            Assert.False(store.HasGolds("cave7"));
+            Assert.False(store.HasGolds("no-such-spot"));
             Assert.False(File.Exists(Path.Combine(dir, "checkpoint-segments.txt")));
             Assert.False(File.Exists(Path.Combine(dir, "unfinished.txt")));
             Assert.True(File.Exists(Path.Combine(dir, "started.txt")));   // the started count stays
