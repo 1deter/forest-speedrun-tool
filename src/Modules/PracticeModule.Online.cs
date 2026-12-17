@@ -418,10 +418,12 @@ namespace ForestOverlay.Modules
             // At the title screen there is no place to make it, so the plain line below stays.
             if (Ctx.Player.Found && FindMakesSpot() && SpotFind.FooterMakesSpot(_finding, _findLatched, _findMakes))
             {
-                bool made = FooterAction(ref right, cy, EnterCap, null, WordNewSpot, true);
-                // the button's own MouseDown is Used, so the latch holds until the release (rawType) that clicks it
+                // acts on the press itself: the find line's buttons come back on the release and shift
+                // every later control id, so a GUI.Button here would lose its MouseUp (T-0884)
+                bool made = FooterAction(ref right, cy, EnterCap, null, WordNewSpot, true, true);
+                // the latch lasts from the press that ended the find to its release
                 _findLatched = SpotFind.LatchAfter(_findLatched, Event.current.rawType == EventType.MouseUp);
-                if (made) CreateFromFind(_filter);
+                if (made) { _findLatched = false; CreateFromFind(_filter); }
                 return;
             }
             _findLatched = SpotFind.LatchAfter(_findLatched, Event.current.rawType == EventType.MouseUp);
@@ -463,6 +465,12 @@ namespace ForestOverlay.Modules
         /// `keyId` a bound one (the cap then follows the runner's binding).
         private bool FooterAction(ref float right, float cy, GUIContent cap, string keyId, GUIContent word, bool can)
         {
+            return FooterAction(ref right, cy, cap, keyId, word, can, false);
+        }
+
+        /// `onPress`: true on the press inside it (no button control, so no control id to lose).
+        private bool FooterAction(ref float right, float cy, GUIContent cap, string keyId, GUIContent word, bool can, bool onPress)
+        {
             const int Size = 15, CapSize = 12;
             float ww = MenuRows.ActionWidth(word, Size);
             float cw = cap != null ? MenuRows.Width(cap, CapSize, false) + 12f : _keysPage != null ? _keysPage.KeyCapWidth(keyId) : 0f;
@@ -474,6 +482,12 @@ namespace ForestOverlay.Modules
             else if (cw > 0f && _keysPage != null) _keysPage.DrawKeyCap(r.x + cw, cy, keyId);
             MenuRows.Text(new Rect(r.x + cw + gap, r.y, ww, r.height), word, Size, TextAnchor.MiddleLeft, tint, false);
             right = r.x - 28f;
+            if (onPress)
+            {
+                if (!can || !MenuRows.Pressed || Event.current.button != 0 || !hot) return false;
+                Event.current.Use();
+                return true;
+            }
             return can && MenuRows.Click(r);
         }
     }
