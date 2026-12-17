@@ -12,6 +12,15 @@ namespace ForestOverlay.Tests
     public class TimerLayoutTests
     {
         [Fact]
+        public void AttemptsCountStartedRunsWithTheFinishedInBrackets()
+        {
+            Assert.Equal("0", TimerLayout.AttemptsText(0, 0));
+            Assert.Equal("4", TimerLayout.AttemptsText(4, 4));
+            Assert.Equal("7 (4 finished)", TimerLayout.AttemptsText(7, 4));
+            Assert.Equal("4", TimerLayout.AttemptsText(2, 4));   // never fewer started than finished
+        }
+
+        [Fact]
         public void AShortRunShowsEveryRow()
         {
             Assert.Equal(5, TimerLayout.Shown(8, 5));
@@ -94,6 +103,16 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ThePossibleTimeSaveColumnIsNoLongerOffered()
+        {
+            // T-0782: the column goes (the line of the same name stays); every other column stays
+            Assert.False(TimerLayout.ColumnOffered(TimerLayout.TimeSaveColumn));
+            Assert.Equal(5, TimerLayout.TimeSaveColumn);
+            for (int c = 0; c < TimerLayout.ColumnDefaults.Length; c++)
+                if (c != TimerLayout.TimeSaveColumn) Assert.True(TimerLayout.ColumnOffered(c));
+        }
+
+        [Fact]
         public void ANewProfileIsLean()
         {
             // The timer: delta and split time, no summary lines, 8 rows, 62%.
@@ -135,12 +154,12 @@ namespace ForestOverlay.Tests
         [Fact]
         public void TheComparisonIsNamedUnderTheCategory()
         {
-            Assert.Equal("VS YOUR PB", TimerLayout.VsLine("Personal best", false));
-            Assert.Equal("VS YOUR PREVIOUS PB", TimerLayout.VsLine("Personal best", true));
-            Assert.Equal("VS YOUR LAST RUN", TimerLayout.VsLine("Last run", false));
-            Assert.Equal("VS YOUR BEST SEGMENTS", TimerLayout.VsLine("Best segments", true));
+            Assert.Equal("VS PB", TimerLayout.VsLine("Personal best", false));
+            Assert.Equal("VS PREVIOUS PB", TimerLayout.VsLine("Personal best", true));
+            Assert.Equal("VS LAST RUN", TimerLayout.VsLine("Last run", false));
+            Assert.Equal("VS BEST SEGMENTS", TimerLayout.VsLine("Best segments", true));
             Assert.Equal("VS MAKS 1:02:03", TimerLayout.VsLine("maks 1:02:03", false));
-            Assert.Equal("VS YOUR PB", TimerLayout.VsLine(null, false));
+            Assert.Equal("VS PB", TimerLayout.VsLine(null, false));
         }
 
         [Fact]

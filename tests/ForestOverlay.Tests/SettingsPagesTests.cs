@@ -18,6 +18,17 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ACutKeyHasARowOnlyWhileBound()
+        {
+            // T-0782: free recordings are out of the 1.0 UI; a runner who bound the key still sees it
+            Assert.True(KeyPage.IsCut("rec.toggle"));
+            Assert.Equal(KeyPage.None, KeyPage.Of("rec.toggle", true, false));
+            Assert.Equal(KeyPage.PracticeRuns, KeyPage.Of("rec.toggle", true, true));
+            Assert.False(KeyPage.IsCut("practice.saveSpot"));
+            Assert.Equal(KeyPage.PracticeRuns, KeyPage.Of("practice.saveSpot", true, false));
+        }
+
+        [Fact]
         public void TwoRowsOnOneKeyBothClashAndNoneNeverClashes()
         {
             int[] keys = { 283, 0, 47, 283, 0, 48, 47 };
@@ -97,6 +108,10 @@ namespace ForestOverlay.Tests
         [InlineData("dump.write", false, KeyPage.None)]        // the Developer tab's
         [InlineData("debug.trajectory", false, KeyPage.None)]  // beside its switch
         [InlineData("live.stop", false, KeyPage.Other)]        // a new key is never hidden
+        [InlineData("zone.place", true, KeyPage.ZoneEditor)]   // the modes' groups (T-0776)
+        [InlineData("zone.done", true, KeyPage.ZoneEditor)]    // Enter leaves: a bind too (T-0776 review)
+        [InlineData("replay.restart", true, KeyPage.Replay)]
+        [InlineData("fly.slow", true, KeyPage.Fly)]
         public void EveryKeyHasItsGroup(string id, bool practice, int group)
         {
             Assert.Equal(group, KeyPage.Of(id, practice));
@@ -110,7 +125,7 @@ namespace ForestOverlay.Tests
                 int[] l = practice ? KeyPage.LeftPractice : KeyPage.LeftRunFile, r = practice ? KeyPage.RightPractice : KeyPage.RightRunFile;
                 for (int g = 0; g < KeyPage.Headings.Length; g++)
                 {
-                    if (!practice && (g == KeyPage.PracticeRuns || g == KeyPage.Paint)) continue;
+                    if (!practice && (g == KeyPage.PracticeRuns || g == KeyPage.Paint || g >= KeyPage.ZoneEditor)) continue;   // the practice file's
                     if (practice && g == KeyPage.Runs) continue;
                     Assert.Equal(1, System.Array.FindAll(l, x => x == g).Length + System.Array.FindAll(r, x => x == g).Length);
                 }
@@ -126,12 +141,17 @@ namespace ForestOverlay.Tests
             Assert.Equal("Undo split", KeyPage.Label("timer.free.undoSplit", "Free timer: undo split"));
             Assert.Equal("Show / hide", KeyPage.Label("run.showTimer", "Show / hide the timer"));
             Assert.Equal("Something new", KeyPage.Label("x.y", "Something new"));
+            Assert.Equal("Remove zone", KeyPage.Label("zone.remove", "Zone editor: remove the picked checkpoint"));
+            Assert.Equal("Done", KeyPage.Label("zone.done", "Zone editor: done (leave)"));
+            Assert.Equal("From the start", KeyPage.Label("replay.restart", "Replay: from the start"));
+            Assert.Equal("Slow", KeyPage.Label("fly.slow", "Fly: slow (hold)"));
         }
 
         [Theory]
-        [InlineData("delete my runs", true)]
-        [InlineData("  Delete My Runs ", true)]
-        [InlineData("delete my", false)]
+        [InlineData("delete runs", true)]
+        [InlineData("  Delete Runs ", true)]
+        [InlineData("delete my runs", false)]
+        [InlineData("delete", false)]
         [InlineData("", false)]
         [InlineData(null, false)]
         public void DeleteWorksOnlyOnceThePhraseIsTyped(string typed, bool ok)
@@ -179,11 +199,51 @@ namespace ForestOverlay.Tests
         {
             Assert.Equal(SettingsPages.Titles.Length, SettingsPages.Order.Length);
             Assert.Equal(new[] { SettingsPages.Keys, SettingsPages.Controls, SettingsPages.Deaths }, new[] { SettingsPages.Order[0], SettingsPages.Order[1], SettingsPages.Order[2] });
-            Assert.Equal(new[] { SettingsPages.Performance, SettingsPages.Loads, SettingsPages.Paint }, new[] { SettingsPages.Order[3], SettingsPages.Order[4], SettingsPages.Order[5] });
+            Assert.Equal(new[] { SettingsPages.Game, SettingsPages.Paint }, new[] { SettingsPages.Order[3], SettingsPages.Order[4] });
+            Assert.Equal("GAME", SettingsPages.Titles[SettingsPages.Game]);
             Assert.Equal(SettingsPages.General, SettingsPages.Order[SettingsPages.Order.Length - 1]);
             Assert.Equal("DEATHS", SettingsPages.Titles[SettingsPages.Deaths]);
             var seen = new System.Collections.Generic.HashSet<int>(SettingsPages.Order);
             Assert.Equal(SettingsPages.Order.Length, seen.Count);
+        }
+
+        [Fact]
+        public void A_key_label_stops_before_its_key()
+        {
+            Assert.Equal(640f - 32f - 120f - 16f, KeyPage.LabelRoom(640f, 32f, 120f, 16f));
+            Assert.Equal(0f, KeyPage.LabelRoom(100f, 32f, 120f, 16f));
+        }
+
+        [Fact]
+        public void No_performance_or_loads_page()
+        {
+            Assert.DoesNotContain("PERFORMANCE", SettingsPages.Titles);
+            Assert.DoesNotContain("LOADS", SettingsPages.Titles);
+        }
+    
+        [Fact]
+        public void AGameNumberIsKeptOnlyInsideItsRange()
+        {
+            int v;
+            Assert.True(GameNumbers.TryParse(" 12 ", GameNumbers.LogsMin, GameNumbers.LogsMax, out v));
+            Assert.Equal(12, v);
+            Assert.False(GameNumbers.TryParse("0", GameNumbers.LogsMin, GameNumbers.LogsMax, out v));
+            Assert.False(GameNumbers.TryParse("100", GameNumbers.LogsMin, GameNumbers.LogsMax, out v));
+            Assert.False(GameNumbers.TryParse("-3", 1, 9999, out v));
+            Assert.False(GameNumbers.TryParse("1.5", 1, 9999, out v));
+            Assert.False(GameNumbers.TryParse("", 1, 9999, out v));
+            Assert.True(GameNumbers.TryParse("9999", ItemCaps.MinCap, ItemCaps.MaxCap, out v));
+            Assert.False(GameNumbers.TryParse("10000", ItemCaps.MinCap, ItemCaps.MaxCap, out v));
+        }
+
+        [Fact]
+        public void ATypedNumberTurnsRedOnlyWhenItCannotBeKept()
+        {
+            Assert.False(GameNumbers.Bad("", 1, 99));
+            Assert.False(GameNumbers.Bad(null, 1, 99));
+            Assert.False(GameNumbers.Bad("50", 1, 99));
+            Assert.True(GameNumbers.Bad("150", 1, 99));
+            Assert.True(GameNumbers.Bad("x", 1, 99));
         }
     }
 }

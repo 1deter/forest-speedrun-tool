@@ -1,0 +1,421 @@
+using System.Collections.Generic;
+using ForestOverlay.Core;
+using ForestOverlay.Data;
+using UnityEngine;
+
+namespace ForestOverlay.Modules
+{
+    // ------------------------------------------------------------------
+    // The Practice tab's ONLINE page, stage 3 of T-0762 (mock
+    // docs/mocks/T-0712-practice.html rev 9, `online`; docs/ui-pass.md 8.1):
+    // the runners' shared spots on the website, each with its best time, and
+    // for the picked one its splits and its top times; ENTER DOWNLOAD copies
+    // it here. It replaces the old community page (the Import view's website
+    // rows and the read-only spot editor). The reads are the ones Add and
+    // Compare to already make (CommunityModule.Website.cs, .Detail.cs); the
+    // download is the existing one - a read-only copy under "Website" (with
+    // its start state), which DUPLICATE turns into an editable spot of the
+    // runner's own, REMOVE takes away, RESTART goes to like any spot.
+    //
+    // States, each said where the list or the frames would be: the website is
+    // being asked, it could not be read (the last list stays), no spots yet,
+    // no spot matches, the times are being read / could not be read / none
+    // yet, "downloaded". Nothing is built per frame: rows and lines are
+    // rebuilt when the list, the filter or the picked spot's answer changes.
+    // ------------------------------------------------------------------
+    public sealed partial class PracticeModule
+    {
+        private string _onId;   // the picked shared spot's id
+        private readonly List<CommunityModule.WebEntry> _onRows = new List<CommunityModule.WebEntry>();
+        private readonly List<string> _onNames = new List<string>();
+        private readonly List<int> _onOrder = new List<int>();
+        private int _onVersion = -1, _onFirst;
+        private string _onFilter = "";
+        private const int OnlineBarId = 0x5e82, OnSplitBarId = 0x5e83, OnTopBarId = 0x5e84;
+
+        private sealed class OnLine
+        {
+            public readonly GUIContent A = new GUIContent(""), B = new GUIContent(""), C = new GUIContent("");
+            public bool Own;
+        }
+        private readonly List<OnLine> _onSplits = new List<OnLine>(), _onTop = new List<OnLine>();
+        private int _onSplitCount, _onTopCount, _onSplitFirst, _onTopFirst;
+        private string _onBuiltId;
+        private int _onBuiltVersion = -1;
+        private readonly List<int> _onRank = new List<int>();
+        private readonly GUIContent _onName = new GUIContent(""), _onBy = new GUIContent(""), _onSay = new GUIContent("");
+        private string _onOwnId = "";
+        private float _onOwnAt;
+
+        private static readonly GUIContent FindHintOnline = new GUIContent("Find");
+        private static readonly GUIContent OnSplitsHead = new GUIContent("SPLITS"), OnTopHead = new GUIContent("TOP TIMES");
+        private static readonly GUIContent OnHeadBest = new GUIContent("BEST"), OnHeadRank = new GUIContent("#"),
+                                           OnHeadRunner = new GUIContent("RUNNER"), OnHeadTime = new GUIContent("TIME");
+        private static readonly GUIContent RemoveAct = new GUIContent("REMOVE"), CheckNowAct = new GUIContent("CHECK NOW");
+        private static readonly GUIContent DownloadedTag = new GUIContent("DOWNLOADED");
+        private static readonly GUIContent EnterCap = new GUIContent("ENTER");
+        private static readonly GUIContent WordDownload = new GUIContent("DOWNLOAD"), WordUpdate = new GUIContent("UPDATE"),
+                                           WordRestart = new GUIContent("RESTART");
+        private static readonly GUIContent PickOnline = new GUIContent("Pick a shared spot on the left to see its top times.");
+        private static readonly GUIContent OnlineOff = new GUIContent("Online is off. Switch it on in Settings > GENERAL to see the shared spots.");
+        private static readonly GUIContent NoTimesOnline = new GUIContent("No times on the website for this spot yet.");
+
+        /// True while the main window is on the Practice tab (the run module builds its status text only then).
+        public bool TabIsShowing { get { return TabShowing; } }
+
+        /// Off the draw: while ONLINE shows, the list is asked for again when its last answer is old
+        /// (the same rule as the Import view had), and the runner's own id is kept at hand for the
+        /// own row's colour.
+        private void TickOnline()
+        {
+            if (_page != SpotPage.Online || _community == null || !TabShowing) return;
+            _community.WebEnsureFresh();
+            if (Time.unscaledTime >= _onOwnAt)
+            {
+                _onOwnAt = Time.unscaledTime + 2f;
+                string id = _community.OwnRunnerId();
+                _onOwnId = id ?? "";
+            }
+        }
+
+        private CommunityModule.WebEntry OnlineEntry(string id)
+        {
+            if (_community == null || id == null) return null;
+            for (int i = 0; i < _community.WebSpots.Count; i++)
+                if (_community.WebSpots[i].Spot.Id == id) return _community.WebSpots[i];
+            return null;
+        }
+
+        /// The downloaded copy's entry in the library (a read-only "Website" spot), or null.
+        private Segment OnlineCopy(string id)
+        {
+            for (int i = 0; i < _library.All.Count; i++)
+            {
+                Segment s = _library.All[i];
+                if (SegmentLibrary.IsCommunity(s) && string.Equals(s.Id, id, System.StringComparison.OrdinalIgnoreCase)) return s;
+            }
+            return null;
+        }
+
+        private void RebuildOnline()
+        {
+            _onVersion = _community.WebVersion;
+            _onFilter = _filter;
+            _onRows.Clear();
+            _onNames.Clear();
+            for (int i = 0; i < _community.WebSpots.Count; i++)
+                if (SpotFind.Matches(_filter, _community.WebSpots[i].Spot.Name, ""))
+                    _onNames.Add(_community.WebSpots[i].Spot.Name);
+            // names and entries stay in step: matches only, then the order
+            List<CommunityModule.WebEntry> match = _onRows;
+            for (int i = 0; i < _community.WebSpots.Count; i++)
+                if (SpotFind.Matches(_filter, _community.WebSpots[i].Spot.Name, "")) match.Add(_community.WebSpots[i]);
+            OnlineSpots.ByName(_onNames, _onOrder);
+            // reorder in place through the order list (a few hundred rows at most)
+            _onSorted.Clear();
+            for (int i = 0; i < _onOrder.Count; i++) _onSorted.Add(match[_onOrder[i]]);
+            match.Clear();
+            match.AddRange(_onSorted);
+        }
+        private readonly List<CommunityModule.WebEntry> _onSorted = new List<CommunityModule.WebEntry>();
+
+        // --- the list ---------------------------------------------------------------------
+        private void DrawOnlineList(Rect area)
+        {
+            if (_community == null || !_community.Online)
+                return;   // empty: the right frame says why, once (T-0830)
+            if (_onVersion != _community.WebVersion || !string.Equals(_onFilter, _filter)) RebuildOnline();
+
+            int total = _onRows.Count;
+            int vis = Mathf.Max(1, (int)(area.height / RowHeight));
+            bool scrolls = total > vis;
+            _onFirst = RowScroll.Clamp(_onFirst, total, vis);
+            if (scrolls)
+                _onFirst = FlatBar.Draw(OnlineBarId, new Rect(area.xMax - FlatBar.Width, area.y, FlatBar.Width, vis * RowHeight),
+                                        area, total, vis, _onFirst);
+            float cx = area.x, cw = area.width - (scrolls ? FlatBar.Width + 8f : 0f);
+            RowLook k = MenuRows.DenseRow;
+            float tagW = 62f;
+            for (int n = 0; n < vis && _onFirst + n < total; n++)
+            {
+                CommunityModule.WebEntry e = _onRows[_onFirst + n];
+                float rowY = area.y + n * RowHeight;
+                bool sel = e.Spot.Id == _onId;
+                Rect row = new Rect(cx, rowY, cw, RowHeight);
+                MenuRows.RowLine(cx, rowY, cw);
+                if (sel)
+                {
+                    MenuRows.Fill(row, new Color(MenuRows.Yellow.r, MenuRows.Yellow.g, MenuRows.Yellow.b, 0.14f));
+                    MenuRows.Fill(new Rect(cx, rowY, 2f, RowHeight), MenuRows.Yellow);
+                }
+                bool hot = MenuRows.Hot(row);
+                float nw = cw - 10f - tagW - 8f;
+                MenuRows.Text(new Rect(cx + 10f, rowY, nw, RowHeight), e.Title, MenuRows.FitSize(e.Title, k.Label, nw), TextAnchor.MiddleLeft,
+                              sel ? MenuRows.Yellow : hot ? MenuRows.Hover : MenuRows.White, false);
+                if (e.BestText.text.Length > 0)
+                    MenuRows.Text(new Rect(row.xMax - tagW - MenuRows.Inset, rowY, tagW, RowHeight), e.BestText, 12, TextAnchor.MiddleRight, MenuRows.Grey, false);
+                if (Live && !sel && MenuRows.Click(row)) { PickOnlineSpot(e); break; }
+            }
+            if (total == 0)
+            {
+                // the website's answer, where the rows would be: asking, could not read, none yet; or the filter's
+                string say = _community.WebListKnown && _community.WebSpots.Count > 0 ? "No spot matches." : _community.WebStatus;
+                if (say.Length == 0) say = _community.WebBusy ? "Asking the website..." : "No shared spots here yet.";
+                if (!ReferenceEquals(_onSay.text, say)) _onSay.text = say;
+                UiText.DrawDim(area.x, area.y + 8f, area.width, _onSay);
+            }
+        }
+
+        private void PickOnlineSpot(CommunityModule.WebEntry e)
+        {
+            _onId = e.Spot.Id;
+            _onBuiltId = null;
+            _onSplitFirst = 0;
+            _onTopFirst = 0;
+            // a downloaded copy is a spot here: picking it makes Restart (F7) and DUPLICATE act on it
+            Segment copy = OnlineCopy(e.Spot.Id);
+            if (copy != null) Select(copy);
+            Ctx.Log.LogInfo("Practice: ONLINE - picked '" + e.Spot.Id + "'" + (copy != null ? " (downloaded)" : "") + ".");
+        }
+
+        // --- the picked spot ------------------------------------------------------------------
+        private void BuildOnline(CommunityModule.WebEntry e, CommunityModule.WebDetail d)
+        {
+            _onBuiltId = e.Spot.Id;
+            _onBuiltVersion = d.Version;
+            _onName.text = e.Spot.Name;
+            _onBy.text = e.Spot.By.Length > 0 ? "BY " + e.Spot.By.ToUpperInvariant() : "";
+            _onSplitCount = 0;
+            _onTopCount = 0;
+            if (d.State != CommunityModule.DetailState.Ready || d.Board == null || d.Seg == null) return;
+
+            int rows = d.Seg.Checkpoints.Count + 1;
+            float[] best = OnlineSpots.TopSplits(d.Board, rows);
+            for (int r = 0; r < rows; r++)
+            {
+                OnLine l = NextLine(_onSplits, _onSplitCount++);
+                l.A.text = d.Seg.SplitName(r);
+                l.B.text = SplitTable.Time(best[r], 2);
+            }
+            OnlineSpots.Ranked(d.Board, _onRank);
+            for (int i = 0; i < _onRank.Count; i++)
+            {
+                BoardEntry b = d.Board[_onRank[i]];
+                OnLine l = NextLine(_onTop, _onTopCount++);
+                l.A.text = (i + 1).ToString();
+                l.B.text = b.Name;
+                l.C.text = SplitTable.Time(b.Duration, 2);
+                l.Own = _onOwnId.Length > 0 && b.RunnerId == _onOwnId;
+            }
+        }
+
+        private static OnLine NextLine(List<OnLine> list, int index)
+        {
+            if (index < list.Count) return list[index];
+            OnLine l = new OnLine();
+            list.Add(l);
+            return l;
+        }
+
+        private void DrawOnline(Rect right, float fx, float fw, float ex)
+        {
+            if (_community == null || !_community.Online) { UiText.DrawDim(right.x, right.y + 8f, right.width, OnlineOff); return; }
+            CommunityModule.WebEntry e = OnlineEntry(_onId);
+            if (e == null) { UiText.DrawDim(right.x, right.y + 8f, right.width, PickOnline); return; }
+            CommunityModule.WebDetail d = _community.WebDetailFor(e.Spot.Id);
+            if (_onBuiltId != e.Spot.Id || _onBuiltVersion != d.Version) BuildOnline(e, d);
+
+            RowLook k = MenuRows.DenseRow;
+            float x = right.x, w = right.width, y = right.y;
+            Segment copy = OnlineCopy(e.Spot.Id);
+
+            // the head: the name and BY, the actions at the right
+            float rw = 0f, dw = 0f, cw = 0f;
+            if (copy != null)
+            {
+                rw = MenuRows.ActionWidth(RemoveAct, k.Value);
+                dw = MenuRows.ActionWidth(DuplicateAct, k.Value);
+            }
+            else if (!Ctx.Network.Refresh.Value) cw = MenuRows.ActionWidth(CheckNowAct, k.Value);
+            float nameW = MenuRows.Width(_onName, 17, false);
+            float room = w - rw - dw - cw - 40f;
+            MenuRows.Text(new Rect(x, y, Mathf.Min(nameW + 6f, room), k.H), _onName, MenuRows.FitSize(_onName, 17, Mathf.Min(nameW + 6f, room)), TextAnchor.MiddleLeft, MenuRows.White, false);
+            float tx = x + Mathf.Min(nameW + 6f, room) + 10f;
+            if (_onBy.text.Length > 0 && tx < x + room)
+                MenuRows.Text(new Rect(tx, y, x + room - tx, k.H), _onBy, MenuRows.CapSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);
+            if (rw > 0f)
+            {
+                if (MenuRows.Action(new Rect(x + w - rw - MenuRows.Inset, y, rw, k.H), RemoveAct, k.Value, !_community.WebBusy, TextAnchor.MiddleRight)) AskRemoveCopy(e);
+                if (MenuRows.Action(new Rect(x + w - rw - dw - 18f - MenuRows.Inset, y, dw, k.H), DuplicateAct, k.Value, copy != null && ReferenceEquals(_selected, copy), TextAnchor.MiddleRight))
+                {
+                    Duplicate();
+                    _page = SpotPage.Local;
+                    _listFirst = 0;
+                    RebuildVisible();
+                }
+            }
+            else if (cw > 0f && MenuRows.Action(new Rect(x + w - cw - MenuRows.Inset, y, cw, k.H), CheckNowAct, k.Value, d.State != CommunityModule.DetailState.Asking && !_community.WebBusy, TextAnchor.MiddleRight))
+                _community.CheckDetailNow(e.Spot.Id);
+            y += k.H + 6f;
+
+            // what is being said: the answer to the last click, the downloaded mark, the times' state
+            if (copy != null) { MenuRows.Text(new Rect(x, y, w, 18f), DownloadedTag, MenuRows.CapSize, TextAnchor.MiddleLeft, MenuRows.Grey, true); y += 20f; }
+            if (e.Message.text.Length > 0) y += UiText.Draw(x, y, w, e.Message) + 4f;
+            if (d.State == CommunityModule.DetailState.NotAsked)
+            {
+                y += UiText.DrawDim(x, y, w, NotAskedNote) + 4f;
+                return;
+            }
+            if (d.State == CommunityModule.DetailState.Waiting || d.State == CommunityModule.DetailState.Asking)
+            {
+                y += UiText.DrawDim(x, y, w, AskingNote) + 4f;
+                return;
+            }
+            if (d.State == CommunityModule.DetailState.Failed || d.Message.Length > 0)
+            {
+                if (!ReferenceEquals(_onSay.text, d.Message)) _onSay.text = d.Message;
+                y += UiText.DrawDim(x, y, w, _onSay) + 4f;
+                if (d.Board == null) return;
+            }
+            if (_onTopCount == 0) { UiText.DrawDim(x, y, w, NoTimesOnline); return; }
+
+            // two equal frames: the splits, the top times
+            Rect left = new Rect(fx, y, fw, right.yMax - y), rt = new Rect(ex, y, fw, right.yMax - y);
+            DrawOnlineTable(left, OnSplitsHead, OnHeadBest, null, _onSplits, _onSplitCount, ref _onSplitFirst, OnSplitBarId, false);
+            MenuRows.Fill(new Rect(ex - 7f, y, 1f, right.yMax - y), MenuRows.Line);
+            DrawOnlineTable(rt, OnTopHead, OnHeadTime, OnHeadRank, _onTop, _onTopCount, ref _onTopFirst, OnTopBarId, true);
+        }
+        private static readonly GUIContent NotAskedNote = new GUIContent("Press CHECK NOW to ask the website for this spot's times (the automatic refresh is off in Settings > Network).");
+        private static readonly GUIContent AskingNote = new GUIContent("Asking the website for this spot's times...");
+
+        /// One table: a band, the column heads, the rows (a scroll bar when they do not fit). `rank`: a
+        /// third column - the first holds the place, the second the runner, the last the time; the own
+        /// runner's row is yellow.
+        private void DrawOnlineTable(Rect area, GUIContent band, GUIContent timeHead, GUIContent rankHead, List<OnLine> lines, int count, ref int first, int barId, bool rank)
+        {
+            float x = area.x, w = area.width, y = area.y;
+            MenuRows.PaintBand(new Rect(x, y, w, MenuRows.BandH), band, -1, false);
+            y += MenuRows.BandH;
+            const float ColW = 76f;
+            float tx = x + w - MenuRows.BandPad - ColW;
+            MenuRows.Text(new Rect(tx, y, ColW, TableRowH), timeHead, MenuRows.CapSize, TextAnchor.MiddleRight, MenuRows.Grey, true);
+            if (rank)
+            {
+                MenuRows.Text(new Rect(x + 10f, y, 28f, TableRowH), rankHead, MenuRows.CapSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);
+                MenuRows.Text(new Rect(x + 42f, y, 120f, TableRowH), OnHeadRunner, MenuRows.CapSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);
+            }
+            y += TableRowH;
+            int vis = Mathf.Max(1, (int)((area.yMax - y) / TableRowH));
+            bool scrolls = count > vis;
+            first = RowScroll.Clamp(first, count, vis);
+            if (scrolls)
+                first = FlatBar.Draw(barId, new Rect(area.xMax - FlatBar.Width, y, FlatBar.Width, vis * TableRowH), new Rect(x, y, w, vis * TableRowH), count, vis, first);
+            float shift = scrolls ? FlatBar.Width + 6f : 0f;
+            for (int n = 0; n < vis && first + n < count; n++)
+            {
+                OnLine l = lines[first + n];
+                float ry = y + n * TableRowH;
+                MenuRows.RowLine(x, ry, w - shift);
+                Color tint = l.Own ? MenuRows.Yellow : MenuRows.White;
+                if (rank)
+                {
+                    MenuRows.Text(new Rect(x + 10f, ry, 28f, TableRowH), l.A, 12, TextAnchor.MiddleLeft, l.Own ? MenuRows.Yellow : MenuRows.Grey, false);
+                    float nw = tx - shift - (x + 42f) - 8f;
+                    MenuRows.Text(new Rect(x + 42f, ry, nw, TableRowH), l.B, MenuRows.FitSize(l.B, 13, nw), TextAnchor.MiddleLeft, tint, false);
+                    MenuRows.Text(new Rect(tx - shift, ry, ColW, TableRowH), l.C, 12, TextAnchor.MiddleRight, tint, false);
+                }
+                else
+                {
+                    float nw = tx - shift - (x + 10f) - 8f;
+                    MenuRows.Text(new Rect(x + 10f, ry, nw, TableRowH), l.A, MenuRows.FitSize(l.A, 13, nw), TextAnchor.MiddleLeft, MenuRows.White, false);
+                    MenuRows.Text(new Rect(tx - shift, ry, ColW, TableRowH), l.B, 12, TextAnchor.MiddleRight, MenuRows.White, false);
+                }
+            }
+        }
+
+        // --- the actions --------------------------------------------------------------------------
+        private OnlineAction OnlineActionFor(CommunityModule.WebEntry e)
+        {
+            return OnlineSpots.ActionFor(e.Added, e.Mine, SiteSpots.IsOwner(e.Spot, _onOwnId));
+        }
+
+        /// ENTER on the picked shared spot: the existing download (on an own spot that differs
+        /// from the website's the fetch ends in the confirm box, AskReplaceOwn).
+        private void OnlineEnter()
+        {
+            CommunityModule.WebEntry e = OnlineEntry(_onId);
+            if (e == null || _community.WebBusy || !Live) return;
+            if (OnlineActionFor(e) == OnlineAction.None)
+            {
+                e.Message.text = "'" + e.Spot.Name + "' is already in the local list.";
+                return;
+            }
+            Ctx.Log.LogInfo("Practice: ONLINE - " + OnlineActionFor(e) + " '" + e.Spot.Id + "'.");
+            _community.WebAdd(e);
+        }
+
+        /// The website's copy of the runner's own spot differs: ask in the shared box (T-0827).
+        public void AskReplaceOwn(System.Action yes)
+        {
+            Ask("Replace your spot?", "Takes the website's checkpoints; your start state and attempts stay.", "Replace", yes);
+        }
+
+        private void AskRemoveCopy(CommunityModule.WebEntry e)
+        {
+            CommunityModule.WebEntry ask = e;
+            Ask("Remove the downloaded copy?", "Takes '" + e.Spot.Name + "' and its start state off this computer. It stays on the website.", "Remove",
+                delegate
+                {
+                    Segment copy = OnlineCopy(ask.Spot.Id);
+                    if (ReferenceEquals(_selected, copy)) _selected = null;
+                    if (ReferenceEquals(_current, copy)) _current = null;
+                    _community.WebRemove(ask);
+                    RebuildVisible();
+                });
+        }
+
+        // --- the bottom line --------------------------------------------------------------------------
+        /// The bottom line's right end: the spot's action with its key (the mock: BACK at the left,
+        /// the action at the right). LOCAL: RESTART with the restart key. ONLINE: ENTER and DOWNLOAD /
+        /// UPDATE / REPLACE; a downloaded spot also RESTART.
+        public override void DrawMenuFooter(Rect area)
+        {
+            if (_keysPage == null) _keysPage = Host.Find<SettingsModule>();
+            float cy = area.y + 13f;
+            float right = area.xMax;
+            bool live = Live && !(_savestates != null && _savestates.Busy);
+            if (_page == SpotPage.Online)
+            {
+                CommunityModule.WebEntry e = OnlineEntry(_onId);
+                if (e == null) return;
+                OnlineAction a = OnlineActionFor(e);
+                bool can = Live && !_community.WebBusy && a != OnlineAction.None;
+                GUIContent word = a == OnlineAction.Update || a == OnlineAction.None ? WordUpdate : WordDownload;
+                if (a != OnlineAction.None && FooterAction(ref right, cy, EnterCap, null, word, can)) OnlineEnter();
+                Segment copy = OnlineCopy(e.Spot.Id);
+                if (copy != null && FooterAction(ref right, cy, null, "practice.goToSpot", WordRestart, live && copy.HasSpawn)) Restart(copy, null, RestartFrom.Strip);
+                return;
+            }
+            Segment s = _selected;
+            if (s != null && FooterAction(ref right, cy, null, "practice.goToSpot", WordRestart, live && s.HasSpawn)) Restart(s, null, RestartFrom.Strip);
+        }
+
+        /// One key cap and word, laid out from `right` leftwards; true on a click. `cap` is a literal key,
+        /// `keyId` a bound one (the cap then follows the runner's binding).
+        private bool FooterAction(ref float right, float cy, GUIContent cap, string keyId, GUIContent word, bool can)
+        {
+            const int Size = 15, CapSize = 12;
+            float ww = MenuRows.ActionWidth(word, Size);
+            float cw = cap != null ? MenuRows.Width(cap, CapSize, false) + 12f : _keysPage != null ? _keysPage.KeyCapWidth(keyId) : 0f;
+            float gap = cw > 0f ? 10f : 0f;
+            Rect r = new Rect(right - ww - gap - cw, cy - 13f, ww + gap + cw, 26f);
+            bool hot = can && MenuRows.Hot(r);
+            Color tint = !can ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.Yellow;
+            if (cap != null) MenuRows.KeyCap(r.x, cy, cap, tint, CapSize);
+            else if (cw > 0f && _keysPage != null) _keysPage.DrawKeyCap(r.x + cw, cy, keyId);
+            MenuRows.Text(new Rect(r.x + cw + gap, r.y, ww, r.height), word, Size, TextAnchor.MiddleLeft, tint, false);
+            right = r.x - 28f;
+            return can && MenuRows.Click(r);
+        }
+    }
+}

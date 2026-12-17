@@ -62,6 +62,7 @@ namespace ForestOverlay.Modules
         public override string Id { get { return "collectibles"; } }
         public override string DisplayName { get { return "100%"; } }
         public override bool HasTab { get { return true; } }
+        public override ForestOverlay.Data.Feature Feature { get { return ForestOverlay.Data.Feature.Collect; } }
         public override string TabTitle { get { return "100%"; } }
         public override int TabOrder { get { return 47; } }   // after Deaths (45), before Settings (60)
 
@@ -75,7 +76,11 @@ namespace ForestOverlay.Modules
 
         private float _tabW;
         private float _tabH;
-        private Vector2 _scroll;
+        // A list taller than the tab scrolls downwards, never sideways, by whole lines (T-0775):
+        // every block head and line is a row, a line cut by either edge is not drawn, a group's
+        // band sticks at the top of its column while the group is in view.
+        private readonly BlockScroll _rowsScroll = new BlockScroll();
+        private const int TabBarId = 0x5e7b;
 
         private bool _missingOnly;
         // The old "show totals on the HUD" switch (v0.24.191): read once to
@@ -148,7 +153,7 @@ namespace ForestOverlay.Modules
         private static readonly Color Green = SplitStyles.Palette[(int)SplitColour.AheadGaining];
         private static readonly Color Band = new Color(1f, 1f, 1f, 0.09f);
         private static readonly Color Line = new Color(1f, 1f, 1f, 0.10f);
-        private static readonly Color Yellow = new Color(0.89f, 0.765f, 0f, 1f);
+        private static readonly Color Yellow = MenuRows.Yellow;
 
         public override void Initialise(ModuleContext ctx)
         {
@@ -214,7 +219,7 @@ namespace ForestOverlay.Modules
         {
             get
             {
-                if (_peekKey == null || _peekKey.Key == KeyCode.None || !Input.GetKey(_peekKey.Key)) return false;
+                if (!Host.Hotkeys.IsHeld(_peekKey)) return false;   // a pair only with its held key (T-0777)
                 if (Cursor.visible || Host.AnyPanelOpen()) return false;
                 return Ctx.Player.Found && !PlayerRef.AtTitleScreen;
             }
@@ -851,10 +856,16 @@ namespace ForestOverlay.Modules
             float need = _view.Height * HundredLayout.RowPx * _view.Scale * m;
             bool scroll = need > body.height + 1f;   // a runner's own long list: the fallback
             _tabScrolls = scroll;   // next frame lays out for it
-            if (scroll) _scroll = WinPx.BeginScrollView(body, _scroll, new Rect(0f, 0f, body.width - 20f, need + 8f));
-            float ox = scroll ? 0f : body.x, oy = scroll ? 0f : body.y;
-            DrawBlocks(ox, oy, m);
-            if (scroll) WinPx.EndScrollView();
+            if (!scroll) { _rowsScroll.First = 0; DrawBlocks(body.x, body.y, m, false); return; }
+            if (_rowsScroll.Scrolls)
+                FlatBar.DrawBlocks(TabBarId, new Rect(body.xMax - FlatBar.Width, body.y, FlatBar.Width, body.height), body, _rowsScroll);
+            float off = _rowsScroll.Offset;
+            WinPx.BeginGroup(new Rect(body.x, body.y, body.width, _rowsScroll.ClipH));
+            _rowsScroll.BeginRecord();
+            DrawBlocks(0f, -off, m, true);
+            DrawStuckGroups(m);
+            WinPx.EndGroup();
+            _rowsScroll.Commit(need, body.height, 0f);
         }
 
         private bool _tabScrolls;
@@ -890,7 +901,7 @@ namespace ForestOverlay.Modules
             return WinPx.Button(r, GUIContent.none, _flat);
         }
 
-        private void DrawBlocks(float ox, float oy, float m)
+        private void DrawBlocks(float ox, float oy, float m, bool rows)
         {
             HundredView v = _view;
             float u = m * v.Scale, py = HundredLayout.RowPx * u;
@@ -900,19 +911,61 @@ namespace ForestOverlay.Modules
             {
                 HundredBlockView blk = v.Blocks[b];
                 float bx = ox + blk.X * m, bw = blk.W * m, by = oy + blk.Top * py;
-                Say(new Rect(bx, by, bw, 28f * u), blk.Title, _blockStyle, Color.white);
-                Say(new Rect(bx, by, bw, 28f * u), blk.Count, _blockCountStyle, blk.Complete ? Green : Color.white);
-                Fill(new Rect(bx, by + 31f * u, bw, Mathf.Max(1f, 2f * u)), Color.white);
-                float top = by + HundredLayout.BlockHeadCost * py, subW = blk.SubW * m;
+                float headH = HundredLayout.BlockHeadCost * py;
+                if (rows) _rowsScroll.Row(by - oy);
+                if (!rows || _rowsScroll.Shows(by, headH))
+                {
+                    Say(new Rect(bx, by, bw, 28f * u), blk.Title, _blockStyle, Color.white);
+                    Say(new Rect(bx, by, bw, 28f * u), blk.Count, _blockCountStyle, blk.Complete ? Green : Color.white);
+                    Fill(new Rect(bx, by + 31f * u, bw, Mathf.Max(1f, 2f * u)), Color.white);
+                }
+                float top = by + headH, subW = blk.SubW * m;
                 for (int c = 0; c < blk.Cols.Count; c++)
                 {
                     float cx = bx + c * (subW + HundredLayout.ColGap * m), ly = top;
                     List<HundredLine> lines = blk.Cols[c];
+                    int band = -1;
                     for (int i = 0; i < lines.Count; i++)
                     {
-                        DrawLine(lines[i], blk, cx, ly, subW, m, u);
-                        ly += lines[i].Cost * py;
+                        float lh = lines[i].Cost * py;
+                        if (rows)
+                        {
+                            if (lines[i].Kind == HundredLineKind.Group)
+                            {
+                                if (band >= 0) _rowsScroll.EndBand(band, ly - oy);
+                                band = _rowsScroll.Band(cx, subW, ly - oy, lh, (b << 20) | (c << 12) | (i & 0xfff));
+                            }
+                            else _rowsScroll.Row(ly - oy);
+                        }
+                        if (!rows || (_rowsScroll.Shows(ly, lh) && !_rowsScroll.Covered(cx, ly, lh)))
+                            DrawLine(lines[i], blk, cx, ly, subW, m, u);
+                        ly += lh;
                     }
+                    if (band >= 0) _rowsScroll.EndBand(band, ly - oy);
+                }
+            }
+        }
+
+        // The group bands stuck at the top of their columns, over the lines (on the tab's black):
+        // the same band as every heading (MenuRows.BandFill, white capitals; T-0773).
+        private void DrawStuckGroups(float m)
+        {
+            HundredView v = _view;
+            float u = m * v.Scale, py = HundredLayout.RowPx * u;
+            for (int b = 0; b < v.Blocks.Count; b++)
+            {
+                HundredBlockView blk = v.Blocks[b];
+                float bx = blk.X * m, subW = blk.SubW * m;
+                for (int c = 0; c < blk.Cols.Count; c++)
+                {
+                    float cx = bx + c * (subW + HundredLayout.ColGap * m);
+                    int s = _rowsScroll.Stuck(cx);
+                    if (s < 0) continue;
+                    int tag = _rowsScroll.BandTag(s), i = tag & 0xfff;
+                    if ((tag >> 20) != b || ((tag >> 12) & 0xff) != c || i >= blk.Cols[c].Count) continue;
+                    float y = _rowsScroll.StuckY(s);
+                    Fill(new Rect(cx, y, subW, _rowsScroll.BandH(s)), Color.black);
+                    DrawLine(blk.Cols[c][i], blk, cx, y, subW, m, u);
                 }
             }
         }
@@ -923,7 +976,7 @@ namespace ForestOverlay.Modules
             switch (l.Kind)
             {
                 case HundredLineKind.Group:
-                    Fill(new Rect(x, y, w, 24f * u), Band);
+                    Fill(new Rect(x, y, w, 24f * u), MenuRows.BandFill);   // the kit's band (T-0773)
                     Say(new Rect(x + pad, y, w - 2f * pad, 24f * u), l.Text, _groupStyle, Color.white);
                     Say(new Rect(x + pad, y, w - 2f * pad, 24f * u), l.Count, _groupCountStyle, l.Complete ? Green : Color.white);
                     break;

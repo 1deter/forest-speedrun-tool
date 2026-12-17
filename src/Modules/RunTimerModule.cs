@@ -35,6 +35,8 @@ namespace ForestOverlay.Modules
         public override ModuleKind Kind { get { return ModuleKind.Core; } }
         public override string Id { get { return "runtimer"; } }
         public override string DisplayName { get { return "Run timer"; } }
+        // Timing off (practice file only, T-0786): no timer / splits HUD and no timer keys; a timed spot is a plain one.
+        public override ForestOverlay.Data.Feature Feature { get { return ForestOverlay.Data.Feature.Timing; } }
 
         // The practice file's part, behind a try / catch (never null).
         private IRunTimerListener _l = new SafeRunTimerListener(null, null);
@@ -295,7 +297,7 @@ namespace ForestOverlay.Modules
             // Before Segment / the splits move on to the new entry.
             RecordUnfinished("placed at a spot");
 
-            if (s == null || !s.IsTimed)
+            if (s == null || !s.IsTimed || !Host.FeatureShown(ForestOverlay.Data.Feature.Timing))
             {
                 Run.Placed(false, ArmSource.None, _l.PracticeOn);
                 // A plain spot is a teleport, not a run.
@@ -304,7 +306,8 @@ namespace ForestOverlay.Modules
                 _l.Dropped(DropKind.PlainSpot);
                 Status = s == null
                     ? "no entry selected"
-                    : "'" + s.Name + "' is a spot, not a timed segment";
+                    : !s.IsTimed ? "'" + s.Name + "' is a spot, not a timed segment"
+                    : "Timing is off";
                 return false;
             }
 
@@ -403,6 +406,29 @@ namespace ForestOverlay.Modules
         }
 
         public Action<string> Aborted { get; set; }
+
+        /// Timing ticked off (T-0786): the spot becomes plain, as PlaceAtSpot makes it with Timing
+        /// off - a running attempt kept as unfinished, an armed one disarmed, never armed again - and
+        /// a running free timer stops, so nothing times with no HUD and no keys.
+        public override void FeatureTurnedOff(ForestOverlay.Data.Feature f)
+        {
+            if (f != ForestOverlay.Data.Feature.Timing) return;
+            if (Free.Running) Free.StartStop();
+            if (Segment == null && Run.Recorder.State != RunRecorder.RunState.Running) return;
+            bool wasRunning = Run.Recorder.State == RunRecorder.RunState.Running;
+            float at = Run.Recorder.Elapsed;
+            Ctx.Log.LogInfo("Run '" + (Segment != null ? Segment.Id : "?") + "': Timing turned off - " +
+                            (wasRunning ? "the attempt dropped" : "disarmed") + ", the spot is plain.");
+            _l.Dropping(DropKind.Abort);
+            RecordUnfinished("Timing turned off");
+            Run.Placed(false, ArmSource.None, _l.PracticeOn);
+            Segment = null;
+            Run.Abort();
+            HasDelta = false;
+            MarkAborted(wasRunning, at);
+            _l.Dropped(DropKind.PlainSpot);
+            Status = "Timing is off";
+        }
 
         /// The runner's abort ([): kept as an unfinished attempt, the spot
         /// armed again - but never an official run whose clock has run
@@ -774,14 +800,14 @@ namespace ForestOverlay.Modules
         {
             bool input = s != null && s.Start.Kind == TriggerKind.Event &&
                          TriggerEvaluator.EventMatches(s.Start.EventName, TriggerParser.FirstInput);
-            return input ? "the clock starts on your first input" : "the clock starts by itself";
+            return input ? "the clock starts on the first input" : "the clock starts by itself";
         }
 
         private static string OfficialStartText(Segment s)
         {
             bool input = s != null && s.Start.Kind == TriggerKind.Event &&
                          TriggerEvaluator.EventMatches(s.Start.EventName, TriggerParser.FirstInput);
-            return input ? "The clock starts on your first input: any key, button or movement, not the camera."
+            return input ? "The clock starts on the first input: any key, button or movement, not the camera."
                          : "The clock starts by itself when a run starts.";
         }
 
@@ -994,6 +1020,24 @@ namespace ForestOverlay.Modules
             // The previous time stays in view while the next one runs
             // (runners: the HUD showed only the current one).
             if (Attempts.Count > 0) hud.Pair("Last", HudLast());
+            if ((Attempts.Count > 0 || Started > 0) && hud.Shows(AttemptsLabel)) hud.Pair(AttemptsLabel, HudAttempts());
+        }
+
+        // The attempts count (T-0779), kept until a count moves.
+        private const string AttemptsLabel = "Attempts";
+        private string _hudAttempts;
+        private int _hudAttemptsStarted = -1, _hudAttemptsDone = -1;
+
+        private string HudAttempts()
+        {
+            int started = Mathf.Max(Started, Attempts.Count);
+            if (_hudAttempts == null || started != _hudAttemptsStarted || Attempts.Count != _hudAttemptsDone)
+            {
+                _hudAttemptsStarted = started;
+                _hudAttemptsDone = Attempts.Count;
+                _hudAttempts = TimerLayout.AttemptsText(started, Attempts.Count);
+            }
+            return _hudAttempts;
         }
 
         // The HUD's Delta and load-removed time values (Data/HudLines).

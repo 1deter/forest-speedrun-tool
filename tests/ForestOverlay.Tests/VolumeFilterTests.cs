@@ -37,6 +37,16 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void RemoveAtTakesOneFragmentOut()
+        {
+            Assert.Equal("CaveLoad, +layer:PickUp", VolumeFilter.RemoveAt("CaveLoad, Terrain, +layer:PickUp", 1));
+            Assert.Equal("Terrain", VolumeFilter.RemoveAt(" CaveLoad ,Terrain", 0));
+            Assert.Equal("", VolumeFilter.RemoveAt("CaveLoad", 0));
+            Assert.Equal("CaveLoad", VolumeFilter.RemoveAt("CaveLoad", 3));
+            Assert.Equal("", VolumeFilter.RemoveAt(null, 0));
+        }
+
+        [Fact]
         public void LargestKeepsTopNLargestFirst()
         {
             LargestList l = new LargestList(3);

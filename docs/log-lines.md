@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-281 prefixes from 1271 log calls.
+286 prefixes from 1321 log calls.
 
 ## `ActionRecorder`
 
@@ -268,8 +268,9 @@ Written by BepLog.cs, CollectionList.cs; info / warning.
 ## `Community`
 
 Meaning: The Import view's website spots: the runner pressed Check now (the community packs this prefix once logged are gone, T-0563).
-Written by CommunityModule.cs; info.
+Written by CommunityModule.Detail.cs, CommunityModule.cs; info.
 
+- info `Community: Check now.`
 - info `Community: Check now.`
 
 ## `Compare`
@@ -312,6 +313,13 @@ Meaning: A recording's file could not be removed (Runs tab, Recordings, Remove):
 Written by AttemptStore.cs; warning.
 
 - warning `Could not delete <..>: <ex.Message>`
+
+## `Could not delete the attempts of`
+
+Meaning: CLEAR TIMES on the Practice tab could not remove one of a spot's own saved runs; the times are kept.
+Written by AttemptStore.cs; warning.
+
+- warning `Could not delete the attempts of <anchorLabel>: <ex.Message>`
 
 ## `Could not delete the saved runs of`
 
@@ -601,6 +609,13 @@ Written by FastBuild.cs; info / warning.
 - info `FastBuild: <_replaced> Creative read(s) in Craft_Structure.Update follow the switch.`
 - warning `FastBuild: <ex>`
 
+## `Features`
+
+Meaning: An overlay feature was ticked off and a module failed to stop what of it was running (T-0786); the feature stays off.
+Written by ModuleHost.cs; error.
+
+- error `Features: <..> failed to stop for <f> off: <e>`
+
 ## `Filtered detail dump`
 
 Meaning: The type explorer wrote a filtered type dump (dev); the path follows.
@@ -677,6 +692,7 @@ Meaning: The Debug view's free camera: which camera it flies and what it moved.
 Written by DebugViewModule.cs; info.
 
 - info `<_freeCam.LastReport>` *(declared)*
+- info `Freecam: off (Esc).`
 
 ## `Fresh slate`
 
@@ -829,6 +845,13 @@ Meaning: Holding the player's body still during the restart hold (kinematic, no 
 Written by PlayerTeleport.cs; warning.
 
 - warning `Holding the body failed: <ex.Message>`
+
+## `Hotkeys`
+
+Meaning: At startup a bind still on a default that changed (T-0783: zone editor undo / remove / turn, replay 1 s / 5 s steps) was moved to its new default, once per bind; a bind changed by hand is never moved.
+Written by HotkeyMap.cs; info.
+
+- info `Hotkeys: <b.Id> moved from the old default <old> to the new default <..>.`
 
 ## `HUD column moved to`
 
@@ -1002,6 +1025,9 @@ Meaning: Runner-set item carry caps (practice mod) and a run category's caps.
 Written by InventoryToolsModule.cs; info / warning.
 
 - info `Item caps: <..> (<ItemCapPatch.Status>).`
+- info `Item caps: <..> set to <cap> (Settings).`
+- info `Item caps: added <name> at <cap> (Settings).`
+- info `Item caps: removed <name> - the game's cap again (Settings).`
 - info `Item caps: the run's category <key> - <..>.`
 - warning `Item caps: the run's category <key> names items the game does not have: <..>.`
 
@@ -1442,11 +1468,13 @@ Written by PaintModule.cs; info / warning.
 
 - info `Paint: <recovered> (<path>)`
 - info `Paint: cleared <n> dot(s) - <..>`
+- info `Paint: colour <i> picked (Settings).`
 - warning `Paint: could not read <path>: <ex.Message>`
 - warning `Paint: could not read the drawn surface (<why>), aiming at colliders`
 - warning `Paint: could not save <path>: <ex.Message>`
 - info `Paint: erased <_erased> dot(s) - <..> (<Current.Count> left)`
 - info `Paint: loaded <set.Count> dot(s) for spot '<id>'<..>`
+- info `Paint: size <..> (Settings).`
 - info `Paint: stroke of <dots> dot(s), colour <Colour>, size <..>, <_onSurface> on the drawn surface (<_onCollider> on its collider) - <..> (<set.Count> in all)`
 - info `Paint: undid a stroke of <n> dot(s) - <..> (<Current.Count> left)`
 
@@ -1500,6 +1528,15 @@ Written by PathPoolCleanup.cs; info / warning.
 - warning `PathPoolCleanup: install failed: <ex>`
 - info `PathPoolCleanup: installed.`
 
+## `PauseBlur`
+
+Meaning: Edit HUD switching the game's pause blur off (T-0818): how many Blur components were found under the main camera, once per Edit HUD open; a failure to switch it.
+Written by PauseBlur.cs; info / warning.
+
+- info `PauseBlur: <n> blur(s) under <root.name> off while Edit HUD shows.`
+- warning `PauseBlur: could not switch the pause blur - <ex.Message>`
+- info `PauseBlur: no camera found - the blur stays.`
+
 ## `PauseEntry`
 
 Meaning: The OVERLAY entry in the game's pause list: added once per scene (n entries moved down), opened (clicked), reopened in the overlay (the menu opened again after closing with the overlay open), back (Esc or the window's close brought the list back), Esc left the text box (the first Esc with a text box focused), or why it could not be built / Esc could not be patched.
@@ -1512,6 +1549,7 @@ Written by PauseMenuEntry.cs; info / warning.
 - info `PauseEntry: F2 paused the game<..>`
 - warning `PauseEntry: Input.GetButtonDown not found - Esc closes the whole menu.`
 - warning `PauseEntry: Panel - Main not found.`
+- info `PauseEntry: a mode takes the screen - the close goes to the game`
 - info `PauseEntry: added under OPTIONS (<moved> moved)`
 - warning `PauseEntry: an NGUI type is missing - no entry.`
 - info `PauseEntry: back` (x2)
@@ -1538,7 +1576,7 @@ Written by PerfMonitor.cs; info.
 ## `Performance`
 
 Meaning: Performance trims at work: camera trims, the endgame screen camera, skipped grass updates, merged asset clean-ups, the sun post-process material kept in the endgame (first time a session).
-Written by CameraTrim.cs, EndgameLoader.cs, PerfPatches.cs, WreckNav.cs; info / warning.
+Written by CameraTrim.cs, EndgameLoader.cs, LoadWaitSpeed.cs, PerfPatches.cs, WreckNav.cs, GameFixesModule.cs; info / warning.
 
 - warning `Performance: camera trim scan failed: <ex.Message>`
 - info `Performance: endgame screen camera (<..>) renders only when its screen is drawn (<shows.Count> screen(s): <..>).`
@@ -1561,6 +1599,7 @@ Written by CameraTrim.cs, EndgameLoader.cs, PerfPatches.cs, WreckNav.cs; info / 
 - info `Performance: endgame load in play outside a cutscene (a crossing of the load trigger, not the vault door) - the game's own load, no background load, no hold.`
 - info `Performance: endgame loaded in the background for the restore - <took><gaveUp>.`
 - info `Performance: endgame loaded in the background in play - <took>, <_cutsceneFrames> of the frames in a cutscene, <held><gaveUp>.`
+- info `Performance: the save load's 0.5 s wait runs at full speed (timeScale 0.1 -> 1).`
 - warning `Performance: <missing> not found - a scene load still in flight at a restore is not covered by 'RestoreSkipStreamingSweep' (game updated?).`
 - info `Performance: asset clean-up merged into the one running<..>.`
 - info `Performance: building removal - <n> earlier removal area(s) dropped from the game's list (already recalculated); this one covers its own place.`
@@ -1574,6 +1613,7 @@ Written by CameraTrim.cs, EndgameLoader.cs, PerfPatches.cs, WreckNav.cs; info / 
 - warning `Performance: plane wreck - nav cut check failed (<..>); the game's update runs.`
 - info `Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at <..> keeps the same cut.`
 - info `Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at <..> already cut the same place.`
+- info `Performance: <line>` (x2)
 
 ## `Performance patch`
 
@@ -1650,30 +1690,42 @@ Written by PlayerStateReader.cs; info.
 ## `Practice`
 
 Meaning: Practice spots: imported, renamed for a duplicate id, a file not importable, or edits autosaved to the spot file (T-0217; the names are the entries written).
-Written by PracticeModule.cs; info / warning.
+Written by PracticeModule.Edit.cs, PracticeModule.Online.cs, PracticeModule.Times.cs, PracticeModule.cs, PracticeRunModule.Edit.cs; info / warning.
 
+- info `Practice: '<s.Id>' renamed to '<set>'.`
+- info `Practice: '<title>' answered BACK, nothing changed.`
+- info `Practice: <..> is <..> on '<s.Name>'.`
+- info `Practice: asked '<title>' (<what>).`
+- info `Practice: asked '<title>' while '<_confirm.Title>' is open, ignored.`
+- info `Practice: checkpoint <..> moved to <..> on '<s.Name>'.`
+- info `Practice: checkpoint <..> removed from '<s.Name>'.`
+- info `Practice: checkpoint <s.Checkpoints.Count> added to '<s.Name>'.`
+- info `Practice: group picked - '<to>'<..> on '<s.Name>'.`
+- info `Practice: made '<s.Id>' here from the find line ('<name>').`
+- info `Practice: ONLINE - <..> '<e.Spot.Id>'.`
+- info `Practice: ONLINE - picked '<e.Spot.Id>'<..>.`
+- info `Practice: cleared the times of '<s.Id>' (<n> attempt file(s) removed).`
+- warning `Practice: could not clear all the times of '<s.Id>'.`
 - info `Practice: '<s.Id>' keep loaded <..>.`
 - info `Practice: '<s.Name>' had the id '<old>' of another entry - now '<s.Id>'.`
-- info `Practice: <..> '<incoming.Id>' from <..> (<what>).`
-- warning `Practice: <..> not importable: <error>` (x2)
 - warning `Practice: <..> not saved after re-hashing start states.`
-- info `Practice: LiveSplit file <file> -> '<s.Id>' (<s.Name>): start <..>, <..> splits, autosplit = <..>.`
-- warning `Practice: LiveSplit import of <e.Path> failed: <ex>`
 - info `Practice: autosave held back <..> - '<invalid.Id>' needs a spawn, or a start and an end.`
 - info `Practice: autosaved <names> to <..>.`
 - info `Practice: cave picked - <..> on '<s.Name>'.`
 - warning `Practice: clearing a deleted spot failed: <ex.Message>`
 - warning `Practice: clearing a replaced spot failed: <ex.Message>`
-- warning `Practice: could not list <_lssDir> - <ex.Message>`
-- warning `Practice: could not read layouts beside <lssPath> - <ex.Message>`
 - info `Practice: deleted '<gone.Id>' here<..>; any website copy stays.`
-- info `Practice: event picked - <name> (<..>) on '<s.Name>'.`
-- warning `Practice: export of '<s.Id>' failed: <ex>`
-- info `Practice: exported '<s.Id>' to <path> (<what>).`
-- warning `Practice: import of <e.Path> failed: <ex>`
+- info `Practice: event picked - <t.EventName> (<..>)<..>.`
+- info `Practice: group picked - '<to>'<..> on '<s.Name>'.`
+- info `Practice: item picked - <t.ItemId> (<..>)<..>.`
 - info `Practice: selected '<entry.Id>'<..> (<_unsaved.Count> unsaved).`
+- info `Practice: start state of '<ask.Id>' deleted.`
 - info `Practice: start state of '<s.Id>' named by SHA-256 now (<..>...) - route <oldRoute> -> <..>.`
 - warning `Practice: start state of '<s.Id>' not re-hashed: <ex.Message>`
+- info `Practice: start state of '<s.Id>' saved here.`
+- info `Practice: <n> checkpoint state file(s) of '<asked.Id>' deleted.`
+- info `Practice: auto-restart <..>.`
+- info `Practice: capture at checkpoints <..>.`
 
 ## `Practice pack`
 
@@ -1690,6 +1742,13 @@ Meaning: Run timing found no PracticeModule; spot runs are off.
 Written by PracticeRunModule.cs; warning.
 
 - warning `PracticeRunModule: no PracticeModule found.`
+
+## `Preview`
+
+Meaning: the live PREVIEW of Views' pages (T-0763 stage 3): its camera made on a layer far from the world, the first live render (size, page), or why it is off for the session (the flat sample is drawn then).
+Written by DebugViewModule.cs; info.
+
+- info `<m>` *(declared)*
 
 ## `Problem test`
 
@@ -1870,17 +1929,18 @@ Written by BuildWatch.cs; info.
 ## `Replay camera`
 
 Meaning: The replay camera: on (which run, how many samples), off and why, or a view change.
-Written by PracticeRunModule.Camera.cs, PracticeRunModule.ReplayBar.cs; info / warning.
+Written by PracticeRunModule.Camera.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs; info / warning.
 
 - warning `Replay camera: arms not shown - <why>.`
 - info `Replay camera: arms replica ready (<src.Anim.LayerKeys.Count> layer keys, <src.Anim.HeldChanges.Count> held changes).`
 - info `Replay camera: off - <why>, at <..> s.`
 - info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>.`
 - info `Replay camera: view <..>.`
-- info `Replay camera: bar <..> at <..> s.`
+- info `Replay camera: split row seek to <..> s.`
+- info `Replay camera: <..> <..>.`
+- info `Replay camera: actions not listed (<..>).`
 - info `Replay camera: bar seek to <..> s.`
-- info `Replay camera: bar speed x<..>.`
-- info `Replay camera: bar step <..> s, at <..> s.`
+- info `Replay camera: cursor <..>.`
 
 ## `Restart`
 
@@ -1945,6 +2005,7 @@ Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, P
 - info `Run '<_timer.Segment.Id>': not held after the restart (<why>) - the first-input reader is not available.`
 - info `Run '<_timer.Segment.Id>': auto-restart<..>.`
 - info `Run '<cur.AnchorLabel>': unfinished after <..> (<why>, <u.Splits.Length> split(s) reached) - kept for PB chance and playtime.`
+- info `Run '<..>': Timing turned off - <..>, the spot is plain.`
 - info `Run '<..>': abort key with no run going - nothing aborted; a new game starts the next run.`
 - info `Run '<..>': aborted - <cause>.`
 - info `Run '<..>': aborted by the runner - an official run's clock is not armed again; a new game starts the next run.`
@@ -2000,16 +2061,17 @@ Written by ItemCounter.cs; info / warning.
 
 ## `Run lines`
 
-Meaning: The runner chose how run lines meet plants, rocks and ground (Hidden, Faint, Through).
-Written by PracticeRunModule.ExtraLines.cs, PracticeRunModule.Lines.cs; info.
+Meaning: The runner changed a run lines setting: drawn on / off (RUN LINES band), how they meet plants, rocks and ground (Hidden, Faint, Through), the live and finished lines.
+Written by PracticeRunModule.Lines.cs, PracticeRunModule.ViewsPages.cs, PracticeRunModule.cs; info.
 
-- info `Run lines: extra line <token> <..> (now '<value>').`
 - info `Run lines: behind things set to <..>.`
 - info `Run lines: checkpoint labels moved from the old default to <next>.`
 - info `Run lines: checkpoint markers set to <text>.`
 - info `Run lines: comparison colour set to <..>.`
+- info `Run lines: extra line <token> <..> (now '<value>').`
 - info `Run lines: keep the finished run's line set to <..>.`
 - info `Run lines: your own line while running set to <..>.`
+- info `Run lines: drawn <..>.`
 
 ## `Run mode`
 
@@ -2387,15 +2449,28 @@ Written by BepLog.cs, SegmentLibrary.cs; info / warning.
 ## `Settings`
 
 Meaning: The runner reset the keys or the HUD values in Settings (after its Sure?), reset or unbound one key, rebound a key (with the key it also clashes with) or cancelled a rebind (T-0260); once, a config still on the old default theme moved to the mockup's look (`theme warm -> mockup`, T-0593).
-Written by MainWindowModule.cs, SettingsModule.Pages.cs, SettingsModule.cs; info.
+Written by InventoryToolsModule.cs, MainWindowModule.Features.cs, MainWindowModule.cs, SavestateModule.cs, SettingsModule.Pages.cs, SettingsModule.cs; info / warning.
 
+- info `Settings: <what> <..> (GAME).`
+- info `Settings: logs in the inventory hold <v> (GAME).`
+- info `Settings: overlay feature <..> <..>.`
+- info `Settings: overlay features box - <..> ticked.`
+- info `Settings: overlay features box answered (<by>), timing <..>, views <..>, 100% <..>, paint <..>, game <..>, online <..>.`
+- warning `Settings: the page under the features box failed (<ex.Message>) - not drawn again.`
 - info `Settings: first-start box answered (<by>)<..>.`
+- info `Settings: killed enemies after a restore <..> (GAME).`
+- info `Settings: '<title>' answered BACK, nothing removed.`
+- info `Settings: KEYS opened at '<id>' from a key cap.`
 - info `Settings: all keys reset to their defaults.`
+- info `Settings: asked '<title>' (<what>).`
+- info `Settings: asked '<title>' while '<_ask.Title>' is open, ignored.`
 - info `Settings: check for updates at startup <..>.`
 - info `Settings: delete my runs box closed, nothing deleted.`
 - info `Settings: delete my runs box opened.`
 - info `Settings: hold to restart <what> set to <..>.`
 - info `Settings: key '<b.Description>' reset to <..>.`
+- info `Settings: key hints in the <what> <..>.`
+- info `Settings: overlay feature <..> <..>.`
 - info `Settings: rebind of '<map.AwaitingRebind.Description>' cancelled.`
 - info `Settings: refresh lists automatically <..>.`
 - info `Settings: runner name typed.`
@@ -2442,7 +2517,7 @@ Written by GameBridge.cs; info.
 ## `Site board`
 
 Meaning: A spot's leaderboard from the site: runners to compare with, or why not.
-Written by PracticeRunModule.Site.cs; info / warning.
+Written by PracticeRunModule.Edit.cs, PracticeRunModule.Site.cs, PracticeRunModule.cs; info / warning.
 
 - info `Site board '<_boardKey>': Check now.`
 - info `Site board '<key>': <board.Count> runner(s), <_siteOthers.Count> to compare with.`
@@ -2716,7 +2791,7 @@ Written by UiFont.cs; info / warning.
 Meaning: The overlay's UI mode: switched (ONE WINDOW / PANELS / SEARCH MENU), a panel opened or closed in Panels, the search menu opened (n entries) what Enter acted on, and the focus released by an Esc (the control and name that held it).
 Written by MainWindowModule.Menu.cs, MainWindowModule.Modes.cs; info / warning / error.
 
-- info `UiMode: opened on the <go.TabTitle> tab (the notice's key)`
+- info `UiMode: opened on the <go.TabTitle> tab (the notice's key<..>)`
 - info `UiMode: <..>`
 - info `UiMode: Edit HUD from the panels list`
 - info `UiMode: focus released (control <GUIUtility.keyboardControl>, name '<..>')`
@@ -2826,7 +2901,7 @@ Written by UpdaterPatcher.cs, UpdateChecker.cs, UpdaterInstaller.cs; info / warn
 ## `Upload`
 
 Meaning: A run upload to the site: how many new / already there, refused, or retried.
-Written by PracticeModule.cs, RunUploadModule.Hold.cs, RunUploadModule.cs; info / warning.
+Written by PracticeModule.Edit.cs, RunUploadModule.Hold.cs, RunUploadModule.cs; info / warning.
 
 - info `Upload: opened '<s.Id>' on the website.`
 - warning `Upload: held runs not shown - token refused (401).`
@@ -2879,8 +2954,11 @@ Written by WeatherKeeper.cs; warning.
 ## `Website spots`
 
 Meaning: Spots from the website: added / updated, skipped with a reason, or the file not written.
-Written by CommunityModule.Website.cs; info / warning.
+Written by CommunityModule.Detail.cs, CommunityModule.Website.cs; info / warning.
 
+- info `Website spots: '<d.Id>' read - <board.Count> runner(s) on its board.`
+- warning `Website spots: board of '<d.Id>': <why>.`
+- warning `Website spots: detail '<d.Id>': <why>.`
 - warning `Website spots: '<entry.Spot.Id>': <why>.`
 - info `Website spots: <..> '<entry.Spot.Id>'<..>.`
 - warning `Website spots: <SiteSpots.SegmentFile> not written: <ex.Message>`
@@ -2888,7 +2966,7 @@ Written by CommunityModule.Website.cs; info / warning.
 - info `Website spots: <list.Count> listed.`
 - warning `Website spots: asked for '<entry.Spot.Id>', got '<bundle.Segment.Id>'.`
 - warning `Website spots: list: <why>.`
-- info `Website spots: own '<entry.Spot.Id>' differs from the website's - Replace? offered.`
+- info `Website spots: own '<entry.Spot.Id>' differs from the website's - Replace? asked.`
 - info `Website spots: own '<entry.Spot.Id>' is the same as the website's.`
 - info `Website spots: own '<incoming.Id>' <..>.`
 - info `Website spots: removed '<entry.Spot.Id>'.`
@@ -2969,4 +3047,6 @@ Written by ZoneEditorModule.cs; info.
 - info `Zone editor: <what> of '<_segment.Name>' is now <..>.`
 - info `Zone editor: off (<why>).`
 - info `Zone editor: on for '<s.Name>' (<s.Id>).`
+- info `Zone editor: picked <name> (not a drawn zone, the view stays).`
+- info `Zone editor: picked <name>, the view faces it from <..> m.`
 - info `Zone editor: removed checkpoint <..> of '<_segment.Name>'.`

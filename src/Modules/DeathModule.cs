@@ -54,7 +54,7 @@ namespace ForestOverlay.Modules
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
-            ctx.DeathTools = this;   // T-0554: Settings > DEATHS (DeathReloadModule) draws and asks this half
+            ctx.DeathTools = this;   // T-0554: Settings > DEATHS (DeathReloadModule) asks this half; its toggles are on Settings > GAME (T-0781)
 
             _inPlaceCfg = Ctx.Config.Bind("Deaths", "ReloadInPlace", false,
                 "Reload the save in place: the slot's save restored like a savestate's Quick load, no scene load " +

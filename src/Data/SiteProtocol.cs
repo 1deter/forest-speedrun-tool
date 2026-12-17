@@ -288,14 +288,14 @@ namespace ForestOverlay.Data
         public static string HeldStatusWords(int held)
         {
             return held > 0 ? "Held back: " + RunsWord(held) + " on the website, not shown yet."
-                            : "Held back: your next runs will not be shown.";
+                            : "Held back: the next runs will not be shown.";
         }
 
         /// The button's words after one click on the checked switch; `held` < 0 = unknown.
         public static string HeldConfirmWords(int held)
         {
             return held > 0 ? "Click again to show " + held + (held == 1 ? " held run" : " held runs")
-                            : "Click again to show your held runs";
+                            : "Click again to show the held runs";
         }
 
         public const string HeldWaitingWords = "Sending the held runs first - then they are shown.";
@@ -351,7 +351,7 @@ namespace ForestOverlay.Data
             {
                 long runs = Number(body, "runs");
                 return "Deleted from the website" + (runs >= 0 ? " with " + runs + (runs == 1 ? " run" : " runs") : "") +
-                       ". It comes back with your next upload on it - finished runs upload by themselves while uploads are on (Runs tab).";
+                       ". It comes back with the next upload on it - finished runs upload by themselves while uploads are on (Runs tab).";
             }
             if (code == 401) return "The site does not know this install's token - nothing deleted.";
             if (code == 404) return "Not on the website - nothing to delete.";

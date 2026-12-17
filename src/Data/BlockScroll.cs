@@ -1,0 +1,393 @@
+using System;
+
+namespace ForestOverlay.Data
+{
+    /// Block scrolling for a frame taller than its space (T-0775; docs/ui-pass.md
+    /// *The closing review* rounds 5 and 11; decisions.md *Scroll bars*): the
+    /// frame's offset is always a row's top, the wheel moves one row, no row is
+    /// cut at the top or the bottom (the bottom edge is the last whole row's), a
+    /// group's band sticks at the top of its column while its group is in view
+    /// and leaves with it. The Runs tab's lists of one row height use RowScroll;
+    /// this is for a frame whose rows differ in height (the changelog) or that is
+    /// drawn as it goes (a Settings page): the frame records its rows' tops and
+    /// bands each draw (BeginRecord / Row / Band / EndBand / Commit) or hands its
+    /// row heights at once (SetRows). Units are the frame's own; pure; the arrays
+    /// grow only when a frame gets more rows than ever before (no allocation per draw).
+    public sealed class BlockScroll
+    {
+        private struct BandRec
+        {
+            public float X, W, Top, H, End;
+            public int Tag;
+        }
+
+        private const float Eps = 0.5f;
+        /// The step inside a block taller than the view when the frame gives no pitch.
+        public const float StandardRow = 20f;
+
+        private float[] _tops = new float[32];
+        private int _n;
+        private float[] _rec = new float[32];
+        private int _recN;
+        private BandRec[] _bands = new BandRec[8];
+        private int _bandN;
+        private BandRec[] _recBands = new BandRec[8];
+        private int _recBandN;
+        // the spans of what a frame drew (Core/BlockFrame): merged at Commit, each run's top a row
+        private float[] _spanTop = new float[64], _spanBot = new float[64];
+        private int _spanN;
+        // a scratch for the tops with a tall block's inner steps
+        private float[] _tmp = new float[32];
+
+        // cached at Commit and when First changes (no loop over the rows per call, T-0775)
+        private int _first, _maxFirst;
+        private float _offset, _clipH;
+        // each column's first band (its x) and the band stuck at its top (-1 none)
+        private int[] _colBand = new int[4], _colStuck = new int[4];
+        private int _colN;
+
+        /// The row at the top of the view (an index into the rows' tops).
+        public int First
+        {
+            get { return _first; }
+            set { _first = value; Update(); }
+        }
+
+        /// The content's height and the frame's.
+        public float Total { get; private set; }
+        public float View { get; private set; }
+
+        public int Count { get { return _n; } }
+        public float TopOf(int row) { return row < 0 || row >= _n ? 0f : _tops[row]; }
+        public bool Scrolls { get { return Total > View + Eps && _n > 1; } }
+
+        // ---- the rows ------------------------------------------------------
+
+        /// Starts a draw's record of rows and bands.
+        public void BeginRecord() { _recN = 0; _recBandN = 0; _spanN = 0; }
+
+        /// Something drawn from `top` to `bottom` (content units): spans that overlap are one
+        /// block, and each block's top is a row (a frame recorded control by control, T-0775).
+        public void Span(float top, float bottom)
+        {
+            if (bottom <= top) return;
+            if (_spanN == _spanTop.Length)
+            {
+                Array.Resize(ref _spanTop, _spanTop.Length * 2);
+                Array.Resize(ref _spanBot, _spanBot.Length * 2);
+            }
+            // kept sorted by top (a frame draws mostly downwards, so this rarely moves anything)
+            int j = _spanN;
+            while (j > 0 && _spanTop[j - 1] > top) { _spanTop[j] = _spanTop[j - 1]; _spanBot[j] = _spanBot[j - 1]; j--; }
+            _spanTop[j] = top;
+            _spanBot[j] = bottom;
+            _spanN++;
+        }
+
+        /// A group's band that is not itself a row (its row comes from a Span); returns its index for EndBand.
+        public int MarkBand(float x, float w, float top, float h, int tag)
+        {
+            if (_recBandN == _recBands.Length) Array.Resize(ref _recBands, _recBands.Length * 2);
+            _recBands[_recBandN] = new BandRec { X = x, W = w, Top = top, H = h, End = float.MaxValue, Tag = tag };
+            return _recBandN++;
+        }
+
+        public int BandCount { get { return _bandN; } }
+
+        /// A row's top, in content units (unscrolled).
+        public void Row(float top)
+        {
+            if (_recN == _rec.Length) Array.Resize(ref _rec, _rec.Length * 2);
+            _rec[_recN++] = top;
+        }
+
+        /// A group's band (a row of its own) in the column at `x`; returns its
+        /// index for EndBand. `tag` is the caller's (which heading to draw).
+        public int Band(float x, float w, float top, float h, int tag)
+        {
+            Row(top);
+            return MarkBand(x, w, top, h, tag);
+        }
+
+        /// Where the band's group ends (its last row's bottom).
+        public void EndBand(int band, float bottom)
+        {
+            if (band >= 0 && band < _recBandN) _recBands[band].End = bottom;
+        }
+
+        /// Ends the record: the rows' tops sorted, one per height (two columns'
+        /// rows at the same top are one row). `pitch` > 0: a frame that recorded
+        /// no rows scrolls by that step instead.
+        public void Commit(float total, float view, float pitch)
+        {
+            // the spans' blocks: a run of overlapping spans is one row
+            for (int i = 0; i < _spanN; )
+            {
+                float top = _spanTop[i], bot = _spanBot[i];
+                int k = i + 1;
+                while (k < _spanN && _spanTop[k] < bot - Eps) { if (_spanBot[k] > bot) bot = _spanBot[k]; k++; }
+                Row(top);
+                i = k;
+            }
+            if (_recN <= 1 && pitch > 0f && total > view + Eps)
+            {
+                _recN = 0;
+                for (float t = 0f; t < total - Eps; t += pitch) Row(t);
+            }
+            if (_tops.Length < Math.Max(1, _recN)) Array.Resize(ref _tops, Math.Max(_tops.Length * 2, _recN));
+            _n = 0;
+            for (int i = 0; i < _recN; i++)
+            {
+                float t = _rec[i];
+                if (t < -Eps || t > total - Eps) continue;
+                // insertion into the sorted tops, a near-equal top kept once
+                int j = _n;
+                while (j > 0 && _tops[j - 1] > t + Eps) j--;
+                if (j > 0 && Math.Abs(_tops[j - 1] - t) <= Eps) continue;
+                for (int k = _n; k > j; k--) _tops[k] = _tops[k - 1];
+                _tops[j] = t;
+                _n++;
+            }
+            if (_n == 0) _tops[_n++] = 0f;
+            // a block taller than the view: steps of the row height inside it, so all of it can be reached
+            if (total > view + Eps && view > 0f) Split(total, view, pitch > 0f ? pitch : StandardRow);
+            if (_bands.Length < _recBandN) Array.Resize(ref _bands, Math.Max(_bands.Length * 2, _recBandN));
+            for (int i = 0; i < _recBandN; i++) _bands[i] = _recBands[i];
+            _bandN = _recBandN;
+            Total = total;
+            View = view;
+            // the columns: each one's first band
+            if (_colBand.Length < _bandN)
+            {
+                int c = Math.Max(_colBand.Length * 2, _bandN);
+                Array.Resize(ref _colBand, c);
+                Array.Resize(ref _colStuck, c);
+            }
+            _colN = 0;
+            for (int i = 0; i < _bandN; i++)
+            {
+                bool seen = false;
+                for (int c = 0; c < _colN && !seen; c++) if (Math.Abs(_bands[_colBand[c]].X - _bands[i].X) <= Eps) seen = true;
+                if (!seen) _colBand[_colN++] = i;
+            }
+            _maxFirst = 0;
+            if (Scrolls)
+            {
+                _maxFirst = _n - 1;
+                for (int i = 0; i < _n; i++) if (Total - _tops[i] <= View + Eps) { _maxFirst = i; break; }
+            }
+            _first = Clamp(_first);
+            Update();
+        }
+
+        // Adds steps of `step` inside each gap between row tops taller than the view.
+        private void Split(float total, float view, float step)
+        {
+            int m = 0;
+            for (int i = 0; i < _n; i++)
+            {
+                float t = _tops[i], next = i + 1 < _n ? _tops[i + 1] : total;
+                Put(ref m, t);
+                if (next - t > view + Eps)
+                    for (float v = t + step; v < next - Eps; v += step) Put(ref m, v);
+            }
+            if (m == _n) return;
+            float[] was = _tops;
+            _tops = _tmp;
+            _tmp = was;
+            _n = m;
+        }
+
+        private void Put(ref int m, float v)
+        {
+            if (m == _tmp.Length) Array.Resize(ref _tmp, _tmp.Length * 2);
+            _tmp[m++] = v;
+        }
+
+        // The cached offset, clipped height and stuck bands for the top row now.
+        private void Update()
+        {
+            if (!Scrolls)
+            {
+                _offset = 0f;
+                _clipH = View;
+                for (int c = 0; c < _colN; c++) _colStuck[c] = -1;
+                return;
+            }
+            int f = Clamp(_first);
+            float off = _tops[f], best = 0f;
+            _offset = off;
+            for (int i = f; i <= _n; i++)
+            {
+                float d = (i < _n ? _tops[i] : Total) - off;
+                if (d > View + Eps) break;
+                if (d > best) best = d;
+            }
+            _clipH = best > 0f ? Math.Min(best, View) : View;
+            for (int c = 0; c < _colN; c++)
+            {
+                float x = _bands[_colBand[c]].X;
+                int found = -1;
+                for (int i = 0; i < _bandN; i++)
+                {
+                    BandRec b = _bands[i];
+                    if (Math.Abs(b.X - x) > Eps) continue;
+                    if (b.Top < off - Eps && b.End > off + Eps) found = i;
+                }
+                _colStuck[c] = found;
+            }
+        }
+
+        /// A list's rows by their heights (no bands).
+        public void SetRows(float[] heights, int count, float view)
+        {
+            BeginRecord();
+            float y = 0f;
+            for (int i = 0; i < count; i++) { Row(y); y += heights[i]; }
+            Commit(y, view, 0f);
+        }
+
+        // ---- where the view is -------------------------------------------
+
+        /// The last row that can be at the top: the first whose top leaves the rest within the view.
+        public int MaxFirst { get { return _maxFirst; } }
+
+        public int Clamp(int first)
+        {
+            int max = MaxFirst;
+            return first < 0 ? 0 : first > max ? max : first;
+        }
+
+        /// The content's offset: the top row's top.
+        public float Offset { get { return _offset; } }
+
+        /// The height drawn: the view down to the last whole row's bottom (no half row at the bottom).
+        public float ClipH { get { return _clipH; } }
+
+        /// Whether a row at `viewTop` (in the view, scrolled) and `h` high is wholly shown.
+        public bool Shows(float viewTop, float h)
+        {
+            return viewTop >= -Eps && viewTop + h <= ClipH + Eps;
+        }
+
+        /// The wheel: one row per notch (RowScroll.WheelRows); true when the view moved.
+        public bool Wheel(float deltaY) { return Step(RowScroll.WheelRows(deltaY)); }
+
+        public bool Step(int rows)
+        {
+            int was = Clamp(First);
+            First = Clamp(was + rows);
+            return First != was;
+        }
+
+        /// Brings a row (content top, height) into view when it is not wholly shown: it lands
+        /// about 40% down the view, on a row's top.
+        public void Reveal(float top, float h) { Reveal(top, h, float.NaN); }
+
+        /// As Reveal, for a row of the column at `x`: a row under that column's stuck band is hidden too.
+        public void Reveal(float top, float h, float x)
+        {
+            float off = Offset;
+            bool shown = top >= off - Eps && top + h <= off + ClipH + Eps;
+            if (shown && !float.IsNaN(x) && Covered(x, top - off, h)) shown = false;
+            if (shown) return;
+            float want = top - (float)Math.Floor(View * 0.4f);
+            int f = 0;
+            for (int i = 0; i < _n; i++) if (_tops[i] <= want + Eps) f = i;
+            First = Clamp(f);
+        }
+
+        /// Brings a span (content top, height: a row and its open list) wholly into view, moving
+        /// the least: below the view, the first top that shows its bottom; above it, its own row
+        /// at the top. A span taller than the view shows its top. Always on a row's top.
+        public void ShowWhole(float top, float h)
+        {
+            if (!Scrolls) return;
+            float off = Offset;
+            if (top >= off - Eps && top + h <= off + ClipH + Eps) return;
+            int at = 0;
+            for (int i = 0; i < _n; i++) if (_tops[i] <= top + Eps) at = i;
+            int f = at;
+            if (top >= off - Eps && h <= View + Eps)
+                for (int i = 0; i <= at; i++)
+                    if (_tops[i] + View >= top + h - Eps) { f = i; break; }
+            First = Clamp(f);
+        }
+
+        // ---- the bar -------------------------------------------------------
+
+        /// The bar's block inside a track of `track` units: its offset and length.
+        public void Thumb(float track, float minLen, out float offset, out float length)
+        {
+            if (!Scrolls || track <= 0f) { offset = 0f; length = track; return; }
+            length = Math.Max(minLen, track * View / Total);
+            if (length > track) length = track;
+            float max = _tops[MaxFirst];
+            offset = max <= 0f ? 0f : (track - length) * Offset / max;
+        }
+
+        /// The top row for a block dragged to `offset` (the inverse of Thumb): the nearest row.
+        public void DragTo(float track, float length, float offset)
+        {
+            int maxI = MaxFirst;
+            float room = track - length, max = _tops[maxI];
+            if (room <= 0f || max <= 0f) { First = 0; return; }
+            float want = Math.Max(0f, Math.Min(1f, offset / room)) * max;
+            int best = 0;
+            for (int i = 1; i <= maxI; i++)
+                if (Math.Abs(_tops[i] - want) < Math.Abs(_tops[best] - want)) best = i;
+            First = best;
+        }
+
+        // ---- the sticky band ----------------------------------------------
+
+        /// The band stuck at the top of the column at `x`: its group began above
+        /// the view and is still in it; -1 when none.
+        public int Stuck(float x)
+        {
+            if (!Scrolls) return -1;
+            for (int c = 0; c < _colN; c++)
+                if (Math.Abs(_bands[_colBand[c]].X - x) <= Eps) return _colStuck[c];
+            return -1;
+        }
+
+        /// The columns with a band (each column's stuck band: ColumnStuck).
+        public int ColumnCount { get { return Scrolls ? _colN : 0; } }
+        public int ColumnStuck(int column) { return _colStuck[column]; }
+
+        /// A stuck band's top in the view: 0, or above it as its group's end pushes it out.
+        public float StuckY(int band)
+        {
+            BandRec b = _bands[band];
+            return Math.Min(0f, b.End - Offset - b.H);
+        }
+
+        public int BandTag(int band) { return _bands[band].Tag; }
+        public float BandX(int band) { return _bands[band].X; }
+        public float BandW(int band) { return _bands[band].W; }
+        public float BandH(int band) { return _bands[band].H; }
+
+        /// Whether a row of the column at `x` (view top, height) is under that column's stuck band.
+        public bool Covered(float x, float viewTop, float h)
+        {
+            int s = Stuck(x);
+            if (s < 0) return false;
+            float by = StuckY(s), bb = by + _bands[s].H;
+            return viewTop < bb - Eps && viewTop + h > by + Eps;
+        }
+
+        /// Whether a rect (view units) lies wholly under a stuck band (not worth drawing).
+        public bool Hidden(float x, float w, float viewTop, float h)
+        {
+            for (int c = 0; c < ColumnCount; c++)
+            {
+                int s = _colStuck[c];
+                if (s < 0) continue;
+                BandRec b = _bands[s];
+                float by = StuckY(s);
+                if (x >= b.X - Eps && x + w <= b.X + b.W + Eps && viewTop >= by - Eps && viewTop + h <= by + b.H + Eps) return true;
+            }
+            return false;
+        }
+    }
+}

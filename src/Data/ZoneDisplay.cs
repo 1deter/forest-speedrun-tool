@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace ForestOverlay.Data
 {
-    /// The Practice tab's "Zones" setting (runner request, backlog *Runs*).
+    /// Views > WORLD's "Zones" row (runner request, backlog *Runs*; moved off the Practice tab, T-0782).
     public enum ZoneMode { All, NextOnly, Off }
 
     // ------------------------------------------------------------------
@@ -79,6 +79,22 @@ namespace ForestOverlay.Data
                 case "off": case "none": return ZoneMode.Off;
                 default: return null;
             }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Sphere and polygon zones are read only (author, 2026-12-16, T-0782
+    // keep or cut): existing ones keep working and drawing, the editor
+    // makes boxes only. A shape's choice shows only on a trigger that
+    // already has it, so its fields stay reachable.
+    // ------------------------------------------------------------------
+    public static class ZoneShapes
+    {
+        /// The editor offers `shape` for a trigger of kind `kind` and shape `current`.
+        public static bool Offered(ZoneShape shape, TriggerKind kind, ZoneShape current)
+        {
+            if (shape == ZoneShape.Box) return true;
+            return kind == TriggerKind.Zone && current == shape;
         }
     }
 }

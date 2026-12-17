@@ -184,7 +184,7 @@ namespace ForestOverlay.Core
         {
             if (index < 0 || index >= _show.Length) return true;
             ConfigEntry<bool> e = _show[index];
-            return e == null || e.Value;
+            return e == null || HudLines.ShownWith(index, e.Value, HudLines.DevBuild);   // a line with no row reads no tick (T-0806)
         }
 
         public void SetShows(int index, bool on)

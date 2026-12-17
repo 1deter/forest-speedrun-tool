@@ -330,20 +330,5 @@ namespace ForestOverlay.Modules
             _replayText.text = text;
         }
 
-        private float DrawReplayOptions(float y, float w)
-        {
-            WinPx.Label(new Rect(0, y, 104, 20), "Replay shows:");
-            bool oneRow = w >= 400f;
-            float x = oneRow ? 108f : 12f;
-            if (!oneRow) y += 20f;
-            bool b = UiKit.Toggle(new Rect(x, y, 100, 20), _replayBuildingsCfg.Value, " buildings");
-            if (b != _replayBuildingsCfg.Value) _replayBuildingsCfg.Value = b;
-            if (!oneRow) y += 20f; else x += 104f;
-            bool m = UiKit.Toggle(new Rect(x, y, 180, 20), _replayMarkersCfg.Value, " interaction markers");
-            if (m != _replayMarkersCfg.Value) _replayMarkersCfg.Value = m;
-            y += 22f;
-            if (_replayText.text.Length > 0) y += UiText.Draw(0, y, w, _replayText);
-            return y + 4f;
-        }
     }
 }

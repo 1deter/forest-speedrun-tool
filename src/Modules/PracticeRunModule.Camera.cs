@@ -32,8 +32,10 @@ namespace ForestOverlay.Modules
     //                 with no look track: where it moved, level)
     //   trajectory    side-on, framing the next 4 / last 2 s of the path,
     //                 the framed stretch drawn white - for boosts / ziplines
-    //   free          the runner flies it (W A S D, Q / E, Shift / Ctrl,
-    //                 the right mouse button held to look; T-0344)
+    //   free          the runner flies it on FLY's keys (Settings > KEYS;
+    //                 by default W A S D, Q / E, Shift / Ctrl; the mouse
+    //                 looks while the cursor is locked - RIGHT CLICK frees
+    //                 it for the bar; T-0344, T-0776, T-0783)
     // The player is held while it is on (HoldsPlayer: LockView + the game's
     // input map, gotcha 1). It ends on Esc, its key, the tab's button,
     // run mode, a new run starting, or the camera torn down by a load.
@@ -47,6 +49,36 @@ namespace ForestOverlay.Modules
         private const float CameraTextEvery = 0.1f;
 
         private ConfigEntry<string> _ghostLookCfg;
+
+        // The replay's binds (T-0776, Settings > KEYS REPLAY), by Data/ReplayBar's constants;
+        // the free view flies on FLY's. T-0783 (round 5, mock rp): the arrows step 5 s and
+        // Shift + the arrows 1 s, V the next view, 1 / 2 / 3 SPLITS / INPUTS / ACTIONS, RIGHT
+        // CLICK frees the cursor; the per-view keys (replay.chase .. replay.free) went. A
+        // runner's stored binds keep loading.
+        private readonly ModeKeys _replayKeys = new ModeKeys(
+            new[]
+            {
+                "replay.pause", "replay.back", "replay.forward", "replay.back5", "replay.forward5", "replay.frameBack", "replay.frameForward",
+                "replay.slower", "replay.faster", "replay.view", "replay.splits", "replay.inputs", "replay.actions", "replay.cursor", "replay.restart",
+            },
+            new[]
+            {
+                KeyCode.None, KeyCode.LeftShift, KeyCode.LeftShift, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None,
+                KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None,
+            },
+            new[]
+            {
+                KeyCode.Space, KeyCode.LeftArrow, KeyCode.RightArrow, KeyCode.LeftArrow, KeyCode.RightArrow, KeyCode.Comma, KeyCode.Period,
+                KeyCode.DownArrow, KeyCode.UpArrow, KeyCode.V, KeyCode.Alpha1, KeyCode.Alpha2, KeyCode.Alpha3, KeyCode.Mouse1, KeyCode.R,
+            },
+            new[]
+            {
+                "Replay: play / pause", "Replay: back 1 s", "Replay: forward 1 s", "Replay: back 5 s", "Replay: forward 5 s",
+                "Replay: back a frame", "Replay: forward a frame", "Replay: slower", "Replay: faster",
+                "Replay: next view", "Replay: show / hide the splits", "Replay: show / hide the inputs", "Replay: show / hide the actions",
+                "Replay: free / lock the cursor", "Replay: from the start",
+            });
+        private readonly ModeKeys _replayFly = FlyKeys.Make();
         private FreeCamBehaviour _replayCam;
         private bool _camOn;
         private ReplayView _camView = ReplayView.Chase;
@@ -83,17 +115,16 @@ namespace ForestOverlay.Modules
 
         private static readonly GUIContent CameraHeading = new GUIContent(
             "Replay camera - Experimental, a practice view (it holds you still while it plays):");
-        private static readonly GUIContent CameraHelp = new GUIContent(
-            "Plays the comparison run back and follows its ghost (a recording of your own: Recordings, above). Close this window to use the keys: Space play / pause, " +
-            "Left / Right 1 s back / on (Shift 5 s), , and . one frame while paused, Up / Down faster / slower, " +
-            "1 chase, 2 first person, 3 trajectory, 4 free (V cycles), R from the start, Esc stops. " +
-            "Free: W A S D fly, Q / E down / up, Shift faster, hold the right mouse button to look. " +
-            "First person shows where the runner looked, with their arms and held item, for runs recorded from this version on; older runs face where they moved.");
+        // The help names the bound keys (T-0776): built with the bar's key line (SyncBarHint), on a change.
+        private readonly GUIContent _cameraHelp = new GUIContent("");
 
         public override bool HoldsPlayer { get { return _camOn; } }
+        public override bool ModeOn { get { return _camOn; } }
+        public override bool ModeHidesHud { get { return false; } }   // SPLITS / INPUTS are the replay's own (T-0810)
 
         /// The replay bar's controls are clicked with the mouse (T-0369).
-        public override bool WantsMouse { get { return BarShowing; } }
+        /// (T-0783: only once RIGHT CLICK has freed the cursor; locked, the free view looks.)
+        public override bool WantsMouse { get { return BarShowing && _cursorFree; } }
 
         private bool FigureLook { get { return _ghostLookCfg == null || _ghostLookCfg.Value != GhostMarker; } }
 
@@ -105,8 +136,10 @@ namespace ForestOverlay.Modules
             _ghostLookCfg = ctx.Config.Bind("Runs", "GhostLook", GhostFigureLook,
                 "The comparison run's ghost: Figure (a body facing where the run looked) or Marker (the old post).");
             _replayCam = _lineHost.AddComponent<FreeCamBehaviour>();
+            _replayCam.KeyHeld = _replayFly.HeldFn;
             _replayCam.Owner = "the replay camera";
             _replayCam.InputEnabled = false;
+            InitReplayBar(ctx);
             _timer.Run.Recorder.LookSource = ReadLook;
             _animReader = new AnimReader(ctx.Inventory);
             _timer.Run.Recorder.AnimSource = ReadAnim;
@@ -193,8 +226,7 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Replay camera: on - " + (take ? "the recording" : "'" + _timer.Segment.Id + "' comparison run") + " of " + _clock.Duration.ToString("0.00") + " s, " +
                             src.Looks.Count + " look sample(s), " + src.Samples.Count + " position(s), view " +
                             ReplayCamera.Label(_camView) + ". " + _replayCam.LastReport + ".");
-            if (Host == null || !Host.AnyPanelOpen())
-                Ctx.Notice.Show("Replay camera: click the bar at the bottom, or Space play / pause, Left / Right seek, Esc stops.", 7f);
+            _cursorFree = false;   // locked: the key row names RIGHT CLICK CURSOR (T-0783)
             TickReplayCamera();
         }
 
@@ -204,10 +236,13 @@ namespace ForestOverlay.Modules
             _camOn = false;
             _watchTake = false;
             GameActions.ReplayHeld = null;
+            GameActions.ReplayPressed = null;
             _barScrub = false;
             _replayCam.InputEnabled = false;
-            _replayCam.LookOnRightMouse = false;
+            _replayCam.LookOff = false;
+            _cursorFree = false;
             _replayCam.End();
+            if (Ctx.Replay != null) Ctx.Replay.On = false;
             DestroyArms();
             _camSource = null;
             if (_lines != null) _lines.PathCount = 0;
@@ -263,15 +298,23 @@ namespace ForestOverlay.Modules
             }
 
             bool panel = Host != null && Host.AnyPanelOpen();
+            bool free = _camView == ReplayView.Free;
             if (!panel)
             {
                 if (Input.GetKeyDown(KeyCode.Escape)) { EndReplayCamera("Esc"); return; }
+                // The replay owns its keys while it plays, and flying's in the free view (Data/KeyModes).
+                if (Host != null)
+                {
+                    Host.Hotkeys.HoldMode(KeyModes.Replay);
+                    if (free) Host.Hotkeys.HoldMode(KeyModes.Fly);
+                }
                 ReadCameraKeys();
+                free = _camView == ReplayView.Free;
             }
             // The free view flies on the runner's keys - not while the window takes them.
-            bool free = _camView == ReplayView.Free;
             _replayCam.InputEnabled = free && !panel;
-            _replayCam.LookOnRightMouse = free;
+            _replayCam.LookOff = _cursorFree;   // the mouse looks only while the cursor is locked
+            PublishReplayShow();
 
             float dt = Time.unscaledDeltaTime;
             if (!BarShowing) _barScrub = false;   // hidden mid-drag: never leave the clock held
@@ -397,20 +440,28 @@ namespace ForestOverlay.Modules
 
         private void ReadCameraKeys()
         {
-            bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
-            if (Input.GetKeyDown(KeyCode.Space)) _clock.TogglePause();
-            if (Input.GetKeyDown(KeyCode.LeftArrow)) { _clock.Seek(-(shift ? SeekStepShift : SeekStep)); _camSnap = true; }
-            if (Input.GetKeyDown(KeyCode.RightArrow)) { _clock.Seek(shift ? SeekStepShift : SeekStep); _camSnap = true; }
-            if (_clock.Paused && Input.GetKeyDown(KeyCode.Comma)) _clock.Seek(-FrameStep);
-            if (_clock.Paused && Input.GetKeyDown(KeyCode.Period)) _clock.Seek(FrameStep);
-            if (Input.GetKeyDown(KeyCode.UpArrow)) _clock.Faster();
-            if (Input.GetKeyDown(KeyCode.DownArrow)) _clock.Slower();
-            if (Input.GetKeyDown(KeyCode.Alpha1)) SetView(ReplayView.Chase);
-            if (Input.GetKeyDown(KeyCode.Alpha2)) SetView(ReplayView.FirstPerson);
-            if (Input.GetKeyDown(KeyCode.Alpha3)) SetView(ReplayView.Trajectory);
-            if (Input.GetKeyDown(KeyCode.Alpha4)) SetView(ReplayView.Free);
-            if (Input.GetKeyDown(KeyCode.V)) SetView((ReplayView)(((int)_camView + 1) % 4));
-            if (Input.GetKeyDown(KeyCode.R)) { _clock.Seek(-_clock.Duration); _clock.Paused = false; _camSnap = true; }
+            // A pair (Shift + Left: 1 s) wins over the single key on it (Data/KeyChord).
+            ModeKeys k = _replayKeys;
+            if (k.Pressed(ReplayBar.Pause)) _clock.TogglePause();
+            if (k.Pressed(ReplayBar.Back)) BarStep(-SeekStep);
+            if (k.Pressed(ReplayBar.Forward)) BarStep(SeekStep);
+            if (k.Pressed(ReplayBar.Back5)) BarStep(-SeekStepShift);
+            if (k.Pressed(ReplayBar.Forward5)) BarStep(SeekStepShift);
+            // a frame: pauses first (round 5: ", ." FRAME)
+            bool fb = k.Pressed(ReplayBar.FrameBack), ff = k.Pressed(ReplayBar.FrameForward);
+            if (fb || ff)
+            {
+                if (!_clock.Paused) _clock.TogglePause();
+                _clock.Seek(fb ? -FrameStep : FrameStep);
+            }
+            if (k.Pressed(ReplayBar.Faster)) _clock.Faster();
+            if (k.Pressed(ReplayBar.Slower)) _clock.Slower();
+            if (k.Pressed(ReplayBar.View)) SetView((ReplayView)(((int)_camView + 1) % 4));
+            if (k.Pressed(ReplayBar.Splits)) ToggleShow(0);
+            if (k.Pressed(ReplayBar.Inputs)) ToggleShow(1);
+            if (k.Pressed(ReplayBar.Actions)) ToggleShow(2);
+            if (k.Pressed(ReplayBar.Cursor)) ToggleCursor();
+            if (k.Pressed(ReplayBar.Restart)) { _clock.Seek(-_clock.Duration); _clock.Paused = false; _camSnap = true; }
         }
 
         // Throttled text for the HUD and the tab (never built in OnGUI).
@@ -425,12 +476,13 @@ namespace ForestOverlay.Modules
                 _camTailSpeed = _clock.SpeedIndex;
                 _camTailPaused = _clock.Paused;
                 _camTailAtEnd = _clock.AtEnd;
+                string pause = _replayKeys.Name(ReplayBar.Pause);
                 _camTail = " / " + Format(_clock.Duration) + "  x" + _clock.Speed.ToString("0.##") +
-                           (_clock.Paused ? (_clock.AtEnd ? "  (end - Space plays again)" : "  paused") : "");
+                           (_clock.Paused ? (_clock.AtEnd ? "  (end - " + (pause.Length == 0 ? "-" : pause) + " plays again)" : "  paused") : "");
             }
             _camHud = ReplayCamera.Label(_camView) + "  " + ClockText.Clock(_clock.T) + _camTail;
-            _barInfo.text = (_watchTake ? "Watching your recording:  " : "Watching the comparison run:  ") + _camHud;
             Attempt src = Watched;
+            RefreshBarText(src);
             if (src != null)
             {
                 _barStats.text = _valuesCache.Get(src, _clock.T, _valuesChosen, _valuesVersion, NamesVersion(), _itemNameFn);
@@ -466,64 +518,6 @@ namespace ForestOverlay.Modules
 
         // --- the Runs tab --------------------------------------------------------------------
 
-        private float DrawGhostLook(float y, float w)
-        {
-            WinPx.Label(new Rect(0, y, 90, 20), "Ghost look:");
-            bool figure = FigureLook;
-            if (UiKit.Toggle(new Rect(94, y, 80, 20), !figure, " marker") && figure) _ghostLookCfg.Value = GhostMarker;
-            if (UiKit.Toggle(new Rect(178, y, 160, 20), figure, " figure (facing)") && !figure) _ghostLookCfg.Value = GhostFigureLook;
-            return y + 24f;
-        }
-
-        private float DrawCameraSection(float y, float w)
-        {
-            y += UiText.Draw(0, y, w, CameraHeading);
-            if (WinPx.Button(new Rect(0, y, 200, 22), _camOn ? "Stop watching" : "Watch the comparison run")) ToggleReplayCamera();
-            y += 26f;
-
-            y = DrawViewChoice(y, w);
-
-            Attempt src = Watched;
-            if (src != null && src.Samples.Count >= 2)
-            {
-                bool recorded = src.Anim != null && src.Anim.HasPose;
-                y += UiText.Draw(0, y, w, !recorded ? ArmsOlderText : (_armsFailed ? _armsFailText : ArmsRecordedText));
-            }
-
-            if (_camOn)
-            {
-                y += UiText.Draw(0, y, w, _camTimeText);
-                float t = WinPx.HorizontalSlider(new Rect(0, y + 4, w - 4, 16), _clock.T, 0f, Mathf.Max(0.01f, _clock.Duration));
-                if (Mathf.Abs(t - _clock.T) > 0.0001f) { _clock.T = t; _camSnap = true; }
-                y += 24f;
-                // One row when it fits, else two (narrow windows).
-                bool wide = w >= 350f;
-                if (WinPx.Button(new Rect(0, y, 90, 22), _clock.Paused ? "Play" : "Pause")) _clock.TogglePause();
-                if (WinPx.Button(new Rect(94, y, 60, 22), "-1 s")) { _clock.Seek(-1f); _camSnap = true; }
-                if (WinPx.Button(new Rect(158, y, 60, 22), "+1 s")) { _clock.Seek(1f); _camSnap = true; }
-                float bx = wide ? 222f : 0f;
-                if (!wide) y += 26f;
-                if (WinPx.Button(new Rect(bx, y, 60, 22), "slower")) _clock.Slower();
-                if (WinPx.Button(new Rect(bx + 64f, y, 60, 22), "faster")) _clock.Faster();
-                y += 26f;
-            }
-            if (_camStatusText.text.Length > 0) y += UiText.Draw(0, y, w, _camStatusText);
-            y += UiText.Draw(0, y, w, CameraHelp);
-            return y + 6f;
-        }
-
-        /// "View: chase / first person / trajectory / free", wrapping on a narrow tab.
-        private float DrawViewChoice(float y, float w)
-        {
-            WinPx.Label(new Rect(0, y, 50, 20), "View:");
-            float bx = 54f, cy = y;
-            ReplayView v = _camView;
-            if (UiKit.Toggle(BarSlot(ref bx, ref cy, 70f, 54f, w), v == ReplayView.Chase, " chase")) v = ReplayView.Chase;
-            if (UiKit.Toggle(BarSlot(ref bx, ref cy, 110f, 54f, w), v == ReplayView.FirstPerson, " first person")) v = ReplayView.FirstPerson;
-            if (UiKit.Toggle(BarSlot(ref bx, ref cy, 100f, 54f, w), v == ReplayView.Trajectory, " trajectory")) v = ReplayView.Trajectory;
-            if (UiKit.Toggle(BarSlot(ref bx, ref cy, 64f, 54f, w), v == ReplayView.Free, " free")) v = ReplayView.Free;
-            if (v != _camView) SetView(v);
-            return cy + 26f;
-        }
+        // The next control's rect, wrapping to a new row when it would pass `right`.
     }
 }

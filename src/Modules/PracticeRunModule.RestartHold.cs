@@ -26,7 +26,7 @@ namespace ForestOverlay.Modules
         private int _holdDeaths;
         private string _holdId = "";
         private bool _bodyHeld, _bodyLogged;
-        private const string HoldLine = "Waiting for your first move";
+        private const string HoldLine = "Waiting for the first move";
 
         public override bool HoldsPlayerKeepInput { get { return _restartHold.Holding; } }
 
@@ -47,7 +47,7 @@ namespace ForestOverlay.Modules
             _holdDeaths = DeathHooks.Deaths;
             _holdId = _timer.Segment.Id;
             _bodyLogged = false;
-            _timer.Status = "restarted - the clock and you wait for your first move";
+            _timer.Status = "restarted - the clock waits for the first move";
             Ctx.Log.LogInfo("Run '" + _holdId + "': held after the restart (" + why + ") until your first input.");
             Ctx.Notice.Pin(HoldLine);
             // At once, in the restore's own frame: the long frame after a

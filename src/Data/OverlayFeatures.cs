@@ -1,0 +1,149 @@
+﻿namespace ForestOverlay.Data
+{
+    // ------------------------------------------------------------------
+    // The overlay's features (T-0786; the first-open box and Settings > GENERAL's
+    // OVERLAY FEATURES, mock docs/mocks/T-0712-first-open.html, author 2026-12-16).
+    // Spots are always there; every other feature is a tick, all off at first.
+    // A feature that is off has no tab, no Settings page, no keys and no HUD
+    // piece - hidden, never reset: its settings stay as left. Replaces Basic /
+    // Advanced. Pure: the config and the drawing are Core/OverlayFeatures.
+    // ------------------------------------------------------------------
+    public enum Feature
+    {
+        None = 0,   // always on (spots)
+        Timing = 1,
+        Views = 2,
+        Collect = 3,   // the 100% tab
+        Paint = 4,
+        Game = 5,
+        Online = 6
+    }
+
+    /// What a key event means to the first-open box (T-0786): pure, so the run file's path is tested.
+    public enum FeatureBoxKey { None, Answer, Toggle }
+
+    public static class FeatureBox
+    {
+        /// ENTER answers, A takes everything / nothing - only while the box is on (the practice file
+        /// loaded, not answered) and no text field has the keys; never in the run file.
+        public static FeatureBoxKey Decide(bool boxOn, bool enter, bool a, bool modifier, bool typing)
+        {
+            if (!boxOn) return FeatureBoxKey.None;
+            if (enter) return FeatureBoxKey.Answer;
+            if (a && !modifier && !typing) return FeatureBoxKey.Toggle;
+            return FeatureBoxKey.None;
+        }
+
+        /// The box's width in menu units (T-0812): the mock's 760 px at 1080 p
+        /// (1 unit = 1.35 px), never closer than 20 to either side.
+        public static float Width(float areaW)
+        {
+            float w = 563f;
+            return w < areaW - 40f ? w : areaW - 40f;
+        }
+
+        /// The page under the box is drawn, dimmed, on a repaint only (T-0812, mock
+        /// T-0712-first-open: the runner sees the tool behind it): no click, wheel or
+        /// key event ever reaches it, so the box stays modal.
+        public static bool DrawPageUnder(bool repaint) { return repaint; }
+    }
+
+    public sealed class FeatureSet
+    {
+        public const int Count = 6;   // the ticks
+
+        private readonly bool[] _on = new bool[Count + 1];
+
+        /// Bumped by every change: a cache built from the ticks asks it.
+        public int Version { get; private set; }
+
+        public static Feature At(int i) { return (Feature)(i + 1); }
+
+        public static string Name(Feature f)
+        {
+            switch (f)
+            {
+                case Feature.Timing: return "Timing";
+                case Feature.Views: return "Views";
+                case Feature.Collect: return "100%";
+                case Feature.Paint: return "Paint";
+                case Feature.Game: return "Game";
+                case Feature.Online: return "Online";
+            }
+            return "Spots";
+        }
+
+        /// The grey line after the name, in the mock's words.
+        public static string Note(Feature f)
+        {
+            switch (f)
+            {
+                case Feature.Timing: return "Checkpoints, attempts, comparisons";
+                case Feature.Views: return "Colliders, triggers, run lines, replays";
+                case Feature.Collect: return "Every collectible of the category";
+                case Feature.Paint: return "Marks in the world";
+                case Feature.Game: return "God mode, item caps, fast building";
+                case Feature.Online: return "Spots and times from other runners";
+            }
+            return "Save a place, restart from it";
+        }
+
+        /// The config key of a feature's tick.
+        public static string Key(Feature f)
+        {
+            switch (f)
+            {
+                case Feature.Collect: return "Collectibles";
+                default: return Name(f);
+            }
+        }
+
+        /// A feature is on when it is None (always) or ticked.
+        public bool On(Feature f)
+        {
+            if (f == Feature.None) return true;
+            int i = (int)f;
+            return i >= 1 && i <= Count && _on[i];
+        }
+
+        /// Sets a tick; true when it went from on to off (what the feature runs then stops).
+        public bool Set(Feature f, bool on)
+        {
+            int i = (int)f;
+            if (i < 1 || i > Count || _on[i] == on) return false;
+            _on[i] = on;
+            Version++;
+            return !on;
+        }
+
+        public bool AllOn
+        {
+            get
+            {
+                for (int i = 1; i <= Count; i++) if (!_on[i]) return false;
+                return true;
+            }
+        }
+
+        /// The box's A key: everything when something is off, else nothing.
+        public bool Toggle(out bool nowAll)
+        {
+            bool to = !AllOn;
+            for (int i = 1; i <= Count; i++) Set((Feature)i, to);
+            nowAll = to;
+            return to;
+        }
+
+        /// Whether `f` shows when the practice file is `loaded` (the run file has no ticks: all shown).
+        public bool Shows(Feature f, bool loaded)
+        {
+            return f == Feature.None || !loaded || On(f);
+        }
+
+        /// A tab shown for either of two features (the Runs tab: Timing's, and Views' for the replays).
+        public bool ShowsEither(Feature a, Feature b, bool loaded)
+        {
+            return Shows(a, loaded) || (b != Feature.None && Shows(b, loaded));
+        }
+    }
+}

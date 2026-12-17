@@ -19,6 +19,10 @@ namespace ForestOverlay.Game
     // ------------------------------------------------------------------
     public sealed class ReplayBehaviour : MonoBehaviour, ILateDrawer
     {
+        /// The PREVIEW's copy (T-0763 stage 3, Game/PreviewScene): drawn for this camera alone,
+        /// not in the late pass, not counted in the perf record.
+        public Camera Target;
+
         public bool ShowBuildings = true;
         public bool ShowMarkers = true;
         /// 0..1, the ghost and replay's opacity (Runs -> Ghost and replay; T-0253).
@@ -45,8 +49,8 @@ namespace ForestOverlay.Game
 
         private Material _material;
 
-        private static readonly Color PlacedColour = new Color(0.55f, 0.8f, 1f, 0.6f);
-        private static readonly Color BuiltColour = new Color(1f, 0.72f, 0.3f, 0.9f);
+        public static readonly Color PlacedColour = new Color(0.55f, 0.8f, 1f, 0.6f);
+        public static readonly Color BuiltColour = new Color(1f, 0.72f, 0.3f, 0.9f);
 
         /// The run whose buildings and markers are drawn; null clears.
         /// Allocates only when the run changes.
@@ -118,9 +122,9 @@ namespace ForestOverlay.Game
 
         // Drawn after the camera's image effects when Game/LatePass can
         // (true colours); OnRenderObject is the fallback.
-        private void OnEnable() { try { LatePass.Register(this); } catch (System.Exception ex) { Lifecycle.Fail("ReplayBehaviour.OnEnable", ex); } }
+        private void OnEnable() { try { if (Target == null) LatePass.Register(this); } catch (System.Exception ex) { Lifecycle.Fail("ReplayBehaviour.OnEnable", ex); } }
         private void OnDisable() { try { LatePass.Unregister(this); } catch (System.Exception ex) { Lifecycle.Fail("ReplayBehaviour.OnDisable", ex); } }
-        private void LateUpdate() { try { LatePass.Sync(DrawTarget.View()); } catch (System.Exception ex) { Lifecycle.Fail("ReplayBehaviour.LateUpdate", ex); } }
+        private void LateUpdate() { try { if (Target == null) LatePass.Sync(DrawTarget.View()); } catch (System.Exception ex) { Lifecycle.Fail("ReplayBehaviour.LateUpdate", ex); } }
         public bool WantsLateDraw { get { return (ShowBuildings && _buildings > 0) || (ShowMarkers && _markCount > 0); } }
         public void DrawLate(Camera camera) { DrawLines(); }
 
@@ -128,6 +132,11 @@ namespace ForestOverlay.Game
         {
             try
             {
+                if (Target != null)
+                {
+                    if (Camera.current == Target && WantsLateDraw) DrawLines();
+                    return;
+                }
                 if (!WantsLateDraw) return;
                 if (!DrawTarget.ShouldDraw()) return;
                 if (LatePass.Covers(Camera.current)) return;
@@ -198,7 +207,7 @@ namespace ForestOverlay.Game
 
             GL.End();
             GL.PopMatrix();
-            DrawTarget.Record(start, vertices);
+            if (Target == null) DrawTarget.Record(start, vertices);
         }
 
         private void OnDestroy()

@@ -39,7 +39,13 @@ namespace ForestOverlay.Modules
 
         // Key names: KeyCode.ToString() allocates, and the list asked for
         // one per row on every OnGUI pass.
-        private readonly Dictionary<KeyCode, GUIContent> _keyLabels = new Dictionary<KeyCode, GUIContent>();
+        // A bind's name ("Shift + \") by its string, which stays the same until the bind changes.
+        private readonly Dictionary<string, GUIContent> _keyLabels = new Dictionary<string, GUIContent>();
+        // A row waiting with its first key down: "Shift + ..." (T-0777), by that key.
+        private readonly Dictionary<int, GUIContent> _waitLabels = new Dictionary<int, GUIContent>();
+        private readonly KeyCapture _capture = new KeyCapture();
+        private HotkeyMap.Binding _captureFor;
+        private int _captureFrom;   // the frame the capture began: a mode row takes a click only after it
         private static readonly GUIContent PressText = new GUIContent("press...");
         private static readonly GUIContent UnboundText = new GUIContent("unbound");
         private HotkeyMap.Binding _promptFor;
@@ -67,6 +73,7 @@ namespace ForestOverlay.Modules
         private string _message = "";
         private float _messageUntil;
 
+        // T-0797: the core limit on GENERAL (the fixes module owns it).
         private GameFixesModule _fixes;
 
         public override void Initialise(ModuleContext ctx)
@@ -99,6 +106,9 @@ namespace ForestOverlay.Modules
             HotkeyMap.Binding awaiting = Host.Hotkeys.AwaitingRebind;
             if (awaiting != null && Time.frameCount - _rowsDrawnFrame[ListOf(awaiting.Id)] > 2)
                 Host.Hotkeys.AwaitingRebind = null;
+            // A row disarmed any way (clicked again, ESC, the page left, a reset)
+            // drops its half-made capture, so arming it again starts clean.
+            if (Host.Hotkeys.AwaitingRebind == null && _captureFor != null) { _captureFor = null; _capture.Reset(); }
 
             TickPages();
         }
@@ -180,7 +190,7 @@ namespace ForestOverlay.Modules
                 if (!ReferenceEquals(_promptFor, awaiting))
                 {
                     _promptFor = awaiting;
-                    _promptText = "Press a key for: " + awaiting.Description + "      Esc cancels, Backspace unbinds";
+                    _promptText = "Press a key, or hold one and press another, for: " + awaiting.Description + "      Esc cancels, Backspace unbinds";
                 }
                 prompt.text = _promptText;
             }
@@ -259,14 +269,14 @@ namespace ForestOverlay.Modules
         {
             WinPx.Label(new Rect(12, y, contentW - 252f, RowHeight), b.Description, _labelStyle);
 
-            HotkeyMap.Binding clash = map.Conflict(b.Key, b);
+            HotkeyMap.Binding clash = map.Conflict(b.Held, b.Key, b);
             if (clash != null)
             {
                 WinPx.Label(new Rect(contentW - 236f, y, 60f, RowHeight), "clash", _warnStyle);
             }
 
             bool waiting = map.AwaitingRebind == b;
-            GUIContent label = waiting ? PressText : (b.Key == KeyCode.None ? UnboundText : KeyLabel(b.Key));
+            GUIContent label = waiting ? WaitLabel(PressText) : (b.Key == KeyCode.None ? UnboundText : KeyLabel(b));
 
             // Wide enough for the longest key name (KeypadMultiply was cut off).
             if (WinPx.Button(new Rect(contentW - 172f, y + 2f, 124f, RowHeight - 6f), label))
@@ -274,9 +284,9 @@ namespace ForestOverlay.Modules
 
             if (WinPx.Button(new Rect(contentW - 44f, y + 2f, 40f, RowHeight - 6f), "def"))
             {
-                b.Key = b.Default;
-                Say(b.Description + " reset to " + HotkeyMap.KeyName(b.Default) + ".", dev, b);
-                Ctx.Log.LogInfo("Settings: key '" + b.Description + "' reset to " + HotkeyMap.KeyName(b.Default) + ".");
+                b.SetDefault();
+                Say(b.Description + " reset to " + DefaultName(b) + ".", dev, b);
+                Ctx.Log.LogInfo("Settings: key '" + b.Description + "' reset to " + DefaultName(b) + ".");
             }
             return y + RowHeight;
         }
@@ -302,66 +312,126 @@ namespace ForestOverlay.Modules
             return y;
         }
 
-        private GUIContent KeyLabel(KeyCode key)
+        private GUIContent KeyLabel(HotkeyMap.Binding b)
         {
+            string name = b.Name;
             GUIContent c;
-            if (!_keyLabels.TryGetValue(key, out c)) _keyLabels[key] = c = new GUIContent(HotkeyMap.KeyName(key));
+            if (!_keyLabels.TryGetValue(name, out c)) _keyLabels[name] = c = new GUIContent(name.ToUpperInvariant());   // a value: capitals (T-0773)
             return c;
+        }
+
+        /// A waiting row's text: "Shift + ..." while its first key is down, else `none`.
+        private GUIContent WaitLabel(GUIContent none)
+        {
+            int k = _captureFor != null && ReferenceEquals(_captureFor, Host.Hotkeys.AwaitingRebind) ? _capture.Pending : 0;
+            if (k == 0) return none;
+            GUIContent c;
+            if (!_waitLabels.TryGetValue(k, out c)) _waitLabels[k] = c = new GUIContent(KeyChord.Waiting(((KeyCode)k).ToString()));
+            return c;
+        }
+
+        private static string DefaultName(HotkeyMap.Binding b)
+        {
+            return b.Default == KeyCode.None ? "unbound" : HotkeyMap.Name(b.DefaultHeld, b.Default);
         }
 
         // `dev`: the list drawing this pass; a capture belongs to its row's list.
         // `beside`: drawn by DrawKeyRow; a key beside its switch is captured
         // there only, so it never stays armed with no row on screen.
+        // T-0777: the first key down waits ("Shift + ..."); a second key while it
+        // is down binds the pair, its release alone binds it single (Data/KeyCapture).
         private void CaptureKey(HotkeyMap map, bool dev, bool beside)
         {
             HotkeyMap.Binding target = map.AwaitingRebind;
             if (KeyGroups.IsDeveloper(target.Id) != dev) return;
             if (KeyGroups.BesideSwitch(target.Id) != beside) return;
-
-            // Mouse buttons (middle and the side ones; left / right click the
-            // window) never come as key events: polled.
-            for (KeyCode m = KeyCode.Mouse2; m <= KeyCode.Mouse6; m++)
-            {
-                if (!Input.GetKeyDown(m)) continue;
-                Bind(map, target, m, dev);
-                return;
-            }
+            if (!ReferenceEquals(_captureFor, target)) { _captureFor = target; _capture.Reset(); _captureFrom = Time.frameCount; }
 
             Event e = Event.current;
-            if (e == null || e.type != EventType.KeyDown) return;
+            // Mouse buttons (middle and the side ones; left / right click the
+            // window) never come as key events: polled. Shift, Ctrl, Alt and the
+            // like may not come as key events alone either: polled too.
+            for (KeyCode m = KeyCode.Mouse2; m <= KeyCode.Mouse6; m++)
+                if (Input.GetKeyDown(m) && KeyDown(map, target, m, dev)) return;
+            // A mode's key may be a left or right click (T-0776): taken only from a click on
+            // the waiting row itself (DrawKeyGroup, ClickBindsMouse); a click anywhere else in
+            // the window stays a normal click (I-0175).
+            for (int m = KeyChord.RightShift; m <= KeyChord.RightWindows; m++)
+                if (Input.GetKeyDown((KeyCode)m) && KeyDown(map, target, (KeyCode)m, dev)) return;
 
-            if (e.keyCode == KeyCode.Escape)
+            if (e != null && e.type == EventType.KeyDown)
             {
-                map.AwaitingRebind = null;
-                Say("Rebind cancelled.", dev, target);
-                Ctx.Log.LogInfo("Settings: rebind of '" + target.Description + "' cancelled.");
-                e.Use();
-                return;
+                if (e.keyCode == KeyCode.Escape)
+                {
+                    map.AwaitingRebind = null;
+                    _capture.Reset();
+                    Say("Rebind cancelled.", dev, target);
+                    Ctx.Log.LogInfo("Settings: rebind of '" + target.Description + "' cancelled.");
+                    e.Use();
+                    return;
+                }
+
+                if (e.keyCode == KeyCode.Backspace && _capture.Pending == 0)
+                {
+                    target.Set(KeyCode.None, KeyCode.None);
+                    map.AwaitingRebind = null;
+                    map.Swallow(KeyCode.Backspace);
+                    Say(target.Description + " unbound.", dev, target);
+                    Ctx.Log.LogInfo("Settings: key '" + target.Description + "' unbound.");
+                    e.Use();
+                    return;
+                }
+
+                if (e.keyCode != KeyCode.None)
+                {
+                    e.Use();
+                    if (KeyDown(map, target, e.keyCode, dev)) return;
+                }
             }
 
-            if (e.keyCode == KeyCode.Backspace)
-            {
-                target.Key = KeyCode.None;
-                map.AwaitingRebind = null;
-                map.Swallow(KeyCode.Backspace);
-                Say(target.Description + " unbound.", dev, target);
-                Ctx.Log.LogInfo("Settings: key '" + target.Description + "' unbound.");
-                e.Use();
-                return;
-            }
-
-            if (e.keyCode == KeyCode.None) return;
-
-            Bind(map, target, e.keyCode, dev);
-            e.Use();
+            // The first key let go with no second: it binds alone.
+            int pending = _capture.Pending;
+            int single;
+            if (pending != 0 && _capture.Poll(Input.GetKey((KeyCode)pending), out single) == KeyCapture.Result.Single)
+                Bind(map, target, KeyCode.None, (KeyCode)single, dev);
         }
 
-        private void Bind(HotkeyMap map, HotkeyMap.Binding target, KeyCode key, bool dev)
+        /// A waiting mode row (zone editor, replay, fly) binds a left or right click made on
+        /// the row itself (I-0175); true when it took the click. Any other click is left alone.
+        private bool ClickBindsMouse(HotkeyMap map, HotkeyMap.Binding target, Rect row)
         {
-            HotkeyMap.Binding clash = map.Conflict(key, target);
+            Event e = Event.current;
+            if (e == null || e.type != EventType.MouseDown || (e.button != 0 && e.button != 1)) return false;
+            if (!KeyModes.IsMode(target.Id) || !ReferenceEquals(_captureFor, target) || Time.frameCount <= _captureFrom) return false;
+            if (!MenuRows.Hot(row)) return false;
+            e.Use();
+            KeyDown(map, target, e.button == 0 ? KeyCode.Mouse0 : KeyCode.Mouse1, false);
+            return true;
+        }
 
-            target.Key = key;
+        // A key down while the row waits; true when it bound the pair.
+        private bool KeyDown(HotkeyMap map, HotkeyMap.Binding target, KeyCode code, bool dev)
+        {
+            int heldNow = 0;
+            if (_capture.Pending == 0)
+            {
+                // A modifier already down when the row was clicked counts as held.
+                for (int m = KeyChord.RightShift; m <= KeyChord.RightWindows && heldNow == 0; m++)
+                    if (m != (int)code && Input.GetKey((KeyCode)m) && !Input.GetKeyDown((KeyCode)m)) heldNow = m;
+            }
+            int held, key;
+            if (_capture.Down((int)code, heldNow, out held, out key) != KeyCapture.Result.Pair) return false;
+            Bind(map, target, (KeyCode)held, (KeyCode)key, dev);
+            return true;
+        }
+
+        private void Bind(HotkeyMap map, HotkeyMap.Binding target, KeyCode held, KeyCode key, bool dev)
+        {
+            HotkeyMap.Binding clash = map.Conflict(held, key, target);
+
+            target.Set(held, key);
             map.AwaitingRebind = null;
+            _capture.Reset();
 
             // Stop this same press from also firing the action we just
             // bound it to.
@@ -370,7 +440,7 @@ namespace ForestOverlay.Modules
             // Bind it anyway and say so, rather than refusing. Two actions
             // on one key is occasionally deliberate, and silently dropping
             // the press would be worse than a warning.
-            string name = HotkeyMap.KeyName(key);
+            string name = target.Name;
             Ctx.Log.LogInfo("Settings: key '" + target.Description + "' rebound to " + name
                 + (clash == null ? "." : " (also used by '" + clash.Description + "')."));
             Say(clash == null

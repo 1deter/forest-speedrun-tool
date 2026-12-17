@@ -1,0 +1,31 @@
+--- parity-drive.py
++++ parity-drive-r4b.py
+@@ -411,6 +411,10 @@
+     if path == "P12a":
+         return [("label", label), ("wait_title",)] + first + [("wait_load", label)] + game
+     pre = label + "a"
++    if path == "P12b":
++        steps = [("label", pre), ("wait_title",), ("menu_load",), ("wait_load", pre), ("hold", "pre"), ("label", label)]
++        steps += [("pause_exit",), ("wait_title",), ("new_game", "later")] if side == "vanilla" else [("key_hold", "f7")]
++        return steps + [("wait_load", label)] + game
+     steps = [("label", pre), ("wait_title",)] + first + [("wait_load", pre)] + game + [("label", label)]
+     again = [("wait_title",), ("new_game", "later")]
+     if path == "P12b":
+@@ -839,6 +843,8 @@
+         elif kind == "wait_title":
+             g.wait_for("the title screen", lambda s: s.get("scene") == "TitleScene" and not s.get("loaded"), 240)
+             time.sleep(args.title_settle)
++            for _c in [x for x in os.environ.get("R3_SET", "").split(";") if x.strip()]:
++                g.bridge(_c.strip())
+             if side == "tool" and args.select and args.tool_start == "spot":
+                 g.bridge("select " + args.select)   # at every title: kept within a launch? not relied on
+                 labels["selected"] = args.select
+@@ -861,6 +867,8 @@
+             s = g.wait_for("the %s load" % step[1], lambda st, lab=step[1]: sample_file_for(st, lab, n), 240)
+             labels[step[1]] = s.get("file")
+             g.log("  %s loaded: %s" % (step[1], s.get("file")))
++            for _c in [x for x in os.environ.get("R3_LATE", "").split(";") if x.strip()]:
++                g.bridge(_c.strip())
+         elif kind == "wait_control":
+             lab = labels["current"]
+             g.wait_for("control in %s" % lab, lambda st, lab=lab: sample_file_for(st, lab, n) and st.get("control"), 120)

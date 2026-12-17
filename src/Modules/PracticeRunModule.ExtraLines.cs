@@ -85,11 +85,11 @@ namespace ForestOverlay.Modules
 
         private static readonly GUIContent TipMoreLines = new GUIContent(
             "Draw more runs as lines beside the comparison, each in its own colour with its name along it. Aim the crosshair at a line to see whose it is and the time there.");
-        private static readonly GUIContent TextXPb = new GUIContent(" your best");
-        private static readonly GUIContent TextXLast = new GUIContent(" last run");
-        private static readonly GUIContent TextXBest = new GUIContent(" best segments");
-        private static readonly GUIContent TipXPb = new GUIContent("Your personal best on this spot, as a line.");
-        private static readonly GUIContent TipXLast = new GUIContent("Your last finished run on this spot, as a line.");
+        private static readonly GUIContent TextXPb = new GUIContent("Personal best");
+        private static readonly GUIContent TextXLast = new GUIContent("Last run");
+        private static readonly GUIContent TextXBest = new GUIContent("Best segments");
+        private static readonly GUIContent TipXPb = new GUIContent("The personal best on this spot, as a line.");
+        private static readonly GUIContent TipXLast = new GUIContent("The last finished run on this spot, as a line.");
         private static readonly GUIContent TipXBest = new GUIContent("Every stretch between checkpoints taken from the run you did it fastest in, joined into one line.");
         private static readonly GUIContent TipXSite = new GUIContent("This runner's best run on the website, as a line. Needs the website's list (Check now, or Settings > Network).");
 
@@ -378,55 +378,5 @@ namespace ForestOverlay.Modules
 
         // --- Runs -> Run options -> Run lines: More lines ---
 
-        private bool ExtraToggle(ref float cx, ref float y, float x0, float right, float wd, string token, GUIContent text, GUIContent tip)
-        {
-            bool on = ExtraPicks.IndexOf(_xPicks, token) >= 0;
-            bool now = MarkFieldToggle(ref cx, ref y, x0, right, wd, on, text.text, tip);
-            if (now == on) return false;
-            List<string> next = ExtraPicks.Parse(_extraCfg.Value);
-            if (!ExtraPicks.Set(next, token, now))
-            {
-                _xNote = "Six extra lines at most - switch one off first.";
-                return false;
-            }
-            _xNote = "";
-            string value = ExtraPicks.Serialize(next);
-            _extraCfg.Value = value;
-            Ctx.Log.LogInfo("Run lines: extra line " + token + " " + (now ? "on" : "off") + " (now '" + value + "').");
-            return true;
-        }
-
-        private float DrawExtraOptions(float x, float y, float w)
-        {
-            // Make sure the picks are current (the section can be drawn before the first tick).
-            if (!string.Equals(_extraCfg.Value, _xRaw)) { _xRaw = _extraCfg.Value; _xPicks = ExtraPicks.Parse(_xRaw); }
-            if (_xOthersDirty)
-            {
-                _xOthersDirty = false;
-                _xOtherText.Clear();
-                for (int i = 0; i < _others.Count; i++)
-                    _xOtherText.Add(new GUIContent(" " + _others[i].Name + "  " + Format(_others[i].Duration)));
-            }
-
-            WinPx.Label(new Rect(x, y, 120, 20), "More lines");
-            UiKit.Hint(new Rect(x, y, 120, 20), TipMoreLines);
-            float x0 = x + 124f, right = x + w, cx = x0;
-            ExtraToggle(ref cx, ref y, x0, right, 100f, ExtraPicks.Pb, TextXPb, TipXPb);
-            ExtraToggle(ref cx, ref y, x0, right, 96f, ExtraPicks.Last, TextXLast, TipXLast);
-            ExtraToggle(ref cx, ref y, x0, right, 126f, ExtraPicks.Best, TextXBest, TipXBest);
-            for (int i = 0; i < _others.Count && i < _xOtherText.Count; i++)
-            {
-                if (string.IsNullOrEmpty(_others[i].RunnerId)) continue;
-                ExtraToggle(ref cx, ref y, x0, right, 34f + 8f * _xOtherText[i].text.Length, ExtraPicks.RunnerToken(_others[i].RunnerId), _xOtherText[i], TipXSite);
-            }
-            y += 24f;
-            if (_xStatus.text.Length > 0) y += UiText.DrawDim(x0, y, right - x0, _xStatus) + 2f;
-            if (_xNote.Length > 0)
-            {
-                if (_xNoteText.text != _xNote) _xNoteText.text = _xNote;
-                y += UiText.Draw(x0, y, right - x0, _xNoteText) + 2f;
-            }
-            return y;
-        }
     }
 }

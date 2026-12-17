@@ -156,7 +156,11 @@ namespace ForestOverlay.Data
             Off("runtimer", "Next", "ShowNextSplit", "Next split",
               "The next split's time in the comparison while a run is on (hidden where it has none)."),
             Off("runtimer", "Last", "ShowLastTime", "Last time",
-              "Your previous time on the segment."),
+              "The previous time on the segment."),
+            // The one run count now that the code box has no run number
+            // (author, 2026-12-16, T-0712 round 5, T-0779).
+            Off("runtimer", "Attempts", "ShowAttempts", "Attempts",
+              "How many runs of the segment you started, the finished ones in brackets when they differ."),
             Always("Run code",
               "Always shown during a run, even with every overlay hidden (run mode's anti-splice code)."),
         };
@@ -205,21 +209,19 @@ namespace ForestOverlay.Data
             new[] { "ShowLoadRemoved", "LRT " },
             new[] { "ShowNextSplit", "Next split " },
             new[] { "ShowLastTime", "Last " },
+            new[] { "ShowAttempts", "Attempts " },
         };
 
-        /// Settings > HUD's value list under short headings (T-0263): the
-        /// line each group starts at (by Name, so a reorder cannot shift
-        /// them) and its heading (proposed words, tasks/notes/T-0263.md).
-        private static readonly string[] GroupFirst =
-            { "Title", "Speed", "Items carried", "Freecam", "Current spot", "Run timer" };
-        private static readonly string[] GroupHeadings =
-            { "Overlay", "Movement", "Inventory and 100%", "Tools", "Practice", "Runs" };
+        /// Lines listed only in the Dev build (T-0557): the trajectory preview
+        /// and the dumps are Dev-only since T-0472 (a Release build would list
+        /// them and they would never draw); the update check and the freecam
+        /// say what the Updates notice and the mode's own title already say
+        /// (T-0806, mock T-0712-edithud VALUES: the runner's values only).
+        private static readonly string[] DevOnlyKeys = { "ShowUpdate", "ShowFreecam", "ShowTrajectory", "ShowBoostPreview", "ShowDumps" };
 
-        /// Lines written only by Dev-build code (T-0557): the trajectory
-        /// preview and the dumps are Dev-only since T-0472, so a Release
-        /// build would list them and they would never draw. None is a
-        /// group's first line, so the headings stay.
-        private static readonly string[] DevOnlyKeys = { "ShowTrajectory", "ShowBoostPreview", "ShowDumps" };
+        /// Lines drawn but never listed as a value (T-0806): the player hold
+        /// warning is a warning that comes and goes, not a value to place.
+        private static readonly string[] NeverListedKeys = { "ShowLockWarning" };
 
         /// This build has the dev tooling (`-c Dev` defines DEV).
 #if DEV
@@ -234,27 +236,47 @@ namespace ForestOverlay.Data
         {
             if (index < 0 || index >= All.Length) return false;
             if (IsItemSlot(index)) return false;   // a tracked item has its own rows (Edit HUD > Values)
-            if (devBuild) return true;
+            if (IsTitle(index)) return false;      // a fixed element: no tick hides it (T-0782)
             string key = All[index].ConfigKey;
-            for (int k = 0; k < DevOnlyKeys.Length; k++)
-                if (string.Equals(DevOnlyKeys[k], key, StringComparison.Ordinal)) return false;
-            return true;
+            if (Has(NeverListedKeys, key)) return false;
+            return devBuild || !Has(DevOnlyKeys, key);
+        }
+
+        /// Whether line `index` draws, given its saved tick (T-0806): a line with
+        /// no row in this build cannot be unticked, so its saved value is not
+        /// read - a Dev-only line is off in a Release build, a never-listed one
+        /// (the hold warning) is its default. The saved value is kept.
+        public static bool ShownWith(int index, bool saved, bool devBuild)
+        {
+            if (index < 0 || index >= All.Length) return saved;
+            string key = All[index].ConfigKey;
+            if (Has(NeverListedKeys, key)) return All[index].DefaultOn;
+            if (!devBuild && Has(DevOnlyKeys, key)) return false;
+            return saved;
+        }
+
+        private static bool Has(string[] keys, string key)
+        {
+            for (int k = 0; k < keys.Length; k++)
+                if (string.Equals(keys[k], key, StringComparison.Ordinal)) return true;
+            return false;
+        }
+
+        /// The title line's [HUD] key. The title is a fixed element (author, 2026-12-16, T-0782
+        /// keep or cut): it shows which file is loaded on video, and PRACTICE in yellow is the
+        /// practice marker (rule 12) - no tick hides it; a stored ShowTitle = false is kept and
+        /// not read.
+        public const string TitleKey = "ShowTitle";
+
+        public static bool IsTitle(int index)
+        {
+            return index >= 0 && index < All.Length && string.Equals(All[index].ConfigKey, TitleKey, StringComparison.Ordinal);
         }
 
         /// Offered in this build.
         public static bool Offered(int index)
         {
             return Offered(index, DevBuild);
-        }
-
-        /// The heading drawn above line `index`, or null (not a group's first line).
-        public static string HeadingAt(int index)
-        {
-            if (index < 0 || index >= All.Length) return null;
-            string name = All[index].Name;
-            for (int g = 0; g < GroupFirst.Length; g++)
-                if (string.Equals(GroupFirst[g], name, StringComparison.Ordinal)) return GroupHeadings[g];
-            return null;
         }
 
         /// The line's description with the runner's key in it: `keyName` is

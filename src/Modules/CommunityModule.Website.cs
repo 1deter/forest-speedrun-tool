@@ -30,12 +30,10 @@ namespace ForestOverlay.Modules
             public bool Added;   // a read-only copy in website.txt
             public bool Mine;    // in the runner's own list (same id)
             public readonly GUIContent Label = new GUIContent("");
+            /// The ONLINE list's row: the name and the best time (T-0762 stage 3).
+            public readonly GUIContent Title = new GUIContent(""), BestText = new GUIContent("");
             /// The answer to the last click on this row, shown under it.
             public readonly GUIContent Message = new GUIContent("");
-            /// The website's copy fetched by a first click, while Replace? waits.
-            public SegmentBundle Fetched;
-            public float ArmedUntil;
-            public bool Armed { get { return Fetched != null && Time.unscaledTime <= ArmedUntil; } }
         }
 
         public readonly List<WebEntry> WebSpots = new List<WebEntry>();
@@ -48,8 +46,12 @@ namespace ForestOverlay.Modules
         private float _webAskedAt = -1f;
         private float _webRetryAt;   // nothing asks before this (a failed read)
 
+        /// Overlay features > Online (T-0786): off, nothing asks the website and its list is not shown.
+        public bool Online { get { return Host.FeatureShown(ForestOverlay.Data.Feature.Online); } }
+
         private void WebOpened()
         {
+            if (!Online) return;
             if (WebBusy || Time.unscaledTime < _webRetryAt || (_webAskedAt >= 0f && Time.unscaledTime < _webAskedAt + WebRecheckAfter)) return;
             WebRefresh();
         }
@@ -148,17 +150,9 @@ namespace ForestOverlay.Modules
             bool owner = practice != null && SiteSpots.IsOwner(entry.Spot, RunnerId());
             if (mine != null && !owner)
             {
-                Say(entry, "'" + entry.Spot.Name + "' is already in your own list.");
+                Say(entry, "'" + entry.Spot.Name + "' is already in the local list.");
                 return;
             }
-            if (mine != null && entry.Armed)
-            {
-                SegmentBundle fetched = entry.Fetched;
-                entry.Fetched = null;
-                TakeOwn(entry, fetched, mine);
-                return;
-            }
-            entry.Fetched = null;
             WebBusy = true;
             Say(entry, "Fetching '" + entry.Spot.Name + "'...");
             Ctx.Runner.StartCoroutine(WebAddRoutine(entry, SiteSpots.FileUrl(site, entry.Spot.Id), owner));
@@ -208,6 +202,8 @@ namespace ForestOverlay.Modules
         // --- the runner's own spot (T-0265 / T-0218) --------------------------------
 
         /// Who this install uploads as; null when unknown.
+        public string OwnRunnerId() { return RunnerId(); }
+
         private string RunnerId()
         {
             RunUploadModule up = Host.Find<RunUploadModule>();
@@ -216,7 +212,7 @@ namespace ForestOverlay.Modules
 
         /// The website's copy of the runner's own spot arrived: back into
         /// their list when it is not there; when it is, the same says so and
-        /// a different one waits for a second click (Replace?).
+        /// a different one is asked about in the shared confirm box (T-0827).
         private void OwnArrived(WebEntry entry, SegmentBundle bundle)
         {
             PracticeModule practice = Host.Find<PracticeModule>();
@@ -227,15 +223,20 @@ namespace ForestOverlay.Modules
             WebRelabel();
             if (SiteSpots.SameAsOwn(bundle.Segment, mine))
             {
-                Say(entry, "Your '" + mine.Name + "' is the same as the website's - nothing to take.");
+                Say(entry, "The local '" + mine.Name + "' is the same as the website's - nothing to take.");
                 Ctx.Log.LogInfo("Website spots: own '" + entry.Spot.Id + "' is the same as the website's.");
                 return;
             }
-            entry.Fetched = bundle;
-            entry.ArmedUntil = Time.unscaledTime + 3f;
-            Say(entry, "The website's '" + bundle.Segment.Name + "' differs from yours. Click Replace? within 3 s to take " +
-                       "the website's (your start state and recorded attempts stay).");
-            Ctx.Log.LogInfo("Website spots: own '" + entry.Spot.Id + "' differs from the website's - Replace? offered.");
+            Say(entry, "Your '" + mine.Name + "' differs from the website's.");
+            Ctx.Log.LogInfo("Website spots: own '" + entry.Spot.Id + "' differs from the website's - Replace? asked.");
+            SegmentBundle fetched = bundle;
+            WebEntry ask = entry;
+            practice.AskReplaceOwn(delegate
+            {
+                PracticeModule p = Host.Find<PracticeModule>();
+                Segment now = p != null ? p.OwnById(ask.Spot.Id) : null;
+                if (now != null) TakeOwn(ask, fetched, now);
+            });
         }
 
         /// The website's copy into the runner's own list, same id: `mine`
@@ -264,10 +265,10 @@ namespace ForestOverlay.Modules
             string stateText = state.Length > 0 ? " (" + state + ")" : "";
             if (err != null) Say(entry, "Not saved: " + err + ".");
             else if (mine != null)
-                Say(entry, "Replaced your '" + incoming.Name + "' with the website's" + stateText + ".");
+                Say(entry, "Replaced the local '" + incoming.Name + "' with the website's" + stateText + ".");
             else
-                Say(entry, "Added '" + incoming.Name + "' back to your own list" + stateText + ". It is yours to edit: " +
-                           "your next finished run on it brings the changes to the website.");
+                Say(entry, "Added '" + incoming.Name + "' back to the local list" + stateText + ". It can be edited: " +
+                           "the next finished run on it brings the changes to the website.");
             Ctx.Log.LogInfo("Website spots: own '" + incoming.Id + "' " + (mine != null ? "replaced by the website's" : "added back") +
                             (state.Length > 0 ? ", " + state : "") + (err != null ? " - not saved: " + err : "") + ".");
         }
@@ -282,7 +283,7 @@ namespace ForestOverlay.Modules
             if (savestates == null) return "";
             try
             {
-                if (savestates.ReadStartStateText(mine) != null) return "your start state kept";
+                if (savestates.ReadStartStateText(mine) != null) return "the start state kept";
                 if (siteState != null && incoming.StartState.Length > 0)
                 {
                     string perr;
@@ -361,17 +362,23 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Website spots: removed '" + entry.Spot.Id + "'.");
         }
 
+        /// Counts every change of the list or of a row's labels: the ONLINE page rebuilds its rows when it moves.
+        public int WebVersion { get; private set; }
+
         private void WebRelabel()
         {
+            WebVersion++;
             for (int i = 0; i < WebSpots.Count; i++)
             {
                 SiteSpot s = WebSpots[i].Spot;
+                WebSpots[i].Title.text = s.Name;
+                WebSpots[i].BestText.text = float.IsNaN(s.Best) ? "" : Format(s.Best);
                 StringBuilder sb = new StringBuilder(s.Name);
                 if (s.By.Length > 0) sb.Append("  by ").Append(s.By);
                 sb.Append("  -  ").Append(s.Runs).Append(s.Runs == 1 ? " run" : " runs");
                 if (!float.IsNaN(s.Best)) sb.Append(", best ").Append(Format(s.Best));
                 if (WebSpots[i].Added) sb.Append("  [added]");
-                else if (WebSpots[i].Mine) sb.Append("  [in your list]");
+                else if (WebSpots[i].Mine) sb.Append("  [in the local list]");
                 WebSpots[i].Label.text = sb.ToString();
             }
         }

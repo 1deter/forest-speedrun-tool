@@ -62,11 +62,11 @@ namespace ForestOverlay.Modules
         private WebRequest.Done _onOpen, _onIn, _onOut, _onFile, _onClose;
 
         // UI text, rebuilt when the state changes (never in OnGUI).
-        private static readonly GUIContent TextStart = new GUIContent("Let deter see my game");
+        private static readonly GUIContent TextStart = new GUIContent("Let deter see this game");
         private static readonly GUIContent TipStart = new GUIContent(
-            "Opens a live session: deter's tools drive this game through forest.deter.cloud - move you, read and change game " +
-            "values, press keys, take screenshots, read the overlay's log. Only the game: nothing else on your PC. You get a " +
-            "code to give deter; it ends when you press Stop, close the game, or after 30 min with nothing. Marks the session as practice.");
+            "Opens a live session: deter's tools drive this game through forest.deter.cloud - move the player, read and change game " +
+            "values, press keys, take screenshots, read the overlay's log. Only the game: nothing else on the PC. A " +
+            "code comes up to give deter; it ends on Stop, when the game closes, or after 30 min with nothing. Marks the session as practice.");
         private static readonly GUIContent TextStop = new GUIContent("Stop");
         private static readonly GUIContent TextOpening = new GUIContent("Opening...");
         private readonly GUIContent _rowText = new GUIContent("");
@@ -114,9 +114,9 @@ namespace ForestOverlay.Modules
         {
             map.Add("live.stop", KeyCode.None, "Stop the live session with deter", StopKey);
             // Held key: read each frame, so its action does nothing.
-            map.Add("live.click", KeyCode.LeftAlt, "Hold to click the live steps panel (frees the mouse, holds you still)", Nothing);
+            map.Add("live.click", KeyCode.LeftAlt, "Hold to click the live steps panel (frees the mouse, holds the player still)", Nothing);
             map.Add("live.done", KeyCode.None, "Answer the current live step with its first button (Done)", DoneKey);
-            map.Add("live.reply", KeyCode.None, "Type a reply to deter (frees the mouse, holds you still; Enter sends, Esc cancels)", ReplyKey);
+            map.Add("live.reply", KeyCode.None, "Type a reply to deter (frees the mouse, holds the player still; Enter sends, Esc cancels)", ReplyKey);
             for (int i = 0; i < map.Bindings.Count; i++)
                 if (map.Bindings[i].Id == "live.click") _clickKey = map.Bindings[i];
         }
@@ -132,15 +132,14 @@ namespace ForestOverlay.Modules
         private bool _typing;
         private HotkeyMap.Binding _clickKey;
         private const float HintH = 18f;
-        private KeyCode _hintKey = KeyCode.None;
+        private string _hintKey;   // the bind's name the hint was built for (by reference)
         private GUIContent _hint;
 
         private bool ClickKeyHeld
         {
             get
             {
-                HotkeyMap.Binding k = _clickKey;
-                return k != null && k.Key != KeyCode.None && Input.GetKey(k.Key);
+                return Host.Hotkeys.IsHeld(_clickKey);   // a pair only with its held key (T-0777)
             }
         }
         private bool _replyMode, _focusReply;
@@ -598,13 +597,13 @@ namespace ForestOverlay.Modules
             y += rowH;
 
             // How to click: the bound key's name (nothing when it is unbound).
-            KeyCode hk = _clickKey != null ? _clickKey.Key : KeyCode.None;
-            if (hk != KeyCode.None)
+            string hk = _clickKey != null ? _clickKey.Name : "";
+            if (hk.Length > 0)
             {
-                if (_hint == null || _hintKey != hk)
+                if (_hint == null || !ReferenceEquals(_hintKey, hk))
                 {
                     _hintKey = hk;
-                    _hint = new GUIContent("Hold " + HotkeyMap.KeyName(hk) + " to click");
+                    _hint = new GUIContent("Hold " + hk + " to click");
                 }
                 CrispText.Label(new Rect(box.x + StepsPad, y, inner, HintH), _hint, _stepStyle);
             }

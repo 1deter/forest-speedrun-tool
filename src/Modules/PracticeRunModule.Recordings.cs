@@ -55,6 +55,7 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _takeInfo = new GUIContent("");
         private readonly GUIContent _recorderSummary = new GUIContent("");
         private float _tabViewH = 400f;
+        private float _devViewTop;   // the Developer tab's scroll offset (the rows in view are the ones drawn)
 
         // The bar's lookups, made once (no delegate per refresh).
         private Func<int, string> _itemNameFn;
@@ -82,7 +83,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TextRecord = new GUIContent("Record");
         private static readonly GUIContent RecordingsHelp = new GUIContent(
             "Record anything you play - no spot or timed segment needed: Record, play, Done. Watch a recording back with the replay camera " +
-            "(chase, first person, trajectory or free - fly around it with W A S D). The bar under it shows the keys you pressed and the values " +
+            "(chase, first person, trajectory or free - fly around it). The bar under it shows the keys you pressed and the values " +
             "picked in Ghost and replay.");
         private static readonly GUIContent ValuesHeading = new GUIContent(
             "Replay bar values - what the bar under any replay shows at each moment (Basic = the website's list, the speed and the 1-4 hotkey items):");
@@ -115,11 +116,18 @@ namespace ForestOverlay.Modules
             _itemNameFn = ItemName;
             _keyLabelFn = KeyLabel;
             _replayHeldFn = ReplayHeld;
+            _replayPressedFn = ReplayPressedAt;
 
             _valuesCfg = ctx.Config.Bind("Runs", "ReplayValues", ReplayValues.BasicWord,
                 "The values the replay bar shows at each moment: Basic (the website's list, the speed and the 1-4 hotkey items), " +
                 "none, or a comma list of Speed, Quick slots and the player's state channels. Set in the Runs tab, Ghost and replay.");
+#if DEV
             _valuesChosen = ReplayValues.Parse(_valuesCfg.Value);
+#else
+            // the chooser is cut from the 1.0 UI (T-0782): a pick stored before is ignored, so no
+            // hidden setting changes the bar; the Dev build keeps the chooser and reads it
+            _valuesChosen = ReplayValues.Parse(ReplayValues.BasicWord);
+#endif
             LoadRecordings();
             RefreshChoices();   // the tab may draw before the first Tick
         }
@@ -129,6 +137,7 @@ namespace ForestOverlay.Modules
         private void ShutdownRecorder()
         {
             GameActions.ReplayHeld = null;
+            GameActions.ReplayPressed = null;
             if (_take.State == RunRecorder.RunState.Running) FinishTake("the game closed");
         }
 
@@ -347,11 +356,20 @@ namespace ForestOverlay.Modules
         private void StartReplayKeys(Attempt run)
         {
             GameActions.ReplayHeld = null;
+            GameActions.ReplayPressed = null;
             InputActionTable table = GameActions.Table;
             if (run == null || run.Keys == null || table == null) return;
             int n = table.ActionCount * 2;
             if (_replayEndOf.Length != n) _replayEndOf = new int[n];
             for (int i = 0; i < n; i++) _replayEndOf[i] = -1;
+            // which recorded inputs the run ever pressed (T-0783: the input overlay shows only those)
+            if (_replayPressedIdx.Length < run.Keys.Names.Length) _replayPressedIdx = new bool[run.Keys.Names.Length];
+            for (int i = 0; i < _replayPressedIdx.Length; i++) _replayPressedIdx[i] = false;
+            for (int i = 0; i < run.Keys.Changes.Count; i++)
+            {
+                KeyChange ch = run.Keys.Changes[i];
+                if (ch.Down && ch.Index >= 0 && ch.Index < _replayPressedIdx.Length) _replayPressedIdx[ch.Index] = true;
+            }
             for (int e = 0; e < run.Keys.Names.Length; e++)
             {
                 int sign;
@@ -360,6 +378,18 @@ namespace ForestOverlay.Modules
             }
             _keysCache.Seek(run.Keys, _clock.T);
             GameActions.ReplayHeld = _replayHeldFn;
+            GameActions.ReplayPressed = _replayPressedFn;
+        }
+
+        private bool[] _replayPressedIdx = new bool[0];
+        private Func<int, int, bool> _replayPressedFn;
+
+        private bool ReplayPressedAt(int action, int sign)
+        {
+            int k = action * 2 + (sign < 0 ? 1 : 0);
+            if (k < 0 || k >= _replayEndOf.Length) return false;
+            int e = _replayEndOf[k];
+            return e >= 0 && e < _replayPressedIdx.Length && _replayPressedIdx[e];
         }
 
         private bool ReplayHeld(int action, int sign)
@@ -381,14 +411,15 @@ namespace ForestOverlay.Modules
             if (_takeInfo.text.Length > 0) y += UiText.Draw(0, y, w, _takeInfo);
 
             // Newest first; rows out of the tab's view are not drawn.
-            float viewTop = _pageScroll.y, viewBottom = _pageScroll.y + _tabViewH;
+            float viewTop = _devViewTop, viewBottom = _devViewTop + _tabViewH;
             float bw = 70f, gap = 4f;
             float textW = Mathf.Max(80f, w - 2f * (bw + gap));
             for (int k = 0; k < _recFiles.Count; k++)
             {
                 int i = _recFiles.Count - 1 - k;
                 float ry = y + k * RecRowH;
-                if (ry + RecRowH < viewTop || ry > viewBottom) continue;
+                // a row out of view still counts as one of the page's rows (Core/BlockFrame, T-0775)
+                if (ry + RecRowH < viewTop || ry > viewBottom) { BlockFrame.Note(new Rect(0f, ry, w, 22f)); continue; }
                 WinPx.Label(new Rect(0, ry + 2f, textW, 20), _recRows[i]);
                 bool watching = WatchingFile(i);
                 if (WinPx.Button(new Rect(textW + gap, ry, bw, 22), watching ? "Stop" : "Watch")) { WatchRecording(i); break; }
@@ -440,17 +471,18 @@ namespace ForestOverlay.Modules
             return y + 6f;
         }
 
-        // Choices from..to-1 in columns; rows out of the tab's view are not drawn.
+        // Choices from..to-1 in columns. Drawn on Views > REPLAY (T-0763): rows out of
+        // that page's view are not drawn.
         private float DrawChoiceGrid(int from, int to, float y, float w)
         {
             int cols = Mathf.Max(1, (int)(w / ChoiceW));
             int n = to - from;
             int rows = (n + cols - 1) / cols;
-            float viewTop = _pageScroll.y, viewBottom = _pageScroll.y + _tabViewH;
+            float viewTop = Ctx.SettingsParts.PageViewTop, viewBottom = viewTop + Ctx.SettingsParts.PageViewH;
             for (int k = 0; k < n; k++)
             {
                 float ry = y + (k / cols) * ChoiceH;
-                if (ry + ChoiceH < viewTop || ry > viewBottom) continue;
+                if (ry + ChoiceH < viewTop || ry > viewBottom) { BlockFrame.Note(new Rect(0f, ry, w, ChoiceH)); continue; }
                 int i = from + k;
                 bool on = UiKit.Toggle(new Rect((k % cols) * ChoiceW, ry, ChoiceW - 4f, ChoiceH), _choiceOn[i], _choiceText[i]);
                 if (on != _choiceOn[i]) ToggleValue(i, on);

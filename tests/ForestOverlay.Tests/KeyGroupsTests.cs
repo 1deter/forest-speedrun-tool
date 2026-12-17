@@ -75,48 +75,48 @@ namespace ForestOverlay.Tests
             Assert.False(KeyGroups.BesideSwitch(null));
         }
 
+        // T-0557 / T-0806: the dev tools, the update check and the freecam are
+        // listed in the Dev build only; the hold warning is never a row.
         [Fact]
-        public void HudValuesAreGroupedFromTheFirstLine()
+        public void ReleaseListsTheRunnersValuesOnly()
         {
-            Assert.NotNull(HudLines.HeadingAt(0));
-            int headings = 0;
-            bool lockedGroupStarted = false;
-            for (int i = 0; i < HudLines.All.Length; i++)
-            {
-                string h = HudLines.HeadingAt(i);
-                if (h != null) headings++;
-                // The always-shown values come last and have no heading (author, 2026-10-11).
-                if (HudLines.All[i].Locked)
-                {
-                    Assert.Null(h);
-                    lockedGroupStarted = true;
-                }
-                if (lockedGroupStarted) Assert.True(HudLines.All[i].Locked, HudLines.All[i].Name);
-            }
-            Assert.Equal(6, headings);   // every group's first line is still in the list
-            Assert.Null(HudLines.HeadingAt(-1));
-            Assert.Null(HudLines.HeadingAt(HudLines.All.Length));
-        }
-
-        // T-0557: the trajectory preview and the dumps are Dev-only, so a
-        // Release build does not list their lines; a Dev build lists all.
-        [Fact]
-        public void ReleaseHidesTheDevOnlyHudLines()
-        {
-            string[] dev = { "ShowTrajectory", "ShowBoostPreview", "ShowDumps" };
+            string[] dev = { "ShowUpdate", "ShowFreecam", "ShowTrajectory", "ShowBoostPreview", "ShowDumps" };
+            string[] never = { "ShowLockWarning" };
             for (int i = 0; i < HudLines.All.Length; i++)
             {
                 // A tracked item's slot is never listed as a value: its rows are Edit HUD's own (T-0752).
                 if (HudLines.IsItemSlot(i)) { Assert.False(HudLines.Offered(i, true)); Assert.False(HudLines.Offered(i, false)); continue; }
+                // The title is a fixed element: no row in either build (T-0782).
+                if (HudLines.IsTitle(i)) { Assert.False(HudLines.Offered(i, true)); Assert.False(HudLines.Offered(i, false)); continue; }
+                if (System.Array.IndexOf(never, HudLines.All[i].ConfigKey) >= 0)
+                {
+                    Assert.False(HudLines.Offered(i, true)); Assert.False(HudLines.Offered(i, false));
+                    Assert.True(HudLines.All[i].DefaultOn);   // still drawn when it has something to say
+                    continue;
+                }
                 Assert.True(HudLines.Offered(i, true), HudLines.All[i].Name);
                 bool isDev = System.Array.IndexOf(dev, HudLines.All[i].ConfigKey) >= 0;
                 Assert.Equal(!isDev, HudLines.Offered(i, false));
-                // A hidden line never starts a group: Release keeps every heading.
-                if (isDev) Assert.Null(HudLines.HeadingAt(i));
             }
             foreach (string key in dev) Assert.True(HudLines.IndexOfKey(key) >= 0, key);
+            foreach (string key in never) Assert.True(HudLines.IndexOfKey(key) >= 0, key);
             Assert.False(HudLines.Offered(-1, true));
             Assert.False(HudLines.Offered(HudLines.All.Length, true));
+        }
+
+        // A line with no row reads no saved tick (T-0806): nothing left on the HUD a runner cannot untick.
+        [Fact]
+        public void ALineWithNoRowIgnoresItsSavedTick()
+        {
+            int update = HudLines.IndexOfKey("ShowUpdate");
+            Assert.False(HudLines.ShownWith(update, true, false));
+            Assert.True(HudLines.ShownWith(update, true, true));
+            int hold = HudLines.IndexOfKey("ShowLockWarning");
+            Assert.True(HudLines.ShownWith(hold, false, false));
+            Assert.True(HudLines.ShownWith(hold, false, true));
+            int speed = HudLines.IndexOfKey("ShowSpeed");
+            Assert.True(HudLines.ShownWith(speed, true, false));
+            Assert.False(HudLines.ShownWith(speed, false, false));
         }
     }
 }

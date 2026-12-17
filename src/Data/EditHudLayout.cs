@@ -153,6 +153,15 @@ namespace ForestOverlay.Data
 
         // --- the list's side ------------------------------------------------
 
+        /// The list's height (T-0813): its content, at least 120, and never down
+        /// into the key row along the bottom (`keysH` px tall, `gap` above it).
+        public static float ListHeight(float contentH, float screenH, float topY, float keysH, float gap)
+        {
+            float room = screenH - topY - keysH - gap;
+            if (room < 120f) room = 120f;
+            return contentH < 120f ? 120f : contentH > room ? room : contentH;
+        }
+
         /// Whether the list moves to the right of the screen: the picked
         /// element (`ex`..`ex + ew`, `ey`..`ey + eh`) is under it where it
         /// sits at the left (`lx`, `lw`, `ly`, `lh`), and the right has room.

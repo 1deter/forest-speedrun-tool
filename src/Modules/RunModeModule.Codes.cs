@@ -89,7 +89,7 @@ namespace ForestOverlay.Modules
         private int _subAttempt = -1, _subFlags = -1, _subState = -1;
         private MainWindowModule _main;
         private GUIStyle _codeStyle, _subStyle, _subBadStyle, _boxStyle;
-        // An invalid run's sub-line (RUN n - NOT VALID) in red, so it stands out (T-0600).
+        // An invalid run's sub-line (NOT VALID) in red, so it stands out (T-0600).
         private static readonly Color NotValidRed = new Color(1f, 0.3f, 0.25f, 1f);
         private int _styleSize;
         private bool _dragging;
@@ -403,11 +403,12 @@ namespace ForestOverlay.Modules
             _subFlags = Ctx.Run.Flags.Count;
             _codeWhyFull = "";
             if (!_attemptOpen) { _codeSub.text = _newGameMode ? "RUN MODE - next attempt: F7 (new game)" : "RUN MODE - next attempt: F7 on the run spot"; return; }
-            // A valid run says only RUN n (mock T-0712 rev 3; online or not is the
-            // results' and the receipt's); a flagged one NOT VALID and, under it,
-            // the newest reason for the rest of the run (author, 2026-12-13).
+            // A valid run shows the code alone - no run number (author, 2026-12-16,
+            // T-0712 round 4, T-0779; online or not is the results' and the
+            // receipt's); a flagged one NOT VALID and, under it, the newest
+            // reason for the rest of the run (author, 2026-12-13).
             int flags = Ctx.Run.Flags.Count;
-            _codeSub.text = NotValidWords.Sub(Ctx.Run.Attempt, flags > 0);
+            _codeSub.text = NotValidWords.Sub(flags > 0);
             if (flags > 0) _codeWhyFull = NotValidWords.Box(Ctx.Run.Flags[flags - 1], NotValidWords.BoxChars);
         }
 
@@ -443,7 +444,8 @@ namespace ForestOverlay.Modules
 
         public override void DrawScreenAlways()
         {
-            if (!Ctx.Run.Active || Host.WorldHidden) return;
+            // Over a loading screen and on the title screen too, in a run (HudGate, T-0779).
+            if (!Ctx.Run.Active || !Host.Shows(HudPiece.RunCode)) return;
             // A category without codes still says NOT VALID (T-0740): the two lines alone.
             if (Ctx.Run.Category != null && !Ctx.Run.Category.AntiSplice && _codeWhyFull.Length == 0) return;
             Matrix4x4 outer = Host.Hud.Settings.BeginScaled();
@@ -464,10 +466,13 @@ namespace ForestOverlay.Modules
             float size = _styleSize;
             float codeH = code ? size * 1.25f : 4f;
             float lineH = _subStyle.fontSize * 1.6f;
+            // A valid run has no second line (no run number, T-0779): the code alone.
+            bool sub = _codeSub.text.Length > 0;
             // ~0.85 em a character (four fitted 3.4 em; six since T-0479). The
             // reason never widens the box (NotValidWords.BoxChars fits the code's width).
-            float w = Mathf.Max(size * 0.85f * AttemptChain.CodeLength + 24f, CrispText.CalcSize(_subStyle, _codeSub).x + 16f);
-            float h = codeH + lineH * (why ? 2f : 1f) + 8f;
+            float w = size * 0.85f * AttemptChain.CodeLength + 24f;
+            if (sub) w = Mathf.Max(w, CrispText.CalcSize(_subStyle, _codeSub).x + 16f);
+            float h = codeH + lineH * ((sub ? 1f : 0f) + (why ? 1f : 0f)) + 8f;
             // The reason is cut to the box's width (a small CodeSize), measured only when it changes.
             if (why && (!ReferenceEquals(_codeWhyFor, _codeWhyFull) || _codeWhyW != w))
             {
@@ -486,9 +491,10 @@ namespace ForestOverlay.Modules
             WinPx.Box(box, GUIContent.none, _boxStyle);
             if (_dragging || HudEditing) WinPx.Box(box, GUIContent.none, UiKit.Outline);
             if (code) CrispText.Label(new Rect(x, y + 2f, w, size * 1.25f), _codeText, _codeStyle);
-            CrispText.Label(new Rect(x, y + codeH + 2f, w, lineH), _codeSub,
-                              _attemptOpen && Ctx.Run.Flags.Count > 0 ? _subBadStyle : _subStyle);
-            if (why) CrispText.Label(new Rect(x + 4f, y + codeH + lineH, w - 8f, lineH), _codeWhy, _subBadStyle);
+            if (sub)
+                CrispText.Label(new Rect(x, y + codeH + 2f, w, lineH), _codeSub,
+                                  _attemptOpen && Ctx.Run.Flags.Count > 0 ? _subBadStyle : _subStyle);
+            if (why) CrispText.Label(new Rect(x + 4f, y + codeH + (sub ? lineH : 2f), w - 8f, lineH), _codeWhy, _subBadStyle);
         }
 
         private float WhyWidth(string s)

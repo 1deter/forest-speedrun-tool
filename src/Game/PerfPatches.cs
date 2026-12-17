@@ -20,7 +20,7 @@ namespace ForestOverlay.Game
     //
     // Each one is behaviour-preserving (the game computes and draws the
     // same things), has its own switch (`[Performance]`, on by default,
-    // Settings > Performance), applies and removes live, and logs one line.
+    // the Developer tab, Dev build, T-0807), applies and removes live, and logs one line.
     //
     // 1. Overlay layout (ours): Unity runs an IMGUI layout pass - a new
     //    GUILayoutGroup, its list and a RectOffset - for every OnGUI
@@ -150,6 +150,8 @@ namespace ForestOverlay.Game
     // 24-27. Four small garbage makers, exact (T-0203): the ocean's spectrum
     //    key, the cave spawn sort, the terrain texture read, the fish spawn
     //    check - Game/GarbagePatches.
+    // 28. A save load's 0.5 s wait at timeScale 1, not 0.1 (T-0793): Dev
+    //    build only, off, until the parity sampler passes - Game/LoadWaitSpeed.
     // ------------------------------------------------------------------
     public sealed class PerfPatches
     {
@@ -337,6 +339,20 @@ namespace ForestOverlay.Game
                 "that check; do the check directly and start the coroutine only when fish spawn or go (~3 KB/s of garbage; single " +
                 "player only).",
                 delegate { return GarbagePatches.ApplyFish(_harmony); }, delegate { GarbagePatches.RemoveFish(_harmony); });
+
+#if DEV
+            // 28 (T-0793): Dev build only and off until T-0533's parity sampler
+            // passes the load case (decisions.md *No Performance page*): the
+            // streamed scenes get 0.5 s of real time instead of 5 before the
+            // hand-over, so the world there may differ.
+            Add(config, "SaveLoadWaitAtFullSpeed", "Loads: run the half-second wait at normal speed",
+                "Every save load of a Standard game waits 0.5 s of game time at a tenth of normal speed - 5 s of real time in " +
+                "which the game itself does no load work (only the world's streamed detail keeps arriving). Run that wait at normal speed (the game sets normal speed itself right after it): the same game " +
+                "time and physics steps, ~4.3 s less per Continue, death reload and Full load. Not for runs until the parity check " +
+                "passes: the world's streamed detail has less real time to arrive before you get control. Single player only.",
+                delegate { return LoadWaitSpeed.Apply(_harmony, _log); }, delegate { LoadWaitSpeed.Remove(_harmony); }, false);
+            _fixes[_fixes.Count - 1].Note = "Dev build, under test (T-0793): ~4.3 s off every save load; the parity check decides.";
+#endif
 
             for (int i = 0; i < _fixes.Count; i++)
                 if (_fixes[i].Cfg.Value) Set(_fixes[i], true);

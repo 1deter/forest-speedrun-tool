@@ -32,13 +32,25 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TextBridge = new GUIContent("Test bridge");
         private static readonly GUIContent TipBridge = new GUIContent(
             "Runs commands from bridge/in.txt - how the tool is tested. Off by default.");
+        private static readonly GUIContent TextFilter = new GUIContent("Views filter");
+        private static readonly GUIContent TipFilter = new GUIContent(
+            "Views > WORLD's typed filter: hide a name, a path part (Caves/Cave6), layer:Prop, or +name to show only what matches. Each rule shows in its HIDDEN list.");
         private static readonly GUIContent TextBench = new GUIContent("Benchmarks");
         private static readonly GUIContent TipBench = new GUIContent(
             "The game profiler, the frame test and the allocation tracker: numbers in the log for a performance report.");
         private static readonly GUIContent TextExperimental = new GUIContent("Experimental");
         private static readonly GUIContent TipExperimental = new GUIContent(
             "Off by default; each one changes what the game does. The trajectory preview and the gameplay-altering performance switches.");
+        private static readonly GUIContent TextPerf = new GUIContent("Performance fixes");
+        private static readonly GUIContent TipPerf = new GUIContent(
+            "The performance fixes' switches, off Settings since T-0807 (decisions.md *No Performance page*).");
+        private static readonly GUIContent TextLoads = new GUIContent("Load fixes");
+        private static readonly GUIContent TipLoads = new GUIContent(
+            "What each load leaves behind: the leaked threads, stale subscribers and path pool switches (T-0807).");
         private static readonly GUIContent TextTas = new GUIContent("TAS (experimental)");
+        private static readonly GUIContent TextRuns = new GUIContent("Practice runs: graph and recordings");
+        private static readonly GUIContent TipRuns = new GUIContent(
+            "The game-events line, the speed graph of a run and the recordings (free, no spot needed): the old Runs tab's developer pages.");
         private static readonly GUIContent TextCensus = new GUIContent("Memory census");
         private static readonly GUIContent TipCensus = new GUIContent(
             "What the game keeps in memory, in the log - after every load or now.");
@@ -58,10 +70,17 @@ namespace ForestOverlay.Modules
         private TasModule _tas;
         private SavestateModule _savestates;
         private CollectiblesModule _collectibles;
+        private GameFixesModule _fixes;
+        private PracticeRunModule _practiceRuns;
         private bool _found;
 
         private Vector2 _scroll;
         private float _pageH = 600f;
+
+        // Esc with the Views filter's + field open closes the field first (T-0782; it was
+        // Views > WORLD's level before the filter moved here)
+        public override bool MenuLevelOpen { get { return _views != null && _views.FilterTyping; } }
+        public override void LeaveMenuLevel() { if (_views != null) _views.LeaveFilter(); }
 
         public override void RegisterHotkeys(HotkeyMap map)
         {
@@ -79,6 +98,8 @@ namespace ForestOverlay.Modules
                 _collectibles = Host.Find<CollectiblesModule>();
                 _settings = Host.Find<SettingsModule>();
                 _deaths = Host.Find<DeathReloadModule>();
+                _fixes = Host.Find<GameFixesModule>();
+                _practiceRuns = Host.Find<PracticeRunModule>();
                 _found = true;
             }
 
@@ -103,11 +124,26 @@ namespace ForestOverlay.Modules
             if (_views != null && UiKit.Section(0f, ref y, w, "dev.bench", TextBench, null, TipBench, false))
                 y = _views.DrawBenchmarks(y, w);
 
+            // Views > WORLD's typed filter (T-0782: off the runner's page)
+            if (_views != null && UiKit.Section(0f, ref y, w, "dev.viewsfilter", TextFilter, null, TipFilter, false))
+                y = _views.DrawTypedFilter(12f, y, w - 24f) + 6f;
+
             if (_views != null && UiKit.Section(0f, ref y, w, "dev.experimental", TextExperimental, null, TipExperimental, false))
                 y = _views.DrawExperimental(y, w);
 
+            // The Performance and Loads pages' switches (T-0807: no such pages for runners)
+            SettingsPart perf = Ctx.SettingsParts.Get("settings.perf");
+            if (perf != null && UiKit.Section(0f, ref y, w, "dev.perf", TextPerf, null, TipPerf, false))
+                y = perf(y, w) + 6f;
+            if (_fixes != null && UiKit.Section(0f, ref y, w, "dev.loads", TextLoads, null, TipLoads, false))
+                y = _fixes.DrawOptions(0f, y, w, true) + 6f;
+
             if (_tas != null && UiKit.Section(0f, ref y, w, "dev.tas", TextTas, false))
                 y = _tas.DrawSection(y, w) + 4f;
+
+            // The old Runs tab's Dev-only pages: the speed graph and the recordings (T-0762 stage 3)
+            if (_practiceRuns != null && UiKit.Section(0f, ref y, w, "dev.runs", TextRuns, null, TipRuns, false))
+                y = _practiceRuns.DrawDevSections(y, w, _scroll.y, area.height) + 6f;
 
             if (_savestates != null && UiKit.Section(0f, ref y, w, "dev.census", TextCensus, null, TipCensus, false))
                 y = _savestates.DrawCensus(12f, y, w - 24f) + 6f;

@@ -1372,7 +1372,7 @@ namespace ForestOverlay.Game
             {
                 _log.LogWarning("Savestate: refused - no saved object matches this game's player ('" +
                                 top.gameObject.name + "' " + topBefore + ").");
-                return "its player could not be matched to yours (see the log)";
+                return "its player could not be matched to the one in this game (see the log)";
             }
 
             note = "from another save: " + remapped + " id(s) adopted, " + unmatched + " left (" +

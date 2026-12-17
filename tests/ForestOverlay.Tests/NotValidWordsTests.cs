@@ -39,8 +39,9 @@ namespace ForestOverlay.Tests
             string cut = NotValidWords.Box("a very long reason nobody planned for", NotValidWords.BoxChars);
             Assert.Equal(NotValidWords.BoxChars, cut.Length);
             Assert.EndsWith("..", cut);
-            Assert.Equal("RUN 3", NotValidWords.Sub(3, false));
-            Assert.Equal("RUN 3 - NOT VALID", NotValidWords.Sub(3, true));
+            // No run number in the code box (T-0779): nothing while valid, NOT VALID once flagged.
+            Assert.Equal("", NotValidWords.Sub(false));
+            Assert.Equal("NOT VALID", NotValidWords.Sub(true));
         }
 
         [Fact]

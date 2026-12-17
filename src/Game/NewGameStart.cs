@@ -36,12 +36,16 @@ namespace ForestOverlay.Game
     //    control) until control: FpCharacter enabled with the inventory in
     //    World view - the end of TriggerCutScene.startPlayerInPlane.
     //    Time.maximumDeltaTime goes down with it (T-0623): Unity caps a
-    //    frame's real length there and scales it after, so at x10 one long
+    //    frame's real length there and scales it after, so at x10 (the rate
+    //    before T-0790; x3 since) one long
     //    frame (the crash's and the wake-up's are 0.7-1.0 s) was up to
     //    3.33 s of game time and every pending wait overshot by it - the
     //    game clock at control stood 7.5-11 s ahead of a vanilla start's.
     //    With the cap at ForwardStep / FastForward a frame moves the game
-    //    at most ForwardStep (game-notes *The clock at control*).
+    //    at most ForwardStep (game-notes *The clock at control*); since
+    //    T-0790 round 4 ForwardStep is the game's own cap up to 0.3333, so
+    //    in a fresh process a long frame moves the game as far as in vanilla
+    //    (after a save load less: see ForwardStep).
     // 6. Hidden and silent: a black cover (DrawCover, the plugin's OnGUI)
     //    from the plane's first frame (and over the hop to the title),
     //    FMOD's master channel group muted from the click to control;
@@ -60,21 +64,45 @@ namespace ForestOverlay.Game
     // ------------------------------------------------------------------
     public sealed class NewGameStart
     {
-        /// Time scale of the crash and wake-up (bridge-tunable).
-        public static float FastForward = 10f;
+        /// Time scale of the crash and wake-up (bridge-tunable). 3, not 10
+        /// (T-0790, tester 2026-12-17, site 4): at x10 a start had 113 spawned
+        /// trees at control against vanilla's 127, CullingGridRenderer 398 / 433,
+        /// and the player 0.8 cm off vanilla's place (3.5 cm at site 6) with a
+        /// different prevVelocity; x1 matched vanilla on all of those (sites
+        /// 4 and 6), x3 on trees, renderers and place (one start, site 4;
+        /// the sampler rerun owes the rest), x6 part way (122 trees). Site 8
+        /// stayed at 113 / 178 at x3 and at x1.1, x2 and any capture rate,
+        /// while plain x1 matched (PR 60 rounds 2-3): see ForwardStep.
+        /// Cost: control ~3 s later (9.5 s from the title instead of 6.5).
+        public static float FastForward = 3f;
 
         /// The most game time one frame of the fast-forward may advance,
         /// seconds (bridge-tunable): Time.maximumDeltaTime is this /
         /// FastForward while it runs. The cap before it is read, not assumed
         /// (0.3333 until the first save load, 9 after one; gotcha 131).
-        /// 0.1667 at x10 is the smallest Unity takes: it keeps
+        /// 0 (since T-0790 round 4) = that cap, at most Unity's default
+        /// 0.3333 (DefaultStep): in a fresh process a long frame moves the
+        /// game as far as in vanilla (Unity: deltaTime = min(real,
+        /// maximumDeltaTime) x timeScale, so min(real x k, 0.3333) here
+        /// against vanilla's min(real, 0.3333)). After a save load the game's
+        /// cap is 9 and vanilla's long frame moves the game its full real
+        /// length (0.7-1.0 s); no cap at x3 gives that for every frame
+        /// length, so the step stays 0.3333 there (the nearer miss: the
+        /// game's 9 / 3 would move it 2.1-3.0 s). WHY (suspected, the tester's round 4
+        /// decides): at site 8 every forward that shortened the opening's
+        /// long frames in game time - x1.1 and up (a 0.1667 step) and any
+        /// capture rate (1/N a frame) - left 113 trees against 178, while
+        /// x1, which caps nothing, matched; game time against the scene
+        /// loads that those frames are made of decides what is in at control.
+        /// Before: 0.1667, the smallest Unity takes at x10: it keeps
         /// maximumDeltaTime at or above Time.fixedDeltaTime (1/60 here), so
-        /// a smaller step changes nothing (bridge 2026-12-12, T-0623: 26
+        /// a smaller step changed nothing there (bridge 2026-12-12, T-0623: 26
         /// starts at 0.1667 reached control 0.1-0.5 s of game time after a
         /// 1x start with the time of day 0.03-0.04 degrees on, 10 starts at
         /// 0.3333 0.2-0.6 s and 0.05-0.09 degrees, for 0.1-0.3 s less real
         /// time).
-        public static float ForwardStep = 0.1667f;
+        public static float ForwardStep = 0f;
+        public const float DefaultStep = 1f / 3f;
 
         /// Seconds the title screen is left to settle after the hop from in game.
         public static float TitleSettle = 0.5f;
@@ -264,11 +292,7 @@ namespace ForestOverlay.Game
                     {
                         _injectSkip = false;
                         _skipAt = now;
-                        CutsceneAudio.Begin();
-                        Time.timeScale = FastForward;
-                        CapFrames();
-                        _forwardFrames = 0;
-                        Enter(Phase.Forward);
+                        StartForward();
                         return;
                     }
                     if (_skipFrames > 600) Finish("the plane's skip was not taken");
@@ -282,8 +306,18 @@ namespace ForestOverlay.Game
             }
         }
 
+        private void StartForward()
+        {
+            CutsceneAudio.Begin();
+            Time.timeScale = FastForward;
+            CapFrames();
+            _forwardFrames = 0;
+            Enter(Phase.Forward);
+        }
+
         // The fast-forward's frame cap: a frame moves the game at most
-        // ForwardStep (Unity caps the real length, then scales). Unity keeps
+        // ForwardStep, or with ForwardStep 0 the game's cap up to
+        // DefaultStep (Unity caps the real length, then scales). Unity keeps
         // the value at or above Time.fixedDeltaTime, so what it took is read
         // back for the guard in Tick. The value before is kept and put back
         // (UncapFrames), never assumed: 0.3333 in a fresh process, 9 once a
@@ -291,9 +325,9 @@ namespace ForestOverlay.Game
         // control*).
         private void CapFrames()
         {
-            if (FastForward <= 1f || ForwardStep <= 0f) return;
+            if (FastForward <= 1f) return;
             float was = Time.maximumDeltaTime;
-            float cap = ForwardStep / FastForward;
+            float cap = (ForwardStep > 0f ? ForwardStep : Mathf.Min(was, DefaultStep)) / FastForward;
             if (cap >= was) return;
             if (_keptMaxDelta < 0f) _keptMaxDelta = was;
             Time.maximumDeltaTime = cap;
@@ -336,7 +370,8 @@ namespace ForestOverlay.Game
             float day = TimeOfDay();
             _log.LogInfo("New game start: " + _preset.NewGameDifficulty + ", site " + _preset.NewGameSpawn + " " + _pickNote +
                          ", control after " + (now - _since).ToString("0.0") + " s (fast-forward " + (now - _skipAt).ToString("0.0") +
-                         " s real time, " + _forwardFrames + " frames); clock " + clock.ToString("0.00") + " s, time of day " +
+                         " s real time, " + _forwardFrames + " frames" +
+                         "); clock " + clock.ToString("0.00") + " s, time of day " +
                          (day >= 0f ? day.ToString("0.00") : "?") +
                          "; Health " + health.ToString("0.#") + ", Energy " + energy.ToString("0.#") +
                          ", at " + at.x.ToString("0.0") + ", " + at.y.ToString("0.0") + ", " + at.z.ToString("0.0") +

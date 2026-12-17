@@ -33,6 +33,9 @@ namespace ForestOverlay.Modules
         private PathPoolCleanup _pathPool;
         private ConfigEntry<bool> _pathPoolFix;
         private PerfPatches _perf;
+        private ConfigEntry<bool> _limitCores;
+        private string _coresNote = "";
+        private string _coresOffNote = "Can raise the frame rate on processors with many cores.";
         // Its own watcher, so the prune runs in a profile without
         // SavestateModule (T-0471: Race); once per load, whoever asks first.
         private readonly LoadWatcher _loads = new LoadWatcher();
@@ -72,6 +75,38 @@ namespace ForestOverlay.Modules
             _pathPool.Install(OverlayPlugin.PluginGuid);
 
             _perf = new PerfPatches(ctx.Log, ctx.Config, OverlayPlugin.PluginGuid);
+
+            // The runner's own core limit (T-0797; decisions.md *Answers
+            // 2026-12-17*): off by default - measured on one high-end CPU only.
+            _limitCores = ctx.Config.Bind("Performance", "LimitCores", false,
+                "Hold the game to " + Data.CoreMask.Cores + " processor cores, one thread each. Unity starts a worker per " +
+                "thread and waking them all costs frame time; on an 8-core processor this gave 30-40% more frames. Only " +
+                "Windows' scheduling changes, nothing in the game. Does nothing on a processor with " + Data.CoreMask.Cores +
+                " cores or fewer.");
+            ProcessCores.Read();
+            if (ProcessCores.Usable > 0 && ProcessCores.Usable <= Data.CoreMask.Cores)
+                _coresOffNote = "Nothing to limit: only " + ProcessCores.Usable + " cores.";
+            ApplyCores();
+        }
+
+        /// The core limit's switch (Settings > GENERAL) and its note under it.
+        public bool CoresOn { get { return _limitCores != null && _limitCores.Value; } }
+        public string CoresNote { get { return CoresOn ? _coresNote : _coresOffNote; } }
+
+        public void ToggleCores()
+        {
+            if (_limitCores == null) return;
+            _limitCores.Value = !_limitCores.Value;
+            ApplyCores();
+        }
+
+        private void ApplyCores()
+        {
+            string line = _limitCores.Value ? ProcessCores.Limit() : ProcessCores.Unlimit();
+            if (line.Length > 0) Ctx.Log.LogInfo("Performance: " + line);
+            if (!_limitCores.Value) _coresNote = "";
+            else if (ProcessCores.Limited) _coresNote = Data.CoreMask.Cores + " of " + ProcessCores.Usable + " cores.";
+            else _coresNote = ProcessCores.Note;
         }
 
         /// Once per load, the moment it finishes: from this module's own
@@ -91,23 +126,35 @@ namespace ForestOverlay.Modules
             _perf.Tick(Ctx.Player, Ctx.Events);
         }
 
+        private static readonly GUIContent LoadFixesHead = new GUIContent("AFTER A LOAD");
+        private static readonly GUIContent ThreadsText = new GUIContent("Stop the worker threads the game leaves running");
+        private static readonly GUIContent SubscribersText = new GUIContent("Drop the old world's event subscriptions");
+        private static readonly GUIContent PathsText = new GUIContent("Empty the old pathfinding paths");
+
         // Drawn by the Settings tab's Loads and savestates fold, after
         // Savestate's own toggle (T-0226).
-        public float DrawOptions(float x, float y, float w)
+        public float DrawOptions(float x, float y, float w) { return DrawOptions(x, y, w, false); }
+
+        /// `first`: the page's first heading (no ground above it).
+        public float DrawOptions(float x, float y, float w, bool first)
         {
-            // The load leak: what each load leaves behind.
-            bool fix = UiKit.Toggle(new Rect(x, y, w, 22), _threadsFix.Value,
-                                  " Fix: stop the worker threads the game leaves running after a load");
-            if (fix != _threadsFix.Value) { _threadsFix.Value = fix; LeakedThreads.Enabled = fix; }
-            y += 26f;
-            bool subs = UiKit.Toggle(new Rect(x, y, w, 22), _subscribersFix.Value,
-                                   " Fix: drop the old world's event subscriptions after a load (the game keeps them)");
-            if (subs != _subscribersFix.Value) { _subscribersFix.Value = subs; StaleSubscribers.Enabled = subs; }
-            y += 26f;
-            bool pool = UiKit.Toggle(new Rect(x, y, w, 22), _pathPoolFix.Value,
-                                   " Fix: empty the old pathfinding paths when a world starts (they keep its navmesh)");
-            if (pool != _pathPoolFix.Value) { _pathPoolFix.Value = pool; PathPoolCleanup.Enabled = pool; }
-            y += 26f;
+            // The load leak: what each load leaves behind (the kit's band and tick rows, T-0773).
+            y = MenuRows.Band(x, y, w, LoadFixesHead, first ? 0f : MenuRows.BandGap);
+            if (MenuRows.TickRow(x, ref y, w, MenuRows.PageRow, ThreadsText, _threadsFix.Value))
+            {
+                bool fix = !_threadsFix.Value;
+                _threadsFix.Value = fix; LeakedThreads.Enabled = fix;
+            }
+            if (MenuRows.TickRow(x, ref y, w, MenuRows.PageRow, SubscribersText, _subscribersFix.Value))
+            {
+                bool subs = !_subscribersFix.Value;
+                _subscribersFix.Value = subs; StaleSubscribers.Enabled = subs;
+            }
+            if (MenuRows.TickRow(x, ref y, w, MenuRows.PageRow, PathsText, _pathPoolFix.Value))
+            {
+                bool pool = !_pathPoolFix.Value;
+                _pathPoolFix.Value = pool; PathPoolCleanup.Enabled = pool;
+            }
             return y;
         }
 
@@ -116,6 +163,8 @@ namespace ForestOverlay.Modules
             if (_threads != null) _threads.Uninstall();
             if (_pathPool != null) _pathPool.Uninstall();
             if (_perf != null) _perf.Shutdown();
+            string line = ProcessCores.Unlimit();
+            if (line.Length > 0) Ctx.Log.LogInfo("Performance: " + line);
         }
     }
 }

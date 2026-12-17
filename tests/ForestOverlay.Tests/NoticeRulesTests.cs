@@ -17,6 +17,18 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void F7WithNoSpotSaysWhatDidNotHappenAndWhy()
+        {
+            Assert.Equal("NOT RESTARTED", NoticeRules.NotRestarted);
+            Assert.Equal("pick a spot first", NoticeRules.PickSpotFirst);
+            Assert.Equal("Pick a spot first.", NoticeRules.PickSpotStatus);
+            Assert.True(NoticeRules.PickSpotNoticeShows(false, false));    // window closed, or open on another tab
+            Assert.False(NoticeRules.PickSpotNoticeShows(true, false));    // Practice > LOCAL shows the status line
+            Assert.True(NoticeRules.PickSpotNoticeShows(true, true));      // Practice > ONLINE draws no status line
+            Assert.Equal(NoticeRules.PickSpotFirst, NoticeRules.Grey(NoticeRules.PickSpotFirst));   // already the grey form
+        }
+
+        [Fact]
         public void WordsAreRunsOfLettersOrDigits()
         {
             Assert.Equal(0, NoticeRules.Words(""));
@@ -147,6 +159,21 @@ namespace ForestOverlay.Tests
             s.Remove("rep");
             Assert.Equal("update", s.GoTab(3f));
             Assert.Equal("", s.GoTab(20f));
+        }
+
+        [Fact]
+        public void ACheckpointRestartSaysWhatToDoInTheGreyForm()
+        {
+            Assert.Equal("go to a timed spot first", NoticeRules.CheckpointWhy(false));
+            string why = NoticeRules.CheckpointWhy(true);
+            Assert.Equal(NoticeRules.Grey(why), why);
+        }
+
+        [Fact]
+        public void AnErrorMessageBecomesTheGreyPart()
+        {
+            Assert.Equal("paint could not be written", NoticeRules.Grey("Paint could not be written."));
+            Assert.Equal("checkpoint 2 not restored: no file", NoticeRules.Grey("Checkpoint 2 not restored: no file."));
         }
     }
 }

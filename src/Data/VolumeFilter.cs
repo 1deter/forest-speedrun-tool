@@ -113,6 +113,17 @@ namespace ForestOverlay.Data
             if (IsExcluded(name, current)) return text;
             return current.Length == 0 ? name : string.Join(", ", current) + ", " + name;
         }
+
+        /// The field without its `index`th fragment (Views' HIDDEN list, a row's x, T-0773);
+        /// the text as it was for an index out of range.
+        public static string RemoveAt(string text, int index)
+        {
+            string[] current = ParseExclude(text);
+            if (index < 0 || index >= current.Length) return text ?? "";
+            List<string> kept = new List<string>(current);
+            kept.RemoveAt(index);
+            return string.Join(", ", kept.ToArray());
+        }
     }
 
     // ------------------------------------------------------------------

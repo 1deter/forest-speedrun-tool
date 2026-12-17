@@ -46,6 +46,14 @@ namespace ForestOverlay.Data
             return editing ? WindowMode.Edit : asking ? WindowMode.Ask : WindowMode.Normal;
         }
 
+        /// The black backing over the game while the overlay is open from the
+        /// pause menu: never in Edit HUD, whose point is the game as it looks
+        /// in play (T-0805, mock T-0712-edithud).
+        public static bool Backing(bool overPause, WindowMode look)
+        {
+            return overPause && look != WindowMode.Edit;
+        }
+
         /// True when the look changed: `rect` (the window as it is now, drag
         /// included) is kept for the look being left and `next` is the one
         /// being entered. Whether that one still needs placing: NeedsPlacing.

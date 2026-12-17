@@ -293,7 +293,7 @@ namespace ForestOverlay.Tests
             DeathSituation s = Base();
             DeathDecision d = DeathPlan.Decide(DeathChoice.RestartSpot, s);
             Assert.Equal(DeathOutcome.ReloadSave, d.Outcome);
-            Assert.Equal("reloads your save - no current spot to restart (Go to or save one in Practice)", d.Text);
+            Assert.Equal("reloads the save - no current spot to restart (Go to or save one in Practice)", d.Text);
 
             d = DeathPlan.Decide(DeathChoice.ReviveAtSpot, s);
             Assert.Equal(DeathOutcome.ReloadSave, d.Outcome);
@@ -354,12 +354,12 @@ namespace ForestOverlay.Tests
             DeathSituation s = Base();
             s.ReloadInPlace = true;
             DeathDecision d = DeathPlan.Decide(DeathChoice.ReloadSave, s);
-            Assert.Equal("reloads your save (marks practice) - you chose Reload the save", d.Text);
+            Assert.Equal("reloads the save (marks practice) - you chose Reload the save", d.Text);
             Assert.Contains("a Quick load of the slot's save, in place", DeathPlan.LogText(d));
             s.RunActive = true;
             d = DeathPlan.Decide(DeathChoice.ReloadSave, s);
             Assert.Equal(DeathOutcome.ReloadSave, d.Outcome);
-            Assert.StartsWith("reloads your save (a run never reloads in place) - ", d.Text);
+            Assert.StartsWith("reloads the save (a run never reloads in place) - ", d.Text);
             Assert.Contains("[the game's own load - run mode never reloads in place]", DeathPlan.LogText(d));
         }
 

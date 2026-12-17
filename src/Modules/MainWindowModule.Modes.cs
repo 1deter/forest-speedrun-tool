@@ -74,8 +74,8 @@ namespace ForestOverlay.Modules
             if (_row != null && ReferenceEquals(_rowFor, UiKit.Palette)) return;
             _rowFor = UiKit.Palette;
             _row = PlainRow(new Color(1f, 1f, 1f, 0.86f));
-            _rowOn = PlainRow(new Color(0.89f, 0.765f, 0f, 1f));
-            _rowHead = PlainRow(new Color(0.89f, 0.765f, 0f, 1f));
+            _rowOn = PlainRow(MenuRows.Yellow);
+            _rowHead = PlainRow(MenuRows.Yellow);
             _rowHead.fontSize = 20;
         }
         private object _rowFor;
@@ -335,9 +335,13 @@ namespace ForestOverlay.Modules
         // rules panel and category page, T-0594): Esc / B leaves it like a focused box.
         private bool TabLevelOpen()
         {
+            // Edit HUD: a typed value, an open list or a nested page goes before the window does (ESC BACK, T-0773)
+            HudWidgets hudw = Host.Hud.Widgets;
+            if (hudw != null && hudw.Editing && !_search) return hudw.LevelOpen;
             if (!_fullscreenNow || _search) return false;
             List<OverlayModule> tabs = Host.Tabs();
-            return _active < tabs.Count && tabs[_active].MenuLevelOpen;
+            // the tab's own level first (it ends its typing too), then a typed value of the kit's (T-0773)
+            return (_active < tabs.Count && tabs[_active].MenuLevelOpen) || MenuRows.KitTyping;
         }
         private void AskLeaveFocus() { _leaveAsked = true; }
         private void ReleaseFocusNow() { _leaveAsked = true; ReleaseFocusIfAsked(); }
@@ -350,7 +354,14 @@ namespace ForestOverlay.Modules
             if (Time.frameCount - _helpClosedFrame <= 1) return;   // that Esc closed the help already
             if (!Dropdown.AnyOpen && GUIUtility.keyboardControl == 0 && TabLevelOpen())
             {
-                Host.Tabs()[_active].LeaveMenuLevel();   // the tab's own level goes before the menu does
+                HudWidgets hudw = Host.Hud.Widgets;
+                if (hudw != null && hudw.Editing) hudw.LeaveLevel();   // Edit HUD's level (T-0773)
+                else
+                {
+                    List<OverlayModule> tl = Host.Tabs();
+                    if (_active < tl.Count && tl[_active].MenuLevelOpen) tl[_active].LeaveMenuLevel();
+                    else MenuRows.CancelTyping();   // a typed value of the kit's goes back to what it was
+                }   // the tab's own level goes before the menu does
                 return;
             }
             Dropdown.CloseAll();   // an open dropdown list takes the first Esc (T-0622)
@@ -442,7 +453,8 @@ namespace ForestOverlay.Modules
             {
                 // The tab rows above already open every tab; the search key is this menu.
                 if (keys[i].Id.StartsWith("tab.") || keys[i].Id == "panel.main" || keys[i].Id == "panel.search") continue;
-                string keyName = keys[i].Key != KeyCode.None ? HotkeyMap.KeyName(keys[i].Key) : "";
+                string keyName = keys[i].Name;   // "" unbound, "Shift + \" a pair (T-0777)
+                if (keyName.Length == 0 && KeyPage.IsCut(keys[i].Id)) continue;   // cut from the 1.0 UI, shown only while bound (T-0782)
                 string label = SearchLabels.KeyRow(keys[i].Description, keyName);
                 AddItem(label, label, SearchLabels.KindKey, keys[i], SearchLabels.KeyLine(keyName));
             }
@@ -476,6 +488,8 @@ namespace ForestOverlay.Modules
                     string desc = e.Description == null ? "" : e.Description.Description;
                     string words = e.Definition.Section + " " + SearchLabels.SplitCamel(e.Definition.Key);
                     int hudLine = e.Definition.Section == "HUD" ? HudLines.IndexOfKey(e.Definition.Key) : -1;
+                    // a line Edit HUD offers no row for is not offered here either (T-0806)
+                    if (hudLine >= 0 && !HudLines.Offered(hudLine) && !HudLines.IsItemSlot(hudLine)) continue;
                     HudSettings hs = Host.Hud != null ? Host.Hud.Settings : null;
                     if (e.SettingType == typeof(bool) && hudLine >= 0 && hs != null && !HudLines.All[hudLine].Locked)
                     {

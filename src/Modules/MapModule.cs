@@ -45,7 +45,9 @@ namespace ForestOverlay.Modules
 
         public override string Id { get { return "map"; } }
         public override string DisplayName { get { return "Map"; } }
-        public override bool HasTab { get { return true; } }
+        // No Map tab for 1.0 (author, 2026-12-16 UI pass; 2026-12-17 on T-0786): the module stays for after
+        // 1.0, its tab and its key are not offered.
+        public override bool HasTab { get { return false; } }
         public override string TabTitle { get { return "Map"; } }
         public override int TabOrder { get { return 15; } }
         // A view: its Go is Practice's (which marks practice itself).
@@ -116,7 +118,7 @@ namespace ForestOverlay.Modules
         {
             new GUIContent("Spot"), new GUIContent("Runner spot"), new GUIContent("Underground"),
             new GUIContent("Start zone"), new GUIContent("Checkpoint"), new GUIContent("End zone"),
-            new GUIContent("You"),
+            new GUIContent("Player"),
         };
         private readonly bool[] _keyShown = new bool[KeyRows];
         private int _keyCount;
@@ -164,7 +166,7 @@ namespace ForestOverlay.Modules
 
         public override void RegisterHotkeys(HotkeyMap map)
         {
-            map.Add("tab.map", KeyCode.None, "Open Map tab", OpenMyTab);
+            // tab.map comes back with the tab (after 1.0).
         }
 
         public override void Shutdown()

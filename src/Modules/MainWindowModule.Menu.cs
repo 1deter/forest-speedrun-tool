@@ -54,7 +54,10 @@ namespace ForestOverlay.Modules
             OverlayModule go = NoticeTab();
             if (go != null)
             {
-                Ctx.Log.LogInfo("UiMode: opened on the " + go.TabTitle + " tab (the notice's key)");
+                // ...at the setting it names, that row lit a moment (T-0784)
+                string row = Ctx.Notice.GoRow;
+                Ctx.Log.LogInfo("UiMode: opened on the " + go.TabTitle + " tab (the notice's key" + (row.Length > 0 ? ", at " + row : "") + ")");
+                go.ShowTarget(Ctx.Notice.GoPage, row);
                 OpenAt(go);
                 return;
             }
@@ -110,6 +113,7 @@ namespace ForestOverlay.Modules
             // a menu just opened by F2 has none - the press then reaches this OnGUI alone (T-0633).
             EscLeavesBox();
             EscGoesBack();
+            FeatureKeys();   // ENTER / A while the box is on, the practice file only (T-0786)
             Dropdown.TakeKeys();   // an open list's letters, whatever window has the focus (T-0512)
             if (!_search)   // the open tab's own keys too, whatever window has the focus (T-0696)
             {
@@ -142,8 +146,8 @@ namespace ForestOverlay.Modules
         private object _mStylesFor;
         private static readonly Color MDim = new Color(1f, 1f, 1f, 0.86f);
         private static readonly Color MGrey = new Color(1f, 1f, 1f, 0.45f);
-        private static readonly Color MYellow = new Color(0.89f, 0.765f, 0f, 1f);
-        private static readonly Color MHover = new Color(0.89f, 0.765f, 0f, 0.86f);
+        private static readonly Color MYellow = MenuRows.Yellow;
+        private static readonly Color MHover = MenuRows.Hover;
 
         private GUIStyle MStyle(int size, TextAnchor a)
         {
@@ -277,7 +281,7 @@ namespace ForestOverlay.Modules
             }
             HudWidgets hudw = Host.Hud.Widgets;
             Rect hudBtn = new Rect(R - _mEditW - 4f, ty, _mEditW + 4f, 18f);
-            if (MText(hudBtn, EditHudText, 15, TextAnchor.MiddleRight, Color.white) && hudw != null) hudw.Editing = true;
+            if (MText(hudBtn, EditHudText, 15, TextAnchor.MiddleRight, Color.white) && hudw != null && !FeatureBoxOn) hudw.Editing = true;
             UiKit.Hint(hudBtn, EditHudTip);
 
             // --- tabs ---
@@ -302,7 +306,7 @@ namespace ForestOverlay.Modules
                 for (int i = 0; i < tabs.Count; i++)
                 {
                     Rect r = new Rect(L + _tabX[i], top, _tabW[_tabStep][i], 49f);
-                    if (MText(r, _tabLabels[i], size, TextAnchor.MiddleLeft, i == _active ? MYellow : MDim)) _active = i;
+                    if (MText(r, _tabLabels[i], size, TextAnchor.MiddleLeft, i == _active ? MYellow : MDim) && !FeatureBoxOn) _active = i;   // the box is modal (T-0786)
                 }
 
                 // --- the tab's area; a tab taller than it scrolls inside it (the tabs' own scroll views) ---
@@ -312,11 +316,26 @@ namespace ForestOverlay.Modules
                 WinPx.BeginGroup(body);
                 StallWatch.Tab(tabs[_active].Index);
                 Dropdown.BeginFrame();
-                tabs[_active].DrawTab(new Rect(0f, 0f, body.width, body.height));
+                // The first-open box is modal (T-0786): the page under it is drawn dimmed on a repaint
+                // only (T-0812: no click, wheel or key reaches it), the tabs are dead and BACK is hidden.
+                bool boxOn = FeatureBoxOn;
+                if (boxOn) DrawPageUnderBox(tabs[_active], new Rect(0f, 0f, body.width, body.height), false);
+                else tabs[_active].DrawTab(new Rect(0f, 0f, body.width, body.height));
                 WinPx.EndGroup();
+                if (boxOn)
+                {
+                    // the shade over the whole frame (tabs and title too, the mock's), then the box over it
+                    DrawFeatureShade(new Rect(0f, 0f, sw, MenuFrame.Height));
+                    WinPx.BeginGroup(body);
+                    DrawFeatureBox(new Rect(0f, 0f, body.width, body.height));
+                    WinPx.EndGroup();
+                }
             }
 
             // --- BACK with its key, bottom left; the tab's footer on the same line at the right ---
+            // The first-open box hides BACK; Esc still closes the menu and the box asks again (T-0786).
+            if (!FeatureBoxOn)
+            {
             float by = MenuFrame.BackTop;
             Rect back = new Rect(L, by, _mEscW + 12f + 12f + _mBackW + 4f, 26f);
             bool hot = back.Contains(WinPx.Mouse) && !Dropdown.AnyOpen;
@@ -330,6 +349,7 @@ namespace ForestOverlay.Modules
             MLabel(new Rect(key.xMax + 12f, by, _mBackW + 4f, 26f), MBack, 18, TextAnchor.MiddleLeft, hot ? MHover : Color.white);
             if (WinPx.Button(back, GUIContent.none, _mFlat)) MenuBack("BACK");
             if (tabs.Count > 0) tabs[_active].DrawMenuFooter(new Rect(L, by, cw, 26f));
+            }
 
             UiKit.DrawTip(new Rect(0f, 0f, sw, MenuFrame.Height));
         }

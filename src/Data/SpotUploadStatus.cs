@@ -36,7 +36,7 @@ namespace ForestOverlay.Data
             if (onSite != null)
             {
                 string s = "On the website";
-                if (SiteSpots.IsOwner(onSite, runnerId)) s += " (yours)";
+                if (SiteSpots.IsOwner(onSite, runnerId)) s += " (sent from here)";
                 s += ", " + onSite.Runs.ToString(CultureInfo.InvariantCulture) + (onSite.Runs == 1 ? " run" : " runs");
                 if (pending > 0) s += "; " + pending + " upload file" + (pending == 1 ? "" : "s") + " waiting";
                 if (!sendOn) s += " - " + SiteProtocol.SendingOff;   // I-0063: nothing new goes up, and the line says so
