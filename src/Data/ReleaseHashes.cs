@@ -24,7 +24,7 @@ namespace ForestOverlay.Data
         /// The hash list of release `version` ("0.24.440"), from its download address.
         public static string Url(string repo, string version)
         {
-            return "https://github.com/" + repo + "/releases/download/v" + version + "/" + File;
+            return UpdateUrls.Asset(repo, null, version, File);
         }
 
         /// file name -> lower-case hex; lines that are not a hash line are skipped.
