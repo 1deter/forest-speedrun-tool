@@ -155,3 +155,19 @@ Slot1 + config backed up and restored, uploads off, real input via sendinput. Sh
 | e2e `tabs timed restart --evidence` | PASS 3/3 | p63-e2e-report.md, p63-e2e-tab-practice |
 
 Faults: none new. Clean-up: config and Slot1 restored (582010 bytes), local copies gone with the config restore, uploads off throughout, game closed, main-473 Dev pair (HEAD 7f0d13a4) deployed.
+
+## PR 63 step 7 (d1ce1dff), Dev build v0.24.473, 2026-12-17
+
+Slot1 + config backed up and restored (Slot1 582010 bytes), uploads off, real input via sendinput, 1920x1080. Shots `tasks/notes/shots/pr61/p63s7-*`.
+
+| Check | Result | Evidence |
+|---|---|---|
+| T-0801 Esc: pause menu shows the HUD title top left as before; click OPTIONS: ONE title "FOREST OVERLAY V0.24.473 PRACTICE" (top left, game's menu position), not two | PASS | p63s7-01-esc-menu, p63s7-02-options |
+| T-0803 zone editor key row reads `SCROLL / R / SHIFT + R  TURN 0°`, each key apart, one line (1920x1080 only; 1024x768 wrap not checked) | PASS | p63s7-07-zone-editor |
+| T-0835 Edit HUD > Inputs: ADD KEY and DEFAULT KEYS bare white capitals at the right, ADD KEY yellow on hover, hover hint holds the "Press a key... Click a key on screen to pick it and REMOVE it." sentence, nothing under the keys; clicking W on screen shows `W  REMOVE` | PASS | p63s7-11-inputs-on, p63s7-12-key-remove, p63s7-13-hover-addkey |
+| T-0835 fresh config (`@Inputs.Opacity` renamed out of hud/Default.txt): Opacity 80; saved config showed 100 | PASS | p63s7-17-fresh-opacity |
+| T-0836 Finish screen sample, no run: Delta column drawn with Delta ticked; Decimals 3 -> 11:08.497, 2 -> 11:08.49 / best possible 10:52.31, 0 -> 11:08 / 10:52 (deltas whole seconds too) | PASS | p63s7-14-finish, p63s7-15-dec2, p63s7-16-dec0 |
+
+Notes (not faults): with Inputs off, its page shows a Show tick (mock says no tick inside a page; it is the only way on from the page). Mock HTML not diffed pixel by pixel.
+
+Faults: none. Clean-up: Slot1 and config restored, uploads off throughout, game closed, main-473 Dev pair (7f0d13a4) deployed.
