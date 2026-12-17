@@ -225,6 +225,16 @@ namespace ForestOverlay.Modules
             Reference savedCmp;
             if (RunsBoard.ParseOwnKind(_compareCfg.Value, out savedCmp)) { ReferenceKind = savedCmp; _prevOwn = savedCmp; }
             _panelOpacity = c.Bind("Splits", "PanelOpacity", TimerLayout.DefaultOpacity, "Opacity of the panel's background, 0 (none) to 1 (solid). The text stays solid.");
+            // 62% was the default until T-0893 (86%, the author's decision of 2026-12-16): a value still on it moves once.
+            ConfigEntry<bool> opacityMoved = c.Bind("Splits", "PanelOpacityMoved", false,
+                "Set once the panel backdrop's old default (62%) was moved to the new one (86%); leave it.");
+            float nextOpacity = TimerLayout.MoveOldOpacity(_panelOpacity.Value, opacityMoved.Value);
+            if (!opacityMoved.Value) opacityMoved.Value = true;
+            if (nextOpacity != _panelOpacity.Value)
+            {
+                _panelOpacity.Value = nextOpacity;
+                ctx.Log.LogInfo("Splits: the panel backdrop moved from the old default 62% to " + Mathf.RoundToInt(nextOpacity * 100f) + "%.");
+            }
             _timerInPanel = c.Bind("Splits", "TimerInPanel", true,
                 "The run timer inside the splits panel, as in LiveSplit (false: on its own - the HUD's Run timer value). Not read while cut to the mock (T-0849): the clock stays in the panel.");
             bool[] colDefaults = TimerLayout.ColumnDefaults;

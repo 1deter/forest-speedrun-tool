@@ -114,9 +114,21 @@ namespace ForestOverlay.Data
         /// none (the author, 2026-12-13: "no summary lines").
         public static readonly bool[] LineDefaults = { false, false, false, false, false, false, false, false, false };
 
-        /// Splits shown at a time (the mock's 8); the backdrop's opacity (62%).
+        /// Splits shown at a time (the mock's 8); the backdrop's opacity (86%: the author's round decision of
+        /// 2026-12-16, ui-pass.md; it was 62% until T-0893).
         public const int DefaultShown = 8;
-        public const float DefaultOpacity = 0.62f;
+        public const float DefaultOpacity = 0.86f;
+        /// The default before T-0893.
+        public const float OldDefaultOpacity = 0.62f;
+
+        /// The saved backdrop, the old default moved to the new one once (the way T-0400 moved the checkpoint
+        /// labels): a value still at 62% was never picked by hand (the config file holds the default it wrote),
+        /// any other value stays. `moved`: the once-flag, set by the caller after the first look.
+        public static float MoveOldOpacity(float saved, bool moved)
+        {
+            if (moved) return saved;
+            return Math.Abs(saved - OldDefaultOpacity) < 0.0005f ? DefaultOpacity : saved;
+        }
 
         /// The finish screen's columns in RunResultsModule's order (split
         /// time, delta, segment time, best segment, saved / lost): split
