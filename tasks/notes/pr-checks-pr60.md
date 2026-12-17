@@ -62,3 +62,39 @@ FastForward 1 reproduces vanilla's place (within 1 mm) and prevVelocity (3.14 vs
 | site 5 (planecrashPos2) shipped | 65 | 14 | 412 | - | 6.5 s |
 | site 5 FastForward 1 | 79 | 12 | 489 | - | 18.9 s |
 FastForward 3 already matches vanilla's trees and place at about +3 s to control; 6 is part way. Site 5: x1 gives 79 trees against 65 shipped, same direction as site 4. Site 8 not run.
+
+## Round 2 (x3 fix, 1f0913bb; forest-tester, 2026-12-17, EXPO off, v0.24.472 Dev run file alone)
+
+Set-up: Slot1 and Slot3 backed up (Slot*.deter-backup-pr60r2, sizes 582010 / 436209, put back unchanged), cfg and categories.txt backed up and restored (one stray `ShowAttempts` true set back to false), uploads off (SendRuns / SendRunAttempts false), CheckAtStartup / RefreshAutomatically false for the session. Local category `any-newgame-test` (`start = newgame`) appended to categories.txt. `parity-drive.py P12a --side tool --site N --category any-newgame-test` (the sampler installed with `parity-side.py sampler install`), vanilla = round 5's `parity-r5/r5` samples (`--side vanilla` only; that folder also holds round 5's old tool samples). Control line of every start: `New game start: ... fast-forward x3`. Per-start fields extracted from the control+35 heavy (census TreeHealth, CullingGridRenderer, mutantAI, greebles.slots), player place and prevVelocity from control+5.
+
+### T-0790 / T-0791 / T-0792, x3, tool vs round 5 vanilla (means)
+
+| site | n T / V | TreeHealth T / V | CullingGridRenderer T / V | mutantAI T / V | greeble slots T / V | place x, z T / V | prevVelocity T / V |
+|---|---|---|---|---|---|---|---|
+| 4 | 10 / 10 | 127 (127-127) / 127 (127-127) | 433 / 433 | 13.3 / 14.4 | 636 (635-637) / 559 (643 in 6, 433 in 4) | 891.728, 349.768 / 891.729, 349.767 | 0.0124 / 0.0136 |
+| 5 | 3 / 2 | 73 (all 73) / 80 (79-81) | 460 / 490 | 13.0 / 14.0 | 498 (all) / 1220 (1198-1242) | 239.745, 851.192 / 239.744, 851.192 | 0.0166 / 0.0149 |
+| 6 | 3 / 2 | 86.3 (83-93) / 85.5 | 408.7 / 427 | 13.3 / 13.0 | 1249 / 1248.5 | 441.306, 643.148 / 441.294, 643.144 | 2.99 / 3.15 |
+| 8 | 3 / 2 | 113 (all) / 178 (174-182) | 262 / 416.5 | 13.3 / 12.0 | 412 (all) / 512 (all) | -245.984, 415.016 / -245.974, 414.992 | 1.20 / 2.42 |
+
+(An earlier x10 run of the same PR: site 4 113 trees, site 5 65.) Verdict: site 4 PASS (trees, culling renderers, place within 1 mm, prevVelocity, mutantAI all on vanilla; 10 of 10); site 6 PASS within noise; site 5 PARTLY (73 vs 80, up from 65 shipped, but x1 gave 79 and the greeble slots sit at 498 against 1220); site 8 FAIL (113 trees vs 178, culling 262 vs 416, slots 412 vs 512, prevVelocity 1.2 vs 2.4: the gap is as large as at any site). x3 is enough for site 4 and 6 only. At site 4 the greeble slot sum is 635-637 on the tool side every time; vanilla is bimodal (643 six times, 433 four times). parity-compare (cmp4.txt, P12a site 4 T 10 v V 10): 0 of the TreeHealth / CullingGridRenderer / mutantAI fields in the exact-diff list; `greebles.visible` V 27 / T 26 (n 10), `greebles.kind.Debris_TorchChunk_Large_High` V 36.2 / T 23 (p 0.0015), `LOD_PickUps` 24.8 / 28.7 (p 0.001); header.load_s V 3.43 / T 2.94.
+Time to control: the plugin's line, `control after 9.5-10.2 s (fast-forward 5.8-6.5 s real)` at sites 4 and 5 (x10 was about 6.5 s, +3 s); the sampler's since-plane clock read 6.3-6.6 s on the tool side.
+A start through the driver: about 70 s each (launch to close). The site 8 drive's first launch timed out once ("timed out after 240 s waiting for the P12a load", the game at the title: F7 did not start the run; the retry gave 3 of 3).
+
+### FastForward 4 and 5 (bridge `set static:ForestOverlay.Game.NewGameStart FastForward n`, `newrun any-newgame-test Normal planecrashPos14`, 1 start each, site 4)
+| rate | TreeHealth | CullingGridRenderer | place x | control |
+|---|---|---|---|---|
+| 4 | 127 | 433 | not read | not captured (log overwritten) |
+| 5 | 127 | 433 | 891.7324 | 7.8 s (ff 4.1 s real, 678 frames) |
+Shot r2-ff5-site4.png. At site 4 alone the trees would allow x5; site 8 stays untested at any rate here (x1 not run for site 8).
+
+### T-0793 P1 and P4, tool (SaveLoadWaitAtFullSpeed ON, run file alone, `--tool-start menu`, Slot 3, hold 60 s, n 3) against vanilla (`parity-side.py vanilla`, same slot, n 3)
+- Log: `Performance: the save load's 0.5 s wait runs at full speed (timeScale 0.1 -> 1)` seen; the switch went back to false (cfg checked) after.
+- P1: exact 23,936 / exact diff 77 / equivalent 1,016 / different 0 / undecided 0 / n too small 495 / unseen 42 / tool only 3 (cmpP1.txt). header.load_s V 8.54 / T 3.78 (p 0.09, n 3).
+- P4: exact 24,190 / exact diff 273 / equivalent 721 / different 0 / undecided 0 / n too small 415 / unseen 6 / tool only 242. The exact diffs are the families of round 3 / 4 (tree_cut_down 2/2 vs 2/0, camera lists, +1 counts: LOD_SmallBush 43 / 57, PickUp 93 / 94). load_s V 8.73 / T 3.03.
+- n 3 a side: a numeric field cannot reach p below 0.1 ("n too small" 495 / 415), so the pass is "no field different, none undecided at n 3"; the exact diffs are a short list to read, not a verdict. No vanilla P1 / P4 samples of rounds 3-4 survive on disk, so vanilla was sampled fresh.
+
+### Smoke
+`e2e.py --smoke` with the -NoPractice deploy failed twice at "savestates idle" (the status has no savestates line when the practice file is not loaded: a set-up fault, not the build). With deploy.ps1's full Dev pair: `e2e: PASS - 2/2 journeys passed` (report tests/e2e/reports/20261217-060600.smoke.md).
+
+### Clean-up
+cfg back to the original (ShowAttempts fixed), categories.txt back, sampler removed, full Dev pair left deployed (what deploy.ps1 restores to), game closed, slots verified identical to their backups then the backups removed, lock freed. The test starts left local run attempts in the plugin's run-reports; not uploaded (sends off).
