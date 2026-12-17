@@ -130,6 +130,7 @@ namespace ForestOverlay.Modules
             if (!ReferenceEquals(s, _edFor))
             {
                 _edFor = s;
+                _editFrame.S.First = 0;   // another spot: the frame starts at its top (T-0825)
                 _edOpen = NoRow;
                 _edFullAt = 0f;
                 _edFull = false;
