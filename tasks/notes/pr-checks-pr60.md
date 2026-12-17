@@ -53,3 +53,12 @@ Run file alone (deploy.ps1 -NoPractice, Dev build, bridge in it), a local catego
 | as shipped (x10) | 891.7375 / 349.7647 | 441.3259 / 643.1508 | 0.001 / 0.0009 |
 | FastForward 1 | 891.729 / 349.7675 | 441.295 / 643.144 | 0.0119 / 3.1379 |
 FastForward 1 reproduces vanilla's place (within 1 mm) and prevVelocity (3.14 vs 3.15 at site 6) at both sites: the offset is the x10 steps. Not tried: ForwardStep variants.
+
+### More set-ups (1 start each, site 4 unless noted)
+| set-up | TreeHealth | mutantAI | CullingGridRenderer | place x | control |
+|---|---|---|---|---|---|
+| FastForward 3 | 127 | 14 | 433 | 891.7284 | 9.5 s (ff 5.8 s real) |
+| FastForward 6 | 122 | 15 | 420 | 891.7361 | 7.3 s (ff 3.7 s real) |
+| site 5 (planecrashPos2) shipped | 65 | 14 | 412 | - | 6.5 s |
+| site 5 FastForward 1 | 79 | 12 | 489 | - | 18.9 s |
+FastForward 3 already matches vanilla's trees and place at about +3 s to control; 6 is part way. Site 5: x1 gives 79 trees against 65 shipped, same direction as site 4. Site 8 not run.
