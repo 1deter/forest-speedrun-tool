@@ -118,8 +118,9 @@ namespace ForestOverlay.Tests
         [Fact]
         public void NoLinesSaysSo()
         {
-            Assert.True(UpdateView.SaysNoNotes(0));
-            Assert.False(UpdateView.SaysNoNotes(3));
+            Assert.True(UpdateView.SaysNoNotes("0.24.468", 0));    // read: none for this version
+            Assert.False(UpdateView.SaysNoNotes("0.24.468", 3));
+            Assert.False(UpdateView.SaysNoNotes(null, 0));         // not read yet (checking, not checked, failed): the left column says why
         }
 
         [Fact]

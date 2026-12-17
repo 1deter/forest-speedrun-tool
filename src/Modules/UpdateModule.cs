@@ -55,8 +55,8 @@ namespace ForestOverlay.Modules
         private bool _gaveUp;
         // The last request was the download (a failure is NOT INSTALLED), not a re-check (NOT CHECKED).
         private bool _lastDownload;
-        // No line to show (the notes say nothing, are not this version's, or never came): one grey line says so.
-        private bool _noNotes = true;   // nothing fetched yet: the line shows from the start
+        // A release was read and has no line for this version: one grey line says so (T-0811).
+        private bool _noNotes;
         private static readonly GUIContent NoNotesText = new GUIContent(UpdateView.NoNotes);
 
         public override void Initialise(ModuleContext ctx)
@@ -235,7 +235,7 @@ namespace ForestOverlay.Modules
             // What the update brings, or what the installed version changed.
             bool apply = UpdateView.NotesApply(_latestShown, installed);
             List<ChangeLine> lines = ChangeLines.Parse(apply ? _notesShown : null);
-            _noNotes = UpdateView.SaysNoNotes(lines.Count);
+            _noNotes = UpdateView.SaysNoNotes(_latestShown, lines.Count);
             _lineTag = new GUIContent[lines.Count];
             _lineText = new GUIContent[lines.Count];
             _lineH = new float[lines.Count];
@@ -639,11 +639,11 @@ namespace ForestOverlay.Modules
             GUI.color = was;
         }
 
-        // The changelog: a grey tag, then the line; it scrolls (the wheel) with a thin bar when long; no lines, the grey NoNotes line.
+        // The changelog: a grey tag, then the line; it scrolls (the wheel) with a thin bar when long; a release read with no line for this version, the grey NoNotes line.
         private void DrawNotes(float x, float w, float h)
         {
             int n = _lineText.Length;
-            if (_noNotes && n == 0) { MenuRows.Text(new Rect(x, 0f, w, 20f), NoNotesText, NoteSize, TextAnchor.MiddleLeft, MenuRows.Grey, false); return; }
+            if (_noNotes) { MenuRows.Text(new Rect(x, 0f, w, 20f), NoNotesText, NoteSize, TextAnchor.MiddleLeft, MenuRows.Grey, false); return; }
             if (n == 0 || w <= TagW + 20f || h <= 0f) return;
             float tw = w - TagW;
             if (_linesForW != w || _linesForK != WinPx.K)

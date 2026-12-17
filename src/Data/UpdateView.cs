@@ -122,17 +122,19 @@ namespace ForestOverlay.Data
             return char.ToUpperInvariant(s[0]) + s.Substring(1);
         }
 
+        /// The right column says NoNotes once a release was read (`latest` known)
+        /// and it has no line for this version - the notes say nothing, or are an
+        /// older release's (a build ahead of the release) - rather than stand empty
+        /// (T-0811; audit 2026-12-17 updates-09). Not read yet (checking, not
+        /// checked, failed): nothing, the left column says why.
+        public static bool SaysNoNotes(string latest, int lineCount)
+        {
+            return latest != null && lineCount == 0;
+        }
+
         /// The changelog shown is the latest release's; it says what this
         /// version changed only when that release is this one or newer (a
         /// Dev build ahead of the release shows none, I-0050).
-        /// The right column says NoNotes whenever it has no line to show - the notes
-        /// say nothing, are for an older version, or were never fetched - rather
-        /// than stand empty (T-0811; audit 2026-12-17 updates-09).
-        public static bool SaysNoNotes(int lineCount)
-        {
-            return lineCount == 0;
-        }
-
         public static bool NotesApply(string latest, string installed)
         {
             return latest != null && ReleaseJson.CompareVersions(latest, installed) >= 0;
