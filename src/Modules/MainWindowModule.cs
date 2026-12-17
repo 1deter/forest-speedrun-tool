@@ -71,6 +71,11 @@ namespace ForestOverlay.Modules
             if (_pauseEntry != null)
             {
                 if (Host != null && Host.ToGameOnClose == null) Host.ToGameOnClose = _pauseEntry.ToGameOnClose;   // T-0809
+                if (Host != null)
+                {
+                    if (Game.PauseMenuEntry.ModeOn == null) Game.PauseMenuEntry.ModeOn = Host.AnyModeOn;   // T-0817
+                    Game.PauseMenuEntry.NoteModes(Host.AnyModeOn());
+                }
                 _pauseEntry.Tick();
             }
             TickMenu();
