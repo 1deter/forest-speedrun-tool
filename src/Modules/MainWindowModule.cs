@@ -454,6 +454,7 @@ namespace ForestOverlay.Modules
             }
 
             List<OverlayModule> tabs = Host.Tabs();
+            PracticeUnderBox(tabs);
             if (tabs.Count == 0)
             {
                 WinPx.Label(new Rect(Pad, 30f, _windowRect.width - Pad * 2f, 40f),

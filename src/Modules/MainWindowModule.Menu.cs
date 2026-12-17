@@ -293,6 +293,7 @@ namespace ForestOverlay.Modules
 
             // --- tabs ---
             List<OverlayModule> tabs = Host.Tabs();
+            PracticeUnderBox(tabs);
             if (tabs.Count == 0)
             {
                 WinPx.Label(new Rect(L, 126f, cw, 40f), "No tabs registered.", MStyle(14, TextAnchor.UpperLeft));

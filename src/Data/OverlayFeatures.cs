@@ -42,6 +42,11 @@
             return w < areaW - 40f ? w : areaW - 40f;
         }
 
+        /// The box's height in mock px for `tickRows` ticked rows (T-0906, measured on the mock at 1920 x 1080:
+        /// 464 for the six ticks): a 1 px edge and 32 of padding, the title line 28 and 14, 44 per row (Spots
+        /// first), 26, the 22 footer line, the padding and the edge.
+        public static float HeightPx(int tickRows) { return 33f + 28f + 14f + 44f * (1 + tickRows) + 26f + 22f + 33f; }
+
         /// The page under the box is drawn, dimmed, on a repaint only (T-0812, mock
         /// T-0712-first-open: the runner sees the tool behind it): no click, wheel or
         /// key event ever reaches it, so the box stays modal.
