@@ -116,6 +116,13 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void NoLinesSaysSo()
+        {
+            Assert.True(UpdateView.SaysNoNotes(0));
+            Assert.False(UpdateView.SaysNoNotes(3));
+        }
+
+        [Fact]
         public void NotesApplyToThisVersionOrNewer()
         {
             Assert.True(UpdateView.NotesApply("0.24.470", "0.24.468"));

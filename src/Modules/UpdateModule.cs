@@ -55,8 +55,8 @@ namespace ForestOverlay.Modules
         private bool _gaveUp;
         // The last request was the download (a failure is NOT INSTALLED), not a re-check (NOT CHECKED).
         private bool _lastDownload;
-        // The notes apply but say nothing: one grey line says so.
-        private bool _noNotes;
+        // No line to show (the notes say nothing, are not this version's, or never came): one grey line says so.
+        private bool _noNotes = true;   // nothing fetched yet: the line shows from the start
         private static readonly GUIContent NoNotesText = new GUIContent(UpdateView.NoNotes);
 
         public override void Initialise(ModuleContext ctx)
@@ -235,7 +235,7 @@ namespace ForestOverlay.Modules
             // What the update brings, or what the installed version changed.
             bool apply = UpdateView.NotesApply(_latestShown, installed);
             List<ChangeLine> lines = ChangeLines.Parse(apply ? _notesShown : null);
-            _noNotes = apply && lines.Count == 0;
+            _noNotes = UpdateView.SaysNoNotes(lines.Count);
             _lineTag = new GUIContent[lines.Count];
             _lineText = new GUIContent[lines.Count];
             _lineH = new float[lines.Count];
@@ -511,7 +511,7 @@ namespace ForestOverlay.Modules
         private float _reasonForW = -1f, _reasonH, _notLoadedForW = -1f, _notLoadedH, _switchErrForW = -1f, _switchErrH;
         private float _boxLinesForW = -1f, _boxLinesH;
 
-        public override float MenuInset { get { return 12; } }
+        // No MenuInset: the tab draws from x 0, so it starts on the title's edge (T-0811).
 
         public override void DrawTab(Rect area)
         {
@@ -639,7 +639,7 @@ namespace ForestOverlay.Modules
             GUI.color = was;
         }
 
-        // The changelog: a grey tag, then the line; it scrolls (the wheel) with a thin bar when long; no notes, nothing.
+        // The changelog: a grey tag, then the line; it scrolls (the wheel) with a thin bar when long; no lines, the grey NoNotes line.
         private void DrawNotes(float x, float w, float h)
         {
             int n = _lineText.Length;
