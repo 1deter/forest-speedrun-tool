@@ -37,12 +37,13 @@ namespace ForestOverlay.Modules
     // while anything was unsaved read as a stuck list (runner maks,
     // v0.23.1: "clicking on the others and nothing is happening").
     // ------------------------------------------------------------------
-    public sealed class PracticeModule : OverlayModule
+    public sealed partial class PracticeModule : OverlayModule
     {
         public override ModuleKind Kind { get { return ModuleKind.Practice; } }
 
         private const float RowHeight = MenuRows.DenseH;   // the kit's list row, 36 px (T-0773)
         private const float DefaultRadius = 3f;
+        private const string FullRunsGroup = "Full runs";
         private const float ListWidth = 318f;   // the mock's 430 px list
 
         public override string Id { get { return "practice"; } }
@@ -415,7 +416,7 @@ namespace ForestOverlay.Modules
             _rows.Clear();
             _entryCount = 0;
 
-            string f = _filter.Length > 0 ? _filter.ToLowerInvariant() : null;
+            bool online = _page == SpotPage.Online;
 
             // Sorted here by category then name, so a single pass emits a
             // header whenever the category changes.
@@ -426,18 +427,22 @@ namespace ForestOverlay.Modules
             string current = null;
             bool collapsed = false;
 
+            // a category's full runs are one group on top (T-0762), then the groups in order
+            for (int pass = 0; pass < 2; pass++)
             for (int i = 0; i < _sorted.Count; i++)
             {
                 Segment e = _sorted[i];
 
-                if (f != null &&
-                    e.Name.ToLowerInvariant().IndexOf(f, StringComparison.Ordinal) < 0 &&
-                    e.Category.ToLowerInvariant().IndexOf(f, StringComparison.Ordinal) < 0)
-                    continue;
+                if (SegmentLibrary.IsCommunity(e) != online) continue;   // LOCAL and ONLINE are two lists
+                bool full = !online && !string.IsNullOrEmpty(e.RunCategory) && IsRunSpot(e);
+                if (full != (pass == 0)) continue;
+                string group = full ? FullRunsGroup : e.Category;
+                // the typed letters in order, in the name or the group (Data/SpotFind)
+                if (!SpotFind.Matches(_filter, e.Name, e.Category)) continue;
 
-                if (current == null || !SegmentLibrary.SameCategory(e.Category, current))
+                if (current == null || !SegmentLibrary.SameCategory(group, current))
                 {
-                    current = SegmentLibrary.CategoryKey(e.Category);
+                    current = SegmentLibrary.CategoryKey(group);
                     collapsed = IsCollapsed(current);
 
                     Row header;
@@ -1211,9 +1216,12 @@ namespace ForestOverlay.Modules
             if (BarAction(ref ax, t, DeleteWord, _selected != null && !SegmentLibrary.IsCommunity(_selected), false)) Delete();
             if (BarAction(ref ax, t, ImportWord, true, _importing)) ToggleImport();
 
-            // --- find: a typed line, no box; a click types, ESC puts it back -----
+            // --- LOCAL / ONLINE over the list (T-0762) -------------------------------
+            DrawPageRow(t + 24f);
+
+            // --- find or create: a typed line, no box; a click types, ESC puts it back ---
             {
-                float fy = t + 26f;
+                float fy = t + 24f + PageRowH;
                 if (!_finding)
                 {
                     Rect fr = new Rect(0f, fy, ListWidth, MenuRows.DenseH);
@@ -1250,11 +1258,23 @@ namespace ForestOverlay.Modules
             // Over the spot panel it is about, wrapped to that panel and as
             // tall as it needs (UiText); the editor starts below it.
             // Start-state messages sit under their own buttons.
-            float listTop = t + 26f + MenuRows.DenseH + 8f;
+            float listTop = t + 24f + PageRowH + MenuRows.DenseH + 8f;
             float statusH = Mathf.Max(22f, UiText.Draw(ListWidth + 14, listTop - 2f, w - ListWidth - 14, _status));
 
             DrawList(new Rect(0, listTop, ListWidth, _tabH - listTop - 4f));
-            DrawEditor(new Rect(ListWidth + 14, listTop + statusH, w - ListWidth - 14, _tabH - listTop - 4f - statusH));
+            Rect right = new Rect(ListWidth + 14, listTop + statusH, w - ListWidth - 14, _tabH - listTop - 4f - statusH);
+            if (_page == SpotPage.Online || _importing || _selected == null || SegmentLibrary.IsCommunity(_selected))
+            {
+                DrawEditor(right);   // the shared spot's page, the import list, or nothing picked
+                return;
+            }
+
+            // Two equal frames with a rule between: TIMES, then EDIT (T-0762; EDIT is the old editor until stage 2).
+            float fx, fw, ex;
+            PracticeLayout.Columns(w, ListWidth, 14f, out fx, out fw, out ex);
+            DrawTimes(new Rect(fx, right.y, fw, right.height), _selected);
+            MenuRows.Fill(new Rect(ex - 7f, right.y, 1f, right.height), MenuRows.Line);
+            DrawEditor(new Rect(ex, right.y, fw, right.height));
         }
 
         // --- the start strip (T-0256) --------------------------------------
@@ -1280,7 +1300,7 @@ namespace ForestOverlay.Modules
 
         private static readonly GUIContent NewWord = new GUIContent("NEW"), DuplicateWord = new GUIContent("DUPLICATE"),
                                             DeleteWord = new GUIContent("DELETE"), ImportWord = new GUIContent("IMPORT");
-        private static readonly GUIContent FindHint = new GUIContent("Find");
+        private static readonly GUIContent FindHint = new GUIContent("Find or create");
         private static readonly GUIContent ClearMark = new GUIContent("\u00d7");
         private static readonly GUIContent ZonesText = new GUIContent("Zones");
         private static readonly GUIContent[] ZoneWords = { new GUIContent("ALL"), new GUIContent("NEXT ONLY"), new GUIContent("OFF") };
@@ -1435,7 +1455,7 @@ namespace ForestOverlay.Modules
                 for (int h = _listFirst - 1; h >= 0; h--) if (_rows[h].IsHeader) { stuck = h; break; }
 
             RowLook k = MenuRows.DenseRow;
-            float goW = MenuRows.ActionWidth(GoWord, k.Value), tagW = MenuRows.ActionWidth(TimedWord, MenuRows.CapSize);
+            float goW = MenuRows.ActionWidth(GoWord, k.Value), tagW = Mathf.Max(60f, MenuRows.ActionWidth(TimedWord, MenuRows.CapSize));
             for (int n = 0; n < vis; n++)
             {
                 int i = n == 0 && stuck >= 0 ? stuck : _listFirst + n;
@@ -1469,7 +1489,14 @@ namespace ForestOverlay.Modules
                 MenuRows.Text(new Rect(cx + 10f, rowY, nw, RowHeight), _rowLabels[i], MenuRows.FitSize(_rowLabels[i], k.Label, nw), TextAnchor.MiddleLeft,
                               isSelected ? MenuRows.Yellow : hot ? MenuRows.Hover : MenuRows.White, false);
                 if (entry.IsTimed)
-                    MenuRows.Text(new Rect(row.xMax - tagW, rowY, tagW, RowHeight), TimedWord, MenuRows.CapSize, TextAnchor.MiddleRight, MenuRows.Grey, true);
+                {
+                    // the best finished time, else the grey TIMED tag
+                    GUIContent best = _page == SpotPage.Local ? BestFor(entry) : null;
+                    if (best != null && best.text.Length > 0)
+                        MenuRows.Text(new Rect(row.xMax - tagW, rowY, tagW, RowHeight), best, 12, TextAnchor.MiddleRight, MenuRows.Grey, false);
+                    else
+                        MenuRows.Text(new Rect(row.xMax - tagW, rowY, tagW, RowHeight), TimedWord, MenuRows.CapSize, TextAnchor.MiddleRight, MenuRows.Grey, true);
+                }
 
                 // A click on the selected row too closes the Import view: an
                 // import selects its spot, so that is the row clicked next
@@ -1496,6 +1523,7 @@ namespace ForestOverlay.Modules
 
             if (_entryCount == 0)
                 UiText.Note(area.x, area.y + 8f, area.width,
+                            _page == SpotPage.Online ? "No shared spots here yet." :
                             _library.All.Count == 0 ? "Nothing yet. Stand somewhere and press NEW (or F6)." : "No spot matches.");
         }
 
@@ -1507,9 +1535,9 @@ namespace ForestOverlay.Modules
             if (_selected == null)
             {
                 WinPx.Label(new Rect(area.x, area.y + 8, area.width, 80),
-                          "Select an entry on the left, or press New.\n\n" +
-                          "Every entry is somewhere you can teleport to.\n" +
-                          "Tick 'Timed segment' to make it a timed run.");
+                          "Pick a spot on the left, or press NEW.\n\n" +
+                          "Every spot is somewhere you can restart from.\n" +
+                          "Tick Timed segment to time it.");
                 return;
             }
 

@@ -1,0 +1,313 @@
+﻿using System;
+using System.Collections.Generic;
+using ForestOverlay.Core;
+using ForestOverlay.Data;
+using UnityEngine;
+
+namespace ForestOverlay.Modules
+{
+    // ------------------------------------------------------------------
+    // The Practice tab, stage 1 of T-0762 (mock docs/mocks/T-0712-practice.html
+    // rev 9; docs/ui-pass.md 8.1): the LOCAL / ONLINE page row over the list, each
+    // timed spot's best time in its row, and the picked spot's TIMES frame - its
+    // splits (BEST, LAST, DELTA against the best before the last attempt) and its
+    // attempts under day bands. The EDIT frame is the old editor for now (stage 2).
+    // Built from the spot's saved attempts (own runs on its current route), read
+    // when the spot is picked and again when its file count changes: nothing is
+    // built per frame.
+    //
+    // Not here yet (no data or a later stage): ALL / KEPT, the ring and the dot
+    // (kept and pinned recordings are not tied to an attempt yet), P and ENTER on
+    // an attempt, folding unfinished attempts into one line.
+    // ------------------------------------------------------------------
+    public sealed partial class PracticeModule
+    {
+        private enum SpotPage { Local, Online }
+        private SpotPage _page = SpotPage.Local;
+        private static readonly GUIContent[] PageWords = { new GUIContent("LOCAL"), new GUIContent("ONLINE") };
+        private const float PageRowH = 30f;
+
+        // --- the best time in a list row -------------------------------------------
+        private sealed class BestEntry
+        {
+            public int Files = -1;
+            public float NextCheck;
+            public readonly GUIContent Text = new GUIContent("");
+        }
+        private readonly Dictionary<string, BestEntry> _best = new Dictionary<string, BestEntry>();
+        private readonly List<Attempt> _scratch = new List<Attempt>();
+        private bool _bestLoadedThisFrame;
+        private int _bestFrame = -1;
+        private const float RecheckSeconds = 3f;
+
+        /// The best finished time of a timed spot ("" with none): the file count is looked at every
+        /// few seconds, the files read only when it changed, one spot per frame.
+        private GUIContent BestFor(Segment s)
+        {
+            if (Time.frameCount != _bestFrame) { _bestFrame = Time.frameCount; _bestLoadedThisFrame = false; }
+            BestEntry e;
+            if (!_best.TryGetValue(s.Id, out e)) { e = new BestEntry(); _best[s.Id] = e; }
+            if (_runs == null || Time.unscaledTime < e.NextCheck || _bestLoadedThisFrame) return e.Text;
+            e.NextCheck = Time.unscaledTime + RecheckSeconds;
+            int n = _attempts.CountFiles(s.Id);
+            if (n == e.Files) return e.Text;
+            _bestLoadedThisFrame = true;
+            e.Files = n;
+            _runs.OwnAttempts(s, _scratch);
+            float best = SpotBest.Best(_scratch);
+            e.Text.text = float.IsNaN(best) ? "" : SplitTable.Time(best, 2);
+            return e.Text;
+        }
+
+        // --- the page row --------------------------------------------------------------
+
+        /// LOCAL / ONLINE as two words at the list's left, the picked one white and underlined in yellow.
+        private void DrawPageRow(float y)
+        {
+            const int Size = MenuRows.ValueSize;
+            float x = 0f;
+            for (int i = 0; i < PageWords.Length; i++)
+            {
+                float aw = MenuRows.ActionWidth(PageWords[i], Size);
+                Rect r = new Rect(x, y, aw, PageRowH);
+                bool on = (int)_page == i;
+                bool hot = !on && MenuRows.Hot(r);
+                MenuRows.Text(r, PageWords[i], Size, TextAnchor.MiddleCenter, on ? MenuRows.White : hot ? MenuRows.Hover : MenuRows.Grey, true);
+                if (on) MenuRows.Fill(new Rect(r.x, y + PageRowH * 0.5f + Size * 0.75f, aw, 2f), MenuRows.Yellow);
+                if (!on && MenuRows.Click(r))
+                {
+                    _page = (SpotPage)i;
+                    _importing = false;
+                    _timesAsk = false;
+                    _listFirst = 0;
+                    RebuildVisible();
+                }
+                x += aw + 18f;
+            }
+        }
+
+        // --- the TIMES frame --------------------------------------------------------------
+        private sealed class SplitLine
+        {
+            public readonly GUIContent Name = new GUIContent(""), Best = new GUIContent(""), Last = new GUIContent(""), Delta = new GUIContent("");
+            public int Ahead;   // delta: -1 faster, 1 slower, 0 none
+        }
+        private sealed class AttemptLine
+        {
+            public bool Band;
+            public bool NewBest, Done;
+            public readonly GUIContent Time = new GUIContent(""), Delta = new GUIContent("");
+        }
+
+        private Segment _timesFor;
+        private int _timesFiles = -1;
+        private float _timesCheckAt;
+        private DateTime _timesDay;
+        private readonly List<Attempt> _timesAttempts = new List<Attempt>();
+        private readonly List<Attempt> _timesBefore = new List<Attempt>();
+        private readonly List<int> _timesOrder = new List<int>();
+        private readonly List<SplitLine> _splitLines = new List<SplitLine>();
+        private int _splitCount;
+        private readonly List<AttemptLine> _attemptLines = new List<AttemptLine>();
+        private int _attemptCount;
+        private readonly GUIContent _timesName = new GUIContent("");
+        private readonly GUIContent _attemptsHead = new GUIContent("ATTEMPTS");
+        private bool _timesAsk;
+        private int _splitFirst, _attemptFirst;
+        private const int SplitBarId = 0x5e80, AttemptBarId = 0x5e81;
+        private const float TableRowH = 24f;
+        private static readonly Color AheadGreen = new Color(0.36f, 0.80f, 0.40f, 1f);
+
+        private static readonly GUIContent ClearWord = new GUIContent("CLEAR TIMES"), YesWord = new GUIContent("YES"), NoWord = new GUIContent("NO");
+        private static readonly GUIContent AskClear = new GUIContent("Delete every time of this spot?");
+        private static readonly GUIContent SplitsHead = new GUIContent("SPLITS");
+        private static readonly GUIContent HeadBest = new GUIContent("BEST"), HeadLast = new GUIContent("LAST"), HeadDelta = new GUIContent("DELTA");
+        private static readonly GUIContent NoTimes = new GUIContent("No times yet. Restart the spot and run it.");
+        private static readonly GUIContent NotTimed = new GUIContent("This spot is not timed. Tick Timed segment on the right to time it.");
+
+        /// Read when the spot changes, its file count changes, or the day does.
+        private void RefreshTimes(Segment s)
+        {
+            bool changed = !ReferenceEquals(s, _timesFor);
+            if (changed) { _timesFor = s; _timesFiles = -1; _timesAsk = false; _splitFirst = 0; _attemptFirst = 0; _timesName.text = s.Name; }
+            else if (!ReferenceEquals(_timesName.text, s.Name)) _timesName.text = s.Name;
+            if (!changed && Time.unscaledTime < _timesCheckAt) return;
+            _timesCheckAt = Time.unscaledTime + 1.5f;
+            int n = s.IsTimed ? _attempts.CountFiles(s.Id) : 0;
+            if (!changed && n == _timesFiles && DateTime.Now.Date == _timesDay) return;
+            _timesFiles = n;
+            BuildTimes(s);
+        }
+
+        private void BuildTimes(Segment s)
+        {
+            DateTime now = DateTime.Now;
+            _timesDay = now.Date;
+            _splitCount = 0;
+            _attemptCount = 0;
+            if (_runs == null || !s.IsTimed) return;
+            _runs.OwnAttempts(s, _timesAttempts);
+            AttemptDays.NewestFirst(_timesAttempts, _timesOrder);
+
+            // the splits: BEST = the best attempt's, LAST = the newest finished one's, DELTA = LAST
+            // against the best that stood before it
+            int rows = s.Checkpoints.Count + 1;
+            int lastIdx = -1;
+            for (int k = 0; k < _timesOrder.Count; k++)
+                if (_timesAttempts[_timesOrder[k]].Completed) { lastIdx = _timesOrder[k]; break; }
+            if (lastIdx >= 0)
+            {
+                _timesBefore.Clear();
+                for (int i = 0; i < _timesAttempts.Count; i++) if (i != lastIdx) _timesBefore.Add(_timesAttempts[i]);
+                SplitStats all = SplitStats.Build(_timesAttempts, s.Checkpoints.Count);
+                SplitStats before = SplitStats.Build(_timesBefore, s.Checkpoints.Count);
+                Attempt last = _timesAttempts[lastIdx];
+                for (int r = 0; r < rows; r++)
+                {
+                    SplitLine line;
+                    if (r < _splitLines.Count) line = _splitLines[r]; else { line = new SplitLine(); _splitLines.Add(line); }
+                    float b = r < all.PbSplits.Length ? all.PbSplits[r] : float.NaN;
+                    float l = SpotBest.SplitAt(last, r, rows);
+                    float prior = before.Completed > 0 && r < before.PbSplits.Length ? before.PbSplits[r] : float.NaN;
+                    line.Name.text = s.SplitName(r);
+                    line.Best.text = SplitTable.Time(b, 2);
+                    line.Last.text = SplitTable.Time(l, 2);
+                    float d = l - prior;
+                    line.Delta.text = SplitTable.Delta(d, 2);
+                    line.Ahead = float.IsNaN(d) ? 0 : d < 0f ? -1 : d > 0f ? 1 : 0;
+                }
+                _splitCount = rows;
+            }
+
+            // the attempts, newest first, a band over each day
+            DateTime day = DateTime.MinValue;
+            bool first = true;
+            for (int k = 0; k < _timesOrder.Count; k++)
+            {
+                Attempt a = _timesAttempts[_timesOrder[k]];
+                DateTime d = AttemptDays.LocalDay(a.RecordedUtc);
+                if (first || d != day)
+                {
+                    first = false;
+                    day = d;
+                    int count = 0;
+                    for (int j = k; j < _timesOrder.Count && AttemptDays.LocalDay(_timesAttempts[_timesOrder[j]].RecordedUtc) == d; j++) count++;
+                    AttemptLine band = NextAttemptLine();
+                    band.Band = true;
+                    band.Time.text = AttemptDays.Band(d, now) + "   " + count;
+                }
+                AttemptLine line = NextAttemptLine();
+                line.Band = false;
+                line.Done = a.Completed;
+                float prev = SpotBest.BestBefore(_timesAttempts, _timesOrder[k]);
+                line.NewBest = a.Completed && (float.IsNaN(prev) || a.Duration < prev);
+                line.Time.text = a.Completed ? SplitTable.Time(a.Duration, 2) : "unfinished";
+                line.Delta.text = a.Completed && !float.IsNaN(prev) ? SplitTable.Delta(a.Duration - prev, 2) : "";
+            }
+        }
+
+        private AttemptLine NextAttemptLine()
+        {
+            AttemptLine l;
+            if (_attemptCount < _attemptLines.Count) l = _attemptLines[_attemptCount];
+            else { l = new AttemptLine(); _attemptLines.Add(l); }
+            _attemptCount++;
+            return l;
+        }
+
+        /// The frame: the spot's name with CLEAR TIMES, the splits table, the attempts under their days.
+        private void DrawTimes(Rect area, Segment s)
+        {
+            RefreshTimes(s);
+            RowLook k = MenuRows.DenseRow;
+            float x = area.x, w = area.width, y = area.y;
+
+            // the name, and CLEAR TIMES (it asks first)
+            if (_timesAsk)
+            {
+                float yw = MenuRows.ActionWidth(YesWord, k.Value), nw = MenuRows.ActionWidth(NoWord, k.Value);
+                MenuRows.Text(new Rect(x, y, w - yw - nw - 30f, k.H), AskClear, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
+                if (MenuRows.Action(new Rect(x + w - yw - nw - 18f, y, yw, k.H), YesWord, k.Value, true, TextAnchor.MiddleRight)) ClearTimesNow(s);
+                if (MenuRows.Action(new Rect(x + w - nw - MenuRows.Inset, y, nw, k.H), NoWord, k.Value, true, TextAnchor.MiddleRight)) _timesAsk = false;
+            }
+            else
+            {
+                float cw = MenuRows.ActionWidth(ClearWord, k.Value);
+                MenuRows.Text(new Rect(x, y, w - cw - 14f, k.H), _timesName, MenuRows.FitSize(_timesName, 17, w - cw - 14f), TextAnchor.MiddleLeft, MenuRows.White, false);
+                if (MenuRows.Action(new Rect(x + w - cw - MenuRows.Inset, y, cw, k.H), ClearWord, k.Value, s.IsTimed && _attemptCount > 0, TextAnchor.MiddleRight)) _timesAsk = true;
+            }
+            y += k.H + 6f;
+
+            if (!s.IsTimed) { UiText.Note(x, y + 4f, w, NotTimed); return; }
+            if (_attemptCount == 0) { UiText.Note(x, y + 4f, w, NoTimes); return; }
+
+            // the splits table: name, then BEST LAST DELTA at fixed columns
+            MenuRows.PaintBand(new Rect(x, y, w, MenuRows.BandH), SplitsHead, -1, false);
+            y += MenuRows.BandH;
+            const float ColW = 64f;
+            float dx = x + w - MenuRows.BandPad - ColW, lx = dx - ColW, bx = lx - ColW;
+            MenuRows.Text(new Rect(bx, y, ColW, TableRowH), HeadBest, MenuRows.CapSize, TextAnchor.MiddleRight, MenuRows.Grey, true);
+            MenuRows.Text(new Rect(lx, y, ColW, TableRowH), HeadLast, MenuRows.CapSize, TextAnchor.MiddleRight, MenuRows.Grey, true);
+            MenuRows.Text(new Rect(dx, y, ColW, TableRowH), HeadDelta, MenuRows.CapSize, TextAnchor.MiddleRight, MenuRows.Grey, true);
+            y += TableRowH;
+            if (_splitCount > 0)
+            {
+                int vis = Mathf.Max(1, Mathf.Min(_splitCount, (int)((area.yMax - y) * 0.4f / TableRowH)));
+                bool scrolls = _splitCount > vis;
+                _splitFirst = RowScroll.Clamp(_splitFirst, _splitCount, vis);
+                if (scrolls)
+                    _splitFirst = FlatBar.Draw(SplitBarId, new Rect(area.xMax - FlatBar.Width, y, FlatBar.Width, vis * TableRowH),
+                                               new Rect(x, y, w, vis * TableRowH), _splitCount, vis, _splitFirst);
+                float shift = scrolls ? FlatBar.Width + 6f : 0f;
+                for (int n = 0; n < vis && _splitFirst + n < _splitCount; n++)
+                {
+                    SplitLine line = _splitLines[_splitFirst + n];
+                    float ry = y + n * TableRowH;
+                    MenuRows.RowLine(x, ry, w - shift);
+                    MenuRows.Text(new Rect(x + 10f, ry, bx - x - 18f - shift, TableRowH), line.Name, MenuRows.FitSize(line.Name, 13, bx - x - 18f - shift), TextAnchor.MiddleLeft, MenuRows.White, false);
+                    MenuRows.Text(new Rect(bx - shift, ry, ColW, TableRowH), line.Best, 12, TextAnchor.MiddleRight, MenuRows.White, false);
+                    MenuRows.Text(new Rect(lx - shift, ry, ColW, TableRowH), line.Last, 12, TextAnchor.MiddleRight, MenuRows.White, false);
+                    MenuRows.Text(new Rect(dx - shift, ry, ColW, TableRowH), line.Delta, 12, TextAnchor.MiddleRight,
+                                  line.Ahead < 0 ? AheadGreen : line.Ahead > 0 ? MenuRows.Red : MenuRows.Grey, false);
+                }
+                y += vis * TableRowH + 8f;
+            }
+
+            // the attempts under day bands, whole rows, the wheel one row a step
+            MenuRows.PaintBand(new Rect(x, y, w, MenuRows.BandH), _attemptsHead, -1, false);
+            y += MenuRows.BandH;
+            int avis = Mathf.Max(1, (int)((area.yMax - y) / k.H));
+            bool ascroll = _attemptCount > avis;
+            _attemptFirst = RowScroll.Clamp(_attemptFirst, _attemptCount, avis);
+            if (ascroll)
+                _attemptFirst = FlatBar.Draw(AttemptBarId, new Rect(area.xMax - FlatBar.Width, y, FlatBar.Width, avis * k.H),
+                                             new Rect(x, y, w, avis * k.H), _attemptCount, avis, _attemptFirst);
+            float aw = w - (ascroll ? FlatBar.Width + 6f : 0f);
+            for (int n = 0; n < avis && _attemptFirst + n < _attemptCount; n++)
+            {
+                AttemptLine line = _attemptLines[_attemptFirst + n];
+                float ry = y + n * k.H;
+                if (line.Band)
+                {
+                    MenuRows.PaintBand(new Rect(x, ry + MenuRows.DenseGap * 0.5f, aw, k.H - MenuRows.DenseGap * 0.5f), line.Time, -1, false);
+                    continue;
+                }
+                MenuRows.RowLine(x, ry, aw);
+                MenuRows.Text(new Rect(x + 10f, ry, aw * 0.5f, k.H), line.Time, k.Label, TextAnchor.MiddleLeft,
+                              !line.Done ? MenuRows.Grey : line.NewBest ? MenuRows.Yellow : MenuRows.White, false);
+                if (line.Delta.text.Length > 0)
+                    MenuRows.Text(new Rect(x + aw * 0.5f, ry, aw * 0.5f - MenuRows.BandPad, k.H), line.Delta, 12, TextAnchor.MiddleRight, MenuRows.Grey, false);
+            }
+        }
+
+        private void ClearTimesNow(Segment s)
+        {
+            _timesAsk = false;
+            int n = _runs != null ? _runs.ClearSavedTimes(s) : 0;
+            _timesFiles = -1;
+            _best.Remove(s.Id);
+            Ctx.Log.LogInfo("Practice: cleared the times of '" + s.Id + "' (" + n + " file(s) removed).");
+            _status = "Times cleared.";
+        }
+    }
+}

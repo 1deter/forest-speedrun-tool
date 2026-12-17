@@ -23,7 +23,7 @@
     <PracticeSources Include="$(RepoRoot)src/Practice/**/*.cs" />
 
     <!-- Practice modules (docs/decisions.md *Module kinds*). -->
-    <PracticeSources Include="$(RepoRoot)src/Modules/PracticeModule.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Modules/PracticeModule*.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/SavestateModule.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/PracticeRunModule*.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/DeathModule.cs" />

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using BepInEx.Configuration;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
@@ -357,6 +357,31 @@ namespace ForestOverlay.Modules
             PracticeGolds.ApplyUnfinished(st, _timer.Store.LoadUnfinished(s.Id), route);
             int started = Mathf.Max(_timer.Store.Started(s.Id), mine.Count);
             return BridgeSetup.GoldsText(s, st, started, mine.Count);
+        }
+
+        /// The spot's own saved runs on its current route, oldest file first (what arming loads);
+        /// `into` is cleared first. The Practice tab's TIMES frame and its best times read it.
+        public void OwnAttempts(Segment s, List<Attempt> into)
+        {
+            into.Clear();
+            if (s == null || !s.IsTimed) return;
+            string route = s.RouteFingerprint();
+            List<Attempt> all = _timer.Store.LoadAll(s.Id);
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (all[i].Route.Length > 0 && all[i].Route != route) continue;
+                if (_timer.IsOwnRunner(all[i].RunnerId)) into.Add(all[i]);
+            }
+        }
+
+        /// CLEAR TIMES (asked first by the Practice tab): the spot's saved runs deleted, and its
+        /// loaded times with them when it is the armed one. Returns the files removed.
+        public int ClearSavedTimes(Segment s)
+        {
+            if (s == null) return 0;
+            int n = _timer.Store.DeleteFolder(s.Id);
+            if (_timer.Segment != null && _timer.Segment.Id == s.Id) { ClearTimes(); _timer.Status = "times cleared"; }
+            return n;
         }
 
         /// The spot's saved runs folder removed; the files that went, -1 on a failure.

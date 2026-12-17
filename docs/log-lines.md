@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-283 prefixes from 1299 log calls.
+283 prefixes from 1300 log calls.
 
 ## `ActionRecorder`
 
@@ -1671,8 +1671,9 @@ Written by PlayerStateReader.cs; info.
 ## `Practice`
 
 Meaning: Practice spots: imported, renamed for a duplicate id, a file not importable, or edits autosaved to the spot file (T-0217; the names are the entries written).
-Written by PracticeModule.cs; info / warning.
+Written by PracticeModule.Times.cs, PracticeModule.cs; info / warning.
 
+- info `Practice: cleared the times of '<s.Id>' (<n> file(s) removed).`
 - info `Practice: '<s.Id>' keep loaded <..>.`
 - info `Practice: '<s.Name>' had the id '<old>' of another entry - now '<s.Id>'.`
 - info `Practice: <..> '<incoming.Id>' from <..> (<what>).`
