@@ -277,7 +277,7 @@ namespace ForestOverlay.Modules
         }
 
         // The row's height and its distance from the bottom (lifted over a picked element, T-0862), in window units:
-        // the list stops above it wherever it sits (forest-ux I-0260).
+        // the list stops above it wherever it sits (forest-ux I-0266).
         private float EditKeyRowH() { KeyRow k = EditKeys(); k.Measure(); return (k.Height + EditKeysBottom(k)) / _f; }
 
         private float EditKeysBottom(KeyRow k)
