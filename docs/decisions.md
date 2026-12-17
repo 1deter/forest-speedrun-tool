@@ -320,7 +320,7 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   legacy `locations/*.txt` import stay.
 - **Settings' long lists are grouped; developer keys live in the
   Developer tab** (author, 2026-10-09, T-0263 answer (c)): Settings > Keys
-  and Settings > HUD's values sit under short headings, and the
+  and Settings > HUD's values sit under short headings (the values' headings went with the accepted Edit HUD mock: plain rows, T-0806), and the
   developer-only keys (dumps, type explorer, TAS, QA) are rebound in the
   Developer tab's *Keys* fold, not in the runner's list. Groups by hotkey
   id in `Data/KeyGroups` (an unknown id shows under *Other*, never

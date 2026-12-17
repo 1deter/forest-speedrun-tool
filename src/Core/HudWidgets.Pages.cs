@@ -353,8 +353,7 @@ namespace ForestOverlay.Core
             {
                 HudLine l = HudLines.All[i];
                 if (l.Locked || !HudLines.Offered(i)) continue;   // Dev-only lines in a Release build (T-0557)
-                string heading = HudLines.HeadingAt(i);
-                if (heading != null) EditRows.Heading(ref y, w, HeadingContent(heading));
+                // plain rows, no group bands (T-0806, mock T-0712-edithud VALUES)
                 bool shown = settings.Shows(i);
                 bool ticked;
                 float rowY = y;
@@ -388,19 +387,6 @@ namespace ForestOverlay.Core
                 if (_log != null) _log.LogInfo("Edit HUD: text size " + (settings.TextSize <= 0 ? "auto" : settings.TextSize + " px") + ".");
             }
             return y;
-        }
-
-        private readonly Dictionary<string, GUIContent> _headings = new Dictionary<string, GUIContent>();
-
-        private GUIContent HeadingContent(string heading)
-        {
-            GUIContent c;
-            if (!_headings.TryGetValue(heading, out c))
-            {
-                c = new GUIContent(heading.ToUpperInvariant());
-                _headings[heading] = c;
-            }
-            return c;
         }
 
         private float DrawValue(float y, float w, HudSettings settings, ModuleHost host)

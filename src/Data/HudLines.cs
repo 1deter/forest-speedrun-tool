@@ -212,19 +212,16 @@ namespace ForestOverlay.Data
             new[] { "ShowAttempts", "Attempts " },
         };
 
-        /// Settings > HUD's value list under short headings (T-0263): the
-        /// line each group starts at (by Name, so a reorder cannot shift
-        /// them) and its heading (proposed words, tasks/notes/T-0263.md).
-        private static readonly string[] GroupFirst =
-            { "Update check", "Speed", "Items carried", "Freecam", "Current spot", "Run timer" };   // the title has no row (T-0782)
-        private static readonly string[] GroupHeadings =
-            { "Overlay", "Movement", "Inventory and 100%", "Tools", "Practice", "Runs" };
+        /// Lines listed only in the Dev build (T-0557): the trajectory preview
+        /// and the dumps are Dev-only since T-0472 (a Release build would list
+        /// them and they would never draw); the update check and the freecam
+        /// say what the Updates notice and the mode's own title already say
+        /// (T-0806, mock T-0712-edithud VALUES: the runner's values only).
+        private static readonly string[] DevOnlyKeys = { "ShowUpdate", "ShowFreecam", "ShowTrajectory", "ShowBoostPreview", "ShowDumps" };
 
-        /// Lines written only by Dev-build code (T-0557): the trajectory
-        /// preview and the dumps are Dev-only since T-0472, so a Release
-        /// build would list them and they would never draw. None is a
-        /// group's first line, so the headings stay.
-        private static readonly string[] DevOnlyKeys = { "ShowTrajectory", "ShowBoostPreview", "ShowDumps" };
+        /// Lines drawn but never listed as a value (T-0806): the player hold
+        /// warning is a warning that comes and goes, not a value to place.
+        private static readonly string[] NeverListedKeys = { "ShowLockWarning" };
 
         /// This build has the dev tooling (`-c Dev` defines DEV).
 #if DEV
@@ -240,8 +237,10 @@ namespace ForestOverlay.Data
             if (index < 0 || index >= All.Length) return false;
             if (IsItemSlot(index)) return false;   // a tracked item has its own rows (Edit HUD > Values)
             if (IsTitle(index)) return false;      // a fixed element: no tick hides it (T-0782)
-            if (devBuild) return true;
             string key = All[index].ConfigKey;
+            for (int k = 0; k < NeverListedKeys.Length; k++)
+                if (string.Equals(NeverListedKeys[k], key, StringComparison.Ordinal)) return false;
+            if (devBuild) return true;
             for (int k = 0; k < DevOnlyKeys.Length; k++)
                 if (string.Equals(DevOnlyKeys[k], key, StringComparison.Ordinal)) return false;
             return true;
@@ -262,16 +261,6 @@ namespace ForestOverlay.Data
         public static bool Offered(int index)
         {
             return Offered(index, DevBuild);
-        }
-
-        /// The heading drawn above line `index`, or null (not a group's first line).
-        public static string HeadingAt(int index)
-        {
-            if (index < 0 || index >= All.Length) return null;
-            string name = All[index].Name;
-            for (int g = 0; g < GroupFirst.Length; g++)
-                if (string.Equals(GroupFirst[g], name, StringComparison.Ordinal)) return GroupHeadings[g];
-            return null;
         }
 
         /// The line's description with the runner's key in it: `keyName` is
