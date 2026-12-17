@@ -57,6 +57,49 @@ namespace ForestOverlay.Data
         public const float BlockGap = 30f, ColGap = 20f, RowPx = 2.1f, LinePad = 5f, CountGap = 8f, MinSub = 40f;
         public const string Ellipsis = "…";
 
+        // The tab's own pitch (T-0892; mock T-0712-lists, the #body rules, measured with the mock's fonts at
+        // 1920 x 1080): an item row 19 px (the held panel keeps its 21: RowPx), a group's band 22 px with 2 under
+        // it and 7 after the group, a block's head 28 px (the title line 22 incl. its rule, 6 under). The lines'
+        // Cost units stay the layout's; the tab draws a unit TabRowPx high (an item is exactly 19 px, a group's
+        // 16 units 30.4 px = its 24 px head and the 7 px gap, drawn above its band), and its head 28 px.
+        public const float TabRowPx = 1.9f, TabHeadPx = 28f, TabBandPx = 22f, TabItemPx = 19f, TabGroupHeadPx = 24f;
+        /// A group's gap above its band in the tab: the line's cost less its head (6.4 px, the mock's 7).
+        public const float TabGroupLead = GroupCost * TabRowPx - TabGroupHeadPx;
+        /// What the block head's cost units over-count against the 28 px drawn.
+        public const float TabHeadSave = BlockHeadCost * TabRowPx - TabHeadPx;
+
+        /// The height MakePlan takes for the tab's room `hMock` (mock px): the plan counts RowPx units, the tab
+        /// draws TabRowPx ones under a shorter head, so the cap is what the room holds at the tab's pitch.
+        public static float TabRoom(float hMock)
+        {
+            return (hMock + TabHeadSave) / TabRowPx * RowPx;
+        }
+
+        /// Block `index`'s top in the tab, mock px below the body's top: under the block before it (18 px, the
+        /// mock's gap) when it is stacked, else 0.
+        public static float TabBlockTop(HundredView v, int index)
+        {
+            HundredBlockView blk = v.Blocks[index];
+            if (!blk.StackBelow || index == 0) return 0f;
+            return TabBlockTop(v, index - 1) + TabBlockHeight(v.Blocks[index - 1]) + 18f;
+        }
+
+        /// A block's height in the tab, mock px: the head and its tallest column.
+        public static float TabBlockHeight(HundredBlockView blk)
+        {
+            int tall = blk.Cost - blk.Top - BlockHeadCost;
+            return TabHeadPx + tall * TabRowPx;
+        }
+
+        /// What the tab needs below the body's top, mock px at scale 1 (the view's Scale and m go over it).
+        public static float TabNeed(HundredView v)
+        {
+            float need = 0f;
+            for (int b = 0; b < v.Blocks.Count; b++)
+                need = Math.Max(need, TabBlockTop(v, b) + TabBlockHeight(v.Blocks[b]));
+            return need;
+        }
+
         /// The font's size in mock pixels at an item text size.
         public static int FontPx(HundredFont font, int size)
         {

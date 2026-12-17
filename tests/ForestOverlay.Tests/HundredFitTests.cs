@@ -88,6 +88,37 @@ namespace ForestOverlay.Tests
             }
         }
 
+        // The tab's pitch is the mock's (T-0892, T-0712-lists #body rules, measured at 1920 x 1080): an item 19 px,
+        // a group's head 24 px under a 7 px gap, a block's head 28 px.
+        [Fact]
+        public void TheTabDrawsTheMocksPitch()
+        {
+            Assert.Equal(19f, HundredLayout.ItemCost * HundredLayout.TabRowPx, 3);
+            Assert.Equal(19f, HundredLayout.TabItemPx, 3);
+            Assert.InRange(HundredLayout.GroupCost * HundredLayout.TabRowPx, 30f, 31f);   // 24 head + 7 gap (30.4)
+            Assert.InRange(HundredLayout.TabGroupLead, 6f, 7f);
+            // one block, a group of 3 and one of 2: 28 head + (16 + 30 + 16 + 20) units * 1.9
+            HundredBlock b = new HundredBlock { Name = "B" };
+            b.Groups.Add(Group("a", 3, "x", 0)); b.Groups.Add(Group("b", 2, "y", 0));
+            HundredView v = HundredLayout.Build(new List<HundredBlock> { b }, HundredMode.All, 1000);
+            Assert.Single(v.Blocks);
+            float want = HundredLayout.TabHeadPx + (16 + 30 + 16 + 20) * HundredLayout.TabRowPx;
+            Assert.Equal(want, HundredLayout.TabNeed(v), 2);
+            // the plan counts a room taller by what the head's units over-count, at the tab's pitch
+            Assert.Equal((770f + HundredLayout.TabHeadSave) / HundredLayout.TabRowPx * HundredLayout.RowPx, HundredLayout.TabRoom(770f), 2);
+        }
+
+        [Fact]
+        public void AStackedBlockSitsEighteenPxUnderTheOneAbove()
+        {
+            HundredBlock a = new HundredBlock { Name = "A" }; a.Groups.Add(Group("a", 4, "x", 0));
+            HundredBlock c = new HundredBlock { Name = "C", StackBelow = true }; c.Groups.Add(Group("", 2, "y", 0));
+            HundredView v = HundredLayout.Build(new List<HundredBlock> { a, c }, HundredMode.All, 1000);
+            Assert.Equal(2, v.Blocks.Count);
+            Assert.True(v.Blocks[1].StackBelow);
+            Assert.Equal(HundredLayout.TabBlockHeight(v.Blocks[0]) + 18f, HundredLayout.TabBlockTop(v, 1), 2);
+        }
+
         [Theory]
         [MemberData(nameof(Screens))]
         public void Plan_EveryBlockFitsTheBody_AndSlotsDoNotOverlap(float width, float height)
