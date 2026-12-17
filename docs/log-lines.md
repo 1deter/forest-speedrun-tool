@@ -2964,7 +2964,7 @@ Written by CommunityModule.Detail.cs, CommunityModule.Website.cs; info / warning
 - info `Website spots: <list.Count> listed.`
 - warning `Website spots: asked for '<entry.Spot.Id>', got '<bundle.Segment.Id>'.`
 - warning `Website spots: list: <why>.`
-- info `Website spots: own '<entry.Spot.Id>' differs from the website's - Replace? offered.`
+- info `Website spots: own '<entry.Spot.Id>' differs from the website's - Replace? asked.`
 - info `Website spots: own '<entry.Spot.Id>' is the same as the website's.`
 - info `Website spots: own '<incoming.Id>' <..>.`
 - info `Website spots: removed '<entry.Spot.Id>'.`

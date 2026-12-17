@@ -55,7 +55,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent DownloadedTag = new GUIContent("DOWNLOADED");
         private static readonly GUIContent EnterCap = new GUIContent("ENTER");
         private static readonly GUIContent WordDownload = new GUIContent("DOWNLOAD"), WordUpdate = new GUIContent("UPDATE"),
-                                           WordReplace = new GUIContent("REPLACE"), WordRestart = new GUIContent("RESTART");
+                                           WordRestart = new GUIContent("RESTART");
         private static readonly GUIContent PickOnline = new GUIContent("Pick a shared spot on the left to see its top times.");
         private static readonly GUIContent OnlineOff = new GUIContent("Online is off (Overlay features). Switch it on to see the shared spots.");
         private static readonly GUIContent NoTimesOnline = new GUIContent("No times on the website for this spot yet.");
@@ -339,11 +339,11 @@ namespace ForestOverlay.Modules
         // --- the actions --------------------------------------------------------------------------
         private OnlineAction OnlineActionFor(CommunityModule.WebEntry e)
         {
-            return OnlineSpots.ActionFor(e.Added, e.Mine, SiteSpots.IsOwner(e.Spot, _onOwnId), e.Armed);
+            return OnlineSpots.ActionFor(e.Added, e.Mine, SiteSpots.IsOwner(e.Spot, _onOwnId));
         }
 
-        /// ENTER on the picked shared spot: the existing download (a first ENTER on an own spot that
-        /// differs from the website's fetches it; the second one, within 3 s, replaces).
+        /// ENTER on the picked shared spot: the existing download (on an own spot that differs
+        /// from the website's the fetch ends in the confirm box, AskReplaceOwn).
         private void OnlineEnter()
         {
             CommunityModule.WebEntry e = OnlineEntry(_onId);
@@ -355,6 +355,12 @@ namespace ForestOverlay.Modules
             }
             Ctx.Log.LogInfo("Practice: ONLINE - " + OnlineActionFor(e) + " '" + e.Spot.Id + "'.");
             _community.WebAdd(e);
+        }
+
+        /// The website's copy of the runner's own spot differs: ask in the shared box (T-0827).
+        public void AskReplaceOwn(System.Action yes)
+        {
+            Ask("Replace your spot?", "Takes the website's checkpoints; your start state and attempts stay.", "Replace", yes);
         }
 
         private void AskRemoveCopy(CommunityModule.WebEntry e)
@@ -387,7 +393,7 @@ namespace ForestOverlay.Modules
                 if (e == null) return;
                 OnlineAction a = OnlineActionFor(e);
                 bool can = Live && !_community.WebBusy && a != OnlineAction.None;
-                GUIContent word = a == OnlineAction.Replace ? WordReplace : a == OnlineAction.Update || a == OnlineAction.None ? WordUpdate : WordDownload;
+                GUIContent word = a == OnlineAction.Update || a == OnlineAction.None ? WordUpdate : WordDownload;
                 if (a != OnlineAction.None && FooterAction(ref right, cy, EnterCap, null, word, can)) OnlineEnter();
                 Segment copy = OnlineCopy(e.Spot.Id);
                 if (copy != null && FooterAction(ref right, cy, null, "practice.goToSpot", WordRestart, live && copy.HasSpawn)) Restart(copy, null, RestartFrom.Strip);

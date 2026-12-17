@@ -15,8 +15,6 @@ namespace ForestOverlay.Data
         Download,
         /// A read-only copy is here (or the runner's own spot has a website copy): ENTER UPDATE.
         Update,
-        /// The website's copy differs from the runner's own and waits for a second ENTER: ENTER REPLACE.
-        Replace,
         /// The id is in the runner's own list and is not theirs on the site: nothing to take.
         None,
     }
@@ -24,11 +22,9 @@ namespace ForestOverlay.Data
     public static class OnlineSpots
     {
         /// What ENTER does on a shared spot. `added`: a read-only copy is in website.txt; `mine`: the id is
-        /// in the runner's own list; `owner`: the site's spot is the runner's own; `armed`: the website's
-        /// copy of an own spot was fetched and waits for the second click.
-        public static OnlineAction ActionFor(bool added, bool mine, bool owner, bool armed)
+        /// in the runner's own list; `owner`: the site's spot is the runner's own.
+        public static OnlineAction ActionFor(bool added, bool mine, bool owner)
         {
-            if (armed) return OnlineAction.Replace;
             if (mine) return owner ? OnlineAction.Update : OnlineAction.None;
             return added ? OnlineAction.Update : OnlineAction.Download;
         }

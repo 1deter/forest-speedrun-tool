@@ -34,10 +34,6 @@ namespace ForestOverlay.Modules
             public readonly GUIContent Title = new GUIContent(""), BestText = new GUIContent("");
             /// The answer to the last click on this row, shown under it.
             public readonly GUIContent Message = new GUIContent("");
-            /// The website's copy fetched by a first click, while Replace? waits.
-            public SegmentBundle Fetched;
-            public float ArmedUntil;
-            public bool Armed { get { return Fetched != null && Time.unscaledTime <= ArmedUntil; } }
         }
 
         public readonly List<WebEntry> WebSpots = new List<WebEntry>();
@@ -157,14 +153,6 @@ namespace ForestOverlay.Modules
                 Say(entry, "'" + entry.Spot.Name + "' is already in the local list.");
                 return;
             }
-            if (mine != null && entry.Armed)
-            {
-                SegmentBundle fetched = entry.Fetched;
-                entry.Fetched = null;
-                TakeOwn(entry, fetched, mine);
-                return;
-            }
-            entry.Fetched = null;
             WebBusy = true;
             Say(entry, "Fetching '" + entry.Spot.Name + "'...");
             Ctx.Runner.StartCoroutine(WebAddRoutine(entry, SiteSpots.FileUrl(site, entry.Spot.Id), owner));
@@ -224,7 +212,7 @@ namespace ForestOverlay.Modules
 
         /// The website's copy of the runner's own spot arrived: back into
         /// their list when it is not there; when it is, the same says so and
-        /// a different one waits for a second click (Replace?).
+        /// a different one is asked about in the shared confirm box (T-0827).
         private void OwnArrived(WebEntry entry, SegmentBundle bundle)
         {
             PracticeModule practice = Host.Find<PracticeModule>();
@@ -239,11 +227,16 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogInfo("Website spots: own '" + entry.Spot.Id + "' is the same as the website's.");
                 return;
             }
-            entry.Fetched = bundle;
-            entry.ArmedUntil = Time.unscaledTime + 3f;
-            Say(entry, "The website's '" + bundle.Segment.Name + "' differs from the local one. Click Replace? within 3 s to take " +
-                       "the website's (the start state and recorded attempts stay).");
-            Ctx.Log.LogInfo("Website spots: own '" + entry.Spot.Id + "' differs from the website's - Replace? offered.");
+            Say(entry, "Your '" + mine.Name + "' differs from the website's.");
+            Ctx.Log.LogInfo("Website spots: own '" + entry.Spot.Id + "' differs from the website's - Replace? asked.");
+            SegmentBundle fetched = bundle;
+            WebEntry ask = entry;
+            practice.AskReplaceOwn(delegate
+            {
+                PracticeModule p = Host.Find<PracticeModule>();
+                Segment now = p != null ? p.OwnById(ask.Spot.Id) : null;
+                if (now != null) TakeOwn(ask, fetched, now);
+            });
         }
 
         /// The website's copy into the runner's own list, same id: `mine`

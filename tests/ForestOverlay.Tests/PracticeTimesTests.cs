@@ -195,11 +195,10 @@ namespace ForestOverlay.Tests
         [Fact]
         public void OnlineActionFollowsWhatIsHere()
         {
-            Assert.Equal(OnlineAction.Download, OnlineSpots.ActionFor(false, false, false, false));
-            Assert.Equal(OnlineAction.Update, OnlineSpots.ActionFor(true, false, false, false));   // a read-only copy is here
-            Assert.Equal(OnlineAction.None, OnlineSpots.ActionFor(false, true, false, false));     // another runner's id in the own list
-            Assert.Equal(OnlineAction.Update, OnlineSpots.ActionFor(false, true, true, false));    // the runner's own spot
-            Assert.Equal(OnlineAction.Replace, OnlineSpots.ActionFor(false, true, true, true));    // fetched, waits for the second ENTER
+            Assert.Equal(OnlineAction.Download, OnlineSpots.ActionFor(false, false, false));
+            Assert.Equal(OnlineAction.Update, OnlineSpots.ActionFor(true, false, false));   // a read-only copy is here
+            Assert.Equal(OnlineAction.None, OnlineSpots.ActionFor(false, true, false));     // another runner's id in the own list
+            Assert.Equal(OnlineAction.Update, OnlineSpots.ActionFor(false, true, true));    // the runner's own spot
         }
 
         [Fact]

@@ -295,8 +295,8 @@ concept before changing its feature. Where the code lives:
   runner id; T-0265) goes into their own list instead - editable, same
   id, its uploads change the site's copy - with the website's start
   state (`Website spots: own '<id>' added back, ...`). One already in
-  their list: the same says so; a different one is replaced on a second
-  click (*Replace?*, 3 s), keeping the runner's start state and attempts
+  their list: the same says so; a different one asks *Replace your spot?* in the shared
+  confirm box (T-0827), keeping the runner's start state and attempts
   (T-0218). Each row's answer shows under it. Practice's **Delete** is
   local only (the site copy stays until *Delete from the website*); the
   old retry queue `uploads/deletes.txt` (v0.24.248-267) is removed once at
