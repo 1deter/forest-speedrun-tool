@@ -41,6 +41,12 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TextExperimental = new GUIContent("Experimental");
         private static readonly GUIContent TipExperimental = new GUIContent(
             "Off by default; each one changes what the game does. The trajectory preview and the gameplay-altering performance switches.");
+        private static readonly GUIContent TextPerf = new GUIContent("Performance fixes");
+        private static readonly GUIContent TipPerf = new GUIContent(
+            "The performance fixes' switches, off Settings since T-0807 (decisions.md *No Performance page*).");
+        private static readonly GUIContent TextLoads = new GUIContent("Load fixes");
+        private static readonly GUIContent TipLoads = new GUIContent(
+            "What each load leaves behind: the leaked threads, stale subscribers and path pool switches (T-0807).");
         private static readonly GUIContent TextTas = new GUIContent("TAS (experimental)");
         private static readonly GUIContent TextCensus = new GUIContent("Memory census");
         private static readonly GUIContent TipCensus = new GUIContent(
@@ -61,6 +67,7 @@ namespace ForestOverlay.Modules
         private TasModule _tas;
         private SavestateModule _savestates;
         private CollectiblesModule _collectibles;
+        private GameFixesModule _fixes;
         private bool _found;
 
         private Vector2 _scroll;
@@ -87,6 +94,7 @@ namespace ForestOverlay.Modules
                 _collectibles = Host.Find<CollectiblesModule>();
                 _settings = Host.Find<SettingsModule>();
                 _deaths = Host.Find<DeathReloadModule>();
+                _fixes = Host.Find<GameFixesModule>();
                 _found = true;
             }
 
@@ -117,6 +125,13 @@ namespace ForestOverlay.Modules
 
             if (_views != null && UiKit.Section(0f, ref y, w, "dev.experimental", TextExperimental, null, TipExperimental, false))
                 y = _views.DrawExperimental(y, w);
+
+            // The Performance and Loads pages' switches (T-0807: no such pages for runners)
+            SettingsPart perf = Ctx.SettingsParts.Get("settings.perf");
+            if (perf != null && UiKit.Section(0f, ref y, w, "dev.perf", TextPerf, null, TipPerf, false))
+                y = perf(y, w) + 6f;
+            if (_fixes != null && UiKit.Section(0f, ref y, w, "dev.loads", TextLoads, null, TipLoads, false))
+                y = _fixes.DrawOptions(0f, y, w, true) + 6f;
 
             if (_tas != null && UiKit.Section(0f, ref y, w, "dev.tas", TextTas, false))
                 y = _tas.DrawSection(y, w) + 4f;

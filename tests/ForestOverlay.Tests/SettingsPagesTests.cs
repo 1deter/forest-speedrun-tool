@@ -206,6 +206,13 @@ namespace ForestOverlay.Tests
             var seen = new System.Collections.Generic.HashSet<int>(SettingsPages.Order);
             Assert.Equal(SettingsPages.Order.Length, seen.Count);
         }
+
+        [Fact]
+        public void No_performance_or_loads_page()
+        {
+            Assert.DoesNotContain("PERFORMANCE", SettingsPages.Titles);
+            Assert.DoesNotContain("LOADS", SettingsPages.Titles);
+        }
     
         [Fact]
         public void AGameNumberIsKeptOnlyInsideItsRange()

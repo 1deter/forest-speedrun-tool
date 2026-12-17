@@ -334,7 +334,7 @@ concept before changing its feature. Where the code lives:
   live delta (the cell keeps LiveSplit's running delta, the toggle is
   greyed with the reason under it). Always one decimal, whatever Delta
   decimals says. No allocation per frame (tested).
-- **Loads and memory** (Settings > Loads and savestates via `SavestateModule.DrawOptions`; the census in Developer via `DrawCensus`): `Game/LoadWatcher`
+- **Loads and memory** (the load fixes on the Developer tab, Dev build, T-0807; the census in Developer via `DrawCensus`): `Game/LoadWatcher`
   sees every load by `Scene.FinishGameLoad`; 1.5 s later `Game/MemoryCensus`
   logs the heap, destroyed Unity objects still reachable from statics (per
   root, with growth) and Unity objects by type (switch

@@ -123,7 +123,6 @@ namespace ForestOverlay.Modules
         {
             base.Initialise(ctx);
             ctx.StartStates = this;   // T-0470: the upload's start-state resend
-            ctx.SettingsParts.Register("settings.loads", LoadsFold);
             ctx.SettingsParts.Register("settings.enemies", EnemiesRow);   // Settings > GAME's WORLD row (T-0781)
             _bridge = new SavestateBridge(ctx.Log);
             _gameSave = new GameSave(ctx.Log);
@@ -2852,10 +2851,6 @@ namespace ForestOverlay.Modules
             _status = s;
         }
 
-        // The Settings tab's Loads fold (Core/SettingsParts); it adds the game fixes' options below.
-        // The LOADS page is the practice file's (its load fixes, drawn by GameFixesModule); the
-        // enemies row went to GAME (T-0781), so this part draws nothing of its own.
-        private float LoadsFold(float y, float w) { return y; }
 
         // ------------------------------------------------------------------
         // Settings > GAME, WORLD (T-0781, mock T-0712-practice-settings GAME): what the

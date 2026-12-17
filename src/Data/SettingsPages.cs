@@ -15,12 +15,14 @@ namespace ForestOverlay.Data
     /// input to a game action) in the mock's look until T-0589 ships key-to-key remaps.
     public static class SettingsPages
     {
-        public const int Keys = 0, Controls = 1, General = 2, Performance = 3, Loads = 4, Paint = 5, Deaths = 6, Game = 7;
+        /// No PERFORMANCE or LOADS page (decisions.md *No Performance page*, T-0807): their
+        /// switches are on the Dev build's Developer tab.
+        public const int Keys = 0, Controls = 1, General = 2, Paint = 3, Deaths = 4, Game = 5;
 
-        public static readonly string[] Titles = { "KEYS", "KEY REMAPS", "GENERAL", "PERFORMANCE", "LOADS", "PAINT", "DEATHS", "GAME" };
+        public static readonly string[] Titles = { "KEYS", "KEY REMAPS", "GENERAL", "PAINT", "DEATHS", "GAME" };
         /// The page row's order (T-0759, ui-pass 5.3): KEYS, KEY REMAPS, DEATHS, the practice pages
         /// (GAME and PAINT first, as the mock T-0712-practice-settings, T-0781), GENERAL.
-        public static readonly int[] Order = { Keys, Controls, Deaths, Game, Paint, Performance, Loads, General };
+        public static readonly int[] Order = { Keys, Controls, Deaths, Game, Paint, General };
     }
 
     /// Settings > KEYS: the runner's keys in groups, two columns.

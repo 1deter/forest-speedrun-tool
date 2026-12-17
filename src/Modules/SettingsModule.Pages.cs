@@ -12,7 +12,8 @@ namespace ForestOverlay.Modules
     // pages, and says it with the design, not with words*).
     //
     // A row of pages under the tab row: KEYS, KEY REMAPS, GENERAL; the
-    // practice file adds GAME, PAINT (T-0781), PERFORMANCE, LOADS (its parts). No HUD page
+    // practice file adds GAME, PAINT (T-0781). No PERFORMANCE or LOADS page: their
+    // switches are on the Dev build's Developer tab (T-0807). No HUD page
     // (Edit HUD holds the HUD) and no theme (no themes in 1.0).
     //
     // Drawn from the kit (Core/MenuRows.Kit, T-0773; the closing review's
@@ -191,8 +192,6 @@ namespace ForestOverlay.Modules
             _pageOn[SettingsPages.Keys] = true;
             _pageOn[SettingsPages.Controls] = _controls != null;
             _pageOn[SettingsPages.General] = true;
-            _pageOn[SettingsPages.Performance] = Ctx.SettingsParts.Get("settings.perf") != null;
-            _pageOn[SettingsPages.Loads] = Ctx.SettingsParts.Get("settings.loads") != null;
             _pageOn[SettingsPages.Paint] = Ctx.SettingsParts.Get("settings.paint") != null && Host.FeatureShown(Data.Feature.Paint);
             _pageOn[SettingsPages.Deaths] = _deaths != null;
             _pageOn[SettingsPages.Game] = Ctx.SettingsParts.Get("settings.game") != null && Host.FeatureShown(Data.Feature.Game);
@@ -224,13 +223,6 @@ namespace ForestOverlay.Modules
                 case SettingsPages.Keys: y = DrawKeysPage(y, w, map); break;
                 case SettingsPages.General: y = DrawGeneralPage(y, w); break;
                 case SettingsPages.Controls: y = _controls.DrawSettings(0f, y, Mathf.Min(w, ColW)) + 6f; break;
-                case SettingsPages.Performance: y = Ctx.SettingsParts.Get("settings.perf")(y, Mathf.Min(w, ColW)) + 6f; break;
-                case SettingsPages.Loads:
-                    float y0 = y;
-                    y = Ctx.SettingsParts.Get("settings.loads")(y, Mathf.Min(w, ColW));
-                    if (_fixes != null) y = _fixes.DrawOptions(0f, y, Mathf.Min(w, ColW), y == y0);
-                    y += 6f;
-                    break;
                 case SettingsPages.Game: y = Ctx.SettingsParts.Get("settings.game")(y, Mathf.Min(w, ColW)) + 6f; break;
                 // PAINT takes the page's width: its PREVIEW is a column at the right when there is room
                 case SettingsPages.Paint: y = Ctx.SettingsParts.Get("settings.paint")(y, w) + 6f; break;
