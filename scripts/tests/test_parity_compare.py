@@ -268,6 +268,133 @@ class P12(unittest.TestCase):
         self.assertEqual(self._tv(24.5, 304.35), ["p12.control.time_of_day", "p12.control.tsl"])
 
 
+class P12Pooled(unittest.TestCase):
+    """--pool-sites (round 5): site-independent fields pooled, the site as a block, lights from control."""
+
+    @staticmethod
+    def _sample(side, n, site, cannibals, health=28.0, x=None):
+        lines = sample(side, "P12a", n, cannibals)
+        lines.append(json.dumps({"type": "event", "what": "planecrash", "detail": "site=%d utc=x unix=%d" % (site, 1797026000 + n)}))
+        lines.append(json.dumps({"type": "event", "what": "control", "since_load": 14.6,
+                                 "detail": "site=%d since_plane=14 tsl=16.45 time_of_day=303.38" % site}))
+        lines.append(json.dumps({"type": "heavy", "seq": "h9", "reason": "control+5", "stats": {"Health": health},
+                                 "player": {"pos": {"x": 100.0 * site if x is None else x}}, "enemies": {"cannibals": cannibals}}))
+        for since in (14.6, 15.1, 15.6, 16.6):
+            lines.append(json.dumps({"type": "light", "since_load": since, "stats": {"Thirst": 0.35 + since}}))
+        return C.load_sample(lines)[1]
+
+    def _sides(self, t_cannibals=(13, 15), t_health=28.0, t_x=None):
+        v = {s: [self._sample("vanilla", n, s, c) for n, c in ((1, 13), (2, 15))] for s in (4, 7)}
+        t = {s: [self._sample("tool", n, s, c, t_health, t_x) for n, c in zip((1, 2), t_cannibals)] for s in (4, 7)}
+        return v, t
+
+    def test_lights_are_keyed_from_control(self):
+        f = self._sample("vanilla", 1, 4, 14)
+        self.assertAlmostEqual(f["light@c+0.stats.Thirst"], 0.35 + 14.6)
+        self.assertAlmostEqual(f["light@c+1.stats.Thirst"], 0.35 + 15.6)   # 15.1 is c+0 again (the first light of a second wins)
+        self.assertAlmostEqual(f["light@c+2.stats.Thirst"], 0.35 + 16.6)
+        self.assertIn("p12.load.light@2.stats.Health", f)                  # before control: kept, not judged
+        self.assertFalse(any(k.startswith("light@") and not k.startswith("light@c+") for k in f))
+        self.assertEqual(C.system_of("light@c+1.stats.Thirst"), "2")
+
+    def test_equal_sides_pass(self):
+        v, t = self._sides()
+        rows, findings, sites = C.compare_pooled(v, t)
+        self.assertEqual(sites, [4, 7])
+        self.assertEqual(findings["exact_diff"], [])
+        self.assertEqual(findings["different"], [])
+        self.assertGreaterEqual(rows["2"]["site-independent"], 1)   # Health 28 at every site
+        self.assertGreaterEqual(rows["1"]["site-dependent"], 1)     # the place is the site's
+
+    def test_a_site_independent_field_off_in_one_tool_sample_is_an_exact_diff(self):
+        v, t = self._sides()
+        t[7][1]["heavy@control+5.stats.Health"] = 27.0
+        _rows, findings, _sites = C.compare_pooled(v, t)
+        self.assertEqual([(k, a, b) for k, a, b, _w in findings["exact_diff"]], [("heavy@control+5.stats.Health", 28.0, 27.0)])
+
+    def test_a_site_dependent_field_is_compared_at_its_site(self):
+        v, t = self._sides(t_x=400.0)   # site 4's place at both sites: wrong at site 7 only
+        _rows, findings, _sites = C.compare_pooled(v, t)
+        self.assertEqual([(k, a, b) for k, a, b, _w in findings["exact_diff"]], [("heavy@control+5.player.pos.x", 700.0, 400.0)])
+
+    def test_a_site_without_two_vanilla_samples_is_left_out(self):
+        v, t = self._sides()
+        v[9] = [self._sample("vanilla", 1, 9, 14)]
+        t[9] = [self._sample("tool", 1, 9, 99)]
+        self.assertEqual(C.compare_pooled(v, t)[2], [4, 7])
+
+    def test_cannibals_pickups_and_greebles_are_judged_within_a_site(self):
+        # rule 4; live round 5: mutantAI lower on the tool side at two sites and higher at the rest read
+        # "equivalent" in the blocked mean. The same numbers under a pooled key stay pooled.
+        for k in ("heavy@control+5.census.by_type.mutantAI", "heavy@control+35.ai_summary.active.true",
+                  "heavy@control+5.enemies.cannibals", "light@c+3.enemies.cannibals", "heavy@control+5.cells.mutantAI.1,-3",
+                  "heavy@control+5.census.by_type.TheForest.Items.World.PickUp", "heavy@control+5.cells.TheForest.Items.World.PickUp.3,1",
+                  "heavy@control+5.greebles.slots", "heavy@control+5.greebles.kind.Debris_MetalInnerChunk_High",
+                  "heavy@control+5.census.by_type.mutantHitReceiver"):
+            self.assertTrue(C.within_site(k), k)
+        for k in ("heavy@control+5.census.gameobjects", "heavy@control+5.census.by_type.TreeHealth", "heavy@control+5.stats.Thirst",
+                  "heavy@control+5.cells.animalAI.3,1", "heavy@control+5.census.by_type.animalAI", "statics@control+5.x.mutantController.n"):
+            self.assertFalse(C.within_site(k), k)
+        rng = random.Random(7)
+        cann, pooled = "heavy@control+5.census.by_type.mutantAI", "heavy@control+5.census.gameobjects"
+        v, t = {}, {}
+        for site, shift in ((0, -3.0), (4, 3.0)):          # opposite signs: the mean over sites is 0
+            v[site] = [dict((k, 14 + rng.random()) for k in (cann, pooled)) for _ in range(10)]
+            t[site] = [dict((k, 14 + shift + rng.random()) for k in (cann, pooled)) for _ in range(10)]
+        rows, findings, _sites = C.compare_pooled(v, t)
+        diff = dict(findings["different"])
+        self.assertIn(cann, diff)
+        self.assertNotIn(pooled, diff)
+        self.assertEqual(diff[cann]["sites_different"], [0, 4])
+        self.assertTrue(diff[cann]["within_site"])
+        self.assertEqual(rows["13"]["different"], 1)
+
+    def test_a_within_site_field_takes_its_worst_site(self):
+        same = {s: [14.0, 15.0, 13.0, 14.0] for s in (1, 2)}
+        self.assertEqual(C.judge_within_sites(same, same)["verdict"], "equivalent")
+        j = C.judge_within_sites({1: [14.0, 15.0], 2: [14.0, 15.0]}, {1: [14.0, 15.0], 2: [20.0, 21.0]})
+        self.assertEqual(j["verdict"], "n too small")       # 2 v 2 cannot reach p 0.01: owed, not passed
+        j = C.judge_within_sites({1: [14.0, 15.0], 2: [14.0, 15.0]}, {1: [14.0], 2: [20.0]})
+        self.assertEqual((j["verdict"], j["site"]), ("out of range", 2))
+
+    def test_a_shift_at_every_site_is_different_with_enough_sites(self):
+        rng = random.Random(1)
+        pooled, cann = "heavy@control+5.census.gameobjects", "heavy@control+5.enemies.cannibals"
+        v = {s: [dict((k, 14 + rng.random()) for k in (pooled, cann)) for _ in range(3)] for s in range(8)}
+        t = {s: [dict((k, 19 + rng.random()) for k in (pooled, cann)) for _ in range(3)] for s in range(8)}
+        j = C.judge_blocked({s: [f[pooled] for f in v[s]] for s in v}, {s: [f[pooled] for f in t[s]] for s in t})
+        self.assertEqual(j["verdict"], "different")
+        _rows, findings, _sites = C.compare_pooled(v, t)
+        self.assertEqual([k for k, _j in findings["different"]], [pooled])
+        # rule 4: the cannibals are judged within a site, and 3 a side cannot reach p 0.01 there - owed, not pooled
+        self.assertEqual([k for k, _j in findings["n too small"]], [cann])
+
+    def test_a_site_effect_alone_is_not_a_difference(self):
+        # each site has its own level (10 x the site), the sides agree within a site
+        rng = random.Random(2)
+        v = {s: [10.0 * s + rng.random() for _ in range(3)] for s in range(8)}
+        t = {s: [10.0 * s + rng.random() for _ in range(3)] for s in range(8)}
+        self.assertNotEqual(C.judge_blocked(v, t)["verdict"], "different")
+
+    def test_cli_prints_the_pooled_table(self):
+        d = tempfile.mkdtemp()
+        try:
+            for side in ("vanilla", "tool"):
+                os.makedirs(os.path.join(d, side))
+                for site in (4, 7):
+                    for n in (1, 2):
+                        lines = p12_sample(side, n + 10 * site, site, 16.45, 303.38)
+                        with open(os.path.join(d, side, "x-P12a-s%d-L1.jsonl" % (n + 10 * site)), "w", encoding="utf-8") as f:
+                            f.write("\n".join(lines) + "\n")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = C.main(["--vanilla", os.path.join(d, "vanilla"), "--tool", os.path.join(d, "tool"), "--pool-sites"])
+            self.assertEqual(code, 0)
+            self.assertIn("== P12a over 2 site(s) 4,7: tool (4 sample(s)) vs vanilla (4), the site as a block ==", out.getvalue())
+        finally:
+            shutil.rmtree(d)
+
+
 class Cli(unittest.TestCase):
     def test_folders(self):
         d = tempfile.mkdtemp()

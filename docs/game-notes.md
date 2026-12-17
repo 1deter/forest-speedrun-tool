@@ -2572,6 +2572,35 @@ named "Creative" and load back Peaceful), `AllowEnemiesCreative` on,
 multiplayer (`Button - New Game - Creative` exists under `Panel - MP
 NewGame Difficulty` too).
 
+**A vanilla New Game by real input, 68 games** (the parity sampler,
+2026-12-16 / 17, T-0533 round 5; `scripts/parity-drive.py` P12; PC with the
+RAM's EXPO profile off since its boot of 2026-12-16 02:52 UTC - the real
+times below are that setup's). The title's rows in a 1920x1080 frame:
+SINGLE PLAYER (300, 487), then NEW GAME (240, 487) above CONTINUE, then
+the difficulty list NORMAL / HARD / HARD SURVIVAL / PEACEFUL / CREATIVE at
+y 492 / 533 / 574 / 615 / 657 (x 93 up; each checked by its hover
+highlight). From the difficulty click `Clock.planecrash` turns true
+4.6-4.8 s later on a fresh launch and 4.4-4.5 s later in a later game of
+the process (the click's own 0.75 s of hover and press included), steady
+enough to choose the second: all 68 planes began on the aimed second and
+every one drew `site_for_second`'s site (40 fresh starts over the 12
+sites, 28 more on sites 0 and 4, Hard and Hard Survival, and second games
+after a reset or a death). With Space tapped every 50 ms from the click,
+control came 15.3-15.5 s after the plane at `Time.timeSinceLevelLoad`
+16.45-16.57 and TimeOfDay 303.369-303.396 (40 Normal starts; the same
+after a reset, a first death or a game over).
+
+**The first seconds of a vanilla new game are not at the site** (the
+sampler's 1 s records and scene events before control, 40 of 40 vanilla
+P12a samples of round 5; real time on that PC). From the frame the main
+scene is in, the player is at (326.36, 44.67, 1230.52) - whatever the
+site - in every record up to 2.0-3.2 s; the first record in the wreck at
+the crash site is at 3.2-4.0 s. The two additive scenes load at 3.4-3.7 s
+(`scene_loaded MainSceneGreebles`, then `MainSceneWorldStorySpots`): in
+39 samples before the first record at the site, in 1 just after it. The
+`planecrash` event comes about 0.1 s after the scene, so the plane has
+begun while the player is still at that first place.
+
 ## The plane wreck across an in-place restore (bridge + IL, 2026-09-24)
 
 `PlaneCrashController.OnDeserialized` does `Invoke("setupCrashedPlane",

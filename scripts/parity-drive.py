@@ -6,6 +6,8 @@
     python scripts/parity-drive.py P4 --side vanilla -n 2 --out <dir>
     python scripts/parity-drive.py P5 --side tool --out <dir>      # cfg: OnDeath ReloadSave, QuickLoadSkipMenu false
     python scripts/parity-drive.py P8 --side vanilla -n 2 --slot 4 --fixture tools/ParitySampler/fixtures/cave-mouth.fosave --out <dir>
+    python scripts/parity-drive.py P12a --side vanilla -n 4 --site 0,4 --out <dir>   # New Game, aimed at sites 0 / 4
+    python scripts/parity-drive.py P12a --side tool --site 4 --category <id> --out <dir>  # the run file alone, F7 at the title
 
 Real OS input only (scripts/sendinput.py: a hover before every click - the
 title menu ignores a bare click); no bridge on the vanilla side. Each
@@ -45,6 +47,39 @@ Paths (tasks/notes/T-0533.md, Test plan; round 2: P1 P2, round 3: P3 P4 P5 P6 P8
       --inside s, walk out (S held 1.5 s, E), then held to --hold s.
 P7, P9-P11 are later rounds.
 
+P12, the new-game start (round 5; tasks/notes/T-0533.md, P12). A sample is
+anchored on the sampler's `control` event and held --control-hold s after it.
+  P12a  a run's start, fresh launch. Vanilla: Single Player -> New Game ->
+        the difficulty (--difficulty), Space tapped every 50 ms from the
+        click until the sampler says loaded plus 1.5 s (the opening's skip).
+        Tool (the run file alone): F7 at the title on the cfg's new-game
+        category (--category) and pick.
+  P12b  reset mid-run: a first start as P12a (sample "P12ba") held
+        --control-hold s after control, then vanilla: Esc -> Exit to main
+        menu -> New Game -> the difficulty; tool: F7 held in the attempt.
+  P12c1 death -> automatic restart, the first death counts: the sampler's
+        "die" once. Vanilla: --death-settle s into the capture, Esc -> Exit
+        to main menu -> New Game. Tool: restarts by itself ([Deaths] OnDeath
+        = ReloadSave, QuickLoadOnCapture = true).
+  P12c2 the second death only (QuickLoadOnCapture = false): "die", the
+        settle, "die" again. Vanilla: the game over's own title -> New Game.
+        Tool: restarts by itself.
+--site: vanilla draws its crash site from the Unix second the plane begins
+(site_for_second); the driver waits on the difficulty list and clicks so
+the plane begins on a second that draws one of the --site sites (a comma
+list), using the click-to-plane time of this drive's earlier samples
+(<out>/p12-drive.jsonl; --lead to force it). A miss is still a sample,
+under the site it got. On the tool side --site is the pick (one site): the
+driver writes [RunMode] Category / NewGamePicks and [Deaths] OnDeath (P12c:
+QuickLoadOnCapture too) into the cfg once, before the drive's first launch,
+and puts the cfg file back as it was when the drive ends, the game closed
+(no Hard Survival: the run file starts Hard for that pick); it refuses
+unless [Site] SendRuns and SendRunAttempts are off (rule 13). Each P12 sample adds a line to
+<out>/p12-drive.jsonl: the site, the plane's second, whether the formula
+agrees, the lead, the clocks at control; a tool sample is checked against
+the run file's log (`new game start`, `attempt n started`, the reset /
+restart-on-death lines) and the drive stops when a line is missing.
+
 --tool-start menu (round 4): the tool side is the run file alone (a
 runner's install: no practice file, so no run spot and no test bridge -
 T-0474: a run spot's Restart is the practice file's, and with the practice
@@ -67,7 +102,8 @@ t0533-parity.txt + savestates/segments/t0533-parity.fosave before the first
 launch, selects it, and removes both after the last sample.
 
 Menu positions are pixels of a 1920x1200 frame (measured 2026-12-02,
-build 20229486), scaled to the window's client size. --out moves each
+build 20229486; the New Game rows 2026-12-16 in a 1920x1080 frame, each
+checked by a hover), scaled to the window's client size. --out moves each
 finished sample's file out of the install into <out>/<side>/. The game
 must be closed at the start; the side (parity-side.py) must match --side.
 """
@@ -83,9 +119,13 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_GAME = r"C:\Program Files (x86)\Steam\steamapps\common\The Forest"
-PATHS = ("P1", "P2", "P3", "P4", "P5", "P6", "P8")
+P12_PATHS = ("P12a", "P12b", "P12c1", "P12c2")
+PATHS = ("P1", "P2", "P3", "P4", "P5", "P6", "P8") + P12_PATHS
 # The tool side's [Deaths] settings each death path needs (OnDeath, QuickLoadSkipMenu).
 DEATH_CFG = {"P4": ("ReloadSave", "true"), "P5": ("ReloadSave", "false")}
+# P12c's [Deaths] settings on the tool side (OnDeath, QuickLoadOnCapture): c1 the first death
+# counts, c2 the capture plays and the second death restarts.
+P12_DEATH_CFG = {"P12c1": ("ReloadSave", "true"), "P12c2": ("ReloadSave", "false")}
 SPOT_ID = "t0533-parity"
 SPOT_FILE = "t0533-parity.txt"
 
@@ -99,10 +139,24 @@ MENU = {
     # ForestOverlay's FOREST OVERLAY entry under OPTIONS moves the rows below it down one
     # (T-0482, v0.24.449; screenshot 2026-12-10, 1920x1080): Exit to main menu a row lower.
     "exit_to_menu_tool": (300, 771),
+    # Single Player -> NEW GAME (above CONTINUE), then the difficulty list (measured 2026-12-16
+    # in a 1920x1080 frame: NEW GAME y 487, rows y 492 / 533 / 574 / 615 / 657; x inside every label).
+    "new_game": (240, 541),
 }
+DIFFICULTY = {"Normal": (150, 547), "Hard": (150, 592), "HardSurvival": (150, 638),
+              "Peaceful": (150, 683), "Creative": (150, 730)}
+# PlaneCrashLocations' crash site index -> its marker (src/Data/PlaneSites.cs All, the same order;
+# the test reads that file): what [RunMode] NewGamePicks names.
+SITE_MARKERS = ("planecrashPos1", "planecrashPos10", "planecrashPos11", "planecrashPos12", "planecrashPos14",
+                "planecrashPos2", "planecrashPos3", "planecrashPos4", "planecrashPos5", "planecrashPos7",
+                "planecrashPos8", "planecrashPos9")
+# Seconds from the difficulty click (the call's start) to the plane's first frame, before this
+# drive has measured its own (2026-12-16: 4.9 on a fresh launch, 4.5 on a later game of the process).
+LEAD = {"fresh": 4.9, "later": 4.5}
+DRIVE_LOG = "p12-drive.jsonl"
 SLOT_X = {1: 256, 2: 590, 3: 930, 4: 1274, 5: 1620}
 SLOT_Y = 740
-SCAN = {"esc": 0x01, "f7": 0x41, "w": 0x11, "s": 0x1F, "e": 0x12}
+SCAN = {"esc": 0x01, "f7": 0x41, "w": 0x11, "s": 0x1F, "e": 0x12, "space": 0x39}
 # P8's walk from the cave-mouth fixture (bridge 2026-12-03: Cave5Door, the
 # player at 598.9 69.1 940.9 facing 104): (key, seconds held), then E.
 WALK = {"in": ("w", 2.5), "out": ("s", 1.5)}
@@ -188,14 +242,199 @@ def next_second_for_site(site, after, sites=SITES, limit=600):
     return None
 
 
-def plan(path, side, tool_start="spot"):
+def parse_sites(text):
+    """--site's comma list as a sorted tuple of site indexes ("0,4" -> (0, 4))."""
+    out = set()
+    for part in str(text).split(","):
+        part = part.strip()
+        if not part.isdigit() or not 0 <= int(part) < SITES:
+            raise DriveError("--site is a comma list of sites 0-%d, not %r" % (SITES - 1, text))
+        out.add(int(part))
+    return tuple(sorted(out))
+
+
+def pick_aim(sites, earliest, horizon=120):
+    """The second to aim the plane at: one in [earliest, earliest + horizon) that draws a wanted
+    site, preferring a second whose neighbours draw wanted sites too (a plane half a second early
+    or late is then still wanted), then the earliest. None when no second in the window draws one
+    (one site: 40 s without it happens once in 30 starts - live 2026-12-17 - so the window is 120 s)."""
+    wanted = set(sites)
+    best = None
+    for s in range(int(earliest), int(earliest) + horizon):
+        if site_for_second(s) not in wanted:
+            continue
+        score = (site_for_second(s - 1) in wanted) + (site_for_second(s + 1) in wanted)
+        if best is None or score > best[0]:
+            best = (score, s)
+    return None if best is None else best[1]
+
+
+def median(values):
+    v = sorted(values)
+    if not v:
+        return None
+    m = len(v) // 2
+    return v[m] if len(v) % 2 else (v[m - 1] + v[m]) / 2.0
+
+
+def lead_from_log(lines, kind, last=5):
+    """The click-to-plane seconds to aim with: the median of the last `last` measured leads of
+    this kind ("fresh" / "later") in the drive log's lines (JSON, one a sample), else LEAD's."""
+    seen = []
+    for line in lines:
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        if r.get("kind") == kind and r.get("side") == "vanilla" and isinstance(r.get("lead"), (int, float)):
+            seen.append(float(r["lead"]))
+    m = median(seen[-last:])
+    return LEAD[kind] if m is None else m
+
+
+def p12_label(path, difficulty="Normal"):
+    """The sample's path id: the path, with the difficulty when it is not Normal (its own compare group)."""
+    return path if difficulty == "Normal" else path + difficulty
+
+
+def p12_events(lines):
+    """The sampler's planecrash / control events of one sample file's lines: {"site", "unix",
+    "plane_utc", "tsl", "time_of_day", "since_plane"} (the keys read; the site at control wins)."""
+    out = {}
+    for line in lines:
+        if '"event"' not in line or ("planecrash" not in line and '"control"' not in line):
+            continue
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        if r.get("type") != "event" or r.get("what") not in ("planecrash", "control"):
+            continue
+        kv = dict(p.split("=", 1) for p in (r.get("detail") or "").split() if "=" in p)
+        if r["what"] == "planecrash" and "unix" not in out:
+            if kv.get("unix", "").isdigit():
+                out["unix"] = int(kv["unix"])
+            if "utc" in kv:
+                out["plane_utc"] = kv["utc"]
+            if kv.get("site", "").isdigit():
+                out.setdefault("site", int(kv["site"]))
+        elif r["what"] == "control" and "tsl" not in out:
+            if kv.get("site", "").isdigit():
+                out["site"] = int(kv["site"])
+            for k in ("tsl", "time_of_day", "since_plane"):
+                try:
+                    out[k] = float(kv[k])
+                except (KeyError, ValueError):
+                    pass
+    return out
+
+
+def utc_seconds(iso):
+    """The sampler's "o" UTC stamp (2026-12-16T21:02:46.5483647Z) as Unix seconds (float)."""
+    import calendar
+    m = re.match(r"(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)(\.\d+)?Z$", iso or "")
+    if not m:
+        return None
+    whole = calendar.timegm(tuple(int(x) for x in m.groups()[:6]) + (0, 0, 0))
+    return whole + float(m.group(7) or 0)
+
+
+def set_cfg_values(cfg_text, values):
+    """A BepInEx cfg with `values` ({(section, key): value}) written: an existing `key = ...` line
+    of the section is replaced in place, a missing key goes under the section's header, a missing
+    section to the end. Everything else (comments, order, line endings) is kept."""
+    nl = "\r\n" if "\r\n" in cfg_text else "\n"
+    lines = cfg_text.split(nl)
+    todo = dict(values)
+    header = {}
+    cur = None
+    for i, line in enumerate(lines):
+        t = line.strip()
+        if t.startswith("[") and t.endswith("]"):
+            cur = t[1:-1]
+            header[cur] = i
+        elif cur is not None and "=" in t and not t.startswith("#"):
+            k = t.split("=", 1)[0].strip()
+            if (cur, k) in todo:
+                lines[i] = "%s = %s" % (k, todo.pop((cur, k)))
+    for (section, key), value in sorted(todo.items(), key=lambda kv: -header.get(kv[0][0], -1)):
+        new = "%s = %s" % (key, value)
+        if section in header:
+            lines.insert(header[section] + 1, new)
+        else:
+            if lines and lines[-1] == "":
+                lines.pop()
+            lines += ["", "[%s]" % section, new, ""]
+            header[section] = len(lines) - 3
+    return nl.join(lines)
+
+
+def p12_cfg(path, category, difficulty, site):
+    """The cfg lines the tool side's P12 start needs: the category, its pick, P12c's death settings."""
+    if not category:
+        raise DriveError("tool P12 needs --category <id> (a `start = newgame` category in the install's categories)")
+    if site is None or not 0 <= site < SITES:
+        raise DriveError("tool P12 needs --site <one site 0-%d> (the pick)" % (SITES - 1))
+    if difficulty == "HardSurvival":
+        # RunsBoard.StripDifficulty: a stored Hard Survival pick reads as Hard (live 2026-12-16: GameSetup.Difficulty Hard)
+        raise DriveError("the run file starts no Hard Survival game (a Hard Survival pick starts Hard) - no tool side for it")
+    values = {("RunMode", "Category"): category,
+              ("RunMode", "NewGamePicks"): "%s=%s %s" % (category, difficulty, SITE_MARKERS[site])}
+    if path in P12_DEATH_CFG:
+        values[("Deaths", "OnDeath")], values[("Deaths", "QuickLoadOnCapture")] = P12_DEATH_CFG[path]
+    else:
+        values[("Deaths", "OnDeath")] = "GameDeath"   # the default: P12a / P12b the same whatever ran before
+    return values
+
+
+def p12_log_checks(log_text, path):
+    """What the run file's log must hold after a tool P12 sample: {check: found}."""
+    def has(pattern):
+        return re.search(pattern, log_text) is not None
+    checks = {"new game start (F7)": has(r"Run mode: new game start \(F7\)"),
+              "attempt 1 started": has(r"Run mode: attempt 1 started")}
+    if path == "P12b":
+        checks["attempt 1 ended - reset"] = has(r"Run mode: attempt 1 ended - reset")
+        checks["attempt 2 started"] = has(r"Run mode: attempt 2 started")
+    if path in P12_DEATH_CFG:
+        checks["restart on death"] = has(r"Run mode: restart on death")
+        checks["new game start (death)"] = has(r"Run mode: new game start \(death\)")
+        checks["attempt 2 started"] = has(r"Run mode: attempt 2 started")
+    return checks
+
+
+def plan_p12(path, side, label):
+    """P12's steps: ("new_game", "fresh" | "later") is the vanilla menu start with its aim and Space
+    taps, ("key", "f7") / ("key_hold", "f7") the tool's; ("wait_control",) then ("hold", "control")."""
+    first = [("new_game", "fresh")] if side == "vanilla" else [("key", "f7")]
+    game = [("wait_control",), ("hold", "control")]
+    if path == "P12a":
+        return [("label", label), ("wait_title",)] + first + [("wait_load", label)] + game
+    pre = label + "a"
+    steps = [("label", pre), ("wait_title",)] + first + [("wait_load", pre)] + game + [("label", label)]
+    again = [("wait_title",), ("new_game", "later")]
+    if path == "P12b":
+        # F7 is held: past 30 s into an attempt a tap does nothing (hold to restart, T-0516)
+        steps += [("pause_exit",)] + again if side == "vanilla" else [("key_hold", "f7")]
+    elif path == "P12c1":
+        steps += [("action", "die")]
+        steps += [("settle", "death"), ("pause_exit",)] + again if side == "vanilla" else []
+    elif path == "P12c2":
+        steps += [("action", "die"), ("settle", "death"), ("action", "die")]
+        steps += again if side == "vanilla" else []
+    return steps + [("wait_load", label)] + game
+
+
+def plan(path, side, tool_start="spot", label=None):
     """The steps of one sample: ("label", id) / ("menu_load",) / ("key", name) / ("hold", what) /
     ("pause_exit",) / ("wait_title",) / ("wait_load", label) / ("action", name) / ("settle", what) /
-    ("walk", "in" | "out")."""
+    ("walk", "in" | "out"); P12's own in plan_p12."""
     if path not in PATHS:
         raise DriveError("path must be one of %s, not %r" % (", ".join(PATHS), path))
     if side not in ("vanilla", "tool"):
         raise DriveError("side must be vanilla or tool")
+    if path in P12_PATHS:
+        return plan_p12(path, side, label or path)
     if tool_start not in ("spot", "menu"):
         raise DriveError("tool_start must be spot or menu")
     by_menu = side == "vanilla" or tool_start == "menu"
@@ -343,6 +582,39 @@ class Game:
         except OSError:
             return ""
 
+    def write_cfg(self, values):
+        """Writes `values` ({(section, key): value}) into ForestOverlay's cfg (BOM and line endings kept)."""
+        path = os.path.join(self.cfg, "com.deter.forestoverlay.cfg")
+        with open(path, "rb") as f:
+            raw = f.read()
+        bom = raw.startswith(b"\xef\xbb\xbf")
+        text = set_cfg_values(raw.decode("utf-8-sig"), values)
+        with open(path, "wb") as f:
+            f.write((b"\xef\xbb\xbf" if bom else b"") + text.encode("utf-8"))
+
+    def cfg_raw(self):
+        """The cfg file's bytes (None when there is none) - what restore_cfg puts back."""
+        try:
+            with open(os.path.join(self.cfg, "com.deter.forestoverlay.cfg"), "rb") as f:
+                return f.read()
+        except OSError:
+            return None
+
+    def restore_cfg(self, raw):
+        """Puts the cfg file back byte for byte (the game closed: the plugin rewrites it while it runs)."""
+        if raw is None:
+            return False
+        with open(os.path.join(self.cfg, "com.deter.forestoverlay.cfg"), "wb") as f:
+            f.write(raw)
+        return True
+
+    def sample_lines(self, side, name):
+        try:
+            with open(os.path.join(self.sdir, side, name), encoding="utf-8") as f:
+                return f.readlines()
+        except OSError:
+            return []
+
     def log_text(self):
         try:
             with open(os.path.join(self.root, "BepInEx", "LogOutput.log"), encoding="utf-8", errors="replace") as f:
@@ -415,6 +687,30 @@ class Game:
         if self.si.main(["key", "0.3", "%02X" % SCAN[name], str(hold)]) != 0:
             raise DriveError("the %s key was not sent (focus?)" % name)
 
+    def tap_until_loaded(self, extra=1.5, timeout=90):
+        """Space tapped every 50 ms until the sampler says a sample is open, plus `extra` s (the
+        opening's skip: taken on the first frame the cutscene reads it). Only while the game has
+        focus - a tap never goes to another window."""
+        end = time.time() + timeout
+        loaded_at = None
+        taps = 0
+        while time.time() < end:
+            if not self.si.game_focused():
+                raise DriveError("the game lost focus during the Space taps")
+            self.si.key(SCAN["space"], False)
+            time.sleep(0.02)
+            self.si.key(SCAN["space"], True)
+            time.sleep(0.03)
+            taps += 1
+            if taps % 5 == 0:
+                if loaded_at is None and self.state().get("loaded"):
+                    loaded_at = time.time()
+                if loaded_at is not None and time.time() - loaded_at >= extra:
+                    return taps
+                if self.proc is not None and self.proc.poll() is not None:
+                    raise DriveError("the game exited during the Space taps")
+        raise DriveError("no load within %d s of the New Game click (state %s)" % (timeout, self.state()))
+
     def walk(self, way):
         k, held = WALK[way]
         self.key(k, held)
@@ -461,10 +757,68 @@ class Game:
 
 # ---------------------------------------------------------------- one sample
 
+def game_kind(games_done):
+    """The drive log's kind of a launch's next game: "fresh" for its first, "later" for any after it
+    (a reset's, and the one the tool starts by itself after a death)."""
+    return "later" if games_done else "fresh"
+
+
+def aim_and_click(g, args, kind, info):
+    """The vanilla New Game start: Single Player -> New Game, the wait for a second that draws a
+    wanted site (--site), the difficulty click, the Space taps. Fills info (the click, the aim)."""
+    g.click(MENU["single_player"])
+    time.sleep(1.5)
+    g.click(MENU["new_game"])
+    time.sleep(1.5)
+    info["kind"] = kind
+    if args.sites:
+        lead = args.lead if args.lead is not None else lead_from_log(drive_log_lines(args.out), kind)
+        target = pick_aim(args.sites, time.time() + lead + 0.6)
+        if target is None:
+            raise DriveError("no second in the next 120 s draws a site of %s" % (args.sites,))
+        info.update({"aim_unix": target, "aim_site": site_for_second(target), "aim_lead": round(lead, 3)})
+        while time.time() < target - lead:
+            time.sleep(min(0.5, max(0.0, target - lead - time.time())))
+    info["click"] = time.time()
+    g.click(DIFFICULTY[args.difficulty])
+    info["taps"] = g.tap_until_loaded()
+
+
+def drive_log_lines(out):
+    try:
+        with open(os.path.join(out, DRIVE_LOG), encoding="utf-8") as f:
+            return f.readlines()
+    except (OSError, TypeError):
+        return []
+
+
+def p12_record(g, path, side, n, label, file, info, args):
+    """One line of <out>/p12-drive.jsonl for a P12 game: its site, second, lead and clocks."""
+    ev = p12_events(g.sample_lines(side, file or ""))
+    rec = {"path": path, "side": side, "n": n, "label": label, "file": file, "difficulty": args.difficulty}
+    rec.update(ev)
+    rec.update({k: info[k] for k in ("kind", "aim_unix", "aim_site", "aim_lead", "taps") if k in info})
+    if "unix" in ev and side == "vanilla":   # the tool's site is the pick, not the second's
+        rec["formula_site"] = site_for_second(ev["unix"])
+    plane = utc_seconds(ev.get("plane_utc"))
+    if plane is not None and "click" in info:
+        rec["lead"] = round(plane - info["click"], 3)
+    if "aim_site" in info:
+        rec["hit"] = ev.get("site") in args.sites
+    if side == "tool":
+        rec["pick"] = args.sites[0] if args.sites else None
+        rec["hit"] = ev.get("site") == rec["pick"]
+    return rec
+
+
 def drive_sample(g, path, side, n, args):
     labels = {}
+    p12 = path in P12_PATHS
+    records = []
+    info = {}
+    control_at = {}
     g.launch()
-    for step in plan(path, side, args.tool_start):
+    for step in plan(path, side, args.tool_start, p12_label(path, args.difficulty) if p12 else None):
         kind = step[0]
         if kind == "label":
             g.write_path(step[1], n)
@@ -481,12 +835,29 @@ def drive_sample(g, path, side, n, args):
             g.click(MENU["continue"])
             time.sleep(1.5)
             g.click(slot_point(args.slot))
+        elif kind == "new_game":
+            info = {}
+            aim_and_click(g, args, step[1], info)
         elif kind == "key":
+            info = {"kind": game_kind(len(records))}
             g.key(step[1])
+        elif kind == "key_hold":
+            info = {"kind": game_kind(len(records))}
+            g.key(step[1], 0.8)
         elif kind == "wait_load":
             s = g.wait_for("the %s load" % step[1], lambda st, lab=step[1]: sample_file_for(st, lab, n), 240)
             labels[step[1]] = s.get("file")
             g.log("  %s loaded: %s" % (step[1], s.get("file")))
+        elif kind == "wait_control":
+            lab = labels["current"]
+            g.wait_for("control in %s" % lab, lambda st, lab=lab: sample_file_for(st, lab, n) and st.get("control"), 120)
+            control_at[lab] = time.time()
+            rec = p12_record(g, path, side, n, lab, labels.get(lab), info, args)
+            records.append(rec)
+            info = {"kind": game_kind(len(records))}   # a game with no start step of its own (the tool's, after a death)
+            g.log("  %s control: site %s (formula %s), second %s, lead %s, tsl %s, time of day %s%s" % (
+                lab, rec.get("site"), rec.get("formula_site"), rec.get("unix"), rec.get("lead"), rec.get("tsl"),
+                rec.get("time_of_day"), "" if "hit" not in rec else ", aim %s" % ("hit" if rec["hit"] else "MISSED")))
         elif kind == "action":
             g.write_action(step[1])
             g.log("  action %s asked" % step[1])
@@ -494,6 +865,12 @@ def drive_sample(g, path, side, n, args):
             time.sleep({"death": args.death_settle, "cave": args.cave_settle, "inside": args.inside}[step[1]])
         elif kind == "walk":
             g.walk(step[1])
+        elif kind == "hold" and step[1] == "control":
+            # control + 35's heavy is the 4th of a P12 sample (load+5, load+35, control+5, control+35)
+            since = control_at[labels["current"]]
+            g.wait_for("%d s after control and 4 heavies" % args.control_hold,
+                       lambda st: st.get("loaded") and time.time() - since >= args.control_hold and st.get("heavies", 0) >= 4,
+                       args.control_hold + 120)
         elif kind == "hold":
             hold = {"main": args.hold, "pre": args.pre_hold, "idle": args.idle}[step[1]]
             g.wait_for("since_load >= %d s and 2 heavies" % hold,
@@ -505,9 +882,22 @@ def drive_sample(g, path, side, n, args):
             g.click(MENU["exit_to_menu_tool" if side == "tool" else "exit_to_menu"])
     # A fresh launch starts a new LogOutput.log: the whole file is this sample's.
     run_mode = run_mode_started(g.log_text(), 0) if side == "tool" else None
+    checks = p12_log_checks(g.log_text(), path) if side == "tool" and p12 else {}
     how = g.close()
     return {"path": path, "side": side, "n": n, "files": {k: v for k, v in labels.items() if k not in ("current", "selected")},
-            "run_mode": run_mode, "closed": how}
+            "run_mode": run_mode, "closed": how, "p12": records, "checks": checks}
+
+
+def write_drive_log(out, records, checks):
+    if not out or not records:
+        return
+    os.makedirs(out, exist_ok=True)
+    with open(os.path.join(out, DRIVE_LOG), "a", encoding="utf-8") as f:
+        for r in records:
+            r = dict(r)
+            if checks:
+                r["checks"] = checks
+            f.write(json.dumps(r, sort_keys=True) + "\n")
 
 
 def move_out(g, side, files, out):
@@ -546,10 +936,29 @@ def main(argv=None):
     ap.add_argument("--tool-start", default="spot", choices=("spot", "menu"),
                     help="tool side: spot = a run spot (F7, needs the practice file's bridge); "
                          "menu = the run file alone, started by the menu as vanilla")
+    ap.add_argument("--site", help="P12: vanilla - aim the plane at one of these sites (comma list, 0-11); "
+                                   "tool - the pick (one site)")
+    ap.add_argument("--difficulty", default="Normal", choices=("Normal", "Hard", "HardSurvival"),
+                    help="P12: the new game's difficulty")
+    ap.add_argument("--category", help="P12 tool side: the `start = newgame` category id written to [RunMode] Category")
+    ap.add_argument("--lead", type=float, help="P12 vanilla: seconds from the difficulty click to the plane "
+                                               "(default: this drive's own, from <out>/p12-drive.jsonl)")
+    ap.add_argument("--control-hold", type=int, default=40, help="P12: seconds a game is held after control")
     ap.add_argument("--out", help="move each sample's files here (<out>/<side>/)")
     ap.add_argument("--game-root", default=os.environ.get("FOREST_ROOT") or DEFAULT_GAME)
     args = ap.parse_args(argv)
 
+    p12 = args.path in P12_PATHS
+    try:
+        args.sites = parse_sites(args.site) if args.site else ()
+        if p12 and args.side == "tool":
+            args.tool_start = "menu"   # the run file alone: no run spot, no bridge
+            if len(args.sites) != 1:
+                raise DriveError("tool P12 needs --site <one site 0-%d> (the pick)" % (SITES - 1))
+            p12_values = p12_cfg(args.path, args.category, args.difficulty, args.sites[0])
+    except DriveError as e:
+        print("parity-drive: %s" % e)
+        return 2
     by_menu = args.side == "vanilla" or args.tool_start == "menu"
     if args.side == "tool" and by_menu and (args.preset or args.select):
         print("parity-drive: --tool-start menu loads the slot by the menu - no --preset / --select")
@@ -586,6 +995,15 @@ def main(argv=None):
             print("parity-drive: tool %s needs [Deaths] OnDeath = %s, QuickLoadSkipMenu = %s (the cfg has %s, %s)"
                   % ((args.path,) + want + have))
             return 2
+    cfg_before = None
+    if p12 and args.side == "tool":
+        sends = [k for k in ("SendRuns", "SendRunAttempts") if cfg_value(g.cfg_text(), "Site", k) != "false"]
+        if sends:
+            print("parity-drive: tool P12 starts run mode attempts - turn [Site] %s off first (rule 13)" % " and ".join(sends))
+            return 2
+        cfg_before = g.cfg_raw()
+        g.write_cfg(p12_values)
+        print("  cfg: %s" % ", ".join("[%s] %s = %s" % (k[0], k[1], v) for k, v in sorted(p12_values.items())))
     results = []
     installed = []   # the spot this drive installed (a refusal installs nothing - and removes nothing)
     try:
@@ -600,7 +1018,11 @@ def main(argv=None):
             r = drive_sample(g, args.path, args.side, n, args)
             r["moved"] = move_out(g, args.side, list(r["files"].values()), args.out)
             results.append(r)
+            write_drive_log(args.out, r["p12"], r["checks"])
             print("  done: %s" % json.dumps({k: r[k] for k in ("files", "run_mode", "closed")}))
+            missing = [k for k, ok in sorted(r["checks"].items()) if not ok]
+            if missing:
+                raise DriveError("the run file's log has no %s" % ", ".join("'%s'" % m for m in missing))
     except (DriveError, KeyboardInterrupt) as e:
         print("parity-drive: stopped: %s - closing the game (%s)" % (e, g.close()))
         return 1
@@ -613,6 +1035,11 @@ def main(argv=None):
         if installed:
             g.close()
             g.remove_spot()
+        if cfg_before is not None:
+            if g.running():
+                g.close()
+            g.restore_cfg(cfg_before)
+            print("  cfg: put back as it was")
     print("parity-drive: %d sample(s) done" % len(results))
     return 0
 
