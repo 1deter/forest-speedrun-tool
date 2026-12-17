@@ -218,8 +218,9 @@ concept before changing its feature. Where the code lives:
   load of the same save.
   A revive from a fatal hard landing cancels the landing's aftermath (a
   postfix on `FirstPersonCharacter.HandleLanded`; game-notes *Deaths*).
-- **Live session** (Practice tab, under the start strip; practice-only,
-  T-0490): *Let deter see my game* opens a session on forest.deter.cloud
+- **Live session** (Dev build: the Developer tab's Live session fold, off
+  the Practice tab since T-0885 - not in its mock; practice-only,
+  T-0490): *Let deter see this game* opens a session on forest.deter.cloud
   and shows a 6-character code; deter's session then drives this game over
   the test bridge, guarded to the game and its engine (nothing of the PC).
   A banner with Stop stays on screen; it ends on Stop, the game closing,

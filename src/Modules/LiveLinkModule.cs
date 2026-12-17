@@ -9,8 +9,8 @@ namespace ForestOverlay.Modules
 {
     // ------------------------------------------------------------------
     // The live connection (T-0490, author 2026-11-28). A runner who wants
-    // deter to look at their game presses "Let deter see my game" in the
-    // Practice tab; the site gives a 6-character code, the runner tells it
+    // deter to look at their game presses "Let deter see this game" on the
+    // Developer tab's Live session fold (the Practice tab until T-0885); the site gives a 6-character code, the runner tells it
     // to deter, and deter's Claude session drives this game over the test
     // bridge (Modules/BridgeModule), relayed through forest.deter.cloud
     // (Data/LiveLink has the contract). The runner never runs a script:
@@ -474,8 +474,8 @@ namespace ForestOverlay.Modules
         // ------------------------------------------------------------------
         // Drawing
 
-        /// The Practice tab's row (drawn by PracticeModule under its start
-        /// strip); returns the y after it.
+        /// The Developer tab's Live session fold (T-0885; was the Practice
+        /// tab's row); returns the y after it.
         public float DrawRow(float y, float w)
         {
             if (_phase == Phase.Open)
