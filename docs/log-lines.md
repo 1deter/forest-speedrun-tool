@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-293 prefixes from 1342 log calls.
+294 prefixes from 1343 log calls.
 
 ## `ActionRecorder`
 
@@ -2622,6 +2622,13 @@ Meaning: Dev (bridge `call static:ForestOverlay.Game.FrameTimer Spikes`): every 
 Written by FrameTimer.cs; info.
 
 - info `Spikes: <text>`
+
+## `Splits`
+
+Meaning: The splits panel's saved backdrop was still the old default 62% and moved once to the new default 86% (T-0893); a value the runner set is never moved.
+Written by RunTimerModule.Splits.cs; info.
+
+- info `Splits: the panel backdrop moved from the old default 62% to <..>%.`
 
 ## `Splits panel`
 
