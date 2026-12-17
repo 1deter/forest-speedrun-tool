@@ -126,6 +126,7 @@ namespace ForestOverlay.Game
         private float _forwardCap;           // what the fast-forward holds it at (as Unity read it back)
         private int _forwardFrames;
         private float _held = -1f;           // real seconds the lever held the opening at x1; < 0 = no hold
+        private bool _heldTimedOut;          // the hold ended at HoldMax, not with the scenes in
         private string _slotNote = "";
 
         // Read by the patches (static: Harmony calls static methods).
@@ -276,7 +277,8 @@ namespace ForestOverlay.Game
                         _injectSkip = false;
                         _skipAt = now;
                         _held = -1f;
-                        if (ForwardAfterScenes) { Enter(Phase.Held); return; }
+                        _heldTimedOut = false;
+                        if (ForwardAfterScenes) { _forwardFrames = 0; Enter(Phase.Held); return; }
                         StartForward();
                         return;
                     }
@@ -284,8 +286,10 @@ namespace ForestOverlay.Game
                     return;
                 case Phase.Held:
                     if (AtControl()) { _held = now - _phaseSince; Control(now); return; }
-                    if (!HoldScenesLoaded() && now - _phaseSince < HoldMax) return;
+                    bool scenesIn = HoldScenesLoaded();
+                    if (!scenesIn && now - _phaseSince < HoldMax) return;
                     _held = now - _phaseSince;
+                    _heldTimedOut = !scenesIn;
                     StartForward();
                     return;
                 case Phase.Forward:
@@ -371,7 +375,8 @@ namespace ForestOverlay.Game
             _log.LogInfo("New game start: " + _preset.NewGameDifficulty + ", site " + _preset.NewGameSpawn + " " + _pickNote +
                          ", control after " + (now - _since).ToString("0.0") + " s (fast-forward " + (now - _skipAt - Mathf.Max(0f, _held)).ToString("0.0") +
                          " s real time, " + _forwardFrames + " frames" +
-                         (_held >= 0f ? ", held at x1 " + _held.ToString("0.0") + " s for the streamed scenes" : "") + "); clock " + clock.ToString("0.00") + " s, time of day " +
+                         (_held >= 0f ? ", held at x1 " + _held.ToString("0.0") + " s for the streamed scenes" +
+                                        (_heldTimedOut ? " (not all in at the limit)" : "") : "") + "); clock " + clock.ToString("0.00") + " s, time of day " +
                          (day >= 0f ? day.ToString("0.00") : "?") +
                          "; Health " + health.ToString("0.#") + ", Energy " + energy.ToString("0.#") +
                          ", at " + at.x.ToString("0.0") + ", " + at.y.ToString("0.0") + ", " + at.z.ToString("0.0") +
