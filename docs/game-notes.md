@@ -2293,6 +2293,20 @@ control at x10 is 0.8 cm (site 4) and 3.5 cm (site 6) off vanilla's, with
 at both sites. x3 (one start, site 4, no `prevVelocity` read): 127 / 433
 and the place within 2 mm (891.7284 against 891.730). So Game/NewGameStart runs x3 since T-0790 (control ~9.5 s from the
 title instead of ~6.5, EXPO off).
+**What it is: how far the opening's long frames move the game** (live,
+PR 60 tester round 4, 2026-12-17). The scene-load frames are long
+(0.7-1.0 s real); vanilla moves the game min(real, 0.3333) on each. A
+forward whose frame cap is 0.1667 / k (the old step) gives 113 trees at
+site 8 at x1.1, x2 and x3 (vanilla 178, 174-182), and so does x0.9 with
+no cap (each frame moves 0.9 of its length) and every
+`Time.captureFramerate` (1/N a frame); plain x1 matches. With the cap at
+the game's own `maximumDeltaTime` (0.3333 in a fresh process) over k, x3
+gives 176 / 176 and x1.1 179 / 179 (CullingGridRenderer 412-415 against
+416, greeble slots 512 = vanilla), site 5 79 / 80, site 4 127 in 10 of 10
+starts. Faster still loses trees: x4 174, x5 172, x10 156-159. After a
+save load (cap 9) the start at x3 gave 176 / 176 against vanilla's 185 /
+180 (n 2; T-0832). Site 5's greeble slot sum stays 498 against vanilla's
+1198-1242 at x3 with either cap, 1198 with a capture rate (T-0831).
 
 **The in-game loading screen has readers** (IL, 2026-12-09).
 `HudGui.Loading._cam` is `HudGui/HUD_Ngui/LoadCam` (a camera that covers

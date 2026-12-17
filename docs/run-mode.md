@@ -227,6 +227,11 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   and at x1.1, so round 4 also changes the forward's frame cap (mechanism
   4, the cap paragraph above). Holding x1 until the streamed scenes
   loaded, then forwarding, changed nothing (113 trees at site 4). Control comes ~3 s later (about 9.5 s from the title, EXPO off).
+  Round 4 confirmed it (tester, 2026-12-17): with the game's cap, x3
+  gives vanilla's trees at sites 4, 5 and 8 (site 4: 10 of 10 starts,
+  place within 2 mm); the old 0.1667 step at x3 gives 113 at site 8
+  again; x4 sits on the edge of vanilla's range and x5 / x10 below it, so
+  x3 is the fastest rate that matches. After a save load: T-0832.
   Before it (mechanism 1) a long frame at x10 was up to 3.33 s of game
   time and control came 7.5-11 s of game clock and 0.9-1.1 degrees of day
   late. Measured (bridge 2026-12-12, 26 starts): clock 16.23-16.55 s and
