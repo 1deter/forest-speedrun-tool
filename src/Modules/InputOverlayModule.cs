@@ -604,7 +604,7 @@ namespace ForestOverlay.Modules
         }
 
         // --- the remove mark: an x on each key tile while the Inputs page is open (T-0841) ----------
-        private const float CrossMin = 10f, CrossInset = 2f;
+        private const float CrossMin = 10f, CrossInset = 4f;   // clear of the frame grab, which reaches 3 px into the block
         private static readonly GUIContent CrossText = new GUIContent("\u00d7");
         private static readonly Color CrossChip = new Color(0f, 0f, 0f, 0.75f);
         private GUIStyle _crossStyle;
