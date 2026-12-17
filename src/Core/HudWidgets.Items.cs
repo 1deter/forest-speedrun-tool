@@ -122,7 +122,7 @@ namespace ForestOverlay.Core
         private float DrawPlus(float y, float w)
         {
             // "+  Item" dim on its own row (no button box, T-0773; the mock's row.plus, T-0912)
-            if (MenuRows.Action(new Rect(0f, y, MenuRows.ActionWidth(PlusItemText, PlusSize) + 8f, EditRows.LinkH - 4f), PlusItemText, PlusSize, true, TextAnchor.MiddleLeft, MenuRows.Dim, false))
+            if (MenuRows.Action(new Rect(0f, y, MenuRows.ActionWidth(PlusItemText, PlusSize) + 8f, EditRows.LinkH - 4f), PlusItemText, PlusSize, true, TextAnchor.MiddleLeft, MenuRows.Dim, Color.white, false))
             {
                 _adding = true;
                 _addQuery = "";

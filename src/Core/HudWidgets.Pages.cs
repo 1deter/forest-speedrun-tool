@@ -405,12 +405,13 @@ namespace ForestOverlay.Core
             // once per edit (CloseText), never per keystroke.
             if (_textLine != i) OpenText(i);
             TextKeys();
-            // At rest the two values are dim capitals, as the mock's ROPE (T-0912); typed, they show as typed.
+            // On the item page the two values rest as dim capitals, as the mock's ROPE (T-0912); typed, they show as typed.
+            // Other value pages keep them as typed and white: a unit such as Speed's "m/s" is drawn as the HUD draws it.
             if (_beforeShown.text != _beforeEdit) { _beforeShown.text = _beforeEdit; _beforeCaps.text = _beforeEdit.ToUpperInvariant(); }
             if (_afterShown.text != _afterEdit) { _afterShown.text = _afterEdit; _afterCaps.text = _afterEdit.ToUpperInvariant(); }
             bool tb = _textEdit.Is(TextBefore), ta = _textEdit.Is(TextAfter);
-            if (MenuRows.ValueRow(0f, ref y, w, MenuRows.SideRow, TextBeforeText, tb ? _beforeShown : _beforeCaps, tb, false, false, true)) BeginText(TextBefore, _beforeEdit);
-            if (MenuRows.ValueRow(0f, ref y, w, MenuRows.SideRow, TextAfterText, ta ? _afterShown : _afterCaps, ta, false, false, true)) BeginText(TextAfter, _afterEdit);
+            if (MenuRows.ValueRow(0f, ref y, w, MenuRows.SideRow, TextBeforeText, tb || !item ? _beforeShown : _beforeCaps, tb, false, false, item)) BeginText(TextBefore, _beforeEdit);
+            if (MenuRows.ValueRow(0f, ref y, w, MenuRows.SideRow, TextAfterText, ta || !item ? _afterShown : _afterCaps, ta, false, false, item)) BeginText(TextAfter, _afterEdit);
 
             if (item) return DrawItemExtras(y, w, settings, i);
 

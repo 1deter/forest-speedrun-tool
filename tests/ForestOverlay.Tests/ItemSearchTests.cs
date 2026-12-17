@@ -120,10 +120,14 @@ namespace ForestOverlay.Tests
         {
             Assert.Equal("MODERN AXE", ItemSearch.Caps("Modern axe"));
             Assert.Equal("", ItemSearch.Caps(null));
+            Assert.Equal("", ItemSearch.Caps(""));
+            // the matched places index the capitals: "mda" marks M, D, A of MODERN AXE (letters 0, 3, 7)
             var at = new List<int>();
-            ItemSearch.Match("mda", "Modern axe", at);
-            Assert.Equal("MODERN AXE".Length, ItemSearch.Caps("Modern axe").Length);
-            Assert.NotEmpty(at);
+            Assert.True(ItemSearch.Match("mda", "Modern axe", at));
+            string caps = ItemSearch.Caps("Modern axe");
+            string marked = "";
+            for (int i = 0; i < at.Count; i++) marked += caps[at[i]];
+            Assert.Equal("MDA", marked);
         }
     }
 }

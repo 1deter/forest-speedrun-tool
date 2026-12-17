@@ -99,7 +99,6 @@ namespace ForestOverlay.Data
             return i == 0 || !char.IsLetterOrDigit(name[i - 1]) || (char.IsUpper(name[i]) && char.IsLower(name[i - 1]));
         }
 
-        /// A rank for a name that matched (lower is better); -1 when it does not.
         /// A result's name as capitals for the list (the mock's row.m, T-0912), the same length as `label`
         /// so the matched places still line up; `label` itself when a letter would change the length.
         public static string Caps(string label)
@@ -109,6 +108,7 @@ namespace ForestOverlay.Data
             return up.Length == label.Length ? up : label;
         }
 
+        /// A rank for a name that matched (lower is better); -1 when it does not.
         public static int Rank(string query, string name)
         {
             if (name == null) return -1;

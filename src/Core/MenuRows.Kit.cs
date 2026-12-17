@@ -643,14 +643,14 @@ namespace ForestOverlay.Core
         /// An action as bare capitals in `r` (no button box): grey and dead while it cannot act.
         public static bool Action(Rect r, GUIContent text, int size, bool can, TextAnchor a)
         {
-            return Action(r, text, size, can, a, White, true);
+            return Action(r, text, size, can, a, White, Hover, true);
         }
 
-        /// An action drawn in `rest` (white when lit), bold or not: the Values list's quiet "+  Item" (T-0912).
-        public static bool Action(Rect r, GUIContent text, int size, bool can, TextAnchor a, Color rest, bool bold)
+        /// An action drawn in `rest` and `lit` when hovered, bold or not: the Values list's quiet "+  Item" (T-0912).
+        public static bool Action(Rect r, GUIContent text, int size, bool can, TextAnchor a, Color rest, Color lit, bool bold)
         {
             bool hot = can && Hot(r);
-            Text(r, text, size, a, !can ? Faint : hot ? White : rest, bold);
+            Text(r, text, size, a, !can ? Faint : hot ? lit : rest, bold);
             return can && Click(r);
         }
 
