@@ -46,3 +46,20 @@ Notes
 - At the title screen the Online box does not let clicks through to the game menu (modal), as intended.
 - rel-08-firstopen is the Online step in game: the page is not drawn dimmed behind that one (blurred game only); the Overlay features step
   (rel-10) has it. Mock T-0712 not re-opened for the Online step; flag for the author if the Online step should also show the page.
+
+## Batches 2-3 (08b8de41), Dev build v0.24.472, 2026-12-17
+
+Slot1 + config backed up (`Slot1.pr61b3`, `config.pr61b3`), uploads off. Shots `tasks/notes/shots/pr61/b3-*`. Real input via sendinput.
+
+### T-0763 Views
+| Check | Result | Evidence |
+|---|---|---|
+| Page row WORLD / RUN LINES / REPLAY, kit look | PASS | b3-01-world-on, b3-07-runlines, b3-10-replay |
+| Log `Preview: live preview camera made on layer 31, 4000 m up.` + `first live render, 471x520 px`; no "live preview is off"; no log spam over 3 pages x many clicks | PASS | log lines 351-352, only those two |
+| WORLD preview follows Colliders tick (green box + sphere) | PASS | b3-01-world-on |
+| WORLD triggers orange in preview | FAIL: with Triggers on (Colliders off, or both on) no orange shape and no label; only the 2 green collider shapes show (sample shapes 1 and 3 are the triggers CaveTrigger_07 / WaterVolume). Wireframe-only shows a faint grey box, no orange | b3-02-wire-trig, b3-03-preview-crop, b3-04-trig-only |
+| WORLD empty bands say why (Colliders and Triggers off) | FAIL: `_largestReason.text` = "Colliders and triggers off: nothing drawn." (and hidden "...nothing to hide.") is set, but bands draw blank: `UiText.Note(x,y,w,GUIContent)` is only a hover hint (UiText.cs:45), DebugViewModule.cs:838 / :868 use it as drawn text. Same for "No names hidden." | b3-05-world-all-off, b3-06-bands-crop |
+| RUN LINES: Width 1 to 8 thickens the preview lines | PASS | b3-07 vs b3-08-width-max |
+| LINES tick greys its rows in place, Ghost tick stays live, preview shows the ghost, caption "Run lines are off" | PASS (preview still draws the lines faintly while the caption says off: cosmetic) | b3-09-lines-off-ghost |
+| REPLAY: camera CHASE to TRAJECTORY + Buildings tick change the preview (boxes appear, view changes) | PASS | b3-10-replay, b3-11-replay-traj |
+| Freecam high / sample does not collide | NOT CHECKED (time) | |
