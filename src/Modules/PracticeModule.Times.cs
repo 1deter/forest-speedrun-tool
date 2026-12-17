@@ -140,6 +140,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent SplitsHead = new GUIContent("SPLITS");
         private static readonly GUIContent HeadBest = new GUIContent("BEST"), HeadLast = new GUIContent("LAST"), HeadDelta = new GUIContent("DELTA");
         private static readonly GUIContent NoTimes = new GUIContent("No times yet. Restart the spot and run it.");
+        private static readonly GUIContent TimingOff = new GUIContent("Timing is off. Switch it on in Settings > GENERAL to time spots.");
         private static readonly GUIContent NotTimed = new GUIContent("This spot is not timed. Tick TIMED on the right to time it.");
 
         /// Read when the spot changes, its file count changes, or the day does.
@@ -253,6 +254,7 @@ namespace ForestOverlay.Modules
                 AskClearTimes(s);
             y += k.H + 6f;
 
+            if (!Host.FeatureShown(ForestOverlay.Data.Feature.Timing)) { UiText.DrawDim(x, y + 4f, w, TimingOff); return; }
             if (!s.IsTimed) { UiText.Note(x, y + 4f, w, NotTimed); return; }
             if (_attemptCount == 0) { UiText.Note(x, y + 4f, w, NoTimes); return; }
 

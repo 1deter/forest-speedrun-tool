@@ -1334,7 +1334,7 @@ namespace ForestOverlay.Modules
             bool practice = _runs != null && _runs.Enabled;
             RunRecorder.RunState state = _runs != null ? _runs.StateFor(s) : RunRecorder.RunState.Idle;
             if (s != null && (!ReferenceEquals(s.Name, _stripName) ||
-                              s.HasSpawn != _stripSpawn || s.IsTimed != _stripTimed))
+                              s.HasSpawn != _stripSpawn || TimedShown(s) != _stripTimed))
                 changed = true;
             if (practice != _stripPractice || state != _stripState) changed = true;
             bool busy = _savestates != null && _savestates.Busy;
@@ -1344,11 +1344,17 @@ namespace ForestOverlay.Modules
 
             _stripName = s != null ? s.Name : null;
             _stripSpawn = s != null && s.HasSpawn;
-            _stripTimed = s != null && s.IsTimed;
+            _stripTimed = TimedShown(s);
             _stripPractice = practice;
             _stripState = state;
             _stripText.text = StartStrip.Text(_stripName, _stripSpawn, _stripTimed, _stripHasState, practice, state,
                                               _stripBusy, _stripLocked);
+        }
+
+        /// A timed spot counts as timed only while Timing is on (off: it restarts as a plain spot, T-0821).
+        private bool TimedShown(Segment s)
+        {
+            return s != null && s.IsTimed && Host.FeatureShown(ForestOverlay.Data.Feature.Timing);
         }
 
         private void EnsureStyles()
@@ -1392,6 +1398,7 @@ namespace ForestOverlay.Modules
 
             RowLook k = MenuRows.DenseRow;
             float tagW = Mathf.Max(60f, MenuRows.ActionWidth(TimedWord, MenuRows.CapSize));
+            bool timingOn = Host.FeatureShown(ForestOverlay.Data.Feature.Timing);   // off: no TIMED tag, no times (T-0821)
             for (int n = 0; n < vis; n++)
             {
                 int i = n == 0 && stuck >= 0 ? stuck : _listFirst + n;
@@ -1421,10 +1428,10 @@ namespace ForestOverlay.Modules
                     MenuRows.Fill(new Rect(cx, rowY, 2f, RowHeight), MenuRows.Yellow);
                 }
                 bool hot = MenuRows.Hot(row);
-                float nw = row.width - 10f - (entry.IsTimed ? tagW + 8f : 0f);
+                float nw = row.width - 10f - (timingOn && entry.IsTimed ? tagW + 8f : 0f);
                 MenuRows.Text(new Rect(cx + 10f, rowY, nw, RowHeight), _rowLabels[i], MenuRows.FitSize(_rowLabels[i], k.Label, nw), TextAnchor.MiddleLeft,
                               isSelected ? MenuRows.Yellow : hot ? MenuRows.Hover : MenuRows.White, false);
-                if (entry.IsTimed)
+                if (timingOn && entry.IsTimed)
                 {
                     // the best finished time, else the grey TIMED tag
                     GUIContent best = _page == SpotPage.Local ? BestFor(entry) : null;
