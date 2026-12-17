@@ -1423,8 +1423,10 @@ namespace ForestOverlay.Modules
         private void DrawList(Rect area)
         {
             int total = Mathf.Min(_rows.Count, _rowLabels.Count);
-            float top = area.y;
-            int vis = Mathf.Max(1, (int)(area.height / RowHeight));
+            // the first band's own ground (DenseGap) sits in the find line's 14 px margin: the band's top is at
+            // the mock's 300, not 8 px under it (T-0929)
+            float top = area.y - MenuRows.DenseGap;
+            int vis = Mathf.Max(1, (int)((area.height + MenuRows.DenseGap) / RowHeight));
             bool scrolls = total > vis;
             _listFirst = RowScroll.Clamp(_listFirst, total, vis);
             if (scrolls)

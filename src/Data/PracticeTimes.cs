@@ -342,6 +342,9 @@ namespace ForestOverlay.Data
         /// The pane's foot line shows the run's answer ("finished 00:10.918 NEW BEST") and the "-> spot" breadcrumb.
         public static readonly bool ShowRunAnswer = false;
 
+        /// The LOCAL / ONLINE words: the mock's .sub 22 px is the kit's size 16, the same as Views' page row (T-0929).
+        public const int PageWordSize = 16;
+
         /// How long a status stays on the pane's foot (T-0933: a finished "Deleted." stayed for good).
         public const float StatusSeconds = 8f;
 

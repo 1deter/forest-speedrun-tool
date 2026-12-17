@@ -81,16 +81,16 @@ namespace ForestOverlay.Modules
         /// LOCAL / ONLINE as two words at the list's left, the picked one white and underlined in yellow.
         private void DrawPageRow(float y)
         {
-            const int Size = MenuRows.ValueSize;
+            // the mock's .sub: 22 px words (size 16, as Views' page row), 26 px apart, the picked one underlined (T-0929)
             float x = 0f;
             for (int i = 0; i < PageWords.Length; i++)
             {
-                float aw = MenuRows.ActionWidth(PageWords[i], Size);
+                float aw = MenuRows.Width(PageWords[i], PracticeMock.PageWordSize, false) + 2f;
                 Rect r = new Rect(x, y, aw, PageRowH);
                 bool on = (int)_page == i;
                 bool hot = !on && MenuRows.Hot(r);
-                MenuRows.Text(r, PageWords[i], Size, TextAnchor.MiddleCenter, on ? MenuRows.White : hot ? MenuRows.Hover : MenuRows.Grey, true);
-                if (on) MenuRows.Fill(new Rect(r.x, y + PageRowH * 0.5f + Size * 0.75f, aw, 2f), MenuRows.Yellow);
+                MenuRows.Text(r, PageWords[i], PracticeMock.PageWordSize, TextAnchor.MiddleLeft, on ? MenuRows.White : hot ? MenuRows.Hover : MenuRows.Grey, false);
+                if (on) MenuRows.Fill(new Rect(r.x, y + PageRowH - 1f, aw, 2f), MenuRows.Yellow);
                 if (!on && MenuRows.Click(r))
                 {
                     _page = (SpotPage)i;
@@ -101,7 +101,7 @@ namespace ForestOverlay.Modules
                     if (_page == SpotPage.Online && _community != null) _community.ImportViewOpened();
                     RebuildVisible();
                 }
-                x += aw + 18f;
+                x += aw + MenuFrame.SubGap;
             }
         }
 
