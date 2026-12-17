@@ -40,14 +40,15 @@ concept before changing its feature. Where the code lives:
   category with no new game cannot be started.
 - **The practice file's features are ticks** (author, 2026-12-16, T-0786): Spots
   always, then Timing, Views, 100%, Paint, Game and Online, picked in a first-open box
-  (all off for a new install; an install that already ran the practice file gets every
-  tick on, so nothing vanishes until unticked; A takes everything) and later on
+  (all off, for an install from before the ticks too - author, 2026-12-17; A takes
+  everything) and later on
   Settings > GENERAL. The box is modal (shade, no page, dead tabs, no BACK; Enter and A
   only while it shows). A feature off has no tab, page, keys or HUD piece and does
   nothing: Timing = the timer / splits HUD and keys, timed spots time nothing, the
   editor's timed rows, the Runs tab; Views = colliders, run lines, replays (the Runs
-  tab's replay section, replay keys, HUD and bar) and the Map tab; ticked back on, its
-  settings are as left. The run file has no such ticks and hides nothing.
+  tab's replay section, replay keys, HUD and bar); ticked back on, its
+  settings are as left. The run file has no such ticks and hides nothing. No Map tab
+  in 1.0 (author: dropped in the UI pass; `MapModule` stays, tab and key not offered).
 - **A restart holds the clock and the player until the first input**
   (author, 2026-11-28, T-0497; `Data/RestartHold`, `PracticeRunModule.RestartHold.cs`).
   After a restart from a checkpoint, or to the start of a segment that

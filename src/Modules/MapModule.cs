@@ -45,9 +45,9 @@ namespace ForestOverlay.Modules
 
         public override string Id { get { return "map"; } }
         public override string DisplayName { get { return "Map"; } }
-        public override bool HasTab { get { return true; } }
-        // The mock's tab row has no Map and decisions.md drops it for 1.0: with the practice file it follows Views (T-0786).
-        public override ForestOverlay.Data.Feature Feature { get { return ForestOverlay.Data.Feature.Views; } }
+        // No Map tab for 1.0 (author, 2026-12-16 UI pass; 2026-12-17 on T-0786): the module stays for after
+        // 1.0, its tab and its key are not offered.
+        public override bool HasTab { get { return false; } }
         public override string TabTitle { get { return "Map"; } }
         public override int TabOrder { get { return 15; } }
         // A view: its Go is Practice's (which marks practice itself).
@@ -166,7 +166,7 @@ namespace ForestOverlay.Modules
 
         public override void RegisterHotkeys(HotkeyMap map)
         {
-            map.Add("tab.map", KeyCode.None, "Open Map tab", OpenMyTab);
+            // tab.map comes back with the tab (after 1.0).
         }
 
         public override void Shutdown()

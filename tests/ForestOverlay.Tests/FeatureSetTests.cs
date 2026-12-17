@@ -154,14 +154,5 @@ namespace ForestOverlay.Tests
             Assert.False(s.Set(Feature.None, false));
         }
 
-        [Fact]
-        public void AConfigFromBeforeTheTicksHasPracticeButNoFeatures()
-        {
-            Assert.True(FeatureSet.FromBeforeTicks("[General]\nA = 1\n[Practice]\nB = 2\n", "Features"));
-            Assert.False(FeatureSet.FromBeforeTicks("[Practice]\n[Features]\nTiming = true\n", "Features"));
-            Assert.False(FeatureSet.FromBeforeTicks("[General]\nA = 1\n", "Features"));   // run file only
-            Assert.False(FeatureSet.FromBeforeTicks("", "Features"));
-            Assert.False(FeatureSet.FromBeforeTicks(null, "Features"));
-        }
     }
 }

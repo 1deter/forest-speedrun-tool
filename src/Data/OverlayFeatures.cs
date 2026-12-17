@@ -103,15 +103,6 @@
             return !on;
         }
 
-        /// A config from before the ticks (I-0229): it holds the practice file's [Practice] section
-        /// but no [Features] section.
-        public static bool FromBeforeTicks(string configText, string section)
-        {
-            if (string.IsNullOrEmpty(configText)) return false;
-            return configText.IndexOf("[Practice]", System.StringComparison.Ordinal) >= 0
-                && configText.IndexOf("[" + section + "]", System.StringComparison.Ordinal) < 0;
-        }
-
         public bool AllOn
         {
             get

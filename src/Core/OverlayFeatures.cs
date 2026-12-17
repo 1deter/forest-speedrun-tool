@@ -17,33 +17,16 @@ namespace ForestOverlay.Core
         private readonly ConfigEntry<bool>[] _entries = new ConfigEntry<bool>[FeatureSet.Count + 1];
         private readonly ConfigEntry<bool> _asked;
 
-        /// An install that already ran the practice file before the ticks existed (T-0786, I-0229):
-        /// every tick starts on and the box shows once, so nothing vanishes until the runner unticks it.
-        public readonly bool ExistingInstall;
-
         public OverlayFeatures(ConfigFile config)
         {
-            ExistingInstall = RanPracticeBefore(config);
             for (int i = 1; i <= FeatureSet.Count; i++)
             {
                 Feature f = (Feature)i;
-                _entries[i] = config.Bind(Section, FeatureSet.Key(f), ExistingInstall,
+                _entries[i] = config.Bind(Section, FeatureSet.Key(f), false,
                     "Overlay features: " + FeatureSet.Name(f) + " (" + FeatureSet.Note(f) + "). Off = no tab, page, keys or HUD piece; its settings stay.");
                 Set.Set(f, _entries[i].Value);
             }
             _asked = config.Bind(Section, "Asked", false, "The first-open box 'Overlay features' was answered; it never comes back.");
-        }
-
-        // The config file already holds the practice file's own keys but no Features section: an install
-        // from before the ticks (ConfigFile.OrphanedEntries is not public in BepInEx 5.4, so the text is read).
-        private static bool RanPracticeBefore(ConfigFile config)
-        {
-            try
-            {
-                if (!System.IO.File.Exists(config.ConfigFilePath)) return false;
-                return FeatureSet.FromBeforeTicks(System.IO.File.ReadAllText(config.ConfigFilePath), Section);
-            }
-            catch { return false; }
         }
 
         public bool Asked { get { return _asked.Value; } }
