@@ -1,0 +1,140 @@
+# PR 61 in-game check, Dev build (v0.24.472, cff017f7), 2026-12-17
+
+Shots: tasks/notes/shots/pr61/ (pr61-NN-*.png). EXPO off: no timings compared.
+
+| Item | Result | Evidence |
+|---|---|---|
+| T-0805 no dark backing in Edit HUD (opened from pause menu) | PASS | pr61-05-edithud |
+| Game pause blur still on behind Edit HUD | YES | see below, pr61-05 vs pr61-06 |
+| T-0807 Dev half | PASS: Developer tab has PERFORMANCE FIXES and LOAD FIXES folds; Settings sub-tabs KEYS / KEY REMAPS / DEATHS / GAME / PAINT / GENERAL | mcp-061127-041, mcp-061128-740 |
+| T-0806 Dev half | PASS: plain rows, no bands; Update check, Freecam, Trajectory preview, Bomb boost preview, Dump status listed | pr61-07-values |
+| T-0808 | PASS: OTHER group labels cut with "..." before the cap | pr61-04-keys-end |
+| T-0809 | PASS for the pause menu: from Esc>OVERLAY>Practice>Edit zones and from F2: menu gone, timeScale 1, editor keeps view and mouse. FAIL on the exit: Esc (ESC DONE) ends the editor and the game pause menu opens at once (timeScale 0). Filed T-0817. Enter did nothing in the editor | pr61-10, pr61-13, pr61-11, pr61-14 |
+| T-0810 | PASS for freecam and zone editor with a run active: timer panel hidden, title with PRACTICE stays, panel back after leaving. Not checked: replay (no quick replay), placed values (none shown in normal play either) | pr61-18, pr61-19b, pr61-21, pr61-22 |
+| T-0811 | PASS: version line starts at the title's left edge (x=65); right column "No changelog for this version" | mcp-061145-952 |
+| e2e `tabs`, `timed` (--evidence) | PASS 2/2 (no journeys exist for menu / zone editor beyond these) | shots/pr61/e2e-report.md |
+
+## Blur component (rule 7, confirmed live)
+
+`UnityStandardAssets.ImageEffects.Blur` on the player's main camera, GameObject path
+`player/player_BASE/LookObject/MainCamNew` (iterations 3, blurSpread 0.5). Enabled while the game is
+paused (also behind Edit HUD), `False` while the zone editor runs unpaused. `set #<MainCamNew> Blur.enabled false`
+while paused under Edit HUD removed the blur (pr61-05 blurred vs pr61-06-blur-off sharp); set back to true.
+`ParticleCam` (child of MainCamNew) has its own Blur, also enabled; not toggled. A follow-up can set
+MainCamNew's Blur.enabled false while editing and restore it on leaving.
+
+## Notes
+- First-open box appeared on opening the overlay (config had no answer): chose EVERYTHING / CONTINUE (cfg restored after).
+- Uploads module was already off; left off. Test spot removed, Reload done.
+
+## Release half (Release build of cff017f7, v0.24.472, 2026-12-17)
+
+Deployed with `deploy.ps1 -Release` (full pair); launched via Steam + the launcher's Play click; no bridge, so real input
+(`sendinput.py`) and window-client grabs. Log: `Modules: 28 registered.`, `Profile: Practice, 28 modules built, 0 skipped`,
+no errors or warnings from ForestOverlay. Fresh config = `com.deter.forestoverlay.cfg` removed and `hud/` emptied (restored after,
+config folder and Slot1 diffed identical to the backup). Shots: tasks/notes/shots/pr61/rel-*.png.
+
+| Item | Result | Evidence |
+|---|---|---|
+| T-0812 first-open box over the dimmed Practice page | PASS: Online box first, then "Overlay features" over the Practice page (NEW / DUPLICATE / LOCAL / ONLINE / Find visible dimmed), tabs and the title row dimmed too, 1 px edge. Clicks on ONLINE, NEW and the SETTINGS tab and 5 wheel notches changed nothing (LOCAL still active, box still up, no tab change) | rel-10-after-continue, rel-11-after-clicks-wheel |
+| T-0807 Release: Settings has no PERFORMANCE / LOADS | PASS: sub-tabs KEYS / KEY REMAPS / DEATHS / GAME / PAINT / GENERAL | rel-13-settings |
+| T-0806 Release, fresh config: Edit HUD > VALUES | PASS: plain rows, no bands; list is Speed, Total speed, Velocity, Position, Passengers found, Loads, Items carried, Logs, Current spot, Practice messages, Run timer, Live delta, Load-removed time, Next split, Last time, Attempts; no Update check / Freecam / Trajectory / Bomb boost / Dump status / Player hold warning | rel-15-values, rel-16-values-end |
+
+Notes
+- The first-open box also shows once at the title screen if F2 is pressed there (Online step only, no page behind it); not a fault, the
+  page-under check was done in game.
+- At the title screen the Online box does not let clicks through to the game menu (modal), as intended.
+- rel-08-firstopen is the Online step in game: the page is not drawn dimmed behind that one (blurred game only); the Overlay features step
+  (rel-10) has it. Mock T-0712 not re-opened for the Online step; flag for the author if the Online step should also show the page.
+
+## Batches 2-3 (08b8de41), Dev build v0.24.472, 2026-12-17
+
+Slot1 + config backed up (`Slot1.pr61b3`, `config.pr61b3`), uploads off. Shots `tasks/notes/shots/pr61/b3-*`. Real input via sendinput.
+
+### T-0763 Views
+| Check | Result | Evidence |
+|---|---|---|
+| Page row WORLD / RUN LINES / REPLAY, kit look | PASS | b3-01-world-on, b3-07-runlines, b3-10-replay |
+| Log `Preview: live preview camera made on layer 31, 4000 m up.` + `first live render, 471x520 px`; no "live preview is off"; no log spam over 3 pages x many clicks | PASS | log lines 351-352, only those two |
+| WORLD preview follows Colliders tick (green box + sphere) | PASS | b3-01-world-on |
+| WORLD triggers orange in preview | FAIL: with Triggers on (Colliders off, or both on) no orange shape and no label; only the 2 green collider shapes show (sample shapes 1 and 3 are the triggers CaveTrigger_07 / WaterVolume). Wireframe-only shows a faint grey box, no orange | b3-02-wire-trig, b3-03-preview-crop, b3-04-trig-only |
+| WORLD empty bands say why (Colliders and Triggers off) | FAIL: `_largestReason.text` = "Colliders and triggers off: nothing drawn." (and hidden "...nothing to hide.") is set, but bands draw blank: `UiText.Note(x,y,w,GUIContent)` is only a hover hint (UiText.cs:45), DebugViewModule.cs:838 / :868 use it as drawn text. Same for "No names hidden." | b3-05-world-all-off, b3-06-bands-crop |
+| RUN LINES: Width 1 to 8 thickens the preview lines | PASS | b3-07 vs b3-08-width-max |
+| LINES tick greys its rows in place, Ghost tick stays live, preview shows the ghost, caption "Run lines are off" | PASS (preview still draws the lines faintly while the caption says off: cosmetic) | b3-09-lines-off-ghost |
+| REPLAY: camera CHASE to TRAJECTORY + Buildings tick change the preview (boxes appear, view changes) | PASS | b3-10-replay, b3-11-replay-traj |
+| Freecam high / sample does not collide | NOT CHECKED (time) | |
+
+(T-0763 faults filed: T-0823 empty-band reasons never drawn, T-0824 trigger samples missing from the WORLD preview.)
+
+### T-0762 stages 1-2 Practice tab
+| Check | Result | Evidence |
+|---|---|---|
+| LOCAL / ONLINE over the list, Find or create | PASS | b3-12-find-typed |
+| Letters typed in Find in order; ENTER makes a spot here ("Made here. Type its group; TAB completes an existing one."), group row focused, TAB completes | PASS | b3-12, b3-13-enter-made, b3-14 |
+| EDIT frame: Name, Group, Start (SAVE HERE), Compare to, Auto-restart, On the site, TIMED with Clock / End / + Checkpoint, Checkpoint states, Zones, DUPLICATE / DELETE | PASS | b3-15-timed-edit |
+| SAVE HERE over a saved start asks "Replace the start?"; ESC changes nothing | PASS (the first SAVE HERE closes the window to capture, as before) | b3-17-replace-ask, b3-18-after-esc |
+| + Checkpoint (kind ZONE/ITEM/EVENT/KEY, x, rename, hide, order); untick TIMED asks "Stop timing this spot?" | PASS (checkpoint sliders are the old grey IMGUI look, not the kit's: cosmetic) | b3-19, b3-20 |
+| Best time in the row (3.05), TIMES frame: splits BEST/LAST/DELTA, attempts under TODAY band; Checkpoint states RESTART / DELETE STATES | PASS | b3-27-times-frame |
+| One shared confirm box: DELETE ("Delete this spot?"), CLEAR TIMES ("Clear the times?"), modal, row greys behind; CLEAR TIMES Enter clears attempt, row best gone | PASS | b3-21-delete-ask, b3-35, b3-36 |
+| Edit frame scroll after picking another spot | FAULT T-0825 (P4): stays scrolled | b3-27-times-frame |
+| Not checked: Compare to typing a runner, Auto-restart, UP/DOWN, DELETE STATES box, 1024x768 | NOT CHECKED (turn limit) | |
+
+### T-0817 / T-0818 / T-0802
+| Check | Result | Evidence |
+|---|---|---|
+| Zone editor (EDIT IN THE WORLD): Esc leaves it, no pause menu, timeScale 1 | PASS | b3-23-zone-editor, b3-24-after-esc-zone |
+| Freecam (keypad *): Esc leaves it, no pause menu, timeScale 1 | PASS | b3-25-freecam, b3-26-after-esc-freecam |
+| Replay: Esc ends it, no pause menu, timeScale 1 | PASS | b3-30-replay-hud, b3-31-after-esc-replay |
+| (T-0802 is the same fault: PASS with the above) | PASS | |
+| Edit HUD pause blur: paused (timeScale 0), Edit HUD open (F2 > EDIT HUD) = sharp, MainCamNew Blur.enabled False, log `PauseBlur: 2 blur(s) under MainCamNew off while Edit HUD shows.`; Esc out: Blur.enabled True, blurred again | PASS | b3-33-edithud-paused, b3-34-edithud-closed, log line |
+
+Note: shots b3-28..b3-36 were lost (the config folder restore wiped the bridge folder before they were copied); the results above stand on the log, bridge values and the earlier shots. Not done: the pause menu's own OVERLAY button route (the game's pause menu items do not show in the shot); F2 over the paused game was used, same state.
+
+### T-0810 replay half
+PASS: Views > REPLAY > WATCH on a finished timed spot (pr61-timed, 3.05) plays: bar with 00:03.052 / 00:03.052, splits panel (MIDDLE 1.52, FINISH 3.05), INPUTS and stats lines, 1/2/3 keys row, camera row. b3-28-watch-click, b3-29-replay-running, b3-30-replay-hud.
+
+### e2e
+`python scripts/e2e.py --evidence tabs timed`: PASS 2/2 (b3-e2e-report.md). No journeys exist for the menu / Views / zone editor.
+
+### Clean-up
+Test spots removed (pr61 from my-segments.txt, segments/pr61b3.txt, runs/pr61-timed, its checkpoint state), Reload, Slot1 and BepInEx config restored from the backup (Slot1 582010 bytes, same as before), uploads were off throughout, game closed, Dev build of 08b8de41 left deployed.
+
+## Batch 4 (51318ed9), Dev build v0.24.472, 2026-12-17
+
+Slot1 + config backed up (`Slot1.pr61b4`, `config.pr61b4`), uploads off. Shots `tasks/notes/shots/pr61/b4-*`. Real input via sendinput.
+
+### Practice tab, ONLINE page, Runs tab gone, Go merged
+| Check | Result | Evidence |
+|---|---|---|
+| Tab row: PRACTICE, 100%, VIEWS, SETTINGS, QA, UPDATES, DEVELOPER; no Runs tab | PASS | b4-01-practice-local |
+| LOCAL empty frame: grey line "Pick a spot on the left, or type a name in Find and press ENTER..." (T-0826) | PASS | b4-01 |
+| ENTER in Find makes a spot here, group row focused (TAB completes); EDIT frame beside it | PASS | b4-02-made, b4-03/04 |
+| Not timed spot: grey "This spot is not timed. Tick TIMED..."; timed with no times: "No times yet. Restart the spot and run it." (T-0826) | PASS | b4-02, b4-04-timed-on |
+| LOCAL list: no Go / IMPORT; bottom line F7 RESTART acts on the picked spot (click: closes window, restart log `Restart 's-34f5836ee27e': ... teleport only`) | PASS | b4-09-restart-click |
+| Timing off (Settings > GENERAL): list shows no TIMED tag, TIMES says "Timing is off. Switch it on in Settings > GENERAL to time spots." (T-0821/T-0826), EDIT hides timed rows | PASS | b4-07-timing-off |
+| Empty find: grey "No spot matches." | PASS | b4-20-find-w, b4-21-find-an |
+| ONLINE loads (7 shared spots with best times), "Pick a shared spot..." grey line, pick shows SPLITS and TOP TIMES (BY maks) and ENTER DOWNLOAD; matches mock `online` (mock's SPLIT column head is blank here: trivial) | PASS | b4-10-online, b4-11-online-pick |
+| ENTER downloads: DOWNLOADED + "Added ... (no start state on the website yet - restarts teleport only)"; REMOVE asks in the shared box ("Remove the downloaded copy?", modal, rows grey behind), ENTER removes ("Removed '1st logboost'.") | PASS | b4-12, b4-13, b4-14 |
+| ENTER again on an unchanged copy: "Updated 'L1' under Website with its start state." | PASS | b4-17-update |
+| DUPLICATE on a downloaded copy lands in LOCAL ("L1 (copy)", "Copied with its start state.", TIMED) | PASS, but see fault below | b4-25-duplicated |
+| DUPLICATE right after DOWNLOAD / UPDATE | FAULT (P4, filed T-0833): greyed until another row and the spot are picked again (Online.cs:249 needs `_selected == copy`, and Download does not select the copy); RESTART / F7 stay on the old pick | b4-12 vs b4-24 |
+| T-0828 untick TIMED on a spot with start / end zones asks "Stop timing this spot? Its start and end zones go. Its times stay." (ESC keeps) (button label reads REMOVE) | PASS | b4-19 |
+| T-0827 ONLINE REPLACE of an own spot ("Replace your spot?") | NOT CHECKED: needs a spot of mine on the website (uploading is off limits); a plain Update of a downloaded copy did not ask, as designed | |
+
+### T-0825 / T-0829 / T-0830 / T-0823 / T-0824 / T-0819 / e2e
+| Check | Result | Evidence |
+|---|---|---|
+| T-0825 EDIT scrolled, pick another spot: back at top | PASS | b4-26-edit-scrolled, b4-27-edit-top-after-pick |
+| T-0829 F7 with no spot, window closed: red NOT RESTARTED "pick a spot first" notice | PASS | b4-30-f7-nospot-closed |
+| T-0829 F7 with no spot on Practice > LOCAL (status line "Pick a spot first.") | NOT CHECKED: F7 sent by SendInput (down 0.1 and 0.8 s) does nothing while the window is open (also not with a spot picked: no restart log); the RESTART button is hidden with no spot, so the status line could not be driven. Possible issue: F7 hint on the bottom line while the key is ignored with the window open; not filed (cause unknown) | b4-29-f7-nospot-local |
+| T-0823 Views WORLD with Colliders and Triggers off: both bands show a grey reason | PASS | b4-31-views-world-off |
+| T-0824 Views WORLD preview, Triggers on: orange trigger sample with label CaveTrigger_07 (the sample is cut at the preview's right edge, label runs out of it: cosmetic) | PASS | b4-32-views-triggers |
+| T-0819 replay (Dev): no Speed / Health / Slots / Keys lines bottom-left; bar, keys row, splits panel | PASS | b4-35-replay-hud |
+| T-0820 INPUTS tiles with the live overlay off | NOT CHECKED (no keys recorded in a teleport-made run; time) | |
+| T-0830 empty frames: LOCAL no pick, not timed, timed no times, empty find, ONLINE pick prompt | PASS | b4-01, b4-02, b4-04, b4-20, b4-10 |
+| e2e `tabs timed restart --evidence` | PASS 3/3 (no journey touched the Runs tab; the tab sweep finds 7 tabs) | pr61-b4-e2e-report.md, b4-e2e-tab-practice, b4-e2e-tab-settings |
+
+Not checked: T-0827 REPLACE box, T-0820, 1024x768 Practice layout, T-0822 ONLINE-page notice, stage-3 full-run copy (needs a game save run), Settings > Network auto refresh off / CHECK NOW, Compare to board note, Dev fold "Practice runs: graph and recordings".
+
+### Clean-up
+Test spots gone (config restored from `config.pr61b4`; my-segments has no pr61 entry), Slot1 restored (582010 bytes, same as before), uploads off throughout, game closed, Dev build of 51318ed9 left deployed. Faults: T-0833.
