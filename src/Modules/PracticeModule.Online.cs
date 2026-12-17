@@ -124,7 +124,7 @@ namespace ForestOverlay.Modules
         {
             if (_community == null || !_community.Online)
             {
-                UiText.Note(area.x, area.y + 8f, area.width, OnlineOff);
+                UiText.DrawDim(area.x, area.y + 8f, area.width, OnlineOff);
                 return;
             }
             if (_onVersion != _community.WebVersion || !string.Equals(_onFilter, _filter)) RebuildOnline();
@@ -165,7 +165,7 @@ namespace ForestOverlay.Modules
                 string say = _community.WebListKnown && _community.WebSpots.Count > 0 ? "No spot matches." : _community.WebStatus;
                 if (say.Length == 0) say = _community.WebBusy ? "Asking the website..." : "No shared spots here yet.";
                 if (!ReferenceEquals(_onSay.text, say)) _onSay.text = say;
-                UiText.Note(area.x, area.y + 8f, area.width, _onSay);
+                UiText.DrawDim(area.x, area.y + 8f, area.width, _onSay);
             }
         }
 
@@ -222,9 +222,9 @@ namespace ForestOverlay.Modules
 
         private void DrawOnline(Rect right, float fx, float fw, float ex)
         {
-            if (_community == null || !_community.Online) { UiText.Note(right.x, right.y + 8f, right.width, OnlineOff); return; }
+            if (_community == null || !_community.Online) { UiText.DrawDim(right.x, right.y + 8f, right.width, OnlineOff); return; }
             CommunityModule.WebEntry e = OnlineEntry(_onId);
-            if (e == null) { UiText.Note(right.x, right.y + 8f, right.width, PickOnline); return; }
+            if (e == null) { UiText.DrawDim(right.x, right.y + 8f, right.width, PickOnline); return; }
             CommunityModule.WebDetail d = _community.WebDetailFor(e.Spot.Id);
             if (_onBuiltId != e.Spot.Id || _onBuiltVersion != d.Version) BuildOnline(e, d);
 
@@ -266,21 +266,21 @@ namespace ForestOverlay.Modules
             if (e.Message.text.Length > 0) y += UiText.Draw(x, y, w, e.Message) + 4f;
             if (d.State == CommunityModule.DetailState.NotAsked)
             {
-                y += UiText.Note(x, y, w, NotAskedNote) + 4f;
+                y += UiText.DrawDim(x, y, w, NotAskedNote) + 4f;
                 return;
             }
             if (d.State == CommunityModule.DetailState.Waiting || d.State == CommunityModule.DetailState.Asking)
             {
-                y += UiText.Note(x, y, w, AskingNote) + 4f;
+                y += UiText.DrawDim(x, y, w, AskingNote) + 4f;
                 return;
             }
             if (d.State == CommunityModule.DetailState.Failed || d.Message.Length > 0)
             {
                 if (!ReferenceEquals(_onSay.text, d.Message)) _onSay.text = d.Message;
-                y += UiText.Note(x, y, w, _onSay) + 4f;
+                y += UiText.DrawDim(x, y, w, _onSay) + 4f;
                 if (d.Board == null) return;
             }
-            if (_onTopCount == 0) { UiText.Note(x, y, w, NoTimesOnline); return; }
+            if (_onTopCount == 0) { UiText.DrawDim(x, y, w, NoTimesOnline); return; }
 
             // two equal frames: the splits, the top times
             Rect left = new Rect(fx, y, fw, right.yMax - y), rt = new Rect(ex, y, fw, right.yMax - y);

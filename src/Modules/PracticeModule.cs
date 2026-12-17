@@ -1223,7 +1223,7 @@ namespace ForestOverlay.Modules
             if (_page == SpotPage.Online) { DrawOnline(right, fx, fw, ex); return; }
             if (_selected == null || SegmentLibrary.IsCommunity(_selected))
             {
-                UiText.Note(right.x, right.y + 8f, right.width, PickSpotNote);
+                UiText.DrawDim(right.x, right.y + 8f, right.width, PickSpotNote);
                 return;
             }
             DrawTimes(new Rect(fx, right.y, fw, right.height), _selected);
@@ -1450,10 +1450,12 @@ namespace ForestOverlay.Modules
             }
 
             if (_entryCount == 0)
-                UiText.Note(area.x, area.y + 8f, area.width,
-                            _library.All.Count == 0 ? "Nothing yet. Type a name above and press ENTER to make a spot where you stand, or press F6 in play." : "No spot matches.");
+                UiText.DrawDim(area.x, area.y + 8f, area.width, _library.All.Count == 0 ? NothingYet : NoMatch);
         }
 
+        // Empty-list lines, drawn (T-0826: a Note is only a hover hint).
+        private static readonly GUIContent NothingYet = new GUIContent("Nothing yet. Type a name above and press ENTER to make a spot where you stand, or press F6 in play.");
+        private static readonly GUIContent NoMatch = new GUIContent("No spot matches.");
         private static readonly GUIContent PickSpotNote = new GUIContent(
             "Pick a spot on the left, or type a name in Find and press ENTER to make one where you stand.");
         private static readonly GUIContent PickSharedNote = new GUIContent("Pick a shared spot on the left.");

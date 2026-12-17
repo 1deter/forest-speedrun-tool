@@ -255,8 +255,8 @@ namespace ForestOverlay.Modules
             y += k.H + 6f;
 
             if (!Host.FeatureShown(ForestOverlay.Data.Feature.Timing)) { UiText.DrawDim(x, y + 4f, w, TimingOff); return; }
-            if (!s.IsTimed) { UiText.Note(x, y + 4f, w, NotTimed); return; }
-            if (_attemptCount == 0) { UiText.Note(x, y + 4f, w, NoTimes); return; }
+            if (!s.IsTimed) { UiText.DrawDim(x, y + 4f, w, NotTimed); return; }
+            if (_attemptCount == 0) { UiText.DrawDim(x, y + 4f, w, NoTimes); return; }
 
             // the splits table: name, then BEST LAST DELTA at fixed columns
             MenuRows.PaintBand(new Rect(x, y, w, MenuRows.BandH), SplitsHead, -1, false);
