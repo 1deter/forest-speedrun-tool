@@ -105,12 +105,14 @@ namespace ForestOverlay.Data
 
         /// A setting cut from the 1.0 UI (author, 2026-12-16, T-0782 keep or cut): its stored value
         /// loads and is kept, nothing offers it - the HUD title's tick (the title is fixed), the
-        /// possible time save column, the replay bar's values chooser.
+        /// possible time save column, the replay bar's values chooser; and the Map tab's settings,
+        /// as there is no Map tab in 1.0 (author, 2026-12-17, T-0786).
         public static bool IsCut(string section, string key)
         {
             if (section == "HUD" && key == "ShowTitle") return true;
             if (section == "Splits" && key == "ColumnTimeSave") return true;
             if (section == "Runs" && key == "ReplayValues") return true;
+            if (section == "Map") return true;
             return false;
         }
 
@@ -126,7 +128,6 @@ namespace ForestOverlay.Data
                 case "Site": return "Runs";
                 case "Deaths": return "Deaths";
                 case "Inventory": return "Inventory";
-                case "Map": return "Map";
                 case "Practice": return "Practice";
                 default: return "Settings";
             }

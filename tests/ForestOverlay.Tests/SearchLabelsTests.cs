@@ -40,6 +40,7 @@ namespace ForestOverlay.Tests
             Assert.True(SearchLabels.IsHidden("Runs", "ReplayValues", "The replay bar's values."));
             Assert.False(SearchLabels.IsHidden("Splits", "ColumnLrt", "Splits column: LRT."));
             Assert.False(SearchLabels.IsHidden("HUD", "ShowSpeed", null));
+            Assert.True(SearchLabels.IsHidden("Map", "EverySegmentsZones", "Map tab: draw every timed segment's zones."));   // no Map tab in 1.0
         }
 
         [Fact]
