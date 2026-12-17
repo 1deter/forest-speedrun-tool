@@ -15,10 +15,9 @@ namespace ForestOverlay.Modules
     // page's; only the look and the place changed, and the PREVIEW frame
     // (Modules/ViewsPreview) reads the same settings.
     //
-    // Not built (they need new behaviour): a runner's line added from this page
-    // ("+ Runner": the site's runners show as ticks once picked in Compare to),
-    // the checkpoint label's filtered stats / items list, the camera "TOP"
-    // (the code's fourth view is TRAJECTORY).
+    // Not built (new behaviour, filed as inbox items): "+ Runner", the checkpoint
+    // label's filtered stats / items list, the camera "TOP" (the code's fourth view
+    // is TRAJECTORY).
     // ------------------------------------------------------------------
     public sealed partial class PracticeRunModule
     {
@@ -170,12 +169,14 @@ namespace ForestOverlay.Modules
             int by = MenuRows.Choice(x, ref y, w, k, TextColour, ColourWords, _lineBySpeedCfg.Value ? 1 : 0, off);
             UiKit.Hint(RowRect(x, ry, w, k), TipLineColour);
             if (by >= 0 && (by == 1) != _lineBySpeedCfg.Value) SetLineBySpeed(by == 1);
+            // DrawSpeedLegend indents by 124 (the old page's label column): -118 starts its ramp 6 in from the row
             if (_lineBySpeedCfg.Value) y = DrawSpeedLegend(x - 118f, y, w + 118f);
 
             if (SliderTick(x, ref y, w, k, TextAhead, TipAhead, LineAhead, 1f, 60f, 1f, _lineAheadOn.Value, off, out set, out toggled)) { _lineAheadNow = set; QueueLineWrite(); }
             if (toggled) _lineAheadOn.Value = !_lineAheadOn.Value;
 
-            if (TipTick(x, ref y, w, k, TextGhost, TipGhost, _ghostCfg.Value, off)) _ghostCfg.Value = !_ghostCfg.Value;
+            // never greyed by LINES: the ghost draws without the lines, so it must stay switchable
+            if (TipTick(x, ref y, w, k, TextGhost, TipGhost, _ghostCfg.Value, false)) _ghostCfg.Value = !_ghostCfg.Value;
 
             // checkpoints: off / dots / dots and labels, then what a label holds
             MarkSpec sp = MarkSettings;

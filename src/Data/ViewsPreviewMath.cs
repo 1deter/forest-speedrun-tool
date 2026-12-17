@@ -6,7 +6,7 @@ namespace ForestOverlay.Data
     // The PREVIEW frame's sample scenes of Views (T-0763 stage 2): the pure part -
     // the sample geometry in unit coordinates (x right, y down, 0..1 of the
     // frame), which shapes a setting keeps, how a line's opacity and width map,
-    // the sample label. The drawing (Core/PreviewCanvas, Modules/ViewsPreview)
+    // the sample label. The drawing (Modules/ViewsPreview)
     // only turns these into triangles with the same colours the world drawing
     // uses; nothing here knows the game.
     // ------------------------------------------------------------------

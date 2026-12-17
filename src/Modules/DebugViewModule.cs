@@ -757,11 +757,13 @@ namespace ForestOverlay.Modules
         {
             r = new Rect(0f, 0f, 0f, 0f);
             if (p.Preview <= 0f) return false;
-            float y = 0f;
+            // It stays at the top of the view while the page's columns scroll (T-0763
+            // checker): a scrolled page would otherwise blank it.
+            float y = _frame.ViewTop;
             MenuRows.Band(p.PreviewX, y, p.Preview, PreviewHead, 0f);
             float h = p.Preview * ViewsLayout.PreviewH / ViewsLayout.PreviewW;
-            r = new Rect(p.PreviewX, MenuRows.BandH + 6f, p.Preview, h);
-            if (r.yMax > end) end = r.yMax;
+            r = new Rect(p.PreviewX, y + MenuRows.BandH + 6f, p.Preview, h);
+            if (MenuRows.BandH + 6f + h > end) end = MenuRows.BandH + 6f + h;
             return r.y >= _frame.ViewTop && r.yMax <= _frame.ViewBottom;
         }
 
