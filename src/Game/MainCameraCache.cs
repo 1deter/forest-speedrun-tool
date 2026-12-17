@@ -111,7 +111,7 @@ namespace ForestOverlay.Game
                 if (_patchFound == 0)
                 {
                     // Not the code this was written for: the game's own code back.
-                    harmony.Unpatch(m, HarmonyPatchType.Transpiler, harmony.Id);
+                    harmony.Unpatch(m, tr.method);   // this transpiler only: other .perf fixes on the method stay
                     if (_cached[_index[m]]) missing.Add(_labels[_index[m]] + " reads no Camera.main (game updated?)");
                     continue;
                 }
@@ -132,7 +132,8 @@ namespace ForestOverlay.Game
             _on = true;
             _log.LogInfo("Performance: one Camera.main lookup a frame for " + cachedPatched + " of " + Cached.Length + " readers" +
                          (missing.Count > 0 ? " (" + string.Join("; ", missing.ToArray()) + ")" : "") + "; " +
-                         (_patched.Count - cachedPatched) + " other readers counted, not cached (IL scan " + scanMs.ToString("0") + " ms).");
+                         (_patched.Count - cachedPatched) + " other readers counted, not cached (IL scan " + scanMs.ToString("0") + " ms, scan and patches " +
+                         ((System.Diagnostics.Stopwatch.GetTimestamp() - start) * 1000.0 / System.Diagnostics.Stopwatch.Frequency).ToString("0") + " ms).");
             return "";
         }
 
@@ -203,7 +204,8 @@ namespace ForestOverlay.Game
         {
             _on = false;
             _cam = null;
-            for (int i = 0; i < _patched.Count; i++) harmony.Unpatch(_patched[i], HarmonyPatchType.Transpiler, harmony.Id);
+            MethodInfo tr = typeof(MainCameraCache).GetMethod("Transpiler", BindingFlags.Static | BindingFlags.NonPublic);
+            for (int i = 0; i < _patched.Count; i++) harmony.Unpatch(_patched[i], tr);   // this transpiler only
             _patched.Clear();
             _index.Clear();
         }
