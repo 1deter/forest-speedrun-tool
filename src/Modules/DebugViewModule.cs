@@ -819,9 +819,9 @@ namespace ForestOverlay.Modules
             return hit;
         }
 
-        // --- drawn by the Settings tab's Performance fold ---------------------
-        // The behaviour-preserving patches: on by default and for everyone
-        // (author, 2026-10-08: not developer-only). Draws from x 0, width w.
+        // --- drawn by the Developer tab's Performance fixes fold (Dev build) ---
+        // No Settings page since T-0807 (decisions.md *No Performance page*): a
+        // runner's install keeps each fix's default. Draws from x 0, width w.
         public float DrawPerformance(float y, float w)
         {
             y += UiText.Note(0f, y, w, PerformanceNote) + 8f;

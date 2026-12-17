@@ -73,7 +73,6 @@ namespace ForestOverlay.Modules
         private string _message = "";
         private float _messageUntil;
 
-        private GameFixesModule _fixes;
 
         public override void Initialise(ModuleContext ctx)
         {
@@ -114,7 +113,6 @@ namespace ForestOverlay.Modules
 
         public override void DrawTab(Rect area)
         {
-            if (_fixes == null) _fixes = Host.Find<GameFixesModule>();
             EnsureStyles();
             DrawPages(area);
         }
