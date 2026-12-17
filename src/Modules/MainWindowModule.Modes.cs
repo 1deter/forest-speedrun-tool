@@ -385,7 +385,16 @@ namespace ForestOverlay.Modules
             Event e = Event.current;
             if (e == null || e.type != EventType.KeyDown || e.keyCode != KeyCode.Escape) return;
             if (_search || (_pauseEntry != null && _pauseEntry.OverlayOpen)) return;
-            if (GUIUtility.keyboardControl == 0 && !Dropdown.AnyOpen && !TabLevelOpen()) return;
+            bool level = GUIUtility.keyboardControl != 0 || Dropdown.AnyOpen || TabLevelOpen();
+            if (!level)
+            {
+                // With a mode on (a replay, the freecam) the game's Esc read did not close the window (T-0903): it does here.
+                if (_fullscreenNow || !ModeEsc.WindowClosesOnEsc(Host.AnyModeOn(), _pauseEntry != null && _pauseEntry.OverlayOpen, false) || !PanelOpen) return;
+                Ctx.Log.LogInfo("UiMode: Esc closed the window (a mode is on)");
+                e.Use();
+                CloseFromPause();
+                return;
+            }
             _leaveAsked = true;
             ReleaseFocusIfAsked();
             e.Use();
