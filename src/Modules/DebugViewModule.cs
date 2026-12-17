@@ -712,12 +712,18 @@ namespace ForestOverlay.Modules
             }
         }
 
+        /// The scrolled view of a RUN LINES / REPLAY page while its part draws
+        /// (frame units): a long list there draws only its rows in view.
+        public static float PartViewTop, PartViewH = 400f;
+
         public override void DrawTab(Rect area)
         {
             DrawPageRow();
             Rect body = new Rect(area.x, area.y + BodyTop, area.width, Mathf.Max(0f, area.height - BodyTop));
             float w = _frame.Begin(BarId, body, MenuRows.Black);
             if (_page == ViewsPages.World) { DrawWorld(w); return; }
+            PartViewTop = _frame.ViewTop;
+            PartViewH = body.height;
             float y = _page == ViewsPages.RunLines ? RunLinesPart(0f, Mathf.Min(w, 700f)) : ReplayPart(0f, Mathf.Min(w, 700f));
             _frame.End(y + 4f);
         }

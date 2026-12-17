@@ -32,9 +32,13 @@ namespace ForestOverlay.Modules
         public override string Id { get { return "practicerun"; } }
         public override string DisplayName { get { return "Practice runs"; } }
         public override bool HasTab { get { return true; } }
-        // The tab is Timing's; the replays and recordings it also holds are Views' (T-0786).
+        // The tab is Timing's. Run lines and replay options are on Views' pages (T-0763);
+        // only the Dev build's speed graph and recordings are Views' here, so only there
+        // does Views alone keep the tab (a Release tab with Timing off would be empty).
         public override ForestOverlay.Data.Feature TabFeature { get { return ForestOverlay.Data.Feature.Timing; } }
+#if DEV
         public override ForestOverlay.Data.Feature TabAlsoFeature { get { return ForestOverlay.Data.Feature.Views; } }
+#endif
 
         private bool TimingOn { get { return Host.FeatureShown(ForestOverlay.Data.Feature.Timing); } }
         private bool ViewsOn { get { return Host.FeatureShown(ForestOverlay.Data.Feature.Views); } }
@@ -671,7 +675,6 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TextCheckpoints = new GUIContent("Checkpoint states");
         private static readonly GUIContent TextSources = new GUIContent("Compare to another runner or LiveSplit");
         private static readonly GUIContent TextOptions = new GUIContent("Run options");
-        private static readonly GUIContent TextReplay = new GUIContent("Ghost and replay");
         private static readonly GUIContent SummaryOn = new GUIContent("on");
         private static readonly GUIContent SummaryOff = new GUIContent("off");
         private static readonly GUIContent TipRestart = new GUIContent("Back to the spot selected in Practice, with its start state (F7). On a timed segment it arms the run.");
@@ -720,7 +723,6 @@ namespace ForestOverlay.Modules
         }
         private static readonly GUIContent TipLines = new GUIContent("Draw the path of this run (yellow) and the comparison (blue) in the world.");
         private static readonly GUIContent TipClear = new GUIContent("Clears the attempts from view; the files are kept.");
-        private static readonly GUIContent TipReplay = new GUIContent("The ghost and its look, what the replay shows, and watching the comparison run (chase, first person, trajectory).");
 
         // Tab text, rebuilt from Tick a few times a second - never in
         // DrawTab, which runs several times a frame (module rules).
