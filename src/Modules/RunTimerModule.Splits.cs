@@ -1966,22 +1966,6 @@ namespace ForestOverlay.Modules
             if (td != TimeDecimals.Value) { TimeDecimals.Value = td; _splitsDirty = true; }
             int dd = EditRows.Choice(ref y, w, DeltaDecimalsText, DecimalChoices, Mathf.Clamp(DeltaDecimals.Value, 0, 3));
             if (dd != DeltaDecimals.Value) { DeltaDecimals.Value = dd; _splitsDirty = true; }
-            // Live delta (T-0745): a times-only comparison has no path, so
-            // the tick is greyed with what it needs under it.
-            bool fits = LiveDelta.Fits(ReferenceKind);
-            bool wasEnabled = GUI.enabled;
-            if (!fits) GUI.enabled = false;
-            float ldY = y;
-            bool ld = EditRows.Tick(ref y, w, _liveDeltaCfg.Value, LiveDeltaText);
-            GUI.enabled = wasEnabled;
-            UiKit.Hint(new Rect(0f, ldY, w, y - ldY), LiveDeltaTip);
-            if (!fits) y += UiText.Draw(18f, y, w - 18f, LiveDeltaNeedsText) + 4f;
-            if (ld != _liveDeltaCfg.Value)
-            {
-                _liveDeltaCfg.Value = ld;
-                _splitsDirty = true;
-                Ctx.Log.LogInfo("Splits panel: live delta " + (ld ? "on" : "off") + ".");
-            }
             if (EditHudLayout.Uses(look, TimerOption.Backdrop))
             {
                 // Written half a second after the last move (FlushSplitSettings).
@@ -2002,6 +1986,7 @@ namespace ForestOverlay.Modules
                     if (!TimerLayout.ColumnOffered(c)) continue;
                     bool v = EditRows.Tick(ref y, w, _cols[c].Value, _colOptionText[c]);
                     if (v != _cols[c].Value) { _cols[c].Value = v; _splitsDirty = true; }
+                    if (c == 0) y = DrawLiveDeltaTick(y, w);   // the mock's order: Delta, Live delta (T-0845)
                 }
                 bool hd = EditRows.Tick(ref y, w, _headingsCfg.Value, HeadingsText);
                 if (hd != _headingsCfg.Value) _headingsCfg.Value = hd;
@@ -2016,6 +2001,28 @@ namespace ForestOverlay.Modules
 
             EditRows.Heading(ref y, w, ColoursHead);
             return DrawColourChoices(0f, y, w);
+        }
+
+        /// Live delta (T-0745), a column of the current split's cell: a
+        /// times-only comparison has no path, so the tick is greyed with what
+        /// it needs under it.
+        private float DrawLiveDeltaTick(float y, float w)
+        {
+            bool fits = LiveDelta.Fits(ReferenceKind);
+            bool wasEnabled = GUI.enabled;
+            if (!fits) GUI.enabled = false;
+            float ldY = y;
+            bool ld = EditRows.Tick(ref y, w, _liveDeltaCfg.Value, LiveDeltaText);
+            GUI.enabled = wasEnabled;
+            UiKit.Hint(new Rect(0f, ldY, w, y - ldY), LiveDeltaTip);
+            if (!fits) y += UiText.Draw(18f, y, w - 18f, LiveDeltaNeedsText) + 4f;
+            if (ld != _liveDeltaCfg.Value)
+            {
+                _liveDeltaCfg.Value = ld;
+                _splitsDirty = true;
+                Ctx.Log.LogInfo("Splits panel: live delta " + (ld ? "on" : "off") + ".");
+            }
+            return y;
         }
 
         /// The lines under the clock and the values placed in the timer, one
