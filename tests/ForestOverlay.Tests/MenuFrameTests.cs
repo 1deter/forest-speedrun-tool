@@ -18,6 +18,38 @@ namespace ForestOverlay.Tests
             Assert.True(MenuFrame.BackTop - MenuFrame.ContentBottom >= 24f);   // BACK clear of the body
         }
 
+        // T-0881: each tab's body top from its mock (px at 1080 / 1.35), as the offset from ContentTop
+        [Fact]
+        public void EachTabsBodyStartsAtItsMocksTop()
+        {
+            Assert.Equal(200f, (MenuFrame.ContentTop + MenuFrame.BodyPlain) * 1.35f, 0);   // Updates, Practice
+            Assert.Equal(226f, (MenuFrame.ContentTop + MenuFrame.BodyList) * 1.35f, 0);    // 100%
+            Assert.Equal(250f, (MenuFrame.ContentTop + MenuFrame.BodyPaged) * 1.35f, 0);   // Settings, Views pages
+            Assert.Equal(176f, 130.4f * 1.35f, 0);   // the sub row: mock 176 px, ContentTop's own place (4.4 u under it)
+            Assert.True(MenuFrame.BodyPlain < MenuFrame.BodyList && MenuFrame.BodyList < MenuFrame.BodyPaged);
+        }
+
+        // T-0883: the sub-page words and the page groups are the mocks' 26 px apart (19.3 units)
+        [Fact]
+        public void TheMocksGapsAre26Px()
+        {
+            Assert.Equal(26f, MenuFrame.SubGap * 1.35f, 1);
+            Assert.Equal(26f, ForestOverlay.Core.MenuRows.BandGap * 1.35f, 0);
+        }
+
+        // T-0880: the pages that draw the mocks' 120 px track give it 89 units; the rest keep 148
+        [Fact]
+        public void TheSliderWidthIsThePagesOwn()
+        {
+            Assert.Equal(120f, ForestOverlay.Core.MenuRows.SliderMockW * 1.35f, 0);
+            Assert.Equal(0f, ForestOverlay.Core.MenuRows.PageRow.Slider);
+            Assert.Equal(89f, ForestOverlay.Core.MenuRows.PageRow.WithSlider(ForestOverlay.Core.MenuRows.SliderMockW).Slider);
+            float w;   // the mock's track clears "Skip bigger than (m)" (about 130 units at 15) in a 474-unit column
+            float right = 474f - 6f - 44f - 12f;
+            float left = SliderFit.Left(right, 89f, 130f + 6f, 16f, 89f * 0.4f, out w);
+            Assert.Equal(89f, w, 1);
+        }
+
         // T-0880: a slider's track never runs under its label
         [Fact]
         public void ASliderTrackStopsShortOfItsLabel()

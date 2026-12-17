@@ -312,7 +312,8 @@ namespace ForestOverlay.Modules
                 // --- the tab's area; a tab taller than it scrolls inside it (the tabs' own scroll views) ---
                 // A tab that insets its own content by the old window's padding is pulled onto the one left edge (T-0628).
                 float inset = tabs[_active].MenuInset;
-                Rect body = new Rect(L - inset, MenuFrame.ContentTop, cw + inset, MenuFrame.ContentHeight);
+                float bodyTop = tabs[_active].MenuBodyTop;
+                Rect body = new Rect(L - inset, MenuFrame.ContentTop + bodyTop, cw + inset, MenuFrame.ContentHeight - bodyTop);
                 WinPx.BeginGroup(body);
                 StallWatch.Tab(tabs[_active].Index);
                 Dropdown.BeginFrame();

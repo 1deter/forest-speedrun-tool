@@ -2155,3 +2155,12 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   the game lacks is filed the same way. This narrows the 2026-10-14
   note that the splits panel's Time / Delta decimals stay its own: one
   Decimals for now.
+
+- **The T-0712 stage's metrics replace T-0622's for the fullscreen frame**
+  (project thread, per the author's "1:1 with the mocks" bar, 2026-12-17;
+  T-0880 / T-0881 / T-0883): the title, tab row, BACK, body bottom, each tab's
+  body top and the 26 px gaps come from the T-0712 mocks (1920x1080 stage, 1.35
+  px a unit), not the T-0622 mock rev 10 grid. A slider's track is the page's
+  own mock width (120 px on Views / Paint, 200 px on Settings). The Options
+  title and the Runs tab's category rows share the frame constants and moved
+  with them.

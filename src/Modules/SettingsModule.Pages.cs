@@ -32,7 +32,7 @@ namespace ForestOverlay.Modules
     public sealed partial class SettingsModule
     {
         // The sub-tabs at the mock's y 176, the body at its 250 (x 0.74: the menu is 800 high).
-        private const float PageRowH = 30f, BodyTop = 55f, SlotW = 24f;
+        private const float PageRowH = 30f, BodyTop = 59.2f, SlotW = 24f;
         private const float RowH = MenuRows.DenseH, ColGap = MenuRows.ColGap, ColW = MenuRows.ColW;
         private const int PageSize = 16;
         // Two 640 px columns from this content width: 16:10 and wider; 4:3 is one column.

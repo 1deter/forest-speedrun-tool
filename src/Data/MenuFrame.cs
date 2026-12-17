@@ -24,6 +24,19 @@ namespace ForestOverlay.Data
         /// The tab row is centred on this line, so a smaller tab size keeps the space above and below even.
         public const float TabCentre = 84.5f;
         public const float ContentTop = 126f;
+        /// A mock's pixels (the T-0712 stage, 1920x1080) in units.
+        public const float PxPerUnit = 1.35f;
+        public static float Units(float mockPx) { return mockPx / PxPerUnit; }
+        // Where a tab's body starts, from the T-0712 mocks (T-0881): the sub-page row is at mock 176 on every
+        // tab (ContentTop's own place); the body under it differs per tab. Offsets are from ContentTop.
+        /// A tab with no sub-page row (Updates, Practice): the body at mock 200 px.
+        public static readonly float BodyPlain = Units(200f) - ContentTop;
+        /// The 100% tab's list under its ALL / MISSING row: mock 226 px.
+        public static readonly float BodyList = Units(226f) - ContentTop;
+        /// A sub-page tab's (Settings, Views) first row or band: mock 250 px.
+        public static readonly float BodyPaged = Units(250f) - ContentTop;
+        /// Between the words of a sub-page row, and between a page's groups: the mocks' 26 px.
+        public static readonly float SubGap = Units(26f);
         public const float ContentBottom = 718.5f;
         /// BACK's 26-unit line (ESC's cap and the tab's footer share it).
         public const float BackTop = 744f;

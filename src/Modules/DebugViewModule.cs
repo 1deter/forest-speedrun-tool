@@ -678,7 +678,7 @@ namespace ForestOverlay.Modules
         // the practice file's parts, registered by PracticeRunModule (moved from its Runs tab).
         // Each page's PREVIEW frame sits in the right-hand column (Data/ViewsLayout: the columns
         // and the frame by the width); the sample scenes are Modules/ViewsPreview.
-        private const float PageRowH = 30f, BodyTop = 55f, PageSize = 16f;
+        private const float PageRowH = 30f, BodyTop = 59.2f, PageSize = 16f;
         private int _page = ViewsPages.World;
         private readonly GUIContent[] _pageTitles = new GUIContent[ViewsPages.Titles.Length];
         private readonly float[] _pageW = new float[ViewsPages.Titles.Length];

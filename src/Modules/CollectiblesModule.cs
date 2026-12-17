@@ -868,7 +868,7 @@ namespace ForestOverlay.Modules
             if (SubTab(miss, "MISSING", _missingOnly) && !_missingOnly) { _missingOnly = true; RebuildRows(); }
             Say(new Rect(_tabW - 150f, y, 150f, 34f), _totalNum, _totalStyle, Color.white);
             Say(new Rect(_tabW - 330f, y, 170f, 34f), _totalWord, _totalWordStyle, Missing);
-            y += 44f;
+            y += MenuFrame.BodyList;   // the list at the mock's 226 px (T-0881)
 
             if (_hasState) y += UiText.DrawDim(0f, y, _tabW, _stateText) + 4f;
 

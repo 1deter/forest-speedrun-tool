@@ -23,6 +23,7 @@ namespace ForestOverlay.Modules
 
         public const string TabId = "update";
         public override string Id { get { return TabId; } }
+        public override float MenuBodyTop { get { return MenuFrame.BodyPlain; } }
         public override string DisplayName { get { return "Updates"; } }
         public override bool HasTab { get { return true; } }
         public override string TabTitle { get { return "Updates"; } }
