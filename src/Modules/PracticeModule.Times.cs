@@ -245,6 +245,9 @@ namespace ForestOverlay.Modules
         {
             string route = s.RouteFingerprint();
             float[] golds = SpotBest.Golds(s.Checkpoints.Count, _attempts.LoadPracticeSegments(s.Id), _attempts.LoadUnfinished(s.Id), route);
+            bool any = false;
+            for (int r = 0; r < golds.Length; r++) if (!float.IsNaN(golds[r])) any = true;
+            if (!any) return;   // golds of another route only: "No times yet"
             for (int r = 0; r < golds.Length; r++)
             {
                 SplitLine line;
@@ -319,7 +322,8 @@ namespace ForestOverlay.Modules
                     SplitLine line = _splitLines[_splitFirst + n];
                     float ry = y + n * TableRowH;
                     MenuRows.RowLine(x, ry, w - shift);
-                    MenuRows.Text(new Rect(x + 10f, ry, bx - x - 18f - shift, TableRowH), line.Name, MenuRows.FitSize(line.Name, 13, bx - x - 18f - shift), TextAnchor.MiddleLeft, MenuRows.White, false);
+                    float nw = (_splitsAreGolds ? dx : bx) - x - 18f - shift;   // golds alone: the name runs to the one column
+                    MenuRows.Text(new Rect(x + 10f, ry, nw, TableRowH), line.Name, MenuRows.FitSize(line.Name, 13, nw), TextAnchor.MiddleLeft, MenuRows.White, false);
                     if (_splitsAreGolds)
                     {
                         MenuRows.Text(new Rect(dx - shift, ry, ColW, TableRowH), line.Best, 12, TextAnchor.MiddleRight, MenuRows.White, false);
